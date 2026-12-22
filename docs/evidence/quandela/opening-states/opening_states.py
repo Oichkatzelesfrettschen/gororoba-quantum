@@ -4,10 +4,10 @@ Exploratory: written on 2026-12-22 after the runs were read. Every retained sett
 mesh 29dc6ef8 enters. A setting fails when the total variation distance of its one-click distribution from the served
 mesh's ideal exceeds 0.4; no setting lies between 0.23 and 0.6.
 
-  openings: the first setting of each job, with its budget and whether the job names an input mode for each setting.
+  openings: the first setting of each job, with its budget and the number of input modes its settings name.
   pairs: the distance between the distributions of two failing openings, the nearest pairs first.
-  counts: failing settings by position and by the input override. "after another mesh" holds the settings that follow,
-    in their job, a setting on another mesh.
+  counts: failing settings by position and by the number of input modes the job names. "after another mesh"
+    holds the settings that follow, in their job, a setting on another mesh.
 
 Usage: python3 docs/evidence/quandela/opening-states/opening_states.py (--out PATH | --check)
 """
@@ -34,6 +34,7 @@ MESH, SOURCE, LIMIT = "29dc6ef8", 20, 0.4
 CASES = ROOT / "results/quandela/cases"
 KEPT = ("belenos_offcone_mechanisms/job-00", "belenos_offcone_mechanisms/job-01", "belenos_offcone_mechanisms/job-02")
 REPLAY = "belenos_job16_replay/job-00"
+ONE_INPUT = "2026-12-22T205956Z-qpu_belenos-belenos_input_override-override"
 
 
 def distance(a: np.ndarray, b: np.ndarray) -> float:
@@ -68,7 +69,7 @@ def settings(run: Path) -> list[dict[str, Any]]:
                 {
                     "index": index,
                     "samples": samples,
-                    "override": any("input_mode" in s for s in named),
+                    "inputs_named": len({s["input_mode"] for s in named if "input_mode" in s}),
                     "after_another_mesh": other,
                     "shares": shares,
                     "distance": distance(shares, ideal),
@@ -82,6 +83,7 @@ def record() -> dict[str, Any]:
     runs = sorted((ROOT / "results/quandela/runs").glob("*-qpu_belenos-b*-job-*"))
     named = [(r.name[:18] + " " + r.name[-6:], r) for r in runs if has_counts(r)]
     named += [(name, CASES / name) for name in (*KEPT, REPLAY)]
+    named.append(("belenos_input_override", ROOT / "results/quandela/runs" / ONE_INPUT))
     rows = []
     for name, run in named:
         if json.loads((run / "submission.json").read_text(encoding="utf-8"))["platform"] == "qpu:belenos":
@@ -100,7 +102,7 @@ def record() -> dict[str, Any]:
     def count(chosen: list[dict[str, Any]]) -> dict[str, int]:
         return {"settings": len(chosen), "failing": sum(r["distance"] > LIMIT for r in chosen)}
 
-    plain = [r for r in rows if not r["override"]]
+    plain = [r for r in rows if not r["inputs_named"]]
     return {
         "schema": "belenos-opening-states-v1",
         "largest_passing_distance": f"{max(d for d in distances if d <= LIMIT):.3f}",
@@ -109,7 +111,7 @@ def record() -> dict[str, Any]:
             {
                 "job": r["job"],
                 "samples": r["samples"],
-                "override": r["override"],
+                "inputs_named": r["inputs_named"],
                 "distance_from_ideal": f"{r['distance']:.3f}",
             }
             for r in openings
@@ -125,8 +127,13 @@ def record() -> dict[str, Any]:
                 [r for r in plain if r["index"] > 0 and not r["after_another_mesh"]]
             ),
             "no override, after another mesh": count([r for r in plain if r["after_another_mesh"]]),
-            "override, opening": count([r for r in rows if r["override"] and r["index"] == 0]),
-            "override, after another mesh": count([r for r in rows if r["override"] and r["after_another_mesh"]]),
+            "two inputs named, opening": count([r for r in rows if r["inputs_named"] == 2 and r["index"] == 0]),
+            "two inputs named, after another mesh": count(
+                [r for r in rows if r["inputs_named"] == 2 and r["after_another_mesh"]]
+            ),
+            "one input named, after another mesh": count(
+                [r for r in rows if r["inputs_named"] == 1 and r["after_another_mesh"]]
+            ),
         },
     }
 

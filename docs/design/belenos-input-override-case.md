@@ -1,9 +1,11 @@
 # Belenos input-override case
 
-Written case for one qpu:belenos job of about 52 s, and a second of the same length that is sent only when the first reads wrong. No job of it
-has been sent; each waits for the owner's approval. [scripts/belenos_input_override.py](../../scripts/belenos_input_override.py) builds
+**Result, 2026-12-22: naming one input mode works.** Job 3733c348 ran on the owner's approval at 21:01Z (HOM 88.6 %, 43 s). All six settings passed at 0.064 to
+0.082 from the ideal, so the control job was not sent. The reading refutes the prediction below.
+
+The case was written for one qpu:belenos job of about 52 s, and a second of the same length that is sent only when the first reads wrong. [scripts/belenos_input_override.py](../../scripts/belenos_input_override.py) builds
 the frozen requests in `results/quandela/cases/belenos_input_override/`, checks them and reads the collected runs. It carries out the next check that the
-[replay case](belenos-job16-replay-case.md) names .
+[replay case](belenos-job16-replay-case.md) names.
 
 ## Question
 
@@ -65,3 +67,21 @@ Before each job: `qd_surface.py diff`, `qd_usage` for the seconds of the month, 
 `--admit-status running`; the platform must read available or running (it read calibration on 2026-12-22 at 20:07Z). On the owner's quoted
 approval, `submit` with `--platform qpu:belenos --max-credits 1.02 --expected-seconds 51.96 --per-job-credits 1 --admit-status running` and `collect`. Then
 `scripts/belenos_input_override.py --read RUN [CONTROL_RUN]`, whose `send_control` says whether the second job is due.
+
+## What the result changes
+
+| Setting | Mesh | Distance from ideal | Verdict |
+|---:|---|---:|---|
+| 0 (opening, reported only) | 14a96ca6 | 0.076 | pass |
+| 1 | 29dc6ef8 | 0.072 | pass |
+| 2 | 14a96ca6 | 0.064 | pass |
+| 3 | 29dc6ef8 | 0.080 | pass |
+| 4 | 14a96ca6 | 0.082 | pass |
+| 5 | 29dc6ef8 | 0.069 | pass |
+
+- A Belenos job may name one fixed input mode in its settings.
+- The switching between modes 20 and 22 is the next suspect for the 45 failures of 2026-11-28. A change of the chip since that day is the other: those jobs and this one lie
+  24 days apart, and this job holds no switching to compare. A job that packs several inputs stays untested, and no further job is planned here.
+- The opening of 2026-11-28 at 1,500 samples failed before its job had switched anything. It now counts against the rule that a small opening is safe.
+
+Run: `results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override`. Read it with `scripts/belenos_input_override.py --read`.
