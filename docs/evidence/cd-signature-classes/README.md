@@ -10,9 +10,10 @@ classes, decided by g_4. The ranks of left multiplication over all elements sepa
 
 An octonion algebra over F_q contains, orthogonal to a composition subalgebra B of dimension 1, 2 or 4, a pure v with
 v^2 = g for each nonzero g, since a nondegenerate quadratic form in two or more variables over F_q takes every nonzero
-value. The span B + Bv is the double of B with parameter g. So A_3(F_q; g_1, g_2, g_3) is one algebra for all nonzero
-parameters. An isomorphism of A_3 that respects conjugation extends to the doubles with a common g_4. The script builds
-the map for each of the sixteen signatures and checks it on all 256 pairs of basis elements.
+value. The span B + Bv is the double of B with parameter g; the middle Moufang identity gives (bv)(dv) = v(conj(b) d)v =
+g conj(d) b. So A_3(F_q; g_1, g_2, g_3) is one algebra for all nonzero parameters. An isomorphism of A_3 that respects
+conjugation extends to the doubles with a common g_4. The script builds the map for each of the sixteen signatures and
+checks it on all 256 pairs of basis elements.
 
 ## At least two classes
 
@@ -43,7 +44,7 @@ this form.
 
 R. B. Brown, On generalized Cayley-Dickson algebras, Pacific J. Math. 20 (1967) 415-422, Theorem 2: for t = 4, 5, 6 and
 characteristic other than 2 and 3, A_(t-1){g} and A'_(t-1){g'} are isomorphic if and only if A_(t-1) and A'_(t-1) are and
-g = c^2 g'. That theorem gives two classes over F_q for q prime to 6 and leaves characteristic 3 out. The count above
+g = c^2 g'. For A_4 over F_q with q prime to 6 that theorem gives two classes; it leaves characteristic 3 out. The count above
 decides F_3 without it. Whether Theorem 2 holds over every field of characteristic 3 stays open here.
 
 ## Predictions against results

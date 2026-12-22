@@ -112,7 +112,9 @@ def digits(index: np.ndarray) -> np.ndarray:
 
 
 def ranks(x: np.ndarray, table: counts.Table) -> np.ndarray:
-    """Rank over F_3 of L_x for each column of x. Entry (r, c) of L_x is x_(r ^ c) table[r ^ c][c]; plane `plus` holds
+    """Rank over F_3 of L_x for each column of x, whose entries are -1, 0 and 1.
+
+    Entry (r, c) of L_x is x_(r ^ c) table[r ^ c][c]; plane `plus` holds
     the entries 1 and plane `minus` the entries -1."""
     size = x.shape[1]
     plus = np.zeros((DIM, size), dtype=np.uint16)
@@ -156,7 +158,7 @@ def chunk_histogram(task: tuple[Vector, int]) -> np.ndarray:
     return np.bincount(norm * (DIM + 1) + ranks(x, table), minlength=P * (DIM + 1)).reshape(P, DIM + 1)
 
 
-def rank_six_elements() -> dict[str, int]:
+def rank_six_elements() -> dict[str, Any]:
     """The elements (a, a) and (a, -a) of A_4(F_3; (1, 1, 1, 1)) with a pure, null and nonzero. For g_4 = e^2 = 1 and a
     pure, (a, ea)(c, d) = 0 holds exactly when u = c + e conj(d) anticommutes with a and w = c - e conj(d) commutes with
     a, so the nullity is the sum of the two dimensions."""
@@ -165,14 +167,17 @@ def rank_six_elements() -> dict[str, int]:
     weights = counts.norm_weights(octonions)
     pure = [(0, *v) for v in itertools.product((-1, 0, 1), repeat=7) if any(v)]
     null = [a for a in pure if bilinear(weights, a, a) == 0]
-    dimensions = set()
-    for a in null:
+
+    def dimensions(a: Vector) -> tuple[int, int]:
         pairs = [(product(octonions, a, unit(8, k)), product(octonions, unit(8, k), a)) for k in range(8)]
         anti = [[(u + v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
         comm = [[(u - v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
-        dimensions.add((8 - counts.rank_mod(anti, P), 8 - counts.rank_mod(comm, P)))
-    require(len(dimensions) == 1, f"anticentralizer and centralizer dimensions vary: {dimensions}")
-    anti_dimension, comm_dimension = dimensions.pop()
+        return 8 - counts.rank_mod(anti, P), 8 - counts.rank_mod(comm, P)
+
+    at_null = {dimensions(a) for a in null}
+    at_other = {dimensions(a) for a in pure if bilinear(weights, a, a)}
+    require(len(at_null) == len(at_other) == 1, f"dimensions vary: {at_null} at null a, {at_other} at the others")
+    anti_dimension, comm_dimension = at_null.pop()
     x = np.array([a + tuple(e * v for v in a) for a in null for e in (1, -1)], dtype=np.int8).T
     found = set(ranks(x, counts.parameter_table(LEVEL, signature)).tolist())
     require(found == {DIM - anti_dimension - comm_dimension}, f"ranks {found} at (a, +-a)")
@@ -182,6 +187,7 @@ def rank_six_elements() -> dict[str, int]:
         "rank": found.pop(),
         "anticentralizer_dimension": anti_dimension,
         "centralizer_dimension": comm_dimension,
+        "dimensions_at_nonzero_norm": list(at_other.pop()),
     }
 
 
