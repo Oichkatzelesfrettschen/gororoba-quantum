@@ -72,16 +72,19 @@ rational input, and the self-test checks them against exact minors and ranks:
 - Every component is finite exactly when every leading principal minor is
   nonzero, and the components are then the unique solution. Otherwise no
   component is finite.
-- On a positive semidefinite matrix whose first zero pivot has index
-  k < n - 1, a row lies below the pivot, its zero entry times /0 is 0/0, and
-  every component is 0/0 for every right side.
-- With k = n - 1, no row lies below. A right side in the column space gives
-  0/0 everywhere, and one outside it gives infinity last and no finite
-  component.
+- When the first zero pivot has index k < n - 1, every component is 0/0 for
+  every right side: the last component is a non-finite total times the
+  reciprocal of a non-finite pivot, which is 0/0, and back substitution
+  spreads it.
+- With k = n - 1, a right side in the column space gives 0/0 everywhere, and
+  one outside it gives infinity last and no finite component.
 
-The wheel has no notion of consistency. Bottom and infinity in a general
-system carry no information about whether the system is consistent or about
-its kernel. docs/evidence/lsq_conditioning applies the solve to the
+These statements need neither symmetry nor positive semidefiniteness. So
+infinity certifies an inconsistent system, while 0/0 certifies neither
+consistency nor singularity: the invertible [[0, 1], [1, 0]] returns 0/0. On a
+symmetric positive semidefinite matrix the leading minors are nonzero exactly
+when the matrix is invertible, so there a non-finite output certifies a
+singular matrix. docs/evidence/lsq_conditioning applies the solve to the
 normal equations of the coherent-family fits, reconstructed as exact
 rationals.
 
@@ -101,13 +104,13 @@ absorbs + and * (Bergstra and Ponse, Division by zero in common meadows,
 meadows, which "differ in quite important details", the involution first.
 
 For the wheel of Q the map c that keeps each finite element and sends infinity
-and 0/0 to a gives a partial one, an inference of this repository:
+and 0/0 to a connects the two for + and *, an inference of this repository:
 - c preserves + and *, because a non-finite element absorbs both.
 - c fails for the reciprocal exactly at infinity: /infinity = 0, and a^-1 = a.
 - c(solve(A, b)) equals the same elimination over the common meadow for every
-  A and b. After the first zero pivot, every reciprocal of a non-finite
-  element multiplies a non-finite operand, so the failure at infinity never
-  reaches an output.
+  A and b. A pivot is non-finite only below the first zero pivot, where the
+  entries and right sides that its reciprocal multiplies are non-finite too,
+  so the failure at infinity never reaches an output.
 
 So the finite or non-finite half of the statement needs only a common meadow,
 and the split into infinity and 0/0 is the part that belongs to the wheel.
