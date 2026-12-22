@@ -1028,10 +1028,15 @@ def family_cmd(
     by_slab = []
     for slab, info in enumerate(slabs):
         sel = np.flatnonzero(slab_of == slab)
-        census = {"slab": slab, "test_orbits": int(len(sel)), "members": int(info["members"])}
+        # An infeasible slab has no members, so its admitted test orbits, if any, count as uncovered below; the census
+        # names the slab so that a probe verdict at odds with admitted orbits stays visible.
+        census = {
+            "slab": slab,
+            "test_orbits": int(len(sel)),
+            "members": int(info["members"]),
+            "infeasible": bool(info.get("infeasible", False)),
+        }
         by_slab.append(census)
-        if info.get("infeasible") and len(sel):
-            raise ValueError(f"slab {slab}: {len(sel)} admitted test orbits in a slab whose every member is too fast")
         if not len(sel):
             census["on_strip"] = {k: 0 for k in best}
             continue

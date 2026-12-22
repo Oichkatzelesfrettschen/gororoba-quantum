@@ -640,6 +640,11 @@ class GuardTest(unittest.TestCase):
                 (null / name).write_bytes((source / name).read_bytes())
             cs.inject_cmd(root, out, DRAW + "#4", 6.0, 3, log=lambda *a: None)
             rows = [r.split("\t") for r in (out / f"injections-6-{self.TAG}.tsv").read_text().splitlines()[1:]]
+        stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\tscored\n"  # noqa: E731
+        with unittest.mock.patch.object(cs.InjectTrial, "__call__", stub):
+            _, populated = self.inject(3)
+        # The same world draws the same test orbits, so every pick of the populated family has its row here.
+        self.assertEqual([r[:2] for r in rows], [r[:2] for r in populated])
         self.assertGreater(len(rows), 0)
         for r in rows:
             self.assertEqual(r[2:], ["nan", "1", "nan", "nan", "0", "nan", "nan"])
@@ -661,12 +666,15 @@ class GuardTest(unittest.TestCase):
             return [function(item) for item in items]
 
         stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\tscored\n"  # noqa: E731
+        with unittest.mock.patch.object(cs.InjectTrial, "__call__", stub):
+            _, everywhere = self.inject(8)
         with (
             unittest.mock.patch.object(cs.Frame, "slab_of", split),
             unittest.mock.patch.object(parallel, "ordered_map", spy),
             unittest.mock.patch.object(cs.InjectTrial, "__call__", stub),
         ):
             _, rows = self.inject(8)
+        self.assertEqual([r[:2] for r in rows], [r[:2] for r in everywhere])
         distances = [float(r[1]) for r in rows]
         self.assertEqual(distances, sorted(distances))
         kinds = {float(r[1]) > cut for r in rows}
@@ -685,13 +693,18 @@ class GuardTest(unittest.TestCase):
         for key, q in summary["covering"].items():
             self.assertEqual(sum(s["on_strip"][key] for s in by_slab), q.get("orbits", 0), key)
 
-    def test_a_test_orbit_in_an_infeasible_slab_stops_the_build(self):
+    def test_test_orbits_of_an_infeasible_slab_count_as_uncovered_and_are_named(self):
         def infeasible(frame, slab, later, device):
             raise cs.InfeasibleSlab(f"slab {slab}: no probe has a feasible radial velocity")
 
         with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "generators", infeasible):
-            with self.assertRaisesRegex(ValueError, "too fast"):
-                self.build(Path(tmp), 5)
+            _, _, summary = self.build(Path(tmp), 5)
+        (census,) = summary["covering_by_slab"]
+        self.assertTrue(census["infeasible"])
+        self.assertGreater(census["test_orbits"], 0)
+        for key, q in summary["covering"].items():
+            self.assertEqual(census["on_strip"][key], q["orbits"], key)
+            self.assertEqual(q["without_member"], q["orbits"], key)
 
     def test_a_finite_quantile_stays_finite_beside_an_infinite_distance(self):
         q = cs.quantiles([*range(10), math.inf])
