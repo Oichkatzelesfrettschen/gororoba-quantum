@@ -317,6 +317,10 @@ def test_retained_circuits_decode_to_distinct_unitaries_and_survive_rounded_phas
     from perceval.serialization import deserialize, serialize
 
     circuits = bmp.retained_group()["circuits"]
+    for circuit in circuits:
+        gap = np.abs(bmp.mesh_unitary(circuit) - np.asarray(deserialize(circuit).compute_unitary())).max()
+        if gap > 1e-9:
+            raise AssertionError(f"the mesh decoder departs from Perceval's by {gap}")
     distances = [bmp.mesh_distance(a, b) for i, a in enumerate(circuits) for b in circuits[i + 1 :]]
     if len(distances) != 6 or min(distances) <= 1e3 * bmp.MESH_TOLERANCE:
         raise AssertionError(distances)
