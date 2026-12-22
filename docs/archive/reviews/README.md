@@ -483,4 +483,5 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [workstation-name-placeholder/record.md](workstation-name-placeholder/record.md) | agy Neon low and opencode Nemotron, then the Advisor, on replacing the workstation name in 23 records (PR 1366) |
 | [quandela-noise-model-and-designs/record.md](quandela-noise-model-and-designs/record.md) | agy Carbon medium twice, opencode Savant and the Advisor on the Belenos mesh noise model, its wrong routing states, the input-override case and the Ascella design study (PR 1371) |
 | [cd-signature-classes/record.md](cd-signature-classes/record.md) | agy Neon low, opencode Savant and the Advisor on the two signature classes of A_4 over F_3 (PR 1378) |
+| [A_5 ledger field labels](a5-ledger-any-labels/record.md) | Verdict on every findings row that read `any`, with exact kernel dimensions over Q and four prime fields |
 | [tess-annulus-residual/record.md](tess-annulus-residual/record.md) | agy Neon low and opencode Savant on the annulus residual test of the sector 59 offset bias and the census of unscored sectors (PR 1377) |
