@@ -37,3 +37,15 @@ Readers: agy Neon low and opencode Savant; the Advisor last; one hosted Codex ro
 ## Advisor on the post-Codex head
 
 Sound. The checker change also lets the 65 reserved rows on JSON records skip a literal scan that the main scan never ran on them; the uniqueness, token and citation checks are unchanged. The owner's reader answer preceded the code change, so the offer is asked again for the new head.
+
+## Delta readers (owner choice: grok and a free opencode reader), on 125e8eb6f..96146d6cf
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| grok 1: "no file holds it in a seed position" is false | survives, fixed | narrow/meta.json holds `seed_value` 9792 and text_literals detects it there; the sentence names the file and the reason the scan omits it |
+| grok 2: the reserved_values docstring says a JSON record holds no detectable literal | survives, fixed | the docstring states that scan() counts .py files alone; --self-test (42 mutations) and --check (1329 literals, after the merge of main) pass |
+| grok 3 and Nemotron 1: a parseable file of another suffix (.pyi, .ipynb) passes the reserved check | boundary | scan() counts no such file before or after this change; the scanned directories hold no .pyi, .pyw or .pyx file, and the 18 notebooks hold no seed key; a wider scan is a separate change |
+| Nemotron 2: a reserved row on .md or .json is admitted although scan() never counts it | refuted | the reserved section exists for consumers the scan cannot key, and the uniqueness, token and citation checks run on every row |
+| grok 4 and Nemotron 3: --check was not run | answered | grok's copy held no git metadata; both commands pass in the git worktree |
+
+Recomputed from the retained tables on the merged head: the null p, median, 95th percentile and range, the recovery counts, medians and ranges of the three injection tables, and the near and far offset medians.

@@ -744,8 +744,9 @@ def check_reserved(
 
 
 def reserved_values(path: str, text: str) -> frozenset[int]:
-    """The seed values the scan detects in one reserved row's file. The scan parses Python files alone, so a record
-    in another format (Markdown, JSON) is read as text and holds no detectable literal."""
+    """The seed values the scan detects in one reserved row's file. scan() reads Python files alone, so detection
+    applies to .py files; any other record (Markdown, JSON) is read as text, and a literal it holds is one the scan
+    never counts."""
     if not path.endswith(".py"):
         return frozenset()
     return frozenset(value for _, _, value in text_literals(path, text)[0])
