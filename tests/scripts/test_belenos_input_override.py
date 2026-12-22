@@ -51,6 +51,9 @@ def test_both_jobs_send_their_seeds() -> None:
         (["void"] * 3, ["fail"] * 3, "mixed"),
         (["pass", "intermediate", "pass"], ["fail"] * 3, "mixed"),
         (["pass"] * 3, ["fail", "fail", "pass"], "mixed"),
+        (["fail", "pass", "pass"], ["pass"] * 3, "right"),
+        (["fail", "pass", "pass"], ["fail", "pass", "pass"], "right"),
+        (["void", "pass", "pass"], ["pass", "fail", "fail"], "wrong"),
     ],
 )
 def test_the_reading_of_one_job(loads: list[str], target: list[str], wanted: str) -> None:
@@ -91,3 +94,19 @@ def test_the_limits_separate_the_retained_runs() -> None:
         }
     if found != {"belenos_job16_replay/job-00": {"pass"}, "belenos_offcone_mechanisms/job-00": {"fail"}}:
         raise AssertionError(found)
+
+
+@pytest.mark.audit
+def test_the_reader_reads_the_control_pattern_of_the_retained_replay() -> None:
+    import qd_belenos_cone as cone
+
+    cells = cone.run_cells(ROOT / "results/quandela/cases/belenos_job16_replay/job-00")[1:7]
+    found = case.cells_reading(cells)
+    if found["reading"] != "right" or found["verdicts"] != ["pass"] * 6:
+        raise AssertionError(found)
+
+
+@pytest.mark.audit
+def test_the_reader_refuses_a_run_of_another_case() -> None:
+    with pytest.raises(SystemExit, match="not the override job"):
+        case.read(ROOT / "results/quandela/cases/belenos_job16_replay/job-00", "override")

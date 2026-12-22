@@ -140,9 +140,13 @@
  ],
  "other_pairs_least_distance": "0.397",
  "counts": {
-  "no override, opening": {
-   "settings": 8,
+  "no override, opening at 10,000": {
+   "settings": 6,
    "failing": 6
+  },
+  "no override, opening at 1,500": {
+   "settings": 2,
+   "failing": 0
   },
   "no override, later, same mesh so far": {
    "settings": 6,

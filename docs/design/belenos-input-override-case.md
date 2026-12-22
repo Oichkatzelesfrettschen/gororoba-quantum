@@ -3,7 +3,7 @@
 Written case for one qpu:belenos job of about 52 s, and a second of the same length that is sent only when the first reads wrong. No job of it
 has been sent; each waits for the owner's approval. [scripts/belenos_input_override.py](../../scripts/belenos_input_override.py) builds
 the frozen requests in `results/quandela/cases/belenos_input_override/`, checks them and reads the collected runs. It carries out the next check that the
-[replay case](belenos-job16-replay-case.md) names (pool row QPU-43).
+[replay case](belenos-job16-replay-case.md) names .
 
 ## Question
 
@@ -25,19 +25,24 @@ without also switching it.
 
 - Six settings of 10,000 samples on the circuit of belenos_mesh job-16, byte for byte, with seeds 46667 and 20 in turn. The first setting loads the other mesh, so every
   seed-20 setting follows a load.
-- The override job adds `input_mode` 20, the mode the circuit already uses, to every setting. Nothing else differs from the control job, and nothing but the length
-  and the starting seed differs from the retained replay, which reads its four such settings at 0.11 to 0.13.
-- Observable: `tvd_cone_from_ideal` of all six settings. A setting passes at or below 0.20 and fails at or above 0.50; no retained
+- The override job adds `input_mode` 20, the mode the circuit already uses, to every setting. Nothing else differs from the control job. The
+  control differs from the retained replay in its length, its starting seed and its cap of 90 s; the replay reads its four such settings at 0.11 to 0.13.
+- Setting 0 opens the job, the position that fails for reasons of its own. It is reported and decides nothing; when it does not pass, setting 1 is left out too.
+- Observable: `tvd_cone_from_ideal` of the judged settings. A setting passes at or below 0.20 and fails at or above 0.50; no retained
   setting lies between 0.165 and 0.619.
 
 | Override job | Control job | Reading | What changes |
 |---|---|---|---|
-| all six pass | not sent | override works | the switching between inputs is the next suspect; one fixed input may be named |
-| the three seed-20 settings fail | all six pass | override breaks the routing | no Belenos job names input modes; the skill and strategy notes say so |
-| the three seed-20 settings fail | the three seed-20 settings fail | chip or service | the chip no longer routes this mesh as in November; the retained healthy settings lose their value as a reference |
+| every judged setting passes | not sent | override works | the switching between inputs is the next suspect; one fixed input may be named |
+| every judged seed-20 setting fails | every judged setting passes | override breaks the routing | no Belenos job names input modes; the skill and strategy notes say so |
+| every judged seed-20 setting fails | the same | chip or service | the chip no longer routes this mesh as in November; the retained healthy settings lose their value as a reference |
 | any other pattern | | undecided | nothing |
 
-A void or intermediate setting on mesh 14a96ca6 makes its job undecided, since the setting after it then has no known predecessor. Prediction,
+The job also bears on the size of an opening. In jobs without the override all six openings at 10,000 samples failed and both at 1,500 passed; the three failing
+openings at 1,500 sit in override jobs. If the override breaks the routing, those three say nothing about the size and the rule stands at eight of eight. If the override
+works, the opening of 2026-11-28 at 1,500 samples counts against it.
+
+A judged void or intermediate setting on mesh 14a96ca6 makes its job undecided, since the setting after it then has no known predecessor. Prediction,
 recorded before any job: the override breaks the routing. Its rival is the switching between inputs, which the October jobs keep alive.
 
 ## Budget
@@ -48,6 +53,7 @@ plan.
 
 ## Limits
 
+- The reading "chip or service" also covers an effect of the 90 s cap, which no retained job used.
 - One mesh, one input mode, one circuit. A pass leaves the switching untested.
 - The override job is read first against a control of 2026-11-28. A change of the chip since then is told apart only when the control job runs.
 - A fault that comes and goes with rate q gives "override breaks the routing" by chance with probability q (1 - q), at most 0.25, and a later job inherits the state

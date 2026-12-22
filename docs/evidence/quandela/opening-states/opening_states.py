@@ -119,7 +119,8 @@ def record() -> dict[str, Any]:
         ],
         "other_pairs_least_distance": f"{pairs[4][0]:.3f}",
         "counts": {
-            "no override, opening": count([r for r in plain if r["index"] == 0]),
+            "no override, opening at 10,000": count([r for r in plain if r["index"] == 0 and r["samples"] == 10000]),
+            "no override, opening at 1,500": count([r for r in plain if r["index"] == 0 and r["samples"] == 1500]),
             "no override, later, same mesh so far": count(
                 [r for r in plain if r["index"] > 0 and not r["after_another_mesh"]]
             ),

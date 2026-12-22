@@ -29,10 +29,10 @@ Open: a clean separation of mesh from drift, the stability of the chip inside on
 Seconds use the measured 3.07 s an iteration at 4,000 samples, and 536 s for a tomography like that of November. The score error uses the spread 0.029, from four settings (3 degrees of
 freedom), so it is uncertain by a factor near two.
 
-| Design | Jobs | Seconds | Fits 600 s | Error of one table score | Separates mesh from drift |
+| Design | Jobs | Seconds | Fits 600 s | Error of one table score | Can separate mesh from drift (power not computed) |
 |---|---:|---:|---|---:|---|
 | No job: record the stored pair as a claim | 0 | 0 | yes | | no |
-| One job: 8 settings under 6 seeds, and the 4 stored truth-table settings under their seeds of November at 3 positions | 1 | 184 | yes | 0.0066 | yes |
+| One job, with the 90 % rule lifted: 8 settings under 6 seeds, and the 4 stored truth-table settings under their seeds of November at 3 positions | 1 | 184 | yes | 0.0066 | yes |
 | The present two jobs, with the 90 % rule lifted | 2 | 368 | yes | 0.0051 | yes |
 | A new reference first, then the present two jobs | 4 | 904 | no | 0.0051 | yes |
 

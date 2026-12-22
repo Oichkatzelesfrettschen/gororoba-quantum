@@ -267,11 +267,12 @@
  },
  "preregistered": {
   "question": "whether naming the circuit's own input mode in every setting changes the routing of mesh 29dc6ef8",
-  "observable": "tvd_cone_from_ideal of the three seed-20 settings (scripts/qd_belenos_cone.py run_cells)",
+  "observable": "tvd_cone_from_ideal of each setting (scripts/qd_belenos_cone.py run_cells)",
   "setting": "passes at or below 0.2, fails at or above 0.5, void on another mesh",
+  "opening": "setting 0 is reported and decides nothing; when it does not pass, setting 1 is left out too",
   "readings_of_one_job": {
-   "right": "all six settings pass",
-   "wrong": "the three seed-20 settings fail and each seed-46667 setting passes or fails",
+   "right": "every judged setting passes, on both meshes",
+   "wrong": "every judged seed-20 setting fails, and each judged seed-46667 setting passes or fails",
    "mixed": "any other pattern, among them a void or intermediate load"
   },
   "readings_of_the_series": {

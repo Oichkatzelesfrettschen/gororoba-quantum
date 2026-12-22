@@ -64,11 +64,12 @@ def rows(job: str) -> list[dict[str, Any]]:
 def preregistered() -> dict[str, Any]:
     return {
         "question": "whether naming the circuit's own input mode in every setting changes the routing of mesh 29dc6ef8",
-        "observable": "tvd_cone_from_ideal of the three seed-20 settings (scripts/qd_belenos_cone.py run_cells)",
+        "observable": "tvd_cone_from_ideal of each setting (scripts/qd_belenos_cone.py run_cells)",
         "setting": f"passes at or below {PASS_LIMIT}, fails at or above {FAIL_LIMIT}, void on another mesh",
+        "opening": "setting 0 is reported and decides nothing; when it does not pass, setting 1 is left out too",
         "readings_of_one_job": {
-            "right": "all six settings pass",
-            "wrong": "the three seed-20 settings fail and each seed-46667 setting passes or fails",
+            "right": "every judged setting passes, on both meshes",
+            "wrong": "every judged seed-20 setting fails, and each judged seed-46667 setting passes or fails",
             "mixed": "any other pattern, among them a void or intermediate load",
         },
         "readings_of_the_series": {
@@ -130,14 +131,29 @@ def verdict(distance: float | None, served: str, seed: int) -> str:
 def job_reading(marks: Sequence[tuple[int, str]]) -> str:
     """right, wrong or mixed, from (seed, verdict) of every setting of one job in order.
 
-    The settings of the other mesh are the loads. A load that is void or lies between the limits leaves the setting
-    after it without a known predecessor, and a job reads right only when both meshes route correctly."""
+    Setting 0 opens the job, the position that fails for reasons of its own, and is reported only; when it does not
+    pass, setting 1 follows an unknown state and is left out as well. The other settings on seed 46667 are the loads: a
+    void or intermediate one makes the job mixed, and a job reads right only when all judged settings pass."""
     offcone.require([seed for seed, _ in marks] == [SEEDS[k % 2] for k in range(ENTRIES)], "settings out of order")
-    loads = {mark for seed, mark in marks if seed == replay.SEED_REFERENCE["value"]}
-    target = {mark for seed, mark in marks if seed == replay.SEED_Q1}
+    judged = marks[1:] if marks[0][1] == "pass" else marks[2:]
+    loads = {mark for seed, mark in judged if seed == replay.SEED_REFERENCE["value"]}
+    target = {mark for seed, mark in judged if seed == replay.SEED_Q1}
     if loads == target == {"pass"}:
         return "right"
     return "wrong" if target == {"fail"} and loads <= {"pass", "fail"} else "mixed"
+
+
+def cells_reading(cells: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The verdict of every setting of one job and the reading of the job, from its cone cells."""
+    marks = [
+        (c["compilation_seed"], verdict(c["tvd_cone_from_ideal"], c["mesh_sha256"], c["compilation_seed"]))
+        for c in cells
+    ]
+    return {
+        "distances": [c["tvd_cone_from_ideal"] for c in cells],
+        "verdicts": [mark for _, mark in marks],
+        "reading": job_reading(marks),
+    }
 
 
 def series_reading(override: str, control: str | None) -> dict[str, Any]:
@@ -167,14 +183,7 @@ def read(run: Path, job: str) -> dict[str, Any]:
     for entry in mesh.raw_result(run)["results_list"]:
         problems = cone.entry_problems(entry, SOURCE_MODE, SAMPLES)
         offcone.require(not problems, f"{run}: {problems}")
-    cells = cone.run_cells(run)
-    marks = [verdict(c["tvd_cone_from_ideal"], c["mesh_sha256"], c["compilation_seed"]) for c in cells]
-    return {
-        "job": job,
-        "distances": [c["tvd_cone_from_ideal"] for c in cells],
-        "verdicts": marks,
-        "reading": job_reading([(c["compilation_seed"], m) for c, m in zip(cells, marks, strict=True)]),
-    }
+    return {"job": job, **cells_reading(cone.run_cells(run))}
 
 
 def build(check_only: bool) -> int:
