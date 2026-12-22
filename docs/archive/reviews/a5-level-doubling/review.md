@@ -59,6 +59,14 @@ Codex read e7b235f62 and left two findings.
 | 16 | (P1) the test recomputes the whole record on every pull request | Fixed: gate `core-a5-level-doubling` of `ci/gates.json` holds the comparison through `--check`, and the test reads one point of each scan and the slice |
 | 17 | (P1) the clean-slice scans of the star criterion run serially | Fixed: `star_item` runs one time axis through `parallel.py`; the record keeps its bytes. The 289 determinants of the slice take 6 ms serially |
 
+Rows 16 and 17 are fixed in 6d01a4aa3. agy `gemini-4-neon-low` read that commit and confirmed the order of the parallel scan and the gate
+entry.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 18 | (medium) `--check` reads text, so a record with other line ends passes | Fixed in the commit that adds this row: it compares bytes, and the test plants both changes |
+| 19 | (medium) the test sums the star counts without their kinds | Fixed in the same commit: it states the four counts |
+
 ## Validation
 
 `python3 -m pytest tests/scripts/test_a5_level_doubling_checks.py`: 6 passed. The command of gate

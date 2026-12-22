@@ -416,7 +416,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     text = json.dumps(all_checks(), indent=1) + "\n"
     if args.check:
-        require(args.check.read_text(encoding="utf-8") == text, "the record differs from its recomputation")
+        require(args.check.read_bytes() == text.encode(), "the record differs from its recomputation")
         print("record matches its recomputation")
         return 0
     if args.out:
