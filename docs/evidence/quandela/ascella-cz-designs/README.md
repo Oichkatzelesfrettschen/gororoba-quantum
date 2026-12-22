@@ -39,3 +39,6 @@ freedom), so it is uncertain by a factor near two.
 In the one-job design the repeated stored settings serve twice: they read drift inside the job, and they compare with November under the
 photon quality of the job itself. The job would first have to return the meshes of November for those seeds. The other four truth-table settings prepare the state |-> and have no stored run. No plan of
 this repository waits for any of these answers. On 2026-12-22 about 352 s of the month were left, less than the two jobs need.
+
+The owner chose the one-job design on 2026-12-22, to run after the maintenance of Ascella. The [built case](../../../design/ascella-cz-one-job-case.md) takes 16,000 samples a setting, since samples
+cost little beside the fixed 3 s, and computes the power that this table leaves open.

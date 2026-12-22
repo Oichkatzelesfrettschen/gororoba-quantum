@@ -1,0 +1,89 @@
+{
+ "schema": "ascella-cz-one-job-power-v1",
+ "model": "correct fraction 0.87 before the changes, the rest shared equally by the three wrong outcomes; events a setting from the forecast of ascella_cz_ensemble at four times its samples",
+ "datasets": 20000,
+ "changes_with_mesh": [
+  {
+   "mesh_spread": "0.0000",
+   "iteration_spread": "0.0000",
+   "straight_change": "0.00",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.982",
+    "undecided": "0.018"
+   }
+  },
+  {
+   "mesh_spread": "0.0176",
+   "iteration_spread": "0.0000",
+   "straight_change": "0.00",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.866",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.134"
+   }
+  },
+  {
+   "mesh_spread": "0.0294",
+   "iteration_spread": "0.0000",
+   "straight_change": "0.00",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.989",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.011"
+   }
+  }
+ ],
+ "changes_in_time": [
+  {
+   "mesh_spread": "0.0000",
+   "iteration_spread": "0.0100",
+   "straight_change": "0.00",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.013",
+    "no_dependence_seen": "0.099",
+    "undecided": "0.887"
+   }
+  },
+  {
+   "mesh_spread": "0.0000",
+   "iteration_spread": "0.0176",
+   "straight_change": "0.00",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.036",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.964"
+   }
+  },
+  {
+   "mesh_spread": "0.0000",
+   "iteration_spread": "0.0294",
+   "straight_change": "0.00",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.009",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.991"
+   }
+  },
+  {
+   "mesh_spread": "0.0000",
+   "iteration_spread": "0.0000",
+   "straight_change": "0.03",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.124",
+    "undecided": "0.875"
+   }
+  },
+  {
+   "mesh_spread": "0.0000",
+   "iteration_spread": "0.0000",
+   "straight_change": "0.06",
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  }
+ ]
+}
