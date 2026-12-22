@@ -1,6 +1,6 @@
 # Review record: exact checks of maps on a sedenion annihilator
 
-Pull request 1355, branch `archive/annihilator-differential`, tier T2. Two readers read one brief at 40bbfd25f: `agy` on gemini-4-neon-low, which ran exact computations of its own, and the free `opencode-go/subq-savant-1.4-free` reader, which could not run code.
+Pull request 1355, branch `archive/annihilator-differential`, tier T3 by size after the first commits. Two readers read one brief at 40bbfd25f: `agy` on gemini-4-neon-low, which ran exact computations of its own, and the free `opencode-go/subq-savant-1.4-free` reader, which could not run code.
 
 | Claim | agy | Savant | Disposition |
 |---|---|---|---|
@@ -18,6 +18,8 @@ Pull request 1355, branch `archive/annihilator-differential`, tier T2. Two reade
 4. agy and Savant 2, the 72 cells of the overflow tables and the isotropy of K are recorded: fixed, both are cited.
 
 5. The Advisor: the coordinates w_ij carried a factor 1/2 that the test did not use: fixed. The selection of the batch and its exploratory status were not stated: fixed.
+
+6. grok, high effort, on 0059ced05: the reduction, the ideal and the coordinates of u hold, with controls of its own off the quadric and on split and generic pairs. One word fixed: at |s| = 1 two of the roots are 0, so the text no longer calls all of them nonzero. It places K in two further notes and finds the maps d_b in none.
 
 ## Measured
 

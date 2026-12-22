@@ -134,9 +134,10 @@ Survives:
   I - (3/4) Lap + (1/8) Lap^2 is the harmonic projector. [E]
 - d_b^T d_b is |b|^2 times one fixed matrix for every real b in K. [E]
 - For complex b = (k + e^(i t) k')/sqrt 2 with orthogonal k, k' in K of squared length 2, let s = sin t and let u in
-  [-1, 1] be w03 - w12, where w_ij are the coordinates of k ^ k' on the basis e4 - e15, e5 + e14, e6 - e13, e7 + e12. The nonzero eigenvalues of
-  d_b^H d_b are the roots of x^2 - (6 +- 2 u s) x + 8 (1 - s^2), so at s = 1 the rank falls from 4 to 2 for every pair.
-  [E] The conversation gives the case u = 0, 3 +- sqrt(1 + 8 s^2).
+  [-1, 1] be w03 - w12, where w_ij are the coordinates of k ^ k' on the basis e4 - e15, e5 + e14, e6 - e13,
+  e7 + e12. Beside 12 zeros the eigenvalues of d_b^H d_b are the roots of x^2 - (6 +- 2 u s) x + 8 (1 - s^2). Two of
+  the roots vanish at |s| = 1, so the rank falls from 4 to 2 there for every pair. [E] The conversation gives the case
+  u = 0, 3 +- sqrt(1 + 8 s^2).
 - For imaginary octonions x, y the anticommutator of L_x and L_(y e8) sends (c, d) to ([x, conj d, y], [y, conj c, x])
   with the associator [ , , ]. [E] The conversation states the first component with the opposite sign.
 
