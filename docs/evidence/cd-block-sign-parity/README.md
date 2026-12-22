@@ -26,8 +26,8 @@ through A_8.
 
 Proof. Take one i and sum its three terms over a in o + H, b in c + H.
 
-1. a_i b_i: the sum factors into the sum of a_i and the sum of b_i. A linear functional takes the value 1 on 0 or 2^(k-1)
-   elements of H, an even number since k >= 2, so each factor is even.
+1. a_i b_i: the sum factors into the sum of a_i and the sum of b_i. On a coset of H a bit takes the value 1 on 0, 2^(k-1)
+   or 2^k elements, an even number since k >= 2, so each factor is even.
 2. a_i d(b|i): the sum of a_i factors out and is even.
 3. b_i d(a|i) d(b|i) d(a|i + b|i): fix b with b_i = 1. For b|i = 0 the term vanishes. For b|i != 0 it counts the a with a|i different
    from 0 and from b|i. Let K be the kernel of u -> u|i on H.
@@ -62,7 +62,7 @@ One photon reads it. A coupler that sends the photon into columns 0 and 1 of a b
 eight products multiply to the parity. The scale a = 4 fits every sign block, so the reading needs no knowledge of the class. A two-photon
 reading of four-sign products takes 12.6 to 14.6 s a setting on Belenos against 6 to 7 s for one photon, and its rate is of order 1 / a^4. No
 job is proposed: the [Ascella four-term case](../../design/ascella-pathion-four-term-blocks-case.md) reads signed blocks of this kind, and the two
-[associator visibility](../../design/belenos-associator-visibility-case.md) jobs already show on Belenos that two-photon counts follow four-sign products.
+[associator visibility](../../design/belenos-associator-visibility-case.md) jobs read two-photon counts on Belenos whose allowed output pairs are set by such sign products.
 
 ## Scope
 

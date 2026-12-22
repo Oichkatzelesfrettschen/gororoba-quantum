@@ -1910,7 +1910,8 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-block-sign-parity/sign_parity.py --check",
       "name": "core-cd-block-sign-parity",
-      "seconds": 40.0,
+      "seconds": 20.0,
+      "workers": "all",
       "replays": [
         "docs/evidence/cd-block-sign-parity/result.json"
       ]
