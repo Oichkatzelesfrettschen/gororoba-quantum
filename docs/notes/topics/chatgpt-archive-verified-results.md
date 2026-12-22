@@ -106,6 +106,49 @@ y = e1 + e3 give N(xy) = 0 against 4), and N(xy) = N(x)N(y) across the hierarchy
 (e3 + e10)(e6 - e15) = 0 [E]; "fractal doping" adds to x the multiples phi^-k x, k >= 1, which sum to phi x, so the doped
 element is (1 + phi) x = phi^2 x, a scalar rescaling. The de Marrais names agree through dimension 256; "reston" and "dudon" appear in no held source.
 
+## Four conversations dense in display equations (created 2026-03 to 2026-10)
+
+An exploratory batch, with no prediction recorded before it ran. The export was ranked by display equations per
+character over the 318 conversations whose assistant text matches the keywords of at least three of seven fields twice
+each (Cayley-Dickson and octonions, exceptional algebras, moonshine and the Leech lattice, Clifford and Hurwitz, p-adic
+numbers, Kac-Moody algebras, magic squares). The batch takes ranks 1, 7, 8 and 24: of the six among the first 24 that
+were created in 2026, the four of moderate length. Ranks 22 and 23, of more than 900,000 characters each, and the 18 of
+2024 and 2025 are unread. Its topics are a Dirac operator on the sedenions, box-kite tables, annihilator maps, and a
+stability bound for the Navier-Stokes equations. Of 43 checkable claims 36 hold or are published results, one holds in
+part and 6 fail; the row-by-row verdicts stay with the owner's private export. Most restate results of this repository.
+The [E] values below come from
+[scripts/annihilator_differential_checks.py](../../../scripts/annihilator_differential_checks.py) and [its
+test](../../../tests/scripts/test_annihilator_differential_checks.py), a second implementation beside the exact checks
+of the audit.
+
+Let K = ker L(e1 + e10), of dimension 4, P its orthogonal projector, and d_b = P L_b (I - P) for b in K.
+
+The kernel K, its SU(2) isotropy in G2 and the compressions of left multiplications to it are recorded in
+[a5-kernel-bundles](../../evidence/a5-kernel-bundles/README.md); the maps d_b are not found in this repository or in
+gororoba-math by keyword search.
+
+Survives:
+- d_b has square 0, which holds for any projector, and rank 4 with image K for b != 0 real. Its homology has dimension
+  16 - 2 * 4 = 8, and no harmonic vector meets K. At b = e4 - e15 the Laplacian d^T d + d d^T has
+  eigenvalues 0, 2, 4 with multiplicities 8, 4, 4, and the next item carries this to every real b with |b|^2 = 2, so
+  I - (3/4) Lap + (1/8) Lap^2 is the harmonic projector. [E]
+- d_b^T d_b is |b|^2 times one fixed matrix for every real b in K. [E]
+- For complex b = (k + e^(i t) k')/sqrt 2 with orthogonal k, k' in K of squared length 2, let s = sin t and let u in
+  [-1, 1] be w03 - w12, where w_ij are the coordinates of k ^ k' on the basis e4 - e15, e5 + e14, e6 - e13,
+  e7 + e12. Beside 12 zeros the eigenvalues of d_b^H d_b are the roots of x^2 - (6 +- 2 u s) x + 8 (1 - s^2). Two of
+  the roots vanish at |s| = 1, so the rank falls from 4 to 2 there for every pair. [E] The conversation gives the case
+  u = 0, 3 +- sqrt(1 + 8 s^2).
+- For imaginary octonions x, y the anticommutator of L_x and L_(y e8) sends (c, d) to ([x, conj d, y], [y, conj c, x])
+  with the associator [ , , ]. [E] The conversation states the first component with the opposite sign.
+
+Fails:
+- Three complex structures I, J, K fixed on a basis of K and moved along the orbit of K by G2. The stabilizer su(2) of
+  e1 and e2 commutes with none of the three, so the moved structures depend on the group element chosen. [E]
+- Projection of the derivative onto K taken as the canonical connection of G2/SU(2): the two differ, since the
+  projected action of the complement of su(2) on K is not zero. [E]
+- 19 octahedra in the seven overflow emanation tables of dimension 32: each table holds 72 cells
+  ([2008 trip-synchronicity note](../papers/0804.3416.md)), that is 3 octahedra, so the total is 21. [E][R]
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim

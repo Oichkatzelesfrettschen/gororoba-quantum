@@ -157,7 +157,7 @@ row below is an exact check of `scripts/a5_null_slice_boost_algebra.py --check`;
 | A5-614 | on the cone, ker L_y = (t - K(x)) T, from y (t - K(x)) e_m = +-(r^2 - t^2) e_m'; the four vectors frame a trivial kernel bundle over the punctured cone | proved |
 | A5-615 | the covariance algebra has dimension 8, inside the rotations; no boost acts covariantly on L_y | proved |
 | A5-616 | over the 51 clean slices of dimensions 16, 32 and 64 the cone and the fourfold kernel exist at every level; only the seven slices of A_5 carry both a Clifford space and the so(n,1) relations | proved |
-| A5-617 | the relations hold exactly when the defects have disjoint stars | survives |
+| A5-617 | the relations hold exactly when the defects have disjoint stars | refuted at dimension 16 (A5-768); disjoint stars imply the relations |
 | A5-618 | two families: so(2^(n-2) - 2, 1) at time index 7 * 2^(n-3), computed for n = 4 to 7, and so(7,1) on the octonion-space slice, computed for n = 6 and 7; proved for every n ([family proof](../../evidence/a5-null-slice-family-proof/README.md)) | proved |
 | A5-619 | the covariance algebras are su(3) on A_5 and the G_2 derivations on the octonion-space slice of A_n for every n >= 6 (A5-642) ([covariance blocks](../../evidence/a5-null-slice-covariance/README.md)) | proved |
 | A5-620 | a bracket-preserving map from the corner boost data of arXiv 2611.34924 (equations 3.41 to 3.43, 3.61 to 3.64) to (P_T, K_a) | superseded by A5-628 |
@@ -189,6 +189,9 @@ The second record, [a5-null-slice-associator-envelope](../../evidence/a5-null-sl
 | A5-649 | (D - 2)(D - 4)(D + 6)/2 ordered basis triples have nonzero associator for every D >= 4: Theorem 1 of [cd_associator_defect_census.md](cd_associator_defect_census.md), with a second derivation through the doubling recursion of the associativity cocycle ([census](../../evidence/a5-left-table-census/README.md)) | proved |
 | A5-661 | over F_p, p odd, the nonzero nilpotents of A_n are the nonzero pure imaginary vectors of norm 0 and a nontrivial idempotent has Re = 1/2 and N = 0, for every n; the counts p^(2^n - 2) and p^(2^n - 2) + p^(2^(n-1) - 1) hold at seven pairs up to A_4 over F_3 ([counts](../../evidence/a5-nilpotent-idempotent-counts/README.md)) | proved |
 | A5-662 | over F_p for odd prime p and n >= 2, p^(2^n - 2) square-zero elements including 0 and p^(2^n - 2) + p^(2^(n-1) - 1) idempotents excluding 0 and 1. Lean proves the formulas for `CayleyDickson.Tower` ([point count and Lean citation](../../evidence/a5-nilpotent-idempotent-counts/README.md), status changed 2026-12-11) | proved |
+| A5-763 | the A5-662 counts hold at every vector of nonzero doubling parameters for n >= 2 (Pfister discriminant a square), and idempotents plus square-zero lines number the isotropic lines (q^h - 1)(q^(h-1) + 1)/(q - 1), h = 2^(n-1) ([counts](../../evidence/a5-nilpotent-idempotent-counts/README.md)) | proved |
+| A5-764 | two-term left multiplications e_i +- e_j keep their rational kernel over every field of characteristic other than 2, independent of the sign, with Gram spectrum {0, 2, 4}; rank D/2 over F_2 ([counts](../../evidence/a5-nilpotent-idempotent-counts/README.md)) | proved |
+| A5-765 | the quadratic identity and the A5-661 counts need e_0 = 1, e_i^2 = -1 and anticommuting distinct units, not associativity; no nilpotent of index above 2 ([counts](../../evidence/a5-nilpotent-idempotent-counts/README.md)) | proved |
 | A5-663 | dim Der(J_3(O)) = 52 under the cd_core octonions; the stabilizers of J_3(R) and J_3(C_e2) are the entrywise G_2 and su(3) of A5-619 ([stabilizers](../../evidence/a5-albert-derivation-stabilizers/README.md)) | proved |
 
 What the slice changes for the program:

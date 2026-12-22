@@ -1907,6 +1907,13 @@
    "index": 3
   },
   {
+   "path": "scripts/a5_nilpotent_idempotent_counts.py",
+   "name": "GENERIC_SEED",
+   "value": 23436,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/test_a5_fiber_rank_v17.py",
    "name": "BATCH_SEED",
    "value": 37542,
@@ -1996,6 +2003,13 @@
    "value": 3609,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 518
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/cd-shuffle-null/t7_associator.py",
+   "name": "seed",
+   "value": 43195,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 519
   }
  ],
  "runtime": [
@@ -3929,6 +3943,20 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 517,
    "reason": "seed of the CCD 4 null positions of the in_grid_forced_scores.py rerun on the fixed exclusion, passed as --seed-ccd4 qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#517"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-cross-sector-results.md",
+   "value": 9792,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 514,
+   "reason": "seed of the narrow cross-sector null, passed to blind_s19_ccd3_cross_score.py on the command line; this record retains the run"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-cross-sector-results.md",
+   "value": 14787,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 515,
+   "reason": "seed of the one-realization timing run on the narrow family, passed on the command line; its output is not retained"
   }
  ],
  "owned": [

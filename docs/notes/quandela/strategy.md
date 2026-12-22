@@ -20,6 +20,11 @@ Where to look:
 
 ## 1. Cost model (measured)
 
+The free plan is metered in QPU seconds: 600 a month for both QPUs together, under an offer record of 2026-11-30
+([the plan and what a month holds](../../runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds)). The table below is the
+credit plan that charged every job up to 2026-11-28. Under seconds a job with many settings costs its own run time, about
+8 s plus 6 to 7 s for each one-photon setting, and packing saves the fixed part alone.
+
 | Item | Value | Authority |
 |---|---|---|
 | Per job, any Explorer platform | 1 credit, drawn as `free_credits` from the 200-credit monthly pool | token usage report after jobs e12075f3 (sim) and 7419efb8 (QPU) |
@@ -28,10 +33,9 @@ Where to look:
 | Iterated job | 1 credit for 8 iterations (fringe job 685945a8, 83 s on sim:belenos); 1.003 credits for 32 iterations of 1500 samples (job b8e2ec0c, 221 s on qpu:belenos) | usage report after the fringe jobs; run record of b8e2ec0c |
 | Seconds charged | `duration_seconds` in the usage report (12 to 18 s per sim job, 13 s for a 10000-shot QPU job, about 10 s per iteration) | usage report |
 
-The job, not the shot, is the cost unit: a 10000-shot QPU job costs 1.01
-credits and a 347113-shot two-photon job 1.35. Everything that puts more
-configurations into one job (iterations, packing) divides the cost; nothing
-that adds shots changes it materially.
+Under the credit plan the job, not the shot, was the cost unit: a 10000-shot QPU
+job cost 1.01 credits and a 347113-shot two-photon job 1.35, so packing more
+configurations into one job divided the cost.
 [quandela-credit-optimization.md](../../runbooks/quandela-credit-optimization.md)
 holds the full billing rule, its per-job evidence and the job-shape timing.
 
@@ -996,9 +1000,11 @@ the couplers equaled Q1's throughout.
     1500-sample openings passed, in both job forms, interleaved in time
     with the failures. The rule was read off these same jobs, so the split
     is descriptive (docs/archive/handoffs/belenos-first-load-hypothesis-2026-10-18.md).
-    Open: a matched 1500 and 10000 opening pair at one hour, persistence
-    through consecutive large entries, the threshold, and whether opening
-    on another mesh prevents the failure.
+    Read on 2026-12-22 ([opening states](../../evidence/quandela/opening-states/README.md)): without an
+    input override the budget rule holds in 8 of 8 openings. Three openings at 1500
+    samples failed on 2026-11-28 in jobs that name input modes, where every setting
+    failed. All 16 settings that followed another mesh in their job, without the
+    override, passed: open on another mesh and drop that setting.
 
 **Per-seed mesh variance of a share.** The compiled mesh is a function of the
 iteration's circuit parameters and compilation seed, and the observable moves

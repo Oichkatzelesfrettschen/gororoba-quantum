@@ -1,0 +1,95 @@
+{
+ "schema": "ascella-cz-design-study-v1",
+ "settings": 144,
+ "same_seed": 0,
+ "same_mesh": 0,
+ "runs": {
+  "job-00 2026-10-31": {
+   "seconds": 221,
+   "samples_a_setting": 4000
+  },
+  "job-01 2026-10-31": {
+   "seconds": 221,
+   "samples_a_setting": 4000
+  },
+  "job-00 2026-11-09": {
+   "seconds": 268,
+   "samples_a_setting": 28241
+  },
+  "job-01 2026-11-09": {
+   "seconds": 268,
+   "samples_a_setting": 26925
+  }
+ },
+ "process_fidelity": {
+  "2026-10-31": {
+   "score": "0.849",
+   "interval": [
+    "0.828",
+    "0.869"
+   ]
+  },
+  "2026-11-09": {
+   "score": "0.832",
+   "interval": [
+    "0.824",
+    "0.839"
+   ]
+  }
+ },
+ "homogeneity": {
+  "equal_laws": {
+   "chi_square": "2599",
+   "degrees_of_freedom": 426
+  },
+  "common_rail_change_fitted": {
+   "chi_square": "1903",
+   "degrees_of_freedom": 424
+  }
+ },
+ "spread_of_the_correct_fraction": {
+  "all settings with one ideal outcome": {
+   "settings": "12",
+   "mean_change": "+0.0120",
+   "one_mesh_sd": "0.0176"
+  },
+  "the four of the truth tables": {
+   "settings": "4",
+   "mean_change": "+0.0091",
+   "one_mesh_sd": "0.0294"
+  }
+ },
+ "hom": {
+  "submissions": 55,
+  "least": "86.54",
+  "most": "89.10",
+  "above_90": 0,
+  "largest_change_within_a_day": "2.56"
+ },
+ "designs": [
+  {
+   "design": "one job, stored reference inside",
+   "jobs": 1,
+   "iterations": 60,
+   "seconds": 184,
+   "fits_one_month": true,
+   "score_standard_error": "0.0066"
+  },
+  {
+   "design": "two jobs, present design",
+   "jobs": 2,
+   "iterations": 120,
+   "seconds": 368,
+   "fits_one_month": true,
+   "score_standard_error": "0.0051"
+  },
+  {
+   "design": "a new reference, then the present design",
+   "jobs": 4,
+   "iterations": 264,
+   "seconds": 904,
+   "fits_one_month": false,
+   "score_standard_error": "0.0051"
+  }
+ ]
+}
