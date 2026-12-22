@@ -115,7 +115,7 @@ VARIANTS = re.compile(r"V0v|V1|V4w?|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
 # A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit P that keeps at least half the
-# bins live (1 <= P < 128 at 140 bins); cd_shuffle refuses any other unit.
+# bins live (every P from 1 to 255 at 189 bins); cd_shuffle refuses any other unit.
 CD_MODE = re.compile(r"^cds?([1-9][0-9]{0,2})$")
 
 
