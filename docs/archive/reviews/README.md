@@ -461,6 +461,7 @@ The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) 
 The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 1338) records agy and the free opencode reader on the forward-minus-reversed peak counts at the 30 au floor: both confirmed the record's order and the recomputed counts, and agy's five findings (variant power, the reversed-maximum offset, peak clustering and two truncation-counter defects that change no count) are resolved in the results and the script.
 | [gpt-ada-archive-extension/record.md](gpt-ada-archive-extension/record.md) | agy Neon low and opencode Savant in two passes, then the Advisor, on the archive audit extension, the ds-frontier replay and the three-term ratio of the GPT-Ada crosswalk (PR 1339) |
 | [Tuna-17 drive-context case](tuna17-drive-context-bracket-case/record.md) | Scale, sign and drift of the bracketed contrast, and the refuted variance factor |
+| [Plan closures](plan-closures-tuna-ascella-rocq/record.md) | Receipts of four closed plans and one failed prediction |
 
 The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329) records the review of `GpuBatchedEchelon` and `fiber_rank_v18.py`, whose ranks equal v17 at N = 12 and N = 16.
 
