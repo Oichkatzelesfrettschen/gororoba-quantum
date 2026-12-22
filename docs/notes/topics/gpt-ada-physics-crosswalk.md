@@ -149,7 +149,7 @@ Consequences.
   n = 6 on: the zero-divisor geometry of the tower and the Clifford count separate from A_6.
 
 Novelty bound. The alternativity criterion and the recursive form of alternative elements are Moreno's; the dimension
-n + 5 of the largest linear subspace, its comparison with rho(2^n), and the count 2^(n-3) of maximal basis spans were
+n + 5 of the largest linear subspace, its comparison with rho(2^n), and the count 2^(n-3) of largest basis spans were
 not found in that paper or in arXiv and OpenAlex searches for Cayley-Dickson with Hurwitz-Radon, alternative elements,
 Clifford anticommuting and norm multiplicative (2026-12-21). They are elementary consequences and may be folklore.
 
@@ -188,17 +188,15 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 | FoldMerge kernel as the nonlocal part of an eddy-viscosity closure, tau = -2 nu_t S + (2/3) k I + NL (branch, 2025-02) | elementary | the Boussinesq closure with an undefined nonlocal remainder |
 | Tulip's theory extended by the loop-quantum-gravity area spectrum, the evaporation time 5120 pi G^2 m^3/(hbar c^4) and Lotka-Volterra competition (branches, 2023-07 and 2024-10) | no Tulip content | each formula is the standard one, quoted; no coupling to a Tulip construct is defined |
 
-## Open items
-
-- A Lean statement and proof of the n + 5 bound for linear norm-multiplicative subspaces, beside the composition-algebra
-  and Hurwitz-Radon formalization in gororoba-math.
-
 ## Settled items
 
-The [record](../../evidence/gpt-ada-crosswalk/results.md) holds the proofs:
+The [record](../../evidence/gpt-ada-crosswalk/results.md) holds the proofs and cites the Lean files by path, sha256 and
+commit:
 
-- The number of maximal basis spans is 2^(n-3) for every n >= 3 (P7, step 7) [T].
-- L(e_i + s e_j) is singular exactly at non-anticommuting pairs for every n and both signs (P7, step 8) [T].
+- The largest linear norm-multiplicative subspace of A_n has dimension n + 5 for every n >= 3 (P7) [T], proved in Lean.
+- The number of basis spans of the largest dimension is 2^(n-3) for every n >= 3 (P7, step 7) [T], proved in Lean.
+- L(e_i + s e_j) for distinct imaginary units is singular exactly at non-anticommuting pairs for every n and both signs
+  (P7, step 8) [T], proved in Lean.
 - No uncurved A-infinity structure on O, ungraded or graded by Z or Z/2, has the octonion product as m_2, whatever its
   m_1 (P5) [T]. The gororoba-open registry refutes the FoldMerge candidate of RPT-035 in C-611, on the sedenions, and
   C-1804, on O with m_1 = 0; a transfer that changes m_2 is another product and leaves that candidate.

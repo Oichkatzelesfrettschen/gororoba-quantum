@@ -461,6 +461,7 @@ The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) 
 The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 1338) records agy and the free opencode reader on the forward-minus-reversed peak counts at the 30 au floor: both confirmed the record's order and the recomputed counts, and agy's five findings (variant power, the reversed-maximum offset, peak clustering and two truncation-counter defects that change no count) are resolved in the results and the script.
 | [gpt-ada-archive-extension/record.md](gpt-ada-archive-extension/record.md) | agy Neon low and opencode Savant in two passes, then the Advisor, on the archive audit extension, the ds-frontier replay and the three-term ratio of the GPT-Ada crosswalk (PR 1339) |
 | [Tuna-17 drive-context case](tuna17-drive-context-bracket-case/record.md) | Scale, sign and drift of the bracketed contrast, and the refuted variance factor |
+| [Plan closures](plan-closures-tuna-ascella-rocq/record.md) | Receipts of four closed plans and one failed prediction |
 
 The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329) records the review of `GpuBatchedEchelon` and `fiber_rank_v18.py`, whose ranks equal v17 at N = 12 and N = 16.
 
@@ -468,4 +469,6 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [left-table-lean-citations/record.md](left-table-lean-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on the Lean citations of the left-table census: why the F_p instance is the published envelope theorem (PR 1351) |
 | [qi-submit-routes-lease/record.md](qi-submit-routes-lease/record.md) | agy Neon low, opencode Savant and Nemotron, then the Advisor, read the four Quantum Inspire submit routes that take the account submit lease; the wording for the Ry emulator, the refusal of a second take and one test were corrected; pull request 1357 |
 | [anticommuting-units/record.md](anticommuting-units/record.md) | agy Neon low and opencode Savant, then the Advisor, on the count of maximal unit sets, the two-term criterion at every level and the vanishing differentials on O (PR 1347) |
+| [annihilator-differential/record.md](annihilator-differential/record.md) | agy Neon low and opencode Savant, then the Advisor, on the maps P L_b (I - P) of a sedenion annihilator and the first dense-equation batch of the archive audit (PR 1355) |
+| [norm-multiplicative-citation/record.md](norm-multiplicative-citation/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean proofs of the norm-multiplicative bound in the crosswalk (PR 1354) |
 | [parallel-rule-floor/record.md](parallel-rule-floor/record.md) | agy Neon low and opencode Savant, then the Advisor, on the 100 ms floor of the process-pool rule (PR 1356) |
