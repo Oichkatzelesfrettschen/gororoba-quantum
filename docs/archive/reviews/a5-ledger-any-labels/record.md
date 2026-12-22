@@ -16,6 +16,9 @@ The change edits the primes cell alone: 53 rows read `char0`, 11 `both`,
    keeps `any`.
 5. A row whose deciding computation records no field keeps its label and reads UNRESOLVED below.
 
+A superseded row takes the label of the row that replaces it (A5-040, A5-044, A5-052), except where its own
+claim names no field (A5-076).
+
 A label of `odd` fits a bare kernel dimension of a two-term operand (A5-764). Each row here that names
 such a dimension also asserts something over a narrower field, so none takes `odd`.
 
