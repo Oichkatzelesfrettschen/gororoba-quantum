@@ -626,6 +626,19 @@ class GuardTest(unittest.TestCase):
             self.assertEqual(r[2:5], ["nan", "1", "nan"])
             self.assertEqual(r[6], "0")
 
+    def test_score_without_a_joint_maximum_reports_the_secondary_statistics_only(self):
+        null = cs.null_directory(self.out, self.TAG)
+        data = {"J": [-float("inf"), [-1, -1]], "S59only": [1.5, [0, 3]], "S73only": [-float("inf"), [-1, -1]]}
+        meta = {"seed": DRAW + "#4", "shard": [0, 1], "seconds": 1.0, "device": "numpy", "data": data}
+        (null / "meta.json").write_text(json.dumps(meta))
+        result = cs.score_cmd(self.root, self.out, DRAW + "#4")
+        for key in ("J", "p", "member", "params", "S59", "S73", "stamp_width", "point_like", "outcome"):
+            self.assertIsNone(result[key], key)
+        self.assertEqual(result["realizations"], 6)
+        self.assertEqual(result["secondary"]["S59only"]["member"], [0, 3])
+        self.assertAlmostEqual(result["secondary"]["S59only"]["p"], 4.0 / 7.0)
+        self.assertIsNone(result["secondary"]["S73only"]["p"])
+
 
 if __name__ == "__main__":
     unittest.main()

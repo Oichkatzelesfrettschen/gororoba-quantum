@@ -1634,6 +1634,26 @@ def score_cmd(root: Path, famdir: Path, ref: str):
     z = np.load(out / "maxima.npz")
     J, (slab, row) = meta["data"]["J"]
     finite = int(np.count_nonzero(np.isfinite(z["J"])))
+    secondary = {}
+    for name in ("S59only", "S73only"):
+        v, where = meta["data"][name]
+        secondary[name] = {
+            "value": v,
+            "member": where,
+            "p": p_value(v, z[name]) if v is not None and np.isfinite(v) else None,
+        }
+    if J is None or not np.isfinite(J) or slab < 0 or row < 0:
+        # No member is tested in both sectors: the joint statistic, its p-value and the member's stamps do not exist.
+        result = dict.fromkeys(
+            ("J", "p", "member", "params", "S59", "S73", "null_p95_S", "stamp_width", "point_like", "outcome"), None
+        ) | {
+            "seed": spelled,
+            "realizations": finite,
+            "injection_width_interval": shape_interval(famdir, space.name, tag),
+            "secondary": secondary,
+        }
+        (out / "score.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
+        return result
     p = p_value(J, z["J"])
     s59, s73 = (float(v) for v in data_row(out, slab, row)[1:3])
     pct = {s: float(np.nanquantile(z["at_max"][:, i], 0.95)) for i, s in enumerate((59, 73))}
@@ -1651,10 +1671,6 @@ def score_cmd(root: Path, famdir: Path, ref: str):
         iv = interval[sector]
         point_like[sector] = bool(iv is not None and iv[0] <= widths[sector] <= iv[1])
     outcome = outcome_class(p, s59, s73, pct, point_like, finite)
-    secondary = {}
-    for name in ("S59only", "S73only"):
-        v, where = meta["data"][name]
-        secondary[name] = {"value": v, "member": where, "p": p_value(v, z[name]) if np.isfinite(v) else None}
     result = {
         "seed": spelled,
         "realizations": finite,
