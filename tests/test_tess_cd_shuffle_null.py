@@ -131,6 +131,10 @@ class CdShuffle(unittest.TestCase):
         self.assertEqual(result["registered_band"], "holds")
         self.assertEqual(result["histogram"], [0, 0, 56, 0, 0])
         self.assertIsNone(result["edge_neighbor_correlation"])
+        self.assertEqual(
+            {p: u["fraction"] for p, u in result["per_unit"].items()}, {"9": 1, "37": 1, "83": 0, "121": 0}
+        )
+        self.assertEqual(sum(u["below"] for u in result["per_unit"].values()), result["below"])
         scores.pop((cores[-1], 121))
         with self.assertRaises(KeyError):
             t4_full.summarize(ref, scores)

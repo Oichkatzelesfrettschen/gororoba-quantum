@@ -61,7 +61,8 @@ T4 measures a necessary mean under tie-free joint exchangeability. With four shu
 below the reference must be uniform on 0 through 4 under that hypothesis. A reference fixed at zero
 and a random permutation of (-2,-1,1,2) gives K = 2 every time. It passes a mean check exactly
 while the reference never wins. Even uniform within-core ranks would leave dependence across cores
-and the forward winner probability untested. Treat the registered band as a diagnostic only.
+and the forward winner probability untested. The registered band is read as a diagnostic only
+([dated record](AMENDMENT-T4-full-reading.md), written during the run with no full-set score opened by its author).
 For a new validation, preserve ties, support and core identities, report all five rank counts,
 and calibrate the complete maximum on held-out null fields with the same selection and preprocessing.
 Do not change the pilot thresholds retrospectively.
@@ -70,6 +71,8 @@ The [pilot reader](t4_analyze.py) selects the diagonal only. Run
 `python t4_full.py STAGE2 V4_EVIDENCE` with the [full reader](t4_full.py) for the
 [amendment](AMENDMENT-T4-full.md) and [erratum](ERRATUM-T4-full.md).
 The reader requires all 448 off-diagonal scores and 56 reverse references.
+It reports the fraction of cores below the reference for each unit beside the family mean,
+since units on opposite sides of the reference can average to 0.5.
 It retains strict comparisons even on ties, reports ties separately and labels
 the registered band without asserting validity. The additional descriptive
 correlation uses horizontally and vertically adjacent retained cores, counting
@@ -81,7 +84,7 @@ chosen after the design and does not change the registered thresholds.
 | Test | Record | State |
 |---|---|---|
 | T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md), [script](t1_t3_sign_table.py) | T1 holds; T3 leakage exactly 0 (mechanism above) |
-| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py), [full-set amendment](AMENDMENT-T4-full.md) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive. The 8 diagonal cores cannot decide exchangeability (sd 0.125 under independent tie-free exchangeable cores); the full set runs on the 56 off-diagonal cores |
+| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py), [full-set amendment](AMENDMENT-T4-full.md), [its reading](AMENDMENT-T4-full-reading.md) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive. The 8 diagonal cores cannot decide exchangeability (sd 0.125 under independent tie-free exchangeable cores); the full set runs on the 56 off-diagonal cores |
 | T6 two-term realizations at every level, dims 8 to 512, and partner sums against Levratti ZD(n) (exact) | [prediction](PREDICTION-T6.md), [result](RESULT-T6.md), [dim 512 and Levratti](RESULT-T6b-T6c.md), [scripts](t6_levels.py), [partners](t6c_partners.py), [per pair](t6d_perpair.py) | holds: C != 0 exactly on the two-term zero divisors; Z(N) = 2 Z(N-1) + (2^(N-1)-1)(2^(N-1)-2) for N = 4 to 9 (finite checks; the recursion, the palindrome and nullity = d/2 are gororoba-math theorems, mapped in [the proof map](RESULT-T6e-proof-map.md)); per pair at dims 16 to 128, nullity of L_x = partner count = d/2, and the partner sums equal ZD(4) to ZD(7) |
 | T5 two-term realizations against the zero-divisor corpus (exact) | [prediction](PREDICTION-T5.md), [result](RESULT-T5.md), [script](t5_two_term.py) | holds: the 42 zero-divisor pairs fail, the 63 others are orthogonal |
 

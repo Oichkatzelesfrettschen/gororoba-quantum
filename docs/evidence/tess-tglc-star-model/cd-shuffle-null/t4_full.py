@@ -28,12 +28,15 @@ def maximum(rows, core):
 
 def summarize(reference, scores):
     counts = {}
+    below = dict.fromkeys(UNITS, 0)
     ties = 0
     for core in CORES:
         r = reference[core]
         values = [scores[core, p] for p in UNITS]
         counts[core] = sum(v < r for v in values)
         ties += sum(v == r for v in values)
+        for p, v in zip(UNITS, values, strict=True):
+            below[p] += v < r
     histogram = Counter(counts.values())
     total = sum(counts.values())
     denom = len(CORES) * len(UNITS)
@@ -52,6 +55,7 @@ def summarize(reference, scores):
         "below": total,
         "comparisons": denom,
         "fraction": total / denom,
+        "per_unit": {str(p): {"below": k, "cores": len(CORES), "fraction": k / len(CORES)} for p, k in below.items()},
         "registered_band": band,
         "ties": ties,
         "histogram": [histogram[k] for k in range(5)],
