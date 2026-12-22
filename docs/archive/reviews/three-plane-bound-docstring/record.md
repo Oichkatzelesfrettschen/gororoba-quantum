@@ -25,3 +25,8 @@ did not ignore, and `git status` shows no other.
 The docstring cites the merge commit of gororoba-math pull request 380, `eef190f10`, whose Lean source has the stated
 sha256. The full Lean gate (`sh ci/check.sh`) passed on the same tree and is posted there as `lean-full-gate`; this pull
 request merges after the `rocq` run of that commit is green, which makes it a fully gated commit of `main`.
+
+## Hosted round (head 68625870f)
+
+One finding: this record had no inbound link, which the guide's "Documents" section requires. Survives: the review
+index now links it, and links `gpu-batched-reduce/record.md`, which lacked one too.

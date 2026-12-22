@@ -455,3 +455,7 @@ The [v17 N=16 acceptance review](v17-n16-acceptance/record.md) (pull request 131
 The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) records agy and the Advisor on the driver and case before the push, and agy with the free opencode reader on the outcome: six fixed pre-run findings, one refuted, and no outcome finding against the exact mod-p GEMM backends on the T4.
 
 The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 1338) records agy and the free opencode reader on the forward-minus-reversed peak counts at the 30 au floor: both confirmed the record's order and the recomputed counts, and agy's five findings (variant power, the reversed-maximum offset, peak clustering and two truncation-counter defects that change no count) are resolved in the results and the script.
+
+The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329) records the review of `GpuBatchedEchelon` and `fiber_rank_v18.py`, whose ranks equal v17 at N = 12 and N = 16.
+
+The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull request 1343) records agy and the free opencode reader on the digit and accumulator bounds that `modular_echelon_gpu.py` states, each checked against the Lean source it cites.
