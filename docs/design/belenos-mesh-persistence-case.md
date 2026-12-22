@@ -63,7 +63,7 @@ cell.
 `analysis.json` is written to the run directory; the frozen `cases.json` must match the run's byte for byte, and all
 five iterations must return counts.
 
-- **Identity, the first decision.** `qd_belenos_mesh.decode` turns each returned `computed_circuit` into its 24-mode
+- **Identity, the first decision.** Perceval's deserializer decodes each returned `computed_circuit` to its 24-mode
   unitary, which is compared with the unitary of the retained `computed_circuit` of the same circuit parameters and
   seed; the two are one mesh when their largest entry difference is at most 1e-4. Phases rounded to single
   precision move an entry by 4.5e-7, a difference of 1e-4 moves a share by at most 2e-4 against a binomial error

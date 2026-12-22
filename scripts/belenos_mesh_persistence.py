@@ -35,7 +35,6 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import belenos_mode_swap_interleaved as swap  # noqa: E402
-import qd_belenos_mesh as mesh  # noqa: E402
 from qd_platform import sha256_bytes  # noqa: E402
 from scipy.stats import chi2  # noqa: E402
 
@@ -273,11 +272,11 @@ def retained_circuits(runs: Sequence[Path], digests: Sequence[str]) -> list[Any]
     return circuits
 
 
-def mesh_unitary(circuit: str) -> np.ndarray:
-    """The unitary of a returned computed_circuit. qd_belenos_mesh decodes the provider's string, so
-    Perceval's deserializer reads no service data."""
-    elements = mesh.decode(circuit)
-    return np.asarray(mesh.unitary(elements, [value for kind, _, value in elements if kind == "ps"]))
+def mesh_unitary(circuit: Any) -> np.ndarray:
+    """The unitary of a returned computed_circuit, decoded by Perceval's deserializer."""
+    from perceval.serialization import deserialize
+
+    return np.asarray(deserialize(circuit).compute_unitary())
 
 
 def mesh_distance(first: Any, second: Any) -> float:
