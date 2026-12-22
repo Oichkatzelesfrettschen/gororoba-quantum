@@ -25,6 +25,10 @@ separates into `p u + i u q = 0` and `p v - i v q = 0`. The map `u -> p u + i u 
 whose real part is `-z.u`, so its matrix is `M_+`. For skew `C` a border `w` in the image of `C`, `w = C s`, has `w^T s = 0` and adds
 nothing to the rank; a border outside the image adds 2.
 
+Lean proves the rule at every level, for zero `z` and `z'` too: `nullity_level_five_add_rank_add_rank` is the case above, in
+`lean/GororobaMath/CayleyDickson/SplitRankRule.lean` of gororoba-math at `ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5` (SHA-256
+`2c8d128fb100e0a70f1af84c2d2408b1820b41a3ee5ab971f277cc5b7dc4e066`).
+
 **Check.** On the 84 x 84 pairs of signed two-term zero divisors of A_4 every `n_16` is 4. The formula holds on all 7,056 at both
 primes; 6,132 pairs have `n_32 = 8` and 924 have `n_32 = 12`. The integer matrices `M_+`, `M_-`, `C_z` and `C_z'` of every pair have
 no invariant factor above 2 (`integer_forms`), so these counts hold over every field of characteristic other than 2 with a square

@@ -82,8 +82,10 @@ For n ≥ 2 over a finite field of order q with trivial star and 2 nonzero,
 `CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) square-zero elements (x * x = 0),
 including zero. `CayleyDickson.Tower.card_nontrivial_idempotents_odd`
 counts q^(2^n - 2) + q^(2^(n-1) - 1) idempotents after excluding 0 and 1.
-Both theorems concern the Cayley-Dickson tower in Lean. Equivalence with
-`cd_core.cd_sign` lies outside their statements. The enumeration
+Both theorems concern the Cayley-Dickson tower in Lean. The sign of
+that tower equals a transcription of the loop of `cd_core.cd_sign` at every level (`PythonSign.cdSign_eq_sign` in
+`lean/GororobaMath/CayleyDickson/PythonSign.lean` at `ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5`,
+SHA-256 `812a56fad7a7b4eb6e93d4e591164df1ba7a7af6b2378a7b6e4685882301273e`); the transcription is read, not proved. The enumeration
 above checks the Python product at the seven stated pairs.
 
 The source is `gororoba-math:lean/GororobaMath/CayleyDickson/OddFieldCounts.lean`
@@ -125,6 +127,12 @@ parameter makes the form degenerate, and the idempotent formula then fails (cont
    mutant also fails associativity on 10 of the 64 basis triples, so the mutation alone separates neither property;
    statement 7 and the cd_core tables at n = 3 and 4, which fail associativity on (D - 2)(D - 4)(D + 6)/2 basis
    triples (A5-649), show that the identity needs anticommutativity of distinct units and not associativity.
+
+Lean, in gororoba-math at `ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5`: `lean/GororobaMath/CayleyDickson/ParameterTowerCounts.lean`
+(SHA-256 `dc2095041fa3e2778ed6cf7fa21c1479706e8e64625bdac6cfac221ad2ce5229`) proves the counts of statement 5 at every vector of nonzero
+parameters; `SignTableQuadratic.lean` (`00baaacd2d8d921227394ecc8adc14a3dae926a975cd98e2496bea3999df638a`) and
+`SignTableCounts.lean` (`857c6d380c8fa88616a3cc99bd0fe6c12b98b33eee20f7b4860182931aa4d049`) beside it prove statement 7 for every table
+and the 36 of 81 of statement 8. The line count of statement 6 has no Lean statement.
 
 ## Two-term kernels over fields of odd characteristic (A5-764)
 
