@@ -40,7 +40,7 @@ Nemotron. Second pass, chosen by the owner: Grok, Kimi and a free Savant run on 
 | Savant b 4 | a reader without its rank or statistic filter passes | survives, fixed in ffb6ef50e | three decoy rows; the three mutants fail |
 | Savant b 5 | the half rule at equality is untested | refuted | no bin count from 2 to 512 has a label that keeps exactly half |
 | Savant b 6 | 16 rows of stamps.tsv are unnamed | survives, fixed in ffb6ef50e | the erratum names their range |
-| Savant b conjecture, Grok conjecture | the retained-bin set, not the sign, sets the fraction; units 83 and 121 drop the same bins yet differ | open, not claimed | the controls of MATH-453 test it under their own prediction |
+| Savant b conjecture, Grok conjecture | the retained-bin set, not the sign, sets the fraction; units 83 and 121 drop the same bins yet differ | open, not claimed | three controls test it under their own prediction record |
 | Grok 1 | the result file's operating sentence still uses 140 bins | survives, fixed in 92ea67b65 | a correction beside the dated sentence |
 | Grok 2 | the erratum misstates what the result says of unit 127 | survives, fixed in 92ea67b65 | reworded |
 | Grok 3, 5 | the lost-image, mirror, time-axis and lag numbers have no script | survives, fixed in 92ea67b65 | t4_bin_checks.py prints them from the cube |
