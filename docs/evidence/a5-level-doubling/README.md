@@ -25,21 +25,26 @@ whose real part is `-z.u`, so its matrix is `M_+`. For skew `C` a border `w` in 
 nothing to the rank; a border outside the image adds 2.
 
 **Check.** On the 84 x 84 pairs of signed two-term zero divisors of A_4 every `n_16` is 4. The formula holds on all 7,056 at both
-primes; 6,132 pairs have `n_32 = 8` and 924 have `n_32 = 12`. The smallest witness is `x = e_1 + i e_26`, with `z = e_1 - e_10` and
-`z' = e_1 + e_10`, whose nullity 12 is also the value of row A5-629. The sum of the two nullities is 8
-there, so it is no law for every pair with `n_16 = 4`.
+primes; 6,132 pairs have `n_32 = 8` and 924 have `n_32 = 12`. The integer matrices `M_+`, `M_-`, `C_z` and `C_z'` of every pair have
+no invariant factor above 2 (`integer_forms`), so these counts hold over every field of characteristic other than 2 with a square
+root of -1. The smallest witness is `x = e_1 + i e_26`, with `z = e_1 - e_10` and `z' = e_1 + e_10`, whose nullity 12 is also the
+value of row A5-629. The sum of the two nullities is 8 there, so it is no law for every pair with `n_16 = 4`.
 
 **The sum relation at generic pairs (row A5-227).** `V(J)` is `{w.w = 0, w'.w' = 0}` in the coordinates `w = p + i q`, `w' = p - i q` of
 the two octonion halves, a product of two quadric cones in dimension 7, so `V(J)` and `V(J) x V(J)` are irreducible. The rank of `C_z`
 is at most 10 on `V(J)`, since `n_16 >= 4` there and `z.z`, which vanishes when `z` lies in the image of `C_z`, is not zero on a
 dense subset; and both `rank C_z = 10` and `z` outside the image of `C_z'` are open conditions there. The 6,132 pairs
-above meet all of them, so they hold on an open dense set, and there `n_32 = 32 - 10 - 10 - 2 - 2 = 8`. The samples of
-[a5-w8-twisted-product](../a5-w8-twisted-product/README.md) lie in that set.
+above meet all of them in every characteristic other than 2, so they hold on an open dense set, and there
+`n_32 = 32 - 10 - 10 - 2 - 2 = 8`. The samples of [a5-w8-twisted-product](../a5-w8-twisted-product/README.md) lie in that set.
 
 **Mixed two-term elements.** For nonzero distinct `i`, `j` and `N = n_16(e_i + e_j)` the doubling recursion gives
 `n_32(e_i +- e_(16+j)) = 12 - 2 N`, and the complex two-term law gives `n_16(z) = n_16(z') = 8 - N`. Both are Lean theorems of
 gororoba-math at 9a8b4f0ff9c992d75f1946d251137ba530ca4a73: `alignedPairCount_succ_add` with `finrank_ker_mulLeft_e_add_e`, and
-`finrank_ker_mulLeft_e_add_smul_e`. That is the joint law of row A5-225.
+`finrank_ker_mulLeft_e_add_smul_e`. That is the joint law of row A5-225. The files are
+`lean/GororobaMath/CayleyDickson/TwoTermRecursion.lean` (SHA-256
+74ba808326289728c9eedd5caa08d2889301547c8c200262cb612d8403f413b7), `TwoTermNullity.lean`
+(1883dbac014ea937af584639ba115446b118fdfa00fbf94ec602fc0e1252f3f4) and `TwoTermComplexNullity.lean`
+(ee068db7a48657361d04eeaf964c477daa8aed6640352d5a40470bf38214ad4a) beside it.
 
 ## 2. The compression pencil doubles (`pencils`)
 
@@ -103,7 +108,8 @@ not enumerated, and the 51 full clean slices of the earlier record agree as well
 
 The predictions were written before the runs. The block formula, the failing pairs, the pencil dimensions and the values of A5-614,
 A5-615 and A5-623 came out as predicted. The Clifford algebra at A_4 did not, and the failure of the star criterion was not
-predicted: the test on sub-slices was added while the script was written.
+predicted: the test on sub-slices was added while the script was written. The integer forms of section 1 were read after the review,
+without a prediction.
 
 ## Reproduction
 
@@ -112,4 +118,4 @@ predicted: the test on sub-slices was added while the script was written.
 "$PYTHON" -m pytest tests/scripts/test_a5_level_doubling_checks.py
 ```
 
-About 6 seconds on one core.
+About 11 seconds on one core.

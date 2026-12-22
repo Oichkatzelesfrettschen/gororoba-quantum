@@ -31,6 +31,8 @@ def test_the_block_formula_holds_where_the_sum_relation_fails() -> None:
             [(row["n_32"], row["n_16"], row["pairs"]) for row in rows] == [(8, [4, 4], 6132), (12, [4, 4], 924)],
             "pairs",
         )
+    forms = [(row["ranks"], row["largest_invariant_factor"], row["pairs"]) for row in pairs["integer_forms"]]
+    require(forms == [([10, 10, 10, 10], 2, 924), ([12, 12, 10, 10], 2, 6132)], "ranks in every odd characteristic")
     witness = pairs["witness"]
     require((witness["n_32"], witness["n_16"], witness["block_formula"]) == (12, [4, 4], True), "witness")
     require(not witness["z_outside_im_c_z1"] and not witness["z1_outside_im_c_z"], "both borders inside")

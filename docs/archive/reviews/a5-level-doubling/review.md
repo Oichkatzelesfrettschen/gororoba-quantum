@@ -8,7 +8,10 @@ The change adds `docs/evidence/a5-level-doubling/` with its script and test and 
 | Reader | Route | Outcome |
 |---|---|---|
 | agy `gemini-4-neon-low` | `workspace/agy-review.sh` | 3 findings; it reran the tests and recomputed the witness and the slice (e_9; 2, 4, 6) from `cd_sign` |
-| opencode `opencode-go/subq-savant-1.4-free#high` | `workspace/opencode-redteam.sh --visibility public` | 6 findings; its shell was denied, so it checked by reading and by hand |
+| opencode `opencode-go/subq-savant-1.4-free#high` | `workspace/opencode-redteam.sh --visibility public` | 6 findings and one wording note; its shell was denied, so it checked by reading and by hand |
+
+Row 2 of the table is Savant's first finding, its second one stands in rows 3 and 4 with agy's second and third, and row 8 is the
+wording note. Rows 1 to 8 are fixed in 29ffb8022, rows 9 to 11 in f88a36b5b.
 
 ## Dispositions
 
@@ -34,6 +37,18 @@ A5-399, which moved to proved after the first pass.
 | 9 | (medium) the cone test reads the second prime by its keys alone | Accepted: both primes are compared in full |
 | 10 | (medium) the test leaves the map identities, the number of cone points, the commutant signature, the slice totals and the first exception unread | Accepted: each is stated |
 | 11 | (low) two lines of the null-slice program document keep the converse of A5-617 and call the level 16 unchecked | Accepted: both cite the record |
+
+## Further readers and the Advisor
+
+The owner was offered further readers on f88a36b5b and chose none (2026-12-22). The Advisor read that head with the dispositions above
+and overturned none. Its points:
+
+| # | Point | Disposition |
+|---|---|---|
+| 12 | A5-227 is stated for every odd characteristic, and its nonempty open set was read at two primes | Fixed in the commit of this line: the integer Smith forms of all 7,056 pairs have no invariant factor above 2 |
+| 13 | the README names Lean theorems by commit without path and digest | Fixed in the same commit |
+| 14 | A5-225 reads proved while the claims row of gororoba-math calls the values at i = j open | Boundary: the row gives a written argument for the 92 degenerate pairs, and only its Lean form is open |
+| 15 | the reader counts and the fixing commits | Fixed in the same commit |
 
 ## Validation
 

@@ -3,7 +3,7 @@
 - W8 pairs. A point x of A_5 over a field with i has the coordinates z = x_low + i x_high and z' = x_low - i x_high in
   complexified A_4. The nullity of L_x is the sum of the nullities of two bordered blocks, [[0, -z^T], [z, C_z']] and
   its mirror, and not the sum of the nullities of L_z and L_z'. The check reads every pair of the 84 signed two-term
-  zero divisors of A_4 as (z, z').
+  zero divisors of A_4 as (z, z'), and their integer Smith forms carry the ranks to every characteristic other than 2.
 - Compression pencil. At y = (a, 0) with a a real zero divisor the span of the compressions of L_w to ker L_y, over pure
   w, has dimension 2 D + 1 for D the dimension one level down.
 - Null slice. The slice with time axis e_14 and space span(e_1, e_3) of A_4 is the dimension-16 member of the family of
@@ -51,7 +51,7 @@ def tables(dimension: int) -> list[Any]:
 
 
 def nullity_mod(matrix: Any, prime: int) -> int:
-    rows = [[int(v) % prime for v in row] for row in matrix]
+    rows = (np.asarray(matrix) % prime).tolist()
     return len(rows[0]) - int(nmod_mat(rows, prime).rank())
 
 
@@ -78,7 +78,7 @@ def operator(lefts: list[Any], terms: Terms) -> Any:
 def pair_item(item: tuple[int, tuple[Terms, ...], Terms]) -> dict[tuple[int, int, int, bool, bool, bool], int]:
     """Counts of (n_32, n_16(z), n_16(z'), z off im C_z', z' off im C_z, block formula) for one z and every z'."""
     prime, partners, z = item
-    low, high, root = tables(16), tables(32), root_of_minus_one(prime)
+    low, high, root = tables(16), np.stack(tables(32)), root_of_minus_one(prime)
     half, over_i = pow(2, -1, prime), pow(2 * root, -1, prime)
 
     def outside(matrix: Any, vector: Any) -> int:
@@ -98,13 +98,37 @@ def pair_item(item: tuple[int, tuple[Terms, ...], Terms]) -> dict[tuple[int, int
     for w in partners:
         b, y = operator(low, w), coordinates(w)
         p, q = (x + y) * half % prime, (x - y) * over_i % prime
-        full = sum(int(v) * high[k] for k, v in enumerate([*p, *q]) if v)
-        n_32 = nullity_mod(full, prime)
+        n_32 = nullity_mod(np.tensordot(np.concatenate([p, q]), high, axes=1), prime)
         rank_w = 15 - nullity_mod(b[1:, 1:], prime)
         out_z, out_w = outside(b, x), outside(a, y)
         formula = 32 - rank_z - rank_w - 2 * out_z - 2 * out_w
         counts[n_32, n_z, nullity_mod(b, prime), bool(out_z), bool(out_w), n_32 == formula] += 1
     return dict(counts)
+
+
+def smith_item(item: tuple[tuple[Terms, ...], Terms]) -> list[tuple[int, int]]:
+    """Rank and largest invariant factor over Z of C_z, then of [[0, -z^T], [z, C_z']] for every z'.
+
+    A matrix whose invariant factors are powers of 2 has its rational rank over every field of characteristic other
+    than 2, so these values decide the nullities and both border flags there.
+    """
+    partners, z = item
+    low = tables(16)
+
+    def form(matrix: Any) -> tuple[int, int]:
+        smith = fmpz_mat([[int(v) for v in row] for row in matrix]).snf()
+        factors = [abs(int(smith[k, k])) for k in range(len(matrix)) if smith[k, k] != 0]
+        return len(factors), factors[-1]
+
+    border: Any = np.zeros((16, 16), dtype=np.int64)
+    for index, value in z:
+        border[index, 0], border[0, index] = value, -value
+    read = [form(operator(low, z)[1:, 1:])]
+    for w in partners:
+        matrix = border.copy()
+        matrix[1:, 1:] = operator(low, w)[1:, 1:]
+        read.append(form(matrix))
+    return read
 
 
 def w8_pairs() -> dict[str, Any]:
@@ -125,6 +149,14 @@ def w8_pairs() -> dict[str, Any]:
             }
             for k, n in sorted(total.items())
         ]
+    forms: Counter[tuple[tuple[int, ...], int]] = Counter()
+    read = list(ordered_map(smith_item, [(tuple(points), z) for z in points], min_items=2))
+    for i, j in product(range(len(points)), repeat=2):
+        four = (read[i][1 + j], read[j][1 + i], read[i][0], read[j][0])
+        forms[tuple(rank for rank, _top in four), max(top for _rank, top in four)] += 1
+    out["integer_forms"] = [
+        {"ranks": list(ranks), "largest_invariant_factor": top, "pairs": n} for (ranks, top), n in sorted(forms.items())
+    ]
     witness = pair_item((PRIMES[0], (((1, 1), (10, 1)),), ((1, 1), (10, -1))))
     require(len(witness) == 1, "one reading at the witness")
     n_32, n_z, n_z1, out_z, out_z1, formula = next(iter(witness))

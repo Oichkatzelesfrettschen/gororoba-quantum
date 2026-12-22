@@ -48,6 +48,28 @@
     "pairs": 924
    }
   ],
+  "integer_forms": [
+   {
+    "ranks": [
+     10,
+     10,
+     10,
+     10
+    ],
+    "largest_invariant_factor": 2,
+    "pairs": 924
+   },
+   {
+    "ranks": [
+     12,
+     12,
+     10,
+     10
+    ],
+    "largest_invariant_factor": 2,
+    "pairs": 6132
+   }
+  ],
   "witness": {
    "x": "e_1 + i e_26",
    "z": "e_1 - e_10",
