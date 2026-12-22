@@ -1,0 +1,297 @@
+{
+ "w8_pairs": {
+  "32009": [
+   {
+    "n_32": 8,
+    "n_16": [
+     4,
+     4
+    ],
+    "z_outside_im_c_z1": true,
+    "z1_outside_im_c_z": true,
+    "block_formula": true,
+    "pairs": 6132
+   },
+   {
+    "n_32": 12,
+    "n_16": [
+     4,
+     4
+    ],
+    "z_outside_im_c_z1": false,
+    "z1_outside_im_c_z": false,
+    "block_formula": true,
+    "pairs": 924
+   }
+  ],
+  "32029": [
+   {
+    "n_32": 8,
+    "n_16": [
+     4,
+     4
+    ],
+    "z_outside_im_c_z1": true,
+    "z1_outside_im_c_z": true,
+    "block_formula": true,
+    "pairs": 6132
+   },
+   {
+    "n_32": 12,
+    "n_16": [
+     4,
+     4
+    ],
+    "z_outside_im_c_z1": false,
+    "z1_outside_im_c_z": false,
+    "block_formula": true,
+    "pairs": 924
+   }
+  ],
+  "witness": {
+   "x": "e_1 + i e_26",
+   "z": "e_1 - e_10",
+   "z1": "e_1 + e_10",
+   "n_32": 12
+  }
+ },
+ "pencils": {
+  "e_1 + e_10": [
+   {
+    "level": 4,
+    "kernel": 4,
+    "pencil": 3
+   },
+   {
+    "level": 5,
+    "kernel": 8,
+    "pencil": 7
+   },
+   {
+    "level": 6,
+    "kernel": 16,
+    "pencil": 15
+   },
+   {
+    "level": 7,
+    "kernel": 32,
+    "pencil": 31
+   }
+  ],
+  "two_term_zero_divisors": [
+   {
+    "level": 4,
+    "kernel": 4,
+    "pencil": 3,
+    "elements": 84
+   },
+   {
+    "level": 5,
+    "kernel": 8,
+    "pencil": 7,
+    "elements": 84
+   }
+  ]
+ },
+ "slice_at_sixteen": {
+  "time": 14,
+  "space": [
+   1,
+   3
+  ],
+  "support": [
+   2,
+   4,
+   10,
+   12
+  ],
+  "a5_614": {
+   "maps": {
+    "2": {
+     "target": 12,
+     "sign": 1,
+     "t_x_coefficients_vanish": true,
+     "x_x_coefficients": true
+    },
+    "4": {
+     "target": 10,
+     "sign": -1,
+     "t_x_coefficients_vanish": true,
+     "x_x_coefficients": true
+    },
+    "10": {
+     "target": 4,
+     "sign": 1,
+     "t_x_coefficients_vanish": true,
+     "x_x_coefficients": true
+    },
+    "12": {
+     "target": 2,
+     "sign": -1,
+     "t_x_coefficients_vanish": true,
+     "x_x_coefficients": true
+    }
+   },
+   "kernel_spans": [
+    [
+     4,
+     4,
+     true
+    ],
+    [
+     4,
+     4,
+     true
+    ],
+    [
+     4,
+     4,
+     true
+    ],
+    [
+     4,
+     4,
+     true
+    ]
+   ]
+  },
+  "so_n_1_relations": [
+   2,
+   0
+  ],
+  "lie_dimension": 3,
+  "common_kernel_dimension": 4,
+  "a5_615": {
+   "all": 1,
+   "rotations": 1,
+   "boosts": 0,
+   "determinant_law_points": [
+    125,
+    125
+   ]
+  },
+  "a5_623": {
+   "32009": {
+    "r^2 = t^2": {
+     "nullity 4, rank L^2 12": 33
+    },
+    "r^2 + t^2 = 0": {
+     "nullity 4, rank L^2 8": 33
+    },
+    "r^2 = 0, t = 0": {
+     "nullity 8, rank L^2 0": 10
+    }
+   },
+   "32029": {
+    "r^2 = t^2": {
+     "nullity 4, rank L^2 12": 24
+    },
+    "r^2 + t^2 = 0": {
+     "nullity 4, rank L^2 8": 24
+    },
+    "r^2 = 0, t = 0": {
+     "nullity 8, rank L^2 0": 10
+    }
+   }
+  },
+  "a5_624": {
+   "dimension": 32,
+   "closed_under_transpose": true,
+   "commutant_dimension": 8,
+   "commutant_trace_form_signature": [
+    3,
+    4
+   ],
+   "spatial_commutant_dimension": 64,
+   "all_imaginary_tables_commutant_dimension": 1,
+   "center_dimension": 2,
+   "center_holds_a_root_of_minus_one": true
+  },
+  "a5_625": {
+   "units": 5,
+   "units_anticommute": true,
+   "units_square_to_minus_one": true,
+   "monomial_rank": 32,
+   "monomials_in_algebra": true
+  }
+ },
+ "star_criterion": [
+  {
+   "dimension": 16,
+   "slices": [
+    {
+     "space": 2,
+     "relations": false,
+     "disjoint_stars": false,
+     "slices": 21
+    },
+    {
+     "space": 2,
+     "relations": true,
+     "disjoint_stars": true,
+     "slices": 84
+    },
+    {
+     "space": 3,
+     "relations": false,
+     "disjoint_stars": false,
+     "slices": 84
+    },
+    {
+     "space": 3,
+     "relations": true,
+     "disjoint_stars": false,
+     "slices": 56
+    },
+    {
+     "space": 4,
+     "relations": false,
+     "disjoint_stars": false,
+     "slices": 105
+    },
+    {
+     "space": 5,
+     "relations": false,
+     "disjoint_stars": false,
+     "slices": 42
+    },
+    {
+     "space": 6,
+     "relations": false,
+     "disjoint_stars": false,
+     "slices": 7
+    }
+   ],
+   "exceptions": 56,
+   "exceptions_with_adjoint_action": 56,
+   "first_exception": [
+    9,
+    [
+     2,
+     4,
+     6
+    ]
+   ]
+  },
+  {
+   "dimension": 32,
+   "slices": [
+    {
+     "space": 3,
+     "relations": false,
+     "disjoint_stars": false,
+     "slices": 84
+    },
+    {
+     "space": 3,
+     "relations": true,
+     "disjoint_stars": true,
+     "slices": 196
+    }
+   ],
+   "exceptions": 0,
+   "exceptions_with_adjoint_action": 0,
+   "first_exception": null
+  }
+ ]
+}

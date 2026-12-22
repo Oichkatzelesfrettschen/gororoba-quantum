@@ -157,7 +157,7 @@ row below is an exact check of `scripts/a5_null_slice_boost_algebra.py --check`;
 | A5-614 | on the cone, ker L_y = (t - K(x)) T, from y (t - K(x)) e_m = +-(r^2 - t^2) e_m'; the four vectors frame a trivial kernel bundle over the punctured cone | proved |
 | A5-615 | the covariance algebra has dimension 8, inside the rotations; no boost acts covariantly on L_y | proved |
 | A5-616 | over the 51 clean slices of dimensions 16, 32 and 64 the cone and the fourfold kernel exist at every level; only the seven slices of A_5 carry both a Clifford space and the so(n,1) relations | proved |
-| A5-617 | the relations hold exactly when the defects have disjoint stars | survives |
+| A5-617 | the relations hold exactly when the defects have disjoint stars | refuted at dimension 16 (A5-768); disjoint stars imply the relations |
 | A5-618 | two families: so(2^(n-2) - 2, 1) at time index 7 * 2^(n-3), computed for n = 4 to 7, and so(7,1) on the octonion-space slice, computed for n = 6 and 7; proved for every n ([family proof](../../evidence/a5-null-slice-family-proof/README.md)) | proved |
 | A5-619 | the covariance algebras are su(3) on A_5 and the G_2 derivations on the octonion-space slice of A_n for every n >= 6 (A5-642) ([covariance blocks](../../evidence/a5-null-slice-covariance/README.md)) | proved |
 | A5-620 | a bracket-preserving map from the corner boost data of arXiv 2611.34924 (equations 3.41 to 3.43, 3.61 to 3.64) to (P_T, K_a) | superseded by A5-628 |
