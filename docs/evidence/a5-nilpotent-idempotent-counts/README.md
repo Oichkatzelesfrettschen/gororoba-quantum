@@ -131,8 +131,8 @@ parameter makes the form degenerate, and the idempotent formula then fails (cont
 Lean, in gororoba-math at `ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5`: `lean/GororobaMath/CayleyDickson/ParameterTowerCounts.lean`
 (SHA-256 `dc2095041fa3e2778ed6cf7fa21c1479706e8e64625bdac6cfac221ad2ce5229`) proves the counts of statement 5 at every vector of nonzero
 parameters; `SignTableQuadratic.lean` (`00baaacd2d8d921227394ecc8adc14a3dae926a975cd98e2496bea3999df638a`) and
-`SignTableCounts.lean` (`857c6d380c8fa88616a3cc99bd0fe6c12b98b33eee20f7b4860182931aa4d049`) beside it prove statement 7 for every table
-and the 36 of 81 of statement 8. The line count of statement 6 has no Lean statement.
+`SignTableCounts.lean` (`857c6d380c8fa88616a3cc99bd0fe6c12b98b33eee20f7b4860182931aa4d049`) beside it prove the identity of
+statement 7 for every table, its counts for n ≥ 2 over finite fields with 2 nonzero, and the 36 of 81 of statement 8. The line count of statement 6 has no Lean statement.
 
 ## Two-term kernels over fields of odd characteristic (A5-764)
 
