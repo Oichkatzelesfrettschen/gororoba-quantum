@@ -1,0 +1,130 @@
+"""Controls of the Cayley-Dickson shuffle null: image order, dropped bins and the paired reader."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/cd-shuffle-null"))
+import blind_search_ccd as ccd  # noqa: E402
+import t4_controls_analyze as reader  # noqa: E402
+
+
+class OrderControls(unittest.TestCase):
+    def images(self, n=189):
+        u = np.arange(1.0, n + 1)[:, None, None] * np.ones((1, 2, 3))
+        return u, 2 * u, 3 * u
+
+    def test_flip_reverses_all_three_images(self) -> None:
+        for before, after in zip(self.images(), ccd.apply_order_control(*self.images(), "flip"), strict=True):
+            np.testing.assert_array_equal(after, before[::-1])
+
+    def test_dropped_bins_are_the_originals_the_shuffle_never_reads(self) -> None:
+        # Images of the reversed cube: position r holds original bin 188 - r.
+        reversed_images = tuple(x[::-1].copy() for x in self.images())
+        for unit, lost in ((9, [180, 182, 183]), (37, [152, 154, 155]), (121, list(range(128, 189)))):
+            u, f, w = ccd.apply_order_control(*reversed_images, f"revd{unit}")
+            gone = sorted(188 - int(r) for r in np.flatnonzero(w[:, 0, 0] == 0))
+            self.assertEqual(gone, lost)
+            source, _ = ccd.cd_shuffle(189, unit, False)
+            self.assertEqual(sorted(set(range(189)) - set(source[source >= 0].tolist())), lost)
+            for x, before in zip((u, f, w), reversed_images, strict=True):
+                np.testing.assert_array_equal(x[w[:, 0, 0] > 0], before[w[:, 0, 0] > 0])
+                self.assertEqual(np.count_nonzero(x[w[:, 0, 0] == 0]), 0)
+
+    def test_background_windows_commute_with_reversal(self) -> None:
+        from tess.blind_search import clean_cube
+
+        # A cube with a gap, missing pixels and unequal spacing: the background of the reversed cube is the reversed
+        # background, bit for bit.
+        n = 60
+        t = np.arange(n) * 0.125 + np.where(np.arange(n) >= 31, 1.6, 0.0) + 1e-4 * np.sin(np.arange(n))
+        cube = np.sin(np.arange(n * 20, dtype=float) ** 1.3).reshape(n, 4, 5)
+        cube[7:15, 1, 2] = np.nan
+        ahead = clean_cube(cube, t, t_max_days=3.0)
+        back = clean_cube(cube[::-1].copy(), (t[0] + t[-1]) - t[::-1], t_max_days=3.0)
+        self.assertTrue(np.isfinite(ahead[0]).any())
+        for x, y in zip(ahead, back, strict=True):
+            np.testing.assert_array_equal(x, y[::-1])
+
+    def test_unknown_modes_stop(self) -> None:
+        with self.assertRaises(ValueError):
+            ccd.apply_order_control(*self.images(), "reverse")
+        for mode in ("revd0", "revd", "flip9"):
+            with self.assertRaises(SystemExit):
+                ccd.search_cmd("binned", "out", mode, [(0, 0)])
+
+
+class PairedReader(unittest.TestCase):
+    def test_readings_at_their_edges(self) -> None:
+        for mean, error, expected in (
+            (-0.10, 0.033, "carries"),
+            (-0.10, 0.034, "unresolved"),
+            (-0.099, 0.01, "unresolved"),
+            (-0.02, 0.04, "unresolved"),
+            (-0.019, 0.04, "below half size"),
+            (0.2, 0.05, "below half size"),
+        ):
+            self.assertEqual(reader.reading(mean, error), expected, (mean, error))
+
+    def test_shift_ties_and_halves(self) -> None:
+        ref = {c: 6.0 + n for n, c in enumerate(reader.CORES)}
+        result = reader.compare({c: v - (0.5 if c[0] < 4 else 0.0) for c, v in ref.items()}, ref)
+        self.assertEqual((result["fraction"], result["ties"], result["halves"]), (0.75, 28, [1.0, 0.5]))
+        self.assertAlmostEqual(result["mean"], -0.25)
+        self.assertAlmostEqual(result["error"], 0.25 / 55**0.5)
+        self.assertEqual(result["reading"], "carries")
+
+    def test_reader_pairs_each_shuffle_with_its_own_dropped_bins(self) -> None:
+        import contextlib
+        import gzip
+        import io
+        import tempfile
+        from unittest import mock
+
+        shift = {"revd37": -0.01, "revd121": -0.05, "cd127": -0.06, "cds127": -0.07, "cd37": -0.21, "cds37": -0.22}
+        shift |= {"cd83": -0.25, "cds83": -0.26, "cd121": -0.27, "cds121": -0.28}
+        ref = {c: 6.0 + n for n, c in enumerate(reader.CORES)}
+
+        def rows(values):
+            return "core\tstatistic\trank\tvalue\n" + "".join(f"{i},{j}\tsnr\t1\t{v}\n" for (i, j), v in values.items())
+
+        with tempfile.TemporaryDirectory() as name:
+            stage2, evidence = Path(name, "stage2"), Path(name, "evidence")
+            evidence.mkdir()
+            with gzip.open(evidence / "peaks-reverse.tsv.gz", "wt") as h:
+                h.write(rows(ref))
+            for mode, by in shift.items():
+                folder = stage2 / f"search3-V4-{mode}"
+                folder.mkdir(parents=True)
+                for (i, j), v in ref.items():
+                    (folder / f"core-{i}-{j}.tsv").write_text(rows({(i, j): v + by}))
+            argv = ["t4_controls_analyze.py", str(stage2), str(evidence)]
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                out = reader.main()
+                self.assertEqual(len(out), 18)
+                for (mode, base), r in out.items():
+                    self.assertAlmostEqual(r["mean"], shift[mode] - shift.get(base, 0.0), msg=f"{mode} {base}")
+                bases = {mode: base for mode, base in out if base != "reverse"}
+                self.assertEqual({bases[m] for m in ("cd37", "cds37")}, {"revd37"})
+                self.assertEqual({bases[m] for m in ("cd83", "cds121", "cd127", "cds127")}, {"revd121"})
+                (stage2 / "search3-V4-revd121" / "core-3-4.tsv").unlink()
+                with self.assertRaises(FileNotFoundError):
+                    reader.main()
+
+    def test_missing_repeated_and_nonfinite_rows_stop(self) -> None:
+        row = {"core": "0,1", "statistic": "snr", "rank": "1", "value": "2"}
+        for rows in ([], [row, row], [dict(row, value="nan")], [dict(row, value="inf")]):
+            with self.assertRaises(SystemExit):
+                reader.top(rows, (0, 1))
+        self.assertEqual(reader.top([row, dict(row, rank="2", value="1")], (0, 1)), 2.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

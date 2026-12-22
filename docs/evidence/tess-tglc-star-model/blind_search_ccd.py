@@ -117,6 +117,9 @@ MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
 # A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit P that keeps at least half the
 # bins live (1 <= P < 128 at 140 bins); cd_shuffle refuses any other unit.
 CD_MODE = re.compile(r"^cds?([1-9][0-9]{0,2})$")
+# Controls of the shuffle null: flip reverses the finished score images on the forward time axis, and revdP is the
+# reversed pass without the bins that unit P's shuffle leaves empty.
+REVD_MODE = re.compile(r"^revd([1-9][0-9]{0,2})$")
 
 
 def cd_shuffle(n_bins, p, signed):
@@ -146,6 +149,19 @@ def apply_cd_shuffle(u, f, w, source, sign):
         np.where(live, s * f[take], 0.0),
         np.where(live, w[take], 0.0),
     )
+
+
+def apply_order_control(u, f, w, mode):
+    """The score images (u, f, w) of a control mode: reversed in time for flip; for revdP, images of the reversed cube
+    with zeros where the original bin has no partner under unit P."""
+    if mode == "flip":
+        return u[::-1].copy(), f[::-1].copy(), w[::-1].copy()
+    unit = REVD_MODE.match(mode)
+    if not unit:
+        raise ValueError(f"{mode} is no order control")
+    source, _ = cd_shuffle(len(u), int(unit.group(1)), signed=False)
+    keep = (source >= 0)[::-1, None, None]
+    return np.where(keep, u, 0.0), np.where(keep, f, 0.0), np.where(keep, w, 0.0)
 
 
 def set_ccd(value):
@@ -1310,7 +1326,7 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
             n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
             track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
             cube = s19.inject(cube, grid, times, [track], factor * s19.WD81_AMPLITUDE)
-    if mode == "reverse":
+    if mode == "reverse" or REVD_MODE.match(mode):
         times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
         tess = s19.tess_positions(Path(out), SECTOR, times)
     split = int(np.argmax(np.diff(times))) + 1
@@ -1327,6 +1343,8 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
     cd = CD_MODE.match(mode)
     if cd:
         u, f, w = apply_cd_shuffle(u, f, w, *cd_shuffle(len(times), int(cd.group(1)), mode.startswith("cds")))
+    elif mode == "flip" or REVD_MODE.match(mode):
+        u, f, w = apply_order_control(u, f, w, mode)
     support = (w > 0).astype(np.float64)
     span = float(times[-1] - times[0])
     trials, seen = [], set()
@@ -1407,8 +1425,8 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
 
 
 def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
-    if mode not in MODES and not CD_MODE.match(mode):
-        raise SystemExit("MODE is forward, reverse, inject, flux, grid, grid7, cdP or cdsP")
+    if mode not in MODES and mode != "flip" and not CD_MODE.match(mode) and not REVD_MODE.match(mode):
+        raise SystemExit("MODE is forward, reverse, inject, flux, grid, grid7, cdP, cdsP, flip or revdP")
     for i, j in cores:
         if (search_folder(out, mode, detector, variant) / f"core-{i}-{j}.tsv").exists():
             continue
