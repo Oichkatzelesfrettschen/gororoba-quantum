@@ -101,6 +101,8 @@ NULL_MIN_SAMPLES = 64
 ENGINE = "fused"
 # How a chunk's run partial sums are built: "kernel" in one Triton launch, "loop" as Python slice additions.
 PARTIALS = "kernel"
+# Threads of the matched filter's per-bin scipy correlations; the arrays equal the single call's bit for bit.
+MATCHED_FILTER_WORKERS = 2
 # The stage 3 background variant, selected by PREDICTIONS-decorrelated-background.md and PREDICTIONS-han-background.md
 # (the only variant with a fixed-trial width of at most 1.5 and the largest injected significance).
 BACKGROUND3 = "V2k30"
@@ -1474,7 +1476,7 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
         residual, variance = gpu_clean_cube(
             cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
-    f, w = matched_filter(residual, variance, centre_kernel(grid))
+    f, w = matched_filter(residual, variance, centre_kernel(grid), workers=MATCHED_FILTER_WORKERS)
     u = score_images(f, w)
     span = float(times[-1] - times[0])
     trials, seen = [], set()

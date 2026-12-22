@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import warnings
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from scipy.ndimage import correlate, maximum_filter
@@ -95,11 +96,15 @@ def centre_kernel(kernel_grid: np.ndarray) -> np.ndarray:
     return np.asarray(kernel_grid[1::2, 1::2], dtype=np.float64)
 
 
-def matched_filter(residual: np.ndarray, variance: np.ndarray, kernel: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def matched_filter(
+    residual: np.ndarray, variance: np.ndarray, kernel: np.ndarray, workers: int = 1
+) -> tuple[np.ndarray, np.ndarray]:
     """Per bin, F = sum K D / var and W = sum K^2 / var over the kernel footprint about each pixel.
 
     F / W is the inverse-variance amplitude of a source centred on the pixel, 1 / sqrt(W) its standard error and
-    F / sqrt(W) its S/N; a pixel without support contributes nothing.
+    F / sqrt(W) its S/N; a pixel without support contributes nothing. With workers > 1 each bin is correlated by its
+    own scipy call on a thread pool: a bin's output depends on that bin alone and the kernel footprint is walked in
+    the same order, so the arrays equal the single call's bit for bit.
     """
     if residual.shape != variance.shape or residual.ndim != 3:
         raise ValueError("residual and variance must be cubes of one shape")
@@ -107,8 +112,19 @@ def matched_filter(residual: np.ndarray, variance: np.ndarray, kernel: np.ndarra
     inverse = np.where(ok, 1.0 / np.where(ok, variance, 1.0), 0.0)
     weighted = np.where(ok, residual, 0.0) * inverse
     k = kernel[None, :, :]
-    f = correlate(weighted, k, mode="constant", cval=0.0)
-    w = correlate(inverse, k * k, mode="constant", cval=0.0)
+    if workers <= 1:
+        f = correlate(weighted, k, mode="constant", cval=0.0)
+        w = correlate(inverse, k * k, mode="constant", cval=0.0)
+        return f, w
+    squared = k * k
+    f, w = np.empty_like(weighted), np.empty_like(inverse)
+
+    def one_bin(t: int) -> None:
+        correlate(weighted[t : t + 1], k, output=f[t : t + 1], mode="constant", cval=0.0)
+        correlate(inverse[t : t + 1], squared, output=w[t : t + 1], mode="constant", cval=0.0)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(one_bin, range(residual.shape[0])))
     return f, w
 
 
