@@ -58,6 +58,7 @@ sys.path.insert(1, str(HERE.parents[2] / "gororoba_quantum"))
 
 import blind_s19_cross_data as cd  # noqa: E402
 
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 # Peak of blind_s19_candidate_family.CANDIDATES["ccd3-5,7"]: raw (column, row) one-based, distance au, tangential
@@ -1657,15 +1658,58 @@ def score_cmd(root: Path, famdir: Path, ref: str):
     return result
 
 
-def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=print):
-    import blind_s19_cross_search as xs
+class InjectTrial:
+    """One injection trial of inject_cmd: the orbit's strips carrying the injected source, scored with the lattice
+    members near the orbit. A module-level class so that parallel.ordered_map pickles it; the trials share no state."""
 
+    def __init__(self, world: World, flux, maxima, shifts59, shifts73, modes, device):
+        self.world, self.flux, self.maxima = world, flux, maxima
+        self.shifts59, self.shifts73, self.modes, self.device = shifts59, shifts73, modes, device
+
+    def __call__(self, task):
+        import blind_s19_cross_search as xs
+
+        i, orbit, keys, P, packed = task
+        world, device = self.world, self.device
+        frame = world.frame
+        tracks = {k: world.skies[k].track(frame, orbit, device)[0] for k in keys.values()}
+        scorers, products = {}, {}
+        for k in keys.values():
+            strip = world.strips[k]
+            cube = xs.gaussian_inject(strip.cube(), tracks[k][None], self.flux, KERNEL_SIGMA_PX)
+            uw, residual, variance = strip_products(cube, strip.sky.times, self.modes, device)
+            scorers[k], products[k] = Scorer(strip.sky, uw, device), (residual, variance)
+        near = np.ones(len(P), bool)
+        for k in keys.values():
+            t = world.skies[k].track(frame, P, device)
+            cover = world.skies[k].on_strip(tracks[k][None])[0]
+            near &= np.max(np.where(cover[None], np.linalg.norm(t - tracks[k][None], axis=2), 0.0), axis=1) <= NEAR_PX
+        P, packed = P[near], packed[near]
+        X = sector_scores(world, scorers, P, packed, self.shifts59, self.shifts73)
+        z59, z73 = loo_normalize(X[59]), loo_normalize(X[73])
+        Jd = joint(z59, z73)[:, -1]
+        if not np.isfinite(Jd).any():
+            return f"{i}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t{len(P)}\tnan\tnan\n"
+        m = int(np.nanargmax(Jd))
+        sig = []
+        for sector in (59, 73):
+            k = keys[sector]
+            track = world.skies[k].track(frame, P[m : m + 1], device)[0]
+            sig.append(stamp_width(*products[k], track))
+        return (
+            f"{i}\t{orbit[0, 0]:.3f}\t{Jd[m]:.4f}\t{p_value(Jd[m], self.maxima):.6f}\t{z59[m, -1]:.4f}\t"
+            f"{z73[m, -1]:.4f}\t{len(P)}\t{sig[0]:.4f}\t{sig[1]:.4f}\n"
+        )
+
+
+def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=print):
     value, spelled, tag = parse_seed(ref)
     family, space, world, device = prepare(root, famdir)
     frame = world.frame
     out = null_directory(famdir, tag)
     offsets = np.load(out / "offsets.npy")
-    maxima = np.load(out / "maxima.npz")["J"]
+    with np.load(out / "maxima.npz") as z:
+        maxima = z["J"]
     test = np.load(famdir / "test-orbits.npy")
     codes = np.zeros((len(test), 2), np.uint8)
     for a in range(0, len(test), 4096):
@@ -1676,49 +1720,26 @@ def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=
     picks = usable[np.linspace(0, len(usable) - 1, min(count, len(usable))).round().astype(int)]
     by_slab = {s["slab"]: s for s in family.slabs}
     shifts59, shifts73 = [tuple(o[:2]) for o in offsets] + [(0, 0)], [tuple(o[2:]) for o in offsets] + [(0, 0)]
-    rows = ["orbit\td_au\tJ\tp\tS59\tS73\tnear\tsigma59\tsigma73\n"]
+    tasks = []
     for i in picks:
         orbit = test[i : i + 1]
-        slab = int(frame.slab_of(orbit[0, 0]))
-        s = by_slab.get(slab)
+        s = by_slab.get(int(frame.slab_of(orbit[0, 0])))
         if s is None:
             continue
         keys = {sec: space.strips[sec][int(codes[i, j]) - 1] for j, sec in enumerate((59, 73))}
-        tracks = {k: world.skies[k].track(frame, orbit, device)[0] for k in keys.values()}
-        scorers, products = {}, {}
-        for k in keys.values():
-            strip = world.strips[k]
-            cube = xs.gaussian_inject(strip.cube(), tracks[k][None], flux, KERNEL_SIGMA_PX)
-            uw, residual, variance = strip_products(cube, strip.sky.times, MODES, device)
-            scorers[k], products[k] = Scorer(strip.sky, uw, device), (residual, variance)
-        pos, found = neighbor_candidates(s["lat"], frame.unit_from_params(slab, orbit), np.asarray(s["keys"]), radius=2)
-        pos = np.unique(pos[found])
-        P = np.asarray(s["params"][pos])
-        packed = np.asarray(s["codes"][pos])
-        near = np.ones(len(pos), bool)
-        for k in keys.values():
-            t = world.skies[k].track(frame, P, device)
-            cover = world.skies[k].on_strip(tracks[k][None])[0]
-            near &= np.max(np.where(cover[None], np.linalg.norm(t - tracks[k][None], axis=2), 0.0), axis=1) <= NEAR_PX
-        P, packed = P[near], packed[near]
-        X = sector_scores(world, scorers, P, packed, shifts59, shifts73)
-        z59, z73 = loo_normalize(X[59]), loo_normalize(X[73])
-        Jd = joint(z59, z73)[:, -1]
-        if not np.isfinite(Jd).any():
-            rows.append(f"{i}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t{len(P)}\tnan\tnan\n")
-            continue
-        m = int(np.nanargmax(Jd))
-        sig = []
-        for sector in (59, 73):
-            k = keys[sector]
-            track = world.skies[k].track(frame, P[m : m + 1], device)[0]
-            sig.append(stamp_width(*products[k], track))
-        rows.append(
-            f"{i}\t{orbit[0, 0]:.3f}\t{Jd[m]:.4f}\t{p_value(Jd[m], maxima):.6f}\t{z59[m, -1]:.4f}\t{z73[m, -1]:.4f}\t"
-            f"{len(P)}\t{sig[0]:.4f}\t{sig[1]:.4f}\n"
+        pos, found = neighbor_candidates(
+            s["lat"], frame.unit_from_params(s["slab"], orbit), np.asarray(s["keys"]), radius=2
         )
-        log(rows[-1].rstrip())
-    (famdir / f"injections-{flux:g}-{tag}.tsv").write_text("".join(rows))
+        pos = np.unique(pos[found])
+        tasks.append((int(i), orbit, keys, np.asarray(s["params"][pos]), np.asarray(s["codes"][pos])))
+    trial = InjectTrial(world, flux, maxima, shifts59, shifts73, MODES, device)
+    # The torch path keeps one device context, so it stays serial; the numpy path spreads the independent trials.
+    results = parallel.ordered_map(trial, tasks) if device is None else [trial(task) for task in tasks]
+    for row in results:
+        log(row.rstrip())
+    (famdir / f"injections-{flux:g}-{tag}.tsv").write_text(
+        "".join(["orbit\td_au\tJ\tp\tS59\tS73\tnear\tsigma59\tsigma73\n", *results])
+    )
 
 
 def main(argv=None):

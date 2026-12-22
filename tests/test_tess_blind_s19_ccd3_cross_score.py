@@ -515,5 +515,90 @@ class ScoreTest(unittest.TestCase):
                 self.assertFalse(excl.carries(np.array([4000, -3300]), np.array([-4500, 2200])))
 
 
+class GuardTest(unittest.TestCase):
+    """Edge cases of the injection, covering and score commands, on the numpy path of the synthetic world."""
+
+    TAG = "2026-12-21T200802Z-4"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.patches = [
+            unittest.mock.patch.object(cs, "MODES", 4),
+            unittest.mock.patch.object(cs, "torch_device", lambda: None),
+        ]
+        for p in cls.patches:
+            p.start()
+        cs.SPACES["test"] = SPACE4
+        cls.world = World(SPACE4)
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root, cls.out, _ = cls.build(Path(cls.tmp.name), 5)
+        null = cs.null_directory(cls.out, cls.TAG)
+        null.mkdir()
+        np.save(null / "offsets.npy", np.array([[20, 15, -18, 22], [-25, 30, 12, -9], [9, -40, 33, 17]]))
+        np.savez(
+            null / "maxima.npz",
+            J=np.linspace(0.5, 3.0, 6),
+            S59only=np.linspace(0.4, 2.5, 6),
+            S73only=np.full(6, np.nan),
+            at_max=np.zeros((6, 2)),
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+        for p in cls.patches:
+            p.stop()
+        cs.SPACES.pop("test", None)
+
+    @classmethod
+    def build(cls, tmp, noise):
+        root, binned, out = write_world(Path(tmp), cls.world, noise)
+        summary = cs.family_cmd(root, binned, "test", out, log=lambda *a: None, fetch=False, samples=1500, orbits=20)
+        return root, out, summary
+
+    def inject(self, count=3):
+        cs.inject_cmd(self.root, self.out, DRAW + "#4", 6.0, count, log=lambda *a: None)
+        path = self.out / f"injections-6-{self.TAG}.tsv"
+        return path, [r.split("\t") for r in path.read_text().splitlines()[1:]]
+
+    def test_injection_trials_dispatch_through_the_parallel_map_in_order(self):
+        import pickle
+
+        import parallel
+
+        calls = []
+
+        def spy(function, items, min_items=64):
+            calls.append(len(items))
+            function = pickle.loads(pickle.dumps(function))
+            return [function(item) for item in items]
+
+        stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\n"  # noqa: E731
+        with (
+            unittest.mock.patch.object(parallel, "ordered_map", spy),
+            unittest.mock.patch.object(cs.InjectTrial, "__call__", stub),
+        ):
+            _, rows = self.inject()
+        self.assertEqual(calls, [len(rows)])
+        self.assertGreater(len(rows), 1)
+        distances = [float(r[1]) for r in rows]
+        self.assertEqual(distances, sorted(distances))
+
+    @pytest.mark.audit
+    def test_injection_rows_match_across_the_process_pool_and_a_serial_loop(self):
+        import parallel
+
+        real = parallel.ordered_map
+        pooled = lambda function, items, min_items=64: real(function, items, min_items=1)  # noqa: E731
+        serial = lambda function, items, min_items=64: [function(item) for item in items]  # noqa: E731
+        with unittest.mock.patch.dict("os.environ", {"GOROROBA_WORKERS": "2"}):
+            with unittest.mock.patch.object(parallel, "ordered_map", pooled):
+                path, _ = self.inject(2)
+                first = path.read_bytes()
+            with unittest.mock.patch.object(parallel, "ordered_map", serial):
+                path, _ = self.inject(2)
+        self.assertEqual(first, path.read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()
