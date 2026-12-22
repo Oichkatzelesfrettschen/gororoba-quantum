@@ -155,8 +155,8 @@ read. The counting scripts stay with the private export, so the counts are a rec
 Extension (exploratory, 2026-12-21, no prediction recorded before it ran): the rest of the export. The 42 Codex task
 files hold 6 hits, all identifiers (a `Genesis.FoldMerge` module name) or uses in passing. The library list holds 26
 hits, all names of uploaded files. The non-current branches hold 1,673 hits in 135 conversations, 10 of them outside the
-first sample; 800 of the hits repeat text of the sampled current branch. Each of the 46,010 hits of the HTML rendering
-decodes to a JSON string that the conversation files hold. The decoding takes two passes with different chunk overlaps:
+first sample (10 of the 135 conversations); 800 of the hits repeat text of the sampled current branch. Each of the 46,010 hits of the HTML rendering
+decodes, in at least one of two passes, to a JSON string that the conversation files hold. The decoding takes two passes with different chunk overlaps:
 11 fold-merge hits stay undecoded in the first and 7 surreal hits in the second, and each hit decodes in one of them.
 The new claim classes, five rows in the crosswalk note, follow the P6 content
 prediction. One survives: an uploaded surreal Cayley-Dickson audit whose two sedenion zero-divisor pairs vanish in

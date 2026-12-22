@@ -8,7 +8,8 @@ Each function computes one tagged number or identity of the note and raises when
 - the two three-term balances of the De Luca-Silverstein-Torroba volume potential (the tier-one perfect square and the
   tier-two window 1/4 < A C / B^2 < 49/192) and the radial exponents implied by its scaling ansatz;
 - the octonion associator that the n = 3 Stasheff relation with m_1 = 0 forbids;
-- the conserved barycenter and the disagreement decay of the two-state FoldMerge update.
+- the conserved barycenter and the disagreement decay of the two-state FoldMerge update;
+- the two surreal sedenion zero-divisor pairs, in exact arithmetic that carries to every field of characteristic 0.
 
 Cayley-Dickson products come from gororoba_quantum/cd_core.py in exact arithmetic, so every count is fixed by its
 basis and sign convention. No value is drawn at random.
@@ -345,14 +346,16 @@ def surreal_sedenion_zero_divisors() -> dict[str, bool]:
         vector[i], vector[j] = Fraction(1), Fraction(sign)
         return vector
 
-    pairs = {
-        "(e_1 + e_10)(e_5 + e_14)": ((1, 10, 1), (5, 14, 1)),
-        "(e_3 + e_10)(e_6 - e_15)": ((3, 10, 1), (6, 15, -1)),
+    def name(i: int, j: int, sign: int) -> str:
+        return f"(e_{i} {'+' if sign > 0 else '-'} e_{j})"
+
+    pairs = (((1, 10, 1), (5, 14, 1)), ((3, 10, 1), (6, 15, -1)))
+    result = {
+        name(*left) + name(*right): not any(cd_multiply_exact(dim, two_term(*left), two_term(*right)))
+        for left, right in pairs
     }
-    return {
-        name: not any(cd_multiply_exact(dim, two_term(*left), two_term(*right)))
-        for name, (left, right) in pairs.items()
-    }
+    require(all(result.values()), f"surreal sedenion zero divisors {result}")
+    return result
 
 
 def run(max_level: int) -> dict[str, object]:

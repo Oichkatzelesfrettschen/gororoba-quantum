@@ -155,7 +155,7 @@ of 2026-10-27, 846 conversations with a keyword hit. A second, exploratory sweep
 export: the 42 Codex task files, the shared, group, library and feedback lists, the non-current branches of every
 conversation, and the HTML rendering. The HTML rendering adds no text: each of its 46,010 keyword hits decodes to a
 string of the conversation files. The Codex files use the words as identifiers or in passing, the library list names
-uploaded files only, and the branches hold 1,673 hits in 135 conversations, 10 of them outside the first sample; the
+uploaded files only, and the branches hold 1,673 hits in 135 conversations, 10 of those conversations outside the first sample; the
 new claim classes from the branches and from one uploaded surreal audit are the last five rows below. The counting scripts and their output stay with the private export, so the
 counts are a record [R] that the public tree cannot replay. After removing paragraphs that
 recur in three or more conversations, 25, 150 and 120 conversations keep an assistant paragraph with mathematical
