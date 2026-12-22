@@ -36,3 +36,13 @@ def test_a_changed_cross_product_is_rejected(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setattr(checks, "cross_matrix", lambda: rows)
     with pytest.raises(AssertionError, match="square of the cross product"):
         checks.defect_form(checks.defect_matrix())
+
+
+def test_pauli_coefficients_rebuild_an_unsymmetric_matrix() -> None:
+    matrix = [[(3 * r + 5 * c) % 7 - 3 for c in range(16)] for r in range(16)]
+    paulis = checks.signed_paulis(matrix)
+    for r in range(16):
+        for c in range(16):
+            total = sum(v * (-1) ** (z & c).bit_count() for (x, z), v in paulis.items() if r ^ c == x)
+            if total != 16 * matrix[r][c]:
+                raise AssertionError(f"entry {r}, {c}")

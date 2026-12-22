@@ -233,7 +233,7 @@ Survives, and stood in neither repository by keyword search:
   Both sides are quadratic in a and in b, so agreement on the 136 elements e_i and e_i + e_j in each factor is a
   proof. [E] The archive states the 21 x 21 matrix K of this form with its spectrum; the closed form is K = P^T P - 1, where P
   sends u ^ w to u x w. Since P P^T = 3, K has the eigenvalue 2 on the seven-dimensional image of P^T and -1 on the kernel of P,
-  the copy of g2 in the 21 planes. [E][T] The norm is therefore multiplicative on a pair (a, b) exactly when
+  fourteen skew matrices that act on R^7 by derivations of the cross product, hence all of g2. [E][T] The norm is therefore multiplicative on a pair (a, b) exactly when
   (u x w).(r x s) = (u.r)(w.s) - (u.s)(w.r). [T]
 - The matrices L_a^T L_a span a space of dimension 22 among the 136 dimensions of symmetric matrices: one for |a|^2 and
   21 for u ^ w. [E]
@@ -242,8 +242,8 @@ Survives, and stood in neither repository by keyword search:
 - The 84 unit vectors (e_i + s e_(8+j))/sqrt(2) sum to 6 times the projector on the 14 coordinates 1 to 7 and 9 to 15. As
   84 equally likely quantum states they are told apart with probability at most 14/84 = 1/6, and the measurement
   E_i = b_i b_i^T / 6 reaches it. [E][T]
-- Every zero divisor of A_4 lies in an eight-dimensional subalgebra that itself has zero divisors: each of the 42 basis planes does,
-  and G_2 carries every zero divisor to one of them up to scale. [E][P] ([2411.18881](../papers/2411.18881.md), Theorem 2.2,
+- Every zero divisor of A_4 lies in an eight-dimensional subalgebra that itself has zero divisors: each of the 42 basis planes lies in the
+  span of eight units, closed under the product, that holds one of its annihilators, and G_2 carries every zero divisor to one of them up to scale. [E][P] ([2411.18881](../papers/2411.18881.md), Theorem 2.2,
   attributed there to Moreno 1998, for the transitivity)
 - In the zero-product graph on the signed elements e_i + s e_(8+j), a component has 24 vertices; exactly 24 elements
   with four coefficients 1 or -1 on imaginary units annihilate e6 + e13, 120 annihilate some vertex of its component, and
@@ -251,9 +251,12 @@ Survives, and stood in neither repository by keyword search:
 
 Fails:
 - det L_v = |v|^8 ((|v_1|^2 - |v_2|^2)^2 + 4 <v_1, v_2>^2)^2 for every sedenion v = (v_1, v_2): at v = e0 + e9 the right side
-  is 0 and the determinant is 256. It holds when both halves are imaginary. [E]
+  is 0 and the determinant is 256. For every v the determinant is |v|^8 (|v|^4 - 4 |u ^ w|^2)^2 with u and w the
+  imaginary parts of the two halves: B = L_v^T L_v - |v|^2 satisfies B^3 = 4 |u ^ w|^2 B, tr B = 0 and
+  tr B^2 = 32 |u ^ w|^2 as polynomial identities, so L_v^T L_v has the eigenvalues |v|^2 (eight times) and
+  |v|^2 +- 2 |u ^ w| (four times each). [E][T] The two formulas agree when both halves are imaginary.
 - Sums over all basis units as zero divisors, products of distinct basis units that vanish, zero divisors that first
-  appear above dimension 16, and scalar multiples of an algebra ("fractal embeddings") that reduce its zero divisors. [E][T]
+  appear above dimension 16, and scalar multiples of an algebra ("fractal embeddings") that reduce its zero divisors. [T]
 
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 

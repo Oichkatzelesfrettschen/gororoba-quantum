@@ -20,7 +20,7 @@ from collections import Counter
 from itertools import combinations, product
 from pathlib import Path
 
-from flint import fmpz_mat
+from flint import Ordering, fmpz_mat, fmpz_mpoly_ctx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -69,6 +69,25 @@ def cross_matrix() -> list[list[int]]:
     for c, (i, j) in enumerate(PAIRS):
         rows[(i ^ j) - 1][c] = cd_sign(8, i, j)
     return rows
+
+
+def derivation_algebra() -> int:
+    """The kernel of P, read as skew 7 x 7 matrices, acts on R^7 by derivations of the cross product."""
+    basis, nullity = fmpz_mat(cross_matrix()).nullspace()
+    for c in range(nullity):
+        skew = [[0] * 7 for _ in range(7)]
+        for r, (i, j) in enumerate(PAIRS):
+            skew[i - 1][j - 1] = int(basis[r, c])
+            skew[j - 1][i - 1] = -int(basis[r, c])
+        for x, y in PAIRS:
+            image: Counter[int] = Counter({k + 1: cd_sign(8, x, y) * skew[k][(x ^ y) - 1] for k in range(7)})
+            for k in range(1, 8):
+                if k != y:
+                    image[k ^ y] -= skew[k - 1][x - 1] * cd_sign(8, k, y)
+                if k != x:
+                    image[x ^ k] -= skew[k - 1][y - 1] * cd_sign(8, x, k)
+            require(not any(image.values()), f"kernel vector {c} is no derivation at {x}, {y}")
+    return int(nullity)
 
 
 def polarizations() -> list[Terms]:
@@ -123,7 +142,7 @@ def signed_paulis(matrix: list[list[int]]) -> dict[tuple[int, int], int]:
     """The coefficients c(x, z) of matrix = sum c(x, z) X^x Z^z on four qubits, scaled by 16."""
     out = {}
     for x, z in product(range(DIM), repeat=2):
-        total = sum(matrix[r][r ^ x] * (-1) ** (z & r).bit_count() for r in range(DIM))
+        total = sum(matrix[r ^ x][r] * (-1) ** (z & r).bit_count() for r in range(DIM))
         if total:
             out[x, z] = total
     return out
@@ -178,8 +197,43 @@ def four_term_annihilators(elements: list[Terms]) -> dict[str, object]:
     }
 
 
+def subalgebras(elements: list[Terms]) -> int:
+    """Each plane of e_i and e_(8+j) lies in the span of eight units, closed under the product, with zero divisors."""
+    planes = {tuple(a) for a in elements}
+    for i, j in planes:
+        a = next(a for a in elements if tuple(a) == (i, j))
+        partner = next(b for b in elements if not times(a, b))
+        span = {0}
+        for unit in (i, j, *partner):
+            span |= {unit ^ x for x in span}
+        require(len(span) == 8, f"span of the plane {i}, {j}: {sorted(span)}")
+    return len(planes)
+
+
+def determinant_formula() -> None:
+    """With B = L_v^T L_v - |v|^2 and A^2 = |u ^ w|^2: B^3 = 4 A^2 B, tr B = 0 and tr B^2 = 32 A^2 as polynomials."""
+    ctx = fmpz_mpoly_ctx.get([f"v{i}" for i in range(DIM)], Ordering.degrevlex)
+    v, zero = ctx.gens(), ctx.constant(0)
+    left = [[SIGN[r ^ c][c] * v[r ^ c] for c in range(DIM)] for r in range(DIM)]
+
+    def dot(rows: list[list[object]], columns: list[list[object]]) -> list[list[object]]:
+        turned = list(zip(*columns, strict=True))
+        return [[sum((x * y for x, y in zip(r, c, strict=True)), zero) for c in turned] for r in rows]
+
+    rho = sum((x * x for x in v), zero)
+    area = sum(((v[i] * v[8 + j] - v[j] * v[8 + i]) ** 2 for i, j in PAIRS), zero)
+    b = dot([list(row) for row in zip(*left, strict=True)], left)
+    for i in range(DIM):
+        b[i][i] = b[i][i] - rho
+    square = dot(b, b)
+    cube = dot(square, b)
+    require(all(cube[i][j] == 4 * area * b[i][j] for i in range(DIM) for j in range(DIM)), "B^3 = 4 A^2 B")
+    require(sum((b[i][i] for i in range(DIM)), zero) == zero, "tr B = 0")
+    require(sum((square[i][i] for i in range(DIM)), zero) == 32 * area, "tr B^2 = 32 A^2")
+
+
 def determinant_control() -> dict[str, int]:
-    """det L_v = |v|^8 D_2^2 with D_2 = (|v_1|^2 - |v_2|^2)^2 + 4 <v_1, v_2>^2 needs both halves imaginary."""
+    """det L_v = |v|^8 D_2^2 with D_2 = (|v_1|^2 - |v_2|^2)^2 + 4 <v_1, v_2>^2 fails at e0 + e9."""
     out = {}
     for name, v in (("e1+e10", {1: 1, 10: 1}), ("e0+e9", {0: 1, 9: 1})):
         columns = [times(v, {c: 1}) for c in range(DIM)]
@@ -189,6 +243,7 @@ def determinant_control() -> dict[str, int]:
 
 
 def record() -> dict[str, object]:
+    determinant_formula()
     elements = zero_divisors()
     require(len(elements) == 84, f"{len(elements)} two-term zero divisors")
     matrix = defect_matrix()
@@ -206,10 +261,12 @@ def record() -> dict[str, object]:
     require(graph == expected, f"four-term graph {graph}")
     return {
         "norm_defect": defect_form(matrix),
+        "derivation_dimension": derivation_algebra(),
         "gram_span": span,
         "annihilator_codes": annihilator_codes(elements),
         "frame_constant": constant,
         "four_term_graph": graph,
+        "planes_in_subalgebras": subalgebras(elements),
         "determinants": determinant_control(),
     }
 
