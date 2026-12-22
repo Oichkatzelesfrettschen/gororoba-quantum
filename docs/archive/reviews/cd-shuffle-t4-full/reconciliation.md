@@ -49,7 +49,8 @@ The pull request merged at 2026-12-22T19:20:41Z (d362f4e0a) before this read ran
 |---|---|---|
 | Neon 1, Nemotron 1: single options keep the retained counts | confirmed | none, --transpose, --flip35, --twist and --random give 0, 0, 29, 0 and 191 mismatches at M = 16 |
 | Neon 2: a repeated option (--flip35 --flip35) runs | boundary | the table equals the single-option table, since each option applies once; the guard exists for options that compose |
-| Neon 3: sign_table read the whole argv, so a root path equal to an option name counted as one | survives, fixed | sign_table reads sys.argv[3:], the options after QUANTUM_ROOT and M |
+| Neon 3: sign_table read the whole argv, so a root path equal to an option name counted as one | survives, fixed | sign_table reads sys.argv[3:], the options after QUANTUM_ROOT and M; with a root named `--flip35` and no option, the previous script reports 29 mismatches and the fixed one 0 |
 | Neon 4: exit 2 collides with an existing status | refuted | main returns 0 on agreement and 1 on mismatches |
-| Neon 5, Nemotron 3: the raw reader reports are not in the tree | boundary | raw reports stay in the ignored local review directory; this record carries each finding |
+| Neon 5: the raw reader reports are not in the tree | boundary | raw reports stay in the ignored local review directory; this record carries each finding |
+| Nemotron 3: a reader of the current file alone may miss that the code once accepted several options | boundary | the delta-reader section above records the earlier behavior and its fix; the script carries no history |
 | Nemotron 2: the exit-2 check could be bypassed | refuted | --flip35 --random and --twist --transpose exit 2 with the message |
