@@ -462,3 +462,4 @@ The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 
 The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329) records the review of `GpuBatchedEchelon` and `fiber_rank_v18.py`, whose ranks equal v17 at N = 12 and N = 16.
 
 The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull request 1343) records agy and the free opencode reader on the digit and accumulator bounds that `modular_echelon_gpu.py` states, each checked against the Lean source it cites.
+| [left-table-lean-citations/record.md](left-table-lean-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on the Lean citations of the left-table census: why the F_p instance is the published envelope theorem (PR 1351) |
