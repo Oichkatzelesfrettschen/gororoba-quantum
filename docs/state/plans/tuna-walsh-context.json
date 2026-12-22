@@ -7,12 +7,12 @@
     "docs/evidence/plan-reconciliation/sources/e257c08994a82c68d820e49d3d98df3ae384dd4e51e41fa9ed85eed1b3ec74de.txt",
     "docs/evidence/plan-reconciliation/observations/pr-269.json"
   ],
-  "state": "inbox",
+  "state": "closed",
   "scope": "tuna-walsh: cubic Walsh exemplars (1,16) and (9,18) in one Tuna-17 batch",
-  "next_action": "Match the original acceptance obligations below to retained validation, acquisition, or supersession receipts.",
+  "next_action": "None; the plan is closed.",
   "reconciliation": {
-    "status": "unresolved",
-    "note": "PR #269 integration observed through GitHub and canonical ancestry. Original testing and scientific claims retain their separate acceptance obligations."
+    "status": "verified",
+    "note": "The case states the predicted K after noise, 0.2595 against 0.1236, and the separation it needs, z at least 3 on each block in every batch. The analysis reads the class order at z 105 to 114 on both blocks in both batches (claim qi-tuna17-walsh-exemplar-classes)."
   },
   "steps": [
     {
@@ -39,7 +39,45 @@
       "id": "reconcile-original-acceptance",
       "action": "Reconcile the original acceptance obligations and retain missing or superseding evidence.",
       "acceptance": "Defined by step 3 before any approval request; the case states the predicted K difference after noise and the separation it needs.",
-      "state": "todo"
+      "state": "done",
+      "receipts": [
+        {
+          "result": "The case states the predicted K after noise, 0.2595 against 0.1236, and the separation it needs, z at least 3 on each block in every batch. The analysis reads the class order at z 105 to 114 on both blocks in both batches (claim qi-tuna17-walsh-exemplar-classes).",
+          "observed_at": "2026-12-22T05:49:58.807100+00:00",
+          "revision": "72e22e94144118b7cc87b302b695f7d6acb8d2f3",
+          "evidence": [
+            {
+              "ref": "docs/notes/quantum_inspire/tuna17-walsh-exemplars.md",
+              "sha256": "8827589662631dd53ce9eccb796baf32df02f41f69875957816899c17dcf06b6"
+            },
+            {
+              "ref": "results/quantum_inspire/walsh_exemplar_tuna_17_analysis.json",
+              "sha256": "c36a3d1085332f6fa5e31930cf1d539e7aad33dd2e611a3acaa02cd037a46d55"
+            }
+          ],
+          "scope_sha256": "99c4c20019939aa4f5cc82341ddfc0e6f02ed589471ac4a0d83b9124b21a42ea"
+        }
+      ]
     }
-  ]
+  ],
+  "receipts": [
+    {
+      "result": "The case states the predicted K after noise, 0.2595 against 0.1236, and the separation it needs, z at least 3 on each block in every batch. The analysis reads the class order at z 105 to 114 on both blocks in both batches (claim qi-tuna17-walsh-exemplar-classes).",
+      "observed_at": "2026-12-22T05:49:58.807100+00:00",
+      "revision": "72e22e94144118b7cc87b302b695f7d6acb8d2f3",
+      "evidence": [
+        {
+          "ref": "docs/notes/quantum_inspire/tuna17-walsh-exemplars.md",
+          "sha256": "8827589662631dd53ce9eccb796baf32df02f41f69875957816899c17dcf06b6"
+        },
+        {
+          "ref": "results/quantum_inspire/walsh_exemplar_tuna_17_analysis.json",
+          "sha256": "c36a3d1085332f6fa5e31930cf1d539e7aad33dd2e611a3acaa02cd037a46d55"
+        }
+      ],
+      "scope_sha256": "63a56ee2d03ef0dddddf393a7afb0ad5cf314c6d14e15d1bd40e954800ce1d95"
+    }
+  ],
+  "disposition": "completed",
+  "resolution": "Both exemplars ran on two blocks twice each; the class order is established and the device-noise prediction for the high class is missed upward."
 }
