@@ -75,7 +75,7 @@ Induct on D. At D=8 every mixed block has A=0 and B=J−I of size 3, with eigenv
 - B' has the eigenvalues 2λ−1 for λ in spec Y, in [−(h/2−1), h−5], then 1, then the two roots of λ²−λ−2k. The polynomial takes the values k²−k at λ=−k and 4k²−4k at λ=2k, both nonnegative for k ≥ 1, so the roots lie in [−k, 2k] = [−(h/2−1), h−2].
 - At t=h, A'=0 and B'=J−I of size h−1, with eigenvalues −1 and h−2.
 
-These are the intervals at 2h. The B maximum is attained at t=D/2 by the vector of ones, and its copy (1,1,0) attains the A maximum D/2−4 at t=D/2+D/4. The B minimum −1 at D=8 passes through (v,−v,0) at t=1 on every level, since 2λ−1 maps −(h/4−1) to −(h/2−1), and (v,v,0) then attains the A minimum at t=D/2+1. `extreme_vectors` of `gram_clifford.py` checks the eigenvectors of both ends of A and B in integers for D=8 to 256.
+These are the intervals at 2h. The B maximum is attained at t=D/2 by the vector of ones, and its copy (1,1,0) attains the A maximum D/2−4 at t=D/2+D/4. The B minimum −1 at D=8 passes through (v,−v,0) at t=1 on every level, since 2λ−1 maps −(h/4−1) to −(h/2−1), and (v,v,0) then attains the A minimum at t=D/2+1. `extreme_vectors` of `gram_clifford.py` checks these eigenvectors in integers: both ends of B for D=8 to 256 and both ends of A for D=16 to 256. At D=8 it checks that A vanishes.
 
 ## Full spectrum
 
@@ -87,14 +87,14 @@ The same invariant subspaces give every eigenvalue with its multiplicity. For t=
 At k=0 both are {0}, and t=h gives {0} and spec(J−I). Three consequences:
 
 - For D ≥ 8, B is nonsingular, since zero is neither −1, 1 nor D/2−2, nor a root of λ²−λ−2k, and 2λ−1=0 needs λ=1/2 inside the excluded gap. The nullity of A at (2h,t) is h/2 plus the nullity of X, hence exactly h/2 when z=1 and h ≥ 8.
-- Every irrational eigenvalue is quadratic, an integer affine image of a root (1±√(4h−7))/2.
-- For i≠j exactly one of A_ij, B_ij is ±1, since |x|=|y|=1. The entries of magnitude two in the mixed blocks of all t at D=2h therefore number 4(h−1)k(k−1) = (D−2)(D−4)(D−8)/8.
+- Every irrational eigenvalue is quadratic, an integer affine image of a root (1±√(4h−7))/2. For a power of two h these roots are integers exactly at h=2, 4, 8, 32 and 8192, the solutions of m²+7=4h (the Ramanujan-Nagell equation, solved by Nagell in 1948). Irrational eigenvalues therefore first appear at D=32.
+- For i≠j exactly one of A_ij, B_ij is ±1, since |x|=|y|=1. So A and B at one label u of level h have k(k−1) nonzero entries together. A' repeats each entry of X four times, X runs over both channels as z runs over 0 and 1, and A' vanishes at t=h. The entries of magnitude two in the mixed blocks of all t at D=2h therefore number 4(h−1)k(k−1) = (D−2)(D−4)(D−8)/8.
 
 `spectrum` evaluates the recursion, and `check_spectra` compares it with float64 eigenvalues of the native channel matrices at every nonzero t for D=8 to 256.
 
 ## Where irrationality first appears in the reported block
 
-For (D,t)=(64,33), A is the doubled copy of B at (32,1). The latter has k=7, so its extra roots are (1±√57)/2. Transport through 4λ−1 gives 1±2√57. The factor is x²−2x−227. The phi_row block test in `gram_clifford.py` reconstructs each mixed block independently of the recurrence. It tests the gap of A for t=1..D−1 and checks the B channel entrywise against the native signs. The spectrum of B and the diagonal block t=0 rest on the induction above, not on the finite check. Nonnegative coefficients of det(xI+MᵀM−I) exclude a positive real root and thus exclude singular values below one. Modular invertibility alone gives no such inequality.
+For (D,t)=(64,33), A is the doubled copy of B at (32,1). The latter has k=7, so its extra roots are (1±√57)/2. Transport through 4λ−1 gives 1±2√57. The factor is x²−2x−227. The phi_row block test in `gram_clifford.py` reconstructs each mixed block independently of the recurrence. It tests the gap of A for t=1..D−1 and checks the B channel entrywise against the native signs. That block test reads no spectrum of B and leaves out t=0. `check_spectra` compares the spectrum of B with native signs, and the spectrum of the diagonal block t=0 is that of J−I. Nonnegative coefficients of det(xI+MᵀM−I) exclude a positive real root and thus exclude singular values below one. Modular invertibility alone gives no such inequality.
 
 ## Quantum controls and scope
 

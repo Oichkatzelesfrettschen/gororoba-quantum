@@ -68,6 +68,9 @@ def test_spectra_follow_the_recursion(monkeypatch):
             raise AssertionError(("mixed extremes", n))
         if not np.allclose((b_low, b_high), (1 - n / 4, n / 2 - 2), rtol=0, atol=1e-7):
             raise AssertionError(("difference extremes", n))
+    integral = {n: all(float(v).is_integer() for t in range(1, n) for v in gram.spectrum(n, t)[1]) for n in (8, 16, 32)}
+    if integral != {8: True, 16: True, 32: False}:
+        raise AssertionError(("irrational eigenvalues first appear at D = 32", integral))
     if sum(v == 0 for v in gram.spectrum(64, 33)[0]) != 16 or 0 in gram.spectrum(64, 33)[1]:
         raise AssertionError("nullity of A at z = 1 and nonsingular B")
     original = gram.spectrum
