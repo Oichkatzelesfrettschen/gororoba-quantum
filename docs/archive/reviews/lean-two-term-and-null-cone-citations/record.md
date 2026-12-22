@@ -6,7 +6,10 @@ e0c29dea5 on one brief that quoted the diff and the Lean statements; the brief s
 
 ## Checks behind the rows
 
-- The Lean files and their digests are those of gororoba-math 9a8b4f0ff9c992d75f1946d251137ba530ca4a73.
+- The Lean files and their digests are those of gororoba-math 9a8b4f0ff9c992d75f1946d251137ba530ca4a73, which is
+  fully gated: `sh ci/check.sh` passed on it on the compute workstation (463 modules replayed, commit status
+  `lean-full-gate`), and the `rocq` workflow passed on the same commit through a dispatch on a temporary branch, since the
+  push run of `main` was replaced by a later merge while it waited.
 - The sign table of the Lean tower equals `cd_core.cd_sign` on every index pair of levels 1 to 6 (5,460 pairs), by
   `lean/audit/SignTable.lean` and the Python half of `ci/compare_signs.sh` of gororoba-math; a table with its first entry
   negated is rejected at each level. The Rocq half of that script did not run.
@@ -18,6 +21,7 @@ e0c29dea5 on one brief that quoted the diff and the Lean statements; the brief s
 |---|---|---|
 | agy `gemini-4-neon-low` | `workspace/agy-review.sh` | report, 3 findings; exhaustive check of A5-766 over F_3 (D = 2, 4, 8), F_5 (D = 2, 4) and F_7 (D = 2) |
 | opencode `opencode/subq-savant-1.4-free#high` | `workspace/opencode-redteam.sh --visibility public` | report, 3 findings; its shell denied Python and `git show`, so it checked by reading |
+| Advisor | `advisor` tool, 7a85d185b | no fault named in the rows; it asked that the push wait for both gate verdicts and that the row id be checked again. It did not rule on the four dispositions one by one |
 
 ## Dispositions
 
