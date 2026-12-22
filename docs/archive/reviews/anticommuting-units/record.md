@@ -17,7 +17,10 @@ solved the odd superderivations by hand.
 | 9 | The settled statements sit under "Open items" | Advisor | survives | they have their own section |
 | 10 | The pull-request body names no tier and an outdated premise | Advisor | survives | body corrected |
 | 11 | The pre-change digests of the edited files need a pin search | Advisor | confirmation | five digests, six repositories, no hit |
+| 12 | The equation rows of `graded_derivations` are built serially | hosted Codex | boundary | measured with six workers: 1.1 ms serial, 113 ms on the first pooled use and 2.9 ms with a warm pool, equal rows; a pool costs more than the whole loop |
 
 The Advisor read 2bb2c6b37 last and found no failing step in the three proofs.
 
-Findings: 11. Survives and fixed 5, boundary 4, answer 1, confirmation 1.
+The one hosted Codex round read 6d3142ec0.
+
+Findings: 12. Survives and fixed 5, boundary 5, answer 1, confirmation 1.
