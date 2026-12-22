@@ -50,7 +50,19 @@ A floor of 1 is the cost of one generator collapsing to zero: its Gram diagonal 
 Clifford term containing it vanishes, since that term carries 2 g_ij I with g_ij = 0. The numerical evidence and the
 proof below agree: no 12-dimensional norm-multiplicative subspace exists in A_6.
 
-Proof (inference from published results, written here; formal port owed).
+Proof (inference from published results, written here).
+
+Lean proves the bound over the reals for every n >= 3 [T]:
+`gororoba-math:lean/GororobaMath/CayleyDickson/NormMultiplicativeSubspace.lean` (merge commit `ecc35aad6`, sha256
+`c109fba0a55a04084b51f57a92c691e138e6f044177e69cd72e4424cb8b84386`), on the axioms propext,
+Classical.choice and Quot.sound. `isGreatest_finrank_normMul` is the maximum n + 5 (steps 2 to 6),
+`common_column_or_row` is step 5, and `hurwitzRadon_eq_add_five_iff` is the equality exactly at n = 3, 4, 5. Its
+recursion rests on a pure-halves argument of its own and not on Moreno's theorem.
+`gororoba-math:lean/GororobaMath/CayleyDickson/TwoTermSingularity.lean` (merge commit `ecc35aad6`, sha256
+`f804f8e062e1189c2ebf010eb0f9b4a80aed73b98a94796fb9f0f65fe0fe7945`) proves the
+count 2^(n - 3) of step 7 (`card_maximumPairFree`, tied to norm-multiplicative spans by
+`mem_maximumPairFree_iff_normMul`) and step 8 for real coefficients a, b not both zero: a e_i + b e_j annihilates a nonzero
+element exactly when a^2 = b^2 and the units do not anticommute (`exists_mul_eq_zero_iff`).
 
 1. Norm-multiplicative means alternative. L(conj a) = L(a)^T in every A_n: L(e_0) = I, and for an imaginary basis unit
    L(e_i)^T = -L(e_i) is the statement e_i(e_i x) = -x, the alternativity of the canonical basis units of every
