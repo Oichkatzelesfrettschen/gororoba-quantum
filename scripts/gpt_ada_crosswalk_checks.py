@@ -7,11 +7,13 @@ Each function computes one tagged number or identity of the note and raises when
 - the Kitaev-Wen register count of the Craig construction (64 Majorana components, eleven anticommuting generators);
 - the two three-term balances of the De Luca-Silverstein-Torroba volume potential (the tier-one perfect square and the
   tier-two window 1/4 < A C / B^2 < 49/192) and the radial exponents implied by its scaling ansatz;
+- the ratio A C / B^2 at the lengths and fluxes the paper prints, with the Casimir winding sum in double precision;
 - the octonion associator that the n = 3 Stasheff relation with m_1 = 0 forbids;
-- the conserved barycenter and the disagreement decay of the two-state FoldMerge update.
+- the conserved barycenter and the disagreement decay of the two-state FoldMerge update;
+- the two surreal sedenion zero-divisor pairs, in exact arithmetic that carries to every field of characteristic 0.
 
 Cayley-Dickson products come from gororoba_quantum/cd_core.py in exact arithmetic, so every count is fixed by its
-basis and sign convention. No value is drawn at random.
+basis and sign convention. The printed-minimum ratio is the one floating-point value. No value is drawn at random.
 
 Usage:
     "$PYTHON" scripts/gpt_ada_crosswalk_checks.py [--max-level 7] [--out FILE]
@@ -297,6 +299,46 @@ def dst_balances() -> dict[str, str]:
     }
 
 
+def winding_sum(u: float, v: float, f: float, w: float, z: float, cutoff: float) -> float:
+    """Sum of |b_j|^-11 over j in (Z + 1/2)^5 with |b_j| <= cutoff at zero shear, b_j = (U j_u, V j_v,
+    F (j_t - 5 j_s / 6), W j_s, Z j_z); the signs of j_u, j_v, j_z and of the pair (j_t, j_s) fold the sum by 16."""
+    half = [np.arange(0.5, cutoff / length + 1, 1.0) * length for length in (u, v, z)]
+    base = np.add.outer(np.add.outer(half[0] ** 2, half[1] ** 2), half[2] ** 2).ravel()
+    total = 0.0
+    for j_s in np.arange(0.5, cutoff / w + 1, 1.0):
+        center, reach = 5 * j_s / 6, cutoff / f + 1
+        for j_t in np.arange(np.floor(center - reach) + 0.5, center + reach, 1.0):
+            r2 = base + (w * j_s) ** 2 + (f * (j_t - center)) ** 2
+            total += float(np.sum(r2[r2 <= cutoff**2] ** -5.5))
+    return 16 * total
+
+
+def dst_ratio_at_printed_minimum(g_eff: float = 79966.0, cutoff: float = 2200.0) -> dict[str, str]:
+    """A C / B^2 of arXiv 2612.30255 eq. (minimum-abccoefficients) at the lengths of eq. (minimum-numericalpoint), in
+    11-dimensional Planck units with N = 4, n_1 = n_2 = 2/3, zero shears and b = 0. The powers rho^-18, rho^-21 and
+    rho^-24 already hold the rho^-10 of the Weyl factor; its value at the base lengths multiplies A, B and C alike, so
+    the ratio and the root below do not need it."""
+    x, y, u, v, f, w, z = 1.68236e6, 8276.37, 185.307, 122.617, 1243.52, 93.2368, 196.492
+    q, n_1, n_2 = (2 * np.pi) ** 3, 2 / 3, 2 / 3
+    kappa_squared = (2 * np.pi) ** 8 / 2
+    casimir = 256 * kappa_squared * float(sp.gamma(sp.Rational(11, 2))) / (2 * np.pi**5.5)
+    casimir *= winding_sum(u, v, f, w, z, cutoff)
+    square = (4 * f / (x * y) - 8 * q / (u * v * f * z)) ** 2 / 4
+    a = square + 2 * q / (3 * z * (x * u) ** 2)
+    b = casimir - ((q * n_1 / (x * v * w * z)) ** 2 + (q * n_2 / (y * u * w * z)) ** 2) / 4
+    c = (q * g_eff / (x * y * f * z)) ** 2 / 4
+    ratio = a * c / b**2
+    require(1 / 4 < ratio < 49 / 192, f"A C / B^2 = {ratio} lies outside the window")
+    # The larger root of 6 A - 7 B x + 8 C x^2, x = rho^-3, is the minimum; the printed lengths sit at rho = 1.
+    rho = ((7 * b + (49 * b * b - 192 * a * c) ** 0.5) / (16 * c)) ** (-1 / 3)
+    require(abs(rho - 1) < 0.01, f"radial minimum at rho = {rho}")
+    return {
+        "ratio": f"{ratio:.5f}",
+        "window_fraction": f"{(ratio - 1 / 4) / (49 / 192 - 1 / 4):.3f}",
+        "rho_min": f"{rho:.4f}",
+    }
+
+
 class OctonionAssociator(TypedDict):
     triple: list[int]
     associator: list[str]
@@ -335,24 +377,55 @@ def foldmerge_two_state() -> dict[str, str]:
     return {"invariant": str(invariant), "limit": str(invariant / (alpha + beta))}
 
 
+def surreal_sedenion_zero_divisors() -> dict[str, bool]:
+    """The structure constants of A_4 are integers, so an exact product over Q settles each identity over every field of
+    characteristic 0, the surreal field No included; both pairs come from the uploaded surreal Cayley-Dickson audit."""
+    dim = 16
+
+    def two_term(i: int, j: int, sign: int) -> list[Fraction]:
+        vector = [Fraction(0)] * dim
+        vector[i], vector[j] = Fraction(1), Fraction(sign)
+        return vector
+
+    def name(i: int, j: int, sign: int) -> str:
+        return f"(e_{i} {'+' if sign > 0 else '-'} e_{j})"
+
+    pairs = (((1, 10, 1), (5, 14, 1)), ((3, 10, 1), (6, 15, -1)))
+    result = {
+        name(*left) + name(*right): not any(cd_multiply_exact(dim, two_term(*left), two_term(*right)))
+        for left, right in pairs
+    }
+    require(all(result.values()), f"surreal sedenion zero divisors {result}")
+    return result
+
+
 def run(max_level: int) -> dict[str, object]:
     table = hurwitz_radon_table(max_level)
+    levels = (4, 5, 6)
+    singularity = ordered_map(two_term_singularity, list(levels), min_items=2)
     spans = {int(row["level"]): int(row["max_span"]) for row in table}
     return {
         "hurwitz_radon": table,
         "sedenion_pair_coincidence": sedenion_pair_coincidence(),
-        "two_term_singularity": {f"A_{level}": two_term_singularity(level) for level in (4, 5, 6)},
+        "two_term_singularity": {f"A_{level}": counts for level, counts in zip(levels, singularity, strict=True)},
         "chain_volume_element": chain_volume_element(),
         "craig_register": craig_register(spans[6] if 6 in spans else int(level_report(6)["max_span"])),
         "dst_balances": dst_balances(),
+        "dst_ratio_at_printed_minimum": dst_ratio_at_printed_minimum(),
         "stasheff_octonion": stasheff_octonion(),
         "foldmerge_two_state": foldmerge_two_state(),
+        "surreal_sedenion_zero_divisors": surreal_sedenion_zero_divisors(),
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--max-level", type=int, default=7)
+    parser.add_argument(
+        "--max-level",
+        type=int,
+        default=7,
+        help="highest level of the basis-span table; every other check runs at its own fixed level",
+    )
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     result = json.dumps(run(args.max_level), indent=1, sort_keys=True)
