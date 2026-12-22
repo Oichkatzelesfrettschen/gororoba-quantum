@@ -24,11 +24,12 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
 |---|---|---|
 | T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md) | T1 holds; T3 leakage exactly 0 (mechanism above) |
 | T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md) | pilot running |
+| T5 two-term realizations against the zero-divisor corpus (exact) | [prediction](PREDICTION-T5.md), [result](RESULT-T5.md), [script](t5_two_term.py) | holds: the 42 zero-divisor pairs fail, the 63 others are orthogonal |
 
 The four prediction and amendment files were written in the session scratch before the runs they govern (their
 first lines give the times) and are committed here before the pilot results exist.
 
-## Open conjecture: two-term realizations
+## Two-term realizations (T5 settled the structure; data use open)
 
 A sedenion zero divisor (e_i + t e_j) gives the realization (L_ei + t L_ej) u / sqrt 2, which mixes each output bin
 from two input bins and annihilates the bin-pair pattern e_k + s e_l of its partner. Falsifier: the operator has a
