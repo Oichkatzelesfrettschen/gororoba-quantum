@@ -63,7 +63,7 @@ For k>0 this gives eigenvalue 1 on the zero-sum subspace and the roots of λ²�
 
 ## Extreme eigenvalues of the mixed blocks
 
-The row bound D−3 is not attained by a mixed block once D ≥ 8. For every nonzero t at D ≥ 8,
+No eigenvalue of a mixed block has modulus D−3, the row bound, once D ≥ 8. For every nonzero t at D ≥ 8,
 
     spec A ⊂ [−(D/4−2), D/2−4],    spec B ⊂ [−(D/4−1), D/2−2],
 
@@ -75,7 +75,22 @@ Induct on D. At D=8 every mixed block has A=0 and B=J−I of size 3, with eigenv
 - B' has the eigenvalues 2λ−1 for λ in spec Y, in [−(h/2−1), h−5], then 1, then the two roots of λ²−λ−2k. The polynomial takes the values k²−k at λ=−k and 4k²−4k at λ=2k, both nonnegative for k ≥ 1, so the roots lie in [−k, 2k] = [−(h/2−1), h−2].
 - At t=h, A'=0 and B'=J−I of size h−1, with eigenvalues −1 and h−2.
 
-These are the intervals at 2h. The B maximum is attained at t=D/2 by the vector of ones, and its copy (1,1,0) attains the A maximum D/2−4 at t=D/2+D/4. The B minimum −1 at D=8 passes through (v,−v,0) at t=1 on every level, since 2λ−1 maps −(h/4−1) to −(h/2−1), and (v,v,0) then attains the A minimum at t=D/2+1. `extremes` and `extreme_vectors` of `gram_clifford.py` check the intervals in float64 at every nonzero t for D=8 to 256 and the two A eigenvectors in integers.
+These are the intervals at 2h. The B maximum is attained at t=D/2 by the vector of ones, and its copy (1,1,0) attains the A maximum D/2−4 at t=D/2+D/4. The B minimum −1 at D=8 passes through (v,−v,0) at t=1 on every level, since 2λ−1 maps −(h/4−1) to −(h/2−1), and (v,v,0) then attains the A minimum at t=D/2+1. `extreme_vectors` of `gram_clifford.py` checks the eigenvectors of both ends of A and B in integers for D=8 to 256.
+
+## Full spectrum
+
+The same invariant subspaces give every eigenvalue with its multiplicity. For t=u+zh with u nonzero and k=h/2−1 ≥ 1, as multisets,
+
+    spec A' = 2 spec X ∪ {0 : k+1 times}
+    spec B' = (2 spec Y − 1) ∪ {1 : k−1 times} ∪ {(1±√(4h−7))/2}.
+
+At k=0 both are {0}, and t=h gives {0} and spec(J−I). Three consequences:
+
+- For D ≥ 8, B is nonsingular, since zero is neither −1, 1 nor D/2−2, nor a root of λ²−λ−2k, and 2λ−1=0 needs λ=1/2 inside the excluded gap. The nullity of A at (2h,t) is h/2 plus the nullity of X, hence exactly h/2 when z=1 and h ≥ 8.
+- Every irrational eigenvalue is quadratic, an integer affine image of a root (1±√(4h−7))/2.
+- For i≠j exactly one of A_ij, B_ij is ±1, since |x|=|y|=1. The entries of magnitude two in the mixed blocks of all t at D=2h therefore number 4(h−1)k(k−1) = (D−2)(D−4)(D−8)/8.
+
+`spectrum` evaluates the recursion, and `check_spectra` compares it with float64 eigenvalues of the native channel matrices at every nonzero t for D=8 to 256.
 
 ## Where irrationality first appears in the reported block
 
@@ -91,13 +106,13 @@ The [Tuna-17 cases](../../../results/quantum_inspire/runs/2026-10-16T221133Z-zer
 | (2,13) | 15 | 0,0 | 1/2,1/2 | archived fixture uses only −1 |
 | (2,9) | 11 | −1,+1 | 1/2,1/2 | algebraic control only |
 
-The [secondary analysis](../../../results/quantum_inspire/secondary/zero_divisor_tuna_17.md) measures a pooled raw bright minus dark contrast of 0.041504. The fixture is off support. It supplies no measurement of B. Even swapping in (2,9) leaves the selector insensitive to the orientation. A signed overlap between e_j and L_i L_d e_b, repeated with reversed operator order, distinguishes the cases. Squaring each overlap loses its sign.
+The [secondary analysis](../../../results/quantum_inspire/secondary/zero_divisor_tuna_17.md) measures a pooled raw bright minus dark contrast of 0.041504. The fixture is off support. It supplies no measurement of B, and after readout correction it lies 6.7 standard errors below 1/2, so only its raw value agrees with the ideal. Even swapping in (2,9) leaves the selector insensitive to the orientation. A signed overlap between e_j and L_i L_d e_b, repeated with reversed operator order, distinguishes the cases. Squaring each overlap loses its sign.
 
 The [IBM decoder replay](../../evidence/gram-pattern-contrast/README.md) concerns decision errors, and the [Singular W8 calculation](../../evidence/a5-w8-twisted-product/README.md) concerns ideals over a finite field. Neither implies this real spectral bound. In particular ideal factorization does not ensure additive nullity. The bound controls absolute error on the full unnormalized coefficient map. It cannot undo hardware attenuation or recover the sign of a square root.
 
 ## Reproduce
 
-Run `python scripts/gram_clifford.py` from the repository root with the twist-moment dependencies. The [script](../../../scripts/gram_clifford.py) checks the 128 local line assignments, calls [phi_row](../../../scripts/a5_twist_moments.py) through D=64 and checks the extreme eigenvalues through D=256. The [bounded tests](../../../tests/gororoba_quantum/test_gram_clifford.py) also delete the difference channel as a negative control.
+Run `python scripts/gram_clifford.py` from the repository root with the twist-moment dependencies. The [script](../../../scripts/gram_clifford.py) checks the 128 local line assignments, calls [phi_row](../../../scripts/a5_twist_moments.py) through D=64 and checks the full channel spectra through D=256. The [bounded tests](../../../tests/gororoba_quantum/test_gram_clifford.py) also delete the difference channel as a negative control.
 
 For an exploratory cross-check add `--libraries` with hypercomplex 0.3.4 and Kingdon 3.3.1. No gate requires these extras. The identity map checks every hypercomplex basis product at D=4,8,16,32,64 against cd_core. The inputs are signed basis units with exactly representable coefficients. Kingdon uses Cl(0,2) blades (1,e1,e2,e12) for the quaternion table. For m=2,7,8 each increasing blade maps to the ordered product of L_i. All generator times blade products are checked against composition, which extends by iteration and linearity. The [package guide](../hypercomplex-libraries.md) separates these roles.
 

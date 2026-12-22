@@ -61,14 +61,24 @@ def test_full_sweep_counts_and_d64_block():
     gram.block((64, 33))
 
 
-def test_extreme_mixed_eigenvalues(monkeypatch):
+def test_spectra_follow_the_recursion(monkeypatch):
     for n in (8, 16, 32, 64):
-        if not np.allclose(gram.check_extremes(n), (3 - n / 2, n - 9), rtol=0, atol=1e-8):
+        a_low, a_high, b_low, b_high = gram.check_spectra(n)
+        if not np.allclose((2 * a_low - 1, 2 * a_high - 1), (3 - n / 2, n - 9), rtol=0, atol=1e-7):
             raise AssertionError(("mixed extremes", n))
+        if not np.allclose((b_low, b_high), (1 - n / 4, n / 2 - 2), rtol=0, atol=1e-7):
+            raise AssertionError(("difference extremes", n))
+    if sum(v == 0 for v in gram.spectrum(64, 33)[0]) != 16 or 0 in gram.spectrum(64, 33)[1]:
+        raise AssertionError("nullity of A at z = 1 and nonsingular B")
+    original = gram.spectrum
+    with monkeypatch.context() as patch:
+        patch.setattr(gram, "spectrum", lambda n, t: original(n, t)[::-1])
+        with pytest.raises(ValueError, match="spectrum"):
+            gram.native_ends((16, 9))
     table = gram.signs(16).copy()
     table[2, 9] *= -1
     monkeypatch.setattr(gram, "signs", lambda n: table)
-    with pytest.raises(ValueError, match="A (minimum|maximum)"):
+    with pytest.raises(ValueError, match="A (minimum|maximum)|B (minimum|maximum)"):
         gram.extreme_vectors(16)
 
 

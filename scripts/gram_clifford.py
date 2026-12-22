@@ -3,6 +3,7 @@
 import argparse
 import functools
 import itertools
+import math
 import sys
 from pathlib import Path
 
@@ -229,41 +230,68 @@ def channels(n, t):
     return reps, a, b
 
 
-def extremes(job):
-    """Float64 extreme eigenvalues of A and B, checked against the intervals of the induction."""
+def spectrum(n, t):
+    """Eigenvalues of A and B from the doubling recursion alone, with multiplicity."""
+    if n == 2:
+        return [], []
+    h = n // 2
+    u = t % h
+    if not u:
+        return [0.0] * (h - 1), [h - 2.0] + [-1.0] * (h - 2)
+    k = h // 2 - 1
+    a, b = spectrum(h, u)
+    x, y = (b, a) if t > h else (a, b)
+    root = math.sqrt(8 * k + 1)
+    border = [(1 - root) / 2, (1 + root) / 2] + [1.0] * (k - 1) if k else [0.0]
+    return [2 * v for v in x] + [0.0] * (k + 1), [2 * v - 1 for v in y] + border
+
+
+def native_ends(job):
+    """Extreme eigenvalues of the native A and B, after their spectra match the recursion."""
     n, t = job
-    _, a, b = channels(n, t)
-    check(np.array_equal(a, a.T) and np.array_equal(b, b.T), ("symmetric channels", n, t))
-    (a_low, a_high), (b_low, b_high) = (np.linalg.eigvalsh(m.astype(float))[[0, -1]] for m in (a, b))
-    check(a_low > 2 - n / 4 - 1e-9 and a_high < n / 2 - 4 + 1e-9, ("A interval", n, t))
-    check(b_low > 1 - n / 4 - 1e-9 and b_high < n / 2 - 2 + 1e-9, ("B interval", n, t))
-    return a_low, a_high, b_low, b_high
+    ends = []
+    for name, native, derived in zip("AB", channels(n, t)[1:], spectrum(n, t), strict=True):
+        check(np.array_equal(native, native.T), ("symmetric channel", name, n, t))
+        values = np.linalg.eigvalsh(native.astype(float))
+        check(np.allclose(values, sorted(derived), rtol=0, atol=1e-9 * n), ("spectrum", name, n, t))
+        ends += [values[0], values[-1]]
+    return ends
+
+
+def difference_low(n):
+    """Integer eigenvector of B at t = 1 with eigenvalue 1 - n/4, as a map from label to entry."""
+    low = {2: 1, 4: -1}
+    m = 8
+    while m < n:
+        low |= {i + m: -c for i, c in low.items()}
+        m *= 2
+    return low
 
 
 def extreme_vectors(n):
-    """Integer eigenvectors of A at both ends of its interval, for n at least 16."""
-    low = {2: 1, 4: -1}
-    m = 8
-    while m < n // 2:
-        low |= {i + m: -c for i, c in low.items()}
-        m *= 2
-    low |= {i ^ 1: c for i, c in low.items()}
+    """Integer eigenvectors at both ends of the A and B intervals, for n at least 8."""
+
+    def attained(name, t, which, entries, value):
+        reps, *pair = channels(n, t)
+        v = np.array([entries.get(int(i), 0) for i in reps])
+        check(v.any() and np.array_equal(pair[which] @ v, value * v), (name, n))
+
     u = n // 4
-    reps, a, _ = channels(n, n // 2 + 1)
-    v = np.array([low.get(int(i), 0) for i in reps])
-    check(v.any() and np.array_equal(a @ v, (2 - u) * v), ("A minimum", n))
-    reps, a, _ = channels(n, n // 2 + u)
-    v = np.array([int(i != u) for i in reps])
-    check(v.any() and np.array_equal(a @ v, (n // 2 - 4) * v), ("A maximum", n))
+    attained("B minimum", 1, 1, difference_low(n), 1 - u)
+    attained("B maximum", 2 * u, 1, dict.fromkeys(range(1, 2 * u), 1), 2 * u - 2)
+    if n == 8:
+        check(not any(channels(n, t)[1].any() for t in range(1, n)), ("A vanishes", n))
+        return
+    low = difference_low(n // 2)
+    attained("A minimum", 2 * u + 1, 0, low | {i ^ 1: c for i, c in low.items()}, 2 - u)
+    attained("A maximum", 3 * u, 0, {i: 1 for i in range(1, 2 * u) if i != u}, 2 * u - 4)
 
 
-def check_extremes(n):
-    rows = np.array(parallel.ordered_map(extremes, [(n, t) for t in range(1, n)]))
-    ends = (rows[:, 0].min(), rows[:, 1].max(), rows[:, 2].min(), rows[:, 3].max())
-    check(np.allclose(ends, (2 - n / 4, n / 2 - 4, 1 - n / 4, n / 2 - 2), rtol=0, atol=1e-9), ("attained ends", n))
-    if n >= 16:
-        extreme_vectors(n)
-    return 2 * ends[0] - 1, 2 * ends[1] - 1
+def check_spectra(n):
+    """Compare every native spectrum with the recursion; return the extreme eigenvalues of A and B over t."""
+    extreme_vectors(n)
+    rows = np.array(parallel.ordered_map(native_ends, [(n, t) for t in range(1, n)]))
+    return rows[:, 0].min(), rows[:, 1].max(), rows[:, 2].min(), rows[:, 3].max()
 
 
 def main():
@@ -276,8 +304,9 @@ def main():
         check(count == (n - 2) * (n - 4) * (n - 8) // 8, ("cancellation count", n))
         print(n, "mixed entries of magnitude two", count)
     for n in (8, 16, 32, 64, 128, 256):
-        low, high = check_extremes(n)
-        print(n, f"extreme mixed eigenvalues {low:.9f} {high:.9f}")
+        ends = check_spectra(n)
+        check(np.allclose(ends, (2 - n / 4, n / 2 - 4, 1 - n / 4, n / 2 - 2), rtol=0, atol=1e-9 * n), ("ends", n))
+        print(n, f"spectra match; extreme mixed eigenvalues {2 * ends[0] - 1:.9f} {2 * ends[1] - 1:.9f}")
     if args.libraries:
         packages()
 
