@@ -29,7 +29,7 @@ against the case's 660.2 s, 0 credits; the series spanned about 21 hours of wall
   interleaved anchors' estimate on q6 (0.0055), q7 (0.0037) and q13 (0.0042). The largest
   are at the 256-pulse X90 ladder (q15 with class B' driven, z 44.1, reading 0.41 lower than with all 17 driven; q4 with
   class A driven, z 23.5), the 128-pulse ladder (q4, z 15.9) and the 250-cycle T1 wait (q14, z -14.0). The arm's
-  reading is drive-and-readout context dependence.
+  registered reading is drive-and-readout context dependence; "Repeated driven circuits" below qualifies it.
 - The q1/q2 pair (128-pulse X90 ladder): q1 alone against all 17 driven, z -1.8, not flagged; q2 alone 0.675 against
   0.614 with all 17 driven, z 6.9, flagged. With only q1 driven, q2 reads 0.008. The retained record
   ([experiments](experiments.md)) read q2 at 0.046 alone and 0.893 with q1 driven in a different circuit (40 X pulses),
@@ -68,6 +68,16 @@ round's six points per qubit, through the analysis's own anchored points and fit
   25.8 us). Neither count measures T1 drift: T is the parameter of a model the data reject.
 - q1 fits a T of 2.7 to 3.0 us in every round, far below the other sixteen qubits (13.1 to 32.5 us), and fails every
   fit.
+
+## Repeated driven circuits, descriptive
+
+`docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.py` (post hoc, output `circuit_repeats.json` beside it) compares the one
+ladder circuit that two crosstalk batches share byte for byte, all 17 qubits at 128 pulses, 78.0 s apart. The readings
+differ beyond |z| 3.49 on 15 of 17 qubits (root mean square 0.140), and 12 of the 13 contrasts flagged at 128 pulses are
+smaller than the repeat difference of their qubit. The flag sigma comes from readout anchors and omits this scatter. The
+registered contrasts compare jobs of one batch, 8 to 20 s apart, and no batch repeats a driven circuit, so the 29 flags are
+unresolved between drive context and job-to-job scatter. The
+[draft case](tuna17-drive-context-bracket-case-draft.md) repeats a driven circuit inside every batch to separate the two.
 
 ## Post-hoc tests of the replicate failure
 

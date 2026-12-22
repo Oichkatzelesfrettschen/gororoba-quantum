@@ -1,0 +1,136 @@
+# Tuna-17 bracketed drive-context test and its single-drive stage (draft case)
+
+Status: draft. Nothing is approved and nothing is submitted, the QX twin included; no generator exists. A written case with
+its generator, circuits, tests and twin follows only after the owner reads this draft. The case follows the crosstalk arm
+of the [interleaved characterization](tuna17-interleaved-characterization-2026-11-20.md) and its
+[case](../../../results/quantum_inspire/cases/characterization_interleaved_tuna_17/CASE.md) ("Follow-up"). It is separate from the
+single-qubit arm of [issue 941](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/issues/941), whose scope is
+eight ladder failures and q1 at three pulse counts and two delays.
+
+## Question
+
+The crosstalk arm flags 29 of 98 contrasts on 15 qubits: a qubit reads differently when only its coupler class is driven
+than when all 17 qubits are driven. Do those differences return under repetition, and does each qubit that shows one read
+differently again when it is driven alone?
+
+## What the retained data show
+
+[circuit_repeats.json](../../evidence/qi-tuna17-interleaved-rounds/circuit_repeats.json), from `circuit_repeats.py` beside it, is
+exploratory: it was computed after the flags were read.
+
+- The all-17 circuit at 128 pulses ran in two batches 78.0 s apart with identical bytes. The two readings differ beyond
+  the flag threshold of 3.49 on 15 of 17 qubits, with a root mean square difference of 0.140. The flag's job-level sigma is
+  0.0034 on 14 qubits and at most 0.0055. It comes from readout anchors, which hold no ladder.
+- Of the 13 contrasts flagged at 128 pulses, 12 are smaller than the repeat difference of the same qubit. The exception is
+  q1, at 0.0375 against 0.0370.
+- Repeated delay circuits of the interleaved arm, 191 to 729 s apart, differ by 0.039 to 0.105 (root mean square over
+  qubits) at 0.5, 1 and 2 times T, by 0.013 to 0.014 at 4 T, and by 0.004 to 0.008 at 8 and 12 T.
+
+Three limits keep this short of a refutation. Each registered contrast compares jobs of one batch, about 8 to 20 s apart,
+and no batch repeats a driven circuit. Both repeated jobs ran third in their batches after different circuits, so elapsed
+time and job history are confounded. The 256-pulse and T1 conditions have no repeat: q15 moves by 0.002 between the
+128-pulse repeats and by 0.41 in its 256-pulse contrast. The flags are therefore unresolved between drive context and
+job-to-job scatter.
+
+## Why a simulation cannot answer it
+
+A noise simulation takes the scatter between jobs and any drive-context term as inputs and returns them. The retained
+series holds no batch with a repeated driven circuit, so neither quantity can be separated from it.
+
+## Stage 1: bracketed contrasts
+
+Four conditions, which hold 27 of the 29 flags: the `X90` ladder at 128 and 256 pulses, and T1 waits of 250 and 1,000 cycles
+(5 and 20 us). Each condition runs with class A = {0, 4, 5, 6, 10, 11, 12, 16} and with class B' = {1, 3, 7, 8, 9, 13, 14, 15}.
+The circuits are the retained texts, unchanged. The two flags left out are q15 at 32 pulses and q2 in the q1/q2 pair.
+
+A batch holds three jobs, two of one drive context and one of the other: four batches [all, class, all] and four
+[class, all, class] for each condition and class, in an order drawn at generation from a retained QRNG draw. Every batch thus
+carries its contrast and a repeat of one driven circuit.
+
+| Stage | Batches | Jobs | Shots per job | Shots | Expected execution | Credits |
+|---|---|---|---|---|---|---|
+| 1, bracketed contrasts | 64 | 192 | 2,048 | 393,216 | 710.1 s | 0 |
+| 2, single drive, at most six flags | 48 | 144 | 2,048 | 294,912 | 530.7 s plus waits | 0 |
+
+Seconds follow the model of the predecessor (2.6 s per job, 0.53 ms per shot and the wait). The backend is Tuna-17 (type 7). At
+the predecessor's pace of about 70 s per batch, stage 1 spans about 75 minutes.
+
+Shots are a quarter of the predecessor's because scatter sets the error: the largest binomial standard error at 2,048 shots
+is 0.011, against a repeat difference of 0.140.
+
+### Statistics
+
+- Contrast of a batch: the class reading minus the all-17 reading, in raw P(1). When the single job runs between the other
+  two, it is the mean of the two adjacent differences, which cancels a linear drift. When it runs first or last, it is the
+  adjacent difference. The executed order comes from `queued_at`: 4 of the 8 retained crosstalk batches ran out of their listed
+  order, so no batch is dropped for it. The record also gives the estimate from bracketed batches alone.
+- Scatter of a batch: the difference between its two jobs of one circuit. Per condition, Q is the mean square of this
+  difference over batches and qubits, divided by the variance the retained flag assumes (binomial plus twice the flag sigma
+  squared).
+- Per flag: a one-sided t test of the eight batch contrasts against zero, in the retained sign, at 0.05 / 27. The critical value
+  is 4.269 at 7 degrees of freedom.
+
+### Decision rule
+
+Per flag, in this order:
+
+1. `reproduced`: t reaches 4.269 in the retained sign.
+2. `bounded`: the one-sided 95 percent upper limit on the effect in the retained sign is below half the retained contrast.
+3. `unresolved`: neither.
+
+For the series:
+
+- One or more `reproduced`: stage 2 is proposed for those flags, at most six, the largest t first.
+- None `reproduced` and at least 14 of 27 `bounded`: the flags read as job-to-job scatter and stage 2 is not proposed.
+- Otherwise the question stays open, and the measured scatter sizes any later design.
+
+A `reproduced` flag names drive-and-readout context, as in the predecessor: the all-17 circuit changes the neighbors' drive and
+their state at readout together.
+
+### Predictions, recorded 2026-12-22 before any run
+
+- Q is at least 4 at both ladder conditions. Falsifier: Q at most 1.5 at both, which leaves the retained flag errors standing
+  and makes the flags drive context.
+- At most 9 of the 27 flags are `reproduced`. Falsifier of the scatter reading: 14 or more.
+- q15 at 256 pulses is `reproduced`; its retained contrast of 0.41 is three times the repeat difference at 128 pulses.
+
+### Power
+
+Two models of the scatter bracket the retained repeat. Both carry the 128-pulse value to every condition, which is an assumption
+that stage 1 itself tests.
+
+| Scatter model | Standard deviation of a batch contrast | Contrast found with power 0.8 | Flags with power 0.8 or more |
+|---|---|---|---|
+| Random walk, scaled from 78 s to 8 s | 0.041 | 0.079 | 7 of 27 |
+| Independent offset per job | 0.131 | 0.250 | 1 of 27 |
+
+Under the second model a null series reads `unresolved` on most flags, and the useful result is the measured scatter. More
+batches, and not more shots, would raise the power.
+
+## Stage 2: single drive
+
+Stage 2 is a separate approval. For each `reproduced` flag, eight batches repeat its condition as [all, alone, all] and
+[alone, all, alone], four of each, where `alone` drives the flagged qubit only. The statistic is the same, and the family is the
+flags carried over: at six flags the two-sided level per flag is 0.05 / 6.
+
+- Prediction: the alone reading departs from the all-17 reading in the sign of the class contrast.
+- Falsifier: the upper limit of rule 2 holds for the alone contrast, so removing the class partners removes the
+  effect and the partners' drive carries it.
+
+The first estimate of 3 jobs per flagged qubit (about 45 jobs) has no repeat of a driven circuit and could not separate a
+drive effect from the scatter above.
+
+## Admission
+
+- The owner approves each stage and the QX twin separately.
+- The device accepts jobs. Tuna-17 read offline on 2026-11-27, and the provider's disk fault was open then (issue 941).
+- The submit gate, the account queue rule and the per-batch records are those of
+  [tuna17-interleaved-submit-gate.md](tuna17-interleaved-submit-gate.md).
+- The retained QRNG draw for the order is named in the written case.
+
+## What each result changes
+
+- Stage 1 either upholds the flagged reading per qubit, or narrows the claim
+  `qi-tuna17-interleaved-characterization-verdicts` to job-to-job scatter. The count of 29 flags stands either way, as
+  the outcome of the registered rule.
+- The measured scatter within a batch sizes every later Tuna-17 contrast of driven circuits, including the arm of issue 941.
