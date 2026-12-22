@@ -1,0 +1,37 @@
+# Review record: archive audit extension and ds-frontier replay of the GPT-Ada crosswalk
+
+Pull request 1339, tier T3 (`workspace/review_tier.py`, hard numerics). `agy` on gemini-4-neon-low and `opencode` on
+subq-savant-1.4-free read two heads each: the archive extension, then the replay and the three-term ratio
+(66ec35375). The owner chose no further reader. The Advisor read 909e016c5 last.
+
+## First pass: archive extension and zero-divisor pairs
+
+| # | Finding | Raised by | Verdict | Evidence or fix |
+|---|---|---|---|---|
+| 1 | The record uses the past tense, and the test does not pin the pair keys | agy | survives | fixed in da0eb4c55 |
+| 2 | A substituted zero-divisor pair passes the test | Savant | survives | fixed in 8a480627b: the keys derive from the operands |
+| 3 | A failed identity exits 0 | Savant | survives | fixed in 8a480627b: `require` raises |
+| 4 | The module docstring omits the new check | Savant | survives | fixed in 8a480627b |
+| 5 | "10 of them" is ambiguous | Savant | survives | fixed in 8a480627b: 10 of the 135 conversations |
+| 6 | The HTML decoding sentence overstates one pass | Savant | survives | fixed in 8a480627b: at least one of two passes |
+| 7 | Serial CPU-bound loops over levels and pairs | Savant | survives | the three singularity levels map through `parallel.py`, with byte-identical output; the 105-pair sedenion loop stays serial at 2 ms, below the start-up cost of a pool |
+| 8 | `--max-level` bounds only the span table | Savant | survives | the option's help states its scope |
+
+## Second pass: replay and three-term ratio
+
+| # | Finding | Raised by | Verdict | Evidence or fix |
+|---|---|---|---|---|
+| 9 | All eight claims hold | agy | confirmation | no change |
+| 10 | The docstring reads as if the Weyl factor could be dropped | Savant | survives | fixed in 909e016c5: its value at the base lengths cancels, its rho^-10 stays in the exponents |
+| 11 | The power rho^(-39/2) has no derivation | Savant | survives | fixed in 909e016c5: derived from the energy density, and confirmed by a fourth basis function |
+| 12 | The 1e-14 agreement names no cutoff | Savant | survives | fixed in 909e016c5: `ds_frontier_ray_fit.py` computes it at the cutoff of the fit |
+| 13 | The g_eff range names no shear row | Savant | survives | fixed in 909e016c5 |
+| 14 | The list files have no counts | Savant | survives | fixed in 909e016c5: the shared, group, sectioned and feedback lists hold none (sweep summary) |
+| 15 | The date 2026-12-22 lies in the future | Savant | refuted | it is the UTC date of the run; the header now says that sections date their own runs |
+| 16 | Lambda/M_4^2 and V/M_4^4 cannot name one number | Savant | refuted | Lambda = V/M_4^2; the note states the identity |
+| 17 | The 2^(n-3) count is a conjecture and a hard `require` | Savant | boundary | code merged in PR 1335; the script's contract is to raise when a check fails, so a counterexample stops the run and prints its level |
+| 18 | The test pins five decimals, not each coefficient | Savant | boundary | a change below that floor alters no statement of the record; `ds_frontier_ray_fit.py` compares A, B and C with the fit to 1e-12 |
+| 19 | The ray fit ran outside the environment its prediction names | Advisor | survives | rerun with Python 3.12.16, numpy 2.2.6 and scipy 1.17.1; every quoted digit is unchanged |
+| 20 | The first residual of the P3 table came from that earlier run | Advisor | survives | the table reads 5.4e-13 |
+
+Findings: 20. Survives and fixed 15, boundary 2, refuted 2, confirmation 1.

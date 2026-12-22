@@ -401,11 +401,13 @@ def surreal_sedenion_zero_divisors() -> dict[str, bool]:
 
 def run(max_level: int) -> dict[str, object]:
     table = hurwitz_radon_table(max_level)
+    levels = (4, 5, 6)
+    singularity = ordered_map(two_term_singularity, list(levels), min_items=2)
     spans = {int(row["level"]): int(row["max_span"]) for row in table}
     return {
         "hurwitz_radon": table,
         "sedenion_pair_coincidence": sedenion_pair_coincidence(),
-        "two_term_singularity": {f"A_{level}": two_term_singularity(level) for level in (4, 5, 6)},
+        "two_term_singularity": {f"A_{level}": counts for level, counts in zip(levels, singularity, strict=True)},
         "chain_volume_element": chain_volume_element(),
         "craig_register": craig_register(spans[6] if 6 in spans else int(level_report(6)["max_span"])),
         "dst_balances": dst_balances(),
@@ -418,7 +420,12 @@ def run(max_level: int) -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--max-level", type=int, default=7)
+    parser.add_argument(
+        "--max-level",
+        type=int,
+        default=7,
+        help="highest level of the basis-span table; every other check runs at its own fixed level",
+    )
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     result = json.dumps(run(args.max_level), indent=1, sort_keys=True)

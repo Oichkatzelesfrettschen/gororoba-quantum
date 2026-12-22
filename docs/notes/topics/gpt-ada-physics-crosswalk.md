@@ -131,7 +131,11 @@ Consequences.
   omega^2 = I, commutes with every chain unit and has trace 0 [E]. Its +1 and -1 eigenspaces are two 64-dimensional
   subspaces fixed by the chain, so A_7 left multiplication, restricted to either half, carries the full eleven-generator
   Kitaev-Wen family on R^64, and the volume element of the product itself selects that half. In
-  Cayley-Dickson terms, Craig's register is half of A_7 and is not A_6.
+  Cayley-Dickson terms, Craig's register is half of A_7 and is not A_6. The basis identities are kernel-checked [T]:
+  `gororoba-math:lean/GororobaMath/CayleyDickson/ChainVolumeElement.lean` (commit `0efcf1ba2`, sha256
+  `9932756b9ff315719ee9ff95056f64e0538cb82f80b38212860f79ee25141e69`) proves over every commutative ring that
+  omega squares to the identity on each basis unit (`chainOmega_chainOmega_e`), sends no basis index to itself, hence a
+  zero diagonal (`chainAct_index_ne`), and commutes with each chain unit on the basis (`e_mul_chainOmega_e`).
 - At A_4 the span O + R e_8 gives eight anticommuting left multiplications on R^16, a Cl(0,8) action from the sedenion
   product itself. The persona-corpus note builds Cl(8) by doubling octonion left multiplication and records its failure
   on the 42 sedenion zero-divisor index pairs ([persona-corpus note](persona-corpus-verified-results.md)). Those 42 pairs
@@ -188,8 +192,7 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 
 - A Lean statement and proof of the n + 5 bound for linear norm-multiplicative subspaces, beside the composition-algebra
   and Hurwitz-Radon formalization in gororoba-math.
-- The FoldMerge candidate of the gororoba-open RPT-035 auto-scan: C-611 refutes the sedenion construction by the
-  same obstruction, and the transfer onto O itself has no claim row yet.
-- The display-math lint and the fidelity gate of the two filed transcriptions.
+- A transfer that deforms m_1 or m_2 on O. The gororoba-open registry refutes the FoldMerge candidate of RPT-035 in its
+  two undeformed readings: C-611 on the sedenions, and C-1804 on O with m_1 = 0 and the octonion product.
 - Conjecture from review, checked through n = 8: the 2^(n-3) maximal basis spans for every n >= 3, and the two-term
   singularity criterion beyond A_6. Both want a proof by the doubling recursion.

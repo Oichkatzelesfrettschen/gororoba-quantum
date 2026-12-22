@@ -126,7 +126,7 @@ through its fitted minimum (winding cutoff 3800, 943986 representatives, the pin
 
 | shears on the ray | A C / B^2 | fraction of the window above 1/4 | largest fit residual over V |
 |---|---|---|---|
-| zero, as in the paper's eq. (minimum-abc) | 0.2510760 | 0.207 | 7e-13 |
+| zero, as in the paper's eq. (minimum-abc) | 0.2510760 | 0.207 | 5.4e-13 |
 | held at the minimum's values | 0.25073 | 0.140 | 4.1e-8 |
 
 Both ratios lie inside (1/4, 49/192), so prediction 3 holds. The residual of the second row is the cross term of flux
