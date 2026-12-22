@@ -44,11 +44,21 @@ branch tracking entry into the shared Git configuration during the run; the revi
 
 - Self-test: 52488 systems on 1998 matrices, 712 of them nonsymmetric. Mutants: a meadow with 0^-1 = 0 fails 33642
   systems, a wheel with /infinity = infinity fails 3186, the control 0.
-- One-off run with the prediction written first (2026-12-22 UTC): every 3 x 3 matrix over {-1, 0, 1} with every right
-  side over {-1, 0, 1}. All 361881 systems with a zero leading minor match the split; 46920 of them hold an infinity,
-  12922 of the matrices are nonsymmetric and 5528 are invertible. 3000 seeded random matrices of size 4 and 5 (seed
-  20261222, 6000 systems) match too.
+- `python3 gororoba_quantum/wheel_algebra.py --exhaustive` holds on 546480 systems: 20294 matrices, every 3 x 3 matrix
+  over {-1, 0, 1} among them, with every right side over {-1, 0, 1}. The first run of the general split wrote its
+  prediction before it ran (2026-12-22 UTC); no system failed.
 
 ## Last readers
 
-PENDING
+The Advisor read 2d4f97faf with every disposition above, traced the split against `solve` and upheld each
+disposition.
+
+| Finding | Disposition |
+|---|---|
+| Advisor 1: check the hosted lanes and the source verifier on the note | Boundary: no hosted lane runs `docs/verify_sources.py`, which asks a note for local links alone; it fails on main at a TESS link outside this change |
+| Advisor 2: links in the copied reports resolve against the record directory | Fixed in the commit that files this table, in the report of `wheel-elimination-kinds` too |
+| Advisor 3: the exhaustive run stood in an unretained script | Fixed in 151400fd9: `--exhaustive` |
+| Advisor 4: other records may restate the withdrawn sentence | Fixed in 151400fd9: `docs/evidence/lsq_conditioning/README.md` and `docs/evidence/wheel_zero_divisors/README.md` |
+| Advisor 5: the tier line and this section | Fixed in the pull-request text and here |
+
+The hosted Codex round reads the head that files this table; its result stands on the pull request.
