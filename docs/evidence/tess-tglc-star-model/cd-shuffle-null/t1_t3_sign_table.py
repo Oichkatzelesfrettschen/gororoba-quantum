@@ -15,7 +15,7 @@ def main() -> None:
         hadamard = np.array_equal(m @ m.T, d * np.eye(d, dtype=np.int64))
         balanced = bool(np.all(m[1:].sum(axis=1) == 0))
         print(f"T1 dim {d}: Hadamard {hadamard}, rows p != 0 balanced {balanced}")
-    for n, d in ((140, 256), (128, 128)):
+    for n, d in ((189, 256), (140, 256), (128, 128)):
         worst = 0.0
         for p in range(1, d):
             live = [q for q in range(n) if (p ^ q) < n]

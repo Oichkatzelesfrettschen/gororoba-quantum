@@ -46,7 +46,12 @@ mean) was written before any normalized amplitude existed, but with the per-sect
 spent sectors in view: the prediction itself computes sqrt(sum z^2) = 12.73 and 6.65 from them. The combined scores
 12.66 (Huber) and 6.53 (IVW) therefore restate the spent per-sector scores and are no test of the rule. The run's
 result is the agreement of the three fluxes (chi-square 0.26 and 1.37 on 2 degrees of freedom). A test of the rule
-needs a sector no estimator has scored: sector 86, whose TESScut request answered "Missing sector information for
-input target" (the probe of tno2_forced_recovery.py), needs another fetch route first.
+needs a sector no estimator has scored. The retained records hold none for ED138 or 2010 WD81. The footprint census
+([tess-footprint-census.tsv](tess-footprint-census.tsv), sectors 1 to 113) lists ED138 in sectors 12, 39, 66, 93 and
+104 and 2010 WD81 in sectors 19, 59 and 73. GLS scores exist for ED138 sectors 12, 39, 66 and 104; sector 93 has no
+GLS score, since its 140 pixel square leaves the science pixels, but the matched cleaner has scored it on a smaller
+square. Sector 86 places 2010 WD81 at columns 2102 to 2126, beyond science column 2092, so no fetch route gives it
+science pixels; the TESScut request for that sector answered "Missing sector information for input target" (the
+probe of tno2_forced_recovery.py).
 
 Evidence class: measured on retained inputs, scored against a committed prediction.
