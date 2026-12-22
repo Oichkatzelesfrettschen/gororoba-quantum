@@ -227,17 +227,28 @@ def verdict_fs4_deep(exact: float, predicted: float, p: float) -> str:
     return HOLDS if p <= FS4_P else INCONCLUSIVE
 
 
-def body_verdicts(row: dict[str, Any]) -> dict[str, str]:
-    """The verdicts a body enters, by prediction name. row carries recovered, forced_*, replay_score, p, R, peak."""
+def fs1_failed(rows: list[dict[str, Any]]) -> bool:
+    """True when a recovered body's retained peak fails to replay, so the scorer misses the stage 3 statistic."""
+    return any(
+        verdict_fs1(r.get("replay_score", math.nan), r["retained_peak"]) == FAILS for r in rows if r["recovered"]
+    )
+
+
+def body_verdicts(row: dict[str, Any], fs1_failed: bool = False) -> dict[str, str]:
+    """The verdicts a body enters, by prediction name; FS-2 to FS-4 read untested once FS-1 has failed.
+
+    row carries recovered, forced_*, replay_score, p, R, peak."""
     out: dict[str, str] = {}
     if row["recovered"]:
         out["FS-1"] = verdict_fs1(row.get("replay_score", math.nan), row["retained_peak"])
     else:
-        out["FS-3"] = verdict_fs3(row["forced_nearest"], row["R"])
+        out["FS-3"] = UNTESTED if fs1_failed else verdict_fs3(row["forced_nearest"], row["R"])
     if "forced_exact" in row:
-        out["FS-2"] = verdict_fs2(row["forced_nearest"], row["forced_exact"])
+        out["FS-2"] = UNTESTED if fs1_failed else verdict_fs2(row["forced_nearest"], row["forced_exact"])
         if not row["recovered"] and row["predicted_score"] >= FS4_DEEP_PREDICTED:
-            out["FS-4"] = verdict_fs4_deep(row["forced_exact"], row["predicted_score"], row["p"])
+            out["FS-4"] = (
+                UNTESTED if fs1_failed else verdict_fs4_deep(row["forced_exact"], row["predicted_score"], row["p"])
+            )
     return out
 
 
@@ -643,8 +654,8 @@ def score_ccd(
     return rows_out, diagnostics
 
 
-def format_row(r: dict[str, Any]) -> str:
-    verdicts = body_verdicts(r)
+def format_row(r: dict[str, Any], fs1_failed: bool = False) -> str:
+    verdicts = body_verdicts(r, fs1_failed)
     text = " ".join(f"{k}:{v}" for k, v in sorted(verdicts.items())) or "-"
 
     def num(key: str, digits: int = 4) -> str:
@@ -711,6 +722,9 @@ def summary_lines(rows: list[dict[str, Any]], stage: str) -> list[str]:
     if stage != "all":
         lines.append("FS-2 to FS-4 untested")
         return lines
+    if fs1_failed(rows):
+        lines.append("FS-2 to FS-4 untested: FS-1 fails")
+        return lines
     fs2 = [verdict_fs2(r["forced_nearest"], r["forced_exact"]) for r in rows]
     lines.append(
         f"FS-2: {aggregate(fs2)} ({tally(fs2)}); largest difference "
@@ -756,7 +770,8 @@ def main() -> None:
         if diagnostics:
             notes.append(f"ccd {ccd} exclusion: {diagnostics}")
     name = "forced-scores.tsv" if a.stage == "all" else "fs1-scores.tsv"
-    (a.out / name).write_text("\t".join(COLUMNS) + "\n" + "".join(format_row(r) for r in results))
+    failed = fs1_failed(results)
+    (a.out / name).write_text("\t".join(COLUMNS) + "\n" + "".join(format_row(r, failed) for r in results))
     summary = summary_lines(results, a.stage) + notes
     (a.out / ("summary.txt" if a.stage == "all" else "fs1-summary.txt")).write_text("\n".join(summary) + "\n")
     (a.out / "forced-scores.seed").write_text(

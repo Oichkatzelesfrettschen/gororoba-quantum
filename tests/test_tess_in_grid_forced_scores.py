@@ -143,6 +143,57 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(fs.body_verdicts(unrecovered), {"FS-3": fs.HOLDS, "FS-2": fs.HOLDS, "FS-4": fs.HOLDS})
 
 
+class Fs1Failure(unittest.TestCase):
+    """A failed FS-1 control leaves every later prediction untested."""
+
+    @staticmethod
+    def rows(replay: float) -> list[dict[str, object]]:
+        base = {"V": 20.0, "R": 7.0, "forced_nearest": 4.0, "forced_exact": 4.2, "difference": 0.2, "p": 0.004}
+        recovered = dict(
+            base,
+            ccd=3,
+            name="a",
+            recovered=True,
+            retained_peak=10.0,
+            replay_score=replay,
+            replay_gap=0.0,
+            predicted_score=12.0,
+            exact_over_predicted=0.35,
+        )
+        unrecovered = dict(
+            base,
+            ccd=3,
+            name="b",
+            recovered=False,
+            retained_peak=math.nan,
+            predicted_score=9.0,
+            exact_over_predicted=0.46,
+        )
+        return [recovered, unrecovered]
+
+    def test_summary_keeps_later_predictions_untested(self) -> None:
+        held = fs.summary_lines(self.rows(10.004), "all")
+        self.assertTrue(held[0].startswith("FS-1: holds"))
+        self.assertEqual([line.split(":")[0] for line in held], ["FS-1", "FS-2", "FS-3", "FS-4"])
+        failed = fs.summary_lines(self.rows(11.0), "all")
+        self.assertTrue(failed[0].startswith("FS-1: fails"))
+        self.assertEqual(failed[1:], ["FS-2 to FS-4 untested: FS-1 fails"])
+
+    def test_body_verdicts_follow_the_fs1_outcome(self) -> None:
+        recovered, unrecovered = self.rows(11.0)
+        self.assertTrue(fs.fs1_failed([recovered, unrecovered]))
+        self.assertFalse(fs.fs1_failed(self.rows(10.004)))
+        self.assertEqual(
+            fs.body_verdicts(recovered, fs1_failed=True),
+            {"FS-1": fs.FAILS, "FS-2": fs.UNTESTED},
+        )
+        self.assertEqual(
+            fs.body_verdicts(unrecovered, fs1_failed=True),
+            {"FS-3": fs.UNTESTED, "FS-2": fs.UNTESTED, "FS-4": fs.UNTESTED},
+        )
+        self.assertEqual(fs.body_verdicts(unrecovered)["FS-3"], fs.HOLDS)
+
+
 class Windows(unittest.TestCase):
     def test_window_max_clips_at_edges(self) -> None:
         z = np.full((6, 6), -np.inf)
