@@ -73,6 +73,12 @@ beside the one 2x grid miss (core 0,3, column 85); in stage 2 the same pixel ran
 A predicted position in sectors 59 or 73 needs an orbit that one 25-day arc does not fix; the candidate's row stays in
 `admission.tsv` for a multi-sector search to test.
 
+The admission table holds one more forward peak above R3 ([admission.tsv](blind-s19-ccd-stage3/admission.tsv) row 6;
+[admit-summary.txt](blind-s19-ccd-stage3/admit-summary.txt) counts five): core 2,2 at 731, 717, snr 7.048 at 48.3 au,
+5.23 px from the 17.52 recovery of 84922 (2003 VS2) in the same core. It fails the orbit split (orbit 2 scores 1.83
+against 2.00 needed) and stays unvetted; its position beside VS2 marks it as a VS2 response on another trial
+(inference from the 5.23 px separation, untested by a forced fit).
+
 ## Mechanisms found
 
 - **The threshold is set by the nearest distance shells.** The reversed per-shell maxima (lower bounds, from each
