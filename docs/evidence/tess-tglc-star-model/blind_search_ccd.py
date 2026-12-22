@@ -1142,7 +1142,7 @@ def stage3_background(cube, times, variant):
     PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes."""
     check_variant(variant)
     if variant == "V4" or variant.startswith("V4k"):
-        residual, _ = clean_cube(
+        residual, _ = gpu_clean_cube(
             cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
     else:

@@ -114,7 +114,7 @@ class VariantTests(unittest.TestCase):
             return inner
 
         with (
-            mock.patch.object(b, "clean_cube", clean),
+            mock.patch.object(b, "gpu_clean_cube", clean),
             mock.patch.object(b, "column_median_subtract", record("column", 1.0)),
             mock.patch.object(b, "box_median_subtract", record("box", 10.0)),
             mock.patch.object(b, "temporal_modes_subtract", record("modes", 100.0)),
@@ -313,6 +313,28 @@ class ColumnMedianTests(unittest.TestCase):
         expected = finite - np.nanmedian(finite, axis=1, keepdims=True)
         keep = np.isfinite(residual)
         np.testing.assert_array_equal(out[keep], expected[keep])
+
+
+@unittest.skipUnless(_cuda(), "needs a CUDA device and triton")
+class WindowMedianTests(unittest.TestCase):
+    def test_gpu_window_medians_equal_clean_cube_at_the_stage_3_window(self) -> None:
+        from tess.blind_search import clean_cube
+
+        times = 0.125 * np.arange(60) + 0.4 * (np.arange(60) >= 30)
+        cube = np.sin(np.arange(60 * 9 * 11, dtype=np.float64) * 0.77).reshape(60, 9, 11) * 3.0 + 50.0
+        cube[(np.arange(cube.size).reshape(cube.shape) % 17) == 3] = np.nan
+        cube[:, 2, 4] = np.nan
+        cube[10:50, 6, 7] = np.nan
+        residual, variance = clean_cube(
+            cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        gpu_residual, gpu_variance = b.gpu_clean_cube(
+            cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        self.assertGreater(int(np.isfinite(residual).sum()), 1000)
+        self.assertLess(int(np.isfinite(residual).sum()), residual.size)
+        np.testing.assert_array_equal(gpu_residual.view(np.int64), residual.view(np.int64))
+        np.testing.assert_array_equal(gpu_variance.view(np.int64), variance.view(np.int64))
 
 
 class LocalPeaksLimitTests(unittest.TestCase):
