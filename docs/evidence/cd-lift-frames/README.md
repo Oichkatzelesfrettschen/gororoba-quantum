@@ -102,6 +102,36 @@ generally, if a saddle means nearby values on both sides, projection
 to V only raises R. Higher nearby values lift and the real direction
 still lowers the lifted value.
 
+### Lean statement and prior source
+
+The source is
+`gororoba-math:lean/GororobaMath/CayleyDickson/NewestLiftStationary.lean`
+(commit ce5e6a3178ddac2b64861639a858e32cf5298789, sha256
+762979e3b3bebf3af6f6819e842c1c4d13152b27d0a543bb35363f81df103eed).
+At that commit the `lean` run 51014993728, the `rocq` run 51008915289 and the
+`quick` run 51008915208 are green. The axiom audit of the `lean` run finds no
+declaration outside `propext`, `Classical.choice` and `Quot.sound`.
+
+In `CayleyDickson.Tower.NewestLift`, over the real tower at every level,
+`Perp.ratio_lift` states the value identity for nonzero x in V,
+`lift_stationary` states that a stationary point above d lies in V, lifts to a
+stationary point, curves downward along 1 and keeps a positive direction, and
+`lift_saddle` states that both curvature signs lift. The nearby-values form of
+the saddle statement above and the compression results below lie outside the
+module. The Lean product is `Tower.sign`, which gororoba-math
+`ci/compare_signs.sh` compares with `cd_core.cd_sign` at levels 3 to 6;
+equivalence with `cd_core` at every level is no Lean statement.
+
+Corollary 6.5 of Biss, Christensen, Dugger and Isaksen (arXiv 0905.2987v1,
+[reading note](../../notes/0905.2987.md)) implies R((x,ix)) = 4R(x) - 8. Take
+a = x/|x|, so that (x,ix) is a real multiple of (αa,βa) with α and β orthogonal
+in C of equal norm. With m(μ) the multiplicity of the eigenvalue μ of G(a),
+the corollary gives the pair the eigenvalue 1 with multiplicity 8 + m(1/2),
+the eigenvalue 2 with multiplicity m(1) - 4, the eigenvalue 2μ with
+multiplicity m(μ) for every other nonzero μ, and otherwise 0. The sum of
+squares is 4 Σ μ² m(μ) - 8, which is 4R(x) - 8. The corollary states a
+spectrum; the stationarity and curvature statements do not follow from it.
+
 ## Compression on actual atlas frames
 
 Use the three principal pivots per sign in
