@@ -158,8 +158,9 @@ the sum of its block ranks.
     2e99ee543f22f729bc590f2c3b508e0caff1192d, sha256 1883dbac014ea937af584639ba115446b118fdfa00fbf94ec602fc0e1252f3f4)
     equate it, for either sign and at every level, with one count of index pairs, over every nontrivial commutative
     ring with the identity as star in which 2 is a non-zero-divisor. Its case of a field is statement 11 for that
-    algebra. Equivalence with cd_core.cd_sign lies outside the Lean statements; for cd_core the block argument above
-    is the proof. The two-term zero divisors of the real algebra therefore exist in A_4(F_p) and above with the same
+    algebra. The sign of that algebra equals a transcription of the loop of cd_core.cd_sign at every level
+    (`PythonSign.cdSign_eq_sign`, cited under A5-662), which is read against the Python text; the block argument above
+    proves the statement for cd_core on its own. The two-term zero divisors of the real algebra therefore exist in A_4(F_p) and above with the same
     kernel dimensions. Modulo 2 every block becomes the all-ones block of rank 1, and every L_a has rank D / 2.
 12. **Census.** At D = 16, ν = 4 at 84 elements (42 index pairs, each with both signs) and ν = 0 at the other 126; at
     D = 32 (930 elements), ν = 0, 4, 8 and 12 at 342, 168, 168 and 252 elements. Every count is even, as statement 10
