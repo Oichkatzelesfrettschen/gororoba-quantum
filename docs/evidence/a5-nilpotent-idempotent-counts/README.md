@@ -139,26 +139,29 @@ the sum of its block ranks.
 10. **Relative sign.** ν(e_i + e_j) = ν(e_i - e_j) for every pair at D = 16 and 32 (0 differences).
 11. **Reduction mod p.** A block of determinant +-2 stays invertible over every field where 2 is a unit, and a block
     of determinant 0 keeps rank 1, so rank over F_p equals rank over Q for every odd p: 0 mismatches at p in
-    {3, 5, 7, 11}. The kernel dimension is an existing theorem: `finrank_ker_mulLeft_e_add_e` and `finrank_ker_mulLeft_e_sub_e`
-    in `gororoba-math:lean/GororobaMath/CayleyDickson/TwoTermNullity.lean` (commit
+    {3, 5, 7, 11}. The kernel dimension has a machine-checked counterpart for `CayleyDickson.Tower`:
+    `finrank_ker_mulLeft_e_add_e` and `finrank_ker_mulLeft_e_sub_e` in
+    `gororoba-math:lean/GororobaMath/CayleyDickson/TwoTermNullity.lean` (commit
     2e99ee543f22f729bc590f2c3b508e0caff1192d, sha256 1883dbac014ea937af584639ba115446b118fdfa00fbf94ec602fc0e1252f3f4)
-    equate it, for either sign and at every level, with one count of index pairs over every nontrivial commutative
-    ring in which 2 is a non-zero-divisor. Statement 11 is its case of a field, reached here through block ranks and
-    checked on cd_core. The two-term zero divisors of the real algebra therefore exist in A_4(F_p) and above with the
-    same kernel dimensions. Modulo 2 every block becomes the all-ones block of rank 1, and every L_a has rank D / 2.
+    equate it, for either sign and at every level, with one count of index pairs, over every nontrivial commutative
+    ring with the identity as star in which 2 is a non-zero-divisor. Its case of a field is statement 11 for that
+    algebra. Equivalence with cd_core.cd_sign lies outside the Lean statements; for cd_core the block argument above
+    is the proof. The two-term zero divisors of the real algebra therefore exist in A_4(F_p) and above with the same
+    kernel dimensions. Modulo 2 every block becomes the all-ones block of rank 1, and every L_a has rank D / 2.
 12. **Census.** At D = 16, ν = 4 at 84 elements (42 index pairs, each with both signs) and ν = 0 at the other 126; at
     D = 32 (930 elements), ν = 0, 4, 8 and 12 at 342, 168, 168 and 252 elements. Every count is even, as statement 10
     requires. Both histograms agree with the census that
     [annihilator_strata.py](../../../gororoba_quantum/annihilator_strata.py) asserts under gate `core-043`, which
     counts kernels block by block where this record takes ranks over Q and five finite fields; predictions.md left the
     D = 32 numbers unpredicted because that census was not consulted before the run. The equal counts at ν = 4 and 8
-    follow from the doubling rule of ledger row A5-262, proved in
+    follow from the doubling rule that ledger row A5-262 records.
     `gororoba-math:lean/GororobaMath/CayleyDickson/TwoTermRecursion.lean` (commit
-    12e22fcdebaa0b3b369a8c5197daba380a160d15, sha256
-    74ba808326289728c9eedd5caa08d2889301547c8c200262cb612d8403f413b7): with h = D / 2, two units of the same half have
-    twice the kernel dimension of their low parts, and units of different halves with distinct nonzero low parts have
-    h - 4 minus twice it. The 84 elements with ν = 4 at D = 16 therefore give 84 + 84 same-half elements with ν = 8 at
-    D = 32, and 2 * 84 cross-half elements with ν = 16 - 4 - 8 = 4.
+    12e22fcdebaa0b3b369a8c5197daba380a160d15, sha256 74ba808326289728c9eedd5caa08d2889301547c8c200262cb612d8403f413b7)
+    proves the rule at every level for `CayleyDickson.Tower`, with the same boundary to cd_core: with h = D / 2, two
+    units of the same half have twice the kernel dimension of their low parts, and units of different halves with
+    distinct nonzero low parts have h - 4 minus twice it. The 84 elements with ν = 4 at D = 16 therefore give 84 + 84
+    same-half elements with ν = 8 at D = 32, and 2 * 84 cross-half elements with ν = 16 - 4 - 8 = 4. The retained
+    census by halves (`results/hw_estimate/annihilator_strata.json`) holds these four numbers.
 
 Over fields of characteristic other than 2, two mechanisms produce annihilation, and the norm form decides which
 appear; the field enters through the norm forms it admits (over F_q every form of dimension 3 or more is isotropic, so

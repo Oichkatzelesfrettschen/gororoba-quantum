@@ -24,7 +24,7 @@ read-only with `git status` clean afterwards.
 | opencode `opencode-go/hy4#high` | the same | report, 5 findings and 4 conjectures |
 | opencode `opencode-go/subq-savant-1.4-free#high` | the same | report, 3 findings and 1 conjecture; the model of the first pass, so no new model family |
 | vibe `zai-glm-5-3-flash-vibe-free` | `workspace/vibe-review.sh` in tmux, on a 2.4 MB copy of the changed and cited files | report, 6 findings and 2 conjectures; a first run on the whole tree stopped when its export filled the scratch disk |
-| NVIDIA `nemotron-3-ultra-550b-a55b`, then `nemotron-3.5-super-vl-120b-a12b` | `nvidia-api/` rows of the same launcher | not run: each spent its 16384 output tokens before any report text (`finish_reason` length) |
+| NVIDIA `nemotron-3-ultra-550b-a55b`, then `nemotron-3.5-super-vl-120b-a12b` | `nvidia-api/` rows of the same launcher | failed: the owner asked for this seat and it produced no report; each model spent its 16384 output tokens before any report text (`finish_reason` length) |
 | opencode Zen free rows | none | not run: the shared free limit was closed until 2026-12-22T05:25Z |
 | opencode iceman rows | none | not run: the launcher refuses them; hy4 took the seat |
 
@@ -73,21 +73,37 @@ Every row marked Fixed is fixed in 818e5aadf; c20e22e32 regenerates `result.json
 | Z4 | vibe | the D = 32 histogram and the declared-map levels are unpinned | Fixed with G1 and T2 |
 | Z5 | vibe | H5's defect | Fixed with H5 |
 | Z6 | vibe | "maps span(e_k, e_k') onto" misleads, since the image is another pair | Fixed: "into ... a pair of the same pairing", which is also right for a singular block |
-| O1 | reconciling session | A5-764 presents the field-independent kernel dimension as new, while `finrank_ker_mulLeft_e_add_e` and `finrank_ker_mulLeft_e_sub_e` (gororoba-math) prove it over every nontrivial commutative ring in which 2 is a non-zero-divisor | Fixed: A5-764 and statement 11 cite the theorem and keep the Gram spectrum and the F_2 rank as their own content |
+| O1 | reconciling session | A5-764 leaves out that `finrank_ker_mulLeft_e_add_e` and `finrank_ker_mulLeft_e_sub_e` (gororoba-math) prove the field-independent kernel dimension for `CayleyDickson.Tower` | Fixed: A5-764 and statement 11 cite the theorems; their scope is corrected under D1 |
 
 ## Hypotheses, closed
 
 The first pass left two hypotheses open, and the second-pass conjectures of all four readers restate one rule: a
 same-half pair has twice the nullity of its low parts, and a cross-half pair h - 4 minus twice it. Ledger row A5-262
-already states it, and `CayleyDickson.Tower.alignedPairCount_succ_of_msb_eq`, `alignedPairCount_succ_add` and
-`alignedPairCount_succ_eq_zero` prove it at every level in gororoba-math
+already records it, and `CayleyDickson.Tower.alignedPairCount_succ_of_msb_eq`, `alignedPairCount_succ_add` and
+`alignedPairCount_succ_eq_zero` prove it at every level for that algebra in gororoba-math
 (`lean/GororobaMath/CayleyDickson/TwoTermRecursion.lean`). It gives the equal counts 168 at D = 32. The multiple of 4
 and the bound D / 2 - 4 of agy's conjecture A are `four_dvd_alignedPairCount` and `alignedPairCount_add_four_le` in the
 same file. Statement 12 of the README cites the rule; the record claims nothing new here.
 
+## Advisor, on f9ef1aa47
+
+The Advisor read last and confirmed the dispositions G1 to O1, the n = 1 count, the degenerate counts, `closed_forms`,
+the Gram test matrices, the split 84 + 84 and 2 * 84, and the Q12 comparison.
+
+| # | Finding | Disposition |
+|---|---|---|
+| D1 | the Lean citations of 818e5aadf claim more than the theorems state: they concern `CayleyDickson.Tower` with the identity as star, and A5-262's own row still reads `survives` | Fixed in the commit that files this record: README statements 11 and 12 and A5-764 name the algebra, the star and the boundary to `cd_core.cd_sign`, as A5-662 does. The claims ledger of gororoba-math marks A5-177 and A5-262 `partial` for the census counts alone; its notes list the kernel dimension and the recursion as proved |
+| D2 | the pull-request body keeps the refuted parameter scope, the old digest and the old test count | Fixed: the body is rewritten before the hosted round |
+| D3 | the checks of the final head are unread | Boundary: they are read on the last pushed head before the pull request is marked ready |
+| D4 | a pass that produced fixes admits a further offer of readers | Boundary: no third local pass. The owner's choice for the second pass already covered the open free rows, two plan models and vibe, and the hosted Codex round reads every fix |
+
+The one hosted Codex round follows this record; its threads carry its outcome.
+
 ## Validation
 
-At 818e5aadf, whose run wrote the `result.json` of c20e22e32, on the compute workstation (CachyOS WSL, Python 3.14.7, NumPy 2.5.4): `--check`, both self-test modes,
-pytest (23 tests), ruff format and check, mypy, `ci/seed_provenance.py --check` and `ledger.py --check`.
-`result.json` sha256 `01065ec7c9675710b725644aec28b36b4e5332ed735f0359b1ba8eff9ad15331`. Predictions Q11 and Q12 (bc8c46cc5, before the run) held. The ten hosted checks passed
-at fe4fada65. `scripts/check_markdown_links.py --root .` fails on main itself, in two files outside this change.
+At 818e5aadf, whose run wrote the `result.json` of c20e22e32, on the compute workstation (CachyOS WSL, Python 3.14.7,
+NumPy 2.5.4): `--check`, both self-test modes, pytest (23 tests), ruff format and check, mypy,
+`ci/seed_provenance.py --check` and `ledger.py --check`. `result.json` sha256
+`01065ec7c9675710b725644aec28b36b4e5332ed735f0359b1ba8eff9ad15331`. Predictions Q11 and Q12 (bc8c46cc5, before the
+run) held. The ten hosted checks passed at fe4fada65. `scripts/check_markdown_links.py --root .` fails on main itself,
+in two files outside this change.
