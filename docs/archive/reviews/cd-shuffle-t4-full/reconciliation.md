@@ -42,3 +42,14 @@ The pull request merged at 2026-12-22T19:20:41Z (d362f4e0a) before this read ran
 | Nemotron 1: first_unit_check equals one iteration of the serial loop (not run in the reader's sandbox) | confirmed | the --flip35 replay gives the retained 29 mismatches, and M = 256, 512, 1024 give the retained pair counts with 0 mismatches |
 | Nemotron 2 to 5: the table is drawn once before the map; --random keeps row and column 0 and takes index 519 alone; the records agree on 191 and keep 182 as history; pairs equal (M-1)(M-2) | confirmed | as the reader states, with file and line |
 | Nemotron 6: the usage line reads the table options as exclusive, but the code accepts several, and --flip35 --random erases the flip | survives, fixed in the follow-up | t7_associator.py accepts at most one table option and exits 2 on a second |
+
+## Follow-up readers (agy Neon low and Nemotron), on the follow-up branch
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| Neon 1, Nemotron 1: single options keep the retained counts | confirmed | none, --transpose, --flip35, --twist and --random give 0, 0, 29, 0 and 191 mismatches at M = 16 |
+| Neon 2: a repeated option (--flip35 --flip35) runs | boundary | the table equals the single-option table, since each option applies once; the guard exists for options that compose |
+| Neon 3: sign_table read the whole argv, so a root path equal to an option name counted as one | survives, fixed | sign_table reads sys.argv[3:], the options after QUANTUM_ROOT and M |
+| Neon 4: exit 2 collides with an existing status | refuted | main returns 0 on agreement and 1 on mismatches |
+| Neon 5, Nemotron 3: the raw reader reports are not in the tree | boundary | raw reports stay in the ignored local review directory; this record carries each finding |
+| Nemotron 2: the exit-2 check could be bypassed | refuted | --flip35 --random and --twist --transpose exit 2 with the message |
