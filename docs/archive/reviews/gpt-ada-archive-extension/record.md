@@ -54,8 +54,10 @@ gemini-4-neon-low and `opencode` on subq-savant-1.4-free then held the three cla
 | # | Finding | Raised by | Verdict | Evidence or fix |
 |---|---|---|---|---|
 | 24 | The 12 transcripts do not all differ in trailing digits near 1e-12 | Savant | survives | rounding-level gradients differ by factors; the text says so and names the nine-line cut |
-| 25 | The build names eight deprecated declarations, not two | agy, Savant | survives | counted in the build log |
+| 25 | The build names eight deprecated declarations, not two | agy, Savant | survives | 19 messages over eight names, and 14 hint lines, make the 33 lines that hold the word |
 | 26 | The log does not show that all 12 differ in floating-point output alone | Savant | survives | the text speaks of the shown lines |
 | 27 | The gradient pair does not say which value is the reference | Savant | survives | named in the text |
+
+The Advisor read b3bc64371, asked for the count of row 25 to be derived from the log, and raised nothing else on the text.
 
 Findings of this part: 4, all fixed.
