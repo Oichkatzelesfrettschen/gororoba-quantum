@@ -36,7 +36,7 @@ the two differ.
 - The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
   `arm` legs green on the head admit a merge. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
-  `triage-automated-review` skill; `sh ci/pr_checks.sh tests PATH` runs
+  `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.
 - Before each push, every touched Python file passes through
   `"$PYTHON" ci/pinned_tool.py` for ruff format, ruff check and mypy
@@ -279,10 +279,13 @@ lives; read it before writing one.
   then the owner. No Copilot review is requested, assigned or watched on any
   PR (owner, 2026-11-17). When
   the PR is a merge candidate the operator requests the Codex review through
-  `scripts/codex_review_request.sh PR`, which posts `@Codex review` and
-  refuses a request whose PR diff equals the last reviewed head's or that
-  would open a second round, then answers and resolves every thread in one
-  push. The operator then reports the PR's
+  `workspace/codex_review_request.sh PR` in gororoba-infrastructure, run from
+  this repository's checkout. It posts `@Codex review` and refuses a request
+  whose PR diff equals the last reviewed head's, that would open a second
+  round, or that the shared Codex usage does not cover
+  (`workspace/codex_usage.py`, run before `gh pr ready`); the runbook linked
+  below locates that checkout. The operator then
+  answers and resolves every thread in one push, and reports the PR's
   state to the owner, who decides the merge or a further round: further
   automated rounds have found new edge cases without converging (PR #712 ran
   eight). A merge of main or a regenerated view earns no request,
@@ -291,7 +294,7 @@ lives; read it before writing one.
 - Reply to each thread's root comment beginning `Fixed in <commit>`,
   `Refuted:` followed by the refuting source line, or `Boundary:` followed by
   the documented limit and the follow-up issue, then run
-  `scripts/resolve_answered_threads.sh PR`. Never resolve a thread whose
+  `workspace/resolve_answered_threads.sh PR`. Never resolve a thread whose
   finding has not been read and answered.
 - Merge with a merge commit (`merge_method=merge`), which overrides the
   squash option of the `land-changes-through-pr` skill. A branch whose history
