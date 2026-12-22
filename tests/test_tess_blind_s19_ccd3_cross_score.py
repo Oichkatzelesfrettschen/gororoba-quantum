@@ -599,6 +599,17 @@ class GuardTest(unittest.TestCase):
                 path, _ = self.inject(2)
         self.assertEqual(first, path.read_bytes())
 
+    def test_a_slab_without_members_keeps_its_test_orbits_in_the_covering(self):
+        no_tested = lambda world, P, device=None: (np.zeros(len(P), bool), np.zeros(len(P), bool))  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "scorable_flags", no_tested):
+            _, _, summary = self.build(Path(tmp), 5)
+        self.assertEqual(summary["members_total"], 0)
+        self.assertGreater(summary["test_orbits"]["count"], 0)
+        for key, q in summary["covering"].items():
+            self.assertGreater(q["orbits"], 0, key)
+            self.assertEqual(q["without_member"], q["orbits"], key)
+            self.assertFalse(q["meets"], key)
+
 
 if __name__ == "__main__":
     unittest.main()

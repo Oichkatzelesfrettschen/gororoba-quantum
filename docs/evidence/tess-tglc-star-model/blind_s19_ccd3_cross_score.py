@@ -872,11 +872,24 @@ def covering_slab(world: World, lat: Lattice, P, K, orbits, device, group=64):
     return {k: (np.concatenate([i for i, _ in v]), np.concatenate([d for _, d in v])) for k, v in out.items()}
 
 
+def uncovered_distances(world: World, orbits, device, group=64):
+    """The covering distances of test orbits in a slab without members: infinity for each orbit on a strip, per strip,
+    so the orbits stay in the covering denominator and count as without a member."""
+    out: dict[str, list] = {key: [] for key in world.skies}
+    for a in range(0, len(orbits), group):
+        tr = all_tracks(world, orbits[a : a + group], device)
+        for key, sky in world.skies.items():
+            out[key].append(np.full(int(sky.on_strip(tr[key]).any(axis=1).sum()), np.inf))
+    return {k: np.concatenate(v) if v else np.full(0, np.inf) for k, v in out.items()}
+
+
 def quantiles(distances):
     d = np.asarray(distances, np.float64)
     if not len(d):
         return {"orbits": 0}
-    median, p90 = float(np.median(d)), float(np.quantile(d, 0.9))
+    # Interpolating between two infinite order statistics is infinity minus infinity; the quantile there is infinite.
+    with np.errstate(invalid="ignore"):
+        median, p90 = (v if not math.isnan(v) else math.inf for v in (float(np.median(d)), float(np.quantile(d, 0.9))))
     return {
         "orbits": int(len(d)),
         "median_px": median,
@@ -999,9 +1012,13 @@ def family_cmd(
     best: dict[str, list] = {k: [] for k in world.skies}
     for slab, info in enumerate(slabs):
         sel = np.flatnonzero(slab_of == slab)
-        if not len(sel) or not info["members"]:
+        if not len(sel):
             for k in best:
                 best[k].append(np.full(0, np.inf))
+            continue
+        if not info["members"]:
+            for k, d in uncovered_distances(world, test[sel], device).items():
+                best[k].append(d)
             continue
         stem = out / f"slab-{slab:02d}"
         lat = Lattice(np.array(info["generators"]), info["lattice_lo"], info["lattice_box"])
