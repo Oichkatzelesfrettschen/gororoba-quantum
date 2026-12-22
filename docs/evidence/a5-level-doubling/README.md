@@ -1,7 +1,8 @@
 # From A_4 to A_5 and above: twisted pairs, compression pencils and the null slice at dimension 16
 
 `result.json` is the output of [`scripts/a5_level_doubling_checks.py`](../../../scripts/a5_level_doubling_checks.py)
-`--out`; `tests/scripts/test_a5_level_doubling_checks.py` recomputes it. The record settles four questions that rows of the
+`--out`; gate `core-a5-level-doubling` of `ci/gates.json` recomputes it, and
+`tests/scripts/test_a5_level_doubling_checks.py` reads one point of each scan. The record settles four questions that rows of the
 [A_5 findings ledger](../a5-exceptional-fibers/ledger.tsv) left to samples or stated at A_5 alone. The input is exhaustive or
 fixed, and no random draw enters.
 
@@ -114,7 +115,7 @@ without a prediction.
 ## Reproduction
 
 ```sh
-"$PYTHON" scripts/a5_level_doubling_checks.py --out docs/evidence/a5-level-doubling/result.json
+"$PYTHON" scripts/a5_level_doubling_checks.py --check docs/evidence/a5-level-doubling/result.json
 "$PYTHON" -m pytest tests/scripts/test_a5_level_doubling_checks.py
 ```
 

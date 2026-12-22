@@ -14,7 +14,7 @@ Products come from gororoba_quantum/cd_core.py. Ranks are exact over Z, or over 
 where the statement needs one. No random draw enters.
 
 Usage:
-    "$PYTHON" scripts/a5_level_doubling_checks.py [--out FILE]
+    "$PYTHON" scripts/a5_level_doubling_checks.py [--out FILE | --check FILE]
 """
 
 from __future__ import annotations
@@ -359,21 +359,33 @@ def adjoint_action(matrices: dict[int, Any], space: tuple[int, ...]) -> bool:
     return int(first.rank()) == 12 and first * first == 4 * first and second * second == -1 * first
 
 
-def star_criterion(dimension: int, sizes: tuple[int, ...]) -> dict[str, Any]:
-    """The so(n, 1) relations against disjoint stars on the sub-slices of every clean slice, by size of the space."""
+def star_item(
+    item: tuple[int, int, tuple[int, ...]],
+) -> tuple[dict[tuple[int, bool, bool], int], list[tuple[int, tuple[int, ...], bool, int]]]:
+    """The counts and the exceptions of the sub-slices of the clean slice with one time axis."""
+    dimension, k, sizes = item
     lefts, half = boost.left_tables(dimension), dimension // 2
     counts: Counter[tuple[int, bool, bool]] = Counter()
     exceptions = []
-    for k in range(1, half):
-        clean = boost.tower_item((dimension, k))["clean"]
-        for size in sizes:
-            for space in combinations(clean, size):
-                matrices = boost.defects(lefts, half + k, space)
-                key = (boost.triple_failures(matrices, space)[1] == 0, boost.disjoint_stars(matrices, space))
-                counts[size, *key] += 1
-                if key[0] != key[1]:
-                    adjoint = dimension == 16 and adjoint_action(matrices, space)
-                    exceptions.append((half + k, space, adjoint, common_support(matrices, space, dimension)))
+    clean = boost.tower_item((dimension, k))["clean"]
+    for size in sizes:
+        for space in combinations(clean, size):
+            matrices = boost.defects(lefts, half + k, space)
+            key = (boost.triple_failures(matrices, space)[1] == 0, boost.disjoint_stars(matrices, space))
+            counts[size, *key] += 1
+            if key[0] != key[1]:
+                adjoint = dimension == 16 and adjoint_action(matrices, space)
+                exceptions.append((half + k, space, adjoint, common_support(matrices, space, dimension)))
+    return dict(counts), exceptions
+
+
+def star_criterion(dimension: int, sizes: tuple[int, ...]) -> dict[str, Any]:
+    """The so(n, 1) relations against disjoint stars on the sub-slices of every clean slice, by size of the space."""
+    counts: Counter[tuple[int, bool, bool]] = Counter()
+    exceptions = []
+    for part, found in ordered_map(star_item, [(dimension, k, sizes) for k in range(1, dimension // 2)], min_items=2):
+        counts.update(part)
+        exceptions.extend(found)
     return {
         "dimension": dimension,
         "slices": [
@@ -398,9 +410,15 @@ def all_checks() -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    parser.add_argument("--out", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--out", type=Path, help="write the record")
+    mode.add_argument("--check", type=Path, help="recompute and compare with a written record")
     args = parser.parse_args(argv)
     text = json.dumps(all_checks(), indent=1) + "\n"
+    if args.check:
+        require(args.check.read_text(encoding="utf-8") == text, "the record differs from its recomputation")
+        print("record matches its recomputation")
+        return 0
     if args.out:
         args.out.write_text(text)
     else:

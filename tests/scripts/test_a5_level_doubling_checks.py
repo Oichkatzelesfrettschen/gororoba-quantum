@@ -8,6 +8,7 @@ from typing import Any
 
 import a5_level_doubling_checks as checks
 import a5_null_slice_boost_algebra as boost
+import pytest
 
 RESULT = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "a5-level-doubling" / "result.json"
 
@@ -17,9 +18,31 @@ def require(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-def test_the_retained_result_is_the_recomputed_one() -> None:
+def test_one_point_of_each_scan_and_the_slice_agree_with_the_record() -> None:
+    """The full comparison is gate core-a5-level-doubling of ci/gates.json."""
+    points = tuple(checks.zero_divisors())
+    prime = checks.PRIMES[0]
+    counts = checks.pair_item((prime, points, points[0]))
+    require(
+        counts == {(8, 4, 4, True, True, True): 73, (12, 4, 4, False, False, True): 11}, "pairs of e_1 + e_10 and z'"
+    )
+    nullities = [next(iter(checks.pair_item((prime, (w,), points[0]))))[0] for w in points]
+    forms = checks.smith_item((points, points[0]))
+    require(max(top for _rank, top in forms) == 2, "no invariant factor above 2")
+    require([rank for rank, _top in forms] == [10] + [12 if n == 8 else 10 for n in nullities], "integer ranks")
     retained: dict[str, Any] = json.loads(RESULT.read_text())
-    require(json.loads(json.dumps(checks.all_checks())) == retained, "retained result")
+    require(json.loads(json.dumps(checks.slice_at_sixteen())) == retained["slice_at_sixteen"], "slice at dimension 16")
+    counts_at_nine, exceptions = checks.star_item((16, 1, (2, 3)))
+    require(sum(counts_at_nine.values()) == 35 and len(exceptions) == 8, "sub-slices with time axis e_9")
+
+
+def test_check_rejects_a_changed_record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(checks, "all_checks", lambda: {"pencils": 7})
+    path = tmp_path / "result.json"
+    require(checks.main(["--out", str(path)]) == 0 and checks.main(["--check", str(path)]) == 0, "round trip")
+    path.write_text(path.read_text().replace("7", "8"))
+    with pytest.raises(AssertionError, match="differs"):
+        checks.main(["--check", str(path)])
 
 
 def test_the_block_formula_holds_where_the_sum_relation_fails() -> None:

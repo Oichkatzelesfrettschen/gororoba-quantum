@@ -50,7 +50,17 @@ and overturned none. Its points:
 | 14 | A5-225 reads proved while the claims row of gororoba-math calls the values at i = j open | Boundary: the row gives a written argument for the 92 degenerate pairs, and only its Lean form is open |
 | 15 | the reader counts and the fixing commits | Fixed in the same commit |
 
+## Hosted round
+
+Codex read e7b235f62 and left two findings.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 16 | (P1) the test recomputes the whole record on every pull request | Fixed: gate `core-a5-level-doubling` of `ci/gates.json` holds the comparison through `--check`, and the test reads one point of each scan and the slice |
+| 17 | (P1) the clean-slice scans of the star criterion run serially | Fixed: `star_item` runs one time axis through `parallel.py`; the record keeps its bytes. The 289 determinants of the slice take 6 ms serially |
+
 ## Validation
 
-`python3 -m pytest tests/scripts/test_a5_level_doubling_checks.py`: 5 passed. `ledger.py --check` exit 0.
+`python3 -m pytest tests/scripts/test_a5_level_doubling_checks.py`: 6 passed. The command of gate
+`core-a5-level-doubling`: exit 0. `ledger.py --check` exit 0.
 `scripts/check_markdown_links.py`: every link resolves. The full suite is read on the hosted checks.
