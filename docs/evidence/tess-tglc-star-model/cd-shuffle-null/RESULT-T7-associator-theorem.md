@@ -15,13 +15,14 @@ which is 4 + d(a, b) because d = 2 alignedPairCount ([RESULT-T6e-proof-map.md](R
 tests, and its hypotheses (a, b nonzero, a != b) are the script's. The file contains no sorry, admit, axiom or
 native_decide (rg, at gororoba-math main 6b1982f56). The Lean build was not rerun for this record.
 
-What T7 shows, given the theorem: the 0 mismatches at M = 16 to 1024 (1,045,506 pairs at M = 1024) check that
-`cd_core.cd_sign` gives the count of `Tower.negSign`'s algebra across those levels. The count is invariant under
-transposition (AMENDMENT-T7-control.md), so the runs cannot tell `cd_sign` from its transpose, the opposite algebra;
-they fix the convention up to that choice. The flip35 control (29 mismatches, `t7_associator.py --flip35`) shows that
-the check rejects a broken table; the random-table control (182) ran from a scratch copy with seed 0 and is not
-reproducible from the tracked script. M = 256 lay inside the exploratory range of the prediction; the fresh levels are
-512 and 1024. T7 is a replay of a proved
+What T7 shows, given the theorem: the 0 mismatches at M = 16 to 1024 (1,045,506 pairs at M = 1024) replay the count
+on the table of `cd_core.cd_sign` across those levels. They do not identify its sign convention. The count is
+invariant under transposition (AMENDMENT-T7-control.md) and under a basis sign change, s(a, b) -> eps_a eps_b
+eps_(a xor b) s(a, b): `t7_associator.py --twist`, which negates e_3, e_5, e_6, e_9 and e_12 and so changes 138
+table entries at M = 16 and 858 at M = 64, also gives 0 mismatches (exploratory, run after the record). The flip35
+control (29 mismatches, `t7_associator.py --flip35`) shows that the check rejects a table that is not such a twist;
+the random-table control (182) ran from a scratch copy with seed 0 and is not reproducible from the tracked script.
+M = 256 lay inside the exploratory range of the prediction; the fresh levels are 512 and 1024. T7 is a replay of a proved
 statement, not evidence for an open one.
 
 ## Corrections to earlier records of this directory
