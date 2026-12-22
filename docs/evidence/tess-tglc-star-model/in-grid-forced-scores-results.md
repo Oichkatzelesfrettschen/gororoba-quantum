@@ -13,7 +13,7 @@ The local review found that the null exclusion dropped slow-body positions just 
 - FS-1 to FS-3: every score column of the 27 rows reproduces to the printed precision, inside the recorded 1e-4.
 - The admitted fraction falls by 1e-4 in 7 rows and holds in 20, as recorded: the padded exclusion removes edge pixels.
 - FS-4 by its rule: 2 of 3 deep bodies hold and 1 is inconclusive, with p of 0.002997, 0.000999 and 0.017982 against 0.004995, 0.000999 and 0.023976. 0 of 12 faint bodies reach p at or below 0.01; the smallest are 0.260 for (2004 VG131) and 0.280 for (2004 UE10).
-- The record's bound on each p move, 1/sqrt(1000) = 0.032, fails for 6 of 54 values (p and p_nearest), with the largest move 0.054 at (2004 VZ130). The bound was the spread of one pool, while two independent pools of 1,000 differ with spread sqrt(2p(1 - p)/1000), 0.022 near p = 0.5. On that spread, 2 of 54 moves pass 2 sigma (about 2.5 expected) and the largest is 2.45 sigma.
+- The record's bound on each p move, 1/sqrt(1000) = 0.032, fails as recorded for 6 of 54 values (p and p_nearest), with the largest move 0.054 at (2004 VZ130). Read after the fact, the bound was the spread of one pool, while two independent pools of 1,000 differ with spread sqrt(2p(1 - p)/1000), 0.022 near p = 0.5. On that spread, 2 of 54 moves pass 2 sigma (about 2.5 expected) and the largest is 2.45 sigma.
 
 ## Verdicts
 
