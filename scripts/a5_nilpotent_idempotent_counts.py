@@ -13,16 +13,17 @@ F_p^(2^n) and checks, with the product computed from the sign table and no use o
   isotropic lines of the norm form.
 
 The same counts are checked for the doubling (a, b)(c, d) = (ac + g conj(d) b, da + b conj(c)) at other parameters g,
-whose all -1 case equals cd_core on every basis pair of levels 1 to 5, and for seeded generic sign tables that keep
-only e_0 = 1, e_i^2 = -1 and s(i, j) = -s(j, i) for distinct imaginary indices.
+every one nonzero in F_p, whose all -1 case equals cd_core on every basis pair of levels 1 to 5, and for seeded
+generic sign tables that keep only e_0 = 1, e_i^2 = -1 and s(i, j) = -s(j, i) for distinct imaginary indices.
 
 A second section reduces the left multiplications of the two-term elements e_i +- e_j at dimensions 16 and 32 modulo
 2, 3, 5, 7 and 11, and checks the exact Gram spectrum {0, 2, 4} over Q.
 
 Controls: one negated table entry s(1, 2) breaks the identity and the predicate, the case n = 1 lies outside the
-idempotent formula and its count changes with the parameter, and modulo 2 every two-term kernel has dimension D / 2.
-Elements are split into index ranges that run through parallel.ordered_map. The generic tables come from one seeded
-generator, drawn before any count.
+idempotent formula and its count changes with the parameter, a zero parameter makes the norm degenerate and breaks the
+idempotent formula at n = 2, and modulo 2 every two-term kernel has dimension D / 2. Elements are split into index
+ranges that run through parallel.ordered_map. The generic tables come from one seeded generator, drawn before any
+count.
 """
 
 from __future__ import annotations
@@ -73,9 +74,14 @@ PARAMETER_CASES: tuple[tuple[int, int, tuple[int, ...]], ...] = (
     (3, 5, (2, 2, 2)),
     (3, 5, (2, 1, -1)),
 )
-# At n = 1 the norm form <1, -g> has discriminant -g, so the idempotent count follows the square class of g.
-PARAMETER_CONTROLS: tuple[tuple[int, int, tuple[int, ...]], ...] = ((1, 3, (1,)),)
-PARAMETER_CONTROL_COUNTS = {(1, 3, (1,)): {"nil2": 1, "idempotents": 2}}
+# At n = 1 an idempotent 1/2 + v e_1 has g v^2 = 1/4, so the idempotent count is 1 + chi(g). A zero parameter makes the
+# norm form degenerate, outside the hypothesis of the counts.
+PARAMETER_CONTROLS: tuple[tuple[int, int, tuple[int, ...]], ...] = ((1, 3, (1,)), (2, 3, (1, 0)), (2, 3, (0, 1)))
+PARAMETER_CONTROL_COUNTS = {
+    (1, 3, (1,)): {"nil2": 1, "idempotents": 2, "identity_failures": 0, "predicate_mismatches": 0},
+    (2, 3, (1, 0)): {"nil2": 9, "idempotents": 18, "identity_failures": 0, "predicate_mismatches": 0},
+    (2, 3, (0, 1)): {"nil2": 9, "idempotents": 18, "identity_failures": 0, "predicate_mismatches": 0},
+}
 DECLARED_MAP_LEVELS = (1, 2, 3, 4, 5)
 # ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json, index 0.
 GENERIC_SEED = 23436
@@ -83,7 +89,8 @@ GENERIC_TABLES = 4
 GENERIC_CASES = ((2, 3), (3, 3), (3, 5))
 TWO_TERM_DIMENSIONS = (16, 32)
 TWO_TERM_PRIMES = (2, 3, 5, 7, 11)
-TWO_TERM_NU_16 = {"0": 126, "4": 84}
+# The D = 32 row is the census gororoba_quantum/annihilator_strata.py asserts from its own block count.
+TWO_TERM_NU = {16: {"0": 126, "4": 84}, 32: {"0": 342, "4": 168, "8": 168, "12": 252}}
 CHUNK = 1 << 17
 
 
@@ -219,12 +226,21 @@ def basis_associator_failures(table: Table) -> int:
     )
 
 
+def closed_forms(n: int, p: int) -> dict[str, int]:
+    """The counts of a nondegenerate norm of square discriminant, with h = 2^(n-1)."""
+    h = 1 << (n - 1)
+    return {
+        "formula_nil2": p ** (2 * h - 2),
+        "formula_idempotents": p ** (2 * h - 2) + p ** (h - 1),
+        "formula_isotropic_lines": (p**h - 1) * (p ** (h - 1) + 1) // (p - 1),
+    }
+
+
 def run_table(n: int, p: int, table: Table) -> dict[str, Any]:
     dim = 1 << n
     total = p**dim
     tasks = [(p, table, start, min(total, start + CHUNK)) for start in range(0, total, CHUNK)]
     sums = [sum(column) for column in zip(*parallel.ordered_map(count_range, tasks), strict=True)]
-    k = dim // 2
     require((sums[0] - 1) % (p - 1) == 0, f"A_{n} over F_{p}: square-zero set is not a union of lines")
     return {
         "n": n,
@@ -236,10 +252,8 @@ def run_table(n: int, p: int, table: Table) -> dict[str, Any]:
         "idempotents": sums[2],
         "identity_failures": sums[3],
         "predicate_mismatches": sums[4],
-        "formula_nil2": p ** (dim - 2),
-        "formula_idempotents": p ** (dim - 2) + p ** (k - 1),
         "isotropic_lines": sums[2] + (sums[0] - 1) // (p - 1),
-        "formula_isotropic_lines": (p**k - 1) * (p ** (k - 1) + 1) // (p - 1),
+        **closed_forms(n, p),
         "basis_associator_failures": basis_associator_failures(table),
     }
 
@@ -319,7 +333,8 @@ def rank_rational(matrix: list[list[int]]) -> int:
 
 def gram_spectrum_holds(matrix: list[list[int]]) -> bool:
     """G = L^T L satisfies G (G - 2) (G - 4) = 0 and tr G = 2D; with G symmetric this fixes the eigenvalues to
-    {0, 2, 4}, and the trace then forces the multiplicities of 0 and 4 to agree."""
+    {0, 2, 4}, and the trace then forces the multiplicities of 0 and 4 to agree. The trace condition holds for every
+    two-term L by construction, since each column has two entries +-1."""
     m = np.array(matrix, dtype=np.int64)
     gram = m.T @ m
     eye = np.eye(len(matrix), dtype=np.int64)
@@ -367,6 +382,8 @@ def compute() -> dict[str, Any]:
 
 
 def require_counts(r: dict[str, Any], label: str) -> None:
+    formulas = closed_forms(r["n"], r["p"])
+    require({k: r[k] for k in formulas} == formulas, f"{label}: closed forms differ from those of (n, p)")
     require(r["identity_failures"] == 0, f"{label}: x^2 = 2 Re(x) x - N(x) fails at {r['identity_failures']} elements")
     require(r["predicate_mismatches"] == 0, f"{label}: nilpotent set differs from Re = 0, N = 0")
     require(r["nil2"] == r["formula_nil2"], f"{label}: nilpotent count {r['nil2']}")
@@ -379,6 +396,9 @@ def validate(result: dict[str, Any]) -> None:
     require(result["schema"] == SCHEMA, f"schema {result['schema']!r}")
     require([(r["n"], r["p"]) for r in result["cases"]] == list(CASES), "case list")
     require([(r["n"], r["p"], r["flip"]) for r in result["controls"]] == list(CONTROLS), "control list")
+    for r in result["cases"] + result["controls"]:
+        require(r["gammas"] is None, f"A_{r['n']} over F_{r['p']}: parameters {r['gammas']} on a cd_core row")
+    require(not any(r["flip"] for r in result["cases"] + result["parameters"]), "a case row carries the flipped sign")
     controls = [(r["n"], r["p"], tuple(r["gammas"])) for r in result["parameter_controls"]]
     require(controls == list(PARAMETER_CONTROLS), "parameter control list")
     for r in result["cases"]:
@@ -400,17 +420,18 @@ def validate(result: dict[str, Any]) -> None:
     by_key = {(r["n"], r["p"], r["flip"]): r for r in result["controls"]}
     n1 = by_key[(1, 3, False)]
     require(n1["idempotents"] != n1["formula_idempotents"], "n = 1 lies inside the idempotent formula")
-    require(result["declared_map"]["mismatches"] == 0, f"declared map: {result['declared_map']}")
+    expected_map = {"levels": list(DECLARED_MAP_LEVELS), "mismatches": 0}
+    require(result["declared_map"] == expected_map, f"declared map: {result['declared_map']}")
     params = [(r["n"], r["p"], tuple(r["gammas"])) for r in result["parameters"]]
     require(params == list(PARAMETER_CASES), "parameter case list")
     for r in result["parameters"]:
         require_counts(r, f"A_{r['n']} over F_{r['p']} at parameters {r['gammas']}")
+    unflipped = {(r["n"], r["p"]): r["idempotents"] for r in result["cases"] + result["controls"] if not r["flip"]}
     for r in result["parameter_controls"]:
         key = (r["n"], r["p"], tuple(r["gammas"]))
         expected = PARAMETER_CONTROL_COUNTS[key]
         require({k: r[k] for k in expected} == expected, f"parameter control {key}")
-        unchanged = r["idempotents"] == by_key[(r["n"], r["p"], False)]["idempotents"]
-        require(not unchanged, f"parameter control {key}: no change")
+        require(r["idempotents"] != unflipped[(r["n"], r["p"])], f"parameter control {key}: no change")
     require(result["generic_seed"] == GENERIC_SEED, "generic seed")
     require(len(result["generic"]) == GENERIC_TABLES * len(GENERIC_CASES), "generic table count")
     for r in result["generic"]:
@@ -423,12 +444,12 @@ def validate(result: dict[str, Any]) -> None:
         label = f"two-term kernels at D = {r['dim']}"
         dim = r["dim"]
         require(r["elements"] == (dim - 1) * (dim - 2), f"{label}: {r['elements']} elements")
-        require(sum(r["nu_histogram"].values()) == r["elements"], f"{label}: histogram total")
+        require(r["nu_histogram"] == TWO_TERM_NU[dim], f"{label}: histogram {r['nu_histogram']}")
         require(r["gram_failures"] == 0, f"{label}: Gram spectrum outside {{0, 2, 4}}")
         require(r["sign_dependent_pairs"] == 0, f"{label}: kernel dimension depends on the relative sign")
-        require(not any(r["odd_prime_rank_mismatches"].values()), f"{label}: {r['odd_prime_rank_mismatches']}")
+        no_mismatch = {str(p): 0 for p in TWO_TERM_PRIMES if p % 2}
+        require(r["odd_prime_rank_mismatches"] == no_mismatch, f"{label}: {r['odd_prime_rank_mismatches']}")
         require(r["f2_rank_other_than_half"] == 0, f"{label}: rank over F_2 other than D / 2")
-    require(result["two_term_kernels"][0]["nu_histogram"] == TWO_TERM_NU_16, "two-term kernels at D = 16: histogram")
 
 
 def self_test() -> None:
