@@ -156,8 +156,10 @@ that repository's `ci/compare_signs.sh` compares with `cd_core.cd_sign` at level
 | 1, n = 1 and 2 | `Tower.finrank_leftTable_centralizer_rat_one` (dimension 2) and `Tower.finrank_leftTable_centralizer_rat_two` (dimension 4) | the rationals |
 | 2 | `Tower.leftEnvelope_eq_top`: the left tables generate every matrix; `Tower.adjoin_mulLeft_e_rat_eq_top` states it for the left multiplications over Q | commutative ring in which 2 is a unit |
 
-The instance K = F_p of `Tower.leftEnvelope_eq_top` for odd p, where 2 is a unit, is the envelope theorem of Zhou and
-Zhou (their Theorem 3.1). The Lean files prove neither the orbit cocycle nor the ranks modulo 32003; `--check` computes
+The instance K = F_p of `Tower.leftEnvelope_eq_top` for odd p, where 2 is a unit, is part (4) of Theorem 3.1 of Zhou
+and Zhou, at every n >= 3. Both use one product: the multiplication in `Basic.lean` of the same directory is
+(a, b)(c, d) = (ac - d* b, da + b c*), the doubling of statement 2, and `Tower.toMatrix_mulLeft_e` proves that the left
+tables are the matrices of its left multiplications. The comparison at levels 3 to 6 concerns `cd_core.cd_sign` alone. The Lean files prove neither the orbit cocycle nor the ranks modulo 32003; `--check` computes
 those.
 
 ## Literature search
