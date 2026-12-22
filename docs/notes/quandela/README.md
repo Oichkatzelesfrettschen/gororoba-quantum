@@ -88,7 +88,7 @@ Every API call carries a job token as `Authorization: Bearer TOKEN`
 created on the portal's Tokens page with a name, a duration and per-platform
 permissions; a call on a platform the token does not grant raises an
 exception (`guide/user-guide/03-token-and-job-management.md`). It spends the
-account's credits, so it is a credential.
+account's QPU time, so it is a credential.
 
 The account service runs an OAuth 2.0 authorization endpoint
 (`GET https://api.account.quandela.com/oauth/authorize` with `client_id`,
@@ -241,7 +241,7 @@ the disagreement between public availability and the detailed Belenos calibratio
 unreadable per-job/notebook offer fees unknown. Historical plan and catalogue observations below retain
 their own source dates; they are neither a live balance nor an execution authorization.
 
-The account holds the free Explorer offer. Its plan, monthly credit grant and reset, unused-credit rule, job limits, per-job seconds, per-shot credit prices and priority are recorded in the private gororoba-infrastructure repository.
+The account holds the free Explorer offer. Its plan, monthly allowance and reset, job limits, per-job seconds, earlier credit prices and priority are recorded in the private gororoba-infrastructure repository.
 
 The public offer list answers since at least 2026-12-22 and states a notebook price of 0
 per second ([extract](../../evidence/quandela/explorer-offer-2026-12-22.json)). Before that, the
@@ -252,8 +252,8 @@ reads; the public offer list the pricing page calls,
 `/api/public/offer/list`, answered 404 (`offer/sources.json`). A notebook is
 therefore metered per running second whenever its offer sets
 `price_notebook_per_sec` above zero, and the portal shows "free" otherwise.
-The Usage Explorer page shows the credits each job and notebook session
-took. Until the account's offer page shows the notebook price as free, a
+The Usage Explorer page showed the credits each job and notebook session
+took. The price now reads 0, and a notebook that calls a QPU still spends QPU time, so a
 notebook session is spent compute: it waits for the same written case and
 approval as a job, and it is stopped as soon as its work ends.
 
@@ -608,7 +608,7 @@ photons; `compilation_seed` selects the start. `scripts/qd_belenos_mesh.py`
 decodes architectures and compiled meshes with a standard-library protobuf
 reader and writes `results/quandela/cases/belenos_mesh/`: iterated jobs of
 the architecture circuit whose iterations bind all 574 phases and the input
-mode, so one credit buys every unitary that fits the 300 s per-job limit,
+mode, so one job holds every unitary that fits the 300 s per-job limit,
 32 iterations of 1500 samples in 221 s on qpu:belenos (job-00 the
 error-class diagnostic, job-02 the 84/84 box-kite edges, job-03 to job-06
 the 64 seeded random settings of the characterization campaign, job-07

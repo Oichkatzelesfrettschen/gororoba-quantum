@@ -38,19 +38,20 @@ record dates from 2026-11-30:
 | Job limits | 300 s a job, 1 running, 1 queued, lowest priority |
 | Jobs or runs a month | no stated count; seconds are the only monthly limit |
 
-What 600 s hold, from the measured durations below (jobs = floor(600 / seconds)):
+What 600 s hold, with jobs = floor(600 / seconds). Durations are the `duration` of
+retained `results.json` files, except the row marked as an estimate:
 
-| Job shape | Seconds a job | Jobs a month |
-|---|---:|---:|
-| A job at the 300 s limit | 300 | 2 |
-| qpu:belenos, 36 one-photon iterations (BDSC version 2) | about 246 | 2 |
-| qpu:belenos, 5 six-photon iterations | 213 to 245 | 2 |
-| qpu:belenos, 24 one-photon iterations | 165 to 176 | 3 |
-| qpu:belenos, 10 one-photon iterations | about 64 | 9 |
-| qpu:belenos, one computation | 13 to 15 | 40 to 46 |
-| qpu:ascella, 96 iterations | 288 to 289 | 2 |
-| qpu:ascella, 72 iterations | 221 | 2 |
-| qpu:ascella, 64 iterations | 186 to 194 | 3 |
+| Job shape | Seconds a job | Jobs a month | Source |
+|---|---:|---:|---|
+| A job at the 300 s limit | 300 | 2 | offer record |
+| qpu:belenos, 36 one-photon iterations | about 246 | 2 | estimate at 6.83 s an iteration ([BDSC case](bdsc-qualification-case.md)) |
+| qpu:belenos, 5 six-photon iterations | 213 to 245 | 2 | 97aaf094, 83074d81 and six more |
+| qpu:belenos, 24 one-photon iterations | 144 to 176 | 3 or 4 | a593971c, 8456bb3c and more |
+| qpu:belenos, 10 one-photon iterations | 64 | 9 | a3eb02eb |
+| qpu:belenos, one computation | 13 to 15 | 40 to 46 | aa4218f1, a5f0a8a4 |
+| qpu:ascella, 96 iterations | 288 to 289 | 2 | d54d0e9d, f27ad639 |
+| qpu:ascella, 72 iterations | 221 to 268 | 2 | fee9dd00, ffb03f3c |
+| qpu:ascella, 64 iterations | 186 to 194 | 3 | 6ef8e8db, 6400527c |
 
 The help text names no reserved amount. If a job reserves its full
 `max_duration`, a month's last job needs 300 s free even when it runs less
@@ -161,9 +162,11 @@ identify the local receipts outside the historical sample above.
 
 Each iteration allows up to 100,000 shots. The largest iteration limit
 caps the billed shots for each job at 100,000. The tariff reproduces the plan
-for both jobs. The change to seconds explains
-the zero deltas: both jobs ran after 2026-11-30 and used 248 of December's
-600 s. No credit is owed or reserved for them.
+for both jobs. Both jobs ran after the
+offer record of 2026-11-30 and lasted 248 s. The change to seconds is the reading
+that fits both zero deltas (inference: the record's date is its creation, and no
+source dates the change for this account). Count the 248 s against December's
+600 s. The usage totals of 2026-12-22 still show no later credit charge.
 
 ## What bounds packing
 
@@ -198,10 +201,11 @@ photon filter):
 - credits = J (1 + 1e-6 h n) on a QPU, J on a simulator;
 - seconds = J k t(n) on qpu:belenos.
 
-Because the per-shot term is small next to the 1 credit per job, the
-optimum fills each job with as many iterations as the duration allows and
-then spends the remaining seconds on samples, which buy statistical power
-at 2e-6 credits per sample.
+The seconds are the budget. An iteration costs about 6.3 s before its first
+sample and 26 us for each one-photon sample, so a case with few iterations and
+many samples buys the most statistics per second, and a case with many settings
+pays mainly for its iterations. Under the credit rule the optimum was the
+fullest possible job, since each job cost 1 credit.
 
 ## Job shape on qpu:belenos
 
@@ -331,7 +335,7 @@ credits more.
 1. Compute J and its seconds with the arithmetic above, and compare them with
    what is left of the month's 600 s. A case that needs more spans months.
 2. Run the circuits locally (`bdsc_cases.py --local` for the BDSC case) so
-   no credit is spent finding a construction error.
+   no QPU time is spent finding a construction error.
 3. Run `qd_platform.py plan` and read its credit ceiling, payload version
    basis and body before the written case.
 4. Read `qd_usage` before and after each job: the growth of `duration_seconds`

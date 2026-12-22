@@ -115,12 +115,17 @@ drive-and-readout context until the readout control below separates them.
 
 ### Readout control
 
-Two batches of three jobs, one for each class, read the neighbors' state without a ladder: [class in 1, all 17 in 1, class in 1].
-With the retained circuits that prepare the other class alone, they give the readout shift of a qubit in 1 and in 0. They add 6 jobs,
-12,288 shots and about 22 s to stage 1, at 0 credits, and run in the same session as the 256-pulse condition.
+Four batches of three jobs, two for each class, read the neighbors' state without a ladder in the same session as the
+256-pulse condition: [class in 1, all 17 in 1, class in 1] for a qubit in 1, and [none in 1, other class in 1, none in 1] for a
+qubit in 0. The retained shifts of 2026-11-20 size the control and enter no verdict. They add 12 jobs, 24,576 shots and about 44 s
+at 0 credits, which the table above leaves out: 204 jobs, 417,792 shots and 754.3 s with stage 1, or 60 jobs, 122,880 shots and
+221.1 s with the 256-pulse condition alone.
 
 - Reading: a `reproduced` flag names the neighbors' drive when its fitted effect exceeds the larger of the two shifts of its
-  qubit by 3 standard errors. Otherwise it keeps the name drive-and-readout context.
+  qubit by 3 standard errors of the difference, which combines the error of the fit with that of the shift. The two class readings
+  of a control batch bound its scatter. Otherwise the flag keeps the name drive-and-readout context.
+- Limit: the control prepares pure states, and a qubit in the ladder ends between them. The rule assumes that the shift of a
+  mixture lies between the two measured shifts, as it does when readout is linear in the state.
 - Prediction, recorded 2026-12-22: the shift of a qubit in 1 stays below 0.05 on every qubit. Falsifier: any qubit at 0.05 or more.
 
 ### Predictions, recorded 2026-12-22 before any run
