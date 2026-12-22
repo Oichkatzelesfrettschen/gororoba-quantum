@@ -29,7 +29,8 @@ against the case's 660.2 s, 0 credits; the series spanned about 21 hours of wall
   interleaved anchors' estimate on q6 (0.0055), q7 (0.0037) and q13 (0.0042). The largest
   are at the 256-pulse X90 ladder (q15 with class B' driven, z 44.1, reading 0.41 lower than with all 17 driven; q4 with
   class A driven, z 23.5), the 128-pulse ladder (q4, z 15.9) and the 250-cycle T1 wait (q14, z -14.0). The arm's
-  registered reading is drive-and-readout context dependence; "Repeated driven circuits" below qualifies it.
+  registered label is drive-and-readout context dependence, which "Repeated driven circuits" below leaves unresolved against
+  job-to-job scatter.
 - The q1/q2 pair (128-pulse X90 ladder): q1 alone against all 17 driven, z -1.8, not flagged; q2 alone 0.675 against
   0.614 with all 17 driven, z 6.9, flagged. With only q1 driven, q2 reads 0.008. The retained record
   ([experiments](experiments.md)) read q2 at 0.046 alone and 0.893 with q1 driven in a different circuit (40 X pulses),

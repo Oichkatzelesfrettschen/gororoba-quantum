@@ -26,5 +26,18 @@ Tier T3. Both readers read commit 4a1e3aa5a with one brief of six claims.
 | 11 | Savant | A batch of five circuits would hold two contrasts and two repeats | Boundary: the runner holds a hardware batch to three circuits |
 | 12 | Savant | Batches of three equal circuits at fewer shots would measure the scatter alone | Boundary: they carry no contrast; the bracketed batch measures the scatter as well |
 
+A third pass read the corrected version (merge commit 0f653bd88): opencode, Savant 1.4 free, high, in a fresh session with these
+dispositions attached, verdict fix. The other free rows refused under the shared free limit, so this pass repeats a model.
+
+| # | Finding of the third pass | Disposition |
+|---|---|---|
+| 13 | With every batch bracketed one parameter remains, so 7 degrees of freedom and not 6 | Survives. Fixed: 7 degrees of freedom, critical value 4.269 |
+| 14 | If the service runs the single job at the same end of every batch, drift and effect are collinear | Survives. Fixed: the flag is `unresolved` |
+| 15 | Q between 1.5 and 4 has no reading | Survives. Fixed in the predictions |
+| 16 | The model values assume half the batches bracketed while every batch is listed bracketed | Boundary: the half is the retained reordering, 4 of 8; the case says so |
+| 17 | 0.38 against the repeat difference names no reference; q15's own repeat is 0.002 | Survives. Fixed: the reference is the root mean square over the qubits |
+| 18 | The pilot holds 6 flags, so the 14-of-27 rule is out of reach | Survives. Fixed: the case gives the pilot's reading |
+| 19 | The claim statement and the note name the registered label without the qualification beside it | Survives. Fixed in both sentences |
+
 After findings 1 and 4 the flags with power 0.8 fall from 7 to 5 of 27 under the random walk and stay at 1 of 27 under
 independent offsets.

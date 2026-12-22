@@ -71,8 +71,9 @@ is 0.011, against a repeat difference of 0.140.
   order, so no batch is dropped for it.
 - Drift: the eight contrasts of a flag are fitted by least squares with two terms, the effect and a drift per job slot. The
   drift regressor is 0 for a bracketed batch, +1 when the class job follows its all-17 neighbor and -1 when it precedes
-  it. If every batch is bracketed the drift term is dropped and 6 degrees of freedom are kept. The record also gives the
-  mean of the bracketed batches alone.
+  it. The fit needs a regressor that varies over the eight batches. If every batch is bracketed the drift term is dropped,
+  which leaves 7 degrees of freedom and a critical value of 4.269. If all eight carry the same nonzero sign, effect and
+  drift cannot be told apart and the flag is `unresolved`. The record also gives the mean of the bracketed batches alone.
 - Scatter of a batch: the difference between its two jobs of one circuit. Per condition, Q is the mean square of this
   difference over batches and qubits, divided by the variance the retained flag assumes (binomial plus twice the flag sigma
   squared).
@@ -84,7 +85,8 @@ is 0.011, against a repeat difference of 0.140.
 Per flag, in this order:
 
 1. `reproduced`: t reaches 4.597 in the retained sign.
-2. `bounded`: the one-sided 95 percent upper limit on the effect in the retained sign is below half the retained contrast.
+2. `bounded`: with the effect multiplied by the retained sign, its one-sided 95 percent upper limit is below half the size of
+   the retained contrast.
 3. `unresolved`: neither.
 
 For the series:
@@ -92,6 +94,9 @@ For the series:
 - One or more `reproduced`: stage 2 is proposed for those flags, at most six, the largest t first.
 - None `reproduced` and at least 14 of 27 `bounded`: the flags read as job-to-job scatter and stage 2 is not proposed.
 - Otherwise the question stays open, and the measured scatter sizes any later design.
+
+With the 256-pulse condition alone, its 6 flags get their labels and the first rule applies to them. The second rule needs all
+27, so a pilot without a `reproduced` flag leaves the series open.
 
 A `reproduced` flag names drive-and-readout context, as in the predecessor: the all-17 circuit changes the neighbors' drive and
 their state at readout together.
@@ -101,14 +106,17 @@ their state at readout together.
 - Q separates three readings of the scatter (`sizing.expected_q`): 1 when jobs of one batch do not scatter, 15 when the scatter
   grows with elapsed time as a random walk, and 94 when each job draws its own offset. The retained repeat spans 78 s, so it
   fixes none of the three at 8 to 16 s. Prediction: Q is at least 4 at both ladder conditions. Falsifier: Q at most 1.5 at both,
-  which leaves the retained flag errors standing within a batch.
+  which leaves the retained flag errors standing within a batch. Between 1.5 and 4 the scatter is real and smaller than both
+  models, and the power table is computed again from the measured value.
 - At most 9 of the 27 flags are `reproduced`. Falsifier of the scatter reading: 14 or more.
-- q15 at 256 pulses is `reproduced`; its retained raw contrast of 0.38 is 2.7 times the repeat difference at 128 pulses.
+- q15 at 256 pulses is `reproduced`; its retained raw contrast of 0.38 is 2.7 times the root mean square repeat difference over the qubits
+  at 128 pulses.
 
 ### Power
 
 Two models of the scatter bracket the retained repeat. Both carry the 128-pulse value to every condition, which is an assumption
-that stage 1 itself tests, and both take half the batches as bracketed and the others as balanced in drift sign.
+that stage 1 itself tests, and both take half the batches as bracketed and the others as balanced in drift sign. Every batch is
+submitted bracketed; the half reflects the 4 of 8 retained batches that the service reordered.
 
 | Scatter model | Standard deviation of a batch contrast | Contrast found with power 0.8 | Flags with power 0.8 or more |
 |---|---|---|---|
