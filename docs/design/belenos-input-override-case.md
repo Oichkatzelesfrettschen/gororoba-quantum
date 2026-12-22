@@ -1,6 +1,6 @@
 # Belenos input-override case
 
-**Result, 2026-12-22: naming one input mode works.** Job 3733c348 ran on the owner's approval at 21:01Z (HOM 88.6 %, 43 s). All six settings passed at 0.064 to
+**Result, 2026-12-22: naming the input mode that the circuit already uses works after a load of another mesh.** Job 3733c348 ran on the owner's approval at 21:01Z (HOM 88.6 %, 43 s). All six settings passed at 0.064 to
 0.082 from the ideal, so the control job was not sent. The reading refutes the prediction below.
 
 The case was written for one qpu:belenos job of about 52 s, and a second of the same length that is sent only when the first reads wrong. [scripts/belenos_input_override.py](../../scripts/belenos_input_override.py) builds
@@ -79,9 +79,11 @@ approval, `submit` with `--platform qpu:belenos --max-credits 1.02 --expected-se
 | 4 | 14a96ca6 | 0.082 | pass |
 | 5 | 29dc6ef8 | 0.069 | pass |
 
-- A Belenos job may name one fixed input mode in its settings.
+- A Belenos job that opens on another mesh may name one fixed input mode, the one its circuit already uses. An opening on mesh 29dc6ef8 with the field, and a named mode
+  that differs from the circuit's, are untested.
 - The switching between modes 20 and 22 is the next suspect for the 45 failures of 2026-11-28. A change of the chip since that day is the other: those jobs and this one lie
   24 days apart, and this job holds no switching to compare. A job that packs several inputs stays untested, and no further job is planned here.
-- The opening of 2026-11-28 at 1,500 samples failed before its job had switched anything. It now counts against the rule that a small opening is safe.
+- The opening of job-00 on 2026-11-28, at 1,500 samples, failed before its job had switched anything. It counts against the rule that a small opening is safe only if
+  the service prepares settings one by one and the chip has not changed since; neither is shown.
 
 Run: `results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override`. Read it with `scripts/belenos_input_override.py --read`.

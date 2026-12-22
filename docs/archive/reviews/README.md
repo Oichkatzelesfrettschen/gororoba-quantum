@@ -481,3 +481,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [a5-level-doubling/review.md](a5-level-doubling/review.md) | agy Neon low and opencode Savant on the pair rule, the pencil doubling, the slice at dimension 16 and the star criterion (PR 1362) |
 | [workstation-name-placeholder/record.md](workstation-name-placeholder/record.md) | agy Neon low and opencode Nemotron, then the Advisor, on replacing the workstation name in 23 records (PR 1366) |
 | [quandela-noise-model-and-designs/record.md](quandela-noise-model-and-designs/record.md) | agy Carbon medium twice, opencode Savant and the Advisor on the Belenos mesh noise model, its wrong routing states, the input-override case and the Ascella design study (PR 1371) |
+| [quandela-input-override-and-one-job-case/record.md](quandela-input-override-and-one-job-case/record.md) | opencode Savant and agy Carbon medium on the Belenos input-override result and the one-job Ascella case (PR 1375) |

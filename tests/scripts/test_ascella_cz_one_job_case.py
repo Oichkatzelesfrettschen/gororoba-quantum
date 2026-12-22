@@ -41,10 +41,12 @@ def test_the_schedule_balances_seeds_and_keeps_the_seeds_of_november() -> None:
     seeds = [r["compilation_seed"] for r in rows if r["role"] == "ensemble"]
     if len(rows) != 60 or len(set(seeds)) != 48:
         raise AssertionError("the job does not hold 48 distinct new seeds")
-    for row in ens.base_settings():
-        for segment in range(2):
-            if sum(r["setting"] == row["name"] and r.get("segment") == segment for r in rows) != 3:
-                raise AssertionError(f"{row['name']}: segment {segment}")
+    for s in range(case.SEEDS):
+        part = [r["setting"] for r in rows if r.get("seed_index") == s + 1]
+        if sorted(part) != sorted(r["name"] for r in ens.base_settings()):
+            raise AssertionError(f"round {s} does not hold every setting once")
+    if [k for k, r in enumerate(rows) if r["role"] == "anchor"] != list(range(2, 60, 5)):
+        raise AssertionError("the anchors are not in the middle of every five settings")
     anchors = {(r["setting"], r["compilation_seed"]) for r in rows if r["role"] == "anchor"}
     if anchors != {(name, row["seed"]) for name, row in case.november().items()}:
         raise AssertionError(anchors)
@@ -56,9 +58,11 @@ def test_the_schedule_balances_seeds_and_keeps_the_seeds_of_november() -> None:
     ("anchors", "ensemble", "ratio", "wanted"),
     [
         ([0.5] * 4, [0.5] * 8, 9.0, "no mesh dependence seen"),
-        ([0.5] * 4, [0.0001, *[0.5] * 7], 2.5, "the serving mesh sets the outcomes"),
-        ([0.5] * 4, [0.0001, *[0.5] * 7], 2.4, "undecided: the anchors scatter as much"),
-        ([0.0001, 0.5, 0.5, 0.5], [0.0001, *[0.5] * 7], 9.0, "undecided: the chip moved inside the job"),
+        ([0.5] * 4, [0.0001, 0.0001, *[0.5] * 6], 2.5, "the serving mesh sets the outcomes"),
+        ([0.0001] * 4, [0.0001, 0.0001, *[0.5] * 6], 2.5, "the serving mesh sets the outcomes"),
+        ([0.5] * 4, [0.0001, 0.0001, *[0.5] * 6], 2.4, "undecided"),
+        ([0.5] * 4, [0.0001, *[0.5] * 7], 9.0, "undecided"),
+        ([0.0001, 0.5, 0.5, 0.5], [0.5] * 8, 0.5, "undecided"),
         ([0.003] * 4, [0.002] * 8, 9.0, "no mesh dependence seen"),
     ],
 )
@@ -74,38 +78,53 @@ def test_the_reading_of_the_job(anchors: list[float], ensemble: list[float], rat
     [
         ((0.0, 0.0), "no mesh dependence seen"),
         ((0.08, 0.0), "the serving mesh sets the outcomes"),
-        ((0.08, 0.06), "undecided: the chip moved inside the job"),
+        ((0.0, 0.06), "undecided"),
     ],
 )
 def test_synthetic_runs_read_as_they_were_made(
     monkeypatch: pytest.MonkeyPatch, changes: tuple[float, float], wanted: str
 ) -> None:
     monkeypatch.setattr(ens, "MC_TABLES", 5000)
-    found = case.summarize(tallies(*changes), 0, "completed")
+    found = case.summarize(tallies(*changes), 0, "completed", 88.0)
     if found["reading"] != wanted:
         raise AssertionError(found)
 
 
-def test_another_mesh_gives_no_comparison_with_november(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_one_bad_iteration_does_not_read_as_a_mesh_effect(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ens, "MC_TABLES", 5000)
+    rows = tallies()
+    rows[0]["eligible"] = [500, 500, 500, 500]
+    found = case.summarize(rows, 0, "completed", 88.0)
+    if found["reading"] != "undecided" or found["scatter_ratio"] >= case.SCATTER_RATIO:
+        raise AssertionError(found)
+
+
+@pytest.mark.parametrize(
+    ("same_mesh", "hom", "wanted"),
+    [
+        (False, 88.0, "another mesh: no comparison"),
+        (True, 86.9, "another photon quality: no comparison"),
+        (True, None, "another photon quality: no comparison"),
+    ],
+)
+def test_the_weeks_are_compared_on_one_mesh_and_photon_quality(
+    monkeypatch: pytest.MonkeyPatch, same_mesh: bool, hom: float | None, wanted: str
+) -> None:
     monkeypatch.setattr(ens, "MC_TABLES", 1000)
-    found = case.summarize(tallies(same_mesh_as_november=False), 0, "completed")
-    if {row["reading"] for row in found["weeks"].values()} != {"another mesh: no comparison"}:
+    found = case.summarize(tallies(same_mesh_as_november=same_mesh), 0, "completed", hom)
+    if {row["reading"] for row in found["weeks"].values()} != {wanted}:
         raise AssertionError(found["weeks"])
 
 
 def test_incomplete_runs_and_split_anchors_stay_undecided() -> None:
     rows = tallies()
     split = [dict(r) for r in rows]
-    split[0]["digest"] = "elsewhere"
+    next(r for r in split if r["role"] == "anchor")["digest"] = "elsewhere"
     small = [dict(r) for r in rows]
     small[10]["eligible"] = [100, 0, 0, 0]
-    for run, missing, status in (
-        (rows, 1, "completed"),
-        (rows, 0, "error"),
-        (small, 0, "completed"),
-        (split, 0, "completed"),
-    ):
-        if not case.summarize(run, missing, status)["reading"].startswith("undecided"):
+    cases = ((rows, 1, "completed"), (rows, 0, "error"), (small, 0, "completed"), (split, 0, "completed"))
+    for run, missing, status in cases:
+        if not case.summarize(run, missing, status, 88.0)["reading"].startswith("undecided: "):
             raise AssertionError((missing, status))
 
 

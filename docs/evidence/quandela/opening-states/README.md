@@ -1,6 +1,6 @@
 # Wrong routing states of Belenos mesh 29dc6ef8
 
-[`opening_states.py`](opening_states.py) reads every retained qpu:belenos setting that sent one photon into mode 20 of this mesh: 78 settings of 12 jobs.
+[`opening_states.py`](opening_states.py) reads every retained qpu:belenos setting that sent one photon into mode 20 of this mesh: 78 settings of 13 jobs.
 `--check` recomputes [`result.json`](result.json). Exploratory: written after the runs were read.
 
 The settings fall into two groups. Passing ones lie within 0.165 of the served mesh's ideal distribution and failing ones at 0.619 or
@@ -20,8 +20,9 @@ more, with none between.
 
 The [first-load note](../../../archive/handoffs/belenos-first-load-hypothesis-2026-10-18.md) holds that the opening's sample budget decides. Without the override the
 record agrees with it, eight openings of eight. The three failing openings at 1,500 samples belong to jobs in which every setting from mode 20 fails.
-Of these, the opening of job-00 came before its job had switched an input, and naming one input is harmless (job 3733c348, 2026-12-22). It is a counterexample to the rule, unless
-the service prepares the whole job before its first setting.
+Of these, the opening of job-00 came before its job had switched an input, and naming
+one input was harmless on 2026-12-22 (job 3733c348). It counts against the rule only if the service prepares settings one by one and the chip has not changed since 2026-11-28;
+neither is shown, so the rule stays open.
 
 One pair speaks about the wrong state itself. On 2026-11-28 the opening at 1,500 samples of an override job and the opening at 10,000 of the replay, which has no
 override, lie 0.044 apart, while failing openings outside the four nearest pairs lie at least 0.397 apart. A failed opening therefore lands in a state that
@@ -37,4 +38,4 @@ is untested.
 
 All 45 settings of the three jobs that name two input modes fail, whatever their budget and position. Those jobs also switch
 between modes 20 and 22, and their settings from mode 22, on mesh 500c4fab, lie near their own ideal. The [input-override case](../../../design/belenos-input-override-case.md) cleared
-the field itself: three settings that name mode 20 without a switch pass. The switching, or a change of the chip since 2026-11-28, remains.
+the field itself for a job that opens on another mesh: three settings that name mode 20 without a switch pass. The switching, or a change of the chip since 2026-11-28, remains.

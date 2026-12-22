@@ -2,7 +2,7 @@
 
 Exploratory: written on 2026-12-22 after the runs were read. Every retained setting that sent one photon into mode 20 of
 mesh 29dc6ef8 enters. A setting fails when the total variation distance of its one-click distribution from the served
-mesh's ideal exceeds 0.4; no setting lies between 0.23 and 0.6.
+mesh's ideal exceeds 0.4; the script refuses a setting between 0.23 and 0.6.
 
   openings: the first setting of each job, with its budget and the number of input modes its settings name.
   pairs: the distance between the distributions of two failing openings, the nearest pairs first.
