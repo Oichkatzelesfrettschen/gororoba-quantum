@@ -19,7 +19,8 @@ The items of pool row MATH-71 and the reduction of pool row MATH-73, each comput
    every n >= 3, with the doubling (a, b)(c, d) = (ac - d* b, da + b c*) of cd_core. The words in the L_a are integer
    matrices, and the rank of their span over Q is at least its rank over F_p, so their theorem gives the Q statement
    for every n >= 3. This record reaches it by another route (the commutant by sign cocycle, then semisimplicity) and
-   checks n = 3 to 10 independently of their proof, a preprint without peer review. The earlier record's dimension 256
+   checks n = 3 to 10 independently of their proof, a preprint without peer review. Lean proves both statements at every
+   level n >= 3 ([Machine proofs](#machine-proofs)). The earlier record's dimension 256
    at A_5 refers to the seven slice tables, not to all 32.
 3. **Associator census.** The number of ordered triples (a, b, c) of imaginary basis units with
    [e_a, e_b, e_c] != 0 equals (D - 2)(D - 4)(D + 6)/2 for D = 4 to 1024: 0, 168, 1848, 15960, 130200, 1046808,
@@ -135,6 +136,29 @@ statement 2 now applies at every such level over Q.
 evaluates the individual witnesses at levels 3 through 10 against the
 associative quaternion control. The all-level argument uses the two
 components above.
+
+## Machine proofs
+
+gororoba-math proves statements 1 and 2 in Lean for every level, without the theorem of Zhou and Zhou. The three files
+below have these digests at commit `6bde7327372df539a5e047f8c7b6307a8d4bed5b`. Their left tables use `Tower.sign`, which
+that repository's `ci/compare_signs.sh` compares with `cd_core.cd_sign` at levels 3 to 6.
+
+| File under `lean/GororobaMath/CayleyDickson/` | sha256 |
+|---|---|
+| `LeftEnvelope.lean` | `0800f6e0a4b113acb1335c9d40ae3a027fecac0f978bceae6f4891512f7b2ad7` |
+| `ScalarCommutant.lean` | `fd55ba347618231e96772db3b64741c1f10bd1183bc0a033cfe39e61b14a66bc` |
+| `LowLevelCommutant.lean` | `2e5ec6bf54ed92ecd27595dadd081869a3082c66366c789b44965f3f6db7e611` |
+
+| Statement | Lean theorem | Hypotheses |
+|---|---|---|
+| 1, n >= 3 | `Tower.commute_leftTable_iff`: a matrix commutes with every left table exactly when it is scalar | commutative ring in which 2 is a unit |
+| 1, n >= 3, 2 cancellable | `Tower.commute_leftTable_iff_of_isLeftRegular` | commutative ring in which 2 is not a zero divisor, the integers included |
+| 1, n = 1 and 2 | `Tower.finrank_leftTable_centralizer_rat_one` (dimension 2) and `Tower.finrank_leftTable_centralizer_rat_two` (dimension 4) | the rationals |
+| 2 | `Tower.leftEnvelope_eq_top`: the left tables generate every matrix; `Tower.adjoin_mulLeft_e_rat_eq_top` states it for the left multiplications over Q | commutative ring in which 2 is a unit |
+
+The instance K = F_p of `Tower.leftEnvelope_eq_top` for odd p, where 2 is a unit, is the envelope theorem of Zhou and
+Zhou (their Theorem 3.1). The Lean files prove neither the orbit cocycle nor the ranks modulo 32003; `--check` computes
+those.
 
 ## Literature search
 
