@@ -53,7 +53,8 @@ retained `results.json` files, except the row marked as an estimate:
 | qpu:ascella, 72 iterations | 221 to 268 | 2 | fee9dd00, ffb03f3c |
 | qpu:ascella, 64 iterations | 186 to 194 | 3 | 6ef8e8db, 6400527c |
 
-The help text names no reserved amount. If a job reserves its full
+The help text names no reserved amount. Job 3733c348 (2026-12-22, cap 90 s)
+added its 43 s to the usage report, so the unused part is not charged. If a job reserves its full
 `max_duration`, a month's last job needs 300 s free even when it runs less
 (hypothesis; the next job that starts with less than 300 s left tests it). The
 help text also names no reset hour or zone, and the job token reads no balance:

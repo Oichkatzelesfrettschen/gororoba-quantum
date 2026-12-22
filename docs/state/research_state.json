@@ -4788,6 +4788,13 @@
       "run": "results/live/2026-12-15T074739.344655Z",
       "family": "pathion_gram_echo",
       "question": "Does the selector error rate change after two X gates relative to matched idle, and after idle relative to immediate preparation, in isolated and joint contexts?"
+    },
+    {
+      "id": "qd-belenos-input-override",
+      "provider": "quandela",
+      "run": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override",
+      "family": "belenos_input_override",
+      "question": "Does naming the input mode in each setting of a qpu:belenos job still route the photon correctly on mesh 29dc6ef8?"
     }
   ],
   "claims": [
