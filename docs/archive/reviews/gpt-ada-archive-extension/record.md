@@ -34,11 +34,14 @@ subq-savant-1.4-free read two heads each: the archive extension, then the replay
 | 19 | The ray fit ran outside the environment its prediction names | Advisor | survives | rerun with Python 3.12.16, numpy 2.2.6 and scipy 1.17.1; every quoted digit is unchanged |
 | 20 | The first residual of the P3 table came from that earlier run | Advisor | survives | the table reads below 1e-12, with the value of each host in the text |
 
-## Hosted Codex, one round on ff1faced9
+## Hosted Codex, ff1faced9 and a55fadaa1
 
 | # | Finding | Verdict | Evidence or fix |
 |---|---|---|---|
 | 21 | The ray fit evaluates its independent energies serially, 147 of them | survives | 98 evaluations (two fits share one shear set) map through `parallel.py`; the output at cutoff 3800 equals the serial output byte for byte |
 | 22 | Acting session: the note calls the base ring of the Lean module commutative | survives | the module assumes a non-associative star ring, and the note says so |
+| 23 | The winding sum of `dst_ratio_at_printed_minimum` maps its slices serially | boundary | the whole check runs in 2 ms at its cutoff of 2200 (five calls: 12, 2, 2, 2, 2 ms), below the start-up cost of a pool; `parallel.py` sets its item floor for the same reason |
 
-Findings: 22. Survives and fixed 17, boundary 2, refuted 2, confirmation 1.
+The wait script requested the round on a55fadaa1 when the head moved.
+
+Findings: 23. Survives and fixed 17, boundary 3, refuted 2, confirmation 1.
