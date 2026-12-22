@@ -23,5 +23,5 @@ The owner chose no further reader. The Advisor read c5c672e71, confirmed the six
 | # | Finding | Verdict | Evidence or fix |
 |---|---|---|---|
 | 7 | "The PR stays a draft" on usage exits 3 and 4 has no source | survives | the workspace reference skips the round, records the reading and takes an `agy` delta read; both runbooks say so |
-| 8 | `scripts/resolve_answered_threads.sh` is pinned by sha256 in two `results/ripple/` records | refuted as a blocker | a search of `ci`, `tests`, `scripts`, `gororoba_quantum`, `results/ripple` and `.github` finds nothing that reads `principal-integration-validation.json` or `review-scope-validation.json`, and their digest of `codex_review_status.sh` already differed on `main` |
+| 8 | `scripts/resolve_answered_threads.sh` is pinned by sha256 in two `results/ripple/` records | refuted as a blocker | no script, test, gate or workflow names `principal-integration-validation.json` or `review-scope-validation.json`; only other records of `results/ripple/` link them. Their digest of `codex_review_status.sh` already differed on `main` |
 | 9 | The request and wait scripts have not run from this repository | survives | the hosted Codex round of this pull request runs the runbook block from a worktree |
