@@ -14,7 +14,6 @@ repository-relative; a branch name stands for its worktree.
 | [Self-exclusion and Walsh diagnostic](tno2-dyadic-calibration/record.md) | Pixel predicate, Walsh scope, CD law statuses |
 | [GLS-Walsh photometry and dyadic detector](tno2-gls-walsh-optimizer/record.md) | GLS fit, unit-free guard, 2010 WD81 scores |
 | [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
-| [eigenvalue-one-witnesses/record.md](eigenvalue-one-witnesses/record.md) | agy Neon low and opencode Savant, then the Advisor, on the exact dimensions of the eigenvalue-one eigenspace on A_5 and the second dense-equation batch of the archive audit (PR 1374) |
 | [v17 blocked residual echelon](v17-blocked-residual-echelon/record.md) | Exact float64 budget, row-space equality and the modular-GEMM benchmark |
 | [cd_scaling bentness citation](cd-scaling-bentness-citation/record.md) | Lean proof of the sign-table Walsh square law |
 | [cd_level_folds mod-p split fold](cd-levels-split-fold/README.md) | Three-case nullity over F_p at levels 0 to 3, its tests and repairs |
@@ -475,6 +474,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [cd-block-sign-parity/record.md](cd-block-sign-parity/record.md) | agy Carbon medium and opencode Savant, then the Advisor, on the proof that parallel sign blocks hold an even number of minus signs at every level (PR 1369) |
 | [anticommuting-units/record.md](anticommuting-units/record.md) | agy Neon low and opencode Savant, then the Advisor, on the count of maximal unit sets, the two-term criterion at every level and the vanishing differentials on O (PR 1347) |
 | [annihilator-differential/record.md](annihilator-differential/record.md) | agy Neon low and opencode Savant, then the Advisor, on the maps P L_b (I - P) of a sedenion annihilator and the first dense-equation batch of the archive audit (PR 1355) |
+| [eigenvalue-one-witnesses/record.md](eigenvalue-one-witnesses/record.md) | agy Neon low and opencode Savant, then the Advisor, on the exact dimensions of the eigenvalue-one eigenspace on A_5 and the second dense-equation batch of the archive audit (PR 1374) |
 | [norm-multiplicative-citation/record.md](norm-multiplicative-citation/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean proofs of the norm-multiplicative bound in the crosswalk (PR 1354) |
 | [quandela-seconds-and-device-drafts/record.md](quandela-seconds-and-device-drafts/record.md) | agy Neon low, opencode Savant, a delta read and the Advisor, with agy Carbon medium on the case, on the seconds plan of Quandela, two Belenos cases answered by retained runs and the Tuna-17 readout control (PR 1368) |
 | [parallel-rule-floor/record.md](parallel-rule-floor/record.md) | agy Neon low and opencode Savant, then the Advisor, on the 100 ms floor of the process-pool rule (PR 1356) |
