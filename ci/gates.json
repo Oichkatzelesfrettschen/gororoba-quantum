@@ -1907,6 +1907,17 @@
     },
     {
       "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-block-sign-parity/sign_parity.py --check",
+      "name": "core-cd-block-sign-parity",
+      "seconds": 20.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-block-sign-parity/result.json"
+      ]
+    },
+    {
+      "suite": "core",
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -W error ../scripts/cd_alternativity_four_block.py --replay-full ../docs/evidence/cd-alternativity-four-block/record.json",
       "name": "core-cd-alternativity-four-block",
