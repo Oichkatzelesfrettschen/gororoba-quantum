@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -625,6 +626,47 @@ class GuardTest(unittest.TestCase):
         for r in rows:
             self.assertEqual(r[2:5], ["nan", "1", "nan"])
             self.assertEqual(r[6], "0")
+
+    def test_injection_in_a_slab_without_members_emits_a_non_recovery_row(self):
+        no_tested = lambda world, P, device=None: (np.zeros(len(P), bool), np.zeros(len(P), bool))  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(cs, "scorable_flags", no_tested):
+                root, out, summary = self.build(Path(tmp), 5)
+            self.assertEqual(summary["members_total"], 0)
+            null = cs.null_directory(out, self.TAG)
+            null.mkdir()
+            source = cs.null_directory(self.out, self.TAG)
+            for name in ("offsets.npy", "maxima.npz"):
+                (null / name).write_bytes((source / name).read_bytes())
+            cs.inject_cmd(root, out, DRAW + "#4", 6.0, 3, log=lambda *a: None)
+            rows = [r.split("\t") for r in (out / f"injections-6-{self.TAG}.tsv").read_text().splitlines()[1:]]
+        self.assertGreater(len(rows), 0)
+        for r in rows:
+            self.assertEqual(r[2:], ["nan", "1", "nan", "nan", "0", "nan", "nan"])
+
+    def test_covering_by_slab_accounts_for_every_test_orbit(self):
+        summary = json.loads((self.out / "family.json").read_text())
+        by_slab = summary["covering_by_slab"]
+        self.assertEqual(sum(s["test_orbits"] for s in by_slab), summary["test_orbits"]["count"])
+        self.assertEqual(sum(s["members"] for s in by_slab), summary["members_total"])
+        for key, q in summary["covering"].items():
+            self.assertEqual(sum(s["on_strip"][key] for s in by_slab), q.get("orbits", 0), key)
+
+    def test_a_test_orbit_in_an_infeasible_slab_stops_the_build(self):
+        def infeasible(frame, slab, later, device):
+            raise cs.InfeasibleSlab(f"slab {slab}: no probe has a feasible radial velocity")
+
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "generators", infeasible):
+            with self.assertRaisesRegex(ValueError, "too fast"):
+                self.build(Path(tmp), 5)
+
+    def test_a_finite_quantile_stays_finite_beside_an_infinite_distance(self):
+        q = cs.quantiles([*range(10), math.inf])
+        self.assertEqual((q["median_px"], q["p90_px"], q["without_member"]), (5.0, 9.0, 1))
+        self.assertEqual(cs.quantiles([*range(9), math.inf, math.inf])["p90_px"], math.inf)
+        finite = np.linspace(0.0, 3.0, 17)
+        q = cs.quantiles(finite)
+        self.assertEqual((q["median_px"], q["p90_px"]), (float(np.median(finite)), float(np.quantile(finite, 0.9))))
 
     def test_score_without_a_joint_maximum_reports_the_secondary_statistics_only(self):
         null = cs.null_directory(self.out, self.TAG)
