@@ -7,6 +7,10 @@ measured on the retained sector 19 camera 1 binned cubes (CCD 3 under V4, CCD 4 
 code of [blind_search_ccd.py](blind_search_ccd.py) on a GPU; the null seeds are ANU QRNG values 30812 (index 512, CCD 3) and 36583 (index 513,
 CCD 4) of draw-2026-12-21T200802Z.json.
 
+## Review finding before merge
+
+The local review found that the null exclusion dropped slow-body positions just outside the frame, admitting frame pixels within 10 px of them; the fix pads the exclusion grid ([reconciliation](../../archive/reviews/in-grid-forced-scores/reconciliation.md)). The verdicts below were computed before the fix; FS-1 to FS-3 read the data and the lattice alone and do not depend on the null, while FS-4's p values and the null pools await a rerun on the fixed exclusion.
+
 ## Verdicts
 
 | Prediction | Verdict | Measured |
