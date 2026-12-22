@@ -43,6 +43,5 @@ for c in cores:
             line += f"{v if v is not None else float('nan'):7.3f}  "
     print(line)
 for fam, xs in pooled.items():
-    print(
-        f"{fam}: {sum(xs)} of {len(xs)} below the reversed maximum, fraction {sum(xs) / len(xs) if xs else float('nan'):.3f}"
-    )
+    share = sum(xs) / len(xs) if xs else float("nan")
+    print(f"{fam}: {sum(xs)} of {len(xs)} below the reversed maximum, fraction {share:.3f}")
