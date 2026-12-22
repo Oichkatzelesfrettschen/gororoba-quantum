@@ -42,7 +42,9 @@ the path to be a tracked file that holds the value as an integer token and
 names the record's file name; each (record, index) to appear once across
 allocations, runtime and reserved together; and the scan to detect none of a
 reserved row's values in its file, since a detectable literal belongs in
-allocations. --shrink also accepts a baseline row whose (file, name, value)
+allocations. The scan reads Python files alone, so a reserved row may name a
+record in another format (a Markdown results record, a JSON manifest) that
+holds the value as text. --shrink also accepts a baseline row whose (file, name, value)
 literal the base tree already holds in that file at the same or a higher count,
 because such a literal predates the change; a literal the base lacks stays
 refused.
@@ -741,12 +743,20 @@ def check_reserved(
             raise SeedError(f"reserved {key}: {row['path']} does not cite {Path(row['record']).name}")
 
 
+def reserved_values(path: str, text: str) -> frozenset[int]:
+    """The seed values the scan detects in one reserved row's file. The scan parses Python files alone, so a record
+    in another format (Markdown, JSON) is read as text and holds no detectable literal."""
+    if not path.endswith(".py"):
+        return frozenset()
+    return frozenset(value for _, _, value in text_literals(path, text)[0])
+
+
 def reserved_file(path: str) -> tuple[str, tuple[str, frozenset[int]]] | None:
     """One tracked reserved row's file as (path, (text, detected values)), or None when it is absent on disk."""
     if not (ROOT / path).is_file():
         return None
     text = (ROOT / path).read_text(encoding="utf-8")
-    return path, (text, frozenset(value for _, _, value in text_literals(path, text)[0]))
+    return path, (text, reserved_values(path, text))
 
 
 def check_owned(
@@ -1228,11 +1238,13 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
                 continue
             raise SystemExit(f"self-test: the {fragment!r} reserved mutation raised {error}") from None
         raise SystemExit(f"self-test: the {fragment!r} reserved mutation was admitted")
-    detected = frozenset(
-        value for _, _, value in text_literals("p.py", f"# {name}\nrng = np.random.default_rng({value})\n")[0]
-    )
+    detected = reserved_values("p.py", f"# {name}\nrng = np.random.default_rng({value})\n")
     if detected != {value}:
         raise SystemExit("self-test: the scan misses a default_rng literal that a reserved row would hide")
+    record_text = f"Seed: `qrng:{name}#2` (value {value}), passed on the command line.\n"
+    if reserved_values("r.md", record_text):
+        raise SystemExit("self-test: a Markdown record that names a seed yields detected literals")
+    run([dict(row, path="r.md")], None, None, {"r.md": (record_text, reserved_values("r.md", record_text))})
     return len(refusals)
 
 
