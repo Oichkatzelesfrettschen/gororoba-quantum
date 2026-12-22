@@ -149,7 +149,7 @@ Consequences.
   n = 6 on: the zero-divisor geometry of the tower and the Clifford count separate from A_6.
 
 Novelty bound. The alternativity criterion and the recursive form of alternative elements are Moreno's; the dimension
-n + 5 of the largest linear subspace, its comparison with rho(2^n), and the count 2^(n-3) of maximal basis spans were
+n + 5 of the largest linear subspace, its comparison with rho(2^n), and the count 2^(n-3) of largest basis spans were
 not found in that paper or in arXiv and OpenAlex searches for Cayley-Dickson with Hurwitz-Radon, alternative elements,
 Clifford anticommuting and norm multiplicative (2026-12-21). They are elementary consequences and may be folklore.
 
