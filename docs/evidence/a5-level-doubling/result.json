@@ -52,7 +52,14 @@
    "x": "e_1 + i e_26",
    "z": "e_1 - e_10",
    "z1": "e_1 + e_10",
-   "n_32": 12
+   "n_32": 12,
+   "n_16": [
+    4,
+    4
+   ],
+   "z_outside_im_c_z1": false,
+   "z1_outside_im_c_z": false,
+   "block_formula": true
   }
  },
  "pencils": {
@@ -166,8 +173,8 @@
    "rotations": 1,
    "boosts": 0,
    "determinant_law_points": [
-    125,
-    125
+    289,
+    289
    ]
   },
   "a5_623": {
@@ -264,6 +271,9 @@
    ],
    "exceptions": 56,
    "exceptions_with_adjoint_action": 56,
+   "exceptions_common_support": [
+    0
+   ],
    "first_exception": [
     9,
     [
@@ -291,6 +301,7 @@
    ],
    "exceptions": 0,
    "exceptions_with_adjoint_action": 0,
+   "exceptions_common_support": [],
    "first_exception": null
   }
  ]

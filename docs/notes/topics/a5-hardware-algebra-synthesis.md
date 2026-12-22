@@ -302,8 +302,8 @@ dimensions do not. Seeded W8 classes (ANU draw 2026-11-08T170257Z, values 7 and 
 random deep points read 12 (64 of 64); 16 occurs on the diagonal, on the sedenion conjugate z' = -z and on 2,016 of
 the 28,224 ordered pairs of basis-type deep points, where a rule fitted to that enumeration (p xor q = p' xor q' with a
 sign condition) has no held-out test yet; the Gaussian conjugate e_a - i s e_b reads 12. The generic-stratum sum
-relation n_32 = n_16(z) + n_16(z') holds on an open dense set and fails at x = e_1 + i e_26, where both coordinates
-have nullity 4 and n_32 = 12 (A5-227, refuted); the exact rule sums over two bordered blocks (A5-767). The product does not decide A5-218 or the degree-30 W8 component C30, because
+relation n_32 = n_16(z) + n_16(z') holds on an open dense set (A5-227) and fails at x = e_1 + i e_26, where both
+coordinates have nullity 4 and n_32 = 12; the exact rule sums over two bordered blocks (A5-767). The product does not decide A5-218 or the degree-30 W8 component C30, because
 those live in V(K2) of the fiber ring, not in the base. The factor swap z <-> z' is (x_low, x_high) -> (x_low, -x_high)
 and is not the equality of character blocks 2 and 3 seen in every W8 run; that equality has no located proof, and a
 proved block swap would save at most 4/3 of the products, rank and closure, not the export.

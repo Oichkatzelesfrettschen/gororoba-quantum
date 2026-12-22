@@ -14,8 +14,8 @@ block on the pure units; `n_16` and `n_32` are the nullities of left multiplicat
 
 ## 1. The nullity of a point from its two coordinates (`w8_pairs`)
 
-**Statement.** `n_32(x) = (16 - rank M_+) + (16 - rank M_-)` with `M_+ = [[0, -z^T], [z, C_z']]` and `M_- = [[0, -z'^T], [z', C_z]]`. As
-`C_z` is skew, `rank M_+ = rank C_z' + 2` when `z` lies outside the image of `C_z'`, and `rank C_z'` otherwise, and the same with `z`
+**Statement.** `n_32(x) = (16 - rank M_+) + (16 - rank M_-)` with `M_+ = [[0, -z^T], [z, C_z']]` and `M_- = [[0, -z'^T], [z', C_z]]`. The
+blocks `C` are skew, so `rank M_+ = rank C_z' + 2` when `z` lies outside the image of `C_z'`, and `rank C_z'` otherwise, and the same with `z`
 and `z'` exchanged. The relation `n_32 = n_16(z) + n_16(z')` holds when the two border terms agree with those of `L_z` and `L_z'`,
 and fails at some points with `n_16 = 4` at both coordinates.
 
@@ -26,9 +26,15 @@ nothing to the rank; a border outside the image adds 2.
 
 **Check.** On the 84 x 84 pairs of signed two-term zero divisors of A_4 every `n_16` is 4. The formula holds on all 7,056 at both
 primes; 6,132 pairs have `n_32 = 8` and 924 have `n_32 = 12`. The smallest witness is `x = e_1 + i e_26`, with `z = e_1 - e_10` and
-`z' = e_1 + e_10`, whose nullity 12 is also the value of row A5-629. So the relation of row A5-227 is false as a statement about
-every pair with `n_16 = 4`. The points `z` orthogonal to the kernel of `C_z'` form a proper closed set, so the relation stays true on
-an open dense set of pairs, which the samples of [a5-w8-twisted-product](../a5-w8-twisted-product/README.md) read.
+`z' = e_1 + e_10`, whose nullity 12 is also the value of row A5-629. The sum of the two nullities is 8
+there, so it is no law for every pair with `n_16 = 4`.
+
+**The sum relation at generic pairs (row A5-227).** `V(J)` is `{w.w = 0, w'.w' = 0}` in the coordinates `w = p + i q`, `w' = p - i q` of
+the two octonion halves, a product of two quadric cones in dimension 7, so `V(J)` and `V(J) x V(J)` are irreducible. The rank of `C_z`
+is at most 10 on `V(J)`, since `n_16 >= 4` there and `z.z`, which vanishes when `z` lies in the image of `C_z`, is not zero on a
+dense subset; and both `rank C_z = 10` and `z` outside the image of `C_z'` are open conditions there. The 6,132 pairs
+above meet all of them, so they hold on an open dense set, and there `n_32 = 32 - 10 - 10 - 2 - 2 = 8`. The samples of
+[a5-w8-twisted-product](../a5-w8-twisted-product/README.md) lie in that set.
 
 **Mixed two-term elements.** For nonzero distinct `i`, `j` and `N = n_16(e_i + e_j)` the doubling recursion gives
 `n_32(e_i +- e_(16+j)) = 12 - 2 N`, and the complex two-term law gives `n_16(z) = n_16(z') = 8 - N`. Both are Lean theorems of
@@ -67,6 +73,11 @@ slice of [a5-null-slice-boost-algebra](../a5-null-slice-boost-algebra/README.md)
 | A5-624 | the slice tables generate `M_16(R)`, commutant of dimension 4, signature (2, 1) | they generate an algebra of dimension 32 with center `C` and a commutant of dimension 8, signature (3, 4): `M_4(C)` with commutant `M_2(C)` |
 | A5-625 | the image of Cl(0, 8), eight anticommuting units | the image of Cl(0, 5): five anticommuting units of square -1, 32 independent monomials |
 
+The maps and the determinant hold at every point of the slice. The identity `y Phi_m(y) = +-(r^2 - t^2) e_m'` is checked on its
+coefficients. `Phi_m(y) = t e_m - K(x) e_m`, and `K(x)` carries the four `e_m` to other basis indices, so the four vectors are
+independent for `t` nonzero. The determinant is homogeneous of degree 16 in `(x_1, x_3, t)`; its values
+at `t = 1` determine it, and there it has degree at most 16 in each variable, so the 17 x 17 integer points read settle it. Its factor `(r^2 - t^2)^4` bounds the nullity on the cone by 4.
+
 The identification of the algebra at A_4: it is closed under transposition, so semisimple; its center has dimension 2 and holds an
 element of square -1, so it is a matrix algebra over `C`, and dimension 32 gives `M_4(C)`. A prediction of Cl(0, 4), from the pattern
 of A_5 alone, was written before the run and failed.
@@ -78,10 +89,12 @@ relations. The converse is false. On the 399 sub-slices with at least two space 
 satisfy the relations and 84 have disjoint stars. The 56 exceptions all have three space directions; the first has time axis e_9 and
 space {2, 4, 6}. There each defect has 8 indices in its support and the three supports have no common index.
 
-**Mechanism.** Disjoint stars make every nontrivial module the vector representation, on which `C = K_1 R_1 + K_2 R_2 + K_3 R_3`, with
-`R_1 = [K_2, K_3]` and its rotations, vanishes. At the 56 slices `C` has rank 12 and `C^3 = -4 C`: R^16 is two copies of the
-six-dimensional adjoint representation of so(3, 1) and a trivial part of dimension 4. A boost of that representation exchanges the
-two halves of the module and has no index shared by all three boosts.
+**Mechanism.** With `R_1 = [K_2, K_3]` and its rotations, the two Casimir operators of so(3, 1) are `Q = sum K_a^2 - sum R_a^2` and
+`C = sum K_a R_a`. On the irreducible module `(j, k)` of the complexified algebra `Q` is `2 (j (j+1) + k (k+1))` and `C^2` is
+`-(j (j+1) - k (k+1))^2`. Disjoint stars make every nontrivial module the vector representation `(1/2, 1/2)`, with `Q = 3` and `C = 0`.
+At the 56 slices `Q` has rank 12 with `Q^2 = 4 Q`, and `C^2 = -Q`. So on a space of dimension 12 `Q = 4` and `C^2 = -4`, which leaves
+`(1, 0)` and `(0, 1)`; a real module holds them equally often, and the pair is the six-dimensional adjoint representation. R^16 is
+two copies of it and a trivial part of dimension 4.
 
 On the 280 three-dimensional sub-slices of the clean slices of A_5 the criterion and the relations agree. Larger spaces of A_5 were
 not enumerated, and the 51 full clean slices of the earlier record agree as well.

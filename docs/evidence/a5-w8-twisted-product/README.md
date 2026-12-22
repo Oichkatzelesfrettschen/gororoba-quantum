@@ -214,10 +214,9 @@ never give 16 (0 of 64). Conjugate-type pairs at (8, 8) give (16, 8, 8) for the 
 **Sum relation.** n_32 = n_16(z) + n_16(z') holds on 64 of 64 independent generic pairs, on the diagonal, conjugate,
 zero-times-generic and generic-times-zero generic classes, on 84 of 84 real zero-divisor diagonals and on 8 Gaussian-
 rational generic pairs, and on the proportional and same-class deep pairs (16 = 8 + 8); it fails on a deep factor met
-by a generic, zero or independent deep partner. As a statement about every pair with n_16 = 4 at both coordinates the
-relation is false: x = e_1 + i e_26 has z = e_1 - e_10, z' = e_1 + e_10 and n_32 = 12 (A5-227, refuted). It holds on an
-open dense set of pairs, and the exact rule is a sum over two bordered blocks (A5-767,
-[level doubling](../a5-level-doubling/README.md), section 1).
+by a generic, zero or independent deep partner. It holds on an open dense set of V(J) x V(J) (A5-227) and is no law for
+every pair with n_16 = 4: x = e_1 + i e_26 has z = e_1 - e_10, z' = e_1 + e_10 and n_32 = 12. The exact rule is a sum
+over two bordered blocks (A5-767, [level doubling](../a5-level-doubling/README.md), section 1).
 
 ## Cost
 

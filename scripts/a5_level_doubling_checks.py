@@ -126,7 +126,18 @@ def w8_pairs() -> dict[str, Any]:
             for k, n in sorted(total.items())
         ]
     witness = pair_item((PRIMES[0], (((1, 1), (10, 1)),), ((1, 1), (10, -1))))
-    out["witness"] = {"x": "e_1 + i e_26", "z": "e_1 - e_10", "z1": "e_1 + e_10", "n_32": next(iter(witness))[0]}
+    require(len(witness) == 1, "one reading at the witness")
+    n_32, n_z, n_z1, out_z, out_z1, formula = next(iter(witness))
+    out["witness"] = {
+        "x": "e_1 + i e_26",
+        "z": "e_1 - e_10",
+        "z1": "e_1 + e_10",
+        "n_32": n_32,
+        "n_16": [n_z, n_z1],
+        "z_outside_im_c_z1": out_z,
+        "z1_outside_im_c_z": out_z1,
+        "block_formula": formula,
+    }
     return out
 
 
@@ -234,9 +245,8 @@ def slice_at_sixteen() -> dict[str, Any]:
         full = x * exact[1] + y * exact[3] + t * exact[TIME]
         spans.append([int(columns.rank()), 16 - int(full.rank()), full * columns == fmpz_mat(16, len(support))])
     dets = [
-        int((x * exact[1] + y * exact[3] + t * exact[TIME]).det()) == (r2 + t * t) ** 4 * (r2 - t * t) ** 4
-        for x, y, t in product(range(-2, 3), repeat=3)
-        for r2 in (x * x + y * y,)
+        int((x * exact[1] + y * exact[3] + exact[TIME]).det()) == (x * x + y * y + 1) ** 4 * (x * x + y * y - 1) ** 4
+        for x, y in product(range(-8, 9), repeat=2)
     ]
     generators = [lefts[1], lefts[3], lefts[TIME]]
     algebra_basis = generated(generators)
@@ -295,16 +305,26 @@ def slice_at_sixteen() -> dict[str, Any]:
     }
 
 
+def common_support(matrices: dict[int, Any], space: tuple[int, ...], dimension: int) -> int:
+    """The number of basis indices on which every defect of the space is nonzero."""
+    supports = [{r for r in range(dimension) if any(matrices[a][r, c] != 0 for c in range(dimension))} for a in space]
+    return len(set.intersection(*supports))
+
+
 def adjoint_action(matrices: dict[int, Any], space: tuple[int, ...]) -> bool:
     """The three defects act on R^16 as two copies of the adjoint representation of so(3, 1) and a trivial part.
 
-    With R_1 = [K_2, K_3] and its rotations, C = K_1 R_1 + K_2 R_2 + K_3 R_3 vanishes on a vector module, a trivial one
-    included, and satisfies C^2 = -4 on the adjoint one.
+    With R_1 = [K_2, K_3] and its rotations, the Casimir operators are Q = sum K_a^2 - sum R_a^2 and C = sum K_a R_a.
+    On the irreducible (j, k) of the complexified algebra Q is 2 (j (j + 1) + k (k + 1)) and C^2 is
+    -(j (j + 1) - k (k + 1))^2, so Q = 4 and C^2 = -4 leave (1, 0) and (0, 1) alone. A real module holds both equally
+    often, and one of each is the complexified adjoint representation. The vector representation has Q = 3 and C = 0.
     """
     k = [matrices[a] for a in space]
     rotations = [k[1] * k[2] - k[2] * k[1], k[2] * k[0] - k[0] * k[2], k[0] * k[1] - k[1] * k[0]]
-    casimir = k[0] * rotations[0] + k[1] * rotations[1] + k[2] * rotations[2]
-    return int(casimir.rank()) == 12 and casimir * casimir * casimir == -4 * casimir
+    first = k[0] * k[0] + k[1] * k[1] + k[2] * k[2]
+    first -= rotations[0] * rotations[0] + rotations[1] * rotations[1] + rotations[2] * rotations[2]
+    second = k[0] * rotations[0] + k[1] * rotations[1] + k[2] * rotations[2]
+    return int(first.rank()) == 12 and first * first == 4 * first and second * second == -1 * first
 
 
 def star_criterion(dimension: int, sizes: tuple[int, ...]) -> dict[str, Any]:
@@ -320,7 +340,8 @@ def star_criterion(dimension: int, sizes: tuple[int, ...]) -> dict[str, Any]:
                 key = (boost.triple_failures(matrices, space)[1] == 0, boost.disjoint_stars(matrices, space))
                 counts[size, *key] += 1
                 if key[0] != key[1]:
-                    exceptions.append((half + k, space, dimension == 16 and adjoint_action(matrices, space)))
+                    adjoint = dimension == 16 and adjoint_action(matrices, space)
+                    exceptions.append((half + k, space, adjoint, common_support(matrices, space, dimension)))
     return {
         "dimension": dimension,
         "slices": [
@@ -328,7 +349,8 @@ def star_criterion(dimension: int, sizes: tuple[int, ...]) -> dict[str, Any]:
             for (size, relations, stars), n in sorted(counts.items())
         ],
         "exceptions": len(exceptions),
-        "exceptions_with_adjoint_action": sum(adjoint for _time, _space, adjoint in exceptions),
+        "exceptions_with_adjoint_action": sum(adjoint for _time, _space, adjoint, _common in exceptions),
+        "exceptions_common_support": sorted({common for _time, _space, _adjoint, common in exceptions}),
         "first_exception": [exceptions[0][0], list(exceptions[0][1])] if exceptions else None,
     }
 
