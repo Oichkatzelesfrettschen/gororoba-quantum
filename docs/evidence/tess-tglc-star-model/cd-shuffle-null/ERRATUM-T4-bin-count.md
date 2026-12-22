@@ -45,7 +45,7 @@ The two still differ in the time axis: the reversed pass evaluates its tracks at
 differ by at most 0.084 days at every bin but bin 94, which differs by 1.44 days. Over 840 trial tracks at each of two
 cores the integer shifts differ by at most one pixel outside bin 94, on about a quarter of the bins.
 
-[t4_bin_checks.py](t4_bin_checks.py) prints the support, mirror, time-axis and lag numbers of this record from the cube.
+[t4_bin_checks.py](t4_bin_checks.py) prints the support, mirror, time-axis and lag numbers of this record from the cube; the window-edge margin of 1.9e-7 days was read once and is not in the script.
 
 The reading of [RESULT-T4-full.md](RESULT-T4-full.md) says that unit 127 preserves lag. It preserves short lags only. It reverses bins
 0 to 127, so the orbit gap between bins 94 and 95 falls at another place in the label order: half of the pairs of
