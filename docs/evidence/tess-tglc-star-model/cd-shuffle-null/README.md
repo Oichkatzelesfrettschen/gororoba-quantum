@@ -30,8 +30,8 @@ Write L_p for the matrix with column q equal to e_p e_q, and P for restriction t
 The signed gather reads y_q = sign(p,q) x_(p XOR q). On column vectors it implements
 A = P L_p^T P^T = -P L_p P^T for nonzero p. Keep this orientation for one-sided maxima.
 A squared is minus the diagonal live-bin mask, while the unsigned weight permutation squares to
-the positive mask. Among the 255 admitted units at 189 bins, 63 retain 186 or 188 bins and
-192 retain 122 to 128. Full-table orthogonality alone cannot establish identical score laws after masking.
+the positive mask. Among the 255 admitted units at 189 bins, 63 retain 186 or 188 bins, 64
+retain 128 and 128 retain 122. Full-table orthogonality alone cannot establish identical score laws after masking.
 
 For static image B and a track sampling positions r_q, each live pair contributes
 sign(p,q) times [B(r_q) - B(r_(p XOR q))] to the unweighted signed sum. A four-bin track

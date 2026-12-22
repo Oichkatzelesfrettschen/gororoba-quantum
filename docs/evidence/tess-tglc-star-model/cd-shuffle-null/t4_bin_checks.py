@@ -1,0 +1,98 @@
+"""Numbers of ERRATUM-T4-bin-count.md that need the cube: lost images, the mirrored background, the time axis and the
+lags.
+
+Usage: t4_bin_checks.py BINNED STAGE2
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+UNITS = (9, 37, 83, 121)
+
+
+def partners(count, unit):
+    """Bins whose XOR partner exists, and that partner."""
+    q = np.arange(count)
+    keep = (q ^ unit) < count
+    return q[keep], (q ^ unit)[keep]
+
+
+def lags(times, supported, unit):
+    """Share of supported pairs whose label lag errs by more than 0.06 d, and share of short true lags that survive."""
+    label, source = partners(len(times), unit)
+    keep = supported[source]
+    label, source = label[keep], source[keep]
+    i, j = np.triu_indices(len(label), 1)
+    true = np.abs(times[source[i]] - times[source[j]])
+    error = np.abs(np.abs(times[label[i]] - times[label[j]]) - true)
+    return float((error > 0.06).mean()), float((error[true <= 0.5] <= 0.06).mean())
+
+
+def main():
+    sys.path.insert(0, str(HERE.parent))
+    import blind_search_ccd as ccd
+    import blind_search_s19 as s19
+    from astropy.io import fits
+
+    binned, stage2 = sys.argv[1:]
+    ccd.set_ccd("3")
+    for core in ((0, 1), (5, 2)):
+        cube, times = ccd._core_cube(binned, stage2, *core)
+        mirrored = times[0] + times[-1] - times[::-1]
+        forward, _ = ccd.stage3_background(cube, times, "V4")
+        backward, _ = ccd.stage3_background(cube[::-1].copy(), mirrored, "V4")
+        print(core, "background mirrors bit for bit:", np.array_equal(forward, backward[::-1], equal_nan=True))
+        supported = np.isfinite(forward).any(axis=(1, 2))
+    count = len(times)
+    print(count, "bins,", int(supported.sum()), "supported at core 5,2")
+    for unit in UNITS:
+        lost = int(supported.sum()) - int(supported[partners(count, unit)[1]].sum())
+        print(
+            f"unit {unit}: {count - len(partners(count, unit)[0])} bins without a partner, {lost} supported images lost"
+        )
+    wrong, short = lags(times, supported, 127)
+    print(
+        f"unit 127: {wrong:.3f} of the pairs err by over 0.06 d, {short:.3f} of the pairs within 0.5 d keep their lag"
+    )
+
+    apart = np.abs(times - mirrored)
+    odd = int(apart.argmax())
+    print(f"time axes: bin {odd} differs by {apart[odd]:.3f} d, every other bin by at most {np.sort(apart)[-2]:.3f} d")
+    record = json.loads((Path(binned) / "bins.json").read_text())
+    (c0, c1), (r0, r1) = record["columns"], record["rows"]
+    frame = ccd.frame_wcs(fits.Header.fromstring((Path(binned) / "wcs.txt").read_text()))
+    middle, span = 0.5 * (times[0] + times[-1]), float(times[-1] - times[0])
+    earth = s19.tess_positions(Path(stage2), ccd.SECTOR, np.array([middle]))[0]
+    for core in ((3, 3), (0, 0)):
+        cx0, cy0, sx0, sx1, sy0, sy1 = ccd.core_geometry(*core, c1 - c0 + 1, r1 - r0 + 1)
+        wcs = frame.slice((slice(sy0 + r0 - 1, sy1 + r0 - 1), slice(sx0 + c0 - 1, sx1 + c0 - 1)))
+        center = np.array([cx0 - sx0, cy0 - sy0]) + (ccd.CORE - 1) / 2
+        axis = ccd._unit(*wcs.all_pix2world(center[None], 0)[0])
+        shifts = []
+        for clock in (times, mirrored):
+            seen = s19.tess_positions(Path(stage2), ccd.SECTOR, clock)
+            shifts.append(
+                np.array(
+                    [
+                        np.rint(
+                            s19.track_pixels(wcs, ccd.apparent_radec(clock, seen, middle, earth, axis, d, v)) - center
+                        )
+                        for d in ccd.distance_grid()[::4]
+                        for v in ccd.velocity_grid(axis, d, span)[::7]
+                    ]
+                )
+            )
+        gap = np.abs(shifts[0] - shifts[1]).max(axis=2)
+        other = np.arange(count) != odd
+        print(
+            f"{core}: {len(gap)} tracks, shifts differ by at most {gap[:, other].max():.0f} px outside bin {odd}, "
+            f"on {(gap[:, other] > 0).mean():.3f} of the bins"
+        )
+
+
+if __name__ == "__main__":
+    main()

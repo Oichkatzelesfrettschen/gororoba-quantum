@@ -144,6 +144,7 @@ class CdShuffle(unittest.TestCase):
         self.assertEqual(result["per_unit"], {9: 1, 37: 1, 83: 0, 121: 0})
         tied = t4_full_analyze.summarize(ref, scores | {(cores[0], 9): 0.0})
         self.assertEqual((tied["ties"], tied["histogram"]), (1, [0, 1, 55, 0, 0]))
+        self.assertEqual(tied["per_unit"][9], 55 / 56)
         scores.pop((cores[-1], 121))
         with self.assertRaises(KeyError):
             t4_full_analyze.summarize(ref, scores)
