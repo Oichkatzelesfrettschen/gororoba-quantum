@@ -87,9 +87,9 @@ def complex_family() -> str:
     """The nonzero eigenvalues of d_b^H d_b for b = (k + exp(i t) k')/sqrt 2 and every orthogonal pair k, k' in K of
     squared length 2: the roots of x^2 - (6 +- 2 u s) x + 8 (1 - s^2), with s = sin t and u = w03 - w12.
 
-    w is the bivector k ^ k' / 2 in the basis KERNEL. By real_family d_b^H d_b = M + i s N(w), with N(w) skew and linear
-    in w. The characteristic polynomial on the support of M is reduced modulo |w|^2 = 1 and the Pluecker relation, which
-    are the equations of the orthonormal pairs.
+    w_ij = a_i a'_j - a_j a'_i for the coordinates a, a' of k, k' in the basis KERNEL. By real_family
+    d_b^H d_b = M + i s N(w), with N(w) skew and linear in w. The characteristic polynomial on the support of M is
+    reduced modulo |w|^2 = 1 and the Pluecker relation, which are the equations of the orthonormal pairs.
     """
     ds = differentials()
     m = ds[0].T * ds[0]

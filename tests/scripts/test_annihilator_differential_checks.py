@@ -38,6 +38,19 @@ def test_mixed_anticommutator_formula() -> None:
         raise AssertionError("cases")
 
 
+def test_the_opposite_sign_of_the_first_component_fails() -> None:
+    lx, ly = checks.left({1: 1}), checks.left({8 + 2: 1})
+    both = lx * ly + ly * lx
+    x, y = checks.vector(8, {1: 1}), checks.vector(8, {2: 1})
+    failures = 0
+    for k in range(8):
+        d = checks.vector(8, {k: 1 if k == 0 else -1})
+        negated = [-t for t in checks.associator(x, d, y)]
+        failures += list(both[:, 8 + k]) != negated + [0] * 8
+    if failures == 0:
+        raise AssertionError("the stated sign also holds")
+
+
 def test_transport_by_g2() -> None:
     if checks.transport()["structures moved"] != 3:
         raise AssertionError("complex structures")

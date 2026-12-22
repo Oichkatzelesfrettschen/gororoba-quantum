@@ -14,9 +14,11 @@ Pull request 1355, branch `archive/annihilator-differential`, tier T2. Two reade
 
 1. agy 1 and Savant 3, the spectrum 3 +- sqrt(1 + 8 s^2) belongs to some orthogonal pairs only; for the first and fourth basis vectors it is 4(1 +- s), 2(1 +- s): valid. The script now proves the law for every orthonormal pair, x^2 - (6 +- 2 u s) x + 8 (1 - s^2) with u = w03 - w12, by reduction modulo the norm and Pluecker relations. Both readers' pairs are the cases u = 0 and u = 1, and a test separates them.
 2. agy 2 and Savant 4, the Laplacian is computed at one b: fixed in the text. The real family carries it to every real b of the same length, since d_b has square 0 and d_b^T d_b and d_b d_b^T share their nonzero eigenvalues; the image is K for each b.
-3. Savant 1, the anticommutator check compares 16 entries with 8: refuted. The two associators are lists of 8 and their sum is a list of 16; the check runs over 784 cases, and a wrong sign fails.
+3. Savant 1, the anticommutator check compares 16 entries with 8: refuted. The two associators are lists of 8 and their sum is a list of 16; the check runs over 784 cases, and a test shows that the opposite sign fails.
 4. agy and Savant 2, the 72 cells of the overflow tables and the isotropy of K are recorded: fixed, both are cited.
+
+5. The Advisor: the coordinates w_ij carried a factor 1/2 that the test did not use: fixed. The selection of the batch and its exploratory status were not stated: fixed.
 
 ## Measured
 
-The script exits 0 in 3 s. Seven tests pass. ruff and mypy: clean.
+The script exits 0 in 3 s. Eight tests pass. ruff and mypy: clean.
