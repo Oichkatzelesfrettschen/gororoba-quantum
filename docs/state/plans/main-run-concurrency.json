@@ -12,7 +12,7 @@
   "next_action": "Give each push to main its own concurrency group, then read whether every main run ends success or failure.",
   "reconciliation": {
     "status": "unresolved",
-    "note": "The prediction fails: on 2026-12-21 three pushes to main within one minute (c0079a5b, 1504d57f, 4bba915c) ended cancelled before any job started. One group per ref holds one pending run, so a newer push replaces the pending one even though cancel-in-progress is false."
+    "note": "The prediction fails: on 2026-12-21 three pushes to main within one minute (c0079a54, 1504d574, 4bba9155) have run conclusion cancelled and zero jobs in the GitHub Actions run list. One group per ref holds one pending run, so a newer push replaces the pending one even though cancel-in-progress is false."
   },
   "steps": [
     {

@@ -43,8 +43,8 @@
       "receipts": [
         {
           "result": "The case states the predicted K after noise, 0.2595 against 0.1236, and the separation it needs, z at least 3 on each block in every batch. The analysis reads the class order at z 105 to 114 on both blocks in both batches (claim qi-tuna17-walsh-exemplar-classes).",
-          "observed_at": "2026-12-22T05:49:58.807100+00:00",
-          "revision": "72e22e94144118b7cc87b302b695f7d6acb8d2f3",
+          "observed_at": "2026-12-22T05:54:35.426506+00:00",
+          "revision": "f9423711708ff4c769997bafe8dac5f56f530607",
           "evidence": [
             {
               "ref": "docs/notes/quantum_inspire/tuna17-walsh-exemplars.md",
@@ -63,8 +63,8 @@
   "receipts": [
     {
       "result": "The case states the predicted K after noise, 0.2595 against 0.1236, and the separation it needs, z at least 3 on each block in every batch. The analysis reads the class order at z 105 to 114 on both blocks in both batches (claim qi-tuna17-walsh-exemplar-classes).",
-      "observed_at": "2026-12-22T05:49:58.807100+00:00",
-      "revision": "72e22e94144118b7cc87b302b695f7d6acb8d2f3",
+      "observed_at": "2026-12-22T05:54:35.426506+00:00",
+      "revision": "f9423711708ff4c769997bafe8dac5f56f530607",
       "evidence": [
         {
           "ref": "docs/notes/quantum_inspire/tuna17-walsh-exemplars.md",
