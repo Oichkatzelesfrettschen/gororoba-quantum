@@ -2,7 +2,7 @@
 
 The T1 to T4 records take 140 as the bin count of the searched cube. The cube holds 189. PREDICTION-T1-T3.md read 140
 from the bins column of [stamps.tsv](../blind-s19-ccd3/V4/shape/stamps.tsv), which counts the bins of each stamp: 304
-of its 322 rows read 189 and 2 read 140. Later records carried the number forward. The dated records keep their text.
+of its 322 rows read 189, 2 read 140 and the other 16 read 88 to 164. Later records carried the number forward. The dated records keep their text.
 
 Evidence: the cube's bin record and mosaic hold 189 bins (1,124 accepted frames), and a rerun of unit 37 unsigned at
 core 5,2 on that cube reproduces the retained peak table in core, rank, statistic and value on every row. The pilot and

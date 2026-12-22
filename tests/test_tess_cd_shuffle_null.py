@@ -153,6 +153,12 @@ class CdShuffle(unittest.TestCase):
         for rows in ([], [row, row], [dict(row, value="nan")], [dict(row, value="inf")]):
             with self.assertRaises(SystemExit):
                 t4_full_analyze.top(rows, (0, 1))
+        decoys = [
+            dict(row, rank="2", value="9"),
+            dict(row, statistic="plain", value="8"),
+            dict(row, core="1,0", value="7"),
+        ]
+        self.assertEqual(t4_full_analyze.top([*decoys, row], (0, 1)), 2.0)
 
     def test_full_design_bands_and_adjacency(self) -> None:
         cores, units = t4_full_analyze.CORES, t4_full_analyze.UNITS
