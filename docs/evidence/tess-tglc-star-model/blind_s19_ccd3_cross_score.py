@@ -1349,9 +1349,10 @@ def null_pass(world, family, scorers, offsets, log=print, limit=None, data_dir=N
     leave-one-out over the R + 1. Returns per-realization maxima of J, of S59 over sector-59-only members and of S73
     over
     sector-73-only members (with their (slab, row), and S59 and S73 at the J maximum), the data's own maxima, and the
-    data's per-member (J, S59, S73) saved per slab under data_dir. SHARD (i, n) scores the chunks whose running index is
-    i modulo n; the maxima of the n shards merge by maximum (null_merge_cmd), since each realization's maximum is a
-    maximum over members and the leave-one-out columns of a member depend on that member alone."""
+    data's per-member (J, S59, S73) saved per slab under data_dir. The null exclusion runs on the CPU in every
+    command, so shards on different devices draw identical offsets. SHARD (i, n) scores the chunks whose running
+    index is i modulo n; the maxima of the n shards merge by maximum (null_merge_cmd), since each realization's
+    maximum is a maximum over members and the leave-one-out columns of a member depend on that member alone."""
     R = len(offsets)
     index, shards = shard
     shifts59 = [tuple(o[:2]) for o in offsets] + [(0, 0)]
@@ -1437,7 +1438,7 @@ def null_timing_cmd(root: Path, famdir: Path, ref: str):
     value, _, tag = parse_seed(ref)
     family, space, world, device = prepare(root, famdir)
     scorers = build_scorers(world, device, log=lambda *a: None)
-    excl = Exclusion(world, family, device)
+    excl = Exclusion(world, family, None)
     offsets, rejected = draw_offsets(space, 1, np.random.default_rng(value), excl.carries)
     (o,) = offsets
     sync = (lambda: __import__("torch").cuda.synchronize()) if device else (lambda: None)
@@ -1489,7 +1490,7 @@ def null_cmd(root: Path, famdir: Path, ref: str, count: int = 1000, log=print, s
     started = time.time()
     family, space, world, device = prepare(root, famdir)
     scorers = build_scorers(world, device, log=log)
-    excl = Exclusion(world, family, device)
+    excl = Exclusion(world, family, None)
     offsets, rejected = draw_offsets(space, count, np.random.default_rng(value), excl.carries)
     out = null_directory(famdir, tag)
     out.mkdir(exist_ok=True)
@@ -1523,13 +1524,15 @@ def null_merge_cmd(famdir: Path, ref: str, shards: int):
     seed and offsets; each realization keeps the largest maximum of its shards with that shard's location and
     sector scores, and the data maxima merge the same way."""
     _, spelled, tag = parse_seed(ref)
+    if shards < 1:
+        raise SystemExit("--shards is at least 1")
     out = null_directory(famdir, tag)
     parts = [shard_suffix((i, shards)) for i in range(shards)]
     metas = [json.loads((out / f"meta{p}.json").read_text()) for p in parts]
     offsets = [np.load(out / f"offsets{p}.npy") for p in parts]
     if any(m["seed"] != spelled for m in metas) or any(not np.array_equal(o, offsets[0]) for o in offsets):
         raise SystemExit("shards disagree on the seed or the offsets")
-    if sorted(m["shard"][0] for m in metas) != list(range(shards)):
+    if sorted(m["shard"][0] for m in metas) != list(range(shards)) or any(m["shard"][1] != shards for m in metas):
         raise SystemExit("shard indices are not 0 to SHARDS - 1")
     zs = [np.load(out / f"maxima{p}.npz") for p in parts]
     merged: dict[str, np.ndarray] = {}
