@@ -1,5 +1,7 @@
 # Result: full T4 on the 56 fresh cores (scored 2026-12-22T16:22Z)
 
+The cube holds 189 time bins; the 140 and the dropped-bin counts below are corrected in [ERRATUM-T4-bin-count.md](ERRATUM-T4-bin-count.md). The scores, means and verdicts do not use that number.
+
 Records, all committed before any t4-full score was read: [AMENDMENT-T4-full.md](AMENDMENT-T4-full.md) (design and bands), [ERRATUM-T4-full.md](ERRATUM-T4-full.md) (pilot sd), [PREDICTION-T4-full-2adic.md](PREDICTION-T4-full-2adic.md) (mechanism). Script: [t4_full_analyze.py](t4_full_analyze.py). Runs: 448 (56 off-diagonal cores of CCD 3 V4, units 9, 37, 83 and 121, unsigned cdP and signed cdsP); core rows 0 to 3 on the RTX 4070 Ti, rows 4 to 7 on the RTX 4090; both halves exited 0. Reference: the rank-1 snr of each core in [peaks-reverse.tsv.gz](../blind-s19-ccd3/V4/peaks-reverse.tsv.gz).
 
 | Family | Mean of k_c / 4 | Distance from 0.5 | Verdict | k_c histogram, 0 to 4 | Fraction below R_c per unit (9, 37, 83, 121) | Adjacent-core k_c correlation |

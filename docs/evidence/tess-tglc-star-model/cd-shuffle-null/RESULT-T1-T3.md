@@ -1,5 +1,7 @@
 # Result: T1 and T3 (prediction: PREDICTION-T1-T3.md, same directory)
 
+The searched cube holds 189 time bins, where the T3 leakage is also exactly 0 ([erratum](ERRATUM-T4-bin-count.md)).
+
 T1 (exact, cd_core.cd_sign, k = 1 to 8): M_k M_k^T = 2^k I at every level; every row p != 0 sums to 0. Prediction holds. Sylvester by row and column signings alone: true at k = 1, false from k = 2 (a test of signings only; equivalence with permutations is not settled by it, and order 4 has one Hadamard class).
 
 T3: leakage of a constant source is exactly 0 for every unit p != 0, for 140 bins inside 256 and for 128 bins. Prediction (median below 0.10) holds; the deviation, exact zero, is the finding.

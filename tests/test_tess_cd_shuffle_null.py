@@ -27,8 +27,8 @@ class CdShuffle(unittest.TestCase):
             self.assertGreaterEqual(len(live), 128)
 
     def test_pairs_carry_opposite_signs(self) -> None:
-        for n in (128, 140):
-            for p in range(1, 128):
+        for n, units in ((128, 128), (140, 128), (189, 256)):
+            for p in range(1, units):
                 source, sign = ccd.cd_shuffle(n, p, signed=True)
                 live = np.nonzero(source >= 0)[0]
                 self.assertTrue(np.all(sign[live] == -sign[source[live]]), (n, p))
@@ -89,6 +89,11 @@ class CdShuffle(unittest.TestCase):
     def test_retained_support_distribution(self) -> None:
         from collections import Counter
 
+        # The searched cube holds 189 bins; the dated T4 records state 140.
+        counts = Counter(int((ccd.cd_shuffle(189, p, False)[0] >= 0).sum()) for p in range(1, 256))
+        self.assertEqual(counts, {188: 3, 186: 60, 128: 64, 122: 128})
+        lost = [189 - int((ccd.cd_shuffle(189, p, False)[0] >= 0).sum()) for p in t4_full_analyze.UNITS]
+        self.assertEqual(lost, [3, 3, 61, 61])
         counts = Counter(int((ccd.cd_shuffle(140, p, False)[0] >= 0).sum()) for p in range(1, 128))
         self.assertEqual(counts, {140: 3, 136: 12, 128: 112})
 
@@ -98,6 +103,7 @@ class CdShuffle(unittest.TestCase):
         from cd_core import cd_sign
 
         q = np.arange(256)
+        self.assertEqual([i for i in range(1, 256) if np.all((q[:189] ^ i) < 189)], [])
         labels = [i for i in range(1, 256) if np.all((q[:140] ^ i) < 140)]
         self.assertEqual(labels, [1, 2, 3])
         for i, j in combinations(labels, 2):
@@ -190,28 +196,38 @@ class CdShuffle(unittest.TestCase):
         import tempfile
         from unittest import mock
 
-        def rows(cores, value):
-            return "core\tstatistic\trank\tvalue\n" + "".join(f"{i},{j}\tsnr\t1\t{value}\n" for i, j in cores)
+        def rows(values):
+            return "core\tstatistic\trank\tvalue\n" + "".join(f"{i},{j}\tsnr\t1\t{v}\n" for (i, j), v in values.items())
 
         cores = t4_full_analyze.CORES
         with tempfile.TemporaryDirectory() as name:
             stage2, evidence = Path(name, "stage2"), Path(name, "evidence")
             evidence.mkdir()
             with gzip.open(evidence / "peaks-reverse.tsv.gz", "wt") as h:
-                h.write(rows(cores, 6.0))
-            for family, value in (("cd", 5.0), ("cds", 7.0)):
-                for u in t4_full_analyze.UNITS:
+                h.write(rows({c: 100.0 + n for n, c in enumerate(cores)}))
+            # Core n scores below its own reference under unit m when bit m of n is set (cd) or clear (cds).
+            for family, bit in (("cd", 1), ("cds", 0)):
+                for m, u in enumerate(t4_full_analyze.UNITS):
                     folder = stage2 / f"search3-V4-{family}{u}"
                     folder.mkdir(parents=True)
-                    for c in cores:
-                        (folder / f"core-{c[0]}-{c[1]}.tsv").write_text(rows([c], value))
+                    for n, c in enumerate(cores):
+                        value = 100.0 + n + (-0.5 if n >> m & 1 == bit else 0.5)
+                        (folder / f"core-{c[0]}-{c[1]}.tsv").write_text(rows({c: value}))
+            expected = {u: sum(n >> m & 1 for n in range(56)) for m, u in enumerate(t4_full_analyze.UNITS)}
             argv = ["t4_full_analyze.py", str(stage2), str(evidence)]
             with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
                 out = t4_full_analyze.main()
-                self.assertEqual((out["cd"]["mean"], out["cds"]["mean"]), (1.0, 0.0))
-                (stage2 / "search3-V4-cds121" / "core-7-6.tsv").unlink()
-                with self.assertRaises(FileNotFoundError):
-                    t4_full_analyze.main()
+                self.assertEqual(out["cd"]["per_unit"], {u: k / 56 for u, k in expected.items()})
+                self.assertEqual(out["cds"]["per_unit"], {u: 1 - k / 56 for u, k in expected.items()})
+                ranks = [n.bit_count() for n in (i % 16 for i in range(56))]
+                self.assertEqual(out["cd"]["histogram"], [ranks.count(k) for k in range(5)])
+                for missing in ("search3-V4-cd37/core-3-4.tsv", "search3-V4-cds121/core-7-6.tsv"):
+                    path = stage2 / missing
+                    held = path.read_text()
+                    path.unlink()
+                    with self.assertRaises(FileNotFoundError):
+                        t4_full_analyze.main()
+                    path.write_text(held)
 
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))

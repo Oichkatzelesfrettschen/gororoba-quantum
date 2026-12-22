@@ -19,10 +19,10 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
   so cd_sign(p, q) = -cd_sign(p, p XOR q): each pair of bins
   {q, p XOR q} carries opposite signs, and equal residuals sampled at the same pixel cancel pairwise. This uses skew symmetry alone.
 - The sign matrix is Hadamard at every level from 2 to 256 (T1), so distinct rows are orthogonal. Only nonidentity rows are balanced against the all-ones row.
-- At 140 bins only units p < 128 keep at least half the bins (128 or more); cd_shuffle refuses the rest. One family that
-  proves exchangeable supplies 127 realizations, 8,128 null core maxima per CCD-level test: 1/128 per test and 0.0625
-  over 8 tests, short of the 0.05 budget; both families together reach 0.031 only if they are also exchangeable with
-  each other.
+- The cube holds 189 bins, where every unit from 1 to 255 keeps at least 122 and cd_shuffle admits all of them. The dated records
+  state 140 bins and 127 units ([erratum](ERRATUM-T4-bin-count.md)). One family that proves exchangeable would supply
+  255 realizations, 16,320 null core maxima per CCD-level test: 1/256 per test and 0.03125 over 8 tests. The full T4
+  run rejects exchangeability for both families, so neither supplies them.
 
 ## What survives the observation map
 
@@ -30,8 +30,8 @@ Write L_p for the matrix with column q equal to e_p e_q, and P for restriction t
 The signed gather reads y_q = sign(p,q) x_(p XOR q). On column vectors it implements
 A = P L_p^T P^T = -P L_p P^T for nonzero p. Keep this orientation for one-sided maxima.
 A squared is minus the diagonal live-bin mask, while the unsigned weight permutation squares to
-the positive mask. Among the 127 admitted units at 140 bins, 3 retain 140 bins, 12 retain 136 and
-112 retain 128. Full-table orthogonality alone cannot establish identical score laws after masking.
+the positive mask. Among the 255 admitted units at 189 bins, 63 retain 186 or 188 bins and
+192 retain 122 to 128. Full-table orthogonality alone cannot establish identical score laws after masking.
 
 For static image B and a track sampling positions r_q, each live pair contributes
 sign(p,q) times [B(r_q) - B(r_(p XOR q))] to the unweighted signed sum. A four-bin track
@@ -54,9 +54,10 @@ unit column norms after restriction require both labels to preserve the observed
 For n bins let h be the largest power of two dividing n. XOR labels below h permute each
 aligned block of h indices. The subgroup of all prefix-preserving labels acts freely, so its
 order divides n and is a power of two, at most h. The exhibited h labels exhaust it.
-At n = 140 this leaves 1, 2, 3 after excluding zero. All three unordered pairs anticommute
-on the full 256 coordinates and hence restrict to isometries. This reduces 2,499 full-space
-supports to exactly three for this fixed normalization and prefix. It says nothing about
+At n = 189, an odd count, only zero remains, so none of the 2,499 full-space supports
+restricts to an isometry on the searched cube. At n = 140, the count the dated records state, 1, 2 and 3
+remain; all three unordered pairs anticommute on the full 256 coordinates and hence restrict to isometries.
+Both counts hold for this fixed normalization and prefix. It says nothing about
 renormalized masks, noise invariance or exchangeability.
 
 T4 measures a necessary mean under tie-free joint exchangeability. With four shuffles, the count K
@@ -79,15 +80,17 @@ since units on opposite sides of the reference can average to 0.5.
 It retains strict comparisons even on ties, reports ties separately and labels
 the registered band without asserting validity. The descriptive correlation counts each
 horizontally or vertically adjacent pair of retained cores once and is undefined for constant ranks.
-Both families fail the registered band ([full result](RESULT-T4-full.md)), so exchangeability with the
-reversed pass is rejected and the limit on a "holds" verdict does not enter that result.
+Both families fail the registered band ([full result](RESULT-T4-full.md)), so the registered rule rejects
+exchangeability with the reversed pass, and the limit on a "holds" verdict does not enter that result. The rule's
+sd of 0.047 assumes independent cores. Exchangeability within each core does not supply that independence, and full
+dependence across cores would give 0.354.
 
 ## Records
 
 | Test | Record | State |
 |---|---|---|
-| T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md), [script](t1_t3_sign_table.py) | T1 holds; T3 leakage exactly 0 (mechanism above) |
-| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py), [full-set amendment](AMENDMENT-T4-full.md), [its reading](AMENDMENT-T4-full-reading.md), [erratum](ERRATUM-T4-full.md), [2-adic prediction](PREDICTION-T4-full-2adic.md), [full result](RESULT-T4-full.md), [full script](t4_full_analyze.py) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive. The 8 diagonal cores cannot decide exchangeability (sd 0.125 under independent tie-free exchangeable cores); full set on the 56 off-diagonal cores: unsigned 0.714 and signed 0.723, both fail high (+4.5 and +4.7 sd), with core rows 4 to 7 above rows 0 to 3 by 0.8 sd (cd) and 2.3 sd (cds) in an exploratory split ([cross-card control](CONTROL-T4-cross-card.md)); the 2-adic prediction holds; neither family serves as a larger null |
+| T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md), [bin-count erratum](ERRATUM-T4-bin-count.md), [script](t1_t3_sign_table.py) | T1 holds; T3 leakage exactly 0 (mechanism above) |
+| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py), [full-set amendment](AMENDMENT-T4-full.md), [its reading](AMENDMENT-T4-full-reading.md), [erratum](ERRATUM-T4-full.md), [2-adic prediction](PREDICTION-T4-full-2adic.md), [full result](RESULT-T4-full.md), [bin-count erratum](ERRATUM-T4-bin-count.md), [full script](t4_full_analyze.py) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive. The 8 diagonal cores cannot decide exchangeability (sd 0.125 under independent tie-free exchangeable cores); full set on the 56 off-diagonal cores: unsigned 0.714 and signed 0.723, both fail high (+4.5 and +4.7 sd), with core rows 4 to 7 above rows 0 to 3 by 0.8 sd (cd) and 2.3 sd (cds) in an exploratory split ([cross-card control](CONTROL-T4-cross-card.md)); the 2-adic prediction holds; neither family serves as a larger null |
 | T6 two-term realizations at every level, dims 8 to 512, and partner sums against Levratti ZD(n) (exact) | [prediction](PREDICTION-T6.md), [result](RESULT-T6.md), [dim 512 and Levratti](RESULT-T6b-T6c.md), [scripts](t6_levels.py), [partners](t6c_partners.py), [per pair](t6d_perpair.py) | holds: C != 0 exactly on the two-term zero divisors; Z(N) = 2 Z(N-1) + (2^(N-1)-1)(2^(N-1)-2) for N = 4 to 9 (finite checks; the recursion, the palindrome and nullity = d/2 are gororoba-math theorems, mapped in [the proof map](RESULT-T6e-proof-map.md)); per pair at dims 16 to 128, nullity of L_x = partner count = d/2, and the partner sums equal ZD(4) to ZD(7) |
 | T7 associator count (theorem) | [prediction](PREDICTION-T7-associator.md), [control amendment](AMENDMENT-T7-control.md), [result](RESULT-T7-associator-theorem.md), [closed form](RESULT-T6f-closed-form-and-associator.md), [script](t7_associator.py) | proved: #{x : (e_a e_x) e_b = e_a (e_x e_b)} = 4 + d(a, b) is gororoba-math `card_associates`; the M = 16 to 1024 runs (0 mismatches; flip35 and QRNG-seeded random-table controls 29 and 191) replay it on the cd_core table; the count does not identify the sign convention, since a transposed or basis-twisted table (`--twist`) also gives 0 mismatches |
 | T5 two-term realizations against the zero-divisor corpus (exact) | [prediction](PREDICTION-T5.md), [result](RESULT-T5.md), [script](t5_two_term.py) | holds: the 42 zero-divisor pairs fail, the 63 others are orthogonal |
@@ -114,7 +117,7 @@ a test using the contrast of the two directional variances, retaining
 the sign and the pair labels. Use the actual masked covariance B Σ B^T
 when restricting the prefix or fitting a nonwhite background.
 
-For Gaussian inputs a pair of identical outputs has probability 1/2 of a
+For centered Gaussian inputs a pair of identical outputs has probability 1/2 of a
 positive maximum. Independent standard normals give 3/4 and a perfectly
 anticorrelated pair gives 1. Both singular cases have the same eigenvalues.
 The direction of a shift in track maxima requires the track geometry,
