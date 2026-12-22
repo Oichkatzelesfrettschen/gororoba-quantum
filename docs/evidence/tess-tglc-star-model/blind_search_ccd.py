@@ -1369,8 +1369,8 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
         statistics = (("snr", "trial_r", "robust"), *statistics)
     for statistic, key, other in statistics:
         values = maps[statistic]
-        peaks = local_peaks(values, np.isfinite(values))
-        for rank, (value, x, y) in enumerate(peaks[:PEAKS_PER_CORE], start=1):
+        peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
+        for rank, (value, x, y) in enumerate(peaks, start=1):
             delta, v, _ = trials[int(maps[key][y, x])]
             o1, o2, s1 = (
                 (orbits[0, y, x], orbits[1, y, x], maps["share_r"][y, x])
@@ -1390,7 +1390,8 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
         shell_lines = [lines[0].rstrip("\n") + "\tshell\n"]
         for shell in range(SHELLS):
             values = (maps["shell_robust"][shell] - null_mean) / null_scale
-            for rank, (value, x, y) in enumerate(local_peaks(values, np.isfinite(values))[:PEAKS_PER_CORE], start=1):
+            peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
+            for rank, (value, x, y) in enumerate(peaks, start=1):
                 delta, v, _ = trials[int(maps["shell_trial"][shell][y, x])]
                 shell_lines.append(
                     f"{i},{j}\t{rank}\tsnr\t{value:.4f}\t{x + cx0 + c0}\t{y + cy0 + r0}\t{delta:.3f}\t"

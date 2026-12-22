@@ -198,14 +198,19 @@ def velocity_grid(n0: np.ndarray, delta_au: float, span_days: float, pixel_arcse
     return step * (k[keep, None] * east[None, :] + m[keep, None] * north[None, :])
 
 
-def local_peaks(values: np.ndarray, valid: np.ndarray, merge_px: float = 3.0) -> list[tuple[float, int, int]]:
-    """Local maxima (3 x 3) of values inside valid, strongest first, each at least merge_px from a stronger one."""
+def local_peaks(
+    values: np.ndarray, valid: np.ndarray, merge_px: float = 3.0, limit: int | None = None
+) -> list[tuple[float, int, int]]:
+    """Local maxima (3 x 3) of values inside valid, strongest first, each at least merge_px from a stronger one; with
+    limit, the first limit of them (the scan stops there, and each kept peak is the one an unlimited scan keeps)."""
     field = np.where(valid & np.isfinite(values), values, -np.inf)
     is_peak = (field == maximum_filter(field, size=3, mode="constant", cval=-np.inf)) & np.isfinite(field)
     ys, xs = np.nonzero(is_peak)
     order = np.argsort(-field[ys, xs], kind="stable")
     kept: list[tuple[float, int, int]] = []
     for idx in order:
+        if limit is not None and len(kept) >= limit:
+            break
         y, x = int(ys[idx]), int(xs[idx])
         if all((x - kx) ** 2 + (y - ky) ** 2 > merge_px * merge_px for _, kx, ky in kept):
             kept.append((float(field[y, x]), x, y))

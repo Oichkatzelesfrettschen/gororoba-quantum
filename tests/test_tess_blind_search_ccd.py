@@ -315,5 +315,19 @@ class ColumnMedianTests(unittest.TestCase):
         np.testing.assert_array_equal(out[keep], expected[keep])
 
 
+class LocalPeaksLimitTests(unittest.TestCase):
+    def test_limit_keeps_the_first_peaks_an_unlimited_scan_keeps(self) -> None:
+        from tess.blind_search import local_peaks
+
+        rng = np.random.default_rng(b.NOISE_SEED)
+        values = rng.normal(0.0, 1.0, (48, 52))
+        valid = rng.random(values.shape) > 0.1
+        everything = local_peaks(values, valid)
+        self.assertGreater(len(everything), 60)
+        self.assertEqual(local_peaks(values, valid, limit=None), everything)
+        for limit in (1, 7, 60, len(everything), len(everything) + 5):
+            self.assertEqual(local_peaks(values, valid, limit=limit), everything[:limit])
+
+
 if __name__ == "__main__":
     unittest.main()
