@@ -309,8 +309,8 @@ lives; read it before writing one.
 
 ## Code Review Rules
 
-The hosted Codex review reads this section. Its subject is what a change claims and computes; the rules above cover
-placement, links and parallel loops.
+The hosted Codex review reads this section beside the rules above, which all still apply. It adds what to look for in the
+claims and the computations of a change.
 
 ### Statements and their evidence
 
@@ -320,9 +320,11 @@ placement, links and parallel loops.
 
 ### Checks that can fail
 
-- For each new test, control or falsifier, find a wrong result that it would accept. Report a comparison of a record with its
-  own producer that states no value, a threshold that the data cannot reach and a control that holds for another reason than
-  the one given. Safe path: a stated value, a mutant that fails or a second route to the number.
+- For each new test, control or falsifier, find a wrong result that it would accept. Report a result whose one check is a
+  recomputation by the code that wrote it, a threshold that the data cannot reach and a control that holds for another reason
+  than the one given. Safe path: a value derived apart from that code, a mutant that fails or a second route to the number. A
+  replay gate of `ci/gates.json` guards the bytes of a record and is no such report, and a hardware probe keeps its own
+  mutation test ("Grounding and algebra").
 
 ### Inputs that were never read
 
