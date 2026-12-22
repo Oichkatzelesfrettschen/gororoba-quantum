@@ -25,12 +25,14 @@ def main() -> None:
     nonzero = {(i, j) for i, j in pairs if np.any(Ls[i] @ Ls[j].T + Ls[j] @ Ls[i].T)}
     print("corpus rows", len(corpus), "pairs", len(pairs), "C != 0:", len(nonzero), "pairs in corpus:", len(in_zd))
     print("C != 0, not in corpus:", sorted(nonzero - in_zd), "| in corpus, C == 0:", sorted(in_zd - nonzero))
-    for t in (1, -1):
-        bad = [(i, j) for i, j in pairs if (i, j) in nonzero]
-        i, j = bad[0] if bad else (1, 2)
-        A = (Ls[i] + t * Ls[j]) / np.sqrt(2)
-        ev = np.linalg.eigvalsh(A @ A.T)
-        print(f"t={t} example {(i, j)}: eigenvalues of A A^T {sorted(set(np.round(ev, 6)))}")
+    spectra = {True: set(), False: set()}
+    for i, j in pairs:
+        for t in (1, -1):
+            a = (Ls[i] + t * Ls[j]) / np.sqrt(2)
+            ev = tuple(sorted(set(np.round(np.linalg.eigvalsh(a @ a.T), 6).tolist())))
+            spectra[(i, j) in nonzero].add(ev)
+    print("A A^T eigenvalue sets, zero-divisor pairs (both t):", sorted(spectra[True]))
+    print("A A^T eigenvalue sets, other pairs (both t):", sorted(spectra[False]))
     low = sorted(nonzero)
     print("pairs with C != 0 by i XOR j:", sorted({i ^ j for i, j in low}))
     print("pairs with C == 0 by i XOR j:", sorted({i ^ j for i, j in set(pairs) - nonzero}))

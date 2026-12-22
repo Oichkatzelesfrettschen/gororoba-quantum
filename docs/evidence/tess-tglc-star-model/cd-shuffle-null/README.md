@@ -1,8 +1,9 @@
 # Cayley-Dickson shuffle null for the shift-and-stack search
 
-The search sets each threshold at the largest of 64 null core maxima, so a CCD-level test is crossed by chance with
-probability 64/(64 + M) = 0.5; a program-wide chance of 0.05 over 8 tests needs M of about 10,200 null core maxima per
-test. The reversed pass supplies one realization. This directory tests a family of realizations built from the
+A CCD-level test compares the largest of the 64 forward core maxima with the largest of M null core maxima. When
+all 64 + M maxima are exchangeable, the forward maximum is the largest with chance 64/(64 + M): 0.5 at M = 64, the
+reversed pass alone. A program-wide chance of 0.05 over 8 tests sets 64/(64 + M) = 0.05/8, so M = 10,176 null core
+maxima per test. The reversed pass supplies one realization. This directory tests a family of realizations built from the
 Cayley-Dickson sign table: left multiplication by a basis unit, read as an operation on time bins.
 
 ## Mechanism
@@ -10,8 +11,8 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
 - Left multiplication by e_p maps component q to index p XOR q with sign cd_sign(2^k, p, q)
   ([cd_core.py](../../../../gororoba_quantum/cd_core.py)). The mode cdP of
   [blind_search_ccd.py](../blind_search_ccd.py) search3 gives bin q the score images of bin p XOR q; cdsP also
-  multiplies them by the sign. The shuffle acts after the background, on (u, f, w), so the background of each bin
-  stays the forward one.
+  multiplies them by the sign. The shuffle acts after the background, on (u, f, w): the background estimate is the
+  forward one, and bin q carries the background-subtracted images of bin p XOR q.
 - For 2^k bins, time reversal t -> 2^k - 1 - t is XOR with 2^k - 1: the reversed pass is the unsigned top unit.
 - e_p (e_p e_q) = -e_q for basis units at every level, so cd_sign(p, q) = -cd_sign(p, p XOR q): each pair of bins
   {q, p XOR q} carries opposite signs, and a signed realization sums a static residual to exactly zero, the
@@ -22,12 +23,13 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
 
 | Test | Record | State |
 |---|---|---|
-| T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md) | T1 holds; T3 leakage exactly 0 (mechanism above) |
+| T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md), [script](t1_t3_sign_table.py) | T1 holds; T3 leakage exactly 0 (mechanism above) |
 | T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive; full set decides |
 | T5 two-term realizations against the zero-divisor corpus (exact) | [prediction](PREDICTION-T5.md), [result](RESULT-T5.md), [script](t5_two_term.py) | holds: the 42 zero-divisor pairs fail, the 63 others are orthogonal |
 
-The four prediction and amendment files were written in the session scratch before the runs they govern (their
-first lines give the times) and are committed here before the pilot results exist.
+Each prediction and amendment was written outside the repository before the run it governs, and the commit history
+shows only part of that order: PREDICTION-T4.md and AMENDMENT-T4-pilot.md precede RESULT-T4-pilot.md by 35 minutes,
+while T1 to T3 and T5 entered with their results; PREDICTION-T5.md gives its write time in its first line.
 
 ## Two-term realizations (T5 settled the structure; data use open)
 

@@ -114,7 +114,8 @@ SHELL_FIRST = (0, 2, 6, 10)
 VARIANTS = re.compile(r"V0v|V1|V4w?|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
-# A Cayley-Dickson shuffle null: mode cdP or cdsP for a unit 1 <= P < 128 (unsigned or signed); see cd_shuffle.
+# A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit 1 <= P < 2^k, the dimension of
+# cd_shuffle (255 at 140 bins), which rejects a unit past it.
 CD_MODE = re.compile(r"^cds?([1-9][0-9]{0,2})$")
 
 
@@ -1405,7 +1406,7 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
 
 def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
     if mode not in MODES and not CD_MODE.match(mode):
-        raise SystemExit("MODE is forward, reverse, inject, flux, grid or grid7")
+        raise SystemExit("MODE is forward, reverse, inject, flux, grid, grid7, cdP or cdsP")
     for i, j in cores:
         if (search_folder(out, mode, detector, variant) / f"core-{i}-{j}.tsv").exists():
             continue

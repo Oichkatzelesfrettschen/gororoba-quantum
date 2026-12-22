@@ -25,10 +25,11 @@ class CdShuffle(unittest.TestCase):
             self.assertGreaterEqual(len(live), 128)
 
     def test_pairs_carry_opposite_signs(self) -> None:
-        for p in range(1, 128):
-            source, sign = ccd.cd_shuffle(140, p, signed=True)
-            live = np.nonzero(source >= 0)[0]
-            self.assertTrue(np.all(sign[live] == -sign[source[live]]), p)
+        for n in (128, 140):
+            for p in range(1, 1 << (n - 1).bit_length()):
+                source, sign = ccd.cd_shuffle(n, p, signed=True)
+                live = np.nonzero(source >= 0)[0]
+                self.assertTrue(np.all(sign[live] == -sign[source[live]]), (n, p))
 
     def test_signed_stack_cancels_a_static_residual_and_unsigned_keeps_it(self) -> None:
         n, side = 140, 6
@@ -43,18 +44,21 @@ class CdShuffle(unittest.TestCase):
             self.assertAlmostEqual(total, 0.0 if expected is not None else 1.5 * live)
             self.assertEqual(int((w2[:, 2, 3] > 0).sum()), live)
 
-    def test_signed_stack_suppresses_a_mover_on_its_own_track(self) -> None:
-        n, side = 128, 140
+    def test_unit_one_keeps_a_slow_mover_unsigned_and_cancels_it_signed(self) -> None:
+        # The mover steps one pixel per two bins, so bins t and t XOR 1 share its pixel: the unsigned shuffle keeps
+        # the whole track and the signed one cancels it pair by pair.
+        n, side = 128, 80
         u = np.zeros((n, side, side))
         for t in range(n):
-            u[t, 10, 5 + t] = 1.0
+            u[t, 10, 5 + t // 2] = 1.0
         f, w = u.copy(), np.ones_like(u)
-        forward = sum(u[t, 10, 5 + t] for t in range(n))
-        source, sign = ccd.cd_shuffle(n, 1, signed=True)
-        u2, _, _ = ccd.apply_cd_shuffle(u, f, w, source, sign)
-        shuffled = sum(u2[t, 10, 5 + t] for t in range(n))
-        self.assertEqual(forward, 128.0)
-        self.assertEqual(shuffled, 0.0)
+        on_track = {}
+        for signed in (False, True):
+            source, sign = ccd.cd_shuffle(n, 1, signed)
+            u2, _, _ = ccd.apply_cd_shuffle(u, f, w, source, sign)
+            on_track[signed] = sum(u2[t, 10, 5 + t // 2] for t in range(n))
+        self.assertEqual(on_track[False], 128.0)
+        self.assertEqual(on_track[True], 0.0)
 
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))
