@@ -106,6 +106,38 @@ y = e1 + e3 give N(xy) = 0 against 4), and N(xy) = N(x)N(y) across the hierarchy
 (e3 + e10)(e6 - e15) = 0 [E]; "fractal doping" adds to x the multiples phi^-k x, k >= 1, which sum to phi x, so the doped
 element is (1 + phi) x = phi^2 x, a scalar rescaling. The de Marrais names agree through dimension 256; "reston" and "dudon" appear in no held source.
 
+## Four conversations dense in display equations (2026-03 to 2026-10)
+
+A ranking of the export by display equations per character, over the conversations that touch at least three of seven
+algebraic fields (318 conversations by this note's keyword rule), gave a first batch of four: a Dirac operator on the
+sedenions, box-kite tables, annihilator maps, and a stability bound for the Navier-Stokes equations. Of 43 checkable
+claims 36 hold or are published results, one holds in part and 6 fail; the row-by-row verdicts stay with the owner's private
+export. Most restate results of this repository. The [E] values below come from
+[scripts/annihilator_differential_checks.py](../../../scripts/annihilator_differential_checks.py) and
+[its test](../../../tests/scripts/test_annihilator_differential_checks.py), a second implementation beside the exact
+checks of the audit.
+
+Let K = ker L(e1 + e10), of dimension 4, P its orthogonal projector, and d_b = P L_b (I - P) for b in K.
+
+Survives, and not found in this repository or in gororoba-math by keyword search:
+- d_b has square 0, which holds for any projector, and rank 4 with image K for b != 0 real. Its homology has dimension
+  16 - 2 * 4 = 8, and no harmonic vector meets K. The Laplacian d^T d + d d^T has eigenvalues 0, 2, 4 with
+  multiplicities 8, 4, 4 at |b|^2 = 2, so I - (3/4) Lap + (1/8) Lap^2 is the harmonic projector. [E]
+- d_b^T d_b is |b|^2 times one fixed matrix for every real b in K. [E]
+- For complex b = (k1 + e^(i t) k2)/sqrt 2 with orthogonal k1, k2 of squared length 2 the nonzero eigenvalues of
+  d_b^H d_b are 3 +- sqrt(1 + 8 sin(t)^2), each twice; at t = pi/2 the rank falls from 4 to 2. [E] The two states
+  k1, k2 therefore do not fix the spectrum of their superpositions: the relative phase enters.
+- For imaginary octonions x, y the anticommutator of L_x and L_(y e8) sends (c, d) to ([x, conj d, y], [y, conj c, x])
+  with the associator [ , , ]. [E] The conversation states the first component with the opposite sign.
+
+Fails:
+- Three complex structures I, J, K fixed on a basis of K and moved along the orbit of K by G2. The stabilizer su(2) of
+  e1 and e2 commutes with none of the three, so the moved structures depend on the group element chosen. [E]
+- Projection of the derivative onto K taken as the canonical connection of G2/SU(2): the two differ, since the
+  projected action of the complement of su(2) on K is not zero. [E]
+- 19 octahedra in the seven overflow emanation tables of dimension 32: each table holds 72 cells, that is 3, so the
+  total is 21. [E]
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
