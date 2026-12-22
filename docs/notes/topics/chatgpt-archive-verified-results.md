@@ -149,6 +149,48 @@ Fails:
 - 19 octahedra in the seven overflow emanation tables of dimension 32: each table holds 72 cells
   ([2008 trip-synchronicity note](../papers/0804.3416.md)), that is 3 octahedra, so the total is 21. [E][R]
 
+## Five more conversations of the same ranking (created 2024-12 and 2026-03 to 2026-09)
+
+The selection rule and a prediction were written before any of the five was opened. Stratum A takes three
+conversations of 2026 (ranks 38, 83 and 135: density rank at most 150, at most 140,000 characters); stratum B takes the
+two shortest of the ranks 2 to 23 created in 2024 or 2025 (ranks 6 and 9). The prediction: at least 70 percent of the
+checkable claims of A hold or are published and 1 to 5 bear on the repositories; at most 50 percent in B and none.
+Measured: 93 of 106 in A (65 hold, 28 published, 2 in part, 5 fail, 6 undecided) with three that bear, below; 15 of 52
+in B (8 hold, 7 published, 6 in part, 30 fail, 1 undecided) with none. The strata differ in size and topic as well as in
+year, so the split names no cause. The row-by-row verdicts stay with the owner's private export. The [E] values below
+come from [scripts/eigenvalue_one_dimension_checks.py](../../../scripts/eigenvalue_one_dimension_checks.py) and [its
+test](../../../tests/scripts/test_eigenvalue_one_dimension_checks.py), a second implementation beside the exact checks
+of the audit.
+
+For a nonzero in A_n let M_a = L_a^T L_a / |a|^2 and Eig_1(a) its eigenspace of eigenvalue 1, the alternator of a
+([0905.2987](../0905.2987.md), [math/0511691](../math-0511691.md)).
+
+Survives:
+- Six sums of four basis units of A_5 realize every dimension of Eig_1 that Biss, Christensen, Dugger and Isaksen
+  report from computer calculations there. With T the characteristic variable of L_a^T L_a, so that eigenvalue 1 is
+  the root T = 4: [E]
+
+  | a | dim Eig_1(a) | characteristic polynomial of L_a^T L_a |
+  |---|---|---|
+  | e1 + e2 + e12 + e25 | 4 | T^4 (T - 4)^4 (T - 2)^8 (T^2 - 16 T + 56)^4 (T^2 - 8 T + 8)^4 |
+  | e1 + e2 + e3 + e17 | 8 | (T - 4)^8 (T^2 - 8 T + 8)^12 |
+  | e1 + e2 + e9 + e24 | 12 | T^4 (T - 4)^12 (T^2 - 12 T + 16)^4 (T^2 - 8 T + 4)^4 |
+  | e1 + e2 + e3 + e9 | 16 | (T - 4)^16 (T^2 - 8 T + 8)^8 |
+  | e1 + e2 + e3 + e28 | 24 | (T - 4)^24 (T^2 - 8 T + 4)^4 |
+  | e1 + e2 + e3 + e4 | 32 | (T - 4)^32 |
+
+- The dimension 28 is excluded in A_5 by the trace: the eigenvalues sum to 32 and each multiplicity is a multiple of
+  4, so four remaining eigenvalues would equal 1. In dimension 20 the trace leaves two patterns for the remaining 12
+  eigenvalues: multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
+- Two published constructions, (a, 2a) with dimension 2 dim Eig_1(a) and (a, i a) with 8 + dim Eig_(1/2)(a), carry
+  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values Question 9.2 of the same
+  paper conjectures to occur there, 4, 12, 20, 28, 36, 40, 44 and 56, need other elements. [E]
+
+Fails:
+- A zero divisor with annihilator dimension k, moved to eigenvalue 1/2 by a multiple of the doubling unit and then
+  doubled, gives dimension 8 + k. At a = e1 + e2 + e12 + e13 with b = a + 2 e8 the prediction is 12 and the dimension is
+  8, since the formula needs b orthogonal to e0 and e8. [E]
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
