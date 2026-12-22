@@ -42,6 +42,10 @@ per native library, `GOROROBA_PINS_REQUIRED=1`):
   precompile, with a 10-minute pytest step and a 6-minute contract-suites step;
   the `arm (macos-26)` check passes when both macOS shards pass.
 
+A sixth job, `spelling`, runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose
+or source fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
+The branch protection of main does not require it, so read it with the six required checks before a merge.
+
 Pull-request CI answers one question: does the change break the repository's
 own Python. Each test it runs builds its input or reads a small fixture and
 mocks every provider service. A check of data rather than code (a retained-record
