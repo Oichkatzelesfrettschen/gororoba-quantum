@@ -2,7 +2,7 @@
 
 The change adds to the basis cells of A5-225, A5-227, A5-378, A5-723 and A5-767 the theorems of gororoba-math at f3f032035 that prove them or
 a part of them, each with its path and SHA-256. That commit passed the full Lean gate and the Rocq workflow. The first reader read the edit
-before its commit, the second one read it in 89a86c081, from one brief with four claims.
+before its commit, the second one read a commit that the branch replaced with the fixes below, both from one brief with four claims.
 
 ## Readers
 
