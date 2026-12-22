@@ -34,7 +34,8 @@ the two differ.
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
 - The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
-  `arm` legs green on the head admit a merge. No local gate run or premerge replay is required before a
+  `arm` legs green on the head admit a merge. A draft runs only `lint`, `types`, `contracts` and `spelling`, and `gh pr ready`
+  starts the full set, so keep a pull request a draft while it takes commits. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.
