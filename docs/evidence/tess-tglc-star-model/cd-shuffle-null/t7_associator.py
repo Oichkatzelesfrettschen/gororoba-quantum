@@ -1,7 +1,7 @@
 """T7: associating basis units of a pair against the aligned-pair defect, at one level dimension M.
 
 For nonzero distinct a, b < M, count x < M with (e_a e_x) e_b = e_a (e_x e_b) and compare with 4 + d_M(a, b).
-Usage: python3 t7_associator.py QUANTUM_ROOT M [--transpose]
+Usage: python3 t7_associator.py QUANTUM_ROOT M [--transpose | --flip35]
 """
 
 import sys
@@ -18,7 +18,8 @@ def main() -> int:
     s = np.array([[cd_sign(m, p, q) for q in range(m)] for p in range(m)], dtype=np.int8)
     if "--transpose" in sys.argv:
         s = np.ascontiguousarray(s.T)
-    x = np.arange(m)
+    if "--flip35" in sys.argv:
+        s[3, 5] = -s[3, 5]    x = np.arange(m)
     bad = checked = 0
     for a in range(1, m):
         b = np.arange(1, m)
