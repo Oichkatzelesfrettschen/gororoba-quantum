@@ -10,3 +10,5 @@ bytes, and the diff changes nothing else.
 | 1 | `docs/SOURCES.json` pins a sha256 of `AGENTS.md` | opencode Savant | refuted; the pin is of an older snapshot that the record itself calls superseded, and the digest of the bytes this change replaces (400738a1...) occurs in no tracked file |
 
 Readers: `agy` on `gemini-4-neon-low` (no finding) and `opencode-go/subq-savant-1.4-free` at high, exit 0 each.
+
+The Advisor read 69538af77 and confirmed the refutation. The owner consented to the merge on green (2026-12-22 UTC).
