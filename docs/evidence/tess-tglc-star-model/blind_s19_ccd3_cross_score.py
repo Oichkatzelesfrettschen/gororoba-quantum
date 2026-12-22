@@ -887,8 +887,10 @@ def quantiles(distances):
     d = np.asarray(distances, np.float64)
     if not len(d):
         return {"orbits": 0}
-    if np.isnan(d).any() or (d < 0).any():
+    if (d < 0).any():
         raise ValueError("covering distances are nonnegative, with +inf for an orbit without a member")
+    # A NaN distance (a non-finite track) is an orbit without a usable member, so it counts as uncovered.
+    d = np.where(np.isnan(d), np.inf, d)
     inf = np.isinf(d)
     if not inf.any():
         median, p90 = float(np.median(d)), float(np.quantile(d, 0.9))

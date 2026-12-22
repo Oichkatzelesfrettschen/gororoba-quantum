@@ -713,9 +713,11 @@ class GuardTest(unittest.TestCase):
         for d in ([1e300, math.inf], [0.0, 1e305, math.inf]):
             self.assertEqual(cs.quantiles(d)["p90_px"], math.inf, d)
         self.assertEqual(cs.quantiles([0.0, 1e305, math.inf])["median_px"], 1e305)
-        for bad in ([-math.inf, 0.0, 1.0], [math.nan, 1.0], [-1.0, 2.0]):
+        for bad in ([-math.inf, 0.0, 1.0], [-1.0, 2.0]):
             with self.assertRaises(ValueError):
                 cs.quantiles(bad)
+        q = cs.quantiles([0.0, 1.0, math.nan])
+        self.assertEqual((q["p90_px"], q["without_member"], q["meets"]), (math.inf, 1, False))
         finite = np.linspace(0.0, 3.0, 17)
         q = cs.quantiles(finite)
         self.assertEqual((q["median_px"], q["p90_px"]), (float(np.median(finite)), float(np.quantile(finite, 0.9))))
