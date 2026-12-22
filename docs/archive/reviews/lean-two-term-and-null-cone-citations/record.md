@@ -22,6 +22,7 @@ e0c29dea5 on one brief that quoted the diff and the Lean statements; the brief s
 | agy `gemini-4-neon-low` | `workspace/agy-review.sh` | report, 3 findings; exhaustive check of A5-766 over F_3 (D = 2, 4, 8), F_5 (D = 2, 4) and F_7 (D = 2) |
 | opencode `opencode/subq-savant-1.4-free#high` | `workspace/opencode-redteam.sh --visibility public` | report, 3 findings; its shell denied Python and `git show`, so it checked by reading |
 | Advisor | `advisor` tool, 7a85d185b | no fault named in the rows; it asked that the push wait for both gate verdicts and that the row id be checked again. It did not rule on the four dispositions one by one |
+| Codex | hosted round on PR 1361, 51707c81d | 1 finding |
 
 ## Dispositions
 
@@ -31,3 +32,4 @@ e0c29dea5 on one brief that quoted the diff and the Lean statements; the brief s
 | 2 | agy | A5-766 names conj(x) (x y) for the inclusion of the range of L_(conj x) in the kernel of L_x; that identity gives the opposite inclusion | Fixed: x (conj(x) y) gives the inclusion, and the polarization of conj(x) (x y) the converse |
 | 3 | agy, Savant | A5-630 and A5-631 pass from the real nullity to the nullity over C without a reason | Fixed: both rows state that a real matrix keeps its rank over C |
 | 4 | Savant | the primes field of A5-766 reads any, although the exact half is stated for characteristic other than 2 | Fixed: `odd`, which `ledger.py` defines as every field of characteristic other than 2 |
+| 5 | Codex | the record has no row in the review index | Fixed: the row is added to `docs/archive/reviews/README.md` |
