@@ -438,6 +438,48 @@
    "nil4": 1,
    "p": 3,
    "predicate_mismatches": 0
+  },
+  {
+   "basis_associator_failures": 0,
+   "dim": 4,
+   "elements": 81,
+   "flip": false,
+   "formula_idempotents": 12,
+   "formula_isotropic_lines": 16,
+   "formula_nil2": 9,
+   "gammas": [
+    1,
+    0
+   ],
+   "idempotents": 18,
+   "identity_failures": 0,
+   "isotropic_lines": 22,
+   "n": 2,
+   "nil2": 9,
+   "nil4": 9,
+   "p": 3,
+   "predicate_mismatches": 0
+  },
+  {
+   "basis_associator_failures": 0,
+   "dim": 4,
+   "elements": 81,
+   "flip": false,
+   "formula_idempotents": 12,
+   "formula_isotropic_lines": 16,
+   "formula_nil2": 9,
+   "gammas": [
+    0,
+    1
+   ],
+   "idempotents": 18,
+   "identity_failures": 0,
+   "isotropic_lines": 22,
+   "n": 2,
+   "nil2": 9,
+   "nil4": 9,
+   "p": 3,
+   "predicate_mismatches": 0
   }
  ],
  "parameters": [
