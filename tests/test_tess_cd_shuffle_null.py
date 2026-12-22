@@ -26,7 +26,7 @@ class CdShuffle(unittest.TestCase):
 
     def test_pairs_carry_opposite_signs(self) -> None:
         for n in (128, 140):
-            for p in range(1, 1 << (n - 1).bit_length()):
+            for p in range(1, 128):
                 source, sign = ccd.cd_shuffle(n, p, signed=True)
                 live = np.nonzero(source >= 0)[0]
                 self.assertTrue(np.all(sign[live] == -sign[source[live]]), (n, p))
@@ -66,6 +66,10 @@ class CdShuffle(unittest.TestCase):
         self.assertIsNone(ccd.CD_MODE.match("cdx5"))
         with self.assertRaises(SystemExit):
             ccd.cd_shuffle(140, 256, signed=False)
+        for p in (128, 200, 255):
+            with self.assertRaises(SystemExit):
+                ccd.cd_shuffle(140, p, signed=True)
+        self.assertEqual(int((ccd.cd_shuffle(140, 127, signed=True)[0] >= 0).sum()), 128)
 
 
 if __name__ == "__main__":

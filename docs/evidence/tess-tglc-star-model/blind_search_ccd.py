@@ -114,8 +114,8 @@ SHELL_FIRST = (0, 2, 6, 10)
 VARIANTS = re.compile(r"V0v|V1|V4w?|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
-# A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit 1 <= P < 2^k, the dimension of
-# cd_shuffle (255 at 140 bins), which rejects a unit past it.
+# A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit P that keeps at least half the
+# bins live (1 <= P < 128 at 140 bins); cd_shuffle refuses any other unit.
 CD_MODE = re.compile(r"^cds?([1-9][0-9]{0,2})$")
 
 
@@ -130,6 +130,8 @@ def cd_shuffle(n_bins, p, signed):
     if not 1 <= p < dim:
         raise SystemExit(f"cd unit {p} outside 1 to {dim - 1}")
     source = np.array([p ^ q if (p ^ q) < n_bins else -1 for q in range(n_bins)], dtype=np.int64)
+    if 2 * int((source >= 0).sum()) < n_bins:
+        raise SystemExit(f"cd unit {p} leaves {int((source >= 0).sum())} of {n_bins} bins live, below half")
     sign = np.array([cd_sign(dim, p, q) if signed else 1 for q in range(n_bins)], dtype=np.float64)
     return source, sign
 

@@ -18,13 +18,17 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
   {q, p XOR q} carries opposite signs, and a signed realization sums a static residual to exactly zero, the
   pairwise cancellation of a two-term zero divisor (e_i + e_j)(e_k + s e_l) = 0 acting on bins.
 - The sign matrix is Hadamard at every level from 2 to 256 (T1), so the rows are balanced and mutually orthogonal.
+- At 140 bins only units p < 128 keep at least half the bins (128 or more); cd_shuffle refuses the rest. One family that
+  proves exchangeable supplies 127 realizations, 8,128 null core maxima per CCD-level test: 1/128 per test and 0.0625
+  over 8 tests, short of the 0.05 budget; both families together reach 0.031 only if they are also exchangeable with
+  each other.
 
 ## Records
 
 | Test | Record | State |
 |---|---|---|
 | T1 sign matrix Hadamard, T3 constant-source leakage | [prediction](PREDICTION-T1-T3.md), [result](RESULT-T1-T3.md), [script](t1_t3_sign_table.py) | T1 holds; T3 leakage exactly 0 (mechanism above) |
-| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive; full set decides |
+| T4 shuffle maxima against the reversed pass, CCD 3 V4 | [prediction](PREDICTION-T4.md), [pilot amendment](AMENDMENT-T4-pilot.md), [pilot result](RESULT-T4-pilot.md), [script](t4_analyze.py), [full-set amendment](AMENDMENT-T4-full.md) | pilot: signed prediction (runs lower) fails at 0.562; unsigned 0.656 inconclusive. The 8 diagonal cores cannot decide exchangeability (sd 0.10 of the pooled mean); the full set runs on the 56 off-diagonal cores |
 | T5 two-term realizations against the zero-divisor corpus (exact) | [prediction](PREDICTION-T5.md), [result](RESULT-T5.md), [script](t5_two_term.py) | holds: the 42 zero-divisor pairs fail, the 63 others are orthogonal |
 
 Each prediction and amendment was written outside the repository before the run it governs, and the commit history
