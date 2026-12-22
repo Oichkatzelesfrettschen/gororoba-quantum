@@ -17816,11 +17816,11 @@
     },
     {
       "id": "qi-tuna17-interleaved-characterization-verdicts",
-      "statement": "In the interleaved Tuna-17 series of 2026-11-20 and 2026-11-21 (30 batches, 90 jobs, 0 credits), the pooled interleaved T1 verdict is not_confirmed (tail statistic 0 against 200), because on 16 of 17 qubits the rounds disagree beyond their variance and every plateau and two-rate fit is rejected; 29 of 98 crosstalk contrasts flag at |z| > 3.49 on 15 distinct qubits, a drive-and-readout context dependence; and the q12 fringe offset reads +0.027 +- 0.008 rad at 0 cycles and +0.025 +- 0.010 rad at 25 cycles, null under the registered band, which falsifies the -0.15 rad prediction of the null-rotation scan refit.",
+      "statement": "In the interleaved Tuna-17 series of 2026-11-20 and 2026-11-21 (30 batches, 90 jobs, 0 credits), the pooled interleaved T1 verdict is not_confirmed (tail statistic 0 against 200), because on 16 of 17 qubits the rounds disagree beyond their variance and every plateau and two-rate fit is rejected; 29 of 98 crosstalk contrasts flag at |z| > 3.49 on 15 distinct qubits, registered as drive-and-readout context dependence and unresolved against job-to-job scatter (boundary); and the q12 fringe offset reads +0.027 +- 0.008 rad at 0 cycles and +0.025 +- 0.010 rad at 25 cycles, null under the registered band, which falsifies the -0.15 rad prediction of the null-rotation scan refit.",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "not_confirmed records that the rule found no admissible tail, not evidence against a tail. The crosstalk threshold assumes independent contrasts, while the contrasts of one batch share one all-17 job. The q12 wait-0 offset lies 3.2 binomial standard errors from zero; null is the band's verdict, not zero rotation, and its two batches ran 20.6 hours apart. Post-hoc round fits, batch split and hypothesis tests are descriptive. The QX twin batches are station controls.",
+      "boundary": "not_confirmed records that the rule found no admissible tail, not evidence against a tail. The crosstalk threshold assumes independent contrasts, while the contrasts of one batch share one all-17 job. Its job-level sigma comes from readout anchors: a byte-identical all-17 128-pulse circuit 78 s apart differs past the same threshold on 15 of 17 qubits, so the flags are unresolved between drive context and job-to-job scatter. The q12 wait-0 offset lies 3.2 binomial standard errors from zero; null is the band's verdict, not zero rotation, and its two batches ran 20.6 hours apart. Post-hoc round fits, batch split and hypothesis tests are descriptive. The QX twin batches are station controls.",
       "evidence": [
         {
           "path": "results/quantum_inspire/characterization_interleaved_tuna_17_analysis.json",
@@ -17829,6 +17829,10 @@
         {
           "path": "docs/evidence/qi-tuna17-interleaved-rounds/hypothesis_tests.json",
           "sha256": "b31ca1b61c485e6949ef13fcbd6ccf913bd5eb2952a80d686ebb7e9c3ea8af1d"
+        },
+        {
+          "path": "docs/evidence/qi-tuna17-interleaved-rounds/circuit_repeats.json",
+          "sha256": "5dc83144ec6e7a699032a23469906abf81a60dbeaa0f79f280391890798e8514"
         }
       ],
       "documents": [

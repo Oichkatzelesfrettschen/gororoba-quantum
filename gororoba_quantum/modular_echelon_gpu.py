@@ -10,12 +10,21 @@ the panel bookkeeping stay on the host, so both classes reach the same basis.
 Digits. A residue in [0, p) maps to its balanced value v, |v| <= (p - 1) / 2, and splits as v = 128 h + l: with
 q = floor(v / 128) and r = v - 128 q in [0, 128), the split takes h = q and l = r when q + r <= 127, and h = q + 1 and
 l = r - 128 otherwise. For |v| <= 16256, which holds for every p <= THREE_PLANE_PMAX = 32513, the digits h, l and
-s = h + l all lie in [-128, 127]. The products HH = H_x H_y, LL = L_x L_y and SS = S_x S_y give the cross term
-H_x L_y + L_x H_y = SS - HH - LL, so x y = 2^14 HH + 2^7 (SS - HH - LL) + LL.
+s = h + l all lie in [-127, 127]; at p = 32514 the residue 16257 takes h = 128. The products HH = H_x H_y,
+LL = L_x L_y and SS = S_x S_y give the cross term H_x L_y + L_x H_y = SS - HH - LL, so
+x y = 2^14 HH + 2^7 (SS - HH - LL) + LL.
 
-Accumulators. Each digit has magnitude at most 128, so one term of a digit product is at most 2^14 and an INT32
-accumulator holds an inner dimension below 2^17; KMAX3 = 65536 keeps every accumulator below 2^30. Each plane reduces
-mod p before weighting, and the weighted sum stays below p^2 + 2^7 p + p < 2^31.
+Accumulators. Each digit has magnitude at most 127, so one term of a digit product is at most 127^2 = 16129, and an
+inner dimension of KMAX3 = 65536 keeps every accumulator within 1,057,030,144 < 2^30; digits of magnitude 128 would
+reach 2^30 itself. Each plane reduces mod p before weighting: the largest product h W14 is at most 32512 * 16384, and
+the weighted sum stays below 130 p, both inside INT32.
+
+Proof. Lean checks, for 2 <= p <= 32513, the digit range and its limit 32513, the accumulator bound, the recombination
+inside INT32, the entry of one chunk and the entry over all chunks (`split_bound`, `int8_iff`, `acc_bound`,
+`combine_int32`, `kernel_product`, `mmEntry_eq` of `ThreePlane`): gororoba-math,
+lean/GororobaMath/Algebra/ThreePlaneDigits.lean at commit eef190f10, sha256
+bb231ee130496ea200721de8e2c7375f9d909f2c5a61ae015959a83549401d0d. The elimination on top of the product is compared
+with FLINT, not proved.
 """
 
 from __future__ import annotations

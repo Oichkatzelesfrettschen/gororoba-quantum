@@ -6,7 +6,7 @@ compute G16 = lambda_16 - lambda_0 under four new mechanism families, without an
 and report which (if any) reproduces the measured DD-free gap of -0.126 to -0.165 at a strength the ibm_kingston calibration
 supports, and whether decoupling removes it. Done means a table and the reproduction strengths.
 
-The first sweep and its code are on ALIENWARE in ~/scratch/qpu80-sweep/ (qpu80_retained.py, qpu80_core.py, qpu80_lib.py;
+The first sweep and its code are on XXXXXXXXX in ~/scratch/qpu80-sweep/ (qpu80_retained.py, qpu80_core.py, qpu80_lib.py;
 result out_retained/result.json). It found that static ZZ on the bit-4 wire alone gives the wrong sign, quasi-static
 detuning reaches -0.047, and dephasing is too weak (gororoba-quantum branch a5-242-redesign-review,
 docs/archive/reviews/a5-242-redesign/noise-sweep/README.md). Reuse that code and its G16 estimator and control.
@@ -22,7 +22,7 @@ Prediction (parent, before the run): E with asymmetric readout on bit 4 and D wi
 that can give a negative G16 of order 0.1; readout error is untouched by XX decoupling.
 
 ## Constraints (owner rules)
-- Compute on ALIENWARE (ssh laptop-wsl) only; "No jobs on the build host". Write only under ~/scratch/qpu80-sweep/.
+- Compute on XXXXXXXXX (ssh laptop-wsl) only; "No jobs on the build host". Write only under ~/scratch/qpu80-sweep/.
 - Change no tracked repository file; no commit, push or stash; no provider job or API read; no new random seed
   (quadrature or exact density matrices only).
 - GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096; interpreter ~/venvs/gq-max/bin/python.

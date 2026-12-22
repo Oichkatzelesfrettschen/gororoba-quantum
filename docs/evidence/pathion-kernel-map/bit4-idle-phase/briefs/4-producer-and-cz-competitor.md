@@ -1,13 +1,13 @@
 # Brief: a repository producer for the QPU-80 bit-4 idle-phase sweeps, with a CZ conditional-phase competitor fit
 
 ## Outcome
-Replace the five scratch scripts on ALIENWARE (~/scratch/qpu80-sweep/: qpu80_retained.py, qpu80_core.py, qpu80_lib.py,
+Replace the five scratch scripts on XXXXXXXXX (~/scratch/qpu80-sweep/: qpu80_retained.py, qpu80_core.py, qpu80_lib.py,
 qpu80_extend.py, qpu80_wires.py, qpu80_oos.py) with one producer that follows the repository's record rules, add the
 competitor model the parent named, and commit the producer, its records, its gate and its README on branch bit4-idle-phase-producer
 (worktree ~/worktrees/gororoba-quantum/bit4-idle-phase-producer on the build host, already created from origin/main). Done means:
 - `docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py` with modes `--out DIR`, `--check DIR` (rebuild and
   compare bytes) and `--self-test` (the controls below, each raising on failure);
-- records in that directory written by `--out` on ALIENWARE, float-free JSON (numbers as fixed-decimal strings, as
+- records in that directory written by `--out` on XXXXXXXXX, float-free JSON (numbers as fixed-decimal strings, as
   docs/archive/reviews/a5-242-redesign/g16_dd_reading.py does), so gate replay needs no runner-image binding;
 - a gate entry in ci/gates.json (`--check`, listing the records under "replays"), and the producer named in ci/pr_checks.sh
   checked_files and typed_files (see how g16_dd_reading.py is listed);
@@ -38,11 +38,11 @@ Every loop over independent regions or parameter points goes through gororoba_qu
 function at module level and the call under `if __name__ == "__main__":` (spawn start method). No absolute paths in code or records.
 
 ## Constraints (owner rules)
-- Compute (`--out`, fits) runs on ALIENWARE only ("No jobs on the build host"): push the branch, then on ALIENWARE
+- Compute (`--out`, fits) runs on XXXXXXXXX only ("No jobs on the build host"): push the branch, then on XXXXXXXXX
   `cd ~/Projects/gororoba-workspace/gororoba-quantum && git fetch origin bit4-idle-phase-producer && git worktree add ~/worktrees/gororoba-quantum/bit4-idle-phase-producer FETCH_HEAD`,
   run there with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 and ~/venvs/gq-max/bin/python, copy the records back (scp) or
   commit them there and push. Lint, type, link and pytest checks are light and may run on the build host. `--check` must pass
-  on ALIENWARE.
+  on XXXXXXXXX.
 - No provider job or API read; no new random seed; no force-push; never commit to main; commit only files in the directory above,
   ci/gates.json, ci/pr_checks.sh and the one README link. Delete scratch with trash-put, never rm -rf.
 - Spawn no subagents. Budget: two hours of wall time and three distinct approaches; then a stop report with what is committed.

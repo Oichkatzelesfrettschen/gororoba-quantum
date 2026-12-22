@@ -107,7 +107,9 @@ Each statement is computed: an exact check of the record, named in parentheses, 
    the basis. The slice has disjoint stars when the defects share one support T, K_a maps T onto a leaf set S_a,
    and the S_a are pairwise disjoint and disjoint from T. Disjoint stars make each K_a the boost E_(0a) + E_(a0) on
    span(e_m, K_b e_m : b) for m in T, which gives the relations of statement 3 and the isomorphism with so(n,1);
-   on all 51 scanned slices the criterion holds exactly when the relations hold. The sedenion slice fails by
+   on all 51 scanned slices the criterion holds exactly when the relations hold. The relations do not imply disjoint
+   stars in general: 56 three-dimensional sub-slices of A_4 satisfy them through the adjoint representation of so(3,1)
+   ([level doubling](../a5-level-doubling/README.md), section 4). The sedenion slice fails by
    counting, since four modules of dimension 7 need 28 basis vectors.
 8. **Family controls** (`family_control`, `octonion_space_control`). Subslices outside the scan of statement 6:
    - The slice of A_n with time index 7 * 2^(n-3) and spatial indices 1 .. 2^(n-2) - 1 without 2^(n-3) has
@@ -159,8 +161,8 @@ record establishes about a relation and what it leaves open.
 
 1. A proof of statements 2 to 4 from the doubling formula, replacing the coefficient checks, and its Rocq
    formalization in gororoba-math `rocq/quantum`.
-2. A proof of the star criterion as an equivalence. Both families of statement 8 hold for every n
-   ([family proof](../a5-null-slice-family-proof/README.md)).
+2. Closed: the star criterion is no equivalence ([level doubling](../a5-level-doubling/README.md), section 4). Both
+   families of statement 8 hold for every n ([family proof](../a5-null-slice-family-proof/README.md)).
 3. Done: the covariance algebra of the octonion-space slice of A_n is G_2, with no boost, for every n >= 6
    ([covariance blocks](../a5-null-slice-covariance/README.md)).
 4. Done: the 8-dimensional covariance algebra of statement 5 is su(3), the stabilizer of e_2 in G_2

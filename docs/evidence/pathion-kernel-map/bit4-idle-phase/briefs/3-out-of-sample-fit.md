@@ -4,7 +4,7 @@
 Decide whether a per-region model of static phase noise, fitted on one operand, predicts held-out circuits better than a
 visibility-only null. Done means the table below with R^2 or chi-square per held-out circuit for both models, and a verdict.
 
-Data (gororoba-quantum on ALIENWARE, ~/Projects/gororoba-workspace/gororoba-quantum; run `git fetch origin` and read
+Data (gororoba-quantum on XXXXXXXXX, ~/Projects/gororoba-workspace/gororoba-quantum; run `git fetch origin` and read
 origin/main, or the copies in ~/scratch/qpu80-sweep/retained/):
 - PR 1088 baseline run results/live/2026-11-30T013833.990255Z: isa.qpy (packed ISA, 8 replica regions) and collect.json
   (`measured`: per replica the 64-outcome laws of each member, plus and minus).
@@ -28,7 +28,7 @@ e1pie26 and e1mie26 (whose G16 hardware sign is opposite to e1pe26) on at least 
 unit, the model overfits and the hypothesis is not supported.
 
 ## Constraints (owner rules)
-- Compute on ALIENWARE only ("No jobs on the build host"); write only under ~/scratch/qpu80-sweep/.
+- Compute on XXXXXXXXX only ("No jobs on the build host"); write only under ~/scratch/qpu80-sweep/.
 - Change no tracked repository file; no commit, push or stash; no provider job or API read; no random seed.
 - GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096; ~/venvs/gq-max/bin/python. Spawn no subagents.
 - Budget: three approaches, then a stop report with the partial result. Keep wall time under 90 minutes.

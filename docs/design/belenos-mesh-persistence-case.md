@@ -2,8 +2,23 @@
 
 `scripts/belenos_mesh_persistence.py` builds one `qpu:belenos` job that replays four retained compiled meshes after
 the chip's recalibrations. It asks whether a compilation seed is still a hardware setting a day later: whether it
-returns the mesh of its retained `computed_circuit`, and whether that mesh's error comes back. No job of this case has been sent; it
-waits for the owner's approval of the written case below.
+returns the mesh of its retained `computed_circuit`, and whether that mesh's error comes back.
+
+**Status: closed without a job (owner, 2026-12-22).** Retained runs answer the question for the time scale it names, and no
+plan reads the result:
+
+- Sixteen meshes of the first BDSC diagnostic job (2026-10-22T16:00Z) return byte for byte in eleven later jobs over 51 hours, while HOM
+  moved between 75.5 and 90.3 % and transmittance between 4.27 and 5.99 %. The share errors recur with slopes 0.96 to 1.06 and
+  correlations 0.975 to 0.995. Within one prepared state, where the seed and the preparation direction differ, the slopes are 0.98 to 1.08
+  ([seed_recurrence.json](../evidence/quandela/seed_recurrence.json), exploratory: four seeds under four states on modes 0 and 12).
+- The [replay of 2026-11-28](belenos-job16-replay-case.md) returned the two meshes of belenos_mesh job-16 byte for byte after the outage. Its circuit lights two
+  outputs, so it says nothing about their error.
+- Open: whether a mesh's error of October survives the outage of November and the worker update.
+- The review found two defects to repair before any successor: a small bias of the first setting (up to about 0.01 on every
+  block, or 0.02 to 0.04 on one block) passes the drift gate and can change the reading near its thresholds, and the case text describes a
+  replay after one day.
+
+The sections below stay as written for the case of 2026-11-06.
 
 ## Question
 

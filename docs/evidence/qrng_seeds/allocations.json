@@ -1907,6 +1907,13 @@
    "index": 3
   },
   {
+   "path": "scripts/a5_nilpotent_idempotent_counts.py",
+   "name": "GENERIC_SEED",
+   "value": 23436,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-19T195420Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/test_a5_fiber_rank_v17.py",
    "name": "BATCH_SEED",
    "value": 37542,
@@ -1989,6 +1996,20 @@
    "value": 18670,
    "record": "docs/evidence/anu_qrng/draw-2026-12-20T224850Z.json",
    "index": 6
+  },
+  {
+   "path": "tests/test_tess_in_grid_forced_scores.py",
+   "name": "POOL_TEST_SEED",
+   "value": 3609,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 518
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/cd-shuffle-null/t7_associator.py",
+   "name": "seed",
+   "value": 43195,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 519
   }
  ],
  "runtime": [
@@ -3894,6 +3915,34 @@
    "record": "docs/evidence/anu_qrng/draw-2026-11-27T222523Z.json",
    "index": 32,
    "reason": "second confirmation transpiler seed of the layout search"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/in_grid_forced_scores.py",
+   "value": 30812,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 512,
+   "reason": "seed of the CCD 3 null positions of in_grid_forced_scores.py, passed as --seed-ccd3 qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#512"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/in_grid_forced_scores.py",
+   "value": 36583,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 513,
+   "reason": "seed of the CCD 4 null positions of in_grid_forced_scores.py, passed as --seed-ccd4 qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#513"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/in_grid_forced_scores.py",
+   "value": 15515,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 516,
+   "reason": "seed of the CCD 3 null positions of the in_grid_forced_scores.py rerun on the fixed exclusion, passed as --seed-ccd3 qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#516"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/in_grid_forced_scores.py",
+   "value": 53068,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 517,
+   "reason": "seed of the CCD 4 null positions of the in_grid_forced_scores.py rerun on the fixed exclusion, passed as --seed-ccd4 qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#517"
   }
  ],
  "owned": [

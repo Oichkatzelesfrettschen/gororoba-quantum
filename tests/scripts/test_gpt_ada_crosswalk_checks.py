@@ -61,12 +61,40 @@ def test_dst_window_and_exponents() -> None:
         raise AssertionError(f"balances {result}")
 
 
+def test_dst_ratio_at_the_printed_minimum_lies_in_the_window() -> None:
+    result = checks.dst_ratio_at_printed_minimum()
+    if result != {"ratio": "0.25108", "window_fraction": "0.207", "rho_min": "1.0020"}:
+        raise AssertionError(f"printed minimum {result}")
+    # The ratio grows as g_eff^2 at fixed lengths, so fluxes on either side leave the window.
+    for flux in (79700.0, 80700.0):
+        with pytest.raises(AssertionError, match="outside the window"):
+            checks.dst_ratio_at_printed_minimum(g_eff=flux)
+
+
 def test_octonion_product_has_a_nonzero_associator() -> None:
     result = checks.stasheff_octonion()
     if result["m2_associative"] is not False or not any(value != "0" for value in result["associator"]):
         raise AssertionError(f"octonion associator {result}")
 
 
+def test_octonions_carry_no_differential_beside_their_product() -> None:
+    result = checks.octonion_differentials()
+    if result != {
+        "derivations": 14,
+        "derivations_are_skew": True,
+        "odd_superderivations": 0,
+        "quaternion_derivations": 3,
+        "quaternion_odd_superderivations": 2,
+    }:
+        raise AssertionError(f"octonion differentials {result}")
+
+
 def test_foldmerge_invariant() -> None:
     if checks.foldmerge_two_state()["limit"] != "11/8":
         raise AssertionError("two-state limit")
+
+
+def test_surreal_sedenion_pairs_are_zero_divisors() -> None:
+    result = checks.surreal_sedenion_zero_divisors()
+    if result != {"(e_1 + e_10)(e_5 + e_14)": True, "(e_3 + e_10)(e_6 - e_15)": True}:
+        raise AssertionError(f"zero-divisor pairs {result}")

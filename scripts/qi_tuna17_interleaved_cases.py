@@ -39,7 +39,9 @@ qubit map of CLASS_A, CLASS_B, PAIR and PHASE). Bit order: qubit 0 is the rightm
     --local             run the qx profile on the local qxelarator emulator against its noiseless expectation
     --sanity RUN_DIR    after a collection: shots, fixed outcomes, admission and execution-start status
     --analyze OUT RUN_DIR...   per-arm rows and verdicts
-    --submit ARM_DIR RUNS_DIR STAMP APPROVAL   submit one series, refusing unless the backend reads idle
+    --submit ARM_DIR RUNS_DIR STAMP APPROVAL   submit one series, refusing unless the backend reads idle;
+                        each batch goes through qi_platform_leased.py, which takes the account's submit lease on a
+                        hardware backend type
     --self-test         design, order, circuit-timing, admission-record, estimator and phase-fit invariants
 
 Usage: "$PYTHON" scripts/qi_tuna17_interleaved_cases.py (--write ROOT | --check ROOT | --request | --local |
@@ -2106,7 +2108,8 @@ def submit_series(
     approval: str,
     backend_type_id: int,
     *,
-    command: Sequence[str],
+    submit_command: Sequence[str],
+    collect_command: Sequence[str],
     read_status: Callable[[], dict[str, Any]],
     run_command: Callable[[list[str]], tuple[int, str]],
     launch: Callable[[list[str]], Any],
@@ -2120,7 +2123,9 @@ def submit_series(
     A batch that has no submission receipt is submitted only after read_status() reads idle with an empty queue,
     and that read is repeated before every attempt, including the retries that follow a pause refusal
     (AdmissionRefused otherwise, before any remote write). The submit command is
-    command + [submit, RUN, --backend-type-id N, --approval TEXT]; a refusal that names "wait N more seconds" is
+    submit_command + [submit, RUN, --backend-type-id N, --approval TEXT] and the collect command is
+    collect_command + [collect, RUN, ...]; the CLI passes qi_platform_leased.py, which takes the account's submit
+    lease on a hardware backend type, and qi_platform.py. A refusal that names "wait N more seconds" is
     retried after that many seconds, at most max_refusals times. The status read that admits a submission is the
     first row of status-trace.json and is written before the submit command enqueues the batch, because a job can
     start before the first read that follows the submission. While the collection runs, the status is read every
@@ -2138,7 +2143,15 @@ def submit_series(
         if (run / "submission-state.json").is_file() and not (run / "submission.json").is_file():
             raise RuntimeError(f"{run} holds a submit checkpoint and no receipt; reconcile it before a repeat")
         if not (run / "submission.json").is_file():
-            submit = [*command, "submit", str(run), "--backend-type-id", str(backend_type_id), "--approval", approval]
+            submit = [
+                *submit_command,
+                "submit",
+                str(run),
+                "--backend-type-id",
+                str(backend_type_id),
+                "--approval",
+                approval,
+            ]
             refused = 0
             while True:
                 document = read_status()
@@ -2169,7 +2182,7 @@ def submit_series(
                 if left is None or refused >= max_refusals:
                     raise RuntimeError(f"{batch_dir.name}: submit stopped after {refused} refusal(s): {out[:200]}")
                 sleep(left + 1)
-        process = launch([*command, "collect", str(run), "--poll", "15", "--timeout", str(collect_timeout)])
+        process = launch([*collect_command, "collect", str(run), "--poll", "15", "--timeout", str(collect_timeout)])
         held = run / "status-trace.json"
         rows: list[dict[str, Any]] = json.loads(held.read_text(encoding="utf-8"))["rows"] if held.is_file() else []
         rows.append(trace_row(read_status, backend_type_id, clock))
@@ -2429,7 +2442,8 @@ def self_test() -> list[str]:
                 "S",
                 "approval",
                 7,
-                command=["py", "platform"],
+                submit_command=["py", "leased"],
+                collect_command=["py", "platform"],
                 read_status=lambda: synthetic_status("calibrating"),
                 run_command=fake_run,
                 launch=lambda argv: FakeProcess(),
@@ -2447,7 +2461,8 @@ def self_test() -> list[str]:
             "S",
             "approval",
             7,
-            command=["py", "platform"],
+            submit_command=["py", "leased"],
+            collect_command=["py", "platform"],
             read_status=lambda: synthetic_status("idle"),
             run_command=fake_run,
             launch=lambda argv: FakeProcess(2),
@@ -2634,7 +2649,8 @@ def main(argv: list[str]) -> int:
                 stamp,
                 approval,
                 args.backend_type_id,
-                command=[qi_python, str(ROOT / "scripts/qi_platform.py")],
+                submit_command=[qi_python, str(ROOT / "scripts/qi_platform_leased.py")],
+                collect_command=[qi_python, str(ROOT / "scripts/qi_platform.py")],
                 read_status=live_status_reader(qi_python),
                 run_command=run_command,
                 launch=lambda argv: subprocess.Popen(argv),  # noqa: S603

@@ -1,10 +1,10 @@
 # Predictions for the column-one restriction comparison (PR 1172, Iso -> N-)
 
 Written before any check ran. Head under test: gororoba-quantum 0af57834a (read-only). Host for computation:
-ALIENWARE (WSL), Singular 4.4.1, python-flint 0.9.0, sympy 1.14.0, Python 3.14.9, venv gq-max, OMP_NUM_THREADS=1,
+XXXXXXXXX (WSL), Singular 4.4.1, python-flint 0.9.0, sympy 1.14.0, Python 3.14.9, venv gq-max, OMP_NUM_THREADS=1,
 OPENBLAS_NUM_THREADS=1. Exact arithmetic over Q(i) only. Scope: column 1 (header quadruple q_1 = (1,2,4,6)).
 
-## Inputs (sha256, identical on the PR worktree and on ALIENWARE)
+## Inputs (sha256, identical on the PR worktree and on XXXXXXXXX)
 
 ```
 96b945c5497377e80adcd2664907ae1a655d063181cfa0c1393b6a012ab5d561  docs/evidence/a5-exceptional-fibers/working/runs/iso-nm-induced-map/fiber-cone-chart-route.md
