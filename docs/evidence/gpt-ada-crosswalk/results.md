@@ -79,18 +79,19 @@ Proof (inference from published results, written here; formal port owed).
    deficit rho(2^n) - (n + 5) = 4a + 2^b - b - 5 vanishes exactly at n = 3, 4, 5 among n >= 3; for n <= 3 the whole
    algebra is norm-multiplicative and its dimension equals rho(2^n).
 7. Maximal unit sets. A set of imaginary basis units spans pure alternatives exactly when its members anticommute
-   pairwise under left multiplication, since L(a)^2 = -|a|^2 I on the span polarizes to {L_i, L_j} = 0. Let such a set in
-   A_(n+1), n >= 3, have the maximal size V_n + 1. Equality in steps 4 and 5 puts e_(2^n) in the set and gives
-   dim pi(U) = V_n >= 7 > 2, so pi(U) has a common column. A unit below 2^n has column (1, 0) and one above has (0, 1),
-   so the other V_n units are all e_a or all e_(a + 2^n), with {e_a} a maximal set of A_n. Conversely, let
-   {e_a} be a maximal set of A_n. Every element of the span of {e_a} and e_(2^n) is (a, 0) + s e_(2^n), and every element
-   of the span of {e_(a + 2^n)} and e_(2^n) is (0, a) + s e_(2^n), with a pure alternative, so both lifts span pure
-   alternatives by the criterion of step 4. The number of maximal sets therefore doubles from 1 at n = 3 and is 2^(n - 3).
-8. Two-term elements. Let P = {L_i, L_j}/2 for distinct imaginary units. L_i L_j e_q is a sign times e_(i^j^q), so P e_q
-   is 0 or a sign times e_(i^j^q), and P is symmetric because L_i and L_j are skew. (L_i + s L_j)^2 = -2 I + 2 s P. If the
-   units anticommute, P = 0 and L(e_i + s e_j) is invertible. Otherwise P acts on some span of e_q and e_(i^j^q) by
-   [[0, c], [c, 0]] with c = 1 or -1, whose eigenvalues are 1 and -1, so -2 I + 2 s P has a kernel for both signs s. Hence
-   L(e_i + s e_j) is singular exactly at non-anticommuting pairs, for every n and both signs.
+   pairwise under left multiplication, since L(a)^2 = -|a|^2 I on the span polarizes to {L_i, L_j} = 0. Let such a set
+   in A_(n+1), n >= 3, have the maximal size V_n + 1. Equality in steps 4 and 5 puts e_(2^n) in the set and gives
+   dim pi(U) = V_n >= 7 > 2, so pi(U) has a common column. A unit below 2^n has column (1, 0) and one above has (0, 1), so
+   the other V_n units are all e_a or all e_(a + 2^n), with {e_a} a maximal set of A_n. Conversely, let {e_a} be a
+   maximal set of A_n. Every element of the span of {e_a} and e_(2^n) is (a, 0) + s e_(2^n), and every element of the
+   span of {e_(a + 2^n)} and e_(2^n) is (0, a) + s e_(2^n), with a pure alternative, so both lifts span pure
+   alternatives by the criterion of step 4. The number of maximal sets therefore doubles from 1 at n = 3 and is
+   2^(n - 3).
+8. Two-term elements. Let P = {L_i, L_j}/2 for distinct imaginary units. L_i L_j e_q is a sign times e_(i^j^q), so
+   P e_q is 0 or a sign times e_(i^j^q), and P is symmetric because L_i and L_j are skew. (L_i + s L_j)^2
+   = -2 I + 2 s P. If the units anticommute, P = 0 and L(e_i + s e_j) is invertible. Otherwise P acts on some span of e_q and
+   e_(i^j^q) by [[0, c], [c, 0]] with c = 1 or -1, whose eigenvalues are 1 and -1, so -2 I + 2 s P has a kernel for
+   both signs s. Hence L(e_i + s e_j) is singular exactly at non-anticommuting pairs, for every n and both signs.
 
 ## P2. Kitaev-Wen register of the Craig construction: confirmed
 
@@ -170,18 +171,21 @@ the shared word is a name collision.
 ## P5. FoldMerge as homotopy transfer: confirmed
 
 With m_1 = 0 every m_3 term of the n = 3 Stasheff relation carries m_1, so the relation reads
-m_2(m_2 x 1) = m_2(1 x m_2) up to sign under any convention, and no m_3 rescues a nonassociative m_2 [T]; the octonion
-basis triple (e_1, e_2, e_4) has associator 2 e_7 [E]. No other differential on O helps, since the arity-two relation makes
-m_1 a derivation of the product. Ungraded, every derivation of O is skew, so m_1^2 = 0 gives m_1^T m_1 = 0 and m_1 = 0. A
-Z grading of O sits in degree 0, because the powers of a homogeneous element of nonzero degree would be nonzero in
-infinitely many degrees, so m_1 of degree 1 is 0. A nontrivial Z/2 grading comes from a Cayley-Dickson doubling
-(Elduque, *Composition algebras and their gradings*, 2009, Theorem 3.2), so on the division algebra O it is H + H e_4 up
-to automorphism [T]. The odd superderivations of that grading form the zero space
-(`octonion_differentials`, exact rank; the quaternions, as control, have a two-dimensional one) [E]. Hence no uncurved A-infinity structure on O, in these three conventions, has the octonion
-product as m_2 [T]. A contraction (p, i, h) with zero differential would also need
-i p = id on A_4, impossible through dimension 8. The poster's barycenter beta u + alpha v is the left Perron vector of
-the two-state stochastic matrix, and both coordinates tend to (beta u_0 + alpha v_0)/(alpha + beta) (exact check: 11/8
-at alpha = 1/3, beta = 1/5, u = 7, v = -2).
+m_2(m_2 x 1) = m_2(1 x m_2) up to sign under any convention, and no m_3 rescues a nonassociative m_2 [T]; the octonion basis triple
+(e_1, e_2, e_4) has associator 2 e_7 [E]. No other differential on O helps, since the arity-two relation makes m_1
+a derivation of the product. Ungraded, every derivation of O is skew, so m_1^2 = 0 gives m_1^T m_1 = 0 and m_1 = 0; the
+convention D(ab) = D(a) b - a D(b) gives D(1) = 0 and then D(b) = -D(b). A Z grading of O sits in degree 0, because
+the powers of a homogeneous element of nonzero degree would be nonzero in infinitely many degrees, so m_1 of degree 1
+is 0. For a Z/2 grading with odd part 0 an odd m_1 is 0. Otherwise left multiplication by a nonzero odd u is injective
+and exchanges the two parts, so the even part is a four-dimensional unital subalgebra, a quaternion algebra H. The
+grading map is an automorphism, hence an isometry, so the parts are orthogonal and O is the double H + H u [T]
+(compare Elduque, *Composition algebras and their gradings*, 2009, Theorem 3.2). The odd superderivations of that
+grading form the zero space (`octonion_differentials`, exact rank; the quaternions, as control, have a two-dimensional
+one) [E]. Hence no uncurved A-infinity structure on O, in these three conventions, has the octonion product as m_2
+[T]. A contraction (p, i, h) with zero differential would also need i p = id on A_4, impossible through dimension 8.
+The poster's barycenter beta u + alpha v is the left Perron vector of the two-state stochastic matrix, and both
+coordinates tend to (beta u_0 + alpha v_0)/(alpha + beta) (exact check: 11/8 at alpha = 1/3, beta = 1/5,
+u = 7, v = -2).
 
 ## P6. Archive keyword audit: the count prediction fails; the content prediction holds
 

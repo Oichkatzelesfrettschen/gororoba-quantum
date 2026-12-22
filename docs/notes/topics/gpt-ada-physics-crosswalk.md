@@ -193,7 +193,9 @@ the surreal-noncommutative notes). Conversation text stays private; the table pa
 - A Lean statement and proof of the n + 5 bound for linear norm-multiplicative subspaces, beside the composition-algebra
   and Hurwitz-Radon formalization in gororoba-math.
 
-Three earlier items are settled in the [record](../../evidence/gpt-ada-crosswalk/results.md):
+## Settled items
+
+The [record](../../evidence/gpt-ada-crosswalk/results.md) holds the proofs:
 
 - The number of maximal basis spans is 2^(n-3) for every n >= 3 (P7, step 7) [T].
 - L(e_i + s e_j) is singular exactly at non-anticommuting pairs for every n and both signs (P7, step 8) [T].
