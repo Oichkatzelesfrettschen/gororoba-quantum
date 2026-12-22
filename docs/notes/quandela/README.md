@@ -225,8 +225,14 @@ records the dashboard route, browser probe and limits of the available count.
 
 ## Explorer plan, credits and notebooks
 
+Since 2026-11-30 the free Explorer plan gives 600 QPU seconds a month, shared by
+`qpu:belenos` and `qpu:ascella`, and credits no longer pay for jobs. The
+[billing guide](../../runbooks/quandela-credit-optimization.md#the-free-plan-in-seconds)
+holds the rules, the sources and how many jobs a month fits. The credit figures
+below describe jobs up to 2026-11-28.
+
 The [Belenos gauge cases](../../runbooks/quandela-credit-optimization.md#belenos-gauge-cases)
-track the difference between tariff estimates, observed usage and budget reservations.
+record two December jobs that used 248 s and no credits.
 
 The [22 October token-usage and API audit](../../evidence/provider-api-audit/README.md) distinguishes
 free-credit consumption from purchased-credit consumption and from an unavailable remaining balance.
@@ -237,8 +243,10 @@ their own source dates; they are neither a live balance nor an execution authori
 
 The account holds the free Explorer offer. Its plan, monthly credit grant and reset, unused-credit rule, job limits, per-job seconds, per-shot credit prices and priority are recorded in the private gororoba-infrastructure repository.
 
-The Explorer offer's per-job price, its QRNG price and its notebook price
-are not readable here. The portal renders them from the offer record
+The public offer list answers since at least 2026-12-22 and states a notebook price of 0
+per second ([extract](../../evidence/quandela/explorer-offer-2026-12-22.json)). Before that, the
+Explorer offer's per-job price, its QRNG price and its notebook price
+were not readable here. The portal renders them from the offer record
 (`price_per_job`, `price_notebook_per_sec`), which the logged-in session
 reads; the public offer list the pricing page calls,
 `/api/public/offer/list`, answered 404 (`offer/sources.json`). A notebook is
@@ -260,8 +268,7 @@ rather than drawing fractional credits at the physical shot rate (1e-06 credits/
 billing zero credits. The same report gives `qpu:ascella` 36.6056 free credits across 38
 jobs (0.963 per job), so no per-job base of 1.0 plus a shot tariff fits the physical
 platform's total either. The precise contractual simulator tariff remains
-unresolved pending provider clarification; cases targeting `sim:ascella` must budget at
-least 1.0 credit per job to avoid under-budgeting.
+unresolved for that period; since 2026-11-30 the offer record marks simulators as consuming no time.
 
 ## Platforms
 
