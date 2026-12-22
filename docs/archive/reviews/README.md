@@ -476,3 +476,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [parallel-rule-floor/record.md](parallel-rule-floor/record.md) | agy Neon low and opencode Savant, then the Advisor, on the 100 ms floor of the process-pool rule (PR 1356) |
 | [lean-two-term-and-null-cone-citations/record.md](lean-two-term-and-null-cone-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean two-term law and split null-cone rule in rows A5-629 to A5-631 and A5-766 (PR 1361) |
 | [a5-level-doubling/review.md](a5-level-doubling/review.md) | agy Neon low and opencode Savant on the pair rule, the pencil doubling, the slice at dimension 16 and the star criterion (PR 1362) |
+| [cd-block-sign-parity/record.md](cd-block-sign-parity/record.md) | agy Carbon medium and opencode Savant, then the Advisor, on the proof that parallel sign blocks hold an even number of minus signs at every level (PR 1369) |
