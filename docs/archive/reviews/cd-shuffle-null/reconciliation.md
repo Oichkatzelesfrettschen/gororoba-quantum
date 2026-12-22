@@ -10,7 +10,7 @@ Readers: agy gemini-4-neon-low and opencode-go/subq-savant-1.4-free (high), one 
 | "the background of each bin stays the forward one" misstates the shuffle | opencode | survives: the README says the background estimate is the forward one and bin q carries the subtracted images of bin p XOR q |
 | No inbound link to the directory | opencode | survives: the tess-tglc-star-model README links it |
 | Git history orders only the T4 prediction before its result | agy, opencode | survives as wording: the README states which order the history shows and which rests on the write time |
-| CD_MODE comment gives P < 128; the mode error omits cdP and cdsP | agy, opencode | survives: the comment gives P < 2^k (255 at 140 bins); the error lists both modes |
+| CD_MODE comment gives P < 128; the mode error omits cdP and cdsP | agy, opencode | survives: the comment gives 1 <= P < 128 at 140 bins, the range check admits 1 to 255 for dimension 256, and the half-bin refusal then rejects 128 to 255 (corrected after the second-round read, which found the earlier text "P < 2^k (255 at 140 bins)" stale); the error lists both modes |
 | A unit past 2^k fails only after the background and filter run | opencode | boundary: cd_shuffle rejects it with SystemExit before any score is written; the cost is wasted work |
 | The mover test passes for the wrong reason (the shuffle moves the mover off the track) | opencode | survives: the test now uses a mover of one pixel per two bins, which the unsigned unit 1 keeps (128) and the signed unit cancels (0); with the sign dropped from apply_cd_shuffle it fails |
 
