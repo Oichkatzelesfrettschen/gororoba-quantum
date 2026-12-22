@@ -106,7 +106,7 @@ The tier-one potential A/L^9 - 2 sqrt(A B)/L^12 + B/L^15 equals the square L^-7 
 zero-energy endpoint of its own window. The radial exponents follow from the scaling ansatz: flux r_3 (two long
 directions) -24, flux r_1 and r_2 and the Casimir winding sum -21, wall flux -18.
 
-Replay (2026-12-21, x86_64 WSL CachyOS workstation, Python 3.12 with the pinned requirements, Lean 4.35.0 with the
+Replay (2026-12-21, x86_64 Linux, Python 3.12 with the pinned requirements, Lean 4.35.0 with the
 pinned Mathlib; prediction recorded at 23:32:56Z before the run, sha256 91d88542c0bd276fc9c5d1fd06bf3b14b233c1d9b0b58e4d21fc227f2946605b,
 held in the workspace infrastructure records). ds-frontier 17e778f: 439 of 440 `SHA256SUMS` entries match, and the
 one miss is `.gitignore`, which the manifest lists and the tree lacks. `python reproduce.py --paper main.tex` exits 0:
