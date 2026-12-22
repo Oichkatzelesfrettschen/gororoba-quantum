@@ -26,5 +26,5 @@ The orthogonal two-term pairs number O(N) = 2^(N-1) (3N - 9/2) + 3 (63, 171, 435
 Defect spectrum (computed, every dim 32 to 256): d takes the values 8, 16, ..., dim - 8. The counts are palindromic under d -> dim - 8 - d, and the top value dim - 8 stands unpaired as the largest class (dim 256: 1740 at both 8 and 240, 2118 at 248). A realization of top defect loses (dim - 8)/2 directions: 124 of 256 at the time-bin level.
 
 Open, with falsifiers:
-- The recursion is proved here only for N <= 8. The block mechanism (low and high copies) is a hypothesis; one more level (dim 512) or a proof would settle it.
+- The recursion is proved here only for N <= 8. The block mechanism (low and high copies) is a hypothesis; one more level (dim 512) or a proof would settle it. Settled: dim 512 holds (RESULT-T6b-T6c.md), and gororoba-math proves the recursion, the block mechanism and the palindrome (RESULT-T6e-proof-map.md).
 - The mechanism behind the palindrome is unstated. Against it: any level where the counts break the symmetry.

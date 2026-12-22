@@ -39,5 +39,4 @@ Agreement with published counts (de Marrais, read through the arXiv texts):
 Consequences:
 - For the shuffle null: a two-term realization at the time-bin level (dim 256) loses exactly as many directions as its element has two-term annihilators. The 2499 pairs with none are the valid two-term realizations.
 
-Open:
-- A proof of the per-pair identity, of the recursion Z(N) = 2 Z(N-1) + (2^(N-1)-1)(2^(N-1)-2), equivalently Z(N) = 2^(2N-1) - (6N-3) 2^(N-2) - 2, and of the palindrome. A proof agent works from alignedPairCount_succ_cases.
+Proof status: the per-pair identity, the recursion Z(N) = 2 Z(N-1) + (2^(N-1)-1)(2^(N-1)-2) (equivalently Z(N) = 2^(2N-1) - (6N-3) 2^(N-2) - 2) and the palindrome are theorems of gororoba-math, read through the bridges d = 2N and m = N. RESULT-T6e-proof-map.md gives the theorem names, file digests and commits.
