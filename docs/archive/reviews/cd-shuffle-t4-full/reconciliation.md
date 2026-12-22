@@ -54,3 +54,5 @@ The pull request merged at 2026-12-22T19:20:41Z (d362f4e0a) before this read ran
 | Neon 5: the raw reader reports are not in the tree | boundary | raw reports stay in the ignored local review directory; this record carries each finding |
 | Nemotron 3: a reader of the current file alone may miss that the code once accepted several options | boundary | the delta-reader section above records the earlier behavior and its fix; the script carries no history |
 | Nemotron 2: the exit-2 check could be bypassed | refuted | --flip35 --random and --twist --transpose exit 2 with the message |
+
+Hosted Codex round on the follow-up head 7c1a034da: clean (receipt comment, no inline finding). The Advisor, as last reviewer before that round, raised the root-name check, the repeated-option wording, the split of the Neon 5 and Nemotron 3 rows and the residual-risk search; each is resolved above or in the pull-request body.
