@@ -36,12 +36,12 @@ searches) runs through parallel.py, an order-preserving process pool started
 with spawn on every platform, so a parallel run returns exactly what the
 serial loop returns; a serial loop over such items is a defect review
 rejects. One exception holds: a loop may stay serial when its whole serial run,
-at the largest size its callers use, is measured under 100 ms and the docstring,
-the review record or the thread reply states the time. The first use of the pool
-costs more than that (measured on the build host with six workers: 113 ms for a
-loop of 1.1 ms, and 2.9 ms with a warm pool). Items that share a seeded generator draw every item's inputs first,
-in the generator's order, and then map, so pooled and serial runs write the
-same bytes. The worker count comes from the host the process runs on:
+at the largest size its callers use, is measured under 100 ms on the build host
+and the docstring, the review record or the thread reply states the time. The
+first use of the pool costs more than that (measured there with six workers:
+113 ms for a loop of 1.1 ms, and 2.9 ms with a warm pool). Items that share a
+seeded generator draw every item's inputs first, in the generator's order, and
+then map, so pooled and serial runs write the same bytes. The worker count comes from the host the process runs on:
 `parallel.available_cpus()` takes the scheduler affinity mask bounded by the
 CPU quota of the process's cgroup and every ancestor, so the build host, a
 CI runner and a Kaggle kernel each use every CPU they grant.

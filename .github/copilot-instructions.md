@@ -38,5 +38,6 @@ Repository rules a review checks here (`AGENTS.md`, `ci/AGENTS.md` and `docs/REA
 - Algebra: `gororoba_quantum/cd_core.py` is the specification; `a -> L_a` is a linear encoding, never a homomorphism;
   algebra index bit `b` sits on qubit `b`. Ledgers such as `docs/evidence/a5-exceptional-fibers/ledger.tsv` carry
   each claim's status, evidence and falsifier, and a sentence elsewhere may not claim more than its row.
-- Every CPU-bound loop over independent items runs through `gororoba_quantum/parallel.py`.
+- Every CPU-bound loop over independent items runs through `gororoba_quantum/parallel.py`, except a loop whose whole
+  serial run is recorded under 100 ms (`ci/AGENTS.md`).
 - Text is American English and emoji-free.

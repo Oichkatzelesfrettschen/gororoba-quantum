@@ -46,8 +46,8 @@ the two differ.
   require it.
 - Every CPU-bound loop over independent items runs through parallel.py, and
   a serial loop over such items is a defect review rejects, unless its whole
-  serial run is measured under 100 ms at its largest size and the measurement
-  is recorded ([ci/AGENTS.md](ci/AGENTS.md)). Items that share
+  serial run, at the largest size its callers use, is measured under 100 ms
+  and the time is recorded ([ci/AGENTS.md](ci/AGENTS.md)). Items that share
   a seeded generator draw every input first, then map. A batched replicate
   estimator keeps the scalar arithmetic bits
   ([vectorized-fits](docs/runbooks/vectorized-fits.md)).
