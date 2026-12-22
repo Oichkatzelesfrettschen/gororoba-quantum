@@ -2,11 +2,13 @@
 
 PR 1314 extends `docs/evidence/a5-nilpotent-idempotent-counts/` with doubling parameters, seeded generic sign
 tables and two-term kernels over finite fields, and adds ledger rows A5-763 to A5-765. `workspace/review_tier.py`
-reads tier T3 from the diff (1161 changed lines, 7 files, structured data). The reviewed head is d4cb9da60; one brief
-(ignored `docs/local/briefs/a5-counts-parameters.md`, built from `workspace/review-brief-template.md`) went to every
-reader, and every reader ran read-only with `git status` clean afterwards.
+reads tier T3 from the diff (1161 changed lines, 7 files, structured data at d4cb9da60). The first pass read
+d4cb9da60 on one brief. The second pass, chosen by the owner, read the resolved head fe4fada65 (the branch with main
+merged) on one self-contained later-pass brief that embeds the changed files and the first pass's dispositions. The
+briefs stay in the ignored `docs/local/briefs/`, built from `workspace/review-brief-template.md`. Every reader ran
+read-only with `git status` clean afterwards.
 
-## Readers
+## Readers, first pass (d4cb9da60)
 
 | Reader | Route | Outcome |
 |---|---|---|
@@ -14,10 +16,19 @@ reader, and every reader ran read-only with `git status` clean afterwards.
 | opencode `opencode/muse-ember-1.1-free` | `workspace/opencode-redteam.sh` | refused: provider free-usage limit reached |
 | opencode `opencode-go/subq-savant-1.4-free` | `workspace/opencode-redteam.sh` | report, 12 findings and 1 conjecture; read access stopped at the worktree, so it read neither the workspace guide nor git history, and the worktree moved to the agy fixes during its read |
 
-The hosted Codex round is skipped under the owner's ruling of 2026-12-18 (no hosted round until 2026-12-21). The
-Advisor tool is absent from this session; the last review goes to the owner as a question.
+## Readers, second pass (fe4fada65)
 
-## Dispositions
+| Reader | Route | Outcome |
+|---|---|---|
+| opencode `opencode-go/glm-5.3#high` | `workspace/opencode-redteam.sh --visibility public` | report, 2 findings and 2 conjectures |
+| opencode `opencode-go/hy4#high` | the same | report, 5 findings and 4 conjectures |
+| opencode `opencode-go/subq-savant-1.4-free#high` | the same | report, 3 findings and 1 conjecture; the model of the first pass, so no new model family |
+| vibe `zai-glm-5-3-flash-vibe-free` | `workspace/vibe-review.sh` in tmux, on a 2.4 MB copy of the changed and cited files | report, 6 findings and 2 conjectures; a first run on the whole tree stopped when its export filled the scratch disk |
+| NVIDIA `nemotron-3-ultra-550b-a55b`, then `nemotron-3.5-super-vl-120b-a12b` | `nvidia-api/` rows of the same launcher | not run: each spent its 16384 output tokens before any report text (`finish_reason` length) |
+| opencode Zen free rows | none | not run: the shared free limit was closed until 2026-12-22T05:25Z |
+| opencode iceman rows | none | not run: the launcher refuses them; hy4 took the seat |
+
+## Dispositions, first pass
 
 | # | Reader | Finding | Disposition |
 |---|---|---|---|
@@ -40,15 +51,43 @@ Advisor tool is absent from this session; the last review goes to the owner as a
 | S11 | Savant | the parameter -1 count at n = 1 is pinned only by the self-test | Refuted: the cd_core control (1, 3, False) pins 0 idempotents in `--check`, and the declared map equates parameter -1 with cd_core |
 | S12 | Savant | the F_2 self-test control would misfire on a pair of rank D / 2 | Fixed in d389307e4: the control picks a singular pair whose rational rank differs from D / 2 |
 
-## Open hypotheses
+## Dispositions, second pass
 
-- agy, conjecture A: every two-term kernel dimension is a multiple of 4 and at most D / 2 - 4. The multiple-of-4 part
-  is asserted to D = 256 by `annihilator_strata.py`; the bound is untested.
-- agy, conjecture B, and Savant, H1: a stratum correspondence explains the equal D = 32 counts 168 and 168. Cheapest
-  test: tabulate the block-determinant census at D = 32 by stratum (low-low, doubling unit, high-high, cross).
+Every row marked Fixed is fixed in 818e5aadf; c20e22e32 regenerates `result.json`.
+
+| # | Reader | Finding | Disposition |
+|---|---|---|---|
+| G1 | GLM-5.3 | `validate` compares each count with the row's own `formula_*` field, and pins the D = 32 histogram only by its total | Fixed: `closed_forms(n, p)` recomputes the formulas, and both histograms are pinned |
+| G2 | GLM-5.3 | A5-763 says the n = 1 count follows the square class of -g_1; g_1 v^2 = 1/4 gives g_1 | Fixed: the count is 1 + chi(g_1), in the ledger, the README and the script comment; the F_3 rows of the record contradicted the old text |
+| H1 | hy4 | the counts fail at a zero parameter, which "every doubling parameter" and "every nonzero parameter vector" admit; at (0, 1) over F_3, 18 idempotents against 12 | Fixed: every g_i nonzero is stated in the README, A5-763 and the status note, and two controls carry the degenerate counts |
+| H2 | hy4 | `validate` runs on the recomputation and never on `result.json` | Fixed: G1's checks, and a test that runs `validate` on the retained record and on seven forged copies; `--check` still compares bytes |
+| H3 | hy4 | tr G = 2D holds by construction, and each negative Gram test fails both conditions | Fixed: the docstring and statement 9 say so, and each test matrix now fails one condition alone |
+| H4 | hy4 | S8's fix missed the status note, which keeps an undefined k | Fixed: h = 2^(n-1) |
+| H5 | hy4 | "four controls" over a table of five | Fixed: seven, with the two new ones |
+| T1 | Savant | H1's defect, with (1, 0) over F_3 as the counterexample | Fixed with H1 |
+| T2 | Savant | G1's defect; `declared_map` levels and an empty odd-prime table also pass | Fixed: both are pinned |
+| T3 | Savant | the point-count formula of "Counts over odd finite fields" lacks its determinant hypothesis | Fixed: the section states that the cd_core norm is a sum of m squares, the case it proves |
+| Z1 | vibe | H1's defect, with 6 idempotents and 1 square-zero element at (0, 1) | Fixed with H1. The counts are refuted: they take e_2 e_3 = 0, where the doubling gives e_2 e_3 = -e_1, and the control measures 18 and 9 |
+| Z2 | vibe | H4's defect | Fixed with H4 |
+| Z3 | vibe | `validate` leaves `gammas` and `flip` of the case rows unchecked | Fixed |
+| Z4 | vibe | the D = 32 histogram and the declared-map levels are unpinned | Fixed with G1 and T2 |
+| Z5 | vibe | H5's defect | Fixed with H5 |
+| Z6 | vibe | "maps span(e_k, e_k') onto" misleads, since the image is another pair | Fixed: "into ... a pair of the same pairing", which is also right for a singular block |
+| O1 | reconciling session | A5-764 presents the field-independent kernel dimension as new, while `finrank_ker_mulLeft_e_add_e` and `finrank_ker_mulLeft_e_sub_e` (gororoba-math) prove it over every nontrivial commutative ring in which 2 is a non-zero-divisor | Fixed: A5-764 and statement 11 cite the theorem and keep the Gram spectrum and the F_2 rank as their own content |
+
+## Hypotheses, closed
+
+The first pass left two hypotheses open, and the second-pass conjectures of all four readers restate one rule: a
+same-half pair has twice the nullity of its low parts, and a cross-half pair h - 4 minus twice it. Ledger row A5-262
+already states it, and `CayleyDickson.Tower.alignedPairCount_succ_of_msb_eq`, `alignedPairCount_succ_add` and
+`alignedPairCount_succ_eq_zero` prove it at every level in gororoba-math
+(`lean/GororobaMath/CayleyDickson/TwoTermRecursion.lean`). It gives the equal counts 168 at D = 32. The multiple of 4
+and the bound D / 2 - 4 of agy's conjecture A are `four_dvd_alignedPairCount` and `alignedPairCount_add_four_le` in the
+same file. Statement 12 of the README cites the rule; the record claims nothing new here.
 
 ## Validation
 
-At a9af27282 on the compute workstation (CachyOS WSL, Python 3.14.7, NumPy 2.5.4): `--check`, both self-test modes,
-pytest, ruff, mypy, `ci/seed_provenance.py --check`, `ledger.py --check` and `scripts/check_markdown_links.py
---root .`. `result.json` sha256 `6b1a0ebdcbd549115e6af34345b154bcff380fdd90feb0c07c4fb0d793bf0912`.
+At 818e5aadf, whose run wrote the `result.json` of c20e22e32, on the compute workstation (CachyOS WSL, Python 3.14.7, NumPy 2.5.4): `--check`, both self-test modes,
+pytest (23 tests), ruff format and check, mypy, `ci/seed_provenance.py --check` and `ledger.py --check`.
+`result.json` sha256 `01065ec7c9675710b725644aec28b36b4e5332ed735f0359b1ba8eff9ad15331`. Predictions Q11 and Q12 (bc8c46cc5, before the run) held. The ten hosted checks passed
+at fe4fada65. `scripts/check_markdown_links.py --root .` fails on main itself, in two files outside this change.
