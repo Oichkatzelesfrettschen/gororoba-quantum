@@ -1,0 +1,7 @@
+# Added text that ci/check_us_spelling.py passes: "path GLOB" leaves files unread, "text PHRASE" passes a quoted
+# title, a name or an upstream identifier.
+# The checker's own fixtures hold British words.
+path ci/check_us_spelling.py
+# Published names of gororoba_quantum/tess/blind_search.py and the TESS sector 19 scripts.
+text centre_kernel
+text neighbour_ok
