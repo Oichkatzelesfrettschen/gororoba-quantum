@@ -79,19 +79,21 @@ def class_of(code: int) -> Class:
     return canonical(np.array([1, *(1 - 2 * (code >> k & 1) for k in range(15))]).reshape(4, 4))
 
 
-def reached(bits: int) -> set[Class]:
+def reached_on(level: tuple[int, tuple[int, ...]]) -> set[Class]:
+    """The classes of the blocks of every operand +-1 on one flat of one subgroup, over every input coset."""
+    bits, h = level
     signs = 1 - 2 * table(bits)
-    size = len(signs)
-    found: dict[bytes, Class] = {}
-    for h in planes(size):
-        starts = [x for x in range(size) if x == min(x ^ k for k in h)]
-        for o, c, flips in itertools.product(starts, starts, itertools.product((1, -1), repeat=3)):
-            weight = (1, *flips)
-            block = np.array([[weight[i ^ j] * signs[o ^ h[i ^ j], c ^ h[j]] for j in range(4)] for i in range(4)])
-            found.setdefault(block.tobytes(), ())
-            if not found[block.tobytes()]:
-                found[block.tobytes()] = canonical(block)
-    return set(found.values())
+    starts = [x for x in range(1 << bits) if x == min(x ^ k for k in h)]
+    blocks = {}
+    for o, c, flips in itertools.product(starts, starts, itertools.product((1, -1), repeat=3)):
+        weight = (1, *flips)
+        block = np.array([[weight[i ^ j] * signs[o ^ h[i ^ j], c ^ h[j]] for j in range(4)] for i in range(4)])
+        blocks[block.tobytes()] = block
+    return {canonical(block) for block in blocks.values()}
+
+
+def reached(bits: int) -> set[Class]:
+    return set().union(*ordered_map(reached_on, [(bits, h) for h in planes(1 << bits)]))
 
 
 def closed_form_holds(bits: int) -> bool:

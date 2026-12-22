@@ -60,9 +60,9 @@ subgroups H != K the flats are not parallel, and the control finds odd blocks at
 One photon reads it. A coupler that sends the photon into columns 0 and 1 of a block with equal amplitude gives each row r the rate
 (1 + B_r0 B_r1) / a^2, for the scale a of the embedded block; the same on columns 2 and 3 gives the other four row products, and the
 eight products multiply to the parity. The scale a = 4 fits every sign block, so the reading needs no knowledge of the class. A two-photon
-reading of four-sign products costs about twice the time and a rate of order 1 / a^4. No job is proposed: the
-[Ascella four-term case](../../design/ascella-pathion-four-term-blocks-case.md) reads signed blocks of this kind, and the two
-[associator visibility](../../design/belenos-associator-visibility-case.md) jobs hold two-photon readings of Hadamard sign blocks on Belenos.
+reading of four-sign products takes 12.6 to 14.6 s a setting on Belenos against 6 to 7 s for one photon, and its rate is of order 1 / a^4. No
+job is proposed: the [Ascella four-term case](../../design/ascella-pathion-four-term-blocks-case.md) reads signed blocks of this kind, and the two
+[associator visibility](../../design/belenos-associator-visibility-case.md) jobs already show on Belenos that two-photon counts follow four-sign products.
 
 ## Scope
 
@@ -74,6 +74,8 @@ reading of four-sign products costs about twice the time and a rate of order 1 /
   [the sign-rank note](../../notes/left_mult_sign_rank.md), after Albuquerque and Majid; [Ren and Zhao](../../notes/papers/2205.07986.md) give another
   closed form, and [Bales](../../notes/1602.02843.md) periodic structure in the high bits. The sign-rank note proves an even count for whole rows
   and columns, the case H = (Z/2)^n here.
-- The law for parallel flats of rank 2 <= k < n, and the exclusion of the three classes at every n, were found in no file of this repository or
-  gororoba-math (search and two readers, 2026-12-22). No literature search beyond the notes above is recorded, so the novelty is a repository
-  statement.
+- Known special case: Theorem 7.18 of [Levratti's preprint](../../notes/papers/levratti-2026-sign-parity-zero-divisors.md) states that the three splits
+  of a 2-flat F of nonzero units multiply to -1. With the antisymmetry of the twist this is the law for k = 2 and o + H = c + H = F.
+- The law for two different cosets and for every rank 2 <= k < n, and the exclusion of the three classes at every n, were found in no file of this
+  repository or gororoba-math (search and two readers, 2026-12-22). No literature search beyond the notes above is recorded, so the novelty is a
+  repository statement.
