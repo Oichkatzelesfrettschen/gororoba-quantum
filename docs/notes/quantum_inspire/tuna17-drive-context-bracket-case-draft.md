@@ -144,7 +144,8 @@ drive effect from the scatter above.
 ## Admission
 
 - The owner approves each stage and the QX twin separately.
-- The device accepts jobs. Tuna-17 read offline on 2026-11-27, and the provider's disk fault was open then (issue 941).
+- The device accepts jobs. Tuna-17 read offline on 2026-11-27, with the provider's disk fault open (issue 941), and again
+  on 2026-12-22 from the public status dashboard.
 - The submit gate, the account queue rule and the per-batch records are those of
   [tuna17-interleaved-submit-gate.md](tuna17-interleaved-submit-gate.md).
 - The retained QRNG draw for the order is named in the written case.

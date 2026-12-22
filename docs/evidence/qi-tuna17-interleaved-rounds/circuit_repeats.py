@@ -164,6 +164,22 @@ def power(effect: float, sd: float, critical: float) -> float:
     return float(stats.nct.sf(critical, FREEDOM, effect * math.sqrt(BATCHES) / sd))
 
 
+def flag_power(item: tuple[float, dict[str, float], float]) -> dict[str, float]:
+    contrast, deviations, critical = item
+    return {f"power_{model}": round(power(abs(contrast), sd, critical), 4) for model, sd in deviations.items()}
+
+
+def batch_deviations(scatter: float, seconds_apart: float) -> dict[str, float]:
+    """Standard deviation of one batch contrast under each scatter model, half the batches bracketed."""
+    shot = 0.25 / SHOTS
+    step = scatter * JOB_SPACING_SECONDS / seconds_apart
+    offset = scatter / 2
+    return {
+        "random_walk": math.sqrt((step / 2 + step) / 2 + 1.75 * shot),
+        "independent_offsets": math.sqrt(1.75 * offset + 1.75 * shot),
+    }
+
+
 def expected_q(repeat: dict[str, Any], sigmas: dict[int, float], step: float) -> dict[str, float]:
     assumed = math.fsum(
         case.base.binomial_variance(r["first"], SHOTS)
@@ -183,26 +199,19 @@ def sizing(
 ) -> dict[str, Any]:
     flags = [r for r in analysis["rows"] if r["flagged"] and r["unit"] in CONDITIONS]
     critical = float(stats.t.isf(FAMILY_LEVEL / len(flags), FREEDOM))
-    scatter = repeat["scatter_variance"]
-    shot = 0.25 / SHOTS
-    step = scatter * JOB_SPACING_SECONDS / repeat["seconds_apart"]
-    offset = scatter / 2
-    deviations = {
-        "random_walk": math.sqrt((step / 2 + step) / 2 + 1.75 * shot),
-        "independent_offsets": math.sqrt(1.75 * offset + 1.75 * shot),
-    }
+    step = repeat["scatter_variance"] * JOB_SPACING_SECONDS / repeat["seconds_apart"]
+    deviations = batch_deviations(repeat["scatter_variance"], repeat["seconds_apart"])
+    contrasts = [raw_contrast(crosstalk, r) for r in flags]
+    powers = ordered_map(flag_power, [(contrast, deviations, critical) for contrast in contrasts])
     rows = [
         {
             "unit": r["unit"],
             "context": r["context"],
             "qubit": r["qubit"],
-            "retained": round(raw_contrast(crosstalk, r), 6),
-            **{
-                f"power_{model}": round(power(abs(raw_contrast(crosstalk, r)), sd, critical), 4)
-                for model, sd in deviations.items()
-            },
+            "retained": round(contrast, 6),
+            **found,
         }
-        for r in flags
+        for r, contrast, found in zip(flags, contrasts, powers, strict=True)
     ]
     batches = len(CONDITIONS) * CLASSES * BATCHES
     jobs = batches * JOBS_PER_BATCH

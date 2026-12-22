@@ -39,5 +39,12 @@ dispositions attached, verdict fix. The other free rows refused under the shared
 | 18 | The pilot holds 6 flags, so the 14-of-27 rule is out of reach | Survives. Fixed: the case gives the pilot's reading |
 | 19 | The claim statement and the note name the registered label without the qualification beside it | Survives. Fixed in both sentences |
 
+The hosted Codex round read commit 2140d5edf.
+
+| # | Finding of the hosted round | Disposition |
+|---|---|---|
+| 20 | The power of 27 flags is computed in a serial loop | Survives. Fixed: `flag_power` runs through `parallel.ordered_map`; the record keeps its bytes |
+| 21 | The new calculations have a replay and no bounded-fixture test | Survives. Fixed: `tests/scripts/test_qi_tuna17_circuit_repeats.py` checks sign, repeat scatter, deviations against a covariance matrix and power against an integral; four mutations of the script each fail it |
+
 After findings 1 and 4 the flags with power 0.8 fall from 7 to 5 of 27 under the random walk and stay at 1 of 27 under
 independent offsets.
