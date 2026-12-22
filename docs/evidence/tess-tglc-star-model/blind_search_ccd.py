@@ -25,7 +25,10 @@ Subcommands, run on the compute workstation from the repository's Python environ
   search3 BINNED OUT MODE [I J]   the same with the stage 3 detector (BACKGROUND3 and the empirical random-path null;
                                   peaks on the normalized score) -> OUT/search3-MODE/, with the best peaks of each
                                   of the four distance shells in OUT/search3-MODE/shells-core-I-J.tsv; MODE grid7 is
-                                  the flux grid of factors 1, 1.5, 2 and 3 of GRID7_UNIT_FLUX at 33 to 80 au
+                                  the flux grid of factors 1, 1.5, 2 and 3 of GRID7_UNIT_FLUX at 33 to 80 au; MODE of
+                                  search and search3 may list modes joined by commas (forward,cd9,cds9): the forward and
+                                  cdP and cdsP modes of a list share one preparation of the core, and each mode writes
+                                  the folder and files a single-mode run writes
 
 PREDICTIONS-blind-s19-ccd.md holds the detector, null, admission rule and predictions, committed before the mosaic
 existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
@@ -38,6 +41,7 @@ import os
 import re
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -456,19 +460,23 @@ class GpuStack:
     """Shift-and-add of the per-bin images u, f, w and support on the GPU, with the two TESS orbits summed apart.
 
     stack(dx, dy)[o, a, y, x] = sum over bins t of orbit o of image a at (y + dy[t], x + dx[t]), zero outside the
-    frame, the sum shift_sum forms.
+    frame, the sum shift_sum forms. The tensors of __init__ and stack live on device; the batched routes need CUDA.
     """
+
+    device = "cuda"
 
     def __init__(self, u, f, w, support, split, pad):
         import torch
 
         self.torch = torch
         count, height, width = f.shape
-        self.data = torch.zeros((4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device="cuda")
+        self.data = torch.zeros(
+            (4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device=self.device
+        )
         # Each image goes over as float64 and is cast to float32 on the device before nan_to_num, the order of the
         # host route (round to nearest even in both), so the bits are the host route's without three host copies.
         for plane, image in enumerate((u, f, w, support)):
-            cast = torch.from_numpy(np.ascontiguousarray(image, dtype=np.float64)).to("cuda").to(torch.float32)
+            cast = torch.from_numpy(np.ascontiguousarray(image, dtype=np.float64)).to(self.device).to(torch.float32)
             self.data[plane, :, pad : pad + height, pad : pad + width] = torch.nan_to_num(
                 cast, nan=0.0, posinf=0.0, neginf=0.0
             )
@@ -478,7 +486,7 @@ class GpuStack:
         if np.max(np.abs(dx)) > self.pad or np.max(np.abs(dy)) > self.pad:
             raise ValueError("shift beyond the padding")
         h, w, p = self.height, self.width, self.pad
-        acc = self.torch.zeros((2, 4, h, w), dtype=self.torch.float32, device="cuda")
+        acc = self.torch.zeros((2, 4, h, w), dtype=self.torch.float32, device=self.device)
         for t in range(self.count):
             y, x = p + int(dy[t]), p + int(dx[t])
             acc[0 if t < self.split else 1] += self.data[:, t, y : y + h, x : x + w]
@@ -1380,7 +1388,42 @@ def search_folder(out, mode, detector="stage2", variant=None):
     return Path(out) / f"{search_prefix(detector, variant)}-{mode}"
 
 
-def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
+@dataclass
+class PreparedCore:
+    """What the modes of one preparation share on a core: the per-bin images u, f and w before any shuffle, the bins,
+    the distinct trial tracks with their shells, and the geometry that places a peak. search_prepared reads these and
+    changes none of them."""
+
+    u: np.ndarray
+    f: np.ndarray
+    w: np.ndarray
+    times: np.ndarray
+    split: int
+    trials: list[tuple[float, np.ndarray, np.ndarray]]
+    shells: list[int]
+    pad: int
+    window: tuple[int, int, int, int]
+    column0: int
+    row0: int
+    east: np.ndarray
+    north: np.ndarray
+
+
+def preparation_key(mode):
+    """forward and every cdP and cdsP read the unmodified cube and bins and differ after the matched filter, so they
+    share one preparation; every other mode edits the cube or the bins first and prepares alone."""
+    return "forward" if mode == "forward" or CD_MODE.match(mode) else mode
+
+
+def cd_unit(mode):
+    """(unit, signed) of a mode cdP or cdsP, None for any other mode."""
+    cd = CD_MODE.match(mode)
+    return (int(cd.group(1)), mode.startswith("cds")) if cd else None
+
+
+def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
+    """The PreparedCore of core i, j for the modes that share preparation_key(mode): the cube with the mode's edits,
+    its background, the matched filter, the score images and the distinct trial tracks."""
     import json
 
     from astropy.io import fits
@@ -1433,10 +1476,6 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
         )
     f, w = matched_filter(residual, variance, centre_kernel(grid))
     u = score_images(f, w)
-    cd = CD_MODE.match(mode)
-    if cd:
-        u, f, w = apply_cd_shuffle(u, f, w, *cd_shuffle(len(times), int(cd.group(1)), mode.startswith("cds")))
-    support = (w > 0).astype(np.float64)
     span = float(times[-1] - times[0])
     trials, seen = [], set()
     for delta in distance_grid():
@@ -1448,27 +1487,51 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
                 seen.add(key)
                 trials.append((float(delta), v, shifts))
     pad = int(max(np.max(np.abs(s[2])) for s in trials)) + 1
-    gpu = GpuStack(u, f, w, support, split, pad)
-    window = (cy0 - sy0, cy0 - sy0 + CORE, cx0 - sx0, cx0 - sx0 + CORE)
-    engine = fused_search if ENGINE == "fused" else torch_search
-    shells = [shell_of_distance(delta) for delta, *_ in trials]
-    maps = engine(
-        gpu, [shifts for *_, shifts in trials], window, huber_kappa(), s19.MIN_COVERAGE * len(times), shell_of=shells
+    east, north = s19._tangent(n0)
+    return PreparedCore(
+        u=u,
+        f=f,
+        w=w,
+        times=times,
+        split=split,
+        trials=trials,
+        shells=[shell_of_distance(delta) for delta, *_ in trials],
+        pad=pad,
+        window=(cy0 - sy0, cy0 - sy0 + CORE, cx0 - sx0, cx0 - sx0 + CORE),
+        column0=cx0 + c0,
+        row0=cy0 + r0,
+        east=east,
+        north=north,
     )
-    orbits = np.stack([maps["orbit1"], maps["orbit2"]])
+
+
+def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
+    """Score one mode on a PreparedCore and write its core files. A shuffle returns new arrays, so prep serves the next
+    mode as it served this one."""
+    u, f, w = prep.u, prep.f, prep.w
+    unit = cd_unit(mode)
+    if unit:
+        u, f, w = apply_cd_shuffle(u, f, w, *cd_shuffle(len(prep.times), *unit))
+    support = (w > 0).astype(np.float64)
+    gpu = GpuStack(u, f, w, support, prep.split, prep.pad)
+    engine = fused_search if ENGINE == "fused" else torch_search
+    trials = prep.trials
     shift_list = [shifts for *_, shifts in trials]
+    maps = engine(gpu, shift_list, prep.window, huber_kappa(), s19.MIN_COVERAGE * len(prep.times), shell_of=prep.shells)
+    orbits = np.stack([maps["orbit1"], maps["orbit2"]])
     if detector == "stage3":
         null_mean, null_scale = empirical_null(
             gpu,
             shift_list,
-            window,
+            prep.window,
             huber_kappa(),
-            s19.MIN_COVERAGE * len(times),
+            s19.MIN_COVERAGE * len(prep.times),
             seed=CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED,
         )
         maps["snr"] = (maps["robust"] - null_mean) / null_scale
         maps["null_mean"], maps["null_scale"] = null_mean, null_scale
-    east, north = s19._tangent(n0)
+    east, north = prep.east, prep.north
+    cx0, cy0 = prep.column0, prep.row0
     lines = [
         "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\t"
         "orbit1\torbit2\tshare1\n"
@@ -1487,7 +1550,7 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
                 else (np.nan, np.nan, np.nan)
             )
             lines.append(
-                f"{i},{j}\t{rank}\t{statistic}\t{value:.4f}\t{x + cx0 + c0}\t{y + cy0 + r0}\t{delta:.3f}\t"
+                f"{i},{j}\t{rank}\t{statistic}\t{value:.4f}\t{x + cx0}\t{y + cy0}\t{delta:.3f}\t"
                 f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps[other][y, x]):.4f}\t{o1:.4f}\t{o2:.4f}\t"
                 f"{s1:.4f}\n"
             )
@@ -1503,7 +1566,7 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
             for rank, (value, x, y) in enumerate(peaks, start=1):
                 delta, v, _ = trials[int(maps["shell_trial"][shell][y, x])]
                 shell_lines.append(
-                    f"{i},{j}\t{rank}\tsnr\t{value:.4f}\t{x + cx0 + c0}\t{y + cy0 + r0}\t{delta:.3f}\t"
+                    f"{i},{j}\t{rank}\tsnr\t{value:.4f}\t{x + cx0}\t{y + cy0}\t{delta:.3f}\t"
                     f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps['shell_robust'][shell][y, x]):.4f}\t"
                     f"{maps['shell_orbit1'][shell][y, x]:.4f}\t{maps['shell_orbit2'][shell][y, x]:.4f}\t"
                     f"{maps['shell_share'][shell][y, x]:.4f}\t{shell + 1}\n"
@@ -1513,22 +1576,93 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
     np.savez_compressed(
         folder / f"core-{i}-{j}.npz", robust=maps["robust"].astype(np.float32), plain=maps["plain"].astype(np.float32)
     )
-    return len(trials)
+
+
+def release_gpu():
+    """Return the cached CUDA blocks of a finished mode, so the next mode of a batch starts from an empty pool as a
+    new process would."""
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_available() and torch.cuda.is_initialized():
+        import gc
+
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
+def search_core_modes(binned, out, modes, i, j, detector="stage2", variant=None, report=None):
+    """Search core i, j once per mode of modes and write each mode's core files as a single-mode run does.
+
+    Modes that share a preparation_key prepare once, in the order their keys first appear; report(mode, count, seconds)
+    follows each preparation (mode None) and each mode with its distinct-track count and wall time. Returns the
+    distinct-track count of each mode, in the order of modes."""
+    groups = {}
+    for mode in modes:
+        groups.setdefault(preparation_key(mode), []).append(mode)
+    counts = {}
+    for members in groups.values():
+        start = time.time()
+        prep = prepare_core(binned, out, members[0], i, j, detector, variant)
+        if report:
+            report(None, len(prep.trials), time.time() - start)
+        for mode in members:
+            start = time.time()
+            search_prepared(prep, out, mode, i, j, detector, variant)
+            counts[mode] = len(prep.trials)
+            if report:
+                report(mode, counts[mode], time.time() - start)
+            release_gpu()
+        del prep
+    return [counts[mode] for mode in modes]
+
+
+def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
+    """search_core_modes of one mode: its distinct-track count."""
+    return search_core_modes(binned, out, [mode], i, j, detector, variant)[0]
+
+
+def split_modes(spec):
+    """The modes of a MODE argument: one mode, or several joined by commas."""
+    modes = spec.split(",")
+    for mode in modes:
+        if mode not in MODES and not CD_MODE.match(mode):
+            raise SystemExit(
+                "MODE is forward, reverse, inject, flux, grid, grid7, cdP or cdsP, or several joined by commas"
+            )
+    if len(set(modes)) != len(modes):
+        raise SystemExit(f"MODE {spec} repeats a mode")
+    return modes
+
+
+def _print_progress(i, j, modes, shared, mode, count, seconds):
+    """The log line of one search_core_modes report: a lone mode prints the line a single-mode run always printed."""
+    if mode is None:
+        shared.append(seconds)
+        if len(modes) > 1:
+            print(f"core {i},{j}\t{count} distinct tracks\t{seconds:.0f} s\tshared preparation", flush=True)
+        return
+    reserved = __import__("torch").cuda.max_memory_reserved() / 2**30
+    if len(modes) == 1:
+        print(
+            f"core {i},{j}\t{count} distinct tracks\t{seconds + sum(shared):.0f} s\t{reserved:.1f} GiB reserved",
+            flush=True,
+        )
+    else:
+        print(f"core {i},{j}\t{mode}\t{seconds:.0f} s\t{reserved:.1f} GiB reserved", flush=True)
 
 
 def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
-    if mode not in MODES and not CD_MODE.match(mode):
-        raise SystemExit("MODE is forward, reverse, inject, flux, grid, grid7, cdP or cdsP")
+    """Each mode of MODE (one, or several joined by commas) on each core; a mode whose core file exists is skipped."""
+    modes = split_modes(mode)
+    units = [unit for unit in map(cd_unit, modes) if unit]
+    if units:
+        bins = len(np.load(Path(binned) / "time.npy"))
+        for unit in units:
+            cd_shuffle(bins, *unit)
     for i, j in cores:
-        if (search_folder(out, mode, detector, variant) / f"core-{i}-{j}.tsv").exists():
-            continue
-        start = time.time()
-        count = search_core(binned, out, mode, i, j, detector, variant)
-        reserved = __import__("torch").cuda.max_memory_reserved() / 2**30
-        print(
-            f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s\t{reserved:.1f} GiB reserved",
-            flush=True,
-        )
+        todo = [m for m in modes if not (search_folder(out, m, detector, variant) / f"core-{i}-{j}.tsv").exists()]
+        if todo:
+            report = functools.partial(_print_progress, i, j, todo, [])
+            search_core_modes(binned, out, todo, i, j, detector, variant, report)
 
 
 KNOWN = HERE / "blind-s19-ccd" / "known-bodies.tsv"
