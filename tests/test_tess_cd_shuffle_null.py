@@ -104,6 +104,21 @@ class CdShuffle(unittest.TestCase):
             for matrix in (left + right, left - right):
                 np.testing.assert_array_equal(matrix.T @ matrix, 2 * np.eye(140, dtype=int))
 
+    def test_zero_divisor_preserves_marginal_variances(self) -> None:
+        rows = []
+        for p in (1, 10):
+            src, sign = ccd.cd_shuffle(16, p, True)
+            rows.append(np.eye(16, dtype=int)[src] * sign.astype(int)[:, None])
+        for matrix in (rows[0] + rows[1], rows[0] - rows[1]):
+            twice_cov = matrix @ matrix.T
+            np.testing.assert_array_equal(np.diag(twice_cov), np.full(16, 2))
+            cross = twice_cov - 2 * np.eye(16, dtype=int)
+            self.assertEqual(np.count_nonzero(cross), 8)
+            for a in np.flatnonzero(cross.any(axis=1)):
+                b = a ^ 1 ^ 10
+                self.assertEqual(abs(cross[a, b]), 2)
+                self.assertEqual(sorted([2 + cross[a, b], 2 - cross[a, b]]), [0, 4])
+
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))
         self.assertIsNone(ccd.CD_MODE.match("cd0"))

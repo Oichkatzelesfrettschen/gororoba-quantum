@@ -82,7 +82,23 @@ while T1 to T3 and T5 entered with their results; PREDICTION-T5.md gives its wri
 ## Two-term realizations (T5 settled the structure; data use open)
 
 A sedenion zero divisor (e_i + t e_j) gives the realization (L_ei + t L_ej) u / sqrt 2, which mixes each output bin
-from two input bins and annihilates the bin-pair pattern e_k + s e_l of its partner. Falsifier: the operator has a
-kernel, so it is not orthogonal and does not preserve white-noise variance in every direction; its null maxima then
-run low against the reversed pass. Cheapest test: the variance of the realization of white noise per output bin, then
-a T4-style comparison on the same cores.
+from two input bins and annihilates the bin-pair pattern e_k + s e_l of its partner.
+
+### A variance check that detects the kernel
+
+On the full space with white input of covariance I, output covariance is
+U U^T = I ± C/2. Every diagonal entry equals one because the two source indices
+are distinct. Per-bin variances cannot detect the kernel. The off-diagonal
+entries pair a with b = a XOR i XOR j. If C[a,b] is nonzero, it is ±2.
+On each such pair the two normalized sum and difference directions have
+variances 0 and 2 in some order. All other coordinates have variance one.
+This proves nullity d/2 directly for d nonzero rows of C. It also gives
+a test using the contrast of the two directional variances, retaining
+the sign and the pair labels. Use the actual masked covariance B Σ B^T
+when restricting the prefix or fitting a nonwhite background.
+
+For Gaussian inputs a pair of identical outputs has probability 1/2 of a
+positive maximum. Independent standard normals give 3/4 and a perfectly
+anticorrelated pair gives 1. Both singular cases have the same eigenvalues.
+The direction of a shift in track maxima requires the track geometry,
+preprocessing and joint law. A kernel by itself cannot predict it.
