@@ -1675,11 +1675,13 @@ def search_cores(binned, out, modes, cores, detector="stage2", variant=None, pre
     """Each mode of modes on each core, one prepare_core per preparation unit and one search_prepared per mode.
 
     prefetch=False prepares a unit when its turn comes, as search_core_modes does. prefetch=True prepares the next
-    unit on one worker thread while this thread scores the current one, so the host work of a preparation (clean_cube
-    outside the GPU, matched filter, track enumeration) hides behind the GPU stage of the previous core. The worker
-    holds one preparation: unit k + 2 starts after unit k + 1 is taken. Each unit makes the same two calls on the same
-    arguments in either case, so the files are the sequential run's. An exception of a preparation raises when its unit
-    is taken, after the earlier units have written; an interrupt waits for the running preparation."""
+    unit on one worker thread while this thread scores the current one: the host stages of a preparation (column
+    median, variance, matched filter, score images, track enumeration) overlap the previous core's GPU stage, and its
+    two GPU stages (window medians, box median) run on the same card beside that stage's partial-sum pool, so peak
+    device memory exceeds the sequential run's. The worker holds one preparation: unit k + 2 starts after unit k + 1 is
+    taken. Each unit makes the same two calls on the same arguments in either case, so the files are the sequential
+    run's. An exception of a preparation raises when its unit is taken, after the earlier units have written; an
+    interrupt waits for the running preparation."""
     shared = {}
 
     def prepare(unit):

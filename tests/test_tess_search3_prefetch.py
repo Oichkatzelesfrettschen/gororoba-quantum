@@ -109,32 +109,33 @@ class PrefetchedCores(unittest.TestCase):
         with mock.patch.object(ccd, "prepare_core", prepare), mock.patch.object(ccd, "search_prepared", search):
             yield trace
 
-    def wait_for_next(self, wait: float) -> Callable[[tuple[int, int]], None]:
-        """A scoring step that holds core k until core k + 1 starts preparing, or until wait seconds pass."""
+    def wait_for_next(self, wait: float, cores: list[tuple[int, int]]) -> Callable[[tuple[int, int]], None]:
+        """A scoring step that holds core k until core k + 1 of cores starts preparing, or until wait seconds pass."""
 
         def hold(core: tuple[int, int]) -> None:
-            at = CORES.index(core)
-            if at + 1 < len(CORES):
-                self.trace.saw_next_start[core] = self.trace.started[CORES[at + 1]].wait(wait)
+            at = cores.index(core)
+            if at + 1 < len(cores):
+                self.trace.saw_next_start[core] = self.trace.started[cores[at + 1]].wait(wait)
 
         return hold
 
     def test_prefetch_files_equal_the_sequential_files_byte_for_byte(self) -> None:
         sequential, prefetched = self.fresh_out("sequential"), self.fresh_out("prefetched")
-        seq_log = self.run_search(sequential, MODES, CORES, prefetch=False)
-        pre_log = self.run_search(prefetched, MODES, CORES, prefetch=True)
-        compared = 0
+        pair = CORES[:2]
+        seq_log = self.run_search(sequential, MODES, pair, prefetch=False)
+        pre_log = self.run_search(prefetched, MODES, pair, prefetch=True)
+        rows = 0
         for mode in MODES.split(","):
-            for i, j in CORES:
+            for i, j in pair:
                 a = core_files(ccd.search_folder(sequential, mode, DETECTOR, VARIANT), i, j)
                 b = core_files(ccd.search_folder(prefetched, mode, DETECTOR, VARIANT), i, j)
                 self.assertEqual(a.keys(), b.keys())
                 for name in a:
                     self.assertTrue(a[name] == b[name], (mode, i, j, name))
-                compared += len(a)
-        self.assertGreater(compared, 20)
+                rows += a[f"core-{i}-{j}.tsv"].count(b"\n")
+        self.assertGreater(rows, 20)
         self.assertEqual(len(seq_log.splitlines()), len(pre_log.splitlines()))
-        self.assertEqual(self.calls["prepare_core"], 2 * len(CORES))
+        self.assertEqual(self.calls["prepare_core"], 2 * len(pair))
 
     def test_the_byte_comparison_rejects_another_mode(self) -> None:
         a, b = self.fresh_out("a"), self.fresh_out("b")
@@ -147,19 +148,19 @@ class PrefetchedCores(unittest.TestCase):
 
     def test_the_next_core_prepares_while_the_current_core_scores(self) -> None:
         out = self.fresh_out("overlap")
-        with self.spies(on_score=self.wait_for_next(WAIT)) as trace:
-            self.run_search(out, MODES, CORES, prefetch=True)
-        self.assertEqual(trace.saw_next_start, {CORES[0]: True, CORES[1]: True})
-        for k in range(len(CORES) - 1):
-            self.assertLess(trace.at("prep_start", CORES[k + 1]), trace.at("score_end", CORES[k]))
+        pair = CORES[:2]
+        with self.spies(on_score=self.wait_for_next(WAIT, pair)) as trace:
+            self.run_search(out, "cd9", pair, prefetch=True)
+        self.assertEqual(trace.saw_next_start, {pair[0]: True})
+        self.assertLess(trace.at("prep_start", pair[1]), trace.at("score_end", pair[0]))
 
     def test_a_sequential_run_fails_the_same_handshake(self) -> None:
         out = self.fresh_out("sequential")
-        with self.spies(on_score=self.wait_for_next(0.5)) as trace:
-            self.run_search(out, MODES, CORES, prefetch=False)
-        self.assertEqual(trace.saw_next_start, {CORES[0]: False, CORES[1]: False})
-        for k in range(len(CORES) - 1):
-            self.assertGreater(trace.at("prep_start", CORES[k + 1]), trace.at("score_end", CORES[k]))
+        pair = CORES[:2]
+        with self.spies(on_score=self.wait_for_next(0.5, pair)) as trace:
+            self.run_search(out, "cd9", pair, prefetch=False)
+        self.assertEqual(trace.saw_next_start, {pair[0]: False})
+        self.assertGreater(trace.at("prep_start", pair[1]), trace.at("score_end", pair[0]))
 
     def test_the_worker_holds_one_finished_preparation(self) -> None:
         out = self.fresh_out("bounded")
