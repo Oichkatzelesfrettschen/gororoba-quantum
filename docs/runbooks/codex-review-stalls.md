@@ -31,8 +31,8 @@ The script exits 0 when the review of the head and every check run on it have
 completed, 2 at the deadline, 3 after five consecutive poll failures, 4 when
 the pull request conflicts with its base, 5 on a second stall, 6 when the bot
 replies that its usage limit is reached and 7 when the usage gate refuses the
-repeated request. After 6 or 7 it posts no further request, and the owner decides
-how the pull request proceeds. A failed check prints one
+repeated request. After 6 or 7 it posts no further request, and the pull
+request proceeds as a skipped round does ([codex-review-loop.md](codex-review-loop.md)). A failed check prints one
 `check failed: NAME CONCLUSION` line at the first poll that sees it. A conflicting
 pull request gets no merge commit and no check runs from GitHub, so it waits
 on a merge of the base, which the operator pushes, rather than on a review.

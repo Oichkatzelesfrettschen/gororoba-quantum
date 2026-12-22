@@ -20,8 +20,10 @@ sh "$INFRA/workspace/codex_review_wait.sh" PR 3600 LOG
 
 `codex_usage.py` runs before `gh pr ready`, because the Codex app can start a
 round when a draft turns ready. It exits 0 when more than 25% of the shared
-Codex usage remains, 3 at or below that, and 4 when the reading is unknown. On 3
-or 4 the PR stays a draft, and the owner decides how it proceeds.
+Codex usage remains, 3 at or below that, and 4 when the reading is unknown. Exits
+3 and 4 skip the hosted round, except that the owner's word admits it on 4. The
+review record then carries the reading, an `agy` delta read checks the fixes of
+the Advisor's findings, and the owner decides the merge.
 
 Codex, the chatgpt-codex-connector app, reviews only on request: an issue
 comment `@Codex review` asks for a review of the current head; the mention
