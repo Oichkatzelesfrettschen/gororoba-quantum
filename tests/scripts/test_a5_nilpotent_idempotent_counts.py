@@ -143,3 +143,20 @@ def test_gram_check_rejects_a_failure_of_either_condition_alone() -> None:
     require(not record.gram_spectrum_holds([[0, 0], [0, 0]]))
     require(not record.gram_spectrum_holds([[1, 1, 0], [0, 1, 1], [1, 0, 1]]))
     require(record.gram_spectrum_holds(record.left_matrix(16, 1, 2, 1)))
+
+
+def test_the_tables_share_one_parallel_map(monkeypatch: pytest.MonkeyPatch) -> None:
+    sizes: list[int] = []
+
+    def ordered_map(function: Any, items: list[Any]) -> list[Any]:
+        sizes.append(len(items))
+        return [(int(start == 0), int(start == 0), 0, 0, 0) for _, _, start, _ in items]
+
+    monkeypatch.setattr(record.parallel, "ordered_map", ordered_map)
+    record.run_enumerations(record.GENERIC_SEED)
+    require(len(sizes) == 1 and sizes[0] >= record.parallel.MIN_PARALLEL_ITEMS)
+
+
+def test_rows_of_a_shared_map_equal_the_rows_of_separate_maps() -> None:
+    specs = [(2, 3, record.cd_table(2)), (3, 3, record.cd_table(3)), (2, 5, record.parameter_table(2, (2, 1)))]
+    require(record.run_tables(specs) == [record.run_table(*spec) for spec in specs])

@@ -236,17 +236,29 @@ def closed_forms(n: int, p: int) -> dict[str, int]:
     }
 
 
-def run_table(n: int, p: int, table: Table) -> dict[str, Any]:
+def run_tables(specs: list[tuple[int, int, Table]]) -> list[dict[str, Any]]:
+    """One row per (n, p, table). The index ranges of every table share one map, so tables of one to 44 ranges, below
+    the pool's item threshold on their own, still run in the pool."""
+    tasks: list[tuple[int, Table, int, int]] = []
+    spans = []
+    for n, p, table in specs:
+        total = p ** (1 << n)
+        first = len(tasks)
+        tasks += [(p, table, start, min(total, start + CHUNK)) for start in range(0, total, CHUNK)]
+        spans.append((first, len(tasks)))
+    counts = parallel.ordered_map(count_range, tasks)
+    return [table_row(*spec, counts[first:last]) for spec, (first, last) in zip(specs, spans, strict=True)]
+
+
+def table_row(n: int, p: int, table: Table, counts: list[tuple[int, int, int, int, int]]) -> dict[str, Any]:
     dim = 1 << n
-    total = p**dim
-    tasks = [(p, table, start, min(total, start + CHUNK)) for start in range(0, total, CHUNK)]
-    sums = [sum(column) for column in zip(*parallel.ordered_map(count_range, tasks), strict=True)]
+    sums = [sum(column) for column in zip(*counts, strict=True)]
     require((sums[0] - 1) % (p - 1) == 0, f"A_{n} over F_{p}: square-zero set is not a union of lines")
     return {
         "n": n,
         "p": p,
         "dim": dim,
-        "elements": total,
+        "elements": p**dim,
         "nil2": sums[0],
         "nil4": sums[1],
         "idempotents": sums[2],
@@ -258,23 +270,44 @@ def run_table(n: int, p: int, table: Table) -> dict[str, Any]:
     }
 
 
-def run_case(n: int, p: int, flip: bool, gammas: tuple[int, ...] | None = None) -> dict[str, Any]:
+def run_table(n: int, p: int, table: Table) -> dict[str, Any]:
+    return run_tables([(n, p, table)])[0]
+
+
+Case = tuple[int, int, bool, tuple[int, ...] | None]
+
+
+def case_table(case: Case) -> Table:
+    n, _, flip, gammas = case
     table = cd_table(n) if gammas is None else parameter_table(n, gammas)
-    row = run_table(n, p, flipped(table) if flip else table)
-    row["flip"] = flip
-    row["gammas"] = None if gammas is None else list(gammas)
-    return row
+    return flipped(table) if flip else table
 
 
-def run_generic(seed: int) -> list[dict[str, Any]]:
+def label_case(row: dict[str, Any], case: Case) -> dict[str, Any]:
+    _, _, flip, gammas = case
+    return {**row, "flip": flip, "gammas": None if gammas is None else list(gammas)}
+
+
+def run_case(n: int, p: int, flip: bool, gammas: tuple[int, ...] | None = None) -> dict[str, Any]:
+    case = (n, p, flip, gammas)
+    return label_case(run_table(n, p, case_table(case)), case)
+
+
+def run_enumerations(seed: int) -> dict[str, list[dict[str, Any]]]:
+    groups: dict[str, list[Case]] = {
+        "cases": [(n, p, False, None) for n, p in CASES],
+        "controls": [(n, p, flip, None) for n, p, flip in CONTROLS],
+        "parameters": [(n, p, False, gammas) for n, p, gammas in PARAMETER_CASES],
+        "parameter_controls": [(n, p, False, gammas) for n, p, gammas in PARAMETER_CONTROLS],
+    }
+    cases = [case for group in groups.values() for case in group]
     tables = generic_tables(seed)
-    rows = []
-    for n, p in GENERIC_CASES:
-        for index, table in enumerate(tables[n]):
-            row = run_table(n, p, table)
-            row["table_index"] = index
-            rows.append(row)
-    return rows
+    generic = [(n, p, index, table) for n, p in GENERIC_CASES for index, table in enumerate(tables[n])]
+    specs = [(case[0], case[1], case_table(case)) for case in cases] + [(n, p, table) for n, p, _, table in generic]
+    rows = iter(run_tables(specs))
+    out = {name: [label_case(next(rows), case) for case in group] for name, group in groups.items()}
+    out["generic"] = [{**next(rows), "table_index": index} for _, _, index, _ in generic]
+    return out
 
 
 def declared_map() -> dict[str, Any]:
@@ -370,13 +403,9 @@ def two_term_kernels(dim: int) -> dict[str, Any]:
 def compute() -> dict[str, Any]:
     return {
         "schema": SCHEMA,
-        "cases": [run_case(n, p, False) for n, p in CASES],
-        "controls": [run_case(n, p, flip) for n, p, flip in CONTROLS],
+        **run_enumerations(GENERIC_SEED),
         "declared_map": declared_map(),
-        "parameters": [run_case(n, p, False, gammas) for n, p, gammas in PARAMETER_CASES],
-        "parameter_controls": [run_case(n, p, False, gammas) for n, p, gammas in PARAMETER_CONTROLS],
         "generic_seed": GENERIC_SEED,
-        "generic": run_generic(GENERIC_SEED),
         "two_term_kernels": [two_term_kernels(dim) for dim in TWO_TERM_DIMENSIONS],
     }
 
