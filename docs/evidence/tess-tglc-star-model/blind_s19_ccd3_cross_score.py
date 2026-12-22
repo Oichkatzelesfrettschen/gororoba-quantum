@@ -887,17 +887,24 @@ def quantiles(distances):
     d = np.asarray(distances, np.float64)
     if not len(d):
         return {"orbits": 0}
+    if np.isnan(d).any() or (d < 0).any():
+        raise ValueError("covering distances are nonnegative, with +inf for an orbit without a member")
     inf = np.isinf(d)
     if not inf.any():
         median, p90 = float(np.median(d)), float(np.quantile(d, 0.9))
     else:
         # numpy's linear rule weights the upper order statistic by zero as inf * 0 = nan, which made a finite quantile
-        # infinite. An infinite distance stands in as 1e300, so a zero weight returns the finite order statistic
-        # unchanged, any positive weight toward it lands above every finite distance, and the median's sum of two
-        # stand-ins stays below the float64 maximum.
-        top = float(d[~inf].max()) if (~inf).any() else -math.inf
-        big = np.where(inf, 1e300, d)
-        median, p90 = (v if v <= top else math.inf for v in (float(np.median(big)), float(np.quantile(big, 0.9))))
+        # infinite. The quantile at q reads order statistics floor(h) and ceil(h), h = (n - 1) q: it is infinite when
+        # either is, and otherwise equals numpy's value on a copy whose infinities are capped at the largest finite
+        # distance, since the cap keeps every finite order statistic in place.
+        finite = len(d) - int(inf.sum())
+        capped = np.where(inf, d[~inf].max() if finite else 0.0, d)
+
+        def at(q, value):
+            h = (len(d) - 1) * q
+            return math.inf if math.ceil(h) >= finite else value
+
+        median, p90 = at(0.5, float(np.median(capped))), at(0.9, float(np.quantile(capped, 0.9)))
     return {
         "orbits": int(len(d)),
         "median_px": median,
