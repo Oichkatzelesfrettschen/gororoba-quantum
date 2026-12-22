@@ -89,6 +89,20 @@ def test_rejects_cross_block_leak(monkeypatch):
         gram.block((8, 1))
 
 
+def test_rejects_a_flipped_in_block_entry(monkeypatch):
+    original = gram.twist.phi_row
+
+    def flip(job):
+        row = list(original(job))
+        k, v = next((k, v) for k, v in row if v and abs(v) == 2)
+        return [(kk, -vv if kk == k else vv) for kk, vv in row]
+
+    gram.block((16, 11))
+    monkeypatch.setattr(gram.twist, "phi_row", flip)
+    with pytest.raises(ValueError, match=r"\(16, 11, \d+, \d+\)"):
+        gram.block((16, 11))
+
+
 def test_missing_representative():
     with pytest.raises(ValueError, match="partition"):
         gram.check_partition(16, 11, [1, 2, 3, 4, 5, 6], lambda i, j: gram.cd_core.cd_sign(16, i, j))
