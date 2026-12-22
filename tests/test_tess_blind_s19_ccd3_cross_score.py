@@ -401,6 +401,28 @@ class ScoreTest(unittest.TestCase):
             self.assertAlmostEqual(score["p"], 1.0 / 41.0)
             self.assertGreater(meta["rejected_fraction"] + 1, 0)
 
+    @pytest.mark.audit
+    def test_injection_cpu_batches_match_serial(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = DRAW + "#4"
+            seed, _, tag = cs.parse_seed(ref)
+            root, _, out = self.build(tmp, seed)
+            run = cs.null_directory(out, tag)
+            run.mkdir(exist_ok=True)
+            offsets = np.array([[a, b, -a, -b] for a in (-4, 4) for b in (-4, 4)])
+            np.save(run / "offsets.npy", offsets)
+            np.savez(run / "maxima.npz", J=np.arange(len(offsets)))
+            path = out / f"injections-1-{tag}.tsv"
+
+            def run_trials(workers):
+                with unittest.mock.patch.object(cs.parallel, "workers", return_value=workers):
+                    cs.inject_cmd(root, out, ref, 1.0, 2, log=lambda *_: None)
+                return path.read_bytes()
+
+            serial = run_trials(1)
+            self.assertEqual(len(serial.splitlines()), 3)
+            self.assertEqual(serial, run_trials(2))
+
     def test_outcome_needs_999_finite_realizations_and_every_condition(self):
         pct, point = {59: 1.0, 73: 1.0}, {59: True, 73: True}
         self.assertEqual(cs.outcome_class(0.001, 2.0, 2.0, pct, point, 999), "discovery")
@@ -554,7 +576,7 @@ class ObservationBoundary(unittest.TestCase):
         family = mock(slabs=[{"slab": 1, "keys": np.array([0]), "lat": None}])
         with unittest.mock.patch.object(cs, "neighbor_candidates", return_value=(np.array([0]), np.array([False]))):
             rows = cs._inject_batch(
-                family, space, world, None, [], [], np.ones((2, 4)), np.ones((2, 2), int), [0, 1], 1.0
+                family, space, world, None, [], [], np.ones((2, 4)), np.ones((2, 2), int), [0, 1], 1.0, 4
             )
         self.assertEqual([r.split("\t")[0] for r in rows], ["0", "1"])
         for r in rows:

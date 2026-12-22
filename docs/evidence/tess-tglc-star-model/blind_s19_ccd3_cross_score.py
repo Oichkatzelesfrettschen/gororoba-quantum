@@ -1709,10 +1709,10 @@ def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=
     rows = ["orbit\td_au\tJ\tp\tS59\tS73\tnear\tsigma59\tsigma73\n"]
     if device is None and len(picks) > 1:
         groups = np.array_split(picks, min(len(picks), parallel.workers()))
-        jobs = [(root, famdir, tag, flux, group, codes) for group in groups]
+        jobs = [(root, famdir, tag, flux, group, codes, space, MODES) for group in groups]
         batches = parallel.ordered_map(_cpu_injections, jobs, min_items=1)
     else:
-        batches = [_inject_batch(family, space, world, device, offsets, maxima, test, codes, picks, flux)]
+        batches = [_inject_batch(family, space, world, device, offsets, maxima, test, codes, picks, flux, MODES)]
     for batch in batches:
         for line in batch:
             log(line.rstrip())
@@ -1722,8 +1722,9 @@ def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=
 
 def _cpu_injections(job):
     # Reopen the memory maps locally instead of pickling the orbit family.
-    root, famdir, tag, flux, picks, codes = job
-    family, space, world, _ = prepare(root, famdir)
+    root, famdir, tag, flux, picks, codes, space, modes = job
+    family = Family(famdir)
+    world = World(root, None, space, famdir, fetch=False)
     out = null_directory(famdir, tag)
     return _inject_batch(
         family,
@@ -1736,10 +1737,11 @@ def _cpu_injections(job):
         codes,
         picks,
         flux,
+        modes,
     )
 
 
-def _inject_batch(family, space, world, device, offsets, maxima, test, codes, picks, flux):
+def _inject_batch(family, space, world, device, offsets, maxima, test, codes, picks, flux, modes):
     import blind_s19_cross_search as xs
 
     frame = world.frame
@@ -1751,7 +1753,7 @@ def _inject_batch(family, space, world, device, offsets, maxima, test, codes, pi
         slab = int(frame.slab_of(orbit[0, 0]))
         s = by_slab.get(slab)
         miss = f"{i}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t0\tnan\tnan\n"
-        if s is None:
+        if s is None or not len(s["keys"]):
             rows.append(miss)
             continue
         pos, found = neighbor_candidates(s["lat"], frame.unit_from_params(slab, orbit), np.asarray(s["keys"]), radius=2)
@@ -1765,7 +1767,7 @@ def _inject_batch(family, space, world, device, offsets, maxima, test, codes, pi
         for k in keys.values():
             strip = world.strips[k]
             cube = xs.gaussian_inject(strip.cube(), tracks[k][None], flux, KERNEL_SIGMA_PX)
-            uw, residual, variance = strip_products(cube, strip.sky.times, MODES, device)
+            uw, residual, variance = strip_products(cube, strip.sky.times, modes, device)
             scorers[k], products[k] = Scorer(strip.sky, uw, device), (residual, variance)
         P = np.asarray(s["params"][pos])
         packed = np.asarray(s["codes"][pos])
