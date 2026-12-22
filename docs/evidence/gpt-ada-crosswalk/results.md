@@ -126,15 +126,19 @@ through its fitted minimum (winding cutoff 3800, 943986 representatives, the pin
 
 | shears on the ray | A C / B^2 | fraction of the window above 1/4 | largest fit residual over V |
 |---|---|---|---|
-| zero, as in the paper's eq. (minimum-abc) | 0.2510760 | 0.207 | 5.4e-13 |
+| zero, as in the paper's eq. (minimum-abc) | 0.2510760 | 0.207 | below 1e-12 |
 | held at the minimum's values | 0.25073 | 0.140 | 4.1e-8 |
+
+The first residual is rounding: 5.4e-13 on the workstation and 8.7e-13 on a second x86_64 host. On that second host
+ds-frontier's stationary-point solver stops without convergence at cutoff 2200, at 1, 2 and 6 BLAS threads alike, and
+converges at 3000 and 3800; on the workstation it converges at 2200 as well. Every value here is from cutoff 3800.
 
 Both ratios lie inside (1/4, 49/192), so prediction 3 holds. The residual of the second row is the cross term of flux
 r_2 with the shears. The energy density holds (r_2 + l_B d_w d_y)^2/4 with dimensionless shears that stay fixed on the
 ray, r_2 = q n_2/(YUWZ) ~ rho^(-11/2) and l_B = 8q/(UVFZ) ~ rho^-4, so with the Weyl factor rho^-10 the cross term
 scales as rho^(-39/2), outside the three exponents. A fourth basis function of that power lowers the residual to 1e-12
 with coefficient -2.4436e-7, against -2.4437e-7 computed from the lengths and shears; the r_1 term, 1.6e-11, is
-negligible. At zero shears the fitted coefficients agree with the paper's formulas at the same cutoff to 1e-14, and the
+negligible. At zero shears the fitted coefficients agree with the paper's formulas at the same cutoff to 2e-14, and the
 positive terms exceed the remaining energy by (A + C)/(A - B + C) = 456. At fixed lengths and zero shears the ratio
 grows as g_eff^2, so the window holds the integers g_eff from 79795 to 80621 around the paper's 79966; this range
 ignores the readjustment of the lengths.

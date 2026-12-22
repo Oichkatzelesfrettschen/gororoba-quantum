@@ -32,6 +32,13 @@ subq-savant-1.4-free read two heads each: the archive extension, then the replay
 | 17 | The 2^(n-3) count is a conjecture and a hard `require` | Savant | boundary | code merged in PR 1335; the script's contract is to raise when a check fails, so a counterexample stops the run and prints its level |
 | 18 | The test pins five decimals, not each coefficient | Savant | boundary | a change below that floor alters no statement of the record; `ds_frontier_ray_fit.py` compares A, B and C with the fit to 1e-12 |
 | 19 | The ray fit ran outside the environment its prediction names | Advisor | survives | rerun with Python 3.12.16, numpy 2.2.6 and scipy 1.17.1; every quoted digit is unchanged |
-| 20 | The first residual of the P3 table came from that earlier run | Advisor | survives | the table reads 5.4e-13 |
+| 20 | The first residual of the P3 table came from that earlier run | Advisor | survives | the table reads below 1e-12, with the value of each host in the text |
 
-Findings: 20. Survives and fixed 15, boundary 2, refuted 2, confirmation 1.
+## Hosted Codex, one round on ff1faced9
+
+| # | Finding | Verdict | Evidence or fix |
+|---|---|---|---|
+| 21 | The ray fit evaluates its independent energies serially, 147 of them | survives | 98 evaluations (two fits share one shear set) map through `parallel.py`; the output at cutoff 3800 equals the serial output byte for byte |
+| 22 | Acting session: the note calls the base ring of the Lean module commutative | survives | the module assumes a non-associative star ring, and the note says so |
+
+Findings: 22. Survives and fixed 17, boundary 2, refuted 2, confirmation 1.

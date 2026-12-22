@@ -14,16 +14,37 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import functools
 import importlib
 import platform
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import scipy
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "gororoba_quantum"))
+
+from parallel import ordered_map  # noqa: E402
+
 RAY = np.array([2.5, 2.5, 1, 1, 1, 1, 1])
 WINDOW = (1 / 4, 49 / 192)
+
+
+@functools.lru_cache(maxsize=1)
+def energy_model(section5: str, cutoff: float) -> tuple[Any, np.ndarray]:
+    """check_minimum of ds-frontier and its winding representatives; each worker builds them once."""
+    if section5 not in sys.path:
+        sys.path.insert(0, section5)
+    model = importlib.import_module("check_minimum")
+    return model, model.images(cutoff)
+
+
+def energy(item: tuple[str, float, tuple[float, ...]]) -> float:
+    section5, cutoff, point = item
+    model, images = energy_model(section5, cutoff)
+    return float(model.value_gradient(np.array(point), images)[0])
 
 
 def main() -> int:
@@ -31,22 +52,28 @@ def main() -> int:
     parser.add_argument("section5", type=Path)
     parser.add_argument("--cutoff", type=float, default=3800.0)
     args = parser.parse_args()
-    sys.path.insert(0, str(args.section5))
-    model = importlib.import_module("check_minimum")
+    section5 = str(args.section5.resolve())
+    model, images = energy_model(section5, args.cutoff)
     print("python", platform.python_version(), "numpy", np.__version__, "scipy", scipy.__version__)
-    images = model.images(args.cutoff)
     point = model.fit(images)
     print("cutoff", args.cutoff, "representatives", images.shape[1])
     log_rho = np.linspace(-0.12, 0.12, 49)
 
-    def fit(shears: np.ndarray, powers: tuple[float, ...]) -> tuple[np.ndarray, float]:
-        energy = np.array(
-            [model.value_gradient(np.r_[point[:7] + RAY * t, shears], images)[0] for t in log_rho],
-        )
+    shear_sets = {"zero shears": np.zeros(4), "shears of the minimum": point[7:]}
+    items = [
+        (section5, args.cutoff, tuple(np.r_[point[:7] + RAY * t, shears].tolist()))
+        for shears in shear_sets.values()
+        for t in log_rho
+    ]
+    sampled = np.array(ordered_map(energy, items, min_items=2)).reshape(len(shear_sets), len(log_rho))
+    energies = dict(zip(shear_sets, sampled, strict=True))
+
+    def fit(label: str, powers: tuple[float, ...]) -> tuple[np.ndarray, float]:
+        values = energies[label]
         basis = np.column_stack([np.exp(-power * log_rho) for power in powers])
         weight = np.exp(21 * log_rho)
-        solution, *_ = np.linalg.lstsq(basis * weight[:, None], energy * weight, rcond=None)
-        return solution, float(np.max(np.abs((basis @ solution - energy) / energy)))
+        solution, *_ = np.linalg.lstsq(basis * weight[:, None], values * weight, rcond=None)
+        return solution, float(np.max(np.abs((basis @ solution - values) / values)))
 
     x, y, u, v, f, w, z = model.L_REF * np.exp(point[:7])
     d_x, d_y, d_w = point[7:10]
@@ -61,8 +88,8 @@ def main() -> int:
     )
 
     failed = False
-    for label, shears in (("zero shears", np.zeros(4)), ("shears of the minimum", point[7:])):
-        (a, b, c), residual = fit(shears, (18, 21, 24))
+    for label, shears in shear_sets.items():
+        (a, b, c), residual = fit(label, (18, 21, 24))
         if not shears.any():
             deviation = float(np.max(np.abs(np.array([a, b, c]) / formulas - 1)))
             failed |= deviation > 1e-12
@@ -73,7 +100,7 @@ def main() -> int:
         fraction = (ratio - WINDOW[0]) / (WINDOW[1] - WINDOW[0])
         print(f"{label}: ratio {ratio:.7f} window fraction {fraction:.3f} residual/V {residual:.1e} inside {inside}")
         print(f"  A {a:.7f} B {-b:.7f} C {c:.7f} (A + C)/(A - B + C) {(a + c) / (a + b + c):.1f}")
-    (a, cross, b, c), residual = fit(point[7:], (18, 19.5, 21, 24))
+    (a, cross, b, c), residual = fit("shears of the minimum", (18, 19.5, 21, 24))
     print(f"with rho^(-39/2): ratio {a * c / b**2:.7f} residual/V {residual:.1e} coefficient {cross:.4e}")
     scale = weyl / 2
     print(f"cross terms: r_1 {-scale * r_1 * flux * d_w * d_x:.4e} r_2 {scale * r_2 * flux * d_w * d_y:.4e}")
