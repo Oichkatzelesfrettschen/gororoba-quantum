@@ -36,6 +36,27 @@ sign(p,q) times [B(r_q) - B(r_(p XOR q))] to the unweighted signed sum. A four-b
 r_q = q across a static row [1,0,0,0] at p = 1 sums to one. Every fixed column sums to zero.
 See the [operator tests](../../../../tests/test_tess_cd_shuffle_null.py).
 
+### Which two-term isometries survive cropping?
+
+For distinct nonzero labels i,j let U = (L_i ± L_j)/sqrt(2). In the full space
+U U^T = I ± (L_i L_j^T + L_j L_i^T)/2. The cross term is minus the
+anticommutator, so its vanishing is the Clifford relation for this pair.
+For orthogonal U and coordinate embedding E = P^T, the observed operator B = P U E satisfies
+
+    I - B^T B = ((I - E P) U E)^T ((I - E P) U E).
+
+Thus zero leakage is necessary and sufficient. Each input column sends its two entries to
+distinct rows. No sign choice can cancel a lost entry. In fact even without assuming U orthogonal,
+unit column norms after restriction require both labels to preserve the observed prefix.
+
+For n bins let h be the largest power of two dividing n. XOR labels below h permute each
+aligned block of h indices. The subgroup of all prefix-preserving labels acts freely, so its
+order divides n and is a power of two, at most h. The exhibited h labels exhaust it.
+At n = 140 this leaves 1, 2, 3 after excluding zero. All three unordered pairs anticommute
+on the full 256 coordinates and hence restrict to isometries. This reduces 2,499 full-space
+supports to exactly three for this fixed normalization and prefix. It says nothing about
+renormalized masks, noise invariance or exchangeability.
+
 T4 measures a necessary mean under tie-free joint exchangeability. With four shuffles, the count K
 below the reference must be uniform on 0 through 4 under that hypothesis. A reference fixed at zero
 and a random permutation of (-2,-1,1,2) gives K = 2 every time. It passes a mean check exactly

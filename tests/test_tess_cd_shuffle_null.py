@@ -88,6 +88,22 @@ class CdShuffle(unittest.TestCase):
         counts = Counter(int((ccd.cd_shuffle(140, p, False)[0] >= 0).sum()) for p in range(1, 128))
         self.assertEqual(counts, {140: 3, 136: 12, 128: 112})
 
+    def test_two_term_isometries_on_the_observed_prefix(self) -> None:
+        from itertools import combinations
+
+        from cd_core import cd_sign
+
+        q = np.arange(256)
+        labels = [i for i in range(1, 256) if np.all((q[:140] ^ i) < 140)]
+        self.assertEqual(labels, [1, 2, 3])
+        for i, j in combinations(labels, 2):
+            product = np.array([cd_sign(256, i, int(k)) * cd_sign(256, j, int(k)) for k in q])
+            np.testing.assert_array_equal(product, -product[q ^ i ^ j])
+            a, b = (ccd.cd_shuffle(140, p, True) for p in (i, j))
+            left, right = (np.eye(140, dtype=int)[src] * sgn.astype(int)[:, None] for src, sgn in (a, b))
+            for matrix in (left + right, left - right):
+                np.testing.assert_array_equal(matrix.T @ matrix, 2 * np.eye(140, dtype=int))
+
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))
         self.assertIsNone(ccd.CD_MODE.match("cd0"))
