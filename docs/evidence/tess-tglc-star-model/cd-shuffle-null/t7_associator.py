@@ -19,7 +19,8 @@ def main() -> int:
     if "--transpose" in sys.argv:
         s = np.ascontiguousarray(s.T)
     if "--flip35" in sys.argv:
-        s[3, 5] = -s[3, 5]    x = np.arange(m)
+        s[3, 5] = -s[3, 5]
+    x = np.arange(m)
     bad = checked = 0
     for a in range(1, m):
         b = np.arange(1, m)
