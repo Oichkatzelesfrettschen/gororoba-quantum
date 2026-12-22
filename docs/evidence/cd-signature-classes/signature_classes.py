@@ -158,24 +158,26 @@ def chunk_histogram(task: tuple[Vector, int]) -> np.ndarray:
     return np.bincount(norm * (DIM + 1) + ranks(x, table), minlength=P * (DIM + 1)).reshape(P, DIM + 1)
 
 
+def commutant_dimensions(a: Vector) -> tuple[int, int, int]:
+    """N(a) and the dimensions of the elements of A_3(F_3; (1, 1, 1)) that anticommute and that commute with a."""
+    octonions = counts.parameter_table(3, (1, 1, 1))
+    pairs = [(product(octonions, a, unit(8, k)), product(octonions, unit(8, k), a)) for k in range(8)]
+    anti = [[(u + v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
+    comm = [[(u - v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
+    norm = bilinear(counts.norm_weights(octonions), a, a)
+    return norm, 8 - counts.rank_mod(anti, P), 8 - counts.rank_mod(comm, P)
+
+
 def rank_six_elements() -> dict[str, Any]:
     """The elements (a, a) and (a, -a) of A_4(F_3; (1, 1, 1, 1)) with a pure, null and nonzero. For g_4 = e^2 = 1 and a
     pure, (a, ea)(c, d) = 0 holds exactly when u = c + e conj(d) anticommutes with a and w = c - e conj(d) commutes with
     a, so the nullity is the sum of the two dimensions."""
     signature = (1, 1, 1, 1)
-    octonions = counts.parameter_table(3, signature[:3])
-    weights = counts.norm_weights(octonions)
     pure = [(0, *v) for v in itertools.product((-1, 0, 1), repeat=7) if any(v)]
-    null = [a for a in pure if bilinear(weights, a, a) == 0]
-
-    def dimensions(a: Vector) -> tuple[int, int]:
-        pairs = [(product(octonions, a, unit(8, k)), product(octonions, unit(8, k), a)) for k in range(8)]
-        anti = [[(u + v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
-        comm = [[(u - v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
-        return 8 - counts.rank_mod(anti, P), 8 - counts.rank_mod(comm, P)
-
-    at_null = {dimensions(a) for a in null}
-    at_other = {dimensions(a) for a in pure if bilinear(weights, a, a)}
+    rows = parallel.ordered_map(commutant_dimensions, pure, min_items=2)
+    null = [a for a, row in zip(pure, rows, strict=True) if row[0] == 0]
+    at_null = {row[1:] for row in rows if row[0] == 0}
+    at_other = {row[1:] for row in rows if row[0]}
     require(len(at_null) == len(at_other) == 1, f"dimensions vary: {at_null} at null a, {at_other} at the others")
     anti_dimension, comm_dimension = at_null.pop()
     x = np.array([a + tuple(e * v for v in a) for a in null for e in (1, -1)], dtype=np.int8).T
@@ -199,7 +201,8 @@ def histogram(signature: Vector) -> dict[str, dict[str, int]]:
 
 
 def compute() -> dict[str, Any]:
-    maps = {",".join(map(str, g)): [list(u) for u in isomorphism(g)] for g in SIGNATURES}
+    images = parallel.ordered_map(isomorphism, SIGNATURES, min_items=2)
+    maps = {",".join(map(str, g)): [list(u) for u in image] for g, image in zip(SIGNATURES, images, strict=True)}
     return {
         "isomorphisms_to_g_-1,-1,-1,g4": maps,
         "rank_six_elements": rank_six_elements(),

@@ -14,5 +14,6 @@ seven claims.
 | 6 | The dimensions 6 and 2 at nonzero norm are in no script | Savant | Fixed: `rank_six_elements` computes them on all 1,458 elements |
 | 7 | "Two classes" for Brown's theorem names no t | Savant | Fixed: the sentence names A_4 |
 | 8 | The comparison with `rank_mod` takes 400 elements for each signature | Savant | Boundary: the self-test also pins the 210 two-term ranks and rejects a negated sign, and the norm totals bind the whole count |
+| 9 | The commutant dimensions of 2,186 octonions run in a serial loop | hosted Codex | Fixed: `commutant_dimensions` goes through `parallel.ordered_map`, and so do the sixteen isomorphisms |
 
-Findings: 8. Fixed 6, refuted 1, boundary 1.
+Findings: 9. Fixed 7, refuted 1, boundary 1.
