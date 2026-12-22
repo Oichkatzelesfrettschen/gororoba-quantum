@@ -97,13 +97,19 @@ the Gram test matrices, the split 84 + 84 and 2 * 84, and the Q12 comparison.
 | D3 | the checks of the final head are unread | Boundary: they are read on the last pushed head before the pull request is marked ready |
 | D4 | a pass that produced fixes admits a further offer of readers | Boundary: no third local pass. The owner's choice for the second pass already covered the open free rows, two plan models and vibe, and the hosted Codex round reads every fix |
 
-The one hosted Codex round follows this record; its threads carry its outcome.
+## Hosted Codex round, on aabccb825
+
+| # | Finding | Disposition |
+|---|---|---|
+| X1 | the 12 generic tables and the parameter cases enumerate serially, since each has one to three index ranges against the pool's threshold of 64 items | Fixed in 069a0cf28: the index ranges of all 41 tables share one `parallel.ordered_map` call. A_3 over F_7 (44 ranges) ran serially for the same reason. A test pins the single map, and another compares shared with separate maps |
 
 ## Validation
 
 At 818e5aadf, whose run wrote the `result.json` of c20e22e32, on the compute workstation (CachyOS WSL, Python 3.14.7,
 NumPy 2.5.4): `--check`, both self-test modes, pytest (23 tests), ruff format and check, mypy,
 `ci/seed_provenance.py --check` and `ledger.py --check`. `result.json` sha256
-`01065ec7c9675710b725644aec28b36b4e5332ed735f0359b1ba8eff9ad15331`. Predictions Q11 and Q12 (bc8c46cc5, before the
+`01065ec7c9675710b725644aec28b36b4e5332ed735f0359b1ba8eff9ad15331`. At 069a0cf28 the same checks pass with 25 tests
+and the same `result.json` bytes; `--check` takes 161 s against 166 s, since A_4 over F_3 holds most of the elements.
+Predictions Q11 and Q12 (bc8c46cc5, before the
 run) held. The ten hosted checks passed at fe4fada65. `scripts/check_markdown_links.py --root .` fails on main itself,
 in two files outside this change.
