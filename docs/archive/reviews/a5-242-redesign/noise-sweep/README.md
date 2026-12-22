@@ -2,7 +2,7 @@
 
 The owner chose this sweep first on 2026-11-30. It asks which noise mechanism, if any, reproduces the bit-4 gap
 G16 = lambda_16 - lambda_0 of `ckmap_e1pe26`, and which one XX decoupling removes. One Sonnet worker ran it on
-ALIENWARE (qiskit 2.6.2, qiskit-aer 0.18.2) from the brief retained as [1-first-sweep.md](../../../../evidence/pathion-kernel-map/bit4-idle-phase/briefs/1-first-sweep.md). The parent sent
+XXXXXXXXX (qiskit 2.6.2, qiskit-aer 0.18.2) from the brief retained as [1-first-sweep.md](../../../../evidence/pathion-kernel-map/bit4-idle-phase/briefs/1-first-sweep.md). The parent sent
 it two corrections from the Advisor's review: use the retained ISA, and pad XX as `live_run.py --dd XX` does.
 
 Method:
@@ -46,7 +46,7 @@ Neon high red team of 2026-11-30 refutes the reasoning behind it, and the extend
 
 The table above stays as the record of what that sweep computed. Its static-ZZ rows are not evidence about the device.
 
-## Extended sweep (second Sonnet worker, ALIENWARE, exact density matrices)
+## Extended sweep (second Sonnet worker, XXXXXXXXX, exact density matrices)
 
 It used the same retained ISA and estimator, and its controls hold:
 
@@ -86,7 +86,7 @@ A fit of the eight hardware Walsh characters, after one global scale, cannot sep
 
 ## Out-of-sample test (owner's choice, 2026-11-30)
 
-A third Sonnet worker ran on ALIENWARE (`qpu80_oos.py`, sha256 26a9b2668a676ffe...; result
+A third Sonnet worker ran on XXXXXXXXX (`qpu80_oos.py`, sha256 26a9b2668a676ffe...; result
 [out_oos/result.json](out_oos/result.json), 84f44845dba93e24...). The prediction was written in its brief before the run.
 
 Setup:
@@ -136,7 +136,7 @@ the test, at no QPU cost:
 
 [The bit-4 idle-phase producer](../../../../evidence/pathion-kernel-map/bit4-idle-phase/README.md) supersedes the scratch scripts below and adds the CZ conditional-phase competitor.
 
-The producer scripts stay on ALIENWARE in `~/scratch/qpu80-sweep/` by sha256 until they are rewritten to the producer rules:
+The producer scripts stay on XXXXXXXXX in `~/scratch/qpu80-sweep/` by sha256 until they are rewritten to the producer rules:
 
 - `qpu80_retained.py` 878adad70731ba4c70f85da4e1a06c1d0d7754a5ce9ed41c53e66797ff50f496
 - `qpu80_core.py` 93352742e80e53ce615b988de276e665ef11a217ab9a09a95d4b072ad1d875a4
