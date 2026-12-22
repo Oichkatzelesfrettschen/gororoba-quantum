@@ -9,7 +9,11 @@ CCD 4) of draw-2026-12-21T200802Z.json.
 
 ## Review finding before merge
 
-The local review found that the null exclusion dropped slow-body positions just outside the frame, admitting frame pixels within 10 px of them; the fix pads the exclusion grid ([reconciliation](../../archive/reviews/in-grid-forced-scores/reconciliation.md)). The verdicts below were computed before the fix; FS-1 to FS-3 read the data and the lattice alone and do not depend on the null, while FS-4's p values and the null pools await a rerun on the fixed exclusion.
+The local review found that the null exclusion dropped slow-body positions just outside the frame, admitting frame pixels within 10 px of them; the fix pads the exclusion grid ([reconciliation](../../archive/reviews/in-grid-forced-scores/reconciliation.md)). The verdicts below were computed before the fix. The rerun on the fixed exclusion ([record](in-grid-forced-scores-rerun-record.md), written before it; [outputs](in-grid-forced-scores/fixed-exclusion/forced-scores.tsv), [summary](in-grid-forced-scores/fixed-exclusion/summary.txt)) drew fresh null pools from QRNG values 15515 (index 516, CCD 3) and 53068 (index 517, CCD 4) and leaves every verdict as it stands:
+- FS-1 to FS-3: every score column of the 27 rows reproduces to the printed precision, inside the recorded 1e-4.
+- The admitted fraction falls by 1e-4 in 7 rows and holds in 20, as recorded: the padded exclusion removes edge pixels.
+- FS-4 by its rule: 2 of 3 deep bodies hold and 1 is inconclusive, with p of 0.002997, 0.000999 and 0.017982 against 0.004995, 0.000999 and 0.023976. 0 of 12 faint bodies reach p at or below 0.01; the smallest are 0.260 for (2004 VG131) and 0.280 for (2004 UE10).
+- The record's bound on each p move, 1/sqrt(1000) = 0.032, fails for 6 of 54 values (p and p_nearest), with the largest move 0.054 at (2004 VZ130). The bound was the spread of one pool, while two independent pools of 1,000 differ with spread sqrt(2p(1 - p)/1000), 0.022 near p = 0.5. On that spread, 2 of 54 moves pass 2 sigma (about 2.5 expected) and the largest is 2.45 sigma.
 
 ## Verdicts
 
@@ -60,6 +64,8 @@ against 7.013, 681280 (2004 VV130) 3.451 against 6.047, 143991 3.274 and (2010 V
 | 143991 (2003 YO179) | 9.7 | 3.353 | 0.346 | 0.004995 | holds |
 | (2018 RW137) | 10.8 | 4.638 | 0.429 | 0.000999 | holds |
 | 757460 (2003 UP292) | 7.9 | 2.773 | 0.351 | 0.023976 | inconclusive |
+
+On the fixed exclusion the p values are 0.002997, 0.000999 and 0.017982 in the same order, and the readings stand.
 
 The ratios lie inside the 0.25 to 0.85 range of the recovered bodies (0.27 to 0.80). 757460 has p between 0.01 and 0.05, which the
 amendment reads as neither holding nor falsifying; no deep body has p above 0.05. Of the 12 bodies predicted at 2.5 or less, none reaches p

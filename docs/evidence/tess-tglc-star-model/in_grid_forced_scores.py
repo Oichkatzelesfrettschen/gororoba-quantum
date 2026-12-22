@@ -57,9 +57,10 @@ FS4_P = 0.01
 FS4_FAIL_P = 0.05
 FS4_FAINT_PREDICTED = 2.5
 FS4_FAINT_MAX = 3
-# The null positions of the retained run: indices 512 (CCD 3) and 513 (CCD 4) of this QRNG draw.
+# The null positions (CCD 3, CCD 4) of the retained runs in this QRNG draw: indices 512 and 513 of the first run,
+# 516 and 517 of the rerun on the padded exclusion.
 RECORDED_NULL_DRAW = "draw-2026-12-21T200802Z.json"
-RECORDED_NULL_VALUES = (30812, 36583)
+RECORDED_NULL_VALUES = ((30812, 36583), (15515, 53068))
 COLUMNS = (
     "ccd name V predicted_score R forced_nearest forced_exact difference p verdict core t0_x t0_y retained_peak "
     "replay_score replay_gap nearest_over_peak trial_delta_au shell trial_miss_px census_mismatch_px "
@@ -743,7 +744,7 @@ def main() -> None:
     parser.add_argument("--stage", choices=("fs1", "all"), default="all")
     parser.add_argument("--out", type=Path, default=HERE / "in-grid-forced-scores")
     a = parser.parse_args()
-    if (a.seed_ccd3, a.seed_ccd4) != RECORDED_NULL_VALUES:
+    if (a.seed_ccd3, a.seed_ccd4) not in RECORDED_NULL_VALUES:
         print(f"seeds differ from the retained run {RECORDED_NULL_DRAW}: {RECORDED_NULL_VALUES}", flush=True)
     rows = census.read_tsv(census.OUT_BODIES)
     a.out.mkdir(parents=True, exist_ok=True)
