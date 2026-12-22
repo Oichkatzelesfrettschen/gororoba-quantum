@@ -26,5 +26,8 @@ Pull request 1371, tier T3 (gate files and a provider case). `agy` on gemini-4-c
 | 19 | The measured spread 0.0515 is a constant in the noise model | Savant | boundary | it is the value of an established claim, which the module names |
 | 20 | `plan` checks credits and not the seconds left | carbon | boundary | the procedure reads `qd_usage` first; a check in the runner is separate work |
 | 21 | Stopping on a void or intermediate opening biases the reading | carbon, Savant | survives | the four-job series is withdrawn; the successor states the bias of its control rule |
+| 22 | The per-setting solve of the homogeneity fit runs serially | hosted Codex | survives | solved as arrays for all settings at once; the time is recorded in the docstring |
 
-Findings: 21. Survives and fixed 19, boundary 2.
+The one hosted Codex round read 25c2dfbca.
+
+Findings: 22. Survives and fixed 20, boundary 2.
