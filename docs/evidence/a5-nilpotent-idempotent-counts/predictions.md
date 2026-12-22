@@ -27,3 +27,14 @@ generic tables. Recorded before the rerun:
 |---|---|---|---|
 | Q5' | the 12 generic tables at seed 23436 | identity failures 0 and the cd_core counts at every table; every n = 3 table fails associativity on some basis triple; associator counts not predicted | any identity failure or count change, or an associative n = 3 table |
 | Q10 | every other row of the record | byte-identical to the run at d4cb9da60 | any other change in `result.json` |
+
+## Addendum after the second review pass on fe4fada65
+
+Three readers found that "every nonzero parameter vector" admits a vector with a zero entry, where the norm is
+degenerate, and two of them give different counts there. Two controls at n = 2 over F_3 decide it. Recorded
+2026-12-22 UTC before the rerun:
+
+| Id | Input | Prediction | Counts against |
+|---|---|---|---|
+| Q11 | parameters (1, 0) and (0, 1), n = 2, F_3 | norm forms <1, -1, 0, 0> and <1, 0, -1, 0>; identity failures 0 and predicate mismatches 0; 9 square-zero elements, 18 idempotents other than 0 and 1 against the formula's 12, so 22 isotropic-line terms against 16 | 6 idempotents or 1 square-zero element at (0, 1), one reader's hand count, or any other number |
+| Q12 | every other row of the record | identical to the record at fe4fada65 | any other change in `result.json` |
