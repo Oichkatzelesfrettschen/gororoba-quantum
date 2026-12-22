@@ -10,7 +10,7 @@ computations ([w8-12h](../w8-12h/README.md)), so one cell tests the method. The 
 
 Predictions came before each run: [predictions.md](predictions.md) for the first run,
 [predictions-resume.md](predictions-resume.md) for the resume. Each run ran alone on the compute workstation
-(ALIENWARE WSL, 32 hardware threads, 54 GiB visible) with Singular 4.4.1 under a 12 h timeout and a 26 GiB
+(XXXXXXXXX WSL, 32 hardware threads, 54 GiB visible) with Singular 4.4.1 under a 12 h timeout and a 26 GiB
 address-space limit, the limits of A5-713.
 
 ## First run

@@ -6,7 +6,7 @@ and no other: the saturation `satstd(H,ideal(u))` becomes a read of the basis th
 (`w8-nm-p32009-r10754.v4m.hs.ssi`), with its stored standard-basis flag; each colon round prints
 `COLON round` with its size and time and saves its basis to a numbered checkpoint file; and the final basis takes a
 per-run name. `run-resume.sh` starts it only when the first run exits 124 (the timeout) with the basis file present,
-under the same limits: 12 h and a 26 GiB address-space limit on ALIENWARE WSL.
+under the same limits: 12 h and a 26 GiB address-space limit on XXXXXXXXX WSL.
 
 - R1: the lines before the saturation equal the first run's, and `CERT satstd_isSB 1 leading_u_bad 5` recurs on the
   loaded basis.
