@@ -72,7 +72,7 @@ so every eigenvalue of a mixed block −I+2A lies in [−(D/2−3), D−9]. Over
 Induct on D. At D=8 every mixed block has A=0 and B=J−I of size 3, with eigenvalues 2 and −1. Assume the two intervals at h=D and pass to 2h by the local lemma, with k=h/2−1.
 
 - A' has the eigenvalues 2λ for λ in spec X, X being A or B, and zero. The B interval contains the A interval, and 2[−(h/4−1), h/2−2] = [−(h/2−2), h−4].
-- B' has the eigenvalues 2λ−1 for λ in spec Y, in [−(h/2−1), h−5], then 1, then the two roots of λ²−λ−2k. The polynomial takes the values k²−k at λ=−k and 4k²−4k at λ=2k, both nonnegative for k ≥ 1, so the roots lie in [−k, 2k] = [−(h/2−1), h−2].
+- B' has the eigenvalues 2λ−1 for λ in spec Y, in [−(h/2−1), h−5], then 1, then the two roots of λ²−λ−2k. The polynomial is −2k < 0 at λ=0, k²−k at λ=−k and 4k²−4k at λ=2k. The two outer values are nonnegative for k ≥ 1, so one root lies in [−k, 0) and the other in (0, 2k], inside [−(h/2−1), h−2].
 - At t=h, A'=0 and B'=J−I of size h−1, with eigenvalues −1 and h−2.
 
 These are the intervals at 2h. The B maximum is attained at t=D/2 by the vector of ones, and its copy (1,1,0) attains the A maximum D/2−4 at t=D/2+D/4. The B minimum −1 at D=8 passes through (v,−v,0) at t=1 on every level, since 2λ−1 maps −(h/4−1) to −(h/2−1), and (v,v,0) then attains the A minimum at t=D/2+1. `extreme_vectors` of `gram_clifford.py` checks these eigenvectors in integers: both ends of B for D=8 to 256 and both ends of A for D=16 to 256. At D=8 it checks that A vanishes.
