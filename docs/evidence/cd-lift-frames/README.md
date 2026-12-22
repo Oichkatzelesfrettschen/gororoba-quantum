@@ -118,7 +118,8 @@ In `CayleyDickson.Tower.NewestLift`, over the real tower at every level,
 stationary point, curves downward along 1 and keeps a positive direction, and
 `lift_saddle` states that both curvature signs lift. The nearby-values form of
 the saddle statement above and the compression results below lie outside the
-module. The Lean product is `Tower.sign`, which gororoba-math
+module. The Lean product is the doubling
+of `Tower.mk_mul_mk` with sign table `Tower.sign`, which gororoba-math
 `ci/compare_signs.sh` compares with `cd_core.cd_sign` at levels 3 to 6;
 equivalence with `cd_core` at every level is no Lean statement.
 
