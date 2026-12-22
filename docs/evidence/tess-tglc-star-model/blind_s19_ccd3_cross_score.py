@@ -9,8 +9,11 @@ PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md (wide), each with its amendments
       covering quantiles and the tested-strip classes of every member; writes OUT/family.json
   null-timing ROOT FAMILY --seed=SEED
       score the family at one null realization and print the seconds and the projected seconds for 1,000
-  null ROOT FAMILY --seed=SEED [--count=N]
-      N null realizations (1,000): offsets, per-member normalization statistics and the maximum J of each realization
+  null ROOT FAMILY --seed=SEED [--count=N] [--shard=I/N]
+      N null realizations (1,000): offsets, per-member normalization statistics and the maximum J of each realization;
+      --shard scores every N-th family chunk from I, for a run split over devices
+  null-merge FAMILY --seed=SEED --shards=N
+      merge the N shards of a null into the single-pass files, by maximum per realization
   inject ROOT FAMILY --seed=SEED FLUX N
       N off-lattice test orbits carrying FLUX e/s, each in its own copy of the strips, scored like the data
   score ROOT FAMILY --seed=SEED
@@ -1341,13 +1344,16 @@ def sector_scores(world: World, scorers, P, packed, shifts59, shifts73, tracks=N
 STATS = ("J", "S59only", "S73only")
 
 
-def null_pass(world, family, scorers, offsets, log=print, limit=None, data_dir=None):
+def null_pass(world, family, scorers, offsets, log=print, limit=None, data_dir=None, shard=(0, 1)):
     """Scores every member at the data position and at each offset pair of OFFSETS (R, 4), every column standardized
     leave-one-out over the R + 1. Returns per-realization maxima of J, of S59 over sector-59-only members and of S73
     over
     sector-73-only members (with their (slab, row), and S59 and S73 at the J maximum), the data's own maxima, and the
-    data's per-member (J, S59, S73) saved per slab under data_dir."""
+    data's per-member (J, S59, S73) saved per slab under data_dir. SHARD (i, n) scores the chunks whose running index is
+    i modulo n; the maxima of the n shards merge by maximum (null_merge_cmd), since each realization's maximum is a
+    maximum over members and the leave-one-out columns of a member depend on that member alone."""
     R = len(offsets)
+    index, shards = shard
     shifts59 = [tuple(o[:2]) for o in offsets] + [(0, 0)]
     shifts73 = [tuple(o[2:]) for o in offsets] + [(0, 0)]
     best = {k: np.full(R, -np.inf) for k in STATS}
@@ -1358,6 +1364,8 @@ def null_pass(world, family, scorers, offsets, log=print, limit=None, data_dir=N
     for count, (s, a, b) in enumerate(family.chunks()):
         if limit is not None and count >= limit:
             break
+        if count % shards != index:
+            continue
         P, packed = np.asarray(s["params"][a:b]), np.asarray(s["codes"][a:b])
         X = sector_scores(world, scorers, P, packed, shifts59, shifts73)
         z59, z73 = loo_normalize(X[59]), loo_normalize(X[73])
@@ -1472,7 +1480,11 @@ def null_timing_cmd(root: Path, famdir: Path, ref: str):
     print(f"{total:.1f} {t_tracks + 1000.0 * t_gather + (total - t_tracks - t_gather):.1f}")
 
 
-def null_cmd(root: Path, famdir: Path, ref: str, count: int = 1000, log=print):
+def shard_suffix(shard):
+    return "" if shard[1] == 1 else f"-shard-{shard[0]}-of-{shard[1]}"
+
+
+def null_cmd(root: Path, famdir: Path, ref: str, count: int = 1000, log=print, shard=(0, 1)):
     value, spelled, tag = parse_seed(ref)
     started = time.time()
     family, space, world, device = prepare(root, famdir)
@@ -1481,10 +1493,11 @@ def null_cmd(root: Path, famdir: Path, ref: str, count: int = 1000, log=print):
     offsets, rejected = draw_offsets(space, count, np.random.default_rng(value), excl.carries)
     out = null_directory(famdir, tag)
     out.mkdir(exist_ok=True)
-    result = null_pass(world, family, scorers, offsets, log=log, data_dir=out)
-    np.save(out / "offsets.npy", offsets)
+    result = null_pass(world, family, scorers, offsets, log=log, data_dir=out, shard=shard)
+    suffix = shard_suffix(shard)
+    np.save(out / f"offsets{suffix}.npy", offsets)
     np.savez(
-        out / "maxima.npz",
+        out / f"maxima{suffix}.npz",
         at_max=result["at_max"],
         **result["maxima"],
         **{f"where_{k}": v for k, v in result["where"].items()},
@@ -1499,7 +1512,51 @@ def null_cmd(root: Path, famdir: Path, ref: str, count: int = 1000, log=print):
         "data": {k: [v[0], list(v[1])] for k, v in result["data"].items()},
         "device": device or "numpy",
         "seconds": round(time.time() - started, 1),
+        "shard": list(shard),
     }
+    (out / f"meta{suffix}.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
+    return meta
+
+
+def null_merge_cmd(famdir: Path, ref: str, shards: int):
+    """Merge the SHARDS member shards of the null of SEED into the single-pass files: every shard must hold the same
+    seed and offsets; each realization keeps the largest maximum of its shards with that shard's location and
+    sector scores, and the data maxima merge the same way."""
+    _, spelled, tag = parse_seed(ref)
+    out = null_directory(famdir, tag)
+    parts = [shard_suffix((i, shards)) for i in range(shards)]
+    metas = [json.loads((out / f"meta{p}.json").read_text()) for p in parts]
+    offsets = [np.load(out / f"offsets{p}.npy") for p in parts]
+    if any(m["seed"] != spelled for m in metas) or any(not np.array_equal(o, offsets[0]) for o in offsets):
+        raise SystemExit("shards disagree on the seed or the offsets")
+    if sorted(m["shard"][0] for m in metas) != list(range(shards)):
+        raise SystemExit("shard indices are not 0 to SHARDS - 1")
+    zs = [np.load(out / f"maxima{p}.npz") for p in parts]
+    merged: dict[str, np.ndarray] = {}
+    at_max = np.full_like(zs[0]["at_max"], np.nan)
+    for k in STATS:
+        v = np.stack([np.where(np.isfinite(z[k]), z[k], -np.inf) for z in zs])
+        pick = v.argmax(axis=0)
+        cols = np.arange(v.shape[1])
+        best = v[pick, cols]
+        merged[k] = np.where(np.isfinite(best), best, np.nan)
+        merged[f"where_{k}"] = np.stack([z[f"where_{k}"] for z in zs])[pick, cols]
+        if k == "J":
+            at_max = np.stack([z["at_max"] for z in zs])[pick, cols]
+    data = {}
+    for k in STATS:
+        cands = [m["data"][k] for m in metas]
+        data[k] = max(cands, key=lambda c: c[0] if c[0] is not None and math.isfinite(c[0]) else -math.inf)
+    np.save(out / "offsets.npy", offsets[0])
+    np.savez(out / "maxima.npz", at_max=at_max, **merged)
+    meta = dict(metas[0])
+    meta.update(
+        data=data,
+        shard=[0, 1],
+        shards=shards,
+        seconds=round(sum(m["seconds"] for m in metas), 1),
+        devices=[m["device"] for m in metas],
+    )
     (out / "meta.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
     return meta
 
@@ -1669,6 +1726,11 @@ def main(argv=None):
         qrng_seeds.add_seed_argument(p, "--seed", required=True, help="qrng:<draw>#<index>")
         if name == "null":
             p.add_argument("--count", type=int, default=1000)
+            p.add_argument("--shard", default="0/1", help="I/N: score the family chunks whose index is I modulo N")
+    m = sub.add_parser("null-merge")
+    m.add_argument("family", type=Path)
+    qrng_seeds.add_seed_argument(m, "--seed", required=True, help="qrng:<draw>#<index>")
+    m.add_argument("--shards", type=int, required=True)
     i = sub.add_parser("inject")
     i.add_argument("root", type=Path)
     i.add_argument("family", type=Path)
@@ -1681,7 +1743,12 @@ def main(argv=None):
     elif a.cmd == "null-timing":
         null_timing_cmd(a.root, a.family, a.seed_source)
     elif a.cmd == "null":
-        null_cmd(a.root, a.family, a.seed_source, a.count)
+        index, total = (int(v) for v in a.shard.split("/"))
+        if not 0 <= index < total:
+            raise SystemExit("--shard is I/N with 0 <= I < N")
+        null_cmd(a.root, a.family, a.seed_source, a.count, shard=(index, total))
+    elif a.cmd == "null-merge":
+        print(json.dumps(null_merge_cmd(a.family, a.seed_source, a.shards), indent=1, sort_keys=True))
     elif a.cmd == "score":
         print(json.dumps(score_cmd(a.root, a.family, a.seed_source), indent=1, sort_keys=True))
     else:

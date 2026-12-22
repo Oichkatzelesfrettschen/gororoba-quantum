@@ -417,6 +417,51 @@ class ScoreTest(unittest.TestCase):
         stat = kstest(np.array(ps) - 0.5 / 20.0, "uniform").statistic
         self.assertLess(stat, 0.35, ps)
 
+    @pytest.mark.audit
+    def test_member_shards_merge_to_the_single_pass(self):
+        chunks = cs.Family.chunks
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            unittest.mock.patch.object(cs.Family, "chunks", lambda self, size=97: chunks(self, size)),
+        ):
+            root, binned, out = self.build(tmp, 7)
+            self.assertGreater(sum(1 for _ in cs.Family(out).chunks()), 2)
+            one = cs.null_cmd(root, out, DRAW + "#7", count=12, log=lambda *a: None)
+            ref = dict(np.load(cs.null_directory(out, "2026-12-21T200802Z-7") / "maxima.npz"))
+            for i in range(3):
+                cs.null_cmd(root, out, DRAW + "#7", count=12, log=lambda *a: None, shard=(i, 3))
+            merged = cs.null_merge_cmd(out, DRAW + "#7", 3)
+            z = np.load(cs.null_directory(out, "2026-12-21T200802Z-7") / "maxima.npz")
+            for k in ref:
+                np.testing.assert_array_equal(z[k], ref[k], err_msg=k)
+            self.assertEqual(merged["data"], json.loads(json.dumps(one["data"])))
+
+    def test_merge_keeps_the_largest_shard_maximum_with_its_location(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fam = Path(tmp)
+            out = cs.null_directory(fam, "2026-12-21T200802Z-8")
+            out.mkdir()
+            offsets = np.arange(12).reshape(3, 4)
+            values = {0: [1.0, np.nan, 5.0], 1: [2.0, 3.0, np.nan]}
+            for i, v in values.items():
+                sfx = cs.shard_suffix((i, 2))
+                np.save(out / f"offsets{sfx}.npy", offsets)
+                arrays = {k: np.array(v) + (0.0 if k == "J" else 10.0) for k in cs.STATS}
+                where = {f"where_{k}": np.full((3, 2), i) for k in cs.STATS}
+                np.savez(out / f"maxima{sfx}.npz", at_max=np.full((3, 2), float(i)), **arrays, **where)
+                data = {k: [float(i), [0, i]] for k in cs.STATS}
+                meta = {"seed": DRAW + "#8", "shard": [i, 2], "seconds": 1.0, "device": "numpy", "data": data}
+                (out / f"meta{sfx}.json").write_text(json.dumps(meta))
+            merged = cs.null_merge_cmd(fam, DRAW + "#8", 2)
+            z = np.load(out / "maxima.npz")
+            np.testing.assert_array_equal(z["J"], [2.0, 3.0, 5.0])
+            np.testing.assert_array_equal(z["where_J"][:, 0], [1, 1, 0])
+            np.testing.assert_array_equal(z["at_max"][:, 0], [1.0, 1.0, 0.0])
+            self.assertEqual(merged["data"]["J"], [1.0, [0, 1]])
+            np.save(out / f"offsets{cs.shard_suffix((1, 2))}.npy", offsets + 1)
+            with self.assertRaises(SystemExit):
+                cs.null_merge_cmd(fam, DRAW + "#8", 2)
+
     def test_exclusion_rejects_a_constructed_carrying_pair(self):
         """Tracks affine in the lattice coordinates, three of them shifting a track rigidly: moving a member by that
         lattice displacement is a carrying pair, and an offset no displacement reproduces is not."""
