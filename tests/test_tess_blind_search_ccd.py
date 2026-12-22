@@ -327,6 +327,9 @@ def _stack(count: int = 23, height: int = 31, width: int = 37, pad: int = 12, sp
     for k, image in enumerate(images):
         image[(grid % (131 + k)) == 0] = np.nan
     images[0][(grid % 149) == 1] = np.inf
+    # A signed shuffle multiplies zeros by -1, so the images carry negative zeros.
+    images[0][(grid % 163) == 3] = -0.0
+    images[1][(grid % 167) == 3] = -0.0
     images[1][(grid % 151) == 1] = -np.inf
     images[1][(grid % 157) == 2] = 1e300
     scorer = b.GpuStack(images[0], images[1], images[2], images[3], split=split, pad=pad)
@@ -346,6 +349,52 @@ def _tracks(count: int, pad: int, n: int) -> list[np.ndarray]:
         )
         for k in range(n)
     ]
+
+
+def _emulated_partials(data: np.ndarray, first: np.ndarray, bins: np.ndarray, rel: np.ndarray) -> np.ndarray:
+    """What the partial-sum kernel computes, in NumPy float32: per pattern, the bins summed in order from +0.0, a term
+    outside the padded image or past the run's bins the +0.0 the loop route never adds."""
+    hp, wp = data.shape[2:]
+    rows, cols = np.indices((hp, wp))
+    out = np.zeros((len(first), 4, hp, wp), dtype=np.float32)
+    for q in range(len(first)):
+        acc = np.zeros((4, hp, wp), dtype=np.float32)
+        for k in range(rel.shape[1]):
+            y, x = rows + int(rel[q, k, 1]), cols + int(rel[q, k, 0])
+            ok = (k < bins[q]) & (y >= 0) & (y < hp) & (x >= 0) & (x < wp)
+            moved = data[:, min(int(first[q]) + k, data.shape[1] - 1)][:, np.clip(y, 0, hp - 1), np.clip(x, 0, wp - 1)]
+            acc = acc + np.where(ok, moved, np.float32(0.0))
+        out[q] = acc
+    return out
+
+
+class PartialLogicTests(unittest.TestCase):
+    def test_kernel_index_and_mask_logic_equals_the_loop_in_every_bit(self) -> None:
+        import torch
+
+        count, height, width, pad, split = 23, 31, 37, 12, 11
+        hp, wp = height + 2 * pad, width + 2 * pad
+        grid = np.arange(4 * count * hp * wp, dtype=np.float64).reshape(4, count, hp, wp)
+        data = np.sin(0.013 * grid).astype(np.float32)
+        data[(grid % 29) == 0] = -0.0
+        data[:, :, :pad] = 0.0
+        data[:, :, :, :pad] = 0.0
+        scorer = object.__new__(b.GpuStack)
+        scorer.torch, scorer.data, scorer.count, scorer.split = torch, torch.from_numpy(data), count, split
+        runs = scorer.runs(5)
+        shifts = np.stack(_tracks(count, pad, 40))
+        keys = [
+            np.unique((shifts[:, a:e] - shifts[:, a : a + 1]).reshape(len(shifts), -1), axis=0, return_inverse=True)
+            for a, e in runs
+        ]
+        counts = [len(k[0]) for k in keys]
+        self.assertEqual(sorted({e - a for a, e in runs}), [1, 2, 5])
+        buffer = torch.empty((sum(counts), 4, hp, wp), dtype=torch.float32)
+        scorer.loop_partials(buffer, runs, keys, counts)
+        tables = b.pattern_tables(runs, keys, counts)
+        self.assertGreater(int(np.abs(tables[2]).max()), 5)
+        emulated = _emulated_partials(data, *tables)
+        np.testing.assert_array_equal(buffer.numpy().view(np.int32), emulated.view(np.int32))
 
 
 @unittest.skipUnless(_cuda(), "needs a CUDA device and triton")

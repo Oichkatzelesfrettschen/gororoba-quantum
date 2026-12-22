@@ -33,6 +33,7 @@ existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 import sys
@@ -494,18 +495,8 @@ class GpuStack:
     def build_partials(self, buffer, runs, keys, counts, block=1024):
         """Fill buffer[q] with the partial sum of pattern q of its run in one launch: bit-equal to the slice additions
         of the loop route, which PARTIALS = "loop" keeps as the reference."""
-        group = max(e - a for a, e in runs)
-        total = sum(counts)
-        first = np.empty(total, dtype=np.int32)
-        bins = np.empty(total, dtype=np.int32)
-        rel = np.zeros((total, group, 2), dtype=np.int32)
-        at = 0
-        for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
-            first[at : at + size], bins[at : at + size] = a, e - a
-            rel[at : at + size, : e - a] = patterns.reshape(size, e - a, 2)
-            at += size
-        tables = tuple(self.torch.from_numpy(a).to("cuda") for a in (first, bins, rel))
-        self.launch_partials(buffer, tables, total, group, block)
+        tables = tuple(self.torch.from_numpy(a).to("cuda") for a in pattern_tables(runs, keys, counts))
+        self.launch_partials(buffer, tables, sum(counts), tables[2].shape[1], block)
 
     def launch_partials(self, buffer, tables, total, group, block=1024):
         hp, wp = self.data.shape[2], self.data.shape[3]
@@ -609,6 +600,22 @@ class GpuStack:
             del flats
 
 
+def pattern_tables(runs, keys, counts):
+    """The first bin, the bin count and the (column, row) offsets of each bin of every pattern of a chunk, in the order
+    of its partial sums: int32 arrays of shape (n,), (n,) and (n, group, 2), offsets zero past a short run."""
+    group = max(e - a for a, e in runs)
+    total = sum(counts)
+    first = np.empty(total, dtype=np.int32)
+    bins = np.empty(total, dtype=np.int32)
+    rel = np.zeros((total, group, 2), dtype=np.int32)
+    at = 0
+    for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
+        first[at : at + size], bins[at : at + size] = a, e - a
+        rel[at : at + size, : e - a] = patterns.reshape(size, e - a, 2)
+        at += size
+    return first, bins, rel
+
+
 def _require_unfused_triton():
     # Triton 3.9 warns unless multiply-add contraction is chosen; contraction off keeps the batched route's rounding.
     # Triton reads the flag when it loads; a module loaded earlier with fusion on would make the kernel round
@@ -618,6 +625,7 @@ def _require_unfused_triton():
     os.environ["TRITON_DEFAULT_FP_FUSION"] = "0"
 
 
+@functools.cache
 def _partials_kernel():
     _require_unfused_triton()
     import triton
