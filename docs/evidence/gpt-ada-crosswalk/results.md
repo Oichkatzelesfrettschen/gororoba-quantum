@@ -56,8 +56,8 @@ Lean proves the bound over the reals for every n >= 3 [T]:
 `gororoba-math:lean/GororobaMath/CayleyDickson/NormMultiplicativeSubspace.lean` (merge commit `ecc35aad6`, sha256
 `c109fba0a55a04084b51f57a92c691e138e6f044177e69cd72e4424cb8b84386`), on the axioms propext,
 Classical.choice and Quot.sound. `isGreatest_finrank_normMul` is the maximum n + 5 (steps 2 to 6),
-`common_column_or_row` is step 5, and `hurwitzRadon_eq_add_five_iff` is the equality exactly at n = 3, 4, 5. Its
-recursion rests on a pure-halves argument of its own and not on Moreno's theorem.
+`common_column_or_row` is step 5, and `hurwitzRadon_eq_add_five_iff` is the equality exactly at n = 3, 4, 5. The
+file follows Moreno and proves the statements it uses, among them the pure-element recursion of step 4 (Theorem 3.3).
 `gororoba-math:lean/GororobaMath/CayleyDickson/TwoTermSingularity.lean` (merge commit `ecc35aad6`, sha256
 `f804f8e062e1189c2ebf010eb0f9b4a80aed73b98a94796fb9f0f65fe0fe7945`) proves the
 count 2^(n - 3) of step 7 (`card_maximumPairFree`, tied to norm-multiplicative spans by
