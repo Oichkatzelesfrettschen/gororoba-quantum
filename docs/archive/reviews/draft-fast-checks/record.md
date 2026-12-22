@@ -20,3 +20,16 @@ session refused shell execution.
 
 Draft run 50983637259 on b4233257f started lint, spelling, types and contracts, and skipped the five test and arm
 jobs under names that match no required context. The ready run is read on the pull request before the merge.
+
+## Last readers
+
+The Advisor read 0cf28c2d9 and upheld every disposition.
+
+| Finding | Disposition |
+|---|---|
+| Advisor 1: the reviews index conflicts with main after pull request 1353, and a conflicted pull request starts no run | Fixed: main is merged into the branch with both index rows |
+| Advisor 2: a watch that accepts skipped checks reads a finished draft run as green | Boundary: branch protection still refuses the merge. This merge waits for each of the six required names to report success |
+| Advisor 3: only the ready run shows that the full path reports the exact required names | Read on the pull request before the merge |
+| Advisor 4: the pull-request text misstated the name of a skipped job and left out spelling | Fixed in the pull-request text |
+
+The hosted Codex round reads the ready head; its result stands on the pull request.

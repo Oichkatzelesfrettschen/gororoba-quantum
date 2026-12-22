@@ -26,7 +26,8 @@ push replaces, and holds the jobs below. A draft runs `lint`, `types`,
 every job, and each push while it stays ready runs them all. A skipped
 required check counts as passed, so on a draft the `tests` and `arm` jobs carry
 another name and the required names stay unreported until the full set runs. A
-new required check that a draft skips needs the same. The jobs call
+new required check that a draft skips needs the same. Dispatching the
+workflow on a draft's branch runs the full set on demand. The jobs call
 [ci/pr_checks.sh](pr_checks.sh) with its environment (loader TLS, one thread
 per native library, `GOROROBA_PINS_REQUIRED=1`):
 - `lint` installs the Ruff pin of ci/requirements-ci.txt and runs `ruff check`
