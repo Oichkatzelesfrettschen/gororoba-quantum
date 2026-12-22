@@ -84,6 +84,18 @@ information: solve([[0, -1], [0, -1]], [-1, 0]) is inconsistent and returns
 bottom, and solve([[1, 1], [1, 1]], [1, 2]) is inconsistent and returns
 infinity.
 
+The finite or non-finite half needs no infinity. Let c send each finite
+element to itself and both infinity and bottom to the single error a of the
+common meadow of Q, where 0^-1 = a^-1 = a and a absorbs + and * (Bergstra
+and Ponse 2015). Then c preserves + and *, since the non-finite elements
+absorb both, and it fails for the reciprocal exactly at infinity, where
+/infinity = 0 and a^-1 = a. ``solve`` never shows that failure: once a zero
+pivot appears, every reciprocal of a non-finite element multiplies a
+non-finite operand. So c(solve(A, b)) is the same elimination over the
+common meadow (``meadow_solve``) for every A and b, and only the split of
+the non-finite case into infinity and bottom belongs to the wheel. The
+condition itself is the classical one for elimination without row exchanges.
+
 The verdict reads exact rationals, so a column relation that holds only
 before rounding is invisible to it. Fraction(0.1) + Fraction(0.2) differs
 from Fraction(0.1 + 0.2): the self-test's float columns c3 = c1 + c2 give a
@@ -94,16 +106,16 @@ singularity does not answer.
 
 ``--self-test`` checks every axiom over every triple of a pool holding 0, 1,
 -1, infinity, bottom and nonzero rationals, plus seeded random triples, as
-(law, triple) cases generated in the seeded order and mapped in chunks
-through parallel.ordered_map; the non-field facts above; a mutated wheel
-that maps bottom to zero, which the axioms must reject; ``solve`` against
-Fraction elimination on positive definite Gram systems and its all-bottom
-result on singular consistent Gram systems; the two inconsistent examples
-above as the documented limitation; every kind statement above, against
-exact minors and ranks computed without the wheel, on every 2 x 2 matrix
-and every symmetric 3 x 3 matrix with entries in {-1, 0, 1}, and every
-distinct Gram matrix of a 3 x 3 matrix with those entries, each with every
-right side in {-1, 0, 1}^n; and the fixtures named above.
+(law, triple) cases generated in the seeded order and mapped in chunks through
+parallel.ordered_map; the non-field facts above; a mutated wheel that maps
+bottom to zero, which the axioms must reject; ``solve`` against Fraction
+elimination on positive definite Gram systems and its all-bottom result on
+singular consistent Gram systems; the two inconsistent examples above as the
+documented limitation; every kind statement above, against exact minors and
+ranks computed without the wheel, and ``solve`` against ``meadow_solve`` under
+c, on every 2 x 2 matrix and every symmetric 3 x 3 matrix with entries in {-1,
+0, 1}, and every distinct Gram matrix of a 3 x 3 matrix with those entries,
+each with every right side in {-1, 0, 1}^n; and the fixtures named above.
 """
 
 from __future__ import annotations
@@ -328,6 +340,44 @@ def fraction_solve(matrix: Sequence[Sequence[Fraction | int]], rhs: Sequence[Fra
     return x
 
 
+def meadow_solve(
+    matrix: Sequence[Sequence[Fraction | int]], rhs: Sequence[Fraction | int], zero_inverse: Fraction | None = None
+) -> list[Fraction | None]:
+    """The loop of ``solve`` over the common meadow of Q; None is the error a, and ``zero_inverse`` is 0^-1."""
+
+    def mul(x: Fraction | None, y: Fraction | None) -> Fraction | None:
+        return None if x is None or y is None else x * y
+
+    def sub(x: Fraction | None, y: Fraction | None) -> Fraction | None:
+        return None if x is None or y is None else x - y
+
+    def inv(x: Fraction | None) -> Fraction | None:
+        return None if x is None else 1 / x if x else zero_inverse
+
+    n = len(rhs)
+    m: list[list[Fraction | None]] = [[Fraction(v) for v in row] for row in matrix]
+    v: list[Fraction | None] = [Fraction(value) for value in rhs]
+    for c in range(n):
+        pivot = inv(m[c][c])
+        for i in range(c + 1, n):
+            factor = mul(m[i][c], pivot)
+            for j in range(c, n):
+                m[i][j] = sub(m[i][j], mul(factor, m[c][j]))
+            v[i] = sub(v[i], mul(factor, v[c]))
+    x: list[Fraction | None] = [ZERO_Q] * n
+    for i in reversed(range(n)):
+        total = v[i]
+        for j in range(i + 1, n):
+            total = sub(total, mul(m[i][j], x[j]))
+        x[i] = mul(total, inv(m[i][i]))
+    return x
+
+
+def to_meadow(w: Wheel) -> Fraction | None:
+    """The map c of the module docstring: a finite element to its value, infinity and bottom to the error a."""
+    return w.value() if w.kind() == "finite" else None
+
+
 def determinant(matrix: Sequence[Sequence[Fraction | int]]) -> Fraction:
     """Exact determinant over Q by elimination with row exchanges."""
     m = [[Fraction(v) for v in row] for row in matrix]
@@ -389,7 +439,9 @@ def kind_theorem_failures(matrix: Matrix) -> list[tuple[tuple[int, ...], str]]:
         result = solve(matrix, rhs)
         kinds = [w.kind() for w in result]
         why = None
-        if first_zero is None:
+        if [to_meadow(w) for w in result] != meadow_solve(matrix, rhs):
+            why = "a collapsed solution that differs from the common meadow's"
+        elif first_zero is None:
             if kinds != ["finite"] * n or [w.value() for w in result] != fraction_solve(matrix, rhs):
                 why = "nonzero leading minors without the exact solution"
         elif "finite" in kinds:
@@ -512,6 +564,16 @@ def self_test() -> int:
     matrices = kind_theorem_matrices()
     broken = [(m, f) for m, f in zip(matrices, parallel.ordered_map(kind_theorem_failures, matrices), strict=True) if f]
     require(not broken, f"kind statements fail: {broken[:3]}")
+    sample = [Wheel(-2), -ONE, ZERO, ONE, Wheel(3), INFINITY, BOTTOM]
+    for x, y in itertools.product(sample, repeat=2):
+        p, q = to_meadow(x), to_meadow(y)
+        total, product = (None, None) if p is None or q is None else (p + q, p * q)
+        require(to_meadow(x + y) == total, f"the map to the common meadow breaks {x!r} + {y!r}")
+        require(to_meadow(x * y) == product, f"the map to the common meadow breaks {x!r} * {y!r}")
+    images = [(x, to_meadow(x)) for x in sample]
+    split = [x for x, p in images if to_meadow(x.inv()) != (1 / p if p else None)]
+    require(split == [INFINITY], f"the map to the common meadow breaks the reciprocal at {split!r}")
+    require(meadow_solve([[0]], [1]) == [None] and meadow_solve([[0]], [1], ZERO_Q) == [ZERO_Q], "0^-1 = 0 control")
     systems = sum(3 ** len(m) for m in matrices)
     print(f"kind statements hold on {systems} systems: {len(matrices)} matrices, every right side over {{-1, 0, 1}}")
 
