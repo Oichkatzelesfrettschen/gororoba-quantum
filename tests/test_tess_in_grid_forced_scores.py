@@ -173,6 +173,15 @@ class Windows(unittest.TestCase):
         self.assertTrue(allowed[50, 35])
         self.assertTrue(allowed[10, 10])
 
+    def test_time_matched_exclusion_reaches_past_the_frame_edge(self) -> None:
+        # A slow body 5 px outside the left edge excludes the frame pixels within 10 px of it.
+        slow = np.array([[[-5.0, 50.0]]])
+        allowed = fs.time_matched_allowed(slow, np.array([[0, 0]]), (100, 100))
+        self.assertFalse(allowed[50, 0])
+        self.assertFalse(allowed[50, 4])
+        self.assertTrue(allowed[50, 5])
+        self.assertTrue(allowed[10, 0])
+
     def test_pool_is_allowed_and_reproducible(self) -> None:
         allowed = np.ones((64, 64), dtype=bool)
         allowed[:, :32] = False

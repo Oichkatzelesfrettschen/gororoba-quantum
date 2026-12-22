@@ -136,18 +136,20 @@ def time_matched_allowed(
 
     slow (bodies, bins, 2) holds the (x, y) pixels of the slow-table bodies, shifts (bins, 2) the pattern; the
     excluded p lie within radius of slow[b, t] - shifts[t], found on the pixel grid by a distance transform of those
-    points rounded to pixels."""
+    points rounded to pixels. The grid is padded by the radius, so a point just outside the frame still excludes the
+    frame pixels within radius of it."""
     from scipy.ndimage import distance_transform_edt
 
     ny, nx = shape
+    pad = int(math.ceil(radius)) + 1
     points = np.rint((slow - shifts[None]).reshape(-1, 2))
-    points = points[np.isfinite(points).all(axis=1)].astype(np.int64)
-    inside = (points[:, 0] >= 0) & (points[:, 0] < nx) & (points[:, 1] >= 0) & (points[:, 1] < ny)
-    hit = np.zeros(shape, dtype=bool)
+    points = points[np.isfinite(points).all(axis=1)].astype(np.int64) + pad
+    inside = (points[:, 0] >= 0) & (points[:, 0] < nx + 2 * pad) & (points[:, 1] >= 0) & (points[:, 1] < ny + 2 * pad)
+    hit = np.zeros((ny + 2 * pad, nx + 2 * pad), dtype=bool)
     hit[points[inside, 1], points[inside, 0]] = True
     if not hit.any():
         return np.ones(shape, dtype=bool)
-    return np.asarray(distance_transform_edt(~hit) >= radius)
+    return np.asarray(distance_transform_edt(~hit) >= radius)[pad : pad + ny, pad : pad + nx]
 
 
 def draw_pool(seed: int, allowed: list[np.ndarray], size: int = POOL_POSITIONS) -> list[np.ndarray]:
