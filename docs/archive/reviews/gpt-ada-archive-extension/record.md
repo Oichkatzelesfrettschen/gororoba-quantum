@@ -45,3 +45,19 @@ subq-savant-1.4-free read two heads each: the archive extension, then the replay
 The wait script requested the round on a55fadaa1 when the head moved.
 
 Findings: 23. Survives and fixed 17, boundary 3, refuted 2, confirmation 1.
+
+## Wording of the replay differences (pull request 1345, T1)
+
+The pair that read the retained replay logs for the workspace ledger found two sentences of results.md P3 wrong. `agy` on
+gemini-4-neon-low and `opencode` on subq-savant-1.4-free then held the three claims of the correction.
+
+| # | Finding | Raised by | Verdict | Evidence or fix |
+|---|---|---|---|---|
+| 24 | The 12 transcripts do not all differ in trailing digits near 1e-12 | Savant | survives | rounding-level gradients differ by factors; the text says so and names the nine-line cut |
+| 25 | The build names eight deprecated declarations, not two | agy, Savant | survives | 19 messages over eight names, and 14 hint lines, make the 33 lines that hold the word |
+| 26 | The log does not show that all 12 differ in floating-point output alone | Savant | survives | the text speaks of the shown lines |
+| 27 | The gradient pair does not say which value is the reference | Savant | survives | named in the text |
+
+The Advisor read b3bc64371, asked for the count of row 25 to be derived from the log, and raised nothing else on the text.
+
+Findings of this part: 4, all fixed.

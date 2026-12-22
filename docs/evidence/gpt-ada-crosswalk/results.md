@@ -111,13 +111,15 @@ pinned Mathlib; prediction recorded at 23:32:56Z before the run, sha256 91d88542
 held in the workspace infrastructure records). ds-frontier 17e778f: 439 of 440 `SHA256SUMS` entries match, and the
 one miss is `.gitignore`, which the manifest lists and the tree lacks. `python reproduce.py --paper main.tex` exits 0:
 all 30 commands complete, the 35 further displays, three tables and both well grids agree with the manuscript, and the
-five figure-data files agree within rtol 2e-8. 5 of 17 reference transcripts match line for line; the 12 others
-differ in the trailing digits of floating-point output (relative size near 1e-12, for example V/M_4^4 = 7.018805036722e-35
-against the reference 7.018805036716e-35), the platform and rounding effect the runner names. `appendix-f`:
+five figure-data files agree within the runner's rtol 2e-8 and atol 2e-7. 5 of 17 reference transcripts match line for
+line; the 12 others differ. The runner prints the first nine lines of each difference, and the shown lines differ in
+floating-point output: most values near 1e-12 relative (V/M_4^4 = 7.018805036722e-35 against the reference
+7.018805036716e-35), and rounding-level gradients by factors (2.1e-13 against the reference 3.4e-13), the platform and
+rounding effect the runner names. `appendix-f`:
 `check_root_traces.py` reports all 36 entries agree; `lake build CheckBundle WallLevelChecks` exits 0 (3891 jobs);
 the four `lake env lean` runs exit 0 and print 13 axiom reports, each [propext, Classical.choice, Quot.sound].
 Deviation from a warning-free build: the build prints Mathlib linter warnings in the authors' modules (unused simp
-arguments and tactics, an unnecessary `<;>`) and two deprecations, none an error and none a `sorry`.
+arguments and tactics, an unnecessary `<;>`) and eight deprecated names, none an error and none a `sorry`.
 
 Coefficients (2026-12-22, prediction 3 of the same record: A C / B^2 inside the window, fit residual at most 1e-6).
 The paper's eqs. (minimum-rhoscaling) and (minimum-abccoefficients) write the three-term ansatz in the seven lengths.
