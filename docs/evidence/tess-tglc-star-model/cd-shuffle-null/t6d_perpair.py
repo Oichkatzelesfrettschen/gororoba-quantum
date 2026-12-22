@@ -39,7 +39,7 @@ def check_level(n: int) -> tuple[int, int]:
             for t in (1, -1):
                 lx = left[i] + t * left[j]
                 nullity = d - int(np.linalg.matrix_rank(lx.astype(float)))
-                for k0, l0 in zip(kk[ok], ll[ok]):
+                for k0, l0 in zip(kk[ok], ll[ok], strict=True):
                     y = np.zeros(d, dtype=np.int64)
                     y[k0], y[l0] = 1, -t * s[j, k0] * s[i, l0]
                     bad += bool(np.any(lx @ y))
