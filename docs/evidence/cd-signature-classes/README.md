@@ -63,15 +63,16 @@ check of (a, a) and (a, -a) was added after the count and is no prediction.
 
 The question came from a sample of 2,000 isotropic elements for each signature (gororoba-math
 `docs/archive/reviews/reduced-coefficients-char-two-counts/record.md`, probe 4), with 14, 3 and 5 elements of rank 8.
-The first and the third of those signatures are isomorphic, and the exact expected counts are 6.1, 7.1 and 6.1. A replay of
-the sampler with its seed draws the same 6,000 elements, and both programs give the same rank on each one. So 14 is a draw
-of probability 0.004 (14 or more of 2,000) from the uniform sampler and no property of the signature.
+The first and the third of those signatures are isomorphic, and the exact expected counts are 6.1, 7.1 and 6.1. One replay
+of the sampler with its seed, whose script is not retained, drew 6,000 elements with the recorded histograms, and both
+programs gave the same rank on each one. The binomial probability of 14 or more is 0.004, so 14 is a rare draw and no
+property of the signature.
 
 ## Replay
 
     python3 docs/evidence/cd-signature-classes/signature_classes.py --check docs/evidence/cd-signature-classes/result.json
     python3 docs/evidence/cd-signature-classes/signature_classes.py --self-test
 
-The check takes 180 CPU seconds, 35 seconds on six cores. The self-test compares the vectorized rank with
+The check takes 125 CPU seconds, 24 seconds on six workers. The self-test compares the vectorized rank with
 `rank_mod` on 400 elements for each signature, reads nullity 4 at 84 of the 210 two-term elements of dimension 16, and
 rejects a table with one negated sign and a map onto the wrong g_4.
