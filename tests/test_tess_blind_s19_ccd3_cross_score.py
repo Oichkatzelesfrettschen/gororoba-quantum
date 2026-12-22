@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -625,6 +626,101 @@ class GuardTest(unittest.TestCase):
         for r in rows:
             self.assertEqual(r[2:5], ["nan", "1", "nan"])
             self.assertEqual(r[6], "0")
+
+    def test_injection_in_a_slab_without_members_emits_a_non_recovery_row(self):
+        no_tested = lambda world, P, device=None: (np.zeros(len(P), bool), np.zeros(len(P), bool))  # noqa: E731
+        with tempfile.TemporaryDirectory() as tmp:
+            with unittest.mock.patch.object(cs, "scorable_flags", no_tested):
+                root, out, summary = self.build(Path(tmp), 5)
+            self.assertEqual(summary["members_total"], 0)
+            null = cs.null_directory(out, self.TAG)
+            null.mkdir()
+            source = cs.null_directory(self.out, self.TAG)
+            for name in ("offsets.npy", "maxima.npz"):
+                (null / name).write_bytes((source / name).read_bytes())
+            cs.inject_cmd(root, out, DRAW + "#4", 6.0, 3, log=lambda *a: None)
+            rows = [r.split("\t") for r in (out / f"injections-6-{self.TAG}.tsv").read_text().splitlines()[1:]]
+        stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\tscored\n"  # noqa: E731
+        with unittest.mock.patch.object(cs.InjectTrial, "__call__", stub):
+            _, populated = self.inject(3)
+        # The same world draws the same test orbits, so every pick of the populated family has its row here.
+        self.assertEqual([r[:2] for r in rows], [r[:2] for r in populated])
+        self.assertGreater(len(rows), 0)
+        for r in rows:
+            self.assertEqual(r[2:], ["nan", "1", "nan", "nan", "0", "nan", "nan"])
+
+    def test_injection_rows_keep_pick_order_across_memberless_and_populated_slabs(self):
+        import pickle
+
+        import parallel
+
+        cut = 36.30
+        real = cs.Frame.slab_of
+
+        def split(frame, d):
+            # Orbits beyond the cut read as a slab the family lacks, so one run mixes both paths.
+            return np.where(np.asarray(d) > cut, 1, real(frame, d))
+
+        def spy(function, items, min_items=64):
+            function = pickle.loads(pickle.dumps(function))
+            return [function(item) for item in items]
+
+        stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\tscored\n"  # noqa: E731
+        with unittest.mock.patch.object(cs.InjectTrial, "__call__", stub):
+            _, everywhere = self.inject(8)
+        with (
+            unittest.mock.patch.object(cs.Frame, "slab_of", split),
+            unittest.mock.patch.object(parallel, "ordered_map", spy),
+            unittest.mock.patch.object(cs.InjectTrial, "__call__", stub),
+        ):
+            _, rows = self.inject(8)
+        self.assertEqual([r[:2] for r in rows], [r[:2] for r in everywhere])
+        distances = [float(r[1]) for r in rows]
+        self.assertEqual(distances, sorted(distances))
+        kinds = {float(r[1]) > cut for r in rows}
+        self.assertEqual(kinds, {False, True})
+        for r in rows:
+            if float(r[1]) > cut:
+                self.assertEqual(r[2:], ["nan", "1", "nan", "nan", "0", "nan", "nan"])
+            else:
+                self.assertEqual(r[2:], ["scored"])
+
+    def test_covering_by_slab_accounts_for_every_test_orbit(self):
+        summary = json.loads((self.out / "family.json").read_text())
+        by_slab = summary["covering_by_slab"]
+        self.assertEqual(sum(s["test_orbits"] for s in by_slab), summary["test_orbits"]["count"])
+        self.assertEqual(sum(s["members"] for s in by_slab), summary["members_total"])
+        for key, q in summary["covering"].items():
+            self.assertEqual(sum(s["on_strip"][key] for s in by_slab), q.get("orbits", 0), key)
+
+    def test_test_orbits_of_an_infeasible_slab_count_as_uncovered_and_are_named(self):
+        def infeasible(frame, slab, later, device):
+            raise cs.InfeasibleSlab(f"slab {slab}: no probe has a feasible radial velocity")
+
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.object(cs, "generators", infeasible):
+            _, _, summary = self.build(Path(tmp), 5)
+        (census,) = summary["covering_by_slab"]
+        self.assertTrue(census["infeasible"])
+        self.assertGreater(census["test_orbits"], 0)
+        for key, q in summary["covering"].items():
+            self.assertEqual(census["on_strip"][key], q["orbits"], key)
+            self.assertEqual(q["without_member"], q["orbits"], key)
+
+    def test_a_finite_quantile_stays_finite_beside_an_infinite_distance(self):
+        q = cs.quantiles([*range(10), math.inf])
+        self.assertEqual((q["median_px"], q["p90_px"], q["without_member"]), (5.0, 9.0, 1))
+        self.assertEqual(cs.quantiles([*range(9), math.inf, math.inf])["p90_px"], math.inf)
+        for d in ([1e300, math.inf], [0.0, 1e305, math.inf]):
+            self.assertEqual(cs.quantiles(d)["p90_px"], math.inf, d)
+        self.assertEqual(cs.quantiles([0.0, 1e305, math.inf])["median_px"], 1e305)
+        for bad in ([-math.inf, 0.0, 1.0], [-1.0, 2.0]):
+            with self.assertRaises(ValueError):
+                cs.quantiles(bad)
+        q = cs.quantiles([0.0, 1.0, math.nan])
+        self.assertEqual((q["p90_px"], q["without_member"], q["meets"]), (math.inf, 1, False))
+        finite = np.linspace(0.0, 3.0, 17)
+        q = cs.quantiles(finite)
+        self.assertEqual((q["median_px"], q["p90_px"]), (float(np.median(finite)), float(np.quantile(finite, 0.9))))
 
     def test_score_without_a_joint_maximum_reports_the_secondary_statistics_only(self):
         null = cs.null_directory(self.out, self.TAG)

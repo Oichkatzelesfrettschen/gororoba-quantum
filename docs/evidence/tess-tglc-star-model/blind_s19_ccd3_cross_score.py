@@ -887,9 +887,26 @@ def quantiles(distances):
     d = np.asarray(distances, np.float64)
     if not len(d):
         return {"orbits": 0}
-    # Interpolating between two infinite order statistics is infinity minus infinity; the quantile there is infinite.
-    with np.errstate(invalid="ignore"):
-        median, p90 = (v if not math.isnan(v) else math.inf for v in (float(np.median(d)), float(np.quantile(d, 0.9))))
+    if (d < 0).any():
+        raise ValueError("covering distances are nonnegative, with +inf for an orbit without a member")
+    # A NaN distance (a non-finite track) is an orbit without a usable member, so it counts as uncovered.
+    d = np.where(np.isnan(d), np.inf, d)
+    inf = np.isinf(d)
+    if not inf.any():
+        median, p90 = float(np.median(d)), float(np.quantile(d, 0.9))
+    else:
+        # numpy's linear rule weights the upper order statistic by zero as inf * 0 = nan, which made a finite quantile
+        # infinite. The quantile at q reads order statistics floor(h) and ceil(h), h = (n - 1) q: it is infinite when
+        # either is, and otherwise equals numpy's value on a copy whose infinities are capped at the largest finite
+        # distance, since the cap keeps every finite order statistic in place.
+        finite = len(d) - int(inf.sum())
+        capped = np.where(inf, d[~inf].max() if finite else 0.0, d)
+
+        def at(q, value):
+            h = (len(d) - 1) * q
+            return math.inf if math.ceil(h) >= finite else value
+
+        median, p90 = at(0.5, float(np.median(capped))), at(0.9, float(np.quantile(capped, 0.9)))
     return {
         "orbits": int(len(d)),
         "median_px": median,
@@ -1010,23 +1027,36 @@ def family_cmd(
     np.save(out / "test-orbits.npy", test)
     slab_of = frame.slab_of(test[:, 0])
     best: dict[str, list] = {k: [] for k in world.skies}
+    by_slab = []
     for slab, info in enumerate(slabs):
         sel = np.flatnonzero(slab_of == slab)
+        # An infeasible slab has no members, so its admitted test orbits, if any, count as uncovered below; the census
+        # names the slab so that a probe verdict at odds with admitted orbits stays visible.
+        census = {
+            "slab": slab,
+            "test_orbits": int(len(sel)),
+            "members": int(info["members"]),
+            "infeasible": bool(info.get("infeasible", False)),
+        }
+        by_slab.append(census)
         if not len(sel):
-            for k in best:
-                best[k].append(np.full(0, np.inf))
+            census["on_strip"] = {k: 0 for k in best}
             continue
         if not info["members"]:
+            census["on_strip"] = {}
             for k, d in uncovered_distances(world, test[sel], device).items():
                 best[k].append(d)
+                census["on_strip"][k] = int(len(d))
             continue
         stem = out / f"slab-{slab:02d}"
         lat = Lattice(np.array(info["generators"]), info["lattice_lo"], info["lattice_box"])
         result = covering_slab(
             world, lat, np.load(f"{stem}.params.npy", mmap_mode="r"), np.load(f"{stem}.keys.npy"), test[sel], device
         )
+        census["on_strip"] = {}
         for k, (_, d) in result.items():
             best[k].append(d)
+            census["on_strip"][k] = int(len(d))
     covering = {k: quantiles(np.concatenate(v) if v else []) for k, v in best.items()}
     record_json = {
         "record": record,
@@ -1048,6 +1078,7 @@ def family_cmd(
         "slabs": slabs,
         "test_orbits": {"count": len(test), "halton_drawn": drawn},
         "covering": covering,
+        "covering_by_slab": by_slab,
         "horizons": world.horizons,
         "constants": {
             "lattice_step_px": LATTICE_STEP_PX,
@@ -1757,12 +1788,16 @@ def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=
     picks = usable[np.linspace(0, len(usable) - 1, min(count, len(usable))).round().astype(int)]
     by_slab = {s["slab"]: s for s in family.slabs}
     shifts59, shifts73 = [tuple(o[:2]) for o in offsets] + [(0, 0)], [tuple(o[2:]) for o in offsets] + [(0, 0)]
-    tasks = []
+    tasks: list = []
+    entries: list = []
     for i in picks:
         orbit = test[i : i + 1]
         s = by_slab.get(int(frame.slab_of(orbit[0, 0])))
         if s is None:
+            # A slab without members offers the orbit no candidate, so the trial is a non-recovery.
+            entries.append(f"{int(i)}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t0\tnan\tnan\n")
             continue
+        entries.append(len(tasks))
         keys = {sec: space.strips[sec][int(codes[i, j]) - 1] for j, sec in enumerate((59, 73))}
         pos, found = neighbor_candidates(
             s["lat"], frame.unit_from_params(s["slab"], orbit), np.asarray(s["keys"]), radius=2
@@ -1771,7 +1806,8 @@ def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=
         tasks.append((int(i), orbit, keys, np.asarray(s["params"][pos]), np.asarray(s["codes"][pos])))
     trial = InjectTrial(world, flux, maxima, shifts59, shifts73, MODES, device)
     # The torch path keeps one device context, so it stays serial; the numpy path spreads the independent trials.
-    results = parallel.ordered_map(trial, tasks) if device is None else [trial(task) for task in tasks]
+    scored = parallel.ordered_map(trial, tasks) if device is None else [trial(task) for task in tasks]
+    results = [e if isinstance(e, str) else scored[e] for e in entries]
     for row in results:
         log(row.rstrip())
     (famdir / f"injections-{flux:g}-{tag}.tsv").write_text(
