@@ -38,8 +38,9 @@ LEASED_SUBMITTERS = {
     "scripts/hypercomplex_campaign.py": 1,
     "scripts/qi_pathion_coset_block_series_leased.py": 1,
     "scripts/qi_pathion_coset_coin_series_leased.py": 0,
+    "scripts/qi_mcp_server.py": 1,
 }
-UNLEASED_ROUTES = {"qi_platform", "qi_platform_submission_deadline", "qi_platform_wave", "deadline_submission"}
+UNLEASED_ROUTES = {"qi_platform", "qi_platform_submission_deadline", "deadline_submission"}
 
 
 class Routes:

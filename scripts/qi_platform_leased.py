@@ -8,8 +8,9 @@ pass its queue and pause checks before either batch exists on the service
 (https://github.com/Oichkatzelesfrettschen/gororoba-quantum/issues/893). Retained records pin the bytes of
 scripts/qi_platform.py, so this module adds the lease around that file's own `_submit` and changes none of it:
 
-- submit() holds qi_platform.SUBMIT_LOCK and a qi_submit_lease session, reads the backend type, and for a type
-  flagged `is_hardware` takes the lease before `_submit` reads the queue or the account;
+- leased_submission(), which submit() and qi_platform_wave.submit enter, holds qi_platform.SUBMIT_LOCK and a
+  qi_submit_lease session, reads the backend type, and for a type flagged `is_hardware` takes the lease before the
+  route's `_submit` reads the queue or the account;
 - for the span of `_submit`, the name qi_platform.Client is bound to LeasedClient, so the client `_submit` builds
   refuses every request other than a GET after the lease's deadline, at each transport dispatch, and hands the id
   of the batch job it creates to the session. The binding is restored when `_submit` returns or raises.
@@ -19,7 +20,7 @@ between that check and the send, or whose request stays in flight longer than qi
 write after the grantor freed the lease, because the service accepts no fencing token. While the binding holds,
 another thread of this process that builds qi_platform.Client() (snapshot, reconcile, collect) receives a
 LeasedClient; the lease hooks act only for the thread that opened the session, so that client behaves as the base
-class, and no caller in the repository runs such a thread beside a submission.
+class.
 
 --deadline-seconds S bounds the whole submission: the CLI converts it to an execution_deadline on the monotonic
 clock at start, and submit() refuses with TimeoutError, before any request and before the lease is taken, when the
@@ -114,6 +115,22 @@ def _leased_client() -> Iterator[None]:
         qi_platform.Client = original  # type: ignore[misc]
 
 
+@contextlib.contextmanager
+def leased_submission(backend_type_id: int, execution_deadline: float | None = None) -> Iterator[None]:
+    """Hold what one submission holds around its `_submit`: SUBMIT_LOCK, the lease session, the leased client and, on
+    a hardware backend type, the account's lease. The deadline is checked before the lock, after the wait for it and
+    before the lease is asked for. Every leased submit route enters this block once per batch."""
+    qi_platform._check_execution_deadline(execution_deadline)
+    with qi_platform.token_lock(qi_platform.SUBMIT_LOCK), qi_submit_lease.session(), _leased_client():
+        # token_lock blocks until the holder releases; the wait may outlast the deadline, so the check follows it.
+        qi_platform._check_execution_deadline(execution_deadline)
+        backend = qi_platform.Client().get(f"/backend_types/{backend_type_id}", execution_deadline=execution_deadline)
+        if backend["is_hardware"]:
+            qi_platform._check_execution_deadline(execution_deadline)
+            qi_submit_lease.take()
+        yield
+
+
 def submit(
     case_dir: Path,
     backend_type_id: int,
@@ -123,14 +140,7 @@ def submit(
     execution_deadline: float | None = None,
 ) -> dict[str, Any]:
     """Submit one case batch under SUBMIT_LOCK and, on a hardware backend type, under the account's submit lease."""
-    qi_platform._check_execution_deadline(execution_deadline)
-    with qi_platform.token_lock(qi_platform.SUBMIT_LOCK), qi_submit_lease.session(), _leased_client():
-        # token_lock blocks until the holder releases; the wait may outlast the deadline, so the check follows it.
-        qi_platform._check_execution_deadline(execution_deadline)
-        backend = qi_platform.Client().get(f"/backend_types/{backend_type_id}", execution_deadline=execution_deadline)
-        if backend["is_hardware"]:
-            qi_platform._check_execution_deadline(execution_deadline)
-            qi_submit_lease.take()
+    with leased_submission(backend_type_id, execution_deadline):
         return qi_platform._submit(
             case_dir,
             backend_type_id,
