@@ -194,9 +194,9 @@ The [record](../../evidence/gpt-ada-crosswalk/results.md) holds the proofs and c
 commit:
 
 - The largest linear norm-multiplicative subspace of A_n has dimension n + 5 for every n >= 3 (P7) [T], proved in Lean.
-- The number of maximal basis spans is 2^(n-3) for every n >= 3 (P7, step 7) [T], proved in Lean.
-- L(e_i + s e_j) is singular exactly at non-anticommuting pairs for every n and both signs (P7, step 8) [T], proved in
-  Lean.
+- The number of basis spans of the largest dimension is 2^(n-3) for every n >= 3 (P7, step 7) [T], proved in Lean.
+- L(e_i + s e_j) for distinct imaginary units is singular exactly at non-anticommuting pairs for every n and both signs
+  (P7, step 8) [T], proved in Lean.
 - No uncurved A-infinity structure on O, ungraded or graded by Z or Z/2, has the octonion product as m_2, whatever its
   m_1 (P5) [T]. The gororoba-open registry refutes the FoldMerge candidate of RPT-035 in C-611, on the sedenions, and
   C-1804, on O with m_1 = 0; a transfer that changes m_2 is another product and leaves that candidate.
