@@ -36,7 +36,7 @@ the two differ.
 - The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
   `arm` legs green on the head admit a merge. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
-  `triage-automated-review` skill; `sh ci/pr_checks.sh tests PATH` runs
+  `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.
 - Before each push, every touched Python file passes through
   `"$PYTHON" ci/pinned_tool.py` for ruff format, ruff check and mypy

@@ -1,0 +1,6 @@
+FS-1: holds; 470443 (2007 XV50) replay 8.3526 peak 8.3530 gap 2.05e-07 nearest 8.0512 nearest/peak 0.964; 19521 Chaos (1998 WH24) replay 10.0296 peak 10.0300 gap 9.83e-08 nearest 10.0196 nearest/peak 0.999; 84922 (2003 VS2) replay 17.5179 peak 17.5180 gap 1.11e-07 nearest 16.6631 nearest/peak 0.951; (2010 WD81) replay 10.7656 peak 10.7660 gap 4.02e-08 nearest 10.2816 nearest/peak 0.955
+FS-2: fails (26 holds, 1 fails); largest difference 0.6430
+FS-3: holds (23 holds); at or above R: []
+FS-4: deep inconclusive (2 holds, 1 inconclusive), faint at p <= 0.01: 0 (holds); 143991 (2003 YO179) ratio 0.346 p 0.002997; (2018 RW137) ratio 0.429 p 0.000999; 757460 (2003 UP292) ratio 0.351 p 0.017982
+ccd 3 exclusion: {'slow_bodies_with_elements': 29, 'slow_bodies_without_elements': []}
+ccd 4 exclusion: {'slow_bodies_with_elements': 24, 'slow_bodies_without_elements': []}
