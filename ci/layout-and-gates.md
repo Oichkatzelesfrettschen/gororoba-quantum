@@ -21,7 +21,11 @@ lint and type-check configuration only.
 **Pull requests.** [.github/workflows/pr.yml](../.github/workflows/pr.yml)
 runs on every pull-request push, on every push to main (so the merged result is
 checked once) and on `workflow_dispatch`, cancels the run a newer pull-request
-push replaces, and holds five jobs that call
+push replaces, and holds the jobs below. A draft runs `lint`, `types` and
+`contracts` alone; marking it ready (`ready_for_review`) starts every job, and
+each later push runs them all. A skipped required check counts as passed, so
+on a draft the `tests` and `arm` jobs carry the suffix `, once ready` and the
+required names stay unreported until the full set runs. The jobs call
 [ci/pr_checks.sh](pr_checks.sh) with its environment (loader TLS, one thread
 per native library, `GOROROBA_PINS_REQUIRED=1`):
 - `lint` installs the Ruff pin of ci/requirements-ci.txt and runs `ruff check`

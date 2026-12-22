@@ -5,11 +5,15 @@ name: pr
 # deselected (pyproject.toml), its contract suites in a parallel job. The gates of ci/gates.json (record replays,
 # digest and source checks, research-script runs) run on demand, and no workflow compiles Rocq.
 # A job or step that reaches its timeout fails.
+# A draft pull request runs lint, types and contracts; marking it ready starts the full set, and each later push to it
+# runs the full set again. Branch protection counts a skipped required check as passed, so on a draft the tests and arm
+# jobs carry another name: the required names stay unreported until the full set has run.
 # workflow_dispatch serves a pull request that GITHUB_TOKEN opened, whose
 # pull_request event starts no workflow; check runs attach to the dispatched
 # commit, which is that pull request's head.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -77,6 +81,7 @@ jobs:
   # below passes only when both shards pass, so the required check keeps its name.
   tests-shard:
     name: tests (${{ matrix.shard }})
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 12
     strategy:
@@ -134,9 +139,9 @@ jobs:
           if-no-files-found: ignore
 
   tests:
-    name: tests
+    name: ${{ github.event.pull_request.draft && 'tests, once ready' || 'tests' }}
     needs: tests-shard
-    if: always()
+    if: ${{ always() && !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
@@ -192,7 +197,8 @@ jobs:
   # ubuntu-26.04-arm, against 1.6 to 1.9 times slower on the x64 runners), so the x64 reference would loosen their
   # budget by up to twice while their suite runs as fast as the fastest x64 runner.
   arm:
-    name: arm (ubuntu-26.04-arm)
+    name: ${{ github.event.pull_request.draft && 'arm (ubuntu-26.04-arm), once ready' || 'arm (ubuntu-26.04-arm)' }}
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 25
     steps:
@@ -240,6 +246,7 @@ jobs:
   # The contract suites run in the core shard. The `arm (macos-26)` check below passes when both shards pass.
   arm-macos-shard:
     name: arm (macos-26, ${{ matrix.shard }})
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: macos-26
     timeout-minutes: 25
     strategy:
@@ -301,9 +308,9 @@ jobs:
           if-no-files-found: ignore
 
   arm-macos:
-    name: arm (macos-26)
+    name: ${{ github.event.pull_request.draft && 'arm (macos-26), once ready' || 'arm (macos-26)' }}
     needs: arm-macos-shard
-    if: always()
+    if: ${{ always() && !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:

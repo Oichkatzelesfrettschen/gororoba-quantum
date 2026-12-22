@@ -134,7 +134,7 @@ A PR merges after this sequence:
    head's checks and requests nothing (the plain form treats a new head as an
    unreviewed round and re-requests after the stall interval).
 3. The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
-   `arm` legs pass on the head. A push that changes the head reruns them; a red job gets its fix commit on the branch.
+   `arm` legs pass on the head. A draft runs `lint`, `types` and `contracts` only, and `gh pr ready` starts the rest. A push that changes the head reruns them; a red job gets its fix commit on the branch.
 4. GitHub reports mergeable_state clean. While a PR's mergeable_state is
    `dirty`, GitHub starts no new `pull_request`-triggered run (a
    `workflow_dispatch` run still can), so a wait loop exits on `dirty`
