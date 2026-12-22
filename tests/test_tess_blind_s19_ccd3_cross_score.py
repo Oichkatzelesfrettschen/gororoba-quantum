@@ -181,10 +181,29 @@ class ScorerMaskTest(unittest.TestCase):
 
     def test_covered_bins_at_the_margin_stay_on_their_row_and_bin(self):
         ny, nx = self.sky.shape
-        xy = np.stack([np.full(self.nb, float(cs.STRIP_MARGIN)), np.full(self.nb, float(ny - 1 - cs.STRIP_MARGIN))], 1)
-        for dx, dy in ((-cs.NULL_MAX_PX, cs.NULL_MAX_PX), (cs.NULL_MAX_PX, -cs.NULL_MAX_PX)):
-            x, y = xy[:, 0] + dx, xy[:, 1] + dy
-            self.assertTrue(bool(((x >= 0) & (x <= nx - 1) & (y >= 0) & (y <= ny - 1)).all()))
+        m, top = cs.STRIP_MARGIN, cs.NULL_MAX_PX
+        sc = cs.Scorer(self.sky, self.uw)
+        cube = self.uw.reshape(self.nb, ny, nx, 2)
+        bins = np.arange(self.nb)
+        for x0, y0 in ((m, m), (nx - 1 - m, ny - 1 - m), (m, ny - 1 - m), (nx - 1 - m, m)):
+            xy = np.stack([np.full(self.nb, float(x0)), np.full(self.nb, float(y0))], 1)[None]
+            self.assertTrue(bool(self.sky.tested(xy)[0]))
+            shifts = [(dx, dy) for dx in (-top, 0, top) for dy in (-top, 0, top)]
+            got = sc.scores(sc.base(xy), shifts)[0]
+            for j, (dx, dy) in enumerate(shifts):
+                g = cube[bins, y0 + dy, x0 + dx]
+                want = g[:, 0].sum() / (np.sqrt(sc.kappa) * np.sqrt(g[:, 1].sum()))
+                np.testing.assert_allclose(got[j], want, rtol=1e-5)
+
+    def test_scores_at_the_coverage_boundary_are_finite(self):
+        self.assertEqual(cs.MIN_COVERAGE, 0.5)
+        need = int(np.ceil(0.5 * self.nb))
+        sc = cs.Scorer(self.sky, self.uw)
+        xy = self.track(uncovered=range(0, self.nb - need))
+        self.assertEqual(int(self.sky.on_strip(xy).sum()), need)
+        self.assertTrue(np.isfinite(sc.scores(sc.base(xy), [(0, 0), (5, 5)])).all())
+        less = self.track(uncovered=range(0, self.nb - need + 1))
+        self.assertTrue(np.isnan(sc.scores(sc.base(less), [(0, 0)])).all())
 
     def test_scores_without_coverage_are_nan(self):
         xy = self.track(uncovered=range(0, self.nb // 2 + 1))

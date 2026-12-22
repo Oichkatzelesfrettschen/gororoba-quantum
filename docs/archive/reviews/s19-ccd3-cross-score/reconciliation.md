@@ -12,4 +12,6 @@ Readers: agy gemini-4-neon-low (first run exit 3, `agy models` timed out; rerun 
 | Mythos (core 5,7 red team) on the same code: flat offset wraps rows and bins | same source as agy 1; counted once. |
 | opencode: no findings | no change. |
 
+Delta read (agy gemini-4-neon-low on 6ddf612cb..a392a5630, exit 0, agy-delta.md): claims 1 and 2 hold. Its finding that the margin test never called Scorer, and that the coverage boundary was untested, survives; both are fixed in the commit after a392a5630 (the margin test now compares Scorer gathers at the four margin corners with direct pixel reads for shifts of up to 64 px; the boundary test pins MIN_COVERAGE at the record's 0.5). Its finding that the realizations count of score_cmd has no test survives as a residual.
+
 Residual: a malformed qrng: string is rejected in qrng_seeds.resolve, untested here; no runtime range assertion on base + off (callers guarantee it). The fix diff takes a short delta read before the hosted round. The 1.7e-6 s per member per realization timing predates the fix; re-time with null-timing before any null.
