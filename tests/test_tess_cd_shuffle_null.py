@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/cd-shuffle-null"))
 import blind_search_ccd as ccd  # noqa: E402
+import t4_full  # noqa: E402
 
 
 class CdShuffle(unittest.TestCase):
@@ -118,6 +120,26 @@ class CdShuffle(unittest.TestCase):
                 b = a ^ 1 ^ 10
                 self.assertEqual(abs(cross[a, b]), 2)
                 self.assertEqual(sorted([2 + cross[a, b], 2 - cross[a, b]]), [0, 4])
+
+    def test_full_design_middle_rank_is_a_false_converse(self) -> None:
+        cores = t4_full.CORES
+        self.assertEqual(len(set(cores)), 56)
+        self.assertTrue(all(i != j for i, j in cores))
+        ref = dict.fromkeys(cores, 0.0)
+        scores = {(core, p): float(p - 60) for core in cores for p in (9, 37, 83, 121)}
+        result = t4_full.summarize(ref, scores)
+        self.assertEqual(result["registered_band"], "holds")
+        self.assertEqual(result["histogram"], [0, 0, 56, 0, 0])
+        self.assertIsNone(result["edge_neighbor_correlation"])
+        scores.pop((cores[-1], 121))
+        with self.assertRaises(KeyError):
+            t4_full.summarize(ref, scores)
+
+    def test_full_design_rejects_ambiguous_input(self) -> None:
+        row = {"core": "0,1", "statistic": "snr", "rank": "1", "value": "2"}
+        for rows in ([], [row, row], [dict(row, value="nan")]):
+            with self.assertRaises(ValueError):
+                t4_full.maximum(rows, (0, 1))
 
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))
