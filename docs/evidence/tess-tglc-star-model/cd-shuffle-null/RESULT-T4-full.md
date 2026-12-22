@@ -1,0 +1,25 @@
+# Result: full T4 on the 56 fresh cores (scored 2026-12-22T16:22Z)
+
+Records, all committed before any t4-full score was read: [AMENDMENT-T4-full.md](AMENDMENT-T4-full.md) (design and bands), [ERRATUM-T4-full.md](ERRATUM-T4-full.md) (pilot sd), [PREDICTION-T4-full-2adic.md](PREDICTION-T4-full-2adic.md) (mechanism). Script: [t4_full_analyze.py](t4_full_analyze.py). Runs: 448 (56 off-diagonal cores of CCD 3 V4, units 9, 37, 83 and 121, unsigned cdP and signed cdsP); core rows 0 to 3 on the RTX 4070 Ti, rows 4 to 7 on the RTX 4090; both halves exited 0. Reference: the rank-1 snr of each core in [peaks-reverse.tsv.gz](../blind-s19-ccd3/V4/peaks-reverse.tsv.gz).
+
+| Family | Mean of k_c / 4 | Distance from 0.5 | Verdict | k_c histogram, 0 to 4 | Fraction below R_c per unit (9, 37, 83, 121) | Adjacent-core k_c correlation |
+|---|---:|---:|---|---|---|---:|
+| unsigned (cdP) | 0.714 | +4.6 sd | fails (H-u) | 4, 5, 6, 21, 20 | 0.714, 0.625, 0.786, 0.732 | -0.10 (84 pairs) |
+| signed (cdsP) | 0.723 | +4.8 sd | fails (H-s) | 2, 6, 13, 10, 25 | 0.661, 0.750, 0.768, 0.714 | +0.06 (84 pairs) |
+
+The sd is 0.047, from k_c uniform on 0 to 4 over 56 cores; the hold band is 0.5 +- 0.094 and the fail band lies outside 0.5 +- 0.141. Under exchangeability each histogram bin holds 11.2 cores.
+
+## Reading
+
+- Both families fail on the high side: the shuffle-null core maxima run below the reversed-pass maximum at most cores, so neither family is exchangeable with the reversed pass on these four units.
+- The 2-adic prediction holds on both of its counts. The unsigned mean is 0.714, at or above 0.594, and no unit's fraction falls below 0.366 (lowest 0.625). An XOR shuffle preserves 2-adic distance between bins rather than time lag; the modeled unsigned null widths are 0.87 to 0.93 of the forward width, and lower maxima follow.
+- The signed family also runs lower. Its pilot value 0.562 on the 8 diagonal cores (sd 0.125 at n = 4) lies 1.3 sd from the full value; the record made no signed prediction, since its width model shares its input with the measured cancellation.
+- The adjacent-core correlations are near zero, so shared input margins do not inflate the 56-core sd.
+
+## Consequence for the search
+
+A family whose maxima run lower than the reversed pass would give p-values that are too small if used as a larger null. Neither family replaces or extends the reversed-pass null of CCD 3 V4; AMENDMENT-T4-full.md's scope-of-use count of 8,128 null core maxima per CCD does not apply.
+
+## Open item
+
+Hypothesis: rescaling each unit's maxima by its modeled width ratio restores exchangeability. Falsifier: a rescaled mean outside the hold band on cores and units this run did not use. The check needs its own prediction record before any rescaled score is read; the present 448 runs have been read and cannot test it.
