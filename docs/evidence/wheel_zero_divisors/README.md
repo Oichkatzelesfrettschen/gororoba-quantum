@@ -210,7 +210,7 @@ can still separate the two cases. wheel_algebra's self-test fixture
 [[1, 1], [1, 1]] shows this: it reads infinity for an inconsistent
 right-hand side and bottom for a consistent one.
 
-Nullity, kernels and consistency come only from rank.
+On these elements nullity, kernels and consistency come only from rank.
 
 ### W4: the wheel over Q(i) flags isotropy exactly. PASS
 

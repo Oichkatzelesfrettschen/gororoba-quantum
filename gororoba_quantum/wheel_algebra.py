@@ -110,6 +110,8 @@ without the wheel, and ``solve`` against ``meadow_solve`` under c, on every 2
 x 2 and every symmetric 3 x 3 matrix with entries in {-1, 0, 1}, every 29th 3
 x 3 matrix with those entries, and every distinct Gram matrix of one, each
 with every right side in {-1, 0, 1}^n; and the fixtures named above.
+``--exhaustive`` checks the kind statements and the comparison on every 3 x 3
+matrix over {-1, 0, 1}.
 """
 
 from __future__ import annotations
@@ -454,8 +456,8 @@ def kind_theorem_failures(matrix: Matrix) -> list[tuple[tuple[int, ...], str]]:
     return failures
 
 
-def kind_theorem_matrices() -> list[Matrix]:
-    """Every 2 x 2, symmetric 3 x 3 and 29th 3 x 3 matrix over {-1, 0, 1}, and each 3 x 3 Gram matrix."""
+def kind_theorem_matrices(stride: int) -> list[Matrix]:
+    """Every 2 x 2, symmetric 3 x 3 and ``stride``-th 3 x 3 matrix over {-1, 0, 1}, and each 3 x 3 Gram matrix."""
     entries = (-1, 0, 1)
     matrices: list[Matrix] = [((a, b), (c, d)) for a, b, c, d in itertools.product(entries, repeat=4)]
     for a, b, c, d, e, f in itertools.product(entries, repeat=6):
@@ -463,7 +465,7 @@ def kind_theorem_matrices() -> list[Matrix]:
     grams = set()
     for index, flat in enumerate(itertools.product(entries, repeat=9)):
         rows = (flat[0:3], flat[3:6], flat[6:9])
-        if index % 29 == 0:
+        if index % stride == 0:
             matrices.append(rows)
         grams.add(tuple(tuple(sum(r[i] * r[j] for r in rows) for j in range(3)) for i in range(3)))
     return list(dict.fromkeys(matrices + sorted(grams)))
@@ -499,6 +501,15 @@ def gram_system(rng: random.Random, rows: int, cols: int, dependent: int | None)
     b = [rng.randint(-5, 5) for _ in range(rows)]
     gram = [[sum(r[i] * r[j] for r in a) for j in range(cols)] for i in range(cols)]
     return gram, [sum(r[i] * bi for r, bi in zip(a, b, strict=True)) for i in range(cols)]
+
+
+def check_kind_statements(stride: int) -> None:
+    """Require every kind statement and the meadow comparison on ``kind_theorem_matrices(stride)``."""
+    matrices = kind_theorem_matrices(stride)
+    broken = [(m, f) for m, f in zip(matrices, parallel.ordered_map(kind_theorem_failures, matrices), strict=True) if f]
+    require(not broken, f"kind statements fail: {broken[:3]}")
+    systems = sum(3 ** len(m) for m in matrices)
+    print(f"kind statements hold on {systems} systems: {len(matrices)} matrices, every right side over {{-1, 0, 1}}")
 
 
 def self_test() -> int:
@@ -559,9 +570,7 @@ def self_test() -> int:
     require(indefinite == [Wheel(Fraction(1, 3))] * 2, f"indefinite example: {indefinite}")
     require(kinds_of([[0, 1], [1, 0]], [1, 1]) == ["bottom", "bottom"], "invertible zero-pivot example")
     require(kinds_of([[1, 0], [0, 0]], [1, 1]) == ["bottom", "infinity"], "inconsistent last-pivot example")
-    matrices = kind_theorem_matrices()
-    broken = [(m, f) for m, f in zip(matrices, parallel.ordered_map(kind_theorem_failures, matrices), strict=True) if f]
-    require(not broken, f"kind statements fail: {broken[:3]}")
+    check_kind_statements(29)
     sample = [Wheel(-2), -ONE, ZERO, ONE, Wheel(3), INFINITY, BOTTOM]
     for x, y in itertools.product(sample, repeat=2):
         p, q = to_meadow(x), to_meadow(y)
@@ -572,8 +581,6 @@ def self_test() -> int:
     split = [x for x, p in images if to_meadow(x.inv()) != (1 / p if p else None)]
     require(split == [INFINITY], f"the map to the common meadow breaks the reciprocal at {split!r}")
     require(meadow_solve([[0]], [1]) == [None] and meadow_solve([[0]], [1], ZERO_Q) == [ZERO_Q], "0^-1 = 0 control")
-    systems = sum(3 ** len(m) for m in matrices)
-    print(f"kind statements hold on {systems} systems: {len(matrices)} matrices, every right side over {{-1, 0, 1}}")
 
     def gram_kinds(columns: list[list[float]]) -> list[str]:
         exact = [[Fraction(v) for v in column] for column in columns]
@@ -595,9 +602,14 @@ def self_test() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument(
+        "--exhaustive", action="store_true", help="kind statements on every 3 x 3 matrix over {-1, 0, 1}"
+    )
     args = parser.parse_args()
-    require(args.self_test, "nothing to do: pass --self-test")
-    return self_test()
+    require(args.self_test or args.exhaustive, "nothing to do: pass --self-test or --exhaustive")
+    if args.exhaustive:
+        check_kind_statements(1)
+    return self_test() if args.self_test else 0
 
 
 if __name__ == "__main__":
