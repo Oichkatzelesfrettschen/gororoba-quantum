@@ -53,13 +53,23 @@ def test_clifford_subset_and_failure():
 
 
 def test_full_sweep_counts_and_d64_block():
-    for signs in itertools.product((-1, 1), repeat=7):
-        gram.local(signs)
+    gram.parallel.ordered_map(gram.local, list(itertools.product((-1, 1), repeat=7)))
     for n in (4, 8, 16, 32):
-        count = sum(gram.block((n, t)) for t in range(1, n))
+        count = sum(gram.parallel.ordered_map(gram.block, [(n, t) for t in range(1, n)]))
         if count != (n - 2) * (n - 4) * (n - 8) // 8:
             raise AssertionError(("cancellation count", n, count))
     gram.block((64, 33))
+
+
+def test_extreme_mixed_eigenvalues(monkeypatch):
+    for n in (8, 16, 32, 64):
+        if not np.allclose(gram.check_extremes(n), (3 - n / 2, n - 9), rtol=0, atol=1e-8):
+            raise AssertionError(("mixed extremes", n))
+    table = gram.signs(16).copy()
+    table[2, 9] *= -1
+    monkeypatch.setattr(gram, "signs", lambda n: table)
+    with pytest.raises(ValueError, match="A (minimum|maximum)"):
+        gram.extreme_vectors(16)
 
 
 def test_central_block_rejects_a_wrong_partition_or_sign():

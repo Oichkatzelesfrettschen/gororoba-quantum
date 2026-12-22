@@ -1,6 +1,7 @@
 """Exact signed Gram checks. Optional package maps use --libraries."""
 
 import argparse
+import functools
 import itertools
 import sys
 from pathlib import Path
@@ -211,6 +212,60 @@ def block(job):
     return sum(abs(v) == 2 for row in rows for v in row)
 
 
+@functools.lru_cache(maxsize=1)
+def signs(n):
+    return np.array([[cd_core.cd_sign(n, i, j) for j in range(n)] for i in range(n)], dtype=np.int64)
+
+
+def channels(n, t):
+    """Representatives and the complete channel matrices A and B of the mixed block t."""
+    s = signs(n)
+    reps = np.array([i for i in range(1, n) if i < i ^ t])
+    i, j = reps[:, None], reps[None, :]
+    x, y = (s[i, t] * s[j, t] * s[i, w] * s[i ^ t, w] for w in (i ^ j, i ^ j ^ t))
+    a, b = (x + y) // 2, (y - x) // 2
+    np.fill_diagonal(a, 0)
+    np.fill_diagonal(b, 0)
+    return reps, a, b
+
+
+def extremes(job):
+    """Float64 extreme eigenvalues of A and B, checked against the intervals of the induction."""
+    n, t = job
+    _, a, b = channels(n, t)
+    check(np.array_equal(a, a.T) and np.array_equal(b, b.T), ("symmetric channels", n, t))
+    (a_low, a_high), (b_low, b_high) = (np.linalg.eigvalsh(m.astype(float))[[0, -1]] for m in (a, b))
+    check(a_low > 2 - n / 4 - 1e-9 and a_high < n / 2 - 4 + 1e-9, ("A interval", n, t))
+    check(b_low > 1 - n / 4 - 1e-9 and b_high < n / 2 - 2 + 1e-9, ("B interval", n, t))
+    return a_low, a_high, b_low, b_high
+
+
+def extreme_vectors(n):
+    """Integer eigenvectors of A at both ends of its interval, for n at least 16."""
+    low = {2: 1, 4: -1}
+    m = 8
+    while m < n // 2:
+        low |= {i + m: -c for i, c in low.items()}
+        m *= 2
+    low |= {i ^ 1: c for i, c in low.items()}
+    u = n // 4
+    reps, a, _ = channels(n, n // 2 + 1)
+    v = np.array([low.get(int(i), 0) for i in reps])
+    check(v.any() and np.array_equal(a @ v, (2 - u) * v), ("A minimum", n))
+    reps, a, _ = channels(n, n // 2 + u)
+    v = np.array([int(i != u) for i in reps])
+    check(v.any() and np.array_equal(a @ v, (n // 2 - 4) * v), ("A maximum", n))
+
+
+def check_extremes(n):
+    rows = np.array(parallel.ordered_map(extremes, [(n, t) for t in range(1, n)]))
+    ends = (rows[:, 0].min(), rows[:, 1].max(), rows[:, 2].min(), rows[:, 3].max())
+    check(np.allclose(ends, (2 - n / 4, n / 2 - 4, 1 - n / 4, n / 2 - 2), rtol=0, atol=1e-9), ("attained ends", n))
+    if n >= 16:
+        extreme_vectors(n)
+    return 2 * ends[0] - 1, 2 * ends[1] - 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--libraries", action="store_true", help="also check hypercomplex and kingdon")
@@ -220,6 +275,9 @@ def main():
         count = sum(parallel.ordered_map(block, [(n, t) for t in range(1, n)]))
         check(count == (n - 2) * (n - 4) * (n - 8) // 8, ("cancellation count", n))
         print(n, "mixed entries of magnitude two", count)
+    for n in (8, 16, 32, 64, 128, 256):
+        low, high = check_extremes(n)
+        print(n, f"extreme mixed eigenvalues {low:.9f} {high:.9f}")
     if args.libraries:
         packages()
 

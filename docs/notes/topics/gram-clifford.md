@@ -61,6 +61,22 @@ A' acts by 2X on vectors (v,εv,0) and by zero on the orthogonal complement. B' 
 
 For k>0 this gives eigenvalue 1 on the zero-sum subspace and the roots of λ²−λ−2k=0 on the remaining plane. For k=0 only the zero center remains. The maps λ ↦ 2λ and λ ↦ 2λ−1 preserve the complement of (0,1), as do the extra eigenvalues. Hence |2λ(A)−1|≥1. The diagonal block attains the lower and upper bounds.
 
+## Extreme eigenvalues of the mixed blocks
+
+The row bound D−3 is not attained by a mixed block once D ≥ 8. For every nonzero t at D ≥ 8,
+
+    spec A ⊂ [−(D/4−2), D/2−4],    spec B ⊂ [−(D/4−1), D/2−2],
+
+so every eigenvalue of a mixed block −I+2A lies in [−(D/2−3), D−9]. Over the labels t both ends of all three intervals are attained.
+
+Induct on D. At D=8 every mixed block has A=0 and B=J−I of size 3, with eigenvalues 2 and −1. Assume the two intervals at h=D and pass to 2h by the local lemma, with k=h/2−1.
+
+- A' has the eigenvalues 2λ for λ in spec X, X being A or B, and zero. The B interval contains the A interval, and 2[−(h/4−1), h/2−2] = [−(h/2−2), h−4].
+- B' has the eigenvalues 2λ−1 for λ in spec Y, in [−(h/2−1), h−5], then 1, then the two roots of λ²−λ−2k. The polynomial takes the values k²−k at λ=−k and 4k²−4k at λ=2k, both nonnegative for k ≥ 1, so the roots lie in [−k, 2k] = [−(h/2−1), h−2].
+- At t=h, A'=0 and B'=J−I of size h−1, with eigenvalues −1 and h−2.
+
+These are the intervals at 2h. The B maximum is attained at t=D/2 by the vector of ones, and its copy (1,1,0) attains the A maximum D/2−4 at t=D/2+D/4. The B minimum −1 at D=8 passes through (v,−v,0) at t=1 on every level, since 2λ−1 maps −(h/4−1) to −(h/2−1), and (v,v,0) then attains the A minimum at t=D/2+1. `extremes` and `extreme_vectors` of `gram_clifford.py` check the intervals in float64 at every nonzero t for D=8 to 256 and the two A eigenvectors in integers.
+
 ## Where irrationality first appears in the reported block
 
 For (D,t)=(64,33), A is the doubled copy of B at (32,1). The latter has k=7, so its extra roots are (1±√57)/2. Transport through 4λ−1 gives 1±2√57. The factor is x²−2x−227. The phi_row block test in `gram_clifford.py` reconstructs each mixed block independently of the recurrence. It tests the gap of A for t=1..D−1 and checks the B channel entrywise against the native signs. The spectrum of B and the diagonal block t=0 rest on the induction above, not on the finite check. Nonnegative coefficients of det(xI+MᵀM−I) exclude a positive real root and thus exclude singular values below one. Modular invertibility alone gives no such inequality.
@@ -81,12 +97,12 @@ The [IBM decoder replay](../../evidence/gram-pattern-contrast/README.md) concern
 
 ## Reproduce
 
-Run `python scripts/gram_clifford.py` from the repository root with the twist-moment dependencies. The [script](../../../scripts/gram_clifford.py) checks the 128 local line assignments and calls [phi_row](../../../scripts/a5_twist_moments.py) through D=64. The [bounded tests](../../../tests/gororoba_quantum/test_gram_clifford.py) also delete the difference channel as a negative control.
+Run `python scripts/gram_clifford.py` from the repository root with the twist-moment dependencies. The [script](../../../scripts/gram_clifford.py) checks the 128 local line assignments, calls [phi_row](../../../scripts/a5_twist_moments.py) through D=64 and checks the extreme eigenvalues through D=256. The [bounded tests](../../../tests/gororoba_quantum/test_gram_clifford.py) also delete the difference channel as a negative control.
 
 For an exploratory cross-check add `--libraries` with hypercomplex 0.3.4 and Kingdon 3.3.1. No gate requires these extras. The identity map checks every hypercomplex basis product at D=4,8,16,32,64 against cd_core. The inputs are signed basis units with exactly representable coefficients. Kingdon uses Cl(0,2) blades (1,e1,e2,e12) for the quaternion table. For m=2,7,8 each increasing blade maps to the ordered product of L_i. All generator times blade products are checked against composition, which extends by iteration and linearity. The [package guide](../hypercomplex-libraries.md) separates these roles.
 
 ## Formal scope and negative controls
 
-[The paired development](https://github.com/Oichkatzelesfrettschen/gororoba-math/pull/382) proves the spectral induction on recursive blocks and checks the normalized local orientations in both provers. The proof that the actual XOR representatives give these blocks uses the reindexing argument above. Neither formal development yet derives the full native signed Gram matrix from its own tower definitions. The energy statements apply in orthogonal eigen-coordinates.
+The paired development proves the spectral induction on recursive blocks and checks the normalized local orientations in both provers: gororoba-math `lean/GororobaMath/CayleyDickson/GramGap.lean` (sha256 `411da880208d753147deb6bb756128af52440df16c07a3d3bcd652d7630677a4`, theorems `universal`, `spectralBounds` and `energyBounds`) and `rocq/quantum/GramGap.v` (sha256 `23dafe5d17e038e5d9a165d6042df1c3b0ee69c9200cf3c7f01ef65276766d2a`), both at merge commit `67a9c471a`. The proof that the actual XOR representatives give these blocks uses the reindexing argument above. Neither formal development yet derives the full native signed Gram matrix from its own tower definitions. The energy statements apply in orthogonal eigen-coordinates.
 
 The checker now rejects a nonzero outside the selected XOR block before projection. It checks the proposed representative permutation, same-copy, cross-copy and center entries against the native signs at every tested dimension. Those finite checks supplement the local argument. An orientation mutation demonstrates information loss at a coefficient. It does not establish minimality of the pair of complete matrices as a state description under all possible encodings.
