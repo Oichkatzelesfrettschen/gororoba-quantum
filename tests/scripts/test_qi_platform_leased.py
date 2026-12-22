@@ -27,10 +27,12 @@ import json, sys
 from pathlib import Path
 log = Path(sys.argv[1])
 log.write_text((log.read_text() if log.exists() else "") + " ".join(sys.argv[2:]) + "\\n")
-if sys.argv[2] == "refuse":
+held = [line.split()[2] for line in log.read_text().splitlines()].count("take") > 1
+if sys.argv[2] == "refuse" or (sys.argv[2] == "once" and held):
     print("broker.py: lease held by lab-a1 for 400 more seconds", file=sys.stderr)
     raise SystemExit(3)
-print(json.dumps({"nonce": sys.argv[3], "lease_seconds": float(sys.argv[2]), "released": True}))
+seconds = 600.0 if sys.argv[2] == "once" else float(sys.argv[2])
+print(json.dumps({"nonce": sys.argv[3], "lease_seconds": seconds, "released": True}))
 """
 
 
@@ -425,6 +427,21 @@ def test_the_wave_routes_own_submit_builds_the_leased_client(
         qi_platform_wave.submit(tmp_path, 7, "fixture approval")
     same(http.sent, [("GET", "/backend_types/7"), ("GET", "/backend_types/7")])
     same(words(broker), TAKE_RELEASE)
+
+
+def test_a_wave_batch_left_in_doubt_keeps_the_lease_and_the_next_batch_is_refused_before_any_write(
+    broker: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    command = os.environ[qi_submit_lease.COMMAND_VARIABLE]
+    monkeypatch.setenv(qi_submit_lease.COMMAND_VARIABLE, command.replace(" 600 ", " once "))
+    http = Http(batch_status="planned")
+    call = wave_route(monkeypatch, http)
+    call(tmp_path, 7)
+    sent = writes(http)
+    with pytest.raises(SystemExit, match="lease held by"):
+        call(tmp_path, 7)
+    same(writes(http), sent)
+    same(words(broker), ["take fixture-host", "take fixture-host"])
 
 
 def mcp_route(monkeypatch: pytest.MonkeyPatch, http: Http) -> Any:

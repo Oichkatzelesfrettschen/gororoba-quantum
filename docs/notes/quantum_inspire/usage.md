@@ -372,13 +372,15 @@ than the designated submitting host is to submit, the rule is one submitting hos
 bytes of `qi_platform.py` that retained records pin:
 
 - It holds `SUBMIT_LOCK`, reads the backend type, and on a type flagged `is_hardware` takes the lease
-  (`scripts/qi_submit_lease.py`) before `_submit` reads the queue or the account. Emulator batches take no lease.
+  (`scripts/qi_submit_lease.py`) before `_submit` reads the queue or the account. A type without that
+  flag (the QX emulator) takes no lease; the Ry emulator carries the flag and takes it.
 - `QI_SUBMIT_LEASE_COMMAND` names the command that reaches the lease holder; the route appends `take HOLDER` or
   `release NONCE`. `take` answers one JSON object with `nonce` and `lease_seconds`. `QI_SUBMIT_LEASE_HOLDER` names
   the device, by default its host name in lowercase letters, digits and hyphens. The command and the host that
   grants the lease are the account owner's configuration and stay outside this repository.
-- No command, no answer, a malformed answer and a lease another device holds each refuse the hardware submission
-  before any write to the service.
+- No command, no answer, a malformed answer and a lease already held each refuse the hardware submission before any
+  write to the service. The grantor refuses every `take` while a lease is live, one from the same holder included, so
+  the next batch of a wave is refused while an earlier batch in doubt keeps its lease.
 - The lease has a deadline: `lease_seconds` less 150 s (one request with its token refresh and resend), counted on the device's boot-time clock from before the lease
   was asked for. The route's client checks it immediately before each dispatch of a POST or PATCH, the resend
   after an expired-token answer included, so a submission that stalls between requests cannot enqueue beside the
