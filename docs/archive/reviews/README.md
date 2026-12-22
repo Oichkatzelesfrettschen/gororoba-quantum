@@ -275,6 +275,8 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-threshold-wronskian/record.md](cataldo-threshold-wronskian/record.md) | codex gpt-6.2-sol high and agy Neon high, an agy Neon medium confirmation, then the Advisor, on the zero-energy Wronskian enclosure of the neutral stiffness C* (PR 1225): outward tails and records, real exclusion on [16/5, 10], real-side continuity |
 | [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
 | [wheel-elimination-kinds/README.md](wheel-elimination-kinds/README.md) | agy Neon low and opencode subq-savant-1.4-free (T2 pair), then the grok session counsel, on the elimination kind theorem of `wheel_algebra.solve`: the leading-minor dichotomy, the positive semidefinite split on the first zero pivot, and the exact-rational boundary |
+| [draft-fast-checks/record.md](draft-fast-checks/record.md) | agy Neon low, opencode Savant, the Advisor and a hosted Codex round on running the test and arm jobs once a pull request is ready |
+| [wheel-common-meadow/record.md](wheel-common-meadow/record.md) | agy Neon low twice, opencode Savant, the Advisor and a hosted Codex round on the zero-pivot split of `wheel_algebra.solve` for every square matrix and its comparison with elimination over a common meadow |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
@@ -458,9 +460,13 @@ The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) 
 
 The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 1338) records agy and the free opencode reader on the forward-minus-reversed peak counts at the 30 au floor: both confirmed the record's order and the recomputed counts, and agy's five findings (variant power, the reversed-maximum offset, peak clustering and two truncation-counter defects that change no count) are resolved in the results and the script.
 | [gpt-ada-archive-extension/record.md](gpt-ada-archive-extension/record.md) | agy Neon low and opencode Savant in two passes, then the Advisor, on the archive audit extension, the ds-frontier replay and the three-term ratio of the GPT-Ada crosswalk (PR 1339) |
+| [Tuna-17 drive-context case](tuna17-drive-context-bracket-case/record.md) | Scale, sign and drift of the bracketed contrast, and the refuted variance factor |
 
 The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329) records the review of `GpuBatchedEchelon` and `fiber_rank_v18.py`, whose ranks equal v17 at N = 12 and N = 16.
 
 The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull request 1343) records agy and the free opencode reader on the digit and accumulator bounds that `modular_echelon_gpu.py` states, each checked against the Lean source it cites.
+| [left-table-lean-citations/record.md](left-table-lean-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on the Lean citations of the left-table census: why the F_p instance is the published envelope theorem (PR 1351) |
+| [qi-submit-routes-lease/record.md](qi-submit-routes-lease/record.md) | agy Neon low, opencode Savant and Nemotron, then the Advisor, read the four Quantum Inspire submit routes that take the account submit lease; the wording for the Ry emulator, the refusal of a second take and one test were corrected; pull request 1357 |
 | [anticommuting-units/record.md](anticommuting-units/record.md) | agy Neon low and opencode Savant, then the Advisor, on the count of maximal unit sets, the two-term criterion at every level and the vanishing differentials on O (PR 1347) |
 | [norm-multiplicative-citation/record.md](norm-multiplicative-citation/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean proofs of the norm-multiplicative bound in the crosswalk (PR 1354) |
+| [parallel-rule-floor/record.md](parallel-rule-floor/record.md) | agy Neon low and opencode Savant, then the Advisor, on the 100 ms floor of the process-pool rule (PR 1356) |

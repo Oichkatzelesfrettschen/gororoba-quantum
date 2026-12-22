@@ -25,10 +25,30 @@ from typing import Any
 from unittest.mock import Mock, patch
 
 import qi_platform as platform
+import qi_platform_leased as leased
 import qi_platform_wave as wave
+import qi_submit_lease
 
 # submit() takes the account submit lock; the fixtures lock a private file.
 platform.SUBMIT_LOCK = Path(tempfile.mkdtemp(prefix="qi-submit-lock-")) / "submit.lock"
+
+# wave.submit and the MCP case tool enter the account's submit lease. These fixtures grant it and leave the leased
+# client binding out, so platform.Client stays each test's fake; tests/scripts/test_qi_platform_leased.py covers both.
+LEASE_STANDINS = (
+    patch.object(leased, "_leased_client", contextlib.nullcontext),
+    patch.object(qi_submit_lease, "ask", lambda *_: {"nonce": "0" * 32, "lease_seconds": 600}),
+    patch.dict(os.environ, {qi_submit_lease.HOLDER_VARIABLE: "fixture-host"}),
+)
+
+
+def setUpModule() -> None:
+    for standin in LEASE_STANDINS:
+        standin.start()
+
+
+def tearDownModule() -> None:
+    for standin in reversed(LEASE_STANDINS):
+        standin.stop()
 
 
 class FakeToolError(RuntimeError):
@@ -1544,7 +1564,8 @@ class RetentionChecks(unittest.TestCase):
             before = list(client.calls)
             with self.assertRaisesRegex(FakeToolError, "exists"):
                 module.qi_submit_case(str(self.case_dir), 7, "fixture approval")
-            self.assertEqual(client.calls, before)
+            # The repeated call reads the backend type for the lease and writes nothing.
+            self.assertEqual(client.calls, [*before, ("GET", "/backend_types/7")])
         self.assertEqual(self.output.getvalue(), "")
         self.assertEqual(len(module.server.tools), 13)
 
