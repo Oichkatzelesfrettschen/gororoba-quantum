@@ -121,11 +121,14 @@ qubit in 0. The retained shifts of 2026-11-20 size the control and enter no verd
 at 0 credits, which the table above leaves out: 204 jobs, 417,792 shots and 754.3 s with stage 1, or 60 jobs, 122,880 shots and
 221.1 s with the 256-pulse condition alone.
 
-- Reading: a `reproduced` flag names the neighbors' drive when its fitted effect exceeds the larger of the two shifts of its
-  qubit by 3 standard errors of the difference, which combines the error of the fit with that of the shift. The two class readings
-  of a control batch bound its scatter. Otherwise the flag keeps the name drive-and-readout context.
-- Limit: the control prepares pure states, and a qubit in the ladder ends between them. The rule assumes that the shift of a
-  mixture lies between the two measured shifts, as it does when readout is linear in the state.
+- Orientation: each control shift is the class reading minus the all-17 reading, like the fitted effect, and all three are multiplied by the
+  sign of the retained contrast. The readout allowance of a qubit is the larger of its two oriented shifts, and 0 when both are negative.
+- Reading: a `reproduced` flag reads "beyond the population readout shift" when its oriented effect exceeds that allowance by 3 standard
+  errors of the difference, which combines the error of the fit with that of the shift. The two repeated readings of a control batch bound its
+  scatter. Otherwise the flag keeps the name drive-and-readout context.
+- Limit: the control prepares basis states. An imperfect `X90` ladder can leave coherence, and a readout with an off-diagonal response could
+  shift such a state while both basis states stay put. The verdict therefore excludes a readout effect of populations and does not
+  name the neighbors' drive as the cause. A ladder followed by a dephasing wait, in the same session, would test that remaining path.
 - Prediction, recorded 2026-12-22: the shift of a qubit in 1 stays below 0.05 on every qubit. Falsifier: any qubit at 0.05 or more.
 
 ### Predictions, recorded 2026-12-22 before any run

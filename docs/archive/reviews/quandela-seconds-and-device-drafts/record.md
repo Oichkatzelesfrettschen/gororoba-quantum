@@ -23,5 +23,9 @@ No further reader was offered to the owner for this pull request.
 | 14 | A bias of 0.03 on every block fails the gate | delta | survives | 0.01 on every block, 0.02 to 0.04 on one |
 | 15 | Seed and preparation direction stay confounded within a state | delta, Advisor | survives | stated in the record and the case |
 | 16 | The closure of version 2 was attributed to the owner | Advisor | survives | written as a finding of the stored-run analysis |
+| 17 | The readout rule fails for negative contrasts | hosted Codex | survives | effect and shifts share one orientation, projected on the retained sign |
+| 18 | Coherence left by the ladder escapes the basis-state control | hosted Codex | survives | the verdict excludes population readout alone and no longer names the drive |
 
-Findings: 16. Survives and fixed 13, refuted 1, boundary 2.
+The one hosted Codex round read 7977a775c. The required test check then failed because a replayed record held floats; it now holds fixed decimals.
+
+Findings: 18. Survives and fixed 15, refuted 1, boundary 2.
