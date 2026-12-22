@@ -156,6 +156,35 @@ def chunk_histogram(task: tuple[Vector, int]) -> np.ndarray:
     return np.bincount(norm * (DIM + 1) + ranks(x, table), minlength=P * (DIM + 1)).reshape(P, DIM + 1)
 
 
+def rank_six_elements() -> dict[str, int]:
+    """The elements (a, a) and (a, -a) of A_4(F_3; (1, 1, 1, 1)) with a pure, null and nonzero. For g_4 = e^2 = 1 and a
+    pure, (a, ea)(c, d) = 0 holds exactly when u = c + e conj(d) anticommutes with a and w = c - e conj(d) commutes with
+    a, so the nullity is the sum of the two dimensions."""
+    signature = (1, 1, 1, 1)
+    octonions = counts.parameter_table(3, signature[:3])
+    weights = counts.norm_weights(octonions)
+    pure = [(0, *v) for v in itertools.product((-1, 0, 1), repeat=7) if any(v)]
+    null = [a for a in pure if bilinear(weights, a, a) == 0]
+    dimensions = set()
+    for a in null:
+        pairs = [(product(octonions, a, unit(8, k)), product(octonions, unit(8, k), a)) for k in range(8)]
+        anti = [[(u + v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
+        comm = [[(u - v) % P for u, v in zip(left, right, strict=True)] for left, right in pairs]
+        dimensions.add((8 - counts.rank_mod(anti, P), 8 - counts.rank_mod(comm, P)))
+    require(len(dimensions) == 1, f"anticentralizer and centralizer dimensions vary: {dimensions}")
+    anti_dimension, comm_dimension = dimensions.pop()
+    x = np.array([a + tuple(e * v for v in a) for a in null for e in (1, -1)], dtype=np.int8).T
+    found = set(ranks(x, counts.parameter_table(LEVEL, signature)).tolist())
+    require(found == {DIM - anti_dimension - comm_dimension}, f"ranks {found} at (a, +-a)")
+    return {
+        "null_pure_octonions": len(null),
+        "elements": 2 * len(null),
+        "rank": found.pop(),
+        "anticentralizer_dimension": anti_dimension,
+        "centralizer_dimension": comm_dimension,
+    }
+
+
 def histogram(signature: Vector) -> dict[str, dict[str, int]]:
     """{N: {rank: number of nonzero elements}}, both signs counted."""
     tasks = [(signature, start) for start in range(1, HALF_POINTS + 1, CHUNK)]
@@ -167,6 +196,7 @@ def compute() -> dict[str, Any]:
     maps = {",".join(map(str, g)): [list(u) for u in isomorphism(g)] for g in SIGNATURES}
     return {
         "isomorphisms_to_g_-1,-1,-1,g4": maps,
+        "rank_six_elements": rank_six_elements(),
         "histograms": {",".join(map(str, g)): histogram(g) for g in SAMPLED},
     }
 
@@ -180,6 +210,10 @@ def validate(result: dict[str, Any]) -> None:
         require(totals == {"0": zeros, "1": P**15 - P**7, "2": P**15 - P**7}, f"{name}: norm counts {totals}")
     first, second, third = (histograms[",".join(map(str, g))] for g in SAMPLED)
     require(first == third, "isomorphic signatures have different histograms")
+    require(first != second, "the two values of g_4 share a histogram")
+    six = result["rank_six_elements"]
+    require(six["rank"] == 6 and six["elements"] == second["0"]["6"], "(a, +-a) misses elements of rank 6")
+    require("6" not in first["0"], "rank 6 at g_4 = -1")
 
 
 def self_test() -> None:
