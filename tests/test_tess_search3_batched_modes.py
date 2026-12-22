@@ -174,7 +174,7 @@ class CpuStack(ccd.GpuStack):
 def cpu_path() -> Iterator[collections.Counter[str]]:
     """The CPU path of search_cmd on the 96-bin field, with a call count of each stage that a core or a mode runs."""
     calls: collections.Counter[str] = collections.Counter()
-    real_velocity_grid = ccd.velocity_grid
+    real_velocity_grid, real_clean_cube = ccd.velocity_grid, ccd.clean_cube
 
     def counted(name: str, function: Callable[..., Any]) -> Callable[..., Any]:
         def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -196,8 +196,11 @@ def cpu_path() -> Iterator[collections.Counter[str]]:
         stack.enter_context(mock.patch.object(ccd, "box_median_subtract", median_box))
         stack.enter_context(mock.patch.object(ccd, "fused_search", cpu_search))
         stack.enter_context(mock.patch.object(ccd, "GpuStack", counted_stack))
-        for name in ("clean_cube", "matched_filter", "empirical_null", "apply_cd_shuffle", "prepare_core"):
+        for name in ("matched_filter", "empirical_null", "apply_cd_shuffle", "prepare_core"):
             stack.enter_context(mock.patch.object(ccd, name, counted(name, getattr(ccd, name))))
+        # V4 cleans on the GPU through gpu_clean_cube, which takes clean_cube's arguments and, at the 3-day window,
+        # returns its arrays; the stand-in runs the CPU function and counts under its name.
+        stack.enter_context(mock.patch.object(ccd, "gpu_clean_cube", counted("clean_cube", real_clean_cube)))
         yield calls
 
 

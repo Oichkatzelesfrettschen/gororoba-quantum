@@ -3,7 +3,8 @@
 Options, anywhere after the command: --ccd N selects CCD 1 to 4 for every command (bin writes BINNED/field.json, and
 every command that reads BINNED refuses a directory of another CCD); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; another variant keeps its passes in
-OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does.
+OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
+prepare the next core on a worker thread while the GPU scores the current one.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
@@ -19,10 +20,10 @@ Subcommands, run on the compute workstation from the repository's Python environ
   admit3 BINNED OUT EVIDENCE      the same on the stage 3 passes and their normalized score
   gpucheck                        the GPU stack against shift_sum on a random cube
   gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
-  search BINNED OUT MODE [I J]    MODE forward, reverse, inject or flux (flux-calibrated injections): the core
-                                  squares (all 64, or core I, J) searched on
+  search BINNED OUT MODE [I J...] MODE forward, reverse, inject or flux (flux-calibrated injections): the core
+                                  squares (all 64, or the cores I J given in pairs) searched on
                                   the GPU -> OUT/search-MODE/core-I-J.tsv and .npz
-  search3 BINNED OUT MODE [I J]   the same with the stage 3 detector (BACKGROUND3 and the empirical random-path null;
+  search3 BINNED OUT MODE [I J...] the same with the stage 3 detector (BACKGROUND3 and the empirical random-path null;
                                   peaks on the normalized score) -> OUT/search3-MODE/, with the best peaks of each
                                   of the four distance shells in OUT/search3-MODE/shells-core-I-J.tsv; MODE grid7 is
                                   the flux grid of factors 1, 1.5, 2 and 3 of GRID7_UNIT_FLUX at 33 to 80 au; MODE of
@@ -41,6 +42,7 @@ import os
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -472,9 +474,7 @@ class GpuStack:
 
         self.torch = torch
         count, height, width = f.shape
-        self.data = torch.zeros(
-            (4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device=self.device
-        )
+        self.data = torch.zeros((4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device=self.device)
         # Each image goes over as float64 and is cast to float32 on the device before nan_to_num, the order of the
         # host route (round to nearest even in both), so the bits are the host route's without three host copies.
         for plane, image in enumerate((u, f, w, support)):
@@ -1591,6 +1591,18 @@ def release_gpu():
         torch.cuda.empty_cache()
 
 
+def score_unit(prep, out, members, i, j, detector="stage2", variant=None, report=None):
+    """search_prepared of each mode of members on prep, then the GPU pool released as a new process would start; the
+    distinct-track count. report(mode, count, seconds) follows each mode."""
+    for mode in members:
+        start = time.time()
+        search_prepared(prep, out, mode, i, j, detector, variant)
+        if report:
+            report(mode, len(prep.trials), time.time() - start)
+        release_gpu()
+    return len(prep.trials)
+
+
 def search_core_modes(binned, out, modes, i, j, detector="stage2", variant=None, report=None):
     """Search core i, j once per mode of modes and write each mode's core files as a single-mode run does.
 
@@ -1606,13 +1618,7 @@ def search_core_modes(binned, out, modes, i, j, detector="stage2", variant=None,
         prep = prepare_core(binned, out, members[0], i, j, detector, variant)
         if report:
             report(None, len(prep.trials), time.time() - start)
-        for mode in members:
-            start = time.time()
-            search_prepared(prep, out, mode, i, j, detector, variant)
-            counts[mode] = len(prep.trials)
-            if report:
-                report(mode, counts[mode], time.time() - start)
-            release_gpu()
+        counts.update(dict.fromkeys(members, score_unit(prep, out, members, i, j, detector, variant, report)))
         del prep
     return [counts[mode] for mode in modes]
 
@@ -1642,7 +1648,8 @@ def _print_progress(i, j, modes, shared, mode, count, seconds):
         if len(modes) > 1:
             print(f"core {i},{j}\t{count} distinct tracks\t{seconds:.0f} s\tshared preparation", flush=True)
         return
-    reserved = __import__("torch").cuda.max_memory_reserved() / 2**30
+    torch = __import__("torch")
+    reserved = torch.cuda.max_memory_reserved() / 2**30 if torch.cuda.is_available() else 0.0
     if len(modes) == 1:
         print(
             f"core {i},{j}\t{count} distinct tracks\t{seconds + sum(shared):.0f} s\t{reserved:.1f} GiB reserved",
@@ -1652,7 +1659,57 @@ def _print_progress(i, j, modes, shared, mode, count, seconds):
         print(f"core {i},{j}\t{mode}\t{seconds:.0f} s\t{reserved:.1f} GiB reserved", flush=True)
 
 
-def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
+def preparation_units(out, modes, cores, detector="stage2", variant=None):
+    """(i, j, todo, members) in the order a sequential run prepares: for each core, the modes without a core file
+    (todo), then each preparation_key's modes (members) once. A core's files are read as its first unit is drawn."""
+    for i, j in cores:
+        todo = [m for m in modes if not (search_folder(out, m, detector, variant) / f"core-{i}-{j}.tsv").exists()]
+        groups = {}
+        for mode in todo:
+            groups.setdefault(preparation_key(mode), []).append(mode)
+        for members in groups.values():
+            yield i, j, todo, members
+
+
+def search_cores(binned, out, modes, cores, detector="stage2", variant=None, prefetch=False):
+    """Each mode of modes on each core, one prepare_core per preparation unit and one search_prepared per mode.
+
+    prefetch=False prepares a unit when its turn comes, as search_core_modes does. prefetch=True prepares the next
+    unit on one worker thread while this thread scores the current one, so the host work of a preparation (clean_cube
+    outside the GPU, matched filter, track enumeration) hides behind the GPU stage of the previous core. The worker
+    holds one preparation: unit k + 2 starts after unit k + 1 is taken. Each unit makes the same two calls on the same
+    arguments in either case, so the files are the sequential run's. An exception of a preparation raises when its unit
+    is taken, after the earlier units have written; an interrupt waits for the running preparation."""
+    shared = {}
+
+    def prepare(unit):
+        i, j, _, members = unit
+        start = time.time()
+        return prepare_core(binned, out, members[0], i, j, detector, variant), time.time() - start
+
+    units = preparation_units(out, modes, cores, detector, variant)
+    pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="prepare") if prefetch else None
+    try:
+        unit = next(units, None)
+        future = pool.submit(prepare, unit) if pool and unit else None
+        while unit is not None:
+            i, j, todo, members = unit
+            prep, seconds = future.result() if future else prepare(unit)
+            if pool:
+                unit = next(units, None)
+                future = pool.submit(prepare, unit) if unit else None
+            report = functools.partial(_print_progress, i, j, todo, shared.setdefault((i, j), []))
+            report(None, len(prep.trials), seconds)
+            score_unit(prep, out, members, i, j, detector, variant, report)
+            del prep
+            if not pool:
+                unit = next(units, None)
+    finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
+
+
+def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefetch=False):
     """Each mode of MODE (one, or several joined by commas) on each core; a mode whose core file exists is skipped."""
     modes = split_modes(mode)
     units = [unit for unit in map(cd_unit, modes) if unit]
@@ -1660,11 +1717,7 @@ def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
         bins = len(np.load(Path(binned) / "time.npy"))
         for unit in units:
             cd_shuffle(bins, *unit)
-    for i, j in cores:
-        todo = [m for m in modes if not (search_folder(out, m, detector, variant) / f"core-{i}-{j}.tsv").exists()]
-        if todo:
-            report = functools.partial(_print_progress, i, j, todo, [])
-            search_core_modes(binned, out, todo, i, j, detector, variant, report)
+    search_cores(binned, out, modes, cores, detector, variant, prefetch)
 
 
 KNOWN = HERE / "blind-s19-ccd" / "known-bodies.tsv"
@@ -1937,6 +1990,9 @@ def main():
     ccd, args = take_option(args, "--ccd")
     variant, args = take_option(args, "--variant")
     gpu, args = take_option(args, "--gpu", flag=True)
+    prefetch, args = take_option(args, "--prefetch", flag=True)
+    if prefetch and command not in ("search", "search3"):
+        raise SystemExit("--prefetch applies to search and search3")
     if ccd is not None:
         set_ccd(ccd)
     if variant is not None:
@@ -1972,9 +2028,12 @@ def main():
         gpucheck()
     elif command == "gcleancheck" and len(args) == 4:
         gcleancheck(args[0], args[1], int(args[2]), int(args[3]))
-    elif command in ("search", "search3") and len(args) in (3, 5):
-        cores = [(int(args[3]), int(args[4]))] if len(args) == 5 else [(i, j) for j in range(8) for i in range(8)]
-        search_cmd(args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2", variant)
+    elif command in ("search", "search3") and len(args) % 2 == 1 and len(args) >= 3:
+        pairs = [int(v) for v in args[3:]]
+        cores = list(zip(pairs[::2], pairs[1::2], strict=True)) or [(i, j) for j in range(8) for i in range(8)]
+        search_cmd(
+            args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2", variant, bool(prefetch)
+        )
     else:
         raise SystemExit(__doc__)
 
