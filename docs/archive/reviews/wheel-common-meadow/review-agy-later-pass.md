@@ -22,7 +22,7 @@
 
 1. **Stale comment in `self_test` contradicts Claim 2** — [wheel_algebra.py](../../../../gororoba_quantum/wheel_algebra.py#L540-L541)
    - Quote: `# Outside positive semidefinite systems with a right side in the column` / `# space the kinds carry no consistency information: both are inconsistent.`
-   - Consequence: Directly contradicts the module docstring and [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md#L84-L86), which establish that `infinity` certifies inconsistency for every square rational `A`.
+   - Consequence: Directly contradicts the module docstring and [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md), which establish that `infinity` certifies inconsistency for every square rational `A`.
 
 2. **Off-by-one index mismatch in the pivot formula** — [wheel_algebra.py](../../../../gororoba_quantum/wheel_algebra.py#L43-L44)
    - Quote: `"The natural pivot k is D_k / D_(k-1), the ratio of consecutive leading principal minors, while the earlier pivots are nonzero."`

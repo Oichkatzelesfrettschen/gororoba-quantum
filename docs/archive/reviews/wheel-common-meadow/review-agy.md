@@ -14,7 +14,7 @@
 ## Findings (ranked by consequence)
 
 ### 1. External source citations cannot be verified offline (Claim 5 — undecided)
-- **Location:** [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md#L98-L120)
+- **Location:** [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md)
 - **Check:** `ls docs/local_source_cache` reports no cache directory; `git grep` finds the four citations only in `docs/notes/wheels-carlstrom.md`.
 - **Consequence:** Darve `arXiv:2601.07791v1` Prop. 1.5, Dias et al. `arXiv:2612.06058v1` Remark 4.3 / Example 4.4, Bergstra & Ponse `arXiv:1406.6878v4`, and Bergstra & Tucker (2021) Theorem 1 remain **undecided** until opened.
 
@@ -29,8 +29,8 @@
   `python3 -W error gororoba_quantum/wheel_algebra.py --self-test` exits `0` (`self-test passed`).
 
 ### 3. Minor wording gaps for a cold reader
-- [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md#L76): says "positive semidefinite matrix" without "symmetric", whereas [wheel_algebra.py](../../../../gororoba_quantum/wheel_algebra.py#L60) explicitly states "symmetric positive semidefinite matrix G".
-- [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md#L103): "gives a partial one" refers back to "a structural connection" on line 100; repeating the noun avoids a distant pronoun.
+- [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md): says "positive semidefinite matrix" without "symmetric", whereas [wheel_algebra.py](../../../../gororoba_quantum/wheel_algebra.py#L60) explicitly states "symmetric positive semidefinite matrix G".
+- [wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md): "gives a partial one" refers back to "a structural connection" on line 100; repeating the noun avoids a distant pronoun.
 
 ---
 
@@ -49,4 +49,4 @@
 
 ## Prior-work novelty check
 
-[wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md#L115-L124) does not overstate novelty: it attributes the LU criterion, common-meadow elimination failure, and equational specification to their respective sources, names the exact reading scope, and explicitly notes that a wider search could still find the map `c` or the `k` split.
+[wheels-carlstrom.md](../../../../docs/notes/wheels-carlstrom.md) does not overstate novelty: it attributes the LU criterion, common-meadow elimination failure, and equational specification to their respective sources, names the exact reading scope, and explicitly notes that a wider search could still find the map `c` or the `k` split.
