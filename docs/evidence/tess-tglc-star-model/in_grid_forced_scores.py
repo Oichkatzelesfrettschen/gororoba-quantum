@@ -153,6 +153,12 @@ def time_matched_allowed(
     return np.asarray(distance_transform_edt(~hit) >= radius)[pad : pad + ny, pad : pad + nx]
 
 
+def allowed_job(job: tuple[np.ndarray, np.ndarray, tuple[int, int]]) -> np.ndarray:
+    """time_matched_allowed of one (slow, shifts, shape) body job, a module-level function for the process pool."""
+    slow, shifts, shape = job
+    return time_matched_allowed(slow, shifts, shape)
+
+
 def draw_pool(seed: int, allowed: list[np.ndarray], size: int = POOL_POSITIONS) -> list[np.ndarray]:
     """One pool of (size, 2) integer (x, y) per admitted map, in order, from one generator seeded with seed."""
     rng = np.random.default_rng(seed)
@@ -561,7 +567,7 @@ def score_ccd(
     if everything:
         slow, missing = slow_positions(ccd, info, workdir)
         diagnostics = {"slow_bodies_with_elements": len(slow), "slow_bodies_without_elements": missing}
-        allowed = [time_matched_allowed(slow, b["exact_shifts"], (ny, nx)) for b in bodies]
+        allowed = parallel.ordered_map(allowed_job, [(slow, b["exact_shifts"], (ny, nx)) for b in bodies], min_items=1)
         for b, mask in zip(bodies, allowed, strict=True):
             b["admitted_fraction"] = float(mask.mean())
         pools = draw_pool(seed, allowed)

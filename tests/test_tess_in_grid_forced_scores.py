@@ -143,6 +143,21 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(fs.body_verdicts(unrecovered), {"FS-3": fs.HOLDS, "FS-2": fs.HOLDS, "FS-4": fs.HOLDS})
 
 
+class ParallelExclusion(unittest.TestCase):
+    def test_pool_map_matches_the_serial_exclusion_in_body_order(self) -> None:
+        slow = np.stack([np.array([[10.0 + 7 * b + t, 12.0 + 3 * b - t] for t in range(BINS)]) for b in range(4)])
+        shape = (40, 60)
+        jobs = [
+            (slow, np.stack([np.arange(BINS) * k, np.arange(BINS) // 2 * k], axis=1), shape) for k in (1, -1, 2, 0, 3)
+        ]
+        serial = [fs.time_matched_allowed(*job) for job in jobs]
+        mapped = fs.parallel.ordered_map(fs.allowed_job, jobs, min_items=1)
+        self.assertEqual(len(mapped), len(serial))
+        for a, b in zip(serial, mapped, strict=True):
+            self.assertEqual(a.tobytes(), b.tobytes())
+        self.assertFalse(all(m.all() for m in mapped))
+
+
 class Fs1Failure(unittest.TestCase):
     """A failed FS-1 control leaves every later prediction untested."""
 
