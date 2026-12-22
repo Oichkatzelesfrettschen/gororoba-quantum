@@ -23,23 +23,24 @@ The service compiles each setting anew from its seed, and the error of a real me
 
 - Each setting takes 24,000 samples. The stored jobs took 3.07 s a setting at 4,000 samples and 3.72 s at 27,583, so six times the counts of the earlier design cost
   about 33 s more.
-- The job runs six rounds of the eight settings, one new seed a setting in each round, in an order from the ANU draw. An anchor sits in the middle of every five settings, so a
-  drift that peaks between two anchors moves seeds and anchors alike.
+- The job runs six rounds of the eight settings, one new seed a setting in each round, in an order from the ANU draw. Every five settings hold one anchor at a drawn place, so a
+  drift with any period moves seeds and anchors alike.
 - Observable: the four eligible outcomes of a setting (one click on each rail pair).
 
 ## Readings, fixed before any run
 
 | Condition | Reading | What follows |
 |---|---|---|
-| at least two settings differ between their seeds, and the scatter ratio is 2.5 or more | the serving mesh sets the outcomes | a gate score on Ascella needs several seeds; one-seed scores carry the mesh spread as error |
-| no setting and no anchor differs | no mesh dependence seen | the difference of the tomographies is drift; one-seed scores stand |
+| at least two settings differ between five of their seeds, and the scatter ratio is 1.5 or more | the serving mesh sets the outcomes | a gate score on Ascella needs several seeds; one-seed scores carry the mesh spread as error |
+| no setting differs between its six seeds and no anchor differs | no mesh dependence seen | the difference of the tomographies is drift; one-seed scores stand |
 | any other pattern, or an incomplete job | undecided | nothing |
 
 - Each setting is tested at 0.01 / 8 and each anchor at 0.01 / 4, by a homogeneity test whose p-value comes from 100,000 tables drawn from the exact conditional null.
-- The scatter ratio divides the scatter of the seeds, without the setting that scatters most, by the scatter of the anchors or by pure counting, whichever is larger. One bad
-  setting therefore cannot give the first reading.
-- The anchors are also compared with their counts of 2026-11-09, only on the mesh of that day and within one point of its HOM (88.42 %). Every seed that ran twice on Ascella
-  returned the identical mesh, up to eleven days apart. The maintenance and the newer compiler of December can end that.
+- The first reading takes each setting without its most extreme seed. Retained Ascella jobs hold single settings that fall by 0.04 to 0.10 on one mesh, and two of them would
+  otherwise read as a mesh effect.
+- The scatter ratio divides the scatter of those five-seed tables, without the setting that scatters most, by the scatter of the anchors or by pure counting, whichever is larger.
+- The anchors are also compared with their counts of 2026-11-09, only on the mesh of that day and within one point of its HOM (88.42 %). Every circuit that ran
+  twice with the same parameters and seed on Ascella returned the identical mesh, up to twelve days apart. The maintenance and the newer compiler of December can end that.
 - The two truth-table scores are reported beside the reading.
 
 Prediction: the serving mesh sets the outcomes.
@@ -51,23 +52,25 @@ From 20,000 synthetic jobs a row (`power.json`). A spread is the standard deviat
 
 | What changes the outcomes | Reads "mesh" | Reads "none seen" | Undecided |
 |---|---:|---:|---:|
-| nothing | 0.000 | 0.982 | 0.018 |
-| the mesh, spread 0.018 | 0.924 | 0.000 | 0.076 |
+| nothing | 0.000 | 0.979 | 0.021 |
+| the mesh, spread 0.018 | 0.861 | 0.000 | 0.140 |
 | the mesh, spread 0.029 | 1.000 | 0.000 | 0.000 |
-| the mesh, spread 0.029, and a steady change of 0.03 | 0.959 | 0.000 | 0.041 |
-| the mesh, spread 0.029, and time, spread 0.010 | 0.942 | 0.000 | 0.058 |
-| the mesh, spread 0.029, on the four settings that need interference alone | 0.874 | 0.000 | 0.126 |
-| time, setting to setting, spread 0.010 | 0.004 | 0.011 | 0.985 |
-| time, setting to setting, spread 0.018 | 0.025 | 0.000 | 0.975 |
-| time, setting to setting, spread 0.029 | 0.043 | 0.000 | 0.957 |
-| a steady change of 0.03 or 0.06, one or two waves, or one bad setting | 0.000 | 0.007 or less | 0.993 or more |
-| photon quality, 1.5 points from setting to setting | 0.068 | 0.000 | 0.932 |
-| weight of one rail, spread 0.12 | 0.008 | 0.002 | 0.990 |
+| the mesh, spread 0.029, and a steady change of 0.03 | 0.911 | 0.000 | 0.089 |
+| the mesh, spread 0.029, and time, spread 0.010 | 0.894 | 0.000 | 0.106 |
+| the mesh, spread 0.029, on the four settings that need interference alone | 0.809 | 0.000 | 0.191 |
+| time, setting to setting, spread 0.010 | 0.004 | 0.013 | 0.983 |
+| time, setting to setting, spread 0.018 | 0.023 | 0.000 | 0.977 |
+| time, setting to setting, spread 0.029 | 0.030 | 0.000 | 0.970 |
+| a steady change, a step, or one to twelve waves | 0.007 or less | 0.008 or less | 0.983 or more |
+| one to three bad settings | 0.000 | 0.000 | 1.000 |
+| photon quality, 1.5 points from setting to setting | 0.055 | 0.000 | 0.945 |
+| weight of one rail, spread 0.12 | 0.009 | 0.002 | 0.990 |
 
-The rows start from one correct fraction of 0.87. With the fractions of the forecast (0.77 on the interference settings, 0.98 on the others) the row of 0.018 reads 0.999.
+The rows start from one correct fraction of 0.87. With the fractions of the forecast (0.77 on the interference settings, 0.98 on the others) the row of 0.018 reads 0.994.
 
-The ratio 2.5 and the samples were chosen on this model before any run. A first design with its anchors in three blocks read "mesh" in 69 to 96 % of jobs under one or two waves
-of drift (review of 2026-12-22), which the spread anchors remove. A change that moves the seeds of the settings and spares the anchors would still read as "mesh".
+The ratio, the trimmed test and the samples were chosen on this model before any run. Two earlier rules failed on it (reviews of 2026-12-22): anchors in three blocks read "mesh"
+under one or two waves of drift, and untrimmed tables read it in up to 59 % of jobs with two bad settings. A change that moves the seeds of the settings and spares the anchors
+would still read as "mesh".
 
 ## The 90 % rule
 
@@ -84,11 +87,13 @@ other cases.
 
 - Eight product inputs of one gate on one chip. The job gives no process fidelity.
 - A recalibration can change the meshes of the November seeds. The comparison over weeks is then empty, and the main reading stands.
-- A fast fluctuation of the photon quality reads as "mesh" in up to 7 % of the synthetic jobs.
+- A fast fluctuation of the photon quality reads as "mesh" in up to 6 % of the synthetic jobs.
 
 ## Procedure
 
-When Ascella reads available or running: `--check`, `qd_surface.py diff`, `qd_usage` for the seconds left, then `qd_platform.py plan` with `--platform qpu:ascella --max-credits 3.4 --expected-seconds 217 --per-job-credits 1 --admit-status running`, its output
-saved and held by `scripts/ascella_cz_one_job_case.py --admit PLAN`: it refuses a HOM below 85 % and a transmittance at which the shot cap passes 300 s (about 4.6 %; the read of
-2026-12-22 is 4.84 %, 294 s). On the owner's quoted approval, `submit`
-with the same arguments and `collect`. Then `scripts/ascella_cz_one_job_case.py --analyze RUN`.
+1. When Ascella reads available or running: `--check`, `qd_surface.py diff` and `qd_usage` for the seconds left of the month.
+2. `scripts/ascella_cz_one_job_case.py --plan` plans the job read-only and holds the live figures to the gate: HOM 85 % or more, g2 5 % or less, a shot cap within 300 s
+   (transmittance above about 4.6 %; the [read of 2026-12-22](../evidence/quandela/platform-surface-2026-12-22.json) is 4.84 %, 294 s), both source modes connected, and enough
+   eligible events. When the maintenance raised the compiler version and the service leaves out `specs.commands`, the plan refuses the seeds, and the retained catalogue is refreshed first.
+3. On the owner's quoted approval: `--submit APPROVAL`, through the same gate; `qd_platform.py submit` refuses the case without it. Then `qd_platform.py collect` and
+   `--analyze RUN`.

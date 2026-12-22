@@ -8,8 +8,8 @@
    "change": {},
    "readings": {
     "mesh_sets_the_outcomes": "0.000",
-    "no_dependence_seen": "0.982",
-    "undecided": "0.018"
+    "no_dependence_seen": "0.979",
+    "undecided": "0.021"
    }
   },
   {
@@ -18,9 +18,9 @@
     "mesh": "0.0176"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.924",
+    "mesh_sets_the_outcomes": "0.861",
     "no_dependence_seen": "0.000",
-    "undecided": "0.076"
+    "undecided": "0.140"
    }
   },
   {
@@ -41,9 +41,9 @@
     "straight": "0.03"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.959",
+    "mesh_sets_the_outcomes": "0.911",
     "no_dependence_seen": "0.000",
-    "undecided": "0.041"
+    "undecided": "0.089"
    }
   },
   {
@@ -53,9 +53,9 @@
     "time": "0.01"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.942",
+    "mesh_sets_the_outcomes": "0.894",
     "no_dependence_seen": "0.000",
-    "undecided": "0.058"
+    "undecided": "0.106"
    }
   },
   {
@@ -65,8 +65,8 @@
    },
    "readings": {
     "mesh_sets_the_outcomes": "0.004",
-    "no_dependence_seen": "0.011",
-    "undecided": "0.985"
+    "no_dependence_seen": "0.013",
+    "undecided": "0.983"
    }
   },
   {
@@ -75,9 +75,9 @@
     "time": "0.0176"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.025",
+    "mesh_sets_the_outcomes": "0.023",
     "no_dependence_seen": "0.000",
-    "undecided": "0.975"
+    "undecided": "0.977"
    }
   },
   {
@@ -86,9 +86,9 @@
     "time": "0.0294"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.043",
+    "mesh_sets_the_outcomes": "0.030",
     "no_dependence_seen": "0.000",
-    "undecided": "0.957"
+    "undecided": "0.970"
    }
   },
   {
@@ -98,8 +98,8 @@
    },
    "readings": {
     "mesh_sets_the_outcomes": "0.000",
-    "no_dependence_seen": "0.007",
-    "undecided": "0.993"
+    "no_dependence_seen": "0.008",
+    "undecided": "0.992"
    }
   },
   {
@@ -138,9 +138,94 @@
    }
   },
   {
+   "scenario": "four waves of 0.025",
+   "change": {
+    "wave": "0.025",
+    "cycles": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.007",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.993"
+   }
+  },
+  {
+   "scenario": "twelve waves of 0.025",
+   "change": {
+    "wave": "0.025",
+    "cycles": "12"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "one step of 0.05 at a random place",
+   "change": {
+    "step": "0.05"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.001",
+    "undecided": "0.999"
+   }
+  },
+  {
    "scenario": "one iteration moved by 0.15",
    "change": {
-    "spike": "0.15"
+    "spike": "0.15",
+    "spikes": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "two iterations moved by 0.10",
+   "change": {
+    "spike": "0.1",
+    "spikes": "2"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "two iterations moved by 0.15",
+   "change": {
+    "spike": "0.15",
+    "spikes": "2"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "two neighbors moved by 0.15",
+   "change": {
+    "spike": "0.15",
+    "spikes": "2",
+    "neighbors": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "three iterations moved by 0.10",
+   "change": {
+    "spike": "0.1",
+    "spikes": "3"
    },
    "readings": {
     "mesh_sets_the_outcomes": "0.000",
@@ -155,9 +240,9 @@
     "forecast": "1"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.999",
+    "mesh_sets_the_outcomes": "0.994",
     "no_dependence_seen": "0.000",
-    "undecided": "0.002"
+    "undecided": "0.006"
    }
   },
   {
@@ -168,9 +253,9 @@
     "only_interference": "1"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.874",
+    "mesh_sets_the_outcomes": "0.809",
     "no_dependence_seen": "0.000",
-    "undecided": "0.126"
+    "undecided": "0.191"
    }
   },
   {
@@ -179,9 +264,9 @@
     "interference": "0.0285"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.068",
+    "mesh_sets_the_outcomes": "0.055",
     "no_dependence_seen": "0.000",
-    "undecided": "0.932"
+    "undecided": "0.945"
    }
   },
   {
@@ -190,7 +275,7 @@
     "rail": "0.12"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.008",
+    "mesh_sets_the_outcomes": "0.009",
     "no_dependence_seen": "0.002",
     "undecided": "0.990"
    }

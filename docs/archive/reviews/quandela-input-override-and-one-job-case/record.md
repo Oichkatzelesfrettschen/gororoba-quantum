@@ -1,21 +1,27 @@
 # Review record: the input-override result and the one-job Ascella case
 
-Pull request 1375, tier T3 (a provider case and a statistical rule). `opencode` on subq-savant-1.4-free and `agy` on gemini-4-carbon-medium read 5372babfa.
+Pull request 1375, tier T3 (a provider case and a statistical rule). `opencode` on subq-savant-1.4-free and `agy` on gemini-4-carbon-medium read 5372babfa, and `agy` on gemini-4-carbon-medium
+read the resolved head fb9f44dc0.
 
 | # | Finding | Raised by | Verdict | Evidence or fix |
 |---|---|---|---|---|
-| 1 | Anchors in three blocks miss a drift that peaks between them: 0.69 to 0.96 of synthetic jobs read "mesh" without any mesh effect | Carbon | survives | one anchor in every five settings; both waves read 0.000 in power.json |
-| 2 | One bad setting reads as a mesh effect in up to 0.72 of jobs | Carbon | survives | two settings must reject, and the ratio leaves out the largest; 0.000 |
-| 3 | A steady drift that the anchors reject hides a true mesh effect | Carbon | survives | the ratio decides instead of a veto; 0.959 with a steady change of 0.03 |
-| 4 | The power study covers one kind of change | Carbon, Savant | survives | seventeen scenarios, among them photon quality and one rail |
-| 5 | No floor on the HOM at all | Carbon | survives | `--admit` refuses a plan below 85 % or past the time cut, tested on known-bad figures; the comparison over weeks needs the HOM within one point |
+| 1 | Anchors in three blocks miss a drift that peaks between them: 0.69 to 0.96 of synthetic jobs read "mesh" without any mesh effect | Carbon | survives | one anchor in every five settings, at a drawn place (finding 15); all waves read 0.007 or less in power.json |
+| 2 | One bad setting reads as a mesh effect in up to 0.72 of jobs | Carbon | survives | two settings must reject without their most extreme seed (finding 14); 0.000 |
+| 3 | A steady drift that the anchors reject hides a true mesh effect | Carbon | survives | the ratio decides instead of a veto; 0.911 with a steady change of 0.03 |
+| 4 | The power study covers one kind of change | Carbon, Savant | survives | 25 scenarios, among them photon quality and one rail |
+| 5 | No floor on the HOM at all | Carbon | survives | the submission gate refuses a plan below 85 % or past the time cut, tested on known-bad figures (finding 16); the comparison over weeks needs the HOM within one point |
 | 6 | The shot-cap time counts the acquisition twice | Carbon, Savant | survives | formula corrected; 280 s at the new sample count |
-| 7 | A recalibration makes the comparison over weeks void | Savant | narrowed | every seed that ran twice on qpu:ascella returned the identical computed_circuit, up to eleven days apart; no pair spans a maintenance, so the case states both |
+| 7 | A recalibration makes the comparison over weeks void | Savant | narrowed | every circuit that ran twice with the same parameters and seed on qpu:ascella returned the identical computed_circuit, up to twelve days apart; no pair spans a maintenance, so the case states both |
 | 8 | "Naming one input mode works" is wider than the run | Savant, Carbon | survives | limited to the circuit's own mode after a load of another mesh |
 | 9 | The opening of job-00 is no counterexample to the budget rule | Savant, Carbon | survives | stated as conditional; the rule stays open |
 | 10 | 78 settings come from 13 jobs, not 12 | Carbon | survives | recounted; corrected |
 | 11 | "Exact test" describes a Monte Carlo p-value | both | survives | worded as such |
 | 12 | The drift test carries the wrong mesh-variance type | Carbon | survives | typed as anchors |
-| 13 | Four settings alone would cost 123 s | Carbon | boundary | power 0.82 against 0.92 at the smaller spread, and no truth-table score; the month in which the job runs has 600 s |
+| 13 | Four settings alone would cost 123 s | Carbon | boundary | power 0.82 at the smaller spread under the first rule, and no truth-table score; the month in which the job runs has 600 s |
+| 14 | Two bad settings read as a mesh effect in up to 0.59 of jobs, and retained jobs hold such falls | Carbon, second read | survives | the reading takes five of the six seeds, without the most extreme; one to three bad settings read 0.000 |
+| 15 | Anchors on a fixed grid of five miss a drift of the same period | Carbon, second read | survives | places drawn from the ANU record; four and twelve waves read 0.007 and 0.000 |
+| 16 | The admission is a separate step that `submit` does not know, and it misses a disconnected source, g2 and impossible figures | Carbon, second read | survives | the manifest names its submit wrapper, whose gate runs inside `qd_platform.submit`; tests on each defect |
+| 17 | A newer compiler without `specs.commands` makes the plan refuse the seeds | Carbon, second read | boundary | a refusal, not a wrong run; the procedure names the refresh |
+| 18 | The surface read of 2026-12-22 is cited and not retained | Carbon, second read | survives | retained as platform-surface-2026-12-22.json |
 
-Findings: 13. Survives and fixed 11, narrowed 1, boundary 1.
+Findings: 18. Survives and fixed 15, narrowed 1, boundary 2.

@@ -8,6 +8,7 @@ import ascella_cz_ensemble_case as ens
 import ascella_cz_one_job_case as case
 import numpy as np
 import pytest
+import qd_platform
 
 LAW = np.array([0.88, 0.04, 0.04, 0.04])
 
@@ -45,8 +46,8 @@ def test_the_schedule_balances_seeds_and_keeps_the_seeds_of_november() -> None:
         part = [r["setting"] for r in rows if r.get("seed_index") == s + 1]
         if sorted(part) != sorted(r["name"] for r in ens.base_settings()):
             raise AssertionError(f"round {s} does not hold every setting once")
-    if [k for k, r in enumerate(rows) if r["role"] == "anchor"] != list(range(2, 60, 5)):
-        raise AssertionError("the anchors are not in the middle of every five settings")
+    if [k // case.BLOCK for k, r in enumerate(rows) if r["role"] == "anchor"] != list(range(12)):
+        raise AssertionError("a block of five settings does not hold one anchor")
     anchors = {(r["setting"], r["compilation_seed"]) for r in rows if r["role"] == "anchor"}
     if anchors != {(name, row["seed"]) for name, row in case.november().items()}:
         raise AssertionError(anchors)
@@ -54,21 +55,27 @@ def test_the_schedule_balances_seeds_and_keeps_the_seeds_of_november() -> None:
         raise AssertionError("a new seed repeats an anchor's")
 
 
+TWO = [0.0001, 0.0001, *[0.5] * 6]
+
+
 @pytest.mark.parametrize(
-    ("anchors", "ensemble", "ratio", "wanted"),
+    ("anchors", "ensemble", "trimmed", "ratio", "wanted"),
     [
-        ([0.5] * 4, [0.5] * 8, 9.0, "no mesh dependence seen"),
-        ([0.5] * 4, [0.0001, 0.0001, *[0.5] * 6], 2.5, "the serving mesh sets the outcomes"),
-        ([0.0001] * 4, [0.0001, 0.0001, *[0.5] * 6], 2.5, "the serving mesh sets the outcomes"),
-        ([0.5] * 4, [0.0001, 0.0001, *[0.5] * 6], 2.4, "undecided"),
-        ([0.5] * 4, [0.0001, *[0.5] * 7], 9.0, "undecided"),
-        ([0.0001, 0.5, 0.5, 0.5], [0.5] * 8, 0.5, "undecided"),
-        ([0.003] * 4, [0.002] * 8, 9.0, "no mesh dependence seen"),
+        ([0.5] * 4, [0.5] * 8, [0.5] * 8, 9.0, "no mesh dependence seen"),
+        ([0.5] * 4, TWO, TWO, 1.5, "the serving mesh sets the outcomes"),
+        ([0.0001] * 4, TWO, TWO, 1.5, "the serving mesh sets the outcomes"),
+        ([0.5] * 4, TWO, TWO, 1.4, "undecided"),
+        ([0.5] * 4, TWO, [0.5] * 8, 9.0, "undecided"),
+        ([0.5] * 4, TWO, [0.0001, *[0.5] * 7], 9.0, "undecided"),
+        ([0.0001, 0.5, 0.5, 0.5], [0.5] * 8, [0.5] * 8, 0.5, "undecided"),
+        ([0.003] * 4, [0.002] * 8, [0.002] * 8, 9.0, "no mesh dependence seen"),
     ],
 )
-def test_the_reading_of_the_job(anchors: list[float], ensemble: list[float], ratio: float, wanted: str) -> None:
-    drift, mesh = ({str(k): p for k, p in enumerate(values)} for values in (anchors, ensemble))
-    found = case.job_reading(drift, mesh, ratio)
+def test_the_reading_of_the_job(
+    anchors: list[float], ensemble: list[float], trimmed: list[float], ratio: float, wanted: str
+) -> None:
+    drift, mesh, five = ({str(k): p for k, p in enumerate(values)} for values in (anchors, ensemble, trimmed))
+    found = case.job_reading(drift, mesh, five, ratio)
     if found != wanted:
         raise AssertionError(found)
 
@@ -90,12 +97,14 @@ def test_synthetic_runs_read_as_they_were_made(
         raise AssertionError(found)
 
 
-def test_one_bad_iteration_does_not_read_as_a_mesh_effect(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_three_bad_iterations_do_not_read_as_a_mesh_effect(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ens, "MC_TABLES", 5000)
     rows = tallies()
-    rows[0]["eligible"] = [500, 500, 500, 500]
+    bad = {row["setting"]: k for k, row in enumerate(rows) if row["role"] == "ensemble"}
+    for k in list(bad.values())[:3]:
+        rows[k]["eligible"] = [500, 500, 500, 500]
     found = case.summarize(rows, 0, "completed", 88.0)
-    if found["reading"] != "undecided" or found["scatter_ratio"] >= case.SCATTER_RATIO:
+    if found["reading"] != "undecided" or min(found["mesh_p"].values()) > 0.001:
         raise AssertionError(found)
 
 
@@ -122,8 +131,34 @@ def test_the_live_figures_of_a_plan_are_held_to_the_floor_and_the_cut() -> None:
         raise AssertionError("the stored read is refused")
     with pytest.raises(RuntimeError, match="below the floor"):
         case.admit({**perfs, "HOM (%)": 84.9})
+    with pytest.raises(RuntimeError, match="g2"):
+        case.admit({**perfs, "g2 (%)": 35.0})
+    with pytest.raises(RuntimeError, match="figures read"):
+        case.admit({**perfs, "Clock (MHz)": -1.0})
     with pytest.raises(RuntimeError, match="shot cap"):
         case.admit({**perfs, "Transmittance (%)": 4.5})
+
+
+def test_the_gate_reads_the_chip_after_the_plan(monkeypatch: pytest.MonkeyPatch) -> None:
+    perfs = qd_platform.scrub(ens.read_perfs())
+    planned = {"perfs_at_plan": perfs, "perfs_at_estimate": perfs}
+    live = {"perfs": perfs, "specs": {"connected_input_modes": [0, 2, 4]}}
+    monkeypatch.setattr(qd_platform, "get", lambda route: live)
+    case.Gate()(planned)
+    for change in (
+        {"specs": {"connected_input_modes": [2, 4]}},
+        {"perfs": {**perfs, "HOM (%)": 87.0}},
+    ):
+        monkeypatch.setattr(qd_platform, "get", lambda route, change=change: {**live, **change})
+        with pytest.raises(qd_platform.PlatformError):
+            case.Gate()(planned)
+    with pytest.raises(qd_platform.PlatformError, match="moved during the plan"):
+        case.Gate()({**planned, "perfs_at_estimate": {}})
+
+
+def test_the_platform_refuses_the_case_without_its_gate() -> None:
+    with pytest.raises(qd_platform.PlatformError, match="submits only through"):
+        qd_platform.submit(case.CASE, ens.PLATFORM, "a test", 3.4, 217.0, 1.0)
 
 
 def test_incomplete_runs_and_split_anchors_stay_undecided() -> None:

@@ -8,17 +8,17 @@ setting read the change with the mesh, the repeats of an anchor read drift insid
 November read drift on one mesh over weeks.
 
 --build writes cases.json, circuit.json and power.json; --check compares them with a rebuild and binds the request;
---admit PLAN refuses the live figures of a plan below the HOM floor or past the time cut;
---analyze RUN prints the preregistered readings of the collected run. Nothing here contacts the provider: the job goes
-through scripts/qd_platform.py plan, submit and collect on the owner's approval.
+--plan plans the job read-only and holds the live figures to the gate; --submit APPROVAL sends it through the same gate;
+--analyze RUN prints the preregistered readings of the collected run. scripts/qd_platform.py collect retrieves the job.
 
-Usage: "$PYTHON" scripts/ascella_cz_one_job_case.py (--build | --check | --admit PLAN | --analyze RUN)
+Usage: "$PYTHON" scripts/ascella_cz_one_job_case.py (--build | --check | --plan | --submit APPROVAL | --analyze RUN)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections.abc import Mapping, Sequence
 from functools import cache
@@ -45,8 +45,9 @@ DESIGN = "docs/design/ascella-cz-one-job-case.md"
 DRAW = "docs/evidence/anu_qrng/draw-2026-12-22T211139Z.json"
 ITERATIONS = 60
 SEEDS = 6
-# An anchor sits in the middle of every five settings, so a drift that peaks between two of them moves both kinds alike.
-ANCHOR_SLOTS = tuple(range(2, ITERATIONS, 5))
+# One anchor in every five settings, at a drawn place among the five, so a drift with a period of the grid or one that
+# peaks between two anchors moves both kinds alike.
+BLOCK = 5
 REPEATS = 3
 # The truth-table settings that the tomography of 2026-11-09 holds, with the job that ran each.
 ANCHORS = {"in-0+-ZX": "job-00", "in-1+-ZX": "job-01", "in-+0-XZ": "job-00", "in-+1-XZ": "job-01"}
@@ -61,21 +62,24 @@ SCALE = SAMPLES // ens.SAMPLES_PER_ITERATION
 SHOTS = SCALE * ens.JOB_SHOTS["job-00"]
 EXPECTED_SECONDS = 217
 ALPHA = 0.01
-# The mesh reading needs two settings that reject and a scatter of the seeds, without the setting that scatters most, of
-# at least this multiple of the scatter of the anchors. A change from iteration to iteration moves seeds and anchors
-# alike, and one bad iteration moves one setting (power.json).
-SCATTER_RATIO = 2.5
+# The mesh reading takes each setting without its most extreme seed, since retained qpu:ascella jobs hold single
+# iterations that fall by 0.04 to 0.10 on one mesh (review of 2026-12-22). It needs two settings that still reject and a
+# scatter of the seeds, without the setting that scatters most, of at least this multiple of the scatter of the anchors.
+SCATTER_RATIO = 1.5
 # The least stored HOM of a qpu:ascella submission is 86.54 %; below this floor the source carries too little
 # interference.
 HOM_FLOOR = 85.0
+G2_CEILING = 5.0
+SUBMIT_WRAPPER = "scripts/ascella_cz_one_job_case.py --submit"
+STATUSES = ("available", "running")
 NOVEMBER_HOM = 88.42
 # Changes of the correct fraction for the power study. "mesh" and "time" are normal spreads for each seed and for each
 # iteration; 0.0176 and 0.0294 are the stored spreads for one mesh (docs/evidence/quandela/ascella-cz-designs).
-# "straight" is the total of a line over the job, "wave" the amplitude and number of cycles, "spike" one iteration
-# moved. "forecast" starts from 0.77 on the four interference settings and 0.98 on the others in place of one fraction,
-# and "only_interference" keeps the mesh spread to those four. "interference" is an iteration spread on them alone (1.5
-# points of HOM at 0.019 a point, the larger of two estimates), and "rail" the log-normal spread of the target rail's
-# weight.
+# "straight" is the total of a line over the job, "wave" the amplitude and number of cycles, "step" a jump at a random
+# place, "spike" the fall of a number of iterations. "forecast" starts from 0.77 on the four interference settings and
+# 0.98 on the others in place of one fraction, and "only_interference" keeps the mesh spread to those four.
+# "interference" is an iteration spread on them alone (1.5 points of HOM at 0.019 a point, the larger of two
+# estimates), and "rail" the log-normal spread of the target rail's weight.
 SCENARIOS: dict[str, dict[str, float]] = {
     "nothing changes": {},
     "mesh 0.018": {"mesh": 0.0176},
@@ -89,7 +93,14 @@ SCENARIOS: dict[str, dict[str, float]] = {
     "straight change of 0.06": {"straight": 0.06},
     "one wave of 0.03": {"wave": 0.03, "cycles": 1.0},
     "two waves of 0.025": {"wave": 0.025, "cycles": 2.0},
-    "one iteration moved by 0.15": {"spike": 0.15},
+    "four waves of 0.025": {"wave": 0.025, "cycles": 4.0},
+    "twelve waves of 0.025": {"wave": 0.025, "cycles": 12.0},
+    "one step of 0.05 at a random place": {"step": 0.05},
+    "one iteration moved by 0.15": {"spike": 0.15, "spikes": 1.0},
+    "two iterations moved by 0.10": {"spike": 0.10, "spikes": 2.0},
+    "two iterations moved by 0.15": {"spike": 0.15, "spikes": 2.0},
+    "two neighbors moved by 0.15": {"spike": 0.15, "spikes": 2.0, "neighbors": 1.0},
+    "three iterations moved by 0.10": {"spike": 0.10, "spikes": 3.0},
     "mesh 0.018, fractions of the forecast": {"mesh": 0.0176, "forecast": 1.0},
     "mesh 0.029 on the interference settings alone": {"mesh": 0.0294, "forecast": 1.0, "only_interference": 1.0},
     "interference spread 0.029": {"interference": 0.0285},
@@ -148,13 +159,14 @@ def draw_plan() -> dict[str, Any]:
         "order": usable[count : 2 * count],
         "analysis": usable[2 * count],
         "power": usable[2 * count + 1],
+        "places": usable[2 * count + 2 :][: ITERATIONS // BLOCK],
     }
 
 
 @cache
 def schedule() -> tuple[dict[str, Any], ...]:
     """The 60 iterations in request order: six rounds of the eight settings, each round in drawn order with one new seed
-    a setting, and an anchor at every slot of ANCHOR_SLOTS, the four in a rotated order each time."""
+    a setting, and an anchor at a drawn place in every five iterations, the four in a rotated order each time."""
     plan, bases = draw_plan(), {row["name"]: row for row in ens.base_settings()}
     keys = iter(plan["order"])
     ensemble: list[dict[str, Any]] = []
@@ -186,26 +198,43 @@ def schedule() -> tuple[dict[str, Any], ...]:
         for name in names[repeat:] + names[:repeat]
     ]
     waiting, fixed = iter(ensemble), iter(anchors)
-    rows = tuple(next(fixed) if k in ANCHOR_SLOTS else next(waiting) for k in range(ITERATIONS))
-    require(len(ANCHOR_SLOTS) == len(anchors) and next(waiting, None) is None, "the slots do not match the settings")
+    slots = {BLOCK * k + value % BLOCK for k, (_, value) in enumerate(plan["places"])}
+    require(len(slots) == len(anchors), "the slots do not match the anchors")
+    rows = tuple(next(fixed) if k in slots else next(waiting) for k in range(ITERATIONS))
+    require(next(waiting, None) is None, "the slots leave a setting out")
     return rows
 
 
-def job_reading(anchors: Mapping[str, float], ensemble: Mapping[str, float], ratio: float) -> str:
-    """The reading of the job from the p-values of its anchor and mesh tests and the ratio of their scatters."""
-    rejecting = sum(p <= ALPHA / len(ensemble) for p in ensemble.values())
-    if rejecting >= 2 and ratio >= SCATTER_RATIO:
+def job_reading(
+    anchors: Mapping[str, float], ensemble: Mapping[str, float], trimmed: Mapping[str, float], ratio: float
+) -> str:
+    """The reading of the job from the p-values of its anchors, of its settings with and without their most extreme
+    seed, and from the ratio of the scatters."""
+    level = ALPHA / len(ensemble)
+    if sum(p <= level for p in trimmed.values()) >= 2 and ratio >= SCATTER_RATIO:
         return "the serving mesh sets the outcomes"
-    if rejecting == 0 and min(anchors.values()) > ALPHA / len(anchors):
+    if min(ensemble.values()) > level and min(anchors.values()) > ALPHA / len(anchors):
         return "no mesh dependence seen"
     return "undecided"
 
 
+def fewer_seeds(table: np.ndarray) -> np.ndarray:
+    """The Pearson statistics of each (..., R, 4) table without row r, for r = 0 to R - 1 on the first axis."""
+    rows = range(table.shape[-2])
+    return np.array([ens.pearson(np.delete(table, r, axis=-2).astype(float)) for r in rows])
+
+
+def without_extreme_seed(table: np.ndarray) -> np.ndarray:
+    """The least of fewer_seeds. Under one law it is at most the statistic of a table without a row chosen at random, so
+    a test on it errs on the safe side."""
+    return np.asarray(fewer_seeds(table).min(axis=0))
+
+
 def scatter_ratio(seeds: Sequence[np.ndarray], anchors: Sequence[np.ndarray]) -> np.ndarray:
-    """Pearson statistic for each degree of freedom of the seed tables, without the table that scatters most, over that
-    of the anchor tables or 1, the value of pure counting, whichever is larger."""
-    found = np.array([ens.pearson(table.astype(float)) for table in seeds])
-    freedom = 3 * (seeds[0].shape[-2] - 1) * (len(seeds) - 1)
+    """Statistic for each degree of freedom of the seed tables, each without its most extreme seed and all without the
+    setting that scatters most, over that of the anchor tables or 1, the value of pure counting, whichever is larger."""
+    found = np.array([without_extreme_seed(table) for table in seeds])
+    freedom = 3 * (seeds[0].shape[-2] - 2) * (len(seeds) - 1)
     drift = np.sum([ens.pearson(table.astype(float)) for table in anchors], axis=0)
     drift = drift / (3 * (anchors[0].shape[-2] - 1) * len(anchors))
     return np.asarray((found.sum(axis=0) - found.max(axis=0)) / freedom / np.maximum(1.0, drift))
@@ -233,11 +262,12 @@ def preregistered() -> dict[str, Any]:
         },
         "mesh": {
             "mesh_variance": seeds,
-            "rule": f"homogeneity over the six seeds of each setting at {ALPHA} / {len(ens.base_settings())}",
+            "rule": "homogeneity over the six seeds of each setting, and over five of them without the one whose "
+            f"removal lowers the statistic most, at {ALPHA} / {len(ens.base_settings())}",
         },
         "ratio": {
             "mesh_variance": seeds,
-            "rule": "Pearson statistic for each degree of freedom of the seeds, without the setting that "
+            "rule": "Pearson statistic for each degree of freedom of the five-seed tables, without the setting that "
             "scatters most, over the larger of 1 and the same figure of the anchors",
         },
         "weeks": {
@@ -247,9 +277,9 @@ def preregistered() -> dict[str, Any]:
             f"point of its HOM, {NOVEMBER_HOM} %",
         },
         "readings": {
-            "the serving mesh sets the outcomes": f"at least two settings reject and the ratio is "
+            "the serving mesh sets the outcomes": f"at least two settings reject on five seeds and the ratio is "
             f"{SCATTER_RATIO:g} or more",
-            "no mesh dependence seen": "no setting and no anchor rejects",
+            "no mesh dependence seen": "no setting rejects on six seeds and no anchor rejects",
             "undecided": "any other pattern, an anchor that returns more than one mesh, a job that does not "
             f"complete, or an iteration with fewer than {ens.MIN_ELIGIBLE} eligible events",
         },
@@ -280,11 +310,17 @@ def power_item(item: tuple[Mapping[str, float], np.random.SeedSequence]) -> dict
     moved = seeded & interferes if change.get("only_interference") else seeded
     correct += generator.normal(0, change.get("mesh", 0.0), size) * moved
     correct += generator.normal(0, change.get("interference", 0.0), size) * interferes
-    correct[np.arange(POWER_DATASETS), generator.integers(ITERATIONS, size=POWER_DATASETS)] -= change.get("spike", 0.0)
+    after = np.arange(ITERATIONS) >= generator.integers(1, ITERATIONS, size=(POWER_DATASETS, 1))
+    correct -= change.get("step", 0.0) * after
+    spikes = int(change.get("spikes", 0))
+    places = np.argsort(generator.random(size), axis=1)[:, :spikes]
+    if change.get("neighbors"):
+        places = np.minimum(places[:, :1], ITERATIONS - spikes) + np.arange(spikes)
+    correct[np.arange(POWER_DATASETS)[:, None], places] -= change.get("spike", 0.0)
     correct = np.clip(correct, 0.0, 1.0)
     laws = np.stack([correct, *[(1 - correct) / 3] * 3], axis=-1)
-    places = {name: ens.correct_outcome(row) for name, row in ((r["setting"], r) for r in rows)}
-    laws = np.stack([np.roll(laws[:, k], places[row["setting"]], axis=-1) for k, row in enumerate(rows)], axis=1)
+    right = {name: ens.correct_outcome(row) for name, row in ((r["setting"], r) for r in rows)}
+    laws = np.stack([np.roll(laws[:, k], right[row["setting"]], axis=-1) for k, row in enumerate(rows)], axis=1)
     laws[..., 1::2] *= np.exp(generator.normal(0, change.get("rail", 0.0), size))[..., None]
     laws /= laws.sum(axis=-1, keepdims=True)
     events = [round(SCALE * forecast[row["setting"]]["eligible_events_per_iteration"]) for row in rows]
@@ -299,7 +335,9 @@ def power_item(item: tuple[Mapping[str, float], np.random.SeedSequence]) -> dict
         )
         for role, ts in tables.items()
     }
-    mesh = (rejects["ensemble"] >= 2) & (scatter_ratio(tables["ensemble"], tables["anchor"]) >= SCATTER_RATIO)
+    level = chi2.isf(ALPHA / len(tables["ensemble"]), 3 * (SEEDS - 2))
+    trimmed = np.sum([without_extreme_seed(t) > level for t in tables["ensemble"]], axis=0)
+    mesh = (trimmed >= 2) & (scatter_ratio(tables["ensemble"], tables["anchor"]) >= SCATTER_RATIO)
     none = (rejects["ensemble"] == 0) & (rejects["anchor"] == 0)
     return {
         "mesh_sets_the_outcomes": f"{np.mean(mesh):.3f}",
@@ -364,9 +402,11 @@ def documents() -> dict[str, bytes]:
             "indices": [s["draw_index"] for s in settings if s["role"] == "ensemble"],
             "order_key_indices": [index for index, _ in draw_plan()["order"]],
             "rule": "nonzero draw values in index order, repeats and anchor seeds skipped: 6 seeds a setting in "
-            "setting order, 48 order keys, the analysis seed, the power seed; an anchor keeps its seed of 2026-11-09",
+            "setting order, 48 order keys, the analysis seed, the power seed, 12 places of the anchors (modulo 5); an "
+            "anchor keeps its seed of 2026-11-09",
         },
         "billing": billing_rule_v2.RULE,
+        "submit_wrapper": SUBMIT_WRAPPER,
         "preregistered": preregistered(),
     }
     return {
@@ -399,13 +439,42 @@ def worst_seconds(transmittance: float, clock_mhz: float) -> float:
 
 
 def admit(perfs: Mapping[str, Any]) -> str:
-    """Refuse the live figures of a plan below the HOM floor or at a transmittance whose shot cap passes the cut."""
+    """Refuse live figures outside the case: a weak source, or a rate at which the shot cap passes the cut."""
     figures = tomo.perf_figures(dict(perfs))
-    hom, transmittance = 100 * figures["hom"], figures["transmittance"]
+    require(all(math.isfinite(v) and v >= 0 for v in figures.values()), f"the live figures read {figures}")
+    require(0 < figures["transmittance"] < 1 and figures["clock_mhz"] > 0, f"the live figures read {figures}")
+    hom, g2, transmittance = 100 * figures["hom"], 100 * figures["g2"], figures["transmittance"]
     require(hom >= HOM_FLOOR, f"the HOM reads {hom:.2f} %, below the floor of {HOM_FLOOR:g} %")
+    require(g2 <= G2_CEILING, f"the g2 reads {g2:.2f} %, above {G2_CEILING:g} %")
     worst = worst_seconds(transmittance, figures["clock_mhz"])
     require(worst <= ens.MAX_DURATION, f"the shot cap takes {worst:.0f} s at a transmittance of {transmittance:.2%}")
-    return f"admitted: HOM {hom:.2f} %, {worst:.0f} s at the shot cap"
+    return f"admitted: HOM {hom:.2f} %, g2 {g2:.2f} %, {worst:.0f} s at the shot cap"
+
+
+class Gate:
+    """The verify step of qd_platform.submit, run on the plan whose body it posts. The live read after the plan must
+    hold the same figures, connect both source modes and forecast enough eligible events (ens.live_accuracy)."""
+
+    submit_wrapper = SUBMIT_WRAPPER
+
+    def __call__(self, planned: dict[str, Any]) -> None:
+        try:
+            require(planned["perfs_at_estimate"] == planned["perfs_at_plan"], "the figures moved during the plan")
+            print(admit(planned["perfs_at_plan"]))
+            ens.live_accuracy("job-00", planned, qd_platform.get(qd_platform.platform_route(ens.PLATFORM)))
+        except (RuntimeError, KeyError, TypeError, ValueError) as error:
+            raise qd_platform.PlatformError(str(error)) from None
+
+
+def send(approval: str | None) -> None:
+    """Plan the job and hold it to the gate; with the owner's approval, submit it through the same gate."""
+    ceiling = json.loads((CASE / "cases.json").read_text(encoding="utf-8"))["max_credits"]
+    terms = (ceiling, float(EXPECTED_SECONDS), ens.PER_JOB_CREDITS, STATUSES[1:])
+    if approval is None:
+        Gate()(qd_platform.plan(CASE, ens.PLATFORM, *terms))
+        return
+    require(bool(approval.strip()), "--submit takes the owner's approval, quoted")
+    print(qd_platform.submit(CASE, ens.PLATFORM, approval, *terms, verify=Gate())["job_id"])
 
 
 def summarize(
@@ -427,16 +496,20 @@ def summarize(
         for row in ens.base_settings()
     }
     tables = [np.array([t["eligible"] for t in m]) for m in (*groups.values(), *seeds.values())]
+    seed_tables = tables[len(groups) :]
     tables += [
         np.array([np.sum([t["eligible"] for t in m], axis=0), november()[name]["eligible"]])
         for name, m in groups.items()
     ]
+    tables += [np.delete(table, int(fewer_seeds(table).argmin()), axis=0) for table in seed_tables]
     streams = np.random.SeedSequence(draw_plan()["analysis"][1]).spawn(len(tables))
     items = [(table, np.random.default_rng(s)) for table, s in zip(tables, streams, strict=True)]
     p = [r["p"] for r in ordered_map(ens.homogeneity_item, items, min_items=1)]
     drift = dict(zip(groups, p, strict=False))
     mesh = dict(zip(seeds, p[len(groups) :], strict=False))
-    weeks = dict(zip(groups, p[len(groups) + len(seeds) :], strict=True))
+    weeks = dict(zip(groups, p[len(groups) + len(seeds) :], strict=False))
+    trimmed = dict(zip(seeds, p[2 * len(groups) + len(seeds) :], strict=True))
+    ratio = float(scatter_ratio(seed_tables, tables[: len(groups)]))
     scores = {}
     for table, inputs in ens.TABLES.items():
         values = []
@@ -446,12 +519,12 @@ def summarize(
             arrays = ens.tally_arrays(members)
             values.append(ens.table_scores(correct, arrays["eligible"].sum(axis=1), arrays["shots"])[0])
         scores[table] = ens.mean_interval(values)
-    ratio = float(scatter_ratio(tables[len(groups) : len(groups) + len(seeds)], tables[: len(groups)]))
     return {
-        "reading": job_reading(drift, mesh, ratio),
+        "reading": job_reading(drift, mesh, trimmed, ratio),
         "scatter_ratio": ratio,
         "drift_p": drift,
         "mesh_p": mesh,
+        "mesh_p_without_the_most_extreme_seed": trimmed,
         "weeks": {
             name: {"p": weeks[name], "reading": month_reading(name, meshes[name], weeks[name], hom)} for name in weeks
         },
@@ -475,17 +548,15 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build", action="store_true")
     mode.add_argument("--check", action="store_true")
-    mode.add_argument("--admit", type=Path, metavar="PLAN", help="hold the saved output of qd_platform.py plan")
+    mode.add_argument("--plan", action="store_true", help="plan the job read-only and hold it to the gate")
+    mode.add_argument("--submit", metavar="APPROVAL", help="send the job on the owner's quoted approval")
     mode.add_argument("--analyze", type=Path, metavar="RUN")
     args = parser.parse_args()
     if args.analyze:
         print(json.dumps(analyze(args.analyze), indent=1))
         return
-    if args.admit:
-        plan = json.loads(args.admit.read_text(encoding="utf-8"))
-        wanted = qd_platform.sha256_bytes((CASE / "cases.json").read_bytes())
-        require(plan["cases_sha256"] == wanted, "the plan is of another case")
-        print(admit(plan["perfs_at_plan"]))
+    if args.plan or args.submit is not None:
+        send(args.submit)
         return
     if args.build:
         CASE.mkdir(parents=True, exist_ok=True)
