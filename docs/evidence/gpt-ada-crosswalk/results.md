@@ -5,7 +5,7 @@ Each section answers one prediction of [predictions.md](predictions.md) (commit 
 a later commit replaced a work-ledger row identifier in predictions.md with its description and changed nothing else.
 The exact checks are `scripts/gpt_ada_crosswalk_checks.py`, whose test `tests/scripts/test_gpt_ada_crosswalk_checks.py`
 asserts the table below through level 7; the numerical search of P7 is `scripts/gpt_ada_general_subspace_search.py`,
-with its test on the sedenions. Runs: 2026-12-21 UTC on the compute workstation (Python 3.13.18, sympy 1.14.0,
+with its test on the sedenions. Runs, unless a section dates its own: 2026-12-21 UTC on the compute workstation (Python 3.13.18, sympy 1.14.0,
 numpy 2.5.5, scipy 1.18.1, OMP and OpenBLAS threads 1); the exact script to level 7 takes about 2 s.
 
 ## P1. Norm-multiplicative basis spans: confirmed
@@ -117,25 +117,27 @@ against the reference 7.018805036716e-35), the platform and rounding effect the 
 `check_root_traces.py` reports all 36 entries agree; `lake build CheckBundle WallLevelChecks` exits 0 (3891 jobs);
 the four `lake env lean` runs exit 0 and print 13 axiom reports, each [propext, Classical.choice, Quot.sound].
 Deviation from a warning-free build: the build prints Mathlib linter warnings in the authors' modules (unused simp
-arguments, an unnecessary `<;>`), none an error and none a `sorry`.
+arguments and tactics, an unnecessary `<;>`) and two deprecations, none an error and none a `sorry`.
 
 Coefficients (2026-12-22, prediction 3 of the same record: A C / B^2 inside the window, fit residual at most 1e-6).
 The paper's eqs. (minimum-rhoscaling) and (minimum-abccoefficients) write the three-term ansatz in the seven lengths.
-ds-frontier's `check_minimum.py` energy, sampled at 49 points |log rho| <= 0.12 on the ray through its fitted minimum
-(winding cutoff 3800, 943986 representatives, numpy 2.5.4, scipy 1.18.1), gives:
+`ds_frontier_ray_fit.py` samples ds-frontier's `check_minimum.py` energy at 49 points |log rho| <= 0.12 on the ray
+through its fitted minimum (winding cutoff 3800, 943986 representatives, the pinned environment of the replay):
 
 | shears on the ray | A C / B^2 | fraction of the window above 1/4 | largest fit residual over V |
 |---|---|---|---|
 | zero, as in the paper's eq. (minimum-abc) | 0.2510760 | 0.207 | 7e-13 |
-| held at the minimum's values | 0.2507312 | 0.140 | 4.1e-8 |
+| held at the minimum's values | 0.25073 | 0.140 | 4.1e-8 |
 
-Both ratios lie inside (1/4, 49/192), so prediction 3 holds. The residual of the second row is the
-cross term of flux r_2 with the shear product d_w d_y, which scales as rho^(-39/2), outside the three exponents: a fourth
-basis function of that power lowers the residual to 9e-13 with coefficient -2.4435e-7, against -2.4437e-7 computed
-from the lengths and shears (cutoff 2200); the r_1 term, 1.6e-11, is negligible. The zero-shear coefficients evaluated
-from the paper's formulas agree with the fitted ones to 1e-14. At zero shear the positive terms
-exceed the remaining energy by (A + C)/(A - B + C) = 456. At fixed lengths the ratio grows as g_eff^2, so the window
-spans g_eff from 79794 to 80621 around the paper's 79966; this range ignores the readjustment of the lengths.
+Both ratios lie inside (1/4, 49/192), so prediction 3 holds. The residual of the second row is the cross term of flux
+r_2 with the shears. The energy density holds (r_2 + l_B d_w d_y)^2/4 with dimensionless shears that stay fixed on the
+ray, r_2 = q n_2/(YUWZ) ~ rho^(-11/2) and l_B = 8q/(UVFZ) ~ rho^-4, so with the Weyl factor rho^-10 the cross term
+scales as rho^(-39/2), outside the three exponents. A fourth basis function of that power lowers the residual to 1e-12
+with coefficient -2.4436e-7, against -2.4437e-7 computed from the lengths and shears; the r_1 term, 1.6e-11, is
+negligible. At zero shears the fitted coefficients agree with the paper's formulas at the same cutoff to 1e-14, and the
+positive terms exceed the remaining energy by (A + C)/(A - B + C) = 456. At fixed lengths and zero shears the ratio
+grows as g_eff^2, so the window holds the integers g_eff from 79795 to 80621 around the paper's 79966; this range
+ignores the readjustment of the lengths.
 `dst_ratio_at_printed_minimum` recomputes the first row from the paper's printed six-digit lengths with its own winding
 sum (cutoff 2200): 0.25108, radial minimum at rho = 1.0020; its test rejects g_eff = 79700 and 80700.
 
@@ -172,8 +174,9 @@ read. The counting scripts stay with the private export, so the counts are a rec
 
 Extension (exploratory, 2026-12-21, no prediction recorded before it ran): the rest of the export. The 42 Codex task
 files hold 6 hits, all identifiers (a `Genesis.FoldMerge` module name) or uses in passing. The library list holds 26
-hits, all names of uploaded files. The non-current branches hold 1,673 hits in 135 conversations, 10 of them outside the
-first sample (10 of the 135 conversations); 800 of the hits repeat text of the sampled current branch. Each of the 46,010 hits of the HTML rendering
+hits, all names of uploaded files; the shared, group, sectioned and feedback lists hold none. The non-current branches
+hold 1,673 hits in 135 conversations, 10 of those conversations outside the first sample; 800 of the hits repeat text of
+the sampled current branch. Each of the 46,010 hits of the HTML rendering
 decodes, in at least one of two passes, to a JSON string that the conversation files hold. The decoding takes two passes with different chunk overlaps:
 11 fold-merge hits stay undecoded in the first and 7 surreal hits in the second, and each hit decodes in one of them.
 The new claim classes, five rows in the crosswalk note, follow the P6 content

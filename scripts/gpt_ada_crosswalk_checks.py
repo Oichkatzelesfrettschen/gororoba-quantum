@@ -315,8 +315,9 @@ def winding_sum(u: float, v: float, f: float, w: float, z: float, cutoff: float)
 
 def dst_ratio_at_printed_minimum(g_eff: float = 79966.0, cutoff: float = 2200.0) -> dict[str, str]:
     """A C / B^2 of arXiv 2612.30255 eq. (minimum-abccoefficients) at the lengths of eq. (minimum-numericalpoint), in
-    11-dimensional Planck units with N = 4, n_1 = n_2 = 2/3, zero shears and b = 0; the common factor exp(-sigma)
-    cancels in the ratio and in the radius of the minimum."""
+    11-dimensional Planck units with N = 4, n_1 = n_2 = 2/3, zero shears and b = 0. The powers rho^-18, rho^-21 and
+    rho^-24 already hold the rho^-10 of the Weyl factor; its value at the base lengths multiplies A, B and C alike, so
+    the ratio and the root below do not need it."""
     x, y, u, v, f, w, z = 1.68236e6, 8276.37, 185.307, 122.617, 1243.52, 93.2368, 196.492
     q, n_1, n_2 = (2 * np.pi) ** 3, 2 / 3, 2 / 3
     kappa_squared = (2 * np.pi) ** 8 / 2

@@ -55,7 +55,7 @@ positive minimum at one ratio recurs at every ratio (witness: p, q, r = 1, 3, 4 
 9/200, positive local minimum near rho = 7.29) [E]. The narrowness is structural: an exponent gap
 small against the exponents puts q^2/(p r) close to 1. The paper reports Lambda/M_4^2 of about 7e-35 at its flux choice
 (N = 4, g_eff = 79966) [P], and ds-frontier's `reproduce.py` replays V/M_4^4 = 7.0188e-35 there on x86_64 [N]
-(results, P3). At that minimum A C / B^2 is 0.25108 with the shears set to zero and 0.25073 with the shears held at
+(results, P3); the two numbers name one quantity, since Lambda = V/M_4^2. At that minimum A C / B^2 is 0.25108 with the shears set to zero and 0.25073 with the shears held at
 their minimum values [N], 21 and 14 percent of the way from the zero-energy end of the window to its upper end; the
 positive terms cancel against the negative one to one part in 456 at zero shear.
 
