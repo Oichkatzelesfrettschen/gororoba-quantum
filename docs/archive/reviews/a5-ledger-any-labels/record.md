@@ -208,4 +208,5 @@ no shell.
 | 6 | A5-040, A5-044 and A5-052 take the label of their successors, whose field their own text does not name | Savant | Boundary: the rule for superseded rows says so, and the three rows are superseded |
 | 7 | A5-235 reads `both` while its basis measures h_3 >= 551 at 32029 alone | Savant | Fixed: the verdict row cites A5-140, h_3 = 600 at 32009, above the bound 167 |
 
-Findings: 7. Fixed 5, refuted 1, boundary 1.
+Findings: 7. Fixed 5, refuted 1, boundary 1. The Advisor, last among the local readers, found nothing that changes a
+label.
