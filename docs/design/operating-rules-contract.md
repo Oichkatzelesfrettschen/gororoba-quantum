@@ -82,7 +82,7 @@ The Codex review proposed a classification of each gate by what it protects, one
 `immutable-binding` (a bound path), `supported-runtime` (an advertised environment), `ledger-sentinel` (a read the
 tracer cannot see) or `exploratory`, with a schedule per class. The tracer and the schedule are gone, and moving
 every gate out of the pull-request run to the on-demand `ci/gates.json` replaces the classification. The review also names the control-plane
-load the loop adds: `scripts/codex_review_wait.sh` polls status, mergeability and check runs every 90 s
+load the loop adds: `workspace/codex_review_wait.sh` (gororoba-infrastructure) polls status, mergeability and check runs every 90 s
 although branch protection already decides admission, so the waiter needs only the review signal.
 
 ## The minimal operating contract
@@ -203,8 +203,8 @@ the private gororoba-documents-private repository.
 Shared history. Branch, pull request, merge commit (merge_method=merge). Retarget a stacked PR to main
 before deleting its base. Codex is the only hosted reviewer: one @Codex review per head, a second only
 when the operator review changed code; reply Fixed in <commit>, Refuted: <source line> or Boundary:
-<limit, issue>, then scripts/resolve_answered_threads.sh. The four pr.yml checks admit a merge; no
-local gate run precedes a push. Procedure: docs/runbooks/codex-review-loop.md.
+<limit, issue>, then workspace/resolve_answered_threads.sh in gororoba-infrastructure. The four pr.yml
+checks admit a merge; no local gate run precedes a push. Procedure: docs/runbooks/codex-review-loop.md.
 
 Claims. A mock or --native-dry-run timing never enters a claim or a measured figure. Every new seed
 comes from a registered QRNG draw through qrng_seeds.add_seed_argument or a ledger row; a seed that

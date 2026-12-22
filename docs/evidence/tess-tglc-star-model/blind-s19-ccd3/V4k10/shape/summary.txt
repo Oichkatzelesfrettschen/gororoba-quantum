@@ -1,0 +1,7 @@
+tracks: injection 256 (recovered 248), null 64
+null: 63 finite sigma, null-like (sigma > 0.69) 0.905
+recovered injection: 248 finite sigma, null-like (sigma > 0.69) 0.331
+median epsf_amplitude per unit factor at 33 au: 2.19028e-06 (64 copies)
+median epsf_amplitude per unit factor at 80 au: 1.84866e-06 (64 copies)
+ratio 80 au over 33 au: 0.8440
+candidate 1,5 (478, 1462) 85.594 au: sigma 1.2611, epsf_chi2 3.690, offset 0.621

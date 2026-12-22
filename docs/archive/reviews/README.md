@@ -11,6 +11,17 @@ repository-relative; a branch name stands for its worktree.
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
+| [Self-exclusion and Walsh diagnostic](tno2-dyadic-calibration/record.md) | Pixel predicate, Walsh scope, CD law statuses |
+| [GLS-Walsh photometry and dyadic detector](tno2-gls-walsh-optimizer/record.md) | GLS fit, unit-free guard, 2010 WD81 scores |
+| [GLS background-window ablation](gls-window-ablation/record.md) | 3.0 day lags, gap-edge variance |
+| [v17 blocked residual echelon](v17-blocked-residual-echelon/record.md) | Exact float64 budget, row-space equality and the modular-GEMM benchmark |
+| [cd_scaling bentness citation](cd-scaling-bentness-citation/record.md) | Lean proof of the sign-table Walsh square law |
+| [cd_level_folds mod-p split fold](cd-levels-split-fold/README.md) | Three-case nullity over F_p at levels 0 to 3, its tests and repairs |
+| [cd_level_folds checked modulus](cd-levels-checked-modulus/README.md) | OddPrime: the primality test once per field |
+| [stiefel_pfaffian_identity twelve-base bound](stiefel-miller-rabin-bound/README.md) | Miller-Rabin docstring bound and the refuted pseudoprime finding |
+| [Codex review shared scripts](codex-review-shared-scripts/record.md) | The guide and runbooks run the scripts of gororoba-infrastructure |
+| [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
+| [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
 | [Remote-crop ePSF templates](remote-epsf-template/record.md) | Bracketing crops, the field gate, binned injection reference and density bias |
 | [ED138 registration](tess-calibration/record.md) | Five catalog ceilings and the support tests |
 | [Gram phase pairs](gram-phase-pairs/record.md) | Selector symmetry, hidden phase and equal-cost replay |
@@ -45,6 +56,11 @@ repository-relative; a branch name stands for its worktree.
 | [review-checks-closure-bindings/reconciliation.md](review-checks-closure-bindings/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the review_checks.py lint repair of the twist-form record (PR 1188, #1122): closure bindings, strict zips, rerun equal but for seconds |
 | [seed-scan-agents-rule/reconciliation.md](seed-scan-agents-rule/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the ci/AGENTS.md seed-scan rule and fail-closed rebinding in every scope (PR 1183, #1115) |
 | [xdist-group-node-id/reconciliation.md](xdist-group-node-id/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on carrying xdist_group names into pytest 9.2 node IDs (PR 1184, #1011): the re-parse bracket boundary |
+| [s19-cross-sector/reconciliation.md](s19-cross-sector/reconciliation.md) | agy Neon low and opencode Muse on the stage 3 candidate's sector 59 and 73 test and the fast-mover preparation (PRs 1323, 1324): unreachable p73 floor, duplicate member, forward-tail excess |
+| [s19-ccd3-variants/reconciliation.md](s19-ccd3-variants/reconciliation.md) | agy Neon low and opencode Muse on the CCD 3 background-variant results (PR 1325): V-3 mechanism narrowed to the V4 family, V-5 counts, the shape probe's row check |
+| [search-limits-inventory/reconciliation.md](search-limits-inventory/reconciliation.md) | agy Neon low and a free opencode reader on the TESS search limits inventory and its known-body census (PR 1337) |
+| [s19-cross-neighbour-partner/reconciliation.md](s19-cross-neighbour-partner/reconciliation.md) | agy Neon low and the NVIDIA route on the cross-sector neighbor rule (PR 1331): self-partner guard, cutout distance range, measurement provenance |
+| [s19-ccd3-candidate-vetting/reconciliation.md](s19-ccd3-candidate-vetting/reconciliation.md) | agy Neon low on the in-sector vetting of the CCD 3 core 5,7 peak (PR 1332): retained per-bin and crossing tables, comet query, the null-scale check |
 | [seed-provenance-range-loops/reconciliation.md](seed-provenance-range-loops/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, the Advisor twice and hosted Codex on the seed scan for range loops, comprehensions and maps (PR 1176, #1115): single-binding constants, fail-closed rebound bounds, zip truncation, constant-row checks |
 | [evidence-lint-contracts/reconciliation.md](evidence-lint-contracts/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the standalone campaign contract and the evidence lint scope (PR 1182, #1122): the historical closure-window snapshot digest, review_checks.py left open |
 | [Continuation windings](cataldo-continuation-windings/README.md) | Lower-edge sampling, retained bracket integrity and phase checks |
@@ -89,7 +105,7 @@ repository-relative; a branch name stands for its worktree.
 | [iso-induced-slice-map/README.md](iso-induced-slice-map/README.md) | codex, grok and agy Neon on the Iso induced slice map (PR 1102, A5-727): the verify hardening and the header conventions |
 | [a5-242-redesign/README.md](a5-242-redesign/README.md) | Five red-teamers (agy Neon high, grok 4.7 xhigh, codex daybreak-blue, opencode glm-5.3 and deepseek) on the A5-242 next step (pool row QPU-80): the rerun refuted for power; a post hoc bit-4 gap near -0.13 to -0.16 on two 149-CZ compiles that the matched decoupled-and-twirled kingston arm does not show (arms confounded by seed, schedule and twirl density); the candidate direct designs; and a consolidated antipattern table |
 | [gram-moment-kingston-claim/README.md](gram-moment-kingston-claim/README.md) | codex and grok on the ibm_kingston Gram-moment claim (PR 1117): the preregistered aggregates, the shot-pooled estimand, the producer commit and the void-band wording |
-| [a5-669-garnet-replication/README.md](a5-669-garnet-replication/README.md) | codex and grok on the IQM Garnet replication of A5-669 (PR 1112): layouts re-chosen on the new set, the s124 threshold stated but not digest-bound, the star centre, and the host-dependent byte check |
+| [a5-669-garnet-replication/README.md](a5-669-garnet-replication/README.md) | codex and grok on the IQM Garnet replication of A5-669 (PR 1112): layouts re-chosen on the new set, the s124 threshold stated but not digest-bound, the star center, and the host-dependent byte check |
 | [a5-successor-routing/README.md](a5-successor-routing/README.md) | agy Neon red team and the Advisor on routing the A_5 scalar-mutation successor case to Heron r2: routing refuted, tile ranking of the three backends, the case routed to IQM Garnet (owner, 2026-11-30) |
 | [a5-w8-special-fiber-subloci/README.md](a5-w8-special-fiber-subloci/README.md) | Hosted Codex review on the W8 special-fiber sub-loci certificate and H_03 minimal mutation test (PR 1090): synthetic in-memory fixtures for workflow tests and the full-grid fixed normalization C_grid = 20 beside the \|t\| <= 2 campaign normalization C = 10 |
 | [a5-evidence-real-checkout-paths/review-record.md](a5-evidence-real-checkout-paths/review-record.md) | Advisor, hosted Codex and an opencode red team on the a5 kernel generator and rank-locus probes re-pointed at the workspace checkout (PR 1061): the lint scope, the probe import path, the missed make_kernel.py, the restored vb manifest and the arc scripts moved to PR 1064 |
@@ -258,6 +274,7 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-outer-potential-exact/README.md](cataldo-outer-potential-exact/README.md) | Local pair and Advisor on the exact outer potential and the Olver-Langer tail bound: exact-rational domain endpoints, upward rounding of published bounds, a left-edge split that tiles the exact rectangle, run 5; Robin-start and Whittaker records folded in; three local rounds and the Advisor |
 | [cataldo-threshold-wronskian/record.md](cataldo-threshold-wronskian/record.md) | codex gpt-6.2-sol high and agy Neon high, an agy Neon medium confirmation, then the Advisor, on the zero-energy Wronskian enclosure of the neutral stiffness C* (PR 1225): outward tails and records, real exclusion on [16/5, 10], real-side continuity |
 | [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
+| [wheel-elimination-kinds/README.md](wheel-elimination-kinds/README.md) | agy Neon low and opencode subq-savant-1.4-free (T2 pair), then the grok session counsel, on the elimination kind theorem of `wheel_algebra.solve`: the leading-minor dichotomy, the positive semidefinite split on the first zero pivot, and the exact-rational boundary |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
 [model provenance](tuna-projector-campaign-review.json) separate QX conformance, bounded hardware qualification and causal successors.
@@ -434,3 +451,14 @@ The [Riccati outer-tail review](cataldo-outer-tail-riccati/record.md) (pull requ
 The [engineering budget record review](cataldo-engineering-budget-record/README.md) (pull request 1235) records the standing pair at high, the Advisor and one hosted Codex round on the exact record of the omega = 3 engineering budget: every written form tied to its definition, the general-omega domains solved for omega, F(3) and A(3) certified by their antiderivatives.
 
 The [omega-factor review](cataldo-engineering-budget-omega-factors/README.md) (pull request 1239) records the standing pair at high and a second adversarial pass on the repair of the proper-volume and affine factors at general omega: one antiderivative serving the certificate and the closed form of F, the exponent of A tied to the lapse for symbolic omega, the product floor 1/2 + 1/(2 omega), and a float integral of the source metric at seven omega; a third pass covers the growth-times record of the two omega = 3 closures: one real growing eigenvalue per spectrum, an integer rounding rule and the plan receipts.
+
+The [v17 N=16 acceptance review](v17-n16-acceptance/record.md) (pull request 1318) records agy and the free opencode reader on the N=16 acceptance of the v17 closure, whose predictions held: the same ranks as v14 at 0.35 of the predicted closure time.
+
+The [Kaggle T4 modgemm review](kaggle-modgemm-t4/record.md) (pull request 1319) records agy and the Advisor on the driver and case before the push, and agy with the free opencode reader on the outcome: six fixed pre-run findings, one refuted, and no outcome finding against the exact mod-p GEMM backends on the T4.
+
+The [floor-edge audit review](floor-edge-audit/reconciliation.md) (pull request 1338) records agy and the free opencode reader on the forward-minus-reversed peak counts at the 30 au floor: both confirmed the record's order and the recomputed counts, and agy's five findings (variant power, the reversed-maximum offset, peak clustering and two truncation-counter defects that change no count) are resolved in the results and the script.
+| [gpt-ada-archive-extension/record.md](gpt-ada-archive-extension/record.md) | agy Neon low and opencode Savant in two passes, then the Advisor, on the archive audit extension, the ds-frontier replay and the three-term ratio of the GPT-Ada crosswalk (PR 1339) |
+
+The [batched GPU reduce review](gpu-batched-reduce/record.md) (pull request 1329) records the review of `GpuBatchedEchelon` and `fiber_rank_v18.py`, whose ranks equal v17 at N = 12 and N = 16.
+
+The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull request 1343) records agy and the free opencode reader on the digit and accumulator bounds that `modular_echelon_gpu.py` states, each checked against the Lean source it cites.
