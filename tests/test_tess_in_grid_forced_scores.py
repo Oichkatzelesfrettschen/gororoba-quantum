@@ -182,6 +182,37 @@ class Windows(unittest.TestCase):
         self.assertTrue(allowed[50, 5])
         self.assertTrue(allowed[10, 0])
 
+    def test_anchor_is_the_horizons_pixel(self) -> None:
+        # The census (column, row) sets the core and the core-local pixel; t0_core, the two-body pixel 3 px away,
+        # does not.
+        size = fs._ccd().CORE
+        info = {"c0": 100, "r0": 200}
+        body = {"column": 100 + 2 * size + 10.4, "row": 200 + size + size - 0.4, "t0_core": (13.4, size + 2.6)}
+        self.assertEqual(fs.anchor_core(body, info, 4 * size, 4 * size), (2, 1))
+        self.assertEqual(fs.anchor_pixel(body, info, 2, 1, size), (10, size))
+
+    def test_replay_trial_takes_the_distance_then_the_nearest_velocity(self) -> None:
+        deltas = np.array([30.0, 33.0, 33.0, 33.0004, 36.0])
+        velocities = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.9, 0.1], [1.0, 0.0]])
+        pick, gap = fs.replay_trial(deltas, velocities, 33.0, np.array([0.9, 0.12]))
+        self.assertEqual(pick, 3)
+        self.assertAlmostEqual(gap, 0.02)
+        with self.assertRaises(SystemExit):
+            fs.replay_trial(deltas, velocities, 31.0, np.array([0.0, 0.0]))
+
+    def test_match_peak_row_needs_one_row_by_rank_value_and_position(self) -> None:
+        table = {"peak_score": "7.1234", "column": "500", "row": "600", "peak_rank_in_core": "2"}
+        good = {"rank": "2", "value": "7.1236", "column": "505", "row": "598"}
+        peaks = [
+            good,
+            {"rank": "1", "value": "7.1234", "column": "500", "row": "600"},
+            {"rank": "2", "value": "7.1300", "column": "500", "row": "600"},
+            {"rank": "2", "value": "7.1234", "column": "540", "row": "600"},
+        ]
+        self.assertIs(fs.match_peak_row("b", table, peaks), good)
+        with self.assertRaises(SystemExit):
+            fs.match_peak_row("b", table, peaks + [dict(good)])
+
     def test_pool_is_allowed_and_reproducible(self) -> None:
         allowed = np.ones((64, 64), dtype=bool)
         allowed[:, :32] = False

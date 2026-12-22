@@ -285,6 +285,36 @@ def core_of(x: float, y: float, nx: int, ny: int) -> tuple[int, int]:
     return int(np.clip(x // size, 0, nx // size - 1)), int(np.clip(y // size, 0, ny // size - 1))
 
 
+def anchor_core(body: dict[str, Any], info: dict[str, Any], nx: int, ny: int) -> tuple[int, int]:
+    """Core of a body's Horizons t0 pixel, the census (column, row) in mosaic coordinates."""
+    return core_of(body["column"] - info["c0"], body["row"] - info["r0"], nx, ny)
+
+
+def anchor_pixel(body: dict[str, Any], info: dict[str, Any], i: int, j: int, size: int) -> tuple[int, int]:
+    """A body's Horizons t0 pixel, rounded, in the coordinates of core (i, j); the two-body t0 pixel lies 2 to 3 px
+    from it, and the forced score reads the window at the Horizons pixel."""
+    return int(np.rint(body["column"] - info["c0"])) - i * size, int(np.rint(body["row"] - info["r0"])) - j * size
+
+
+def replay_trial(deltas: np.ndarray, velocities: np.ndarray, delta: float, target: np.ndarray) -> tuple[int, float]:
+    """Index of the lattice trial at distance delta (to 5e-4 au) whose velocity lies nearest target, and that gap."""
+    near = np.nonzero(np.abs(deltas - delta) < 5e-4)[0]
+    if len(near) == 0:
+        raise SystemExit(f"no lattice trial at {delta} au")
+    gaps = np.linalg.norm(velocities[near] - target, axis=1)
+    return int(near[np.argmin(gaps)]), float(gaps.min())
+
+
+def match_peak_row(name: str, table: dict[str, str], peaks: list[dict[str, str]]) -> dict[str, str]:
+    """The one retained peak row of a recovered body: same rank in its core, value within 6e-4 and within 20 px."""
+    peak, column, row = float(table["peak_score"]), float(table["column"]), float(table["row"])
+    hits = [p for p in peaks if p["rank"] == table["peak_rank_in_core"] and abs(float(p["value"]) - peak) < 6e-4]
+    hits = [p for p in hits if math.hypot(float(p["column"]) - column, float(p["row"]) - row) < 20]
+    if len(hits) != 1:
+        raise SystemExit(f"{name}: {len(hits)} retained peak rows match its recovered-table peak")
+    return hits[0]
+
+
 def core_job(job: tuple[Any, ...]) -> dict[str, Any]:
     """The trial lattice of one core; for each body assigned to it the exact and nearest-trial shift patterns, and for
     each replay the lattice trial of the retained peak."""
@@ -332,11 +362,8 @@ def core_job(job: tuple[Any, ...]) -> dict[str, Any]:
     replayed: dict[str, dict[str, Any]] = {}
     delta_array, velocity_array = np.array(deltas), np.stack(velocity)
     for name, delta, v_east, v_north in replays:
-        near = np.nonzero(np.abs(delta_array - delta) < 5e-4)[0]
-        target = v_east * east + v_north * north
-        gaps = np.linalg.norm(velocity_array[near] - target, axis=1)
-        pick = int(near[np.argmin(gaps)])
-        replayed[name] = {"index": pick, "gap": float(gaps.min()), "step": float(np.linalg.norm(velocity_array[pick]))}
+        pick, gap = replay_trial(delta_array, velocity_array, delta, v_east * east + v_north * north)
+        replayed[name] = {"index": pick, "gap": gap, "step": float(np.linalg.norm(velocity_array[pick]))}
     return {
         "i": i,
         "j": j,
@@ -433,14 +460,7 @@ def census_bodies(ccd: int, rows: list[dict[str, str]]) -> list[dict[str, Any]]:
         peak = float(table["peak_score"])
         replay = None
         if math.isfinite(peak):
-            column, row = float(table["column"]), float(table["row"])
-            hits = [
-                p for p in peaks if p["rank"] == table["peak_rank_in_core"] and abs(float(p["value"]) - peak) < 6e-4
-            ]
-            hits = [p for p in hits if math.hypot(float(p["column"]) - column, float(p["row"]) - row) < 20]
-            if len(hits) != 1:
-                raise SystemExit(f"{r['name']}: {len(hits)} retained peak rows match its recovered-table peak")
-            p = hits[0]
+            p = match_peak_row(r["name"], table, peaks)
             core = tuple(int(v) for v in p["core"].split(","))
             replay = {
                 "core": core,
@@ -490,7 +510,7 @@ def score_ccd(
     wcs = mosaic_wcs(info)
     for b in bodies:
         position = s19.track_pixels(wcs, body_radec(np.asarray([b["elements"]]), np.array([t0]), tess0[None, :])[0])[0]
-        b["core"] = core_of(b["column"] - info["c0"], b["row"] - info["r0"], nx, ny)
+        b["core"] = anchor_core(b, info, nx, ny)
         b["horizons_offset_px"] = float(
             math.hypot(position[0] + info["c0"] - b["column"], position[1] + info["r0"] - b["row"])
         )
@@ -548,8 +568,7 @@ def score_ccd(
         built_core = built[(i, j)]
         scorer = CoreScorer(workdir, i, j, cfg["variant"], null_seed, built_core["shifts"], extra)
         for b in here:
-            x = int(np.rint(b["column"] - info["c0"])) - i * size
-            y = int(np.rint(b["row"] - info["r0"])) - j * size
+            x, y = anchor_pixel(b, info, i, j, size)
             nearest_shifts = built_core["shifts"][b["nearest_index"]].astype(np.int64)
             z = scorer.map(nearest_shifts)
             b["forced_nearest"] = float(window_max(z, np.array([x]), np.array([y]))[0])
@@ -566,7 +585,7 @@ def score_ccd(
         for b in replays:
             rep = b["replay"]
             z = scorer.map(built_core["shifts"][rep["index"]].astype(np.int64))
-            x, y = rep["column"] - info["c0"] - i * size, rep["row"] - info["r0"] - j * size
+            x, y = anchor_pixel(rep, info, i, j, size)
             b["replay_score"] = value_at(z, x, y)
             report(f"ccd {ccd} core {i},{j} {b['name']}: replay {b['replay_score']:.4f} peak {b['retained_peak']:.4f}")
         if everything:
