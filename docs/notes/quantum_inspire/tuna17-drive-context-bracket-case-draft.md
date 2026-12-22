@@ -32,6 +32,15 @@ time and job history are confounded. The 256-pulse and T1 conditions have no rep
 128-pulse repeats and by 0.38 in its 256-pulse contrast (raw P(1); 0.41 after readout normalization). The flags are
 therefore unresolved between drive context and job-to-job scatter.
 
+Two further readings of the same batches ([readout_context.json](../../evidence/qi-tuna17-interleaved-rounds/readout_context.json), from
+`readout_context.py` beside it) bound two rival explanations:
+
+- Readout of the neighbors alone: with the other class prepared in 1 right before readout, a qubit prepared in 0 moves by at
+  most 0.020 (q15). Each of the 27 flags is at least 3.4 times the shift of its qubit. The batch holds no circuit with every
+  qubit in 1, so the shift of a qubit prepared in 1 stays unmeasured.
+- Job order: queue order and finish order agree in all 30 batches of the series, and each job enters the queue 0.03 to
+  0.24 s after the previous one finishes.
+
 ## Why a simulation cannot answer it
 
 A noise simulation takes the scatter between jobs and any drive-context term as inputs and returns them. The retained
@@ -67,8 +76,9 @@ is 0.011, against a repeat difference of 0.140.
 - Contrast of a batch: each adjacent difference is the class reading minus the all-17 reading in raw P(1), whichever of the two
   ran first. When the single job runs between the other two, the contrast is the mean of its two differences, and a linear
   drift cancels. When it runs first or last, the contrast is its one adjacent difference, and a linear drift enters with the
-  sign of the order. The executed order comes from `queued_at`: 4 of the 8 retained crosstalk batches ran out of their listed
-  order, so no batch is dropped for it.
+  sign of the order. The executed order comes from `finished_at` and must agree with `queued_at`; a batch where the two differ
+  has no known order and is void. 4 of the 8 retained crosstalk batches ran out of their listed order, so no batch is dropped
+  for that alone.
 - Drift: the eight contrasts of a flag are fitted by least squares with two terms, the effect and a drift per job slot. The
   drift regressor is 0 for a bracketed batch, +1 when the class job follows its all-17 neighbor and -1 when it precedes
   it. The fit needs a regressor that varies over the eight batches. If every batch is bracketed the drift term is dropped,
@@ -100,8 +110,18 @@ For the series:
 With the 256-pulse condition alone, its 6 flags get their labels and the first rule applies to them. The second rule needs all
 27, so a pilot without a `reproduced` flag leaves the series open.
 
-A `reproduced` flag names drive-and-readout context, as in the predecessor: the all-17 circuit changes the neighbors' drive and
-their state at readout together.
+The all-17 circuit changes the neighbors' drive and their state at readout together, so a `reproduced` flag names
+drive-and-readout context until the readout control below separates them.
+
+### Readout control
+
+Two batches of three jobs, one for each class, read the neighbors' state without a ladder: [class in 1, all 17 in 1, class in 1].
+With the retained circuits that prepare the other class alone, they give the readout shift of a qubit in 1 and in 0. They add 6 jobs,
+12,288 shots and about 22 s to stage 1, at 0 credits, and run in the same session as the 256-pulse condition.
+
+- Reading: a `reproduced` flag names the neighbors' drive when its fitted effect exceeds the larger of the two shifts of its
+  qubit by 3 standard errors. Otherwise it keeps the name drive-and-readout context.
+- Prediction, recorded 2026-12-22: the shift of a qubit in 1 stays below 0.05 on every qubit. Falsifier: any qubit at 0.05 or more.
 
 ### Predictions, recorded 2026-12-22 before any run
 
