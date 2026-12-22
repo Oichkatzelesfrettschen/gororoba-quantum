@@ -84,15 +84,38 @@ def real_family() -> bool:
 
 
 def complex_family() -> str:
-    """For b = (k1 + exp(i t) k2)/sqrt 2, d_b^H d_b = M + i s N with s = sin t, M = d1^T d1 and N = d1^T d2 skew."""
-    d1, d2 = differentials()[:2]
-    m, n = d1.T * d1, d1.T * d2
-    require((n + n.T).is_zero_matrix, "N is not skew")
+    """The nonzero eigenvalues of d_b^H d_b for b = (k + exp(i t) k')/sqrt 2 and every orthogonal pair k, k' in K of
+    squared length 2: the roots of x^2 - (6 +- 2 u s) x + 8 (1 - s^2), with s = sin t and u = w03 - w12.
+
+    w is the bivector k ^ k' / 2 in the basis KERNEL. By real_family d_b^H d_b = M + i s N(w), with N(w) skew and linear
+    in w. The characteristic polynomial on the support of M is reduced modulo |w|^2 = 1 and the Pluecker relation, which
+    are the equations of the orthonormal pairs.
+    """
+    ds = differentials()
+    m = ds[0].T * ds[0]
+    support = sp.Matrix.hstack(*ds[0].T.columnspace())
+    require(support.cols == 4, "support of M")
+    gram = (support.T * support).inv()
+
+    def compress(a: sp.Matrix) -> sp.Matrix:
+        small = gram * support.T * a * support
+        require((a * support - support * small).is_zero_matrix, "the support of M is not invariant")
+        return small
+
+    w = sp.symbols("w01 w02 w03 w12 w13 w23")
     s, x = sp.symbols("s x")
-    require((m + sp.I * n).rank() == 2 and m.rank() == 4, "ranks at t = pi/2 and t = 0")
-    poly = (m + sp.I * s * n).charpoly(x).as_expr()
-    require(sp.expand(poly - x**12 * (x**2 - 6 * x + 8 - 8 * s**2) ** 2) == 0, "characteristic polynomial")
-    return "3 +- sqrt(1 + 8 sin(t)^2), each twice"
+    skew = sp.zeros(4)
+    for symbol, (i, j) in zip(w, itertools.combinations(range(4), 2), strict=True):
+        n = ds[i].T * ds[j]
+        require((n + n.T).is_zero_matrix, "N is not skew")
+        skew += symbol * compress(n)
+    poly = (x * sp.eye(4) - compress(m) - sp.I * s * skew).det(method="berkowitz")
+    w01, w02, w03, w12, w13, w23 = w
+    u = w03 - w12
+    law = (x**2 - (6 + 2 * u * s) * x + 8 * (1 - s**2)) * (x**2 - (6 - 2 * u * s) * x + 8 * (1 - s**2))
+    pairs = sp.groebner([sum(t**2 for t in w) - 1, w01 * w23 - w02 * w13 + w03 * w12], *w, s, x, order="grevlex")
+    require(pairs.reduce(sp.expand(poly - law))[1] == 0, "characteristic polynomial")
+    return "roots of x^2 - (6 +- 2 u sin t) x + 8 cos(t)^2, u = w03 - w12"
 
 
 def associator(p: list[int], q: list[int], r: list[int]) -> list[int | Fraction]:

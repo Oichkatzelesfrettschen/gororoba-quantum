@@ -119,14 +119,20 @@ checks of the audit.
 
 Let K = ker L(e1 + e10), of dimension 4, P its orthogonal projector, and d_b = P L_b (I - P) for b in K.
 
-Survives, and not found in this repository or in gororoba-math by keyword search:
+The kernel K, its SU(2) isotropy in G2 and the compressions of left multiplications to it are recorded in
+[a5-kernel-bundles](../../evidence/a5-kernel-bundles/README.md); the maps d_b are not found in this repository or in
+gororoba-math by keyword search.
+
+Survives:
 - d_b has square 0, which holds for any projector, and rank 4 with image K for b != 0 real. Its homology has dimension
-  16 - 2 * 4 = 8, and no harmonic vector meets K. The Laplacian d^T d + d d^T has eigenvalues 0, 2, 4 with
-  multiplicities 8, 4, 4 at |b|^2 = 2, so I - (3/4) Lap + (1/8) Lap^2 is the harmonic projector. [E]
+  16 - 2 * 4 = 8, and no harmonic vector meets K. At b = e4 - e15 the Laplacian d^T d + d d^T has
+  eigenvalues 0, 2, 4 with multiplicities 8, 4, 4, and the next item carries this to every real b with |b|^2 = 2, so
+  I - (3/4) Lap + (1/8) Lap^2 is the harmonic projector. [E]
 - d_b^T d_b is |b|^2 times one fixed matrix for every real b in K. [E]
-- For complex b = (k1 + e^(i t) k2)/sqrt 2 with orthogonal k1, k2 of squared length 2 the nonzero eigenvalues of
-  d_b^H d_b are 3 +- sqrt(1 + 8 sin(t)^2), each twice; at t = pi/2 the rank falls from 4 to 2. [E] The two states
-  k1, k2 therefore do not fix the spectrum of their superpositions: the relative phase enters.
+- For complex b = (k + e^(i t) k')/sqrt 2 with orthogonal k, k' in K of squared length 2, let s = sin t and let u in
+  [-1, 1] be w03 - w12, where w = k ^ k'/2 in the basis e4 - e15, e5 + e14, e6 - e13, e7 + e12. The nonzero eigenvalues of
+  d_b^H d_b are the roots of x^2 - (6 +- 2 u s) x + 8 (1 - s^2), so at s = 1 the rank falls from 4 to 2 for every pair.
+  [E] The conversation gives the case u = 0, 3 +- sqrt(1 + 8 s^2).
 - For imaginary octonions x, y the anticommutator of L_x and L_(y e8) sends (c, d) to ([x, conj d, y], [y, conj c, x])
   with the associator [ , , ]. [E] The conversation states the first component with the opposite sign.
 
@@ -135,8 +141,8 @@ Fails:
   e1 and e2 commutes with none of the three, so the moved structures depend on the group element chosen. [E]
 - Projection of the derivative onto K taken as the canonical connection of G2/SU(2): the two differ, since the
   projected action of the complement of su(2) on K is not zero. [E]
-- 19 octahedra in the seven overflow emanation tables of dimension 32: each table holds 72 cells, that is 3, so the
-  total is 21. [E]
+- 19 octahedra in the seven overflow emanation tables of dimension 32: each table holds 72 cells
+  ([2008 trip-synchronicity note](../papers/0804.3416.md)), that is 3 octahedra, so the total is 21. [E][R]
 
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 

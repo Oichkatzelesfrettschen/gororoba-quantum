@@ -12,8 +12,17 @@ def test_laplacian_spectrum_and_homology() -> None:
 
 
 def test_real_and_complex_families() -> None:
-    if not checks.real_family() or not checks.complex_family().startswith("3 +- sqrt(1 + 8"):
+    if not checks.real_family() or not checks.complex_family().endswith("u = w03 - w12"):
         raise AssertionError("dependence of the spectrum on b")
+
+
+def test_two_orthogonal_pairs_have_different_spectra() -> None:
+    d = checks.differentials()
+    m, x = d[0].T * d[0], sp.Symbol("x")
+    near = (m + sp.I * d[0].T * d[1]).charpoly(x).as_expr()
+    far = (m + sp.I * d[0].T * d[3]).charpoly(x).as_expr()
+    if sp.expand(near - x**14 * (x - 6) ** 2) != 0 or sp.expand(far - x**14 * (x - 8) * (x - 4)) != 0:
+        raise AssertionError("spectra at t = pi/2 for u = 0 and u = 1")
 
 
 def test_a_direction_outside_the_annihilator_breaks_the_real_family() -> None:
