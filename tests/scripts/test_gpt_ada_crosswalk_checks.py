@@ -77,6 +77,18 @@ def test_octonion_product_has_a_nonzero_associator() -> None:
         raise AssertionError(f"octonion associator {result}")
 
 
+def test_octonions_carry_no_differential_beside_their_product() -> None:
+    result = checks.octonion_differentials()
+    if result != {
+        "derivations": 14,
+        "derivations_are_skew": True,
+        "odd_superderivations": 0,
+        "quaternion_derivations": 3,
+        "quaternion_odd_superderivations": 2,
+    }:
+        raise AssertionError(f"octonion differentials {result}")
+
+
 def test_foldmerge_invariant() -> None:
     if checks.foldmerge_two_state()["limit"] != "11/8":
         raise AssertionError("two-state limit")
