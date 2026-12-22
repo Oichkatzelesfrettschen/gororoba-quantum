@@ -28,9 +28,9 @@ Exact ranks (python-flint 0.9.0, `fmpz_mat` and `nmod_mat`) of left multiplicati
 `cd_core.cd_sign`. `--` marks a prime that divides a coefficient denominator. Every operand has over Q the
 dimension its row states. The control `e1+e10` reads 8 over Q and 16 over F_2. All 930 two-term operands
 of D = 32 read 0, 4, 8, 12 at 342, 168, 168, 252 operands over Q, F_3, F_5 and F_7, and 16 over F_2.
-The self-test rejects a substituted operand and a constant sign table. The producer and its output are not
-tracked; their sha256 are a6b40b71ac89cd55b6c46c071f223ec6d99440675d3e13776d7ee77466fe582b and
-76bfa7cede23aa16fbc913f67a927cef66b9b034e4025d822a558526ff218b70.
+The self-test rejects a substituted operand and a constant sign table. The producer is
+[operand_kernels.py](operand_kernels.py) and its output [operand-kernels.json](operand-kernels.json);
+`operand_kernels.py --check operand-kernels.json` rebuilds the output and compares the bytes.
 
 | Operand | D | Q | F_2 | F_3 | F_5 | F_7 |
 |---|---|---|---|---|---|---|

@@ -1,0 +1,649 @@
+{
+ "operands": [
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 0,
+    "F5": 0,
+    "F7": 0,
+    "Q": 0
+   },
+   "operand": "e1+e17",
+   "stated": 0,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 0,
+    "F5": 0,
+    "F7": 0,
+    "Q": 0
+   },
+   "operand": "e1+e9",
+   "stated": 0,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 4,
+    "F5": 4,
+    "F7": 4,
+    "Q": 4
+   },
+   "operand": "e1+e26",
+   "stated": 4,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 4,
+    "F5": 4,
+    "F7": 4,
+    "Q": 4
+   },
+   "operand": "e2+e27",
+   "stated": 4,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 4,
+    "F5": 4,
+    "F7": 4,
+    "Q": 4
+   },
+   "operand": "e17-e10",
+   "stated": 4,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "e1+e10",
+   "stated": 8,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "e1-e10",
+   "stated": 8,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 12,
+    "F5": 12,
+    "F7": 12,
+    "Q": 12
+   },
+   "operand": "e1+e18",
+   "stated": 12,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 12,
+    "F5": 12,
+    "F7": 12,
+    "Q": 12
+   },
+   "operand": "e17-e2",
+   "stated": 12,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 12,
+    "F5": 12,
+    "F7": 12,
+    "Q": 12
+   },
+   "operand": "e1+e24",
+   "stated": 12,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 12,
+    "F5": 12,
+    "F7": 12,
+    "Q": 12
+   },
+   "operand": "B12",
+   "stated": 12,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "C8",
+   "stated": 8,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 16,
+    "F5": 16,
+    "F7": 16,
+    "Q": 16
+   },
+   "operand": "A16",
+   "stated": 16,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 16,
+    "F5": 16,
+    "F7": 16,
+    "Q": 16
+   },
+   "operand": "e1+e10-e18+e25",
+   "stated": 16,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "rank path t=0",
+   "stated": 8,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": null,
+    "F3": 16,
+    "F5": 4,
+    "F7": 12,
+    "Q": 4
+   },
+   "operand": "rank path t=1/2",
+   "stated": 4,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 12,
+    "F5": 12,
+    "F7": 12,
+    "Q": 12
+   },
+   "operand": "rank path t=1",
+   "stated": 12,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": null,
+    "F3": 8,
+    "F5": 4,
+    "F7": 4,
+    "Q": 4
+   },
+   "operand": "rank path t=3/2",
+   "stated": 4,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 16,
+    "F5": 16,
+    "F7": 16,
+    "Q": 16
+   },
+   "operand": "rank path t=2",
+   "stated": 16,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 16,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-208 plane beta=-2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 16,
+    "F5": 16,
+    "F7": 16,
+    "Q": 16
+   },
+   "operand": "A5-208 plane beta=-1",
+   "stated": 16,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": null,
+    "F3": 16,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-208 plane beta=-1/2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-208 plane beta=0",
+   "stated": 8,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": null,
+    "F3": 16,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-208 plane beta=1/2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 16,
+    "F5": 16,
+    "F7": 16,
+    "Q": 16
+   },
+   "operand": "A5-208 plane beta=1",
+   "stated": 16,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 16,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-208 plane beta=2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 8,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-208 plane beta=3",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 8,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-209 plane beta=-2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-209 plane beta=-1",
+   "stated": 8,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": null,
+    "F3": 8,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-209 plane beta=-1/2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 12,
+    "F5": 12,
+    "F7": 12,
+    "Q": 12
+   },
+   "operand": "A5-209 plane beta=0",
+   "stated": 12,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": null,
+    "F3": 8,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-209 plane beta=1/2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-209 plane beta=1",
+   "stated": 8,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 16,
+    "F3": 8,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-209 plane beta=2",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 12,
+    "F5": 12,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-209 plane beta=3",
+   "stated": 8,
+   "terms": 4,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 16,
+    "F5": 16,
+    "F7": 16,
+    "Q": 16
+   },
+   "operand": "A5-210 chord s=0",
+   "stated": 16,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-210 chord s=-1",
+   "stated": 8,
+   "terms": 6,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": null,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-210 chord s=1/2",
+   "stated": 8,
+   "terms": 6,
+   "unit": false
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-210 chord s=1",
+   "stated": 8,
+   "terms": 4,
+   "unit": true
+  },
+  {
+   "dim": 32,
+   "kernel": {
+    "F2": 24,
+    "F3": 8,
+    "F5": 8,
+    "F7": 8,
+    "Q": 8
+   },
+   "operand": "A5-210 chord s=2",
+   "stated": 8,
+   "terms": 6,
+   "unit": false
+  },
+  {
+   "dim": 64,
+   "kernel": {
+    "F2": 32,
+    "F3": 0,
+    "F5": 0,
+    "F7": 0,
+    "Q": 0
+   },
+   "operand": "n64",
+   "stated": 0,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 64,
+   "kernel": {
+    "F2": 32,
+    "F3": 28,
+    "F5": 28,
+    "F7": 28,
+    "Q": 28
+   },
+   "operand": "o64",
+   "stated": 28,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 128,
+   "kernel": {
+    "F2": 64,
+    "F3": 0,
+    "F5": 0,
+    "F7": 0,
+    "Q": 0
+   },
+   "operand": "n128",
+   "stated": 0,
+   "terms": 2,
+   "unit": true
+  },
+  {
+   "dim": 128,
+   "kernel": {
+    "F2": 64,
+    "F3": 60,
+    "F5": 60,
+    "F7": 60,
+    "Q": 60
+   },
+   "operand": "o128",
+   "stated": 60,
+   "terms": 2,
+   "unit": true
+  }
+ ],
+ "two_term_census_32": {
+  "F2": {
+   "16": 930
+  },
+  "F3": {
+   "0": 342,
+   "12": 252,
+   "4": 168,
+   "8": 168
+  },
+  "F5": {
+   "0": 342,
+   "12": 252,
+   "4": 168,
+   "8": 168
+  },
+  "F7": {
+   "0": 342,
+   "12": 252,
+   "4": 168,
+   "8": 168
+  },
+  "Q": {
+   "0": 342,
+   "12": 252,
+   "4": 168,
+   "8": 168
+  }
+ }
+}
