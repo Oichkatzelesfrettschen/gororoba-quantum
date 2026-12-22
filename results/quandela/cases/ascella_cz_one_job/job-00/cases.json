@@ -29972,6 +29972,24 @@
  },
  "billing": "a completed job bills 1 credit plus the platform's price per billed shot (1e-6 on qpu:ascella and qpu:belenos), and a completed iterated job bills the smaller of the shots it used and its largest iteration's max_shots; an isolated usage report gives the charge where one exists, a job canceled before its start bills nothing, and the cap bills in full only when neither a usage report nor a shots-used figure gives the charge (qd_platform.job_billing and qd_platform.charged, docs/runbooks/quandela-credit-optimization.md section 'The billing rule'); a credit figure computed at max_shots is the job's ceiling",
  "submit_wrapper": "scripts/ascella_cz_one_job_case.py --submit",
+ "submission_policy": {
+  "platform": "qpu:ascella",
+  "credit_ceiling": 3.4,
+  "expected_seconds": 217,
+  "statuses": [
+   "available",
+   "running"
+  ],
+  "least_hom_percent": 85.0,
+  "largest_g2_percent": 5.0,
+  "largest_seconds_at_the_shot_cap": 300,
+  "connected_input_modes": [
+   0,
+   2
+  ],
+  "least_forecast_eligible_events_at_4000_samples": 200,
+  "live_read": "a processor read after the plan holds the figures of the plan"
+ },
  "preregistered": {
   "observable": "the outcome among the four eligible ones of each setting, as in ascella_cz_ensemble",
   "test": "homogeneity of an R x 4 table of eligible outcomes, its p-value from 100000 tables drawn from the exact conditional null (observed row and column totals)",

@@ -8,8 +8,8 @@
    "change": {},
    "readings": {
     "mesh_sets_the_outcomes": "0.000",
-    "no_dependence_seen": "0.979",
-    "undecided": "0.021"
+    "no_dependence_seen": "0.981",
+    "undecided": "0.019"
    }
   },
   {
@@ -18,9 +18,9 @@
     "mesh": "0.0176"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.861",
+    "mesh_sets_the_outcomes": "0.852",
     "no_dependence_seen": "0.000",
-    "undecided": "0.140"
+    "undecided": "0.148"
    }
   },
   {
@@ -41,9 +41,9 @@
     "straight": "0.03"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.911",
+    "mesh_sets_the_outcomes": "0.909",
     "no_dependence_seen": "0.000",
-    "undecided": "0.089"
+    "undecided": "0.091"
    }
   },
   {
@@ -53,9 +53,9 @@
     "time": "0.01"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.894",
+    "mesh_sets_the_outcomes": "0.891",
     "no_dependence_seen": "0.000",
-    "undecided": "0.106"
+    "undecided": "0.109"
    }
   },
   {
@@ -86,9 +86,9 @@
     "time": "0.0294"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.030",
+    "mesh_sets_the_outcomes": "0.031",
     "no_dependence_seen": "0.000",
-    "undecided": "0.970"
+    "undecided": "0.969"
    }
   },
   {
@@ -98,8 +98,8 @@
    },
    "readings": {
     "mesh_sets_the_outcomes": "0.000",
-    "no_dependence_seen": "0.008",
-    "undecided": "0.992"
+    "no_dependence_seen": "0.007",
+    "undecided": "0.993"
    }
   },
   {
@@ -234,6 +234,53 @@
    }
   },
   {
+   "scenario": "four iterations moved by 0.04",
+   "change": {
+    "spike": "0.04",
+    "spikes": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.999"
+   }
+  },
+  {
+   "scenario": "four iterations moved by 0.07",
+   "change": {
+    "spike": "0.07",
+    "spikes": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.007",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.993"
+   }
+  },
+  {
+   "scenario": "four iterations moved by 0.10",
+   "change": {
+    "spike": "0.1",
+    "spikes": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.011",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.989"
+   }
+  },
+  {
+   "scenario": "iteration spread 0.018 on the settings that prepare |-> alone",
+   "change": {
+    "unanchored": "0.0176"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.176",
+    "no_dependence_seen": "0.001",
+    "undecided": "0.823"
+   }
+  },
+  {
    "scenario": "mesh 0.018, fractions of the forecast",
    "change": {
     "mesh": "0.0176",
@@ -253,9 +300,45 @@
     "only_interference": "1"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.809",
+    "mesh_sets_the_outcomes": "0.811",
     "no_dependence_seen": "0.000",
-    "undecided": "0.191"
+    "undecided": "0.189"
+   }
+  },
+  {
+   "scenario": "mesh 0.018 on the interference settings alone",
+   "change": {
+    "mesh": "0.0176",
+    "forecast": "1",
+    "only_interference": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.143",
+    "no_dependence_seen": "0.002",
+    "undecided": "0.855"
+   }
+  },
+  {
+   "scenario": "mesh 0.029 on two settings alone",
+   "change": {
+    "mesh": "0.0294",
+    "only_two": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.267",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.733"
+   }
+  },
+  {
+   "scenario": "one seed of every setting moved by 0.067",
+   "change": {
+    "outlier": "0.067"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
    }
   },
   {
@@ -264,9 +347,9 @@
     "interference": "0.0285"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.055",
+    "mesh_sets_the_outcomes": "0.051",
     "no_dependence_seen": "0.000",
-    "undecided": "0.945"
+    "undecided": "0.949"
    }
   },
   {
@@ -275,9 +358,9 @@
     "rail": "0.12"
    },
    "readings": {
-    "mesh_sets_the_outcomes": "0.009",
+    "mesh_sets_the_outcomes": "0.007",
     "no_dependence_seen": "0.002",
-    "undecided": "0.990"
+    "undecided": "0.991"
    }
   }
  ]

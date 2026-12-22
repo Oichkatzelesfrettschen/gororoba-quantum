@@ -7,11 +7,13 @@ of 2026-11-09 under the seeds they had there, each three times, one anchor in ev
 setting read the change with the mesh, the repeats of an anchor read drift inside the job, and the anchors against
 November read drift on one mesh over weeks.
 
---build writes cases.json, circuit.json and power.json; --check compares them with a rebuild and binds the request;
---plan plans the job read-only and holds the live figures to the gate; --submit APPROVAL sends it through the same gate;
---analyze RUN prints the preregistered readings of the collected run. scripts/qd_platform.py collect retrieves the job.
+--build writes cases.json, circuit.json and power.json; --check compares the request with a rebuild and binds it;
+--check-power recomputes power.json; --plan plans the job read-only and holds the live figures to the gate; --submit
+APPROVAL sends it through the same gate; --analyze RUN prints the preregistered readings of the collected run.
+scripts/qd_platform.py collect retrieves the job.
 
-Usage: "$PYTHON" scripts/ascella_cz_one_job_case.py (--build | --check | --plan | --submit APPROVAL | --analyze RUN)
+Usage: "$PYTHON" scripts/ascella_cz_one_job_case.py --build | --check | --check-power | --plan
+       "$PYTHON" scripts/ascella_cz_one_job_case.py --submit APPROVAL | --analyze RUN
 """
 
 from __future__ import annotations
@@ -69,6 +71,7 @@ SCATTER_RATIO = 1.5
 # The least stored HOM of a qpu:ascella submission is 86.54 %; below this floor the source carries too little
 # interference.
 HOM_FLOOR = 85.0
+# The stored g2 of qpu:ascella submissions lies between 1.8 and 2.1 %.
 G2_CEILING = 5.0
 SUBMIT_WRAPPER = "scripts/ascella_cz_one_job_case.py --submit"
 STATUSES = ("available", "running")
@@ -76,10 +79,11 @@ NOVEMBER_HOM = 88.42
 # Changes of the correct fraction for the power study. "mesh" and "time" are normal spreads for each seed and for each
 # iteration; 0.0176 and 0.0294 are the stored spreads for one mesh (docs/evidence/quandela/ascella-cz-designs).
 # "straight" is the total of a line over the job, "wave" the amplitude and number of cycles, "step" a jump at a random
-# place, "spike" the fall of a number of iterations. "forecast" starts from 0.77 on the four interference settings and
-# 0.98 on the others in place of one fraction, and "only_interference" keeps the mesh spread to those four.
-# "interference" is an iteration spread on them alone (1.5 points of HOM at 0.019 a point, the larger of two
-# estimates), and "rail" the log-normal spread of the target rail's weight.
+# place, "spike" the fall of a number of iterations and "outlier" the fall of one seed of every setting. "forecast"
+# starts from 0.77 on the four interference settings and 0.98 on the others in place of one fraction.
+# "only_interference" keeps the mesh spread to those four and "only_two" to two of them. "interference" is an iteration
+# spread on them alone (1.5 points of HOM at 0.019 a point, the larger of two estimates), "unanchored" one on the four
+# settings that no anchor repeats, and "rail" the log-normal spread of the target rail's weight.
 SCENARIOS: dict[str, dict[str, float]] = {
     "nothing changes": {},
     "mesh 0.018": {"mesh": 0.0176},
@@ -101,8 +105,15 @@ SCENARIOS: dict[str, dict[str, float]] = {
     "two iterations moved by 0.15": {"spike": 0.15, "spikes": 2.0},
     "two neighbors moved by 0.15": {"spike": 0.15, "spikes": 2.0, "neighbors": 1.0},
     "three iterations moved by 0.10": {"spike": 0.10, "spikes": 3.0},
+    "four iterations moved by 0.04": {"spike": 0.04, "spikes": 4.0},
+    "four iterations moved by 0.07": {"spike": 0.07, "spikes": 4.0},
+    "four iterations moved by 0.10": {"spike": 0.10, "spikes": 4.0},
+    "iteration spread 0.018 on the settings that prepare |-> alone": {"unanchored": 0.0176},
     "mesh 0.018, fractions of the forecast": {"mesh": 0.0176, "forecast": 1.0},
     "mesh 0.029 on the interference settings alone": {"mesh": 0.0294, "forecast": 1.0, "only_interference": 1.0},
+    "mesh 0.018 on the interference settings alone": {"mesh": 0.0176, "forecast": 1.0, "only_interference": 1.0},
+    "mesh 0.029 on two settings alone": {"mesh": 0.0294, "only_two": 1.0},
+    "one seed of every setting moved by 0.067": {"outlier": 0.067},
     "interference spread 0.029": {"interference": 0.0285},
     "rail weight spread 0.12": {"rail": 0.12},
 }
@@ -110,6 +121,7 @@ POWER_DATASETS = 20000
 CORRECT_FRACTION = 0.87
 # The correct fraction of these four settings falls from 1 to 1/3 for distinguishable photons; the other four keep 1.
 FORECAST_FRACTIONS = (0.77, 0.98)
+UNANCHORED = ("in-0--ZX", "in-1--ZX", "in--0-XZ", "in--1-XZ")
 INTERFERING = ("in-1+-ZX", "in-1--ZX", "in-+0-XZ", "in--0-XZ")
 require = ens.require
 
@@ -249,6 +261,22 @@ def month_reading(name: str, digests: Sequence[str | None], p: float, hom: float
     return "moved on one mesh" if p <= ALPHA / len(ANCHORS) else "steady on one mesh"
 
 
+def submission_policy() -> dict[str, Any]:
+    """What the gate holds a plan to, written into the manifest that the owner approves."""
+    return {
+        "platform": ens.PLATFORM,
+        "credit_ceiling": round(ens.PER_JOB_CREDITS + ens.PRICE_PER_SHOT * SHOTS, 6),
+        "expected_seconds": EXPECTED_SECONDS,
+        "statuses": list(STATUSES),
+        "least_hom_percent": HOM_FLOOR,
+        "largest_g2_percent": G2_CEILING,
+        "largest_seconds_at_the_shot_cap": ens.MAX_DURATION,
+        "connected_input_modes": list(tomo.SOURCES),
+        "least_forecast_eligible_events_at_4000_samples": ens.MIN_ELIGIBLE,
+        "live_read": "a processor read after the plan holds the figures of the plan",
+    }
+
+
 def preregistered() -> dict[str, Any]:
     plan = draw_plan()
     seeds = {"kind": "replicate_seeds", "seeds_per_setting": SEEDS, "degrees_of_freedom": SEEDS - 1}
@@ -307,7 +335,13 @@ def power_item(item: tuple[Mapping[str, float], np.random.SeedSequence]) -> dict
     correct += generator.normal(0, change.get("time", 0.0), size)
     if change.get("forecast"):
         correct += np.where(interferes, FORECAST_FRACTIONS[0], FORECAST_FRACTIONS[1]) - CORRECT_FRACTION
+    names = np.array([row["setting"] for row in rows])
     moved = seeded & interferes if change.get("only_interference") else seeded
+    if change.get("only_two"):
+        moved = seeded & np.isin(names, INTERFERING[:2])
+    first = np.array([row.get("seed_index") == 1 for row in rows])
+    correct -= change.get("outlier", 0.0) * first
+    correct += generator.normal(0, change.get("unanchored", 0.0), size) * np.isin(names, UNANCHORED)
     correct += generator.normal(0, change.get("mesh", 0.0), size) * moved
     correct += generator.normal(0, change.get("interference", 0.0), size) * interferes
     after = np.arange(ITERATIONS) >= generator.integers(1, ITERATIONS, size=(POWER_DATASETS, 1))
@@ -407,13 +441,17 @@ def documents() -> dict[str, bytes]:
         },
         "billing": billing_rule_v2.RULE,
         "submit_wrapper": SUBMIT_WRAPPER,
+        "submission_policy": submission_policy(),
         "preregistered": preregistered(),
     }
     return {
         "cases.json": (json.dumps(manifest, indent=1) + "\n").encode(),
         "circuit.json": circuit_bytes,
-        "power.json": (json.dumps(power(), indent=1) + "\n").encode(),
     }
+
+
+def power_bytes() -> bytes:
+    return (json.dumps(power(), indent=1) + "\n").encode()
 
 
 def check() -> None:
@@ -459,6 +497,8 @@ class Gate:
 
     def __call__(self, planned: dict[str, Any]) -> None:
         try:
+            manifest = json.loads((CASE / "cases.json").read_text(encoding="utf-8"))
+            require(manifest["submission_policy"] == submission_policy(), "cases.json states another policy")
             require(planned["perfs_at_estimate"] == planned["perfs_at_plan"], "the figures moved during the plan")
             print(admit(planned["perfs_at_plan"]))
             ens.live_accuracy("job-00", planned, qd_platform.get(qd_platform.platform_route(ens.PLATFORM)))
@@ -548,6 +588,7 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build", action="store_true")
     mode.add_argument("--check", action="store_true")
+    mode.add_argument("--check-power", action="store_true", help="recompute power.json")
     mode.add_argument("--plan", action="store_true", help="plan the job read-only and hold it to the gate")
     mode.add_argument("--submit", metavar="APPROVAL", help="send the job on the owner's quoted approval")
     mode.add_argument("--analyze", type=Path, metavar="RUN")
@@ -558,10 +599,14 @@ def main() -> None:
     if args.plan or args.submit is not None:
         send(args.submit)
         return
+    if args.check_power:
+        require((CASE / "power.json").read_bytes() == power_bytes(), "power.json differs from its recomputation")
+        return
     if args.build:
         CASE.mkdir(parents=True, exist_ok=True)
         for name, data in documents().items():
             (CASE / name).write_bytes(data)
+        (CASE / "power.json").write_bytes(power_bytes())
     check()
 
 

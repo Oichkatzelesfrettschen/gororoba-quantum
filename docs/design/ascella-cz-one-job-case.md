@@ -32,7 +32,7 @@ The service compiles each setting anew from its seed, and the error of a real me
 | Condition | Reading | What follows |
 |---|---|---|
 | at least two settings differ between five of their seeds, and the scatter ratio is 1.5 or more | the serving mesh sets the outcomes | a gate score on Ascella needs several seeds; one-seed scores carry the mesh spread as error |
-| no setting differs between its six seeds and no anchor differs | no mesh dependence seen | the difference of the tomographies is drift; one-seed scores stand |
+| no setting differs between its six seeds and no anchor differs | no mesh dependence seen | a mesh spread of the stored size (0.018 or more over all settings) is excluded; drift is then the likelier cause of the difference between the tomographies |
 | any other pattern, or an incomplete job | undecided | nothing |
 
 - Each setting is tested at 0.01 / 8 and each anchor at 0.01 / 4, by a homogeneity test whose p-value comes from 100,000 tables drawn from the exact conditional null.
@@ -52,25 +52,28 @@ From 20,000 synthetic jobs a row (`power.json`). A spread is the standard deviat
 
 | What changes the outcomes | Reads "mesh" | Reads "none seen" | Undecided |
 |---|---:|---:|---:|
-| nothing | 0.000 | 0.979 | 0.021 |
-| the mesh, spread 0.018 | 0.861 | 0.000 | 0.140 |
+| nothing | 0.000 | 0.981 | 0.019 |
+| the mesh, spread 0.018 | 0.852 | 0.000 | 0.148 |
 | the mesh, spread 0.029 | 1.000 | 0.000 | 0.000 |
-| the mesh, spread 0.029, and a steady change of 0.03 | 0.911 | 0.000 | 0.089 |
-| the mesh, spread 0.029, and time, spread 0.010 | 0.894 | 0.000 | 0.106 |
-| the mesh, spread 0.029, on the four settings that need interference alone | 0.809 | 0.000 | 0.191 |
+| the mesh, spread 0.029, and a steady change of 0.03 | 0.909 | 0.000 | 0.091 |
+| the mesh, spread 0.029, and time, spread 0.010 | 0.891 | 0.000 | 0.109 |
+| the mesh, spread 0.029, on the four interference settings alone | 0.811 | 0.000 | 0.189 |
+| the mesh, spread 0.018, on the four interference settings alone | 0.143 | 0.002 | 0.855 |
+| the mesh, spread 0.029, on two settings alone | 0.267 | 0.000 | 0.733 |
+| the mesh, one seed of every setting moved by 0.067 | 0.000 | 0.000 | 1.000 |
 | time, setting to setting, spread 0.010 | 0.004 | 0.013 | 0.983 |
 | time, setting to setting, spread 0.018 | 0.023 | 0.000 | 0.977 |
-| time, setting to setting, spread 0.029 | 0.030 | 0.000 | 0.970 |
-| a steady change, a step, or one to twelve waves | 0.007 or less | 0.008 or less | 0.983 or more |
-| one to three bad settings | 0.000 | 0.000 | 1.000 |
-| photon quality, 1.5 points from setting to setting | 0.055 | 0.000 | 0.945 |
-| weight of one rail, spread 0.12 | 0.009 | 0.002 | 0.990 |
+| time, setting to setting, spread 0.029 | 0.031 | 0.000 | 0.969 |
+| a steady change, a step, or one to twelve waves | 0.007 or less | 0.007 or less | 0.983 or more |
+| one to four bad settings, moved by 0.04 to 0.15 | 0.011 or less | 0.000 | 0.989 or more |
+| photon quality, 1.5 points from setting to setting | 0.051 | 0.000 | 0.949 |
+| weight of one rail, spread 0.12 | 0.007 | 0.002 | 0.991 |
+| time, spread 0.018, on the four settings that no anchor repeats | 0.176 | 0.001 | 0.823 |
 
 The rows start from one correct fraction of 0.87. With the fractions of the forecast (0.77 on the interference settings, 0.98 on the others) the row of 0.018 reads 0.994.
 
 The ratio, the trimmed test and the samples were chosen on this model before any run. Two earlier rules failed on it (reviews of 2026-12-22): anchors in three blocks read "mesh"
-under one or two waves of drift, and untrimmed tables read it in up to 59 % of jobs with two bad settings. A change that moves the seeds of the settings and spares the anchors
-would still read as "mesh".
+under one or two waves of drift, and untrimmed tables read it in up to 59 % of jobs with two bad settings.
 
 ## The 90 % rule
 
@@ -87,7 +90,9 @@ other cases.
 
 - Eight product inputs of one gate on one chip. The job gives no process fidelity.
 - A recalibration can change the meshes of the November seeds. The comparison over weeks is then empty, and the main reading stands.
-- A fast fluctuation of the photon quality reads as "mesh" in up to 6 % of the synthetic jobs.
+- A fast fluctuation of the photon quality reads as "mesh" in 5 % of the synthetic jobs, and one that touches only the four settings without an anchor (those that prepare |->)
+  in 18 %. The preparation is part of the compiled mesh, so nothing known in the service would do that.
+- A mesh effect that sits in one seed of each setting, or in two settings, mostly reads as undecided.
 
 ## Procedure
 

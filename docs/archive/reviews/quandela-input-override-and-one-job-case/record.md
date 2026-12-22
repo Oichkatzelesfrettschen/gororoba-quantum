@@ -8,7 +8,7 @@ read the resolved head fb9f44dc0.
 | 1 | Anchors in three blocks miss a drift that peaks between them: 0.69 to 0.96 of synthetic jobs read "mesh" without any mesh effect | Carbon | survives | one anchor in every five settings, at a drawn place (finding 15); all waves read 0.007 or less in power.json |
 | 2 | One bad setting reads as a mesh effect in up to 0.72 of jobs | Carbon | survives | two settings must reject without their most extreme seed (finding 14); 0.000 |
 | 3 | A steady drift that the anchors reject hides a true mesh effect | Carbon | survives | the ratio decides instead of a veto; 0.911 with a steady change of 0.03 |
-| 4 | The power study covers one kind of change | Carbon, Savant | survives | 25 scenarios, among them photon quality and one rail |
+| 4 | The power study covers one kind of change | Carbon, Savant | survives | 31 scenarios, among them photon quality and one rail |
 | 5 | No floor on the HOM at all | Carbon | survives | the submission gate refuses a plan below 85 % or past the time cut, tested on known-bad figures (finding 16); the comparison over weeks needs the HOM within one point |
 | 6 | The shot-cap time counts the acquisition twice | Carbon, Savant | survives | formula corrected; 280 s at the new sample count |
 | 7 | A recalibration makes the comparison over weeks void | Savant | narrowed | every circuit that ran twice with the same parameters and seed on qpu:ascella returned the identical computed_circuit, up to twelve days apart; no pair spans a maintenance, so the case states both |
@@ -23,5 +23,12 @@ read the resolved head fb9f44dc0.
 | 16 | The admission is a separate step that `submit` does not know, and it misses a disconnected source, g2 and impossible figures | Carbon, second read | survives | the manifest names its submit wrapper, whose gate runs inside `qd_platform.submit`; tests on each defect |
 | 17 | A newer compiler without `specs.commands` makes the plan refuse the seeds | Carbon, second read | boundary | a refusal, not a wrong run; the procedure names the refresh |
 | 18 | The surface read of 2026-12-22 is cited and not retained | Carbon, second read | survives | retained as platform-surface-2026-12-22.json |
+| 19 | A drift on the four settings that no anchor repeats reads as a mesh effect (0.78 under the second rule) | Carbon, second read | narrowed | recomputed under the final rule at a spread of 0.018: 0.176; stated as a limit |
+| 20 | A mesh effect in one or two settings is diluted over all | Carbon | narrowed | 0.267 for two settings under the final rule, the rest undecided; stated as a limit |
+| 21 | The manifest names the HOM floor alone, while the gate holds g2, the cut and the sources too | Advisor | survives | `submission_policy` in cases.json, which the gate compares with its own |
+| 22 | The power study shares a gate with the request, so another arithmetic could fail both | Advisor | survives | own gate, core-ascella-cz-one-job-power |
+| 23 | Four bad settings, one outlying seed a setting and a small spread on four settings have no figure | Advisor | survives | rows added: at most 0.011 for bad settings, 0.000 and 0.143 for the other two |
 
-Findings: 18. Survives and fixed 15, narrowed 1, boundary 2.
+The five-of-six rule, the ratio of 1.5, the drawn places, the submission gate and findings 21 to 23 came after the last local read; the simulations in power.json and the tests hold them.
+
+Findings: 23. Survives and fixed 18, narrowed 3, boundary 2.

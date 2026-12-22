@@ -156,6 +156,35 @@ def test_the_gate_reads_the_chip_after_the_plan(monkeypatch: pytest.MonkeyPatch)
         case.Gate()({**planned, "perfs_at_estimate": {}})
 
 
+def test_the_job_is_planned_and_sent_on_the_terms_of_the_manifest(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[tuple[Any, ...]] = []
+    monkeypatch.setattr(case.Gate, "__call__", lambda self, planned: calls.append(("gate", planned)))
+
+    def plan(*terms: Any) -> str:
+        calls.append(("plan", *terms))
+        return "planned"
+
+    def submit(*terms: Any, verify: Any) -> dict[str, str]:
+        calls.append(("submit", *terms, type(verify)))
+        return {"job_id": "x"}
+
+    monkeypatch.setattr(qd_platform, "plan", plan)
+    monkeypatch.setattr(qd_platform, "submit", submit)
+    policy = case.submission_policy()
+    terms = (policy["credit_ceiling"], 217.0, 1.0, ("running",))
+    case.send(None)
+    case.send("the owner's words")
+    wanted = [
+        ("plan", case.CASE, ens.PLATFORM, *terms),
+        ("gate", "planned"),
+        ("submit", case.CASE, ens.PLATFORM, "the owner's words", *terms, case.Gate),
+    ]
+    if calls != wanted:
+        raise AssertionError(calls)
+    with pytest.raises(RuntimeError, match="approval"):
+        case.send(" ")
+
+
 def test_the_platform_refuses_the_case_without_its_gate() -> None:
     with pytest.raises(qd_platform.PlatformError, match="submits only through"):
         qd_platform.submit(case.CASE, ens.PLATFORM, "a test", 3.4, 217.0, 1.0)
