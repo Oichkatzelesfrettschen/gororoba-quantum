@@ -1690,18 +1690,22 @@ class InjectTrial:
         world, device = self.world, self.device
         frame = world.frame
         tracks = {k: world.skies[k].track(frame, orbit, device)[0] for k in keys.values()}
+        near = np.ones(len(P), bool)
+        if len(P):
+            for k in keys.values():
+                t = world.skies[k].track(frame, P, device)
+                cover = world.skies[k].on_strip(tracks[k][None])[0]
+                gap = np.linalg.norm(t - tracks[k][None], axis=2)
+                near &= np.max(np.where(cover[None], gap, 0.0), axis=1) <= NEAR_PX
+        P, packed = P[near], packed[near]
+        if not len(P):
+            return f"{i}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t0\tnan\tnan\n"
         scorers, products = {}, {}
         for k in keys.values():
             strip = world.strips[k]
             cube = xs.gaussian_inject(strip.cube(), tracks[k][None], self.flux, KERNEL_SIGMA_PX)
             uw, residual, variance = strip_products(cube, strip.sky.times, self.modes, device)
             scorers[k], products[k] = Scorer(strip.sky, uw, device), (residual, variance)
-        near = np.ones(len(P), bool)
-        for k in keys.values():
-            t = world.skies[k].track(frame, P, device)
-            cover = world.skies[k].on_strip(tracks[k][None])[0]
-            near &= np.max(np.where(cover[None], np.linalg.norm(t - tracks[k][None], axis=2), 0.0), axis=1) <= NEAR_PX
-        P, packed = P[near], packed[near]
         X = sector_scores(world, scorers, P, packed, self.shifts59, self.shifts73)
         z59, z73 = loo_normalize(X[59]), loo_normalize(X[73])
         Jd = joint(z59, z73)[:, -1]

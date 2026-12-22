@@ -610,6 +610,22 @@ class GuardTest(unittest.TestCase):
             self.assertEqual(q["without_member"], q["orbits"], key)
             self.assertFalse(q["meets"], key)
 
+    def test_injection_without_candidates_emits_a_non_recovery_row(self):
+        none = lambda lat, u, K, radius=1: (np.zeros((len(u), 0), np.int64), np.zeros((len(u), 0), bool))  # noqa: E731
+        with unittest.mock.patch.object(cs, "neighbor_candidates", none):
+            _, rows = self.inject(2)
+        self.assertGreater(len(rows), 0)
+        for r in rows:
+            self.assertEqual(r[2:], ["nan", "1", "nan", "nan", "0", "nan", "nan"])
+
+    def test_injection_with_no_member_near_the_orbit_emits_a_non_recovery_row(self):
+        with unittest.mock.patch.object(cs, "NEAR_PX", -1.0):
+            _, rows = self.inject(2)
+        self.assertGreater(len(rows), 0)
+        for r in rows:
+            self.assertEqual(r[2:5], ["nan", "1", "nan"])
+            self.assertEqual(r[6], "0")
+
 
 if __name__ == "__main__":
     unittest.main()
