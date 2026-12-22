@@ -309,25 +309,23 @@ lives; read it before writing one.
 
 ## Code Review Rules
 
-The hosted Codex review reads this section beside the rules above, which all still apply. It adds what to look for in the
-claims and the computations of a change.
+The hosted Codex review reads this section beside the rules above, which all still apply.
 
 ### Statements and their evidence
 
-- Compare each statement that a change adds to a ledger row, a record or a document with what its script or proof decides.
-  Report a status or a quantifier wider than that: `proved` on samples, every field read at two primes, every level read at
-  one, a mean given as a count. Safe path: a narrower statement, or the argument that carries it further, named beside it.
+- Compare each statement added to a ledger row, a record or a document with what its script or proof decides. Report a
+  status or a quantifier wider than that: `proved` on samples, every field read at two primes, every level read at one, a
+  mean given as a count. Safe path: a narrower statement, or the argument that carries it further beside it.
 
 ### Checks that can fail
 
 - For each new test, control or falsifier, find a wrong result that it would accept. Report a result whose one check is a
   recomputation by the code that wrote it, a threshold that the data cannot reach and a control that holds for another reason
   than the one given. Safe path: a value derived apart from that code, a mutant that fails or a second route to the number. A
-  replay gate of `ci/gates.json` guards the bytes of a record and is no such report, and a hardware probe keeps its own
-  mutation test ("Grounding and algebra").
+  replay gate of `ci/gates.json` is no such report, and a hardware probe keeps its own mutation test.
 
 ### Inputs that were never read
 
-- Follow the empty, missing and boundary inputs of a new estimator, search or exclusion to its verdict. Report a verdict that
-  such an input reaches as if it had been read: an uncovered cell counted as a null result, an exclusion that ignores the
-  edge of its range. Safe path: an explicit skip with its count, or a failure.
+- Follow the empty, missing and boundary inputs of a new estimator, search or exclusion to its verdict. Report a verdict they
+  reach as if read: an uncovered cell counted as a null result, an exclusion that ignores the edge of its range. Safe path:
+  an explicit skip with its count, or a failure.

@@ -17,7 +17,8 @@ The next 20 pull requests with a hosted review are read against these counts. Th
 refuted ones do. The 8 findings on statements and behavior, 0.06 per reviewed pull request, are the kind it is written for, so a change
 in the mix of pull requests can move the total without it.
 
-The guide grows from 308 to 333 lines. A nested file would hide the section from most changes, since it applies to every directory.
+The guide grows from 308 to 331 lines. Codex reads at most 32,768 bytes of nested guides (`agents-chain-size` of the lint lane): the
+section first passed that by 144 bytes at `ci/` and 134 at `kaggle_kernel/`, and was shortened without a change of its rules. A nested file would hide the section from most changes, since it applies to every directory.
 
 ## Readers
 
