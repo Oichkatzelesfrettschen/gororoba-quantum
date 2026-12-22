@@ -60,6 +60,34 @@ class CdShuffle(unittest.TestCase):
         self.assertEqual(on_track[False], 128.0)
         self.assertEqual(on_track[True], 0.0)
 
+    def test_signed_pullback_and_projection(self) -> None:
+        from cd_core import basis, cd_multiply
+
+        for n, p in ((8, 1), (140, 37)):
+            dim = 1 << (n - 1).bit_length()
+            u = np.arange(1.0, n + 1)[:, None, None]
+            source, sign = ccd.cd_shuffle(n, p, True)
+            forward = cd_multiply(dim, basis(dim, p), np.pad(u[:, 0, 0], (0, dim - n)).tolist())
+            once = ccd.apply_cd_shuffle(u, 2 * u, 3 * u, source, sign)
+            np.testing.assert_array_equal(once[0][:, 0, 0], -np.asarray(forward[:n]))
+            twice = ccd.apply_cd_shuffle(*once, source, sign)
+            live = (source >= 0)[:, None, None] * u
+            for actual, expected in zip(twice, (-live, -2 * live, 3 * live), strict=True):
+                np.testing.assert_array_equal(actual, expected)
+
+    def test_static_pixel_can_leak_on_a_moving_track(self) -> None:
+        u = np.zeros((4, 1, 4))
+        u[:, 0, 0] = 1
+        v, _, _ = ccd.apply_cd_shuffle(u, u, np.ones_like(u), *ccd.cd_shuffle(4, 1, True))
+        np.testing.assert_array_equal(v.sum(axis=0), np.zeros((1, 4)))
+        self.assertEqual(sum(v[q, 0, q] for q in range(4)), 1.0)
+
+    def test_retained_support_distribution(self) -> None:
+        from collections import Counter
+
+        counts = Counter(int((ccd.cd_shuffle(140, p, False)[0] >= 0).sum()) for p in range(1, 128))
+        self.assertEqual(counts, {140: 3, 136: 12, 128: 112})
+
     def test_mode_names(self) -> None:
         self.assertTrue(ccd.CD_MODE.match("cd1") and ccd.CD_MODE.match("cds127"))
         self.assertIsNone(ccd.CD_MODE.match("cd0"))

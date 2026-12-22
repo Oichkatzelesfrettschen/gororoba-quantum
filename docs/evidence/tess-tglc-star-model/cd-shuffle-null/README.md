@@ -1,7 +1,7 @@
 # Cayley-Dickson shuffle null for the shift-and-stack search
 
 A CCD-level test compares the largest of the 64 forward core maxima with the largest of M null core maxima. When
-all 64 + M maxima are exchangeable, the forward maximum is the largest with chance 64/(64 + M): 0.5 at M = 64, the
+all 64 + M maxima are jointly exchangeable with a unique winner, the forward maximum is the largest with chance 64/(64 + M): 0.5 at M = 64, the
 reversed pass alone. A program-wide chance of 0.05 over 8 tests sets 64/(64 + M) = 0.05/8, so M = 10,176 null core
 maxima per test. The reversed pass supplies one realization. This directory tests a family of realizations built from the
 Cayley-Dickson sign table: left multiplication by a basis unit, read as an operation on time bins.
@@ -13,15 +13,37 @@ Cayley-Dickson sign table: left multiplication by a basis unit, read as an opera
   [blind_search_ccd.py](../blind_search_ccd.py) search3 gives bin q the score images of bin p XOR q; cdsP also
   multiplies them by the sign. The shuffle acts after the background, on (u, f, w): the background estimate is the
   forward one, and bin q carries the background-subtracted images of bin p XOR q.
-- For 2^k bins, time reversal t -> 2^k - 1 - t is XOR with 2^k - 1: the reversed pass is the unsigned top unit.
+- For 2^k bins, time reversal t -> 2^k - 1 - t is XOR with 2^k - 1: this identifies the index maps. Equality of whole passes also requires preprocessing to commute with reversal.
 - e_p (e_p e_q) = -e_q for basis units at every level, so cd_sign(p, q) = -cd_sign(p, p XOR q): each pair of bins
-  {q, p XOR q} carries opposite signs, and a signed realization sums a static residual to exactly zero, the
-  pairwise cancellation of a two-term zero divisor (e_i + e_j)(e_k + s e_l) = 0 acting on bins.
-- The sign matrix is Hadamard at every level from 2 to 256 (T1), so the rows are balanced and mutually orthogonal.
+  {q, p XOR q} carries opposite signs, and equal residuals sampled at the same pixel cancel pairwise. This uses skew symmetry alone.
+- The sign matrix is Hadamard at every level from 2 to 256 (T1), so distinct rows are orthogonal. Only nonidentity rows are balanced against the all-ones row.
 - At 140 bins only units p < 128 keep at least half the bins (128 or more); cd_shuffle refuses the rest. One family that
   proves exchangeable supplies 127 realizations, 8,128 null core maxima per CCD-level test: 1/128 per test and 0.0625
   over 8 tests, short of the 0.05 budget; both families together reach 0.031 only if they are also exchangeable with
   each other.
+
+## What survives the observation map
+
+Write L_p for the matrix with column q equal to e_p e_q, and P for restriction to the observed bins.
+The signed gather reads y_q = sign(p,q) x_(p XOR q). On column vectors it implements
+A = P L_p^T P^T = -P L_p P^T for nonzero p. Keep this orientation for one-sided maxima.
+A squared is minus the diagonal live-bin mask, while the unsigned weight permutation squares to
+the positive mask. Among the 127 admitted units at 140 bins, 3 retain 140 bins, 12 retain 136 and
+112 retain 128. Full-table orthogonality alone cannot establish identical score laws after masking.
+
+For static image B and a track sampling positions r_q, each live pair contributes
+sign(p,q) times [B(r_q) - B(r_(p XOR q))] to the unweighted signed sum. A four-bin track
+r_q = q across a static row [1,0,0,0] at p = 1 sums to one. Every fixed column sums to zero.
+See the [operator tests](../../../../tests/test_tess_cd_shuffle_null.py).
+
+T4 measures a necessary mean under tie-free joint exchangeability. With four shuffles, the count K
+below the reference must be uniform on 0 through 4 under that hypothesis. A reference fixed at zero
+and a random permutation of (-2,-1,1,2) gives K = 2 every time. It passes a mean check exactly
+while the reference never wins. Even uniform within-core ranks would leave dependence across cores
+and the forward winner probability untested. Treat the registered band as a diagnostic only.
+For a new validation, preserve ties, support and core identities, report all five rank counts,
+and calibrate the complete maximum on held-out null fields with the same selection and preprocessing.
+Do not change the pilot thresholds retrospectively.
 
 ## Records
 
