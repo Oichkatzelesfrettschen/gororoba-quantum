@@ -2,7 +2,8 @@
 
 The record judges each row of
 [ledger.tsv](../../../evidence/a5-exceptional-fibers/ledger.tsv) whose primes column read `any` at
-commit 9b5a73af3 against the definition in `ledger.py`: a statement independent of the field.
+commit 9b5a73af3 against the definition in `ledger.py`, then "a statement independent of the field"; the
+same pull request widens that definition to rule 4 below.
 The label change edits the primes cell alone: 53 rows read `char0`, 11 `both`,
 7 `32009`, and 23 keep `any`. The same pull request adds prior sources to the basis cells of A5-661 and
 A5-765, two rows that read `odd` before and after.
@@ -161,7 +162,7 @@ and 12 over F_7, and the plane of A5-208 at beta = -2 reads 8 over Q and 16 over
 | A5-232 | any | char0 | H-orbit classes V and VB | nhat-bias/result.json; hardware_orbits.py |
 | A5-233 | any | char0 | readings, estimates or models of circuits built from real A_5 operands; real-valued quantities | collect and analysis records of the row |
 | A5-234 | any | char0 | nullities 28 and 60 hold in every odd characteristic; the row also infers from real hardware ratios | nhat-bias/result_wide.json; kernel table below |
-| A5-235 | any | both | Macaulay bound against measured h_2 and h_3 of W8 at the split primes | findings note, W8 rows; A5-139 |
+| A5-235 | any | both | Macaulay bound 167 against h_3 of W8: 600 at 32009 and at least 551 at 32029 | findings note, W8 rows; A5-139; A5-140 |
 | A5-238 | any | char0 | identity or statistics of an estimator on real contrasts | nhat-bias records |
 | A5-239 | any | char0 | readings, estimates or models of circuits built from real A_5 operands; real-valued quantities | collect and analysis records of the row |
 | A5-240 | any | char0 | readings, estimates or models of circuits built from real A_5 operands; real-valued quantities | collect and analysis records of the row |
@@ -190,3 +191,21 @@ and 12 over F_7, and the plane of A5-208 at beta = -2 reads 8 over Q and 16 over
 - `both` rows A5-033, A5-035 and A5-049 also have Q(i) evidence; the column holds one value.
 - The gororoba-math claims pin lists every findings row at a fixed commit and digests the whole line, so a
   later advance of `QUANTUM_FINDINGS` moves the digest of each changed row.
+
+## Review
+
+Pull request 1376, tier T3 by size. `agy` on gemini-4-neon-low read e21693ad6, and opencode on
+subq-savant-1.4-free at high effort read d445bed6a, both on the six claims of [brief.md](brief.md). The second reader had
+no shell.
+
+| # | Finding | Raised by | Disposition |
+|---|---|---|---|
+| 1 | Rows over rings that receive Z[i] keep `any`, which the column defines as independent of the field | agy, Savant | Fixed: rule 4 and the column definition in `ledger.py` state the class |
+| 2 | The producer's docstring promises a check it does not name | agy | Fixed in d445bed6a |
+| 3 | The credit in A5-765 reads wider than Remark 3(iv) | agy | Fixed in d445bed6a: the credit names the identity and the multiplicativity of N |
+| 4 | The header of this record omits the two credit edits | agy | Fixed in d445bed6a |
+| 5 | The reviewed text quotes the conclusion of Remark 3(iv) alone, so the argument credited in A5-765 is unverified | Savant | Refuted: arXiv 2403.18645v2, opened at the remark, reaches index two through n(x^m) = n(x)^m |
+| 6 | A5-040, A5-044 and A5-052 take the label of their successors, whose field their own text does not name | Savant | Boundary: the rule for superseded rows says so, and the three rows are superseded |
+| 7 | A5-235 reads `both` while its basis measures h_3 >= 551 at 32029 alone | Savant | Fixed: the verdict row cites A5-140, h_3 = 600 at 32009, above the bound 167 |
+
+Findings: 7. Fixed 5, refuted 1, boundary 1.
