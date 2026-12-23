@@ -90,3 +90,17 @@ Predictions; K10 and K11 replay the theorems under the repository's own implemen
   undecided there and does not show D_y = 0 identically.
 - **K13 (every w fails).** At the seven named A_5 points the compression of L_(e_16) has characteristic polynomial
   (x^2 + 1)^(k/2), so s = (t + 1)^(k/4), squarefree only at k = 4. Falsifier: a different polynomial.
+
+## Fifth revision: an A_7 box with k = 4 mod 8, written before its test
+
+The review of the fourth revision (agy, gemini-4-neon-low) noted that every nullity of the K11 scan is divisible by 8.
+An exploratory run then tallied the box e_1 +- e_2 +- e_b +- e_c with 32 < b < 41 and 64 < c < 128 and found the
+nullities 0, 8, 16, 24, 28, 32, 40, 48 and 56 on 1,696, 448, 400, 448, 144, 192, 176, 240 and 288 points, so the
+8-divisibility belongs to the K11 box. Those counts were read before this prediction and count as no test of it. The
+spectra of this box have not been computed.
+
+- **K14.** Over the 4,096 points e_1 +- e_2 +- e_b +- e_c with 32 < b < 41 and 64 <= c < 128 of A_7: (a) the 64 points with
+  c = 64 have nullity 0; (b) at the first point of each nonzero nullity in enumeration order, including nullity 28, where
+  k = 4 mod 8, ker L_y is J-stable, J_K^2 = -I, J_K anticommutes with every unit compression other than e_64,
+  C_w^2 = C_(w')^2 - w_64^2 I, the compression of L_(e_64) has characteristic polynomial (x^2 + 1)^(k/2), and the
+  characteristic polynomial is s(x^2)^2 for w1 and w2. Falsifier: any failure of (a) or (b).
