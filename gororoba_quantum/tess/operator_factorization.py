@@ -139,7 +139,7 @@ def coupled_perspective_bound_px(
 ) -> float:
     """Second-order Chebyshev estimate (pixels) including observer-target radial-parallax coupling.
 
-    The expression bounds the quadratic term of the expansion only, so it is an empirical bound on the integrated
+    The expression bounds the quadratic term of the expansion only, so it is an empirical estimate of the integrated
     supremum: the solar-system record measures where it holds. `line_of_sight_y` is the component of the unit line
     of sight along Earth's velocity, for `geometry_name="phase"`.
 

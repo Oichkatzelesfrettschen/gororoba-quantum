@@ -23,6 +23,7 @@ import resource
 import subprocess
 import sys
 import time
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -741,6 +742,20 @@ def measure_costs() -> dict[str, Any]:
     return {"tracks": 1000, "bins": 190, "frame": [74, 178], "evaluators": summary}
 
 
+def _shift_sum_parity_chunk(
+    item: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, tuple[slice, slice]],
+) -> tuple[float, int]:
+    """Largest core difference between tree stacks and `shift_sum` over one chunk of tracks, float64 then int64."""
+    cube_f64, cube_i64, stacks_f64, stacks_i64, dxs, dys, (core_y, core_x) = item
+    f64_diff, i64_diff = 0.0, 0
+    for stack_f64, stack_i64, dx, dy in zip(stacks_f64, stacks_i64, dxs, dys, strict=True):
+        ref_f64 = shift_sum(cube_f64, dx, dy)
+        ref_i64 = shift_sum(cube_i64.astype(np.float64), dx, dy).astype(np.int64)
+        f64_diff = max(f64_diff, float(np.max(np.abs(stack_f64[core_y, core_x] - ref_f64[core_y, core_x]))))
+        i64_diff = max(i64_diff, int(np.max(np.abs(stack_i64[core_y, core_x] - ref_i64[core_y, core_x]))))
+    return f64_diff, i64_diff
+
+
 def run_dyadic_dag_benchmarks() -> dict[str, Any]:
     """Verify `DyadicTrackTree` parity with `shift_sum` at 30 au and count additions at 30 au and 15 au."""
     dx30, dy30 = _rounded_tracks_at_distance(30.0)
@@ -760,20 +775,22 @@ def run_dyadic_dag_benchmarks() -> dict[str, Any]:
 
     # Compare against exact `blind_search.shift_sum` across a deterministic strided cover of 128 tracks + extrema.
     sample_ids = sorted(set(np.linspace(0, tree30.n_tracks - 1, min(128, tree30.n_tracks), dtype=int).tolist()))
-    max_f64_diff = 0.0
-    max_i64_diff = 0
-    core_y = slice(my, ny - my)
-    core_x = slice(mx, nx - mx)
-    for m in sample_ids:
-        ref_f64 = shift_sum(cube_f64, dx30[m], dy30[m])
-        ref_i64 = shift_sum(cube_i64.astype(np.float64), dx30[m], dy30[m]).astype(np.int64)
-        max_f64_diff = max(max_f64_diff, float(np.max(np.abs(stack_f64[m, core_y, core_x] - ref_f64[core_y, core_x]))))
-        max_i64_diff = max(max_i64_diff, int(np.max(np.abs(stack_i64[m, core_y, core_x] - ref_i64[core_y, core_x]))))
+    core = (slice(my, ny - my), slice(mx, nx - mx))
+    chunks = [sample_ids[k : k + 16] for k in range(0, len(sample_ids), 16)]
+    diffs = parallel.ordered_map(
+        _shift_sum_parity_chunk,
+        [(cube_f64, cube_i64, stack_f64[ids], stack_i64[ids], dx30[ids], dy30[ids], core) for ids in chunks],
+        min_items=2,
+    )
+    max_f64_diff = max(d[0] for d in diffs)
+    max_i64_diff = max(d[1] for d in diffs)
 
     dx15, dy15 = _rounded_tracks_at_distance(15.0)
     tree15 = build_dyadic_track_tree(dx15, dy15)
 
-    segment_gains_15au = [segmented_partial_sum_gain(dx15, dy15, s) for s in (1, 2, 4, 8, 16)]
+    segment_gains_15au = parallel.ordered_map(
+        partial(segmented_partial_sum_gain, dx15, dy15), [1, 2, 4, 8, 16], min_items=2
+    )
 
     return {
         "grid_30au": {
@@ -831,11 +848,53 @@ def _simulate_two_body_radec(
     return ra, dec
 
 
+def _ephemeris_case(job: tuple[dict[str, Any], np.ndarray, np.ndarray]) -> dict[str, Any]:
+    """Fit one body class of the ephemeris benchmark: the 6-parameter solver and the 4-parameter straight track."""
+    item, times, obs_xyz = job
+    mid = int(times.size // 2)
+    obs0 = obs_xyz[mid]
+    r0_vec = np.asarray(item["r0_vec"], dtype=np.float64)
+    r0_mag = float(np.linalg.norm(r0_vec))
+    v_esc = escape_speed_au_day(r0_mag)
+    p0 = r0_vec - obs0
+    true_delta = float(np.linalg.norm(p0))
+    true_pi = 1.0 / true_delta
+    n0 = p0 / true_delta
+    east, north = tangent_basis(n0)
+    ft_e, ft_n = item["v_frac_tan"]
+    fr = float(item["v_frac_rad"])
+    v0_vec = v_esc * (ft_e * east + ft_n * north + fr * n0)
+    if "v_inf_km_s" in item:
+        speed = math.hypot(float(item["v_inf_km_s"]) * KM_S_TO_AU_DAY, v_esc)
+        v0_vec = v0_vec * (speed / float(np.linalg.norm(v0_vec)))
+    speed_over_esc = float(np.linalg.norm(v0_vec)) / v_esc
+
+    ra_deg, dec_deg = _simulate_two_body_radec(times, obs_xyz, r0_vec, v0_vec)
+    fit6 = fit_heliocentric_linear_track(times, ra_deg, dec_deg, obs_xyz, t0=float(times[mid]))
+    straight_max_px, straight_rms_px = fit_straight_track_4param(
+        times, ra_deg, dec_deg, obs_xyz, t0=float(times[mid]), delta_au_fixed=30.0
+    )
+    pi_rel_err = abs(fit6.pi_delta_inv_au - true_pi) / true_pi
+
+    return {
+        "body_class": str(item["body_class"]),
+        "heliocentric_r_au": r0_mag,
+        "true_delta_au": true_delta,
+        "fitted_delta_au": fit6.delta_au,
+        "pi_delta_rel_error": pi_rel_err,
+        "speed_over_escape": speed_over_esc,
+        "v_inf_km_s": (v_esc / KM_S_TO_AU_DAY) * math.sqrt(max(0.0, speed_over_esc**2 - 1.0)),
+        "is_unbound_hyperbolic": speed_over_esc > 1.0,
+        "fit6_max_residual_px": fit6.max_residual_px,
+        "fit6_rms_residual_px": fit6.rms_residual_px,
+        "straight4_30au_max_residual_px": straight_max_px,
+        "straight4_30au_rms_residual_px": straight_rms_px,
+    }
+
+
 def run_ephemeris_benchmarks() -> list[dict[str, Any]]:
     """Test the 6-parameter linear inverse-distance + solar-gravity solver across bound and unbound body classes."""
     times, obs_xyz, _, _, _ = _synthetic_sector19_geometry(n_bins=64, span_days=24.97)
-    mid = int(times.size // 2)
-    obs0 = obs_xyz[mid]
 
     # Representative solar-system classes, including radial velocity and unbound hyperbolic excess.
     cases: list[dict[str, Any]] = [
@@ -873,48 +932,7 @@ def run_ephemeris_benchmarks() -> list[dict[str, Any]]:
         },
     ]
 
-    results: list[dict[str, Any]] = []
-    for item in cases:
-        r0_vec = np.asarray(item["r0_vec"], dtype=np.float64)
-        r0_mag = float(np.linalg.norm(r0_vec))
-        v_esc = escape_speed_au_day(r0_mag)
-        p0 = r0_vec - obs0
-        true_delta = float(np.linalg.norm(p0))
-        true_pi = 1.0 / true_delta
-        n0 = p0 / true_delta
-        east, north = tangent_basis(n0)
-        ft_e, ft_n = item["v_frac_tan"]
-        fr = float(item["v_frac_rad"])
-        v0_vec = v_esc * (ft_e * east + ft_n * north + fr * n0)
-        if "v_inf_km_s" in item:
-            speed = math.hypot(float(item["v_inf_km_s"]) * KM_S_TO_AU_DAY, v_esc)
-            v0_vec = v0_vec * (speed / float(np.linalg.norm(v0_vec)))
-        speed_over_esc = float(np.linalg.norm(v0_vec)) / v_esc
-
-        ra_deg, dec_deg = _simulate_two_body_radec(times, obs_xyz, r0_vec, v0_vec)
-        fit6 = fit_heliocentric_linear_track(times, ra_deg, dec_deg, obs_xyz, t0=float(times[mid]))
-        straight_max_px, straight_rms_px = fit_straight_track_4param(
-            times, ra_deg, dec_deg, obs_xyz, t0=float(times[mid]), delta_au_fixed=30.0
-        )
-        pi_rel_err = abs(fit6.pi_delta_inv_au - true_pi) / true_pi
-
-        results.append(
-            {
-                "body_class": str(item["body_class"]),
-                "heliocentric_r_au": r0_mag,
-                "true_delta_au": true_delta,
-                "fitted_delta_au": fit6.delta_au,
-                "pi_delta_rel_error": pi_rel_err,
-                "speed_over_escape": speed_over_esc,
-                "v_inf_km_s": (v_esc / KM_S_TO_AU_DAY) * math.sqrt(max(0.0, speed_over_esc**2 - 1.0)),
-                "is_unbound_hyperbolic": speed_over_esc > 1.0,
-                "fit6_max_residual_px": fit6.max_residual_px,
-                "fit6_rms_residual_px": fit6.rms_residual_px,
-                "straight4_30au_max_residual_px": straight_max_px,
-                "straight4_30au_rms_residual_px": straight_rms_px,
-            }
-        )
-    return results
+    return parallel.ordered_map(_ephemeris_case, [(item, times, obs_xyz) for item in cases], min_items=2)
 
 
 def _linearity_row(case: tuple[float, str]) -> dict[str, Any]:
@@ -1197,6 +1215,12 @@ def validate(result: dict[str, Any]) -> None:
     for c in unbounded:
         counts[f"unbounded:{c['unbounded_reason']}"] += 1
     require(counts == EXPECTED_CELL_COUNTS, f"headline cell counts moved: {counts}")
+    summary = result["summary_bounds"]
+    require(
+        (summary["bounded_cells"], summary["executable_cells"], summary["index_register_exceeds_device_cells"])
+        == (counts["bounded"], counts["executable"], len(cells) - counts["executable"]),
+        "summary counts disagree with the cells",
+    )
     require(
         result["summary_bounds"]["max_speedup_upper_bound"]
         == max(float(c["speedup_upper_bound"]) for c in cells if c["bounded"]),

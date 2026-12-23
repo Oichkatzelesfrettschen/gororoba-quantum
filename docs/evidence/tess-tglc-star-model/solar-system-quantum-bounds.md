@@ -35,6 +35,8 @@ algorithm runs slower: an algorithm family, device or cost model outside the mat
   and 2 crossing cells of the sensitivity table. Every other number of the note (the $\mathcal{S}_{\max}$ and
   $\mathcal{S}_{\min}$ values, the sensitivity maxima, the calibration table, the crossover values and the tables of
   section 4) transcribes the record, which `--check` reproduces; the prose restating them carries no check of its own.
+  The survival floor $10^{-18}$, the 256 shots and the $\max(10\ \text{ms}, 1000\,t_{\text{shot}})$ mesh time are
+  constants of the script, outside the record.
 
 ### Sensitivity to the cost model
 
@@ -44,7 +46,7 @@ Each row recomputes all 270 cells under the named relaxation.
 |---|---:|---|---:|
 | cost model | 0.000168 | `emerald/Q4/R3` | 0 |
 | zero job overhead | 0.000168 | `emerald/Q4/R3` | 0 |
-| 1 shot per hypothesis (Q4) | 0.214 | `emerald/Q4/R3` | 0 |
+| 1 shot per hypothesis, no preparation gates (Q4) | 0.214 | `emerald/Q4/R3` | 0 |
 | $n/\lceil\log_2 M\rceil$ parallel copies | 0.000353 | `ibm_kingston/Q4/R3` | 0 |
 | free coherent QRAM | 0.183 | `emerald/Q1/R3` | 0 |
 | noiseless | 13.7 | `emerald/Q1/R3` | 14 |
@@ -249,7 +251,7 @@ about a per-axis Chebyshev line, so sampling reads low and the line fit reads hi
 $$\mathbf{c}_2 = \frac{-\mathbf{v}_\perp v_\parallel + \mathbf{v}_\perp v_{\oplus,\parallel} + \mathbf{v}_{\oplus,\perp} v_\parallel}{\Delta_0^2}$$
 and is an empirical estimate of the integrated supremum, not a bound on it. The worst sampled ratio over heliocentric
 phase (10 degree steps) is
-1.0048 at 5 au, 1.0002 at 9 au, 0.9986 at 12 au, 0.9978 at 15 au, 0.9948 at 26 au, 0.9949 at 40 au. It stays within 0.6% of 1 from $r_0 = 9$ au and is exceeded at 5 au.
+1.0048 at 5 au, 1.0002 at 9 au, 0.9986 at 12 au, 0.9978 at 15 au, 0.9948 at 26 au, 0.9949 at 40 au. It stays within 0.6% of 1 from $r_0 = 9$ au and is exceeded at 5 au (1.0048) and 9 au (1.0002).
 The crossing of 0.10 px over every observer-target angle is $\Delta_0 = 26.7$ au rigid (solar elongation 40 degrees)
 and 15.2 au with 5 sheets (solar elongation 0 degrees; 0 is conjunction, where TESS does not observe). The 5-sheet
 residual peaks at the sheet edges (radial fraction $\pm 0.2$, $\pm 0.6$), reads 0.212 px at $r_0 = 12$ au opposition,
