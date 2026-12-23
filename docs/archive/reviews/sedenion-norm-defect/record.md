@@ -21,12 +21,26 @@ could not run code and read the files of ecde2d3e.
 2. agy, `signed_paulis` returns the negated coefficient where X and Z overlap an odd number of times: fixed in ecde2d3e, with a test
    on a matrix that is not symmetric. The 84 projectors are symmetric, so their verdict was unaffected.
 3. agy, no check builds an eight-dimensional subalgebra: fixed in ecde2d3e for the 42 planes.
-4. agy, "holds when both halves are imaginary" rests on one element: fixed in ecde2d3e. The script proves the determinant for every element
-   by three polynomial identities, and the note states that formula.
+4. agy, "holds when both halves are imaginary" rests on one element: fixed in ecde2d3e. Three polynomial identities give the eigenvalues of
+   L_v^T L_v for every element, hence the square of the determinant; see 9 for its sign and 11 for its source.
 5. agy, a list of false claims carries the tag of the script: fixed in ecde2d3e, the tag is removed.
 6. Savant, the 84 operators sum to a projector and not to 1: fixed, the note names the missing element.
 7. Savant, "holds one of its annihilators" reads as a property of the plane: fixed, the note names the zero divisor.
 8. Savant, a column "Decided" holds undecided and vague claims: fixed, the column reads "Examined".
+
+## Further reader
+
+The owner chose `opencode-go/deepseek-v4.1-flash` at the T3 offer. It read 62a24892 with the dispositions above, found no error in the
+norm defect, the g2 kernel or the agreement of the two determinant formulas, and reported four defects.
+
+9. The three identities give the square of the determinant and leave its sign open: fixed. The determinant is a polynomial whose square is
+   R^2, so it is R or -R, and the script evaluates it at e0, where both are 1.
+10. `subalgebras` tested one of the two signs of each plane, so disposition 3 claimed more than the check: fixed. It runs over the 84 signed
+    elements and requires one span for both signs of a plane.
+11. The determinant and the spectrum are published and recorded in this repository (Koebisu, Theorem 3.7; Skiouris, Theorem 4.1), and the
+    section cited neither: fixed, both are cited and the script counts as a replay.
+12. Disposition 4 said that the script proves the determinant, and the index names an Advisor review that this record lacked: fixed, the
+    disposition is corrected and the Advisor's section follows.
 
 ## Measured
 

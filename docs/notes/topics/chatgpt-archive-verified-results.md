@@ -252,10 +252,13 @@ Survives, and stood in neither repository by keyword search:
 
 Fails:
 - det L_v = |v|^8 ((|v_1|^2 - |v_2|^2)^2 + 4 <v_1, v_2>^2)^2 for every sedenion v = (v_1, v_2): at v = e0 + e9 the right side
-  is 0 and the determinant is 256. For every v the determinant is |v|^8 (|v|^4 - 4 |u ^ w|^2)^2 with u and w the
-  imaginary parts of the two halves: B = L_v^T L_v - |v|^2 satisfies B^3 = 4 |u ^ w|^2 B, tr B = 0 and
-  tr B^2 = 32 |u ^ w|^2 as polynomial identities, so L_v^T L_v has the eigenvalues |v|^2 (eight times) and
-  |v|^2 +- 2 |u ^ w| (four times each). [E][T] The two formulas agree when both halves are imaginary.
+  is 0 and the determinant is 256. The published formula for every v is |v|^8 (|v|^4 - 4 |u ^ w|^2)^2 with u and w the
+  imaginary parts of the two halves ([P], Koebisu, Theorem 3.7, [2512.13002](../papers/2512.13002.md)). For imaginary
+  halves the eigenvalues of L_v^T L_v, |v|^2 (eight times) and |v|^2 +- 2 |u ^ w| (four times each), are published too
+  ([P], Skiouris, Theorem 4.1, [note](../papers/skiouris-2026-algebraic-hiddenness.md)). The script reproduces both for
+  every v: B = L_v^T L_v - |v|^2 satisfies B^3 = 4 |u ^ w|^2 B, tr B = 0 and tr B^2 = 32 |u ^ w|^2 as polynomial
+  identities, which gives the eigenvalues and the square of the determinant, and the value 1 at v = e0 gives its
+  sign. [E][T] The archive's formula agrees with the published one when both halves are imaginary.
 - Sums over all basis units as zero divisors, products of distinct basis units that vanish, zero divisors that first
   appear above dimension 16, and scalar multiples of an algebra ("fractal embeddings") that reduce its zero divisors. [T]
 

@@ -207,20 +207,29 @@ def four_term_annihilators(elements: list[Terms]) -> dict[str, object]:
 
 
 def subalgebras(elements: list[Terms]) -> int:
-    """Each plane of e_i and e_(8+j) lies in the span of eight units, closed under the product, with zero divisors."""
-    planes = {tuple(a) for a in elements}
-    for i, j in planes:
-        a = next(a for a in elements if tuple(a) == (i, j))
+    """Each e_i + s e_(8+j) and one of its annihilators lie in the span of eight units, closed under the product.
+
+    Both signs of a plane reach the same span. The product of two units is a unit up to sign with the XOR of the
+    indices, so a span closed under XOR is a subalgebra.
+    """
+    spans: dict[tuple[int, ...], set[frozenset[int]]] = {}
+    for a in elements:
         partner = next(b for b in elements if not times(a, b))
         span = {0}
-        for unit in (i, j, *partner):
+        for unit in (*a, *partner):
             span |= {unit ^ x for x in span}
-        require(len(span) == 8, f"span of the plane {i}, {j}: {sorted(span)}")
-    return len(planes)
+        require(len(span) == 8, f"span of {a}: {sorted(span)}")
+        spans.setdefault(tuple(a), set()).add(frozenset(span))
+    require(all(len(s) == 1 for s in spans.values()), "one span for both signs of a plane")
+    return len(spans)
 
 
 def determinant_formula() -> None:
-    """With B = L_v^T L_v - |v|^2 and A^2 = |u ^ w|^2: B^3 = 4 A^2 B, tr B = 0 and tr B^2 = 32 A^2 as polynomials."""
+    """With B = L_v^T L_v - |v|^2 and A^2 = |u ^ w|^2: B^3 = 4 A^2 B, tr B = 0 and tr B^2 = 32 A^2 as polynomials.
+
+    They give the eigenvalues of L_v^T L_v, hence det(L_v)^2 = R^2 with R = |v|^8 (|v|^4 - 4 A^2)^2. Polynomials over
+    the integers have no zero divisors, so det L_v is R or -R; determinant_control evaluates it at e0, where R = 1.
+    """
     ctx = fmpz_mpoly_ctx.get([f"v{i}" for i in range(DIM)], Ordering.degrevlex)
     v, zero = ctx.gens(), ctx.constant(0)
     left = [[SIGN[r ^ c][c] * v[r ^ c] for c in range(DIM)] for r in range(DIM)]
@@ -244,10 +253,10 @@ def determinant_formula() -> None:
 def determinant_control() -> dict[str, int]:
     """det L_v = |v|^8 D_2^2 with D_2 = (|v_1|^2 - |v_2|^2)^2 + 4 <v_1, v_2>^2 fails at e0 + e9."""
     out = {}
-    for name, v in (("e1+e10", {1: 1, 10: 1}), ("e0+e9", {0: 1, 9: 1})):
+    for name, v in (("e0", {0: 1}), ("e1+e10", {1: 1, 10: 1}), ("e0+e9", {0: 1, 9: 1})):
         columns = [times(v, {c: 1}) for c in range(DIM)]
         out[name] = int(fmpz_mat([[c.get(r, 0) for c in columns] for r in range(DIM)]).det())
-    require(out == {"e1+e10": 0, "e0+e9": 256}, f"determinants {out}")
+    require(out == {"e0": 1, "e1+e10": 0, "e0+e9": 256}, f"determinants {out}")
     return out
 
 
