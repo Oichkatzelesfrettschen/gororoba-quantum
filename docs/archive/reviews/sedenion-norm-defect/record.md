@@ -52,9 +52,15 @@ It read 83309ba9 with the dispositions above and confirmed 9 to 12.
 14. The keyword search had missed two notes, so each item was searched again in the vocabulary of the papers: fixed. The subalgebras are the
     quasi-octonion copies of Cawagas (Proposition 2), the 24 vertices are one box-kite, the two projector factors are the sectors of
     `singular_sector_dynamics.md`, and the frame constant and the span of 22 are elementary; each item says so.
-15. "Mostly textbook lines" was not measured: fixed, the class is named by the rule of the screen.
+15. "Mostly textbook lines" was not measured: fixed. Reading the class showed two errors of the note: one of the 1,857 records was a
+    slice footer, and 59 tagged claims of the lowest rank had no verdict although the text said that every tagged claim was examined.
+    The 59 have verdicts now, and a random sample of 40 describes the rest.
 16. The count of 306 conversations was questioned: it stands. The ranking holds 318, and twelve were read in full before the screen.
 17. The index line omitted the further reader: fixed.
+
+## Hosted round
+
+Codex reviewed f2c323e4 and reported no finding. The corrected counts of disposition 15 came after it and change prose alone.
 
 ## Measured
 

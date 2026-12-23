@@ -208,18 +208,21 @@ Fails:
 
 ## All remaining conversations, read by a screen (created 2024 to 2026)
 
-The other 306 conversations of the ranking were read whole, in 471 slices without their code blocks, by one screening call
-per slice (Claude Haiku 5.5) that quoted each precise claim. The screen returned 1,857 distinct candidates. The 292 that
-it tied to an open question or a recorded fact, or placed in its top rank, were examined with exact checks; the other
-1,565, which the screen ranked lower and tied to no open question or recorded fact, carry no verdict. In a calibration on
-a conversation whose results were known the screen found three of four, so a missed claim stays possible.
+The other 306 conversations of the ranking were read whole, in 471 slices without their code blocks, by one screening
+call per slice (Claude Haiku 5.5) that quoted each precise claim, ranked it from 1 to 3 and tagged it when it touched an
+open question or a recorded fact. The screen returned 1,856 distinct candidates. All 324 tagged claims and the 27
+untagged ones of the top rank were examined against an exact check or a named source, with the outcomes below. The other
+1,505 were not. In a random sample of 40 of the 1,564 claims outside the first row, 34 concerned other subjects (physics,
+analysis, number theory, shot statistics) and none bore on an open question. In a calibration on a conversation whose
+results were known the screen found three of four, so a missed claim stays possible.
 
-| Examined | Hold | Published | In part | Fail | Undecided | Vague |
-|---|---|---|---|---|---|---|
-| 292 | 139 | 45 | 13 | 76 | 9 | 10 |
+| Claims | Examined | Hold | Published | In part | Fail | Undecided | Vague |
+|---|---|---|---|---|---|---|---|
+| Top rank, and second rank with a tag | 292 | 139 | 45 | 13 | 76 | 9 | 10 |
+| Lowest rank with a tag | 59 | 22 | 16 | 4 | 9 | 2 | 6 |
 
-Written before the checks ran: 45 to 70 percent hold or are published (measured 63), 15 to 35 percent fail (measured 26),
-and at most five settle or narrow an open question (measured none). The A_5 rank loci, the Pfaffian cofactors, the cone of
+Written before the checks of the first row ran: 45 to 70 percent hold or are published (measured 63), 15 to 35 percent
+fail (measured 26), and at most five settle or narrow an open question (measured none). The A_5 rank loci, the Pfaffian cofactors, the cone of
 degree 14 and the associator counts that hold were already recorded here or in gororoba-math. The [E] values below come
 from [scripts/sedenion_norm_defect_checks.py](../../../scripts/sedenion_norm_defect_checks.py) and [its
 test](../../../tests/scripts/test_sedenion_norm_defect_checks.py), a second implementation beside the exact checks of the
