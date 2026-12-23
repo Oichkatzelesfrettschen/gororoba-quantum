@@ -41,13 +41,9 @@ and the Kaggle noise-snapshot rule.
     (`docs/notes/kaggle/substrates.md`). The case's run first applies
     `docs/notes/kaggle/gpu-runbook.md`: local rehearsal, vectorized
     estimators, a sized timeout.
-  - Hardware: Tuna-17 through Quantum Inspire, under its submission rules
-    ([Quantum Inspire](../quantum_inspire/README.md#binding-rules)). `submit` refuses while any hardware job of the
-    account is unfinished or ended under `HARDWARE_PAUSE_SECONDS` ago, so
-    the run cannot overlap another session's job. Fifteen of 17 qubits
-    include qubits the Tuna-17 notes exclude for readout or coupler faults
-    (`docs/notes/quantum_inspire/experiments.md`), so the case names each
-    one it uses.
+  - Hardware: IQM Garnet through Resonance, under its submission rules
+    ([IQM](../iqm/README.md)). The case names each qubit it uses, the
+    calibration set and the credit ceiling.
 - IBM hardware serves 16 or more qubits, or a smaller run whose question
   concerns the device itself (a named qubit's readout, detuning or drift);
   its case states why Aer cannot answer it.

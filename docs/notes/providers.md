@@ -10,7 +10,7 @@ Tokens, keys, key-file locations, MCP registrations, account state and access
 limits are recorded in the private gororoba-infrastructure repository, never
 in this one.
 
-- Quantum Inspire (retained runs only; its hardware takes no new job): [quantum_inspire/README.md](quantum_inspire/README.md);
+- Quantum Inspire (emulators and retained runs; the Tuna devices take no new job): [quantum_inspire/README.md](quantum_inspire/README.md);
   interpreter `QI_PYTHON` (Python 3.13 venv `QI_ENV`); MCP `quantum-inspire`.
 - Open Quantum: [open_quantum/README.md](open_quantum/README.md);
   interpreter `OQ_PYTHON` (venv `OQ_ENV`); MCP `openquantum`; key file named by

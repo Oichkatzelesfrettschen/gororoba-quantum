@@ -1,5 +1,9 @@
 # BDSC Tuna-17 Pauli pilot
 
+The Tuna devices take no new job: transmon hardware runs on IBM or IQM only
+([machine routing](../notes/machine-routing.md)). The steps below
+stay as the record of this series.
+
 This runbook orders the series that
 [bdsc-tuna17-pauli-pilot.md](../design/bdsc-tuna17-pauli-pilot.md) designs and
 `scripts/qi_bdsc_pauli_cases.py` builds: twelve witness circuits, three

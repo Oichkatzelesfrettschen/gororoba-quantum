@@ -23,8 +23,10 @@ reason a cheaper substrate fails.
 | gate-model circuit on a second vendor's chip, or a hardware circuit below 16 qubits | IQM `garnet` or `emerald` through Resonance | an independent superconducting device with a pinned calibration set | [IQM notes](iqm/README.md) | approval of a written case for every provider job |
 | cross-device replication of a Heron result | the other Heron r2 device | separates a device effect from an algebra effect | [QPU time](ibm_quantum/qpu-submission.md) | IBM serves 16 or more qubits, or the device itself |
 
-Transmon hardware jobs run on IBM or IQM only (owner, 2026-12-22). Quantum Inspire hardware and every other transmon provider take no
-new job. The Quantum Inspire contract block, gates and reader below stay for its retained runs.
+Transmon hardware jobs run on IBM or IQM only (owner, 2026-12-22): the Tuna devices of Quantum Inspire and the transmon devices of every
+other vendor take no new job. Tuna-17 was the one zero-credit hardware route, so hardware replication now draws on IQM credits or
+IBM quota, and raw per-shot order has no assigned route. The Quantum Inspire contract block, gates and reader below stay for its
+retained runs and its emulators.
 
 The per-device capability notes (timing, qubit health, per-job seconds and credits) are `docs/notes/ibm_quantum/machine-capabilities.md`
 on branch `machine-capabilities`, `docs/notes/quandela/belenos-capabilities.md` on branch `quandela-belenos-capabilities` and

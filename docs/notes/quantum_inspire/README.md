@@ -1,7 +1,9 @@
 # Quantum Inspire guides
 
-Quantum Inspire (QuTech, TU Delft and TNO) is the repository's second
-hardware provider. These guides cover the account, the machines, their
+Quantum Inspire (QuTech, TU Delft and TNO) is the provider of the retained
+Tuna runs and of the QX and Ry emulators. The Tuna devices take no new job: transmon hardware runs on IBM or IQM only
+([machine routing](../machine-routing.md)).
+These guides cover the account, the machines, their
 limits, the toolchain and the experiments run on them; the section
 "Binding rules" below carries the binding rules and the gated backend
 table. The live pages at <https://www.quantum-inspire.com/kbase/> and the
@@ -191,7 +193,8 @@ nothing. The general conditions license every uploaded algorithm, datum and
 code to QuTech for its own and third-party use, so nothing confidential is
 submitted.
 
-**Submission.** A Quantum Inspire hardware or emulator submission waits for
+**Submission.** The hardware rules here describe how the retained Tuna runs
+were sent; no new Tuna batch is submitted. A Quantum Inspire hardware or emulator submission waits for
 the user's approval of a written case, like an IBM run, though it spends no
 metered quota. `"$QI_PYTHON" scripts/qi_platform.py submit CASE_DIR
 --backend-type-id N --approval TEXT` verifies every circuit against its
@@ -215,7 +218,7 @@ a series of `batch-NN/` cases within that limit, and
 `scripts/check_qi_platform_retention.py` passes every generated batch through
 submit's checks up to the first request. Runs live under
 results/quantum_inspire/runs/. A question about the Tuna devices themselves
-(their crosstalk, coherent error, readout) is a hardware question; any
+(their crosstalk, coherent error, readout) reads the retained runs; any
 simulation of 14 qubits or fewer still runs on Kaggle.
 
 **MCP.** scripts/qi_mcp_server.py, registered at user scope as

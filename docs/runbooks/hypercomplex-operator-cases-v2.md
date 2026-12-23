@@ -1,5 +1,9 @@
 # Hypercomplex operator cases
 
+The Tuna devices take no new job: transmon hardware runs on IBM or IQM only
+([machine routing](../notes/machine-routing.md)). The Quantum Inspire
+steps below stay as the record of the retained pilot.
+
 This file succeeds [`hypercomplex-operator-cases.md`](hypercomplex-operator-cases.md) (sha256 `511c275717c29a42492714ac3a5af97a7c3a5d5151bcc9c951c46d2249b97134`), whose bytes stay as the
 records that pin them observed. The two differ only in the billing sentence of the Quandela execution paragraph, which here states the
 iterated-job charge that `qd_platform.job_billing` applies: 1 credit plus 1e-6 per shot of the smaller of

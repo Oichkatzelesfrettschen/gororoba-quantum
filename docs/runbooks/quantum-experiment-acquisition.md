@@ -97,6 +97,10 @@ nor permission to spend credits.
 
 ## Submit and collect
 
+The Tuna devices take no new job: transmon hardware runs on IBM or IQM only
+([machine routing](../notes/machine-routing.md)). The Quantum Inspire
+steps apply to its emulators and to collecting retained runs.
+
 Use `scripts/qi_platform.py` or `scripts/qd_platform.py` with the approved successor case. Both runners
 retain their existing approval, checkpoint and lossless collection behavior. The Quantum Inspire runner
 obeys the three-circuit hardware batch policy and its interbatch pauses. An account-wide queue observation
