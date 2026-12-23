@@ -10,8 +10,9 @@ read head a7161f985 on one [brief](brief.md). Fixes and two new predictions land
 | pair, second | opencode | opencode-go/subq-savant-1.4-free#high | none | failed attempt: provider.no-route, "Model unavailable" (04:38Z); `opencode-redteam.sh --list` showed no Go or Zen free row |
 | pair, second (fallback 1) | agy | claude-sonnet-5-5-high | a7161f985, detached checkout | report, 3 important and 3 minor findings, three structure leads; tree unchanged |
 | T3, owner's pick | NVIDIA | nvidia-api/auto, answered by nemotron-3.5-lightning-30b-a3b | fcb3705df, public brief with the sources inlined | report, no defect; the ultra and super-vl rows ended at their length limit with no report text |
-| T3, owner's pick | opencode | opencode-go/subq-savant-1.4-free#high | 6771803c9 | report, 1 important and 8 minor findings, four structure leads; its sandbox refused the interpreter; tree unchanged. The first attempt (04:38Z) and the listing until 09:14Z found no row while the client configuration enabled only lab-router providers |
+| T3, owner's pick | opencode | opencode-go/subq-savant-1.4-free#high, the first Go always-free row of the pick order, on the extended [brief](brief-savant.md) | 6771803c9 | report, 1 important and 8 minor findings, four structure leads; its sandbox refused the interpreter; tree unchanged. The first attempt (04:38Z) and the listing until 09:14Z found no row |
 | last | Advisor | advisor tool | fac117b14 with this table | see "Advisor" |
+| last, second read | Advisor | advisor tool | eccc147fe, Savant's findings alone | see "Advisor" |
 
 The fallback seat ran twice. The first run read the session worktree while that tree moved under the fixes, so the
 session stopped it (04:47Z) and reran the seat on a detached checkout at a7161f985. That run exited 5 because another
@@ -40,15 +41,15 @@ of the divisibility by 8, which the README confines to the box with b < 32; no c
 
 | # | Finding | Disposition |
 |---|---|---|
-| S1 | the A_7 first-point rows are pinned by label, not by their recomputed kernel, and the family's `kernel 8` count is never required | Fixed: validate requires each first point's kernel and the family count, and pytest mutates both |
-| S2 | the squarefree-constant flag of K15 follows from the shift, since a translate keeps squarefreeness | Fixed in the README: one line of evidence; the flag stays as a restatement |
-| S3 | y_0 = 0 is Lemma 9.4 of [DDD], not 9.5 | Fixed: README, ledger A5-773 and the claim cite Lemmas 9.4 and 9.5 (the reading note pairs them) |
-| S4 | conjugation reversal is neither (i) nor (iv) | Fixed: statement 9 names it as the anti-automorphism property of the involution |
-| S5 | at w_h = 0 the kernel block has the single eigenvalue 0 | Fixed: the block's characteristic polynomial is written for every w_h |
-| S6 | Proposition 3.20 needs nonzero w; the claim's statement omits y = 0 | Fixed: README and claim |
-| S7 | the step from even multiplicities to rational s is not written | Fixed: statement 9 adds the monic square root and the pairing of +- i beta |
-| S8 | "squarefree for generic w" reads wider than the points with a witness | Fixed: statement 11 restricts it to those points |
-| S9 | the claim says `math_sources` cites two files it never reads | Fixed: the claim's boundary cites them itself |
+| S1 | the A_7 first-point rows are pinned by label, not by their recomputed kernel, and the family's `kernel 8` count is never required | Fixed in eccc147fe: validate requires each first point's kernel and the family count, and pytest mutates both |
+| S2 | the squarefree-constant flag of K15 follows from the shift, since a translate keeps squarefreeness | Fixed in eccc147fe in the README: one line of evidence; the flag stays as a restatement |
+| S3 | y_0 = 0 is Lemma 9.4 of [DDD], not 9.5 | Refuted on the page: Lemma 9.5 of the hashed v1 PDF (sha256 3caddaf6d09b32b76ac4e4081ca0ebd0115d41aff0e94a77581fca85fab9c9a5) states "Every zero-divisor in A_n is orthogonal to C_n", which is y_0 = y_h = 0, and Lemma 9.4 (every zero divisor is imaginary) is a step of its proof. eccc147fe cited both, from the reading note's pairing; the next commit restores Lemma 9.5 alone |
+| S4 | conjugation reversal is neither (i) nor (iv) | Fixed in eccc147fe: statement 9 names it as the anti-automorphism property of the involution |
+| S5 | at w_h = 0 the kernel block has the single eigenvalue 0 | Fixed in eccc147fe: the block's characteristic polynomial is written for every w_h |
+| S6 | Proposition 3.20 needs nonzero w; the claim's statement omits y = 0 | Fixed in eccc147fe: README and claim |
+| S7 | the step from even multiplicities to rational s is not written | Fixed in eccc147fe: statement 9 adds the monic square root and the pairing of +- i beta; the Advisor's second read added the eigenvalue-0 case and renamed the root r, apart from statement 11's q |
+| S8 | "squarefree for generic w" reads wider than the points with a witness | Fixed in eccc147fe: statement 11 restricts it to those points |
+| S9 | the claim says `math_sources` cites two files it never reads | Fixed in eccc147fe: the claim's boundary cites them itself |
 
 Savant's leads stay open: the b = 32 boundary, a conjugation structure on ker L_y that would force 8 | dim E when
 L_y L_(w') K = 0, the A_6 reduction, and a second complex structure at the wide points. An exploratory census outside the
@@ -86,3 +87,9 @@ shift and discriminant argument of statement 11 and the y = 0 case, and found no
 | A3 | the y = 0 case restates Proposition 3.20 of the eigentheory paper for pure w | Fixed: statement 9 and the novelty bound say so |
 | A4 | the gate count in finding 2, the client-configuration detail in the opencode row, the placeholders of the pull-request validation line, and the missing NVIDIA and Advisor rows | Fixed in this record and the pull-request body |
 | A5 | the claim pins result.json, which embeds the script digest, so any later script edit regenerates the record and updates the claim | Recorded for the hosted round |
+
+The Advisor's second read (eccc147fe, Savant's findings alone) held S1, S2 and S4 to S9, found that S3 rested on the
+reading note, and asked for the page check above. The other items were applied: the 07:37 PT resume job deleted once the
+OpenCode row returned, the pull-request body brought to the current head, this record's rows, and the extended brief
+archived. It also read the local `qet_chain_reference` failure, which is host-dependent: the hosted `tests (core)`
+and `tests (scripts)` shards pass on origin/main 263f18be7 (run 51285444247).

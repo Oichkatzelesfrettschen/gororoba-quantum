@@ -96,7 +96,7 @@ coordinates vanish.
    theorems hold at every level n >= 2:
    (i) J(x, y) = (-conj(y), conj(x)), J^2 = -I, and L_y J = -J L_y for every y orthogonal to C_n ([DDD] Lemma 6.4;
    gororoba-math `rocq/quantum/KernelParity.v`, theorems `turn_pair`, `turn_twice` and `anticommute`);
-   (ii) every zero divisor is doubly pure, y_0 = y_h = 0 ([DDD] Lemmas 9.4 and 9.5; gororoba-math
+   (ii) every zero divisor is doubly pure, y_0 = y_h = 0 ([DDD] Lemma 9.5; gororoba-math
    `rocq/open/theories/CDTowerZeroDivisors.v`, theorem `tower_zero_divisor_doubly_pure`);
    (iii) k = dim ker L_y is divisible by 4 ([DDD] Theorem 9.8, reproving Moreno's Corollary 1.17;
    `KernelParity.v`, theorem `kernel_codimension`);
@@ -118,9 +118,10 @@ coordinates vanish.
    -(alpha^2 + w_h^2) there, has eigenvalues +- i (alpha^2 + w_h^2)^(1/2) of even multiplicity. On ker C_(w'), whose
    dimension is then congruent to k modulo 4 and so divisible by 4 by (iii), C_w = w_h J_K has characteristic polynomial
    (x^2 + w_h^2) to the power of half that dimension, x to that dimension when w_h = 0. Every eigenvalue of C_w thus has
-   even multiplicity, so its characteristic polynomial p is q^2 with q monic; the coefficients of the monic square root
-   are polynomials in those of p (statement 11), so q is rational, and q is even because the eigenvalues +- i beta of
-   C_w come in pairs of equal multiplicity, so q = s(x^2) with s in Q[t]. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
+   even multiplicity, so its characteristic polynomial p is r^2 with r monic; the coefficients of the monic square root
+   are polynomials in those of p (statement 11), so r is rational, and r is even because the eigenvalues +- i beta of
+   C_w come in pairs of equal multiplicity and the eigenvalue 0, where it occurs, has multiplicity divisible by 4, so
+   r = s(x^2) with s in Q[t]. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
    compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** At y = 0, where ker L_y = A_n, the law
    is Proposition 3.20 of the eigentheory paper (arXiv 0905.2987) for nonzero pure w: L_w^T L_w = -L_w^2 has every
    eigenspace of dimension divisible by 4; w = 0 gives x^(2^n). Theorems (i) to (iv) are published and kernel-checked; the
