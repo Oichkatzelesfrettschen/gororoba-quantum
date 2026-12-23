@@ -20,14 +20,19 @@ algorithm runs slower: an algorithm family, device or cost model outside the mat
 
 - 204 of the 270 cells are bounded. The largest bound is $\mathcal{S}_{\max} = 1.6786 \times 10^{-4}$ (`emerald`, Q4,
   R3) and the smallest is $1.32 \times 10^{-17}$.
-- 66 cells are unbounded and carry no number: 30 photonic cells lack a deterministic entangler, and 36 QSVT cells have
+- 66 cells are unbounded and carry no speedup upper bound or quantum time lower bound: 30 photonic cells lack a deterministic entangler, and 36 QSVT cells have
   a coherent survival below $10^{-18}$. Holding survival at $10^{-18}$ gives each of those 36 an upper bound between
   $9.55 \times 10^{-32}$ and $7.02 \times 10^{-21}$.
 - 120 cells are marked executable and 150 are not: in those, $\lceil\log_2 M\rceil$ (25 to 48) exceeds the device
   width. The flag applies the index register to every cell. The Q4 hypothesis loop, the Q5 system register and the Q2
   subproblem route need no such register in principle; their bounds stay in the matrix.
 - The Q4 maximum is on a transmon device. A transmon has no interferometer mesh, so the cell is the gate-model analog:
-  it prepares the trial phases as a circuit and samples them at an **assumed** 256 shots per hypothesis.
+  it prepares the trial phases as a circuit and samples them at an **assumed** 256 shots per hypothesis. The photonic
+  Q4 cells take each mesh setting as $\max(10\ \text{ms}, 1000\,t_{\text{shot}})$, an **assumed** thermo-optic
+  reconfiguration time that no retained device record calibrates.
+- `validate()` pins the counts of this list (204, 120, 30 and 36), $\mathcal{S}_{\max}$ against the bounded cells, and
+  the crossover thresholds $D_{\text{2q}}^\star > 10^8$ and a coherent QRAM bandwidth above $10^{12}$ bit/s. The tables and per-row values of the later
+  sections transcribe the record, which `--check` reproduces; the prose restating them carries no check of its own.
 
 ### Sensitivity to the cost model
 

@@ -1148,6 +1148,14 @@ def build_result(root: Path = REPO_ROOT) -> dict[str, Any]:
     return result
 
 
+# The Verdict section's headline counts; a recomputation that moves one of them must change the note with it.
+EXPECTED_CELL_COUNTS: dict[str, int] = {
+    "bounded": 204,
+    "executable": 120,
+    "unbounded:no_deterministic_photonic_entangler": 30,
+    "unbounded:qsvt_survival_below_floor": 36,
+}
+
 EXPECTED_STATUS: dict[str, str] = {
     "C0": "no_computed_cell_reaches_unit_speedup",
     "P_Q1": "holds",
@@ -1177,6 +1185,25 @@ def validate(result: dict[str, Any]) -> None:
         result["summary_bounds"]["min_bounded_speedup_upper_bound"]
         == min(float(c["speedup_upper_bound"]) for c in cells if c["bounded"]),
         "minimum includes an unbounded cell",
+    )
+    counts = {
+        "bounded": sum(1 for c in cells if c["bounded"]),
+        "executable": sum(1 for c in cells if c["executable"]),
+        **{f"unbounded:{c['unbounded_reason']}": 0 for c in unbounded},
+    }
+    for c in unbounded:
+        counts[f"unbounded:{c['unbounded_reason']}"] += 1
+    require(counts == EXPECTED_CELL_COUNTS, f"headline cell counts moved: {counts}")
+    require(
+        result["summary_bounds"]["max_speedup_upper_bound"]
+        == max(float(c["speedup_upper_bound"]) for c in cells if c["bounded"]),
+        "maximum disagrees with the bounded cells",
+    )
+    cross = result["fault_tolerant_crossover"]
+    require(float(cross["wide_coherent_2q_depth_star"]) > 1.0e8, "coherent depth threshold D* no longer exceeds 1e8")
+    require(
+        float(cross["r1_qram_coherent_bandwidth_star_bits_per_s"]) > 1.0e12,
+        "QRAM bandwidth threshold B* no longer exceeds 1e12 bit/s",
     )
     require(
         all(
@@ -1410,6 +1437,17 @@ def run_self_test() -> None:
     mutant = json.loads(serialize_result(result))
     next(r for r in mutant["sensitivity"] if r["row"] == "noiseless")["cells_at_or_above_unit_speedup"] = 0
     require(_rejected(mutant), "mutant 9 control failed: validate accepted a noiseless row below unit speedup")
+
+    # Mutant 11: one bounded cell turned unbounded moves the headline counts.
+    mutant = json.loads(serialize_result(result))
+    cell = next(c for c in mutant["speedup_cells"] if c["bounded"])
+    cell.update(
+        bounded=False,
+        speedup_upper_bound=None,
+        t_quantum_lower_bound_s=None,
+        unbounded_reason="qsvt_survival_below_floor",
+    )
+    require(_rejected(mutant), "mutant 11 control failed: validate accepted a moved bounded count")
 
     # Mutant 10: the byte check tolerates the listed solver outputs alone, so an input float of a tolerant section
     # moved by one part in 1e12 fails it while the same move of a listed output passes.
