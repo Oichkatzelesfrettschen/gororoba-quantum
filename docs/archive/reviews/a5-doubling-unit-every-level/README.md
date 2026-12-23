@@ -93,3 +93,11 @@ reading note, and asked for the page check above. The other items were applied: 
 OpenCode row returned, the pull-request body brought to the current head, this record's rows, and the extended brief
 archived. It also read the local `qet_chain_reference` failure, which is host-dependent: the hosted `tests (core)`
 and `tests (scripts)` shards pass on origin/main 263f18be7 (run 51285444247).
+
+## Hosted Codex round
+
+One round on df58702b6 (usage 79 percent remaining, live read). Every hosted check on that head passed.
+
+| # | Finding | Disposition |
+|---|---|---|
+| C1 (P1) | the `docs/README.md` map row states generic squarefreeness without its scope and "not for every w" without nullity at least 8 | Fixed in 3aafc9b09: the row restricts the first clause to the points with a witness and the second to w = e_h at nullity at least 8 |
