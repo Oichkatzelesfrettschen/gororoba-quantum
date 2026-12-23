@@ -51,3 +51,11 @@ refutations 6 and 7.
 | A3 | (3 m)^(2 d) bounds no general degree-d polynomial, since the bond dimensions of the powers add | Fixed in the mechanism commit: B has bond dimension at most (3 m)^2 and a degree-d polynomial at most the sum over j <= d of (3 m)^(2 j) |
 | A4 | "favors the quantum filter" is wider than any record decides | Fixed in the mechanism commit: the README says the question is not decided here |
 | A5 | the PR body carries the old point count, the four named points and no tier line | Fixed: the PR body is rewritten on the mechanism head |
+
+## Hosted round
+
+One Codex round on cc5d48321.
+
+| # | Finding | Disposition |
+|---|---|---|
+| H1 | the workflow test calls validate on the retained record, whose source-digest require fails after any behavior-preserving edit of cd_core.py or parallel.py; the guide keeps digest checks in the on-demand gates | Fixed in the commit that files this row: the test replaces the stored digests with the current ones before validate, so it checks the content requires and the gate keeps the digest check; with a comment appended to parallel.py the previous test fails and the fixed one passes |

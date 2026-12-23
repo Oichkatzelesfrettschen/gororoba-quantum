@@ -32,6 +32,8 @@ def test_square_form_reads_squares_of_even_polynomials() -> None:
 
 def test_validate_rejects_mutated_records() -> None:
     retained = json.loads((ROOT / "docs/evidence/a5-kernel-branching/result.json").read_text(encoding="utf-8"))
+    # The digests of the retained record are the on-demand gate's check; the content requires are tested here.
+    retained["sources"] = record.sources()
     record.validate(retained)
     mutations = [
         ("census_a6", "tally", "0"),
