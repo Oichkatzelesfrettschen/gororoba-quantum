@@ -1,0 +1,135 @@
+"""Admitted lattice-point count of each slab of a cross-sector family, coarse axes enumerated by plane; score-free.
+
+The record's sizing counts a slab's admitted lattice points as the cube volume over |det G| times the admitted fraction
+of continuum Halton points, so it treats every lattice axis as a continuum. Along an axis whose cube extent spans few
+lattice planes that integral differs from the count of the planes themselves. Here each coarse coordinate takes every
+integer value whose plane meets the cube, and within each plane the fine lattice coordinates are integrated by Halton
+points over their bounding box: a point's weight is the box volume in lattice coordinates over the sample count, since
+the fine lattice has one point per unit volume there. With no coarse axis the estimate is the sizing's integral; with
+every axis coarse it is an exact count. The standard error is the binomial error of each plane's admitted fraction,
+summed in quadrature (Halton points lie closer to uniform than independent draws, so the error is conservative).
+
+    python3 blind_s19_ccd3_wide_member_count.py ROOT FIELD --space wide --out count.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import blind_s19_ccd3_cross_score as cs  # noqa: E402
+
+
+def lattice_extent(G: np.ndarray) -> np.ndarray:
+    """Half-width of the unit cube |u| <= 1 along each lattice coordinate n = G^-1 u."""
+    return np.abs(np.linalg.inv(G)).sum(axis=1)
+
+
+def coarse_axes(extent: np.ndarray, coarse_planes: float) -> np.ndarray:
+    """Axes whose cube extent spans fewer than coarse_planes lattice planes."""
+    return np.flatnonzero(2.0 * extent < coarse_planes)
+
+
+def plane_values(extent: np.ndarray, coarse: np.ndarray) -> list[tuple[int, ...]]:
+    """Every integer assignment of the coarse coordinates inside the cube's extent."""
+    ranges = [range(-int(np.floor(extent[k])), int(np.floor(extent[k])) + 1) for k in coarse]
+    return [tuple(c) for c in itertools.product(*ranges)]
+
+
+def plane_count(world, slab, G, ref, coarse, fine, values, extent, samples, device) -> tuple[float, float, int, int]:
+    """Admitted-point estimate of one plane: (count, standard error, in-cube samples, admitted samples)."""
+    frame, sky19 = world.frame, world.sky19
+    dims = G.shape[0]
+    x = cs.halton(samples, max(len(fine), 1), 1)[:, : len(fine)]
+    n = np.zeros((samples, dims))
+    n[:, coarse] = np.asarray(values, np.float64)[None, :]
+    n[:, fine] = (2.0 * x - 1.0) * extent[fine][None, :]
+    u = n @ G.T
+    inside = (np.abs(u) <= 1.0).all(axis=1)
+    if not inside.any():
+        return 0.0, 0.0, 0, 0
+    ok = cs.admit(frame, sky19, ref, frame.params_from_unit(slab, u[inside]), device)
+    k = int(ok.sum())
+    volume = float(np.prod(2.0 * extent[fine])) if len(fine) else 1.0
+    p = k / samples
+    if not len(fine):
+        return float(k), 0.0, int(inside.sum()), k
+    return volume * p, volume * float(np.sqrt(p * (1.0 - p) / samples)), int(inside.sum()), k
+
+
+def slab_count(world, slab, coarse_planes, samples, device, max_planes, log) -> dict[str, Any]:
+    frame, sky19, space = world.frame, world.sky19, world.space
+    ref = sky19.track(frame, cs.reference_params(frame), device)[0]
+    later = [world.skies[space.strips[s][-1]] for s in (59, 73)]
+    G, sing, steps = cs.generators(frame, slab, later, device)
+    G = np.asarray(G, np.float64)
+    extent = lattice_extent(G)
+    coarse = coarse_axes(extent, coarse_planes)
+    fine = np.setdiff1d(np.arange(G.shape[0]), coarse)
+    values = plane_values(extent, coarse)
+    if len(values) > max_planes:
+        raise SystemExit(f"slab {slab}: {len(values)} planes exceed --max-planes {max_planes}")
+    started = time.time()
+    total, var, planes = 0.0, 0.0, []
+    for c in values:
+        count, se, inside, k = plane_count(world, slab, G, ref, coarse, fine, c, extent, samples, device)
+        total += count
+        var += se * se
+        planes.append({"coarse": list(c), "count": count, "se": se, "inside": inside, "admitted_samples": k})
+    info = {
+        "slab": slab,
+        "unit_steps": [float(s) for s in steps],
+        "planes_spanned": [float(2.0 * e) for e in extent],
+        "coarse_axes": [int(k) for k in coarse],
+        "det_G": float(abs(np.linalg.det(G))),
+        "samples_per_plane": samples,
+        "count": total,
+        "se": float(np.sqrt(var)),
+        "planes": planes,
+        "sec": round(time.time() - started, 1),
+    }
+    log(f"slab {slab}: coarse axes {info['coarse_axes']}, {len(values)} planes, count {total:.4e} +- {info['se']:.2e}")
+    return info
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("root", type=Path, help="strip root (one directory per strip key)")
+    ap.add_argument("field", type=Path, help="directory with field19.npz and the Horizons tables of the record")
+    ap.add_argument("--space", choices=sorted(cs.SPACES), required=True)
+    ap.add_argument("--slabs", help="comma-separated slab indices (default: every slab)")
+    ap.add_argument("--coarse-planes", type=float, default=8.0, help="an axis spanning fewer planes is enumerated")
+    ap.add_argument("--samples", type=int, default=400_000, help="Halton points per plane")
+    ap.add_argument("--max-planes", type=int, default=256)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+    if a.samples < 1 or a.coarse_planes < 0:
+        ap.error("--samples is positive and --coarse-planes non-negative")
+    import torch
+
+    torch.set_num_threads(4)
+    device = cs.torch_device()
+    space = cs.SPACES[a.space]
+    world = cs.World(a.root, None, space, a.field, fetch=False)
+    chosen = [int(x) for x in a.slabs.split(",")] if a.slabs else list(range(len(space.slabs)))
+    started, slabs = time.time(), []
+    for slab in chosen:
+        try:
+            slabs.append(slab_count(world, slab, a.coarse_planes, a.samples, device, a.max_planes, print))
+        except cs.InfeasibleSlab:
+            slabs.append({"slab": slab, "infeasible": True})
+    out = {"space": a.space, "coarse_planes": a.coarse_planes, "slabs": slabs, "sec": round(time.time() - started, 1)}
+    a.out.write_text(json.dumps(out, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()
