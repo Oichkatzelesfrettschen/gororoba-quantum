@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import math
 import unittest
+from unittest import mock
 
 import numpy as np
 from scipy.stats import norm
 
+import tess.blind_search as blind_search
 from tess.blind_search import (
     apparent_radec,
     centre_kernel,
@@ -210,3 +212,83 @@ class TestPeaks(unittest.TestCase):
         peaks = local_peaks(values, np.ones_like(values, dtype=bool))
         self.assertEqual([(v, x, y) for v, x, y in peaks[:2]], [(4.0, 15, 15), (3.0, 5, 5)])
         self.assertNotIn((2.0, 7, 5), peaks)
+
+
+class TestMatchedFilterWorkers(unittest.TestCase):
+    """The per-bin thread route of matched_filter returns the single call's bytes."""
+
+    def setUp(self) -> None:
+        # The gate runs each test in one slot (GOROROBA_WORKERS=1), which would bound every thread count to 1.
+        patcher = mock.patch.object(blind_search.parallel, "workers", lambda: 16)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    @staticmethod
+    def _cube() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        residual = _gaussian_field((9, 40, 44))
+        variance = 1.0 + 0.5 * np.sin(np.arange(residual.size, dtype=np.float64).reshape(residual.shape))
+        residual[2, 5:9, 3] = np.nan
+        variance[4, 10, 10] = 0.0
+        variance[5, 1:3, 1:3] = -1.0
+        variance[6, 7, 7] = np.nan
+        # A kernel that is not symmetric under the flip of either axis, so a flipped footprint changes the bits.
+        yy, xx = np.indices((11, 11))
+        kernel = np.exp(-0.5 * (((xx - 4) / 1.3) ** 2 + ((yy - 6) / 0.8) ** 2)) * (1.0 + 0.05 * xx + 0.02 * yy)
+        return residual, variance, kernel / kernel.sum()
+
+    @staticmethod
+    def _same_bytes(a: np.ndarray, b: np.ndarray) -> bool:
+        return a.dtype == b.dtype and a.shape == b.shape and a.tobytes() == b.tobytes()
+
+    def test_thread_counts_return_the_single_call_bytes(self) -> None:
+        residual, variance, kernel = self._cube()
+        f, w = matched_filter(residual, variance, kernel)
+        self.assertGreater(float(np.abs(f).max()), 0.0)
+        for workers in (2, 3, 16):
+            threaded_f, threaded_w = matched_filter(residual, variance, kernel, workers=workers)
+            self.assertTrue(self._same_bytes(f, threaded_f), workers)
+            self.assertTrue(self._same_bytes(w, threaded_w), workers)
+
+    def test_the_process_budget_bounds_the_thread_count(self) -> None:
+        residual, variance, kernel = self._cube()
+        real = blind_search.correlate
+        bins: list[int] = []
+
+        def spy(values, weights, **kwargs):
+            bins.append(values.shape[0])
+            return real(values, weights, **kwargs)
+
+        with (
+            mock.patch.object(blind_search.parallel, "workers", lambda: 1),
+            mock.patch.object(blind_search, "correlate", spy),
+        ):
+            matched_filter(residual, variance, kernel, workers=4)
+        self.assertEqual(bins, [residual.shape[0]] * 2)
+
+    def test_a_planted_flip_of_the_threaded_footprint_is_detected(self) -> None:
+        residual, variance, kernel = self._cube()
+        f, w = matched_filter(residual, variance, kernel)
+        real = blind_search.correlate
+
+        def flipped(values, weights, output=None, **kwargs):
+            # Only the per-bin calls of the thread route pass output.
+            return real(values, weights[:, ::-1, :] if output is not None else weights, output=output, **kwargs)
+
+        with mock.patch.object(blind_search, "correlate", flipped):
+            planted_f, planted_w = matched_filter(residual, variance, kernel, workers=2)
+        self.assertFalse(self._same_bytes(f, planted_f))
+        self.assertFalse(self._same_bytes(w, planted_w))
+
+    def test_one_worker_is_the_single_call_on_the_whole_cube(self) -> None:
+        residual, variance, kernel = self._cube()
+        real = blind_search.correlate
+        shapes: list[tuple[int, ...]] = []
+
+        def spy(values, weights, **kwargs):
+            shapes.append(values.shape)
+            return real(values, weights, **kwargs)
+
+        with mock.patch.object(blind_search, "correlate", spy):
+            matched_filter(residual, variance, kernel)
+            matched_filter(residual, variance, kernel, workers=1)
+        self.assertEqual(shapes, [residual.shape] * 4)

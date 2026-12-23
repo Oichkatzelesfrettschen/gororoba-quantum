@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import gzip
+import importlib.util
 import io
 import json
 import os
@@ -114,7 +115,7 @@ class VariantTests(unittest.TestCase):
             return inner
 
         with (
-            mock.patch.object(b, "clean_cube", clean),
+            mock.patch.object(b, "window_clean", lambda: clean),
             mock.patch.object(b, "column_median_subtract", record("column", 1.0)),
             mock.patch.object(b, "box_median_subtract", record("box", 10.0)),
             mock.patch.object(b, "temporal_modes_subtract", record("modes", 100.0)),
@@ -122,6 +123,15 @@ class VariantTests(unittest.TestCase):
             residual, _ = b.stage3_background(cube, np.arange(6.0), "V4k3")
         self.assertEqual(calls, [("clean", 3.0), ("column",), ("box", 7), ("modes", 3)])
         np.testing.assert_allclose(residual, cube + 111.0)
+
+    def test_window_medians_take_the_gpu_route_only_with_a_cuda_device(self) -> None:
+        cuda = mock.Mock()
+        for available, expected in ((True, b.gpu_clean_cube), (False, b.clean_cube)):
+            cuda.cuda.is_available.return_value = available
+            with mock.patch.dict(sys.modules, {"torch": cuda}):
+                self.assertIs(b.window_clean(), expected)
+        with mock.patch.dict(sys.modules, {"torch": None}):
+            self.assertIs(b.window_clean(), b.clean_cube)
 
     def test_unknown_variant_is_refused_before_any_work(self) -> None:
         with self.assertRaises(ValueError):
@@ -313,6 +323,227 @@ class ColumnMedianTests(unittest.TestCase):
         expected = finite - np.nanmedian(finite, axis=1, keepdims=True)
         keep = np.isfinite(residual)
         np.testing.assert_array_equal(out[keep], expected[keep])
+
+
+def _stack(count: int = 23, height: int = 31, width: int = 37, pad: int = 12, split: int = 11):
+    """A GpuStack of sine-hash images with NaN, infinite and overflowing float64 entries in every image."""
+    grid = np.arange(count * height * width, dtype=np.float64).reshape(count, height, width)
+    images = [
+        np.sin(0.37 * grid),
+        np.sin(0.37 * grid + 1.0),
+        1.5 + np.sin(0.11 * grid),
+        (np.sin(0.05 * grid + 1.0) > -0.6).astype(np.float64),
+    ]
+    for k, image in enumerate(images):
+        image[(grid % (131 + k)) == 0] = np.nan
+    images[0][(grid % 149) == 1] = np.inf
+    # A signed shuffle multiplies zeros by -1, so the images carry negative zeros.
+    images[0][(grid % 163) == 3] = -0.0
+    images[1][(grid % 167) == 3] = -0.0
+    images[1][(grid % 151) == 1] = -np.inf
+    images[1][(grid % 157) == 2] = 1e300
+    scorer = b.GpuStack(images[0], images[1], images[2], images[3], split=split, pad=pad)
+    return scorer, images
+
+
+def _tracks(count: int, pad: int, n: int) -> list[np.ndarray]:
+    """Tracks whose relative patterns clip against the padded image (up to 2 pad - 2 columns and rows apart)."""
+    bins = np.arange(count)
+    return [
+        np.stack(
+            [
+                np.rint((pad - 1) * np.sin(0.21 * bins + 0.9 * k) * np.cos(0.05 * k)).astype(int),
+                np.rint((pad - 1) * np.cos(0.17 * bins - 0.7 * k)).astype(int),
+            ],
+            1,
+        )
+        for k in range(n)
+    ]
+
+
+def _emulated_partials(data: np.ndarray, first: np.ndarray, bins: np.ndarray, rel: np.ndarray) -> np.ndarray:
+    """What the partial-sum kernel computes, in NumPy float32: per pattern, the bins summed in order from +0.0, a term
+    outside the padded image or past the run's bins the +0.0 the loop route never adds."""
+    hp, wp = data.shape[2:]
+    rows, cols = np.indices((hp, wp))
+    out = np.zeros((len(first), 4, hp, wp), dtype=np.float32)
+    for q in range(len(first)):
+        acc = np.zeros((4, hp, wp), dtype=np.float32)
+        for k in range(rel.shape[1]):
+            y, x = rows + int(rel[q, k, 1]), cols + int(rel[q, k, 0])
+            ok = (k < bins[q]) & (y >= 0) & (y < hp) & (x >= 0) & (x < wp)
+            moved = data[:, min(int(first[q]) + k, data.shape[1] - 1)][:, np.clip(y, 0, hp - 1), np.clip(x, 0, wp - 1)]
+            acc = acc + np.where(ok, moved, np.float32(0.0))
+        out[q] = acc
+    return out
+
+
+@unittest.skipUnless(importlib.util.find_spec("torch") is not None, "needs torch")
+class PartialLogicTests(unittest.TestCase):
+    def test_kernel_index_and_mask_logic_equals_the_loop_in_every_bit(self) -> None:
+        import torch
+
+        count, height, width, pad, split = 23, 31, 37, 12, 11
+        hp, wp = height + 2 * pad, width + 2 * pad
+        grid = np.arange(4 * count * hp * wp, dtype=np.float64).reshape(4, count, hp, wp)
+        data = np.sin(0.013 * grid).astype(np.float32)
+        data[(grid % 29) == 0] = -0.0
+        data[:, :, :pad] = 0.0
+        data[:, :, :, :pad] = 0.0
+        scorer = object.__new__(b.GpuStack)
+        scorer.torch, scorer.data, scorer.count, scorer.split = torch, torch.from_numpy(data), count, split
+        runs = scorer.runs(5)
+        shifts = np.stack(_tracks(count, pad, 40))
+        keys = [
+            np.unique((shifts[:, a:e] - shifts[:, a : a + 1]).reshape(len(shifts), -1), axis=0, return_inverse=True)
+            for a, e in runs
+        ]
+        counts = [len(k[0]) for k in keys]
+        self.assertEqual(sorted({e - a for a, e in runs}), [1, 2, 5])
+        buffer = torch.empty((sum(counts), 4, hp, wp), dtype=torch.float32)
+        scorer.loop_partials(buffer, runs, keys, counts)
+        tables = b.pattern_tables(runs, keys, counts)
+        self.assertGreater(int(np.abs(tables[2]).max()), 5)
+        emulated = _emulated_partials(data, *tables)
+        np.testing.assert_array_equal(buffer.numpy().view(np.int32), emulated.view(np.int32))
+
+
+@unittest.skipUnless(_cuda(), "needs a CUDA device and triton")
+class SearchStageTests(unittest.TestCase):
+    def test_device_cast_gives_the_bits_of_the_host_cast(self) -> None:
+        scorer, images = _stack()
+        count, height, width = images[0].shape
+        with np.errstate(over="ignore"):
+            host = np.nan_to_num(np.stack(images).astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
+        got = scorer.data[:, :, scorer.pad : scorer.pad + height, scorer.pad : scorer.pad + width].cpu().numpy()
+        np.testing.assert_array_equal(got.view(np.int32), host.view(np.int32))
+        self.assertEqual(float(scorer.data[:, :, : scorer.pad].abs().sum()), 0.0)
+
+    def test_partial_kernel_equals_the_loop_in_every_bit(self) -> None:
+        scorer, _ = _stack()
+        runs = scorer.runs(5)
+        # The orbit split at bin 11 leaves runs of 5, 5, 1 and 5, 5, 2 bins; the tracks clip against the padded image.
+        self.assertEqual(sorted({e - a for a, e in runs}), [1, 2, 5])
+        shifts = np.stack(_tracks(scorer.count, scorer.pad, 40))
+        chunks, built = {}, {}
+        for route in ("loop", "kernel"):
+            with (
+                mock.patch.object(b, "PARTIALS", route),
+                mock.patch.object(scorer, "build_partials", wraps=scorer.build_partials) as kernel,
+            ):
+                chunks[route] = [
+                    (start, scorer.buffer[: sum(len(k[0]) for k in keys)].cpu().numpy())
+                    for start, _, keys, _ in scorer.partial_chunks(shifts, runs, 3.0e6)
+                ]
+                built[route] = kernel.call_count
+        # The kernel route launches the Triton kernel for every chunk and the loop route never does.
+        self.assertEqual(built, {"loop": 0, "kernel": len(chunks["kernel"])})
+        self.assertGreater(len(chunks["loop"]), 1)
+        self.assertEqual([c[0] for c in chunks["loop"]], [c[0] for c in chunks["kernel"]])
+        for (_, loop), (_, kernel) in zip(chunks["loop"], chunks["kernel"], strict=True):
+            np.testing.assert_array_equal(loop.view(np.int32), kernel.view(np.int32))
+
+    def test_search_maps_are_equal_across_partial_routes_and_launch_shapes(self) -> None:
+        scorer, _ = _stack()
+        many = _tracks(scorer.count, scorer.pad, 36)
+        shells = np.arange(len(many)) * b.SHELLS // len(many)
+        window = (4, 27, 3, 34)
+        maps, built = {}, {}
+        for label, route, extra in (
+            ("loop", "loop", {}),
+            ("kernel", "kernel", {}),
+            ("wide", "kernel", {"block": 64, "num_warps": 2}),
+        ):
+            with (
+                mock.patch.object(b, "PARTIALS", route),
+                mock.patch.object(scorer, "build_partials", wraps=scorer.build_partials) as kernel,
+            ):
+                maps[label] = b.fused_search(
+                    scorer, many, window, 1.3, 0.5 * scorer.count, group=5, budget_bytes=4.0e6, shell_of=shells, **extra
+                )
+                built[label] = kernel.call_count
+        self.assertEqual(built["loop"], 0)
+        self.assertGreater(min(built["kernel"], built["wide"]), 0)
+        self.assertGreater(int(np.isfinite(maps["loop"]["robust"]).sum()), 100)
+        for label in ("kernel", "wide"):
+            for name, expected in maps["loop"].items():
+                got = np.ascontiguousarray(maps[label][name])
+                want = np.ascontiguousarray(expected)
+                self.assertEqual((got.dtype, got.shape), (want.dtype, want.shape), f"{label} {name}")
+                # Bytes, not values: +0.0 and -0.0 compare equal as numbers.
+                self.assertEqual(got.tobytes(), want.tobytes(), f"{label} {name}")
+
+
+@unittest.skipUnless(_cuda(), "needs a CUDA device and triton")
+class WindowMedianTests(unittest.TestCase):
+    def test_gpu_window_medians_equal_clean_cube_at_the_stage_3_window(self) -> None:
+        from tess.blind_search import clean_cube
+
+        times = 0.125 * np.arange(60) + 0.4 * (np.arange(60) >= 30)
+        cube = np.sin(np.arange(60 * 9 * 11, dtype=np.float64) * 0.77).reshape(60, 9, 11) * 3.0 + 50.0
+        cube[(np.arange(cube.size).reshape(cube.shape) % 17) == 3] = np.nan
+        cube[:, 2, 4] = np.nan
+        cube[10:50, 6, 7] = np.nan
+        residual, variance = clean_cube(
+            cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        gpu_residual, gpu_variance = b.gpu_clean_cube(
+            cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        self.assertGreater(int(np.isfinite(residual).sum()), 1000)
+        self.assertLess(int(np.isfinite(residual).sum()), residual.size)
+        np.testing.assert_array_equal(gpu_residual.view(np.int64), residual.view(np.int64))
+        np.testing.assert_array_equal(gpu_variance.view(np.int64), variance.view(np.int64))
+
+    def test_gpu_window_medians_equal_clean_cube_at_the_stage_2_window(self) -> None:
+        from tess.blind_search import clean_cube
+
+        times = 0.125 * np.arange(60) + 0.4 * (np.arange(60) >= 30)
+        cube = np.cos(np.arange(60 * 9 * 11, dtype=np.float64) * 0.53).reshape(60, 9, 11) * 2.0 + 40.0
+        cube[(np.arange(cube.size).reshape(cube.shape) % 13) == 5] = np.nan
+        residual, variance = clean_cube(
+            cube, times, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        gpu_residual, gpu_variance = b.gpu_clean_cube(
+            cube, times, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        self.assertGreater(int(np.isfinite(residual).sum()), 1000)
+        np.testing.assert_array_equal(gpu_residual.view(np.int64), residual.view(np.int64))
+        np.testing.assert_array_equal(gpu_variance.view(np.int64), variance.view(np.int64))
+
+    def test_gpu_window_medians_overflow_as_numpy_does_below_600_samples(self) -> None:
+        # Along an axis shorter than 600, numpy's nanmedian sums the two middle samples for an odd count too, so a
+        # median of 1e308 overflows to inf; the GPU route uses the same formula.
+        from tess.blind_search import clean_cube
+
+        times = 0.125 * np.arange(41)
+        cube = np.sin(np.arange(41 * 3 * 3, dtype=np.float64)).reshape(41, 3, 3) + 50.0
+        cube[:, 1, 1] = 1e308
+        cube[::2, 1, 1] = np.nan
+        with np.errstate(over="ignore", invalid="ignore"):
+            residual, variance = clean_cube(
+                cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+            )
+        gpu_residual, gpu_variance = b.gpu_clean_cube(
+            cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        self.assertTrue(np.isinf(residual[1::2, 1, 1]).any())
+        np.testing.assert_array_equal(gpu_residual.view(np.int64), residual.view(np.int64))
+        np.testing.assert_array_equal(gpu_variance.view(np.int64), variance.view(np.int64))
+
+
+class LocalPeaksLimitTests(unittest.TestCase):
+    def test_limit_keeps_the_first_peaks_an_unlimited_scan_keeps(self) -> None:
+        from tess.blind_search import local_peaks
+
+        rng = np.random.default_rng(b.NOISE_SEED)
+        values = rng.normal(0.0, 1.0, (48, 52))
+        valid = rng.random(values.shape) > 0.1
+        everything = local_peaks(values, valid)
+        self.assertGreater(len(everything), 60)
+        self.assertEqual(local_peaks(values, valid, limit=None), everything)
+        for limit in (1, 7, 60, len(everything), len(everything) + 5):
+            self.assertEqual(local_peaks(values, valid, limit=limit), everything[:limit])
 
 
 if __name__ == "__main__":

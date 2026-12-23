@@ -206,6 +206,83 @@ Fails:
   doubled, gives dimension 8 + k. At a = e1 + e2 + e12 + e13 with b = a + 2 e8 the prediction is 12 and the dimension is
   8, since the formula needs b orthogonal to e0 and e8. [E]
 
+## All remaining conversations, read by a screen (created 2024 to 2026)
+
+The other 306 conversations of the ranking were read whole, in 471 slices without their code blocks, by one screening
+call per slice (Claude Haiku 5.5) that quoted each precise claim, ranked it from 1 to 3 and tagged it when it touched an
+open question or a recorded fact. The screen returned 1,855 distinct candidates. All 324 tagged claims, the 27 untagged
+ones of the top rank and the 593 others that two keyword rules place in hypercomplex, nonassociative, Lie or exceptional
+algebra were examined against an exact check or a named source, with the outcomes below. The other 911 were not. In a
+random sample of 100 of them, 94 concerned other subjects (physics, analysis, number theory, shot statistics) and six a
+lattice point set, a product on it or a 64D or 128D table built in the conversations. In a calibration on a conversation whose results were
+known the screen found three of four, so a missed claim stays possible.
+
+| Claims | Examined | Hold | Published | In part | Fail | Undecided | Vague |
+|---|---|---|---|---|---|---|---|
+| Top rank, and second rank with a tag | 292 | 139 | 45 | 13 | 76 | 9 | 10 |
+| Lowest rank with a tag | 59 | 22 | 16 | 4 | 9 | 2 | 6 |
+| No tag, hypercomplex by keyword | 593 | 191 | 55 | 37 | 246 | 21 | 43 |
+
+In the third row most claims that the screen objected to are judged as the conversation states them, and some as the
+screen restates them, so its split between hold and fail depends on that choice. That row settles one conjecture recorded
+here, the dimension of the span below; its other survivors are elementary or already recorded.
+
+Written before the checks of the first row ran: 45 to 70 percent hold or are published (measured 63), 15 to 35 percent
+fail (measured 26), and at most five settle or narrow an open question (measured none). The A_5 rank loci, the Pfaffian cofactors, the cone of
+degree 14 and the associator counts that hold were already recorded here or in gororoba-math. The [E] values below come
+from [scripts/sedenion_norm_defect_checks.py](../../../scripts/sedenion_norm_defect_checks.py) and [its
+test](../../../tests/scripts/test_sedenion_norm_defect_checks.py), a second implementation beside the exact checks of the
+audit.
+
+Survives. A search of the paper notes in their own vocabulary found the structure behind most items recorded or
+published; each item names its source and what the archive adds:
+- The norm defect of the sedenion product is one quadratic form in the planes of the two factors. For a fixed the defect
+  is the form of L_a^T L_a - |a|^2, and for imaginary halves its eigenvalues and eigenspaces are published ([P], Biss,
+  Christensen, Dugger and Isaksen, Theorem 7.2 and Corollary 7.3, [0905.2987](../0905.2987.md)). The closed form below,
+  symmetric in the two factors, was not found in the recorded notes. Write a = (a_0 + u, a_8 + w) and b = (b_0 + r, b_8 +
+  s) with u, w, r, s in R^7, and let x be the cross product of R^7. Then
+
+  |ab|^2 = |a|^2 |b|^2 + 4 [ (u x w).(r x s) - (u.r)(w.s) + (u.s)(w.r) ].
+
+  Both sides are quadratic in a and in b, so agreement on the 136 elements e_i and e_i + e_j in each factor is a proof.
+  [E] The archive states the 21 x 21 matrix K of this form with its spectrum; the closed form is K = P^T P - 1, where P
+  sends u ^ w to u x w. Since P P^T = 3, K has the eigenvalue 2 on the seven-dimensional image of P^T and -1 on the kernel
+  of P, fourteen skew matrices that act on R^7 by derivations of the cross product, hence all of g2. [E][T] The norm is
+  therefore multiplicative on a pair (a, b) exactly when (u x w).(r x s) = (u.r)(w.s) - (u.s)(w.r). [T]
+- The matrices L_a^T L_a span a space of dimension 22 among the 136 dimensions of symmetric matrices: one for |a|^2 and
+  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T] The [last section](#the-span-of-the-matrices-l_at-l_a-in-every-a_n)
+  gives the dimension in every A_n.
+- The annihilator of each of the 84 zero divisors e_i + s e_(8+j) is a two-qubit stabilizer code: in the four-qubit index
+  basis its projector is (1 + S_1)(1 + S_2)/4 for two commuting signed Pauli operators. [E] The two factors are the sector
+  S+ and the dark sector of [singular_sector_dynamics.md](../singular_sector_dynamics.md); the addition is that the
+  diagonal sign of S+ is a product of Z operators at dimension 16.
+- The 84 unit vectors (e_i + s e_(8+j))/sqrt(2) sum to 6 times the projector on the 14 coordinates 1 to 7 and 9 to 15. As
+  84 equally likely quantum states they are told apart with probability at most 14/84 = 1/6, and the measurement with E_i
+  = b_i b_i^T / 6, completed by the projector on the coordinates 0 and 8, reaches it. The sum is elementary: the two signs
+  of a plane add to the projector on e_i and e_(8+j), and each of the 14 units lies in six planes. [E][T]
+- Every zero divisor of A_4 lies in an eight-dimensional subalgebra that itself has zero divisors: each of the 42 basis
+  planes lies in the span of eight units, closed under the product, that holds a nonzero annihilator of each zero divisor
+  e_i + s e_(8+j) in it. These are the quasi-octonion copies of Cawagas, whose Proposition 2 places the 84 listed pairs in
+  them ([P], [note](../papers/cawagas-2004-sedenion-structure.md)). G_2 carries every zero divisor to one of the 84 up to
+  scale ([P], [2411.18881](../papers/2411.18881.md), Theorem 2.2, attributed there to Moreno 1998), so the statement
+  extends to all of them, although a zero divisor with four spanning units lies in no coordinate copy. [E][T]
+- In the zero-product graph on the signed elements e_i + s e_(8+j), a component has 24 vertices, the six planes of
+  one box-kite with their signs ([P], [math/0403113](../math-0403113.md)); exactly 24 elements
+  with four coefficients 1 or -1 on imaginary units annihilate e6 + e13, 120 annihilate some vertex of its component, and
+  the graph on the 144 elements has 1,344 edges, with 96 vertices of degree 12 and 48 of degree 32. [E]
+
+Fails:
+- det L_v = |v|^8 ((|v_1|^2 - |v_2|^2)^2 + 4 <v_1, v_2>^2)^2 for every sedenion v = (v_1, v_2): at v = e0 + e9 the right side
+  is 0 and the determinant is 256. The published formula for every v is |v|^8 (|v|^4 - 4 |u ^ w|^2)^2 with u and w the
+  imaginary parts of the two halves ([P], Koebisu, Theorem 3.7, [2512.13002](../papers/2512.13002.md)). For imaginary
+  halves the eigenvalues of L_v^T L_v, |v|^2 (eight times) and |v|^2 +- 2 |u ^ w| (four times each), are published too
+  ([P], Skiouris, Theorem 4.1, [note](../papers/skiouris-2026-algebraic-hiddenness.md)). The script reproduces both for
+  every v: B = L_v^T L_v - |v|^2 satisfies B^3 = 4 |u ^ w|^2 B, tr B = 0 and tr B^2 = 32 |u ^ w|^2 as polynomial
+  identities, which gives the eigenvalues and the square of the determinant, and the value 1 at v = e0 gives its
+  sign. [E][T] The archive's formula agrees with the published one when both halves are imaginary.
+- Sums over all basis units as zero divisors, products of distinct basis units that vanish, zero divisors that first
+  appear above dimension 16, and scalar multiples of an algebra ("fractal embeddings") that reduce its zero divisors. [T]
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
@@ -302,3 +379,73 @@ Every paper cited above as read has a reading copy in the owner's documents repo
 For the public primary-source reconciliation of Casimir-like wormholes ([2611.20168.md](../papers/2611.20168.md)),
 physical Casimir stress, and vacuum-energy bounds, see
 [casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md).
+
+## The span of the matrices L_a^T L_a in every A_n
+
+For n >= 3 and D = 2^n the real span of { L_a^T L_a : a in A_n } has dimension (D^2 - 9D - 4)/6 + n: 1, 22, 127, 592, 2545
+for D = 8 to 128. [T][E] The archive states the formula from the ranks, and the
+[note on 0704.0112](../papers/0704-0112.md) recorded it as conjectural; the proof below was not found in the recorded
+notes. Every step of it is checked on all classes at D = 8 to 64 by
+[scripts/left_square_span.py](../../../scripts/left_square_span.py) and [its
+test](../../../tests/scripts/test_left_square_span.py), and the ranks at D = 8 to 128. [E]
+
+**Classes.** For a basis unit e_j the matrices L_j and R_j of left and right multiplication are signed permutations, and for an
+imaginary unit they are skew, so L_j^2 = R_j^2 = -1. By polarization the span is generated by the identity and the matrices
+S_ij = L_i L_j + L_j L_i with i, j imaginary and distinct. S_ij sends e_k to a multiple of e_(k xor m) with m = i xor j, so the
+dimension is 1 plus the sum over m of the rank r_m of the class { S_ij : i xor j = m }. The claim is: r_m = 2^(t-1) - 1 when the
+top bit of m is 2^t with t >= 3 and m is not a power of two, and r_m = 0 otherwise. Then the dimension is
+1 + sum_(t=3)^(n-1) (2^t - 1)(2^(t-1) - 1) = (D^2 - 9D - 4)/6 + n.
+
+**Doubling.** Write e_i e_j = s(i, j) e_(i xor j) and let G be the dimension of A_t. In the double,
+s(a, G+b) = s(b, a) for all a, b < G, and for b nonzero s(G+a, b) = -s(a, b) and s(G+a, G+b) = s(b, a), while s(G+a, 0) = 1 and
+s(G+a, G) = -1. Distinct imaginary units anticommute, since conjugation reverses products, so s(b, a) = -s(a, b) for distinct nonzero a, b. For two such
+units x and y, x(xy) = -y and (xy)y = -x by L_x^2 = R_y^2 = -1, and anticommutation fills in the table of the quaternions, so
+1, x, y, xy span a quaternion algebra Q. The doubling formula uses products and conjugates of Q alone on Q + Q e_G, so this is an
+octonion algebra O, for the doubling unit of every level. O is alternative, and x(xz) = (xx)z polarizes to x(yz) + y(xz) = (xy + yx)z:
+
+- (F) x(yz) + y(xz) = 0 for distinct imaginary units x, y of O and every unit z of O.
+
+1. For i, j, k < G the rules give S_ij the same coefficient at e_k and e_(G+k), and S_(G+i, G+j) the same one again, each
+   time by two sign changes, when k is not 0, i, j or i xor j; at these k, and for S_(G, G+m) at every k, the units lie in one O and the
+   coefficient is 0 by (F). So r_m does not change under later doublings.
+2. S_(i, G+i) = 0 and S_(u, G) = 0 by (F), hence r_m = 0 for m = 2^t. For m = G + u with 0 < u < G and i xor j = u, S_(i, G+j) has at
+   e_k the coefficient s(j, k) s(i, j xor k) - s(i, k) s(j, i xor k) of the commutator [L_i, L_j] of A_t, and at e_(G+k) its negative,
+   except that both are 0 at k = 0, i, j, u by (F). S_(j, G+i) = -S_(i, G+j). So r_m is at most the number G/2 - 1 of unordered
+   pairs.
+3. For G <= 4 every such coefficient is 0, since k = 0, i, j, u are all the indices there are. For G >= 8 the rows are
+   independent, as follows.
+
+**The matrix of a class.** Orient each pair by e_i e_j = e_u, call i its first unit, and let M hold half the coefficient of
+[L_i, L_j] at the first unit of each pair. The rows of step 2 at the same units form 2 (M - 1), once the diagonal of M is 1:
+
+- (O) Let (x, y) and (z, z') be oriented pairs of the class. If z = x then x(yx) = y and y(xx) = -y, so the entry is 1. If the
+  pairs differ and x, y, z lie in one O, then z lies outside the quaternion algebra of x and y: z is none of x, y, and not xy, since
+  z' is imaginary. Hence x(yz) = -(xy)z in O. With xy = zz' and (zz')z = -(z'z)z = z' this is -z', and y(xz) = z' by (F), so the entry
+  is -1.
+- (C) L_i and L_j are skew, so [L_i, L_j] is skew and L_i L_j + L_j L_i symmetric. For z z' = e_u the coefficient of the first at z' is
+  minus the one at z, and that of the second is the same at both.
+
+Put G = 2H and g = H/2 - 1 >= 1, and write c and a for half the coefficients of [L_i, L_j] and of L_i L_j + L_j L_i in A_(t-1), the
+algebra of dimension H, on its oriented pairs (i, j) and (k, l).
+
+- u < H. The oriented pairs are the g pairs (i, j), the g pairs (H+j, H+i) and (H, H+u). When k is not one of 0, i, j, u, the
+  doubling rules give [L_i, L_j] and [L_(H+i), L_(H+j)] the coefficient 2c(k) at e_k and 2c(l) at e_(H+l), and c(l) = -c(k) by (C). The
+  oriented upper pair is (H+j, H+i), whose commutator has the opposite sign. So the blocks are B, -B, -B, B with B the matrix M of the
+  class u of A_(t-1). A pair against its own copy, and each other entry in the
+  row or column of (H, H+u), lies in one O, so (O) gives -1 there, which is also -B on the diagonal.
+- u = H. The pairs are (H+i, i) with 0 < i < H. Two of them lie in Q + Q e_H, so M = 2 - J by (O), with J the all-ones matrix of
+  size H - 1.
+- u = H + v with 0 < v < H. For the oriented pairs (i, j) of the class v of A_(t-1) the oriented pairs are (H+j, i), (j, H+i) and
+  (v, H). When k is not one of 0, i, j, v, the doubling rules give [L_(H+j), L_i] the coefficient 2a(l) at e_(H+l) and -2a(l) at e_l,
+  and [L_j, L_(H+i)] the negatives; a(l) = a(k) by (C). So the blocks are B, -B, -B, B with B = 1 + K, where K has zero diagonal and
+  the entries a(k). The remaining entries are -1 by (O), as before.
+
+Here c and a are half the sum or difference of two signs, so B is an integer matrix. The algebras O used are those of Q + Q e_H with Q
+generated by the units i and j of the row, or by the unit u or v and one unit of the other pair. So for u = H one has M = 2 - J, and otherwise M = [[B, -B, -1], [-B, B, -1], [-1^T, -1^T, 1]] with an integer matrix B, where 1 also
+stands for the all-ones column of length g.
+
+**Independence.** For u = H, M - 1 = 1 - J has determinant 2 - H, nonzero for H >= 4. Otherwise M - 1 maps (x, -x, 0) to (y, -y, 0)
+with y = (2B - 1) x, and the determinant of 2B - 1 is odd. It maps (x, x, z) to (-x - z 1, -x - z 1, -2 1^T x), which vanishes only
+for x = -z 1 and 2 g z = 0. Each of the two subspaces is mapped into itself, and
+they have dimensions g and g + 1 and meet in 0, so M - 1 is invertible and
+r_m = G/2 - 1 = 2^(t-1) - 1. [T]
