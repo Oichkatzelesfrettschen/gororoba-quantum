@@ -11,7 +11,7 @@ reads T3.
 |---|---|---|---|---|---|
 | 1 | `agy` on `gemini-4-neon-low` | `workspace/agy-review.sh` | b6ed5c031 | [brief-pass1.md](brief-pass1.md) | [review-agy.md](review-agy.md) |
 | 1 | `opencode-go/subq-savant-1.4-free#high` | `workspace/opencode-redteam.sh`, first model of the free order | b6ed5c031 | [brief-pass1.md](brief-pass1.md) | [review-savant.md](review-savant.md) |
-| 2 | `vibe` on `mistral-5-0-flash` (owner's choice) | tmux, the review sandbox with the OIDC carry of gororoba-infrastructure pull request 166 | 8a6f1a132 | [brief-pass2.md](brief-pass2.md) | [review-mistral.md](review-mistral.md) |
+| 2 | `vibe` on `mistral-5-0-flash` (owner's choice) | vibe in tmux through the review sandbox, from a launcher draft still under review | 8a6f1a132 | [brief-pass2.md](brief-pass2.md) | [review-mistral.md](review-mistral.md) |
 
 The Savant reader ran no interpreter; its session denied Python and the workspace files outside the worktree, so its
 computed verdicts read `result.json`. agy reran `--check`, both self-test modes and the tests. Mistral 5 Flash read
@@ -21,7 +21,7 @@ SCRATCH.
 
 ## Findings and dispositions
 
-Pass 1 fixes are in 8a6f1a132, pass 2 fixes in ba9e89a20.
+Pass 1 fixes are in 8a6f1a132, pass 2 fixes in ba9e89a20, and the Advisor fixes in the commit that adds these rows.
 
 | Finding | Disposition |
 |---|---|
@@ -37,8 +37,8 @@ Pass 1 fixes are in 8a6f1a132, pass 2 fixes in ba9e89a20.
 | agy 4c: `block_rank` stored the real rank beside complex-rank prose | Fixed in 8a6f1a132: `block_complex_rank` |
 | Savant 2: the mutant count 2^(2n-1) was stated "at each n" | Fixed in 8a6f1a132: n = 1 to 10 in the README and A5-783 |
 | Savant 4: A5-785's "odd complex rank 3" was not computed by the record | Fixed in 8a6f1a132: the self-test requires rank 3 |
-| Savant 5: sentences without a require: C_20 n C_30 (from A5-741), the left kernel K^T, "takes seconds", the per-level indicators | Fixed in 8a6f1a132: attributed to A5-741; `validate` requires K^T C(z_0) = 0 and skew coefficients; the timing is the measured 4.4 s of one host; `sign_item` requires the per-level count |
-| Savant 7: six controls | Refuted: `self_test` appends six, as the README says (the reader's own reading) |
+| Savant 5: sentences without a require: C_20 n C_30 (from A5-741), the left kernel K^T, "takes seconds", the per-level indicators | Fixed in 8a6f1a132: attributed to A5-741; `validate` requires K^T C(z_0) = 0 and skew coefficients; the timing is a measurement (7.3 s with two workers on the final head, inside the gate's 10 s); `sign_item` requires the per-level count |
+| Savant 7: six controls | Boundary: a confirmation, not a defect; `self_test` appends six, as the README says; no change |
 | Savant 7: `frame()` recomputed for each of the 930 directions | Fixed in 8a6f1a132: cached |
 | agy novelty, Savant novelty: E3 reduces to statements 4, 5 and 8, and E4 and E5 extend statement 15 of the nullity-transitions record | Fixed in 8a6f1a132: section "Relation to retained records" |
 | agy conjecture 1: the 4 constant whole-kernel directions are the cancelling pairs outside the 20 units | Fixed in 8a6f1a132: computed and required (it holds; e_1 + e_10 is y_0 itself) |
@@ -52,3 +52,10 @@ Pass 1 fixes are in 8a6f1a132, pass 2 fixes in ba9e89a20.
 | Mistral 5, Mistral c: the nullity of the 514 rank-8 directions was computed and never required | Fixed in ba9e89a20: nullity 0 on all 514 required and stated |
 | Mistral robustness: an index-0 C entry would wrap, and arc strings are parsed without the character filter | Boundary: both inputs are bound by sha256 in `result.json`, so a changed input fails the replay |
 | Mistral d: half the valuation sum equals the ten-Pfaffian order on the iso arc too | Boundary: the iso arc is outside the four, named in "Scope and limits" (ba9e89a20) |
+| Advisor 1: A5-781's evidence column still read traces 0, 2 and 4 | Fixed: traces of distinct projectors 0 and 2; predictions.md keeps its recorded text, and the README deviation states the change |
+| Advisor 2: the 4.4 s timing was measured before the 164 certificates | Fixed: remeasured at 7.3 s with two workers on the final head (`/usr/bin/time`, 78.7 MB peak) |
+| Advisor 3: the pull-request body described b6ed5c031 | Fixed: rewritten for the final head |
+| Advisor 4: this record named a private pull request and the credential route, called the pass-2 launcher reviewed, and labeled a confirmation refuted | Fixed in this record |
+| Advisor 5: the pass-2 fixes had no reader | Boundary: the owner is offered a further reader on the final head before the hosted round |
+| Advisor 6: the ledger ids against main and other branches | Fixed: main ends at A5-772, and no other remote branch holds A5-781 to A5-785 |
+| Advisor, not blocking: the pencil-span test and the iso arc cost seconds | Boundary: named open in "Scope and limits"; left for the follow-up row of the tree at the remaining incidences |

@@ -129,7 +129,7 @@ projector onto ker L_(y_0), read at s = 0 without the vanishing gap of the penci
 for P_0 needs is the smallest nonzero singular value of L_(y_0), and neither it, the gap of P_0 L_w P_0 nor the
 subnormalization of the encoding has a bound in n here. A swap test on the normalized plane states P/d reads
 tr P P' / d^2, at most 1/d, so with d = 2^(n-2) at e_1 + e_10 it needs of order 4^n shots; an overlap readout needs a
-probe other than the maximally mixed plane state. At A_5 the whole producer runs in 4.4 s on one host, so a device
+probe other than the maximally mixed plane state. At A_5 the whole producer runs in 7.3 s with two workers on one host, so a device
 run answers nothing new there. An advantage needs a dimension 2^n beyond classical storage and an operand whose
 support spans F_2^n, since a sparse operand splits into coset blocks that classical sampling reads at the same cost.
 
