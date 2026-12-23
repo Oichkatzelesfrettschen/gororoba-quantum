@@ -2,10 +2,11 @@
 
 Usage: python compare_banks.py BINNED STAGE2 OUT I,J [I,J ...]
 
-A track s on the images scores s'Gu / sqrt(s'Gs). The reversed track on the reversed images with the reversed G gives the
-same number, so the two passes can differ only through their banks and the data. Here the reversed bank is read along the
-time of the data. OUT holds, per core and pass, the number of tracks, the 10th, 50th and 90th percentile of the norm, the
-mean displacement from the first to the last bin in columns and rows, and the tracks that both banks share.
+A track s on the images scores s'Gu / sqrt(s'Gs). The reversed track on the reversed images with the reversed G
+gives the same number, so the two passes can differ only through their banks and the data. Here the reversed bank is
+read along the time of the data. OUT holds, per core and pass, the number of tracks, the 10th, 50th and 90th percentile
+of the norm, the mean displacement from the first to the last bin in columns and rows, and the tracks that both banks
+share.
 """
 
 import sys
