@@ -171,3 +171,12 @@ box b >= 32 puts p outside A_5, and (H) says nothing.
   {0, 32}, so s = (t + w_32^2)^2 for every w; (c) the control e_1 + e_10 fails the scalar test. D_y then vanishes
   identically at both points, which answers the open question of statement 11 in the negative. Falsifier: one pair u, v
   of (a), or one u of (b), that fails.
+
+## Eighth revision: an A_8 box with nonzero kernels, written before its test
+
+K16 to K18 held as written, but every one of the 2,540 points of K17 (b) has nullity 0, so that box tests the zero case
+of (H) alone.
+
+- **K19.** In A_8, at the 762 points p = e_1 + e_2 +- e_b, b in {33, 41, 50}, q = e_s, s = 1 to 127, the nullity equals
+  the value of (H) and is divisible by 8, and some nullity is nonzero. Falsifier: one point that differs, or a box of
+  zeros, which leaves (H) at A_8 untested on kernels.
