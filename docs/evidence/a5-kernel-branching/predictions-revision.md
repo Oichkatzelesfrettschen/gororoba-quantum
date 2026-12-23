@@ -25,3 +25,20 @@ ZeroDivisionError on its inverse). No characteristic polynomial of that frame wa
 
 - **K5c' (Vandermonde frame).** L_(w1) compressed to the frame V_ij = (i + 1)^j, i < 32, j < 8, which has rank 8
   because its nodes 1 to 32 are distinct, has a characteristic polynomial that is no square. Falsifier: a square.
+
+## Third revision: a mechanism, written before its test
+
+The Advisor's reading of the review (record `docs/archive/reviews/a5-kernel-branching/`) proposes a mechanism from
+statement 10 of the [nullity transitions](../a5-nullity-transitions/README.md): with J = L_(e_h) for the doubling unit
+h = 2^(n-1), L_a J + J L_a = 0 for every imaginary unit a != h. Let J_K and C_u be the compressions to ker L_y in a
+rational frame, w' = w minus its e_h term and w_h its coefficient.
+
+- **K9 (doubling unit).** At the seven named points of A_5 (h = 16) and at e_1 + e_10 and e_3 + e_20 of A_6 (h = 32):
+  (a) J_K^2 = -I; (b) J_K C_u + C_u J_K = 0 for every imaginary unit u != h; (c) M_w^2 = M_(w')^2 - w_h^2 I for w1
+  and w2; (d) the common anticommutant of the compressions of the units other than h has dimension at least 1.
+  Falsifier: any of (a) to (d) failing at one of these nine points.
+- If K9 holds, the argument reads: on each eigenspace of C_(w')^2 with eigenvalue -alpha^2 != 0, C_(w')/alpha and J_K
+  are anticommuting complex structures, so the eigenspace is a quaternionic space of dimension divisible by 4, and
+  C_w^2 = -(alpha^2 + w_h^2) there; on ker C_(w') the operator C_w = w_h J_K. Then every eigenvalue of C_w has even
+  multiplicity whenever k is divisible by 4 and ker L_y is J-stable, for every w. The first-point A_6 cases of K4 are
+  read without a prediction.
