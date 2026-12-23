@@ -1,0 +1,56 @@
+# Result: why the shuffled stacks give lower maxima (scored 2026-12-23)
+
+Two causes each lower the core maxima by about 0.15 to 0.20 where they act: lost images, and the new order of the images.
+The time axis adds nothing. Two of the three numbered predictions of
+[PREDICTION-T4-controls.md](PREDICTION-T4-controls.md) fail, one holds; of [PREDICTION-T4-axis.md](PREDICTION-T4-axis.md)
+the first fails and the second holds.
+
+280 runs: revd37, revd121, cd127, cds127 and flip on the 56 off-diagonal cores of CCD 3, V4 background, one GPU. Every
+core maximum is in [t4-controls-core-maxima.tsv](t4-controls-core-maxima.tsv);
+`python t4_controls_table.py score t4-controls-core-maxima.tsv` prints every shift below. A shift is the mean over the
+cores of the paired difference of core maxima, with its standard error; the readings are those of the first record.
+
+## Predictions
+
+| Prediction | Measured | Reading |
+|---|---|---|
+| 1. Lost images do not carry the shift | revd37 - R -0.007 +- 0.014, revd121 - R -0.151 +- 0.045 | fails: revd121 carries |
+| 2. At least three of cd83, cds83, cd121, cds121 carry against revd121 | -0.090 +- 0.041, -0.086 +- 0.047, -0.052 +- 0.041, -0.084 +- 0.044 | fails: none carries, all four unresolved |
+| 3. cd127 - revd121 reads below half size | +0.014 +- 0.048 | holds |
+| Axis 1. flip - R above 0, at most +0.12 | -0.001 +- 0.019 | fails: the +0.062 of the 8 diagonal cores was a fluctuation |
+| Axis 2. Unit 9 against flip carries | -0.201 +- 0.047 | holds |
+
+cds127, without a prediction: -0.036 +- 0.042 against revd121, unresolved.
+
+## Reading
+
+- **Lost images.** The reversed pass without the 45 supported images that units 83, 121 and 127 lose runs 0.151 lower. The
+  3 images of unit 37 change nothing. This is more than half of the shift of units 83 and 121 against the reversed
+  pass (-0.204 to -0.241).
+- **Order.** Unit 9 loses no supported image, and against the flipped pass it shares the time axis; its shift stays at
+  -0.201. Unit 37, signed, carries against revd37 (-0.196 +- 0.048); unsigned it is unresolved (-0.088 +- 0.054).
+- **Short lags.** Unit 127 loses the 45 images and keeps 98 percent of the pairs at most 0.5 days apart; after the lost
+  images nothing of its unsigned shift remains. Units 9 and 37 keep 44 percent. This agrees with a reversed pass whose
+  highest peaks rest on residuals that persist over a few bins. It does not prove it: unit 121 keeps 45 percent and its
+  shift after the lost images is unresolved.
+- **The two terms do not add up alike for every unit** (exploratory). Averaged over both signs the order term is
+  -0.202 +- 0.044 for unit 9 and -0.078 +- 0.035 for units 83 and 121. Hypothesis: a peak that rests on a run of lost bins
+  can be lost once only, so the second cause finds less to remove. Check: the order term over the cores whose reversed
+  maximum takes little of its score from bins 128 to 172.
+
+A smaller search volume does not explain the lost-image term by itself (exploratory estimate). Without bins 128 to 172
+the variance of the bin times falls to 0.857 of its value. If the number of independent tracks follows that variance, a
+Gaussian maximum near 6 falls by about ln(1/0.857)/6 = 0.03.
+
+## Bound on the unresolved shifts
+
+The pooled order term of units 83 and 121 has a spread of 0.26 between cores. If its true value is -0.078, reading it as
+below half size needs a standard error of 0.011, about 550 cores, more than eight CCDs. More cores of this kind are
+not planned.
+
+## Consequence for the search
+
+The conclusion of [RESULT-T4-full.md](RESULT-T4-full.md) stands with a cause: a shuffle that drops images or breaks short
+lags has a lower maximum than the reversed pass, so its p-values would come out too small. Unit 127 keeps the short lags
+but still loses 45 images, and it runs low against the full reversed pass (-0.138 +- 0.060, -0.188 +- 0.053). No shuffle
+of this set extends the reversed null. The claim covers these units on this cube.
