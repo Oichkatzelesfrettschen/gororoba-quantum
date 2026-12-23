@@ -142,7 +142,7 @@ def test_validate_rejects_mutated_records() -> None:
 
 
 def test_retained_entries_recompute() -> None:
-    """One spectrum entry and one truncation entry of the retained record, recomputed from their supports."""
+    """The spectrum entries at n = 5 and 6 and one truncation entry of the retained record, recomputed."""
     path = ROOT / "docs/evidence/cd-gram-chebyshev-moments/result.json"
     retained = json.loads(path.read_text(encoding="utf-8"))
     for level in ("5", "6"):

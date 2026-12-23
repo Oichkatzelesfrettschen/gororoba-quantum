@@ -263,22 +263,37 @@ def walsh(vector: np.ndarray) -> np.ndarray:
     return out
 
 
+@functools.cache
+def cached_sign_table(n: int) -> Any:
+    return sign_table(n)
+
+
+def defect_rows(item: tuple[int, int]) -> list[tuple[int, list[int], int, int]]:
+    """The nonzero defect vectors of the pairs (i, j), j > i: class i xor j, vector, Walsh size and least weight."""
+    n, i = item
+    table = cached_sign_table(n)
+    rows = []
+    for j in range(i + 1, 1 << n):
+        vector = defect_vector(table, i, j)
+        if not vector.any():
+            continue
+        nonzero = np.nonzero(walsh(vector))[0]
+        rows.append((i ^ j, [int(v) for v in vector], len(nonzero), min(int(z).bit_count() for z in nonzero)))
+    return rows
+
+
 def defect_item(item: tuple[int, bool]) -> dict[str, Any]:
     """G4: count of nonzero defect operators, rank of their span with the identity, and Walsh supports."""
     n, with_rank = item
-    table = sign_table(n)
     dim = 1 << n
     classes: dict[int, list[list[int]]] = {}
     weights: list[int] = []
     sizes: list[int] = []
-    for i, j in itertools.combinations(range(dim), 2):
-        vector = defect_vector(table, i, j)
-        if not vector.any():
-            continue
-        classes.setdefault(i ^ j, []).append([int(v) for v in vector])
-        nonzero = np.nonzero(walsh(vector))[0]
-        sizes.append(len(nonzero))
-        weights.append(min(int(z).bit_count() for z in nonzero))
+    for rows in parallel.ordered_map(defect_rows, [(n, i) for i in range(dim)], 1):
+        for shift, vector, size, weight in rows:
+            classes.setdefault(shift, []).append(vector)
+            sizes.append(size)
+            weights.append(weight)
     out: dict[str, Any] = {"nonzero": sum(len(v) for v in classes.values())}
     if with_rank:
         # Operators of different classes i xor j have disjoint supports, so the rank adds over classes;
@@ -439,9 +454,17 @@ def contraction(n: int, support: tuple[int, ...], power: int, mutant: bool = Fal
     L_q e_w = cd_sign(q, w) e_(q xor w) and L_r^T e_v = cd_sign(r, r xor v) e_(r xor v), so each factor reads the sign
     at u xor a fixed offset, and the word contributes only when its indices XOR to zero.
     """
+    parts = parallel.ordered_map(contraction_part, [(n, support, power, mutant, first) for first in support], 1)
+    return sum(total for total, _ in parts), max(peak for _, peak in parts)
+
+
+def contraction_part(item: tuple[int, tuple[int, ...], int, bool, int]) -> tuple[int, int]:
+    """The words of a contraction whose first index is given: their sum and their largest peak state count."""
+    n, support, power, mutant, first = item
     total = 0
     peak = 0
-    for word in itertools.product(support, repeat=2 * power):
+    for rest in itertools.product(support, repeat=2 * power - 1):
+        word = (first, *rest)
         if functools.reduce(lambda x, y: x ^ y, word):
             continue
         word_units: list[int] = []

@@ -42,8 +42,8 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    on all eighteen drawn supports of size 2n. s is squarefree of degree 2^(n-2) on all six supports at n = 7, on
    4 of six at n = 6 and on 5 of six at n = 5. The rank of A^2 across the cut after t bits is
    min(4^t, 4^(n-t) / 2) on every support at n = 5 and 7 and on five of six at n = 6; the remaining one has ranks
-   4, 16, 26, 8, 2. The prediction named all six supports at n = 6, so a support of 2n units is not always generic
-   at that level.
+   4, 16, 26, 8, 2. The prediction named all six supports at n = 6, so a support of 2n units is not always generic;
+   six of six at n = 7 is a sample of six and bounds no rate.
 4. **Defect operators (G4, holds).** S_ij = L_i^T L_j + L_j^T L_i is nonzero for 0, 42, 294, 1518 and 6942 pairs of
    units at n = 3 to 7, and the span of the S_ij with the identity has rank 1, 22, 127, 592 at n = 3 to 6. Each nonzero
    S_ij is a bit flip by i xor j times a diagonal D; the Walsh support of D has minimum Hamming weight 2 and minimum
@@ -100,9 +100,9 @@ k lambda log m / m^2 = Omega(n) beside k polynomial in n; the outside analysis a
 defect operators, which this record does not test. **Evidence class:** hypothesis. What the record measures is the ratio of statement 6 at one level and
 eight supports, and the word cost of statement 7 at J <= 3 and m <= 6; the contraction at the J that statement 6
 demands was not run, since m^(2J) exceeds a dense diagonalization at every size tested (m = 14 and J = 136 at n = 8).
-The word count is 10^73.8 at m = 112, J = 18 and 10^311.7 at m = 14, J = 136, so the route gains only above n of
-about 2J log2 m (245 and 1,036 bits there), where m is large against k. It gains nothing on structured supports: the
-witnesses of statement 2 have lambda / m = 2^(n-3), which reaches lambda = m^2 at n = 7 and J of order k. A moment rescaled by a bound on
+The word count is 10^73.8 at m = 112, J = 18 and 10^311.7 at m = 14, J = 136, so the word count m^(2J) falls below the dense dimension 2^n only for n above 2J log2 m (245 and 1,036 there),
+where m is large against k. The route gains nothing on structured supports: the witnesses of statement 2 have
+m = 2^(n-3) terms and lambda = m^2 at each level n = 4 to 7, so J is of order k. A moment rescaled by a bound on
 lambda in place of m^2 has argument of order 1 and is outside this reading.
 
 ## What the record does not decide

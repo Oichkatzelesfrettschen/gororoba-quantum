@@ -341,7 +341,7 @@
   "docs/evidence/anu_qrng/draw-2026-12-23T041556Z.json": "c0babb38e4fd6759f6cd71452dc8f60a490de50c558ae1e112222b91c579a583",
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
-  "scripts/cd_gram_chebyshev_moments.py": "57abdd5da9eec33bb64e48863041a116fa1e9b7bb94eee084891c000e9fa4974"
+  "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918"
  },
  "spectra": {
   "5": [
