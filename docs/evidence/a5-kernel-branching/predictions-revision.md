@@ -104,3 +104,17 @@ spectra of this box have not been computed.
   k = 4 mod 8, ker L_y is J-stable, J_K^2 = -I, J_K anticommutes with every unit compression other than e_64,
   C_w^2 = C_(w')^2 - w_64^2 I, the compression of L_(e_64) has characteristic polynomial (x^2 + 1)^(k/2), and the
   characteristic polynomial is s(x^2)^2 for w1 and w2. Falsifier: any failure of (a) or (b).
+
+## Sixth revision: the squarefree locus is a cylinder over w_h, written before its test
+
+The review of the fifth revision (agy, claude-sonnet-5-5-high) derived from the argument of statement 9 that the roots
+of s are -(alpha_j^2 + w_h^2), where alpha_j^2 runs over the eigenvalues -alpha_j^2 of C_(w')^2 and w' is w without its
+e_h term. A change of w_h then shifts every root by the same amount, so the discriminant D_y(w) depends on w' alone,
+and s is squarefree exactly when every eigenspace of C_(w')^2 has dimension 4 (the kernel 0 or 4). No run has tested
+this.
+
+- **K15.** At the seven named points of A_5 and at +e1 +e2 +e33 +e66 of A_7 (nullity 28), for w in {w1, w2} and t in
+  {0, 1, 7, w_h}, where w_h is the e_h coefficient of w and w_t = w' + t e_h: the characteristic polynomial of the
+  compression of L_(w_t) is s_t(x^2)^2 with s_t(u) = s_0(u + t^2) as polynomials over Q, and s_t is squarefree for all
+  four t or for none. Falsifier: a pair (point, w) at which some s_t differs from s_0(u + t^2) or the squarefree flag
+  changes with t.
