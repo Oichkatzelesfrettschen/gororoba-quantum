@@ -3957,6 +3957,167 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 515,
    "reason": "seed of the one-realization timing run on the narrow family, passed on the command line; its output is not retained"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 54220,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 0,
+   "reason": "wide pattern-class census: calibration sample (with index 1); the device-parity rerun reproduces the same sample"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 2677,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 1,
+   "reason": "wide pattern-class census: calibration bootstrap"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 54704,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 2,
+   "reason": "wide pattern-class census: first wide launch, stopped before any output"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 1819,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 3,
+   "reason": "wide pattern-class census: first wide launch bootstrap, unused"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 24457,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 4,
+   "reason": "wide pattern-class census: smoke run on the narrow family at 2e-4"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 6060,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 5,
+   "reason": "wide pattern-class census: smoke run bootstrap"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 23947,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 6,
+   "reason": "wide pattern-class census: Bernoulli interval test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 41676,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 7,
+   "reason": "wide pattern-class census: run that failed at argument parsing, nothing drawn"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 60302,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 8,
+   "reason": "wide pattern-class census: bootstrap of that run, unused"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 8796,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 9,
+   "reason": "wide pattern-class census: slab 0 probe, refused by the draw ceiling before drawing"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 6121,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 10,
+   "reason": "wide pattern-class census: bootstrap of that probe, unused"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 39598,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 11,
+   "reason": "wide pattern-class census: zero-survivor probe at rate 1e-9"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 31138,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 12,
+   "reason": "wide pattern-class census: bootstrap of that probe"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 6719,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 13,
+   "reason": "wide pattern-class census: memory diagnostic run"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 36551,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 14,
+   "reason": "wide pattern-class census: bootstrap of that run"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 30673,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json",
+   "index": 15,
+   "reason": "wide pattern-class census: host-device bootstrap parity test"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 35517,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 0,
+   "reason": "wide pattern-class census: slab 3 timing unit"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 53366,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 1,
+   "reason": "wide pattern-class census: slab 3 timing unit bootstrap"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 9103,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 2,
+   "reason": "wide pattern-class census: two wide launches at 1e-4, both stopped by host memory in slab 2 before any output"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 36157,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 3,
+   "reason": "wide pattern-class census: bootstrap of those launches, unused"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 19751,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 4,
+   "reason": "wide pattern-class census: wide run"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 30631,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 5,
+   "reason": "wide pattern-class census: wide run bootstrap"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 29343,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 6,
+   "reason": "wide pattern-class census: pairless-interval test, whose bootstrap draws nothing"
   }
  ],
  "owned": [
