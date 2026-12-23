@@ -1,0 +1,17 @@
+# Review record: registry claims for the Quandela jobs of October to December 2026
+
+Tier T2 (structured data). First pass, 2026-12-23: agy on gemini-4-neon-low read ad4e016b9 and recomputed every figure; opencode-go/subq-savant-1.4-free read de8d71676, which held agy's fixes, with file reads only.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| agy 1 | the tomography claim cites the November runs alone | Fixed: both October runs enter evidence and acquisitions |
+| agy 2, Savant 6 | the input-mode claim omits the cap of 90 s, the missing control job, the bound of 0.25 on a chance reading and the opening that decides nothing | Fixed in statement and boundary |
+| agy 3, Savant 2 | the A_5 data audit still says that the job-16 replay has no claim | Boundary: that audit is a snapshot pinned to an earlier commit and keeps its text |
+| Savant 1 | python-stack.md, PYTHON.md and qiskit-aer.md give two versions for one package | Fixed: the installed versions of 2026-12-23, with the version each recorded check belongs to |
+| Savant 3 | 25 unclaimed acquisitions follow by arithmetic, not by its own run | Confirmed by `research_state.py --check` |
+| Savant 4 | "range" misstates the one-sided envelope of job-16 | Fixed |
+| Savant 5 | the job-16 claim omits that its opening setting decides nothing | Fixed |
+| Savant 7 | the tomography claim names no gate, though `core-ascella-cz-design-study` replays its record | Fixed |
+| Savant 8 | the off-cone case names a run directory that holds nothing | Fixed |
+| Savant 9 | the job-16 case states 06:26:51, the receipt 06:26:50 | Fixed: the receipt's time |
+| Savant 10 | three notes call the off-cone records unlanded | Fixed: they landed with pull request 1038 |

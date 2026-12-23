@@ -82,7 +82,7 @@ session leaves alone, and the binding `approved_run.sh` check follows owner appr
 
 ## Findings (run of 2026-11-28)
 
-Job a3eb02eb-26e4-4ffc-af3c-b64ea9631b6b ran at 2026-11-28T06:26:51Z under the bounded watcher (first admitted plan after
+Job a3eb02eb-26e4-4ffc-af3c-b64ea9631b6b was submitted at 2026-11-28T06:26:50Z under the bounded watcher (first admitted plan after
 the calibration window; cases.json e280f39f, payload version basis equal to the reviewed plan), 10 entries, 100,000
 samples, collected complete. Couplers: live unread (specs.architecture absent), compiled match (the served
 computed_circuit equals the retained 2026-10-17 architecture). Per-entry values from qd_belenos_cone.run_cells (measured):

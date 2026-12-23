@@ -20,9 +20,9 @@ built and checked with at the version it names.
 | Arch package | Pin it carries |
 |---|---|
 | python-qiskit | qiskit 2.6.2 from the local recipe in gororoba-infrastructure `packaging/python-qiskit`, whose `check()` runs the full suite (65,012 passed, 31 skipped, C tests 34/34) after a test-only `sitecustomize` stops `unittest`'s `assertWarns` from reaching mpmath 1.4's deprecated shim modules |
-| python-qiskit-ibm-runtime | qiskit-ibm-runtime 0.51.0; `check()` passes against qiskit 2.6.1 (2049 passed, 7 skipped) |
-| python-qiskit-aer-cuda (provides python-qiskit-aer) | qiskit-aer 0.18.2, pkgrel 3 (unique provider names, [qiskit-aer.md](../qiskit-packages/qiskit-aer.md)): CUDA Thrust backend for sm_89 with cuQuantum, so `AerSimulator(device="GPU", cuStateVec_enable=True)` runs |
-| cuquantum | cuquantum 26.09.0.8 for CUDA 13, repackaged from the vendor archive: libcustatevec.so.1 1.15.0 and libcutensornet.so.2 2.14.0, the two libraries python-qiskit-aer-cuda 0.18.2-3 links |
+| python-qiskit-ibm-runtime | qiskit-ibm-runtime 0.52.1; the last recorded `check()` is that of 0.51.0 against qiskit 2.6.1 (2049 passed, 7 skipped) |
+| python-qiskit-aer-cuda (provides python-qiskit-aer) | qiskit-aer 0.18.4, pkgrel 1 (unique provider names, [qiskit-aer.md](../qiskit-packages/qiskit-aer.md)): CUDA Thrust backend for sm_89 with cuQuantum, so `AerSimulator(device="GPU", cuStateVec_enable=True)` runs |
+| cuquantum | cuquantum 26.09.0.8 for CUDA 13, repackaged from the vendor archive: libcustatevec.so.1 1.15.0 and libcutensornet.so.2 2.14.0, the two libraries python-qiskit-aer-cuda 0.18.4-1 links |
 | cutensor | cutensor 2.9.0.5, the tensor library libcutensornet.so.2 loads |
 | python-cuquantum | cuquantum-python-cu13 26.9.0: `cuquantum.bindings` (custatevec, cutensornet, cudensitymat, cupauliprop, custabilizer) and `cuquantum.tensornet` over the cuquantum package |
 | cuda | cuda 13.5.1 (nvcc 13.5.79): the toolkit both packages build against and the libcublas and libcusolver the module loads from /opt/cuda/lib64 |

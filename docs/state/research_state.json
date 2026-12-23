@@ -19611,11 +19611,11 @@
     },
     {
       "id": "qd-belenos-named-input-mode-routes",
-      "statement": "On qpu:belenos job 3733c348 (2026-12-22, HOM 88.6 %, 43 s) names in every setting the input mode 20 that its circuit already uses, on the circuit of belenos_mesh job-16 with seeds 46667 and 20 in turn. All six settings of 10,000 samples pass the preregistered limit of 0.20 on tvd_cone_from_ideal: 0.076, 0.072, 0.064, 0.080, 0.082 and 0.069. The preregistered reading is \"override works\", which refutes the prediction that naming the input breaks the routing, so the control job was not sent.",
+      "statement": "On qpu:belenos job 3733c348 (2026-12-22, HOM 88.6 %, 43 s) names in every setting the input mode 20 that its circuit already uses, on the circuit of belenos_mesh job-16 with seeds 46667 and 20 in turn. All six settings of 10,000 samples, the opening one reported without deciding, pass the preregistered limit of 0.20 on tvd_cone_from_ideal: 0.076, 0.072, 0.064, 0.080, 0.082 and 0.069. The preregistered reading is \"override works\", which refutes the prediction that naming the input breaks the routing, so the control job was not sent.",
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. No control job ran beside it, so an intermittent fault that spared this job is not excluded; the job also carried a cap of 90 s, which no earlier job used. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
+      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. No control job ran beside it, so an intermittent fault of rate q would give this reading by chance with probability up to q (1 - q), at most 0.25, and a report to the provider waits for a second pair with the control first; the job also carried a cap of 90 s, which no earlier job used. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
       "evidence": [
         {
           "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/cases.json",
@@ -19656,7 +19656,7 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "One job of one circuit on one day after the outage of 2026-11-27. The rule decides between two explanations and selects neither. That the packets vanished through a change of the chip or the service is an inference from two jobs 41 days apart, outside the rule. The live couplers were unread at the plan; the served circuits match the retained architecture.",
+      "boundary": "One job of one circuit on one day after the outage of 2026-11-27. The rule decides between two explanations and selects neither. That the packets vanished through a change of the chip or the service is an inference from two jobs 41 days apart, outside the rule. The opening setting decides nothing under the rule, since the first entry of a job is confounded. The live couplers were unread at the plan; the served circuits match the retained architecture.",
       "evidence": [
         {
           "path": "results/quandela/cases/belenos_job16_replay/job-00/cases.json",
@@ -19684,7 +19684,7 @@
         "qd-belenos-job16-replay"
       ],
       "assumptions": [
-        "The envelope is the range of the 13 retained settings of job-16 on mesh 29dc6ef8."
+        "The envelope is one-sided, as the case defines it: in_block_cone at or above the least value, and tvd_cone_from_ideal at or below the largest value, of the 13 retained settings of job-16 on mesh 29dc6ef8."
       ],
       "depends_on": [],
       "supersedes": [],
@@ -19824,7 +19824,9 @@
         "docs/evidence/quandela/ascella-cz-designs/README.md",
         "docs/evidence/quandela/ascella-cz-designs/design_study.py"
       ],
-      "gates": {},
+      "gates": {
+        "core-ascella-cz-design-study": "replay"
+      },
       "acquisitions": [
         "qd-qpu-ascella-cz-tomography-job-00",
         "qd-qpu-ascella-cz-tomography-job-01",

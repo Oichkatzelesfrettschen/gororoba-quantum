@@ -119,7 +119,7 @@ Key findings from the tightened `v4` join:
 | 11 | `quandela` | `sim:belenos` | Simulator timing | `qd-bdsc-timing-sim-belenos-slot2-p2` | `04d355e3-ed7f-4bdd-8efe-ad432f522b5a` | `2026-11-20` | Timing sim; no claim link |
 | 12 | `quandela` | `sim:belenos` | Simulator timing | `qd-bdsc-timing-sim-belenos-slot3-p2` | `0c0e22c7-7182-4d08-8b81-6a3e4e049c29` | `2026-11-20` | Timing sim; no claim link |
 | 13 | `quandela` | `sim:belenos` | Simulator timing | `qd-bdsc-timing-sim-belenos-slot4-p1` | `f141e80d-64b6-4a75-a81e-db41a587fe2e` | `2026-11-20` | Timing sim; no claim link |
-| 14 | `quandela` | `qpu:belenos` | **Hardware run (analyzed; claim linked)** | `qd-belenos-job16-replay` | `a3eb02eb-26e4-4ffc-af3c-b64ea9631b6b` | `2026-11-28` | **Analyzed** at `docs/design/belenos-job16-replay-case.md#findings-run-of-2026-11-28` (preregistered reading `neither`); claim `qd-belenos-job16-replay-routes-after-a-load` |
+| 14 | `quandela` | `qpu:belenos` | **Hardware run (analyzed; missing claim link)** | `qd-belenos-job16-replay` | `a3eb02eb-26e4-4ffc-af3c-b64ea9631b6b` | `2026-11-28` | **Analyzed** at `docs/design/belenos-job16-replay-case.md#findings-run-of-2026-11-28` (preregistered reading `neither`); **missing `research_state.json` claim link** |
 
 #### Part B — Separate 2026-11-24 Quantum Inspire capability probes (`3` acquisitions, `8` jobs)
 

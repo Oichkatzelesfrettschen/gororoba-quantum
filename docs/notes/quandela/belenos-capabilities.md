@@ -12,8 +12,8 @@ measured on a retained run, named by its directory under `results/quandela/runs/
 source read on 2026-11-28 (package `perceval`, `runtime/error_mitigation/`, `runtime/remote_computer.py`). **inf** is an
 inference with its discriminating check. Two sources live on branches that have not merged (named in plain text so the link
 check holds): `quandela-platform-surface` (PR 1044, the 2026-11-27 platform read) and `qd-belenos-offcone-mechanisms-case`
-(the 2026-11-28 off-cone runs and the carried-architecture runner change, commit e75b5bf0c). A row marked **[PR 1044]** or
-**[off-cone branch]** is a fact of that branch until it lands. No job was submitted, cancelled or created to write this note.
+(the 2026-11-28 off-cone runs and the carried-architecture runner change, commit e75b5bf0c). Both have landed (pull requests 1044 and 1038); a row marked **[PR 1044]** or
+**[off-cone branch]** names the change that brought it. No job was submitted, cancelled or created to write this note.
 
 ## 1. Chip
 

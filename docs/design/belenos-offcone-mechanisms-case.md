@@ -113,7 +113,7 @@ withheld ([findings](#findings)). Builder:
   the returned mesh of a source-22 entry was not run when this case was written (no job token in the session). The offline payload of the three jobs, built from the catalogue
   record of qpu:belenos with a stand-in token, carries the 30 entries with each setting's input state, budgets and
   seed, and job-01's empty mitigation list (tests/scripts/test_belenos_offcone_mechanisms.py).
-- Retention: `collect` writes `results/quandela/runs/<stamp>-qpu_belenos-belenos_offcone_mechanisms-job-NN`
+- Retention: the three runs stand in their case directories, `results/quandela/cases/belenos_offcone_mechanisms/job-0N`,
   with the raw result untouched. The readout is [scripts/belenos_offcone_mechanisms_analyze.py](../../scripts/belenos_offcone_mechanisms_analyze.py)
   (the shared reader `qd_records.validate_run` and the cone reading `qd_belenos_cone.run_cells`, with the per-entry source
   from `computed_input`, the primary and mode-5 counts and the pair-completion rule); its record is
