@@ -212,9 +212,13 @@ def decisions(record: Mapping[str, Any], derived: Bounds) -> int:
 
 
 def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: MarginAt) -> dict[str, int]:
-    """Raise at the first field outside its rule; return how many fields each rule covered."""
+    """Raise at the first field outside its rule; return how many fields each rule covered.
+
+    "moved" counts the bounded and residual fields whose recorded digits differ, so a pass on a path that returns the
+    record's own digits shows itself as no test of the bounds.
+    """
     derived = derived_bounds(stored)
-    counts = {"exact": 0, "bounded": 0, "residual": 0, "tied pairs": 0, "not compared": 0}
+    counts = {"exact": 0, "bounded": 0, "residual": 0, "tied pairs": 0, "not compared": 0, "moved": 0}
     pairs = {(*path, "passivity_margin_min_pair") for path, _, _, _ in minimum_pairs(stored)}
     for path, left, right in leaves(stored, here):
         label = ".".join(map(str, path))
@@ -229,10 +233,12 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
             limit = ANGLE_RESIDUAL if path[-1] == "angle" else RESIDUAL
             require(0 <= left < limit and 0 <= right < limit, f"{label}: a residual reaches {limit}")
             counts["residual"] += 1
+            counts["moved"] += int(left != right)
         else:
             bound = bound_of(path, left, derived)
             require(abs(left - right) <= bound, f"{label}: {left} against {right} exceeds the bound {bound:.1e}")
             counts["bounded"] += 1
+            counts["moved"] += int(left != right)
     for path, n, k, summary in minimum_pairs(stored):
         a, b = summary["passivity_margin_min_pair"]
         margin, least = margin_at(n, k, (a, b)), summary["passivity_margin_min"]

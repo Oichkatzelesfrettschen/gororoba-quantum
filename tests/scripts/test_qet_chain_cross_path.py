@@ -95,6 +95,13 @@ def test_rounding_between_paths_is_accepted(stored: Record, edit: Callable[[Reco
         raise AssertionError(f"a rule lost its fields: {counts}")
 
 
+def test_the_count_of_moved_fields_separates_an_equal_record_from_a_moved_one(stored: Record) -> None:
+    equal = compare(stored, lambda record: None)
+    moved = compare(stored, shift(*ORDERED, "curve", 0, "A_ab", by=5e-15))
+    if (equal["moved"], moved["moved"]) != (0, 1):
+        raise AssertionError(f"moved fields {equal['moved']} and {moved['moved']}")
+
+
 @pytest.mark.parametrize("edit", OUTSIDE.values(), ids=OUTSIDE.keys())
 def test_a_change_beyond_its_rule_is_refused(stored: Record, edit: Callable[[Record], None]) -> None:
     with pytest.raises(ValueError):

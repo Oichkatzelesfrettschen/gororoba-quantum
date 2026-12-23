@@ -177,6 +177,25 @@ of the other record-check groups. `core-record-check-09` lists the record under 
 `ci/runner_image_records.json` binds it to the runner image, so a pin or image change rewrites it through
 `ci/runner_image_rebind.sh`.
 
+## Cross-path runs
+
+[prediction-cross-path.md](prediction-cross-path.md) was committed before runs P1 to P4. All ran on one Zen 4 CPU, with
+the kernel forced by hand for P1 to P3. "Moved" counts the float fields whose recorded digits differ from the record's,
+of 1987 fields under a bound and 138 rounding residuals; the comparison also clears 71 decisions and 8 tied pairs.
+
+| Run | OpenBLAS core | numpy targets | Moved | Result |
+|---|---|---|---|---|
+| P1 | Sandybridge | native | 440 | passes every rule, as predicted |
+| P2 | Nehalem | native | 440 | passes every rule, as predicted |
+| P3 | Nehalem | X86_V3, X86_V4 and AVX512_ICL disabled | 440 | passes, and returns P2's values in every field |
+| P4, control | SkylakeX (native) | native | 0 | matches byte for byte, as predicted |
+| not predicted | Katmai (requested as Prescott) | native | 444 | passes every rule |
+| read before the bounds were set | Haswell | native | 445 | passes every rule |
+
+P1 and P2 differ from each other in 212 fields, so they are two tests of the bounds. P3 is no third test: numpy's
+dispatch targets move no field of this record, and the OpenBLAS core alone selects its digits. Every run used the same
+CPU, libm and library builds, so a machine with another libm or another OpenBLAS build stays untested.
+
 ## Consumers
 
 [Experiment 4 of the falsification note](../../notes/topics/pais-claims-falsification.md#falsification-experiments)
@@ -207,5 +226,5 @@ N = 512 and 1024 as items (a) and (c).
   stays equal, and each classified value clears its band edge by more than its bound. That pass is weaker than a byte
   match: it leaves the digits of 138 rounding residuals and six orientation flags uncompared. The bounds were set after
   the Haswell run was read, so [prediction-cross-path.md](prediction-cross-path.md) tests them on paths that no run had
-  read.
+  read; "Cross-path runs" below reports them.
 - Fits at N = 512 and 1024 are exploratory.
