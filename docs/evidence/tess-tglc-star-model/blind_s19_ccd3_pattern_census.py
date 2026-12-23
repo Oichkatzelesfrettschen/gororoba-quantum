@@ -9,12 +9,14 @@ lattice in lattice coordinates, lands on each lattice point of the unit cube wit
 since the cell of every such point lies inside the widened box. Draws outside the cube, the affine prefilter, the
 sector 19 admission or both later sectors are dropped, exactly as enumerate_slab admits a single cell, so the distinct
 surviving points are a sample of the family with inclusion probability pi_s = 1 - (1 - q)^M per point. Within a slab the
-draws are multinomial, so a pair of distinct points enters with probability below pi_a pi_b by a relative O(M q^2); that
-is below 1e-15 at every wide slab and 1.3e-11 in the narrow calibration.
+draws are multinomial, so a pair of distinct points enters with probability 1 - 2(1 - q)^M + (1 - 2q)^M, about
+M(M - 1) q^2, which is below pi_a pi_b by a relative 1/M: at most 3.0e-7 in the wide slabs and 3.2e-6 in the narrow
+calibration.
 
 Estimator: a class of k sampled-from members holds k(k - 1) ordered pairs, and an ordered pair of distinct points
-enters the sample with probability pi_a pi_b, so sum over sampled ordered same-class pairs of 1 / (pi_a pi_b) is an
-unbiased estimate of sum_c k_c (k_c - 1), and sum of 1 / pi over the sample estimates N (Horvitz-Thompson).
+enters the sample with probability pi_a pi_b up to that factor, so sum over sampled ordered same-class pairs of
+1 / (pi_a pi_b) estimates sum_c k_c (k_c - 1) with a relative bias of 1/M or less,
+and sum of 1 / pi over the sample estimates N (Horvitz-Thompson).
 
 With --family, every sampled point is also checked against that family's lattice keys, and the family's members are
 hashed in full, so the sampled K_w meets the exact one on a family where both exist.

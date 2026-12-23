@@ -9,8 +9,10 @@ three ran on the workstation RTX 4090 Laptop GPU under a 2 GB host-memory scope.
 
 ## Verdict
 
-The wide record's stop condition holds: no pattern-stack scorer brings the wide score inside 7 days on two GPUs, so the
-wide record returns to the owner before any score.
+The wide record's stop condition holds: no mix of one correlation image per shift-normalized pattern and per-member
+gathers brings the wide score inside 7 days on two GPUs, so the wide record returns to the owner before any score. A
+scorer of another decomposition (per-bin partial sums, say, which the narrow census left unmeasured) lies outside this
+bound.
 
 - The members tested in both later sectors number 8.86e10 (sector 59 strips) and 8.86e10
   (sector 73 strips). The record's 3.3e10 came from sizing.json, so the gather route costs 1.51e8 s
@@ -24,7 +26,9 @@ wide record returns to the owner before any score.
 
 ## Calibration on the narrow family (pass)
 
-The narrow family holds 79,629,356 members. Inclusion rate 2e-3, draw docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json
+The narrow family holds 79,629,356 members. The generator check compares two calls of the same cs.generators, so it
+detects drift between the family build and the sample, not a wrong generator; the independent evidence is the exact pass
+against the retained census. Inclusion rate 2e-3, draw docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json
 indices 0 and 1. Every check the record names passes:
 
 - Sampled set: 158,865 sampled members, all in the family's key set, with generators equal to the family's to the bit.
@@ -60,6 +64,12 @@ Halton points admit there. The run took 355 s and sampled 3,899,661 members.
 | 73-1-3 | 815,104 | 1,180,222 | 5.90e10 | 56.41 (52.51 to 60.57) | 743,906 | 3.72e10 | 66.60 (60.01 to 72.66) | 488 | 1.082 | 5.00 |
 | 73-1-4 | 804,864 | 2,291,737 | 1.25e11 | 199.33 (190.79 to 209.23) | 1,027,779 | 5.14e10 | 115.23 (109.78 to 121.56) | 1174 | 1.143 | 7.92 |
 
+The 95 percent interval is a Poisson bootstrap over the sampled classes with two or more members. A large class that the
+sample caught once or not at all enters no draw, so the interval bounds the K_w of the classes seen, and its upper end
+rests on few pairs where few were sampled (2 for 59-1-3 in both sectors). The decision carries a margin against that
+limitation: the neighborhood bound reaches 125 only at K_w = 2,063, 17 times the largest upper end. A sample with no
+class of two members reports no upper end.
+
 R strip and R box are the bound (K_w + k*) / k* over members tested in both sectors. The bound follows from Jensen's
 inequality on the per-member cost k* / (k + k*), which is convex in k; the prediction record attributes the convexity to
 the class cost k k* / (k + k*), which is concave, and the bound itself is unchanged. k* is the strip's pixel count divided
@@ -80,14 +90,45 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
 
 - Family size. The census estimates 8.9e10 members tested in both sectors and 2.05e11 in either, against sizing.json's
   3.34e10 and 1.03e11. The census estimator reproduced the narrow family's size within 0.15 percent, so the sizing
-  figures (cells in the cube times a Halton admitted fraction) are the likelier error. A check that would settle it:
+  figures (cells in the cube times a Halton admitted fraction; the wide record's sizing output, not retained in the repository) are the likelier error. A check that would settle it:
   sizing.py's estimate for the narrow family against its 79,629,356 members.
 - Slab 6 (55 to 80 au) went unsampled, not empty. The affine prefilter model of blind_s19_ccd3_cross_score.py is NaN
   there: the slab center has no feasible radial velocity, and only 46,125 of 100,000 Halton points of the slab have finite
-  parameters. So every prefilter comparison fails. A Halton check admits 961 of 100,000 points in slab 6. enumerate_slab
+  parameters. So every prefilter comparison fails. A Halton check (exploratory, output not retained) admits 961 of 100,000 points in slab 6. enumerate_slab
   and family_cmd use the same model, so a wide family build would drop slab 6 without a message; sizing.json gives slab 6
   no member tested in both sectors. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
   of reading it as empty; the retained wide output predates that refusal. The scorer's own fix is a model taken about a
   feasible point and the same refusal in enumerate_slab.
+
+## Seeds
+
+Every seed is one value of an ANU QRNG draw under docs/evidence/anu_qrng/, used once for one question; each row is a
+`reserved` row of docs/evidence/qrng_seeds/allocations.json that names this record, since each value reached the
+script on the command line or through a test constant.
+
+| Draw | Index | Value | Use |
+|---|---|---|---|
+| draw-2026-12-23T045805Z.json | 0 | 54220 | calibration sample (with index 1); the device-parity rerun reproduces the same sample |
+| draw-2026-12-23T045805Z.json | 1 | 2677 | calibration bootstrap |
+| draw-2026-12-23T045805Z.json | 2 | 54704 | first wide launch, stopped before any output |
+| draw-2026-12-23T045805Z.json | 3 | 1819 | first wide launch bootstrap, unused |
+| draw-2026-12-23T045805Z.json | 4 | 24457 | smoke run on the narrow family at 2e-4 |
+| draw-2026-12-23T045805Z.json | 5 | 6060 | smoke run bootstrap |
+| draw-2026-12-23T045805Z.json | 6 | 23947 | Bernoulli interval test |
+| draw-2026-12-23T045805Z.json | 7 | 41676 | run that failed at argument parsing, nothing drawn |
+| draw-2026-12-23T045805Z.json | 8 | 60302 | bootstrap of that run, unused |
+| draw-2026-12-23T045805Z.json | 9 | 8796 | slab 0 probe, refused by the draw ceiling before drawing |
+| draw-2026-12-23T045805Z.json | 10 | 6121 | bootstrap of that probe, unused |
+| draw-2026-12-23T045805Z.json | 11 | 39598 | zero-survivor probe at rate 1e-9 |
+| draw-2026-12-23T045805Z.json | 12 | 31138 | bootstrap of that probe |
+| draw-2026-12-23T045805Z.json | 13 | 6719 | memory diagnostic run |
+| draw-2026-12-23T045805Z.json | 14 | 36551 | bootstrap of that run |
+| draw-2026-12-23T045805Z.json | 15 | 30673 | host-device bootstrap parity test |
+| draw-2026-12-23T065801Z.json | 0 | 35517 | slab 3 timing unit |
+| draw-2026-12-23T065801Z.json | 1 | 53366 | slab 3 timing unit bootstrap |
+| draw-2026-12-23T065801Z.json | 2 | 9103 | two wide launches at 1e-4, both stopped by host memory in slab 2 before any output |
+| draw-2026-12-23T065801Z.json | 3 | 36157 | bootstrap of those launches, unused |
+| draw-2026-12-23T065801Z.json | 4 | 19751 | wide run |
+| draw-2026-12-23T065801Z.json | 5 | 30631 | wide run bootstrap |
 
 Label: exploratory measurement of a cost; it tests no detection claim.
