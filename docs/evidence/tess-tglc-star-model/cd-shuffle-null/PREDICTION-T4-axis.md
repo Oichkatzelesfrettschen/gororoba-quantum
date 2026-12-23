@@ -4,7 +4,7 @@
 lost images and reordering, and leaves the time axis out as too small to run. The mode flip, which puts the finished
 images of the reversed pass on the forward time axis, was run on the 8 diagonal cores as an implementation check. Its
 core maximum exceeds the reversed one by +0.062 on average (standard error 0.024, largest single difference 0.156), and
-the best start pixel is the same at 6 of 8 cores. The shuffles use the forward axis too, so the reordering term of the
+the best start pixel is the same at 5 of 8 cores. The shuffles use the forward axis too, so the reordering term of the
 first record also holds the difference of the two axes.
 
 State at writing: the scores of the 224 control runs, of the 448 shuffle runs and of the reversed pass are read. The 56
