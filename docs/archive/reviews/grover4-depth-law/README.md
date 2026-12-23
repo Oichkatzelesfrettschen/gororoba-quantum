@@ -33,6 +33,26 @@ in `1bb268479`.
 Fifteen rows, each merging the findings both readers made on one point: nine fixed (F8 with a boundary on its
 correction), two refuted, four boundaries. agy confirmed claims 1 to 6 with the commands it ran (21 tests passed).
 
+## Second pass: grok
+
+`grok-4.7` at high effort, chosen by the owner, on the resolved head `c7672afd4`. A first run saw a sandboxed export
+without history or the pinned interpreter; a second ran on the host in a full worktree, passed the 21 tests, and rebuilt
+every case byte with `check`. Both runs' findings, merged:
+
+| Finding | Disposition |
+|---|---|
+| The question in `cases.json`, the rule text in `prediction.json` and the falsifier in `case_meta.json` name the geometric law, while `analyze` decides against the model's f | Fixed: all three name the calibrated incoherent model |
+| A linear drift shifts every pooled frequency by one constant and that shift moves f, against "unchanged" in the Garnet case | Fixed: both cases state it (0.01 in every frequency moves f by about 0.007) |
+| The IBM rule sets model n = 2 x 32,768; the record's frequencies are counts over 26,624 on three placements | Fixed: n = 2 x 3 x 26,624, and the Garnet -0.122 sits near 23 combined SE |
+| The guard leaves `--seeds` free, and gate 3 of `scripts/preflight_check.py` does not require one seed | Fixed: the guard requires `--seeds 1`; the first pass's citation of gate 3 is withdrawn |
+| Order indices 2 to 10 of the draw hold no ledger row | Fixed: nine reserved rows in `allocations.json` |
+| IBM design text and rule 1 claim more than the test ("opposite signs", "the geometric law stands", "by construction") | Fixed |
+| `z_geometric` reads +2.83 on the model, printed as +2.9 | Fixed: +2.8 |
+
+Seven findings, seven fixed. Both runs kept F1 and F12 refuted by a machine trace of the draw and by `read_job`, and a
+4,000-trial Monte Carlo on the three placements put the empirical spread of f within 2 % of the binomial standard error
+(F2).
+
 ## Open conjectures (no claim rests on them)
 
 - Common-mode versus device cause (both readers): equal f on Kingston and Garnet points to the logical circuit; a bend on

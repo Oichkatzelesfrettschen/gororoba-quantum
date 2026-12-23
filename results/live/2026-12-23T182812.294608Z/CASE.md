@@ -87,11 +87,12 @@ asin(1/4) = 0.2527 (bias -0.0866 and -0.0849).
 
 Fix these before the run. Compute f per mark with gororoba_quantum/grover4_depth.py
 depth_statistic, pooling both copies and every healthy placement. Compute its model
-counterpart from this record's summary with the same function (model n = 2 × 32,768).
+counterpart from this record's summary with the same function (model n = 2 × 3 × 26,624, the record's sampled
+frequencies).
 
-1. Depth law: |f − f_model| > 3 √(se² + se_model²) on a mark rejects a stationary
-   per-iteration loss on Kingston for that mark, as the calibrated model describes it. Inside
-   the bound, no bend beyond the model is resolved at 113 CZ on this chip. The Garnet value −0.122 would sit near 17 combined SE.
+1. Depth law: |f − f_model| > 3 √(se² + se_model²) on a mark rejects the
+   calibrated incoherent model on Kingston for that mark. Inside
+   the bound, no bend beyond the model is resolved at 113 CZ on this chip. The Garnet value −0.122 would sit near 23 combined SE.
 2. Oracle or readout: a difference in f between the two marks beyond 3 SE marks a
    mark-dependent effect. The asymmetric part of each wire's readout error enters the two
    complementary marks with opposite signs, and the readout pair measures it.

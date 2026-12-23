@@ -4297,6 +4297,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     or args.twirl
                     or args.isolated_reference
                     or args.shots != grover4_depth.SHOTS
+                    or args.seeds != 1
                     or args.rep_delay != grover4_depth.REP_DELAY_SECONDS
                     or args.max_execution_seconds != 160
                     or args.max_total_execution_seconds != 160

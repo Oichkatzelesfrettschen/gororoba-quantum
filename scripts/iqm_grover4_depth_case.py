@@ -170,7 +170,7 @@ def model_decisions(arms: dict[str, Any]) -> dict[str, Any]:
     return {
         "model": out,
         "rule": (
-            "per mark: |f - f_model| > Z_RESOLVE * se rejects a stationary per-iteration loss; a difference of the two "
+            "per mark: |f - f_model| > Z_RESOLVE * se rejects the calibrated incoherent model; a difference of the two "
             "marks' f beyond Z_RESOLVE combined se marks a mark-dependent effect; a wire whose readout-pair assignment "
             "falls below READOUT_FLOOR voids the job"
         ),

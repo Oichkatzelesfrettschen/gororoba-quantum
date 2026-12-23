@@ -7,8 +7,8 @@ below were built on the build host against Garnet calibration set `d46ea140-b007
 
 - Case directory: [grover4-depth-garnet](../../cases/grover4-depth-garnet/cases.json), built by
   `scripts/iqm_grover4_depth_case.py`.
-- Draft `cases.json` sha256 `61ccb5318b52df331aa5945b2548399084bd15a792478497255f9ea2f9585a37`; `prediction.json` sha256
-  `56ca8e614b9f6767a93c3768b219153927c64449bb52fd3fc2cb34fc7cfc038a` (bound as `prediction_sha256`).
+- Draft `cases.json` sha256 `9303208df58328de4d6ea47d0c3c4456f0377bc8a4759fdb84ec705b62363740`; `prediction.json` sha256
+  `fa0eac90c83ae4bf01c1335f5745619d61ed40bdb4cf42b783c2668087868e06` (bound as `prediction_sha256`).
 - Backend `iqm:garnet`, pay-as-you-go 0.50 credits per second. Balance 30.00 credits, expiring 2027-01-01T00:00Z
   (December 31, 4:00 PM Pacific), read 2026-12-23.
 - Companion case: [ibm_kingston](../../../live/2026-12-23T182812.294608Z/CASE.md), the same twenty logical circuits.
