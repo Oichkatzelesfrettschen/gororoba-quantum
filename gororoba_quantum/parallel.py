@@ -34,10 +34,9 @@ import multiprocessing
 import os
 import pickle
 import tempfile
-import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -255,24 +254,6 @@ def ordered_map(function: Callable[[Any], Any], items: Sequence[Any], min_items:
         raise
 
 
-def ordered_thread_map(function: Callable[[Any], Any], items: Sequence[Any], count: int | None = None) -> list[Any]:
-    """[function(item) for item in items] on a thread pool of at most min(count, workers()) threads.
-
-    For a function that releases the GIL and writes into arrays the caller shares, which a process pool would copy;
-    the results keep the order of items, and the first exception propagates after every started call ends.
-    """
-    threads = min(workers() if count is None else count, workers(), len(items))
-    if threads <= 1:
-        return [function(item) for item in items]
-    with ThreadPoolExecutor(max_workers=threads) as pool:
-        return list(pool.map(function, items))
-
-
-def _thread_ident(_item: int) -> int:
-    time.sleep(0.001)
-    return threading.get_ident()
-
-
 def _thread_settings(_item: int) -> dict[str, str | None]:
     return {name: os.environ.get(name) for name in WORKER_THREAD_VARIABLES}
 
@@ -325,11 +306,6 @@ def self_test() -> str:
         items = list(range(257))
         if ordered_map(_square, items, min_items=1) != [_square(item) for item in items]:
             raise SystemExit("parallel: the pooled map differs from the serial loop")
-        if ordered_thread_map(_square, items) != [_square(item) for item in items]:
-            raise SystemExit("parallel: the thread map differs from the serial loop")
-        idents = set(ordered_thread_map(_thread_ident, items, 2))
-        if len(idents) > min(2, count):
-            raise SystemExit(f"parallel: the thread map ran {len(idents)} threads against a bound of {min(2, count)}")
         with tempfile.TemporaryDirectory() as directory:
             failing = [(index, directory) for index in range(32 * CHUNKS_PER_WORKER * count)]
             try:

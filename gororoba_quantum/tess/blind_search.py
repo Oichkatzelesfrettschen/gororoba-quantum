@@ -17,6 +17,7 @@ from scipy.ndimage import correlate, maximum_filter
 from scipy.stats import norm
 
 import parallel
+import parallel_threads
 from tess.dyadic_calibration import MAD_TO_SIGMA
 from tess.gls_photometry import HUBER_C
 
@@ -103,7 +104,7 @@ def matched_filter(
 
     F / W is the inverse-variance amplitude of a source centred on the pixel, 1 / sqrt(W) its standard error and
     F / sqrt(W) its S/N; a pixel without support contributes nothing. With workers > 1 each bin is correlated by its
-    own scipy call through parallel.ordered_thread_map: a bin's output depends on that bin alone and the kernel
+    own scipy call through parallel_threads.ordered_thread_map: a bin's output depends on that bin alone and the kernel
     footprint is walked in the same order, so the arrays equal the single call's bit for bit. Threads, not
     parallel.ordered_map processes: scipy.ndimage.correlate releases the GIL and each bin writes its own slice of one
     output array, which a process pool would copy.
@@ -126,7 +127,7 @@ def matched_filter(
         correlate(weighted[t : t + 1], k, output=f[t : t + 1], mode="constant", cval=0.0)
         correlate(inverse[t : t + 1], squared, output=w[t : t + 1], mode="constant", cval=0.0)
 
-    parallel.ordered_thread_map(one_bin, range(residual.shape[0]), workers)
+    parallel_threads.ordered_thread_map(one_bin, range(residual.shape[0]), workers)
     return f, w
 
 
