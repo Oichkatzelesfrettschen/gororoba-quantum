@@ -192,10 +192,11 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws):
     uu = n.astype(np.float64) @ G.T
     P = frame.params_from_unit(slab, uu)
     ok = cs.admit(frame, sky19, ref, P, device) if len(P) else np.zeros(0, bool)
+    passes = int(len(n))
     P, n = P[ok], n[ok]
     pi = -np.expm1(draws * np.log1p(-q))
-    info = {"draws": draws, "q": q, "pi": pi, "prefilter_pass": int(len(n)), "admitted": int(ok.sum())}
-    log(f"slab {slab}: {draws} draws, {len(n)} prefilter, {int(ok.sum())} admitted, {time.time() - started:.0f} s")
+    info = {"draws": draws, "q": q, "pi": pi, "prefilter_pass": passes, "admitted": int(ok.sum())}
+    log(f"slab {slab}: {draws} draws, {passes} prefilter, {int(ok.sum())} admitted, {time.time() - started:.0f} s")
     return P, n, pi, info, G
 
 
@@ -285,6 +286,7 @@ def main(argv=None):
     ap.add_argument("--slabs", help="comma-separated slab indices (default: every slab)")
     ap.add_argument("--max-draws", type=float, default=2e10, help="refuse a slab that needs more uniform draws")
     ap.add_argument("--chunk", type=int, default=1 << 21)
+    ap.add_argument("--track-chunk", type=int, default=4096, help="members per track batch (host memory bound)")
     ap.add_argument("--reps", type=int, default=200)
     qrng_seeds.add_seed_argument(ap, "--seed", required=True, help="sampling seed, qrng:<draw>#<index>")
     qrng_seeds.add_seed_argument(ap, "--boot-seed", required=True, help="bootstrap seed, qrng:<draw>#<index>")
@@ -318,9 +320,9 @@ def main(argv=None):
             slabs.append({"slab": slab, "infeasible": True})
             continue
         member = np.zeros(0, bool)
-        for b in range(0, len(P), cs.CHUNK):
-            weights = np.full(len(P[b : b + cs.CHUNK]), 1.0 / pi)
-            member = np.concatenate([member, strip_patterns(world, P[b : b + cs.CHUNK], device, store, weights)])
+        for b in range(0, len(P), a.track_chunk):
+            rows = P[b : b + a.track_chunk]
+            member = np.concatenate([member, strip_patterns(world, rows, device, store, np.full(len(rows), 1.0 / pi))])
         info.update(slab=slab, rate=rates[slab], members=int(member.sum()), n_hat=float(member.sum() / pi))
         if family is not None:
             fam = [s for s in family.slabs if s["slab"] == slab]
@@ -347,7 +349,7 @@ def main(argv=None):
     }
     if family is not None:
         exact = new_store(world.skies)
-        for s, lo, hi in family.chunks(1 << 15):
+        for s, lo, hi in family.chunks(a.track_chunk):
             strip_patterns(world, np.asarray(s["params"][lo:hi]), device, exact, on_device=True)
         result["exact"] = exact_summary(exact, world)
     result["seconds"] = round(time.time() - started, 1)
