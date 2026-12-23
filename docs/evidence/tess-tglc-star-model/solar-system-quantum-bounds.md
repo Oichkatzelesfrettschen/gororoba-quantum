@@ -9,55 +9,64 @@ Focused test suite: [test_tess_primitives_and_factorization.py](../../../tests/t
 
 ## Verdict on the universal negative claim ($C_0$)
 
-Universal claim tested ($C_0$): every quantum algorithm executing on current quantum hardware runs slower in wall-clock
-time than classical hardware on archival solar-system object searches across TESS full-frame cubes, Gaia astrometric
+Committed claim ($C_0$): every quantum algorithm executing on current quantum hardware runs slower in wall-clock time
+than classical hardware on archival solar-system object searches across TESS full-frame cubes, Gaia astrometric
 transit catalogs, and multi-epoch orbit-linking datasets, across every solar-system body class.
 
-$C_0$ survives every falsification attempt across all $9 \times 6 \times 5 = 270$ `(device, algorithm, regime)` cells
-([solar-system-quantum-bounds.json](solar-system-quantum-bounds.json)). Across the entire matrix, the tightest physical
-upper bound on quantum-to-classical wall-clock speedup reads:
+The computation covers less than that sentence: across 9 retained devices, the 6 modeled algorithm families and 5
+regimes, under the stated cost model, no cell reaches $\mathcal{S} = T_{\text{classical}} / T_{\text{quantum}} = 1$
+([solar-system-quantum-bounds.json](solar-system-quantum-bounds.json)). It does not establish that every quantum
+algorithm runs slower: an algorithm family, device or cost model outside the matrix is untested.
 
-$$\mathcal{S}_{\max} = \max_{d, a, r} \frac{T_{\text{classical}}(a, r)}{T_{\text{quantum}}(d, a, r)} = 1.6786 \times 10^{-4} < 1, \qquad \mathcal{S}_{\min} = 9.5498 \times 10^{-32}.$$
+- 204 of the 270 cells are bounded. The largest bound is $\mathcal{S}_{\max} = 1.6786 \times 10^{-4}$ (`emerald`, Q4,
+  R3) and the smallest is $1.32 \times 10^{-17}$.
+- 66 cells are unbounded and carry no number: 30 photonic cells lack a deterministic entangler, and 36 QSVT cells have
+  a coherent survival below $10^{-18}$. Holding survival at $10^{-18}$ gives each of those 36 an upper bound between
+  $9.55 \times 10^{-32}$ and $7.02 \times 10^{-21}$.
+- 179 cells are executable on the device's qubits and 91 are not. In 150 cells $\lceil\log_2 M\rceil$ (25 to 48)
+  exceeds the device width; the flag counts only circuits that hold that index register (Q1, Q3, Q6 and the Q2 walk
+  route). The Q4 loop over hypotheses is classical, the Q5 system register needs $\lceil\log_2 n_{\text{cols}}\rceil$
+  qubits, and the Q2 subproblem route splits the graph to fit the chip.
+- The Q4 maximum is on a transmon device. A transmon has no interferometer mesh, so the cell is the gate-model analog:
+  it prepares the trial phases as a circuit and samples them at an **assumed** 256 shots per hypothesis.
 
-Current quantum processors therefore operate at least $5,957\times$ slower than an RTX 4090 Laptop GPU even under
-optimistic physical lower bounds that omit transpiler routing expansion, classical host-to-control-electronics waveform
-compilation, and mid-run recalibration pauses.
+### Sensitivity to the cost model
 
-Decomposing the archival search operator into its constituent algebraic terms simultaneously exposes four concrete
-classical advances that survive numerical falsification:
+Each row recomputes all 270 cells under the named relaxation.
 
-1. **Observer-coupled perspective bound and 5-sheet radial-rate demodulation**: derives the bilinear coupling
-   $(\mathbf{v}_\perp v_{\oplus,\parallel} + \mathbf{v}_{\oplus,\perp} v_\parallel) / \Delta_0^2$ between Earth's orbital
-   velocity and an unknown target radial velocity, refuting the hypothesis in [cd-bridge-results.md](cd-bridge-results.md)
-   that rigid zero-velocity parallax demodulation holds below $0.10\text{ px}$ down to $15\text{ au}$ (actual RK4
-   supremum $0.4246\text{ px}$ at $15\text{ au}$ opposition, dropping below $0.10\text{ px}$ at $\Delta_0 \ge 25\text{ au}$),
-   and restores $< 0.10\text{ px}$ Chebyshev linearity down to $r_0 = 12\text{ au}$ ($\Delta_0 = 11\text{ au}$,
-   $0.0907\text{ px}$ opposition and $0.0185\text{ px}$ quadrature) using five discrete radial-rate sheets.
-2. **Exact shift-normalized dyadic interval-DAG (`DyadicTrackTree`)**: evaluates all $M$ rounded shift-and-stack tracks
-   in bottom-up 4-tuple merge order `(left_id, right_id, step_dx, step_dy)`, matching
-   [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `shift_sum` bit-for-bit on `int64` cubes ($0$
-   discrepancy) and within $5.68 \times 10^{-14}$ on `float64` cubes while reducing 2D image additions by $9.20\times$ at
-   $30\text{ au}$ (`82,195` vs `756,189`) and $9.48\times$ at $15\text{ au}$ (`619,730` vs `5,873,553`).
-3. **Bresenham subpixel staircase saturation law and multi-segment partial-sum factorization**: proves that mid-sector
-   nearest-integer rounding $\lfloor \xi(\tau_t) \rceil$ generates $O(L)$ subpixel staircase phases per discrete slope on
-   an interval of length $L$, capping raw bottom-up dyadic addition compression near $9.2\times\text{--}9.5\times$
-   independent of $M$, while multi-segment partial-sum factorization over cross-sector orbit families with full-sector
-   multiplicity $K_w \ge 25$ achieves $> 3\times\text{--}18\times$ gather reduction.
-4. **Profiled 6-parameter linear inverse-distance plus solar-gravity trajectory solver (`fit_heliocentric_linear_track`)**:
-   combines exact $4 \times 4$ pivoted-QR generalized least squares over tangent-plane states
-   $(\xi_0, \eta_0, \omega_\alpha, \omega_\delta)$ with fifth-order heliocentric Lagrange $(f, g)$ gravitational series
-   over $(\pi_\Delta, \gamma_r)$, recovering main-belt ($2.5\text{ au}$, $0.00143\text{ px}$ residual vs $50.06\text{ px}$
-   straight-track error), Centaur ($12\text{ au}$, $1.36 \times 10^{-8}\text{ px}$), Kuiper-belt ($40\text{ au}$,
-   $1.20 \times 10^{-11}\text{ px}$), and unbound hyperbolic interstellar ($e > 1$, $25\text{ au}$,
-   $8.71 \times 10^{-11}\text{ px}$) trajectories with relative inverse-distance error below $3 \times 10^{-5}$.
+| Relaxation | $\mathcal{S}_{\max}$ | Cell | Cells with $\mathcal{S} \ge 1$ |
+|---|---:|---|---:|
+| cost model | 0.000168 | `emerald/Q4/R3` | 0 |
+| zero job overhead | 0.000168 | `emerald/Q4/R3` | 0 |
+| 1 shot per hypothesis (Q4) | 0.214 | `emerald/Q4/R3` | 0 |
+| $n/\lceil\log_2 M\rceil$ parallel copies | 0.000353 | `ibm_kingston/Q4/R3` | 0 |
+| free coherent QRAM | 0.183 | `emerald/Q1/R3` | 0 |
+| noiseless | 13.7 | `emerald/Q1/R3` | 14 |
+| zero job overhead, 1 shot, parallel copies, unit readout factor | 0.32 | `ibm_fez/Q4/R3` | 0 |
+| the previous row, parallel gates on disjoint pairs and free QRAM | 1.4 | `ibm_kingston/Q1/R3` | 2 |
+The verdict therefore depends on gate noise (noiseless hardware crosses unit speedup in 14 cells) and, jointly, on the
+QRAM, shot, copy and gate-parallelism assumptions (2 cells cross).
+
+Four classical measurements come out of the same decomposition:
+
+1. **Observer-coupled perspective estimate and 5-sheet radial-rate demodulation**: unknown target radial velocity
+   couples to Earth's orbital velocity, so rigid zero-velocity demodulation falls below $0.10\text{ px}$ only from
+   $\Delta_0 = 26.7\text{ au}$ over every observer-target phase; five radial sheets, at five times the track count,
+   lower that to $15.2\text{ au}$. This refutes the $15\text{ au}$ hypothesis of [cd-bridge-results.md](cd-bridge-results.md).
+2. **Shift-normalized dyadic interval-DAG (`DyadicTrackTree`)**: matches `shift_sum` on the 30 au bank and needs
+   $9.20\times$ fewer 2D additions there, at $7.4\times$ the peak memory.
+3. **Multi-segment partial-sum model (`segmented_partial_sum_gain`)**: a cost formula, never timed; on the
+   repository's 15 au bank it returns $0.96$ to $1.00$, no gain.
+4. **6-parameter inverse-distance plus solar-gravity fit (`fit_heliocentric_linear_track`)**: recovers noiseless
+   main-belt, Centaur, Kuiper-belt and two hyperbolic arcs with relative inverse-distance error at most
+   $2.1 \times 10^{-8}$.
 
 ---
 
 ## 1. First-principles six-coefficient decomposition
 
-Every quantum algorithm mapping an archival astronomical dataset of $N_{\text{data}}$ classical records onto a
-hypothesis space of size $M$ obeys a lower bound on wall-clock execution time governed by six physical and algorithmic
-coefficients:
+For an archival dataset of $N_{\text{data}}$ classical records and a hypothesis space of size $M$, the cost model bounds
+the wall-clock time of each modeled algorithm family from six coefficients:
 
 $$T_{\text{quantum}} \ge T_{\text{job}} + N_{\text{shots}}(M, \gamma_{\text{coh}}, G_{\text{step}}, \delta_{\text{read}}, \kappa_{\text{cond}}) \cdot \left(t_{\text{floor}} + D_{\text{2q}} \tau_{\text{2q}}\right).$$
 
@@ -65,8 +74,9 @@ $$T_{\text{quantum}} \ge T_{\text{job}} + N_{\text{shots}}(M, \gamma_{\text{coh}
    records reside in classical memory. Hardware quantum random-access memory (coherent superposition lookup in
    $O(\operatorname{polylog} L)$ physical gate depth) is absent from every retained quantum processor. Optimal
    QRAM-free unary-iteration quantum read-only memory (QROM) lookup over an $L_{\text{table}}$-entry classical table
-   requires $G_{\text{QROM}} \ge 2(L_{\text{table}} - 1)$ two-qubit entangling gates per oracle call
-   ($\alpha_{\text{load}} = 2$ CZ gates per addressable record).
+   costs $G_{\text{QROM}} = 2(L_{\text{table}} - 1)$ two-qubit gates per oracle call in unary iteration
+   ($\alpha_{\text{load}} = 2$ CZ gates per addressable record). This is one construction's cost and no lower bound:
+   select-swap lookup spends extra qubits to cut the count, by about $3\times$ on 155 qubits.
 2. **Hardware step-time ratio ($\beta_{\text{clock}} = T_{\text{shot}} / T_{\text{cl,trial}}$)**: per-shot repetition and
    active-reset floors span $7.62\ \mu\text{s}$ on IQM Resonance, $21.34\text{--}21.88\ \mu\text{s}$ on IBM Heron r2,
    $27.4\text{--}56.8\ \mu\text{s}$ per two-photon coincidence window on Quandela, and $530\ \mu\text{s}$ on Tuna-17.
@@ -77,18 +87,16 @@ $$T_{\text{quantum}} \ge T_{\text{job}} + N_{\text{shots}}(M, \gamma_{\text{coh}
    amplification iterations of $G_{\text{iter}}$ routed two-qubit gates each, marked-state signal excess above the
    $1/M$ maximally mixed background satisfies
    $\Delta P(k) \le e^{-k \gamma_{\text{coh}} G_{\text{iter}}} \sin^2((2k + 1)\arcsin(M^{-1/2}))$. Maximizing
-   $\Delta P(k)$ caps coherent iterations at $k_\star \approx (\gamma_{\text{coh}} G_{\text{iter}})^{-1}$. When
-   $k_\star \ll \frac{\pi}{4}\sqrt{M}$, the quadratic Grover speedup collapses to linear sampling with inflated constant
-   factor:
-   $$N_{\text{shots}} \ge \frac{\delta_{\text{read}}}{\Delta P(k_\star) + M^{-1}} \approx \frac{e^2 (\gamma_{\text{coh}} G_{\text{iter}})^2 \delta_{\text{read}}}{4} M.$$
+   The script takes $k_\star$ as the integer argmax of this expression and computes
+   $N_{\text{shots}} = \delta_{\text{read}} / \max(\Delta P(k_\star) + M^{-1}, M^{-1})$ numerically.
    On IQM Garnet ([garnet_grover_depth_sedenion_walsh_analysis.json](../../../results/iqm/garnet_grover_depth_sedenion_walsh_analysis.json)),
    measured 3-qubit Grover retention decays as $\lambda_1 = 0.830646$, $\lambda_2 = 0.729867$, $\lambda_3 = 0.519077$
    at $14, 28, 42$ CZ gates, exhibiting negative second-difference curvature $f_{\text{raw}} = -0.122238$ faster than
    memoryless geometric depolarization due to coherent phase over-rotation and spectator crosstalk.
 4. **Readout variance multiplier ($\delta_{\text{read}} = (1 - 2 e_{\text{ro}})^{-2}$)**: terminal assignment error
    $e_{\text{ro}}$ attenuates binary contrast by $(1 - 2 e_{\text{ro}})$, multiplying required shot counts by
-   $\delta_{\text{read}}$ on gate-model devices and by $\eta_{\text{trans}}^{-2}$ for two-photon postselection on linear-
-   optical meshes.
+   $\delta_{\text{read}}$ on gate-model devices. On the photonic meshes the loss $1 - T$ is per-photon transmission
+   loss, not assignment error, and the shot multiplier is the two-photon coincidence factor $T^{-2}$.
 5. **Linear-system spectral condition factor ($\kappa_{\text{cond}} = \sigma_{\max}(A) / \sigma_{\min}(A)$)**: TGLC's
    $m \times 532$ ePSF plus background design matrix exhibits $\sigma_{\min}/\sigma_{\max} = 2.159 \times 10^{-5}$
    ($\kappa_{\text{cond}} = 4.6318 \times 10^4$, [README.md](README.md)). Quantum singular-value transformation (QSVT)
@@ -111,12 +119,12 @@ Every value below is extracted deterministically from [targets-v2.json](../heron
 [garnet_grover_depth_sedenion_walsh_analysis.json](../../../results/iqm/garnet_grover_depth_sedenion_walsh_analysis.json)
 (routing and approval rules in [machine-routing.md](../../notes/machine-routing.md)):
 
-| Device | Substrate | Usable qubits / modes | $\tau_{\text{2q}}$ | $\epsilon_{\text{2q}}$ | $\gamma_{\text{coh}}$ | $e_{\text{ro}}$ | $\delta_{\text{read}}$ | Shot floor $t_{\text{floor}}$ | $k_\star$ ($128$ CZ) |
+| Device | Substrate | Usable qubits / modes | $\tau_{\text{2q}}$ | $\epsilon_{\text{2q}}$ | $\gamma_{\text{coh}}$ | $e_{\text{ro}}$ (photonic: loss $1 - T$) | $\delta_{\text{read}}$ (photonic: $T^{-2}$) | Shot floor $t_{\text{floor}}$ | $k_\star$ ($128$ CZ) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ibm_fez` | Heavy-hex transmon | 155 q | 68.0 ns | 0.00245 | 0.00245 | 0.0101 | 1.042 | 21.34 us | 4 |
-| `ibm_kingston` | Heavy-hex transmon | 153 q | 68.0 ns | 0.00190 | 0.00190 | 0.0095 | 1.039 | 21.38 us | 5 |
-| `ibm_marrakesh` | Heavy-hex transmon | 147 q | 68.0 ns | 0.00277 | 0.00277 | 0.0154 | 1.064 | 21.88 us | 4 |
-| `emerald` | Square-grid transmon | 54 q | 40.0 ns | 0.00278 | 0.00278 | 0.0121 | 1.050 | 7.62 us | 4 |
+| `ibm_fez` | Heavy-hex transmon | 155 q | 68.0 ns | 0.00245 | 0.00245 | 0.0101 | 1.042 | 21.34 us | 6 |
+| `ibm_kingston` | Heavy-hex transmon | 153 q | 68.0 ns | 0.00190 | 0.00190 | 0.0095 | 1.039 | 21.38 us | 8 |
+| `ibm_marrakesh` | Heavy-hex transmon | 147 q | 68.0 ns | 0.00277 | 0.00277 | 0.0154 | 1.064 | 21.88 us | 5 |
+| `emerald` | Square-grid transmon | 54 q | 40.0 ns | 0.00278 | 0.00278 | 0.0121 | 1.050 | 7.62 us | 5 |
 | `garnet` | Square-grid transmon | 20 q | 40.0 ns | 0.00593 | 0.00594 | 0.0196 | 1.083 | 7.62 us | 2 |
 | `sirius` | Star-resonator transmon | 16 q | 312.0 ns | 0.08731 | 0.09135 | 0.0180 | 1.076 | 7.62 us | 1 |
 | `tuna_17` | Ninja-star transmon | 17 q | 60.0 ns | 0.03464 | 0.03526 | 0.0340 | 1.151 | 530.00 us | 1 |
@@ -125,8 +133,9 @@ Every value below is extracted deterministically from [targets-v2.json](../heron
 
 ### Analytical fault-tolerant crossover thresholds
 
-Setting $\mathcal{S} = T_{\text{classical}} / T_{\text{quantum}} = 1$ yields the exact hardware capabilities required
-before any quantum processor can reach wall-clock parity with a single RTX 4090 GPU:
+Setting $\mathcal{S} = T_{\text{classical}} / T_{\text{quantum}} = 1$ for Grover search under this cost model gives the
+hardware needed for wall-clock parity with one RTX 4090 GPU. The gate-error threshold uses survival $1/e$
+($\epsilon^\star = 1/D^\star$); at survival $0.9$ it is $8.8 \times 10^{-10}$.
 
 - **Cross-sector wide Keplerian orbit search (`R3`, $M = 8.8585 \times 10^{10}$ two-sector members,
   $T_{\text{cl}} = 1.5136 \times 10^5\text{ s}$ per realization, $G_{\text{iter}} = 512$ logical two-qubit gates)**:
@@ -137,7 +146,7 @@ before any quantum processor can reach wall-clock parity with a single RTX 4090 
   - Required logical two-qubit gate duration (assuming coherent QRAM or implicit analytic ephemeris without pixel lookup):
     $\tau_{\text{2q,logical}}^\star \le 1.265\text{ ms}$ across at least $160$ error-corrected logical qubits.
 - **Single-sector CCD shift-and-stack (`R1`, $190 \times 2048^2$ float32 pixels, $T_{\text{cl}} = 64.0\text{ s}$)**:
-  - Coherent QRAM addressing bandwidth required to query the pixel cube $k_{\text{ideal}} = 1.015 \times 10^5$ times
+  - Coherent QRAM addressing bandwidth required to query the pixel cube $k_{\text{ideal}} = 2.030 \times 10^5$ times
     inside $64.0\text{ s}$: $B_{\text{QRAM}}^\star = 8.089 \times 10^{13}\text{ bits/s}$ ($80.9\text{ Tbit/s}$ coherent
     superposition read bandwidth).
 
@@ -199,91 +208,102 @@ Layer 1: Shared Primitives (primitives.py)
 | D-01 | `paired.py`, `field_reader.py`, `ffi_field.py`, `dyadic_calibration.py`, `path_photometry.py`, `calibration.py`, `gaia_calibration.py`, `gls_photometry.py`, `blind_search.py` | Nine modules duplicated detector bounds `(45, 2092)` and `(1, 2048)`, saturation `80000.0`, bleed dilation `7`/`15`, `MAD_TO_SIGMA = 1.4826`, Gaia ASCII identifier validation, `sha256_is_odd`, `11 + 2 * (...)` ePSF `map_coordinates` evaluation, and temporal exclusion-tube slicing | **Resolved**: consolidated into [primitives.py](../../../gororoba_quantum/tess/primitives.py) with all nine modules delegating to it and re-exporting public symbols |
 | D-02 | [calibration.py](../../../gororoba_quantum/tess/calibration.py) filesystem permissions | Tracked file carried restrictive mode `0600` instead of standard repository `0644`, and `calibration.background` returns `(NaN_patch, NaN_noise)` on empty window sides whereas `matched_patch` and `gls_matched_patch` return `None` | **Resolved**: normalized mode to `0644` and preserved both return contracts explicitly via `temporal_exclusion_slice` + regression test |
 | D-03 | [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) lines 949, 1037, 1150, 1622 | Three `mypy` static type errors on `main` (`info["members"]` typed as `object`, `Scorer.uw` switching between `np.ndarray` and `torch.Tensor`, and `np.savez` unpacked dictionary value typing) | **Resolved**: annotated `slabs`, `census`, `Scorer.uw`, and `payload` cleanly; `mypy` passes across all 22 checked files |
-| D-04 | [cd-bridge-results.md](cd-bridge-results.md) line 55 and [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `L01` (`30 au` floor) | Unmeasured hypothesis claimed `< 0.10 px` linearity down to `15 au` under rigid parallax demodulation, omitting the bilinear observer-target radial-parallax coupling | **Resolved**: falsified below `26 au`, derived exact `coupled_perspective_bound_px`, and restored `< 0.10 px` down to `12 au` via 5-sheet radial demodulation in [operator_factorization.py](../../../gororoba_quantum/tess/operator_factorization.py) |
-| D-05 | [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `shift_sum` vs [search-limits/grid-cost.tsv](search-limits/grid-cost.tsv) | Brute-force `shift_sum` executes $(N_t - 1) M$ 2D frame additions without sharing sub-interval partial sums across overlapping shift prefixes | **Resolved**: implemented exact bottom-up `DyadicTrackTree` (`9.20x`--`9.48x` addition reduction, `0` int64 error) and `segmented_partial_sum_gain` |
+| D-04 | [cd-bridge-results.md](cd-bridge-results.md) line 55 and [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `L01` (`30 au` floor) | Unmeasured hypothesis claimed `< 0.10 px` linearity down to `15 au` under rigid parallax demodulation, omitting the bilinear observer-target radial-parallax coupling | **Resolved**: falsified below `26.7 au`; `coupled_perspective_bound_px` is an empirical bound from `r0 = 12 au`; 5-sheet radial demodulation holds `< 0.10 px` from `15.2 au` in [operator_factorization.py](../../../gororoba_quantum/tess/operator_factorization.py) |
+| D-05 | [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `shift_sum` vs [search-limits/grid-cost.tsv](search-limits/grid-cost.tsv) | Brute-force `shift_sum` executes $(N_t - 1) M$ 2D frame additions without sharing sub-interval partial sums across overlapping shift prefixes | **Resolved**: implemented bottom-up `DyadicTrackTree` (`9.20x` fewer additions at 30 au with `0` int64 error, `9.48x` counted at 15 au) and the `segmented_partial_sum_gain` cost model |
 | D-06 | [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `L04`, `L05`, `L22` | Tangential escape-disk straight-track model rejects hyperbolic interstellar bodies ($v > v_{\text{esc}}$) and incurs $50.06\text{ px}$ single-sector curvature error at $2.5\text{ au}$ | **Resolved**: implemented 6-parameter `fit_heliocentric_linear_track` covering bound and hyperbolic ($e > 1$) solar-system trajectories |
 | D-07 | [gororoba_quantum/tess/__init__.py](../../../gororoba_quantum/tess/__init__.py) and [docs/README.md](../../README.md) | Package docstring and documentation map described only the vendored TGLC 0.8.1 port, leaving 15 photometry, search, factorization, and quantum-bound modules unmapped | **Resolved**: updated both files to document all four package layers and link this record |
 | D-08 | [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) `prefilter_model` on wide slab 6 (`55`--`80 au`) | Slab-center parameterization has infeasible radial velocity on wide slab 6, producing `NaN` affine prefilter coefficients and dropping slab 6 silently ([blind-s19-ccd3-wide-pattern-census-results.md](blind-s19-ccd3-wide-pattern-census-results.md)) | **Scoped in roadmap (Phase 2, Item R-04)**: anchor `prefilter_model` at the centroid of admitted Halton points rather than the raw unit-cube midpoint |
 
 ---
 
-## 4. Sanity check against pre-registered predictions
+## 4. Verdicts on the committed predictions
 
-Pre-registered predictions in [PREDICTIONS-solar-system-quantum-bounds.md](PREDICTIONS-solar-system-quantum-bounds.md)
-remain untouched as committed prior to execution. Four predictions hold (`P-Q1`, `P-Q2`, `P-Q3`, `P-C3`), and two
-classical threshold predictions (`P-C1`, `P-C2`) miss for exact structural reasons that expose deeper physical and
-combinatorial laws:
+[PREDICTIONS-solar-system-quantum-bounds.md](PREDICTIONS-solar-system-quantum-bounds.md) keeps its committed text. A
+prediction **holds**, is **missed** (the predicted outcome fails and its falsifier is not met) or is **falsified**.
 
-- **`P-Q1` and `$C_0$` (hold)**: all $270$ `(device, algorithm, regime)` cells satisfy $\mathcal{S} < 10^{-3}$; the
-  global maximum is $\mathcal{S}_{\max} = 1.6786 \times 10^{-4}$ (`emerald`, `Q4`, `R3`).
-- **`P-Q2` (holds)**: noise-capped coherent Grover iteration counts for a minimal $128$-CZ QRAM-free oracle read
-  $k_\star = 5$ (`ibm_kingston`), $4$ (`ibm_fez`, `ibm_marrakesh`, `emerald`), $2$ (`garnet`), and $1$ (`sirius`,
-  `tuna_17`), all within $[1, 8]$; Garnet's measured $f_{\text{raw}} = -0.122238 < 0$ lies below geometric
-  depolarization.
-- **`P-Q3` (holds)**: fault-tolerant parity on `R3` requires $\epsilon_{\text{2q}}^\star = 8.355 \times 10^{-9} < 10^{-8}$
-  and $D_{\text{2q}}^\star = 1.197 \times 10^8 > 10^8$; `R1` QRAM parity requires
-  $B_{\text{QRAM}}^\star = 8.089 \times 10^{13}\text{ bits/s} > 10^{12}\text{ bits/s}$.
-- **`P-C1` (missed on rigid 15 au threshold; causal coupling law confirmed on fresh radii)**: pre-registered `P-C1`
-  predicted $< 0.10\text{ px}$ at $\Delta_0 \ge 15\text{ au}$ under zero-velocity rigid parallax-and-gravity
-  demodulation using the stationary-observer AM-GM bound $\mu_\odot T^2 / (8 \theta_{\text{px}} r_0 \Delta_0^2)$. Vector
-  RK4 integration across the 3D escape sphere yields $0.4246\text{ px}$ at $15\text{ au}$ opposition and
-  $0.3869\text{ px}$ at $15\text{ au}$ quadrature, refuting both `P-C1` and [cd-bridge-results.md](cd-bridge-results.md)
-  below $26\text{ au}$. Expanding the gnomonic quotient $\mathbf{p}_\perp / (\mathbf{p} \cdot \mathbf{n}_0)$ reveals the
-  exact surviving quadratic term
-  $$\mathbf{c}_2(\mathbf{v}) = \frac{-\mathbf{v}_\perp v_\parallel + \mathbf{v}_\perp v_{\oplus,\parallel} + \mathbf{v}_{\oplus,\perp} v_\parallel}{\Delta_0^2},$$
-  which exceeds the self-perspective bound by $\approx \sqrt{2 r_0 / 1\text{ au}}$ because Earth's orbital speed
-  $v_\oplus = 0.017202\text{ au/d}$ modulates unknown target radial motion $v_\parallel \tau$. The resulting closed-form
-  `coupled_perspective_bound_px` dominates every primary and fresh (`12`, `26`, `40 au`) RK4 supremum within $0.65\%$ to
-  $7.4\%$, confirms $< 0.10\text{ px}$ for rigid demodulation at $\Delta_0 \ge 25\text{ au}$ ($0.0973\text{ px}$ at
-  $r_0 = 26\text{ au}$ opposition), and motivates 5-sheet radial-rate demodulation, which restores $< 0.10\text{ px}$
-  down to $r_0 = 12\text{ au}$ ($0.0489\text{ px}$ at $15\text{ au}$ opposition; $0.0907\text{ px}$ at $12\text{ au}$
-  opposition):
+| ID | Verdict | Measurement against the committed text |
+|---|---|---|
+| `C0` | no computed cell reaches 1 | Scope as in the verdict above. |
+| `P-Q1` | holds; expected band missed at both ends | Every bounded cell is below $10^{-3}$. The maximum $1.68 \times 10^{-4}$ is above the expected $10^{-4}$, and the 36 QSVT cells lie below $10^{-18}$ (their survival-floor bounds reach at most $7.02 \times 10^{-21}$). |
+| `P-Q2` | falsified | $k_\star$ at 128 CZ is 6 (`ibm_fez`), 8 (`ibm_kingston`), 5 (`ibm_marrakesh`), 5 (`emerald`), 2 (`garnet`), 1 (`sirius`, `tuna_17`), inside $[1, 8]$. The clause "required quantum shots exceed classical trial evaluations on every $M \ge 10^4$" fails on five devices, with shots$/M$ = 0.025 (`ibm_kingston`), 0.039 (`ibm_fez`), 0.049 (`ibm_marrakesh`, `emerald`) and 0.168 (`garnet`); `sirius` reads 1.08 and `tuna_17` 1.05. |
+| `P-Q3` | missed | $\epsilon^\star_{\text{2q}} = 8.355 \times 10^{-9}$ is not below the committed $10^{-9}$ (survival $1/e$); the falsifier $\epsilon^\star \ge 10^{-6}$ is not met. $D^\star = 1.197 \times 10^8 > 10^8$ and $B^\star_{\text{QRAM}} = 8.09 \times 10^{13} > 10^{12}$ bits/s hold. |
+| `P-C1` | falsified, all three clauses | At $\Delta_0 = 15$ au the supremum is 0.372 px (opposition) and 0.385 px (quadrature) against 0.10; at 9 au it is 1.340 and 1.430 px against 0.50; the AM-GM formula is 0.10 to 0.17 of the supremum from 15 au, outside 15%. |
+| `P-C2` | falsified | Parity holds at 30 au (0 in int64, $5.7 \times 10^{-14}$ in float64); compression is $9.20\times$ (predicted $12\times$) and $9.48\times$ at 15 au (predicted $20\times$). Parity is measured at 30 au only. |
+| `P-C3` | holds | Includes the registered $v_\infty = 30$ km/s case; the 13.3 km/s case is an extra row. |
 
-  | $r_0$ (au) | Geometry | $\Delta_0$ (au) | Raw apparent (px) | Rigid demod RK4 (px) | Coupled bound (px) | 5-sheet radial demod (px) |
-  |---:|---|---:|---:|---:|---:|---:|
-  | 9.0 | opposition | 8.00 | 3.4530 | 1.7535 | 1.8209 | 0.2046 |
-  | 12.0 (fresh) | opposition | 11.00 | 1.7927 | 0.7830 | 0.8187 | 0.0907 |
-  | 12.0 (fresh) | quadrature | 11.96 | 13.5625 | 0.6883 | 0.6927 | 0.0185 |
-  | 15.0 | opposition | 14.00 | 1.1255 | 0.4246 | 0.4467 | 0.0489 |
-  | 15.0 | quadrature | 14.97 | 10.5925 | 0.3869 | 0.3908 | 0.0095 |
-  | 20.0 | opposition | 19.00 | 0.6519 | 0.1955 | 0.2074 | 0.0224 |
-  | 26.0 (fresh) | opposition | 25.00 | 0.4165 | 0.0973 | 0.1041 | 0.0111 |
-  | 30.0 | opposition | 29.00 | 0.3321 | 0.0668 | 0.0717 | 0.0076 |
-  | 40.0 (fresh) | opposition | 39.00 | 0.2180 | 0.0315 | 0.0341 | 0.0036 |
-  | 50.0 | quadrature | 49.99 | 3.0200 | 0.0179 | 0.0185 | 0.0003 |
+### Linearity after demodulation
 
-- **`P-C2` (exact parity confirmed; compression saturates at $9.20\times\text{--}9.48\times$)**: `DyadicTrackTree`
-  achieves $0$ `int64` discrepancy and $5.68 \times 10^{-14}$ `float64` discrepancy against `shift_sum`, while addition
-  compression reads $9.20\times$ at $30\text{ au}$ (`4,001` tracks) and $9.48\times$ at $15\text{ au}$ (`31,077`
-  tracks), below the predicted $12\times$ and $20\times$. Mid-sector rounding $\lfloor \xi(\tau_t) \rceil$ creates
-  distinct Bresenham subpixel phase offsets across sub-intervals, making the addition ratio an invariant of $N_t = 190$
-  rather than a growing function of $M$.
-- **`P-C3` (holds)**: `fit_heliocentric_linear_track` recovers all four solar-system classes cleanly:
+The suprema are maxima over a finite velocity sample (radial fractions to $\pm 0.99$ of escape speed), so they
+estimate the supremum from below. `coupled_perspective_bound_px` bounds the quadratic term
+$$\mathbf{c}_2 = \frac{-\mathbf{v}_\perp v_\parallel + \mathbf{v}_\perp v_{\oplus,\parallel} + \mathbf{v}_{\oplus,\perp} v_\parallel}{\Delta_0^2}$$
+and is an empirical bound on the integrated supremum. The worst sampled ratio over Earth phase (10 degree steps) is
+1.0048 at 5 au, 1.0002 at 9 au, 0.9986 at 12 au, 0.9978 at 15 au, 0.9948 at 26 au, 0.9949 at 40 au. It holds from $r_0 = 12$ au, and is exceeded by 0.02% at 9 au and 0.48% at 5 au.
+The all-phase crossing of 0.10 px is $\Delta_0 = 26.7$ au (rigid, elongation 140 degrees) and 15.2 au (5 sheets,
+elongation 180 degrees). The 5-sheet residual peaks at the sheet edges (radial fraction $\pm 0.2$, $\pm 0.6$), reads
+0.212 px at $r_0 = 12$ au opposition, and costs five times the track count.
 
-  | Body class | $r_0$ (au) | True $\Delta_0$ (au) | Fitted $\Delta_0$ (au) | $|\Delta\pi_\Delta|/\pi_\Delta$ | $v / v_{\text{esc}}$ | 6-param max res (px) | 4-param 30 au max res (px) |
-  |---|---:|---:|---:|---:|---:|---:|---:|
-  | Main-belt asteroid | 2.47 | 1.6003 | 1.6003 | $2.95 \times 10^{-5}$ | 0.712 | $1.43 \times 10^{-3}$ | $50.060$ |
-  | Centaur | 11.96 | 11.0856 | 11.0856 | $1.02 \times 10^{-9}$ | 0.675 | $1.36 \times 10^{-8}$ | $4.587$ |
-  | Kuiper-belt object | 40.01 | 39.1593 | 39.1593 | $1.96 \times 10^{-12}$ | 0.707 | $1.20 \times 10^{-11}$ | $0.592$ |
-  | Hyperbolic interstellar ($e > 1$) | 25.00 | 24.2001 | 24.2001 | $1.86 \times 10^{-11}$ | 1.872 | $8.71 \times 10^{-11}$ | $0.684$ |
+| $r_0$ (au) | Geometry | $\Delta_0$ (au) | Raw (px) | Rigid demod (px) | Coupled estimate (px) | AM-GM (px) | 5 sheets (px) |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 9.000 | opposition | 8.00 | 3.4906 | 1.7989 | 1.8209 | 0.3933 | 0.4831 |
+| 9.000 | quadrature | 8.94 | 18.9211 | 1.4534 | 1.4567 | 0.3146 | 0.1283 |
+| 10.000 | opposition | 9.00 | 2.7270 | 1.3403 | 1.3550 | 0.2797 | 0.3565 |
+| 9.055 | quadrature | 9.00 | 18.7832 | 1.4303 | 1.4337 | 0.3088 | 0.1259 |
+| 12.000 | opposition | 11.00 | 1.8161 | 0.8110 | 0.8187 | 0.1560 | 0.2122 |
+| 12.000 | quadrature | 11.96 | 13.5625 | 0.6883 | 0.6927 | 0.1320 | 0.0538 |
+| 15.000 | opposition | 14.00 | 1.1421 | 0.4428 | 0.4467 | 0.0770 | 0.1137 |
+| 15.000 | quadrature | 14.97 | 10.5925 | 0.3869 | 0.3908 | 0.0674 | 0.0275 |
+| 16.000 | opposition | 15.00 | 1.0054 | 0.3724 | 0.3756 | 0.0629 | 0.0951 |
+| 15.033 | quadrature | 15.00 | 10.5669 | 0.3847 | 0.3886 | 0.0670 | 0.0274 |
+| 20.000 | opposition | 19.00 | 0.6617 | 0.2055 | 0.2074 | 0.0314 | 0.0516 |
+| 20.000 | quadrature | 19.97 | 7.7773 | 0.1861 | 0.1876 | 0.0284 | 0.0116 |
+| 26.000 | opposition | 25.00 | 0.4222 | 0.1030 | 0.1041 | 0.0139 | 0.0254 |
+| 26.000 | quadrature | 25.98 | 5.9064 | 0.0958 | 0.0964 | 0.0129 | 0.0053 |
+| 30.000 | opposition | 29.00 | 0.3364 | 0.0709 | 0.0717 | 0.0090 | 0.0173 |
+| 30.000 | quadrature | 29.98 | 5.0927 | 0.0667 | 0.0671 | 0.0084 | 0.0035 |
+| 40.000 | opposition | 39.00 | 0.2203 | 0.0338 | 0.0341 | 0.0037 | 0.0081 |
+| 40.000 | quadrature | 39.99 | 3.7908 | 0.0322 | 0.0324 | 0.0035 | 0.0015 |
+| 50.000 | opposition | 49.00 | 0.1628 | 0.0191 | 0.0192 | 0.0019 | 0.0045 |
+| 50.000 | quadrature | 49.99 | 3.0204 | 0.0184 | 0.0185 | 0.0018 | 0.0008 |
+### Dyadic compression
 
+At 190 bins the compression is 6.66 (109 tracks), 8.30 (509 tracks), 9.02 (1,201 tracks), 9.20 (4,001 tracks), 9.87 (10,037 tracks), 9.48 (31,077 tracks), 9.60 (59,721 tracks), 9.58 (101,657 tracks), 9.58 (194,165 tracks): a plateau near 9.5 from $10^4$ tracks. At 30 au it grows with the bin
+count: 6.19 (48), 7.54 (96), 9.20 (190), 12.58 (380).
+
+[solar-system-quantum-bounds-cost.json](solar-system-quantum-bounds-cost.json) records five alternating runs of each
+evaluator on 1,000 tracks of the 30 au bank over a $74 \times 178$ frame: median wall time 1.82 s for `shift_sum` and
+0.85 s for the tree (build included), peak resident memory 246 MiB and 1,828 MiB. The tree gains about $2.1\times$ in
+time, well short of its addition ratio, and pays $7.4\times$ in memory. These timings depend on the host and are not
+byte-checked.
+
+### Ephemeris fit
+
+| Case | $r_0$ (au) | True $\Delta_0$ (au) | Fitted $\Delta_0$ (au) | Relative $\pi_\Delta$ error | $v / v_{\text{esc}}$ | $v_\infty$ (km/s) | 6-param max (px) | 4-param 30 au max (px) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `main_belt_asteroid_2.5au` | 2.47 | 1.6003 | 1.6003 | 2.1e-08 | 0.712 | 0.0 | 1.6e-06 | 50.060 |
+| `centaur_12au` | 11.96 | 11.0856 | 11.0856 | 9.1e-13 | 0.675 | 0.0 | 1.6e-11 | 4.587 |
+| `kuiper_belt_40au` | 40.01 | 39.1593 | 39.1593 | 2.1e-12 | 0.707 | 0.0 | 1.7e-11 | 0.592 |
+| `hyperbolic_interstellar_25au_e_gt_1` | 25.00 | 24.2001 | 24.2001 | 1.6e-13 | 1.872 | 13.3 | 1.3e-11 | 0.684 |
+| `hyperbolic_interstellar_25au_v_inf_30km_s` | 25.00 | 24.2001 | 24.2001 | 9.7e-12 | 3.699 | 30.0 | 5.3e-11 | 0.610 |
 ---
 
 ## 5. Multi-phase engineering roadmap for complete solar-system archival search
 
-Every roadmap item targets classical GPU/CPU operator factorization until physical quantum hardware crosses the analytic
-fault-tolerant thresholds of Section 1.
+Every roadmap item targets classical GPU/CPU operator factorization. The thresholds of Section 1 are where this cost
+model would change that choice.
 
 | Item | Target populations and scope limits lifted | Engineering work and mechanism | Dependencies | Acceptance check |
 |---|---|---|---|---|
-| **R-01** | Outer TNOs, detached objects, Sednoids, inner Oort cloud ($26\text{--}1000\text{ au}$; lifts `L01` upper ceiling `L03`) | Lower rigid zero-velocity single-sector floor to $26\text{ au}$ and extend distance grid geometrically to $1,000\text{ au}$ (`0.21 px` reflex parallax at $1,000\text{ au}$); compile `DyadicTrackTree` level merges into a batched CUDA/Triton kernel over $256 \times 256$ CCD cores | `primitives.py`, `operator_factorization.py` | `evaluate_dyadic_track_tree` GPU vs CPU core parity $\le 10^{-6}$ float32; $9.2\times$ fewer 2D kernel additions per core |
-| **R-02** | Centaurs, Neptune Trojans, giant-planet irregular satellites ($9\text{--}26\text{ au}$; lifts `L01`, `L04`, `L05`) | Integrate 5-sheet radial-rate demodulation ($\gamma_r \in [-v_{\text{esc}}/\Delta_0, +v_{\text{esc}}/\Delta_0]$) into single-sector shift-and-stack so Chebyshev residual stays $< 0.10\text{ px}$ down to $12\text{ au}$ (`< 0.21 px` at $9\text{ au}$) | `R-01`, `coupled_perspective_bound_px` | Synthetic RK4 Centaur injection recovery efficiency $\ge 90\%$ at $S/N = 7$ across $12\text{--}26\text{ au}$ |
-| **R-03** | Wide two-sector and multi-year TNO/Centaur linking (lifts 876-GPU-day wide family wall and `L06`) | Replace 189-bin per-member flat gather in [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) with $S = 8$ to $16$ contiguous slice correlation boxes (`segmented_partial_sum_gain`) plus hierarchical coarse-to-fine pruning before 1,000-offset LOO normalization | `segmented_partial_sum_gain`, workstation GPU lease | Exact reproduction of narrow-family top-$J$ statistics within float32 roundoff and $\ge 15\times$ measured wall-clock speedup on slab-3 timing unit |
+| **R-01** | Outer TNOs, detached objects, Sednoids, inner Oort cloud ($26\text{--}1000\text{ au}$; lifts `L01` upper ceiling `L03`) | Lower rigid zero-velocity single-sector floor to $27\text{ au}$ and extend distance grid geometrically to $1,000\text{ au}$ (`0.21 px` reflex parallax at $1,000\text{ au}$); compile `DyadicTrackTree` level merges into a batched CUDA/Triton kernel over $256 \times 256$ CCD cores | `primitives.py`, `operator_factorization.py` | `evaluate_dyadic_track_tree` GPU vs CPU core parity $\le 10^{-6}$ float32; $9.2\times$ fewer 2D kernel additions per core at 190 bins |
+| **R-02** | Centaurs, Neptune Trojans, giant-planet irregular satellites ($9\text{--}26\text{ au}$; lifts `L01`, `L04`, `L05`) | Integrate 5-sheet radial-rate demodulation ($\gamma_r \in [-v_{\text{esc}}/\Delta_0, +v_{\text{esc}}/\Delta_0]$) into single-sector shift-and-stack so the sampled Chebyshev residual stays $< 0.10\text{ px}$ from $15.2\text{ au}$ (`0.21 px` at $11\text{ au}$), at five times the track count | `R-01`, `coupled_perspective_bound_px` | Synthetic RK4 Centaur injection recovery efficiency $\ge 90\%$ at $S/N = 7$ across $15\text{--}27\text{ au}$ |
+| **R-03** | Wide two-sector and multi-year TNO/Centaur linking (lifts 876-GPU-day wide family wall and `L06`) | Replace 189-bin per-member flat gather in [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) with $S = 8$ to $16$ contiguous slice correlation boxes (`segmented_partial_sum_gain`) plus hierarchical coarse-to-fine pruning before 1,000-offset LOO normalization | `segmented_partial_sum_gain`, workstation GPU lease | Exact reproduction of narrow-family top-$J$ statistics within float32 roundoff and a measured wall-clock ratio on the slab-3 timing unit, recorded whatever its value |
 | **R-04** | Wide cross-sector slab 6 ($55\text{--}80\text{ au}$; resolves `D-08`) | Anchor `prefilter_model` in `blind_s19_ccd3_cross_score.py` at the median of finite admitted Halton draws rather than the unit-cube center where radial velocity turns infeasible | `blind_s19_ccd3_cross_score.py` | Slab 6 `prefilter_model` returns finite response matrices with zero rejected admitted Halton orbits |
 | **R-05** | Main-belt asteroids, Jupiter Trojans, Hildas, comets, hyperbolic interstellar interlopers ($1.5\text{--}12\text{ au}$ and $e > 1$; lifts `L02`, `L11`, `L22`, `L23`) | Run 30-minute unbinned FFI cadence cubes (`ffi_field.py` generalized to configurable bin width $\Delta t \in \{10, 30, 180\}\text{ min}$) with trailed line-integral matched filters ([fast_mover_trailing.py](fast_mover_trailing.py)) feeding 3-night tracklets into `fit_heliocentric_linear_track` with unbounded velocity ratio $v / v_{\text{esc}}$ | `fit_heliocentric_linear_track`, `fast_mover_trailing.py` | Sub-$0.01\text{ px}$ astrometric recovery on injected $2.5\text{ au}$ MBA and $v_\infty = 30\text{ km/s}$ hyperbolic tracks without trailing loss |
 | **R-06** | Gaia DR3/DR4 unassociated focal-plane transits + TESS cross-mission fusion, planetary barycentric reflex, and 20-second Fresnel KBO occultations (lifts `L25`, `L26`) | Index Gaia epoch astrometry in heliocentric $(\xi_0, \eta_0, \omega_\alpha, \omega_\delta)$ range trees at hypothesized $(\pi_\Delta, \gamma_r)$ layers, link multi-year arcs with `fit_heliocentric_linear_track`, resolve tracklet conflicts by classical connected-component branch-and-cut MWIS, and scan TESS 20-second target light curves with Lommel-Fresnel diffraction templates | `fit_heliocentric_linear_track`, Gaia DR4 transit tables | $< 1\text{ s}$ linking + MWIS runtime per $10^5$ transits with $\ge 99\%$ purity on synthetic Gaia + TESS multi-epoch solar-system catalogs |
 
 ## Verification commands
+
+`--check` compares byte for byte except for floats that pass through least squares or the optimizer, which carry the
+tolerances of `TOLERANT_SECTIONS` (relative $10^{-9}$; $10^{-9}$ px and $10^{-10}$ for noiseless-fit residuals).
 
 ```sh
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GOROROBA_WORKERS=1 \
@@ -292,6 +312,10 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GOROROBA_WORKERS=1 \
 
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GOROROBA_WORKERS=1 \
   python3 -O -B -W error scripts/solar_system_quantum_bounds.py --self-test
+
+# Host-dependent timings, not byte-checked
+python3 -B scripts/solar_system_quantum_bounds.py \
+  --cost-out docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds-cost.json
 
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GOROROBA_WORKERS=1 \
   python3 -B -W error -m pytest -q tests/test_tess_primitives_and_factorization.py

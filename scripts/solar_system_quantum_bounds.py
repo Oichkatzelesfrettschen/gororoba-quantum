@@ -721,17 +721,28 @@ def measure_cost_worker(mode: str) -> dict[str, Any]:
 
 
 def measure_costs() -> dict[str, Any]:
-    """Run each evaluator in its own process. Timings vary by host and stay outside the byte-compared record."""
-    runs = []
-    for mode in ("shift_sum", "tree"):
-        done = subprocess.run(
-            [sys.executable, "-B", str(Path(__file__).resolve()), "--cost-worker", mode],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        runs.append(json.loads(done.stdout))
-    return {"tracks": 1000, "bins": 190, "frame": [74, 178], "runs": runs}
+    """Run each evaluator five times, alternating, each in its own process.
+
+    Timings vary with the host and its load, so they stay outside the byte-compared record.
+    """
+    samples: dict[str, list[dict[str, Any]]] = {"shift_sum": [], "tree": []}
+    for _ in range(5):
+        for mode, runs in samples.items():
+            done = subprocess.run(
+                [sys.executable, "-B", str(Path(__file__).resolve()), "--cost-worker", mode],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            runs.append(json.loads(done.stdout))
+    summary = {
+        mode: {
+            "wall_s": sorted(run["wall_s"] for run in runs),
+            "peak_rss_mib": max(run["peak_rss_mib"] for run in runs),
+        }
+        for mode, runs in samples.items()
+    }
+    return {"tracks": 1000, "bins": 190, "frame": [74, 178], "evaluators": summary}
 
 
 def run_dyadic_dag_benchmarks() -> dict[str, Any]:
