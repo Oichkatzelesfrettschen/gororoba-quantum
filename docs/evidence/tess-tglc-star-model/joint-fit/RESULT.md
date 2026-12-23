@@ -30,11 +30,11 @@ shows -0.14 (0.22). The reversed maximum is therefore too low a threshold for th
 clean maxima of a core the counts at 150, 250 and 400 au are 174 177 175 for the joint fit and 130 92 32 for V4: the lead over V4
 stays, and the joint fit's own counts fall by 11 to 13 percent. The scoring treats both passes alike: a
 track s on the images scores s'Gu / sqrt(s'Gs), and the reversed track on the reversed images with the reversed G gives the same number. The
-two banks have the same number of tracks and norms that agree within 1 percent at the 10th, 50th and 90th percentile (six cores,
-computed for this note), and no track in common: read along the time of the data, the forward tracks move 31 pixels toward lower columns
-and the reversed ones 31 pixels toward higher columns. So the excess lies in the data and depends on the direction of motion.
+two banks have the same number of tracks and norms that agree within 1 percent at the 10th, 50th and 90th percentile on all
+twelve cores, and no track in common ([compare_banks.py](compare_banks.py), [banks.tsv](banks.tsv)): read along the time of the data, the
+forward tracks move 30 to 32 pixels toward lower columns and the reversed ones as far toward higher columns. So the excess lies in the data and depends on the direction of motion.
 Two hypotheses are open: light that moves with the parallax, from real bodies or scattered light, and the slow drift of the star images
-over the sector. The test was picked after the maxima were seen, so
+over the sector. The cheapest test compares the track of each forward maximum with the measured drift of unsaturated stars near it. The test was picked after the maxima were seen, so
 fresh cores have to confirm it.
 
 ## Covariance measured with the bodies in the cube
@@ -59,7 +59,7 @@ that threshold: its reversed maximum is 9.03, higher than without the mask (8.30
 Observation after the run, not predicted: in seven of the twelve cores (0,1 0,4 2,0 2,5 4,2 4,6 5,1) the largest forward and
 the largest reversed peak lie within 15 columns and 7 rows of each other. A body leaves at most a tenth of its bins on a
 reversed track, so such a twin points to a fixed source. The box was chosen after the pairs were seen; five of the seven lie on
-the same row within 6 columns, and two places drawn at random in a core are that close with probability 0.0002.
+the same row, at most 6 columns apart. No chance is given for that pattern, since it was read from the pairs themselves.
 
 [vet_maxima.py](vet_maxima.py) compares the 24 maxima with the light curves of their pixels and with the listed variable stars
 ([maxima-vetted.tsv](maxima-vetted.tsv)):
