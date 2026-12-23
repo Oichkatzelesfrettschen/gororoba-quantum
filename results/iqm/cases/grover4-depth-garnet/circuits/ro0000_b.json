@@ -1,0 +1,17 @@
+{
+ "instructions": [
+  {
+   "args": {
+    "key": "m"
+   },
+   "locus": [
+    "QB14",
+    "QB9",
+    "QB13",
+    "QB18"
+   ],
+   "name": "measure"
+  }
+ ],
+ "name": "ro0000_b"
+}

@@ -4169,6 +4169,20 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover4_depth_case.py --self-test",
+      "name": "core-iqm-grover4-depth-garnet-selftest",
+      "seconds": 2.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover4_depth_case.py check results/iqm/cases/grover4-depth-garnet",
+      "name": "core-iqm-grover4-depth-garnet-case",
+      "seconds": 25.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_case.py check results/iqm/cases/a5-complex-kernel-garnet",
       "name": "core-iqm-a5-complex-kernel-case",
       "seconds": 190.0,

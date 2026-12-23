@@ -1,0 +1,110 @@
+{
+ "case": "grover4-depth-garnet",
+ "jobs": [
+  {
+   "circuits": [
+    {
+     "file": "circuits/m1011_k3_a.json",
+     "sha256": "8a14090c0791a9ee47694493b565886291479eee113f6b3ab2784be0894873e9"
+    },
+    {
+     "file": "circuits/m0100_k1_a.json",
+     "sha256": "f98db1eb38e9a16417f6e2eed61dae385347f04df964cb3ec163f214536f4b20"
+    },
+    {
+     "file": "circuits/ro1111_a.json",
+     "sha256": "6409aeffc74e4ece8c737ff16da97a1272562d83ef9af34da854a3dbd81d6932"
+    },
+    {
+     "file": "circuits/ro0000_a.json",
+     "sha256": "9bf44a222f810ff7a9331c8dfb80bb1a83d961943071f1ed9bdb212674acd909"
+    },
+    {
+     "file": "circuits/m1011_k0_a.json",
+     "sha256": "ac2585b80f9453ee3e1ba98e786f1440f2f763c7eab676ef97026a9834eae984"
+    },
+    {
+     "file": "circuits/m0100_k0_a.json",
+     "sha256": "73697130a53c44ce3fc2004ac4a50ebe2a8b35573377d672ec1724fdb9acefbb"
+    },
+    {
+     "file": "circuits/m0100_k2_a.json",
+     "sha256": "e3650c8d7971d7738a2b0d7311f5aa6e0b714967976b7c48fdb2e0fa8c38fdd6"
+    },
+    {
+     "file": "circuits/m0100_k3_a.json",
+     "sha256": "4b492a8a4e64749167616f92cea00790666179c4affc591de0be385f12c49fa4"
+    },
+    {
+     "file": "circuits/m1011_k2_a.json",
+     "sha256": "e87a321e531d2d26885acc64ef277b4a9e4a2485ba91379311306c68b304495d"
+    },
+    {
+     "file": "circuits/m1011_k1_a.json",
+     "sha256": "04b3b3ca8e1addac10bc8c79ee51378fb1b9204c4f768b5babc167c0166a1f2e"
+    },
+    {
+     "file": "circuits/m1011_k1_b.json",
+     "sha256": "f31767f3a1a9537a9c72a2fb148ba5bc1fd541dc36d5e08faf6a746131baf033"
+    },
+    {
+     "file": "circuits/m1011_k2_b.json",
+     "sha256": "86fa69efa65e42a61cd9412081ee37a081ac85a7117b6cae0bc75f2c17fb1ab7"
+    },
+    {
+     "file": "circuits/m0100_k3_b.json",
+     "sha256": "304133af3862080aeac5e33c9e6e9e219b5afc89b07be78c2257dbce09ed90e8"
+    },
+    {
+     "file": "circuits/m0100_k2_b.json",
+     "sha256": "65a17220c3cdb191845168dfd08f48abd4689e9686fe57088e983bae862197d6"
+    },
+    {
+     "file": "circuits/m0100_k0_b.json",
+     "sha256": "ce5ce1c399a83c0477a4aae9f39b5c624338566516c9947a3f7ff3f0deb15024"
+    },
+    {
+     "file": "circuits/m1011_k0_b.json",
+     "sha256": "aa5b3a20b19734cfb2f9f9006aa165977d268b82a6405e3d4f4386a52017dfdb"
+    },
+    {
+     "file": "circuits/ro0000_b.json",
+     "sha256": "8de7eaa384383b10e7adcbd19e7264d6468c4ec6c4a97e8103c8b3473c050d40"
+    },
+    {
+     "file": "circuits/ro1111_b.json",
+     "sha256": "72e4f49ad5d6d30be4ed7cdbbf3f4d1e154278c57935a26969f296532bc78cb3"
+    },
+    {
+     "file": "circuits/m0100_k1_b.json",
+     "sha256": "27e9fb5835d05bec1a2af9ebb44fdba44ea8a6b38e8d82b95a47d0d15d6544b9"
+    },
+    {
+     "file": "circuits/m1011_k3_b.json",
+     "sha256": "752884db85eec6aef7fc57fd4597311e52c5c9cda584ae583319c1269909ab1d"
+    }
+   ],
+   "expected_seconds": 7.155,
+   "job": "grover",
+   "max_credits": {
+    "garnet": 6.0,
+    "garnet:mock": 0.0
+   },
+   "options": {
+    "active_reset_cycles": 1,
+    "calibration_set_id": {
+     "garnet": "d46ea140-b007-4a02-a659-6b6093785770"
+    },
+    "heralding_mode": "zeros"
+   },
+   "shots": 20000
+  }
+ ],
+ "prediction_sha256": "d7da48646a9b81670982fa99385bd5d3778552abd3bc6686e72aec0102c30cb9",
+ "qcs": [
+  "garnet:mock",
+  "garnet"
+ ],
+ "question": "On one Garnet calibration, does the four-qubit Grover retention of marks 1011 and 0100 follow lambda_k = A r^k through three iterations, on the twenty circuits the ibm_kingston case runs?",
+ "schema": "iqm-circuit-case-v1"
+}
