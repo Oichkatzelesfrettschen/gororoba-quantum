@@ -45,4 +45,5 @@ changes until the record is regenerated. Open; this change gates the one script.
 
 ## Hosted round
 
-Filled in after the round.
+One Codex round on a0b9489d3: no finding and no thread. All checks of the pull-request workflow passed on
+that head.
