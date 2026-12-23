@@ -59,6 +59,14 @@ class OrderControls(unittest.TestCase):
         self.assertEqual(keys, ["forward"] * 3 + ["reverse"] * 3)
         self.assertEqual(ccd.split_modes("reverse,revd37,flip"), ["reverse", "revd37", "flip"])
 
+    def test_unit_127_is_the_axis_free_base_of_units_83_and_121(self) -> None:
+        # Unit 127 reverses bins 0 to 127, and the three units leave the same positions empty and read the same bins.
+        sources = {p: ccd.cd_shuffle(189, p, False)[0] for p in (83, 121, 127)}
+        np.testing.assert_array_equal(sources[127][:128], np.arange(128)[::-1])
+        for source in sources.values():
+            self.assertEqual(sorted(source[:128].tolist()), list(range(128)))
+            self.assertTrue(np.all(source[128:] == -1))
+
     def test_unknown_modes_stop(self) -> None:
         with self.assertRaises(ValueError):
             ccd.apply_order_control(*self.images(), "reverse")
@@ -119,7 +127,8 @@ class PairedReader(unittest.TestCase):
                     self.assertAlmostEqual(r["mean"], shift[mode] - shift.get(base, 0.0), msg=f"{mode} {base}")
                 bases = {mode: base for mode, base in out if base != "reverse"}
                 self.assertEqual({bases[m] for m in ("cd37", "cds37")}, {"revd37"})
-                self.assertEqual({bases[m] for m in ("cd83", "cds121", "cd127", "cds127")}, {"revd121"})
+                late = ("cd83", "cds83", "cd121", "cds121", "cd127", "cds127")
+                self.assertEqual({bases[m] for m in late}, {"revd121"})
                 (stage2 / "search3-V4-revd121" / "core-3-4.tsv").unlink()
                 with self.assertRaises(FileNotFoundError):
                     reader.main()

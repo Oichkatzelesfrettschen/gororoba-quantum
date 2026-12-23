@@ -18,18 +18,18 @@ cores of the paired difference of core maxima, with its standard error; the read
 | 1. Lost images do not carry the shift | revd37 - R -0.007 +- 0.014, revd121 - R -0.151 +- 0.045 | fails: revd121 carries |
 | 2. At least three of cd83, cds83, cd121, cds121 carry against revd121 | -0.090 +- 0.041, -0.086 +- 0.047, -0.052 +- 0.041, -0.084 +- 0.044 | fails: none carries, all four unresolved |
 | 3. cd127 - revd121 reads below half size | +0.014 +- 0.048 | holds |
-| Axis 1. flip - R above 0, at most +0.12 | -0.001 +- 0.019 | fails: the +0.062 of the 8 diagonal cores was a fluctuation |
+| Axis 1. flip - R above 0, at most +0.12 | -0.001 +- 0.019 | fails: the +0.062 +- 0.024 of the 8 diagonal cores does not repeat (difference 0.063 +- 0.031) |
 | Axis 2. Unit 9 against flip carries | -0.201 +- 0.047 | holds |
 
 cds127, without a prediction: -0.036 +- 0.042 against revd121, unresolved.
 
 ## Reading
 
-- **What the order term holds.** For a shuffle against the reversed pass without its lost images it holds the new order, for
-  the signed modes also the cancellation of static residuals between paired bins, and the axis term at the reduced set of
-  images, which flip measures for the full set only. The place of the empty bins adds nothing else: P XOR is its own
-  inverse, so the positions a shuffle leaves empty are the bins it loses, and the reversed pass has them mirrored.
-  Unsigned unit 9 against flip is free of all three (cd9 - flip: -0.212 +- 0.055).
+- **What the order term holds.** Against the reversed pass without its lost images, a shuffle differs by the new order and
+  by the time axis with its empty bins mirrored; the signed modes also cancel static residuals between paired bins. Two
+  comparisons in the scores already read are free of the axis (exploratory). Unsigned unit 9 against flip: -0.212 +-
+  0.055. Units 83 and 121 against unit 127, which reverses bins 0 to 127 and leaves the same positions empty on the same
+  axis: -0.084 +- 0.040 unsigned and -0.049 +- 0.038 signed. The order term of units 83 and 121 stays unresolved there too.
 - **Lost images.** The reversed pass without the 45 supported images that units 83, 121 and 127 lose runs 0.151 lower. The
   3 images of unit 37 change nothing. This is more than half of the shift of units 83 and 121 against the reversed
   pass (-0.204 to -0.241).
@@ -45,13 +45,14 @@ cds127, without a prediction: -0.036 +- 0.042 against revd121, unresolved.
   can be lost once only, so the second cause finds less to remove. Check: the order term over the cores whose reversed
   maximum takes little of its score from bins 128 to 172.
 
-A smaller search volume does not explain the lost-image term by itself (exploratory estimate). Without bins 128 to 172
-the variance of the bin times falls to 0.857 of its value. If the number of independent tracks follows that variance, a
-Gaussian maximum near 6 falls by about ln(1/0.857)/6 = 0.03.
+A smaller number of distinct tracks does not explain the lost-image term by itself (exploratory estimate). The list of
+trial tracks stays the same, but tracks that differ only in the lost bins now sum the same images. Without bins 128 to 172
+the variance of the bin times in use falls to 0.857 of its value. If the number of independent tracks follows that
+variance, a Gaussian maximum near 6 falls by about ln(1/0.857)/6 = 0.03.
 
 ## Bound on the unresolved shifts
 
-The pooled order term of units 83 and 121 has a spread of 0.26 between cores. If its true value is -0.078, reading it as
+The pooled order term of units 83 and 121 has a standard deviation of 0.26 between cores. If its true value is -0.078, reading it as
 below half size with even odds needs a standard error of 0.011, about 560 cores, and with probability 0.8 about 1,140:
 nine and eighteen CCDs. More cores of this kind are not planned.
 

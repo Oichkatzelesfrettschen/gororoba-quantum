@@ -26,7 +26,10 @@ POOLED = (
     ("unit 9, unsigned", ("cd9",), ("flip",)),
     ("unit 37, both signs", ("cd37", "cds37"), ("revd37",)),
     ("units 83 and 121, both signs", ("cd83", "cds83", "cd121", "cds121"), ("revd121",)),
-    ("units 83 and 121 against unit 127", ("cd83", "cds83", "cd121", "cds121"), ("cd127", "cds127")),
+    ("units 83 and 121, unsigned", ("cd83", "cd121"), ("cd127",)),
+    ("unit 83, unsigned", ("cd83",), ("cd127",)),
+    ("unit 121, unsigned", ("cd121",), ("cd127",)),
+    ("units 83 and 121, signed", ("cds83", "cds121"), ("cds127",)),
 )
 
 
