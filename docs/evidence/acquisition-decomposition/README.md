@@ -3,7 +3,8 @@
 [`result.json`](result.json) holds each acquisition's identity, file digests, budget, one row of integer counts per
 circuit or setting, and estimates. [`scripts/acquisition_decomposition.py`](../../../scripts/acquisition_decomposition.py)
 builds it from the retained run files alone, without network access. `--check` compares a fresh build byte for byte.
-`--self-test` mutates a count, clock reading or poll behind each stored estimate and requires the estimate to move.
+`--self-test` checks each estimator and the gate simulator against hand-derived values, then mutates a count, clock
+reading or poll behind each stored estimate and requires the estimate to move.
 [`predictions.md`](predictions.md) records the predictions written before the counts were read.
 
 This record supersedes the ruling of 2026-12-03 that the IQM Garnet Grover-plane run stays unclaimed
@@ -34,7 +35,7 @@ This record supersedes the ruling of 2026-12-03 that the IQM Garnet Grover-plane
 | `qd-bdsc-timing-sim-belenos-slot4-p1` | emulator | error; 82 s; 0 samples; 0 credit |
 | `qd-sim-ascella-signed-coherence-job-02-sim-replay` | emulator | one-photon samples 524286/524288 |
 | `qi-provider-probe-qx-2026-11-24t0710` | emulator | qx-gate-max failed; qx-idle 256/256; qx-tuna-gates 256/256 |
-| `qi-provider-probe-rydberg-2026-11-24t0710` | emulator | ry-gate-max 217/256; ry-x-baseline 256/256 |
+| `qi-provider-probe-rydberg-2026-11-24t0710` | noisy emulator | ry-gate-max 217/256; ry-x-baseline 256/256 |
 | `qi-provider-probe-tuna-17-2026-11-24t0710` | hardware | tuna-gate-cover 153/256; tuna-idle 164/256; tuna-x-q11 158/256 |
 | `qi-replicated-q11-tuna-17-2026-11-24t0630-rep-00` | hardware | {"failed":3}; 0 shots |
 | `qi-replicated-q11-tuna-17-2026-11-24t0700-rep-00` | hardware | {"failed":3}; 0 shots |
@@ -110,9 +111,12 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   without a difference. The associator contrast is 1.6127 (se 0.0079) and 1.5859 (se 0.0030). The quaternion control
   is 0.0001 and 0.0100. The carryover tests read inconclusive in the first job and equivalent in the repeat.
 - First against repeat (`cross.predecessor`): per setting, Pearson `chi2 = sum (observed - expected)^2 / expected`
-  over both rows, with cells whose smaller expected count is below 5 pooled; chi2 and degrees of freedom add over the
+  over both rows, with cells whose smaller expected count is below 5 pooled (a pooled cell that is still below 5 joins the
+  smallest kept cell); chi2 and degrees of freedom add over the
   32 settings. The result is 577.8 on 155 degrees of freedom. The prediction of a common distribution fails. The target sentinel
-  fractions also rise from the first job to the repeat.
+  fractions of the cold and wrapped predecessors rise from 0.0028 and 0.0013 to 0.0057 and 0.0055; the hot ones, 0.0050
+  and 0.0053, overlap within their 95 % intervals. A sentinel click is a click in modes 4 to 11 (`sentinel_modes` of
+  the case file); the build requires the decomposed counts to equal each retained `analysis_report.json`.
 - Confounded: the two jobs differ in time, calibration, sample budget and served mesh. The record does not name the
   cause.
 
@@ -151,11 +155,15 @@ The job is canceled with zero samples, no start time and no usage credits, under
   circuit's string by statevector simulation and requires it to equal the declared one. Bit order: the asymmetric
   circuits `ry-x-baseline` (qubit 0 leftmost) and `tuna-x-q11` (qubit 0 rightmost) return the declared majority.
 - QX: two circuits give 256/256. `qx-gate-max` failed and has no shots; it is skipped, not read as zero.
-- Ry: `ry-x-baseline` gives 256/256. `ry-gate-max` gives 217/256 where the ideal is 1. This counts against the
-  prediction for that emulator. Counted from the retained histogram, the wrong reads fall on qubits 0, 1, 2, 3 and 8
+- Ry: `ry-x-baseline` gives 256/256. `ry-gate-max` gives 217/256 where the noiseless value is 1. The emulator is no
+  noiseless twin, so this is an exploratory reading and not a test of the circuit translation. Counted from the retained histogram, the wrong reads fall on qubits 0, 1, 2, 3 and 8
   (7, 8, 4, 9 and 22) and on none of 4 to 7. Qubits 0 to 3 and 8 are those that carry a CNOT target or a
-  superposition; the baseline has one X gate alone. Hypothesis: a noise model on two-qubit gates or on superpositions.
-  A wrong gate translation is not excluded; the same circuit without its CNOT pairs separates the two.
+  superposition.
+- The [Ry emulator note](../../notes/quantum_inspire/ry-emulator.md) measures the noise on 2026-10-17: one CNOT on
+  `10` leaves the target unflipped in 24 of 1024 shots (2.3 %), Bell pairs carry 0.6 % and 1.5 % of `10`, and a
+  10-CNOT program puts 77 of 1024 shots (7.5 %) on wrong strings. `ry-gate-max` holds 6 CNOT gates and reads wrong in
+  39 of 256 shots (15.2 %), above the 10-CNOT program. The programs differ in width and gates, so the CNOT count alone
+  fixes no expected rate; a wrong translation of one gate is not excluded.
 - Tuna-17: idle 164/256, gate cover 153/256, X on q11 158/256 on the full string. Per-qubit wrong reads are in
   `estimates.read_one`. Idle mixes preparation and readout error; X on q11 adds one gate. The gate-cover excess over
   idle confounds gate and readout error. No hardware limit is preregistered.
@@ -177,5 +185,5 @@ The job is canceled with zero samples, no start time and no usage credits, under
 
 ## What the records cannot answer
 
-Device drift within a job, the origin of the Ascella job-to-job difference, the Ry gate-set deviation, a duration law
+Within-iteration drift on Quandela, where the records keep histograms only, the origin of the Ascella job-to-job difference, the Ry gate-set deviation, a duration law
 for either provider, and the matched-response residual.

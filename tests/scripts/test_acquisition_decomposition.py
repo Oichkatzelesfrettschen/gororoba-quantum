@@ -65,5 +65,16 @@ def test_report_differences_and_unitary_tolerance() -> None:
     ad.require(ad.unitary_distance(identity, [identity[0] + 1e-6]) > ad.REPLAY_TOLERANCE, "fixture")
 
 
+@pytest.mark.parametrize(("name", "rows", "expected"), ad.fixtures(), ids=[c[0] for c in ad.fixtures()])
+def test_estimator_matches_its_hand_value(name: str, rows: list[ad.Row], expected: ad.Row) -> None:
+    ad.require(ad.holds(expected, ad.ESTIMATORS[name](rows)), "fixture")
+
+
+@pytest.mark.parametrize(("source", "text"), ad.GATE_FIXTURES)
+def test_ideal_applies_every_gate_kind(source: str, text: str) -> None:
+    got, _, probability, _ = ad.ideal(source, True)
+    ad.require(got == text and probability > 1 - 1e-9, "fixture")
+
+
 def test_retained_record_rejects_mutations() -> None:
     ad.self_test()

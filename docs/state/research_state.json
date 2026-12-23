@@ -19619,7 +19619,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/cases.json",
@@ -19647,7 +19647,8 @@
         "scripts/acquisition_decomposition.py"
       ],
       "gates": {
-        "core-acquisition-decomposition": "replay"
+        "core-acquisition-decomposition": "replay",
+        "core-iqm-grover-plane-run-replay": "replay"
       },
       "acquisitions": [
         "iqm-garnet-grover-plane-mirrored-101"
@@ -19667,7 +19668,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/cases.json",
@@ -19728,6 +19729,14 @@
         {
           "path": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel/results.json",
           "sha256": "3e5cbee9794edabbd59a465fd6f41e1f0d9cdf74a49529b0af24dc5b0cff54f3"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "0a1728d70d4be1f184e624059a31911dc3c54756f0c0e9f01addb72d8d62eb8b"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel/results.json",
+          "sha256": "0bbaf76fd18462b23f442f4206cd1f3d8796a8059b841db47815edc51fda69e2"
         }
       ],
       "documents": [
@@ -19755,11 +19764,11 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "One chip. The submission digest covers the case file that states the rule; the analyzer's commit of the joint fit is later than the first submission. Two-photon interference of an encoded operator.",
+      "boundary": "One chip. The submission records the sha256 of the case file, which states the joint model and the 0.02 margin. The joint fit of the analyzer is authored at 2026-10-29 04:56:56 UTC, before the first submission at 04:57:19 UTC; the rebased history dates that commit 08:45 UTC. Two-photon interference of an encoded operator.",
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
@@ -19812,7 +19821,7 @@
     },
     {
       "id": "ascella-associator-predecessor-jobs-differ",
-      "statement": "The first and repeat predecessor jobs do not sample one distribution: per-setting homogeneity chi-square sums to 577.8 on 155 degrees of freedom over 32 settings, and the target sentinel fractions rise from the first job to the repeat.",
+      "statement": "The first and repeat predecessor jobs do not sample one distribution: per-setting homogeneity chi-square sums to 577.8 on 155 degrees of freedom over 32 settings, and the target sentinel fractions of the cold and wrapped predecessors rise from 0.0028 and 0.0013 to 0.0057 and 0.0055, while the hot ones (0.0050 and 0.0053) overlap within their 95 % intervals.",
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
@@ -19820,7 +19829,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
@@ -19873,7 +19882,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quandela/cases/ascella_associator_character/job-00/cases.json",
@@ -19917,7 +19926,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quandela/cases/ascella_associator_character/sim-00/cases.json",
@@ -19957,7 +19966,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/cases.json",
@@ -20001,7 +20010,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quandela/cases/ascella_two_photon_character/job-01/cases.json",
@@ -20045,7 +20054,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/cases.json",
@@ -20155,15 +20164,15 @@
     },
     {
       "id": "qi-emulator-provider-probe-expected-strings",
-      "statement": "On 2026-11-24 the QX emulator returns the declared string in 256 of 256 shots for its two completed circuits and fails the third. The Ry emulator returns it in 256 of 256 for the X baseline and in 217 of 256 for the gate-set circuit, whose ideal outcome is that one string.",
+      "statement": "On 2026-11-24 the QX emulator returns the declared string in 256 of 256 shots for its two completed circuits and fails the third.",
       "domain": "hardware",
       "evidence_class": "preregistered emulator control",
       "status": "established",
-      "boundary": "One run of 256 shots per circuit. The failed QX circuit is not read. The cause of the Ry deviation is not identified.",
+      "boundary": "One run of 256 shots per circuit. The failed circuit is not read.",
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/cases.json",
@@ -20176,6 +20185,34 @@
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/results.json",
           "sha256": "4e630a077598e57c2e2148a247827c5eb8fa082618d8ce830f5bee8822d89845"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-provider-probe-qx-2026-11-24t0710"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qi-ry-provider-probe-gate-set-rate",
+      "statement": "On 2026-11-24 the Ry emulator returns the declared string in 256 of 256 shots of the X baseline and in 217 of 256 shots of the nine-qubit gate-set circuit with 6 CNOT gates, whose noiseless outcome is that one string.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "One run of 256 shots per circuit. The emulator is noisy (measured 2026-10-17, docs/notes/quantum_inspire/ry-emulator.md), so it is no noiseless twin. The rates of that note come from other circuits and fix no prediction for this one.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/cases.json",
@@ -20192,13 +20229,13 @@
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
+        "docs/notes/quantum_inspire/ry-emulator.md",
         "scripts/acquisition_decomposition.py"
       ],
       "gates": {
         "core-acquisition-decomposition": "replay"
       },
       "acquisitions": [
-        "qi-provider-probe-qx-2026-11-24t0710",
         "qi-provider-probe-rydberg-2026-11-24t0710"
       ],
       "assumptions": [],
@@ -20216,7 +20253,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/cases.json",
@@ -20248,7 +20285,7 @@
     },
     {
       "id": "qi-tuna17-replicated-q11-partial-replicate",
-      "statement": "The 06:30 and 07:00 UTC batches of 2026-11-24 fail with no space left on device, and so does witness-a at 08:50. The two completed circuits give p_b1 - p_b2 = 0.0007 (se 0.0055) with read-1 frequencies 0.516 and 0.517 where the ideal values are 0.5 and 1.",
+      "statement": "The 06:30 and 07:00 UTC batches of 2026-11-24 fail with no space left on device, and so does witness-a at 08:50. The completed witness-b gives p_b1 - p_b2 = 0.0007 (se 0.0055) with read-1 frequencies 0.516 and 0.517 where the ideal values are 0.5 and 1. The completed readout-0 reads them in 0.011 and 0.018 of shots and does not enter that difference.",
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
@@ -20256,7 +20293,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+          "sha256": "682c5718e833700cbdf35d63ea59ffd8da1c5a2eb5e726e0443a95b6b3a012de"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/cases.json",

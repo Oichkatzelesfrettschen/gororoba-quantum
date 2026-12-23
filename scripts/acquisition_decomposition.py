@@ -111,7 +111,9 @@ def character_contrast(rows: list[Row]) -> Row:
     for r in rows:
         hits = {0: 0, r["omega"]: 0}
         for state, count in r["counts"].items():
-            modes = [m for m, n in enumerate(occupation(state)) if n]
+            photons = occupation(state)
+            modes = [m for m, n in enumerate(photons) if n]
+            require(len(modes) != 1 or sum(photons) == 1, f"a one-mode state with several photons: {state}")
             if len(modes) == 1 and modes[0] in hits:
                 hits[modes[0]] += count
         n = hits[r["omega"]] + hits[0]
@@ -127,13 +129,17 @@ def character_contrast(rows: list[Row]) -> Row:
 
 
 def predecessor_classes(row: Row) -> Counter[str]:
-    """Plus, minus, other logical two-click counts and counts with a click in a sentinel mode (mode 8 and above)."""
+    """Plus, minus, other logical two-click counts and counts with a click in a sentinel mode of the case file."""
     classes: Counter[str] = Counter()
+    logical, sentinel = set(row["logical_modes"]), set(row["sentinel_modes"])
     for state, count in row["counts"].items():
-        modes = [m for m, n in enumerate(occupation(state)) if n]
-        if any(m >= 8 for m in modes):
+        photons = occupation(state)
+        modes = [m for m, n in enumerate(photons) if n]
+        require(set(modes) <= logical | sentinel, f"a mode the case file does not name: {state}")
+        if sentinel.intersection(modes):
             classes["sentinel"] += count
         elif len(modes) == 2:
+            require(sum(photons) == 2, f"a two-mode state with other than two photons: {state}")
             pair = f"{modes[0]}{modes[1]}"
             classes["plus" if pair in row["plus"] else "minus" if pair in row["minus"] else "other"] += count
         else:
@@ -173,8 +179,11 @@ def homogeneity(rows: list[Row]) -> Row:
                 cells.append((x, y))
             else:
                 rest = [rest[0] + x, rest[1] + y]
-        if sum(rest):
+        if sum(rest) * share >= 5 or (sum(rest) and not cells):
             cells.append((rest[0], rest[1]))
+        elif sum(rest):
+            smallest = min(range(len(cells)), key=lambda i: sum(cells[i]))
+            cells[smallest] = (cells[smallest][0] + rest[0], cells[smallest][1] + rest[1])
         value = sum(
             (x - na * (x + y) / (na + nb)) ** 2 / (na * (x + y) / (na + nb))
             + (y - nb * (x + y) / (na + nb)) ** 2 / (nb * (x + y) / (na + nb))
@@ -423,6 +432,26 @@ def quandela_iterations(files: Files, results: Row) -> list[Row]:
     return sorted(rows, key=lambda row: row["index"])
 
 
+def require_report(rows: list[Row], report: Row, run: str) -> None:
+    """The retained report's target observations and sentinel counts equal the ones decomposed here."""
+    estimates = predecessor_endpoints(rows)
+    targets = {(r["pair_index"], r["route"], r["pred"]): r["name"] for r in rows if r["role"] == "target"}
+    observed = report["target_observations"]
+    require(len(observed) == len(targets), f"{run}: target settings differ from the report")
+    for item in observed:
+        mine = estimates["d"][targets[item["pair_index"], item["route"], item["pred"]]]
+        require(mine["denominator"] == item["focal_samples"], f"{run}: focal samples differ from the report")
+        close = math.isclose(mine["value"], item["d_observable"], rel_tol=0, abs_tol=1e-9)
+        require(close, f"{run}: d differs from the report")
+    leakage = {
+        f"{role}/{pred}": (cell["sentinel_events"], cell["total_events"])
+        for role, cells in report["sentinel_leakage"].items()
+        for pred, cell in cells.items()
+    }
+    mine_leakage = {key: (v["numerator"], v["denominator"]) for key, v in estimates["leakage"].items()}
+    require(mine_leakage == leakage, f"{run}: sentinel counts differ from the report")
+
+
 def quandela(run: str, kind: str) -> Row:
     files = Files(QD + run)
     cases, submission, results = (files.json(f"{n}.json") for n in ("cases", "submission", "results"))
@@ -471,9 +500,11 @@ def quandela(run: str, kind: str) -> Row:
         import ascella_associator_predecessor as predecessor
 
         for row, s in zip(rows, settings, strict=True):
-            row |= {"role": s["role"], "pred": s["pred"]}
+            row |= {"role": s["role"], "pred": s["pred"], "pair_index": s["pair_index"], "route": s["route"]}
+            row |= {"logical_modes": cases["logical_modes"], "sentinel_modes": cases["sentinel_modes"]}
             row |= {"plus": sorted(predecessor.PLUS_PAIRS), "minus": sorted(predecessor.MINUS_PAIRS)}
         names["predecessor_endpoints"] = "iterations"
+        require_report(rows, files.json("analysis_report.json"), run)
     if kind == "coherence":
         names["one_photon"] = "iterations"
     log = ROOT / files.run / "status-log.jsonl"
@@ -916,6 +947,192 @@ def state_of(*modes: int) -> str:
     return ",".join(str(modes.count(m)) for m in range(12))
 
 
+def fixtures() -> list[tuple[str, list[Row], Row]]:
+    """Small inputs per estimator with values derived by hand; each expected entry is a part of the estimate."""
+    q4, q11 = "0" * 12 + "1" + "0" * 4, "0" * 5 + "1" + "0" * 11
+    both, none = "0" * 5 + "1" + "0" * 6 + "1" + "0" * 4, "0" * 17
+
+    def arm(pair: str, name: str, hit: int, zero: int) -> Row:
+        counts = {state_of(4): hit, state_of(0): zero, state_of(9): 7}
+        return {"pair": pair, "arm": name, "omega": 4, "counts": counts}
+
+    modes = {"logical_modes": [0, 1, 2, 3], "sentinel_modes": [4, 5, 6, 7, 8, 9, 10, 11]}
+    two_click = {(0, 3): 5, (1, 2): 1, (0, 1): 2, (0, 2): 2, (0, 4): 3, (5, 7): 1, (2, 2): 1}
+    target = modes | {"name": "t", "role": "target", "pred": "hot", "plus": ["03", "12"], "minus": ["01", "23"]}
+    target["counts"] = {state_of(*m): c for m, c in two_click.items()}
+    mock = {"estimate_seconds": 4, "billed_seconds": 2, "execution_seconds": 1, "accepted_shots": 10}
+    hardware = {"billed_seconds": 8, "execution_seconds": 3, "accepted_shots": 35}
+    return [
+        (
+            "acceptance",
+            [{"requested": 100, "counts": {"0": 20, "1": 30}}, {"requested": 100, "counts": {"0": 50}}],
+            {"numerator": 100, "denominator": 200, "value": 0.5},
+        ),
+        (
+            "marked_by_depth",
+            [
+                {"depth": 1, "ideal_marked": 1.0, "predicted_marked": 0.9, "counts": {"101": 3, "000": 1}},
+                {"depth": 1, "ideal_marked": 1.0, "predicted_marked": 0.9, "counts": {"101": 1, "111": 3}},
+                {"counts": {"101": 9}},
+            ],
+            {"k1": {"numerator": 4, "denominator": 8, "value": 0.5}},
+        ),
+        (
+            "durations",
+            [
+                {
+                    "billed_seconds": 8,
+                    "execution_seconds": 6,
+                    "estimate_seconds": 4,
+                    "case_expected_seconds": 16,
+                    "requested_shots": 3000,
+                }
+            ],
+            {
+                "billed_over_estimate": 2.0,
+                "execution_over_estimate": 1.5,
+                "billed_over_case_expected": 0.5,
+                "execution_ms_per_thousand_shots": 2000.0,
+            },
+        ),
+        (
+            "character_contrast",
+            [
+                arm(pair, name, hit, 4 - hit)
+                for pair in ("1,2", "3,4")
+                for name, hit in (("octonion", 3), ("clifford_control", 1), ("diagonal_null", 2))
+            ],
+            {
+                "versus_control": {"mean_contrast": 1.0, "std_error": 0.4330127019},
+                "versus_null": {"mean_contrast": 0.5, "std_error": 0.4677071733},
+            },
+        ),
+        (
+            "predecessor_endpoints",
+            [target],
+            {
+                "d": {"t": {"value": 0.4, "denominator": 10, "se": 0.2529822128}},
+                "leakage": {"target/hot": {"numerator": 4, "denominator": 15}},
+            },
+        ),
+        (
+            "homogeneity",
+            [
+                {"name": "s", "first": {"a": 60, "b": 40, "c": 2}, "repeat": {"a": 40, "b": 60, "c": 2}},
+                {"name": "t", "first": {"a": 60, "b": 40}, "repeat": {"a": 40, "b": 60}},
+            ],
+            {"chi2": 15.84615385, "dof": 2, "settings": {"s": {"chi2": 7.846153846, "dof": 1}}},
+        ),
+        (
+            "returned_samples",
+            [{"counts": {"x": 3}}, {"counts": {"x": 2, "y": 1}}, {"counts": {}}],
+            {"iterations_returned": 2, "iterations_listed": 3, "samples": 6},
+        ),
+        (
+            "one_photon",
+            [{"counts": {state_of(0): 3, state_of(1, 2): 1}}],
+            {"numerator": 3, "denominator": 4},
+        ),
+        (
+            "expected_fraction",
+            [
+                {"name": "a", "expected": "10", "counts": {"10": 3, "00": 1}, "status": "completed"},
+                {"name": "b", "expected": "10", "counts": {}, "status": "failed"},
+            ],
+            {"a": {"numerator": 3, "denominator": 4}, "b": {"skipped": "failed"}},
+        ),
+        (
+            "read_one",
+            [
+                {
+                    "name": "right",
+                    "expected": "01",
+                    "active": [0, 1],
+                    "rightmost_is_q0": True,
+                    "counts": {"01": 5, "00": 3, "11": 2},
+                },
+                {
+                    "name": "left",
+                    "expected": "10",
+                    "active": [0, 1],
+                    "rightmost_is_q0": False,
+                    "counts": {"10": 5, "00": 3, "11": 2},
+                },
+            ],
+            {
+                "right": {"q0": {"numerator": 3}, "q1": {"numerator": 2}},
+                "left": {"q0": {"numerator": 3}, "q1": {"numerator": 2}},
+            },
+        ),
+        (
+            "selector_terms",
+            [{"name": "w", "ideal_m4": 0.0, "ideal_m11": 0.0, "counts": {both: 1, q4: 1, q11: 3, none: 5}}],
+            {"w": {"shots": 10, "m4": 0.2, "m11": 0.4, "m11_minus_m4": 0.2, "se": 0.1897366596}},
+        ),
+        (
+            "timing",
+            [{"name": "p", "polls": [[30, 0.1], [40, 0.2], [50, 0.3], [500, 0.3]]}],
+            {
+                "p": {
+                    "advancing_polls": 3,
+                    "seconds_after_last_advance": 450,
+                    "seconds_per_unit_progress": 100.0,
+                    "intercept_seconds": 20.0,
+                }
+            },
+        ),
+        (
+            "mock_against_hardware",
+            [{"name": "m", "mock": mock, "hardware": hardware}],
+            {
+                "m": {
+                    "hardware_billed_over_mock_estimate": 2.0,
+                    "hardware_billed_over_mock_billed": 4.0,
+                    "hardware_execution_over_mock_execution": 3.0,
+                    "hardware_accepted_over_mock_accepted": 3.5,
+                }
+            },
+        ),
+        (
+            "duration_spread",
+            [
+                {"shape": "s", "state": "completed", "duration_seconds": 10},
+                {"shape": "s", "state": "completed", "duration_seconds": 14},
+                {"shape": "s", "state": "canceled", "duration_seconds": 99},
+            ],
+            {"s": {"jobs": 2, "mean": 12.0, "sd": 2.828427125}},
+        ),
+    ]
+
+
+def holds(expected: Any, got: Any) -> bool:
+    """Every expected entry occurs in got; floats compare to 1e-9."""
+    if isinstance(expected, dict):
+        return all(key in got and holds(value, got[key]) for key, value in expected.items())
+    if isinstance(expected, float):
+        return math.isclose(expected, got, rel_tol=1e-9, abs_tol=1e-9)
+    return bool(expected == got)
+
+
+GATE_FIXTURES = (
+    ("qubit[2] q\nX q[0]\nCNOT q[0], q[1]\n", "11"),
+    ("qubit[2] q\nX q[0]\nH q[1]\nCZ q[0], q[1]\nH q[1]\n", "11"),
+    ("qubit[2] q\nRx(3.14159265358979) q[1]\n", "10"),
+    ("qubit[2] q\nRy(3.14159265358979) q[0]\nRz(0.7) q[0]\n", "01"),
+    ("qubit[2] q\nX90 q[0]\nX90 q[0]\n", "01"),
+)
+
+
+def check_fixtures() -> None:
+    cases = fixtures()
+    require({name for name, _, _ in cases} == set(ESTIMATORS), "an estimator without a hand fixture")
+    for name, rows, expected in cases:
+        require(holds(expected, ESTIMATORS[name](rows)), f"{name}: the hand fixture differs")
+    for source, text in GATE_FIXTURES:
+        got, _, probability, _ = ideal(source, True)
+        require(got == text and probability > 1 - 1e-9, f"simulator: {source!r} gives {got}, not {text}")
+
+
 def mutate(name: str, rows: list[Row]) -> list[Row]:
     """One count, clock reading or poll changed in the place the estimator NAME reads."""
     rows = copy.deepcopy(rows)
@@ -967,6 +1184,7 @@ def mutate(name: str, rows: list[Row]) -> list[Row]:
 
 
 def self_test() -> None:
+    check_fixtures()
     stored = json.loads(RECORD.read_text(encoding="utf-8"))
     checked: Counter[str] = Counter()
     records = list(stored["acquisitions"].values()) + [v for v in stored["cross"].values() if "tables" in v]
