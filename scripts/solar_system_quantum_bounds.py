@@ -1443,9 +1443,15 @@ def run_self_test() -> None:
     next(r for r in mutant["sensitivity"] if r["row"] == "noiseless")["cells_at_or_above_unit_speedup"] = 0
     require(_rejected(mutant), "mutant 9 control failed: validate accepted a noiseless row below unit speedup")
 
-    # Mutant 11: one bounded cell turned unbounded moves the headline counts.
+    # Mutant 11: an interior bounded cell turned unbounded moves the headline counts, and one noiseless crossing fewer
+    # moves the sensitivity table.
     mutant = json.loads(serialize_result(result))
-    cell = next(c for c in mutant["speedup_cells"] if c["bounded"])
+    bounds = [float(c["speedup_upper_bound"]) for c in mutant["speedup_cells"] if c["bounded"]]
+    cell = next(
+        c
+        for c in mutant["speedup_cells"]
+        if c["bounded"] and min(bounds) < float(c["speedup_upper_bound"]) < max(bounds)
+    )
     cell.update(
         bounded=False,
         speedup_upper_bound=None,
@@ -1453,6 +1459,9 @@ def run_self_test() -> None:
         unbounded_reason="qsvt_survival_below_floor",
     )
     require(_rejected(mutant), "mutant 11 control failed: validate accepted a moved bounded count")
+    mutant = json.loads(serialize_result(result))
+    next(r for r in mutant["sensitivity"] if r["row"] == "noiseless")["cells_at_or_above_unit_speedup"] = 13
+    require(_rejected(mutant), "mutant 11 control failed: validate accepted 13 noiseless crossings")
 
 
 def main(argv: list[str] | None = None) -> int:
