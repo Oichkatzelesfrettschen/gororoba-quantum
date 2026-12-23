@@ -19,6 +19,13 @@ import qrng_seeds  # noqa: E402
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json#6"
 
 
+def pytest_importorskip(name):
+    try:
+        return __import__(name)
+    except ImportError as exc:
+        raise unittest.SkipTest(f"{name} is not installed") from exc
+
+
 def family(sizes):
     sizes = np.asarray(sizes)
     return np.repeat(np.arange(len(sizes)), sizes), float((sizes**2).sum() / sizes.sum())
@@ -75,6 +82,19 @@ class ClassMomentsTest(unittest.TestCase):
         keys = np.array([0, 2, 6, 41, 99, 9])
         np.testing.assert_array_equal(pc.sorted_member(sorted_keys, keys), np.isin(keys, sorted_keys))
         self.assertFalse(pc.sorted_member(np.zeros(0, np.int64), keys).any())
+
+    def test_device_moments_match_the_host_moments(self):
+        torch = pytest_importorskip("torch")
+        classes, _ = family([1, 1, 2, 3, 7, 1, 40])
+        w = np.linspace(1.0, 4.0, len(classes))
+        host = pc.class_moments(classes * 13 + 5, w)
+        dev, per = pc.device_class_moments(torch.as_tensor(classes * 13 + 5), torch.as_tensor(w))
+        for k, v in host.items():
+            self.assertAlmostEqual(dev[k], v, places=9, msg=k)
+        seed = qrng_seeds.resolve(SEED, ROOT)[0]
+        a = pc.bootstrap_k_w(classes * 13 + 5, w, np.random.default_rng(seed), 50)
+        b = pc.bootstrap_terms(per, dev["n_hat"], np.random.default_rng(seed), 50)
+        np.testing.assert_allclose(a, b, rtol=1e-12)
 
     def test_speedup_bound_is_the_jensen_bound_of_the_class_mix(self):
         k_star = 90.0
