@@ -1,5 +1,5 @@
-"""Numbers of ERRATUM-T4-bin-count.md that need the cube: lost images, the mirrored background, the time axis and the
-lags.
+"""Numbers of ERRATUM-T4-bin-count.md and RESULT-T4-controls.md that need the cube: lost images and their time spread,
+the mirrored background, the time axis and the lags.
 
 Usage: t4_bin_checks.py BINNED STAGE2
 """
@@ -82,6 +82,10 @@ def main():
         print(
             f"unit {unit}: {count - len(partners(count, unit)[0])} bins without a partner, {lost} supported images lost"
         )
+    for unit in (37, 121):
+        kept = supported & np.isin(np.arange(count), partners(count, unit)[1])
+        share = times[kept].var() / times[supported].var()
+        print(f"unit {unit}: variance of the times of the kept images over that of all: {share:.3f}")
     wrong, short = lags(times, supported, 127)
     print(
         f"unit 127: {wrong:.3f} of the pairs err by over 0.06 d, {short:.3f} of the pairs within 0.5 d keep their lag"

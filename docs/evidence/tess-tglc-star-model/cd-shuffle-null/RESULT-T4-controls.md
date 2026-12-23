@@ -1,15 +1,15 @@
 # Result: why the shuffled stacks give lower maxima (scored 2026-12-23)
 
-Losing 45 images lowers the core maxima by 0.15, and the new order of the images lowers those of unit 9 by 0.20. For
-units 83, 121 and unsigned 37 the order term is unresolved. The time axis, measured with all images, shifts them by
--0.001 +- 0.019. Two of the three numbered predictions of
-[PREDICTION-T4-controls.md](PREDICTION-T4-controls.md) fail, one holds; of [PREDICTION-T4-axis.md](PREDICTION-T4-axis.md)
-the first fails and the second holds.
+Losing 45 images lowers the core maxima by 0.15, about as much as the smaller number of distinct tracks predicts, and
+the new order of the images lowers those of unit 9 by 0.20. For units 83, 121 and unsigned 37 the order term is
+unresolved. The time axis, measured with all images, shifts them by -0.001 +- 0.019. Two of the three numbered
+predictions of [PREDICTION-T4-controls.md](PREDICTION-T4-controls.md) fail, one holds; of
+[PREDICTION-T4-axis.md](PREDICTION-T4-axis.md) the first fails and the second holds.
 
 280 runs: revd37, revd121, cd127, cds127 and flip on the 56 off-diagonal cores of CCD 3, V4 background, one GPU. Every
-core maximum is in [t4-controls-core-maxima.tsv](t4-controls-core-maxima.tsv);
-`python t4_controls_table.py score t4-controls-core-maxima.tsv` prints every shift below. A shift is the mean over the
-cores of the paired difference of core maxima, with its standard error; the readings are those of the first record.
+core maximum is in [t4-controls-core-maxima.tsv](t4-controls-core-maxima.tsv); `python t4_controls_table.py score
+t4-controls-core-maxima.tsv` prints every shift below. A shift is the mean over the cores of the paired difference of
+core maxima, with its standard error; the readings are those of the first record.
 
 ## Predictions
 
@@ -25,40 +25,44 @@ cds127, without a prediction: -0.036 +- 0.042 against revd121, unresolved.
 
 ## Reading
 
-- **What the order term holds.** Against the reversed pass without its lost images, a shuffle differs by the new order and
-  by the time axis with its empty bins mirrored; the signed modes also cancel static residuals between paired bins. Two
-  comparisons in the scores already read are free of the axis (exploratory). Unsigned unit 9 against flip: -0.212 +-
+- **What the order term holds.** Against the reversed pass without its lost images, a shuffle differs by the new order
+  and by the time axis with its empty bins mirrored; the signed modes also cancel static residuals between paired bins.
+  Two comparisons in the scores already read are free of the axis (exploratory). Unsigned unit 9 against flip: -0.212 +-
   0.055. Units 83 and 121 against unit 127, which reverses bins 0 to 127 and leaves the same positions empty on the same
-  axis: -0.084 +- 0.040 unsigned and -0.049 +- 0.038 signed. The order term of units 83 and 121 stays unresolved there too.
-- **Lost images.** The reversed pass without the 45 supported images that units 83, 121 and 127 lose runs 0.151 lower. The
-  3 images of unit 37 change nothing. This is more than half of the shift of units 83 and 121 against the reversed
-  pass (-0.204 to -0.241).
+  axis: -0.084 +- 0.040 unsigned and -0.049 +- 0.038 signed. The order term of units 83 and 121 stays unresolved there
+  too.
+- **Lost images.** The reversed pass without the 45 supported images that units 83, 121 and 127 lose runs 0.151 lower.
+  The 3 images of unit 37 shift it by -0.007 +- 0.014. This is more than half of the shift of units 83 and 121 against
+  the reversed pass (-0.204 to -0.241).
 - **Order.** Unit 9 loses no supported image, and against the flipped pass it shares the time axis; its shift stays at
-  -0.201. Unit 37, signed, carries against revd37 (-0.196 +- 0.048); unsigned it is unresolved (-0.088 +- 0.054),
-  though it breaks as many short lags as unit 9.
+  -0.201. Unit 37, signed, carries against revd37 (-0.196 +- 0.048); unsigned it is unresolved (-0.088 +- 0.054), though
+  it breaks as many short lags as unit 9.
 - **Short lags.** Unit 127 loses the 45 images and keeps 98 percent of the pairs at most 0.5 days apart; after the lost
   images its unsigned shift is +0.014 +- 0.048. Units 9 and 37 keep 44 percent. This agrees with a reversed pass whose
-  highest peaks rest on residuals that persist over a few bins. It does not prove it: units 37 (unsigned) and 121 keep 44 and 45
-  percent, and their order terms are unresolved.
-- **The two terms do not add up alike for every unit** (exploratory). Averaged over both signs the order term is
-  -0.202 +- 0.044 for unit 9 and -0.078 +- 0.035 for units 83 and 121. Hypothesis: a peak that rests on a run of lost bins
-  can be lost once only, so the second cause finds less to remove. Check: the order term over the cores whose reversed
+  highest peaks rest on residuals that persist over a few bins. It does not prove it: units 37 (unsigned) and 121 keep
+  44 and 45 percent, and their order terms are unresolved.
+- **The two terms do not add up alike for every unit** (exploratory). Averaged over both signs the order term is -0.202
+  +- 0.044 for unit 9 and -0.078 +- 0.035 for units 83 and 121. Hypothesis: a peak that rests on a run of lost bins can
+  be lost once only, so the second cause finds less to remove. Check: the order term over the cores whose reversed
   maximum takes little of its score from bins 128 to 172.
 
-A smaller number of distinct tracks does not explain the lost-image term by itself (exploratory estimate). The list of
-trial tracks stays the same, but tracks that differ only in the lost bins now sum the same images. Without bins 128 to 172
-the variance of the bin times in use falls to 0.857 of its value. If the number of independent tracks follows that
-variance, a Gaussian maximum near 6 falls by about ln(1/0.857)/6 = 0.03.
+**Fewer distinct tracks account for the size of the lost-image term** (exploratory estimate). The list of trial tracks
+stays the same, but tracks that differ only at the lost images now sum the same images. The variance of the times of the
+scored images falls to 0.501 of its value without the 45 images and to 0.987 without the 3 of unit 37
+([t4_bin_checks.py](t4_bin_checks.py)). If the number of independent tracks follows that variance, as it does for the
+two components of the velocity, a Gaussian maximum near 6 falls by about ln(1/0.501)/6 = 0.12 and ln(1/0.987)/6 = 0.002.
+Measured are 0.151 +- 0.045 and 0.007 +- 0.014. The estimate leaves out the parallax and the empirical scale. A shuffle
+that keeps every image keeps this number too, so the order term needs another cause.
 
 ## Bound on the unresolved shifts
 
-The pooled order term of units 83 and 121 has a standard deviation of 0.26 between cores. If its true value is -0.078, reading it as
-below half size with even odds needs a standard error of 0.011, about 560 cores, and with probability 0.8 about 1,140:
-nine and eighteen CCDs. More cores of this kind are not planned.
+The pooled order term of units 83 and 121 has a standard deviation of 0.26 between cores. If its true value is -0.078,
+reading it as below half size with even odds needs a standard error of 0.011, about 560 cores, and with probability 0.8
+about 1,140: nine and eighteen CCDs. More cores of this kind are not planned.
 
 ## Consequence for the search
 
-The conclusion of [RESULT-T4-full.md](RESULT-T4-full.md) stands with a cause: a shuffle that drops images or breaks short
-lags has a lower maximum than the reversed pass, so its p-values would come out too small. Unit 127 keeps the short lags
-but still loses 45 images, and it runs low against the full reversed pass (-0.138 +- 0.060, -0.188 +- 0.053). No shuffle
-of this set extends the reversed null. The claim covers these units on this cube.
+The conclusion of [RESULT-T4-full.md](RESULT-T4-full.md) stands. A shuffle that loses a third of the images has a lower
+maximum than the reversed pass, and so has unit 9, which loses none; p-values from either would come out too small. Unit
+127 keeps the short lags but still loses 45 images, and it runs low against the full reversed pass (-0.138 +- 0.060,
+-0.188 +- 0.053). No shuffle of this set extends the reversed null. The claim covers these units on this cube.

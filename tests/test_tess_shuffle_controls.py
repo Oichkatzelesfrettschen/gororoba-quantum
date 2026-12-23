@@ -188,6 +188,19 @@ class CoreTable(unittest.TestCase):
             table.main()
         self.assertIn("axis 1: flip - reverse: shift -0.001 +- 0.019", printed.getvalue())
         self.assertIn("axis 2: unit 9, both signs - flip: shift -0.201 +- 0.047 (carries)", printed.getvalue())
+        self.assertEqual(
+            printed.getvalue().split("exploratory:\n")[1].splitlines(),
+            [
+                "unit 9, both signs - reverse: -0.202 +- 0.044",
+                "unit 9, unsigned - flip: -0.212 +- 0.055",
+                "unit 37, both signs - revd37: -0.142 +- 0.044",
+                "units 83 and 121, both signs - revd121: -0.078 +- 0.035",
+                "units 83 and 121, unsigned - cd127: -0.084 +- 0.040",
+                "unit 83, unsigned - cd127: -0.103 +- 0.049",
+                "unit 121, unsigned - cd127: -0.066 +- 0.039",
+                "units 83 and 121, signed - cds127: -0.049 +- 0.038",
+            ],
+        )
 
 
 if __name__ == "__main__":
