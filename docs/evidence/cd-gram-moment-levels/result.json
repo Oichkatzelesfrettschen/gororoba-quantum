@@ -56,6 +56,12 @@
      "supports": 300
     }
    },
+   "integer_levels": {
+    "other_occurrences": 35,
+    "supports_with_another": 28,
+    "supports_with_m": 1200,
+    "supports_with_zero": 161
+   },
    "not_squarefree": {
     "5": 61,
     "6": 11,
@@ -37782,23 +37788,32 @@
    "degrees": {
     "112": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1183014463,
      "degree": 72,
      "floor_ratio_nano": 1183014462
     },
     "224": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1021491277,
      "degree": 144,
      "floor_ratio_nano": 1021491276
     },
     "896": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1000000133,
      "degree": 580,
      "floor_ratio_nano": 1000000132
     }
    },
    "difference_rank": 7,
+   "fixed_by_block": {
+    "0": 2,
+    "128": 2,
+    "other": 0
+   },
    "fixed_dimension": 4,
    "letters": 186,
+   "letters_mixing_identity_and_top": 0,
    "m": 14,
    "support": [
     132,
@@ -37821,23 +37836,32 @@
    "degrees": {
     "112": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1154035883,
      "degree": 74,
      "floor_ratio_nano": 1154035882
     },
     "224": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1013339570,
      "degree": 150,
      "floor_ratio_nano": 1013339569
     },
     "896": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1000000017,
      "degree": 606,
      "floor_ratio_nano": 1000000016
     }
    },
    "difference_rank": 8,
+   "fixed_by_block": {
+    "0": 1,
+    "128": 1,
+    "other": 0
+   },
    "fixed_dimension": 2,
    "letters": 182,
+   "letters_mixing_identity_and_top": 0,
    "m": 14,
    "support": [
     143,
@@ -37860,23 +37884,32 @@
    "degrees": {
     "112": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1372145632,
      "degree": 34,
      "floor_ratio_nano": 1372145631
     },
     "224": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1124253699,
      "degree": 66,
      "floor_ratio_nano": 1124253698
     },
     "896": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1000190124,
      "degree": 270,
      "floor_ratio_nano": 1000190123
     }
    },
    "difference_rank": 8,
+   "fixed_by_block": {
+    "0": 1,
+    "128": 1,
+    "other": 0
+   },
    "fixed_dimension": 2,
    "letters": 732,
+   "letters_mixing_identity_and_top": 0,
    "m": 28,
    "support": [
     211,
@@ -37913,23 +37946,32 @@
    "degrees": {
     "112": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1056693169,
      "degree": 32,
      "floor_ratio_nano": 1056693168
     },
     "224": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1001410790,
      "degree": 62,
      "floor_ratio_nano": 1001410789
     },
     "896": {
      "above_floor": true,
+     "ceiling_ratio_nano": 1000000001,
      "degree": 254,
      "floor_ratio_nano": 1000000000
     }
    },
    "difference_rank": 8,
+   "fixed_by_block": {
+    "0": 1,
+    "128": 1,
+    "other": 0
+   },
    "fixed_dimension": 2,
    "letters": 652,
+   "letters_mixing_identity_and_top": 0,
    "m": 28,
    "support": [
     226,
@@ -37985,7 +38027,7 @@
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
   "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
-  "scripts/cd_gram_moment_levels.py": "0ed4183b34b1cd8ffe1a0733c9ba396df88a4960ebcc02a5a7738beded7cfd96"
+  "scripts/cd_gram_moment_levels.py": "24e38d9c7a873a49a702f743ed061285518165268369b5c5b4db9caa19e00da3"
  },
  "truncation": [
   {
@@ -41233,6 +41275,52 @@
    ]
   }
  ],
+ "truncation_summary": {
+  "largest_degree": 2622,
+  "least_log_norm_over_x_micro": 2804767,
+  "letters_over_lambda_m_range_micro": [
+   223938,
+   446473
+  ],
+  "norm_ratio_range_micro": {
+   "112": [
+    983468,
+    1128884
+   ],
+   "1792": [
+    995971,
+    1009335
+   ],
+   "224": [
+    989556,
+    1089964
+   ],
+   "3584": [
+    996503,
+    1005026
+   ],
+   "448": [
+    993009,
+    1044739
+   ],
+   "896": [
+    994934,
+    1019627
+   ]
+  },
+  "ratio_minus_rho_range_micro": [
+   -36038,
+   -1560
+  ],
+  "ratio_range_micro": [
+   2434338,
+   2714087
+  ],
+  "rho_ratio_range_micro": [
+   2436934,
+   2717304
+  ]
+ },
  "verdicts": {
   "L1": true,
   "L2": true,

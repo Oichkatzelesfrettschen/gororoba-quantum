@@ -83,6 +83,8 @@ GAP_SUPPORTS = 300
 TRUNCATION_LEVELS = (7, 8, 9)
 TRUNCATION_SUPPORTS = 2
 TRUNCATION_DEGREES = (112, 224, 448, 896, 1792, 3584)
+# L3c bands of the normalization ratio, at the degrees the predictions name.
+NORM_BANDS = {"112": (0.95, 1.20), "448": (0.98, 1.05), "896": (0.98, 1.05), "1792": (0.98, 1.05), "3584": (0.99, 1.01)}
 TOLERANCE = Fraction(1, 1000)
 MOMENT_LEVEL = 8
 MOMENT_SIZES = (14, 14, 28, 28)
@@ -464,6 +466,7 @@ def moment_combine(prep: dict[str, Any], blocks: list[tuple[list[int], int]]) ->
         out["degrees"][k_text] = {
             "degree": degree,
             "floor_ratio_nano": int(ratio * NANO // 1),
+            "ceiling_ratio_nano": -int(-ratio * NANO // 1),
             "above_floor": ratio >= 1,
         }
     return out
@@ -550,6 +553,12 @@ def gap_summary(entries: list[dict[str, Any]]) -> dict[str, Any]:
                 "skipped_fewer_than_three_levels": len(level) - len(values),
             }
         out.setdefault("not_squarefree", {})[str(n)] = sum(not e["squarefree"] for e in level)
+    out["integer_levels"] = {
+        "supports_with_m": sum(2 * e["n"] in e["integer_levels"] for e in entries),
+        "supports_with_zero": sum(0 in e["integer_levels"] for e in entries),
+        "supports_with_another": sum(any(a not in (0, 2 * e["n"]) for a in e["integer_levels"]) for e in entries),
+        "other_occurrences": sum(a not in (0, 2 * e["n"]) for e in entries for a in e["integer_levels"]),
+    }
     return out
 
 
@@ -566,6 +575,46 @@ def surmises() -> dict[str, int]:
 
 def sources() -> dict[str, str]:
     return {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in SOURCES}
+
+
+def fixed_by_block(dims: list[int]) -> dict[str, int]:
+    """The fixed-space dimension in the block d = 0, in the block of the top unit d = 2^(n-1), and in all others."""
+    top = len(dims) // 2
+    return {"0": dims[0], str(top): dims[top], "other": sum(dims) - dims[0] - dims[top]}
+
+
+def mixing_letters(n: int, word_letters: list[list[int]] | list[tuple[int, int]]) -> int:
+    """Letters L_p^T L_q with exactly one of p, q in {0, 2^(n-1)}; L_(2^(n-1)) commutes with every other letter."""
+    pair = {0, 1 << (n - 1)}
+    return sum((p in pair) != (q in pair) for p, q in word_letters)
+
+
+def lambda_estimate(c: dict[str, Any]) -> float:
+    return (c["exact_floor"] + 0.5) / GRID
+
+
+def truncation_summary(trunc: list[dict[str, Any]]) -> dict[str, Any]:
+    """The ranges the README states for L3, over the 24 supports."""
+    top = str(max(TRUNCATION_DEGREES))
+    norm = {k: [c["degrees"][k]["norm_ratio_micro"] for c in trunc] for k in map(str, TRUNCATION_DEGREES)}
+    gaps = [c["degrees"][top]["ratio_bracket_micro"][0] - c["rho_ratio_micro"] for c in trunc]
+    return {
+        "norm_ratio_range_micro": {k: [min(v), max(v)] for k, v in norm.items()},
+        "ratio_range_micro": [
+            min(c["degrees"][top]["ratio_bracket_micro"][0] for c in trunc),
+            max(c["degrees"][top]["ratio_bracket_micro"][1] for c in trunc),
+        ],
+        "ratio_minus_rho_range_micro": [min(gaps), max(gaps)],
+        "rho_ratio_range_micro": [min(c["rho_ratio_micro"] for c in trunc), max(c["rho_ratio_micro"] for c in trunc)],
+        "least_log_norm_over_x_micro": micro(
+            min(e["log_norm_micro"] / e["x_micro"] for c in trunc for e in c["degrees"].values())
+        ),
+        "letters_over_lambda_m_range_micro": [
+            micro(min(c["letters"] / (lambda_estimate(c) * c["m"]) for c in trunc)),
+            micro(max(c["letters"] / (lambda_estimate(c) * c["m"]) for c in trunc)),
+        ],
+        "largest_degree": max(c["degrees"][top]["degree"] for c in trunc),
+    }
 
 
 def build_result() -> dict[str, Any]:
@@ -602,6 +651,8 @@ def build_result() -> dict[str, Any]:
                 "m": prep["m"],
                 "letters": len(prep["letters"]),
                 "difference_rank": prep["difference_rank"],
+                "fixed_by_block": fixed_by_block([dim for _, dim in blocks[i * per : (i + 1) * per]]),
+                "letters_mixing_identity_and_top": mixing_letters(MOMENT_LEVEL, prep["letters"]),
                 **combined,
             }
         )
@@ -618,6 +669,7 @@ def build_result() -> dict[str, Any]:
         "lambda": {"supports": lam, "summary": lambda_summary(lam)},
         "gap": {"supports": gaps, "summary": gap_summary(gaps), "reference": REFERENCE, "surmise_nano": surmises()},
         "truncation": trunc,
+        "truncation_summary": truncation_summary(trunc),
         "moment": moments,
     }
 
@@ -627,8 +679,7 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
     s = lam["summary"]
     mean = {int(n): v for n, v in s["mean_micro"].items()}
     calibration = all(
-        e["rayleigh_floor"] in (e["exact_floor"] - 1, e["exact_floor"])
-        and e["lanczos_ceiling"] in (e["exact_floor"] + 1, e["exact_floor"] + 2)
+        e["rayleigh_floor"] == e["exact_floor"] and e["lanczos_ceiling"] == e["exact_floor"] + 1
         for e in lam["supports"]
         if "exact_floor" in e
     )
@@ -636,9 +687,6 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
     allr = {int(n): v["mean_nano"] / NANO for n, v in gap["all"].items()}
     rest = [v["mean_nano"] / NANO for v in gap["without_integers"].values()]
     trunc = result["truncation"]
-
-    def norm_band(k: int) -> tuple[float, float]:
-        return (0.99, 1.01) if k == 3584 else (0.98, 1.05) if k >= 448 else (0.95, 1.20)
 
     l3a = all(
         (c["rho_ratio_micro"] - 70_000) <= c["degrees"]["3584"]["ratio_bracket_micro"][0]
@@ -663,25 +711,30 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
         "L3": l3a
         and all(c["degrees"]["3584"]["ratio_bracket_micro"][1] <= math.e * 10**6 for c in trunc)
         and all(
-            norm_band(int(k))[0] * 10**6 <= e["norm_ratio_micro"] <= norm_band(int(k))[1] * 10**6
+            low * 10**6 <= c["degrees"][k]["norm_ratio_micro"] <= high * 10**6
+            for c in trunc
+            for k, (low, high) in NORM_BANDS.items()
+        )
+        and all(
+            e["log_norm_micro"] >= -int(-Fraction(int(k) * (c["exact_floor"] + 1) * 10**6, GRID * c["m"] ** 2) // 1)
             for c in trunc
             for k, e in c["degrees"].items()
-        )
-        and all(e["log_norm_micro"] >= e["x_micro"] for c in trunc for e in c["degrees"].values()),
+        ),
         "L4": all(c["fixed_dimension"] == 2 for c in result["moment"])
         and all(
-            c["degrees"]["224"]["above_floor"] and c["degrees"]["224"]["floor_ratio_nano"] <= 1_150_000_000
+            c["degrees"]["224"]["above_floor"] and c["degrees"]["224"]["ceiling_ratio_nano"] <= 1_150_000_000
             for c in result["moment"]
         )
-        and all(c["degrees"]["896"]["floor_ratio_nano"] <= NANO + 1000 for c in result["moment"]),
+        and all(c["degrees"]["896"]["ceiling_ratio_nano"] <= NANO + 1000 for c in result["moment"]),
     }
 
 
 def validate(result: dict[str, Any]) -> None:
     """Structure, the supports against the draws, derived fields and the verdicts.
 
-    A value that only the computation decides (a degree, a bracket end, a ratio) is guarded by --check, which recomputes
-    the record and compares bytes.
+    Every value derived from stored fields is recomputed here; a value that only the computation decides (a degree, a
+    bracket end, ln N_J, a second moment, a fixed dimension) is guarded by --check, which recomputes the record and
+    compares bytes.
     """
     require(result["schema"] == "cd-gram-moment-levels-v1", "schema")
     require(result["sources"] == sources(), "source digests")
@@ -708,11 +761,32 @@ def validate(result: dict[str, Any]) -> None:
     for c in result["truncation"]:
         require(c["m"] in truncation_sizes(c["n"]) and len(set(c["support"])) == c["m"], "L3 sizes")
         require(set(c["degrees"]) == {str(k) for k in TRUNCATION_DEGREES}, "L3 degrees")
+        s0 = Fraction(2 * c["exact_floor"] + 1, 2 * GRID * c["m"] ** 2)
+        require(c["rho_ratio_micro"] == micro(rho_star(float(s0)) / float(s0)), "rho*(s0) / s0 at the midpoint")
+        log_letters = math.log(c["letters"]) - math.log(lambda_estimate(c))
         for k, e in c["degrees"].items():
             require(0 < e["degree"] <= int(k) and e["degree"] % 2 == 0, "J is even and in (0, k]")
-            low = int(Fraction(e["degree"] * c["m"] ** 2 * GRID * 10**6, int(k) * (c["exact_floor"] + 1)) // 1)
-            require(e["ratio_bracket_micro"][0] == low, "the ratio bracket follows from J and the floor")
+            scaled = e["degree"] * c["m"] ** 2 * GRID * 10**6
+            low = int(Fraction(scaled, int(k) * (c["exact_floor"] + 1)) // 1)
+            high = -int(-Fraction(scaled, int(k) * c["exact_floor"]) // 1)
+            require(e["ratio_bracket_micro"] == [low, high], "the ratio bracket follows from J and the floor")
+            require(e["x_micro"] == micro(int(k) * float(s0)), "x = k s0")
+            recomputed = e["degree"] * log_letters / (e["log_norm_micro"] / 10**6)
+            require(abs(e["norm_ratio_micro"] - micro(recomputed)) <= 1, "the normalization ratio follows from ln N_J")
+    require(result["truncation_summary"] == truncation_summary(result["truncation"]), "L3 summary follows")
+    for e in result["gap"]["supports"]:
+        require(2 * e["n"] in e["integer_levels"], "m is a level: A e_0 = m e_0")
     require([c["m"] for c in result["moment"]] == list(MOMENT_SIZES), "L4 sizes")
+    for c in result["moment"]:
+        require(sum(c["fixed_by_block"].values()) == c["fixed_dimension"], "the blocks add up to mu")
+        require(
+            c["letters_mixing_identity_and_top"]
+            == mixing_letters(MOMENT_LEVEL, letters(MOMENT_LEVEL, tuple(c["support"]))),
+            "the mixing letters follow from the support",
+        )
+        for e in c["degrees"].values():
+            require(e["floor_ratio_nano"] <= e["ceiling_ratio_nano"] <= e["floor_ratio_nano"] + 1, "a nano bracket")
+            require(e["above_floor"] == (e["floor_ratio_nano"] >= NANO), "above the floor follows from the bracket")
     require(
         all(c["difference_rank"] == difference_rank(tuple(c["support"])) for c in result["moment"]),
         "the difference rank follows from the support",
@@ -752,11 +826,16 @@ def self_test() -> None:
     cursor = Cursor([0x1203, 0x0405, 7])
     require(cursor.support(3, 2) == (2, 3), "high byte first, then the pending low byte")
     require(cursor.index(3) == 4 and cursor.index(9) == 7 and cursor.dropped_bytes == 1, "a pending byte is dropped")
-    for n in (4, 6):
+    for n in (4, 6, 8, 10):
         table = gram_record.sign_table(n).astype(np.int64)
         u = np.arange(1 << n)
         require(all((sign_row(a, u, n) == table[a]).all() for a in range(1 << n)), "the closed-form sign row")
     require(largest_root_floor(fmpz_poly([6, -5, 1]), 2, 9) == 3 * GRID - 1, "the largest root 3")
+    moved = fmpz_poly([-2, 1]) * fmpz_poly([-6145, 2048])
+    require(largest_root_floor(moved, 2, 9) == 3 * GRID, "a root half a grid step above 3 moves the floor")
+    for chosen in ((1, 6, 11, 12, 13, 40), (0, 32, 7, 9)):
+        gram = gram_record.gram(6, gram_record.units(chosen))
+        require([int(gram[i, 0]) for i in range(64)] == [len(chosen)] + [0] * 63, "A e_0 = m e_0")
     witness = ((1, 10), 4)
     bracket = lanczos_bracket(witness[1], witness[0])
     require(bracket["rayleigh_floor"] == 4 * GRID - 1 and bracket["lanczos_ceiling"] == 4 * GRID + 1, "lambda = 4")
@@ -773,10 +852,14 @@ def self_test() -> None:
     q, fixed = block_q(5, word_letters, 2)
     require(q[1] == enumerated_q(5, word_letters, 1) and q[2] == enumerated_q(5, word_letters, 2), "block q_j")
     require(fixed == 4, "the fixed space at this support has dimension 4")
+    parts = [block_item((5, tuple(word_letters), d, 1))[1] for d in range(32)]
+    require(fixed_by_block(parts) == {"0": 2, "16": 2, "other": 0}, "mu splits between the blocks 0 and 2^(n-1)")
+    require(mixing_letters(5, word_letters) == 0 and mixing_letters(5, [(0, 3), (16, 16)]) == 1, "mixing letters")
     flipped = [(p, q2) for p, q2 in word_letters if (p, q2) != word_letters[-1]]
     require(block_q(5, flipped, 2)[0][2] != enumerated_q(5, word_letters, 2), "a dropped letter changes q_2")
     require(surmises()["poisson"] == 386294361, "2 ln 2 - 1")
     require(difference_rank((0, 1, 2, 3)) == 2 and difference_rank((5, 6, 9, 17)) == 3, "difference ranks")
+    require(difference_rank((5, 6, 9, 10)) == 2, "a dependent difference lowers the rank")
     print("self-test passed")
 
 

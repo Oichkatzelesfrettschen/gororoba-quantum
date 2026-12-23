@@ -94,3 +94,36 @@ def synthetic_levels(law: object) -> list[dict[str, object]]:
 def test_boundedness_rule_takes_each_branch() -> None:
     expect(record.lambda_summary(synthetic_levels(lambda n: -1.4 + 2.4 * np.log(n)))["branch"], "saturation rejected")
     expect(record.lambda_summary(synthetic_levels(lambda n: 6.0 - 19.0 / n))["branch"], "saturation supported")
+
+
+def left_multiplications(n: int) -> list[np.ndarray]:
+    table = gram_record.sign_table(n).astype(np.int64)
+    u = np.arange(1 << n)
+    out = []
+    for a in range(1 << n):
+        matrix = np.zeros((1 << n, 1 << n), dtype=np.int64)
+        matrix[a ^ u, u] = table[a, u]
+        out.append(matrix)
+    return out
+
+
+def test_left_multiplications_by_units_are_skew_and_the_top_unit_anticommutes() -> None:
+    for n in (3, 4, 5, 6):
+        units = left_multiplications(n)
+        top = units[1 << (n - 1)]
+        for p, matrix in enumerate(units):
+            expect(bool((matrix.T == (matrix if p == 0 else -matrix)).all()), True)
+            sign = 1 if p in (0, 1 << (n - 1)) else -1
+            expect(bool((top @ matrix == sign * (matrix @ top)).all()), True)
+
+
+def test_m_is_a_level_and_mu_splits_between_two_blocks() -> None:
+    for chosen in ((3, 9, 17, 30), (0, 5, 6, 12, 24)):
+        gram = gram_record.gram(5, gram_record.units(chosen))
+        expect([int(gram[i, 0]) for i in range(32)], [len(chosen)] + [0] * 31)
+    support = (14, 19, 20, 23, 25, 26, 29, 30)
+    word_letters = record.letters(5, support)
+    parts = [record.block_item((5, tuple(word_letters), d, 1))[1] for d in range(32)]
+    expect(record.fixed_by_block(parts), {"0": 2, "16": 2, "other": 0})
+    expect(record.mixing_letters(5, word_letters), 0)
+    expect(record.mixing_letters(5, [(0, 3), (16, 16), (16, 5)]), 2)
