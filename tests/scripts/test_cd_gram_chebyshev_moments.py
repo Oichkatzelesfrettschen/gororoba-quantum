@@ -99,7 +99,39 @@ def test_validate_rejects_mutated_records() -> None:
     def changed_support(r: dict) -> None:
         r["spectra"]["5"][0]["support"][1] = r["spectra"]["5"][0]["support"][0]
 
-    for mutate in (changed_degree, changed_verdict, changed_contraction, changed_control, changed_support):
+    def changed_ratio(r: dict) -> None:
+        r["truncation"]["cases"][0]["degrees"]["224"]["degree"] += 2
+
+    def changed_cut_ranks(r: dict) -> None:
+        r["spectra"]["6"][0]["cut_ranks"][2] = 1
+
+    def changed_peak(r: dict) -> None:
+        for entry in r["contraction"]["anticommuting"]:
+            entry["peak_states"] = 99
+
+    def changed_defect_count(r: dict) -> None:
+        r["defects"]["7"]["nonzero"] = 9999
+
+    def changed_index(r: dict) -> None:
+        r["truncation"]["cases"][3]["support"][0] ^= 1
+
+    def changed_reads(r: dict) -> None:
+        r["draw"]["values_read"] -= 1
+
+    mutations = (
+        changed_degree,
+        changed_verdict,
+        changed_contraction,
+        changed_control,
+        changed_support,
+        changed_ratio,
+        changed_cut_ranks,
+        changed_peak,
+        changed_defect_count,
+        changed_index,
+        changed_reads,
+    )
+    for mutate in mutations:
         mutant = copy.deepcopy(retained)
         mutate(mutant)
         try:
@@ -107,3 +139,14 @@ def test_validate_rejects_mutated_records() -> None:
         except RuntimeError:
             continue
         raise AssertionError(f"validate accepts {mutate.__name__}")
+
+
+def test_retained_entries_recompute() -> None:
+    """One spectrum entry and one truncation entry of the retained record, recomputed from their supports."""
+    path = ROOT / "docs/evidence/cd-gram-chebyshev-moments/result.json"
+    retained = json.loads(path.read_text(encoding="utf-8"))
+    for level in ("5", "6"):
+        for entry in retained["spectra"][level]:
+            expect(record.spectrum_item((int(level), tuple(entry["support"]))), entry)
+    case = retained["truncation"]["cases"][0]
+    expect(record.truncation_item((retained["truncation"]["level"], tuple(case["support"]))), case)

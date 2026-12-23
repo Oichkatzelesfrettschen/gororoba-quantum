@@ -64,7 +64,7 @@ SPECTRUM_LEVELS = (5, 6, 7)
 SPECTRUM_SUPPORTS = 6
 DEFECT_RANK_LEVELS = (3, 4, 5, 6)
 DEFECT_WALSH_LEVELS = (4, 5, 6, 7)
-DEFECT_NONZERO = {3: 0, 4: 42, 5: 294, 6: 1518}
+DEFECT_NONZERO = {3: 0, 4: 42, 5: 294, 6: 1518, 7: 6942}
 DEFECT_RANK = {3: 1, 4: 22, 5: 127, 6: 592}
 WALSH_MAX_SIZE = {4: 2, 5: 6, 6: 12, 7: 24}
 GROUP_LEVELS = (3, 4)
@@ -354,7 +354,11 @@ def largest_root_floor(poly: fmpz_poly, low: int, high: int) -> int:
 
 
 def truncation_degree(sums: list[int], k: int, scale: int, dim: int) -> dict[str, Any]:
-    """E = sum_j t_j p_j / (scale^j dim) for T_k, and the least J from which every partial sum is within TOLERANCE."""
+    """E = sum_j t_j p_j / (scale^j dim) for T_k, and the least J whose later partial sums all stay near E.
+
+    A partial sum counts as near when its distance from E is strictly below TOLERANCE. The moment is E in
+    millionths, rounded down (toward minus infinity).
+    """
     coefficients = chebyshev(k)
     common = scale**k
     terms = [coefficients[j] * sums[j] * scale ** (k - j) for j in range(k + 1)]
@@ -381,19 +385,26 @@ def truncation_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
     out: dict[str, Any] = {"support": list(support), "m": m, "largest_root_floor_16ths": floor, "degrees": {}}
     for k in TRUNCATION_DEGREES:
         entry = truncation_degree(sums, k, m * m, 1 << n)
-        # J m^2 / (k lambda) with lambda in (floor / 16, (floor + 1) / 16], in thousandths, rounded outward.
-        ratio_low = Fraction(entry["degree"] * m * m * BRACKET, k * (floor + 1))
-        ratio_high = Fraction(entry["degree"] * m * m * BRACKET, k * floor)
-        entry["ratio_thousandths"] = [int(ratio_low * 1000 // 1), -int(-ratio_high * 1000 // 1)]
+        entry["ratio_thousandths"] = ratio_bracket(entry["degree"], m, k, floor)
         out["degrees"][str(k)] = entry
     return out
+
+
+def ratio_bracket(degree: int, m: int, k: int, floor: int) -> list[int]:
+    """J m^2 / (k lambda) for lambda in (floor / 16, (floor + 1) / 16], in thousandths, rounded outward."""
+    low = Fraction(degree * m * m * BRACKET, k * (floor + 1))
+    high = Fraction(degree * m * m * BRACKET, k * floor)
+    return [int(low * 1000 // 1), -int(-high * 1000 // 1)]
 
 
 def word_sum(n: int, word_units: tuple[int, ...], offsets: tuple[int, ...], mutant: bool = False) -> tuple[int, int]:
     """The sum over u of the product over t of cd_sign(units[t], u xor offsets[t]), and the peak state count.
 
     The closed form f(a, b) = sum_i b_i d(a|i) d(b|i) d(a|i + b|i) + a_i d(b|i) + a_i b_i reads the bits from 0 up with
-    the state (d(a|i), d(b|i), d(a|i + b|i)) per factor. The mutant drops the term a_i d(b|i).
+    the state (d(a|i), d(b|i), d(a|i + b|i)) per factor. The mutant drops the term a_i d(b|i). d(a|i) is fixed by the
+    word, and the two other flags of a factor say whether u agrees below bit i with its offset or with its offset xor
+    its unit. A word with zero XOR has at most 2J such targets, the indices along its cycle, and u agrees below bit i
+    with one class of them or with none, so at most 2J + 1 states carry a value.
     """
     count = len(word_units)
     states: dict[tuple[int, ...], int] = {(0,) * (3 * count): 1}
@@ -511,7 +522,8 @@ def sources() -> dict[str, str]:
     return {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in SOURCES}
 
 
-def build_result() -> dict[str, Any]:
+def drawn_items() -> dict[str, Any]:
+    """The supports of G3, G6 and G7 in the order predictions.md states, with the count of values read and skipped."""
     cursor = Cursor(draw_values())
     spectrum_items = [(n, cursor.support(n, 2 * n)) for n in SPECTRUM_LEVELS for _ in range(SPECTRUM_SUPPORTS)]
     truncation_items = [
@@ -521,7 +533,21 @@ def build_result() -> dict[str, Any]:
     ]
     dense_items = [(n, cursor.support(n, m), power) for n, m, power in DENSE_CASES]
     pair_items = [(n, cursor.support(n, 2)) for n in LARGE_LEVELS for _ in range(PAIRS_PER_LEVEL)]
-    used, skipped = cursor.position, cursor.skipped
+    return {
+        "spectra": spectrum_items,
+        "truncation": truncation_items,
+        "dense": dense_items,
+        "pairs": pair_items,
+        "values_read": cursor.position,
+        "repeats_skipped": cursor.skipped,
+    }
+
+
+def build_result() -> dict[str, Any]:
+    drawn = drawn_items()
+    spectrum_items, truncation_items = drawn["spectra"], drawn["truncation"]
+    dense_items, pair_items = drawn["dense"], drawn["pairs"]
+    used, skipped = drawn["values_read"], drawn["repeats_skipped"]
     scalar = parallel.ordered_map(scalar_item, list(SCALAR_LEVELS), 1)
     witnesses = parallel.ordered_map(witness_item, list(WITNESSES), 1)
     spectra = parallel.ordered_map(spectrum_item, spectrum_items, 1)
@@ -582,9 +608,7 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
         and not result["scalar_support"]["control_e1_e10_scalar"],
         "G2": all(w["root"] and w["bounds_roots"] and w["smaller_fails"] for w in result["norm_witnesses"].values()),
         "G3": all(s["fourth_power"] for level in spectra.values() for s in level)
-        and all(
-            s["squarefree"] and s["degree"] == 1 << (n - 2) and s["cut_rule"] for n in (6, 7) for s in spectra[str(n)]
-        ),
+        and all(s["squarefree"] and s["cut_rule"] for n in (6, 7) for s in spectra[str(n)]),
         "G4": all(defects[str(n)]["nonzero"] == DEFECT_NONZERO[n] for n in DEFECT_RANK_LEVELS)
         and all(defects[str(n)]["span_rank"] == DEFECT_RANK[n] for n in DEFECT_RANK_LEVELS)
         and all(
@@ -610,7 +634,11 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
 
 
 def validate(result: dict[str, Any]) -> None:
-    """Structure, accounting of the draw, the controls, and agreement of the verdicts with the entries."""
+    """Structure, the supports against the draw, derived fields, proved bounds, controls and verdicts.
+
+    A flag or count that only the computation decides (a squarefree mark, a degree, a moment) is guarded by --check,
+    which recomputes the record and compares bytes.
+    """
     require(result["schema"] == "cd-gram-chebyshev-moments-v1", "schema")
     require(result["sources"] == sources(), "source digests")
     draw = result["draw"]
@@ -640,6 +668,45 @@ def validate(result: dict[str, Any]) -> None:
     require(len(result["contraction"]["pairs"]) == len(LARGE_LEVELS) * PAIRS_PER_LEVEL, "three pairs per large level")
     require(not result["scalar_support"]["control_e1_e10_scalar"], "the control operand e_1 + e_10 is not scalar")
     require(all(d["mutant_differs"] for d in dense), "the mutant contraction differs from every dense trace")
+    drawn = drawn_items()
+    require(
+        draw["values_read"] == drawn["values_read"] and draw["repeats_skipped"] == drawn["repeats_skipped"],
+        "the counts of values read and repeats skipped follow from the draw",
+    )
+    recorded_spectra = [(n, tuple(s["support"])) for n in SPECTRUM_LEVELS for s in result["spectra"][str(n)]]
+    require(recorded_spectra == drawn["spectra"], "the spectrum supports are the drawn ones")
+    require(
+        [(TRUNCATION_LEVEL, tuple(c["support"])) for c in cases] == drawn["truncation"],
+        "the truncation supports are the drawn ones",
+    )
+    require(
+        [(d["n"], tuple(d["support"]), d["power"]) for d in dense] == drawn["dense"],
+        "the dense comparison supports are the drawn ones",
+    )
+    require(
+        [(p["n"], tuple(p["pair"])) for p in result["contraction"]["pairs"]] == drawn["pairs"],
+        "the pairs are the drawn ones",
+    )
+    for n in SPECTRUM_LEVELS:
+        rule = [min(4**t, 4 ** (n - t) // 2) for t in range(1, n)]
+        for s in result["spectra"][str(n)]:
+            require(s["cut_rule"] == (s["cut_ranks"] == rule), "the cut-rule mark follows from the cut ranks")
+            require(not s["fourth_power"] or s["degree"] == 1 << (n - 2), "a fourth root has degree 2^(n-2)")
+    for c in cases:
+        for k, e in c["degrees"].items():
+            bracket = ratio_bracket(e["degree"], c["m"], int(k), c["largest_root_floor_16ths"])
+            require(e["ratio_thousandths"] == bracket, "the ratio bracket follows from the degree and the root floor")
+    require(result["defects"]["7"]["nonzero"] == DEFECT_NONZERO[7], "the count of nonzero defect operators at n = 7")
+    contraction_part = result["contraction"]
+    require(
+        all(
+            e["peak_states"] <= 2 * e["power"] + 1
+            for kind in ("dense", "anticommuting")
+            for e in contraction_part[kind]
+        )
+        and all(p["peak_states"] <= 5 for p in contraction_part["pairs"]),
+        "a word of 2J factors has at most 2J + 1 joint states",
+    )
     require(result["verdicts"] == verdicts(result), "the verdicts follow from the entries")
 
 

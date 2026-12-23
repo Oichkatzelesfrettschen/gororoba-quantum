@@ -41,7 +41,7 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
 3. **Fourfold spectra and cut ranks (G3, fails as stated).** The characteristic polynomial of A is a fourth power s^4
    on all eighteen drawn supports of size 2n. s is squarefree of degree 2^(n-2) on all six supports at n = 7, on
    4 of six at n = 6 and on 5 of six at n = 5. The rank of A^2 across the cut after t bits is
-   min(4^t, 4^(n-t) / 2) on every support at n = 5 and 7 and on five of six at n = 6; the sixth has ranks
+   min(4^t, 4^(n-t) / 2) on every support at n = 5 and 7 and on five of six at n = 6; the remaining one has ranks
    4, 16, 26, 8, 2. The prediction named all six supports at n = 6, so a support of 2n units is not always generic
    at that level.
 4. **Defect operators (G4, holds).** S_ij = L_i^T L_j + L_j^T L_i is nonzero for 0, 42, 294, 1518 and 6942 pairs of
@@ -66,15 +66,19 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    | 112 | 5846/16 | 18 | 2.758 | 70 | 2.681 |
    | 112 | 5750/16 | 18 | 2.804 | 68 | 2.648 |
 
-   lambda / m lies between 3.2 and 4.3 on the eight supports, and the ratio between 2.49 and 2.81 (lower ends of the
-   exact brackets shown). At m = 112 and k = 224 a polynomial of degree 18 replaces one of degree 224.
+   lambda / m lies between 3.2 and 4.4 on the eight supports, and the ratio between 2.49 and 2.81 (the table shows the
+   lower end of each exact bracket, 2.49 to 2.80). J moves in steps of 2, so at J = 18 one step changes the ratio by a
+   ninth. lambda is bracketed by exact bisection on coefficient signs, which replaces the arb enclosure that
+   predictions.md named. At m = 112 and k = 224 a polynomial of degree 18 replaces one of degree 224.
 7. **Word contraction (G7, holds).** tr A^J is a sum over the words of 2J support indices with zero XOR; for each
    word the sum over the 2^n basis vectors is a product of n transfer steps, by the closed form of the sign
    ([sign parity](../cd-block-sign-parity/README.md#the-twist-in-closed-form)). The contraction equals the dense trace
    on six drawn cases at n = 8 and 10 with (m, J) = (4, 2), (4, 3), (6, 2); it gives 4^J 2^n on
    {0, 1, 2^(n-2), 2^(n-1)} for J = 1, 2, 3 at n = 16, 24, 32; and on nine drawn pairs at n = 16, 24, 32 it gives
-   tr A^2 = 4 2^n + 8 N with N the closed form of the aligned-pair count. The joint state of a word never exceeds
-   2J + 1 values (3, 5, 7 for J = 1, 2, 3) at any n, so a word costs time linear in n. Control: with the term
+   tr A^2 = 4 2^n + 8 N with N the closed form of the aligned-pair count. The joint state of a word holds
+   at most 2J + 1 values at every n: the flags of a factor record whether u agrees, below the current bit, with one of
+   the 2J indices along the cycle of the word, and u agrees with one class of them or with none. The record reads 3, 5
+   and 7 for J = 1, 2, 3 and 5 on the pairs. A word therefore costs time linear in n at fixed J. Control: with the term
    a_i d(b|i) of the sign removed, the contraction differs from every dense trace.
 
    The two-term identity and the closed form are theorems of gororoba-math at
@@ -91,11 +95,13 @@ supports, and compute the J power sums by contraction, m^(2J) words of cost line
 lambda >= m and J is at least of order k / m; on the drawn supports lambda / m stays near 4 as m grows eightfold. The
 route is subexponential in n when J log m = o(n), that is when k lambda log m / m^2 = o(n). A claim that no
 subexponential classical algorithm is known for these moments therefore needs the condition
-k lambda log m / m^2 = Omega(n) beside k polynomial in n and a support whose defect operators span a subgroup of rank
-of order n. **Evidence class:** hypothesis. What the record measures is the ratio of statement 6 at one level and
+k lambda log m / m^2 = Omega(n) beside k polynomial in n; the outside analysis adds a rank condition on the support's
+defect operators, which this record does not test. **Evidence class:** hypothesis. What the record measures is the ratio of statement 6 at one level and
 eight supports, and the word cost of statement 7 at J <= 3 and m <= 6; the contraction at the J that statement 6
 demands was not run, since m^(2J) exceeds a dense diagonalization at every size tested (m = 14 and J = 136 at n = 8).
-The route gains only where n is too large for dense algebra and m is large against k. A moment rescaled by a bound on
+The word count is 10^73.8 at m = 112, J = 18 and 10^311.7 at m = 14, J = 136, so the route gains only above n of
+about 2J log2 m (245 and 1,036 bits there), where m is large against k. It gains nothing on structured supports: the
+witnesses of statement 2 have lambda / m = 2^(n-3), which reaches lambda = m^2 at n = 7 and J of order k. A moment rescaled by a bound on
 lambda in place of m^2 has argument of order 1 and is outside this reading.
 
 ## What the record does not decide
