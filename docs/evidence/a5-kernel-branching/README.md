@@ -173,7 +173,8 @@ coordinates vanish.
   and K9 confirmed the mechanism; statements 6 and 9 replace that inference.
 - K10 to K15 held as written. K14 was written after an exploratory tally of its box, whose counts it quotes as no test
   of itself, and K15 after a reviewer's derivation and before any run ([predictions-revision.md](predictions-revision.md),
-  fifth and sixth revisions). Both came from the review of this extension.
+  fifth and sixth revisions). Both came from the review of this extension
+  ([record](../../archive/reviews/a5-doubling-unit-every-level/README.md)).
 
 ## What the record does not show
 
