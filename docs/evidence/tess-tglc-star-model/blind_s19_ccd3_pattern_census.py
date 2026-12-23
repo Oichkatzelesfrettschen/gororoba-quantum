@@ -233,6 +233,14 @@ def exact_summary(store, world) -> dict[str, dict[str, Any]]:
     return out
 
 
+def sorted_member(sorted_keys, keys) -> np.ndarray:
+    """Membership of keys in an ascending (memory-mapped) key array by binary search, without loading it."""
+    if not len(sorted_keys):
+        return np.zeros(len(keys), bool)
+    idx = np.minimum(np.searchsorted(sorted_keys, keys), len(sorted_keys) - 1)
+    return np.asarray(sorted_keys[idx] == keys)
+
+
 def new_store(keys) -> dict[str, dict[str, list[np.ndarray]]]:
     """Per strip key the hash, both-sector flag and weight lists that strip_patterns appends to."""
     return {k: {"h1": [], "h2": [], "b": [], "w": []} for k in keys}
@@ -333,7 +341,7 @@ def main(argv=None):
                 inside = lat.inside(n[member])
                 keys = lat.encode(n[member][inside])
                 info["sampled_outside_family_box"] = int((~inside).sum())
-                info["sampled_in_family_keys"] = int(np.isin(keys, np.asarray(fam[0]["keys"])).sum())
+                info["sampled_in_family_keys"] = int(sorted_member(fam[0]["keys"], keys).sum())
                 info["family_members"] = int(len(fam[0]["keys"]))
         members_sampled += int(member.sum())
         slabs.append(info)

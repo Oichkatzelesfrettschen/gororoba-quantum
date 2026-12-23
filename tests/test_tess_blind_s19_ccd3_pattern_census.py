@@ -70,6 +70,12 @@ class ClassMomentsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pc.class_moments(classes, weights)
 
+    def test_sorted_member_matches_isin(self):
+        sorted_keys = np.array([2, 5, 9, 40, 41])
+        keys = np.array([0, 2, 6, 41, 99, 9])
+        np.testing.assert_array_equal(pc.sorted_member(sorted_keys, keys), np.isin(keys, sorted_keys))
+        self.assertFalse(pc.sorted_member(np.zeros(0, np.int64), keys).any())
+
     def test_speedup_bound_is_the_jensen_bound_of_the_class_mix(self):
         k_star = 90.0
         sizes = np.array([1, 1, 5, 400, 3000])
