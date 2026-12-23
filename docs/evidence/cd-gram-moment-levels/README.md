@@ -32,10 +32,11 @@ uniformity (exploratory, p = 0.50 and 0.74 for the high and low bytes).
 
 ## Changes after the first output
 
-Review changed how four verdict conditions are evaluated after the first run had been read, each toward the text of the
-predictions: the calibration at n <= 9 requires the exact bracket (it had allowed one grid step on each side), L3c drops
-a band at k = 224 that the predictions do not name, L3d uses the exact upper end of lambda in place of the midpoint, and
-the upper bounds of L4b and L4c read a ceiling in place of a floor. The recomputed record keeps every earlier value and
+Review changed how three verdict conditions are evaluated after the first run had been read, each toward the text of
+the predictions: L3c drops a band at k = 224 that the predictions do not name, L3d uses the exact upper end of lambda in
+place of the midpoint, and the upper bounds of L4b and L4c read a ceiling in place of a floor. The calibration keeps its
+rule: a float value inside the exact bracket [F, F + 1] / 1024 rounds, after the outward offset, to a lower end F or
+F - 1 and an upper end F + 1 or F + 2, and F + 2 is reached when lambda lies on the grid. The recomputed record keeps every earlier value and
 all four verdicts, and adds derived fields.
 
 ## Statements
@@ -88,8 +89,9 @@ all four verdicts, and adds derived fields.
    support, 0.002 to 0.036 below the saddle-point constant rho*(s0) / s0 (2.437 to 2.717), which tends to e as
    s0 = lambda / m^2 falls. The normalization ratio J ln(M_1 / lambda) / ln N_J lies in 0.983 to 1.129 at k = 112,
    0.993 to 1.045 at k = 448 and 0.997 to 1.005 at k = 3584 (lambda at its bracket midpoint, which moves the ratio by
-   less than 1e-5): N_J = (M_1 / lambda)^J up to a factor whose logarithm is
-   small against J, because the truncation stops where |t_J| s0^J reaches the tolerance. ln N_J / (k lambda / m^2) is at
+   less than 1e-5): N_J = (M_1 / lambda)^J F with |ln F| at most 10.7 on every cell,
+   so ln F / J falls from 0.45 at k = 112 (n = 7, m = 112, J = 6) to 0.02 at k = 3584; the truncation stops where
+   |t_J| s0^J reaches the tolerance. ln N_J / (k lambda / m^2) is at
    least 2.80 (L3d compares ln N_J with the exact upper end of lambda), and M_1 / lambda lies between 0.22 m and 0.45 m.
 4. **Second moment of the path sampler (L4, fails in two parts).** At n = 8, two supports each of m = 14 and 28, the
    exact block route gives:
@@ -111,17 +113,24 @@ all four verdicts, and adds derived fields.
    d = 0 and the block d = 2^(n-1) of the top unit t = e_(2^(n-1)) (`fixed_by_block`). Each letter L_p^T L_q maps e_u
    to plus or minus e_(u xor p xor q), so a diagonal matrix D that is constant on the cosets of the span H of the
    differences commutes with every letter; these D fill 2^(n - rho) dimensions of the block d = 0 (proved). The left
-   multiplication L_t commutes with L_0 and L_t and anticommutes with every other L_p (exhaustive at n = 3 to 7,
-   computed), so it commutes with each letter whose two indices lie on the same side of {0, 2^(n-1)}; no letter of the
-   four supports mixes the sides (`letters_mixing_identity_and_top`), so every L_t D is fixed too and lies in the block
-   d = 2^(n-1). Together mu >= 2^(1 + n - rho). Equality on the fourteen supports is computed; its proof is open.
+   multiplication L_t commutes with L_0 and L_t and anticommutes with every other L_p: with (a, b)(c, d) =
+   (ac - conj(d) b, da + b conj(c)) and t = (0, 1), L_t (c, d) = (-conj(d), conj(c)), and the two orders of L_t L_p
+   differ by a sign for p in the lower half and for p = t + e alike (proved from the doubling rule, which matches
+   `cd_sign` at n = 1 to 8; exhaustive at n = 3 to 7, computed). So L_t commutes with each letter whose two indices
+   lie on the same side of {0, 2^(n-1)}. A pair across the sides has zero defect, since L_p^T = -L_p for p > 0 gives
+   L_0^T L_q + L_q^T L_0 = 0 and L_t^T L_q + L_q^T L_t = -(L_t L_q + L_q L_t) = 0, so no letter mixes the sides
+   (`letters_mixing_identity_and_top` is 0 on all four supports). Every L_t D is then fixed and lies in the block
+   d = 2^(n-1), and mu >= 2^(1 + n - rho) on every support (proved). Equality holds on the fourteen supports
+   (computed) and fails in general: at n = 2 the support {1} gives mu = 16 against 8, and at n = 4 the support
+   {1, 10} gives 64 against 16, with fixed vectors in other blocks (computed).
 
 ## Consequence
 
 Statements 1 and 3 move the frontier of the word-contraction route. With m = 2n and lambda / m = g(n), the argument
 x = k lambda / m^2 is k g(n) / (2n), and J is about 2.7 x. The route costs m^(2J) n, which is subexponential when
-J log m = o(n), that is when k = o(n^2 / (g(n) log n)). On the tested levels g follows a + b ln n, so k of order
-n^2 / log^2 n or more is the regime where that route fails; a polynomial k of lower degree leaves it subexponential.
+J log m = o(n), that is when k = o(n^2 / (g(n) log n)). If g keeps the form a + b ln n above n = 20 and J
+stays near 2.7 x above n = 9, both untested, k of order n^2 / log^2 n or more is the regime where that route fails, and
+a polynomial k of lower degree leaves it subexponential.
 Statement 4 sets the cost of the path sampler: its second moment is mu N_J^2 4^(-n) up to the factor of the table, so
 it needs about mu N_J^2 4^(-n) / eps^2 samples for additive error eps, exponential in n only when ln N_J exceeds
 n ln 2, and ln N_J is at least 2.8 x on the measured supports. Neither route is a lower bound on any classical
@@ -130,7 +139,7 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
 ## What the record does not decide
 
 - Whether lambda / m is bounded above n = 20, and the law of g(n) between ln n and a slow power.
-- The cause of the gap-ratio offset against the exploratory sample, and the mechanism of mu at full rank.
+- The cause of the gap-ratio offset against the exploratory sample, and which supports give mu = 2^(1 + n - rho).
 - The second moment above n = 8 and for x much below n, where the identity-reducing words carry the mass.
 - Any hardness statement for the one-clean-qubit model.
 
@@ -141,5 +150,5 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
 "$PYTHON" -B -W error scripts/cd_gram_moment_levels.py --self-test
 ```
 
-`--out` took 567 s with six workers (3,360 CPU seconds, 1 GB peak memory per process), and `--check` reproduced the
-bytes in 762 s with four workers and one BLAS thread per worker (2,410 CPU seconds).
+`--out` took 567 to 1,096 s with six workers over three runs (3,360 to 3,880 CPU seconds, 1 GB peak memory per
+process), and `--check` reproduced the bytes in 741 to 762 s with four workers and one BLAS thread per worker.

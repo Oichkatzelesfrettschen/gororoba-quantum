@@ -584,7 +584,7 @@ def fixed_by_block(dims: list[int]) -> dict[str, int]:
 
 
 def mixing_letters(n: int, word_letters: list[list[int]] | list[tuple[int, int]]) -> int:
-    """Letters L_p^T L_q with exactly one of p, q in {0, 2^(n-1)}; L_(2^(n-1)) commutes with every other letter."""
+    """Letters L_p^T L_q with exactly one of p, q in {0, 2^(n-1)}; L_(2^(n-1)) commutes with each of the others."""
     pair = {0, 1 << (n - 1)}
     return sum((p in pair) != (q in pair) for p, q in word_letters)
 
@@ -678,8 +678,11 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
     lam = result["lambda"]
     s = lam["summary"]
     mean = {int(n): v for n, v in s["mean_micro"].items()}
+    # A float value inside the exact bracket [F, F + 1] / GRID rounds, after the outward offset, to a lower end F or
+    # F - 1 and an upper end F + 1 or F + 2; F + 2 is reached when lambda sits on the grid (the self-test witness).
     calibration = all(
-        e["rayleigh_floor"] == e["exact_floor"] and e["lanczos_ceiling"] == e["exact_floor"] + 1
+        e["rayleigh_floor"] in (e["exact_floor"] - 1, e["exact_floor"])
+        and e["lanczos_ceiling"] in (e["exact_floor"] + 1, e["exact_floor"] + 2)
         for e in lam["supports"]
         if "exact_floor" in e
     )
@@ -775,7 +778,7 @@ def validate(result: dict[str, Any]) -> None:
             require(abs(e["norm_ratio_micro"] - micro(recomputed)) <= 1, "the normalization ratio follows from ln N_J")
     require(result["truncation_summary"] == truncation_summary(result["truncation"]), "L3 summary follows")
     for e in result["gap"]["supports"]:
-        require(2 * e["n"] in e["integer_levels"], "m is a level: A e_0 = m e_0")
+        require(2 * e["n"] in e["integer_levels"], "m is a level of every support")
     require([c["m"] for c in result["moment"]] == list(MOMENT_SIZES), "L4 sizes")
     for c in result["moment"]:
         require(sum(c["fixed_by_block"].values()) == c["fixed_dimension"], "the blocks add up to mu")

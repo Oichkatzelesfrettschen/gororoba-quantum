@@ -45,6 +45,7 @@ def test_brackets_on_known_roots() -> None:
     entry = record.lambda_item((5, (3, 12, 20, 27)))
     expect(entry["exact_floor"], 8 * record.GRID - 1)
     expect(entry["rayleigh_floor"] in (entry["exact_floor"] - 1, entry["exact_floor"]), True)
+    expect(entry["lanczos_ceiling"], entry["exact_floor"] + 2)
 
 
 def test_gap_ratio_and_its_skip() -> None:
@@ -127,3 +128,12 @@ def test_m_is_a_level_and_mu_splits_between_two_blocks() -> None:
     expect(record.fixed_by_block(parts), {"0": 2, "16": 2, "other": 0})
     expect(record.mixing_letters(5, word_letters), 0)
     expect(record.mixing_letters(5, [(0, 3), (16, 16), (16, 5)]), 2)
+
+
+def test_the_two_families_need_not_exhaust_the_fixed_space() -> None:
+    for n, support, mu in ((2, (1,), 16), (4, (1, 10), 64)):
+        word_letters = record.letters(n, support)
+        parts = [record.block_item((n, tuple(word_letters), d, 1))[1] for d in range(1 << n)]
+        expect(sum(parts), mu)
+        rank = record.difference_rank(support) if len(support) > 1 else 0
+        expect(sum(parts) > 2 ** (1 + n - rank), True)
