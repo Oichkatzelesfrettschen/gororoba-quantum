@@ -704,17 +704,15 @@ def self_test() -> list[str]:
     conjugated = arc_item(("b", True))
     require(conjugated["block_complex_rank"] == 3, f"sesquilinear block rank {conjugated['block_complex_rank']}")
     passed.append("the sesquilinear block K^H C_1 K on arc b has complex rank 3, odd, which no complex skew form has")
-    a0, a1, a2 = zeros(4, 4), zeros(4, 4), zeros(4, 4)
+    a0, a2 = zeros(4, 4), zeros(4, 4)
     a0[0][1], a0[1][0], a2[2][3], a2[3][2] = Fraction(1), Fraction(-1), Fraction(1), Fraction(-1)
     k = nullspace(a0)
-    linear = mul(transpose(k), mul(a1, zeros(4, columns(k))))
-    quadratic = mul(transpose(k), mul(a2, k))
-    at_one = [[a0[i][j] + a1[i][j] + a2[i][j] for j in range(4)] for i in range(4)]
-    require(columns(k) == 2 and rank(linear) == 0 and rank(quadratic) == 2, "quadratic-term control")
-    require(rank(at_one) == 4, "diag(J, J) is invertible, so the generic nullity of diag(J, s^2 J) is 0")
+    at_one = [[a0[i][j] + a2[i][j] for j in range(4)] for i in range(4)]
+    require(columns(k) == 2 and rank(at_one) == 4, "diag(J, s^2 J): ker A_0 of dimension 2, generic nullity 0")
+    require(rank(mul(transpose(k), mul(a2, k))) == 2, "K^T A_2 K decides the order-2 condition")
     passed.append(
-        "on diag(J, s^2 J) the linear-pencil form K^T A_1 X vanishes on the 2-dimensional ker A_0,"
-        " while the limit is 0; the term K^T A_2 K has rank 2 and decides it"
+        "diag(J, s^2 J) has A_1 = 0 and limit 0 inside the 2-dimensional ker A_0, so the linear-pencil forms"
+        " do not decide a polynomial matrix; K^T A_2 K has rank 2"
     )
     flip = arc_item((ARC_CONTROL, False))
     require(flip["generic_nullity"] == 3, "b-flip leaves the W8 germ")

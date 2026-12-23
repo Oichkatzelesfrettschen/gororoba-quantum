@@ -1,7 +1,7 @@
 # Kernel-limit tree at A_5: limits of ker L order by order on the kernel
 
 [result.json](result.json) is the output of [`scripts/a5_kernel_limit_tree.py`](../../../scripts/a5_kernel_limit_tree.py)
-`--out`; `--check` recomputes it and compares bytes, and `--self-test` runs six controls in normal and `-O` modes.
+`--out`; `--check` recomputes it and compares bytes, and `--self-test` runs seven controls in normal and `-O` modes.
 [predictions.md](predictions.md) states E1 to E7 and entered git in a commit of its own (577cb44a0) before the
 producer. Ledger rows A5-781 to A5-785 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the
 statements.
@@ -23,9 +23,10 @@ Schrieffer-Wolff), without approaching s = 0:
 - **Second order.** Where C1_w = 0, every kernel vector extends to order 1, with X_w the solution of
   L_(y_0) X_w = -L_w K in the complement of K; the condition at order 2 is C2_w a = 0 with C2_w = K^T L_w X_w. The
   producer computes X_w = -L_(y_0)^T (L_(y_0) L_(y_0)^T + K K^T)^(-1) L_w K and checks L_(y_0) X_w = -L_w K exactly.
-  For a polynomial matrix A(s) = A_0 + s A_1 + s^2 A_2 + ... the order-2 form gains a term,
-  C2 = K^T (A_1 X + A_2 K) with A_0 X = -A_1 K; on a line A_2 = 0, and on diag(J, s^2 J), J = [[0, 1], [-1, 0]],
-  the term K^T A_2 K alone decides the limit (self-test control).
+  Both forms hold for a linear pencil, as on every line here. A quadratic coefficient A_2 adds K^T A_2 K at order 2,
+  so they do not decide a polynomial matrix: diag(J, s^2 J), J = [[0, 1], [-1, 0]], has A_1 = 0 and limit 0 inside
+  the 2-dimensional ker A_0 (self-test control). The arcs of E7 are polynomial, and the record reads their limits from
+  the certificate, not from these forms.
 
 The tree is the sequence of these orders: a direction leaves it at the first order whose form has the generic
 corank.
@@ -101,7 +102,9 @@ y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma
 4. A flipped affine coefficient breaks the unrolled form.
 5. The sesquilinear block K^H C_1 K on arc b has complex rank 3, odd, which no complex skew form has; the left kernel
    of a complex skew matrix is K^T.
-6. Arc b-flip, which leaves the W8 germ, has nullity 3 at r = 3/7, so its generic nullity is at most 3, not 5.
+6. On diag(J, s^2 J) the 2-dimensional ker A_0 meets A_1 = 0, while diag(J, J) has rank 4, so the limit is 0; the
+   term K^T A_2 K has rank 2. The forms of a linear pencil do not decide a polynomial matrix.
+7. Arc b-flip, which leaves the W8 germ, has nullity 3 at r = 3/7, so its generic nullity is at most 3, not 5.
 
 ## Relation to retained records
 

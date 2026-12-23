@@ -40,7 +40,7 @@ Pass 1 fixes are in 8a6f1a132 and pass 2 fixes in ba9e89a20; the Advisor fixes a
 | Savant 2: the mutant count 2^(2n-1) was stated "at each n" | Fixed in 8a6f1a132: n = 1 to 10 in the README and A5-783 |
 | Savant 4: A5-785's "odd complex rank 3" was not computed by the record | Fixed in 8a6f1a132: the self-test requires rank 3 |
 | Savant 5: sentences without a require: C_20 n C_30 (from A5-741), the left kernel K^T, "takes seconds", the per-level indicators | Fixed in 8a6f1a132: attributed to A5-741; `validate` requires K^T C(z_0) = 0 and skew coefficients; the timing is a measurement (7.3 s with two workers on the final head, inside the gate's 10 s); `sign_item` requires the per-level count |
-| Savant 7: six controls | Boundary: a confirmation, not a defect; `self_test` appends six, as the README says; no change |
+| Savant 7: six controls | Boundary: a confirmation, not a defect; `self_test` appended six, as the README said; no change (seven after the Codex fix) |
 | Savant 7: `frame()` recomputed for each of the 930 directions | Fixed in 8a6f1a132: cached |
 | agy novelty, Savant novelty: E3 reduces to statements 4, 5 and 8, and E4 and E5 extend statement 15 of the nullity-transitions record | Fixed in 8a6f1a132: section "Relation to retained records" |
 | agy conjecture 1: the 4 constant whole-kernel directions are the cancelling pairs outside the 20 units | Fixed in 8a6f1a132: computed and required (it holds; e_1 + e_10 is y_0 itself) |
@@ -62,4 +62,4 @@ Pass 1 fixes are in 8a6f1a132 and pass 2 fixes in ba9e89a20; the Advisor fixes a
 | Advisor 6: the ledger ids against main and other branches | Fixed: main ends at A5-772, and no other remote branch holds A5-781 to A5-785 |
 | Advisor, not blocking: the pencil-span test and the iso arc cost seconds | Boundary: named open in "Scope and limits"; left for the follow-up row of the tree at the remaining incidences |
 | agy delta 1: the record attributed every Advisor fix to one commit | Fixed in the commit that adds this row: fa5dff9e2 and 4f1364cc0 named |
-| Codex P1: A5-785 stated the second-order form K^T A_1 X for every polynomial matrix, and on diag(J, s^2 J) it vanishes while the limit is 0 | Fixed in 8eaccc1c1: A5-785 and the README state K^T (A_1 X + A_2 K), with A_2 = 0 on the record's lines, and a self-test control runs the counterexample |
+| Codex P1: A5-785 stated the second-order form K^T A_1 X for every polynomial matrix, and on diag(J, s^2 J) it vanishes while the limit is 0 | Fixed: A5-785 and the README restrict the order-by-order forms to linear pencils, as on every line of the record, and name the quadratic term K^T A_2 K; a self-test control runs the counterexample. An Advisor read of the first fix (8eaccc1c1) found it widened the row to a form the producer never computes, with a check that could not fail, so the narrowing replaced it |
