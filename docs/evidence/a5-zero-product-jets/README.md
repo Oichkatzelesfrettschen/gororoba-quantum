@@ -249,8 +249,9 @@ with no prediction written first.
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --check
 
 Measured: 45 s wall on 32 workers (16 cores), 31 MB maximum resident set, Python 3.14.9 with the standard library only.
-Gate `core-a5-zero-product-jets` replays the record (451 s wall and 1,282 s of CPU on six workers of the build
-host) and `core-a5-zero-product-jets-self-test` runs the controls (14 s).
+Gate `core-a5-zero-product-jets` replays the record: 451 s wall through the gate runner on six workers of the
+build host, and 305 s wall with 1,287 s of CPU in a direct run there. Gate `core-a5-zero-product-jets-self-test`
+runs the controls (14 s).
 
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --self-test
     "$PYTHON" -B -W error docs/evidence/a5-zero-product-jets/vb_sheet_rank.py --check
