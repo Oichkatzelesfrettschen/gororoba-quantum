@@ -1,0 +1,120 @@
+// TorchTracker in two passes: the universal-variable Kepler solution at the interpolation nodes (one thread a member and
+// node), then the cubic Lagrange interpolation to the bins, the TESS offset and the TAN plus SIP map (one thread a member
+// and bin). Admission mode reduces each member's largest pixel distance from the reference track instead of writing it.
+#include <cuda_runtime.h>
+#define MAXT 32
+struct Geo { double t[3], e[3], n[3], cdi[4], off[2], gm; int nt, iters; int ti[MAXT], tj[MAXT]; double ta[MAXT], tb[MAXT]; };
+__constant__ Geo cg;
+
+__device__ void stumpff(double z, double* c, double* s)
+{
+    double cc = 0.0, ss = 0.0, tc = 0.5, ts = 1.0 / 6.0;
+    for (int k = 0; k < 8; ++k) {
+        cc += tc; ss += ts;
+        tc = -tc * z / ((2 * k + 3) * (2 * k + 4));
+        ts = -ts * z / ((2 * k + 4) * (2 * k + 5));
+    }
+    *c = cc; *s = ss;
+}
+
+extern "C" __global__ void kepler_nodes(const double* __restrict__ r0, const double* __restrict__ v0, int M,
+    const double* __restrict__ dt, int nn, double* __restrict__ body, int* __restrict__ bad)
+{
+    long long k = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= (long long)M * nn) return;
+    int m = (int)(k / nn), j = (int)(k % nn);
+    double rx = r0[3 * m], ry = r0[3 * m + 1], rz = r0[3 * m + 2];
+    double vx = v0[3 * m], vy = v0[3 * m + 1], vz = v0[3 * m + 2];
+    double sm = sqrt(cg.gm);
+    double r0n = sqrt(rx * rx + ry * ry + rz * rz);
+    double alpha = 2.0 / r0n - (vx * vx + vy * vy + vz * vz) / cg.gm;
+    double sigma = (rx * vx + ry * vy + rz * vz) / sm;
+    double target = sm * dt[j];
+    double chi = target / r0n, z, c, s, f;
+    for (int it = 0; it < 6; ++it) {
+        z = alpha * chi * chi;
+        stumpff(z, &c, &s);
+        f = sigma * chi * chi * c + (1.0 - alpha * r0n) * chi * chi * chi * s + r0n * chi - target;
+        double slope = sigma * chi * (1.0 - z * s) + (1.0 - alpha * r0n) * chi * chi * c + r0n;
+        chi = chi - f / slope;
+    }
+    z = alpha * chi * chi;
+    stumpff(z, &c, &s);
+    f = sigma * chi * chi * c + (1.0 - alpha * r0n) * chi * chi * chi * s + r0n * chi - target;
+    if (fabs(z) > 4.0 || fabs(f) > 1e-9) atomicOr(bad, 1);
+    double a = 1.0 - chi * chi * c / r0n, b = dt[j] - chi * chi * chi * s / sm;
+    body[3 * k] = a * rx + b * vx;
+    body[3 * k + 1] = a * ry + b * vy;
+    body[3 * k + 2] = a * rz + b * vz;
+}
+
+__device__ void to_pixel(double px, double py, double pz, double* x, double* y)
+{
+    double pt = px * cg.t[0] + py * cg.t[1] + pz * cg.t[2];
+    const double deg = 57.29577951308232;
+    double xi = (px * cg.e[0] + py * cg.e[1] + pz * cg.e[2]) / pt * deg;
+    double eta = (px * cg.n[0] + py * cg.n[1] + pz * cg.n[2]) / pt * deg;
+    double U = cg.cdi[0] * xi + cg.cdi[1] * eta, V = cg.cdi[2] * xi + cg.cdi[3] * eta;
+    double u = U, v = V;
+    for (int it = 0; it < cg.iters; ++it) {
+        double up[8], vp[8];
+        up[0] = 1.0; vp[0] = 1.0;
+        for (int q = 1; q < 8; ++q) { up[q] = up[q - 1] * u; vp[q] = vp[q - 1] * v; }
+        double du = 0.0, dv = 0.0;
+        for (int q = 0; q < cg.nt; ++q) { double w = up[cg.ti[q]] * vp[cg.tj[q]]; du += cg.ta[q] * w; dv += cg.tb[q] * w; }
+        u = U - du; v = V - dv;
+    }
+    *x = u + cg.off[0];
+    *y = v + cg.off[1];
+}
+
+extern "C" __global__ void interp_project(const double* __restrict__ body, int M, int nn, int nb,
+    const int* __restrict__ index, const double* __restrict__ weight, const double* __restrict__ tess,
+    const double* __restrict__ ref, double* __restrict__ xy, unsigned long long* __restrict__ worst)
+{
+    long long k = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= (long long)M * nb) return;
+    int m = (int)(k / nb), b = (int)(k % nb);
+    const double* bm = body + (size_t)m * nn * 3;
+    double p[3];
+    for (int d = 0; d < 3; ++d) {
+        double acc = weight[b] * bm[3 * index[b] + d];
+        for (int q = 1; q < 4; ++q) acc = acc + weight[q * nb + b] * bm[3 * index[q * nb + b] + d];
+        p[d] = acc - tess[3 * b + d];
+    }
+    double x, y;
+    to_pixel(p[0], p[1], p[2], &x, &y);
+    if (worst) {
+        double dx = x - ref[2 * b], dy = y - ref[2 * b + 1];
+        double r = sqrt(dx * dx + dy * dy);
+        if (!(r == r)) r = 1e300;
+        atomicMax(worst + m, (unsigned long long)__double_as_longlong(r));
+    } else {
+        xy[2 * k] = x;
+        xy[2 * k + 1] = y;
+    }
+}
+
+extern "C" int set_geo(const double* t, const double* e, const double* n, const double* cdi, const double* off, double gm,
+    int nt, const int* ti, const int* tj, const double* ta, const double* tb, int iters)
+{
+    Geo h;
+    for (int q = 0; q < 3; ++q) { h.t[q] = t[q]; h.e[q] = e[q]; h.n[q] = n[q]; }
+    for (int q = 0; q < 4; ++q) h.cdi[q] = cdi[q];
+    h.off[0] = off[0]; h.off[1] = off[1]; h.gm = gm;
+    if (nt > MAXT) return -1;
+    h.nt = nt; h.iters = iters;
+    for (int q = 0; q < nt; ++q) { if (ti[q] > 7 || tj[q] > 7) return -2; h.ti[q] = ti[q]; h.tj[q] = tj[q]; h.ta[q] = ta[q]; h.tb[q] = tb[q]; }
+    return (int)cudaMemcpyToSymbol(cg, &h, sizeof(Geo));
+}
+
+extern "C" int launch_geometry(const void* r0, const void* v0, int M, const void* dt, int nn, void* body, void* bad,
+    int nb, const void* index, const void* weight, const void* tess, const void* ref, void* xy, void* worst)
+{
+    long long a = (long long)M * nn, b = (long long)M * nb;
+    kepler_nodes<<<(unsigned)((a + 255) / 256), 256>>>((const double*)r0, (const double*)v0, M, (const double*)dt, nn,
+        (double*)body, (int*)bad);
+    interp_project<<<(unsigned)((b + 255) / 256), 256>>>((const double*)body, M, nn, nb, (const int*)index,
+        (const double*)weight, (const double*)tess, (const double*)ref, (double*)xy, (unsigned long long*)worst);
+    return (int)cudaGetLastError();
+}

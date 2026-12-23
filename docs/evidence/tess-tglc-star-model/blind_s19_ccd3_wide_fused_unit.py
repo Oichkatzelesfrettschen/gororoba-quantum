@@ -6,9 +6,10 @@ no seed) except in "narrow", and shifts are taken at a fixed stride from valid_o
   merged  the merged scorer per slab at 1,001 columns, and the device floor (one read a member a realization)
   dense   the gather kernel on a dense lattice block per slab, checked against the merged gather
   e2e     enumeration, admission, strip codes, gather, LOO and maxima on a lattice sub-box of one slab
+  geometry  geometry.cu (Kepler, interpolation, projection, admission) against TorchTracker and admit()
   narrow  replay of the retained narrow null on real images, checked against null-maxima.tsv
 
-LIB holds libgather.so and libproject.so, built from wide-fused-unit/*.cu by
+LIB holds libgather.so, libproject.so and libgeometry.so, built from wide-fused-unit/*.cu by
 nvcc -O3 -arch=sm_89 -shared -Xcompiler -fPIC -o LIB/libNAME.so wide-fused-unit/NAME.cu.
 """
 
@@ -29,6 +30,84 @@ import blind_s19_ccd3_cross_score as cs  # noqa: E402
 
 R = 1000
 _C = ctypes
+
+
+def load_geometry(lib: Path):
+    geo = _C.CDLL(str(lib / "libgeometry.so"))
+    dp, ip = _C.POINTER(_C.c_double), _C.POINTER(_C.c_int)
+    geo.set_geo.argtypes = [dp, dp, dp, dp, dp, _C.c_double, _C.c_int, ip, ip, dp, dp, _C.c_int]
+    v = _C.c_void_p
+    geo.launch_geometry.argtypes = [v, v, _C.c_int, v, _C.c_int, v, v, _C.c_int, v, v, v, v, v, v]
+    return geo
+
+
+class GeometryTracker:
+    """TorchTracker.tracks through geometry.cu: the same nodes, interpolation weights, TESS table and WCS terms."""
+
+    def __init__(self, geo, tk):
+        import torch
+
+        self.geo, self.tk, self.torch = geo, tk, torch
+        dev = tk.device
+        self.dt = tk.nodes.contiguous()
+        self.index = tk.index.to(torch.int32).contiguous()
+        self.weight = tk.weights.contiguous()
+        self.tess = tk.tess.contiguous()
+        self.bad = torch.zeros(1, dtype=torch.int32, device=dev)
+        ra0, dec0 = tk.ra0, tk.dec0
+        self.args = (
+            carr([math.cos(dec0) * math.cos(ra0), math.cos(dec0) * math.sin(ra0), math.sin(dec0)]),
+            carr([-math.sin(ra0), math.cos(ra0), 0.0]),
+            carr([-math.sin(dec0) * math.cos(ra0), -math.sin(dec0) * math.sin(ra0), math.cos(dec0)]),
+            carr([tk.cd_inv[0][0], tk.cd_inv[0][1], tk.cd_inv[1][0], tk.cd_inv[1][1]]),
+            carr([tk.crpix[0] - 1.0 - tk.crop[0], tk.crpix[1] - 1.0 - tk.crop[1]]),
+            float(cs.GM_SUN),
+            len(tk.terms),
+            carr([int(x[0]) for x in tk.terms], _C.c_int),
+            carr([int(x[1]) for x in tk.terms], _C.c_int),
+            carr([float(x[2]) for x in tk.terms]),
+            carr([float(x[3]) for x in tk.terms]),
+            cs.SIP_ITERATIONS,
+        )
+
+    def run(self, frame, P, ref=None):
+        """Pixels (members, bins, 2), or with REF (bins, 2) each member's largest distance from it."""
+        torch, tk = self.torch, self.tk
+        rc = self.geo.set_geo(*self.args)
+        if rc:
+            raise SystemExit(f"set_geo failed: {rc}")
+        r0, v0 = states(frame, tk.device, P)
+        r0, v0 = r0.contiguous(), v0.contiguous()
+        M, nn, nb = len(P), len(self.dt), self.index.shape[1]
+        body = torch.empty((M, nn, 3), dtype=torch.float64, device=tk.device)
+        if ref is None:
+            xy = torch.empty((M, nb, 2), dtype=torch.float64, device=tk.device)
+            worst, refp = None, None
+        else:
+            xy = None
+            worst = torch.zeros(M, dtype=torch.int64, device=tk.device)
+            refp = ref.contiguous()
+        rc = self.geo.launch_geometry(
+            r0.data_ptr(),
+            v0.data_ptr(),
+            M,
+            self.dt.data_ptr(),
+            nn,
+            body.data_ptr(),
+            self.bad.data_ptr(),
+            nb,
+            self.index.data_ptr(),
+            self.weight.data_ptr(),
+            self.tess.data_ptr(),
+            0 if refp is None else refp.data_ptr(),
+            0 if xy is None else xy.data_ptr(),
+            0 if worst is None else worst.data_ptr(),
+        )
+        if rc:
+            raise SystemExit(f"geometry failed: {rc}")
+        if int(self.bad.item()):
+            raise ValueError("Kepler iteration out of range or not converged")
+        return xy if ref is None else worst.view(torch.float64)
 
 
 def load_libs(lib: Path):
@@ -586,6 +665,60 @@ def narrow_cmd(args):
     }
 
 
+def geometry_cmd(args):
+    """geometry.cu against TorchTracker on every strip and sector 19 (rounding changes, time a member a strip), and the
+    admission reduction against admit()."""
+    import torch
+
+    geo = load_geometry(args.lib)
+    space, device, world, ref = wide_world(args.root, args.binned)
+    frame, sky19, sync = world.frame, world.sky19, torch.cuda.synchronize
+    u = cs.halton(args.members, space.dims)
+    P = frame.params_from_unit(args.slab, u)
+    P = P[np.isfinite(P).all(1)]
+    Pt = torch.as_tensor(P, device=device)
+    out = {}
+    for key, sky in [("19", sky19)] + list(world.skies.items()):
+        sky.torch_track(frame, P[:1], device)
+        tk = sky.tracker
+        sync()
+        t = time.perf_counter()
+        a = tk.tracks(frame, Pt)
+        sync()
+        t_merged = time.perf_counter() - t
+        gt = GeometryTracker(geo, tk)
+        gt.run(frame, Pt[:64])
+        sync()
+        t = time.perf_counter()
+        b = gt.run(frame, Pt)
+        sync()
+        t_fused = time.perf_counter() - t
+        out[key] = {
+            "bins": int(a.shape[1]),
+            "rounding_changes": int((torch.round(a) != torch.round(b)).sum()),
+            "max_abs_px": float((a - b).abs().nan_to_num(0.0).max()),
+            "merged_us_member": 1e6 * t_merged / len(P),
+            "fused_us_member": 1e6 * t_fused / len(P),
+        }
+    gt = GeometryTracker(geo, sky19.tracker)
+    ref_t = torch.as_tensor(np.asarray(ref, np.float64), device=device)
+    gt.run(frame, Pt[:64], ref_t)
+    sync()
+    t = time.perf_counter()
+    worst = gt.run(frame, Pt, ref_t)
+    sync()
+    t_adm = time.perf_counter() - t
+    fused_ok = ((worst <= cs.ADMIT_PX).cpu().numpy()) & np.isfinite(P).all(1)
+    merged_ok = cs.admit(frame, sky19, ref, P, device)
+    out["admission"] = {
+        "points": len(P),
+        "admitted": int(merged_ok.sum()),
+        "decisions_equal": bool(np.array_equal(fused_ok, merged_ok)),
+        "fused_us_point": 1e6 * t_adm / len(P),
+    }
+    return {"gpu": torch.cuda.get_device_name(), "slab": args.slab, "tracks": out}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -600,6 +733,11 @@ def main(argv=None):
     sub.choices["dense"].add_argument("--half", type=int, default=4)
     sub.choices["e2e"].add_argument("--slab", type=int, default=3)
     sub.choices["e2e"].add_argument("--box", type=int, default=30)
+    p = sub.add_parser("geometry")
+    p.add_argument("root", type=Path)
+    p.add_argument("binned", type=Path)
+    p.add_argument("--slab", type=int, default=3)
+    p.add_argument("--members", type=int, default=32768)
     p = sub.add_parser("narrow")
     p.add_argument("root", type=Path)
     p.add_argument("family", type=Path, help="the narrow family directory")
@@ -609,7 +747,8 @@ def main(argv=None):
         if p.prog.split()[-1] != "merged":
             p.add_argument("--lib", type=Path, required=True)
     args = ap.parse_args(argv)
-    result = {"merged": merged_cmd, "dense": dense_cmd, "e2e": e2e_cmd, "narrow": narrow_cmd}[args.cmd](args)
+    cmds = {"merged": merged_cmd, "dense": dense_cmd, "e2e": e2e_cmd, "geometry": geometry_cmd, "narrow": narrow_cmd}
+    result = cmds[args.cmd](args)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     args.out.write_text(text)
     print(text, end="")
