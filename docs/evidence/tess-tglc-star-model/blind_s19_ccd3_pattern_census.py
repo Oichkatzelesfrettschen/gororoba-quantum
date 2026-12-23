@@ -153,7 +153,7 @@ def strip_patterns(world, P, device, store, extra=None, on_device=False):
     return member
 
 
-def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws):
+def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws, admit_chunk=8192):
     """Distinct admitted family points of one slab drawn at inclusion rate about rate: (params, lattice n, pi, info)."""
     import torch
 
@@ -193,7 +193,9 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws):
             continue
         # Exact admission per chunk keeps only admitted points on the host; a point drawn twice is merged below.
         cand = np.unique(cand, axis=0)
-        adm = cs.admit(frame, sky19, ref, frame.params_from_unit(slab, cand.astype(np.float64) @ G.T), device)
+        adm = cs.admit(
+            frame, sky19, ref, frame.params_from_unit(slab, cand.astype(np.float64) @ G.T), device, chunk=admit_chunk
+        )
         kept.append(cand[adm])
     n = np.unique(np.concatenate(kept), axis=0) if kept else np.zeros((0, dims), np.int64)
     P = frame.params_from_unit(slab, n.astype(np.float64) @ G.T) if len(n) else np.zeros((0, dims))
