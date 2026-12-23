@@ -3,7 +3,8 @@
 `result.json` is the output of
 [`scripts/stiefel_pfaffian_higher.py`](../../../scripts/stiefel_pfaffian_higher.py) `--out`, and
 `explore.json` is the output of its `--explore` mode. The record extends the
-[A_5 Pfaffian proof](../a5-stiefel-pfaffian-germs/README.md) to A_n for n = 6, 7, 8. It establishes four
+[A_5 Pfaffian proof](../a5-stiefel-pfaffian-germs/README.md) to A_n for n = 6, 7, 8, and its section [Every dimension](#every-dimension)
+extends statements 2 to 4 to every n >= 6 and so answers Moreno's question. It establishes four
 statements and leaves a fifth open:
 
 1. the transport rank_R L_y = 2 rank_C A(z, conj z) holds in every dimension 2^n;
@@ -169,44 +170,71 @@ each of n = 6, 7, 8. Among n = 5 to 8, A_5 is the only dimension where the Pfaff
 quadruples S of coordinates of A_6, so every Stiefel element of A_6 on at most four coordinates is a zero divisor. The next
 section gives the reason, in every dimension.
 
-## Supports of four coordinates
+## Every dimension
 
-`support.json` is the output of [`scripts/stiefel_support_bound.py`](../../../scripts/stiefel_support_bound.py) `--out`. The support of
-a doubly pure y is the set S of indices k in 1 .. h - 1 with z_k = y_k + i y_(h+k) nonzero. Indices add by XOR; an index group is a set
-that contains 0 and is closed under it.
+`support.json` is the output of [`scripts/stiefel_support_bound.py`](../../../scripts/stiefel_support_bound.py) `--out`. Indices add by XOR.
 
-**Theorem.** Let n >= 5 and let y be a nonzero Stiefel element of A_n. If S and s = h/2 lie in one index group of order 16, y is a zero
-divisor.
+**Theorem 1.** For every n >= 6 the element
 
-*Proof.* Enlarge the group so that H has order 16 and contains S and s, and put K = H with the indices below s, a group of order 8;
-H is K and s + K.
+    y_n = e_12 + e_15 + e_s + e_(s+7) + 2 e_(h+2),   h = 2^(n-1), s = h/2,
 
-1. *Reduction.* The span B of e_k, k in K, is a subalgebra of A_(n-2) closed under conjugation, and the span D of e_j, j in H or h + H, is
-   the double of the double of B, by the doubling formula. It contains y, so a zero divisor in D is one in A_n.
-2. *Two cases.* For distinct imaginary units of A_m, e_p e_q = -e_q e_p, e_p (e_p e_q) = -e_q and (e_p e_q) e_q = -e_p (checked on the
-   representatives here; the units of every Cayley-Dickson algebra satisfy them). So {p, q, p + q} is a quaternion triple for each of the
-   seven lines of K, and the product on B is one of 2^7 orientations of these lines. Changing the sign of a unit and permuting the units
-   by a collineation leaves two classes, of 16 and 112 orientations: the octonions, and the span of e_0, e_1, e_2, e_3, e_12 .. e_15 in A_4,
-   here called quasi-octonions. Such a change is an isomorphism that commutes with conjugation. It extends to both doublings, and it keeps Q.
-3. *Identity.* The transport and cofactor arguments above use the doubling formula, conjugation and the skewness of C_z alone, so they hold on D
-   with a polynomial f_D of degree 6. For one K of each class, Q divides f_D over Z[z] (`identities`). A Stiefel element has Q(z) = 0, so
-   f_D(z) = 0 and L_y is singular on D.
+is an invertible Stiefel element of A_n. So Moreno's question has the answer yes for A_4 and A_5 and no for every A_n with n >= 6.
 
-**Corollary.** In A_n, n >= 4, every nonzero Stiefel element on at most four coordinates is a zero divisor. For n = 4 every Stiefel
-element is one. For n >= 5, if s is not in S, y lies on H^perp and BCDI Theorem 1.5 applies. If s is in S, the other three indices and s
-generate a group of order at most 16.
+y_n has halves p = e_12 + e_15 + e_s + e_(s+7) and q = 2 e_2, with |p|^2 = |q|^2 = 4 and <p, q> = 0. Invertibility follows from a lemma.
 
-**Sharpness.** Five terms suffice for an invertible element at n = 6, 7, 8 (`five_term_witnesses`, exact integer ranks 64, 128, 256):
-e_12 + e_15 + e_16 + e_23 + 2 e_34, e_1 + e_30 + e_32 + e_46 + 2 e_122 and e_7 + e_62 + e_64 + e_108 + 2 e_246. The least support of a Stiefel
-element that is not a zero divisor is therefore five there. By the theorem and BCDI Theorem 1.5, any such five-term support contains s and
-generates a group of order 32. For n >= 9 the bound of five holds from below, and no witness is computed.
+**Lemma (middle digits).** Let E be the 64 indices whose binary digits 4, .., n - 3 vanish: they are fixed by their low four digits and the
+digits of s and h. Let p, q be in E and let g be an index with digits only among 4, .., n - 3. The sign of e_p e_(q + g) depends on p, q (read as
+indices of A_6) and on the type of g alone: g = 0, an odd number of digits 1, or an even number >= 2 of them. It does not depend on n.
 
-**The hypothesis on s matters.** A_6 has 31 index groups of order 16. Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on
-the other 15 (`groups_of_order_16_in_A_6`); there the subalgebra D holds elements with Q = 0 that are invertible in D, and BCDI Theorem 1.5
-finds their annihilators outside D.
+*Proof.* Evaluate the sign from the highest digit down. By the doubling formula, one step for basis units with a, b, c, d in the lower half is
 
-For the octonion class the quotient f_D / Q is the factor G = Q^2 - 4 (U V - W^2) of A_5; for the other class it is a quartic of the same 141
-terms in number and not of that form.
+| step | product | effect |
+|---|---|---|
+| digits 0, 0 | (a, 0)(c, 0) = (a c, 0) | none |
+| digits 0, 1 | (a, 0)(0, d) = (0, d a) | the order of the factors changes |
+| digits 1, 0 | (0, b)(c, 0) = (0, b conj(c)) | sign -1 if c is not 1 |
+| digits 1, 1 | (0, b)(0, d) = (-conj(d) b, 0) | the order changes; sign -1 if d is 1, +1 otherwise |
+
+At the digits of h and s the steps depend on the digits of p and q and on whether a remaining factor is 1. The rest of e_p is its low part; the
+rest of e_(q + g) is 1 only if g = 0 and the low part of q is 0. So these two steps see g through "g = 0 or not". At a middle digit e_p has the digit 0. If g has 0 there,
+nothing happens. If g has 1 and e_p stands first, the order changes and no sign appears; if e_p stands second, the sign is -1 when the low part of p is not 0, and the order
+stays. So the first digit 1 of g puts e_p second, and after k >= 1 digits 1 the sign is that of k - 1 or k conjugations of the low part of e_p, by its place at the start.
+That depends on the parity of k. The low four digits then give a product in A_4. []
+
+*Proof of Theorem 1.* By the lemma, left multiplication by an element on E maps each of the 2^(n-6) spaces spanned by e_(q + g), q in E, to itself, and it acts there by one of three
+integer matrices of order 64, the same for all n (n = 6 has the first type alone, n = 7 the first two). For y_n their determinants are 2^60, 2^40 57^4 and 2^40 57^4
+(`block_determinants`), so L_(y_n) is invertible, and so is right multiplication, by conjugation. The script also checks the lemma on every g for n = 6, .., 11 and the exact
+rank of L_(y_n) for n = 6, .., 9. []
+
+**Consequences for every n >= 6.** Since L_y is invertible at y_n, A(z, conj z) has rank h there, so C_z has rank h - 2 at that point. This is the only hypothesis of statement 2, so in every
+A_n, n >= 4, P_j = f_n z_j with f_n in Z[z] of degree 2^(n-2) - 2 and det L_y = N^4 |f_n(z)|^4 on doubly pure y. As y_n lies on {Q = 0} and f_n does not vanish
+there, Q does not divide f_n, and the argument of statement 4 gives the zero divisors among the Stiefel elements as a cone of pure real dimension 2^n - 6, of codimension 2 in the Stiefel cone, for every n >= 6.
+
+**Theorem 2 (supports).** Let n >= 5 and let y be a nonzero Stiefel element of A_n with support S = {k : z_k != 0}. If S and s lie in one index group of order 16, y is a
+zero divisor.
+
+*Proof.* Enlarge the group so that H has order 16 and contains S and s, and let K be the indices of H below s, a group of order 8; H is K and s + K.
+
+1. *Reduction.* The span B of e_k, k in K, is a subalgebra of A_(n-2) closed under conjugation, and the span D of e_j, j in H or h + H, is the double of the double of B, by the
+   doubling formula. It contains y, so a zero divisor in D is one in A_n.
+2. *Two cases.* Distinct imaginary units of a Cayley-Dickson algebra satisfy e_p e_q = -e_q e_p, e_p (e_p e_q) = -e_q and (e_p e_q) e_q = -e_p. So {p, q, p + q} is a quaternion
+   triple for each of the seven lines of K, and the product on B is one of 2^7 orientations of these lines. Changing the sign of a unit and permuting the units by a collineation
+   leaves two classes, of 16 and 112 orientations: the octonions, and the span of e_0, e_1, e_2, e_3, e_12 .. e_15 in A_4, here called quasi-octonions. Such a change is an isomorphism
+   that commutes with conjugation. It extends to both doublings, and it keeps Q.
+3. *Identity.* The transport and cofactor arguments above use the doubling formula, conj(ab) = conj(b) conj(a), the skewness of C_z, C_z z = 0 and one point where C_z has rank 14.
+   The first four pass to B and its doubles; the last holds since the maximal Pfaffian is a nonzero polynomial (995 terms in both cases). So they hold on D with a polynomial f_D of
+   degree 6, and Q divides f_D over Z[z] for one K of each class (`identities`). A Stiefel element has Q(z) = 0, so f_D(z) = 0 and L_y is singular on D. []
+
+**Corollary.** In A_n, n >= 4, every nonzero Stiefel element on at most four coordinates is a zero divisor, and for n >= 6 five coordinates suffice for an invertible one. For n = 4 every
+Stiefel element is a zero divisor. For n >= 5, if s is not in S, y lies on H^perp, and BCDI Theorem 1.5 applies, with their Proposition 5.11 where one of the two components of y vanishes.
+If s is in S, the other three indices and s generate a group of order at most 16. So an invertible Stiefel element on five coordinates has s in its support, and the support generates a group of order 32.
+
+**Controls.** A_6 has 31 index groups of order 16. Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on the other 15 (`groups_of_order_16_in_A_6`); there D holds elements
+with Q = 0 that are invertible in D, and BCDI Theorem 1.5 finds their annihilators outside D. For the octonion class f_D / Q is the factor G = Q^2 - 4 (U V - W^2) of A_5; for the other class it is a
+quartic that has the same number of terms, 141, and not that form.
+
+**Nearest works** (search of 2026-12-23 over arXiv and OpenAlex, 210 titles): Agourakis and Agourakis (doi:10.5281/zenodo.21665205) classify the coordinate subspaces of A_n that contain no zero divisor, a
+question about the opposite property of index groups; Koebisu (arXiv:2608.08232) gives det L_x on A_5. Neither treats Stiefel elements, and no work found answers Moreno's question.
 
 ## What the zero divisors on the Stiefel set look like
 
@@ -258,8 +286,7 @@ least two irreducible components over C, one of them the BCDI hyperplane section
 - Absolute irreducibility of f_n for n = 6, 7, 8. The line argument proves irreducibility over Q only; over C the
   polynomial could split into Galois-conjugate factors.
 - The components of {Q = f_n = 0} other than {Q = z_s = 0}, their number and their real structure.
-- The least support of a non-zero-divisor Stiefel element at A_7 and A_8; the five- and six-term patterns of A_6
-  lie on the hyperplane z_(h/2) = 0 there.
+- The irreducibility of f_n for n >= 9.
 - Products of the Stiefel elements with alternative elements (for example (e_1 + e_2) times an octonion
   element), listed in the task, were not run.
 - Rocq formalization: none of the statements is formalized.
@@ -281,6 +308,8 @@ used here. This record's relation to those sources:
 "$PYTHON" -B -W error scripts/stiefel_pfaffian_higher.py --check docs/evidence/stiefel-pfaffian-higher/result.json
 "$PYTHON" -B -W error scripts/stiefel_pfaffian_higher.py --self-test && "$PYTHON" -B -W error -O scripts/stiefel_pfaffian_higher.py --self-test
 "$PYTHON" scripts/stiefel_pfaffian_higher.py --explore docs/evidence/stiefel-pfaffian-higher/explore.json
+"$PYTHON" -B -W error scripts/stiefel_support_bound.py --check docs/evidence/stiefel-pfaffian-higher/support.json
+"$PYTHON" -B -W error scripts/stiefel_support_bound.py --self-test
 ```
 
 The check recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs
