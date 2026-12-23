@@ -388,7 +388,7 @@ equal (d-1)(d-2)/2. C: the full table confirms this at every dim from 4 to
 | Iterative sign function | `signs.rs:59-98` | the same recursion as one pass over the bits, O(log dim) | T |
 | Compressed sign table | `cd_tower_violations.rs:335-420` | store dim/2 table, derive dim with 3 extra instructions | T (32, 64, 128) |
 | Formal fold lemmas | `CDSignHalfStep.v:18-70` | the four layers, parametric | R0 |
-| Recursive ET embedding | `emanation/theorem11.rs:1`, tests `emanation/tests.rs:3143-3267` | the dim 2^N emanation table reappears as an exact sub-block at 2^(N+1): "primary" and "shifted" copies; checked for N = 4 to 6 | T |
+| Recursive ET embedding | `emanation/theorem11.rs:1`, tests `emanation/tests.rs:3143-3267` | the dim 2^N emanation table reappears as an exact sub-block at 2^(N+1): "primary" and "shifted" copies; checked for N = 4 to 6; published as Theorem 11 of [0704.0112](papers/0704-0112.md) for S > 8 and no power of two | T |
 | Cariow 2013 schedule | `cariow_factorization.rs:50-232`, `C1636` | `Y = Bcheck X - 2 Bhat X`: Bcheck (block-symmetric Toeplitz) diagonalized by four 16-point Walsh-Hadamard butterfly stages (`apply_hadamard_stage_16`, `:164`), 16 diagonal multiplies, 106 sparse correction multiplies from the `CARIOW2013_BHAT_TERMS` list (`:55`) | R0 and T |
 | Cariow adoption note | `registry/claims.toml:4241` (C-1493) | "NOT adopted" for the CPU SIMD path: 122 mults and 298 adds vs 256 and 240 | A |
 | Cariow dim 32 | `trigintaduonion.rs:7,38-40,104` | 498 multiplications is a target; `mul_optimized` evaluates the standard 1024-multiply split | A |
