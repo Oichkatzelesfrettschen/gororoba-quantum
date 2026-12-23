@@ -16,9 +16,15 @@ below were built on the build host against Garnet calibration set `d46ea140-b007
 ## Question
 
 On one Garnet calibration, does the marked-state retention of the four-qubit Grover search of marks 1011 and 0100
-follow the geometric law lambda_k = A r^k through three iterations? The statistic is f = lambda_3 - lambda_2^2 / lambda_1
+follow the geometric law lambda_k = A r^k through three iterations, beyond what the calibrated noise model predicts?
+The statistic is f = lambda_3 - lambda_2^2 / lambda_1
 with lambda_k = (p_k - 1/16) / (P_k - 1/16), P_k = sin^2((2k + 1) asin(1/4)) = 0.0625, 0.4727, 0.9084, 0.9613 at k = 0 to 3.
-f is zero under any geometric law and is unchanged in sign by a common multiplicative loss such as readout.
+f is zero under any geometric law, and a common multiplicative loss keeps it zero. Readout is affine in p, so it moves
+f; the model carries it at its calibrated values, and the readout pair measures it in the job.
+
+The oracle carries its marked string, so the circuits search nothing unknown and give no speedup for any classical
+search: they measure how the chip executes the Grover iteration (Smolin, Smith and Vargo, arXiv:1301.7007, on compiled
+demonstrations with known answers).
 
 The retained three-qubit Garnet Grover run (`docs/design/iqm-garnet-grover-depth-sedenion-walsh.md`) read f = -0.122
 against the model's +0.010 on the line QB20-QB16-QB17. This case asks whether a bend appears in the four-qubit search on
@@ -27,8 +33,9 @@ Garnet, and the Kingston case asks the same on a second vendor's chip with the s
 ## Why a simulation cannot answer it
 
 `iqm_sim` carries depolarizing PRX and CZ, idle T1 and T2 and readout assignment, and no coherent error, leakage or
-crosstalk. A depolarizing model is stationary per gate, so it reads f near zero by construction (+0.014 and +0.010
-here). A bend beyond the model needs an error that the model omits, which only the chip shows.
+crosstalk. Its loss is per gate, not per iteration, so it reads f near zero but not at zero (+0.018 and +0.010 here,
+from uneven gate counts per iteration and readout). A bend beyond the model needs an error that the model omits, which
+only the chip shows.
 
 ## Mechanism and circuits
 
@@ -39,10 +46,11 @@ here). A bend beyond the model needs an error that the model omits, which only t
   leaves), basis r and cz, then converted to Garnet prx, cz and measure, with each run of prx between two CZ fused into
   one and the residual Z frame carried through the CZ (`iqm_garnet_followup.fused`). Fusion halves the prx count (372 to
   183 at k = 3 for mark 1011) and raises the predicted marked probability at k = 3 from 0.316 to 0.365. The transpiler seed is index 40 of
-  `docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json` (the Kingston case takes indices 0, 1 and 2 to 11).
+  `docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json` (the Kingston case takes indices 0 and 1, and its order reads
+  nine values from index 2 without rejections; `order()` refuses to read index 40 or beyond).
 - Every native circuit's noiseless outcome distribution equals the logical circuit's law to 1e-9
   (`compile_star`), and the self-test requires a circuit with its CZ removed to fail that check.
-- Qubits: every star of a degree-three qubit and three neighbors on the calibration (32 stars), ranked by the model's mean
+- Qubits: every star of a degree-three qubit and three neighbors on the calibration (36 stars on the draft calibration, every one scored), ranked by the model's mean
   marked probability at three iterations over both marks. The draft build picks QB14 with leaves QB9, QB13 and QB18
   (score 0.3734; next QB16 with QB11, QB17 and QB20 at 0.3347). The rebuild on the run day ranks again.
 - CZ count: 0, 37, 77 and 115 at k = 0 to 3 (the Kingston compile has 0, 37, 75 and 113); prx count 4, 60, 123 and
@@ -67,6 +75,9 @@ Fixed in `prediction.json` (`decisions`) and implemented by `analyze`:
   error come from `grover4_depth.depth_statistic`.
 - Bend: z = (f - f_model) / se. |z| > 3 reads "bend beyond the model"; otherwise "no bend beyond the model". The
   comparison is against f_model (+0.018 and +0.010), not against the geometric law's 0.
+- Reported beside it, deciding nothing: z_geometric = f / se against the geometric law's 0. On the model's own
+  frequencies it reads +2.9 for 1011, so a device that follows the geometric law exactly would read near -2.9 against
+  the model; the verdict names the model as its null for that reason.
 - Mark dependence: z of the two marks' f difference; |z| > 3 reads "mark-dependent".
 - Reported, deciding nothing: the maximum-likelihood counting estimate of theta (Suzuki et al., arXiv:1904.10246) and its
   bias against asin(1/4).
@@ -137,6 +148,13 @@ The run directory under `results/iqm/runs/`, the analysis JSON beside the retain
   a lower-ranked star.
 - At 115 CZ the predicted marked probability at k = 3 is 0.37, well above 1/16. A device loss twice the model's would
   bring it near 0.15, where lambda_3 is still resolved but f has a larger se.
-- The draft build ran on the build host, not in `iqm-pin`; the approved build runs there.
+- The draft bytes were built on the build host and reproduce byte for byte under `iqm-pin` on the compute workstation
+  (`check` and both gates, 2026-12-23); the approved build runs there.
+- Readout drift from the calibrated values enters f uncorrected; the 0.90 void floor bounds it and the readout pair
+  reports it.
+- The planned se takes a kept fraction of 0.84; the retained reader constant is 0.856, so the planned se is slightly
+  conservative.
+- The price model's split into schedule and excess terms is not identified, only their sum (13.0 us per circuit-shot);
+  one retained job calibrates it.
 - The Kingston and Garnet compiles differ (113 against 115 CZ at k = 3, different single-qubit decompositions), so
   the comparison is the same logical circuits, not the same native circuits.

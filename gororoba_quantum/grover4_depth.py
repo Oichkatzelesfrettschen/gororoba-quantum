@@ -4,8 +4,8 @@ The marked probability after k iterations is P_k = sin^2((2k + 1) theta) with si
 0.9084 and 0.9613 at k = 0 to 3. The retention lambda_k = (p_k - 1/16) / (P_k - 1/16) is one at every depth without
 noise. A noise process that removes the same fraction of the search plane in every iteration gives
 lambda_k = A r^k, and f = lambda_3 - lambda_2^2 / lambda_1 is then zero; a coherent error or a depth-dependent loss
-moves f. The two marks complement each other bit by bit, so a readout bias of one wire acts on them with opposite
-signs, and a mark-dependent f separates the oracle from the readout.
+moves f. The two marks complement each other bit by bit, so the asymmetric part of a wire's readout error enters
+them with opposite signs, and a mark-dependent f separates the oracle from that part of the readout.
 
 The oracle carries its marked string, so the circuits search nothing unknown: they measure how a chip executes the
 iteration (Smolin, Smith and Vargo, arXiv:1301.7007, on compiled demonstrations).
@@ -29,8 +29,10 @@ DEPTHS = (0, 1, 2, 3)
 READOUT = ("0000", "1111")
 DRAW = "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json"
 DRAW_SHA256 = "99615f1b641b791629b22fec6fabc317f362cc3d1b91f337d9a2174af82a3314"
-# Index 0 seeds the transpiler and index 1 the simulator (live_run flags); the member order takes values from index 2.
+# Index 0 seeds the transpiler and index 1 the simulator (live_run flags); the member order takes values from index 2
+# and stops before ORDER_END, the Garnet case's transpiler seed (scripts/iqm_grover4_depth_case.py SEED_REF).
 ORDER_START = 2
+ORDER_END = 40
 THETA = asin(1 / 4)
 UNIFORM = 1 / 2**N
 # Exposure: 20 circuits x 26,624 shots = 532,480 executions at the default 250 us repetition delay. The 23 settled
@@ -119,7 +121,7 @@ def order() -> list[tuple[str, str, int]]:
     require(hashlib.sha256((qrng_seeds.ROOT / DRAW).read_bytes()).hexdigest() == DRAW_SHA256, "draw digest")
     record = qrng_seeds.read_record(DRAW)
     require(record["type"] == "uint16", "draw type")
-    values = iter(record["values"][ORDER_START:])
+    values = iter(record["values"][ORDER_START:ORDER_END])
     shuffled = cells()
     for n in range(len(shuffled), 1, -1):
         while True:

@@ -9,7 +9,8 @@ converts to native prx, cz and measure, with each run of prx between two CZ fuse
 iterations over both marks on the building calibration. Every prediction is iqm_garnet_followup.predicted's exact
 density matrix (depolarizing PRX and CZ, ASAP idle T1 and T2, herald-conditioned readout), with no coherent error.
 
-The transpiler seed is index 40 of the Kingston case's ANU draw, which that case owns; the order takes indices 2 to 11.
+The transpiler seed is index 40 of the Kingston case's ANU draw; that case takes indices 0 and 1 and reads its order
+from index 2, below index 40.
 
 Usage: "$PYTHON" scripts/iqm_grover4_depth_case.py (build DIR (--calibration SRC | --live) | check DIR
        | analyze RUN_DIR [--case DIR] --out OUT.json | --self-test)
@@ -27,6 +28,7 @@ from typing import Any
 
 import numpy as np
 from qiskit import transpile
+from qiskit.exceptions import QiskitError
 from qiskit.transpiler import CouplingMap
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,7 +149,7 @@ def star_score(item: tuple[list[str], str]) -> tuple[list[str], float | None, st
             circuit = compile_star(("search", mark, max(design.DEPTHS)), star, "score")
             marked.append(followup.predicted((dump(circuit), calibration_dir))[mark])
         return star, round(sum(marked) / len(marked), 9), None
-    except (KeyError, ValueError) as error:
+    except (KeyError, ValueError, QiskitError) as error:
         return star, None, f"{type(error).__name__}: {error}"
 
 
@@ -341,6 +343,8 @@ def analyze(run_dir: Path, case_dir: Path = CASE_DIR) -> dict[str, Any]:
             "z": (stat["f"] - f_model) / stat["se"],
             "counting": design.counting_estimate(p, n),
         }
+    for v in marks.values():
+        v["z_geometric"] = v["f"] / v["se"]
     a, b = (marks[m] for m in design.MARKS)
     z_marks = (a["f"] - b["f"]) / float(np.hypot(a["se"], b["se"]))
     return {

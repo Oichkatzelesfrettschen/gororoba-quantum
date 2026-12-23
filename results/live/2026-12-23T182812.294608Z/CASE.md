@@ -74,8 +74,11 @@ pooled over both copies:
 | 0100 | 0.414 | 0.7148 | 0.6915 | 0.8569 | 0.7711 | 0.6998 | 0.0059 |
 
 The model is geometric within its sampling error. The data standard error of f is about
-0.0037 per mark at 2 × 26,624 × 3 shots. Under the noiseless law, the maximum-likelihood
-counting angle reads 0.1661 and 0.1677 against
+0.0037 per mark at 2 × 26,624 × 3 shots. That se is binomial for the pooled frequency of
+these three fixed placements, and the binomial variance of a sum over placements with
+different p is at most the pooled-p value, so it is conservative for that estimand; it is not
+an se over a population of placements. The maximum-likelihood counting angle, fitted with the
+noiseless law to the model's noisy frequencies, reads 0.1661 and 0.1677 against
 asin(1/4) = 0.2527 (bias -0.0866 and -0.0849).
 
 ## Decision rules
@@ -88,7 +91,8 @@ counterpart from this record's summary with the same function (model n = 2 × 32
    per-iteration loss on Kingston for that mark. Inside the bound, the geometric law stands
    for 113 CZ on this chip. The Garnet value −0.122 would sit near 17 combined SE.
 2. Oracle or readout: a difference in f between the two marks beyond 3 SE marks a
-   mark-dependent effect. The opposite readout signs of the two marks attribute it.
+   mark-dependent effect. The asymmetric part of each wire's readout error enters the two
+   complementary marks with opposite signs, and the readout pair measures it.
 3. Placement: f per placement is descriptive only (three placements carry no
    independent-trials bound across sites).
 4. Counting: report the counting angle and its bias against asin(1/4) and against the

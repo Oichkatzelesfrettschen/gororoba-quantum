@@ -82,6 +82,8 @@ def test_the_model_device_reads_no_bend_and_a_planted_drop_reads_one(tmp_path: P
     require(not model["void"], "model readout passes")
     require(all(v == "no bend beyond the model" for m, v in model["verdicts"].items() if m != "marks"), str(model))
     require(model["verdicts"]["marks"] == "mark-independent", str(model))
+    for v in model["marks"].values():
+        require(abs(v["z_geometric"] - v["f"] / v["se"]) < 1e-12, "z_geometric reads f against zero")
     bent = case.analyze(run_of(tmp_path, "bend", plant=bend_plant))
     require(bent["verdicts"]["1011"] == "bend beyond the model", bent["marks"]["1011"])
     require(bent["verdicts"]["0100"] == "no bend beyond the model", bent["marks"]["0100"])
