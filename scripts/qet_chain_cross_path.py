@@ -13,11 +13,12 @@ docs/evidence/qet-chain-reference/prediction-cross-path.md names the runs that t
 
 - An input of the model or of a prediction (INPUTS and the model block) is exact, and so is the product state at k = 0.
 - <Y Y>, <X X>, <Z Z> connected and A_ab carry CORRELATOR; a sum over the energy terms carries ENERGY.
-- E_B_closed = A^2 / (sqrt(C^2 + A^2) + C), A = h <Y Y>, moves by its own value at |A| + CORRELATOR less its value at
-  |A|. An error e of C moves it by e E_B / sqrt(C^2 + A^2), which RELATIVE |E_B| covers while e <= ENERGY and C > 0.01.
-  The ratio of two closed forms moves by its value at |A| + CORRELATOR over |A'| - CORRELATOR less its value.
-- A fitted coefficient moves by at most sum_j |pinv(design)_ij| dy_j, dy_j = -2 log(1 - CORRELATOR / |A_j|) + RELATIVE
-  for the logarithm of E_B and half the first term for that of |<Y Y>|.
+- E_B_closed = A^2 / (sqrt(C^2 + A^2) + C), A = h <Y Y>, moves by its own value at h (|<Y Y>| + CORRELATOR) less its
+  value at |A|. An error e of C moves it by e E_B / sqrt(C^2 + A^2), which RELATIVE |E_B| covers while e <= ENERGY and
+  C > 0.01. The ratio of two closed forms moves by its value with the first |<Y Y>| raised and the second lowered by
+  CORRELATOR, less its value.
+- A fitted coefficient moves by at most sum_j |pinv(design)_ij| dy_j, dy_j = -2 log(1 - CORRELATOR / |<Y Y>_j|) +
+  RELATIVE for the logarithm of E_B and half the first term for that of |<Y Y>|.
 - The dense minimizer resolves an angle to about 1e-7, and a wrong-sign energy is of first order in the angle, so its
   minimum carries WRONG_SIGN_DENSE.
 - A residual (the names of is_residual) is a distance from zero made of rounding alone: both records keep it below
@@ -80,10 +81,20 @@ def check_environment(written: Mapping[str, Any], here: Mapping[str, Any]) -> No
         require(type(written[key]) is type(value), f"environment.{key} has another type")
     for key in ("python", "numpy", "scipy", "machine"):
         require(written[key] != "", f"environment.{key} is empty")
-    pools = written["blas"]
+    targets = written["numpy_dispatch"]
+    require(
+        all(isinstance(name, str) and name for name in targets) and bool(targets) >= bool(here["numpy_dispatch"]),
+        "environment.numpy_dispatch names its targets",
+    )
+    pools, kinds = written["blas"], {"library": str, "core": str, "threads": int}
     require(
         len(pools) == len(here["blas"]) > 0
-        and all(isinstance(pool, dict) and pool.keys() == here["blas"][0].keys() for pool in pools),
+        and all(
+            isinstance(pool, dict)
+            and pool.keys() == kinds.keys()
+            and all(type(pool[key]) is kind and pool[key] for key, kind in kinds.items())
+            for pool in pools
+        ),
         "environment.blas names each library with its core and threads",
     )
     flags = written["orientation_corrected_at_n64"]
@@ -115,18 +126,18 @@ def closed_form(c_b: float, a_ab: float) -> float:
     return a_ab * a_ab / (math.hypot(c_b, a_ab) + c_b)
 
 
-def closed_form_bound(c_b: float, a_ab: float) -> float:
+def closed_form_bound(c_b: float, yy: float, h: float) -> float:
     require(c_b > 0.01, "the error of C_b stays below RELATIVE of E_B_closed")
-    return closed_form(c_b, abs(a_ab) + CORRELATOR) - closed_form(c_b, abs(a_ab))
+    return closed_form(c_b, h * (abs(yy) + CORRELATOR)) - closed_form(c_b, h * abs(yy))
 
 
 def fall_bound(near: Mapping[str, Any], far: Mapping[str, Any], h: float) -> float:
     """The bound of E_B_closed(near) / E_B_closed(far): the numerator at its largest, the denominator at its least."""
-    a_near, a_far = abs(h * near["YY"]), abs(h * far["YY"])
+    y_near, y_far = abs(near["YY"]), abs(far["YY"])
     require(min(near["C_b"], far["C_b"]) > 0.01, "the error of C_b stays below RELATIVE of the fall")
-    require(a_far > CORRELATOR, "the far correlator exceeds its error")
-    largest = closed_form(near["C_b"], a_near + CORRELATOR) / closed_form(far["C_b"], a_far - CORRELATOR)
-    return largest - closed_form(near["C_b"], a_near) / closed_form(far["C_b"], a_far)
+    require(y_far > CORRELATOR, "the far correlator exceeds its error")
+    largest = closed_form(near["C_b"], h * (y_near + CORRELATOR)) / closed_form(far["C_b"], h * (y_far - CORRELATOR))
+    return largest - closed_form(near["C_b"], h * y_near) / closed_form(far["C_b"], h * y_far)
 
 
 def fit_bounds(
@@ -155,7 +166,7 @@ def derived_bounds(record: Mapping[str, Any]) -> Bounds:
 
     def add_curve(path: Path, curve: Sequence[Mapping[str, Any]]) -> None:
         for index, row in enumerate(curve):
-            found[(*path, index, "E_B_closed")] = closed_form_bound(row["C_b"], h * row["YY"])
+            found[(*path, index, "E_B_closed")] = closed_form_bound(row["C_b"], row["YY"], h)
 
     def add_fit(
         path: Path, curve: Sequence[Mapping[str, Any]], fit: Mapping[str, Any], column: str
@@ -304,7 +315,7 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
             counts["residual"] += 1
             counts["moved"] += int(left != right)
         else:
-            bound = bound_of(path, left, derived)
+            bound = bound_of(path, right, derived)
             require(abs(left - right) <= bound, f"{label}: {left} against {right} exceeds the bound {bound:.1e}")
             counts["bounded"] += 1
             counts["moved"] += int(left != right)
@@ -319,4 +330,4 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
                 f"{label} has margin {margin} here against the minimum {least}",
             )
             counts["tied pairs"] += 1
-    return counts | {"decisions": decisions(stored, derived)}
+    return counts | {"decisions": decisions(here, derived)}

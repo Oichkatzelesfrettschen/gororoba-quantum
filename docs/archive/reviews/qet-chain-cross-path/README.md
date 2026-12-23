@@ -10,6 +10,7 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | later | grok | grok-4.7 high | 60082c244 | 4 findings |
 | later | vibe | mistral-5-0-flash | 60082c244 | 4 findings |
 | full pass | agy | gemini-4-neon-high | 4f7f04e3f | 7 findings; the config of the shared clone gained branch-tracking entries during the run, the tree did not change |
+| full pass | opencode | opencode-go/deepseek-v4.1-flash#high, paid | 97f4b53d1 | 5 findings; its shell was denied |
 
 ## Findings and dispositions
 
@@ -39,3 +40,8 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | H5 | agy high | the bound of the ordered fall is of first order and reads A_ab where the closed form reads <Y Y> | Fixed: the fall, the closed forms and the fits read <Y Y>, the fall takes its largest corner and a logarithm its exact error; bounds come from the record of this path. Two tests |
 | H6 | agy high | README and design note name 1e-14 alone as the source of the fit bounds | Fixed: both name the relative tolerance of 1e-9 |
 | H7 | agy high | "every integer stays equal" contradicts the tied pairs; the order of prediction and run is shown by commits alone | Fixed in both texts |
+| P1 | opencode | an empty target list or a library entry of other types still reads as another path | Fixed: `check_environment` reads the elements; four more test cases |
+| P2 | opencode | the README counts 71 decisions, and the ratio rule makes 81 | Fixed |
+| P3 | opencode | the share of the relative term is below 99 % for the long window | Fixed: the README states no figure |
+| P4 | opencode | the relative part of a bound read the stored value | Fixed: both parts and the decisions read the record of this path |
+| P5 | opencode | the error of A is h times that of <Y Y>, and the code took h = 1 | Fixed |

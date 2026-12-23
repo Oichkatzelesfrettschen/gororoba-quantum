@@ -182,7 +182,7 @@ of the other record-check groups. `core-record-check-09` lists the record under 
 [prediction-cross-path.md](prediction-cross-path.md) was committed before runs P1 to P4. The records of the runs are not
 retained, so Git shows the order of the two commits alone. All ran on one Zen 4 CPU, with
 the kernel forced by hand for every run but P4. "Moved" counts the float fields whose recorded digits differ from the
-record's, of 1940 fields under a bound and 136 rounding residuals; the comparison also clears 71 decisions and the
+record's, of 1940 fields under a bound and 136 rounding residuals; the comparison also clears 81 decisions and the
 minimum pair
 of each of the 8 summaries in both records. The predicted runs passed the rule as committed with the prediction. Review
 then tightened it: 47 model and band inputs and the two product-state values became exact, the minimum pair of
@@ -201,7 +201,7 @@ The table states the result under the tightened rule, applied to the saved recor
 
 The prediction says that every bound follows from the correlator error of 1e-14. That holds for the correlators alone.
 The bounds of the closed form and of the fits come from that error and from the relative tolerance of 1e-9 for values at
-ten digits; the relative term gives more than 99 % of the bound of each critical E_B exponent. Energies, dense wrong-sign minima
+ten digits; the relative term gives most of the bound of each critical E_B exponent. Energies, dense wrong-sign minima
 and residuals carry fixed tolerances, which the module docstring names. P1 and P2 differ from each other in 212 fields, so they are two tests of the bounds. P3 is no third test: on
 this CPU the disabled dispatch targets move no field of this record. The Haswell row is a rerun with native targets. It
 returns, in every field, the values of the run read first, whose numpy target was X86_V3, and those of an AVX2 host that
