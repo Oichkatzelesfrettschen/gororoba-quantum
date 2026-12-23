@@ -53,7 +53,7 @@ gaps and unresolved dependencies separately from the registry.
   target flips. `target_flip.py` factors whole-register permutations before
   expanding their predicates; gororoba-math `rocq/quantum/TargetFlipN21.v` certifies the three
   scheduled N=21 multiplier witnesses.
-- `gororoba_quantum/factoring.py`, `order_finding.py`, and `hybrid_shor.py` --
+- `gororoba_quantum/factoring/` (`core.py`, `order_finding.py`, `hybrid_shor.py`) --
   classical admission and decoding around faithful `|1>` semiclassical order
   finding, plus a credential-free plan, simulation, and decode CLI.
 - `gororoba_quantum/claim_boundaries.py` and `CLAIM_BOUNDARIES.md` -- executable
@@ -183,12 +183,12 @@ cd gororoba_quantum
 # TargetFlipN21.v is rendered and checked by gororoba-math ci/check_quantum_sources.sh
 # (docs/runbooks/rocq-replay-route.md)
 "$PYTHON" modular_arithmetic.py
-"$PYTHON" order_finding.py
+"$PYTHON" -m factoring.order_finding
 "$PYTHON" compile_evidence.py --seeds 20261010 \
   --candidate one_clean_cycle >/dev/null
 "$PYTHON" runtime_contracts.py
-"$PYTHON" hybrid_shor.py plan 15
-"$PYTHON" hybrid_shor.py simulate 15 --shots 256 --seed 7
+"$PYTHON" -m factoring.hybrid_shor plan 15
+"$PYTHON" -m factoring.hybrid_shor simulate 15 --shots 256 --seed 7
 "$PYTHON" live_run.py --out ../results/live
 ```
 

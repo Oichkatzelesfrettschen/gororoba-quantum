@@ -129,7 +129,7 @@ def _simulate_payload(args: argparse.Namespace) -> dict[str, Any]:
             f"multiplier_strategy={args.multiplier_strategy} evidence={args.evidence} shots={args.shots}"
         )
         payload["seed_source"] = qrng_seeds.seed_record(
-            "gororoba_quantum/hybrid_shor.py", "--seed", experiment, args.seed_source
+            "gororoba_quantum/factoring/hybrid_shor.py", "--seed", experiment, args.seed_source
         )
     return payload
 

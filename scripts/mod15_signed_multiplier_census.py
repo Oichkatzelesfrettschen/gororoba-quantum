@@ -45,9 +45,9 @@ DEFAULT_SEEDS = tuple(range(8))
 TOLERANCE = 1e-12
 SOURCE_PATHS = (
     "gororoba_quantum/compile_evidence.py",
-    "gororoba_quantum/factoring.py",
+    "gororoba_quantum/factoring/core.py",
     "gororoba_quantum/modular_arithmetic.py",
-    "gororoba_quantum/order_finding.py",
+    "gororoba_quantum/factoring/order_finding.py",
     "scripts/mod15_signed_multiplier_census.py",
 )
 

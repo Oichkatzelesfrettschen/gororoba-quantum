@@ -61,7 +61,7 @@ SOURCE_PATHS = (
     "gororoba_quantum/compile_evidence.py",
     "gororoba_quantum/live_run.py",
     "gororoba_quantum/modular_arithmetic.py",
-    "gororoba_quantum/order_finding.py",
+    "gororoba_quantum/factoring/order_finding.py",
     "gororoba_quantum/target_flip.py",
     "requirements.txt",
 )

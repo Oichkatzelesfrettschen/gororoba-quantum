@@ -295,10 +295,10 @@ The parser controls run from the repository root:
 FLOW_PROBE_DIRECTORY="$(mktemp -d)"
 trap 'rm -r -- "$FLOW_PROBE_DIRECTORY"' EXIT
 cflow --no-cpp --all gororoba_quantum/compile_evidence.py \
-  gororoba_quantum/order_finding.py gororoba_quantum/modular_arithmetic.py \
+  gororoba_quantum/factoring/order_finding.py gororoba_quantum/modular_arithmetic.py \
   >"$FLOW_PROBE_DIRECTORY/cflow.out" 2>"$FLOW_PROBE_DIRECTORY/cflow.err"
 cscope -bqk -f "$FLOW_PROBE_DIRECTORY/cscope.out" \
-  gororoba_quantum/compile_evidence.py gororoba_quantum/order_finding.py \
+  gororoba_quantum/compile_evidence.py gororoba_quantum/factoring/order_finding.py \
   gororoba_quantum/modular_arithmetic.py
 cscope -dL -3 append_controlled_modular_multiply \
   -f "$FLOW_PROBE_DIRECTORY/cscope.out"
@@ -846,12 +846,12 @@ All commands run without QPU submission:
 
 ```sh
 PYTHON="${PYTHON:-$(command -v python3)}"
-"$PYTHON" gororoba_quantum/factoring.py
+(cd gororoba_quantum && "$PYTHON" -m factoring)
 "$PYTHON" gororoba_quantum/modular_arithmetic.py
-"$PYTHON" gororoba_quantum/order_finding.py
+"$PYTHON" gororoba_quantum/factoring/order_finding.py
 "$PYTHON" gororoba_quantum/runtime_contracts.py
-"$PYTHON" gororoba_quantum/hybrid_shor.py plan 15
-"$PYTHON" gororoba_quantum/hybrid_shor.py simulate 15 --shots 256 --seed 7
+(cd gororoba_quantum && "$PYTHON" -m factoring.hybrid_shor plan 15)
+(cd gororoba_quantum && "$PYTHON" -m factoring.hybrid_shor simulate 15 --shots 256 --seed 7)
 PYTHONDONTWRITEBYTECODE=1 "$PYTHON" scripts/python_call_graph.py
 "$PYTHON" gororoba_quantum/compile_evidence.py \
   --out results/hw_estimate/n21_heavy_hex_mcx_workspace.json
