@@ -502,7 +502,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" order_finding.py",
+      "cmd": "\"$PYTHON\" -m factoring.order_finding",
       "name": "core-070",
       "seconds": 48.4
     },

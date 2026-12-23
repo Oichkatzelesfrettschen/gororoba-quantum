@@ -178,7 +178,7 @@ cd gororoba_quantum
 "$PYTHON" claim_boundaries.py
 "$PYTHON" sedenion_bundle.py
 "$PYTHON" annihilator_strata.py --max-dimension 256
-"$PYTHON" factoring.py
+"$PYTHON" -m factoring
 "$PYTHON" target_flip.py
 # TargetFlipN21.v is rendered and checked by gororoba-math ci/check_quantum_sources.sh
 # (docs/runbooks/rocq-replay-route.md)

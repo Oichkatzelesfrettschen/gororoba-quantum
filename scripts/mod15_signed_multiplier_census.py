@@ -10,7 +10,7 @@ controlled Gray-path transposition of 0 and 15 that restores them.
 
 The census verifies every circuit as a 32-state unitary (control qubit 0, work
 qubits 1..4) on both input domains, derives the ideal order-finding yield under
-the decoder in factoring.py at the phase-bit count order_finding uses for
+the decoder in factoring/core.py at the phase-bit count order_finding uses for
 N = 15, and compiles one controlled multiplier per base on the static FakeFez
 target. Base 14 = -1 has order 2 and a^(r/2) = -1, so the factor extractor
 rejects it: it is the arithmetic negative control, executable and

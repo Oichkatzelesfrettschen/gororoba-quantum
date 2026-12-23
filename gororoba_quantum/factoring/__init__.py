@@ -3,7 +3,8 @@
 Scope: a demonstration at N = 15, a = 2, and a negative result.
 docs/design/factoring/notes.md derives why no product of Cayley-Dickson basis
 left multiplications is a modular multiplier at any dimension, against the
-published RSA-2048 resource floor of arXiv:2505.15917. No module here holds key
+RSA-2048 resource estimate of arXiv:2505.15917, the cost of one construction
+rather than a proven lower bound. No module here holds key
 material, a protocol or an attack: the host stages are exact arithmetic over a
 modulus below 2^64, and the circuits are order finding on a textbook case.
 

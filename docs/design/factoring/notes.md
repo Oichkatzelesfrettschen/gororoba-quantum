@@ -538,7 +538,7 @@ PYTHONDONTWRITEBYTECODE=1 "$PYTHON" scripts/mod15_signed_multiplier_census.py \
   removes the Fredkin gates. The primary's ideal factor yield is 0.5; the exact
   uniform-decoder yield is 0.296875, so experiment summaries report the margin
   over both controls.
-- `"$PYTHON" order_finding.py` checks the multiplier on the full register, the
+- `"$PYTHON" -m factoring.order_finding` checks the multiplier on the full register, the
   eigenvalues i^s, and the readout exactly. The generic controlled synthesis of
   the rotation costs 248 CZ on the FakeFez target; the Fredkin form costs 67.
 - The live dry run of 2026-10-10T17:23:16Z placed the group on ibm_kingston at

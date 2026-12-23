@@ -1,8 +1,8 @@
-<!-- Scope: a bounded demonstration at N = 15 and a negative result. This note
-derives why no product of Cayley-Dickson basis left multiplications is a modular
-multiplier at any dimension, and compares one published RSA-2048 resource
-estimate with this hardware. It holds no key material, no protocol and no
-attack. -->
+<!-- Scope: a bounded order-finding demonstration at N = 15 on real and simulated
+hardware. This note covers the host and QPU architecture, the Boolean coefficient
+derivation, the synthesis and compiler evidence, and the admission falsifiers. It
+holds no key material, no protocol and no attack; docs/design/factoring/notes.md
+carries the negative result against one published RSA-2048 resource estimate. -->
 # Hybrid Shor architecture for IBM Heron r2
 
 This repository now carries a bounded, end-to-end Shor decomposition. The
@@ -848,7 +848,7 @@ All commands run without QPU submission:
 PYTHON="${PYTHON:-$(command -v python3)}"
 (cd gororoba_quantum && "$PYTHON" -m factoring)
 "$PYTHON" gororoba_quantum/modular_arithmetic.py
-"$PYTHON" gororoba_quantum/factoring/order_finding.py
+(cd gororoba_quantum && "$PYTHON" -m factoring.order_finding)
 "$PYTHON" gororoba_quantum/runtime_contracts.py
 (cd gororoba_quantum && "$PYTHON" -m factoring.hybrid_shor plan 15)
 (cd gororoba_quantum && "$PYTHON" -m factoring.hybrid_shor simulate 15 --shots 256 --seed 7)

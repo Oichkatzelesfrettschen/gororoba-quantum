@@ -518,8 +518,16 @@ class DirectCallCollector(ast.NodeVisitor):
 def _module_inventory() -> tuple[dict[str, str], dict[str, Path]]:
     module_sources: dict[str, str] = {}
     source_paths: dict[str, Path] = {}
-    for source_path in sorted(SOURCE_ROOT.glob("*.py")):
+    # The package modules of gororoba_quantum/factoring/ import their siblings by bare name, as the
+    # flat modules beside them do, so the inventory keys both by file stem; a repeated stem would
+    # shadow one module's bindings, so it raises instead.
+    package_paths = sorted(SOURCE_ROOT.glob("factoring/*.py"))
+    for source_path in sorted(SOURCE_ROOT.glob("*.py")) + package_paths:
         module_name = source_path.stem
+        if module_name.startswith("__"):
+            continue
+        if module_name in module_sources:
+            raise ValueError(f"two modules share the stem {module_name}: {source_paths[module_name]} and {source_path}")
         module_sources[module_name] = source_path.read_text(encoding="utf-8")
         source_paths[module_name] = source_path
     return module_sources, source_paths
