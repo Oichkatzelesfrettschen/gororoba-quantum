@@ -180,8 +180,11 @@ of the other record-check groups. `core-record-check-09` lists the record under 
 ## Cross-path runs
 
 [prediction-cross-path.md](prediction-cross-path.md) was committed before runs P1 to P4. All ran on one Zen 4 CPU, with
-the kernel forced by hand for P1 to P3. "Moved" counts the float fields whose recorded digits differ from the record's,
-of 1987 fields under a bound and 138 rounding residuals; the comparison also clears 71 decisions and 8 tied pairs.
+the kernel forced by hand for every run but P4. "Moved" counts the float fields whose recorded digits differ from the
+record's, of 1940 fields under a bound and 138 rounding residuals; the comparison also clears 71 decisions and the minimum pair
+of each of the 8 summaries in both records. The predicted runs passed the rule as committed with the prediction. Review
+then tightened it: 47 model and band inputs became exact, and the minimum pair of the recomputed record is checked too.
+The table states the result under the tightened rule, applied to the saved records of the same runs.
 
 | Run | OpenBLAS core | numpy targets | Moved | Result |
 |---|---|---|---|---|
@@ -192,8 +195,9 @@ of 1987 fields under a bound and 138 rounding residuals; the comparison also cle
 | not predicted | Katmai (requested as Prescott) | native | 444 | passes every rule |
 | read before the bounds were set | Haswell | native | 445 | passes every rule |
 
-P1 and P2 differ from each other in 212 fields, so they are two tests of the bounds. P3 is no third test: numpy's
-dispatch targets move no field of this record, and the OpenBLAS core alone selects its digits. Every run used the same
+P1 and P2 differ from each other in 212 fields, so they are two tests of the bounds. P3 is no third test: on
+this CPU the disabled dispatch targets move no field of this record. The Haswell core forced on this CPU and native on
+an AVX2 host, whose numpy enables X86_V3 alone, return equal values in every field. The predicted runs used one
 CPU, libm and library builds, so a machine with another libm or another OpenBLAS build stays untested.
 
 ## Consumers
@@ -222,8 +226,8 @@ N = 512 and 1024 as items (a) and (c).
   1.5e-7) and the pair that attains the ordered-phase passivity minimum, (30, 31)
   against (29, 30), whose margins agree to rounding deep in the ordered chain.
   `core-record-check-09` on a Haswell-core CPU, the AVX2 build host included, therefore compares within bounds: each
-  float stays within the bound that a correlator error of 1e-14 gives its field, each string, integer and decision
-  stays equal, and each classified value clears its band edge by more than its bound. That pass is weaker than a byte
+  float stays within the bound of its field, each input, string, integer and decision stays equal, and each classified
+  value clears its band edge by more than its bound. That pass is weaker than a byte
   match: it leaves the digits of 138 rounding residuals and six orientation flags uncompared. The bounds were set after
   the Haswell run was read, so [prediction-cross-path.md](prediction-cross-path.md) tests them on paths that no run had
   read; "Cross-path runs" below reports them.

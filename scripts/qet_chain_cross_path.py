@@ -4,11 +4,16 @@ numpy and OpenBLAS select their kernels from the CPU, so two CPUs round the chai
 bits. docs/design/native-numeric-replay.md sets the rule: runs on one numeric path compare by bytes, and across paths
 every string, integer, flag and decision stays exact while each float stays within a bound of its field.
 
-Bounds. Each follows from CORRELATOR, the absolute error allowed in one Pfaffian expectation, and from RELATIVE, the
-rounding of two values at ten significant digits.
+Bounds. CORRELATOR is the absolute error allowed in one Pfaffian expectation, and RELATIVE the rounding of two values
+at ten significant digits. The bounds of the closed form and of the fits are propagated from the two. ENERGY,
+WRONG_SIGN_DENSE, RESIDUAL and ANGLE_RESIDUAL are fixed tolerances. No error analysis of the SVD or of the Pfaffian
+elimination derives CORRELATOR or a tolerance: they were set after one run on another path was read, and
+docs/evidence/qet-chain-reference/prediction-cross-path.md names the runs that test them.
 
+- An input of the model or of a prediction (INPUTS and the model block) is exact.
 - <Y Y>, <X X>, <Z Z> connected and A_ab carry CORRELATOR; a sum over the energy terms carries ENERGY.
-- E_B_closed = A^2 / (sqrt(C^2 + A^2) + C) moves by its own value at |A| + CORRELATOR less its value at |A|.
+- E_B_closed = A^2 / (sqrt(C^2 + A^2) + C) moves by its own value at |A| + CORRELATOR less its value at |A|. An error e
+  of C moves it by e E_B / sqrt(C^2 + A^2), which RELATIVE |E_B| covers while e <= ENERGY and C > 0.01.
 - A fitted coefficient moves by at most sum_j |pinv(design)_ij| dy_j, dy_j = 2 CORRELATOR / |A_j| + RELATIVE for the
   logarithm of E_B and half the first term for that of |<Y Y>|.
 - The dense minimizer resolves an angle to about 1e-7, and a wrong-sign energy is of first order in the angle, so its
@@ -16,7 +21,7 @@ rounding of two values at ten significant digits.
 - A residual (the names of is_residual) is a distance from zero made of rounding alone: both records keep it below
   RESIDUAL, or ANGLE_RESIDUAL for an angle, and their digits are not compared.
 - The pair that attains a passivity minimum can tie with others to rounding, by reflection or deep in the ordered
-  chain: the recorded pair passes when its margin on this path equals the recorded minimum within ENERGY.
+  chain: the pair of each record passes when its margin on this path equals the minimum of its own record within ENERGY.
 - The orientation in which an SVD returns an unresolved lowest mode is no result, so its flag is not compared.
 
 decisions() then requires every value a prediction band or a sign classifies to lie farther from the edge than its
@@ -38,7 +43,9 @@ RESIDUAL = 1e-10
 ANGLE_RESIDUAL = 1e-6
 RELATIVE = 1e-9
 
-PATH_KEYS = ("python", "numpy", "scipy", "machine", "numpy_dispatch", "blas", "caps")
+PATH_KEYS = ("python", "numpy", "scipy", "machine", "numpy_dispatch", "blas")
+"""The kernel caps are absent: numpy_dispatch and the core in blas name the path that a cap selects."""
+INPUTS = frozenset({"k", "g", "band", "band_half_width", "band_minimum", "predicted"})
 CORRELATORS = frozenset({"A_ab", "YY", "XX", "ZZ_connected"})
 PLATFORM_FLAG = "ground_state_flipped_orientation"
 Path = tuple[str | int, ...]
@@ -56,6 +63,10 @@ def same_path(written: Mapping[str, Any], here: Mapping[str, Any]) -> bool:
     return all(key in written and key in here and written[key] == here[key] for key in PATH_KEYS)
 
 
+def is_input(path: Path) -> bool:
+    return path[0] == "model" or not INPUTS.isdisjoint(path)
+
+
 def is_residual(path: Path) -> bool:
     name = str(path[-1])
     return (
@@ -66,6 +77,8 @@ def is_residual(path: Path) -> bool:
 
 
 def closed_form_bound(c_b: float, a_ab: float) -> float:
+    require(c_b > 0.01, "the error of C_b stays below RELATIVE of E_B_closed")
+
     def energy(a: float) -> float:
         return a * a / (math.hypot(c_b, a) + c_b)
 
@@ -226,7 +239,7 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
             counts["not compared"] += 1
         elif path[:-1] in pairs:
             continue
-        elif not isinstance(left, float):
+        elif not isinstance(left, float) or is_input(path):
             require(left == right, f"{label}: {left!r} against {right!r}")
             counts["exact"] += 1
         elif is_residual(path):
@@ -239,12 +252,15 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
             require(abs(left - right) <= bound, f"{label}: {left} against {right} exceeds the bound {bound:.1e}")
             counts["bounded"] += 1
             counts["moved"] += int(left != right)
-    for path, n, k, summary in minimum_pairs(stored):
-        a, b = summary["passivity_margin_min_pair"]
-        margin, least = margin_at(n, k, (a, b)), summary["passivity_margin_min"]
-        require(
-            abs(margin - least) <= bound_of((*path, "passivity_margin_min"), least, derived),
-            f"{'.'.join(map(str, path))}: the pair ({a}, {b}) has margin {margin} here against the minimum {least}",
-        )
-        counts["tied pairs"] += 1
+    for record in (stored, here):
+        for path, n, k, summary in minimum_pairs(record):
+            a, b = summary["passivity_margin_min_pair"]
+            label = f"{'.'.join(map(str, path))}: the pair ({a}, {b})"
+            require(a != b and 0 <= a < n and 0 <= b < n, f"{label} names no two sites of the chain")
+            margin, least = margin_at(n, k, (a, b)), summary["passivity_margin_min"]
+            require(
+                abs(margin - least) <= bound_of((*path, "passivity_margin_min"), least, derived),
+                f"{label} has margin {margin} here against the minimum {least}",
+            )
+            counts["tied pairs"] += 1
     return counts | {"decisions": decisions(stored, derived)}

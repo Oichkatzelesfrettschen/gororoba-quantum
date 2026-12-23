@@ -32,7 +32,9 @@ def recorded_margin(record: Record) -> cross_path.MarginAt:
         (n, k, tuple(summary["passivity_margin_min_pair"])): summary["passivity_margin_min"]
         for _, n, k, summary in cross_path.minimum_pairs(record)
     }
-    return lambda n, k, pair: margins[(n, k, pair)]
+    ordered = record["phases"]["ordered"]
+    margins[(record["model"]["n_long"], ordered["k"], (29, 30))] = ordered["all_pairs"]["passivity_margin_min"]
+    return lambda n, k, pair: margins.get((n, k, pair), 0.0)
 
 
 def compare(stored: Record, edit: Callable[[Record], None]) -> dict[str, int]:
@@ -71,6 +73,15 @@ INSIDE = {
     "the orientation of an unresolved mode": put("dense_agreement", 0, "ground_state_flipped_orientation", value=True),
 }
 OUTSIDE = {
+    "a correlator just past its bound": shift(*ORDERED, "curve", 9, "YY", by=3e-14),
+    "an energy just past its bound": shift(*ORDERED, "curve", 20, "E_B", by=3e-12),
+    "an angle just past its limit": put("dense_agreement", 0, "max_abs_difference", "angle", value=2e-6),
+    "an input of the model": shift("model", "noise_floor", by=5e-13),
+    "a coupling": shift(*ORDERED, "k", factor=1 + 1e-10),
+    "a band edge": shift("prediction_check", "ordered_kappa", "band", 0, by=1e-12),
+    "a pair that misses the minimum": put(*ORDERED, "all_pairs", "passivity_margin_min_pair", value=[3, 9]),
+    "a value that is no number": put(*ORDERED, "curve", 0, "A_ab", value=float("nan")),
+    "a pair outside the chain": put(*ORDERED, "all_pairs", "passivity_margin_min_pair", value=[-999, 999]),
     "a correlator": shift(*ORDERED, "curve", 0, "A_ab", by=1e-10),
     "a small closed form": shift(*ORDERED, "curve", 9, "E_B_closed", factor=1.001),
     "a power fit": shift("critical_scaling", 4, "fit_E_B", "exponent", by=2e-8),
@@ -91,7 +102,7 @@ OUTSIDE = {
 @pytest.mark.parametrize("edit", INSIDE.values(), ids=INSIDE.keys())
 def test_rounding_between_paths_is_accepted(stored: Record, edit: Callable[[Record], None]) -> None:
     counts = compare(stored, edit)
-    if counts["bounded"] < 1000 or counts["exact"] < 500 or counts["tied pairs"] != 8 or counts["decisions"] < 30:
+    if counts["bounded"] < 1000 or counts["exact"] < 500 or counts["tied pairs"] != 16 or counts["decisions"] < 30:
         raise AssertionError(f"a rule lost its fields: {counts}")
 
 
@@ -133,6 +144,8 @@ def test_the_pairs_that_tie_with_the_minimum_and_one_that_does_not(stored: Recor
         (("prediction_check", "ordered_kappa", "value"), 2.36 + 5e-5),
         (("prediction_check", "addendum_exponent_sequence", "values", 1), 4.046273835),
         (("dense_agreement", 0, "dense_wrong_sign_rise_minus_E_B_min"), 5e-10),
+        (("phases", "ordered", "all_pairs", "no_communication_max"), -5e-13),
+        (("prediction_check", "ordered_E_B_fall_d4_to_d12", "value"), 1000.0),
     ],
 )
 def test_a_value_within_its_bound_of_an_edge_fails_closed(
@@ -164,7 +177,7 @@ def test_a_record_without_its_environment_is_refused(stored: Record) -> None:
         chain_reference.check_record(body(stored), body(stored), stored["environment"])
 
 
-@pytest.mark.parametrize("key", cross_path.PATH_KEYS)
+@pytest.mark.parametrize("key", ["python", "numpy", "scipy", "machine", "numpy_dispatch", "blas"])
 def test_each_environment_key_separates_two_paths(stored: Record, key: str) -> None:
     written = stored["environment"]
     if not cross_path.same_path(written, copy.deepcopy(written)):
