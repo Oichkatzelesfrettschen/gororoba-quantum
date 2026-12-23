@@ -118,3 +118,56 @@ this.
   compression of L_(w_t) is s_t(x^2)^2 with s_t(u) = s_0(u + t^2) as polynomials over Q, and s_t is squarefree for all
   four t or for none. Falsifier: a pair (point, w) at which some s_t differs from s_0(u + t^2) or the squarefree flag
   changes with t.
+
+## Seventh revision: nullity divisible by 8, and points where s is never squarefree, written before its test
+
+Exploratory runs preceded this revision and count as no test of it: integer points at n = 5 to 7 (2,300 points, exact
+ranks) agreed with (H) outside its exception, and exact runs at the two A_6 points of K18 gave a repeated s for every w
+tried. The derivation follows; no run of the boxes of K17 has been made.
+
+Written consequences. (H) Let m >= 2, A = A_m, p a nonzero pure element of A and q a basis unit other than e_0 of
+A_(m+1), so (p, q) = p + e_(2h) q lies in A_(m+2), h = 2^m. Write R_p for right multiplication and N(a) = dim ker L_a.
+For |p| != 1:
+
+- q = r in A: dim ker L_((p,q)) = 2 dim ker L_((p,r)), the second kernel taken in A_(m+1); this also holds for |p| = 1
+  when p is not orthogonal to r;
+- q = e_h r with r != e_0 in A: dim ker L_((p,q)) = 2 (N(p + r) + N(p - r)) in A;
+- q = e_h: dim ker L_((p,q)) = 2 dim ker(R_p^2 + 1) in A.
+
+Each second factor is divisible by 4, so 8 divides the nullity. Argument. L_q^2 = R_q^2 = -1 for a basis unit q, so the
+kernel equations p c = conj(d) q and d p = -q conj(c) give d = -q (conj(c) p) and make x = conj(c) range over
+ker(S^2 + 1), S = L_q R_p on A_(m+1) = A + A e_h. Two facts serve every case: p z = -z p + 2 Re(z) p + 2 Re(p z) for
+pure p, so L_p z = -R_p z when z is orthogonal to 1 and p; and L_u, R_u are skew for pure u.
+
+- q = r: S^2 is block diagonal with blocks S_1^2 and S_2^2, S_1 = L_r R_p, S_2 = R_r R_p. Let U_i = ker(S_i^2 + 1).
+  A u in U_1 lies in U_2, and conversely, once <u,1>, <u,r>, <u p,1> and <u p,r> vanish. On U_1, (S u) p = r u, and
+  <u,1> = <(S u) p, r> = -|p|^2 <u,1>, so <u,1> = 0. On U_2, (S u) p = u r, and with b = <p,r>,
+  (1 - |p|^2) <u,1> = -2 b <u p, r>. Each U_i therefore meets the other in codimension at most 3 unless b = 0 and
+  |p| = 1. dim U_1 = dim ker L_((p,r)) and dim U_1 + dim U_2 are divisible by 4, so dim U_1 = dim U_2.
+- q = e_h r: S exchanges the two halves, so the nullity is 2 dim V, V = {c : p z = c r, z = (c p) r}, and dim V is even
+  because 4 divides the nullity. Compare W = {c : z p = -c r} = ker(S_2^2 - 1) = ker R_(p+r) + ker R_(p-r), of
+  dimension N(p + r) + N(p - r). On V, <c,1> = -|p|^2 <c,1> and (|p|^2 - 1) <z,1> = 2 b <c,1>, so <z,1> = 0. On W,
+  (1 + |p|^2) <c,1> = -2 b <z,1> and (1 + |p|^2) <z,1> = -2 b <c,1>, and 2 |b| < 1 + |p|^2, so <z,1> = 0. One condition,
+  <z,p> = 0, is left on each side, so the dimensions differ by at most 1; dim V is even and 4 divides dim W, so they
+  are equal.
+- q = e_h: V = {c : p z = c}, z = c p, W = {c : z p = -c} = ker(R_p^2 + 1). On V, <c,1> = -|p|^2 <c,1> and
+  |p|^2 <z,1> = -<z,1>; on W, |p|^2 <c,1> = <c,1> and |p|^2 <z,1> = <z,1>. Both pairs vanish, so V = W, and 4 divides the
+  dimension of an eigenspace of R_p^2, conjugate to L_p^2 (Proposition 3.20 of arXiv 0905.2987).
+
+In the K11 box p = e_1 +- e_2 +- e_b lies in A_5 with |p|^2 = 3, which is why 8 divides every nullity there. In the K14
+box b >= 32 puts p outside A_5, and (H) says nothing.
+
+- **K16 (the K11 box by formula).** At every point of the K11 box with c > 64 the nullity equals the value of (H). The
+  nullities were read by K11; the formula values were not computed over the box with every case included. Falsifier: one
+  point that differs.
+- **K17 (fresh boxes).** (a) In A_6 (m = 4), at all 6,510 points p = e_a + 2 e_b, a != b in 1 to 15, q = e_s, s = 1 to
+  31, and (b) in A_8 (m = 6), at all 2,540 points p = e_5 +- e_b +- 2 e_17, b in {6, 9, 23, 40, 58}, q = e_s, s = 1 to
+  127, the nullity equals the value of (H) and is divisible by 8. (c) The hypothesis |p| != 1 is needed: over p = e_a, a
+  = 1 to 15, q = e_s, s = 1 to 31 in A_6, some nullity is 4 modulo 8. Falsifier: one point of (a) or (b) that differs, or
+  (c) with every nullity divisible by 8.
+- **K18 (s never squarefree).** With C_u the compression of L_(e_u) to ker L_y in A_6, (a) at y = e_1 + e_10 + e_23 +
+  e_24, of nullity 8, C_u C_v + C_v C_u is a scalar matrix for all u, v outside {0, 32}, so C_(w')^2 is scalar for every w
+  and s has a double root for every w; (b) at y = e_1 - e_12 + e_24 + e_43, of nullity 8, C_u = 0 for every u outside
+  {0, 32}, so s = (t + w_32^2)^2 for every w; (c) the control e_1 + e_10 fails the scalar test. D_y then vanishes
+  identically at both points, which answers the open question of statement 11 in the negative. Falsifier: one pair u, v
+  of (a), or one u of (b), that fails.
