@@ -19,10 +19,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# A newer pull-request push replaces its stale run; a run on main completes, so
-# every merged result is checked once.
+# A newer pull-request push replaces its stale run. Each push to main has its own group: one group holds one pending
+# run, and a third push would cancel the second before it starts.
 concurrency:
-  group: pr-${{ github.event.pull_request.number || github.ref }}
+  group: pr-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
