@@ -27,9 +27,10 @@ Subcommands, run on the compute workstation from the repository's Python environ
                                   peaks on the normalized score) -> OUT/search3-MODE/, with the best peaks of each
                                   of the four distance shells in OUT/search3-MODE/shells-core-I-J.tsv; MODE grid7 is
                                   the flux grid of factors 1, 1.5, 2 and 3 of GRID7_UNIT_FLUX at 33 to 80 au; MODE of
-                                  search and search3 may list modes joined by commas (forward,cd9,cds9): the forward and
-                                  cdP and cdsP modes of a list share one preparation of the core, and each mode writes
-                                  the folder and files a single-mode run writes
+                                  search and search3 may list modes joined by commas (forward,cd9,cds9): the forward,
+                                  flip, cdP and cdsP modes of a list share one preparation of the core, reverse and
+                                  the revdP modes another, and each mode writes the folder and files a single-mode
+                                  run writes
 
 PREDICTIONS-blind-s19-ccd.md holds the detector, null, admission rule and predictions, committed before the mosaic
 existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
@@ -128,6 +129,9 @@ MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
 # A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit P that keeps at least half the
 # bins live (every P from 1 to 255 at 189 bins); cd_shuffle refuses any other unit.
 CD_MODE = re.compile(r"^cds?([1-9][0-9]{0,2})$")
+# Controls of the shuffle null: flip reverses the finished score images on the forward time axis, and revdP is the
+# reversed pass without the bins that unit P's shuffle leaves empty.
+REVD_MODE = re.compile(r"^revd([1-9][0-9]{0,2})$")
 
 
 def cd_shuffle(n_bins, p, signed):
@@ -157,6 +161,19 @@ def apply_cd_shuffle(u, f, w, source, sign):
         np.where(live, s * f[take], 0.0),
         np.where(live, w[take], 0.0),
     )
+
+
+def apply_order_control(u, f, w, mode):
+    """The score images (u, f, w) of a control mode: reversed in time for flip; for revdP, images of the reversed cube
+    with zeros where the original bin has no partner under unit P."""
+    if mode == "flip":
+        return u[::-1].copy(), f[::-1].copy(), w[::-1].copy()
+    unit = REVD_MODE.match(mode)
+    if not unit:
+        raise ValueError(f"{mode} is no order control")
+    source, _ = cd_shuffle(len(u), int(unit.group(1)), signed=False)
+    keep = (source >= 0)[::-1, None, None]
+    return np.where(keep, u, 0.0), np.where(keep, f, 0.0), np.where(keep, w, 0.0)
 
 
 def set_ccd(value):
@@ -1424,9 +1441,12 @@ class PreparedCore:
 
 
 def preparation_key(mode):
-    """forward and every cdP and cdsP read the unmodified cube and bins and differ after the matched filter, so they
-    share one preparation; every other mode edits the cube or the bins first and prepares alone."""
-    return "forward" if mode == "forward" or CD_MODE.match(mode) else mode
+    """forward, flip and every cdP and cdsP read the unmodified cube and bins and differ after the matched filter, so
+    they share one preparation; reverse and every revdP share the reversed one; every other mode edits the cube or the
+    bins first and prepares alone."""
+    if mode in ("forward", "flip") or CD_MODE.match(mode):
+        return "forward"
+    return "reverse" if REVD_MODE.match(mode) else mode
 
 
 def cd_unit(mode):
@@ -1476,7 +1496,7 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
             n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
             track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
             cube = s19.inject(cube, grid, times, [track], factor * s19.WD81_AMPLITUDE)
-    if mode == "reverse":
+    if preparation_key(mode) == "reverse":
         times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
         tess = s19.tess_positions(Path(out), SECTOR, times)
     split = int(np.argmax(np.diff(times))) + 1
@@ -1526,6 +1546,8 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
     unit = cd_unit(mode)
     if unit:
         u, f, w = apply_cd_shuffle(u, f, w, *cd_shuffle(len(prep.times), *unit))
+    elif mode == "flip" or REVD_MODE.match(mode):
+        u, f, w = apply_order_control(u, f, w, mode)
     support = (w > 0).astype(np.float64)
     gpu = GpuStack(u, f, w, support, prep.split, prep.pad)
     engine = fused_search if ENGINE == "fused" else torch_search
@@ -1644,9 +1666,10 @@ def split_modes(spec):
     """The modes of a MODE argument: one mode, or several joined by commas."""
     modes = spec.split(",")
     for mode in modes:
-        if mode not in MODES and not CD_MODE.match(mode):
+        if mode not in MODES and mode != "flip" and not CD_MODE.match(mode) and not REVD_MODE.match(mode):
             raise SystemExit(
-                "MODE is forward, reverse, inject, flux, grid, grid7, cdP or cdsP, or several joined by commas"
+                "MODE is forward, reverse, inject, flux, grid, grid7, cdP, cdsP, flip or revdP, or several joined by "
+                "commas"
             )
     if len(set(modes)) != len(modes):
         raise SystemExit(f"MODE {spec} repeats a mode")
@@ -1734,6 +1757,7 @@ def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefet
     """Each mode of MODE (one, or several joined by commas) on each core; a mode whose core file exists is skipped."""
     modes = split_modes(mode)
     units = [unit for unit in map(cd_unit, modes) if unit]
+    units += [(int(m.group(1)), False) for m in map(REVD_MODE.match, modes) if m]
     if units:
         bins = len(np.load(Path(binned) / "time.npy"))
         for unit in units:
