@@ -101,13 +101,13 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
 
   | Slab | Census | sizing.json | Ratio |
   |---|---|---|---|
-  | 1 | 5.35e+10 | 1.78e+10 | 3.01 |
-  | 2 | 1.14e+11 | 4.14e+10 | 2.75 |
-  | 3 | 7.81e+10 | 2.26e+10 | 3.45 |
-  | 4 | 2.64e+10 | 1.25e+10 | 2.11 |
-  | 5 | 3.76e+9 | 3.62e+9 | 1.04 |
+  | 1 | 5.35e10 | 1.78e10 | 3.01 |
+  | 2 | 1.14e11 | 4.14e10 | 2.75 |
+  | 3 | 7.81e10 | 2.26e10 | 3.45 |
+  | 4 | 2.64e10 | 1.25e10 | 2.11 |
+  | 5 | 3.76e9 | 3.62e9 | 1.04 |
 
-  hypothesis: the wide lattice is coarse along two axes (generator steps of 1.59 and 2.00 in slab 3, in a cube of width
+  Hypothesis: the wide lattice is coarse along two axes (generator steps of 1.59 and 2.00 in slab 3, in a cube of width
   2), so neither cube volume over |det G| nor a continuum admitted fraction counts its points; the census samples the
   lattice points themselves. The check that separates the two: count the slab 3 lattice points along those axes and
   their admitted fraction against the continuum fraction.
