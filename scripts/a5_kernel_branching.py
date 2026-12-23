@@ -436,22 +436,23 @@ def doubling_unit_holds(unit: fmpq_mat, forms: list[fmpq_mat], k: int) -> bool:
     return unit * unit == -identity and all(unit * c + c * unit == fmpq_mat(k, k) for c in forms)
 
 
-def repeated_root_item(item: tuple[int, Operand]) -> dict[str, Any]:
+def repeated_root_item(item: tuple[int, Operand], unit: int | None = None) -> dict[str, Any]:
     """K18: whether every C_u, u outside {0, h}, vanishes and whether every C_u C_v + C_v C_u is a scalar matrix.
 
     "doubling_unit" reads the two facts that carry the result from C_(w') to C_w = C_(w') + w_h J_K: J_K^2 = -I and
-    J_K C_u = -C_u J_K for every u outside {0, h}.
+    J_K C_u = -C_u J_K for every u outside {0, h}. A given unit takes the place of h: a control.
     """
     n, operand = item
+    h = 1 << (n - 1) if unit is None else unit
     frame = kernel_frame(left_matrix(n, operand))
     k = frame.ncols()
-    forms = [compression(frame, left_matrix(n, ((u, 1),))) for u in range(1, 1 << n) if u != 1 << (n - 1)]
-    unit = compression(frame, left_matrix(n, ((1 << (n - 1), 1),)))
+    forms = [compression(frame, left_matrix(n, ((u, 1),))) for u in range(1, 1 << n) if u != h]
+    doubling = compression(frame, left_matrix(n, ((h, 1),)))
     return {
         "kernel": k,
         "zero": all(c == fmpq_mat(k, k) for c in forms),
         "anticommutators_scalar": scalar_anticommutators(forms, k),
-        "doubling_unit": doubling_unit_holds(unit, forms, k),
+        "doubling_unit": doubling_unit_holds(doubling, forms, k),
     }
 
 
@@ -996,6 +997,12 @@ def self_test() -> None:
         not repeated_root_item((5, REPEATED_ROOT["control"]))["anticommutators_scalar"],
         "K18 control: e_1 + e_10 in A_5, where the units below e_16 alone have scalar anticommutators",
     )
+    for unit in MECHANISM_CONTROLS:
+        row = repeated_root_item((5, REPEATED_ROOT["control"]), unit)
+        require(not row["doubling_unit"], f"K18 control: e_{unit} in place of the doubling unit")
+    stretch = fmpq_mat(2, 2, [1, 0, 0, 2])
+    require(pencil_symmetry([stretch], 2, -1) == 2, "the diagonal matrices commute with diag(1, 2)")
+    require(pencil_symmetry([stretch], 2, 1) == 0, "no nonzero matrix anticommutes with diag(1, 2)")
     turn, flip = fmpq_mat(2, 2, [0, -1, 1, 0]), fmpq_mat(2, 2, [1, 0, 0, -1])
     require(doubling_unit_holds(turn, [flip], 2), "a turn squares to -1 and anticommutes with a reflection")
     require(not doubling_unit_holds(flip, [turn], 2), "K18 control: a unit whose square is 1")

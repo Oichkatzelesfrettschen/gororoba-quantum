@@ -197,6 +197,16 @@ def test_repeated_root_points_and_their_control() -> None:
     expect(record.repeated_root_item((5, record.REPEATED_ROOT["control"]))["anticommutators_scalar"], False)
 
 
+def test_another_unit_fails_the_doubling_unit_field_of_the_repeated_root_row() -> None:
+    for unit in record.MECHANISM_CONTROLS:
+        expect(record.repeated_root_item((5, record.REPEATED_ROOT["control"]), unit)["doubling_unit"], False)
+
+
+def test_symmetry_dimensions_separate_commutant_and_anticommutant() -> None:
+    stretch = fmpq_mat(2, 2, [1, 0, 0, 2])
+    expect((record.pencil_symmetry([stretch], 2, -1), record.pencil_symmetry([stretch], 2, 1)), (2, 0))
+
+
 def test_validate_rejects_changed_unit_pair_and_repeated_root_rows() -> None:
     retained = json.loads((ROOT / "docs/evidence/a5-kernel-branching/result.json").read_text(encoding="utf-8"))
     retained["sources"] = record.sources()

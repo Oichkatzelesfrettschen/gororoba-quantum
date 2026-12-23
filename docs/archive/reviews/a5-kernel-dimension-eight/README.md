@@ -12,6 +12,7 @@ ignored files.
 | later | vibe | mistral-5-0-flash | d60058994 | 3 findings; its own mutant run was inconclusive |
 | delta | agy | gemini-4-neon-low | 80fa64dbe, on the merge f99f03fa8 | 1 finding |
 | full pass | agy | gemini-4-neon-high | 95a6acd85 | 7 findings; the config of the shared clone gained branch-tracking entries during the run, the tree did not change |
+| full pass | opencode | opencode-go/deepseek-v4.1-flash#high, paid | 10382653a | 2 findings; confirms statements 12 and 13, the scope of the Lean theorem and the agreement of the texts |
 
 vibe and grok each derived statements 12 and 13 step by step and recomputed points of every case from the
 multiplication table; both confirm them.
@@ -46,6 +47,8 @@ multiplication table; both confirm them.
 | H5 | agy high | statement 12 writes r for an index and for an element | Fixed |
 | H6 | agy high | facts 2 and 3 of the proof leave out "nonzero" and the left-handed identity | Fixed |
 | H7 | agy high | "for no w" lacks "pure"; row A5-773 lacks the scope of the Lean theorem | Fixed |
+| P1 | opencode | the commutant and the anticommutant can swap unseen | Fixed: `pencil_symmetry` reads 2 and 0 at diag(1, 2) |
+| P2 | opencode | the doubling-unit field of a repeated-root row can be a constant | Fixed: with e_8 or e_15 in place of the doubling unit the field is false |
 
 Eight mutants of the script, among them those of H1 to H4, fail the self-test; the unchanged script passes it in the same
 directory.
