@@ -4,9 +4,19 @@ from functools import partial
 from typing import NamedTuple
 
 import numpy as np
-from scipy.ndimage import map_coordinates
 
 import parallel
+
+from .primitives import (
+    APERTURE_HALF,
+    APERTURE_SIZE,
+    MAD_TO_SIGMA,
+    MIN_APERTURE_PIXELS,
+    sample_epsf_patch,
+    sha256_is_odd,
+    temporal_exclusion_slice,
+    validate_gaia_identifiers,
+)
 
 
 class Fits(NamedTuple):
@@ -22,36 +32,36 @@ def background(cube, times, track, index, x, y):
     """Estimate sky and noise outside the moving exclusion tube on both sides."""
     if cube.ndim != 3 or times.shape != (len(cube),) or track.shape != (len(cube), 2):
         raise ValueError("invalid time series")
-    if not (0 <= index < len(cube) and 5 <= x < cube.shape[2] - 5 and 5 <= y < cube.shape[1] - 5):
+    if not (
+        0 <= index < len(cube)
+        and APERTURE_HALF <= x < cube.shape[2] - APERTURE_HALF
+        and APERTURE_HALF <= y < cube.shape[1] - APERTURE_HALF
+    ):
         raise ValueError("aperture outside cube")
-    dt = times - times[index]
-    use = (abs(dt) >= 1.5) & (abs(dt) <= 3)
-    left = dt[use] < 0
-    samples = cube[use, y - 5 : y + 6, x - 5 : x + 6]
-    yy, xx = np.indices((11, 11))
-    u, v = track[use].T
-    outside = (xx + x - 5 - u[:, None, None]) ** 2 + (yy + y - 5 - v[:, None, None]) ** 2 > 9
-    good = np.isfinite(samples) & outside
-    valid = (good[left].sum(0) >= 3) & (good[~left].sum(0) >= 3)
-    image = cube[index, y - 5 : y + 6, x - 5 : x + 6]
-    valid &= np.isfinite(image)
-    patch = np.full((11, 11), np.nan)
+    image, around, left = temporal_exclusion_slice(cube, times, index, track, x, y)
+    good = np.isfinite(around)
+    valid = (good[left].sum(0) >= 3) & (good[~left].sum(0) >= 3) & np.isfinite(image)
+    patch = np.full((APERTURE_SIZE, APERTURE_SIZE), np.nan)
     noise = patch.copy()
     if valid.any():
-        samples = np.where(good, samples, np.nan)[:, valid]
+        samples = np.where(good, around, np.nan)[:, valid]
         sky = np.nanmedian(samples, axis=0)
         patch[valid] = image[valid] - sky
-        noise[valid] = 1.4826 * np.nanmedian(abs(samples - sky), axis=0)
+        noise[valid] = MAD_TO_SIGMA * np.nanmedian(abs(samples - sky), axis=0)
     return patch, noise
 
 
 def fit_patch(kernels, patch, noise, common):
     """Use the same pixels for both templates and retain full-aperture normalization."""
-    if kernels.shape != (2, 11, 11) or any(a.shape != (11, 11) for a in (patch, noise, common)) or common.dtype != bool:
+    if (
+        kernels.shape != (2, APERTURE_SIZE, APERTURE_SIZE)
+        or any(a.shape != (APERTURE_SIZE, APERTURE_SIZE) for a in (patch, noise, common))
+        or common.dtype != bool
+    ):
         raise ValueError("invalid aperture geometry")
     mask = common & np.isfinite(patch) & np.isfinite(noise) & (noise > 0)
     sums = kernels.sum((1, 2))
-    if mask.sum() < 60 or not np.isfinite(kernels).all() or (sums <= 0).any():
+    if mask.sum() < MIN_APERTURE_PIXELS or not np.isfinite(kernels).all() or (sums <= 0).any():
         return None
     unit = kernels / sums[:, None, None]
     full = ((unit - unit.mean((1, 2), keepdims=True)) ** 2).sum((1, 2))
@@ -70,17 +80,17 @@ def fit_patch(kernels, patch, noise, common):
 
 
 def _track(track, *, cube, times, grids, median):
-    yy, xx = np.indices((11, 11))
     result = np.full((5, len(times), 2), np.nan)
     pixels = np.zeros(len(times), int)
     for index, (u, v) in enumerate(track):
         x, y = round(u), round(v)
-        if not (5 <= x < cube.shape[2] - 5 and 5 <= y < cube.shape[1] - 5):
+        if not (
+            APERTURE_HALF <= x < cube.shape[2] - APERTURE_HALF and APERTURE_HALF <= y < cube.shape[1] - APERTURE_HALF
+        ):
             continue
         patch, noise = background(cube, times, track, index, x, y)
-        coords = [11 + 2 * (yy + y - 5 - v), 11 + 2 * (xx + x - 5 - u)]
-        kernels = np.stack([map_coordinates(g, coords, order=1) for g in (median, grids[index])])
-        fit = fit_patch(kernels, patch, noise, np.ones((11, 11), bool))
+        kernels = np.stack([sample_epsf_patch(g, u, v, x, y) for g in (median, grids[index])])
+        fit = fit_patch(kernels, patch, noise, np.ones((APERTURE_SIZE, APERTURE_SIZE), bool))
         if fit is not None:
             result[:, index] = fit[:5]
             pixels[index] = fit[5]
@@ -151,7 +161,7 @@ def contrast(amplitude, variance, *, exclude=None):
     if keep.sum() >= 20:
         values = means[:, keep]
         center = np.median(values, axis=(0, 1))
-        spread = 1.4826 * np.median(abs(values - center), axis=(0, 1))
+        spread = MAD_TO_SIGMA * np.median(abs(values - center), axis=(0, 1))
         np.divide(center, spread, out=scores, where=np.isfinite(spread) & (spread > 0))
     m0, b0, m1, b1 = scores[:4]
     effects = np.array(
@@ -180,8 +190,6 @@ def registration_counts(xy, magnitude, motion, identifiers, size, *, edge=4.0, s
     The neighbor pool omits missing motions. Adding those neighbors can only
     remove matches. Pixel centers have integer coordinates starting at zero.
     """
-    import hashlib
-
     from scipy.spatial import cKDTree
 
     if not np.isfinite([size, edge, separation]).all() or size <= 0 or edge < 0 or separation <= 0:
@@ -191,16 +199,13 @@ def registration_counts(xy, magnitude, motion, identifiers, size, *, edge=4.0, s
         raise ValueError("inconsistent catalog")
     if not np.isfinite(xy).all() or not np.isfinite(magnitude).all():
         raise ValueError("nonfinite astrometry")
-    if len(set(identifiers)) != n or any(
-        not s.isascii() or not s.isdecimal() or s.startswith("0") for s in identifiers
-    ):
-        raise ValueError("invalid source identifiers")
+    validate_gaia_identifiers(identifiers)
     bright = (magnitude <= 14) & np.isfinite(motion).all(1)
     distance = cKDTree(xy[bright]).query(xy, k=2)[0][:, 1]
     inside = ((xy >= edge) & (xy <= size - 1 - edge)).all(1)
     keep = bright & (magnitude >= 10) & (distance >= separation) & inside
     ids = [identifiers[i] for i in np.flatnonzero(keep)]
-    odd = np.array([hashlib.sha256(x.encode("ascii")).digest()[-1] % 2 for x in ids], bool)
+    odd = np.array([sha256_is_odd(x) for x in ids], bool)
     quadrant = (xy[keep][odd] >= (size - 1) / 2) @ [1, 2]
     return (
         [int((~odd).sum()), int(odd.sum()), *np.bincount(quadrant, minlength=4).tolist()],

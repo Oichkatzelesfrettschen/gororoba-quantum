@@ -12,14 +12,21 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.ndimage import map_coordinates
 
-from tess.dyadic_calibration import (
-    MAD_TO_SIGMA,
+from .dyadic_calibration import (
     IVWResult,
     WalshCalibrationResult,
     ivw_matched_amplitude,
     walsh_hadamard_null_calibration,
+)
+from .primitives import (
+    APERTURE_HALF,
+    EPSF_GRID_SIZE,
+    MAD_TO_SIGMA,
+    MIN_APERTURE_PIXELS,
+    MIN_CENTERED_ENERGY_FRACTION,
+    sample_epsf_patch,
+    temporal_exclusion_slice,
 )
 
 # Huber tuning constant: 95 percent asymptotic efficiency at a Gaussian (Huber 1964).
@@ -68,8 +75,8 @@ def gls_patch_amplitude(
     patch: np.ndarray,
     pixel_variance: np.ndarray,
     *,
-    min_pixels: int = 60,
-    min_energy_fraction: float = 0.5,
+    min_pixels: int = MIN_APERTURE_PIXELS,
+    min_energy_fraction: float = MIN_CENTERED_ENERGY_FRACTION,
 ) -> GLSPatchResult | None:
     """Fit intercept + ePSF amplitude by exact 2x2 inverse-variance GLS.
 
@@ -155,24 +162,24 @@ def gls_matched_patch(
         raise ValueError(f"variance_floor must be finite and positive, got {variance_floor!r}")
     if min_side_samples < 1:
         raise ValueError(f"min_side_samples must be at least 1, got {min_side_samples!r}")
-    dtimes = t - t[index]
-    use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
-    left = dtimes[use] < 0
+    data, around, left = temporal_exclusion_slice(
+        a,
+        t,
+        index,
+        path,
+        i,
+        j,
+        t_min_days=t_min_days,
+        t_max_days=t_max_days,
+        exclusion_radius_px=exclusion_radius_px,
+    )
     if not left.any() or left.all():
         return None
 
-    yy, xx = np.indices((11, 11))
-    positions = path[use]
-    around = np.array(a[use, j - 5 : j + 6, i - 5 : i + 6], dtype=np.float64, copy=True)
-    r2 = exclusion_radius_px**2
-    blank = (xx + i - 5 - positions[:, 0, None, None]) ** 2 + (yy + j - 5 - positions[:, 1, None, None]) ** 2 <= r2
-    around[blank] = np.nan
-
-    data = np.asarray(a[index, j - 5 : j + 6, i - 5 : i + 6], dtype=np.float64)
     left_count = np.isfinite(around[left]).sum(axis=0)
     right_count = np.isfinite(around[~left]).sum(axis=0)
     valid = np.isfinite(data) & (left_count >= min_side_samples) & (right_count >= min_side_samples)
-    if not valid.all() and (not allow_partial or int(np.sum(valid)) < 60):
+    if not valid.all() and (not allow_partial or int(np.sum(valid)) < MIN_APERTURE_PIXELS):
         return None
 
     patch = np.full(data.shape, np.nan, dtype=np.float64)
@@ -212,16 +219,15 @@ def gls_track_amplitudes(
         raise ValueError("bin times must be finite and strictly increasing; the Walsh order is the time order")
     if not np.isfinite(path).all():
         raise ValueError("path must be finite")
-    if kernel_grid.shape != (23, 23) or not np.isfinite(kernel_grid).all():
+    if kernel_grid.shape != (EPSF_GRID_SIZE, EPSF_GRID_SIZE) or not np.isfinite(kernel_grid).all():
         raise ValueError("kernel_grid must be a finite 23x23 ePSF grid")
 
     amps = np.full(len(t), np.nan, dtype=np.float64)
     variances = np.full(len(t), np.nan, dtype=np.float64)
-    yy, xx = np.indices((11, 11))
 
     for index, (u, v) in enumerate(path):
         i, j = round(float(u)), round(float(v))
-        if not (5 <= i < a.shape[2] - 5 and 5 <= j < a.shape[1] - 5):
+        if not (APERTURE_HALF <= i < a.shape[2] - APERTURE_HALF and APERTURE_HALF <= j < a.shape[1] - APERTURE_HALF):
             continue
         cleaned = gls_matched_patch(
             a,
@@ -240,7 +246,7 @@ def gls_track_amplitudes(
         if cleaned is None:
             continue
         patch, pixel_var = cleaned
-        kernel = map_coordinates(kernel_grid, [11 + 2 * (yy + j - 5 - v), 11 + 2 * (xx + i - 5 - u)], order=1)
+        kernel = sample_epsf_patch(kernel_grid, float(u), float(v), i, j)
         # The sampled response sums to one, so the amplitude is the source's flux inside the 11x11 footprint in the
         # cube's unit, whatever the normalization of the ePSF grid.
         response = float(kernel.sum())

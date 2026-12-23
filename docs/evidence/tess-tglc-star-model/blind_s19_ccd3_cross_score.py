@@ -49,6 +49,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -946,7 +947,8 @@ def family_cmd(
     frame, sky19 = world.frame, world.sky19
     ref = sky19.track(frame, reference_params(frame), device)[0]
     later = [world.skies[space.strips[s][-1]] for s in (59, 73)]
-    slabs, members_total = [], 0
+    slabs: list[dict[str, Any]] = []
+    members_total = 0
     for slab, (lo, hi) in enumerate(space.slabs):
         try:
             gen, sing, steps = generators(frame, slab, later, device)
@@ -1032,7 +1034,7 @@ def family_cmd(
         sel = np.flatnonzero(slab_of == slab)
         # An infeasible slab has no members, so its admitted test orbits, if any, count as uncovered below; the census
         # names the slab so that a probe verdict at odds with admitted orbits stays visible.
-        census = {
+        census: dict[str, Any] = {
             "slab": slab,
             "test_orbits": int(len(sel)),
             "members": int(info["members"]),
@@ -1147,6 +1149,7 @@ class Scorer:
         self.sky, self.device, self.kappa = sky, device, huber_kappa()
         self.nb, (self.ny, self.nx) = len(sky.times), sky.shape
         self.min_cover = MIN_COVERAGE * self.nb
+        self.uw: Any
         if device is None:
             self.uw = np.concatenate([uw, np.zeros((1, uw.shape[1]), uw.dtype)])
         else:
@@ -1616,7 +1619,8 @@ def null_merge_cmd(famdir: Path, ref: str, shards: int):
         cands = [m["data"][k] for m in metas]
         data[k] = max(cands, key=lambda c: c[0] if c[0] is not None and math.isfinite(c[0]) else -math.inf)
     np.save(out / "offsets.npy", offsets[0])
-    np.savez(out / "maxima.npz", at_max=at_max, **merged)
+    payload: dict[str, Any] = {"at_max": at_max, **merged}
+    np.savez(out / "maxima.npz", **payload)
     meta = dict(metas[0])
     meta.update(
         data=data,
