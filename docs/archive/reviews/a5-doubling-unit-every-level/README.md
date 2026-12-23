@@ -9,6 +9,8 @@ read head a7161f985 on one [brief](brief.md). Fixes and two new predictions land
 | pair, first | agy | gemini-4-neon-low | a7161f985 | report, 1 defect, two structure leads; tree unchanged |
 | pair, second | opencode | opencode-go/subq-savant-1.4-free#high | none | failed attempt: provider.no-route, "Model unavailable" (04:38Z); `opencode-redteam.sh --list` showed no Go or Zen free row |
 | pair, second (fallback 1) | agy | claude-sonnet-5-5-high | a7161f985, detached checkout | report, 3 important and 3 minor findings, three structure leads; tree unchanged |
+| T3, owner's pick | NVIDIA | nvidia-api/auto, answered by nemotron-3.5-lightning-30b-a3b | fcb3705df, public brief with the sources inlined | report, no defect; the ultra and super-vl rows ended at their length limit with no report text |
+| T3, owner's pick | opencode | an OpenCode Go always-free row | none | not run: the client configuration lists `enabled_providers` as two lab-router providers since 04:11:40Z, so `opencode models` lists no row |
 
 The fallback seat ran twice. The first run read the session worktree while that tree moved under the fixes, so the
 session stopped it (04:47Z) and reran the seat on a detached checkout at a7161f985. That run exited 5 because another
@@ -26,6 +28,12 @@ of the pull-request number; both completed reports read the intended head.
 | 4 | Sonnet 4 | K13 follows from K9 (a): J_K^2 = -I and the irreducible x^2 + 1 force (x^2 + 1)^(k/2) | Fixed in 4a6abd546: README statements 9 and 11 and A5-774 count them as one line of evidence |
 | 5 | Sonnet 5 | the K10 controls flip entries that break all three identities, and the opposite algebra passes them | Fixed in 4a6abd546: the self-test requires the opposite algebra to keep the three identities and fail the doubling rule, and a skew-preserving flip of (3, 5) and (3, 6) to break conjugation and anticommutation |
 | 6 | Sonnet 6 | the evidence-class sentence names statement 4; statement 9 is silent on y = 0 | Fixed in 4a6abd546: the sentence names statements 9 and 11, and statement 9 covers y = 0, where the law holds for L_w itself |
+
+The owner chose, at the T3 offer, another OpenCode Go always-free reader and the NVIDIA route. The NVIDIA report
+confirms each of the six claims of its [brief](brief-nvidia.md) and names no defect. Its structure items repeat open
+items of the README: generic squarefreeness away from the listed points, the divisibility by 8, the two sources outside
+`rocq/quantum`, the written step and the width scan past n = 11. Its second item reads nullity 28 as a contradiction
+of the divisibility by 8, which the README confines to the box with b < 32; no change.
 
 ## Structure leads from the readers
 
