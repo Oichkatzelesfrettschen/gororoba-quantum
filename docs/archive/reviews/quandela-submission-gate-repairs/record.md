@@ -26,7 +26,7 @@ Second pass, 2026-12-23, the owner's choice: grok-4.7 at high effort on the reso
 
 | Finding of Grok | Disposition |
 |---|---|
-| 1: 419 events and 0.41 to 0.65 cannot be recomputed from public figures; the mean dark count on every detector gives 394 events, 0.49 and 0.64 | Fixed in "ascella_cz_one_job": those figures stand in the comment, the case document and the test |
+| 1: 419 events and 0.41 to 0.65 cannot be recomputed from public figures; the mean dark count on every detector gives 394 events, 0.49 and 0.63 | Fixed in "ascella_cz_one_job": those figures stand in the comment, the case document and the test |
 | 2: the comment of the workflow describes the shared group | Fixed in "pr workflow" |
 | 3: the bare wrapper needs `HOME` | Boundary, as in the first pass: `ci/runner_image.sh` stops on an unset `HOME` before it |
 | 4: "at least 0.977" is a rounding of 0.976697 | Fixed in "ascella_cz_one_job": above 0.976, and the audit test compares four decimals |

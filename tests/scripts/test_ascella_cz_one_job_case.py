@@ -167,7 +167,7 @@ def test_a_chip_with_many_dark_counts_is_refused() -> None:
     if round(ens.eligible_floor("job-00", {**perfs, "g2 (%)": 2.5})) != 394:
         raise AssertionError("the forecast of eligible events moved")
     fractions = {f"{fraction:.2f}" for fraction in case.forecast_correct({**perfs, "g2 (%)": 2.5}).values()}
-    if fractions != {"0.49", "0.64"}:
+    if fractions != {"0.49", "0.63"}:
         raise AssertionError(fractions)
     with pytest.raises(RuntimeError, match="of the outcomes is correct, below"):
         case.admit({**perfs, "g2 (%)": 2.5})

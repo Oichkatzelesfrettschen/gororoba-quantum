@@ -77,7 +77,7 @@ G2_CEILING = 5.0
 # transmittance gives a correct fraction above 0.754 on the settings of INTERFERING and above 0.976 on the others. Dark
 # counts fill the eligible outcomes with wrong ones, and the number of events falls little: with the mean dark count of
 # 2026-12-22 on every detector the least setting holds 394 events, against 449 without any, so the floor on events
-# admits that chip while 0.49 and 0.64 of its outcomes are correct.
+# admits that chip while 0.49 and 0.63 of its outcomes are correct.
 CORRECT_FLOORS = {"interference": 0.72, "other": 0.95}
 # tomo.detected_clicks adds at most one dark click to an attempt, an expansion that fails near one click an attempt.
 DARK_CLICKS_CEILING = 0.1
