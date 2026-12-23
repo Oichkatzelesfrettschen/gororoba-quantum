@@ -17,7 +17,9 @@ Born weight on the kernel. The route block-encodes L_y as a combination of signe
 ([quantum contracts](../a5-quantum-contracts/README.md)), filters the kernel with a polynomial in L_y^T L_y and reads
 normalized traces with one clean qubit. Its phase oracle costs O(n) gates because the sign of e_a e_b needs only a
 bounded state per bit pair. The same bounded state bounds the bond dimension of L_y as a tensor chain over the bit
-pairs, so a classical contraction computes the same traces exactly. This record measures both bounds and the census
+pairs, so at fixed support and fixed polynomial degree a classical contraction computes the same traces exactly, in
+time linear in n: a polynomial of degree d in L_y^T L_y with m support terms has bond dimension at most (3 m)^(2 d). A
+degree that grows with n, as a shrinking spectral gap would demand, leaves that bound and favors the quantum filter. This record measures both bounds and the census
 the branching question reads, and it records a spectral law that the census exposed.
 
 **Evidence class.** Exact for every statement below, on the inputs the loops name. The quantum estimator is
@@ -44,15 +46,16 @@ unit of the level.
 2. **Mutant (K2).** phi_n + sum a_i b_(n-1-i) has maximum top-down width 26, 64, 144, 406, 619, 1,622 and 2,475 at
    n = 4 to 10. A crossed pairing term breaks the bounded state.
 3. **Bond dimension (K3).** Every basis unit e_p has bond dimension at most 3 at every cut, read for all units at
-   n = 2 to 8 (value 1 at n = 2, values 2 and 3 from n = 3 on). By the same closed form with p fixed, the state after the low bits is one of
-   (q|i = 0), (q|i = p|i != 0) and (q|i nonzero and different), and r = p xor q is fixed bit by bit, so the bound holds at
-   every n; a sum of m units has bond dimension at most 3 m. At n = 5 to 9 the named points have constant bond
+   n = 2 to 8 (value 1 at n = 2, value 2 at n = 3, values 2 and 3 from n = 4 on). By the same closed form with p fixed,
+   the state after the low bits is one of (q|i = 0), (q|i = p|i != 0) and (q|i nonzero and different), and r = p xor q
+   is fixed bit by bit. The sign is a product of one factor per bit pair, so the sign of the low bits multiplies the low
+   tensor factor and adds no state, and the bound holds at every n; a sum of m units has bond dimension at most 3 m. At n = 5 to 9 the named points have constant bond
    dimensions: e_1 + e_10 and e_3 + e_20 5 (e_1 + e_10 also at n = 4), gamma_1(1/2) and both ends of gamma_3 6,
    e_1 + e_10 + e_3 + e_20 8, e_1 + e_10 + 2 (e_20 + e_31) 11.
 4. **Doubled compression spectra (K4).** For w1 and w2 the characteristic polynomial of M_w is s(x^2)^2 with s of
    degree k/4, k the kernel dimension, so every eigenvalue of the compression has even multiplicity, and its square has
    k/4 distinct eigenvalues each four times. This holds on all 3,648 nullity-8 points of the four-term family of
-   statement 7, on gamma_1(1/2) (k = 4), e_3 + e_20 (k = 12) and both ends of gamma_3 (k = 16) in A_5, and on 12 points
+   statement 7, on the seven named points of statement 6 in A_5 (k = 8, 8, 8, 4, 12, 16, 16), and on 12 points
    of A_6: e_1 + e_10 (16), e_3 + e_20 (24) and the first point of each nonzero nullity 4 to 40 of statement 8. s for w1
    is squarefree at every one of these points, and so is s for w2.
 5. **Controls (K5).** At e_1 + e_10 the characteristic polynomial is no square for L_(w1) built from the mutant sign of
@@ -64,12 +67,14 @@ unit of the level.
 6. **Symmetry (K6).** At the seven named points of A_5 the operators X with X C_u + C_u X = 0 for the compressions of
    all 31 imaginary units form the zero space, and the commutant has dimension 4 at e_1 + e_10 and gamma_1(1/2), 2 at
    e_1 + e_10 + 2 (e_20 + e_31) and 1 at the others. The doubling of statement 4 therefore holds where the commutant is
-   the scalars: neither a quaternion commutant nor one common anticommuting operator explains it.
+   the scalars: neither a quaternion commutant nor one common anticommuting operator explains it. A rank over Q keeps
+   its value over Q(i), and an antiunitary Theta = X conj commuting with every i C_u needs X C_u = -C_u X, so no common
+   Kramers symmetry exists either; a structure that depends on w is not excluded.
 7. **A_5 census (K7).** Of the 32,480 points e_1 +- e_a +- e_b +- e_c with 1 < a < b < c < 32, the 29,232 without the
    index 16 have nullity 0, 4, 8, 12 and 16 on 15,976, 8,568, 3,648, 1,016 and 24 points, the counts of the retained
-   [sign census](../a5-nullity-transitions/sign-census.json), and the 3,248 with the index 16 have nullity 0, as double
+   [sign census](../a5-nullity-transitions/sign-census.json), which the script reads and binds by digest, and the 3,248 with the index 16 have nullity 0, as double
    purity requires ([strata](../a5-zero-divisor-strata/README.md), statement 1).
-8. **A_6 census (K8).** The 317,688 points with 1 < a < b < c < 64 have nullity 0, 4, 8, 12, 16, 20, 24, 28, 32, 36
+8. **A_6 census (K8).** The 302,560 points with 1 < a < b < c < 64 have nullity 0, 4, 8, 12, 16, 20, 24, 28, 32, 36
    and 40 on 122,848, 51,448, 61,896, 25,136, 26,872, 6,144, 6,184, 1,856, 72, 72 and 32 points, and each of the 32,480
    points with c < 32 has twice its A_5 nullity, as the doubling (a, 0)(c, d) = (a c, d a) gives: for pure a,
    x a = 0 exactly when a conj(x) = 0, so the right and left kernels of a have one dimension.
@@ -79,6 +84,8 @@ unit of the level.
 - The exploratory float run quoted in [predictions.md](predictions.md) predicted that the quaternion commutant
   produces the doubled spectrum (Kramers pairs). It failed on 2,256 points with commutant dimension 1 and 864 with
   dimension 2; statement 6 is the exact form of that failure.
+- K8 in [predictions.md](predictions.md) gives the A_6 point count as 317,688, which is 8 C(63, 3); the indices 2 to 63
+  give 8 C(62, 3) = 302,560, the sum of the predicted tally, so the tally falsifier is unaffected.
 - K5 (c) failed as written (statement 5), and its first replacement could not be tested because its frame has rank
   below 8. Both outcomes keep their texts in [predictions-revision.md](predictions-revision.md).
 

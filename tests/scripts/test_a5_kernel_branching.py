@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import json
 import sys
 from pathlib import Path
 
@@ -24,6 +26,33 @@ def test_square_form_reads_squares_of_even_polynomials() -> None:
     expect(record.square_form(fmpq_poly([2, 0, 3, 0, 1]) * fmpq_poly([5, 0, 1]))["square"], False)
     expect(record.square_form(fmpq_poly([1, 1]) ** 2)["square"], False)
     expect(record.square_form(fmpq_poly([1, 0, 1]) ** 4)["squarefree"], False)
+    expect(record.square_form(2 * fmpq_poly([1, 0, 1]) ** 2)["square"], False)
+    expect(record.square_form(-(fmpq_poly([1, 0, 1]) ** 2))["square"], False)
+
+
+def test_validate_rejects_mutated_records() -> None:
+    retained = json.loads((ROOT / "docs/evidence/a5-kernel-branching/result.json").read_text(encoding="utf-8"))
+    record.validate(retained)
+    mutations = [
+        ("census_a6", "tally", "0"),
+        ("census_a5", "with_16", "0"),
+        ("unit_bond", "3", "2"),
+    ]
+    for outer, inner, key in mutations:
+        mutant = copy.deepcopy(retained)
+        mutant[outer][inner][key] += 1
+        try:
+            record.validate(mutant)
+        except RuntimeError:
+            continue
+        raise AssertionError(f"validate accepts a changed {outer}/{inner}/{key}")
+    mutant = copy.deepcopy(retained)
+    mutant["spectra_a6"]["e3+e20"]["kernel"] = 20
+    try:
+        record.validate(mutant)
+    except RuntimeError:
+        return
+    raise AssertionError("validate accepts a changed A_6 kernel")
 
 
 def test_layered_width_at_level_five() -> None:

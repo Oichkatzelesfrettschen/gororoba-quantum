@@ -24,6 +24,7 @@ import functools
 import hashlib
 import itertools
 import json
+import math
 import sys
 from collections import Counter
 from pathlib import Path
@@ -61,8 +62,11 @@ NAMED_COMMUTANT: dict[str, int] = {name: c for name, c in zip(NAMED, (4, 1, 2, 4
 NAMED_BOND: dict[str, int] = {name: b for name, b in zip(NAMED, (5, 8, 11, 6, 5, 6, 6), strict=True)}
 MUTANT_WIDTHS = (26, 64, 144, 406, 619, 1622, 2475)
 A5_TALLY = {0: 15976, 4: 8568, 8: 3648, 12: 1016, 16: 24}
+SIGN_CENSUS = "docs/evidence/a5-nullity-transitions/sign-census.json"
+UNIT_BOND_VALUES = {2: {1}, 3: {2}}
+"""Bond values of the units per level; from n = 4 on both 2 and 3 occur."""
 A6_TALLY = {0: 122848, 4: 51448, 8: 61896, 12: 25136, 16: 26872, 20: 6144, 24: 6184, 28: 1856, 32: 72, 36: 72, 40: 32}
-SOURCES = ("gororoba_quantum/cd_core.py", "gororoba_quantum/parallel.py", "scripts/a5_kernel_branching.py")
+SOURCES = ("gororoba_quantum/cd_core.py", "gororoba_quantum/parallel.py", "scripts/a5_kernel_branching.py", SIGN_CENSUS)
 
 
 def require(condition: bool, message: str) -> None:
@@ -186,11 +190,14 @@ def compression(frame: fmpz_mat, rows: list[list[int]]) -> fmpq_mat:
 
 
 def square_form(poly: fmpq_poly) -> dict[str, Any]:
-    """Whether poly = s(x^2)^2, with the degree of s and whether s is squarefree."""
-    _content, factors = poly.factor()
+    """Whether poly = s(x^2)^2 for a rational s, with the degree of s and whether s is squarefree."""
+    content, factors = poly.factor()
+    numerator, denominator = int(content.p), int(content.q)
+    if numerator <= 0 or math.isqrt(numerator) ** 2 != numerator or math.isqrt(denominator) ** 2 != denominator:
+        return {"square": False}
     if any(exponent % 2 for _factor, exponent in factors):
         return {"square": False}
-    root = fmpq_poly([1])
+    root = fmpq_poly([math.isqrt(numerator)]) / math.isqrt(denominator)
     for factor, exponent in factors:
         root *= factor ** (exponent // 2)
     coefficients = root.coeffs()
@@ -298,6 +305,14 @@ def control_item(kind: str) -> dict[str, bool]:
     return result
 
 
+def retained_census() -> dict[int, int]:
+    """The nullity tally of the retained sign census, with the nullity-8 orbit and type labels merged."""
+    tally: Counter[int] = Counter()
+    for label_text, count in json.loads((ROOT / SIGN_CENSUS).read_text(encoding="utf-8"))["tally"].items():
+        tally[int(label_text.split(",")[0].removeprefix("nullity "))] += count
+    return dict(tally)
+
+
 def sources() -> dict[str, str]:
     return {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in SOURCES}
 
@@ -397,6 +412,8 @@ def validate(result: dict[str, Any]) -> None:
     for n in UNIT_BOND_LEVELS:
         require(max(int(v) for v in result["unit_bond"][str(n)]) <= 3, f"K3: every unit has bond at most 3 at n = {n}")
         require(sum(result["unit_bond"][str(n)].values()) == (1 << n) - 1, f"every unit read at n = {n}")
+        values = {int(v) for v in result["unit_bond"][str(n)]}
+        require(values == UNIT_BOND_VALUES.get(n, {2, 3}), f"the unit bond values of the README at n = {n}")
     require(all(v == 5 for v in result["named_bond"]["e1+e10"].values()), "K3: e1+e10 has bond 5 at n = 4 to 9")
     for name, row in result["named_bond"].items():
         require(len({row[str(n)] for n in (6, 7, 8, 9)}) == 1, f"K3: bond of {name} constant at n = 6 to 9")
@@ -413,7 +430,19 @@ def validate(result: dict[str, Any]) -> None:
         for kind in ("w1", "w2"):
             require(row[kind]["square"] and row[kind]["degree"] == row["kernel"] // 4, f"K4: {kind} at {name}")
         require(row["w1"]["squarefree"] and row["w2"]["squarefree"], f"K4: squarefree at {name}")
-    require(len(result["spectra_a6"]) == 12, "two named A_6 points and the first of each of ten nonzero nullities")
+    a6 = result["spectra_a6"]
+    require(len(a6) == 12, "two named A_6 points and the first of each of ten nonzero nullities")
+    require(a6["e1+e10"]["kernel"] == 16 and a6["e3+e20"]["kernel"] == 24, "kernels of the named A_6 points")
+    firsts = {int(name.split(":")[0].removeprefix("first of nullity ")) for name in a6 if name.startswith("first")}
+    require(firsts == set(range(4, 41, 4)), "a first point of every nonzero A_6 nullity 4 to 40")
+    require(
+        all(
+            a6[name]["kernel"] == int(name.split(":")[0].removeprefix("first of nullity "))
+            for name in a6
+            if name.startswith("first")
+        ),
+        "each first point has its nullity",
+    )
     for name, row in result["spectra_a6"].items():
         for kind in ("w1", "w2"):
             require(row[kind]["square"] and row[kind]["degree"] == row["kernel"] // 4, f"K4: {kind} at A_6 {name}")
@@ -428,9 +457,12 @@ def validate(result: dict[str, Any]) -> None:
         require(row["kernel"] == NAMED_NULLITY[name], f"K6: kernel of {name}")
         require(row["anticommutant"] == 0, f"K6: zero anticommutant at {name}")
         require(row["commutant"] == NAMED_COMMUTANT[name], f"K6: commutant at {name}")
+    require(retained_census() == A5_TALLY, "the constant tally equals the retained sign census")
     require(result["census_a5"]["without_16"] == {str(k): v for k, v in A5_TALLY.items()}, "K7: retained tally")
+    require(sum(A5_TALLY.values()) == 29232 and 8 * math.comb(30, 3) == 32480, "A_5 point counts")
     require(result["census_a5"]["with_16"] == {"0": 3248}, "K7: every point with e_16 has nullity 0")
     require(result["census_a6"]["tally"] == {str(k): v for k, v in A6_TALLY.items()}, "K8: A_6 tally")
+    require(sum(A6_TALLY.values()) == 8 * math.comb(62, 3) == 302560, "302,560 points with 1 < a < b < c < 64")
     require(result["census_a6"]["doubling_failures"] == 0, "K8: every A_5 point doubles in A_6")
     require(result["census_a6"]["doubling_checked"] == 32480, "K8: the doubling read on every point with c < 32")
     require(result["sources"] == sources(), "source digests")
@@ -465,13 +497,10 @@ def self_test() -> None:
     require(not control_item("mutant")["square"], "the mutant sign table removes the square")
     rows = left_matrix(5, NAMED["e1+e10"])
     require(fmpz_mat(rows) * kernel_frame(rows) == fmpz_mat(32, 8), "the kernel frame is annihilated")
-    tampered = {"census_a6": {"tally": {"0": 1}, "doubling_failures": 0}}
-    try:
-        require(tampered["census_a6"]["tally"] == {str(k): v for k, v in A6_TALLY.items()}, "K8: A_6 tally")
-    except RuntimeError:
-        pass
-    else:
-        raise RuntimeError("a tampered tally passes")
+    require(not square_form(2 * fmpq_poly([1, 0, 1]) ** 2)["square"], "a non-square content reads non-square")
+    require(not square_form(-(fmpq_poly([1, 0, 1]) ** 2))["square"], "a negative content reads non-square")
+    require(square_form(fmpq_poly([4]) * fmpq_poly([1, 0, 1]) ** 2)["square"], "a square content reads square")
+    require(retained_census() == A5_TALLY, "the retained census tally")
     print("self-test passed")
 
 

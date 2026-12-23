@@ -6066,7 +6066,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_branching.py --self-test",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_branching.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_kernel_branching.py --self-test",
       "name": "core-a5-kernel-branching-self-test",
       "seconds": 2.0
     },
