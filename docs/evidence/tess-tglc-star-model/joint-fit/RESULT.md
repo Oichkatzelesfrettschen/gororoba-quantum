@@ -6,26 +6,33 @@ speed.
 
 | Distance, flux | V4 | joint fit | ratio | predicted |
 |---|---|---|---|---|
-| 150 au, 0.6 e/s | 140 of 288 | 201 of 288 | 1.44 | 0.85 to 1.25: failed, higher |
-| 250 au, 0.8 e/s | 112 | 200 | 1.79 | at least 1.15: held |
-| 400 au, 1.2 e/s | 43 | 200 | 4.65 | at least 1.8: held |
+| 150 au, 0.6 e/s | 141 of 288 | 200 of 288 | 1.42 | 0.85 to 1.25: failed, higher |
+| 250 au, 0.8 e/s | 109 | 199 | 1.83 | at least 1.15: held |
+| 400 au, 1.2 e/s | 43 | 198 | 4.60 | at least 1.8: held |
 
-- Reversed maximum, joint over V4, median over cores: 1.113 with the mask (predicted 0.95 to 1.12, held), 1.246 without
-  it (larger, held).
+- Reversed maximum, joint over V4, median over cores: 1.122 with the mask (predicted 0.95 to 1.12: failed by 0.002), 1.248
+  without it (larger, held).
 - Flux read at the rounded track at 400 au: joint fit 0.569 (0.50 to 0.75, held), V4 0.314 (0.25 to 0.40, held). These ranges
   are the second draft, changed after a check on core 3,6 and before the record was committed.
 - Neither line against the claims is met: the ratio at 400 au is above 1.3, the mask lowers the median ratio, and the
-  joint fit recovers more bodies with the mask (201 200 200) than without it (167 169 173).
+  joint fit recovers more bodies with the mask (200 199 198) than without it (167 169 173).
 - Part of V4's loss at 400 au is its single null scale: with one scale per trial track V4 recovers 109 118 88 and the joint
-  fit 186 195 197, a ratio of 2.2 at 400 au. The joint fit carries the length of the track in its own norm and gains nothing
+  fit 188 195 195, a ratio of 2.2 at 400 au. The joint fit carries the length of the track in its own norm and gains nothing
   from that scale.
 
 The joint fit serves as a second statistic beside V4 at 110 to 440 au, with its own reversed pass and the star mask.
 
+## Correction after the first run
+
+In the first run the joint fit kept the tracks that V4 dropped for too little coverage, and a missing null sample counted as
+zero in V4's local scale. Review found this. Both scores now drop the same tracks and measure the null on covered starts,
+and all twelve cores were run again; the figures above are from that run. The first run gave 140 112 43 for V4 and 201 200 200 for
+the joint fit, with a median ratio of reversed maxima of 1.113, which held. No prediction or threshold was changed.
+
 ## Open: one threshold for the whole detector
 
-Against the largest reversed maximum of all twelve cores the joint fit recovers 50 62 85 and V4 44 29 11. Core 0,1 sets
-that threshold: its reversed maximum is 9.04, higher than without the mask (8.30), since the mask changes the local null.
+Against the largest reversed maximum of all twelve cores the joint fit recovers 50 61 85 and V4 43 27 10. Core 0,1 sets
+that threshold: its reversed maximum is 9.03, higher than without the mask (8.30), since the mask changes the local null.
 
 Observation after the run, not predicted: in seven of the twelve cores (0,1 0,4 2,0 2,5 4,2 4,6 5,1) the largest forward and
 the largest reversed peak lie within 15 columns and 7 rows of each other. A body leaves at most a tenth of its bins on a
@@ -50,7 +57,7 @@ under G, which needs no star list.
 ## Limits
 
 - One field and one CCD; fluxes were chosen so that V4 recovers about half of the bodies at 150 and 250 au.
-- 201 of 288 is a count against one reversed maximum per core, not a false-alarm rate.
+- 200 of 288 is a count against one reversed maximum per core, not a false-alarm rate.
 - The forward maxima of the clean cube exceed the reversed ones on ten of twelve cores. None is claimed as a body.
 
 - The norm sums G over the whole-pixel track, as the stack does. It leaves out two small effects: the score clips each bin
