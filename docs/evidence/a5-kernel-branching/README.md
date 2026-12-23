@@ -172,15 +172,17 @@ coordinates vanish.
    y = p + e_(2h) q in A_(m+2)**, with the value
    - 2 dim ker L_(p + e_h r), taken in A_(m+1), for q = e_r in A_m, also at |p| = 1 when p is not orthogonal to e_r;
    - 2 (N(p + e_r) + N(p - e_r)), taken in A_m, for q = e_(h + r), r != 0;
-   - 2 dim ker(R_p^2 + 1), taken in A_m, for q = e_h.
+   - 2 dim ker(R_p^2 + 1), taken in A_m, for q = e_h. The record computes ker(L_p^2 + 1), of the same dimension, since
+     conjugation carries R_p to -L_p for pure p.
 
    The proof is written in the seventh revision of [predictions-revision.md](predictions-revision.md). It reduces ker L_y
-   to ker(S^2 + 1), S = L_q R_p on A_(m+1), and compares two kernels that differ only through L_z p = -R_z p off
-   span(1, p). For q = e_r the two halves have dimensions divisible by 4 that differ by at most 3; for q = e_(h + r) the
+   to ker(S^2 + 1), S = L_q R_p on A_(m+1), and compares two kernels that differ only through u z = -z u, valid for
+   pure u and every z orthogonal to 1 and u. For q = e_r the two halves have dimensions divisible by 4 that differ by at most 3; for q = e_(h + r) the
    half has even dimension within 1 of a multiple of 4; for q = e_h the two kernels coincide. The condition on |p| is what
    removes the last linear condition in each count. In the K11 box p = e_1 +- e_2 +- e_b lies in A_5 with |p|^2 = 3, so
-   every nullity there is divisible by 8; in the K14 box b >= 32 puts p outside A_5, and nullity 28 occurs. The value
-   agrees with the exact nullity at all 7,308 points of the K11 box with c > 64 and e_c of coefficient +1, at the 6,510
+   every nullity there is divisible by 8, for either sign of e_c: the proof uses q only through L_q^2 = R_q^2 = -1, which
+   -q shares, and each value is unchanged under q -> -q. In the K14 box b >= 32 puts p outside A_5, and nullity 28
+   occurs. The value agrees with the exact nullity at all 7,308 points of the K11 box with c > 64 and e_c of coefficient +1, at the 6,510
    points p = e_a + 2 e_b of A_6, at 2,540 points of A_8 that all have nullity 0, and at 762 points of A_8 of which 448
    have nullities 8 to 80. The condition is needed: at |p| = 1, over p = e_a and every q in A_6, 126 points have nullity
    4, 84 have 12, 84 have 20 and 156 have 28. This refutes the conjecture of the earlier review that p in A_m alone
