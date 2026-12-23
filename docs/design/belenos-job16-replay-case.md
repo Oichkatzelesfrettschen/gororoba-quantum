@@ -1,9 +1,9 @@
 # Belenos job-16 byte replay case
 
-Written case, awaiting owner approval, for one qpu:belenos job that replays belenos_mesh/job-16's circuit byte for byte
+Case for one qpu:belenos job that replays belenos_mesh/job-16's circuit byte for byte
 and separates a chip or server change after the 2026-11-27 outage from a property of the off-cone mechanisms case
-([script](../../scripts/belenos_job16_replay.py), cases in `results/quandela/cases/belenos_job16_replay/job-00`). No job
-was submitted, planned against the live service or created in writing this case.
+([script](../../scripts/belenos_job16_replay.py), cases in `results/quandela/cases/belenos_job16_replay/job-00`). Job
+a3eb02eb ran on 2026-11-28; the preregistered reading is "neither" ([findings](#findings-run-of-2026-11-28)).
 
 ## What the job measures
 

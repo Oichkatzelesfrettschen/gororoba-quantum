@@ -1,7 +1,8 @@
 # Belenos off-cone mechanisms case
 
-Written case for three qpu:belenos jobs that separate the surviving origins of the off-cone packets (pool row
-QPU-43). Nothing is submitted; every `--submit` waits for the owner's approval of this case. Builder:
+Case for three qpu:belenos jobs that were to separate the surviving origins of the off-cone packets. The jobs 7b918f1c,
+74edcf2e and 21baf895 ran on 2026-11-28; the routing of mesh 29dc6ef8 was lost in all three, so every verdict on a mechanism is
+withheld ([findings](#findings)). Builder:
 [scripts/belenos_offcone_mechanisms.py](../../scripts/belenos_offcone_mechanisms.py). Cases:
 `results/quandela/cases/belenos_offcone_mechanisms/job-00` (cases.json sha256
 `3cfea723a031a0ec359c0dbcd38d0c97e873d0c7e25b4b63f806eeaa8e9d86d7`), `job-01` (`b3aaa1bd08aae40346ea989d12d3ff474e29d2b94fe39a60b1e6256552be4383`, mitigations off) and
