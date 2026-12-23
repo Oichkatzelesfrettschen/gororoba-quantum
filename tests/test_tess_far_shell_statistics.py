@@ -138,6 +138,30 @@ class JointFit(unittest.TestCase):
         self.assertTrue(np.all(found["pool"][:, :10] == -99.0))
         self.assertAlmostEqual(float(np.median(found["pool"][:, 10:])), np.sqrt(2), delta=0.05)
 
+    @unittest.skipUnless(TORCH, "torch is not installed")
+    def test_dropped_starts_leave_every_map_alone(self) -> None:
+        import torch
+
+        tracks, side = 48, 130
+        phase = np.arange(tracks * side * side, dtype=float).reshape(tracks, side, side)
+        raw = np.sin(0.7548776662466927 * 2 * np.pi * phase)
+        # The left strip is covered by 20 of 48 tracks, so its starts are dropped although some scores are finite.
+        raw[20:, :, :60] = np.nan
+        loud = raw.copy()
+        loud[:20, :, :60] = 40.0
+        plain, other = (joint.best_maps(torch.from_numpy(v.astype(np.float32))) for v in (raw, loud))
+        for name in joint.NORMS:
+            np.testing.assert_array_equal(plain[name], other[name])
+            self.assertTrue(np.all(plain[name][:, :60] == -99.0))
+
+    def test_bank_norms_read_the_whole_pixel_lags(self) -> None:
+        g = joint.precision(correlated(12, 0.5))
+        axis = (np.arange(23) - 11) / 2
+        rho = joint.autocorrelation(np.exp(-(axis[:, None] ** 2) - axis[None] ** 2 / 4))
+        bank = np.stack([np.stack([k * np.arange(12) // 3, np.arange(12) // 5 - k], 1) for k in range(4)])
+        expected = [joint.track_norm(g, rho, s) for s in bank]
+        np.testing.assert_array_equal(joint.bank_norms(g, rho, bank), expected)
+
     def test_score_counts_against_the_own_reversed_maximum(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             # Bodies score 5 in V4 and 7 in the joint fit. Reversed maxima 6 and 8, forward ones 7.5 and 5.

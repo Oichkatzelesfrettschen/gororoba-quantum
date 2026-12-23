@@ -10,6 +10,7 @@ share.
 """
 
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -25,33 +26,41 @@ def shared(a, b):
     return sum(track.tobytes() in known for track in a)
 
 
-def main():
+def core_rows(name, binned, stage2):
+    """The two table rows of core I,J."""
     import blind_search_ccd as ccd
     from track_scale import geometry
 
     from tess.blind_search import centre_kernel
 
+    i, j = map(int, name.split(","))
+    geo = geometry(binned, stage2, i, j)
+    cube, _ = ccd._core_cube(Path(binned), Path(stage2), i, j)
+    grid = np.load(Path(stage2) / "grids.npy")[geo["tile"]]
+    y0, y1, x0, x1 = geo["window"]
+    _, _, covariance = joint_fit.joint_images(cube, centre_kernel(grid), (slice(y0, y1), slice(x0, x1)))
+    g, rho = joint_fit.precision(covariance), joint_fit.autocorrelation(grid)
+    forward = joint_fit.trial_bank(geo, stage2, geo["times"])
+    backward = joint_fit.trial_bank(geo, stage2, joint_fit.mirrored(geo["times"], geo["t0"]))[:, ::-1].copy()
+    rows = []
+    for label, bank in (("forward", forward), ("reverse", backward)):
+        norm = np.percentile(joint_fit.bank_norms(g, rho, bank), [10, 50, 90])
+        move = (bank[:, -1] - bank[:, 0]).mean(0)
+        rows.append(
+            f"{name}\t{label}\t{len(bank)}\t"
+            + "\t".join(f"{v:.2f}" for v in norm)
+            + f"\t{move[0]:.1f}\t{move[1]:.1f}\t{shared(forward, backward)}"
+        )
+    return rows
+
+
+def main():
+    from parallel import ordered_map
+
     binned, stage2, out, *names = sys.argv[1:]
     lines = ["core\tpass\ttracks\tnorm_10\tnorm_50\tnorm_90\tcolumns\trows\tshared"]
-    for name in names:
-        i, j = map(int, name.split(","))
-        geo = geometry(binned, stage2, i, j)
-        cube, _ = ccd._core_cube(Path(binned), Path(stage2), i, j)
-        grid = np.load(Path(stage2) / "grids.npy")[geo["tile"]]
-        y0, y1, x0, x1 = geo["window"]
-        _, _, covariance = joint_fit.joint_images(cube, centre_kernel(grid), (slice(y0, y1), slice(x0, x1)))
-        g, rho = joint_fit.precision(covariance), joint_fit.autocorrelation(grid)
-        forward = joint_fit.trial_bank(geo, stage2, geo["times"])
-        backward = joint_fit.trial_bank(geo, stage2, joint_fit.mirrored(geo["times"], geo["t0"]))[:, ::-1].copy()
-        for label, bank in (("forward", forward), ("reverse", backward)):
-            norm = np.percentile([joint_fit.track_norm(g, rho, s) for s in bank], [10, 50, 90])
-            move = (bank[:, -1] - bank[:, 0]).mean(0)
-            lines.append(
-                f"{name}\t{label}\t{len(bank)}\t"
-                + "\t".join(f"{v:.2f}" for v in norm)
-                + f"\t{move[0]:.1f}\t{move[1]:.1f}\t{shared(forward, backward)}"
-            )
-        print(lines[-2], lines[-1], sep="\n", flush=True)
+    for rows in ordered_map(partial(core_rows, binned=binned, stage2=stage2), names, min_items=2):
+        lines += rows
     Path(out).write_text("\n".join(lines) + "\n")
 
 

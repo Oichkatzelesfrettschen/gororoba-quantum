@@ -74,11 +74,19 @@ def path_pixels(stage2, geo, times, delta, velocity):
     )
 
 
+def trial(node, stage2, geo, times):
+    """Distance, end-to-end length and rounded shifts of one trial (distance, velocity)."""
+    delta, velocity = node
+    offset = path_pixels(stage2, geo, times, delta, velocity) - geo["center"]
+    return float(delta), float(np.hypot(*(offset[-1] - offset[0]))), np.rint(offset).astype(int)
+
+
 def measure(binned, stage2, i, j):
     """(distance, length, spread) of TRACKS evenly spaced trials over the reversed cube of core i,j."""
     import blind_search_ccd as ccd
     import blind_search_s19 as s19
 
+    from parallel import ordered_map
     from tess.blind_search import (
         centre_kernel,
         distance_grid,
@@ -95,12 +103,10 @@ def measure(binned, stage2, i, j):
     grid = np.load(Path(stage2) / "grids.npy")[geo["tile"]]
     f, w = matched_filter(residual, variance, centre_kernel(grid))
     span = float(times[-1] - times[0])
+    nodes = [(delta, velocity) for delta in distance_grid() for velocity in velocity_grid(geo["n0"], delta, span)]
     trials = {}
-    for delta in distance_grid():
-        for velocity in velocity_grid(geo["n0"], delta, span):
-            offset = path_pixels(stage2, geo, times, delta, velocity) - geo["center"]
-            shift = np.rint(offset).astype(int)
-            trials.setdefault(shift.tobytes(), (float(delta), float(np.hypot(*(offset[-1] - offset[0]))), shift))
+    for found in ordered_map(partial(trial, stage2=stage2, geo=geo, times=times), nodes):
+        trials.setdefault(found[2].tobytes(), found)
     bank = list(trials.values())
     shifts = [shift for *_, shift in bank]
     split = int(np.argmax(np.diff(times))) + 1

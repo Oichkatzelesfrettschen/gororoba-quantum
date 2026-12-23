@@ -11,6 +11,7 @@ the same grid without interpolation.
 
 import csv
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+from parallel import ordered_map  # noqa: E402
 
 PHASES = ((0, 0), (0, 1), (1, 0), (1, 1))
 VARIANTS = (("whole", 1.0), ("half", 0.5))  # step of the searched starts, pixels
@@ -165,6 +167,10 @@ def robust(values):
     return middle, 1.4826 * float(np.median(np.abs(np.asarray(values) - middle)))
 
 
+def run_named(core, binned, stage2):
+    return run_core(binned, stage2, *core)
+
+
 def summarize(rows):
     """Clean center and scale per variant, the significance of the injected tracks and the half to whole ratio."""
     significance = {}
@@ -196,11 +202,12 @@ def main():
         print(f"gain over {len(gain)} tiles: min {gain.min():.3f}, median {np.median(gain):.3f}, max {gain.max():.3f}")
     elif command == "run":
         binned, stage2, out, *cores = args
-        for core in cores:
-            i, j = map(int, core.split(","))
+        named = [tuple(map(int, core.split(","))) for core in cores]
+        found = ordered_map(partial(run_named, binned=binned, stage2=stage2), named, min_items=2)
+        for (i, j), rows in zip(named, found, strict=True):
             path = Path(out) / f"forced-{i}-{j}.tsv"
             path.parent.mkdir(parents=True, exist_ok=True)
-            lines = ["\t".join(COLUMNS)] + ["\t".join(map(str, r)) for r in run_core(binned, stage2, i, j)]
+            lines = ["\t".join(COLUMNS)] + ["\t".join(map(str, r)) for r in rows]
             path.write_text("\n".join(lines) + "\n")
             print(path.name, len(lines) - 1, flush=True)
     elif command == "score":

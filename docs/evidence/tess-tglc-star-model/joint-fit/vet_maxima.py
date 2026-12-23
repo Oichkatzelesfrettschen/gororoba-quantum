@@ -14,6 +14,7 @@ the noise of one bin. A maximum is a twin when the other pass of the core has it
 import csv
 import json
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -68,11 +69,55 @@ def variables(binned, vsx, gaia):
     return found, wcs.all_world2pix(np.array([f[:2] for f in found]), 1, quiet=True)
 
 
-def main():
+def core_rows(path, binned, stage2, listed, place, typical):
+    """One table row for the forward and one for the reversed maximum of the core of a maxima table."""
     import blind_search_ccd as ccd
     from track_scale import geometry
 
     from tess.blind_search import centre_kernel
+
+    record = json.loads((Path(binned) / "bins.json").read_text())
+    (c0, c1), (r0, r1) = record["columns"], record["rows"]
+    with path.open() as handle:
+        top = [
+            r
+            for r in csv.DictReader(handle, delimiter="\t")
+            if (r["mask"], r["score"], r["norm"]) == ("star", "joint", "pool")
+        ]
+    i, j = map(int, top[0]["core"].split(","))
+    geo = geometry(binned, stage2, i, j)
+    y0, y1, x0, x1 = geo["window"]
+    inside = (slice(y0, y1), slice(x0, x1))
+    cube, _ = ccd._core_cube(Path(binned), Path(stage2), i, j)
+    kernel = centre_kernel(np.load(Path(stage2) / "grids.npy")[geo["tile"]])
+    images, _, covariance = joint_fit.joint_images(cube, kernel, inside)
+    images = images[(slice(None), *inside)]
+    power = excess_power(images, joint_fit.precision(covariance))
+    reached = disc_maximum(power)
+    spots = [(int(r["x"]), int(r["y"])) for r in top]
+    twin = abs(spots[0][0] - spots[1][0]) <= TWIN[0] and abs(spots[0][1] - spots[1][1]) <= TWIN[1]
+    left, bottom, *_ = ccd.core_geometry(i, j, c1 - c0 + 1, r1 - r0 + 1)
+    lines = []
+    for r, (x, y) in zip(top, spots, strict=True):
+        column, row = left + c0 + x, bottom + r0 + y
+        distance = np.hypot(*(place - (column, row)).T)
+        k = int(distance.argmin())
+        px, py, series = course(images, power, x, y)
+        px, py = px + left + c0, py + bottom + r0
+        lines.append(
+            f"{i},{j}\t{r['pass']}\t{r['value']}\t{column}\t{row}\t{'yes' if twin else 'no'}\t{reached[y, x]:.2f}\t"
+            f"{(reached >= reached[y, x]).mean():.4f}\t{listed[k][2]}\t{listed[k][3]}\t{listed[k][4]}\t"
+            f"{distance[k]:.1f}\t{(typical <= distance[k]).mean():.3f}\t{px},{py}\t"
+            + f"{np.hypot(*(place[k] - (px, py))):.1f}\t"
+            + " ".join(f"{v:.1f}" for v in series)
+        )
+    return lines
+
+
+def main():
+    from scipy.spatial import cKDTree
+
+    from parallel import ordered_map
 
     binned, stage2, vsx, gaia, tables, out = sys.argv[1:]
     record = json.loads((Path(binned) / "bins.json").read_text())
@@ -82,44 +127,13 @@ def main():
     grid = np.column_stack(
         [c0 + (steps * 0.7548776662466927 % 1) * (c1 - c0), r0 + (steps * 0.5698402909980532 % 1) * (r1 - r0)]
     )
-    typical = np.array([np.hypot(*(place - p).T).min() for p in grid])
+    typical = cKDTree(place).query(grid)[0]
     lines = [
         "core\tpass\tvalue\tcolumn\trow\ttwin\tpower\tchance\tvariable\ttype\tmag\tdistance_px\tnear\tpixel\tto_star\tcourse"
     ]
-    for path in sorted(Path(tables).glob("maxima-*.tsv")):
-        with path.open() as handle:
-            top = [
-                r
-                for r in csv.DictReader(handle, delimiter="\t")
-                if (r["mask"], r["score"], r["norm"]) == ("star", "joint", "pool")
-            ]
-        i, j = map(int, top[0]["core"].split(","))
-        geo = geometry(binned, stage2, i, j)
-        y0, y1, x0, x1 = geo["window"]
-        inside = (slice(y0, y1), slice(x0, x1))
-        cube, _ = ccd._core_cube(Path(binned), Path(stage2), i, j)
-        kernel = centre_kernel(np.load(Path(stage2) / "grids.npy")[geo["tile"]])
-        images, _, covariance = joint_fit.joint_images(cube, kernel, inside)
-        images = images[(slice(None), *inside)]
-        power = excess_power(images, joint_fit.precision(covariance))
-        reached = disc_maximum(power)
-        spots = [(int(r["x"]), int(r["y"])) for r in top]
-        twin = abs(spots[0][0] - spots[1][0]) <= TWIN[0] and abs(spots[0][1] - spots[1][1]) <= TWIN[1]
-        left, bottom, *_ = ccd.core_geometry(i, j, c1 - c0 + 1, r1 - r0 + 1)
-        for r, (x, y) in zip(top, spots, strict=True):
-            column, row = left + c0 + x, bottom + r0 + y
-            distance = np.hypot(*(place - (column, row)).T)
-            k = int(distance.argmin())
-            px, py, series = course(images, power, x, y)
-            px, py = px + left + c0, py + bottom + r0
-            lines.append(
-                f"{i},{j}\t{r['pass']}\t{r['value']}\t{column}\t{row}\t{'yes' if twin else 'no'}\t{reached[y, x]:.2f}\t"
-                f"{(reached >= reached[y, x]).mean():.4f}\t{listed[k][2]}\t{listed[k][3]}\t{listed[k][4]}\t"
-                f"{distance[k]:.1f}\t{(typical <= distance[k]).mean():.3f}\t{px},{py}\t"
-                + f"{np.hypot(*(place[k] - (px, py))):.1f}\t"
-                + " ".join(f"{v:.1f}" for v in series)
-            )
-        print(lines[-2], lines[-1], sep="\n", flush=True)
+    rows = partial(core_rows, binned=binned, stage2=stage2, listed=listed, place=place, typical=typical)
+    for found in ordered_map(rows, sorted(Path(tables).glob("maxima-*.tsv")), min_items=2):
+        lines += found
     Path(out).write_text("\n".join(lines) + "\n")
 
 

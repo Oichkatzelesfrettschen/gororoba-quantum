@@ -11,6 +11,7 @@ OUT/joint-I-J.tsv, one row per injected body, and OUT/maxima-I-J.tsv, the larges
 import csv
 import json
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -34,17 +35,25 @@ def catalog_rows(path):
     return [dict(zip(head, (v.strip() for v in x.split("\t")), strict=False)) for x in lines[3:]]
 
 
+def bright_stars(path):
+    """Designation to (right ascension, declination, G, kind) of the bright stars of one Gaia cone."""
+    with path.open() as handle:
+        return {
+            r["designation"]: (float(r["ra"]), float(r["dec"]), float(r["phot_g_mean_mag"]), "gaia")
+            for r in csv.DictReader(handle)
+            if r["phot_g_mean_mag"] and float(r["phot_g_mean_mag"]) <= BRIGHT
+        }
+
+
 def mask_table(binned, stage2, vsx, gaia, out):
     from astropy.io import fits
 
+    from parallel import ordered_map
     from tess.ffi_field import frame_wcs
 
     found = {}
-    for path in sorted((Path(stage2) / "cones").glob("t*-full.csv")):
-        with path.open() as handle:
-            for r in csv.DictReader(handle):
-                if r["phot_g_mean_mag"] and float(r["phot_g_mean_mag"]) <= BRIGHT:
-                    found[r["designation"]] = (float(r["ra"]), float(r["dec"]), float(r["phot_g_mean_mag"]), "gaia")
+    for part in ordered_map(bright_stars, sorted((Path(stage2) / "cones").glob("t*-full.csv")), min_items=2):
+        found |= part
     for path, keys, kind in (
         (vsx, ("RAJ2000", "DEJ2000", "max", "Name"), "vsx"),
         (gaia, ("RA_ICRS", "DE_ICRS", "Gmagmean", "Source"), "gaia-variable"),
@@ -148,39 +157,47 @@ def joint_images(cube, kernel, inside):
     return images, weight, sample @ sample.T / sample.shape[1]
 
 
+def end_to_end(track):
+    return track[-1] - track[0]
+
+
+def orbit_shift(node, stage2, geo, times, along, basis):
+    """Rounded shifts of the orbit at distance d that ends a pixels along the parallax and b across it."""
+    from track_scale import path_pixels
+
+    a, b, d = node
+    across = np.array([-along[1], along[0]])
+    rest = end_to_end(path_pixels(stage2, geo, times, d, np.zeros(3)))
+    slope = np.array([end_to_end(path_pixels(stage2, geo, times, d, e * 1e-4)) - rest for e in basis]).T / 1e-4
+    velocity = np.linalg.solve(slope, a * along + b * across - rest) @ basis
+    return np.rint(path_pixels(stage2, geo, times, d, velocity) - geo["center"]).astype(int)
+
+
 def trial_bank(geo, stage2, times):
     """Rounded shifts (tracks, bins, 2) of a lattice of end-to-end displacements, STEP pixels apart, that bound orbits
     between LOW and HIGH au reach."""
     from track_scale import path_pixels
 
+    from parallel import ordered_map
     from tess.blind_search import escape_speed_au_day, tangent_basis
 
     basis = np.array(tangent_basis(geo["n0"]))
     span = times[-1] - times[0]
-
-    def ends(track):
-        return track[-1] - track[0]
-
-    near = ends(path_pixels(stage2, geo, times, 30.0, np.zeros(3)))
+    near = end_to_end(path_pixels(stage2, geo, times, 30.0, np.zeros(3)))
     length = float(np.hypot(*near))
-    along = near / length
-    across = np.array([-along[1], along[0]])
     distance = np.geomspace(LOW, HIGH, 200)
     parallax = length * 30.0 / distance
     reach = np.array([escape_speed_au_day(d + 1) * span / d * 206264.806 / 21.0 for d in distance])
+    ahead = np.arange(-20.0, length + 60.0, STEP)
     side = np.arange(-int(60 / STEP), int(60 / STEP) + 1) * STEP
+    bound = np.hypot(ahead[:, None, None] - parallax, side[:, None]) <= reach + 0.5 * STEP
+    first, last = bound.argmax(-1), len(distance) - 1 - bound[..., ::-1].argmax(-1)
+    middle = 1.0 / np.mean(1.0 / np.stack([distance[first], distance[last]]), axis=0)
+    nodes = [(float(ahead[i]), float(side[j]), float(middle[i, j])) for i, j in np.argwhere(bound.any(-1))]
+    make = partial(orbit_shift, stage2=stage2, geo=geo, times=times, along=near / length, basis=basis)
     shifts = {}
-    for a in np.arange(-20.0, length + 60.0, STEP):
-        for b in side:
-            near_by = np.flatnonzero(np.hypot(a - parallax, b) <= reach + 0.5 * STEP)
-            if not len(near_by):
-                continue
-            d = 1.0 / np.mean(1.0 / distance[near_by][[0, -1]])
-            rest = ends(path_pixels(stage2, geo, times, d, np.zeros(3)))
-            slope = np.array([ends(path_pixels(stage2, geo, times, d, e * 1e-4)) - rest for e in basis]).T / 1e-4
-            velocity = np.linalg.solve(slope, a * along + b * across - rest) @ basis
-            shift = np.rint(path_pixels(stage2, geo, times, d, velocity) - geo["center"]).astype(int)
-            shifts.setdefault(shift.tobytes(), shift)
+    for shift in ordered_map(make, nodes):
+        shifts.setdefault(shift.tobytes(), shift)
     return np.stack(list(shifts.values()))
 
 
@@ -210,6 +227,7 @@ def best_maps(raw):
     from scipy.ndimage import uniform_filter
 
     valid = torch.isfinite(raw).float().mean(0).cpu().numpy() > 0.5
+    kept = torch.from_numpy(valid).to(raw.device)
     pick = torch.from_numpy(np.linspace(0, len(raw) - 1, NULL_TRACKS).astype(int)).to(raw.device)
     sample = raw[pick].double().cpu().numpy()
     known = np.isfinite(sample) & valid
@@ -225,7 +243,7 @@ def best_maps(raw):
     z = (raw - to(mean)) / to(scale)
     out = {"pool": torch.nan_to_num(z, nan=-99.0).amax(0).cpu().numpy()}
     for k in range(len(z)):
-        good = z[k][torch.isfinite(z[k])].clamp(-4, 4)
+        good = z[k][torch.isfinite(z[k]) & kept].clamp(-4, 4)
         z[k] = (z[k] - good.mean()) / good.std()
     out["track"] = torch.nan_to_num(z, nan=-99.0).amax(0).cpu().numpy()
     return {k: np.where(valid, v, -99.0) for k, v in out.items()}
@@ -238,7 +256,20 @@ def mirrored(times, t0):
 
 def track_norm(g, rho, shift):
     """Variance of the summed joint score of one track: sum over bin pairs of G times the ePSF autocorrelation."""
-    return float((g * rho((shift[None] - shift[:, None]).astype(float))).sum())
+    return float((g * rho(shift[None] - shift[:, None])).sum())
+
+
+def bank_norms(g, rho, bank):
+    """track_norm of every track of a bank (tracks, bins, 2) of whole pixels, with rho read from a table of its lags.
+
+    The serial loop takes 16 ms for 119 tracks of 189 bins, the largest bank of the twelve cores.
+    """
+    reach = int((bank.max(1) - bank.min(1)).max())
+    axis = np.arange(-reach, reach + 1.0)
+    table = rho(np.stack(np.meshgrid(axis, axis, indexing="ij"), -1)).ravel()
+    flat = bank[..., 0] * len(axis) + bank[..., 1]
+    middle = reach * len(axis) + reach
+    return np.array([float((g * table.take(s[None] - s[:, None] + middle)).sum()) for s in flat])
 
 
 def track_scores(sums, norm, kappa, cover):
@@ -341,8 +372,8 @@ def run_core(binned, stage2, mask_file, i, j):
     clean, weight, covariance = joint_images(cube, kernel, inside)
     g = precision(covariance)
     norm = {
-        "forward": np.array([track_norm(g, rho, s) for s in forward]),
-        "reverse": np.array([track_norm(g[::-1, ::-1], rho, s) for s in backward]),
+        "forward": bank_norms(g, rho, forward),
+        "reverse": bank_norms(g[::-1, ::-1], rho, backward),
     }
     base = {"V4": v4_images(cube, times, kernel), "joint": np.tensordot(g, clean, 1)}
 
@@ -370,16 +401,18 @@ def run_core(binned, stage2, mask_file, i, j):
         # The covariance is measured on the cube that is searched, bodies included.
         h = precision(covariance)
         state = {"V4": v4_images(data, times, kernel), "joint": np.tensordot(h, images, 1)}
-        weights = np.array([track_norm(h, rho, s) for s in forward])
+        weights = bank_norms(h, rho, forward)
         returned = []
-        for _, _, track in placed:
-            whole = np.rint(track)
-            expect = amplitude * per_flux * np.sqrt(np.median(along(np.broadcast_to(weight, cube.shape), track)))
-            rise = (along(np.tensordot(h, images - clean, 1), track)).sum()
-            fu, fw = (along(np.nan_to_num(a), track) for a in (state["V4"][2] - base["V4"][2], state["V4"][1]))
-            returned.append(
-                (rise / (expect * track_norm(h, rho, whole)), fu.sum() / max(fw.sum(), 1e-30) / (amplitude * per_flux))
-            )
+        own = bank_norms(h, rho, np.stack([np.rint(track).astype(int) for *_, track in placed]))
+        depth = np.broadcast_to(weight, cube.shape)
+        joint_rise = np.tensordot(h, images - clean, 1)
+        v4_rise, v4_weight = np.nan_to_num(state["V4"][2] - base["V4"][2]), np.nan_to_num(state["V4"][1])
+        # Reading 24 bodies takes 3 ms, their tracks 12 to 33 ms.
+        for (_, _, track), norm_of_body in zip(placed, own, strict=True):
+            expect = amplitude * per_flux * np.sqrt(np.median(along(depth, track)))
+            rise = along(joint_rise, track).sum()
+            fu, fw = along(v4_rise, track), along(v4_weight, track)
+            returned.append((rise / (expect * norm_of_body), fu.sum() / max(fw.sum(), 1e-30) / (amplitude * per_flux)))
         for name, mask in masks.items():
             found = search(masked(state, mask), forward, weights, geo["window"], n)
             for b, (x, y, _) in enumerate(placed):
