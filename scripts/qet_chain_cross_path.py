@@ -1,0 +1,244 @@
+"""Comparison of a qet-chain-reference record with its recomputation on another CPU's numeric path.
+
+numpy and OpenBLAS select their kernels from the CPU, so two CPUs round the chain's correlators differently in the last
+bits. docs/design/native-numeric-replay.md sets the rule: runs on one numeric path compare by bytes, and across paths
+every string, integer, flag and decision stays exact while each float stays within a bound of its field.
+
+Bounds. Each follows from CORRELATOR, the absolute error allowed in one Pfaffian expectation, and from RELATIVE, the
+rounding of two values at ten significant digits.
+
+- <Y Y>, <X X>, <Z Z> connected and A_ab carry CORRELATOR; a sum over the energy terms carries ENERGY.
+- E_B_closed = A^2 / (sqrt(C^2 + A^2) + C) moves by its own value at |A| + CORRELATOR less its value at |A|.
+- A fitted coefficient moves by at most sum_j |pinv(design)_ij| dy_j, dy_j = 2 CORRELATOR / |A_j| + RELATIVE for the
+  logarithm of E_B and half the first term for that of |<Y Y>|.
+- The dense minimizer resolves an angle to about 1e-7, and a wrong-sign energy is of first order in the angle, so its
+  minimum carries WRONG_SIGN_DENSE.
+- A residual (the names of is_residual) is a distance from zero made of rounding alone: both records keep it below
+  RESIDUAL, or ANGLE_RESIDUAL for an angle, and their digits are not compared.
+- The pair that attains a passivity minimum can tie with others to rounding, by reflection or deep in the ordered
+  chain: the recorded pair passes when its margin on this path equals the recorded minimum within ENERGY.
+- The orientation in which an SVD returns an unresolved lowest mode is no result, so its flag is not compared.
+
+decisions() then requires every value a prediction band or a sign classifies to lie farther from the edge than its
+bound, so agreement within the bounds implies the same decisions.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from typing import Any
+
+import numpy as np
+
+CORRELATOR = 1e-14
+ENERGY = 1e-12
+WRONG_SIGN_DENSE = 1e-9
+RESIDUAL = 1e-10
+ANGLE_RESIDUAL = 1e-6
+RELATIVE = 1e-9
+
+PATH_KEYS = ("python", "numpy", "scipy", "machine", "numpy_dispatch", "blas", "caps")
+CORRELATORS = frozenset({"A_ab", "YY", "XX", "ZZ_connected"})
+PLATFORM_FLAG = "ground_state_flipped_orientation"
+Path = tuple[str | int, ...]
+Bounds = dict[Path, float]
+MarginAt = Callable[[int, float, tuple[int, int]], float]
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def same_path(written: Mapping[str, Any], here: Mapping[str, Any]) -> bool:
+    """Whether two environment blocks name one numeric path; an absent key differs from every value."""
+    return all(key in written and key in here and written[key] == here[key] for key in PATH_KEYS)
+
+
+def is_residual(path: Path) -> bool:
+    name = str(path[-1])
+    return (
+        "max_abs_difference" in path
+        or name.startswith("max_abs_")
+        or name in {"max_sinusoid_residual", "constant_minus_2r"}
+    )
+
+
+def closed_form_bound(c_b: float, a_ab: float) -> float:
+    def energy(a: float) -> float:
+        return a * a / (math.hypot(c_b, a) + c_b)
+
+    return energy(abs(a_ab) + CORRELATOR) - energy(abs(a_ab))
+
+
+def fit_bounds(
+    curve: Sequence[Mapping[str, Any]], fit: Mapping[str, Any], column: str, floor: float
+) -> dict[str, float]:
+    """The bound of each coefficient of one retained fit, from the retained curve it was fitted to."""
+    low, high = fit["window"]
+    points = [row for row in curve if low <= row["d"] <= high and abs(row["A_ab"]) >= floor]
+    require(len(points) == fit["points"], "the retained fit names the points of its retained curve")
+    d = np.array([float(row["d"]) for row in points])
+    names = ["intercept", "exponent"] if "exponent" in fit else ["intercept", "kappa", "power"]
+    columns = [np.ones_like(d), -np.log(d)] if "exponent" in fit else [np.ones_like(d), -d, -np.log(d)]
+    power = 1.0 if column == "YY" else 2.0
+    moved = power * CORRELATOR / np.array([abs(row["A_ab"]) for row in points]) + RELATIVE
+    inverse = np.linalg.pinv(np.stack(columns, axis=1))
+    bounds = dict(zip(names, (np.abs(inverse) @ moved).tolist(), strict=True))
+    return bounds | {"rms_residual": float(moved.max())}
+
+
+def derived_bounds(record: Mapping[str, Any]) -> Bounds:
+    """The bounds that depend on retained values: the closed forms, the fits and the quantities read from the fits."""
+    floor = record["model"]["noise_floor"]
+    found: Bounds = {}
+
+    def add_curve(path: Path, curve: Sequence[Mapping[str, Any]]) -> None:
+        for index, row in enumerate(curve):
+            found[(*path, index, "E_B_closed")] = closed_form_bound(row["C_b"], row["A_ab"])
+
+    def add_fit(
+        path: Path, curve: Sequence[Mapping[str, Any]], fit: Mapping[str, Any], column: str
+    ) -> dict[str, float]:
+        bounds = fit_bounds(curve, fit, column, floor)
+        found.update({(*path, name): bound for name, bound in bounds.items()})
+        return bounds
+
+    fits: dict[str, dict[str, float]] = {}
+    for name, phase in record["phases"].items():
+        add_curve(("phases", name, "curve"), phase["curve"])
+        fits[name] = add_fit(("phases", name, "fit"), phase["curve"], phase["fit"], "E_B_closed")
+        if "fit_YY" in phase:
+            fits[f"{name}_YY"] = add_fit(("phases", name, "fit_YY"), phase["curve"], phase["fit_YY"], "YY")
+    lengths: dict[int, dict[str, float]] = {}
+    for index, entry in enumerate(record["critical_scaling"]):
+        path: Path = ("critical_scaling", index)
+        add_curve((*path, "curve"), entry["curve"])
+        moved = {
+            key: add_fit((*path, key), entry["curve"], entry[key], column)["exponent"]
+            for key, column in (("fit_E_B", "E_B_closed"), ("fit_E_B_long", "E_B_closed"), ("fit_YY", "YY"))
+        }
+        ratio, base = entry["exponent_ratio_E_B_over_YY"], entry["fit_YY"]["exponent"]
+        found[(*path, "exponent_ratio_E_B_over_YY")] = (moved["fit_E_B"] + abs(ratio) * moved["fit_YY"]) / abs(base)
+        lengths[entry["n"]] = moved
+    sequence = record["prediction_check"]["addendum_exponent_sequence"]["lengths"]
+    ordered = {row["d"]: abs(row["A_ab"]) for row in record["phases"]["ordered"]["curve"]}
+    fall = record["prediction_check"]["ordered_E_B_fall_d4_to_d12"]["value"]
+    values = {
+        "paramagnet_kappa": fits["paramagnet"]["kappa"],
+        "ordered_kappa": fits["ordered"]["kappa"],
+        "critical_E_B_exponent": fits["critical"]["exponent"],
+        "critical_YY_exponent": fits["critical_YY"]["exponent"],
+        "critical_exponent_n96_minus_n64": lengths[96]["fit_E_B"] + fits["critical"]["exponent"],
+        "ordered_E_B_fall_d4_to_d12": fall * 2 * CORRELATOR * (1 / ordered[4] + 1 / ordered[12]),
+        "addendum_n256_exponent": lengths[256]["fit_E_B"],
+        "addendum_n256_long_window_exponent": lengths[256]["fit_E_B_long"],
+        "addendum_n256_YY_exponent": lengths[256]["fit_YY"],
+    }
+    found.update({("prediction_check", name, "value"): bound for name, bound in values.items()})
+    for index, n in enumerate(sequence):
+        found[("prediction_check", "addendum_exponent_sequence", "values", index)] = lengths[n]["fit_E_B"]
+    return found
+
+
+def bound_of(path: Path, value: float, derived: Bounds) -> float:
+    if path in derived:
+        absolute = derived[path]
+    elif path[-1] in CORRELATORS:
+        absolute = CORRELATOR
+    elif path[-1] == "dense_wrong_sign_rise_minus_E_B_min":
+        absolute = WRONG_SIGN_DENSE
+    else:
+        absolute = ENERGY
+    return absolute + RELATIVE * abs(value)
+
+
+def leaves(stored: Any, here: Any, path: Path = ()) -> Iterator[tuple[Path, Any, Any]]:
+    """Each pair of leaves of two records of one shape; a difference in keys, lengths or types raises."""
+    label = ".".join(map(str, path)) or "record"
+    require(type(stored) is type(here), f"{label}: the types differ")
+    if isinstance(stored, dict):
+        require(stored.keys() == here.keys(), f"{label}: the keys differ")
+        for key in stored:
+            yield from leaves(stored[key], here[key], (*path, key))
+    elif isinstance(stored, list):
+        require(len(stored) == len(here), f"{label}: the lengths differ")
+        for index, (left, right) in enumerate(zip(stored, here, strict=True)):
+            yield from leaves(left, right, (*path, index))
+    else:
+        yield path, stored, here
+
+
+def minimum_pairs(record: Mapping[str, Any]) -> Iterator[tuple[Path, int, float, Mapping[str, Any]]]:
+    """Each all-pairs or curve summary with its path, chain length and coupling."""
+    for name, phase in record["phases"].items():
+        yield ("phases", name, "all_pairs"), record["model"]["n_long"], phase["k"], phase["all_pairs"]
+    for index, entry in enumerate(record["critical_scaling"]):
+        yield ("critical_scaling", index, "summary"), entry["n"], record["phases"]["critical"]["k"], entry["summary"]
+
+
+def decisions(record: Mapping[str, Any], derived: Bounds) -> int:
+    """Require each classified value to clear its band edge or its sign by more than its bound; return how many do."""
+    cleared = 0
+
+    def clear(path: Path, value: float, edge: float, slack: float = 0.0) -> None:
+        nonlocal cleared
+        bound = bound_of(path, value, derived) + slack
+        label = ".".join(map(str, path))
+        require(abs(value - edge) > bound, f"{label}: {value} lies within its bound {bound:.1e} of the edge {edge}")
+        cleared += 1
+
+    for name, entry in record["prediction_check"].items():
+        path: Path = ("prediction_check", name)
+        if "band_half_width" in entry:
+            for key in ("min", "max"):
+                for sign in (-1, 1):
+                    clear((*path, key), entry[key], entry["predicted"] + sign * entry["band_half_width"])
+        elif "values" in entry:
+            values = entry["values"]
+            for index, (left, right) in enumerate(zip(values, values[1:], strict=False)):
+                clear((*path, "values", index), left, right, bound_of((*path, "values", index + 1), right, derived))
+        else:
+            for edge in entry["band"] if "band" in entry else [entry["band_minimum"]]:
+                clear((*path, "value"), entry["value"], edge)
+    signed = [(path, summary) for path, _, _, summary in minimum_pairs(record)]
+    signed += [(("dense_agreement", index), row) for index, row in enumerate(record["dense_agreement"])]
+    for path, summary in signed:
+        for key, value in summary.items():
+            if key.endswith(("passivity_margin_min", "minus_E_B_min", "no_communication_max")):
+                clear((*path, key), value, 0.0)
+    return cleared
+
+
+def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: MarginAt) -> dict[str, int]:
+    """Raise at the first field outside its rule; return how many fields each rule covered."""
+    derived = derived_bounds(stored)
+    counts = {"exact": 0, "bounded": 0, "residual": 0, "tied pairs": 0, "not compared": 0}
+    pairs = {(*path, "passivity_margin_min_pair") for path, _, _, _ in minimum_pairs(stored)}
+    for path, left, right in leaves(stored, here):
+        label = ".".join(map(str, path))
+        if path[-1] == PLATFORM_FLAG:
+            counts["not compared"] += 1
+        elif path[:-1] in pairs:
+            continue
+        elif not isinstance(left, float):
+            require(left == right, f"{label}: {left!r} against {right!r}")
+            counts["exact"] += 1
+        elif is_residual(path):
+            limit = ANGLE_RESIDUAL if path[-1] == "angle" else RESIDUAL
+            require(0 <= left < limit and 0 <= right < limit, f"{label}: a residual reaches {limit}")
+            counts["residual"] += 1
+        else:
+            bound = bound_of(path, left, derived)
+            require(abs(left - right) <= bound, f"{label}: {left} against {right} exceeds the bound {bound:.1e}")
+            counts["bounded"] += 1
+    for path, n, k, summary in minimum_pairs(stored):
+        a, b = summary["passivity_margin_min_pair"]
+        margin, least = margin_at(n, k, (a, b)), summary["passivity_margin_min"]
+        require(
+            abs(margin - least) <= bound_of((*path, "passivity_margin_min"), least, derived),
+            f"{'.'.join(map(str, path))}: the pair ({a}, {b}) has margin {margin} here against the minimum {least}",
+        )
+        counts["tied pairs"] += 1
+    return counts | {"decisions": decisions(stored, derived)}

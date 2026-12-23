@@ -158,7 +158,10 @@ Each row is a count against the text of the prediction files; "observed" values 
 "$PYTHON" -B -W error scripts/qet_chain_reference.py --check docs/evidence/qet-chain-reference/record.json
 ```
 
-`--out` writes the record; `--check` recomputes it and compares bytes after dropping the `environment` key. The
+`--out` writes the record; `--check` recomputes it. On the numeric path that the record's `environment` names, `--check`
+compares bytes after dropping that key. On any other path it applies the per-field bounds of
+`scripts/qet_chain_cross_path.py` and prints how many fields each rule covered (item 4 of the contract in
+[native-numeric-replay.md](../../design/native-numeric-replay.md)). The
 retained record was built at the default worker count and reproduced byte for byte by `--check` at `GOROROBA_WORKERS=3`, with one BLAS thread. Values keep 10 significant
 digits. The module uses no random draw. The record stores the sha256 of the script that wrote it.
 
@@ -197,6 +200,12 @@ N = 512 and 1024 as items (a) and (c).
   changed 447 fields outside `environment` and `sources`, in the critical-length curves, the dense agreement table, the
   three phases, the two-qubit controls and the prediction checks. The changes are the values at the 1e-14 floor, the
   dense angle differences (at most 7e-8), the dense wrong-sign rise (at most 5.4e-11), the fitted parameters (at most
-  1.5e-7) and the pair that attains the ordered-phase passivity minimum. `core-record-check-09` on a Haswell-core CPU,
-  the AVX2 build host included, therefore needs the record rewritten there through `ci/runner_image_rebind.sh`.
+  1.5e-7) and the pair that attains the ordered-phase passivity minimum, (30, 31)
+  against (29, 30), whose margins agree to rounding deep in the ordered chain.
+  `core-record-check-09` on a Haswell-core CPU, the AVX2 build host included, therefore compares within bounds: each
+  float stays within the bound that a correlator error of 1e-14 gives its field, each string, integer and decision
+  stays equal, and each classified value clears its band edge by more than its bound. That pass is weaker than a byte
+  match: it leaves the digits of 138 rounding residuals and six orientation flags uncompared. The bounds were set after
+  the Haswell run was read, so [prediction-cross-path.md](prediction-cross-path.md) tests them on paths that no run had
+  read.
 - Fits at N = 512 and 1024 are exploratory.

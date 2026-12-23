@@ -64,6 +64,12 @@ contract: exact bytes within an identity, exact decisions and bounded floats acr
 
 ## Implemented comparators
 
+`scripts/qet_chain_reference.py --check` applies items 3 to 5 to one float record: bytes on the path that the record's
+`environment` names, and the bounds of `scripts/qet_chain_cross_path.py` on any other. Each bound is propagated from one
+correlator error of 1e-14, and each classified value must clear its band edge by more than its bound. It prints how many
+fields each rule covered. [Its prediction](../evidence/qet-chain-reference/prediction-cross-path.md) names the paths that
+test the bounds.
+
 The photonic circuit_params of the teleportation rehearsal compare through their realized unitary
 (`close_request` of `scripts/qd_teleportation_rehearsal.py`), which is item 4 of the contract for one field family.
 `photonic_template` takes `np.angle` of elimination residues and of the entries of each Givens inverse, and two
