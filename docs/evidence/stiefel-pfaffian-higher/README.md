@@ -234,7 +234,7 @@ If s is in S, the other three indices and s generate a group of order at most 16
 with Q = 0 that are invertible in D, and BCDI Theorem 1.5 finds their annihilators outside D. For the octonion class f_D / Q is the factor G = Q^2 - 4 (U V - W^2) of A_5; for the other class it is a
 quartic that has the same number of terms, 141, and not that form.
 
-**Nearest works** (search of 2026-12-23 over arXiv and OpenAlex, 210 titles): Agourakis and Agourakis (doi:10.5281/zenodo.21665205) classify the coordinate subspaces of A_n that contain no zero divisor, a
+**Nearest works** (search of 2026-12-23 over arXiv and OpenAlex, 210 titles, with the 15 works that OpenAlex lists as citing math/0512517, and zbMATH Open): Agourakis and Agourakis (doi:10.5281/zenodo.21665205) classify the coordinate subspaces of A_n that contain no zero divisor, a
 question about the opposite property of index groups; Koebisu (arXiv:2608.08232) gives det L_x on A_5. Neither treats Stiefel elements, and no work found answers Moreno's question.
 
 ## What the zero divisors on the Stiefel set look like
