@@ -399,6 +399,13 @@ def read(folder, stem):
     return rows
 
 
+def sign_flip(differences):
+    """Share of all sign assignments whose mean is at least as far from zero as the measured one."""
+    n = len(differences)
+    signs = 1 - 2 * ((np.arange(2**n)[:, None] >> np.arange(n)) & 1)
+    return float((np.abs(signs @ differences) >= abs(differences.sum()) - 1e-9).mean())
+
+
 def score(folder):
     top = {(r["core"], r["mask"], r["pass"], r["score"], r["norm"]): float(r["value"]) for r in read(folder, "maxima")}
     rows = read(folder, "joint")
@@ -417,7 +424,8 @@ def score(folder):
             print(
                 "   forward minus reversed maximum, mean and its error: "
                 + ", ".join(
-                    f"{s} {e.mean():.2f} {e.std(ddof=1) / np.sqrt(len(e)):.2f} ({(e > 0).sum()} of {len(e)} positive)"
+                    f"{s} {e.mean():.2f} {e.std(ddof=1) / np.sqrt(len(e)):.2f} ({(e > 0).sum()} of {len(e)} positive, "
+                    f"sign flip {sign_flip(e):.3f})"
                     for s, e in zip(("V4", "joint"), excess, strict=True)
                 )
             )

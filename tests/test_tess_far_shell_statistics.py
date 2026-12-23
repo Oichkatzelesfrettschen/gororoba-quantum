@@ -92,6 +92,10 @@ class JointFit(unittest.TestCase):
         variance = ((g @ correlated(12, 0.5) @ g) * overlap).sum()
         self.assertAlmostEqual(joint.track_norm(g, rho, shift), float(variance))
 
+    def test_sign_flip_counts_both_tails(self) -> None:
+        self.assertEqual(joint.sign_flip(np.array([1.0, 2.0, 4.0])), 2 / 8)
+        self.assertEqual(joint.sign_flip(np.array([1.0, -1.0])), 1.0)
+
     def test_mirrored_times_follow_the_reversed_stack(self) -> None:
         """Bin k of the reversed stack is bin n - 1 - k of the cube, as far after t0 as that bin lies before it."""
         times = np.array([0.0, 1.0, 1.5, 4.0])
@@ -156,9 +160,7 @@ class JointFit(unittest.TestCase):
                 joint.score(folder)
         line = "maximum V4 0, joint 1 of 2; above the larger of both passes 0, 0; above the largest of all cores 0, 0"
         self.assertEqual(said.getvalue().count(line), 12)
-        self.assertEqual(
-            said.getvalue().count("V4 -0.75 2.25 (1 of 2 positive), joint -0.75 2.25 (1 of 2 positive)"), 2
-        )
+        self.assertEqual(said.getvalue().count("V4 -0.75 2.25 (1 of 2 positive, sign flip 1.000), joint -0.75"), 2)
         self.assertEqual([said.getvalue().count(f"median ratio {v}") for v in ("1.000", "1.125")], [2, 2])
 
 

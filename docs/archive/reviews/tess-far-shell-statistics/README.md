@@ -11,7 +11,7 @@ half-pixel test, under [the evidence record](../../../evidence/tess-tglc-star-mo
   kimi-k3.1-pro at 6c213106c, a free opencode model (nemotron-3.5-lightning; flint-v1.1 ended without a report) started at the same head, and
   `grok` (high) at 4971257c4. The tree moved to 4971257c4 while the free model read. A first `grok` run at 6c213106c ended at a time limit of
   six minutes without a report.
-- The Advisor read the branch twice: once before the three further readers, once after them.
+- The Advisor read the branch at f7f2692f9, before the three further readers, and at 977db99df, after them.
 
 ## Findings
 
@@ -39,8 +39,19 @@ half-pixel test, under [the evidence record](../../../evidence/tess-tglc-star-mo
 | 20 | The index leaves out the two failed predictions | grok | survives | both named in the index |
 | 21 | The probability 0.0002 was computed for a window read from the pairs | grok | survives | removed |
 | 22 | A swap of the phase index in `track_score` passes every test | grok | rejected | the mutation fails `test_forced_score_finds_the_moving_source` |
+| 23 | The summary kept the reversed maximum as threshold that the next section calls too low | Advisor, second read | survives | the summary takes the larger of both passes |
+| 24 | The committed `clean_covariance.py` had not run, since its tables came from an earlier wrapper | Advisor, second read | survives | the committed script at core 1,6 gives both tables back byte for byte |
+| 25 | The sign-flip value and the membership of the two stars in the mask had no committed source | Advisor, second read | survives | the scorer prints the sign flip; both names stand in the mask table, whose digest the prediction gives |
 
-Findings: 22. Survives and fixed 16, claim replaced 1, claim tested and held 1, rejected 4.
+Findings: 25. Survives and fixed 19, claim replaced 1, claim tested and held 1, rejected 4.
+
+## Order of runs and commits
+
+- While the tables of the corrected run were made, `joint_fit.py` changed once: `Stack` gained the parameter `device` with its old value as
+  default, and a docstring.
+- The prediction for the clean covariance was written before its first run and committed while the runs were under way, with no table
+  opened.
+- The commits from f27b7d956 on, with `compare_banks.py`, the sign-flip output and this record, were read by the Advisor alone or by no reader.
 
 ## Evidence class
 

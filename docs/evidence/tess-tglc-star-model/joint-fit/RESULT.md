@@ -20,12 +20,14 @@ speed.
   fit 188 195 195, a ratio of 2.2 at 400 au. The joint fit carries the length of the track in its own norm and gains nothing
   from that scale.
 
-The joint fit serves as a second statistic beside V4 at 110 to 440 au, with its own reversed pass and the star mask.
+The joint fit serves as a second statistic beside V4 at 110 to 440 au, with the star mask and,
+until the excess described next is explained, the larger of its forward and reversed maxima on clean data as threshold.
 
 ## Open: forward maxima above reversed ones
 
 Not predicted, computed after the counts: in the clean cube the forward maximum of the joint fit exceeds the reversed one by
-0.48 on average (standard error 0.18, 10 of 12 cores, sign-flip test 0.02), in all five cores without a twin as well. V4
+0.48 on average (standard error 0.18, 10 of 12 cores, sign-flip test 0.02 from
+the scorer), in all five cores without a twin as well. V4
 shows -0.14 (0.22). The reversed maximum is therefore too low a threshold for the joint fit. Against the larger of the two
 clean maxima of a core the counts at 150, 250 and 400 au are 174 177 175 for the joint fit and 130 92 32 for V4: the lead over V4
 stays, and the joint fit's own counts fall by 11 to 13 percent. The scoring treats both passes alike: a
