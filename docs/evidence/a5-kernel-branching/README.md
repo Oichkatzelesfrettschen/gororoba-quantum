@@ -125,8 +125,14 @@ coordinates vanish.
    r = s(x^2) with s in Q[t]. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
    compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** At y = 0, where ker L_y = A_n, the law
    is Proposition 3.20 of the eigentheory paper (arXiv 0905.2987) for nonzero pure w: L_w^T L_w = -L_w^2 has every
-   eigenspace of dimension divisible by 4; w = 0 gives x^(2^n). Theorems (i) to (iv) are published and kernel-checked; the
-   step from them to the law is a written argument.
+   eigenspace of dimension divisible by 4; w = 0 gives x^(2^n). Theorems (i) to (iv) are published and kernel-checked.
+   Lean also checks the law over the reals, for every n >= 2, every y and every pure w:
+   `CayleyDickson.Tower.exists_charpoly_compression` in gororoba-math
+   `lean/GororobaMath/CayleyDickson/KernelCompression.lean` at commit cc5b8090be3dcf1565f32050b97442ab7e76f333, sha256
+   71b4bcddda9c4f45f16c224287a1e6110bff65637f5c842001a92e5526782256. The theorem gives s(x^2)^2 with s monic, every root of s real
+   and at most -w_h^2, and the coefficients of s in every subfield that holds those of the characteristic polynomial, Q
+   among them. The formula -(alpha_j^2 + w_h^2) for the roots, and the anticommutation of J_K with C_(w') as a statement of
+   its own, rest on the written argument.
    The record replays the theorems under its own implementation. K10: at n = 2 to 11 the table of `cd_sign` equals the
    table built from the doubling rule alone, S_n = [[S, S^T], [S G, -S^T G]] with G = diag(1, -1, ..., -1), and on it
    every L_(e_u), u != 0, is skew, conjugation reverses every product of units, and J anticommutes with every L_(e_u),
@@ -224,10 +230,11 @@ coordinates vanish.
   identically zero, and whether one exists in A_5, is open.
 - Statement 12 is a written argument with exact checks; no proof checker has verified it. It gives a sufficient condition
   and says nothing when p has a component outside A_m or when q is no multiple of a basis unit.
-- `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v and LeftMulMatrix.lean are
-  cited by path, sha256 and commit alone.
-- The step from theorems (i) to (iv) to the law of statement 9 is a written argument; a kernel-checked form would
-  extend `KernelParity.v` in gororoba-math.
+- `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v, LeftMulMatrix.lean and
+  KernelCompression.lean are cited by path, sha256 and commit alone.
+- The kernel-checked law of statement 9 is over the reals for the product of the gororoba-math tower. That `cd_sign` is
+  the same product is checked at n = 2 to 11 (K10). The root formula of statement 9, and with it the independence of D_y
+  from w_h in statement 11, is a written argument.
 - The widths of statement 1 are read to n = 11 and the bond dimensions of the named points to n = 9; only the bounds
   10 and 3 m carry to every n, by their written arguments.
 - Theorems (i) to (iii) are published ([DDD]; Moreno's Corollary 1.17) and kernel-checked in gororoba-math. The
