@@ -8,7 +8,11 @@ import gzip
 import math
 import statistics
 import sys
+from functools import partial
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "gororoba_quantum"))
+from parallel import ordered_map  # noqa: E402
 
 CORES = [(i, j) for i in range(8) for j in range(8) if i != j]
 CONTROLS = ("revd37", "revd121", "cd127", "cds127")
@@ -34,6 +38,24 @@ def reading(mean, error):
     return "below half size" if mean - 2 * error > -HALF_SHIFT else "unresolved"
 
 
+def reversed_scores(evidence):
+    """The rank-1 snr of the reversed pass at every core."""
+    by_core = {}
+    with gzip.open(evidence / "peaks-reverse.tsv.gz", "rt") as h:
+        for r in csv.DictReader(h, delimiter="\t"):
+            by_core.setdefault(r["core"], []).append(r)
+    return {c: top(by_core.get(f"{c[0]},{c[1]}", []), c) for c in CORES}
+
+
+def mode_scores(mode, stage2):
+    """The rank-1 snr of one mode at every core."""
+    scores = {}
+    for c in CORES:
+        with (stage2 / f"search3-V4-{mode}" / f"core-{c[0]}-{c[1]}.tsv").open() as h:
+            scores[c] = top(csv.DictReader(h, delimiter="\t"), c)
+    return scores
+
+
 def compare(scores, ref):
     """The paired mean shift scores - ref with its reading, and the fraction of cores below ref (a tie counts half)."""
     diffs = [scores[c] - ref[c] for c in CORES]
@@ -55,14 +77,9 @@ def compare(scores, ref):
 
 def main():
     stage2, evidence = Path(sys.argv[1]), Path(sys.argv[2])
-    with gzip.open(evidence / "peaks-reverse.tsv.gz", "rt") as h:
-        rows = list(csv.DictReader(h, delimiter="\t"))
-    scores = {"reverse": {c: top(rows, c) for c in CORES}}
-    for mode in (*CONTROLS, *SHUFFLES):
-        scores[mode] = {}
-        for c in CORES:
-            with (stage2 / f"search3-V4-{mode}" / f"core-{c[0]}-{c[1]}.tsv").open() as h:
-                scores[mode][c] = top(csv.DictReader(h, delimiter="\t"), c)
+    modes = (*CONTROLS, *SHUFFLES)
+    found = ordered_map(partial(mode_scores, stage2=stage2), modes, min_items=2)
+    scores = {"reverse": reversed_scores(evidence), **dict(zip(modes, found, strict=True))}
     pairs = [(mode, "reverse") for mode in (*CONTROLS, *SHUFFLES)]
     pairs += [(mode, DROPPED[mode.lstrip("cds")]) for mode in ("cd127", "cds127", *SHUFFLES)]
     out = {}

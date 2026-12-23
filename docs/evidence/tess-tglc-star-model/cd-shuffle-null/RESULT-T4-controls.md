@@ -1,9 +1,9 @@
 # Result: why the shuffled stacks give lower maxima (scored 2026-12-23)
 
-Losing 45 images lowers the core maxima by 0.15, about as much as the smaller number of distinct tracks predicts, and
-the new order of the images lowers those of unit 9 by 0.20. For units 83, 121 and unsigned 37 the order term is
-unresolved. The time axis, measured with all images, shifts them by -0.001 +- 0.019. Two of the three numbered
-predictions of [PREDICTION-T4-controls.md](PREDICTION-T4-controls.md) fail, one holds; of
+Losing 45 images lowers the core maxima by 0.15, the size an estimate from the shorter time spread gives, and the new
+order of the images lowers those of unit 9 by 0.20. For units 83, 121 and unsigned 37 the order term is unresolved. The
+time axis, measured with all images, shifts them by -0.001 +- 0.019. Two of the three numbered predictions of
+[PREDICTION-T4-controls.md](PREDICTION-T4-controls.md) fail, one holds; of
 [PREDICTION-T4-axis.md](PREDICTION-T4-axis.md) the first fails and the second holds.
 
 280 runs: revd37, revd121, cd127, cds127 and flip on the 56 off-diagonal cores of CCD 3, V4 background, one GPU. Every
@@ -42,17 +42,30 @@ cds127, without a prediction: -0.036 +- 0.042 against revd121, unresolved.
   highest peaks rest on residuals that persist over a few bins. It does not prove it: units 37 (unsigned) and 121 keep
   44 and 45 percent, and their order terms are unresolved.
 - **The two terms do not add up alike for every unit** (exploratory). Averaged over both signs the order term is -0.202
-  +- 0.044 for unit 9 and -0.078 +- 0.035 for units 83 and 121. Hypothesis: a peak that rests on a run of lost bins can
-  be lost once only, so the second cause finds less to remove. Check: the order term over the cores whose reversed
-  maximum takes little of its score from bins 128 to 172.
+  +- 0.044 for unit 9 and -0.078 +- 0.035 for units 83 and 121. The cause is open.
 
-**Fewer distinct tracks account for the size of the lost-image term** (exploratory estimate). The list of trial tracks
-stays the same, but tracks that differ only at the lost images now sum the same images. The variance of the times of the
-scored images falls to 0.501 of its value without the 45 images and to 0.987 without the 3 of unit 37
-([t4_bin_checks.py](t4_bin_checks.py)). If the number of independent tracks follows that variance, as it does for the
-two components of the velocity, a Gaussian maximum near 6 falls by about ln(1/0.501)/6 = 0.12 and ln(1/0.987)/6 = 0.002.
-Measured are 0.151 +- 0.045 and 0.007 +- 0.014. The estimate leaves out the parallax and the empirical scale. A shuffle
-that keeps every image keeps this number too, so the order term needs another cause.
+## Where the lost-image term can come from
+
+Two routes are measured and too small ([t4_bin_checks.py](t4_bin_checks.py), cores 0,1 and 5,2 without the bins unit 121
+loses):
+
+- The coverage rule asks for 94.5 images, half of 189 bins, and 100 images remain. Every sampled pair of track and start
+  still passes.
+- Hardly any tracks merge: 15,898 of 15,943 and 15,889 of 15,939 distinct tracks stay distinct.
+
+Two routes stay open:
+
+- **Neighboring tracks separate less** (estimate). The variance of the times of the scored images falls to 0.501 of its
+  value without the 45 images and to 0.987 without the 3 of unit 37. If the number of independent tracks follows that
+  variance, as the area of two velocity components would, a Gaussian maximum near 6 falls by about ln(1/0.501)/6 = 0.12
+  and ln(1/0.987)/6 = 0.002. Measured are 0.151 +- 0.045 and 0.007 +- 0.014. The estimate leaves out the parallax and
+  the empirical scale.
+- **Peaks that rest on the lost images.** If the highest reversed peaks sit on residuals that persist over a run of
+  bins, a third of the images takes some of them away. This route would also lower the order term of units that lose
+  images, since such a peak is lost once only.
+
+Check that separates them: the same images with each one shifted on the sky by its own large offset, which breaks every
+persistent residual and keeps the tracks. The fall from 145 to 100 images in that null is the part of the first route.
 
 ## Bound on the unresolved shifts
 

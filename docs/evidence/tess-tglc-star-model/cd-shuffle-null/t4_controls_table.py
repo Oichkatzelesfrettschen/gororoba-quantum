@@ -9,10 +9,10 @@ which are exploratory: they were chosen after the scores were read.
 """
 
 import csv
-import gzip
 import math
 import statistics
 import sys
+from functools import partial
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,15 +35,9 @@ POOLED = (
 
 def collect(stage2, evidence):
     """Core maximum of the reversed pass and of every mode, per core."""
-    with gzip.open(evidence / "peaks-reverse.tsv.gz", "rt") as h:
-        rows = list(csv.DictReader(h, delimiter="\t"))
-    scores = {"reverse": {c: registered.top(rows, c) for c in registered.CORES}}
-    for mode in MODES:
-        scores[mode] = {}
-        for c in registered.CORES:
-            with (stage2 / f"search3-V4-{mode}" / f"core-{c[0]}-{c[1]}.tsv").open() as h:
-                scores[mode][c] = registered.top(csv.DictReader(h, delimiter="\t"), c)
-    return scores
+    read = partial(registered.mode_scores, stage2=stage2)
+    found = registered.ordered_map(read, MODES, min_items=2)
+    return {"reverse": registered.reversed_scores(evidence), **dict(zip(MODES, found, strict=True))}
 
 
 def write_table(scores, path):
