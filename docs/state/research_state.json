@@ -19656,6 +19656,98 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-mock-acceptance-and-billing",
+      "statement": "Five garnet:mock jobs of 2026-11-23 to 2026-11-30 keep 24.9 to 25.1 % of requested shots after zero heralding and bill 3 or 4 s at 0 credits. For the two A_5 kernel shot counts that also ran on Garnet, the hardware jobs bill 8 s and 6 s, twice the mock's billed seconds and 1.03 and 1.06 times its execution estimate.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "A service fact of those dates. Mock counts carry no physical statement. Two hardware points identify no duration law.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/cases.json",
+          "sha256": "ccdff667ff4ee4ac4c55f6d22632a7b3661f4dde816874f6f3c64c90082b1763"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/submission.json",
+          "sha256": "068550d31a092204582fd2f5dbbd7572b99818288cdf4473494b5145d37b317e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/results.json",
+          "sha256": "a66636394a90fadc13362973ecf9301924a3ca62336e2c55f52e2d6c27ccbe3f"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T003432Z-garnet_mock-a5-complex-kernel-garnet-kernel/cases.json",
+          "sha256": "5fd86c743f62a7390e5bf6d54d30bbbe32bd1c35f73d4decb1452698c56d9525"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T003432Z-garnet_mock-a5-complex-kernel-garnet-kernel/submission.json",
+          "sha256": "16290524dcad322d0c5da5aa97d9115a5a314c355ad3f018ebf6c8d24cc14c2e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T003432Z-garnet_mock-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "748f42a99a49007bcdef304e2546ef2c8b79b74b53f22a16330cacfc3587afcc"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T025536Z-garnet_mock-a5-complex-kernel-garnet-kernel/cases.json",
+          "sha256": "562837b790ffe025d0c774c1700b84b9393318567c9ed519152481475d552566"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T025536Z-garnet_mock-a5-complex-kernel-garnet-kernel/submission.json",
+          "sha256": "a298dde3444ce1145213a16a17aab19b47d7e5b416ed5438e791eb97d4dfd373"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T025536Z-garnet_mock-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "63cda757b05c95b5b179eaeda3b7c8a5df552dbcfb78438c888d743b63eef8cc"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034252Z-garnet_mock-a5-complex-kernel-garnet-kernel/cases.json",
+          "sha256": "0465f926a5f1779ea3473b4075e4340a89fdfb182bee3e81419d7e5bb80420c2"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034252Z-garnet_mock-a5-complex-kernel-garnet-kernel/submission.json",
+          "sha256": "d1cf47b911c2bad4b7faa9d9f0e67e047b70ba8304e991342d081762ae8bcf3f"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034252Z-garnet_mock-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "27264b1d2a68402cad47af9572462440b764c51ccbc28a4a06d3b51a768a7085"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel/cases.json",
+          "sha256": "ceb9d5ffc972462559dc59d04472e24cd131adebc7b4b954e6af1c3e35f693da"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel/submission.json",
+          "sha256": "7251c1f31adbaaef7f2881f6220d271daca1f99e604c506ec458a9e029f08602"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel/results.json",
+          "sha256": "3e5cbee9794edabbd59a465fd6f41e1f0d9cdf74a49529b0af24dc5b0cff54f3"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-mock-grover-plane-mirrored-101",
+        "iqm-garnet-mock-a5-complex-kernel-6500",
+        "iqm-garnet-mock-a5-complex-kernel-6000",
+        "iqm-garnet-mock-a5-complex-kernel-5800",
+        "iqm-garnet-mock-a5-complex-kernel-replicate-3800"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
