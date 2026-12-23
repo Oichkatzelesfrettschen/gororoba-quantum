@@ -9,3 +9,5 @@
 ^docs/evidence/a5-exceptional-fibers/working/distribute/kernels/a5-p2-w8/a5-p2-w8\.py$
 ^docs/evidence/lsq_conditioning/padic_witness\.json$
 ^docs/evidence/real_frontier_graphs/SHA256SUMS\.resource-policy-replay$
+^results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00/results\.json$
+^results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00/raw/result\.json$

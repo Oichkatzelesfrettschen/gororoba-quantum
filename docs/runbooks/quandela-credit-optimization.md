@@ -155,7 +155,8 @@ On 2026-12-14 UTC, two completed single-photon template jobs each advance
 the usage counter by one. Each window shows zero change in the sum of
 `credits` and `free_credits`. The second submission starts with the same
 totals as the first collection. The case and raw result SHA-256 prefixes
-identify the local receipts outside the historical sample above.
+identify the two runs, which are retained with their reading
+([gauge quench](../evidence/quandela/gauge-quench/README.md)) outside the historical sample above.
 
 | Case | Raw result | Iterations | Shots | Seconds | Tariff | Usage delta | Approved ceiling |
 |---|---|---:|---:|---:|---:|---:|---:|
