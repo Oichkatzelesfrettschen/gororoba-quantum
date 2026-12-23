@@ -126,7 +126,9 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
   Hypothesis: the wide lattice is coarse along two axes (generator steps of 1.59 and 2.00 in slab 3, in a cube of width
   2), so neither cube volume over |det G| nor a continuum admitted fraction counts its points; the census samples the
   lattice points themselves. The check that separates the two: count the slab 3 lattice points along those axes and
-  their admitted fraction against the continuum fraction.
+  their admitted fraction against the continuum fraction. Settled by [the member count](blind-s19-ccd3-wide-member-count-results.md):
+  on slabs 1 to 4 the lattice holds one center plane of those axes, the plane count equals the census to 3 percent on every
+  slab, and the census count stands.
 - Slab 6 (55 to 80 au) went unsampled, not empty. The affine prefilter model of blind_s19_ccd3_cross_score.py is NaN
   there: the slab center has no feasible radial velocity, and only 46,125 of 100,000 Halton points of the slab have finite
   parameters. So every prefilter comparison fails. A Halton check (exploratory, output not retained) admits 961 of 100,000 points in slab 6. enumerate_slab
