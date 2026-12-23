@@ -20,7 +20,7 @@ from collections import Counter
 from itertools import combinations, product
 from pathlib import Path
 
-from flint import Ordering, fmpz_mat, fmpz_mpoly_ctx
+from flint import Ordering, fmpz_mat, fmpz_mpoly, fmpz_mpoly_ctx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -225,7 +225,7 @@ def determinant_formula() -> None:
     v, zero = ctx.gens(), ctx.constant(0)
     left = [[SIGN[r ^ c][c] * v[r ^ c] for c in range(DIM)] for r in range(DIM)]
 
-    def dot(rows: list[list[object]], columns: list[list[object]]) -> list[list[object]]:
+    def dot(rows: list[list[fmpz_mpoly]], columns: list[list[fmpz_mpoly]]) -> list[list[fmpz_mpoly]]:
         turned = list(zip(*columns, strict=True))
         return [[sum((x * y for x, y in zip(r, c, strict=True)), zero) for c in turned] for r in rows]
 
