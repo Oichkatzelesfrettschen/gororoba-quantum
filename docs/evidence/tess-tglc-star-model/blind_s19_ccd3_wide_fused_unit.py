@@ -617,7 +617,7 @@ def e2e_cmd(args):
         sync()
         T["rest"] += time.perf_counter() - t
     n = len(Pm)
-    ns = {k: 1e9 * v / (n * (R + 1)) for k, v in T.items()}
+    ns = {k: 1e9 * v / (n * (R + 1)) if n else None for k, v in T.items()}
     return {
         "gpu": torch.cuda.get_device_name(),
         "slab": args.slab,
@@ -633,7 +633,7 @@ def e2e_cmd(args):
         "tested": counts,
         "seconds": T,
         "ns_member_realization": ns,
-        "total_ns": sum(ns.values()),
+        "total_ns": sum(v for v in ns.values() if v is not None) if n else None,
         "keys_identical": bool(np.array_equal(keys, keys_ref)),
         "merged_enumerate_s": t_merged,
         "track_checks": changes,
