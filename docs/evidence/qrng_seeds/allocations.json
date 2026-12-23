@@ -4142,6 +4142,69 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
    "index": 6,
    "reason": "wide pattern-class census: pairless-interval test, whose bootstrap draws nothing"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 61451,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 2,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 62579,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 3,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 16167,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 4,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 28335,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 5,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 61774,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 6,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 2973,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 7,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 34906,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 8,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 28591,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 9,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "results/live/2026-12-23T182812.294608Z/CASE.md",
+   "value": 58541,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 10,
+   "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
   }
  ],
  "owned": [

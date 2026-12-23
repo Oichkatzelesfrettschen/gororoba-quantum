@@ -252,8 +252,9 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
             "case": CASE,
             "prediction_sha256": sha256(files["prediction.json"].encode()),
             "question": (
-                "On one Garnet calibration, does the four-qubit Grover retention of marks 1011 and 0100 follow "
-                "lambda_k = A r^k through three iterations, on the twenty circuits the ibm_kingston case runs?"
+                "On one Garnet calibration, does the depth statistic f of the four-qubit Grover retention of marks "
+                "1011 and 0100 differ from the calibrated incoherent noise model's f, on the twenty logical circuits "
+                "the ibm_kingston case runs?"
             ),
             "qcs": QCS,
             "jobs": [job],

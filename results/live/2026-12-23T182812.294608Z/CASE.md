@@ -40,12 +40,14 @@ error-corrected scale before it pays (Babbush et al., arXiv:2011.04149).
 
 Twenty circuits (gororoba_quantum/grover4_depth.py): marks 1011 and 0100 at k = 0, 1, 2, 3,
 plus the readout pair 0000 and 1111, each twice. The two marks complement each other bit by
-bit, so a readout bias of one wire acts on them with opposite signs, and a mark-dependent f
-separates the oracle from the readout. ANU draw docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
+bit, so the asymmetric part of a wire's readout error enters them with opposite signs, and a
+mark-dependent f separates the oracle from that part. A symmetric flip moves both the same way. ANU draw docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
 gives the transpiler seed (index 0), the simulator seed (index 1) and, from index 2, a
-Fisher-Yates order of the ten cells. The first three-iteration cell moves to position zero,
+Fisher-Yates order of the ten cells. The order consumes indices 2 to 10, values 61451, 62579,
+16167, 28335, 61774, 2973, 34906, 28591 and 58541, without a rejection. The first three-iteration cell moves to position zero,
 since the first member fixes the layout of all others. The order is then mirrored, so a
-linear drift over the job adds the same total to both copies of every cell.
+linear drift over the job adds the same total to both copies of every cell. That common shift
+of every frequency still moves f; the mirror removes only the differences between cells.
 
 The compile starts from a star template (wire 0 on a degree-three qubit, live_run
 TILE_TEMPLATES): 37, 75 and 113 CZ at k = 1, 2, 3. This dry run places three disjoint
@@ -88,8 +90,8 @@ depth_statistic, pooling both copies and every healthy placement. Compute its mo
 counterpart from this record's summary with the same function (model n = 2 × 32,768).
 
 1. Depth law: |f − f_model| > 3 √(se² + se_model²) on a mark rejects a stationary
-   per-iteration loss on Kingston for that mark. Inside the bound, the geometric law stands
-   for 113 CZ on this chip. The Garnet value −0.122 would sit near 17 combined SE.
+   per-iteration loss on Kingston for that mark, as the calibrated model describes it. Inside
+   the bound, no bend beyond the model is resolved at 113 CZ on this chip. The Garnet value −0.122 would sit near 17 combined SE.
 2. Oracle or readout: a difference in f between the two marks beyond 3 SE marks a
    mark-dependent effect. The asymmetric part of each wire's readout error enters the two
    complementary marks with opposite signs, and the readout pair measures it.
@@ -107,7 +109,7 @@ failed check. A resubmission needs a new approval.
 
 ## Why the device
 
-Aer with the calibrated model is geometric by construction (model f within ±0.006 of zero).
+Aer with the calibrated model stays near the geometric law (model f within ±0.006 of zero).
 Only the device supplies the coherent CZ and single-qubit errors, leakage and crosstalk that
 could bend the depth law. The question concerns the device itself, which the repository
 routing admits for IBM hardware below 16 qubits.

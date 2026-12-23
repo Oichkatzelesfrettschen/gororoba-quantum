@@ -7,7 +7,7 @@ below were built on the build host against Garnet calibration set `d46ea140-b007
 
 - Case directory: [grover4-depth-garnet](../../cases/grover4-depth-garnet/cases.json), built by
   `scripts/iqm_grover4_depth_case.py`.
-- Draft `cases.json` sha256 `09b3fba33a38e57ec5c709919f2f3689998dbe288584e0b62dabee5ec5e15c81`; `prediction.json` sha256
+- Draft `cases.json` sha256 `61ccb5318b52df331aa5945b2548399084bd15a792478497255f9ea2f9585a37`; `prediction.json` sha256
   `56ca8e614b9f6767a93c3768b219153927c64449bb52fd3fc2cb34fc7cfc038a` (bound as `prediction_sha256`).
 - Backend `iqm:garnet`, pay-as-you-go 0.50 credits per second. Balance 30.00 credits, expiring 2027-01-01T00:00Z
   (December 31, 4:00 PM Pacific), read 2026-12-23.
@@ -61,7 +61,8 @@ only the chip shows.
 One job of 20 circuits at 20,000 shots each (400,000 executions), heralding `zeros`, one active-reset cycle
 (`iqm_signed_probe.OPTIONS`). Members are the eight search cells (two marks times four depths) and the readout pair, each
 twice, in the Kingston case's order: a QRNG shuffle of the ten cells, the first k = 3 cell moved to the front, then mirrored.
-A drift linear in position leaves every pooled frequency unchanged.
+A drift linear in position shifts every pooled frequency by one common constant, so it adds no difference between cells;
+the common shift still moves f (0.01 in every frequency moves it by about +0.007, 1.1 se).
 
 `m1011_k3_a m0100_k1_a ro1111_a ro0000_a m1011_k0_a m0100_k0_a m0100_k2_a m0100_k3_a m1011_k2_a m1011_k1_a | m1011_k1_b
 m1011_k2_b m0100_k3_b m0100_k2_b m0100_k0_b m1011_k0_b ro0000_b ro1111_b m0100_k1_b m1011_k3_b`
@@ -76,7 +77,7 @@ Fixed in `prediction.json` (`decisions`) and implemented by `analyze`:
 - Bend: z = (f - f_model) / se. |z| > 3 reads "bend beyond the model"; otherwise "no bend beyond the model". The
   comparison is against f_model (+0.018 and +0.010), not against the geometric law's 0.
 - Reported beside it, deciding nothing: z_geometric = f / se against the geometric law's 0. On the model's own
-  frequencies it reads +2.9 for 1011, so a device that follows the geometric law exactly would read near -2.9 against
+  frequencies it reads +2.8 for 1011, so a device that follows the geometric law exactly would read near -2.8 against
   the model; the verdict names the model as its null for that reason.
 - Mark dependence: z of the two marks' f difference; |z| > 3 reads "mark-dependent".
 - Reported, deciding nothing: the maximum-likelihood counting estimate of theta (Suzuki et al., arXiv:1904.10246) and its

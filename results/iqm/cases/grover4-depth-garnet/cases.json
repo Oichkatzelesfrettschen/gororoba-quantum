@@ -105,6 +105,6 @@
   "garnet:mock",
   "garnet"
  ],
- "question": "On one Garnet calibration, does the four-qubit Grover retention of marks 1011 and 0100 follow lambda_k = A r^k through three iterations, on the twenty circuits the ibm_kingston case runs?",
+ "question": "On one Garnet calibration, does the depth statistic f of the four-qubit Grover retention of marks 1011 and 0100 differ from the calibrated incoherent noise model's f, on the twenty logical circuits the ibm_kingston case runs?",
  "schema": "iqm-circuit-case-v1"
 }
