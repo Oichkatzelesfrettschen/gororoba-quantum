@@ -6,7 +6,8 @@ with the kernels [gather.cu](wide-fused-unit/gather.cu), [project.cu](wide-fused
 [geometry.cu](wide-fused-unit/geometry.cu). Retained outputs: [merged](blind-s19-ccd3-wide-fused-merged.json),
 [dense](blind-s19-ccd3-wide-fused-dense.json), [e2e](blind-s19-ccd3-wide-fused-e2e.json),
 [geometry](blind-s19-ccd3-wide-fused-geometry.json), [narrow](blind-s19-ccd3-wide-fused-narrow.json), and the four
-geometry e2e boxes (blind-s19-ccd3-wide-fused-e2e-geometry-*.json). Every run
+geometry e2e boxes (blind-s19-ccd3-wide-fused-e2e-geometry-*.json), their reruns after the leave-one-out timer fix
+(blind-s19-ccd3-wide-fused-e2e-rerun-*.json) and the read-rate unit. Every run
 used the workstation RTX 4090 Laptop GPU, nvcc 13.5 at sm_89, and synthetic images (sin and cos of the flat index) except
 the narrow replay, which uses the real V2k30 images.
 
@@ -19,8 +20,8 @@ the narrow replay, which uses the real V2k30 images.
   229 ns on slabs 2 to 4 ([merged](blind-s19-ccd3-wide-fused-merged.json)), and 211 ns from the
   retained narrow shard-0 wall time (8,398 s over 3.98e7 members and 1,001 columns). The census verdict is corrected in
   [its record](blind-s19-ccd3-wide-pattern-census-results.md#correction-of-the-cost-unit).
-- A fused pipeline cuts the per-realization work to 1.91 us a tested member (gather kernel, float64
-  leave-one-out, J and maxima on the device), 108 times under the merged scorer's 206 us (slab 3: gather, host LOO and maxima
+- A fused pipeline cuts the per-realization work to 2.54 us a tested member (gather kernel, float64
+  leave-one-out, J and maxima on the device; [rerun](blind-s19-ccd3-wide-fused-e2e-rerun-base.json)), 81 times under the merged scorer's 206 us (slab 3: gather, host LOO and maxima
   at 1,001 columns). Its gather kernel costs 0.57 to 0.60 ns a
   member a realization on dense lattice blocks, 0.39 ns in the end-to-end box and 0.57 ns in the narrow family's own order, against 141 to 144 ns
   for the merged torch gather.
@@ -46,9 +47,10 @@ The census bound counts shared work only between members whose shift-normalized 
 lattice-key order, adjacent members' tracks lie within LATTICE_STEP_PX = 0.7 px of each other at every bin, so the 32
 members of a warp read the same or neighboring pixels for each shift and bin, and the cache serves the reuse without
 identity. The kernel issues 357 float2 reads a member a realization on the narrow strips, 6.2e11 reads a second at
-0.57 ns (45.6 s over 7.97e10 member-realizations in the narrow replay). Scattered 32-byte reads at the part's nominal
-576 GB/s, a figure taken unverified, would allow about 1.8e10 a second, so nearly every read would hit cache
-(hypothesis from throughput; Nsight Compute not run).
+0.57 ns (45.6 s over 7.97e10 member-realizations in the narrow replay). On the same GPU, index_select reads scattered
+8-byte values at 4.35e9 a second and sorted ones at 1.69e10 ([reads](blind-s19-ccd3-wide-fused-reads.json); each read also
+loads an index and writes a value), so the kernel's rate is 143 times the measured scattered rate and nearly every
+read must be served from cache (inference from the two measured rates; Nsight Compute not run).
 
 TorchTracker's cost was the sky-to-pixel map: six SIP iterations over 12 terms run as about 400 elementwise float64
 passes over arrays of 6.6 million positions (92 percent of a strip track in the stage profile). One thread a position
@@ -66,17 +68,21 @@ keeps every intermediate in registers; the dot-product form of the gnomonic proj
 | End to end, device admission, 810,000 members | 7 to 10 ns, identical keys | 9.0 ns; keys identical |
 | geometry.cu against TorchTracker | 0.05 to 0.3 us a member a strip, no rounding change | 0.31 to 0.47 us; no rounding change |
 | e2e through geometry.cu, four boxes | host 1.2 to 2.5 us and device 0.3 to 0.6 us a test, identical keys | host 1.58 to 1.67, device 0.48 to 0.51 us; keys identical |
+| Device reads, scattered and sorted | 5e9 to 4e10 a second, sorted 3 times faster | 4.35e9 and 1.69e10 a second |
+| e2e after the leave-one-out timer fix | tracks down 0.2 to 0.8 us, projection within 10 percent | tracks 2.34 to 1.75 us, scoring 1.90 to 2.52 us; projection 3.46e6 s; keys identical |
 
 The merged unit's track term covers all four strips where sector_scores tracks each member on its two, so it
 overstates the merged scorer by about 8 to 13 ns (5 percent); the census correction keeps 229 ns, the conservative side.
 The "floor" of prediction 2 reads bin 0 at every shift, so it performs at least the reads of a scorer that skips
 uncovered bins: an upper bound on the least device cost, not a lower one. The track_checks field of the four
 e2e-geometry outputs comes from project.cu, since the code at those commits ran the check before installing
-geometry.cu; geometry.cu's own checks are geometry.json and the per-slab geometry runs. The slab 1 edge output's
+geometry.cu (the reruns check geometry.cu: zero rounding changes, at most 1.2e-8 px on slab 1); geometry.cu's own checks are geometry.json and the per-slab geometry runs. The slab 1 edge output's
 tests_per_admitted (638,547) is the test count over max(admitted, 1); the ratio is unbounded.
 
-The end-to-end unit splits as enumeration 2.7, tracks 4.4 (project.cu, four
-strips), kernel 0.39, and LOO with maxima 1.5 ns a member a realization. Its sub-box sits on the
+The end-to-end unit at 4d0127509, which times each sector's leave-one-out step under rest
+([rerun](blind-s19-ccd3-wide-fused-e2e-rerun-base.json)), splits as enumeration 2.96, tracks 3.32 (project.cu, four strips),
+kernel 0.39, and LOO with maxima 2.14 ns a member a realization (8.81 in all); the run of prediction 6
+charged sector 59's leave-one-out step to the tracks term. Its sub-box sits on the
 admitted sheet (every cell that reached the exact test passed it), so it does not show the exact-test excess of a whole
 slab.
 
@@ -88,19 +94,20 @@ affine prefilter as enumerate_slab's single-cell test to near-unique uniform dra
 points), so the exact admission tests number about 1.15e12. The boxes of
 [the geometry e2e units](blind-s19-ccd3-wide-fused-e2e-geometry-3-median.json) show why a box cannot replace that
 count: 1.00 tests per admitted member about the median seed, 2.16 and unbounded (638,547 tests, none admitted) about edge
-seeds. The units below come from the slab 3 median box through geometry.cu.
+seeds. The units below come from the slab 3 median box through geometry.cu at 4d0127509
+([rerun](blind-s19-ccd3-wide-fused-e2e-rerun-3-median.json)).
 
 | Term | Count | Unit (RTX 4090) | Seconds |
 |---|---|---|---|
 | Box splitting (numpy, host) | 1.15e12 | 1.62 us | 1.87e6 |
-| Admission tests (geometry.cu) | 1.15e12 | 0.48 us | 5.55e5 |
-| Strip tracks, four strips | 2.76e11 | 2.34 us | 6.44e5 |
-| Scoring, 1,001 columns | 2.05e11 | 1.90 us | 3.89e5 |
+| Admission tests (geometry.cu) | 1.15e12 | 0.51 us | 5.92e5 |
+| Strip tracks, four strips | 2.76e11 | 1.75 us | 4.82e5 |
+| Scoring, 1,001 columns | 2.05e11 | 2.52 us | 5.16e5 |
 
 Serial, as every unit ran, the terms sum to 3.46e6 s: 40 days on one RTX 4090 and about 22 days on both
 GPUs. The device terms alone sum to 1.59e6 s, about 10 days on both; reaching that needs box splitting
 run beside the device work in other processes (1.87e6 CPU-seconds, about 1.8 days over 12 threads), which is
-unmeasured. The strip-track unit inside enumeration (2.34 us) exceeds the bare kernel's four-strip sum (1.33 us) by the
+unmeasured. The strip-track unit inside enumeration (1.75 us) exceeds the bare kernel's four-strip sum (1.33 us) by the
 state setup, chunking and base-index construction inside the tracks stage. At sizing.json's member count (about a third of the census count) every term falls
 by about that factor. The two-GPU rate ratio, the host overlap, and run-to-run scatter (6 to 25 percent between reruns
 of the same unit) are each unmeasured or unbounded at the scale of the projection.
@@ -133,4 +140,7 @@ directory of the three libraries built from wide-fused-unit/ by the nvcc line in
 | geometry | 05db50bb7 | `geometry S B --lib LIB --out geometry.json` |
 | e2e-geometry-1-median, -3-median, -3-edge | 57f8e3615 | `e2e S B --lib LIB --geometry --slab N --seed median\|edge --out FILE` |
 | geometry-slab1, -slab2, -slab4, -slab5 | 49b78f604 | `geometry S B --lib LIB --slab N --out FILE` |
+| e2e-rerun-base | 4d0127509 | `e2e S B --lib LIB --slab 3 --center median --out FILE` |
+| e2e-rerun-1-median, -1-edge, -3-median, -3-edge | 4d0127509 | `e2e S B --lib LIB --geometry --slab N --center median\|edge --out FILE` |
+| reads | 4d0127509 | `reads --lib LIB --out FILE` |
 | e2e-geometry-1-edge | 4089a93d9 | `e2e S B --lib LIB --geometry --slab 1 --seed edge --out FILE` |

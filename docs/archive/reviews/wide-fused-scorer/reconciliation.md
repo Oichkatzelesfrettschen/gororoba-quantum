@@ -22,6 +22,15 @@ read the repository guide. Raw reports stay in the ignored `docs/local/reviews/w
 | S (unchecked): the 11-column census unit has no retained output | survives as a label; the record says its timing run was scratch and is not retained |
 | A, S (unchecked): pre-run times of predictions 1 to 8 rest on the scratch log | survives as a stated limit, already in the prediction record's header; prediction 9 and 10 precede their outcomes in git history |
 
+The owner chose no further reader on 2026-12-23.
+
+## Hosted Codex round
+
+| Finding | Disposition |
+|---|---|
+| P2: the e2e timer charges sector 59's leave-one-out step to the next tracks interval | survives; 4d0127509 times each step under rest, and the five e2e runs repeated at that commit (prediction 11) move 0.59 us an admitted member from tracks to scoring and leave the serial projection at 3.46e6 s; the record's units and projection come from the reruns |
+| P1: the cache-hit inference rests on an unverified bandwidth | survives; 4d0127509 adds the reads unit, which measures scattered 8-byte reads at 4.35e9 a second and sorted ones at 1.69e10 on the same GPU, and the record now compares the kernel's 6.2e11 a second with that measured rate; the unverified figure is gone |
+
 Prediction 10 missed its largest-difference band on slab 1 (2.6e-7 px); an exploratory probe places the maximum about
 2e6 px off the strip, and within the strip margin every difference is at most 7.2e-12 px (outcome 10).
 

@@ -237,3 +237,11 @@ with the serial projection within 10 percent of 3.46e6 s.
 
 Against: scattered reads above 2e11 a second (the gather kernel's 6.2e11 a second would then sit within 3 times of
 uncached reads, and the cache reading would need a profiler).
+
+## Outcome of prediction 11 (2026-12-23T20:06:57.735Z)
+
+Scattered reads 4.35e9 a second, a miss below the 5e9 band; sorted reads 1.69e10, 3.9 times faster (hit).
+The against-line is not met: the gather kernel's 6.2e11 reads a second is 143 times the scattered rate. In the slab 3
+median box the strip-track unit fell from 2.34 to 1.75 us and scoring rose from 1.90 to 2.52 us (hit); the
+serial projection reads 3.46e6 s against 3.46e6 (hit). Keys are identical in all five runs, and the geometry.cu track
+checks of the four boxes show zero rounding changes (at most 1.2e-8 px on slab 1, 6.9e-12 px on slab 3).
