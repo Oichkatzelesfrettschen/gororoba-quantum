@@ -6075,11 +6075,19 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --check",
       "name": "core-a5-zero-product-jets",
-      "seconds": 305.0,
+      "seconds": 451.0,
       "workers": "all",
       "replays": [
         "docs/evidence/a5-zero-product-jets/result.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --self-test",
+      "name": "core-a5-zero-product-jets-self-test",
+      "seconds": 14.0,
+      "workers": "all"
     },
     {
       "suite": "core",
