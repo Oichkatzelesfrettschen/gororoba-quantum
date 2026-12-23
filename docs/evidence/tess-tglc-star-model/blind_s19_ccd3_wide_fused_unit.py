@@ -492,7 +492,7 @@ def e2e_cmd(args):
     frame, sky19, sync = world.frame, world.sky19, torch.cuda.synchronize
     merged_tracks = cs.TorchTracker.tracks
     fused_tracks = fused_tracks_factory(proj)
-    trackers: dict = {}
+    trackers = {}
 
     def geometry_tracks(self, frame_, P_):
         if id(self) not in trackers:
