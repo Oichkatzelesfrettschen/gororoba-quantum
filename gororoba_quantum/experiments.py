@@ -28,7 +28,7 @@ from designs import (
     design_d_phase_sweep,
 )
 from factoring import distribution_success, ideal_phase_distribution, reference_multiplicative_order
-from order_finding import factor_order_finding, folded_qpe
+from factoring.order_finding import factor_order_finding, folded_qpe
 
 Summary = Callable[[dict[str, np.ndarray]], dict[str, float]]
 # Readout-inverted quasi-probabilities and each circuit's one-shot covariance.

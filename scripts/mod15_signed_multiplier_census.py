@@ -365,7 +365,7 @@ def build_census(
     from qiskit_ibm_runtime.fake_provider import FakeFez
 
     from compile_evidence import OPTIMIZATION_LEVEL, _portable_output_path, _sha256, _versions
-    from order_finding import order_finding_plan
+    from factoring.order_finding import order_finding_plan
 
     phase_bits = order_finding_plan(MODULUS, 2).phase_bits
     _require(

@@ -45,13 +45,14 @@ from qiskit_ibm_runtime.results.quantum_program import (
     SchedulerTiming,
 )
 
-import hybrid_shor  # noqa: F401 - proves the digest ignores module load order
+import factoring.hybrid_shor  # noqa: F401 - proves the digest ignores module load order
 import live_run as live_run_module
 import packing
 import parallel
 import run_archive
 import variance
 from experiments import MIRROR_SUFFIX, Group, experiment_groups
+from factoring.order_finding import factor_order_finding
 from live_run import (
     RECORD_SCHEMA_CONTRACT,
     RECORD_SCHEMA_VERSION,
@@ -110,7 +111,6 @@ from live_run import (
     write_archive,
     write_json,
 )
-from order_finding import factor_order_finding
 from packing import Replica
 
 SINGLE_REPLICA_POLICY = ReplicaPolicy(max_replicas=1, isolated_reference=False)

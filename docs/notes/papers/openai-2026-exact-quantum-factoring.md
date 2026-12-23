@@ -61,7 +61,7 @@ PDF page indices.
 
 ## Mapping to this repository
 
-- [I] Gate model. The hybrid Shor path of [hybrid-shor.md](../../design/hybrid-shor.md) runs a semiclassical inverse
+- [I] Gate model. The hybrid Shor path of [hybrid-shor.md](../../design/factoring/hybrid-shor.md) runs a semiclassical inverse
   QFT whose classically conditioned phases include angles finer than `pi/2`, on the Heron r2 basis `cz, rz, sx, x`
   with continuous `rz`. The paper's phases stop at `S`, and its exactness is a property of the ideal gate model;
   device noise removes probability one on any hardware.
@@ -70,7 +70,7 @@ PDF page indices.
   circuit with mid-circuit measurement and feed-forward. The statement concerns the paper's construction only; the
   hybrid Shor circuits of this repository are a different algorithm with a different output distribution.
 - [I] Resources. With `n >= 128` the transition cap `n^10` exceeds `10^21`, so the construction offers nothing to the
-  resource floor of [factoring-notes.md](../../design/factoring-notes.md); Gidney's estimate remains the cost
+  resource floor of [factoring-notes.md](../../design/factoring/notes.md); Gidney's estimate remains the cost
   reference there.
 
 - [I] Finite ingredient. The [quarter-mass conformance suite](../../design/quantum-experiment-conformance.md)

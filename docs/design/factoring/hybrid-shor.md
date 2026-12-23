@@ -1,3 +1,8 @@
+<!-- Scope: a bounded demonstration at N = 15 and a negative result. This note
+derives why no product of Cayley-Dickson basis left multiplications is a modular
+multiplier at any dimension, and compares one published RSA-2048 resource
+estimate with this hardware. It holds no key material, no protocol and no
+attack. -->
 # Hybrid Shor architecture for IBM Heron r2
 
 This repository now carries a bounded, end-to-end Shor decomposition. The
@@ -63,7 +68,7 @@ controlled arithmetic and the decoder on hardware and nothing about the
 semiclassical inverse QFT; folded QPE, whose eigenstate inputs make the
 second bit deterministic only under the correct conditional phase, is the
 feed-forward test that record contains. For N = 21, a = 4 at two phase
-bits (order 3), the [source notes](../notes/papers/1111.4147.md) propose
+bits (order 3), the [source notes](../../notes/papers/1111.4147.md) propose
 probabilities (3/8, 1/4, 1/8, 1/4) with feed-forward and
 (3/8, 1/8, 1/8, 3/8) without it, in phase-index order (0, 1, 2, 3), a total
 variation distance of 1/8. `qpe_diagnostics.py` derives the exact labeled
@@ -72,9 +77,9 @@ order `b0 + 2*b1`, and rejects a swapped-register mutation.
 `order_finding.py` also checks the sampled frequencies against those labeled
 laws. Order recovery is zero at two bits, so the proposed observable is the
 labeled distribution; the
-[hardware plan](../../gororoba_quantum/HARDWARE_PLAN.md#hardware-evidence-and-next-cases)
+[hardware plan](../../../gororoba_quantum/HARDWARE_PLAN.md#hardware-evidence-and-next-cases)
 tracks statistical admission and the separate approval boundary. The
-[semiclassical-QFT source note](../notes/papers/quant-ph-9511007.md)
+[semiclassical-QFT source note](../../notes/papers/quant-ph-9511007.md)
 grounds the independent coherent-QPE comparison.
 
 ## Host and QPU boundary

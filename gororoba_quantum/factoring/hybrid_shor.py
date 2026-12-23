@@ -19,7 +19,7 @@ from qiskit import transpile
 from qiskit_aer import AerSimulator
 
 import qrng_seeds
-from factoring import (
+from factoring.core import (
     PrecheckResult,
     classical_precheck,
     decode_counts,
@@ -27,7 +27,7 @@ from factoring import (
     ideal_phase_distribution,
     reference_multiplicative_order,
 )
-from order_finding import factor_order_finding, order_finding_plan
+from factoring.order_finding import factor_order_finding, order_finding_plan
 
 
 def _precheck_payload(result: PrecheckResult) -> dict[str, Any]:

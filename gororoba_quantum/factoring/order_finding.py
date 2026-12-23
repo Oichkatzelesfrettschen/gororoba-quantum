@@ -16,7 +16,7 @@ from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, transpile
 from qiskit.quantum_info import Operator, Statevector
 from qiskit_aer import AerSimulator
 
-from factoring import MultiplierResource, OrderFindingPlan, decode_counts, make_order_finding_plan
+from factoring.core import MultiplierResource, OrderFindingPlan, decode_counts, make_order_finding_plan
 from modular_arithmetic import (
     NONZERO_RESIDUES,
     _append_controlled_target_flips,

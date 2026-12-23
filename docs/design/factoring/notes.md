@@ -1,3 +1,8 @@
+<!-- Scope: a bounded demonstration at N = 15 and a negative result. This note
+derives why no product of Cayley-Dickson basis left multiplications is a modular
+multiplier at any dimension, and compares one published RSA-2048 resource
+estimate with this hardware. It holds no key material, no protocol and no
+attack. -->
 # Factoring and the Cayley-Dickson ladder
 
 Cayley-Dickson structure does not carry Shor's algorithm for RSA-2048 on these
@@ -25,7 +30,7 @@ at dim 8 already is Bernstein-Vazirani, and to certified non-Clifford benchmarks
 gate class that dominates factoring cost. The checks behind each claim are
 named inline; literature notes live under docs/notes/.
 
-`hybrid-shor.md` carries the implemented host/QPU architecture, Boolean
+`factoring/hybrid-shor.md` carries the implemented host/QPU architecture, Boolean
 coefficient derivation, exact bounded synthesis, compiler evidence, admission
 falsifiers, and roadmap.
 
@@ -481,7 +486,7 @@ PYTHONDONTWRITEBYTECODE=1 "$PYTHON" scripts/mod15_signed_multiplier_census.py \
   Reed-Muller solver in `verify.check_pathion_separator_sign_bridge` rejects
   every degree-at-most-two polynomial on the 15 labels before recovering the
   cubic witness.
-- The [latest C881 proof](../notes/c881_exhaustive_proof.md) rejects all
+- The [latest C881 proof](../../notes/c881_exhaustive_proof.md) rejects all
   2048 degree-at-most-two coefficient choices, proves their completeness, and
   checks the cubic witness. The independent local solver reconstructs that
   finite lower bound. The verifier hash-pins the freshly audited source before

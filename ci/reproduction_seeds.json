@@ -279,7 +279,7 @@
    "count": 1
   },
   {
-   "path": "gororoba_quantum/hybrid_shor.py",
+   "path": "gororoba_quantum/factoring/hybrid_shor.py",
    "name": "--seed",
    "value": 7,
    "count": 1
@@ -363,25 +363,25 @@
    "count": 1
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 1,
    "count": 1
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 7,
    "count": 5
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 11,
    "count": 3
   },
   {
-   "path": "gororoba_quantum/order_finding.py",
+   "path": "gororoba_quantum/factoring/order_finding.py",
    "name": "seed_simulator",
    "value": 12,
    "count": 3

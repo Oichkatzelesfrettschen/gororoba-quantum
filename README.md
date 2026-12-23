@@ -103,9 +103,9 @@ gaps and unresolved dependencies separately from the registry.
   the derivations, all-dimensional restricted construction, and global proof obligations.
 - `gororoba_quantum/compile_evidence.py` -- reproducible multi-seed FakeFez
   compilation with pass-level synthesis, routing, layout, and topology capture.
-- `docs/design/factoring-notes.md` -- what Cayley-Dickson structure can and
+- `docs/design/factoring/notes.md` -- what Cayley-Dickson structure can and
   cannot contribute to Shor's algorithm, against the RSA-2048 resource floor.
-- `docs/design/hybrid-shor.md` -- host/QPU boundary, coefficient
+- `docs/design/factoring/hybrid-shor.md` -- host/QPU boundary, coefficient
   derivations, bounded hardware frontier, evidence levels, falsifiers, and the
   roadmap beyond `N = 15`.
 - `gororoba_quantum/MODULAR_SYNTHESIS.md` -- the N=21 impossibility
