@@ -1,0 +1,39 @@
+# Review record: Gram-moment levels record (gororoba-quantum PR 1394)
+
+Tier T3 from `workspace/review_tier.py`: over 300 changed lines and a path under `ci/`. The pair read head aafc95ac2 on
+one [brief](brief.md); the fixes landed as 7fad7ddf5. Raw reports stay in ignored files.
+
+| Reader | Model, effort | Commit read | Outcome |
+|---|---|---|---|
+| agy | gemini-4-neon-low | aafc95ac2 | report, 5 defects and one wording note, a proof that m is a level; tree unchanged |
+| opencode | opencode-go/subq-savant-1.4-free#high | aafc95ac2 | report, 11 findings and three notes in its claim tally and conjectures, static reading only (its session refused the interpreter and git log); tree unchanged |
+| opencode (optional second free seat) | flint-v1.1, hy4-flash and mimo-v2.6-flash, free Zen rows | - | not run: `provider.free-limit` on all three, 2026-12-23T19:34Z |
+
+agy ran the self-test, the tests and `validate`, compared three n = 10 brackets with a dense eigensolver (each value lies
+inside its bracket) and recomputed the L2e means under r = 0 and r = 1 for the two skipped supports.
+
+## Findings and dispositions
+
+| # | Reader | Finding | Disposition |
+|---|---|---|---|
+| 1 | agy 1, Savant 5 | the normalization ranges read 0.984 and 0.996 where the minima are 0.983468 and 0.996503 | Fixed in 7fad7ddf5: 0.983 and 0.997, from the stored `truncation_summary` |
+| 2 | agy 2 | "another integer on 35" counts occurrences; the supports are 28 | Fixed in 7fad7ddf5: both counts stand in the record and the README |
+| 3 | agy 3, Savant 9 | `validate` leaves derived fields of L3 and L4 and several README ranges unchecked | Fixed in 7fad7ddf5 for every field that follows from stored fields; the ranges are stored and recomputed. Boundary for a value that only the computation decides (a degree, a bracket end, ln N_J, a second moment, a fixed dimension): `--check` guards it, and the docstring says so |
+| 4 | Savant 9, second half | several self-test lines have no failing partner | Fixed in 7fad7ddf5 for the root floor, the difference rank and the mixing-letter count. Boundary for the rest: a comparison with a closed form or an independent implementation (Poisson, rho* near 0, the merged truncation rule, the sign table) |
+| 5 | agy 4 | L3c also tests k = 224, which the predictions do not name | Fixed in 7fad7ddf5: the bands are keyed by the predicted degrees |
+| 6 | agy 4, Savant 10 | the upper bounds of L4b and L4c read a floored ratio | Fixed in 7fad7ddf5: they read the stored ceiling |
+| 7 | agy, question 1 | "exceeds it by at most one step" understates the calibration, which is exact on 60 of 60 | Fixed in 7fad7ddf5 |
+| 8 | Savant, claim 1 | the calibration accepts one step outside the exact bracket, and the prediction asks for inside | Fixed in 7fad7ddf5: the verdict requires the exact bracket |
+| 9 | Savant 1 | the Lanczos end at n >= 10 is a Ritz value plus an offset and certifies no upper bound | Boundary, stated in the README since 7fad7ddf5: the end is an estimate; L1b uses exact ends alone, and L1a and L1c use it through the level means |
+| 10 | Savant 2 | the closed-form sign row is tested to n = 6 only | Fixed in 7fad7ddf5: the self-test covers n = 4, 6, 8 and 10. Boundary above n = 10: the closed form is the same code at every level |
+| 11 | Savant 3 | "rises through n = 20", though the mean at n = 15 lies below the mean at n = 14 | Fixed in 7fad7ddf5 in the README and the map row |
+| 12 | Savant, claim 4 | "ln n fits all sixteen levels" goes beyond the holdout rule | Fixed in 7fad7ddf5: the sentence is gone, and the README leaves a slow power open |
+| 13 | Savant 4 | mu >= 2^(1 + n - rho), with the factor 2 from J = 1 1^T | Partial. The coset-constant diagonals hold and stand in the README. Refuted for J: a signed permutation l gives l J l^T = (l 1)(l 1)^T, and J is not fixed on three supports tested at n = 5 and 6. This session found the second factor: left multiplication by the top unit, which lies in the block d = 2^(n-1) |
+| 14 | Savant 6 | the map row states the normalization as exact and the second moment as at its floor | Fixed in 7fad7ddf5 |
+| 15 | Savant 7 | the skip of supports with fewer than three levels is a rule made after the predictions and changes a denominator | Boundary, stated in the README: 298 of 300 at n = 5; agy's bounds with r = 0 and r = 1 keep the verdict |
+| 16 | Savant 8 | L3d and the lambda in L3c use the bracket midpoint | Fixed in 7fad7ddf5 for L3d (exact upper end). Boundary for L3c: the midpoint moves the ratio by less than 1e-5, and the README says so |
+| 17 | Savant 11 | the chi-square and Kolmogorov-Smirnov values are outside the record, and the second is not labeled | Fixed in 7fad7ddf5: both are labeled exploratory |
+| 18 | Savant, conjectures | m is not always a level: x = 1 + i + j + k at n = 2 | Refuted: the argument evaluates x x where A = L_x^T L_x is left multiplication by conj(x) x = 4 there, so A = 4 I. agy's proof that A e_0 = m e_0 holds; this session checked it on 18 supports at n = 2 to 7, and it stands in the README |
+
+Another session working on the same program suggested the bound lambda <= m^2; it stands in statement 1 of the README
+with its one-line proof since 7fad7ddf5.
