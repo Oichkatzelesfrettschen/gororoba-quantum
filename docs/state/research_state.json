@@ -19615,7 +19615,7 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
+      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. No control job ran beside it, so an intermittent fault that spared this job is not excluded; the job also carried a cap of 90 s, which no earlier job used. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
       "evidence": [
         {
           "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/cases.json",
@@ -19772,6 +19772,30 @@
           "sha256": "bd5f75c1a9b08624c9c045db6d2774cf5d54bb2c958cb98dbc55eb2dace49e8f"
         },
         {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/cases.json",
+          "sha256": "2f5e9d9743da782043cb646c436d18a21ad37eef3a51b64984f661aef03455dd"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/submission.json",
+          "sha256": "fbcc6816203f6c28ef781e3cecac5cc37ae4a87d2ea4326bf3e7d97d6346fc10"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/results.json",
+          "sha256": "e60f6b82048f4d65c88ad87c786404195fe916f5e3c7aa59d71f070dcc63fed2"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/cases.json",
+          "sha256": "e7c5b2969f5989157a0ba9d1da66fbb60a5468545d02ba004ceb411dafa1a6bc"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/submission.json",
+          "sha256": "e63aca08232734ca272b2d22c11216c86d5f4f602f68a53eb677b70142db4fe4"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/results.json",
+          "sha256": "25fe70c1f70fbf45c96079fdeed119cb610f2d1859c954ea3e03b4be32c1dde3"
+        },
+        {
           "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/cases.json",
           "sha256": "5f1012629d4accf92d3ee895a523f0c7dedad4203b554256cf1c6da7e46b34a8"
         },
@@ -19802,6 +19826,8 @@
       ],
       "gates": {},
       "acquisitions": [
+        "qd-qpu-ascella-cz-tomography-job-00",
+        "qd-qpu-ascella-cz-tomography-job-01",
         "qd-qpu-ascella-cz-tomography-reference-job-00",
         "qd-qpu-ascella-cz-tomography-reference-job-01"
       ],
