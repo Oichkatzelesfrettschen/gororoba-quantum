@@ -316,7 +316,7 @@ class BatchedModes(unittest.TestCase):
             for mode in MODES:
                 ccd.search_prepared(prep, out, mode, CORE_I, CORE_J, DETECTOR, VARIANT)
         for kept, image in zip(before, (prep.u, prep.f, prep.w), strict=True):
-            np.testing.assert_array_equal(kept, image)
+            self.assertEqual((kept.dtype, kept.shape, kept.tobytes()), (image.dtype, image.shape, image.tobytes()))
         self.assertGreater(float(np.abs(before[0]).max()), 0.0)
 
     def test_search_core_keeps_its_signature_and_returns_the_track_count(self) -> None:

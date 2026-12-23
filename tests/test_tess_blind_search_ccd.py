@@ -495,6 +495,42 @@ class WindowMedianTests(unittest.TestCase):
         np.testing.assert_array_equal(gpu_residual.view(np.int64), residual.view(np.int64))
         np.testing.assert_array_equal(gpu_variance.view(np.int64), variance.view(np.int64))
 
+    def test_gpu_window_medians_equal_clean_cube_at_the_stage_2_window(self) -> None:
+        from tess.blind_search import clean_cube
+
+        times = 0.125 * np.arange(60) + 0.4 * (np.arange(60) >= 30)
+        cube = np.cos(np.arange(60 * 9 * 11, dtype=np.float64) * 0.53).reshape(60, 9, 11) * 2.0 + 40.0
+        cube[(np.arange(cube.size).reshape(cube.shape) % 13) == 5] = np.nan
+        residual, variance = clean_cube(
+            cube, times, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        gpu_residual, gpu_variance = b.gpu_clean_cube(
+            cube, times, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        self.assertGreater(int(np.isfinite(residual).sum()), 1000)
+        np.testing.assert_array_equal(gpu_residual.view(np.int64), residual.view(np.int64))
+        np.testing.assert_array_equal(gpu_variance.view(np.int64), variance.view(np.int64))
+
+    def test_gpu_window_medians_overflow_as_numpy_does_below_600_samples(self) -> None:
+        # Along an axis shorter than 600, numpy's nanmedian sums the two middle samples for an odd count too, so a
+        # median of 1e308 overflows to inf; the GPU route uses the same formula.
+        from tess.blind_search import clean_cube
+
+        times = 0.125 * np.arange(41)
+        cube = np.sin(np.arange(41 * 3 * 3, dtype=np.float64)).reshape(41, 3, 3) + 50.0
+        cube[:, 1, 1] = 1e308
+        cube[::2, 1, 1] = np.nan
+        with np.errstate(over="ignore", invalid="ignore"):
+            residual, variance = clean_cube(
+                cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+            )
+        gpu_residual, gpu_variance = b.gpu_clean_cube(
+            cube, times, t_max_days=3.0, min_side_samples=b.MIN_SIDE_SAMPLES, variance_floor=b.VARIANCE_FLOOR
+        )
+        self.assertTrue(np.isinf(residual[1::2, 1, 1]).any())
+        np.testing.assert_array_equal(gpu_residual.view(np.int64), residual.view(np.int64))
+        np.testing.assert_array_equal(gpu_variance.view(np.int64), variance.view(np.int64))
+
 
 class LocalPeaksLimitTests(unittest.TestCase):
     def test_limit_keeps_the_first_peaks_an_unlimited_scan_keeps(self) -> None:
