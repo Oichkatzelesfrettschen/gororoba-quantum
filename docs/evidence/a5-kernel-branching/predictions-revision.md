@@ -16,3 +16,12 @@ Revised statements, written before the code that tests them:
   characteristic polynomial that is no square. Falsifier: a square.
 - **K5c'' (octonion frame).** The characteristic polynomial of control (c) equals (x^2 + 666)^4, where 666 is the sum
   of the squares of the first seven primes, |v|^2 for v the octonion part of w1. Falsifier: any other polynomial.
+
+## Second revision, before any K5c' result
+
+K5c' cannot be tested as written: F_ij = ((i + 1)(j + 3) mod 7) - 3 depends on i only through i + 1 mod 7, so F has
+at most seven distinct rows, rank below 8, and the Gram matrix F^T F of the compression is singular (flint raised
+ZeroDivisionError on its inverse). No characteristic polynomial of that frame was computed. The replacement:
+
+- **K5c' (Vandermonde frame).** L_(w1) compressed to the frame V_ij = (i + 1)^j, i < 32, j < 8, which has rank 8
+  because its nodes 1 to 32 are distinct, has a characteristic polynomial that is no square. Falsifier: a square.
