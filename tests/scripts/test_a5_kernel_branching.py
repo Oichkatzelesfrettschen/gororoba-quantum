@@ -145,18 +145,27 @@ def test_validate_rejects_sum_preserving_and_relabeled_records() -> None:
 
 
 def test_unit_pair_nullity_matches_its_value_and_unit_norm_breaks_it() -> None:
-    # One unit q of each case: in A_4, the doubling unit e_16 and e_(16 + r).
-    row = record.unit_pair_item((4, (((1, 1), (2, 2)),), (4, 16, 20)))
-    expect(row["departures"], 0)
-    expect(all(k % 8 == 0 for k in row["tally"]), True)
-    expect(record.unit_pair_item((4, (((1, 1),),), (2,)))["departures"], 1)
+    # One unit q of each case with a nonzero kernel: in A_4, the doubling unit e_16 and e_(16 + r).
+    p = ((1, 1), (10, 2))
+    for s in (2, 16, 17):
+        expect(record.unit_pair_item((4, (p,), (s,))), {"tally": {8: 1}, "departures": 0})
+        expect(record.unit_pair_value(4, p, s), 8)
+    expect(record.unit_pair_item((4, (p,), (4, 18, 20))), {"tally": {0: 3}, "departures": 0})
+
+
+def test_unit_norm_keeps_the_value_only_where_p_meets_q() -> None:
+    for a in range(1, 16):
+        expect(record.unit_pair_item((4, (((a, 1),),), (a,)))["departures"], 0)
+    others = tuple(s for s in range(1, 32) if s != 1)
+    expect(record.unit_pair_item((4, (((1, 1),),), others))["departures"], 30)
 
 
 def test_repeated_root_points_and_their_control() -> None:
-    expect(
-        record.repeated_root_item((6, record.REPEATED_ROOT["zero"])),
-        {"kernel": 8, "zero": True, "anticommutators_scalar": True},
-    )
+    for name, zero in (("scalar", False), ("zero", True)):
+        expect(
+            record.repeated_root_item((6, record.REPEATED_ROOT[name])),
+            {"kernel": 8, "zero": zero, "anticommutators_scalar": True, "doubling_unit": True},
+        )
     expect(record.repeated_root_item((5, record.REPEATED_ROOT["control"]))["anticommutators_scalar"], False)
 
 
@@ -176,4 +185,8 @@ def test_validate_rejects_changed_unit_pair_and_repeated_root_rows() -> None:
     mutant = copy.deepcopy(retained)
     mutant["repeated_root"]["scalar"]["anticommutators_scalar"] = False
     with pytest.raises(RuntimeError, match=r"K18 \(a\)"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    mutant["unit_pair_nullity"]["a6_unit_norm"]["departures"] = 449
+    with pytest.raises(RuntimeError, match="all but the 15 points"):
         record.validate(mutant)

@@ -8,7 +8,8 @@ committed before its test (762b44aef, 20be020fc), K9, the mechanism of statement
 (eceebdf28), and K10 to K13, which replay that mechanism at every level checked and test squarefreeness for generic w,
 committed before their run (3b2e5fa76), and K14, which reads that mechanism in an A_7 box with nullity 4 mod 8,
 committed before its run (a4d7dbc3b), and K15, which shifts the e_h coefficient of w, committed before its run
-(fd293a983). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
+(fd293a983), and K16 to K19, which test the nullity value of statement 12 and the repeated root of statement 13,
+committed before their runs (a1f9407a1, 9b85b7af4). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
 python-flint, and counts of distinct rows of 0-1 sign tables. No random draw enters.
 
 ## Why the record exists
@@ -144,7 +145,7 @@ coordinates vanish.
    at the first point of each nonzero nullity, +e1 +e2 +e25 +e81 (8), +e1 +e2 +e9 +e66 (16), +e1 +e2 +e17 +e66 (24),
    +e1 +e2 +e11 +e68 (32) and +e1 +e2 +e19 +e68 (48), every check of statement 9 holds and the characteristic
    polynomial is s(x^2)^2 for w1 and w2; s is squarefree at all seven, read without a prediction. Every nullity of
-   this box is divisible by 8 by statement 12, which A_7 alone does not force. Over the 4,096 points with 32 < b < 41 and 64 <= c < 128
+   this box with c > 64 is divisible by 8 by statement 12, and those with c = 64 are 0; A_7 alone does not force that. Over the 4,096 points with 32 < b < 41 and 64 <= c < 128
    (K14), the 64 with c = 64 have nullity 0. The others have nullity 0, 8, 16, 24, 28, 32, 40, 48 and 56 on 1,696, 448,
    400, 448, 144, 192, 176, 240 and 288 points. At the first point of each nonzero nullity, among them +e1 +e2 +e33
    +e66 at nullity 28, every check of statement 9 holds and the characteristic polynomial is s(x^2)^2 for w1 and w2,
@@ -169,13 +170,14 @@ coordinates vanish.
    divisors with no such witness.
 12. **Nullity divisible by 8 (K16, K17, K19).** Let m >= 2, h = 2^m, p a nonzero pure element of A_m and q a basis unit
    other than e_0 of A_(m+1), and write N(a) = dim ker L_a. **If |p| != 1, then 8 divides the nullity of
-   y = p + e_(2h) q in A_(m+2)**, with the value
+   y = p + e_(2h) q in A_(m+2)**, with the value below. The record evaluates p + e_(2h + s) = (p, e_s); since
+   e_(2h) e_s = -e_(2h + s), that is y at q = -e_s, and the value is the same for q and -q.
    - 2 dim ker L_(p + e_h r), taken in A_(m+1), for q = e_r in A_m, also at |p| = 1 when p is not orthogonal to e_r;
    - 2 (N(p + e_r) + N(p - e_r)), taken in A_m, for q = e_(h + r), r != 0;
    - 2 dim ker(R_p^2 + 1), taken in A_m, for q = e_h. The record computes ker(L_p^2 + 1), of the same dimension, since
      conjugation carries R_p to -L_p for pure p.
 
-   The proof is written in the seventh revision of [predictions-revision.md](predictions-revision.md). It reduces ker L_y
+   The proof is [nullity-eight-proof.md](nullity-eight-proof.md). It reduces ker L_y
    to ker(S^2 + 1), S = L_q R_p on A_(m+1), and compares two kernels that differ only through u z = -z u, valid for
    pure u and every z orthogonal to 1 and u. For q = e_r the two halves have dimensions divisible by 4 that differ by at most 3; for q = e_(h + r) the
    half has even dimension within 1 of a multiple of 4; for q = e_h the two kernels coincide. The condition on |p| is what
@@ -184,8 +186,9 @@ coordinates vanish.
    -q shares, and each value is unchanged under q -> -q. In the K14 box b >= 32 puts p outside A_5, and nullity 28
    occurs. The value agrees with the exact nullity at all 7,308 points of the K11 box with c > 64 and e_c of coefficient +1, at the 6,510
    points p = e_a + 2 e_b of A_6, at 2,540 points of A_8 that all have nullity 0, and at 762 points of A_8 of which 448
-   have nullities 8 to 80. The condition is needed: at |p| = 1, over p = e_a and every q in A_6, 126 points have nullity
-   4, 84 have 12, 84 have 20 and 156 have 28. This refutes the conjecture of the earlier review that p in A_m alone
+   have nullities 8 to 80. The condition is needed: at |p| = 1, over p = e_a in A_4 and every unit q = e_s of A_5, 126 points of A_6 have
+   nullity 4, 84 have 12, 84 have 20 and 156 have 28; the 15 points with s = a have nullity 0, the value of the first
+   case. This refutes the conjecture of the earlier review that p in A_m alone
    forces the factor 8.
 13. **Zero divisors where s is never squarefree (K18).** Let C_u be the compression of L_(e_u) to ker L_y in A_6. At
    y = e_1 + e_10 + e_23 + e_24, of nullity 8, C_u C_v + C_v C_u is a scalar matrix for all u, v outside {0, 32}, so

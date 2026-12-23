@@ -422,7 +422,11 @@ def unit_pair_boxes() -> dict[str, list[tuple[int, tuple[Operand, ...], tuple[in
 
 
 def repeated_root_item(item: tuple[int, Operand]) -> dict[str, Any]:
-    """K18: whether every C_u, u outside {0, h}, vanishes and whether every C_u C_v + C_v C_u is a scalar matrix."""
+    """K18: whether every C_u, u outside {0, h}, vanishes and whether every C_u C_v + C_v C_u is a scalar matrix.
+
+    "doubling_unit" reads the two facts that carry the result from C_(w') to C_w = C_(w') + w_h J_K: J_K^2 = -I and
+    J_K C_u = -C_u J_K for every u outside {0, h}.
+    """
     n, operand = item
     frame = kernel_frame(left_matrix(n, operand))
     k = frame.ncols()
@@ -432,7 +436,14 @@ def repeated_root_item(item: tuple[int, Operand]) -> dict[str, Any]:
     for a, b in itertools.combinations_with_replacement(forms, 2):
         product = a * b + b * a
         scalar = scalar and product == product[0, 0] * identity
-    return {"kernel": k, "zero": all(c == fmpq_mat(k, k) for c in forms), "anticommutators_scalar": scalar}
+    unit = compression(frame, left_matrix(n, ((1 << (n - 1), 1),)))
+    carried = unit * unit == -identity and all(unit * c + c * unit == fmpq_mat(k, k) for c in forms)
+    return {
+        "kernel": k,
+        "zero": all(c == fmpq_mat(k, k) for c in forms),
+        "anticommutators_scalar": scalar,
+        "doubling_unit": carried,
+    }
 
 
 def census6_item(second: int) -> dict[str, Any]:
@@ -863,9 +874,11 @@ def validate(result: dict[str, Any]) -> None:
     halved = {k: v // 2 for k, v in A7_TALLY.items()}
     require(pairs["a7_k11_box"]["tally"] == {str(k): v for k, v in halved.items()}, "K16: half the K11 tally")
     require(any(int(k) % 8 == 4 for k in pairs["a6_unit_norm"]["tally"]), "K17 (c): |p| = 1 reaches 4 modulo 8")
+    require(pairs["a6_unit_norm"]["departures"] == 450, "K17 (c): all but the 15 points with s = a depart")
     repeated = result["repeated_root"]
-    require(repeated["scalar"] == {"kernel": 8, "zero": False, "anticommutators_scalar": True}, "K18 (a)")
-    require(repeated["zero"] == {"kernel": 8, "zero": True, "anticommutators_scalar": True}, "K18 (b)")
+    rows = {"kernel": 8, "anticommutators_scalar": True, "doubling_unit": True}
+    require(repeated["scalar"] == rows | {"zero": False}, "K18 (a)")
+    require(repeated["zero"] == rows | {"zero": True}, "K18 (b)")
     require(not repeated["control"]["anticommutators_scalar"], "K18 (c): e1+e10 fails the scalar test")
     require(result["sources"] == sources(), "source digests")
 
@@ -939,7 +952,13 @@ def self_test() -> None:
         require(not all(basis_identities(flipped).values()), f"a flipped entry ({p}, {q}) breaks a basis identity")
     exception = unit_pair_item((4, (((1, 1),),), (2,)))
     require(exception["departures"] == 1, "K17 control: at |p| = 1, p orthogonal to q, the value of statement 12 fails")
-    require(unit_pair_item((4, (((1, 1), (2, 2)),), (4, 16, 20)))["departures"] == 0, "K17: the three cases of q")
+    require(unit_pair_item((4, (((1, 1),),), (1,)))["departures"] == 0, "K17: at |p| = 1, p = q, the value holds")
+    for s in (2, 16, 17):
+        case = unit_pair_item((4, (((1, 1), (10, 2)),), (s,)))
+        require(case == {"tally": {8: 1}, "departures": 0}, f"K17: nullity 8 and its value at q = e_{s}")
+    scalar, control = (repeated_root_item((6, REPEATED_ROOT[name])) for name in ("scalar", "control"))
+    require(scalar["anticommutators_scalar"] and not scalar["zero"], "K18: scalar anticommutators of nonzero forms")
+    require(not control["anticommutators_scalar"] and control["doubling_unit"], "K18 control: e_1 + e_10")
     require(census7_item(3)["with64"] == {0: 8}, "the eight points e_1 +- e_2 +- e_3 +- e_64 have nullity 0")
     require(nullity(7, NAMED["e1+e10"]) == 32, "e_1 + e_10 doubles twice into A_7")
     print("self-test passed")
