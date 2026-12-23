@@ -1,0 +1,47 @@
+{
+  "schema": "case-contract-v1",
+  "provider": "ibm",
+  "case_id": "kingston-grover4-depth-law",
+  "hypothesis": "Four-qubit Grover retention on Kingston follows lambda_k = A r^k through k = 3, so f = lambda_3 - lambda_2^2/lambda_1 stays within 3 SE of the calibrated model's f, for both complementary marks.",
+  "observable_primary_source": "gororoba_quantum/grover4_depth.py depth_statistic and counting_estimate",
+  "falsifier": "|f - f_model| above 3 SE on either mark, or a mark difference in f above 3 SE, rejects a stationary per-iteration loss (the Garnet 3-qubit run measured f = -0.122 +- 0.039 on mark 101).",
+  "why_cheaper_substrate_fails": "Aer with the calibrated depolarizing, T1/T2 and readout model is geometric by construction (model f = 0.0002 and 0.006); only the device supplies coherent CZ and single-qubit errors, leakage and crosstalk that could bend the depth law.",
+  "backend": "ibm_kingston",
+  "shots": 26624,
+  "expected_seconds": 146,
+  "expected_cost": {
+    "unit": "seconds",
+    "value": 146
+  },
+  "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#0",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#1"
+  ],
+  "preregistered_readings": [
+    "Per mark: lambda_1..3, f with delta-method SE pooled over both copies and every placement; f per placement; mark difference in f; maximum-likelihood counting angle and its bias against asin(1/4); readout pair assignment per wire"
+  ],
+  "void_rules": [
+    "Incomplete custody, invalid compiled trace, a calibration change within the job, or an observed readout-pair assignment below 0.90 on any wire of a placement (that placement is excluded and named)"
+  ],
+  "stopping_rule": "One job, one attempt. Stop on any refusal, uncertain send or failed check; no resubmission without a new approval.",
+  "approval_quote": null,
+  "ibm": {
+    "account": "default",
+    "family": "grover4_depth",
+    "rep_delay_s": 0.00025,
+    "max_execution_seconds": 160,
+    "max_total_execution_seconds": 160,
+    "reserve_seconds": 60,
+    "exclude_qubits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      16
+    ],
+    "pin_layout": false,
+    "readout_pair_in_job": true,
+    "check_cmd": "\"$PYTHON\" ../scripts/preflight_check.py --provider ibm \"$RUN\""
+  }
+}
