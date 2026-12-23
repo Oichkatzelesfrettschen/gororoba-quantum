@@ -13,6 +13,7 @@ ignored files.
 | delta | agy | gemini-4-neon-low | 80fa64dbe, on the merge f99f03fa8 | 1 finding |
 | full pass | agy | gemini-4-neon-high | 95a6acd85 | 7 findings; the config of the shared clone gained branch-tracking entries during the run, the tree did not change |
 | full pass | opencode | opencode-go/deepseek-v4.1-flash#high, paid | 10382653a | 2 findings; confirms statements 12 and 13, the scope of the Lean theorem and the agreement of the texts |
+| last local | Advisor | advisor tool | ab3601779 | no finding in the change; asked for the self-test time, the source digests and the pin decision |
 
 vibe and grok each derived statements 12 and 13 step by step and recomputed points of every case from the
 multiplication table; both confirm them.
@@ -49,6 +50,7 @@ multiplication table; both confirm them.
 | H7 | agy high | "for no w" lacks "pure"; row A5-773 lacks the scope of the Lean theorem | Fixed |
 | P1 | opencode | the commutant and the anticommutant can swap unseen | Fixed: `pencil_symmetry` reads 2 and 0 at diag(1, 2) |
 | P2 | opencode | the doubling-unit field of a repeated-root row can be a constant | Fixed: with e_8 or e_15 in place of the doubling unit the field is false |
+| C1 | Advisor | the added controls may exceed the 2 s of the self-test gate; the source digests may lag the merge of main; the pin is undecided | Checked: 0.8 to 1.0 s; the digests equal the files; `ci/gororoba_math.pin` stays, since `math_sources.py` reads `rocq/quantum` alone and the Lean file is cited by path, commit and sha256 |
 
 Eight mutants of the script, among them those of H1 to H4, fail the self-test; the unchanged script passes it in the same
 directory.
