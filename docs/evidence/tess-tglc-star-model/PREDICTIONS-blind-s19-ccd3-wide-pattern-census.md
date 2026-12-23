@@ -99,3 +99,9 @@ tracks come back 4,096 members a batch.
 - Timed unit: slab 3 alone at 2e-5 (indices 15 and 16), then the full run with indices 2 and 3 and a deadline of three
   times the projection from the unit, at most 2 hours.
 - Seed correction (2026-12-23T06:58:01.762Z): the first draw holds 16 values (indices 0 to 15), so the timed unit takes indices 0 and 1 of docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json; the full wide run keeps indices 2 and 3 of the first draw.
+- Rates and memory (2026-12-23T07:02:51.563Z): the first full launch (indices 2 and 3) stopped in slab 1 before any
+  member was hashed, because the 1.13e9 draws of slab 1 kept every prefilter pass on the host; admission now runs per
+  draw chunk on the GPU and keeps admitted points alone. From the slab 3 unit (19.5 M draws and 1.38 M members in 91 s)
+  the recorded rates project past the 2-hour ceiling, so the wide run takes 1e-4 for slabs 2 to 6 and 1e-5 for slab 1,
+  with draw indices 0 and 1 of docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json replaced by indices 2 and 3 of it
+  (the stopped launch consumed 2 and 3 of the first draw). The decision lines do not change.

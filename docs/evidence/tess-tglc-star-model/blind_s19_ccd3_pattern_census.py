@@ -177,7 +177,7 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws):
     off = torch.as_tensor(offset, device=device)
     scale = torch.as_tensor(1.0 + half, device=device)
     radius = cs.ADMIT_PX + cs.PREFILTER_SLACK_PX
-    kept, done, started = [], 0, time.time()
+    kept, done, passes, started = [], 0, 0, time.time()
     while done < draws:
         c = min(chunk, draws - done)
         u = (torch.rand((c, dims), generator=gen_t, device=device, dtype=torch.float64) * 2.0 - 1.0) * scale
@@ -186,17 +186,20 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws):
         ok = (uu.abs() <= 1.0 + 1e-12).all(dim=1)
         pre = torch.linalg.norm((uu @ resp + off).reshape(c, len(bins), 2), dim=2).amax(dim=1)
         ok &= pre <= radius
-        kept.append(n[ok].to(torch.int64).cpu().numpy())
+        cand = n[ok].to(torch.int64).cpu().numpy()
         done += c
+        passes += len(cand)
+        if not len(cand):
+            continue
+        # Exact admission per chunk keeps only admitted points on the host; a point drawn twice is merged below.
+        cand = np.unique(cand, axis=0)
+        adm = cs.admit(frame, sky19, ref, frame.params_from_unit(slab, cand.astype(np.float64) @ G.T), device)
+        kept.append(cand[adm])
     n = np.unique(np.concatenate(kept), axis=0) if kept else np.zeros((0, dims), np.int64)
-    uu = n.astype(np.float64) @ G.T
-    P = frame.params_from_unit(slab, uu)
-    ok = cs.admit(frame, sky19, ref, P, device) if len(P) else np.zeros(0, bool)
-    passes = int(len(n))
-    P, n = P[ok], n[ok]
+    P = frame.params_from_unit(slab, n.astype(np.float64) @ G.T) if len(n) else np.zeros((0, dims))
     pi = -np.expm1(draws * np.log1p(-q))
-    info = {"draws": draws, "q": q, "pi": pi, "prefilter_pass": passes, "admitted": int(ok.sum())}
-    log(f"slab {slab}: {draws} draws, {passes} prefilter, {int(ok.sum())} admitted, {time.time() - started:.0f} s")
+    info = {"draws": draws, "q": q, "pi": pi, "prefilter_pass": passes, "admitted": int(len(n))}
+    log(f"slab {slab}: {draws} draws, {passes} prefilter, {len(n)} admitted, {time.time() - started:.0f} s")
     return P, n, pi, info, G
 
 
