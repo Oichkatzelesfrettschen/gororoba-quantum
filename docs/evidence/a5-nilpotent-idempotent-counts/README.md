@@ -82,8 +82,10 @@ For n ≥ 2 over a finite field of order q with trivial star and 2 nonzero,
 `CayleyDickson.Tower.card_square_zero_odd` counts q^(2^n - 2) square-zero elements (x * x = 0),
 including zero. `CayleyDickson.Tower.card_nontrivial_idempotents_odd`
 counts q^(2^n - 2) + q^(2^(n-1) - 1) idempotents after excluding 0 and 1.
-Both theorems concern the Cayley-Dickson tower in Lean. Equivalence with
-`cd_core.cd_sign` lies outside their statements. The enumeration
+Both theorems concern the Cayley-Dickson tower in Lean. The sign of
+that tower equals a transcription of the loop of `cd_core.cd_sign` at every level (`PythonSign.cdSign_eq_sign` in
+`lean/GororobaMath/CayleyDickson/PythonSign.lean` at `ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5`,
+SHA-256 `812a56fad7a7b4eb6e93d4e591164df1ba7a7af6b2378a7b6e4685882301273e`); the transcription is read, not proved. The enumeration
 above checks the Python product at the seven stated pairs.
 
 The source is `gororoba-math:lean/GororobaMath/CayleyDickson/OddFieldCounts.lean`
@@ -126,6 +128,12 @@ parameter makes the form degenerate, and the idempotent formula then fails (cont
    statement 7 and the cd_core tables at n = 3 and 4, which fail associativity on (D - 2)(D - 4)(D + 6)/2 basis
    triples (A5-649), show that the identity needs anticommutativity of distinct units and not associativity.
 
+Lean, in gororoba-math at `ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5`: `lean/GororobaMath/CayleyDickson/ParameterTowerCounts.lean`
+(SHA-256 `dc2095041fa3e2778ed6cf7fa21c1479706e8e64625bdac6cfac221ad2ce5229`) proves the counts of statement 5 at every vector of nonzero
+parameters; `SignTableQuadratic.lean` (`00baaacd2d8d921227394ecc8adc14a3dae926a975cd98e2496bea3999df638a`) and
+`SignTableCounts.lean` (`857c6d380c8fa88616a3cc99bd0fe6c12b98b33eee20f7b4860182931aa4d049`) beside it prove the identity of
+statement 7 for every table, its counts for n ≥ 2 over finite fields with 2 nonzero, and the 36 of 81 of statement 8. The line count of statement 6 has no Lean statement.
+
 ## Two-term kernels over fields of odd characteristic (A5-764)
 
 For a = e_i + s e_j with 0 < i < j < D and s = +1 or -1, the pairing k <-> k' = k ^ i ^ j has no fixed points, and L_a
@@ -150,8 +158,9 @@ the sum of its block ranks.
     2e99ee543f22f729bc590f2c3b508e0caff1192d, sha256 1883dbac014ea937af584639ba115446b118fdfa00fbf94ec602fc0e1252f3f4)
     equate it, for either sign and at every level, with one count of index pairs, over every nontrivial commutative
     ring with the identity as star in which 2 is a non-zero-divisor. Its case of a field is statement 11 for that
-    algebra. Equivalence with cd_core.cd_sign lies outside the Lean statements; for cd_core the block argument above
-    is the proof. The two-term zero divisors of the real algebra therefore exist in A_4(F_p) and above with the same
+    algebra. The sign of that algebra equals a transcription of the loop of cd_core.cd_sign at every level
+    (`PythonSign.cdSign_eq_sign`, cited under A5-662), which is read against the Python text; the block argument above
+    proves the statement for cd_core on its own. The two-term zero divisors of the real algebra therefore exist in A_4(F_p) and above with the same
     kernel dimensions. Modulo 2 every block becomes the all-ones block of rank 1, and every L_a has rank D / 2.
 12. **Census.** At D = 16, ν = 4 at 84 elements (42 index pairs, each with both signs) and ν = 0 at the other 126; at
     D = 32 (930 elements), ν = 0, 4, 8 and 12 at 342, 168, 168 and 252 elements. Every count is even, as statement 10
