@@ -165,13 +165,48 @@ The disjoint-support element is a Stiefel element with exact integer rank 128 in
 a zero divisor. By Statement 3 the zero-divisor Stiefel elements have real codimension 2 in the Stiefel cone at
 each of n = 6, 7, 8. Among n = 5 to 8, A_5 is the only dimension where the Pfaffian vanishes on the whole Stiefel set.
 
-**Minimal support at A_6.** A Stiefel element y with at most four nonzero basis coordinates has at most four nonzero
-coordinates z_k = y_k + i y_(32+k). `explore.json` records that Q_S divides f_S for all 4495 triples and all 31465
-quadruples S of coordinates (restriction to a subset keeps divisibility, so pairs and singles follow). Then f(z) = 0
-on every Stiefel point supported on at most four coordinates, so every such element is a zero divisor. The
-five-term element of item 8 is not, so five nonzero basis coordinates is the least support of a Stiefel element of A_6
-that is not a zero divisor. The record gives no minimum at A_7 or A_8, whose five-term patterns found here lie on
-the hyperplane z_(h/2) = 0.
+**Minimal support at A_6, by search.** `explore.json` records that Q_S divides f_S for all 4495 triples and all 31465
+quadruples S of coordinates of A_6, so every Stiefel element of A_6 on at most four coordinates is a zero divisor. The next
+section gives the reason, in every dimension.
+
+## Supports of four coordinates
+
+`support.json` is the output of [`scripts/stiefel_support_bound.py`](../../../scripts/stiefel_support_bound.py) `--out`. The support of
+a doubly pure y is the set S of indices k in 1 .. h - 1 with z_k = y_k + i y_(h+k) nonzero. Indices add by XOR; an index group is a set
+that contains 0 and is closed under it.
+
+**Theorem.** Let n >= 5 and let y be a nonzero Stiefel element of A_n. If S and s = h/2 lie in one index group of order 16, y is a zero
+divisor.
+
+*Proof.* Enlarge the group so that H has order 16 and contains S and s, and put K = H with the indices below s, a group of order 8;
+H is K and s + K.
+
+1. *Reduction.* The span B of e_k, k in K, is a subalgebra of A_(n-2) closed under conjugation, and the span D of e_j, j in H or h + H, is
+   the double of the double of B, by the doubling formula. It contains y, so a zero divisor in D is one in A_n.
+2. *Two cases.* For distinct imaginary units of A_m, e_p e_q = -e_q e_p, e_p (e_p e_q) = -e_q and (e_p e_q) e_q = -e_p (checked on the
+   representatives here; the units of every Cayley-Dickson algebra satisfy them). So {p, q, p + q} is a quaternion triple for each of the
+   seven lines of K, and the product on B is one of 2^7 orientations of these lines. Changing the sign of a unit and permuting the units
+   by a collineation leaves two classes, of 16 and 112 orientations: the octonions, and the span of e_0, e_1, e_2, e_3, e_12 .. e_15 in A_4,
+   here called quasi-octonions. Such a change is an isomorphism that commutes with conjugation. It extends to both doublings, and it keeps Q.
+3. *Identity.* The transport and cofactor arguments above use the doubling formula, conjugation and the skewness of C_z alone, so they hold on D
+   with a polynomial f_D of degree 6. For one K of each class, Q divides f_D over Z[z] (`identities`). A Stiefel element has Q(z) = 0, so
+   f_D(z) = 0 and L_y is singular on D.
+
+**Corollary.** In A_n, n >= 4, every nonzero Stiefel element on at most four coordinates is a zero divisor. For n = 4 every Stiefel
+element is one. For n >= 5, if s is not in S, y lies on H^perp and BCDI Theorem 1.5 applies. If s is in S, the other three indices and s
+generate a group of order at most 16.
+
+**Sharpness.** Five terms suffice for an invertible element at n = 6, 7, 8 (`five_term_witnesses`, exact integer ranks 64, 128, 256):
+e_12 + e_15 + e_16 + e_23 + 2 e_34, e_1 + e_30 + e_32 + e_46 + 2 e_122 and e_7 + e_62 + e_64 + e_108 + 2 e_246. The least support of a Stiefel
+element that is not a zero divisor is therefore five there. By the theorem and BCDI Theorem 1.5, any such five-term support contains s and
+generates a group of order 32. For n >= 9 the bound of five holds from below, and no witness is computed.
+
+**The hypothesis on s matters.** A_6 has 31 index groups of order 16. Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on
+the other 15 (`groups_of_order_16_in_A_6`); there the subalgebra D holds elements with Q = 0 that are invertible in D, and BCDI Theorem 1.5
+finds their annihilators outside D.
+
+For the octonion class the quotient f_D / Q is the factor G = Q^2 - 4 (U V - W^2) of A_5; for the other class it is a quartic of the same 141
+terms in number and not of that form.
 
 ## What the zero divisors on the Stiefel set look like
 

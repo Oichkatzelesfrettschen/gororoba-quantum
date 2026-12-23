@@ -14665,7 +14665,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). Given Biss-Christensen-Dugger-Isaksen Theorem 1.5, V(Q, f_6) contains the component {Q = z_16 = 0} and at least one other, through e_16 + i e_1 (nullity 28). Every Stiefel element of A_6 supported on at most four coordinates is a zero divisor by an exact slice computation in the ungated --explore record, not by a gate. Open: f_n modulo Q, absolute irreducibility, the number and real structure of components, and least supports at A_7 and A_8.",
+      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). Given Biss-Christensen-Dugger-Isaksen Theorem 1.5, V(Q, f_6) contains the component {Q = z_16 = 0} and at least one other, through e_16 + i e_1 (nullity 28). Supports of at most four coordinates are the claim stiefel-four-coordinate-support-all-n. Open: f_n modulo Q, absolute irreducibility, and the number and real structure of components.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/result.json",
@@ -19608,6 +19608,39 @@
       "supersedes": [],
       "superseded_by": null,
       "related_claims": []
+    },
+    {
+      "id": "stiefel-four-coordinate-support-all-n",
+      "statement": "Let n >= 5, h = 2^(n-1) and s = h/2. A nonzero Stiefel element of A_n whose coordinate support, together with s, lies in one index group of order 16 is a zero divisor. With Theorem 1.5 of Biss, Christensen, Dugger and Isaksen, every nonzero Stiefel element of A_n (n >= 4) on at most four coordinates is a zero divisor. For n = 6, 7, 8 explicit five-term integer Stiefel elements are invertible, so the least support of a Stiefel element that is not a zero divisor is five there.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "The proof is written; its finite part is exact: two orientation classes of the Fano plane, and Q | f over Z[z] for one representative of each. The corollary for supports without s rests on the cited theorem. The witnesses are exact integer ranks at n = 6, 7, 8; for n >= 9 the bound holds from below and no invertible five-term element is computed. A literature search for this statement was not run. Not formalized.",
+      "evidence": [
+        {
+          "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
+          "sha256": "d19e6ef9841c37e64ee87348ccb12047d9316b233ba7da17135aed0b8df8140d"
+        }
+      ],
+      "documents": [
+        "docs/evidence/stiefel-pfaffian-higher/README.md",
+        "scripts/stiefel_support_bound.py"
+      ],
+      "gates": {
+        "core-stiefel-support-bound-replay": "replay",
+        "core-stiefel-support-bound-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "Biss, Christensen, Dugger and Isaksen, math/0702075, Theorem 1.5, for supports that omit s"
+      ],
+      "depends_on": [
+        "stiefel-pfaffian-transport-all-n"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
     }
   ]
 }
