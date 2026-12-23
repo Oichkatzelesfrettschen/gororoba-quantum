@@ -244,6 +244,7 @@ def selector_terms(rows: list[Row]) -> Row:
         if not r["counts"]:
             out[r["name"]] = {"skipped": r["status"]}
             continue
+        require(all(len(s) == 17 for s in r["counts"]), "a 17-qubit string with qubit 0 rightmost")
         n = sum(r["counts"].values())
         m4 = sum(c for s, c in r["counts"].items() if s[16 - 4] == "1") / n
         m11 = sum(c for s, c in r["counts"].items() if s[16 - 11] == "1") / n
@@ -670,6 +671,10 @@ ONE = {
 }
 
 
+HALF = {"X90": ("X", 1), "mX90": ("X", -1), "Y90": ("Y", 1), "mY90": ("Y", -1)}
+GATES = {*ONE, *HALF, "Rx", "Ry", "Rz", "CNOT", "CZ", "reset"}
+
+
 def rotation(axis: str, angle: float) -> np.ndarray:
     generator = np.array(ONE[axis], dtype=complex)
     return math.cos(angle / 2) * np.eye(2) - 1j * math.sin(angle / 2) * generator
@@ -694,7 +699,6 @@ def ideal(source: str, rightmost_is_q0: bool) -> tuple[str, list[int], float, di
     index = {q: i for i, q in enumerate(active)}
     state = np.zeros((2,) * len(active), dtype=complex)
     state[(0,) * len(active)] = 1
-    half = {"X90": ("X", 1), "mX90": ("X", -1), "Y90": ("Y", 1), "mY90": ("Y", -1)}
     for name, angle, qubits in lines:
         axes = [index[q] for q in qubits]
         if name in ("CNOT", "CZ"):
@@ -713,8 +717,8 @@ def ideal(source: str, rightmost_is_q0: bool) -> tuple[str, list[int], float, di
                 moved = np.stack([moved[1], moved[0]])
             state = np.moveaxis(moved, 0, axes[0])
             continue
-        if name in half:
-            gate = rotation(half[name][0], half[name][1] * math.pi / 2)
+        if name in HALF:
+            gate = rotation(HALF[name][0], HALF[name][1] * math.pi / 2)
         elif name in ("Rx", "Ry", "Rz"):
             require(angle is not None, f"{name} needs an angle")
             gate = rotation(name[1].upper(), float(angle))  # type: ignore[arg-type]
@@ -1357,7 +1361,20 @@ GATE_FIXTURES = (
     ("qubit[2] q\nRx(3.14159265358979) q[1]\n", "10"),
     ("qubit[2] q\nRy(3.14159265358979) q[0]\nRz(0.7) q[0]\n", "01"),
     ("qubit[2] q\nX90 q[0]\nX90 q[0]\n", "01"),
+    ("qubit[1] q\nX90 q[0]\nmX90 q[0]\n", "0"),
+    ("qubit[1] q\nY90 q[0]\nH q[0]\n", "0"),
+    ("qubit[1] q\nmY90 q[0]\nH q[0]\n", "1"),
+    ("qubit[1] q\nH q[0]\nT q[0]\nT q[0]\nS q[0]\nH q[0]\n", "1"),
+    ("qubit[1] q\nH q[0]\nTdag q[0]\nTdag q[0]\nSdag q[0]\nH q[0]\n", "1"),
+    ("qubit[1] q\nH q[0]\nT q[0]\nTdag q[0]\nS q[0]\nSdag q[0]\nH q[0]\n", "0"),
+    ("qubit[1] q\nmX90 q[0]\nS q[0]\nH q[0]\n", "1"),
+    ("qubit[1] q\nmX90 q[0]\nT q[0]\nT q[0]\nH q[0]\n", "1"),
+    ("qubit[1] q\nH q[0]\nZ q[0]\nH q[0]\n", "1"),
+    ("qubit[1] q\nH q[0]\nY q[0]\nH q[0]\n", "1"),
+    ("qubit[1] q\nX q[0]\nI q[0]\n", "1"),
+    ("qubit[2] q\nX q[0]\nX q[1]\nreset q[0]\n", "10"),
 )
+"""Circuits with one certain outcome, qubit 0 rightmost; together they use every gate of GATES."""
 
 
 def check_fixtures() -> None:

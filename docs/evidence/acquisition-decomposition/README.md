@@ -75,16 +75,18 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   thousand requested shots. One job does not separate a fixed part from a per-shot part.
 - Prediction: `decisions.rule` of the run's `prediction.json`; the primary reading is the departure of mark 101 from
   the geometric law. The retained [analysis](../../../results/iqm/grover_plane_mirrored_101_analysis.json) reads "not
-  evaluated: the reading depends on one mirror pair". The primary decision is inconclusive. Its replay gate
-  `core-iqm-grover-plane-run-replay` passes on the retained bytes.
+  evaluated: the reading depends on one mirror pair". The primary decision is inconclusive. Before the gates the
+  reading is "geometric". `prediction.json` holds the constants of the rule; the pair-influence gate stands in
+  `read_pairs` of `gororoba_quantum/grover_plane_decision.py`, whose last change (2026-11-23 08:58 UTC) precedes the
+  submission (16:26 UTC). The analysis has its own replay gate, `core-iqm-grover-plane-run-replay`.
 - The mock run is an acceptance and runtime control. It carries no hardware statement.
 - All eight strings of every circuit and copy, the `ro-*` and mirrored `ro-*-m` readout circuits included, are the
   `strings` table (order 000 to 111).
-- Shot order (predicted in [`predictions.md`](predictions.md), no case rule): the hardware job counts against no drift.
-  In one of 114 tests, the first string position of `m101-k2-c2`, the read-1 fraction moves from 6487/7459 = 0.870
-  to 6650/7459 = 0.892 (z = 4.12, corrected p = 0.0044). The other eleven jobs with tests, the mocks included, do
-  not. The correction is within one job; times the 12 jobs tested it is 0.053. The pooled marked fractions and the
-  retained decision do not use shot order.
+- Shot order (predicted in [`predictions.md`](predictions.md), no case rule): by the rule written for one job, the
+  hardware job counts against no drift; over the 12 jobs with tests the corrected p is 0.053, above 0.01. In one of 114
+  tests, the first string position of `m101-k2-c2`, the read-1 fraction moves from 6487/7459 = 0.870 to
+  6650/7459 = 0.892 (z = 4.12, p 0.0044 corrected within the job). The other eleven jobs, the mocks included, do not
+  count against it. The pooled marked fractions and the retained decision do not use shot order.
 - Open: the record holds no mark 011 arms, so it reads no mark contrast. It does not separate a rotation from the
   mirror-pair effect.
 
@@ -128,7 +130,7 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   32 settings. The result is 577.8 on 155 degrees of freedom. The prediction of a common distribution fails. The target sentinel
   fractions of the cold and wrapped predecessors rise from 0.0028 and 0.0013 to 0.0057 and 0.0055; the hot ones, 0.0050
   and 0.0053, overlap within their 95 % intervals. A sentinel click is a click in modes 4 to 11 (`sentinel_modes` of
-  the case file); the build requires the decomposed counts to equal each retained `analysis_report.json`.
+  the case file); the build requires the sentinel counts, the focal samples and each d to equal those of the retained `analysis_report.json`.
 - Sentinel clicks by mode 4 to 11 (`estimates.mode_clicks` sums them over settings): first job 107, 57, 153, 34, 127,
   135, 195, 23; repeat 301, 164, 404, 129, 535, 713, 877, 119. An event with clicks in two sentinel modes counts
   once in each.
@@ -149,7 +151,7 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   `computed_circuit`.
 - Result: 64 settings carry equal circuit parameters and equal requested unitaries (difference 0). The served
   unitaries differ by at most 2.447e-7, with no byte-equal circuit string. The long-horizon plan states
-  "within 2.4e-7"; the measured maximum is 2.447e-7.
+  "within 2.4e-7", which is the measured maximum of 2.447e-7 at two digits.
 - Prediction: holds for the requested unitaries. The served comparison is exploratory.
 - Not computed: the analyzer response z of the simulator counts.
 
@@ -200,7 +202,7 @@ The job is canceled with zero samples, no start time and no usage credits, under
 - In `witness-b`, qubits 0, 3, 5, 6, 7, 9 and 15 carry no gate. Against `readout-0`, which carries none on any
   qubit, qubit 15 reads 1 in 33.1 % of shots instead of 6.0 %, qubit 7 in 7.6 % instead of 2.8 % and qubit 5 in
   7.4 % instead of 3.4 %. The cause (crosstalk, idle-time error or readout correlation) is not separated.
-- Selectors 10 and 12, ideal 1, read 1 in 0.726 and 0.724 of shots. The CZ count of each qubit is
+- Data qubits 10 and 12, whose ideal outcome is 1, read 1 in 0.726 and 0.724 of shots. The CZ count of each qubit is
   `cz_per_qubit` on the `witness-b` row.
 - Shot order (`estimates.shot_order`): no Quantum Inspire job counts against no drift; the smallest corrected p is
   0.065. A circuit whose bits are all constant carries no test.
