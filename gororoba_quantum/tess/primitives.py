@@ -9,7 +9,6 @@ photometry and blind-search modules.
 from __future__ import annotations
 
 import hashlib
-import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -67,7 +66,7 @@ def sample_epsf_patch(kernel_grid: np.ndarray, u: float, v: float, col: int, row
         center + EPSF_OVERSAMPLE_FACTOR * (_APERTURE_YY + row - APERTURE_HALF - v),
         center + EPSF_OVERSAMPLE_FACTOR * (_APERTURE_XX + col - APERTURE_HALF - u),
     ]
-    return np.asarray(map_coordinates(kernel_grid, coords, order=1), dtype=np.float64)
+    return np.asarray(map_coordinates(kernel_grid, coords, order=1))
 
 
 def temporal_exclusion_slice(
@@ -81,26 +80,24 @@ def temporal_exclusion_slice(
     t_min_days: float = 1.5,
     t_max_days: float = 3.0,
     exclusion_radius_px: float = 3.0,
+    dtype: np.dtype | type | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Extract the 11x11 target frame patch and exclusion-blanked temporal-window samples around `index`.
 
-    Returns `(data_patch, window_samples, left_mask)`, where `window_samples` holds a fresh float64 copy of
-    the temporal window frames `[t_min_days, t_max_days]` away from `times[index]` with every pixel inside
-    `exclusion_radius_px` (inclusive) of `path` set to `NaN`, and `left_mask` marks window frames strictly
-    earlier than `times[index]`.
+    Returns `(data_patch, window_samples, left_mask)`, where `window_samples` holds a fresh copy of the
+    temporal window frames `[t_min_days, t_max_days]` away from `times[index]` with every pixel inside
+    `exclusion_radius_px` (inclusive, compared as a square) of `path` set to `NaN`, and `left_mask` marks
+    window frames strictly earlier than `times[index]`. Both patches keep the cube's dtype unless `dtype`
+    names one, so float32 cubes reduce in float32. The window bounds and radius pass through unchecked: an
+    empty window is the caller's "no background" case.
     """
-    if not (math.isfinite(t_min_days) and math.isfinite(t_max_days) and 0.0 < t_min_days < t_max_days):
-        raise ValueError("require 0 < t_min_days < t_max_days")
-    if not (math.isfinite(exclusion_radius_px) and exclusion_radius_px >= 0.0):
-        raise ValueError("exclusion_radius_px must be finite and nonnegative")
-
     dtimes = times - times[index]
     use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
     left = dtimes[use] < 0
 
     r0, r1 = row - APERTURE_HALF, row + APERTURE_HALF + 1
     c0, c1 = col - APERTURE_HALF, col + APERTURE_HALF + 1
-    around = np.array(cube[use, r0:r1, c0:c1], dtype=np.float64, copy=True)
+    around = np.array(cube[use, r0:r1, c0:c1], dtype=dtype, copy=True)
     if around.shape[0] > 0:
         positions = path[use]
         r2 = exclusion_radius_px * exclusion_radius_px
@@ -110,5 +107,5 @@ def temporal_exclusion_slice(
         ) <= r2
         around[blank] = np.nan
 
-    data = np.asarray(cube[index, r0:r1, c0:c1], dtype=np.float64)
+    data = np.asarray(cube[index, r0:r1, c0:c1], dtype=dtype)
     return data, around, left

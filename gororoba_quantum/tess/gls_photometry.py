@@ -172,6 +172,7 @@ def gls_matched_patch(
         t_min_days=t_min_days,
         t_max_days=t_max_days,
         exclusion_radius_px=exclusion_radius_px,
+        dtype=np.float64,
     )
     if not left.any() or left.all():
         return None

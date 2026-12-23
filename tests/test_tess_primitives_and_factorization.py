@@ -32,6 +32,15 @@ from tess import (  # noqa: E402
 )
 
 
+def _window_fixture() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Deterministic float32 cube, epochs and path shared by the temporal-window pins."""
+    frame, row, col = np.indices((24, 15, 15), dtype=np.float64)
+    cube = (100.0 + 7.0 * np.sin(1.3 * frame + 0.7 * row) * np.cos(0.9 * col)).astype(np.float32)
+    times = np.linspace(0.0, 9.2, 24)
+    path = np.column_stack((7.0 + 1.0 * (np.arange(24) - 11), np.full(24, 7.25)))
+    return cube, times, path
+
+
 class TestTessPrimitivesAndFactorization(unittest.TestCase):
     """Verify shared detector primitives, operator factorizations, and retained hardware bounds."""
 
@@ -79,6 +88,39 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         self.assertIsNotNone(mid_patch)
         if mid_patch is not None:
             self.assertEqual(float(np.nanmax(np.abs(mid_patch))), 0.0)
+
+    def test_temporal_window_callers_keep_float32_reductions_and_accept_open_windows(self) -> None:
+        cube, times, path = _window_fixture()
+        patch, noise = calibration.background(cube, times, path, 11, 7, 7)
+        self.assertEqual(float(np.nansum(patch)), 46.393028259277344)
+        self.assertEqual(float(np.nansum(noise)), 355.22848999500275)
+        self.assertEqual(float(patch[5, 5]), 2.02642822265625)
+
+        matched = path_photometry.matched_patch(cube, times, 11, path, 7, 7, allow_partial=True)
+        self.assertIsNotNone(matched)
+        if matched is not None:
+            self.assertEqual(float(np.nansum(matched)), -0.6961898803710938)
+
+        default = (-8.68648910522461, 2738.748157285865)
+        pinned: tuple[tuple[dict[str, float], tuple[float, float] | None], ...] = (
+            ({}, default),
+            ({"t_min_days": 0.0}, (9.611400604248047, 2998.1039266334706)),
+            ({"t_max_days": float("inf")}, default),
+            ({"exclusion_radius_px": -3.0}, default),
+            ({"t_min_days": 3.0, "t_max_days": 2.0}, None),
+            ({"t_max_days": 1.0}, None),
+        )
+        for kwargs, expected in pinned:
+            result = gls_photometry.gls_matched_patch(cube, times, 11, path, 7, 7, **kwargs)  # type: ignore[arg-type]
+            if expected is None:
+                self.assertIsNone(result, kwargs)
+                continue
+            self.assertIsNotNone(result, kwargs)
+            if result is not None:
+                self.assertEqual((float(np.nansum(result[0])), float(np.nansum(result[1]))), expected, kwargs)
+
+        grid = np.ones((23, 23), dtype=np.float32)
+        self.assertEqual(primitives.sample_epsf_patch(grid, 7.0, 7.0, 7, 7).dtype, np.float32)
 
     def test_sample_epsf_patch_at_integer_pixel_center(self) -> None:
         yy, xx = np.indices((23, 23), dtype=np.float64)
