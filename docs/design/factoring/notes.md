@@ -1,9 +1,11 @@
-<!-- Scope: a bounded demonstration at N = 15 and a negative result. This note
-derives why no product of Cayley-Dickson basis left multiplications is a modular
-multiplier at any dimension, and compares one published RSA-2048 resource
-estimate with this hardware. It holds no key material, no protocol and no
-attack. -->
 # Factoring and the Cayley-Dickson ladder
+
+**Scope.** This note is a negative result. It derives why no product of
+Cayley-Dickson basis left multiplications is a modular multiplier at any
+dimension, and compares one published RSA-2048 resource estimate (arXiv:2505.15917,
+the cost of one construction rather than a proven lower bound) with the hardware
+these experiments reach. The executable work it reports stops at N = 15. It holds
+no key material, no protocol and no attack.
 
 Cayley-Dickson structure does not carry Shor's algorithm for RSA-2048 on these
 devices, and no folding of zero-divisor chunks changes that. Two independent

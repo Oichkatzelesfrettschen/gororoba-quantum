@@ -1,9 +1,13 @@
-<!-- Scope: a bounded order-finding demonstration at N = 15 on real and simulated
-hardware. This note covers the host and QPU architecture, the Boolean coefficient
-derivation, the synthesis and compiler evidence, and the admission falsifiers. It
-holds no key material, no protocol and no attack; docs/design/factoring/notes.md
-carries the negative result against one published RSA-2048 resource estimate. -->
 # Hybrid Shor architecture for IBM Heron r2
+
+**Scope.** This note covers a bounded order-finding demonstration: the executable
+frontier is N = 15 with a = 2, the N = 21 cases are planned, synthesized and
+simulated, and one hybrid-Shor QPU job has been submitted and collected
+(`results/live/2026-10-11T152922.787095Z`, ibm_kingston). It describes the host
+and QPU architecture, the Boolean coefficient derivation, the synthesis and
+compiler evidence, and the admission falsifiers. It holds no key material, no
+protocol and no attack, and [notes.md](notes.md) carries the negative result
+against one published RSA-2048 resource estimate.
 
 This repository now carries a bounded, end-to-end Shor decomposition. The
 classical host performs deterministic preprocessing, coefficient extraction,
