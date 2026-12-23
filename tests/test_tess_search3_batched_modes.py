@@ -328,6 +328,34 @@ class BatchedModes(unittest.TestCase):
         self.assertGreater(count, 10)
 
 
+class OrderControlImages(unittest.TestCase):
+    def test_controls_hand_their_images_to_the_stack(self) -> None:
+        """The images each mode gives GpuStack, which stops the run there, so the check needs no torch."""
+
+        class Stop(Exception):
+            pass
+
+        given: dict[str, tuple[np.ndarray, ...]] = {}
+        with tempfile.TemporaryDirectory() as name, cpu_path():
+            binned, out = build_field(Path(name))
+            for mode in ("forward", "flip", "reverse", "revd37"):
+
+                def stack(*args: Any, mode: str = mode, **kwargs: Any) -> None:
+                    given[mode] = tuple(np.array(x) for x in args[:3])
+                    raise Stop
+
+                with mock.patch.object(ccd, "GpuStack", stack), self.assertRaises(Stop):
+                    ccd.search_cmd(binned, out, mode, [(CORE_I, CORE_J)], DETECTOR, VARIANT)
+        self.assertFalse(np.allclose(given["forward"][0], given["forward"][0][::-1]))
+        # Unit 37 loses bins 64 to 95 of 96, which the reversed pass holds at positions 0 to 31.
+        for ahead, flipped, back, dropped in zip(*(given[m] for m in given), strict=True):
+            np.testing.assert_array_equal(flipped, ahead[::-1])
+            np.testing.assert_allclose(back, ahead[::-1], rtol=0, atol=1e-9)
+            np.testing.assert_array_equal(dropped[32:], back[32:])
+            self.assertEqual(np.count_nonzero(dropped[:32]), 0)
+            self.assertGreater(np.count_nonzero(back[:32]), 0)
+
+
 class ModeArguments(unittest.TestCase):
     def test_a_comma_list_splits_and_a_bad_list_is_refused(self) -> None:
         self.assertEqual(ccd.split_modes("cd9,cds9,cd37"), ["cd9", "cds9", "cd37"])

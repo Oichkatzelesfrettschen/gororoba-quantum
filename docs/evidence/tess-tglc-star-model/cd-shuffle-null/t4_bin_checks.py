@@ -1,5 +1,5 @@
-"""Numbers of ERRATUM-T4-bin-count.md that need the cube: lost images, the mirrored background, the time axis and the
-lags.
+"""Numbers of ERRATUM-T4-bin-count.md and RESULT-T4-controls.md that need the cube: lost images and their time spread,
+the mirrored background, the time axis and the lags.
 
 Usage: t4_bin_checks.py BINNED STAGE2
 """
@@ -33,6 +33,23 @@ def lags(times, supported, unit):
     true = np.abs(times[source[i]] - times[source[j]])
     error = np.abs(np.abs(times[label[i]] - times[label[j]]) - true)
     return float((error > 0.06).mean()), float((error[true <= 0.5] <= 0.06).mean())
+
+
+def track_checks(prepared, coverage):
+    """Distinct trial tracks on the supported images with and without the ones unit 121 loses, and the share of (track,
+    start) pairs that keep enough images without them, over every 40th track and every 16th pixel of a reversed core."""
+    shifts = np.array([track for *_, track in prepared.trials])
+    on = prepared.w > 0
+    supported = on.any(axis=(1, 2))
+    kept = supported & np.isin(np.arange(len(on)), partners(len(on), 121)[1])[::-1]
+    # Both counts take 60 ms for the 15,946 tracks of a core.
+    distinct = [len(set(map(bytes, shifts[:, use].astype(np.int16)))) for use in (supported, kept)]
+    y0, y1, x0, x1 = prepared.window
+    images, some = np.flatnonzero(kept), shifts[::40][:, kept]
+    rows = some[..., 1, None, None] + np.arange(y0, y1, 16)[:, None]
+    columns = some[..., 0, None, None] + np.arange(x0, x1, 16)
+    count = on[images[:, None, None], rows, columns].sum(axis=1)
+    return distinct, int(kept.sum()), float((count >= coverage * len(on)).mean())
 
 
 @dataclass(frozen=True)
@@ -75,6 +92,12 @@ def main():
         backward, _ = ccd.stage3_background(cube[::-1].copy(), mirrored, "V4")
         print(core, "background mirrors bit for bit:", np.array_equal(forward, backward[::-1], equal_nan=True))
         supported = np.isfinite(forward).any(axis=(1, 2))
+        prepared = ccd.prepare_core(binned, stage2, "reverse", *core, "stage3", "V4")
+        (all_tracks, still), images, passing = track_checks(prepared, s19.MIN_COVERAGE)
+        print(
+            f"{core} without the bins unit 121 loses: {images} images, {still} of {all_tracks} distinct tracks, "
+            f"{passing:.4f} of the (track, start) pairs reach the coverage of {s19.MIN_COVERAGE * len(times)} images"
+        )
     count = len(times)
     print(count, "bins,", int(supported.sum()), "supported at core 5,2")
     for unit in UNITS:
@@ -82,6 +105,10 @@ def main():
         print(
             f"unit {unit}: {count - len(partners(count, unit)[0])} bins without a partner, {lost} supported images lost"
         )
+    for unit in (37, 121):
+        kept = supported & np.isin(np.arange(count), partners(count, unit)[1])
+        share = times[kept].var() / times[supported].var()
+        print(f"unit {unit}: variance of the times of the kept images over that of all: {share:.3f}")
     wrong, short = lags(times, supported, 127)
     print(
         f"unit 127: {wrong:.3f} of the pairs err by over 0.06 d, {short:.3f} of the pairs within 0.5 d keep their lag"
