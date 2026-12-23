@@ -130,3 +130,15 @@ def test_validate_rejects_sum_preserving_and_relabeled_records() -> None:
     mutant["spectra_a7"]["first of nullity 8: +1e1 +1e2 +1e25 +1e80"] = mutant["spectra_a7"].pop(old)
     with pytest.raises(RuntimeError, match="the first points of the README"):
         record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    row = mutant["spectra_a7"][old]
+    row["kernel"] = 16
+    for kind in ("w1", "w2"):
+        row[kind]["degree"] = 4
+    with pytest.raises(RuntimeError, match="nullity 8 at its first point"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    mutant["spectra_a5_family"]["summary"]["kernel 8"] -= 1
+    mutant["spectra_a5_family"]["summary"]["kernel 12"] = 1
+    with pytest.raises(RuntimeError, match="every family point has nullity 8"):
+        record.validate(mutant)

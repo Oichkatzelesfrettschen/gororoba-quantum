@@ -96,7 +96,7 @@ coordinates vanish.
    theorems hold at every level n >= 2:
    (i) J(x, y) = (-conj(y), conj(x)), J^2 = -I, and L_y J = -J L_y for every y orthogonal to C_n ([DDD] Lemma 6.4;
    gororoba-math `rocq/quantum/KernelParity.v`, theorems `turn_pair`, `turn_twice` and `anticommute`);
-   (ii) every zero divisor is doubly pure, y_0 = y_h = 0 ([DDD] Lemma 9.5; gororoba-math
+   (ii) every zero divisor is doubly pure, y_0 = y_h = 0 ([DDD] Lemmas 9.4 and 9.5; gororoba-math
    `rocq/open/theories/CDTowerZeroDivisors.v`, theorem `tower_zero_divisor_doubly_pure`);
    (iii) k = dim ker L_y is divisible by 4 ([DDD] Theorem 9.8, reproving Moreno's Corollary 1.17;
    `KernelParity.v`, theorem `kernel_codimension`);
@@ -116,16 +116,21 @@ coordinates vanish.
    eigenvalues -alpha^2 <= 0, and J_K and C_w preserve each eigenspace. On an eigenspace with alpha != 0, C_(w')/alpha
    and J_K are anticommuting complex structures, so its dimension is divisible by 4, and C_w, whose square is
    -(alpha^2 + w_h^2) there, has eigenvalues +- i (alpha^2 + w_h^2)^(1/2) of even multiplicity. On ker C_(w'), whose
-   dimension is then congruent to k modulo 4 and so divisible by 4 by (iii), C_w = w_h J_K has eigenvalues +- i w_h,
-   each with half that dimension. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
+   dimension is then congruent to k modulo 4 and so divisible by 4 by (iii), C_w = w_h J_K has characteristic polynomial
+   (x^2 + w_h^2) to the power of half that dimension, x to that dimension when w_h = 0. Every eigenvalue of C_w thus has
+   even multiplicity, so its characteristic polynomial p is q^2 with q monic; the coefficients of the monic square root
+   are polynomials in those of p (statement 11), so q is rational, and q is even because the eigenvalues +- i beta of
+   C_w come in pairs of equal multiplicity, so q = s(x^2) with s in Q[t]. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
    compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** At y = 0, where ker L_y = A_n, the law
-   is Proposition 3.20 of the eigentheory paper (arXiv 0905.2987) for pure w: L_w^T L_w = -L_w^2 has every eigenspace
-   of dimension divisible by 4. Theorems (i) to (iv) are published and kernel-checked; the
+   is Proposition 3.20 of the eigentheory paper (arXiv 0905.2987) for nonzero pure w: L_w^T L_w = -L_w^2 has every
+   eigenspace of dimension divisible by 4; w = 0 gives x^(2^n). Theorems (i) to (iv) are published and kernel-checked; the
    step from them to the law is a written argument.
    The record replays the theorems under its own implementation. K10: at n = 2 to 11 the table of `cd_sign` equals the
    table built from the doubling rule alone, S_n = [[S, S^T], [S G, -S^T G]] with G = diag(1, -1, ..., -1), and on it
    every L_(e_u), u != 0, is skew, conjugation reverses every product of units, and J anticommutes with every L_(e_u),
-   u not in {0, h}. These are statements about basis units, so at each checked level they are (i) and (iv) themselves.
+   u not in {0, h}. These are statements about basis units: at each checked level skewness is (iv) and the
+   anticommutation is (i), and conjugation reversal is the anti-automorphism property of the involution, a further
+   identity of the product.
    K9 and K11: J-stability, (a) J_K^2 = -I, (b) J_K C_u + C_u J_K = 0 for every u != h, (c) C_w^2 = C_(w')^2 - w_h^2 I
    for w1 and w2, and the characteristic polynomial (x^2 + 1)^(k/2) of J_K (K13, which (a) forces, since x^2 + 1 is
    irreducible over Q) hold at the seven named A_5 points, the twelve A_6 points of statement 4 and the fifteen A_7
@@ -156,9 +161,10 @@ coordinates vanish.
    dimension, so a change of w_h moves every root by the same amount and D_y depends on w' alone: s is squarefree
    exactly when every eigenspace of C_(w')^2, its kernel included when nonzero, has dimension 4. K15 replays the
    shift: at the seven named A_5 points and at +e1 +e2 +e33 +e66 of A_7, for w1 and w2 and the e_h coefficient t in
-   {0, 1, 7, w_h}, s_t(u) = s_0(u + t^2) over Q, and the squarefree flag is the same for every t; the same check on
-   e_15 in place of e_16 fails at e_1 + e_10 (self-test). Squarefreeness holds for generic w and fails for some w at
-   every zero divisor of nullity at least 8.
+   {0, 1, 7, w_h}, s_t(u) = s_0(u + t^2) over Q, so s_t, a translate of s_0, is squarefree for every t or for none
+   (the record's second flag restates that); the same check on
+   e_15 in place of e_16 fails at e_1 + e_10 (self-test). Squarefreeness holds for generic w at every point where a
+   witness was read, and fails for some w at every zero divisor of nullity at least 8.
 
 ## Deviations from the predictions
 

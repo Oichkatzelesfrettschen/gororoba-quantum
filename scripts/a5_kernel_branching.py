@@ -640,6 +640,7 @@ def validate(result: dict[str, Any]) -> None:
         require(set(row.values()) == {NAMED_BOND[name]}, f"bond of {name} at n = 5 to 9")
     family = result["spectra_a5_family"]
     require(family["points"] == A5_TALLY[8], "K4: every nullity-8 point of the A_5 family")
+    require(family["summary"]["kernel 8"] == family["points"], "K4: every family point has nullity 8")
     for kind in ("w1", "w2"):
         require(family["summary"][f"{kind} square"] == family["points"], f"K4: {kind} square on the family")
         require(family["summary"][f"{kind} degree 2"] == family["points"], f"K4: {kind} degree k/4 on the family")
@@ -726,6 +727,12 @@ def validate(result: dict[str, Any]) -> None:
         | {f"wide first of nullity {k}: {point}" for k, point in A7_WIDE_FIRST.items()},
         "K11 (c) and K14 (b): the first points of the README",
     )
+    for k, point in A7_FIRST.items():
+        require(spectra7[f"first of nullity {k}: {point}"]["kernel"] == k, f"K11 (c): nullity {k} at its first point")
+    for k, point in A7_WIDE_FIRST.items():
+        require(
+            spectra7[f"wide first of nullity {k}: {point}"]["kernel"] == k, f"K14 (b): nullity {k} at its first point"
+        )
     shift = result["shift_w_h"]
     require(len(shift) == len(NAMED) + 1, "K15: the seven named points of A_5 and the nullity-28 point of A_7")
     for name, row in shift.items():
