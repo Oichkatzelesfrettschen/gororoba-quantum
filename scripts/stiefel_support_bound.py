@@ -7,7 +7,8 @@ A_(n-1). docs/evidence/stiefel-pfaffian-higher/README.md ("Every dimension") hol
 - Middle digits. Let E be the 64 indices whose binary digits 4 .. n-3 vanish. For p, q in E and an index g of middle
   digits, the sign of e_p e_(q + g) depends on p, q and the type of g alone: no digit, an odd number, or an even number.
   So left multiplication by an element on E is a direct sum of copies of three integer matrices of order 64, the same
-  for every n >= 8. Checked here on every g for n = 6 .. 11; the README proves it for every n.
+  for every n; n = 6 has the first alone, n = 7 the first two. Checked here on every g for n = 6 .. 11; the README
+  proves it for every n.
 - Family. For y_n = e_12 + e_15 + e_s + e_(s+7) + 2 e_(h+2) the three determinants are nonzero, so y_n is an invertible
   Stiefel element of A_n for every n >= 6. The rank is also computed directly for n = 6 .. 9.
 - Orientations. A group K of eight indices gives seven quaternion triples, so the product on K is one of 2^7
@@ -198,6 +199,12 @@ def family(n: int) -> dict[int, int]:
     return terms
 
 
+def places(n: int) -> list[int]:
+    """The 64 indices of E in A_n in the order of A_6: low four digits, then s, then h."""
+    half = 1 << (n - 1)
+    return [(k & 15) + (half // 2 if k & 16 else 0) + (half if k & 32 else 0) for k in range(64)]
+
+
 def middle_type(g: int) -> str:
     count = g.bit_count()
     return TYPES[0] if count == 0 else TYPES[1] if count % 2 else TYPES[2]
@@ -205,9 +212,7 @@ def middle_type(g: int) -> str:
 
 def sign_block(n: int, middle: int) -> tuple[int, ...]:
     """Signs of e_p e_(q + g), g = 16 middle, for p, q in E in the order of A_6: low four digits, then s, then h."""
-    half = 1 << (n - 1)
-    places = [(k & 15) + (half // 2 if k & 16 else 0) + (half if k & 32 else 0) for k in range(64)]
-    return tuple(cd_sign(2 * half, p, q ^ (middle << 4)) for p in places for q in places)
+    return tuple(cd_sign(1 << n, p, q ^ (middle << 4)) for p in places(n) for q in places(n))
 
 
 def middle_digits() -> dict[str, tuple[int, ...]]:
@@ -260,6 +265,10 @@ def measure() -> dict[str, Any]:
     ranks = {f"A_{n}": left_rank(1 << n, family(n)) for n in DIRECT_RANKS}
     require(ranks == {f"A_{n}": 1 << n for n in DIRECT_RANKS}, f"the ranks of the family read {ranks}")
     require(all(len(group([*(k % (1 << n - 1) for k in family(n))])) == 32 for n in DIRECT_RANKS), "a covered support")
+    require(
+        all(family(n) == {places(n)[k]: c for k, c in family(6).items()} for n in DIRECT_RANKS),
+        "the family is not one element on E",
+    )
     determinants = {kind: block_determinant(block, family(6)) for kind, block in middle_digits().items()}
     require(all(determinants.values()), f"a block of the family is singular: {determinants}")
     return {
@@ -293,10 +302,17 @@ def self_test() -> str:
     require(left_rank(64, balanced) < 64, "a balanced four-term element is invertible")
     require(block_determinant(sign_block(8, 0), balanced) == 0, "its block is regular")
     require(sign_block(8, 1) == sign_block(9, 7) != sign_block(8, 3), "the parity of the middle digits is not seen")
-    # The same matrix from the exact product, which shares no code with cd_sign.
-    y = [family(6).get(k, 0) for k in range(64)]
-    columns = [cd_multiply_exact(64, y, [int(k == column) for k in range(64)]) for column in range(64)]
-    require(flint.fmpz_mat([[int(v) for v in row] for row in columns]).rank() == 64, "the exact product disagrees")
+    # The three determinants again, from the exact product of A_8, which shares no code with cd_sign.
+    y = [family(8).get(k, 0) for k in range(256)]
+    expected = {kind: block_determinant(sign_block(8, m), family(6)) for kind, m in zip(TYPES, (0, 1, 3), strict=True)}
+    for kind, middle in zip(TYPES, (0, 1, 3), strict=True):
+        span = [q ^ (middle << 4) for q in places(8)]
+        images = [cd_multiply_exact(256, y, [int(k == q) for k in range(256)]) for q in span]
+        require(
+            all(sum(v != 0 for v in image) == sum(image[k] != 0 for k in span) for image in images), "the span moves"
+        )
+        block = flint.fmpz_mat([[int(image[k]) for image in images] for k in span])
+        require(int(block.det()) == expected[kind], f"the exact product disagrees on the type {kind}")
     return "self-test: a flipped triple, a group without 16, an unbalanced element and a parity change are told apart"
 
 

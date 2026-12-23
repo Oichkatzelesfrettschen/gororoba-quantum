@@ -164,7 +164,7 @@ this gives 57 and exactness.
 
 The disjoint-support element is a Stiefel element with exact integer rank 128 in A_7 and 256 in A_8, so it is not
 a zero divisor. By Statement 3 the zero-divisor Stiefel elements have real codimension 2 in the Stiefel cone at
-each of n = 6, 7, 8. Among n = 5 to 8, A_5 is the only dimension where the Pfaffian vanishes on the whole Stiefel set.
+each of n = 6, 7, 8. A_4 and A_5 are the only dimensions n >= 4 where the Pfaffian vanishes on the whole Stiefel set ([Every dimension](#every-dimension)).
 
 **Minimal support at A_6, by search.** `explore.json` records that Q_S divides f_S for all 4495 triples and all 31465
 quadruples S of coordinates of A_6, so every Stiefel element of A_6 on at most four coordinates is a zero divisor. The next
@@ -182,8 +182,12 @@ is an invertible Stiefel element of A_n. So Moreno's question has the answer yes
 
 y_n has halves p = e_12 + e_15 + e_s + e_(s+7) and q = 2 e_2, with |p|^2 = |q|^2 = 4 and <p, q> = 0. Invertibility follows from a lemma.
 
+**Units.** For basis units x, y other than 1 of any A_m, with x != y: x y = -y x, x (x y) = -y and (y x) x = -y. The first holds since conj(x y) = conj(y) conj(x) = y x and x y is again +-1 times a unit other than 1. The other two are equivalent
+by conjugation, hold also for y = 1 and y = x, and follow by induction on the doubling from its four cases: (a, 0)((a, 0)(c, 0)) = (a (a c), 0), (a, 0)((a, 0)(0, d)) = (0, (d a) a), (0, b)((0, b)(c, 0)) = (-(c conj(b)) b, 0) and
+(0, b)((0, b)(0, d)) = (0, -b (conj(b) d)). So left multiplication by such a unit is a signed permutation with square -1, hence skew. C_z is a principal submatrix of a combination of these matrices, so it is skew in every dimension, and C_z z = 0 since z z = -Q.
+
 **Lemma (middle digits).** Let E be the 64 indices whose binary digits 4, .., n - 3 vanish: they are fixed by their low four digits and the
-digits of s and h. Let p, q be in E and let g be an index with digits only among 4, .., n - 3. The sign of e_p e_(q + g) depends on p, q (read as
+digits of s and h. Read s as the digit 4 and h as the digit 5 of an index of A_6. Let p, q be in E and let g be an index with digits only among 4, .., n - 3. The sign of e_p e_(q + g) depends on p, q (read as
 indices of A_6) and on the type of g alone: g = 0, an odd number of digits 1, or an even number >= 2 of them. It does not depend on n.
 
 *Proof.* Evaluate the sign from the highest digit down. By the doubling formula, one step for basis units with a, b, c, d in the lower half is
@@ -198,8 +202,8 @@ indices of A_6) and on the type of g alone: g = 0, an odd number of digits 1, or
 At the digits of h and s the steps depend on the digits of p and q and on whether a remaining factor is 1. What remains of e_p after a step is given by its lower digits, which
 g does not touch; what remains of e_(q + g) is 1 only if g = 0 and the lower digits of q are 0. So these two steps see g through "g = 0 or not". At a middle digit e_p has the digit 0. If g has 0 there,
 nothing happens. If g has 1 and e_p stands first, the order changes and no sign appears; if e_p stands second, the sign is -1 when the low part of p is not 0, and the order
-stays. So the first digit 1 of g puts e_p second, and after k >= 1 digits 1 the sign is that of k - 1 or k conjugations of the low part of e_p, by its place at the start.
-That depends on the parity of k. The low four digits then give a product in A_4. []
+stays. So after k >= 1 digits 1 of g the factor from e_p stands second, for odd and even k alike, and it has been conjugated k - 1 or k times, by its place at the start; each conjugation gives -1 when the low four digits of p are not all 0.
+That sign depends on the parity of k. What remains is one product in A_4, of the low parts of q and p in this order when g != 0. So the sign is a function of p, q and the type. []
 
 *Proof of Theorem 1.* By the lemma, left multiplication by an element on E maps each of the 2^(n-6) spaces spanned by e_(q + g), q in E, to itself, and it acts there by one of three
 integer matrices of order 64, the same for all n (n = 6 has the first type alone, n = 7 the first two). For y_n their determinants are 2^60, 2^40 57^4 and 2^40 57^4
@@ -218,7 +222,7 @@ zero divisor.
 
 1. *Reduction.* The span B of e_k, k in K, is a subalgebra of A_(n-2) closed under conjugation, and the span D of e_j, j in H or h + H, is the double of the double of B, by the
    doubling formula. It contains y, so a zero divisor in D is one in A_n.
-2. *Two cases.* Distinct imaginary units of a Cayley-Dickson algebra satisfy e_p e_q = -e_q e_p, e_p (e_p e_q) = -e_q and (e_p e_q) e_q = -e_p. So {p, q, p + q} is a quaternion
+2. *Two cases.* By the identities for units above, {p, q, p + q} is a quaternion
    triple for each of the seven lines of K, and the product on B is one of 2^7 orientations of these lines. Changing the sign of a unit and permuting the units by a collineation
    leaves two classes, of 16 and 112 orientations: the octonions, and the span of e_0, e_1, e_2, e_3, e_12 .. e_15 in A_4, here called quasi-octonions. Such a change is an isomorphism
    that commutes with conjugation. It extends to both doublings, and it keeps Q.
@@ -228,7 +232,8 @@ zero divisor.
 
 **Corollary.** In A_n, n >= 4, every nonzero Stiefel element on at most four coordinates is a zero divisor, and for n >= 6 five coordinates suffice for an invertible one. For n = 4 every
 Stiefel element is a zero divisor. For n >= 5, if s is not in S, y lies on H^perp, and BCDI Theorem 1.5 applies, with their Proposition 5.11 where one of the two components of y vanishes.
-If s is in S, the other three indices and s generate a group of order at most 16. So an invertible Stiefel element on five coordinates has s in its support, and the support generates a group of order 32.
+If s is in S and S has at most four elements, S generates a group of order at most 16, and Theorem 2 applies.
+An invertible Stiefel element on five coordinates has s in its support by BCDI, and its support generates a group of order 32 by Theorem 2.
 
 **Controls.** A_6 has 31 index groups of order 16. Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on the other 15 (`groups_of_order_16_in_A_6`); there D holds elements
 with Q = 0 that are invertible in D, and BCDI Theorem 1.5 finds their annihilators outside D. For the octonion class f_D / Q is the factor G = Q^2 - 4 (U V - W^2) of A_5; for the other class it is a

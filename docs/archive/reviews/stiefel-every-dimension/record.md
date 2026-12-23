@@ -25,3 +25,20 @@ opencode-go/subq-savant-1.4-free in the first and opencode/nemotron-3.5-lightnin
 | agy, question | two components of {Q = f_n = 0} for every n >= 6 at no cost | Taken into the README |
 | agy, question | the uniqueness of the hyperplane z_s = 0 extends to every n once witnesses avoid 2, 12, 15 and s + 7 | Boundary: not computed here |
 | Nemotron | restates the claims and finds no gap; it reports no check of its own | None needed |
+
+## Second reader of the second pass, 477350d87 to 224d700f2
+
+Nemotron's report held no check, so the seat went to agy on claude-sonnet-5-5-high (every free opencode row refused). It derived the table and the lemma by hand and recomputed them with a product of its own: the types on every g for n = 6 to 12 and on samples to n = 16, the three
+determinants by Bareiss elimination, the ranks to n = 12, and random supports of Theorem 2 at n = 6, 7, 8. It found no counterexample.
+
+| Finding | Disposition |
+|---|---|
+| 1: the skewness of C_z, C_z z = 0 and the identities for units are stated for every n without proof | Fixed: "Units", with the induction |
+| 2: the proof of the lemma leaves out that the final order is the same for odd and even k, and the map from E to the indices of A_6 | Fixed |
+| 3: the last sentence of the corollary does not follow from the one before it | Fixed |
+| 4: BCDI is read through the repository's note; the case n = 4 rests on a result of Moreno that the claims do not list | Fixed for Moreno; the note stays the source for BCDI, as the boundary says |
+| 5: statements for n = 6, 7, 8 that now hold for every n | Fixed where the README drew a conclusion from them |
+| 6: the blocks have one implementation, and nothing checks that the family is one element on E | Fixed: the self-test recomputes the three determinants with `cd_multiply_exact`, and the record requires the match |
+| 7: the two recent works were not opened by the reader | Boundary: the session opened both on 2026-12-23 |
+| extensions: every hyperplane z_k = 0 with k != s holds an invertible Stiefel element for every n; f_n = Q^(2^(n-3) - 1) on {1, 2, 3} | Boundary: computed on samples by the reader, not claimed here |
+| Advisor: the digit recursion agrees with `cd_sign`; the search needed citing works and zbMATH | Confirmed; the search was extended |

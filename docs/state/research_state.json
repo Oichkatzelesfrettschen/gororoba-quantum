@@ -19632,7 +19632,8 @@
       },
       "acquisitions": [],
       "assumptions": [
-        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))"
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "Moreno, math/0511691, Proposition 12.1, for A_4"
       ],
       "depends_on": [
         "stiefel-pfaffian-transport-all-n",
@@ -19666,7 +19667,8 @@
       "acquisitions": [],
       "assumptions": [
         "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
-        "Biss, Christensen, Dugger and Isaksen, math/0702075, Theorem 1.5 and Proposition 5.11, for supports that omit s"
+        "Biss, Christensen, Dugger and Isaksen, math/0702075, Theorem 1.5 and Proposition 5.11, for supports that omit s",
+        "Moreno, math/0511691, Proposition 12.1, for A_4"
       ],
       "depends_on": [
         "stiefel-pfaffian-transport-all-n",
