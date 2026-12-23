@@ -144,7 +144,8 @@ class JointFit(unittest.TestCase):
                 for mask in joint.MASKS:
                     for score in ("V4", "joint"):
                         for norm in joint.NORMS:
-                            lines.append(f"{core}\t{mask}\treverse\t{score}\t{norm}\t{limit}\t0\t0")
+                            high = limit * (1.125 if score == "joint" and mask == "star" else 1.0)
+                            lines.append(f"{core}\t{mask}\treverse\t{score}\t{norm}\t{high}\t0\t0")
                             lines.append(f"{core}\t{mask}\tforward\t{score}\t{norm}\t{ahead}\t0\t0")
                     for delta in ("150", "250", "400"):
                         body.append(f"{core}\t{delta}\t0\t{mask}\t5\t5\t7\t7\t1\t1")
@@ -156,8 +157,9 @@ class JointFit(unittest.TestCase):
         line = "maximum V4 0, joint 1 of 2; above the larger of both passes 0, 0; above the largest of all cores 0, 0"
         self.assertEqual(said.getvalue().count(line), 12)
         self.assertEqual(
-            said.getvalue().count("V4 -0.75 2.25 (1 of 2 positive), joint -0.75 2.25 (1 of 2 positive)"), 4
+            said.getvalue().count("V4 -0.75 2.25 (1 of 2 positive), joint -0.75 2.25 (1 of 2 positive)"), 2
         )
+        self.assertEqual([said.getvalue().count(f"median ratio {v}") for v in ("1.000", "1.125")], [2, 2])
 
 
 class VetMaxima(unittest.TestCase):
@@ -172,7 +174,9 @@ class VetMaxima(unittest.TestCase):
         images[:, 5, 6] = np.arange(28.0)
         images[:, 11, 11] = 100.0
         power = images.var(0)
-        self.assertEqual([float(v) for v in vet.course(images, power, 5, 4)], [2 * k + 0.5 for k in range(14)])
+        column, row, series = vet.course(images, power, 5, 4)
+        self.assertEqual((column, row), (6, 5))
+        self.assertEqual([float(v) for v in series], [2 * k + 0.5 for k in range(14)])
 
     def test_disc_maximum_reaches_three_pixels(self) -> None:
         power = np.zeros((15, 15))
@@ -188,6 +192,20 @@ class TrackScale(unittest.TestCase):
         spread = -length + 8 * np.cos(7 * length)
         self.assertLess(scale.partial_rank(spread, length, distance), -0.9)
         self.assertLess(abs(scale.partial_rank(spread, distance, length)), 0.2)
+
+    def test_separate_prints_length_before_distance(self) -> None:
+        length = np.arange(200.0)
+        distance = -length + 40 * np.sin(length)
+        spread = -length + 8 * np.cos(7 * length)
+        with tempfile.TemporaryDirectory() as folder:
+            lines = [f"{d}\t{v}\t{s}" for d, v, s in zip(distance, length, spread, strict=True)]
+            (Path(folder) / "scale-0-1.tsv").write_text("\n".join(["delta_au\tlength_px\tspread", *lines]) + "\n")
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                scale.separate(folder)
+        by_length, by_distance = (float(part.split()[-1]) for part in said.getvalue().split(","))
+        self.assertLess(by_length, -0.9)
+        self.assertLess(abs(by_distance), 0.2)
 
     def test_rescaled_divides_by_the_curve(self) -> None:
         found = scale.rescaled(np.array([6.0, 6.0]), np.array([1.0, 4.0]), np.array([-0.25, 2.0]))
@@ -210,6 +228,9 @@ class HalfPixel(unittest.TestCase):
         for a, b in half.PHASES:
             exact = np.exp(-((rows - a / 2) ** 2 + (columns - b / 2) ** 2) / (2 * SIGMA**2))
             np.testing.assert_allclose(half.phase_kernel(gaussian_grid(), a, b), exact)
+
+    def test_variants_step_by_a_whole_and_a_half_pixel(self) -> None:
+        self.assertEqual(half.VARIANTS, (("whole", 1.0), ("half", 0.5)))
 
     def test_positions_split_into_pixel_and_phase(self) -> None:
         whole, phase = half.split_half(np.array([3.0, 3.5, -0.5]))

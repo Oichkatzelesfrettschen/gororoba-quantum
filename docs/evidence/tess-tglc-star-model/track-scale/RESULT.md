@@ -15,7 +15,8 @@ The three predictions of PREDICTION.md hold on the eight fresh cores.
   length, with no term for distance, removes the rise.
 - Length and distance go together in the bank, so the two were separated after the run (`track_scale.py separate tables`): at
   fixed distance the rank correlation of the spread with length is -0.76 to -0.96, and at fixed length the one with distance
-  is -0.01 to 0.19. The curve does not tell a diffuse correlated background from faint fixed or variable sources, since both
+  is -0.01 to 0.19. Other properties of a track, such as its direction, its rounded path and the starts that its coverage admits,
+  were not held fixed. The curve does not tell a diffuse correlated background from faint fixed or variable sources, since both
   add up on a pixel where a track stays.
 - The four shell thresholds already absorb this. Against them the scale changes the median margin of the injected bodies
   by 1.008 and the count from 253 to 254 of 256, below the line of 1.01 set for a gain. This holds for

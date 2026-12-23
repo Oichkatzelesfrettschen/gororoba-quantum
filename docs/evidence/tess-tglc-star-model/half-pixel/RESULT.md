@@ -1,4 +1,4 @@
-# Result: the forced half-pixel test meets its falsifier and cannot decide the gain (2026-12-22)
+# Result: the forced half-pixel test fails its predicted gain; the gain of a full search stays undecided (2026-12-22)
 
 Scored against [PREDICTION.md](PREDICTION.md) (commit d8e08badf, before the run). Eight cores, 128 tracks, both variants; the run exited 0.
 Tables: [tables/](tables/). Score: `half_pixel_forced.py score tables`.

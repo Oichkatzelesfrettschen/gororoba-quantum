@@ -28,8 +28,13 @@ Not predicted, computed after the counts: in the clean cube the forward maximum 
 0.48 on average (standard error 0.18, 10 of 12 cores, sign-flip test 0.02), in all five cores without a twin as well. V4
 shows -0.14 (0.22). The reversed maximum is therefore too low a threshold for the joint fit. Against the larger of the two
 clean maxima of a core the counts at 150, 250 and 400 au are 174 177 175 for the joint fit and 130 92 32 for V4: the lead over V4
-stays, and the joint fit's own counts fall by 11 to 13 percent. A time reversal changes the order of the covariance and the gap of the orbit; whether
-one of these, residual light or real sources carries the excess is open. The test was picked after the maxima were seen, so
+stays, and the joint fit's own counts fall by 11 to 13 percent. The scoring treats both passes alike: a
+track s on the images scores s'Gu / sqrt(s'Gs), and the reversed track on the reversed images with the reversed G gives the same number. The
+two banks have the same number of tracks and norms that agree within 1 percent at the 10th, 50th and 90th percentile (six cores,
+computed for this note), and no track in common: read along the time of the data, the forward tracks move 31 pixels toward lower columns
+and the reversed ones 31 pixels toward higher columns. So the excess lies in the data and depends on the direction of motion.
+Two hypotheses are open: light that moves with the parallax, from real bodies or scattered light, and the slow drift of the star images
+over the sector. The test was picked after the maxima were seen, so
 fresh cores have to confirm it.
 
 ## Covariance measured with the bodies in the cube
@@ -62,12 +67,13 @@ the same row within 6 columns, and two places drawn at random in a core are that
 - 9 of the 14 twin peaks and 1 of the 10 others have, within 3 pixels, a pixel whose own series is so variable that fewer
   than 3 percent of the starts of the core match it. The nine are the twins of cores 0,1 0,4 2,5 4,2 and 5,1, less one
   peak of 0,4; they are the five twins on one row. Cores 2,0 and 4,6 show neither a variable pixel nor a listed star, and their twins stay unexplained.
-- Core 0,1: the dwarf nova CSS 100317:041637+292806 lies 1.8 pixels from the forward peak. Its pixel rises to about 10 times the
-  noise of a bin for about a week and falls back (column course of the table), the shape of an outburst.
-- Core 5,1: the rotational variable Gaia DR3 158391732384087040 lies 2.1 and 3.3 pixels from the two peaks. Core 4,2: the
-  RS CVn star Gaia DR3 171842229925310848 lies 3.8 and 3.6 pixels away.
+- Core 0,1: the variable pixel lies 0.7 pixels from the dwarf nova CSS 100317:041637+292806. It rises to about 10 times the noise
+  of a bin for about a week and falls back (column course of the table), the shape of an outburst.
+- Core 5,1: the variable pixel lies 1.7 and 2.7 pixels from the rotational variable Gaia DR3 158391732384087040, near enough for
+  that star and no proof of it.
+- Cores 0,4 2,5 and 4,2: the variable pixel lies 3.7 pixels or more from the nearest listed variable, so its source has no name here.
 
-All three stars are in the star list, so what remains is light beyond the 2 pixels that the mask drops. Two rules
+The star mask drops the pixels within 2 pixels of the first two stars, so what remains there is light beyond it. Two rules
 follow, both untested: drop a forward peak with a reversed twin, and zero the pixels whose own series has excess power
 under G, which needs no star list.
 

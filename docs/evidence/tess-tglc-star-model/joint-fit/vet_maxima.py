@@ -6,7 +6,8 @@ Two tests per maximum of the masked joint fit (one scale per core). Power: the l
 pixels of the maximum, u the matched-filter series of a pixel and G the inverse time covariance off the constant, about
 1 in noise; chance is the share of all starts of the core with an equal or larger value in reach. Variable: the nearest
 entry of the two variable-star lists; near is the share of a uniform grid of detector positions at that distance or
-closer. Course: the mean series of the most variable pixel in reach over fourteen equal parts of the sector, in units of
+closer. Pixel: the detector column and row of the most variable pixel in reach, and to_star its distance from that
+entry. Course: the mean series of that pixel over fourteen equal parts of the sector, in units of
 the noise of one bin. A maximum is a twin when the other pass of the core has its own within 15 columns and 7 rows.
 """
 
@@ -40,10 +41,11 @@ def excess_power(images, g):
 
 
 def course(images, power, x, y, parts=14):
-    """Mean series over equal parts of the sector of the most variable pixel within REACH of (x, y)."""
+    """Column and row of the most variable pixel within REACH of (x, y), and its mean series over equal parts."""
     rows, columns = np.indices(power.shape)
-    k = np.where(np.hypot(rows - y, columns - x) <= REACH, power, -np.inf).argmax()
-    return [part.mean() for part in np.array_split(images.reshape(len(images), -1)[:, k], parts)]
+    near = np.where(np.hypot(rows - y, columns - x) <= REACH, power, -np.inf)
+    row, column = np.unravel_index(near.argmax(), near.shape)
+    return int(column), int(row), [part.mean() for part in np.array_split(images[:, row, column], parts)]
 
 
 def variables(binned, vsx, gaia):
@@ -81,7 +83,9 @@ def main():
         [c0 + (steps * 0.7548776662466927 % 1) * (c1 - c0), r0 + (steps * 0.5698402909980532 % 1) * (r1 - r0)]
     )
     typical = np.array([np.hypot(*(place - p).T).min() for p in grid])
-    lines = ["core\tpass\tvalue\tcolumn\trow\ttwin\tpower\tchance\tvariable\ttype\tmag\tdistance_px\tnear\tcourse"]
+    lines = [
+        "core\tpass\tvalue\tcolumn\trow\ttwin\tpower\tchance\tvariable\ttype\tmag\tdistance_px\tnear\tpixel\tto_star\tcourse"
+    ]
     for path in sorted(Path(tables).glob("maxima-*.tsv")):
         with path.open() as handle:
             top = [
@@ -106,11 +110,14 @@ def main():
             column, row = left + c0 + x, bottom + r0 + y
             distance = np.hypot(*(place - (column, row)).T)
             k = int(distance.argmin())
+            px, py, series = course(images, power, x, y)
+            px, py = px + left + c0, py + bottom + r0
             lines.append(
                 f"{i},{j}\t{r['pass']}\t{r['value']}\t{column}\t{row}\t{'yes' if twin else 'no'}\t{reached[y, x]:.2f}\t"
                 f"{(reached >= reached[y, x]).mean():.4f}\t{listed[k][2]}\t{listed[k][3]}\t{listed[k][4]}\t"
-                f"{distance[k]:.1f}\t{(typical <= distance[k]).mean():.3f}\t"
-                + " ".join(f"{v:.1f}" for v in course(images, power, x, y))
+                f"{distance[k]:.1f}\t{(typical <= distance[k]).mean():.3f}\t{px},{py}\t"
+                + f"{np.hypot(*(place[k] - (px, py))):.1f}\t"
+                + " ".join(f"{v:.1f}" for v in series)
             )
         print(lines[-2], lines[-1], sep="\n", flush=True)
     Path(out).write_text("\n".join(lines) + "\n")

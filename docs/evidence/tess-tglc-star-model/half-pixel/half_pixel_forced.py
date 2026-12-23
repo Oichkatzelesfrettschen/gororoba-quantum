@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
 
 PHASES = ((0, 0), (0, 1), (1, 0), (1, 1))
+VARIANTS = (("whole", 1.0), ("half", 0.5))  # step of the searched starts, pixels
 LATTICE = 4
 AMPLITUDE = 0.91
 DISTANCES = (33.0, 45.0, 60.0, 80.0)
@@ -149,7 +150,7 @@ def run_core(binned, stage2, i, j):
             weights.append(w)
         u, w = np.stack(images), np.stack(weights)
         for n, _, _, origin, displacement, _ in tracks:
-            for variant, step in (("whole", 1.0), ("half", 0.5)):
+            for variant, step in VARIANTS:
                 scores[n, variant, state] = best_score(u, w, kappa, origin, displacement, step)
     return [
         (f"{i},{j}", n, delta, f"{frac[0]:.4f}", f"{frac[1]:.4f}", variant)
