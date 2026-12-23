@@ -136,9 +136,16 @@ Prediction: identical admitted keys; enumeration at 2 to 4 ns a member a realiza
 
 Against: any key difference, or enumeration above 5 ns.
 
+## Outcome of prediction 7 (entered 2026-12-23T18:18:49.389Z, after the run)
+
+The scratch log missed this entry at run time; the figures come from that run's printed output and from the committed
+rerun. Scratch run: enumeration 2.3 ns, end to end 8.47 ns a member a realization, keys identical. Committed rerun
+(blind-s19-ccd3-wide-fused-e2e.json): enumeration 2.71 ns, end to end 8.98 ns, keys identical. Hit on both bands.
+
 ## Correction to the projection of prediction 7 (2026-12-23T18:00:59.953Z)
 
-The 5.4-day figure used sizing.json's 1.0e11 admitted members. The census counts 2.76e11 admitted lattice points and
+The 5.4-day figure, stated in the session report after prediction 7 and absent from this log, used sizing.json's 1.0e11
+admitted members. The census counts 2.76e11 admitted lattice points and
 2.05e11 members tested in either sector, and its sampler applies the same affine prefilter as enumerate_slab's
 single-cell test, with exact admission tests at 11.9, 2.53, 2.01, 2.00 and 4.01 times the admitted count in slabs 1 to
 5: about 1.15e12 tests. At the measured units the two-GPU wall reads about 15 days; per-member geometry (admission
@@ -176,3 +183,17 @@ enumerator in every box.
 
 Against: host box splitting above 4 us a test (then the host term alone exceeds 50 days of one thread at 1.15e12 tests,
 and the projection needs a device enumerator before it means anything), or a key difference.
+
+## Outcome of prediction 9 (2026-12-23T18:18:17.746Z)
+
+| Box | Exact tests | Admitted | Tests per admitted | Host us a test | Device us a test | Keys identical |
+|---|---|---|---|---|---|---|
+| slab 1 median | 810,000 | 764,976 | 1.06 | 1.67 | 0.49 | true |
+| slab 1 edge | 638,547 | 0 | unbounded | 1.48 | 0.51 | true |
+| slab 3 median | 810,000 | 810,000 | 1.00 | 1.62 | 0.48 | true |
+| slab 3 edge | 810,000 | 375,632 | 2.16 | 1.58 | 0.48 | true |
+
+Median boxes hit (1.06 and 1.00). The slab 3 edge box hits (2.16); the slab 1 edge box misses: its 638,547 tests admit
+none, since the lattice point nearest the edge seed and its box fall outside admission. Host splitting (1.58 to 1.67
+us) and device admission (0.48 to 0.51 us) hit; keys are identical in all four; the against-line is not met. A box ratio
+depends on where the box sits, so the slab-wide ratio stays the census sampler's.

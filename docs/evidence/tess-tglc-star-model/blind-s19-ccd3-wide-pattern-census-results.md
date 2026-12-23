@@ -21,23 +21,27 @@ prefilter model drops slab 6 as well).
 
 - The members tested in both later sectors number 8.86e10 (sector 59 strips) and 8.86e10
   (sector 73 strips). The record's 3.3e10 came from sizing.json, so the merged gather route costs 2.03e7 s
-  (2.29e-7 s a member a realization, 1,000 realizations), about 117 days on two GPUs.
-  Inside 7 days the gain over gathers would have to reach 16.8.
+  (2.29e-7 s a member a realization, 1,000 realizations), about 117 days on two GPUs of equal rate.
+  Inside 7 days the merged unit would have to fall 16.8 times, to 13.6 ns. Of its 229 ns the gather takes 144 ns,
+  and the tracks, leave-one-out and maxima take 79 to 85 ns a member a realization on slabs 2 to 4; a pattern stack
+  shares none of the latter, so no gain over the gather alone reaches the line.
 - Over members tested in both sectors, the largest gain any mix of per-pattern images and gathers can reach is
   1.143 with strip-wide images. With per-member
   (2 x 64 + 1)^2 neighborhood images it is 7.92 on the best strip (73-1-4), and 8.30 at the
-  upper end of its K_w interval. The pattern-stack wall time is then at least 14 days on
-  two GPUs, 2.0 times over the line.
+  upper end of its K_w interval. Applied to the gather term alone, the pattern-stack unit is then at least
+  85 + 144 / 8.30 = 102 ns and its wall time at least 52 days on two GPUs, 7.5 times over the line.
 
 ## Correction of the cost unit
 
 Corrected on 2026-12-23. The figures above first used 1.7086e-6 s a member a realization, the merged scorer timed at 11
 columns (10 shifts and the data column) on 17,108 members, which spreads the per-member track cost over 11 columns
 where the null spreads it over 1,001. Timed at 1,001 columns on the wide strips the merged scorer costs 2.21e-7 to
-2.29e-7 s ([the fused scorer record](blind-s19-ccd3-wide-fused-scorer.md)); the figures now use 2.29e-7 s, and the
-first figures were 1.51e8 s, 876 days, a needed gain of 125, at least 105 days, and K_w lines of 2,063. The stop
-condition for a pattern-stack scorer still holds on slabs 1 to 5, at a margin of 2.0 times in place of 15. A fused
-gather route lies outside the bound; its timing units are in that record.
+2.29e-7 s, of which 144 ns is the gather ([the fused scorer record](blind-s19-ccd3-wide-fused-scorer.md)). The
+figures now use 2.29e-7 s and apply the gain bound to the gather term alone; the first figures were 1.51e8 s, 876 days,
+a needed gain of 125, at least 105 days, and K_w lines of 2,063. The stop condition for a pattern-stack scorer holds on
+slabs 1 to 5 at a margin of 7.5 times: the per-member terms outside the gather already exceed the 13.6 ns a 7-day wall
+allows, so no K_w reaches the line. A fused route that removes those terms lies outside the bound; its timing units are
+in that record.
 
 ## Calibration on the narrow family (pass)
 
@@ -82,7 +86,8 @@ Halton points admit there. The run took 355 s and sampled 3,899,661 members.
 The 95 percent interval is a Poisson bootstrap over the sampled classes with two or more members. A large class that the
 sample caught once or not at all enters no draw, so the interval bounds the K_w of the classes seen, and its upper end
 rests on few pairs where few were sampled (2 for 59-1-3 in both sectors). The decision carries a margin against that
-limitation: the neighborhood bound reaches 16.8 only at K_w = 262, 2.2 times the largest upper end. A sample with no
+limitation: at the measured unit no K_w reaches the line, since the terms outside the gather exceed the 13.6 ns budget
+(at the first unit the line was K_w = 2,063, 17 times the largest upper end). A sample with no
 class of two members reports no upper end.
 
 R strip and R box are the bound (K_w + k*) / k* over members tested in both sectors. The bound follows from Jensen's
@@ -101,7 +106,7 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
 - Decision (against condition: a strip whose upper K_w reaches 4,300, or 780 with neighborhood images). Not met; the
   largest upper end is 121.6, 6.4 times under the pre-registered 780. The stop condition holds as predicted.
   The 780 line rests on the record's member count and the 1.7086e-6 s unit; at the census count and the measured unit
-  the line is 262, 2.2 times the largest upper end.
+  no K_w reaches the line (see the correction).
 
 ## Open items
 
@@ -128,9 +133,9 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
   and family_cmd use the same model, so a wide family build would drop slab 6 without a message; sizing.json's Halton points
   of slab 6 reach no sector 73 strip (0 of 3,822 admitted). If the slab held 3 / 3,822 of its 5.4e9 estimated admitted
   points in both sectors (the 95 percent rule-of-three bound), all in one class, the both-sector K_w of 73-1-4 would read
-  at most about 460, above the 262 the neighborhood bound needs at the measured unit, so slab 6 could carry the
-  pattern-stack route past the line on that strip; that bound rests on the continuum sizing, which the family-size item
-  questions, and the verdict stays scoped to slabs 1 to 5. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
+  at most about 460, under the 2,063 the neighborhood bound needed at the first unit, and at the measured unit no K_w
+  reaches the line; that bound rests on the continuum sizing, which the family-size item questions, and the verdict
+  stays scoped to slabs 1 to 5. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
   of reading it as empty; the retained wide output predates that refusal. The scorer's own fix is a model taken about a
   feasible point and the same refusal in enumerate_slab.
 
