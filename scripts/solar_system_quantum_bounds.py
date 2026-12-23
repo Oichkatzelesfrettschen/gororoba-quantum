@@ -1229,6 +1229,23 @@ TOLERANT_SECTIONS: tuple[str, ...] = (
     "lagrange_series_check",
 )
 RELATIVE_TOLERANCE: float = 1.0e-9
+# Solver and integrator outputs whose last bits moved between numpy 2.5.4 and 2.5.5 builds (measured 2026-12-23); every
+# other float, including the inputs and closed-form values of the same sections, stays byte-compared.
+TOLERANT_KEYS: frozenset[str] = frozenset(
+    {
+        "fit6_max_residual_px",
+        "fit6_rms_residual_px",
+        "fitted_delta_au",
+        "pi_delta_rel_error",
+        "straight4_30au_max_residual_px",
+        "straight4_30au_rms_residual_px",
+        "rk4_5sheet_radial_demod_sup_px",
+        "rk4_demodulated_sup_px",
+        "rk4_parallax_only_sup_px",
+        "rk4_raw_apparent_sup_px",
+        "sup_over_coupled",
+    }
+)
 # Residuals of a noiseless fit sit at rounding level, so they carry an absolute tolerance: pixels for the residuals,
 # dimensionless for the relative inverse-distance error.
 ABSOLUTE_TOLERANCE: dict[str, float] = {
@@ -1239,12 +1256,12 @@ ABSOLUTE_TOLERANCE: dict[str, float] = {
 
 
 def _adopt_recorded(computed: Any, recorded: Any, key: str = "") -> Any:
-    """Return `computed` with each float replaced by the recorded float it matches within the stated tolerance."""
+    """Return `computed` with each TOLERANT_KEYS float replaced by the recorded float it matches within tolerance."""
     if isinstance(computed, dict) and isinstance(recorded, dict):
         return {k: _adopt_recorded(v, recorded.get(k), k) for k, v in computed.items()}
     if isinstance(computed, list) and isinstance(recorded, list) and len(computed) == len(recorded):
         return [_adopt_recorded(c, r, key) for c, r in zip(computed, recorded, strict=True)]
-    if isinstance(computed, float) and isinstance(recorded, float):
+    if isinstance(computed, float) and isinstance(recorded, float) and key in TOLERANT_KEYS:
         close = math.isclose(computed, recorded, rel_tol=RELATIVE_TOLERANCE, abs_tol=ABSOLUTE_TOLERANCE.get(key, 0.0))
         return recorded if close else computed
     return computed
@@ -1393,6 +1410,16 @@ def run_self_test() -> None:
     mutant = json.loads(serialize_result(result))
     next(r for r in mutant["sensitivity"] if r["row"] == "noiseless")["cells_at_or_above_unit_speedup"] = 0
     require(_rejected(mutant), "mutant 9 control failed: validate accepted a noiseless row below unit speedup")
+
+    # Mutant 10: the byte check tolerates the listed solver outputs alone, so an input float of a tolerant section
+    # moved by one part in 1e12 fails it while the same move of a listed output passes.
+    canonical = serialize_result(result)
+    moved_input = json.loads(canonical)
+    moved_input["heliocentric_ephemeris_benchmarks"][0]["heliocentric_r_au"] *= 1.0 + 1.0e-12
+    require(not check_record(moved_input, canonical), "mutant 10 control failed: an exact input float was tolerated")
+    moved_output = json.loads(canonical)
+    moved_output["heliocentric_ephemeris_benchmarks"][0]["fitted_delta_au"] *= 1.0 + 1.0e-12
+    require(check_record(moved_output, canonical), "mutant 10 control failed: a listed solver output was not tolerated")
 
 
 def main(argv: list[str] | None = None) -> int:

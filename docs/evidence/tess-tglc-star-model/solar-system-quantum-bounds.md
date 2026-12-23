@@ -85,7 +85,7 @@ $$T_{\text{quantum}} \ge T_{\text{job}} + N_{\text{shots}}(M, \gamma_{\text{coh}
 3. **Per-gate decoherence rate ($\gamma_{\text{coh}} = -\ln(1 - \epsilon_{\text{2q}})$)**: after $k$ coherent amplitude-
    amplification iterations of $G_{\text{iter}}$ routed two-qubit gates each, marked-state signal excess above the
    $1/M$ maximally mixed background satisfies
-   $\Delta P(k) \le e^{-k \gamma_{\text{coh}} G_{\text{iter}}} \sin^2((2k + 1)\arcsin(M^{-1/2}))$. Maximizing
+   $\Delta P(k) \le e^{-k \gamma_{\text{coh}} G_{\text{iter}}} \sin^2((2k + 1)\arcsin(M^{-1/2}))$.
    The script takes $k_\star$ as the integer argmax of this expression and computes
    $N_{\text{shots}} = \delta_{\text{read}} / \max(\Delta P(k_\star) + M^{-1}, M^{-1})$ numerically.
    On IQM Garnet ([garnet_grover_depth_sedenion_walsh_analysis.json](../../../results/iqm/garnet_grover_depth_sedenion_walsh_analysis.json)),
