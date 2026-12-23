@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+from scipy.integrate import solve_ivp
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "gororoba_quantum") not in sys.path:
@@ -169,6 +170,32 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         # Multi-member cross-sector family (full-sector multiplicity 25, below wide strip 59-1-4's measured 43.1).
         seg = operator_factorization.segmented_partial_sum_gain(np.repeat(dx, 25, axis=0), np.repeat(dy, 25, axis=0), 8)
         self.assertGreater(seg["speedup_over_per_bin_gather"], 3.0)
+
+    def test_lagrange_series_matches_circular_closed_form_and_integrated_eccentric_orbit(self) -> None:
+        mu = operator_factorization.GM_SUN_AU3_DAY2
+        tau = np.array([40.0, 20.0])
+        r0 = np.array([1.0, 0.0, 0.0])
+        mean_motion = np.sqrt(mu)
+        f, g = operator_factorization._lagrange_fg_fifth_order(tau, r0, np.array([0.0, mean_motion, 0.0]))
+        f_err = np.abs(f - np.cos(mean_motion * tau))
+        self.assertLess(float(f_err[0]), 2.0e-4)
+        self.assertAlmostEqual(float(np.log2(f_err[0] / f_err[1])), 6.0, delta=0.1)
+        self.assertLess(float(np.abs(mean_motion * g - np.sin(mean_motion * tau))[0]), 2.0e-4)
+
+        v0 = np.array([0.006, 0.014, 0.003])
+
+        def rhs(_t: float, state: np.ndarray) -> np.ndarray:
+            return np.concatenate((state[3:], -mu * state[:3] / np.linalg.norm(state[:3]) ** 3))
+
+        errors = []
+        for span in (16.0, 8.0):
+            truth = solve_ivp(rhs, (0.0, span), np.concatenate((r0, v0)), method="DOP853", rtol=1e-12, atol=1e-15).y[
+                :3, -1
+            ]
+            f, g = operator_factorization._lagrange_fg_fifth_order(np.array([span]), r0, v0)
+            errors.append(float(np.linalg.norm(f[0] * r0 + g[0] * v0 - truth)))
+        self.assertLess(errors[0], 1.0e-5)
+        self.assertAlmostEqual(float(np.log2(errors[0] / errors[1])), 6.0, delta=0.5)
 
     def test_heliocentric_linear_track_fits_bound_and_hyperbolic_bodies(self) -> None:
         ephem = ssqb.run_ephemeris_benchmarks()

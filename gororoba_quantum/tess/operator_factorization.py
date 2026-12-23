@@ -616,15 +616,17 @@ def _lagrange_fg_fourth_order(
     r0_mag: float,
     r0_dot_v0_over_delta: float,
     delta_au: float,
+    v0_sq_over_delta_sq: float,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Two-body heliocentric Lagrange `f(tau)` and `g(tau)` series through `O(tau^4)`."""
     u = GM_SUN_AU3_DAY2 / (r0_mag**3)
-    # p = (r0 . v0) / r0^2, where r0 . v0 = Delta * (r0 . (v_perp / Delta + gamma_r n0)).
+    # p = (r0 . v0) / r0^2 and q = |v0|^2 / r0^2 - u, with v0 = Delta * (v_perp / Delta + gamma_r n0).
     p = (r0_dot_v0_over_delta * delta_au) / (r0_mag * r0_mag)
+    q = v0_sq_over_delta_sq * (delta_au * delta_au) / (r0_mag * r0_mag) - u
     t2 = tau * tau
     t3 = t2 * tau
     t4 = t2 * t2
-    f = 1.0 - 0.5 * u * t2 + 0.5 * u * p * t3 + (u / 24.0) * (3.0 * u - 15.0 * p * p) * t4
+    f = 1.0 - 0.5 * u * t2 + 0.5 * u * p * t3 + (u / 24.0) * (u - 15.0 * p * p + 3.0 * q) * t4
     g = tau - (u / 6.0) * t3 + 0.25 * u * p * t4
     return f, g
 
@@ -660,7 +662,7 @@ def _solve_linear_4param_given_nonlinear(
         r0_mag = float(np.linalg.norm(r0_vec))
         # First pass with purely radial r0.v0 approximation, followed by one Picard refinement with tangential v.
         r0_los = float(r0_vec @ n0)
-        f, g = _lagrange_fg_fourth_order(tau, r0_mag, r0_los * gamma_r / delta, delta)
+        f, g = _lagrange_fg_fourth_order(tau, r0_mag, r0_los * gamma_r / delta, delta, gamma_r * gamma_r)
         r0_east = float(obs0 @ east) * pi_delta
         r0_north = float(obs0 @ north) * pi_delta
         r0_los_term = (f - 1.0) * (float(obs0 @ n0) * pi_delta + 1.0)
@@ -685,7 +687,9 @@ def _solve_linear_4param_given_nonlinear(
         r0_vec = obs0 + delta * p0_unit
         r0_mag = float(np.linalg.norm(r0_vec))
         v_over_delta = om_e * east + om_n * north + gamma_r * n0
-        f, g = _lagrange_fg_fourth_order(tau, r0_mag, float(r0_vec @ v_over_delta), delta)
+        f, g = _lagrange_fg_fourth_order(
+            tau, r0_mag, float(r0_vec @ v_over_delta), delta, float(v_over_delta @ v_over_delta)
+        )
         r0_los_term = (f - 1.0) * (float(obs0 @ n0) * pi_delta + 1.0)
 
     # Evaluate exact full 3D gnomonic projection from the 6 parameters.
@@ -697,24 +701,22 @@ def _solve_linear_4param_given_nonlinear(
         p0_vec = delta * (n0 + xi0 * east + eta0 * north)
         r0_vec = obs0 + p0_vec
         v0_vec = delta * (om_e * east + om_n * north + gamma_r * n0)
-        # Integrate 16-step RK4 from t0 to every epoch range for exact two-body forward evaluation.
         pred_xi, pred_eta = _forward_gnomonic_kepler(tau, obs_xyz, r0_vec, v0_vec, n0, east, north)
 
     params4 = np.array([xi0, eta0, om_e, om_n], dtype=np.float64)
     return params4, pred_xi - xi_obs, pred_eta - eta_obs
 
 
-def _forward_gnomonic_kepler(
+def _lagrange_fg_fifth_order(
     tau: np.ndarray,
-    obs_xyz: np.ndarray,
     r0_vec: np.ndarray,
     v0_vec: np.ndarray,
-    n0: np.ndarray,
-    east: np.ndarray,
-    north: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Evaluate exact two-body gnomonic coordinates `(xi, eta)` at arbitrary sorted or unsorted `tau`."""
-    # Fifth-order Lagrange f, g series achieves < 1e-11 rad accuracy up to 60 days for heliocentric r0 >= 0.5 au.
+    """Two-body Lagrange `f(tau)`, `g(tau)` through `O(tau^5)`, so that `r(tau) = f r0 + g v0`.
+
+    The coefficients are the Taylor coefficients of `r'' = -mu r / |r|^3` in `u = mu / |r0|^3`,
+    `p = r0 . v0 / |r0|^2` and `q = |v0|^2 / |r0|^2 - u`; the truncation error is `O(tau^6)`.
+    """
     r0_mag = float(np.linalg.norm(r0_vec))
     u = GM_SUN_AU3_DAY2 / (r0_mag**3)
     p = float(r0_vec @ v0_vec) / (r0_mag * r0_mag)
@@ -727,10 +729,24 @@ def _forward_gnomonic_kepler(
         1.0
         - 0.5 * u * t2
         + 0.5 * u * p * t3
-        + (u / 24.0) * (3.0 * u - 15.0 * p * p + 3.0 * q) * t4
-        + (u * p / 8.0) * (-3.0 * u + 7.0 * p * p - 3.0 * q) * t5
+        + (u / 24.0) * (u - 15.0 * p * p + 3.0 * q) * t4
+        + (u * p / 8.0) * (-u + 7.0 * p * p - 3.0 * q) * t5
     )
     g = tau - (u / 6.0) * t3 + 0.25 * u * p * t4 + (u / 120.0) * (u - 45.0 * p * p + 9.0 * q) * t5
+    return f, g
+
+
+def _forward_gnomonic_kepler(
+    tau: np.ndarray,
+    obs_xyz: np.ndarray,
+    r0_vec: np.ndarray,
+    v0_vec: np.ndarray,
+    n0: np.ndarray,
+    east: np.ndarray,
+    north: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Evaluate two-body gnomonic coordinates `(xi, eta)` at sorted or unsorted `tau` from the fifth-order series."""
+    f, g = _lagrange_fg_fifth_order(tau, r0_vec, v0_vec)
     r_t = f[:, None] * r0_vec[None, :] + g[:, None] * v0_vec[None, :]
     rel = r_t - obs_xyz
     depth = rel @ n0
