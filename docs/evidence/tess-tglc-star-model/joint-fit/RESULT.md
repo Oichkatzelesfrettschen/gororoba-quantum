@@ -22,6 +22,16 @@ speed.
 
 The joint fit serves as a second statistic beside V4 at 110 to 440 au, with its own reversed pass and the star mask.
 
+## Open: forward maxima above reversed ones
+
+Not predicted, computed after the counts: in the clean cube the forward maximum of the joint fit exceeds the reversed one by
+0.48 on average (standard error 0.18, 10 of 12 cores, sign-flip test 0.02), in all five cores without a twin as well. V4
+shows -0.14 (0.22). The reversed maximum is therefore too low a threshold for the joint fit. Against the larger of the two
+clean maxima of a core the counts at 150, 250 and 400 au are 174 177 175 for the joint fit and 130 92 32 for V4: the lead over V4
+stays, and the joint fit's own counts fall by 11 to 13 percent. A time reversal changes the order of the covariance and the gap of the orbit; whether
+one of these, residual light or real sources carries the excess is open. The test was picked after the maxima were seen, so
+fresh cores have to confirm it.
+
 ## Correction after the first run
 
 In the first run the joint fit kept the tracks that V4 dropped for too little coverage, and a missing null sample counted as
@@ -46,7 +56,7 @@ the same row within 6 columns, and two places drawn at random in a core are that
   than 3 percent of the starts of the core match it. The nine are the twins of cores 0,1 0,4 2,5 4,2 and 5,1, less one
   peak of 0,4; they are the five twins on one row. Cores 2,0 and 4,6 show neither a variable pixel nor a listed star, and their twins stay unexplained.
 - Core 0,1: the dwarf nova CSS 100317:041637+292806 lies 1.8 pixels from the forward peak. Its pixel rises to about 10 times the
-  noise of a bin for about a week and falls back, the shape of an outburst.
+  noise of a bin for about a week and falls back (column course of the table), the shape of an outburst.
 - Core 5,1: the rotational variable Gaia DR3 158391732384087040 lies 2.1 and 3.3 pixels from the two peaks. Core 4,2: the
   RS CVn star Gaia DR3 171842229925310848 lies 3.8 and 3.6 pixels away.
 
@@ -57,7 +67,7 @@ under G, which needs no star list.
 ## Limits
 
 - One field and one CCD; fluxes were chosen so that V4 recovers about half of the bodies at 150 and 250 au.
-- 200 of 288 is a count against one reversed maximum per core, not a false-alarm rate.
+- 200 of 288 is a count against one reversed maximum per core, not a false-alarm rate, and that maximum is too low (above).
 - The forward maxima of the clean cube exceed the reversed ones on ten of twelve cores. None is claimed as a body.
 
 - The norm sums G over the whole-pixel track, as the stack does. It leaves out two small effects: the score clips each bin

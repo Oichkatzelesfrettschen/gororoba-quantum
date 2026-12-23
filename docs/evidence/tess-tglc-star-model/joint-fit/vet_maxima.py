@@ -6,7 +6,8 @@ Two tests per maximum of the masked joint fit (one scale per core). Power: the l
 pixels of the maximum, u the matched-filter series of a pixel and G the inverse time covariance off the constant, about
 1 in noise; chance is the share of all starts of the core with an equal or larger value in reach. Variable: the nearest
 entry of the two variable-star lists; near is the share of a uniform grid of detector positions at that distance or
-closer. A maximum is a twin when the other pass of the core has its own within 15 columns and 7 rows.
+closer. Course: the mean series of the most variable pixel in reach over fourteen equal parts of the sector, in units of
+the noise of one bin. A maximum is a twin when the other pass of the core has its own within 15 columns and 7 rows.
 """
 
 import csv
@@ -36,6 +37,13 @@ def excess_power(images, g):
     """u'Gu / (n - 1) per pixel of a stack of images."""
     flat = images.reshape(len(images), -1)
     return ((flat * (g @ flat)).sum(0) / (len(images) - 1)).reshape(images.shape[1:])
+
+
+def course(images, power, x, y, parts=14):
+    """Mean series over equal parts of the sector of the most variable pixel within REACH of (x, y)."""
+    rows, columns = np.indices(power.shape)
+    k = np.where(np.hypot(rows - y, columns - x) <= REACH, power, -np.inf).argmax()
+    return [part.mean() for part in np.array_split(images.reshape(len(images), -1)[:, k], parts)]
 
 
 def variables(binned, vsx, gaia):
@@ -73,7 +81,7 @@ def main():
         [c0 + (steps * 0.7548776662466927 % 1) * (c1 - c0), r0 + (steps * 0.5698402909980532 % 1) * (r1 - r0)]
     )
     typical = np.array([np.hypot(*(place - p).T).min() for p in grid])
-    lines = ["core\tpass\tvalue\tcolumn\trow\ttwin\tpower\tchance\tvariable\ttype\tmag\tdistance_px\tnear"]
+    lines = ["core\tpass\tvalue\tcolumn\trow\ttwin\tpower\tchance\tvariable\ttype\tmag\tdistance_px\tnear\tcourse"]
     for path in sorted(Path(tables).glob("maxima-*.tsv")):
         with path.open() as handle:
             top = [
@@ -88,7 +96,9 @@ def main():
         cube, _ = ccd._core_cube(Path(binned), Path(stage2), i, j)
         kernel = centre_kernel(np.load(Path(stage2) / "grids.npy")[geo["tile"]])
         images, _, covariance = joint_fit.joint_images(cube, kernel, inside)
-        reached = disc_maximum(excess_power(images[(slice(None), *inside)], joint_fit.precision(covariance)))
+        images = images[(slice(None), *inside)]
+        power = excess_power(images, joint_fit.precision(covariance))
+        reached = disc_maximum(power)
         spots = [(int(r["x"]), int(r["y"])) for r in top]
         twin = abs(spots[0][0] - spots[1][0]) <= TWIN[0] and abs(spots[0][1] - spots[1][1]) <= TWIN[1]
         left, bottom, *_ = ccd.core_geometry(i, j, c1 - c0 + 1, r1 - r0 + 1)
@@ -99,7 +109,8 @@ def main():
             lines.append(
                 f"{i},{j}\t{r['pass']}\t{r['value']}\t{column}\t{row}\t{'yes' if twin else 'no'}\t{reached[y, x]:.2f}\t"
                 f"{(reached >= reached[y, x]).mean():.4f}\t{listed[k][2]}\t{listed[k][3]}\t{listed[k][4]}\t"
-                f"{distance[k]:.1f}\t{(typical <= distance[k]).mean():.3f}"
+                f"{distance[k]:.1f}\t{(typical <= distance[k]).mean():.3f}\t"
+                + " ".join(f"{v:.1f}" for v in course(images, power, x, y))
             )
         print(lines[-2], lines[-1], sep="\n", flush=True)
     Path(out).write_text("\n".join(lines) + "\n")

@@ -155,6 +155,13 @@ class VetMaxima(unittest.TestCase):
         power = vet.excess_power(half.reshape(20, 4, 5), g)
         self.assertAlmostEqual(float(power.mean()), 1.0)
 
+    def test_course_follows_the_most_variable_pixel_in_reach(self) -> None:
+        images = np.zeros((28, 12, 12))
+        images[:, 5, 6] = np.arange(28.0)
+        images[:, 11, 11] = 100.0
+        power = images.var(0)
+        self.assertEqual([float(v) for v in vet.course(images, power, 5, 4)], [2 * k + 0.5 for k in range(14)])
+
     def test_disc_maximum_reaches_three_pixels(self) -> None:
         power = np.zeros((15, 15))
         power[7, 7] = 5.0
