@@ -7,8 +7,8 @@ below were built on the build host against Garnet calibration set `d46ea140-b007
 
 - Case directory: [grover4-depth-garnet](../../cases/grover4-depth-garnet/cases.json), built by
   `scripts/iqm_grover4_depth_case.py`.
-- Draft `cases.json` sha256 `7eb3d700131fc0d891a2cb5bf53ed7f760c6521c8a66c9aab09d5360c66b3ed0`; `prediction.json` sha256
-  `d7da48646a9b81670982fa99385bd5d3778552abd3bc6686e72aec0102c30cb9` (bound as `prediction_sha256`).
+- Draft `cases.json` sha256 `09b3fba33a38e57ec5c709919f2f3689998dbe288584e0b62dabee5ec5e15c81`; `prediction.json` sha256
+  `56ca8e614b9f6767a93c3768b219153927c64449bb52fd3fc2cb34fc7cfc038a` (bound as `prediction_sha256`).
 - Backend `iqm:garnet`, pay-as-you-go 0.50 credits per second. Balance 30.00 credits, expiring 2027-01-01T00:00Z
   (December 31, 4:00 PM Pacific), read 2026-12-23.
 - Companion case: [ibm_kingston](../../../live/2026-12-23T182812.294608Z/CASE.md), the same twenty logical circuits.
@@ -36,14 +36,17 @@ here). A bend beyond the model needs an error that the model omits, which only t
   iterations of a phase oracle on the mark (X on its zero bits, a multi-controlled Z, X) and the inversion about the mean.
   `readout(bits)` prepares 0000 or 1111.
 - Native compilation: qiskit `transpile` at optimization level 3 onto the star (wire 0 at the center, wires 1 to 3 its
-  leaves), basis r and cz, then converted to Garnet prx, cz and measure. The transpiler seed is index 40 of
+  leaves), basis r and cz, then converted to Garnet prx, cz and measure, with each run of prx between two CZ fused into
+  one and the residual Z frame carried through the CZ (`iqm_garnet_followup.fused`). Fusion halves the prx count (372 to
+  183 at k = 3 for mark 1011) and raises the predicted marked probability at k = 3 from 0.316 to 0.365. The transpiler seed is index 40 of
   `docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json` (the Kingston case takes indices 0, 1 and 2 to 11).
 - Every native circuit's noiseless outcome distribution equals the logical circuit's law to 1e-9
   (`compile_star`), and the self-test requires a circuit with its CZ removed to fail that check.
 - Qubits: every star of a degree-three qubit and three neighbors on the calibration (32 stars), ranked by the model's mean
   marked probability at three iterations over both marks. The draft build picks QB14 with leaves QB9, QB13 and QB18
-  (score 0.3205; next QB16 with QB11, QB17 and QB20 at 0.2817). The rebuild on the run day ranks again.
-- CZ count: 0, 37, 77 and 115 at k = 0 to 3 (the Kingston compile has 0, 37, 75 and 113).
+  (score 0.3734; next QB16 with QB11, QB17 and QB20 at 0.3347). The rebuild on the run day ranks again.
+- CZ count: 0, 37, 77 and 115 at k = 0 to 3 (the Kingston compile has 0, 37, 75 and 113); prx count 4, 60, 123 and
+  183 or 184.
 
 ## Operands and order
 
@@ -62,7 +65,8 @@ Fixed in `prediction.json` (`decisions`) and implemented by `analyze`:
 - Void: the readout pair gives each wire's assignment fidelity; a wire below 0.90 voids the job.
 - Per mark, the marked frequency p_k pools both copies over the kept (heralded) shots. f and its delta-method standard
   error come from `grover4_depth.depth_statistic`.
-- Bend: z = (f - f_model) / se. |z| > 3 reads "bend beyond the model"; otherwise "inside the geometric law".
+- Bend: z = (f - f_model) / se. |z| > 3 reads "bend beyond the model"; otherwise "no bend beyond the model". The
+  comparison is against f_model (+0.018 and +0.010), not against the geometric law's 0.
 - Mark dependence: z of the two marks' f difference; |z| > 3 reads "mark-dependent".
 - Reported, deciding nothing: the maximum-likelihood counting estimate of theta (Suzuki et al., arXiv:1904.10246) and its
   bias against asin(1/4).
@@ -73,26 +77,28 @@ Fixed in `prediction.json` (`decisions`) and implemented by `analyze`:
 
 The model (draft calibration):
 
-| Mark | p_0 | p_1 | p_2 | p_3 | lambda_1 | lambda_2 | lambda_3 | f_model | se at 40,000 shots |
+| Mark | p_0 | p_1 | p_2 | p_3 | lambda_1 | lambda_2 | lambda_3 | f_model | se at 33,600 kept shots |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1011 | 0.0589 | 0.3066 | 0.4002 | 0.3158 | 0.5951 | 0.3992 | 0.2818 | +0.014 | 0.0053 |
-| 0100 | 0.0662 | 0.3120 | 0.4130 | 0.3252 | 0.6083 | 0.4144 | 0.2922 | +0.010 | 0.0054 |
+| 1011 | 0.0589 | 0.3232 | 0.4436 | 0.3654 | 0.6356 | 0.4505 | 0.3370 | +0.018 | 0.0062 |
+| 0100 | 0.0662 | 0.3304 | 0.4639 | 0.3815 | 0.6531 | 0.4745 | 0.3549 | +0.010 | 0.0064 |
 
-- At the kept fraction of the retained Garnet Grover jobs (0.84), se is about 0.0058. A 3 se threshold resolves a bend of
-  about 0.018 from the model.
-- The retained three-qubit bend (-0.122) would read about -23 se here.
-- The counting estimate reads theta = 0.118 against asin(1/4) = 0.253 under the model, a bias of -0.135 rad. Noise
+- The se column takes the kept fraction of the retained Garnet Grover jobs (0.84 of 40,000 shots per depth and mark). A
+  3 se threshold resolves a bend of about 0.019 from the model.
+- The retained three-qubit bend (-0.122) would read about -20 se here.
+- The counting estimate reads theta = 0.125 against asin(1/4) = 0.253 under the model, a bias of -0.128 rad. Noise
   biases the estimator, and the job measures that bias.
 - Kingston comparison: the IBM case predicts f = -0.002 and +0.006 with se 0.0037, lambda_1 of 0.84 to 0.86 on 37 CZ.
-  Garnet's lambda_1 is 0.60 on the same CZ count.
+  Garnet's lambda_1 is 0.64 on the same CZ count.
 
 ## Cost
 
-- Execution prediction: 7.155 s from `execution_seconds`, the sum of `schedule_model_garnet` and `garnet_fits.v3` in
-  `docs/evidence/iqm-billing-v4/billing_v4.json` (fixed 0.135 s, 13.0 us per circuit-shot, 1.257 s per second of shots
+- Execution prediction: 6.876 s from `execution_seconds`, the sum of `schedule_model_garnet` of
+  `docs/evidence/iqm-billing-v4/billing_v4.json` and `BILLING_MODELS["v3"]` of `scripts/iqm_measurement_sequence.py`
+  (`garnet_fits.v3` of the same record, entered by this change as the first case sized from it) (fixed 0.135 s, 13.0 us per circuit-shot, 1.257 s per second of shots
   times summed circuit duration).
 - Calibration of that model: on the retained Garnet Grover job `01a20023-427c` it predicts 2.240 s against 1.999 s
-  executed (test `test_price_model_reproduces_the_retained_garnet_grover_job`, band 0.26 s).
+  executed (test `test_price_model_reproduces_the_retained_garnet_grover_job`, band 0.26 s). One job carries the test,
+  and its residual (0.24 s) sits near the band; the ceiling's 3 s margin covers a miss ten times that size.
 - Billed seconds: ceil(runtime), with runtime = compilation (0.44 s on the retained job) plus execution, so about 8 s
   and 4 credits.
 - Ceiling: `max_credits` 6.0 on `garnet` (12 s; the collector cancels at 11 s), 0.0 on `garnet:mock`.
@@ -100,7 +106,9 @@ The model (draft calibration):
 
 ## Steps before a submission
 
-1. Rebuild in `iqm-pin` on the compute workstation with `build --live`, then `check`; record the new digests here.
+1. Rebuild in `iqm-pin` on the compute workstation with `build --live`, then `check`; commit the rebuilt case and record
+   the new digests here. The `check` gate and `garnet_followup_analysis.read_job` (which compares the run's
+   `cases.json` with the committed one) both refuse a run of uncommitted bytes.
 2. Owner approval quoting the new `cases.json` sha256 for the `garnet:mock` job; `submit --dry`, then the mock submit
    and `collect`, which report acceptance and the compile estimate only.
 3. Owner approval quoting the same digest for `garnet`; `submit --dry` and the submit with `--max-credits 6.0`,
@@ -110,7 +118,11 @@ The model (draft calibration):
 ## Falsifiers
 
 - The statistic sees a planted bend: a geometric retention gives f = 0 and a third-iteration drop in p_3 of 0.03 or 0.08
-  is resolved (`tests/gororoba_quantum/test_grover4_depth.py`). At 33,600 kept shots a drop of 0.03 is about 5.7 se.
+  is resolved (`tests/gororoba_quantum/test_grover4_depth.py`). At 33,600 kept shots a drop of 0.03 is about 5 se.
+- The analyzer on synthetic runs of the model device (`iqm_garnet_followup.synthetic_run`): the model reads "no bend
+  beyond the model" for both marks; 0.05 moved off mark 1011 at k = 3 reads a bend on 1011 alone and "mark-dependent";
+  a 15 % flip of wire 0 in the 0000 preparation voids the job; a `garnet:mock` run is refused
+  (`tests/test_iqm_grover4_depth_case.py`).
 - A mutated circuit (CZ removed) fails the ideal check (self-test).
 - The price model misses the retained Garnet Grover job by more than 0.26 s (test).
 
@@ -123,7 +135,7 @@ The run directory under `results/iqm/runs/`, the analysis JSON beside the retain
 
 - The star is chosen by the model, which omits coherent error; the chosen qubits may carry a larger coherent error than
   a lower-ranked star.
-- At 115 CZ the predicted marked probability at k = 3 is 0.32, well above 1/16. A device loss twice the model's would
+- At 115 CZ the predicted marked probability at k = 3 is 0.37, well above 1/16. A device loss twice the model's would
   bring it near 0.15, where lambda_3 is still resolved but f has a larger se.
 - The draft build ran on the build host, not in `iqm-pin`; the approved build runs there.
 - The Kingston and Garnet compiles differ (113 against 115 CZ at k = 3, different single-qubit decompositions), so

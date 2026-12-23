@@ -3302,22 +3302,6 @@
    "envelope": "results/live/2026-12-14T232048.482721Z/CASE.md"
   },
   {
-   "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
-   "index": 0,
-   "value": 34509,
-   "script": "gororoba_quantum/live_run.py",
-   "flag": "--seed-transpiler",
-   "experiment": "2026-10-27T173041.727190Z"
-  },
-  {
-   "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
-   "index": 1,
-   "value": 63882,
-   "script": "gororoba_quantum/live_run.py",
-   "flag": "--seed-simulator",
-   "experiment": "2026-10-27T173041.727190Z"
-  },
-  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-16T054452Z.json",
    "index": 0,
    "value": 22553,
@@ -3388,6 +3372,46 @@
    "flag": "--seed-simulator",
    "experiment": "2026-12-16T060257.026735Z",
    "envelope": "results/live/2026-12-16T060257.026735Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 0,
+   "value": 33523,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-23T182812.294608Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 1,
+   "value": 6552,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-23T182812.294608Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 40,
+   "value": 23473,
+   "script": "scripts/iqm_grover4_depth_case.py",
+   "flag": "SEED_REF",
+   "experiment": "grover4-depth-garnet"
+  },
+  {
+   "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
+   "index": 0,
+   "value": 34509,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-10-27T173041.727190Z"
+  },
+  {
+   "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
+   "index": 1,
+   "value": 63882,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-10-27T173041.727190Z"
   }
  ],
  "reserved": [

@@ -4,7 +4,8 @@ The logical circuits, their names and their mirrored order come from gororoba_qu
 ibm_kingston case runs (results/live/2026-12-23T182812.294608Z/CASE.md), so the two chips run the same twenty
 circuits: marks 1011 and 0100 at zero to three iterations and the readout pair 0000 and 1111, twice each. Each circuit
 compiles through qiskit's optimization level 3 onto the star of a degree-three Garnet qubit, wire 0 at its center, and
-converts to native prx, cz and measure. The star is the one of highest predicted mean marked probability at three
+converts to native prx, cz and measure, with each run of prx between two CZ fused into one
+(iqm_garnet_followup.fused). The star is the one of highest predicted mean marked probability at three
 iterations over both marks on the building calibration. Every prediction is iqm_garnet_followup.predicted's exact
 density matrix (depolarizing PRX and CZ, ASAP idle T1 and T2, herald-conditioned readout), with no coherent error.
 
@@ -32,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_garnet_followup as followup  # noqa: E402
 import iqm_grover_line as grover  # noqa: E402
+import iqm_measurement_sequence as sequence  # noqa: E402
 import iqm_sim  # noqa: E402
 from iqm_jobs import CASE_SCHEMA, JOB_SECONDS, ceiling_credits, ceiling_seconds, dump  # noqa: E402
 from iqm_platform import sha256  # noqa: E402
@@ -49,9 +51,9 @@ PRICE = grover.PRICE
 SHOTS = 20000
 SEED_REF = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#40"
 STAR_EDGES = ((0, 1), (0, 2), (0, 3))
-# Garnet execution = schedule + v3 excess, both fitted to the sixteen retained Garnet active-reset jobs
+# Garnet execution = schedule + excess, both fitted to the sixteen retained Garnet active-reset jobs
 # (docs/evidence/iqm-billing-v4/README.md): schedule_model_garnet prices circuit-shots and shots times the summed
-# as-soon-as-possible durations, garnet_fits.v3 adds a fixed term and a second per-circuit-shot term.
+# as-soon-as-possible durations, and BILLING_MODELS["v3"] adds a fixed term and a second per-circuit-shot term.
 BILLING = ROOT / "docs" / "evidence" / "iqm-billing-v4" / "billing_v4.json"
 CEILING_MARGIN_SECONDS = 3
 READOUT_FLOOR = 0.90
@@ -60,9 +62,8 @@ Z_RESOLVE = 3.0
 
 def execution_seconds(circuit_shots: int, shot_duration_seconds: float) -> float:
     """Predicted Garnet execution of one job; shot_duration_seconds is the shots times the summed circuit durations."""
-    record = json.loads(BILLING.read_text(encoding="utf-8"))
-    schedule = record["schedule_model_garnet"]["terms"]
-    excess = record["garnet_fits"]["v3"]["terms"]
+    schedule = json.loads(BILLING.read_text(encoding="utf-8"))["schedule_model_garnet"]["terms"]
+    excess = sequence.BILLING_MODELS["v3"]
     return (
         excess["fixed"]
         + (schedule["per_circuit_shot"] + excess["per_circuit_shot"]) * circuit_shots
@@ -119,7 +120,7 @@ def compile_star(cell: tuple[str, str, int], star: list[str], name: str) -> dict
         elif op.name != "barrier":
             raise ValueError(f"{name}: {op.name} is not a Garnet native operation")
     out.append({"name": "measure", "locus": [readout[q] for q in range(design.N)], "args": {"key": "m"}})
-    circuit = {"name": name, "instructions": out}
+    circuit = followup.fused({"name": name, "instructions": out}, star, name)
     measured = [star[i] for i in range(4)]
     exact = followup.ideal(circuit, measured)
     if not np.allclose(exact, design.law(logical), atol=1e-9):
@@ -234,7 +235,7 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
         "star": star,
         "stars_scored": [{"star": s, "score": round(v, 4)} for v, s in usable],
         "stars_skipped": [{"star": s, "reason": r} for s, v, r in scored if v is None],
-        "transpiler_seed": SEED_REF,
+        "seed_source": qrng_seeds.seed_record("scripts/iqm_grover4_depth_case.py", "SEED_REF", CASE, SEED_REF),
         "arms": arms,
         "decisions": model_decisions(arms),
         "model": (
@@ -351,7 +352,7 @@ def analyze(run_dir: Path, case_dir: Path = CASE_DIR) -> dict[str, Any]:
         "verdicts": None
         if void
         else {
-            m: ("bend beyond the model" if abs(v["z"]) > Z_RESOLVE else "inside the geometric law")
+            m: ("bend beyond the model" if abs(v["z"]) > Z_RESOLVE else "no bend beyond the model")
             for m, v in marks.items()
         }
         | {"marks": "mark-dependent" if abs(z_marks) > Z_RESOLVE else "mark-independent"},

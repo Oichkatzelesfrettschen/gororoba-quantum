@@ -5,11 +5,11 @@
    "circuits": [
     {
      "file": "circuits/m1011_k3_a.json",
-     "sha256": "8a14090c0791a9ee47694493b565886291479eee113f6b3ab2784be0894873e9"
+     "sha256": "988caf390c2470cbc4ca97128b5221e32bd685141c1149c4ec0464aed4e51a3a"
     },
     {
      "file": "circuits/m0100_k1_a.json",
-     "sha256": "f98db1eb38e9a16417f6e2eed61dae385347f04df964cb3ec163f214536f4b20"
+     "sha256": "8bf2a5cf5b6115ce8f1a849ee5bdfcafa1a49bd2b1c35623a205d2b492dc98bf"
     },
     {
      "file": "circuits/ro1111_a.json",
@@ -21,51 +21,51 @@
     },
     {
      "file": "circuits/m1011_k0_a.json",
-     "sha256": "ac2585b80f9453ee3e1ba98e786f1440f2f763c7eab676ef97026a9834eae984"
+     "sha256": "4ded682c1c495b8448ef35a433686e4846bb7708e12f723f46976583f8a1a01d"
     },
     {
      "file": "circuits/m0100_k0_a.json",
-     "sha256": "73697130a53c44ce3fc2004ac4a50ebe2a8b35573377d672ec1724fdb9acefbb"
+     "sha256": "d6c8e8a6d295a893b175d16c7a26e4dbac842f7e30629a045ab3fd38d4d338c6"
     },
     {
      "file": "circuits/m0100_k2_a.json",
-     "sha256": "e3650c8d7971d7738a2b0d7311f5aa6e0b714967976b7c48fdb2e0fa8c38fdd6"
+     "sha256": "a6d32c1c030c51d730c7c6caf696094b0880e9f86aa1eb6456b868ad42628d1c"
     },
     {
      "file": "circuits/m0100_k3_a.json",
-     "sha256": "4b492a8a4e64749167616f92cea00790666179c4affc591de0be385f12c49fa4"
+     "sha256": "ecdb64cde1ef7fb209495c62b7ec3810bee169b60ae92e111866361ce68623e5"
     },
     {
      "file": "circuits/m1011_k2_a.json",
-     "sha256": "e87a321e531d2d26885acc64ef277b4a9e4a2485ba91379311306c68b304495d"
+     "sha256": "f64d96dcea827f9bea6d240373e1f00dd48db29566b0672d44a367a443228382"
     },
     {
      "file": "circuits/m1011_k1_a.json",
-     "sha256": "04b3b3ca8e1addac10bc8c79ee51378fb1b9204c4f768b5babc167c0166a1f2e"
+     "sha256": "b028c48e6a08b14dbcfef1967c6ae3b32b0991000ab7582f0a27dd322f844f46"
     },
     {
      "file": "circuits/m1011_k1_b.json",
-     "sha256": "f31767f3a1a9537a9c72a2fb148ba5bc1fd541dc36d5e08faf6a746131baf033"
+     "sha256": "ed7e26b77231cdffa8f8762832729bede545c69ca5ce2836c8e46d30b41651f9"
     },
     {
      "file": "circuits/m1011_k2_b.json",
-     "sha256": "86fa69efa65e42a61cd9412081ee37a081ac85a7117b6cae0bc75f2c17fb1ab7"
+     "sha256": "9cb476da1f98f3f57d51a95f4220db34cee1dac83d0d5c5ac7b12e110dafdc10"
     },
     {
      "file": "circuits/m0100_k3_b.json",
-     "sha256": "304133af3862080aeac5e33c9e6e9e219b5afc89b07be78c2257dbce09ed90e8"
+     "sha256": "07647c82323d21ccca0028efc7af4130fba568858591cca4abaed72ddd858464"
     },
     {
      "file": "circuits/m0100_k2_b.json",
-     "sha256": "65a17220c3cdb191845168dfd08f48abd4689e9686fe57088e983bae862197d6"
+     "sha256": "14181a8f5ad8c35f8361c6d208de818383a5bac97c23e66ce24a81b04078b4c4"
     },
     {
      "file": "circuits/m0100_k0_b.json",
-     "sha256": "ce5ce1c399a83c0477a4aae9f39b5c624338566516c9947a3f7ff3f0deb15024"
+     "sha256": "baf0e62bda57a3652b82bf2b54d558f4b4d08b145cd428293436fcfb1dc6c688"
     },
     {
      "file": "circuits/m1011_k0_b.json",
-     "sha256": "aa5b3a20b19734cfb2f9f9006aa165977d268b82a6405e3d4f4386a52017dfdb"
+     "sha256": "86c0037fa64d15f392a99a756fd440510881c21ae132fdcdcaf782ee0dd0d04a"
     },
     {
      "file": "circuits/ro0000_b.json",
@@ -77,14 +77,14 @@
     },
     {
      "file": "circuits/m0100_k1_b.json",
-     "sha256": "27e9fb5835d05bec1a2af9ebb44fdba44ea8a6b38e8d82b95a47d0d15d6544b9"
+     "sha256": "75ec9532c0db16466345047e348ac5732fb59ac30b02ec230557530eef2afdf6"
     },
     {
      "file": "circuits/m1011_k3_b.json",
-     "sha256": "752884db85eec6aef7fc57fd4597311e52c5c9cda584ae583319c1269909ab1d"
+     "sha256": "512bac40ea0971c0cab64f031dd5c72e43b9472c79e24829e4a3cc5851d37dea"
     }
    ],
-   "expected_seconds": 7.155,
+   "expected_seconds": 6.876,
    "job": "grover",
    "max_credits": {
     "garnet": 6.0,
@@ -100,7 +100,7 @@
    "shots": 20000
   }
  ],
- "prediction_sha256": "d7da48646a9b81670982fa99385bd5d3778552abd3bc6686e72aec0102c30cb9",
+ "prediction_sha256": "56ca8e614b9f6767a93c3768b219153927c64449bb52fd3fc2cb34fc7cfc038a",
  "qcs": [
   "garnet:mock",
   "garnet"
