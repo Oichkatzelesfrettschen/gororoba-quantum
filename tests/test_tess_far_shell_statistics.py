@@ -92,6 +92,13 @@ class JointFit(unittest.TestCase):
         variance = ((g @ correlated(12, 0.5) @ g) * overlap).sum()
         self.assertAlmostEqual(joint.track_norm(g, rho, shift), float(variance))
 
+    def test_mirrored_times_follow_the_reversed_stack(self) -> None:
+        """Bin k of the reversed stack is bin n - 1 - k of the cube, as far after t0 as that bin lies before it."""
+        times = np.array([0.0, 1.0, 1.5, 4.0])
+        found = joint.mirrored(times, 2.0)
+        self.assertEqual(found.tolist(), [0.0, 2.5, 3.0, 4.0])
+        np.testing.assert_allclose(found - 2.0, -(times[::-1] - 2.0))
+
     def test_norm_of_the_reversed_pass(self) -> None:
         g = joint.precision(correlated(12, 0.5) * np.outer(1 + np.arange(12) / 6, 1 + np.arange(12) / 6))
         shift = np.stack([np.arange(12) ** 2 // 20, np.zeros(12, int)], 1)
@@ -129,7 +136,8 @@ class JointFit(unittest.TestCase):
 
     def test_score_counts_against_the_own_reversed_maximum(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
-            for core, limit in (("0,1", 6.0), ("0,4", 8.0)):
+            # Bodies score 5 in V4 and 7 in the joint fit. Reversed maxima 6 and 8, forward ones 7.5 and 5.
+            for core, limit, ahead in (("0,1", 6.0, 7.5), ("0,4", 8.0, 5.0)):
                 name = core.replace(",", "-")
                 lines = ["core\tmask\tpass\tscore\tnorm\tvalue\tx\ty"]
                 body = ["core\tdelta_au\tbody\tmask\tV4_pool\tV4_track\tjoint_pool\tjoint_track\tjoint_flux\tv4_flux"]
@@ -137,7 +145,7 @@ class JointFit(unittest.TestCase):
                     for score in ("V4", "joint"):
                         for norm in joint.NORMS:
                             lines.append(f"{core}\t{mask}\treverse\t{score}\t{norm}\t{limit}\t0\t0")
-                            lines.append(f"{core}\t{mask}\tforward\t{score}\t{norm}\t99\t0\t0")
+                            lines.append(f"{core}\t{mask}\tforward\t{score}\t{norm}\t{ahead}\t0\t0")
                     for delta in ("150", "250", "400"):
                         body.append(f"{core}\t{delta}\t0\t{mask}\t5\t5\t7\t7\t1\t1")
                 (Path(folder) / f"maxima-{name}.tsv").write_text("\n".join(lines) + "\n")
@@ -145,7 +153,11 @@ class JointFit(unittest.TestCase):
             said = io.StringIO()
             with contextlib.redirect_stdout(said):
                 joint.score(folder)
-        self.assertEqual(said.getvalue().count("maximum V4 0, joint 1 of 2; above the largest of all cores 0, 0"), 12)
+        line = "maximum V4 0, joint 1 of 2; above the larger of both passes 0, 0; above the largest of all cores 0, 0"
+        self.assertEqual(said.getvalue().count(line), 12)
+        self.assertEqual(
+            said.getvalue().count("V4 -0.75 2.25 (1 of 2 positive), joint -0.75 2.25 (1 of 2 positive)"), 4
+        )
 
 
 class VetMaxima(unittest.TestCase):
@@ -176,6 +188,10 @@ class TrackScale(unittest.TestCase):
         spread = -length + 8 * np.cos(7 * length)
         self.assertLess(scale.partial_rank(spread, length, distance), -0.9)
         self.assertLess(abs(scale.partial_rank(spread, distance, length)), 0.2)
+
+    def test_rescaled_divides_by_the_curve(self) -> None:
+        found = scale.rescaled(np.array([6.0, 6.0]), np.array([1.0, 4.0]), np.array([-0.25, 2.0]))
+        np.testing.assert_allclose(found, [6.0 / 1.75, 6.0])
 
     def test_margin_uses_the_threshold_of_the_shell_of_the_peak(self) -> None:
         rows = [

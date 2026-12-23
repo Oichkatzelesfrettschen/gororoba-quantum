@@ -231,6 +231,11 @@ def best_maps(raw):
     return {k: np.where(valid, v, -99.0) for k, v in out.items()}
 
 
+def mirrored(times, t0):
+    """Times of the bins of the cube played backwards about t0, in the order of the reversed stack."""
+    return 2.0 * t0 - times[::-1]
+
+
 def track_norm(g, rho, shift):
     """Variance of the summed joint score of one track: sum over bin pairs of G times the ePSF autocorrelation."""
     return float((g * rho((shift[None] - shift[:, None]).astype(float))).sum())
@@ -331,7 +336,7 @@ def run_core(binned, stage2, mask_file, i, j):
     }
     rho = autocorrelation(grid)
     forward = trial_bank(geo, stage2, times)
-    backward = trial_bank(geo, stage2, 2.0 * geo["t0"] - times[::-1])
+    backward = trial_bank(geo, stage2, mirrored(times, geo["t0"]))
     inside = (slice(y0, y1), slice(x0, x1))
     clean, weight, covariance = joint_images(cube, kernel, inside)
     g = precision(covariance)
@@ -402,21 +407,34 @@ def score(folder):
     for mask in MASKS:
         for norm in NORMS:
             line = [np.array([top[c, mask, "reverse", s, norm] for c in cores]) for s in ("V4", "joint")]
+            ahead = [np.array([top[c, mask, "forward", s, norm] for c in cores]) for s in ("V4", "joint")]
+            larger = [np.maximum(a, b) for a, b in zip(line, ahead, strict=True)]
             print(
                 f"mask {mask}, scale {norm}: reversed maxima V4 {line[0].round(2)} joint {line[1].round(2)}, "
                 f"median ratio {np.median(line[1] / line[0]):.3f}"
             )
+            excess = [a - b for a, b in zip(ahead, line, strict=True)]
+            print(
+                "   forward minus reversed maximum, mean and its error: "
+                + ", ".join(
+                    f"{s} {e.mean():.2f} {e.std(ddof=1) / np.sqrt(len(e)):.2f} ({(e > 0).sum()} of {len(e)} positive)"
+                    for s, e in zip(("V4", "joint"), excess, strict=True)
+                )
+            )
             for delta in ("150", "250", "400"):
                 chosen = [r for r in rows if r["mask"] == mask and r["delta_au"] == delta]
-                counts, shared = [], []
-                for s, limit in zip(("V4", "joint"), line, strict=True):
+                counts, strict, shared = [], [], []
+                for s, limit, high in zip(("V4", "joint"), line, larger, strict=True):
                     own = dict(zip(cores, limit, strict=True))
                     value = np.array([float(r[f"{s}_{norm}"]) for r in chosen])
                     counts.append(int((value > np.array([own[r["core"]] for r in chosen])).sum()))
+                    own = dict(zip(cores, high, strict=True))
+                    strict.append(int((value > np.array([own[r["core"]] for r in chosen])).sum()))
                     shared.append(int((value > limit.max()).sum()))
                 print(
                     f"   {delta} au: above the own reversed maximum V4 {counts[0]}, joint {counts[1]} "
                     f"of {len(chosen)}; "
+                    f"above the larger of both passes {strict[0]}, {strict[1]}; "
                     f"above the largest of all cores {shared[0]}, {shared[1]}"
                 )
     for delta in ("150", "250", "400"):

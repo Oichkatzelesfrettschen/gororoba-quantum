@@ -32,6 +32,13 @@ stays, and the joint fit's own counts fall by 11 to 13 percent. A time reversal 
 one of these, residual light or real sources carries the excess is open. The test was picked after the maxima were seen, so
 fresh cores have to confirm it.
 
+## Covariance measured with the bodies in the cube
+
+The covariance of an injected cube holds the injected bodies, and the threshold comes from the clean cube. A run with the clean
+covariance for both ([prediction](PREDICTION-clean-covariance.md), [tables](tables-clean-covariance/)) gives 202 200 203
+bodies in place of 200 199 198 (predicted -2 to +15 each, held); all V4 cells and all maxima are unchanged to the last digit, as the
+control asks. The figures above are therefore slightly low, not flattered: a body in the covariance costs its own score.
+
 ## Correction after the first run
 
 In the first run the joint fit kept the tracks that V4 dropped for too little coverage, and a missing null sample counted as
@@ -79,4 +86,6 @@ under G, which needs no star list.
     python joint_fit.py mask BINNED STAGE2 VSX_TSV GAIA_TSV mask-stars.tsv
     python joint_fit.py run BINNED STAGE2 mask-stars.tsv tables 0,1 0,4 1,3 1,6 2,0 2,5 3,3 4,2 4,6 5,1 6,4 7,6
     python joint_fit.py score tables
+    python clean_covariance.py run BINNED STAGE2 mask-stars.tsv tables-clean-covariance 0,1 0,4 1,3 1,6 2,0 2,5 3,3 4,2 4,6 5,1 6,4 7,6
+    python joint_fit.py score tables-clean-covariance
     python vet_maxima.py BINNED STAGE2 VSX_TSV GAIA_TSV tables maxima-vetted.tsv

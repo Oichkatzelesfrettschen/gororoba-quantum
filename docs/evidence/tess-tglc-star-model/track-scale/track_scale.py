@@ -194,6 +194,11 @@ def separate(tables):
         )
 
 
+def rescaled(values, lengths, fit):
+    """Scores in units of the spread that the curve gives for the length of their track."""
+    return values / np.polyval(fit, lengths)
+
+
 def apply(binned, stage2, tables, peaks):
     import blind_search_ccd as ccd
     from scipy.stats import spearmanr
@@ -208,7 +213,7 @@ def apply(binned, stage2, tables, peaks):
     rows = {m: read_peaks(Path(peaks) / f"peaks-shells-{m}.tsv.gz") for m in ("reverse", "grid7")}
     for mode, chosen in rows.items():
         present[mode] = np.array([float(r["value"]) for r in chosen])
-        scaled[mode] = present[mode] / np.polyval(fit, track_lengths(chosen, mode == "reverse", binned, stage2))
+        scaled[mode] = rescaled(present[mode], track_lengths(chosen, mode == "reverse", binned, stage2), fit)
     shell = np.array([int(r["shell"]) for r in rows["reverse"]])
     record = json.loads((Path(binned) / "bins.json").read_text())
     ccd.set_ccd(3)
