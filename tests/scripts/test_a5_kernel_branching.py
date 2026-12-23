@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 from flint import fmpq_poly
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +40,10 @@ def test_validate_rejects_mutated_records() -> None:
         ("census_a6", "tally", "0"),
         ("census_a5", "with_16", "0"),
         ("unit_bond", "3", "2"),
+        ("census_a7", "with_64", "0"),
+        ("census_a7", "tally", "8"),
+        ("census_a7_wide", "tally", "28"),
+        ("spectra_a5_higher", "summary", "kernel 12"),
     ]
     for outer, inner, key in mutations:
         mutant = copy.deepcopy(retained)
@@ -81,3 +86,59 @@ def test_census_chunk_with_the_last_second_index() -> None:
     chunk = record.census5_item(29)
     expect(chunk["without"], {0: 8})
     expect(chunk["with16"], {})
+
+
+def test_doubling_rule_matches_cd_sign_and_its_mutants_differ() -> None:
+    true_signs = np.array([[record.cd_core.cd_sign(32, p, q) for q in range(32)] for p in range(32)], dtype=np.int8)
+    expect(bool(np.array_equal(record.doubling_table(5), true_signs)), True)
+    expect(bool(np.array_equal(record.doubling_table(5, conjugate=False), true_signs)), False)
+    expect(
+        record.basis_identities(true_signs),
+        {
+            "unit_skew": True,
+            "conjugation_reverses": True,
+            "doubling_unit_anticommutes": True,
+        },
+    )
+    flipped = true_signs.copy()
+    flipped[5, 9] *= -1
+    expect(all(record.basis_identities(flipped).values()), False)
+
+
+def test_a7_scan_chunk_keeps_the_doubling_unit_points_at_nullity_zero() -> None:
+    chunk = record.census7_item(3)
+    expect(chunk["with64"], {0: 8})
+    expect(sum(chunk["tally"].values()), 63 * 8)
+    expect(all(k % 4 == 0 for k in chunk["tally"]), True)
+
+
+def test_validate_rejects_sum_preserving_and_relabeled_records() -> None:
+    retained = json.loads((ROOT / "docs/evidence/a5-kernel-branching/result.json").read_text(encoding="utf-8"))
+    retained["sources"] = record.sources()
+    moves = [
+        ("census_a7", "8", "16", "the A_7 tally of the README"),
+        ("census_a7_wide", "28", "56", "the wide A_7 tally of the README"),
+    ]
+    for outer, up, down, message in moves:
+        mutant = copy.deepcopy(retained)
+        mutant[outer]["tally"][up] += 1
+        mutant[outer]["tally"][down] -= 1
+        with pytest.raises(RuntimeError, match=message):
+            record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    old = "first of nullity 8: +1e1 +1e2 +1e25 +1e81"
+    mutant["spectra_a7"]["first of nullity 8: +1e1 +1e2 +1e25 +1e80"] = mutant["spectra_a7"].pop(old)
+    with pytest.raises(RuntimeError, match="the first points of the README"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    row = mutant["spectra_a7"][old]
+    row["kernel"] = 16
+    for kind in ("w1", "w2"):
+        row[kind]["degree"] = 4
+    with pytest.raises(RuntimeError, match="nullity 8 at its first point"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    mutant["spectra_a5_family"]["summary"]["kernel 8"] -= 1
+    mutant["spectra_a5_family"]["summary"]["kernel 12"] = 1
+    with pytest.raises(RuntimeError, match="every family point has nullity 8"):
+        record.validate(mutant)

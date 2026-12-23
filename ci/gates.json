@@ -6075,7 +6075,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_branching.py --check docs/evidence/a5-kernel-branching/result.json",
       "name": "core-a5-kernel-branching",
-      "seconds": 110.0,
+      "seconds": 140.0,
       "workers": "all",
       "replays": [
         "docs/evidence/a5-kernel-branching/result.json"
