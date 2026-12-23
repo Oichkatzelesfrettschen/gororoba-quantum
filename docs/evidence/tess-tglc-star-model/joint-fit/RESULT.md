@@ -32,10 +32,10 @@ stays, and the joint fit's own counts fall by 11 to 13 percent. The scoring trea
 track s on the images scores s'Gu / sqrt(s'Gs), and the reversed track on the reversed images with the reversed G gives the same number. The
 two banks have the same number of tracks and norms that agree within 1 percent at the 10th, 50th and 90th percentile on all
 twelve cores, and no track in common ([compare_banks.py](compare_banks.py), [banks.tsv](banks.tsv)): read along the time of the data, the
-forward tracks move 30 to 32 pixels toward lower columns and the reversed ones as far toward higher columns. So the excess lies in the data and depends on the direction of motion.
-Two hypotheses are open: light that moves with the parallax, from real bodies or scattered light, and the slow drift of the star images
-over the sector. The cheapest test compares the track of each forward maximum with the measured drift of unsaturated stars near it. The test was picked after the maxima were seen, so
-fresh cores have to confirm it.
+forward tracks move 30 to 32 pixels toward lower columns and the reversed ones as far toward higher columns. So the excess is either chance (the comparison was picked after the maxima were
+seen, and fresh cores have to confirm it) or a property of the data that depends on the direction of motion. Two hypotheses are open for the
+second case: light that moves with the parallax, from real bodies or scattered light, and the slow drift of the star images
+over the sector. The cheapest test compares the track of each forward maximum with the measured drift of unsaturated stars near it.
 
 ## Covariance measured with the bodies in the cube
 
@@ -82,10 +82,10 @@ under G, which needs no star list.
 - One field and one CCD; fluxes were chosen so that V4 recovers about half of the bodies at 150 and 250 au.
 - 200 of 288 is a count against one reversed maximum per core, not a false-alarm rate, and that maximum is too low (above).
 - The forward maxima of the clean cube exceed the reversed ones on ten of twelve cores. None is claimed as a body.
-
 - The norm sums G over the whole-pixel track, as the stack does. It leaves out two small effects: the score clips each bin
   at 4 times the noise while the covariance comes from the unclipped images, and G drops the time patterns whose variance is
-  below a thousandth of the median. The null mean and scale measured on the same core absorb both.
+  below a thousandth of the median. The null mean and scale measured on the same core correct both on
+  average.
 
 ## Replay
 
@@ -94,4 +94,5 @@ under G, which needs no star list.
     python joint_fit.py score tables
     python clean_covariance.py run BINNED STAGE2 mask-stars.tsv tables-clean-covariance 0,1 0,4 1,3 1,6 2,0 2,5 3,3 4,2 4,6 5,1 6,4 7,6
     python joint_fit.py score tables-clean-covariance
+    python compare_banks.py BINNED STAGE2 banks.tsv 0,1 0,4 1,3 1,6 2,0 2,5 3,3 4,2 4,6 5,1 6,4 7,6
     python vet_maxima.py BINNED STAGE2 VSX_TSV GAIA_TSV tables maxima-vetted.tsv
