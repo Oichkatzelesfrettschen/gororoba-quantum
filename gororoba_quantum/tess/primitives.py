@@ -81,6 +81,7 @@ def temporal_exclusion_slice(
     t_max_days: float = 3.0,
     exclusion_radius_px: float = 3.0,
     dtype: np.dtype | type | None = None,
+    blank_unplaced: bool = False,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Extract the 11x11 target frame patch and exclusion-blanked temporal-window samples around `index`.
 
@@ -89,7 +90,8 @@ def temporal_exclusion_slice(
     `exclusion_radius_px` (inclusive, compared as a square) of `path` set to `NaN`, and `left_mask` marks
     window frames strictly earlier than `times[index]`. Both patches keep the cube's dtype unless `dtype`
     names one, so float32 cubes reduce in float32. The window bounds and radius pass through unchecked: an
-    empty window is the caller's "no background" case.
+    empty window is the caller's "no background" case. With `blank_unplaced`, a frame whose path position is not
+    finite is blanked whole, since no pixel of it can be shown to lie outside the exclusion disk.
     """
     dtimes = times - times[index]
     use = (np.abs(dtimes) >= t_min_days) & (np.abs(dtimes) <= t_max_days)
@@ -105,6 +107,8 @@ def temporal_exclusion_slice(
             (_APERTURE_XX + c0 - positions[:, 0, None, None]) ** 2
             + (_APERTURE_YY + r0 - positions[:, 1, None, None]) ** 2
         ) <= r2
+        if blank_unplaced:
+            blank |= ~np.isfinite(positions).all(axis=1)[:, None, None]
         around[blank] = np.nan
 
     data = np.asarray(cube[index, r0:r1, c0:c1], dtype=dtype)

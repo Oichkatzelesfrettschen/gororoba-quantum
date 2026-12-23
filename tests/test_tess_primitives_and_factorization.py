@@ -120,6 +120,13 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
             if result is not None:
                 self.assertEqual((float(np.nansum(result[0])), float(np.nansum(result[1]))), expected, kwargs)
 
+        # A frame whose track position is not finite contributes no background sample, as before the refactor.
+        unplaced = path.copy()
+        unplaced[:] = np.nan
+        empty_patch, empty_noise = calibration.background(cube, times, unplaced, 11, 7, 7)
+        self.assertTrue(bool(np.isnan(empty_patch).all()))
+        self.assertTrue(bool(np.isnan(empty_noise).all()))
+
         grid = np.ones((23, 23), dtype=np.float32)
         self.assertEqual(primitives.sample_epsf_patch(grid, 7.0, 7.0, 7, 7).dtype, np.float32)
 

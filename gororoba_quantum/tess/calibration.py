@@ -40,7 +40,9 @@ def background(cube, times, track, index, x, y):
         raise ValueError("aperture outside cube")
     # An integer cube needs a floating window to hold the exclusion NaNs.
     window_dtype = None if np.issubdtype(cube.dtype, np.floating) else np.float64
-    image, around, left = temporal_exclusion_slice(cube, times, index, track, x, y, dtype=window_dtype)
+    image, around, left = temporal_exclusion_slice(
+        cube, times, index, track, x, y, dtype=window_dtype, blank_unplaced=True
+    )
     good = np.isfinite(around)
     valid = (good[left].sum(0) >= 3) & (good[~left].sum(0) >= 3) & np.isfinite(image)
     patch = np.full((APERTURE_SIZE, APERTURE_SIZE), np.nan)
