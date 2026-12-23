@@ -138,6 +138,9 @@ TWIRLING_MIN_SHOTS_PER_RANDOMIZATION = 64
 # adjacent, the pair its swap member exchanges (docs/design/pathion-kernel-map-orientation-merged.md).
 TILE_TEMPLATES: dict[str, tuple[tuple[int, int], ...]] = {
     "pathion_kernel_map_orientation_merged": ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5)),
+    # grover4_depth: the star of a degree-three qubit, wire 0 at its center, where the multi-controlled Z routes
+    # without the swaps a four-qubit line needs.
+    "grover4_depth": ((0, 1), (0, 2), (0, 3)),
 }
 OPT_LEVEL = 3
 SEED_TRANSPILER = 20261010
@@ -247,6 +250,7 @@ EXPERIMENT_SOURCE_MANIFEST = (
     "gram_echo.py",
     "selector_response.py",
     "selector_analysis.py",
+    "grover4_depth.py",
     "gram_decoder.py",
     "pathion_kernel_map.py",
     "pathion_kernel_map_orientation.py",
@@ -4282,6 +4286,13 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
                     or args.reserve_seconds != (69 if campaigns[0] == selector_response.FAMILIES[0] else 30)
                 ):
                     raise LiveRunError("Selector response requires a single pinned unsuppressed block")
+            if "grover4_depth" in campaigns:
+                import grover4_depth
+
+                if len(campaigns) != 1 or not grover4_depth.exposure_holds(args):
+                    raise LiveRunError(
+                        "The Grover depth law runs alone on ibm_kingston, unsuppressed, at its fixed exposure"
+                    )
             if any(c in campaigns for c in ("pathion_gram_context", "pathion_gram_echo")):
                 import gram_context
 
@@ -4425,6 +4436,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
             "pathion_gram_echo",
             "selector_response_a",
             "selector_response_b",
+            "grover4_depth",
         )
         for choice in choices
     ):
