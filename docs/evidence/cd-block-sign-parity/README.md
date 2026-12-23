@@ -37,6 +37,10 @@ Proof. Take one i and sum its three terms over a in o + H, b in c + H.
      b with b_i = 1 and b|i != 0. The number of b with b_i = 1 is even. So m is odd only when some b has b|i = 0; then 0 lies in
      (c + H)|i, which gives M = N, and N + M is even. In every case the sum is even. QED
 
+Lean: `lean/GororobaMath/CayleyDickson/SignParity.lean` of gororoba-math at `ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5` (SHA-256
+`4a83d2daca6dd6203df33ebc644ba1d43572c21b6da8ece9d03bc848c6eedb6b`) proves the closed form, `boolInd_negSign_eq_sum`, and the law for every
+subgroup with at least four elements, `prod_sign_flat` and `prod_block_eq_one`.
+
 Coefficients +-1 leave the law unchanged: the coefficient of each of the 2^k terms enters 2^k entries of a block.
 
 Both hypotheses are used. For k = 1 the functional can take the value 1 once, and 2 x 2 blocks of both parities occur. For two
