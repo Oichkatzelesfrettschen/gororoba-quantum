@@ -19748,6 +19748,248 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-predecessor-rule-verdicts",
+      "statement": "Two qpu:ascella jobs of 2026-10-29 read the associator contrast 1.6127 (se 0.0079) and 1.5859 (se 0.0030) with quaternion controls 0.0001 and 0.0100 under the rule in their submitted case files. The predecessor carryover tests at margin 0.02 are inconclusive in the first job and equivalent in the repeat. Both retained reports replay without a difference.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One chip. The submission digest covers the case file that states the rule; the analyzer's commit of the joint fit is later than the first submission. Two-photon interference of an encoded operator.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
+          "sha256": "668855eb03b090ecec3710e2678ddab47fb884fa5245950805619740031117af"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/submission.json",
+          "sha256": "f78c17e166a9e77e92be789935591d1c60eb469c89cdfa17e991f040133d1a14"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/results.json",
+          "sha256": "9c50de88a95faa55eb627f98a0cca465d4bb074b3c3758f13b5235f4011f7b8c"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/cases.json",
+          "sha256": "e1df5e0fc0a772e483dcbe3bbdf1933482bdbb825dee6b95277008c483d93bfe"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/submission.json",
+          "sha256": "86c7aa33b87b1dd97cdb273651755e0b4e5829d90f66897d03987189aeab4316"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/results.json",
+          "sha256": "493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/analysis_report.json",
+          "sha256": "8eb1b3d7e355dedc939f8c3dd8e7b2f779497b3d76525aaf022f0b6ade5280a4"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/analysis_report.json",
+          "sha256": "617d495ef7c59c35ded94ab6ed46e052170767e64adddd265e5a9cccfaadf0ad"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-predecessor-first",
+        "qd-ascella-associator-predecessor-repeat"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-predecessor-jobs-differ",
+      "statement": "The first and repeat predecessor jobs do not sample one distribution: per-setting homogeneity chi-square sums to 577.8 on 155 degrees of freedom over 32 settings, and the target sentinel fractions rise from the first job to the repeat.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration, sample budget and served mesh are confounded.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
+          "sha256": "668855eb03b090ecec3710e2678ddab47fb884fa5245950805619740031117af"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/submission.json",
+          "sha256": "f78c17e166a9e77e92be789935591d1c60eb469c89cdfa17e991f040133d1a14"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/results.json",
+          "sha256": "9c50de88a95faa55eb627f98a0cca465d4bb074b3c3758f13b5235f4011f7b8c"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/cases.json",
+          "sha256": "e1df5e0fc0a772e483dcbe3bbdf1933482bdbb825dee6b95277008c483d93bfe"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/submission.json",
+          "sha256": "86c7aa33b87b1dd97cdb273651755e0b4e5829d90f66897d03987189aeab4316"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/results.json",
+          "sha256": "493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-predecessor-first",
+        "qd-ascella-associator-predecessor-repeat"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-character-qpu-contrast",
+      "statement": "qpu:ascella job e2bf833e (2026-10-29, 16 settings) reads a mean associator character contrast of 1.99732 (counting error 0.00038) against the Clifford control and 1.99746 against the diagonal null.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "The analyzer's threshold of 1.5 enters the repository after the submission; the case file registers definitions and the ideal value 2.0 only. One job, one photon, encoded operators.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/cases.json",
+          "sha256": "0c8d443f2388b39147c0cd104348080d8998fc1ddfbd6698a638e89aae741391"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/submission.json",
+          "sha256": "5751a6ae1886567dae9b41e2bf49e8a9a125bc34a89782820a9240190b6f390e"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/results.json",
+          "sha256": "80b4709a777908b62f9eca572b23d38afe9ffecbb14a05ab1e0d66c85a398732"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/analysis_report.json",
+          "sha256": "1d751b0c4f5296d63b05dc580842ab64277528421cb0d873ae3451081728edd5"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-character-qpu"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-character-simulator-ideal",
+      "statement": "sim:ascella job 2baa16a9 returns the registered ideal value of the character observable, contrast 2.0 against control and diagonal null, in all 16 settings of the hardware request.",
+      "domain": "hardware",
+      "evidence_class": "preregistered emulator control",
+      "status": "established",
+      "boundary": "The provider's simulator; no hardware behavior.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/sim-00/cases.json",
+          "sha256": "0c8d443f2388b39147c0cd104348080d8998fc1ddfbd6698a638e89aae741391"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/sim-00/submission.json",
+          "sha256": "65d5206bcd245cb9a7158ed0d17aba73f777aaf5de0e0a0dd9bfec400602dfe1"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/sim-00/results.json",
+          "sha256": "0f7e0da8cf5ca6c72338af1b145b33f4a68d1de669b987701facc6d4c4abc792"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-character-simulator"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-signed-coherence-sim-replay-meshes",
+      "statement": "The sim:ascella replay of signed-coherence job-02 requests the same 64 unitaries as the QPU job and is served unitaries within 2.447e-7 of the QPU's, with no byte-equal circuit string.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Compares compiled circuits, not device response. The simulator counts are not analyzed for the response z.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/cases.json",
+          "sha256": "1dd8ea5fda47cd135d7aae7a90206e3f62e14f12e50c72941865143788d6f99d"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/submission.json",
+          "sha256": "c51a4ccc57749c1b2a14ab0b434daa24ed23c2e845188ca10527d3a4596e46eb"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/results.json",
+          "sha256": "bba750db893309afe5e1c1d83973d23571b586e4101258e6873749a07925346d"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02/results.json",
+          "sha256": "3343f9d9acf679c8a0f7c6bab77c54693a98a1ac06eebe525c0bcc177887add2"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-sim-ascella-signed-coherence-job-02-sim-replay"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
