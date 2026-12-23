@@ -103,6 +103,8 @@ UNIT_PAIR_POINTS = {
     "a6_unit_norm": 465,
 }
 """Points per box; the K11 box carries e_c with coefficient +1, since e_c -> -e_c preserves the nullity."""
+UNIT_NORM_TALLY = {0: 15, 4: 126, 12: 84, 20: 84, 28: 156}
+"""K17 (c): the nullities of (e_a, e_s) in A_6, a < 16 and 0 < s < 32."""
 REPEATED_ROOT: dict[str, Operand] = {
     "scalar": ((1, 1), (10, 1), (23, 1), (24, 1)),
     "zero": ((1, 1), (12, -1), (24, 1), (43, 1)),
@@ -421,6 +423,13 @@ def unit_pair_boxes() -> dict[str, list[tuple[int, tuple[Operand, ...], tuple[in
     }
 
 
+def scalar_anticommutators(forms: list[fmpq_mat], k: int) -> bool:
+    """Whether A B + B A is a scalar matrix for every A and B of forms, A = B included."""
+    identity = fmpq_mat(k, k, [int(i == t) for i in range(k) for t in range(k)])
+    products = (a * b + b * a for a, b in itertools.combinations_with_replacement(forms, 2))
+    return all(product == product[0, 0] * identity for product in products)
+
+
 def repeated_root_item(item: tuple[int, Operand]) -> dict[str, Any]:
     """K18: whether every C_u, u outside {0, h}, vanishes and whether every C_u C_v + C_v C_u is a scalar matrix.
 
@@ -432,16 +441,12 @@ def repeated_root_item(item: tuple[int, Operand]) -> dict[str, Any]:
     k = frame.ncols()
     forms = [compression(frame, left_matrix(n, ((u, 1),))) for u in range(1, 1 << n) if u != 1 << (n - 1)]
     identity = fmpq_mat(k, k, [int(i == t) for i in range(k) for t in range(k)])
-    scalar = True
-    for a, b in itertools.combinations_with_replacement(forms, 2):
-        product = a * b + b * a
-        scalar = scalar and product == product[0, 0] * identity
     unit = compression(frame, left_matrix(n, ((1 << (n - 1), 1),)))
     carried = unit * unit == -identity and all(unit * c + c * unit == fmpq_mat(k, k) for c in forms)
     return {
         "kernel": k,
         "zero": all(c == fmpq_mat(k, k) for c in forms),
-        "anticommutators_scalar": scalar,
+        "anticommutators_scalar": scalar_anticommutators(forms, k),
         "doubling_unit": carried,
     }
 
@@ -873,13 +878,15 @@ def validate(result: dict[str, Any]) -> None:
     require(any(k != "0" for k in pairs["a8_kernels"]["tally"]), "K19: the A_8 box reaches a kernel")
     halved = {k: v // 2 for k, v in A7_TALLY.items()}
     require(pairs["a7_k11_box"]["tally"] == {str(k): v for k, v in halved.items()}, "K16: half the K11 tally")
-    require(any(int(k) % 8 == 4 for k in pairs["a6_unit_norm"]["tally"]), "K17 (c): |p| = 1 reaches 4 modulo 8")
+    unit_norm = {str(k): v for k, v in UNIT_NORM_TALLY.items()}
+    require(pairs["a6_unit_norm"]["tally"] == unit_norm, "K17 (c): |p| = 1 reaches 4 modulo 8")
     require(pairs["a6_unit_norm"]["departures"] == 450, "K17 (c): all but the 15 points with s = a depart")
     repeated = result["repeated_root"]
     rows = {"kernel": 8, "anticommutators_scalar": True, "doubling_unit": True}
     require(repeated["scalar"] == rows | {"zero": False}, "K18 (a)")
     require(repeated["zero"] == rows | {"zero": True}, "K18 (b)")
-    require(not repeated["control"]["anticommutators_scalar"], "K18 (c): e1+e10 fails the scalar test")
+    control = {"kernel": 16, "zero": False, "anticommutators_scalar": False, "doubling_unit": True}
+    require(repeated["control"] == control, "K18 (c): e1+e10 fails the scalar test")
     require(result["sources"] == sources(), "source digests")
 
 
@@ -956,8 +963,12 @@ def self_test() -> None:
     for s in (2, 16, 17):
         case = unit_pair_item((4, (((1, 1), (10, 2)),), (s,)))
         require(case == {"tally": {8: 1}, "departures": 0}, f"K17: nullity 8 and its value at q = e_{s}")
+    case = unit_pair_item((5, (((1, 1), (2, 1), (25, 1)),), (17,)))
+    require(case == {"tally": {8: 1}, "departures": 0}, "K16: nullity 8 and its value at |p|^2 = 3")
     scalar, control = (repeated_root_item((6, REPEATED_ROOT[name])) for name in ("scalar", "control"))
-    require(scalar["anticommutators_scalar"] and not scalar["zero"], "K18: scalar anticommutators of nonzero forms")
+    row = {"kernel": 8, "zero": False, "anticommutators_scalar": True, "doubling_unit": True}
+    require(scalar == row, "K18: scalar anticommutators of nonzero forms")
+    require(not scalar_anticommutators([fmpq_mat(2, 2, [1, 0, 0, 2])], 2), "K18 control: a square that is not scalar")
     require(not control["anticommutators_scalar"] and control["doubling_unit"], "K18 control: e_1 + e_10")
     require(census7_item(3)["with64"] == {0: 8}, "the eight points e_1 +- e_2 +- e_3 +- e_64 have nullity 0")
     require(nullity(7, NAMED["e1+e10"]) == 32, "e_1 + e_10 doubles twice into A_7")

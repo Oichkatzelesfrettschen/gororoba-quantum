@@ -151,6 +151,7 @@ def test_unit_pair_nullity_matches_its_value_and_unit_norm_breaks_it() -> None:
         expect(record.unit_pair_item((4, (p,), (s,))), {"tally": {8: 1}, "departures": 0})
         expect(record.unit_pair_value(4, p, s), 8)
     expect(record.unit_pair_item((4, (p,), (4, 18, 20))), {"tally": {0: 3}, "departures": 0})
+    expect(record.unit_pair_item((5, (((1, 1), (2, 1), (25, 1)),), (17,))), {"tally": {8: 1}, "departures": 0})
 
 
 def test_unit_norm_keeps_the_value_only_where_p_meets_q() -> None:
@@ -189,4 +190,14 @@ def test_validate_rejects_changed_unit_pair_and_repeated_root_rows() -> None:
     mutant = copy.deepcopy(retained)
     mutant["unit_pair_nullity"]["a6_unit_norm"]["departures"] = 449
     with pytest.raises(RuntimeError, match="all but the 15 points"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    tally = mutant["unit_pair_nullity"]["a6_unit_norm"]["tally"]
+    tally["28"] -= 1
+    tally["32"] = 1
+    with pytest.raises(RuntimeError, match="reaches 4 modulo 8"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    mutant["repeated_root"]["control"]["doubling_unit"] = False
+    with pytest.raises(RuntimeError, match=r"K18 \(c\)"):
         record.validate(mutant)

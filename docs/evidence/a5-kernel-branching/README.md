@@ -182,8 +182,8 @@ coordinates vanish.
    pure u and every z orthogonal to 1 and u. For q = e_r the two halves have dimensions divisible by 4 that differ by at most 3; for q = e_(h + r) the
    half has even dimension within 1 of a multiple of 4; for q = e_h the two kernels coincide. The condition on |p| is what
    removes the last linear condition in each count. In the K11 box p = e_1 +- e_2 +- e_b lies in A_5 with |p|^2 = 3, so
-   every nullity there is divisible by 8, for either sign of e_c: the proof uses q only through L_q^2 = R_q^2 = -1, which
-   -q shares, and each value is unchanged under q -> -q. In the K14 box b >= 32 puts p outside A_5, and nullity 28
+   every nullity there is divisible by 8, for either sign of e_c: the nullity is read from S^2, and S changes
+   sign with q. In the K14 box b >= 32 puts p outside A_5, and nullity 28
    occurs. The value agrees with the exact nullity at all 7,308 points of the K11 box with c > 64 and e_c of coefficient +1, at the 6,510
    points p = e_a + 2 e_b of A_6, at 2,540 points of A_8 that all have nullity 0, and at 762 points of A_8 of which 448
    have nullities 8 to 80. The condition is needed: at |p| = 1, over p = e_a in A_4 and every unit q = e_s of A_5, 126 points of A_6 have
