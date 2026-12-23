@@ -283,6 +283,42 @@ Fails:
 - Sums over all basis units as zero divisors, products of distinct basis units that vanish, zero divisors that first
   appear above dimension 16, and scalar multiples of an algebra ("fractal embeddings") that reduce its zero divisors. [T]
 
+### Pass-2 algebraic audit of the remaining 911 screened-only claims
+
+Filtering the 911 previously unexamined screened rows by algebra, lattice, modular, p-adic, Kac-Moody, and exceptional-group
+vocabulary yielded 357 rows (27 high-target quantitative or structural assertions; raw row text and metadata stay with
+the private export). Exact checks in `scripts/chatgpt_archive_checks.py` settle the checkable algebraic classes [E]:
+
+Survives:
+- The regular A_2 = su(3) root split of E_8 (`e8_to_e6_su3_branching`): 72 orthogonal roots (E_6, dim 78), 6 roots of
+  A_2 (su(3), dim 8), and six 27-element weight orbits (162 mixed roots, (27, 3) + (27-bar, 3-bar)), giving
+  248 = 78 + 8 + 81 + 81. [E]
+- Hensel lifting of simple roots mod p^n in Z_p[x] (standard Hensel's lemma; implemented in `gororoba-open`
+  `crates/gororoba_algebra/src/construction/padic.rs`). [P][R]
+- Scalar scaling of j^fractal(tau) = sum_{n>=1} j(tau)/n^beta = zeta(beta) j(tau) for beta > 1 preserves SL(2, Z)
+  invariance only because the sum pulls out as a constant scalar zeta(beta). [T]
+
+Fails:
+- Finite dimension dim(E_11) = 133,496 (`e11_infinite_dimensional`): the 11 x 11 very-extended Kac-Moody Cartan matrix
+  A(E_11) has subdeterminants det(E_8) = 1, det(E_9) = 0, det(E_10) = -1, and det(E_11) = -2 < 0, and the strictly
+  positive vector alpha = (1, 1, 2, 4, 6, 8, 10, 12, 8, 4, 6) satisfies alpha^T A(E_11) alpha = -2 < 0, proving E_11 is
+  indefinite and infinite-dimensional. [E][T]
+- Discrete topology on Q_p and |x|_p = |x|^-p (`padic_topology_and_norm_refutations`): 3^k != 0 satisfies |3^k|_3 =
+  3^-k -> 0 (1/729 at k = 6), so 0 is not isolated in Q_3; and at p = 3, |3|_3 = 1/3 != 3^-3 = 1/27 and |2|_3 = 1 !=
+  2^-3 = 1/8. [E][T]
+- Modular numerical and transformation errors (`modular_fractal_and_j_2i`): zeta(2) = pi^2/6 = 1.644934..., not 1.63;
+  j(2i) = 66^3 = 287,496, not 744; (1/2) ln(196884) = 6.095125..., not 6.14; and scaling the argument
+  f^fractal(tau) = sum_{n>=1} j(tau/n)/n^beta breaks SL(2, Z) S-invariance at tau = 2i because j(tau/2) = j(i) = 1728
+  maps under S: tau -> -1/tau to j(i/4) = j(4i) > 10^10. [E]
+- 128D (a + b) * c table reporting 7,936 weight-1 and 128 weight-3 rows (`cd_128d_triple_hamming_control`): for any
+  distinct basis units e_a, e_b and any unit e_c in A_7, e_a e_c = +-e_(a xor c) and e_b e_c = +-e_(b xor c) occupy
+  distinct coordinates a xor c != b xor c, so (e_a + e_b) e_c has Hamming weight 2 identically across all 768 tested
+  products (0 of weight 1, 0 of weight 3). [E][T]
+
+Unsupported: self-contradictory 256D/512D/1024D/2048D synthetic point-cloud means and norms (e.g. mean reported as both
+-2.54 and -1.19, norm as both 56.67 and 50.48), Wasserstein-2 distances, and fixed spectral cumulants carrying no
+reproducible defining map.
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
@@ -369,10 +405,18 @@ Unsupported (no derivation, no held source, no checkable content):
   this themselves (arXiv 2112.09698, p. 7, the paragraph after Proposition 7, which shows a tolerance algebra
   associative exactly when power-associative); it is their result, not a repository one, and it bears on the
   intrinsic non-associativity recorded in [the math/9802116 note](../math-9802116.md). [P]
-- A question with low prior: whether the G2 found on the Iso core of the A_5 nullity-8 kernel bundle
-  ([verification](../../evidence/a5-kernel-bundles-nullity8/verification.md)) is the octonion derivation algebra that
-  Dray-Manogue-Wilson's e8(-24) contains as g2 + g2(2). Falsifier: that stabilizer is not conjugate to Der(O) under
-  the `cd_core` convention.
+- Resolved: the G_2 on the Iso core of the A_5 nullity-8 kernel bundle
+  ([verification](../../evidence/a5-kernel-bundles-nullity8/verification.md)) and Dray-Manogue-Wilson's g_2 + g_2(2)
+  subalgebra of e_8(-24) (arXiv 2401.10534, Tables II and III) (`g2_iso_core_dmw_conjugacy`) [E][T]. Precision
+  correction: on the Iso stratum, G_2 is the transitive compact core manifold (G_2 x T^2)/T' ~= G_2 lifted blockwise
+  from Der(O) of `cd_core`, while the point stabilizer T' meets G_2 trivially. Table II of arXiv 2401.10534v1 prints
+  two missing minus signs at i(i l) and j(j l) (making i(i l) = (i l)i = +l symmetric); correcting those two entries to
+  -l yields an alternative octonion algebra O_DMW isomorphic to `cd_core` via the diagonal reflection
+  P = diag(1, 1, 1, -1, -1, 1, 1) in O(7). Exact rational linear algebra confirms P Der(O_DMW) P^T = Der(O_cd_core)
+  (dimension 14, negative-definite Killing signature (0, 14, 0)), whereas Der(O') from Table III has dimension 14 and
+  indefinite Killing signature (8, 6, 0) (split g_2(2), not conjugate over R to compact g_2). Thus the A_5 Iso core
+  action is O(7)-conjugate to the compact g_2 factor of Dray-Manogue-Wilson's e_8(-24) and distinct from its split
+  g_2(2) factor.
 
 Every paper cited above as read has a reading copy in the owner's documents repositories.
 
