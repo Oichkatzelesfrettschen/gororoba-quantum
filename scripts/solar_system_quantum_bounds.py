@@ -1156,6 +1156,9 @@ EXPECTED_CELL_COUNTS: dict[str, int] = {
     "unbounded:qsvt_survival_below_floor": 36,
 }
 
+# Cells at or above unit speedup in the two sensitivity rows that cross it, as the Verdict's table states.
+EXPECTED_UNIT_CROSSINGS: dict[str, int] = {"noiseless": 14, "combined_parallel_gates_free_qram": 2}
+
 EXPECTED_STATUS: dict[str, str] = {
     "C0": "no_computed_cell_reaches_unit_speedup",
     "P_Q1": "holds",
@@ -1225,11 +1228,11 @@ def validate(result: dict[str, Any]) -> None:
         require(
             sensitivity[name]["cells_at_or_above_unit_speedup"] == 0, f"sensitivity row crosses unit speedup: {name}"
         )
-    for name in ("noiseless", "combined_parallel_gates_free_qram"):
+    for name, crossings in EXPECTED_UNIT_CROSSINGS.items():
         require(
-            sensitivity[name]["cells_at_or_above_unit_speedup"] > 0
+            sensitivity[name]["cells_at_or_above_unit_speedup"] == crossings
             and sensitivity[name]["max_speedup_upper_bound"] >= 1.0,
-            f"sensitivity row no longer crosses unit speedup: {name}",
+            f"sensitivity row moved its unit-speedup crossings: {name}",
         )
 
     require(result["lagrange_series_check"]["observed_order"] >= 5.7, "Lagrange series is below fifth order")

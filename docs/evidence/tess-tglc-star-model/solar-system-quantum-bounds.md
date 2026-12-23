@@ -20,7 +20,7 @@ algorithm runs slower: an algorithm family, device or cost model outside the mat
 
 - 204 of the 270 cells are bounded. The largest bound is $\mathcal{S}_{\max} = 1.6786 \times 10^{-4}$ (`emerald`, Q4,
   R3) and the smallest is $1.32 \times 10^{-17}$.
-- 66 cells are unbounded and carry no speedup upper bound or quantum time lower bound: 30 photonic cells lack a deterministic entangler, and 36 QSVT cells have
+- 66 cells are unbounded, with null `speedup_upper_bound` and `t_quantum_lower_bound_s`: 30 photonic cells lack a deterministic entangler, and 36 QSVT cells have
   a coherent survival below $10^{-18}$. Holding survival at $10^{-18}$ gives each of those 36 an upper bound between
   $9.55 \times 10^{-32}$ and $7.02 \times 10^{-21}$.
 - 120 cells are marked executable and 150 are not: in those, $\lceil\log_2 M\rceil$ (25 to 48) exceeds the device
@@ -31,8 +31,10 @@ algorithm runs slower: an algorithm family, device or cost model outside the mat
   Q4 cells take each mesh setting as $\max(10\ \text{ms}, 1000\,t_{\text{shot}})$, an **assumed** thermo-optic
   reconfiguration time that no retained device record calibrates.
 - `validate()` pins the counts of this list (204, 120, 30 and 36), $\mathcal{S}_{\max}$ against the bounded cells, and
-  the crossover thresholds $D_{\text{2q}}^\star > 10^8$ and a coherent QRAM bandwidth above $10^{12}$ bit/s. The tables and per-row values of the later
-  sections transcribe the record, which `--check` reproduces; the prose restating them carries no check of its own.
+  the crossover thresholds $D_{\text{2q}}^\star > 10^8$ and a coherent QRAM bandwidth above $10^{12}$ bit/s, and the 14
+  and 2 crossing cells of the sensitivity table. Every other number of the note (the $\mathcal{S}_{\max}$ and
+  $\mathcal{S}_{\min}$ values, the sensitivity maxima, the calibration table, the crossover values and the tables of
+  section 4) transcribes the record, which `--check` reproduces; the prose restating them carries no check of its own.
 
 ### Sensitivity to the cost model
 
@@ -106,7 +108,11 @@ $$T_{\text{quantum}} \ge T_{\text{job}} + N_{\text{shots}}(M, \gamma_{\text{coh}
    ($\kappa_{\text{cond}} = 4.6318 \times 10^4$, [README.md](README.md)). Quantum singular-value transformation (QSVT)
    and HHL linear solvers incur $\Omega(\kappa_{\text{cond}})$ coherent block-encoding depth per shot plus
    $\Omega(n_{\text{cols}} / \epsilon^2)$ tomographic shots to extract all $532$ classical ePSF grid weights needed by
-   downstream pixel subtraction, whereas classical `DGELSY` solves each frame in $12\text{ ms}$.
+   downstream pixel subtraction, whereas classical `DGELSY` solves each frame in $12\text{ ms}$. The script charges
+   $32\,\kappa_{\text{cond}}$ two-qubit gates per shot (linear-$\kappa$ solver depth with an **assumed** 32-gate block
+   encoding) and $10^4$ shots per column (**assumed** $\epsilon = 0.01$). The registration wrote the depth as
+   $\kappa_{\text{cond}}^2$; the linear depth is the smaller, so each Q5 bound is the looser upper bound on the speedup
+   under the registered model, and the 36 cells below the survival floor are the count of the linear-depth model.
 6. **Post-detection data-processing indicator ($\eta_{\text{DPI}} = 0$)**: pre-detection quantum interferometry
    (Tsang 2011; Gottesman, Jennewein, and Croke 2012) achieves super-resolution only when stellar photons interfere
    coherently prior to projective focal-plane collapse. Archival TESS FITS images and Gaia transit centroids store
