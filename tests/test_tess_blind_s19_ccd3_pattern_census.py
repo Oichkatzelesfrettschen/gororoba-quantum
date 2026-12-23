@@ -18,6 +18,7 @@ import qrng_seeds  # noqa: E402
 
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json#6"
 PARITY_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json#15"
+IDLE_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json#6"
 
 
 def pytest_importorskip(name):
@@ -67,7 +68,7 @@ class ClassMomentsTest(unittest.TestCase):
 
     def test_a_sample_without_pairs_has_no_upper_bound(self):
         """Five singleton classes at weight 1,000 give no pair term; the bootstrap draws nothing and stays open."""
-        idle = np.random.default_rng(np.random.SeedSequence(entropy=[]))
+        idle = np.random.default_rng(qrng_seeds.resolve(IDLE_SEED, ROOT)[0])
         self.assertEqual(pc.bootstrap_k_w(np.arange(5), np.full(5, 1000.0), idle, 20), [1.0, 1.0, None])
         self.assertEqual(pc.bootstrap_terms(np.zeros(0), 5000.0, idle, 20), [1.0, 1.0, None])
 

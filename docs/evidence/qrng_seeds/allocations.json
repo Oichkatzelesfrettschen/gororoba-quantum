@@ -4111,6 +4111,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
    "index": 5,
    "reason": "wide pattern-class census: wide run bootstrap"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md",
+   "value": 29343,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json",
+   "index": 6,
+   "reason": "wide pattern-class census: pairless-interval test, whose bootstrap draws nothing"
   }
  ],
  "owned": [

@@ -1,18 +1,23 @@
 # Wide cross-sector family: sampled pattern-class census results
 
 Predictions: [PREDICTIONS-blind-s19-ccd3-wide-pattern-census.md](PREDICTIONS-blind-s19-ccd3-wide-pattern-census.md),
-committed before the calibration and before every wide run, with four amendments written before the runs they govern.
+committed before the calibration and before every wide run, with five amendments and corrections, each written before the
+run it governs.
 Script: [blind_s19_ccd3_pattern_census.py](blind_s19_ccd3_pattern_census.py). Retained outputs:
 [calibration](blind-s19-ccd3-wide-pattern-census-calibration.json), [slab 3 timing
-unit](blind-s19-ccd3-wide-pattern-census-unit.json) and [wide run](blind-s19-ccd3-wide-pattern-census-wide.json). All
-three ran on the workstation RTX 4090 Laptop GPU under a 2 GB host-memory scope.
+unit](blind-s19-ccd3-wide-pattern-census-unit.json), [device parity](blind-s19-ccd3-wide-pattern-census-device-parity.json)
+and [wide run](blind-s19-ccd3-wide-pattern-census-wide.json). All four ran on the workstation RTX 4090 Laptop GPU under a
+2 GB host-memory scope. [blind-s19-ccd3-wide-sizing.json](blind-s19-ccd3-wide-sizing.json) is the wide record's sizing
+output (cube volume over |det G| times a Halton admitted fraction, 400,000 points a slab); the scratch step that wrote it is
+not retained.
 
 ## Verdict
 
 The wide record's stop condition holds: no mix of one correlation image per shift-normalized pattern and per-member
 gathers brings the wide score inside 7 days on two GPUs, so the wide record returns to the owner before any score. A
 scorer of another decomposition (per-bin partial sums, say, which the narrow census left unmeasured) lies outside this
-bound.
+bound. The verdict covers slabs 1 to 5, the slabs the census sampled and the slabs the current scorer builds (its NaN
+prefilter model drops slab 6 as well).
 
 - The members tested in both later sectors number 8.86e10 (sector 59 strips) and 8.86e10
   (sector 73 strips). The record's 3.3e10 came from sizing.json, so the gather route costs 1.51e8 s
@@ -40,7 +45,7 @@ indices 0 and 1. Every check the record names passes:
 
 A same-seed rerun with the moments on the device ([device parity](blind-s19-ccd3-wide-pattern-census-device-parity.json))
 reproduces the sampled K_w of both strips: 3.6211934619712065 against 3.6211934619712074 for 59-1-4, and
-5.335050725567765 against 5.335050725567766 for 73-1-3. The exact pass took 1,898 s.
+5.335050725567765 against 5.335050725567766 for 73-1-3. The calibration run, exact pass included, took 1,904 s.
 
 ## Wide run
 
@@ -84,21 +89,53 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
 - Gain bound (prediction R < 2 for strip images, R < 3 for neighborhood images). The strip prediction holds (at most
   1.14). The neighborhood prediction misses (up to 7.9).
 - Decision (against condition: a strip whose upper K_w reaches 4,300, or 780 with neighborhood images). Not met; the
-  largest upper end is 121.6. The stop condition holds as predicted.
+  largest upper end is 121.6, 6.4 times under the pre-registered 780. The stop condition holds as predicted.
+  The 780 line rests on the record's member count; at the census count the line is 2,063, 17 times the largest upper end.
 
 ## Open items
 
 - Family size. The census estimates 8.9e10 members tested in both sectors and 2.05e11 in either, against sizing.json's
-  3.34e10 and 1.03e11. The census estimator reproduced the narrow family's size within 0.15 percent, so the sizing
-  figures (cells in the cube times a Halton admitted fraction; the wide record's sizing output, not retained in the repository) are the likelier error. A check that would settle it:
-  sizing.py's estimate for the narrow family against its 79,629,356 members.
+  3.34e10 and 1.03e11. On the narrow family the two agree (sizing 79.61 M, census 79.51 M, family 79,629,356). Per wide
+  slab the census count of sector 19 admitted lattice points (admitted draws over the rate) departs from sizing's
+  members_est by a factor that varies from slab to slab:
+
+  | Slab | Census | sizing.json | Ratio |
+  |---|---|---|---|
+  | 1 | 5.35e+10 | 1.78e+10 | 3.01 |
+  | 2 | 1.14e+11 | 4.14e+10 | 2.75 |
+  | 3 | 7.81e+10 | 2.26e+10 | 3.45 |
+  | 4 | 2.64e+10 | 1.25e+10 | 2.11 |
+  | 5 | 3.76e+9 | 3.62e+9 | 1.04 |
+
+  hypothesis: the wide lattice is coarse along two axes (generator steps of 1.59 and 2.00 in slab 3, in a cube of width
+  2), so neither cube volume over |det G| nor a continuum admitted fraction counts its points; the census samples the
+  lattice points themselves. The check that separates the two: count the slab 3 lattice points along those axes and
+  their admitted fraction against the continuum fraction.
 - Slab 6 (55 to 80 au) went unsampled, not empty. The affine prefilter model of blind_s19_ccd3_cross_score.py is NaN
   there: the slab center has no feasible radial velocity, and only 46,125 of 100,000 Halton points of the slab have finite
   parameters. So every prefilter comparison fails. A Halton check (exploratory, output not retained) admits 961 of 100,000 points in slab 6. enumerate_slab
-  and family_cmd use the same model, so a wide family build would drop slab 6 without a message; sizing.json gives slab 6
-  no member tested in both sectors. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
+  and family_cmd use the same model, so a wide family build would drop slab 6 without a message; sizing.json's Halton points
+  of slab 6 reach no sector 73 strip (0 of 3,822 admitted). If the slab held 3 / 3,822 of its 5.4e9 estimated admitted
+  points in both sectors (the 95 percent rule-of-three bound), all in one class, the both-sector K_w of 73-1-4 would read
+  at most about 460, under the 2,063 the neighborhood bound needs; that bound rests on the continuum sizing, which the
+  family-size item questions. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
   of reading it as empty; the retained wide output predates that refusal. The scorer's own fix is a model taken about a
   feasible point and the same refusal in enumerate_slab.
+
+## Replay
+
+Each output names its seeds; the commit and arguments that produced it follow. S is the wide record's scratch root (the
+strip cubes and score/ beside them), and every run adds `--seed` and `--boot-seed` as the Seeds table gives them.
+
+| Output | Commit | Arguments |
+|---|---|---|
+| calibration | 2df6fb22a | `S S/score/size-narrow OUT --space narrow --rate 2e-3 --family` the narrow family build |
+| device parity | f5512173c | the calibration's arguments and `--on-device` |
+| slab 3 unit | 2ee0d3bb1 | `S S/score/size-wide OUT --space wide --rate 2e-5 --slabs 3 --on-device` |
+| wide | 5226cd422 | `S S/score/size-wide OUT --space wide --rate 2e-5 --slab-rate 1=1e-5 --slabs 1,2,3,4,5,6 --on-device` |
+
+At the head the census refuses slab 6, so the wide replay names `--slabs 1,2,3,4,5`; slab 6 adds no sampled point, so the
+moments do not change.
 
 ## Seeds
 
@@ -130,5 +167,6 @@ script on the command line or through a test constant.
 | draw-2026-12-23T065801Z.json | 3 | 36157 | bootstrap of those launches, unused |
 | draw-2026-12-23T065801Z.json | 4 | 19751 | wide run |
 | draw-2026-12-23T065801Z.json | 5 | 30631 | wide run bootstrap |
+| draw-2026-12-23T065801Z.json | 6 | 29343 | pairless-interval test, whose bootstrap draws nothing |
 
 Label: exploratory measurement of a cost; it tests no detection claim.
