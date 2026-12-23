@@ -120,7 +120,21 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
             if result is not None:
                 self.assertEqual((float(np.nansum(result[0])), float(np.nansum(result[1]))), expected, kwargs)
 
-        # A frame whose track position is not finite contributes no background sample, as before the refactor.
+        # A one-sided window returns None before any slicing: on an integer cube and next to the cube edge.
+        last = len(cube) - 1
+        for dtype in (np.float32, np.int32):
+            typed = cube.astype(dtype)
+            for idx, (col, row) in ((0, (7, 7)), (last, (7, 7)), (0, (2, 2)), (last, (12, 12))):
+                self.assertIsNone(path_photometry.matched_patch(typed, times, idx, path, col, row), (dtype, idx))
+                self.assertIsNone(gls_photometry.gls_matched_patch(typed, times, idx, path, col, row), (dtype, idx))
+
+        # An infinite track position lies outside every exclusion disk, so its frame keeps its samples.
+        far = path.copy()
+        far[::2] = np.inf
+        far_patch, _ = calibration.background(cube, times, far, 11, 7, 7)
+        self.assertEqual(int(np.isfinite(far_patch).sum()), 101)
+
+        # A frame whose track position is NaN contributes no background sample, as before the refactor.
         unplaced = path.copy()
         unplaced[:] = np.nan
         empty_patch, empty_noise = calibration.background(cube, times, unplaced, 11, 7, 7)

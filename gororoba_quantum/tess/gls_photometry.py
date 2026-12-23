@@ -27,6 +27,7 @@ from .primitives import (
     MIN_CENTERED_ENERGY_FRACTION,
     sample_epsf_patch,
     temporal_exclusion_slice,
+    temporal_window,
 )
 
 # Huber tuning constant: 95 percent asymptotic efficiency at a Gaussian (Huber 1964).
@@ -162,6 +163,9 @@ def gls_matched_patch(
         raise ValueError(f"variance_floor must be finite and positive, got {variance_floor!r}")
     if min_side_samples < 1:
         raise ValueError(f"min_side_samples must be at least 1, got {min_side_samples!r}")
+    _, left = temporal_window(t, index, t_min_days=t_min_days, t_max_days=t_max_days)
+    if not left.any() or left.all():
+        return None
     data, around, left = temporal_exclusion_slice(
         a,
         t,
@@ -174,8 +178,6 @@ def gls_matched_patch(
         exclusion_radius_px=exclusion_radius_px,
         dtype=np.float64,
     )
-    if not left.any() or left.all():
-        return None
 
     left_count = np.isfinite(around[left]).sum(axis=0)
     right_count = np.isfinite(around[~left]).sum(axis=0)
