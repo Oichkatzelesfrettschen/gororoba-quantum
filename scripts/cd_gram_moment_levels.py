@@ -43,6 +43,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import cd_gram_chebyshev_moments as gram_record  # noqa: E402
 
+import cd_core  # noqa: E402
 import parallel  # noqa: E402
 
 DRAWS = (
@@ -197,6 +198,19 @@ def sign_row(a: int, b: np.ndarray, n: int) -> np.ndarray:
         below_b |= bi
         below_ab |= ai ^ bi
     return 1 - 2 * parity
+
+
+def doubled(table: np.ndarray) -> np.ndarray:
+    """The sign table one level up, by (a, b)(c, d) = (ac - conj(d) b, da + b conj(c)) on basis units."""
+    conj = np.where(np.arange(len(table)) == 0, 1, -1)
+    return np.block([[table, table.T], [conj * table, -conj * table.T]])
+
+
+def letter_counts(item: tuple[int, tuple[int, ...]]) -> tuple[int, int]:
+    """M_1 and the number of letters that mix {0, 2^(n-1)} with the other indices."""
+    n, support = item
+    word_letters = letters(n, support)
+    return len(word_letters), mixing_letters(n, word_letters)
 
 
 def largest_root_floor(poly: fmpz_poly, low: int, high: int) -> int:
@@ -535,6 +549,12 @@ def lambda_summary(entries: list[dict[str, Any]]) -> dict[str, Any]:
         "holdout_sum_logarithmic_milli": round(sum_logarithmic * 1000),
         "saturating_below": below,
         "branch": branch,
+        "calibration_supports": sum("exact_floor" in e for e in entries),
+        "calibration_exact": sum(
+            (e["rayleigh_floor"], e["lanczos_ceiling"]) == (e["exact_floor"], e["exact_floor"] + 1)
+            for e in entries
+            if "exact_floor" in e
+        ),
         "lower_mean_18_20_micro": micro(float(sum(top_low) / len(top_low))),
         "upper_mean_8_9_micro": micro(float(sum(mid_high) / len(mid_high))),
     }
@@ -598,7 +618,22 @@ def truncation_summary(trunc: list[dict[str, Any]]) -> dict[str, Any]:
     top = str(max(TRUNCATION_DEGREES))
     norm = {k: [c["degrees"][k]["norm_ratio_micro"] for c in trunc] for k in map(str, TRUNCATION_DEGREES)}
     gaps = [c["degrees"][top]["ratio_bracket_micro"][0] - c["rho_ratio_micro"] for c in trunc]
+    log_factor = {
+        k: [
+            (
+                c["degrees"][k]["log_norm_micro"] / 10**6
+                - c["degrees"][k]["degree"] * math.log(c["letters"] / lambda_estimate(c)),
+                c["degrees"][k]["degree"],
+            )
+            for c in trunc
+        ]
+        for k in map(str, TRUNCATION_DEGREES)
+    }
     return {
+        "largest_abs_log_factor_micro": micro(max(abs(f) for v in log_factor.values() for f, _ in v)),
+        "largest_abs_log_factor_over_degree_micro": {
+            k: micro(max(abs(f) / degree for f, degree in v)) for k, v in log_factor.items()
+        },
         "norm_ratio_range_micro": {k: [min(v), max(v)] for k, v in norm.items()},
         "ratio_range_micro": [
             min(c["degrees"][top]["ratio_bracket_micro"][0] for c in trunc),
@@ -780,13 +815,12 @@ def validate(result: dict[str, Any]) -> None:
     for e in result["gap"]["supports"]:
         require(2 * e["n"] in e["integer_levels"], "m is a level of every support")
     require([c["m"] for c in result["moment"]] == list(MOMENT_SIZES), "L4 sizes")
+    counts = parallel.ordered_map(letter_counts, drawn["truncation"] + drawn["moment"], 1)
+    require([c["letters"] for c in result["truncation"] + result["moment"]] == [m1 for m1, _ in counts], "M_1")
+    mixing = [mixed for _, mixed in counts[len(drawn["truncation"]) :]]
+    require([c["letters_mixing_identity_and_top"] for c in result["moment"]] == mixing, "the mixing letters")
     for c in result["moment"]:
         require(sum(c["fixed_by_block"].values()) == c["fixed_dimension"], "the blocks add up to mu")
-        require(
-            c["letters_mixing_identity_and_top"]
-            == mixing_letters(MOMENT_LEVEL, letters(MOMENT_LEVEL, tuple(c["support"]))),
-            "the mixing letters follow from the support",
-        )
         for e in c["degrees"].values():
             require(e["floor_ratio_nano"] <= e["ceiling_ratio_nano"] <= e["floor_ratio_nano"] + 1, "a nano bracket")
             require(e["above_floor"] == (e["floor_ratio_nano"] >= NANO), "above the floor follows from the bracket")
@@ -829,10 +863,17 @@ def self_test() -> None:
     cursor = Cursor([0x1203, 0x0405, 7])
     require(cursor.support(3, 2) == (2, 3), "high byte first, then the pending low byte")
     require(cursor.index(3) == 4 and cursor.index(9) == 7 and cursor.dropped_bytes == 1, "a pending byte is dropped")
-    for n in (4, 6, 8, 10):
-        table = gram_record.sign_table(n).astype(np.int64)
+    table = np.ones((1, 1), dtype=np.int64)
+    for n in range(1, 8):
+        table = doubled(table)
         u = np.arange(1 << n)
+        require(bool((table == gram_record.sign_table(n)).all()), "the doubling rule gives cd_sign")
         require(all((sign_row(a, u, n) == table[a]).all() for a in range(1 << n)), "the closed-form sign row")
+    for n in range(8, LAMBDA_LEVELS[-1] + 1):
+        b = np.array([(2654435769 * i) % (1 << n) for i in range(64)])
+        for a in ((2654435761 * i) % (1 << n) for i in range(1, 9)):
+            direct = [cd_core.cd_sign(1 << n, a, int(v)) for v in b]
+            require(sign_row(a, b, n).tolist() == direct, "the closed-form sign row above the full tables")
     require(largest_root_floor(fmpz_poly([6, -5, 1]), 2, 9) == 3 * GRID - 1, "the largest root 3")
     moved = fmpz_poly([-2, 1]) * fmpz_poly([-6145, 2048])
     require(largest_root_floor(moved, 2, 9) == 3 * GRID, "a root half a grid step above 3 moves the floor")

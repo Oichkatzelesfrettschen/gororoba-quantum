@@ -117,8 +117,8 @@ all four verdicts, and adds derived fields.
    differences commutes with every letter; these D fill 2^(n - rho) dimensions of the block d = 0 (proved). The left
    multiplication L_t commutes with L_0 and L_t and anticommutes with every other L_p: with (a, b)(c, d) =
    (ac - conj(d) b, da + b conj(c)) and t = (0, 1), L_t (c, d) = (-conj(d), conj(c)), and the two orders of L_t L_p
-   differ by a sign for p in the lower half and for p = t + e alike (proved from the doubling rule, which matches
-   `cd_sign` at n = 1 to 8; exhaustive at n = 3 to 7, computed). So L_t commutes with each letter whose two indices
+   differ by a sign for p in the lower half and for p = t + e alike (proved from the doubling rule, which gives the
+   `cd_sign` table at n = 1 to 7 in the self-test; exhaustive at n = 3 to 7 in the tests, computed). So L_t commutes with each letter whose two indices
    lie on the same side of {0, 2^(n-1)}. A pair across the sides has zero defect, since L_p^T = -L_p for p > 0 gives
    L_0^T L_q + L_q^T L_0 = 0 and L_t^T L_q + L_q^T L_t = -(L_t L_q + L_q L_t) = 0, so no letter mixes the sides
    (`letters_mixing_identity_and_top` is 0 on all four supports). Every L_t D is then fixed and lies in the block
@@ -153,5 +153,5 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
 "$PYTHON" -B -W error scripts/cd_gram_moment_levels.py --self-test
 ```
 
-`--out` took 567 to 1,096 s with six workers over three runs (3,360 to 3,880 CPU seconds, 1 GB peak memory per
-process), and `--check` reproduced the bytes in 741 to 762 s with four workers and one BLAS thread per worker.
+`--out` took 567 to 1,096 s with six workers over four runs (3,360 to 3,880 CPU seconds, 1 GB peak memory per
+process), and `--check` reproduced the bytes in 741 to 1,083 s with four workers and one BLAS thread per worker.

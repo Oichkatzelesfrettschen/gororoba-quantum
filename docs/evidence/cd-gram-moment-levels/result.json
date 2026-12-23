@@ -31504,6 +31504,8 @@
  "lambda": {
   "summary": {
    "branch": "saturation rejected",
+   "calibration_exact": 60,
+   "calibration_supports": 60,
    "holdout_predictions_micro": {
     "16": [
      4823013,
@@ -38027,7 +38029,7 @@
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
   "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
-  "scripts/cd_gram_moment_levels.py": "59fb0717cdf6a5b72614dadab7dcbf41baf3be95688336d8dcec32556c4bd10b"
+  "scripts/cd_gram_moment_levels.py": "b3dc75732da7da8ac69ed17ea476f364e801fe7f942062f8a4346195de073877"
  },
  "truncation": [
   {
@@ -41276,6 +41278,15 @@
   }
  ],
  "truncation_summary": {
+  "largest_abs_log_factor_micro": 10678145,
+  "largest_abs_log_factor_over_degree_micro": {
+   "112": 446644,
+   "1792": 36097,
+   "224": 322902,
+   "3584": 19518,
+   "448": 167529,
+   "896": 75304
+  },
   "largest_degree": 2622,
   "least_log_norm_over_x_micro": 2804767,
   "letters_over_lambda_m_range_micro": [

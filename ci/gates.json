@@ -6122,7 +6122,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_moment_levels.py --self-test",
       "name": "core-cd-gram-moment-levels-self-test",
-      "seconds": 2.2
+      "seconds": 0.4
     },
     {
       "suite": "core",

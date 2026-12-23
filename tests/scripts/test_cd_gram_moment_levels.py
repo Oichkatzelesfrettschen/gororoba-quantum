@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -16,8 +14,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import cd_gram_chebyshev_moments as gram_record  # noqa: E402
 import cd_gram_moment_levels as record  # noqa: E402
-
-cd_core = gram_record.cd_core
 
 
 def expect(actual: object, expected: object) -> None:
@@ -101,25 +97,21 @@ def test_boundedness_rule_takes_each_branch() -> None:
     expect(record.lambda_summary(synthetic_levels(lambda n: 6.0 - 19.0 / n))["branch"], "saturation supported")
 
 
-def left_multiplications(n: int) -> list[np.ndarray]:
+def unit_identities(n: int, t: int) -> tuple[bool, bool]:
+    """L_p^T = -L_p for p > 0, as s(p, u) s(p, p xor u) = -1; L_t anticommutes with L_p for p outside {0, t}."""
     table = gram_record.sign_table(n).astype(np.int64)
-    u = np.arange(1 << n)
-    out = []
-    for a in range(1 << n):
-        matrix = np.zeros((1 << n, 1 << n), dtype=np.int64)
-        matrix[a ^ u, u] = table[a, u]
-        out.append(matrix)
-    return out
+    p, u = np.indices(table.shape)
+    square = table * table[p, p ^ u]
+    signs = np.where((p == 0) | (p == t), 1, -1)
+    skew = bool((square == np.where(p == 0, 1, -1)).all())
+    return skew, bool((table[t][p ^ u] * table == signs * table[p, t ^ u] * table[t]).all())
 
 
-def test_left_multiplications_by_units_are_skew_and_the_top_unit_anticommutes() -> None:
-    for n in (3, 4, 5, 6):
-        units = left_multiplications(n)
-        top = units[1 << (n - 1)]
-        for p, matrix in enumerate(units):
-            expect(bool((matrix.T == (matrix if p == 0 else -matrix)).all()), True)
-            sign = 1 if p in (0, 1 << (n - 1)) else -1
-            expect(bool((top @ matrix == sign * (matrix @ top)).all()), True)
+def test_unit_left_multiplications_are_skew_and_the_top_unit_anticommutes() -> None:
+    # The whole loop is array arithmetic on tables of at most 2^14 signs, under 100 ms: 15 ms measured.
+    for n in range(3, 8):
+        expect(unit_identities(n, 1 << (n - 1)), (True, True))
+    expect(unit_identities(4, 1), (True, False))
 
 
 def test_m_is_a_level_and_mu_splits_between_two_blocks() -> None:
@@ -143,47 +135,19 @@ def test_the_two_families_need_not_exhaust_the_fixed_space() -> None:
         expect(sum(parts) > 2 ** (1 + n - rank), True)
 
 
-def test_the_doubling_rule_gives_cd_sign() -> None:
-    def conj(i: int) -> int:
-        return 1 if i == 0 else -1
-
-    for n in range(1, 9):
-        dim = 1 << n
-        half = dim >> 1
-        for x in range(half):
-            for y in range(half):
-                lower = cd_core.cd_sign(half, x, y) if half > 1 else 1
-                flipped = cd_core.cd_sign(half, y, x) if half > 1 else 1
-                expect(cd_core.cd_sign(dim, x, y), lower)
-                expect(cd_core.cd_sign(dim, x, y + half), flipped)
-                expect(cd_core.cd_sign(dim, x + half, y), conj(y) * lower)
-                expect(cd_core.cd_sign(dim, x + half, y + half), -conj(y) * flipped)
+def test_the_doubling_rule_gives_the_sign_table() -> None:
+    for n in (1, 2, 5):
+        lower = gram_record.sign_table(n).astype(np.int64)
+        expect(bool((record.doubled(lower) == gram_record.sign_table(n + 1)).all()), True)
+    expect(bool((np.block([[lower, lower], [lower, -lower]]) == gram_record.sign_table(6)).all()), False)
 
 
-def test_the_top_unit_anticommutes_at_n_7() -> None:
-    units = left_multiplications(7)
-    top = units[64]
-    for p, matrix in enumerate(units):
-        sign = 1 if p in (0, 64) else -1
-        expect(bool((top @ matrix == sign * (matrix @ top)).all()), True)
-
-
-def test_the_record_carries_the_readme_numbers() -> None:
-    result = json.loads((ROOT / "docs/evidence/cd-gram-moment-levels/result.json").read_text(encoding="utf-8"))
-    calibration = [e for e in result["lambda"]["supports"] if "exact_floor" in e]
-    expect(len(calibration), 60)
-    for e in calibration:
-        expect((e["rayleigh_floor"], e["lanczos_ceiling"]), (e["exact_floor"], e["exact_floor"] + 1))
-    worst: dict[str, float] = {}
-    largest = 0.0
-    for c in result["truncation"]:
-        expect(c["letters"], len(record.letters(c["n"], tuple(c["support"]))))
-        estimate = (c["exact_floor"] + 0.5) / record.GRID
-        for k, e in c["degrees"].items():
-            log_factor = e["log_norm_micro"] / 10**6 - e["degree"] * math.log(c["letters"] / estimate)
-            largest = max(largest, abs(log_factor))
-            worst[k] = max(worst.get(k, 0.0), abs(log_factor) / e["degree"])
-    expect(largest <= 10.7, True)
-    expect((round(worst["112"], 2), round(worst["3584"], 2)), (0.45, 0.02))
-    for c in result["moment"]:
-        expect(c["letters"], len(record.letters(record.MOMENT_LEVEL, tuple(c["support"]))))
+def test_letter_counts_and_the_log_factor_range() -> None:
+    support = (14, 19, 20, 23, 25, 26, 29, 30)
+    expect(record.letter_counts((5, support)), (44, 0))
+    entry = record.truncation_item((5, support))
+    summary = record.truncation_summary([entry])
+    for k, e in entry["degrees"].items():
+        ratio = e["norm_ratio_micro"] / 10**6
+        expected = abs(1 - ratio) * e["log_norm_micro"] / e["degree"]
+        expect(abs(summary["largest_abs_log_factor_over_degree_micro"][k] - expected) < 10, True)
