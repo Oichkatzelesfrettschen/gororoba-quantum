@@ -41,17 +41,26 @@ every case byte with `check`. Both runs' findings, merged:
 
 | Finding | Disposition |
 |---|---|
-| The question in `cases.json`, the rule text in `prediction.json` and the falsifier in `case_meta.json` name the geometric law, while `analyze` decides against the model's f | Fixed: all three name the calibrated incoherent model |
-| A linear drift shifts every pooled frequency by one constant and that shift moves f, against "unchanged" in the Garnet case | Fixed: both cases state it (0.01 in every frequency moves f by about 0.007) |
-| The IBM rule sets model n = 2 x 32,768; the record's frequencies are counts over 26,624 on three placements | Fixed: n = 2 x 3 x 26,624, and the Garnet -0.122 sits near 23 combined SE |
-| The guard leaves `--seeds` free, and gate 3 of `scripts/preflight_check.py` does not require one seed | Fixed: the guard requires `--seeds 1`; the first pass's citation of gate 3 is withdrawn |
-| Order indices 2 to 10 of the draw hold no ledger row | Fixed: nine reserved rows in `allocations.json` |
-| IBM design text and rule 1 claim more than the test ("opposite signs", "the geometric law stands", "by construction") | Fixed |
-| `z_geometric` reads +2.83 on the model, printed as +2.9 | Fixed: +2.8 |
+| The question in `cases.json`, the rule text in `prediction.json` and the falsifier in `case_meta.json` name the geometric law, while `analyze` decides against the model's f | Fixed in 2af1c0cab (question) and fdaf7e7c2 (rule, falsifier): all three name the calibrated incoherent model |
+| A linear drift shifts every pooled frequency by one constant and that shift moves f, against "unchanged" in the Garnet case | Fixed in 2af1c0cab: both cases state it (0.01 in every frequency moves f by about 0.007) |
+| The IBM rule sets model n = 2 x 32,768; the record's frequencies are counts over 26,624 on three placements | Fixed in fdaf7e7c2, and in the commit that adds this text the rule counts the R placements of the run-day record (R = 3 here); the Garnet -0.122 sits near 23 combined SE |
+| The guard leaves `--seeds` and `--seed-transpiler` free (115 and 117 CZ under two other seeds against 113), and gate 3 of `scripts/preflight_check.py` does not require one seed | Fixed: `grover4_depth.exposure_holds` pins both, and a test changes each of its 13 flags and requires a refusal; the first pass's citation of gate 3 is withdrawn |
+| Order indices 2 to 10 of the draw hold no ledger row | Fixed in 2af1c0cab: nine reserved rows in `allocations.json` |
+| IBM design text and rule 1 claim more than the test ("opposite signs", "the geometric law stands", "by construction") | Fixed in 2af1c0cab and fdaf7e7c2 |
+| `z_geometric` reads +2.83 on the model, printed as +2.9 | Fixed in 2af1c0cab: +2.8 |
 
 Seven findings, seven fixed. Both runs kept F1 and F12 refuted by a machine trace of the draw and by `read_job`, and a
 4,000-trial Monte Carlo on the three placements put the empirical spread of f within 2 % of the binomial standard error
 (F2).
+
+## Last local reader: the Advisor
+
+Read at `fdaf7e7c2`. Its findings on this branch: the guard fix held no test and covered one of two seeds; the IBM rule fixed
+the placement count that the run day sets; the Garnet `iqm-pin` replay predated the last rebuild; the test lane and the
+contract suites had not run on the final head; no pinned digest had been ruled out; the hardware-probe rules went uncited.
+The commit that adds this text fixes the first two and cites the rules. The bytes of the five changed files on the base
+appear in no file of gororoba-quantum or gororoba-open. The pull-request body states the replay and the lanes on the
+final head.
 
 ## Open conjectures (no claim rests on them)
 

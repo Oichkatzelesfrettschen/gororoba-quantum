@@ -127,6 +127,14 @@ The model (draft calibration):
    then `collect` at once.
 4. If the calibration set changes between the mock run and the QPU run, rebuild and ask again.
 
+## Hardware-probe rules
+
+`docs/notes/algebra_circuit_rules.md` ("Hardware probes") binds a case that reads an algebraic property. This case reads a
+noise statistic, and meets the rules that carry over: a mutated circuit fails the ideal check, the arms are mirrored about
+the job's center, the k = 0 circuits are the arm whose ideal signal is uniform, the digest binds the prediction, and mock
+runs and other calibration sets are refused. No kernel-minus-control difference applies. A coherent first-order error is
+the effect under test, so nothing in the job cancels it.
+
 ## Falsifiers
 
 - The statistic sees a planted bend: a geometric retention gives f = 0 and a third-iteration drop in p_3 of 0.03 or 0.08

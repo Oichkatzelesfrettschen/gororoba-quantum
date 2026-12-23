@@ -4289,21 +4289,7 @@ def plan(service: QiskitRuntimeService, args: argparse.Namespace) -> tuple[list[
             if "grover4_depth" in campaigns:
                 import grover4_depth
 
-                if (
-                    len(campaigns) != 1
-                    or args.backends != ["ibm_kingston"]
-                    or args.max_replicas != grover4_depth.REPLICAS
-                    or args.dd
-                    or args.twirl
-                    or args.isolated_reference
-                    or args.shots != grover4_depth.SHOTS
-                    or args.seeds != 1
-                    or args.rep_delay != grover4_depth.REP_DELAY_SECONDS
-                    or args.max_execution_seconds != 160
-                    or args.max_total_execution_seconds != 160
-                    or args.reserve_seconds != 60
-                    or args.exclude_qubits != {"ibm_kingston": frozenset({0, 1, 2, 3, 4, 16})}
-                ):
+                if len(campaigns) != 1 or not grover4_depth.exposure_holds(args):
                     raise LiveRunError(
                         "The Grover depth law runs alone on ibm_kingston, unsuppressed, at its fixed exposure"
                     )

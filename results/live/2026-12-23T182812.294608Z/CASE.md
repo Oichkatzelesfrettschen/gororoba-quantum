@@ -87,8 +87,8 @@ asin(1/4) = 0.2527 (bias -0.0866 and -0.0849).
 
 Fix these before the run. Compute f per mark with gororoba_quantum/grover4_depth.py
 depth_statistic, pooling both copies and every healthy placement. Compute its model
-counterpart from this record's summary with the same function (model n = 2 × 3 × 26,624, the record's sampled
-frequencies).
+counterpart from this record's summary with the same function (model n = 2 × R × 26,624 for the R placements the run-day
+record holds; R = 3 here).
 
 1. Depth law: |f − f_model| > 3 √(se² + se_model²) on a mark rejects the
    calibrated incoherent model on Kingston for that mark. Inside

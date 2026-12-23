@@ -1,5 +1,8 @@
 """Grover depth-law family: ideal laws, member order, depth statistic and counting estimate."""
 
+from types import SimpleNamespace
+from typing import Any
+
 import pytest
 
 import grover4_depth as g
@@ -39,3 +42,49 @@ def test_counting_estimate_recovers_theta_and_moves_under_loss() -> None:
     require(abs(g.counting_estimate(exact, n)["bias"]) < 1e-4, "noiseless counting")
     damped = {k: g.UNIFORM + 0.8**k * (v - g.UNIFORM) for k, v in exact.items()}
     require(abs(g.counting_estimate(damped, n)["bias"]) > 1e-2, "loss biases the estimate")
+
+
+def flags(**changed: Any) -> SimpleNamespace:
+    """The live_run flags of the written Kingston case, with the named ones changed."""
+    case: dict[str, Any] = {
+        "backends": ["ibm_kingston"],
+        "max_replicas": 5,
+        "shots": 26624,
+        "seeds": 1,
+        "seed_transpiler": g.qrng_seeds.read_record(g.DRAW)["values"][0],
+        "rep_delay": 0.00025,
+        "max_execution_seconds": 160,
+        "max_total_execution_seconds": 160,
+        "reserve_seconds": 60,
+        "exclude_qubits": {"ibm_kingston": frozenset({0, 1, 2, 3, 4, 16})},
+        "dd": None,
+        "twirl": False,
+        "isolated_reference": False,
+    }
+    return SimpleNamespace(**(case | changed))
+
+
+def test_the_written_exposure_passes_the_guard() -> None:
+    require(g.exposure_holds(flags()), "the written case passes")
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {"backends": ["ibm_fez"]},
+        {"max_replicas": 4},
+        {"shots": 26625},
+        {"seeds": 2},
+        {"seed_transpiler": 7},
+        {"rep_delay": 0.0005},
+        {"max_execution_seconds": 161},
+        {"max_total_execution_seconds": 161},
+        {"reserve_seconds": 59},
+        {"exclude_qubits": {}},
+        {"dd": "XY4"},
+        {"twirl": True},
+        {"isolated_reference": True},
+    ],
+)
+def test_any_changed_exposure_flag_is_refused(changed: dict[str, Any]) -> None:
+    require(not g.exposure_holds(flags(**changed)), f"{changed} is refused")

@@ -13,6 +13,7 @@ iteration (Smolin, Smith and Vargo, arXiv:1301.7007, on compiled demonstrations)
 
 import hashlib
 from math import asin, sin, sqrt
+from typing import Any
 
 import numpy as np
 from qiskit import QuantumCircuit
@@ -134,6 +135,28 @@ def order() -> list[tuple[str, str, int]]:
     first = next(i for i, (kind, _, k) in enumerate(shuffled) if kind == "search" and k == max(DEPTHS))
     shuffled[0], shuffled[first] = shuffled[first], shuffled[0]
     return shuffled + shuffled[::-1]
+
+
+def exposure_holds(args: Any) -> bool:
+    """Whether live_run's parsed flags are the exposure the written case prices and compiles: one backend, the shots,
+    delay, ceilings and reserve of the price, no suppression, and the draw's one transpiler seed, which fixes the CZ
+    count the predictions use."""
+    seed = qrng_seeds.read_record(DRAW)["values"][0]
+    fixed = {
+        "backends": ["ibm_kingston"],
+        "max_replicas": REPLICAS,
+        "shots": SHOTS,
+        "seeds": 1,
+        "seed_transpiler": seed,
+        "rep_delay": REP_DELAY_SECONDS,
+        "max_execution_seconds": 160,
+        "max_total_execution_seconds": 160,
+        "reserve_seconds": 60,
+        "exclude_qubits": {"ibm_kingston": frozenset({0, 1, 2, 3, 4, 16})},
+    }
+    return not (args.dd or args.twirl or args.isolated_reference) and all(
+        getattr(args, name) == value for name, value in fixed.items()
+    )
 
 
 def members() -> list[Member]:
