@@ -1253,7 +1253,6 @@ TOLERANT_SECTIONS: tuple[str, ...] = (
     "parallax_linearity_table",
     "parallax_linearity_fresh_validation",
     "parallax_phase_scan",
-    "lagrange_series_check",
 )
 RELATIVE_TOLERANCE: float = 1.0e-9
 # Solver and integrator outputs whose last bits moved between numpy 2.5.4 and 2.5.5 builds (measured 2026-12-23); every
@@ -1406,6 +1405,9 @@ def run_self_test() -> None:
     exact = json.loads(rendered)
     exact["summary_bounds"]["max_speedup_upper_bound"] *= 1.0 + 1.0e-12
     require(not check_record(result, serialize_result(exact)), "mutant 10 control failed: an exact key drifted")
+    exact = json.loads(rendered)
+    exact["heliocentric_ephemeris_benchmarks"][0]["heliocentric_r_au"] *= 1.0 + 1.0e-12
+    require(not check_record(result, serialize_result(exact)), "mutant 10 control failed: an input float was tolerated")
 
     # Mutant 6: validate() rejects a tampered verdict.
     tampered = json.loads(serialize_result(result))
@@ -1448,16 +1450,6 @@ def run_self_test() -> None:
         unbounded_reason="qsvt_survival_below_floor",
     )
     require(_rejected(mutant), "mutant 11 control failed: validate accepted a moved bounded count")
-
-    # Mutant 10: the byte check tolerates the listed solver outputs alone, so an input float of a tolerant section
-    # moved by one part in 1e12 fails it while the same move of a listed output passes.
-    canonical = serialize_result(result)
-    moved_input = json.loads(canonical)
-    moved_input["heliocentric_ephemeris_benchmarks"][0]["heliocentric_r_au"] *= 1.0 + 1.0e-12
-    require(not check_record(moved_input, canonical), "mutant 10 control failed: an exact input float was tolerated")
-    moved_output = json.loads(canonical)
-    moved_output["heliocentric_ephemeris_benchmarks"][0]["fitted_delta_au"] *= 1.0 + 1.0e-12
-    require(check_record(moved_output, canonical), "mutant 10 control failed: a listed solver output was not tolerated")
 
 
 def main(argv: list[str] | None = None) -> int:

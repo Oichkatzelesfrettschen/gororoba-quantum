@@ -310,8 +310,8 @@ model would change that choice.
 
 ## Verification commands
 
-`--check` compares byte for byte except for floats that pass through least squares or the optimizer, which carry the
-tolerances of `TOLERANT_SECTIONS` (relative $10^{-9}$; $10^{-9}$ px and $10^{-10}$ for noiseless-fit residuals).
+`--check` compares byte for byte except for the eleven solver and integrator outputs of `TOLERANT_KEYS`, which carry
+relative tolerances inside `TOLERANT_SECTIONS` (relative $10^{-9}$; $10^{-9}$ px and $10^{-10}$ for noiseless-fit residuals).
 
 ```sh
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 GOROROBA_WORKERS=1 \
