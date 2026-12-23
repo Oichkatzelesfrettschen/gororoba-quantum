@@ -1,0 +1,1467 @@
+{
+ "contraction": {
+  "anticommuting": [
+   {
+    "equals_closed_form": true,
+    "n": 16,
+    "peak_states": 3,
+    "power": 1
+   },
+   {
+    "equals_closed_form": true,
+    "n": 16,
+    "peak_states": 5,
+    "power": 2
+   },
+   {
+    "equals_closed_form": true,
+    "n": 16,
+    "peak_states": 7,
+    "power": 3
+   },
+   {
+    "equals_closed_form": true,
+    "n": 24,
+    "peak_states": 3,
+    "power": 1
+   },
+   {
+    "equals_closed_form": true,
+    "n": 24,
+    "peak_states": 5,
+    "power": 2
+   },
+   {
+    "equals_closed_form": true,
+    "n": 24,
+    "peak_states": 7,
+    "power": 3
+   },
+   {
+    "equals_closed_form": true,
+    "n": 32,
+    "peak_states": 3,
+    "power": 1
+   },
+   {
+    "equals_closed_form": true,
+    "n": 32,
+    "peak_states": 5,
+    "power": 2
+   },
+   {
+    "equals_closed_form": true,
+    "n": 32,
+    "peak_states": 7,
+    "power": 3
+   }
+  ],
+  "dense": [
+   {
+    "equals_dense": true,
+    "mutant_differs": true,
+    "n": 8,
+    "peak_states": 5,
+    "power": 2,
+    "support": [
+     64,
+     253,
+     103,
+     133
+    ],
+    "trace": "8576"
+   },
+   {
+    "equals_dense": true,
+    "mutant_differs": true,
+    "n": 8,
+    "peak_states": 7,
+    "power": 3,
+    "support": [
+     199,
+     197,
+     142,
+     224
+    ],
+    "trace": "38656"
+   },
+   {
+    "equals_dense": true,
+    "mutant_differs": true,
+    "n": 8,
+    "peak_states": 5,
+    "power": 2,
+    "support": [
+     129,
+     46,
+     231,
+     49,
+     247,
+     14
+    ],
+    "trace": "14944"
+   },
+   {
+    "equals_dense": true,
+    "mutant_differs": true,
+    "n": 10,
+    "peak_states": 5,
+    "power": 2,
+    "support": [
+     381,
+     380,
+     917,
+     942
+    ],
+    "trace": "23424"
+   },
+   {
+    "equals_dense": true,
+    "mutant_differs": true,
+    "n": 10,
+    "peak_states": 7,
+    "power": 3,
+    "support": [
+     174,
+     388,
+     177,
+     854
+    ],
+    "trace": "228736"
+   },
+   {
+    "equals_dense": true,
+    "mutant_differs": true,
+    "n": 10,
+    "peak_states": 5,
+    "power": 2,
+    "support": [
+     992,
+     516,
+     864,
+     1008,
+     552,
+     758
+    ],
+    "trace": "68800"
+   }
+  ],
+  "pairs": [
+   {
+    "aligned_pairs": "8156",
+    "equals_closed_form": true,
+    "n": 16,
+    "pair": [
+     478,
+     39372
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "972",
+    "equals_closed_form": true,
+    "n": 16,
+    "pair": [
+     8928,
+     35423
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "23624",
+    "equals_closed_form": true,
+    "n": 16,
+    "pair": [
+     38517,
+     64235
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "729332",
+    "equals_closed_form": true,
+    "n": 24,
+    "pair": [
+     7603074,
+     9836903
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "3572032",
+    "equals_closed_form": true,
+    "n": 24,
+    "pair": [
+     16140749,
+     16338595
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "5760584",
+    "equals_closed_form": true,
+    "n": 24,
+    "pair": [
+     9547047,
+     16579930
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "1990722532",
+    "equals_closed_form": true,
+    "n": 32,
+    "pair": [
+     2478919580,
+     1128345840
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "250412592",
+    "equals_closed_form": true,
+    "n": 32,
+    "pair": [
+     567515248,
+     147925853
+    ],
+    "peak_states": 5
+   },
+   {
+    "aligned_pairs": "1976089284",
+    "equals_closed_form": true,
+    "n": 32,
+    "pair": [
+     1217985402,
+     2203488906
+    ],
+    "peak_states": 5
+   }
+  ]
+ },
+ "defects": {
+  "3": {
+   "nonzero": 0,
+   "span_rank": 1
+  },
+  "4": {
+   "nonzero": 42,
+   "span_rank": 22,
+   "walsh": {
+    "max_size": 2,
+    "min_size": 2,
+    "min_weight": 2
+   }
+  },
+  "5": {
+   "nonzero": 294,
+   "span_rank": 127,
+   "walsh": {
+    "max_size": 6,
+    "min_size": 2,
+    "min_weight": 2
+   }
+  },
+  "6": {
+   "nonzero": 1518,
+   "span_rank": 592,
+   "walsh": {
+    "max_size": 12,
+    "min_size": 2,
+    "min_weight": 2
+   }
+  },
+  "7": {
+   "nonzero": 6942,
+   "walsh": {
+    "max_size": 24,
+    "min_size": 2,
+    "min_weight": 2
+   }
+  }
+ },
+ "draw": {
+  "record": "docs/evidence/anu_qrng/draw-2026-12-23T041556Z.json",
+  "repeats_skipped": 100,
+  "values_read": 794
+ },
+ "group": {
+  "3": {
+   "order": 128,
+   "span": 64
+  },
+  "4": {
+   "order": 4096,
+   "span": 256
+  }
+ },
+ "norm_witnesses": {
+  "4": {
+   "bounds_roots": true,
+   "norm_squared": 2,
+   "root": true,
+   "smaller_fails": true,
+   "terms": 2
+  },
+  "5": {
+   "bounds_roots": true,
+   "norm_squared": 4,
+   "root": true,
+   "smaller_fails": true,
+   "terms": 4
+  },
+  "6": {
+   "bounds_roots": true,
+   "norm_squared": 8,
+   "root": true,
+   "smaller_fails": true,
+   "terms": 8
+  },
+  "7": {
+   "bounds_roots": true,
+   "norm_squared": 16,
+   "root": true,
+   "smaller_fails": true,
+   "terms": 16
+  }
+ },
+ "scalar_support": {
+  "control_e1_e10_scalar": false,
+  "levels": {
+   "3": true,
+   "4": true,
+   "5": true,
+   "6": true,
+   "7": true,
+   "8": true
+  }
+ },
+ "schema": "cd-gram-chebyshev-moments-v1",
+ "sources": {
+  "docs/evidence/anu_qrng/draw-2026-12-23T041556Z.json": "c0babb38e4fd6759f6cd71452dc8f60a490de50c558ae1e112222b91c579a583",
+  "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
+  "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
+  "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918"
+ },
+ "spectra": {
+  "5": [
+   {
+    "cut_ranks": [
+     4,
+     16,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 8,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     18,
+     16,
+     23,
+     4,
+     24,
+     10,
+     11,
+     22,
+     17,
+     5
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 8,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     16,
+     4,
+     20,
+     23,
+     11,
+     12,
+     9,
+     8,
+     2,
+     29
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 8,
+    "fourth_power": true,
+    "squarefree": false,
+    "support": [
+     7,
+     10,
+     14,
+     9,
+     29,
+     15,
+     4,
+     6,
+     13,
+     16
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 8,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     21,
+     18,
+     13,
+     20,
+     29,
+     22,
+     31,
+     4,
+     11,
+     23
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 8,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     20,
+     25,
+     23,
+     21,
+     28,
+     2,
+     15,
+     24,
+     14,
+     19
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 8,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     27,
+     20,
+     31,
+     5,
+     0,
+     30,
+     1,
+     9,
+     17,
+     8
+    ]
+   }
+  ],
+  "6": [
+   {
+    "cut_ranks": [
+     4,
+     16,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 16,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     49,
+     25,
+     39,
+     38,
+     8,
+     31,
+     18,
+     3,
+     32,
+     9,
+     44,
+     51
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 16,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     49,
+     7,
+     4,
+     60,
+     15,
+     45,
+     46,
+     54,
+     23,
+     57,
+     56,
+     13
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 16,
+    "fourth_power": true,
+    "squarefree": false,
+    "support": [
+     21,
+     44,
+     63,
+     54,
+     10,
+     55,
+     62,
+     46,
+     1,
+     36,
+     25,
+     57
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     26,
+     8,
+     2
+    ],
+    "cut_rule": false,
+    "degree": 16,
+    "fourth_power": true,
+    "squarefree": false,
+    "support": [
+     61,
+     26,
+     59,
+     0,
+     48,
+     16,
+     58,
+     47,
+     31,
+     60,
+     15,
+     63
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 16,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     22,
+     4,
+     37,
+     11,
+     23,
+     43,
+     42,
+     45,
+     2,
+     56,
+     18,
+     16
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 16,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     28,
+     18,
+     55,
+     34,
+     23,
+     37,
+     58,
+     60,
+     44,
+     14,
+     15,
+     52
+    ]
+   }
+  ],
+  "7": [
+   {
+    "cut_ranks": [
+     4,
+     16,
+     64,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 32,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     30,
+     100,
+     23,
+     3,
+     36,
+     118,
+     94,
+     50,
+     42,
+     43,
+     66,
+     99,
+     21,
+     33
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     64,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 32,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     38,
+     126,
+     123,
+     29,
+     46,
+     47,
+     24,
+     102,
+     59,
+     45,
+     110,
+     103,
+     33,
+     96
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     64,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 32,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     41,
+     107,
+     74,
+     21,
+     28,
+     90,
+     2,
+     40,
+     97,
+     26,
+     19,
+     116,
+     92,
+     81
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     64,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 32,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     116,
+     34,
+     14,
+     83,
+     27,
+     63,
+     92,
+     101,
+     119,
+     115,
+     48,
+     95,
+     82,
+     77
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     64,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 32,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     6,
+     9,
+     20,
+     35,
+     5,
+     61,
+     21,
+     23,
+     27,
+     68,
+     87,
+     3,
+     77,
+     31
+    ]
+   },
+   {
+    "cut_ranks": [
+     4,
+     16,
+     64,
+     32,
+     8,
+     2
+    ],
+    "cut_rule": true,
+    "degree": 32,
+    "fourth_power": true,
+    "squarefree": true,
+    "support": [
+     114,
+     76,
+     38,
+     107,
+     41,
+     85,
+     4,
+     53,
+     19,
+     49,
+     5,
+     1,
+     120,
+     27
+    ]
+   }
+  ]
+ },
+ "truncation": {
+  "cases": [
+   {
+    "degrees": {
+     "224": {
+      "degree": 136,
+      "moment_millionths": 105215,
+      "ratio_thousandths": [
+       2508,
+       2512
+      ]
+     },
+     "896": {
+      "degree": 546,
+      "moment_millionths": 35670,
+      "ratio_thousandths": [
+       2517,
+       2522
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 758,
+    "m": 14,
+    "support": [
+     118,
+     253,
+     191,
+     176,
+     219,
+     127,
+     5,
+     121,
+     155,
+     36,
+     62,
+     195,
+     48,
+     124
+    ]
+   },
+   {
+    "degrees": {
+     "224": {
+      "degree": 136,
+      "moment_millionths": 50238,
+      "ratio_thousandths": [
+       2492,
+       2496
+      ]
+     },
+     "896": {
+      "degree": 550,
+      "moment_millionths": 120335,
+      "ratio_thousandths": [
+       2519,
+       2523
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 763,
+    "m": 14,
+    "support": [
+     3,
+     66,
+     228,
+     53,
+     11,
+     25,
+     110,
+     133,
+     224,
+     232,
+     167,
+     120,
+     161,
+     148
+    ]
+   },
+   {
+    "degrees": {
+     "224": {
+      "degree": 90,
+      "moment_millionths": 140461,
+      "ratio_thousandths": [
+       2604,
+       2606
+      ]
+     },
+     "896": {
+      "degree": 362,
+      "moment_millionths": 95686,
+      "ratio_thousandths": [
+       2619,
+       2621
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 1934,
+    "m": 28,
+    "support": [
+     54,
+     79,
+     120,
+     169,
+     228,
+     66,
+     219,
+     243,
+     94,
+     223,
+     185,
+     184,
+     117,
+     138,
+     32,
+     205,
+     132,
+     180,
+     53,
+     221,
+     122,
+     119,
+     93,
+     234,
+     83,
+     67,
+     17,
+     145
+    ]
+   },
+   {
+    "degrees": {
+     "224": {
+      "degree": 88,
+      "moment_millionths": 152420,
+      "ratio_thousandths": [
+       2582,
+       2585
+      ]
+     },
+     "896": {
+      "degree": 358,
+      "moment_millionths": -47264,
+      "ratio_thousandths": [
+       2626,
+       2629
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 1907,
+    "m": 28,
+    "support": [
+     32,
+     189,
+     158,
+     2,
+     4,
+     251,
+     173,
+     183,
+     79,
+     151,
+     117,
+     34,
+     61,
+     104,
+     229,
+     130,
+     100,
+     216,
+     222,
+     0,
+     142,
+     210,
+     156,
+     238,
+     145,
+     166,
+     187,
+     231
+    ]
+   },
+   {
+    "degrees": {
+     "224": {
+      "degree": 42,
+      "moment_millionths": 200420,
+      "ratio_thousandths": [
+       2651,
+       2653
+      ]
+     },
+     "896": {
+      "degree": 170,
+      "moment_millionths": 83042,
+      "ratio_thousandths": [
+       2683,
+       2684
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 3547,
+    "m": 56,
+    "support": [
+     158,
+     84,
+     43,
+     103,
+     243,
+     65,
+     77,
+     221,
+     136,
+     74,
+     61,
+     251,
+     169,
+     202,
+     60,
+     90,
+     41,
+     156,
+     183,
+     112,
+     39,
+     222,
+     206,
+     177,
+     187,
+     28,
+     212,
+     130,
+     231,
+     129,
+     67,
+     87,
+     119,
+     141,
+     242,
+     219,
+     139,
+     52,
+     165,
+     120,
+     178,
+     217,
+     211,
+     144,
+     162,
+     203,
+     37,
+     107,
+     14,
+     100,
+     1,
+     104,
+     49,
+     19,
+     48,
+     80
+    ]
+   },
+   {
+    "degrees": {
+     "224": {
+      "degree": 42,
+      "moment_millionths": 183836,
+      "ratio_thousandths": [
+       2656,
+       2657
+      ]
+     },
+     "896": {
+      "degree": 170,
+      "moment_millionths": 94604,
+      "ratio_thousandths": [
+       2687,
+       2689
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 3541,
+    "m": 56,
+    "support": [
+     189,
+     121,
+     123,
+     180,
+     3,
+     47,
+     190,
+     83,
+     94,
+     195,
+     187,
+     98,
+     103,
+     124,
+     42,
+     81,
+     248,
+     69,
+     157,
+     99,
+     241,
+     48,
+     219,
+     147,
+     233,
+     62,
+     163,
+     104,
+     232,
+     179,
+     212,
+     67,
+     40,
+     165,
+     139,
+     194,
+     50,
+     221,
+     135,
+     54,
+     127,
+     166,
+     170,
+     242,
+     249,
+     13,
+     73,
+     37,
+     126,
+     75,
+     31,
+     10,
+     122,
+     211,
+     203,
+     217
+    ]
+   },
+   {
+    "degrees": {
+     "224": {
+      "degree": 18,
+      "moment_millionths": 199280,
+      "ratio_thousandths": [
+       2758,
+       2759
+      ]
+     },
+     "896": {
+      "degree": 70,
+      "moment_millionths": 105416,
+      "ratio_thousandths": [
+       2681,
+       2683
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 5846,
+    "m": 112,
+    "support": [
+     162,
+     205,
+     73,
+     114,
+     132,
+     126,
+     4,
+     36,
+     152,
+     246,
+     105,
+     234,
+     186,
+     112,
+     251,
+     125,
+     81,
+     172,
+     3,
+     158,
+     142,
+     139,
+     76,
+     48,
+     47,
+     78,
+     151,
+     210,
+     98,
+     124,
+     119,
+     136,
+     238,
+     168,
+     5,
+     245,
+     56,
+     220,
+     54,
+     192,
+     58,
+     229,
+     221,
+     108,
+     99,
+     70,
+     198,
+     236,
+     211,
+     134,
+     187,
+     241,
+     170,
+     233,
+     145,
+     150,
+     92,
+     26,
+     203,
+     214,
+     240,
+     129,
+     103,
+     135,
+     35,
+     165,
+     106,
+     239,
+     122,
+     191,
+     212,
+     71,
+     23,
+     230,
+     147,
+     219,
+     146,
+     33,
+     243,
+     248,
+     20,
+     227,
+     194,
+     34,
+     177,
+     120,
+     178,
+     173,
+     6,
+     74,
+     223,
+     29,
+     75,
+     15,
+     62,
+     188,
+     128,
+     68,
+     14,
+     66,
+     189,
+     190,
+     140,
+     197,
+     18,
+     1,
+     180,
+     127,
+     97,
+     79,
+     45,
+     19
+    ]
+   },
+   {
+    "degrees": {
+     "224": {
+      "degree": 18,
+      "moment_millionths": 165830,
+      "ratio_thousandths": [
+       2804,
+       2805
+      ]
+     },
+     "896": {
+      "degree": 68,
+      "moment_millionths": 129486,
+      "ratio_thousandths": [
+       2648,
+       2650
+      ]
+     }
+    },
+    "largest_root_floor_16ths": 5750,
+    "m": 112,
+    "support": [
+     203,
+     164,
+     161,
+     202,
+     221,
+     39,
+     242,
+     234,
+     110,
+     20,
+     44,
+     240,
+     157,
+     213,
+     158,
+     2,
+     229,
+     199,
+     32,
+     215,
+     62,
+     206,
+     41,
+     83,
+     146,
+     131,
+     10,
+     18,
+     255,
+     186,
+     33,
+     69,
+     223,
+     214,
+     121,
+     171,
+     235,
+     101,
+     136,
+     226,
+     248,
+     5,
+     211,
+     85,
+     200,
+     27,
+     241,
+     63,
+     118,
+     103,
+     120,
+     104,
+     135,
+     225,
+     243,
+     71,
+     52,
+     192,
+     37,
+     66,
+     6,
+     187,
+     137,
+     61,
+     96,
+     151,
+     56,
+     77,
+     179,
+     53,
+     50,
+     54,
+     222,
+     190,
+     231,
+     9,
+     74,
+     73,
+     205,
+     169,
+     250,
+     153,
+     15,
+     168,
+     19,
+     3,
+     55,
+     36,
+     207,
+     0,
+     109,
+     16,
+     245,
+     115,
+     88,
+     204,
+     224,
+     14,
+     100,
+     123,
+     117,
+     76,
+     22,
+     238,
+     162,
+     1,
+     108,
+     12,
+     89,
+     98,
+     216,
+     130
+    ]
+   }
+  ],
+  "l1_identity": true,
+  "level": 8
+ },
+ "verdicts": {
+  "G1": true,
+  "G2": true,
+  "G3": false,
+  "G4": true,
+  "G5": true,
+  "G6": true,
+  "G7": true
+ }
+}
