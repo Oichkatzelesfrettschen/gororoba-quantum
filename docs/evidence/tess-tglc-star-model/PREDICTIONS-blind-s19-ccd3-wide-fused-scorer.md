@@ -215,3 +215,12 @@ Prediction: zero rounding changes on every sky of every slab, largest difference
 decisions, and 0.25 to 0.6 us a member a strip.
 
 Against: any rounding change or admission difference on any slab.
+
+## Outcome of prediction 10 (2026-12-23T18:44:09.764Z)
+
+Zero rounding changes on every sky of slabs 1, 2, 4 and 5, and identical admission decisions (40, 1,439, 3,062 and
+2,058 of 32,768 admitted); 0.31 to 0.49 us a member a strip. The largest-difference band misses on slab 1: 1.6e-10 px on
+59-1-4 and 2.6e-7 px on 73-1-4, every other sky at most 1.1e-11 px. An exploratory probe (scratch, output in this
+entry) places both maxima at positions far off the strip, (13,492, -2,694) and (1,875,366, -1,633,361) px, where the
+tangent-plane map is steep; over positions within STRIP_MARGIN of the strips (40,076 and 1,363,261 of them) the largest
+differences are 5.8e-12 and 7.2e-12 px, and the scorer masks positions outside its strip. The against-line is not met.

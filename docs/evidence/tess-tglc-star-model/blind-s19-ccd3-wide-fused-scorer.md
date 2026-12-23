@@ -30,7 +30,9 @@ the narrow replay, which uses the real V2k30 images.
   merged scorer's two shards.
 - Host box splitting and per-member geometry now set the cost. geometry.cu evaluates TorchTracker's node Kepler solution, interpolation and
   TAN plus SIP map with zero rounding changes on sector 19 and all four strips and identical admission decisions, at
-  0.47 us a sector 19 track and 0.31 to 0.36 us a strip track, 12 to 15 times under TorchTracker.
+  0.47 us a sector 19 track and 0.31 to 0.36 us a strip track, 12 to 15 times under TorchTracker. The same holds on
+  slabs 1, 2, 4 and 5 (blind-s19-ccd3-wide-fused-geometry-slab*.json); the largest difference on slab 1, 2.6e-7 px,
+  lies about 2e6 px off the strip, and within the strip margin every difference is at most 7.2e-12 px.
 - Projection (inference from measured units and the census counts): 1.15e12 exact admission tests, 2.76e11 admitted
   members tracked on four strips and 2.05e11 tested members scored. Run as measured, with host box splitting and the
   device stages one after another, the score takes 3.46e6 RTX 4090 seconds, about 22 days on the two GPUs
@@ -130,4 +132,5 @@ directory of the three libraries built from wide-fused-unit/ by the nvcc line in
 | narrow | 9a723c164 | `narrow S S/score/narrow blind-s19-ccd3/cross-sector/narrow/null-offsets.tsv --lib LIB --out narrow.json` |
 | geometry | 05db50bb7 | `geometry S B --lib LIB --out geometry.json` |
 | e2e-geometry-1-median, -3-median, -3-edge | 57f8e3615 | `e2e S B --lib LIB --geometry --slab N --seed median\|edge --out FILE` |
+| geometry-slab1, -slab2, -slab4, -slab5 | 49b78f604 | `geometry S B --lib LIB --slab N --out FILE` |
 | e2e-geometry-1-edge | 4089a93d9 | `e2e S B --lib LIB --geometry --slab 1 --seed edge --out FILE` |
