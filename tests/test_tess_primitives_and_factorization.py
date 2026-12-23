@@ -80,12 +80,12 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         if mid_patch is not None:
             self.assertEqual(float(np.nanmax(np.abs(mid_patch))), 0.0)
 
-    def test_sample_epsf_patch_matches_centre_kernel_at_integer_pixel(self) -> None:
+    def test_sample_epsf_patch_at_integer_pixel_center(self) -> None:
         yy, xx = np.indices((23, 23), dtype=np.float64)
         grid = np.exp(-((xx - 11.0) ** 2 + (yy - 11.0) ** 2) / 8.0)
         sampled = primitives.sample_epsf_patch(grid, 10.0, 14.0, 10, 14)
-        centre = blind_search.centre_kernel(grid)
-        np.testing.assert_allclose(sampled, centre, rtol=0.0, atol=1e-15)
+        expected = blind_search.centre_kernel(grid)
+        np.testing.assert_allclose(sampled, expected, rtol=0.0, atol=1e-15)
 
     def test_observer_coupled_perspective_bound_and_five_sheet_demodulation(self) -> None:
         row15 = operator_factorization.rk4_demodulated_linearity_supremum_px(
