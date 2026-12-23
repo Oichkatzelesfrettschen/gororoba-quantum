@@ -105,3 +105,4 @@ tracks come back 4,096 members a batch.
   the recorded rates project past the 2-hour ceiling, so the wide run takes 1e-4 for slabs 2 to 6 and 1e-5 for slab 1,
   with draw indices 0 and 1 of docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json replaced by indices 2 and 3 of it
   (the stopped launch consumed 2 and 3 of the first draw). The decision lines do not change.
+- Host memory (2026-12-23T07:18:11.073Z): at 1e-4 slab 2 alone admits about 1.2e7 lattice points (580 MB of coordinates and 580 MB of parameters before the deduplicating copy), past the 2 GB line, and the workstation lease stayed with another session's gate. Two launches on indices 2 and 3 of the second draw stopped in slab 2 with no member hashed. The wide run takes 2e-5 for slabs 2 to 6 and 1e-5 for slab 1 on indices 4 and 5 of that draw; the slab 3 unit at 2e-5 already held 56 to 519 sampled pairs per strip, and the decision lines do not change.
