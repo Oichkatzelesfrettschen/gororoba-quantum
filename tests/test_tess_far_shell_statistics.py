@@ -147,6 +147,8 @@ class JointFit(unittest.TestCase):
         raw = np.sin(0.7548776662466927 * 2 * np.pi * phase)
         # The left strip is covered by 20 of 48 tracks, so its starts are dropped although some scores are finite.
         raw[20:, :, :60] = np.nan
+        # Track 3 crosses the strip and holds the best score of one valid start.
+        raw[3, 60, 100] = 6.0
         loud = raw.copy()
         loud[:20, :, :60] = 40.0
         plain, other = (joint.best_maps(torch.from_numpy(v.astype(np.float32))) for v in (raw, loud))
