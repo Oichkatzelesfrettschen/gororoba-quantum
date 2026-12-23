@@ -7,6 +7,7 @@ no seed) except in "narrow", and shifts are taken at a fixed stride from valid_o
   dense   the gather kernel on a dense lattice block per slab, checked against the merged gather
   e2e     enumeration, admission, strip codes, gather, LOO and maxima on a lattice sub-box of one slab
   geometry  geometry.cu (Kepler, interpolation, projection, admission) against TorchTracker and admit()
+  reads  scattered and sorted device read rates, the cache-miss reference for the gather kernel
   narrow  replay of the retained narrow null on real images, checked against null-maxima.tsv
 
 LIB holds libgather.so, libproject.so and libgeometry.so, built from wide-fused-unit/*.cu by
@@ -522,7 +523,7 @@ def e2e_cmd(args):
     seeds = u[ok]
     if not len(seeds):
         raise SystemExit(f"slab {args.slab}: no admitted point among the Halton seeds")
-    if args.seed == "edge":
+    if args.center == "edge":
         # the admitted seed whose sector 19 track comes closest to ADMIT_PX, so the box straddles the admission edge
         t19 = sky19.track(frame, P[ok], device)
         pick = int(np.argmax(np.linalg.norm(t19 - np.asarray(ref)[None], axis=2).max(axis=1)))
@@ -604,7 +605,11 @@ def e2e_cmd(args):
                 sync()
                 t = time.perf_counter()
                 T["kernel"] += t - t1
+            t2 = time.perf_counter()
             Z[sector] = loo_device(X)
+            sync()
+            t = time.perf_counter()
+            T["rest"] += t - t2
         f59, f73 = torch.isfinite(Z[59][:, R]), torch.isfinite(Z[73][:, R])
         counts["both"] += int((f59 & f73).sum())
         counts["59only"] += int((f59 & ~f73).sum())
@@ -628,7 +633,7 @@ def e2e_cmd(args):
         "gpu": torch.cuda.get_device_name(),
         "slab": args.slab,
         "box": args.box,
-        "seed": args.seed,
+        "center": args.center,
         "geometry_kernel": geo is not None,
         "admitted": n,
         "exact_tests": spent["tests"],
@@ -774,6 +779,28 @@ def geometry_cmd(args):
     return {"gpu": torch.cuda.get_device_name(), "slab": args.slab, "tracks": out}
 
 
+def reads_cmd(args):
+    """Scattered and sorted 8-byte device reads through index_select over a 2 GiB array: the rate the gather kernel's
+    reads would reach if each missed the cache."""
+    import torch
+
+    device = torch.device("cuda")
+    sync = torch.cuda.synchronize
+    src = torch.arange(1 << 28, dtype=torch.float64, device=device)
+    # an odd multiplier permutes the residues mod 2^28, so the indices scatter without a random draw
+    idx = (torch.arange(1 << 26, dtype=torch.int64, device=device) * 2654435761) % (1 << 28)
+    out = {}
+    for name, ix in (("random", idx), ("sorted", torch.sort(idx).values)):
+        torch.index_select(src, 0, ix)
+        sync()
+        t = time.perf_counter()
+        for _ in range(5):
+            torch.index_select(src, 0, ix)
+        sync()
+        out[name] = {"reads_per_s": 5 * len(ix) / (time.perf_counter() - t)}
+    return {"gpu": torch.cuda.get_device_name(), "array_bytes": 8 << 28, "reads": 1 << 26, "rates": out}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -788,13 +815,14 @@ def main(argv=None):
     sub.choices["dense"].add_argument("--half", type=int, default=4)
     sub.choices["e2e"].add_argument("--slab", type=int, default=3)
     sub.choices["e2e"].add_argument("--box", type=int, default=30)
-    sub.choices["e2e"].add_argument("--seed", choices=["median", "edge"], default="median")
+    sub.choices["e2e"].add_argument("--center", choices=["median", "edge"], default="median")
     sub.choices["e2e"].add_argument("--geometry", action="store_true", help="admission and tracks through geometry.cu")
     p = sub.add_parser("geometry")
     p.add_argument("root", type=Path)
     p.add_argument("binned", type=Path)
     p.add_argument("--slab", type=int, default=3)
     p.add_argument("--members", type=int, default=32768)
+    p = sub.add_parser("reads")
     p = sub.add_parser("narrow")
     p.add_argument("root", type=Path)
     p.add_argument("family", type=Path, help="the narrow family directory")
@@ -804,7 +832,14 @@ def main(argv=None):
         if p.prog.split()[-1] != "merged":
             p.add_argument("--lib", type=Path, required=True)
     args = ap.parse_args(argv)
-    cmds = {"merged": merged_cmd, "dense": dense_cmd, "e2e": e2e_cmd, "geometry": geometry_cmd, "narrow": narrow_cmd}
+    cmds = {
+        "merged": merged_cmd,
+        "dense": dense_cmd,
+        "e2e": e2e_cmd,
+        "geometry": geometry_cmd,
+        "reads": reads_cmd,
+        "narrow": narrow_cmd,
+    }
     result = cmds[args.cmd](args)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     args.out.write_text(text)

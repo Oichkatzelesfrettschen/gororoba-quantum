@@ -224,3 +224,16 @@ Zero rounding changes on every sky of slabs 1, 2, 4 and 5, and identical admissi
 entry) places both maxima at positions far off the strip, (13,492, -2,694) and (1,875,366, -1,633,361) px, where the
 tangent-plane map is steep; over positions within STRIP_MARGIN of the strips (40,076 and 1,363,261 of them) the largest
 differences are 5.8e-12 and 7.2e-12 px, and the scorer masks positions outside its strip. The against-line is not met.
+
+## Prediction 11: device read rates and the e2e units after the timer fix (written 2026-12-23T20:03:43.111Z)
+
+Inputs: the reads subcommand (index_select of 2^26 8-byte values from a 2 GiB float64 array, scattered by an odd
+multiplier mod 2^28, and the same indices sorted), and the five e2e runs repeated after the fix that times each
+sector's leave-one-out step under rest (e2e slab 3 median without geometry.cu; e2e --geometry on the four boxes).
+
+Prediction: scattered reads at 5e9 to 4e10 a second and sorted reads at least 3 times faster; in the slab 3 median box
+through geometry.cu the strip-track unit falls by 0.2 to 0.8 us an admitted member and rest rises by about the same,
+with the serial projection within 10 percent of 3.46e6 s.
+
+Against: scattered reads above 2e11 a second (the gather kernel's 6.2e11 a second would then sit within 3 times of
+uncached reads, and the cache reading would need a profiler).
