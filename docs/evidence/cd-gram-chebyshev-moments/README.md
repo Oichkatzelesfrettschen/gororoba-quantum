@@ -92,7 +92,8 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
 
 Statements 6 and 7 combine into a classical route: truncate T_k at degree J, about 2.6 k lambda / m^2 on the measured
 supports, and compute the J power sums by contraction, m^(2J) words of cost linear in n. The diagonal of A is m, so
-lambda >= m and J is at least of order k / m; on the drawn supports lambda / m stays near 4 as m grows eightfold. The
+lambda >= m and J is at least of order k / m; on the drawn supports at n = 8 lambda / m stays between 3.2 and 4.4 as m
+grows eightfold, and its dependence on n is not measured here. The
 route is subexponential in n when J log m = o(n), that is when k lambda log m / m^2 = o(n). A claim that no
 subexponential classical algorithm is known for these moments therefore needs the condition
 k lambda log m / m^2 = Omega(n) beside k polynomial in n; the outside analysis adds a rank condition on the support's
