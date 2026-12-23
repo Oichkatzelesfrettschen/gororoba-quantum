@@ -134,9 +134,10 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         row15 = operator_factorization.rk4_demodulated_linearity_supremum_px(
             15.0, "opposition", half_steps=40, angles=12
         )
-        self.assertGreater(row15["rk4_demodulated_sup_px"], 0.30)
-        self.assertLessEqual(row15["rk4_demodulated_sup_px"], 1.05 * row15["coupled_bound_px"])
-        self.assertLess(row15["rk4_5sheet_radial_demod_sup_px"], 0.10)
+        self.assertGreater(row15["rk4_demodulated_sup_px"], 0.44)
+        self.assertLessEqual(row15["rk4_demodulated_sup_px"], row15["coupled_bound_px"])
+        # The radial-sheet residual peaks at the sheet edges and stays above 0.10 px at 14 au.
+        self.assertGreater(row15["rk4_5sheet_radial_demod_sup_px"], 0.10)
 
         row30 = operator_factorization.rk4_demodulated_linearity_supremum_px(
             30.0, "quadrature", half_steps=40, angles=12
@@ -199,7 +200,10 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
 
     def test_heliocentric_linear_track_fits_bound_and_hyperbolic_bodies(self) -> None:
         ephem = ssqb.run_ephemeris_benchmarks()
-        self.assertEqual(len(ephem), 4)
+        self.assertEqual(len(ephem), 5)
+        registered = {row["body_class"]: row for row in ephem}["hyperbolic_interstellar_25au_v_inf_30km_s"]
+        self.assertAlmostEqual(registered["v_inf_km_s"], 30.0, places=9)
+        self.assertLess(registered["pi_delta_rel_error"], 1e-8)
         by_class = {row["body_class"]: row for row in ephem}
 
         mba = by_class["main_belt_asteroid_2.5au"]
@@ -216,5 +220,7 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         record_path = REPO_ROOT / "docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json"
         record = json.loads(record_path.read_text(encoding="utf-8"))
         ssqb.validate(record)
-        self.assertTrue(bool(record["summary_bounds"]["c0_universal_no_current_qpu_speedup_holds"]))
+        self.assertEqual(record["predictions"]["C0"]["status"], "no_computed_cell_reaches_unit_speedup")
+        self.assertEqual(record["predictions"]["P_Q2"]["status"], "falsified")
+        self.assertEqual(record["predictions"]["P_Q3"]["status"], "missed")
         self.assertLess(float(record["summary_bounds"]["max_speedup_upper_bound"]), 1.0e-3)

@@ -3,7 +3,8 @@
 Claim tested (C_0): every quantum algorithm executing on current retained quantum hardware runs slower in wall-clock
 time than classical hardware on archival solar-system moving-object and astrometric searches across TESS full-frame
 cubes, Gaia DR3/DR4 astrometric transit catalogs, and multi-epoch orbit-linking datasets, across every solar-system
-body class.
+body class. The computation covers 9 retained devices, 6 modeled algorithm families and 5 search regimes under the cost
+model of `evaluate_quantum_cell`; it bounds no algorithm outside them.
 
 Arithmetic: deterministic float64 bounds and exact int64/int32 shift-tree counts derived from tracked repository
 calibrations (`targets-v2.json`, `hardware.json`, `catalogue.json`, `box_kite_tuna_17_pre_t0_analysis.json`,
@@ -18,7 +19,10 @@ import csv
 import hashlib
 import json
 import math
+import resource
+import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -27,8 +31,10 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "gororoba_quantum"))
 
+import parallel  # noqa: E402
 from tess.blind_search import (  # noqa: E402
     ARCSEC_PER_RAD,
+    KM_S_TO_AU_DAY,
     escape_speed_au_day,
     shift_sum,
     tangent_basis,
@@ -37,6 +43,7 @@ from tess.blind_search import (  # noqa: E402
 from tess.operator_factorization import (  # noqa: E402
     EARTH_ORBITAL_SPEED_AU_DAY,
     GM_SUN_AU3_DAY2,
+    _lagrange_fg_fifth_order,
     build_dyadic_track_tree,
     evaluate_dyadic_track_tree,
     fit_heliocentric_linear_track,
@@ -60,6 +67,31 @@ INPUT_PATHS: dict[str, str] = {
 # Minimal reversible 2-qubit gate count for one QRAM-free 32-bit coordinate/ephemeris phase-oracle iteration.
 MINIMAL_ORACLE_CZ_PER_ITER: int = 128
 
+ALGORITHMS: tuple[str, ...] = (
+    "Q1_grover_amplitude_amplification",
+    "Q2_ambainis_collision_or_qaoa_mwis",
+    "Q3_qwht_qft_quantum_radon",
+    "Q4_photonic_post_detection_interferometry",
+    "Q5_qsvt_hhl_linear_whitening",
+    "Q6_quantum_amplitude_estimation_null_tail",
+)
+
+# Below this coherent survival the tomography shot count is reported as unbounded.
+QSVT_SURVIVAL_FLOOR: float = 1.0e-18
+
+_COMBINED = frozenset({"zero_job_overhead", "one_shot_per_hypothesis", "parallel_copies", "unit_readout_multiplier"})
+SENSITIVITY_ROWS: tuple[tuple[str, frozenset[str]], ...] = (
+    ("model", frozenset()),
+    ("zero_job_overhead", frozenset({"zero_job_overhead"})),
+    ("one_shot_per_hypothesis", frozenset({"one_shot_per_hypothesis"})),
+    ("parallel_copies", frozenset({"parallel_copies"})),
+    ("free_coherent_qram", frozenset({"free_coherent_qram"})),
+    ("noiseless", frozenset({"noiseless"})),
+    ("combined", _COMBINED),
+    ("combined_parallel_gates_free_qram", _COMBINED | {"half_chip_parallel_gates", "free_coherent_qram"}),
+)
+RELAXATIONS: frozenset[str] = frozenset().union(*(relax for _, relax in SENSITIVITY_ROWS))
+
 
 def require(condition: bool, message: str) -> None:
     """Raise ValueError when an invariant or validation requirement fails (active under `python -O`)."""
@@ -69,6 +101,11 @@ def require(condition: bool, message: str) -> None:
 
 def _sha256_path(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _log_grover_excess(k: int, theta: float, rate: float) -> float:
+    """Log of the marked-state excess `exp(-k * rate) * sin^2((2k + 1) theta)` on the first Grover lobe."""
+    return -float(k) * rate + 2.0 * math.log(math.sin(float(2 * k + 1) * theta))
 
 
 def _noise_capped_grover_best(
@@ -82,32 +119,27 @@ def _noise_capped_grover_best(
     After `k >= 1` Grover iterations on `M` hypotheses with per-iteration survival `exp(-gamma_coh * g_iter_cz)`,
     the marked-state signal excess above the maximally mixed background `1 / M` is bounded above by
     `excess(k) = exp(-k * gamma_coh * g_iter_cz) * sin^2((2k + 1) * arcsin(1 / sqrt(M)))`.
-    Resolving a marked item at unit expected hit count through terminal readout factor `delta_read` requires at
-    least `delta_read / max(excess(k), 1 / M)` shots.
+    `k_star` is the argmax over every integer `k` from 1 to the bound past which the excess is below `1e-12`,
+    capped one step past the first amplitude peak: the excess is log-concave on that lobe, and every later lobe
+    carries less survival. The shot count is `delta_read / max(excess(k_star) + 1 / M, 1 / M)`.
     """
     require(m_items >= 4.0 and gamma_coh >= 0.0 and g_iter_cz > 0.0 and delta_read >= 1.0, "invalid Grover inputs")
     theta = math.asin(1.0 / math.sqrt(m_items))
-    k_coherent = max(1, int(round(1.0 / max(gamma_coh * g_iter_cz, 1e-15))))
-    k_grover = max(1, int(math.floor((math.pi / (4.0 * theta)) - 0.5)))
-
-    candidates = sorted(
-        {
-            1,
-            min(k_coherent, k_grover),
-            max(1, min(k_coherent - 1, k_grover)),
-            min(k_coherent + 1, k_grover),
-        }
-    )
-    best_k = 1
-    best_excess = -1.0
-    for k in candidates:
-        log_surv = -float(k) * gamma_coh * g_iter_cz
-        surv = 0.0 if log_surv < -700.0 else math.exp(log_surv)
-        amp2 = math.sin(float(2 * k + 1) * theta) ** 2
-        excess = surv * amp2
-        if excess > best_excess:
-            best_excess = excess
-            best_k = k
+    rate = gamma_coh * g_iter_cz
+    high = max(1, int(math.floor((math.pi / (4.0 * theta)) - 0.5)) + 1)
+    if rate > 0.0:
+        high = min(high, max(1, int(math.ceil(12.0 * math.log(10.0) / rate))))
+    low = 1
+    while low < high:
+        mid = (low + high) // 2
+        if _log_grover_excess(mid + 1, theta, rate) > _log_grover_excess(mid, theta, rate):
+            low = mid + 1
+        else:
+            high = mid
+    best_k = low
+    log_surv = -float(best_k) * rate
+    surv = 0.0 if log_surv < -700.0 else math.exp(log_surv)
+    best_excess = surv * math.sin(float(2 * best_k + 1) * theta) ** 2
 
     # Total detection probability includes the incoherent background floor 1/M; expected shots >= delta_read / P_det.
     p_detect = min(1.0, max(best_excess + (1.0 / m_items), 1.0 / m_items))
@@ -237,8 +269,11 @@ def load_device_calibrations(root: Path) -> list[dict[str, Any]]:
                 "tau_2q_s": 1.0 / two_photon_rate_hz,
                 "eps_2q": 1.0 - hom,
                 "gamma_coh": -math.log(hom),
-                "readout_error": 1.0 - trans,
+                # Photon loss, not assignment error: the shot multiplier is the two-photon coincidence factor.
+                "readout_error": None,
+                "transmission_loss_per_photon": 1.0 - trans,
                 "delta_read": 1.0 / (trans**2),
+                "delta_read_model": "two_photon_coincidence_1_over_T_squared",
                 "t2_s": 1.0 / clk_hz,
                 "rep_or_shot_floor_s": 1.0 / two_photon_rate_hz,
                 "job_overhead_s": 1.0,
@@ -344,46 +379,68 @@ def load_search_regimes(root: Path) -> list[dict[str, Any]]:
     ]
 
 
-def evaluate_quantum_cell(device: dict[str, Any], algorithm: str, regime: dict[str, Any]) -> dict[str, Any]:
-    """Compute optimistic physical lower bound on `T_quantum_s` and strict upper bound on `S = T_cl / T_q`."""
+def evaluate_quantum_cell(
+    device: dict[str, Any],
+    algorithm: str,
+    regime: dict[str, Any],
+    relaxations: frozenset[str] = frozenset(),
+) -> dict[str, Any]:
+    """Compute the modeled lower bound on `T_quantum_s` and upper bound on `S = T_cl / T_q` under the cost model.
+
+    `relaxations` names optimistic departures from the model (`RELAXATIONS`). A cell the model cannot bound
+    (no deterministic photonic entangler, or QSVT survival below `QSVT_SURVIVAL_FLOOR`) reads `bounded: False`
+    with `None` time and speedup.
+    """
+    require(relaxations <= RELAXATIONS, "unknown relaxation")
     m_hyp = float(regime["hypotheses_M"])
     qrom_entries = float(regime["qrom_table_entries"])
     t_cl_stage = float(regime["classical_wall_s"])
     tau_2q = float(device["tau_2q_s"])
-    gamma = float(device["gamma_coh"])
-    delta_ro = float(device["delta_read"])
+    gamma = 0.0 if "noiseless" in relaxations else float(device["gamma_coh"])
+    delta_ro = 1.0 if "unit_readout_multiplier" in relaxations else float(device["delta_read"])
     t_shot_base = float(device["rep_or_shot_floor_s"])
-    t_job = float(device["job_overhead_s"])
+    t_job = 0.0 if "zero_job_overhead" in relaxations else float(device["job_overhead_s"])
+    usable = int(device["usable_qubits"])
+    index_qubits = math.ceil(math.log2(m_hyp))
+    # Independent circuit copies side by side, and two-qubit layers executed on disjoint pairs.
+    copies = float(max(1, usable // index_qubits)) if "parallel_copies" in relaxations else 1.0
+    gate_parallel = float(max(1, usable // 2)) if "half_chip_parallel_gates" in relaxations else 1.0
+    gate_s = tau_2q / gate_parallel
+    bounded = True
+    unbounded_reason = None
+    required_qubits = index_qubits
     is_photonic = device["substrate"] == "photonic_linear_optics"
-    # Optimal QRAM-free unary-iteration QROM lookup lower bound (Babbush et al. 2018): >= 2 * (L - 1) 2-qubit gates,
-    # omitted only when a synthetic fault-tolerant QRAM device explicitly declares `has_coherent_qram`.
-    has_qram = bool(device.get("has_coherent_qram", False))
+    # Cost of unary-iteration QROM (Babbush et al. 2018), 2 * (L - 1) two-qubit gates: one construction's cost, not a
+    # lower bound over all lookups (select-swap trades extra qubits for fewer gates).
+    has_qram = bool(device.get("has_coherent_qram", False)) or "free_coherent_qram" in relaxations
     g_qrom = 0.0 if has_qram else 2.0 * max(qrom_entries - 1.0, 0.0)
 
     if algorithm == "Q1_grover_amplitude_amplification":
         if is_photonic:
             # Passive linear optics lacks deterministic multi-qubit reversible phase-oracle arithmetic; postselected
             # KLM CZ succeeds with p <= 1/9 per gate, multiplying shot count by >= 9^G_iter (capped at 1e30 s).
-            t_q = 1.0e30
+            bounded, unbounded_reason = False, "no_deterministic_photonic_entangler"
+            t_q = math.inf
             limiter = "alpha_load_and_photonic_klm_postselection"
         else:
             g_iter = float(regime["oracle_cz_qram_free"]) + g_qrom
             k_star, _, min_shots = _noise_capped_grover_best(m_hyp, gamma, g_iter, delta_ro)
-            t_shot = t_shot_base + float(k_star) * g_iter * tau_2q
-            t_q = t_job + min_shots * t_shot
+            t_shot = t_shot_base + float(k_star) * g_iter * gate_s
+            t_q = t_job + min_shots * t_shot / copies
             limiter = "gamma_coh_and_alpha_load_no_qram"
 
     elif algorithm == "Q2_ambainis_collision_or_qaoa_mwis":
         # Compare QAOA against the classical MWIS conflict-resolution stage on identical subproblem count, and
         # Ambainis quantum-walk collision search against full hypothesis search; grant the QPU the better ratio.
         if is_photonic:
-            t_q = 1.0e25
+            bounded, unbounded_reason = False, "no_deterministic_photonic_entangler"
+            t_q = math.inf
             limiter = "photonic_no_deterministic_qubo_entangler"
         else:
             # Route A: Ambainis quantum walk over M hypotheses with QROM data lookup per walk step.
             g_walk = 1.5 * float(regime["oracle_cz_qram_free"]) + g_qrom
             k_walk, _, walk_shots = _noise_capped_grover_best(m_hyp, gamma, g_walk, delta_ro)
-            t_q_walk = t_job + walk_shots * (t_shot_base + float(k_walk) * g_walk * tau_2q)
+            t_q_walk = t_job + walk_shots * (t_shot_base + float(k_walk) * g_walk * gate_s) / copies
             s_walk = t_cl_stage / t_q_walk
 
             # Route B: QAOA on partitioned conflict subgraphs vs the classical MWIS conflict-resolution stage.
@@ -392,12 +449,13 @@ def evaluate_quantum_cell(device: dict[str, Any], algorithm: str, regime: dict[s
             qaoa_depth_cz = 24.0  # p=4 layers, degree-3 conflict graph routed on chip
             surv = math.exp(-gamma * qaoa_depth_cz)
             shots_per_eval = max(256.0, delta_ro / max(surv * surv, 1e-12))
-            t_q_mwis = t_job + n_subproblems * 10.0 * shots_per_eval * (t_shot_base + qaoa_depth_cz * tau_2q)
+            t_q_mwis = t_job + n_subproblems * 10.0 * shots_per_eval * (t_shot_base + qaoa_depth_cz * gate_s) / copies
             s_mwis = t_cl_mwis / t_q_mwis
 
             if s_mwis >= s_walk:
                 t_cl_stage = t_cl_mwis
                 t_q = t_q_mwis
+                required_qubits = 2  # each subproblem fits the chip; no hypothesis index register
                 limiter = "beta_clock_and_subjob_latency_vs_subms_branch_and_cut"
             else:
                 t_q = t_q_walk
@@ -407,8 +465,8 @@ def evaluate_quantum_cell(device: dict[str, Any], algorithm: str, regime: dict[s
         # Encoding qrom_entries classical amplitudes requires >= 2 * qrom_entries 2-qubit gates, and reading out
         # unknown sparse peaks of energy fraction ~ 1/M requires >= M * delta_read shots.
         state_prep_gates = max(g_qrom, 2.0 * qrom_entries)
-        t_shot = t_shot_base + state_prep_gates * tau_2q
-        t_q = t_job + m_hyp * delta_ro * t_shot
+        t_shot = t_shot_base + state_prep_gates * gate_s
+        t_q = t_job + m_hyp * delta_ro * t_shot / copies
         limiter = "alpha_load_state_prep_and_readout_sampling_bound"
 
     elif algorithm == "Q4_photonic_post_detection_interferometry":
@@ -417,14 +475,21 @@ def evaluate_quantum_cell(device: dict[str, Any], algorithm: str, regime: dict[s
         # `ceil(bins / modes)` thermo-optic mesh settings per hypothesis on photonic QPUs (or state-prep + 256 shots
         # per hypothesis on gate-model QPUs).
         bins_hyp = float(regime["bins_per_hypothesis"])
+        required_qubits = 1  # the hypothesis loop is classical
+        assumption = None
         if is_photonic:
             modes = max(float(device.get("modes", device["usable_qubits"])), 1.0)
             passes_per_hyp = math.ceil(bins_hyp / modes)
             t_per_mesh = max(0.010, 1000.0 * t_shot_base)
             t_q = t_job + m_hyp * float(passes_per_hyp) * t_per_mesh
         else:
-            prep_cz = 2.0 * bins_hyp
-            t_q = t_job + m_hyp * 256.0 * delta_ro * (t_shot_base + prep_cz * tau_2q)
+            # A gate-model chip has no interferometer mesh: the cell prepares the trial phases as a circuit and samples
+            # it, at an assumed shot count per hypothesis.
+            one_shot = "one_shot_per_hypothesis" in relaxations
+            shots_hyp = 1.0 if one_shot else 256.0
+            prep_cz = 0.0 if one_shot else 2.0 * bins_hyp
+            t_q = t_job + m_hyp * shots_hyp * delta_ro * (t_shot_base + prep_cz * gate_s) / copies
+            assumption = "gate_model_state_preparation_with_assumed_256_shots_per_hypothesis"
         limiter = "eta_dpi_focal_plane_phase_collapse_and_reconfig_rate"
 
     elif algorithm == "Q5_qsvt_hhl_linear_whitening":
@@ -434,35 +499,81 @@ def evaluate_quantum_cell(device: dict[str, Any], algorithm: str, regime: dict[s
         n_solves = float(regime["n_linear_solves"])
         kappa = float(regime["condition_kappa"])
         n_cols = float(regime["n_linear_cols"])
+        required_qubits = math.ceil(math.log2(n_cols))  # system register of the linear solve
         g_qsvt = kappa * 32.0
         surv = 0.0 if gamma * g_qsvt > 700.0 else math.exp(-gamma * g_qsvt)
-        tomography_shots = n_cols * 1.0e4 * delta_ro / max(surv, 1e-18)
-        t_q = t_job + n_solves * tomography_shots * (t_shot_base + g_qsvt * tau_2q)
+        if surv < QSVT_SURVIVAL_FLOOR:
+            bounded, unbounded_reason = False, "qsvt_survival_below_floor"
+            t_q = math.inf
+        else:
+            tomography_shots = n_cols * 1.0e4 * delta_ro / surv
+            t_q = t_job + n_solves * tomography_shots * (t_shot_base + g_qsvt * gate_s) / copies
         limiter = "kappa_cond_qsvt_depth_and_tomographic_readout"
 
     elif algorithm == "Q6_quantum_amplitude_estimation_null_tail":
         if is_photonic:
-            t_q = 1.0e30
+            bounded, unbounded_reason = False, "no_deterministic_photonic_entangler"
+            t_q = math.inf
             limiter = "photonic_no_coherent_qae_phase_estimation"
         else:
             # QAE for p = 1e-3 null tail wraps an inner oracle over the M-member family maximum + QROM data access.
             g_inner = float(regime["oracle_cz_qram_free"]) * 16.0 + g_qrom
             k_star, _, min_shots = _noise_capped_grover_best(m_hyp, gamma, g_inner, delta_ro)
-            t_q = t_job + 32.0 * min_shots * (t_shot_base + float(k_star) * g_inner * tau_2q)
+            t_q = t_job + 32.0 * min_shots * (t_shot_base + float(k_star) * g_inner * gate_s) / copies
             limiter = "gamma_coh_and_alpha_load_inner_family_max_oracle"
     else:
         raise ValueError(f"unknown algorithm {algorithm!r}")
 
-    speedup = t_cl_stage / t_q
-    return {
+    result = {
         "device": device["device"],
         "algorithm": algorithm,
         "regime": regime["regime"],
         "t_classical_s": t_cl_stage,
-        "t_quantum_lower_bound_s": t_q,
-        "speedup_upper_bound": speedup,
+        "bounded": bounded,
+        "t_quantum_lower_bound_s": t_q if bounded else None,
+        "speedup_upper_bound": t_cl_stage / t_q if bounded else None,
         "limiting_coefficient": limiter,
+        "required_qubits": required_qubits,
+        "executable": required_qubits <= usable,
     }
+    if not bounded:
+        result["unbounded_reason"] = unbounded_reason
+    if unbounded_reason == "qsvt_survival_below_floor":
+        # Survival held at the floor understates the shot count, so this is an upper bound on the speedup.
+        floor_time = t_job + float(regime["n_linear_solves"]) * (
+            float(regime["n_linear_cols"]) * 1.0e4 * delta_ro / QSVT_SURVIVAL_FLOOR
+        ) * (t_shot_base + float(regime["condition_kappa"]) * 32.0 * gate_s)
+        result["speedup_below"] = t_cl_stage / floor_time
+    if algorithm == "Q4_photonic_post_detection_interferometry" and assumption is not None:
+        result["assumption"] = assumption
+    return result
+
+
+def _summarize_cells(cells: list[dict[str, Any]]) -> dict[str, Any]:
+    """Maximum over bounded cells, over executable bounded cells, and the count of cells at or above unit speedup."""
+    bounded = [c for c in cells if c["bounded"]]
+    runnable = [c for c in bounded if c["executable"]]
+    top = max(bounded, key=lambda c: float(c["speedup_upper_bound"]))
+    return {
+        "max_speedup_upper_bound": float(top["speedup_upper_bound"]),
+        "max_cell": f"{top['device']}/{top['algorithm'][:2]}/{top['regime'][:2]}",
+        "max_executable_speedup_upper_bound": max(float(c["speedup_upper_bound"]) for c in runnable),
+        "cells_at_or_above_unit_speedup": sum(float(c["speedup_upper_bound"]) >= 1.0 for c in bounded),
+    }
+
+
+def compute_sensitivity(devices: list[dict[str, Any]], regimes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Recompute the whole matrix under each optimistic relaxation of the cost model."""
+    return [
+        {
+            "row": name,
+            "relaxations": sorted(relax),
+            **_summarize_cells(
+                [evaluate_quantum_cell(d, alg, reg, relax) for d in devices for alg in ALGORITHMS for reg in regimes]
+            ),
+        }
+        for name, relax in SENSITIVITY_ROWS
+    ]
 
 
 def compute_fault_tolerant_crossover(regimes: list[dict[str, Any]]) -> dict[str, Any]:
@@ -495,6 +606,10 @@ def compute_fault_tolerant_crossover(regimes: list[dict[str, Any]]) -> dict[str,
         "wide_eps_2q_star": eps_2q_star_coherence,
         "wide_max_logical_2q_gate_time_s": tau_logical_max_s,
         "wide_min_logical_qubits": 160,  # 6x32-bit state/ephemeris registers + reversible Kepler workspace
+        # eps* = 1 / D is the gate error at which the circuit survives with probability 1/e.
+        "survival_convention": "1/e",
+        "wide_eps_2q_star_at_survival_0p9": -math.log(0.9) / d_2q_star,
+        "r1_grover_iterations_ideal": k_ideal_r1,
         "r1_qram_coherent_bandwidth_star_bits_per_s": b_qram_star_bits_per_s,
     }
 
@@ -558,12 +673,73 @@ def _rounded_tracks_at_distance(
     return dx[keep], dy[keep]
 
 
+def _compression_row(case: tuple[float, int]) -> dict[str, Any]:
+    """Addition counts of the track tree for one distance floor and bin count."""
+    delta_au, n_bins = case
+    dx, dy = _rounded_tracks_at_distance(delta_au, n_bins=n_bins)
+    tree = build_dyadic_track_tree(dx, dy)
+    return {
+        "delta_au": delta_au,
+        "n_bins": n_bins,
+        "distinct_tracks": tree.n_tracks,
+        "tree_additions": tree.tree_additions,
+        "brute_additions": tree.brute_additions,
+        "compression_ratio": tree.compression_ratio,
+    }
+
+
+def run_compression_sweep() -> dict[str, list[dict[str, Any]]]:
+    """Compression against the track count (distance floor) and against the bin count at 30 au."""
+    by_tracks = [(d, 190) for d in (100.0, 60.0, 45.0, 30.0, 22.0, 15.0, 12.0, 10.0, 8.0)]
+    by_bins = [(30.0, n) for n in (48, 96, 190, 380)]
+    rows = parallel.ordered_map(_compression_row, [*by_tracks, *by_bins], min_items=2)
+    return {"by_track_count": rows[: len(by_tracks)], "by_bin_count": rows[len(by_tracks) :]}
+
+
+def measure_cost_worker(mode: str) -> dict[str, Any]:
+    """Wall time and peak resident memory of one evaluator on 1000 tracks of the 30 au bank, 74 x 178 frame."""
+    dx, dy = _rounded_tracks_at_distance(30.0)
+    keep = np.linspace(0, len(dx) - 1, 1000).astype(int)
+    dx, dy = dx[keep], dy[keep]
+    frame, row, col = np.indices((190, 74, 178), dtype=np.float64)
+    cube = np.sin(0.17 * frame + 0.31 * row - 0.23 * col)
+    del frame, row, col
+    start = time.perf_counter()
+    if mode == "tree":
+        out = evaluate_dyadic_track_tree(cube, build_dyadic_track_tree(dx, dy))
+    else:
+        out = np.empty((len(dx), 74, 178))
+        for track in range(len(dx)):
+            out[track] = shift_sum(cube, dx[track], dy[track])
+    wall = time.perf_counter() - start
+    require(out.shape == (1000, 74, 178), "cost run shape")
+    return {
+        "mode": mode,
+        "wall_s": round(wall, 2),
+        "peak_rss_mib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
+    }
+
+
+def measure_costs() -> dict[str, Any]:
+    """Run each evaluator in its own process. Timings vary by host and stay outside the byte-compared record."""
+    runs = []
+    for mode in ("shift_sum", "tree"):
+        done = subprocess.run(
+            [sys.executable, "-B", str(Path(__file__).resolve()), "--cost-worker", mode],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        runs.append(json.loads(done.stdout))
+    return {"tracks": 1000, "bins": 190, "frame": [74, 178], "runs": runs}
+
+
 def run_dyadic_dag_benchmarks() -> dict[str, Any]:
-    """Verify exact `DyadicTrackTree` compression and float64/int64 `shift_sum` parity at 30 au and 15 au."""
+    """Verify `DyadicTrackTree` parity with `shift_sum` at 30 au and count additions at 30 au and 15 au."""
     dx30, dy30 = _rounded_tracks_at_distance(30.0)
     tree30 = build_dyadic_track_tree(dx30, dy30)
 
-    # Verify numerical parity across ALL tracks on a deterministic non-random wave cube (core 12x12 + exact margins).
+    # Parity runs on a strided cover of the 30 au bank over a deterministic wave cube (12x12 core plus shift margins).
     mx, my = tree30.max_abs_dx, tree30.max_abs_dy
     ny, nx = 12 + 2 * my, 12 + 2 * mx
     t_idx = np.arange(tree30.n_bins, dtype=np.float64)[:, None, None]
@@ -654,7 +830,7 @@ def run_ephemeris_benchmarks() -> list[dict[str, Any]]:
     mid = int(times.size // 2)
     obs0 = obs_xyz[mid]
 
-    # Four representative solar-system classes (including radial velocity and unbound hyperbolic excess).
+    # Representative solar-system classes, including radial velocity and unbound hyperbolic excess.
     cases: list[dict[str, Any]] = [
         {
             "body_class": "main_belt_asteroid_2.5au",
@@ -677,9 +853,16 @@ def run_ephemeris_benchmarks() -> list[dict[str, Any]]:
         {
             "body_class": "hyperbolic_interstellar_25au_e_gt_1",
             "r0_vec": np.array([20.0, 12.0, 9.0], dtype=np.float64),
-            # Speed > v_esc(r0): sqrt(1.35^2 + (-0.60)^2 + (-1.15)^2) * v_esc = 1.87 * v_esc (~30 km/s excess).
+            # |v| = 1.87 v_esc(r0), an excess speed of 13.3 km/s.
             "v_frac_tan": (1.35, -0.60),
             "v_frac_rad": -1.15,
+        },
+        {
+            "body_class": "hyperbolic_interstellar_25au_v_inf_30km_s",
+            "r0_vec": np.array([20.0, 12.0, 9.0], dtype=np.float64),
+            "v_frac_tan": (1.35, -0.60),
+            "v_frac_rad": -1.15,
+            "v_inf_km_s": 30.0,
         },
     ]
 
@@ -696,6 +879,9 @@ def run_ephemeris_benchmarks() -> list[dict[str, Any]]:
         ft_e, ft_n = item["v_frac_tan"]
         fr = float(item["v_frac_rad"])
         v0_vec = v_esc * (ft_e * east + ft_n * north + fr * n0)
+        if "v_inf_km_s" in item:
+            speed = math.hypot(float(item["v_inf_km_s"]) * KM_S_TO_AU_DAY, v_esc)
+            v0_vec = v0_vec * (speed / float(np.linalg.norm(v0_vec)))
         speed_over_esc = float(np.linalg.norm(v0_vec)) / v_esc
 
         ra_deg, dec_deg = _simulate_two_body_radec(times, obs_xyz, r0_vec, v0_vec)
@@ -713,6 +899,7 @@ def run_ephemeris_benchmarks() -> list[dict[str, Any]]:
                 "fitted_delta_au": fit6.delta_au,
                 "pi_delta_rel_error": pi_rel_err,
                 "speed_over_escape": speed_over_esc,
+                "v_inf_km_s": (v_esc / KM_S_TO_AU_DAY) * math.sqrt(max(0.0, speed_over_esc**2 - 1.0)),
                 "is_unbound_hyperbolic": speed_over_esc > 1.0,
                 "fit6_max_residual_px": fit6.max_residual_px,
                 "fit6_rms_residual_px": fit6.rms_residual_px,
@@ -723,95 +910,199 @@ def run_ephemeris_benchmarks() -> list[dict[str, Any]]:
     return results
 
 
-def build_result(root: Path = REPO_ROOT) -> dict[str, Any]:
-    """Compute the deterministic solar-system quantum bounds and classical operator-factorization record."""
-    digests = {key: _sha256_path(root / rel) for key, rel in sorted(INPUT_PATHS.items())}
-    devices = load_device_calibrations(root)
-    regimes = load_search_regimes(root)
-    algorithms = [
-        "Q1_grover_amplitude_amplification",
-        "Q2_ambainis_collision_or_qaoa_mwis",
-        "Q3_qwht_qft_quantum_radon",
-        "Q4_photonic_post_detection_interferometry",
-        "Q5_qsvt_hhl_linear_whitening",
-        "Q6_quantum_amplitude_estimation_null_tail",
-    ]
+def _linearity_row(case: tuple[float, str]) -> dict[str, Any]:
+    r_au, geometry = case
+    return {**rk4_demodulated_linearity_supremum_px(r_au, geometry), "geometry": geometry}
 
-    cells = [evaluate_quantum_cell(d, alg, reg) for d in devices for alg in algorithms for reg in regimes]
-    max_speedup_cell = max(cells, key=lambda c: float(c["speedup_upper_bound"]))
-    min_speedup_cell = min(cells, key=lambda c: float(c["speedup_upper_bound"]))
-    crossover = compute_fault_tolerant_crossover(regimes)
 
-    radii_primary = (3.0, 5.0, 9.0, 15.0, 20.0, 30.0, 50.0)
-    linearity_rows: list[dict[str, Any]] = [
-        {**rk4_demodulated_linearity_supremum_px(r_au, geom), "geometry": geom}
-        for r_au in radii_primary
-        for geom in ("opposition", "quadrature")
-    ]
+def _phase_row(case: tuple[float, float]) -> dict[str, float]:
+    r_au, phase_deg = case
+    row = rk4_demodulated_linearity_supremum_px(r_au, "phase", phase_rad=math.radians(phase_deg))
+    return {
+        "r_au": r_au,
+        "phase_deg": phase_deg,
+        "sup_over_coupled": row["rk4_demodulated_sup_px"] / row["coupled_bound_px"],
+    }
 
-    # Fresh out-of-sample radii testing the post-falsification observer-coupled perspective law and 26 au crossover.
-    radii_fresh = (12.0, 26.0, 40.0)
-    fresh_linearity_rows: list[dict[str, Any]] = [
-        {**rk4_demodulated_linearity_supremum_px(r_au, geom), "geometry": geom}
-        for r_au in radii_fresh
-        for geom in ("opposition", "quadrature")
-    ]
 
-    dyadic = run_dyadic_dag_benchmarks()
-    ephemeris = run_ephemeris_benchmarks()
+def _crossing_at_elongation(case: tuple[str, float, float, float]) -> float:
+    """Observer-target distance at which the sampled residual equals 0.10 px along one elongation."""
+    key, elongation_deg, low, high = case
+    elongation = math.radians(elongation_deg)
 
-    gate_qpus = [d for d in devices if d["substrate"] != "photonic_linear_optics"]
-    garnet_dev = next(d for d in devices if d["device"] == "garnet")
+    def excess(delta_au: float) -> float:
+        x, y = 1.0 + delta_au * math.cos(elongation), delta_au * math.sin(elongation)
+        row = rk4_demodulated_linearity_supremum_px(math.hypot(x, y), "phase", phase_rad=math.atan2(y, x))
+        return row[key] - 0.10
 
-    # Evaluate pre-registered predictions P-Q1..P-Q3 and P-C1..P-C3 verbatim against commit 80568b351.
-    pq1_holds = all(float(c["speedup_upper_bound"]) < 1.0e-3 for c in cells)
-    c0_holds = all(float(c["speedup_upper_bound"]) < 1.0 for c in cells)
-    pq2_holds = all(1 <= int(d["k_star_minimal_oracle"]) <= 8 for d in gate_qpus) and (
-        float(garnet_dev["measured_grover_3q_f_raw"]) < 0.0
-    )
+    require(excess(low) > 0.0 > excess(high), "0.10 px crossing not bracketed")
+    while high - low > 0.02:
+        mid = 0.5 * (low + high)
+        low, high = (mid, high) if excess(mid) > 0.0 else (low, mid)
+    return high
+
+
+def compute_phase_scan() -> dict[str, Any]:
+    """Scan the observer-target phase: coupled-estimate ratios and the 0.10 px crossing distances."""
+    phases = [10.0 * k for k in range(19)]
+    radii = (5.0, 9.0, 12.0, 15.0, 26.0, 40.0)
+    rows = parallel.ordered_map(_phase_row, [(r, p) for r in radii for p in phases], min_items=2)
+    worst = [max((row for row in rows if row["r_au"] == r), key=lambda row: row["sup_over_coupled"]) for r in radii]
+    crossings: dict[str, Any] = {}
+    for name, key, low, high in (
+        ("rigid", "rk4_demodulated_sup_px", 18.0, 40.0),
+        ("five_sheet", "rk4_5sheet_radial_demod_sup_px", 8.0, 30.0),
+    ):
+        found = parallel.ordered_map(_crossing_at_elongation, [(key, p, low, high) for p in phases], min_items=2)
+        at = max(range(len(phases)), key=lambda i: found[i])
+        crossings[name] = {"delta0_au": round(found[at], 1), "elongation_deg": phases[at]}
+    return {"sup_over_coupled_worst_phase": worst, "crossing_0p10px": crossings, "phase_step_deg": 10.0}
+
+
+def check_lagrange_series(series: Any = _lagrange_fg_fifth_order) -> dict[str, float]:
+    """Truncation order of `f` against the circular closed form `cos(n tau)` at 40 and 20 days, 1 au."""
+    mean_motion = math.sqrt(GM_SUN_AU3_DAY2)
+    tau = np.array([40.0, 20.0])
+    f, _ = series(tau, np.array([1.0, 0.0, 0.0]), np.array([0.0, mean_motion, 0.0]))
+    error = np.abs(f - np.cos(mean_motion * tau))
+    return {"f_error_40d": float(error[0]), "observed_order": round(float(np.log2(error[0] / error[1])), 3)}
+
+
+def _pq2_table(devices: list[dict[str, Any]], regimes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Quantum shots over classical trial evaluations `M` for the minimal oracle on each gate-model QPU."""
+    sizes = [1.0e4, 1.0e6, *(float(r["hypotheses_M"]) for r in regimes)]
+    table = []
+    for d in devices:
+        if d["substrate"] == "photonic_linear_optics":
+            continue
+        ratios = [
+            _noise_capped_grover_best(m, d["gamma_coh"], float(MINIMAL_ORACLE_CZ_PER_ITER), d["delta_read"])[2] / m
+            for m in sizes
+        ]
+        table.append(
+            {
+                "device": d["device"],
+                "k_star": d["k_star_minimal_oracle"],
+                "min_shots_over_M": min(ratios),
+                "max_shots_over_M": max(ratios),
+            }
+        )
+    return table
+
+
+def derive_predictions(result: dict[str, Any]) -> dict[str, Any]:
+    """Judge each committed prediction of PREDICTIONS-solar-system-quantum-bounds.md from the record's numbers."""
+    cells = result["speedup_cells"]
+    values = [float(c["speedup_upper_bound"]) for c in cells if c["bounded"]]
+    below = [float(c["speedup_below"]) for c in cells if "speedup_below" in c]
+    pq2 = result["grover_minimal_oracle"]
+    garnet = next(d for d in result["devices"] if d["device"] == "garnet")
+    cross = result["fault_tolerant_crossover"]
+    dyadic = result["dyadic_dag_benchmarks"]
+    linearity = [*result["parallax_linearity_table"], *result["parallax_linearity_fresh_validation"]]
+    far = [r for r in linearity if float(r["delta_au"]) >= 15.0 - 1.0e-9]
+    near = [r for r in linearity if float(r["delta_au"]) >= 9.0 - 1.0e-9]
+    ephemeris = result["heliocentric_ephemeris_benchmarks"]
+    registered = [r for r in ephemeris if r["body_class"] != "hyperbolic_interstellar_25au_e_gt_1"]
+    mba = next(r for r in ephemeris if r["body_class"] == "main_belt_asteroid_2.5au")
+
+    def status(holds: bool, falsified: bool) -> str:
+        return "holds" if holds else "falsified" if falsified else "missed"
+
+    pq1_falsified = max(values) >= 1.0e-3
+    k_ok = all(1 <= int(row["k_star"]) <= 8 for row in pq2)
+    garnet_ok = float(garnet["measured_grover_3q_f_raw"]) < 0.0
+    shots_ok = all(float(row["min_shots_over_M"]) > 1.0 for row in pq2)
     pq3_holds = (
-        float(crossover["wide_eps_2q_star"]) < 1.0e-8
-        and float(crossover["wide_coherent_2q_depth_star"]) > 1.0e8
-        and float(crossover["r1_qram_coherent_bandwidth_star_bits_per_s"]) > 1.0e12
+        float(cross["wide_eps_2q_star"]) < 1.0e-9
+        and float(cross["wide_coherent_2q_depth_star"]) > 1.0e8
+        and float(cross["r1_qram_coherent_bandwidth_star_bits_per_s"]) > 1.0e12
     )
-    pc1_preregistered_holds = all(
-        float(r["rk4_demodulated_sup_px"]) < 0.10 for r in linearity_rows if float(r["delta_au"]) >= 14.0
-    ) and all(float(r["rk4_demodulated_sup_px"]) < 0.50 for r in linearity_rows if float(r["delta_au"]) >= 8.0)
-    pc2_preregistered_holds = (
+    pc1_far = all(float(r["rk4_demodulated_sup_px"]) < 0.10 for r in far)
+    pc1_near = all(float(r["rk4_demodulated_sup_px"]) < 0.50 for r in near)
+    pc1_amgm = all(abs(float(r["am_gm_self_bound_px"]) / float(r["rk4_demodulated_sup_px"]) - 1.0) <= 0.15 for r in far)
+    pc2_holds = (
         float(dyadic["grid_30au"]["max_core_float64_abs_diff"]) <= 1.0e-12
         and int(dyadic["grid_30au"]["max_core_int64_abs_diff"]) == 0
         and float(dyadic["grid_30au"]["compression_ratio"]) >= 12.0
         and float(dyadic["grid_15au"]["compression_ratio"]) >= 20.0
     )
-    mba_row = next(r for r in ephemeris if r["body_class"] == "main_belt_asteroid_2.5au")
     pc3_holds = (
-        all(float(r["fit6_max_residual_px"]) < 0.25 and float(r["pi_delta_rel_error"]) < 0.01 for r in ephemeris)
-        and float(mba_row["straight4_30au_max_residual_px"]) > 1.5
+        all(float(r["fit6_max_residual_px"]) < 0.25 and float(r["pi_delta_rel_error"]) < 0.01 for r in registered)
+        and float(mba["straight4_30au_max_residual_px"]) > 1.5
     )
-
-    # Evaluate post-falsification findings on both primary and fresh out-of-sample radii.
-    all_linearity = [*linearity_rows, *fresh_linearity_rows]
-    coupled_bound_dominates = all(
-        float(r["rk4_demodulated_sup_px"]) <= 1.05 * float(r["coupled_bound_px"])
-        for r in all_linearity
-        if float(r["delta_au"]) >= 8.0
-    )
-    rigid_demod_sub_0p1_above_25au = all(
-        float(r["rk4_demodulated_sup_px"]) < 0.10 for r in all_linearity if float(r["delta_au"]) >= 25.0
-    )
-    five_sheet_sub_0p1_above_14au = all(
-        float(r["rk4_5sheet_radial_demod_sup_px"]) < 0.10 for r in all_linearity if float(r["delta_au"]) >= 14.0
-    )
-    dyadic_exact_parity_holds = (
-        float(dyadic["grid_30au"]["max_core_float64_abs_diff"]) <= 1.0e-12
-        and int(dyadic["grid_30au"]["max_core_int64_abs_diff"]) == 0
-    )
-    dyadic_bresenham_saturation_band = (
-        9.0 <= float(dyadic["grid_30au"]["compression_ratio"]) <= 10.5
-        and 9.0 <= float(dyadic["grid_15au"]["compression_ratio"]) <= 10.5
-    )
-
     return {
+        "C0": {"status": "falsified" if max(values) >= 1.0 else "no_computed_cell_reaches_unit_speedup"},
+        "P_Q1": {
+            "status": status(not pq1_falsified, pq1_falsified),
+            "expected_band_upper_1e_minus_4_missed": max(values) > 1.0e-4,
+            "expected_band_lower_1e_minus_18_missed": min([*values, *below]) < 1.0e-18,
+        },
+        "P_Q2": {
+            "status": status(k_ok and garnet_ok and shots_ok, not (k_ok and shots_ok)),
+            "k_star_within_1_to_8": k_ok,
+            "shots_exceed_classical_trials": shots_ok,
+            "devices_with_fewer_shots_than_M": [r["device"] for r in pq2 if float(r["min_shots_over_M"]) <= 1.0],
+        },
+        "P_Q3": {"status": status(pq3_holds, float(cross["wide_eps_2q_star"]) >= 1.0e-6)},
+        "P_C1": {
+            "status": status(pc1_far and pc1_near and pc1_amgm, not (pc1_far and pc1_near)),
+            "below_0p10px_from_15au": pc1_far,
+            "below_0p50px_from_9au": pc1_near,
+            "am_gm_within_15_percent": pc1_amgm,
+        },
+        "P_C2": {"status": status(pc2_holds, not pc2_holds)},
+        "P_C3": {"status": status(pc3_holds, not pc3_holds)},
+    }
+
+
+def derive_findings(result: dict[str, Any]) -> dict[str, bool]:
+    """Sentences the results note states about the measurements made after the committed predictions missed."""
+    scan = result["parallax_phase_scan"]
+    ratios = {row["r_au"]: row["sup_over_coupled"] for row in scan["sup_over_coupled_worst_phase"]}
+    sweep = result["dyadic_dag_benchmarks"]["compression_sweep"]
+    large = [r["compression_ratio"] for r in sweep["by_track_count"] if r["distinct_tracks"] >= 10_000]
+    by_bins = [r["compression_ratio"] for r in sweep["by_bin_count"]]
+    dyadic = result["dyadic_dag_benchmarks"]["grid_30au"]
+    return {
+        "coupled_estimate_bounds_sampled_supremum_from_12au": all(v <= 1.0 for r, v in ratios.items() if r >= 12.0),
+        "coupled_estimate_exceeded_at_9au_by_under_0p1_percent": 1.0 < ratios[9.0] < 1.001,
+        "coupled_estimate_exceeded_at_5au": ratios[5.0] > 1.0,
+        "rigid_crossing_beyond_25au": scan["crossing_0p10px"]["rigid"]["delta0_au"] > 25.0,
+        "five_sheet_crossing_between_14au_and_17au": 14.0 < scan["crossing_0p10px"]["five_sheet"]["delta0_au"] < 17.0,
+        "dyadic_30au_exact_shift_sum_parity": float(dyadic["max_core_float64_abs_diff"]) <= 1.0e-12
+        and int(dyadic["max_core_int64_abs_diff"]) == 0,
+        "compression_plateau_between_9_and_10_from_1e4_tracks": bool(large) and all(9.0 <= v <= 10.0 for v in large),
+        "compression_grows_with_bin_count": all(a < b for a, b in zip(by_bins, by_bins[1:], strict=False)),
+    }
+
+
+def build_result(root: Path = REPO_ROOT) -> dict[str, Any]:
+    """Compute the deterministic solar-system quantum bounds and classical operator-factorization record."""
+    digests = {key: _sha256_path(root / rel) for key, rel in sorted(INPUT_PATHS.items())}
+    devices = load_device_calibrations(root)
+    regimes = load_search_regimes(root)
+
+    cells = [evaluate_quantum_cell(d, alg, reg) for d in devices for alg in ALGORITHMS for reg in regimes]
+    bounded = [c for c in cells if c["bounded"]]
+    max_speedup_cell = max(bounded, key=lambda c: float(c["speedup_upper_bound"]))
+    crossover = compute_fault_tolerant_crossover(regimes)
+
+    geometries = ("opposition", "quadrature")
+    radii_primary = (3.0, 5.0, 9.0, 15.0, 20.0, 30.0, 50.0)
+    radii_fresh = (12.0, 26.0, 40.0)
+    # The committed thresholds name observer-target distances of 9 au and 15 au.
+    at_delta = [(d + 1.0, "opposition") for d in (9.0, 15.0)] + [
+        (math.sqrt(d * d + 1.0), "quadrature") for d in (9.0, 15.0)
+    ]
+    primary = [*((r, g) for r in radii_primary for g in geometries), *at_delta]
+    fresh = [(r, g) for r in radii_fresh for g in geometries]
+    rows = parallel.ordered_map(_linearity_row, [*primary, *fresh], min_items=2)
+
+    dyadic = run_dyadic_dag_benchmarks()
+    dyadic["compression_sweep"] = run_compression_sweep()
+
+    result: dict[str, Any] = {
         "schema": "solar-system-quantum-bounds-v1",
         "deterministic": True,
         "random_draws": 0,
@@ -820,35 +1111,43 @@ def build_result(root: Path = REPO_ROOT) -> dict[str, Any]:
         "regimes": regimes,
         "summary_bounds": {
             "total_cells": len(cells),
+            "bounded_cells": len(bounded),
+            "executable_cells": sum(c["executable"] for c in cells),
+            "index_register_exceeds_device_cells": sum(
+                math.ceil(math.log2(reg["hypotheses_M"])) > d["usable_qubits"]
+                for d in devices
+                for _ in ALGORITHMS
+                for reg in regimes
+            ),
             "max_speedup_upper_bound": float(max_speedup_cell["speedup_upper_bound"]),
             "max_speedup_cell": max_speedup_cell,
-            "min_speedup_upper_bound": float(min_speedup_cell["speedup_upper_bound"]),
-            "c0_universal_no_current_qpu_speedup_holds": c0_holds,
+            "min_bounded_speedup_upper_bound": min(float(c["speedup_upper_bound"]) for c in bounded),
         },
+        "sensitivity": compute_sensitivity(devices, regimes),
         "speedup_cells": cells,
+        "grover_minimal_oracle": _pq2_table(devices, regimes),
         "fault_tolerant_crossover": crossover,
-        "parallax_linearity_table": linearity_rows,
-        "parallax_linearity_fresh_validation": fresh_linearity_rows,
+        "parallax_linearity_table": rows[: len(primary)],
+        "parallax_linearity_fresh_validation": rows[len(primary) :],
+        "parallax_phase_scan": compute_phase_scan(),
         "dyadic_dag_benchmarks": dyadic,
-        "heliocentric_ephemeris_benchmarks": ephemeris,
-        "predictions": {
-            "C0_no_current_quantum_speedup": c0_holds,
-            "P_Q1_all_cells_below_1e_minus_3": pq1_holds,
-            "P_Q2_grover_k_star_at_most_8_and_garnet_negative_curvature": pq2_holds,
-            "P_Q3_fault_tolerant_crossover_thresholds": pq3_holds,
-            "P_C1_preregistered_rigid_demod_below_0p1px_at_15au": pc1_preregistered_holds,
-            "P_C2_preregistered_dyadic_above_12x_and_20x": pc2_preregistered_holds,
-            "P_C3_six_param_ephemeris_all_classes": pc3_holds,
-        },
-        "post_falsification_findings": {
-            "F_C1a_observer_radial_parallax_coupling_refutes_15au_rigid_bound": not pc1_preregistered_holds,
-            "F_C1b_coupled_perspective_bound_holds_across_primary_and_fresh_radii": coupled_bound_dominates,
-            "F_C1c_rigid_demod_below_0p1px_for_delta_ge_25au": rigid_demod_sub_0p1_above_25au,
-            "F_C1d_five_radial_sheets_restore_sub_0p1px_down_to_14au": five_sheet_sub_0p1_above_14au,
-            "F_C2a_dyadic_dag_exact_shift_sum_parity": dyadic_exact_parity_holds,
-            "F_C2b_bresenham_subpixel_phase_saturates_raw_compression_near_9p3x": dyadic_bresenham_saturation_band,
-        },
+        "heliocentric_ephemeris_benchmarks": run_ephemeris_benchmarks(),
+        "lagrange_series_check": check_lagrange_series(),
     }
+    result["predictions"] = derive_predictions(result)
+    result["post_falsification_findings"] = derive_findings(result)
+    return result
+
+
+EXPECTED_STATUS: dict[str, str] = {
+    "C0": "no_computed_cell_reaches_unit_speedup",
+    "P_Q1": "holds",
+    "P_Q2": "falsified",
+    "P_Q3": "missed",
+    "P_C1": "falsified",
+    "P_C2": "falsified",
+    "P_C3": "holds",
+}
 
 
 def validate(result: dict[str, Any]) -> None:
@@ -859,29 +1158,51 @@ def validate(result: dict[str, Any]) -> None:
     require(len(result["regimes"]) == 5, "expected all 5 solar-system search regimes")
     require(result["summary_bounds"]["total_cells"] == 270, "expected 9 x 6 x 5 = 270 evaluation cells")
 
-    preds = result["predictions"]
-    for key in (
-        "C0_no_current_quantum_speedup",
-        "P_Q1_all_cells_below_1e_minus_3",
-        "P_Q2_grover_k_star_at_most_8_and_garnet_negative_curvature",
-        "P_Q3_fault_tolerant_crossover_thresholds",
-        "P_C3_six_param_ephemeris_all_classes",
-    ):
-        require(preds.get(key) is True, f"prediction check failed: {key}")
-
-    # Pre-registered P-C1 and P-C2 falsifications must stay truthfully recorded alongside their causal laws.
+    cells = result["speedup_cells"]
+    unbounded = [c for c in cells if not c["bounded"]]
     require(
-        preds.get("P_C1_preregistered_rigid_demod_below_0p1px_at_15au") is False,
-        "expected P-C1 rigid 15 au prediction to record falsification by observer-target radial-parallax coupling",
+        all(c["speedup_upper_bound"] is None and c["t_quantum_lower_bound_s"] is None for c in unbounded),
+        "an unbounded cell carries a number",
     )
     require(
-        preds.get("P_C2_preregistered_dyadic_above_12x_and_20x") is False,
-        "expected P-C2 raw Bresenham >=12x/20x prediction to record falsification by subpixel staircase phase",
+        result["summary_bounds"]["min_bounded_speedup_upper_bound"]
+        == min(float(c["speedup_upper_bound"]) for c in cells if c["bounded"]),
+        "minimum includes an unbounded cell",
+    )
+    require(
+        all(
+            c["executable"] == (c["required_qubits"] <= d["usable_qubits"])
+            for d in result["devices"]
+            for c in cells
+            if c["device"] == d["device"]
+        ),
+        "executable flag disagrees with the register width",
     )
 
-    findings = result["post_falsification_findings"]
-    for key, passed in findings.items():
-        require(passed is True, f"post-falsification law failed: {key}")
+    sensitivity = {row["row"]: row for row in result["sensitivity"]}
+    require(list(sensitivity) == [name for name, _ in SENSITIVITY_ROWS], "sensitivity rows incomplete")
+    require(
+        sensitivity["model"]["max_speedup_upper_bound"] == result["summary_bounds"]["max_speedup_upper_bound"],
+        "sensitivity baseline disagrees with the matrix",
+    )
+    for name in ("zero_job_overhead", "one_shot_per_hypothesis", "parallel_copies", "free_coherent_qram", "combined"):
+        require(
+            sensitivity[name]["cells_at_or_above_unit_speedup"] == 0, f"sensitivity row crosses unit speedup: {name}"
+        )
+    for name in ("noiseless", "combined_parallel_gates_free_qram"):
+        require(
+            sensitivity[name]["cells_at_or_above_unit_speedup"] > 0
+            and sensitivity[name]["max_speedup_upper_bound"] >= 1.0,
+            f"sensitivity row no longer crosses unit speedup: {name}",
+        )
+
+    require(result["lagrange_series_check"]["observed_order"] >= 5.7, "Lagrange series is below fifth order")
+    require(result["predictions"] == derive_predictions(result), "prediction verdicts disagree with the numbers")
+    for key, expected in EXPECTED_STATUS.items():
+        require(result["predictions"][key]["status"] == expected, f"prediction verdict moved: {key}")
+    require(result["post_falsification_findings"] == derive_findings(result), "findings disagree with the numbers")
+    for key, passed in result["post_falsification_findings"].items():
+        require(passed is True, f"measured finding failed: {key}")
 
 
 def serialize_result(result: dict[str, Any]) -> str:
@@ -889,8 +1210,56 @@ def serialize_result(result: dict[str, Any]) -> str:
     return json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
+# Sections whose floats pass through least-squares or optimizer iterations, which move in the last digits with the
+# NumPy and BLAS builds. Every other value in the record is compared byte for byte.
+TOLERANT_SECTIONS: tuple[str, ...] = (
+    "heliocentric_ephemeris_benchmarks",
+    "parallax_linearity_table",
+    "parallax_linearity_fresh_validation",
+    "parallax_phase_scan",
+)
+RELATIVE_TOLERANCE: float = 1.0e-9
+# Residuals of a noiseless fit sit at rounding level, so they carry an absolute tolerance: pixels for the residuals,
+# dimensionless for the relative inverse-distance error.
+ABSOLUTE_TOLERANCE: dict[str, float] = {
+    "fit6_max_residual_px": 1.0e-9,
+    "fit6_rms_residual_px": 1.0e-9,
+    "pi_delta_rel_error": 1.0e-10,
+}
+
+
+def _adopt_recorded(computed: Any, recorded: Any, key: str = "") -> Any:
+    """Return `computed` with each float replaced by the recorded float it matches within the stated tolerance."""
+    if isinstance(computed, dict) and isinstance(recorded, dict):
+        return {k: _adopt_recorded(v, recorded.get(k), k) for k, v in computed.items()}
+    if isinstance(computed, list) and isinstance(recorded, list) and len(computed) == len(recorded):
+        return [_adopt_recorded(c, r, key) for c, r in zip(computed, recorded, strict=True)]
+    if isinstance(computed, float) and isinstance(recorded, float):
+        close = math.isclose(computed, recorded, rel_tol=RELATIVE_TOLERANCE, abs_tol=ABSOLUTE_TOLERANCE.get(key, 0.0))
+        return recorded if close else computed
+    return computed
+
+
+def check_record(result: dict[str, Any], existing: str) -> bool:
+    """True when `existing` equals the recomputed record, under the tolerances of `TOLERANT_SECTIONS` alone."""
+    recorded = json.loads(existing)
+    adopted = {
+        key: _adopt_recorded(value, recorded.get(key), key) if key in TOLERANT_SECTIONS else value
+        for key, value in result.items()
+    }
+    return serialize_result(adopted) == existing
+
+
+def _rejected(result: dict[str, Any]) -> bool:
+    try:
+        validate(result)
+    except ValueError:
+        return True
+    return False
+
+
 def run_self_test() -> None:
-    """Verify the record and execute six paired mutant controls that must fail for their named reasons."""
+    """Verify the record and execute paired mutant controls that must fail for their named reasons."""
     result = build_result()
     validate(result)
 
@@ -915,7 +1284,13 @@ def run_self_test() -> None:
     ft_cell = evaluate_quantum_cell(ft_device, "Q1_grover_amplitude_amplification", wide_reg)
     require(float(ft_cell["speedup_upper_bound"]) > 1.0, "mutant 1 control failed: ideal FT QPU did not exceed S=1")
 
-    # Mutant 2: Zero-decoherence QPU exceeds k_star <= 8 ceiling at M = 1e6.
+    # Mutant 2: the argmax matches an exhaustive scan on every device, and a low-noise QPU exceeds k_star <= 8.
+    for device in result["devices"]:
+        rate = float(device["gamma_coh"]) * MINIMAL_ORACLE_CZ_PER_ITER
+        theta = math.asin(1.0 / math.sqrt(1.0e6))
+        scan = max(range(1, 790), key=lambda k: math.exp(-k * rate) * math.sin((2 * k + 1) * theta) ** 2)
+        found, _, _ = _noise_capped_grover_best(1.0e6, device["gamma_coh"], float(MINIMAL_ORACLE_CZ_PER_ITER), 1.0)
+        require(found == scan, f"Grover argmax differs from the exhaustive scan: {device['device']}")
     k_mut, _, _ = _noise_capped_grover_best(1.0e6, 1.0e-9, float(MINIMAL_ORACLE_CZ_PER_ITER), 1.0)
     require(k_mut > 8, "mutant 2 control failed: low-noise Grover ceiling stayed <= 8")
 
@@ -967,40 +1342,79 @@ def run_self_test() -> None:
         "mutant 5 control failed: 30 au straight track fit main-belt orbit within 1.5 px",
     )
 
-    # Mutant 6: validate() rejects a falsified prediction flag.
+    # Mutant 10: the record comparison tolerates rounding-level drift in optimizer floats and nothing else.
+    rendered = serialize_result(result)
+    drifted = json.loads(rendered)
+    drifted["heliocentric_ephemeris_benchmarks"][0]["fitted_delta_au"] *= 1.0 + 1.0e-12
+    require(check_record(result, serialize_result(drifted)), "mutant 10 control failed: rounding drift rejected")
+    drifted["heliocentric_ephemeris_benchmarks"][0]["fitted_delta_au"] *= 1.0 + 1.0e-6
+    require(not check_record(result, serialize_result(drifted)), "mutant 10 control failed: a real change accepted")
+    exact = json.loads(rendered)
+    exact["summary_bounds"]["max_speedup_upper_bound"] *= 1.0 + 1.0e-12
+    require(not check_record(result, serialize_result(exact)), "mutant 10 control failed: an exact key drifted")
+
+    # Mutant 6: validate() rejects a tampered verdict.
     tampered = json.loads(serialize_result(result))
-    tampered["predictions"]["C0_no_current_quantum_speedup"] = False
-    rejected = False
-    try:
-        validate(tampered)
-    except ValueError:
-        rejected = True
-    require(rejected, "mutant 6 control failed: validate accepted a falsified prediction")
+    tampered["predictions"]["P_Q3"]["status"] = "holds"
+    require(_rejected(tampered), "mutant 6 control failed: validate accepted a tampered verdict")
+
+    # Mutant 7: the t^4 coefficient 3u in place of u drops the series to fourth order.
+    def with_wrong_t4(tau: np.ndarray, r0: np.ndarray, v0: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        f, g = _lagrange_fg_fifth_order(tau, r0, v0)
+        u = GM_SUN_AU3_DAY2 / float(np.linalg.norm(r0)) ** 3
+        return f + (u / 24.0) * (2.0 * u) * tau**4, g
+
+    mutant = json.loads(serialize_result(result))
+    mutant["lagrange_series_check"] = check_lagrange_series(with_wrong_t4)
+    require(mutant["lagrange_series_check"]["observed_order"] < 4.5, "mutant 7 control failed: order unchanged")
+    require(_rejected(mutant), "mutant 7 control failed: validate accepted a fourth-order series")
+
+    # Mutant 8: the P-Q2 shot clause decides its verdict.
+    mutant = json.loads(serialize_result(result))
+    for row in mutant["grover_minimal_oracle"]:
+        row["min_shots_over_M"] = 2.0
+    require(derive_predictions(mutant)["P_Q2"]["status"] == "holds", "mutant 8 control failed: shot clause ignored")
+    require(_rejected(mutant), "mutant 8 control failed: validate accepted shot ratios above one")
+
+    # Mutant 9: a missing sensitivity row and a noiseless row below unit speedup are both rejected.
+    mutant = json.loads(serialize_result(result))
+    del mutant["sensitivity"][2]
+    require(_rejected(mutant), "mutant 9 control failed: validate accepted a missing sensitivity row")
+    mutant = json.loads(serialize_result(result))
+    next(r for r in mutant["sensitivity"] if r["row"] == "noiseless")["cells_at_or_above_unit_speedup"] = 0
+    require(_rejected(mutant), "mutant 9 control failed: validate accepted a noiseless row below unit speedup")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--out", type=Path, help="Compute, validate, and write the canonical JSON record")
-    mode.add_argument("--check", type=Path, help="Recompute and verify byte-for-byte equality with PATH")
-    mode.add_argument("--self-test", action="store_true", help="Run full validation and six mutant controls")
+    mode.add_argument("--check", type=Path, help="Recompute and compare with PATH (see TOLERANT_SECTIONS)")
+    mode.add_argument("--self-test", action="store_true", help="Run full validation and the mutant controls")
+    mode.add_argument("--cost-out", type=Path, help="Time the two stack evaluators and write PATH (not byte-checked)")
+    mode.add_argument("--cost-worker", choices=("shift_sum", "tree"), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
     if args.self_test:
         run_self_test()
         return 0
+    if args.cost_worker is not None:
+        print(json.dumps(measure_cost_worker(args.cost_worker)))
+        return 0
+    if args.cost_out is not None:
+        args.cost_out.write_text(serialize_result(measure_costs()), encoding="utf-8")
+        return 0
 
     result = build_result()
     validate(result)
-    rendered = serialize_result(result)
 
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(rendered, encoding="utf-8")
+        args.out.write_text(serialize_result(result), encoding="utf-8")
         return 0
 
     existing = args.check.read_text(encoding="utf-8")
-    require(existing == rendered, f"record bytes at {args.check} differ from recomputed bytes")
+    require(check_record(result, existing), f"record at {args.check} differs from the recomputed record")
     return 0
 
 

@@ -2,13 +2,15 @@
 
 Three classical operator factorizations reorganize archival solar-system moving-object search:
 
-1. Rigid observer-parallax and zero-parameter solar transverse gravitational demodulation reduces
-   every bound Keplerian trajectory beyond 15 au to uniform linear sky motion within 0.10 pixel
-   over a 24.97-day TESS sector, governed by an exact AM-GM perspective-foreshortening bound.
+1. Rigid observer-parallax and zero-parameter solar transverse gravitational demodulation leaves a
+   sky residual that falls below 0.10 pixel over a 24.97-day TESS sector only beyond about 27 au
+   observer-target distance, where unknown target radial velocity couples to Earth's parallax;
+   five radial-rate sheets (five times the track count) lower that distance to about 15 au.
 2. An exact shift-normalized dyadic interval-DAG (`DyadicTrackTree`) shares partial sums across
    every sub-interval of an arbitrary rounded track bank `(dx, dy)` in bottom-up 4-tuple merge
    order, reproducing `blind_search.shift_sum` on interior core pixels while reducing 2D image
-   additions from `M * (N_t - 1)` to `O(M)`.
+   additions from `M * (N_t - 1)` by a factor near 9.5 at `N_t = 190` for banks of 1e4 tracks or more; the
+   factor grows with `N_t`.
 3. A profiled 6-parameter linear inverse-distance plus solar-gravity generalized least-squares
    solver (`fit_heliocentric_linear_track`) fits `(xi_0, eta_0, omega_ra, omega_dec, pi_delta, gamma_r)`
    across TESS cadence bins and multi-epoch Gaia astrometric transits for both bound and unbound
@@ -32,6 +34,12 @@ from .blind_search import (
     escape_speed_au_day,
     tangent_basis,
 )
+
+# Radial velocity fractions of the escape speed, dense near the ball's surface and at the edges of five radial sheets.
+RADIAL_FRACTIONS: tuple[float, ...] = (
+    -0.99, -0.95, -0.9, -0.85, -0.7071067811865476, -0.6, -0.4, -0.2, 0.0,
+    0.2, 0.4, 0.6, 0.7071067811865476, 0.85, 0.9, 0.95, 0.99,
+)  # fmt: skip
 
 GM_SUN_AU3_DAY2: float = GM_SUN_KM3_S2 * (86_400.0**2) / (AU_KM**3)
 EARTH_ORBITAL_SPEED_AU_DAY: float = math.sqrt(GM_SUN_AU3_DAY2)
@@ -126,16 +134,24 @@ def coupled_perspective_bound_px(
     geometry_name: str = "opposition",
     span_days: float = 24.97,
     pixel_arcsec: float = 21.0,
+    *,
+    line_of_sight_y: float | None = None,
 ) -> float:
-    """Exact second-order Chebyshev upper bound (pixels) including observer-target radial-parallax coupling.
+    """Second-order Chebyshev estimate (pixels) including observer-target radial-parallax coupling.
+
+    The expression bounds the quadratic term of the expansion only, so it is an empirical bound on the integrated
+    supremum: the solar-system record measures where it holds. `line_of_sight_y` is the component of the unit line
+    of sight along Earth's velocity, for `geometry_name="phase"`.
 
     Zero-velocity rigid parallax subtraction removes `-v_obs_perp * v_obs_par / Delta_0^2` while leaving
     `c_2(v) = (-v_perp * v_par + v_perp * v_obs_par + v_obs_perp * v_par) / Delta_0^2`. Because
     `v_obs = sqrt(mu / 1 au)` exceeds `v_esc(r_0)` by `sqrt(r_0 / 2)`, unknown target radial velocity `v_par`
     modulates Earth's reflex parallax amplitude by `~ sqrt(2 * r_0 / 1 au)` times the self-perspective bound.
     """
-    if geometry_name not in ("opposition", "quadrature"):
-        raise ValueError("geometry_name must be 'opposition' or 'quadrature'")
+    if geometry_name not in ("opposition", "quadrature", "phase"):
+        raise ValueError("geometry_name must be 'opposition', 'quadrature' or 'phase'")
+    if geometry_name == "phase" and not (line_of_sight_y is not None and abs(line_of_sight_y) <= 1.0):
+        raise ValueError("phase geometry needs the Earth-velocity projection of the line of sight")
     if not (
         math.isfinite(heliocentric_au)
         and heliocentric_au > 1.0
@@ -152,10 +168,14 @@ def coupled_perspective_bound_px(
     if geometry_name == "opposition":
         v_obs_par_abs = 0.0
         v_obs_perp = EARTH_ORBITAL_SPEED_AU_DAY
-    else:
+    elif geometry_name == "quadrature":
         # At quadrature r0 = (1, +-Delta_0, 0), obs0 = (1, 0, 0), v_obs0 = (0, v_earth, 0) || +-n0.
         v_obs_par_abs = EARTH_ORBITAL_SPEED_AU_DAY
         v_obs_perp = 0.0
+    else:
+        y = float(line_of_sight_y or 0.0)
+        v_obs_par_abs = EARTH_ORBITAL_SPEED_AU_DAY * abs(y)
+        v_obs_perp = EARTH_ORBITAL_SPEED_AU_DAY * math.sqrt(1.0 - y * y)
 
     # Maximize |sin(psi)| * (v_obs_par_abs + v_esc * |cos(psi)|) + |cos(psi)| * v_obs_perp over psi in [0, pi/2].
     psi_grid = np.linspace(0.0, 0.5 * math.pi, 2049)
@@ -268,15 +288,19 @@ def rk4_demodulated_linearity_supremum_px(
     pixel_arcsec: float = 21.0,
     half_steps: int = 80,
     angles: int = 16,
-    radial_fractions: Sequence[float] = (-0.85, -0.7071067811865476, -0.4, 0.0, 0.4, 0.7071067811865476, 0.85),
+    radial_fractions: Sequence[float] = RADIAL_FRACTIONS,
+    phase_rad: float | None = None,
 ) -> dict[str, float]:
     """Measure supremum linear residual (pixels) over the 3D bound escape sphere after parallax+gravity demodulation.
 
-    Vectorized RK4 integration and linear projection over ~113 test orbits executes in ~6 ms per geometry on the
-    build host (well under the 100 ms serial threshold of ci/AGENTS.md).
+    The value is the maximum over a finite velocity sample (`radial_fractions` of the escape speed, `angles` azimuths,
+    half and full tangential remainder), a lower estimate of the supremum over the velocity ball. `geometry_name`
+    `"phase"` places the target at heliocentric longitude `phase_rad` in the observer's orbital plane.
     """
-    if geometry_name not in ("opposition", "quadrature"):
-        raise ValueError("geometry_name must be 'opposition' or 'quadrature'")
+    if geometry_name not in ("opposition", "quadrature", "phase"):
+        raise ValueError("geometry_name must be 'opposition', 'quadrature' or 'phase'")
+    if (geometry_name == "phase") != (phase_rad is not None):
+        raise ValueError("phase_rad belongs to the phase geometry")
     if r_au <= 1.0:
         raise ValueError("r_au must exceed 1.0 au")
 
@@ -297,7 +321,9 @@ def rk4_demodulated_linearity_supremum_px(
     n_radial_sheets = 5
 
     for side in sides:
-        if geometry_name == "opposition":
+        if phase_rad is not None:
+            r0 = np.array([r_au * math.cos(phase_rad), r_au * math.sin(phase_rad), 0.0], dtype=np.float64)
+        elif geometry_name == "opposition":
             r0 = np.array([r_au, 0.0, 0.0], dtype=np.float64)
         else:
             r0 = np.array([1.0, side * math.sqrt(r_au * r_au - 1.0), 0.0], dtype=np.float64)
@@ -391,7 +417,12 @@ def rk4_demodulated_linearity_supremum_px(
 
     am_gm = am_gm_perspective_bound_px(r_au, delta_val, span_days=span_days, pixel_arcsec=pixel_arcsec)
     coupled = coupled_perspective_bound_px(
-        r_au, delta_val, geometry_name=geometry_name, span_days=span_days, pixel_arcsec=pixel_arcsec
+        r_au,
+        delta_val,
+        geometry_name=geometry_name,
+        span_days=span_days,
+        pixel_arcsec=pixel_arcsec,
+        line_of_sight_y=float(n0[1]) if geometry_name == "phase" else None,
     )
     return {
         "r_au": float(r_au),
@@ -568,7 +599,9 @@ def segmented_partial_sum_gain(
     *,
     neighborhood_k_star: float = 16.6,
 ) -> dict[str, float]:
-    """Compute exact multi-segment partial-sum gather reduction over `n_segments` contiguous bin slices.
+    """Model the multi-segment partial-sum gather reduction over `n_segments` contiguous bin slices.
+
+    The return value is a cost-formula estimate from the measured pattern multiplicities of the bank, not a timing.
 
     In a two-stage segmented scorer over `N_t` bins split into `S = n_segments` slices of length `L_s`:
     1. Each distinct shift-normalized slice pattern `c` of size `k` either builds a local correlation box
@@ -806,7 +839,7 @@ def fit_heliocentric_linear_track(
     weights: np.ndarray | None = None,
     pixel_arcsec: float = 21.0,
 ) -> HeliocentricLinearFit:
-    """Fit 6-parameter `(xi0, eta0, omega_east, omega_north, pi_delta, gamma_r)` with exact two-body solar gravity.
+    """Fit 6-parameter `(xi0, eta0, omega_east, omega_north, pi_delta, gamma_r)` with a fifth-order two-body series.
 
     Profiles `(pi_delta, gamma_r)` across log-spaced inverse distances `[0.002, 2.0] au^-1` with exact 4x4
     pivoted-QR GLS for the tangent-plane state, followed by bounded trust-region refinement over all 6 parameters.
