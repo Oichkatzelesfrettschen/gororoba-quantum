@@ -1,6 +1,8 @@
 // TorchTracker in two passes: the universal-variable Kepler solution at the interpolation nodes (one thread a member and
 // node), then the cubic Lagrange interpolation to the bins, the TESS offset and the TAN plus SIP map (one thread a member
 // and bin). Admission mode reduces each member's largest pixel distance from the reference track instead of writing it.
+// The convergence flag tests each finite node, where TorchTracker tests the batch maximum, which a NaN node turns NaN;
+// a non-finite state gives NaN pixels and a rejected admission in both.
 #include <cuda_runtime.h>
 #define MAXT 32
 struct Geo { double t[3], e[3], n[3], cdi[4], off[2], gm; int nt, iters; int ti[MAXT], tj[MAXT]; double ta[MAXT], tb[MAXT]; };
@@ -102,9 +104,9 @@ extern "C" int set_geo(const double* t, const double* e, const double* n, const 
     for (int q = 0; q < 3; ++q) { h.t[q] = t[q]; h.e[q] = e[q]; h.n[q] = n[q]; }
     for (int q = 0; q < 4; ++q) h.cdi[q] = cdi[q];
     h.off[0] = off[0]; h.off[1] = off[1]; h.gm = gm;
-    if (nt > MAXT) return -1;
+    if (nt < 0 || nt > MAXT) return -1;
     h.nt = nt; h.iters = iters;
-    for (int q = 0; q < nt; ++q) { if (ti[q] > 7 || tj[q] > 7) return -2; h.ti[q] = ti[q]; h.tj[q] = tj[q]; h.ta[q] = ta[q]; h.tb[q] = tb[q]; }
+    for (int q = 0; q < nt; ++q) { if (ti[q] < 0 || ti[q] > 7 || tj[q] < 0 || tj[q] > 7) return -2; h.ti[q] = ti[q]; h.tj[q] = tj[q]; h.ta[q] = ta[q]; h.tb[q] = tb[q]; }
     return (int)cudaMemcpyToSymbol(cg, &h, sizeof(Geo));
 }
 

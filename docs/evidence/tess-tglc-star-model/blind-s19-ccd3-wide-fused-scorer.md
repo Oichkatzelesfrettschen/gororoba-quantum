@@ -14,7 +14,8 @@ the narrow replay, which uses the real V2k30 images.
 
 - The census cost unit, 1.7086e-6 s a member a realization, is the merged scorer at 11 columns: scratch timing of 17,108
   members over 10 shifts and the data column, so the per-member track cost (about 20 us) was spread over 11 columns
-  where the null spreads it over 1,001. At 1,001 columns the merged scorer costs 221 to
+  where the null spreads it over 1,001 (the figure is the census record's; its timing run was scratch and is not
+  retained). At 1,001 columns the merged scorer costs 221 to
   229 ns on slabs 2 to 4 ([merged](blind-s19-ccd3-wide-fused-merged.json)), and 211 ns from the
   retained narrow shard-0 wall time (8,398 s over 3.98e7 members and 1,001 columns). The census verdict is corrected in
   [its record](blind-s19-ccd3-wide-pattern-census-results.md#correction-of-the-cost-unit).
@@ -64,6 +65,14 @@ keeps every intermediate in registers; the dot-product form of the gnomonic proj
 | geometry.cu against TorchTracker | 0.05 to 0.3 us a member a strip, no rounding change | 0.31 to 0.47 us; no rounding change |
 | e2e through geometry.cu, four boxes | host 1.2 to 2.5 us and device 0.3 to 0.6 us a test, identical keys | host 1.58 to 1.67, device 0.48 to 0.51 us; keys identical |
 
+The merged unit's track term covers all four strips where sector_scores tracks each member on its two, so it
+overstates the merged scorer by about 8 to 13 ns (5 percent); the census correction keeps 229 ns, the conservative side.
+The "floor" of prediction 2 reads bin 0 at every shift, so it performs at least the reads of a scorer that skips
+uncovered bins: an upper bound on the least device cost, not a lower one. The track_checks field of the four
+e2e-geometry outputs comes from project.cu, since the code at those commits ran the check before installing
+geometry.cu; geometry.cu's own checks are geometry.json and the per-slab geometry runs. The slab 1 edge output's
+tests_per_admitted (638,547) is the test count over max(admitted, 1); the ratio is unbounded.
+
 The end-to-end unit splits as enumeration 2.7, tracks 4.4 (project.cu, four
 strips), kernel 0.39, and LOO with maxima 1.5 ns a member a realization. Its sub-box sits on the
 admitted sheet (every cell that reached the exact test passed it), so it does not show the exact-test excess of a whole
@@ -90,7 +99,7 @@ Serial, as every unit ran, the terms sum to 3.46e6 s: 40 days on one RTX 4090 an
 GPUs. The device terms alone sum to 1.59e6 s, about 10 days on both; reaching that needs box splitting
 run beside the device work in other processes (1.87e6 CPU-seconds, about 1.8 days over 12 threads), which is
 unmeasured. The strip-track unit inside enumeration (2.34 us) exceeds the bare kernel's four-strip sum (1.33 us) by the
-state setup and chunking around it. At sizing.json's member count (about a third of the census count) every term falls
+state setup, chunking and base-index construction inside the tracks stage. At sizing.json's member count (about a third of the census count) every term falls
 by about that factor. The two-GPU rate ratio, the host overlap, and run-to-run scatter (6 to 25 percent between reruns
 of the same unit) are each unmeasured or unbounded at the scale of the projection.
 
@@ -102,11 +111,11 @@ of the same unit) are each unmeasured or unbounded at the scale of the projectio
   each member on the strips it can reach (two of four), the leave-one-out step and maxima in one kernel (1.5 us of the
   1.9 us scoring term), and the admission kernel's Kepler pass. Each needs its own unit before the projection counts it.
 - The RTX 4070 Ti's rate on the fused pipeline is unmeasured; 0.83 is the merged scorer's ratio.
-- Member count: the census and sizing.json disagree by 1.0 to 3.5 times per slab (pool row MATH-479), and the projection
+- Member count: the census and sizing.json disagree by 1.0 to 3.5 times per slab (the census record's family-size item), and the projection
   scales with it.
 - Storage: a streamed score keeps no family on disk (2.05e11 members of 6 float64 parameters is 9.8 TB) and needs a
   top-K record of the data column in place of per-member arrays (2.5 TB).
-- Slab 6 stays out (the prefilter model is NaN there; MATH-478).
+- Slab 6 stays out (the prefilter model is NaN there; the census record's slab 6 item).
 
 ## Replay
 

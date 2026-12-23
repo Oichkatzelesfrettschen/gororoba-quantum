@@ -3,7 +3,9 @@
 Each prediction below was written and timestamped in the session's scratch record before the run it governs and is
 committed here verbatim with its outcome; the timestamps are UTC. The runs before prediction 1 (a six-chunk profile of
 the narrow null pass) were exploratory. The retained outputs come from reruns of the committed script (see
-[the results](blind-s19-ccd3-wide-fused-scorer.md)).
+[the results](blind-s19-ccd3-wide-fused-scorer.md)). Each outcome quotes the run its prediction governed, and the
+retained reruns differ by run-to-run scatter: prediction 2 read 237, 237 and 215 ns with floors of 1.3, 1.7 and 1.9 ns,
+where the retained merged.json reads 221, 228 and 229 ns and 1.0, 1.7 and 1.9 ns.
 
 ## Prediction 1: the merged scorer on the wide strips (written 2026-12-23T16:40:28.964Z)
 
@@ -197,3 +199,19 @@ Median boxes hit (1.06 and 1.00). The slab 3 edge box hits (2.16); the slab 1 ed
 none, since the lattice point nearest the edge seed and its box fall outside admission. Host splitting (1.58 to 1.67
 us) and device admission (0.48 to 0.51 us) hit; keys are identical in all four; the against-line is not met. A box ratio
 depends on where the box sits, so the slab-wide ratio stays the census sampler's.
+
+## Note on the correction to prediction 7 (2026-12-23T18:41:39.965Z)
+
+The 15-day and 83-percent figures of that correction used TorchTracker's geometry units and no host term. The
+results record's projection, from outcome 9's units, supersedes them: 3.46e6 s serial (about 22 days on both GPUs),
+with host box splitting the largest term at 1.87e6 s and admission plus strip tracks at 1.20e6 s (35 percent).
+
+## Prediction 10: geometry.cu on slabs 1, 2, 4 and 5 (written 2026-12-23T18:41:39.965Z)
+
+Inputs: the geometry subcommand at the fixed head (flag reset per call, exponent bounds), 32,768 Halton points of each
+of slabs 1, 2, 4 and 5, sector 19 and the four strips, against TorchTracker.tracks and admit().
+
+Prediction: zero rounding changes on every sky of every slab, largest difference under 1e-10 px, identical admission
+decisions, and 0.25 to 0.6 us a member a strip.
+
+Against: any rounding change or admission difference on any slab.

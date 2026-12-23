@@ -34,9 +34,9 @@ extern "C" int set_proj(const double* t, const double* e, const double* n, const
     for (int q = 0; q < 3; ++q) { h.t[q] = t[q]; h.e[q] = e[q]; h.n[q] = n[q]; }
     for (int q = 0; q < 4; ++q) h.cdi[q] = cdi[q];
     h.off[0] = off[0]; h.off[1] = off[1];
-    if (nt > MAXT) return -1;
+    if (nt < 0 || nt > MAXT) return -1;
     h.nt = nt; h.iters = iters;
-    for (int q = 0; q < nt; ++q) { if (ti[q] > 7 || tj[q] > 7) return -2; h.ti[q] = ti[q]; h.tj[q] = tj[q]; h.ta[q] = ta[q]; h.tb[q] = tb[q]; }
+    for (int q = 0; q < nt; ++q) { if (ti[q] < 0 || ti[q] > 7 || tj[q] < 0 || tj[q] > 7) return -2; h.ti[q] = ti[q]; h.tj[q] = tj[q]; h.ta[q] = ta[q]; h.tb[q] = tb[q]; }
     return (int)cudaMemcpyToSymbol(cp, &h, sizeof(Proj));
 }
 extern "C" int launch_project(const void* path, long long count, void* xy)

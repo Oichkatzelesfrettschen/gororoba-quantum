@@ -80,6 +80,7 @@ class GeometryTracker:
         r0, v0 = states(frame, tk.device, P)
         r0, v0 = r0.contiguous(), v0.contiguous()
         M, nn, nb = len(P), len(self.dt), self.index.shape[1]
+        self.bad.zero_()
         body = torch.empty((M, nn, 3), dtype=torch.float64, device=tk.device)
         if ref is None:
             xy = torch.empty((M, nb, 2), dtype=torch.float64, device=tk.device)
@@ -392,6 +393,8 @@ def lattice_block(world, space, ref, device, slab, half):
     ok = cs.admit(frame, world.sky19, ref, P, device)
     sel, _ = both_sector(world, P[ok], device)
     seeds = u[ok][sel]
+    if not len(seeds):
+        raise SystemExit(f"slab {slab}: no member tested in both sectors among the Halton seeds")
     lat = cs.lattice_for(gen, u[ok])
     n0 = np.rint(seeds[len(seeds) // 2] @ np.linalg.inv(gen).T).astype(np.int64)
     g = np.stack(np.meshgrid(*[np.arange(-half, half + 1)] * space.dims, indexing="ij"), -1).reshape(-1, space.dims)
@@ -489,13 +492,21 @@ def e2e_cmd(args):
     frame, sky19, sync = world.frame, world.sky19, torch.cuda.synchronize
     merged_tracks = cs.TorchTracker.tracks
     fused_tracks = fused_tracks_factory(proj)
+    trackers: dict = {}
+
+    def geometry_tracks(self, frame_, P_):
+        if id(self) not in trackers:
+            trackers[id(self)] = GeometryTracker(geo, self)
+        return trackers[id(self)].run(frame_, P_)
+
+    candidate_tracks = fused_tracks if geo is None else geometry_tracks
     u = cs.halton(4096, space.dims)
     Ps = frame.params_from_unit(args.slab, u)
     Ps = Ps[np.isfinite(Ps).all(1)]
     changes = {}
     for key, sky in [("19", sky19)] + list(world.skies.items()):
         a = sky.track(frame, Ps, device)
-        cs.TorchTracker.tracks = fused_tracks
+        cs.TorchTracker.tracks = candidate_tracks
         b = sky.track(frame, Ps, device)
         cs.TorchTracker.tracks = merged_tracks
         changes[key] = {
@@ -509,6 +520,8 @@ def e2e_cmd(args):
     P = frame.params_from_unit(args.slab, u)
     ok = cs.admit(frame, sky19, ref, P, device)
     seeds = u[ok]
+    if not len(seeds):
+        raise SystemExit(f"slab {args.slab}: no admitted point among the Halton seeds")
     if args.seed == "edge":
         # the admitted seed whose sector 19 track comes closest to ADMIT_PX, so the box straddles the admission edge
         t19 = sky19.track(frame, P[ok], device)
@@ -526,13 +539,6 @@ def e2e_cmd(args):
     if geo is None:
         cs.TorchTracker.tracks, inner_admit = fused_tracks, device_admit_factory(ref, device)
     else:
-        trackers = {}
-
-        def geometry_tracks(self, frame_, P_):
-            if id(self) not in trackers:
-                trackers[id(self)] = GeometryTracker(geo, self)
-            return trackers[id(self)].run(frame_, P_)
-
         cs.TorchTracker.tracks = geometry_tracks
         if sky19.tracker is None:
             sky19.torch_track(frame, Ps[:1], device)
@@ -626,7 +632,7 @@ def e2e_cmd(args):
         "geometry_kernel": geo is not None,
         "admitted": n,
         "exact_tests": spent["tests"],
-        "tests_per_admitted": spent["tests"] / max(n, 1),
+        "tests_per_admitted": spent["tests"] / n if n else None,
         "admit_device_s": spent["admit_device"],
         "enumerate_host_s": T["enumerate"] - spent["admit_device"],
         "wall_s": sum(T.values()),
