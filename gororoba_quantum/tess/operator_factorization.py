@@ -294,7 +294,9 @@ def rk4_demodulated_linearity_supremum_px(
     """Measure supremum linear residual (pixels) over the 3D bound escape sphere after parallax+gravity demodulation.
 
     The value is the maximum over a finite velocity sample (`radial_fractions` of the escape speed, `angles` azimuths,
-    half and full tangential remainder), a lower estimate of the supremum over the velocity ball. `geometry_name`
+    half and full tangential remainder), so sampling reads below the supremum over the velocity ball. Each residual
+    takes a Chebyshev line per axis, which is no smaller than the planar minimax residual, so the value is an
+    estimate and not a bound on either side. `geometry_name`
     `"phase"` places the target at heliocentric longitude `phase_rad` in the observer's orbital plane.
     """
     if geometry_name not in ("opposition", "quadrature", "phase"):
@@ -364,7 +366,7 @@ def rk4_demodulated_linearity_supremum_px(
         x_par = x_raw - par_dx[:, None]
         y_par = y_raw - par_dy[:, None]
 
-        # Vectorized OLS chord-centered linear fit gives a lower bound; refine the top candidates with Lawson minimax.
+        # Screen candidates by their vectorized OLS residual, then refit the top ones with a per-axis Chebyshev line.
         design = np.column_stack((np.ones_like(tau), tau))
         rx_ols = x_demod - design @ lstsq(design, x_demod, lapack_driver="gelsy")[0]
         ry_ols = y_demod - design @ lstsq(design, y_demod, lapack_driver="gelsy")[0]
@@ -725,7 +727,7 @@ def _solve_linear_4param_given_nonlinear(
         )
         r0_los_term = (f - 1.0) * (float(obs0 @ n0) * pi_delta + 1.0)
 
-    # Evaluate exact full 3D gnomonic projection from the 6 parameters.
+    # Evaluate the gnomonic projection of the fifth-order series from the 6 parameters.
     if pi_delta <= 1e-12:
         pred_xi = xi0 + om_e * tau
         pred_eta = eta0 + om_n * tau

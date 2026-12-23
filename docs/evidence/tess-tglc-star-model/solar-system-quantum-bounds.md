@@ -23,10 +23,9 @@ algorithm runs slower: an algorithm family, device or cost model outside the mat
 - 66 cells are unbounded and carry no number: 30 photonic cells lack a deterministic entangler, and 36 QSVT cells have
   a coherent survival below $10^{-18}$. Holding survival at $10^{-18}$ gives each of those 36 an upper bound between
   $9.55 \times 10^{-32}$ and $7.02 \times 10^{-21}$.
-- 179 cells are executable on the device's qubits and 91 are not. In 150 cells $\lceil\log_2 M\rceil$ (25 to 48)
-  exceeds the device width; the flag counts only circuits that hold that index register (Q1, Q3, Q6 and the Q2 walk
-  route). The Q4 loop over hypotheses is classical, the Q5 system register needs $\lceil\log_2 n_{\text{cols}}\rceil$
-  qubits, and the Q2 subproblem route splits the graph to fit the chip.
+- 120 cells are marked executable and 150 are not: in those, $\lceil\log_2 M\rceil$ (25 to 48) exceeds the device
+  width. The flag applies the index register to every cell. The Q4 hypothesis loop, the Q5 system register and the Q2
+  subproblem route need no such register in principle; their bounds stay in the matrix.
 - The Q4 maximum is on a transmon device. A transmon has no interferometer mesh, so the cell is the gate-model analog:
   it prepares the trial phases as a circuit and samples them at an **assumed** 256 shots per hypothesis.
 
@@ -208,7 +207,7 @@ Layer 1: Shared Primitives (primitives.py)
 | D-01 | `paired.py`, `field_reader.py`, `ffi_field.py`, `dyadic_calibration.py`, `path_photometry.py`, `calibration.py`, `gaia_calibration.py`, `gls_photometry.py`, `blind_search.py` | Nine modules duplicated detector bounds `(45, 2092)` and `(1, 2048)`, saturation `80000.0`, bleed dilation `7`/`15`, `MAD_TO_SIGMA = 1.4826`, Gaia ASCII identifier validation, `sha256_is_odd`, `11 + 2 * (...)` ePSF `map_coordinates` evaluation, and temporal exclusion-tube slicing | **Resolved**: consolidated into [primitives.py](../../../gororoba_quantum/tess/primitives.py) with all nine modules delegating to it and re-exporting public symbols |
 | D-02 | [calibration.py](../../../gororoba_quantum/tess/calibration.py) filesystem permissions | Tracked file carried restrictive mode `0600` instead of standard repository `0644`, and `calibration.background` returns `(NaN_patch, NaN_noise)` on empty window sides whereas `matched_patch` and `gls_matched_patch` return `None` | **Resolved**: normalized mode to `0644` and preserved both return contracts explicitly via `temporal_exclusion_slice` + regression test |
 | D-03 | [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) lines 949, 1037, 1150, 1622 | Three `mypy` static type errors on `main` (`info["members"]` typed as `object`, `Scorer.uw` switching between `np.ndarray` and `torch.Tensor`, and `np.savez` unpacked dictionary value typing) | **Resolved**: annotated `slabs`, `census`, `Scorer.uw`, and `payload` cleanly; `mypy` passes across all 22 checked files |
-| D-04 | [cd-bridge-results.md](cd-bridge-results.md) line 55 and [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `L01` (`30 au` floor) | Unmeasured hypothesis claimed `< 0.10 px` linearity down to `15 au` under rigid parallax demodulation, omitting the bilinear observer-target radial-parallax coupling | **Resolved**: falsified below `26.7 au`; `coupled_perspective_bound_px` is an empirical bound from `r0 = 12 au`; 5-sheet radial demodulation holds `< 0.10 px` from `15.2 au` in [operator_factorization.py](../../../gororoba_quantum/tess/operator_factorization.py) |
+| D-04 | [cd-bridge-results.md](cd-bridge-results.md) line 55 and [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `L01` (`30 au` floor) | Unmeasured hypothesis claimed `< 0.10 px` linearity down to `15 au` under rigid parallax demodulation, omitting the bilinear observer-target radial-parallax coupling | **Resolved**: falsified below `26.7 au`; `coupled_perspective_bound_px` stays within 0.6% of the sampled residual from `r0 = 9 au`; 5-sheet radial demodulation holds `< 0.10 px` from `15.2 au` in [operator_factorization.py](../../../gororoba_quantum/tess/operator_factorization.py) |
 | D-05 | [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `shift_sum` vs [search-limits/grid-cost.tsv](search-limits/grid-cost.tsv) | Brute-force `shift_sum` executes $(N_t - 1) M$ 2D frame additions without sharing sub-interval partial sums across overlapping shift prefixes | **Resolved**: implemented bottom-up `DyadicTrackTree` (`9.20x` fewer additions at 30 au with `0` int64 error, `9.48x` counted at 15 au) and the `segmented_partial_sum_gain` cost model |
 | D-06 | [blind_search.py](../../../gororoba_quantum/tess/blind_search.py) `L04`, `L05`, `L22` | Tangential escape-disk straight-track model rejects hyperbolic interstellar bodies ($v > v_{\text{esc}}$) and incurs $50.06\text{ px}$ single-sector curvature error at $2.5\text{ au}$ | **Resolved**: implemented 6-parameter `fit_heliocentric_linear_track` covering bound and hyperbolic ($e > 1$) solar-system trajectories |
 | D-07 | [gororoba_quantum/tess/__init__.py](../../../gororoba_quantum/tess/__init__.py) and [docs/README.md](../../README.md) | Package docstring and documentation map described only the vendored TGLC 0.8.1 port, leaving 15 photometry, search, factorization, and quantum-bound modules unmapped | **Resolved**: updated both files to document all four package layers and link this record |
@@ -227,20 +226,23 @@ prediction **holds**, is **missed** (the predicted outcome fails and its falsifi
 | `P-Q1` | holds; expected band missed at both ends | Every bounded cell is below $10^{-3}$. The maximum $1.68 \times 10^{-4}$ is above the expected $10^{-4}$, and the 36 QSVT cells lie below $10^{-18}$ (their survival-floor bounds reach at most $7.02 \times 10^{-21}$). |
 | `P-Q2` | falsified | $k_\star$ at 128 CZ is 6 (`ibm_fez`), 8 (`ibm_kingston`), 5 (`ibm_marrakesh`), 5 (`emerald`), 2 (`garnet`), 1 (`sirius`, `tuna_17`), inside $[1, 8]$. The clause "required quantum shots exceed classical trial evaluations on every $M \ge 10^4$" fails on five devices, with shots$/M$ = 0.025 (`ibm_kingston`), 0.039 (`ibm_fez`), 0.049 (`ibm_marrakesh`, `emerald`) and 0.168 (`garnet`); `sirius` reads 1.08 and `tuna_17` 1.05. |
 | `P-Q3` | missed | $\epsilon^\star_{\text{2q}} = 8.355 \times 10^{-9}$ is not below the committed $10^{-9}$ (survival $1/e$); the falsifier $\epsilon^\star \ge 10^{-6}$ is not met. $D^\star = 1.197 \times 10^8 > 10^8$ and $B^\star_{\text{QRAM}} = 8.09 \times 10^{13} > 10^{12}$ bits/s hold. |
-| `P-C1` | falsified, all three clauses | At $\Delta_0 = 15$ au the supremum is 0.372 px (opposition) and 0.385 px (quadrature) against 0.10; at 9 au it is 1.340 and 1.430 px against 0.50; the AM-GM formula is 0.10 to 0.17 of the supremum from 15 au, outside 15%. |
+| `P-C1` | falsified, all three clauses | At $\Delta_0 = 15$ au the supremum is 0.372 px (opposition) and 0.385 px (quadrature) against 0.10; at 9 au it is 1.340 and 1.430 px against 0.50; the AM-GM formula is 0.10 to 0.17 of the supremum from 15 au, so it neither bounds it nor matches within 15%. |
 | `P-C2` | falsified | Parity holds at 30 au (0 in int64, $5.7 \times 10^{-14}$ in float64); compression is $9.20\times$ (predicted $12\times$) and $9.48\times$ at 15 au (predicted $20\times$). Parity is measured at 30 au only. |
 | `P-C3` | holds | Includes the registered $v_\infty = 30$ km/s case; the 13.3 km/s case is an extra row. |
 
 ### Linearity after demodulation
 
-The suprema are maxima over a finite velocity sample (radial fractions to $\pm 0.99$ of escape speed), so they
-estimate the supremum from below. `coupled_perspective_bound_px` bounds the quadratic term
+The suprema are maxima over a finite velocity sample (radial fractions to $\pm 0.99$ of escape speed) of a residual
+about a per-axis Chebyshev line, so sampling reads low and the line fit reads high: each value is an estimate.
+`coupled_perspective_bound_px` bounds the quadratic term
 $$\mathbf{c}_2 = \frac{-\mathbf{v}_\perp v_\parallel + \mathbf{v}_\perp v_{\oplus,\parallel} + \mathbf{v}_{\oplus,\perp} v_\parallel}{\Delta_0^2}$$
-and is an empirical bound on the integrated supremum. The worst sampled ratio over Earth phase (10 degree steps) is
-1.0048 at 5 au, 1.0002 at 9 au, 0.9986 at 12 au, 0.9978 at 15 au, 0.9948 at 26 au, 0.9949 at 40 au. It holds from $r_0 = 12$ au, and is exceeded by 0.02% at 9 au and 0.48% at 5 au.
-The all-phase crossing of 0.10 px is $\Delta_0 = 26.7$ au (rigid, elongation 140 degrees) and 15.2 au (5 sheets,
-elongation 180 degrees). The 5-sheet residual peaks at the sheet edges (radial fraction $\pm 0.2$, $\pm 0.6$), reads
-0.212 px at $r_0 = 12$ au opposition, and costs five times the track count.
+and is an empirical estimate of the integrated supremum, not a bound on it. The worst sampled ratio over heliocentric
+phase (10 degree steps) is
+1.0048 at 5 au, 1.0002 at 9 au, 0.9986 at 12 au, 0.9978 at 15 au, 0.9948 at 26 au, 0.9949 at 40 au. It stays within 0.6% of 1 from $r_0 = 9$ au and is exceeded at 5 au.
+The crossing of 0.10 px over every observer-target angle is $\Delta_0 = 26.7$ au rigid (solar elongation 40 degrees)
+and 15.2 au with 5 sheets (solar elongation 0 degrees; 0 is conjunction, where TESS does not observe). The 5-sheet
+residual peaks at the sheet edges (radial fraction $\pm 0.2$, $\pm 0.6$), reads 0.212 px at $r_0 = 12$ au opposition,
+and costs five times the track count.
 
 | $r_0$ (au) | Geometry | $\Delta_0$ (au) | Raw (px) | Rigid demod (px) | Coupled estimate (px) | AM-GM (px) | 5 sheets (px) |
 |---:|---|---:|---:|---:|---:|---:|---:|
@@ -271,8 +273,9 @@ count: 6.19 (48), 7.54 (96), 9.20 (190), 12.58 (380).
 
 [solar-system-quantum-bounds-cost.json](solar-system-quantum-bounds-cost.json) records five alternating runs of each
 evaluator on 1,000 tracks of the 30 au bank over a $74 \times 178$ frame: median wall time 1.82 s for `shift_sum` and
-0.85 s for the tree (build included), peak resident memory 246 MiB and 1,828 MiB. The tree gains about $2.1\times$ in
-time, well short of its addition ratio, and pays $7.4\times$ in memory. These timings depend on the host and are not
+0.85 s for the tree (build included), peak resident memory 246 MiB and 1,828 MiB. Other runs of the same two
+evaluators on a more heavily loaded host read the tree slower (4.4 to 4.7 s against 2.3 to 3.1 s), so the time ordering
+depends on host load and stays unsettled. The stable result is the cost in memory, $7.4\times$. Timings are not
 byte-checked.
 
 ### Ephemeris fit
@@ -293,8 +296,8 @@ model would change that choice.
 
 | Item | Target populations and scope limits lifted | Engineering work and mechanism | Dependencies | Acceptance check |
 |---|---|---|---|---|
-| **R-01** | Outer TNOs, detached objects, Sednoids, inner Oort cloud ($26\text{--}1000\text{ au}$; lifts `L01` upper ceiling `L03`) | Lower rigid zero-velocity single-sector floor to $27\text{ au}$ and extend distance grid geometrically to $1,000\text{ au}$ (`0.21 px` reflex parallax at $1,000\text{ au}$); compile `DyadicTrackTree` level merges into a batched CUDA/Triton kernel over $256 \times 256$ CCD cores | `primitives.py`, `operator_factorization.py` | `evaluate_dyadic_track_tree` GPU vs CPU core parity $\le 10^{-6}$ float32; $9.2\times$ fewer 2D kernel additions per core at 190 bins |
-| **R-02** | Centaurs, Neptune Trojans, giant-planet irregular satellites ($9\text{--}26\text{ au}$; lifts `L01`, `L04`, `L05`) | Integrate 5-sheet radial-rate demodulation ($\gamma_r \in [-v_{\text{esc}}/\Delta_0, +v_{\text{esc}}/\Delta_0]$) into single-sector shift-and-stack so the sampled Chebyshev residual stays $< 0.10\text{ px}$ from $15.2\text{ au}$ (`0.21 px` at $11\text{ au}$), at five times the track count | `R-01`, `coupled_perspective_bound_px` | Synthetic RK4 Centaur injection recovery efficiency $\ge 90\%$ at $S/N = 7$ across $15\text{--}27\text{ au}$ |
+| **R-01** | Outer TNOs, detached objects, Sednoids, inner Oort cloud ($27\text{--}1000\text{ au}$; lifts `L01` upper ceiling `L03`) | Lower rigid zero-velocity single-sector floor to $27\text{ au}$ and extend distance grid geometrically to $1,000\text{ au}$ (`0.21 px` reflex parallax at $1,000\text{ au}$); compile `DyadicTrackTree` level merges into a batched CUDA/Triton kernel over $256 \times 256$ CCD cores | `primitives.py`, `operator_factorization.py` | `evaluate_dyadic_track_tree` GPU vs CPU core parity $\le 10^{-6}$ float32; $9.2\times$ fewer 2D kernel additions per core at 190 bins |
+| **R-02** | Centaurs, Neptune Trojans, giant-planet irregular satellites ($9\text{--}27\text{ au}$; lifts `L01`, `L04`, `L05`) | Integrate 5-sheet radial-rate demodulation ($\gamma_r \in [-v_{\text{esc}}/\Delta_0, +v_{\text{esc}}/\Delta_0]$) into single-sector shift-and-stack so the sampled Chebyshev residual stays $< 0.10\text{ px}$ from $15.2\text{ au}$ (`0.21 px` at $11\text{ au}$), at five times the track count | `R-01`, `coupled_perspective_bound_px` | Synthetic RK4 Centaur injection recovery efficiency $\ge 90\%$ at $S/N = 7$ across $15\text{--}27\text{ au}$ |
 | **R-03** | Wide two-sector and multi-year TNO/Centaur linking (lifts 876-GPU-day wide family wall and `L06`) | Replace 189-bin per-member flat gather in [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) with $S = 8$ to $16$ contiguous slice correlation boxes (`segmented_partial_sum_gain`) plus hierarchical coarse-to-fine pruning before 1,000-offset LOO normalization | `segmented_partial_sum_gain`, workstation GPU lease | Exact reproduction of narrow-family top-$J$ statistics within float32 roundoff and a measured wall-clock ratio on the slab-3 timing unit, recorded whatever its value |
 | **R-04** | Wide cross-sector slab 6 ($55\text{--}80\text{ au}$; resolves `D-08`) | Anchor `prefilter_model` in `blind_s19_ccd3_cross_score.py` at the median of finite admitted Halton draws rather than the unit-cube center where radial velocity turns infeasible | `blind_s19_ccd3_cross_score.py` | Slab 6 `prefilter_model` returns finite response matrices with zero rejected admitted Halton orbits |
 | **R-05** | Main-belt asteroids, Jupiter Trojans, Hildas, comets, hyperbolic interstellar interlopers ($1.5\text{--}12\text{ au}$ and $e > 1$; lifts `L02`, `L11`, `L22`, `L23`) | Run 30-minute unbinned FFI cadence cubes (`ffi_field.py` generalized to configurable bin width $\Delta t \in \{10, 30, 180\}\text{ min}$) with trailed line-integral matched filters ([fast_mover_trailing.py](fast_mover_trailing.py)) feeding 3-night tracklets into `fit_heliocentric_linear_track` with unbounded velocity ratio $v / v_{\text{esc}}$ | `fit_heliocentric_linear_track`, `fast_mover_trailing.py` | Sub-$0.01\text{ px}$ astrometric recovery on injected $2.5\text{ au}$ MBA and $v_\infty = 30\text{ km/s}$ hyperbolic tracks without trailing loss |

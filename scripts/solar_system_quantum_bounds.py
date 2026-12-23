@@ -408,7 +408,6 @@ def evaluate_quantum_cell(
     gate_s = tau_2q / gate_parallel
     bounded = True
     unbounded_reason = None
-    required_qubits = index_qubits
     is_photonic = device["substrate"] == "photonic_linear_optics"
     # Cost of unary-iteration QROM (Babbush et al. 2018), 2 * (L - 1) two-qubit gates: one construction's cost, not a
     # lower bound over all lookups (select-swap trades extra qubits for fewer gates).
@@ -455,7 +454,6 @@ def evaluate_quantum_cell(
             if s_mwis >= s_walk:
                 t_cl_stage = t_cl_mwis
                 t_q = t_q_mwis
-                required_qubits = 2  # each subproblem fits the chip; no hypothesis index register
                 limiter = "beta_clock_and_subjob_latency_vs_subms_branch_and_cut"
             else:
                 t_q = t_q_walk
@@ -475,7 +473,6 @@ def evaluate_quantum_cell(
         # `ceil(bins / modes)` thermo-optic mesh settings per hypothesis on photonic QPUs (or state-prep + 256 shots
         # per hypothesis on gate-model QPUs).
         bins_hyp = float(regime["bins_per_hypothesis"])
-        required_qubits = 1  # the hypothesis loop is classical
         assumption = None
         if is_photonic:
             modes = max(float(device.get("modes", device["usable_qubits"])), 1.0)
@@ -499,7 +496,6 @@ def evaluate_quantum_cell(
         n_solves = float(regime["n_linear_solves"])
         kappa = float(regime["condition_kappa"])
         n_cols = float(regime["n_linear_cols"])
-        required_qubits = math.ceil(math.log2(n_cols))  # system register of the linear solve
         g_qsvt = kappa * 32.0
         surv = 0.0 if gamma * g_qsvt > 700.0 else math.exp(-gamma * g_qsvt)
         if surv < QSVT_SURVIVAL_FLOOR:
@@ -533,8 +529,8 @@ def evaluate_quantum_cell(
         "t_quantum_lower_bound_s": t_q if bounded else None,
         "speedup_upper_bound": t_cl_stage / t_q if bounded else None,
         "limiting_coefficient": limiter,
-        "required_qubits": required_qubits,
-        "executable": required_qubits <= usable,
+        "required_qubits": index_qubits,
+        "executable": index_qubits <= usable,
     }
     if not bounded:
         result["unbounded_reason"] = unbounded_reason
@@ -937,12 +933,12 @@ def _phase_row(case: tuple[float, float]) -> dict[str, float]:
 
 
 def _crossing_at_elongation(case: tuple[str, float, float, float]) -> float:
-    """Observer-target distance at which the sampled residual equals 0.10 px along one elongation."""
-    key, elongation_deg, low, high = case
-    elongation = math.radians(elongation_deg)
+    """Observer-target distance at which the sampled residual equals 0.10 px along one angle from opposition."""
+    key, from_opposition_deg, low, high = case
+    angle = math.radians(from_opposition_deg)
 
     def excess(delta_au: float) -> float:
-        x, y = 1.0 + delta_au * math.cos(elongation), delta_au * math.sin(elongation)
+        x, y = 1.0 + delta_au * math.cos(angle), delta_au * math.sin(angle)
         row = rk4_demodulated_linearity_supremum_px(math.hypot(x, y), "phase", phase_rad=math.atan2(y, x))
         return row[key] - 0.10
 
@@ -966,7 +962,7 @@ def compute_phase_scan() -> dict[str, Any]:
     ):
         found = parallel.ordered_map(_crossing_at_elongation, [(key, p, low, high) for p in phases], min_items=2)
         at = max(range(len(phases)), key=lambda i: found[i])
-        crossings[name] = {"delta0_au": round(found[at], 1), "elongation_deg": phases[at]}
+        crossings[name] = {"delta0_au": round(found[at], 1), "solar_elongation_deg": 180.0 - phases[at]}
     return {"sup_over_coupled_worst_phase": worst, "crossing_0p10px": crossings, "phase_step_deg": 10.0}
 
 
@@ -1031,7 +1027,8 @@ def derive_predictions(result: dict[str, Any]) -> dict[str, Any]:
     )
     pc1_far = all(float(r["rk4_demodulated_sup_px"]) < 0.10 for r in far)
     pc1_near = all(float(r["rk4_demodulated_sup_px"]) < 0.50 for r in near)
-    pc1_amgm = all(abs(float(r["am_gm_self_bound_px"]) / float(r["rk4_demodulated_sup_px"]) - 1.0) <= 0.15 for r in far)
+    # The committed clause reads "bounds or matches within 15%".
+    pc1_amgm = all(float(r["am_gm_self_bound_px"]) / float(r["rk4_demodulated_sup_px"]) >= 0.85 for r in far)
     pc2_holds = (
         float(dyadic["grid_30au"]["max_core_float64_abs_diff"]) <= 1.0e-12
         and int(dyadic["grid_30au"]["max_core_int64_abs_diff"]) == 0
@@ -1060,7 +1057,7 @@ def derive_predictions(result: dict[str, Any]) -> dict[str, Any]:
             "status": status(pc1_far and pc1_near and pc1_amgm, not (pc1_far and pc1_near)),
             "below_0p10px_from_15au": pc1_far,
             "below_0p50px_from_9au": pc1_near,
-            "am_gm_within_15_percent": pc1_amgm,
+            "am_gm_bounds_or_matches_within_15_percent": pc1_amgm,
         },
         "P_C2": {"status": status(pc2_holds, not pc2_holds)},
         "P_C3": {"status": status(pc3_holds, not pc3_holds)},
@@ -1076,8 +1073,9 @@ def derive_findings(result: dict[str, Any]) -> dict[str, bool]:
     by_bins = [r["compression_ratio"] for r in sweep["by_bin_count"]]
     dyadic = result["dyadic_dag_benchmarks"]["grid_30au"]
     return {
-        "coupled_estimate_bounds_sampled_supremum_from_12au": all(v <= 1.0 for r, v in ratios.items() if r >= 12.0),
-        "coupled_estimate_exceeded_at_9au_by_under_0p1_percent": 1.0 < ratios[9.0] < 1.001,
+        "coupled_estimate_within_0p6_percent_from_9au": all(
+            abs(v - 1.0) <= 0.006 for r, v in ratios.items() if r >= 9.0
+        ),
         "coupled_estimate_exceeded_at_5au": ratios[5.0] > 1.0,
         "rigid_crossing_beyond_25au": scan["crossing_0p10px"]["rigid"]["delta0_au"] > 25.0,
         "five_sheet_crossing_between_14au_and_17au": 14.0 < scan["crossing_0p10px"]["five_sheet"]["delta0_au"] < 17.0,
@@ -1228,6 +1226,7 @@ TOLERANT_SECTIONS: tuple[str, ...] = (
     "parallax_linearity_table",
     "parallax_linearity_fresh_validation",
     "parallax_phase_scan",
+    "lagrange_series_check",
 )
 RELATIVE_TOLERANCE: float = 1.0e-9
 # Residuals of a noiseless fit sit at rounding level, so they carry an absolute tolerance: pixels for the residuals,
