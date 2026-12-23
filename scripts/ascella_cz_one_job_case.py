@@ -73,6 +73,13 @@ SCATTER_RATIO = 1.5
 HOM_FLOOR = 85.0
 # The stored g2 of qpu:ascella submissions lies between 1.8 and 2.1 %.
 G2_CEILING = 5.0
+# The forecast of ens.FALSE_ALARM_VARIANT at the figures of the 15 stored qpu:ascella submissions that state a
+# transmittance gives a correct fraction of at least 0.754 on the settings of INTERFERING and 0.977 on the others. Dark
+# counts fill the eligible outcomes with wrong ones, so the number of events hardly moves (419 at the figures of
+# 2026-12-22, 449 without any dark count) and the floor on events admits them.
+CORRECT_FLOORS = {"interference": 0.72, "other": 0.95}
+# tomo.detected_clicks adds at most one dark click to an attempt, an expansion that fails near one click an attempt.
+DARK_CLICKS_CEILING = 0.1
 SUBMIT_WRAPPER = "scripts/ascella_cz_one_job_case.py --submit"
 STATUSES = ("available", "running")
 NOVEMBER_HOM = 88.42
@@ -273,6 +280,7 @@ def submission_policy() -> dict[str, Any]:
         "largest_seconds_at_the_shot_cap": ens.MAX_DURATION,
         "connected_input_modes": list(tomo.SOURCES),
         "least_forecast_eligible_events_at_4000_samples": ens.MIN_ELIGIBLE,
+        "least_forecast_correct_fractions": dict(CORRECT_FLOORS),
         "live_read": "a processor read after the plan holds the figures of the plan",
     }
 
@@ -477,8 +485,28 @@ def worst_seconds(transmittance: float, clock_mhz: float) -> float:
     return tomo.ITERATION_SECONDS * ITERATIONS + SHOTS * ITERATIONS / rate
 
 
+def forecast_correct(perfs: Mapping[str, Any]) -> dict[str, float]:
+    """Fraction of the eligible outcomes of each setting that the noise forecast at these figures calls correct."""
+    figures = tomo.perf_figures(dict(perfs))
+    dark = [float(rate) for rate in perfs["Dark counts (detection/s)"]]
+    require(
+        len(dark) == tomo.MODES and all(math.isfinite(rate) and rate >= 0 for rate in dark),
+        f"the dark counts read {dark}",
+    )
+    clicks = sum(dark) / (figures["clock_mhz"] * 1e6)
+    require(clicks <= DARK_CLICKS_CEILING, f"{clicks:.2f} dark clicks an attempt, above {DARK_CLICKS_CEILING:g}")
+    rows = ens.base_settings()
+    forecasts = ordered_map(ens.forecast_setting, [(row, figures, dark) for row in rows], min_items=1)
+    found = {}
+    for row, forecast in zip(rows, forecasts, strict=True):
+        chances = forecast[ens.FALSE_ALARM_VARIANT]["eligible_probabilities"]
+        found[row["name"]] = chances[ens.correct_outcome(row)] / sum(chances)
+    return found
+
+
 def admit(perfs: Mapping[str, Any]) -> str:
-    """Refuse live figures outside the case: a weak source, or a rate at which the shot cap passes the cut."""
+    """Refuse live figures outside the case: a weak source, a rate at which the shot cap passes the cut, or figures at
+    which the forecast calls too few outcomes correct."""
     figures = tomo.perf_figures(dict(perfs))
     require(all(math.isfinite(v) and v >= 0 for v in figures.values()), f"the live figures read {figures}")
     require(0 < figures["transmittance"] < 1 and figures["clock_mhz"] > 0, f"the live figures read {figures}")
@@ -487,6 +515,9 @@ def admit(perfs: Mapping[str, Any]) -> str:
     require(g2 <= G2_CEILING, f"the g2 reads {g2:.2f} %, above {G2_CEILING:g} %")
     worst = worst_seconds(transmittance, figures["clock_mhz"])
     require(worst <= ens.MAX_DURATION, f"the shot cap takes {worst:.0f} s at a transmittance of {transmittance:.2%}")
+    for name, fraction in forecast_correct(perfs).items():
+        floor = CORRECT_FLOORS["interference" if name in INTERFERING else "other"]
+        require(fraction >= floor, f"{name}: a fraction {fraction:.3f} of the outcomes is correct, below {floor:g}")
     return f"admitted: HOM {hom:.2f} %, g2 {g2:.2f} %, {worst:.0f} s at the shot cap"
 
 

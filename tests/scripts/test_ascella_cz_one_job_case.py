@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import ascella_cz_ensemble_case as ens
@@ -11,6 +12,10 @@ import pytest
 import qd_platform
 
 LAW = np.array([0.88, 0.04, 0.04, 0.04])
+SURFACE = "docs/evidence/quandela/platform-surface-2026-12-22.json"
+NOISIEST_SUBMISSION = (
+    "results/quandela/runs/2026-10-29T192905Z-qpu_ascella-ascella_two_photon_associator-job-00/submission.json"
+)
 
 
 def tallies(mesh: float = 0.0, drift: float = 0.0, same_mesh_as_november: bool = True) -> list[dict[str, Any]]:
@@ -151,6 +156,45 @@ def test_the_live_figures_of_a_plan_are_held_to_the_floor_and_the_cut() -> None:
         case.admit({**perfs, "Clock (MHz)": -1.0})
     with pytest.raises(RuntimeError, match="shot cap"):
         case.admit({**perfs, "Transmittance (%)": 4.5})
+
+
+def test_a_chip_with_many_dark_counts_is_refused() -> None:
+    """The figures of qpu:ascella on 2026-12-22, in maintenance, with the mean dark count of the retained surface read
+    on every detector: source and rate pass, and about half of the forecast outcomes are wrong."""
+    surface = json.loads((case.ROOT / SURFACE).read_text(encoding="utf-8"))
+    dark = [surface["platforms"][ens.PLATFORM]["numeric"]["perfs.Dark counts (detection/s)"]["mean"]] * 12
+    perfs = {"Clock (MHz)": 13.33, "Dark counts (detection/s)": dark, "HOM (%)": 88.24, "Transmittance (%)": 4.84}
+    if ens.eligible_floor("job-00", {**perfs, "g2 (%)": 2.5}) < ens.MIN_ELIGIBLE:
+        raise AssertionError("the floor on events refuses the figures by itself")
+    with pytest.raises(RuntimeError, match="of the outcomes is correct, below"):
+        case.admit({**perfs, "g2 (%)": 2.5})
+    noisiest = json.loads((case.ROOT / NOISIEST_SUBMISSION).read_text(encoding="utf-8"))["perfs_at_plan"]
+    if not case.admit(noisiest).startswith("admitted"):
+        raise AssertionError("the stored submission with the largest dark count is refused")
+    for dark_counts, refusal in (
+        ([0.0] * 11, "dark counts read"),
+        ([float("nan")] * 12, "dark counts read"),
+        ([1e6] * 12, "dark clicks an attempt"),
+    ):
+        with pytest.raises(RuntimeError, match=refusal):
+            case.admit({**ens.read_perfs(), "Dark counts (detection/s)": dark_counts})
+
+
+@pytest.mark.audit
+def test_every_stored_submission_clears_the_floors() -> None:
+    """The least forecast fractions over the stored qpu:ascella submissions that state a transmittance."""
+    reads: list[dict[str, Any]] = []
+    for path in sorted((case.ROOT / "results/quandela/runs").glob("*qpu_ascella*/submission.json")):
+        perfs = json.loads(path.read_text(encoding="utf-8")).get("perfs_at_plan") or {}
+        if "Transmittance (%)" in perfs and perfs not in reads:
+            reads.append(perfs)
+    least = {"interference": 1.0, "other": 1.0}
+    for perfs in reads:
+        for name, fraction in case.forecast_correct(perfs).items():
+            kind = "interference" if name in case.INTERFERING else "other"
+            least[kind] = min(least[kind], fraction)
+    if len(reads) != 15 or {k: f"{v:.3f}" for k, v in least.items()} != {"interference": "0.754", "other": "0.977"}:
+        raise AssertionError(f"{len(reads)} reads give {least}")
 
 
 def test_the_gate_reads_the_chip_after_the_plan(monkeypatch: pytest.MonkeyPatch) -> None:
