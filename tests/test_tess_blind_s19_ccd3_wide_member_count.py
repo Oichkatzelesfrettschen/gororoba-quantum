@@ -1,4 +1,5 @@
-"""Plane count of the wide member count when every lattice axis is coarse: one lattice point counts once."""
+"""Wide member count: an all-coarse plane counts its one lattice point once, and the plane limit holds before the
+product is built."""
 
 from __future__ import annotations
 
@@ -23,7 +24,8 @@ def all_coarse(admitted: bool) -> tuple[float, float, int, int]:
     world = SimpleNamespace(frame=SimpleNamespace(params_from_unit=lambda slab, u: u), sky19=None)
     coarse, fine = np.array([0, 1]), np.array([], dtype=int)
     with unittest.mock.patch.object(mc.cs, "admit", admit):
-        return mc.plane_count(world, 1, np.eye(2), None, coarse, fine, (0, 0), np.array([0.5, 0.5]), 10, "cpu")
+        x = np.zeros((10, 0))
+        return mc.plane_count(world, 1, np.eye(2), None, coarse, fine, (0, 0), np.array([0.5, 0.5]), x, "cpu")
 
 
 class AllCoarsePlane(unittest.TestCase):
@@ -32,3 +34,13 @@ class AllCoarsePlane(unittest.TestCase):
 
     def test_rejected_point_counts_zero(self):
         self.assertEqual(all_coarse(False), (0.0, 0.0, 10, 0))
+
+
+class PlaneLimit(unittest.TestCase):
+    def test_count_checked_before_the_product(self):
+        # 2,000,001 planes a side on three axes: the product would not fit in memory.
+        with self.assertRaisesRegex(ValueError, "exceed 256"):
+            mc.plane_values(np.full(3, 1e6), np.arange(3), 256)
+
+    def test_planes_within_the_limit(self):
+        self.assertEqual(mc.plane_values(np.array([1.4, 0.6]), np.arange(2), 256), [(-1, 0), (0, 0), (1, 0)])

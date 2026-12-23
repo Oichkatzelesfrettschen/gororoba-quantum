@@ -83,3 +83,11 @@ The projection after these fixes: 3.2e5 to 3.4e5 s (2.0 to 2.2 days on both GPUs
 ## Advisor, last, on head 579d27ed4
 
 The Advisor reversed no result and asked for: the draft checks (contracts, lint, spelling and types pass), the new test's imports (numpy and the scorer module, which the scorer's own test already collects), the note's stale adversarial-read sums (rewritten), a digest grep of the edited records on main (no pin), the source of 2.14 ns (the e2e rerun base JSON, now cited), the as-timed leave-one-out term (5.9e5 s, 3.60e6 s total, now stated beside the drop assumption), the gather dispositions against the projection rather than today's sum (now deferred to step 6 of the test order), DeepSeek F3 (now not adopted, untested), and the PR body's scope (slabs 1 to 5, lattice as built).
+
+## Hosted Codex round on head 8c4b44951
+
+| Thread | Disposition | Fix |
+|---|---|---|
+| The plane loop regenerates the Halton points serially for every plane (AGENTS.md, parallel.py rule) | survives, fixed | The points do not depend on the plane, so the slab draws them once; `cs.halton` now runs digit by digit over every index at once (0.35 s for 400,000 points in four dimensions, against 2.3 s), and `tests/test_tess_blind_s19_ccd3_halton.py` holds its output byte-equal to the per-point loop at starts 0, 1 and 123457. Retained outputs do not change, since every plane received the same points before |
+| The rule of three does not bound a fixed Halton sequence | survives, fixed | The 0.09 percent figure is labeled a heuristic scale under independent sampling, not a bound |
+| plane_values builds the whole product before the limit check | survives, fixed | The plane total is computed from the range lengths and checked first; a test with 2,000,001 planes a side on three axes raises at once |

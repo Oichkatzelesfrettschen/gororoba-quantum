@@ -156,13 +156,15 @@ def halton(count: int, dims: int, start: int = 0) -> np.ndarray:
     out = np.empty((count, dims))
     for d in range(dims):
         p = HALTON_PRIMES[d]
-        for i in range(count):
-            f, r, n = 1.0, 0.0, start + i + 1
-            while n:
-                f /= p
-                r += f * (n % p)
-                n //= p
-            out[i, d] = 2.0 * r - 1.0
+        # Digit by digit over every index at once; a finished index adds f * 0 = +0.0, so each point keeps the bits
+        # of the per-point loop.
+        n = np.arange(start + 1, start + count + 1, dtype=np.int64)
+        f, r = 1.0, np.zeros(count)
+        while n.any():
+            f /= p
+            r += f * (n % p)
+            n //= p
+        out[:, d] = 2.0 * r - 1.0
     return out
 
 

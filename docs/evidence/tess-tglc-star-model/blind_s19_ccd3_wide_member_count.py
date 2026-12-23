@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -40,17 +41,20 @@ def coarse_axes(extent: np.ndarray, coarse_planes: float) -> np.ndarray:
     return np.flatnonzero(2.0 * extent < coarse_planes)
 
 
-def plane_values(extent: np.ndarray, coarse: np.ndarray) -> list[tuple[int, ...]]:
-    """Every integer assignment of the coarse coordinates inside the cube's extent."""
+def plane_values(extent: np.ndarray, coarse: np.ndarray, limit: int) -> list[tuple[int, ...]]:
+    """Every integer assignment of the coarse coordinates inside the cube's extent; ValueError above limit planes."""
     ranges = [range(-int(np.floor(extent[k])), int(np.floor(extent[k])) + 1) for k in coarse]
+    total = math.prod(len(r) for r in ranges)
+    if total > limit:
+        raise ValueError(f"{total} planes exceed {limit}")
     return [tuple(c) for c in itertools.product(*ranges)]
 
 
-def plane_count(world, slab, G, ref, coarse, fine, values, extent, samples, device) -> tuple[float, float, int, int]:
-    """Admitted-point estimate of one plane: (count, standard error, in-cube samples, admitted samples)."""
+def plane_count(world, slab, G, ref, coarse, fine, values, extent, x, device) -> tuple[float, float, int, int]:
+    """Admitted-point estimate of one plane from the slab's points x in [-1, 1]^len(fine): (count, standard error,
+    in-cube samples, admitted samples)."""
     frame, sky19 = world.frame, world.sky19
-    dims = G.shape[0]
-    x = cs.halton(samples, max(len(fine), 1), 1)[:, : len(fine)]  # in [-1, 1]
+    dims, samples = G.shape[0], len(x)
     n = np.zeros((samples, dims))
     n[:, coarse] = np.asarray(values, np.float64)[None, :]
     n[:, fine] = x * extent[fine][None, :]
@@ -76,13 +80,16 @@ def slab_count(world, slab, coarse_planes, samples, device, max_planes, log) -> 
     extent = lattice_extent(G)
     coarse = coarse_axes(extent, coarse_planes)
     fine = np.setdiff1d(np.arange(G.shape[0]), coarse)
-    values = plane_values(extent, coarse)
-    if len(values) > max_planes:
-        raise SystemExit(f"slab {slab}: {len(values)} planes exceed --max-planes {max_planes}")
+    try:
+        values = plane_values(extent, coarse, max_planes)
+    except ValueError as err:
+        raise SystemExit(f"slab {slab}: {err} (--max-planes)") from None
     started = time.time()
+    # One point set serves every plane: the fine coordinates do not depend on the plane.
+    x = cs.halton(samples, max(len(fine), 1), 1)[:, : len(fine)]  # in [-1, 1]
     total, var, planes = 0.0, 0.0, []
     for c in values:
-        count, se, inside, k = plane_count(world, slab, G, ref, coarse, fine, c, extent, samples, device)
+        count, se, inside, k = plane_count(world, slab, G, ref, coarse, fine, c, extent, x, device)
         total += count
         var += se * se
         planes.append({"coarse": list(c), "count": count, "se": se, "inside": inside, "admitted_samples": k})

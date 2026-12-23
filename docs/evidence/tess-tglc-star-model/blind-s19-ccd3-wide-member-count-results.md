@@ -46,8 +46,10 @@ the nearest center-plane point. The sector 19 admission is a different matter: a
 track is admitted has its nearest lattice point on the plane, and that point can fail admission.
 
 Twelve planes of slab 5 admit no sample: eight hold in-cube samples, among them (1, 0) and (-1, 0) with 95,122 and
-95,026, and four corner planes, (±1, ±2), hold none. Their reported error is zero; the rule of three bounds each at 3
-over 400,000 of the box volume (about 2.7e5 points), 3.2e6 for the twelve, 0.09 percent of the slab.
+95,026, and four corner planes, (±1, ±2), hold none. Their reported error is zero. Under independent uniform sampling the
+rule of three would put each below 3 over 400,000 of the box volume (about 2.7e5 points), 3.2e6 for the twelve, 0.09
+percent of the slab; the points are one fixed, unscrambled Halton sequence, so that figure is a heuristic scale, not a
+bound, and an admitted sliver between the points can exceed it.
 
 ## Open item
 
