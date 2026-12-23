@@ -41,6 +41,12 @@ the narrow replay, which uses the real V2k30 images.
   the device stages alone take 1.59e6 s, about 10 days. Both miss the wide record's 7-day line.
   Host box splitting (1.87e6 CPU-seconds) is the largest single term.
 
+## Decision
+
+The owner closed the wide record at the narrow null on 2026-12-23
+([closure](PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md#closure-at-the-narrow-null)); the units here carry forward to
+the member count and a decomposition of the score's cost, and run no score.
+
 ## Mechanism
 
 The census bound counts shared work only between members whose shift-normalized rounded patterns are identical. In
