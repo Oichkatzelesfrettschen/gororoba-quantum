@@ -26,18 +26,20 @@ realization keeps the maximum of J over the family. Four stages produce it:
 
 ## Measured cost at the census count
 
-Counts from the census (2.76e11 admitted points, about 1.15e12 exact tests, 2.05e11 members tested in either later
-sector); units from the slab 3 median box on the RTX 4090 Laptop GPU at 4d0127509.
+Counts from the census (2.76e11 admitted points, an estimated 1.15e12 exact tests from its sampled tests per admitted
+point, 2.05e11 members tested in either later sector, 8.86e10 of them in both, so 2.94e11 tested sector-members);
+units from the slab 3 median box on the RTX 4090 Laptop GPU at 4d0127509.
 
 | Term | Count | Unit | Seconds | Irreducible part |
 |---|---|---|---|---|
 | Box splitting (host) | 1.15e12 tests | 1.62 us | 1.87e6 | none: it locates the admitted set, which an analytic bound can give |
 | Admission tests | 1.15e12 | 0.51 us | 5.9e5 | one sector 19 track per admitted point; the excess tests are 3.2 per admitted point |
 | Strip tracks, four strips | 2.76e11 | 1.75 us | 4.8e5 | two tracks per member (one strip per sector), at interpolation cost; 1.33 us is the bare geometry.cu sum and 0.42 us the state setup, chunking and base-index construction around it |
-| Gather kernel | 2.05e11 x 1,001 | 0.39 ns | 8.0e4 | the reads (0.39 ns in the e2e box, 0.57 to 0.60 ns on the dense block) |
-| Leave-one-out and maxima | 2.05e11 x 1,001 | 2.14 ns | 4.4e5 | two running sums and one maximum per member per column |
+| Gather kernel | 2.94e11 tested sector-members x 1,001 | 0.22 ns | 6.5e4 | the reads (0.39 ns a member in the e2e box, whose 810,000 members are 77 percent tested in both sectors against the census's 43 percent; 0.57 to 0.60 ns a member on the dense block, all tested in both) |
+| Leave-one-out and maxima | 2.05e11 x 1,001 | 2.14 ns | 4.4e5 | two running sums and one maximum per member per column; the timed step runs both sectors over every member of its chunk, and the count assumes members tested in neither sector drop before it (the e2e box holds none, so the drop is untimed) |
 
-Serial total 3.46e6 s, about 22 days on both GPUs; device terms 1.59e6 s, about 10 days. The terms independent of the
+Serial total 3.45e6 s (the fused record's 3.46e6 took the gather at the e2e box's sector mix), about 22 days on both
+GPUs; device terms 1.58e6 s, about 10 days. The terms independent of the
 column count (enumeration, admission, tracks: 2.94e6 s) carry 85 percent of the serial total, so a cut in realizations
 alone moves the wall by at most 15 percent.
 
@@ -65,7 +67,7 @@ Each candidate states its mechanism, the unit it predicts, the falsifier and the
 Mechanism. Under the affine sector 19 model the admitted region of each prefilter bin is an ellipse-bounded slab, and
 their intersection is convex, so along any lattice row (one lattice coordinate free, the others fixed) the candidates
 form one interval. Per row the interval follows from one quadratic inequality per prefilter bin, widened by the
-prefilter slack, intersected with the six linear bounds of the unit cube (the census's |u| <= 1 + 1e-12); exact tests
+prefilter slack, intersected with the twelve half-spaces of the unit cube (the census's |u| <= 1 + 1e-12); exact tests
 run only inside it. Slab 6 stays out until its prefilter model is taken about a feasible point (the census's open item).
 A thread per row start over the bounding box wastes most threads (slab 1: 1,317 x 3,350 x 734 = 3.2e9 starts in the box),
 so a coarse tile pass first discards tiles whose zonotope support bound already misses the radius. The member count shows the lattice on slabs 1 to 4
@@ -95,8 +97,9 @@ A tensor variant interpolates over a 4-dimensional tile of the plane: at L membe
 geometry at (p + 1)^4 anchors per L^4 members (625 per 4,096 at L = 8, p = 4).
 
 Prediction. At K = 16 the interpolated pixel positions agree with geometry.cu within 1e-6 px, the rounded pixels agree
-everywhere on the slab 3 median box, and the per-member admission and track units fall at least tenfold (0.51 and 1.75
-us to at most 0.05 and 0.18 us). Falsifier: a rounding change on the median box at K = 16, or an error above 1e-5 px.
+everywhere on the slab 3 median box, and the per-member geometry falls at least tenfold: admission from 0.51 to at most
+0.05 us, and the 1.33 us strip geometry to at most 0.13 us, so the track unit with its 0.42 us setup reads at most 0.55
+us. Falsifier: a rounding change on the median box at K = 16, or an error above 1e-5 px.
 Cheapest test: the slab 3 median box of the e2e unit with an interpolating track stage against geometry.cu, keys and
 rounded pixels compared.
 
@@ -105,7 +108,9 @@ rounded pixels compared.
 Mechanism. A member is tested in one strip per sector, and the strip follows from its sector 19 position and velocity
 before any later-sector track. Tracking only the reachable strip halves the four-strip work.
 
-Prediction. The strip-track unit falls from 1.75 us to at most 1.0 us with identical keys. Falsifier: a member whose
+Prediction. The strip geometry falls from 1.33 us to at most 0.67 us (the track unit with its setup from 1.75 to at most
+1.1 us) with identical keys. A member tested in neither sector (7.1e10 of 2.76e11) is known only from its track, since
+testedness depends on the strip margin, so C3 claims the half alone. Falsifier: a member whose
 reachable strip the rule misassigns (a key change). Cheapest test: the e2e median boxes of slabs 1 and 3.
 
 ### C4. Fused normalization and maxima (cuts the 2.14 ns term)
@@ -123,7 +128,9 @@ warp shuffle) or shared memory per member (4 KiB in float32, 8 KiB in float64: 2
 doi:10.1080/00031305.1983.10483115).
 
 Prediction. Leave-one-out with maxima falls from 2.14 ns to at most 0.3 ns a member a realization, and the J maxima
-agree with the torch path within 1e-6 on the narrow replay. Falsifier: a difference above 1e-5, or a unit above 0.6 ns.
+agree with the torch path within 1e-6 on the narrow replay. The traffic floor, 32 B at the copy rate, is 0.06 ns; the
+0.3 ns bound leaves room for the two passes and the reductions, and a result under 0.1 ns puts the epilogue at that
+floor. Falsifier: a difference above 1e-5, or a unit above 0.6 ns.
 Cheapest test: the dense lattice block of the gather unit with the fused epilogue, then the narrow null replay (1,587 s
 today).
 
@@ -209,13 +216,15 @@ loop with early exit on that box against geometry.cu.
 
 ## Combined projection (inference)
 
-If C1 (no host term, tests at the census's 1.15e12), C2 (tenfold geometry units), C3 and C4 hold at their predicted
-units and the 0.42 us setup stays, the device terms read about 5.9e4 s for admission (1.15e12 at 0.05 us), 1.4e5 s for
-tracks (2.76e11 at 0.1 plus 0.42 us), and 1.4e5 to 1.8e5 s for scoring (2.05e14 member-realizations at 0.39 to 0.60 plus
-0.3 ns), about 3.4e5 to 3.8e5 s, or 2.1 to 2.4 days on both GPUs. With C11 removing the setup term, about 2.3e5 to 2.7e5
-s, or 1.4 to 1.7 days. The row scan of C1 is left out of both sums and the two-GPU rate of 1.83 RTX 4090 Laptop
-equivalents is the merged scorer's measured ratio (0.83 for the RTX 4070 Ti), unmeasured for the fused kernels. Each factor is a prediction above;
-the product carries every one of their failures.
+If C1 (no host term, tests at the census's estimated 1.15e12), C2 (tenfold geometry), C3 (half the strip geometry) and
+C4 hold at their predicted units, untested members drop before scoring, and the 0.42 us setup stays, the device terms
+read about 5.8e4 s for admission (1.15e12 at 0.05 us), 1.35e5 s for tracks (2.76e11 at 0.07 plus 0.42 us), and 1.3e5 to
+1.5e5 s for scoring (gathers over 2.94e14 tested sector-member realizations at 0.22 to 0.30 ns, and the epilogue over
+2.05e14 member-realizations at 0.3 ns), about 3.2e5 to 3.4e5 s, or 2.0 to 2.2 days on both GPUs. With C11 removing the
+setup term, about 2.0e5 to 2.3e5 s, or 1.3 to 1.4 days. The row scan of C1 is left out of both sums. The two-GPU rate of
+1.83 RTX 4090 Laptop equivalents is the narrow null's measured ratio (0.83: 8,398 s against 10,088 s for shards of 1,216
+and 1,215 chunks, [cross-sector results](blind-s19-ccd3-cross-sector-results.md)), unmeasured for the fused kernels.
+Each factor is a prediction above; the product carries every one of their failures.
 
 ## Order of tests
 
@@ -247,8 +256,8 @@ opened before citing.
 - Besag and Clifford (Biometrika 78, 301, 1991, doi:10.1093/biomet/78.2.301): sequential Monte Carlo p-values (C6).
 - Fincke and Pohst (1985) and Chan, Golub and LeVeque (1983): C1 and C4.
 
-Libraries already in the workspace cover every candidate: the nvcc kernels of the fused units (C1 to C4), torch, cupy,
-numba and triton; islpy (MIT) scans polytopes for C1. No library replaces C2's interpolation or C4's epilogue, which
+The workspace already holds the nvcc kernels of the fused units (C1 to C4), torch, and cupy and numba (python-libraries
+ledger); triton and islpy (MIT, polytope scans for C1) would be new dependencies. No library replaces C2's interpolation or C4's epilogue, which
 are a few dozen lines of CUDA each. Among the works opened, none shares work across a separate 1,001-column
 leave-one-out null or admits members through an orbit lattice.
 

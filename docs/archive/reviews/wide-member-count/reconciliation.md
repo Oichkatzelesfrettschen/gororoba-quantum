@@ -47,3 +47,35 @@ The reader had no shell and could not open the workspace guide; it read the file
 | P4. Bracket the exact admission by bisection | adopted as the variant of C9 |
 | P5. Shared-memory tiled gather with sorted offsets | boundary: an open variant of the gather, which carries 2 to 3 percent of the total |
 | P6. Importance-sampled member count | boundary: the reported errors already sit at 0.5 to 5 percent of each slab |
+
+## Owner-chosen further readers on head f1a2f6440: OpenCode Go beam-contributor (free) and deepseek-v4.1-flash (Go paid)
+
+| Finding | Reader | Disposition | Evidence and fix |
+|---|---|---|---|
+| Gather unit applied to tested members at the e2e box's sector mix | DeepSeek F1 | survives, fixed | The box's 810,000 members split 623,497 both and 186,503 one-sector (e2e rerun JSON); the census's 2.05e11 hold 43 percent both. Per tested sector-member the gather is 0.22 ns, 6.5e4 s over 2.94e11, not 8.0e4; serial total 3.45e6 s |
+| Leave-one-out unit is per member over both sectors and every chunk row | DeepSeek F1 | survives as a stated assumption | `loo_device` runs on all chunk rows; the box held no untested member, so the count of 2.05e11 assumes untested members drop before the step, now stated in the table |
+| C2 predicted 0.18 us below the retained 0.42 us setup; C3's 1.0 us below 0.67 + 0.42 | DeepSeek F2 | survives, fixed | C2 predicts geometry at most 0.13 us (track unit 0.55); C3 geometry at most 0.67 us (track unit 1.1) |
+| C3 understates the gain by skipping untested members (3.76 times) | DeepSeek F3 | refuted | Whether a member is tested depends on its track against the strip margin, so the neither-sector members cannot be skipped before tracking; C3 claims the half and says why |
+| All-coarse branch returns the sample count, not one point | DeepSeek F4 | survives, fixed | `float(k)` became `float(k > 0)`; `tests/test_tess_blind_s19_ccd3_wide_member_count.py` fails before (10 against 1) and passes after; every retained slab has fine axes, so no retained number moves |
+| C4's 0.3 ns sits above the 0.06 ns traffic floor | DeepSeek F5 | survives, clarified | The floor and the room the bound leaves are stated |
+| Four empty corner planes of slab 5 left out of the bound; "six linear bounds" | DeepSeek F6 | survives, fixed | Twelve planes, 3.2e6, 0.09 percent; twelve half-spaces |
+| The 0.83 two-GPU ratio is unverified | DeepSeek F7 | refuted | The narrow null shards ran 8,398 s and 10,088 s on 1,216 and 1,215 chunks (`blind-s19-ccd3-cross-sector-results.md`); now cited |
+| Holman, Payne and Pal and Rice and Laughlin unverified | DeepSeek F7, Beam F5 | refuted | The parent opened both arXiv records (1910.06383, 2010.13791) before the first commit |
+| Library availability unverified | Beam F1 | survives, fixed | cupy and numba appear in the python-libraries ledger; triton and islpy do not and are named as new dependencies |
+| The copy rate is a float32 rate | Beam F2 | refuted | `copy_` moves bytes; the rate in bytes a second does not depend on the element type of a contiguous copy |
+| The projection is stated as derived | Beam F3 | boundary | The section heading says inference, and the unmeasured two-GPU ratio and row scan are named; the new projection keeps both |
+| plane_values assumes the lattice origin at the cube center | Beam F4 | refuted | The script maps n to u as `n @ G.T`, so n = 0 is u = 0, the cube center, by construction (`Lattice.unit` does the same) |
+| 1.15e12 exact tests is a sampled estimate | Beam F6 | survives, fixed | Stated as the census's sampled estimate |
+
+The projection after these fixes: 3.2e5 to 3.4e5 s (2.0 to 2.2 days on both GPUs), 2.0e5 to 2.3e5 s (1.3 to 1.4 days) with C11.
+
+| Proposal | Reader | Disposition |
+|---|---|---|
+| Progressive bin-subset admission | DeepSeek P1 | boundary: the early exit of C11, with the probe-bin order an open variant |
+| Deduplicated warp gather | DeepSeek P2, Beam P2 (texture) | boundary: open variants of the gather, about 3 percent of the projection's serial total |
+| Reachable-strip queues skipping untested members | DeepSeek P3 | refuted as F3 |
+| Epilogue at the traffic floor | DeepSeek P4 | adopted as the floor sentence of C4 |
+| Interval or block enumeration in place of C1's row scan | DeepSeek P5, Beam P5 | boundary: the row scan is named as outside the sums; its cost is unmeasured |
+| Producer and consumer warps, CUDA graphs | Beam P1, P6 | boundary: inside C11's persistent kernel |
+| Column-major leave-one-out | Beam P3 | refuted: the epilogue of C4 already avoids the members x 1,001 matrix |
+| Host splitting over 12 threads | Beam P4 | boundary: in the fused record (1.8 days over 12 threads) |

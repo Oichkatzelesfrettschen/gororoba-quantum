@@ -63,7 +63,7 @@ def plane_count(world, slab, G, ref, coarse, fine, values, extent, samples, devi
     volume = float(np.prod(2.0 * extent[fine])) if len(fine) else 1.0
     p = k / samples
     if not len(fine):
-        return float(k), 0.0, int(inside.sum()), k
+        return float(k > 0), 0.0, int(inside.sum()), k
     return volume * p, volume * float(np.sqrt(p * (1.0 - p) / samples)), int(inside.sum()), k
 
 
