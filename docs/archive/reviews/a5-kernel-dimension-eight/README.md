@@ -1,0 +1,47 @@
+# Review record: nullity divisible by 8, and zero divisors where s has a repeated root (gororoba-quantum PR 1395)
+
+Tier T3 from `workspace/review_tier.py`: a producer script, its record and the findings ledger. Raw reports stay in
+ignored files.
+
+| Pass | Reader | Model | Commit read | Outcome |
+|---|---|---|---|---|
+| pair, first | agy | gemini-4-neon-low | caaa73247 | 4 findings; branch-tracking entries of the shared git config changed during the run, the tree did not |
+| pair, second | opencode | opencode-go/subq-savant-1.4-free#high | caaa73247 | 7 findings |
+| later | NVIDIA | nvidia-api/auto, answered by nemotron-3-nano-omni-30b-a3b-reasoning | d60058994, public brief | restates the earlier findings and stops in mid-sentence; no new finding. Three larger models gave no report |
+| later | grok | grok-4.7 high | d60058994 | 3 findings |
+| later | vibe | mistral-5-0-flash | d60058994 | 3 findings; its own mutant run was inconclusive |
+| delta | agy | gemini-4-neon-low | 80fa64dbe, on the merge f99f03fa8 | 1 finding |
+
+vibe and grok each derived statements 12 and 13 step by step and recomputed points of every case from the
+multiplication table; both confirm them.
+
+## Findings and dispositions
+
+| # | Reader | Finding | Disposition |
+|---|---|---|---|
+| A1 | agy | a value function that returns 0 passes the tests and the self-test: every tested case had nullity 0 | Fixed in d60058994: p = e_1 + 2 e_10 at q = e_2, e_16, e_17, nullity 8 each |
+| A2 | agy | the scalar, nonzero case of repeated_root_item has no test and no self-test control | Fixed in d60058994 |
+| A3 | agy | e_(2h) e_s = -e_(2h + s), so "p + e_(2h) q" and (p, q) differ by the sign of q | Fixed in d60058994: README and proof state the sign; the value is the same for q and -q |
+| A4 | agy | case q = e_h omits the step <z, p> = 0; "q in A_6" should read A_5; the README's commit list stops at K15 | Fixed in d60058994 |
+| S1 | opencode | row A5-786 reads `proved` for a written argument | Refuted: docs/evidence/a5-exceptional-fibers/ledger.py defines `proved` as "a complete argument or exact computation decides it over the stated fields"; the row's basis and falsifier say that no proof checker has verified it, and rows A5-770 and A5-785 use the word the same way |
+| S2 | opencode | V = W is asserted for q = e_h | Fixed in d60058994 (the step of A4) |
+| S3 | opencode | the block forms and dim U_1 = dim ker L_((p, r)) are stated without proof | Fixed in d60058994: derived in nullity-eight-proof.md |
+| S4 | opencode | the clause at \|p\| = 1 with p not orthogonal to q has no control | Fixed in d60058994: validate pins 450 departures, and a test reads all 15 points |
+| S5 | opencode | the box sentence includes c = 64, where q = e_0 | Fixed in d60058994 |
+| S6 | opencode | repeated_root_item does not recheck the doubling-unit facts its conclusion uses | Fixed in d60058994: field "doubling_unit" |
+| S7 | opencode | the order of prediction and run cannot be read without history | Boundary: git log shows a1f9407a1 and 9b85b7af4 before 9380550fd, and agy read it |
+| G1 | grok | a value formula wrong only at \|p\|^2 = 3 passes the self-test | Fixed in 80fa64dbe; the mutant now fails |
+| G2 | grok | the power identity behind fact 3 of the proof needs x in span(1, u) | Fixed in 80fa64dbe: the fact follows from the skewness of R_u |
+| G3 | grok | row A5-786 speaks of two conditions, and one case has three | Fixed in 80fa64dbe |
+| V1 | vibe | validate pins neither the unit-norm tally nor the control row of K18 | Fixed in 80fa64dbe |
+| V2 | vibe | "q only through L_q^2" does not give the invariance under q -> -q | Fixed in 80fa64dbe: S^2 with S = L_q R_p does |
+| V3 | vibe | the self-test omits two fields of the scalar row | Fixed in 80fa64dbe |
+| V4 | vibe | possible surviving mutants: a scalar test without squares, and e_h among the forms | The first survived and is fixed in 80fa64dbe; the second fails the self-test through the doubling-unit field |
+| D1 | agy, delta | the \|p\|^2 = 3 control reads one case of q | Fixed in the commit of this record: the test reads all three |
+
+## Open questions from the readers
+
+At nullity 8, s has a repeated root for every pure w exactly when every C_u C_v + C_v C_u, u and v outside {0, h}, is
+scalar (vibe, grok). Both conjecture that A_5 holds no such zero divisor. The families the record reads hold none; a
+point outside them, tested by `repeated_root_item`, would refute it. grok asks whether some pure p of norm 1 has
+8 dividing the nullity of (p, q) for every basis unit q.

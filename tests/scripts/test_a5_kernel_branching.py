@@ -151,7 +151,10 @@ def test_unit_pair_nullity_matches_its_value_and_unit_norm_breaks_it() -> None:
         expect(record.unit_pair_item((4, (p,), (s,))), {"tally": {8: 1}, "departures": 0})
         expect(record.unit_pair_value(4, p, s), 8)
     expect(record.unit_pair_item((4, (p,), (4, 18, 20))), {"tally": {0: 3}, "departures": 0})
-    expect(record.unit_pair_item((5, (((1, 1), (2, 1), (25, 1)),), (17,))), {"tally": {8: 1}, "departures": 0})
+    expect(
+        record.unit_pair_item((5, (((1, 1), (2, 1), (25, 1)),), (17, 32, 33))),
+        {"tally": {8: 2, 16: 1}, "departures": 0},
+    )
 
 
 def test_unit_norm_keeps_the_value_only_where_p_meets_q() -> None:
