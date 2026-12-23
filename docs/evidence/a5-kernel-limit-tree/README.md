@@ -51,9 +51,13 @@ y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma
   e_9 + e_26 and e_2 + e_17 of statement 3 of the nullity-transitions record have rank 4, and their planes are one of
   the 3 pairs: the orthogonal limiting planes whose sum is the kernel.
 - **E4.** On the 384 with C1_w = 0, (rank C2_w, nullity at s_1) is (0, 8) on 164, (8, 0) on 200 and (4, 4) on 20.
-  The 164 keep the whole kernel; the 200 leave the zero-divisor locus at second order.
+  On the 164 the certificate spans K (degree 0 on 4, 1 on 8 and 2 on 152), so the generic nullity is 8 and the limit
+  is the whole kernel; on the 200 the nullity 0 at s_1 bounds the generic nullity to 0. Twenty imaginary units have
+  zero compression, and 380 of the 384 are signed pairs of them, the lines of statement 15 of the nullity-transitions
+  record. The other 4 are e_1 + e_10, e_2 - e_9, e_17 + e_26 and e_18 - e_25, pairs whose compressions cancel; on
+  them, and on no other of the 164, L_w K = 0, so the kernel is constant along the line. The first is y_0 itself.
 - **E5.** On the 20 the certificate spans K ker C2_w, at degree 0 on 4 directions and degree 3 on 16. The 20 planes
-  are 2 distinct planes, both among the 6 of E3. L_w annihilates the plane on exactly 4 of the 20, so on 16 the
+  are 2 distinct planes, both among the 6 of E3, and they are complementary: P + P' = P(K). L_w annihilates the plane on exactly 4 of the 20, so on 16 the
   kernel moves along the line and only its limit is one of the 6.
 - **E6.** With m = (m', alpha), x = (y, xi) split at the top bit and N = 1 + d_0,
   f_m(y, xi) = f_(m')(y) + xi (N(m') + d_0(y) + d_(m')(y)) + alpha (1 + d_0(y) + xi) holds at every (m, x) for
@@ -61,17 +65,18 @@ y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma
   [x mod 2^k = p], two at each level k = 2 to n whose low part m mod 2^(k-1) is nonzero and one at a level whose low
   part is zero and whose bit k - 1 is set. At most 2 (n - 1) indicators occur, so the diagonal of L_(e_m) is
   realized by at most 2 (n - 1) multi-controlled Z gates on the low qubits after X conjugations, and for n >= 2 the
-  maximum is attained exactly by the odd m. Dropping d_(m') from the recursion mismatches on 2^(2n-1) pairs at each n.
-  This is recursion (R) with Lemma 1 of [cd_phase_degree.md](../../notes/cd_phase_degree.md) written as a circuit,
-  not a new identity; the exhaustive check covers n <= 10 and the deduction covers every n.
+  maximum is attained exactly by the odd m. Dropping d_(m') from the recursion mismatches on 2^(2n-1) pairs at each
+  n = 1 to 10. This is recursion (R) with Lemma 1 of [cd_phase_degree.md](../../notes/cd_phase_degree.md) written as
+  a circuit, not a new identity; the exhaustive check covers n <= 10, the unrolling of (R) gives the identity, the
+  indicator count and the odd-m maximum at every n, and the mutant count is measured at n <= 10 alone.
 - **E7.** On the retained C(s) of
   [map-wm-qi.sing](../a5-exceptional-fibers/working/runs/w8-induced-slice-map/map-wm-qi.sing) and the arcs of
   [w8_nm_real_limits.py](../a5-exceptional-fibers/working/runs/w8-nm-real-limits/w8_nm_real_limits.py) (A5-741), over
-  Q(i): C(z_0) has rank 6. The generic nullity is 5 on a, b and c and 7 on b-tangent, certified at degrees 1, 3, 2
+  Q(i): the coefficients of C(s(r)) are skew and K^T C(z_0) = 0 for the kernel K of C(z_0), which has rank 6. The generic nullity is 5 on a, b and c and 7 on b-tangent, certified at degrees 1, 3, 2
   and 2. The positive valuations are {1, 1, 1, 1} on a, {1, 1, 3, 3} on b and c and {1, 1} on b-tangent, and half
   their sum is the retained ten-Pfaffian order 2, 4, 4 of a, b, c. The bilinear first-order block K^T C_1 K has
   complex rank 4 on a and 2 on b, c and b-tangent. The limit 5-planes of b and c differ, and so do those of a and b.
-  The valuations do not separate b from c, which reach C_20 n C_30 and C_30: the invariant-factor orders refine the
+  The valuations do not separate b from c, which A5-741 records as reaching C_20 n C_30 and C_30: the invariant-factor orders refine the
   ten-Pfaffian order that A5-741 refutes as a stratification, and the limit plane separates them.
 
 ## Deviations from the predictions
@@ -88,9 +93,17 @@ y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma
 2. The certificate of e_2 + e_17 spans a plane other than that of e_9 + e_26.
 3. The recursion and its unrolled form hold on row 11 of A_5, and the dropped-partner recursion fails there.
 4. A flipped affine coefficient breaks the unrolled form.
-5. The sesquilinear block K^H C_1 K on arc b has odd complex rank, which no complex skew form has; the left kernel of
-   a complex skew matrix is K^T.
-6. Arc b-flip, which leaves the W8 germ, has generic nullity 3 in place of 5.
+5. The sesquilinear block K^H C_1 K on arc b has complex rank 3, odd, which no complex skew form has; the left kernel
+   of a complex skew matrix is K^T.
+6. Arc b-flip, which leaves the W8 germ, has nullity 3 at r = 3/7, so its generic nullity is at most 3, not 5.
+
+## Relation to retained records
+
+E1 and the six planes of E3, with their traces and pairing, are statements 4, 5 and 8 of the nullity-transitions
+record; E3 adds the certificate and the 514/384/32 census. E4 and E5 extend statement 15, which reads the 380 lines at
+two parameters and certifies the 20: the record adds the four cancelling pairs, certificates on the 164 and the
+split of the 20 into 4 constant and 16 moving kernels. E6 is (R) with Lemma 1. E7 is new against A5-741: the
+valuations, the bilinear block and the separation of b and c by their limit planes.
 
 ## Scope and limits
 
@@ -102,13 +115,16 @@ y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma
 
 ## Proposed: a quantum readout of the tree
 
-**Proposed**, with no circuit compiled. E6 gives L_(e_m) as X^m times at most 2 (n - 1) prefix multi-controlled Z
-gates, so a k-term operand has a block encoding of poly(n) size. A projector P_0 onto ker L_(y_0) at fixed y_0 has a
-gap fixed by y_0; the first-order limit is the kernel of P_0 L_w P_0, read at s = 0 without the vanishing gap of the
-pencil, and overlaps tr P P' of two limit planes are swap-test observables that see kernel geometry beyond nullity.
-At A_5 to A_7 the exact computation above takes seconds, so a device run answers nothing new there. An advantage
-needs a dimension 2^n beyond classical storage and an operand whose support spans F_2^n, since a sparse operand
-splits into coset blocks that classical sampling reads at the same cost.
+**Proposed**, with no circuit compiled. E6 gives L_(e_m) as X^m times single-qubit Z gates (the affine part) and at
+most 2 (n - 1) prefix multi-controlled Z gates. Hypothesis: a k-term operand has a linear-combination block encoding
+of k such terms, poly(n) in size when k is. The first-order limit is the kernel of P_0 L_w P_0, with P_0 the
+projector onto ker L_(y_0), read at s = 0 without the vanishing gap of the pencil; the gap that a projector circuit
+for P_0 needs is the smallest nonzero singular value of L_(y_0), and neither it, the gap of P_0 L_w P_0 nor the
+subnormalization of the encoding has a bound in n here. A swap test on the normalized plane states P/d reads
+tr P P' / d^2, at most 1/d, so with d = 2^(n-2) at e_1 + e_10 it needs of order 4^n shots; an overlap readout needs a
+probe other than the maximally mixed plane state. At A_5 the whole producer runs in 4.4 s on one host, so a device
+run answers nothing new there. An advantage needs a dimension 2^n beyond classical storage and an operand whose
+support spans F_2^n, since a sparse operand splits into coset blocks that classical sampling reads at the same cost.
 
 ## Replay
 

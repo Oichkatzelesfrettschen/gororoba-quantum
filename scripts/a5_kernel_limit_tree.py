@@ -25,6 +25,7 @@ Independent items map through parallel.ordered_map in input order.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import itertools
 import json
@@ -165,6 +166,7 @@ def directions() -> list[tuple[int, int, int]]:
     return [(i, sigma, j) for i, j in itertools.combinations(range(1, DIM), 2) for sigma in (1, -1)]
 
 
+@functools.lru_cache(maxsize=4)
 def frame(terms: tuple[tuple[int, int], ...] = Y0) -> dict[str, Any]:
     l0 = left(terms)
     kernel = nullspace(l0)
@@ -222,6 +224,8 @@ def direction_item(args: tuple[tuple[int, int, int], tuple[tuple[int, int], ...]
         row["rank2"] = rank(c2)
         if columns(kernel) - row["rank2"] == nullity and 0 < nullity < columns(kernel):
             plane = mul(kernel, nullspace(c2))
+        elif row["rank2"] == 0 and nullity == columns(kernel):
+            plane = kernel
     elif columns(kernel) - row["rank1"] == nullity and nullity > 0:
         plane = mul(kernel, nullspace(c1))
     if plane:
@@ -317,6 +321,8 @@ def evaluate(n: int, indicators: list[tuple[int, int, int]], affine: list[int], 
 def sign_item(args: tuple[int, int]) -> dict[str, int]:
     n, m = args
     indicators, affine = unrolled(n, m)
+    expected = sum(2 if m % (1 << (k - 1)) else (m >> (k - 1)) & 1 for k in range(2, n + 1))
+    require(len(indicators) == expected, f"indicator count of row {m} at n = {n}")
     mismatches = unrolled_mismatches = control = 0
     for x in range(1 << n):
         truth = sign_bit(n, m, x)
@@ -484,14 +490,18 @@ def complex_transpose(x: Complex, conjugate: bool = False) -> Complex:
     return transpose(a), [[-v for v in r] for r in transpose(b)] if conjugate else transpose(b)
 
 
-def complex_span_rank(x: Complex) -> int:
-    return rank(real_form(x)) // 2 if columns(x[0]) else 0
-
-
 def arc_item(args: tuple[str, bool]) -> dict[str, Any]:
     name, conjugate = args
     coefficients = arc_coefficients(name)
+    skew = all(
+        part[x][y] == -part[y][x]
+        for coefficient in coefficients
+        for part in coefficient
+        for x in range(15)
+        for y in range(15)
+    )
     kernel = complex_kernel(coefficients[0])
+    left_kernel = complex_mul(complex_transpose(kernel), coefficients[0])
     block = complex_mul(complex_mul(complex_transpose(kernel, conjugate), coefficients[1]), kernel)
     generic = 15 - complex_rank(at(coefficients, R1))
     stacked = [real_form(c) for c in coefficients]
@@ -504,7 +514,9 @@ def arc_item(args: tuple[str, bool]) -> dict[str, Any]:
         "generic_nullity": generic,
         "certificate_degree": degree,
         "jet_kernel_dimensions": dims,
-        "block_rank": rank(real_form(block)),
+        "skew": skew,
+        "left_kernel_is_transpose": all(v == 0 for part in left_kernel for r in part for v in r),
+        "block_complex_rank": rank(real_form(block)) // 2,
     }
     if degree >= 0:
         row["valuations"] = valuations(dims, generic)
@@ -519,9 +531,12 @@ def build_result() -> dict[str, Any]:
     second = [r for r in rows if r["rank1"] == 0]
     arc_rows = parallel.ordered_map(arc_item, [(name, False) for name in ARC_NAMES], min_items=1)
     planes_first = plane_summary(first, base["kernel"])
-    planes_second = plane_summary(second, base["kernel"])
+    planes_second = plane_summary([r for r in second if r["nullity_s1"] == 4], base["kernel"])
     index = {tuple(r["direction"]): r for r in rows}
     statement3 = [index[item].get("plane") for item in STATEMENT3]
+    kernel_t = transpose(base["kernel"])
+    zero_units = [u for u in range(1, DIM) if rank(mul(kernel_t, mul(left(((u, 1),)), base["kernel"]))) == 0]
+    off_pairs = [r for r in second if not (r["direction"][0] in zero_units and r["direction"][2] in zero_units)]
     return {
         "schema": SCHEMA,
         "inputs": {
@@ -548,14 +563,31 @@ def build_result() -> dict[str, Any]:
             "pair_counts": {
                 f"{a},{b}": v for (a, b), v in sorted(Counter((r["rank2"], r["nullity_s1"]) for r in second).items())
             },
-            "planes": sum(1 for r in second if "plane" in r),
-            "certified": sum(1 for r in second if r.get("certificate_equals_plane")),
-            "certificate_degrees": {
-                str(k): v for k, v in sorted(Counter(r["certificate_degree"] for r in second if "plane" in r).items())
+            "planes": sum(1 for r in second if "plane" in r and r["nullity_s1"] == 4),
+            "certified": sum(1 for r in second if r.get("certificate_equals_plane") and r["nullity_s1"] == 4),
+            "whole_kernel_certified": sum(
+                1 for r in second if r["nullity_s1"] == 8 and r.get("certificate_equals_plane")
+            ),
+            "whole_kernel_constant": sum(1 for r in second if r["nullity_s1"] == 8 and r.get("constant_plane")),
+            "whole_kernel_degrees": {
+                str(k): v
+                for k, v in sorted(Counter(r["certificate_degree"] for r in second if r["nullity_s1"] == 8).items())
             },
-            "constant_planes": sum(1 for r in second if r.get("constant_plane")),
+            "certificate_degrees": {
+                str(k): v
+                for k, v in sorted(
+                    Counter(r["certificate_degree"] for r in second if "plane" in r and r["nullity_s1"] == 4).items()
+                )
+            },
+            "constant_planes": sum(1 for r in second if r.get("constant_plane") and r["nullity_s1"] == 4),
             "distinct_planes": len(planes_second["keys"]),
             "among_first_order": sum(1 for k in planes_second["keys"] if k in planes_first["keys"]),
+            "complementary_pairs": planes_second["complementary_pairs"],
+            "zero_compression_units": zero_units,
+            "outside_unit_pairs": [
+                {"direction": r["direction"], "nullity_s1": r["nullity_s1"], "constant": r.get("constant_plane")}
+                for r in off_pairs
+            ],
         },
         "sign_rows": sign_summary(),
         "arcs": arc_rows,
@@ -568,10 +600,16 @@ def build_result() -> dict[str, Any]:
 
 
 EXPECTED_ARCS = {
-    "a": {"generic_nullity": 5, "valuations": [1, 1, 1, 1], "block_rank": 8, "pfaffian_order": 2, "degree": 1},
-    "b": {"generic_nullity": 5, "valuations": [1, 1, 3, 3], "block_rank": 4, "pfaffian_order": 4, "degree": 3},
-    "c": {"generic_nullity": 5, "valuations": [1, 1, 3, 3], "block_rank": 4, "pfaffian_order": 4, "degree": 2},
-    "b-tangent": {"generic_nullity": 7, "valuations": [1, 1], "block_rank": 4, "pfaffian_order": None, "degree": 2},
+    "a": {"generic_nullity": 5, "valuations": [1, 1, 1, 1], "block_complex_rank": 4, "pfaffian_order": 2, "degree": 1},
+    "b": {"generic_nullity": 5, "valuations": [1, 1, 3, 3], "block_complex_rank": 2, "pfaffian_order": 4, "degree": 3},
+    "c": {"generic_nullity": 5, "valuations": [1, 1, 3, 3], "block_complex_rank": 2, "pfaffian_order": 4, "degree": 2},
+    "b-tangent": {
+        "generic_nullity": 7,
+        "valuations": [1, 1],
+        "block_complex_rank": 2,
+        "pfaffian_order": None,
+        "degree": 2,
+    },
 }
 
 
@@ -596,6 +634,18 @@ def validate(result: dict[str, Any]) -> None:
     require(second["distinct_planes"] == 2 and second["among_first_order"] == 2, "E5: two planes, both first-order")
     require(second["constant_planes"] == 4, f"E5: constant planes {second['constant_planes']}")
     require(second["certificate_degrees"] == {"0": 4, "3": 16}, f"E5: degrees {second['certificate_degrees']}")
+    require(
+        second["whole_kernel_certified"] == 164, f"E4: whole-kernel certificates {second['whole_kernel_certified']}"
+    )
+    require(second["complementary_pairs"] == [[0, 1]], "E5: the two second-order planes are complementary")
+    require(len(second["zero_compression_units"]) == 20, "E4: twenty units of zero compression")
+    require(
+        [row["direction"] for row in second["outside_unit_pairs"]]
+        == [[1, 1, 10], [2, -1, 9], [17, 1, 26], [18, -1, 25]]
+        and all(row["nullity_s1"] == 8 and row["constant"] for row in second["outside_unit_pairs"]),
+        "E4: the four directions outside pairs of zero-compression units annihilate K",
+    )
+    require(second["whole_kernel_constant"] == 4, "E4: L_w K = 0 on exactly the four")
     for row in result["sign_rows"]:
         n = row["n"]
         require(row["mismatches"] == 0, f"E6: recursion mismatches at n = {n}")
@@ -610,7 +660,10 @@ def validate(result: dict[str, Any]) -> None:
         require(row["certificate_degree"] == want["degree"], f"E7: certificate degree on {row['arc']}")
         require(row["generic_nullity"] == want["generic_nullity"], f"E7: generic nullity on {row['arc']}")
         require(row["valuations"] == want["valuations"], f"E7: valuations on {row['arc']}: {row['valuations']}")
-        require(row["block_rank"] == want["block_rank"], f"E7: first-order block on {row['arc']}")
+        require(
+            row["skew"] and row["left_kernel_is_transpose"], f"E7: skew coefficients and K^T C_0 = 0 on {row['arc']}"
+        )
+        require(row["block_complex_rank"] == want["block_complex_rank"], f"E7: first-order block on {row['arc']}")
         if want["pfaffian_order"] is not None:
             require(sum(row["valuations"]) // 2 == want["pfaffian_order"], f"E7: ten-Pfaffian order on {row['arc']}")
     require(not result["arc_planes"]["b_equals_c"], "E7: b and c reach different planes")
@@ -642,11 +695,11 @@ def self_test() -> list[str]:
     require(any(evaluate(5, *flipped, x) != sign_bit(5, 11, x) for x in range(32)), "affine mutant fails")
     passed.append("a flipped affine coefficient breaks the prefix form")
     conjugated = arc_item(("b", True))
-    require(conjugated["block_rank"] % 4 != 0, "the sesquilinear block has odd complex rank")
-    passed.append("the sesquilinear block K^H C_1 K on arc b has odd complex rank, which no complex skew form has")
+    require(conjugated["block_complex_rank"] == 3, f"sesquilinear block rank {conjugated['block_complex_rank']}")
+    passed.append("the sesquilinear block K^H C_1 K on arc b has complex rank 3, odd, which no complex skew form has")
     flip = arc_item((ARC_CONTROL, False))
-    require(flip["generic_nullity"] != 5, "b-flip leaves the W8 germ")
-    passed.append(f"arc b-flip has generic nullity {flip['generic_nullity']}, off the W8 value 5")
+    require(flip["generic_nullity"] == 3, "b-flip leaves the W8 germ")
+    passed.append("arc b-flip has nullity 3 at r = 3/7, so generic nullity at most 3, off the W8 value 5")
     return passed
 
 
