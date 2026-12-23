@@ -10,8 +10,8 @@ core	mask	pass	score	norm	value	x	y
 3,3	star	forward	V4	pool	5.5010	33	70
 3,3	star	forward	V4	track	5.3045	33	70
 3,3	star	forward	joint	pool	6.5791	232	99
-3,3	star	forward	joint	track	6.5200	232	99
+3,3	star	forward	joint	track	6.5198	232	99
 3,3	star	reverse	V4	pool	5.3365	120	130
-3,3	star	reverse	V4	track	6.6178	120	130
+3,3	star	reverse	V4	track	6.6186	120	130
 3,3	star	reverse	joint	pool	6.3375	54	183
-3,3	star	reverse	joint	track	6.6570	54	183
+3,3	star	reverse	joint	track	6.6575	54	183

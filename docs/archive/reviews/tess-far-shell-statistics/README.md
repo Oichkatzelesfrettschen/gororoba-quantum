@@ -42,8 +42,10 @@ half-pixel test, under [the evidence record](../../../evidence/tess-tglc-star-mo
 | 23 | The summary kept the reversed maximum as threshold that the next section calls too low | Advisor, second read | survives | the summary takes the larger of both passes |
 | 24 | The committed `clean_covariance.py` had not run, since its tables came from an earlier wrapper | Advisor, second read | survives | the committed script at core 1,6 gives both tables back byte for byte |
 | 25 | The sign-flip value and the membership of the two stars in the mask had no committed source | Advisor, second read | survives | the scorer prints the sign flip; both names stand in the mask table, whose digest the prediction gives |
+| 26 | The trial bank of the track-scale tool is built in a serial loop | hosted Codex | survives | the banks, the star list, the bank comparison, the vetting and the forced test map their items through `parallel.ordered_map`; the loops that stay serial take 3 to 41 ms |
+| 27 | A dropped start still enters the mean and spread of its tracks in the per-track scale | hosted Codex | survives | excluded, with a test that fails without the fix; all twelve cores run again |
 
-Findings: 25. Survives and fixed 19, claim replaced 1, claim tested and held 1, rejected 4.
+Findings: 27. Survives and fixed 21, claim replaced 1, claim tested and held 1, rejected 4.
 
 ## Order of runs and commits
 
@@ -52,6 +54,14 @@ Findings: 25. Survives and fixed 19, claim replaced 1, claim tested and held 1, 
 - The prediction for the clean covariance was written before its first run and committed while the runs were under way, with no table
   opened.
 - The commits from f27b7d956 on, with `compare_banks.py`, the sign-flip output and this record, were read by the Advisor alone or by no reader.
+
+## Hosted round
+
+One round of Codex read 53327faf4 and raised findings 26 and 27. The code after it was checked by replay and read by no reviewer:
+
+- The star list, `banks.tsv`, `maxima-vetted.tsv`, `scale-0-2.tsv` and `forced-0-3.tsv` come back byte for byte.
+- Both sets of joint-fit tables were made again on all twelve cores. Every cell of the scale over one core is unchanged; cells of the scale per
+  track move by at most 0.025, and no figure of the result changes.
 
 ## Evidence class
 
