@@ -81,3 +81,20 @@ against 15,926 expected, K_w 4.2 and 4.8 from 5 and 6 sampled pairs) and before 
   fresh draw indices before it counts against the sampler.
 - Slabs run one at a time (`--slabs`), each printing q and its draw count before drawing, with a draw ceiling, so slab
   0 (no Halton admit, unknown cell count) runs only after its draw count is read.
+
+## Amendment before the wide run (2026-12-23T06:33:19.980Z)
+
+Written while the calibration's exact pass runs and before any wide run, after three host-memory failures of the
+calibration at the 2 GB line below which the workstation's heavy-job lease does not apply (the lease was held by other
+sessions' gates): the exact pass keeps its hashes on the GPU, membership uses binary search on the mapped keys, and
+tracks come back 4,096 members a batch.
+
+- The wide run keeps its rates (2e-4 a lattice point for slabs 2 to 6, 2e-5 for slab 1) and adds `--on-device`, which
+  computes the sampled moments and the bootstrap terms on the GPU. A same-seed rerun of the narrow sample (draw index 0,
+  `--on-device`, no `--family`) must reproduce the calibration's sampled K_w per strip to 1e-9 relative before the wide
+  run counts; tests/test_tess_blind_s19_ccd3_pattern_census.py matches the two paths on a fixed family.
+- Slab 0 is excluded: its generators give q = 5.6e-156 (draw ceiling refused it before any draw, indices 9 and 10), and
+  sizing.json records 0 of 400,000 Halton points admitted there. A pattern class that spans slabs is counted, since the
+  wide run pools slabs 1 to 6 in one process.
+- Timed unit: slab 3 alone at 2e-5 (indices 15 and 16), then the full run with indices 2 and 3 and a deadline of three
+  times the projection from the unit, at most 2 hours.
