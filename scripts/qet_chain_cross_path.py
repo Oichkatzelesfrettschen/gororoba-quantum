@@ -2,7 +2,8 @@
 
 numpy and OpenBLAS select their kernels from the CPU, so two CPUs round the chain's correlators differently in the last
 bits. docs/design/native-numeric-replay.md sets the rule: runs on one numeric path compare by bytes, and across paths
-every string, integer, flag and decision stays exact while each float stays within a bound of its field.
+every string, integer and decision stays exact while each float stays within a bound of its field. The digits of a
+rounding residual and one orientation flag are the exceptions named below.
 
 Bounds. CORRELATOR is the absolute error allowed in one Pfaffian expectation, and RELATIVE the rounding of two values
 at ten significant digits. The bounds of the closed form and of the fits are propagated from the two. ENERGY,
@@ -10,7 +11,7 @@ WRONG_SIGN_DENSE, RESIDUAL and ANGLE_RESIDUAL are fixed tolerances. No error ana
 elimination derives CORRELATOR or a tolerance: they were set after one run on another path was read, and
 docs/evidence/qet-chain-reference/prediction-cross-path.md names the runs that test them.
 
-- An input of the model or of a prediction (INPUTS and the model block) is exact.
+- An input of the model or of a prediction (INPUTS and the model block) is exact, and so is the product state at k = 0.
 - <Y Y>, <X X>, <Z Z> connected and A_ab carry CORRELATOR; a sum over the energy terms carries ENERGY.
 - E_B_closed = A^2 / (sqrt(C^2 + A^2) + C) moves by its own value at |A| + CORRELATOR less its value at |A|. An error e
   of C moves it by e E_B / sqrt(C^2 + A^2), which RELATIVE |E_B| covers while e <= ENERGY and C > 0.01.
@@ -19,13 +20,15 @@ docs/evidence/qet-chain-reference/prediction-cross-path.md names the runs that t
 - The dense minimizer resolves an angle to about 1e-7, and a wrong-sign energy is of first order in the angle, so its
   minimum carries WRONG_SIGN_DENSE.
 - A residual (the names of is_residual) is a distance from zero made of rounding alone: both records keep it below
-  RESIDUAL, or ANGLE_RESIDUAL for an angle, and their digits are not compared.
+  RESIDUAL, or ANGLE_RESIDUAL for an angle, and their digits are not compared. check_record of the producer holds the
+  stored one to the tighter threshold of its own validate.
 - The pair that attains a passivity minimum can tie with others to rounding, by reflection or deep in the ordered
-  chain: the pair of each record passes when its margin on this path equals the minimum of its own record within ENERGY.
+  chain: the pair of each record passes when its margin on this path equals the minimum of its own record within the
+  bound of that minimum, ENERGY + RELATIVE |minimum|.
 - The orientation in which an SVD returns an unresolved lowest mode is no result, so its flag is not compared.
 
-decisions() then requires every value a prediction band or a sign classifies to lie farther from the edge than its
-bound, so agreement within the bounds implies the same decisions.
+decisions() then requires every value a prediction band or a sign classifies, and the extremes of a range that a band
+classifies, to lie farther from the edge than its bound, so agreement within the bounds implies the same decisions.
 """
 
 from __future__ import annotations
@@ -64,7 +67,7 @@ def same_path(written: Mapping[str, Any], here: Mapping[str, Any]) -> bool:
 
 
 def is_input(path: Path) -> bool:
-    return path[0] == "model" or not INPUTS.isdisjoint(path)
+    return path[0] in {"model", "product_state"} or not INPUTS.isdisjoint(path)
 
 
 def is_residual(path: Path) -> bool:

@@ -23,7 +23,7 @@ g = 2 (paramagnet, k = 0.25), g = 1 (critical, k = 0.5) and g = 1/2 (ordered, k 
   orientation fixes the parity prod_n Z_n of the state, so a parity check flips the pair when the SVD returns the
   reversed orientation. The SVD returned the correct orientation for all three phases at N = 64 (the
   `orientation_corrected_at_n64` entry of the record's `environment` block is false for each; the block depends on
-  the LAPACK build and `--check` drops it). A probe over N = 16 to 96, not retained, found the same. A control forces
+  the LAPACK build, and `--check` compares it on the numeric path that wrote it alone). A probe over N = 16 to 96, not retained, found the same. A control forces
   the reversed orientation, read from the parity of the returned factors, whichever orientation the library returned,
   to exercise the branch.
 - E_A, the branch energies and the total energy after the protocol come from Pauli sums evaluated through the
@@ -159,7 +159,7 @@ Each row is a count against the text of the prediction files; "observed" values 
 ```
 
 `--out` writes the record; `--check` recomputes it. On the numeric path that the record's `environment` names, `--check`
-compares bytes after dropping that key. On any other path it applies the per-field bounds of
+compares the orientation flags of that key and the bytes of the rest. On any other path it applies the per-field bounds of
 `scripts/qet_chain_cross_path.py` and prints how many fields each rule covered (item 4 of the contract in
 [native-numeric-replay.md](../../design/native-numeric-replay.md)). The
 retained record was built at the default worker count and reproduced byte for byte by `--check` at `GOROROBA_WORKERS=3`, with one BLAS thread. Values keep 10 significant
@@ -181,9 +181,10 @@ of the other record-check groups. `core-record-check-09` lists the record under 
 
 [prediction-cross-path.md](prediction-cross-path.md) was committed before runs P1 to P4. All ran on one Zen 4 CPU, with
 the kernel forced by hand for every run but P4. "Moved" counts the float fields whose recorded digits differ from the
-record's, of 1940 fields under a bound and 138 rounding residuals; the comparison also clears 71 decisions and the minimum pair
+record's, of 1940 fields under a bound and 136 rounding residuals; the comparison also clears 71 decisions and the
+minimum pair
 of each of the 8 summaries in both records. The predicted runs passed the rule as committed with the prediction. Review
-then tightened it: 47 model and band inputs became exact, and the minimum pair of the recomputed record is checked too.
+then tightened it: 47 model and band inputs and the two product-state values became exact, and the minimum pair of the recomputed record is checked too.
 The table states the result under the tightened rule, applied to the saved records of the same runs.
 
 | Run | OpenBLAS core | numpy targets | Moved | Result |
@@ -195,9 +196,13 @@ The table states the result under the tightened rule, applied to the saved recor
 | not predicted | Katmai (requested as Prescott) | native | 444 | passes every rule |
 | read before the bounds were set | Haswell | native | 445 | passes every rule |
 
-P1 and P2 differ from each other in 212 fields, so they are two tests of the bounds. P3 is no third test: on
-this CPU the disabled dispatch targets move no field of this record. The Haswell core forced on this CPU and native on
-an AVX2 host, whose numpy enables X86_V3 alone, return equal values in every field. The predicted runs used one
+The prediction says that every bound follows from the correlator error of 1e-14. That holds for the correlators, the
+closed form and the fits; energies, dense wrong-sign minima and residuals carry fixed tolerances, which the module
+docstring names. P1 and P2 differ from each other in 212 fields, so they are two tests of the bounds. P3 is no third test: on
+this CPU the disabled dispatch targets move no field of this record. The Haswell row is a rerun with native targets. It
+returns, in every field, the values of the run read first, whose numpy target was X86_V3, and those of an AVX2 host that
+takes the Haswell core natively. Its 445 moved floats and the two sites of one minimum pair are the 447 changed fields of
+"Limits". The predicted runs used one
 CPU, libm and library builds, so a machine with another libm or another OpenBLAS build stays untested.
 
 ## Consumers
@@ -228,7 +233,8 @@ N = 512 and 1024 as items (a) and (c).
   `core-record-check-09` on a Haswell-core CPU, the AVX2 build host included, therefore compares within bounds: each
   float stays within the bound of its field, each input, string, integer and decision stays equal, and each classified
   value clears its band edge by more than its bound. That pass is weaker than a byte
-  match: it leaves the digits of 138 rounding residuals and six orientation flags uncompared. The bounds were set after
+  match: it leaves uncompared the digits of 136 rounding residuals, six orientation flags and the three flags of the
+  `environment` block. The bounds were set after
   the Haswell run was read, so [prediction-cross-path.md](prediction-cross-path.md) tests them on paths that no run had
-  read; "Cross-path runs" below reports them.
+  read; "Cross-path runs" above reports them.
 - Fits at N = 512 and 1024 are exploratory.

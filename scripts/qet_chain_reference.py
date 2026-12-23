@@ -1072,7 +1072,8 @@ def clean(value: Any) -> Any:
 
 def environment() -> dict[str, Any]:
     """Versions, the numeric path (numpy dispatch targets, each BLAS library with its core and thread count, the
-    kernel caps) and the platform-dependent orientation flag; --check reads the path here and compares the rest."""
+    kernel caps) and the platform-dependent orientation flags. --check reads the path here, the caps aside, and compares
+    the flags on the path that wrote them."""
     return {
         "python": platform.python_version(),
         "numpy": np.__version__,
@@ -1101,17 +1102,21 @@ def check_record(stored: dict[str, Any], result: dict[str, Any], here: dict[str,
     """Compare a stored record with its recomputation and say which rule applied; raise on a disagreement.
 
     One numeric path admits byte equality alone. Two paths admit the bounds of cross_path.compare, which leaves
-    residual digits and one orientation flag uncompared, so its pass is reported with the count of each rule.
+    residual digits and one orientation flag uncompared, so its pass is reported with the count of each rule. The
+    stored record passes validate first, which holds each residual to the threshold that build_result applied.
     """
     stored = dict(stored)
     written = stored.pop("environment", None)
     require(isinstance(written, dict), "the record names the environment it was written in")
     if cross_path.same_path(written, here):
+        flags = "orientation_corrected_at_n64"
+        require(written.get(flags) == here[flags], "the orientation flags differ on the numeric path that wrote them")
         require(
             serialize(result) == json.dumps(stored, indent=1, sort_keys=True, allow_nan=False) + "\n",
             "the record differs from its recomputation on the numeric path that wrote it",
         )
         return "record matches its recomputation byte for byte"
+    validate(stored)
     counts = cross_path.compare(stored, json.loads(serialize(result)), margin_at)
     covered = ", ".join(f"{count} {name}" for name, count in counts.items())
     return f"record agrees with its recomputation on another numeric path within the field bounds: {covered}"

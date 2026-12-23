@@ -77,6 +77,7 @@ OUTSIDE = {
     "an energy just past its bound": shift(*ORDERED, "curve", 20, "E_B", by=3e-12),
     "an angle just past its limit": put("dense_agreement", 0, "max_abs_difference", "angle", value=2e-6),
     "an input of the model": shift("model", "noise_floor", by=5e-13),
+    "the product state": shift("product_state", "max_abs_E_B", by=9e-11),
     "a coupling": shift(*ORDERED, "k", factor=1 + 1e-10),
     "a band edge": shift("prediction_check", "ordered_kappa", "band", 0, by=1e-12),
     "a pair that misses the minimum": put(*ORDERED, "all_pairs", "passivity_margin_min_pair", value=[3, 9]),
@@ -167,9 +168,28 @@ def test_one_path_admits_bytes_alone_and_another_path_the_bounds(stored: Record)
         raise AssertionError("an equal record on its own path is not reported as a byte match")
     with pytest.raises(ValueError, match="numeric path that wrote it"):
         chain_reference.check_record(stored, moved, here)
+    flipped = copy.deepcopy(stored)
+    put("environment", "orientation_corrected_at_n64", "ordered", value=True)(flipped)
+    with pytest.raises(ValueError, match="orientation flags"):
+        chain_reference.check_record(flipped, body(stored), here)
     with chain_reference.single_blas_thread():
         if "another numeric path" not in chain_reference.check_record(stored, moved, other):
             raise AssertionError("the bounds did not apply on another path")
+
+
+@pytest.mark.parametrize(
+    "path",
+    [(*ORDERED, "all_pairs", "max_abs_E_B_minus_closed"), ("two_qubit", 0, "max_abs_difference_E_B")],
+)
+def test_a_stored_residual_above_the_threshold_of_its_producer_is_refused(
+    stored: Record, path: tuple[str | int, ...]
+) -> None:
+    other = stored["environment"] | {"numpy_dispatch": ["X86_V3"]}
+    faulty = copy.deepcopy(stored)
+    put(*path, value=5e-11)(faulty)
+    compare(stored, put(*path, value=5e-11))
+    with pytest.raises(ValueError, match="closed form"):
+        chain_reference.check_record(faulty, body(stored), other)
 
 
 def test_a_record_without_its_environment_is_refused(stored: Record) -> None:
