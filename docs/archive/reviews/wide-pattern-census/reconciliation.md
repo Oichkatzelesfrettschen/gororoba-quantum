@@ -37,3 +37,8 @@ The Advisor read the reconciled head 46362b81e with every finding above.
 | The retained outputs name no producing commit or command | survives; the record's Replay table gives both, and the head's wide replay names slabs 1 to 5 |
 | Mismatches: 1,898 s against 1,904 s, four amendments against five entries, three outputs against four | survives; each corrected |
 | CI on the head unread | read: contracts, lint, spelling and types pass; the test shards start at `gh pr ready` |
+
+## Hosted Codex round
+
+One round on ba1786365, requested 2026-12-23T07:50:44Z: a clean result (verdict clean-comment at 07:56:37Z), no inline
+finding.
