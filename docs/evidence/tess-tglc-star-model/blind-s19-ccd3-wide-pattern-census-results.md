@@ -34,8 +34,9 @@ indices 0 and 1. Every check the record names passes:
 - Exact K_w inside the sampled 95 percent interval: 59-1-4 has exact 3.450 against sampled 3.621 (3.363 to 3.912); 73-1-3
   has exact 5.298 against sampled 5.335 (5.013 to 5.606).
 
-A same-seed rerun with the moments on the device reproduces the sampled K_w: 3.6211934619712065 against
-3.6211934619712074. The exact pass took 1,898 s.
+A same-seed rerun with the moments on the device ([device parity](blind-s19-ccd3-wide-pattern-census-device-parity.json))
+reproduces the sampled K_w of both strips: 3.6211934619712065 against 3.6211934619712074 for 59-1-4, and
+5.335050725567765 against 5.335050725567766 for 73-1-3. The exact pass took 1,898 s.
 
 ## Wide run
 
@@ -59,7 +60,9 @@ Halton points admit there. The run took 355 s and sampled 3,899,661 members.
 | 73-1-3 | 815,104 | 1,180,222 | 5.90e10 | 56.41 (52.51 to 60.57) | 743,906 | 3.72e10 | 66.60 (60.01 to 72.66) | 488 | 1.082 | 5.00 |
 | 73-1-4 | 804,864 | 2,291,737 | 1.25e11 | 199.33 (190.79 to 209.23) | 1,027,779 | 5.14e10 | 115.23 (109.78 to 121.56) | 1174 | 1.143 | 7.92 |
 
-R strip and R box are the bound (K_w + k*) / k* over members tested in both sectors. k* is the strip's pixel count divided
+R strip and R box are the bound (K_w + k*) / k* over members tested in both sectors. The bound follows from Jensen's
+inequality on the per-member cost k* / (k + k*), which is convex in k; the prediction record attributes the convexity to
+the class cost k k* / (k + k*), which is concave, and the bound itself is unchanged. k* is the strip's pixel count divided
 by 1,000 for strip images, and 16.6 for neighborhood images.
 
 ## Against the prediction
@@ -83,7 +86,8 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
   there: the slab center has no feasible radial velocity, and only 46,125 of 100,000 Halton points of the slab have finite
   parameters. So every prefilter comparison fails. A Halton check admits 961 of 100,000 points in slab 6. enumerate_slab
   and family_cmd use the same model, so a wide family build would drop slab 6 without a message; sizing.json gives slab 6
-  no member tested in both sectors. The fix belongs in the scorer: a model taken about a feasible point, and a refusal
-  on a non-finite model.
+  no member tested in both sectors. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
+  of reading it as empty; the retained wide output predates that refusal. The scorer's own fix is a model taken about a
+  feasible point and the same refusal in enumerate_slab.
 
 Label: exploratory measurement of a cost; it tests no detection claim.

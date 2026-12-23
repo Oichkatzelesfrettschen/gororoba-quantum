@@ -8,7 +8,9 @@ Sampling: a draw u uniform in the slab's unit cube widened by half a lattice cel
 lattice in lattice coordinates, lands on each lattice point of the unit cube with probability q = |det G| / volume,
 since the cell of every such point lies inside the widened box. Draws outside the cube, the affine prefilter, the
 sector 19 admission or both later sectors are dropped, exactly as enumerate_slab admits a single cell, so the distinct
-surviving points are an independent-inclusion sample of the family with probability pi_s = 1 - (1 - q)^M per point.
+surviving points are a sample of the family with inclusion probability pi_s = 1 - (1 - q)^M per point. Within a slab the
+draws are multinomial, so a pair of distinct points enters with probability below pi_a pi_b by a relative O(M q^2); that
+is below 1e-15 at every wide slab and 1.3e-11 in the narrow calibration.
 
 Estimator: a class of k sampled-from members holds k(k - 1) ordered pairs, and an ordered pair of distinct points
 enters the sample with probability pi_a pi_b, so sum over sampled ordered same-class pairs of 1 / (pi_a pi_b) is an
@@ -81,7 +83,22 @@ def class_moments(classes: np.ndarray, weights: np.ndarray) -> dict[str, Any]:
     }
 
 
-def bootstrap_k_w(classes: np.ndarray, weights: np.ndarray, rng: np.random.Generator, reps: int) -> list[float]:
+def interval(draws: list[float], colliding: int) -> list[float | None]:
+    """(2.5, 50, 97.5) percentiles of bootstrap draws of K_w. A sample with no class of two sampled members resamples
+    nothing, so every draw reads 1; the upper end is then unbounded (None), since a family of large classes can leave
+    every pair unsampled."""
+    lo, mid, hi = (float(x) for x in np.percentile(draws, [2.5, 50.0, 97.5]))
+    return [lo, mid, hi if colliding else None]
+
+
+def require_finite_model(slab: int, offset: np.ndarray, response: np.ndarray) -> None:
+    """Refuse a slab whose affine prefilter model is not finite: every comparison with NaN fails, so the slab would read
+    as empty when it went unsampled."""
+    if not (np.isfinite(offset).all() and np.isfinite(response).all()):
+        raise SystemExit(f"slab {slab}: the prefilter model is not finite; leave the slab out of --slabs")
+
+
+def bootstrap_k_w(classes: np.ndarray, weights: np.ndarray, rng: np.random.Generator, reps: int) -> list[float | None]:
     """Poisson bootstrap over the sampled classes of K_w: (2.5, 50, 97.5) percentiles."""
     order = np.argsort(classes, kind="stable")
     c, w = np.asarray(classes)[order], np.asarray(weights, np.float64)[order]
@@ -91,13 +108,14 @@ def bootstrap_k_w(classes: np.ndarray, weights: np.ndarray, rng: np.random.Gener
     hit = np.flatnonzero(per > 0)
     n_hat = float(w.sum())
     draws = [((rng.poisson(1.0, len(hit)) * per[hit]).sum() + n_hat) / n_hat for _ in range(reps)]
-    return [float(x) for x in np.percentile(draws, [2.5, 50.0, 97.5])]
+    return interval(draws, len(hit))
 
 
 def speedup_bound(k_w: float, k_star: float) -> float:
     """Largest gain of any mix of per-pattern images (cost k_star member gathers each) and gathers over gathers alone.
 
-    The cost of a class of k is at least min(k, k_star) >= k k_star / (k + k_star), which is convex in k, so by Jensen
+    The cost of a class of k is at least min(k, k_star) >= k k_star / (k + k_star), so each member costs at least
+    k_star / (k + k_star), which is convex in k; averaged over members (who see class size k with weight k / N), Jensen
     over a uniformly chosen member the mean cost per member is at least k_star / (K_w + k_star)."""
     return (k_w + k_star) / k_star
 
@@ -171,6 +189,7 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws, admit_c
     if draws > max_draws:
         raise SystemExit(f"slab {slab}: {draws} draws exceed --max-draws {max_draws}")
     bins, offset, response = cs.prefilter_model(frame, slab, sky19, ref, device)
+    require_finite_model(slab, offset, response)
     Gt = torch.as_tensor(G.T, device=device)
     Ginv_t = torch.as_tensor(np.linalg.inv(G).T, device=device)
     resp = torch.as_tensor(response, device=device)
@@ -274,10 +293,10 @@ def device_class_moments(h, w) -> tuple[dict[str, Any], np.ndarray]:
     return m, per[sizes >= 2].cpu().numpy()
 
 
-def bootstrap_terms(per: np.ndarray, n_hat: float, rng: np.random.Generator, reps: int) -> list[float]:
+def bootstrap_terms(per: np.ndarray, n_hat: float, rng: np.random.Generator, reps: int) -> list[float | None]:
     """Poisson bootstrap over sampled classes of K_w from the per-class pair terms (classes of one member add none)."""
     draws = [((rng.poisson(1.0, len(per)) * per).sum() + n_hat) / n_hat for _ in range(reps)]
-    return [float(x) for x in np.percentile(draws, [2.5, 50.0, 97.5])]
+    return interval(draws, len(per))
 
 
 def device_summary(store, world, rng, reps) -> dict[str, dict[str, Any]]:

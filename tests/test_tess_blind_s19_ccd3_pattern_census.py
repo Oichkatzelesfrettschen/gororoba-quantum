@@ -17,6 +17,7 @@ import blind_s19_ccd3_pattern_census as pc  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json#6"
+PARITY_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json#15"
 
 
 def pytest_importorskip(name):
@@ -57,9 +58,27 @@ class ClassMomentsTest(unittest.TestCase):
             w = np.full(int(keep.sum()), 1.0 / p)
             m = pc.class_moments(classes[keep], w)
             lo, mid, hi = pc.bootstrap_k_w(classes[keep], w, rng, 200)
+            if m["colliding"] == 0:
+                self.assertEqual((lo, mid, hi), (1.0, 1.0, None))
+                continue
             self.assertTrue(lo <= mid <= hi)
             self.assertTrue(lo <= k_w <= hi, (lo, k_w, hi))
             self.assertLess(abs(m["k_w"] / k_w - 1.0), 0.15)
+
+    def test_a_sample_without_pairs_has_no_upper_bound(self):
+        """Five singleton classes at weight 1,000 give no pair term; the bootstrap draws nothing and stays open."""
+        idle = np.random.default_rng(np.random.SeedSequence(entropy=[]))
+        self.assertEqual(pc.bootstrap_k_w(np.arange(5), np.full(5, 1000.0), idle, 20), [1.0, 1.0, None])
+        self.assertEqual(pc.bootstrap_terms(np.zeros(0), 5000.0, idle, 20), [1.0, 1.0, None])
+
+    def test_a_non_finite_prefilter_model_is_refused(self):
+        offset, response = np.zeros(4), np.ones((6, 4))
+        pc.require_finite_model(3, offset, response)
+        for bad in (np.array([0.0, np.nan, 0.0, 0.0]), np.array([np.inf, 0.0, 0.0, 0.0])):
+            with self.assertRaises(SystemExit):
+                pc.require_finite_model(6, bad, response)
+        with self.assertRaises(SystemExit):
+            pc.require_finite_model(6, offset, np.full((6, 4), np.nan))
 
     def test_a_merged_hash_moves_the_estimate(self):
         """Mutant: a hash that ignores the pattern merges every class into one and must not read as the true K_w."""
@@ -91,7 +110,7 @@ class ClassMomentsTest(unittest.TestCase):
         dev, per = pc.device_class_moments(torch.as_tensor(classes * 13 + 5), torch.as_tensor(w))
         for k, v in host.items():
             self.assertAlmostEqual(dev[k], v, places=9, msg=k)
-        seed = qrng_seeds.resolve(SEED, ROOT)[0]
+        seed = qrng_seeds.resolve(PARITY_SEED, ROOT)[0]
         a = pc.bootstrap_k_w(classes * 13 + 5, w, np.random.default_rng(seed), 50)
         b = pc.bootstrap_terms(per, dev["n_hat"], np.random.default_rng(seed), 50)
         np.testing.assert_allclose(a, b, rtol=1e-12)
