@@ -45,9 +45,10 @@ valuation exceeds 5.
 y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma = +-1, s_1 = 1/7.
 
 - **E1.** L_(y_0) is skew and ker L_(y_0) has dimension 8.
-- **E2.** rank C1_w is 8 on 514 directions, 0 on 384 and 4 on 32.
+- **E2.** rank C1_w is 8 on 514 directions, 0 on 384 and 4 on 32. On the 514 the nullity at s_1 is 0, so the line
+  leaves the zero-divisor locus at first order.
 - **E3.** On the 32 the nullity at s_1 is 4 and the certificate (degree 0 on every one) spans K ker C1_w. The 32
-  planes are 6 distinct planes with tr P P' in {0, 2, 4}, and exactly 3 pairs satisfy P + P' = P(K). The directions
+  planes are 6 distinct planes, any two of which have tr P P' in {0, 2}, and exactly 3 pairs satisfy P + P' = P(K). The directions
   e_9 + e_26 and e_2 + e_17 of statement 3 of the nullity-transitions record have rank 4, and their planes are one of
   the 3 pairs: the orthogonal limiting planes whose sum is the kernel.
 - **E4.** On the 384 with C1_w = 0, (rank C2_w, nullity at s_1) is (0, 8) on 164, (8, 0) on 200 and (4, 4) on 20.
@@ -62,9 +63,9 @@ y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma
 - **E6.** With m = (m', alpha), x = (y, xi) split at the top bit and N = 1 + d_0,
   f_m(y, xi) = f_(m')(y) + xi (N(m') + d_0(y) + d_(m')(y)) + alpha (1 + d_0(y) + xi) holds at every (m, x) for
   n = 1 to 10, and so does its unrolled form: an affine function plus the prefix point indicators
-  [x mod 2^k = p], two at each level k = 2 to n whose low part m mod 2^(k-1) is nonzero and one at a level whose low
-  part is zero and whose bit k - 1 is set. At most 2 (n - 1) indicators occur, so the diagonal of L_(e_m) is
-  realized by at most 2 (n - 1) multi-controlled Z gates on the low qubits after X conjugations, and for n >= 2 the
+  [x mod 2^j = p], where a level k = 2 to n whose low part m mod 2^(k-1) is nonzero adds two of length j = k, and a level
+  whose low part is zero and whose bit k - 1 is set adds one of length j = k - 1. At most 2 (n - 1) indicators occur,
+  so the sign factor D of L_(e_m) = X^m D is realized by at most 2 (n - 1) multi-controlled Z gates on the low qubits after X conjugations, and for n >= 2 the
   maximum is attained exactly by the odd m. Dropping d_(m') from the recursion mismatches on 2^(2n-1) pairs at each
   n = 1 to 10. This is recursion (R) with Lemma 1 of [cd_phase_degree.md](../../notes/cd_phase_degree.md) written as
   a circuit, not a new identity; the exhaustive check covers n <= 10, the unrolling of (R) gives the identity, the
@@ -83,6 +84,8 @@ y_0 = e_1 + e_10, directions w = e_i + sigma e_j with 1 <= i < j <= 31 and sigma
 
 - E6 predicted equality of the indicator count with 2 (n - 1) exactly for odd m at every n. At n = 1 the bound is 0
   and m = 0 attains it too; the record states the equality set for n >= 2 and lists both rows at n = 1.
+- E3 predicted that tr P P' takes the values 0, 2 and 4 on the planes. The value 4 occurs only for P = P'; on
+  distinct planes the values are 0 and 2, which the record now states and checks.
 - The first run of the producer applied the dropped-partner mutant to the unrolled form, where it differs from the
   recursion at levels with m' = 0, and its count missed 2^(2n-1) at n = 1. The prediction names the recursion, which
   the record now mutates; the unrolled form is checked as a second identity.
@@ -111,7 +114,11 @@ valuations, the bilinear block and the separation of b and c by their limit plan
   ideal, multiplicities) is outside it.
 - Real kernels are the same in every scalar mutation B_t (A5-684, A5-685), so these limits are stratum geometry
   shared by the B_t; they do not test the multiplication.
-- E2 to E5 cover the 930 signed two-term directions at one W8 point; E7 covers four arcs at one N- basepoint.
+- E2 to E5 cover the 930 signed two-term directions at one W8 point; E7 covers four arcs at one N- basepoint, and
+  the iso arc of A5-741 is outside them.
+- Open: whether every second-order form C2_w on the 384 lies in the 7-dimensional pencil span (statement 23 of the
+  nullity-transitions record shows it for arcs of effective order at most 3), and whether the 164/200/20 split is the
+  rank stratification of one quartic Pfaffian on the compression kernel.
 
 ## Proposed: a quantum readout of the tree
 

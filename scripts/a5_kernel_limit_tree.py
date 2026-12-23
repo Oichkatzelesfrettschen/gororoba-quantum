@@ -252,7 +252,7 @@ def plane_summary(rows: list[dict[str, Any]], kernel: Matrix) -> dict[str, Any]:
     keys = sorted({tuple(r["plane"]) for r in rows if "plane" in r})
     projectors = [projector(plane_matrix(list(k))) for k in keys]
     full = projector(kernel)
-    traces = sorted({str(trace(mul(p, q))) for p, q in itertools.product(projectors, repeat=2)})
+    traces = sorted({str(trace(mul(p, q))) for p, q in itertools.combinations(projectors, 2)})
     pairs = [
         [a, b]
         for a, b in itertools.combinations(range(len(keys)), 2)
@@ -549,6 +549,9 @@ def build_result() -> dict[str, Any]:
         "first_order": {
             "rank_counts": {str(k): v for k, v in sorted(Counter(r["rank1"] for r in rows).items())},
             "nullity_counts_on_rank4": {str(k): v for k, v in sorted(Counter(r["nullity_s1"] for r in first).items())},
+            "nullity_counts_on_rank8": {
+                str(k): v for k, v in sorted(Counter(r["nullity_s1"] for r in rows if r["rank1"] == 8).items())
+            },
             "certified": sum(1 for r in first if r.get("certificate_equals_plane")),
             "certificate_degrees": {
                 str(k): v for k, v in sorted(Counter(r.get("certificate_degree") for r in first).items())
@@ -622,7 +625,8 @@ def validate(result: dict[str, Any]) -> None:
     require(first["certified"] == 32, "E3: every first-order plane is certified")
     require(first["certificate_degrees"] == {"0": 32}, f"E3: certificate degrees {first['certificate_degrees']}")
     require(first["distinct_planes"] == 6, f"E3: {first['distinct_planes']} planes")
-    require(first["traces"] == ["0", "2", "4"], f"E3: traces {first['traces']}")
+    require(first["traces"] == ["0", "2"], f"E3: traces of distinct planes {first['traces']}")
+    require(first["nullity_counts_on_rank8"] == {"0": 514}, "E2: nullity 0 at s_1 on the 514")
     require(len(first["complementary_pairs"]) == 3, "E3: three complementary pairs")
     require(first["statement3_in_rank4"], "E3: the directions of statement 3 have rank 4")
     require(
@@ -646,6 +650,9 @@ def validate(result: dict[str, Any]) -> None:
         "E4: the four directions outside pairs of zero-compression units annihilate K",
     )
     require(second["whole_kernel_constant"] == 4, "E4: L_w K = 0 on exactly the four")
+    require(
+        second["whole_kernel_degrees"] == {"0": 4, "1": 8, "2": 152}, f"E4: degrees {second['whole_kernel_degrees']}"
+    )
     for row in result["sign_rows"]:
         n = row["n"]
         require(row["mismatches"] == 0, f"E6: recursion mismatches at n = {n}")
