@@ -1,0 +1,89 @@
+# Wide cross-sector family: sampled pattern-class census results
+
+Predictions: [PREDICTIONS-blind-s19-ccd3-wide-pattern-census.md](PREDICTIONS-blind-s19-ccd3-wide-pattern-census.md),
+committed before the calibration and before every wide run, with four amendments written before the runs they govern.
+Script: [blind_s19_ccd3_pattern_census.py](blind_s19_ccd3_pattern_census.py). Retained outputs:
+[calibration](blind-s19-ccd3-wide-pattern-census-calibration.json), [slab 3 timing
+unit](blind-s19-ccd3-wide-pattern-census-unit.json) and [wide run](blind-s19-ccd3-wide-pattern-census-wide.json). All
+three ran on the workstation RTX 4090 Laptop GPU under a 2 GB host-memory scope.
+
+## Verdict
+
+The wide record's stop condition holds: no pattern-stack scorer brings the wide score inside 7 days on two GPUs, so the
+wide record returns to the owner before any score.
+
+- The members tested in both later sectors number 8.86e10 (sector 59 strips) and 8.86e10
+  (sector 73 strips). The record's 3.3e10 came from sizing.json, so the gather route costs 1.51e8 s
+  (1.7086e-6 s a member a realization, 1,000 realizations), about 876 days on two GPUs.
+  Inside 7 days the gain over gathers would have to reach 125.
+- Over members tested in both sectors, the largest gain any mix of per-pattern images and gathers can reach is
+  1.143 with strip-wide images. With per-member
+  (2 x 64 + 1)^2 neighborhood images it is 7.92 on the best strip (73-1-4), and 8.30 at the
+  upper end of its K_w interval. The pattern-stack wall time is then at least 105 days on
+  two GPUs.
+
+## Calibration on the narrow family (pass)
+
+The narrow family holds 79,629,356 members. Inclusion rate 2e-3, draw docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json
+indices 0 and 1. Every check the record names passes:
+
+- Sampled set: 158,865 sampled members, all in the family's key set, with generators equal to the family's to the bit.
+  n_hat = 79,511,913 (0.15 percent below the family).
+- Exact pass against the retained shift census: 48,754,919 and 39,808,723 distinct classes, largest 107 and 270, for
+  59-1-4 and 73-1-3. These equal the counts of [the narrow census](blind-s19-ccd3-narrow-census-results.md).
+- Exact K_w inside the sampled 95 percent interval: 59-1-4 has exact 3.450 against sampled 3.621 (3.363 to 3.912); 73-1-3
+  has exact 5.298 against sampled 5.335 (5.013 to 5.606).
+
+A same-seed rerun with the moments on the device reproduces the sampled K_w: 3.6211934619712065 against
+3.6211934619712074. The exact pass took 1,898 s.
+
+## Wide run
+
+Rates, as amended before the run: 1e-5 for slab 1 and 2e-5 for slabs 2 to 6, on draw
+docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json indices 4 and 5. Slab 0 is excluded: q = 5.6e-156, and 0 of 400,000
+Halton points admit there. The run took 355 s and sampled 3,899,661 members.
+
+| Slab | Rate | q | Draws | Prefilter passes | Admitted | Members | Members (estimate) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1e-5 | 1.766e-14 | 566,378,582 | 6,386,297 | 534,921 | 206,638 | 2.07e10 |
+| 2 | 2e-5 | 2.827e-13 | 70,749,205 | 5,769,682 | 2,277,698 | 1,804,402 | 9.02e10 |
+| 3 | 2e-5 | 1.025e-12 | 19,519,401 | 3,139,327 | 1,562,266 | 1,381,759 | 6.91e10 |
+| 4 | 2e-5 | 2.132e-12 | 9,382,425 | 1,056,781 | 528,696 | 453,263 | 2.27e10 |
+| 5 | 2e-5 | 6.090e-12 | 3,284,279 | 301,516 | 75,113 | 53,599 | 2.68e9 |
+| 6 | 2e-5 | 8.355e-13 | 23,938,611 | 0 | 0 | 0 | 0 |
+
+| Strip | Pixels | Sampled | N (estimate) | K_w (95%) | Sampled, both sectors | N, both | K_w, both (95%) | Pairs, both | R strip | R box |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 59-1-3 | 280,466 | 123,250 | 6.16e9 | 6.68 (2.62 to 10.74) | 37,940 | 1.90e9 | 6.27 (1.00 to 14.18) | 2 | 1.022 | 1.38 |
+| 59-1-4 | 507,904 | 2,076,137 | 1.04e11 | 43.77 (40.83 to 46.42) | 1,733,745 | 8.67e10 | 43.05 (39.99 to 46.34) | 729 | 1.085 | 3.59 |
+| 73-1-3 | 815,104 | 1,180,222 | 5.90e10 | 56.41 (52.51 to 60.57) | 743,906 | 3.72e10 | 66.60 (60.01 to 72.66) | 488 | 1.082 | 5.00 |
+| 73-1-4 | 804,864 | 2,291,737 | 1.25e11 | 199.33 (190.79 to 209.23) | 1,027,779 | 5.14e10 | 115.23 (109.78 to 121.56) | 1174 | 1.143 | 7.92 |
+
+R strip and R box are the bound (K_w + k*) / k* over members tested in both sectors. k* is the strip's pixel count divided
+by 1,000 for strip images, and 16.6 for neighborhood images.
+
+## Against the prediction
+
+- K_w (prediction 1.5 to 30). Missed on three of four strips: the both-sector K_w reads 6.3, 43.1, 66.6 and 115.2. The
+  largest sampled class still holds at most 4 members. Large K_w arises because a sampled pair stands for (1 / p)^2
+  member pairs. The mechanism the record gave (translation-like axes with a few points each) understates how often wide
+  members share a rounded shape.
+- Gain bound (prediction R < 2 for strip images, R < 3 for neighborhood images). The strip prediction holds (at most
+  1.14). The neighborhood prediction misses (up to 7.9).
+- Decision (against condition: a strip whose upper K_w reaches 4,300, or 780 with neighborhood images). Not met; the
+  largest upper end is 121.6. The stop condition holds as predicted.
+
+## Open items
+
+- Family size. The census estimates 8.9e10 members tested in both sectors and 2.05e11 in either, against sizing.json's
+  3.34e10 and 1.03e11. The census estimator reproduced the narrow family's size within 0.15 percent, so the sizing
+  figures (cells in the cube times a Halton admitted fraction) are the likelier error. A check that would settle it:
+  sizing.py's estimate for the narrow family against its 79,629,356 members.
+- Slab 6 (55 to 80 au) went unsampled, not empty. The affine prefilter model of blind_s19_ccd3_cross_score.py is NaN
+  there: the slab center has no feasible radial velocity, and only 46,125 of 100,000 Halton points of the slab have finite
+  parameters. So every prefilter comparison fails. A Halton check admits 961 of 100,000 points in slab 6. enumerate_slab
+  and family_cmd use the same model, so a wide family build would drop slab 6 without a message; sizing.json gives slab 6
+  no member tested in both sectors. The fix belongs in the scorer: a model taken about a feasible point, and a refusal
+  on a non-finite model.
+
+Label: exploratory measurement of a cost; it tests no detection claim.
