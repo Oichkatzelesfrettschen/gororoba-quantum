@@ -6091,6 +6091,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_chebyshev_moments.py --check docs/evidence/cd-gram-chebyshev-moments/result.json",
+      "name": "core-cd-gram-chebyshev-moments",
+      "seconds": 6.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-chebyshev-moments/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_chebyshev_moments.py --self-test",
+      "name": "core-cd-gram-chebyshev-moments-self-test",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error scripts/a5_w8_special_fiber_subloci.py --check docs/evidence/a5-w8-special-fiber-subloci/result.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-w8-special-fiber-subloci",
       "requires": [
