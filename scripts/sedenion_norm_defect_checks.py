@@ -25,6 +25,7 @@ from flint import Ordering, fmpz_mat, fmpz_mpoly_ctx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 from cd_core import cd_sign  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 DIM = 16
 SIGN = [[cd_sign(DIM, p, r) for r in range(DIM)] for p in range(DIM)]
@@ -175,6 +176,16 @@ def frame_constant(elements: list[Terms]) -> int:
     return constant // 2
 
 
+def four_terms(v: Terms) -> list[tuple[tuple[int, int], ...]]:
+    """The elements with four coefficients 1 or -1 on imaginary units that v annihilates, as sorted items."""
+    return [
+        tuple(zip(c, s, strict=True))
+        for c in combinations(range(1, DIM), 4)
+        for s in product((1, -1), repeat=4)
+        if not times(v, dict(zip(c, s, strict=True)))
+    ]
+
+
 def four_term_annihilators(elements: list[Terms]) -> dict[str, object]:
     """The zero-product graph on one component of the 168 signed two-term elements and its four-term annihilators."""
     signed = elements + [{k: -v for k, v in a.items()} for a in elements]
@@ -182,11 +193,9 @@ def four_term_annihilators(elements: list[Terms]) -> dict[str, object]:
     for a in component:
         component += [b for b in signed if b not in component and not times(a, b)]
     require(len(component) == 24, f"component size {len(component)}")
-    candidates = [
-        dict(zip(c, s, strict=True)) for c in combinations(range(1, DIM), 4) for s in product((1, -1), repeat=4)
-    ]
-    first = [u for u in candidates if not times(component[0], u)]
-    joined = [u for u in candidates if any(not times(v, u) for v in component)]
+    found = ordered_map(four_terms, component, min_items=2)
+    first = found[0]
+    joined = [dict(u) for u in sorted({u for one in found for u in one})]
     nodes = component + joined
     degrees = Counter(sum(not times(a, b) for b in nodes) for a in nodes)
     return {

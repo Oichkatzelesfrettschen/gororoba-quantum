@@ -210,11 +210,11 @@ Fails:
 
 The other 306 conversations of the ranking were read whole, in 471 slices without their code blocks, by one screening
 call per slice (Claude Haiku 5.5) that quoted each precise claim. The screen returned 1,857 distinct candidates. The 292
-that it tied to an open question or a recorded fact, or placed in its top rank, were decided by exact checks; the other
+that it tied to an open question or a recorded fact, or placed in its top rank, were examined with exact checks; the other
 1,565, mostly textbook lines and claims outside the algebras studied here, carry no verdict. In a calibration on a conversation whose results were
 known the screen found three of four, so a missed claim stays possible.
 
-| Decided | Hold | Published | In part | Fail | Undecided | Vague |
+| Examined | Hold | Published | In part | Fail | Undecided | Vague |
 |---|---|---|---|---|---|---|
 | 292 | 139 | 45 | 13 | 76 | 9 | 10 |
 
@@ -241,9 +241,10 @@ Survives, and stood in neither repository by keyword search:
   index basis its projector is (1 + S_1)(1 + S_2)/4 for two commuting signed Pauli operators. [E]
 - The 84 unit vectors (e_i + s e_(8+j))/sqrt(2) sum to 6 times the projector on the 14 coordinates 1 to 7 and 9 to 15. As
   84 equally likely quantum states they are told apart with probability at most 14/84 = 1/6, and the measurement
-  E_i = b_i b_i^T / 6 reaches it. [E][T]
+  with E_i = b_i b_i^T / 6, completed by the projector on the coordinates 0 and 8, reaches it. [E][T]
 - Every zero divisor of A_4 lies in an eight-dimensional subalgebra that itself has zero divisors: each of the 42 basis planes lies in the
-  span of eight units, closed under the product, that holds one of its annihilators, and G_2 carries every zero divisor to one of them up to scale. [E][P] ([2411.18881](../papers/2411.18881.md), Theorem 2.2,
+  span of eight units, closed under the product, that holds a nonzero annihilator of each
+  zero divisor e_i + s e_(8+j) in it, and G_2 carries every zero divisor to one of them up to scale. [E][P] ([2411.18881](../papers/2411.18881.md), Theorem 2.2,
   attributed there to Moreno 1998, for the transitivity)
 - In the zero-product graph on the signed elements e_i + s e_(8+j), a component has 24 vertices; exactly 24 elements
   with four coefficients 1 or -1 on imaginary units annihilate e6 + e13, 120 annihilate some vertex of its component, and
