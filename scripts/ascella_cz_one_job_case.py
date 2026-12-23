@@ -74,9 +74,10 @@ HOM_FLOOR = 85.0
 # The stored g2 of qpu:ascella submissions lies between 1.8 and 2.1 %.
 G2_CEILING = 5.0
 # The forecast of ens.FALSE_ALARM_VARIANT at the figures of the 15 stored qpu:ascella submissions that state a
-# transmittance gives a correct fraction of at least 0.754 on the settings of INTERFERING and 0.977 on the others. Dark
-# counts fill the eligible outcomes with wrong ones, so the number of events hardly moves (419 at the figures of
-# 2026-12-22, 449 without any dark count) and the floor on events admits them.
+# transmittance gives a correct fraction above 0.754 on the settings of INTERFERING and above 0.976 on the others. Dark
+# counts fill the eligible outcomes with wrong ones, and the number of events falls little: with the mean dark count of
+# 2026-12-22 on every detector the least setting holds 394 events, against 449 without any, so the floor on events
+# admits that chip while 0.49 and 0.64 of its outcomes are correct.
 CORRECT_FLOORS = {"interference": 0.72, "other": 0.95}
 # tomo.detected_clicks adds at most one dark click to an attempt, an expansion that fails near one click an attempt.
 DARK_CLICKS_CEILING = 0.1

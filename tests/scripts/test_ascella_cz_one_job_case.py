@@ -164,8 +164,11 @@ def test_a_chip_with_many_dark_counts_is_refused() -> None:
     surface = json.loads((case.ROOT / SURFACE).read_text(encoding="utf-8"))
     dark = [surface["platforms"][ens.PLATFORM]["numeric"]["perfs.Dark counts (detection/s)"]["mean"]] * 12
     perfs = {"Clock (MHz)": 13.33, "Dark counts (detection/s)": dark, "HOM (%)": 88.24, "Transmittance (%)": 4.84}
-    if ens.eligible_floor("job-00", {**perfs, "g2 (%)": 2.5}) < ens.MIN_ELIGIBLE:
-        raise AssertionError("the floor on events refuses the figures by itself")
+    if round(ens.eligible_floor("job-00", {**perfs, "g2 (%)": 2.5})) != 394:
+        raise AssertionError("the forecast of eligible events moved")
+    fractions = {f"{fraction:.2f}" for fraction in case.forecast_correct({**perfs, "g2 (%)": 2.5}).values()}
+    if fractions != {"0.49", "0.64"}:
+        raise AssertionError(fractions)
     with pytest.raises(RuntimeError, match="of the outcomes is correct, below"):
         case.admit({**perfs, "g2 (%)": 2.5})
     noisiest = json.loads((case.ROOT / NOISIEST_SUBMISSION).read_text(encoding="utf-8"))["perfs_at_plan"]
@@ -193,7 +196,7 @@ def test_every_stored_submission_clears_the_floors() -> None:
         for name, fraction in case.forecast_correct(perfs).items():
             kind = "interference" if name in case.INTERFERING else "other"
             least[kind] = min(least[kind], fraction)
-    if len(reads) != 15 or {k: f"{v:.3f}" for k, v in least.items()} != {"interference": "0.754", "other": "0.977"}:
+    if len(reads) != 15 or {k: f"{v:.4f}" for k, v in least.items()} != {"interference": "0.7541", "other": "0.9767"}:
         raise AssertionError(f"{len(reads)} reads give {least}")
 
 

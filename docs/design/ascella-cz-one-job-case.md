@@ -99,8 +99,8 @@ other cases.
 1. When Ascella reads available or running: `--check`, `qd_surface.py diff` and `qd_usage` for the seconds left of the month.
 2. `scripts/ascella_cz_one_job_case.py --plan` plans the job read-only and holds the live figures to the gate: HOM 85 % or more, g2 5 % or less, a shot cap within 300 s
    (transmittance above about 4.6 %; the [read of 2026-12-22](../evidence/quandela/platform-surface-2026-12-22.json) is 4.84 %, 294 s), both source modes connected, enough
-   eligible events, and a forecast of at least 0.72 correct outcomes on the four interference settings and 0.95 on the others (15 stored submissions give at least 0.754 and
-   0.977). The figures of 2026-12-22 fail that last rule: 42,900 dark counts a second in the mean of the detectors leave 0.41 to 0.65 correct over the eight settings. The power
+   eligible events, and a forecast of at least 0.72 correct outcomes on the four interference settings and 0.95 on the others (15 stored submissions give more than 0.754 and
+   0.976). The figures of 2026-12-22 fail that last rule: their mean of 42,900 dark counts a second, put on every detector, leaves 0.49 and 0.64 correct. The power
    table is computed at 0.77 and 0.98, so a chip admitted near the floors decides less often than it states. When the maintenance raised the compiler version and the service leaves out `specs.commands`, the plan refuses the seeds, and the retained catalogue is refreshed first.
 3. On the owner's quoted approval: `--submit APPROVAL`, through the same gate; `qd_platform.py submit` refuses the case without it. Then `qd_platform.py collect` and
    `--analyze RUN`.

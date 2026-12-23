@@ -103,8 +103,8 @@ ARITHMETIC_PINS = (
     "sympy",
 )
 PIN_FILES = ("requirements.txt", "ci/requirements-ci.txt")
-# perceval/utils/persistent_data.py tests for each of these directories and then creates it, so workers that import
-# Perceval at once in a fresh container race, and the loser's warning is an error under -W error.
+# An import of Perceval creates its data directory and the two below when it finds them absent, so workers that import
+# it at once in a fresh container race, and the loser's warning is an error under -W error.
 PERCEVAL_DATA = '"${XDG_DATA_HOME:-$HOME/.local/share}/perceval-quandela'
 PRODUCER = ("sh", "-c", f'mkdir -p {PERCEVAL_DATA}/logs" {PERCEVAL_DATA}/job_group" && exec "$@"', "sh")
 # The thread and loader variables the ledger's records are written under: single-threaded libraries fix the
