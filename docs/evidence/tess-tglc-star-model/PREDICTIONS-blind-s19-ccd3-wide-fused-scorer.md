@@ -162,3 +162,17 @@ Zero rounding changes on sector 19 and all four strips (largest difference 7.6e-
 (3,068 of 32,768 admitted). Fused 0.47 us a member on sector 19 (158 bins) against 6.87 merged; 0.36, 0.36, 0.31 and
 0.31 us on the strips against 5.56, 5.21, 3.85 and 3.84; 0.46 us an admission test. Missed high against the 0.05 to
 0.3 band; the against-line (1 us) holds.
+
+## Prediction 9: geometry.cu inside enumeration, median and edge boxes (written 2026-12-23T18:12:31.298Z)
+
+Inputs: e2e --geometry (admission and strip tracks through geometry.cu, box splitting on the host as merged), boxes of
+30 cells a side in slabs 1 and 3, one about the median admitted Halton seed and one about the admitted seed whose
+sector 19 track comes closest to ADMIT_PX (the admission edge); synthetic images, 1,001 columns, one RTX 4090; host and
+device time separated, the stages running one after another as in every earlier unit.
+
+Prediction: exact tests per admitted member at 1.0 to 1.5 in the median boxes and 1.5 to 15 in the edge boxes; host box
+splitting at 1.2 to 2.5 us an exact test; device admission at 0.3 to 0.6 us a test; identical keys against the merged
+enumerator in every box.
+
+Against: host box splitting above 4 us a test (then the host term alone exceeds 50 days of one thread at 1.15e12 tests,
+and the projection needs a device enumerator before it means anything), or a key difference.

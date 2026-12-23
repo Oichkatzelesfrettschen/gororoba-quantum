@@ -1,7 +1,8 @@
 // Fused bin-sum gather of the cross-sector scorer: the raw robust score of each member (one thread) at TS rigid shifts
 // (one block row), summing the stacked (u, w) images over the member's covered bins. A bin off the strip carries the
 // pad index and reads nothing; a covered bin lies at least STRIP_MARGIN px inside, so a shift stays on its row and bin.
-// Members in lattice-key order put a warp's reads on shared cache lines.
+// In lattice-key order adjacent members' tracks differ by at most LATTICE_STEP_PX at every bin, so a warp's reads fall
+// on nearby pixels.
 #include <cuda_runtime.h>
 #include <math.h>
 #define TS 32

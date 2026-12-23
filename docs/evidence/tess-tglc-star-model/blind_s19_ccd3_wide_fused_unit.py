@@ -10,7 +10,8 @@ no seed) except in "narrow", and shifts are taken at a fixed stride from valid_o
   narrow  replay of the retained narrow null on real images, checked against null-maxima.tsv
 
 LIB holds libgather.so, libproject.so and libgeometry.so, built from wide-fused-unit/*.cu by
-nvcc -O3 -arch=sm_89 -shared -Xcompiler -fPIC -o LIB/libNAME.so wide-fused-unit/NAME.cu.
+nvcc -O3 -arch=sm_89 -shared -Xcompiler -fPIC -allow-unsupported-compiler -o LIB/libNAME.so
+wide-fused-unit/NAME.cu (the flag admits the host GCC that nvcc 13.5 does not list).
 """
 
 from __future__ import annotations
@@ -483,6 +484,7 @@ def e2e_cmd(args):
     import torch
 
     gather, proj = load_libs(args.lib)
+    geo = load_geometry(args.lib) if args.geometry else None
     space, device, world, ref = wide_world(args.root, args.binned)
     frame, sky19, sync = world.frame, world.sky19, torch.cuda.synchronize
     merged_tracks = cs.TorchTracker.tracks
@@ -505,15 +507,55 @@ def e2e_cmd(args):
     gen, _, _ = cs.generators(frame, args.slab, later, device)
     u = cs.halton(200_000, space.dims)
     P = frame.params_from_unit(args.slab, u)
-    seeds = u[cs.admit(frame, sky19, ref, P, device)]
-    n0 = np.rint(seeds[len(seeds) // 2] @ np.linalg.inv(gen).T).astype(np.int64)
+    ok = cs.admit(frame, sky19, ref, P, device)
+    seeds = u[ok]
+    if args.seed == "edge":
+        # the admitted seed whose sector 19 track comes closest to ADMIT_PX, so the box straddles the admission edge
+        t19 = sky19.track(frame, P[ok], device)
+        pick = int(np.argmax(np.linalg.norm(t19 - np.asarray(ref)[None], axis=2).max(axis=1)))
+    else:
+        pick = len(seeds) // 2
+    n0 = np.rint(seeds[pick] @ np.linalg.inv(gen).T).astype(np.int64)
     lat = cs.Lattice(gen, n0 - args.box // 2, np.full(space.dims, args.box))
     sync()
     t = time.perf_counter()
     _, keys_ref, _, _ = cs.enumerate_slab(frame, args.slab, lat, sky19, ref, device, lambda *a: None)
     sync()
     t_merged = time.perf_counter() - t
-    cs.TorchTracker.tracks, cs.admit = fused_tracks, device_admit_factory(ref, device)
+    spent = {"admit_device": 0.0, "tests": 0}
+    if geo is None:
+        cs.TorchTracker.tracks, inner_admit = fused_tracks, device_admit_factory(ref, device)
+    else:
+        trackers = {}
+
+        def geometry_tracks(self, frame_, P_):
+            if id(self) not in trackers:
+                trackers[id(self)] = GeometryTracker(geo, self)
+            return trackers[id(self)].run(frame_, P_)
+
+        cs.TorchTracker.tracks = geometry_tracks
+        if sky19.tracker is None:
+            sky19.torch_track(frame, Ps[:1], device)
+        g19 = GeometryTracker(geo, sky19.tracker)
+        ref_t = torch.as_tensor(np.asarray(ref, np.float64), device=device)
+
+        def inner_admit(frame_, sky19_, ref_, P_, device_=None, chunk=1 << 16):
+            ok_ = np.zeros(len(P_), bool)
+            for a0 in range(0, len(P_), chunk):
+                w = g19.run(frame_, torch.as_tensor(np.asarray(P_[a0 : a0 + chunk], np.float64), device=device), ref_t)
+                ok_[a0 : a0 + chunk] = (w <= cs.ADMIT_PX).cpu().numpy()
+            return ok_ & np.isfinite(P_).all(axis=1)
+
+    def timed_admit(*a, **k):
+        sync()
+        t0 = time.perf_counter()
+        r = inner_admit(*a, **k)
+        sync()
+        spent["admit_device"] += time.perf_counter() - t0
+        spent["tests"] += len(a[3])
+        return r
+
+    cs.admit = timed_admit
     scorers, shifts = synthetic_scorers(world, device), stride_shifts(space)
     offt = offsets_tensor(scorers, world, shifts, device)
     T = {}
@@ -580,7 +622,14 @@ def e2e_cmd(args):
         "gpu": torch.cuda.get_device_name(),
         "slab": args.slab,
         "box": args.box,
+        "seed": args.seed,
+        "geometry_kernel": geo is not None,
         "admitted": n,
+        "exact_tests": spent["tests"],
+        "tests_per_admitted": spent["tests"] / max(n, 1),
+        "admit_device_s": spent["admit_device"],
+        "enumerate_host_s": T["enumerate"] - spent["admit_device"],
+        "wall_s": sum(T.values()),
         "tested": counts,
         "seconds": T,
         "ns_member_realization": ns,
@@ -733,6 +782,8 @@ def main(argv=None):
     sub.choices["dense"].add_argument("--half", type=int, default=4)
     sub.choices["e2e"].add_argument("--slab", type=int, default=3)
     sub.choices["e2e"].add_argument("--box", type=int, default=30)
+    sub.choices["e2e"].add_argument("--seed", choices=["median", "edge"], default="median")
+    sub.choices["e2e"].add_argument("--geometry", action="store_true", help="admission and tracks through geometry.cu")
     p = sub.add_parser("geometry")
     p.add_argument("root", type=Path)
     p.add_argument("binned", type=Path)
