@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from flint import fmpq_poly
+from flint import fmpq_mat, fmpq_poly
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -155,6 +155,30 @@ def test_unit_pair_nullity_matches_its_value_and_unit_norm_breaks_it() -> None:
         record.unit_pair_item((5, (((1, 1), (2, 1), (25, 1)),), (17, 32, 33))),
         {"tally": {8: 2, 16: 1}, "departures": 0},
     )
+    # Both summands of the third case are nonzero here, so a value that keeps the larger one alone departs.
+    expect(record.unit_pair_item((5, (((1, 1), (2, 1), (9, 1)),), (50,))), {"tally": {16: 1}, "departures": 0})
+
+
+def test_each_field_of_the_mechanism_fails_for_some_other_unit() -> None:
+    point = (5, record.NAMED["e1+e10"])
+    fields = {key for key, value in record.mechanism_item(point).items() if value is True}
+    expect(set().union(*record.MECHANISM_CONTROLS.values()), fields)
+    expect(len(fields), 5)
+    for unit, fails in record.MECHANISM_CONTROLS.items():
+        row = record.mechanism_item(point, unit)
+        expect({key for key in fields if not row[key]}, fails)
+
+
+def test_shift_control_changes_whether_s_is_squarefree() -> None:
+    frame = record.kernel_frame(record.left_matrix(5, record.NAMED["e1+e10"]))
+    expect(record.shift_check(5, frame, ((1, 3), (18, 3)), 1), {"shift": False, "squarefree_constant": False})
+
+
+def test_doubling_unit_facts_fail_on_a_reflection_and_on_a_commuting_form() -> None:
+    turn, flip = fmpq_mat(2, 2, [0, -1, 1, 0]), fmpq_mat(2, 2, [1, 0, 0, -1])
+    expect(record.doubling_unit_holds(turn, [flip], 2), True)
+    expect(record.doubling_unit_holds(flip, [turn], 2), False)
+    expect(record.doubling_unit_holds(turn, [flip, turn], 2), False)
 
 
 def test_unit_norm_keeps_the_value_only_where_p_meets_q() -> None:

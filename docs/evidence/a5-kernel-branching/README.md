@@ -178,7 +178,7 @@ coordinates vanish.
    other than e_0 of A_(m+1), and write N(a) = dim ker L_a. **If |p| != 1, then 8 divides the nullity of
    y = p + e_(2h) q in A_(m+2)**, with the value below. The record evaluates p + e_(2h + s) = (p, e_s); since
    e_(2h) e_s = -e_(2h + s), that is y at q = -e_s, and the value is the same for q and -q.
-   - 2 dim ker L_(p + e_h r), taken in A_(m+1), for q = e_r in A_m, also at |p| = 1 when p is not orthogonal to e_r;
+   - 2 dim ker L_(p + e_h e_r), taken in A_(m+1), for q = e_r in A_m, also at |p| = 1 when p is not orthogonal to e_r;
    - 2 (N(p + e_r) + N(p - e_r)), taken in A_m, for q = e_(h + r), r != 0;
    - 2 dim ker(R_p^2 + 1), taken in A_m, for q = e_h. The record computes ker(L_p^2 + 1), of the same dimension, since
      conjugation carries R_p to -L_p for pure p.

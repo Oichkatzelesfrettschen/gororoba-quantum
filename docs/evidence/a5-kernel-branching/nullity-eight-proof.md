@@ -16,9 +16,10 @@ S changes sign with q.
 Facts used throughout:
 
 1. For pure u, L_u and R_u are skew. For a basis unit q other than e_0, L_q^2 = R_q^2 = -1, so L_q and R_q are orthogonal.
-2. For pure u and every z, u z + z u = 2 Re(z) u - 2 <u, z>. So u z = -z u exactly when z is orthogonal to 1 and u.
+2. For nonzero pure u and every z, u z + z u = 2 Re(z) u - 2 <u, z>. So u z = -z u exactly when z is orthogonal to 1 and u.
 3. For pure u, <x u, y u> = |u|^2 <x, y> when x or y lies in span(1, u). R_u is skew, so <x u, y u> = -<(x u) u, y>, and
-   (x u) u = -|u|^2 x for x in span(1, u); the identity is symmetric in x and y. The power identity fails for general x.
+   (x u) u = -|u|^2 x for x in span(1, u); the identity is symmetric in x and y. Conjugation gives
+   <u x, u y> = |u|^2 <x, y> under the same condition. The power identity fails for general x.
 4. For n >= 2 and a != 0 in A_n, 4 divides N(a) (Biss, Dugger and Isaksen, arXiv math/0511691, Theorem 9.8). For pure a,
    conjugation carries R_a to -L_a, so R_a has a kernel of the same dimension.
 5. For n >= 2 and pure a in A_n, 4 divides the dimension of each eigenspace of L_a^2 = -L_a^T L_a (Biss, Christensen,

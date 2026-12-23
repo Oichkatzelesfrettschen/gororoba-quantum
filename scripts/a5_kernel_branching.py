@@ -430,6 +430,12 @@ def scalar_anticommutators(forms: list[fmpq_mat], k: int) -> bool:
     return all(product == product[0, 0] * identity for product in products)
 
 
+def doubling_unit_holds(unit: fmpq_mat, forms: list[fmpq_mat], k: int) -> bool:
+    """Whether unit^2 = -I and unit C = -C unit for every C of forms."""
+    identity = fmpq_mat(k, k, [int(i == t) for i in range(k) for t in range(k)])
+    return unit * unit == -identity and all(unit * c + c * unit == fmpq_mat(k, k) for c in forms)
+
+
 def repeated_root_item(item: tuple[int, Operand]) -> dict[str, Any]:
     """K18: whether every C_u, u outside {0, h}, vanishes and whether every C_u C_v + C_v C_u is a scalar matrix.
 
@@ -440,14 +446,12 @@ def repeated_root_item(item: tuple[int, Operand]) -> dict[str, Any]:
     frame = kernel_frame(left_matrix(n, operand))
     k = frame.ncols()
     forms = [compression(frame, left_matrix(n, ((u, 1),))) for u in range(1, 1 << n) if u != 1 << (n - 1)]
-    identity = fmpq_mat(k, k, [int(i == t) for i in range(k) for t in range(k)])
     unit = compression(frame, left_matrix(n, ((1 << (n - 1), 1),)))
-    carried = unit * unit == -identity and all(unit * c + c * unit == fmpq_mat(k, k) for c in forms)
     return {
         "kernel": k,
         "zero": all(c == fmpq_mat(k, k) for c in forms),
         "anticommutators_scalar": scalar_anticommutators(forms, k),
-        "doubling_unit": carried,
+        "doubling_unit": doubling_unit_holds(unit, forms, k),
     }
 
 
@@ -493,10 +497,12 @@ def symmetry_item(name: str) -> dict[str, int]:
     }
 
 
-def mechanism_item(item: tuple[int, Operand]) -> dict[str, Any]:
-    """K9 at one operand: the compression J_K of the doubling unit e_h, h = 2^(n-1), to ker L_y."""
+def mechanism_item(item: tuple[int, Operand], unit: int | None = None) -> dict[str, Any]:
+    """K9 at one operand: the compression J_K of the doubling unit e_h, h = 2^(n-1), to ker L_y.
+
+    A given unit takes the place of h: a control."""
     n, operand = item
-    h = 1 << (n - 1)
+    h = 1 << (n - 1) if unit is None else unit
     rows = left_matrix(n, operand)
     frame = kernel_frame(rows)
     k = frame.ncols()
@@ -894,6 +900,13 @@ def serialize(result: dict[str, Any]) -> str:
     return json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
+MECHANISM_CONTROLS = {
+    8: {"anticommute", "square_identity"},
+    15: {"j_stable", "j_squared_minus_identity", "j_charpoly_power", "square_identity"},
+}
+"""The fields of mechanism_item that fail at e_1 + e_10 in A_5 when e_8 or e_15 takes the place of e_16."""
+
+
 def self_test() -> None:
     """Each control pairs a property of the true input with a mutant on which it fails."""
     require(square_form(fmpq_poly([4, 0, 5, 0, 1]) ** 2)["square"], "a square s(x^2)^2 reads square")
@@ -932,7 +945,12 @@ def self_test() -> None:
         for c in [compression(frame, left_matrix(5, ((u, 1),)))]
     )
     require(broken, "a unit other than the doubling unit fails to anticommute with some unit compression")
-    require(mechanism_item((5, NAMED["e1+e10"]))["anticommute"], "the doubling unit anticommutes")
+    point = (5, NAMED["e1+e10"])
+    mechanism = mechanism_item(point)
+    require(mechanism.pop("kernel") == 8 and all(mechanism.values()), "K9: each field holds for the doubling unit")
+    for unit, fails in MECHANISM_CONTROLS.items():
+        row = mechanism_item(point, unit)
+        require({key for key in mechanism if not row[key]} == fails, f"K9 control: e_{unit} fails {sorted(fails)}")
     true_signs = np.array([[cd_core.cd_sign(16, p, q) for q in range(16)] for p in range(16)], dtype=np.int8)
     require(np.array_equal(doubling_table(4), true_signs), "the doubling rule gives the cd_sign table at n = 4")
     require(not np.array_equal(doubling_table(4, conjugate=False), true_signs), "the rule without conjugation differs")
@@ -953,6 +971,8 @@ def self_test() -> None:
     w1 = operand_w(5, "w1")
     require(shift_check(5, frame, w1, 16)["shift"], "K15 control: the e_16 shift moves the roots of s together")
     require(not shift_check(5, frame, w1, 15)["shift"], "K15 control: a shift on e_15 does not")
+    crossing = shift_check(5, frame, ((1, 3), (18, 3)), 1)
+    require(not crossing["squarefree_constant"], "K15 control: a shift on e_1 changes whether s is squarefree")
     for p, q in ((3, 5), (8, 6), (1, 9)):
         flipped = true_signs.copy()
         flipped[p, q] *= -1
@@ -963,13 +983,23 @@ def self_test() -> None:
     for s in (2, 16, 17):
         case = unit_pair_item((4, (((1, 1), (10, 2)),), (s,)))
         require(case == {"tally": {8: 1}, "departures": 0}, f"K17: nullity 8 and its value at q = e_{s}")
-    case = unit_pair_item((5, (((1, 1), (2, 1), (25, 1)),), (17,)))
-    require(case == {"tally": {8: 1}, "departures": 0}, "K16: nullity 8 and its value at |p|^2 = 3")
+    case = unit_pair_item((5, (((1, 1), (2, 1), (25, 1)),), (17, 32, 33)))
+    require(case == {"tally": {8: 2, 16: 1}, "departures": 0}, "K16: one unit of each case at |p|^2 = 3")
+    case = unit_pair_item((5, (((1, 1), (2, 1), (9, 1)),), (50,)))
+    require(case == {"tally": {16: 1}, "departures": 0}, "K16: both kernels of the case q = e_(h + r) are nonzero")
     scalar, control = (repeated_root_item((6, REPEATED_ROOT[name])) for name in ("scalar", "control"))
     row = {"kernel": 8, "zero": False, "anticommutators_scalar": True, "doubling_unit": True}
     require(scalar == row, "K18: scalar anticommutators of nonzero forms")
     require(not scalar_anticommutators([fmpq_mat(2, 2, [1, 0, 0, 2])], 2), "K18 control: a square that is not scalar")
     require(not control["anticommutators_scalar"] and control["doubling_unit"], "K18 control: e_1 + e_10")
+    require(
+        not repeated_root_item((5, REPEATED_ROOT["control"]))["anticommutators_scalar"],
+        "K18 control: e_1 + e_10 in A_5, where the units below e_16 alone have scalar anticommutators",
+    )
+    turn, flip = fmpq_mat(2, 2, [0, -1, 1, 0]), fmpq_mat(2, 2, [1, 0, 0, -1])
+    require(doubling_unit_holds(turn, [flip], 2), "a turn squares to -1 and anticommutes with a reflection")
+    require(not doubling_unit_holds(flip, [turn], 2), "K18 control: a unit whose square is 1")
+    require(not doubling_unit_holds(turn, [flip, turn], 2), "K18 control: a form that commutes with the unit")
     require(census7_item(3)["with64"] == {0: 8}, "the eight points e_1 +- e_2 +- e_3 +- e_64 have nullity 0")
     require(nullity(7, NAMED["e1+e10"]) == 32, "e_1 + e_10 doubles twice into A_7")
     print("self-test passed")

@@ -11,6 +11,7 @@ ignored files.
 | later | grok | grok-4.7 high | d60058994 | 3 findings |
 | later | vibe | mistral-5-0-flash | d60058994 | 3 findings; its own mutant run was inconclusive |
 | delta | agy | gemini-4-neon-low | 80fa64dbe, on the merge f99f03fa8 | 1 finding |
+| full pass | agy | gemini-4-neon-high | 95a6acd85 | 7 findings; the config of the shared clone gained branch-tracking entries during the run, the tree did not change |
 
 vibe and grok each derived statements 12 and 13 step by step and recomputed points of every case from the
 multiplication table; both confirm them.
@@ -38,6 +39,16 @@ multiplication table; both confirm them.
 | V3 | vibe | the self-test omits two fields of the scalar row | Fixed in 80fa64dbe |
 | V4 | vibe | possible surviving mutants: a scalar test without squares, and e_h among the forms | The first survived and is fixed in 80fa64dbe; the second fails the self-test through the doubling-unit field |
 | D1 | agy, delta | the \|p\|^2 = 3 control reads one case of q | Fixed in the commit of this record: the test reads all three |
+| H1 | agy high | the third value passes both checks with max in place of the sum | Fixed: p = e_1 + e_2 + e_9 at s = 50 has both kernels nonzero, nullity 16 |
+| H2 | agy high | nothing fails when the doubling-unit test is replaced by true | Fixed: `doubling_unit_holds` reads false on a reflection and on a form that commutes |
+| H3 | agy high | three further value and form mutants fail in the tests and pass the self-test | Fixed: the self-test holds the same points and the A_5 control |
+| H4 | agy high | fields of `mechanism_item` and the squarefree flag have no failing control | Fixed: with e_8 or e_15 in place of e_16 each field fails, and a shift on e_1 changes the flag |
+| H5 | agy high | statement 12 writes r for an index and for an element | Fixed |
+| H6 | agy high | facts 2 and 3 of the proof leave out "nonzero" and the left-handed identity | Fixed |
+| H7 | agy high | "for no w" lacks "pure"; row A5-773 lacks the scope of the Lean theorem | Fixed |
+
+Eight mutants of the script, among them those of H1 to H4, fail the self-test; the unchanged script passes it in the same
+directory.
 
 ## Open questions from the readers
 
