@@ -21,7 +21,7 @@ This record supersedes the ruling of 2026-12-03 that the IQM Garnet Grover-plane
 | `iqm-garnet-mock-a5-complex-kernel-6500` | mock | kept 0.251; billed 4 s; estimate 8.50 s |
 | `iqm-garnet-mock-a5-complex-kernel-replicate-3800` | mock | kept 0.251; billed 3 s; estimate 5.64 s |
 | `iqm-garnet-mock-grover-plane-mirrored-101` | mock | kept 0.250; billed 4 s, 0 credits |
-| `qd-ascella-associator-character-qpu` | hardware | contrast versus control 1.99732 (se 0.00038) |
+| `qd-ascella-associator-character-qpu` | hardware | contrast versus control 1.99732 (se 0.00038); octonion minus reversed -0.0006 |
 | `qd-ascella-associator-character-simulator` | emulator | contrast versus control 2.00000 (se 0.00000) |
 | `qd-ascella-associator-predecessor-first` | hardware | 262144 samples; verdicts in the retained report |
 | `qd-ascella-associator-predecessor-repeat` | hardware | 653485 samples; verdicts in the retained report |
@@ -78,6 +78,13 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   evaluated: the reading depends on one mirror pair". The primary decision is inconclusive. Its replay gate
   `core-iqm-grover-plane-run-replay` passes on the retained bytes.
 - The mock run is an acceptance and runtime control. It carries no hardware statement.
+- All eight strings of every circuit and copy, the `ro-*` and mirrored `ro-*-m` readout circuits included, are the
+  `strings` table (order 000 to 111).
+- Shot order (predicted in [`predictions.md`](predictions.md), no case rule): the hardware job counts against no drift.
+  In one of 114 tests, the first string position of `m101-k2-c2`, the read-1 fraction moves from 6487/7459 = 0.870
+  to 6650/7459 = 0.892 (z = 4.12, corrected p = 0.0044). The other eleven jobs with tests, the mocks included, do
+  not. The correction is within one job; times the 12 jobs tested it is 0.053. The pooled marked fractions and the
+  retained decision do not use shot order.
 - Open: the record holds no mark 011 arms, so it reads no mark contrast. It does not separate a rotation from the
   mirror-pair effect.
 
@@ -100,6 +107,11 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   the registered ideal values exactly.
 - Replay: the current analyzer agrees with every shared figure of the retained job-00 report and adds diagonal-null
   and Clopper-Pearson fields.
+- Reversed arm (exploratory): `D_octonion - D_reversed` averages -0.0006 (se 0.0004) on hardware and 0 on the
+  simulator.
+- Samples other than one photon in mode 0 or omega (exploratory), per arm of 40,000: octonion 5.8 %, diagonal null
+  3.7 %, reversed 0.85 %, Clifford control 0.53 %; the simulator reads 0 in every arm. Per-mode click counts are in
+  `estimates.mode_clicks`. The record does not separate mesh error from loss or distinguishability.
 - Falsifier: a contrast near the Clifford control's sign. Open: one job gives no drift or mesh estimate.
 
 ## Ascella associator predecessor
@@ -117,8 +129,15 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   fractions of the cold and wrapped predecessors rise from 0.0028 and 0.0013 to 0.0057 and 0.0055; the hot ones, 0.0050
   and 0.0053, overlap within their 95 % intervals. A sentinel click is a click in modes 4 to 11 (`sentinel_modes` of
   the case file); the build requires the decomposed counts to equal each retained `analysis_report.json`.
-- Confounded: the two jobs differ in time, calibration, sample budget and served mesh. The record does not name the
-  cause.
+- Sentinel clicks by mode 4 to 11 (`estimates.mode_clicks` sums them over settings): first job 107, 57, 153, 34, 127,
+  135, 195, 23; repeat 301, 164, 404, 129, 535, 713, 877, 119. An event with clicks in two sentinel modes counts
+  once in each.
+- Served mesh (`cross.predecessor.served_mesh`, exploratory): the two jobs were served byte-identical
+  `computed_circuit` strings with equal compilation seeds in all 32 settings, so the largest element difference is 0.
+  A difference in the served mesh description is therefore not a cause of the chi-square of 578. Physical phase
+  settings, calibration and device response stay open. Each served circuit departs from the requested one by at most
+  2.6e-4 in |U|^2 on the two photon columns.
+- Confounded: the two jobs differ in time, calibration and sample budget. The record does not name the cause.
 
 ## Signed-coherence simulator replay
 
@@ -148,6 +167,9 @@ The job is canceled with zero samples, no start time and no usage credits, under
 - The 24-iteration jobs report 300 s (complete, at the service limit) and 305 s (canceled, 23 iterations). Two shapes,
   one of them censored at the limit, do not identify a fixed and a per-iteration part.
 - All duration statistics are exploratory.
+- Counts by output mode of every returned iteration are `estimates.mode_clicks`. The two P2 slots request equal
+  settings: their homogeneity (`cross.rehearsal-slots-p2`, exploratory) is chi2 7.8 on 12 degrees of freedom,
+  p = 0.80. The P1 pair has no test because slot 4 returned nothing. The two `b1` jobs request different settings.
 
 ## Quantum Inspire probes
 
@@ -168,6 +190,18 @@ The job is canceled with zero samples, no start time and no usage credits, under
   `estimates.read_one`. Idle mixes preparation and readout error; X on q11 adds one gate. The gate-cover excess over
   idle confounds gate and readout error. No hardware limit is preregistered.
 
+## Every qubit and the shot order
+
+- `estimates.qubit_ones` holds the read-1 count of every qubit of every completed circuit and its change from the
+  baseline circuit of the run (`tuna-idle`, `qx-idle`, `readout-0`). The Ry run has no baseline of its width.
+- In `witness-b`, qubits 0, 3, 5, 6, 7, 9 and 15 carry no gate. Against `readout-0`, which carries none on any
+  qubit, qubit 15 reads 1 in 33.1 % of shots instead of 6.0 %, qubit 7 in 7.6 % instead of 2.8 % and qubit 5 in
+  7.4 % instead of 3.4 %. The cause (crosstalk, idle-time error or readout correlation) is not separated.
+- Selectors 10 and 12, ideal 1, read 1 in 0.726 and 0.724 of shots. The CZ count of each qubit is
+  `cz_per_qubit` on the `witness-b` row.
+- Shot order (`estimates.shot_order`): no Quantum Inspire job counts against no drift; the smallest corrected p is
+  0.065. A circuit whose bits are all constant carries no test.
+
 ## Replicated q11 on Tuna-17
 
 - The 06:30 and 07:00 batches: all three jobs of each fail with "No space left on device". They return no shots.
@@ -185,5 +219,6 @@ The job is canceled with zero samples, no start time and no usage credits, under
 
 ## What the records cannot answer
 
-Within-iteration drift on Quandela, where the records keep histograms only, the origin of the Ascella job-to-job difference, the Ry gate-set deviation, a duration law
+Within-iteration drift on Quandela, where the records keep histograms only, the cause of the Grover shot-order
+shift, the origin of the Ascella job-to-job difference, the Ry gate-set deviation, a duration law
 for either provider, and the matched-response residual.

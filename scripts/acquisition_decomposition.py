@@ -12,6 +12,7 @@ import copy
 import hashlib
 import json
 import math
+import re
 import sys
 from collections import Counter
 from collections.abc import Callable
@@ -304,6 +305,111 @@ def duration_spread(rows: list[Row]) -> Row:
     return out
 
 
+def mode_clicks(rows: list[Row]) -> Row:
+    """Per setting, the samples returned and those with a click in each output mode."""
+    out: Row = {}
+    for r in rows:
+        if not r["counts"]:
+            continue
+        states = [(occupation(state), count) for state, count in r["counts"].items()]
+        clicks = [0] * len(states[0][0])
+        for occupied, count in states:
+            for mode, photons in zip(range(len(clicks)), occupied, strict=True):
+                clicks[mode] += count if photons else 0
+        out[r.get("name", str(r.get("index")))] = {"samples": sum(r["counts"].values()), "clicks": clicks}
+    return out
+
+
+def character_arms(rows: list[Row]) -> Row:
+    """D_octonion - D_reversed per pair, and per arm the samples that are not one photon in mode 0 or omega."""
+    d: dict[str, dict[str, tuple[float, float]]] = {}
+    outside: dict[str, list[int]] = {}
+    for r in rows:
+        inside = {0: 0, r["omega"]: 0}
+        for state, count in r["counts"].items():
+            photons = occupation(state)
+            modes = [m for m, n in enumerate(photons) if n]
+            if sum(photons) == 1 and modes[0] in inside:
+                inside[modes[0]] += count
+        n = inside[0] + inside[r["omega"]]
+        total = sum(r["counts"].values())
+        p = inside[r["omega"]] / n
+        d.setdefault(r["pair"], {})[r["arm"]] = (2 * p - 1, 4 * p * (1 - p) / n)
+        cell = outside.setdefault(r["arm"], [0, 0])
+        cell[0] += total - n
+        cell[1] += total
+    deltas = [arms["octonion"][0] - arms["reversed"][0] for arms in d.values()]
+    variance = sum(arms["octonion"][1] + arms["reversed"][1] for arms in d.values())
+    return {
+        "octonion_minus_reversed": {
+            "mean_contrast": sig(sum(deltas) / len(deltas)),
+            "std_error": sig(math.sqrt(variance) / len(d)),
+        },
+        "outside": {arm: wilson(*value) for arm, value in sorted(outside.items())},
+    }
+
+
+def qubit_ones(rows: list[Row]) -> Row:
+    """Per circuit, the read-1 count of every qubit and its fraction minus that of the baseline circuit."""
+    ones: dict[str, tuple[int, list[int]]] = {}
+    for r in rows:
+        if not r["counts"]:
+            continue
+        width = len(next(iter(r["counts"])))
+        hits = [0] * width
+        for string, count in r["counts"].items():
+            for position, bit in enumerate(string):
+                if bit == "1":
+                    hits[width - 1 - position if r["rightmost_is_q0"] else position] += count
+        ones[r["name"]] = (sum(r["counts"].values()), hits)
+    out: Row = {}
+    for r in rows:
+        if r["name"] not in ones:
+            continue
+        shots, hits = ones[r["name"]]
+        row: Row = {"shots": shots, "read_one": hits}
+        if r.get("baseline") in ones and r["baseline"] != r["name"]:
+            base_shots, base = ones[r["baseline"]]
+            row["minus_baseline"] = [sig(a / shots - b / base_shots) for a, b in zip(hits, base, strict=True)]
+        out[r["name"]] = row
+    return out
+
+
+def shot_order(rows: list[Row]) -> Row:
+    """Pooled two-proportion z test of each bit position, first half against second, Bonferroni within one job."""
+    jobs: dict[str, list[tuple[float, str, int, float]]] = {}
+    for r in rows:
+        n1, n2 = r["n_first"], r["n_second"]
+        tests = jobs.setdefault(r["job"], [])
+        for position, (x, y) in enumerate(zip(r["first"], r["second"], strict=True)):
+            pooled = (x + y) / (n1 + n2)
+            if pooled in (0, 1):
+                continue
+            z = (y / n2 - x / n1) / math.sqrt(pooled * (1 - pooled) * (1 / n1 + 1 / n2))
+            tests.append((math.erfc(abs(z) / math.sqrt(2)), r["name"], position, z))
+    out: Row = {}
+    for job, tests in sorted(jobs.items()):
+        if not tests:
+            out[job] = {"tests": 0}
+            continue
+        p, name, position, z = min(tests)
+        corrected = min(1.0, p * len(tests))
+        out[job] = {"tests": len(tests), "smallest_p_at": [name, position], "z": sig(z), "corrected_p": sig(corrected)}
+        out[job]["counts_against_no_drift"] = corrected < 0.01
+    return out
+
+
+def halves(name: str, job: str, shots: list[str]) -> Row:
+    """Read-1 counts of each string position in the first floor(n / 2) shots and in the rest."""
+    cut = len(shots) // 2
+    first, second = (
+        [sum(column) for column in zip(*([int(b) for b in s] for s in part), strict=True)]
+        for part in (shots[:cut], shots[cut:])
+    )
+    row = {"name": name, "job": job, "n_first": cut, "n_second": len(shots) - cut}
+    return row | {"first": first, "second": second}
+
+
 ESTIMATORS: dict[str, Callable[[list[Row]], Row]] = {
     f.__name__: f
     for f in (
@@ -321,6 +427,10 @@ ESTIMATORS: dict[str, Callable[[list[Row]], Row]] = {
         timing,
         mock_against_hardware,
         duration_spread,
+        mode_clicks,
+        character_arms,
+        qubit_ones,
+        shot_order,
     )
 }
 
@@ -366,6 +476,16 @@ def iqm(run: str) -> Row:
             row["predicted_marked"] = sig(arm["predicted_marked"])
         rows.append(row)
     require([sum(r["counts"].values()) for r in rows] == results["shots_per_circuit"], f"{run}: shot totals differ")
+    shots = files.json("raw/measurements.json")
+    ordered, strings = [], []
+    for row, block in zip(rows, shots, strict=True):
+        ((_, records),) = block.items()
+        joined = ["".join(str(b) for b in bits) for bits in records]
+        forward, backward = Counter(joined), Counter(s[::-1] for s in joined)
+        require(row["counts"] in (forward, backward), f"{run}: {row['name']} ordered shots differ from the counts")
+        ordered.append(halves(row["name"], results["job_id"], joined))
+        if "grover" in run:
+            strings.append({"name": row["name"], "eight": [row["counts"].get(f"{v:03b}", 0) for v in range(8)]})
     metrics = results["metrics"]
     clock = {
         "name": "job",
@@ -378,7 +498,7 @@ def iqm(run: str) -> Row:
         "requested_shots": case_job["shots"] * len(rows),
     }
     mock = submission["qc"].endswith(":mock")
-    names = {"acceptance": "circuits", "durations": "clock"}
+    names = {"acceptance": "circuits", "durations": "clock", "shot_order": "halves"}
     if any(r.get("depth") for r in rows) and not mock:
         names["marked_by_depth"] = "circuits"
     identity = {
@@ -399,7 +519,10 @@ def iqm(run: str) -> Row:
         "charge_credits": results["credits_charged"],
         "max_credits": submission["max_credits"],
     }
-    return entry(files, identity, budget, {"circuits": rows, "clock": [clock]}, names)
+    tables = {"circuits": rows, "clock": [clock], "halves": ordered}
+    if strings:
+        tables["strings"] = strings
+    return entry(files, identity, budget, tables, names)
 
 
 def usage_totals(usage: list[Row]) -> Row:
@@ -492,10 +615,13 @@ def quandela(run: str, kind: str) -> Row:
             row["name"] = setting.get("name", str(row["index"]))
     if rows:
         names = {"returned_samples": "iterations"}
+        if kind in ("predecessor", "rehearsal", "character"):
+            names["mode_clicks"] = "iterations"
     if kind == "character":
         for row, s in zip(rows, settings, strict=True):
             row |= {"pair": f"{s['pair'][0]},{s['pair'][1]}", "arm": s["arm"], "omega": s["omega_target"]}
         names["character_contrast"] = "iterations"
+        names["character_arms"] = "iterations"
     if kind == "predecessor" and len(settings) == len(rows):
         import ascella_associator_predecessor as predecessor
 
@@ -612,7 +738,10 @@ def qi(run: str, kind: str) -> Row:
     failure = files.json("provider-failure.json") if (ROOT / files.run / "provider-failure.json").exists() else None
     rightmost = cases.get("backend") != "Rydberg"
     declared = {c["file"]: c for c in cases.get("circuits", []) if isinstance(c, dict)}
-    rows, jobs = [], []
+    rows, jobs, ordered = [], [], []
+    baseline = {"probe": "tuna-idle.cq", "replicated": "readout-0.cq"}[kind]
+    if cases.get("backend") == "QXsinglenodesimulator":
+        baseline = "qx-idle.cq"
     for item in results["jobs"]:
         job, name = item["job"], item["file"]
         source = files.text(name)
@@ -620,6 +749,12 @@ def qi(run: str, kind: str) -> Row:
         counts = dict(sorted(Counter(files.json(f"raw/{name}.json")).items())) if raw.exists() else {}
         require(bool(counts) == (job["status"] == "completed"), f"{run}: {name} status and raw shots disagree")
         row = {"name": name, "status": job["status"], "counts": counts}
+        row |= {"rightmost_is_q0": rightmost, "baseline": baseline}
+        if counts:
+            ordered.append(halves(name, str(job["id"]), files.json(f"raw/{name}.json")))
+        if name == "witness-b.cq":
+            pairs = [re.findall(r"q\[(\d+)\]", line) for line in source.splitlines() if line.startswith("CZ ")]
+            row["cz_per_qubit"] = [sum(str(q) in pair for pair in pairs) for q in range(17)]
         if "expected" in declared.get(name, {}):
             require(hashlib.sha256(source.encode()).hexdigest() == declared[name]["sha256"], f"{run}: {name} digest")
             ((expected, _),) = declared[name]["expected"].items()
@@ -653,6 +788,7 @@ def qi(run: str, kind: str) -> Row:
             names["read_one"] = "circuits"
     else:
         names = {"selector_terms": "circuits"}
+    names |= {"qubit_ones": "circuits", "shot_order": "halves"}
     identity = {
         "provider": "quantum_inspire",
         "job_ids": [j["job_id"] for j in jobs],
@@ -669,7 +805,7 @@ def qi(run: str, kind: str) -> Row:
         "collection_transactions": len(results.get("transactions", [])),
     }
     extra = {} if failure is None else {"provider_failure": failure["message"]}
-    return entry(files, identity, budget, {"circuits": rows}, names, **extra)
+    return entry(files, identity, budget, {"circuits": rows, "halves": ordered}, names, **extra)
 
 
 # Acquisitions
@@ -748,6 +884,72 @@ def cross_predecessor(done: dict[str, Row]) -> Row:
         "estimator_tables": {"homogeneity": "pairs"},
         "estimates": estimate({"pairs": rows}, {"homogeneity": "pairs"}),
         "report_replay": reports,
+        "served_mesh": served_mesh(),
+    }
+
+
+def served_mesh() -> Row:
+    """Served unitaries of the two predecessor jobs, setting by setting, on all elements and as photon-column moduli."""
+    import ascella_associator_predecessor as predecessor
+    from perceval.serialization import deserialize
+
+    columns = sorted(predecessor.ALGEBRA_TO_LOGICAL[m] for m in predecessor.PHOTON_ALGEBRA_MODES)
+    served, wanted, strings, seeds, names, files = {}, {}, {}, {}, {}, {}
+    for job in ("job-00", "job-01"):
+        reader = Files(f"{QD}cases/ascella_associator_predecessor/{job}")
+        settings = reader.json("cases.json")["settings"]
+        iterations = reader.json("results.json")["iterations"]
+        names[job] = [s["name"] for s in settings]
+        wanted[job] = [np.array(s["operator"]["real"]) + 1j * np.array(s["operator"]["imaginary"]) for s in settings]
+        strings[job] = [i["result_fields"]["computed_circuit"] for i in iterations]
+        seeds[job] = [i["iteration"].get("compilation_seed") for i in iterations]
+        served[job] = [np.array(deserialize(text).compute_unitary(), dtype=complex) for text in strings[job]]
+        files |= reader.seen
+    require(names["job-00"] == names["job-01"], "the two jobs list their settings in different orders")
+
+    def moduli(u: np.ndarray) -> np.ndarray:
+        return np.abs(u[:, columns]) ** 2
+
+    def short(x: float) -> float:
+        return float(f"{x:.4g}")
+
+    def worst(a: list[np.ndarray], b: list[np.ndarray]) -> float:
+        return short(unitary_distance([moduli(u) for u in a], [moduli(u) for u in b]))
+
+    return {
+        "photon_columns": columns,
+        "settings": len(names["job-00"]),
+        "max_abs_element_difference": short(unitary_distance(served["job-00"], served["job-01"])),
+        "max_abs_modulus_squared_difference": worst(served["job-00"], served["job-01"]),
+        "served_minus_requested_modulus_squared": {job: worst(served[job], wanted[job]) for job in served},
+        "byte_equal_strings": sum(a == b for a, b in zip(strings["job-00"], strings["job-01"], strict=True)),
+        "equal_compilation_seeds": sum(a == b for a, b in zip(seeds["job-00"], seeds["job-01"], strict=True)),
+        "rows": [
+            [n, short(float(np.max(np.abs(a - b)))), short(float(np.max(np.abs(moduli(a) - moduli(b)))))]
+            for n, a, b in zip(names["job-00"], served["job-00"], served["job-01"], strict=True)
+        ],
+        "files": dict(sorted(files.items())),
+    }
+
+
+def cross_slots(first: str, repeat: str, done: dict[str, Row]) -> Row:
+    """Homogeneity of two sim:belenos jobs over the settings both returned, when their requests are equal."""
+    requests = []
+    for ident in (first, repeat):
+        run = done[ident]["identity"]["run"]
+        requests.append([(s["name"], s["circuit_params"]) for s in Files(run).json("cases.json")["settings"]])
+    require(requests[0] == requests[1], f"{first} and {repeat} request different settings")
+    by_name = [
+        {r["name"]: r["counts"] for r in done[i]["tables"]["iterations"] if r["counts"]} for i in (first, repeat)
+    ]
+    rows = [
+        {"name": n, "first": by_name[0][n], "repeat": by_name[1][n]} for n in sorted(set(by_name[0]) & set(by_name[1]))
+    ]
+    return {
+        "jobs": [first, repeat],
+        "tables": {"pairs": rows},
+        "estimator_tables": {"homogeneity": "pairs"},
+        "estimates": estimate({"pairs": rows}, {"homogeneity": "pairs"}),
     }
 
 
@@ -882,6 +1084,9 @@ CROSS |= {
     "character": cross_character,
     "predecessor": cross_predecessor,
     "coherence": cross_coherence,
+    "rehearsal-slots-p2": partial(
+        cross_slots, "qd-bdsc-timing-sim-belenos-slot2-p2", "qd-bdsc-timing-sim-belenos-slot3-p2"
+    ),
 }
 register(
     "grover",
@@ -924,7 +1129,7 @@ def build() -> Row:
     for ident, record in done.items():
         record["family"] = ACQUISITIONS[ident][0]
     families = {record["family"] for record in done.values()}
-    cross = {name: maker(done) for name, maker in CROSS.items() if name in families}
+    cross = {name: maker(done) for name, maker in CROSS.items() if name.split("-")[0] in families}
     return {"schema": "acquisition-decomposition-v1", "acquisitions": done, "cross": cross}
 
 
@@ -1102,6 +1307,37 @@ def fixtures() -> list[tuple[str, list[Row], Row]]:
             ],
             {"s": {"jobs": 2, "mean": 12.0, "sd": 2.828427125}},
         ),
+        (
+            "mode_clicks",
+            [{"name": "s", "counts": {state_of(0, 1): 2, state_of(3, 3): 1}}],
+            {"s": {"samples": 3, "clicks": [2, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]}},
+        ),
+        (
+            "character_arms",
+            [arm("1,2", "octonion", 3, 1), arm("1,2", "reversed", 1, 3)],
+            {
+                "octonion_minus_reversed": {"mean_contrast": 1.0, "std_error": 0.6123724357},
+                "outside": {"octonion": {"numerator": 7, "denominator": 11}},
+            },
+        ),
+        (
+            "qubit_ones",
+            [
+                {"name": "idle", "baseline": "idle", "rightmost_is_q0": True, "counts": {"00": 9, "01": 1}},
+                {"name": "b", "baseline": "idle", "rightmost_is_q0": True, "counts": {"01": 3, "10": 1, "00": 6}},
+                {"name": "left", "baseline": None, "rightmost_is_q0": False, "counts": {"10": 2, "00": 8}},
+            ],
+            {
+                "idle": {"read_one": [1, 0]},
+                "b": {"read_one": [3, 1], "minus_baseline": [0.2, 0.1]},
+                "left": {"read_one": [2, 0]},
+            },
+        ),
+        (
+            "shot_order",
+            [halves("a", "j", ["10"] * 40 + ["00"] * 60 + ["10"] * 60 + ["00"] * 40)],
+            {"j": {"tests": 1, "z": 2.828427125, "corrected_p": 0.004677734981, "counts_against_no_drift": True}},
+        ),
     ]
 
 
@@ -1146,12 +1382,14 @@ def mutate(name: str, rows: list[Row]) -> list[Row]:
         or r.get("mock")
         or r.get("duration_seconds")
     )
-    if name == "durations":
+    if name == "shot_order":
+        row["first"][0] = row["n_first"]
+    elif name == "durations":
         row["billed_seconds"] += 1
         row["execution_seconds"] += 1
     elif name == "timing":
         row["polls"].append([row["polls"][-1][0] + 60, row["polls"][-1][1]])
-    elif name == "character_contrast":
+    elif name in ("character_contrast", "character_arms"):
         for state in (state_of(0), state_of(row["omega"])):
             row["counts"][state] = row["counts"].get(state, 0) + (997 if state == state_of(0) else 1)
     elif name == "duration_spread":
@@ -1164,7 +1402,10 @@ def mutate(name: str, rows: list[Row]) -> list[Row]:
         state = state_of(*(int(m) for m in row["minus"][0]))
         row["counts"][state] = row["counts"].get(state, 0) + 997
     else:
-        table = row["first"] if name == "homogeneity" else row["counts"]
+        if name == "homogeneity":
+            row["first"]["mutated"] = 997
+            return rows
+        table = row["counts"]
         if name == "expected_fraction" or name == "read_one":
             flipped = "".join("1" if c == "0" else "0" for c in row["expected"])
             table[flipped] = table.get(flipped, 0) + 997
