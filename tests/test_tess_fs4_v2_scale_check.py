@@ -43,7 +43,8 @@ class Fs4V2ScaleCheck(unittest.TestCase):
             check.evaluate([r for r in forced if r["ccd"] != "3"], flux)
 
     def test_the_retained_tables_give_the_draft_prediction_values(self) -> None:
-        # Values of the draft FS-4 v2 prediction, computed by separate code before this script, to its printed decimals.
+        # Values printed in the draft FS-4 v2 prediction, computed by separate code before this script, to their printed
+        # decimals (docs/archive/reviews/fs4-v2-scale-calibration/draft-prediction.md).
         result = check.evaluate(check.read(check.FORCED), {ccd: check.read(path) for ccd, path in check.FLUX.items()})
         draft = {
             "ccd4": {

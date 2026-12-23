@@ -8,7 +8,10 @@ On sector 19 CCD 3 and CCD 4, the FS-4 v2 predicted score (an injection-calibrat
 of an unrecovered known body) predicts the forced scores within the P-core margin of a single constant rescale of the v1
 prediction: v2's rms error is 1.018 times the constant rescale's on CCD 4 and 0.925 times on CCD 3, above the rule's 0.8.
 The P-core rule of the draft FS-4 v2 prediction reads "holds" on both CCDs, so the core term adds little and the v2 pass
-narrows to an injection-calibrated absolute scale. v1 stays the registered FS-4 prediction, and no v2 code lands.
+narrows to an injection-calibrated absolute scale. That reading describes sector 19 and tests nothing: the draft
+(`docs/archive/reviews/fs4-v2-scale-calibration/draft-prediction.md`, sha256 0e0e406801b1, 2026-12-21) set its
+thresholds with these sector-19 values beside it. The test is the fresh-sector run the draft specifies, which has not
+run. v1 stays the registered FS-4 prediction, and no v2 code lands.
 
 ## Mechanism
 
@@ -23,7 +26,7 @@ v2's pass.
 ## Computed values
 
 `"$PYTHON" docs/evidence/tess-tglc-star-model/fs4_v2_scale_check.py --check docs/evidence/tess-tglc-star-model/fs4-v2-scale-check.json`
-recomputes every value from the inputs below. The scored set holds bodies with no FS-1 verdict, v1 at 3.5 or more, a
+recomputes every value from the inputs below. The scored set holds bodies with no FS-1 verdict, v1 from 3.5 to 15, a
 Horizons offset of 10 px or less and a core response; the fit set holds bodies with v1 at 15 or less, without the anchors
 (2010 WD81) and 470443.
 

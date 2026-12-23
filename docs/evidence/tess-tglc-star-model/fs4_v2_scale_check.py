@@ -136,7 +136,7 @@ def evaluate(forced: list[dict[str, str]], flux: dict[str, list[dict[str, str]]]
             for r in forced
             if r["ccd"] == ccd
             and "FS-1" not in r["verdict"]
-            and float(r["predicted_score"]) >= 3.5
+            and 3.5 <= float(r["predicted_score"]) <= 15
             and float(r["horizons_offset_px"]) <= 10
         ]
         scored = [r for r in candidates if body_core(r) in resp]

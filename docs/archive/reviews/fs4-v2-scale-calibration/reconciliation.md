@@ -19,3 +19,15 @@ stay in the ignored `local/reviews/fs4-v2-scale-calibration/`.
 Validation at a90b3da39: `python3 -m pytest -q -p no:cacheprovider tests/test_tess_fs4_v2_scale_check.py`, 6 passed;
 `--self-test` and `--check` pass; ruff and mypy clean. Planted mutants: the rms half and the r half of the rule each
 replaced by a constant, the blank-peak count zeroed, and the factor cut moved to 2, each fail a test.
+
+## Last reviewer
+
+The Advisor read the reconciled head 98ba13a5b with every finding above.
+
+| Finding | Disposition |
+|---|---|
+| The P-core "holds" on sector 19 is post hoc: the draft set its thresholds with the sector-19 values beside it | survives; the record says the reading describes sector 19 and tests nothing, and names the unrun fresh-sector run as the test |
+| The record and the test cite a draft held outside the repository | survives; the draft is committed byte for byte beside this file as `draft-prediction.md` (sha256 0e0e406801b18cc45567d9a5c82027ed3571218c459eca7db944342878cb5e69) |
+| The draft's scored set caps v1 at 15 and the script does not | survives; the script applies the cap, and `--check` still matches the committed record, so no sector-19 body lies above it |
+| The digest check of the edited results file grepped the full digest only | refuted on rerun; `git grep f46a156a1f4c` finds no citation in gororoba-quantum or gororoba-open |
+| CI on 98ba13a5b unread | read: contracts, lint, spelling and types pass; the test shards start at `gh pr ready` |
