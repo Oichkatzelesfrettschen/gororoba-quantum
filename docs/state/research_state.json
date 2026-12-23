@@ -19608,6 +19608,54 @@
       "supersedes": [],
       "superseded_by": null,
       "related_claims": []
+    },
+    {
+      "id": "iqm-garnet-grover-plane-mirrored-101-inconclusive",
+      "statement": "On IQM Garnet (2026-11-23, 38 circuits, 547,800 of 608,000 shots kept) the preregistered primary reading of the mark-101 plane case is inconclusive: the departure from the geometric law toward a plane rotation is not evaluated because it depends on one mirror pair. The pooled marked fractions at depths 1 to 4 are 0.677, 0.755, 0.281 and 0.044.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One job, one device, one calibration set. The case holds no mark 011 arm. The pooled fractions are descriptive; the decision is the retained analysis.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/cases.json",
+          "sha256": "ccdff667ff4ee4ac4c55f6d22632a7b3661f4dde816874f6f3c64c90082b1763"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/submission.json",
+          "sha256": "9b55cdd7d4888c79e600e701aed89bace31d8f9c4f75d37f6554c2cf8aec695e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/results.json",
+          "sha256": "1ef6e11c942f5260dc4da9e2821587f9c6fc5836fe2b48ce3e6f3eaa9bbcba46"
+        },
+        {
+          "path": "results/iqm/grover_plane_mirrored_101_analysis.json",
+          "sha256": "048327a5f305f942370e5d425ed3fc5cb227854ca9e5303d4440fd2019ca1068"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/prediction.json",
+          "sha256": "b03eb032e44e2d2ba0488eeb3f581a279082c63d4cc3133f96b09598f8d7a3d2"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-grover-plane-mirrored-101"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
