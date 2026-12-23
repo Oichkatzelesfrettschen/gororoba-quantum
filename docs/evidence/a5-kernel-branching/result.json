@@ -28,6 +28,19 @@
    "8": 61896
   }
  },
+ "census_a7": {
+  "tally": {
+   "0": 9784,
+   "16": 2784,
+   "24": 320,
+   "32": 1056,
+   "48": 480,
+   "8": 192
+  },
+  "with_64": {
+   "0": 232
+  }
+ },
  "controls_square": {
   "coordinate": {
    "octonion_fourth_power": true,
@@ -49,6 +62,7 @@
  "mechanism": {
   "A5 2(e1+e10)+e9+e26": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 4,
@@ -56,6 +70,7 @@
   },
   "A5 e1+e10": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 8,
@@ -63,6 +78,7 @@
   },
   "A5 e1+e10+2(e20+e31)": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 8,
@@ -70,6 +86,7 @@
   },
   "A5 e1+e10+e3+e20": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 8,
@@ -77,6 +94,7 @@
   },
   "A5 e3+e20": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 12,
@@ -84,6 +102,7 @@
   },
   "A5 e3+e20+e12-e27": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 16,
@@ -91,6 +110,7 @@
   },
   "A5 e3+e20-e12+e27": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 16,
@@ -98,6 +118,7 @@
   },
   "A6 e1+e10": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 16,
@@ -105,6 +126,7 @@
   },
   "A6 e3+e20": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 24,
@@ -112,6 +134,7 @@
   },
   "A6 first of nullity 12: +1e1 +1e2 +1e17 +1e34": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 12,
@@ -119,6 +142,7 @@
   },
   "A6 first of nullity 16: +1e1 +1e2 +1e9 -1e10": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 16,
@@ -126,6 +150,7 @@
   },
   "A6 first of nullity 20: +1e1 +1e2 +1e35 +1e41": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 20,
@@ -133,6 +158,7 @@
   },
   "A6 first of nullity 24: +1e1 +1e2 +1e17 -1e18": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 24,
@@ -140,6 +166,7 @@
   },
   "A6 first of nullity 28: +1e1 +1e2 +1e33 -1e34": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 28,
@@ -147,6 +174,7 @@
   },
   "A6 first of nullity 32: +1e1 +1e10 +1e18 -1e25": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 32,
@@ -154,6 +182,7 @@
   },
   "A6 first of nullity 36: +1e1 +1e10 +1e34 -1e41": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 36,
@@ -161,6 +190,7 @@
   },
   "A6 first of nullity 40: +1e1 +1e18 +1e34 -1e49": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 40,
@@ -168,6 +198,7 @@
   },
   "A6 first of nullity 4: +1e1 +1e2 +1e25 +1e49": {
    "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 4,
@@ -175,6 +206,63 @@
   },
   "A6 first of nullity 8: +1e1 +1e2 +1e9 +1e18": {
    "anticommute": true,
+   "j_charpoly_power": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 8,
+   "square_identity": true
+  },
+  "A7 e1+e10": {
+   "anticommute": true,
+   "j_charpoly_power": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 32,
+   "square_identity": true
+  },
+  "A7 e3+e20": {
+   "anticommute": true,
+   "j_charpoly_power": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 48,
+   "square_identity": true
+  },
+  "A7 first of nullity 16: +1e1 +1e2 +1e9 +1e66": {
+   "anticommute": true,
+   "j_charpoly_power": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 16,
+   "square_identity": true
+  },
+  "A7 first of nullity 24: +1e1 +1e2 +1e17 +1e66": {
+   "anticommute": true,
+   "j_charpoly_power": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 24,
+   "square_identity": true
+  },
+  "A7 first of nullity 32: +1e1 +1e2 +1e11 +1e68": {
+   "anticommute": true,
+   "j_charpoly_power": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 32,
+   "square_identity": true
+  },
+  "A7 first of nullity 48: +1e1 +1e2 +1e19 +1e68": {
+   "anticommute": true,
+   "j_charpoly_power": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 48,
+   "square_identity": true
+  },
+  "A7 first of nullity 8: +1e1 +1e2 +1e25 +1e81": {
+   "anticommute": true,
+   "j_charpoly_power": true,
    "j_squared_minus_identity": true,
    "j_stable": true,
    "kernel": 8,
@@ -237,7 +325,7 @@
   "docs/evidence/a5-nullity-transitions/sign-census.json": "3170a23638278ca6f903f1de02d815df5d26072cc502e3f9577ed01c00edb83e",
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
-  "scripts/a5_kernel_branching.py": "5778bb901960b30ea2613ee300c855070b10089161edf13b9f08945a6f119983"
+  "scripts/a5_kernel_branching.py": "4622ded912b2cf9f741303347b4e36e13dc523fd506a7890c217081c267d05e3"
  },
  "spectra_a5_family": {
   "points": 3648,
@@ -249,6 +337,20 @@
    "w2 degree 2": 3648,
    "w2 square": 3648,
    "w2 squarefree": 3648
+  }
+ },
+ "spectra_a5_higher": {
+  "points": 1040,
+  "summary": {
+   "kernel 12": 1016,
+   "kernel 16": 24,
+   "squarefree for w1 or w2": 1040,
+   "w1 degree k/4": 1040,
+   "w1 square": 1040,
+   "w1 squarefree": 1040,
+   "w2 degree k/4": 1040,
+   "w2 square": 1040,
+   "w2 squarefree": 1040
   }
  },
  "spectra_a6": {
@@ -396,6 +498,99 @@
    }
   },
   "first of nullity 8: +1e1 +1e2 +1e9 +1e18": {
+   "kernel": 8,
+   "w1": {
+    "degree": 2,
+    "square": true,
+    "squarefree": true
+   },
+   "w2": {
+    "degree": 2,
+    "square": true,
+    "squarefree": true
+   }
+  }
+ },
+ "spectra_a7": {
+  "e1+e10": {
+   "kernel": 32,
+   "w1": {
+    "degree": 8,
+    "square": true,
+    "squarefree": true
+   },
+   "w2": {
+    "degree": 8,
+    "square": true,
+    "squarefree": true
+   }
+  },
+  "e3+e20": {
+   "kernel": 48,
+   "w1": {
+    "degree": 12,
+    "square": true,
+    "squarefree": true
+   },
+   "w2": {
+    "degree": 12,
+    "square": true,
+    "squarefree": true
+   }
+  },
+  "first of nullity 16: +1e1 +1e2 +1e9 +1e66": {
+   "kernel": 16,
+   "w1": {
+    "degree": 4,
+    "square": true,
+    "squarefree": true
+   },
+   "w2": {
+    "degree": 4,
+    "square": true,
+    "squarefree": true
+   }
+  },
+  "first of nullity 24: +1e1 +1e2 +1e17 +1e66": {
+   "kernel": 24,
+   "w1": {
+    "degree": 6,
+    "square": true,
+    "squarefree": true
+   },
+   "w2": {
+    "degree": 6,
+    "square": true,
+    "squarefree": true
+   }
+  },
+  "first of nullity 32: +1e1 +1e2 +1e11 +1e68": {
+   "kernel": 32,
+   "w1": {
+    "degree": 8,
+    "square": true,
+    "squarefree": true
+   },
+   "w2": {
+    "degree": 8,
+    "square": true,
+    "squarefree": true
+   }
+  },
+  "first of nullity 48: +1e1 +1e2 +1e19 +1e68": {
+   "kernel": 48,
+   "w1": {
+    "degree": 12,
+    "square": true,
+    "squarefree": true
+   },
+   "w2": {
+    "degree": 12,
+    "square": true,
+    "squarefree": true
+   }
+  },
+  "first of nullity 8: +1e1 +1e2 +1e25 +1e81": {
    "kernel": 8,
    "w1": {
     "degree": 2,
@@ -576,54 +771,94 @@
  },
  "width": {
   "10": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 20
+   "max_top_down": 20,
+   "unit_skew": true
   },
   "11": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 20
+   "max_top_down": 20,
+   "unit_skew": true
   },
   "2": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 4,
    "max_bottom_up_at_pair_boundaries": 3,
-   "max_top_down": 4
+   "max_top_down": 4,
+   "unit_skew": true
   },
   "3": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 8,
    "max_bottom_up_at_pair_boundaries": 5,
-   "max_top_down": 8
+   "max_top_down": 8,
+   "unit_skew": true
   },
   "4": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 16
+   "max_top_down": 16,
+   "unit_skew": true
   },
   "5": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 20
+   "max_top_down": 20,
+   "unit_skew": true
   },
   "6": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 20
+   "max_top_down": 20,
+   "unit_skew": true
   },
   "7": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 20
+   "max_top_down": 20,
+   "unit_skew": true
   },
   "8": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 20
+   "max_top_down": 20,
+   "unit_skew": true
   },
   "9": {
+   "conjugation_reverses": true,
+   "doubling_rule": true,
+   "doubling_unit_anticommutes": true,
    "max_bottom_up": 11,
    "max_bottom_up_at_pair_boundaries": 6,
-   "max_top_down": 20
+   "max_top_down": 20,
+   "unit_skew": true
   }
  },
  "width_mutant": {
