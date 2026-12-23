@@ -213,8 +213,8 @@ call per slice (Claude Haiku 5.5) that quoted each precise claim, ranked it from
 open question or a recorded fact. The screen returned 1,855 distinct candidates. All 324 tagged claims, the 27 untagged
 ones of the top rank and the 593 others that two keyword rules place in hypercomplex, nonassociative, Lie or exceptional
 algebra were examined against an exact check or a named source, with the outcomes below. The other 911 were not. In a
-random sample of 100 of them, 96 concerned other subjects (physics, analysis, number theory, shot statistics) and four a
-lattice point set or a 64D or 128D table built in the conversation. In a calibration on a conversation whose results were
+random sample of 100 of them, 94 concerned other subjects (physics, analysis, number theory, shot statistics) and six a
+lattice point set, a product on it or a 64D or 128D table built in the conversations. In a calibration on a conversation whose results were
 known the screen found three of four, so a missed claim stays possible.
 
 | Claims | Examined | Hold | Published | In part | Fail | Undecided | Vague |
@@ -223,7 +223,8 @@ known the screen found three of four, so a missed claim stays possible.
 | Lowest rank with a tag | 59 | 22 | 16 | 4 | 9 | 2 | 6 |
 | No tag, hypercomplex by keyword | 593 | 191 | 55 | 37 | 246 | 21 | 43 |
 
-A claim that the screen objected to is judged as the conversation states it. The third row settles one conjecture recorded
+In the third row most claims that the screen objected to are judged as the conversation states them, and some as the
+screen restates them, so its split between hold and fail depends on that choice. That row settles one conjecture recorded
 here, the dimension of the span below; its other survivors are elementary or already recorded.
 
 Written before the checks of the first row ran: 45 to 70 percent hold or are published (measured 63), 15 to 35 percent
@@ -396,23 +397,46 @@ top bit of m is 2^t with t >= 3 and m is not a power of two, and r_m = 0 otherwi
 
 **Doubling.** Write e_i e_j = s(i, j) e_(i xor j) and let G be the dimension of A_t. In the double,
 s(a, G+b) = s(b, a) for all a, b < G, and for b nonzero s(G+a, b) = -s(a, b) and s(G+a, G+b) = s(b, a), while s(G+a, 0) = 1 and
-s(G+a, G) = -1. Distinct imaginary units anticommute and any two generate a quaternion algebra. With these rules:
+s(G+a, G) = -1. Distinct imaginary units anticommute, so s(b, a) = -s(a, b) for distinct nonzero a, b, and any two generate a
+quaternion algebra Q. In the double Q + Q e_G is an octonion algebra O. For imaginary units x, y, z of O with x and y distinct,
+O is alternative, so (F) x(yz) + y(xz) = 0.
 
-1. For i, j < G the matrix S_ij of the double repeats its row of coefficients on both halves, S_(G+i, G+j) has the same row, and
-   S_(G, G+m) = 0. So r_m does not change under later doublings.
-2. S_(i, G+i) = 0, hence r_m = 0 for m = 2^t. For m = G + u with 0 < u < G and i xor j = u, S_(i, G+j) has at e_k, k < G, the
-   coefficient of the commutator L_i L_j - L_j L_i of A_t, except that it is 0 at k = 0, i, j, u. On the upper half the
-   coefficients are the negatives. S_(j, G+i) = -S_(i, G+j) and S_(u, G) = 0. So r_m is at most the number G/2 - 1 of unordered pairs.
+1. For i, j, k < G the rules give S_ij the same coefficient at e_k and e_(G+k), and S_(G+i, G+j) the same one again, each
+   time by two sign changes, when k is not 0, i, j or i xor j; at these k, and for S_(G, G+m) at every k, the units lie in one O and the
+   coefficient is 0 by (F). So r_m does not change under later doublings.
+2. S_(i, G+i) = 0 and S_(u, G) = 0 by (F), hence r_m = 0 for m = 2^t. For m = G + u with 0 < u < G and i xor j = u, S_(i, G+j) has at
+   e_k the coefficient s(j, k) s(i, j xor k) - s(i, k) s(j, i xor k) of the commutator [L_i, L_j] of A_t, and at e_(G+k) its negative,
+   except that both are 0 at k = 0, i, j, u by (F). S_(j, G+i) = -S_(i, G+j). So r_m is at most the number G/2 - 1 of unordered
+   pairs.
 3. For G <= 4 every such coefficient is 0, since k = 0, i, j, u are all the indices there are. For G >= 8 the rows are
-   independent. Orient each pair by e_i e_j = e_u and let M hold half the commutator coefficient of the pair (i, j) at the first
-   unit of each pair; the diagonal of M is 1, and the rows of step 2 at the same units form 2 (M - 1). Put G = 2H and
-   g = H/2 - 1 >= 1. In a suitable order of the pairs, with 1 also for the all-ones column of length g,
+   independent, as follows.
 
-   - for u < H and for H < u < 2H, M = [[B, -B, -1], [-B, B, -1], [-1^T, -1^T, 1]] with an integer matrix B: the matrix M of the
-     class u in A_(t-1) in the first case, and 1 + K in the second, where K has zero diagonal and holds half the coefficients of
-     S_ij in A_(t-1) for i xor j = u - H;
-   - for u = H, M = 2 - J with J the all-ones matrix of size H - 1.
+**The matrix of a class.** Orient each pair by e_i e_j = e_u, call i its first unit, and let M hold half the coefficient of
+[L_i, L_j] at the first unit of each pair. The rows of step 2 at the same units form 2 (M - 1), once the diagonal of M is 1:
 
-   In the last case M - 1 = 1 - J has determinant 2 - H, nonzero for H >= 4. In the others M - 1 maps (x, -x, 0) to (y, -y, 0) with
-   y = (2B - 1) x, and the determinant of 2B - 1 is odd. It maps (x, x, z) to (-x - z 1, -x - z 1, -2 1^T x), which vanishes only for
-   x = -z 1 and 2 g z = 0. The two subspaces span everything, so M - 1 is invertible and r_m = G/2 - 1 = 2^(t-1) - 1.
+- (O) Let (x, y) and (z, z') be oriented pairs of the class. If z = x then x(yx) = y and y(xx) = -y, so the entry is 1. If the
+  pairs differ and x, y, z lie in one O, then x(yz) = -(xy)z = -(zz')z = -z' and y(xz) = z' by (F), so the entry is -1.
+- (C) L_i and L_j are skew, so [L_i, L_j] is skew and L_i L_j + L_j L_i symmetric. For z z' = e_u the coefficient of the first at z' is
+  minus the one at z, and that of the second is the same at both.
+
+Put G = 2H and g = H/2 - 1 >= 1, and write c and a for half the coefficients of [L_i, L_j] and of L_i L_j + L_j L_i in A_(t-1), the
+algebra of dimension H, on its oriented pairs (i, j) and (k, l).
+
+- u < H. The oriented pairs are the g pairs (i, j), the g pairs (H+j, H+i) and (H, H+u). When k is not one of 0, i, j, u, the
+  doubling rules give [L_i, L_j] and [L_(H+i), L_(H+j)] the coefficient 2c(k) at e_k and 2c(l) at e_(H+l), and c(l) = -c(k) by (C). So
+  the blocks are B, -B, -B, B with B the matrix M of the class u of A_(t-1). A pair against its own copy, and each other entry in the
+  row or column of (H, H+u), lies in one O, so (O) gives -1 there, which is also -B on the diagonal.
+- u = H. The pairs are (H+i, i) with 0 < i < H. Two of them lie in Q + Q e_H, so M = 2 - J by (O), with J the all-ones matrix of
+  size H - 1.
+- u = H + v with 0 < v < H. For the oriented pairs (i, j) of the class v of A_(t-1) the oriented pairs are (H+j, i), (j, H+i) and
+  (v, H). When k is not one of 0, i, j, v, the doubling rules give [L_(H+j), L_i] the coefficient 2a(l) at e_(H+l) and -2a(l) at e_l,
+  and [L_j, L_(H+i)] the negatives; a(l) = a(k) by (C). So the blocks are B, -B, -B, B with B = 1 + K, where K has zero diagonal and
+  the entries a(k). The remaining entries are -1 by (O), as before.
+
+So for u = H one has M = 2 - J, and otherwise M = [[B, -B, -1], [-B, B, -1], [-1^T, -1^T, 1]] with an integer matrix B, where 1 also
+stands for the all-ones column of length g.
+
+**Independence.** For u = H, M - 1 = 1 - J has determinant 2 - H, nonzero for H >= 4. Otherwise M - 1 maps (x, -x, 0) to (y, -y, 0)
+with y = (2B - 1) x, and the determinant of 2B - 1 is odd. It maps (x, x, z) to (-x - z 1, -x - z 1, -2 1^T x), which vanishes only
+for x = -z 1 and 2 g z = 0. The two subspaces have dimensions g and g + 1 and meet in 0, so M - 1 is invertible and
+r_m = G/2 - 1 = 2^(t-1) - 1. [T]
