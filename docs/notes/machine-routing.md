@@ -17,12 +17,14 @@ reason a cheaper substrate fails.
 |---|---|---|---|---|
 | exact rank, nullity, ideal distribution, unitarity | local exact code, Aer or Perceval SLOS | the answer is exact classically, so a QPU adds no algebraic truth | none; [local compute](../runbooks/compute-flags.md) | simulation of 14 qubits or fewer runs on Kaggle |
 | noise simulation of 14 qubits or fewer | Kaggle kernel through `scripts/kaggle_run.py` | free session inside the standing approval | [Kaggle notes](kaggle/README.md) | routing rule, first sentence |
-| 15-qubit simulation against hardware | the owner's choice among Aer on the build host, Kaggle T4 x2 and Tuna-17 | the case names the substrate and why it answers | [qpu-submission](ibm_quantum/qpu-submission.md) | 15 qubits wait for the written case |
+| 15-qubit simulation against hardware | the owner's choice among Aer on the build host, Kaggle T4 x2 and IQM `garnet` | the case names the substrate and why it answers | [qpu-submission](ibm_quantum/qpu-submission.md) | 15 qubits wait for the written case |
 | 16 qubits or more, or a question about the device itself on IBM | `ibm_fez`, `ibm_kingston` or `ibm_marrakesh` | only Heron r2 reaches the width or the device property; the case states why Aer cannot answer | [QPU time](ibm_quantum/qpu-submission.md), [platform](ibm_heron_platform.md) | IBM serves 16 or more qubits |
-| zero-credit hardware replication, raw per-shot order, small shallow circuits | `tuna_17` through Quantum Inspire, QX twin first | free hardware with raw data; the scarce resource is the batch queue | [Tuna-17](quantum_inspire/tuna-17.md) | 15-qubit choice of Tuna-17 |
 | photonic linear optics, mesh, heater, detector and Hong-Ou-Mandel physics | `qpu:belenos`, local SLOS first | the only photonic substrate; one job packs the settings | [Quandela](quandela/README.md), [credit optimization](../runbooks/quandela-credit-optimization.md) | approval of a written case for every provider job |
-| gate-model circuit on a second vendor's chip | IQM `garnet` or `emerald` through Resonance | an independent superconducting device with a pinned calibration set | [IQM notes](iqm/README.md) | approval of a written case for every provider job |
+| gate-model circuit on a second vendor's chip, or a hardware circuit below 16 qubits | IQM `garnet` or `emerald` through Resonance | an independent superconducting device with a pinned calibration set | [IQM notes](iqm/README.md) | approval of a written case for every provider job |
 | cross-device replication of a Heron result | the other Heron r2 device | separates a device effect from an algebra effect | [QPU time](ibm_quantum/qpu-submission.md) | IBM serves 16 or more qubits, or the device itself |
+
+Transmon hardware jobs run on IBM or IQM only (owner, 2026-12-22). Quantum Inspire hardware and every other transmon provider take no
+new job. The Quantum Inspire contract block, gates and reader below stay for its retained runs.
 
 The per-device capability notes (timing, qubit health, per-job seconds and credits) are `docs/notes/ibm_quantum/machine-capabilities.md`
 on branch `machine-capabilities`, `docs/notes/quandela/belenos-capabilities.md` on branch `quandela-belenos-capabilities` and

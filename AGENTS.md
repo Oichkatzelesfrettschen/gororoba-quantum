@@ -163,7 +163,7 @@ registered repository artifact (`docs/notes/ibm_quantum/`,
 - Routing. A simulation of 14 qubits or fewer runs on Kaggle kernels through
   `scripts/kaggle_run.py` ([docs/notes/kaggle/README.md](docs/notes/kaggle/README.md)),
   each notebook session with a written case (see Hardware services). A 15-qubit run waits for the user's approval of a written case
-  naming its substrate (a Kaggle T4 x2 or Tuna-17 through Quantum Inspire) and why that one answers the
+  naming its substrate (a Kaggle T4 x2 or IQM Garnet) and why that one answers the
   question. IBM hardware serves 16 or more qubits, or a smaller run whose
   question concerns the device itself; its case states why Aer cannot answer
   it.
@@ -195,8 +195,9 @@ registered repository artifact (`docs/notes/ibm_quantum/`,
   approval of a written case:
   what it measures, why a simulation cannot answer it, the backend, shots,
   expected seconds and expected credits. The free ANU and Outshift QRNG draws
-  need none, per the QRNG guide above; a local noise simulation needs none. A
-  Quantum Inspire hardware batch also keeps its pause and queue limits, and
+  need none, per the QRNG guide above; a local noise simulation needs none.
+  Transmon hardware jobs run on IBM or IQM only (owner, 2026-12-22); Quantum
+  Inspire hardware takes no new job, and its retained runs stay evidence.
   Open Quantum Public Compute makes every uploaded circuit and result public
   and non-confidential (the upload in `prepare_job` is itself the
   publication), so unpublished methods stay off it.

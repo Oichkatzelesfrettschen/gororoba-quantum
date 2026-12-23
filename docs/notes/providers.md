@@ -1,6 +1,6 @@
 # Provider environments and MCP servers
 
-Start here: interpreters and their rules are in the [Defaults of PYTHON.md](../PYTHON.md#defaults); the machine skill is `program-quantum-hardware`, with the procedures `ibm-heron`, `iqm-garnet`, `quandela-belenos` and `quantum-inspire-tuna17`; the capability notes are `docs/notes/ibm_quantum/machine-capabilities.md` and `docs/notes/quandela/belenos-capabilities.md`, and the routing table is `docs/notes/machine-routing.md`, each landing through its own pull request.
+Start here: interpreters and their rules are in the [Defaults of PYTHON.md](../PYTHON.md#defaults); the machine skill is `program-quantum-hardware`, with the procedures `ibm-heron`, `iqm-garnet` and `quandela-belenos`; the capability notes are `docs/notes/ibm_quantum/machine-capabilities.md` and `docs/notes/quandela/belenos-capabilities.md`, and the routing table is `docs/notes/machine-routing.md`, each landing through its own pull request.
 
 Each provider guide holds the backend table, API behavior, gates and run
 procedure; the live provider pages stay the authority because they change.
@@ -10,7 +10,7 @@ Tokens, keys, key-file locations, MCP registrations, account state and access
 limits are recorded in the private gororoba-infrastructure repository, never
 in this one.
 
-- Quantum Inspire: [quantum_inspire/README.md](quantum_inspire/README.md);
+- Quantum Inspire (retained runs only; its hardware takes no new job): [quantum_inspire/README.md](quantum_inspire/README.md);
   interpreter `QI_PYTHON` (Python 3.13 venv `QI_ENV`); MCP `quantum-inspire`.
 - Open Quantum: [open_quantum/README.md](open_quantum/README.md);
   interpreter `OQ_PYTHON` (venv `OQ_ENV`); MCP `openquantum`; key file named by
