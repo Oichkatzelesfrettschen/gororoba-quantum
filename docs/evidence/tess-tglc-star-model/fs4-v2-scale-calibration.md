@@ -15,8 +15,9 @@ v1 predicts 13.72 x 10^(-0.4 (V - 21.271)). v2 replaces the coefficient with the
 core: the mean of peak_score / factor over that core's flux injections at factor 1 or more, at least two per core, in units
 of 0.91 e/s. If the forced-score shortfall came from where a body sits on the detector, the per-core response would follow
 it. The observed shortfall is instead a common factor: the CCD 4 population slope of forced_exact on
-10^(-0.4 (V - 21.271)) is 5.323, which is 0.388 of 13.72, and v2's own pass comes from its absolute scale (the pooled response
-times 0.91/1.43 sits within 1.1 percent of 5.32 in the replay below).
+10^(-0.4 (V - 21.271)) is 5.323 over its nine fit bodies, which is 0.388 of 13.72. v2's slope sits near 1 on both CCDs
+(1.085 and 1.184) while the core response barely follows the shortfall (r 0.249 and 0.051), so the absolute scale carries
+v2's pass.
 
 ## Computed values
 
@@ -35,6 +36,9 @@ Horizons offset of 10 px or less and a core response; the fit set holds bodies w
 | fit bodies | 9 | 14 |
 | Pearson r, forced_exact / F(V) against core response | 0.249 | 0.051 |
 | P-core | holds | holds |
+| copies at factor 1 or more with a blank peak | 9 | 0 |
+| cores left with fewer than two finite copies | 1 | 0 |
+| scored or fit bodies without a core response | 0 | 0 |
 
 P-core holds on a CCD when v2's rms error exceeds 0.8 times the constant rescale's and r is below 0.5; both hold on both
 CCDs. The v1 deep ratios on CCD 4 are 0.346, 0.351 and 0.429, inside v1's registered 0.25 to 0.85 range
@@ -60,7 +64,7 @@ unread sector) and the forced copies of known flux on each deep body's own track
 
 ## Limits
 
-- Nine and fourteen fit bodies and four and five scored bodies bound every number above; the CCD 3 median of six ratios
-  has a bootstrap 5 to 95 percent range of 0.24 to 2.14 in the exploratory replay.
+- Nine and fourteen fit bodies and five and four scored bodies bound every number above; a median of four or five ratios
+  moves with one body.
 - The 0.91 e/s unit rests on (2010 WD81), a detected body.
 - The unit noise of a forced score (1/sqrt(sum p^2)) is a hypothesis.

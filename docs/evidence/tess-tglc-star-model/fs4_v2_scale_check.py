@@ -48,14 +48,25 @@ def core_of(row: dict[str, str]) -> tuple[int, int]:
     return ((int(float(row["column"])) - 45) // 256, (int(float(row["row"])) - 1) // 256)
 
 
-def responses(rows: list[dict[str, str]], factor: str, unit: float) -> dict[tuple[int, int], float]:
+def responses(
+    rows: list[dict[str, str]], factor: str, unit: float
+) -> tuple[dict[tuple[int, int], float], dict[str, int]]:
+    """Per-core response, with the count of copies at factor 1 or more whose peak is blank or not finite and of cores
+    left with fewer than two finite copies; a blank peak is an unrecovered copy, which the response rule leaves out."""
     per_core: dict[tuple[int, int], list[float]] = {}
+    blank = 0
     for row in rows:
         f = float(row[factor])
+        if f < 1:
+            continue
+        per_core.setdefault(core_of(row), [])
         peak = row["peak_score"]
-        if f >= 1 and peak not in ("", "-", "nan") and math.isfinite(float(peak)):
-            per_core.setdefault(core_of(row), []).append(float(peak) / f)
-    return {c: unit * sum(v) / len(v) for c, v in per_core.items() if len(v) >= 2}
+        if peak in ("", "-", "nan") or not math.isfinite(float(peak)):
+            blank += 1
+            continue
+        per_core[core_of(row)].append(float(peak) / f)
+    kept = {c: unit * sum(v) / len(v) for c, v in per_core.items() if len(v) >= 2}
+    return kept, {"blank_peaks": blank, "cores_under_two_copies": len(per_core) - len(kept)}
 
 
 def body_core(row: dict[str, str]) -> tuple[int, int]:
@@ -63,15 +74,24 @@ def body_core(row: dict[str, str]) -> tuple[int, int]:
     return (int(a), int(b))
 
 
+def require(values: list[float], what: str) -> None:
+    if not values:
+        raise ValueError(f"{what} is empty")
+
+
 def slope(x: list[float], y: list[float]) -> float:
+    require(x, "a slope's sample")
     return sum(a * b for a, b in zip(x, y, strict=True)) / sum(a * a for a in x)
 
 
 def rms(errors: list[float]) -> float:
+    require(errors, "an rms sample")
     return math.sqrt(sum(e * e for e in errors) / len(errors))
 
 
 def pearson(x: list[float], y: list[float]) -> float:
+    if len(x) < 3:
+        raise ValueError(f"a Pearson r over {len(x)} bodies")
     mx, my = sum(x) / len(x), sum(y) / len(y)
     sxy = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True))
     sxx = sum((a - mx) ** 2 for a in x)
@@ -85,50 +105,66 @@ def median(values: list[float]) -> float:
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
+def reading(scale_only: bool, weak: bool) -> str:
+    if scale_only and weak:
+        return "holds"
+    if not scale_only and not weak:
+        return "against"
+    return "mixed"
+
+
 def fit_set(forced: list[dict[str, str]], ccd: str) -> list[dict[str, str]]:
     return [r for r in forced if r["ccd"] == ccd and ANCHOR[ccd] not in r["name"] and float(r["predicted_score"]) <= 15]
 
 
 def evaluate(forced: list[dict[str, str]], flux: dict[str, list[dict[str, str]]]) -> dict[str, object]:
+    """Every body a filter drops for a missing core response, and every copy or core the response rule leaves out, is
+    counted in the result; an empty sample raises ValueError."""
     fit4 = fit_set(forced, "4")
     population = slope([magnitude_factor(float(r["V"])) for r in fit4], [float(r["forced_exact"]) for r in fit4])
-    c = round(population / V1_COEFFICIENT, 6)
-    out: dict[str, object] = {"population_slope_ccd4": round(population, 6), "constant_rescale": c}
+    c = population / V1_COEFFICIENT
+    out: dict[str, object] = {
+        "population_bodies_ccd4": len(fit4),
+        "population_slope_ccd4": round(population, 6),
+        "constant_rescale": round(c, 6),
+    }
     readings: list[str] = []
     for ccd in ("4", "3"):
-        resp = responses(flux[ccd], FACTOR[ccd], UNIT[ccd])
-        scored = [
+        resp, skipped = responses(flux[ccd], FACTOR[ccd], UNIT[ccd])
+        candidates = [
             r
             for r in forced
             if r["ccd"] == ccd
             and "FS-1" not in r["verdict"]
             and float(r["predicted_score"]) >= 3.5
             and float(r["horizons_offset_px"]) <= 10
-            and body_core(r) in resp
         ]
+        scored = [r for r in candidates if body_core(r) in resp]
         p = [resp[body_core(r)] * magnitude_factor(float(r["V"])) for r in scored]
         y = [float(r["forced_exact"]) for r in scored]
         v1 = [float(r["predicted_score"]) for r in scored]
         rms_v2 = rms([a - b for a, b in zip(y, p, strict=True)])
         rms_c = rms([a - c * b for a, b in zip(y, v1, strict=True)])
-        fit = [r for r in fit_set(forced, ccd) if body_core(r) in resp]
+        fit_all = fit_set(forced, ccd)
+        fit = [r for r in fit_all if body_core(r) in resp]
         r_core = pearson(
             [float(r["forced_exact"]) / magnitude_factor(float(r["V"])) for r in fit], [resp[body_core(r)] for r in fit]
         )
-        scale_only = rms_v2 > RMS_FRACTION * rms_c
-        weak = r_core < R_LIMIT
-        reading = "holds" if scale_only and weak else "against" if not (scale_only or weak) else "mixed"
-        readings.append(reading)
+        verdict = reading(rms_v2 > RMS_FRACTION * rms_c, r_core < R_LIMIT)
+        readings.append(verdict)
         out["ccd" + ccd] = {
             "scored": len(p),
+            "scored_without_core_response": len(candidates) - len(scored),
             "v2_slope": round(slope(p, y), 6),
             "v2_slope_se": round(1 / math.sqrt(sum(a * a for a in p)), 6),
             "v2_median_ratio": round(median([a / b for a, b in zip(y, p, strict=True)]), 6),
             "rms_v2": round(rms_v2, 6),
             "rms_constant": round(rms_c, 6),
             "fit": len(fit),
+            "fit_without_core_response": len(fit_all) - len(fit),
             "pearson_r_core": round(r_core, 6),
-            "p_core": reading,
+            "p_core": verdict,
+            **skipped,
         }
     deep = [r for r in forced if r["ccd"] == "4" and any(d in r["name"] for d in DEEP)]
     ratios = sorted(float(r["exact_over_predicted"]) for r in deep)
