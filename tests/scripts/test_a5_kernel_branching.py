@@ -42,6 +42,7 @@ def test_validate_rejects_mutated_records() -> None:
         ("census_a7", "with_64", "0"),
         ("census_a7", "tally", "8"),
         ("census_a7_wide", "tally", "28"),
+        ("spectra_a5_higher", "summary", "kernel 12"),
     ]
     for outer, inner, key in mutations:
         mutant = copy.deepcopy(retained)

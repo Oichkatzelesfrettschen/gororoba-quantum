@@ -7,7 +7,8 @@ states K1 to K8 and entered git in a commit of its own (7cb8f5403) before the pr
 committed before its test (762b44aef, 20be020fc), K9, the mechanism of statement 4, committed before its test
 (eceebdf28), and K10 to K13, which replay that mechanism at every level checked and test squarefreeness for generic w,
 committed before their run (3b2e5fa76), and K14, which reads that mechanism in an A_7 box with nullity 4 mod 8,
-committed before its run (a4d7dbc3b). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
+committed before its run (a4d7dbc3b), and K15, which shifts the e_h coefficient of w, committed before its run
+(fd293a983). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
 python-flint, and counts of distinct rows of 0-1 sign tables. No random draw enters.
 
 ## Why the record exists
@@ -26,8 +27,9 @@ leaves that bound; whether a quantum filter then wins is not decided here. This 
 census the branching question reads, and it records the spectral law that the census exposed, with its mechanism.
 
 **Evidence class.** Exact for every computed statement below, on the inputs the loops name. The quantum estimator is
-proposed; no circuit is compiled or run. The bounds of statements 1 and 3 and the law of statement 4 for every w are
-written arguments; the record checks their consequences at the listed levels and points.
+proposed; no circuit is compiled or run. The bounds of statements 1 and 3, the step from published theorems to the law
+of statement 9 and the polynomiality and root arguments of statement 11 are written arguments; the record checks their
+consequences at the listed levels and points.
 
 ## Conventions
 
@@ -104,7 +106,9 @@ coordinates vanish.
    The gororoba-math files are cited at commit ac1345cd6, on which rocq.yml passed, with sha256
    13897d47cd3ec1fcec2703c35ec6bc9206fa4ce7dcddc6d363110374acfc0687 (KernelParity.v),
    c3a115f28fbd7addc28d1204a6361a6c14b63a89d16e3891d5585d396df4a989 (CDTowerZeroDivisors.v) and
-   b7666f1a49de9adabbb012d554134f8986beb361c4150f3fee2e7f260d1335fc (LeftMulMatrix.lean).
+   b7666f1a49de9adabbb012d554134f8986beb361c4150f3fee2e7f260d1335fc (LeftMulMatrix.lean); `ci/gororoba_math.pin` names
+   that commit, and claim `a5-compression-spectral-law` of [research_state.json](../../state/research_state.json) pins
+   KernelParity.v, which `gororoba_quantum/math_sources.py` verifies.
    For a zero divisor y, (ii) and (i) make ker L_y J-stable. J is orthogonal, so it commutes with the orthogonal
    projector onto ker L_y, and J_K C_u + C_u J_K is the compression of J L_(e_u) + L_(e_u) J, which vanishes for every
    imaginary unit u != h, while J_K^2 = -I. Write a pure w as w' + w_h e_h. Then C_w = C_(w') + w_h J_K and
@@ -114,15 +118,17 @@ coordinates vanish.
    -(alpha^2 + w_h^2) there, has eigenvalues +- i (alpha^2 + w_h^2)^(1/2) of even multiplicity. On ker C_(w'), whose
    dimension is then congruent to k modulo 4 and so divisible by 4 by (iii), C_w = w_h J_K has eigenvalues +- i w_h,
    each with half that dimension. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
-   compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** Theorems (i) to (iv) are published and
-   kernel-checked; the step from them to the law is a written argument.
+   compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** The same argument covers y = 0, where
+   ker L_y = A_n, k = 2^n and the law holds for L_w itself. Theorems (i) to (iv) are published and kernel-checked; the
+   step from them to the law is a written argument.
    The record replays the theorems under its own implementation. K10: at n = 2 to 11 the table of `cd_sign` equals the
    table built from the doubling rule alone, S_n = [[S, S^T], [S G, -S^T G]] with G = diag(1, -1, ..., -1), and on it
    every L_(e_u), u != 0, is skew, conjugation reverses every product of units, and J anticommutes with every L_(e_u),
    u not in {0, h}. These are statements about basis units, so at each checked level they are (i) and (iv) themselves.
    K9 and K11: J-stability, (a) J_K^2 = -I, (b) J_K C_u + C_u J_K = 0 for every u != h, (c) C_w^2 = C_(w')^2 - w_h^2 I
-   for w1 and w2, and the characteristic polynomial (x^2 + 1)^(k/2) of J_K (K13) hold at the seven named A_5 points,
-   the twelve A_6 points of statement 4 and the seven A_7 points of statement 10; (d) the 30-unit anticommutant of
+   for w1 and w2, and the characteristic polynomial (x^2 + 1)^(k/2) of J_K (K13, which (a) forces, since x^2 + 1 is
+   irreducible over Q) hold at the seven named A_5 points, the twelve A_6 points of statement 4 and the fifteen A_7
+   points of statement 10; (d) the 30-unit anticommutant of
    statement 6. The first-point A_6 cases were read after their prediction, without one.
 10. **A fresh level (K11).** In A_7 (h = 64), over the 14,848 points e_1 +- e_2 +- e_b +- e_c with 2 < b < 32 and
    64 <= c < 128, the 232 points with c = 64 have nullity 0, as (ii) requires, and the others have nullity 0, 8, 16, 24,
@@ -136,15 +142,22 @@ coordinates vanish.
    400, 448, 144, 192, 176, 240 and 288 points. At the first point of each nonzero nullity, among them +e1 +e2 +e33
    +e66 at nullity 28, every check of statement 9 holds and the characteristic polynomial is s(x^2)^2 for w1 and w2,
    with s squarefree, again read without a prediction.
-11. **Squarefree for generic w, not for every w (K12, K13).** The characteristic polynomial is q(x^2) with q = s^2 monic,
+11. **Squarefree for generic w, not for every w (K12, K13, K15).** The characteristic polynomial is q(x^2) with q = s^2 monic,
    and the coefficients of the monic square root of a monic polynomial are polynomials in its coefficients, so the
    coefficients of s, and the discriminant D_y(w) of s, are polynomials in the coordinates of w. One w with s
    squarefree therefore makes s squarefree for every w off the proper algebraic hypersurface D_y = 0. At every
    four-term point of A_5 with nonzero nullity such a w exists: s has degree 1 at nullity 4, and s is squarefree for w1
    and for w2 at all 3,648 nullity-8 points (statement 4) and at all 1,016 nullity-12 and 24 nullity-16 points (K12).
-   The hypersurface is not empty: at w = e_h the compression is J_K, whose characteristic polynomial is
-   (x^2 + 1)^(k/2) at every point of statement 9 (K13), so s = (t + 1)^(k/4) has a repeated root whenever k >= 8.
-   Squarefreeness holds for generic w and fails for some w at every zero divisor of nullity at least 8.
+   The hypersurface is not empty: at w = e_h the compression is J_K, and J_K^2 = -I forces the characteristic
+   polynomial (x^2 + 1)^(k/2), which K13 replays as one line of evidence with K9 (a), so s = (t + 1)^(k/4) has a
+   repeated root whenever k >= 8. The argument of statement 9 also places the hypersurface. The roots of s are
+   -(alpha_j^2 + w_h^2), one for each eigenvalue -alpha_j^2 of C_(w')^2, with multiplicity a quarter of its eigenspace
+   dimension, so a change of w_h moves every root by the same amount and D_y depends on w' alone: s is squarefree
+   exactly when every eigenspace of C_(w')^2, its kernel included when nonzero, has dimension 4. K15 replays the
+   shift: at the seven named A_5 points and at +e1 +e2 +e33 +e66 of A_7, for w1 and w2 and the e_h coefficient t in
+   {0, 1, 7, w_h}, s_t(u) = s_0(u + t^2) over Q, and the squarefree flag is the same for every t; the same check on
+   e_15 in place of e_16 fails at e_1 + e_10 (self-test). Squarefreeness holds for generic w and fails for some w at
+   every zero divisor of nullity at least 8.
 
 ## Deviations from the predictions
 
@@ -158,8 +171,9 @@ coordinates vanish.
 - The first version of statement 6 inferred that no common anticommuting operator explains the doubling. The review
   (record [a5-kernel-branching](../../archive/reviews/a5-kernel-branching/README.md)) found J_K among the 31 units,
   and K9 confirmed the mechanism; statements 6 and 9 replace that inference.
-- K10 to K14 held as written. K14 was written after an exploratory tally of its box, whose counts it quotes as no test
-  of itself ([predictions-revision.md](predictions-revision.md), fifth revision).
+- K10 to K15 held as written. K14 was written after an exploratory tally of its box, whose counts it quotes as no test
+  of itself, and K15 after a reviewer's derivation and before any run ([predictions-revision.md](predictions-revision.md),
+  fifth and sixth revisions). Both came from the review of this extension.
 
 ## What the record does not show
 
@@ -167,6 +181,8 @@ coordinates vanish.
   points of statements 4 and 10; whether D_y vanishes identically at some other zero divisor is open.
 - Why every nullity of the box of statement 10 with 2 < b < 32 is divisible by 8 is open; the box with 32 < b < 41
   reaches 28.
+- `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v and LeftMulMatrix.lean are
+  cited by path, sha256 and commit alone.
 - The step from theorems (i) to (iv) to the law of statement 9 is a written argument; a kernel-checked form would
   extend `KernelParity.v` in gororoba-math.
 - The widths of statement 1 are read to n = 11 and the bond dimensions of the named points to n = 9; only the bounds

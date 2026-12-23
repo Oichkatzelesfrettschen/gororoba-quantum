@@ -9,7 +9,7 @@ which neither a common anticommuting operator nor the commutant explains (K6); t
 give the counts of K7 and K8. predictions-revision.md adds K9, the doubling-unit mechanism, and K10 to K13: the
 doubling rule and the basis identities at levels 2 to 11, the mechanism in A_7, squarefreeness at every nullity-12 and
 nullity-16 point of A_5 and the doubling-unit compression (x^2 + 1)^(k/2); K14 reads the mechanism in a second A_7
-box, where nullity 28 occurs.
+box, where nullity 28 occurs; K15 shifts the e_h coefficient of w and reads the roots of s move together.
 
 Arithmetic. Python integers and python-flint fmpz_mat, fmpq_mat and fmpq_poly: every rank, kernel, characteristic
 polynomial and factorization is exact. The layered widths count distinct rows of uint8 sign tables with numpy, an exact
@@ -72,6 +72,25 @@ A7_TALLY = {0: 9784, 8: 192, 16: 2784, 24: 320, 32: 1056, 48: 480}
 A7_WIDE_B = tuple(range(33, 41))
 """The A_7 box of K14: e_1 +- e_2 +- e_b +- e_c with b in A7_WIDE_B and 64 <= c < 128; it reaches nullity 28."""
 A7_WIDE_TALLY = {0: 1696, 8: 448, 16: 400, 24: 448, 28: 144, 32: 192, 40: 176, 48: 240, 56: 288}
+A7_FIRST = {
+    8: "+1e1 +1e2 +1e25 +1e81",
+    16: "+1e1 +1e2 +1e9 +1e66",
+    24: "+1e1 +1e2 +1e17 +1e66",
+    32: "+1e1 +1e2 +1e11 +1e68",
+    48: "+1e1 +1e2 +1e19 +1e68",
+}
+A7_WIDE_FIRST = {
+    8: "+1e1 +1e2 +1e35 +1e83",
+    16: "+1e1 +1e2 +1e33 +1e73",
+    24: "+1e1 +1e2 +1e33 +1e81",
+    28: "+1e1 +1e2 +1e33 +1e66",
+    32: "+1e1 +1e2 +1e35 +1e81",
+    40: "+1e1 +1e2 +1e35 +1e73",
+    48: "+1e1 +1e2 +1e35 +1e116",
+    56: "+1e1 +1e2 +1e35 +1e68",
+}
+W_H_SHIFTS = (0, 1, 7)
+"""The e_h coefficients of K15 besides the coefficient of w itself; 0 comes first and gives s_0."""
 BASIS_IDENTITIES = ("doubling_rule", "unit_skew", "conjugation_reverses", "doubling_unit_anticommutes")
 A5_TALLY = {0: 15976, 4: 8568, 8: 3648, 12: 1016, 16: 24}
 SIGN_CENSUS = "docs/evidence/a5-nullity-transitions/sign-census.json"
@@ -237,22 +256,54 @@ def compression(frame: fmpz_mat, rows: list[list[int]]) -> fmpq_mat:
     return gram.inv() * fmpq_mat(frame.transpose() * fmpz_mat(rows) * frame)
 
 
-def square_form(poly: fmpq_poly) -> dict[str, Any]:
-    """Whether poly = s(x^2)^2 for a rational s, with the degree of s and whether s is squarefree."""
+def square_root_form(poly: fmpq_poly) -> fmpq_poly | None:
+    """The rational s with poly = s(x^2)^2, or None when poly has no such form."""
     content, factors = poly.factor()
     numerator, denominator = int(content.p), int(content.q)
     if numerator <= 0 or math.isqrt(numerator) ** 2 != numerator or math.isqrt(denominator) ** 2 != denominator:
-        return {"square": False}
+        return None
     if any(exponent % 2 for _factor, exponent in factors):
-        return {"square": False}
+        return None
     root = fmpq_poly([math.isqrt(numerator)]) / math.isqrt(denominator)
     for factor, exponent in factors:
         root *= factor ** (exponent // 2)
     coefficients = root.coeffs()
     if any(coefficients[i] != 0 for i in range(1, len(coefficients), 2)):
+        return None
+    return fmpq_poly(coefficients[0::2])
+
+
+def squarefree(s: fmpq_poly) -> bool:
+    return bool(s.gcd(s.derivative()).degree() == 0)
+
+
+def square_form(poly: fmpq_poly) -> dict[str, Any]:
+    """Whether poly = s(x^2)^2 for a rational s, with the degree of s and whether s is squarefree."""
+    s = square_root_form(poly)
+    if s is None:
         return {"square": False}
-    s = fmpq_poly(coefficients[0::2])
-    return {"square": True, "degree": s.degree(), "squarefree": s.gcd(s.derivative()).degree() == 0}
+    return {"square": True, "degree": s.degree(), "squarefree": squarefree(s)}
+
+
+def shift_check(n: int, frame: fmpz_mat, w: Operand, unit: int) -> dict[str, bool]:
+    """For w_t = w' + t e_unit, with w' the part of w off e_unit and t in W_H_SHIFTS or the e_unit coefficient of w:
+    whether s_t(u) = s_0(u + t^2) for every t and whether s_t is squarefree for all t or for none."""
+    rest = tuple(term for term in w if term[0] != unit)
+    roots: list[tuple[int, fmpq_poly | None]] = []
+    for t in (*W_H_SHIFTS, dict(w)[unit]):
+        terms = tuple(sorted((*rest, (unit, t)))) if t else rest
+        roots.append((t, square_root_form(compression(frame, left_matrix(n, terms)).charpoly())))
+    base = roots[0][1]
+    shifted = base is not None and all(s is not None and s == base(fmpq_poly([t * t, 1])) for t, s in roots)
+    flags = {squarefree(s) for _t, s in roots if s is not None}
+    return {"shift": shifted, "squarefree_constant": len(flags) == 1}
+
+
+def shift_item(item: tuple[int, Operand]) -> dict[str, dict[str, bool]]:
+    """K15: shift_check on the doubling unit e_h for w1 and w2."""
+    n, operand = item
+    frame = kernel_frame(left_matrix(n, operand))
+    return {kind: shift_check(n, frame, operand_w(n, kind), 1 << (n - 1)) for kind in ("w1", "w2")}
 
 
 def spectrum_item(item: tuple[int, Operand]) -> dict[str, Any]:
@@ -525,6 +576,9 @@ def build_result() -> dict[str, Any]:
         [f"A5 {name}" for name in NAMED] + [f"A6 {name}" for name in a6_labels] + [f"A7 {name}" for name in a7_labels]
     )
     mechanism = dict(zip(mechanism_labels, parallel.ordered_map(mechanism_item, mechanism_points, 1), strict=True))
+    shift_points = [(5, NAMED[name]) for name in NAMED] + [(7, first7w[28])]
+    shift_labels = [f"A5 {name}" for name in NAMED] + [f"A7 wide first of nullity 28: {label(first7w[28])}"]
+    shift = dict(zip(shift_labels, parallel.ordered_map(shift_item, shift_points, 1), strict=True))
     return {
         "width": {str(n): row for n, row in zip(WIDTH_LEVELS, widths, strict=True)},
         "width_mutant": {
@@ -548,6 +602,7 @@ def build_result() -> dict[str, Any]:
         "controls_square": controls,
         "symmetry": symmetry,
         "mechanism": mechanism,
+        "shift_w_h": shift,
         "census_a5": {
             "without_16": {str(k): v for k, v in sorted(without.items())},
             "with_16": {str(k): v for k, v in sorted(with16.items())},
@@ -664,12 +719,29 @@ def validate(result: dict[str, Any]) -> None:
         spectra7.get("wide first of nullity 28: +1e1 +1e2 +1e33 +1e66", {}).get("kernel") == 28,
         "K14 (b): the point with k = 4 mod 8 of the README is read",
     )
+    require(
+        set(spectra7)
+        == set(A7_NAMED_NULLITY)
+        | {f"first of nullity {k}: {point}" for k, point in A7_FIRST.items()}
+        | {f"wide first of nullity {k}: {point}" for k, point in A7_WIDE_FIRST.items()},
+        "K11 (c) and K14 (b): the first points of the README",
+    )
+    shift = result["shift_w_h"]
+    require(len(shift) == len(NAMED) + 1, "K15: the seven named points of A_5 and the nullity-28 point of A_7")
+    for name, row in shift.items():
+        for kind in ("w1", "w2"):
+            require(row[kind]["shift"], f"K15: s_t(u) = s_0(u + t^2) for {kind} at {name}")
+            require(row[kind]["squarefree_constant"], f"K15: one squarefree flag for every t, {kind} at {name}")
     for name, row in spectra7.items():
         for kind in ("w1", "w2"):
             require(row[kind]["square"] and row[kind]["degree"] == row["kernel"] // 4, f"K11 (c): {kind} at A_7 {name}")
             require(row[kind]["squarefree"], f"{kind} squarefree at A_7 {name}")
     higher = result["spectra_a5_higher"]
     require(higher["points"] == A5_TALLY[12] + A5_TALLY[16] == 1040, "K12: every nullity-12 and nullity-16 point")
+    require(
+        higher["summary"]["kernel 12"] == A5_TALLY[12] and higher["summary"]["kernel 16"] == A5_TALLY[16],
+        "K12: the 1,016 nullity-12 and 24 nullity-16 points",
+    )
     for key in ("w1 square", "w2 square", "w1 degree k/4", "w2 degree k/4", "w1 squarefree", "w2 squarefree"):
         require(higher["summary"][key] == higher["points"], f"K12: {key} at every nullity-12 and nullity-16 point")
     require(retained_census() == A5_TALLY, "the constant tally equals the retained sign census")
@@ -730,6 +802,22 @@ def self_test() -> None:
     require(np.array_equal(doubling_table(4), true_signs), "the doubling rule gives the cd_sign table at n = 4")
     require(not np.array_equal(doubling_table(4, conjugate=False), true_signs), "the rule without conjugation differs")
     require(all(basis_identities(true_signs).values()), "the basis identities hold on the true table")
+    opposite = true_signs.T.copy()
+    require(all(basis_identities(opposite).values()), "the opposite algebra keeps the three basis identities")
+    require(not np.array_equal(opposite, doubling_table(4)), "the doubling rule rejects the opposite algebra")
+    paired = true_signs.copy()
+    paired[3, 5] *= -1
+    paired[3, 6] *= -1
+    identities = basis_identities(paired)
+    require(
+        identities["unit_skew"] and not identities["conjugation_reverses"],
+        "a skew-preserving flip of (3, 5) and (3, 6) breaks the conjugation identity",
+    )
+    require(not identities["doubling_unit_anticommutes"], "the paired flip breaks the anticommutation identity")
+    frame = kernel_frame(left_matrix(5, NAMED["e1+e10"]))
+    w1 = operand_w(5, "w1")
+    require(shift_check(5, frame, w1, 16)["shift"], "K15 control: the e_16 shift moves the roots of s together")
+    require(not shift_check(5, frame, w1, 15)["shift"], "K15 control: a shift on e_15 does not")
     for p, q in ((3, 5), (8, 6), (1, 9)):
         flipped = true_signs.copy()
         flipped[p, q] *= -1
