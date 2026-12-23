@@ -152,7 +152,10 @@ The job is canceled with zero samples, no start time and no usage credits, under
   circuits `ry-x-baseline` (qubit 0 leftmost) and `tuna-x-q11` (qubit 0 rightmost) return the declared majority.
 - QX: two circuits give 256/256. `qx-gate-max` failed and has no shots; it is skipped, not read as zero.
 - Ry: `ry-x-baseline` gives 256/256. `ry-gate-max` gives 217/256 where the ideal is 1. This counts against the
-  prediction for that emulator. One run does not separate an emulator noise model from a gate-translation error.
+  prediction for that emulator. Counted from the retained histogram, the wrong reads fall on qubits 0, 1, 2, 3 and 8
+  (7, 8, 4, 9 and 22) and on none of 4 to 7. Qubits 0 to 3 and 8 are those that carry a CNOT target or a
+  superposition; the baseline has one X gate alone. Hypothesis: a noise model on two-qubit gates or on superpositions.
+  A wrong gate translation is not excluded; the same circuit without its CNOT pairs separates the two.
 - Tuna-17: idle 164/256, gate cover 153/256, X on q11 158/256 on the full string. Per-qubit wrong reads are in
   `estimates.read_one`. Idle mixes preparation and readout error; X on q11 adds one gate. The gate-cover excess over
   idle confounds gate and readout error. No hardware limit is preregistered.
@@ -165,6 +168,9 @@ The job is canceled with zero samples, no start time and no usage credits, under
   `p_b1 - p_b2 = m11 - m4`, with variance `(m4(1-m4) + m11(1-m11) - 2 cov) / n`. It gives 0.0007 (se 0.0055).
 - The ideal values of `witness-b` are m4 = 0.5 and m11 = 1. The device reads m4 = 0.516 and m11 = 0.517. The region-2
   dark selector therefore does not read dark, and the near-zero term does not indicate agreement with the model.
+- The circuit file holds 177 CZ gates, 81 in region 1 and 96 in region 2. The dark selector keeps
+  2 (0.517) - 1 = 0.034 of its ideal contrast of 1, the reading of a nearly mixed qubit. `readout-0` reads the same qubit
+  wrong in 0.018 of shots, so readout alone does not cause it. The record does not separate gate error from idling.
 - `readout-0` reads m4 = 0.011 and m11 = 0.018.
 - Prediction: the [replicated design](../../design/tuna17-matched-response-replicated.md) needs 12 replicates and the
   residual of both witnesses. Neither exists, so the rule gives no verdict.
