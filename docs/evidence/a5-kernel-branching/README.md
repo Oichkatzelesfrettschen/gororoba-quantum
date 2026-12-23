@@ -128,11 +128,11 @@ coordinates vanish.
    eigenspace of dimension divisible by 4; w = 0 gives x^(2^n). Theorems (i) to (iv) are published and kernel-checked.
    Lean also checks the law over the reals, for every n >= 2, every y and every pure w:
    `CayleyDickson.Tower.exists_charpoly_compression` in gororoba-math
-   `lean/GororobaMath/CayleyDickson/KernelCompression.lean` at commit cc5b8090be3dcf1565f32050b97442ab7e76f333, sha256
+   `lean/GororobaMath/CayleyDickson/KernelCompression.lean` at commit ed5d9aef95330e1367f3a6f486081c68c92b51fa, sha256
    71b4bcddda9c4f45f16c224287a1e6110bff65637f5c842001a92e5526782256. The theorem gives s(x^2)^2 with s monic, every root of s real
-   and at most -w_h^2, and the coefficients of s in every subfield that holds those of the characteristic polynomial, Q
-   among them. The formula -(alpha_j^2 + w_h^2) for the roots, and the anticommutation of J_K with C_(w') as a statement of
-   its own, rest on the written argument.
+   and at most -w_h^2, and the coefficients of s in every subfield that holds those of the characteristic polynomial,
+   so in Q for rational y and w. The formula -(alpha_j^2 + w_h^2) for the roots, and the anticommutation of J_K with
+   C_(w') as a statement of its own, rest on the written argument.
    The record replays the theorems under its own implementation. K10: at n = 2 to 11 the table of `cd_sign` equals the
    table built from the doubling rule alone, S_n = [[S, S^T], [S G, -S^T G]] with G = diag(1, -1, ..., -1), and on it
    every L_(e_u), u != 0, is skew, conjugation reverses every product of units, and J anticommutes with every L_(e_u),
