@@ -15,3 +15,13 @@ Tier T2 (structured data). First pass, 2026-12-23: agy on gemini-4-neon-low read
 | Savant 8 | the off-cone case names a run directory that holds nothing | Fixed |
 | Savant 9 | the job-16 case states 06:26:51, the receipt 06:26:50 | Fixed: the receipt's time |
 | Savant 10 | three notes call the off-cone records unlanded | Fixed: they landed with pull request 1038 |
+
+Delta read, 2026-12-23: agy on gemini-4-neon-low read 80cbf51a1, which holds the fixes above and the two jobs of 2026-12-14, and recomputed the readings with code of its own.
+
+| Reader | Finding | Disposition |
+|---|---|---|
+| agy 1 | "all eight energies lie above the ideal" is false, and 0.45 is the spread of the sum between port orders, not of one setting | Fixed: eleven of twelve; 0.27 for the direct energy, 0.45 for the sum |
+| agy 2 | the control of the second job cannot fail, since the retained counts already miss its rule | Fixed: an ideal device must pass each rule and must fail it once a route is lost |
+| agy 3 | the note that fixes the rule of the second job is not retained, so its order before the send rests on its own stamp | Fixed: `rules.txt` holds both notes, and the claim is exploratory |
+| agy 4 | belenos-capabilities.md still opens with "have not merged" | Fixed |
+| agy 5 | confirms both run directories, the absence of secrets and the two scanner entries | None needed |

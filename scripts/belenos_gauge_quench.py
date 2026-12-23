@@ -61,6 +61,16 @@ def single_clicks(row: Mapping[str, int]) -> tuple[list[float], int]:
     return [clicks[mode] / total for mode in BLOCK], total
 
 
+def pattern(mode: int) -> str:
+    return ",".join(str(int(m == mode)) for m in range(24))
+
+
+def ideal_counts(setting: Mapping[str, Any]) -> dict[str, int]:
+    """100,000 samples of an ideal device; rounding leaves at most twelve of them out."""
+    weights = {pattern(mode): round(1e5 * abs(complex(*entry)) ** 2) for mode, entry in enumerate(setting["column"])}
+    return {key: count for key, count in weights.items() if count}
+
+
 def ideal_mean(setting: Mapping[str, Any]) -> float:
     column = [complex(*entry) for entry in setting["column"]]
     return sum(abs(column[mode]) ** 2 * value for mode, value in zip(BLOCK, setting["values"], strict=True))
@@ -147,8 +157,10 @@ def measure() -> dict[str, Any]:
     for name, rule in (("quench", quench), ("direct", direct)):
         run = qd_records.read_run(ROOT / RUNS[name])
         settings, rows = run.manifest["settings"], [entry["counts"] for entry in run.collected["iterations"]]
-        lost = [{",".join(str(int(m == 20)) for m in range(24)): 1}, *rows[1:]]
-        require(not rule(read(settings, lost))["rule_met"], f"{name}: a run whose first route is lost passes")
+        ideal = [ideal_counts(setting) for setting in settings]
+        require(rule(read(settings, ideal))["rule_met"], f"{name}: an ideal device fails the rule")
+        lost = [{pattern(20): 1}, *ideal[1:]]
+        require(not rule(read(settings, lost))["rule_met"], f"{name}: a device that loses one route passes")
         readings[name] = {"run": RUNS[name], **rule(read(settings, rows))}
     return {"schema": "belenos-gauge-quench-reading-v1", "readings": readings}
 
