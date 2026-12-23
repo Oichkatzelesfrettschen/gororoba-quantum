@@ -118,8 +118,9 @@ coordinates vanish.
    -(alpha^2 + w_h^2) there, has eigenvalues +- i (alpha^2 + w_h^2)^(1/2) of even multiplicity. On ker C_(w'), whose
    dimension is then congruent to k modulo 4 and so divisible by 4 by (iii), C_w = w_h J_K has eigenvalues +- i w_h,
    each with half that dimension. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
-   compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** The same argument covers y = 0, where
-   ker L_y = A_n, k = 2^n and the law holds for L_w itself. Theorems (i) to (iv) are published and kernel-checked; the
+   compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** At y = 0, where ker L_y = A_n, the law
+   is Proposition 3.20 of the eigentheory paper (arXiv 0905.2987) for pure w: L_w^T L_w = -L_w^2 has every eigenspace
+   of dimension divisible by 4. Theorems (i) to (iv) are published and kernel-checked; the
    step from them to the law is a written argument.
    The record replays the theorems under its own implementation. K10: at n = 2 to 11 the table of `cd_sign` equals the
    table built from the doubling rule alone, S_n = [[S, S^T], [S G, -S^T G]] with G = diag(1, -1, ..., -1), and on it
@@ -192,7 +193,7 @@ coordinates vanish.
   repository's reading notes of [DDD], of the eigentheory paper (arXiv 0905.2987, [note](../../notes/0905.2987.md)) and
   of Moreno's paper (arXiv q-alg/9710013, [note](../../notes/papers/q-alg-9710013.md)) state no law for the
   compression of L_w to ker L_y; the nearest statement is Proposition 3.20 of the eigentheory paper (every eigenspace of
-  L_a^T L_a has dimension divisible by 4). The novelty of statements 9 and 11 is bounded by those three sources.
+  L_a^T L_a has dimension divisible by 4), which for pure w is the case y = 0 of statement 9. The novelty of statements 9 and 11 is bounded by those three sources.
 
 ## Replay
 

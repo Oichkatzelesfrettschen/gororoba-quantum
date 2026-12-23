@@ -10,7 +10,8 @@ read head a7161f985 on one [brief](brief.md). Fixes and two new predictions land
 | pair, second | opencode | opencode-go/subq-savant-1.4-free#high | none | failed attempt: provider.no-route, "Model unavailable" (04:38Z); `opencode-redteam.sh --list` showed no Go or Zen free row |
 | pair, second (fallback 1) | agy | claude-sonnet-5-5-high | a7161f985, detached checkout | report, 3 important and 3 minor findings, three structure leads; tree unchanged |
 | T3, owner's pick | NVIDIA | nvidia-api/auto, answered by nemotron-3.5-lightning-30b-a3b | fcb3705df, public brief with the sources inlined | report, no defect; the ultra and super-vl rows ended at their length limit with no report text |
-| T3, owner's pick | opencode | an OpenCode Go always-free row | none | not run: the client configuration lists `enabled_providers` as two lab-router providers since 04:11:40Z, so `opencode models` lists no row |
+| T3, owner's pick | opencode | an OpenCode Go always-free row | none | not run: `opencode models` lists no row since 04:11Z |
+| last | Advisor | advisor tool | fac117b14 with this table | see "Advisor" |
 
 The fallback seat ran twice. The first run read the session worktree while that tree moved under the fixes, so the
 session stopped it (04:47Z) and reran the seat on a detached checkout at a7161f985. That run exited 5 because another
@@ -23,11 +24,11 @@ of the pull-request number; both completed reports read the intended head.
 | # | Reader | Finding | Disposition |
 |---|---|---|---|
 | 1 | agy 1, Sonnet 1 | validate pins the A_7 total and key set, not the six counts; Sonnet adds the first-point labels and the 1,016 / 24 split of K12 | Fixed: exact tally in 0faaab363, labels of both A_7 boxes and the K12 split in 4a6abd546; pytest mutates the A_7 tally, the wide tally and the K12 split |
-| 2 | Sonnet 2 | KernelParity.v is absent at `ci/gororoba_math.pin` (53ebc0759), and the citations are prose that `math_sources.py` never reads | Fixed in eb95c3e4a: all 40 cited sources keep their sha256 at ac1345cd6, which holds KernelParity.v with the cited digest and lists it in `_RocqProject`; the pin moves there, and claim `a5-compression-spectral-law` pins KernelParity.v. The 12 gates that need gororoba-math pass with `GOROROBA_MATH_REQUIRED=1`. CDTowerZeroDivisors.v and LeftMulMatrix.lean lie outside `rocq/quantum`, the one directory `math_sources.py` reads, and stay cited by path, digest and commit (README) |
+| 2 | Sonnet 2 | KernelParity.v is absent at `ci/gororoba_math.pin` (53ebc0759), and the citations are prose that `math_sources.py` never reads | Fixed in eb95c3e4a: all 40 cited sources keep their sha256 at ac1345cd6, which holds KernelParity.v with the cited digest and lists it in `_RocqProject`; the pin moves there, and claim `a5-compression-spectral-law` pins KernelParity.v. The ten gates that need gororoba-math and the two kernel-branching gates pass with `GOROROBA_MATH_REQUIRED=1`. CDTowerZeroDivisors.v and LeftMulMatrix.lean lie outside `rocq/quantum`, the one directory `math_sources.py` reads, and stay cited by path, digest and commit (README) |
 | 3 | Sonnet 3, agy lead 2 | every A_7 nullity of the K11 box is divisible by 8, so K11 never reads the mechanism at k = 4 mod 8 | Fixed: K14 (predicted in a4d7dbc3b, tested in 0faaab363) scans 32 < b < 41, finds nullity 28 on 144 points and holds the mechanism at the first point of each nonzero nullity |
 | 4 | Sonnet 4 | K13 follows from K9 (a): J_K^2 = -I and the irreducible x^2 + 1 force (x^2 + 1)^(k/2) | Fixed in 4a6abd546: README statements 9 and 11 and A5-774 count them as one line of evidence |
 | 5 | Sonnet 5 | the K10 controls flip entries that break all three identities, and the opposite algebra passes them | Fixed in 4a6abd546: the self-test requires the opposite algebra to keep the three identities and fail the doubling rule, and a skew-preserving flip of (3, 5) and (3, 6) to break conjugation and anticommutation |
-| 6 | Sonnet 6 | the evidence-class sentence names statement 4; statement 9 is silent on y = 0 | Fixed in 4a6abd546: the sentence names statements 9 and 11, and statement 9 covers y = 0, where the law holds for L_w itself |
+| 6 | Sonnet 6 | the evidence-class sentence names statement 4; statement 9 is silent on y = 0 | Fixed: the sentence names statements 9 and 11 (4a6abd546), and statement 9 names y = 0 as Proposition 3.20 of the eigentheory paper for pure w |
 
 The owner chose, at the T3 offer, another OpenCode Go always-free reader and the NVIDIA route. The NVIDIA report
 confirms each of the six claims of its [brief](brief-nvidia.md) and names no defect. Its structure items repeat open
@@ -53,3 +54,16 @@ of the divisibility by 8, which the README confines to the box with b < 32; no c
 - **Second complex structure (Sonnet H3).** L_(e_32) and L_(e_96) anticommute with only part of the other units, and
   ker L_y is not stable under L_(e_32) at the five K11 first points; Sonnet reads L_(e_64) as the only unit
   anticommuting with all others. Recorded, not replayed.
+
+## Advisor
+
+The Advisor read fac117b14 with the dispositions above. It re-derived the commutant split of statement 6, the root
+shift and discriminant argument of statement 11 and the y = 0 case, and found no gap. Its items:
+
+| # | Item | Disposition |
+|---|---|---|
+| A1 | the pytest mutants for finding 1 add 1 to one count, which the older total check already rejects | Fixed: a new test moves one count between two nullities of each A_7 tally and renames one first point, and each mutant fails on the new require's own message |
+| A2 | `ledger.py --check`, the gate-manifest and results-index tests and the hosted fast checks have not run since the last edits | Run after the last edit; results in the pull request's validation section |
+| A3 | the y = 0 case restates Proposition 3.20 of the eigentheory paper for pure w | Fixed: statement 9 and the novelty bound say so |
+| A4 | the gate count in finding 2, the client-configuration detail in the opencode row, the placeholders of the pull-request validation line, and the missing NVIDIA and Advisor rows | Fixed in this record and the pull-request body |
+| A5 | the claim pins result.json, which embeds the script digest, so any later script edit regenerates the record and updates the claim | Recorded for the hosted round |

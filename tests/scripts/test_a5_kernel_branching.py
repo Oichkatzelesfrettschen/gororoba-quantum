@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 from flint import fmpq_poly
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -109,3 +110,23 @@ def test_a7_scan_chunk_keeps_the_doubling_unit_points_at_nullity_zero() -> None:
     expect(chunk["with64"], {0: 8})
     expect(sum(chunk["tally"].values()), 63 * 8)
     expect(all(k % 4 == 0 for k in chunk["tally"]), True)
+
+
+def test_validate_rejects_sum_preserving_and_relabeled_records() -> None:
+    retained = json.loads((ROOT / "docs/evidence/a5-kernel-branching/result.json").read_text(encoding="utf-8"))
+    retained["sources"] = record.sources()
+    moves = [
+        ("census_a7", "8", "16", "the A_7 tally of the README"),
+        ("census_a7_wide", "28", "56", "the wide A_7 tally of the README"),
+    ]
+    for outer, up, down, message in moves:
+        mutant = copy.deepcopy(retained)
+        mutant[outer]["tally"][up] += 1
+        mutant[outer]["tally"][down] -= 1
+        with pytest.raises(RuntimeError, match=message):
+            record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    old = "first of nullity 8: +1e1 +1e2 +1e25 +1e81"
+    mutant["spectra_a7"]["first of nullity 8: +1e1 +1e2 +1e25 +1e80"] = mutant["spectra_a7"].pop(old)
+    with pytest.raises(RuntimeError, match="the first points of the README"):
+        record.validate(mutant)
