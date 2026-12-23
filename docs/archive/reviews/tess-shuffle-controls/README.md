@@ -41,8 +41,9 @@ Pull request 1391: the control modes flip and revdP, their 280 runs and
 | 19 | The page explains one term by two mechanisms without saying so | Advisor | survives | both stand as open routes |
 | 20 | The table script and the registered reader read 560 and more files in a serial loop | Advisor | survives | one job per mode through `parallel.ordered_map` (0.49 s in series); the reversed peaks take 83 ms; both outputs are unchanged |
 | 21 | The title still says "two causes" | Advisor | survives | changed |
+| 22 | The two counts of distinct tracks run in series without a recorded time | hosted Codex, one round at 9ab350105 | survives | a set over the track bytes takes 60 ms for both counts, noted in the code; the counts are the same |
 
-Findings: 21. Survives and fixed 13, rejected 6, held already 2.
+Findings: 22. Survives and fixed 14, rejected 6, held already 2.
 
 ## Evidence class
 
