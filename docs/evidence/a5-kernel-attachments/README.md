@@ -1448,7 +1448,7 @@ S_w = G+^{-1} S_h G- of the weight-slice generators. Over Q(i) S_w is a diagonal
 K_w(X-) is K_w(X+) as well. Each substitution carries the module map of X- to a scalar multiple of the module map of
 X+, both in the normalization of their retained records: lambda_h = -1 on the header slice and lambda_w = 1 on the
 weight slice, at 32009, 32029 and 32057, with c+ / c- = lambda_h / lambda_w = -1
-([`x-sign-transport-result.json`](x-sign-transport-result.json), Singular 4.4.1, 4 s on ten workers and 11 s on one;
+([`x-sign-transport-result.json`](x-sign-transport-result.json), Singular 4.4.1, 4 s on the default worker pool and 11 s on one worker;
 ledger row A5-647). The three values were written down before the run and held. The identity is forced by A5-644,
 A5-645 and the one-dimensional solution spaces, so the run is no independent evidence for them; its content is where
 the sign sits: the retained header-slice maps of X- and X+ differ by a sign under the isomorphism, and the retained

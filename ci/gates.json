@@ -6073,6 +6073,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-zero-product-jets/zero_product_jets.py --check",
+      "name": "core-a5-zero-product-jets",
+      "seconds": 305.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-zero-product-jets/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_branching.py --check docs/evidence/a5-kernel-branching/result.json",
       "name": "core-a5-kernel-branching",
       "seconds": 140.0,
