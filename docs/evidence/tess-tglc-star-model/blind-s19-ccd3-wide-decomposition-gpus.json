@@ -54,5 +54,20 @@
    "min": 419403533006.19507,
    "max": 435252685774.1885
   }
- ]
+ ],
+ "fp64": [
+  {
+   "device": "NVIDIA GeForce RTX 4090 Laptop GPU",
+   "float32_matmul_flops_median": 26685823077736.547,
+   "float64_matmul_flops_median": 627281135365.5176,
+   "fp64_over_fp32": 0.02350615656628728
+  },
+  {
+   "device": "NVIDIA GeForce RTX 4070 Ti",
+   "float32_matmul_flops_median": 24270176858603.695,
+   "float64_matmul_flops_median": 569116282501.4163,
+   "fp64_over_fp32": 0.0234492021140615
+  }
+ ],
+ "fp64_script": "4096 x 4096 matmul, TF32 off, median of 5 after 2 warm-ups"
 }

@@ -30,8 +30,8 @@ sector); units from the slab 3 median box on the RTX 4090 Laptop GPU at 4d012750
 |---|---|---|---|---|
 | Box splitting (host) | 1.15e12 tests | 1.62 us | 1.87e6 | none: it locates the admitted set, which an analytic bound can give |
 | Admission tests | 1.15e12 | 0.51 us | 5.9e5 | one sector 19 track per admitted point; the excess tests are 3.2 per admitted point |
-| Strip tracks, four strips | 2.76e11 | 1.75 us | 4.8e5 | two tracks per member (one strip per sector), at interpolation cost |
-| Gather kernel | 2.05e11 x 1,001 | 0.39 ns | 8.0e4 | the reads |
+| Strip tracks, four strips | 2.76e11 | 1.75 us | 4.8e5 | two tracks per member (one strip per sector), at interpolation cost; 1.33 us is the bare geometry.cu sum and 0.42 us the state setup, chunking and base-index construction around it |
+| Gather kernel | 2.05e11 x 1,001 | 0.39 ns | 8.0e4 | the reads (0.39 ns in the e2e box, 0.57 to 0.60 ns on the dense block) |
 | Leave-one-out and maxima | 2.05e11 x 1,001 | 2.14 ns | 4.4e5 | two running sums and one maximum per member per column |
 
 Serial total 3.46e6 s, about 22 days on both GPUs; device terms 1.59e6 s, about 10 days. The terms independent of the
@@ -62,7 +62,10 @@ Each candidate states its mechanism, the unit it predicts, the falsifier and the
 Mechanism. Under the affine sector 19 model the admitted region of each prefilter bin is an ellipse-bounded slab, and
 their intersection is convex, so along any lattice row (one lattice coordinate free, the others fixed) the candidates
 form one interval. Per row the interval follows from one quadratic inequality per prefilter bin, widened by the
-prefilter slack; exact tests run only inside the widened interval. The member count shows the lattice on slabs 1 to 4
+prefilter slack, intersected with the six linear bounds of the unit cube (the census's |u| <= 1 + 1e-12); exact tests
+run only inside it. Slab 6 stays out until its prefilter model is taken about a feasible point (the census's open item).
+A thread per row start over the bounding box wastes most threads (slab 1: 1,317 x 3,350 x 734 = 3.2e9 starts in the box),
+so a coarse tile pass first discards tiles whose zonotope support bound already misses the radius. The member count shows the lattice on slabs 1 to 4
 holds one plane along axes 4 and 5, so rows run along axis 0 (2,541 to 17,803 planes) over a 3-dimensional set of row
 starts on those slabs. One GPU thread per row replaces the recursive host splitting. The widened interval holds exactly the cells that
 pass the census's single-cell affine prefilter, so the exact tests stay at the census's prefilter passes (2.0 to 11.9
@@ -77,6 +80,9 @@ any census prefilter pass of slab 3 outside its row's interval, or an interval c
 Cheapest test: the slab 3 census draws replayed against the row intervals of the same lattice, on one GPU, in minutes.
 
 ### C2. Interpolated geometry along rows (cuts admission and track units)
+
+The 0.42 us of state setup, chunking and base-index construction around the bare kernel stays unless the stage runs
+inside one kernel (C11); C2 and C3 act on the 1.33 us geometry sum.
 
 Mechanism. Consecutive members of a row differ by one generator column, and the track is a smooth function of the
 parameters. Exact Kepler and projection at anchors every K members of a row and cubic interpolation of each bin's pixel
@@ -101,9 +107,12 @@ reachable strip the rule misassigns (a key change). Cheapest test: the e2e media
 Mechanism. The leave-one-out mean and variance of column r follow from the member's sum and sum of squares over the
 null columns minus column r's own terms, so one pass that keeps two running sums per member, then a second pass over the member's 1,001 values held in
 registers or shared memory, gives every Z and the per-realization maximum without writing the members x 1,001 matrix
-to memory. Today the step runs as separate torch operations over that matrix. At the measured copy rate its 2.14 ns a
-member a realization moves about 1,100 bytes per matrix element, against 8 for one write and one read of a float32
-value, so the step is bound by its implementation (many passes and launches), not by memory traffic. Shifted sums
+to memory. Today the step runs as separate torch operations over that matrix. The timed step runs `loo_device` in float64 for both
+sectors, then J and three maxima. At the measured copy rate its 2.14 ns a member a realization moves about 1,100 bytes,
+against 32 for one write and one read of a float64 value in each of two sectors, about 35 times more, so the step is
+bound by its implementation (passes and launches), not by memory traffic. One thread cannot hold a member's 1,001
+values in registers (255 registers a thread), so the epilogue takes one warp per member (32 columns a thread, sums by
+warp shuffle) or 4 KiB of shared memory per member. Shifted sums
 (subtract a per-member reference before squaring) keep the float32 variance accurate (Chan, Golub and LeVeque 1983,
 doi:10.1080/00031305.1983.10483115).
 
@@ -153,22 +162,60 @@ fewer trial vectors than a square one (Parker and Kavelaars, arXiv:1004.3287). T
 bound, not a Euclidean ball, so the gain is unmeasured and may be none. Cheapest test: the covering radius of the A4*
 lattice against the present one under the record's worst-bin metric, on slab 3 test orbits.
 
+### C9. Local affine prefilter per tile (cuts the exact-test excess)
+
+Mechanism. The prefilter is affine about the slab center with 0.5 px of slack over 16 bins, and the exact tests run
+2.0 to 11.9 per admitted point by slab (1.15e12 in all, 5.8e11 of them on slab 1 by its ratio). An affine model about
+each tile's own center needs less slack, so fewer rejected cells reach the exact test.
+
+Prediction (hypothesis). Tests per admitted point fall below 2 on slab 1 and below 1.5 elsewhere, with no admitted
+census draw lost. Falsifier: slab 1 stays above 3, or a census admitted draw fails the local prefilter. Cheapest test:
+the census draws of slab 1 under tile-centered models.
+
+### C10. Single-precision geometry with a double-precision guard band (cuts admission and track units)
+
+Mechanism. geometry.cu runs in float64. On both cards a float64 matrix product runs at 0.0235 of the float32 rate
+(measured, [device file](blind-s19-ccd3-wide-decomposition-gpus.json)), so a float32 Kepler and projection, with a
+float64 rerun only for members whose admission distance lies within a guard band of 1 px or whose pixel coordinate
+lies within a guard of a rounding boundary, can raise the geometry throughput many times over. Float32 carries about
+7 significant digits: at 36 au a relative error of 6e-8 is about 6e-4 px at the TESS plate scale (inference), so the
+guard must exceed that and the rounding guard sets the fallback fraction (a guard g flags about 4g of a member's bins).
+
+Prediction (hypothesis). Admission decisions and rounded pixels equal geometry.cu's on the slab 1 and slab 3 boxes, the
+fallback stays under 5 percent of members, and the geometry units fall at least fourfold. Falsifier: any changed
+decision or rounded pixel, or a speedup under 4. Cheapest test: a float32 build of geometry.cu with the guard on those
+boxes.
+
+### C11. One persistent kernel from row to maxima (cuts setup and traffic)
+
+Mechanism. Today each stage writes its tensors (parameters, tracks, base indices, the members x 1,001 matrix) to
+device memory between launches from Python. A persistent kernel whose warps take rows from a global queue (76 SMs of
+1,536 threads hold 3,648 resident warps on the RTX 4090 Laptop) can run the interval, the admission (stopping a member
+at its first bin past 1 px, since 3.2 of every 4.2 tested cells fail), the reachable-strip tracks, the gathers and the
+epilogue of C4 without leaving registers and shared memory.
+
+Prediction (hypothesis). The 0.42 us setup term vanishes and rejected cells cost under half an admitted cell's test.
+Falsifier: early exit saves under a factor 2 on rejected cells of the slab 3 edge box. Cheapest test: the admission
+loop with early exit on that box against geometry.cu.
+
 ## Combined projection (inference)
 
-If C1 (no host term, tests at the census's 1.15e12), C2 (tenfold geometry units), C3 and C4 all hold at their
-predicted units, the device terms read about 5.9e4 s for admission (1.15e12 at 0.05 us), 2.8e4 s for tracks (2.76e11 at
-0.1 us), and 1.4e5 s for scoring (2.05e14 member-realizations at 0.39 plus 0.3 ns), about 2.3e5 s, or 1.5 days on both
-GPUs at the census count (a combined rate of 1.83 RTX 4090 Laptop equivalents). Each factor is a prediction above;
+If C1 (no host term, tests at the census's 1.15e12), C2 (tenfold geometry units), C3 and C4 hold at their predicted
+units and the 0.42 us setup stays, the device terms read about 5.9e4 s for admission (1.15e12 at 0.05 us), 1.4e5 s for
+tracks (2.76e11 at 0.1 plus 0.42 us), and 1.4e5 to 1.8e5 s for scoring (2.05e14 member-realizations at 0.39 to 0.60 plus
+0.3 ns), about 3.4e5 to 3.8e5 s, or 2.1 to 2.4 days on both GPUs. With C11 removing the setup term, about 2.0e5 to 2.4e5
+s, or 1.3 to 1.5 days. The row scan of C1 is left out of both sums and the two-GPU rate of 1.83 RTX 4090 Laptop
+equivalents is the merged scorer's measured ratio (0.83 for the RTX 4070 Ti), unmeasured for the fused kernels. Each factor is a prediction above;
 the product carries every one of their failures.
 
 ## Order of tests
 
-1. C4, the fused normalization: the largest device term after C1, testable on the existing dense block and narrow
-   replay.
-2. C1, row intervals: removes the largest term, testable on the retained census sample.
-3. C2, interpolated geometry.
-4. C3, reachable strips.
-5. C5 and C6: each changes the family or the statistic, so each needs its own record.
+1. C4, the fused normalization: a large device term, testable on the existing dense block and narrow replay.
+2. C1, row intervals: removes the largest term, testable on the retained census draws.
+3. C10, single-precision geometry: one build flag and a guard, testable on the retained boxes.
+4. C2, interpolated geometry, then C3, reachable strips, and C9, tile-centered prefilters.
+5. C11, the persistent kernel, once its parts pass.
+6. C5 to C8: each changes the family or the statistic, so each needs its own record.
 
 ## Prior work
 
@@ -198,4 +245,9 @@ leave-one-out null or admits members through an orbit lattice.
 
 ## Adversarial read
 
-Pending.
+An agy (Gemini Neon, low) read of this note and the member count found four defects, each fixed above: the 0.42 us
+track setup that C2 and C3 leave in place, the six cube bounds missing from C1's interval, a one-sector float32
+baseline in C4's traffic comparison (now two-sector float64, 32 bytes), and a projection that took the lower gather unit
+and the fused rate of the second GPU for granted. It proposed C9, C10 and C11 and the tile pass of C1; the float64
+rate it stated from memory was replaced by the measured 0.0235. The reconciliation is in
+[the review record](../../archive/reviews/wide-member-count/reconciliation.md).
