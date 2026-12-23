@@ -1,0 +1,83 @@
+"""Tests of the sampled pattern-class census: the Horvitz-Thompson class-size estimator and its bound."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
+sys.path.insert(1, str(ROOT / "gororoba_quantum"))
+
+import blind_s19_ccd3_pattern_census as pc  # noqa: E402
+
+import qrng_seeds  # noqa: E402
+
+SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json#6"
+
+
+def family(sizes):
+    sizes = np.asarray(sizes)
+    return np.repeat(np.arange(len(sizes)), sizes), float((sizes**2).sum() / sizes.sum())
+
+
+class ClassMomentsTest(unittest.TestCase):
+    def test_full_sample_gives_the_exact_class_moments(self):
+        classes, k_w = family([1, 1, 2, 3, 7])
+        m = pc.class_moments(classes, np.ones(len(classes)))
+        self.assertAlmostEqual(m["k_w"], k_w)
+        self.assertEqual((m["n"], m["classes"], m["largest"], m["colliding"], m["pairs"]), (14, 5, 7, 3, 1 + 3 + 21))
+        self.assertAlmostEqual(m["pairs_hat"], 2 + 6 + 42)
+
+    def test_order_and_labels_do_not_change_the_estimate(self):
+        classes, _ = family([4, 1, 9, 2])
+        w = np.linspace(1.0, 3.0, len(classes))
+        perm = np.arange(len(classes))[::-1]
+        a = pc.class_moments(classes, w)
+        b = pc.class_moments(classes[perm] * 7 + 3, w[perm])
+        self.assertAlmostEqual(a["k_w"], b["k_w"])
+        self.assertAlmostEqual(a["n_hat"], b["n_hat"])
+
+    def test_bernoulli_sample_recovers_k_w_within_its_interval(self):
+        rng = np.random.default_rng(qrng_seeds.resolve(SEED, ROOT)[0])
+        for sizes in ([1] * 20000, [400] * 50 + [1] * 20000):
+            classes, k_w = family(sizes)
+            p = 0.2
+            keep = rng.random(len(classes)) < p
+            w = np.full(int(keep.sum()), 1.0 / p)
+            m = pc.class_moments(classes[keep], w)
+            lo, mid, hi = pc.bootstrap_k_w(classes[keep], w, rng, 200)
+            self.assertTrue(lo <= mid <= hi)
+            self.assertTrue(lo <= k_w <= hi, (lo, k_w, hi))
+            self.assertLess(abs(m["k_w"] / k_w - 1.0), 0.15)
+
+    def test_a_merged_hash_moves_the_estimate(self):
+        """Mutant: a hash that ignores the pattern merges every class into one and must not read as the true K_w."""
+        classes, k_w = family([1] * 2000)
+        merged = pc.class_moments(np.zeros(len(classes), np.int64), np.ones(len(classes)))
+        self.assertAlmostEqual(merged["k_w"], len(classes))
+        self.assertGreater(merged["k_w"], 100 * k_w)
+
+    def test_invalid_samples_fail(self):
+        for classes, weights in (
+            (np.zeros(0, np.int64), np.zeros(0)),
+            (np.zeros(3, np.int64), np.array([1.0, 0.5, 1.0])),
+            (np.zeros(3, np.int64), np.ones(2)),
+        ):
+            with self.assertRaises(ValueError):
+                pc.class_moments(classes, weights)
+
+    def test_speedup_bound_is_the_jensen_bound_of_the_class_mix(self):
+        k_star = 90.0
+        sizes = np.array([1, 1, 5, 400, 3000])
+        exact = sizes.sum() / np.minimum(sizes, k_star).sum()
+        k_w = float((sizes**2).sum() / sizes.sum())
+        self.assertLessEqual(exact, pc.speedup_bound(k_w, k_star))
+        self.assertAlmostEqual(pc.speedup_bound(1.0, k_star), 91.0 / 90.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

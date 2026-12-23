@@ -64,3 +64,20 @@ Runtime ceiling: one timed slab at a tenth of the rate first; the full wide run 
 projection from that unit and at most 2 hours.
 
 Label: exploratory measurement of a cost; it tests no detection claim.
+
+
+## Amendment before the calibration run (2026-12-23T05:12:29.498Z)
+
+Written after the smoke unit (narrow family, rate 2e-4, draw indices 4 and 5, no `--family`: 15,750 sampled members
+against 15,926 expected, K_w 4.2 and 4.8 from 5 and 6 sampled pairs) and before the calibration or any wide run.
+
+- Population. The gather cost and the R >= 48 line count members tested in both later sectors (3.3e10), while the family
+  rule keeps members tested in either. Each strip now reports K_w over both populations; the decision lines of run 2
+  read the both-sector K_w, and the either-sector K_w is reported beside it.
+- Calibration checks added: the exact pass's largest class and distinct class count per strip match the retained shift
+  census (largest 107 and 270; distinct 48,754,919 and 39,808,723 for 59-1-4 and 73-1-3), since the exact K_w shares
+  the sampled pass's pattern rule. A generator mismatch reports its largest difference, and the key-set check decides.
+  An exact K_w outside the sampled interval on one strip (about one run in ten for two strips by chance) is redrawn with
+  fresh draw indices before it counts against the sampler.
+- Slabs run one at a time (`--slabs`), each printing q and its draw count before drawing, with a draw ceiling, so slab
+  0 (no Halton admit, unknown cell count) runs only after its draw count is read.

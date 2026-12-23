@@ -77,6 +77,7 @@ def class_moments(classes: np.ndarray, weights: np.ndarray) -> dict[str, Any]:
         "colliding": int((sizes >= 2).sum()),
         "pairs": int((sizes * (sizes - 1) // 2).sum()),
         "largest": int(sizes.max()),
+        "classes": int(len(starts)),
     }
 
 
@@ -122,12 +123,16 @@ def pattern_hashes(tr, ny: int, nx: int):
 
 
 def strip_patterns(world, P, device, store, extra=None):
-    """Append per tested strip the pattern hashes of members P (rows already admitted); returns the member mask."""
+    """Append per tested strip the pattern hashes of members P (rows already admitted) and whether the member is
+    tested in both sectors; returns the member mask (tested in either sector, the family rule)."""
     import torch
 
+    if not len(P):
+        return np.zeros(0, bool)
     tr = cs.all_tracks(world, P, device)
     codes = cs.strip_codes(world, tr)
     member = (codes[59] > 0) | (codes[73] > 0)
+    both = (codes[59] > 0) & (codes[73] > 0)
     for sector, keys in world.space.strips.items():
         for i, key in enumerate(keys):
             rows = np.flatnonzero(member & (codes[sector] == i + 1))
@@ -137,12 +142,13 @@ def strip_patterns(world, P, device, store, extra=None):
             h1, h2 = pattern_hashes(torch.as_tensor(tr[key][rows], device=device), ny, nx)
             store[key]["h1"].append(h1)
             store[key]["h2"].append(h2)
+            store[key]["b"].append(both[rows])
             if extra is not None:
                 store[key]["w"].append(extra[rows])
     return member
 
 
-def sample_slab(world, slab, rate, gen_t, device, chunk, log):
+def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws):
     """Distinct admitted family points of one slab drawn at inclusion rate about rate: (params, lattice n, pi, info)."""
     import torch
 
@@ -156,6 +162,9 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log):
     box = 2.0 * (1.0 + half)
     q = abs(float(np.linalg.det(G))) / float(np.prod(box))
     draws = int(np.ceil(rate / q))
+    log(f"slab {slab}: q {q:.3e}, rate {rate:.3e}, {draws} draws")
+    if draws > max_draws:
+        raise SystemExit(f"slab {slab}: {draws} draws exceed --max-draws {max_draws}")
     bins, offset, response = cs.prefilter_model(frame, slab, sky19, ref, device)
     Gt = torch.as_tensor(G.T, device=device)
     Ginv_t = torch.as_tensor(np.linalg.inv(G).T, device=device)
@@ -178,32 +187,51 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log):
     uu = n.astype(np.float64) @ G.T
     P = frame.params_from_unit(slab, uu)
     ok = cs.admit(frame, sky19, ref, P, device) if len(P) else np.zeros(0, bool)
+    P, n = P[ok], n[ok]
     pi = -np.expm1(draws * np.log1p(-q))
     info = {"draws": draws, "q": q, "pi": pi, "prefilter_pass": int(len(n)), "admitted": int(ok.sum())}
     log(f"slab {slab}: {draws} draws, {len(n)} prefilter, {int(ok.sum())} admitted, {time.time() - started:.0f} s")
-    return P[ok], n[ok], pi, info, G
+    return P, n, pi, info, G
 
 
-def finish(store, world, sampled: bool) -> dict[str, dict[str, Any]]:
+def new_store(keys) -> dict[str, dict[str, list[np.ndarray]]]:
+    """Per strip key the hash, both-sector flag and weight lists that strip_patterns appends to."""
+    return {k: {"h1": [], "h2": [], "b": [], "w": []} for k in keys}
+
+
+def strip_summary(h1, h2, w, shape) -> dict[str, Any]:
+    m1, m2 = class_moments(h1, w), class_moments(h2, w)
+    ny, nx = shape
+    k_strip, k_box = ny * nx / REALIZATIONS, NULL_MAX_BOX / REALIZATIONS
+    return {
+        **m1,
+        "k_w_h2": m2["k_w"],
+        "classes_h2": m2["classes"],
+        "strip_pixels": ny * nx,
+        "k_star_strip": k_strip,
+        "k_star_box": k_box,
+        "speedup_bound_strip": speedup_bound(m1["k_w"], k_strip),
+        "speedup_bound_box": speedup_bound(m1["k_w"], k_box),
+    }
+
+
+def finish(store, world, sampled: bool, rng=None, reps=0) -> dict[str, dict[str, Any]]:
+    """Per strip the moments over members tested in either sector (the family) and over members tested in both
+    (the scoring population of the gather cost)."""
     out: dict[str, dict[str, Any]] = {}
     for key, s in store.items():
         if not s["h1"]:
             out[key] = {"tested": 0}
             continue
-        h1, h2 = np.concatenate(s["h1"]), np.concatenate(s["h2"])
+        h1, h2, b = np.concatenate(s["h1"]), np.concatenate(s["h2"]), np.concatenate(s["b"])
         w = np.concatenate(s["w"]) if sampled else np.ones(len(h1))
-        m1, m2 = class_moments(h1, w), class_moments(h2, w)
-        ny, nx = world.skies[key].shape
-        k_strip, k_box = ny * nx / REALIZATIONS, NULL_MAX_BOX / REALIZATIONS
-        out[key] = {
-            **m1,
-            "k_w_h2": m2["k_w"],
-            "strip_pixels": ny * nx,
-            "k_star_strip": k_strip,
-            "k_star_box": k_box,
-            "speedup_bound_strip": speedup_bound(m1["k_w"], k_strip),
-            "speedup_bound_box": speedup_bound(m1["k_w"], k_box),
-        }
+        shape = world.skies[key].shape
+        out[key] = strip_summary(h1, h2, w, shape)
+        out[key]["both"] = strip_summary(h1[b], h2[b], w[b], shape) if b.any() else {"tested": 0}
+        if reps:
+            out[key]["k_w_95"] = bootstrap_k_w(h1, w, rng, reps)
+            if b.any():
+                out[key]["both"]["k_w_95"] = bootstrap_k_w(h1[b], w[b], rng, reps)
     return out
 
 
@@ -216,6 +244,8 @@ def main(argv=None):
     ap.add_argument("--rate", type=float, required=True, help="inclusion rate per lattice point")
     ap.add_argument("--slab-rate", action="append", default=[], help="SLAB=RATE for one slab")
     ap.add_argument("--family", type=Path, help="family directory: membership check and exact K_w")
+    ap.add_argument("--slabs", help="comma-separated slab indices (default: every slab)")
+    ap.add_argument("--max-draws", type=float, default=2e10, help="refuse a slab that needs more uniform draws")
     ap.add_argument("--chunk", type=int, default=1 << 21)
     ap.add_argument("--reps", type=int, default=200)
     qrng_seeds.add_seed_argument(ap, "--seed", required=True, help="sampling seed, qrng:<draw>#<index>")
@@ -240,11 +270,12 @@ def main(argv=None):
     family = cs.Family(a.family) if a.family else None
     gen_t = torch.Generator(device=device)
     gen_t.manual_seed(int(a.seed))
-    store = {k: {"h1": [], "h2": [], "w": []} for k in world.skies}
+    store = new_store(world.skies)
+    chosen = [int(x) for x in a.slabs.split(",")] if a.slabs else list(range(len(space.slabs)))
     slabs, members_sampled = [], 0
-    for slab in range(len(space.slabs)):
+    for slab in chosen:
         try:
-            P, n, pi, info, G = sample_slab(world, slab, rates[slab], gen_t, device, a.chunk, print)
+            P, n, pi, info, G = sample_slab(world, slab, rates[slab], gen_t, device, a.chunk, print, a.max_draws)
         except cs.InfeasibleSlab:
             slabs.append({"slab": slab, "infeasible": True})
             continue
@@ -258,6 +289,7 @@ def main(argv=None):
             if fam:
                 lat = fam[0]["lat"]
                 info["generators_equal_family"] = bool(np.array_equal(lat.gen, G))
+                info["generators_max_difference"] = float(np.abs(np.asarray(lat.gen) - G).max())
                 inside = lat.inside(n[member])
                 keys = lat.encode(n[member][inside])
                 info["sampled_outside_family_box"] = int((~inside).sum())
@@ -272,23 +304,17 @@ def main(argv=None):
         "realizations": REALIZATIONS,
         "slabs": slabs,
         "members_sampled": members_sampled,
-        "strips": finish(store, world, sampled=True),
+        "strips": finish(store, world, True, np.random.default_rng(int(a.boot_seed)), a.reps),
         "seconds_sample": round(time.time() - started, 1),
     }
-    rng = np.random.default_rng(int(a.boot_seed))
-    for key, s in store.items():
-        if s["h1"]:
-            result["strips"][key]["k_w_95"] = bootstrap_k_w(
-                np.concatenate(s["h1"]), np.concatenate(s["w"]), rng, a.reps
-            )
     if family is not None:
-        exact = {k: {"h1": [], "h2": [], "w": []} for k in world.skies}
+        exact = new_store(world.skies)
         for s, lo, hi in family.chunks(1 << 15):
             strip_patterns(world, np.asarray(s["params"][lo:hi]), device, exact)
         result["exact"] = finish(exact, world, sampled=False)
     result["seconds"] = round(time.time() - started, 1)
     (a.out / "pattern-census.json").write_text(json.dumps(result, indent=1) + "\n")
-    print(json.dumps({k: v.get("k_w") for k, v in result["strips"].items()}))
+    print(json.dumps({k: [v.get("k_w"), v.get("both", {}).get("k_w")] for k, v in result["strips"].items()}))
 
 
 if __name__ == "__main__":
