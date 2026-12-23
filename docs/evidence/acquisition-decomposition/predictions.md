@@ -26,3 +26,16 @@ element beyond 1e-9 counts against it.
 The four `sim:belenos` timing slots and the two `b1` durations were read in
 `docs/design/quandela-successor-acquisition-rehearsal.md` before this file, so every duration statistic is
 exploratory. The IQM mock estimates against the billed seconds are descriptive: four points identify no law.
+
+## Shot order within a job (not preregistered)
+
+Written after the whole-run counts of these files were read and before any half of them was computed.
+
+Records: the raw Quantum Inspire files (one file is one job) and the IQM `raw/measurements.json` files (one run is one
+job), whose shots are the ones kept after zero heralding, in returned order. Each circuit splits at `floor(n / 2)`.
+For each bit position of each circuit, the statistic is the two-sided pooled two-proportion z test of the read-1
+fraction of the first half against the second. A position whose pooled fraction is 0 or 1 carries no test. m is the
+number of tests of one job.
+
+Prediction: no drift. It counts against the prediction for a job when the smallest p of the job times m is below 0.01.
+Dependence group: the tests of one job share that job and its calibration; neighboring positions share shots.
