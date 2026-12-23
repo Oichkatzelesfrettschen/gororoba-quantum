@@ -23,6 +23,9 @@ Schrieffer-Wolff), without approaching s = 0:
 - **Second order.** Where C1_w = 0, every kernel vector extends to order 1, with X_w the solution of
   L_(y_0) X_w = -L_w K in the complement of K; the condition at order 2 is C2_w a = 0 with C2_w = K^T L_w X_w. The
   producer computes X_w = -L_(y_0)^T (L_(y_0) L_(y_0)^T + K K^T)^(-1) L_w K and checks L_(y_0) X_w = -L_w K exactly.
+  For a polynomial matrix A(s) = A_0 + s A_1 + s^2 A_2 + ... the order-2 form gains a term,
+  C2 = K^T (A_1 X + A_2 K) with A_0 X = -A_1 K; on a line A_2 = 0, and on diag(J, s^2 J), J = [[0, 1], [-1, 0]],
+  the term K^T A_2 K alone decides the limit (self-test control).
 
 The tree is the sequence of these orders: a direction leaves it at the first order whose form has the generic
 corank.
