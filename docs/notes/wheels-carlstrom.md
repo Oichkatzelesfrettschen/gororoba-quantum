@@ -59,6 +59,16 @@ The following are inferences about the code, not statements of the paper.
 A = Q and S = Q minus 0. That wheel is isomorphic to example 1 on p. 6.
 Every class has the canonical pair (q, 1), (1, 0) = /0 or (0, 0) = 0/0.
 
+Lean, over every field and for every size, in gororoba-math at
+`ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5`:
+
+| File | SHA-256 | Statements on the elimination loop |
+| --- | --- | --- |
+| `lean/GororobaMath/LinearAlgebra/WheelElimination.lean` | `1c2e68965d898c2f3876382e91132dec37393aaaf25e56bac3db2f6000c81791` | All components are finite exactly when every leading principal minor is nonzero, and then they are the unique solution; otherwise none is. The loop over the common meadow gives the image. |
+| `lean/GororobaMath/LinearAlgebra/WheelZeroPivot.lean` | `76ce4fd501b609bd67294d92aeeacd91d1deec99d8d184f850e366e0dd6ad1d0` | A first zero pivot before the last index gives bottom everywhere. At the last index a solvable system gives bottom everywhere and an unsolvable one gives infinity last. |
+
+That the Lean loop is the loop of `solve` is read, not proved.
+
 The module's self-test names each law by its label:
 - Definition 1.1 (1)-(8);
 - Proposition 4.3 (10)-(12).

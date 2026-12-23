@@ -20,6 +20,7 @@ repository-relative; a branch name stands for its worktree.
 | [cd_level_folds checked modulus](cd-levels-checked-modulus/README.md) | OddPrime: the primality test once per field |
 | [stiefel_pfaffian_identity twelve-base bound](stiefel-miller-rabin-bound/README.md) | Miller-Rabin docstring bound and the refuted pseudoprime finding |
 | [Codex review shared scripts](codex-review-shared-scripts/record.md) | The guide and runbooks run the scripts of gororoba-infrastructure |
+| [Kernel block citations](kernel-block-citations/record.md) | Lean and Rocq theorems in five rows of the A_5 findings ledger |
 | [Code Review Rules](code-review-rules/record.md) | The section of the guide that the hosted review reads, its baseline and its test |
 | [Guide skill name](guide-skill-name/record.md) | The guide names the skill that holds the CI lane rule |
 | [TESS detector falsification](tess-detector-falsification/record.md) | Huber detector, unit-flux GLS, gap rule and the sector 19 blind search |
@@ -473,9 +474,18 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [cd-block-sign-parity/record.md](cd-block-sign-parity/record.md) | agy Carbon medium and opencode Savant, then the Advisor, on the proof that parallel sign blocks hold an even number of minus signs at every level (PR 1369) |
 | [anticommuting-units/record.md](anticommuting-units/record.md) | agy Neon low and opencode Savant, then the Advisor, on the count of maximal unit sets, the two-term criterion at every level and the vanishing differentials on O (PR 1347) |
 | [annihilator-differential/record.md](annihilator-differential/record.md) | agy Neon low and opencode Savant, then the Advisor, on the maps P L_b (I - P) of a sedenion annihilator and the first dense-equation batch of the archive audit (PR 1355) |
+| [eigenvalue-one-witnesses/record.md](eigenvalue-one-witnesses/record.md) | agy Neon low and opencode Savant, then the Advisor, on the exact dimensions of the eigenvalue-one eigenspace on A_5 and the second dense-equation batch of the archive audit (PR 1374) |
+| [left-square-span/record.md](left-square-span/record.md) | agy Neon low and opencode Savant, then the Advisor, on the proof of the dimension of the span of L_a^T L_a in every A_n and the verdicts on 593 further archive claims |
+| [sedenion-norm-defect/record.md](sedenion-norm-defect/record.md) | agy Neon low, opencode Savant and DeepSeek v4.1 flash, then the Advisor, on the closed form of the sedenion norm defect and the screen of the remaining archive conversations (PR 1381) |
 | [norm-multiplicative-citation/record.md](norm-multiplicative-citation/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean proofs of the norm-multiplicative bound in the crosswalk (PR 1354) |
 | [quandela-seconds-and-device-drafts/record.md](quandela-seconds-and-device-drafts/record.md) | agy Neon low, opencode Savant, a delta read and the Advisor, with agy Carbon medium on the case, on the seconds plan of Quandela, two Belenos cases answered by retained runs and the Tuna-17 readout control (PR 1368) |
 | [parallel-rule-floor/record.md](parallel-rule-floor/record.md) | agy Neon low and opencode Savant, then the Advisor, on the 100 ms floor of the process-pool rule (PR 1356) |
 | [lean-two-term-and-null-cone-citations/record.md](lean-two-term-and-null-cone-citations/record.md) | agy Neon low and opencode Savant, then the Advisor, on citing the Lean two-term law and split null-cone rule in rows A5-629 to A5-631 and A5-766 (PR 1361) |
 | [a5-level-doubling/review.md](a5-level-doubling/review.md) | agy Neon low and opencode Savant on the pair rule, the pencil doubling, the slice at dimension 16 and the star criterion (PR 1362) |
 | [workstation-name-placeholder/record.md](workstation-name-placeholder/record.md) | agy Neon low and opencode Nemotron, then the Advisor, on replacing the workstation name in 23 records (PR 1366) |
+| [quandela-input-override-and-one-job-case/record.md](quandela-input-override-and-one-job-case/record.md) | opencode Savant, agy Carbon medium twice and the Advisor on the Belenos input-override result and the one-job Ascella case (PR 1375) |
+| [quandela-noise-model-and-designs/record.md](quandela-noise-model-and-designs/record.md) | agy Carbon medium twice, opencode Savant and the Advisor on the Belenos mesh noise model, its wrong routing states, the input-override case and the Ascella design study (PR 1371) |
+| [lean-citations-sign-laws/record.md](lean-citations-sign-laws/record.md) | agy Neon low, opencode Savant and the Advisor on the citations of eight Lean files of the sign laws and of wheel elimination (PR 1380) |
+| [cd-signature-classes/record.md](cd-signature-classes/record.md) | agy Neon low, opencode Savant and the Advisor on the two signature classes of A_4 over F_3 (PR 1378) |
+| [A_5 ledger field labels](a5-ledger-any-labels/record.md) | Verdict on every findings row that read `any`, with exact kernel dimensions over Q and four prime fields |
+| [tess-annulus-residual/record.md](tess-annulus-residual/record.md) | agy Neon low and opencode Savant on the annulus residual test of the sector 59 offset bias and the census of unscored sectors (PR 1377) |

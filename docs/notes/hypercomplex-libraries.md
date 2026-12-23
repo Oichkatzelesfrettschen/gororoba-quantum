@@ -45,3 +45,5 @@ The "both" hosts are the build host's Arch packages and `gq-max` ([gq-max.lock.t
 - A Clifford package cannot be extended to the octonions, since the algebra is associative.
 
 The generalized procedure for qualifying a library is in the skill `write-exact-research-python` (`references/hypercomplex.md`).
+
+[Signed Gram blocks and Clifford actions](topics/gram-clifford.md) checks the generator actions through Cl(0,8), separates the two operator orders and derives the real spectral gap.

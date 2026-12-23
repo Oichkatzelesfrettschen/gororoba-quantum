@@ -32,3 +32,27 @@ Readers: agy Neon low and opencode Savant on the first head; the Advisor last; o
 ## Advisor on the post-Codex head
 
 Sound: the parallel rewrite reproduces every retained count, and the QRNG rerun meets its recorded prediction. The review tier reads T3 at d088184ec because the change now touches the seed ledger.
+
+## Delta reader (owner choice: one free opencode reader), on dd38cd12b..d088184ec
+
+The pull request merged at 2026-12-22T19:20:41Z (d362f4e0a) before this read ran; its finding lands in a follow-up.
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| Nemotron 1: first_unit_check equals one iteration of the serial loop (not run in the reader's sandbox) | confirmed | the --flip35 replay gives the retained 29 mismatches, and M = 256, 512, 1024 give the retained pair counts with 0 mismatches |
+| Nemotron 2 to 5: the table is drawn once before the map; --random keeps row and column 0 and takes index 519 alone; the records agree on 191 and keep 182 as history; pairs equal (M-1)(M-2) | confirmed | as the reader states, with file and line |
+| Nemotron 6: the usage line reads the table options as exclusive, but the code accepts several, and --flip35 --random erases the flip | survives, fixed in the follow-up | t7_associator.py accepts at most one table option and exits 2 on a second |
+
+## Follow-up readers (agy Neon low and Nemotron), on the follow-up branch
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| Neon 1, Nemotron 1: single options keep the retained counts | confirmed | none, --transpose, --flip35, --twist and --random give 0, 0, 29, 0 and 191 mismatches at M = 16 |
+| Neon 2: a repeated option (--flip35 --flip35) runs | boundary | the table equals the single-option table, since each option applies once; the guard exists for options that compose |
+| Neon 3: sign_table read the whole argv, so a root path equal to an option name counted as one | survives, fixed | sign_table reads sys.argv[3:], the options after QUANTUM_ROOT and M; with a root named `--flip35` and no option, the previous script reports 29 mismatches and the fixed one 0 |
+| Neon 4: exit 2 collides with an existing status | refuted | main returns 0 on agreement and 1 on mismatches |
+| Neon 5: the raw reader reports are not in the tree | boundary | raw reports stay in the ignored local review directory; this record carries each finding |
+| Nemotron 3: a reader of the current file alone may miss that the code once accepted several options | boundary | the delta-reader section above records the earlier behavior and its fix; the script carries no history |
+| Nemotron 2: the exit-2 check could be bypassed | refuted | --flip35 --random and --twist --transpose exit 2 with the message |
+
+Hosted Codex round on the follow-up head 7c1a034da: clean (receipt comment, no inline finding). The Advisor, as last reviewer before that round, raised the root-name check, the repeated-option wording, the split of the Neon 5 and Nemotron 3 rows and the residual-risk search; each is resolved above or in the pull-request body.

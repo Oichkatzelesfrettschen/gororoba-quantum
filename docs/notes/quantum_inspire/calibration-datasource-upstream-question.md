@@ -1,7 +1,9 @@
-# Calibration datasource: question to the provider (unsent draft)
+# Calibration datasource: question to the provider (dropped, never sent)
 
-Status: draft, unsent. The [contact-route audit](upstream-readout-report.md#verified-contact-routes) owns the
-verified addresses; the owner chooses the route and sends the text.
+Status: dropped by the owner on 2026-12-23 and never sent. The public dashboard shows the values of Tuna-9 again, and the
+[drive-context draft](tuna17-drive-context-bracket-case-draft.md) carries its own readout control. A result that needs the
+calibration in force when a job ran reopens the question; the [contact-route
+audit](upstream-readout-report.md#verified-contact-routes) owns the verified addresses.
 
 ## Observations the question rests on
 

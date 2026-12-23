@@ -2,6 +2,8 @@
 
 For nonzero distinct a, b < M, count x < M with (e_a e_x) e_b = e_a (e_x e_b) and compare with 4 + d_M(a, b).
 Usage: python3 t7_associator.py QUANTUM_ROOT M [--transpose | --flip35 | --twist | --random]
+At most one table option applies; a second, different option exits 2, since the options would compose in an
+unstated order and --random redraws every entry that --flip35 or --twist sets.
 --twist applies the basis sign change e_i -> -e_i for i in {3, 5, 6, 9, 12}:
 s(a, b) -> eps_a eps_b eps_(a xor b) s(a, b).
 --random keeps row 0 and column 0 and replaces every other entry by +-1 from numpy's default_rng seeded with
@@ -19,8 +21,15 @@ sys.path.insert(0, str(Path(sys.argv[1]) / "gororoba_quantum"))
 import parallel  # noqa: E402
 from cd_core import cd_sign  # noqa: E402
 
+TABLE_OPTIONS = ("--transpose", "--flip35", "--twist", "--random")
+
 
 def sign_table(m: int, argv: list[str]) -> np.ndarray:
+    chosen = [option for option in TABLE_OPTIONS if option in argv]
+    if len(chosen) > 1:
+        listed = ", ".join(TABLE_OPTIONS)
+        print(f"t7_associator: choose at most one of {listed}; got {' '.join(chosen)}", file=sys.stderr)
+        raise SystemExit(2)
     s = np.array([[cd_sign(m, p, q) for q in range(m)] for p in range(m)], dtype=np.int8)
     if "--transpose" in argv:
         s = np.ascontiguousarray(s.T)
@@ -63,7 +72,7 @@ def first_unit_check(item: tuple[np.ndarray, int]) -> tuple[int, int, tuple[int,
 
 def main() -> int:
     m = int(sys.argv[2])
-    s = sign_table(m, sys.argv)
+    s = sign_table(m, sys.argv[3:])
     bad = checked = 0
     for miss, pairs, first in parallel.ordered_map(first_unit_check, [(s, a) for a in range(1, m)]):
         bad += miss

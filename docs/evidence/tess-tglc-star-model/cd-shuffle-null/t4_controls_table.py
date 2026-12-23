@@ -78,7 +78,9 @@ def main():
     pairs += [(m, registered.DROPPED[m.lstrip("cds")]) for m in ("cd127", "cds127", *registered.SHUFFLES)]
     for mode, base in pairs:
         r = registered.compare(scores[mode], scores[base])
-        print(f"{mode} - {base}: shift {r['mean']:+.3f} +- {r['error']:.3f} ({r['reading']}); below {r['fraction']:.3f}")
+        print(
+            f"{mode} - {base}: shift {r['mean']:+.3f} +- {r['error']:.3f} ({r['reading']}); below {r['fraction']:.3f}"
+        )
     r = registered.compare(scores["flip"], scores["reverse"])
     print(f"axis 1: flip - reverse: shift {r['mean']:+.3f} +- {r['error']:.3f} (predicted above 0, at most +0.12)")
     mean, error = pooled(scores, ("cd9", "cds9"), ("flip",))

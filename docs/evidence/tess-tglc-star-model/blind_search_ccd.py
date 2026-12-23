@@ -3,7 +3,8 @@
 Options, anywhere after the command: --ccd N selects CCD 1 to 4 for every command (bin writes BINNED/field.json, and
 every command that reads BINNED refuses a directory of another CCD); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; another variant keeps its passes in
-OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does.
+OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
+prepare the next core on a worker thread while the GPU scores the current one.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
@@ -19,13 +20,17 @@ Subcommands, run on the compute workstation from the repository's Python environ
   admit3 BINNED OUT EVIDENCE      the same on the stage 3 passes and their normalized score
   gpucheck                        the GPU stack against shift_sum on a random cube
   gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
-  search BINNED OUT MODE [I J]    MODE forward, reverse, inject or flux (flux-calibrated injections): the core
-                                  squares (all 64, or core I, J) searched on
+  search BINNED OUT MODE [I J...] MODE forward, reverse, inject or flux (flux-calibrated injections): the core
+                                  squares (all 64, or the cores I J given in pairs) searched on
                                   the GPU -> OUT/search-MODE/core-I-J.tsv and .npz
-  search3 BINNED OUT MODE [I J]   the same with the stage 3 detector (BACKGROUND3 and the empirical random-path null;
+  search3 BINNED OUT MODE [I J...] the same with the stage 3 detector (BACKGROUND3 and the empirical random-path null;
                                   peaks on the normalized score) -> OUT/search3-MODE/, with the best peaks of each
                                   of the four distance shells in OUT/search3-MODE/shells-core-I-J.tsv; MODE grid7 is
-                                  the flux grid of factors 1, 1.5, 2 and 3 of GRID7_UNIT_FLUX at 33 to 80 au
+                                  the flux grid of factors 1, 1.5, 2 and 3 of GRID7_UNIT_FLUX at 33 to 80 au; MODE of
+                                  search and search3 may list modes joined by commas (forward,cd9,cds9): the forward,
+                                  flip, cdP and cdsP modes of a list share one preparation of the core, reverse and
+                                  the revdP modes another, and each mode writes the folder and files a single-mode
+                                  run writes
 
 PREDICTIONS-blind-s19-ccd.md holds the detector, null, admission rule and predictions, committed before the mosaic
 existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
@@ -33,10 +38,13 @@ existed. TESS vectors come from blind_search_s19.py vectors OUT 19.
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -94,6 +102,10 @@ CCD3_NULL_TRACK_SEED = 50013
 # The empirical null of a pixel needs this many supported trial-track scores pooled in its box; fewer leave it NaN.
 NULL_MIN_SAMPLES = 64
 ENGINE = "fused"
+# How a chunk's run partial sums are built: "kernel" in one Triton launch, "loop" as Python slice additions.
+PARTIALS = "kernel"
+# Threads of the matched filter's per-bin scipy correlations; the arrays equal the single call's bit for bit.
+MATCHED_FILTER_WORKERS = 2
 # The stage 3 background variant, selected by PREDICTIONS-decorrelated-background.md and PREDICTIONS-han-background.md
 # (the only variant with a fixed-trial width of at most 1.5 and the largest injected significance).
 BACKGROUND3 = "V2k30"
@@ -115,7 +127,7 @@ VARIANTS = re.compile(r"V0v|V1|V4w?|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
 # A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit P that keeps at least half the
-# bins live (1 <= P < 128 at 140 bins); cd_shuffle refuses any other unit.
+# bins live (every P from 1 to 255 at 189 bins); cd_shuffle refuses any other unit.
 CD_MODE = re.compile(r"^cds?([1-9][0-9]{0,2})$")
 # Controls of the shuffle null: flip reverses the finished score images on the forward time axis, and revdP is the
 # reversed pass without the bins that unit P's shuffle leaves empty.
@@ -469,24 +481,31 @@ class GpuStack:
     """Shift-and-add of the per-bin images u, f, w and support on the GPU, with the two TESS orbits summed apart.
 
     stack(dx, dy)[o, a, y, x] = sum over bins t of orbit o of image a at (y + dy[t], x + dx[t]), zero outside the
-    frame, the sum shift_sum forms.
+    frame, the sum shift_sum forms. The tensors of __init__ and stack live on device; the batched routes need CUDA.
     """
+
+    device = "cuda"
 
     def __init__(self, u, f, w, support, split, pad):
         import torch
 
         self.torch = torch
         count, height, width = f.shape
-        data = np.nan_to_num(np.stack([u, f, w, support]).astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
-        self.data = torch.zeros((4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device="cuda")
-        self.data[:, :, pad : pad + height, pad : pad + width] = torch.from_numpy(data).to("cuda")
+        self.data = torch.zeros((4, count, height + 2 * pad, width + 2 * pad), dtype=torch.float32, device=self.device)
+        # Each image goes over as float64 and is cast to float32 on the device before nan_to_num, the order of the
+        # host route (round to nearest even in both), so the bits are the host route's without three host copies.
+        for plane, image in enumerate((u, f, w, support)):
+            cast = torch.from_numpy(np.ascontiguousarray(image, dtype=np.float64)).to(self.device).to(torch.float32)
+            self.data[plane, :, pad : pad + height, pad : pad + width] = torch.nan_to_num(
+                cast, nan=0.0, posinf=0.0, neginf=0.0
+            )
         self.count, self.height, self.width, self.pad, self.split = count, height, width, pad, split
 
     def stack(self, dx, dy):
         if np.max(np.abs(dx)) > self.pad or np.max(np.abs(dy)) > self.pad:
             raise ValueError("shift beyond the padding")
         h, w, p = self.height, self.width, self.pad
-        acc = self.torch.zeros((2, 4, h, w), dtype=self.torch.float32, device="cuda")
+        acc = self.torch.zeros((2, 4, h, w), dtype=self.torch.float32, device=self.device)
         for t in range(self.count):
             y, x = p + int(dy[t]), p + int(dx[t])
             acc[0 if t < self.split else 1] += self.data[:, t, y : y + h, x : x + w]
@@ -499,6 +518,32 @@ class GpuStack:
             for begin, end in ((0, self.split), (self.split, self.count))
             for a in range(begin, end, group)
         ]
+
+    def build_partials(self, buffer, runs, keys, counts, block=1024):
+        """Fill buffer[q] with the partial sum of pattern q of its run in one launch: bit-equal to the slice additions
+        of the loop route, which PARTIALS = "loop" keeps as the reference."""
+        tables = tuple(self.torch.from_numpy(a).to("cuda") for a in pattern_tables(runs, keys, counts))
+        self.launch_partials(buffer, tables, sum(counts), tables[2].shape[1], block)
+
+    def launch_partials(self, buffer, tables, total, group, block=1024):
+        hp, wp = self.data.shape[2], self.data.shape[3]
+        plane = hp * wp
+        _partials_kernel()[(total, triton_cdiv(plane, block))](
+            self.data, buffer, *tables, total, self.count * plane, plane, hp, wp, BLOCK=block, GROUP=group
+        )
+
+    def loop_partials(self, buffer, runs, keys, counts):
+        """The partial sums of build_partials as a Python loop of slice additions, the route it is checked against."""
+        hp, wp = self.data.shape[2], self.data.shape[3]
+        buffer.zero_()
+        first = 0
+        for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
+            stack = buffer[first : first + size]
+            for index, pattern in enumerate(patterns.reshape(size, e - a, 2)):
+                for t, (rx, ry) in zip(range(a, e), pattern, strict=True):
+                    y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
+                    stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
+            first += size
 
     def partial_chunks(self, everything, runs, budget_bytes):
         """(start, chunk, keys, partials) per chunk of tracks whose run partial sums fit in budget_bytes."""
@@ -525,20 +570,16 @@ class GpuStack:
                 self.pool = None
                 self.pool = torch.empty(max(elements, int(budget_bytes // 4)), dtype=torch.float32, device="cuda")
             buffer = self.pool[:elements].view(sum(counts), 4, hp, wp)
-            buffer.zero_()
+            kernel = PARTIALS == "kernel" and self.data.is_cuda and 4 * self.count * hp * wp < 2**31
+            (self.build_partials if kernel else self.loop_partials)(buffer, runs, keys, counts)
             partials, first = [], 0
-            for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
-                stack = buffer[first : first + size]
-                for index, pattern in enumerate(patterns.reshape(size, e - a, 2)):
-                    for t, (rx, ry) in zip(range(a, e), pattern, strict=True):
-                        y0, y1, x0, x1 = max(0, -ry), min(hp, hp - ry), max(0, -rx), min(wp, wp - rx)
-                        stack[index, :, y0:y1, x0:x1] += self.data[:, t, y0 + ry : y1 + ry, x0 + rx : x1 + rx]
-                partials.append(stack)
+            for size in counts:
+                partials.append(buffer[first : first + size])
                 first += size
             self.buffer = buffer
             yield start, chunk, keys, partials
             # The caller drops its references before the next chunk, so one buffer lives at a time.
-            del buffer, partials, stack
+            del buffer, partials
             self.buffer = None
             start += len(chunk)
 
@@ -586,13 +627,89 @@ class GpuStack:
             del flats
 
 
-def _triton_kernel():
+def pattern_tables(runs, keys, counts):
+    """The first bin, the bin count and the (column, row) offsets of each bin of every pattern of a chunk, in the order
+    of its partial sums: int32 arrays of shape (n,), (n,) and (n, group, 2), offsets zero past a short run."""
+    group = max(e - a for a, e in runs)
+    total = sum(counts)
+    first = np.empty(total, dtype=np.int32)
+    bins = np.empty(total, dtype=np.int32)
+    rel = np.zeros((total, group, 2), dtype=np.int32)
+    at = 0
+    for (a, e), (patterns, _), size in zip(runs, keys, counts, strict=True):
+        first[at : at + size], bins[at : at + size] = a, e - a
+        rel[at : at + size, : e - a] = patterns.reshape(size, e - a, 2)
+        at += size
+    return first, bins, rel
+
+
+def _require_unfused_triton():
     # Triton 3.9 warns unless multiply-add contraction is chosen; contraction off keeps the batched route's rounding.
     # Triton reads the flag when it loads; a module loaded earlier with fusion on would make the kernel round
     # differently from the batched torch route.
     if "triton" in sys.modules and os.environ.get("TRITON_DEFAULT_FP_FUSION") != "0":
         raise RuntimeError("triton was imported before TRITON_DEFAULT_FP_FUSION=0 was set")
     os.environ["TRITON_DEFAULT_FP_FUSION"] = "0"
+
+
+@functools.cache
+def _partials_kernel():
+    _require_unfused_triton()
+    import triton
+    import triton.language as tl
+
+    @triton.jit
+    def build_partials(
+        data,
+        out,
+        first,
+        count,
+        rel,
+        total,
+        tplane,
+        plane,
+        hp,
+        wp,
+        BLOCK: tl.constexpr,
+        GROUP: tl.constexpr,
+    ):
+        # Program (q, block) sums the bins of partial q at BLOCK flat pixels of a padded image, the four images in
+        # turn: a left-to-right float32 sum from +0.0 in bin order, as the slice additions of the loop route form it.
+        # A term outside the padded image is the +0.0 the loop route never adds; an acc of -0.0 cannot arise, since
+        # +0.0 + (-0.0) is +0.0, so adding that +0.0 leaves the sum's bits unchanged.
+        q = tl.program_id(0)
+        at = tl.program_id(1) * BLOCK + tl.arange(0, BLOCK)
+        live = at < plane
+        y = at // wp
+        x = at - y * wp
+        start = tl.load(first + q)
+        bins = tl.load(count + q)
+        a0 = tl.zeros((BLOCK,), tl.float32)
+        a1 = tl.zeros((BLOCK,), tl.float32)
+        a2 = tl.zeros((BLOCK,), tl.float32)
+        a3 = tl.zeros((BLOCK,), tl.float32)
+        for k in tl.static_range(GROUP):
+            rx = tl.load(rel + (q * GROUP + k) * 2)
+            ry = tl.load(rel + (q * GROUP + k) * 2 + 1)
+            yy = y + ry
+            xx = x + rx
+            ok = live & (k < bins) & (yy >= 0) & (yy < hp) & (xx >= 0) & (xx < wp)
+            src = ((start + k) * hp + yy) * wp + xx
+            a0 += tl.load(data + src, mask=ok, other=0.0)
+            a1 += tl.load(data + src + tplane, mask=ok, other=0.0)
+            a2 += tl.load(data + src + 2 * tplane, mask=ok, other=0.0)
+            a3 += tl.load(data + src + 3 * tplane, mask=ok, other=0.0)
+        dst = q.to(tl.int64) * 4 * plane + at
+        tl.store(out + dst, a0, mask=live)
+        tl.store(out + dst + plane, a1, mask=live)
+        tl.store(out + dst + 2 * plane, a2, mask=live)
+        tl.store(out + dst + 3 * plane, a3, mask=live)
+
+    return build_partials
+
+
+def _triton_kernel():
+    _require_unfused_triton()
     import triton
     import triton.language as tl
 
@@ -771,7 +888,9 @@ def shell_of_distance(delta):
     return int(np.searchsorted(shell_edges(), delta))
 
 
-def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e9, block=128, shell_of=None):
+def fused_search(
+    gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e9, block=128, shell_of=None, num_warps=4
+):
     """Per output pixel, the first track of largest robust score and of largest plain score, in one Triton kernel.
 
     shell_of gives each track's shell, 0 to SHELLS - 1 (every track in shell 0 when omitted); the kernel also keeps,
@@ -849,6 +968,7 @@ def fused_search(gpu, shifts, window, kappa, min_cover, group=5, budget_bytes=6e
             oh * ow,
             *shell_state.values(),
             BLOCK=block,
+            num_warps=num_warps,
         )
     return {name: tensor.cpu().numpy() for name, tensor in {**state, **shell_state}.items()}
 
@@ -1153,16 +1273,28 @@ def check_variant(variant):
     return variant
 
 
+def window_clean():
+    """gpu_clean_cube with a CUDA device, else clean_cube: the two return the same arrays."""
+    torch = sys.modules.get("torch")
+    if torch is None:
+        try:
+            torch = __import__("torch")
+        except ImportError:
+            return clean_cube
+    return gpu_clean_cube if torch.cuda.is_available() else clean_cube
+
+
 def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
     PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes."""
     check_variant(variant)
+    clean = window_clean()
     if variant == "V4" or variant.startswith("V4k"):
-        residual, _ = clean_cube(
+        residual, _ = clean(
             cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
     else:
-        residual, _ = gpu_clean_cube(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
+        residual, _ = clean(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
     if variant in ("V4", "V4w"):
         residual = box_median_subtract(column_median_subtract(residual), 7)
     elif variant == "V1":
@@ -1287,7 +1419,45 @@ def search_folder(out, mode, detector="stage2", variant=None):
     return Path(out) / f"{search_prefix(detector, variant)}-{mode}"
 
 
-def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
+@dataclass
+class PreparedCore:
+    """What the modes of one preparation share on a core: the per-bin images u, f and w before any shuffle, the bins,
+    the distinct trial tracks with their shells, and the geometry that places a peak. search_prepared reads these and
+    changes none of them."""
+
+    u: np.ndarray
+    f: np.ndarray
+    w: np.ndarray
+    times: np.ndarray
+    split: int
+    trials: list[tuple[float, np.ndarray, np.ndarray]]
+    shells: list[int]
+    pad: int
+    window: tuple[int, int, int, int]
+    column0: int
+    row0: int
+    east: np.ndarray
+    north: np.ndarray
+
+
+def preparation_key(mode):
+    """forward, flip and every cdP and cdsP read the unmodified cube and bins and differ after the matched filter, so
+    they share one preparation; reverse and every revdP share the reversed one; every other mode edits the cube or the
+    bins first and prepares alone."""
+    if mode in ("forward", "flip") or CD_MODE.match(mode):
+        return "forward"
+    return "reverse" if REVD_MODE.match(mode) else mode
+
+
+def cd_unit(mode):
+    """(unit, signed) of a mode cdP or cdsP, None for any other mode."""
+    cd = CD_MODE.match(mode)
+    return (int(cd.group(1)), mode.startswith("cds")) if cd else None
+
+
+def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
+    """The PreparedCore of core i, j for the modes that share preparation_key(mode): the cube with the mode's edits,
+    its background, the matched filter, the score images and the distinct trial tracks."""
     import json
 
     from astropy.io import fits
@@ -1326,7 +1496,7 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
             n_inj = _unit(*wcs.all_pix2world(pixel[None, :], 0)[0])
             track = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n_inj, delta, np.zeros(3)))
             cube = s19.inject(cube, grid, times, [track], factor * s19.WD81_AMPLITUDE)
-    if mode == "reverse" or REVD_MODE.match(mode):
+    if preparation_key(mode) == "reverse":
         times, cube = 2.0 * t0 - times[::-1], cube[::-1].copy()
         tess = s19.tess_positions(Path(out), SECTOR, times)
     split = int(np.argmax(np.diff(times))) + 1
@@ -1335,17 +1505,11 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
             raise SystemExit("the stage 3 background is unset until its selection record decides it")
         residual, variance = stage3_background(cube, times, variant or BACKGROUND3)
     else:
-        residual, variance = gpu_clean_cube(
+        residual, variance = window_clean()(
             cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
-    f, w = matched_filter(residual, variance, centre_kernel(grid))
+    f, w = matched_filter(residual, variance, centre_kernel(grid), workers=MATCHED_FILTER_WORKERS)
     u = score_images(f, w)
-    cd = CD_MODE.match(mode)
-    if cd:
-        u, f, w = apply_cd_shuffle(u, f, w, *cd_shuffle(len(times), int(cd.group(1)), mode.startswith("cds")))
-    elif mode == "flip" or REVD_MODE.match(mode):
-        u, f, w = apply_order_control(u, f, w, mode)
-    support = (w > 0).astype(np.float64)
     span = float(times[-1] - times[0])
     trials, seen = [], set()
     for delta in distance_grid():
@@ -1357,27 +1521,53 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
                 seen.add(key)
                 trials.append((float(delta), v, shifts))
     pad = int(max(np.max(np.abs(s[2])) for s in trials)) + 1
-    gpu = GpuStack(u, f, w, support, split, pad)
-    window = (cy0 - sy0, cy0 - sy0 + CORE, cx0 - sx0, cx0 - sx0 + CORE)
-    engine = fused_search if ENGINE == "fused" else torch_search
-    shells = [shell_of_distance(delta) for delta, *_ in trials]
-    maps = engine(
-        gpu, [shifts for *_, shifts in trials], window, huber_kappa(), s19.MIN_COVERAGE * len(times), shell_of=shells
+    east, north = s19._tangent(n0)
+    return PreparedCore(
+        u=u,
+        f=f,
+        w=w,
+        times=times,
+        split=split,
+        trials=trials,
+        shells=[shell_of_distance(delta) for delta, *_ in trials],
+        pad=pad,
+        window=(cy0 - sy0, cy0 - sy0 + CORE, cx0 - sx0, cx0 - sx0 + CORE),
+        column0=cx0 + c0,
+        row0=cy0 + r0,
+        east=east,
+        north=north,
     )
-    orbits = np.stack([maps["orbit1"], maps["orbit2"]])
+
+
+def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
+    """Score one mode on a PreparedCore and write its core files. A shuffle returns new arrays, so prep serves the next
+    mode as it served this one."""
+    u, f, w = prep.u, prep.f, prep.w
+    unit = cd_unit(mode)
+    if unit:
+        u, f, w = apply_cd_shuffle(u, f, w, *cd_shuffle(len(prep.times), *unit))
+    elif mode == "flip" or REVD_MODE.match(mode):
+        u, f, w = apply_order_control(u, f, w, mode)
+    support = (w > 0).astype(np.float64)
+    gpu = GpuStack(u, f, w, support, prep.split, prep.pad)
+    engine = fused_search if ENGINE == "fused" else torch_search
+    trials = prep.trials
     shift_list = [shifts for *_, shifts in trials]
+    maps = engine(gpu, shift_list, prep.window, huber_kappa(), s19.MIN_COVERAGE * len(prep.times), shell_of=prep.shells)
+    orbits = np.stack([maps["orbit1"], maps["orbit2"]])
     if detector == "stage3":
         null_mean, null_scale = empirical_null(
             gpu,
             shift_list,
-            window,
+            prep.window,
             huber_kappa(),
-            s19.MIN_COVERAGE * len(times),
+            s19.MIN_COVERAGE * len(prep.times),
             seed=CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED,
         )
         maps["snr"] = (maps["robust"] - null_mean) / null_scale
         maps["null_mean"], maps["null_scale"] = null_mean, null_scale
-    east, north = s19._tangent(n0)
+    east, north = prep.east, prep.north
+    cx0, cy0 = prep.column0, prep.row0
     lines = [
         "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\t"
         "orbit1\torbit2\tshare1\n"
@@ -1387,8 +1577,8 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
         statistics = (("snr", "trial_r", "robust"), *statistics)
     for statistic, key, other in statistics:
         values = maps[statistic]
-        peaks = local_peaks(values, np.isfinite(values))
-        for rank, (value, x, y) in enumerate(peaks[:PEAKS_PER_CORE], start=1):
+        peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
+        for rank, (value, x, y) in enumerate(peaks, start=1):
             delta, v, _ = trials[int(maps[key][y, x])]
             o1, o2, s1 = (
                 (orbits[0, y, x], orbits[1, y, x], maps["share_r"][y, x])
@@ -1396,7 +1586,7 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
                 else (np.nan, np.nan, np.nan)
             )
             lines.append(
-                f"{i},{j}\t{rank}\t{statistic}\t{value:.4f}\t{x + cx0 + c0}\t{y + cy0 + r0}\t{delta:.3f}\t"
+                f"{i},{j}\t{rank}\t{statistic}\t{value:.4f}\t{x + cx0}\t{y + cy0}\t{delta:.3f}\t"
                 f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps[other][y, x]):.4f}\t{o1:.4f}\t{o2:.4f}\t"
                 f"{s1:.4f}\n"
             )
@@ -1408,10 +1598,11 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
         shell_lines = [lines[0].rstrip("\n") + "\tshell\n"]
         for shell in range(SHELLS):
             values = (maps["shell_robust"][shell] - null_mean) / null_scale
-            for rank, (value, x, y) in enumerate(local_peaks(values, np.isfinite(values))[:PEAKS_PER_CORE], start=1):
+            peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
+            for rank, (value, x, y) in enumerate(peaks, start=1):
                 delta, v, _ = trials[int(maps["shell_trial"][shell][y, x])]
                 shell_lines.append(
-                    f"{i},{j}\t{rank}\tsnr\t{value:.4f}\t{x + cx0 + c0}\t{y + cy0 + r0}\t{delta:.3f}\t"
+                    f"{i},{j}\t{rank}\tsnr\t{value:.4f}\t{x + cx0}\t{y + cy0}\t{delta:.3f}\t"
                     f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps['shell_robust'][shell][y, x]):.4f}\t"
                     f"{maps['shell_orbit1'][shell][y, x]:.4f}\t{maps['shell_orbit2'][shell][y, x]:.4f}\t"
                     f"{maps['shell_share'][shell][y, x]:.4f}\t{shell + 1}\n"
@@ -1421,22 +1612,157 @@ def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
     np.savez_compressed(
         folder / f"core-{i}-{j}.npz", robust=maps["robust"].astype(np.float32), plain=maps["plain"].astype(np.float32)
     )
-    return len(trials)
 
 
-def search_cmd(binned, out, mode, cores, detector="stage2", variant=None):
-    if mode not in MODES and mode != "flip" and not CD_MODE.match(mode) and not REVD_MODE.match(mode):
-        raise SystemExit("MODE is forward, reverse, inject, flux, grid, grid7, cdP, cdsP, flip or revdP")
-    for i, j in cores:
-        if (search_folder(out, mode, detector, variant) / f"core-{i}-{j}.tsv").exists():
-            continue
+def release_gpu():
+    """Return the cached CUDA blocks of a finished mode, so the next mode of a batch starts from an empty pool as a
+    new process would."""
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_available() and torch.cuda.is_initialized():
+        import gc
+
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
+def score_unit(prep, out, members, i, j, detector="stage2", variant=None, report=None):
+    """search_prepared of each mode of members on prep, then the GPU pool released as a new process would start; the
+    distinct-track count. report(mode, count, seconds) follows each mode."""
+    for mode in members:
         start = time.time()
-        count = search_core(binned, out, mode, i, j, detector, variant)
-        reserved = __import__("torch").cuda.max_memory_reserved() / 2**30
+        search_prepared(prep, out, mode, i, j, detector, variant)
+        if report:
+            report(mode, len(prep.trials), time.time() - start)
+        release_gpu()
+    return len(prep.trials)
+
+
+def search_core_modes(binned, out, modes, i, j, detector="stage2", variant=None, report=None):
+    """Search core i, j once per mode of modes and write each mode's core files as a single-mode run does.
+
+    Modes that share a preparation_key prepare once, in the order their keys first appear; report(mode, count, seconds)
+    follows each preparation (mode None) and each mode with its distinct-track count and wall time. Returns the
+    distinct-track count of each mode, in the order of modes."""
+    groups = {}
+    for mode in modes:
+        groups.setdefault(preparation_key(mode), []).append(mode)
+    counts = {}
+    for members in groups.values():
+        start = time.time()
+        prep = prepare_core(binned, out, members[0], i, j, detector, variant)
+        if report:
+            report(None, len(prep.trials), time.time() - start)
+        counts.update(dict.fromkeys(members, score_unit(prep, out, members, i, j, detector, variant, report)))
+        del prep
+    return [counts[mode] for mode in modes]
+
+
+def search_core(binned, out, mode, i, j, detector="stage2", variant=None):
+    """search_core_modes of one mode: its distinct-track count."""
+    return search_core_modes(binned, out, [mode], i, j, detector, variant)[0]
+
+
+def split_modes(spec):
+    """The modes of a MODE argument: one mode, or several joined by commas."""
+    modes = spec.split(",")
+    for mode in modes:
+        if mode not in MODES and mode != "flip" and not CD_MODE.match(mode) and not REVD_MODE.match(mode):
+            raise SystemExit(
+                "MODE is forward, reverse, inject, flux, grid, grid7, cdP, cdsP, flip or revdP, or several joined by "
+                "commas"
+            )
+    if len(set(modes)) != len(modes):
+        raise SystemExit(f"MODE {spec} repeats a mode")
+    return modes
+
+
+def _print_progress(i, j, modes, members, shared, mode, count, seconds):
+    """The log line of one search_core_modes report: a lone mode prints the line a single-mode run always printed. A
+    preparation that serves more than one of members prints its own line. The seconds are each stage's own time, so
+    under prefetch a core's preparation overlaps the previous core's scoring and the sum exceeds the wall time."""
+    if mode is None:
+        shared.append(seconds)
+        if len(members) > 1:
+            print(f"core {i},{j}\t{count} distinct tracks\t{seconds:.0f} s\tshared preparation", flush=True)
+        return
+    torch = __import__("torch")
+    reserved = torch.cuda.max_memory_reserved() / 2**30 if torch.cuda.is_available() else 0.0
+    if len(modes) == 1:
         print(
-            f"core {i},{j}\t{count} distinct tracks\t{time.time() - start:.0f} s\t{reserved:.1f} GiB reserved",
+            f"core {i},{j}\t{count} distinct tracks\t{seconds + sum(shared):.0f} s\t{reserved:.1f} GiB reserved",
             flush=True,
         )
+    else:
+        print(f"core {i},{j}\t{mode}\t{seconds:.0f} s\t{reserved:.1f} GiB reserved", flush=True)
+
+
+def preparation_units(out, modes, cores, detector="stage2", variant=None):
+    """(i, j, todo, members) in the order a sequential run prepares: for each core, the modes without a core file
+    (todo), then each preparation_key's modes (members) once. A core's files are read as its first unit is drawn. A
+    repeated core is searched once: the sequential route skips it because its files exist, and the prefetch route draws
+    the next unit before the current one writes them."""
+    for i, j in dict.fromkeys(tuple(c) for c in cores):
+        todo = [m for m in modes if not (search_folder(out, m, detector, variant) / f"core-{i}-{j}.tsv").exists()]
+        groups = {}
+        for mode in todo:
+            groups.setdefault(preparation_key(mode), []).append(mode)
+        for members in groups.values():
+            yield i, j, todo, members
+
+
+def search_cores(binned, out, modes, cores, detector="stage2", variant=None, prefetch=False):
+    """Each mode of modes on each core, one prepare_core per preparation unit and one search_prepared per mode.
+
+    prefetch=False prepares a unit when its turn comes, as search_core_modes does. prefetch=True prepares the next
+    unit on one worker thread while this thread scores the current one: the host stages of a preparation (column
+    median, variance, matched filter, score images, track enumeration) overlap the previous core's GPU stage, and its
+    two GPU stages (window medians, box median) run on the same card beside that stage's partial-sum pool, so peak
+    device memory exceeds the sequential run's. The worker holds one preparation: unit k + 2 starts after unit k + 1 is
+    taken. Each unit makes the same two calls on the same arguments in either case, so the files are the sequential
+    run's. An exception of a preparation raises when its unit is taken, after the earlier units have written; an
+    interrupt waits for the running preparation."""
+    shared = {}
+
+    def prepare(unit):
+        i, j, _, members = unit
+        start = time.time()
+        return prepare_core(binned, out, members[0], i, j, detector, variant), time.time() - start
+
+    units = preparation_units(out, modes, cores, detector, variant)
+    # The worker's CUDA work (the window medians and box medians of a preparation) and the scoring thread's kernels
+    # share the device's default stream, which PyTorch keeps one per device for every host thread, so they run in
+    # issue order. A preparation hands over host arrays only, each read back through a synchronizing copy.
+    pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="prepare") if prefetch else None
+    try:
+        unit = next(units, None)
+        future = pool.submit(prepare, unit) if pool and unit else None
+        while unit is not None:
+            i, j, todo, members = unit
+            prep, seconds = future.result() if future else prepare(unit)
+            if pool:
+                unit = next(units, None)
+                future = pool.submit(prepare, unit) if unit else None
+            report = functools.partial(_print_progress, i, j, todo, members, shared.setdefault((i, j), []))
+            report(None, len(prep.trials), seconds)
+            score_unit(prep, out, members, i, j, detector, variant, report)
+            del prep
+            if not pool:
+                unit = next(units, None)
+    finally:
+        if pool:
+            pool.shutdown(wait=True, cancel_futures=True)
+
+
+def search_cmd(binned, out, mode, cores, detector="stage2", variant=None, prefetch=False):
+    """Each mode of MODE (one, or several joined by commas) on each core; a mode whose core file exists is skipped."""
+    modes = split_modes(mode)
+    units = [unit for unit in map(cd_unit, modes) if unit]
+    units += [(int(m.group(1)), False) for m in map(REVD_MODE.match, modes) if m]
+    if units:
+        bins = len(np.load(Path(binned) / "time.npy"))
+        for unit in units:
+            cd_shuffle(bins, *unit)
+    search_cores(binned, out, modes, cores, detector, variant, prefetch)
 
 
 KNOWN = HERE / "blind-s19-ccd" / "known-bodies.tsv"
@@ -1709,6 +2035,9 @@ def main():
     ccd, args = take_option(args, "--ccd")
     variant, args = take_option(args, "--variant")
     gpu, args = take_option(args, "--gpu", flag=True)
+    prefetch, args = take_option(args, "--prefetch", flag=True)
+    if prefetch and command not in ("search", "search3"):
+        raise SystemExit("--prefetch applies to search and search3")
     if ccd is not None:
         set_ccd(ccd)
     if variant is not None:
@@ -1744,9 +2073,12 @@ def main():
         gpucheck()
     elif command == "gcleancheck" and len(args) == 4:
         gcleancheck(args[0], args[1], int(args[2]), int(args[3]))
-    elif command in ("search", "search3") and len(args) in (3, 5):
-        cores = [(int(args[3]), int(args[4]))] if len(args) == 5 else [(i, j) for j in range(8) for i in range(8)]
-        search_cmd(args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2", variant)
+    elif command in ("search", "search3") and len(args) % 2 == 1 and len(args) >= 3:
+        pairs = [int(v) for v in args[3:]]
+        cores = list(zip(pairs[::2], pairs[1::2], strict=True)) or [(i, j) for j in range(8) for i in range(8)]
+        search_cmd(
+            args[0], args[1], args[2], cores, "stage3" if command == "search3" else "stage2", variant, bool(prefetch)
+        )
     else:
         raise SystemExit(__doc__)
 

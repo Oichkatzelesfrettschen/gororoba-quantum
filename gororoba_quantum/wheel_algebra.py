@@ -90,6 +90,15 @@ b, and only the split of the non-finite case into infinity and bottom belongs
 to the wheel. The condition itself is the classical one for elimination
 without row exchanges.
 
+gororoba-math proves these statements in Lean over every field and for every
+size, for this loop over its wheel of a field: the finiteness criterion, the
+unique solution and the image c (Wheel.isFinite_solve_iff, solve_eq_iff and
+toMeadow_solve of WheelElimination.lean) and the split at the first zero pivot
+(Wheel.solve_eq_bot_of_lt, solve_eq_bot_of_exists, solve_last_eq_inf and
+exists_eq_inf_iff of WheelZeroPivot.lean). docs/notes/wheels-carlstrom.md
+binds both files by commit and digest. That the Lean loop is the loop of
+``solve`` is read, not proved.
+
 The verdict reads exact rationals, so a column relation that holds only
 before rounding is invisible to it. Fraction(0.1) + Fraction(0.2) differs
 from Fraction(0.1 + 0.2): the self-test's float columns c3 = c1 + c2 give a

@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/cd-shuffle-null"))
 import blind_search_ccd as ccd  # noqa: E402
 import t4_controls_analyze as reader  # noqa: E402
+import t4_controls_table as table  # noqa: E402
 
 
 class OrderControls(unittest.TestCase):
@@ -52,6 +53,11 @@ class OrderControls(unittest.TestCase):
         self.assertTrue(np.isfinite(ahead[0]).any())
         for x, y in zip(ahead, back, strict=True):
             np.testing.assert_array_equal(x, y[::-1])
+
+    def test_controls_share_the_preparation_of_their_cube(self) -> None:
+        keys = [ccd.preparation_key(m) for m in ("forward", "flip", "cd9", "reverse", "revd37", "revd121")]
+        self.assertEqual(keys, ["forward"] * 3 + ["reverse"] * 3)
+        self.assertEqual(ccd.split_modes("reverse,revd37,flip"), ["reverse", "revd37", "flip"])
 
     def test_unknown_modes_stop(self) -> None:
         with self.assertRaises(ValueError):
@@ -124,6 +130,42 @@ class PairedReader(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 reader.top(rows, (0, 1))
         self.assertEqual(reader.top([row, dict(row, rank="2", value="1")], (0, 1)), 2.0)
+
+
+class CoreTable(unittest.TestCase):
+    PATH = ROOT / "docs/evidence/tess-tglc-star-model/cd-shuffle-null/t4-controls-core-maxima.tsv"
+
+    def test_table_round_trip_and_pooled_shift(self) -> None:
+        import tempfile
+
+        scores = {
+            m: {c: 6.0 + 0.25 * k + 0.5 * (n % 2) * (m == "cd9") for n, c in enumerate(reader.CORES)}
+            for k, m in enumerate(("reverse", *table.MODES))
+        }
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name, "table.tsv")
+            table.write_table(scores, path)
+            self.assertEqual(table.read_table(path), scores)
+            path.write_text("\n".join(path.read_text().splitlines()[:-1]) + "\n")
+            with self.assertRaises(SystemExit):
+                table.read_table(path)
+        mean, error = table.pooled(scores, ("cd9", "cds9"), ("reverse",))
+        # cd9 lies 0.25 or 0.75 above the base in turn and cds9 0.5, so their average is 0.375 or 0.625.
+        self.assertAlmostEqual(mean, 0.5)
+        self.assertAlmostEqual(error, 0.125 / 55**0.5)
+
+    def test_kept_table_gives_the_recorded_readings(self) -> None:
+        scores = table.read_table(self.PATH)
+        expected = {
+            ("revd121", "reverse"): (-0.151, "carries"),
+            ("revd37", "reverse"): (-0.007, "below half size"),
+            ("cd127", "revd121"): (0.014, "below half size"),
+            ("cd121", "revd121"): (-0.052, "unresolved"),
+            ("flip", "reverse"): (-0.001, "below half size"),
+        }
+        for (mode, base), (shift, words) in expected.items():
+            r = reader.compare(scores[mode], scores[base])
+            self.assertEqual((round(r["mean"], 3), r["reading"]), (shift, words), (mode, base))
 
 
 if __name__ == "__main__":
