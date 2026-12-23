@@ -72,6 +72,9 @@ amendment reads as neither holding nor falsifying; no deep body has p above 0.05
 at or below 0.01 (the smallest is 0.255 for (2004 VG131) and 0.320 for (2004 UE10); the falsifier is 4 or more). Outside the tested
 groups, 118228 (predicted 3.7, p 0.000999) and 681280 (predicted 4.2, p 0.004995) reach p at or below 0.01 without reaching R.
 
+An injection-calibrated, per-core successor of the predicted score (FS-4 v2) narrows on this sector to an absolute-scale
+calibration: [fs4-v2-scale-calibration.md](fs4-v2-scale-calibration.md).
+
 ## Null and admitted area
 
 Each body's null is 1,000 admitted positions of its exact shift pattern on the same CCD (the first 1,000 finite scores of a pool of

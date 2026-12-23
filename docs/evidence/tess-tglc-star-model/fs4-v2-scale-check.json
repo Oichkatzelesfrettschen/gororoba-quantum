@@ -1,0 +1,33 @@
+{
+  "ccd3": {
+    "fit": 14,
+    "p_core": "holds",
+    "pearson_r_core": 0.051167,
+    "rms_constant": 2.351096,
+    "rms_v2": 2.174381,
+    "scored": 4,
+    "v2_median_ratio": 1.354225,
+    "v2_slope": 1.18427,
+    "v2_slope_se": 0.216267
+  },
+  "ccd4": {
+    "fit": 9,
+    "p_core": "holds",
+    "pearson_r_core": 0.249297,
+    "rms_constant": 0.759233,
+    "rms_v2": 0.772776,
+    "scored": 5,
+    "v2_median_ratio": 1.069264,
+    "v2_slope": 1.085442,
+    "v2_slope_se": 0.158276
+  },
+  "constant_rescale": 0.387986,
+  "p_core": "holds",
+  "population_slope_ccd4": 5.323162,
+  "v1_deep_inside_registered_range": true,
+  "v1_deep_ratios_ccd4": [
+    0.346,
+    0.351,
+    0.429
+  ]
+}
