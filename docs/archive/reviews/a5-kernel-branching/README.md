@@ -2,7 +2,8 @@
 
 Tier T3 from `workspace/review_tier.py`: 9 files, 1,280 changed lines and a path under `ci/`. The pair read head
 bc1cc72dc on one [brief](brief.md); the fixes landed as 89658cd58. The owner chose no further readers at the T3 offer.
-The Advisor read last. Raw reports stay in ignored files.
+The Advisor read last and found the mechanism of the spectral law; K9 was predicted (eceebdf28), tested, and the
+owner chose to land the record with the mechanism. Raw reports stay in ignored files.
 
 | Reader | Model, effort | Commit read | Outcome |
 |---|---|---|---|
@@ -23,10 +24,10 @@ The Advisor read last. Raw reports stay in ignored files.
 | 7 | opencode 3 | "k/4 distinct eigenvalues each four times" fails if s(0) = 0 | Refuted: each root r of a squarefree s gives the eigenvalue r of C^2 with multiplicity 4, r = 0 included, since x^2 divides s(x^2) exactly twice in s(x^2)^2 |
 | 8 | opencode 4 | the retained sign census is never read; A5_TALLY is a literal | Fixed in 89658cd58: validate compares the literal with the census file, whose digest joins the sources |
 | 9 | opencode 6 | A5-771 is an exact computation, and ledger.py defines certified as matching bounds | Fixed in 89658cd58: status proved; the falsifier names the listed points, and the statement for every w is open |
-| 10 | opencode 7 | the Q-commutant cannot exclude a Q(i) or conjugate-linear symmetry | Refuted: the ranks of a rational linear system keep their value over Q(i), and an antiunitary Theta = X conj commuting with every i C_u needs X C_u = -C_u X, which the zero anticommutant excludes; the README states this (89658cd58) |
+| 10 | opencode 7 | the Q-commutant cannot exclude a Q(i) or conjugate-linear symmetry | Fixed in the mechanism commit: the finding survives in a sharper form. The 31-unit anticommutant is zero only because e_16 is among the units; its compression J_K anticommutes with the other 30 (anticommutant dimension 4, 1, 2, 4, 1, 1, 1), and statement 9 derives the doubling from it. The first disposition (Refuted) was wrong |
 | 11 | opencode 8 | statement 4 lists four A_5 points; the record holds seven | Fixed in 89658cd58: statement 4 and A5-771 name all seven |
 | 12 | opencode 9 | the sources require cannot fail within one --out run | Boundary: it guards a mid-run edit; drift against the committed digests is the --check comparison that the gate runs |
-| 13 | opencode 10 | the -O self-test is listed but not gated | Fixed in 89658cd58: the self-test gate runs both modes |
+| 13 | opencode 10 | the -O self-test is listed but not gated | Fixed: the README no longer lists it; the producer checks through explicit raises, so one mode covers every control, the convention of the zero-divisor clock gate (89658cd58 gated both modes; the mechanism commit returns to one) |
 | 14 | opencode 11 | the revision chronology was unverified | Refuted: agy read commit times 7cb8f5403, 762b44aef and 20be020fc before the producer commit bc1cc72dc |
 
 ## Conjectures from the readers
@@ -35,8 +36,18 @@ The Advisor read last. Raw reports stay in ignored files.
   the closure so(8), whose generic elements have simple spectra. The doubling belongs to the linear pencil.
 - A square law at generic rational y on each stratum (agy B) and charpoly = minpoly^2 (opencode M1; agy computed
   minpoly(M_w1) = s(x^2) at e_1 + e_10 + e_3 + e_20): open, the next tests of the README's open item.
-- A conjugate-linear J that depends on w (opencode M2): open; a common one is excluded by finding 10.
+- A Kramers structure (opencode M2): confirmed in the linear form of statement 9; J_K is a complex structure that
+  anticommutes with every compression except its own.
 
 ## Advisor
 
-Pending at the time of the commit that files this record.
+The Advisor read head 1fda7db1e with the table above and confirmed dispositions 1 to 5, 8, 9 and 11 to 14, and the
+refutations 6 and 7.
+
+| # | Finding | Disposition |
+|---|---|---|
+| A1 | the doubling unit J anticommutes with every other unit (strata operator identity 1, nullity-transitions statement 10), so ker L_y is J-stable, J_K C_(w') = -C_(w') J_K and each nonzero eigenspace of C_(w')^2 is quaternionic: the law holds for every pure w, and statement 6's inference is wrong | Fixed in the mechanism commit: K9 written before its test (eceebdf28) and held at all nineteen points; statement 9 states the argument, statement 6 and A5-771 are corrected, finding 10 flips |
+| A2 | the ledger check ran behind a pipe that hid its exit status, and the gate-manifest tests were not rerun after the gate edit | Fixed: ledger.py --check exits 0 and 192 gate and index tests pass on 89658cd58; both rerun on the mechanism commit |
+| A3 | (3 m)^(2 d) bounds no general degree-d polynomial, since the bond dimensions of the powers add | Fixed in the mechanism commit: B has bond dimension at most (3 m)^2 and a degree-d polynomial at most the sum over j <= d of (3 m)^(2 j) |
+| A4 | "favors the quantum filter" is wider than any record decides | Fixed in the mechanism commit: the README says the question is not decided here |
+| A5 | the PR body carries the old point count, the four named points and no tier line | Fixed: the PR body is rewritten on the mechanism head |

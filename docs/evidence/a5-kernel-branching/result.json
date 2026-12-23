@@ -46,6 +46,141 @@
    "square": false
   }
  },
+ "mechanism": {
+  "A5 2(e1+e10)+e9+e26": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 4,
+   "square_identity": true
+  },
+  "A5 e1+e10": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 8,
+   "square_identity": true
+  },
+  "A5 e1+e10+2(e20+e31)": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 8,
+   "square_identity": true
+  },
+  "A5 e1+e10+e3+e20": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 8,
+   "square_identity": true
+  },
+  "A5 e3+e20": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 12,
+   "square_identity": true
+  },
+  "A5 e3+e20+e12-e27": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 16,
+   "square_identity": true
+  },
+  "A5 e3+e20-e12+e27": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 16,
+   "square_identity": true
+  },
+  "A6 e1+e10": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 16,
+   "square_identity": true
+  },
+  "A6 e3+e20": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 24,
+   "square_identity": true
+  },
+  "A6 first of nullity 12: +1e1 +1e2 +1e17 +1e34": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 12,
+   "square_identity": true
+  },
+  "A6 first of nullity 16: +1e1 +1e2 +1e9 -1e10": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 16,
+   "square_identity": true
+  },
+  "A6 first of nullity 20: +1e1 +1e2 +1e35 +1e41": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 20,
+   "square_identity": true
+  },
+  "A6 first of nullity 24: +1e1 +1e2 +1e17 -1e18": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 24,
+   "square_identity": true
+  },
+  "A6 first of nullity 28: +1e1 +1e2 +1e33 -1e34": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 28,
+   "square_identity": true
+  },
+  "A6 first of nullity 32: +1e1 +1e10 +1e18 -1e25": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 32,
+   "square_identity": true
+  },
+  "A6 first of nullity 36: +1e1 +1e10 +1e34 -1e41": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 36,
+   "square_identity": true
+  },
+  "A6 first of nullity 40: +1e1 +1e18 +1e34 -1e49": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 40,
+   "square_identity": true
+  },
+  "A6 first of nullity 4: +1e1 +1e2 +1e25 +1e49": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 4,
+   "square_identity": true
+  },
+  "A6 first of nullity 8: +1e1 +1e2 +1e9 +1e18": {
+   "anticommute": true,
+   "j_squared_minus_identity": true,
+   "j_stable": true,
+   "kernel": 8,
+   "square_identity": true
+  }
+ },
  "named_bond": {
   "2(e1+e10)+e9+e26": {
    "5": 6,
@@ -102,7 +237,7 @@
   "docs/evidence/a5-nullity-transitions/sign-census.json": "3170a23638278ca6f903f1de02d815df5d26072cc502e3f9577ed01c00edb83e",
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
-  "scripts/a5_kernel_branching.py": "43574c96911970cd62dcb4d7ad50cf97c2165cddcbb36b94f36066ff428b92b6"
+  "scripts/a5_kernel_branching.py": "5778bb901960b30ea2613ee300c855070b10089161edf13b9f08945a6f119983"
  },
  "spectra_a5_family": {
   "points": 3648,
@@ -370,36 +505,43 @@
  "symmetry": {
   "2(e1+e10)+e9+e26": {
    "anticommutant": 0,
+   "anticommutant_without_16": 4,
    "commutant": 4,
    "kernel": 4
   },
   "e1+e10": {
    "anticommutant": 0,
+   "anticommutant_without_16": 4,
    "commutant": 4,
    "kernel": 8
   },
   "e1+e10+2(e20+e31)": {
    "anticommutant": 0,
+   "anticommutant_without_16": 2,
    "commutant": 2,
    "kernel": 8
   },
   "e1+e10+e3+e20": {
    "anticommutant": 0,
+   "anticommutant_without_16": 1,
    "commutant": 1,
    "kernel": 8
   },
   "e3+e20": {
    "anticommutant": 0,
+   "anticommutant_without_16": 1,
    "commutant": 1,
    "kernel": 12
   },
   "e3+e20+e12-e27": {
    "anticommutant": 0,
+   "anticommutant_without_16": 1,
    "commutant": 1,
    "kernel": 16
   },
   "e3+e20-e12+e27": {
    "anticommutant": 0,
+   "anticommutant_without_16": 1,
    "commutant": 1,
    "kernel": 16
   }
