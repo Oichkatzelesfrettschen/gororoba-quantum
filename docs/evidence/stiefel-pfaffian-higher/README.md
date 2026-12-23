@@ -195,8 +195,8 @@ indices of A_6) and on the type of g alone: g = 0, an odd number of digits 1, or
 | digits 1, 0 | (0, b)(c, 0) = (0, b conj(c)) | sign -1 if c is not 1 |
 | digits 1, 1 | (0, b)(0, d) = (-conj(d) b, 0) | the order changes; sign -1 if d is 1, +1 otherwise |
 
-At the digits of h and s the steps depend on the digits of p and q and on whether a remaining factor is 1. The rest of e_p is its low part; the
-rest of e_(q + g) is 1 only if g = 0 and the low part of q is 0. So these two steps see g through "g = 0 or not". At a middle digit e_p has the digit 0. If g has 0 there,
+At the digits of h and s the steps depend on the digits of p and q and on whether a remaining factor is 1. What remains of e_p after a step is given by its lower digits, which
+g does not touch; what remains of e_(q + g) is 1 only if g = 0 and the lower digits of q are 0. So these two steps see g through "g = 0 or not". At a middle digit e_p has the digit 0. If g has 0 there,
 nothing happens. If g has 1 and e_p stands first, the order changes and no sign appears; if e_p stands second, the sign is -1 when the low part of p is not 0, and the order
 stays. So the first digit 1 of g puts e_p second, and after k >= 1 digits 1 the sign is that of k - 1 or k conjugations of the low part of e_p, by its place at the start.
 That depends on the parity of k. The low four digits then give a product in A_4. []
@@ -208,7 +208,8 @@ rank of L_(y_n) for n = 6, .., 9. []
 
 **Consequences for every n >= 6.** Since L_y is invertible at y_n, A(z, conj z) has rank h there, so C_z has rank h - 2 at that point. This is the only hypothesis of statement 2, so in every
 A_n, n >= 4, P_j = f_n z_j with f_n in Z[z] of degree 2^(n-2) - 2 and det L_y = N^4 |f_n(z)|^4 on doubly pure y. As y_n lies on {Q = 0} and f_n does not vanish
-there, Q does not divide f_n, and the argument of statement 4 gives the zero divisors among the Stiefel elements as a cone of pure real dimension 2^n - 6, of codimension 2 in the Stiefel cone, for every n >= 6.
+there, Q does not divide f_n, and the dimension argument of statement 3 gives the zero divisors among the Stiefel elements as a cone of pure real dimension 2^n - 6, of codimension 2 in the Stiefel cone, for every n >= 6.
+{Q = f_n = 0} then has at least two components over C for every n >= 6: {Q = z_s = 0}, by BCDI, and one through e_s + i e_1, which is a zero divisor by Theorem 2 below and has z_s != 0.
 
 **Theorem 2 (supports).** Let n >= 5 and let y be a nonzero Stiefel element of A_n with support S = {k : z_k != 0}. If S and s lie in one index group of order 16, y is a
 zero divisor.
