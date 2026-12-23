@@ -111,7 +111,8 @@ def check_class(half: Table, s: Table, double: Table, m: int) -> None:
         cross = [0 if k in (0, i, j, m) else entry(s, i, j, k, -1) for k in range(g)]
         require(row(double, i, g + j) == cross + [-x for x in cross], f"cross row of {where}")
         require(row(double, j, g + i) == [-x for x in row(double, i, g + j)], f"swapped row of {where}")
-    require(not any(row(double, g, g + m) + row(double, m, g) + row(double, m, g + m)), f"zero rows of {where}")
+    for i, j in ((g, g + m), (m, g), (m, g + m)):
+        require(not any(row(double, i, j)), f"zero row {i}, {j} of {where}")
 
 
 def proof_steps(n: int) -> int:
