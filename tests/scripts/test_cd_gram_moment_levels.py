@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -14,6 +16,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import cd_gram_chebyshev_moments as gram_record  # noqa: E402
 import cd_gram_moment_levels as record  # noqa: E402
+
+cd_core = gram_record.cd_core
 
 
 def expect(actual: object, expected: object) -> None:
@@ -137,3 +141,49 @@ def test_the_two_families_need_not_exhaust_the_fixed_space() -> None:
         expect(sum(parts), mu)
         rank = record.difference_rank(support) if len(support) > 1 else 0
         expect(sum(parts) > 2 ** (1 + n - rank), True)
+
+
+def test_the_doubling_rule_gives_cd_sign() -> None:
+    def conj(i: int) -> int:
+        return 1 if i == 0 else -1
+
+    for n in range(1, 9):
+        dim = 1 << n
+        half = dim >> 1
+        for x in range(half):
+            for y in range(half):
+                lower = cd_core.cd_sign(half, x, y) if half > 1 else 1
+                flipped = cd_core.cd_sign(half, y, x) if half > 1 else 1
+                expect(cd_core.cd_sign(dim, x, y), lower)
+                expect(cd_core.cd_sign(dim, x, y + half), flipped)
+                expect(cd_core.cd_sign(dim, x + half, y), conj(y) * lower)
+                expect(cd_core.cd_sign(dim, x + half, y + half), -conj(y) * flipped)
+
+
+def test_the_top_unit_anticommutes_at_n_7() -> None:
+    units = left_multiplications(7)
+    top = units[64]
+    for p, matrix in enumerate(units):
+        sign = 1 if p in (0, 64) else -1
+        expect(bool((top @ matrix == sign * (matrix @ top)).all()), True)
+
+
+def test_the_record_carries_the_readme_numbers() -> None:
+    result = json.loads((ROOT / "docs/evidence/cd-gram-moment-levels/result.json").read_text(encoding="utf-8"))
+    calibration = [e for e in result["lambda"]["supports"] if "exact_floor" in e]
+    expect(len(calibration), 60)
+    for e in calibration:
+        expect((e["rayleigh_floor"], e["lanczos_ceiling"]), (e["exact_floor"], e["exact_floor"] + 1))
+    worst: dict[str, float] = {}
+    largest = 0.0
+    for c in result["truncation"]:
+        expect(c["letters"], len(record.letters(c["n"], tuple(c["support"]))))
+        estimate = (c["exact_floor"] + 0.5) / record.GRID
+        for k, e in c["degrees"].items():
+            log_factor = e["log_norm_micro"] / 10**6 - e["degree"] * math.log(c["letters"] / estimate)
+            largest = max(largest, abs(log_factor))
+            worst[k] = max(worst.get(k, 0.0), abs(log_factor) / e["degree"])
+    expect(largest <= 10.7, True)
+    expect((round(worst["112"], 2), round(worst["3584"], 2)), (0.45, 0.02))
+    for c in result["moment"]:
+        expect(c["letters"], len(record.letters(record.MOMENT_LEVEL, tuple(c["support"]))))

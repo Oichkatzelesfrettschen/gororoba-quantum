@@ -10,6 +10,7 @@ stay in ignored files.
 | agy | gemini-4-neon-low | aafc95ac2 | report, 5 defects and one wording note, a proof that m is a level; tree unchanged |
 | opencode | opencode-go/subq-savant-1.4-free#high | aafc95ac2 | report, 11 findings and three notes in its claim tally and conjectures, static reading only (its session refused the interpreter and git log); tree unchanged |
 | opencode (optional second free seat) | flint-v1.1, hy4-flash and mimo-v2.6-flash, free Zen rows | - | not run: `provider.free-limit` on all three, 2026-12-23T19:34Z |
+| Advisor | advisor tool | 22d0a6d38 with this table | see "Advisor" |
 | grok | grok-4.7, high, in the review sandbox on an export limited to the cited files | 0480ab14d | report, three proofs, four findings; reran the README numbers against result.json in plain Python; did not run the producer; tree unchanged |
 
 agy ran the self-test, the tests and `validate`, compared three n = 10 brackets with a dense eigensolver (each value lies
@@ -21,12 +22,12 @@ inside its bracket) and recomputed the L2e means under r = 0 and r = 1 for the t
 |---|---|---|---|
 | 1 | agy 1, Savant 5 | the normalization ranges read 0.984 and 0.996 where the minima are 0.983468 and 0.996503 | Fixed in 7fad7ddf5: 0.983 and 0.997, from the stored `truncation_summary` |
 | 2 | agy 2 | "another integer on 35" counts occurrences; the supports are 28 | Fixed in 7fad7ddf5: both counts stand in the record and the README |
-| 3 | agy 3, Savant 9 | `validate` leaves derived fields of L3 and L4 and several README ranges unchecked | Fixed in 7fad7ddf5 for every field that follows from stored fields; the ranges are stored and recomputed. Boundary for a value that only the computation decides (a degree, a bracket end, ln N_J, a second moment, a fixed dimension): `--check` guards it, and the docstring says so |
+| 3 | agy 3, Savant 9 | `validate` leaves derived fields of L3 and L4 and several README ranges unchecked | Fixed in 7fad7ddf5 for the L3 and L4 fields that follow from stored fields; the ranges are stored and recomputed. `validate` does not recount M_1 from the support (Advisor); the tests recount it on all 28 supports of L3 and L4. Boundary for a value that only the computation decides (a degree, a bracket end, ln N_J, a second moment, a fixed dimension): `--check` guards it, and the docstring says so |
 | 4 | Savant 9, second half | several self-test lines have no failing partner | Fixed in 7fad7ddf5 for the root floor, the difference rank and the mixing-letter count. Boundary for the rest: a comparison with a closed form or an independent implementation (Poisson, rho* near 0, the merged truncation rule, the sign table) |
 | 5 | agy 4 | L3c also tests k = 224, which the predictions do not name | Fixed in 7fad7ddf5: the bands are keyed by the predicted degrees |
 | 6 | agy 4, Savant 10 | the upper bounds of L4b and L4c read a floored ratio | Fixed in 7fad7ddf5: they read the stored ceiling |
 | 7 | agy, question 1 | "exceeds it by at most one step" understates the calibration, which is exact on 60 of 60 | Fixed in 7fad7ddf5 |
-| 8 | Savant, claim 1 | the calibration accepts one step outside the exact bracket, and the prediction asks for inside | Refuted: a float value inside [F, F + 1] / 1024 rounds, after the outward offset, to F or F - 1 below and F + 1 or F + 2 above, and F + 2 is reached when lambda lies on the grid (the n = 5 witness with lambda = 8 gives 8193 = F + 2). The equality that 7fad7ddf5 required would fail there although the prediction holds; it was removed in the second-pass commit. The README states the rule |
+| 8 | Savant, claim 1 | the calibration accepts one step outside the exact bracket, and the prediction asks for inside | Boundary: a float value inside [F, F + 1] / 1024 rounds, after the outward offset, to F or F - 1 below and F + 1 or F + 2 above, and F + 2 is reached when lambda lies on the grid (the n = 5 witness with lambda = 8 gives 8193 = F + 2). The equality that 7fad7ddf5 required would fail there although the prediction holds; it was removed in the second-pass commit. The rounded ends cannot separate a lower end inside the bracket from one up to a step below it, so the rule is necessary for the prediction and not sufficient (Advisor); the README states the rule, that limit and the exact bracket on all 60 supports, which the tests pin |
 | 9 | Savant 1 | the Lanczos end at n >= 10 is a Ritz value plus an offset and certifies no upper bound | Boundary, stated in the README since 7fad7ddf5: the end is an estimate; L1b uses exact ends alone, and L1a and L1c use it through the level means |
 | 10 | Savant 2 | the closed-form sign row is tested to n = 6 only | Fixed in 7fad7ddf5: the self-test covers n = 4, 6, 8 and 10. Boundary above n = 10: the closed form is the same code at every level |
 | 11 | Savant 3 | "rises through n = 20", though the mean at n = 15 lies below the mean at n = 14 | Fixed in 7fad7ddf5 in the README and the map row |
@@ -38,12 +39,12 @@ inside its bracket) and recomputed the L2e means under r = 0 and r = 1 for the t
 | 17 | Savant 11 | the chi-square and Kolmogorov-Smirnov values are outside the record, and the second is not labeled | Fixed in 7fad7ddf5: both are labeled exploratory |
 | 18 | Savant, conjectures | m is not always a level: x = 1 + i + j + k at n = 2 | Refuted: the argument evaluates x x where A = L_x^T L_x is left multiplication by conj(x) x = 4 there, so A = 4 I. agy's proof that A e_0 = m e_0 holds; this session checked it on 18 supports at n = 2 to 7, and it stands in the README |
 
-| 19 | grok, new 1 | "a factor whose logarithm is small against J" fails at n = 7, m = 112, k = 112, where ln F = 2.68 = 0.45 J | Fixed in the second-pass commit: the README gives the largest |ln F|, 10.7, and ln F / J from 0.45 at k = 112 to 0.02 at k = 3584, recomputed from result.json by this session |
+| 19 | grok, new 1 | "a factor whose logarithm is small against J" fails at n = 7, m = 112, k = 112, where ln F = 2.68 = 0.45 J | Fixed in the second-pass commit: the README gives the largest |ln F|, 10.7, and |ln F| / J from 0.45 (the sign corrected after the Advisor read; ln F is negative where the ratio exceeds 1) at k = 112 to 0.02 at k = 3584, recomputed from result.json by this session |
 | 20 | grok, new 2 | `validate` requires m among the integer levels and not the eigenvector e_0 that its message names | Fixed in the second-pass commit: the message reads "m is a level of every support". Boundary: A is not stored; the self-test and the tests check the column A e_0 on four supports, and the identity is proved |
 | 21 | grok, new 3 | a unit test still accepts the calibration that 7fad7ddf5 had tightened | Refuted in part by row 8: the rule it accepts is the verdict's again. Fixed in the second-pass commit: the test also pins the upper end F + 2 of the grid-point witness |
 | 22 | grok, new 4 | the docstring of `mixing_letters` says L_t commutes with every other letter | Fixed in the second-pass commit: "with each of the others", meaning the letters that do not mix the sides |
 | 23 | grok, claim 6 | the consequence extrapolates g ~ a + b ln n above n = 20 and J ~ 2.7 x above n = 9 | Fixed in the second-pass commit: the sentence names both as untested premises |
-| 24 | grok, questions | proofs that L_t anticommutes with every L_p outside {0, t} and that pairs across the sides have zero defect, so mu >= 2^(1 + n - rho) holds on every support; equality fails at n = 2, support {1} (16 against 8) and n = 4, support {1, 10} (64 against 16) | Adopted in the second-pass commit. This session checked the doubling rule against `cd_sign` at n = 1 to 8 (0 mismatches) and recomputed both counterexamples; the tests pin them |
+| 24 | grok, questions | proofs that L_t anticommutes with every L_p outside {0, t} and that pairs across the sides have zero defect, so mu >= 2^(1 + n - rho) holds on every support; equality fails at n = 2, support {1} (16 against 8) and n = 4, support {1, 10} (64 against 16) | Adopted in the second-pass commit. This session checked the doubling rule against `cd_sign` at n = 1 to 8 (0 mismatches) and recomputed both counterexamples; the tests pin them, the doubling rule against `cd_sign` at n = 1 to 8 and the anticommutation at n = 3 to 7 (the last two added after the Advisor read) |
 
 grok rechecked rows 1 to 18: the fixed rows match the diff and the record, the boundaries hold (the midpoint shift is at
 most 8.1e-6, and the L2e means with the skipped ratios at 0 or 1 are 0.5869 and 0.5936), and the J refutation of row 13
@@ -51,3 +52,13 @@ holds (36 of 44 letters of the n = 5 control carry both signs).
 
 Another session working on the same program suggested the bound lambda <= m^2; it stands in statement 1 of the README
 with its one-line proof since 7fad7ddf5.
+
+## Advisor
+
+The Advisor read head 22d0a6d38 with the table above. It confirmed rows 1, 2, 4 to 7, 9 to 18 and 20 to 23 and changed
+four: row 8 from Refuted to Boundary (the rounded ends admit a lower end up to a step below the bracket), row 3 narrowed
+(M_1 is not recounted by `validate`), row 19 (the sign of ln F) and row 24 (two computed ranges without a test). It asked
+for tests that pin the README numbers no check retained: the exact calibration on 60 of 60, the largest |ln F| and the two
+named ratios, M_1 against `letters`, the doubling rule and the anticommutation at n = 7. It also asked for the sentence of
+the acceptance criterion: the README now says the levels do not decide whether lambda / m is bounded. All land in the
+commit that adds this section; none touches a source of the record, whose bytes stand.

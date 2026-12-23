@@ -36,7 +36,9 @@ Review changed how three verdict conditions are evaluated after the first run ha
 the predictions: L3c drops a band at k = 224 that the predictions do not name, L3d uses the exact upper end of lambda in
 place of the midpoint, and the upper bounds of L4b and L4c read a ceiling in place of a floor. The calibration keeps its
 rule: a float value inside the exact bracket [F, F + 1] / 1024 rounds, after the outward offset, to a lower end F or
-F - 1 and an upper end F + 1 or F + 2, and F + 2 is reached when lambda lies on the grid. The recomputed record keeps every earlier value and
+F - 1 and an upper end F + 1 or F + 2, and F + 2 is reached when lambda lies on the grid. The rounded ends cannot
+separate a lower end inside the bracket from one up to a step below it, so the rule is necessary for the prediction
+and not sufficient; on the 60 supports the float route gives the exact bracket itself. The recomputed record keeps every earlier value and
 all four verdicts, and adds derived fields.
 
 ## Statements
@@ -90,7 +92,7 @@ all four verdicts, and adds derived fields.
    s0 = lambda / m^2 falls. The normalization ratio J ln(M_1 / lambda) / ln N_J lies in 0.983 to 1.129 at k = 112,
    0.993 to 1.045 at k = 448 and 0.997 to 1.005 at k = 3584 (lambda at its bracket midpoint, which moves the ratio by
    less than 1e-5): N_J = (M_1 / lambda)^J F with |ln F| at most 10.7 on every cell,
-   so ln F / J falls from 0.45 at k = 112 (n = 7, m = 112, J = 6) to 0.02 at k = 3584; the truncation stops where
+   so |ln F| / J falls from 0.45 at k = 112 (n = 7, m = 112, J = 6) to 0.02 at k = 3584; the truncation stops where
    |t_J| s0^J reaches the tolerance. ln N_J / (k lambda / m^2) is at
    least 2.80 (L3d compares ln N_J with the exact upper end of lambda), and M_1 / lambda lies between 0.22 m and 0.45 m.
 4. **Second moment of the path sampler (L4, fails in two parts).** At n = 8, two supports each of m = 14 and 28, the
@@ -138,7 +140,8 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
 
 ## What the record does not decide
 
-- Whether lambda / m is bounded above n = 20, and the law of g(n) between ln n and a slow power.
+- Whether lambda / m is bounded: the levels n = 5 to 20 do not decide it. They reject the saturating form c - d / n
+  fitted on n <= 14, and the law of g(n) between ln n and a slow power stays open.
 - The cause of the gap-ratio offset against the exploratory sample, and which supports give mu = 2^(1 + n - rho).
 - The second moment above n = 8 and for x much below n, where the identity-reducing words carry the mass.
 - Any hardness statement for the one-clean-qubit model.
