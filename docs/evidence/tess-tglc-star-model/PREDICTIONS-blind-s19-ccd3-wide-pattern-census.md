@@ -1,0 +1,66 @@
+# Wide cross-sector family: sampled pattern-class census predictions
+
+Written 2026-12-23T05:02:34.662Z, before any run of [blind_s19_ccd3_pattern_census.py](blind_s19_ccd3_pattern_census.py) on a real family.
+The record answers the amendment "Amendments before any score: family size" of
+[PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md](PREDICTIONS-blind-s19-ccd3-cross-sector-wide.md): the wide family
+(about 1.0e11 admitted members, about 3.3e10 tested in both sectors) is scored only by a pattern-stack scorer, and a
+projected wall time above 7 days on the GPUs available returns the wide record to the owner before any score.
+
+## Quantity and bound
+
+A pattern-stack scorer computes one correlation image per distinct shift-normalized pattern (the rule of
+[the narrow census](blind-s19-ccd3-narrow-census-results.md)): the per-bin rounded offset from the member's first
+covered bin. One image of a strip of A pixels over its bins costs about A / 1,000 member gathers of the 1,000
+realizations, so the break-even class size is k* = A / 1,000 (about 90 for a 90,000-pixel strip). The cost of a class of
+size k under the best mix of images and gathers is at least min(k, k*) >= k k* / (k + k*), which is convex in k, so by
+Jensen's inequality over a uniformly chosen member the gain over gathers alone is at most
+
+R <= (K_w + k*) / k*,  K_w = sum_c k_c^2 / N,
+
+the class size a uniformly chosen member sees. A per-member neighborhood image (t0 +- 64 px) would lower k* to about 18
+(inference); the record reports R at both k* = A / 1,000 and k* = (2 x 64 + 1)^2 / 1,000 = 16.6.
+
+The 7-day stop on two GPUs allows 1.2e6 s against the gather route's 5.7e7 s (1.7e-6 s a member a realization, 3.3e10
+members, 1,000 realizations), so a pattern-stack route needs R >= 48.
+
+## Estimator
+
+Per slab, draws uniform in the unit cube widened by half a lattice cell, rounded to the slab lattice, hit each lattice
+point of the cube with probability q = |det G| / volume; draws outside the cube, the affine prefilter, the sector 19
+admission or both later sectors are dropped as enumerate_slab drops them, so the distinct survivors are an
+independent-inclusion sample with pi = 1 - (1 - q)^M. Horvitz-Thompson weights 1 / pi give unbiased estimates of N and of
+sum_c k_c (k_c - 1); K_w is their ratio plus one, with a Poisson bootstrap over sampled classes for its 95 percent
+interval. Synthetic check (classes of known sizes, Bernoulli sampling, before this record): true K_w 3.00 read as 2.93
+(interval 2.64 to 3.22) at p = 0.01, true 200.5 read as 202.6 (191.8 to 214.9).
+
+Seeds: draw docs/evidence/anu_qrng/draw-2026-12-23T045805Z.json, index 0 (narrow sampling), 1 (narrow bootstrap),
+2 (wide sampling), 3 (wide bootstrap).
+
+## Run 1: calibration on the narrow family
+
+Inputs: the narrow family directory (79,629,356 members, one slab, strips 59-1-4 and 73-1-3) at inclusion rate 2e-3,
+with `--family`, which also hashes every family member to give the exact K_w.
+
+Pass: every sampled point lies in the family's key set (sampled_in_family_keys equals the sampled members and the
+generators equal the family's), n_hat lies within 5 percent of 79,629,356, and the exact K_w of each strip lies inside the
+sampled 95 percent interval. Against: any of the three fails, and the wide run does not start until the cause is found.
+
+## Run 2: the wide family
+
+Inputs: the four wide strips, the wide record's field and Horizons tables, rate 2e-4 a lattice point for slabs 2 to 6
+and 2e-5 for slab 1 (slab 0, 7 and 8 have no admitted member or are infeasible, sizing.json), the GPU memory fraction
+of the scorer.
+
+Prediction: K_w per strip lies between 1.5 and 30. Mechanism (inference): position_half 1.0 px against a lattice step
+of 0.7 px adds two translation-like axes with a few points each, so classes grow by a small factor over the narrow
+family, whose class histograms put most members in classes under 10. Then R < 2 on every strip at k* = A / 1,000 and
+R < 3 at k* = 16.6, far below 48: the projected wall time exceeds 7 days and the wide record returns to the owner
+before any score, as its stop condition states.
+
+Against: a strip with the upper end of its K_w interval at or above 48 k* - k* (4,300 for a 90,000-pixel strip, 780 at
+k* = 16.6) keeps the pattern-stack route open on that strip, and the scorer is built and timed before any decision.
+
+Runtime ceiling: one timed slab at a tenth of the rate first; the full wide run gets a deadline of three times the
+projection from that unit and at most 2 hours.
+
+Label: exploratory measurement of a cost; it tests no detection claim.
