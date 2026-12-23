@@ -42,6 +42,37 @@ class Fs4V2ScaleCheck(unittest.TestCase):
         with self.assertRaises(ValueError):
             check.evaluate([r for r in forced if r["ccd"] != "3"], flux)
 
+    def test_the_retained_tables_give_the_draft_prediction_values(self) -> None:
+        # Values of the draft FS-4 v2 prediction, computed by separate code before this script, to its printed decimals.
+        result = check.evaluate(check.read(check.FORCED), {ccd: check.read(path) for ccd, path in check.FLUX.items()})
+        draft = {
+            "ccd4": {
+                "scored": 5,
+                "v2_slope": 1.085,
+                "v2_slope_se": 0.158,
+                "v2_median_ratio": 1.069,
+                "rms_v2": 0.773,
+                "rms_constant": 0.759,
+                "fit": 9,
+                "pearson_r_core": 0.25,
+            },
+            "ccd3": {
+                "scored": 4,
+                "v2_slope": 1.184,
+                "v2_slope_se": 0.216,
+                "v2_median_ratio": 1.354,
+                "rms_v2": 2.174,
+                "rms_constant": 2.351,
+                "fit": 14,
+                "pearson_r_core": 0.05,
+            },
+        }
+        for ccd, expected in draft.items():
+            got = cast(dict[str, object], result[ccd])
+            for key, value in expected.items():
+                places = len(str(value).split(".")[1]) if isinstance(value, float) else 0
+                self.assertAlmostEqual(cast(float, got[key]), value, places=places, msg=f"{ccd} {key}")
+
     def test_the_retained_tables_give_the_committed_record(self) -> None:
         result = check.evaluate(check.read(check.FORCED), {ccd: check.read(path) for ccd, path in check.FLUX.items()})
         committed = json.loads((EVIDENCE / "fs4-v2-scale-check.json").read_text())

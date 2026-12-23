@@ -5,7 +5,8 @@ Status: closed, owner decision of 2026-12-23. Class: computed, on retained table
 ## Statement
 
 On sector 19 CCD 3 and CCD 4, the FS-4 v2 predicted score (an injection-calibrated, per-core prediction of the forced score
-of an unrecovered known body) predicts the forced scores no better than a single constant rescale of the v1 prediction.
+of an unrecovered known body) predicts the forced scores within the P-core margin of a single constant rescale of the v1
+prediction: v2's rms error is 1.018 times the constant rescale's on CCD 4 and 0.925 times on CCD 3, above the rule's 0.8.
 The P-core rule of the draft FS-4 v2 prediction reads "holds" on both CCDs, so the core term adds little and the v2 pass
 narrows to an injection-calibrated absolute scale. v1 stays the registered FS-4 prediction, and no v2 code lands.
 
@@ -44,8 +45,10 @@ P-core holds on a CCD when v2's rms error exceeds 0.8 times the constant rescale
 CCDs. The v1 deep ratios on CCD 4 are 0.346, 0.351 and 0.429, inside v1's registered 0.25 to 0.85 range
 ([in-grid-forced-scores-results.md](in-grid-forced-scores-results.md), FS-4).
 
-The script's self-test is the control: a synthetic sample whose forced scores follow the core response reads "against", and
-one whose scores ignore it reads "holds". Replacing either half of the rule with a constant fails
+The values agree, to the three decimals printed there, with those of the draft FS-4 v2 prediction, which separate code
+computed before this script existed; `tests/test_tess_fs4_v2_scale_check.py` holds them as fixed constants. The script's
+self-test is the control: a synthetic sample whose forced scores follow the core response reads "against", and
+one whose scores vary apart from it (r -0.478) reads "holds". Replacing either half of the rule with a constant fails
 `tests/test_tess_fs4_v2_scale_check.py`.
 
 ## Inputs
