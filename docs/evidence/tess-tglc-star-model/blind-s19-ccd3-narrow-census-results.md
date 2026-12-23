@@ -37,7 +37,10 @@ Prediction: PREDICTION-2.md (written 2026-12-22T21:53Z, before the run). Run: ce
 | 73-1-3 | 39,808,723 of 79,629,356 | 0.49993 | 270 | 84,974 |
 | joint (59, 73) | 79,628,593 | 0.99999 | - | - |
 
-Class sizes, 59-1-4: 35,281,934 singletons, 7,344,099 of size 2, 4,017,095 of 3-4, 1,713,013 of 5-9, 386,919 of 10-29, 11,843 of 30-89, 16 of 90-299. 73-1-3: 25,497,627; 6,861,384; 4,435,497; 2,293,192; 682,921; 37,358; 744. Both hashes agree on every count.
+Class sizes, 59-1-4: 35,281,934 singletons, 7,344,099 of size 2, 4,017,095 of 3-4, 1,713,013 of 5-9, 386,919 of 10-29, 11,843 of 30-89, 16 of 90-299. 73-1-3: 25,497,627; 6,861,384; 4,435,497; 2,293,192; 682,921; 37,358; 744. The two independent hashes give equal distinct counts on both strips; the class sizes come from the first. The
+exact census encodes a covered sample as bin * (ny * nx) + y * nx + x with the strip's 1.5-pixel slack, so a sample
+rounded to a row or column outside the strip, or to the uncovered marker -1, can alias another sample. An alias only
+merges patterns, so each distinct count is a lower bound and the verdict below stands.
 
 Verdict on the prediction: it holds on 59-1-4 (0.612) and fails on 73-1-3 by 0.00007 (0.49993 against the stated 0.5 line). The pilot over the first 262,144 members in lattice order read 0.979 and 0.964, so a contiguous pilot is not a sample of this family: shapes repeat across distant parts of the lattice order.
 
