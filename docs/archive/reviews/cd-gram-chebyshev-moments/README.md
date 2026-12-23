@@ -13,10 +13,12 @@ reports stay in ignored files.
 | opencode | opencode-go/subq-savant-1.4-free#high, then opencode/subq-savant-1.4-free#high | - | not run: model unavailable on both routes |
 | agy (fallback for the vacant seat) | claude-sonnet-5-5-high | 34d6bc250 | report, 6 defects, three conjectures, five items of remaining work; tree unchanged |
 | Advisor | advisor tool | efd12b388 with this table | see "Advisor" |
+| Codex (hosted) | one round | 3b7ad3791 | clean: no findings, receipt comment of 2026-12-23T06:44Z |
 
 Both readers reran `--check`, `--self-test` and the tests and confirmed claims 1 to 4, 8 and 9 of the brief with
-computations of their own. agy: the root bracket on 16 supports, the contraction against dense traces at J = 2 and 3
-on draw indices 800 to 832, the cursor replay and the commit order. Sonnet: the root bracket on 43,551 polynomials,
+computations of their own. agy: a proof of the root bracket, the contraction against dense traces on two supports at J = 2 and 3 (draw
+indices 800 to 808), the pair closed form on twelve pairs at n = 6 to 8 (indices 809 to 832), the cursor replay and
+the commit order. Sonnet: the root bracket on 43,551 polynomials,
 the contraction at J up to 6 on ten cases, the pair identity on 4,660 pairs at n = 3 to 6. Claims 5 to 7 (the README
 against the record, the consequence, validate) drew the findings below.
 
@@ -69,3 +71,8 @@ record:
 
 It also asked that statement 3 call six of six at n = 7 a sample (a 1,300-support exploratory run measured a
 non-squarefree rate near 4.5 percent there), which the README now does.
+
+The Advisor then read 3b7ad3791 after the hosted round: the pooled loops are sound (the record's bytes reproduce and
+a nested map stays serial in its worker), and the sentence on agy's own computations, which first credited it with a
+root-bracket run on 16 supports, was corrected against its report in the commit after that head. The thresholds 245
+and 1,036 carry a J measured at n = 8 to larger n, a residual the README's hypothesis label covers.
