@@ -11,6 +11,7 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | later | vibe | mistral-5-0-flash | 60082c244 | 4 findings |
 | full pass | agy | gemini-4-neon-high | 4f7f04e3f | 7 findings; the config of the shared clone gained branch-tracking entries during the run, the tree did not change |
 | full pass | opencode | opencode-go/deepseek-v4.1-flash#high, paid | 97f4b53d1 | 5 findings; its shell was denied |
+| last local | Advisor | advisor tool | d0f54261d | no logic error in the last fixes; 2 findings and three figures of the pull-request text |
 
 ## Findings and dispositions
 
@@ -45,3 +46,5 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | P3 | opencode | the share of the relative term is below 99 % for the long window | Fixed: the README states no figure |
 | P4 | opencode | the relative part of a bound read the stored value | Fixed: both parts and the decisions read the record of this path |
 | P5 | opencode | the error of A is h times that of <Y Y>, and the code took h = 1 | Fixed |
+| C1 | Advisor | `check_environment` compares the library count of the record with that of this host, so a host with another count refuses a good record | Fixed: the block is held to its own form, with a test |
+| C2 | Advisor | no run on this machine's own path since the last fixes | Run natively on the AVX2 host: the bounded rule passes |

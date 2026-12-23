@@ -83,12 +83,12 @@ def check_environment(written: Mapping[str, Any], here: Mapping[str, Any]) -> No
         require(written[key] != "", f"environment.{key} is empty")
     targets = written["numpy_dispatch"]
     require(
-        all(isinstance(name, str) and name for name in targets) and bool(targets) >= bool(here["numpy_dispatch"]),
+        bool(targets) and all(isinstance(name, str) and name for name in targets),
         "environment.numpy_dispatch names its targets",
     )
     pools, kinds = written["blas"], {"library": str, "core": str, "threads": int}
     require(
-        len(pools) == len(here["blas"]) > 0
+        bool(pools)
         and all(
             isinstance(pool, dict)
             and pool.keys() == kinds.keys()
@@ -243,7 +243,7 @@ def summarized_pairs(record: Mapping[str, Any], path: Path, n: int) -> set[tuple
     """The ordered pairs a summary runs over: every one of the chain, or those of the curve beside it."""
     if path[0] == "phases":
         return {(a, b) for a in range(n) for b in range(n) if a != b}
-    return {(row["a"], row["b"]) for row in record[path[0]][path[1]]["curve"]}
+    return {(row["a"], row["b"]) for row in record["critical_scaling"][path[1]]["curve"]}
 
 
 def minimum_pairs(record: Mapping[str, Any]) -> Iterator[tuple[Path, int, float, Mapping[str, Any]]]:

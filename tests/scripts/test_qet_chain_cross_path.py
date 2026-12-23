@@ -236,6 +236,13 @@ def test_a_block_that_names_no_path_is_refused_and_not_read_as_another_path(
         chain_reference.check_record(faulty, body(stored), stored["environment"])
 
 
+def test_a_host_with_another_library_count_takes_the_bounds(stored: Record) -> None:
+    other = copy.deepcopy(stored["environment"]) | {"blas": stored["environment"]["blas"][:1], "numpy_dispatch": []}
+    cross_path.check_environment(stored["environment"], other)
+    if cross_path.same_path(stored["environment"], other):
+        raise AssertionError("another library count reads as the same path")
+
+
 def test_the_bound_of_the_fall_holds_every_corner_of_its_correlator_errors(stored: Record) -> None:
     curve = {row["d"]: row for row in stored["phases"]["ordered"]["curve"]}
     near, far, error = curve[4], curve[12], cross_path.CORRELATOR
