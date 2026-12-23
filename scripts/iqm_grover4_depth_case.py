@@ -92,6 +92,11 @@ def stars(calibration: iqm_sim.Calibration) -> list[list[str]]:
     return out
 
 
+def same_law(exact: np.ndarray, law: np.ndarray) -> bool:
+    """Equality of two outcome distributions to 1e-9 per outcome, with no relative tolerance."""
+    return bool(np.allclose(exact, law, rtol=0.0, atol=1e-9))
+
+
 def compile_star(cell: tuple[str, str, int], star: list[str], name: str) -> dict[str, Any]:
     """The cell's logical circuit as native Garnet instructions on the star; the measure locus lists the qubit of
     logical bit q at position q."""
@@ -125,9 +130,13 @@ def compile_star(cell: tuple[str, str, int], star: list[str], name: str) -> dict
     circuit = followup.fused({"name": name, "instructions": out}, star, name)
     measured = [star[i] for i in range(4)]
     exact = followup.ideal(circuit, measured)
-    if not np.allclose(exact, design.law(logical), atol=1e-9):
+    if not same_law(exact, design.law(logical)):
         raise ValueError(f"{name}: the native circuit's ideal distribution differs from the logical law")
     return circuit
+
+
+def compile_member(item: tuple[tuple[str, str, int], list[str], str]) -> dict[str, Any]:
+    return compile_star(*item)
 
 
 def duration(circuit: dict[str, Any]) -> float:
@@ -188,7 +197,9 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     star = usable[0][1]
     cells = design.order()
     names = [m.name for m in design.members()]
-    circuits = [compile_star(cell, star, name) for cell, name in zip(cells, names, strict=True)]
+    circuits = ordered_map(
+        compile_member, [(cell, star, name) for cell, name in zip(cells, names, strict=True)], min_items=1
+    )
     files = {f"circuits/{c['name']}.json": dump(c) for c in circuits}
     distributions = ordered_map(
         followup.predicted, [(files[f"circuits/{n}.json"], str(calibration_dir)) for n in names], min_items=1
@@ -377,7 +388,7 @@ def self_test() -> str:
             raise ValueError(f"{name} leaves its star")
     bad = dict(compile_star(("search", design.MARKS[0], 1), star, "bad"))
     bad["instructions"] = [op for op in bad["instructions"] if op["name"] != "cz"][:-1] + [bad["instructions"][-1]]
-    if np.allclose(followup.ideal(bad, star), design.law(design.logical(design.MARKS[0], 1)), atol=1e-9):
+    if same_law(followup.ideal(bad, star), design.law(design.logical(design.MARKS[0], 1))):
         raise ValueError("a circuit with its CZ removed passes the ideal check")
     return f"self-test ok: {len(found)} stars; 20 circuits verified on {star}; mutated circuit refused"
 

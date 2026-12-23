@@ -6,6 +6,7 @@ from typing import Any
 
 import iqm_garnet_followup as followup
 import iqm_grover4_depth_case as case
+import numpy as np
 import pytest
 from iqm_jobs import JOB_SECONDS, cancel_threshold_seconds
 
@@ -23,6 +24,7 @@ def test_self_test_passes() -> None:
     case.self_test()
 
 
+@pytest.mark.audit
 def test_price_model_reproduces_the_retained_garnet_grover_job() -> None:
     cases = json.loads((RETAINED_RUN / "cases.json").read_text(encoding="utf-8"))
     row = next(j for j in cases["jobs"] if j["job"] == "grover")
@@ -104,3 +106,27 @@ def test_a_mock_run_is_refused(tmp_path: Path) -> None:
 def test_the_marked_outcome_index_matches_the_prediction_keys() -> None:
     for mark in design.MARKS:
         require(job_reader.outcome_index(mark) == design.outcome(mark), mark)
+
+
+def test_price_adds_its_fixed_shot_and_duration_terms() -> None:
+    fixed = case.execution_seconds(0, 0.0)
+    shots = case.execution_seconds(1_000_000, 0.0) - fixed
+    seconds = case.execution_seconds(0, 2.0) - fixed
+    require(abs(fixed - 0.13471) < 1e-12, "the fixed term alone")
+    require(abs(shots - 13.00733) < 1e-9, "5.38732 us of schedule and 7.62001 us of excess per circuit-shot")
+    require(abs(seconds - 2 * 1.257) < 1e-9, "1.257 s per second of shot duration")
+    both = case.execution_seconds(1_000_000, 2.0)
+    require(abs(both - (fixed + shots + seconds)) < 1e-9, "the terms add")
+
+
+def test_a_normalized_shift_beyond_the_absolute_tolerance_is_another_law() -> None:
+    law = design.law(design.logical(design.MARKS[0], 1))
+    mark = design.outcome(design.MARKS[0])
+
+    def shifted(delta: float) -> np.ndarray:
+        out = law - delta / (len(law) - 1)
+        out[mark] = law[mark] + delta
+        return np.asarray(out)
+
+    require(case.same_law(shifted(5e-10), law), "half the tolerance passes")
+    require(not case.same_law(shifted(1e-6), law), "a shift the relative default admits is refused")

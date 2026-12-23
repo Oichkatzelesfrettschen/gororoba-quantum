@@ -62,6 +62,16 @@ The commit that adds this text fixes the first two and cites the rules. The byte
 appear in no file of gororoba-quantum or gororoba-open. The pull-request body states the replay and the lanes on the
 final head.
 
+## Hosted Codex round
+
+One round on `0db733079`, requested on the owner's word while the allowance read as unknown.
+
+| Finding | Disposition |
+|---|---|
+| The twenty native compiles of a build run serially | Fixed in the commit that adds this row: `build_from` maps them through `parallel.ordered_map` in member order, and the case bytes are unchanged |
+| The price comparison with a retained job runs in the pull-request lane | Fixed there too: it is marked `audit`, which `core-615` runs, and a synthetic test covers the price terms |
+| The ideal-law check keeps `np.allclose`'s relative tolerance of 1e-5 against the stated 1e-9 | Fixed there too: `same_law` sets it to zero, and a normalized shift of 1e-6 is refused |
+
 ## Open conjectures (no claim rests on them)
 
 - Common-mode versus device cause (both readers): equal f on Kingston and Garnet points to the logical circuit; a bend on
