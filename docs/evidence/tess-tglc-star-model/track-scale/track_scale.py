@@ -1,9 +1,11 @@
 """Spread of the blind-search score of a trial track against the track's length (PREDICTION.md).
 
 Usage: python track_scale.py measure BINNED STAGE2 OUT I,J [I,J ...]
+       python track_scale.py separate TABLES
        python track_scale.py apply BINNED STAGE2 TABLES PEAKS
 
 measure needs CUDA and writes OUT/scale-I-J.tsv: distance, length and spread of 400 trials of the reversed cube.
+separate tells length from distance as the driver of the spread, by partial rank correlations.
 apply fits a cubic to the tables and divides the retained shell peaks (peaks-shells-reverse.tsv.gz and
 peaks-shells-grid7.tsv.gz in PEAKS) by it. Only retained peaks are rescaled: a pixel whose best trial would change is
 not followed.
@@ -119,12 +121,12 @@ def measure(binned, stage2, i, j):
 
 
 def load_tables(folder):
-    """Core name to (length, spread) arrays."""
+    """Core name to (length, spread, distance) arrays."""
     out = {}
     for path in sorted(Path(folder).glob("scale-*.tsv")):
         with path.open() as handle:
             rows = list(csv.DictReader(handle, delimiter="\t"))
-        out[path.stem[6:]] = tuple(np.array([float(r[k]) for r in rows]) for k in ("length_px", "spread"))
+        out[path.stem[6:]] = tuple(np.array([float(r[k]) for r in rows]) for k in ("length_px", "spread", "delta_au"))
     if not out:
         raise SystemExit(f"no scale tables in {folder}")
     return out
@@ -175,12 +177,29 @@ def margins(rows, values, thresholds, bodies):
     return np.array([ratio[m].max() if m.any() else 0.0 for m in near])
 
 
+def partial_rank(a, b, held):
+    """Rank correlation of a and b with the ranks of a third quantity held fixed."""
+    from scipy.stats import rankdata
+
+    ab, ah, bh = np.corrcoef([rankdata(v) for v in (a, b, held)])[(0, 0, 1), (1, 2, 2)]
+    return float((ab - ah * bh) / np.sqrt((1 - ah**2) * (1 - bh**2)))
+
+
+def separate(tables):
+    """Print whether the spread follows the length or the distance of a track, each with the other held fixed."""
+    for core, (length, spread, distance) in load_tables(tables).items():
+        print(
+            f"core {core}: spread with length at fixed distance {partial_rank(spread, length, distance):.3f}, "
+            f"with distance at fixed length {partial_rank(spread, distance, length):.3f}"
+        )
+
+
 def apply(binned, stage2, tables, peaks):
     import blind_search_ccd as ccd
     from scipy.stats import spearmanr
 
     data = load_tables(tables)
-    for core, (length, spread) in data.items():
+    for core, (length, spread, _) in data.items():
         rho = spearmanr(length, spread)[0]
         print(f"core {core}: spread {spread.min():.3f} to {spread.max():.3f}, rank correlation with length {rho:.3f}")
     fit = np.polyfit(*(np.concatenate([d[k] for d in data.values()]) for k in (0, 1)), 3)
@@ -222,6 +241,8 @@ def main():
             print(core, "done", flush=True)
     elif command == "apply":
         apply(*args)
+    elif command == "separate":
+        separate(*args)
     else:
         raise SystemExit(__doc__)
 

@@ -18,6 +18,7 @@ for folder in ("half-pixel", "track-scale", "joint-fit"):
 import half_pixel_forced as half  # noqa: E402
 import joint_fit as joint  # noqa: E402
 import track_scale as scale  # noqa: E402
+import vet_maxima as vet  # noqa: E402
 
 TORCH = importlib.util.find_spec("torch") is not None
 SIGMA = 0.85
@@ -55,6 +56,23 @@ class JointFit(unittest.TestCase):
         found = joint.autocorrelation(gaussian_grid())(d)
         np.testing.assert_allclose(found, np.exp(-(d**2).sum(1) / (4 * SIGMA**2)), atol=0.02)
         self.assertAlmostEqual(float(found[0]), 1.0)
+
+    def test_autocorrelation_takes_the_column_lag_first(self) -> None:
+        axis = (np.arange(23) - 11) / 2
+        grid = np.exp(-(axis[:, None] ** 2) / (2 * 0.7**2) - axis[None] ** 2 / (2 * 1.1**2))
+        d = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, -1.0]])
+        expected = np.exp(-(d[:, 0] ** 2) / (4 * 1.1**2) - d[:, 1] ** 2 / (4 * 0.7**2))
+        np.testing.assert_allclose(joint.autocorrelation(grid)(d), expected, atol=0.03)
+
+    @unittest.skipUnless(TORCH, "torch is not installed")
+    def test_stack_sums_along_a_column_and_row_track(self) -> None:
+        cube = np.arange(3 * 12 * 14, dtype=float).reshape(3, 12, 14)
+        shift = np.array([[-2, 1], [0, 0], [3, -1]])
+        window = (4, 7, 5, 9)
+        found = joint.Stack([cube, 2 * cube], window, 3, device="cpu").sums(shift).numpy()
+        rows, columns = np.mgrid[4:7, 5:9]
+        expected = sum(cube[t, rows + dy, columns + dx] for t, (dx, dy) in enumerate(shift))
+        np.testing.assert_allclose(found, np.stack([expected, 2 * expected]))
 
     def test_star_mask_covers_two_pixels_about_a_star(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
@@ -130,7 +148,28 @@ class JointFit(unittest.TestCase):
         self.assertEqual(said.getvalue().count("maximum V4 0, joint 1 of 2; above the largest of all cores 0, 0"), 12)
 
 
+class VetMaxima(unittest.TestCase):
+    def test_excess_power_is_one_in_the_noise_it_describes(self) -> None:
+        g = joint.precision(correlated(20, 0.5))
+        half = np.linalg.cholesky(correlated(20, 0.5)) * np.sqrt(20)
+        power = vet.excess_power(half.reshape(20, 4, 5), g)
+        self.assertAlmostEqual(float(power.mean()), 1.0)
+
+    def test_disc_maximum_reaches_three_pixels(self) -> None:
+        power = np.zeros((15, 15))
+        power[7, 7] = 5.0
+        rows, columns = np.indices(power.shape)
+        np.testing.assert_array_equal(vet.disc_maximum(power) == 5.0, np.hypot(rows - 7, columns - 7) <= 3)
+
+
 class TrackScale(unittest.TestCase):
+    def test_partial_rank_names_the_driver_of_two_linked_quantities(self) -> None:
+        length = np.arange(200.0)
+        distance = -length + 40 * np.sin(length)
+        spread = -length + 8 * np.cos(7 * length)
+        self.assertLess(scale.partial_rank(spread, length, distance), -0.9)
+        self.assertLess(abs(scale.partial_rank(spread, distance, length)), 0.2)
+
     def test_margin_uses_the_threshold_of_the_shell_of_the_peak(self) -> None:
         rows = [
             {"column": "10", "row": "10", "shell": "1"},

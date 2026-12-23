@@ -12,7 +12,8 @@ speed.
 
 - Reversed maximum, joint over V4, median over cores: 1.113 with the mask (predicted 0.95 to 1.12, held), 1.246 without
   it (larger, held).
-- Flux read at the rounded track at 400 au: joint fit 0.569 (0.50 to 0.75, held), V4 0.314 (0.25 to 0.40, held).
+- Flux read at the rounded track at 400 au: joint fit 0.569 (0.50 to 0.75, held), V4 0.314 (0.25 to 0.40, held). These ranges
+  are the second draft, changed after a check on core 3,6 and before the record was committed.
 - Neither line against the claims is met: the ratio at 400 au is above 1.3, the mask lowers the median ratio, and the
   joint fit recovers more bodies with the mask (201 200 200) than without it (167 169 173).
 - Part of V4's loss at 400 au is its single null scale: with one scale per trial track V4 recovers 109 118 88 and the joint
@@ -27,20 +28,38 @@ Against the largest reversed maximum of all twelve cores the joint fit recovers 
 that threshold: its reversed maximum is 9.04, higher than without the mask (8.30), since the mask changes the local null.
 
 Observation after the run, not predicted: in seven of the twelve cores (0,1 0,4 2,0 2,5 4,2 4,6 5,1) the largest forward and
-the largest reversed peak lie within 15 columns and 7 rows of each other; two places drawn at random in a core do so with
-probability 0.007. A body leaves at most a tenth of its bins on a reversed track, so a peak with a reversed twin is a fixed
-source of the detector or the sky that the catalogs lack. Two rules follow, both untested: drop a forward peak with a
-reversed twin, and zero the pixels whose own series has excess power under G, which needs no catalog.
+the largest reversed peak lie within 15 columns and 7 rows of each other. A body leaves at most a tenth of its bins on a
+reversed track, so such a twin points to a fixed source. The box was chosen after the pairs were seen; five of the seven lie on
+the same row within 6 columns, and two places drawn at random in a core are that close with probability 0.0002.
+
+[vet_maxima.py](vet_maxima.py) compares the 24 maxima with the light curves of their pixels and with the listed variable stars
+([maxima-vetted.tsv](maxima-vetted.tsv)):
+
+- 9 of the 14 twin peaks and 1 of the 10 others have, within 3 pixels, a pixel whose own series is so variable that fewer
+  than 3 percent of the starts of the core match it. The nine are the twins of cores 0,1 0,4 2,5 4,2 and 5,1, less one
+  peak of 0,4; they are the five twins on one row. Cores 2,0 and 4,6 show neither a variable pixel nor a listed star, and their twins stay unexplained.
+- Core 0,1: the dwarf nova CSS 100317:041637+292806 lies 1.8 pixels from the forward peak. Its pixel rises to about 10 times the
+  noise of a bin for about a week and falls back, the shape of an outburst.
+- Core 5,1: the rotational variable Gaia DR3 158391732384087040 lies 2.1 and 3.3 pixels from the two peaks. Core 4,2: the
+  RS CVn star Gaia DR3 171842229925310848 lies 3.8 and 3.6 pixels away.
+
+All three stars are in the star list, so what remains is light beyond the 2 pixels that the mask drops. Two rules
+follow, both untested: drop a forward peak with a reversed twin, and zero the pixels whose own series has excess power
+under G, which needs no star list.
 
 ## Limits
 
 - One field and one CCD; fluxes were chosen so that V4 recovers about half of the bodies at 150 and 250 au.
 - 201 of 288 is a count against one reversed maximum per core, not a false-alarm rate.
-- The forward maxima of the clean cube exceed the reversed ones on ten of twelve cores. None was vetted, and none is
-  claimed as a body.
+- The forward maxima of the clean cube exceed the reversed ones on ten of twelve cores. None is claimed as a body.
+
+- The norm sums G over the whole-pixel track, as the stack does. It leaves out two small effects: the score clips each bin
+  at 4 times the noise while the covariance comes from the unclipped images, and G drops the time patterns whose variance is
+  below a thousandth of the median. The null mean and scale measured on the same core absorb both.
 
 ## Replay
 
     python joint_fit.py mask BINNED STAGE2 VSX_TSV GAIA_TSV mask-stars.tsv
     python joint_fit.py run BINNED STAGE2 mask-stars.tsv tables 0,1 0,4 1,3 1,6 2,0 2,5 3,3 4,2 4,6 5,1 6,4 7,6
     python joint_fit.py score tables
+    python vet_maxima.py BINNED STAGE2 VSX_TSV GAIA_TSV tables maxima-vetted.tsv

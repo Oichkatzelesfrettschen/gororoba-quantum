@@ -13,8 +13,13 @@ The three predictions of PREDICTION.md hold on the eight fresh cores.
 - The reversed-pass thresholds of the V4 search rise with distance because distant bodies move slowly: a short track
   stays longer on each pixel and adds up correlated noise, up to 1.17 times the mean spread. One curve in the track
   length, with no term for distance, removes the rise.
+- Length and distance go together in the bank, so the two were separated after the run (`track_scale.py separate tables`): at
+  fixed distance the rank correlation of the spread with length is -0.76 to -0.96, and at fixed length the one with distance
+  is -0.01 to 0.19. The curve does not tell a diffuse correlated background from faint fixed or variable sources, since both
+  add up on a pixel where a track stays.
 - The four shell thresholds already absorb this. Against them the scale changes the median margin of the injected bodies
-  by 1.008 and the count from 253 to 254 of 256, below the line of 1.01 set for a gain.
+  by 1.008 and the count from 253 to 254 of 256, below the line of 1.01 set for a gain. This holds for
+  rescaled peaks, not for a new search (see Limits).
 - A search with one threshold and no shells gains 1.084 in the median margin (252 to 253 of 256). The scale serves a
   search without distance bands.
 
@@ -29,4 +34,5 @@ The three predictions of PREDICTION.md hold on the eight fresh cores.
 ## Replay
 
     python track_scale.py measure BINNED STAGE2 tables 0,2 1,5 2,7 3,4 4,1 5,3 6,6 7,0
+    python track_scale.py separate tables
     python track_scale.py apply BINNED STAGE2 tables ../blind-s19-ccd3/V4

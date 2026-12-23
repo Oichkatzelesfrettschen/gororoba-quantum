@@ -185,13 +185,13 @@ def trial_bank(geo, stage2, times):
 
 
 class Stack:
-    """Sums of image stacks along trial tracks over the core window, on the GPU."""
+    """Sums of image stacks along trial tracks (column and row shift per bin) over the core window."""
 
-    def __init__(self, images, window, pad):
+    def __init__(self, images, window, pad, device="cuda"):
         import torch
 
         self.torch, self.pad, self.window = torch, pad, window
-        data = torch.from_numpy(np.nan_to_num(np.stack(images)).astype(np.float32)).to("cuda")
+        data = torch.from_numpy(np.nan_to_num(np.stack(images)).astype(np.float32)).to(device)
         self.data = torch.nn.functional.pad(data, (pad, pad, pad, pad))
 
     def sums(self, shift):
