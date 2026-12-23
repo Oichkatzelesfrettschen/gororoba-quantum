@@ -49,10 +49,10 @@ def plane_count(world, slab, G, ref, coarse, fine, values, extent, samples, devi
     """Admitted-point estimate of one plane: (count, standard error, in-cube samples, admitted samples)."""
     frame, sky19 = world.frame, world.sky19
     dims = G.shape[0]
-    x = cs.halton(samples, max(len(fine), 1), 1)[:, : len(fine)]
+    x = cs.halton(samples, max(len(fine), 1), 1)[:, : len(fine)]  # in [-1, 1]
     n = np.zeros((samples, dims))
     n[:, coarse] = np.asarray(values, np.float64)[None, :]
-    n[:, fine] = (2.0 * x - 1.0) * extent[fine][None, :]
+    n[:, fine] = x * extent[fine][None, :]
     u = n @ G.T
     inside = (np.abs(u) <= 1.0).all(axis=1)
     if not inside.any():
