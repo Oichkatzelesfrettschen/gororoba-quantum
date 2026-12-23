@@ -23,6 +23,7 @@ MODES = ("cd9", "cds9", *registered.SHUFFLES, *registered.CONTROLS, "flip")
 # Name, modes averaged at each core, and the pass they are compared with.
 POOLED = (
     ("unit 9, both signs", ("cd9", "cds9"), ("reverse",)),
+    ("unit 9, unsigned", ("cd9",), ("flip",)),
     ("unit 37, both signs", ("cd37", "cds37"), ("revd37",)),
     ("units 83 and 121, both signs", ("cd83", "cds83", "cd121", "cds121"), ("revd121",)),
     ("units 83 and 121 against unit 127", ("cd83", "cds83", "cd121", "cds121"), ("cd127", "cds127")),

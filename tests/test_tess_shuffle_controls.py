@@ -167,6 +167,19 @@ class CoreTable(unittest.TestCase):
             r = reader.compare(scores[mode], scores[base])
             self.assertEqual((round(r["mean"], 3), r["reading"]), (shift, words), (mode, base))
 
+    def test_score_prints_the_axis_readings(self) -> None:
+        import contextlib
+        import io
+        from unittest import mock
+
+        with (
+            mock.patch.object(sys, "argv", ["t4_controls_table.py", "score", str(self.PATH)]),
+            contextlib.redirect_stdout(io.StringIO()) as printed,
+        ):
+            table.main()
+        self.assertIn("axis 1: flip - reverse: shift -0.001 +- 0.019", printed.getvalue())
+        self.assertIn("axis 2: unit 9, both signs - flip: shift -0.201 +- 0.047 (carries)", printed.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

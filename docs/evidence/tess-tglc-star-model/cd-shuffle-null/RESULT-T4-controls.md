@@ -1,7 +1,8 @@
 # Result: why the shuffled stacks give lower maxima (scored 2026-12-23)
 
-Two causes each lower the core maxima by about 0.15 to 0.20 where they act: lost images, and the new order of the images.
-The time axis adds nothing. Two of the three numbered predictions of
+Losing 45 images lowers the core maxima by 0.15, and the new order of the images lowers those of unit 9 by 0.20. For
+units 83, 121 and unsigned 37 the order term is unresolved. The time axis, measured with all images, shifts them by
+-0.001 +- 0.019. Two of the three numbered predictions of
 [PREDICTION-T4-controls.md](PREDICTION-T4-controls.md) fail, one holds; of [PREDICTION-T4-axis.md](PREDICTION-T4-axis.md)
 the first fails and the second holds.
 
@@ -24,15 +25,21 @@ cds127, without a prediction: -0.036 +- 0.042 against revd121, unresolved.
 
 ## Reading
 
+- **What the order term holds.** For a shuffle against the reversed pass without its lost images it holds the new order, for
+  the signed modes also the cancellation of static residuals between paired bins, and the axis term at the reduced set of
+  images, which flip measures for the full set only. The place of the empty bins adds nothing else: P XOR is its own
+  inverse, so the positions a shuffle leaves empty are the bins it loses, and the reversed pass has them mirrored.
+  Unsigned unit 9 against flip is free of all three (cd9 - flip: -0.212 +- 0.055).
 - **Lost images.** The reversed pass without the 45 supported images that units 83, 121 and 127 lose runs 0.151 lower. The
   3 images of unit 37 change nothing. This is more than half of the shift of units 83 and 121 against the reversed
   pass (-0.204 to -0.241).
 - **Order.** Unit 9 loses no supported image, and against the flipped pass it shares the time axis; its shift stays at
-  -0.201. Unit 37, signed, carries against revd37 (-0.196 +- 0.048); unsigned it is unresolved (-0.088 +- 0.054).
+  -0.201. Unit 37, signed, carries against revd37 (-0.196 +- 0.048); unsigned it is unresolved (-0.088 +- 0.054),
+  though it breaks as many short lags as unit 9.
 - **Short lags.** Unit 127 loses the 45 images and keeps 98 percent of the pairs at most 0.5 days apart; after the lost
-  images nothing of its unsigned shift remains. Units 9 and 37 keep 44 percent. This agrees with a reversed pass whose
-  highest peaks rest on residuals that persist over a few bins. It does not prove it: unit 121 keeps 45 percent and its
-  shift after the lost images is unresolved.
+  images its unsigned shift is +0.014 +- 0.048. Units 9 and 37 keep 44 percent. This agrees with a reversed pass whose
+  highest peaks rest on residuals that persist over a few bins. It does not prove it: units 37 (unsigned) and 121 keep 44 and 45
+  percent, and their order terms are unresolved.
 - **The two terms do not add up alike for every unit** (exploratory). Averaged over both signs the order term is
   -0.202 +- 0.044 for unit 9 and -0.078 +- 0.035 for units 83 and 121. Hypothesis: a peak that rests on a run of lost bins
   can be lost once only, so the second cause finds less to remove. Check: the order term over the cores whose reversed
@@ -45,8 +52,8 @@ Gaussian maximum near 6 falls by about ln(1/0.857)/6 = 0.03.
 ## Bound on the unresolved shifts
 
 The pooled order term of units 83 and 121 has a spread of 0.26 between cores. If its true value is -0.078, reading it as
-below half size needs a standard error of 0.011, about 550 cores, more than eight CCDs. More cores of this kind are
-not planned.
+below half size with even odds needs a standard error of 0.011, about 560 cores, and with probability 0.8 about 1,140:
+nine and eighteen CCDs. More cores of this kind are not planned.
 
 ## Consequence for the search
 
