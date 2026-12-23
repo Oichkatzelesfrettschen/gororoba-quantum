@@ -8,7 +8,8 @@ characteristic polynomial s(x^2)^2, so every eigenvalue has even multiplicity (K
 which neither a common anticommuting operator nor the commutant explains (K6); the four-term censuses of A_5 and A_6
 give the counts of K7 and K8. predictions-revision.md adds K9, the doubling-unit mechanism, and K10 to K13: the
 doubling rule and the basis identities at levels 2 to 11, the mechanism in A_7, squarefreeness at every nullity-12 and
-nullity-16 point of A_5 and the doubling-unit compression (x^2 + 1)^(k/2).
+nullity-16 point of A_5 and the doubling-unit compression (x^2 + 1)^(k/2); K14 reads the mechanism in a second A_7
+box, where nullity 28 occurs.
 
 Arithmetic. Python integers and python-flint fmpz_mat, fmpq_mat and fmpq_poly: every rank, kernel, characteristic
 polynomial and factorization is exact. The layered widths count distinct rows of uint8 sign tables with numpy, an exact
@@ -67,6 +68,10 @@ MUTANT_WIDTHS = (26, 64, 144, 406, 619, 1622, 2475)
 A7_B = tuple(range(3, 32))
 """The A_7 scan of K11: e_1 +- e_2 +- e_b +- e_c with b in A7_B and 64 <= c < 128."""
 A7_NAMED_NULLITY = {"e1+e10": 32, "e3+e20": 48}
+A7_TALLY = {0: 9784, 8: 192, 16: 2784, 24: 320, 32: 1056, 48: 480}
+A7_WIDE_B = tuple(range(33, 41))
+"""The A_7 box of K14: e_1 +- e_2 +- e_b +- e_c with b in A7_WIDE_B and 64 <= c < 128; it reaches nullity 28."""
+A7_WIDE_TALLY = {0: 1696, 8: 448, 16: 400, 24: 448, 28: 144, 32: 192, 40: 176, 48: 240, 56: 288}
 BASIS_IDENTITIES = ("doubling_rule", "unit_skew", "conjugation_reverses", "doubling_unit_anticommutes")
 A5_TALLY = {0: 15976, 4: 8568, 8: 3648, 12: 1016, 16: 24}
 SIGN_CENSUS = "docs/evidence/a5-nullity-transitions/sign-census.json"
@@ -491,8 +496,19 @@ def build_result() -> dict[str, Any]:
         higher_summary["squarefree for w1 or w2"] += int(
             row["w1"].get("squarefree", False) or row["w2"].get("squarefree", False)
         )
+    census7w = parallel.ordered_map(census7_item, list(A7_WIDE_B), 1)
+    tally7w: Counter[int] = Counter()
+    with64w: Counter[int] = Counter()
+    first7w: dict[int, Operand] = {}
+    for chunk in census7w:
+        tally7w.update(chunk["tally"])
+        with64w.update(chunk["with64"])
+        for k, point in chunk["first"].items():
+            first7w.setdefault(k, point)
     a7_labels = list(A7_NAMED_NULLITY) + [f"first of nullity {k}: {label(first7[k])}" for k in sorted(first7) if k > 0]
+    a7_labels += [f"wide first of nullity {k}: {label(first7w[k])}" for k in sorted(first7w) if k > 0]
     a7_points = [(7, NAMED[name]) for name in A7_NAMED_NULLITY] + [(7, first7[k]) for k in sorted(first7) if k > 0]
+    a7_points += [(7, first7w[k]) for k in sorted(first7w) if k > 0]
     a7_spectra = dict(zip(a7_labels, parallel.ordered_map(spectrum_item, a7_points, 1), strict=True))
     named_points = [(5, NAMED[name]) for name in NAMED]
     a6_points = [(6, NAMED["e1+e10"]), (6, NAMED["e3+e20"])] + [(6, first6[k]) for k in sorted(first6) if k > 0]
@@ -524,6 +540,10 @@ def build_result() -> dict[str, Any]:
         "census_a7": {
             "tally": {str(k): v for k, v in sorted(tally7.items())},
             "with_64": {str(k): v for k, v in sorted(with64.items())},
+        },
+        "census_a7_wide": {
+            "tally": {str(k): v for k, v in sorted(tally7w.items())},
+            "with_64": {str(k): v for k, v in sorted(with64w.items())},
         },
         "controls_square": controls,
         "symmetry": symmetry,
@@ -605,6 +625,10 @@ def validate(result: dict[str, Any]) -> None:
         require(
             row["anticommutant_without_16"] == NAMED_ANTICOMMUTANT_30[name], f"K9 (d): 30-unit anticommutant at {name}"
         )
+        require(
+            row["anticommutant_without_16"] == row["commutant"] + row["anticommutant"],
+            f"conjugation by J_K splits the 30-unit anticommutant at {name}",
+        )
     spectra7 = result["spectra_a7"]
     mechanism = result["mechanism"]
     require(len(mechanism) == len(NAMED) + 12 + len(spectra7), "K9 and K11 at the A_5, A_6 and A_7 points")
@@ -619,13 +643,27 @@ def validate(result: dict[str, Any]) -> None:
     )
     require(census7["with_64"] == {"0": 232}, "K11 (a): every scanned point with e_64 has nullity 0")
     require(all(int(k) % 4 == 0 for k in census7["tally"]), "K11 (a): every A_7 nullity is divisible by 4")
-    require(set(census7["tally"]) == {"0", "8", "16", "24", "32", "48"}, "the A_7 nullities of the README")
+    require(census7["tally"] == {str(k): v for k, v in A7_TALLY.items()}, "the A_7 tally of the README")
+    wide = result["census_a7_wide"]
+    require(wide["with_64"] == {"0": 64}, "K14 (a): the 64 points with e_64 in the wide box have nullity 0")
+    require(wide["tally"] == {str(k): v for k, v in A7_WIDE_TALLY.items()}, "the wide A_7 tally of the README")
+    require(sum(wide["tally"].values()) + 64 == len(A7_WIDE_B) * 64 * 8 == 4096, "the 4,096 points of the wide A_7 box")
     for name, k in A7_NAMED_NULLITY.items():
         require(spectra7[name]["kernel"] == k, f"K11 (b): nullity {k} of {name} in A_7")
     firsts7 = {
         int(name.split(":")[0].removeprefix("first of nullity ")) for name in spectra7 if name.startswith("first")
     }
     require(firsts7 == {int(k) for k in census7["tally"]} - {0}, "K11 (c): a first point of every nonzero A_7 nullity")
+    wide_firsts = {
+        int(name.split(":")[0].removeprefix("wide first of nullity "))
+        for name in spectra7
+        if name.startswith("wide first")
+    }
+    require(wide_firsts == set(A7_WIDE_TALLY) - {0}, "K14 (b): a first point of every nonzero nullity of the wide box")
+    require(
+        spectra7.get("wide first of nullity 28: +1e1 +1e2 +1e33 +1e66", {}).get("kernel") == 28,
+        "K14 (b): the point with k = 4 mod 8 of the README is read",
+    )
     for name, row in spectra7.items():
         for kind in ("w1", "w2"):
             require(row[kind]["square"] and row[kind]["degree"] == row["kernel"] // 4, f"K11 (c): {kind} at A_7 {name}")

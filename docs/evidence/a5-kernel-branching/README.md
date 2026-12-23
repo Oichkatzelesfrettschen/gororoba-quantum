@@ -6,7 +6,8 @@ states K1 to K8 and entered git in a commit of its own (7cb8f5403) before the pr
 [predictions-revision.md](predictions-revision.md) records the failure of one control and its two replacements, each
 committed before its test (762b44aef, 20be020fc), K9, the mechanism of statement 4, committed before its test
 (eceebdf28), and K10 to K13, which replay that mechanism at every level checked and test squarefreeness for generic w,
-committed before their run (3b2e5fa76). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
+committed before their run (3b2e5fa76), and K14, which reads that mechanism in an A_7 box with nullity 4 mod 8,
+committed before its run (a4d7dbc3b). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
 python-flint, and counts of distinct rows of 0-1 sign tables. No random draw enters.
 
 ## Why the record exists
@@ -73,7 +74,11 @@ coordinates vanish.
    and 1 at the others: no quaternion commutant explains the doubling where the commutant is the scalars. The zero
    anticommutant does not exclude a common anticommuting operator for the other 30 units: J_K, the compression of
    e_16, commutes with itself and anticommutes with all the others, and the 30-unit anticommutant has dimension 4, 1,
-   2, 4, 1, 1, 1 at the seven points (statement 9).
+   2, 4, 1, 1, 1 at the seven points (statement 9), the commutant's. The equality is forced: conjugation by J_K, an
+   involution since J_K^2 = -I, preserves the 30-unit anticommutant and splits it into the operators that anticommute
+   with J_K, which form the 31-unit anticommutant, and those that commute with it, onto which X -> J_K X carries the
+   commutant. So the 30-unit anticommutant has the dimension of the commutant plus that of the 31-unit anticommutant,
+   at every point.
 7. **A_5 census (K7).** Of the 32,480 points e_1 +- e_a +- e_b +- e_c with 1 < a < b < c < 32, the 29,232 without the
    index 16 have nullity 0, 4, 8, 12 and 16 on 15,976, 8,568, 3,648, 1,016 and 24 points, the counts of the retained
    [sign census](../a5-nullity-transitions/sign-census.json), which the script reads and binds by digest, and the 3,248
@@ -125,7 +130,12 @@ coordinates vanish.
    e_3 + e_20 have nullity 32 and 48, twice their A_6 values, by the doubling of statement 8. At those two points and
    at the first point of each nonzero nullity, +e1 +e2 +e25 +e81 (8), +e1 +e2 +e9 +e66 (16), +e1 +e2 +e17 +e66 (24),
    +e1 +e2 +e11 +e68 (32) and +e1 +e2 +e19 +e68 (48), every check of statement 9 holds and the characteristic
-   polynomial is s(x^2)^2 for w1 and w2; s is squarefree at all seven, read without a prediction.
+   polynomial is s(x^2)^2 for w1 and w2; s is squarefree at all seven, read without a prediction. Every nullity of
+   this box is divisible by 8, but A_7 does not force that. Over the 4,096 points with 32 < b < 41 and 64 <= c < 128
+   (K14), the 64 with c = 64 have nullity 0. The others have nullity 0, 8, 16, 24, 28, 32, 40, 48 and 56 on 1,696, 448,
+   400, 448, 144, 192, 176, 240 and 288 points. At the first point of each nonzero nullity, among them +e1 +e2 +e33
+   +e66 at nullity 28, every check of statement 9 holds and the characteristic polynomial is s(x^2)^2 for w1 and w2,
+   with s squarefree, again read without a prediction.
 11. **Squarefree for generic w, not for every w (K12, K13).** The characteristic polynomial is q(x^2) with q = s^2 monic,
    and the coefficients of the monic square root of a monic polynomial are polynomials in its coefficients, so the
    coefficients of s, and the discriminant D_y(w) of s, are polynomials in the coordinates of w. One w with s
@@ -148,12 +158,15 @@ coordinates vanish.
 - The first version of statement 6 inferred that no common anticommuting operator explains the doubling. The review
   (record [a5-kernel-branching](../../archive/reviews/a5-kernel-branching/README.md)) found J_K among the 31 units,
   and K9 confirmed the mechanism; statements 6 and 9 replace that inference.
-- K10 to K13 held as written.
+- K10 to K14 held as written. K14 was written after an exploratory tally of its box, whose counts it quotes as no test
+  of itself ([predictions-revision.md](predictions-revision.md), fifth revision).
 
 ## What the record does not show
 
 - Squarefreeness for generic w (statement 11) is shown at the four-term points of A_5 and at the named and first
   points of statements 4 and 10; whether D_y vanishes identically at some other zero divisor is open.
+- Why every nullity of the box of statement 10 with 2 < b < 32 is divisible by 8 is open; the box with 32 < b < 41
+  reaches 28.
 - The step from theorems (i) to (iv) to the law of statement 9 is a written argument; a kernel-checked form would
   extend `KernelParity.v` in gororoba-math.
 - The widths of statement 1 are read to n = 11 and the bond dimensions of the named points to n = 9; only the bounds
