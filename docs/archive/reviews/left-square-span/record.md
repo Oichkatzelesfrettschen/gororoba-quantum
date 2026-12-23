@@ -44,3 +44,20 @@ are later than the two readers.
 7. On b03ac919, the classes run in a serial loop, which the rule on CPU-bound
    independent items rejects: fixed. The ranks and the proof steps of the
    classes go through `parallel.ordered_map`; the record is unchanged.
+
+## Further reader on the written proof
+
+The owner asked for one more reader of the derivation before the merge.
+The paid `opencode-go/deepseek-v4.1-flash` failed twice and the free
+`opencode/deepseek-v4.1-flash-free` and `opencode/hy4-flash-free` once each
+with "Model unavailable", a fault of the local reader tool, so the first
+entry of the fallback list read it: `agy` on claude-sonnet-5-5-high, on
+f5afcc65. It rederived all twelve items with signs, checked the block forms
+at G = 8, 16 and 32 with its own script, and found no error for general t.
+
+8. It lists six statements that are true and lacked a reason: why two units
+   generate a quaternion algebra; that (F) is a polarization; why z lies
+   outside the quaternion algebra in (O), and the step (zz')z = z'; the
+   sign of the oriented upper pair; that (F) holds for the doubling unit of
+   every level; and the integrality of B, the skew matrices and the
+   invariance of the two subspaces: all fixed in the text.
