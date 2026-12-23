@@ -1,7 +1,7 @@
 # Review reconciliation: sampled pattern-class census of the wide family
 
 Tier T3 (`workspace/review_tier.py`). Readers on a3d043cc8 and 647228822: agy `gemini-4-neon-low` (A) and Savant on the
-OpenCode Go free route (S), from the brief beside this file. Savant's shell was refused, so it read files only. Raw
+OpenCode Go free route (S), from the brief beside this file. The owner chose no further reader on 2026-12-23. Savant's shell was refused, so it read files only. Raw
 reports stay in the ignored `docs/local/reviews/wide-pattern-census/`.
 
 | Finding | Disposition |
