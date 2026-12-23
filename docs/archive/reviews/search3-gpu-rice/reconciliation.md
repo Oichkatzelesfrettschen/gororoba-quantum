@@ -45,3 +45,10 @@ Validation on the final tree, build-host RTX 4070 Ti behind the shared GPU lock:
 tests/test_tess_blind_search_ccd.py, tests/test_tess_search3_batched_modes.py and tests/test_tess_search3_prefetch.py,
 68 passed, 0 skipped. With torch and triton imports blocked, the last three files report 23 passed, 24 skipped (the two
 new window tests skip without a device). ruff format, ruff check and mypy (ci/pinned_tool.py) pass on the changed files.
+
+## Hosted Codex round on 2beef2ae3
+
+| Finding | Disposition |
+|---|---|
+| P1 gororoba_quantum/tess/blind_search.py:131: the thread route bypasses parallel.py; a local exception is not one of the rule's permitted exceptions | survives; it supersedes the S9 exception. parallel.py gains ordered_thread_map (threads bounded by min(count, workers()), results in item order) with a self-test of order and of the thread bound, and matched_filter calls it; the bit-for-bit thread tests pass unchanged. |
+| P1 blind-s19-ccd3-narrow-census-results.md:47: the measurement covers the narrow family, yet the verdict rules out wide-scoring speed-ups | survives; both verdict lines now name the narrow family, and the record states that the wide family (position_half 1.0, added slabs, four strips) needs its own census. |
