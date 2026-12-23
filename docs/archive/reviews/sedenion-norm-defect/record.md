@@ -42,6 +42,20 @@ norm defect, the g2 kernel or the agreement of the two determinant formulas, and
 12. Disposition 4 said that the script proves the determinant, and the index names an Advisor review that this record lacked: fixed, the
     disposition is corrected and the Advisor's section follows.
 
+## The Advisor
+
+It read 83309ba9 with the dispositions above and confirmed 9 to 12.
+
+13. "Stood in neither repository" was too strong: for fixed a the norm defect is the form of L_a^T L_a - |a|^2, whose eigenvalues and
+    eigenspaces Theorem 7.2 of arXiv 0905.2987 gives for imaginary halves. Fixed: the item cites it and claims only the closed form that
+    is symmetric in the two factors.
+14. The keyword search had missed two notes, so each item was searched again in the vocabulary of the papers: fixed. The subalgebras are the
+    quasi-octonion copies of Cawagas (Proposition 2), the 24 vertices are one box-kite, the two projector factors are the sectors of
+    `singular_sector_dynamics.md`, and the frame constant and the span of 22 are elementary; each item says so.
+15. "Mostly textbook lines" was not measured: fixed, the class is named by the rule of the screen.
+16. The count of 306 conversations was questioned: it stands. The ranking holds 318, and twelve were read in full before the screen.
+17. The index line omitted the further reader: fixed.
+
 ## Measured
 
 The script exits 0 and six tests pass. The enumeration of four-term annihilators took 1,505 ms in one process, so it runs through

@@ -208,45 +208,56 @@ Fails:
 
 ## All remaining conversations, read by a screen (created 2024 to 2026)
 
-The other 306 conversations of the ranking were read whole, in 471 slices without their code blocks, by one screening
-call per slice (Claude Haiku 5.5) that quoted each precise claim. The screen returned 1,857 distinct candidates. The 292
-that it tied to an open question or a recorded fact, or placed in its top rank, were examined with exact checks; the other
-1,565, mostly textbook lines and claims outside the algebras studied here, carry no verdict. In a calibration on a conversation whose results were
-known the screen found three of four, so a missed claim stays possible.
+The other 306 conversations of the ranking were read whole, in 471 slices without their code blocks, by one screening call
+per slice (Claude Haiku 5.5) that quoted each precise claim. The screen returned 1,857 distinct candidates. The 292 that
+it tied to an open question or a recorded fact, or placed in its top rank, were examined with exact checks; the other
+1,565, which the screen ranked lower and tied to no open question or recorded fact, carry no verdict. In a calibration on
+a conversation whose results were known the screen found three of four, so a missed claim stays possible.
 
 | Examined | Hold | Published | In part | Fail | Undecided | Vague |
 |---|---|---|---|---|---|---|
 | 292 | 139 | 45 | 13 | 76 | 9 | 10 |
 
-Written before the checks ran: 45 to 70 percent hold or are published (measured 63), 15 to 35 percent fail (measured
-26), and at most five settle or narrow an open question (measured none). The A_5 rank loci, the Pfaffian cofactors, the cone
-of degree 14 and the associator counts that hold were already recorded here or in gororoba-math. The [E] values below come from
-[scripts/sedenion_norm_defect_checks.py](../../../scripts/sedenion_norm_defect_checks.py) and [its
-test](../../../tests/scripts/test_sedenion_norm_defect_checks.py), a second implementation beside the exact checks of the audit.
+Written before the checks ran: 45 to 70 percent hold or are published (measured 63), 15 to 35 percent fail (measured 26),
+and at most five settle or narrow an open question (measured none). The A_5 rank loci, the Pfaffian cofactors, the cone of
+degree 14 and the associator counts that hold were already recorded here or in gororoba-math. The [E] values below come
+from [scripts/sedenion_norm_defect_checks.py](../../../scripts/sedenion_norm_defect_checks.py) and [its
+test](../../../tests/scripts/test_sedenion_norm_defect_checks.py), a second implementation beside the exact checks of the
+audit.
 
-Survives, and stood in neither repository by keyword search:
-- The norm defect of the sedenion product is one quadratic form in the planes of the two factors. Write
-  a = (a_0 + u, a_8 + w) and b = (b_0 + r, b_8 + s) with u, w, r, s in R^7, and let x be the cross product of R^7. Then
+Survives. A search of the paper notes in their own vocabulary found the structure behind most items recorded or
+published; each item names its source and what the archive adds:
+- The norm defect of the sedenion product is one quadratic form in the planes of the two factors. For a fixed the defect
+  is the form of L_a^T L_a - |a|^2, and for imaginary halves its eigenvalues and eigenspaces are published ([P], Biss,
+  Christensen, Dugger and Isaksen, Theorem 7.2 and Corollary 7.3, [0905.2987](../0905.2987.md)). The closed form below,
+  symmetric in the two factors, was not found in the recorded notes. Write a = (a_0 + u, a_8 + w) and b = (b_0 + r, b_8 +
+  s) with u, w, r, s in R^7, and let x be the cross product of R^7. Then
 
   |ab|^2 = |a|^2 |b|^2 + 4 [ (u x w).(r x s) - (u.r)(w.s) + (u.s)(w.r) ].
 
-  Both sides are quadratic in a and in b, so agreement on the 136 elements e_i and e_i + e_j in each factor is a
-  proof. [E] The archive states the 21 x 21 matrix K of this form with its spectrum; the closed form is K = P^T P - 1, where P
-  sends u ^ w to u x w. Since P P^T = 3, K has the eigenvalue 2 on the seven-dimensional image of P^T and -1 on the kernel of P,
-  fourteen skew matrices that act on R^7 by derivations of the cross product, hence all of g2. [E][T] The norm is therefore multiplicative on a pair (a, b) exactly when
-  (u x w).(r x s) = (u.r)(w.s) - (u.s)(w.r). [T]
+  Both sides are quadratic in a and in b, so agreement on the 136 elements e_i and e_i + e_j in each factor is a proof.
+  [E] The archive states the 21 x 21 matrix K of this form with its spectrum; the closed form is K = P^T P - 1, where P
+  sends u ^ w to u x w. Since P P^T = 3, K has the eigenvalue 2 on the seven-dimensional image of P^T and -1 on the kernel
+  of P, fourteen skew matrices that act on R^7 by derivations of the cross product, hence all of g2. [E][T] The norm is
+  therefore multiplicative on a pair (a, b) exactly when (u x w).(r x s) = (u.r)(w.s) - (u.s)(w.r). [T]
 - The matrices L_a^T L_a span a space of dimension 22 among the 136 dimensions of symmetric matrices: one for |a|^2 and
-  21 for u ^ w. [E]
-- The annihilator of each of the 84 zero divisors e_i + s e_(8+j) is a two-qubit stabilizer code: in the four-qubit
-  index basis its projector is (1 + S_1)(1 + S_2)/4 for two commuting signed Pauli operators. [E]
+  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T]
+- The annihilator of each of the 84 zero divisors e_i + s e_(8+j) is a two-qubit stabilizer code: in the four-qubit index
+  basis its projector is (1 + S_1)(1 + S_2)/4 for two commuting signed Pauli operators. [E] The two factors are the sector
+  S+ and the dark sector of [singular_sector_dynamics.md](../singular_sector_dynamics.md); the addition is that the
+  diagonal sign of S+ is a product of Z operators at dimension 16.
 - The 84 unit vectors (e_i + s e_(8+j))/sqrt(2) sum to 6 times the projector on the 14 coordinates 1 to 7 and 9 to 15. As
-  84 equally likely quantum states they are told apart with probability at most 14/84 = 1/6, and the measurement
-  with E_i = b_i b_i^T / 6, completed by the projector on the coordinates 0 and 8, reaches it. [E][T]
-- Every zero divisor of A_4 lies in an eight-dimensional subalgebra that itself has zero divisors: each of the 42 basis planes lies in the
-  span of eight units, closed under the product, that holds a nonzero annihilator of each
-  zero divisor e_i + s e_(8+j) in it, and G_2 carries every zero divisor to one of them up to scale. [E][P] ([2411.18881](../papers/2411.18881.md), Theorem 2.2,
-  attributed there to Moreno 1998, for the transitivity)
-- In the zero-product graph on the signed elements e_i + s e_(8+j), a component has 24 vertices; exactly 24 elements
+  84 equally likely quantum states they are told apart with probability at most 14/84 = 1/6, and the measurement with E_i
+  = b_i b_i^T / 6, completed by the projector on the coordinates 0 and 8, reaches it. The sum is elementary: the two signs
+  of a plane add to the projector on e_i and e_(8+j), and each of the 14 units lies in six planes. [E][T]
+- Every zero divisor of A_4 lies in an eight-dimensional subalgebra that itself has zero divisors: each of the 42 basis
+  planes lies in the span of eight units, closed under the product, that holds a nonzero annihilator of each zero divisor
+  e_i + s e_(8+j) in it. These are the quasi-octonion copies of Cawagas, whose Proposition 2 places the 84 listed pairs in
+  them ([P], [note](../papers/cawagas-2004-sedenion-structure.md)). G_2 carries every zero divisor to one of the 84 up to
+  scale ([P], [2411.18881](../papers/2411.18881.md), Theorem 2.2, attributed there to Moreno 1998), so the statement
+  extends to all of them, although a zero divisor with four spanning units lies in no coordinate copy. [E][T]
+- In the zero-product graph on the signed elements e_i + s e_(8+j), a component has 24 vertices, the six planes of
+  one box-kite with their signs ([P], [math/0403113](../math-0403113.md)); exactly 24 elements
   with four coefficients 1 or -1 on imaginary units annihilate e6 + e13, 120 annihilate some vertex of its component, and
   the graph on the 144 elements has 1,344 edges, with 96 vertices of degree 12 and 48 of degree 32. [E]
 
