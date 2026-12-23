@@ -12,6 +12,7 @@ reads T3.
 | 1 | `agy` on `gemini-4-neon-low` | `workspace/agy-review.sh` | b6ed5c031 | [brief-pass1.md](brief-pass1.md) | [review-agy.md](review-agy.md) |
 | 1 | `opencode-go/subq-savant-1.4-free#high` | `workspace/opencode-redteam.sh`, first model of the free order | b6ed5c031 | [brief-pass1.md](brief-pass1.md) | [review-savant.md](review-savant.md) |
 | 2 | `vibe` on `mistral-5-0-flash` (owner's choice) | vibe in tmux through the review sandbox, from a launcher draft still under review | 8a6f1a132 | [brief-pass2.md](brief-pass2.md) | [review-mistral.md](review-mistral.md) |
+| Delta | `agy` on `gemini-4-neon-low` (owner's choice) | `workspace/agy-review.sh` | 8a6f1a132..4f1364cc0 | [brief-delta.md](brief-delta.md) | [review-agy-delta.md](review-agy-delta.md) |
 
 The Savant reader ran no interpreter; its session denied Python and the workspace files outside the worktree, so its
 computed verdicts read `result.json`. agy reran `--check`, both self-test modes and the tests. Mistral 5 Flash read
@@ -21,7 +22,7 @@ SCRATCH.
 
 ## Findings and dispositions
 
-Pass 1 fixes are in 8a6f1a132, pass 2 fixes in ba9e89a20, and the Advisor fixes in the commit that adds these rows.
+Pass 1 fixes are in 8a6f1a132 and pass 2 fixes in ba9e89a20; the Advisor fixes are in fa5dff9e2 (this record) and 4f1364cc0 (ledger, README timing).
 
 | Finding | Disposition |
 |---|---|
@@ -59,3 +60,4 @@ Pass 1 fixes are in 8a6f1a132, pass 2 fixes in ba9e89a20, and the Advisor fixes 
 | Advisor 5: the pass-2 fixes had no reader | Boundary: the owner is offered a further reader on the final head before the hosted round |
 | Advisor 6: the ledger ids against main and other branches | Fixed: main ends at A5-772, and no other remote branch holds A5-781 to A5-785 |
 | Advisor, not blocking: the pencil-span test and the iso arc cost seconds | Boundary: named open in "Scope and limits"; left for the follow-up row of the tree at the remaining incidences |
+| agy delta 1: the record attributed every Advisor fix to one commit | Fixed in the commit that adds this row: fa5dff9e2 and 4f1364cc0 named |
