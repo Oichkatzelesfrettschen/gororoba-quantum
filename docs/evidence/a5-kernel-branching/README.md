@@ -144,7 +144,7 @@ coordinates vanish.
    at the first point of each nonzero nullity, +e1 +e2 +e25 +e81 (8), +e1 +e2 +e9 +e66 (16), +e1 +e2 +e17 +e66 (24),
    +e1 +e2 +e11 +e68 (32) and +e1 +e2 +e19 +e68 (48), every check of statement 9 holds and the characteristic
    polynomial is s(x^2)^2 for w1 and w2; s is squarefree at all seven, read without a prediction. Every nullity of
-   this box is divisible by 8, but A_7 does not force that. Over the 4,096 points with 32 < b < 41 and 64 <= c < 128
+   this box is divisible by 8 by statement 12, which A_7 alone does not force. Over the 4,096 points with 32 < b < 41 and 64 <= c < 128
    (K14), the 64 with c = 64 have nullity 0. The others have nullity 0, 8, 16, 24, 28, 32, 40, 48 and 56 on 1,696, 448,
    400, 448, 144, 192, 176, 240 and 288 points. At the first point of each nonzero nullity, among them +e1 +e2 +e33
    +e66 at nullity 28, every check of statement 9 holds and the characteristic polynomial is s(x^2)^2 for w1 and w2,
@@ -165,7 +165,33 @@ coordinates vanish.
    {0, 1, 7, w_h}, s_t(u) = s_0(u + t^2) over Q, so s_t, a translate of s_0, is squarefree for every t or for none
    (the record's second flag restates that); the same check on
    e_15 in place of e_16 fails at e_1 + e_10 (self-test). Squarefreeness holds for generic w at every point where a
-   witness was read, and fails for some w at every zero divisor of nullity at least 8.
+   witness was read, and fails for some w at every zero divisor of nullity at least 8. Statement 13 gives two zero
+   divisors with no such witness.
+12. **Nullity divisible by 8 (K16, K17, K19).** Let m >= 2, h = 2^m, p a nonzero pure element of A_m and q a basis unit
+   other than e_0 of A_(m+1), and write N(a) = dim ker L_a. **If |p| != 1, then 8 divides the nullity of
+   y = p + e_(2h) q in A_(m+2)**, with the value
+   - 2 dim ker L_(p + e_h r), taken in A_(m+1), for q = e_r in A_m, also at |p| = 1 when p is not orthogonal to e_r;
+   - 2 (N(p + e_r) + N(p - e_r)), taken in A_m, for q = e_(h + r), r != 0;
+   - 2 dim ker(R_p^2 + 1), taken in A_m, for q = e_h.
+
+   The proof is written in the seventh revision of [predictions-revision.md](predictions-revision.md). It reduces ker L_y
+   to ker(S^2 + 1), S = L_q R_p on A_(m+1), and compares two kernels that differ only through L_z p = -R_z p off
+   span(1, p). For q = e_r the two halves have dimensions divisible by 4 that differ by at most 3; for q = e_(h + r) the
+   half has even dimension within 1 of a multiple of 4; for q = e_h the two kernels coincide. The condition on |p| is what
+   removes the last linear condition in each count. In the K11 box p = e_1 +- e_2 +- e_b lies in A_5 with |p|^2 = 3, so
+   every nullity there is divisible by 8; in the K14 box b >= 32 puts p outside A_5, and nullity 28 occurs. The value
+   agrees with the exact nullity at all 7,308 points of the K11 box with c > 64 and e_c of coefficient +1, at the 6,510
+   points p = e_a + 2 e_b of A_6, at 2,540 points of A_8 that all have nullity 0, and at 762 points of A_8 of which 448
+   have nullities 8 to 80. The condition is needed: at |p| = 1, over p = e_a and every q in A_6, 126 points have nullity
+   4, 84 have 12, 84 have 20 and 156 have 28. This refutes the conjecture of the earlier review that p in A_m alone
+   forces the factor 8.
+13. **Zero divisors where s is never squarefree (K18).** Let C_u be the compression of L_(e_u) to ker L_y in A_6. At
+   y = e_1 + e_10 + e_23 + e_24, of nullity 8, C_u C_v + C_v C_u is a scalar matrix for all u, v outside {0, 32}, so
+   C_(w')^2 is scalar and s has a double root for every pure w. At y = e_1 - e_12 + e_24 + e_43, of nullity 8, C_u = 0
+   for every u outside {0, 32}, so s = (t + w_32^2)^2 for every pure w. **D_y therefore vanishes identically at both
+   points**, and squarefreeness for generic w is no property of every zero divisor. e_1 + e_10, the control, fails the
+   scalar test. The first point has every index below 32, so it is the double (a, 0) of a zero divisor a of A_5 with
+   nullity 4, where s has degree 1. How many zero divisors share the property is not counted.
 
 ## Deviations from the predictions
 
@@ -183,13 +209,16 @@ coordinates vanish.
   of itself, and K15 after a reviewer's derivation and before any run ([predictions-revision.md](predictions-revision.md),
   fifth and sixth revisions). Both came from the review of this extension
   ([record](../../archive/reviews/a5-doubling-unit-every-level/README.md)).
+- K16 to K19 held as written, after exploratory runs that the seventh revision names. The A_8 box of K17 (b) has nullity 0
+  at every point and tests the zero case alone; K19 was added for that reason, before its run.
 
 ## What the record does not show
 
 - Squarefreeness for generic w (statement 11) is shown at the four-term points of A_5 and at the named and first
-  points of statements 4 and 10; whether D_y vanishes identically at some other zero divisor is open.
-- Why every nullity of the box of statement 10 with 2 < b < 32 is divisible by 8 is open; the box with 32 < b < 41
-  reaches 28.
+  points of statements 4 and 10, and is refuted at the two A_6 points of statement 13. Which zero divisors have D_y
+  identically zero, and whether one exists in A_5, is open.
+- Statement 12 is a written argument with exact checks; no proof checker has verified it. It gives a sufficient condition
+  and says nothing when p has a component outside A_m or when q is no multiple of a basis unit.
 - `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v and LeftMulMatrix.lean are
   cited by path, sha256 and commit alone.
 - The step from theorems (i) to (iv) to the law of statement 9 is a written argument; a kernel-checked form would
@@ -210,5 +239,5 @@ export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
 "$PYTHON" -B -W error scripts/a5_kernel_branching.py --self-test
 ```
 
-The full run takes about 140 s with six workers and 2.1 GB at peak on the build host; gate
+The full run takes 130 to 170 s with six workers and 2.1 GB at peak on the build host; gate
 `core-a5-kernel-branching` replays it and `core-a5-kernel-branching-self-test` runs the controls.

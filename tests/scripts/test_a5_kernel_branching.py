@@ -142,3 +142,38 @@ def test_validate_rejects_sum_preserving_and_relabeled_records() -> None:
     mutant["spectra_a5_family"]["summary"]["kernel 12"] = 1
     with pytest.raises(RuntimeError, match="every family point has nullity 8"):
         record.validate(mutant)
+
+
+def test_unit_pair_nullity_matches_its_value_and_unit_norm_breaks_it() -> None:
+    # One unit q of each case: in A_4, the doubling unit e_16 and e_(16 + r).
+    row = record.unit_pair_item((4, (((1, 1), (2, 2)),), (4, 16, 20)))
+    expect(row["departures"], 0)
+    expect(all(k % 8 == 0 for k in row["tally"]), True)
+    expect(record.unit_pair_item((4, (((1, 1),),), (2,)))["departures"], 1)
+
+
+def test_repeated_root_points_and_their_control() -> None:
+    expect(
+        record.repeated_root_item((6, record.REPEATED_ROOT["zero"])),
+        {"kernel": 8, "zero": True, "anticommutators_scalar": True},
+    )
+    expect(record.repeated_root_item((5, record.REPEATED_ROOT["control"]))["anticommutators_scalar"], False)
+
+
+def test_validate_rejects_changed_unit_pair_and_repeated_root_rows() -> None:
+    retained = json.loads((ROOT / "docs/evidence/a5-kernel-branching/result.json").read_text(encoding="utf-8"))
+    retained["sources"] = record.sources()
+    mutant = copy.deepcopy(retained)
+    mutant["unit_pair_nullity"]["a8_kernels"]["departures"] = 1
+    with pytest.raises(RuntimeError, match="the nullity equals the value of statement 12 on a8_kernels"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    tally = mutant["unit_pair_nullity"]["a6_two_term"]["tally"]
+    tally["8"] -= 1
+    tally["12"] = 1
+    with pytest.raises(RuntimeError, match="8 divides every nullity of a6_two_term"):
+        record.validate(mutant)
+    mutant = copy.deepcopy(retained)
+    mutant["repeated_root"]["scalar"]["anticommutators_scalar"] = False
+    with pytest.raises(RuntimeError, match=r"K18 \(a\)"):
+        record.validate(mutant)
