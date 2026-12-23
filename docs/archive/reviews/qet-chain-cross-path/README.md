@@ -9,6 +9,7 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | later | NVIDIA | nvidia-api/auto, answered by nemotron-3.5-lightning-30b-a3b | 60082c244, public brief | confirms the claims, no new finding; two larger models gave no report |
 | later | grok | grok-4.7 high | 60082c244 | 4 findings |
 | later | vibe | mistral-5-0-flash | 60082c244 | 4 findings |
+| full pass | agy | gemini-4-neon-high | 4f7f04e3f | 7 findings; the config of the shared clone gained branch-tracking entries during the run, the tree did not change |
 
 ## Findings and dispositions
 
@@ -31,3 +32,10 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | G1 | grok | a stored identity residual of 5e-11 exceeds the threshold of the producer and passes | Fixed in 11990f62e: the stored record passes the producer's `validate` first |
 | G2 | grok | the prediction says every bound follows from 1e-14 | The prediction keeps its committed bytes; the README states the deviation |
 | G3, G4 | grok | the pair rule carries a relative term; two sentences overshoot | Fixed in 11990f62e |
+| H1 | agy high | an empty or partial `environment` reads as another path and drops the byte rule on the path that wrote the record; a forced core in `caps` passes | Fixed: `check_environment` refuses a missing field, another type, an empty library list and a forced kernel; ten test cases. A well-formed block that names another path still selects the bounded rule, and the README says that this rule is weaker |
+| H2 | agy high | a critical summary accepts a pair outside its 28 curve pairs, and a stored minimum is held to itself | Fixed: the pair belongs to the pairs of its summary, and its margin meets the minimum of this path |
+| H3 | agy high | decisions() leaves out the ratio of the two critical exponents | Fixed: both edges of the band of five ratios; validate reads the same band |
+| H4 | agy high | validate() checks neither `ff_closed_E_B` nor `ff_identity_A` | Fixed: both below 1e-12; the record holds at most 4.3e-15 |
+| H5 | agy high | the bound of the ordered fall is of first order and reads A_ab where the closed form reads <Y Y> | Fixed: the fall, the closed forms and the fits read <Y Y>, the fall takes its largest corner and a logarithm its exact error; bounds come from the record of this path. Two tests |
+| H6 | agy high | README and design note name 1e-14 alone as the source of the fit bounds | Fixed: both name the relative tolerance of 1e-9 |
+| H7 | agy high | "every integer stays equal" contradicts the tied pairs; the order of prediction and run is shown by commits alone | Fixed in both texts |

@@ -3,7 +3,7 @@
 numpy and OpenBLAS select their kernels from the CPU, so two CPUs round the chain's correlators differently in the last
 bits. docs/design/native-numeric-replay.md sets the rule: runs on one numeric path compare by bytes, and across paths
 every string, integer and decision stays exact while each float stays within a bound of its field. The digits of a
-rounding residual and one orientation flag are the exceptions named below.
+rounding residual, the pair that attains a tied minimum and one orientation flag are the exceptions named below.
 
 Bounds. CORRELATOR is the absolute error allowed in one Pfaffian expectation, and RELATIVE the rounding of two values
 at ten significant digits. The bounds of the closed form and of the fits are propagated from the two. ENERGY,
@@ -13,22 +13,24 @@ docs/evidence/qet-chain-reference/prediction-cross-path.md names the runs that t
 
 - An input of the model or of a prediction (INPUTS and the model block) is exact, and so is the product state at k = 0.
 - <Y Y>, <X X>, <Z Z> connected and A_ab carry CORRELATOR; a sum over the energy terms carries ENERGY.
-- E_B_closed = A^2 / (sqrt(C^2 + A^2) + C) moves by its own value at |A| + CORRELATOR less its value at |A|. An error e
-  of C moves it by e E_B / sqrt(C^2 + A^2), which RELATIVE |E_B| covers while e <= ENERGY and C > 0.01.
-- A fitted coefficient moves by at most sum_j |pinv(design)_ij| dy_j, dy_j = 2 CORRELATOR / |A_j| + RELATIVE for the
-  logarithm of E_B and half the first term for that of |<Y Y>|.
+- E_B_closed = A^2 / (sqrt(C^2 + A^2) + C), A = h <Y Y>, moves by its own value at |A| + CORRELATOR less its value at
+  |A|. An error e of C moves it by e E_B / sqrt(C^2 + A^2), which RELATIVE |E_B| covers while e <= ENERGY and C > 0.01.
+  The ratio of two closed forms moves by its value at |A| + CORRELATOR over |A'| - CORRELATOR less its value.
+- A fitted coefficient moves by at most sum_j |pinv(design)_ij| dy_j, dy_j = -2 log(1 - CORRELATOR / |A_j|) + RELATIVE
+  for the logarithm of E_B and half the first term for that of |<Y Y>|.
 - The dense minimizer resolves an angle to about 1e-7, and a wrong-sign energy is of first order in the angle, so its
   minimum carries WRONG_SIGN_DENSE.
 - A residual (the names of is_residual) is a distance from zero made of rounding alone: both records keep it below
   RESIDUAL, or ANGLE_RESIDUAL for an angle, and their digits are not compared. check_record of the producer holds the
   stored one to the tighter threshold of its own validate.
 - The pair that attains a passivity minimum can tie with others to rounding, by reflection or deep in the ordered
-  chain: the pair of each record passes when its margin on this path equals the minimum of its own record within the
-  bound of that minimum, ENERGY + RELATIVE |minimum|.
+  chain: the pair of each record is one that its summary runs over, and its margin on this path equals the minimum of
+  this path within the bound of that minimum, ENERGY + RELATIVE |minimum|.
 - The orientation in which an SVD returns an unresolved lowest mode is no result, so its flag is not compared.
 
 decisions() then requires every value a prediction band or a sign classifies, and the extremes of a range that a band
-classifies, to lie farther from the edge than its bound, so agreement within the bounds implies the same decisions.
+classifies, to lie farther from the edge than its bound, so agreement within the bounds implies the same decisions. The
+bounds are computed from the record of this path, so an edit of the stored one widens none of them.
 """
 
 from __future__ import annotations
@@ -48,6 +50,8 @@ RELATIVE = 1e-9
 
 PATH_KEYS = ("python", "numpy", "scipy", "machine", "numpy_dispatch", "blas")
 """The kernel caps are absent: numpy_dispatch and the core in blas name the path that a cap selects."""
+RATIO_BAND = (1.99, 2.01)
+"""The producer's validate holds exponent_ratio_E_B_over_YY strictly inside this band."""
 INPUTS = frozenset({"k", "g", "band", "band_half_width", "band_minimum", "predicted"})
 CORRELATORS = frozenset({"A_ab", "YY", "XX", "ZZ_connected"})
 PLATFORM_FLAG = "ground_state_flipped_orientation"
@@ -66,6 +70,34 @@ def same_path(written: Mapping[str, Any], here: Mapping[str, Any]) -> bool:
     return all(key in written and key in here and written[key] == here[key] for key in PATH_KEYS)
 
 
+def check_environment(written: Mapping[str, Any], here: Mapping[str, Any]) -> None:
+    """Refuse an environment block that lacks a field, holds another type or names a forced kernel.
+
+    A block that names no path would otherwise read as another path and pass under the bounds.
+    """
+    require(written.keys() == here.keys(), "the environment block has other fields than this producer writes")
+    for key, value in here.items():
+        require(type(written[key]) is type(value), f"environment.{key} has another type")
+    for key in ("python", "numpy", "scipy", "machine"):
+        require(written[key] != "", f"environment.{key} is empty")
+    pools = written["blas"]
+    require(
+        len(pools) == len(here["blas"]) > 0
+        and all(isinstance(pool, dict) and pool.keys() == here["blas"][0].keys() for pool in pools),
+        "environment.blas names each library with its core and threads",
+    )
+    flags = written["orientation_corrected_at_n64"]
+    require(
+        flags.keys() == here["orientation_corrected_at_n64"].keys()
+        and all(isinstance(flag, bool) for flag in flags.values()),
+        "environment.orientation_corrected_at_n64 holds one flag for each phase",
+    )
+    require(
+        written["caps"].keys() == here["caps"].keys() and all(cap is None for cap in written["caps"].values()),
+        "a record is written with no kernel cap",
+    )
+
+
 def is_input(path: Path) -> bool:
     return path[0] in {"model", "product_state"} or not INPUTS.isdisjoint(path)
 
@@ -79,13 +111,22 @@ def is_residual(path: Path) -> bool:
     )
 
 
+def closed_form(c_b: float, a_ab: float) -> float:
+    return a_ab * a_ab / (math.hypot(c_b, a_ab) + c_b)
+
+
 def closed_form_bound(c_b: float, a_ab: float) -> float:
     require(c_b > 0.01, "the error of C_b stays below RELATIVE of E_B_closed")
+    return closed_form(c_b, abs(a_ab) + CORRELATOR) - closed_form(c_b, abs(a_ab))
 
-    def energy(a: float) -> float:
-        return a * a / (math.hypot(c_b, a) + c_b)
 
-    return energy(abs(a_ab) + CORRELATOR) - energy(abs(a_ab))
+def fall_bound(near: Mapping[str, Any], far: Mapping[str, Any], h: float) -> float:
+    """The bound of E_B_closed(near) / E_B_closed(far): the numerator at its largest, the denominator at its least."""
+    a_near, a_far = abs(h * near["YY"]), abs(h * far["YY"])
+    require(min(near["C_b"], far["C_b"]) > 0.01, "the error of C_b stays below RELATIVE of the fall")
+    require(a_far > CORRELATOR, "the far correlator exceeds its error")
+    largest = closed_form(near["C_b"], a_near + CORRELATOR) / closed_form(far["C_b"], a_far - CORRELATOR)
+    return largest - closed_form(near["C_b"], a_near) / closed_form(far["C_b"], a_far)
 
 
 def fit_bounds(
@@ -99,7 +140,9 @@ def fit_bounds(
     names = ["intercept", "exponent"] if "exponent" in fit else ["intercept", "kappa", "power"]
     columns = [np.ones_like(d), -np.log(d)] if "exponent" in fit else [np.ones_like(d), -d, -np.log(d)]
     power = 1.0 if column == "YY" else 2.0
-    moved = power * CORRELATOR / np.array([abs(row["A_ab"]) for row in points]) + RELATIVE
+    size = np.array([abs(row["YY"]) for row in points])
+    require(bool(np.all(size > CORRELATOR)), "each fitted correlator exceeds its error")
+    moved = -power * np.log1p(-CORRELATOR / size) + RELATIVE
     inverse = np.linalg.pinv(np.stack(columns, axis=1))
     bounds = dict(zip(names, (np.abs(inverse) @ moved).tolist(), strict=True))
     return bounds | {"rms_residual": float(moved.max())}
@@ -107,12 +150,12 @@ def fit_bounds(
 
 def derived_bounds(record: Mapping[str, Any]) -> Bounds:
     """The bounds that depend on retained values: the closed forms, the fits and the quantities read from the fits."""
-    floor = record["model"]["noise_floor"]
+    floor, h = record["model"]["noise_floor"], record["model"]["h"]
     found: Bounds = {}
 
     def add_curve(path: Path, curve: Sequence[Mapping[str, Any]]) -> None:
         for index, row in enumerate(curve):
-            found[(*path, index, "E_B_closed")] = closed_form_bound(row["C_b"], row["A_ab"])
+            found[(*path, index, "E_B_closed")] = closed_form_bound(row["C_b"], h * row["YY"])
 
     def add_fit(
         path: Path, curve: Sequence[Mapping[str, Any]], fit: Mapping[str, Any], column: str
@@ -139,15 +182,14 @@ def derived_bounds(record: Mapping[str, Any]) -> Bounds:
         found[(*path, "exponent_ratio_E_B_over_YY")] = (moved["fit_E_B"] + abs(ratio) * moved["fit_YY"]) / abs(base)
         lengths[entry["n"]] = moved
     sequence = record["prediction_check"]["addendum_exponent_sequence"]["lengths"]
-    ordered = {row["d"]: abs(row["A_ab"]) for row in record["phases"]["ordered"]["curve"]}
-    fall = record["prediction_check"]["ordered_E_B_fall_d4_to_d12"]["value"]
+    ordered = {row["d"]: row for row in record["phases"]["ordered"]["curve"]}
     values = {
         "paramagnet_kappa": fits["paramagnet"]["kappa"],
         "ordered_kappa": fits["ordered"]["kappa"],
         "critical_E_B_exponent": fits["critical"]["exponent"],
         "critical_YY_exponent": fits["critical_YY"]["exponent"],
         "critical_exponent_n96_minus_n64": lengths[96]["fit_E_B"] + fits["critical"]["exponent"],
-        "ordered_E_B_fall_d4_to_d12": fall * 2 * CORRELATOR * (1 / ordered[4] + 1 / ordered[12]),
+        "ordered_E_B_fall_d4_to_d12": fall_bound(ordered[4], ordered[12], h),
         "addendum_n256_exponent": lengths[256]["fit_E_B"],
         "addendum_n256_long_window_exponent": lengths[256]["fit_E_B_long"],
         "addendum_n256_YY_exponent": lengths[256]["fit_YY"],
@@ -186,6 +228,13 @@ def leaves(stored: Any, here: Any, path: Path = ()) -> Iterator[tuple[Path, Any,
         yield path, stored, here
 
 
+def summarized_pairs(record: Mapping[str, Any], path: Path, n: int) -> set[tuple[int, int]]:
+    """The ordered pairs a summary runs over: every one of the chain, or those of the curve beside it."""
+    if path[0] == "phases":
+        return {(a, b) for a in range(n) for b in range(n) if a != b}
+    return {(row["a"], row["b"]) for row in record[path[0]][path[1]]["curve"]}
+
+
 def minimum_pairs(record: Mapping[str, Any]) -> Iterator[tuple[Path, int, float, Mapping[str, Any]]]:
     """Each all-pairs or curve summary with its path, chain length and coupling."""
     for name, phase in record["phases"].items():
@@ -218,6 +267,9 @@ def decisions(record: Mapping[str, Any], derived: Bounds) -> int:
         else:
             for edge in entry["band"] if "band" in entry else [entry["band_minimum"]]:
                 clear((*path, "value"), entry["value"], edge)
+    for index, entry in enumerate(record["critical_scaling"]):
+        for edge in RATIO_BAND:
+            clear(("critical_scaling", index, "exponent_ratio_E_B_over_YY"), entry["exponent_ratio_E_B_over_YY"], edge)
     signed = [(path, summary) for path, _, _, summary in minimum_pairs(record)]
     signed += [(("dense_agreement", index), row) for index, row in enumerate(record["dense_agreement"])]
     for path, summary in signed:
@@ -233,9 +285,10 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
     "moved" counts the bounded and residual fields whose recorded digits differ, so a pass on a path that returns the
     record's own digits shows itself as no test of the bounds.
     """
-    derived = derived_bounds(stored)
+    derived = derived_bounds(here)
     counts = {"exact": 0, "bounded": 0, "residual": 0, "tied pairs": 0, "not compared": 0, "moved": 0}
-    pairs = {(*path, "passivity_margin_min_pair") for path, _, _, _ in minimum_pairs(stored)}
+    summaries = {path: summary for path, _, _, summary in minimum_pairs(here)}
+    pairs = {(*path, "passivity_margin_min_pair") for path in summaries}
     for path, left, right in leaves(stored, here):
         label = ".".join(map(str, path))
         if path[-1] == PLATFORM_FLAG:
@@ -259,8 +312,8 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
         for path, n, k, summary in minimum_pairs(record):
             a, b = summary["passivity_margin_min_pair"]
             label = f"{'.'.join(map(str, path))}: the pair ({a}, {b})"
-            require(a != b and 0 <= a < n and 0 <= b < n, f"{label} names no two sites of the chain")
-            margin, least = margin_at(n, k, (a, b)), summary["passivity_margin_min"]
+            require((a, b) in summarized_pairs(here, path, n), f"{label} is outside the pairs of its summary")
+            margin, least = margin_at(n, k, (a, b)), summaries[path]["passivity_margin_min"]
             require(
                 abs(margin - least) <= bound_of((*path, "passivity_margin_min"), least, derived),
                 f"{label} has margin {margin} here against the minimum {least}",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -82,6 +83,9 @@ OUTSIDE = {
     "a band edge": shift("prediction_check", "ordered_kappa", "band", 0, by=1e-12),
     "a pair that misses the minimum": put(*ORDERED, "all_pairs", "passivity_margin_min_pair", value=[3, 9]),
     "a value that is no number": put(*ORDERED, "curve", 0, "A_ab", value=float("nan")),
+    "a curve pair in the other order": put(
+        "critical_scaling", 4, "summary", "passivity_margin_min_pair", value=[128, 127]
+    ),
     "a pair outside the chain": put(*ORDERED, "all_pairs", "passivity_margin_min_pair", value=[-999, 999]),
     "a correlator": shift(*ORDERED, "curve", 0, "A_ab", by=1e-10),
     "a small closed form": shift(*ORDERED, "curve", 9, "E_B_closed", factor=1.001),
@@ -147,6 +151,8 @@ def test_the_pairs_that_tie_with_the_minimum_and_one_that_does_not(stored: Recor
         (("dense_agreement", 0, "dense_wrong_sign_rise_minus_E_B_min"), 5e-10),
         (("phases", "ordered", "all_pairs", "no_communication_max"), -5e-13),
         (("prediction_check", "ordered_E_B_fall_d4_to_d12", "value"), 1000.0),
+        (("critical_scaling", 0, "exponent_ratio_E_B_over_YY"), 2.01 - 1e-9),
+        (("critical_scaling", 4, "exponent_ratio_E_B_over_YY"), 1.99 + 1e-9),
     ],
 )
 def test_a_value_within_its_bound_of_an_edge_fails_closed(
@@ -179,7 +185,12 @@ def test_one_path_admits_bytes_alone_and_another_path_the_bounds(stored: Record)
 
 @pytest.mark.parametrize(
     "path",
-    [(*ORDERED, "all_pairs", "max_abs_E_B_minus_closed"), ("two_qubit", 0, "max_abs_difference_E_B")],
+    [
+        (*ORDERED, "all_pairs", "max_abs_E_B_minus_closed"),
+        ("two_qubit", 0, "max_abs_difference_E_B"),
+        ("dense_agreement", 0, "max_abs_difference", "ff_closed_E_B"),
+        ("dense_agreement", 0, "max_abs_difference", "ff_identity_A"),
+    ],
 )
 def test_a_stored_residual_above_the_threshold_of_its_producer_is_refused(
     stored: Record, path: tuple[str | int, ...]
@@ -195,6 +206,74 @@ def test_a_stored_residual_above_the_threshold_of_its_producer_is_refused(
 def test_a_record_without_its_environment_is_refused(stored: Record) -> None:
     with pytest.raises(ValueError, match="environment"):
         chain_reference.check_record(body(stored), body(stored), stored["environment"])
+
+
+ENVIRONMENTS = {
+    "an empty block": lambda block: block.clear(),
+    "a missing version": lambda block: block.pop("numpy"),
+    "an empty version": put("scipy", value=""),
+    "no library": put("blas", value=[]),
+    "a library without its core": lambda block: block["blas"][0].pop("core"),
+    "a dispatch that is no list": put("numpy_dispatch", value=None),
+    "a phase without its flag": lambda block: block["orientation_corrected_at_n64"].pop("ordered"),
+    "a flag that is no boolean": put("orientation_corrected_at_n64", "ordered", value=0),
+    "a forced core": put("caps", "OPENBLAS_CORETYPE", value="Haswell"),
+    "no caps": put("caps", value={}),
+}
+
+
+@pytest.mark.parametrize("edit", ENVIRONMENTS.values(), ids=ENVIRONMENTS.keys())
+def test_a_block_that_names_no_path_is_refused_and_not_read_as_another_path(
+    stored: Record, edit: Callable[[Record], None]
+) -> None:
+    faulty = copy.deepcopy(stored)
+    edit(faulty["environment"])
+    with pytest.raises(ValueError, match=r"environment|kernel cap"):
+        chain_reference.check_record(faulty, body(stored), stored["environment"])
+
+
+def test_the_bound_of_the_fall_holds_every_corner_of_its_correlator_errors(stored: Record) -> None:
+    curve = {row["d"]: row for row in stored["phases"]["ordered"]["curve"]}
+    near, far, error = curve[4], curve[12], cross_path.CORRELATOR
+
+    def fall(shift_near: float, shift_far: float) -> float:
+        return cross_path.closed_form(near["C_b"], abs(near["YY"]) + shift_near) / cross_path.closed_form(
+            far["C_b"], abs(far["YY"]) + shift_far
+        )
+
+    corners = [abs(fall(x, y) - fall(0.0, 0.0)) for x in (-error, 0.0, error) for y in (-error, 0.0, error)]
+    bound = cross_path.fall_bound(near, far, 1.0)
+    if not max(corners) <= bound <= max(corners) * (1 + 1e-6):
+        raise AssertionError(f"the bound {bound} against the largest corner {max(corners)}")
+    linear = fall(0.0, 0.0) * 2 * error * (1 / abs(near["YY"]) + 1 / abs(far["YY"]))
+    if not linear < max(corners):
+        raise AssertionError("the first-order bound would hold every corner, so this test separates nothing")
+
+
+@pytest.mark.parametrize(("column", "power"), [("YY", 1.0), ("E_B_closed", 2.0)])
+def test_the_bound_of_a_fit_holds_the_largest_error_of_its_logarithms(
+    stored: Record, column: str, power: float
+) -> None:
+    fit = stored["phases"]["ordered"]["fit"]
+    curve, floor = stored["phases"]["ordered"]["curve"], stored["model"]["noise_floor"]
+    low, high = fit["window"]
+    sizes = [abs(row["YY"]) for row in curve if low <= row["d"] <= high and abs(row["A_ab"]) >= floor]
+    largest = max(-power * math.log(1 - cross_path.CORRELATOR / size) for size in sizes)
+    if cross_path.fit_bounds(curve, fit, column, floor)["rms_residual"] < largest:
+        raise AssertionError("a logarithm can move further than the bound of the fit")
+
+
+def test_the_bounds_come_from_the_record_of_this_path(stored: Record) -> None:
+    left, right = body(stored), body(stored)
+    left["phases"]["ordered"]["curve"][11]["YY"] = 2e-14
+    with pytest.raises(ValueError, match="YY"):
+        cross_path.compare(left, right, recorded_margin(stored))
+    left = body(stored)
+    left["prediction_check"]["ordered_E_B_fall_d4_to_d12"]["value"] += 1.1 * cross_path.fall_bound(
+        right["phases"]["ordered"]["curve"][3], right["phases"]["ordered"]["curve"][11], 1.0
+    )
+    with pytest.raises(ValueError, match="fall"):
+        cross_path.compare(left, right, recorded_margin(stored))
 
 
 @pytest.mark.parametrize("key", ["python", "numpy", "scipy", "machine", "numpy_dispatch", "blas"])

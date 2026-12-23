@@ -66,7 +66,8 @@ contract: exact bytes within an identity, exact decisions and bounded floats acr
 
 `scripts/qet_chain_reference.py --check` applies items 3 to 5 to one float record: bytes on the path that the record's
 `environment` names, and the bounds of `scripts/qet_chain_cross_path.py` on any other. The bounds of the
-closed form and of the fits are propagated from a correlator error of 1e-14, the other floats carry fixed tolerances, and
+closed form and of the fits are propagated from a correlator error of 1e-14 and a relative tolerance of 1e-9, the other
+floats carry fixed tolerances, and
 each classified value must clear its band edge by more than its bound. It prints how many
 fields each rule covered. [Its prediction](../evidence/qet-chain-reference/prediction-cross-path.md) names the paths that
 test the bounds.

@@ -873,6 +873,8 @@ def validate(result: dict[str, Any]) -> None:
         worst = row["max_abs_difference"]
         for key in ("E_A", "total", "E_B", "C_b", "A_ab", "constant", "probability"):
             require(worst[key] < AGREEMENT, f"{label}: free fermions against dense, {key}")
+        for key in ("ff_closed_E_B", "ff_identity_A"):
+            require(worst[key] < CLOSED_FORM, f"{label}: the closed form at small N, {key}")
         require(worst["angle"] < 1e-6, f"{label}: the optimal angles agree")
         require(row["dense_passivity_margin_min"] > -CLOSED_FORM, f"{label}: dense passivity")
         require(row["dense_wrong_sign_rise_minus_E_B_min"] > 0, f"{label}: dense wrong-sign feedback raises the energy")
@@ -889,7 +891,7 @@ def validate(result: dict[str, Any]) -> None:
         require(entry["summary"]["pairs"] == CURVE_MAX_DISTANCE, f"{label}: every distance of the curve")
         validate_summary(label, entry["summary"])
         require(
-            abs(entry["exponent_ratio_E_B_over_YY"] - 2) < 0.01,
+            cross_path.RATIO_BAND[0] < entry["exponent_ratio_E_B_over_YY"] < cross_path.RATIO_BAND[1],
             f"{label}: E_B follows A^2 / (2 C_b), twice the YY exponent",
         )
 
@@ -1108,9 +1110,10 @@ def check_record(stored: dict[str, Any], result: dict[str, Any], here: dict[str,
     stored = dict(stored)
     written = stored.pop("environment", None)
     require(isinstance(written, dict), "the record names the environment it was written in")
+    cross_path.check_environment(written, here)
     if cross_path.same_path(written, here):
         flags = "orientation_corrected_at_n64"
-        require(written.get(flags) == here[flags], "the orientation flags differ on the numeric path that wrote them")
+        require(written[flags] == here[flags], "the orientation flags differ on the numeric path that wrote them")
         require(
             serialize(result) == json.dumps(stored, indent=1, sort_keys=True, allow_nan=False) + "\n",
             "the record differs from its recomputation on the numeric path that wrote it",
