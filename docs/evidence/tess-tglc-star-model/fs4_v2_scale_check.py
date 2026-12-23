@@ -129,6 +129,8 @@ def evaluate(forced: list[dict[str, str]], flux: dict[str, list[dict[str, str]]]
         "constant_rescale": round(c, 6),
     }
     readings: list[str] = []
+    # Serial by the 100 ms exemption: reading the retained tables and evaluating both CCDs measured 1.2 ms
+    # (slowest of 20 runs, x86_64 build host, 2026-12-23), and the retained tables are the only caller's size.
     for ccd in ("4", "3"):
         resp, skipped = responses(flux[ccd], FACTOR[ccd], UNIT[ccd])
         candidates = [

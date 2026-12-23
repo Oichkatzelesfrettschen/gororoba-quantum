@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/evidence/tess-tglc-star-model"
 sys.path.insert(0, str(EVIDENCE))
@@ -42,6 +44,8 @@ class Fs4V2ScaleCheck(unittest.TestCase):
         with self.assertRaises(ValueError):
             check.evaluate([r for r in forced if r["ccd"] != "3"], flux)
 
+    # A replay of the retained record runs in the on-demand audit gate, outside the pull-request suite.
+    @pytest.mark.audit
     def test_the_retained_tables_give_the_draft_prediction_values(self) -> None:
         # Values printed in the draft FS-4 v2 prediction, computed by separate code before this script, to their printed
         # decimals (docs/archive/reviews/fs4-v2-scale-calibration/draft-prediction.md).
@@ -74,6 +78,8 @@ class Fs4V2ScaleCheck(unittest.TestCase):
                 places = len(str(value).split(".")[1]) if isinstance(value, float) else 0
                 self.assertAlmostEqual(cast(float, got[key]), value, places=places, msg=f"{ccd} {key}")
 
+    # A replay of the retained record runs in the on-demand audit gate, outside the pull-request suite.
+    @pytest.mark.audit
     def test_the_retained_tables_give_the_committed_record(self) -> None:
         result = check.evaluate(check.read(check.FORCED), {ccd: check.read(path) for ccd, path in check.FLUX.items()})
         committed = json.loads((EVIDENCE / "fs4-v2-scale-check.json").read_text())

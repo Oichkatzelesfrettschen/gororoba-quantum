@@ -31,3 +31,12 @@ The Advisor read the reconciled head 98ba13a5b with every finding above.
 | The draft's scored set caps v1 at 15 and the script does not | survives; the script applies the cap, and `--check` still matches the committed record, so no sector-19 body lies above it |
 | The digest check of the edited results file grepped the full digest only | refuted on rerun; `git grep f46a156a1f4c` finds no citation in gororoba-quantum or gororoba-open |
 | CI on 98ba13a5b unread | read: contracts, lint, spelling and types pass; the test shards start at `gh pr ready` |
+
+## Hosted Codex round
+
+One round on b8e952f59, two inline findings.
+
+| Finding | Disposition |
+|---|---|
+| P1: the two retained-table replays run in the pull-request suite (`ci/pr_checks.sh tests` selects `-m "not audit"`), against the root `AGENTS.md` rule that historical replays run in on-demand gates | survives; both carry `@pytest.mark.audit`; `-m "not audit"` runs the other 4 tests and `-m audit` the 2 replays |
+| P1: the serial loop over the two independent CCD evaluations has no recorded timing exemption | survives; reading the tables and evaluating both CCDs measured 1.2 ms (slowest of 20 runs on the build host), under the 100 ms bound, and the comment at the loop records it |
