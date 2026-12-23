@@ -16,6 +16,8 @@ import numpy as np
 from scipy.ndimage import correlate, maximum_filter
 from scipy.stats import norm
 
+import parallel
+import parallel_threads
 from tess.dyadic_calibration import MAD_TO_SIGMA
 from tess.gls_photometry import HUBER_C
 
@@ -95,11 +97,17 @@ def centre_kernel(kernel_grid: np.ndarray) -> np.ndarray:
     return np.asarray(kernel_grid[1::2, 1::2], dtype=np.float64)
 
 
-def matched_filter(residual: np.ndarray, variance: np.ndarray, kernel: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def matched_filter(
+    residual: np.ndarray, variance: np.ndarray, kernel: np.ndarray, workers: int = 1
+) -> tuple[np.ndarray, np.ndarray]:
     """Per bin, F = sum K D / var and W = sum K^2 / var over the kernel footprint about each pixel.
 
     F / W is the inverse-variance amplitude of a source centred on the pixel, 1 / sqrt(W) its standard error and
-    F / sqrt(W) its S/N; a pixel without support contributes nothing.
+    F / sqrt(W) its S/N; a pixel without support contributes nothing. With workers > 1 each bin is correlated by its
+    own scipy call through parallel_threads.ordered_thread_map: a bin's output depends on that bin alone and the kernel
+    footprint is walked in the same order, so the arrays equal the single call's bit for bit. Threads, not
+    parallel.ordered_map processes: scipy.ndimage.correlate releases the GIL and each bin writes its own slice of one
+    output array, which a process pool would copy.
     """
     if residual.shape != variance.shape or residual.ndim != 3:
         raise ValueError("residual and variance must be cubes of one shape")
@@ -107,8 +115,19 @@ def matched_filter(residual: np.ndarray, variance: np.ndarray, kernel: np.ndarra
     inverse = np.where(ok, 1.0 / np.where(ok, variance, 1.0), 0.0)
     weighted = np.where(ok, residual, 0.0) * inverse
     k = kernel[None, :, :]
-    f = correlate(weighted, k, mode="constant", cval=0.0)
-    w = correlate(inverse, k * k, mode="constant", cval=0.0)
+    workers = min(workers, parallel.workers())
+    if workers <= 1:
+        f = correlate(weighted, k, mode="constant", cval=0.0)
+        w = correlate(inverse, k * k, mode="constant", cval=0.0)
+        return f, w
+    squared = k * k
+    f, w = np.empty_like(weighted), np.empty_like(inverse)
+
+    def one_bin(t: int) -> None:
+        correlate(weighted[t : t + 1], k, output=f[t : t + 1], mode="constant", cval=0.0)
+        correlate(inverse[t : t + 1], squared, output=w[t : t + 1], mode="constant", cval=0.0)
+
+    parallel_threads.ordered_thread_map(one_bin, range(residual.shape[0]), workers)
     return f, w
 
 
@@ -198,14 +217,19 @@ def velocity_grid(n0: np.ndarray, delta_au: float, span_days: float, pixel_arcse
     return step * (k[keep, None] * east[None, :] + m[keep, None] * north[None, :])
 
 
-def local_peaks(values: np.ndarray, valid: np.ndarray, merge_px: float = 3.0) -> list[tuple[float, int, int]]:
-    """Local maxima (3 x 3) of values inside valid, strongest first, each at least merge_px from a stronger one."""
+def local_peaks(
+    values: np.ndarray, valid: np.ndarray, merge_px: float = 3.0, limit: int | None = None
+) -> list[tuple[float, int, int]]:
+    """Local maxima (3 x 3) of values inside valid, strongest first, each at least merge_px from a stronger one; with
+    limit, the first limit of them (the scan stops there, and each kept peak is the one an unlimited scan keeps)."""
     field = np.where(valid & np.isfinite(values), values, -np.inf)
     is_peak = (field == maximum_filter(field, size=3, mode="constant", cval=-np.inf)) & np.isfinite(field)
     ys, xs = np.nonzero(is_peak)
     order = np.argsort(-field[ys, xs], kind="stable")
     kept: list[tuple[float, int, int]] = []
     for idx in order:
+        if limit is not None and len(kept) >= limit:
+            break
         y, x = int(ys[idx]), int(xs[idx])
         if all((x - kx) ** 2 + (y - ky) ** 2 > merge_px * merge_px for _, kx, ky in kept):
             kept.append((float(field[y, x]), x, y))
