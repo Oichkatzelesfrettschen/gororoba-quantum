@@ -1,6 +1,7 @@
 # Review record: Moreno's question on Stiefel elements in every dimension
 
-Tier T3 (over 300 changed lines, `ci/gates.json`). Two passes on 2026-12-23, each by agy on gemini-4-neon-low, which ran its own programs, and opencode-go/subq-savant-1.4-free, which had file reads alone.
+Tier T3 (over 300 changed lines, `ci/gates.json`). Two passes on 2026-12-23: agy on gemini-4-neon-low ran its own programs in both; the second reader, with file reads alone, was
+opencode-go/subq-savant-1.4-free in the first and opencode/nemotron-3.5-lightning-free in the second, where Savant was unavailable.
 
 ## First pass, c91be5c0c (the support theorem and five-term elements of A_6 to A_8)
 
@@ -23,4 +24,4 @@ Tier T3 (over 300 changed lines, `ci/gates.json`). Two passes on 2026-12-23, eac
 | agy | "the rest of e_p is its low part" is imprecise at the digit of h | Fixed |
 | agy, question | two components of {Q = f_n = 0} for every n >= 6 at no cost | Taken into the README |
 | agy, question | the uniqueness of the hyperplane z_s = 0 extends to every n once witnesses avoid 2, 12, 15 and s + 7 | Boundary: not computed here |
-| Savant | restates the claims and finds no gap | None needed |
+| Nemotron | restates the claims and finds no gap; it reports no check of its own | None needed |
