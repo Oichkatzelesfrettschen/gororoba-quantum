@@ -306,10 +306,13 @@ Fails:
 - Discrete topology on Q_p and |x|_p = |x|^-p (`padic_topology_and_norm_refutations`): 3^k != 0 satisfies |3^k|_3 =
   3^-k -> 0 (1/729 at k = 6), so 0 is not isolated in Q_3; and at p = 3, |3|_3 = 1/3 != 3^-3 = 1/27 and |2|_3 = 1 !=
   2^-3 = 1/8. [E][T]
-- Modular numerical and transformation errors (`modular_fractal_and_j_2i`): zeta(2) = pi^2/6 = 1.644934..., not 1.63;
-  j(2i) = 66^3 = 287,496, not 744; (1/2) ln(196884) = 6.095125..., not 6.14; and scaling the argument
-  f^fractal(tau) = sum_{n>=1} j(tau/n)/n^beta breaks SL(2, Z) S-invariance at tau = 2i because j(tau/2) = j(i) = 1728
-  maps under S: tau -> -1/tau to j(i/4) = j(4i) > 10^10. [E]
+- Modular numerical and series-convergence errors (`modular_fractal_and_j_2i`): zeta(2) = pi^2/6 = 1.644934..., not
+  1.63; j(2i) = 66^3 = 287,496, not 744; (1/2) ln(196884) = 6.095125..., not 6.14; and the argument-scaled series
+  f^fractal(tau) = sum_{n>=1} j(tau/n)/n^beta diverges at tau = 2i for every finite real beta because SL(2, Z)
+  S-invariance gives j(2i/n) = j(n i / 2) = exp(pi n) + 744 + O(exp(-pi n)) (verified for n = 2, 4, 6, 8 with
+  j(4i) / j(3i) > 535, so the summands grow exponentially and fail to tend to zero). Moreover, the finite N = 2
+  truncation F_2(tau) = j(tau) + j(tau/2)/4 fails S-invariance at tau = 2i with F_2(-1/(2i)) - F_2(2i) =
+  (j(4i) - 1728)/4 > 10^9. [E][T]
 - 128D (a + b) * c table reporting 7,936 weight-1 and 128 weight-3 rows (`cd_128d_triple_hamming_control`): for any
   distinct basis units e_a, e_b and any unit e_c in A_7, e_a e_c = +-e_(a xor c) and e_b e_c = +-e_(b xor c) occupy
   distinct coordinates a xor c != b xor c, so (e_a + e_b) e_c has Hamming weight 2 identically across all 768 tested

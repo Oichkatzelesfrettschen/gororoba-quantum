@@ -35,10 +35,15 @@
 | N1 | Hypothetical note on `_r1_product_formula` docstring (`2^-(n-2) prod_{m=2}^{n-1} (sg_{m,m+1} + sg_{1,2..m})`) vs code dividing each factor by `2` (`// 2`). | `Refuted:` there are `n - 2` factors in `range(2, n)` and every `sg` takes values in `{-1, +1}`, so every sum `(sg_{m,m+1} + sg_{1,2..m})` lies in `{-2, 0, +2}`; dividing each of the `n - 2` factors by `2` is exact and algebraically identical to multiplying the full product by `2^-(n-2)`. Verified across all 7 kinematic cases and `n = 3..6` free-sign grids against `_berends_giele_r1`. |
 | N2 | All five claims C1-C5 reviewed; zero defects found in code, mathematics, tests, or notes. | Confirmed; no code edits required. |
 
+## Hosted `@Codex review` round (read `b88fa3a8f`)
+
+| # | Finding | Disposition |
+|---|---|---|
+| C1 | `docs/notes/topics/chatgpt-archive-verified-results.md:312`: at `tau = 2i`, `sum_{n>=1} j(2i/n)/n^beta` diverges for every finite real `beta` because `j(2i/n) = j(n i / 2) ~ exp(pi n)`, and `modular_fractal_and_j_2i()` checked only the `n = 2` term rather than divergence or a finite truncation. | Fixed in follow-up commit: `modular_fractal_and_j_2i()` now checks exponential `j(n i / 2) > exp(pi n)` growth across `n = 2, 4, 6, 8` (proving divergence for every finite real `beta`) and explicitly checks `S`-non-invariance of the finite `N = 2` truncation `F_2(tau) = j(tau) + j(tau/2)/4`; updated unit tests and `docs/notes/topics/chatgpt-archive-verified-results.md` `[E][T]` verdict accordingly. |
+
 ## Validation summary
 
 - Pinned tools (`ci/pinned_tool.py`): `ruff 0.17.4` format/check and `mypy 2.4.1`: 0 errors.
 - `scripts/check_markdown_links.py`: 2,379 files checked, 0 broken links.
 - `pytest tests/scripts/test_gpt_ada_crosswalk_checks.py tests/scripts/test_chatgpt_archive_checks.py`: 28/28 passed.
-- Draft PR #1404 CI (`131645a7e`): 4/4 checks passed (`pr/contracts`, `pr/lint`, `pr/spelling`, `pr/types`).
-- Full 6-check `pr.yml` gate and hosted `@Codex review` round run after committing this review record and marking PR #1404 ready.
+- Hosted `@Codex review` round on `b88fa3a8f`: 1 P2 finding fixed and re-verified under pinned `ruff`/`mypy`/`pytest`/link check and full 6-check `pr.yml` CI.

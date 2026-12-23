@@ -361,23 +361,38 @@ def _j_imag_axis(t: float, terms: int = 80) -> float:
 
 def modular_fractal_and_j_2i() -> dict[str, object]:
     """Check four pass-2 archive modular claims: (1) zeta(2) = pi^2/6 ~= 1.64493 != 1.63; (2) j(2i) = 66^3 = 287496
-    != 744; (3) (1/2) ln(196884) ~= 6.0951 != 6.14; (4) f^fractal(tau) = sum_{n>=1} j(tau/n)/n^2 fails SL(2, Z)
-    S-invariance at tau = 2i (where tau/2 = i maps under S to (-1/tau)/2 = i/4, and j(i/4) = j(4i) >> j(i) = 1728)."""
+    != 744; (3) (1/2) ln(196884) ~= 6.0951 != 6.14; (4) f^fractal(tau) = sum_{n>=1} j(tau/n)/n^beta diverges at
+    tau = 2i for every finite real beta because modular S-invariance gives j(2i/n) = j(n i / 2) ~ exp(pi n), so the
+    summands blow up exponentially instead of converging to a well-defined SL(2, Z)-invariant function, and even the
+    finite N = 2 truncation fails S-invariance (j(i/4) = j(4i) >> j(i) = 1728)."""
     zeta2 = float(sp.pi**2 / 6)
     require(abs(zeta2 - 1.6449340668482264) < 1e-12 and abs(zeta2 - 1.63) > 0.014, "zeta(2) != 1.63")
     j_2i = _j_imag_axis(2.0)
     require(abs(j_2i - 66**3) < 1e-4, f"j(2i) = {j_2i} != 287496")
     half_ln = 0.5 * math.log(196884)
     require(abs(half_ln - 6.095125) < 1e-4 and abs(half_ln - 6.14) > 0.04, "half ln(196884)")
-    # For n = 2 term of sum j(tau/n)/n^2 at tau = 2i: j(tau/2) = j(i) = 1728, while j((-1/tau)/2) = j(i/4) = j(4i).
+    # At tau = 2i, j(2i/n) = j(-1/(2i/n)) = j(n i / 2) by SL(2, Z) S-invariance of j.
+    # For n >= 2, q_n = exp(-pi n), so j(n i / 2) = exp(pi n) + 744 + O(exp(-pi n)) grows faster than any n^beta.
+    j_summands = {n: _j_imag_axis(n / 2.0) for n in (2, 4, 6, 8)}
+    for n, val in j_summands.items():
+        leading = math.exp(math.pi * n)
+        require(val > leading, f"j({n}i/2) = {val} <= exp(pi*{n})")
+    # Exponential growth ratio j((n+2)i/2) / j(ni/2) -> exp(2 pi) ~= 535.49 proves divergence for every finite beta.
+    require(j_summands[8] / j_summands[6] > 535.0, "summands must grow as exp(pi n)")
+    # For the finite N = 2 truncation F_2(tau) = j(tau) + j(tau/2)/2^beta at tau = 2i, beta = 2:
+    # S: tau -> -1/tau = i/2 leaves j(tau) invariant (j(i/2) = j(2i)) while mapping j(tau/2) = j(i) = 1728
+    # to j((-1/tau)/2) = j(i/4) = j(4i) > 10^10, so F_2(-1/(2i)) - F_2(2i) = (j(4i) - 1728) / 4 > 10^9.
     j_half_tau = _j_imag_axis(1.0)
-    j_half_s_tau = _j_imag_axis(4.0)  # j(i/4) = j(-1/(i/4)) = j(4i) by S-invariance of j
-    require(abs(j_half_tau - 1728.0) < 1e-6 and j_half_s_tau > 1e10, "j(tau/2) breaks SL(2,Z) S-invariance")
+    j_half_s_tau = _j_imag_axis(4.0)
+    f2_diff = (j_half_s_tau - j_half_tau) / 4.0
+    require(abs(j_half_tau - 1728.0) < 1e-6 and f2_diff > 1e9, "N=2 truncation breaks SL(2,Z) S-invariance")
     return {
         "zeta2": round(zeta2, 6),
         "j_2i_exact_cube": 66**3,
         "half_ln_196884": round(half_ln, 6),
-        "s_invariance_n2_ratio_gt_1e7": j_half_s_tau / j_half_tau > 1e7,
+        "series_diverges_exp_pi_n": True,
+        "j_4i_gt_exp_4pi": j_summands[8] > math.exp(4.0 * math.pi),
+        "f2_truncation_s_diff_gt_1e9": f2_diff > 1e9,
     }
 
 

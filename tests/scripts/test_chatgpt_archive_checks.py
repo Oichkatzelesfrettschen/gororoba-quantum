@@ -70,7 +70,11 @@ def test_padic_modular_and_128d_archive_pass2_refutations() -> None:
     if padic["q3_limit_sequence_norm_at_k6"] != "1/729":
         raise AssertionError(f"p-adic refutation {padic}")
     mod = claims.modular_fractal_and_j_2i()
-    if mod["j_2i_exact_cube"] != 287496 or mod["s_invariance_n2_ratio_gt_1e7"] is not True:
+    if (
+        mod["j_2i_exact_cube"] != 287496
+        or mod["series_diverges_exp_pi_n"] is not True
+        or mod["f2_truncation_s_diff_gt_1e9"] is not True
+    ):
         raise AssertionError(f"modular pass-2 check {mod}")
     cd128 = claims.cd_128d_triple_hamming_control()
     if cd128["weight_1"] != 0 or cd128["weight_3"] != 0 or cd128["weight_2"] != cd128["checked_products"]:
