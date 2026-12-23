@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import importlib.util
+import io
 import sys
 import tempfile
 import unittest
@@ -16,6 +19,7 @@ import half_pixel_forced as half  # noqa: E402
 import joint_fit as joint  # noqa: E402
 import track_scale as scale  # noqa: E402
 
+TORCH = importlib.util.find_spec("torch") is not None
 SIGMA = 0.85
 
 
@@ -59,6 +63,71 @@ class JointFit(unittest.TestCase):
             mask = joint.star_mask(table, 100, 200, (20, 30))
         yy, xx = np.mgrid[:20, :30]
         np.testing.assert_array_equal(mask, np.hypot(yy - 8, xx - 10) <= 2)
+
+    def test_norm_is_the_variance_of_the_summed_score(self) -> None:
+        """White noise in space with time covariance C, filtered by the kernel: var sum_t (G u)_t(x_t) = track_norm."""
+        g = joint.precision(correlated(12, 0.5))
+        shift = np.stack([np.arange(12) // 3, np.zeros(12, int)], 1)
+        rho = joint.autocorrelation(gaussian_grid())
+        overlap = rho((shift[None] - shift[:, None]).astype(float))
+        # cov(u_s(x_s), u_t(x_t)) = C_st rho(x_s - x_t), so the summed score has variance sum (G C G)_st rho.
+        variance = ((g @ correlated(12, 0.5) @ g) * overlap).sum()
+        self.assertAlmostEqual(joint.track_norm(g, rho, shift), float(variance))
+
+    def test_norm_of_the_reversed_pass(self) -> None:
+        g = joint.precision(correlated(12, 0.5) * np.outer(1 + np.arange(12) / 6, 1 + np.arange(12) / 6))
+        shift = np.stack([np.arange(12) ** 2 // 20, np.zeros(12, int)], 1)
+        rho = joint.autocorrelation(gaussian_grid())
+        forward = joint.track_norm(g, rho, shift)
+        self.assertAlmostEqual(joint.track_norm(g[::-1, ::-1], rho, shift[::-1]), forward)
+        self.assertGreater(abs(joint.track_norm(g, rho, shift[::-1]) / forward - 1), 1e-3)
+
+    @unittest.skipUnless(TORCH, "torch is not installed")
+    def test_both_scores_drop_the_same_starts(self) -> None:
+        import torch
+
+        clipped = torch.tensor([[2.0, 2.0, 2.0]])
+        weight = torch.tensor([[4.0, 4.0, 0.0]])
+        count = torch.tensor([[9.0, 3.0, 9.0]])
+        whitened = torch.tensor([[6.0, 6.0, 6.0]])
+        v4, whole = joint.track_scores((clipped, weight, count, whitened), 9.0, 1.0, 5.0)
+        np.testing.assert_allclose(v4.numpy(), [[1.0, np.nan, np.nan]])
+        np.testing.assert_allclose(whole.numpy(), [[2.0, np.nan, np.nan]])
+
+    @unittest.skipUnless(TORCH, "torch is not installed")
+    def test_best_maps_measure_the_null_on_covered_starts_only(self) -> None:
+        import torch
+
+        # A sine table stands in for noise: mean 0, spread 1 / sqrt(2), no seed.
+        tracks, side = 48, 40
+        phase = np.arange(tracks * side * side, dtype=float).reshape(tracks, side, side)
+        raw = 5.0 + 3.0 * np.sqrt(2) * np.sin(0.7548776662466927 * 2 * np.pi * phase)
+        raw[::2, :, :10] = np.nan
+        raw[7, 20, 30] = 5.0 + 3.0 * 8.0
+        found = joint.best_maps(torch.from_numpy(raw.astype(np.float32)))
+        self.assertAlmostEqual(float(found["pool"][20, 30]), 8.0, delta=0.15)
+        self.assertTrue(np.all(found["pool"][:, :10] == -99.0))
+        self.assertAlmostEqual(float(np.median(found["pool"][:, 10:])), np.sqrt(2), delta=0.05)
+
+    def test_score_counts_against_the_own_reversed_maximum(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            for core, limit in (("0,1", 6.0), ("0,4", 8.0)):
+                name = core.replace(",", "-")
+                lines = ["core\tmask\tpass\tscore\tnorm\tvalue\tx\ty"]
+                body = ["core\tdelta_au\tbody\tmask\tV4_pool\tV4_track\tjoint_pool\tjoint_track\tjoint_flux\tv4_flux"]
+                for mask in joint.MASKS:
+                    for score in ("V4", "joint"):
+                        for norm in joint.NORMS:
+                            lines.append(f"{core}\t{mask}\treverse\t{score}\t{norm}\t{limit}\t0\t0")
+                            lines.append(f"{core}\t{mask}\tforward\t{score}\t{norm}\t99\t0\t0")
+                    for delta in ("150", "250", "400"):
+                        body.append(f"{core}\t{delta}\t0\t{mask}\t5\t5\t7\t7\t1\t1")
+                (Path(folder) / f"maxima-{name}.tsv").write_text("\n".join(lines) + "\n")
+                (Path(folder) / f"joint-{name}.tsv").write_text("\n".join(body) + "\n")
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                joint.score(folder)
+        self.assertEqual(said.getvalue().count("maximum V4 0, joint 1 of 2; above the largest of all cores 0, 0"), 12)
 
 
 class TrackScale(unittest.TestCase):

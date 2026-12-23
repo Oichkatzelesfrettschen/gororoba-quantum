@@ -203,18 +203,25 @@ class Stack:
         return out
 
 
-def best_maps(raw, valid):
-    """Per normalization, the best normalized score per start pixel. raw: (tracks, rows, columns), NaN where invalid."""
+def best_maps(raw):
+    """Per normalization, the best normalized score per start pixel. raw: (tracks, rows, columns), NaN where a track
+    has too little coverage from that start; a start with less than half of the tracks is dropped."""
     import torch
     from scipy.ndimage import uniform_filter
 
-    pick = np.linspace(0, len(raw) - 1, NULL_TRACKS).astype(int)
-    sample = np.nan_to_num(raw[torch.from_numpy(pick).to("cuda")].double().cpu().numpy())
-    share = np.maximum(uniform_filter(valid.astype(float), 101, mode="nearest"), 1e-9)
-    mean = uniform_filter(sample.mean(0) * valid, 101, mode="nearest") / share
-    square = uniform_filter((sample**2).mean(0) * valid, 101, mode="nearest") / share
-    scale = np.sqrt(np.maximum(square - mean**2, 1e-12))
-    to = lambda a: torch.from_numpy(a.astype(np.float32)).to("cuda")  # noqa: E731
+    valid = torch.isfinite(raw).float().mean(0).cpu().numpy() > 0.5
+    pick = torch.from_numpy(np.linspace(0, len(raw) - 1, NULL_TRACKS).astype(int)).to(raw.device)
+    sample = raw[pick].double().cpu().numpy()
+    known = np.isfinite(sample) & valid
+    sample = np.where(known, sample, 0.0)
+
+    def local(a):
+        return uniform_filter(a.astype(float), 101, mode="nearest")
+
+    share = np.maximum(local(known.sum(0)), 1e-9)
+    mean = local(sample.sum(0)) / share
+    scale = np.sqrt(np.maximum(local((sample**2).sum(0)) / share - mean**2, 1e-12))
+    to = lambda a: torch.from_numpy(a.astype(np.float32)).to(raw.device)  # noqa: E731
     z = (raw - to(mean)) / to(scale)
     out = {"pool": torch.nan_to_num(z, nan=-99.0).amax(0).cpu().numpy()}
     for k in range(len(z)):
@@ -222,6 +229,24 @@ def best_maps(raw, valid):
         z[k] = (z[k] - good.mean()) / good.std()
     out["track"] = torch.nan_to_num(z, nan=-99.0).amax(0).cpu().numpy()
     return {k: np.where(valid, v, -99.0) for k, v in out.items()}
+
+
+def track_norm(g, rho, shift):
+    """Variance of the summed joint score of one track: sum over bin pairs of G times the ePSF autocorrelation."""
+    return float((g * rho((shift[None] - shift[:, None]).astype(float))).sum())
+
+
+def track_scores(sums, norm, kappa, cover):
+    """V4 and joint score maps of one track from its sums of (clipped score, weight, live bins, joint image).
+
+    Both scores drop a start where the track has fewer than cover live bins, so they search the same tracks.
+    """
+    import torch
+
+    clipped, weight, count, whitened = sums
+    ok = (count >= cover) & (weight > 0)
+    v4 = torch.where(ok, clipped / torch.sqrt(kappa * weight.clamp(min=1e-30)), torch.nan)
+    return v4, torch.where(ok, whitened / float(np.sqrt(norm)), torch.nan)
 
 
 def search(images, tracks, weights, window, times_count):
@@ -232,18 +257,14 @@ def search(images, tracks, weights, window, times_count):
     from tess.blind_search import huber_kappa
 
     u, w = images["V4"]
-    pad = int(np.abs(tracks).max()) + 1
-    stack = Stack([u, w, w > 0, images["joint"]], window, pad)
+    stack = Stack([u, w, w > 0, images["joint"]], window, int(np.abs(tracks).max()) + 1)
     shape = (len(tracks), window[1] - window[0], window[3] - window[2])
     raw = {k: torch.empty(shape, device="cuda") for k in ("V4", "joint")}
     for k, shift in enumerate(tracks):
-        a, b, count, g = stack.sums(shift)
-        ok = (count >= s19.MIN_COVERAGE * times_count) & (b > 0)
-        raw["V4"][k] = torch.where(ok, a / torch.sqrt(huber_kappa() * b.clamp(min=1e-30)), torch.nan)
-        raw["joint"][k] = g / float(np.sqrt(weights[k]))
-    # A start whose V4 coverage fails on any null track is left out of both scores, so the two search the same starts.
-    valid = torch.isfinite(raw["V4"]).float().mean(0).cpu().numpy() > 0.5
-    return {k: best_maps(v, valid) for k, v in raw.items()}
+        raw["V4"][k], raw["joint"][k] = track_scores(
+            stack.sums(shift), weights[k], huber_kappa(), s19.MIN_COVERAGE * times_count
+        )
+    return {k: best_maps(v) for k, v in raw.items()}
 
 
 def bodies(geo, stage2, times, core_index, delta):
@@ -314,10 +335,9 @@ def run_core(binned, stage2, mask_file, i, j):
     inside = (slice(y0, y1), slice(x0, x1))
     clean, weight, covariance = joint_images(cube, kernel, inside)
     g = precision(covariance)
-    lag = lambda s: rho((s[None] - s[:, None]).astype(float))  # noqa: E731
     norm = {
-        "forward": np.array([(g * lag(s)).sum() for s in forward]),
-        "reverse": np.array([(g[::-1, ::-1] * lag(s)).sum() for s in backward]),
+        "forward": np.array([track_norm(g, rho, s) for s in forward]),
+        "reverse": np.array([track_norm(g[::-1, ::-1], rho, s) for s in backward]),
     }
     base = {"V4": v4_images(cube, times, kernel), "joint": np.tensordot(g, clean, 1)}
 
@@ -345,7 +365,7 @@ def run_core(binned, stage2, mask_file, i, j):
         # The covariance is measured on the cube that is searched, bodies included.
         h = precision(covariance)
         state = {"V4": v4_images(data, times, kernel), "joint": np.tensordot(h, images, 1)}
-        weights = np.array([(h * lag(s)).sum() for s in forward])
+        weights = np.array([track_norm(h, rho, s) for s in forward])
         returned = []
         for _, _, track in placed:
             whole = np.rint(track)
@@ -353,7 +373,7 @@ def run_core(binned, stage2, mask_file, i, j):
             rise = (along(np.tensordot(h, images - clean, 1), track)).sum()
             fu, fw = (along(np.nan_to_num(a), track) for a in (state["V4"][2] - base["V4"][2], state["V4"][1]))
             returned.append(
-                (rise / (expect * (h * lag(whole)).sum()), fu.sum() / max(fw.sum(), 1e-30) / (amplitude * per_flux))
+                (rise / (expect * track_norm(h, rho, whole)), fu.sum() / max(fw.sum(), 1e-30) / (amplitude * per_flux))
             )
         for name, mask in masks.items():
             found = search(masked(state, mask), forward, weights, geo["window"], n)
