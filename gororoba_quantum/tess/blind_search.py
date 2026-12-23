@@ -11,7 +11,6 @@ from __future__ import annotations
 import math
 import warnings
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from scipy.ndimage import correlate, maximum_filter
@@ -104,10 +103,10 @@ def matched_filter(
 
     F / W is the inverse-variance amplitude of a source centred on the pixel, 1 / sqrt(W) its standard error and
     F / sqrt(W) its S/N; a pixel without support contributes nothing. With workers > 1 each bin is correlated by its
-    own scipy call on a thread pool of at most parallel.workers() threads: a bin's output depends on that bin alone
-    and the kernel footprint is walked in the same order, so the arrays equal the single call's bit for bit. Threads,
-    not parallel.ordered_map processes: scipy.ndimage.correlate releases the GIL and each bin writes its own slice of
-    one output array, which a process pool would copy.
+    own scipy call through parallel.ordered_thread_map: a bin's output depends on that bin alone and the kernel
+    footprint is walked in the same order, so the arrays equal the single call's bit for bit. Threads, not
+    parallel.ordered_map processes: scipy.ndimage.correlate releases the GIL and each bin writes its own slice of one
+    output array, which a process pool would copy.
     """
     if residual.shape != variance.shape or residual.ndim != 3:
         raise ValueError("residual and variance must be cubes of one shape")
@@ -127,8 +126,7 @@ def matched_filter(
         correlate(weighted[t : t + 1], k, output=f[t : t + 1], mode="constant", cval=0.0)
         correlate(inverse[t : t + 1], squared, output=w[t : t + 1], mode="constant", cval=0.0)
 
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(one_bin, range(residual.shape[0])))
+    parallel.ordered_thread_map(one_bin, range(residual.shape[0]), workers)
     return f, w
 
 
