@@ -161,6 +161,8 @@ exempted qubit until the exemption reached that check.
 
 ### Cost, queue and pause
 
+The submission rules in this section and the runner rules above describe how the retained runs were sent.
+
 - A Tuna-17 job takes about 2.6 s fixed plus 0.53 ms per shot, so 16,384 shots execute in 9.9 to 12.6 s and a full
   131,072-shot job in about 72 s (**run**, fit of [tuna-17-run-design.md](tuna-17-run-design.md); a shot lasts 400.7 to
   404.6 us at the 50 Hz line, the rest of the 0.53 ms is overhead).
@@ -170,9 +172,9 @@ exempted qubit until the exemption reached that check.
   between waves; `wave-v1` queues 3 batches of at most 5 circuits and pauses 60 s ([usage.md](usage.md#queue-rules-the-faq-governs)).
   The pause clock is account-wide, the Ry emulator included.
 - Every job on a provider waits for the owner's approval of a written case (`AGENTS.md`, "Hardware services"), and a
-  Quantum Inspire hardware batch keeps its pause and queue limits.
+  Quantum Inspire hardware batch kept its pause and queue limits.
 - The Quantum Inspire credential stays outside every checkout, and the private gororoba-infrastructure repository records
-  where it lives and which host submits. Only that host submits; every other checkout analyzes retained runs.
+  where it lives and which host submitted. Only that host submitted; every other checkout analyzes retained runs.
 - A batch submitted while the device reads `calibrating` waits: batch 00 of the 2026-11-16 characterization sat 8 h 20 min
   from submission to execution ([tuna17-characterization-2026-11-16.md](tuna17-characterization-2026-11-16.md), **run**).
   Since 2026-11-21 the interleaved series admits a batch at status `idle` or `executing` with the account's own queue empty
