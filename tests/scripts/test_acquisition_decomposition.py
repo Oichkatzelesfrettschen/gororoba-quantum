@@ -34,7 +34,7 @@ def test_homogeneity_matches_a_two_by_two_table() -> None:
 
 def test_selector_terms_and_skips() -> None:
     q4, q11 = "0" * 12 + "1" + "0" * 4, "0" * 5 + "1" + "0" * 11
-    rows = [
+    rows: list[ad.Row] = [
         {"name": "w", "counts": {q4: 1, q11: 3}, "status": "completed", "ideal_m4": 0.0, "ideal_m11": 0.0},
         {"name": "x", "counts": {}, "status": "failed"},
     ]

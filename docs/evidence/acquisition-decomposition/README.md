@@ -45,6 +45,25 @@ This record supersedes the ruling of 2026-12-03 that the IQM Garnet Grover-plane
 A Wilson interval is the 95 % score interval of k successes in n trials. It treats shots as independent and omits
 drift and calibration error. Settings of one job share the job, its calibration and its compilation.
 
+## Estimator register
+
+Every estimator of `result.json` has its formula in its family section. The table gives the rest.
+
+| Estimator | Uncertainty | Dependence group | Falsifier |
+|---|---|---|---|
+| `acceptance` | Wilson | the circuits of one job | per-circuit totals that differ from the collected totals |
+| `marked_by_depth` | Wilson | all depths of one job and calibration | counts that differ from the retained analysis |
+| `durations`, `mock_against_hardware` | none; one reading per job | one job, or one mock and hardware pair | a provider record with other seconds |
+| `character_contrast` | binomial, delta method | 16 settings of one job | a contrast at or below the control's sign |
+| `predecessor_endpoints` | multinomial (d), Wilson (leakage) | 32 settings of one job | a replayed report that differs from the retained one |
+| `homogeneity` | chi-square tail; assumes independent shots | two jobs, setting by setting | a summed p at or above 0.01 would keep one distribution |
+| `returned_samples` | exact count | one job | a raw result that differs from the collected counts |
+| `one_photon` | Wilson | 64 settings of one job | a sample with another photon number lowers it |
+| `expected_fraction`, `read_one` | Wilson | circuits of one batch | a completed circuit whose simulated string differs from the declared one |
+| `selector_terms` | multinomial with the measured selector covariance | two circuits of one batch | raw shots that differ in count from the request |
+| `timing` | rms residual of the fit | polls of one job | a log whose progress does not advance linearly |
+| `duration_spread` | sample standard deviation | jobs of one request shape on one day | a repeat of the shape outside the spread |
+
 ## IQM Grover plane, mark 101
 
 - Acceptance: `A = sum(kept shots) / (circuits * requested shots)`, Wilson interval. Falsifier: per-circuit totals
