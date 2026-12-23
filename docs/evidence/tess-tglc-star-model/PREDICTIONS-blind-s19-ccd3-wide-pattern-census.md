@@ -98,3 +98,4 @@ tracks come back 4,096 members a batch.
   wide run pools slabs 1 to 6 in one process.
 - Timed unit: slab 3 alone at 2e-5 (indices 15 and 16), then the full run with indices 2 and 3 and a deadline of three
   times the projection from the unit, at most 2 hours.
+- Seed correction (2026-12-23T06:58:01.762Z): the first draw holds 16 values (indices 0 to 15), so the timed unit takes indices 0 and 1 of docs/evidence/anu_qrng/draw-2026-12-23T065801Z.json; the full wide run keeps indices 2 and 3 of the first draw.
