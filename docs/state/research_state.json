@@ -19990,6 +19990,168 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ascella-two-photon-character-job-canceled",
+      "statement": "qpu:ascella job 4c4f0273 (2026-10-29) was canceled before it started: zero samples, no duration and no usage credits.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "An operational outcome under the retained cancellation authority; no physical statement.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/cases.json",
+          "sha256": "38884f4d42ad551b4fefacd9362f12af6b37aee030d7e559076df3b9271d42c9"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/submission.json",
+          "sha256": "82c39381d67b344a42c183f39d8d2d913aa1fd2d4e4f7a9b5d3efec30c398b6d"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/results.json",
+          "sha256": "1bd949709a910582019aecbe300b3cdfdf964f50be5de1ea953916380682b8b8"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/cancellation-authority.json",
+          "sha256": "e4dbf45640ce4aab2d46983f5953482b5236cec27ca98e9fa632d8da1cf5358a"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-two-photon-character-canceled"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "quandela-simulator-rehearsal-durations",
+      "statement": "On 2026-11-14 to 2026-11-20 one sim:ascella request of 8 iterations took 7 s. Three completed 12-iteration sim:belenos requests took 159, 161 and 156 s; a fourth held progress 0.5007 for 1,230 s and ended in Worker timeout. The 24-iteration requests took 300 s complete and 305 s canceled after 23 iterations. Each completed or canceled job moved usage by 1 credit and the timed-out job by none.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Service behavior on those dates and request shapes. A fixed and a per-iteration duration are not identified.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/cases.json",
+          "sha256": "df48e65f43eb87a9ef0e0f8881b4ff073bb4a4dc4fcaf45cab86bf8427dcbf0e"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/submission.json",
+          "sha256": "06e306a5a6732b0dfbf3bfe3b48461ca25cc6d6482b67b4b6cb1c1d02243a405"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/results.json",
+          "sha256": "a2014976bd41d8fd9cd251cb6ae265fc71d3d2fcb91e156679d30786bf063f61"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203218Z-sim_belenos-bdsc_diagnostic-b1-j1/cases.json",
+          "sha256": "2d4c47a99d6293c4324a2c2cb25d9787caccb9d6921d0eaceae8fbedbbc09118"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203218Z-sim_belenos-bdsc_diagnostic-b1-j1/submission.json",
+          "sha256": "845e8a117b22d14010ab959201886fb56216f96b4de89a759758a3131e390e2b"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203218Z-sim_belenos-bdsc_diagnostic-b1-j1/results.json",
+          "sha256": "590927afb231206c7825591b0211e80d9d280e4d23f822a6287657ae9b3007d6"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-15T180000Z-sim_belenos-bdsc_diagnostic-b1-j2/cases.json",
+          "sha256": "4d11a3653aa3cca34374478d618e887a334598489cda13a638565ab066ef6eec"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-15T180000Z-sim_belenos-bdsc_diagnostic-b1-j2/submission.json",
+          "sha256": "16c91a0514f7b1b706e90a702964629964d8553ddd09cba1b893ef10e7f6a401"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-15T180000Z-sim_belenos-bdsc_diagnostic-b1-j2/results.json",
+          "sha256": "8832b17995a7efe745164a2837d32c30905058b6abb7c3c3f5e3065bfb5a5c41"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T231935Z-sim_belenos-bdsc_timing-p1/cases.json",
+          "sha256": "1b6bbd2d56ca9399bd6f3f94c734f7605844cfadae732b776141b257779ecff7"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T231935Z-sim_belenos-bdsc_timing-p1/submission.json",
+          "sha256": "b36e4d32658f91f12eb3ed284f3bd74df17dedee81fe82b790b94e3ebd6ac2c1"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T231935Z-sim_belenos-bdsc_timing-p1/results.json",
+          "sha256": "af62eddc8deff732663dc693f06ea169e23221469c944e8918881f3906d25c79"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232303Z-sim_belenos-bdsc_timing-p2/cases.json",
+          "sha256": "3b5dc87bb138efedaeb921f021492aaa1992c180f4f74339b3e90a393ceaaf21"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232303Z-sim_belenos-bdsc_timing-p2/submission.json",
+          "sha256": "4261513a775ca65e456203d482891fa82090b100d3d9ad7704fee3fd61045a83"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232303Z-sim_belenos-bdsc_timing-p2/results.json",
+          "sha256": "10a653c4a1e34aea23ba008010e369753cea0db803371158aed81031a0e1fd1d"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232631Z-sim_belenos-bdsc_timing-p2/cases.json",
+          "sha256": "3b5dc87bb138efedaeb921f021492aaa1992c180f4f74339b3e90a393ceaaf21"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232631Z-sim_belenos-bdsc_timing-p2/submission.json",
+          "sha256": "8cfc7953a135a6a5a0de70bf152131e69dbaa4c22d8a0990181a7778797c43e9"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232631Z-sim_belenos-bdsc_timing-p2/results.json",
+          "sha256": "348078ab52db4befa774919533a3a135d5af367f17607b1ba65b397c98c3304e"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T233005Z-sim_belenos-bdsc_timing-p1/cases.json",
+          "sha256": "1b6bbd2d56ca9399bd6f3f94c734f7605844cfadae732b776141b257779ecff7"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T233005Z-sim_belenos-bdsc_timing-p1/submission.json",
+          "sha256": "413a1f5705acf4f471d75294ad8d1de57ae9a57828697aeab029e2c977482f80"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T233005Z-sim_belenos-bdsc_timing-p1/results.json",
+          "sha256": "d7aeab6241b83a116be3bf75e6c734a09d6c1a88fa451b7432830b008911b53a"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-predecessor-acquisition-pair-sim-ascella",
+        "qd-bdsc-diagnostic-acquisition-pair-sim-belenos-b1-j1",
+        "qd-bdsc-diagnostic-acquisition-pair-sim-belenos-b1-j2",
+        "qd-bdsc-timing-sim-belenos-slot1-p1",
+        "qd-bdsc-timing-sim-belenos-slot2-p2",
+        "qd-bdsc-timing-sim-belenos-slot3-p2",
+        "qd-bdsc-timing-sim-belenos-slot4-p1"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
