@@ -6,7 +6,7 @@ both requests, the platform read, the shot estimate, the plan reads and the fore
 written case.
 
 **Read on 2026-12-22:** with the tomography of 2026-11-09 the stored runs show setting by setting differences that point to the serving mesh, and no
-retained submission meets the 90 % rule below. The [design study](../evidence/quandela/ascella-cz-designs/README.md) holds the comparison and the designs that fit the free plan.
+retained submission meets the 90 % rule below. The [design study](../evidence/quandela/ascella-cz-designs/README.md) holds the comparison and the designs that fit the free plan. The owner chose the [one-job case](ascella-cz-one-job-case.md) that day, so these two jobs are superseded and are not to be sent.
 
 ## What the experiment asks
 

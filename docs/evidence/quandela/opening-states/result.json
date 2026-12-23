@@ -6,67 +6,67 @@
   {
    "job": "2026-10-17T213646Z job-04",
    "samples": 10000,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.880"
   },
   {
    "job": "2026-10-18T025441Z job-04",
    "samples": 10000,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.861"
   },
   {
    "job": "2026-10-18T090333Z job-10",
    "samples": 1500,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.137"
   },
   {
    "job": "2026-10-18T090534Z job-12",
    "samples": 1500,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.060"
   },
   {
    "job": "2026-10-18T155323Z job-13",
    "samples": 10000,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.845"
   },
   {
    "job": "2026-10-18T190504Z job-14",
    "samples": 10000,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.830"
   },
   {
    "job": "2026-10-18T193509Z job-16",
    "samples": 10000,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.828"
   },
   {
    "job": "belenos_offcone_mechanisms/job-00",
    "samples": 1500,
-   "override": true,
+   "inputs_named": 2,
    "distance_from_ideal": "0.643"
   },
   {
    "job": "belenos_offcone_mechanisms/job-01",
    "samples": 1500,
-   "override": true,
+   "inputs_named": 2,
    "distance_from_ideal": "0.861"
   },
   {
    "job": "belenos_offcone_mechanisms/job-02",
    "samples": 1500,
-   "override": true,
+   "inputs_named": 2,
    "distance_from_ideal": "0.871"
   },
   {
    "job": "belenos_job16_replay/job-00",
    "samples": 10000,
-   "override": false,
+   "inputs_named": 0,
    "distance_from_ideal": "0.619"
   }
  ],
@@ -156,13 +156,17 @@
    "settings": 16,
    "failing": 0
   },
-  "override, opening": {
+  "two inputs named, opening": {
    "settings": 3,
    "failing": 3
   },
-  "override, after another mesh": {
+  "two inputs named, after another mesh": {
    "settings": 42,
    "failing": 42
+  },
+  "one input named, after another mesh": {
+   "settings": 3,
+   "failing": 0
   }
  }
 }

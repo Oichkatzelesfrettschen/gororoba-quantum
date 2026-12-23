@@ -2,12 +2,12 @@
 
 Exploratory: written on 2026-12-22 after the runs were read. Every retained setting that sent one photon into mode 20 of
 mesh 29dc6ef8 enters. A setting fails when the total variation distance of its one-click distribution from the served
-mesh's ideal exceeds 0.4; no setting lies between 0.23 and 0.6.
+mesh's ideal exceeds 0.4; the script refuses a setting between 0.23 and 0.6.
 
-  openings: the first setting of each job, with its budget and whether the job names an input mode for each setting.
+  openings: the first setting of each job, with its budget and the number of input modes its settings name.
   pairs: the distance between the distributions of two failing openings, the nearest pairs first.
-  counts: failing settings by position and by the input override. "after another mesh" holds the settings that follow,
-    in their job, a setting on another mesh.
+  counts: failing settings by position and by the number of input modes the job names. "after another mesh"
+    holds the settings that follow, in their job, a setting on another mesh.
 
 Usage: python3 docs/evidence/quandela/opening-states/opening_states.py (--out PATH | --check)
 """
@@ -31,18 +31,30 @@ import qd_belenos_mesh as mesh  # noqa: E402
 
 RECORD = Path(__file__).with_name("result.json")
 MESH, SOURCE, LIMIT = "29dc6ef8", 20, 0.4
-CASES = ROOT / "results/quandela/cases"
-KEPT = ("belenos_offcone_mechanisms/job-00", "belenos_offcone_mechanisms/job-01", "belenos_offcone_mechanisms/job-02")
-REPLAY = "belenos_job16_replay/job-00"
+RESULTS = ROOT / "results/quandela"
 
 
 def distance(a: np.ndarray, b: np.ndarray) -> float:
     return 0.5 * float(np.abs(a - b).sum())
 
 
-def has_counts(run: Path) -> bool:
-    path = run / "raw/result.json"
-    return path.exists() and json.loads(path.read_text(encoding="utf-8")).get("results") is not None
+def collected() -> list[tuple[str, Path]]:
+    """Every retained qpu:belenos run with counts, by its receipt and in order of submission, with a short name: the
+    directory of a run submitted from its case, the submission time and the job of any other."""
+    found = []
+    for receipt in RESULTS.rglob("submission.json"):
+        run = receipt.parent
+        submission = json.loads(receipt.read_text(encoding="utf-8"))
+        raw = run / "raw/result.json"
+        if submission.get("platform") != "qpu:belenos" or not raw.exists():
+            continue
+        if json.loads(raw.read_text(encoding="utf-8")).get("results") is None:
+            continue
+        name = f"{run.parent.name}/{run.name}"
+        if run.parent == RESULTS / "runs":
+            name = f"{run.name[:18]} {json.loads((run / 'cases.json').read_text(encoding='utf-8'))['job']}"
+        found.append((submission["submitted_utc"], name, run))
+    return [(name, run) for _, name, run in sorted(found)]
 
 
 def settings(run: Path) -> list[dict[str, Any]]:
@@ -51,6 +63,8 @@ def settings(run: Path) -> list[dict[str, Any]]:
     named = json.loads((run / "cases.json").read_text(encoding="utf-8")).get("settings") or [{}]
     rows, other = [], False
     for index, entry in enumerate(inner.get("results_list") or [inner]):
+        if "computed_circuit" not in entry or "computed_input" not in entry:
+            continue
         served = mesh.mesh_sha(entry["computed_circuit"])[:8]
         occupation = entry["computed_input"].rsplit("|", 1)[1].rstrip(">").split(",")
         photons = [k for k, n in enumerate(occupation) if n != "0"]
@@ -68,7 +82,7 @@ def settings(run: Path) -> list[dict[str, Any]]:
                 {
                     "index": index,
                     "samples": samples,
-                    "override": any("input_mode" in s for s in named),
+                    "inputs_named": len({s["input_mode"] for s in named if "input_mode" in s}),
                     "after_another_mesh": other,
                     "shares": shares,
                     "distance": distance(shares, ideal),
@@ -79,13 +93,7 @@ def settings(run: Path) -> list[dict[str, Any]]:
 
 
 def record() -> dict[str, Any]:
-    runs = sorted((ROOT / "results/quandela/runs").glob("*-qpu_belenos-b*-job-*"))
-    named = [(r.name[:18] + " " + r.name[-6:], r) for r in runs if has_counts(r)]
-    named += [(name, CASES / name) for name in (*KEPT, REPLAY)]
-    rows = []
-    for name, run in named:
-        if json.loads((run / "submission.json").read_text(encoding="utf-8"))["platform"] == "qpu:belenos":
-            rows += [{"job": name, **row} for row in settings(run)]
+    rows = [{"job": name, **row} for name, run in collected() for row in settings(run)]
     distances = sorted(row["distance"] for row in rows)
     gap = [d for d in distances if 0.23 < d < 0.6]
     if gap:
@@ -100,7 +108,7 @@ def record() -> dict[str, Any]:
     def count(chosen: list[dict[str, Any]]) -> dict[str, int]:
         return {"settings": len(chosen), "failing": sum(r["distance"] > LIMIT for r in chosen)}
 
-    plain = [r for r in rows if not r["override"]]
+    plain = [r for r in rows if not r["inputs_named"]]
     return {
         "schema": "belenos-opening-states-v1",
         "largest_passing_distance": f"{max(d for d in distances if d <= LIMIT):.3f}",
@@ -109,7 +117,7 @@ def record() -> dict[str, Any]:
             {
                 "job": r["job"],
                 "samples": r["samples"],
-                "override": r["override"],
+                "inputs_named": r["inputs_named"],
                 "distance_from_ideal": f"{r['distance']:.3f}",
             }
             for r in openings
@@ -125,8 +133,13 @@ def record() -> dict[str, Any]:
                 [r for r in plain if r["index"] > 0 and not r["after_another_mesh"]]
             ),
             "no override, after another mesh": count([r for r in plain if r["after_another_mesh"]]),
-            "override, opening": count([r for r in rows if r["override"] and r["index"] == 0]),
-            "override, after another mesh": count([r for r in rows if r["override"] and r["after_another_mesh"]]),
+            "two inputs named, opening": count([r for r in rows if r["inputs_named"] == 2 and r["index"] == 0]),
+            "two inputs named, after another mesh": count(
+                [r for r in rows if r["inputs_named"] == 2 and r["after_another_mesh"]]
+            ),
+            "one input named, after another mesh": count(
+                [r for r in rows if r["inputs_named"] == 1 and r["after_another_mesh"]]
+            ),
         },
     }
 
