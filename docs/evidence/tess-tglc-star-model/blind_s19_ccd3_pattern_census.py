@@ -118,11 +118,11 @@ def pattern_hashes(tr, ny: int, nx: int):
         for b in range(flat.shape[1]):
             h = h * m + flat[:, b]
             h = h ^ (h >> 29)
-        out.append(h.cpu().numpy())
+        out.append(h)
     return out
 
 
-def strip_patterns(world, P, device, store, extra=None):
+def strip_patterns(world, P, device, store, extra=None, on_device=False):
     """Append per tested strip the pattern hashes of members P (rows already admitted) and whether the member is
     tested in both sectors; returns the member mask (tested in either sector, the family rule)."""
     import torch
@@ -140,9 +140,14 @@ def strip_patterns(world, P, device, store, extra=None):
                 continue
             ny, nx = world.skies[key].shape
             h1, h2 = pattern_hashes(torch.as_tensor(tr[key][rows], device=device), ny, nx)
-            store[key]["h1"].append(h1)
-            store[key]["h2"].append(h2)
-            store[key]["b"].append(both[rows])
+            if on_device:
+                store[key]["h1"].append(h1)
+                store[key]["h2"].append(h2)
+                store[key]["b"].append(torch.as_tensor(both[rows], device=device))
+            else:
+                store[key]["h1"].append(h1.cpu().numpy())
+                store[key]["h2"].append(h2.cpu().numpy())
+                store[key]["b"].append(both[rows])
             if extra is not None:
                 store[key]["w"].append(extra[rows])
     return member
@@ -192,6 +197,39 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws):
     info = {"draws": draws, "q": q, "pi": pi, "prefilter_pass": int(len(n)), "admitted": int(ok.sum())}
     log(f"slab {slab}: {draws} draws, {len(n)} prefilter, {int(ok.sum())} admitted, {time.time() - started:.0f} s")
     return P, n, pi, info, G
+
+
+def exact_moments(h) -> dict[str, Any]:
+    """Class moments of a whole population from its hashes on the device: n, classes, largest, sum k^2 and K_w."""
+    import torch
+
+    _, counts = torch.unique(h, return_counts=True)
+    counts = counts.to(torch.float64)
+    n, s2 = float(counts.sum()), float((counts * counts).sum())
+    return {"n": int(n), "classes": int(len(counts)), "largest": int(counts.max()), "k_w": s2 / n}
+
+
+def exact_summary(store, world) -> dict[str, dict[str, Any]]:
+    """Per strip the exact moments over members tested in either sector and in both, from hashes kept on the device."""
+    import torch
+
+    out: dict[str, dict[str, Any]] = {}
+    for key, s in store.items():
+        if not s["h1"]:
+            out[key] = {"tested": 0}
+            continue
+        h1, h2, b = torch.cat(s["h1"]), torch.cat(s["h2"]), torch.cat(s["b"])
+        s.clear()
+        ny, nx = world.skies[key].shape
+        m1, m2 = exact_moments(h1), exact_moments(h2)
+        out[key] = {**m1, "k_w_h2": m2["k_w"], "classes_h2": m2["classes"], "strip_pixels": ny * nx}
+        if bool(b.any()):
+            e1, e2 = exact_moments(h1[b]), exact_moments(h2[b])
+            out[key]["both"] = {**e1, "k_w_h2": e2["k_w"], "classes_h2": e2["classes"]}
+        else:
+            out[key]["both"] = {"tested": 0}
+        del h1, h2, b
+    return out
 
 
 def new_store(keys) -> dict[str, dict[str, list[np.ndarray]]]:
@@ -310,8 +348,8 @@ def main(argv=None):
     if family is not None:
         exact = new_store(world.skies)
         for s, lo, hi in family.chunks(1 << 15):
-            strip_patterns(world, np.asarray(s["params"][lo:hi]), device, exact)
-        result["exact"] = finish(exact, world, sampled=False)
+            strip_patterns(world, np.asarray(s["params"][lo:hi]), device, exact, on_device=True)
+        result["exact"] = exact_summary(exact, world)
     result["seconds"] = round(time.time() - started, 1)
     (a.out / "pattern-census.json").write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps({k: [v.get("k_w"), v.get("both", {}).get("k_w")] for k, v in result["strips"].items()}))
