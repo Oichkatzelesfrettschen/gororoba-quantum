@@ -38,3 +38,9 @@ the class law.
 
 The survey sentence on both emanation copies and the derivation in the note
 are later than the two readers.
+
+## Hosted Codex round
+
+7. On b03ac919, the classes run in a serial loop, which the rule on CPU-bound
+   independent items rejects: fixed. The ranks and the proof steps of the
+   classes go through `parallel.ordered_map`; the record is unchanged.

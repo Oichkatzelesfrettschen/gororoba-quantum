@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from functools import cache
 from pathlib import Path
 
 from flint import fmpz_mat
@@ -22,6 +23,7 @@ from flint import fmpz_mat
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 from cd_core import cd_sign  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 RANK_LEVELS = range(3, 8)
 PROOF_LEVELS = range(3, 7)
@@ -58,14 +60,21 @@ def predicted_rank(m: int) -> int:
     return 0 if top < 3 or m == 1 << top else (1 << (top - 1)) - 1
 
 
-def class_ranks(s: Table) -> list[int]:
-    dim = len(s)
-    return [int(fmpz_mat([row(s, i, j) for i, j in oriented_pairs(s, m)]).rank()) for m in range(1, dim)]
+@cache
+def shared_table(dim: int) -> Table:
+    """The table that the classes of one process read; none of them writes it."""
+    return sign_table(dim)
+
+
+def class_rank(item: Pair) -> int:
+    dim, m = item
+    s = shared_table(dim)
+    return int(fmpz_mat([row(s, i, j) for i, j in oriented_pairs(s, m)]).rank())
 
 
 def span_dimension(n: int) -> int:
     dim = 1 << n
-    ranks = class_ranks(sign_table(dim))
+    ranks = ordered_map(class_rank, [(dim, m) for m in range(1, dim)])
     require(ranks == [predicted_rank(m) for m in range(1, dim)], f"class ranks at dimension {dim}")
     total = 1 + sum(ranks)
     require(6 * (total - n) == dim * dim - 9 * dim - 4, f"span dimension at {dim}")
@@ -115,13 +124,16 @@ def check_class(half: Table, s: Table, double: Table, m: int) -> None:
         require(not any(row(double, i, j)), f"zero row {i}, {j} of {where}")
 
 
+def check_step(item: Pair) -> int:
+    dim, m = item
+    check_class(shared_table(dim // 2), shared_table(dim), shared_table(2 * dim), m)
+    return 1
+
+
 def proof_steps(n: int) -> int:
     """Check the induction from A_n to A_(n+1) on every class of A_n, and return the number of classes."""
     dim = 1 << n
-    half, s, double = (sign_table(d) for d in (dim // 2, dim, 2 * dim))
-    for m in range(1, dim):
-        check_class(half, s, double, m)
-    return dim - 1
+    return sum(ordered_map(check_step, [(dim, m) for m in range(1, dim)]))
 
 
 def record() -> dict[str, object]:
