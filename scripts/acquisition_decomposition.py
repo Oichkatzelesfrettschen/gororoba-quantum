@@ -894,7 +894,8 @@ def served_mesh() -> Row:
     from perceval.serialization import deserialize
 
     columns = sorted(predecessor.ALGEBRA_TO_LOGICAL[m] for m in predecessor.PHOTON_ALGEBRA_MODES)
-    served, wanted, strings, seeds, names, files = {}, {}, {}, {}, {}, {}
+    files: Row = {}
+    served, wanted, strings, seeds, names = {}, {}, {}, {}, {}
     for job in ("job-00", "job-01"):
         reader = Files(f"{QD}cases/ascella_associator_predecessor/{job}")
         settings = reader.json("cases.json")["settings"]
@@ -1163,7 +1164,7 @@ def fixtures() -> list[tuple[str, list[Row], Row]]:
 
     modes = {"logical_modes": [0, 1, 2, 3], "sentinel_modes": [4, 5, 6, 7, 8, 9, 10, 11]}
     two_click = {(0, 3): 5, (1, 2): 1, (0, 1): 2, (0, 2): 2, (0, 4): 3, (5, 7): 1, (2, 2): 1}
-    target = modes | {"name": "t", "role": "target", "pred": "hot", "plus": ["03", "12"], "minus": ["01", "23"]}
+    target: Row = modes | {"name": "t", "role": "target", "pred": "hot", "plus": ["03", "12"], "minus": ["01", "23"]}
     target["counts"] = {state_of(*m): c for m, c in two_click.items()}
     mock = {"estimate_seconds": 4, "billed_seconds": 2, "execution_seconds": 1, "accepted_shots": 10}
     hardware = {"billed_seconds": 8, "execution_seconds": 3, "accepted_shots": 35}

@@ -19644,6 +19644,7 @@
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
+        "docs/design/iqm-garnet-grover-plane-run.md",
         "scripts/acquisition_decomposition.py"
       ],
       "gates": {
@@ -19805,6 +19806,8 @@
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
+        "docs/evidence/ascella-associator-predecessor/README.md",
+        "docs/evidence/ascella-associator-predecessor/job-01-deep-seismograph.md",
         "scripts/acquisition_decomposition.py"
       ],
       "gates": {
@@ -19858,6 +19861,8 @@
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
+        "docs/evidence/ascella-associator-predecessor/README.md",
+        "docs/evidence/ascella-associator-predecessor/job-01-deep-seismograph.md",
         "scripts/acquisition_decomposition.py"
       ],
       "gates": {
@@ -20334,6 +20339,7 @@
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
+        "docs/design/tuna17-matched-response-replicated.md",
         "scripts/acquisition_decomposition.py"
       ],
       "gates": {
