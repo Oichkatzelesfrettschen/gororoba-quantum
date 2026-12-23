@@ -3994,6 +3994,11 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-12T172613Z.json",
    "path": "scripts/heron_precision.py",
    "reason": "Indices 0 to 15 seed historical sensitivity, 16 to 31 tile permutations, 32 to 47 the exploratory frame check, 48 to 63 block swaps. The remaining bits stay reserved."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T041556Z.json",
+   "path": "scripts/cd_gram_chebyshev_moments.py",
+   "reason": "Indices 0 to 793 are the basis indices of the drawn supports of the Gram-moment record, read in order by its cursor (100 repeats skipped). The remaining values stay unused."
   }
  ]
 }
