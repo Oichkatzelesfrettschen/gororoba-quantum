@@ -5,6 +5,9 @@ decomposes the measured cost of a wide score into the computations that are irre
 names a candidate mechanism for each removable term with its falsifier and cheapest test, and orders the tests. A later
 wide score needs its own prediction record; every candidate here enters one as a hypothesis.
 
+Counts are those of the lattice as built on slabs 1 to 5; the sector 19 covering of that lattice is open (the member
+count's open item), and a covering family may hold more or fewer members.
+
 Inputs: [the fused scorer units](blind-s19-ccd3-wide-fused-scorer.md), [the census](blind-s19-ccd3-wide-pattern-census-results.md)
 and [the member count](blind-s19-ccd3-wide-member-count-results.md).
 
@@ -88,6 +91,9 @@ Mechanism. Consecutive members of a row differ by one generator column, and the 
 parameters. Exact Kepler and projection at anchors every K members of a row and cubic interpolation of each bin's pixel
 position between anchors replace a Kepler solve and a SIP inverse per member per bin with a few multiply-adds.
 
+A tensor variant interpolates over a 4-dimensional tile of the plane: at L members a side and degree p it needs exact
+geometry at (p + 1)^4 anchors per L^4 members (625 per 4,096 at L = 8, p = 4).
+
 Prediction. At K = 16 the interpolated pixel positions agree with geometry.cu within 1e-6 px, the rounded pixels agree
 everywhere on the slab 3 median box, and the per-member admission and track units fall at least tenfold (0.51 and 1.75
 us to at most 0.05 and 0.18 us). Falsifier: a rounding change on the median box at K = 16, or an error above 1e-5 px.
@@ -112,7 +118,7 @@ sectors, then J and three maxima. At the measured copy rate its 2.14 ns a member
 against 32 for one write and one read of a float64 value in each of two sectors, about 35 times more, so the step is
 bound by its implementation (passes and launches), not by memory traffic. One thread cannot hold a member's 1,001
 values in registers (255 registers a thread), so the epilogue takes one warp per member (32 columns a thread, sums by
-warp shuffle) or 4 KiB of shared memory per member. Shifted sums
+warp shuffle) or shared memory per member (4 KiB in float32, 8 KiB in float64: 25 or 12 members per SM at 100 KiB). Shifted sums
 (subtract a per-member reference before squaring) keep the float32 variance accurate (Chan, Golub and LeVeque 1983,
 doi:10.1080/00031305.1983.10483115).
 
@@ -168,6 +174,9 @@ Mechanism. The prefilter is affine about the slab center with 0.5 px of slack ov
 2.0 to 11.9 per admitted point by slab (1.15e12 in all, 5.8e11 of them on slab 1 by its ratio). An affine model about
 each tile's own center needs less slack, so fewer rejected cells reach the exact test.
 
+A variant brackets the exact admission along each row by bisection from the affine interval's ends, then confirms
+interior points once; it needs the exact admitted set to be one interval per row.
+
 Prediction (hypothesis). Tests per admitted point fall below 2 on slab 1 and below 1.5 elsewhere, with no admitted
 census draw lost. Falsifier: slab 1 stays above 3, or a census admitted draw fails the local prefilter. Cheapest test:
 the census draws of slab 1 under tile-centered models.
@@ -203,8 +212,8 @@ loop with early exit on that box against geometry.cu.
 If C1 (no host term, tests at the census's 1.15e12), C2 (tenfold geometry units), C3 and C4 hold at their predicted
 units and the 0.42 us setup stays, the device terms read about 5.9e4 s for admission (1.15e12 at 0.05 us), 1.4e5 s for
 tracks (2.76e11 at 0.1 plus 0.42 us), and 1.4e5 to 1.8e5 s for scoring (2.05e14 member-realizations at 0.39 to 0.60 plus
-0.3 ns), about 3.4e5 to 3.8e5 s, or 2.1 to 2.4 days on both GPUs. With C11 removing the setup term, about 2.0e5 to 2.4e5
-s, or 1.3 to 1.5 days. The row scan of C1 is left out of both sums and the two-GPU rate of 1.83 RTX 4090 Laptop
+0.3 ns), about 3.4e5 to 3.8e5 s, or 2.1 to 2.4 days on both GPUs. With C11 removing the setup term, about 2.3e5 to 2.7e5
+s, or 1.4 to 1.7 days. The row scan of C1 is left out of both sums and the two-GPU rate of 1.83 RTX 4090 Laptop
 equivalents is the merged scorer's measured ratio (0.83 for the RTX 4070 Ti), unmeasured for the fused kernels. Each factor is a prediction above;
 the product carries every one of their failures.
 
@@ -231,7 +240,7 @@ opened before citing.
   shared per distance bin, so no per-member orbit arises.
 - Bernstein and Khushalani (AJ 120, 3323, 2000, doi:10.1086/316868): the track as inertial motion plus a gravity
   perturbation, the smooth parameter dependence C2 relies on.
-- Parker and Kavelaars (PASP 122, 549, 2010, doi:10.1086/652424): optimized shift-vector grids for long arcs (C8).
+- Parker and Kavelaars (PASP, 2010, doi:10.1086/652424, arXiv:1004.3287): optimized shift-vector grids for long arcs (C8).
 - Zackay and Ofek (arXiv:1411.5373): shared partial sums for a regular offset-by-slope family (the Fast Dispersion
   Measure Transform). The census bounds pattern sharing at a gain of 1.14 to 7.9 and the gather is 2 to 3 percent of
   the total, so shared partial sums act on a small term.
@@ -249,5 +258,7 @@ An agy (Gemini Neon, low) read of this note and the member count found four defe
 track setup that C2 and C3 leave in place, the six cube bounds missing from C1's interval, a one-sector float32
 baseline in C4's traffic comparison (now two-sector float64, 32 bytes), and a projection that took the lower gather unit
 and the fused rate of the second GPU for granted. It proposed C9, C10 and C11 and the tile pass of C1; the float64
-rate it stated from memory was replaced by the measured 0.0235. The reconciliation is in
+rate it stated from memory was replaced by the measured 0.0235. A second read (OpenCode Go, Savant, free) on the
+fixed head found the C11 sum off (2.3e5 to 2.7e5 s, not 2.0e5 to 2.4e5), the float64 shared-memory size, and the thin
+admitted band behind the covering gap; it proposed the tensor variant of C2 and the bisection variant of C9. The reconciliation is in
 [the review record](../../archive/reviews/wide-member-count/reconciliation.md).

@@ -11,8 +11,11 @@ RTX 4090 Laptop GPU, 400,000 Halton points per plane, at commit 70dc6dc77.
 On wide slabs 1 to 4 the lattice holds a single plane along its two weakest generator directions, the center plane
 n = 0, and that plane carries 2.1 to 3.45 times the admitted points of the continuum integral. The sampled census counts
 the lattice; the sizing integrates the continuum. Plane by plane the count reproduces the census on every slab, within
-0.6 standard errors, and the continuum integral reproduces the sizing. The census member count therefore stands as the
-count of the family the scorer would build, and every wide cost estimate that cites the census count stands with it.
+0.6 standard errors, and the continuum integral reproduces the sizing. The census count of admitted lattice points
+(2.76e11) and of members tested in a later strip (2.05e11) therefore stand as the counts of the lattice the scorer would
+build on slabs 1 to 5, and every wide cost estimate that cites them stands with them. Slab 6 lies outside both: its
+prefilter model is NaN, and sizing.json puts about 5.4e9 admitted points there. Whether that lattice covers the admitted
+region is a separate question (the open item below).
 
 | Slab | Planes spanned by axes 4 and 5 | Planes counted | Plane count | Census | Plane / census | Continuum | sizing.json | Plane / sizing |
 |---|---|---|---|---|---|---|---|---|
@@ -42,9 +45,18 @@ step from the center plane, so in the linear model its later-sector tracks lie w
 the nearest center-plane point. The sector 19 admission is a different matter: a body off the plane whose own sector 19
 track is admitted has its nearest lattice point on the plane, and that point can fail admission.
 
+Eight planes of slab 5 admit no sample, among them (1, 0) and (-1, 0) with 95,122 and 95,026 in-cube samples. Their
+reported error is zero; the rule of three bounds each at 3 over 400,000 of the box volume (about 2.7e5 points), 2.2e6
+for the eight, 0.06 percent of the slab.
+
 ## Open item
 
-- Sector 19 covering along the coarse axes (hypothesis: a gap). The wide family was never built, so the covering check
+- Sector 19 covering along the coarse axes (expected gap). The ratio of the continuum to the plane count is the area,
+  in lattice units of axes 4 and 5, of the band where sector 19 admission holds: 0.29 to 0.48 on slabs 1 to 4, against
+  a cube extent of 1.4 to 2.9. On slab 5 the planes next to the center admit nothing. The admitted region is thus a thin
+  band about the center plane, and an admitted orbit off that plane has its nearest lattice point at fine coordinates
+  where the plane's own admitted set can end. The count of a family that covers the band is unmeasured, and could be
+  larger or smaller than the census count. The wide family was never built, so the covering check
   of `family_cmd` (test orbits drawn from the admitted continuum, each matched to its nearest family member) has not
   run on it. The cheapest check is that covering test on slab 3 alone. It counts the admitted continuum points whose
   nearest center-plane lattice point fails admission. A count above zero refutes the claim that the lattice covers the

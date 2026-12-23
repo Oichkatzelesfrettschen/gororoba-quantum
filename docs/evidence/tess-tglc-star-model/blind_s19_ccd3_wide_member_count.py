@@ -7,7 +7,8 @@ integer value whose plane meets the cube, and within each plane the fine lattice
 points over their bounding box: a point's weight is the box volume in lattice coordinates over the sample count, since
 the fine lattice has one point per unit volume there. With no coarse axis the estimate is the sizing's integral; with
 every axis coarse it is an exact count. The standard error is the binomial error of each plane's admitted fraction,
-summed in quadrature (Halton points lie closer to uniform than independent draws, so the error is conservative).
+as for independent points, summed in quadrature; Halton points usually beat it, unproven here, and a plane that admits
+no sample reports zero error.
 
     python3 blind_s19_ccd3_wide_member_count.py ROOT FIELD --space wide --out count.json
 """
