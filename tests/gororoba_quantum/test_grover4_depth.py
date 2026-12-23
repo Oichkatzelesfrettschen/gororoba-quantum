@@ -75,7 +75,7 @@ def test_the_written_exposure_passes_the_guard() -> None:
         {"max_replicas": 4},
         {"shots": 26625},
         {"seeds": 2},
-        {"seed_transpiler": 7},
+        {"seed_transpiler": g.qrng_seeds.read_record(g.DRAW)["values"][1]},
         {"rep_delay": 0.0005},
         {"max_execution_seconds": 161},
         {"max_total_execution_seconds": 161},
