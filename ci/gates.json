@@ -5466,6 +5466,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_limit_tree.py --check docs/evidence/a5-kernel-limit-tree/result.json",
+      "name": "core-a5-kernel-limit-tree",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/a5-kernel-limit-tree/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/a5_kernel_limit_tree.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_kernel_limit_tree.py --self-test",
+      "name": "core-a5-kernel-limit-tree-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_pencil_certificates.py --check docs/evidence/a5-nullity-transitions/certificates.json",
       "name": "core-a5-pencil-certificates",
       "seconds": 1300.0,
