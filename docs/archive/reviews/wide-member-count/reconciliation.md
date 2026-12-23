@@ -45,7 +45,7 @@ The reader had no shell and could not open the workspace guide; it read the file
 | P2. Tensor Chebyshev surrogate per tile | adopted as the tensor variant of C2 |
 | P3. Clip the enumeration box to the cube's integer planes | boundary: `enumerate_slab` drops boxes outside the cube before splitting them; the gain is unmeasured and C1 replaces the recursion |
 | P4. Bracket the exact admission by bisection | adopted as the variant of C9 |
-| P5. Shared-memory tiled gather with sorted offsets | boundary: an open variant of the gather, which carries 2 to 3 percent of the total |
+| P5. Shared-memory tiled gather with sorted offsets | deferred: the gather carries 2 percent of today's serial sum but a fifth to a third of the combined projection, so it is step 6 of the note's test order, after C4 and C11 |
 | P6. Importance-sampled member count | boundary: the reported errors already sit at 0.5 to 5 percent of each slab |
 
 ## Owner-chosen further readers on head f1a2f6440: OpenCode Go beam-contributor (free) and deepseek-v4.1-flash (Go paid)
@@ -55,7 +55,7 @@ The reader had no shell and could not open the workspace guide; it read the file
 | Gather unit applied to tested members at the e2e box's sector mix | DeepSeek F1 | survives, fixed | The box's 810,000 members split 623,497 both and 186,503 one-sector (e2e rerun JSON); the census's 2.05e11 hold 43 percent both. Per tested sector-member the gather is 0.22 ns, 6.5e4 s over 2.94e11, not 8.0e4; serial total 3.45e6 s |
 | Leave-one-out unit is per member over both sectors and every chunk row | DeepSeek F1 | survives as a stated assumption | `loo_device` runs on all chunk rows; the box held no untested member, so the count of 2.05e11 assumes untested members drop before the step, now stated in the table |
 | C2 predicted 0.18 us below the retained 0.42 us setup; C3's 1.0 us below 0.67 + 0.42 | DeepSeek F2 | survives, fixed | C2 predicts geometry at most 0.13 us (track unit 0.55); C3 geometry at most 0.67 us (track unit 1.1) |
-| C3 understates the gain by skipping untested members (3.76 times) | DeepSeek F3 | refuted | Whether a member is tested depends on its track against the strip margin, so the neither-sector members cannot be skipped before tracking; C3 claims the half and says why |
+| C3 understates the gain by skipping untested members (3.76 times) | DeepSeek F3 | not adopted, untested | Testedness depends on the track against the strip margin, so C3's prediction claims the half alone; a pre-track rule with a guard band could also drop members far off every strip, an open variant without a measured share |
 | All-coarse branch returns the sample count, not one point | DeepSeek F4 | survives, fixed | `float(k)` became `float(k > 0)`; `tests/test_tess_blind_s19_ccd3_wide_member_count.py` fails before (10 against 1) and passes after; every retained slab has fine axes, so no retained number moves |
 | C4's 0.3 ns sits above the 0.06 ns traffic floor | DeepSeek F5 | survives, clarified | The floor and the room the bound leaves are stated |
 | Four empty corner planes of slab 5 left out of the bound; "six linear bounds" | DeepSeek F6 | survives, fixed | Twelve planes, 3.2e6, 0.09 percent; twelve half-spaces |
@@ -72,10 +72,14 @@ The projection after these fixes: 3.2e5 to 3.4e5 s (2.0 to 2.2 days on both GPUs
 | Proposal | Reader | Disposition |
 |---|---|---|
 | Progressive bin-subset admission | DeepSeek P1 | boundary: the early exit of C11, with the probe-bin order an open variant |
-| Deduplicated warp gather | DeepSeek P2, Beam P2 (texture) | boundary: open variants of the gather, about 3 percent of the projection's serial total |
-| Reachable-strip queues skipping untested members | DeepSeek P3 | refuted as F3 |
+| Deduplicated warp gather | DeepSeek P2, Beam P2 (texture) | deferred: step 6 of the note's test order, after C4 and C11, where the gather holds a fifth to a third of the projection |
+| Reachable-strip queues skipping untested members | DeepSeek P3 | not adopted, untested, as F3 |
 | Epilogue at the traffic floor | DeepSeek P4 | adopted as the floor sentence of C4 |
 | Interval or block enumeration in place of C1's row scan | DeepSeek P5, Beam P5 | boundary: the row scan is named as outside the sums; its cost is unmeasured |
 | Producer and consumer warps, CUDA graphs | Beam P1, P6 | boundary: inside C11's persistent kernel |
 | Column-major leave-one-out | Beam P3 | refuted: the epilogue of C4 already avoids the members x 1,001 matrix |
 | Host splitting over 12 threads | Beam P4 | boundary: in the fused record (1.8 days over 12 threads) |
+
+## Advisor, last, on head 579d27ed4
+
+The Advisor reversed no result and asked for: the draft checks (contracts, lint, spelling and types pass), the new test's imports (numpy and the scorer module, which the scorer's own test already collects), the note's stale adversarial-read sums (rewritten), a digest grep of the edited records on main (no pin), the source of 2.14 ns (the e2e rerun base JSON, now cited), the as-timed leave-one-out term (5.9e5 s, 3.60e6 s total, now stated beside the drop assumption), the gather dispositions against the projection rather than today's sum (now deferred to step 6 of the test order), DeepSeek F3 (now not adopted, untested), and the PR body's scope (slabs 1 to 5, lattice as built).

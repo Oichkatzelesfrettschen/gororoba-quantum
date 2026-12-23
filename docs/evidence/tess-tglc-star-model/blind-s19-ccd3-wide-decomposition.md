@@ -36,10 +36,10 @@ units from the slab 3 median box on the RTX 4090 Laptop GPU at 4d0127509.
 | Admission tests | 1.15e12 | 0.51 us | 5.9e5 | one sector 19 track per admitted point; the excess tests are 3.2 per admitted point |
 | Strip tracks, four strips | 2.76e11 | 1.75 us | 4.8e5 | two tracks per member (one strip per sector), at interpolation cost; 1.33 us is the bare geometry.cu sum and 0.42 us the state setup, chunking and base-index construction around it |
 | Gather kernel | 2.94e11 tested sector-members x 1,001 | 0.22 ns | 6.5e4 | the reads (0.39 ns a member in the e2e box, whose 810,000 members are 77 percent tested in both sectors against the census's 43 percent; 0.57 to 0.60 ns a member on the dense block, all tested in both) |
-| Leave-one-out and maxima | 2.05e11 x 1,001 | 2.14 ns | 4.4e5 | two running sums and one maximum per member per column; the timed step runs both sectors over every member of its chunk, and the count assumes members tested in neither sector drop before it (the e2e box holds none, so the drop is untimed) |
+| Leave-one-out and maxima | 2.05e11 x 1,001 | 2.14 ns | 4.4e5 | two running sums and one maximum per member per column; 2.14 ns is the [e2e rerun base](blind-s19-ccd3-wide-fused-e2e-rerun-base.json) unit (2.12 on the slab 3 median rerun). The timed step runs both sectors over every member of its chunk; the count assumes members tested in neither sector drop before it (the e2e box holds none, so the drop is untimed), and as timed over all 2.76e11 admitted members the term reads 5.9e5 s |
 
-Serial total 3.45e6 s (the fused record's 3.46e6 took the gather at the e2e box's sector mix), about 22 days on both
-GPUs; device terms 1.58e6 s, about 10 days. The terms independent of the
+Serial total 3.45e6 s with that drop (the fused record's 3.46e6 took the gather at the e2e box's sector mix), about 22
+days on both GPUs, and 3.60e6 s as timed; device terms 1.58e6 s, about 10 days. The terms independent of the
 column count (enumeration, admission, tracks: 2.94e6 s) carry 85 percent of the serial total, so a cut in realizations
 alone moves the wall by at most 15 percent.
 
@@ -233,7 +233,9 @@ Each factor is a prediction above; the product carries every one of their failur
 3. C10, single-precision geometry: one build flag and a guard, testable on the retained boxes.
 4. C2, interpolated geometry, then C3, reachable strips, and C9, tile-centered prefilters.
 5. C11, the persistent kernel, once its parts pass.
-6. C5 to C8: each changes the family or the statistic, so each needs its own record.
+6. The gather: after C4 and C11 it holds a fifth to a third of the projection (6.5e4 to 8.8e4 s of 2.0e5 to 3.4e5),
+   so the shared-tile, deduplicated and texture variants the readers proposed come next, each against the dense block.
+7. C5 to C8: each changes the family or the statistic, so each needs its own record.
 
 ## Prior work
 
@@ -264,10 +266,14 @@ leave-one-out null or admits members through an orbit lattice.
 ## Adversarial read
 
 An agy (Gemini Neon, low) read of this note and the member count found four defects, each fixed above: the 0.42 us
-track setup that C2 and C3 leave in place, the six cube bounds missing from C1's interval, a one-sector float32
+track setup that C2 and C3 leave in place, the cube bounds missing from C1's interval, a one-sector float32
 baseline in C4's traffic comparison (now two-sector float64, 32 bytes), and a projection that took the lower gather unit
 and the fused rate of the second GPU for granted. It proposed C9, C10 and C11 and the tile pass of C1; the float64
 rate it stated from memory was replaced by the measured 0.0235. A second read (OpenCode Go, Savant, free) on the
-fixed head found the C11 sum off (2.3e5 to 2.7e5 s, not 2.0e5 to 2.4e5), the float64 shared-memory size, and the thin
-admitted band behind the covering gap; it proposed the tensor variant of C2 and the bisection variant of C9. The reconciliation is in
+fixed head found the C11 sum off by its own units, the float64 shared-memory size, and the thin admitted band behind
+the covering gap; it proposed the tensor variant of C2 and the bisection variant of C9. Two further reads chosen by the
+owner (OpenCode Go beam-contributor, free, and deepseek-v4.1-flash) found the gather unit taken at the e2e box's sector
+mix (77 percent tested in both sectors against the census's 43), C2 and C3 unit predictions below the retained setup,
+an all-coarse plane counted once per sample in the member-count script, and four empty planes left out of the slab 5
+bound; the projection above carries those fixes. The reconciliation is in
 [the review record](../../archive/reviews/wide-member-count/reconciliation.md).
