@@ -20152,6 +20152,165 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "qi-emulator-provider-probe-expected-strings",
+      "statement": "On 2026-11-24 the QX emulator returns the declared string in 256 of 256 shots for its two completed circuits and fails the third. The Ry emulator returns it in 256 of 256 for the X baseline and in 217 of 256 for the gate-set circuit, whose ideal outcome is that one string.",
+      "domain": "hardware",
+      "evidence_class": "preregistered emulator control",
+      "status": "established",
+      "boundary": "One run of 256 shots per circuit. The failed QX circuit is not read. The cause of the Ry deviation is not identified.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/cases.json",
+          "sha256": "729522431f20e97cba8f61b106d05266ad1aa5f5c627e28118fab3550cf7a4a2"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/submission.json",
+          "sha256": "bf6ddcb389d62d343043cde062dde87154029be77f0ea1b76837bb3e73a97d3b"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/results.json",
+          "sha256": "4e630a077598e57c2e2148a247827c5eb8fa082618d8ce830f5bee8822d89845"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/cases.json",
+          "sha256": "b814f415c2d4c791fb7d8404cbd44b7b8da985ab9fc89df39cb1344209f368ac"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/submission.json",
+          "sha256": "358c639f4b8f1c3518d21d29330da100d43e8005b7f4acaee53f775d1425f6b5"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/results.json",
+          "sha256": "34f27e887ee9b93d6634eddb1c1214a4d4b2af723e20df1fa16d781774ddffc3"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-provider-probe-qx-2026-11-24t0710",
+        "qi-provider-probe-rydberg-2026-11-24t0710"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qi-tuna17-provider-probe-completes",
+      "statement": "Tuna-17 completes all three probe circuits at 08:46 UTC on 2026-11-24, with the declared full string in 164 (idle), 153 (gate cover) and 158 (X on q11) of 256 shots.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "256 shots per circuit, no registered error limit, preparation, gate and readout error confounded.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/cases.json",
+          "sha256": "78104c033f011fcfac8eee6020d15ded6322630955261fa7708bae620231433e"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/submission.json",
+          "sha256": "79e0d279b2aa4d81eeedb0941589a9859d30d0c655fa7772bf68a282cdaf2038"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/results.json",
+          "sha256": "192a5cd6675160c7ebc059ab554a819c8e6ccbecfcf80a441909bacf20c76b5e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-provider-probe-tuna-17-2026-11-24t0710"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qi-tuna17-replicated-q11-partial-replicate",
+      "statement": "The 06:30 and 07:00 UTC batches of 2026-11-24 fail with no space left on device, and so does witness-a at 08:50. The two completed circuits give p_b1 - p_b2 = 0.0007 (se 0.0055) with read-1 frequencies 0.516 and 0.517 where the ideal values are 0.5 and 1.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "No replicate is complete, so the preregistered residual and its test are not computed. The dark selector of region 2 does not read dark, so the near-zero term is no agreement with the model.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "bedd4775cea7be0a690e8df2ffa28f0ddda20f7845c92a1d72876daa6436c29e"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/cases.json",
+          "sha256": "a26ee6dadc5d8dc7a04c81798843df3f04fe045b5b841ebe8a528b6c7e9f245c"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/submission.json",
+          "sha256": "e93545fa4f48e2f39ec1dfac43181fafdbed45d3c7bd9ab3bf9d0812bb22dd47"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/results.json",
+          "sha256": "378ce18c8e150e65e79784f66027f5d4a23893eccac26119f38609ba5256426b"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00/cases.json",
+          "sha256": "a26ee6dadc5d8dc7a04c81798843df3f04fe045b5b841ebe8a528b6c7e9f245c"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00/submission.json",
+          "sha256": "85b837aec1707dfa39be69c702e654d002850e45174981970a02811b10195747"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00/results.json",
+          "sha256": "3368c77047fe1390acc257d3859cfbe2864b05a08b1920132fe3786e2df1507a"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00/cases.json",
+          "sha256": "a26ee6dadc5d8dc7a04c81798843df3f04fe045b5b841ebe8a528b6c7e9f245c"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00/submission.json",
+          "sha256": "2a00a57b1e2409f8704254801abc740535205b71f623bd0400e0e9e0e296aa66"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00/results.json",
+          "sha256": "6a0f17a1e443ea84657c97243a9829a99c136e384dc5e6a0c0365ef54d8269fe"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-replicated-q11-tuna-17-2026-11-24t0630-rep-00",
+        "qi-replicated-q11-tuna-17-2026-11-24t0700-rep-00",
+        "qi-replicated-q11-tuna-17-2026-11-24t0850-rep-00"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
