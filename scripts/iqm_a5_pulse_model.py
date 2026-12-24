@@ -136,9 +136,10 @@ class Device:
         return out
 
     def law(self, key: Key, x: Array, rule: str) -> Array:
-        """Outcome law of the measured bits under the errors x. Three entries past PARAMETERS give the share of |11>
-        that leaves the computational space at a CZ of each coupler; it returns without phase and reads as |11>."""
-        leakage = x[PARAMETERS:]
+        """Outcome law of the measured bits under the errors x. Entries past PARAMETERS plant errors that no fit
+        here holds: the share of |11> that leaks at a CZ of each coupler, after which the center reads 1 and the leaf
+        0, and a ZZ phase between the two leaves outside each CZ."""
+        leakage, crosstalk = x[PARAMETERS : PARAMETERS + 3], x[PARAMETERS + 3 :]
         rho = np.zeros((16, 16), dtype=complex)
         rho[0, 0] = 1
         clock, measured = [0.0] * 4, list[int]()
@@ -161,10 +162,16 @@ class Device:
             a, c = BIT[leaf], BIT[CENTER]
             phase = np.exp(1j * ((math.pi + x[4 + n]) * a * c + x[7 + n] * a + x[10 + n] * c))
             rho = rho * np.outer(phase, phase.conj())
+            if len(crosstalk):
+                near, far = (BIT[q] for q in LEAVES if q != leaf)
+                phase = np.exp(1j * crosstalk[0] * near * far)
+                rho = rho * np.outer(phase, phase.conj())
             if len(leakage):
-                share, both = min(0.5, abs(leakage[n])), a * c == 1
-                keep = np.where(both, math.sqrt(1 - share), 1.0)
-                rho = rho * np.outer(keep, keep) + share * rho * np.outer(both, both)
+                both = np.flatnonzero(a * c == 1)
+                keep = np.where(a * c == 1, math.sqrt(1 - leakage[n]), 1.0)
+                lost = leakage[n] * rho[np.ix_(both, both)]
+                rho = rho * np.outer(keep, keep)
+                rho[np.ix_(both - 2**leaf, both - 2**leaf)] += lost
             loss = min(0.5, self.cz[leaf] * math.exp(x[13]))
             rho = (1 - loss) * rho + loss * depolarized(depolarized(rho, leaf), CENTER)
         for q in measured:
@@ -176,6 +183,9 @@ class Device:
             pairs = law.reshape(-1, 2, 2**n)
             law = np.einsum("ij,ajb->aib", np.array([[1 - e01, e10], [e01, 1 - e10]]), pairs).reshape(-1)
         return law
+
+
+EXACT_READINGS = {"s808": 8.0, "s124": 4.0, "s412": 12.0, "s016": 16.0}
 
 
 def nullities(laws: dict[Key, Array]) -> dict[str, float]:

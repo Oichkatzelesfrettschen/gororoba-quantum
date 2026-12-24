@@ -9,13 +9,39 @@ Verdict: change first. The reader confirmed the frame construction, the error fo
 
 | Finding | Disposition |
 |---|---|
-| Leakage without any coherent error gives the verdict "coherent" | Accepted. The spread verdict is renamed "frame-dependent"; a fit with and without leakage and a held-out prediction decide the cause |
+| Leakage without any coherent error gives the verdict "coherent" | Accepted. The verdict names a class, "frame-dependent" or "shared", and no mechanism. A first repair, a fit with a leakage term, failed: its channel moved no population (second read, finding 6) |
 | On IBM two quarter turns of one phase merge into a half turn | Accepted: barrier inside the slot, no optimization, and a refusal unless the submitted instruction sequences agree |
-| "Not coherent" is wrong in 5.2 percent of coherent Kingston devices | Accepted: the spread is a second reading; the held-out prediction decides |
+| "Not coherent" is wrong in 5.2 percent of coherent Kingston devices | Accepted: rates restated for the new rule; "shared" under coherent errors is 0.05 on Garnet and 0.00 on a Kingston star |
 | The rule sees a displacement above 4 only | Fixed: both sides |
 | The quiet spread is not relaxation; drift lands in sigma | Fixed: the text names the source, and the copies of the compiled circuits estimate the drift |
 | 96 circuits buy one star, not three | Refuted: a Kingston circuit runs on all three stars at once, as the earlier case did; the table now says so |
 | The identity frame separates the pulse pattern from the frame | Accepted: four circuits, held out |
-| The plan code has no test | Fixed for the star circuits, the placements, the verdict and the fit |
+| The plan code has no test | Fixed for the verdict, the planted errors, the star circuits and the placements |
 | The price is an extrapolation | Stated as a limit, with the ceiling |
-| Probe the errors of the first star directly | Taken further: the frames themselves determine the errors, to about 0.005 rad in simulation |
+| Probe the errors of the first star directly | Not taken: no gate-error model fits the retained counts of any star, so fitted probe phases could not be carried to the reading |
+
+## Second read: Mistral 5 Flash through vibe, head 5330d976f
+
+Verdict: change first. That head fitted 15 gate errors to the frames and predicted the compiled circuit. The reader changed no tracked file.
+
+| Finding | Disposition |
+|---|---|
+| 1. A ZZ phase between leaves, outside the model, returns "explained" with a wrong cause | Confirmed. The fit and its verdict are removed; that error is now planted in the simulation of a rule that uses no model |
+| 2. A poor fit widens the agreement test | Confirmed; removed with the fit |
+| 3. The simulation plants errors of the model only | Confirmed; leakage that moves population and crosstalk are planted |
+| 4. The table lacks a cell for a quiet reading with a displaced prediction | Moot: there is no prediction |
+| 5. An error in the readout calibration enters the T2 factor | Moot for the verdict: a readout error of the selector alone cancels in r. Garnet jobs carry four prepared states for later models |
+| 6. The leakage channel is pure dephasing | Confirmed; replaced by one that moves population, with a test |
+| 7. One minimum from two starts; the stated errors contain the prior | Moot |
+| 8. "11 of 11" bounds a failure rate at 27 percent only | Accepted; the new rates come from 48 devices with 200 runs each |
+| 9. The herald could select by outcome | Refuted by its order: it is measured before the circuit. The remaining path is stated as a limit |
+| 10. The Grover table does not support "below 0.003" | Accepted; a null bounds the spread at about 0.013 |
+| 11. Frame s808 as well | Accepted, and found necessary: s808 itself reads five standard errors off its value in two of three runs |
+| 12. Is the displacement in the gates at all? | Left open by the plan: the verdict names a class |
+
+## Checks that decided the change (exploratory)
+
+- Copies of one circuit agree within 1.14 to 1.42 per degree of freedom in the three Garnet runs. The error is stable.
+- Eleven additions to the 15-parameter model (readout, readout crosstalk, leakage in two directions, spectator phases, axis tilt, detuning, idle ZZ, losses per gate and per coupler) leave 8 or more on
+  the first star. The largest models predict the other run worse.
+- Control, asked for by the Advisor: the same model on the second star, whose reading passed. It leaves 24, and 13 with free readout. The model is inadequate on every star, so its fit names no cause.

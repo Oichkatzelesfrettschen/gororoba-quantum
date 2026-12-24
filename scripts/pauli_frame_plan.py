@@ -1,15 +1,13 @@
 """Operating characteristics of the three Pauli-frame experiments (exploratory simulation).
 
-garnet and kingston: circuits of the A_5 complex kernel case in one design. Arm O sends s124 and the null operand s808
-as compiled, four copies; arm F sends s124 in random frames, one copy each. Reading: 8 + 8 (r(s124) - r(s808)), exact
-value 4, with the null of arm O for both arms. If coherent errors displace arm O, the compiled circuit is one more draw
-from the distribution over frames, so the displacement O - 4 is judged against sigma, the spread of the frame readings
-beyond shot noise and the drift read from the copies of arm O. With O displaced by three standard errors, the verdict is
-"frame-dependent" when three times the lower bound of sigma reaches the displacement and the mean over frames keeps less
-than half of it, and "shared" when the bound stays below and the mean keeps at least half, three standard errors from 4.
-A frame-dependent cause can be a coherent error or leakage; scripts/pauli_frame_fit.py separates them. "coherent" draws
-devices whose coherent errors displace arm O by 0.5 to 1.2; "other" adds a displacement of 0.75 to every circuit; "none"
-has small errors and no displacement.
+garnet and kingston: circuits of the A_5 complex kernel. Every operand is sent as compiled, in copies, and in random
+frames; its reading 8 + 8 r is compared with its own exact value, 4 for s124 and 8 for s808, without a subtraction. The
+verdict uses no model of the errors. An operand whose compiled reading O lies three standard errors off its value is
+"frame-dependent" when its frames scatter beyond shot noise and drift (level 0.005) and their mean F keeps less than
+half of the displacement, "shared" when F keeps at least half and lies three standard errors off, and otherwise
+"unresolved". Drift is read from the copies. The planted causes: coherent errors, leakage that moves population, a ZZ
+phase between spectator leaves, a displacement of 0.75 common to all circuits, and small errors alone.
+retained: the readings before subtraction and the agreement of the copies in the three runs on Garnet.
 grover: one-iteration Grover circuits in random frames, two copies each in two blocks, on the same Kingston placements;
 the covariance of the two copies over frames against its permutation distribution within a block.
 
@@ -39,16 +37,21 @@ import grover4_depth as grover  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 FIRST_STAR = "a5-complex-kernel-garnet"
+RETAINED = {
+    "first star, 2026-11-28": "2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel",
+    "first star, 2026-11-30": "2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel",
+    "second star, 2026-12-24": "2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel",
+}
 KINGSTON = ROOT / "results/live/2026-12-23T182812.294608Z/record.json"
-COPIES = 4  # of the eight compiled circuits of arm O
-FRAMES = 16
-# frames of arm F and shots per circuit: 4 frames take 16 circuits, and arm O takes 32
-PLANS = {"garnet": ((16, 5000), (16, 10000), (16, 15000)), "kingston": ((16, 4096),)}
-KEPT = {"garnet": 0.72, "kingston": 1.0}
-SIZES = {"coherent": (0.04, 0.06, 0.08), "other": (0.02,), "none": (0.02,)}
-DEVICES, TRIALS, GROVER_FRAMES, GROVER_SHOTS = 48, 200, 8, 4096
+EXACT = {"s124": 4.0, "s808": 8.0}
+# jobs: each holds two copies of the eight compiled circuits, one identity frame and nine random frames of them
+JOBS = {"garnet": (2, 4, 8), "kingston": (1,)}
+SHOTS, KEPT = {"garnet": 5000, "kingston": 4000}, {"garnet": 0.72, "kingston": 1.0}
+COPIES, FRAMES = 2, 9
+DRIFT = 0.0045  # spread of a selector probability between copies of one circuit in the first retained run
+CAUSES = ("coherent", "leakage", "crosstalk", "shared", "small")
+DEVICES, TRIALS, GROVER_FRAMES, GROVER_SHOTS = 48, 200, 8, 4000
 DISPLACED = 3.0  # standard errors of a displaced reading
-OUTLIER = 3.0  # frame spreads at which the compiled circuit stops being one more draw
 
 
 def kingston_device(placement: int) -> model.Device:
@@ -73,32 +76,39 @@ def device_of(machine: str, index: int) -> model.Device:
 
 def errors(size: float, seed: int, loss: float) -> model.Array:
     draws = np.random.default_rng([seed, 7])
-    x = np.zeros(model.PARAMETERS)
+    x = np.zeros(model.PARAMETERS + 4)
     x[:4], x[4:13], x[13] = 0.3 * size * draws.normal(size=4), size * draws.normal(size=9), math.log(loss)
     return x
 
 
-def selector_zero(device: model.Device, key: model.Key, circuit: frames.Instructions, x: model.Array) -> float:
-    device.circuits[key] = circuit
-    law = device.law(key, x, "compiler")
-    return float(law[: len(law) // 2].sum())
+def planted(cause: str, seed: int, loss: float) -> model.Array:
+    x = errors(0.05 if cause == "coherent" else 0.01, seed, loss)
+    if cause == "leakage":
+        x[model.PARAMETERS : model.PARAMETERS + 3] = 0.05
+    if cause == "crosstalk":
+        x[model.PARAMETERS + 3] = 0.06
+    return x
 
 
-def kernel_device(item: tuple[str, float, int]) -> dict[str, Any]:
-    """Selector-zero probabilities on one simulated device: the eight compiled circuits, then s124 in every frame."""
-    machine, size, seed = item
+def kernel_device(item: tuple[str, str, int]) -> dict[str, Any]:
+    """Selector-zero probabilities on one simulated device: the eight compiled circuits, then the random frames."""
+    machine, cause, seed = item
     device = device_of(machine, seed)
-    keys = sorted(k for k in device.circuits if k[0] in ("s124", "s808"))
+    keys = sorted(k for k in device.circuits if k[0] in EXACT)
     source = {k: device.circuits[k] for k in keys}
-    x, draws = errors(size, seed, 2.5 if machine == "garnet" else 1.5), np.random.default_rng([seed, 11])
-    compiled = np.array([selector_zero(device, k, source[k], x) for k in keys])
-    framed = np.array(
-        [
-            [selector_zero(device, k, frames.frame(source[k], device.patch, draws), x) for k in keys[:4]]
-            for _ in range(FRAMES)
-        ]
-    )
-    return {"O": compiled, "F": framed, "original": float(8 + 8 * (ratio(compiled[:4]) - ratio(compiled[4:])))}
+    x, draws = planted(cause, seed, 2.5 if machine == "garnet" else 1.5), np.random.default_rng([seed, 11])
+
+    def row(circuits: dict[model.Key, frames.Instructions]) -> list[float]:
+        out = []
+        for key in keys:
+            device.circuits[key] = circuits[key]
+            law = device.law(key, x, "compiler")
+            out.append(float(law[: len(law) // 2].sum()))
+        return out
+
+    count = FRAMES * max(JOBS[machine])
+    framed = [row({k: frames.frame(source[k], device.patch, draws) for k in keys}) for _ in range(count)]
+    return {"O": np.array(row(source)), "F": np.array(framed)}
 
 
 def ratio(p: model.Array) -> model.Array:
@@ -107,48 +117,90 @@ def ratio(p: model.Array) -> model.Array:
     return np.asarray((c - a) / (c + a))
 
 
-def ratio_variance(p: model.Array, kept: int, excess: model.Array | float = 0.0) -> model.Array:
+def ratio_variance(p: model.Array, kept: float, excess: model.Array | float = 0.0) -> model.Array:
     c, a = p[..., 1] - p[..., 0], p[..., 3] - p[..., 2]
     shot = p * (1 - p) / kept + excess
     return np.asarray(4 * (a**2 * shot[..., :2].sum(-1) + c**2 * shot[..., 2:].sum(-1)) / (c + a) ** 4)
 
 
-def kernel_trials(item: tuple[dict[str, Any], int, int, float, float, int]) -> dict[str, float]:
-    device, count, shots, share, shift, seed = item
-    draws, kept = np.random.default_rng([seed, 13]), round(shots * share)
+def verdict(copies: model.Array, framed: model.Array, kept: float, exact: float) -> dict[str, model.Array]:
+    """The rule on one operand: selector-zero frequencies (run, copy or frame, circuit) with kept shots a circuit."""
+    number, count, pooled = copies.shape[1], framed.shape[1], copies.mean(1)
+    excess = (copies.var(1, ddof=1) - pooled * (1 - pooled) / kept).mean(1).clip(min=0)[:, None]
+    o = 8 + 8 * ratio(pooled) - exact
+    se_o = 8 * np.sqrt(ratio_variance(pooled, number * kept, excess / number))
+    single = 8 + 8 * ratio(framed) - exact
+    f, scatter = single.mean(1), single.var(1, ddof=1)
+    noise = 64 * ratio_variance(framed, kept, excess[:, None]).mean(1)
+    se_f = np.sqrt(np.maximum(scatter, noise) / count)
+    kept_part, size = np.sign(o) * f, np.abs(o)
+    displaced = size >= DISPLACED * se_o
+    spread = scatter * (count - 1) / noise > chi2.ppf(0.995, count - 1)
+    dependent = displaced & spread & (kept_part < size / 2)
+    shared = displaced & (kept_part >= size / 2) & (kept_part >= DISPLACED * se_f)
+    return {
+        "compiled": o,
+        "compiled_se": se_o,
+        "frames": f,
+        "frames_se": se_f,
+        "sigma": np.sqrt(np.maximum(0, scatter - noise)),
+        "spread": spread,
+        "displaced": displaced,
+        "frame_dependent": dependent,
+        "shared": shared,
+        "unresolved": displaced & ~dependent & ~shared,
+    }
+
+
+def kernel_trials(item: tuple[dict[str, Any], str, int, float, int]) -> dict[str, dict[str, float]]:
+    device, machine, jobs, shift, seed = item
+    draws, kept = np.random.default_rng([seed, 13]), round(SHOTS[machine] * KEPT[machine])
 
     def sample(table: model.Array) -> model.Array:
-        drift = 0.005 * draws.normal(size=(TRIALS, len(table), 1))
-        return np.asarray(draws.binomial(kept, np.clip(table + drift, 0, 1), size=(TRIALS, *table.shape)) / kept)
+        level = np.clip(table + DRIFT * draws.normal(size=(TRIALS, *table.shape)), 0, 1)
+        return np.asarray(draws.binomial(kept, level) / kept)
 
-    copies = sample(np.repeat(device["O"][None], COPIES, 0))
-    pooled = copies.mean(1)
-    excess = (copies.var(1, ddof=1) - pooled * (1 - pooled) / kept).mean(1).clip(min=0)[:, None]
-    framed = sample(device["F"][:count])
-    null, null_var = ratio(pooled[:, 4:]), 64 * ratio_variance(pooled[:, 4:], COPIES * kept, excess / COPIES)
-    o = 8 + 8 * (ratio(pooled[:, :4]) - null) + shift
-    se_o = np.sqrt(64 * ratio_variance(pooled[:, :4], COPIES * kept, excess / COPIES) + null_var)
-    single = 8 + 8 * (ratio(framed) - null[:, None]) + shift
-    f, scatter = single.mean(1), single.var(1, ddof=1)
-    shot = 64 * ratio_variance(framed, kept, excess[:, None]).mean(1)
-    se_f = np.sqrt(scatter / count + null_var)
-    low = np.sqrt(np.maximum(0, scatter * (count - 1) / chi2.ppf(0.975, count - 1) - shot))
-    side, size = np.sign(o - 4), np.abs(o - 4)
-    kept_by_frames = side * (f - 4)
-    displaced = size >= DISPLACED * se_o
-    enough = OUTLIER * low >= size
-    back, stays = kept_by_frames < size / 2, (kept_by_frames >= size / 2) & (kept_by_frames >= DISPLACED * se_f)
-    return {
-        "o": float(np.median(o)),
-        "se_o": float(np.median(se_o)),
-        "f": float(np.median(f)),
-        "se_f": float(np.median(se_f)),
-        "sigma": float(np.median(np.sqrt(np.maximum(0, scatter - shot)))),
-        "se_frame": float(np.median(np.sqrt(shot))),
-        "not_displaced": float((~displaced).mean()),
-        "frame_dependent": float((displaced & enough & back).mean()),
-        "shared": float((displaced & ~enough & stays).mean()),
-    }
+    copies, framed = sample(np.repeat(device["O"][None], COPIES * jobs, 0)), sample(device["F"][: FRAMES * jobs])
+    out = {}
+    for n, (operand, exact) in enumerate(EXACT.items()):
+        cut = slice(4 * n, 4 * n + 4)
+        found = verdict(copies[..., cut], framed[..., cut], kept, exact - shift)
+        out[operand] = {k: float(np.mean(v**2 if k in ("compiled", "frames") else v)) for k, v in found.items()}
+    return out
+
+
+def retained() -> dict[str, Any]:
+    """Each operand of each run on Garnet before any subtraction, and the chi-square of its copies."""
+    out: dict[str, Any] = {}
+    for name, run in RETAINED.items():
+        record = model.iqm_records.read_run(ROOT / "results/iqm/runs" / run)
+        tables: dict[tuple[str, ...], list[model.Array]] = {}
+        for entry, circuit in zip(record.row["circuits"], record.completed_measurements(), strict=True):
+            operand, *rest = Path(entry["file"]).stem.split("-")
+            if operand in model.EXACT_READINGS:
+                bits = np.array(circuit["m"])
+                counts = np.bincount(bits @ (1 << np.arange(bits.shape[1])), minlength=2 ** bits.shape[1])
+                tables.setdefault((operand, *rest[:-1]), []).append(counts)
+        total, freedom = 0.0, 0
+        for copies in tables.values():
+            table = np.array(copies, dtype=float)
+            table = np.column_stack([table[:, table.sum(0) >= 20], table[:, table.sum(0) < 20].sum(1)])
+            table = table[:, table.sum(0) > 0]
+            expected = np.outer(table.sum(1), table.sum(0)) / table.sum()
+            total += float(((table - expected) ** 2 / expected).sum())
+            freedom += (table.shape[0] - 1) * (table.shape[1] - 1)
+        readings = {}
+        for operand, exact in model.EXACT_READINGS.items():
+            keys = [(operand, kind, sign) for kind in ("cplx", "real") for sign in ("minus", "plus")]
+            pooled = [np.sum(tables[k], axis=0) for k in keys]
+            kept = np.array([c.sum() for c in pooled])
+            p = np.array([c[: len(c) // 2].sum() for c in pooled]) / kept
+            shot = p * (1 - p) / kept
+            c, a = p[1] - p[0], p[3] - p[2]
+            error = 16 * math.sqrt(a**2 * (shot[0] + shot[1]) + c**2 * (shot[2] + shot[3])) / (c + a) ** 2
+            readings[operand] = {"exact": exact, "reading": round(float(8 + 8 * ratio(p)), 2), "se": round(error, 2)}
+        out[name] = readings | {"copies": {"chi_square": round(total), "freedom": freedom}}
+    return out
 
 
 def star_circuit(mark: str) -> frames.Instructions:
@@ -221,19 +273,22 @@ def summary(rows: list[dict[str, float]]) -> dict[str, float]:
     return {k: round(float(np.mean([r[k] for r in rows])), 4) for k in rows[0]}
 
 
+def kernel_summary(rows: list[dict[str, float]]) -> dict[str, float]:
+    """Means over devices; the errors of the compiled circuits and of the frame mean are root mean squares."""
+    out = summary(rows)
+    return out | {k: round(math.sqrt(out[k]), 3) for k in ("compiled", "frames")}
+
+
 def plan() -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for machine, options in PLANS.items():
-        out[machine] = {}
-        for case, sizes in SIZES.items():
-            found = ordered_map(kernel_device, [(machine, s, n) for s in sizes for n in range(DEVICES)], min_items=1)
-            if case == "coherent":
-                found = [d for d in found if 0.5 <= d["original"] - 4 <= 1.2]
-            shift = 0.75 if case == "other" else 0.0
-            out[machine][case] = {"devices": len(found)}
-            for count, shots in options:
-                items = [(d, count, shots, KEPT[machine], shift, n) for n, d in enumerate(found)]
-                out[machine][case][f"{count} frames, {shots} shots"] = summary(ordered_map(kernel_trials, items))
+    out: dict[str, Any] = {"retained": retained()}
+    for machine, options in JOBS.items():
+        out[machine] = {f"{jobs} jobs": {} for jobs in options}
+        for cause in CAUSES:
+            found = ordered_map(kernel_device, [(machine, cause, n) for n in range(DEVICES)], min_items=1)
+            for jobs in options:
+                shift = 0.75 if cause == "shared" else 0.0
+                rows = ordered_map(kernel_trials, [(d, machine, jobs, shift, n) for n, d in enumerate(found)])
+                out[machine][f"{jobs} jobs"][cause] = {o: kernel_summary([r[o] for r in rows]) for o in EXACT}
     out["grover"] = {}
     for size in (0.0, 0.005, 0.01, 0.02, 0.04):
         table = np.array(ordered_map(grover_device, [(size, n) for n in range(24)], min_items=1))
