@@ -5,13 +5,12 @@ merge of origin/main, so its own diff is read as `git diff $(git merge-base orig
 
 ## Tier
 
-T3, printed by the workspace tier script with the three sibling checkouts given to `--pins`. Its T3 reasons:
-
-- 366 changed lines, where T3 starts at 301.
-- `ci/gates.json`, `ci/reproduction_seeds.json` and `gororoba_quantum/live_run.py`: a path of proofs, gates,
-  credentials, hosts, providers or agent config.
-- `gororoba_quantum/factoring/__init__.py`, `factoring/hybrid_shor.py` and the pre-move `hybrid_shor.py`: the diff
-  changes lines the script reads as touching a secret, which is the credential-free and seed-source wording of the CLI.
+T3, printed by the workspace tier script on 16ec98473 with the gororoba-infrastructure, gororoba-math and
+gororoba-open checkouts given to `--pins`. Its T3 reasons: 1,537 changed lines, where T3 starts at 301; the gate and
+provider paths `ci/gates.json`, `ci/pr_checks.sh`, `ci/reproduction_seeds.json`, `ci/seed_provenance.py` and
+`gororoba_quantum/live_run.py`; and lines the script reads as touching a secret (the credential-free and seed-source
+wording of `hybrid_shor`), a process launch (the git calls of the seed ratchet and the subprocess oracles of the tests)
+or deletion (the temporary-file cleanup of the source-closure auditor).
 
 The earlier run without `--pins` also raised a pinned-bytes condition on five files. That condition is resolved by
 evidence, over all 32 pre-change paths of the diff rather than the five: each path's pre-change sha256 was computed
