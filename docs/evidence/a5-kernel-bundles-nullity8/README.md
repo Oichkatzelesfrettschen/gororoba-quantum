@@ -428,19 +428,36 @@ unipotent radical `U`. The map `H/L_C -> H/S^0` has contractible fiber `U`, and 
 retracts the reductive homogeneous space `H/L_C` onto `K/L`. The finite component calculation above is then applied
 explicitly; on `W8` it gives the mapping torus rather than a connected homogeneous quotient. The vector fibers and
 the removed radial factor are contractible, so each unit section has the homotopy type in the table. The
-nonreductive covariant-fibering reference is G. D. Mostow, “Covariant Fiberings of Klein Spaces II,” *American
+nonreductive covariant-fibering reference is G. D. Mostow, “Covariant Fiberings of Klein Spaces, II,” *American
 Journal of Mathematics* 84 (1962), 466–474; this sequel replaces the former citation to the 1955 first paper alone.
 
-The 1962 sequel is neither held nor read. The statement read is Theorem 3.1 of the first paper, G. D. Mostow, “On
-Covariant Fiberings of Klein Spaces,” *American Journal of Mathematics* 77 (1955), 247–278, p. 260
+The statement read is Theorem A of the 1962 paper, p. 473
+([note](../../notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md)). Let `G` be a Lie group and `G'` a
+closed subgroup, each with finitely many connected components, `K'` a maximal compact subgroup of `G'`, and `K` a
+maximal compact subgroup of `G` that contains `K'`. Then `G'=K'E'` and `G=KFE'` are topological direct products with
+closed Euclidean subspaces `F` and `E'`, and `F` is invariant under conjugation by `K'`. Page 474 deduces
+`G/G'=K x_(K') F`, a bundle over `K/K'` with Euclidean fiber. The theorem assumes neither connectedness, nor
+reductivity, nor self-adjointness of `G'` modulo the radical.
+
+**Inferred:** This record needs the theorem for a stabilizer `S` with a nontrivial unipotent radical, and Theorem A as
+printed covers it on E8-bar, `Iso`, and `X_+-`. `S` is an algebraic subgroup of the connected group `H`, so it is
+closed with finitely many components, and `H/S` is homotopy equivalent to `K/K'`. The theorem also admits the
+disconnected stabilizer on `W8`, but it takes `K'`, with its components, as input. On `W8` the finite-component step
+above supplies the component group `Z/2` and the mapping torus, so the `W8` core still rests on that step.
+
+The input `K'` is the compact stabilizer `K cap S` at a point where it is a maximal compact subgroup of the full `S`.
+The dimension comparison below, called Mostow-adapted, establishes this for the identity components. That `K cap S`
+meets every component of `S` is a further condition, and the producer has no separate check of it.
+
+For a connected subgroup the first paper suffices: G. D. Mostow, “On Covariant Fiberings of Klein Spaces,” *American
+Journal of Mathematics* 77 (1955), 247–278, Theorem 3.1, p. 260
 ([note](../../notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md)). For a connected Lie group `G`, a closed
 connected subgroup `C`, and a maximal compact subgroup `M` of `G` that contains a maximal compact subgroup of `C`,
 `G/C` has a strong deformation retraction onto a subset homeomorphic to `M/(M cap C)`. The theorem has no
-reductivity hypothesis. **Inferred:** `H` is connected, so the theorem applies to `H/S^0` directly, unipotent radical
-included, at every point where `K` contains a maximal compact subgroup of `S^0`; that condition is the one called
-Mostow-adapted below. It covers E8-bar, `Iso`, and `X_+-`, whose stabilizers are connected. The `W8` stabilizer has
-two components, and the theorem states nothing on a quotient by a finite component group, so the `W8` core rests on
-the separate finite-component step above.
+reductivity hypothesis. **Inferred:** it applies to `H/S^0` directly, unipotent radical included, at every point where
+`K` contains a maximal compact subgroup of `S^0`. On E8-bar, `Iso`, and `X_+-`, whose compact stabilizers are
+connected, that is the orbit `H/S` itself when the component condition above holds. The theorem states nothing on a
+quotient by a finite component group.
 
 The recorded `X_+` and `X_-` representatives are not Mostow-adapted: their intersection with the fixed compact form
 is only `SU(2)`, of dimension three. The explicit points `(m+e_3,0,-i m+i e_3)` and
