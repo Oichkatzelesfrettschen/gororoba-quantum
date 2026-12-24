@@ -1083,6 +1083,12 @@
       "doi": "10.2307/2372983",
       "venue": "American Journal of Mathematics 84(3), 466-474 (1962)",
       "receipt_url": "https://api.crossref.org/works/10.2307/2372983"
+    },
+    "docs/notes/papers/mimura-toda-1991-topology-of-lie-groups.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1090/mmono/091",
+      "venue": "Topology of Lie Groups, I and II, Translations of Mathematical Monographs 91 (American Mathematical Society, 1991)",
+      "receipt_url": "https://api.crossref.org/works/10.1090/mmono/091"
     }
   },
   "web_sources": [
@@ -4665,6 +4671,15 @@
       "bytes": 1476,
       "retrieved_at_utc": "2026-12-24T17:43:52+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, journal, volume 84, issue 3, first page 466 and the issue date July 1962; the record carries no last page and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mimura-toda-1991-topology-of-lie-groups.md",
+      "url": "https://api.crossref.org/works/10.1090/mmono/091",
+      "sha256": "5aaef45c1b192dfd9cc4d072c35d0e797e4b1fcde78d50266201f0ee8b890602",
+      "bytes": 2801,
+      "retrieved_at_utc": "2026-12-24T17:43:55+00:00",
+      "reading_scope": "Crossref DOI metadata: title, both authors, series Translations of Mathematical Monographs, publisher American Mathematical Society, three ISBNs and the publication date August 18, 2000; the record carries no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17628,6 +17643,34 @@
         "evidence_locator": "Original PDF page 5, the copyright page with the line (c) 1961 by the American Mathematical Society and the statement that all rights are reserved except those granted to the United States Government",
         "reading_scope": "Copyright notice on the copyright page of the PDF; the note carries the content reading scope.",
         "evidence_summary": "American Mathematical Society copyright page of 1961 with an all-rights-reserved statement; no redistribution grant in the PDF; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1090/mmono/091",
+      "note": "docs/notes/papers/mimura-toda-1991-topology-of-lie-groups.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "a7ece9296a42d23428f3f259b22f7688c36aa134a31b5c2abc2657ac97e28754",
+      "bytes": 16266873,
+      "pages": 457,
+      "audited_at_utc": "2026-12-24T19:34:54+00:00",
+      "excluded_published_path": "docs/pdf/mimura-toda-1991-topology-of-lie-groups.pdf",
+      "local_cache_path": "docs/local_source_cache/mimura-toda-1991-topology-of-lie-groups.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 3, the copyright page with the lines \"Copyright (c) 1991 by the American Mathematical Society. All rights reserved.\" and \"The American Mathematical Society retains all rights except those granted to the United States Government.\"",
+      "rights_reason": "The PDF page 3 carries the line (c) 1991 by the American Mathematical Society with all rights reserved, and the PDF holds no redistribution grant; the Crossref record lists no license. The held file is a DjVu scan converted to PDF, and the digest names the converted file. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "a7ece9296a42d23428f3f259b22f7688c36aa134a31b5c2abc2657ac97e28754",
+        "verified_at_utc": "2026-12-24T19:34:54+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1090/mmono/091",
+        "evidence_sha256": "a7ece9296a42d23428f3f259b22f7688c36aa134a31b5c2abc2657ac97e28754",
+        "evidence_locator": "Original PDF page 3, the copyright page with the lines \"Copyright (c) 1991 by the American Mathematical Society. All rights reserved.\" and \"The American Mathematical Society retains all rights except those granted to the United States Government.\"",
+        "reading_scope": "Copyright notice on the copyright page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "American Mathematical Society copyright page of 1991 with an all-rights-reserved statement; no redistribution grant in the PDF; the Crossref record names no license."
       }
     }
   ],

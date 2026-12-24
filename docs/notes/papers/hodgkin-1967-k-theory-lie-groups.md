@@ -45,7 +45,7 @@ The printed page number equals the PDF page index.
 
 - [I] Row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) and the [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md) take `K^0(G_2) = K^1(G_2) = Z^2` for the core of the `Iso` orbit. The compact group `G_2` is connected, simply connected, simple and of rank 2, so Theorem A (v), or Corollary 2.2 on p. 13, gives the exterior algebra on two classes of degree 1: the even part has basis `1`, `beta(rho_1) beta(rho_2)` and the odd part `beta(rho_1)`, `beta(rho_2)`.
 - [I] `K^0(G_2) = K^1(G_2) = Z^2` is thus an application of Theorem A and no printed statement of the paper. That `G_2` is simply connected and of rank 2 is standard, and list (1) on p. 20 names it among simply connected groups; [Borel 1954](borel-1954-homologie-groupes-de-lie-compacts.md) states the rank (p. 327).
-- [I] [Hodgkin 1975](hodgkin-1975-equivariant-kunneth-theorem.md), statement (11.1), p. 85, restates the theorem for generators of `R(G)`.
+- [I] [Hodgkin 1975](hodgkin-1975-equivariant-kunneth-theorem.md), statement (11.1), p. 85, restates the theorem for generators of `R(G)`. [Mimura and Toda 1991](mimura-toda-1991-topology-of-lie-groups.md), Postscript, Theorem 21 (p. 442), restates the semi-simple simply connected case.
 - [I] The ranks 2 and 2 agree with the sums of the even and of the odd Betti numbers of `G_2`, from `H^0`, `H^14` and from `H^3`, `H^11`.
 
 ## Relevance
