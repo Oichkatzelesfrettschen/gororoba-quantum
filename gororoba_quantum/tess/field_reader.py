@@ -10,6 +10,7 @@ from scipy.ndimage import binary_dilation
 import parallel
 
 from .paired import on_science_pixels, tile_corner
+from .primitives import BLEED_DILATION_ROWS, SATURATION_LIMIT_E_S
 
 
 def require(condition, reason):
@@ -20,7 +21,7 @@ def require(condition, reason):
 def reduce_bin(item):
     """Average a single three-hour bin and retain every saturated pixel."""
     times, images = item
-    return times.mean(), images.mean(0), (images >= 80000).any(0)
+    return times.mean(), images.mean(0), (images >= SATURATION_LIMIT_E_S).any(0)
 
 
 def tile_member(archive, n, cam, ccd):
@@ -111,6 +112,6 @@ def read_field(archives, n, cam, ccd, *, size=140, row_offset=None, crop_origin=
         g = (edges == i) & ok
         items.append((t[g], cube[g]))
     times, images, masks = zip(*parallel.ordered_map(reduce_bin, items), strict=True)
-    mask = binary_dilation(np.array(masks), structure=np.ones((1, 15, 1)))
+    mask = binary_dilation(np.array(masks), structure=np.ones((1, BLEED_DILATION_ROWS, 1)))
     require(np.isfinite(images).all() and not np.all(np.asarray(images) == 0, axis=0).any(), "invalid detector support")
     return dict(time=np.asarray(times), flux=np.asarray(images), mask=mask), w

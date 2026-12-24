@@ -9088,6 +9088,25 @@
       "requires": [
         "singular"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/solar_system_quantum_bounds.py --check docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json",
+      "name": "core-solar-system-quantum-bounds",
+      "seconds": 190,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -O -B -W error scripts/solar_system_quantum_bounds.py --self-test",
+      "name": "core-solar-system-quantum-bounds-self-test",
+      "seconds": 190,
+      "workers": 1
     }
   ],
   "excluded": [

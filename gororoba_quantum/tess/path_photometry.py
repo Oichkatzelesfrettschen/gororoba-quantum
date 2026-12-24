@@ -4,27 +4,27 @@ import warnings
 from functools import partial
 
 import numpy as np
-from scipy.ndimage import map_coordinates
 
 import parallel
+
+from .primitives import (
+    APERTURE_HALF,
+    MAD_TO_SIGMA,
+    MIN_APERTURE_PIXELS,
+    sample_epsf_patch,
+    temporal_exclusion_slice,
+    temporal_window,
+)
 
 
 def matched_patch(a, t, index, path, i, j, *, allow_partial=False):
     """Subtract a local median with the same exclusion tube on every trial path."""
-    dtimes = t - t[index]
-    use = (abs(dtimes) >= 1.5) & (abs(dtimes) <= 3)
-    left = dtimes[use] < 0
+    _, left = temporal_window(t, index)
     if not left.any() or left.all():
         return None
-    yy, xx = np.indices((11, 11))
-    positions = path[use]
-    around = a[use, j - 5 : j + 6, i - 5 : i + 6]
-    around[(xx + i - 5 - positions[:, 0, None, None]) ** 2 + (yy + j - 5 - positions[:, 1, None, None]) ** 2 <= 9] = (
-        np.nan
-    )
-    data = a[index, j - 5 : j + 6, i - 5 : i + 6]
+    data, around, left = temporal_exclusion_slice(a, t, index, path, i, j)
     valid = np.isfinite(data) & np.isfinite(around[left]).any(0) & np.isfinite(around[~left]).any(0)
-    if not valid.all() and (not allow_partial or valid.sum() < 60):
+    if not valid.all() and (not allow_partial or valid.sum() < MIN_APERTURE_PIXELS):
         return None
     patch = np.full(data.shape, np.nan)
     patch[valid] = data[valid] - np.nanmedian(around[:, valid], axis=0)
@@ -40,7 +40,7 @@ def patch_amplitude(kernel, patch):
     valid = np.isfinite(patch)
     if valid.all():
         return np.sum(full * patch) / energy
-    if valid.sum() < 60:
+    if valid.sum() < MIN_APERTURE_PIXELS:
         return np.nan
     k = kernel[valid]
     centered = k - k.mean()
@@ -57,17 +57,18 @@ def _measure(off, *, curve, normal, t, data, grid, matched, allow_partial=False)
     pathxy = curve + off * normal
     for index, (u, v) in enumerate(pathxy):
         i, j = round(u), round(v)
-        if not (5 <= i < data.shape[2] - 5 and 5 <= j < data.shape[1] - 5):
+        if not (
+            APERTURE_HALF <= i < data.shape[2] - APERTURE_HALF and APERTURE_HALF <= j < data.shape[1] - APERTURE_HALF
+        ):
             continue
         patch = (
             matched_patch(a, t, index, pathxy, i, j, allow_partial=allow_partial)
             if matched
-            else clean[index, j - 5 : j + 6, i - 5 : i + 6]
+            else clean[index, j - APERTURE_HALF : j + APERTURE_HALF + 1, i - APERTURE_HALF : i + APERTURE_HALF + 1]
         )
         if patch is None or (not allow_partial and not np.isfinite(patch).all()):
             continue
-        yy, xx = np.indices((11, 11))
-        kernel = map_coordinates(grid, [11 + 2 * (yy + j - 5 - v), 11 + 2 * (xx + i - 5 - u)], order=1)
+        kernel = sample_epsf_patch(grid, u, v, i, j)
         values[index] = patch_amplitude(kernel, patch)
     return values
 
@@ -141,7 +142,7 @@ def contrasts(rows):
         if not (len(controls) >= 40 and np.isfinite(amps[0])):
             raise ValueError("insufficient support or degenerate controls")
         center = np.median(controls)
-        sigma = 1.4826 * np.median(abs(controls - center))
+        sigma = MAD_TO_SIGMA * np.median(abs(controls - center))
         if not (sigma > 0):
             raise ValueError("insufficient support or degenerate controls")
         yield estimator, amps, counts, len(controls), center, sigma

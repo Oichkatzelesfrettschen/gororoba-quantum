@@ -2,6 +2,9 @@
 
 import numpy as np
 
+from .primitives import MAD_TO_SIGMA
+from .primitives import on_science_pixels as on_science_pixels
+
 
 def paired_contrast(values):
     """Return support, target-minus-offset means and a robust descriptive score."""
@@ -15,18 +18,13 @@ def paired_contrast(values):
     score = None
     if keep.sum() >= 40:
         center = np.median(means[keep])
-        spread = 1.4826 * np.median(abs(means[keep] - center))
+        spread = MAD_TO_SIGMA * np.median(abs(means[keep] - center))
         if not np.isfinite(spread) or spread <= 0:
             raise ValueError("degenerate offset distribution")
         score = float(center / spread)
         if not np.isfinite(score):
             raise ValueError("nonfinite contrast")
     return counts, means, score
-
-
-def on_science_pixels(left: int, bottom: int, size: int) -> bool:
-    """Check the entire square in one-based TESS raw detector coordinates."""
-    return size > 0 and 45 <= left and left + size - 1 <= 2092 and 1 <= bottom and bottom + size - 1 <= 2048
 
 
 def tile_corner(header):

@@ -19,14 +19,16 @@ from astropy.wcs import WCS, FITSFixedWarning
 from scipy.ndimage import binary_dilation
 
 from .field_reader import bin_edges, require
+from .primitives import (
+    BLEED_DILATION_HALF_ROWS,
+    SATURATION_LIMIT_E_S,
+    SCIENCE_COLUMNS,
+    SCIENCE_ROWS,
+)
 
-# One-based raw detector columns and rows of the science pixels of a TESS full-frame image.
-SCIENCE_COLUMNS = (45, 2092)
-SCIENCE_ROWS = (1, 2048)
-# field_reader.reduce_bin marks a pixel saturated at this flux and dilates the mask 7 rows each way (bleed trails run
-# along columns).
-SATURATION = 80000.0
-BLEED_HALF = 7
+# Retained module-level aliases for callers importing detector and saturation constants from ffi_field.
+SATURATION = SATURATION_LIMIT_E_S
+BLEED_HALF = BLEED_DILATION_HALF_ROWS
 
 
 def frame_wcs(header: fits.Header) -> WCS:

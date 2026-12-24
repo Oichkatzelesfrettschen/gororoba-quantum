@@ -1,6 +1,5 @@
 """ED138 Gaia registration, exposure-level empirical templates, and pre-binning injection."""
 
-import hashlib
 from dataclasses import dataclass
 
 import numpy as np
@@ -9,6 +8,12 @@ from scipy.spatial import cKDTree
 
 import parallel
 
+from .primitives import (
+    BLEED_DILATION_ROWS,
+    SATURATION_LIMIT_E_S,
+    sha256_is_odd,
+    validate_gaia_identifiers,
+)
 from .recovery import empirical_template
 
 REGISTRATION_G_MIN = 10.0
@@ -81,18 +86,7 @@ class InjectionResult:
     track: np.ndarray
 
 
-def _validate_identifiers(identifiers: list[str] | tuple[str, ...]) -> tuple[str, ...]:
-    ids = tuple(identifiers)
-    if len(set(ids)) != len(ids) or any(
-        not isinstance(s, str) or not s.isascii() or not s.isdecimal() or s.startswith("0") for s in ids
-    ):
-        raise ValueError("invalid source identifiers")
-    return ids
-
-
-def sha256_is_odd(identifier: str) -> bool:
-    """Return True when the low bit of SHA-256 of an ASCII decimal Gaia ID is 1."""
-    return bool(hashlib.sha256(identifier.encode("ascii")).digest()[-1] % 2)
+_validate_identifiers = validate_gaia_identifiers
 
 
 def exposure_mask(images, mask):
@@ -100,7 +94,9 @@ def exposure_mask(images, mask):
     bad = np.asarray(mask)
     if bad.shape != images.shape or bad.dtype != bool:
         raise ValueError("invalid detector mask")
-    return bad | ~np.isfinite(images) | maximum_filter1d(images >= 80000.0, size=15, axis=-2)
+    return (
+        bad | ~np.isfinite(images) | maximum_filter1d(images >= SATURATION_LIMIT_E_S, size=BLEED_DILATION_ROWS, axis=-2)
+    )
 
 
 def temporal_median(images: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
