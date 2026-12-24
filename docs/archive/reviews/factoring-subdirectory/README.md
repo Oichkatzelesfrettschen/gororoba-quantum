@@ -33,9 +33,10 @@ their pre-move paths, so its keys keep the old spelling and its bytes are untouc
 
 | Reader | Model | Head read | Outcome |
 |---|---|---|---|
-| agy, the adversarial reader of the pair | gemini-4-neon-low | 5f9afcf5d | 7 findings, every one confirmed at the source |
+| agy, first reader | gemini-helium-medium, the default of `workspace/agy-review.sh` without a tier; the guide names Neon high at T3 | 5f9afcf5d | 7 findings, every one confirmed at the source |
+| agy, delta read after the hosted round | gemini-4-neon-high | 7806d9f4d, range 6f5a27bb7..7806d9f4d | 7 findings; see the delta table |
 | opencode, free row | opencode/nemotron-3.5-lightning-free | 9710b94f6 | no finding on all six claims; weak |
-| Advisor | the advisor tool | 5f9afcf5d, a3c18565b and f5cb24cb1 | 10, 7 and 5 items, every blocking one dispositioned below |
+| Advisor | the advisor tool | 5f9afcf5d, a3c18565b, f5cb24cb1 and 034ddf111 | 10, 7, 5 and 5 blocking items, every one dispositioned below |
 | nvidia-api/auto, the T3 further reader the owner chose | the route's own pick, named in its attempts record | d7ccb71c4, as an embedded diff that carried no code | no defect in what it read; it declined to clear the claims whose files the brief did not show |
 
 The further reader's first run returned one line, "I'll start by reading the AGENTS.md files as instructed", because the
@@ -138,8 +139,28 @@ before the fix:
 |---|---|---|---|
 | H3 | `results/live/verify_source_closure.py` (`_manifest`) | Refuses every manifest entry below the runner's directory, so it would refuse each run recorded with the package: `--check` with a package entry in its fixture raised "must name sibling Python source files" | Fixed in the successor `results/live/verify_source_closure_v2.py`, since 24 retained `source-closure.json` reports bind the predecessor's bytes by `audit_script_sha256` (4fc425ac); the predecessor keeps those bytes. The successor admits slash-separated module names, refuses absolute, parent and empty segments, lists unmanifested files of each package the manifest draws from, and writes contract `declared-experiment-source-closure-v2`, so it never overwrites a predecessor report. Gate core-112 runs both `--check` forms |
 | H4 | `qpu_planning.scripts_closure`, which binds the segmented sweep's analysis into its approval | Six files left the bound closure: `factoring/core.py`, `factoring/hybrid_shor.py`, `factoring/order_finding.py`, `affine_residual.py`, `modular_arithmetic.py` and `target_flip.py` | Fixed: the closure follows imports through `module_files` and keys a package file by its path below the import directory |
-| H5 | `scripts/kaggle_run.import_closure`, which builds every Kaggle kernel bundle | 229 of 869 entry closures lost files, from three to seven each, so a kernel would fail on an import Python makes | Fixed through `module_files`. Measured again over all 869 entries, no closure loses a file; 229 gain `factoring/__init__.py` and 123 gain `module_files.py`. A test compares the bundle with the files Python loads in a subprocess |
+| H5 | `scripts/kaggle_run.import_closure`, which builds every Kaggle kernel bundle | 229 of 869 entry closures lost files (three to seven each in a 14-entry sample), so a kernel would fail on an import Python makes | Fixed through `module_files`. Measured again over all 869 entries, no closure loses a file; 229 gain `factoring/__init__.py` and 123 gain `module_files.py`. A test compares the bundle with the files Python loads in a subprocess |
 | H6 | `tests/ci/test_python313_grammar.py` roots | The Python 3.13 handler check read `gororoba_quantum/*.py` alone, so it skipped the 22 files below it | Fixed: `rglob`. A control in a scratch copy shows the pyproject target `gororoba_quantum/*.py` already covers a nested file, so the formatter keeps those files at 3.13 |
+
+## Delta read
+
+The Advisor's fourth read on 034ddf111 found the hosted-round fixes unread by any reader and the earlier sweep claims
+overstated. The delta read on Neon high then read `6f5a27bb7..7806d9f4d` against seven claims and found seven defects.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| D1 | `base_allocated` built a dict over head paths, so a raised row left under a moved file's old path, sorting after its new path, overwrote the new key and freed the moved file's allocated draw | Fixed: `moved_baseline` keys each base row and each base allocation by its file's head path, and a path the change moves away holds no literals. `test_a_stale_row_under_the_old_path_frees_no_draw_of_the_moved_file` fails on the earlier code and passes |
+| D2 | `base_renames` cached one map per process while reading the mutable globals `ROOT` and `BASE_REF` | Fixed: the cache is keyed by repository and reference. `test_the_rename_map_follows_the_repository` fails on the earlier code and passes |
+| D3 | The constant-row check keyed base constant rows by the old path, so a move could turn a constant row into value rows | Fixed by the same remap, which `check_shrink` applies to the whole base baseline. `test_a_rename_turns_no_constant_row_into_value_rows` fails on the earlier code and passes |
+| D4 | `module_files` took the first directory with any file, emitted both a package and a module of one name, read a submodule where the initializer binds the name, followed `if TYPE_CHECKING:` imports, resolved nothing for a relative path, and wrapped a relative import above the top package | Fixed: the resolver follows the path finder, a package shadowing a module and the first regular package or module along the directories winning over a namespace directory; a submodule of "from M import NAME" loads only when M's initializer does not bind NAME; the body of `if TYPE_CHECKING:` is skipped; paths resolve; an import above the top package names nothing. Nine layouts are checked against a fresh interpreter's `sys.modules`, and five of them fail on the earlier code |
+| D5 | `kaggle_run.import_closure` omitted the package initializers that an import of a package entry runs | Fixed through `module_files.entry_files`; the bundles of `factoring.core` and `tess.paired` now hold every file the interpreter loads. Dynamic `importlib.import_module` calls stay outside the static scan, as on origin/main |
+| D6 | `_verify_experiment_source_manifest` reads imports below `gororoba_quantum/` only, so six `scripts/` modules that manifest sources load stay outside the experiment digest | Boundary: the same scope holds on origin/main, and the manifest names files below the runner's directory, so covering `scripts/` changes its format; a follow-up for the owner |
+| D7 | The segmented closure gains eight files over 6f5a27bb7, not six, and `analyzer_closure` had no guard against two files sharing a key | Both confirmed. The eight are the six it had lost plus `factoring/__init__.py` and `module_files.py`, two more than origin/main. `analyzer_closure` now raises when two paths share a key |
+
+Against origin/main the Kaggle closures of 867 entries lose no file the interpreter loads. Two entries,
+`hypercomplex_dynamics.py` and `hypercomplex_campaign.py`, drop `cd_core.py` and `hypercomplex_operators.py`, which
+`hypercomplex_dynamics.py` imports only under `if TYPE_CHECKING:`; importing either entry in a fresh interpreter loads
+neither module. The Ramsey approval closure keeps its sha256 aacc814e.
 
 ## Hosted checks on 034ddf111
 
