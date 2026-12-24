@@ -3660,7 +3660,7 @@
       "cwd": "gororoba_quantum",
       "cmd": "\"$PYTHON\" -B -W error qpu_planning_contracts.py --measurement-sequence",
       "name": "core-781",
-      "seconds": 200.0
+      "seconds": 82.0
     },
     {
       "suite": "core",

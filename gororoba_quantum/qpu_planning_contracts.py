@@ -2313,14 +2313,28 @@ def _verify_measurement_sequence_diagnostic_family() -> None:
         live_run, [snapshot], _args("measurement-sequence-diagnostic", layout=qubits, **base), unregistered
     )
     _require(not planned, "a backend without registered diagnostic main qubits was planned")
+    rejections = unregistered.get("family_rejections", [])
     _require(
-        "no diagnostic main qubits are registered" in str(unregistered.get("family_rejections")),
+        len(rejections) == 1
+        and rejections[0]["backend"] == backend.name
+        and "no diagnostic main qubits are registered" in rejections[0]["reason"],
         f"refused for another reason: {unregistered}",
     )
     # The planner reads a diagnostic run's main qubits from the per-backend registry, so the fixture enters it
     # with none: every named qubit is then an extra qubit.
     with patch.dict(diagnostic_experiments.MSQD_MAIN_QUBITS_BY_BACKEND, {backend.name: ()}):
         _verify_registered_diagnostic_family(snapshot, calibration, qubits, base)
+    # A registered main qubit that the layout names takes the main role and leaves the others extra.
+    with patch.dict(diagnostic_experiments.MSQD_MAIN_QUBITS_BY_BACKEND, {backend.name: (qubits[0],)}):
+        split = qpu_planning.family_candidates(
+            live_run, [snapshot], _args("measurement-sequence-diagnostic", layout=qubits, **base), {}
+        )
+    _require(len(split) == 1, f"the layout with one main qubit produced {len(split)} candidates")
+    roles = split[0][1]
+    _require(
+        roles["main_qubits"] == qubits[:1] and roles["extra_qubits"] == qubits[1:],
+        f"qubit roles lost: main {roles['main_qubits']}, extra {roles['extra_qubits']}",
+    )
 
 
 def _verify_registered_diagnostic_family(
