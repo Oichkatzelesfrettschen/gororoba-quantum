@@ -37,10 +37,17 @@ def _graph(coupling: CouplingMap) -> rx.PyGraph:
     return graph
 
 
+def test_the_grover_depth_group_names_the_star_template() -> None:
+    _expect(
+        live_run.TILE_TEMPLATES.get("grover4_depth") == ((0, 1), (0, 2), (0, 3)),
+        "the Grover depth group compiles from the star of a degree-three qubit, wire 0 at its center",
+    )
+
+
 def test_the_merged_group_names_the_spider_template() -> None:
     _expect(live_run.TILE_TEMPLATES.get(GROUP) == TEMPLATE, "the merged group lacks its spider(2,2,1) template")
     _expect(
-        set(live_run.TILE_TEMPLATES) == {GROUP},
+        set(live_run.TILE_TEMPLATES) == {GROUP, "grover4_depth"},
         "a tile template for another group would move that group's compile and records",
     )
 

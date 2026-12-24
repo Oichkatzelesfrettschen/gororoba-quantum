@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -213,9 +214,10 @@ def test_write_receipts_only_the_files_the_container_wrote(tmp_path: Path) -> No
 
     # The producer runs under the ledger's arithmetic, whatever the gate environment assigns.
     pinned = ["env", *(f"{name}={value}" for name, value in sorted(records.LEDGER_ARITHMETIC.items()))]
+    wanted = [*pinned, *records.PRODUCER, "producer"]
 
     def runner(arguments: list[str], cwd: Path, check: bool) -> subprocess.CompletedProcess[bytes]:
-        if cwd == root or arguments[1] != str(cwd / "ci" / "runner_image.sh") or arguments[2:] != [*pinned, "producer"]:
+        if cwd == root or arguments[1] != str(cwd / "ci" / "runner_image.sh") or arguments[2:] != wanted:
             raise AssertionError(f"the command ran outside a snapshot: {arguments} in {cwd}")
         if (cwd / ".git").exists():
             raise AssertionError("the snapshot carries .git")
@@ -250,6 +252,15 @@ def test_write_receipts_only_the_files_the_container_wrote(tmp_path: Path) -> No
             raise AssertionError("a failed command's status was lost")
     if len(receipts.read_text().splitlines()) != 1 or [path.name for path in cache.iterdir()] != ["receipts.jsonl"]:
         raise AssertionError("a failed command left receipts or its snapshot")
+
+
+def test_the_producer_starts_with_the_directories_of_perceval(tmp_path: Path) -> None:
+    """Workers that import Perceval at once in a fresh container race to create them."""
+    environment = {"PATH": os.environ["PATH"], "HOME": str(tmp_path)}
+    listing = [*records.PRODUCER, "sh", "-c", 'ls "$HOME/.local/share/perceval-quandela"; exit 3']
+    done = subprocess.run(listing, env=environment, check=False, capture_output=True, text=True)
+    if (done.returncode, done.stdout.split()) != (3, ["job_group", "logs"]):
+        raise AssertionError(done)
 
 
 def test_every_replayed_record_is_declared_bound_float_free_or_exempt() -> None:
