@@ -493,3 +493,5 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [a5-kernel-branching/README.md](a5-kernel-branching/README.md) | agy Neon low, opencode Savant, the Advisor and one hosted Codex round on the kernel-branching record of A_5 (PR 1383) |
 | [zero-product-jets-gate/README.md](zero-product-jets-gate/README.md) | agy Neon low, opencode Savant and a counsel panel (Sonnet, grok) on the on-demand gates of the zero-product jets record (PR 1397) |
 | [acquisition-decomposition/README.md](acquisition-decomposition/README.md) | agy Neon high, opencode DeepSeek and the Advisor on 13 claims and the count-level decomposition of 25 acquisitions (PR 1406) |
+||||||| 57078c906
+| [a5-kernel-dimension-eight/README.md](a5-kernel-dimension-eight/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the nullity divisible by 8 and the zero divisors where s has a repeated root (PR 1395) |
