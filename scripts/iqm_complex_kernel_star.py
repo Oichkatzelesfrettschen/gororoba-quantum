@@ -1,12 +1,15 @@
-"""IQM Garnet case of the A_5 complex kernel map on a second star, with in-job probes of the coherent gate errors.
+"""IQM Garnet case of the A_5 complex kernel map on a second star, with in-job probes of the gate errors.
 
 The two retained Garnet readings of ledger row A5-669 ran on one star of four qubits, and both read the operand s124
 above its exact nullity 4. This case sends the 80 circuits of the replicate, moved qubit for qubit onto a star that
-shares no qubit with the first one, so the qubits change and the pulses do not. Twenty probe circuits, ten at each end
-of the job in mirrored order, amplify the errors that move the s124 reading: a train of PRX pulses on the four qubits,
-and a train of CZ gates per coupler with one qubit of the pair in superposition (the leaf with the center in 0 and in 1,
-the center with the leaf in 0). They read the PRX over-rotation of each qubit, and, per CZ,
-the residual Z rotation of each qubit and the conditional phase of each coupler.
+shares no qubit with the first one, so the qubits change and the pulses do not. The rule decides one question: whether
+the s124 reading lies above 4 there too.
+
+Twenty probe circuits, ten at each end of the job in mirrored order, are reported and decide nothing: a train of
+quarter-turn PRX pulses on the four qubits, and a train of CZ gates per coupler with one qubit of the pair in
+superposition (the leaf with the center in 0 and in 1, the center with the leaf in 0). They read the over-rotation of
+each qubit's SX pulse and, per CZ, the residual Z rotation of each qubit and the conditional phase of each coupler. The
+two copies of a probe carry opposite signs of the error, so their difference cancels a readout offset.
 
 Star rule: of the stars that share no qubit with the first star, the one whose null-subtracted s124 reading has the
 smallest planned standard error under the calibration model, then the patch names.
@@ -47,13 +50,12 @@ from parallel import ordered_map  # noqa: E402
 CASE = "a5-complex-kernel-garnet-star"
 CASE_DIR = ROOT / "results/iqm/cases" / CASE
 SOURCE = ROOT / "results/iqm/cases/a5-complex-kernel-garnet-replicate"
-SHOTS = 5200
+SHOTS = 5000
 CENTER = 2
 LEAVES = (0, 1, 3)
-PRX_PULSES = 21  # odd multiples of a quarter turn end on the equator, where the outcome is linear in the error
+PRX_PULSES = (21, 23)  # 1 and 3 modulo 4 quarter turns: both end on the equator, with opposite signs of the error
 CZ_GATES = 16  # an even count is the identity up to the errors the train reads
-STEP = 0.002  # half width of the finite difference of a probe slope
-LOSS_FACTOR = 3.0  # the CZ loss at which a probe slope is recomputed, for the bound of its estimate
+LOSS_FACTOR = 3.0  # the CZ loss at which a probe amplitude is recomputed, for the bound of its estimate
 RECUR = 3.0
 ABSENT = 2.0
 OPERAND = "s124"
@@ -65,8 +67,7 @@ STAR_RULE = (
 )
 QUESTION = (
     "On a Garnet star that shares no qubit with the first one, do the same circuits read the complex nullity 4 of "
-    "e_1 + i e_18 above its exact value again, and do the coherent gate errors that the job's probes measure account "
-    "for the reading?"
+    "e_1 + i e_18 above its exact value again?"
 )
 Errors = dict[str, Any]
 
@@ -204,28 +205,40 @@ def prx(qubit: str, turns: float, phase: float) -> dict[str, Any]:
     return {"name": "prx", "locus": [qubit], "args": {"angle": round(turns * math.pi, 10), "phase": round(phase, 10)}}
 
 
-def probe_circuits(patch: tuple[str, ...]) -> dict[str, dict[str, Any]]:
-    """name -> native circuit. A CZ train reads out its target first, then the other qubit of the pair."""
-    pulses = [prx(q, 0.5, 0.0) for _ in range(PRX_PULSES) for q in patch]
-    train = [*pulses, {"name": "measure", "locus": list(patch), "args": {"key": "m"}}]
-    out = {"cal_prx": {"name": "cal_prx", "instructions": train}}
+def probe_circuits(patch: tuple[str, ...]) -> dict[str, tuple[dict[str, Any], dict[str, Any]]]:
+    """name -> the two native circuits of opposite error sign: PRX trains of the two lengths, and CZ trains whose last
+    quarter turn has opposite phases. A CZ train reads out its target first, then the other qubit of the pair."""
+
+    def train(pulses: int) -> dict[str, Any]:
+        body = [prx(q, 0.5, 0.0) for _ in range(pulses) for q in patch]
+        return {"name": "cal_prx", "instructions": [*body, measure(patch)]}
+
+    def echo(name: str, target: int, other: int, excited: bool, phase: float) -> dict[str, Any]:
+        t, o = patch[target], patch[other]
+        body = [prx(o, 1.0, 0.0)] if excited else []
+        body += [prx(t, 0.5, 0.0), *({"name": "cz", "locus": [t, o], "args": {}} for _ in range(CZ_GATES))]
+        return {"name": name, "instructions": [*body, prx(t, 0.5, phase), measure((t, o))]}
+
+    out = {"cal_prx": (train(PRX_PULSES[0]), train(PRX_PULSES[1]))}
     for leaf in LEAVES:
         for name, target, other, excited in (
             (f"cal_leaf{leaf}_c0", leaf, CENTER, False),
             (f"cal_leaf{leaf}_c1", leaf, CENTER, True),
             (f"cal_center{leaf}_c0", CENTER, leaf, False),
         ):
-            t, o = patch[target], patch[other]
-            body = [prx(o, 1.0, 0.0)] if excited else []
-            body += [prx(t, 0.5, 0.0), *({"name": "cz", "locus": [t, o], "args": {}} for _ in range(CZ_GATES))]
-            body += [prx(t, 0.5, math.pi / 2), {"name": "measure", "locus": [t, o], "args": {"key": "m"}}]
-            out[name] = {"name": name, "instructions": body}
+            first, second = (echo(name, target, other, excited, sign * math.pi / 2) for sign in (1, -1))
+            out[name] = (first, second)
     return out
 
 
+def measure(qubits: tuple[str, ...]) -> dict[str, Any]:
+    return {"name": "measure", "locus": list(qubits), "args": {"key": "m"}}
+
+
 def probe_error(name: str, position: int, size: float, patch: tuple[str, ...]) -> Errors:
-    """The error a probe reads, at the given size: PRX over-rotation of the qubit at the position, or a Z rotation of
-    the target per CZ (with the other qubit in 1, the conditional phase adds to it)."""
+    """The error a probe reads, at the given size: over-rotation of the SX pulse of the qubit at the position (every
+    pulse a train repeats is one SX), or a Z rotation of the target per CZ (with the other qubit in 1, the conditional
+    phase adds to it)."""
     if name == "cal_prx":
         return {"prx_scale": {patch[position]: size}}
     leaf = int(name.split("_")[1][-1])
@@ -233,6 +246,11 @@ def probe_error(name: str, position: int, size: float, patch: tuple[str, ...]) -
     if name.endswith("c1"):
         return {"cphase": {pair: size}}
     return {"zres": {(pair, patch[CENTER] if name.startswith("cal_center") else patch[leaf]): size}}
+
+
+def angle_per_size(name: str) -> float:
+    """Rotation of the target at the end of a train per unit of the error the probe reads (the mean of both lengths)."""
+    return sum(PRX_PULSES) / 2 * math.pi / 2 if name == "cal_prx" else float(CZ_GATES)
 
 
 def lossier(calibration: iqm_sim.Calibration, factor: float) -> iqm_sim.Calibration:
@@ -247,24 +265,30 @@ def one_probability(law: np.ndarray, position: int) -> float:
 
 
 def probe_row(item: tuple[str, int, str, tuple[str, ...]]) -> dict[str, Any]:
-    """The center and the slopes of one probe reading under the calibration model."""
+    """The amplitude of one probe under the calibration model: half the difference of P(1) between the two signs at the
+    size that turns the target by a quarter turn, and half their sum without an error."""
     name, position, calibration_dir, patch = item
     calibration = iqm_sim.Calibration.from_directory(Path(calibration_dir))
-    circuit = on_patch(probe_circuits(patch)[name], patch)
+    pair = [on_patch(circuit, patch) for circuit in probe_circuits(patch)[name]]
 
-    def read(device: iqm_sim.Calibration, size: float) -> float:
+    def read(device: iqm_sim.Calibration, size: float) -> tuple[float, float]:
         errors = probe_error(name, position, size, patch) if size else {}
-        return one_probability(base.exact_law(circuit, device, patch, errors=errors), position)
+        first, second = (
+            one_probability(base.exact_law(circuit, device, patch, errors=errors), position) for circuit in pair
+        )
+        return first, second
 
-    def slope(device: iqm_sim.Calibration) -> float:
-        return (read(device, STEP) - read(device, -STEP)) / (2 * STEP)
+    def amplitude(device: iqm_sim.Calibration) -> float:
+        first, second = read(device, math.pi / 2 / angle_per_size(name))
+        return (first - second) / 2
 
+    first, second = read(calibration, 0.0)
     return {
         "probe": name,
         "position": position,
-        "center": round(read(calibration, 0.0), 9),
-        "slope": round(slope(calibration), 6),
-        "slope_at_loss_factor": round(slope(lossier(calibration, LOSS_FACTOR)), 6),
+        "center": round((first + second) / 2, 9),
+        "amplitude": round(amplitude(calibration), 6),
+        "amplitude_at_loss_factor": round(amplitude(lossier(calibration, LOSS_FACTOR)), 6),
     }
 
 
@@ -280,8 +304,8 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     files, prediction = base.build_from(calibration_dir, rank=rank, make=moved_operand, shots_per_circuit=SHOTS)
     patch = tuple(prediction["patch"])
     probes = probe_circuits(patch)
-    outer = [{**circuit, "name": f"{name}-00"} for name, circuit in probes.items()]
-    inner = [{**circuit, "name": f"{name}-01"} for name, circuit in reversed(probes.items())]
+    outer = [{**pair[0], "name": f"{name}-00"} for name, pair in probes.items()]
+    inner = [{**pair[1], "name": f"{name}-01"} for name, pair in reversed(probes.items())]
     case = json.loads(files["cases.json"])
     case.update(case=CASE, question=QUESTION)
     job = case["jobs"][0]
@@ -303,7 +327,7 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     prediction["order"] = [circuit["name"] for circuit in circuits]
     modeled = modeled_s124(kept_per_orientation(), calibration_dir, [patch], {})[0]
     prediction["probes"] = {
-        "prx_pulses": PRX_PULSES,
+        "prx_pulses": list(PRX_PULSES),
         "cz_gates": CZ_GATES,
         "loss_factor": LOSS_FACTOR,
         "readings": probe_rows(calibration_dir, patch),
@@ -315,9 +339,8 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
         "absent_below_se": ABSENT,
         "rule": (
             "both readings (before and after the null subtraction) at least recurs_at_least_se standard errors above "
-            "4: recurs; both within absent_below_se of 4: does not recur; else unresolved. The same thresholds on the "
-            "distance to the reading that the calibration model gives with the probes' errors: beyond, within or "
-            "unresolved. A failed null or drift control: no reading"
+            "4: recurs; both within absent_below_se of 4: does not recur; else unresolved. A failed null or drift "
+            "control, or an unresolved s124 visibility: no reading. The probes decide nothing"
         ),
     }
     prediction["cost"]["adopted"] = {
@@ -338,81 +361,69 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     return files, prediction
 
 
-def coherent_errors(
-    readings: list[dict[str, Any]], ones: dict[tuple[str, int], tuple[int, int]], patch: tuple[str, ...]
-) -> tuple[Errors, list[dict[str, Any]]]:
-    """The errors of the probes: (count of ones, kept shots) per reading, against its modeled center and slope."""
-    rows, size = [], {}
+Ones = dict[tuple[str, int], tuple[tuple[int, int], tuple[int, int]]]
+
+
+def probe_sizes(readings: list[dict[str, Any]], ones: Ones) -> list[dict[str, Any]]:
+    """Per probe, the error size from the difference of its two signs (count of ones and kept shots of each), the size
+    at the raised CZ loss, and the offset of their mean from the modeled center. A difference at or beyond the modeled
+    amplitude has no size."""
+    rows = []
     for row in readings:
-        key = (row["probe"], row["position"])
-        k, n = ones[key]
-        p = k / n
-        size[key] = (p - row["center"]) / row["slope"]
-        se = math.sqrt(decision.PHI * p * (1 - p) / n) / abs(row["slope"])
+        (k0, n0), (k1, n1) = ones[(row["probe"], row["position"])]
+        p0, p1 = k0 / n0, k1 / n1
+        half = (p0 - p1) / 2
+        se_half = math.sqrt(decision.PHI * (p0 * (1 - p0) / n0 + p1 * (1 - p1) / n1)) / 2
+        turn = angle_per_size(row["probe"])
+
+        def size(amplitude: float, half: float = half, turn: float = turn) -> float | None:
+            ratio = half / amplitude
+            return round(math.asin(ratio) / turn, 6) if abs(ratio) < 1 else None
+
+        ratio = half / row["amplitude"]
         rows.append(
             {
                 "probe": row["probe"],
                 "position": row["position"],
-                "size": round(size[key], 6),
-                "se": round(se, 6),
-                "size_at_loss_factor": round((p - row["center"]) / row["slope_at_loss_factor"], 6),
+                "size": size(row["amplitude"]),
+                "se": round(se_half / abs(row["amplitude"]) / turn / math.sqrt(1 - ratio**2), 6)
+                if abs(ratio) < 1
+                else None,
+                "size_at_loss_factor": size(row["amplitude_at_loss_factor"]),
+                "center_offset": round((p0 + p1) / 2 - row["center"], 6),
+                "center_offset_se": round(se_half, 6),
             }
         )
-    errors: Errors = {"prx_scale": {patch[n]: size[("cal_prx", n)] for n in range(4)}, "cphase": {}, "zres": {}}
-    for leaf in LEAVES:
-        pair = frozenset((patch[CENTER], patch[leaf]))
-        rotation = size[(f"cal_leaf{leaf}_c0", 0)]
-        errors["zres"][(pair, patch[leaf])] = rotation
-        errors["zres"][(pair, patch[CENTER])] = size[(f"cal_center{leaf}_c0", 0)]
-        errors["cphase"][pair] = size[(f"cal_leaf{leaf}_c1", 0)] - rotation
-    return errors, rows
+    return rows
 
 
-def compared(reading: dict[str, float], against: dict[str, float], words: tuple[str, str, str]) -> dict[str, Any]:
-    """The preregistered three-way rule on both readings against a pair of values."""
-    z = {key: (reading[key] - against[key]) / reading[f"se_{key}"] for key in ("raw", "subtracted")}
-    far, near, neither = words
-    if all(v >= RECUR for v in z.values()):
-        verdict = far
-    elif all(abs(v) < ABSENT for v in z.values()):
-        verdict = near
-    else:
-        verdict = neither
-    return {"z": {key: round(value, 4) for key, value in z.items()}, "verdict": verdict}
-
-
-def decide(
-    counts: dict[str, dict[str, decision.Counts]],
-    ones: dict[tuple[str, int], tuple[int, int]],
-    prediction: dict[str, Any],
-    calibration_dir: Path,
-) -> dict[str, Any]:
-    """The kernel verdict of the first two runs and the s124 verdicts of this case."""
+def decide(counts: dict[str, dict[str, decision.Counts]]) -> dict[str, Any]:
+    """The s124 verdict of the preregistered rule beside the kernel verdict of the first two runs."""
     result = decision.analyze(counts)
-    patch = tuple(prediction["patch"])
-    errors, probes = coherent_errors(prediction["probes"]["readings"], ones, patch)
-    out: dict[str, Any] = {"analysis": result, "probes": probes}
-    if not (result["controls"]["null_resolved_and_bounded"] and result["controls"]["drift"]):
-        return {**out, "s124": {"verdict": "no reading"}}
+    held = result["controls"]["null_resolved_and_bounded"] and result["controls"]["drift"]
+    if not held or result["estimates"][OPERAND]["n_c"] is None:
+        return {"analysis": result, "s124": {"verdict": "no reading"}}
     reading = both_readings(result["estimates"][OPERAND], result["estimates"][decision.NULL_OPERAND])
-    expected = modeled_s124(kept_per_orientation(), calibration_dir, [patch], errors)[0]
-    recurrence = compared(reading, {"raw": IDEAL, "subtracted": IDEAL}, ("recurs", "does not recur", "unresolved"))
-    account = compared(reading, expected, ("beyond the measured errors", "within the measured errors", "unresolved"))
+    z = {key: (reading[key] - IDEAL) / reading[f"se_{key}"] for key in ("raw", "subtracted")}
+    if all(value >= RECUR for value in z.values()):
+        verdict = "recurs"
+    elif all(abs(value) < ABSENT for value in z.values()):
+        verdict = "does not recur"
+    else:
+        verdict = "unresolved"
     return {
-        **out,
+        "analysis": result,
         "s124": {
             "reading": {key: round(value, 6) for key, value in reading.items()},
-            "modeled_with_measured_errors": {key: round(expected[key], 6) for key in ("raw", "subtracted")},
-            "displacement": recurrence,
-            "account": account,
-            "verdict": f"{recurrence['verdict']}; {account['verdict']}",
+            "z": {key: round(value, 4) for key, value in z.items()},
+            "verdict": verdict,
         },
     }
 
 
 def split_counts(
     names: list[str], measurements: list[Any], prediction: dict[str, Any]
-) -> tuple[dict[str, dict[str, decision.Counts]], dict[tuple[str, int], tuple[int, int]], int]:
+) -> tuple[dict[str, dict[str, decision.Counts]], Ones, int]:
     """(kernel counts, probe ones, kept shots) of the measurements in circuit order."""
     kernel = [n for n, name in enumerate(names) if not name.startswith("cal_")]
     part = SimpleNamespace(
@@ -420,20 +431,20 @@ def split_counts(
         completed_measurements=lambda: [measurements[n] for n in kernel],
     )
     tallied = reader.tally(part, prediction)  # type: ignore[arg-type]
-    ones: dict[tuple[str, int], tuple[int, int]] = {}
+    signs: dict[tuple[str, int], dict[str, tuple[int, int]]] = {}
     kept = tallied["kept"]
     for name, circuit in zip(names, measurements, strict=True):
         if not name.startswith("cal_"):
             continue
-        probe = name.rsplit("-", 1)[0]
+        probe, sign = name.rsplit("-", 1)
         shots = np.asarray(circuit["m"])
         width = 4 if probe == "cal_prx" else 2
         if shots.ndim != 2 or shots.shape[1] != width or not np.isin(shots, (0, 1)).all():
             raise iqm_records.RecordError(f"{name}: the shots are not {width} bits of 0 or 1")
         kept += len(shots)
         for position in range(4 if probe == "cal_prx" else 1):
-            k, n = ones.get((probe, position), (0, 0))
-            ones[(probe, position)] = (k + int(shots[:, position].sum()), n + len(shots))
+            signs.setdefault((probe, position), {})[sign] = (int(shots[:, position].sum()), len(shots))
+    ones: Ones = {key: (pair["00"], pair["01"]) for key, pair in signs.items()}
     return reader.counts_of(tallied["pooled"]), ones, kept
 
 
@@ -448,7 +459,8 @@ def analyze_run(run_dir: Path, case_dir: Path = CASE_DIR) -> dict[str, Any]:
         "calibration_set": compiled,
         "billed_seconds": run.billed_seconds,
         "kept_fraction": kept / (run.row["shots"] * len(names)),
-        **decide(counts, ones, prediction, case_dir / "calibration"),
+        "probes": probe_sizes(prediction["probes"]["readings"], ones),
+        **decide(counts),
     }
 
 

@@ -20,22 +20,34 @@ PATCH = tuple(PREDICTION["patch"])
 KEPT = 18_000
 
 
-def device_counts(
-    errors: dict[str, Any],
-) -> tuple[dict[str, dict[str, decision.Counts]], dict[tuple[str, int], tuple[int, int]]]:
-    """Kernel and probe counts of a device that follows the calibration model with the given coherent errors."""
+def device_counts(errors: dict[str, Any]) -> tuple[dict[str, dict[str, decision.Counts]], star.Ones]:
+    """Kernel and probe counts of a device that follows the calibration model with the given gate errors."""
     keys = [(op.name, kind, plus) for op in base.OPERANDS for kind in op.kinds for plus in (True, False)]
     zero: dict[str, dict[str, dict[str, float]]] = {}
     for name, kind, plus in keys:
         value = star.zero_of((name, kind, plus, errors, str(CALIBRATION), PATCH))
         zero.setdefault(name, {}).setdefault(kind, {})["plus" if plus else "minus"] = value
+    return base.counts_from_zero(zero, KEPT), probe_counts(errors, 0.0)
+
+
+def probe_counts(errors: dict[str, Any], offset: float) -> star.Ones:
+    """Probe counts at the given gate errors, with every P(1) raised by the offset (a readout change)."""
     calibration = iqm_sim.Calibration.from_directory(CALIBRATION)
-    ones = {}
-    for name, circuit in star.probe_circuits(PATCH).items():
-        law = base.exact_law(star.on_patch(circuit, PATCH), calibration, PATCH, errors=errors)
+    ones: star.Ones = {}
+    for name, pair_of_signs in star.probe_circuits(PATCH).items():
+        laws = [
+            base.exact_law(star.on_patch(circuit, PATCH), calibration, PATCH, errors=errors)
+            for circuit in pair_of_signs
+        ]
         for position in range(4 if name == "cal_prx" else 1):
-            ones[(name, position)] = (round(star.one_probability(law, position) * 2 * KEPT), 2 * KEPT)
-    return base.counts_from_zero(zero, KEPT), ones
+            first, second = (round((star.one_probability(law, position) + offset) * KEPT) for law in laws)
+            ones[(name, position)] = ((first, KEPT), (second, KEPT))
+    return ones
+
+
+def sizes(ones: star.Ones) -> dict[tuple[str, int], float | None]:
+    rows = star.probe_sizes(PREDICTION["probes"]["readings"], ones)
+    return {(row["probe"], row["position"]): row["size"] for row in rows}
 
 
 def pair(leaf: int) -> frozenset[str]:
@@ -94,71 +106,57 @@ def test_a_circuit_without_a_cz_fails_the_exact_check(monkeypatch: pytest.Monkey
 
 def test_the_model_device_reads_no_displacement() -> None:
     counts, ones = device_counts({})
-    out = star.decide(counts, ones, PREDICTION, CALIBRATION)
-    require(
-        out["s124"]["verdict"] == "does not recur; within the measured errors",
-        "the model device shows no displacement",
-    )
-    require(
-        max(abs(row["size"]) for row in out["probes"]) < 1e-3,
-        "the probes of a clean device read zero",
-    )
+    require(star.decide(counts)["s124"]["verdict"] == "does not recur", "the model device shows no displacement")
+    require(all(abs(size or 0.0) < 1e-3 for size in sizes(ones).values()), "the probes of a clean device read zero")
 
 
-def test_planted_gate_errors_are_measured_and_account_for_the_displacement() -> None:
+@pytest.mark.parametrize("offset", [0.0, 0.03])
+def test_probes_recover_planted_errors_under_a_readout_offset(offset: float) -> None:
     planted = {
-        "prx_scale": {PATCH[0]: -0.025, PATCH[1]: -0.02, PATCH[2]: -0.02, PATCH[3]: -0.025},
-        "cphase": {pair(0): -0.02},
-        "zres": {(pair(3), PATCH[star.CENTER]): 0.01, (pair(1), PATCH[1]): -0.015},
+        "prx_scale": {PATCH[0]: -0.035, PATCH[1]: -0.02, PATCH[2]: 0.01, PATCH[3]: 0.0},
+        "cphase": {pair(0): 0.02},
+        "zres": {(pair(3), PATCH[star.CENTER]): 0.05, (pair(1), PATCH[1]): -0.015, (pair(0), PATCH[0]): 0.03},
     }
-    counts, ones = device_counts(planted)
-    out = star.decide(counts, ones, PREDICTION, CALIBRATION)
-    measured, _ = star.coherent_errors(PREDICTION["probes"]["readings"], ones, PATCH)
-    for qubit, size in planted["prx_scale"].items():
-        require(
-            measured["prx_scale"][qubit] == pytest.approx(size, abs=0.003),
-            "the PRX error is recovered",
-        )
-    require(
-        measured["cphase"][pair(0)] == pytest.approx(-0.02, abs=0.004),
-        "the conditional phase is recovered",
-    )
-    require(
-        measured["zres"][(pair(3), PATCH[star.CENTER])] == pytest.approx(0.01, abs=0.004),
-        "the Z error of the center is recovered",
-    )
-    require(
-        measured["zres"][(pair(1), PATCH[1])] == pytest.approx(-0.015, abs=0.004),
-        "the Z error of a leaf is recovered",
-    )
-    require(
-        out["s124"]["verdict"] == "recurs; within the measured errors",
-        "the measured errors account for the displacement",
-    )
+    read = sizes(probe_counts(planted, offset))
+    expected = {
+        ("cal_prx", 0): -0.035,
+        ("cal_prx", 1): -0.02,
+        ("cal_prx", 2): 0.01,
+        ("cal_leaf0_c0", 0): 0.03,
+        ("cal_leaf0_c1", 0): 0.05,
+        ("cal_center3_c0", 0): 0.05,
+        ("cal_leaf1_c0", 0): -0.015,
+    }
+    for key, size in expected.items():
+        require(read[key] == pytest.approx(size, abs=0.004), f"{key} reads {read[key]}, planted {size}")
 
 
-def test_a_displacement_without_gate_errors_reads_beyond_them() -> None:
-    counts, ones = device_counts({})
+def test_a_probe_beyond_its_amplitude_has_no_size() -> None:
+    ones = probe_counts({}, 0.0)
+    ones[("cal_prx", 0)] = ((KEPT, KEPT), (0, KEPT))
+    require(sizes(ones)[("cal_prx", 0)] is None, "a saturated probe gives no size")
+
+
+@pytest.mark.parametrize(("shift", "verdict"), [(0.05, "recurs"), (0.027, "unresolved"), (-0.05, "unresolved")])
+def test_a_shift_of_the_s124_circuits_moves_the_verdict(shift: float, verdict: str) -> None:
+    counts, _ = device_counts({})
     k_plus, n_plus, k_minus, n_minus = counts["s124"]["cplx"]
-    counts["s124"]["cplx"] = (k_plus + round(0.05 * n_plus), n_plus, k_minus, n_minus)
-    out = star.decide(counts, ones, PREDICTION, CALIBRATION)
-    require(
-        out["s124"]["verdict"] == "recurs; beyond the measured errors",
-        "a displacement beyond the errors",
-    )
+    counts["s124"]["cplx"] = (k_plus + round(shift * n_plus), n_plus, k_minus, n_minus)
+    out = star.decide(counts)["s124"]
+    require(out["verdict"] == verdict, f"a shift of {shift} reads {out}")
 
 
-def test_a_failed_null_gives_no_reading() -> None:
-    counts, ones = device_counts({})
+def test_a_failed_null_or_a_lost_visibility_gives_no_reading() -> None:
+    counts, _ = device_counts({})
     k_plus, n_plus, k_minus, n_minus = counts["s808"]["cplx"]
-    counts["s808"]["cplx"] = (k_plus + round(0.12 * n_plus), n_plus, k_minus, n_minus)
-    require(
-        star.decide(counts, ones, PREDICTION, CALIBRATION)["s124"]["verdict"] == "no reading",
-        "a moved null gives no reading",
-    )
+    moved = {**counts, "s808": {**counts["s808"], "cplx": (k_plus + round(0.12 * n_plus), n_plus, k_minus, n_minus)}}
+    require(star.decide(moved)["s124"]["verdict"] == "no reading", "a moved null gives no reading")
+    flat = (KEPT // 2, KEPT, KEPT // 2, KEPT)
+    lost = {**counts, "s124": {"real": flat, "cplx": flat}}
+    require(star.decide(lost)["s124"]["verdict"] == "no reading", "a lost visibility gives no reading")
 
 
-def test_split_counts_pools_probe_copies_and_refuses_a_wrong_width() -> None:
+def test_split_counts_keeps_the_probe_signs_apart_and_refuses_a_wrong_width() -> None:
     names = PREDICTION["order"]
     widths = {
         n: len(
@@ -169,7 +167,7 @@ def test_split_counts_pools_probe_copies_and_refuses_a_wrong_width() -> None:
     measurements = [{"m": np.eye(widths[n], dtype=int).tolist()} for n in names]
     _, ones, kept = star.split_counts(names, measurements, PREDICTION)
     require(
-        ones[("cal_prx", 3)] == (2, 8) and ones[("cal_leaf0_c0", 0)] == (2, 4),
+        ones[("cal_prx", 3)] == ((1, 4), (1, 4)) and ones[("cal_leaf0_c0", 0)] == ((1, 2), (1, 2)),
         "ones and shots of both copies",
     )
     require(

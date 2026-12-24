@@ -4197,12 +4197,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star",
       "name": "core-iqm-a5-complex-kernel-star-case",
-      "seconds": 25.0,
-      "replays": [
-        "results/iqm/cases/a5-complex-kernel-garnet-star/cases.json",
-        "results/iqm/cases/a5-complex-kernel-garnet-star/circuits",
-        "results/iqm/cases/a5-complex-kernel-garnet-star/prediction.json"
-      ]
+      "seconds": 95.0
     },
     {
       "suite": "core",

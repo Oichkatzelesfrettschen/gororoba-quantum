@@ -365,46 +365,46 @@
     },
     {
      "file": "circuits/cal_center3_c0-01.json",
-     "sha256": "97ccdf4fc0f472aa5af43f523c1f9ca7199810f8711696eeca67e3a6bc91d003"
+     "sha256": "c2bd6ae0a9066fbe7f1f855f87911e6e0f4616fef82fa3fb907e4245faf9b5ee"
     },
     {
      "file": "circuits/cal_leaf3_c1-01.json",
-     "sha256": "43ad8632acaba7dd873bac214be785394ba1330c55127ba0321eeff420642b93"
+     "sha256": "4341ebbe818dc4eb2117c4a63439afea0f1120149f94b93be3bd4db5c28faafb"
     },
     {
      "file": "circuits/cal_leaf3_c0-01.json",
-     "sha256": "02133d198e2ef4f064e23fc464ea4d3185ba9fd5d7e8e047f6c9dc0e33db7f03"
+     "sha256": "cab0d190ce68b66906d2d0455693c51bb54fbfa69eec5e5959977a56732c44c0"
     },
     {
      "file": "circuits/cal_center1_c0-01.json",
-     "sha256": "688679d722fd48cc4263f239ce646fa576bf06ff04362dc2a9d3d2ec3f30ce3d"
+     "sha256": "44b23abc9cb5111e85e12346db5a757bc8f8b421872f5661ec96086f40e08894"
     },
     {
      "file": "circuits/cal_leaf1_c1-01.json",
-     "sha256": "1ca85608b48a14956dbff580c7ce2977d6e99ad4f28eaba9076f93410aafb9df"
+     "sha256": "fa0423db3cb8e315168c4373421e1bc9b1f76dc0228e821f9b7aff1df1ce885c"
     },
     {
      "file": "circuits/cal_leaf1_c0-01.json",
-     "sha256": "e8af6a4a53cfa647ff2e135f5132be9ed99a89f9507bc3d29797d76dd3f5d66b"
+     "sha256": "d4b08690e2883a4fea0c1467d6845757f92e8028572db5a6c3420f4b3675a2db"
     },
     {
      "file": "circuits/cal_center0_c0-01.json",
-     "sha256": "541e9e3e289b15e286051a73e04b7eca3d295a028ce136d162f5a0f4e05a1de1"
+     "sha256": "06ab6d6ab48b0c9b136be3e877102fbf7dd350ed0c58a6f7cc07c11c62348751"
     },
     {
      "file": "circuits/cal_leaf0_c1-01.json",
-     "sha256": "0e140e903a4873f9546b48b02306d210ad96083ce5cad493d9f9796bc2bc46e6"
+     "sha256": "cc034e50fd6ded39c2d111da32d8dc385f88699eaa2a9dd5fd01e1a93b5fcbb1"
     },
     {
      "file": "circuits/cal_leaf0_c0-01.json",
-     "sha256": "4be8b5208b3614e5493601bc15727368a2362a1f31ece56be14209e214bad50b"
+     "sha256": "bc566921652e73d0f98b837983ccc1f81a1f26dd1ad9944b061ad7b909cca4c4"
     },
     {
      "file": "circuits/cal_prx-01.json",
-     "sha256": "c66aa9ea7658c30797d8a77f81f33b9a0878c1c6d20a9214ffc74f78ad5d3239"
+     "sha256": "7712c767b03fa9248b2fbc4bb5a90c57a5f6554445f4c8267500c00ad3e81179"
     }
    ],
-   "expected_seconds": 7.886,
+   "expected_seconds": 7.588,
    "job": "kernel",
    "max_credits": {
     "garnet": 10.5,
@@ -417,14 +417,14 @@
     },
     "heralding_mode": "zeros"
    },
-   "shots": 5200
+   "shots": 5000
   }
  ],
- "prediction_sha256": "438eab73297bf880e5e29c61b2bfe6c4d673394f72c32242886019dc456a3169",
+ "prediction_sha256": "30bce88ee1ecd0d0cca74f6e9232788de0fcb2cb8e8b1fa19394d73a99fbeca1",
  "qcs": [
   "garnet:mock",
   "garnet"
  ],
- "question": "On a Garnet star that shares no qubit with the first one, do the same circuits read the complex nullity 4 of e_1 + i e_18 above its exact value again, and do the coherent gate errors that the job's probes measure account for the reading?",
+ "question": "On a Garnet star that shares no qubit with the first one, do the same circuits read the complex nullity 4 of e_1 + i e_18 above its exact value again?",
  "schema": "iqm-circuit-case-v1"
 }
