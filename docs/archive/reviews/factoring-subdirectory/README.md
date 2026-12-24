@@ -35,8 +35,8 @@ their pre-move paths, so its keys keep the old spelling and its bytes are untouc
 |---|---|---|---|
 | agy, the adversarial reader of the pair | gemini-4-neon-low | 5f9afcf5d | 7 findings, every one confirmed at the source |
 | opencode, free row | opencode/nemotron-3.5-lightning-free | 9710b94f6 | no finding on all six claims; weak |
-| Advisor | the advisor tool | 5f9afcf5d, then the final head | 10 items, 5 of them blocking |
-| nvidia-api/auto, the T3 further reader the owner chose | nvidia/nemotron-3-ultra-550b-a55b by the route's own pick | d7ccb71c4, as an embedded diff | no defect in what it read; it declined to clear the claims whose files the brief did not show |
+| Advisor | the advisor tool | 5f9afcf5d, a3c18565b and f5cb24cb1 | 10, 7 and 5 items, every blocking one dispositioned below |
+| nvidia-api/auto, the T3 further reader the owner chose | the route's own pick, named in its attempts record | d7ccb71c4, as an embedded diff that carried no code | no defect in what it read; it declined to clear the claims whose files the brief did not show |
 
 The further reader's first run returned one line, "I'll start by reading the AGENTS.md files as instructed", because the
 NVIDIA route carries no file tools. The second run embedded the diff in the brief. The reader opened its report by
@@ -90,7 +90,7 @@ Advisor items, first call on 5f9afcf5d:
 | Id | Item | Disposition |
 |---|---|---|
 | V1 | The A2 fix is unverified: exit 0 and a discarded stdout test nothing | Confirmed, and the fix was wrong. A stdout diff against the merge base showed 42 edges and 24 functions missing. The second repair keys a module by the name an importer writes, and the stdout is now identical to the merge base |
-| V2 | The failure class behind A2 may have other instances | One further instance, found by the rerun sweep: the library inventory, below. The sweep over `.stem`, `glob("*.py")` and `ls-files` across `ci/`, `scripts/`, `gororoba_quantum/`, `tests/` and `.github/` shows no other non-recursive enumeration of the module directory |
+| V2 | The failure class behind A2 may have other instances | Two further instances: the library inventory below, and the seed-provenance ratchet of item X1. The sweep over `.stem`, `glob("*.py")` and `ls-files` across `ci/`, `scripts/`, `gororoba_quantum/`, `tests/` and `.github/` shows no other non-recursive enumeration of the module directory |
 | V3 | Old names outside the earlier sweeps | `docs/state/hypercomplex-libraries/libraries.json` was stale and its own `--check` failed, which gate core-630 runs. Regenerated from `scripts/hypercomplex_libraries.py`; the diff is one added import root `"factoring": []`. The remaining strings sit under `historical_imported_by` |
 | V4 | The banner is an HTML comment that renders nowhere, "N = 15" understates the package, and the hardware clause rests on nothing read | Confirmed on all three. Both notes carry visible `**Scope.**` prose, `hybrid-shor.md` names the one submitted QPU job with its record path, and the README bullet and the package docstring name N = 15 as the executable frontier beside the simulated N = 21 |
 | V5 | Run the gates through `ci/run_gates.py`, core-071 included | Done, and then redone from the diff: see the validation table |
@@ -111,6 +111,15 @@ Advisor items, second call on a3c18565b:
 | W5 | The pin claim covers 5 of about 20 files from a listing cut at 12 lines | Redone over all 32 pre-change paths, uncut: see the tier section |
 | W6 | Tests: nothing ran after 5f9afcf5d, and the selection misses importers | `pytest --collect-only` ids are identical at the merge base and the head, 11,740 lines each, so no test left collection. `sh ci/pr_checks.sh tests` passes on the affected files |
 | W7 | The scope text disagrees with itself on N | Confirmed and fixed: the README bullet and the package docstring now name the simulated N = 21 beside the executable N = 15 |
+
+Advisor items, third call on f5cb24cb1:
+
+| Id | Item | Disposition |
+|---|---|---|
+| X1 | The full test job and the arm legs never ran; the seed ledger edited with sed was never checked | Confirmed, and it found a real defect. `tests/ci/test_seed_provenance.py::test_reproduction_seeds_only_shrink` fails on this branch: the ledger keys a row by (path, flag, value), so a renamed file reads as five new seeds that must each draw a QRNG value. `base_file_literals` read BASE_REF by the head path alone. It now follows a rename, through a cached `base_renames()` whose diff carries no pathspec, since a pathspec hides the deleted source from the rename detector and loses every pair. `--shrink` passes, `--self-test` rejects its 42 mutations, and the 74 tests of that file pass |
+| X2 | The red infrastructure gate ran on the wrong host | Confirmed and retracted. `sh ci/check.sh` in this host's interpreter fails `requirements` on a selenium drift that also fails at origin/main; the admission gate `sh hosts/alienware-gate.sh cd/cite-gram-bounds` exits 0 with every lane passing. Both peer sessions have the retraction |
+| X3 | Main moved under the branch: 1394 touches ci/gates.json and docs/README.md | Merged; no conflict. Core-003, core-630, the link check and the types check rerun clean on the merged head |
+| X4 | 1394 added a docs row for its evidence directory, so this record may need one | Added to `docs/archive/reviews/README.md`, the index that file names, beside the 1394 row |
 
 ## Validation on the final head
 

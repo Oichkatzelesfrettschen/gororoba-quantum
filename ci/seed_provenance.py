@@ -889,11 +889,38 @@ def shrink_problems(
     return raised + moved
 
 
+@functools.cache
+def base_renames() -> dict[str, str]:
+    """Head path to pre-rename path for every file BASE_REF holds under another name. The diff carries no
+    pathspec, since a pathspec hides the deleted source from the rename detector and every pair is lost."""
+    named = subprocess.run(
+        ["git", "diff", "--name-status", "-M", "--diff-filter=R", BASE_REF, "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if named.returncode != 0:
+        return {}
+    pairs = {}
+    for line in named.stdout.splitlines():
+        fields = line.split("\t")
+        if len(fields) == 3 and fields[0].startswith("R"):
+            pairs[fields[2]] = fields[1]
+    return pairs
+
+
 def base_file_literals(path: str) -> Counter[Key]:
-    """The seed literal counts of one file as BASE_REF holds it; empty when BASE_REF lacks the file."""
+    """The seed literal counts of one file as BASE_REF holds it, under its pre-rename name where BASE_REF holds
+    it there; empty when BASE_REF has the file under no name. The counts are keyed by the head path, so a
+    renamed file's literals compare against the rows that name it now."""
     shown = subprocess.run(["git", "show", f"{BASE_REF}:{path}"], cwd=ROOT, capture_output=True, text=True)
     if shown.returncode != 0:
-        return Counter()
+        source = base_renames().get(path)
+        if source is None:
+            return Counter()
+        shown = subprocess.run(["git", "show", f"{BASE_REF}:{source}"], cwd=ROOT, capture_output=True, text=True)
+        if shown.returncode != 0:
+            return Counter()
     return Counter(text_literals(path, shown.stdout)[0])
 
 
