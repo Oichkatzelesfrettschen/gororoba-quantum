@@ -69,9 +69,35 @@ class GeometryAdmission(unittest.TestCase):
             build = ["nvcc", "-O3", "-arch=native", "-shared", "-Xcompiler", "-fPIC", "-allow-unsupported-compiler"]
             subprocess.run([*build, "-o", f"{lib}/libgeometry.so", str(source)], check=True)
             got = mc.geometry_admit(Path(lib), "cuda")(w.frame, w.sky19, ref, P, "cuda", chunk=64)
+            guarded = mc.geometry_admit(Path(lib), "cuda", 0.01)(w.frame, w.sky19, ref, P, "cuda", chunk=64)
         want = cs.admit(w.frame, w.sky19, ref, P, "cuda")
         np.testing.assert_array_equal(got, want)
         self.assertTrue(want.any() and not want.all())
+        np.testing.assert_array_equal(guarded, want)
+
+
+def torch_ready() -> bool:
+    return importlib.util.find_spec("torch") is not None
+
+
+@unittest.skipUnless(torch_ready(), "needs torch")
+class RowIntervals(unittest.TestCase):
+    def test_rows_find_every_single_cell_prefilter_pass(self):
+        import blind_s19_ccd3_wide_fused_unit as fu
+
+        rng = np.random.default_rng(7)
+        dims, nb, radius = 4, 5, 1.5
+        gen = 0.12 * np.eye(dims) + 0.02 * rng.standard_normal((dims, dims))
+        response = rng.standard_normal((dims, 2 * nb))
+        offset = 0.4 * rng.standard_normal(2 * nb)
+        lat = mc.cs.Lattice(gen, np.array([-9, -8, -10, -7]), np.array([19, 17, 21, 15]))
+        cells, _, counts = fu.row_intervals(lat, (None, offset, response), radius, row_axis=1, tile=3)
+        n = lat.decode(np.arange(lat.total))
+        resp = (gen.T @ response).reshape(dims, -1)
+        d = (n.astype(float) @ resp).reshape(-1, nb, 2) + offset.reshape(1, nb, 2)
+        want = (np.abs(n @ gen.T) <= 1.0 + 1e-12).all(1) & (np.linalg.norm(d, axis=2) <= radius).all(1)
+        self.assertTrue(0 < want.sum() < lat.total and counts["tiles_kept"] < counts["tiles"])
+        np.testing.assert_array_equal(np.sort(lat.encode(cells.numpy())), np.flatnonzero(want))
 
 
 class PlaneLimit(unittest.TestCase):

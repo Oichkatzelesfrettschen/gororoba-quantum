@@ -11,10 +11,12 @@ __constant__ Geo cg;
 __device__ void stumpff(double z, double* c, double* s)
 {
     double cc = 0.0, ss = 0.0, tc = 0.5, ts = 1.0 / 6.0;
+    // The unrolled loop folds each reciprocal denominator to a constant, so the series runs without FP64 division.
+#pragma unroll
     for (int k = 0; k < 8; ++k) {
         cc += tc; ss += ts;
-        tc = -tc * z / ((2 * k + 3) * (2 * k + 4));
-        ts = -ts * z / ((2 * k + 4) * (2 * k + 5));
+        tc = -tc * z * (1.0 / ((2 * k + 3) * (2 * k + 4)));
+        ts = -ts * z * (1.0 / ((2 * k + 4) * (2 * k + 5)));
     }
     *c = cc; *s = ss;
 }
@@ -118,5 +120,133 @@ extern "C" int launch_geometry(const void* r0, const void* v0, int M, const void
         (double*)body, (int*)bad);
     interp_project<<<(unsigned)((b + 255) / 256), 256>>>((const double*)body, M, nn, nb, (const int*)index,
         (const double*)weight, (const double*)tess, (const double*)ref, (double*)xy, (unsigned long long*)worst);
+    return (int)cudaGetLastError();
+}
+
+// Single-precision pass of the same two kernels. A member whose float32 Kepler residual exceeds its tolerance, whose
+// coordinate lies within the guard of a half-integer, or whose largest distance lies within the guard of the admission
+// radius is flagged, and the caller reruns it through the float64 kernels.
+struct Geof { float t[3], e[3], n[3], cdi[4], off[2], gm, sm; int nt, iters; int ti[MAXT], tj[MAXT]; float ta[MAXT], tb[MAXT]; };
+__constant__ Geof cf;
+
+__device__ void stumpff_f(float z, float* c, float* s)
+{
+    float cc = 0.0f, ss = 0.0f, tc = 0.5f, ts = 1.0f / 6.0f;
+#pragma unroll
+    for (int k = 0; k < 8; ++k) {
+        cc += tc; ss += ts;
+        tc = -tc * z * (1.0f / ((2 * k + 3) * (2 * k + 4)));
+        ts = -ts * z * (1.0f / ((2 * k + 4) * (2 * k + 5)));
+    }
+    *c = cc; *s = ss;
+}
+
+extern "C" __global__ void kepler_nodes_f(const double* __restrict__ r0, const double* __restrict__ v0, int M,
+    const double* __restrict__ dt, int nn, float* __restrict__ body, int* __restrict__ flag)
+{
+    long long k = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= (long long)M * nn) return;
+    int m = (int)(k / nn), j = (int)(k % nn);
+    float rx = (float)r0[3 * m], ry = (float)r0[3 * m + 1], rz = (float)r0[3 * m + 2];
+    float vx = (float)v0[3 * m], vy = (float)v0[3 * m + 1], vz = (float)v0[3 * m + 2];
+    float t = (float)dt[j];
+    float r0n = sqrtf(rx * rx + ry * ry + rz * rz);
+    float alpha = 2.0f / r0n - (vx * vx + vy * vy + vz * vz) / cf.gm;
+    float sigma = (rx * vx + ry * vy + rz * vz) / cf.sm;
+    float target = cf.sm * t;
+    float chi = target / r0n, z, c, s, f;
+    for (int it = 0; it < 6; ++it) {
+        z = alpha * chi * chi;
+        stumpff_f(z, &c, &s);
+        f = sigma * chi * chi * c + (1.0f - alpha * r0n) * chi * chi * chi * s + r0n * chi - target;
+        float slope = sigma * chi * (1.0f - z * s) + (1.0f - alpha * r0n) * chi * chi * c + r0n;
+        chi = chi - f / slope;
+    }
+    z = alpha * chi * chi;
+    stumpff_f(z, &c, &s);
+    f = sigma * chi * chi * c + (1.0f - alpha * r0n) * chi * chi * chi * s + r0n * chi - target;
+    if (!(fabsf(z) <= 4.0f) || !(fabsf(f) <= 1e-5f * (fabsf(target) + r0n * fabsf(chi)))) flag[m] = 1;
+    float a = 1.0f - chi * chi * c / r0n, b = t - chi * chi * chi * s / cf.sm;
+    body[3 * k] = a * rx + b * vx;
+    body[3 * k + 1] = a * ry + b * vy;
+    body[3 * k + 2] = a * rz + b * vz;
+}
+
+__device__ void to_pixel_f(float px, float py, float pz, float* x, float* y)
+{
+    float pt = px * cf.t[0] + py * cf.t[1] + pz * cf.t[2];
+    const float deg = 57.29577951308232f;
+    float w = deg / pt;
+    float xi = (px * cf.e[0] + py * cf.e[1] + pz * cf.e[2]) * w;
+    float eta = (px * cf.n[0] + py * cf.n[1] + pz * cf.n[2]) * w;
+    float U = cf.cdi[0] * xi + cf.cdi[1] * eta, V = cf.cdi[2] * xi + cf.cdi[3] * eta;
+    float u = U, v = V;
+    for (int it = 0; it < cf.iters; ++it) {
+        float up[8], vp[8];
+        up[0] = 1.0f; vp[0] = 1.0f;
+        for (int q = 1; q < 8; ++q) { up[q] = up[q - 1] * u; vp[q] = vp[q - 1] * v; }
+        float du = 0.0f, dv = 0.0f;
+        for (int q = 0; q < cf.nt; ++q) { float ww = up[cf.ti[q]] * vp[cf.tj[q]]; du += cf.ta[q] * ww; dv += cf.tb[q] * ww; }
+        u = U - du; v = V - dv;
+    }
+    *x = u + cf.off[0];
+    *y = v + cf.off[1];
+}
+
+__device__ bool near_half(float x, float g)
+{
+    return !(fabsf(fabsf(x - floorf(x)) - 0.5f) >= g);
+}
+
+extern "C" __global__ void interp_project_f(const float* __restrict__ body, int M, int nn, int nb,
+    const int* __restrict__ index, const float* __restrict__ weight, const float* __restrict__ tess,
+    const float* __restrict__ ref, float guard, double* __restrict__ xy, unsigned int* __restrict__ worst,
+    int* __restrict__ flag)
+{
+    long long k = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= (long long)M * nb) return;
+    int m = (int)(k / nb), b = (int)(k % nb);
+    const float* bm = body + (size_t)m * nn * 3;
+    float p[3];
+    for (int d = 0; d < 3; ++d) {
+        float acc = weight[b] * bm[3 * index[b] + d];
+        for (int q = 1; q < 4; ++q) acc = acc + weight[q * nb + b] * bm[3 * index[q * nb + b] + d];
+        p[d] = acc - tess[3 * b + d];
+    }
+    float x, y;
+    to_pixel_f(p[0], p[1], p[2], &x, &y);
+    if (worst) {
+        float dx = x - ref[2 * b], dy = y - ref[2 * b + 1];
+        float r = sqrtf(dx * dx + dy * dy);
+        if (!(r == r)) r = 3.0e38f;
+        atomicMax(worst + m, __float_as_uint(r));
+    } else {
+        xy[2 * k] = x;
+        xy[2 * k + 1] = y;
+        if (near_half(x, guard) || near_half(y, guard)) flag[m] = 1;
+    }
+}
+
+extern "C" int set_geo_f(const double* t, const double* e, const double* n, const double* cdi, const double* off,
+    double gm, int nt, const int* ti, const int* tj, const double* ta, const double* tb, int iters)
+{
+    Geof h;
+    for (int q = 0; q < 3; ++q) { h.t[q] = (float)t[q]; h.e[q] = (float)e[q]; h.n[q] = (float)n[q]; }
+    for (int q = 0; q < 4; ++q) h.cdi[q] = (float)cdi[q];
+    h.off[0] = (float)off[0]; h.off[1] = (float)off[1]; h.gm = (float)gm; h.sm = (float)sqrt(gm);
+    if (nt < 0 || nt > MAXT) return -1;
+    h.nt = nt; h.iters = iters;
+    for (int q = 0; q < nt; ++q) { if (ti[q] < 0 || ti[q] > 7 || tj[q] < 0 || tj[q] > 7) return -2; h.ti[q] = ti[q]; h.tj[q] = tj[q]; h.ta[q] = (float)ta[q]; h.tb[q] = (float)tb[q]; }
+    return (int)cudaMemcpyToSymbol(cf, &h, sizeof(Geof));
+}
+
+extern "C" int launch_geometry_f(const void* r0, const void* v0, int M, const void* dt, int nn, void* body, void* flag,
+    int nb, const void* index, const void* weight, const void* tess, const void* ref, float guard, void* xy, void* worst)
+{
+    long long a = (long long)M * nn, b = (long long)M * nb;
+    kepler_nodes_f<<<(unsigned)((a + 255) / 256), 256>>>((const double*)r0, (const double*)v0, M, (const double*)dt, nn,
+        (float*)body, (int*)flag);
+    interp_project_f<<<(unsigned)((b + 255) / 256), 256>>>((const float*)body, M, nn, nb, (const int*)index,
+        (const float*)weight, (const float*)tess, (const float*)ref, guard, (double*)xy, (unsigned int*)worst, (int*)flag);
     return (int)cudaGetLastError();
 }
