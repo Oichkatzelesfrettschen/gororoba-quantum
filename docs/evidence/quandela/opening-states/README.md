@@ -38,4 +38,5 @@ is untested.
 
 All 45 settings of the three jobs that name two input modes fail, whatever their budget and position. Those jobs also switch
 between modes 20 and 22, and their settings from mode 22, on mesh 500c4fab, lie near their own ideal. The [input-override case](../../../design/belenos-input-override-case.md) cleared
-the field itself for a job that opens on another mesh: three settings that name mode 20 without a switch pass. The switching, or a change of the chip since 2026-11-28, remains.
+the field itself for a job that opens on another mesh: three settings that name mode 20 without a switch pass. The [input-switching record](../input-switching/README.md) finds that neither
+the switching nor the chip of that day is enough alone.

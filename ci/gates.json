@@ -4472,6 +4472,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/input-switching/input_switching.py --check",
+      "name": "core-belenos-input-switching",
+      "seconds": 20.0,
+      "replays": [
+        "docs/evidence/quandela/input-switching/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/noise-model/noise_model.py --check",
       "name": "core-belenos-noise-model",
       "seconds": 30.0,

@@ -84,6 +84,7 @@ approval, `submit` with `--platform qpu:belenos --max-credits 1.02 --expected-se
 - The switching between modes 20 and 22 is the next suspect for the 45 failures of 2026-11-28. A change of the chip since that day is the other: those jobs and this one lie
   24 days apart, and this job holds no switching to compare. The service version of the chip also changed, from mosaiq-belenos 2.9.5 in the last retained
   surface read to 2.10.1.1 in the [read of 2026-12-22](../evidence/quandela/platform-surface-2026-12-22.json). A job that packs several inputs stays untested, and no further job is planned here.
+  The [input-switching record](../evidence/quandela/input-switching/README.md) of 2026-12-24 adds that 80 settings of October switched inputs and passed, on another form of job.
 - The opening of job-00 on 2026-11-28, at 1,500 samples, failed before its job had switched anything. It counts against the rule that a small opening is safe only if
   the service prepares settings one by one and the chip has not changed since; neither is shown.
 

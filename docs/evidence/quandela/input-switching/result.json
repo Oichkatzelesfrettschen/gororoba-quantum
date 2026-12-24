@@ -1,0 +1,482 @@
+{
+ "schema": "belenos-input-switching-v1",
+ "one_photon_settings": 900,
+ "meshes": 303,
+ "switching_jobs": [
+  {
+   "submitted_utc": "2026-10-18T03:02:06+00:00",
+   "job": "2026-10-18T030133Z job-03",
+   "meshes": 16,
+   "switches": 15,
+   "distances": {
+    "0": {
+     "settings": 2,
+     "least": "0.191",
+     "largest": "0.378"
+    },
+    "2": {
+     "settings": 2,
+     "least": "0.223",
+     "largest": "0.295"
+    },
+    "4": {
+     "settings": 2,
+     "least": "0.215",
+     "largest": "0.250"
+    },
+    "6": {
+     "settings": 2,
+     "least": "0.180",
+     "largest": "0.208"
+    },
+    "8": {
+     "settings": 1,
+     "least": "0.274",
+     "largest": "0.274"
+    },
+    "9": {
+     "settings": 1,
+     "least": "0.366",
+     "largest": "0.366"
+    },
+    "12": {
+     "settings": 1,
+     "least": "0.281",
+     "largest": "0.281"
+    },
+    "13": {
+     "settings": 1,
+     "least": "0.148",
+     "largest": "0.148"
+    },
+    "16": {
+     "settings": 1,
+     "least": "0.167",
+     "largest": "0.167"
+    },
+    "18": {
+     "settings": 1,
+     "least": "0.178",
+     "largest": "0.178"
+    },
+    "20": {
+     "settings": 1,
+     "least": "0.204",
+     "largest": "0.204"
+    },
+    "22": {
+     "settings": 1,
+     "least": "0.208",
+     "largest": "0.208"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-10-18T03:04:59+00:00",
+   "job": "2026-10-18T030428Z job-04",
+   "meshes": 16,
+   "switches": 15,
+   "distances": {
+    "0": {
+     "settings": 1,
+     "least": "0.318",
+     "largest": "0.318"
+    },
+    "2": {
+     "settings": 1,
+     "least": "0.235",
+     "largest": "0.235"
+    },
+    "4": {
+     "settings": 1,
+     "least": "0.140",
+     "largest": "0.140"
+    },
+    "6": {
+     "settings": 1,
+     "least": "0.273",
+     "largest": "0.273"
+    },
+    "8": {
+     "settings": 2,
+     "least": "0.133",
+     "largest": "0.351"
+    },
+    "9": {
+     "settings": 2,
+     "least": "0.130",
+     "largest": "0.133"
+    },
+    "12": {
+     "settings": 2,
+     "least": "0.162",
+     "largest": "0.212"
+    },
+    "13": {
+     "settings": 2,
+     "least": "0.218",
+     "largest": "0.278"
+    },
+    "16": {
+     "settings": 1,
+     "least": "0.180",
+     "largest": "0.180"
+    },
+    "18": {
+     "settings": 1,
+     "least": "0.133",
+     "largest": "0.133"
+    },
+    "20": {
+     "settings": 1,
+     "least": "0.171",
+     "largest": "0.171"
+    },
+    "22": {
+     "settings": 1,
+     "least": "0.191",
+     "largest": "0.191"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-10-18T03:08:02+00:00",
+   "job": "2026-10-18T030731Z job-05",
+   "meshes": 16,
+   "switches": 15,
+   "distances": {
+    "0": {
+     "settings": 1,
+     "least": "0.141",
+     "largest": "0.141"
+    },
+    "2": {
+     "settings": 1,
+     "least": "0.397",
+     "largest": "0.397"
+    },
+    "4": {
+     "settings": 1,
+     "least": "0.223",
+     "largest": "0.223"
+    },
+    "6": {
+     "settings": 1,
+     "least": "0.348",
+     "largest": "0.348"
+    },
+    "8": {
+     "settings": 1,
+     "least": "0.401",
+     "largest": "0.401"
+    },
+    "9": {
+     "settings": 1,
+     "least": "0.211",
+     "largest": "0.211"
+    },
+    "12": {
+     "settings": 1,
+     "least": "0.282",
+     "largest": "0.282"
+    },
+    "13": {
+     "settings": 1,
+     "least": "0.292",
+     "largest": "0.292"
+    },
+    "16": {
+     "settings": 2,
+     "least": "0.137",
+     "largest": "0.191"
+    },
+    "18": {
+     "settings": 2,
+     "least": "0.086",
+     "largest": "0.123"
+    },
+    "20": {
+     "settings": 2,
+     "least": "0.195",
+     "largest": "0.251"
+    },
+    "22": {
+     "settings": 2,
+     "least": "0.143",
+     "largest": "0.180"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-10-18T03:10:55+00:00",
+   "job": "2026-10-18T031025Z job-06",
+   "meshes": 16,
+   "switches": 15,
+   "distances": {
+    "0": {
+     "settings": 2,
+     "least": "0.320",
+     "largest": "0.448"
+    },
+    "2": {
+     "settings": 2,
+     "least": "0.169",
+     "largest": "0.400"
+    },
+    "4": {
+     "settings": 2,
+     "least": "0.285",
+     "largest": "0.294"
+    },
+    "6": {
+     "settings": 2,
+     "least": "0.194",
+     "largest": "0.313"
+    },
+    "8": {
+     "settings": 1,
+     "least": "0.272",
+     "largest": "0.272"
+    },
+    "9": {
+     "settings": 1,
+     "least": "0.231",
+     "largest": "0.231"
+    },
+    "12": {
+     "settings": 1,
+     "least": "0.170",
+     "largest": "0.170"
+    },
+    "13": {
+     "settings": 1,
+     "least": "0.224",
+     "largest": "0.224"
+    },
+    "16": {
+     "settings": 1,
+     "least": "0.220",
+     "largest": "0.220"
+    },
+    "18": {
+     "settings": 1,
+     "least": "0.115",
+     "largest": "0.115"
+    },
+    "20": {
+     "settings": 1,
+     "least": "0.180",
+     "largest": "0.180"
+    },
+    "22": {
+     "settings": 1,
+     "least": "0.074",
+     "largest": "0.074"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-10-18T03:37:33+00:00",
+   "job": "2026-10-18T033702Z job-03",
+   "meshes": 16,
+   "switches": 15,
+   "distances": {
+    "0": {
+     "settings": 2,
+     "least": "0.150",
+     "largest": "0.385"
+    },
+    "2": {
+     "settings": 2,
+     "least": "0.186",
+     "largest": "0.348"
+    },
+    "4": {
+     "settings": 2,
+     "least": "0.256",
+     "largest": "0.260"
+    },
+    "6": {
+     "settings": 2,
+     "least": "0.184",
+     "largest": "0.234"
+    },
+    "8": {
+     "settings": 1,
+     "least": "0.200",
+     "largest": "0.200"
+    },
+    "9": {
+     "settings": 1,
+     "least": "0.320",
+     "largest": "0.320"
+    },
+    "12": {
+     "settings": 1,
+     "least": "0.185",
+     "largest": "0.185"
+    },
+    "13": {
+     "settings": 1,
+     "least": "0.136",
+     "largest": "0.136"
+    },
+    "16": {
+     "settings": 1,
+     "least": "0.164",
+     "largest": "0.164"
+    },
+    "18": {
+     "settings": 1,
+     "least": "0.155",
+     "largest": "0.155"
+    },
+    "20": {
+     "settings": 1,
+     "least": "0.207",
+     "largest": "0.207"
+    },
+    "22": {
+     "settings": 1,
+     "least": "0.156",
+     "largest": "0.156"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-11-28T03:46:21+00:00",
+   "job": "belenos_offcone_mechanisms/job-00",
+   "meshes": 2,
+   "switches": 15,
+   "distances": {
+    "20": {
+     "settings": 15,
+     "least": "0.643",
+     "largest": "0.896"
+    },
+    "22": {
+     "settings": 15,
+     "least": "0.189",
+     "largest": "0.238"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-11-28T03:50:14+00:00",
+   "job": "belenos_offcone_mechanisms/job-01",
+   "meshes": 2,
+   "switches": 15,
+   "distances": {
+    "20": {
+     "settings": 15,
+     "least": "0.861",
+     "largest": "0.881"
+    },
+    "22": {
+     "settings": 15,
+     "least": "0.202",
+     "largest": "0.221"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-11-28T03:54:22+00:00",
+   "job": "belenos_offcone_mechanisms/job-02",
+   "meshes": 2,
+   "switches": 15,
+   "distances": {
+    "20": {
+     "settings": 15,
+     "least": "0.871",
+     "largest": "0.898"
+    },
+    "22": {
+     "settings": 15,
+     "least": "0.201",
+     "largest": "0.241"
+    }
+   }
+  }
+ ],
+ "same_input_jobs": [
+  {
+   "submitted_utc": "2026-11-28T06:26:50+00:00",
+   "job": "belenos_job16_replay/job-00",
+   "meshes": 2,
+   "switches": 0,
+   "distances": {
+    "20": {
+     "settings": 10,
+     "least": "0.106",
+     "largest": "0.619"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-12-14T03:09:17+00:00",
+   "job": "2026-12-14T030917Z job-00",
+   "meshes": 17,
+   "switches": 0,
+   "distances": {
+    "20": {
+     "settings": 17,
+     "least": "0.011",
+     "largest": "0.177"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-12-14T03:19:35+00:00",
+   "job": "2026-12-14T031935Z job-01",
+   "meshes": 21,
+   "switches": 0,
+   "distances": {
+    "20": {
+     "settings": 21,
+     "least": "0.013",
+     "largest": "0.138"
+    }
+   }
+  },
+  {
+   "submitted_utc": "2026-12-22T21:01:06+00:00",
+   "job": "2026-12-22T205956Z override",
+   "meshes": 2,
+   "switches": 0,
+   "distances": {
+    "20": {
+     "settings": 6,
+     "least": "0.064",
+     "largest": "0.083"
+    }
+   }
+  }
+ ],
+ "failing_input_20": {
+  "settings_with_a_setting_before": 42,
+  "least_distance_from_any_input_of_the_same_mesh": "0.302",
+  "after_another_mesh": 21,
+  "least_distance_from_the_mesh_before_at_input_20": "0.280",
+  "least_distance_from_the_setting_before": "0.827"
+ },
+ "repeats_of_the_setting_before": [
+  {
+   "job": "belenos-transform- transform-repeat-block-0",
+   "index": 6,
+   "distance_from_own": "0.996",
+   "distance_from_setting_before": "0.031"
+  },
+  {
+   "job": "belenos-transform- transform-repeat-block-0",
+   "index": 14,
+   "distance_from_own": "0.997",
+   "distance_from_setting_before": "0.034"
+  },
+  {
+   "job": "belenos-transform- transform-repeat-block-0",
+   "index": 22,
+   "distance_from_own": "0.997",
+   "distance_from_setting_before": "0.033"
+  }
+ ]
+}
