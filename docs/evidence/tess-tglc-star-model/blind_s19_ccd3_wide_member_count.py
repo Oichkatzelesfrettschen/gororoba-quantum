@@ -80,7 +80,7 @@ def geometry_admit(lib: Path, device):
     import blind_s19_ccd3_wide_fused_unit as fu
     import torch
 
-    geo, state = fu.load_geometry(lib), {}
+    geo, state = fu.load_geometry(lib), dict[str, Any]()
 
     def admit(frame, sky19, ref, P, device_=None, chunk=1 << 16):
         P = np.asarray(P, np.float64)
