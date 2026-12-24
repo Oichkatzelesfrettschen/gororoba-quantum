@@ -2,7 +2,10 @@
 
 This is the complete argument for statement 12 of [README.md](README.md). It replaces no prediction: the outline in the
 seventh revision of [predictions-revision.md](predictions-revision.md) keeps the bytes committed before the runs, and
-this text adds the steps that outline leaves out. No proof checker has verified it.
+this text adds the steps that outline leaves out. The three values and the divisibility are kernel-checked in gororoba-math,
+`lean/GororobaMath/CayleyDickson/HalfSupportNullity.lean`, theorems `finrank_ker_mulLeft_low_low`, `finrank_ker_mulLeft_low_high`,
+`finrank_ker_mulLeft_low_unit` and `eight_dvd_finrank_ker_mulLeft_low_e`, for real coefficients at every m >= 0 (commit 4070f5249,
+sha256 bfc901468780f08f13a7d88171f6995f89c9f6f1adafc1c38cd68a851d07ee4d). That proof follows the plan of this text and shares its author.
 
 ## Setting
 

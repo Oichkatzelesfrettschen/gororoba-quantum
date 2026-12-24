@@ -230,10 +230,12 @@ coordinates vanish.
   points of statements 4 and 10, and is refuted at the two A_6 points of statement 13. The
   [repeated-root record](../cd-repeated-roots/README.md) proves it at every zero divisor of A_5; which zero divisors
   of nullity 12 and above have D_y identically zero is open from A_6 on.
-- Statement 12 is a written argument with exact checks; no proof checker has verified it. It gives a sufficient condition
-  and says nothing when p has a component outside A_m or when q is no multiple of a basis unit.
-- `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v, LeftMulMatrix.lean and
-  KernelCompression.lean are cited by path, sha256 and commit alone.
+- The three values and the divisibility of statement 12 are kernel-checked for the product of the gororoba-math tower (file and digest in
+  [nullity-eight-proof.md](nullity-eight-proof.md)). The reading of the K11 box and the nullities at |p| = 1 are exact computations outside
+  that proof. The statement gives a sufficient condition and says nothing when p has a component outside A_m or when q is no multiple of
+  a basis unit.
+- `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v, LeftMulMatrix.lean,
+  KernelCompression.lean and HalfSupportNullity.lean are cited by path, sha256 and commit alone.
 - The kernel-checked law of statement 9 is over the reals for the product of the gororoba-math tower. That `cd_sign` is
   the same product is checked at n = 2 to 11 (K10). The root formula of statement 9, and with it the independence of D_y
   from w_h in statement 11, is a written argument.
