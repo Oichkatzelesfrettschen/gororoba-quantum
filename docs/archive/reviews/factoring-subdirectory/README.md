@@ -216,13 +216,13 @@ neither found a defect to fix.
 
 | Id | Remark | Disposition |
 |---|---|---|
-| V1 | No manifest member imports `factoring/hybrid_shor.py`, so the manifest contract cannot notice its omission | Refuted: `runtime_contracts.py` is a member and imports it. With the entry removed, the contract raises "omits runtime_contracts.py's dependency factoring/hybrid_shor.py" |
+| V1 | No manifest member imports `factoring/hybrid_shor.py`, so the manifest contract cannot notice its omission | Refuted: `runtime_contracts.py` is a member and imports it. With the entry removed, the contract raises "omits runtime_contracts.py's dependency factoring/hybrid_shor.py". The omission test left this file out of its cases and now holds it |
 | V2 | `factoring/__main__.py` is optional, since `-m factoring.core` runs the same check | Refuted: under `-W error` that command stops on the runpy warning that the package has already loaded `factoring.core` (F5) |
-| V3 | The earlier analyzer closure keyed files by base name, so the two package initializers would have shared a key | Upheld, no action: the present closure keys by path, and no closure reached both packages |
+| V3 | The earlier `scripts_closure` keyed files by base name, so the two package initializers would have shared a key | Upheld, no action: the present closure keys by path, and no closure reached both packages |
 | V4 | `from factoring import NAME` no longer reaches the five standard-library names that the flat module imported | Upheld, no action: a search finds no consumer, and the 20 public names resolve |
 | G1 | The source-closure audit lists an undeclared file and still reports a match | Boundary, as in the predecessor: both scripts keep unmanifested files as separate observations, and `results/live/README.md` says so. The brief had claimed a refusal |
 | G2 | A path with a carriage return enters the rename map as a newline | Boundary: no tracked path holds one, and the case admits a kept row alone, no new value and no freed draw |
-| G3 | The Kaggle bundle leaves out six files behind the function-local import of `scripts/quandela_qrng.py` | As designed: `KERNEL_EXCLUDED_IMPORTS` names the provider modules, and no bundled file imports a dropped one |
+| G3 | The Kaggle bundle leaves out six files behind the function-local import of `scripts/quandela_qrng.py` | As designed: `KERNEL_EXCLUDED_IMPORTS` leaves out the lazy import of `qd_platform` in that one file, the other five follow from it, and no bundled file imports a dropped one |
 | G4 | In one of 40 seed cases the present rule admits what the rule before the change refused | As intended: the earlier refusal named the renamed sibling file, and both rules leave the unmoved file out |
 
 Beyond the earlier reads, vibe compared the resolver with a fresh interpreter on 347 random layouts that import cleanly and
