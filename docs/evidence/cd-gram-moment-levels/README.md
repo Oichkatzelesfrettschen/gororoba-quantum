@@ -188,8 +188,8 @@ spectral gap (Apers, Gribling, Sen and Szabó, Quantum 7, 1202 (2023)); the sing
 matrix by a low-degree polynomial dequantizes at constant precision (Gharibian and Le Gall, STOC 2022); and a
 dequantization of the Betti-number algorithm shows exponentially large dimension and Betti number necessary and not
 sufficient for a superpolynomial advantage (Berry and coauthors, PRX Quantum 5, 010319 (2024)). The hardness results above concern
-families that encode arbitrary local Hamiltonians or circuits; these Gram matrices are fixed by n and S, form a
-finite group of signed translations (the fixed-space record) and have operand-dependent quaternionic eigenspaces
+families that encode arbitrary local Hamiltonians or circuits; these Gram matrices are fixed by n and S, are
+sums of letters L_p^T L_q that generate a finite group of signed translations (the fixed-space record), and have operand-dependent quaternionic eigenspaces
 (statement 2), and structure of either kind can make a family classically easy.
 
 **Gap and falsifiers.** No source maps one-clean-qubit circuits into Cayley-Dickson Gram instances; that reduction is

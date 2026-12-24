@@ -387,18 +387,21 @@ def letter_map_tie(n: int) -> None:
         require(w.tolist() == target and sign.tolist() == direct, f"letter_map against cd_sign at n = {n}")
 
 
-def self_test() -> None:
-    """Each detector reads a known input and rejects a changed one."""
-    for n in (3, 4):
+def self_test_item(item: tuple[str, Any]) -> bool:
+    """One independent self-test check; self_test maps them over the process pool."""
+    name, arg = item
+    if name == "left":
+        n = arg
         dim = 1 << n
         left = [gram_record.left_matrix(n, ((p, 1),)) for p in range(dim)]
         for p, q in itertools.product(range(dim), repeat=2):
             product = left[p].transpose() * left[q]
             w, s = levels.letter_map(n, p, q)
             require(all(int(product[int(w[x]), x]) == int(s[x]) for x in range(dim)), "letter_map is L_p^T L_q")
-    for n in (5, 6, 7, 8):
-        letter_map_tie(n)
-    for n in (3, 4):
+    elif name == "tie":
+        letter_map_tie(arg)
+    elif name == "letters":
+        n = arg
         dim = 1 << n
         listed = set(levels.letters(n, tuple(range(dim))))
         left = [gram_record.left_matrix(n, ((p, 1),)) for p in range(dim)]
@@ -406,34 +409,47 @@ def self_test() -> None:
         for p, q in itertools.product(range(dim), repeat=2):
             defect = left[p].transpose() * left[q] + left[q].transpose() * left[p] != zero
             require(((p, q) in listed) == (p == q or defect), "letters lists exactly the pairs with a nonzero defect")
-    drawn6 = (1, 6, 11, 12, 13, 40, 33, 50, 27, 58, 7, 62)
-    pairs6 = {(p, q) for p, q in levels.letters(6, drawn6) if p != q}
-    left6 = {p: gram_record.left_matrix(6, ((p, 1),)) for p in drawn6}
-    zero6 = fmpz_mat(64, 64)
-    direct6 = {
-        (p, q)
-        for p, q in itertools.permutations(drawn6, 2)
-        if left6[p].transpose() * left6[q] + left6[q].transpose() * left6[p] != zero6
-    }
-    require(pairs6 == direct6, "letters at n = 6 against matrix defects")
-    for size in (1, 2, 3):
-        for chosen in itertools.combinations(range(16), size):
-            mu = commutant_dimension(4, chosen)
-            require(sum(group_route(4, chosen)["blocks"]) == mu, f"group route against the commutant at {chosen}")
-            require(sum(block_route(4, chosen)) == mu, f"block route against the commutant at {chosen}")
-    known = {(2, (1,)): 16, (4, (1, 10)): 64, (5, (0, 1, 15, 17)): 96, (5, (14, 19, 20, 23, 25, 26, 29, 30)): 4}
-    for (n, support), mu in known.items():
+    elif name == "letters6":
+        pairs6 = {(p, q) for p, q in levels.letters(6, arg) if p != q}
+        left6 = {p: gram_record.left_matrix(6, ((p, 1),)) for p in arg}
+        zero6 = fmpz_mat(64, 64)
+        direct6 = {
+            (p, q)
+            for p, q in itertools.permutations(arg, 2)
+            if left6[p].transpose() * left6[q] + left6[q].transpose() * left6[p] != zero6
+        }
+        require(pairs6 == direct6, "letters at n = 6 against matrix defects")
+    elif name == "commutant":
+        mu = commutant_dimension(4, arg)
+        require(sum(group_route(4, arg)["blocks"]) == mu, f"group route against the commutant at {arg}")
+        require(sum(block_route(4, arg)) == mu, f"block route against the commutant at {arg}")
+    elif name == "known":
+        n, support, mu = arg
         group = group_route(n, support)
         require(sum(group["blocks"]) == mu, f"group route mu at {support}")
         require(block_route(n, support) == group["blocks"], f"block route at {support}")
+    elif name == "rank_copy":
+        word_letters = tuple(levels.letters(5, arg))
+        require(
+            [block_rank(5, word_letters, d) for d in range(32)]
+            == [levels.block_item((5, word_letters, d, 1))[1] for d in range(32)],
+            "the rank-only copy equals block_item",
+        )
+        require(sum(group_route(5, arg, flip=True)["blocks"]) != 4, "a flipped sign changes the group route")
+    else:
+        raise RuntimeError(f"unknown self-test item {name}")
+    return True
+
+
+def self_test() -> None:
+    """Each detector reads a known input and rejects a changed one; the independent checks run through the pool."""
     support = (14, 19, 20, 23, 25, 26, 29, 30)
-    word_letters = tuple(levels.letters(5, support))
-    require(
-        [block_rank(5, word_letters, d) for d in range(32)]
-        == [levels.block_item((5, word_letters, d, 1))[1] for d in range(32)],
-        "the rank-only copy equals block_item",
-    )
-    require(sum(group_route(5, support, flip=True)["blocks"]) != 4, "a flipped sign changes the group route")
+    known = {(2, (1,)): 16, (4, (1, 10)): 64, (5, (0, 1, 15, 17)): 96, (5, support): 4}
+    items: list[tuple[str, Any]] = [("left", n) for n in (3, 4)] + [("tie", n) for n in (5, 6, 7, 8)]
+    items += [("letters", n) for n in (3, 4)] + [("letters6", (1, 6, 11, 12, 13, 40, 33, 50, 27, 58, 7, 62))]
+    items += [("commutant", c) for size in (1, 2, 3) for c in itertools.combinations(range(16), size)]
+    items += [("known", (n, s, mu)) for (n, s), mu in known.items()] + [("rank_copy", support)]
+    require(all(parallel.ordered_map(self_test_item, items, 1)), "self-test items")
     require(
         kind(True, True) == "equal" and kind(False, True) == "rank_only" and kind(True, False) == "classes_only",
         "kinds",
