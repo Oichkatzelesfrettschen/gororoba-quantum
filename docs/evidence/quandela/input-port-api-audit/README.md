@@ -152,20 +152,9 @@ annotations and type/path rejection. Native descriptor-one output reaches
 stderr while JSON-RPC remains parseable. Two HTTP reads synchronize through
 worker-thread events, proving the event loop can serve a concurrent request.
 
-The portal route map records 59 literal `request$1` call sites in WebIDE
-bundle `index-DrG4GsjV.js`, SHA-256
-`2f86182fa9ea5999d49645c2553e6b645e7d390249838c9261b2132f51051c7e`.
-The matching source identity also appears in the retained
-[guide manifest](../../../notes/quandela/guide/MANIFEST.json).
-The map is lexical evidence rather than proof of complete route coverage or
-runtime reachability. Dynamic route templates retain their unresolved expressions.
-The offline inventory replay pins the route-map bytes to SHA-256
-`29842b690e3fd8a48fa3d36286c5f7ec7258ba9639a62f9f5b6410a9f91c7262`.
-That integrity check preserves the reviewed lexical evidence. The map is not
-recomputed: Article 10.2 of the Quandela Cloud terms forbids reverse engineering
-of the console, so no script reads the portal's script files.
-The three literal strings `hardware_config`, `hardware_info` and
-`circuit_input_ports` are absent from that bundle.
+A list of the routes that the portal's script file calls stood here until 2026-12-24. It is removed: Article 10.2 of the
+Quandela Cloud terms forbids reverse engineering of the console, and no result used the list. No script reads the
+portal's script files.
 
 Live read-only probes on 22 October 2026 observed:
 
@@ -197,7 +186,7 @@ that successor's three raw schemas. An offline replay uses the successor's own
 ledger and leaves the historical digests as they are. The ledger records
 retrieved identity; an unreviewed successor remains a new evidence object.
 
-The historical capture in this directory always uses the four reviewed
+The historical capture in this directory always uses the three reviewed
 code-pinned SHA-256 values, including each raw OpenAPI document's digest in
 the table above. A local successor ledger cannot replace those historical
 pins. A historical copy without a successor ledger also uses those pins.
@@ -214,8 +203,7 @@ the client repairs and the remaining execution conditions.
 ## Input-map and client-contract refresh
 
 The 23 October 2026 read-only refresh reproduced all four code-pinned source
-digests: the Cloud, Toolbox and Account schemas and the lexical
-portal route map match the retained capture above. The operation denominator
+digests of that day; the Cloud, Toolbox and Account schemas match the retained capture above. The operation denominator
 remains 56 schema entries and 53 distinct origin/method/path combinations.
 The Account reference defect remains. The matching portal bundle contains
 zero occurrences of `hardware_config`, `hardware_info`, `circuit_input_ports`

@@ -42,19 +42,6 @@ def test_api_inventory_keeps_charged_gets_separate_from_observations() -> None:
         inventory(document)
 
 
-def test_offline_api_replay_rejects_a_changed_portal_map(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from quandela_api_inventory import main
-
-    source = Path(__file__).resolve().parents[2] / "docs/evidence/quandela/input-port-api-audit"
-    target = tmp_path / "capture"
-    shutil.copytree(source, target)
-    portal = target / "portal-route-map.json"
-    portal.write_bytes(portal.read_bytes().replace(b'"GET"', b'"PUT"', 1))
-    monkeypatch.setattr(sys, "argv", ["quandela_api_inventory", str(target)])
-    with pytest.raises(ValueError, match="portal"):
-        main()
-
-
 @pytest.mark.parametrize("name", ["cloud", "toolbox", "account"])
 def test_historical_raw_capture_rejects_matching_inventory_rewrite(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str
@@ -123,10 +110,7 @@ def test_historical_code_pins_override_a_rewritten_local_ledger(
     target = tmp_path / "capture"
     shutil.copytree(source, target)
     (target / "cloud-openapi.json").write_bytes(b'{"info":{},"paths":{}}')
-    digests = {
-        path.name: hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in [*target.glob("*-openapi.json"), target / "portal-route-map.json"]
-    }
+    digests = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in target.glob("*-openapi.json")}
     (target / "capture-sha256.json").write_text(
         json.dumps({"schema": "quandela-api-capture-sha256-v1", "sha256": digests})
     )
