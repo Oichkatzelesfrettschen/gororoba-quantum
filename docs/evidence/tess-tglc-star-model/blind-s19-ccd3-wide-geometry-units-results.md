@@ -128,6 +128,9 @@ registers or fewer (6 blocks); 130 less 48 accumulators gives 82, so that unit n
 The RTX 4090 Laptop GPU run of 120 products (2.80 s a run, 276 clock samples, median 2122.5 MHz, 292.4 operations per
 SM per clock) is void: the 8-bit row kept all 120 outputs of 256 MiB each alive at once, 30 GiB on a 16 GiB card, so the
 throughput fell 15 percent from the 20-product run while the clock rose from 1,590 to 2,122.5 MHz. The 8-bit and fp8 rows
-now drop each output before the next product starts. The prediction compares the two cards and stays open until both
-run the streamed rows. The rerun on the RTX 4090 stopped at a Windows reset with the laptop on battery
+now drop each output before the next product starts. On the RTX 4070 Ti, idle at the start (210 MHz, 10 W), the
+streamed 8-bit row runs 2.23 s a run with 223 clock samples, median 2,640 MHz, and 373.5 operations per SM per clock
+([blind-s19-ccd3-wide-u5-rtx4070ti-streamed.json](blind-s19-ccd3-wide-u5-rtx4070ti-streamed.json), torch 2.16.0, measured
+2026-12-24 at 20:07 UTC on the build host). The prediction compares the two cards and stays open until the RTX 4090 runs
+the streamed rows. The rerun on the RTX 4090 stopped at a Windows reset with the laptop on battery
 (gororoba-infrastructure host record), so it waits for the laptop on AC.
