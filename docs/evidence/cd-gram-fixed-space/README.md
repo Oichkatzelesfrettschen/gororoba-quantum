@@ -105,3 +105,6 @@ reaches the bound. **Evidence class:** the condition is proved; the counts are c
 "$PYTHON" -B -W error scripts/cd_gram_fixed_space.py --check docs/evidence/cd-gram-fixed-space/result.json
 "$PYTHON" -B -W error scripts/cd_gram_fixed_space.py --self-test
 ```
+
+`--out` took 2,969 s with six workers and one BLAS thread per worker (137 MB peak per process); the eight supports at
+n = 8 cost about 140 s each and the self-test takes about 2 s.

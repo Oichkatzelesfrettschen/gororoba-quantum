@@ -6207,7 +6207,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --check docs/evidence/cd-gram-fixed-space/result.json",
       "name": "core-cd-gram-fixed-space",
-      "seconds": 2000.0,
+      "seconds": 2969.0,
       "workers": "all",
       "replays": [
         "docs/evidence/cd-gram-fixed-space/result.json"
