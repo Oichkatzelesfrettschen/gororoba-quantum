@@ -1,12 +1,14 @@
 """Operating characteristics of the three Pauli-frame experiments (exploratory simulation).
 
 garnet and kingston: circuits of the A_5 complex kernel. Every operand is sent as compiled, in copies, and in random
-frames; its reading 8 + 8 r is compared with its own exact value, 4 for s124 and 8 for s808, without a subtraction. The
-verdict uses no model of the errors. An operand whose compiled reading O lies three standard errors off its value is
-"frame-dependent" when its frames scatter beyond shot noise and drift (level 0.005) and their mean F keeps less than
-half of the displacement, "shared" when F keeps at least half and lies three standard errors off, and otherwise
-"unresolved". Drift is read from the copies. The planted causes: coherent errors, leakage that moves population, a ZZ
-phase between spectator leaves, a displacement of 0.75 common to all circuits, and small errors alone.
+frames; its reading 8 + 8 r is compared with its own exact value, 4 for s124 and 8 for s808, without a subtraction.
+The verdict uses no model of the errors. The reading O of the compiled circuits and the mean F over frames are each
+displaced when they lie three standard errors and at least 0.3 off that value. O displaced alone is "frame-dependent"
+when the frames scatter beyond noise (level 0.005) and "unresolved" when they do not; F on the side of O is "shared";
+F displaced without O, or on the other side, is "hidden", a bias that the compiled circuit does not show; neither is
+"quiet". The variance is shot noise times decision.PHI, as in the retained analyses, which covers the disagreement of
+the copies seen so far. The planted causes: coherent errors, leakage that moves population, a ZZ phase between
+spectator leaves, a displacement of 0.75 common to all circuits, and small errors alone.
 retained: the readings before subtraction and the agreement of the copies in the three runs on Garnet.
 grover: one-iteration Grover circuits in random frames, two copies each in two blocks, on the same Kingston placements;
 the covariance of the two copies over frames against its permutation distribution within a block.
@@ -33,6 +35,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_a5_pulse_model as model  # noqa: E402
 import pauli_frames as frames  # noqa: E402
 
+import a5_complex_kernel_decision as decision  # noqa: E402
 import grover4_depth as grover  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
@@ -44,14 +47,14 @@ RETAINED = {
 }
 KINGSTON = ROOT / "results/live/2026-12-23T182812.294608Z/record.json"
 EXACT = {"s124": 4.0, "s808": 8.0}
-# jobs: each holds two copies of the eight compiled circuits, one identity frame and nine random frames of them
-JOBS = {"garnet": (2, 4, 8), "kingston": (1,)}
+# jobs: each holds two copies of the eight compiled circuits and ten random frames of each
+JOBS = {"garnet": (2, 4), "kingston": (1,)}
 SHOTS, KEPT = {"garnet": 5000, "kingston": 4000}, {"garnet": 0.72, "kingston": 1.0}
-COPIES, FRAMES = 2, 9
+COPIES, FRAMES = 2, 10
 DRIFT = 0.0045  # spread of a selector probability between copies of one circuit in the first retained run
 CAUSES = ("coherent", "leakage", "crosstalk", "shared", "small")
 DEVICES, TRIALS, GROVER_FRAMES, GROVER_SHOTS = 48, 200, 8, 4000
-DISPLACED = 3.0  # standard errors of a displaced reading
+DISPLACED, SMALLEST = 3.0, 0.3  # standard errors and size of a displaced reading
 
 
 def kingston_device(placement: int) -> model.Device:
@@ -117,27 +120,25 @@ def ratio(p: model.Array) -> model.Array:
     return np.asarray((c - a) / (c + a))
 
 
-def ratio_variance(p: model.Array, kept: float, excess: model.Array | float = 0.0) -> model.Array:
+def ratio_variance(p: model.Array, kept: model.Array | float) -> model.Array:
     c, a = p[..., 1] - p[..., 0], p[..., 3] - p[..., 2]
-    shot = p * (1 - p) / kept + excess
+    shot = decision.PHI * p * (1 - p) / kept
     return np.asarray(4 * (a**2 * shot[..., :2].sum(-1) + c**2 * shot[..., 2:].sum(-1)) / (c + a) ** 4)
 
 
 def verdict(copies: model.Array, framed: model.Array, kept: float, exact: float) -> dict[str, model.Array]:
     """The rule on one operand: selector-zero frequencies (run, copy or frame, circuit) with kept shots a circuit."""
     number, count, pooled = copies.shape[1], framed.shape[1], copies.mean(1)
-    excess = (copies.var(1, ddof=1) - pooled * (1 - pooled) / kept).mean(1).clip(min=0)[:, None]
     o = 8 + 8 * ratio(pooled) - exact
-    se_o = 8 * np.sqrt(ratio_variance(pooled, number * kept, excess / number))
+    se_o = 8 * np.sqrt(ratio_variance(pooled, number * kept))
     single = 8 + 8 * ratio(framed) - exact
     f, scatter = single.mean(1), single.var(1, ddof=1)
-    noise = 64 * ratio_variance(framed, kept, excess[:, None]).mean(1)
+    noise = 64 * ratio_variance(framed, kept).mean(1)
     se_f = np.sqrt(np.maximum(scatter, noise) / count)
-    kept_part, size = np.sign(o) * f, np.abs(o)
-    displaced = size >= DISPLACED * se_o
+    moved_o = np.abs(o) >= np.maximum(DISPLACED * se_o, SMALLEST)
+    moved_f = np.abs(f) >= np.maximum(DISPLACED * se_f, SMALLEST)
     spread = scatter * (count - 1) / noise > chi2.ppf(0.995, count - 1)
-    dependent = displaced & spread & (kept_part < size / 2)
-    shared = displaced & (kept_part >= size / 2) & (kept_part >= DISPLACED * se_f)
+    together = moved_o & moved_f & (o * f > 0)
     return {
         "compiled": o,
         "compiled_se": se_o,
@@ -145,10 +146,11 @@ def verdict(copies: model.Array, framed: model.Array, kept: float, exact: float)
         "frames_se": se_f,
         "sigma": np.sqrt(np.maximum(0, scatter - noise)),
         "spread": spread,
-        "displaced": displaced,
-        "frame_dependent": dependent,
-        "shared": shared,
-        "unresolved": displaced & ~dependent & ~shared,
+        "quiet": ~moved_o & ~moved_f,
+        "frame_dependent": moved_o & ~moved_f & spread,
+        "unresolved": moved_o & ~moved_f & ~spread,
+        "shared": together,
+        "hidden": moved_f & ~together,
     }
 
 
@@ -195,9 +197,7 @@ def retained() -> dict[str, Any]:
             pooled = [np.sum(tables[k], axis=0) for k in keys]
             kept = np.array([c.sum() for c in pooled])
             p = np.array([c[: len(c) // 2].sum() for c in pooled]) / kept
-            shot = p * (1 - p) / kept
-            c, a = p[1] - p[0], p[3] - p[2]
-            error = 16 * math.sqrt(a**2 * (shot[0] + shot[1]) + c**2 * (shot[2] + shot[3])) / (c + a) ** 2
+            error = 8 * math.sqrt(float(ratio_variance(p, kept)))
             readings[operand] = {"exact": exact, "reading": round(float(8 + 8 * ratio(p)), 2), "se": round(error, 2)}
         out[name] = readings | {"copies": {"chi_square": round(total), "freedom": freedom}}
     return out

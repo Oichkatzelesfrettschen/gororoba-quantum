@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_a5_pulse_model as model  # noqa: E402
 import pauli_frames as frames  # noqa: E402
-from pauli_frame_plan import grover, kingston_device, star_circuit, verdict  # noqa: E402
+from pauli_frame_plan import grover, kingston_device, retained, star_circuit, verdict  # noqa: E402
 
 from gram_decoder import require  # noqa: E402
 
@@ -86,39 +86,49 @@ def test_planted_errors_keep_the_norm_and_move_the_law() -> None:
         require(np.abs(after - before).max() > 1e-3, "the planted error moves it")
 
 
-def table(readings: list[float], jitter: float = 0.0) -> model.Array:
+def table(readings: list[float]) -> model.Array:
     """Selector-zero probabilities (1, row, 4) whose reading 8 + 8 r is the given one, contrast 0.4 in all."""
     rows = []
-    for n, value in enumerate(readings):
+    for value in readings:
         r = (value - 8) / 8
         c, a = 0.2 * (1 + r), 0.2 * (1 - r)
-        rows.append([0.5 - c / 2, 0.5 + c / 2 + jitter * (-1) ** n, 0.5 - a / 2, 0.5 + a / 2])
+        rows.append([0.5 - c / 2, 0.5 + c / 2, 0.5 - a / 2, 0.5 + a / 2])
     return np.array([rows])
+
+
+CELLS = ("quiet", "frame_dependent", "unresolved", "shared", "hidden")
+WIDE, STILL = [3.2, 4.8, 3.4, 4.6, 3.6, 4.4, 3.3, 4.7], [4.0, 4.1, 3.9, 4.0, 4.1, 3.9, 4.0, 4.0]
 
 
 @pytest.mark.parametrize(
     ("compiled", "framed", "name"),
     [
-        (5.0, [3.2, 4.8, 3.4, 4.6, 3.6, 4.4, 3.3, 4.7], "frame_dependent"),
-        (3.0, [3.2, 4.8, 3.4, 4.6, 3.6, 4.4, 3.3, 4.7], "frame_dependent"),
-        (5.0, [5.0, 4.9, 5.1, 5.0, 4.9, 5.1, 5.0, 5.0], "shared"),
-        (5.0, [4.0, 4.1, 3.9, 4.0, 4.1, 3.9, 4.0, 4.0], "unresolved"),
+        (5.0, WIDE, "frame_dependent"),
+        (3.0, WIDE, "frame_dependent"),
+        (5.0, STILL, "unresolved"),
+        (5.0, [v + 1 for v in STILL], "shared"),
+        (4.0, [v + 1 for v in STILL], "hidden"),
+        (3.0, [v + 1 for v in STILL], "hidden"),
+        (4.0, STILL, "quiet"),
+        (4.2, STILL, "quiet"),
     ],
 )
 def test_the_verdict_names_the_planted_case(compiled: float, framed: list[float], name: str) -> None:
     found = verdict(table([compiled] * 8), table(framed), 40000, 4.0)
-    names = [k for k in ("frame_dependent", "shared", "unresolved") if found[k][0]]
-    require(bool(found["displaced"][0]) and names == [name], f"{names} is {name}")
+    require([k for k in CELLS if found[k][0]] == [name], f"compiled {compiled} is {name}")
 
 
-def test_a_reading_at_its_value_is_not_displaced() -> None:
-    found = verdict(table([4.05] * 8), table([4.0] * 8), 4000, 4.0)
-    require(not found["displaced"][0], "0.05 lies within the error")
+def test_every_run_gets_one_verdict() -> None:
+    draws = np.random.default_rng(6)
+    copies, framed = (np.clip(table([4.0] * 8) + draws.normal(scale=0.03, size=(500, 8, 4)), 0, 1) for _ in range(2))
+    found = verdict(copies, framed, 3600, 4.0)
+    require(bool((np.sum([found[k] for k in CELLS], axis=0) == 1).all()), "the cells cover every run once")
 
 
-def test_drift_between_copies_widens_the_error() -> None:
-    still, moving = (verdict(table([4.5] * 8, j), table([4.0] * 8), 40000, 4.0) for j in (0.0, 0.02))
-    require(moving["compiled_se"][0] > 2 * still["compiled_se"][0], "copies that disagree widen the error")
+def test_the_retained_readings_match_the_merged_analysis() -> None:
+    second = retained()["second star, 2026-12-24"]
+    require(second["s124"] == {"exact": 4.0, "reading": 4.43, "se": 0.23}, "4.43 +- 0.23 as in the retained case")
+    require(second["s808"] == {"exact": 8.0, "reading": 8.41, "se": 0.11}, "8.41 +- 0.11 as in the retained case")
 
 
 def test_the_star_circuits_read_the_grover_law_on_every_placement() -> None:

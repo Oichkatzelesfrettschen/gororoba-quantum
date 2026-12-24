@@ -11,11 +11,11 @@ Verdict: change first. The reader confirmed the frame construction, the error fo
 |---|---|
 | Leakage without any coherent error gives the verdict "coherent" | Accepted. The verdict names a class, "frame-dependent" or "shared", and no mechanism. A first repair, a fit with a leakage term, failed: its channel moved no population (second read, finding 6) |
 | On IBM two quarter turns of one phase merge into a half turn | Accepted: barrier inside the slot, no optimization, and a refusal unless the submitted instruction sequences agree |
-| "Not coherent" is wrong in 5.2 percent of coherent Kingston devices | Accepted: rates restated for the new rule; "shared" under coherent errors is 0.05 on Garnet and 0.00 on a Kingston star |
+| "Not coherent" is wrong in 5.2 percent of coherent Kingston devices | Accepted: rates restated for the new rule; "shared" under coherent errors is 0.01 on a Garnet star and 0.00 on a Kingston star |
 | The rule sees a displacement above 4 only | Fixed: both sides |
 | The quiet spread is not relaxation; drift lands in sigma | Fixed: the text names the source, and the copies of the compiled circuits estimate the drift |
 | 96 circuits buy one star, not three | Refuted: a Kingston circuit runs on all three stars at once, as the earlier case did; the table now says so |
-| The identity frame separates the pulse pattern from the frame | Accepted: four circuits, held out |
+| The identity frame separates the pulse pattern from the frame | Accepted at first, then dropped: with one copy a job its difference from O has an error near 0.17, and no rule used it |
 | The plan code has no test | Fixed for the verdict, the planted errors, the star circuits and the placements |
 | The price is an extrapolation | Stated as a limit, with the ceiling |
 | Probe the errors of the first star directly | Not taken: no gate-error model fits the retained counts of any star, so fitted probe phases could not be carried to the reading |
@@ -29,14 +29,14 @@ Verdict: change first. That head fitted 15 gate errors to the frames and predict
 | 1. A ZZ phase between leaves, outside the model, returns "explained" with a wrong cause | Confirmed. The fit and its verdict are removed; that error is now planted in the simulation of a rule that uses no model |
 | 2. A poor fit widens the agreement test | Confirmed; removed with the fit |
 | 3. The simulation plants errors of the model only | Confirmed; leakage that moves population and crosstalk are planted |
-| 4. The table lacks a cell for a quiet reading with a displaced prediction | Moot: there is no prediction |
-| 5. An error in the readout calibration enters the T2 factor | Moot for the verdict: a readout error of the selector alone cancels in r. Garnet jobs carry four prepared states for later models |
+| 4. The table lacks a cell for a quiet reading with a displaced prediction | Accepted for the new rule as well: the cell "hidden" |
+| 5. An error in the readout calibration enters the T2 factor | Moot for the verdict: a readout error of the selector alone cancels in r. |
 | 6. The leakage channel is pure dephasing | Confirmed; replaced by one that moves population, with a test |
 | 7. One minimum from two starts; the stated errors contain the prior | Moot |
 | 8. "11 of 11" bounds a failure rate at 27 percent only | Accepted; the new rates come from 48 devices with 200 runs each |
-| 9. The herald could select by outcome | Refuted by its order: it is measured before the circuit. The remaining path is stated as a limit |
+| 9. The herald could select by outcome | Answered by an argument, without a check: it is measured before the circuit. Stated as a limit |
 | 10. The Grover table does not support "below 0.003" | Accepted; a null bounds the spread at about 0.013 |
-| 11. Frame s808 as well | Accepted, and found necessary: s808 itself reads five standard errors off its value in two of three runs |
+| 11. Frame s808 as well | Accepted, and found necessary: s808 itself reads 4.2 and 3.7 standard errors off its value in two of three runs |
 | 12. Is the displacement in the gates at all? | Left open by the plan: the verdict names a class |
 
 ## Checks that decided the change (exploratory)
@@ -45,3 +45,16 @@ Verdict: change first. That head fitted 15 gate errors to the frames and predict
 - Eleven additions to the 15-parameter model (readout, readout crosstalk, leakage in two directions, spectator phases, axis tilt, detuning, idle ZZ, losses per gate and per coupler) leave 8 or more on
   the first star. The largest models predict the other run worse.
 - Control, asked for by the Advisor: the same model on the second star, whose reading passed. It leaves 24, and 13 with free readout. The model is inadequate on every star, so its fit names no cause.
+
+This read covered the superseded design. The order set by the owner asks for no further reader of the present one.
+
+## Advisor, head f0f1807aa
+
+| Finding | Disposition |
+|---|---|
+| 1. No cell for a quiet compiled circuit with displaced frames; leakage falls there in 81 percent of the runs | Fixed: F is judged on its own, the cell is "hidden", and leakage reads "hidden" in 0.94 of the runs. Averaging over frames is recommended only where F is not displaced |
+| 2. The retained readings carry smaller errors than the merged case | Fixed: one variance, shot noise times decision.PHI, in the table and the rule; a test compares it with the merged numbers |
+| 3. The identity frame has no rule | Dropped, with the readout circuits |
+| 4. s124 reads high on both stars; ask the owner about two jobs on each | Adopted as the recommendation: the rates of two jobs a star are close to those of four. The owner decides with the price |
+| 5. The answer about the herald is an argument | Labeled so |
+| 6. Garnet's submitted form must keep both quarter turns | A check of the mock run |
