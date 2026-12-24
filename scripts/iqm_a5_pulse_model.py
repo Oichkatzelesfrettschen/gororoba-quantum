@@ -113,6 +113,7 @@ class Device:
         self.t1 = [cal.values[f"characterization.model.{q}.t1_time"] for q in self.patch]
         self.t2 = [cal.values[f"characterization.model.{q}.t2_time"] for q in self.patch]
         self.readout = [cal.readout(q, True) for q in self.patch]
+        self.quarter, self.cz_time = DURATIONS["r"], DURATIONS["cz"]
         self.circuits: dict[Key, list[dict[str, Any]]] = {}
         for operand in builder.OPERANDS:
             for kind in operand.kinds:
@@ -147,7 +148,7 @@ class Device:
             start = max(clock[q] for q in qubits)
             for q in qubits:
                 rho = self.idle(rho, q, start - clock[q], math.exp(x[14]))
-                clock[q] = start + DURATIONS["r" if step["name"] == "prx" else "cz"]
+                clock[q] = start + (self.quarter if step["name"] == "prx" else self.cz_time)
             if step["name"] == "prx":
                 q = qubits[0]
                 rho = on_qubit(rho, RULES[rule](step["args"]["angle"], step["args"]["phase"], x[q]), q)
