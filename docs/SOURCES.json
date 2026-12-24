@@ -1023,6 +1023,12 @@
       "doi": "10.1007/978-3-642-66282-9",
       "venue": "Classics in Mathematics, reprint of the 1980 edition (Springer, 1995)",
       "receipt_url": "https://api.crossref.org/works/10.1007/978-3-642-66282-9"
+    },
+    "docs/notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1007/BFb0082284",
+      "venue": "Lecture Notes in Mathematics 496 (Springer, 1975)",
+      "receipt_url": "https://api.crossref.org/works/10.1007/BFb0082284"
     }
   },
   "web_sources": [
@@ -4488,6 +4494,24 @@
       "bytes": 3065,
       "retrieved_at_utc": "2026-11-14T00:28:27+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, publisher, both ISBNs, year and series title for the reprint; the record carries no edition statement",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md",
+      "url": "https://api.crossref.org/works/10.1007/BFb0082284",
+      "sha256": "937299d3abae8a15427042ab0970d50e62acf6eb5afd185c45b9fe182398a790",
+      "bytes": 2406,
+      "retrieved_at_utc": "2026-12-24T04:21:32+00:00",
+      "reading_scope": "Crossref DOI metadata: title, both authors, publisher, both ISBNs and the year 1975 for the volume; the record carries no volume number",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md",
+      "url": "https://api.crossref.org/works/10.1007/BFb0082285",
+      "sha256": "80739d39019279912131a16ff9bd684a536427d2880f5dd062d9907f1f4c507c",
+      "bytes": 9317,
+      "retrieved_at_utc": "2026-12-24T04:21:32+00:00",
+      "reading_scope": "Crossref DOI metadata: chapter title as registered (K-theorem), author Hodgkin, pages 1-101 and the containing volume",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17115,6 +17139,34 @@
         "evidence_locator": "Original PDF page 5, the Springer-Verlag imprint page of the reprint with the line (c) Springer-Verlag Berlin Heidelberg 1995",
         "reading_scope": "Rights notice on the imprint page of the PDF; the note carries the content reading scope.",
         "evidence_summary": "Springer-Verlag copyright notice (c) 1995 with all rights reserved on the imprint page of the reprint; no redistribution grant in the PDF; the Crossref record names only the Springer text-mining terms."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1007/BFb0082284",
+      "note": "docs/notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "3e70ea425727c6be6c2cd6b6c6085ab04debc138c594d9f98b6abf83ecc61893",
+      "bytes": 4035951,
+      "pages": 296,
+      "audited_at_utc": "2026-12-24T04:21:32+00:00",
+      "excluded_published_path": "docs/pdf/hodgkin-1975-equivariant-kunneth-theorem.pdf",
+      "local_cache_path": "docs/local_source_cache/hodgkin-1975-equivariant-kunneth-theorem.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 2, the Springer imprint page with the sentence This work is subject to copyright. All rights are reserved and the line (c) by Springer-Verlag Berlin Heidelberg 1975",
+      "rights_reason": "The PDF page 2 states that the work is subject to copyright with all rights reserved and carries the line (c) by Springer-Verlag Berlin Heidelberg 1975, and holds no redistribution grant from the rights holder; the Crossref records list only the Springer text-mining terms, which are no Creative Commons or public-domain grant. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "3e70ea425727c6be6c2cd6b6c6085ab04debc138c594d9f98b6abf83ecc61893",
+        "verified_at_utc": "2026-12-24T04:21:32+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1007/BFb0082284",
+        "evidence_sha256": "3e70ea425727c6be6c2cd6b6c6085ab04debc138c594d9f98b6abf83ecc61893",
+        "evidence_locator": "Original PDF page 2, the Springer imprint page with the sentence This work is subject to copyright. All rights are reserved and the line (c) by Springer-Verlag Berlin Heidelberg 1975",
+        "reading_scope": "Rights notice on the imprint page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "Springer copyright line (c) 1975 with all rights reserved on the imprint page; no redistribution grant in the PDF; the Crossref records name only the Springer text-mining terms."
       }
     }
   ],
