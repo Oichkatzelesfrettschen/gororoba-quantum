@@ -11,6 +11,7 @@ stay in ignored files.
 | opencode | opencode-go/subq-savant-1.4-free#high | aafc95ac2 | report, 11 findings and three notes in its claim tally and conjectures, static reading only (its session refused the interpreter and git log); tree unchanged |
 | opencode (optional second free seat) | flint-v1.1, hy4-flash and mimo-v2.6-flash, free Zen rows | - | not run: `provider.free-limit` on all three, 2026-12-23T19:34Z |
 | Advisor | advisor tool | 22d0a6d38 with this table | see "Advisor" |
+| opencode (owner's choice before the merge) | beam-contributor#high and iceman-contributor-free (Go free rows), deepseek-v4.1-flash-free#high and hy4-flash-free#high (Zen free rows) | 507e67366 on the [third brief](brief-third.md) | four reports; each ran the tests and the self-test; every verdict confirmed; tree unchanged |
 | Codex (hosted) | one round | 9c7d18cfe | three findings, P1 each; see "Hosted round" |
 | grok | grok-4.7, high, in the review sandbox on an export limited to the cited files | 0480ab14d | report, three proofs, four findings; reran the README numbers against result.json in plain Python; did not run the producer; tree unchanged |
 
@@ -21,7 +22,7 @@ inside its bracket) and recomputed the L2e means under r = 0 and r = 1 for the t
 
 | # | Reader | Finding | Disposition |
 |---|---|---|---|
-| 1 | agy 1, Savant 5 | the normalization ranges read 0.984 and 0.996 where the minima are 0.983468 and 0.996503 | Fixed in 7fad7ddf5: 0.983 and 0.997, from the stored `truncation_summary` |
+| 1 | agy 1, Savant 5; see row 28 | the normalization ranges read 0.984 and 0.996 where the minima are 0.983468 and 0.996503 | Fixed in 7fad7ddf5: 0.983 and 0.997, from the stored `truncation_summary` |
 | 2 | agy 2 | "another integer on 35" counts occurrences; the supports are 28 | Fixed in 7fad7ddf5: both counts stand in the record and the README |
 | 3 | agy 3, Savant 9 | `validate` leaves derived fields of L3 and L4 and several README ranges unchecked | Fixed in 7fad7ddf5 for the L3 and L4 fields that follow from stored fields; the ranges are stored and recomputed. `validate` did not recount M_1 from the support (Advisor); since the hosted round it recounts M_1 and the mixing letters on all 28 supports of L3 and L4. Boundary for a value that only the computation decides (a degree, a bracket end, ln N_J, a second moment, a fixed dimension): `--check` guards it, and the docstring says so |
 | 4 | Savant 9, second half | several self-test lines have no failing partner | Fixed in 7fad7ddf5 for the root floor, the difference rank and the mixing-letter count. Boundary for the rest: a comparison with a closed form or an independent implementation (Poisson, rho* near 0, the merged truncation rule, the sign table) |
@@ -73,3 +74,22 @@ The owner chose no further reader at the second T3 offer, on head 9c7d18cfe.
 | 25 | an unmarked test reads the retained result and pins its numbers, so a pull-request workflow runs a record check | Fixed in the commit that adds this section: the test is gone. The record stores the calibration count and the ranges of ln F, `validate` recomputes them, and the on-demand record gate runs both; the tests keep constructed inputs |
 | 26 | the anticommutation test multiplies 128 pairs of dense matrices serially, above the 100 ms bound of a serial loop | Fixed in the same commit: the identities are array operations on sign tables, 15 ms at n = 3 to 7. The same defect stood in the self-test, whose n = 10 table took a million serial sign calls; the self-test now takes 0.3 s in place of 2.2 s |
 | 27 | the map row places the gap ratio between GOE and GUE at n = 5 to 8, and the mean at n = 5 is 0.507, below GOE 0.5307; it also calls the ratios exact | Fixed in the same commit: below GOE at n = 5, between the two at n = 6 to 8, with the ratios marked as float from exact levels. No local reader found it |
+
+## Third local pass, after the hosted round
+
+The owner answered the merge question with these readers. All four confirm the lower bound on mu, the array identities, the
+verdicts against predictions.md and the dispositions of rows 19 to 27.
+
+| # | Reader | Finding | Disposition |
+|---|---|---|---|
+| 28 | iceman 1 | "0.997 to 1.005" at k = 3584 excludes the stored extremes 0.996503 and 1.005026 | Fixed in the commit that adds this section: the intervals of statement 3 are rounded outward, which replaces the rounding to nearest of row 1 |
+| 29 | hy4 1 | the self-test loop of 6,656 `cd_sign` calls at n = 8 to 20 is serial, and the self-test takes 0.3 s, above the 100 ms bound | Refuted: the bound applies to the loop, which takes 17.5 ms (five runs, 17.2 to 17.5); imports and other controls take the rest |
+| 30 | hy4 2 | the gate estimate reads 760 s and the README gives up to 1,083 s | Fixed in the same commit: 1,083 s |
+| 31 | hy4 3, beam 3, iceman 3 | ln F uses the midpoint of the lambda bracket, and 10.7 is tight at the bracket ends | Confirmed and stated in the same commit: the largest value at either end is 10.69988. beam's estimate of 1.3 for the width effect is refuted: it is 0.022 |
+| 32 | hy4 4, DeepSeek 4 | the cell (n = 7, m = 112, J = 6) and the shift below 1e-5 are in no stored field | Boundary: both follow from stored entries, which `--check` recomputes; hy4 and DeepSeek confirm them by hand |
+| 33 | hy4, conjecture | equality of mu for n >= 5, m >= 3 and rank at least n - 2 | Refuted by an exploratory enumeration of this session: at n = 5 the support {0, 1, 15, 17} has rank 3 and mu = 96 against 8. The README states how often the bound is exceeded |
+| 34 | DeepSeek 2 | "on every support of the record" goes beyond the four L4 supports that store blocks | Fixed in the same commit |
+| 35 | DeepSeek 3 | four and nine supports make thirteen; the fourteenth is unnamed | Fixed in the same commit: the n = 5 support of the self-test |
+| 36 | DeepSeek 1 | the calibration rule is weaker than the text of the prediction | Boundary, as row 8: necessary and not sufficient, stated in the README, with 60 of 60 exact in the record |
+| 37 | beam 1, 4 and 6, DeepSeek 5 | above n = 7 the sign row is compared on 512 fixed pairs per level, which leave out b = 2^(n-1) | Boundary: a sample, stated as one; the closed form is the same code at every level |
+| 38 | beam 2, iceman 2 | the count of mixing letters is 0 by the proof, so it is no empirical property | Boundary: the README derives the 0 and gives the count as a check of the producer |

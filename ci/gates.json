@@ -6144,7 +6144,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_moment_levels.py --check docs/evidence/cd-gram-moment-levels/result.json",
       "name": "core-cd-gram-moment-levels",
-      "seconds": 760.0,
+      "seconds": 1083.0,
       "workers": "all",
       "replays": [
         "docs/evidence/cd-gram-moment-levels/result.json"
