@@ -57,6 +57,7 @@ def collection(**changes: object) -> dict[str, object]:
 def test_the_canceled_two_photon_job_reads_canceled_with_no_samples() -> None:
     check(mas.collection_status(collection(), mas.M2_QPU_JOB) == ("CANCELED", 0))
     check(mas.collection_status(None, mas.M2_QPU_JOB) == ("PENDING_COLLECTION", None))
+    check(mas.collection_status(collection(data={"status": "Canceled"}), mas.M2_QPU_JOB) == ("CANCELED", 0))
 
 
 def test_collection_status_refuses_another_schema_job_or_an_empty_status() -> None:
@@ -72,6 +73,7 @@ def test_collection_status_refuses_another_schema_job_or_an_empty_status() -> No
         collection(data={"job_id": "65755d93-5dd6-4e42-afe9-0c0f184e500c"}),
         collection(data={"status": "completed"}),
         collection(data=[1, 2]),
+        collection(data={"status": 7}),
     ):
         with pytest.raises(RuntimeError):
             mas.collection_status(bad, mas.M2_QPU_JOB)
@@ -124,5 +126,8 @@ def test_octonions_are_alternative_and_sedenions_are_not() -> None:
 
 def test_the_seed_origin_follows_the_seed_spelling() -> None:
     check(mas.seed_origin("default").startswith("ANU"))
-    check(mas.seed_origin("qrng:docs/evidence/anu_qrng/draw.json#0").startswith("ANU"))
+    check(mas.seed_origin("qrng:docs/evidence/anu_qrng/draw-2026-10-30T041753Z.json#0").startswith("ANU"))
+    check(mas.seed_origin("qrng:docs/evidence/outshift_qrng/draw-2026-01-01T000000Z.json#0").startswith("Outshift"))
+    check(mas.seed_origin("qrng:docs/evidence/quandela_qrng/draw-2026-01-01T000000Z.json#0").startswith("Quandela"))
+    check(set(mas.SEED_ORIGINS) == set(mas.qrng_seeds.SOURCES))
     check(mas.seed_origin("repro:7") == "caller-supplied reproduction seed")

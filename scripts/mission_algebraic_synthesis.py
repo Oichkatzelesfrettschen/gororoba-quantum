@@ -290,15 +290,28 @@ def collection_status(collection: dict[str, Any] | None, job_id: str) -> tuple[s
         if not isinstance(data, dict):
             raise RuntimeError(f"collection data of type {type(data).__name__}")
         require(data.get("job_id", job_id) == job_id, f"collection data of job {data.get('job_id')}")
-        require(data.get("status", status) == status, f"collection data status {data.get('status')!r}")
+        data_status = data.get("status", status)
+        if not isinstance(data_status, str) or data_status.strip().upper() != status.strip().upper():
+            raise RuntimeError(f"collection data status {data_status!r}")
     return status.strip().upper(), samples
 
 
+SEED_ORIGINS = {
+    "docs/evidence/anu_qrng": "ANU Quantum Random Numbers (Vacuum Fluctuation Homodyne)",
+    "docs/evidence/outshift_qrng": "Outshift quantum random numbers",
+    "docs/evidence/quandela_qrng": "Quandela quantum random numbers",
+}
+
+
 def seed_origin(seed_spelling: str) -> str:
-    """The origin a seed spelling names: the allocated ANU draw for the default and a qrng: reference."""
-    if seed_spelling == "default" or seed_spelling.startswith("qrng:"):
-        return "ANU Quantum Random Numbers (Vacuum Fluctuation Homodyne)"
-    return "caller-supplied reproduction seed"
+    """The origin a seed spelling names: the source directory of a qrng: reference, the allocated ANU draw for the
+    default seed, and a caller-supplied reproduction otherwise."""
+    if seed_spelling == "default":
+        return SEED_ORIGINS["docs/evidence/anu_qrng"]
+    reference = qrng_seeds.REF.fullmatch(seed_spelling)
+    if reference is None:
+        return "caller-supplied reproduction seed"
+    return SEED_ORIGINS[qrng_seeds.source_directory(reference.group(1))]
 
 
 def qpu_status(report: dict[str, Any] | None, collected: tuple[str, int | None]) -> tuple[str, int | None]:
