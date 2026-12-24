@@ -6141,6 +6141,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/acquisition_decomposition.py --check docs/evidence/acquisition-decomposition/result.json",
+      "name": "core-acquisition-decomposition",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/acquisition-decomposition/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/acquisition_decomposition.py --self-test",
+      "name": "core-acquisition-decomposition-self-test",
+      "seconds": 3.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_chebyshev_moments.py --check docs/evidence/cd-gram-chebyshev-moments/result.json",
       "name": "core-cd-gram-chebyshev-moments",
       "seconds": 6.0,
