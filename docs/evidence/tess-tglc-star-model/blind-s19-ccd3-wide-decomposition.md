@@ -301,6 +301,12 @@ would take longer runs on a fixed shard whose falsifier scales with it.
    are not yet one unit, and the L2 reuse behind them is inference until an Nsight Compute pass on the dense block.
 8. C5 to C8: each changes the family or the statistic, so each needs its own record.
 
+Results of C12, C10, C1, the gather profile and the 8-bit integer clock, against predictions committed before the runs,
+are in [blind-s19-ccd3-wide-geometry-units-results.md](blind-s19-ccd3-wide-geometry-units-results.md): C1 passes,
+C12 meets its speedup and misses its instruction-width and seed bounds, C10 is falsified at a 1.7 to 3.4-fold speedup, the
+gather is L2-resident and latency-bound rather than issue-bound, and the streamed 8-bit clock comparison is falsified at
+25 percent between the two cards.
+
 ## Prior work
 
 A literature and library survey (raw report in the ignored review directory) read the following; each record here was
