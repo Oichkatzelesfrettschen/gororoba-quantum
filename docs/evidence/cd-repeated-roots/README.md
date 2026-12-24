@@ -64,7 +64,9 @@ units other than e_0 and e_h.
 ## Theorem 2: the Pfaffian of M_w is a Taylor coefficient
 
 In A_5 the signed principal Pfaffians of order 14 of C_z are P_j = Q G z_j, up to the diagonal units of the
-[strata record](../a5-zero-divisor-strata/README.md) (its theorem on nullity 4), Q of degree 2 and G of degree 4.
+[strata record](../a5-zero-divisor-strata/README.md) (its Theorem 3), Q of degree 2 and G of degree 4. The units enter C_z and z alike and
+cancel: with D the diagonal matrix of the units, the principal Pfaffian of D C_z D without row j carries det D over the unit d_j, and the
+coordinate z_j carries the same d_j. So the vector (P_j) is a multiple of z, by a factor that does not depend on j.
 
 **Claim.** For a zero divisor y of A_5 and w = (a, b), put v = a - i b. Then (Q G)(z + t v) = c t^(k/4) (Pf(M_w) + O(t)) with
 c not 0 and independent of w. If M(y) = 0, the order in t is at least k/2.
@@ -126,8 +128,9 @@ the multiples of one M, and sigma_1 = sigma_2 there says that M M^* is scalar. I
 quadratic form on M(y), has a zero M other than 0; there sigma_1 sigma_2 = |Pf M| = 0 and M is not 0, so sigma_1 and sigma_2 differ. QED.
 
 C_u^2 = -conj(M_u M_u^*) up to transposition, so the record tests whether C_u^2 is scalar for one unit u with C_u not 0. R4 and R6
-compare the criterion with exact discriminants at two operands w: they agree at all 61,896 nullity-8 four-term points of A_6, of
-which 4,032 have a line without scalar squares, and at 640 points of A_7, none of which meets the criterion.
+compare the criterion with exact discriminants at two operands w, read at one point of each class of sign patterns ("Reading the
+record"). They agree on the classes of all 61,896 nullity-8 four-term points of A_6, of which 4,032 have a line without scalar squares,
+and of 640 points of A_7, none of which meets the criterion.
 
 ## Theorem 5: doubles
 
@@ -141,10 +144,12 @@ elements form the real space spanned by J and the compressions of the pure eleme
 anticommutes with the others, so the sum is direct. At nullity 4 the double has nullity 8, and Theorem 4 needs dimension
 at most 1, so M(a) = 0; then the line is spanned by J, and J^2 = -1. QED.
 
-In A_5, M(a) = 0 at nullity 4 says by Theorem 2 that Q G vanishes to order 2. V(Q) is smooth off 0 and the singular points of V(G)
+In A_5, M(a) = 0 at nullity 4 says by Theorem 2 that Q G vanishes to order 2: there M_w is a 2 x 2 skew matrix, which is 0 exactly when its
+Pfaffian is. V(Q) is smooth off 0 and the singular points of V(G)
 have nullity at least 8 (statement 5 of the regularity record), so this says Q(a) = G(a) = 0. R3 finds
 the two conditions equal at all 8,568 nullity-4 four-term points, 1,344 of them positive. The first point of statement 13 of the
-kernel-branching record, e_1 + e_10 + e_23 + e_24, is the double of such a point.
+kernel-branching record, e_1 + e_10 + e_23 + e_24, is the double of such a point. These doubles are all of the 1,344 four-term points of
+A_6 with nullity 8, dim_C M = 1 and D_y identically zero: the doubles are among them, and the two counts agree.
 
 ## Theorem 6: a rank bound
 
@@ -154,7 +159,7 @@ coordinates of sum d = r/2 + 1, where M_1, ..., M_D is a complex basis of M(y).
 
 *Proof.* The bound makes e of the k/4 numbers sigma_j equal to 0 for every w, so s has a root of multiplicity at least 2. The bound fails somewhere exactly when a Pfaffian minor of order
 r + 2, a homogeneous polynomial of degree d in x, is not the zero polynomial, and a homogeneous polynomial of degree d that vanishes at these
-points is 0: setting x_D = d - x_1 - ... - x_(D-1) gives a polynomial of degree at most d in D - 1 variables that vanishes on
+points is 0: for D = 0 the space is 0 and there is nothing to show, and for D at least 1 setting x_D = d - x_1 - ... - x_(D-1) gives a polynomial of degree at most d in D - 1 variables that vanishes on
 the principal lattice of order d. QED.
 
 | Points | nullity | dim_C M | rank bound | root -w_h^2 | lattice points |
@@ -168,15 +173,15 @@ the principal lattice of order d. QED.
 | 64 of the first A_7 box | 16 | 3 | 4 | double | 10 |
 | 64 of the second A_7 box | 16 | 1 | 2 | triple | 1 |
 
-Every other point of nullity 12 or more, in A_6 and in the two A_7 boxes, has s squarefree at one of the two operands, which proves
-that D_y is not identically zero there. R7 holds: in the A_7 boxes every repeated root is -w_h^2 with a certificate.
+For every other class of points of nullity 12 or more, in A_6 and in the two A_7 boxes, s is squarefree at one of the two operands at the
+point read. That proves that D_y is not identically zero on the class, since a character carries y and w together. R7 holds: in the A_7 boxes every repeated root is -w_h^2 with a certificate.
 
 ## Reading the record
 
 - Points that differ by a sign character of the index group are read once and counted with the size of their class; the
   characters are automorphisms, so nullity, dim M and the vanishing of D_y agree on a class.
-- "repeated True" says that s has a repeated root at both w1 and w2, the operands of the kernel-branching record. It proves nothing about other w; the
-  criterion or the certificate beside it does.
+- "repeated True" says that s has a repeated root at both w1 and w2, the operands of the kernel-branching record, at the point read; at the other points of its class the operands are the images of w1 and w2. It
+  proves nothing about other w; the criterion or the certificate beside it does.
 
 ## What the record does not show
 

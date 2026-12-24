@@ -26,6 +26,7 @@ import hashlib
 import itertools
 import json
 import math
+import re
 import sys
 from collections import Counter
 from fractions import Fraction
@@ -281,6 +282,7 @@ def orbit_item(name: str) -> dict[str, Any]:
     pencil = Pencil(5, operand)
     ratios = set()
     constant_terms = []
+    form_zeros = []
     squarefree = []
     for a, b in SPLIT_DIRECTIONS:
         w, scale = as_operand(direction(a, b))
@@ -290,6 +292,7 @@ def orbit_item(name: str) -> dict[str, Any]:
         constant_terms.append(constant)
         squarefree.append(branching.squarefree(s))
         x, y = value_at(form, a, b)
+        form_zeros.append(x == y == 0)
         if x or y:
             ratios.add(constant / fmpq(x * x + y * y))
     return {
@@ -300,6 +303,7 @@ def orbit_item(name: str) -> dict[str, Any]:
         "leading_form_squarefree": squarefree_form(form),
         "space_dimension": pencil.space_dimension(),
         "constant_terms_zero": [c == 0 for c in constant_terms],
+        "leading_form_zero": form_zeros,
         "ratios": sorted(str(r) for r in ratios),
         "squarefree": squarefree,
     }
@@ -390,6 +394,9 @@ def root_key(n: int, point: Operand) -> str:
     if not repeated:
         return f"k {pencil.k}, repeated False"
     multiplicity = pencil.central_multiplicity()
+    if multiplicity < 2:
+        # Rank at most k/2 - 2 leaves -w_h^2 a simple root or none, so the bound says nothing about a repeated root.
+        return f"k {pencil.k}, dim M {pencil.space_dimension()}, repeated True, no certificate"
     rank = pencil.k // 2 - 2 * multiplicity
     holds, count = pencil.rank_certificate(rank)
     return (
@@ -444,6 +451,21 @@ def build_result() -> dict[str, Any]:
     }
 
 
+ORBIT_ROWS: dict[str, tuple[list[int], list[list[int]], int, list[str]]] = {
+    "W8": ([0, 2], [[2, 1]], 3, ["1/64"]),
+    "Ehat": ([1, 1], [[1, 1], [1, 1]], 4, ["1/192000"]),
+    "Xp": ([1, 1], [[1, 1], [1, 1]], 4, ["1/512"]),
+    "Xm": ([1, 1], [[1, 1], [1, 1]], 4, ["1/512"]),
+    "Iso": ([1, 2], [[1, 1], [1, 1], [1, 1]], 3, ["0"]),
+    "B9": ([1, 2], [[1, 1], [1, 1], [1, 1]], 6, ["3/6316544"]),
+    "VB": ([1, 2], [[1, 1], [1, 1], [1, 1]], 4, ["1/64"]),
+    "V": ([1, 2], [[1, 1], [2, 1]], 7, ["1/1000000"]),
+    "Vap": ([1, 2], [[1, 1], [2, 1]], 7, ["1/64"]),
+    "Vam": ([1, 2], [[1, 1], [2, 1]], 7, ["1/64"]),
+    "Np": ([1, 3], [[1, 1], [3, 1]], 9, ["1/128"]),
+    "Nm": ([1, 3], [[1, 1], [3, 1]], 9, ["1/128"]),
+}
+"""(orders of Q and G, degrees and exponents of the factors of the leading form, dim M, ratio) by orbit."""
 A5_NULLITY_FOUR = {"dim 0, Q = 0, G = 0": 1344, "dim 1, Q != 0, G = 0": 2016, "dim 1, Q = 0, G != 0": 5208}
 A6_NULLITY_EIGHT = {
     "k 8, dim M 0, criterion True, repeated True": 2688,
@@ -495,6 +517,9 @@ def check_tally(
     require({key: n for key, n in tally.items() if key.startswith("k 8,")} == eight, "R4, R6: the nullity-8 points")
     repeated = {key: n for key, n in tally.items() if "repeated True" in key and not key.startswith("k 8,")}
     require(repeated == {certified_key(row): n for row, n in certified.items()}, "R6, R7: the certified points")
+    others = [key for key in tally if not key.startswith("k 8,") and "repeated True" not in key]
+    unread = [key for key in others if not re.fullmatch(r"k \d+, repeated False", key)]
+    require(not unread, "R6, R7: the other points")
     require(nullity_totals(tally) == {k: n for k, n in expected.items() if k >= 8}, "the census by nullity")
 
 
@@ -504,6 +529,10 @@ def validate(result: dict[str, Any]) -> None:
     for name, row in orbits.items():
         require(row["nullity"] == strata.NULLITY.get(name, 16), f"the nullity at {name}")
         require(row["order"] == sum(row["orders"]) == ORDERS[name], f"R1: the order of Q G at {name}")
+        read = (row["orders"], row["factor_degrees"], row["space_dimension"], row["ratios"])
+        require(read == ORBIT_ROWS[name], f"the row of the table of Theorem 3 at {name}")
+        directions = {len(row[key]) for key in ("constant_terms_zero", "leading_form_zero", "squarefree")}
+        require(directions == {len(SPLIT_DIRECTIONS)}, f"one reading for each direction at {name}")
         require(all(row["squarefree"]), f"s is squarefree in every direction at {name}")
         if name == "Iso":
             require(row["space_dimension"] == 3 and all(row["constant_terms_zero"]), "R2: s_w(0) = 0 at Iso")
@@ -512,6 +541,7 @@ def validate(result: dict[str, Any]) -> None:
             row["order"] == row["nullity"] // 4 and row["leading_form_squarefree"], f"R1: the leading form at {name}"
         )
         require(len(row["ratios"]) == 1 and row["ratios"] != ["0"], f"R2: one nonzero ratio at {name}")
+        require(row["leading_form_zero"] == row["constant_terms_zero"], f"R2: s_w(0) = 0 exactly where F = 0 at {name}")
         require(row["constant_terms_zero"].count(False) >= 3, f"R2: at least three informative directions at {name}")
     require(result["a5_nullity_four"] == A5_NULLITY_FOUR, "R3: M(y) = 0 exactly where Q = G = 0")
     check_tally(result["a6_four_term"], A6_NULLITY_EIGHT, A6_CERTIFIED, branching.A6_TALLY)
@@ -567,15 +597,30 @@ def self_test() -> None:
     generic = Pencil(5, ((3, 1), (20, 1)))
     require(generic.k == 12 and not generic.rank_certificate(2)[0], "e_3 + e_20 in A_5 has members of rank above 2")
     require(not generic.repeated(), "and its s is squarefree")
+    sums = Pencil(5, ((1, 1), (10, 1), (25, 1), (27, 1)))
+    single = [int(fmpz_mat(sums.forms[u].astype(object).tolist()).rank()) for u in sums.complex_basis()]
+    require(single == [4] * 4, "each member of a complex basis has complex rank 2 at e_1 + e_10 + e_25 + e_27")
+    require(
+        sums.rank_certificate(2) == (False, 10), "a sum of two of them has larger rank, so the basis decides nothing"
+    )
+    twice = root_key(7, ((1, 1), (10, 1), (23, 1), (24, 1)))
+    require(twice == "k 16, dim M 3, repeated True, no certificate", "a double of a double has no rank certificate")
+    require(nullity_at_least_eight(5, ((1, 1), (10, 1))), "e_1 + e_10 has nullity 8")
+    require(not nullity_at_least_eight(5, ((1, 1), (10, 1), (23, 1), (24, 1))), "its companion has nullity 4")
     require(quadric_values(((1, 1), (10, 1))) == (False, True), "Q = 2 and G = 0 at e_1 + e_10")
     require(quadric_values(((1, 1), (18, 1))) == (True, True), "Q = G = 0 at e_1 + e_18")
     require(quadric_values(((1, 1),)) == (False, False), "Q = G = 1 at e_1")
-    patterns = itertools.product((1, -1), repeat=3)
-    direct = Counter(branching.nullity(5, ((1, 1), (2, s), (9, t), (26, r))) for s, t, r in patterns)
-    classes: Counter[int] = Counter()
-    for candidate, weight in sign_classes(2, 9, 26):
-        classes[branching.nullity(5, candidate)] += weight
-    require(direct == classes, "the sign classes reproduce the nullities of the eight sign patterns")
+    spread = {}
+    for triple in ((2, 9, 26), (2, 9, 10)):
+        direct: Counter[int] = Counter()
+        for pattern in itertools.product((1, -1), repeat=3):
+            direct[branching.nullity(5, ((1, 1), *zip(triple, pattern, strict=True)))] += 1
+        classes: Counter[int] = Counter()
+        for candidate, weight in sign_classes(*triple):
+            classes[branching.nullity(5, candidate)] += weight
+        require(direct == classes, "the sign classes reproduce the nullities of the eight sign patterns")
+        spread[triple] = len(direct)
+    require(spread[2, 9, 10] == len(sign_classes(2, 9, 10)) == 2, "two classes of different nullity at index sum 0")
     print("self-test passed")
 
 

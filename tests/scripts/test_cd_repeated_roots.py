@@ -39,6 +39,11 @@ def test_validate_accepts_the_retained_content() -> None:
         (("orbits", "W8", "ratios"), ["1/64", "1/65"]),
         (("orbits", "Np", "squarefree"), [True] * 6 + [False]),
         (("orbits", "Iso", "space_dimension"), 0),
+        (("orbits", "W8", "orders"), [1, 1]),
+        (("orbits", "W8", "factor_degrees"), [[99, 99]]),
+        (("orbits", "W8", "space_dimension"), 999),
+        (("orbits", "W8", "ratios"), ["-1/64"]),
+        (("orbits", "B9", "leading_form_zero"), [False] * 7),
         (("a5_nullity_four", "dim 0, Q = 0, G = 0"), 1343),
         (("a6_four_term", "k 8, dim M 1, criterion True, repeated True"), 1345),
         (("a6_four_term", "k 24, repeated False"), 6183),
@@ -65,6 +70,28 @@ def test_validate_rejects_a_failed_certificate() -> None:
     tally[key.replace("rank at most 6 True", "rank at most 6 False")] = tally.pop(key)
     with pytest.raises(RuntimeError):
         record.validate(mutant)
+
+
+def test_validate_rejects_a_renamed_reading() -> None:
+    mutant = copy.deepcopy(retained())
+    tally = mutant["a6_four_term"]
+    if not isinstance(tally, dict):
+        raise AssertionError("the A_6 tally is an object")
+    tally["k 12, skipped"] = tally.pop("k 12, repeated False")
+    with pytest.raises(RuntimeError):
+        record.validate(mutant)
+
+
+def test_rank_certificate_reads_more_than_a_basis() -> None:
+    pencil = record.Pencil(5, ((1, 1), (10, 1), (25, 1), (27, 1)))
+    ranks = [int(record.fmpz_mat(pencil.forms[u].astype(object).tolist()).rank()) for u in pencil.complex_basis()]
+    expect(ranks, [4, 4, 4, 4])
+    expect(pencil.rank_certificate(2), (False, 10))
+
+
+def test_double_of_a_double_has_no_certificate() -> None:
+    point = ((1, 1), (10, 1), (23, 1), (24, 1))
+    expect(record.root_key(7, point), "k 16, dim M 3, repeated True, no certificate")
 
 
 def test_double_of_a_singular_point() -> None:
