@@ -467,11 +467,9 @@ selected `W8`, E8-bar, and coassociative `Iso` points are adapted as well. The n
 would give the wrong core and are no longer used for the `X` bundle-class input.
 
 The cellular and Kunneth calculations give the groups needed by the bundle invariants. The `V_2(R^7)` factor uses
-the committed cells in degrees `0,5,6,11` and boundary `d_6=2`. For `G_2`, the standard cells in degrees
-`0,3,5,6,8,9,11,14` have boundaries `d_6=d_9=2`; see Mamoru Mimura and Hirosi Toda, *Topology of Lie Groups, I and
-II*, Translations of Mathematical Monographs 91, American Mathematical Society, 1991. The producer takes that
-standard `G_2` cell structure as an **Inferred** input. The 1991 book is not held, and no page of it was read; two
-read sources carry the input:
+the committed cells in degrees `0,5,6,11` and boundary `d_6=2`. For `G_2`, the producer takes one cell in each of the
+degrees `0,3,5,6,8,9,11,14`, with boundaries `d_6=d_9=2`, as an **Inferred** input. The first source below prints the
+cells. Neither source prints the boundaries; they are inferred from the two together:
 
 - Mamoru Mimura and Tetsu Nishimoto, “On the cellular decomposition of the exceptional Lie group G_2,” *Proceedings
   of the American Mathematical Society* 130 (2002), 2451–2459, Theorem 4.2, p. 2458
@@ -486,6 +484,16 @@ read sources carry the input:
 is zero. `H^6` is the cokernel of the transpose of `d_6: Z -> Z`, because the complex has no cell of degree seven, and
 `H^9` is the cokernel of the transpose of `d_9`, because it has none of degree ten. Both groups are `Z/2`, so `d_6`
 and `d_9` are multiplication by 2 up to sign.
+
+Mamoru Mimura and Hirosi Toda, *Topology of Lie Groups, I and II*, Translations of Mathematical Monographs 91, American
+Mathematical Society, 1991 ([note](../../notes/papers/mimura-toda-1991-topology-of-lie-groups.md)), is a check on this
+input and no source for the cells or the boundaries. Theorem 6.2 of Chapter VII, p. 420, is the mod 2 cohomology
+`H^*(G_2;Z_2)=Z_2[x_3]/(x_3^4) tensor Lambda(x_5)` with `x_5=Sq^2 x_3`. Theorem 5.10 of Chapter VI, p. 347, makes the
+rational cohomology an exterior algebra on classes of degrees `3,11`, and Theorem 5.12 of Chapter VII, p. 416, lists 2
+as the only torsion prime. The pages read, and a search of the scan's text layer, show no cellular decomposition of
+`G_2` and no incidence number. **Inferred:** the mod 2 cohomology has one class in each of the eight degrees, so `d_6`
+and `d_9` are even; `Sq^1 x_5=x_3^2` and `Sq^1(x_3 x_5)=x_3^3` are nonzero, so each is 2 times an odd number; and
+without odd torsion each is 2 up to sign, in agreement with Borel.
 
 The producer computes:
 

@@ -89,7 +89,7 @@ K^0 = Tor_0 = Z + Z/2 and reduced K^0(V_2(R^7)) = Z/2. For completeness, Tor_1 =
 the Atiyah-Hirzebruch spectral sequence reaches the same groups from H^*(V_2(R^7)) = Z, Z/2, Z in degrees 0, 6, 11:
 the unit tangent bundle of S^6 has Euler class chi(S^6) = 2, and no nonzero differential connects these degrees. The
 sequence is the theorem of 2.1 of Atiyah and Hirzebruch for a finite complex
-([note](../../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md), reprint p. 207), in which
+([note](../../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md), p. 17; reprint p. 207), in which
 d_r = 0 for even r. By degree d_5 could connect 6 to 11 and d_11 could connect 0 to 11; d_5 is a homomorphism from Z/2
 to Z, and d_11 vanishes because a base point splits off the constant class.
 

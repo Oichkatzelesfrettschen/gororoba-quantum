@@ -1056,11 +1056,11 @@ and representation-theoretic inputs.
   Theorem 4.1 and Remark 4.2 (pp. 94–95), gives it: `pi_i(U(n)) -> pi_i(U)` is an isomorphism for `i<=2n-1`, and
   `6<=11` gives `pi_6(U(6))=pi_6(U)=0`.
 - M. F. Atiyah and F. Hirzebruch, “Vector bundles and homogeneous spaces,” *Proceedings of Symposia in Pure Mathematics*
-  3 (1961), 7–38, read in the reprint in J. F. Adams, *Algebraic Topology: A Student's Guide*, Cambridge University
-  Press, 1972, the theorem of 2.1, reprint p. 207: for a finite simplicial complex, a spectral sequence from
-  `H^p(X;K^q(point))` to `K^*(X)` filtered by skeleta, with `d_r=0` for even `r`. Page 208 extends it from `r=2` on to
-  every space with the homotopy type of a finite complex. Both of its collapse conditions, no torsion or no odd
-  cohomology, fail for `V_2(R^7)`.
+  3 (1961), 7–38, the theorem of 2.1, p. 17 (p. 207 of the reprint in J. F. Adams, *Algebraic Topology: A Student's
+  Guide*, Cambridge University Press, 1972): for a finite simplicial complex, a spectral sequence from
+  `H^p(X;K^q(point))` to `K^*(X)` filtered by skeleta, with `d_r=0` for even `r`. Page 18 (reprint p. 208) extends it
+  from `r=2` on to every space with the homotopy type of a finite complex. The collapse theorem of 2.4, on the same
+  page, has two alternative conditions, no torsion or no odd cohomology; both fail for `V_2(R^7)`.
   [Note](../../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md).
 - Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Example 2.48, pp. 151–152: the long exact
   homology sequence of a mapping torus, with first map `1-g_*`; Theorem 3.15, p. 216: the cross product is an
