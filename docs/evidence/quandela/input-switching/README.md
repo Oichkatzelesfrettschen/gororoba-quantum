@@ -12,15 +12,15 @@ Distances are total variation distances from the ideal of the mesh that the serv
 |---|---|---|---:|---|
 | four cases in five runs of 2026-10-18 | another mesh in each setting | switches at every setting, 12 modes | 80 | 0.074 to 0.448 |
 | of these, the settings from mode 20 | | | 6 | 0.171 to 0.251 |
-| three jobs of 2026-11-28, 03:46 to 03:54 UTC | one circuit, two compilation seeds | switches between 20 and 22, 15 times a job | 45 from mode 20 | 0.643 to 0.898 |
+| three jobs of 2026-11-28, 03:46 to 03:54 UTC | one circuit, seed 20; the service returned mesh 29dc6ef8 for input 20 and 500c4fab for input 22 | switches between 20 and 22, 15 times a job | 45 from mode 20 | 0.643 to 0.898 |
 | the same three jobs | | | 45 from mode 22 | 0.189 to 0.241 |
-| replay of 2026-11-28, 06:26 UTC | one circuit, two compilation seeds | 20 throughout | 10 | 0.106 to 0.619, one opening above 0.4 |
+| replay of 2026-11-28, 06:26 UTC | the same circuit, seeds 20 and 46667 in turn (meshes 29dc6ef8 and 14a96ca6) | 20 throughout | 10 | 0.106 to 0.619, one opening above 0.4 |
 | two jobs of 2026-12-14 | another mesh in each setting | 20 throughout | 38 | 0.011 to 0.177 |
-| one job of 2026-12-22 | one circuit, two compilation seeds | 20 throughout, named in each setting | 6 | 0.064 to 0.083 |
+| one job of 2026-12-22 | the same circuit, seeds 46667 and 20 in turn | 20 throughout, named in each setting | 6 | 0.064 to 0.083 |
 
-- **Switching alone does not break the routing.** The October jobs switched 75 times and no setting reached the failing range. Their meshes are random and lie farther from their ideals than the later ones.
-- **The chip of that day alone does not break it either.** Two and a half hours after the failing jobs, nine of ten settings from mode 20 passed on the same circuit and seeds.
-- What remains is the form of the failing jobs on the service of that time: one circuit with compilation seeds whose settings name their input, two of them in turn. The replay named no input, so the naming alone may have
+- **Switching alone does not break the routing.** The October jobs switched 75 times and no setting reached the failing range, which starts at 0.643; two of the 80 lie above 0.4, at 0.401 and 0.448. Their meshes are random and lie farther from their ideals than the later ones.
+- **The chip of that day alone does not break it either.** Two and a half hours after the failing jobs, nine of ten settings from mode 20 passed on the same circuit, four of the five on mesh 29dc6ef8 among them.
+- What remains is the form of the failing jobs on the service of that time: one circuit with a compilation seed whose settings name their input, two of them in turn. The input and the mesh changed together there, so the neighbor mesh 500c4fab is a possible cause of its own. The replay named no input, so the naming alone may have
   been the fault that day; on 2026-12-22 it was harmless. A fault that lasted less than two and a half hours is not excluded.
 
 ## What the failing settings are not

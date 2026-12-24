@@ -70,10 +70,11 @@ def test_a_report_between_the_two_midnights_is_no_reference(tmp_path: Path) -> N
 def test_a_report_read_late_in_a_collection_counts_at_its_own_time(tmp_path: Path) -> None:
     """The collection began before midnight in Paris; its usage report was read after it and holds a new job."""
     retained(tmp_path, "a", "2026-12-30T00:00:00+00:00", 1000)
-    record = {"collected_utc": "2026-12-31T22:59:50+00:00", "usage_after_utc": "2026-12-31T23:04:00+00:00"}
-    (tmp_path / "a/results.json").write_text(json.dumps({**record, "usage_after": usage(1200)}))
-    month = qd.month_seconds(usage(1200), tmp_path / "absent.json", at("2027-01-01T00:10:00+00:00"), tmp_path)
-    require(month["left"] == 400, f"{month}")
+    record = {"collected_utc": "2026-12-31T22:59:50+00:00", "usage_after": usage(1200)}
+    for stamp in ({"usage_after_utc": "2026-12-31T23:04:00+00:00"}, {}):
+        (tmp_path / "a/results.json").write_text(json.dumps({**record, **stamp}))
+        month = qd.month_seconds(usage(1200), tmp_path / "absent.json", at("2027-01-01T00:10:00+00:00"), tmp_path)
+        require(month["left"] == 400, f"{month}")
 
 
 def test_the_balance_page_replaces_the_retained_reference_for_its_month(tmp_path: Path) -> None:
@@ -94,6 +95,8 @@ def test_the_balance_page_replaces_the_retained_reference_for_its_month(tmp_path
         ({}, "not a list"),
         ([{}], "without usage rows"),
         ([{"usage": [{"platform_name": "qpu:belenos", "duration_seconds": None}]}], "whole seconds"),
+        ([{"usage": [{"platform_name": "qpu:belenos", "duration_seconds": True}]}], "whole seconds"),
+        ([{"usage": [{"platform_name": "qpu:belenos", "duration_seconds": -1}]}], "whole seconds"),
     ],
 )
 def test_an_unusable_counter_is_refused(tmp_path: Path, report: Any, message: str) -> None:
@@ -169,9 +172,20 @@ def test_an_open_job_counts_with_the_longest_duration(capsys: pytest.CaptureFixt
     require(not capsys.readouterr().err, "a cap that fits draws no warning")
 
 
-def test_a_balance_is_refused_while_a_job_is_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("expected", [True, -1.0, float("nan")])
+def test_plan_refuses_a_duration_that_is_no_number(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, expected: float
+) -> None:
+    with pytest.raises(qd.PlatformError, match="--expected-seconds"):
+        qd.plan(stub(tmp_path, monkeypatch, 600), "qpu:belenos", 1.12, expected, 1.0)
+
+
+@pytest.mark.parametrize(("running", "queued"), [(1, 0), (0, 1)])
+def test_a_balance_is_refused_while_a_job_is_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, running: int, queued: int
+) -> None:
     stub(tmp_path, monkeypatch, 400)
-    monkeypatch.setattr(qd, "availability", lambda: {"num_concurrent_jobs": 1, "num_jobs_in_queue": 0})
+    monkeypatch.setattr(qd, "availability", lambda: {"num_concurrent_jobs": running, "num_jobs_in_queue": queued})
     with pytest.raises(qd.PlatformError, match="no job running"):
         qd.store_balance(309)
 
@@ -182,3 +196,5 @@ def test_store_balance_keeps_the_counter_of_the_same_moment(tmp_path: Path, monk
     require(qd.month_now()["left"] == 309, "the stored figure is what is left at the moment of the read")
     with pytest.raises(qd.PlatformError, match="outside 0 to 600"):
         qd.store_balance(601)
+    with pytest.raises(qd.PlatformError, match="outside 0 to 600"):
+        qd.store_balance(-1)

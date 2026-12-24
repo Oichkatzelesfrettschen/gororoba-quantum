@@ -383,11 +383,15 @@ def last_usage_before(cutoff: datetime.datetime, results: Path) -> tuple[str, in
             (receipt.with_name("results.json"), "usage_after_utc", "usage_after"),
         ):
             record = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-            # A run collected before usage_after_utc existed carries the start of its collection alone.
-            text = record.get(when, record.get("collected_utc")) if isinstance(record, dict) else None
+            text = record.get(when) if isinstance(record, dict) else None
+            late = datetime.timedelta(0)
+            if text is None and isinstance(record, dict):
+                # A run collected before usage_after_utc existed names only the start of its collection; the report
+                # was read within the day that followed.
+                text, late = record.get("collected_utc"), datetime.timedelta(days=1)
             if not isinstance(text, str) or not record.get(key):
                 continue
-            moment = datetime.datetime.fromisoformat(text)
+            moment = datetime.datetime.fromisoformat(text) + late
             if moment < cutoff:
                 readings.append((moment, text, record[key]))
     if not readings:
