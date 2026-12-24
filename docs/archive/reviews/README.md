@@ -493,4 +493,5 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [cd-gram-chebyshev-moments/README.md](cd-gram-chebyshev-moments/README.md) | agy Neon low, agy Sonnet high and the Advisor on the Gram-moment record of sparse Cayley-Dickson operands (PR 1388) |
 | [a5-kernel-branching/README.md](a5-kernel-branching/README.md) | agy Neon low, opencode Savant, the Advisor and one hosted Codex round on the kernel-branching record of A_5 (PR 1383) |
 | [zero-product-jets-gate/README.md](zero-product-jets-gate/README.md) | agy Neon low, opencode Savant and a counsel panel (Sonnet, grok) on the on-demand gates of the zero-product jets record (PR 1397) |
+| [qet-chain-cross-path/README.md](qet-chain-cross-path/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the comparison of the QET chain record across numeric paths (PR 1398) |
 | [a5-kernel-dimension-eight/README.md](a5-kernel-dimension-eight/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the nullity divisible by 8 and the zero divisors where s has a repeated root (PR 1395) |
