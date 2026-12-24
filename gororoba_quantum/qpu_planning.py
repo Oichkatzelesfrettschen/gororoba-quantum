@@ -132,7 +132,7 @@ MODULES_DIR = Path(__file__).resolve().parent
 def scripts_closure(entry: Path, directories: tuple[Path, ...]) -> list[Path]:
     """entry and every module of directories its imports reach, at any nesting, sorted by name."""
     seen: set[Path] = set()
-    pending = {entry}
+    pending = {entry.resolve(), *module_files.entry_files(entry, directories)}
     while pending:
         path = pending.pop()
         seen.add(path)

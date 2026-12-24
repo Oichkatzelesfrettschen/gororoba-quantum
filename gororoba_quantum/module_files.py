@@ -1,15 +1,18 @@
-"""The repository files that an import statement runs, for tools that hash, bind or bundle a module's sources.
+"""The repository files that an import statement may run, for tools that hash, bind or bundle a module's sources.
 
 A tool that maps an import to one flat file misses packages: importing a.b runs a/__init__.py before a/b.py, and
 "from a import b" names either a binding of a or its submodule a/b.py. The search follows the path finder: along the
 import directories the first regular package or module of a name wins, a namespace directory counts only when no
-directory holds one, and within one directory a package shadows a module of the same name.
+directory holds one, and within one directory a package shadows a module of the same name. Where the source alone
+leaves open whether a file runs, the file is named: a submodule its package may shadow by a binding, every module of
+a star-imported package, an import inside a function or under TYPE_CHECKING. importlib.import_module calls and
+module __getattr__ hooks stay outside the static read.
 """
 
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 
 
@@ -39,52 +42,17 @@ def _locate(name: str, places: Sequence[Path]) -> tuple[list[Path], list[Path] |
 
 def module_files(name: str, directories: Sequence[Path]) -> list[Path]:
     """The files that importing a dotted name runs, each package initializer on its way included; empty when the
-    import directories hold no part of it."""
+    import directories hold no part of it. A last component "*" names every module directly in the package."""
     found: list[Path] = []
     places: list[Path] | None = [directory.resolve() for directory in directories]
     for part in name.split("."):
         if places is None:
             return found
+        if part == "*":
+            return found + [path for place in places for path in (*place.glob("*.py"), *place.glob("*/__init__.py"))]
         files, places = _locate(part, places)
-        if not files and places is None:
-            return found
         found += files
     return found
-
-
-def _bound_names(initializer: Path) -> set[str]:
-    """The names a package initializer binds at its top level, which "from package import NAME" reads without
-    importing a submodule of that name."""
-    bound: set[str] = set()
-    for node in ast.parse(initializer.read_text(encoding="utf-8")).body:
-        if isinstance(node, ast.Import | ast.ImportFrom):
-            bound |= {(alias.asname or alias.name).split(".")[0] for alias in node.names}
-        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
-            bound.add(node.name)
-        elif isinstance(node, ast.Assign | ast.AnnAssign | ast.AugAssign):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            bound |= {leaf.id for target in targets for leaf in ast.walk(target) if isinstance(leaf, ast.Name)}
-    return bound
-
-
-def _type_checking(test: ast.expr) -> bool:
-    return (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or (
-        isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
-    )
-
-
-def import_nodes(tree: ast.AST) -> Iterator[ast.Import | ast.ImportFrom]:
-    """Every import statement of a module at any nesting, less the body of an "if TYPE_CHECKING:" block, which
-    never runs."""
-    pending: list[ast.AST] = [tree]
-    while pending:
-        node = pending.pop()
-        if isinstance(node, ast.Import | ast.ImportFrom):
-            yield node
-        elif isinstance(node, ast.If) and _type_checking(node.test):
-            pending.extend(node.orelse)
-        else:
-            pending.extend(ast.iter_child_nodes(node))
 
 
 def imported_names(node: ast.AST, package: Sequence[str] = ()) -> list[str]:
@@ -93,38 +61,19 @@ def imported_names(node: ast.AST, package: Sequence[str] = ()) -> list[str]:
     a relative import above the top-level package, which fails in Python."""
     if isinstance(node, ast.Import):
         return [alias.name for alias in node.names]
-    if not isinstance(node, ast.ImportFrom):
+    if not isinstance(node, ast.ImportFrom) or node.level > len(package):
         return []
-    if node.level > len(package) + 1 or (node.level == len(package) + 1 and not node.module):
-        return []
-    anchor = list(package[: len(package) + 1 - node.level]) if node.level else []
+    anchor = package[: len(package) + 1 - node.level] if node.level else ()
     prefix = ".".join([*anchor, *([node.module] if node.module else [])])
-    return [prefix, *(f"{prefix}.{alias.name}" for alias in node.names if alias.name != "*")]
-
-
-def statement_files(
-    node: ast.Import | ast.ImportFrom, package: Sequence[str], directories: Sequence[Path]
-) -> set[Path]:
-    """The files one import statement runs. For "from M import NAME", the submodule M.NAME runs only when M is a
-    package whose initializer does not bind NAME."""
-    names = imported_names(node, package)
-    if not isinstance(node, ast.ImportFrom) or not names:
-        return {path for name in names for path in module_files(name, directories)}
-    prefix, *submodules = names
-    base = module_files(prefix, directories)
-    initializer = base[-1] if base and base[-1].name == "__init__.py" else None
-    bound = _bound_names(initializer) if initializer is not None else set()
-    # A module prefix resolves no deeper, so its "submodules" add nothing beyond base.
-    return set(base).union(
-        *(module_files(submodule, directories) for submodule in submodules if submodule.rsplit(".", 1)[1] not in bound)
-    )
+    return [prefix, *(f"{prefix}.{alias.name}" for alias in node.names)]
 
 
 def imported_files(path: Path, directories: Sequence[Path]) -> set[Path]:
-    """The files that the import statements of one source run directly, at any nesting."""
+    """The files that the import statements of one source may run directly, at any nesting."""
     package = package_parts(path, directories)
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    return {found for node in import_nodes(tree) for found in statement_files(node, package, directories)}
+    names = {name for node in ast.walk(tree) for name in imported_names(node, package)}
+    return {found for name in names for found in module_files(name, directories)}
 
 
 def entry_files(path: Path, directories: Sequence[Path]) -> list[Path]:

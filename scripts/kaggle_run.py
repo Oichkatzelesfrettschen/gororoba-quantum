@@ -55,7 +55,6 @@ from __future__ import annotations
 import argparse
 import ast
 import base64
-import copy
 import hashlib
 import io
 import json
@@ -343,18 +342,12 @@ def import_closure(entry: Path) -> list[Path]:
         eager = eager_imports(tree)
         package = module_files.package_parts(path, directories)
         excluded = KERNEL_EXCLUDED_IMPORTS.get(path.relative_to(ROOT).as_posix(), frozenset())
-        for node in module_files.import_nodes(tree):
+        for node in ast.walk(tree):
+            names = module_files.imported_names(node, package)
             if id(node) not in eager:
-                kept = [alias for alias in node.names if alias.name.split(".")[0] not in excluded]
-                if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] in excluded:
-                    kept = []
-                if not kept:
-                    continue
-                node = copy.copy(node)
-                node.names = kept
-            stack.extend(
-                found for found in module_files.statement_files(node, package, directories) if found not in seen
-            )
+                names = [name for name in names if name.split(".")[0] not in excluded]
+            for name in names:
+                stack.extend(found for found in module_files.module_files(name, directories) if found not in seen)
     return sorted(seen)
 
 
