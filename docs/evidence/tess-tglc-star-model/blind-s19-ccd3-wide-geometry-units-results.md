@@ -15,7 +15,7 @@ the card was not stationary during U2 either, and U2's speedups are given agains
 | U2 | C10, float32 geometry with a float64 guard | falsified: speedup 1.7 to 3.4, under 4 against either baseline; the track-mode guard is voided by one strip's float32 error above g |
 | U3 | C1, device row intervals | met on the recorded box and on three added edge boxes |
 | U4 | gather profile | partly met: L2-resident and DRAM-light as predicted; the predicted L1 and load-store issue limit is refuted by load-latency stalls |
-| U5 | 8-bit integer tensor clock | open: the RTX 4090 run is void (it held every output resident), and both cards rerun on the streamed rows |
+| U5 | 8-bit integer tensor clock | falsified on the streamed rows: 468.0 against 373.5 operations per SM per clock, 25 percent apart against a predicted 5 |
 
 ## U1. C12
 
@@ -80,6 +80,13 @@ times 2^21 px (where the float32 spacing reaches a quarter of the guard), throug
 band and checks that the float32 error stays under half the guard, that every member within half the guard of the threshold in
 float64 is flagged, that some members stay unflagged, and that decisions match float64; `test_an_overflowing_distance_reruns_in_float64` checks the non-finite flag. A track-mode C10 needs a per-bin fallback and a guard set from a measured error bound.
 
+The RTX 4090 Laptop GPU replication on AC at a7aed13b6 (measured 2026-12-24 at 21:50 UTC;
+[slab 1](blind-s19-ccd3-wide-u2-rtx4090-s1.json), [slab 3](blind-s19-ccd3-wide-u2-rtx4090-s3.json)) runs on a stationary
+float64 baseline: admission takes 0.315 and 0.313 µs a point in float64 against 0.087 and 0.086 µs guarded, a speedup of
+3.60 on slab 1 and 3.65 on slab 3, still under 4, with equal decisions and flagged fractions of 0.03 and 0.77 percent. Slab 1
+strip 73-1-4 again carries an unflagged float32 error of 0.0179 px, equal to five digits on both cards, so the error is
+deterministic in that geometry rather than noise.
+
 ## U3. C1
 
 Device row intervals along lattice axis 0, after a tile pass of 5 row starts a side, against `enumerate_slab` on the
@@ -135,6 +142,10 @@ driver paged the oversubscribed outputs to system memory; no paging trace was ta
 now drop each output before the next product starts. On the RTX 4070 Ti, idle at the start (210 MHz, 10 W), the
 streamed 8-bit row runs 2.23 s a run with 223 clock samples, median 2,640 MHz, and 373.5 operations per SM per clock
 ([blind-s19-ccd3-wide-u5-rtx4070ti-streamed.json](blind-s19-ccd3-wide-u5-rtx4070ti-streamed.json), torch 2.16.0, measured
-2026-12-24 at 20:07 UTC on the build host). The prediction compares the two cards and stays open until the RTX 4090 runs
-the streamed rows. The rerun on the RTX 4090 stopped at a Windows reset with the laptop on battery
+2026-12-24 at 20:07 UTC on the build host). On the RTX 4090 Laptop GPU on AC (commit a7aed13b6, measured 2026-12-24 at 21:50 UTC), the streamed row runs
+2.40 s a run with 238 clock samples, median 1,545 MHz, and 468.0 operations per SM per clock
+([blind-s19-ccd3-wide-u5-rtx4090-streamed.json](blind-s19-ccd3-wide-u5-rtx4090-streamed.json)). The two cards differ by 25
+percent, past the predicted 5, so U5 is falsified. The RTX 4090's sampled clock falls to 1,545 MHz on this row alone, while
+its fp16, bf16, tf32 and fp8 rows hold 2,070 to 2,205 MHz. Hypothesis: the per-clock figure rests on a sampled clock that
+misses the clock the 8-bit work actually runs at on a power-capped laptop part; a run under a locked clock separates it. The rerun on the RTX 4090 stopped at a Windows reset with the laptop on battery
 (gororoba-infrastructure host record), so it waits for the laptop on AC.
