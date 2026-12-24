@@ -202,8 +202,8 @@ the client repairs and the remaining execution conditions.
 
 ## Input-map and client-contract refresh
 
-The 23 October 2026 read-only refresh reproduced all four code-pinned source
-digests of that day; the Cloud, Toolbox and Account schemas match the retained capture above. The operation denominator
+The 23 October 2026 read-only refresh reproduced the source digests
+pinned that day; the Cloud, Toolbox and Account schemas match the retained capture above. The operation denominator
 remains 56 schema entries and 53 distinct origin/method/path combinations.
 The Account reference defect remains. The matching portal bundle contains
 zero occurrences of `hardware_config`, `hardware_info`, `circuit_input_ports`

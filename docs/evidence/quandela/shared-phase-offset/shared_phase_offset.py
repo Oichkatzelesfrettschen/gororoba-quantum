@@ -14,12 +14,14 @@ the shared offsets are fitted on what remains there and predict the mesh left ou
 that prediction with the remainder of the mesh left out, over all meshes and outputs. Both prior widths are constants
 below. The critical value comes from synthetic counts without a shared offset.
 
-Usage: python3 docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py (--rule PATH | --fit PATH | --check)
+Usage: python3 docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py
+       (--rule PATH | --fit PATH | --sensitivity PATH | --check)
   --rule simulates and writes the critical value and the power; it reads no count of a single output.
   --fit reads rule.json beside this file and the retained counts, and applies the rule.
 
 The simulation is vectorized over the draws and runs in series over the 29 meshes: all meshes draw from one generator,
-so another order would change the critical value that was fixed before the fit.
+so another order would change the critical value that was fixed before the fit. --sensitivity was added after the fit:
+it repeats the intervals with independent coupler errors beside the phase errors.
 """
 
 from __future__ import annotations
@@ -45,6 +47,7 @@ EFFICIENCY_SD, DEPHASING_SD, BACKGROUND_SD, FLOOR = 0.3, 2.0, 0.02, 0.003
 ALPHA, NULL_DRAWS, POWER_DRAWS, SEED = 0.005, 4000, 1000, 20261224
 SIZES = (0.02, 0.03, 0.05, 0.08, 0.12)
 SHARES = (0.1, 0.25, 0.5, 0.75, 1.0)
+PHASE_AND_COUPLER = ((0.04, 0.04), (0.03, 0.06))
 
 
 def settings() -> tuple[list[Any], np.ndarray, np.ndarray]:
@@ -206,9 +209,39 @@ def fit(test: HeldOut, counts: np.ndarray, fixed: dict[str, Any]) -> dict[str, A
     }
 
 
+class Interval:
+    """The central 95 percent of r for one (phase error, coupler error, shared part of the phase error, seed index)."""
+
+    def __init__(self, test: HeldOut) -> None:
+        self.test = test
+
+    def __call__(self, job: tuple[float, float, float, int]) -> dict[str, float]:
+        phase, couplers, share, index = job
+        drawn = self.test.draw(np.random.default_rng([SEED, index]), NULL_DRAWS, phase, share, couplers=couplers)
+        r = self.test(drawn)
+        low, middle, high = np.quantile(r, [0.025, 0.5, 0.975])
+        return {
+            "phase_error_rad": phase,
+            "coupler_error_rad": couplers,
+            "shared_part_of_the_phase_variance": share,
+            "mean_distance": round(distance(drawn), 3),
+            "low": round(float(low), 2),
+            "median": round(float(middle), 2),
+            "high": round(float(high), 2),
+        }
+
+
+def sensitivity(test: HeldOut) -> dict[str, Any]:
+    jobs = [(phase, angle, share) for phase, angle in PHASE_AND_COUPLER for share in SHARES[1:]]
+    rows = input_switching.parallel.ordered_map(Interval(test), [(*job, k) for k, job in enumerate(jobs)], min_items=2)
+    return {"schema": "belenos-shared-phase-offset-sensitivity-v1", "written": "after the fit", "rows": rows}
+
+
 def close(a: Any, b: Any) -> bool:
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(close(a[key], b[key]) for key in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(close(x, y) for x, y in zip(a, b, strict=True))
     if isinstance(a, float) or isinstance(b, float):
         return abs(a - b) <= 0.011
     return bool(a == b)
@@ -219,6 +252,7 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--rule", type=Path)
     mode.add_argument("--fit", type=Path)
+    mode.add_argument("--sensitivity", type=Path)
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args()
     arch, phases, counts = settings()
@@ -226,12 +260,17 @@ def main() -> None:
     if args.rule:
         args.rule.write_text(json.dumps(rule(test), indent=1) + "\n", encoding="utf-8")
         return
+    if args.sensitivity:
+        args.sensitivity.write_text(json.dumps(sensitivity(test), indent=1) + "\n", encoding="utf-8")
+        return
     fixed = json.loads((HERE / "rule.json").read_text(encoding="utf-8"))
     if args.fit:
         args.fit.write_text(json.dumps(fit(test, counts, fixed), indent=1) + "\n", encoding="utf-8")
         return
     stored = json.loads((HERE / "result.json").read_text(encoding="utf-8"))
-    if not close(rule(test), fixed) or not close(fit(test, counts, fixed), stored):
+    varied = json.loads((HERE / "sensitivity.json").read_text(encoding="utf-8"))
+    same = close(rule(test), fixed) and close(fit(test, counts, fixed), stored) and close(sensitivity(test), varied)
+    if not same:
         raise SystemExit("shared_phase_offset: the record differs from the recomputation")
 
 

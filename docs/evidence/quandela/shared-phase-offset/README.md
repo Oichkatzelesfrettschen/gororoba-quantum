@@ -21,7 +21,7 @@
 | a quarter | 0.05, 0.05, 0.02 |
 
 - **Limits.** A result below the critical value excludes a fully shared offset with good confidence and says little about half. Coupler errors that are the same in all meshes fire in 0.14 of the runs at 0.05 rad, so a positive result would not tell the two kinds apart.
-- **Seen before the rule.** The distances of these meshes from their ideals, and that the error of two meshes keeps its pattern from November to December. No fit of a shared offset on these runs.
+- **Seen before the rule.** The distances of these meshes from their ideals, and an unretained reading that the errors of two of these meshes look alike in November and December. No fit of a shared offset on these runs.
 - **Prediction.** r stays at or below 0.447 (about 80 percent sure): on Ascella the offset increment read 0.213 (ledger row A5-202). A value above it would count against this.
 
 ## The result
@@ -32,8 +32,18 @@ The rule was committed and pushed (93af08d76) before the one fit of the counts, 
 |---|---|
 | Mean distance from ideal, 29 meshes | 0.081, inside the simulated range |
 | Held-out correlation r | −0.226; critical value 0.447 |
-| Shared parts that hold r in their central 95 percent | one tenth of the variance; a quarter and more do not |
+| Shared parts of the tested grid (0.1, 0.25, 0.5, 0.75, 1) that hold r in their central 95 percent, phase errors alone | 0.1 |
 
-- In the model, r would fall this low in fewer than 2.5 percent of runs if a quarter or more of the error variance were one fixed offset for each shifter. For a quarter the margin is small (−0.19 to −0.21 is the edge).
-- So most of the phase error of a mesh belongs to that mesh. This agrees with the recurrence of an error with its mesh ([seed recurrence](../seed_recurrence.json)) and gives no map that would correct the next mesh.
-- The conclusion holds for the linear model above, one input mode and these seven weeks at most; it says nothing about Ascella (A5-202).
+**After the fit, a wider error model.** The rule simulates phase errors alone. The [noise model](../noise-model/README.md) cannot tell phase errors from coupler errors and advises 0.060 rad on every coupler. [`sensitivity.json`](sensitivity.json) (`--sensitivity`, written after the fit) repeats the intervals with independent coupler errors, at sizes that give the measured mean distance:
+
+| Shared part of the phase-error variance | Lower end of the central 95 percent of r: phase 0.04 and coupler 0.04 rad | phase 0.03 and coupler 0.06 rad |
+|---|---:|---:|
+| 1 | 0.11 | −0.14 |
+| 0.75 | −0.02 | −0.20 |
+| 0.5 | −0.13 | −0.24 |
+| 0.25 | −0.25 | −0.31 |
+
+- r = −0.226 excludes a shared offset that carries three quarters or more of the phase-error variance in every mixture tested. Half is excluded unless coupler errors dominate, and a quarter is not excluded.
+- No map comes out of these runs that would correct the next mesh, which is what C1 needed.
+- The level of 0.5 percent holds for phase errors. Coupler errors fixed over all meshes raise it (0.14 of the runs above the critical value at 0.05 rad), so they could have made a false positive; they do not explain a value below zero.
+- The record covers one input mode and 24 days (2026-11-28 to 2026-12-22). It says nothing about Ascella (A5-202).

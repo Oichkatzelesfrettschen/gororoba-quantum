@@ -1,0 +1,78 @@
+{
+ "schema": "belenos-shared-phase-offset-sensitivity-v1",
+ "written": "after the fit",
+ "rows": [
+  {
+   "phase_error_rad": 0.04,
+   "coupler_error_rad": 0.04,
+   "shared_part_of_the_phase_variance": 0.25,
+   "mean_distance": 0.076,
+   "low": -0.25,
+   "median": 0.11,
+   "high": 0.43
+  },
+  {
+   "phase_error_rad": 0.04,
+   "coupler_error_rad": 0.04,
+   "shared_part_of_the_phase_variance": 0.5,
+   "mean_distance": 0.076,
+   "low": -0.13,
+   "median": 0.22,
+   "high": 0.52
+  },
+  {
+   "phase_error_rad": 0.04,
+   "coupler_error_rad": 0.04,
+   "shared_part_of_the_phase_variance": 0.75,
+   "mean_distance": 0.076,
+   "low": -0.02,
+   "median": 0.33,
+   "high": 0.61
+  },
+  {
+   "phase_error_rad": 0.04,
+   "coupler_error_rad": 0.04,
+   "shared_part_of_the_phase_variance": 1.0,
+   "mean_distance": 0.076,
+   "low": 0.11,
+   "median": 0.43,
+   "high": 0.67
+  },
+  {
+   "phase_error_rad": 0.03,
+   "coupler_error_rad": 0.06,
+   "shared_part_of_the_phase_variance": 0.25,
+   "mean_distance": 0.083,
+   "low": -0.31,
+   "median": 0.05,
+   "high": 0.37
+  },
+  {
+   "phase_error_rad": 0.03,
+   "coupler_error_rad": 0.06,
+   "shared_part_of_the_phase_variance": 0.5,
+   "mean_distance": 0.083,
+   "low": -0.24,
+   "median": 0.1,
+   "high": 0.42
+  },
+  {
+   "phase_error_rad": 0.03,
+   "coupler_error_rad": 0.06,
+   "shared_part_of_the_phase_variance": 0.75,
+   "mean_distance": 0.083,
+   "low": -0.2,
+   "median": 0.16,
+   "high": 0.48
+  },
+  {
+   "phase_error_rad": 0.03,
+   "coupler_error_rad": 0.06,
+   "shared_part_of_the_phase_variance": 1.0,
+   "mean_distance": 0.084,
+   "low": -0.14,
+   "median": 0.2,
+   "high": 0.51
+  }
+ ]
+}

@@ -73,6 +73,6 @@ modulo 32009, and A5-258 and A5-283 are method changes to the same engines.
 
 ## Open items
 
-- refuted for a quarter and more of the error variance: the offset increment of A5-202 reproduces on Belenos refits ([shared-offset test](../evidence/quandela/shared-phase-offset/README.md)).
+- not reproduced: the offset increment of A5-202 on Belenos refits. The [shared-offset test](../evidence/quandela/shared-phase-offset/README.md) excludes a shared offset that carries three quarters or more of the phase-error variance; a smaller one stays possible.
 - unsourced: the Belenos `t_out` per-mode figures of 2026-11-27 (the live record carries lists; the retained read is a class
   map only).
