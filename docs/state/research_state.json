@@ -4795,6 +4795,20 @@
       "run": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override",
       "family": "belenos_input_override",
       "question": "Does naming the input mode in each setting of a qpu:belenos job still route the photon correctly on mesh 29dc6ef8?"
+    },
+    {
+      "id": "qd-belenos-gauge-quench",
+      "provider": "quandela",
+      "run": "results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00",
+      "family": "gauge_quench",
+      "question": "Does the Wilson loop of a four-link Z2 ring, encoded in five modes of qpu:belenos, rise by at least 0.30 between t = 0 and t = 1 while five routing controls stay above 80 %?"
+    },
+    {
+      "id": "qd-belenos-gauge-direct",
+      "provider": "quandela",
+      "run": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01",
+      "family": "gauge_direct",
+      "question": "Does the energy of the same ring, read in its own eigenbasis, stay constant and agree with the sum of three other settings within 0.15, in two port orders?"
     }
   ],
   "claims": [
@@ -14665,7 +14679,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). Given Biss-Christensen-Dugger-Isaksen Theorem 1.5, V(Q, f_6) contains the component {Q = z_16 = 0} and at least one other, through e_16 + i e_1 (nullity 28). Every Stiefel element of A_6 supported on at most four coordinates is a zero divisor by an exact slice computation in the ungated --explore record, not by a gate. Open: f_n modulo Q, absolute irreducibility, the number and real structure of components, and least supports at A_7 and A_8.",
+      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). Given Biss-Christensen-Dugger-Isaksen Theorem 1.5, V(Q, f_6) contains the component {Q = z_16 = 0} and at least one other, through e_16 + i e_1 (nullity 28). The dimension holds for every n >= 6 and four coordinates never suffice: claims stiefel-question-answered-all-n and stiefel-four-coordinate-support-all-n. Open: f_n modulo Q, absolute irreducibility, and the number and real structure of components.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/result.json",
@@ -19581,7 +19595,7 @@
       "evidence_class": "mathematical claim",
       "status": "established",
       "proof_origin": "repository-written",
-      "boundary": "A written argument (docs/evidence/a5-kernel-branching/README.md, statement 9) from four published theorems: Biss, Dugger and Isaksen (arXiv math/0511691) Lemma 6.4 (J = L_(e_h) squares to -I and anticommutes with L_y for y orthogonal to span(e_0, e_h)), Lemma 9.5 (every zero divisor is doubly pure), Theorem 9.8 (dim ker L_y is divisible by 4) and Lemma 3.4 (L_x^T = L_(conj x)). Lemma 6.4 and Theorem 9.8 are kernel-checked in gororoba-math:rocq/quantum/KernelParity.v, the evidence entry; Lemma 9.5 in gororoba-math rocq/open/theories/CDTowerZeroDivisors.v (sha256 c3a115f28fbd7addc28d1204a6361a6c14b63a89d16e3891d5585d396df4a989) and Lemma 3.4 in gororoba-math lean/GororobaMath/CayleyDickson/LeftMulMatrix.lean (sha256 b7666f1a49de9adabbb012d554134f8986beb361c4150f3fee2e7f260d1335fc), both at gororoba-math commit ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5, lie outside rocq/quantum, the one directory math_sources reads, so this boundary alone cites them, by path and digest. At y = 0 the law is Proposition 3.20 of arXiv 0905.2987 for nonzero pure w. The step from the theorems to the law is not kernel-checked. The retained record replays the theorems under cd_sign at n = 2 to 11 and the law at seven A_5, twelve A_6 and fifteen A_7 points (findings ledger A5-773); squarefreeness of s for generic w is the separate row A5-774.",
+      "boundary": "A written argument (docs/evidence/a5-kernel-branching/README.md, statement 9), whose law without the root formula Lean also checks (below), from four published theorems: Biss, Dugger and Isaksen (arXiv math/0511691) Lemma 6.4 (J = L_(e_h) squares to -I and anticommutes with L_y for y orthogonal to span(e_0, e_h)), Lemma 9.5 (every zero divisor is doubly pure), Theorem 9.8 (dim ker L_y is divisible by 4) and Lemma 3.4 (L_x^T = L_(conj x)). Lemma 6.4 and Theorem 9.8 are kernel-checked in gororoba-math:rocq/quantum/KernelParity.v, the evidence entry; Lemma 9.5 in gororoba-math rocq/open/theories/CDTowerZeroDivisors.v (sha256 c3a115f28fbd7addc28d1204a6361a6c14b63a89d16e3891d5585d396df4a989) and Lemma 3.4 in gororoba-math lean/GororobaMath/CayleyDickson/LeftMulMatrix.lean (sha256 b7666f1a49de9adabbb012d554134f8986beb361c4150f3fee2e7f260d1335fc), both at gororoba-math commit ac1345cd63773cad6ac9ee7ebe5c894c7d3443b5, lie outside rocq/quantum, the one directory math_sources reads, so this boundary alone cites them, by path and digest. At y = 0 the law is Proposition 3.20 of arXiv 0905.2987 for nonzero pure w. The law is kernel-checked over the reals in gororoba-math lean/GororobaMath/CayleyDickson/KernelCompression.lean (theorem CayleyDickson.Tower.exists_charpoly_compression, commit ed5d9aef95330e1367f3a6f486081c68c92b51fa, sha256 71b4bcddda9c4f45f16c224287a1e6110bff65637f5c842001a92e5526782256), also outside rocq/quantum: s monic, its roots real and at most -w_h^2, its coefficients in every subfield that holds those of the characteristic polynomial. The formula of the roots from the eigenvalues -alpha_j^2 is a written step. The retained record replays the theorems under cd_sign at n = 2 to 11 and the law at seven A_5, twelve A_6 and fifteen A_7 points (findings ledger A5-773); squarefreeness of s for generic w is the separate row A5-774.",
       "evidence": [
         {
           "path": "gororoba-math:rocq/quantum/KernelParity.v",
@@ -19589,7 +19603,7 @@
         },
         {
           "path": "docs/evidence/a5-kernel-branching/result.json",
-          "sha256": "3500051c9b6a8dd78705d812f6288e5c2c4edb1602d1fce74ac34a8ea4595fe5"
+          "sha256": "470098bc67843ac44f70ec3766bd93b5712a651cdfc86557601319b121e4eea4"
         }
       ],
       "documents": [
@@ -19608,6 +19622,1052 @@
       "supersedes": [],
       "superseded_by": null,
       "related_claims": []
+    },
+    {
+      "id": "iqm-garnet-grover-plane-mirrored-101-inconclusive",
+      "statement": "On IQM Garnet (2026-11-23, 38 circuits, 547,800 of 608,000 shots kept) the preregistered primary reading of the mark-101 plane case is inconclusive: the departure from the geometric law toward a plane rotation is not evaluated because it depends on one mirror pair. The pooled marked fractions at depths 1 to 4 are 0.677, 0.755, 0.281 and 0.044.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One job, one device, one calibration set. The case holds no mark 011 arm. The pooled fractions are descriptive; the decision is the retained analysis, geometric before its gates. The pair-influence rule stands in the written case (results/iqm/proposals/grover-plane-mirrored/CASE.md) from 2026-11-23 01:37 UTC, before the submission at 16:26 UTC; commit history dates it, and the submission records no digest of it. A shot-order test predicted after the whole-run counts, not a case rule, reaches corrected p 0.0044 in one of the 114 tests of this job and 0.053 over the 12 jobs tested.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/cases.json",
+          "sha256": "ccdff667ff4ee4ac4c55f6d22632a7b3661f4dde816874f6f3c64c90082b1763"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/submission.json",
+          "sha256": "9b55cdd7d4888c79e600e701aed89bace31d8f9c4f75d37f6554c2cf8aec695e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/results.json",
+          "sha256": "1ef6e11c942f5260dc4da9e2821587f9c6fc5836fe2b48ce3e6f3eaa9bbcba46"
+        },
+        {
+          "path": "results/iqm/grover_plane_mirrored_101_analysis.json",
+          "sha256": "048327a5f305f942370e5d425ed3fc5cb227854ca9e5303d4440fd2019ca1068"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/prediction.json",
+          "sha256": "b03eb032e44e2d2ba0488eeb3f581a279082c63d4cc3133f96b09598f8d7a3d2"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "docs/design/iqm-garnet-grover-plane-run.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay",
+        "core-iqm-grover-plane-run-replay": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-grover-plane-mirrored-101"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-mock-acceptance-and-billing",
+      "statement": "Five garnet:mock jobs of 2026-11-23 to 2026-11-30 keep 24.9 to 25.1 % of requested shots after zero heralding and bill 3 or 4 s at 0 credits. For the two A_5 kernel shot counts that also ran on Garnet, the hardware jobs bill 8 s and 6 s, twice the mock's billed seconds and 1.03 and 1.06 times its execution estimate.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "A service fact of those dates. Mock counts carry no physical statement. Two hardware points identify no duration law.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/cases.json",
+          "sha256": "ccdff667ff4ee4ac4c55f6d22632a7b3661f4dde816874f6f3c64c90082b1763"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/submission.json",
+          "sha256": "068550d31a092204582fd2f5dbbd7572b99818288cdf4473494b5145d37b317e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/results.json",
+          "sha256": "a66636394a90fadc13362973ecf9301924a3ca62336e2c55f52e2d6c27ccbe3f"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T003432Z-garnet_mock-a5-complex-kernel-garnet-kernel/cases.json",
+          "sha256": "5fd86c743f62a7390e5bf6d54d30bbbe32bd1c35f73d4decb1452698c56d9525"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T003432Z-garnet_mock-a5-complex-kernel-garnet-kernel/submission.json",
+          "sha256": "16290524dcad322d0c5da5aa97d9115a5a314c355ad3f018ebf6c8d24cc14c2e"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T003432Z-garnet_mock-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "748f42a99a49007bcdef304e2546ef2c8b79b74b53f22a16330cacfc3587afcc"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T025536Z-garnet_mock-a5-complex-kernel-garnet-kernel/cases.json",
+          "sha256": "562837b790ffe025d0c774c1700b84b9393318567c9ed519152481475d552566"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T025536Z-garnet_mock-a5-complex-kernel-garnet-kernel/submission.json",
+          "sha256": "a298dde3444ce1145213a16a17aab19b47d7e5b416ed5438e791eb97d4dfd373"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T025536Z-garnet_mock-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "63cda757b05c95b5b179eaeda3b7c8a5df552dbcfb78438c888d743b63eef8cc"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034252Z-garnet_mock-a5-complex-kernel-garnet-kernel/cases.json",
+          "sha256": "0465f926a5f1779ea3473b4075e4340a89fdfb182bee3e81419d7e5bb80420c2"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034252Z-garnet_mock-a5-complex-kernel-garnet-kernel/submission.json",
+          "sha256": "d1cf47b911c2bad4b7faa9d9f0e67e047b70ba8304e991342d081762ae8bcf3f"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034252Z-garnet_mock-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "27264b1d2a68402cad47af9572462440b764c51ccbc28a4a06d3b51a768a7085"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel/cases.json",
+          "sha256": "ceb9d5ffc972462559dc59d04472e24cd131adebc7b4b954e6af1c3e35f693da"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel/submission.json",
+          "sha256": "7251c1f31adbaaef7f2881f6220d271daca1f99e604c506ec458a9e029f08602"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T211951Z-garnet_mock-a5-complex-kernel-garnet-replicate-kernel/results.json",
+          "sha256": "3e5cbee9794edabbd59a465fd6f41e1f0d9cdf74a49529b0af24dc5b0cff54f3"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel/results.json",
+          "sha256": "0a1728d70d4be1f184e624059a31911dc3c54756f0c0e9f01addb72d8d62eb8b"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel/results.json",
+          "sha256": "0bbaf76fd18462b23f442f4206cd1f3d8796a8059b841db47815edc51fda69e2"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-mock-grover-plane-mirrored-101",
+        "iqm-garnet-mock-a5-complex-kernel-6500",
+        "iqm-garnet-mock-a5-complex-kernel-6000",
+        "iqm-garnet-mock-a5-complex-kernel-5800",
+        "iqm-garnet-mock-a5-complex-kernel-replicate-3800"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-predecessor-rule-verdicts",
+      "statement": "Two qpu:ascella jobs of 2026-10-29 read the associator contrast 1.6127 (se 0.0079) and 1.5859 (se 0.0030) with quaternion controls 0.0001 and 0.0100 under the rule in their submitted case files. The predecessor carryover tests at margin 0.02 are inconclusive in the first job and equivalent in the repeat. Both retained reports replay without a difference.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One chip. The submission records the sha256 of the case file, which states the joint model and the 0.02 margin. The joint fit of the analyzer is authored at 2026-10-29 04:56:56 UTC, before the first submission at 04:57:19 UTC; the rebased history dates that commit 08:45 UTC. Two-photon interference of an encoded operator.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
+          "sha256": "668855eb03b090ecec3710e2678ddab47fb884fa5245950805619740031117af"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/submission.json",
+          "sha256": "f78c17e166a9e77e92be789935591d1c60eb469c89cdfa17e991f040133d1a14"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/results.json",
+          "sha256": "9c50de88a95faa55eb627f98a0cca465d4bb074b3c3758f13b5235f4011f7b8c"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/cases.json",
+          "sha256": "e1df5e0fc0a772e483dcbe3bbdf1933482bdbb825dee6b95277008c483d93bfe"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/submission.json",
+          "sha256": "86c7aa33b87b1dd97cdb273651755e0b4e5829d90f66897d03987189aeab4316"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/results.json",
+          "sha256": "493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/analysis_report.json",
+          "sha256": "8eb1b3d7e355dedc939f8c3dd8e7b2f779497b3d76525aaf022f0b6ade5280a4"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/analysis_report.json",
+          "sha256": "617d495ef7c59c35ded94ab6ed46e052170767e64adddd265e5a9cccfaadf0ad"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "docs/evidence/ascella-associator-predecessor/README.md",
+        "docs/evidence/ascella-associator-predecessor/job-01-deep-seismograph.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-predecessor-first",
+        "qd-ascella-associator-predecessor-repeat"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-predecessor-jobs-differ",
+      "statement": "The first and repeat predecessor jobs do not sample one distribution: per-setting homogeneity chi-square sums to 577.8 on 155 degrees of freedom over 32 settings, and the target sentinel fractions of the cold and wrapped predecessors rise from 0.0028 and 0.0013 to 0.0057 and 0.0055, while the hot ones (0.0050 and 0.0053) overlap within their 95 % intervals.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration and sample budget are confounded; both jobs were served byte-identical computed circuits in all 32 settings.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
+          "sha256": "668855eb03b090ecec3710e2678ddab47fb884fa5245950805619740031117af"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/submission.json",
+          "sha256": "f78c17e166a9e77e92be789935591d1c60eb469c89cdfa17e991f040133d1a14"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-00/results.json",
+          "sha256": "9c50de88a95faa55eb627f98a0cca465d4bb074b3c3758f13b5235f4011f7b8c"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/cases.json",
+          "sha256": "e1df5e0fc0a772e483dcbe3bbdf1933482bdbb825dee6b95277008c483d93bfe"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/submission.json",
+          "sha256": "86c7aa33b87b1dd97cdb273651755e0b4e5829d90f66897d03987189aeab4316"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_predecessor/job-01/results.json",
+          "sha256": "493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "docs/evidence/ascella-associator-predecessor/README.md",
+        "docs/evidence/ascella-associator-predecessor/job-01-deep-seismograph.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-predecessor-first",
+        "qd-ascella-associator-predecessor-repeat"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-character-qpu-contrast",
+      "statement": "qpu:ascella job e2bf833e (2026-10-29, 16 settings) reads a mean associator character contrast of 1.99732 (counting error 0.00038) against the Clifford control and 1.99746 against the diagonal null.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "The analyzer's threshold of 1.5 enters the repository after the submission; the case file registers definitions and the ideal value 2.0 only. One job, one photon, encoded operators.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/cases.json",
+          "sha256": "0c8d443f2388b39147c0cd104348080d8998fc1ddfbd6698a638e89aae741391"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/submission.json",
+          "sha256": "5751a6ae1886567dae9b41e2bf49e8a9a125bc34a89782820a9240190b6f390e"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/results.json",
+          "sha256": "80b4709a777908b62f9eca572b23d38afe9ffecbb14a05ab1e0d66c85a398732"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/job-00/analysis_report.json",
+          "sha256": "1d751b0c4f5296d63b05dc580842ab64277528421cb0d873ae3451081728edd5"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-character-qpu"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-associator-character-simulator-ideal",
+      "statement": "sim:ascella job 2baa16a9 returns the registered ideal value of the character observable, contrast 2.0 against control and diagonal null, in all 16 settings of the hardware request.",
+      "domain": "hardware",
+      "evidence_class": "preregistered emulator control",
+      "status": "established",
+      "boundary": "The provider's simulator; no hardware behavior.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/sim-00/cases.json",
+          "sha256": "0c8d443f2388b39147c0cd104348080d8998fc1ddfbd6698a638e89aae741391"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/sim-00/submission.json",
+          "sha256": "65d5206bcd245cb9a7158ed0d17aba73f777aaf5de0e0a0dd9bfec400602dfe1"
+        },
+        {
+          "path": "results/quandela/cases/ascella_associator_character/sim-00/results.json",
+          "sha256": "0f7e0da8cf5ca6c72338af1b145b33f4a68d1de669b987701facc6d4c4abc792"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-associator-character-simulator"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-signed-coherence-sim-replay-meshes",
+      "statement": "The sim:ascella replay of signed-coherence job-02 requests the same 64 unitaries as the QPU job and is served unitaries within 2.447e-7 of the QPU's, with no byte-equal circuit string.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Compares compiled circuits, not device response. The simulator counts are not analyzed for the response z.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/cases.json",
+          "sha256": "1dd8ea5fda47cd135d7aae7a90206e3f62e14f12e50c72941865143788d6f99d"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/submission.json",
+          "sha256": "c51a4ccc57749c1b2a14ab0b434daa24ed23c2e845188ca10527d3a4596e46eb"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/results.json",
+          "sha256": "bba750db893309afe5e1c1d83973d23571b586e4101258e6873749a07925346d"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02/results.json",
+          "sha256": "3343f9d9acf679c8a0f7c6bab77c54693a98a1ac06eebe525c0bcc177887add2"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-sim-ascella-signed-coherence-job-02-sim-replay"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-two-photon-character-job-canceled",
+      "statement": "qpu:ascella job 4c4f0273 (2026-10-29) was canceled before it started: zero samples, no duration and no usage credits.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "An operational outcome under the retained cancellation authority; no physical statement.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/cases.json",
+          "sha256": "38884f4d42ad551b4fefacd9362f12af6b37aee030d7e559076df3b9271d42c9"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/submission.json",
+          "sha256": "82c39381d67b344a42c183f39d8d2d913aa1fd2d4e4f7a9b5d3efec30c398b6d"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/results.json",
+          "sha256": "1bd949709a910582019aecbe300b3cdfdf964f50be5de1ea953916380682b8b8"
+        },
+        {
+          "path": "results/quandela/cases/ascella_two_photon_character/job-01/cancellation-authority.json",
+          "sha256": "e4dbf45640ce4aab2d46983f5953482b5236cec27ca98e9fa632d8da1cf5358a"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-two-photon-character-canceled"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "quandela-simulator-rehearsal-durations",
+      "statement": "On 2026-11-14 to 2026-11-20 one sim:ascella request of 8 iterations took 7 s. Three completed 12-iteration sim:belenos requests took 159, 161 and 156 s; a fourth held progress 0.5007 for 1,230 s and ended in Worker timeout. The 24-iteration requests took 300 s complete and 305 s canceled after 23 iterations. Each completed or canceled job moved usage by 1 credit and the timed-out job by none.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Service behavior on those dates and request shapes. A fixed and a per-iteration duration are not identified.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/cases.json",
+          "sha256": "df48e65f43eb87a9ef0e0f8881b4ff073bb4a4dc4fcaf45cab86bf8427dcbf0e"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/submission.json",
+          "sha256": "06e306a5a6732b0dfbf3bfe3b48461ca25cc6d6482b67b4b6cb1c1d02243a405"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/results.json",
+          "sha256": "a2014976bd41d8fd9cd251cb6ae265fc71d3d2fcb91e156679d30786bf063f61"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203218Z-sim_belenos-bdsc_diagnostic-b1-j1/cases.json",
+          "sha256": "2d4c47a99d6293c4324a2c2cb25d9787caccb9d6921d0eaceae8fbedbbc09118"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203218Z-sim_belenos-bdsc_diagnostic-b1-j1/submission.json",
+          "sha256": "845e8a117b22d14010ab959201886fb56216f96b4de89a759758a3131e390e2b"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-14T203218Z-sim_belenos-bdsc_diagnostic-b1-j1/results.json",
+          "sha256": "590927afb231206c7825591b0211e80d9d280e4d23f822a6287657ae9b3007d6"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-15T180000Z-sim_belenos-bdsc_diagnostic-b1-j2/cases.json",
+          "sha256": "4d11a3653aa3cca34374478d618e887a334598489cda13a638565ab066ef6eec"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-15T180000Z-sim_belenos-bdsc_diagnostic-b1-j2/submission.json",
+          "sha256": "16c91a0514f7b1b706e90a702964629964d8553ddd09cba1b893ef10e7f6a401"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-15T180000Z-sim_belenos-bdsc_diagnostic-b1-j2/results.json",
+          "sha256": "8832b17995a7efe745164a2837d32c30905058b6abb7c3c3f5e3065bfb5a5c41"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T231935Z-sim_belenos-bdsc_timing-p1/cases.json",
+          "sha256": "1b6bbd2d56ca9399bd6f3f94c734f7605844cfadae732b776141b257779ecff7"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T231935Z-sim_belenos-bdsc_timing-p1/submission.json",
+          "sha256": "b36e4d32658f91f12eb3ed284f3bd74df17dedee81fe82b790b94e3ebd6ac2c1"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T231935Z-sim_belenos-bdsc_timing-p1/results.json",
+          "sha256": "af62eddc8deff732663dc693f06ea169e23221469c944e8918881f3906d25c79"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232303Z-sim_belenos-bdsc_timing-p2/cases.json",
+          "sha256": "3b5dc87bb138efedaeb921f021492aaa1992c180f4f74339b3e90a393ceaaf21"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232303Z-sim_belenos-bdsc_timing-p2/submission.json",
+          "sha256": "4261513a775ca65e456203d482891fa82090b100d3d9ad7704fee3fd61045a83"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232303Z-sim_belenos-bdsc_timing-p2/results.json",
+          "sha256": "10a653c4a1e34aea23ba008010e369753cea0db803371158aed81031a0e1fd1d"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232631Z-sim_belenos-bdsc_timing-p2/cases.json",
+          "sha256": "3b5dc87bb138efedaeb921f021492aaa1992c180f4f74339b3e90a393ceaaf21"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232631Z-sim_belenos-bdsc_timing-p2/submission.json",
+          "sha256": "8cfc7953a135a6a5a0de70bf152131e69dbaa4c22d8a0990181a7778797c43e9"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T232631Z-sim_belenos-bdsc_timing-p2/results.json",
+          "sha256": "348078ab52db4befa774919533a3a135d5af367f17607b1ba65b397c98c3304e"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T233005Z-sim_belenos-bdsc_timing-p1/cases.json",
+          "sha256": "1b6bbd2d56ca9399bd6f3f94c734f7605844cfadae732b776141b257779ecff7"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T233005Z-sim_belenos-bdsc_timing-p1/submission.json",
+          "sha256": "413a1f5705acf4f471d75294ad8d1de57ae9a57828697aeab029e2c977482f80"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-20T233005Z-sim_belenos-bdsc_timing-p1/results.json",
+          "sha256": "d7aeab6241b83a116be3bf75e6c734a09d6c1a88fa451b7432830b008911b53a"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qd-ascella-predecessor-acquisition-pair-sim-ascella",
+        "qd-bdsc-diagnostic-acquisition-pair-sim-belenos-b1-j1",
+        "qd-bdsc-diagnostic-acquisition-pair-sim-belenos-b1-j2",
+        "qd-bdsc-timing-sim-belenos-slot1-p1",
+        "qd-bdsc-timing-sim-belenos-slot2-p2",
+        "qd-bdsc-timing-sim-belenos-slot3-p2",
+        "qd-bdsc-timing-sim-belenos-slot4-p1"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qi-emulator-provider-probe-expected-strings",
+      "statement": "On 2026-11-24 the QX emulator returns the declared string in 256 of 256 shots for its two completed circuits and fails the third.",
+      "domain": "hardware",
+      "evidence_class": "preregistered emulator control",
+      "status": "established",
+      "boundary": "One run of 256 shots per circuit. The failed circuit is not read.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/cases.json",
+          "sha256": "729522431f20e97cba8f61b106d05266ad1aa5f5c627e28118fab3550cf7a4a2"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/submission.json",
+          "sha256": "bf6ddcb389d62d343043cde062dde87154029be77f0ea1b76837bb3e73a97d3b"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/results.json",
+          "sha256": "4e630a077598e57c2e2148a247827c5eb8fa082618d8ce830f5bee8822d89845"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-provider-probe-qx-2026-11-24t0710"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qi-ry-provider-probe-gate-set-rate",
+      "statement": "On 2026-11-24 the Ry emulator returns the declared string in 256 of 256 shots of the X baseline and in 217 of 256 shots of the nine-qubit gate-set circuit with 6 CNOT gates, whose noiseless outcome is that one string.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "One run of 256 shots per circuit. The emulator is noisy (measured 2026-10-17, docs/notes/quantum_inspire/ry-emulator.md), so it is no noiseless twin. The rates of that note come from other circuits and fix no prediction for this one.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/cases.json",
+          "sha256": "b814f415c2d4c791fb7d8404cbd44b7b8da985ab9fc89df39cb1344209f368ac"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/submission.json",
+          "sha256": "358c639f4b8f1c3518d21d29330da100d43e8005b7f4acaee53f775d1425f6b5"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/results.json",
+          "sha256": "34f27e887ee9b93d6634eddb1c1214a4d4b2af723e20df1fa16d781774ddffc3"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "docs/notes/quantum_inspire/ry-emulator.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-provider-probe-rydberg-2026-11-24t0710"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qi-tuna17-provider-probe-completes",
+      "statement": "Tuna-17 completes all three probe circuits at 08:46 UTC on 2026-11-24, with the declared full string in 164 (idle), 153 (gate cover) and 158 (X on q11) of 256 shots.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "256 shots per circuit, no registered error limit, preparation, gate and readout error confounded.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/cases.json",
+          "sha256": "78104c033f011fcfac8eee6020d15ded6322630955261fa7708bae620231433e"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/submission.json",
+          "sha256": "79e0d279b2aa4d81eeedb0941589a9859d30d0c655fa7772bf68a282cdaf2038"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/results.json",
+          "sha256": "192a5cd6675160c7ebc059ab554a819c8e6ccbecfcf80a441909bacf20c76b5e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-provider-probe-tuna-17-2026-11-24t0710"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qi-tuna17-replicated-q11-partial-replicate",
+      "statement": "The jobs of 2026-11-24 06:29 and 06:54 UTC fail with no space left on device, and so does witness-a at 08:49. The completed witness-b gives p_b1 - p_b2 = 0.0007 (se 0.0055) with read-1 frequencies 0.516 and 0.517 where the ideal values are 0.5 and 1. The completed readout-0 reads them in 0.011 and 0.018 of shots and does not enter that difference.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "No replicate is complete, so the preregistered residual and its test are not computed. The dark selector of region 2 does not read dark, so the near-zero term is no agreement with the model.",
+      "evidence": [
+        {
+          "path": "docs/evidence/acquisition-decomposition/result.json",
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/cases.json",
+          "sha256": "a26ee6dadc5d8dc7a04c81798843df3f04fe045b5b841ebe8a528b6c7e9f245c"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/submission.json",
+          "sha256": "e93545fa4f48e2f39ec1dfac43181fafdbed45d3c7bd9ab3bf9d0812bb22dd47"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/results.json",
+          "sha256": "378ce18c8e150e65e79784f66027f5d4a23893eccac26119f38609ba5256426b"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00/cases.json",
+          "sha256": "a26ee6dadc5d8dc7a04c81798843df3f04fe045b5b841ebe8a528b6c7e9f245c"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00/submission.json",
+          "sha256": "85b837aec1707dfa39be69c702e654d002850e45174981970a02811b10195747"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0700Z-tuna17-replicated-q11-rep-00/results.json",
+          "sha256": "3368c77047fe1390acc257d3859cfbe2864b05a08b1920132fe3786e2df1507a"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00/cases.json",
+          "sha256": "a26ee6dadc5d8dc7a04c81798843df3f04fe045b5b841ebe8a528b6c7e9f245c"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00/submission.json",
+          "sha256": "2a00a57b1e2409f8704254801abc740535205b71f623bd0400e0e9e0e296aa66"
+        },
+        {
+          "path": "results/quantum_inspire/runs/2026-11-24T0850Z-tuna17-replicated-q11-rep-00/results.json",
+          "sha256": "6a0f17a1e443ea84657c97243a9829a99c136e384dc5e6a0c0365ef54d8269fe"
+        }
+      ],
+      "documents": [
+        "docs/evidence/acquisition-decomposition/README.md",
+        "docs/design/tuna17-matched-response-replicated.md",
+        "scripts/acquisition_decomposition.py"
+      ],
+      "gates": {
+        "core-acquisition-decomposition": "replay"
+      },
+      "acquisitions": [
+        "qi-replicated-q11-tuna-17-2026-11-24t0630-rep-00",
+        "qi-replicated-q11-tuna-17-2026-11-24t0700-rep-00",
+        "qi-replicated-q11-tuna-17-2026-11-24t0850-rep-00"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qd-belenos-named-input-mode-routes",
+      "statement": "On qpu:belenos job 3733c348 (2026-12-22, HOM 88.6 %, 43 s) names in every setting the input mode 20 that its circuit already uses, on the circuit of belenos_mesh job-16 with seeds 46667 and 20 in turn. All six settings of 10,000 samples, the opening one reported without deciding, pass the preregistered limit of 0.20 on tvd_cone_from_ideal: 0.076, 0.072, 0.064, 0.080, 0.082 and 0.069. The preregistered reading is \"override works\", which refutes the prediction that naming the input breaks the routing, so the control job was not sent.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. No control job ran beside it, so an intermittent fault that spared this job is not excluded, and nothing here bounds its chance; the job also carried a cap of 90 s, which no earlier job used. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
+      "evidence": [
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/cases.json",
+          "sha256": "92a1adce777bda133ba8c43fc174bd3eadedc0feba3ef074f9d6d86678db2bb4"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/submission.json",
+          "sha256": "e016134677b1638a3bdb8ebc8f8b5df4b6a381fdc7f450bfe8782fa9d270b122"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/results.json",
+          "sha256": "386793f56af9435c52c04eedfae68d69b9603167a4e848fc2524ed35120707b5"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/raw/result.json",
+          "sha256": "e63d3f653ebb0c50f01dc61b63fd7ff5d107ef81a2ebc20ada8e36b58907e273"
+        }
+      ],
+      "documents": [
+        "docs/design/belenos-input-override-case.md",
+        "docs/evidence/quandela/opening-states/README.md",
+        "scripts/belenos_input_override.py"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-belenos-input-override"
+      ],
+      "assumptions": [
+        "The reading rule and its limits 0.20 and 0.50 were fixed in the case before the job was sent."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qd-belenos-job16-replay-routes-after-a-load",
+      "statement": "The byte replay of belenos_mesh job-16 on qpu:belenos (job a3eb02eb, 2026-11-28, ten settings of 10,000 samples, seeds 20 and 46667 in turn, no named input mode) returns the retained meshes 29dc6ef8 and 14a96ca6. Its four later settings on mesh 29dc6ef8 route the photon into the block cone with probability 0.993 to 0.995 at 0.106 to 0.131 from the ideal, inside the envelope of job-16; the opening setting reads 0.712 and 0.618. No setting holds a packet of 32 or more clicks on modes 0, 1 and 5, against 23 of 24 in job-16. The preregistered reading is \"neither\": the chip did not lose the routing of this mesh, and the packets that defined the case are gone.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One job of one circuit on one day after the outage of 2026-11-27. The rule decides between two explanations and selects neither. That the packets vanished through a change of the chip or the service is an inference from two jobs 41 days apart, outside the rule. The opening setting decides nothing under the rule, since the first entry of a job is confounded. The live couplers were unread at the plan; the served circuits match the retained architecture.",
+      "evidence": [
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/cases.json",
+          "sha256": "e280f39f59c45579caa174d76667a39b888a0c8554a17222392062a3b331e725"
+        },
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/submission.json",
+          "sha256": "9fb77921f7b8ced3828707af7e7d0d7c028f22bcfd9fccf0a745b56ba4a44c19"
+        },
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/results.json",
+          "sha256": "5ea4dff9f5b7ca42ea7069d9e3f61a91bbb01ccf5ffdfeb0deccf29f0a41faa5"
+        },
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/raw/result.json",
+          "sha256": "f7f01e4f4cbc782831662d321ce2706114391fe37c647f3fc50c4169e10837ba"
+        }
+      ],
+      "documents": [
+        "docs/design/belenos-job16-replay-case.md",
+        "scripts/belenos_job16_replay.py"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-belenos-job16-replay"
+      ],
+      "assumptions": [
+        "The envelope is one-sided, as the case defines it: in_block_cone at or above the least value, and tvd_cone_from_ideal at or below the largest value, of the 13 retained settings of job-16 on mesh 29dc6ef8."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-withheld",
+      "statement": "Three qpu:belenos jobs of 2026-11-28 (7b918f1c, 74edcf2e with mitigations off, 21baf895; 715,000 samples each) switch the named input mode between 20 and 22. Their settings from mode 20 on mesh 29dc6ef8 lose the routing that job-16 showed: the median probability inside the block cone is 0.159, 0.170 and 0.158, against 0.992 in job-16. The routing gate of the analyzer therefore withholds every verdict on the origin of the off-cone clicks. Mode 22 is served on another mesh, 500c4fab, so input and mesh are confounded in the contrast of the two sources.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "The routing gate was written after the data were known. No mechanism of the off-cone clicks is confirmed or refuted. The binary presence count depends on a cone threshold that a change of 16 % in the level of mode 6 removes. Whether the switching between modes or a change of the chip or its service caused the loss of routing is open; naming one mode without switching works (claim qd-belenos-named-input-mode-routes).",
+      "evidence": [
+        {
+          "path": "docs/evidence/quandela/belenos_offcone_mechanisms_analysis.json",
+          "sha256": "850743876015d52b569d61cb71ec37ed162e204b4b9bcf6871e00d2185a4efc8"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-00/cases.json",
+          "sha256": "3cfea723a031a0ec359c0dbcd38d0c97e873d0c7e25b4b63f806eeaa8e9d86d7"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-00/submission.json",
+          "sha256": "95401a0cbc3ca0d2936f0d5251c887983981063ccb744e796e51a2e9a51e0d44"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-00/results.json",
+          "sha256": "b32c6d257dbb23556515f7f7b8dd5d58301d01f97bb1862df08b08443388e522"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-01/cases.json",
+          "sha256": "b3aaa1bd08aae40346ea989d12d3ff474e29d2b94fe39a60b1e6256552be4383"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-01/submission.json",
+          "sha256": "ec0be2d80da3769d3b7faa370846464ce08bf35582507948d08735816cb63f3a"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-01/results.json",
+          "sha256": "21ff1720a48162f723687254f193495128b05907cc0c002329f30c92ada94fbb"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-02/cases.json",
+          "sha256": "d0ec6c4906d1b0b7aceac735e61fa107026b3670563be20f4cb9663f7a937117"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-02/submission.json",
+          "sha256": "2f996908b19e1602ee323a2411ea043af70a2e59cf3dd74f47292504e83ed27f"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-02/results.json",
+          "sha256": "42452cf9d98c6a305ef0a879f6a11613e31a26864884f1a062878d1ce1ca9ad0"
+        }
+      ],
+      "documents": [
+        "docs/design/belenos-offcone-mechanisms-case.md",
+        "scripts/belenos_offcone_mechanisms_analyze.py"
+      ],
+      "gates": {
+        "core-belenos-offcone-mechanisms-analysis-replay": "replay"
+      },
+      "acquisitions": [
+        "qd-belenos-offcone-mechanisms-default",
+        "qd-belenos-offcone-mechanisms-mitigations-off",
+        "qd-belenos-offcone-mechanisms-default-repeat"
+      ],
+      "assumptions": [],
+      "depends_on": [
+        "qd-belenos-named-input-mode-routes",
+        "qd-belenos-job16-replay-routes-after-a-load"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-cz-tomography-pair-score-and-spread",
+      "statement": "Two process tomographies of the postselected CZ gate on qpu:ascella, 144 settings each, on 2026-10-31 and 2026-11-09, share no seed and no mesh. Their process fidelities agree: 0.849 (0.828 to 0.869) and 0.832 (0.824 to 0.839). The outcomes of single settings do not: homogeneity gives chi-square 2,599 on 426 degrees of freedom, and 1,903 on 424 once one common change of the control and the target rail is allowed.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Written after both runs were read. The runs differ by nine days, by 0.86 points of HOM and by their samples (4,000 a setting against about 27,600), so the pair does not separate the serving mesh from drift. The mesh is the leading explanation of the spread, on the persistence shown by ascella-signed-coherence-long-horizon-persistence, and is not proved here.",
+      "evidence": [
+        {
+          "path": "docs/evidence/quandela/ascella-cz-designs/result.json",
+          "sha256": "bd5f75c1a9b08624c9c045db6d2774cf5d54bb2c958cb98dbc55eb2dace49e8f"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/cases.json",
+          "sha256": "2f5e9d9743da782043cb646c436d18a21ad37eef3a51b64984f661aef03455dd"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/submission.json",
+          "sha256": "fbcc6816203f6c28ef781e3cecac5cc37ae4a87d2ea4326bf3e7d97d6346fc10"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/results.json",
+          "sha256": "e60f6b82048f4d65c88ad87c786404195fe916f5e3c7aa59d71f070dcc63fed2"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/cases.json",
+          "sha256": "e7c5b2969f5989157a0ba9d1da66fbb60a5468545d02ba004ceb411dafa1a6bc"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/submission.json",
+          "sha256": "e63aca08232734ca272b2d22c11216c86d5f4f602f68a53eb677b70142db4fe4"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/results.json",
+          "sha256": "25fe70c1f70fbf45c96079fdeed119cb610f2d1859c954ea3e03b4be32c1dde3"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/cases.json",
+          "sha256": "5f1012629d4accf92d3ee895a523f0c7dedad4203b554256cf1c6da7e46b34a8"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/submission.json",
+          "sha256": "b56a6b11df82b516a774eb24e7493ab5e42a2e64eb63685e4982d2368faca6b5"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/results.json",
+          "sha256": "bd6aac912ca15b437c06962723373bd0708b8b323dd42ec9504f9b5d40d0f7fe"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01/cases.json",
+          "sha256": "2b342ec20d6677a4baf315fca0ec5b956479becffaea901a7ae01caffd905d36"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01/submission.json",
+          "sha256": "2c79759a44101e6e897bb124c34ea73bb98661fc7db8ebea2f6d3758e17be9f2"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01/results.json",
+          "sha256": "3f0caad6bc2eb4e969e9988cc1705980683eb7ae19a4c68f657a783972ded4e0"
+        }
+      ],
+      "documents": [
+        "docs/evidence/quandela/ascella-cz-designs/README.md",
+        "docs/evidence/quandela/ascella-cz-designs/design_study.py"
+      ],
+      "gates": {
+        "core-ascella-cz-design-study": "replay"
+      },
+      "acquisitions": [
+        "qd-qpu-ascella-cz-tomography-job-00",
+        "qd-qpu-ascella-cz-tomography-job-01",
+        "qd-qpu-ascella-cz-tomography-reference-job-00",
+        "qd-qpu-ascella-cz-tomography-reference-job-01"
+      ],
+      "assumptions": [],
+      "depends_on": [
+        "ascella-signed-coherence-long-horizon-persistence"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "stiefel-question-answered-all-n",
+      "statement": "Moreno's question, whether every Stiefel element of A_n is a zero divisor, has the answer yes for n = 4 and 5 and no for every n >= 6: with h = 2^(n-1) and s = h/2 the Stiefel element e_12 + e_15 + e_s + e_(s+7) + 2 e_(h+2) of A_n is invertible. For every n >= 6 the cofactor identity P_j = f_n z_j holds, det L_y = N^4 |f_n|^4 on doubly pure y, Q does not divide f_n, and the zero divisors among the Stiefel elements form a cone of pure real dimension 2^n - 6, codimension 2 in the Stiefel cone.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "The proof for every n is written: the sign of e_p e_(q + g) sees the middle digits g through three types, so left multiplication by the element is a sum of copies of three integer matrices of order 64, whose determinants 2^60, 2^40 57^4 and 2^40 57^4 are exact. The script also checks the types on every g for n = 6 to 11 and the exact rank for n = 6 to 9. The case n = 4 is Moreno's, the case n = 5 is claim a5-stiefel-universal. The irreducibility of f_n is known for n = 6, 7, 8 alone. Searches of November and December 2026 found no earlier answer; MathSciNet and Google Scholar were not read. Not formalized.",
+      "evidence": [
+        {
+          "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
+          "sha256": "f673dcb26cefb6afb504a27f0112f5e35705ecc86cb78468da7e5b4e9805876e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/stiefel-pfaffian-higher/README.md",
+        "scripts/stiefel_support_bound.py"
+      ],
+      "gates": {
+        "core-stiefel-support-bound-replay": "replay",
+        "core-stiefel-support-bound-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "Moreno, math/0511691, Proposition 12.1, for A_4"
+      ],
+      "depends_on": [
+        "stiefel-pfaffian-transport-all-n",
+        "a5-stiefel-universal"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
+    },
+    {
+      "id": "stiefel-four-coordinate-support-all-n",
+      "statement": "Let n >= 5, h = 2^(n-1) and s = h/2. A nonzero Stiefel element of A_n whose coordinate support, together with s, lies in one index group of order 16 is a zero divisor. With the cited results of Biss, Christensen, Dugger and Isaksen, every nonzero Stiefel element of A_n (n >= 4) on at most four coordinates is a zero divisor, and for every n >= 6 the least support of an invertible Stiefel element is five.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "The proof is written; its finite part is exact: two orientation classes of the Fano plane, and Q | f over Z[z] for one representative of each, computed in A_6 and extended by the class argument. The corollary for supports without s rests on the cited theorem and proposition, read through the repository's note. The identity has one implementation. A search of 2026-12-23 over 210 titles found no earlier statement. Not formalized.",
+      "evidence": [
+        {
+          "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
+          "sha256": "f673dcb26cefb6afb504a27f0112f5e35705ecc86cb78468da7e5b4e9805876e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/stiefel-pfaffian-higher/README.md",
+        "scripts/stiefel_support_bound.py"
+      ],
+      "gates": {
+        "core-stiefel-support-bound-replay": "replay",
+        "core-stiefel-support-bound-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "Biss, Christensen, Dugger and Isaksen, math/0702075, Theorem 1.5 and Proposition 5.11, for supports that omit s",
+        "Moreno, math/0511691, Proposition 12.1, for A_4"
+      ],
+      "depends_on": [
+        "stiefel-pfaffian-transport-all-n",
+        "stiefel-question-answered-all-n"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
     }
   ]
 }

@@ -278,6 +278,7 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
 | [wheel-elimination-kinds/README.md](wheel-elimination-kinds/README.md) | agy Neon low and opencode subq-savant-1.4-free (T2 pair), then the grok session counsel, on the elimination kind theorem of `wheel_algebra.solve`: the leading-minor dichotomy, the positive semidefinite split on the first zero pivot, and the exact-rational boundary |
 | [draft-fast-checks/record.md](draft-fast-checks/record.md) | agy Neon low, opencode Savant, the Advisor and a hosted Codex round on running the test and arm jobs once a pull request is ready |
+| [quandela-submission-gate-repairs/record.md](quandela-submission-gate-repairs/record.md) | agy Neon low, opencode Savant, grok high and the Advisor on the Ascella gate against dark counts, the runner-image writer and the main-branch check runs (PR 1401) |
 | [wheel-common-meadow/record.md](wheel-common-meadow/record.md) | agy Neon low twice, opencode Savant, the Advisor and a hosted Codex round on the zero-pivot split of `wheel_algebra.solve` for every square matrix and its comparison with elimination over a common meadow |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
@@ -487,8 +488,14 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [quandela-noise-model-and-designs/record.md](quandela-noise-model-and-designs/record.md) | agy Carbon medium twice, opencode Savant and the Advisor on the Belenos mesh noise model, its wrong routing states, the input-override case and the Ascella design study (PR 1371) |
 | [lean-citations-sign-laws/record.md](lean-citations-sign-laws/record.md) | agy Neon low, opencode Savant and the Advisor on the citations of eight Lean files of the sign laws and of wheel elimination (PR 1380) |
 | [cd-signature-classes/record.md](cd-signature-classes/record.md) | agy Neon low, opencode Savant and the Advisor on the two signature classes of A_4 over F_3 (PR 1378) |
+| [stiefel-every-dimension/record.md](stiefel-every-dimension/record.md) | agy Neon low and Sonnet high, opencode Savant, Nemotron and the Advisor on Moreno's question on Stiefel elements in every dimension (PR 1405) |
 | [A_5 ledger field labels](a5-ledger-any-labels/record.md) | Verdict on every findings row that read `any`, with exact kernel dimensions over Q and four prime fields |
+| [quandela-registry-claims/record.md](quandela-registry-claims/record.md) | agy Neon low, opencode Savant, Nemotron and the Advisor on four registry claims and two retained Belenos jobs (PR 1402) |
 | [tess-annulus-residual/record.md](tess-annulus-residual/record.md) | agy Neon low and opencode Savant on the annulus residual test of the sector 59 offset bias and the census of unscored sectors (PR 1377) |
 | [cd-gram-chebyshev-moments/README.md](cd-gram-chebyshev-moments/README.md) | agy Neon low, agy Sonnet high and the Advisor on the Gram-moment record of sparse Cayley-Dickson operands (PR 1388) |
+| [cd-gram-moment-levels/README.md](cd-gram-moment-levels/README.md) | agy Neon low, opencode Savant, grok high on the resolved head and the Advisor on the Gram-moment levels record (PR 1394) |
 | [a5-kernel-branching/README.md](a5-kernel-branching/README.md) | agy Neon low, opencode Savant, the Advisor and one hosted Codex round on the kernel-branching record of A_5 (PR 1383) |
 | [zero-product-jets-gate/README.md](zero-product-jets-gate/README.md) | agy Neon low, opencode Savant and a counsel panel (Sonnet, grok) on the on-demand gates of the zero-product jets record (PR 1397) |
+| [acquisition-decomposition/README.md](acquisition-decomposition/README.md) | agy Neon high, opencode DeepSeek and the Advisor on 13 claims and the count-level decomposition of 25 acquisitions (PR 1406) |
+| [qet-chain-cross-path/README.md](qet-chain-cross-path/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the comparison of the QET chain record across numeric paths (PR 1398) |
+| [a5-kernel-dimension-eight/README.md](a5-kernel-dimension-eight/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the nullity divisible by 8 and the zero divisors where s has a repeated root (PR 1395) |

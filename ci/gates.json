@@ -5373,6 +5373,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/belenos_gauge_quench.py --check docs/evidence/quandela/gauge-quench/result.json",
+      "name": "core-belenos-gauge-quench-replay",
+      "seconds": 2.0,
+      "replays": [
+        "docs/evidence/quandela/gauge-quench/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_pfaffian_higher.py --check docs/evidence/stiefel-pfaffian-higher/result.json",
       "name": "core-692",
       "seconds": 9.9,
@@ -5386,6 +5396,23 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_pfaffian_higher.py --self-test && \"$PYTHON\" -B -W error -O scripts/stiefel_pfaffian_higher.py --self-test",
       "name": "core-693",
       "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_support_bound.py --check docs/evidence/stiefel-pfaffian-higher/support.json",
+      "name": "core-stiefel-support-bound-replay",
+      "seconds": 1.5,
+      "replays": [
+        "docs/evidence/stiefel-pfaffian-higher/support.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_support_bound.py --self-test && \"$PYTHON\" -B -W error -O scripts/stiefel_support_bound.py --self-test",
+      "name": "core-stiefel-support-bound-self-test",
+      "seconds": 1.5
     },
     {
       "suite": "core",
@@ -6124,6 +6151,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/acquisition_decomposition.py --check docs/evidence/acquisition-decomposition/result.json",
+      "name": "core-acquisition-decomposition",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/acquisition-decomposition/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/acquisition_decomposition.py --self-test",
+      "name": "core-acquisition-decomposition-self-test",
+      "seconds": 3.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_chebyshev_moments.py --check docs/evidence/cd-gram-chebyshev-moments/result.json",
       "name": "core-cd-gram-chebyshev-moments",
       "seconds": 6.0,
@@ -6138,6 +6183,24 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_chebyshev_moments.py --self-test",
       "name": "core-cd-gram-chebyshev-moments-self-test",
       "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_moment_levels.py --check docs/evidence/cd-gram-moment-levels/result.json",
+      "name": "core-cd-gram-moment-levels",
+      "seconds": 1083.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-moment-levels/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_moment_levels.py --self-test",
+      "name": "core-cd-gram-moment-levels-self-test",
+      "seconds": 0.4
     },
     {
       "suite": "core",
