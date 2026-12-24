@@ -474,7 +474,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" factoring.py",
+      "cmd": "\"$PYTHON\" -m factoring",
       "name": "core-065",
       "seconds": 0.1
     },
@@ -502,7 +502,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" order_finding.py",
+      "cmd": "\"$PYTHON\" -m factoring.order_finding",
       "name": "core-070",
       "seconds": 48.4
     },
@@ -844,7 +844,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" ../results/live/verify_source_closure.py --check",
+      "cmd": "\"$PYTHON\" ../results/live/verify_source_closure.py --check && \"$PYTHON\" ../results/live/verify_source_closure_v2.py --check",
       "name": "core-112",
       "seconds": 0.2
     },
@@ -893,7 +893,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" hybrid_shor.py simulate 15 --shots 256 --seed 7",
+      "cmd": "\"$PYTHON\" -m factoring.hybrid_shor simulate 15 --shots 256 --seed 7",
       "name": "core-119",
       "seconds": 2.6
     },
@@ -4185,7 +4185,12 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover4_depth_case.py check results/iqm/cases/grover4-depth-garnet",
       "name": "core-iqm-grover4-depth-garnet-case",
-      "seconds": 25.0
+      "seconds": 25.0,
+      "replays": [
+        "results/iqm/cases/grover4-depth-garnet/cases.json",
+        "results/iqm/cases/grover4-depth-garnet/circuits",
+        "results/iqm/cases/grover4-depth-garnet/prediction.json"
+      ]
     },
     {
       "suite": "core",
@@ -4197,6 +4202,18 @@
         "results/iqm/cases/a5-complex-kernel-garnet/cases.json",
         "results/iqm/cases/a5-complex-kernel-garnet/circuits",
         "results/iqm/cases/a5-complex-kernel-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star",
+      "name": "core-iqm-a5-complex-kernel-star-case",
+      "seconds": 95.0,
+      "replays": [
+        "results/iqm/cases/a5-complex-kernel-garnet-star/cases.json",
+        "results/iqm/cases/a5-complex-kernel-garnet-star/circuits",
+        "results/iqm/cases/a5-complex-kernel-garnet-star/prediction.json"
       ]
     },
     {

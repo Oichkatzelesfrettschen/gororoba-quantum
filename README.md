@@ -53,7 +53,9 @@ gaps and unresolved dependencies separately from the registry.
   target flips. `target_flip.py` factors whole-register permutations before
   expanding their predicates; gororoba-math `rocq/quantum/TargetFlipN21.v` certifies the three
   scheduled N=21 multiplier witnesses.
-- `gororoba_quantum/factoring.py`, `order_finding.py`, and `hybrid_shor.py` --
+- `gororoba_quantum/factoring/` (`core.py`, `order_finding.py`, `hybrid_shor.py`) --
+  a bounded order-finding demonstration, executable at N = 15 and compile-only
+  at N = 21, with no key material, protocol or attack:
   classical admission and decoding around faithful `|1>` semiclassical order
   finding, plus a credential-free plan, simulation, and decode CLI.
 - `gororoba_quantum/claim_boundaries.py` and `CLAIM_BOUNDARIES.md` -- executable
@@ -103,9 +105,9 @@ gaps and unresolved dependencies separately from the registry.
   the derivations, all-dimensional restricted construction, and global proof obligations.
 - `gororoba_quantum/compile_evidence.py` -- reproducible multi-seed FakeFez
   compilation with pass-level synthesis, routing, layout, and topology capture.
-- `docs/design/factoring-notes.md` -- what Cayley-Dickson structure can and
+- `docs/design/factoring/notes.md` -- what Cayley-Dickson structure can and
   cannot contribute to Shor's algorithm, against the RSA-2048 resource floor.
-- `docs/design/hybrid-shor.md` -- host/QPU boundary, coefficient
+- `docs/design/factoring/hybrid-shor.md` -- host/QPU boundary, coefficient
   derivations, bounded hardware frontier, evidence levels, falsifiers, and the
   roadmap beyond `N = 15`.
 - `gororoba_quantum/MODULAR_SYNTHESIS.md` -- the N=21 impossibility
@@ -178,17 +180,17 @@ cd gororoba_quantum
 "$PYTHON" claim_boundaries.py
 "$PYTHON" sedenion_bundle.py
 "$PYTHON" annihilator_strata.py --max-dimension 256
-"$PYTHON" factoring.py
+"$PYTHON" -m factoring
 "$PYTHON" target_flip.py
 # TargetFlipN21.v is rendered and checked by gororoba-math ci/check_quantum_sources.sh
 # (docs/runbooks/rocq-replay-route.md)
 "$PYTHON" modular_arithmetic.py
-"$PYTHON" order_finding.py
+"$PYTHON" -m factoring.order_finding
 "$PYTHON" compile_evidence.py --seeds 20261010 \
   --candidate one_clean_cycle >/dev/null
 "$PYTHON" runtime_contracts.py
-"$PYTHON" hybrid_shor.py plan 15
-"$PYTHON" hybrid_shor.py simulate 15 --shots 256 --seed 7
+"$PYTHON" -m factoring.hybrid_shor plan 15
+"$PYTHON" -m factoring.hybrid_shor simulate 15 --shots 256 --seed 7
 "$PYTHON" live_run.py --out ../results/live
 ```
 
@@ -198,9 +200,10 @@ noise simulation. It omits `--submit` and sends zero quantum jobs. Every
 bound by record digest under `AGENTS.md`.
 
 requirements.txt pins the tested numpy, qiskit, qiskit-aer, and
-qiskit-ibm-runtime versions. The modules run as scripts from gororoba_quantum/,
-which puts their sibling imports on sys.path; they form no installable package,
-and pyproject.toml carries only lint and type-check configuration. The IBM Quantum credential
+qiskit-ibm-runtime versions. The modules run from gororoba_quantum/, which puts
+their sibling imports on sys.path: a flat module as a script, the factoring/
+package with `-m`. They form no installable package, and pyproject.toml carries
+only lint and type-check configuration. The IBM Quantum credential
 is read from the qiskit account store (`~/.qiskit/qiskit-ibm.json`), not from
 this repository. The kernel ground-truth CSV is located through `GOROROBA_ROOT`
 (default `../gororoba-open`, beside this repository); `verify.py` needs that checkout, the circuit

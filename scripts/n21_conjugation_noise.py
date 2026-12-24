@@ -74,8 +74,8 @@ import calibration_snapshot  # noqa: E402
 import parallel  # noqa: E402
 import snapshot_laws  # noqa: E402
 from factoring import decode_counts  # noqa: E402
+from factoring.order_finding import ENCODED_STRATEGY, factor_order_finding  # noqa: E402
 from live_run import _feed_forward_stages, _gate_time_view  # noqa: E402
-from order_finding import ENCODED_STRATEGY, factor_order_finding  # noqa: E402
 from qpe_diagnostics import n21_labeled_law  # noqa: E402
 
 SCHEMA = "n21-conjugation-noise-v1"

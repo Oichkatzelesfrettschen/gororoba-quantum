@@ -1,0 +1,18 @@
+{
+ "approval": "Approve mock, then Garnet (Recommended)",
+ "body_sha256": "70d5ffaa94b9c40c17383ffca13ab51a55c00d7716554996ea8abeaa4091049b",
+ "cases_sha256": "1572e08c940520e6366e300e8703d39e84b187e1f2e607bce3aede34cbbd2fa1",
+ "credit_before": {
+  "currentBalance": "30.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 7.588,
+ "job": "kernel",
+ "job_id": "01a2a66e-414a-77e4-81a4-fc93c65e6b57",
+ "max_credits": 10.5,
+ "price_per_second": 0.5,
+ "qc": "garnet",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-24T05:02:53Z",
+ "wire_sha256": "3f013b746aa727f98f2be47f7e1c10e9f82d51002c270cea071c0fc800735362"
+}
