@@ -48,7 +48,7 @@ def test_the_stored_reports_reproduce_the_balance_page(tmp_path: Path) -> None:
     """The portal showed 309 s on 2026-12-23, after the three December jobs of 109, 139 and 43 s."""
     report = json.loads((LAST_RUN / "results.json").read_text())["usage_after"]
     month = qd.month_seconds(report, tmp_path / "absent.json", at("2026-12-23T20:00:00+00:00"), RESULTS)
-    require(month["left"] == 309, f"{month}")
+    require((month["used"], month["left"]) == (291, 309), f"{month}")
     require(month["reference_utc"] < "2026-12", f"{month}")
 
 
@@ -83,7 +83,7 @@ def test_the_balance_page_replaces_the_retained_reference_for_its_month(tmp_path
     balance.write_text(json.dumps({"read_utc": "2026-12-23T20:00:00+00:00", "left": 200, "qpu_seconds": 1100}))
     inside = qd.month_seconds(usage(1150), balance, at("2026-12-24T00:00:00+00:00"), tmp_path)
     after = qd.month_seconds(usage(1150), balance, at("2027-01-02T00:00:00+00:00"), tmp_path)
-    require((inside["left"], inside["basis"]) == (150, "balance page"), f"{inside}")
+    require((inside["used"], inside["left"], inside["basis"]) == (450, 150, "balance page"), f"{inside}")
     require((after["left"], after["reference_qpu_seconds"]) == (450, 1000), f"{after}")
 
 
