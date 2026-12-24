@@ -77,11 +77,11 @@ def test_ideal_applies_every_gate_kind(source: str, text: str) -> None:
 
 
 def test_an_unanswered_iteration_keeps_its_position() -> None:
-    answered = {"iteration": {"compilation_seed": 7}, "counts": {"|0,1,1>": 3, "|1,0,0>": 2}}
+    answered = {"iteration": {}, "counts": {"|0,1,1>": 3, "|1,0,0>": 2}}
     ad.require(
         ad.quandela_iterations({"iterations": [answered, {"missing": True}]})
         == [
-            {"index": 0, "compilation_seed": 7, "counts": {"0,1,1": 3, "1,0,0": 2}},
+            {"index": 0, "compilation_seed": None, "counts": {"0,1,1": 3, "1,0,0": 2}},
             {"index": 1, "counts": {}, "missing": True},
         ],
         "fixture",
