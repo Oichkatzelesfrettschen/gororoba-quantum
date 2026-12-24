@@ -73,8 +73,8 @@ SCATTER_RATIO = 1.5
 HOM_FLOOR = 85.0
 # The stored g2 of qpu:ascella submissions lies between 1.8 and 2.1 %.
 G2_CEILING = 5.0
-# The forecast of ens.FALSE_ALARM_VARIANT at the figures of the 15 stored qpu:ascella submissions that state a
-# transmittance gives a correct fraction above 0.754 on the settings of INTERFERING and above 0.976 on the others. Dark
+# The forecast of ens.FALSE_ALARM_VARIANT at the figures of the 21 stored qpu:ascella readings that state a
+# transmittance gives a correct fraction above 0.737 on the settings of INTERFERING and above 0.969 on the others. Dark
 # counts fill the eligible outcomes with wrong ones, and the number of events falls little: with the mean dark count of
 # 2026-12-22 on every detector the least setting holds 394 events, against 449 without any, so the floor on events
 # admits that chip while 0.49 and 0.63 of its outcomes are correct.

@@ -3657,6 +3657,13 @@
     },
     {
       "suite": "core",
+      "cwd": "gororoba_quantum",
+      "cmd": "\"$PYTHON\" -B -W error qpu_planning_contracts.py --measurement-sequence",
+      "name": "core-781",
+      "seconds": 82.0
+    },
+    {
+      "suite": "core",
       "cwd": ".",
       "cmd": "PYTHONWARNINGS=error PYTHONDONTWRITEBYTECODE=1 \"$PYTHON\" scripts/n21_orbit_rca.py --self-test-herald",
       "name": "core-459",
@@ -4474,6 +4481,16 @@
       "seconds": 5.0,
       "replays": [
         "docs/evidence/quandela/opening-states/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/input-switching/input_switching.py --check",
+      "name": "core-belenos-input-switching",
+      "seconds": 20.0,
+      "replays": [
+        "docs/evidence/quandela/input-switching/result.json"
       ]
     },
     {

@@ -125,7 +125,7 @@ measurement of the same shape in the tables above; a deviation is the finding. T
 
 ## 4. The runner and its checks
 
-`scripts/qd_platform.py` (commands `snapshot`, `observe`, `check`, `facts`, `plan`, `review`, `submit`, `recover`, `collect`,
+`scripts/qd_platform.py` (commands `snapshot`, `observe`, `check`, `facts`, `month`, `plan`, `review`, `submit`, `recover`, `collect`,
 `runs`). Run it with the Perceval interpreter of [PYTHON.md](../../PYTHON.md) and the token file named by
 `QUANDELA_TOKEN_FILE` ([providers.md](../providers.md)); the compute workstation's system `python3` lacks Perceval, and a
 submit there uses the isolated Quandela environment. The runner pins Perceval 1.3.1 (`RUNNER_PERCEVAL`).
