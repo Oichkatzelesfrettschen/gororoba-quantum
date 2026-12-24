@@ -1077,6 +1077,12 @@
       "doi": "10.1016/0040-9383(67)90010-9",
       "venue": "Topology 6(1), 1-36 (1967)",
       "receipt_url": "https://api.crossref.org/works/10.1016/0040-9383(67)90010-9"
+    },
+    "docs/notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.2307/2372983",
+      "venue": "American Journal of Mathematics 84(3), 466-474 (1962)",
+      "receipt_url": "https://api.crossref.org/works/10.2307/2372983"
     }
   },
   "web_sources": [
@@ -4650,6 +4656,15 @@
       "bytes": 10621,
       "retrieved_at_utc": "2026-12-24T17:43:58+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, journal, volume 6, issue 1, pages 1-36 and the issue date March 1967; the license list holds the Elsevier text-mining and open-archive user licenses",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md",
+      "url": "https://api.crossref.org/works/10.2307/2372983",
+      "sha256": "c5177eb7d50e253cb3962ac7b5865f56002bd1eebc8de78c5a8f40d3a012fcfb",
+      "bytes": 1476,
+      "retrieved_at_utc": "2026-12-24T17:43:52+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 84, issue 3, first page 466 and the issue date July 1962; the record carries no last page and no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17557,6 +17572,34 @@
         "evidence_locator": "PDF page 1, the line \"Topology Vol. 6, pp. 1-36. Pergamon Press, 1967. Printed in Great Britain\"; no copyright line, license or rights statement on that page (opened as an image) or in a text search of the OCR layer of all 36 pages",
         "reading_scope": "Rights notices on PDF page 1 as an image and in the OCR layer of all 36 pages; the note carries the content reading scope.",
         "evidence_summary": "Pergamon Press imprint line of 1967; no license or rights statement found by that search; the Crossref record names only the Elsevier user licenses."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.2307/2372983",
+      "note": "docs/notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "0ce5e98a2b8e99587e69febd85079c0305cd8e4d79c9e951eb470c5ec51cb25a",
+      "bytes": 698856,
+      "pages": 10,
+      "audited_at_utc": "2026-12-24T18:50:09+00:00",
+      "excluded_published_path": "docs/pdf/mostow-1962-covariant-fiberings-klein-spaces-ii.pdf",
+      "local_cache_path": "docs/local_source_cache/mostow-1962-covariant-fiberings-klein-spaces-ii.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the JSTOR cover page with the sentence that use of the JSTOR archive indicates acceptance of its Terms and Conditions of Use",
+      "rights_reason": "The PDF page 1 is a JSTOR cover page that subjects use to the JSTOR Terms and Conditions, and the PDF holds no redistribution grant from the journal or the author; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "0ce5e98a2b8e99587e69febd85079c0305cd8e4d79c9e951eb470c5ec51cb25a",
+        "verified_at_utc": "2026-12-24T18:50:09+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.2307/2372983",
+        "evidence_sha256": "0ce5e98a2b8e99587e69febd85079c0305cd8e4d79c9e951eb470c5ec51cb25a",
+        "evidence_locator": "Original PDF page 1, the JSTOR cover page with the sentence that use of the JSTOR archive indicates acceptance of its Terms and Conditions of Use",
+        "reading_scope": "Terms statement on the JSTOR cover page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "JSTOR cover page with its terms-of-use statement; no redistribution grant in the PDF; the Crossref record names no license."
       }
     }
   ],

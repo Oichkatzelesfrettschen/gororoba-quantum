@@ -13,7 +13,7 @@ The printed page number is the PDF page index plus 246: PDF page 1 is printed p.
 - DOI [10.2307/2372530](https://doi.org/10.2307/2372530). The Crossref record (title, author, journal, volume 77, issue 2, first page 247, April 1955) is a registered retrieval receipt; it carries no last page and no license. The DOI is not printed in the PDF.
 - Retained PDF: 32 pages, 6981885 bytes, SHA-256 `76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c`.
 - Reading scope: PDF pages 1, 14, 17 and 32 (printed pp. 247, 260, 263 and 278) opened as images. PDF pages 2, 13, 15, 16 and 18 (pp. 248, 259, 261, 262 and 264) were read in the OCR layer of the same file only. The rest was not read: pp. 249 to 258 with Theorem 2.1, and Sections 5 to 7.
-- Status: published journal article. Its sequel, G. D. Mostow, "Covariant Fiberings of Klein Spaces II", American Journal of Mathematics 84 (1962), is a separate paper that is neither held nor read.
+- Status: published journal article. Its sequel, G. D. Mostow, "Covariant Fiberings of Klein Spaces, II", American Journal of Mathematics 84 (1962), 466-474, has its own note, [Mostow 1962](mostow-1962-covariant-fiberings-klein-spaces-ii.md).
 
 ## Retraction of a homogeneous space (Sections 1 and 3)
 
@@ -29,13 +29,14 @@ The printed page number is the PDF page index plus 246: PDF page 1 is printed p.
 
 - [P] Definition (p. 263): a `G`-covariant fibering of `H = G/C` is a differentiable fibering into Euclidean fibers that some maximal compact subgroup `M` permutes transitively, such that the subgroup of `M` keeping a fiber invariant acts on it as a linear group.
 - [P] Theorem 4.1 (p. 263): `H` with connected isotropy subgroup `C` admits a `G`-covariant fibering when `C` is self-adjoint modulo the radical. The introduction (p. 248, OCR layer) says the self-adjoint hypothesis can in all probability be dropped.
+- [I] The sequel drops it: Theorem A of [Mostow 1962](mostow-1962-covariant-fiberings-klein-spaces-ii.md) (p. 473) and its closing theorem (p. 474) hold for a Lie group and a closed subgroup with finitely many components each, without the self-adjoint hypothesis and without connectedness.
 - [I] Theorem 3.1 gives a retraction and Theorem 4.1 a fibering. A record that needs the homotopy type alone needs Theorem 3.1, without the self-adjoint hypothesis.
 
 ## Mapping to this repository
 
 - [I] The [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md) and row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) retract each orbit `H/S`, with `H = G_2(C) x SO(2,C) x C^*`, onto a compact quotient. `H` is connected, so Theorem 3.1 with `G = H` and `C = S` gives the retraction for each closed connected stabilizer `S`, a nontrivial unipotent radical included.
 - [I] The record's condition that a core point be "Mostow-adapted" is the hypothesis on `M`: the fixed maximal compact subgroup of `H` must contain a maximal compact subgroup of the stabilizer.
-- [I] The stabilizer on `W8` has two components, so Theorem 3.1 applies to its identity component alone. The theorem states no compatibility of the retraction with a finite component group; the record treats that quotient by its own finite-component step.
+- [I] The compact stabilizer on `W8` has two components, so the stabilizer is disconnected and Theorem 3.1 applies to its identity component alone. The theorem states no compatibility of the retraction with a finite component group; the record treats that quotient by its own finite-component step. Theorem A of the sequel admits the disconnected stabilizer itself and takes its maximal compact subgroup, components included, as input.
 
 ## Relevance
 
@@ -45,4 +46,4 @@ The printed page number is the PDF page index plus 246: PDF page 1 is printed p.
 
 ## Boundaries
 
-[I] Only the pages listed under the reading scope were opened. The proof of Theorem 3.1 on pp. 260 and 261 was read, and not Theorem 2.1 or the solidity statement it cites from Steenrod's book. The note asserts nothing about the 1962 sequel.
+[I] Only the pages listed under the reading scope were opened. The proof of Theorem 3.1 on pp. 260 and 261 was read, and not Theorem 2.1 or the solidity statement it cites from Steenrod's book. The 1962 sequel is read in its own note.

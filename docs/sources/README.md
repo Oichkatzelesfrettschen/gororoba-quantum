@@ -386,6 +386,7 @@ snapshot; the Howard note adds the 51st source and records its separate audit.
 | [hatcher-2017-vector-bundles-k-theory](../notes/papers/hatcher-2017-vector-bundles-k-theory.md) | Hatcher, Vector Bundles and K-Theory, Version 2.2 (author's web text, 2017) | none | low | none |
 | [atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces](../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md) | Atiyah and Hirzebruch, Vector bundles and homogeneous spaces (Proc. Sympos. Pure Math. 3, 1961; read in the Cambridge University Press reprint) | none | low | none |
 | [hodgkin-1967-k-theory-lie-groups](../notes/papers/hodgkin-1967-k-theory-lie-groups.md) | Hodgkin, On the K-theory of Lie groups (Topology 6, 1967) | none | low | none |
+| [mostow-1962-covariant-fiberings-klein-spaces-ii](../notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md) | Mostow, Covariant fiberings of Klein spaces, II (Amer. J. Math. 84, 1962) | none | low | none |
 
 The [parallel-experiment synthesis](../notes/quantum_experiment_parallelism.md)
 connects these sources to fixed and varied companions, patch/time blocking,
