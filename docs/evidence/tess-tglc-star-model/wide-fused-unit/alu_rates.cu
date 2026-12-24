@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 #define CHAINS 8
@@ -25,6 +26,24 @@
     }
 
 KERNEL(k_fp32, float, 1e-3f * (threadIdx.x + i), fmaf(a[i], b, c), a[i])
+
+/* FP32 with both operands in registers: an FFMA that reads the constant bank is compared with one that does not. The
+ * launch width is a runtime value, so adding (blockDim.x - THREADS), which is zero, keeps ptxas from folding c back. */
+__global__ void k_fp32r(float *out, float b, float c, long long iters) {
+    float br, cr, a[CHAINS];
+    br = b + (float)(int)(blockDim.x - THREADS);
+    cr = c + (float)(int)(blockDim.x - THREADS);
+#pragma unroll
+    for (int i = 0; i < CHAINS; i++) a[i] = 1e-3f * (threadIdx.x + i);
+    for (long long n = 0; n < iters; n++) {
+#pragma unroll
+        for (int i = 0; i < CHAINS; i++) a[i] = fmaf(a[i], br, cr);
+    }
+    float s = 0.0f;
+#pragma unroll
+    for (int i = 0; i < CHAINS; i++) s += a[i];
+    out[blockIdx.x * blockDim.x + threadIdx.x] = s;
+}
 KERNEL(k_fp64, double, 1e-3 * (threadIdx.x + i), fma(a[i], b, c), (float)a[i])
 KERNEL(k_fp16x2, __half2, __float2half2_rn(1e-3f * (threadIdx.x + i)), __hfma2(a[i], b, c), __low2float(a[i]))
 KERNEL(k_bf16x2, __nv_bfloat162, __float2bfloat162_rn(1e-3f * (threadIdx.x + i)), __hfma2(a[i], b, c),
@@ -78,6 +97,7 @@ static void measure(const Op &op, K kernel, int blocks, float *out, T b, T c, do
 int main(int argc, char **argv) {
     double target_s = argc > 1 ? atof(argv[1]) : 0.25;
     int runs = argc > 2 ? atoi(argv[2]) : 5;
+    const char *only = argc > 3 ? argv[3] : "all"; /* one class a process lets the caller sample its clock */
     cudaDeviceProp p;
     cudaGetDeviceProperties(&p, 0);
     int blocks = p.multiProcessorCount * (p.maxThreadsPerMultiProcessor / THREADS) * 4;
@@ -86,14 +106,18 @@ int main(int argc, char **argv) {
     /* Raise the SM clock from idle before the first timed class: about one second of FP32 chains. */
     for (double spun = 0.0; spun < 1.0;) spun += seconds(k_fp32, blocks, out, 0.9999f, 1e-6f, 1LL << 16);
     printf("{\"device\": \"%s\", \"sms\": %d, \"blocks\": %d}\n", p.name, p.multiProcessorCount, blocks);
-    measure(Op{"fp32_fma", 2.0, "flop"}, k_fp32, blocks, out, 0.9999f, 1e-6f, target_s, runs);
-    measure(Op{"fp64_fma", 2.0, "flop"}, k_fp64, blocks, out, 0.9999, 1e-9, target_s, runs);
-    measure(Op{"fp16x2_fma", 4.0, "flop"}, k_fp16x2, blocks, out, __float2half2_rn(0.999f), __float2half2_rn(1e-4f),
-            target_s, runs);
-    measure(Op{"bf16x2_fma", 4.0, "flop"}, k_bf16x2, blocks, out, __float2bfloat162_rn(0.999f),
-            __float2bfloat162_rn(1e-4f), target_s, runs);
-    measure(Op{"int32_imad", 1.0, "multiply-add"}, k_int32, blocks, out, 3, 7, target_s, runs);
-    measure(Op{"sfu_sin", 1.0, "sine"}, k_sfu_sin, blocks, out, 0.999f, 1e-4f, target_s, runs);
+    auto want = [&](const char *name) { return !strcmp(only, "all") || !strcmp(only, name); };
+    if (want("fp32_fma")) measure(Op{"fp32_fma", 2.0, "flop"}, k_fp32, blocks, out, 0.9999f, 1e-6f, target_s, runs);
+    if (want("fp32_fma_reg")) measure(Op{"fp32_fma_reg", 2.0, "flop"}, k_fp32r, blocks, out, 0.9999f, 1e-6f, target_s, runs);
+    if (want("fp64_fma")) measure(Op{"fp64_fma", 2.0, "flop"}, k_fp64, blocks, out, 0.9999, 1e-9, target_s, runs);
+    if (want("fp16x2_fma"))
+        measure(Op{"fp16x2_fma", 4.0, "flop"}, k_fp16x2, blocks, out, __float2half2_rn(0.999f),
+                __float2half2_rn(1e-4f), target_s, runs);
+    if (want("bf16x2_fma"))
+        measure(Op{"bf16x2_fma", 4.0, "flop"}, k_bf16x2, blocks, out, __float2bfloat162_rn(0.999f),
+                __float2bfloat162_rn(1e-4f), target_s, runs);
+    if (want("int32_imad")) measure(Op{"int32_imad", 1.0, "multiply-add"}, k_int32, blocks, out, 3, 7, target_s, runs);
+    if (want("sfu_sin")) measure(Op{"sfu_sin", 1.0, "sine"}, k_sfu_sin, blocks, out, 0.999f, 1e-4f, target_s, runs);
     cudaError_t err = cudaGetLastError();
     cudaFree(out);
     if (err != cudaSuccess) {

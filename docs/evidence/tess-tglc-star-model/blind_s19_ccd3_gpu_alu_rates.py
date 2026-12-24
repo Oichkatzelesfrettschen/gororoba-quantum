@@ -36,14 +36,51 @@ def smi() -> dict[str, str]:
     return dict(zip(fields.split(","), (v.strip() for v in out.split(",")), strict=True))
 
 
+SIMT = ("fp32_fma", "fp32_fma_reg", "fp64_fma", "fp16x2_fma", "bf16x2_fma", "int32_imad", "sfu_sin")
+# Lanes a class issues per SM per clock on compute capability 8.9 (CUDA C++ Programming Guide, arithmetic instruction
+# throughput table), times the operations of one lane's instruction; the measured rate over SMs x sampled clock is
+# compared with it.
+SM89_PER_CLOCK = {
+    "fp32_fma": 128 * 2,
+    "fp32_fma_reg": 128 * 2,
+    "fp64_fma": 2 * 2,
+    "fp16x2_fma": 128 * 4,
+    "bf16x2_fma": 128 * 4,
+}
+
+
+def sampled_clock(cmd: list[str]) -> tuple[str, list[float]]:
+    """Run cmd while nvidia-smi samples the SM clock every 50 ms; (stdout, MHz samples)."""
+    smi_cmd = ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", "50"]
+    sampler = subprocess.Popen(smi_cmd, stdout=subprocess.PIPE, text=True)
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    finally:
+        sampler.terminate()
+        samples, _ = sampler.communicate(timeout=10)
+    return out, [float(v) for v in samples.split() if v.replace(".", "", 1).isdigit()]
+
+
 def simt(nvcc: str, target: float, runs: int) -> list[dict]:
+    rows = []
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / "alu_rates"
         subprocess.run(
             [nvcc, "-O3", "-arch=native", "-allow-unsupported-compiler", "-o", str(exe), str(SOURCE)], check=True
         )
-        out = subprocess.run([str(exe), str(target), str(runs)], capture_output=True, text=True, check=True).stdout
-    return [json.loads(line) for line in out.splitlines() if line.strip()]
+        for name in SIMT:
+            out, mhz = sampled_clock([str(exe), str(target), str(runs), name])
+            lines = [json.loads(line) for line in out.splitlines() if line.strip()]
+            head, row = lines[0], lines[1]
+            # The upper half of the samples falls inside the timed runs (the calibration and spin come first).
+            busy = sorted(mhz)[len(mhz) // 2 :] or mhz
+            row["sm_clock_mhz_median"] = statistics.median(busy) if busy else None
+            row["sm_clock_samples"] = len(mhz)
+            if row["sm_clock_mhz_median"]:
+                row["per_sm_per_clock"] = row["per_s_median"] / (head["sms"] * row["sm_clock_mhz_median"] * 1e6)
+                row["sm89_documented_per_clock"] = SM89_PER_CLOCK.get(name)
+            rows.append(row)
+    return rows
 
 
 def tensor(runs: int) -> list[dict]:
