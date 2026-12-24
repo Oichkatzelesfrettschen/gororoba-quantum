@@ -7,7 +7,7 @@ the Cayley-Dickson tower. The run was exploratory: no prediction precedes it.
 
 Row A5-751 of the [findings ledger](../a5-exceptional-fibers/ledger.tsv) builds a polynomial chart from six nilpotent G_2
 derivations and records their orders, 2, 2, 3, 3, 3, 3. On the 15 imaginary sedenion coordinates G_2 acts by two copies of its
-7-dimensional representation and a trivial line, and the ranks of X and X^2 there name the orbit
+7-dimensional representation and a trivial line. The ranks of the powers of X there give its Jordan type, which names the orbit
 (Collingwood and McGovern, *Nilpotent Orbits in Semisimple Lie Algebras*, Section 8.4).
 
 | Derivations | Ranks of X, X^2 | Jordan type on 7 | Orbit | Dimension |
@@ -23,14 +23,15 @@ None is regular, whose order is 7, so the chart stays within exponentials of deg
 Every derivation of A_n, n >= 3, is an octonion derivation applied to each octonion coordinate block (Schafer 1954; gororoba-math,
 `DerivationRestriction`). The imaginary part of A_n is thus 2^(n-3) copies of the 7-dimensional representation and
 2^(n-3) - 1 trivial lines, and the Dynkin index of g_2 in so(2^n - 1) is 2^(n-3) times its index 1 in so(7). The record checks the ratio
-of the trace forms, 1, 2, 4, 8, 16, at n = 3 to 7, with the Leibniz rule on every basis pair. A level-k module of the affine algebra
+of the trace forms, 1, 2, 4, 8, 16, at n = 3 to 7, on one derivation, which suffices for a simple algebra, and its Leibniz rule on
+every basis pair. A level-k module of the affine algebra
 of so(2^n - 1) restricts to level 2^(n-3) k of the affine algebra of g_2. The octonions are the one step of index 1.
 
 ## t_8 as a triality condition
 
 For F in so(8) the tensor t_8 of the eight-derivative couplings contracts to t_8 F^4 = 24 tr F^4 - 6 (tr F^2)^2, the traces in the
-vector representation. Over the vector and the two half-spin representations this quartic sums to zero, and with
-24 tr F^4 - 5 (tr F^2)^2 it does not. The space of invariant quartics of so(8) is (tr F^2)^2, tr F^4 and the Pfaffian; triality
+vector representation. Over the vector and the two half-spin representations 24 tr F^4 - c (tr F^2)^2 sums to
+-12 (c - 6) (x_1^2 + x_2^2 + x_3^2 + x_4^2)^2 on the Cartan parameters, which vanishes at c = 6 alone. The space of invariant quartics of so(8) is (tr F^2)^2, tr F^4 and the Pfaffian; triality
 fixes the first and acts on the span of t_8 F^4 and the Pfaffian by the two-dimensional representation of S_3. So the coefficient
 -6 is the one that removes every triality-invariant part. In the half-spin representations the quartic is -1/2 times the
 vector one plus and minus 288 x_1 x_2 x_3 x_4. The identity

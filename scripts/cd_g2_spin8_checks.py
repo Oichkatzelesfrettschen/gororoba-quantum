@@ -1,10 +1,10 @@
 """Nilpotent types of six G_2 derivations, the index of g_2 in so(2^n - 1), and the triality sum behind t_8.
 
-- The six nilpotent derivations of the A5-751 chart, classified by the ranks of X and X^2 on the 15 imaginary sedenion
-  coordinates, two copies of the 7-dimensional representation and one trivial line.
+- The six nilpotent derivations of the A5-751 chart, classified by the ranks of their powers on the 15 imaginary
+  sedenion coordinates, two copies of the 7-dimensional representation and one trivial line.
 - The ratio tr(X^2) / tr_7(X^2) of the diagonal action on the imaginary part of A_n, n = 3 to 7.
 - For so(8): the triality triple (L_a, L_a + R_a, -L_a) of octonion multiplications, and the sum over the vector and the
-  two half-spin weights of 24 tr F^4 - 6 (tr F^2)^2, as a polynomial in the four Cartan parameters.
+  two half-spin weights of 24 tr F^4 - c (tr F^2)^2, as a polynomial in c and the four Cartan parameters.
 
 Usage:
     "$PYTHON" scripts/cd_g2_spin8_checks.py (--out FILE | --check FILE | --self-test)
@@ -29,12 +29,13 @@ import iso_nm_polynomial_chart as chart  # noqa: E402
 
 from cd_core import cd_sign  # noqa: E402
 
-# Ranks of (X, X^2) on two copies of the 7-dimensional representation, for the nonzero nilpotent orbits of G_2
+# Jordan types on the 7-dimensional representation of the nonzero nilpotent orbits of G_2
 # (Collingwood and McGovern, Nilpotent Orbits in Semisimple Lie Algebras, Section 8.4).
-ORBITS = {(4, 0): "A1", (8, 2): "short A1", (8, 4): "G2(a1)", (12, 10): "G2"}
-JORDAN = {"A1": [2, 2, 1, 1, 1], "short A1": [3, 2, 2], "G2(a1)": [3, 3, 1], "G2": [7]}
-EXPECTED = ["A1", "A1", "G2(a1)", "G2(a1)", "G2(a1)", "G2(a1)"]
+ORBITS = {(2, 2, 1, 1, 1): "A1", (3, 2, 2): "short A1", (3, 3, 1): "G2(a1)", (7,): "G2"}
+EXPECTED = [[2, 2, 1, 1, 1]] * 2 + [[3, 3, 1]] * 4
 X = sp.symbols("x1:5")
+SQUARE = sp.Symbol("c")
+TRIALITY_SUM = "-12*(c - 6)*(x1**2 + x2**2 + x3**2 + x4**2)**2"
 
 
 def require(condition: bool, message: str) -> None:
@@ -56,14 +57,30 @@ def right(dim: int, i: int) -> sp.Matrix:
     return out
 
 
+def jordan_type(ranks: list[int], dim: int) -> list[int]:
+    """Block sizes of a nilpotent matrix from the ranks of its powers X, X^2, ..., the last one 0."""
+    longer = [r - s for r, s in zip([dim, *ranks], [*ranks, 0], strict=True)]
+    return [sum(count > k for count in longer) for k in range(longer[0])]
+
+
+def seven_type(blocks: list[int]) -> list[int]:
+    """The type on the 7-dimensional representation, from two copies of it and one trivial line."""
+    require(blocks[-1] == 1 and blocks[:-1:2] == blocks[1:-1:2], "two copies and a trivial line")
+    return blocks[:-1:2]
+
+
 def orbit_rows() -> list[dict[str, Any]]:
     rows = []
     for terms in chart.MOTIONS:
         x = chart.split_matrix(terms)
-        ranks = (int(x.rank()), int((x * x).rank()))
-        orbit = ORBITS[ranks]
+        ranks: list[int] = []
+        power = x
+        while not ranks or ranks[-1]:
+            ranks.append(int(power.rank()))
+            power = power * x
+        jordan = seven_type(jordan_type(ranks, 15))
         rows.append(
-            {"derivation": [list(t) for t in terms], "ranks": list(ranks), "orbit": orbit, "jordan": JORDAN[orbit]}
+            {"derivation": [list(t) for t in terms], "ranks": ranks, "jordan": jordan, "orbit": ORBITS[tuple(jordan)]}
         )
     return rows
 
@@ -119,13 +136,14 @@ def weights() -> dict[str, list[sp.Expr]]:
     return {"vector": [s * v for v in X for s in (1, -1)], "even": even, "odd": odd}
 
 
-def quartic(spectrum: list[sp.Expr], square: int) -> sp.Expr:
+def quartic(spectrum: list[sp.Expr], square: int | sp.Symbol) -> sp.Expr:
     """24 tr F^4 - square (tr F^2)^2 on the Cartan subalgebra."""
     return sp.expand(24 * sum(w**4 for w in spectrum) - square * sum(w**2 for w in spectrum) ** 2)
 
 
-def triality_sum(square: int) -> str:
-    return str(sp.expand(sum(quartic(spectrum, square) for spectrum in weights().values())))
+def triality_sum() -> str:
+    """The sum over the three representations, factored, with the coefficient of (tr F^2)^2 as the symbol c."""
+    return str(sp.factor(sum(quartic(spectrum, SQUARE) for spectrum in weights().values())))
 
 
 def record() -> dict[str, Any]:
@@ -141,27 +159,32 @@ def record() -> dict[str, Any]:
         "derivations": orbit_rows(),
         "index": [index_row(level) for level in range(3, 8)],
         "triality_failures": triality_failures(),
-        "triality_sum": triality_sum(6),
-        "triality_sum_with_square_5": triality_sum(5),
+        "triality_sum": triality_sum(),
         "half_spin_pfaffian_coefficient": halves,
     }
 
 
 def verify(data: dict[str, Any]) -> None:
-    require([row["orbit"] for row in data["derivations"]] == EXPECTED, "orbits of the six derivations")
+    require([row["jordan"] for row in data["derivations"]] == EXPECTED, "Jordan types of the six derivations")
+    for row in data["derivations"]:
+        require(seven_type(jordan_type(row["ranks"], 15)) == row["jordan"], "ranks and Jordan type")
+        require(ORBITS[tuple(row["jordan"])] == row["orbit"], "orbit of the Jordan type")
     for row in data["index"]:
         require(row["leibniz_failures"] == 0, f"derivation at level {row['level']}")
         require(row["index"] == 1 << (row["level"] - 3), f"index at level {row['level']}")
     require(data["triality_failures"] == 0, "the triality triple")
-    require(data["triality_sum"] == "0", "the triality sum of 24 tr F^4 - 6 (tr F^2)^2")
-    require(data["triality_sum_with_square_5"] != "0", "another square coefficient passes")
+    require(data["triality_sum"] == TRIALITY_SUM, "the triality sum of 24 tr F^4 - c (tr F^2)^2")
     require(data["half_spin_pfaffian_coefficient"] == {"even": "288", "odd": "-288"}, "Pfaffian parts")
 
 
 def self_test() -> None:
     require(octonion_derivation()[:, 0] == sp.zeros(8, 1), "a derivation annihilates 1")
     require(octonion_derivation() != sp.zeros(8, 8), "the derivation is nonzero")
-    require(triality_sum(6) == "0" and triality_sum(5) != "0", "the triality sum and its control")
+    require(triality_sum() == TRIALITY_SUM, "the triality sum")
+    for blocks in ORBITS:
+        x = sp.diag(*[sp.Matrix(b, b, lambda i, j: int(j == i + 1)) for b in (*blocks, *blocks, 1)])
+        ranks = [int((x**k).rank()) for k in range(1, blocks[0] + 1)]
+        require(tuple(seven_type(jordan_type(ranks, 15))) == blocks, f"Jordan type {blocks}")
 
 
 def main(argv: list[str]) -> int:

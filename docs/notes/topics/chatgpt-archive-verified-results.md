@@ -341,12 +341,14 @@ them outside the ranking above. In those 58 only the paragraphs that hold such a
   circle with its center holds no four points in arithmetic progression; three such points are -w, 0, w. The matrix
   diag(1, 0, -1) with its raising matrix has N^2 != 0. The proof is gororoba-math `lean/GororobaMath/Algebra/PotentGrading.lean`,
   theorems `PotentGrading.pow_three_eq_zero`, `sq_eq_zero_of_even` and `exists_sq_ne_zero`.
-- **Fails [T].** The conversations report c near 0.3 and stability from |a| + |b| < 1 for scalars a, b in place of X and N. For N != 0 and
-  X^k = X the number c is a difference of two algebraic integers, so it is not 3/10; and a nonzero X has an eigenvalue of absolute
-  value 1, so the recursion does not contract.
-- **Fails [T].** "Under z -> z^2 + d with d a zero divisor every orbit reaches 0 in finitely many steps or diverges." A zero divisor
-  d of A_n is purely imaginary, so R + R d is a copy of the complex numbers and the map there is z^2 + i |d|. At |d| = 1/10 it has
-  an attracting fixed point w with w = w^2 + i/10, which is neither. Zero divisors span no "idempotent subspaces": the
+- **Fails [T].** The conversations derive a contracting recursion from |a| + |b| < 1 for scalars a, b in place of X and N. A nonzero X
+  with X^k = X has an eigenvalue of absolute value 1, so the recursion does not contract. They also report c about 0.3. For N != 0 the
+  number c is a difference of two solutions of z^k = z (`PotentGrading.exists_root_pair`), an algebraic integer, so it is
+  not 3/10 exactly; differences near 0.3 occur for large k.
+- **Fails [T].** "Under z -> z^2 + d with d a zero divisor every orbit reaches 0 in finitely many steps or diverges." If d y = 0 with
+  y != 0, then 0 = (d y, y) = Re(d) |y|^2, since left multiplication by an imaginary element is skew. So d is purely imaginary,
+  R + R d is a copy of the complex numbers, and the map there is z^2 + i |d|. At |d| = 1/10 it has an attracting fixed point w != 0
+  with w = w^2 + i/10, which is neither. Zero divisors span no "idempotent subspaces": the
   idempotents of A_n over the reals are 0 and 1.
 
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
