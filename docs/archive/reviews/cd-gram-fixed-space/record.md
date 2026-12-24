@@ -37,3 +37,12 @@ It signed the five fixes of the first reader and M2, M3 (boundary), L4 and L5 of
 vacuous: the pairs (37a, 101a) mod 2^n have p = q at n = 5 and 6, since 101 - 37 = 64, so every tied letter there was
 the identity. Fixed in 7c51d796b: the tie reads the 30 ordered pairs of six spread indices at each level, and a test
 applies the second reader's sign twist at n = 6 and requires the tie to raise.
+
+## Hosted round: Codex, on ff7110992
+
+| Finding | Disposition | Commit |
+|---|---|---|
+| P1: the 696 independent self-test supports run serially, against the CPU-loop rule of AGENTS.md | Fixed: every independent self-test check maps through `parallel.ordered_map` (`self_test_item`); the self-test takes about 8 s on six workers | cee060cf7 |
+| P1: the conjecture's "against" paragraph calls the Gram matrices a finite group of signed translations; A is a sum of letters (at n = 4, S = {1, 10}, A[4,4] = A[4,15] = 2) | Fixed: the letters L_p^T L_q generate the finite group, and the Gram matrices are their sums | cee060cf7 |
+
+The macOS arm leg of that head ended "abandoned" at the runner, with no test failure; it reruns on the next head.
