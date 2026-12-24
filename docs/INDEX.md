@@ -435,6 +435,7 @@ exclusion from hosting does not assert that every possible reuse is forbidden.
 | [Hodgkin 1975 -- The Equivariant Künneth Theorem in K-Theory (Lecture Notes in Mathematics 496)](notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md) | [PDF](https://doi.org/10.1007/BFb0082284) | `hodgkin-1975-equivariant-kunneth-theorem.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.1007/BFb0082284) |
 | [Bott 1959 -- The Stable Homotopy of the Classical Groups (Annals of Mathematics 70)](notes/papers/bott-1959-stable-homotopy-classical-groups.md) | [PDF](https://doi.org/10.2307/1970106) | `bott-1959-stable-homotopy-classical-groups.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.2307/1970106) |
 | [Husemoller 1994 -- Fibre Bundles, third edition](notes/papers/husemoller-1994-fibre-bundles.md) | [PDF](https://doi.org/10.1007/978-1-4757-2261-1) | `husemoller-1994-fibre-bundles.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.1007/978-1-4757-2261-1) |
+| [Mostow 1955 -- On Covariant Fiberings of Klein Spaces (American Journal of Mathematics 77)](notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md) | [PDF](https://doi.org/10.2307/2372530) | `mostow-1955-covariant-fiberings-klein-spaces.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.2307/2372530) |
 
 ## Licensed software source snapshots
 The [Nebe--Sloane lattice catalogue note](notes/papers/nebe-lattices-d14-a13.md)

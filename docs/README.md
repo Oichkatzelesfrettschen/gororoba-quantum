@@ -482,6 +482,7 @@ differs from it only in the `cd_core.py` digest.
 | [hodgkin-1975-equivariant-kunneth-theorem.md](notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md) | Hodgkin 1975 The Equivariant Künneth Theorem in K-Theory: the spectral sequence Tor over R(G) of Theorems 1 and 2, its form for a homogeneous space G/H (Corollary 2) and the convergence statement Theorem 8.1 (printed pp. 4, 5, 59 and 60 read) |
 | [bott-1959-stable-homotopy-classical-groups.md](notes/papers/bott-1959-stable-homotopy-classical-groups.md) | Bott 1959 The Stable Homotopy of the Classical Groups: the periodicity corollary (1.5) and the values of the stable groups of U and O (printed pp. 314 and 315 read) |
 | [husemoller-1994-fibre-bundles.md](notes/papers/husemoller-1994-fibre-bundles.md) | Husemoller 1994 Fibre Bundles, third edition, Chapter 9 Section 1: trivial summands (1.1, 1.2) and the cancellation theorem 1.5 for bundles over an n-dimensional CW-complex (printed pp. 111 and 112 read) |
+| [mostow-1955-covariant-fiberings-klein-spaces.md](notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md) | Mostow 1955 On Covariant Fiberings of Klein Spaces: the strong deformation retraction of `G/C` onto `M/(M cap C)` for a connected Lie group and a closed connected subgroup (Theorem 3.1) and the covariant fibering theorem 4.1 with its self-adjointness hypothesis (printed pp. 247, 260 and 263 read) |
 
 ### Algebra and proofs
 

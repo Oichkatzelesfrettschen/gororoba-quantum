@@ -1041,6 +1041,12 @@
       "doi": "10.1007/978-1-4757-2261-1",
       "venue": "Fibre Bundles, third edition, Graduate Texts in Mathematics 20 (Springer, 1994)",
       "receipt_url": "https://api.crossref.org/works/10.1007/978-1-4757-2261-1"
+    },
+    "docs/notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.2307/2372530",
+      "venue": "American Journal of Mathematics 77(2), 247-278 (1955)",
+      "receipt_url": "https://api.crossref.org/works/10.2307/2372530"
     }
   },
   "web_sources": [
@@ -4542,6 +4548,15 @@
       "bytes": 4012,
       "retrieved_at_utc": "2026-12-24T05:14:56+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, series Graduate Texts in Mathematics, publisher Springer New York, two ISBNs and the year 1994; the license list holds only the Springer text-mining terms",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md",
+      "url": "https://api.crossref.org/works/10.2307/2372530",
+      "sha256": "4ca29e7b9357223b242e920424fb920431afbd2b8eca62ac5ad39a04da63dc30",
+      "bytes": 1474,
+      "retrieved_at_utc": "2026-12-24T18:00:08+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 77, issue 2, first page 247 and the issue date April 1955; the record carries no last page and no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17253,6 +17268,34 @@
         "evidence_locator": "Original PDF page 4, the Springer-Verlag imprint page with the line (c) 1994 Springer-Verlag New York, Inc. and the all-rights-reserved statement",
         "reading_scope": "Copyright notice on the imprint page of the PDF; the note carries the content reading scope.",
         "evidence_summary": "Springer imprint page with an all-rights-reserved copyright notice; no redistribution grant in the PDF; the Crossref record names only text-mining terms."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.2307/2372530",
+      "note": "docs/notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c",
+      "bytes": 6981885,
+      "pages": 32,
+      "audited_at_utc": "2026-12-24T18:20:10+00:00",
+      "excluded_published_path": "docs/pdf/mostow-1955-covariant-fiberings-klein-spaces.pdf",
+      "local_cache_path": "docs/local_source_cache/mostow-1955-covariant-fiberings-klein-spaces.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "No copyright line, license or rights statement on PDF pages 1 and 32 (opened as images) or in a text search of the OCR layer of all 32 pages",
+      "rights_reason": "The PDF, 32 pages extracted from an open Internet Archive scan of the journal issue, shows no license or rights statement in that search, so no redistribution grant is established; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c",
+        "verified_at_utc": "2026-12-24T18:20:10+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.2307/2372530",
+        "evidence_sha256": "76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c",
+        "evidence_locator": "No copyright line, license or rights statement on PDF pages 1 and 32 (opened as images) or in a text search of the OCR layer of all 32 pages",
+        "reading_scope": "Rights notices on PDF pages 1 and 32 as images and in the OCR layer of all 32 pages; the note carries the content reading scope.",
+        "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
       }
     }
   ],
