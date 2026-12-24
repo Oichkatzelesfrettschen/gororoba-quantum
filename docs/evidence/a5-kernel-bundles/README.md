@@ -1029,8 +1029,8 @@ is exactly this `S_3 x Z_2` (`A5-379`).
 The proof-level topology arguments use these standard references; the exact producer records supply their numerical
 and representation-theoretic inputs.
 
-- Dale Husemoller, *Fibre Bundles*, third edition, Graduate Texts in Mathematics 20, Springer, 1994: stable-range
-  cancellation for real and complex vector bundles.
+- Dale Husemoller, *Fibre Bundles*, third edition, Graduate Texts in Mathematics 20, Springer, 1994, Chapter 9,
+  Theorem 1.5, p. 112: stable-range cancellation for real and complex vector bundles.
 - Luke Hodgkin, “The equivariant Kunneth theorem in K-theory,” in *Topics in K-Theory*, Lecture Notes in Mathematics
   496, Springer, 1975, pp. 1–101: the Tor spectral sequence for homogeneous spaces used for `G_2/SU(2)`.
 - Raoul Bott, “The stable homotopy of the classical groups,” *Annals of Mathematics* 70 (1959), pp. 313–337:
