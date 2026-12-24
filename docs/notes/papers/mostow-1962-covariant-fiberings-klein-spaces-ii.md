@@ -29,7 +29,7 @@ The printed page number is the PDF page index plus 464: PDF page 2 is printed p.
 - [P] Theorem A, conclusion (pp. 473 and 474): there are closed Euclidean subspaces `F` and `E'` in `G` with `G' = K' E'` and `G = K F E'` as topological direct products, and `k F k^-1 = F` for every `k` in `K'`.
 - [P] Page 474: from Theorem A, `G/G' = K x_(K') F`, the bundle over `K/K'` with fiber `F`.
 - [P] Closing theorem, unnumbered (p. 474): for an fcc group `G` and a closed fcc subgroup `G'`, `G/G'` admits a covariant fibering.
-- [I] Neither theorem assumes that `G` or `G'` is connected, that `G'` is reductive, or that `G'` is self-adjoint modulo the radical. The paper restates connectedness only where it recalls the first paper.
+- [I] Neither theorem assumes that `G` or `G'` is connected, that `G'` is reductive, or that `G'` is self-adjoint modulo the radical. The intermediate steps of Sections 7 to 9 take `G` connected, and p. 470 shows that this loses no generality.
 - [I] The fibers are Euclidean, so `G/G'` is homotopy equivalent to `K/K'` for every pair that Theorem A admits. The paper prints a retraction only for connected `G'`, on p. 466.
 - [I] Two printed letters do not fit their context. Page 466 sets `K' = K cap G` where the sentence needs `K cap G'`. Page 473 sets `F = V_2` with `E' = V_2 E^0`, while the line above gives `G = K V_1 V_2 E^0`, so `F` is `V_1`.
 
