@@ -1,7 +1,7 @@
 """Kernels of left multiplication by null operands of the Cayley-Dickson algebras.
 
 A null operand is a nonzero x with N(x) = sum x_k^2 = 0 over a field that holds a square root of -1. Its line holds one
-idempotent when Re(x) != 0 and square-zero elements when Re(x) = 0 (A5-661). The record holds five parts:
+idempotent when Re(x) != 0 and square-zero elements when Re(x) = 0 (A5-661). The record holds six parts:
 
 - sampled left nullities of random idempotents and square-zero elements modulo two primes, levels 3 to 7;
 - the identity x (x* e_h) = N(x) e_h, h = 2^(n-1), at every polarized basis pair of levels 1 to 8, which puts x* and
@@ -9,6 +9,8 @@ idempotent when Re(x) != 0 and square-zero elements when Re(x) = 0 (A5-661). The
 - the exact kernels of r i + L_w over Q(i) at six real elements w of A_5 with N(w) = r^2, against the eigenspaces of
   L_w^T L_w for the eigenvalue N(w);
 - integer elements of A_5, A_6 and A_7 whose eigenspace for the eigenvalue N(w) has dimension 4;
+- the polynomial sections of the kernel over the norm quadric in low degree, and four generators at level 4 that are
+  independent at every point of a line on the quadric;
 - a mutant sign table on which the identity fails.
 
 Signs come from gororoba_quantum/cd_core.py; ranks from python-flint. Seeds are ANU values cited by file and index.
@@ -24,10 +26,12 @@ import json
 import random
 import sys
 from collections import Counter
+from itertools import combinations, combinations_with_replacement
+from math import comb
 from pathlib import Path
 from typing import Any
 
-from flint import fmpz_mat, nmod_mat
+from flint import fmpz_mat, nmod_mat, nmod_poly
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
@@ -51,6 +55,11 @@ FOUR_UNIT = {
     (1, 2, 3, 4): 32,
 }
 MAX_SCALE = 8
+# (level, degree) of the kernel sections, with the number modulo the multiples of N that the generators give.
+SECTIONS = {(3, 1): 8, (4, 1): 2, (5, 1): 2, (6, 1): 2, (7, 1): 2, (4, 2): 34, (5, 2): 64, (4, 3): 302}
+# The line s u + v on the quadric of level 4, coordinates (real, imaginary).
+LINE_U = {1: (1, 0), 2: (0, 1), 12: (1, 0), 15: (0, 1)}
+LINE_V = {4: (1, 0), 8: (0, 1), 10: (1, 0), 5: (0, 1)}
 Table = list[list[int]]
 
 
@@ -188,6 +197,86 @@ def witnesses() -> list[dict[str, Any]]:
     return rows
 
 
+def section_count(item: tuple[int, int]) -> dict[str, Any]:
+    """Forms v of a degree with x v(x) = N(x) w(x), less the multiples of N, one linear system per XOR index."""
+    level, degree = item
+    signs = sign_table(level)
+    dim = 1 << level
+    prime = PRIMES[0]
+    forms = list(combinations_with_replacement(range(dim), degree))
+    lower = list(combinations_with_replacement(range(dim), degree - 1))
+    total = 0
+    for shift in range(dim):
+        rows: dict[tuple[int, ...], dict[int, int]] = {}
+        for column, form in enumerate(forms):
+            index = shift
+            for i in form:
+                index ^= i
+            for j in range(dim):
+                row = rows.setdefault(tuple(sorted((*form, j))), {})
+                row[column] = row.get(column, 0) + signs[j][index]
+        for column, form in enumerate(lower, len(forms)):
+            for j in range(dim):
+                row = rows.setdefault(tuple(sorted((*form, j, j))), {})
+                row[column] = row.get(column, 0) - 1
+        width = len(forms) + len(lower)
+        matrix = nmod_mat(len(rows), width, prime)
+        for i, row in enumerate(rows.values()):
+            for column, value in row.items():
+                matrix[i, column] = value % prime
+        total += width - matrix.rank()
+    multiples = dim * comb(dim + degree - 3, degree - 2) if degree >= 2 else 0
+    return {"level": level, "degree": degree, "sections": total - multiples}
+
+
+def line_rank(prime: int) -> dict[str, int]:
+    """The generators x* y, y = 1, e_8, (a, 0), (b, 0), along the line: the degree of the gcd of their maximal minors
+    and the rank of their leading coefficients, which are their values at the point u."""
+    dim = 16
+    signs = sign_table(4)
+    root = square_root(-1, prime)
+    require(root is not None, "a square root of -1")
+
+    def poly(*coefficients: int) -> nmod_poly:
+        return nmod_poly([c % prime for c in coefficients], prime)
+
+    def value(point: dict[int, tuple[int, int]], k: int) -> int:
+        real, imaginary = point.get(k, (0, 0))
+        return real + (root or 0) * imaginary
+
+    def product(left: list[nmod_poly], right: list[nmod_poly]) -> list[nmod_poly]:
+        out = [poly(0) for _ in range(dim)]
+        for i in range(dim):
+            for k in range(dim):
+                out[i ^ k] = out[i ^ k] + signs[i][k] * left[i] * right[k]
+        return out
+
+    x = [poly(value(LINE_V, k), value(LINE_U, k)) for k in range(dim)]
+    require(sum((c * c for c in x), poly(0)) == poly(0), "the line lies on the quadric")
+    star = [x[0], *(-c for c in x[1:])]
+    zero = [poly(0)] * 8
+    units = [[poly(int(k == unit)) for k in range(dim)] for unit in (0, 8)]
+    generators = [product(star, y) for y in (*units, x[:8] + zero, x[8:] + zero)]
+    require(all(c == poly(0) for g in generators for c in product(x, g)), "the generators lie in the kernel")
+
+    def minor(columns: tuple[int, ...], rows: tuple[int, ...]) -> nmod_poly:
+        if not rows:
+            return poly(1)
+        out = poly(0)
+        for position, column in enumerate(columns):
+            rest = columns[:position] + columns[position + 1 :]
+            out = out + (-1) ** position * generators[rows[0]][column] * minor(rest, rows[1:])
+        return out
+
+    divisor = poly(0)
+    for columns in combinations(range(dim), 4):
+        divisor = divisor.gcd(minor(columns, (0, 1, 2, 3)))
+        if divisor != poly(0) and divisor.degree() == 0:
+            break
+    leading = [[int(g[k][d]) for k in range(dim)] for g, d in zip(generators, (1, 1, 2, 2), strict=True)]
+    return {"prime": prime, "gcd_degree": int(divisor.degree()), "rank_at_u": int(nmod_mat(leading, prime).rank())}
+
+
 def mutant_failures() -> int:
     signs = sign_table(3)
     signs[1][2] = -signs[1][2]
@@ -202,6 +291,8 @@ def record() -> dict[str, Any]:
         "identity_failures": {str(n): identity_failures(sign_table(n)) for n in IDENTITY_LEVELS},
         "dictionary": ordered_map(dictionary_row, list(FOUR_UNIT.items()), min_items=2),
         "witnesses": witnesses(),
+        "sections": ordered_map(section_count, list(SECTIONS), min_items=2),
+        "line": [line_rank(prime) for prime in PRIMES],
         "mutant_identity_failures": mutant_failures(),
     }
 
@@ -216,6 +307,14 @@ def verify(data: dict[str, Any]) -> None:
     for row in data["dictionary"]:
         require(2 * row["idempotent_nullity"] == row["fixed_dimension"], f"half the eigenspace: {row}")
     require([row["fixed_dimension"] for row in data["witnesses"]] == [4, 4, 4], "witnesses of dimension 4")
+    require(
+        {(row["level"], row["degree"]): row["sections"] for row in data["sections"]} == SECTIONS,
+        "the kernel sections by level and degree",
+    )
+    require(
+        [(row["prime"], row["gcd_degree"], row["rank_at_u"]) for row in data["line"]] == [(p, 0, 4) for p in PRIMES],
+        "the four generators of level 4 are independent along the line",
+    )
     require(data["mutant_identity_failures"] > 0, "the mutant keeps the identity")
 
 
@@ -229,6 +328,7 @@ def self_test() -> None:
     square = [sum(a * b for a, b in zip(row, x, strict=True)) % PRIMES[0] for row in rows]
     require(square == x, "the sampled idempotent satisfies x x = x")
     require(rows != [[-v for v in row] for row in rows], "nonzero matrix")
+    require(section_count((3, 1))["sections"] == 8, "the octonions have eight linear sections")
 
 
 def main(argv: list[str]) -> int:

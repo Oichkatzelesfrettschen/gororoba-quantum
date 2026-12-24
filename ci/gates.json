@@ -5641,7 +5641,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_kernels.py --check docs/evidence/cd-null-operand-kernels/result.json",
       "name": "core-cd-null-operand-kernels",
-      "seconds": 10.0,
+      "seconds": 30.0,
       "workers": "all",
       "replays": [
         "docs/evidence/cd-null-operand-kernels/result.json"

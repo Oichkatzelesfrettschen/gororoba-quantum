@@ -258,5 +258,59 @@
    "fixed_dimension": 4
   }
  ],
+ "sections": [
+  {
+   "level": 3,
+   "degree": 1,
+   "sections": 8
+  },
+  {
+   "level": 4,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 5,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 6,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 7,
+   "degree": 1,
+   "sections": 2
+  },
+  {
+   "level": 4,
+   "degree": 2,
+   "sections": 34
+  },
+  {
+   "level": 5,
+   "degree": 2,
+   "sections": 64
+  },
+  {
+   "level": 4,
+   "degree": 3,
+   "sections": 302
+  }
+ ],
+ "line": [
+  {
+   "prime": 32009,
+   "gcd_degree": 0,
+   "rank_at_u": 4
+  },
+  {
+   "prime": 65521,
+   "gcd_degree": 0,
+   "rank_at_u": 4
+  }
+ ],
  "mutant_identity_failures": 1
 }
