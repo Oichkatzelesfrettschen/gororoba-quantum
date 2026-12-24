@@ -33,6 +33,22 @@ the pages listed under "Pages read as images after the first pass" cover the oth
 | --- | --- | --- |
 | 5 | The Mimura and Toda note attributes `pi_6(G_2) = Z_3` to Remark 7.12' (p. 361), which the reader read as `pi_4(G_2) = Z_2`. | Refuted: the page image of p. 361 at 200 dpi prints `pi_6(G_2) = Z_3, pi_8(F_4) = Z_2`. |
 
+## Advisor, last reader
+
+The Advisor read head `71b43f889` and then the head that first filed this record, with every disposition above.
+
+| # | Ruling | Disposition |
+| --- | --- | --- |
+| A1 | Finding 5 is refuted by the page image; the second route to `d_6 = d_9 = +-2` is a valid deduction. | No change. |
+| A2 | Four acceptance checks had not run on the merged head. | Fixed: all six ran on `71b43f889`, exit 0. |
+| A3 | The pages cited after the first pass had no independent read. | Fixed: the pages listed below were read as images. |
+| A4 | The falsifier column of row A5-394 changed, so the claim that only basis and evidence changed was false. | Fixed: stated here and in the pull-request body. |
+| A5 | The later-pass report covers one claim, and the skipped fallback route was unrecorded. | Fixed in this record. |
+| A6 | The record's link, spelling and lint checks ran before it was committed. | Fixed: rerun on the committed record, exit 0. |
+
+The hosted round read `dc0b14bfe` and returned no finding. The commits after it change this record and merge the
+default branch, which had dropped a reproduction-seed entry the branch still carried.
+
 ## Changes after the first pass
 
 - Two sources registered: the 1961 printing of Atiyah and Hirzebruch and Mimura and Toda 1991.
