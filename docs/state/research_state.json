@@ -19863,7 +19863,7 @@
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration and sample budget are confounded; both jobs were served byte-identical computed circuits in all 32 settings.",
+      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration and sample budget are confounded; both jobs were served byte-identical computed circuits in all 32 settings. A later record (docs/evidence/ascella-associator-predecessor/job-difference.md) splits the difference. The clicks on unrouted modes 8 to 10 are intermittent in the first job with the circuit fixed (1 to 37 per 8,192 samples over eight runs of one predecessor circuit, dispersion 17.9 against 2.1 on modes 4 to 7) and present in every iteration of the repeat, where from iteration 10 on the target settings click 1.32 (error 0.07) times as often per shot as the alternating predecessors, which rejects one constant rate (exact test that swaps each predecessor with the target after it: p = 0.002 from that iteration on, a cut read from the counts, and 0.019 over the whole job) and leaves swings in step with the alternation possible; the places of the wrapped and hot pairs in the schedule account for the pattern by predecessor; a small effect of the predecessor is not excluded. For the routed modes, a two-photon visibility lower by 0.0083 on average (error 0.0025) takes the difference of the four pooled target settings from 62.1 on 20 degrees of freedom to 19.3 on 19; a shift for each setting takes it to 8.3 on 16, so the settings shift by different amounts; single runs of one setting scatter by more than counting noise inside each job, and by as much as runs of the two jobs differ once the shift is taken out. The split was read after the counts; of eight predictions on other jobs three held, four failed, and one failed as worded and holds under the filter that set its limit. The origin of the dark source, of the late excess, of the visibility shift and of the scatter is open.",
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
@@ -19892,16 +19892,25 @@
         {
           "path": "results/quandela/cases/ascella_associator_predecessor/job-01/results.json",
           "sha256": "493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72"
+        },
+        {
+          "path": "docs/evidence/ascella-associator-predecessor/job-difference.json",
+          "sha256": "d7781710f59f9ae73e2280daff2a5f4c7b661b994ea73342f3a3d624b47373ea"
         }
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
         "docs/evidence/ascella-associator-predecessor/README.md",
         "docs/evidence/ascella-associator-predecessor/job-01-deep-seismograph.md",
-        "scripts/acquisition_decomposition.py"
+        "docs/evidence/ascella-associator-predecessor/job-difference.md",
+        "scripts/acquisition_decomposition.py",
+        "scripts/ascella_predecessor_difference.py",
+        "docs/evidence/ascella-associator-predecessor/dark-count-predictions.md",
+        "docs/evidence/ascella-associator-predecessor/burst-predictions.md"
       ],
       "gates": {
-        "core-acquisition-decomposition": "replay"
+        "core-acquisition-decomposition": "replay",
+        "core-ascella-predecessor-difference": "replay"
       },
       "acquisitions": [
         "qd-ascella-associator-predecessor-first",

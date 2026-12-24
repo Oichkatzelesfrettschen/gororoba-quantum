@@ -19,10 +19,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# A newer pull-request push replaces its stale run. Each push to main has a group of its own, so pushes that land close
+# A newer pull-request push replaces its stale run. Draft runs have a group apart from ready runs, since a push and
+# `gh pr ready` seconds apart can start the draft run last, which cancelled the full set in a shared group
+# (run 51280110773). Each push to main has a group of its own, so pushes that land close
 # together all run: a group shared by the branch would hold one pending run and drop the others.
 concurrency:
-  group: pr-${{ github.event.pull_request.number || github.sha }}
+  group: pr-${{ github.event.pull_request.number || github.sha }}${{ github.event.pull_request.draft && '-draft' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

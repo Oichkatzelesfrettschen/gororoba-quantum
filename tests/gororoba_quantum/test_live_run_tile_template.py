@@ -125,7 +125,10 @@ def test_record_fields_state_the_template_and_flag_a_region_off_the_couplers() -
     _expect(fields["assignments"][1]["initial_layout"] == broken, "the region's assignment is not recorded")
 
 
-@pytest.mark.parametrize("omitted", ["factoring/__init__.py", "factoring/core.py", "factoring/order_finding.py"])
+@pytest.mark.parametrize(
+    "omitted",
+    ["factoring/__init__.py", "factoring/core.py", "factoring/hybrid_shor.py", "factoring/order_finding.py"],
+)
 def test_the_source_manifest_refuses_an_omitted_package_file(omitted: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """A package module, and the initializer whose re-exports a run imports, participate in the experiment digest."""
     kept = tuple(name for name in live_run.EXPERIMENT_SOURCE_MANIFEST if name != omitted)

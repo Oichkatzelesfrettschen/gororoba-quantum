@@ -144,7 +144,8 @@ Every estimator of `result.json` has its formula in its family section. The tabl
   2.6e-4 in |U|^2 on the two photon columns.
 - Earlier records of the same jobs: neither job shows a linear or quadratic drift inside itself (F-test p 0.34 in the
   [first](../ascella-associator-predecessor/README.md), 0.74 in the
-  [repeat](../ascella-associator-predecessor/job-01-deep-seismograph.md)). The change stands between the jobs.
+  [repeat](../ascella-associator-predecessor/job-01-deep-seismograph.md)). The change stands between the jobs;
+  [job-difference.md](../ascella-associator-predecessor/job-difference.md) splits it by mechanism.
 - Confounded: the two jobs differ in time, calibration and sample budget. The record does not name the cause.
 
 ## Signed-coherence simulator replay

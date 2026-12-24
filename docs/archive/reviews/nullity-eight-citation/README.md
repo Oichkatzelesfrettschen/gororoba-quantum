@@ -19,7 +19,7 @@ DeepSeek filled the seat on the plan allowance, ahead of grok's second call. Raw
 | 1 | Iceman 1 | the third Lean value is the eigenspace of x -> conj(p) (p x), and the text names ker(R_p^2 + 1) | Fixed in db6eaed06: the text names both operators and the conjugation between them |
 | 2 | DeepSeek 1 | the record of the earlier review (`a5-kernel-dimension-eight`) says that row A5-786 names no proof checker | Boundary: an archived review states the row it read |
 | 3 | DeepSeek 2 | row A5-786 names one theorem for three values and the divisibility | Fixed with this record: the row names the four theorems |
-| 4 | Advisor | the cited commit needs a green full Lean run and a green Rocq run of its own, and the Lean gate had run on the pull-request head alone | Held: the pull request stays a draft until the lean run 51675136800 and the rocq run 51670478212 of 4070f5249 are green |
+| 4 | Advisor | the cited commit needs a green full Lean run and a green Rocq run of its own, and the Lean gate had run on the pull-request head alone | Fixed: the lean run 51675136800 and the rocq run 51670478212 of 4070f5249 both ended in success on 2026-12-24; the pull request stayed a draft until then |
 
 ## Checks
 
