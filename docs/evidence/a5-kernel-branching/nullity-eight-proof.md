@@ -5,7 +5,9 @@ seventh revision of [predictions-revision.md](predictions-revision.md) keeps the
 this text adds the steps that outline leaves out. The three values and the divisibility are kernel-checked in gororoba-math,
 `lean/GororobaMath/CayleyDickson/HalfSupportNullity.lean`, theorems `finrank_ker_mulLeft_low_low`, `finrank_ker_mulLeft_low_high`,
 `finrank_ker_mulLeft_low_unit` and `eight_dvd_finrank_ker_mulLeft_low_e`, for real coefficients at every m >= 0 (commit 4070f5249,
-sha256 bfc901468780f08f13a7d88171f6995f89c9f6f1adafc1c38cd68a851d07ee4d). That proof follows the plan of this text and shares its author.
+sha256 bfc901468780f08f13a7d88171f6995f89c9f6f1adafc1c38cd68a851d07ee4d). The third
+value is stated there by the eigenspace of x -> conj(p) (p x) at 1, that is ker(L_p^2 + 1), which conjugation carries onto the
+ker(R_p^2 + 1) of case q = e_h below. That proof follows the plan of this text and shares its author.
 
 ## Setting
 
