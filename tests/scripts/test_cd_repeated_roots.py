@@ -44,6 +44,8 @@ def test_validate_accepts_the_retained_content() -> None:
         (("orbits", "W8", "space_dimension"), 999),
         (("orbits", "W8", "ratios"), ["-1/64"]),
         (("orbits", "B9", "leading_form_zero"), [False] * 7),
+        (("orbits", "Iso", "leading_form_zero"), [True] * 7),
+        (("orbits", "Iso", "leading_form_squarefree"), False),
         (("a5_nullity_four", "dim 0, Q = 0, G = 0"), 1343),
         (("a6_four_term", "k 8, dim M 1, criterion True, repeated True"), 1345),
         (("a6_four_term", "k 24, repeated False"), 6183),
@@ -68,6 +70,17 @@ def test_validate_rejects_a_failed_certificate() -> None:
         raise AssertionError("the A_6 tally is an object")
     key = record.certified_key((20, 9, 2, 6, 495))
     tally[key.replace("rank at most 6 True", "rank at most 6 False")] = tally.pop(key)
+    with pytest.raises(RuntimeError):
+        record.validate(mutant)
+
+
+def test_validate_rejects_a_changed_direction_in_both_lists() -> None:
+    mutant = copy.deepcopy(retained())
+    orbits = mutant["orbits"]
+    if not isinstance(orbits, dict):
+        raise AssertionError("the orbits are an object")
+    for key in ("constant_terms_zero", "leading_form_zero"):
+        orbits["B9"][key][0] = False
     with pytest.raises(RuntimeError):
         record.validate(mutant)
 

@@ -17,7 +17,8 @@ record decides at which y it vanishes identically, so that s has a repeated root
    identically at exactly 8,448: 4,032 of nullity 8 by statement 2, and 4,416 of nullity 12, 16 and 20 by statement 4. (R6.)
 
 Whether statement 4 has a converse in some form is open: statement 3 at a double of a double gives nullity 16 with two
-double roots that a kernel of C_w does not explain (exploratory float run, not retained).
+double roots that a kernel of C_w does not explain. That is exact at the two operands w1 and w2 of the record (self-test); that D_y vanishes for
+every w there is not proved.
 
 Evidence classes: theorems 1 to 6 are written arguments; the finite inputs are exact computations over Q in
 [result.json](result.json). No proof checker has verified the theorems. The predictions are
@@ -80,7 +81,8 @@ Schur complement of the first block is t C_v|K + O(t^2), of size k/2, so the lef
 Pf(C_z|R) t^(k/4) (Pf(M_w) + O(t)). If C_v|K = 0 for every v, the complement is O(t^2) and its Pfaffian is O(t^(k/2)). QED.
 
 At every level the same argument reads for the polynomial Phi_n with P(C_z) = Phi_n(z) z, which exists when C_z has rank
-h - 2 for generic z.
+h - 2 for generic z. There P(C_z) spans ker C_z, so z_j P_i = z_i P_j; z_i and z_j are coprime polynomials, so z_j divides P_j, and the quotient is the
+same for every j.
 
 **Check (R2).** The claim gives s_w(0) = |Pf M_w|^2 = |F(v)|^2 / |c|^2, F the form of degree k/4 in the expansion of Q G at z. At
 each of the eleven orbit representatives where F is not 0 the exact ratio s_w(0) / |F(v)|^2 takes one value in the directions read; the
@@ -98,7 +100,7 @@ no repeated factor. Contradiction. QED.
 
 **Theorem.** D_y vanishes identically at no zero divisor y of A_5.
 
-*Proof.* At nullity 4, s has degree 1. The points z of nullity at least 8 form twelve orbits of
+*Proof.* A zero divisor is not 0. At nullity 4, s has degree 1. The points z other than 0 of nullity at least 8 form twelve orbits of
 H = G_2(C) x SO(2, C) x C^* (Theorem 2 of the [regularity record](../a5-strata-regularity/README.md)). H acts linearly and
 multiplies Q G by a character, so the order of Q G at z, and whether its leading form is squarefree, are constant on each
 orbit. R1 reads them at one point of each. At eleven orbits the order is k/4 and the leading form is squarefree, and the lemma
@@ -138,7 +140,7 @@ and of 640 points of A_7, none of which meets the criterion.
 included, and its complex dimension is 1 + 2 dim_C M(a). For a of nullity 4, D vanishes identically at (a, 0) exactly when
 M(a) = 0.
 
-*Proof.* (a, 0)(c, d) = (a c, d a), and d a = 0 exactly when a d = 0 for pure a and d, so the kernel is the complexification
+*Proof.* (a, 0)(c, d) = (a c, d a). For (c, d) in the kernel c and d are pure (Notation), and d a = 0 exactly when a d = 0 for pure a and d, so the kernel is the complexification
 of ker L_a. By Theorem 1 the forms are <v xi, xi'> with v any complex pure element of A_n. The compressions of the pure
 elements form the real space spanned by J and the compressions of the pure elements orthogonal to e_h, of real dimension 2 dim_C M(a). J commutes with itself and
 anticommutes with the others, so the sum is direct. At nullity 4 the double has nullity 8, and Theorem 4 needs dimension
@@ -148,8 +150,9 @@ In A_5, M(a) = 0 at nullity 4 says by Theorem 2 that Q G vanishes to order 2: th
 Pfaffian is. V(Q) is smooth off 0 and the singular points of V(G)
 have nullity at least 8 (statement 5 of the regularity record), so this says Q(a) = G(a) = 0. R3 finds
 the two conditions equal at all 8,568 nullity-4 four-term points, 1,344 of them positive. The first point of statement 13 of the
-kernel-branching record, e_1 + e_10 + e_23 + e_24, is the double of such a point. These doubles are all of the 1,344 four-term points of
-A_6 with nullity 8, dim_C M = 1 and D_y identically zero: the doubles are among them, and the two counts agree.
+kernel-branching record, e_1 + e_10 + e_23 + e_24, is the double of such a point. The doubles of these 1,344 four-term points are
+all of the four-term points of A_6 with nullity 8, dim_C M = 1 and D_y identically zero: each double is such a point, being the same
+sum of units read in A_6, and there are 1,344 of those.
 
 ## Theorem 6: a rank bound
 
@@ -157,7 +160,7 @@ A_6 with nullity 8, dim_C M = 1 and D_y identically zero: the doubles are among 
 bound holds as soon as sum x_i M_i has rank at most r at each of the C(D + d - 1, d) points x with non-negative integer
 coordinates of sum d = r/2 + 1, where M_1, ..., M_D is a complex basis of M(y).
 
-*Proof.* The bound makes e of the k/4 numbers sigma_j equal to 0 for every w, so s has a root of multiplicity at least 2. The bound fails somewhere exactly when a Pfaffian minor of order
+*Proof.* The bound makes e of the k/4 numbers sigma_j equal to 0 for every w, so s has a root of multiplicity at least 2. A complex skew matrix has a principal submatrix of full rank whose order is its rank, so the bound fails somewhere exactly when a principal Pfaffian of order
 r + 2, a homogeneous polynomial of degree d in x, is not the zero polynomial, and a homogeneous polynomial of degree d that vanishes at these
 points is 0: for D = 0 the space is 0 and there is nothing to show, and for D at least 1 setting x_D = d - x_1 - ... - x_(D-1) gives a polynomial of degree at most d in D - 1 variables that vanishes on
 the principal lattice of order d. QED.
@@ -174,7 +177,8 @@ the principal lattice of order d. QED.
 | 64 of the second A_7 box | 16 | 1 | 2 | triple | 1 |
 
 For every other class of points of nullity 12 or more, in A_6 and in the two A_7 boxes, s is squarefree at one of the two operands at the
-point read. That proves that D_y is not identically zero on the class, since a character carries y and w together. R7 holds: in the A_7 boxes every repeated root is -w_h^2 with a certificate.
+point read. That proves that D_y is not identically zero on the class, since a character carries y and w together. R7 holds: in the A_7 boxes every
+repeated root is -w_h^2 with a certificate. At each certified point, of A_6 as well, gcd(s, s') is a power of t + w_h^2 at both operands.
 
 ## Reading the record
 

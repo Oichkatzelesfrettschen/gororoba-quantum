@@ -208,6 +208,17 @@ class Pencil:
         holds = all(int(fmpz_mat(sum(forms[u] for u in point).tolist()).rank()) <= 2 * rank for point in points)
         return holds, len(points)
 
+    def repeated_root_is_central(self) -> bool:
+        """Whether -w_h^2 is the only repeated root of s for both w1 and w2: gcd(s, s') is a power of t + w_h^2."""
+        for kind in ("w1", "w2"):
+            w = dict(branching.operand_w(self.n, kind))
+            s = self.root(w)
+            common = s.gcd(s.derivative())
+            degree = int(common.degree())
+            if degree < 1 or common != fmpq_poly([w[1 << (self.n - 1)] ** 2, 1]) ** degree:
+                return False
+        return True
+
     def repeated(self) -> bool:
         """Whether s has a repeated root for both w1 and w2."""
         kinds = (dict(branching.operand_w(self.n, kind)) for kind in ("w1", "w2"))
@@ -397,6 +408,7 @@ def root_key(n: int, point: Operand) -> str:
     if multiplicity < 2:
         # Rank at most k/2 - 2 leaves -w_h^2 a simple root or none, so the bound says nothing about a repeated root.
         return f"k {pencil.k}, dim M {pencil.space_dimension()}, repeated True, no certificate"
+    require(pencil.repeated_root_is_central(), "R6, R7: no repeated root but -w_h^2 at a certified point")
     rank = pencil.k // 2 - 2 * multiplicity
     holds, count = pencil.rank_certificate(rank)
     return (
@@ -466,6 +478,8 @@ ORBIT_ROWS: dict[str, tuple[list[int], list[list[int]], int, list[str]]] = {
     "Nm": ([1, 3], [[1, 1], [3, 1]], 9, ["1/128"]),
 }
 """(orders of Q and G, degrees and exponents of the factors of the leading form, dim M, ratio) by orbit."""
+FORM_ZEROS = {"B9": (0, 3), "Iso": (0,), "Np": (0, 3), "VB": (0, 3), "Vap": (3,), "Xp": (0, 2)}
+"""The directions of SPLIT_DIRECTIONS at which the leading form is 0, for the orbits that have one."""
 A5_NULLITY_FOUR = {"dim 0, Q = 0, G = 0": 1344, "dim 1, Q != 0, G = 0": 2016, "dim 1, Q = 0, G != 0": 5208}
 A6_NULLITY_EIGHT = {
     "k 8, dim M 0, criterion True, repeated True": 2688,
@@ -533,18 +547,23 @@ def validate(result: dict[str, Any]) -> None:
         require(read == ORBIT_ROWS[name], f"the row of the table of Theorem 3 at {name}")
         directions = {len(row[key]) for key in ("constant_terms_zero", "leading_form_zero", "squarefree")}
         require(directions == {len(SPLIT_DIRECTIONS)}, f"one reading for each direction at {name}")
+        zeros = tuple(i for i, zero in enumerate(row["leading_form_zero"]) if zero)
+        require(zeros == FORM_ZEROS.get(name, ()), f"R2: the directions at which F = 0 at {name}")
+        require(row["leading_form_squarefree"], f"R1: a squarefree leading form at {name}")
         require(all(row["squarefree"]), f"s is squarefree in every direction at {name}")
         if name == "Iso":
             require(row["space_dimension"] == 3 and all(row["constant_terms_zero"]), "R2: s_w(0) = 0 at Iso")
             continue
-        require(
-            row["order"] == row["nullity"] // 4 and row["leading_form_squarefree"], f"R1: the leading form at {name}"
-        )
+        require(row["order"] == row["nullity"] // 4, f"R1: the order k/4 at {name}")
         require(len(row["ratios"]) == 1 and row["ratios"] != ["0"], f"R2: one nonzero ratio at {name}")
         require(row["leading_form_zero"] == row["constant_terms_zero"], f"R2: s_w(0) = 0 exactly where F = 0 at {name}")
         require(row["constant_terms_zero"].count(False) >= 3, f"R2: at least three informative directions at {name}")
     require(result["a5_nullity_four"] == A5_NULLITY_FOUR, "R3: M(y) = 0 exactly where Q = G = 0")
     check_tally(result["a6_four_term"], A6_NULLITY_EIGHT, A6_CERTIFIED, branching.A6_TALLY)
+    nonzero = sum(count for k, count in branching.A6_TALLY.items() if k)
+    eight = sum(count for key, count in A6_NULLITY_EIGHT.items() if key.endswith("repeated True"))
+    above = sum(A6_CERTIFIED.values())
+    require((nonzero, eight, above, eight + above) == (179712, 4032, 4416, 8448), "the counts of statement 5")
     boxes = {"k11_box": branching.A7_TALLY, "k14_box": branching.A7_WIDE_TALLY}
     for name, expected in boxes.items():
         check_tally(result["a7_boxes"][name], A7_NULLITY_EIGHT[name], A7_CERTIFIED[name], expected)
@@ -620,6 +639,8 @@ def self_test() -> None:
             classes[branching.nullity(5, candidate)] += weight
         require(direct == classes, "the sign classes reproduce the nullities of the eight sign patterns")
         spread[triple] = len(direct)
+    require(spread[2, 9, 26] == len(sign_classes(2, 9, 26)) == 1, "one class at a nonzero index sum")
+    require(not Pencil(7, ((1, 1), (10, 1), (23, 1), (24, 1))).repeated_root_is_central(), "the double of a double")
     require(spread[2, 9, 10] == len(sign_classes(2, 9, 10)) == 2, "two classes of different nullity at index sum 0")
     print("self-test passed")
 
