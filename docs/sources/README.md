@@ -380,6 +380,7 @@ snapshot; the Howard note adds the 51st source and records its separate audit.
 | [bott-1959-stable-homotopy-classical-groups](../notes/papers/bott-1959-stable-homotopy-classical-groups.md) | Bott, The stable homotopy of the classical groups (Ann. of Math. 70, 1959) | none | low | none |
 | [husemoller-1994-fibre-bundles](../notes/papers/husemoller-1994-fibre-bundles.md) | Husemoller, Fibre Bundles, third edition (Springer, 1994) | none | low | none |
 | [mostow-1955-covariant-fiberings-klein-spaces](../notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md) | Mostow, On covariant fiberings of Klein spaces (Amer. J. Math. 77, 1955) | none | low | none |
+| [borel-1954-homologie-groupes-de-lie-compacts](../notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md) | Borel, Sur l'homologie et la cohomologie des groupes de Lie compacts connexes (Amer. J. Math. 76, 1954) | none | low | none |
 
 The [parallel-experiment synthesis](../notes/quantum_experiment_parallelism.md)
 connects these sources to fixed and varied companions, patch/time blocking,

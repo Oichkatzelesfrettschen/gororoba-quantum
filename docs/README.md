@@ -483,6 +483,7 @@ differs from it only in the `cd_core.py` digest.
 | [bott-1959-stable-homotopy-classical-groups.md](notes/papers/bott-1959-stable-homotopy-classical-groups.md) | Bott 1959 The Stable Homotopy of the Classical Groups: the periodicity corollary (1.5) and the values of the stable groups of U and O (printed pp. 314 and 315 read) |
 | [husemoller-1994-fibre-bundles.md](notes/papers/husemoller-1994-fibre-bundles.md) | Husemoller 1994 Fibre Bundles, third edition, Chapter 9 Section 1: trivial summands (1.1, 1.2) and the cancellation theorem 1.5 for bundles over an n-dimensional CW-complex (printed pp. 111 and 112 read) |
 | [mostow-1955-covariant-fiberings-klein-spaces.md](notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md) | Mostow 1955 On Covariant Fiberings of Klein Spaces: the strong deformation retraction of `G/C` onto `M/(M cap C)` for a connected Lie group and a closed connected subgroup (Theorem 3.1) and the covariant fibering theorem 4.1 with its self-adjointness hypothesis (printed pp. 247, 260 and 263 read) |
+| [borel-1954-homologie-groupes-de-lie-compacts.md](notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md) | Borel 1954 Sur l'homologie et la cohomologie des groupes de Lie compacts connexes: `G_2/SU(2)` is the Stiefel manifold of 2-frames of `R^7` (Lemme 17.1) and the integral cohomology ring of `G_2` with its order-two classes in degrees 6 and 9 (Théorème 17.2) (printed pp. 327 and 328 read) |
 
 ### Algebra and proofs
 

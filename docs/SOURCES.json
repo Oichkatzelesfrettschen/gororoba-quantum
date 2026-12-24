@@ -1047,6 +1047,12 @@
       "doi": "10.2307/2372530",
       "venue": "American Journal of Mathematics 77(2), 247-278 (1955)",
       "receipt_url": "https://api.crossref.org/works/10.2307/2372530"
+    },
+    "docs/notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.2307/2372574",
+      "venue": "American Journal of Mathematics 76(2), 273-342 (1954)",
+      "receipt_url": "https://api.crossref.org/works/10.2307/2372574"
     }
   },
   "web_sources": [
@@ -4557,6 +4563,15 @@
       "bytes": 1474,
       "retrieved_at_utc": "2026-12-24T18:00:08+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, journal, volume 77, issue 2, first page 247 and the issue date April 1955; the record carries no last page and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md",
+      "url": "https://api.crossref.org/works/10.2307/2372574",
+      "sha256": "4bad5fd1b839acd33e50df9515de214792f214e4672fb0dbeeec9350bf52f9e2",
+      "bytes": 1506,
+      "retrieved_at_utc": "2026-12-24T17:44:07+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 76, issue 2, first page 273 and the issue date April 1954; the record carries no last page and no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17295,6 +17310,34 @@
         "evidence_sha256": "76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c",
         "evidence_locator": "No copyright line, license or rights statement on PDF pages 1 and 32 (opened as images) or in a text search of the OCR layer of all 32 pages",
         "reading_scope": "Rights notices on PDF pages 1 and 32 as images and in the OCR layer of all 32 pages; the note carries the content reading scope.",
+        "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.2307/2372574",
+      "note": "docs/notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "9887bb81385c6aa609f2f3d17608d5797dd49409c53d6e37d1977deae3f9b63b",
+      "bytes": 11440910,
+      "pages": 70,
+      "audited_at_utc": "2026-12-24T18:20:54+00:00",
+      "excluded_published_path": "docs/pdf/borel-1954-homologie-groupes-de-lie-compacts.pdf",
+      "local_cache_path": "docs/local_source_cache/borel-1954-homologie-groupes-de-lie-compacts.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "No copyright line, license or rights statement on PDF pages 1 and 70 (opened as images) or in a text search of the OCR layer of all 70 pages",
+      "rights_reason": "The PDF, 70 pages extracted from an open Internet Archive scan of the journal volume, shows no license or rights statement in that search, so no redistribution grant is established; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "9887bb81385c6aa609f2f3d17608d5797dd49409c53d6e37d1977deae3f9b63b",
+        "verified_at_utc": "2026-12-24T18:20:54+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.2307/2372574",
+        "evidence_sha256": "9887bb81385c6aa609f2f3d17608d5797dd49409c53d6e37d1977deae3f9b63b",
+        "evidence_locator": "No copyright line, license or rights statement on PDF pages 1 and 70 (opened as images) or in a text search of the OCR layer of all 70 pages",
+        "reading_scope": "Rights notices on PDF pages 1 and 70 as images and in the OCR layer of all 70 pages; the note carries the content reading scope.",
         "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
       }
     }
