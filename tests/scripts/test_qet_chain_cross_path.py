@@ -17,6 +17,12 @@ RECORD = Path(__file__).resolve().parents[2] / "docs/evidence/qet-chain-referenc
 Record = dict[str, Any]
 
 
+@pytest.fixture(autouse=True)
+def one_worker(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The recorded margins are a closure, which no pool worker can load."""
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
+
+
 @pytest.fixture(scope="module")
 def stored() -> Record:
     record: Record = json.loads(RECORD.read_text(encoding="utf-8"))
@@ -241,6 +247,40 @@ def test_a_host_with_another_library_count_takes_the_bounds(stored: Record) -> N
     cross_path.check_environment(stored["environment"], other)
     if cross_path.same_path(stored["environment"], other):
         raise AssertionError("another library count reads as the same path")
+
+
+@pytest.mark.parametrize(
+    ("written", "here", "stands"),
+    [
+        ({"machine": "arm64", "blas": []}, {}, True),
+        ({"machine": "arm64", "blas": []}, {"machine": "arm64", "blas": []}, True),
+        ({"machine": "x86_64", "blas": []}, {"machine": "x86_64", "blas": []}, True),
+        ({"machine": "x86_64", "blas": []}, {}, False),
+        ({"machine": "aarch64", "blas": []}, {}, False),
+        ({"numpy_dispatch": []}, {"numpy_dispatch": []}, True),
+    ],
+)
+def test_an_empty_library_list_stands_where_a_producer_writes_one(
+    stored: Record, written: Record, here: Record, stands: bool
+) -> None:
+    block, host = stored["environment"] | written, stored["environment"] | here
+    if stands:
+        cross_path.check_environment(block, host)
+        return
+    with pytest.raises(ValueError, match=r"environment\.blas"):
+        cross_path.check_environment(block, host)
+
+
+def test_each_distinct_pair_is_computed_once(stored: Record) -> None:
+    calls: list[cross_path.Task] = []
+
+    def counted(n: int, k: float, pair: tuple[int, int]) -> float:
+        calls.append((n, k, pair))
+        return recorded_margin(stored)(n, k, pair)
+
+    counts = cross_path.compare(body(stored), body(stored), counted)
+    if len(calls) != len(set(calls)) or counts["tied pairs"] != 2 * len(calls):
+        raise AssertionError(f"{len(calls)} margins for {counts['tied pairs']} named pairs")
 
 
 def test_the_bound_of_the_fall_holds_every_corner_of_its_correlator_errors(stored: Record) -> None:

@@ -41,6 +41,9 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any
 
 import numpy as np
+from threadpoolctl import threadpool_limits
+
+from parallel import ordered_map
 
 CORRELATOR = 1e-14
 ENERGY = 1e-12
@@ -57,6 +60,7 @@ INPUTS = frozenset({"k", "g", "band", "band_half_width", "band_minimum", "predic
 CORRELATORS = frozenset({"A_ab", "YY", "XX", "ZZ_connected"})
 PLATFORM_FLAG = "ground_state_flipped_orientation"
 Path = tuple[str | int, ...]
+Task = tuple[int, float, tuple[int, int]]
 Bounds = dict[Path, float]
 MarginAt = Callable[[int, float, tuple[int, int]], float]
 
@@ -74,7 +78,10 @@ def same_path(written: Mapping[str, Any], here: Mapping[str, Any]) -> bool:
 def check_environment(written: Mapping[str, Any], here: Mapping[str, Any]) -> None:
     """Refuse an environment block that lacks a field, holds another type or names a forced kernel.
 
-    A block that names no path would otherwise read as another path and pass under the bounds.
+    A block that names no path would otherwise read as another path and pass under the bounds. An empty library list
+    is what a macOS host with Accelerate writes, since threadpoolctl lists none there: it stands when the block's
+    machine is "arm64", the name Darwin gives and Linux does not, or when this host lists none either. An empty target
+    list stands when this host has none either, as a CPU below the first dispatch target of numpy does.
     """
     require(written.keys() == here.keys(), "the environment block has other fields than this producer writes")
     for key, value in here.items():
@@ -83,12 +90,13 @@ def check_environment(written: Mapping[str, Any], here: Mapping[str, Any]) -> No
         require(written[key] != "", f"environment.{key} is empty")
     targets = written["numpy_dispatch"]
     require(
-        bool(targets) and all(isinstance(name, str) and name for name in targets),
+        (bool(targets) or not here["numpy_dispatch"]) and all(isinstance(name, str) and name for name in targets),
         "environment.numpy_dispatch names its targets",
     )
     pools, kinds = written["blas"], {"library": str, "core": str, "threads": int}
+    accelerate = written["machine"] == "arm64" or not here["blas"]
     require(
-        bool(pools)
+        (bool(pools) or accelerate)
         and all(
             isinstance(pool, dict)
             and pool.keys() == kinds.keys()
@@ -290,6 +298,23 @@ def decisions(record: Mapping[str, Any], derived: Bounds) -> int:
     return cleared
 
 
+class MarginItem:
+    """One pool item: the margin of one ordered pair on one BLAS thread, whatever thread count the caller set."""
+
+    def __init__(self, margin_at: MarginAt) -> None:
+        self.margin_at = margin_at
+
+    def __call__(self, task: Task) -> float:
+        with threadpool_limits(limits=1, user_api="blas"):
+            return self.margin_at(*task)
+
+
+def margins(margin_at: MarginAt, tasks: Sequence[Task]) -> dict[Task, float]:
+    """The margin of each distinct pair; two records that name one pair share its ground state."""
+    distinct = list(dict.fromkeys(tasks))
+    return dict(zip(distinct, ordered_map(MarginItem(margin_at), distinct, min_items=2), strict=True))
+
+
 def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: MarginAt) -> dict[str, int]:
     """Raise at the first field outside its rule; return how many fields each rule covered.
 
@@ -319,15 +344,19 @@ def compare(stored: Mapping[str, Any], here: Mapping[str, Any], margin_at: Margi
             require(abs(left - right) <= bound, f"{label}: {left} against {right} exceeds the bound {bound:.1e}")
             counts["bounded"] += 1
             counts["moved"] += int(left != right)
+    named: list[tuple[Path, Task]] = []
     for record in (stored, here):
         for path, n, k, summary in minimum_pairs(record):
             a, b = summary["passivity_margin_min_pair"]
             label = f"{'.'.join(map(str, path))}: the pair ({a}, {b})"
             require((a, b) in summarized_pairs(here, path, n), f"{label} is outside the pairs of its summary")
-            margin, least = margin_at(n, k, (a, b)), summaries[path]["passivity_margin_min"]
-            require(
-                abs(margin - least) <= bound_of((*path, "passivity_margin_min"), least, derived),
-                f"{label} has margin {margin} here against the minimum {least}",
-            )
-            counts["tied pairs"] += 1
+            named.append((path, (n, k, (a, b))))
+    found = margins(margin_at, [task for _, task in named])
+    for path, task in named:
+        margin, least = found[task], summaries[path]["passivity_margin_min"]
+        require(
+            abs(margin - least) <= bound_of((*path, "passivity_margin_min"), least, derived),
+            f"{'.'.join(map(str, path))}: the pair {task[2]} has margin {margin} here against the minimum {least}",
+        )
+        counts["tied pairs"] += 1
     return counts | {"decisions": decisions(here, derived)}

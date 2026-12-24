@@ -12,6 +12,7 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | full pass | agy | gemini-4-neon-high | 4f7f04e3f | 7 findings; the config of the shared clone gained branch-tracking entries during the run, the tree did not change |
 | full pass | opencode | opencode-go/deepseek-v4.1-flash#high, paid | 97f4b53d1 | 5 findings; its shell was denied |
 | last local | Advisor | advisor tool | d0f54261d | no logic error in the last fixes; 2 findings and three figures of the pull-request text |
+| hosted | Codex | one round | 636a70690 | 2 findings, both fixed |
 
 ## Findings and dispositions
 
@@ -48,3 +49,5 @@ Tier T3 from `workspace/review_tier.py`. Raw reports stay in ignored files.
 | P5 | opencode | the error of A is h times that of <Y Y>, and the code took h = 1 | Fixed |
 | C1 | Advisor | `check_environment` compares the library count of the record with that of this host, so a host with another count refuses a good record | Fixed: the block is held to its own form, with a test |
 | C2 | Advisor | no run on this machine's own path since the last fixes | Run natively on the AVX2 host: the bounded rule passes |
+| X1 | Codex, hosted | the 16 margins of the named pairs run serially, each with its own SVD | Fixed: the distinct pairs, 8 of 16 on the retained record, run through `parallel.py` on one BLAS thread each; a test counts one call for each pair. 1.18 s before, 0.51 s after on six workers |
+| X2 | Codex, hosted | an empty library list, which a macOS host with Accelerate writes, is refused | Fixed: it stands when the block's machine is `arm64` or this host lists none; an x86_64 or aarch64 block without a library is still refused on a host that lists one. The same rule covers an empty target list. Six test cases |
