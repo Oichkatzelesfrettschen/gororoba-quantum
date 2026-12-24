@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from fractions import Fraction
 from pathlib import Path
 
 import cd_g2_spin8_checks as record
@@ -18,6 +19,11 @@ def test_retained_record_passes_its_verifier() -> None:
 
 def test_self_test_passes() -> None:
     record.self_test()
+
+
+def require(condition: bool) -> None:
+    if not condition:
+        raise AssertionError
 
 
 @pytest.mark.parametrize(
@@ -44,3 +50,17 @@ def test_verifier_rejects_a_missing_part(part: str, value: object) -> None:
     data[part] = value
     with pytest.raises(AssertionError):
         record.verify(data)
+
+
+def test_central_charges_leave_a_positive_coset_at_every_level() -> None:
+    """c = k dim g / (k + h): so(2^n - 1) at level 1 against g_2 at level m = 2^(n-3)."""
+
+    def charge(dim: int, dual_coxeter: int, level: int) -> Fraction:
+        return Fraction(level * dim, level + dual_coxeter)
+
+    for n in range(3, 12):
+        size, m = 2**n - 1, 2 ** (n - 3)
+        coset = charge(size * (size - 1) // 2, size - 2, 1) - charge(14, 4, m)
+        require(coset == Fraction(8 * m * m + 3 * m - 4, 2 * (m + 4)) and coset > 0)
+    require(charge(21, 5, 1) - charge(14, 4, 1) == Fraction(7, 10))
+    require(charge(14, 4, 1) + charge(52, 9, 1) == charge(248, 30, 1) == 8)

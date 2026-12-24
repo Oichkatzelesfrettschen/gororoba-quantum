@@ -63,3 +63,16 @@ allowance. It replayed the three records and recomputed the count and the triali
 | The verifier of the count record ignores the formula and dimension of the control | Iceman | survives | both are checked; two tests |
 | Statement 4 passes from independence at one point to the least value in one step | Iceman | survives as wording | the dense open set is named |
 | The Lean proof of the count cannot be checked in this worktree | Iceman | boundary | the citation carries path, digest and commit once that pull request merges |
+
+## Last reader
+
+The Advisor read commit 749971255 and then e2282a5b8. In the same first pass it read the two companion changes, gororoba-math 6d7745164
+and gororoba-open 2d06f9881, and had no finding against their code.
+
+| Finding | Reader | Verdict | Action |
+|---|---|---|---|
+| gororoba-math `AlternatorTraceExclusion.v` was not compared before dimension 20 was called open | Advisor | survives; the file excludes rank 4 alone, so rank 12 stays open | the Pixton note cites the file and its scope |
+| `formula()` is wrong at prime powers | Advisor, after Mistral | survives | the characteristic decides; q = 9 is enumerated |
+| Six earlier findings have no disposition here | Advisor | survives | the rows stand above |
+| The Lean citations need digest and commit before the hosted round | Advisor | survives | both modules are pinned at their merge commit |
+| The central-charge paragraph has no check in the tree | Advisor | survives; the algebra holds | a test in exact fractions |
