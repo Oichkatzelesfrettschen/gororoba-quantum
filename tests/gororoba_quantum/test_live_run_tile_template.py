@@ -7,6 +7,8 @@ every placed region (docs/design/pathion-kernel-map-orientation-merged.md, "Pin 
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -15,6 +17,7 @@ from qiskit import QuantumCircuit
 from qiskit.transpiler import CouplingMap, Target
 
 import live_run
+import qrng_seeds
 import runtime_contracts
 
 GROUP = "pathion_kernel_map_orientation_merged"
@@ -135,3 +138,27 @@ def test_the_source_manifest_refuses_an_omitted_package_file(omitted: str, monke
     monkeypatch.setattr(live_run, "EXPERIMENT_SOURCE_MANIFEST", kept)
     with pytest.raises(RuntimeError, match=f"dependency {omitted}"):
         runtime_contracts._verify_experiment_source_manifest()
+
+
+@pytest.mark.parametrize("script", sorted(runtime_contracts.MANIFEST_EXCLUSIONS))
+def test_the_source_manifest_refuses_an_unnamed_scripts_import(script: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A scripts/ file that a manifest source imports is refused until the contract names it with a reason."""
+    monkeypatch.delitem(runtime_contracts.MANIFEST_EXCLUSIONS, script)
+    with pytest.raises(RuntimeError, match=f"dependency {script}"):
+        runtime_contracts._verify_experiment_source_manifest()
+
+
+def test_the_source_manifest_refuses_an_exclusion_that_nothing_imports(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(runtime_contracts.MANIFEST_EXCLUSIONS, "scripts/kaggle_run.py", "unused")
+    with pytest.raises(RuntimeError, match="excluded file scripts/kaggle_run.py"):
+        runtime_contracts._verify_experiment_source_manifest()
+
+
+def test_a_draw_client_alters_no_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The clients stay outside the experiment digest, so an admit function that edits its record changes no value."""
+    directory = "docs/evidence/anu_qrng"
+    name = f"{directory}/draw-2026-01-01T000000Z.json"
+    (tmp_path / directory).mkdir(parents=True)
+    (tmp_path / name).write_text(json.dumps({"values": [5, 6]}))
+    monkeypatch.setitem(qrng_seeds.SOURCES, directory, lambda record: record["values"].reverse())
+    _expect(qrng_seeds.resolve(f"qrng:{name}#0", tmp_path)[0] == 5, "the client altered the seed")

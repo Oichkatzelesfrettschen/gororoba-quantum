@@ -3326,15 +3326,37 @@ def _verify_compile_panic_isolation() -> None:
             raise RuntimeError("an interrupt during compilation is swallowed")
 
 
+# The files under scripts/ that manifest sources import and experiment_digest leaves out, each with the reason that a
+# change to it cannot alter a run unseen.
+_DRAW_CLIENT = "qrng_seeds hands its admit function a copy of a retained draw, so it can refuse a seed and change none"
+_ACTOR_HELPER = "readout_actor_family hashes it into the source_sha256 of its own records"
+MANIFEST_EXCLUSIONS = {
+    "scripts/anu_qrng.py": _DRAW_CLIENT,
+    "scripts/outshift_qrng.py": _DRAW_CLIENT,
+    "scripts/quandela_qrng.py": _DRAW_CLIENT,
+    "scripts/readout_information_circuits.py": _ACTOR_HELPER,
+    "scripts/readout_sparse_receipt.py": _ACTOR_HELPER,
+}
+
+
 def _verify_experiment_source_manifest() -> None:
-    """Every static local import in the declared run sources participates in replay identity."""
+    """Every static local import in the declared run sources participates in replay identity or is a named exclusion."""
     source_root = Path(live_run_module.__file__).resolve().parent
+    scripts = source_root.parent / "scripts"
     manifest = set(live_run_module.EXPERIMENT_SOURCE_MANIFEST)
+    unused = set(MANIFEST_EXCLUSIONS)
     for relative_path in sorted(manifest):
-        imported = module_files.imported_files(source_root / relative_path, (source_root,))
-        omitted = sorted({path.relative_to(source_root).as_posix() for path in imported} - manifest)
+        imported = module_files.imported_files(source_root / relative_path, (source_root, scripts))
+        names = {
+            path.relative_to(source_root if path.is_relative_to(source_root) else source_root.parent).as_posix()
+            for path in imported
+        }
+        omitted = sorted(names - manifest - set(MANIFEST_EXCLUSIONS))
         if omitted:
             raise RuntimeError(f"experiment source manifest omits {relative_path}'s dependency {omitted[0]}")
+        unused -= names
+    if unused:
+        raise RuntimeError(f"no manifest source imports the excluded file {min(unused)}")
     first_digest = experiment_digest()
     second_digest = experiment_digest()
     if len(first_digest) != 64 or first_digest != second_digest:
