@@ -75,9 +75,10 @@ A per-member guard flags nearly every member, since a member has hundreds of bin
 half-integer with probability about 2g, so the guarded track path is slower than float64. On slab 1 strip 73-1-4 an
 unflagged member carries a float32 error of 0.018 px, above g, which voids the guard for track mode; the float64 build's
 own difference from TorchTracker on that strip is the largest of all strips (1.4e-7 px), so that geometry amplifies
-rounding. Since these runs the float32 kernels also flag a member with a non-finite distance or a coordinate past 2^22 px,
-through atomic flags, and the test `test_guard_flags_every_member_near_the_threshold` places a threshold inside the guard
-band and checks that the guard flags those members, that some members stay unflagged, and that decisions match float64. A track-mode C10 needs a per-bin fallback and a guard set from a measured error bound.
+rounding. Since these runs the float32 kernels also flag a member with a non-finite distance or a coordinate at or past guard
+times 2^21 px (where the float32 spacing reaches a quarter of the guard), through atomic flags, and the test `test_guard_flags_every_member_near_the_threshold` places a threshold inside the guard
+band and checks that the float32 error stays under half the guard, that every member within half the guard of the threshold in
+float64 is flagged, that some members stay unflagged, and that decisions match float64; `test_an_overflowing_distance_reruns_in_float64` checks the non-finite flag. A track-mode C10 needs a per-bin fallback and a guard set from a measured error bound.
 
 ## U3. C1
 
@@ -98,9 +99,10 @@ the host splitting on every box, as predicted. On the slab 1 and the 60-wide box
 exceed the passes by the one-cell widening), so those two boxes test the interval arithmetic. The exact admission tests
 stay at the census's prefilter passes, as the decomposition note states. The test `RowIntervals` checks the enumeration
 against a brute-force scan of a random lattice on the CPU, and fails each of three mutants that drop cells (a narrower
-low or high end, a wrong root). The interval stage now pads its radius and cube bound by 1e-9 past float64 rounding,
-since a tangent row's discriminant can round below zero and drop a cell the exact test admits; `RowIntervalsNearTangent`
-builds such a row and fails with the padding removed. The timings above predate the padding, which widens each row by
+low or high end, a wrong root). The tile and interval stages now pad their radius and cube bounds by 1e-9 past float64 rounding,
+since a tangent row's discriminant, or a tile's center-and-half bound on the cube face, can round past the bound and drop a
+cell the exact test admits; `RowIntervalsNearTangent` and `RowIntervalsBounds` build such cases and fail with the padding
+removed. The timings above predate the padding, which widens each row by
 far less than its one-cell margin; they were not rerun.
 
 ## U4. Gather profile

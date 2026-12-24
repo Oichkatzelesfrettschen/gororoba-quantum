@@ -215,12 +215,14 @@ extern "C" __global__ void interp_project_f(const float* __restrict__ body, int 
     }
     float x, y;
     to_pixel_f(p[0], p[1], p[2], &x, &y);
+    // The float32 spacing at |x| is at most |x| 2^-23, which stays under a quarter of the guard below guard 2^21 px.
+    const bool coarse = !(fabsf(x) < guard * 2097152.0f) || !(fabsf(y) < guard * 2097152.0f);
     if (worst) {
         float dx = x - ref[2 * b], dy = y - ref[2 * b + 1];
         float r = sqrtf(dx * dx + dy * dy);
-        // A non-finite float32 distance (a vanishing depth, a SIP or square overflow), or a coordinate from 2^22 px,
-        // where the float32 spacing reaches half a pixel, says nothing about the float64 one, so the member reruns.
-        if (!isfinite(r) || !(fabsf(x) < 4194304.0f) || !(fabsf(y) < 4194304.0f)) {
+        // A non-finite float32 distance (a vanishing depth, a SIP or square overflow), or a coordinate past the
+        // guard's spacing bound, says nothing about the float64 one, so the member reruns in float64.
+        if (!isfinite(r) || coarse) {
             atomicOr(flag + m, 1);
             r = 3.0e38f;
         }
@@ -228,8 +230,7 @@ extern "C" __global__ void interp_project_f(const float* __restrict__ body, int 
     } else {
         xy[2 * k] = x;
         xy[2 * k + 1] = y;
-        // From 2^22 px a float32 spacing reaches half a pixel, so no rounding guard holds there.
-        if (!(fabsf(x) < 4194304.0f) || !(fabsf(y) < 4194304.0f) || near_half(x, guard) || near_half(y, guard))
+        if (coarse || near_half(x, guard) || near_half(y, guard))
             atomicOr(flag + m, 1);
     }
 }

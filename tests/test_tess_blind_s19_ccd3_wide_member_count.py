@@ -117,6 +117,36 @@ class GeometryAdmission(unittest.TestCase):
         np.testing.assert_array_equal(wg.cpu().numpy() <= threshold, w64 <= threshold)
         np.testing.assert_array_equal(torch.round(xyg).cpu().numpy(), torch.round(xy64).cpu().numpy())
 
+    def test_an_overflowing_distance_reruns_in_float64(self):
+        # A reference coordinate of 1e20 px overflows dx * dx in float32 for every member.
+        import blind_s19_ccd3_wide_fused_unit as fu
+        import torch
+
+        spec = importlib.util.spec_from_file_location(
+            "scorer_tests", ROOT / "tests/test_tess_blind_s19_ccd3_cross_score.py"
+        )
+        if spec is None or spec.loader is None:
+            self.fail("the scorer tests cannot be loaded")
+        scorer_tests = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scorer_tests)
+        w = scorer_tests.World()
+        cs = mc.cs
+        P = w.frame.params_from_unit(0, cs.halton(64, 4) * np.linspace(0.02, 1.0, 64)[:, None])
+        ref = np.array(w.sky19.track(w.frame, cs.reference_params(w.frame), "cuda")[0], np.float64)
+        ref[0, 0] = 1e20
+        w.sky19.torch_track(w.frame, P[:1], "cuda")
+        Pt = torch.as_tensor(P, device="cuda")
+        ref_t = torch.as_tensor(ref, device="cuda")
+        with tempfile.TemporaryDirectory() as lib:
+            source = ROOT / "docs/evidence/tess-tglc-star-model/wide-fused-unit/geometry.cu"
+            build = ["nvcc", "-O3", "-arch=native", "-shared", "-Xcompiler", "-fPIC", "-allow-unsupported-compiler"]
+            subprocess.run([*build, "-o", f"{lib}/libgeometry.so", str(source)], check=True)
+            gt = fu.GeometryTracker(fu.load_geometry(Path(lib)), w.sky19.tracker)
+            w64 = gt.run(w.frame, Pt, ref_t).cpu().numpy()
+            wg, flagged = gt.run_guarded(w.frame, Pt, ref_t, 0.01)
+        self.assertTrue(flagged.cpu().numpy().all())
+        np.testing.assert_array_equal(wg.cpu().numpy(), w64)
+
 
 def torch_ready() -> bool:
     return importlib.util.find_spec("torch") is not None
