@@ -15,7 +15,7 @@ The printed page number is the PDF page index plus 464: PDF page 2 is printed p.
 - Reading scope: all 10 PDF pages opened as images: the cover page and the whole article, pp. 466 to 474.
 - Status: published journal article, the sequel of [Mostow 1955](mostow-1955-covariant-fiberings-klein-spaces.md), which it cites as CFI.
 
-## What the paper drops (Sections 1, 6 and 7)
+## What the paper drops (Sections 1 to 3, 6 and 7)
 
 - [P] Page 466: a Klein space is a quotient `G/G'` of a Lie group by a closed subgroup. For connected `G` and connected closed `G'`, `G/G'` has a strong deformation retraction to `K/K'`, with `K` maximal compact in `G` and `K'` maximal compact in `G'`. An example of Samelson shows that `G/G'` need not be the direct product of `K/K'` and a Euclidean space.
 - [P] Page 466: the first paper proves that covariant fiberings exist when `G` and `G'` are connected and `G'` is self-adjoint modulo the radical of `G`. It was conjectured that the self-adjoint hypothesis can be dropped, and the proof of that conjecture is the purpose of this paper.

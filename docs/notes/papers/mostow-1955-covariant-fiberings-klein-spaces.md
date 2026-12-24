@@ -27,8 +27,8 @@ The printed page number is the PDF page index plus 246: PDF page 1 is printed p.
 
 ## The covariant fibering (Section 4)
 
-- [P] Definition (p. 263): a `G`-covariant fibering of `H = G/C` is a differentiable fibering into Euclidean fibers that some maximal compact subgroup `M` permutes transitively, such that the subgroup of `M` keeping a fiber invariant acts on it as a linear group.
-- [P] Theorem 4.1 (p. 263): `H` with connected isotropy subgroup `C` admits a `G`-covariant fibering when `C` is self-adjoint modulo the radical. The introduction (p. 248, OCR layer) says the self-adjoint hypothesis can in all probability be dropped.
+- [P] Definition (p. 263): let `G` be a connected Lie group that operates transitively on `H = G/C`. A `G`-covariant fibering of `H` is a differentiable fibering into Euclidean fibers that some maximal compact subgroup `M` permutes transitively, such that the subgroup of `M` keeping a fiber invariant acts on it as a linear group.
+- [P] Theorem 4.1 (p. 263): for a connected Lie group `G` that operates transitively on `H` with connected isotropy subgroup `C`, `H` admits a `G`-covariant fibering when `C` is self-adjoint modulo the radical. The introduction (p. 248, OCR layer) says the self-adjoint hypothesis can in all probability be dropped.
 - [I] The sequel drops it: Theorem A of [Mostow 1962](mostow-1962-covariant-fiberings-klein-spaces-ii.md) (p. 473) and its closing theorem (p. 474) hold for a Lie group and a closed subgroup with finitely many components each, without the self-adjoint hypothesis and without connectedness.
 - [I] Theorem 3.1 gives a retraction and Theorem 4.1 a fibering. A record that needs the homotopy type alone needs Theorem 3.1, without the self-adjoint hypothesis.
 
