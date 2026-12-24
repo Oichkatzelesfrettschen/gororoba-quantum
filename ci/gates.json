@@ -4185,7 +4185,12 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover4_depth_case.py check results/iqm/cases/grover4-depth-garnet",
       "name": "core-iqm-grover4-depth-garnet-case",
-      "seconds": 25.0
+      "seconds": 25.0,
+      "replays": [
+        "results/iqm/cases/grover4-depth-garnet/cases.json",
+        "results/iqm/cases/grover4-depth-garnet/circuits",
+        "results/iqm/cases/grover4-depth-garnet/prediction.json"
+      ]
     },
     {
       "suite": "core",
@@ -4197,6 +4202,18 @@
         "results/iqm/cases/a5-complex-kernel-garnet/cases.json",
         "results/iqm/cases/a5-complex-kernel-garnet/circuits",
         "results/iqm/cases/a5-complex-kernel-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_complex_kernel_star.py check results/iqm/cases/a5-complex-kernel-garnet-star",
+      "name": "core-iqm-a5-complex-kernel-star-case",
+      "seconds": 95.0,
+      "replays": [
+        "results/iqm/cases/a5-complex-kernel-garnet-star/cases.json",
+        "results/iqm/cases/a5-complex-kernel-garnet-star/circuits",
+        "results/iqm/cases/a5-complex-kernel-garnet-star/prediction.json"
       ]
     },
     {
