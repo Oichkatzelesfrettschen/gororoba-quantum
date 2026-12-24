@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Measured peak rate of each ALU class of the local GPU: SIMT chains (alu_rates.cu) and tensor-core matrix products.
+
+The SIMT part builds wide-fused-unit/alu_rates.cu with nvcc and runs it; each class (FP32, FP64, FP16x2 and BF16x2 FMA,
+INT32 multiply-add, the SFU sine) runs CHAINS register chains a thread, calibrated to about --target seconds a run,
+median of --runs. The tensor part times torch matrix products (FP16, BF16, TF32, FP32 without TF32, FP64, INT8 by
+torch._int_mm and FP8 e4m3 by torch._scaled_mm where the device has them), median of --runs after a warm-up. The SM
+clock, its maximum, power and temperature are read by nvidia-smi before and after, since a laptop GPU's clock moves
+with heat. The whole suite takes about a minute.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE / "wide-fused-unit" / "alu_rates.cu"
+
+
+def smi() -> dict[str, str]:
+    fields = "clocks.sm,clocks.max.sm,clocks.mem,power.draw,temperature.gpu"
+    out = subprocess.run(
+        ["nvidia-smi", f"--query-gpu={fields}", "--format=csv,noheader,nounits", "-i", "0"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    return dict(zip(fields.split(","), (v.strip() for v in out.split(",")), strict=True))
+
+
+def simt(nvcc: str, target: float, runs: int) -> list[dict]:
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = Path(tmp) / "alu_rates"
+        subprocess.run(
+            [nvcc, "-O3", "-arch=native", "-allow-unsupported-compiler", "-o", str(exe), str(SOURCE)], check=True
+        )
+        out = subprocess.run([str(exe), str(target), str(runs)], capture_output=True, text=True, check=True).stdout
+    return [json.loads(line) for line in out.splitlines() if line.strip()]
+
+
+def tensor(runs: int) -> list[dict]:
+    import torch
+
+    dev = torch.device("cuda")
+    rows = []
+
+    def timed(name, unit, ops, fn):
+        try:
+            fn()
+        except (RuntimeError, TypeError, AttributeError) as err:
+            rows.append({"op": name, "unavailable": str(err).splitlines()[0][:200]})
+            return
+        torch.cuda.synchronize()
+        s = []
+        for _ in range(runs):
+            e0, e1 = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+            e0.record()
+            fn()
+            e1.record()
+            torch.cuda.synchronize()
+            s.append(e0.elapsed_time(e1) * 1e-3)
+        s.sort()
+        med = statistics.median(s)
+        rows.append(
+            {"op": name, "unit": unit, "per_s_median": ops / med, "per_s_min": ops / s[-1], "per_s_max": ops / s[0]}
+            | {"seconds_median": med, "runs": runs}
+        )
+
+    def mm(dtype, n, reps, tf32=False):
+        a, b = torch.randn(n, n, device=dev).to(dtype), torch.randn(n, n, device=dev).to(dtype)
+
+        def fn():
+            torch.backends.cuda.matmul.allow_tf32 = tf32
+            for _ in range(reps):
+                torch.mm(a, b)
+
+        return fn, 2.0 * n**3 * reps
+
+    for name, dtype, n, reps, tf32 in (
+        ("tensor_fp16", torch.float16, 8192, 20, False),
+        ("tensor_bf16", torch.bfloat16, 8192, 20, False),
+        ("tensor_tf32", torch.float32, 8192, 10, True),
+        ("matmul_fp32", torch.float32, 8192, 4, False),
+        ("matmul_fp64", torch.float64, 4096, 1, False),
+    ):
+        fn, ops = mm(dtype, n, reps, tf32)
+        timed(name, "flop", ops, fn)
+    torch.backends.cuda.matmul.allow_tf32 = False
+
+    n = 8192
+    ai = torch.randint(-64, 64, (n, n), device=dev, dtype=torch.int8)
+    bi = torch.randint(-64, 64, (n, n), device=dev, dtype=torch.int8)
+    timed("tensor_int8", "op", 2.0 * n**3 * 20, lambda: [torch._int_mm(ai, bi) for _ in range(20)])
+    if hasattr(torch, "float8_e4m3fn"):
+        a8 = torch.randn(n, n, device=dev).to(torch.float8_e4m3fn)
+        b8 = torch.randn(n, n, device=dev).to(torch.float8_e4m3fn).t()
+        one = torch.ones((), device=dev)
+        timed(
+            "tensor_fp8_e4m3",
+            "flop",
+            2.0 * n**3 * 20,
+            lambda: [torch._scaled_mm(a8, b8, scale_a=one, scale_b=one, out_dtype=torch.bfloat16) for _ in range(20)],
+        )
+    return rows
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--target", type=float, default=0.25, help="seconds of one timed SIMT run")
+    ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--nvcc", default=shutil.which("nvcc") or "/opt/cuda/bin/nvcc")
+    a = ap.parse_args(argv)
+    if a.out.exists():
+        ap.error(f"{a.out} exists")
+    import torch
+
+    started = time.time()
+    before = smi()
+    rows = simt(a.nvcc, a.target, a.runs)
+    rows += tensor(a.runs)
+    after = smi()
+    record = {
+        "device": torch.cuda.get_device_name(),
+        "torch": torch.__version__,
+        "cuda": torch.version.cuda,
+        "source": "wide-fused-unit/alu_rates.cu",
+        "nvidia_smi_before": before,
+        "nvidia_smi_after": after,
+        "rates": rows,
+        "seconds": round(time.time() - started, 1),
+    }
+    a.out.write_text(json.dumps(record, indent=1) + "\n")
+    print(json.dumps(record, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
