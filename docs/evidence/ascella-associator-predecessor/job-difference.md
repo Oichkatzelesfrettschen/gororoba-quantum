@@ -3,12 +3,12 @@
 Jobs 00 and 01 of 2026-10-29 ran the same 32 settings on one circuit template and were served byte-identical circuits,
 yet their counts are not samples of one distribution ([acquisition decomposition](../acquisition-decomposition/README.md),
 chi-square 577.8 on 155 degrees of freedom). The largest part of the difference is an intermittent detector background on modes 8
-to 10: it was on for part of the first job and for all of the repeat.
+to 10: it comes and goes in the first job and is present, at a changing level, in every iteration of the repeat.
 
 | Part of the difference | chi-square / df | Reading | Class |
 | --- | --- | --- | --- |
-| Clicks on the unrouted modes 4 to 11, all 32 settings | 336.7 / 32 | dark counts that switch on and off in job 00 and stay on in job 01 | measured, with a one-circuit control |
-| Routed modes, target settings | 173.7 / 80 | 42.9 of it is a two-photon visibility lower by 0.0083 +- 0.0025; the rest, 1.66 per degree of freedom, is no larger than the scatter inside a job | fit after the counts were read |
+| Clicks on the unrouted modes 4 to 11, all 32 settings | 336.7 / 32 | dark counts that switch on and off in job 00 and are present throughout job 01, with a step | measured, with a one-circuit control |
+| Routed modes, target settings | 173.7 / 80 | one two-photon visibility lower by 0.0083 +- 0.0025 accounts for the difference of the pooled settings; the rest is scatter between runs, present inside each job | fit after the counts were read |
 | Routed modes, predecessor settings | 30.1 / 35 | agree | control |
 
 The three rows pool sparse outcomes separately, so they do not add to the 577.8 of the other record. All numbers are in
@@ -27,19 +27,24 @@ A dispersion of 1 is counting noise. On modes 4 to 7 the same iterations give 2.
 37, so the change belongs to the time and not to the setting. Over the whole of job 00 the clicks are high in iterations 7 to 11,
 17 and 22 to 27 and near zero between.
 
-**The pattern by predecessor is a product of the schedule.** The clicks after cold and wrapped predecessors rise from job 00 to
-job 01 and those after hot ones do not. All four wrapped pairs of job 00 (iterations 4, 5, 12, 13, 20, 21, 28, 29) fell into quiet
-stretches, and three of the four hot targets into active ones. In job 01, where the source stays on, the three classes agree. No
-effect of the predecessor is needed.
+**The repeat is not steady either.** In job 01 the target iterations carry 29.1 clicks per 10,000 samples before iteration 10 and
+48.7 from there on, and predecessor iteration 8 falls to 13 clicks where the other fifteen hold 28 to 59.
 
-**Targets against predecessors.** In job 01 the target iterations carry 1.98 times the click fraction of the predecessor iterations. A
-kept sample needs two detectors; when two photons leave by one mode only one fires, which lowers the signal and not the dark
-counts. The fitted visibility puts the ratio at 1.87.
+**The schedule accounts for the pattern by predecessor.** The clicks after cold and wrapped predecessors rise from job 00 to
+job 01 and those after hot ones do not. All four wrapped pairs of job 00 (iterations 4, 5, 12, 13, 20, 21, 28, 29) fell into quiet
+stretches, and three of the four hot targets into active ones. In job 01, where every iteration has the background, the pooled fractions of the three classes
+agree. An effect of the predecessor is not needed; a small one is not excluded.
+
+**Targets against predecessors.** A kept sample needs two detectors; when two photons leave by one mode only one fires, which
+lowers the signal and not the dark counts. That alone puts the click fraction of the targets at 1.87 times that of the
+predecessors. Job 01 gives 1.58 before iteration 10 and 2.12 after it. Bunching has the right size and does not explain the change.
 
 **The reported rates.** The rates the provider reported at plan time are 1.5 to 2.4 times higher for job 01. With a
 leakage A_j common to both jobs, the fraction A_j + 2 w d_ij / T_i fits the eight job totals with one window w = 2.43 ns (deviance 4.8 on
 7 degrees of freedom, 188.7 on 8 for w = 0). The rates give the relative weight of modes 8, 9 and 10. They are one
 reading before the job and say nothing of the state during it, so w is no constant of the device.
+
+The order of the iterations is the order in which the provider returns them. The retained results hold no time for each iteration.
 
 ### Tests on other jobs
 
@@ -49,45 +54,63 @@ Predictions were committed before the counts they concern were read, except that
 | Prediction | Outcome |
 | --- | --- |
 | B1: dispersion at least 2 in four other October jobs | holds: 257, 550, 8.1 and 10.3 |
-| B2: below 1.5 in four November jobs, after the reported rates fell | fails: 0.8 and 1.1 in the one-photon jobs, 6.7 and 6.9 in the two CZ jobs |
+| B2: below 1.5 in four November jobs, after the reported rates fell | fails: 0.8 and 1.1 in the one-photon jobs, 6.7 and 6.9 in the two CZ jobs, all of it on mode 8 |
 | B3: the swings outlast one iteration in the October jobs | fails: lag-1 correlation -0.20 to -0.31 |
 | D2: the dark-rate term is needed in the one-photon jobs | holds |
 | D5: modes 8, 9 and 10 give one window | holds, within 4.4 % |
-| D1, D3, D4: the window of the predecessor jobs carries over | fail: 66 to 70 ns for one photon; two modes above the limit by 0.09 and 0.02 ns for two |
+| D1, D3: the window of the predecessor jobs carries over to one photon | fail: 66 to 70 ns |
+| D4: it carries over to two photons, 0.6 to 3.6 ns on each mode | fails as worded, by 0.09 and 0.02 ns on two modes; holds, at 3.32, 3.58 and 3.58 ns, on samples of exactly two clicks, the filter of the fit that set the limit |
 
 The intermittence is therefore general in October and its time scale is not: stretches of several iterations in job 00, changes from
 one iteration to the next in the others. The two signed-coherence jobs 02 and 03 repeat the control at a larger
 scale. They ran the same 64 settings in different orders, their click fractions span factors of 219 and 146 over the iterations, and
 the rank correlation between the two jobs, setting by setting, is -0.24 (read after the counts). The setting does not set the swing.
 
-## The routed modes: visibility, and scatter that both jobs share
+In the November CZ jobs mode 8 alone is dispersed (10.5 and 9.0, against 1.0 to 2.3 on modes 9 and 10). In the October CZ jobs all
+three are (2.4 to 5.7). The November excess is a different pattern.
 
-| Same block and route | chi-square / df |
+## The routed modes: one visibility shift, and scatter between runs
+
+Each target setting runs four times in each job. Adding the four runs averages the scatter between runs and keeps any difference
+that belongs to the job:
+
+| Pooled target settings, job against job | likelihood ratio / df |
 | --- | --- |
-| job against job, visibility shift removed | 130.9 / 79 |
-| inside a job, any predecessor | 209.0 / 120 |
-| inside a job, both runs after a cold predecessor | 75.5 / 40 |
+| one distribution for both jobs | 62.1 / 20 |
+| one visibility shift common to the four settings, -0.0083 | 19.3 / 19 |
 
-Two runs of one target setting inside a job, with the same predecessor, differ by more than counting noise, 1.9 per degree of freedom.
-The jobs differ from each other by no more than that, 1.7. Counting noise alone is the wrong null hypothesis for the target settings.
-The runs of the predecessor circuits, 54.2 on 65, show no excess.
+After one number for the whole job the two jobs agree to counting noise. V is the visibility of the law V |direct + exchange|^2 + (1 - V)(|direct|^2 +
+|exchange|^2), and the distribution of each setting in job 00 is left free. With the ideal law in its place V is 0.8636 in job 00 and
+0.8553 in job 01, a shift of -0.0083 +- 0.0025 with the error widened by the scatter over the 16 target iterations.
 
-What does separate the jobs is the two-photon visibility V of the law V |direct + exchange|^2 + (1 - V)(|direct|^2 +
-|exchange|^2): 0.8636 in job 00 and 0.8553 in job 01. The shift, -0.0083 +- 0.0025 with the error widened by the scatter over
-the 16 target iterations, lowers the contrast of every target type. The provider read the Hong-Ou-Mandel visibility at 87.42 and
-87.44 % at the two plan times and at 86.54 % at the next plan, 11 minutes after the repeat.
+The provider read the Hong-Ou-Mandel visibility at 87.42 and 87.44 % at the two plan times and at 86.54 % at the next plan, 11 minutes after the
+repeat. That fits a photon source that drifts, and two readings of the counts do not fit a drift of one common V: fitted alone, the
+four settings of job 01 give V between 0.8521 and 0.8616 (chi-square 30.8 on 3), and those of job 00 between 0.8570 and 0.8660 (12.4 on
+3). The ideal law leaves something out that depends on the setting.
+
+Single runs scatter by more than counting noise:
+
+| Runs of one setting inside a job | job 00, 8,192 samples | job 01, 20,480 samples |
+| --- | --- | --- |
+| target, any predecessor | 120.5 / 60 | 88.4 / 60 |
+| target, both after a cold predecessor | 43.8 / 20 | 31.8 / 20 |
+| predecessor | 20.8 / 26 | 33.4 / 39 |
+
+A fixed fractional fluctuation would show more strongly in the larger samples of job 01. It shows less, so the scatter of job 00 is the larger
+one, and the two jobs share no common size of it. The predecessor circuits show none.
 
 ## What is settled and what is not
 
-- **Settled.** The clicks on modes 8 to 10 change with the circuit fixed. Their job difference is the share of the job for which the source
-  was on, and the pattern by predecessor follows from the schedule. The routed distributions of the predecessor settings agree.
-- **Hypothesis.** A drift of the photon source lowered the visibility between the jobs. The provider's later read points the same
-  way; no control isolates it.
-- **Open.** What drives the dark source of modes 8 to 10, whose reported rates fell between 2026-10-31 and 2026-11-06; whether the
-  clicks of the November CZ jobs have the same origin; what makes runs of one target setting scatter.
-- **Consequence.** Counting-noise errors are too small on the target settings, by about sqrt(1.7) = 1.3. The preregistered analysis
-  widens its errors by the scatter of its residuals whenever that exceeds counting noise (`fit_joint_model`), so its verdicts already
-  carry the factor its residuals show. A comparison of clicks on unrouted modes between settings of one job needs repeats of a fixed circuit spread over
+- **Settled.** The clicks on modes 8 to 10 change with the circuit fixed. Their job difference follows how much of each job had the background, and the
+  schedule accounts for the pattern by predecessor. The routed distributions of the predecessor settings agree between the jobs, and those of
+  the pooled target settings agree once one visibility shift is allowed.
+- **Hypothesis.** A drift of the photon source lowered the visibility. The provider's later read points the same
+  way; no control isolates it, and the ideal law does not fit the settings of one job with one V.
+- **Open.** What drives the dark source of modes 8 to 10, whose reported rates fell between 2026-10-31 and 2026-11-06; what disperses mode 8
+  in the November CZ jobs; what makes runs of one target setting scatter.
+- **Consequence.** Counting-noise errors are too small for single target runs, by a factor of about 1.2 in job 01 and 1.4 in job 00. The preregistered analysis
+  widens its errors only when its own residuals exceed counting noise (`fit_joint_model`), which they do in job 00 (2.9 per degree of freedom) and not in job 01
+  (0.85). A comparison of clicks on unrouted modes between settings of one job needs repeats of a fixed circuit spread over
   the job, as the cold predecessors are here.
 
 ## Replay

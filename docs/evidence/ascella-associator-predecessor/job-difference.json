@@ -26,6 +26,11 @@
     "10": 3.62476,
     "8": 3.4233,
     "9": 3.68719
+   },
+   "window_ns_by_mode_two_clicks_only": {
+    "10": 3.57734,
+    "8": 3.32014,
+    "9": 3.57578
    }
   }
  },
@@ -125,6 +130,11 @@
      2
     ],
     "dispersion": 14.667,
+    "dispersion_by_mode": {
+     "10": 8.18776,
+     "8": 4.5108,
+     "9": 4.36965
+    },
     "persistence": 0.497585
    },
    "cases/ascella_associator_predecessor/job-01": {
@@ -163,6 +173,11 @@
      97
     ],
     "dispersion": 11.8702,
+    "dispersion_by_mode": {
+     "10": 5.31512,
+     "8": 3.64759,
+     "9": 4.79146
+    },
     "persistence": -0.505156
    },
    "runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02": {
@@ -233,6 +248,11 @@
      131
     ],
     "dispersion": 256.62,
+    "dispersion_by_mode": {
+     "10": 117.718,
+     "8": 64.1329,
+     "9": 76.6053
+    },
     "persistence": -0.310567
    },
    "runs/2026-10-26T035018Z-qpu_ascella-ascella_signed_coherence-job-03": {
@@ -303,6 +323,11 @@
      1041
     ],
     "dispersion": 550.13,
+    "dispersion_by_mode": {
+     "10": 247.423,
+     "8": 139.866,
+     "9": 166.433
+    },
     "persistence": -0.279752
    },
    "runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00": {
@@ -381,6 +406,11 @@
      10
     ],
     "dispersion": 8.11154,
+    "dispersion_by_mode": {
+     "10": 4.67002,
+     "8": 2.40713,
+     "9": 3.57624
+    },
     "persistence": -0.195724
    },
    "runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01": {
@@ -459,6 +489,11 @@
      0
     ],
     "dispersion": 10.3492,
+    "dispersion_by_mode": {
+     "10": 5.70579,
+     "8": 3.02259,
+     "9": 3.73989
+    },
     "persistence": -0.284456
    },
    "runs/2026-11-06T183602Z-qpu_ascella-ascella_signed_coherence-job-08": {
@@ -529,6 +564,11 @@
      26
     ],
     "dispersion": 0.764088,
+    "dispersion_by_mode": {
+     "10": 0.830604,
+     "8": 0.897423,
+     "9": 0.782306
+    },
     "persistence": 0.111971
    },
    "runs/2026-11-07T042228Z-qpu_ascella-ascella_signed_coherence-job-09": {
@@ -599,6 +639,11 @@
      23
     ],
     "dispersion": 1.11546,
+    "dispersion_by_mode": {
+     "10": 0.928571,
+     "8": 1.15319,
+     "9": 1.14073
+    },
     "persistence": 0.0643402
    },
    "runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00": {
@@ -677,6 +722,11 @@
      1
     ],
     "dispersion": 6.74971,
+    "dispersion_by_mode": {
+     "10": 1.10015,
+     "8": 10.5445,
+     "9": 1.01391
+    },
     "persistence": 0.0119263
    },
    "runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01": {
@@ -755,6 +805,11 @@
      1
     ],
     "dispersion": 6.8809,
+    "dispersion_by_mode": {
+     "10": 2.34575,
+     "8": 9.03741,
+     "9": 1.58143
+    },
     "persistence": -0.0808997
    }
   },
@@ -841,8 +896,17 @@
    "spearman": -0.235605
   },
   "target_over_predecessor_in_the_repeat": {
-   "expected": 1.86504,
-   "measured": 1.98155
+   "after": {
+    "predecessor": 0.00229492,
+    "ratio": 2.12258,
+    "target": 0.00487115
+   },
+   "before": {
+    "predecessor": 0.00183594,
+    "ratio": 1.58314,
+    "target": 0.00290654
+   },
+   "expected_ratio": 1.86504
   }
  },
  "jobs": {
@@ -1109,6 +1173,17 @@
    }
   }
  },
+ "target_settings_pooled": {
+  "one_distribution": {
+   "freedom": 20,
+   "likelihood_ratio": 62.1362
+  },
+  "with_a_common_shift": {
+   "freedom": 19,
+   "likelihood_ratio": 19.3297,
+   "shift": -0.00831506
+  }
+ },
  "verdicts": {
   "B1": true,
   "B2": false,
@@ -1120,6 +1195,52 @@
   "D5": true
  },
  "visibility": {
+  "by_setting": {
+   "cases/ascella_associator_predecessor/job-00": {
+    "chi2": 12.4384,
+    "freedom": 3,
+    "settings": {
+     "associator LaLb": {
+      "error": 0.00208721,
+      "visibility": 0.866018
+     },
+     "associator Lab": {
+      "error": 0.00215993,
+      "visibility": 0.857044
+     },
+     "control LaLb": {
+      "error": 0.0020915,
+      "visibility": 0.865495
+     },
+     "control Lab": {
+      "error": 0.0020909,
+      "visibility": 0.865764
+     }
+    }
+   },
+   "cases/ascella_associator_predecessor/job-01": {
+    "chi2": 30.8406,
+    "freedom": 3,
+    "settings": {
+     "associator LaLb": {
+      "error": 0.001403,
+      "visibility": 0.852125
+     },
+     "associator Lab": {
+      "error": 0.0013931,
+      "visibility": 0.852581
+     },
+     "control LaLb": {
+      "error": 0.00138018,
+      "visibility": 0.854729
+     },
+     "control Lab": {
+      "error": 0.0013476,
+      "visibility": 0.861585
+     }
+    }
+   }
+  },
   "jobs": [
    {
     "freedom": 15,

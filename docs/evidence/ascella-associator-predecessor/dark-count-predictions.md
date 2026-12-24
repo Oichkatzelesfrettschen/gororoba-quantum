@@ -73,9 +73,14 @@ the difference of 2 d / T.
 The two statements were committed at 2026-12-24 04:53:44 UTC (commit 4a61dbdd1), before the script that reads these counts ran.
 The values are 3.42, 3.69 and 3.62 ns on modes 8, 9 and 10.
 
-- D4 fails: modes 9 and 10 lie above the upper limit of 3.6 ns, by 0.09 and 0.02 ns.
+- D4 fails as worded: modes 9 and 10 lie above the upper limit of 3.6 ns, by 0.09 and 0.02 ns. The statement names the pooled click
+  fractions of events of at least two clicks. The limit itself came from a fit to samples of exactly two clicks; on that filter the
+  values are 3.32, 3.58 and 3.58 ns, inside the limit. The margin is smaller than the effect of a choice the prediction did not state.
 - D5 holds: the three values lie within 4.4 % of their mean.
 
 [job-difference.json](job-difference.json) recomputes D1 to D5 from the retained counts. It counts a click on a mode once per
-sample, where the first fit weighted by photon number and kept two-photon states alone, so its window for the predecessor jobs
-is 2.43 ns with a deviance of 4.8, and 188.7 without dark counts. Its search for D1 runs to 200 ns in place of 20 and stops at 66.0 ns.
+sample and keeps every sample, where the first fit kept those of exactly two clicks (a detector reports at most one click, so a weight by photon
+number changes nothing), so its window for the predecessor jobs is 2.43 ns with a deviance of 4.8, and 188.7 without dark counts. Its search for D1 runs to 200 ns in place of 20 and stops at 66.0 ns.
+
+A correction to the fixed transmittance: of the seven reads listed, 5.17 % is from 2026-10-29 09:40 UTC, after the stated end, and a third read of 5.27 %, of
+2026-10-22 11:37 UTC, is missing. The mean by the stated rule is 5.23 % in place of 5.22 %; the prediction keeps its value.

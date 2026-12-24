@@ -40,3 +40,6 @@ The predictions were committed at 2026-12-24 17:40:33 UTC (d1f35686b) and the co
 - B3 fails: the persistence is between -0.31 and -0.20 in the October jobs, against 0.50 in predecessor job 00.
 
 The clicks are intermittent beyond job 00. Stretches of 10 to 20 seconds are a feature of job 00 alone.
+
+The eight counts quoted above for the cold predecessors, 2, 2, 22, 1, 8, 36, 38 and 1, add the clicks of the three modes. The statistic and
+[job-difference.json](job-difference.json) count samples with at least one such click: 35 and 37 for the sixth and seventh.

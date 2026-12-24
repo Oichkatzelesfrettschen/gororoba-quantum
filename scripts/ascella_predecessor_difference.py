@@ -18,6 +18,7 @@ enters, and nothing is submitted or fetched.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import itertools
 import json
@@ -51,6 +52,8 @@ TWO_PHOTON = (
 )
 FIXED_TRANSMITTANCE = 0.0522
 """The value dark-count-predictions.md fixes for signed-coherence jobs 02 and 03, which record none."""
+STEP = 10
+"""The iteration of the repeat from which its target settings click more on modes 8 to 10, read from the counts."""
 SENTINELS = tuple(range(4, 12))
 DARK_MODES = (8, 9, 10)
 PAIRS = tuple(itertools.combinations(range(4), 2))
@@ -90,6 +93,12 @@ class Job:
     def clicks(self, mode: int) -> int:
         """The samples with at least one click in the mode."""
         return sum(n for counts in self.iterations for state, n in counts.items() if state[mode])
+
+    def two_clicks_only(self) -> Job:
+        """The same job with the samples of exactly two clicks, the filter of the fit that preceded D1 to D5."""
+        other = copy.copy(self)
+        other.iterations = [{s: n for s, n in counts.items() if sum(s) == 2} for counts in self.iterations]
+        return other
 
     def exposure(self, mode: int, photons: int) -> float:
         """photons x d / T: the dark rate over the ratio of coincidences to single detections, to leading order in T."""
@@ -283,16 +292,21 @@ def cold_predecessors(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str,
     return record
 
 
-def role_ratio(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, float]:
-    """The click fraction on modes 8 to 10 in target over predecessor iterations, against one over the share of target
-    pairs that leave by two different modes, the rest being bunched pairs that fire one detector."""
+def role_ratio(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The click fractions on modes 8 to 10 of target and predecessor iterations before and from iteration STEP on, and
+    their ratios, against one over the share of target pairs that leave by two different modes, the rest being bunched
+    pairs that fire one detector. Bunching alone gives the expected value in both parts."""
     clicks, samples = series(job, DARK_MODES)
     target = np.array([s["role"] == "target" for s in settings])
-    fraction = [float(clicks[mask].sum() / samples[mask].sum()) for mask in (target, ~target)]
+    late = np.arange(len(settings)) >= STEP
+    parts: dict[str, Any] = {}
+    for name, part in (("before", ~late), ("after", late)):
+        high, low = (float(clicks[part & m].sum() / samples[part & m].sum()) for m in (target, ~target))
+        parts[name] = {"target": sig(high), "predecessor": sig(low), "ratio": sig(high / low)}
     table = laws(job, settings)
     v = visibility(table)[0]
     split_share = sum(float((v * pure + (1 - v) * mixed).sum()) for pure, mixed, _n in table) / len(table)
-    return {"measured": sig(fraction[0] / fraction[1]), "expected": sig(1 / split_share)}
+    return parts | {"expected_ratio": sig(1 / split_share)}
 
 
 def setting_correlation(jobs: Sequence[Job]) -> dict[str, float]:
@@ -351,6 +365,58 @@ def visibility(rows: Sequence[Law]) -> tuple[float, float]:
     return value, curvature**-0.5
 
 
+def setting_visibility(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The visibility of each target setting, its four runs together, and the homogeneity chi-square of the values."""
+    table = laws(job, settings)
+    names = [f"{s['block']} {s['route']}" for s in settings if s["role"] == "target"]
+    fits = {}
+    for name in sorted(set(names)):
+        fits[name] = visibility([row for row, other in zip(table, names, strict=True) if other == name])
+    weights = [error**-2 for _v, error in fits.values()]
+    mean = sum(w * v for w, (v, _e) in zip(weights, fits.values(), strict=True)) / sum(weights)
+    chi2 = sum(w * (v - mean) ** 2 for w, (v, _e) in zip(weights, fits.values(), strict=True))
+    values = {name: {"visibility": sig(v), "error": sig(e)} for name, (v, e) in fits.items()}
+    return {"settings": values, "chi2": sig(chi2), "freedom": len(fits) - 1}
+
+
+def pooled_settings(jobs: Sequence[Job], settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The routed distribution of each target setting, its four runs added in each job, job against job: the likelihood
+    ratio against one distribution for both jobs, and against distributions that differ by one visibility shift common
+    to the four settings. The distribution of the first job is free in both."""
+    names = [f"{s['block']} {s['route']}" for s in settings if s["role"] == "target"]
+    tables = [laws(job, settings) for job in jobs]
+    middle = visibility([row for table in tables for row in table])[0]
+    rows = []
+    for name in sorted(set(names)):
+        chosen = [i for i, n in enumerate(names) if n == name]
+        pure, mixed, _counts = tables[0][chosen[0]]
+        high, low = (v * pure + (1 - v) * mixed for v in (middle + 1e-4, middle - 1e-4))
+        slope = (high / high.sum() - low / low.sum()) / 2e-4
+        first, second = (sum((table[i][2] for i in chosen), np.zeros(len(PAIRS))) for table in tables)
+        require(bool((first + second > 0).all()), "every routed pair has counts")
+        rows.append((slope, first, second))
+
+    def ratio(shift: float) -> float:
+        total = 0.0
+        for slope, first, second in rows:
+            law = (first + second) / (first + second).sum()
+            for _ in range(400):
+                law = first + second * law / np.clip(law + shift * slope, 1e-12, None)
+                law = law / law.sum()
+            other = np.clip(law + shift * slope, 1e-12, None)
+            for counts, model in ((first, law), (second, other / other.sum())):
+                seen = counts > 0
+                total += 2 * float((counts[seen] * np.log(counts[seen] / counts.sum() / model[seen])).sum())
+        return total
+
+    best = golden(ratio, -0.05, 0.05)
+    freedom = len(rows) * (len(PAIRS) - 1)
+    return {
+        "one_distribution": {"likelihood_ratio": sig(ratio(0.0)), "freedom": freedom},
+        "with_a_common_shift": {"likelihood_ratio": sig(ratio(best)), "freedom": freedom - 1, "shift": sig(best)},
+    }
+
+
 def visibility_record(jobs: Sequence[Job], settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """The visibility of each job, its scatter over the 16 target iterations, and the shift between the jobs."""
     tables = [laws(job, settings) for job in jobs]
@@ -385,6 +451,7 @@ def build_result() -> dict[str, Any]:
     roles = [s["role"] for s in manifest[0]]
     one, two = [Job(path) for path in ONE_PHOTON], [Job(path) for path in TWO_PHOTON]
     jobs = (first, repeat, *one, *two)
+    filtered = [job.two_clicks_only() for job in two]
     return {
         "dark_count_model": {
             "predecessor_jobs_fitted": window_fit((first, repeat), 2),
@@ -392,7 +459,10 @@ def build_result() -> dict[str, Any]:
                 "fit": window_fit(one, 1),
                 "window_ns_by_mode": window_by_mode(one[:2], one[2:], 1),
             },
-            "two_photon_held_out": {"window_ns_by_mode": window_by_mode(two[:2], two[2:], 2)},
+            "two_photon_held_out": {
+                "window_ns_by_mode": window_by_mode(two[:2], two[2:], 2),
+                "window_ns_by_mode_two_clicks_only": window_by_mode(filtered[:2], filtered[2:], 2),
+            },
         },
         "difference": split((first, repeat), roles),
         "inputs": {
@@ -412,6 +482,7 @@ def build_result() -> dict[str, Any]:
             "clicks_modes_8_to_10": {
                 job.path: {"by_iteration": [int(c) for c in series(job, DARK_MODES)[0]]}
                 | intermittence(*series(job, DARK_MODES))
+                | {"dispersion_by_mode": {str(m): intermittence(*series(job, (m,)))["dispersion"] for m in DARK_MODES}}
                 for job in jobs
             },
             "cold_predecessors": {job.path: cold_predecessors(job, manifest[0]) for job in (first, repeat)},
@@ -419,7 +490,9 @@ def build_result() -> dict[str, Any]:
             "target_over_predecessor_in_the_repeat": role_ratio(repeat, manifest[0]),
         },
         "repeats_inside_a_job": {job.path: repeats(job, kinds[0]) for job in (first, repeat)},
-        "visibility": visibility_record((first, repeat), manifest[0]),
+        "target_settings_pooled": pooled_settings((first, repeat), manifest[0]),
+        "visibility": visibility_record((first, repeat), manifest[0])
+        | {"by_setting": {job.path: setting_visibility(job, manifest[0]) for job in (first, repeat)}},
     }
 
 
@@ -470,8 +543,21 @@ def validate(result: dict[str, Any]) -> None:
     unsteady, steady = (cold[name]["dispersion"] for name in ("modes 8 to 10", "modes 4 to 7"))
     require(unsteady > 10 and steady < 3, "one circuit, two states of modes 8 to 10")
     require(abs(bursts["same_settings_two_jobs"]["spearman"]) < 0.4, "the swings do not follow the setting")
-    ratio = bursts["target_over_predecessor_in_the_repeat"]
-    require(abs(ratio["measured"] / ratio["expected"] - 1) < 0.1, "bunched pairs explain the ratio of the roles")
+    parts = bursts["target_over_predecessor_in_the_repeat"]
+    require(parts["after"]["target"] > 1.5 * parts["before"]["target"], "the repeat has a step in its target settings")
+    require(
+        parts["before"]["ratio"] < parts["expected_ratio"] < parts["after"]["ratio"], "bunching alone gives no step"
+    )
+    pooled = result["target_settings_pooled"]
+    one_law, shifted = pooled["one_distribution"], pooled["with_a_common_shift"]
+    require(one_law["likelihood_ratio"] > 3 * one_law["freedom"], "the target settings differ between the jobs")
+    require(shifted["likelihood_ratio"] < 1.5 * shifted["freedom"], "one visibility shift accounts for the difference")
+    for path in TWO_PHOTON[2:]:
+        by_mode = bursts["clicks_modes_8_to_10"][path]["dispersion_by_mode"]
+        require(
+            by_mode["8"] > 5 and by_mode["9"] < 3 and by_mode["10"] < 3,
+            "in the November CZ jobs mode 8 alone is dispersed",
+        )
     require(shift["shift"] < 0 and abs(shift["shift"]) > 2 * shift["shift_error_with_scatter"], "the visibility falls")
 
 
