@@ -269,6 +269,7 @@ def plan_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, record: dict[s
     monkeypatch.setattr(qd_platform, "explorer_row", lambda platform: row)
     monkeypatch.setattr(qd_platform, "get", lambda route, auth=True: record)
     monkeypatch.setattr(qd_platform, "availability", lambda: counters)
+    monkeypatch.setattr(qd_platform, "month_now", lambda: {"left": 600, "basis": "stub"})
     monkeypatch.setattr(qd_platform, "payload", lambda *a, **k: built)
     return case
 
@@ -452,6 +453,24 @@ def test_a_recollection_that_matches_writes_a_recheck_and_leaves_the_verdict(
         json.loads(recheck.read_text(encoding="utf-8"))["couplers_checked"] == "live-match",
         "the recheck records live-match",
     )
+
+
+@pytest.mark.parametrize("stamped", [True, False], ids=["with usage_after_utc", "collected before it existed"])
+def test_a_later_recollection_ignores_the_time_of_the_usage_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stamped: bool
+) -> None:
+    case = collect_fixture(tmp_path, monkeypatch, live(RETAINED))
+    qd_platform.collect(case, 0.0, 5.0)
+    path = case / "results.json"
+    first = json.loads(path.read_text(encoding="utf-8"))
+    require("usage_after_utc" in first, "the collection names the time of its usage report")
+    if not stamped:
+        del first["usage_after_utc"]
+        path.write_text(json.dumps(first), encoding="utf-8")
+    before = path.read_bytes()
+    monkeypatch.setattr(qd_platform, "now", lambda: "2099-01-01T00:00:00+00:00")
+    qd_platform.collect(case, 0.0, 5.0)
+    require(path.read_bytes() == before, "results.json keeps its bytes")
 
 
 def test_the_recheck_schema_names_match_between_the_writer_and_the_reader() -> None:
