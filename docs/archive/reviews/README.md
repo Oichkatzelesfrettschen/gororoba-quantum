@@ -489,6 +489,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [lean-citations-sign-laws/record.md](lean-citations-sign-laws/record.md) | agy Neon low, opencode Savant and the Advisor on the citations of eight Lean files of the sign laws and of wheel elimination (PR 1380) |
 | [cd-signature-classes/record.md](cd-signature-classes/record.md) | agy Neon low, opencode Savant and the Advisor on the two signature classes of A_4 over F_3 (PR 1378) |
 | [A_5 ledger field labels](a5-ledger-any-labels/record.md) | Verdict on every findings row that read `any`, with exact kernel dimensions over Q and four prime fields |
+| [quandela-registry-claims/record.md](quandela-registry-claims/record.md) | agy Neon low, opencode Savant, Nemotron and the Advisor on four registry claims and two retained Belenos jobs (PR 1402) |
 | [tess-annulus-residual/record.md](tess-annulus-residual/record.md) | agy Neon low and opencode Savant on the annulus residual test of the sector 59 offset bias and the census of unscored sectors (PR 1377) |
 | [cd-gram-chebyshev-moments/README.md](cd-gram-chebyshev-moments/README.md) | agy Neon low, agy Sonnet high and the Advisor on the Gram-moment record of sparse Cayley-Dickson operands (PR 1388) |
 | [cd-gram-moment-levels/README.md](cd-gram-moment-levels/README.md) | agy Neon low, opencode Savant, grok high on the resolved head and the Advisor on the Gram-moment levels record (PR 1394) |
