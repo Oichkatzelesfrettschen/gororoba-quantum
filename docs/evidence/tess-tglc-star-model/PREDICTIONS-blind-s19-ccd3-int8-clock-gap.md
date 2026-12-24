@@ -1,0 +1,35 @@
+# Predictions: the 8-bit tensor per-clock gap between two Ada GPUs
+
+Written 2026-12-24T23:55:05Z, before any run below. The streamed 8-bit tensor row of `blind_s19_ccd3_gpu_alu_rates.py` reads
+467.99 operations per SM per clock on the RTX 4090 Laptop GPU (76 SMs, median sampled SM clock 1,545 MHz over 238
+samples, `blind-s19-ccd3-wide-u5-rtx4090-streamed.json`) and 373.49 on the RTX 4070 Ti (60 SMs, 2,640 MHz over 223
+samples, `blind-s19-ccd3-wide-u5-rtx4070ti-streamed.json`), a ratio of 1.253. Both cards are compute capability 8.9.
+The 8-bit floating-point row of the same records agrees (980.2 and 974.7, ratio 1.006) and serves as the control.
+
+## Hypotheses
+
+- H1, clock: the sampled SM clock of the 4090's 8-bit row differs from the clock the work ran at.
+- H2, library: the two hosts run different cuBLAS 8-bit kernels (torch 2.16.0+cu132 on the laptop, torch 2.16.0 on
+  CUDA 13.5 on the build host), and the kernels differ in work per cycle.
+- H3, hardware: one kernel, and a work-per-cycle difference between the two parts at a common clock.
+
+## Runs, on each card
+
+- U: `blind_s19_ccd3_gpu_alu_rates.py --int8-reps 120 --sample-ms 10`, clocks unlocked.
+- N: `blind_s19_ccd3_int8_kernel_probe.py` under `ncu --clock-control none --launch-skip` past the two warm
+  products, metrics `sm__cycles_elapsed.avg` and `gpu__time_duration.sum` and the kernel names of one product.
+- L: run U again with the SM clock locked at 1,500 MHz (`nvidia-smi -lgc 1500,1500`, reset with `-rgc` at once
+  after the run; the laptop on AC power).
+
+## Predictions and what rejects each
+
+- H1 predicts: in N the 4090's effective clock (cycles over duration) exceeds 1.2 x 1,545 = 1,854 MHz, and in L the
+  8-bit per-clock ratio of the two cards lies in [0.95, 1.05]. H1 is rejected when the L ratio lies outside that band
+  while both cards' L median sampled clocks lie within 30 MHz of 1,500, or when N's 4090 effective clock lies within
+  5 percent of U's sampled median.
+- H2 predicts: N names different kernels on the two cards, and the per-cycle rate from N (2 n^3 over SMs x cycles)
+  differs by more than 5 percent. H2 is rejected when N names the same kernels on both cards.
+- H3 predicts: N names the same kernels, and the L ratio lies outside [0.95, 1.05].
+- Control: the 8-bit floating-point ratio in L lies in [0.95, 1.05]; otherwise the lock run is void.
+- Prior, recorded before the runs: H2 most likely, then H3, then H1, since U's 4090 clock already rested on 238
+  samples at 50 ms and the 8-bit floating-point control agrees.
