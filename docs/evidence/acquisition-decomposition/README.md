@@ -76,9 +76,10 @@ Every estimator of `result.json` has its formula in its family section. The tabl
 - Prediction: `decisions.rule` of the run's `prediction.json`; the primary reading is the departure of mark 101 from
   the geometric law. The retained [analysis](../../../results/iqm/grover_plane_mirrored_101_analysis.json) reads "not
   evaluated: the reading depends on one mirror pair". The primary decision is inconclusive. Before the gates the
-  reading is "geometric". `prediction.json` holds the constants of the rule; the pair-influence gate stands in
-  `read_pairs` of `gororoba_quantum/grover_plane_decision.py`, whose last change (2026-11-23 08:58 UTC) precedes the
-  submission (16:26 UTC). The analysis has its own replay gate, `core-iqm-grover-plane-run-replay`.
+  reading is "geometric". `prediction.json` holds the constants of the rule. The rule that every leave-one-pair-out
+  refit reads the same category stands in the [written case](../../../results/iqm/proposals/grover-plane-mirrored/CASE.md) from 2026-11-23
+  01:37 UTC, which the case of this run adopts; the job was submitted at 16:26 UTC. Commit history dates the rule, and
+  the submission records no digest of it. The analysis has its own replay gate, `core-iqm-grover-plane-run-replay`.
 - The mock run is an acceptance and runtime control. It carries no hardware statement.
 - All eight strings of every circuit and copy, the `ro-*` and mirrored `ro-*-m` readout circuits included, are the
   `strings` table (order 000 to 111).
@@ -209,8 +210,9 @@ The job is canceled with zero samples, no start time and no usage credits, under
 
 ## Replicated q11 on Tuna-17
 
-- The 06:30 and 07:00 batches: all three jobs of each fail with "No space left on device". They return no shots.
-- The 08:50 batch: `witness-a` fails; `witness-b` and `readout-0` return 16,384 shots each.
+- The runs labeled 0630Z and 0700Z (jobs created at 06:29 and 06:54 UTC): all three jobs of each fail with "No space
+  left on device". They return no shots.
+- The run labeled 0850Z (jobs created at 08:49 UTC): `witness-a` fails at 08:49:14 with the same message; `witness-b` and `readout-0` return 16,384 shots each.
 - With `m4` and `m11` the read-1 frequencies of the two selectors, the partial term is
   `p_b1 - p_b2 = m11 - m4`, with variance `(m4(1-m4) + m11(1-m11) - 2 cov) / n`. It gives 0.0007 (se 0.0055).
 - The ideal values of `witness-b` are m4 = 0.5 and m11 = 1. The device reads m4 = 0.516 and m11 = 0.517. The region-2

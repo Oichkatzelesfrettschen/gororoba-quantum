@@ -19615,7 +19615,7 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "One job, one device, one calibration set. The case holds no mark 011 arm. The pooled fractions are descriptive; the decision is the retained analysis, geometric before its gates. The pair-influence gate stands in gororoba_quantum/grover_plane_decision.py (read_pairs), last changed 2026-11-23 08:58 UTC, before the submission at 16:26 UTC; prediction.json holds the constants alone. A shot-order test predicted after the whole-run counts, not a case rule, reaches corrected p 0.0044 in one of the 114 tests of this job and 0.053 over the 12 jobs tested.",
+      "boundary": "One job, one device, one calibration set. The case holds no mark 011 arm. The pooled fractions are descriptive; the decision is the retained analysis, geometric before its gates. The pair-influence rule stands in the written case (results/iqm/proposals/grover-plane-mirrored/CASE.md) from 2026-11-23 01:37 UTC, before the submission at 16:26 UTC; commit history dates it, and the submission records no digest of it. A shot-order test predicted after the whole-run counts, not a case rule, reaches corrected p 0.0044 in one of the 114 tests of this job and 0.053 over the 12 jobs tested.",
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
@@ -20290,7 +20290,7 @@
     },
     {
       "id": "qi-tuna17-replicated-q11-partial-replicate",
-      "statement": "The 06:30 and 07:00 UTC batches of 2026-11-24 fail with no space left on device, and so does witness-a at 08:50. The completed witness-b gives p_b1 - p_b2 = 0.0007 (se 0.0055) with read-1 frequencies 0.516 and 0.517 where the ideal values are 0.5 and 1. The completed readout-0 reads them in 0.011 and 0.018 of shots and does not enter that difference.",
+      "statement": "The jobs of 2026-11-24 06:29 and 06:54 UTC fail with no space left on device, and so does witness-a at 08:49. The completed witness-b gives p_b1 - p_b2 = 0.0007 (se 0.0055) with read-1 frequencies 0.516 and 0.517 where the ideal values are 0.5 and 1. The completed readout-0 reads them in 0.011 and 0.018 of shots and does not enter that difference.",
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",

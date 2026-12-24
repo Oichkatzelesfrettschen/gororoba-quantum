@@ -8,6 +8,7 @@ request of 2026-12-23 to claim every acquisition.
 |---|---|---|---|---|
 | pair, first | agy | gemini-4-neon-high | 6ff536bb2 | 6 findings; it recomputed the figures of every claim from the raw files |
 | pair, second | opencode | opencode-go/deepseek-v4.1-flash#high, paid | a7a871994 | 7 findings; it recomputed the figures of all 13 claims |
+| last local | Advisor | advisor tool | e74886555 | 4 points on dates and gates, all fixed; the class of the Grover claim stands |
 
 ## Findings and dispositions
 
@@ -21,8 +22,12 @@ request of 2026-12-23 to claim every acquisition.
 | A6 | agy | wording on the commit dates, evidence of the hardware runs, two guards | Fixed in 1e6cd0f2d |
 | P1 | opencode | T, S, Y, reset and four half turns of the circuit simulator have no fixture | Fixed: a circuit with a certain outcome for every supported gate, and a test that none is missing |
 | P2 | opencode | the shot-order result is corrected within one job | Fixed: README and claim state 0.0044 within the job and 0.053 over the 12 jobs |
-| P3 | opencode | the pair-influence gate stands outside `prediction.json`, so the Grover decision would not be preregistered | Refuted: the gate is part of `read_pairs` in `gororoba_quantum/grover_plane_decision.py`, last changed 2026-11-23 08:58 UTC, and the job was submitted at 16:26 UTC. The claim now names it and the reading before the gates |
+| P3 | opencode | the pair-influence gate stands outside `prediction.json`, so the Grover decision would not be preregistered | Refuted: the written case states the rule from 2026-11-23 01:37 UTC, and the job was submitted at 16:26 UTC. The claim names the rule, the reading before the gates, and that commit history alone dates it |
 | P4 | opencode | qubits 10 and 12 are data qubits and no selectors | Fixed |
 | P5 | opencode | 2.447e-7 against "2.4e-7" is a rounding | Fixed |
 | P6 | opencode | the selector positions assume 17 qubits | Fixed: a string of another length stops the build |
 | P7 | opencode | the build compares a part of the retained report | Fixed: the README names the compared fields |
+| C1 | Advisor | the date given for the last change of the decision module is wrong | Fixed: two later commits stand at 10:12 and 10:13 UTC, also before the submission; the text now cites the written case |
+| C2 | Advisor | the Tuna-17 times are run labels | Fixed: the raw records give 06:29, 06:54 and 08:49 UTC |
+| C3 | Advisor | the gate fixtures use every gate without separating them | Fixed: seven more circuits; every swap of two fixed gates and every reversed rotation axis now fails |
+| C4 | Advisor | the two new gates had not run through the gate runner | Run: both pass |
