@@ -203,6 +203,29 @@ over their 32,768-byte limit; every other hosted check passed.
 | F8 | The record gave 884 files without its rule: the files that exist on both sides, including `kaggle_kernel/` | Fixed in the validation table |
 | F9 | D1 to D3 named helpers that a later fix removed | Fixed: each row names its replacement |
 
+## Reads after the merge
+
+The owner asked for two further readers after the merge. Both read merge commit 594cdb518 in a worktree of their own, and
+neither found a defect to fix.
+
+| Reader | Model | Outcome |
+|---|---|---|
+| vibe | zai-glm-5-3 | seven claims, all survive; two remarks, V1 and V2 |
+| grok, first run | grok-4.7, high effort | stopped at its 30-minute limit without a finding |
+| grok, second run | grok-4.7, high effort, on the seed ratchet, the source lists and the audit | two claims survive, one in part; G1 to G3 |
+
+| Id | Remark | Disposition |
+|---|---|---|
+| V1 | No manifest member imports `factoring/hybrid_shor.py`, so the manifest contract cannot notice its omission | Refuted: `runtime_contracts.py` is a member and imports it. With the entry removed, the contract raises "omits runtime_contracts.py's dependency factoring/hybrid_shor.py" |
+| V2 | `factoring/__main__.py` is optional, since `-m factoring.core` runs the same check | Refuted: under `-W error` that command stops on the runpy warning that the package has already loaded `factoring.core` (F5) |
+| G1 | The source-closure audit lists an undeclared file and still reports a match | Boundary, as in the predecessor: both scripts keep unmanifested files as separate observations, and `results/live/README.md` says so. The brief had claimed a refusal |
+| G2 | A path with a carriage return enters the rename map as a newline | Boundary: no tracked path holds one, and the case admits no new value and frees no draw |
+| G3 | The Kaggle bundle leaves out six files behind the function-local import of `scripts/quandela_qrng.py` | As designed: `KERNEL_EXCLUDED_IMPORTS` names the provider modules, and no bundled file imports a dropped one |
+
+Beyond the earlier reads, vibe compared the resolver with a fresh interpreter on 347 random layouts that import cleanly and
+found no file it omits. Grok ran 40 seed-ratchet cases in small repositories, quoted paths and split files included, and
+none admitted a new seed or freed a draw.
+
 ## Hosted checks on 034ddf111
 
 The full checks on the head that answered the hosted round failed `tests (scripts)` and both `arm` legs on six tests of
