@@ -29,7 +29,9 @@ algorithm runs slower: an algorithm family, device or cost model outside the mat
 - The Q4 maximum is on a transmon device. A transmon has no interferometer mesh, so the cell is the gate-model analog:
   it prepares the trial phases as a circuit and samples them at an **assumed** 256 shots per hypothesis. The photonic
   Q4 cells take each mesh setting as $\max(10\ \text{ms}, 1000\,t_{\text{shot}})$, an **assumed** thermo-optic
-  reconfiguration time that no retained device record calibrates.
+  reconfiguration time. The retained Belenos timing fit ([belenos_offcone_packets.json](../quandela/belenos_offcone_packets.json),
+  `job_duration_fit`) measures 6.0 s per circuit entry, so the floor sits below the measured cost and the Q4 time stays a
+  lower bound.
 - `validate()` pins the counts of this list (204, 120, 30 and 36), $\mathcal{S}_{\max}$ against the bounded cells, and
   the crossover thresholds $D_{\text{2q}}^\star > 10^8$ and a coherent QRAM bandwidth above $10^{12}$ bit/s, and the 14
   and 2 crossing cells of the sensitivity table. Every other number of the note (the $\mathcal{S}_{\max}$ and
