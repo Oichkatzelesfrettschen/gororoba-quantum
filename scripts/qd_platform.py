@@ -433,8 +433,10 @@ def month_seconds(report: Any, balance: Path, moment: datetime.datetime, results
             f"the usage counter reads {current} s, below the {base} s of {reference}; store the balance page's figure "
             "with month --left"
         )
+    remaining = left - (current - base)
     return {
-        "left": left - (current - base),
+        "left": remaining,
+        "used": MONTH_SECONDS - remaining,
         "basis": basis,
         "reference_utc": reference,
         "reference_qpu_seconds": base,
