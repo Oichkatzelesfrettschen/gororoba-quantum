@@ -5657,6 +5657,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_potent_counts.py --check docs/evidence/cd-potent-counts/result.json",
+      "name": "core-cd-potent-counts",
+      "seconds": 15.0,
+      "replays": [
+        "docs/evidence/cd-potent-counts/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_potent_counts.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_potent_counts.py --self-test",
+      "name": "core-cd-potent-counts-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation.py --check docs/evidence/a5-scalar-mutation/result.json",
       "name": "core-a5-scalar-mutation",
       "seconds": 120.0,
