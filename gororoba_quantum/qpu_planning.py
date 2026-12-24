@@ -183,11 +183,14 @@ def analyzer_closure(entry: Path, directories: tuple[Path, ...]) -> dict[str, An
     Callers pass directories read from the module globals at call time, so a
     contract that points SCRIPTS_DIR at a modified copy hashes that copy.
     """
+    paths = scripts_closure(entry, directories)
     files = {
         "/".join((path.parents[len(package)].name, *package, path.name)): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in scripts_closure(entry, directories)
+        for path in paths
         for package in (module_files.package_parts(path, directories),)
     }
+    if len(files) != len(paths):
+        raise ValueError(f"two files of {entry.name}'s closure share a key: {sorted(map(str, paths))}")
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     return {"sha256": digest, "files": files}
 

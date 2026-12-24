@@ -55,6 +55,7 @@ from __future__ import annotations
 import argparse
 import ast
 import base64
+import copy
 import hashlib
 import io
 import json
@@ -328,10 +329,11 @@ def eager_imports(tree: ast.Module) -> set[int]:
 
 
 def import_closure(entry: Path) -> list[Path]:
-    """The entry and every repository module its imports load, package initializers included, sorted by path."""
+    """The entry, the package initializers an import of it by name runs, and every repository module its imports
+    load, sorted by path."""
     directories = [ROOT / directory for directory in MODULE_DIRS]
     seen: set[Path] = set()
-    stack = [entry]
+    stack = [entry.resolve(), *module_files.entry_files(entry, directories)]
     while stack:
         path = stack.pop()
         if path in seen:
@@ -341,12 +343,18 @@ def import_closure(entry: Path) -> list[Path]:
         eager = eager_imports(tree)
         package = module_files.package_parts(path, directories)
         excluded = KERNEL_EXCLUDED_IMPORTS.get(path.relative_to(ROOT).as_posix(), frozenset())
-        for node in ast.walk(tree):
-            names = module_files.imported_names(node, package)
+        for node in module_files.import_nodes(tree):
             if id(node) not in eager:
-                names = [name for name in names if name.split(".")[0] not in excluded]
-            for name in names:
-                stack.extend(path for path in module_files.module_files(name, directories) if path not in seen)
+                kept = [alias for alias in node.names if alias.name.split(".")[0] not in excluded]
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] in excluded:
+                    kept = []
+                if not kept:
+                    continue
+                node = copy.copy(node)
+                node.names = kept
+            stack.extend(
+                found for found in module_files.statement_files(node, package, directories) if found not in seen
+            )
     return sorted(seen)
 
 
