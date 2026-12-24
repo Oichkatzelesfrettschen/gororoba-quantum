@@ -126,14 +126,17 @@ def ratio_variance(p: model.Array, kept: model.Array | float) -> model.Array:
     return np.asarray(4 * (a**2 * shot[..., :2].sum(-1) + c**2 * shot[..., 2:].sum(-1)) / (c + a) ** 4)
 
 
-def verdict(copies: model.Array, framed: model.Array, kept: float, exact: float) -> dict[str, model.Array]:
-    """The rule on one operand: selector-zero frequencies (run, copy or frame, circuit) with kept shots a circuit."""
+def verdict(
+    copies: model.Array, framed: model.Array, kept: float, exact: float, kept_framed: float | None = None
+) -> dict[str, model.Array]:
+    """The rule on one operand: selector-zero frequencies (run, copy or frame, circuit) with kept shots a circuit, and
+    kept_framed for the frames where it differs."""
     number, count, pooled = copies.shape[1], framed.shape[1], copies.mean(1)
     o = 8 + 8 * ratio(pooled) - exact
     se_o = 8 * np.sqrt(ratio_variance(pooled, number * kept))
     single = 8 + 8 * ratio(framed) - exact
     f, scatter = single.mean(1), single.var(1, ddof=1)
-    noise = 64 * ratio_variance(framed, kept).mean(1)
+    noise = 64 * ratio_variance(framed, kept_framed or kept).mean(1)
     se_f = np.sqrt(np.maximum(scatter, noise) / count)
     moved_o = np.abs(o) >= np.maximum(DISPLACED * se_o, SMALLEST)
     moved_f = np.abs(f) >= np.maximum(DISPLACED * se_f, SMALLEST)

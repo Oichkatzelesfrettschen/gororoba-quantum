@@ -3398,6 +3398,38 @@
    "experiment": "grover4-depth-garnet"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 41,
+   "value": 21753,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 42,
+   "value": 40052,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 43,
+   "value": 33395,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 44,
+   "value": 31261,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 0,
    "value": 34509,
