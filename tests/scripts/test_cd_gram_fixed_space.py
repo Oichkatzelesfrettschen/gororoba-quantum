@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import cd_gram_fixed_space as record  # noqa: E402
+import cd_gram_moment_levels as levels  # noqa: E402
+import numpy as np  # noqa: E402
 
 
 def expect(actual: object, expected: object) -> None:
@@ -89,3 +91,25 @@ def test_a_wrong_group_route_fails_f1(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(record, "group_route", shifted)
     expect(record.support_item((4, (1, 4, 9, 10)))["f1"], False)
+
+
+def test_the_letter_map_tie_has_distinct_pairs_at_every_level() -> None:
+    for n in (5, 6, 7, 8):
+        indices = record.tie_indices(n)
+        expect(len(set(indices)), 6)
+        expect(len({p ^ q for p in indices for q in indices if p != q}) >= 10, True)
+
+
+def test_the_letter_map_tie_rejects_a_sign_twist(monkeypatch: pytest.MonkeyPatch) -> None:
+    right = levels.letter_map
+
+    def twisted(n: int, p: int, q: int) -> tuple[np.ndarray, np.ndarray]:
+        w, sign = right(n, p, q)
+        u = np.arange(1 << n)
+        chi = 1 - 2 * ((u if p < q else u ^ p ^ q) & 1)
+        return w, sign * chi
+
+    record.letter_map_tie(6)
+    monkeypatch.setattr(levels, "letter_map", twisted)
+    with pytest.raises(RuntimeError):
+        record.letter_map_tie(6)

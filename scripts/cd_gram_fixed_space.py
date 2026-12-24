@@ -371,6 +371,22 @@ def serialize(result: dict[str, Any]) -> str:
     return json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
+def tie_indices(n: int) -> tuple[int, ...]:
+    """Six indices whose 30 ordered pairs have p != q and spread p xor q over low, middle and top bits."""
+    dim = 1 << n
+    return (1, 3, 6, 11, dim // 4 + 5, dim - 3)
+
+
+def letter_map_tie(n: int) -> None:
+    """letter_map against L_p^T L_q e_u = cd_sign(q, u) cd_sign(p, p xor q xor u) e_(p xor q xor u), from cd_core."""
+    dim = 1 << n
+    for p, q in itertools.permutations(tie_indices(n), 2):
+        w, sign = levels.letter_map(n, p, q)
+        target = [p ^ q ^ x for x in range(dim)]
+        direct = [cd_core.cd_sign(dim, q, x) * cd_core.cd_sign(dim, p, p ^ q ^ x) for x in range(dim)]
+        require(w.tolist() == target and sign.tolist() == direct, f"letter_map against cd_sign at n = {n}")
+
+
 def self_test() -> None:
     """Each detector reads a known input and rejects a changed one."""
     for n in (3, 4):
@@ -381,13 +397,7 @@ def self_test() -> None:
             w, s = levels.letter_map(n, p, q)
             require(all(int(product[int(w[x]), x]) == int(s[x]) for x in range(dim)), "letter_map is L_p^T L_q")
     for n in (5, 6, 7, 8):
-        dim = 1 << n
-        u_all = np.arange(dim)
-        for p, q in ((a * 37 % dim, a * 101 % dim) for a in range(1, 33)):
-            w, sign = levels.letter_map(n, p, q)
-            target = [p ^ q ^ int(x) for x in u_all]
-            direct = [cd_core.cd_sign(dim, q, int(x)) * cd_core.cd_sign(dim, p, p ^ q ^ int(x)) for x in u_all]
-            require(w.tolist() == target and sign.tolist() == direct, f"letter_map against cd_sign at n = {n}")
+        letter_map_tie(n)
     for n in (3, 4):
         dim = 1 << n
         listed = set(levels.letters(n, tuple(range(dim))))
