@@ -240,7 +240,8 @@ with Q = 0 that are invertible in D, and BCDI Theorem 1.5 finds their annihilato
 quartic that has the same number of terms, 141, and not that form.
 
 **Nearest works** (search of 2026-12-23 over arXiv and OpenAlex, 210 titles, with the 15 works that OpenAlex lists as citing math/0512517, and zbMATH Open): Agourakis and Agourakis (doi:10.5281/zenodo.21665205) classify the coordinate subspaces of A_n that contain no zero divisor, a
-question about the opposite property of index groups; Koebisu (arXiv:2608.08232) gives det L_x on A_5. Neither treats Stiefel elements, and no work found answers Moreno's question.
+question about the opposite property of index groups; Koebisu (arXiv:2608.08232) gives det L_x on A_5. Wilmot (arXiv:2505.11747) finds, beside the octonions, subalgebras of eight units in three labeled forms, P4, P12 and P14, called quasi-octonions after Cawagas; sign changes and
+collineations carry all of them into the one second class above. None treats Stiefel elements, and no work found answers Moreno's question.
 
 ## What the zero divisors on the Stiefel set look like
 
@@ -300,8 +301,8 @@ least two irreducible components over C, one of them the BCDI hyperplane section
 ## Literature
 
 The A_5 README's [Literature](../a5-stiefel-pfaffian-germs/README.md#literature) section holds the search and the
-relation to Biss, Christensen, Dugger and Isaksen (math/0702075) and Koebisu (2608.08232). No network access was
-used here. This record's relation to those sources:
+relation to Biss, Christensen, Dugger and Isaksen (math/0702075) and Koebisu (2608.08232). The search behind
+[Every dimension](#every-dimension) is stated there; the other sections used no network access. This record's relation to those sources:
 
 - BCDI Theorem 1.5 covers the hyperplane H^perp at every n, which the record uses as the input of the ideal
   inclusion above and cross-checks on slices and on the disjoint-support family.

@@ -42,3 +42,6 @@ determinants by Bareiss elimination, the ranks to n = 12, and random supports of
 | 7: the two recent works were not opened by the reader | Boundary: the session opened both on 2026-12-23 |
 | extensions: every hyperplane z_k = 0 with k != s holds an invertible Stiefel element for every n; f_n = Q^(2^(n-3) - 1) on {1, 2, 3} | Boundary: computed on samples by the reader, not claimed here |
 | Advisor: the digit recursion agrees with `cd_sign`; the search needed citing works and zbMATH | Confirmed; the search was extended |
+
+The Advisor, last among the local readers, 2026-12-24, on 95e513959: checked the unit identities, the digit recursion and the rank step by hand and has no finding against the mathematics. Its other points: one zbMATH hit had not been opened (opened: Wilmot, arXiv:2505.11747, now cited; it names three labeled forms of
+the second class and does not treat Stiefel elements); the literature section still said that no network was used (fixed); the gates and the self-test of the registry on the pinned interpreter (pass). The owner chose the Advisor and the hosted round in place of a further reader.
