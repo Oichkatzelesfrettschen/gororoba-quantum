@@ -93,14 +93,14 @@
    "options": {
     "active_reset_cycles": 1,
     "calibration_set_id": {
-     "garnet": "d46ea140-b007-4a02-a659-6b6093785770"
+     "garnet": "092df1e6-353e-47ee-bec8-700b0bde5bd5"
     },
     "heralding_mode": "zeros"
    },
    "shots": 20000
   }
  ],
- "prediction_sha256": "fa0eac90c83ae4bf01c1335f5745619d61ed40bdb4cf42b783c2668087868e06",
+ "prediction_sha256": "16d5833120fd6d6c95811ef621dd6485e0ad06646b3bbc58eff7ec641232113b",
  "qcs": [
   "garnet:mock",
   "garnet"
