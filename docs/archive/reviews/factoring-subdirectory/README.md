@@ -37,7 +37,7 @@ their pre-move paths, so its keys keep the old spelling and its bytes are untouc
 | agy, second delta read | gemini-4-neon-high | 2fff30ea7, commits 127b23fe4, 90a54c4bf, bf036b8c6 and 2fff30ea7 | 11 findings; see the second delta table |
 | agy, third delta read | gemini-4-neon-high | c0dab81b4, commits c5dafaab5, 8e699c4de and c0dab81b4 | 9 findings; see the third delta table |
 | opencode, free row | opencode/nemotron-3.5-lightning-free | 9710b94f6 | no finding on all six claims; weak |
-| Advisor | the advisor tool | 5f9afcf5d, a3c18565b, f5cb24cb1 and 034ddf111 | 10, 7, 5 and 5 blocking items, every one dispositioned below |
+| Advisor | the advisor tool | 5f9afcf5d, a3c18565b, f5cb24cb1, 034ddf111 and fc07a1246 | 10, 7, 5 and 5 blocking items, every one dispositioned below; the fifth read upholds E1 to E11 and F1 to F9 and leaves the merge to the owner |
 | nvidia-api/auto, the T3 further reader the owner chose | the route's own pick, named in its attempts record | d7ccb71c4, as an embedded diff that carried no code | no defect in what it read; it declined to clear the claims whose files the brief did not show |
 
 The further reader's first run returned one line, "I'll start by reading the AGENTS.md files as instructed", because the
@@ -168,7 +168,7 @@ that another worktree wrote; the reviewed files stayed as they were.
 | Id | Finding | Disposition |
 |---|---|---|
 | E1 | A file moved in from an unscanned directory brought its literals as if the baseline had held them | Fixed by a smaller rule: a moved file keeps the baseline rows it had and gains none, and the exemption for literals of the base tree covers files that did not move |
-| E2 | The rename detector can pair a moved consumer of an allocated draw with a deleted file's reproduction row, which freed the draw | Fixed: a moved file's row that lists a value whose allocation the change drops is refused |
+| E2, replaced by F1 | The rename detector can pair a moved consumer of an allocated draw with a deleted file's reproduction row, which freed the draw | Fixed: a moved file's row that lists a value whose allocation the change drops is refused |
 | E3 | A swap, a chain, a file left at the old path, a rename below half similarity, a staged move and a second commit in one process are refused although they add no seed | Staged moves and later commits fixed: the diff reads the working tree and nothing is cached. Boundary for the others: the check fails closed, and such a move lands in two changes |
 | E4 | A submodule that the package initializer itself imports was dropped as a bound name | Fixed: the resolver no longer predicts which binding shadows a submodule and names the file whenever it exists |
 | E5 | A deleted binding, a bare annotation, a subscript name and a binding made after a circular import dropped a submodule | Fixed by the same rule |
