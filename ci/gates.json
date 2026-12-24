@@ -6185,6 +6185,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_repeated_roots.py --check docs/evidence/cd-repeated-roots/result.json",
+      "name": "core-cd-repeated-roots",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-repeated-roots/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_repeated_roots.py --self-test",
+      "name": "core-cd-repeated-roots-self-test",
+      "seconds": 2.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/acquisition_decomposition.py --check docs/evidence/acquisition-decomposition/result.json",
       "name": "core-acquisition-decomposition",
       "seconds": 10.0,
