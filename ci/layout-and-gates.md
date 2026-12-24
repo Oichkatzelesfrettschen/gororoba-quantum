@@ -14,7 +14,8 @@ findings ledger read those. `lint` and `types` fetch docs/ and results/ as their
 only. Checkout took about 200 s of every job before (pull request 1008). A check that starts reading an excluded file
 adds it back to its job's pattern list.
 
-The modules run as scripts from gororoba_quantum/ and form no installable
+The modules run from gororoba_quantum/, a flat module as a script and a module
+inside a package such as factoring/ with `-m`, and form no installable
 package; requirements.txt pins the tested runtime and pyproject.toml carries
 lint and type-check configuration only.
 

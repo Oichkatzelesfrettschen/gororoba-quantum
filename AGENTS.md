@@ -15,8 +15,10 @@ the two differ.
 
 ## Layout and gates
 
-- The modules run as scripts from gororoba_quantum/ and form no installable
-  package.
+- The modules run from gororoba_quantum/ and form no installable package: a
+  flat module as a script, a module inside a package such as factoring/ as
+  `"$PYTHON" -m factoring.NAME`, since running it by file path hides its
+  siblings.
 - Reusable acquisition readers and analysis functions live in
   gororoba_quantum/ and take explicit inputs (`qi_records.py` is the
   Quantum Inspire reader); scripts select inputs and call them. Acquisition
