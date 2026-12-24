@@ -70,7 +70,7 @@ import subprocess
 import sys
 import zlib
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -910,28 +910,29 @@ def base_renames() -> dict[str, str]:
 
 
 def base_file_literals(path: str) -> Counter[Key]:
-    """The seed literal counts of one file as BASE_REF holds it, under its pre-rename name where BASE_REF holds
-    it there; empty when BASE_REF has the file under no name. The counts are keyed by the head path, so a
-    renamed file's literals compare against the rows that name it now."""
-    shown = subprocess.run(["git", "show", f"{BASE_REF}:{path}"], cwd=ROOT, capture_output=True, text=True)
+    """The seed literal counts of one file as BASE_REF holds it, read at its pre-rename path when the change moves
+    it and keyed by the head path, so a moved file's literals compare against the rows that name it now; empty
+    when BASE_REF lacks the file."""
+    source = base_renames().get(path, path)
+    shown = subprocess.run(["git", "show", f"{BASE_REF}:{source}"], cwd=ROOT, capture_output=True, text=True)
     if shown.returncode != 0:
-        source = base_renames().get(path)
-        if source is None:
-            return Counter()
-        shown = subprocess.run(["git", "show", f"{BASE_REF}:{source}"], cwd=ROOT, capture_output=True, text=True)
-        if shown.returncode != 0:
-            return Counter()
+        return Counter()
     return Counter(text_literals(path, shown.stdout)[0])
 
 
-def base_allocated() -> Counter[Key]:
-    """Allocation counts per literal key in BASE_REF's allocations.json; empty when BASE_REF lacks the file."""
+def base_allocated(paths: Sequence[str]) -> Counter[Key]:
+    """Allocation counts per literal key of the head paths in BASE_REF's allocations.json; empty when BASE_REF lacks
+    the file. A moved file's allocations stand under its pre-rename path there and are keyed here as
+    base_file_literals keys its literals, so a move frees no draw index the file still uses."""
     relative = ALLOCATIONS.relative_to(ROOT).as_posix()
     shown = subprocess.run(["git", "show", f"{BASE_REF}:{relative}"], cwd=ROOT, capture_output=True, text=True)
     if shown.returncode != 0:
         return Counter()
+    heads = {base_renames().get(path, path): path for path in paths}
     return Counter(
-        (row["path"], row["name"], row["value"]) for row in parse_rows(shown.stdout, relative, "allocations")
+        (heads[row["path"]], row["name"], row["value"])
+        for row in parse_rows(shown.stdout, relative, "allocations")
+        if row["path"] in heads
     )
 
 
@@ -960,7 +961,7 @@ def check_shrink() -> int:
     head = load(BASELINE, "seeds")
     paths = [] if base is None else sorted({key[0] for key, _, _ in raised_rows(base, head)})
     literals = dict(zip(paths, parallel.ordered_map(base_file_literals, paths), strict=True))
-    base_literals = unaccounted(literals, base_allocated() if paths else Counter())
+    base_literals = unaccounted(literals, base_allocated(paths) if paths else Counter())
     problems = [] if base is None else shrink_problems(base, head, base_literals)
     if problems:
         raise SeedError("\n".join(problems))

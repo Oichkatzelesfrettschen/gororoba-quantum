@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -154,6 +156,56 @@ def test_base_allocated_literal_stays_out_of_the_baseline() -> None:
     held = seed_provenance.unaccounted({key[0]: seed_provenance.Counter({key: 1})}, seed_provenance.Counter({key: 1}))
     if not seed_provenance.shrink_problems([], head, held):
         raise AssertionError("a QRNG literal allocated on the base entered the reproduction baseline")
+
+
+def renamed_consumer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, allocated: bool) -> None:
+    """A repository whose HEAD moves old.py, which holds one seed literal, to pack/new.py and lists the literal in the
+    baseline under the new path. The base accounts for it by a QRNG allocation or by a baseline row."""
+
+    def git(*arguments: str) -> None:
+        identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+        subprocess.run(["git", *identity, *arguments], cwd=tmp_path, check=True, capture_output=True)
+
+    text = "import random\n\nGENERATOR = random.Random(314)\n"
+    ((path, name, value),) = seed_provenance.text_literals("old.py", text)[0]
+    row = {"path": path, "name": name, "value": value}
+    baseline, allocations = tmp_path / "seeds.json", tmp_path / "allocations.json"
+    git("init", "--quiet", "--initial-branch=base")
+    (tmp_path / "old.py").write_text(text)
+    allocations.write_text(json.dumps({"allocations": [row] if allocated else []}))
+    baseline.write_text(json.dumps({"seeds": [] if allocated else [{**row, "count": 1}]}))
+    git("add", ".")
+    git("commit", "-qm", "base")
+    git("switch", "-qc", "head")
+    (tmp_path / "pack").mkdir()
+    git("mv", "old.py", "pack/new.py")
+    allocations.write_text(json.dumps({"allocations": []}))
+    baseline.write_text(json.dumps({"seeds": [{**row, "path": "pack/new.py", "count": 1}]}))
+    git("commit", "-qam", "head")
+    for attribute, held in (("ROOT", tmp_path), ("BASELINE", baseline), ("ALLOCATIONS", allocations)):
+        monkeypatch.setattr(seed_provenance, attribute, held)
+    monkeypatch.setattr(seed_provenance, "BASE_REF", "base")
+    seed_provenance.base_renames.cache_clear()
+
+
+@pytest.fixture
+def fresh_renames() -> Iterator[None]:
+    """base_renames caches one repository per process, so a test on another repository leaves the cache empty."""
+    yield
+    seed_provenance.base_renames.cache_clear()
+
+
+@pytest.mark.usefixtures("fresh_renames")
+def test_a_renamed_file_keeps_its_baseline_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    renamed_consumer(tmp_path, monkeypatch, allocated=False)
+    seed_provenance.check_shrink()
+
+
+@pytest.mark.usefixtures("fresh_renames")
+def test_a_rename_moves_no_allocated_draw_into_the_baseline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    renamed_consumer(tmp_path, monkeypatch, allocated=True)
+    with pytest.raises(seed_provenance.SeedError, match="exceeds 0"):
+        seed_provenance.check_shrink()
 
 
 def test_manifest_scan_equals_the_two_scans(tmp_path: Path) -> None:
