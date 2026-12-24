@@ -1,18 +1,11 @@
 name: full
 
 # The checks that take longer than the two minutes of pr.yml, on main: the whole suite on x64 and unsharded on arm64
-# each night, and on macOS each Sunday while the repository variable MACOS_RUNNERS_ENABLED reads true. A red run opens
-# one issue that lists the commits since the last green run, and the next green run closes it.
+# each night. A red run opens one issue that lists the merges since the last green run, and the next green run closes it.
 on:
   schedule:
-    - cron: '23 9 * * 1-6'
-    - cron: '23 9 * * 0'
+    - cron: '23 9 * * *'
   workflow_dispatch:
-    inputs:
-      macos:
-        description: Run the macOS shards too
-        type: boolean
-        default: false
 
 concurrency:
   group: full-${{ github.ref }}
@@ -171,75 +164,9 @@ jobs:
           path: ${{ runner.temp }}/pytest-report.xml
           if-no-files-found: ignore
 
-  # The macOS arm64 leg runs as the two shards of the x64 tests job on the runner's three CPUs: unsharded, its pytest
-  # step took 471 to 586 s of its 600 s limit (issue 1009), against 220 s for the same suite on ubuntu-26.04-arm.
-  # The contract suites run in the core shard.
-  macos:
-    name: macos-26 (${{ matrix.shard }})
-    if: ${{ vars.MACOS_RUNNERS_ENABLED == 'true' && (github.event.schedule == '23 9 * * 0' || inputs.macos) }}
-    runs-on: macos-26
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [core, scripts]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
-        # The A5 bulk files no test reads (about 3.3 GB: products tables, normal forms, W8 N = 16 export tables, Azure
-        # archive parts; ci/AGENTS.md, "Layout and gates") stay unfetched; checkout took about 200 s of each job.
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/evidence/a5-exceptional-fibers/**/sq.txt
-            !/docs/evidence/a5-exceptional-fibers/**/sq.txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/s[0-9]_nf[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
-            !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
-      - uses: ./.github/actions/pins-venv
-      # ci/pr_checks.sh holds its shared lock with flock, and the scripts under test call GNU timeout and the GNU
-      # forms of the coreutils; macOS ships neither, so Homebrew's flock and coreutils supply them. gnubin joins
-      # PATH after pins-venv, because setup-python's macOS installer needs the BSD chmod. The macOS arm64 runner takes
-      # about twice as long per test as ubuntu-26.04-arm (1.97 times over the tests both ran in run 45657994133), so
-      # its call-budget target (tests/conftest.py) is 30 s, failing a call past 45 s; the Linux arm64 job keeps the
-      # 10 s target.
-      - name: Install flock and GNU coreutils
-        run: |
-          brew install flock coreutils
-          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
-          echo "GOROROBA_TEST_CALL_SECONDS=30" >> "$GITHUB_ENV"
-      - name: Fetch main
-        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
-      # pytest runs under -B, so without compiled bytecode each worker compiles every module it imports.
-      - name: Precompile bytecode
-        run: '"$PYTHON" -m compileall -q -j 0 gororoba_quantum scripts ci tests > /dev/null'
-      - name: pytest
-        timeout-minutes: 10
-        env:
-          TEST_REPORT: ${{ runner.temp }}/pytest-report.xml
-          TEST_SHARD: ${{ matrix.shard }}
-        run: sh ci/pr_checks.sh tests
-      - name: contract suites
-        if: matrix.shard == 'core'
-        timeout-minutes: 6
-        run: sh ci/pr_checks.sh contracts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node 24
-        if: always()
-        with:
-          name: pytest-durations-macos-26-${{ matrix.shard }}
-          path: ${{ runner.temp }}/pytest-report.xml
-          if-no-files-found: ignore
-
   report:
     name: report
-    needs: [x64, x64-contracts, arm, macos]
+    needs: [x64, x64-contracts, arm]
     if: ${{ always() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5

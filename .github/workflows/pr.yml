@@ -92,10 +92,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1/5, 2/5, 3/5, 4/5, 5/5]
+        shard: [1/7, 2/7, 3/7, 4/7, 5/7, 6/7, 7/7]
     steps:
-      # Raw hardware records under results/live hold most of the tree's bytes, and no test reads a run directory that
-      # the patterns leave out. A test that needs one fails here by its missing file; name the file below.
+      # The raw shot files and compiled circuits of results/live are 4.6 GB, over half of what the A5 patterns leave, and
+      # no test here reads them. A test that starts to fails here by its missing file.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           filter: blob:none
@@ -113,7 +113,8 @@ jobs:
             !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
             !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
             !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
-            !/results/live/*/
+            !/results/live/*/raw/
+            !/results/live/*/*isa.qpy
       - uses: ./.github/actions/pins-venv
       # ci/seed_provenance.py compares the reproduction-seed baseline with main's.
       - name: Fetch main
@@ -157,8 +158,8 @@ jobs:
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     steps:
-      # Raw hardware records under results/live hold most of the tree's bytes, and no test reads a run directory that
-      # the patterns leave out. A test that needs one fails here by its missing file; name the file below.
+      # The raw shot files and compiled circuits of results/live are 4.6 GB, over half of what the A5 patterns leave, and
+      # no test here reads them. A test that starts to fails here by its missing file.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           filter: blob:none
@@ -176,7 +177,8 @@ jobs:
             !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
             !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
             !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
-            !/results/live/*/
+            !/results/live/*/raw/
+            !/results/live/*/*isa.qpy
       - uses: ./.github/actions/pins-venv
       - name: pytest
         timeout-minutes: 3
