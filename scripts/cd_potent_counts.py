@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from math import gcd
+from math import gcd, log
 from pathlib import Path
 
 import numpy as np
@@ -34,10 +34,12 @@ def sign_table(dim: int, flipped: bool = False) -> np.ndarray:
 
 
 def formula(dim: int, q: int, k: int) -> int:
-    """The count for a prime q, from the factorization of t^k - t over F_q."""
+    """The count for an odd prime power q, from the factorization of t^k - t over F_q."""
+    p = next(d for d in range(2, q + 1) if q % d == 0)
+    require(p > 2 and p ** round(log(q, p)) == q, f"{q} is an odd prime power")
     g, big = gcd(k - 1, q - 1), gcd(k - 1, q * q - 1)
     main, half = q ** (dim - 2), q ** (dim // 2 - 1)
-    double = g if (k - 1) % q == 0 else 0
+    double = g if (k - 1) % p == 0 else 0
     return (g + 1) + (main + half) * (g + 1) * g // 2 + (main - half) * (big - g) // 2 + (main - 1) * double
 
 

@@ -32,6 +32,8 @@ third 2e - 1.
 ## Results
 
 - 48 of 48 counts equal the formula. At D = 8, q = 7 the enumeration covers 5,764,801 elements.
+- The test file enumerates the quaternions over F_9 for k = 2 to 10. At k = 4 and 7 the characteristic divides k - 1 and q does not,
+  so the double-root term is tested apart from prime q; the record itself holds prime q alone.
 - Control: with the entry (1, 2) of the quaternion table negated, the count at D = 4 differs from the formula at each q.
 
 ## Prior work

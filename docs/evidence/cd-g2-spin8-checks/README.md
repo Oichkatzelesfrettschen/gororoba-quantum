@@ -8,7 +8,8 @@ the Cayley-Dickson tower. The run was exploratory: no prediction precedes it.
 Row A5-751 of the [findings ledger](../a5-exceptional-fibers/ledger.tsv) builds a polynomial chart from six nilpotent G_2
 derivations and records their orders, 2, 2, 3, 3, 3, 3. On the 15 imaginary sedenion coordinates G_2 acts by two copies of its
 7-dimensional representation and a trivial line. The ranks of the powers of X there give its Jordan type, which names the orbit
-(Collingwood and McGovern, *Nilpotent Orbits in Semisimple Lie Algebras*, Section 8.4).
+(Collingwood and McGovern, *Nilpotent Orbits in Semisimple Lie Algebras*, Section 8.4, page 128: orbits 0, A_1, short A_1,
+G_2(a_1) and G_2 of dimension 0, 6, 8, 10 and 12). The table lists labels and dimensions; the types on 7 follow from the weights.
 
 | Derivations | Ranks of X, X^2 | Jordan type on 7 | Orbit | Dimension |
 |---|---|---|---|---|
@@ -20,8 +21,9 @@ None is regular, whose order is 7, so the chart stays within exponentials of deg
 
 ## Index along the tower
 
-Every derivation of A_n, n >= 3, is an octonion derivation applied to each octonion coordinate block (Schafer 1954; gororoba-math,
-`DerivationRestriction`). The imaginary part of A_n is thus 2^(n-3) copies of the 7-dimensional representation and
+Every derivation of A_n, n >= 3, is an octonion derivation applied to each octonion coordinate block (Schafer 1954; gororoba-math
+`lean/GororobaMath/CayleyDickson/DerivationRestriction.lean`, sha256
+`e83d2b363aa2dc21102db1e9d30e655edaf8909cd6b8e0166cda0e7e1467ade1` at commit `d3f0f36a7fe53fc0d199f5c4b676f8359979122f`). The imaginary part of A_n is thus 2^(n-3) copies of the 7-dimensional representation and
 2^(n-3) - 1 trivial lines, and the Dynkin index of g_2 in so(2^n - 1) is 2^(n-3) times its index 1 in so(7). The record checks the ratio
 of the trace forms, 1, 2, 4, 8, 16, at n = 3 to 7, on one derivation, which suffices for a simple algebra, and its Leibniz rule on
 every basis pair. A level-k module of the affine algebra
@@ -35,7 +37,7 @@ vector representation. Over the vector and the two half-spin representations 24 
 fixes the first and acts on the span of t_8 F^4 and the Pfaffian by the two-dimensional representation of S_3. So the coefficient
 -6 is the one that removes every triality-invariant part. In the half-spin representations the quartic is -1/2 times the
 vector one plus and minus 288 x_1 x_2 x_3 x_4. The identity
-a (x y) = (a x + x a) y - x (a y) of octonion multiplications, checked on the basis, supplies the triality triple (L_a, L_a + R_a, -L_a).
+a (x y) = (a x + x a) y - x (a y), a imaginary, checked on the octonion basis with all three operators, supplies the triality triple (L_a, L_a + R_a, -L_a).
 
 The quartic trace relations of so(8) are standard (Green and Schwarz 1984); the reading as a condition on the coefficient is an
 elementary consequence, and no novelty is claimed for it. Bobev and Gautason (arXiv

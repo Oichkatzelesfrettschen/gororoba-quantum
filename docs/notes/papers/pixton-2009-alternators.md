@@ -38,6 +38,8 @@ Tag convention: [P] marks a statement of the paper; [I] marks repository interpr
 ## Reading for this repository
 
 - [I] Question 9.2 leaves one value open in each of A_5 and A_6, dimension 20 and dimension 52, since Theorem 4.6 realizes the
-  others there and Proposition 2.9 excludes 28 and 60.
+  others there and Proposition 2.9 excludes 28 and 60. gororoba-math `rocq/open/theories/AlternatorTraceExclusion.v` (sha256
+  `d028ee5a489c497cda2e66123c252e1ce7c204815964b8c25641dee1b8812b9c` at commit `d95367e935ff5a78f8187e736e3373f760b741eb`) checks
+  the integer core of that exclusion, alternator rank 4, from the trace; it says nothing on rank 12, the open value.
 - [I] The [null-operand record](../../evidence/cd-null-operand-kernels/README.md) reads Lemma 4.3 as the generic kernel of an
   idempotent.

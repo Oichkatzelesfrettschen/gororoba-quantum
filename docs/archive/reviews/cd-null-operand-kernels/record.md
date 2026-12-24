@@ -27,7 +27,9 @@ The same two readers read commit 64bc30ac.
 | Conjecture: nullity 4 at every null operand at n = 4 | GLM | refuted: 8 at i + e_1 | statement 7 says so |
 | Conjecture: nullities above 4 occur at n = 4 | Mistral | holds: 6 and 8 at exact points | as above |
 | Conjecture: the four generators are dependent exactly where the nullity exceeds 4 | GLM | open; twelve exact points agree | none |
-| The count at q = 9 and where p divides k - 1 | both | holds in their enumerations | none |
+| The stated count at q = 9 and where p divides k - 1 | both | holds in their enumerations | none |
+| `formula()` tests q, not the characteristic, against k - 1, and gives 92 for 172 at D = 4, q = 9, k = 4 | Mistral | survives | the characteristic decides; the tests enumerate q = 9 |
+| Conjecture: the count holds at D = 16 | GLM | holds: the proof covers every D = 2^n >= 4; not enumerated there | none |
 
 ## G_2 derivations, t_8 and the archive section
 
@@ -41,6 +43,12 @@ The same two readers read commit e237134dc.
 | "A zero divisor is purely imaginary" has no proof in the section | Mistral | survives | one line of proof |
 | The cited Lean module is absent from gororoba-math main | Mistral | survives | that pull request merges first, and the citation then gains digest and commit |
 | The index is read on one derivation | GLM, Mistral | holds; one suffices for a simple algebra, and GLM checked 21 | the text says so |
+| Row A5-793 reads `proved` where the script computes ranks | Mistral | survives | the row cites the classification by section and page |
+| The third operator of the triality triple is never exercised | GLM | refuted: `triality_failures` subtracts x (-a y); the restriction to imaginary a was unstated | the text names it |
+| Conjecture: the index 2^(n-3) holds on all 14 basis derivations | Mistral | holds: invariant forms on a simple algebra are proportional | none |
+| Conjecture: values 2 cos(2 pi m / n) come arbitrarily near 0.3 | Mistral | holds: roots of unity are dense on the circle | none |
+| Conjecture: z^2 + d, d = i t, has an attracting fixed point exactly for \|t\| below a threshold | GLM | holds: the main cardioid meets the imaginary axis at t = sin(u) (1 - cos(u)) / 2, cos(u) = (1 - sqrt 3) / 2, about 0.636 | none |
+| Conjecture: some sign combinations of the A5-751 motions reach all four nonzero orbits | GLM | open; its search found two types | none |
 | Conjecture: every coupling of arXiv 2612.29286 reduces to t_8 on one matrix | GLM | refuted: the file has 1623 couplings, most of them with four-forms | none |
 
 ## The whole change
