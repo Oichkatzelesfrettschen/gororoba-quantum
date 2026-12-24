@@ -155,6 +155,8 @@ def test_a_failed_null_or_a_lost_visibility_gives_no_reading() -> None:
     flat = (KEPT // 2, KEPT, KEPT // 2, KEPT)
     lost = {**counts, "s124": {"real": flat, "cplx": flat}}
     require(star.decide(lost)["s124"]["verdict"] == "no reading", "a lost visibility gives no reading")
+    certain = {"real": (KEPT, KEPT, 0, KEPT), "cplx": (KEPT, KEPT, 0, KEPT)}
+    require(star.decide({**counts, "s124": certain})["s124"]["verdict"] == "no reading", "no spread gives no reading")
 
 
 def test_split_counts_keeps_the_probe_signs_apart_and_refuses_a_wrong_width() -> None:

@@ -404,6 +404,8 @@ def decide(counts: dict[str, dict[str, decision.Counts]]) -> dict[str, Any]:
     if not held or result["estimates"][OPERAND]["n_c"] is None:
         return {"analysis": result, "s124": {"verdict": "no reading"}}
     reading = both_readings(result["estimates"][OPERAND], result["estimates"][decision.NULL_OPERAND])
+    if min(reading["se_raw"], reading["se_subtracted"]) <= 0:
+        return {"analysis": result, "s124": {"verdict": "no reading"}}
     z = {key: (reading[key] - IDEAL) / reading[f"se_{key}"] for key in ("raw", "subtracted")}
     if all(value >= RECUR for value in z.values()):
         verdict = "recurs"

@@ -1,8 +1,8 @@
 # IQM Garnet: the A_5 complex kernel circuits on a second star, with gate-error probes
 
 Status: run. The owner approved `cases.json` sha256 `1572e08c940520e6366e300e8703d39e84b187e1f2e607bce3aede34cbbd2fa1` for `garnet:mock` and, once the mock
-accepted it on an unchanged calibration, for `garnet` (question tool, 2026-12-24: "Approve mock, then Garnet (Recommended)"). Both ran on 2026-12-24
-on calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5`; the section "Result" holds the reading, and the sections before it stand as they were approved.
+accepted it on an unchanged calibration, for `garnet` (question tool, 2026-12-24: "Approve mock, then Garnet (Recommended)"). Both ran on 2026-12-24,
+the Garnet job on calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5` and the mock on its own set; the section "Result" holds the reading, and the sections before it stand as they were approved.
 
 - Case directory: [a5-complex-kernel-garnet-star](../../cases/a5-complex-kernel-garnet-star/cases.json), built by
   `scripts/iqm_complex_kernel_star.py`.
@@ -140,7 +140,8 @@ What limits it:
 The run therefore supports "no displacement of s124 resolved on this star" and leaves the seat of the first star's displacement open. The consequence that the table above gives
 for "does not recur" (the first star as the seat) is stronger than these errors carry.
 
-Gate errors read by the probes (at the calibrated CZ loss; up to 25 percent larger at three times that loss):
+Gate errors read by the probes at the calibrated CZ loss. At three times that loss the trains read up to 25 percent more, and the conditional phase, a
+difference of two trains, up to 33 percent more:
 
 | Coupler | Z per CZ, leaf (rad) | Z per CZ, center (rad) | Conditional phase (rad) |
 |---|---:|---:|---:|
@@ -149,3 +150,26 @@ Gate errors read by the probes (at the calibrated CZ loss; up to 25 percent larg
 | QB16-QB20 | +0.0082 +- 0.0010 | -0.0154 +- 0.0011 | -0.0007 +- 0.0014 |
 
 SX over-rotation: QB11 -0.04, QB17 +0.12, QB16 -0.19 and QB20 +0.09 percent, each +- 0.05. The conditional phase is the difference of the leaf's two trains.
+
+With all of these errors in the calibration model, s124 keeps a visibility of 0.63 (0.41 measured), s412 reads 11.94 and the null 8.17 (8.41 measured), so they
+explain neither the lost signal nor the offsets of this run.
+
+## Correction after the run: the two-pulse formula
+
+The section "What is known without a new run" states the shifts of a pulse error, and the exploratory fits, for one decomposition into two SX pulses that is exact
+without an error but is not the documented one. The documented formula, R_phi(theta) = Rz(phi - pi/2) SX Rz(pi - theta) SX Rz(-phi - pi/2), leaves open whether a negative angle is sent as
+it stands or as its absolute value with the phase moved by pi. The numbers depend on that choice (exploratory, computed 2026-12-24; values after the null subtraction unless marked):
+
+| Quantity | formula of the approved text | documented, angle as sent | documented, angle made positive |
+|---|---:|---:|---:|
+| shift of s124 on the new star at -2 percent, before / after the subtraction | -0.32 / -0.46 | +0.01 / +0.28 | +0.40 / +1.23 |
+| the same at +2 percent | +0.14 / +0.39 | -0.26 / -0.38 | -0.14 / -0.81 |
+| s124 predicted for the first run (4.70 +- 0.13) from its other operands | 3.56 | 4.05 | 4.84 |
+| s124 predicted for the second run (4.79 +- 0.17) | 4.56 | 4.34 | 4.42 |
+| chi-square per degree of freedom, first / second run | 20 / 14 | 17 / 13 | 22 / 13 |
+
+- With the angle made positive, SX errors of about 1 percent on the first star reproduce the first run's displacement without a fit to s124. An ordinary pulse error is
+  therefore a live explanation of the displacement, against the approved text, which gave it little room.
+- The probes read SX errors of at most 0.2 percent on the second star, which fits a displacement that does not recur there. This is a hypothesis: no fit is good, and the choice of
+  sign convention decides the first row of the comparison. A train of negative quarter turns on Garnet, or IQM's statement of the convention, separates the two.
+- The verdict of the run does not use any of these numbers.
