@@ -20,23 +20,25 @@ Distances are total variation distances from the ideal of the mesh that the serv
 
 - **Switching alone does not break the routing.** The October jobs switched 75 times and no setting reached the failing range. Their meshes are random and lie farther from their ideals than the later ones.
 - **The chip of that day alone does not break it either.** Two and a half hours after the failing jobs, nine of ten settings from mode 20 passed on the same circuit and seeds.
-- What remains is the combination: naming two inputs in a job of one circuit with compilation seeds, on the service of that time. A fault that lasted less than two and a half hours is not excluded.
+- What remains is the form of the failing jobs on the service of that time: one circuit with compilation seeds whose settings name their input, two of them in turn. The replay named no input, so the naming alone may have
+  been the fault that day; on 2026-12-22 it was harmless. A fault that lasted less than two and a half hours is not excluded.
 
 ## What the failing settings are not
 
 | Reading | Least distance among the failing settings | Verdict |
 |---|---:|---|
-| the photon entered another mode of the same mesh | 0.302 | no |
-| the chip still held the mesh of the setting before, photon in mode 20 | 0.280 | no |
-| the counts of the setting before were returned again | 0.827 | no |
+| the photon entered another mode of the same mesh (45 settings) | 0.299 | no |
+| the chip still held the other mesh of the setting before, photon in mode 20 (21 settings after the other mesh) | 0.280 | no |
+| the counts of the setting before were returned again (the same 21) | 0.811 | no |
 
 Passing settings from mode 20 on this circuit lie within 0.165.
 
-## A setting that repeats the one before it
+## A setting that ran on the mesh of the one before it
 
 One job of 2026-10-22 (`transform-repeat-block-0`, 24 settings, eight circuits three times over) shows another fault. Its seventh circuit gave, in all three rounds, the distribution of the sixth:
-0.031 to 0.034 from the setting before and 0.996 to 0.997 from its own ideal. The other 21 settings pass. Either the chip kept the mesh of the setting before or the service returned
-the wrong circuit; the counts do not tell which. No other stored one-photon setting does this.
+0.031 to 0.034 from the setting before and 0.996 to 0.997 from its own ideal. The other 21 settings pass. The circuit that the service returned for these
+three is the one requested (distance 0.000 from the requested column), so the returned record is right and the chip did not run it: it kept the mesh of the setting before. Why this circuit is skipped each time is open. No
+other stored one-photon setting does this.
 
 An analysis that takes the returned circuit as what ran misreads such a setting. Compare each setting with the ideal of the one before it, too.
 

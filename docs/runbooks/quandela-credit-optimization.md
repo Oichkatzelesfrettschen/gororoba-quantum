@@ -64,7 +64,8 @@ report that a retained run read before the month (midnight in Paris, the earlier
 two candidates). On the stored reports it gives 309 s for 2026-12-23, the figure of the
 portal's balance page that day. `month --left N` stores the page's own figure beside the
 token, which then serves for the rest of the month; use it when jobs ran elsewhere or no
-run was retained. Conflict in the source: the same offer record still
+run was retained, from a page loaded after the last job ended. A running or queued job is
+absent from the report, so `plan` counts it with 300 s. Conflict in the source: the same offer record still
 carries `monthly_quota` 200 and a job example priced in credits.
 
 ## Vocabulary

@@ -67,6 +67,15 @@ def test_a_report_between_the_two_midnights_is_no_reference(tmp_path: Path) -> N
     require(month["left"] == 500, f"{month}")
 
 
+def test_a_report_read_late_in_a_collection_counts_at_its_own_time(tmp_path: Path) -> None:
+    """The collection began before midnight in Paris; its usage report was read after it and holds a new job."""
+    retained(tmp_path, "a", "2026-12-30T00:00:00+00:00", 1000)
+    record = {"collected_utc": "2026-12-31T22:59:50+00:00", "usage_after_utc": "2026-12-31T23:04:00+00:00"}
+    (tmp_path / "a/results.json").write_text(json.dumps({**record, "usage_after": usage(1200)}))
+    month = qd.month_seconds(usage(1200), tmp_path / "absent.json", at("2027-01-01T00:10:00+00:00"), tmp_path)
+    require(month["left"] == 400, f"{month}")
+
+
 def test_the_balance_page_replaces_the_retained_reference_for_its_month(tmp_path: Path) -> None:
     retained(tmp_path, "a", "2026-11-28T00:00:00+00:00", 1000)
     balance = tmp_path / "balance.json"
@@ -143,6 +152,28 @@ def test_plan_and_submit_refuse_a_job_longer_than_what_is_left(
         with pytest.raises(qd.PlatformError, match="QPU seconds left of the month"):
             action()
     require(not (case / "job-body.json").exists(), "a refused submission wrote a body")
+
+
+def test_a_simulator_job_reads_no_month(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    case = stub(tmp_path, monkeypatch, 0, kind="simulator")
+    monkeypatch.setattr(qd, "month_now", lambda: pytest.fail("a simulator read the month"))
+    require("month_at_plan" not in qd.plan(case, "qpu:belenos", 1.12, 227.16, 1.0), "a simulator plan holds a month")
+
+
+def test_an_open_job_counts_with_the_longest_duration(capsys: pytest.CaptureFixture[str]) -> None:
+    month = {"left": 400, "basis": "stub"}
+    idle, busy = {"num_concurrent_jobs": 0, "num_jobs_in_queue": 0}, {"num_concurrent_jobs": 1, "num_jobs_in_queue": 0}
+    qd.require_month_seconds(month, idle, 300, 101, 300)
+    with pytest.raises(qd.PlatformError, match="exceed the 100 QPU seconds"):
+        qd.require_month_seconds(month, busy, 300, 101, 300)
+    require(not capsys.readouterr().err, "a cap that fits draws no warning")
+
+
+def test_a_balance_is_refused_while_a_job_is_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stub(tmp_path, monkeypatch, 400)
+    monkeypatch.setattr(qd, "availability", lambda: {"num_concurrent_jobs": 1, "num_jobs_in_queue": 0})
+    with pytest.raises(qd.PlatformError, match="no job running"):
+        qd.store_balance(309)
 
 
 def test_store_balance_keeps_the_counter_of_the_same_moment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

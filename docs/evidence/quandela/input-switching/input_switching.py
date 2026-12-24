@@ -5,10 +5,10 @@ Exploratory: written on 2026-12-24 after the runs were read. Every retained sett
 
   switching_jobs: each job whose settings use more than one input mode, with the distances by input mode.
   same_input_jobs: the jobs of 2026-11-28 and later that keep one input mode.
-  failing_input_20: for the failing settings of 2026-11-28, the distance to the nearest other input of the same mesh
-    and to the mesh of the setting before it.
+  failing_input_20: for the failing settings of the switching jobs of 2026-11-28, the distance to the nearest other
+    input of the same mesh and, after another mesh, to that mesh and to the counts of the setting before.
   repeats_of_the_setting_before: settings of any job that lie within NEAR of the ideal of the setting before them and
-    beyond FAR from their own.
+    beyond FAR from their own, with the distance of the returned circuit from the requested column.
 
 Usage: python3 docs/evidence/quandela/input-switching/input_switching.py (--out PATH | --check)
 """
@@ -94,7 +94,10 @@ def summary(submitted: str, name: str, rows: list[dict[str, Any]]) -> dict[str, 
 
 def record() -> dict[str, Any]:
     ideal = Ideals()
-    switching, steady, failing, repeats = [], [], [], []
+    switching, steady, repeats = [], [], []
+    own: list[float] = []
+    held: list[float] = []
+    copied: list[float] = []
     settings = 0
     for name, run in opening_states.collected():
         submitted = json.loads((run / "submission.json").read_text(encoding="utf-8"))["submitted_utc"]
@@ -104,24 +107,32 @@ def record() -> dict[str, Any]:
             switching.append(summary(submitted, name, rows))
         elif rows and submitted >= OUTAGE_DAY:
             steady.append(summary(submitted, name, rows))
+        design = json.loads((run / "cases.json").read_text(encoding="utf-8")).get("settings") or []
         for before, row in zip([None, *rows], rows, strict=False):
+            failed = submitted[:10] == OUTAGE_DAY and row["input"] == 20 and row["distance"] > opening_states.LIMIT
+            if failed and len({entry["input"] for entry in rows}) > 1:
+                shares, served = row["shares"], row["mesh"]
+                own.append(min(opening_states.distance(shares, ideal(served, k)) for k in range(mesh.MODES)))
+                if before is not None and before["mesh"] != served:
+                    held.append(opening_states.distance(shares, ideal(before["mesh"], 20)))
+                    copied.append(opening_states.distance(shares, before["shares"]))
             if before is None or before["index"] + 1 != row["index"]:
                 continue
             to_before = opening_states.distance(row["shares"], ideal(before["mesh"], before["input"]))
             if to_before < NEAR and row["distance"] > FAR:
+                asked = np.zeros(mesh.MODES)
+                column = np.array(design[row["index"]]["column"])
+                asked[: len(column)] = (column**2).sum(axis=1)
+                returned = ideal(row["mesh"], row["input"])
                 repeats.append(
                     {
                         "job": name,
                         "index": row["index"],
                         "distance_from_own": f"{row['distance']:.3f}",
                         "distance_from_setting_before": f"{to_before:.3f}",
+                        "returned_circuit_from_the_requested_one": f"{opening_states.distance(asked, returned):.3f}",
                     }
                 )
-            if submitted[:10] == OUTAGE_DAY and row["input"] == 20 and row["distance"] > opening_states.LIMIT:
-                own = [opening_states.distance(row["shares"], ideal(row["mesh"], k)) for k in range(mesh.MODES)]
-                failing.append((min(own), to_before, before["mesh"] != row["mesh"]))
-                failing[-1] += (opening_states.distance(row["shares"], ideal(before["mesh"], 20)),)
-    after_other = [entry for entry in failing if entry[2]]
     return {
         "schema": "belenos-input-switching-v1",
         "one_photon_settings": settings,
@@ -129,11 +140,11 @@ def record() -> dict[str, Any]:
         "switching_jobs": switching,
         "same_input_jobs": steady,
         "failing_input_20": {
-            "settings_with_a_setting_before": len(failing),
-            "least_distance_from_any_input_of_the_same_mesh": f"{min(entry[0] for entry in failing):.3f}",
-            "after_another_mesh": len(after_other),
-            "least_distance_from_the_mesh_before_at_input_20": f"{min(entry[3] for entry in after_other):.3f}",
-            "least_distance_from_the_setting_before": f"{min(entry[1] for entry in after_other):.3f}",
+            "settings": len(own),
+            "least_distance_from_any_input_of_the_same_mesh": f"{min(own):.3f}",
+            "after_another_mesh": len(held),
+            "least_distance_from_the_mesh_before_at_input_20": f"{min(held):.3f}",
+            "least_distance_from_the_counts_before": f"{min(copied):.3f}",
         },
         "repeats_of_the_setting_before": repeats,
     }
