@@ -244,7 +244,7 @@
     "exact": {
       "octonion_basis_associator_failures": 168,
       "walsh_transfer_holds_on_every_octonion_pair": true,
-      "sedenion_left_alternative_failures": 336,
+      "sedenion_left_alternative_failures_on_basis_pair_sums": 336,
       "sedenion_pairs_whose_associator_signs_are_no_character": 84
     },
     "device": {

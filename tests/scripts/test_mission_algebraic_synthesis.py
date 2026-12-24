@@ -63,6 +63,13 @@ def test_collection_status_refuses_another_schema_job_or_an_empty_status() -> No
         collection(schema="qd-collection-v0"),
         collection(job_id="65755d93-5dd6-4e42-afe9-0c0f184e500c"),
         collection(status={"status": None}),
+        collection(status={"status": "   "}),
+        collection(status="canceled"),
+        collection(samples=True),
+        collection(samples=-1),
+        collection(samples=None),
+        collection(data={"job_id": "65755d93-5dd6-4e42-afe9-0c0f184e500c"}),
+        collection(data={"status": "completed"}),
     ):
         with pytest.raises(RuntimeError):
             mas.collection_status(bad, mas.M2_QPU_JOB)
@@ -78,7 +85,19 @@ def test_conclusions_follow_the_computed_values() -> None:
     sedenion = {"left_alternative_failures_on_basis_pair_sums": 336, "failed_pairs_count": 84}
     classes = mas.evidence_classes(octonion, sedenion, "MISSING", "REFUSED", "CANCELED")
     check(classes["exact"]["walsh_transfer_holds_on_every_octonion_pair"] is True)
-    check(classes["exact"]["sedenion_left_alternative_failures"] == 336)
+    check(classes["exact"]["sedenion_left_alternative_failures_on_basis_pair_sums"] == 336)
+    check(classes["exact"]["octonion_basis_associator_failures"] == 168)
+    check(classes["exact"]["sedenion_pairs_whose_associator_signs_are_no_character"] == 84)
+    moved = mas.evidence_classes(
+        dict(octonion, basis_associator_failures=1),
+        {"left_alternative_failures_on_basis_pair_sums": 2, "failed_pairs_count": 3},
+        "MISSING",
+        "REFUSED",
+        "CANCELED",
+    )["exact"]
+    check(moved["octonion_basis_associator_failures"] == 1)
+    check(moved["sedenion_left_alternative_failures_on_basis_pair_sums"] == 2)
+    check(moved["sedenion_pairs_whose_associator_signs_are_no_character"] == 3)
     check(classes["device"] == {"mission_1_single_photon_analysis": "MISSING", "mission_2_two_photon_job": "CANCELED"})
     check(classes["simulated"]["mission_2_two_photon_twin_analysis"] == "REFUSED")
     partial = dict(octonion, flint_exact_transfers=20)
@@ -93,4 +112,10 @@ def test_conclusions_follow_the_computed_values() -> None:
 def test_octonions_are_alternative_and_sedenions_are_not() -> None:
     check(mas.basis_associator_failures(8) == 168, "7 lines x 6 ordered pairs x 4 off-line units")
     check(mas.left_alternative_failures(8) == 0)
-    check(mas.left_alternative_failures(16) > 0)
+    check(mas.left_alternative_failures(16) == 336)
+
+
+def test_the_seed_origin_follows_the_seed_spelling() -> None:
+    check(mas.seed_origin("default").startswith("ANU"))
+    check(mas.seed_origin("qrng:docs/evidence/anu_qrng/draw.json#0").startswith("ANU"))
+    check(mas.seed_origin("repro:7") == "caller-supplied reproduction seed")

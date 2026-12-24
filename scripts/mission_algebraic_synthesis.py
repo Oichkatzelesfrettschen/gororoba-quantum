@@ -143,11 +143,12 @@ def evaluate_octonion_non_associativity() -> dict[str, Any]:
         if exact:
             flint_exact_transfers += 1
 
+    associator_failures = basis_associator_failures(8)
     return {
         "algebra": "Cayley-Dickson Octonions (O)",
         "dimension": 8,
-        "basis_associator_failures": basis_associator_failures(8),
-        "is_associative": basis_associator_failures(8) == 0,
+        "basis_associator_failures": associator_failures,
+        "is_associative": associator_failures == 0,
         "left_alternative_failures_on_basis_pair_sums": left_alternative_failures(8),
         "total_imaginary_pairs": len(ALL_PAIRS),
         "fano_lines_count": len(lines),
@@ -194,11 +195,12 @@ def evaluate_sedenion_non_alternativity() -> dict[str, Any]:
     active_modes = [int(i) for i in range(16) if abs(col0[i]) > 1e-6]
     probabilities = {str(i): round(float(col0[i] ** 2), 4) for i in active_modes}
 
+    alternative_failures = left_alternative_failures(16)
     return {
         "algebra": "Cayley-Dickson Sedenions (S)",
         "dimension": 16,
-        "left_alternative_failures_on_basis_pair_sums": left_alternative_failures(16),
-        "is_alternative": left_alternative_failures(16) == 0,
+        "left_alternative_failures_on_basis_pair_sums": alternative_failures,
+        "is_alternative": alternative_failures == 0,
         "total_imaginary_pairs": len(character_pairs) + len(failed_pairs),
         "character_homomorphism_pairs": len(character_pairs),
         "failed_pairs_count": len(failed_pairs),
@@ -272,9 +274,27 @@ def collection_status(collection: dict[str, Any] | None, job_id: str) -> tuple[s
         return "PENDING_COLLECTION", None
     require(collection.get("schema") == "qd-collection-v1", f"collection schema {collection.get('schema')}")
     require(collection.get("job_id") == job_id, f"collection of job {collection.get('job_id')}, expected {job_id}")
-    status = collection["status"]["status"]
-    require(isinstance(status, str) and bool(status), f"collection status {status!r}")
-    return status.upper(), int(collection["samples"])
+    envelope = collection.get("status")
+    if not isinstance(envelope, dict):
+        raise RuntimeError(f"collection status envelope {envelope!r}")
+    status = envelope.get("status")
+    if not isinstance(status, str) or not status.strip():
+        raise RuntimeError(f"collection status {status!r}")
+    samples = collection.get("samples")
+    if type(samples) is not int or samples < 0:
+        raise RuntimeError(f"collection samples {samples!r}")
+    data = collection.get("data")
+    if isinstance(data, dict):
+        require(data.get("job_id", job_id) == job_id, f"collection data of job {data.get('job_id')}")
+        require(data.get("status", status) == status, f"collection data status {data.get('status')!r}")
+    return status.strip().upper(), samples
+
+
+def seed_origin(seed_spelling: str) -> str:
+    """The origin a seed spelling names: the allocated ANU draw for the default and a qrng: reference."""
+    if seed_spelling == "default" or seed_spelling.startswith("qrng:"):
+        return "ANU Quantum Random Numbers (Vacuum Fluctuation Homodyne)"
+    return "caller-supplied reproduction seed"
 
 
 def qpu_status(report: dict[str, Any] | None, collected: tuple[str, int | None]) -> tuple[str, int | None]:
@@ -302,7 +322,9 @@ def evidence_classes(
             "walsh_transfer_holds_on_every_octonion_pair": (
                 octonion["flint_exact_transfers"] == octonion["total_imaginary_pairs"]
             ),
-            "sedenion_left_alternative_failures": sedenion["left_alternative_failures_on_basis_pair_sums"],
+            "sedenion_left_alternative_failures_on_basis_pair_sums": sedenion[
+                "left_alternative_failures_on_basis_pair_sums"
+            ],
             "sedenion_pairs_whose_associator_signs_are_no_character": sedenion["failed_pairs_count"],
         },
         "device": {
@@ -360,7 +382,7 @@ def synthesize_missions(
     report = {
         "schema": "mission-algebraic-synthesis-v2",
         "qrng_provenance": {
-            "source": "ANU Quantum Random Numbers (Vacuum Fluctuation Homodyne)",
+            "source": seed_origin(seed_spelling),
             "seed_value": seed,
         },
         "seed_source": qrng_seeds.seed_record(
