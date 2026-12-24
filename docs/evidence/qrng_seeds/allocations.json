@@ -4247,6 +4247,91 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T041556Z.json",
    "path": "scripts/cd_gram_chebyshev_moments.py",
    "reason": "Indices 0 to 793 are the basis indices of the drawn supports of the Gram-moment record, read in order by its cursor (100 repeats skipped). The remaining values stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183803Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 1 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183805Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 2 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183807Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 3 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183809Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 4 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183811Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 5 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183813Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 6 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183815Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 7 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183817Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 8 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183819Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 9 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183821Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 10 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183823Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 11 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183825Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 12 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183827Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 13 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183829Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 14 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183831Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 15 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183833Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 16 of 17 of the Gram-moment levels record: indices 0 to 792 are basis indices of its drawn supports, read in stamp order by its cursor; the remaining values stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183835Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 17 of 17 of the Gram-moment levels record: planned in its predictions and made with the others; the cursor stops in draw 16, so no value is read and the draw stays unused."
   }
  ]
 }
