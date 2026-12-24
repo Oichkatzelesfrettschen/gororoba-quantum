@@ -108,7 +108,8 @@ def test_a_circuit_without_a_cz_fails_the_exact_check(monkeypatch: pytest.Monkey
 def test_the_model_device_reads_no_displacement() -> None:
     counts, ones = device_counts({})
     require(star.decide(counts)["s124"]["verdict"] == "does not recur", "the model device shows no displacement")
-    require(all(abs(size or 0.0) < 1e-3 for size in sizes(ones).values()), "the probes of a clean device read zero")
+    clean = list(sizes(ones).values())
+    require(all(size is not None and abs(size) < 1e-3 for size in clean), "the probes of a clean device read zero")
 
 
 @pytest.mark.parametrize("offset", [0.0, 0.03])
@@ -182,6 +183,7 @@ def test_split_counts_keeps_the_probe_signs_apart_and_refuses_a_wrong_width() ->
         star.split_counts(names, measurements, PREDICTION)
 
 
+@pytest.mark.audit
 def test_the_retained_run_replays_to_its_analysis() -> None:
     text = json.dumps(star.analyze_run(RUN), indent=1, sort_keys=True) + "\n"
     require(text == (RUN / "analysis.json").read_text(encoding="utf-8"), "the analysis of the retained run")

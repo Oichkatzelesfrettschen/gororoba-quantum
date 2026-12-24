@@ -71,6 +71,14 @@ The Advisor checked the correction table against `pulse-model.json` and confirme
 | The known failure of the first case's builder may run in the hosted lane | Refuted: `test_builder_regenerates_the_retained_case` carries the audit marker, which the lane leaves out |
 | The pull-request text omits the pulse model and the withdrawal | Fixed |
 
+## Hosted Codex round, head aca2faa3c
+
+| Finding | Disposition |
+|---|---|
+| The replay of the retained run sits in the hosted suite | Fixed: it carries the audit marker |
+| `iqm_a5_pulse_model.py` starts its own process pool | Fixed: it maps through `parallel.ordered_map`; the record keeps its bytes |
+| The clean-probe check passes on an unresolved probe | Fixed: every probe must resolve |
+
 ## Open
 
 - Retained coherent audits of the complex-kernel cases keep the angle scaling until a successor replaces them.

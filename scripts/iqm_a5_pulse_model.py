@@ -11,7 +11,7 @@ one relative SX error to all four qubits of the second star. "held_out" fits an 
 coupler, a CZ loss factor and a T2 factor to the retained outcome counts of a first-star run without s124, and predicts
 s124.
 
-Usage: "$PYTHON" scripts/iqm_a5_pulse_model.py [--out FILE] [--jobs N]
+Usage: "$PYTHON" scripts/iqm_a5_pulse_model.py [--out FILE]
 """
 
 from __future__ import annotations
@@ -21,7 +21,6 @@ import json
 import math
 import sys
 from collections.abc import Callable
-from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +33,7 @@ import iqm_sim  # noqa: E402
 from iqm_signed_probe import DURATIONS  # noqa: E402
 
 import iqm_records  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 Key = tuple[str, str, str]
@@ -206,13 +206,13 @@ def counts_of(run: str) -> dict[Key, Array]:
     return out
 
 
-def held_out(pool: Any, case: str, run: str, rule: str) -> dict[str, Any]:
+def held_out(case: str, run: str, rule: str) -> dict[str, Any]:
     """Damped least squares on the outcome frequencies of the operands other than s124."""
     counts, device = counts_of(run), Device(case)
     keys = [k for k in device.circuits if k[0] != "s124"]
 
     def residuals(points: list[Array]) -> list[Array]:
-        laws = pool.map(law_of, [(case, k, x, rule) for x in points for k in keys], chunksize=3)
+        laws = ordered_map(law_of, [(case, k, x, rule) for x in points for k in keys])
         rows = []
         for n, x in enumerate(points):
             parts = [
@@ -259,14 +259,12 @@ def shift(item: tuple[str, float]) -> dict[str, float]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     record: dict[str, Any] = {"shifts": {}, "held_out": {}}
-    with Pool(args.jobs) as pool:
-        for rule in RULES:
-            rows = pool.map(shift, [(rule, size) for size in SIZES])
-            record["shifts"][rule] = {f"{size:+.2f}": row for size, row in zip(SIZES, rows, strict=True)}
-            record["held_out"][rule] = {name: held_out(pool, *RUNS[name], rule) for name in RUNS}
+    for rule in RULES:
+        rows = ordered_map(shift, [(rule, size) for size in SIZES], min_items=1)
+        record["shifts"][rule] = {f"{size:+.2f}": row for size, row in zip(SIZES, rows, strict=True)}
+        record["held_out"][rule] = {name: held_out(*RUNS[name], rule) for name in RUNS}
     text = json.dumps(record, indent=1) + "\n"
     if args.out:
         args.out.write_text(text)
