@@ -141,6 +141,25 @@ class TrackTest(unittest.TestCase):
                 c = sky.track(w.frame, P, device="cuda")
                 self.assertLess(float(np.abs(a - c).max()), 1e-3)
 
+    def test_device_admission_equals_the_host_reduction(self):
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch is not installed")
+        w = self.world
+        devices = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
+        u = cs.halton(300, 4) * np.linspace(0.02, 1.0, 300)[:, None]
+        P = w.frame.params_from_unit(0, u)
+        P[7] = np.nan
+        for device in devices:
+            with self.subTest(device=device):
+                ref = w.sky19.track(w.frame, cs.reference_params(w.frame), device)[0]
+                t = cs.to_numpy(w.sky19.torch_track(w.frame, P, device))
+                want = (np.linalg.norm(t - ref[None], axis=2).max(axis=1) <= cs.ADMIT_PX) & np.isfinite(P).all(axis=1)
+                got = cs.admit(w.frame, w.sky19, ref, P, device, chunk=64)
+                np.testing.assert_array_equal(got, want)
+                self.assertTrue(want.any() and not want.all())
+
 
 class ScorerMaskTest(unittest.TestCase):
     """Scorer.base and Scorer.scores on a synthetic stack: uncovered bins read nothing, covered bins stay on their own

@@ -600,9 +600,21 @@ def reference_params(frame: Frame):
 def admit(frame: Frame, sky19: Sky, ref, P, device=None, chunk=1 << 16):
     """True where the sector 19 track of a row lies within ADMIT_PX of the reference track at every bin."""
     ok = np.zeros(len(P), bool)
+    if device is None:
+        for a in range(0, len(P), chunk):
+            t = sky19.track(frame, P[a : a + chunk], device)
+            ok[a : a + chunk] = np.linalg.norm(t - ref[None], axis=2).max(axis=1) <= ADMIT_PX
+        return ok & np.isfinite(P).all(axis=1)
+    import torch
+
+    r = torch.as_tensor(np.asarray(ref, np.float64), device=device)[None]
     for a in range(0, len(P), chunk):
-        t = sky19.track(frame, P[a : a + chunk], device)
-        ok[a : a + chunk] = np.linalg.norm(t - ref[None], axis=2).max(axis=1) <= ADMIT_PX
+        # numpy's norm step by step, one IEEE operation a kernel, so each distance keeps its bits and only one boolean
+        # a row leaves the device; a NaN distance fails the comparison, as it fails numpy's max.
+        d = sky19.torch_track(frame, P[a : a + chunk], device) - r
+        sq = d * d
+        dist = torch.sqrt(sq[..., 0] + sq[..., 1])
+        ok[a : a + chunk] = to_numpy((dist <= ADMIT_PX).all(dim=1))
     return ok & np.isfinite(P).all(axis=1)
 
 
