@@ -60,6 +60,17 @@ lost in a restart of the host and read back from the reader's session store.
 | Other starting points of the fit lower the residual by at most 0.7 percent and move s124 by at most 0.04 | Added to `CASE.md` |
 | s412 and the null under all probed errors read 11.98 and 8.19, against 11.94 and 8.17 from the earlier reader's simulator | Fixed: `CASE.md` states about 12.0 and about 8.2 |
 
+## Last read: the Advisor, head 595836779
+
+The Advisor checked the correction table against `pulse-model.json` and confirmed the refutation of the 4.62 mean.
+
+| Finding | Disposition |
+|---|---|
+| The compiler version live during the November runs was not checked | Fixed: the functions are equal in 14.0.3, 15.0.0 and 16.1.1; `CASE.md` names the versions and wheel digests |
+| The case omits that 2 percent is ten times the probed errors of the second star | Added to `CASE.md` |
+| The known failure of the first case's builder may run in the hosted lane | Refuted: `test_builder_regenerates_the_retained_case` carries the audit marker, which the lane leaves out |
+| The pull-request text omits the pulse model and the withdrawal | Fixed |
+
 ## Open
 
 - Retained coherent audits of the complex-kernel cases keep the angle scaling until a successor replaces them.

@@ -157,8 +157,9 @@ explain neither the lost signal nor the offsets of this run.
 ## Correction after the run: the pulse rule of the compiler
 
 The section "What is known without a new run" states the shifts of a pulse error, and the exploratory fits, for a decomposition into two SX pulses that is exact
-without an error but is not the one IQM plays. The source of iqm-pulse (15.0.0 and 16.1.1, `gates/prx.py`) folds a negative angle to its absolute value with the
-phase moved by pi, and plays a half turn as two pulses of one phase. That Garnet's service compiles with this package is an inference from the implementation name
+without an error but is not the one IQM plays. The source of iqm-pulse (`gates/prx.py`) folds a negative angle to its absolute value with the
+phase moved by pi, and plays a half turn as two pulses of one phase; the functions concerned are the same in 14.0.3 (wheel sha256 39a1177f8e57), 15.0.0
+(4cb1681d19f5) and 16.1.1 (ebffe4d5090d), while the first-star runs and this one ran after Garnet's upgrade to IQM OS 4.7, whose documentation lists 15.0.0. That Garnet's service compiles with this package is an inference from the implementation name
 `drag_crf_sx`. `scripts/iqm_a5_pulse_model.py` computes both rules and writes [pulse-model.json](pulse-model.json) (exploratory, 2026-12-24):
 
 | Quantity | rule of the approved text | rule of the compiler |
@@ -172,5 +173,5 @@ phase moved by pi, and plays a half turn as two pulses of one phase. That Garnet
 - Under the compiler's rule the errors fitted to the other operands predict no displacement of s124 for either first-star run (other starting points of the fit move the prediction by at most 0.04), so the agreement of the approved
   text with the second run is withdrawn.
 - A pulse error of -2 percent on all four qubits would be large enough to give the displacement. The counts of the other operands do not call for it, but no fit is
-  good and the pulse errors of the first star were never measured, so it is not excluded. The probes of this case on the first star would decide it.
+  good and the pulse errors of the first star were never measured, so it is not excluded. It is ten times what the probes read on the second star (at most 0.2 percent). The probes of this case on the first star would decide it.
 - The displacement of the first star stays unexplained. The verdict of the run uses none of these numbers.

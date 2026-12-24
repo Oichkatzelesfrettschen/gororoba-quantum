@@ -1,8 +1,8 @@
 """Response of the A_5 complex-kernel readings to a pulse error under the PRX rule of IQM's compiler (exploratory).
 
-Garnet's default PRX implementation is drag_crf_sx. iqm-pulse 15.0.0 and 16.1.1 (gates/prx.py, PRX_CustomWaveformsSX
-and _normalize_params) fold a negative angle to its absolute value with the phase moved by pi, play one SX pulse for a
-quarter turn and two SX pulses of one phase for a half turn, and use
+Garnet's default PRX implementation is drag_crf_sx. iqm-pulse 14.0.3, 15.0.0 and 16.1.1 (gates/prx.py,
+PRX_CustomWaveformsSX and _normalize_params) fold a negative angle to its absolute value with the phase moved by pi,
+play one SX pulse for a quarter turn and two SX pulses of one phase for a half turn, and use
 Rz(phi - pi/2) SX Rz(pi - theta) SX Rz(-phi - pi/2) for any other angle. The rule "approved" is the decomposition behind
 the numbers of the approved case text; it agrees with the compiler only without an error.
 
