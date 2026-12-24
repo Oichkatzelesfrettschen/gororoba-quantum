@@ -160,8 +160,11 @@ H^0=Z, H^6=Z/2, H^11=Z.
 ```
 
 The base is simply connected, and every positive-degree cup product vanishes by degree. **Inferred:** this cellular
-calculation also gives `K^0=Z+(Z/2)` and `K^1=Z` through the complex K-theory Atiyah-Hirzebruch spectral sequence;
-degree and torsion leave every differential zero.
+calculation also gives `K^0=Z+(Z/2)` and `K^1=Z` through the complex K-theory
+[Atiyah-Hirzebruch spectral sequence](#standard-topology-references); degree and torsion leave every differential zero.
+The sequence needs a space with the homotopy type of a finite complex, which the four-cell model is. Its even
+differentials vanish, and by degree two odd ones could connect nonzero groups: `d_5: H^6 -> H^11` is a homomorphism
+`Z/2 -> Z`, so zero, and `d_11: H^0 -> H^11` is zero because a base point splits off the constant class.
 
 The producer computes which restrictions enter the homogeneous calculation. It solves the actual derived stabilizer
 at the `N_+` representative, restricts its three generators to `Im(O)` and to the adjoint action on the fourteen
@@ -438,7 +441,10 @@ The sphere fiber is simply connected, so
 `pi_1(V_unit)=Z^2`.
 
 The cohomological Wang map on `H^6(S^6;Z)` is multiplication by `1-(-1)=2`. The mapping torus has `H^0=H^1=Z`,
-`H^7=Z/2`, and zero cohomology in every other positive degree. The Kunneth theorem then gives
+`H^7=Z/2`, and zero cohomology in every other positive degree. The homology sequence of a mapping torus is Example 2.48
+of [Hatcher's *Algebraic Topology*](#standard-topology-references); the cohomology form used here is **Inferred** by the
+same derivation from the pair of the mapping torus and one fiber. The Kunneth theorem, Theorem 3.15 of that book with
+the circle as the factor of finitely generated free cohomology, then gives
 
 ```text
 H^0(V_unit;Z) = Z,
@@ -458,6 +464,14 @@ K^1(M_-) = Z + Z/2,
 K^0(V_unit) = K^1(V_unit) = Z^2 + Z/2,
 reduced K^0(V_unit) = Z + Z/2.
 ```
+
+[Hatcher's *Vector Bundles and K-Theory*](#standard-topology-references) states the two tools for compact Hausdorff
+spaces, and `M_-` and `S^1 x M_-` are compact: the six-term exact sequence of a closed pair (p. 55), and the splitting
+of the reduced group of a product into those of the smash product and of the two factors (p. 54). **Inferred:** the
+six-term sequence of the pair of `M_-` and one fiber is the K-theory Wang sequence, and the splitting with
+`reduced K^0(S^1)=0` gives `reduced K^0(S^1 x M_-)=reduced K^0(M_-)+K^1(M_-)`. The
+[note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) writes out both steps. The K-groups of `V_unit`,
+which is not compact, are those of this compact model.
 
 The compact stabilizer calculation was repeated at three projective ratios, including the infinity chart, two
 principal Gram types, the collinear endpoint, and the `rho=0` boundary:
@@ -1030,12 +1044,31 @@ The proof-level topology arguments use these standard references; the exact prod
 and representation-theoretic inputs.
 
 - Dale Husemoller, *Fibre Bundles*, third edition, Graduate Texts in Mathematics 20, Springer, 1994, Chapter 9,
-  Theorem 1.5, p. 112: stable-range cancellation for real and complex vector bundles.
+  Theorem 1.5, p. 112: stable-range cancellation for real and complex vector bundles. Theorem 3.8, p. 117: over a space
+  on which every bundle has a complement in a trivial bundle, `xi - rank(xi)` maps bundles onto reduced K-theory, and
+  two bundles have the same image exactly when they become isomorphic after adding trivial bundles. The complement
+  exists over every finite-dimensional CW complex (Chapter 3, p. 32).
+  [Note](../../notes/papers/husemoller-1994-fibre-bundles.md).
 - Luke Hodgkin, “The equivariant Kunneth theorem in K-theory,” in *Topics in K-Theory*, Lecture Notes in Mathematics
   496, Springer, 1975, pp. 1–101: the Tor spectral sequence for homogeneous spaces used for `G_2/SU(2)`.
 - Raoul Bott, “The stable homotopy of the classical groups,” *Annals of Mathematics* 70 (1959), pp. 313–337:
-  periodicity and `pi_6(U)=0` (pp. 314–315). The paper states stability without a range; the standard stable range
-  `k<2n` for `U(n)`, from the fibrations `U(n) -> U(n+1) -> S^(2n+1)`, gives `pi_6(U(6))=0`.
+  periodicity and `pi_6(U)=0` (pp. 314–315). The paper states stability without a range. Husemoller, Chapter 8,
+  Theorem 4.1 and Remark 4.2 (pp. 94–95), gives it: `pi_i(U(n)) -> pi_i(U)` is an isomorphism for `i<=2n-1`, and
+  `6<=11` gives `pi_6(U(6))=pi_6(U)=0`.
+- M. F. Atiyah and F. Hirzebruch, “Vector bundles and homogeneous spaces,” *Proceedings of Symposia in Pure Mathematics*
+  3 (1961), 7–38, read in the reprint in J. F. Adams, *Algebraic Topology: A Student's Guide*, Cambridge University
+  Press, 1972, the theorem of 2.1, reprint p. 207: for a finite simplicial complex, a spectral sequence from
+  `H^p(X;K^q(point))` to `K^*(X)` filtered by skeleta, with `d_r=0` for even `r`. Page 208 extends it from `r=2` on to
+  every space with the homotopy type of a finite complex. Both of its collapse conditions, no torsion or no odd
+  cohomology, fail for `V_2(R^7)`.
+  [Note](../../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md).
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Example 2.48, pp. 151–152: the long exact
+  homology sequence of a mapping torus, with first map `1-g_*`; Theorem 3.15, p. 216: the cross product is an
+  isomorphism for CW complexes when one factor has finitely generated free cohomology in every degree.
+  [Note](../../notes/papers/hatcher-2002-algebraic-topology.md).
+- Allen Hatcher, *Vector Bundles and K-Theory*, Version 2.2, 2017, pp. 51–56: exactness for a closed pair of compact
+  Hausdorff spaces, the splitting for a product, Bott periodicity and the six-term sequence.
+  [Note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md).
 
 ## Scope
 

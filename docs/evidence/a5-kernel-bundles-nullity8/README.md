@@ -431,6 +431,17 @@ the removed radial factor are contractible, so each unit section has the homotop
 nonreductive covariant-fibering reference is G. D. Mostow, “Covariant Fiberings of Klein Spaces II,” *American
 Journal of Mathematics* 84 (1962), 466–474; this sequel replaces the former citation to the 1955 first paper alone.
 
+The 1962 sequel is neither held nor read. The statement read is Theorem 3.1 of the first paper, G. D. Mostow, “On
+Covariant Fiberings of Klein Spaces,” *American Journal of Mathematics* 77 (1955), 247–278, p. 260
+([note](../../notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md)). For a connected Lie group `G`, a closed
+connected subgroup `C`, and a maximal compact subgroup `M` of `G` that contains a maximal compact subgroup of `C`,
+`G/C` has a strong deformation retraction onto a subset homeomorphic to `M/(M cap C)`. The theorem has no
+reductivity hypothesis. **Inferred:** `H` is connected, so the theorem applies to `H/S^0` directly, unipotent radical
+included, at every point where `K` contains a maximal compact subgroup of `S^0`; that condition is the one called
+Mostow-adapted below. It covers E8-bar, `Iso`, and `X_+-`, whose stabilizers are connected. The `W8` stabilizer has
+two components, and the theorem states nothing on a quotient by a finite component group, so the `W8` core rests on
+the separate finite-component step above.
+
 The recorded `X_+` and `X_-` representatives are not Mostow-adapted: their intersection with the fixed compact form
 is only `SU(2)`, of dimension three. The explicit points `(m+e_3,0,-i m+i e_3)` and
 `(m+e_3,0,i m-i e_3)`, with `m=e_1-i e_2`, are adapted: their full compact stabilizers are `SU(2)` plus one circle,
@@ -442,7 +453,24 @@ The cellular and Kunneth calculations give the groups needed by the bundle invar
 the committed cells in degrees `0,5,6,11` and boundary `d_6=2`. For `G_2`, the standard cells in degrees
 `0,3,5,6,8,9,11,14` have boundaries `d_6=d_9=2`; see Mamoru Mimura and Hirosi Toda, *Topology of Lie Groups, I and
 II*, Translations of Mathematical Monographs 91, American Mathematical Society, 1991. The producer takes that
-standard `G_2` cell structure as an **Inferred** input and computes:
+standard `G_2` cell structure as an **Inferred** input. The 1991 book is not held, and no page of it was read; two
+read sources carry the input:
+
+- Mamoru Mimura and Tetsu Nishimoto, “On the cellular decomposition of the exceptional Lie group G_2,” *Proceedings
+  of the American Mathematical Society* 130 (2002), 2451–2459, Theorem 4.2, p. 2458
+  ([note](../../notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md)): a cellular decomposition of `G_2`
+  with one cell in each of these eight degrees. The paper gives no incidence numbers.
+- Armand Borel, “Sur l'homologie et la cohomologie des groupes de Lie compacts connexes,” *American Journal of
+  Mathematics* 76 (1954), 273–342, Théorème 17.2, pp. 327–328
+  ([note](../../notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md)): `H^*(G_2;Z)` has infinite cyclic
+  summands generated in degrees `3,11,14` and summands of order two generated in degrees `6,9`, beside `H^0=Z`.
+
+**Inferred:** among the eight degrees only `5,6` and `8,9` are adjacent, so every boundary other than `d_6` and `d_9`
+is zero. `H^6` is the cokernel of the transpose of `d_6: Z -> Z`, because the complex has no cell of degree seven, and
+`H^9` is the cokernel of the transpose of `d_9`, because it has none of degree ten. Both groups are `Z/2`, so `d_6`
+and `d_9` are multiplication by 2 up to sign.
+
+The producer computes:
 
 | Core | Nonzero integral cohomology | `K^0` | `K^1` | Reduced `K^0` |
 | --- | --- | --- | --- | --- |
@@ -452,7 +480,13 @@ standard `G_2` cell structure as an **Inferred** input and computes:
 
 The Stiefel K-groups come from the committed Hodgkin calculation, and free Kunneth factors introduce no `Tor` term.
 For `G_2`, Hodgkin's exterior-algebra theorem gives `K^0(G_2)=K^1(G_2)=Z^2`; see Luke Hodgkin, “On the K-Theory of
-Lie Groups,” *Topology* 6 (1967), 1–36.
+Lie Groups,” *Topology* 6 (1967), 1–36, Theorem A, p. 1
+([note](../../notes/papers/hodgkin-1967-k-theory-lie-groups.md)): for a compact connected Lie group `G` with `pi_1(G)`
+torsion-free, `K^*(G)` is the exterior algebra on its primitive elements, which have degree one, and for `G`
+semi-simple of rank `l` the classes `beta(rho_1),...,beta(rho_l)` of the basic representations are a basis of them.
+**Inferred:** `G_2` is simply connected of rank two, so there are two generators in `K^1`, and the even and odd parts
+are each `Z^2`. Statement (11.1), p. 85, of Hodgkin's 1975 paper
+([note](../../notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md)) restates the theorem for generators of `R(G)`.
 
 The falsifier was a complex stabilizer dimension different from sixteen minus the committed orbit dimension, a
 Killing kernel that failed to be an ideal, a claimed unipotent direction represented by a nonnilpotent matrix, a
