@@ -1,6 +1,7 @@
 """API traversal preserves every operation while classifying state and credit effects."""
 
 import hashlib
+import importlib
 import io
 import json
 import shutil
@@ -41,16 +42,6 @@ def test_api_inventory_keeps_charged_gets_separate_from_observations() -> None:
         inventory(document)
 
 
-def test_portal_inventory_retains_methods_and_dynamic_route_literals() -> None:
-    from quandela_api_inventory import portal_routes
-
-    source = 'request$1.get("/api/jobs/page");request$1.post(`/api/jobs/${id}/cancel`);'
-    record = portal_routes(source.encode(), "https://cloud.quandela.com/webide/assets/test.js")
-    actual = [(row["method"], row["literal"]) for row in record["routes"]]
-    if actual != [("GET", "/api/jobs/page"), ("POST", "/api/jobs/${id}/cancel")]:
-        raise RuntimeError("the lexical inventory must preserve each method and the unresolved template literal")
-
-
 def test_offline_api_replay_rejects_a_changed_portal_map(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from quandela_api_inventory import main
 
@@ -84,11 +75,9 @@ def test_historical_raw_capture_rejects_matching_inventory_rewrite(
         api.main()
 
 
-def test_successor_capture_admits_new_bundle_and_replays_offline(
+def test_successor_capture_reads_the_published_schemas_alone_and_replays_offline(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import capture_qd_docs
-
     raw = b'{"info":{"version":"successor"},"paths":{}}'
 
     def response(url: str, timeout: int) -> io.BytesIO:
@@ -97,11 +86,6 @@ def test_successor_capture_admits_new_bundle_and_replays_offline(
         return io.BytesIO(raw)
 
     monkeypatch.setattr(api.urllib.request, "urlopen", response)
-    monkeypatch.setattr(
-        capture_qd_docs,
-        "bundle",
-        lambda url: ("https://cloud.quandela.com/webide/assets/successor.js", b'request$1.get("/api/successor");'),
-    )
     target = tmp_path / "successor"
     monkeypatch.setattr(sys, "argv", ["quandela_api_inventory", str(target), "--capture"])
     if api.main() != 0:
@@ -109,12 +93,8 @@ def test_successor_capture_admits_new_bundle_and_replays_offline(
     monkeypatch.setattr(sys, "argv", ["quandela_api_inventory", str(target)])
     if api.main() != 0:
         raise AssertionError("the successor capture failed its offline replay")
-    portal = target / "portal-route-map.json"
-    retained_portal = portal.read_bytes()
-    portal.write_bytes(retained_portal.replace(b"successor.js", b"mutated.js"))
-    with pytest.raises(ValueError, match="portal"):
-        api.main()
-    portal.write_bytes(retained_portal)
+    if (target / "portal-route-map.json").exists():
+        raise AssertionError("a fresh capture mapped the portal's script file")
     path = target / "cloud-openapi.json"
     path.write_bytes(raw + b" ")
     record = api.inventory(json.loads(path.read_bytes()), strict_references=False)
@@ -154,3 +134,23 @@ def test_historical_code_pins_override_a_rewritten_local_ledger(
     monkeypatch.setattr(sys, "argv", ["quandela_api_inventory", str(target)])
     with pytest.raises(ValueError, match="capture.*digest|capture.*bytes"):
         api.main()
+
+
+@pytest.mark.parametrize(
+    ("module", "arguments"),
+    [
+        ("capture_qd_docs", ["--guide"]),
+        ("capture_qd_docs", ["--legal"]),
+        ("capture_qd_docs", ["--offer"]),
+        ("quandela_api_inventory", ["directory", "--portal-map"]),
+    ],
+)
+def test_no_mode_reads_the_script_files_of_the_portal(
+    monkeypatch: pytest.MonkeyPatch, module: str, arguments: list[str]
+) -> None:
+    script = importlib.import_module(module)
+    monkeypatch.setattr(sys, "argv", [module, *arguments])
+    with pytest.raises(SystemExit) as stop:
+        script.main()
+    if stop.value.code != 2:
+        raise AssertionError(f"{module} {arguments} got past the argument parser")
