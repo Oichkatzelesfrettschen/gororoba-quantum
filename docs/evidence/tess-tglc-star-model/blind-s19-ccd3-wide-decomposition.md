@@ -77,17 +77,23 @@ against the documented 8.9 rate (CUDA C++ Programming Guide 12.6, "Throughput of
 | TF32 tensor | 257 | | |
 | FP8 e4m3 tensor | 990 | | 971 on the 4070 Ti |
 
-Under load the RTX 4090 Laptop holds 2.1 to 2.4 GHz and the 4070 Ti 2.4 to 2.85 GHz; the tensor rows draw the clock
-down furthest, so their per-second rates mislead by up to a fifth, and only the per-clock column compares across GPUs.
+Under load the RTX 4090 Laptop holds 2.1 to 2.4 GHz on the SIMT rows and the FP16, BF16 and TF32 tensor rows, and
+samples 1.71 GHz on the FP32 matrix product and 1.59 GHz on INT8; the 4070 Ti holds 2.4 to 2.85 GHz. A per-second rate
+therefore misleads by up to a third, and the per-clock column is the one that compares across GPUs. Per clock the two
+agree within 4 percent on every tensor row but INT8, which reads 460 on the RTX 4090 Laptop against 371 on the 4070 Ti;
+that row's sampled clock is in doubt and its per-clock figure is open.
 
 Nsight Compute on the two geometry.cu kernels during a member-count plane (RTX 4070 Ti; the workstation refuses counter
 access): kepler_nodes keeps the FP64 pipe 89.5 percent busy with 9.3 of 32 lanes active a warp, and interp_project
-88.5 percent with all 32. The geometry is FP64-pipe bound, so a float32 formulation (C10) addresses the pipe a 70-fold
-faster class sits beside, and the Kepler divergence (C12) wastes about two thirds of the kepler_nodes pipe time.
+88.5 percent with all 32. The geometry is FP64-pipe bound, so a float32 formulation (C10) moves its work to a class 70
+times faster. kepler_nodes runs a fixed six Newton steps over a fixed eight-term Stumpff series, yet executes 9.34 threads
+a warp instruction, with 12 percent of its branch targets divergent; its SASS holds 36 FP64 reciprocal seeds
+(MUFU.RCP64H) and 39 subroutine calls, the compiler's sequences for FP64 division and square root (C12).
 
 The member count's admission through geometry.cu (`--geometry`) keeps every count identical and runs the wide count in
-2.3 s, against 38.2 s through the eager TorchTracker kernels; slab 5 falls from 26 s to 0.6 s, and the profile shows 5,777
-kernels busy 0.30 s of a 1.15 s span. The admission oracle is TorchTracker: on 50,000 slab 3 points it and the host
+2.3 s, against 7.8 s through the eager TorchTracker kernels with the track reduced on the device; slab 5 falls from 4.0 s
+to 0.6 s, and its kernels from 37,583 to 5,777, busy 0.30 s of a 1.15 s span. The same counts took 38.2 s and slab 5 26 s
+before the member count's Halton fix and the device reduction. The admission oracle is TorchTracker: on 50,000 slab 3 points it and the host
 per-bin Kepler path (track_numpy) admit the same 4,673 points, with a largest pixel gap of 3.3e-7 px.
 
 ## Candidates
@@ -246,18 +252,23 @@ Prediction (hypothesis). The 0.42 us setup term vanishes and rejected cells cost
 Falsifier: early exit saves under a factor 2 on rejected cells of the slab 3 edge box. Cheapest test: the admission
 loop with early exit on that box against geometry.cu.
 
-### C12. Branch-uniform Kepler nodes (cuts kepler_nodes pipe time)
+### C12. Division-free Kepler nodes (cuts kepler_nodes pipe time)
 
-Mechanism. kepler_nodes iterates Newton's method per member until each converges, so lanes of one warp leave the loop
-at different counts; Nsight Compute measures 9.3 active lanes of 32 while the FP64 pipe reads 89.5 percent busy. A
-fixed iteration count at the slab's worst-case convergence, or members sorted by eccentric anomaly before the launch,
-keeps the lanes together. A fixed count changes the iterate only where Newton has not reached its fixed point, so the
-equality check decides it.
+Measured (RTX 4070 Ti, Nsight Compute and cuobjdump of the b99de3a48 build). kepler_nodes has no data-dependent loop:
+six Newton steps, each over an eight-term Stumpff series whose sixteen divisions a call are by compile-time constants.
+Sm_89 has no FP64 divide instruction; the compiler emits a reciprocal seed, Newton refinement and a range test that
+calls a slow-path subroutine per lane. The kernel executes 9.34 threads a warp instruction and 12.2 percent of its
+branch targets diverge.
 
-Prediction (hypothesis). Active lanes rise above 24 and kepler_nodes time falls at least twofold, with every admission
-decision and rounded pixel equal to geometry.cu's on the slab 1 and slab 3 boxes. Falsifier: a changed decision or
-rounded pixel, or a speedup under 1.5. Cheapest test: the geometry unit (`blind_s19_ccd3_wide_fused_unit.py geometry`) on
-those boxes, under a minute each.
+Mechanism (hypothesis). Lanes that take the division slow path run long sequences while their warp's other lanes
+wait; zero numerators at the reference node (dt = 0) are one candidate trigger. Multiplying by precomputed reciprocals
+of the Stumpff denominators removes those divisions and their range tests, and changes each term by at most an ulp.
+
+Prediction (hypothesis). Threads a warp instruction rise above 24 and kepler_nodes time falls at least twofold, with
+every admission decision and rounded pixel equal to geometry.cu's on the slab 1 and slab 3 boxes. Falsifier: a changed
+decision or rounded pixel, or a speedup under 1.5. Cheapest test: the geometry unit
+(`blind_s19_ccd3_wide_fused_unit.py geometry`) on those boxes, under a minute each, with Nsight Compute's
+SourceCounters section naming the divergent lines first.
 
 ## Combined projection (inference)
 
@@ -281,7 +292,7 @@ would take longer runs on a fixed shard whose falsifier scales with it.
 2. C1, row intervals: removes the largest term, testable on the retained census draws.
 3. C10, single-precision geometry: one build flag and a guard, testable on the retained boxes. Its acceptance is equal
    decisions and rounded pixels; the bitwise test of the device admission guards the float64 port alone.
-4. C12, branch-uniform Kepler nodes, on the same boxes.
+4. C12, division-free Kepler nodes, on the same boxes.
 5. C2, interpolated geometry, then C3, reachable strips, and C9, tile-centered prefilters.
 6. C11, the persistent kernel, once its parts pass.
 7. The gather: after C4 and C11 it holds a fifth to a third of the projection (6.5e4 to 8.8e4 s of 2.0e5 to 3.4e5),
