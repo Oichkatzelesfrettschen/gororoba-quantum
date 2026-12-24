@@ -23,7 +23,9 @@ lint and type-check configuration only.
 runs on every pull-request push, on every push to main (so the merged result is
 checked once) and on `workflow_dispatch`, cancels the run a newer pull-request
 push replaces, and holds the jobs below. Draft and ready runs cancel only runs
-of their own state, so a late draft run leaves the full set running. A draft runs `lint`, `types`,
+of their own state, so a late draft run leaves the full set running. GitHub can
+drop a `gh pr ready` that follows a push within about 2 s, so wait for the draft
+run to appear first. A draft runs `lint`, `types`,
 `contracts` and `spelling` alone; marking it ready (`ready_for_review`) starts
 every job, and each push while it stays ready runs them all. A skipped
 required check counts as passed, so on a draft the `tests` and `arm` jobs carry

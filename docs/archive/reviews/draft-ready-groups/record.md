@@ -62,3 +62,17 @@ the event action and the draft state of the payload. Ten trials each wait 0 s, a
 2. If event delivery causes it, both arms lose the `ready_for_review` run about equally often at 0 s. A full run then depends on
    whether the payload of the push already reads `draft: false`.
 3. At 5 s the split arm completes both runs, and the shared arm cancels one.
+
+## Result of the probe
+
+Pull requests 1427 (split) and 1428 (shared), one base, 2026-12-24.
+
+- At 0 s the split arm lost the `ready_for_review` run in 10 of 10 trials and the shared arm in 9 of 10. The tenth shared trial
+  started it and then cancelled it. The loss comes from event delivery, so prediction 2 holds and prediction 1 is refuted.
+- At 5 s, one trial read to its end per arm: the split arm completed the draft and the ready run, and the shared arm cancelled the draft run.
+
+Boundary: a `gh pr ready` within about 2 s of a push can start no full run, with either group. Wait for the draft run to appear
+first. A pull request in that state stays blocked, since the required names go unreported.
+
+The first reader (agy) refused on its quota, and the owner asked on 2026-12-24 to resolve the failure and merge, so no reader and no
+hosted round ran.
