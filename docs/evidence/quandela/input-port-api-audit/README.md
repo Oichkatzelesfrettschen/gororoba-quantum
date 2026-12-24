@@ -79,13 +79,8 @@ schema inventory rather than the complete service API:
 ## Dashboard queue and accounting boundaries
 
 The platform manual says platform cards display pending jobs
-([source](../../../notes/quandela/guide/user-guide/02-understanding-platforms.md)).
-The reviewed WebIDE bundle traces `PlatformStatusList` through
-`getObjectPermission(USER, user.id, {count_jobs:true})` to
-`GET /api/platform-permissions/users/{user_id}?count_jobs=true` and renders
-`waiting_jobs`. The route requires a dashboard session and the signed-in user's
-identity. Its user-scoped path alone establishes neither a global count nor a
-user-filtered count; authenticated response semantics remain unverified.
+([source](https://cloud.quandela.com/webide/guide/user-guide/02-understanding-platforms)).
+The count needs a dashboard session; a job token cannot read it.
 The job token received HTTP 401 from `/api/platforms`,
 `/api/platform-permissions/explorer-tokens`, `/api/jobs/page?status=waiting`
 and `/api/platforms/lock-commands` during the read-only audit.
@@ -152,9 +147,10 @@ annotations and type/path rejection. Native descriptor-one output reaches
 stderr while JSON-RPC remains parseable. Two HTTP reads synchronize through
 worker-thread events, proving the event loop can serve a concurrent request.
 
-A list of the routes that the portal's script file calls stood here until 2026-12-24. It is removed: Article 10.2 of the
-Quandela Cloud terms forbids reverse engineering of the console, and no result used the list. No script reads the
-portal's script files.
+A list of the routes that the portal's script file calls stood here until 2026-12-24, and a passage that followed one of
+them through the file. Both are removed: Article 10.2 of the Quandela Cloud terms forbids reverse engineering of the
+console. Of its routes, the probes below used four; the answer was 401 each time. No physics result used the list, and
+no script reads the portal's script files.
 
 Live read-only probes on 22 October 2026 observed:
 
@@ -205,10 +201,7 @@ the client repairs and the remaining execution conditions.
 The 23 October 2026 read-only refresh reproduced the source digests
 pinned that day; the Cloud, Toolbox and Account schemas match the retained capture above. The operation denominator
 remains 56 schema entries and 53 distinct origin/method/path combinations.
-The Account reference defect remains. The matching portal bundle contains
-zero occurrences of `hardware_config`, `hardware_info`, `circuit_input_ports`
-or `set_pic_input`. These bounded searches establish the published surface;
-they do not establish the absence of private operator interfaces.
+The Account reference defect remains.
 
 The live Ascella processor still advertised hardware-core 3.9.3,
 mosaiq-arcturus 2.1.5.1.post2, universalchipworker 2.1.3, pcvl-worker 2.1.1
@@ -238,8 +231,8 @@ unavailable from those searched public distributions.
 
 ### Corrected client guidance
 
-The retained vendor source stays unchanged. Three corrections apply when
-using its [compilation example](../../../notes/quandela/guide/user-guide/04-compilation.md):
+Three corrections apply when
+using its [compilation example](https://cloud.quandela.com/webide/guide/user-guide/04-compilation):
 
 1. Modern Perceval 1.3.1 `RemoteComputer` inherits the writable `parameters`
    property from `AComputer`. Use `computer.parameters = {"final_mode_number": 12}`.

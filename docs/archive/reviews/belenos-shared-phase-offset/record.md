@@ -16,3 +16,14 @@ Both reran the script, moved the counts of a mesh left out and saw its predictio
 | the November to December pattern has no retained record | Fixed: called an unretained reading |
 | the audit README still counts four pinned digests | Fixed |
 | the test names the removed route list | Kept: it guards against a new one |
+
+## The Advisor, a6887b4ad
+
+| Finding | Disposition |
+|---|---|
+| the intervals assume one error size for all meshes | Fixed: rows with a size for each mesh; the claim holds |
+| "no result used the list" of portal routes, while the audit reports probes of four of them | Fixed: the audit names the four |
+| the guide pages, the cloud terms and the offer texts came from the same script files | Fixed: the copies left; `removed-copies.json` keeps address, date and digest |
+| the text of the pull request still called a tenth the limit | Fixed |
+
+The sensitivity record and the removal of the page copies were read by the Advisor, the session and the hosted round alone.

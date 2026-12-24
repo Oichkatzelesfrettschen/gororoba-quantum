@@ -21,7 +21,7 @@ Usage: python3 docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py
 
 The simulation is vectorized over the draws and runs in series over the 29 meshes: all meshes draw from one generator,
 so another order would change the critical value that was fixed before the fit. --sensitivity was added after the fit:
-it repeats the intervals with independent coupler errors beside the phase errors.
+it repeats the intervals with independent coupler errors beside the phase errors, and with another size in each mesh.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ EFFICIENCY_SD, DEPHASING_SD, BACKGROUND_SD, FLOOR = 0.3, 2.0, 0.02, 0.003
 ALPHA, NULL_DRAWS, POWER_DRAWS, SEED = 0.005, 4000, 1000, 20261224
 SIZES = (0.02, 0.03, 0.05, 0.08, 0.12)
 SHARES = (0.1, 0.25, 0.5, 0.75, 1.0)
-PHASE_AND_COUPLER = ((0.04, 0.04), (0.03, 0.06))
+PHASE_AND_COUPLER = ((0.04, 0.04), (0.03, 0.06), (None, 0.0))
 
 
 def settings() -> tuple[list[Any], np.ndarray, np.ndarray]:
@@ -210,18 +210,18 @@ def fit(test: HeldOut, counts: np.ndarray, fixed: dict[str, Any]) -> dict[str, A
 
 
 class Interval:
-    """The central 95 percent of r for one (phase error, coupler error, shared part of the phase error, seed index)."""
+    """The central 95 percent of r for one (phase error, None for mixed sizes; coupler error; shared part; seed)."""
 
     def __init__(self, test: HeldOut) -> None:
         self.test = test
 
-    def __call__(self, job: tuple[float, float, float, int]) -> dict[str, float]:
+    def __call__(self, job: tuple[float | None, float, float, int]) -> dict[str, Any]:
         phase, couplers, share, index = job
         drawn = self.test.draw(np.random.default_rng([SEED, index]), NULL_DRAWS, phase, share, couplers=couplers)
         r = self.test(drawn)
         low, middle, high = np.quantile(r, [0.025, 0.5, 0.975])
         return {
-            "phase_error_rad": phase,
+            "phase_error_rad": phase or "mixed",
             "coupler_error_rad": couplers,
             "shared_part_of_the_phase_variance": share,
             "mean_distance": round(distance(drawn), 3),

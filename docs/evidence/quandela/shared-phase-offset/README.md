@@ -44,6 +44,7 @@ The rule was committed and pushed (93af08d76) before the one fit of the counts, 
 | 0.25 | −0.25 | −0.31 |
 
 - r = −0.226 excludes a shared offset that carries three quarters or more of the phase-error variance in every mixture tested. Half is excluded unless coupler errors dominate, and a quarter is not excluded.
+- With another error size in each mesh (0.02 to 0.12 rad, phase errors alone) the lower ends are 0.15, 0.03, −0.10 and −0.20, so the same reading holds.
 - No map comes out of these runs that would correct the next mesh, which is what C1 needed.
 - The level of 0.5 percent holds for phase errors. Coupler errors fixed over all meshes raise it (0.14 of the runs above the critical value at 0.05 rad), so they could have made a false positive; they do not explain a value below zero.
 - The record covers one input mode and 24 days (2026-11-28 to 2026-12-22). It says nothing about Ascella (A5-202).
