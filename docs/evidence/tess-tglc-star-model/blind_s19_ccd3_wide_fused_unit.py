@@ -950,7 +950,11 @@ def row_intervals(lat, bins_offset_resp, radius, row_axis=0, tile=5, chunk=1 << 
     resp_o = resp[others].reshape(len(others), -1)
     gen_row, gen_o = gen[:, row_axis], gen[:, others]
     cells, n_rows, n_candidates = [], len(R), 0
-    r2 = radius * radius
+    # The interval stage runs on a radius and a cube bound padded far past float64 rounding, so a cell the exact
+    # single-cell test admits on a tangent row or at the cube face is never cut by cancellation in the quadratic.
+    pad = 1e-9
+    r2 = (radius * (1.0 + pad) + pad) ** 2
+    cut_pad = cut + pad
     for a in range(0, len(R), chunk):
         r = R[a : a + chunk]
         rd = r.double()
@@ -961,16 +965,17 @@ def row_intervals(lat, bins_offset_resp, radius, row_axis=0, tile=5, chunk=1 << 
         disc = qb * qb - qa * qc
         empty = (disc < 0).any(1) | ((qa == 0) & (qc > 0)).any(1)
         root = torch.sqrt(disc.clamp(min=0.0))
-        tlo_b = torch.where(qa > 0, (-qb - root) / qa.clamp(min=1e-300), -math.inf)
-        thi_b = torch.where(qa > 0, (-qb + root) / qa.clamp(min=1e-300), math.inf)
+        qs = torch.where(qa > 0, qa, 1.0)
+        tlo_b = torch.where(qa > 0, (-qb - root) / qs, -math.inf)
+        thi_b = torch.where(qa > 0, (-qb + root) / qs, math.inf)
         lo_t, hi_t = tlo_b.max(1).values, thi_b.min(1).values
         s = rd @ gen_o.T
         gnz = gen_row != 0
-        e1 = (-cut - s) / torch.where(gnz, gen_row, 1.0)[None]
-        e2 = (cut - s) / torch.where(gnz, gen_row, 1.0)[None]
+        e1 = (-cut_pad - s) / torch.where(gnz, gen_row, 1.0)[None]
+        e2 = (cut_pad - s) / torch.where(gnz, gen_row, 1.0)[None]
         lo_t = torch.maximum(lo_t, torch.where(gnz[None], torch.minimum(e1, e2), -math.inf).max(1).values)
         hi_t = torch.minimum(hi_t, torch.where(gnz[None], torch.maximum(e1, e2), math.inf).min(1).values)
-        empty |= ((~gnz)[None] & (s.abs() > cut)).any(1)
+        empty |= ((~gnz)[None] & (s.abs() > cut_pad)).any(1)
         first = torch.clamp(torch.floor(lo_t) - 1, min=float(lo[row_axis]))
         last = torch.clamp(torch.ceil(hi_t) + 1, max=float(lo[row_axis] + size[row_axis] - 1))
         length = torch.where(empty | (last < first), 0.0, last - first + 1).long()

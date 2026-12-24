@@ -165,7 +165,7 @@ extern "C" __global__ void kepler_nodes_f(const double* __restrict__ r0, const d
     z = alpha * chi * chi;
     stumpff_f(z, &c, &s);
     f = sigma * chi * chi * c + (1.0f - alpha * r0n) * chi * chi * chi * s + r0n * chi - target;
-    if (!(fabsf(z) <= 4.0f) || !(fabsf(f) <= 1e-5f * (fabsf(target) + r0n * fabsf(chi)))) flag[m] = 1;
+    if (!(fabsf(z) <= 4.0f) || !(fabsf(f) <= 1e-5f * (fabsf(target) + r0n * fabsf(chi)))) atomicOr(flag + m, 1);
     float a = 1.0f - chi * chi * c / r0n, b = t - chi * chi * chi * s / cf.sm;
     body[3 * k] = a * rx + b * vx;
     body[3 * k + 1] = a * ry + b * vy;
@@ -218,12 +218,19 @@ extern "C" __global__ void interp_project_f(const float* __restrict__ body, int 
     if (worst) {
         float dx = x - ref[2 * b], dy = y - ref[2 * b + 1];
         float r = sqrtf(dx * dx + dy * dy);
-        if (!(r == r)) r = 3.0e38f;
+        // A non-finite float32 distance (a vanishing depth, a SIP or square overflow) says nothing about the float64
+        // one, so the member reruns in float64.
+        if (!isfinite(r)) {
+            atomicOr(flag + m, 1);
+            r = 3.0e38f;
+        }
         atomicMax(worst + m, __float_as_uint(r));
     } else {
         xy[2 * k] = x;
         xy[2 * k + 1] = y;
-        if (near_half(x, guard) || near_half(y, guard)) flag[m] = 1;
+        // From 2^22 px a float32 spacing reaches half a pixel, so no rounding guard holds there.
+        if (!(fabsf(x) < 4194304.0f) || !(fabsf(y) < 4194304.0f) || near_half(x, guard) || near_half(y, guard))
+            atomicOr(flag + m, 1);
     }
 }
 

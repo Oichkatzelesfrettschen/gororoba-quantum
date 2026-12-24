@@ -75,6 +75,44 @@ class GeometryAdmission(unittest.TestCase):
         self.assertTrue(want.any() and not want.all())
         np.testing.assert_array_equal(guarded, want)
 
+    def test_guard_flags_every_member_near_the_threshold(self):
+        import blind_s19_ccd3_wide_fused_unit as fu
+        import torch
+
+        spec = importlib.util.spec_from_file_location(
+            "scorer_tests", ROOT / "tests/test_tess_blind_s19_ccd3_cross_score.py"
+        )
+        if spec is None or spec.loader is None:
+            self.fail("the scorer tests cannot be loaded")
+        scorer_tests = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scorer_tests)
+        w = scorer_tests.World()
+        cs = mc.cs
+        P = w.frame.params_from_unit(0, cs.halton(300, 4) * np.linspace(0.02, 1.0, 300)[:, None])
+        ref = w.sky19.track(w.frame, cs.reference_params(w.frame), "cuda")[0]
+        w.sky19.torch_track(w.frame, P[:1], "cuda")
+        Pt = torch.as_tensor(P, device="cuda")
+        ref_t = torch.as_tensor(np.asarray(ref, np.float64), device="cuda")
+        guard = 0.01
+        with tempfile.TemporaryDirectory() as lib:
+            source = ROOT / "docs/evidence/tess-tglc-star-model/wide-fused-unit/geometry.cu"
+            build = ["nvcc", "-O3", "-arch=native", "-shared", "-Xcompiler", "-fPIC", "-allow-unsupported-compiler"]
+            subprocess.run([*build, "-o", f"{lib}/libgeometry.so", str(source)], check=True)
+            gt = fu.GeometryTracker(fu.load_geometry(Path(lib)), w.sky19.tracker)
+            w64 = gt.run(w.frame, Pt, ref_t).cpu().numpy()
+            # A threshold placed on one member's own float64 distance puts that member inside every guard band.
+            threshold = float(np.sort(w64[np.isfinite(w64) & (w64 < 1e30)])[len(w64) // 2])
+            with unittest.mock.patch.object(cs, "ADMIT_PX", threshold):
+                _, flagged = gt.run32(w.frame, Pt, ref_t, guard)
+                wg, _ = gt.run_guarded(w.frame, Pt, ref_t, guard)
+            xy64 = gt.run(w.frame, Pt)
+            xyg, _ = gt.run_guarded(w.frame, Pt, None, guard)
+        flagged = flagged.cpu().numpy()
+        self.assertTrue(flagged.any() and not flagged.all())
+        self.assertTrue(flagged[np.abs(w64 - threshold) < guard].all())
+        np.testing.assert_array_equal(wg.cpu().numpy() <= threshold, w64 <= threshold)
+        np.testing.assert_array_equal(torch.round(xyg).cpu().numpy(), torch.round(xy64).cpu().numpy())
+
 
 def torch_ready() -> bool:
     return importlib.util.find_spec("torch") is not None
@@ -97,6 +135,26 @@ class RowIntervals(unittest.TestCase):
         d = (n.astype(float) @ resp).reshape(-1, nb, 2) + offset.reshape(1, nb, 2)
         want = (np.abs(n @ gen.T) <= 1.0 + 1e-12).all(1) & (np.linalg.norm(d, axis=2) <= radius).all(1)
         self.assertTrue(0 < want.sum() < lat.total and counts["tiles_kept"] < counts["tiles"])
+        np.testing.assert_array_equal(np.sort(lat.encode(cells.numpy())), np.flatnonzero(want))
+
+
+class RowIntervalsNearTangent(unittest.TestCase):
+    @unittest.skipUnless(torch_ready(), "needs torch")
+    def test_a_tangent_row_keeps_its_boundary_cell(self):
+        # On the row n1 = 0 the bin moves by g = 1.25 * 2**-26 px a cell, and the cell n0 = -1 lands exactly on the
+        # radius; the unpadded discriminant of that row rounds below zero.
+        import blind_s19_ccd3_wide_fused_unit as fu
+
+        g = 1.25 * 2.0**-26
+        gen = np.diag([0.5, 0.5])
+        response = np.array([[2.0 * g, 0.0], [0.0, 0.0]])
+        offset = np.array([g, 1.5])
+        lat = mc.cs.Lattice(gen, np.array([-3, -1]), np.array([7, 3]))
+        cells, _, _ = fu.row_intervals(lat, (None, offset, response), 1.5, row_axis=0, tile=2)
+        n = lat.decode(np.arange(lat.total))
+        d = (n.astype(float) @ (gen.T @ response)).reshape(-1, 1, 2) + offset.reshape(1, 1, 2)
+        want = (np.abs(n @ gen.T) <= 1.0 + 1e-12).all(1) & (np.linalg.norm(d, axis=2) <= 1.5).all(1)
+        self.assertTrue(want.any())
         np.testing.assert_array_equal(np.sort(lat.encode(cells.numpy())), np.flatnonzero(want))
 
 
