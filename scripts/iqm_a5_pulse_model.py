@@ -70,11 +70,11 @@ def compiler_prx(angle: float, phase: float, error: float) -> Array:
     if angle < 0:
         angle, phase = -angle, phase + math.pi
     sx = rx(math.pi / 2 * (1 + error))
-    if math.isclose(angle, 0, abs_tol=1e-8):
+    if np.isclose(angle, 0, atol=1e-8):
         return np.eye(2, dtype=complex)
-    if math.isclose(angle, math.pi / 2, abs_tol=1e-8):
+    if np.isclose(angle, math.pi / 2, atol=1e-8):
         return np.asarray(rz(phase) @ sx @ rz(-phase))
-    if math.isclose(angle, math.pi, abs_tol=1e-8):
+    if np.isclose(angle, math.pi, atol=1e-8):
         return np.asarray(rz(phase) @ sx @ sx @ rz(-phase))
     return np.asarray(rz(phase - math.pi / 2) @ sx @ rz(math.pi - angle) @ sx @ rz(-phase - math.pi / 2))
 

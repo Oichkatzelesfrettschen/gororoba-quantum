@@ -34,6 +34,8 @@ def test_an_error_enters_as_the_compiler_plays_the_pulses() -> None:
         require(
             distance(model.compiler_prx(angle, 0.0, error), model.rx(turn)) < 1e-12, "one or two pulses of one phase"
         )
+    near = model.compiler_prx(math.pi / 2 + 1e-5, 0.0, error)
+    require(distance(near, model.rx(pulse)) < 1e-12, "the tolerance of the compiler's comparison is NumPy's")
     require(
         distance(model.approved_prx(-math.pi / 2, 0.0, error), model.rx(-pulse)) > 1e-5, "the approved rule differs"
     )

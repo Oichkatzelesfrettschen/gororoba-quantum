@@ -151,25 +151,26 @@ difference of two trains, up to 33 percent more:
 
 SX over-rotation: QB11 -0.04, QB17 +0.12, QB16 -0.19 and QB20 +0.09 percent, each +- 0.05. The conditional phase is the difference of the leaf's two trains.
 
-With all of these errors in the calibration model, s124 keeps a visibility of 0.63 (0.41 measured), s412 reads 11.94 and the null 8.17 (8.41 measured), so they
+With all of these errors in the calibration model, s124 keeps a visibility of 0.63 (0.41 measured), s412 reads about 12.0 (12.84 measured) and the null about 8.2 (8.41 measured), so they
 explain neither the lost signal nor the offsets of this run.
 
-## Correction after the run: the two-pulse formula
+## Correction after the run: the pulse rule of the compiler
 
-The section "What is known without a new run" states the shifts of a pulse error, and the exploratory fits, for one decomposition into two SX pulses that is exact
-without an error but is not the documented one. The documented formula, R_phi(theta) = Rz(phi - pi/2) SX Rz(pi - theta) SX Rz(-phi - pi/2), leaves open whether a negative angle is sent as
-it stands or as its absolute value with the phase moved by pi. The numbers depend on that choice (exploratory, computed 2026-12-24; values after the null subtraction unless marked):
+The section "What is known without a new run" states the shifts of a pulse error, and the exploratory fits, for a decomposition into two SX pulses that is exact
+without an error but is not the one IQM plays. The source of iqm-pulse (15.0.0 and 16.1.1, `gates/prx.py`) folds a negative angle to its absolute value with the
+phase moved by pi, and plays a half turn as two pulses of one phase. That Garnet's service compiles with this package is an inference from the implementation name
+`drag_crf_sx`. `scripts/iqm_a5_pulse_model.py` computes both rules and writes [pulse-model.json](pulse-model.json) (exploratory, 2026-12-24):
 
-| Quantity | formula of the approved text | documented, angle as sent | documented, angle made positive |
-|---|---:|---:|---:|
-| shift of s124 on the new star at -2 percent, before / after the subtraction | -0.32 / -0.46 | +0.01 / +0.28 | +0.40 / +1.23 |
-| the same at +2 percent | +0.14 / +0.39 | -0.26 / -0.38 | -0.14 / -0.81 |
-| s124 predicted for the first run (4.70 +- 0.13) from its other operands | 3.56 | 4.05 | 4.84 |
-| s124 predicted for the second run (4.79 +- 0.17) | 4.56 | 4.34 | 4.42 |
-| chi-square per degree of freedom, first / second run | 20 / 14 | 17 / 13 | 22 / 13 |
+| Quantity | rule of the approved text | rule of the compiler |
+|---|---:|---:|
+| shift of s124 on the new star at -2 percent, before / after the subtraction | -0.32 / -0.46 | +0.45 / +0.87 |
+| the same at +2 percent | +0.14 / +0.39 | +0.07 / +0.25 |
+| s124 predicted for the first run (4.70 +- 0.13 measured) from its other operands | 3.56 | 3.87 |
+| s124 predicted for the second run (4.79 +- 0.17 measured) | 4.56 | 3.87 |
+| chi-square per degree of freedom, first / second run | 20 / 14 | 19 / 14 |
 
-- With the angle made positive, SX errors of about 1 percent on the first star reproduce the first run's displacement without a fit to s124. An ordinary pulse error is
-  therefore a live explanation of the displacement, against the approved text, which gave it little room.
-- The probes read SX errors of at most 0.2 percent on the second star, which fits a displacement that does not recur there. This is a hypothesis: no fit is good, and the choice of
-  sign convention decides the first row of the comparison. A train of negative quarter turns on Garnet, or IQM's statement of the convention, separates the two.
-- The verdict of the run does not use any of these numbers.
+- Under the compiler's rule the errors fitted to the other operands predict no displacement of s124 for either first-star run (other starting points of the fit move the prediction by at most 0.04), so the agreement of the approved
+  text with the second run is withdrawn.
+- A pulse error of -2 percent on all four qubits would be large enough to give the displacement. The counts of the other operands do not call for it, but no fit is
+  good and the pulse errors of the first star were never measured, so it is not excluded. The probes of this case on the first star would decide it.
+- The displacement of the first star stays unexplained. The verdict of the run uses none of these numbers.

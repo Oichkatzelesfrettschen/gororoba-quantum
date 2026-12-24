@@ -43,9 +43,22 @@ lost in a restart of the host and read back from the reader's session store.
 | The conditional phase grows by 33 percent at three times the loss, not 25; the mock ran on its own calibration set | Fixed in `CASE.md` |
 | `decide` divides by a zero standard error | Fixed: "no reading", tested. Boundary for `probe_sizes`: `split_counts` refuses an empty circuit before it |
 | The bound rule says "within" 2 standard errors and the code tests strictly below | Boundary: equality has no weight in the counts, and the approved text keeps its bytes |
-| The shifts of a pulse error depend on how a negative angle is sent | Confirmed and extended: the approved text used a decomposition that is not the documented one. `CASE.md` holds the recomputation, which makes a pulse error of about 1 percent a live explanation of the first star's displacement |
+| The shifts of a pulse error depend on how a negative angle is sent | Confirmed; settled from the source of iqm-pulse, which folds the angle. `scripts/iqm_a5_pulse_model.py` recomputes the shifts and fits: the compiler's rule predicts no displacement for either first-star run. A first version of the correction (c52698a24) called a pulse error a live explanation and is withdrawn |
 | The probed errors explain neither the lost signal nor the offsets | Added to `CASE.md` |
 | Readout offset on QB11; unused second bit of the CZ probes; the half-to-half comparison is left out | Boundary: the two signs cancel the offset, and the reader finds no drift between the halves (at most 1.7 standard errors) |
+
+## Correction, head 8b36a036e
+
+`auto-t3` of `workspace/opencode-redteam.sh`, answered by `opencode-go/deepseek-v4.1-flash#high`, exit 0, tree clean. Verdict: change first. The reader reproduced
+`pulse-model.json` byte for byte, the unchanged defaults and the bound records.
+
+| Finding | Disposition |
+|---|---|
+| `CASE.md` and this record still state the withdrawn explanation beside the new script | Fixed: that commit left both files out; they land in the commit that adds this section |
+| The first-star mean before the subtraction is 4.62 +- 0.09, not 4.67 | Refuted: 4.62 is the unweighted mean; weights 1/se^2 give 4.667 +- 0.086 and 0.97 standard errors |
+| `compiler_prx` compares angles at 1e-8, the compiler at NumPy's relative tolerance as well | Fixed, tested; no angle of the case lies in the band |
+| Other starting points of the fit lower the residual by at most 0.7 percent and move s124 by at most 0.04 | Added to `CASE.md` |
+| s412 and the null under all probed errors read 11.98 and 8.19, against 11.94 and 8.17 from the earlier reader's simulator | Fixed: `CASE.md` states about 12.0 and about 8.2 |
 
 ## Open
 
