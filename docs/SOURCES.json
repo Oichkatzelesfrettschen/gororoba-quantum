@@ -1041,6 +1041,54 @@
       "doi": "10.1007/978-1-4757-2261-1",
       "venue": "Fibre Bundles, third edition, Graduate Texts in Mathematics 20 (Springer, 1994)",
       "receipt_url": "https://api.crossref.org/works/10.1007/978-1-4757-2261-1"
+    },
+    "docs/notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.2307/2372530",
+      "venue": "American Journal of Mathematics 77(2), 247-278 (1955)",
+      "receipt_url": "https://api.crossref.org/works/10.2307/2372530"
+    },
+    "docs/notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.2307/2372574",
+      "venue": "American Journal of Mathematics 76(2), 273-342 (1954)",
+      "receipt_url": "https://api.crossref.org/works/10.2307/2372574"
+    },
+    "docs/notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1090/S0002-9939-02-06446-8",
+      "venue": "Proceedings of the American Mathematical Society 130(8), 2451-2459 (2002)",
+      "receipt_url": "https://api.crossref.org/works/10.1090/S0002-9939-02-06446-8"
+    },
+    "docs/notes/papers/hatcher-2002-algebraic-topology.md": {
+      "status": "journal-venue-unverified"
+    },
+    "docs/notes/papers/hatcher-2017-vector-bundles-k-theory.md": {
+      "status": "journal-venue-unverified"
+    },
+    "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1090/pspum/003/0139181",
+      "venue": "Proceedings of Symposia in Pure Mathematics 3, 7-38 (1961); reprinted in J. F. Adams, Algebraic Topology: A Student's Guide (Cambridge University Press), 196-222",
+      "receipt_url": "https://api.crossref.org/works/10.1090/pspum/003/0139181"
+    },
+    "docs/notes/papers/hodgkin-1967-k-theory-lie-groups.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1016/0040-9383(67)90010-9",
+      "venue": "Topology 6(1), 1-36 (1967)",
+      "receipt_url": "https://api.crossref.org/works/10.1016/0040-9383(67)90010-9"
+    },
+    "docs/notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.2307/2372983",
+      "venue": "American Journal of Mathematics 84(3), 466-474 (1962)",
+      "receipt_url": "https://api.crossref.org/works/10.2307/2372983"
+    },
+    "docs/notes/papers/mimura-toda-1991-topology-of-lie-groups.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1090/mmono/091",
+      "venue": "Topology of Lie Groups, I and II, Translations of Mathematical Monographs 91 (American Mathematical Society, 1991)",
+      "receipt_url": "https://api.crossref.org/works/10.1090/mmono/091"
     }
   },
   "web_sources": [
@@ -4542,6 +4590,96 @@
       "bytes": 4012,
       "retrieved_at_utc": "2026-12-24T05:14:56+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, series Graduate Texts in Mathematics, publisher Springer New York, two ISBNs and the year 1994; the license list holds only the Springer text-mining terms",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md",
+      "url": "https://api.crossref.org/works/10.2307/2372530",
+      "sha256": "4ca29e7b9357223b242e920424fb920431afbd2b8eca62ac5ad39a04da63dc30",
+      "bytes": 1474,
+      "retrieved_at_utc": "2026-12-24T18:00:08+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 77, issue 2, first page 247 and the issue date April 1955; the record carries no last page and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md",
+      "url": "https://api.crossref.org/works/10.2307/2372574",
+      "sha256": "4bad5fd1b839acd33e50df9515de214792f214e4672fb0dbeeec9350bf52f9e2",
+      "bytes": 1506,
+      "retrieved_at_utc": "2026-12-24T17:44:07+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 76, issue 2, first page 273 and the issue date April 1954; the record carries no last page and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md",
+      "url": "https://api.crossref.org/works/10.1090/S0002-9939-02-06446-8",
+      "sha256": "f8e42303a78ce3d893f6f35abafe96f0cec3f1265d395f50a661f9910bbfe6c2",
+      "bytes": 2233,
+      "retrieved_at_utc": "2026-12-24T17:52:39+00:00",
+      "reading_scope": "Crossref DOI metadata: title, both authors, journal, volume 130, issue 8, pages 2451-2459, electronic publication date February 4, 2002 and issue date August 2002; the record carries no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hatcher-2002-algebraic-topology.md",
+      "url": "https://api.crossref.org/works?query.bibliographic=Algebraic+Topology+Allen+Hatcher+Cambridge+University+Press&rows=3",
+      "sha256": "ba2ceeec18886bf94cb9e18221bed4e5e7357aebeff975f58d2e0e50cc17b0ee",
+      "bytes": 5680,
+      "retrieved_at_utc": "2026-12-24T18:11:41+00:00",
+      "reading_scope": "Crossref bibliographic search for the book title, author and publisher, three rows: a 2003 review whose title gives the book as Cambridge University Press, 2002, 556 pages, with two ISBNs, a 2004 chapter on topology resources and a 1973 review of a book by J. F. Adams; no record of the book, so no DOI is registered",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hatcher-2017-vector-bundles-k-theory.md",
+      "url": "https://api.crossref.org/works?query.bibliographic=Vector+Bundles+and+K-Theory+Allen+Hatcher&rows=3",
+      "sha256": "f056284ec738035754cb7303e03a01aba3f0883091204743525bf609383830dc",
+      "bytes": 6127,
+      "retrieved_at_utc": "2026-12-24T18:11:47+00:00",
+      "reading_scope": "Crossref bibliographic search for the title and author, three rows: three chapters of the 2009 volume Moduli Spaces and Vector Bundles; no record of this text, so no DOI is registered",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "url": "https://api.crossref.org/works/10.1017/CBO9780511662584.020",
+      "sha256": "2261f679721a2b4206b733caadd3827d138f285f708c36b259ff3643fe7bddf1",
+      "bytes": 1894,
+      "retrieved_at_utc": "2026-12-24T17:52:40+00:00",
+      "reading_scope": "Crossref DOI metadata of the reprint chapter: title, authors Atiyah, Hirzebruch and Adams, the volume title, publisher Cambridge University Press and pages 196-222; the record carries no year and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "url": "https://api.crossref.org/works/10.1090/pspum/003/0139181",
+      "sha256": "8625cb78545d4018b941003bb19b27d1e0302f4889f249c35068805242f1e608",
+      "bytes": 1926,
+      "retrieved_at_utc": "2026-12-24T17:44:01+00:00",
+      "reading_scope": "Crossref DOI metadata of the first publication: title, both authors, Proceedings of Symposia in Pure Mathematics, publisher American Mathematical Society, pages 7-38 and the year 1961; the record carries no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hodgkin-1967-k-theory-lie-groups.md",
+      "url": "https://api.crossref.org/works/10.1016/0040-9383(67)90010-9",
+      "sha256": "97a057ac2537d14b21c389a7f64655040858f00990511a63718cd15d02e1b3c8",
+      "bytes": 10621,
+      "retrieved_at_utc": "2026-12-24T17:43:58+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 6, issue 1, pages 1-36 and the issue date March 1967; the license list holds the Elsevier text-mining and open-archive user licenses",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md",
+      "url": "https://api.crossref.org/works/10.2307/2372983",
+      "sha256": "c5177eb7d50e253cb3962ac7b5865f56002bd1eebc8de78c5a8f40d3a012fcfb",
+      "bytes": 1476,
+      "retrieved_at_utc": "2026-12-24T17:43:52+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 84, issue 3, first page 466 and the issue date July 1962; the record carries no last page and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mimura-toda-1991-topology-of-lie-groups.md",
+      "url": "https://api.crossref.org/works/10.1090/mmono/091",
+      "sha256": "5aaef45c1b192dfd9cc4d072c35d0e797e4b1fcde78d50266201f0ee8b890602",
+      "bytes": 2801,
+      "retrieved_at_utc": "2026-12-24T17:43:55+00:00",
+      "reading_scope": "Crossref DOI metadata: title, both authors, series Translations of Mathematical Monographs, publisher American Mathematical Society, three ISBNs and the publication date August 18, 2000; the record carries no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17253,6 +17391,286 @@
         "evidence_locator": "Original PDF page 4, the Springer-Verlag imprint page with the line (c) 1994 Springer-Verlag New York, Inc. and the all-rights-reserved statement",
         "reading_scope": "Copyright notice on the imprint page of the PDF; the note carries the content reading scope.",
         "evidence_summary": "Springer imprint page with an all-rights-reserved copyright notice; no redistribution grant in the PDF; the Crossref record names only text-mining terms."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.2307/2372530",
+      "note": "docs/notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c",
+      "bytes": 6981885,
+      "pages": 32,
+      "audited_at_utc": "2026-12-24T18:20:10+00:00",
+      "excluded_published_path": "docs/pdf/mostow-1955-covariant-fiberings-klein-spaces.pdf",
+      "local_cache_path": "docs/local_source_cache/mostow-1955-covariant-fiberings-klein-spaces.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "No copyright line, license or rights statement on PDF pages 1 and 32 (opened as images) or in a text search of the OCR layer of all 32 pages",
+      "rights_reason": "The PDF, 32 pages extracted from an open Internet Archive scan of the journal issue, shows no license or rights statement in that search, so no redistribution grant is established; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c",
+        "verified_at_utc": "2026-12-24T18:20:10+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.2307/2372530",
+        "evidence_sha256": "76db3f809fc2bd39e87c690360b5d5814477ed4fc2031adec2b32a2f99c09e4c",
+        "evidence_locator": "No copyright line, license or rights statement on PDF pages 1 and 32 (opened as images) or in a text search of the OCR layer of all 32 pages",
+        "reading_scope": "Rights notices on PDF pages 1 and 32 as images and in the OCR layer of all 32 pages; the note carries the content reading scope.",
+        "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.2307/2372574",
+      "note": "docs/notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "9887bb81385c6aa609f2f3d17608d5797dd49409c53d6e37d1977deae3f9b63b",
+      "bytes": 11440910,
+      "pages": 70,
+      "audited_at_utc": "2026-12-24T18:20:54+00:00",
+      "excluded_published_path": "docs/pdf/borel-1954-homologie-groupes-de-lie-compacts.pdf",
+      "local_cache_path": "docs/local_source_cache/borel-1954-homologie-groupes-de-lie-compacts.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "No copyright line, license or rights statement on PDF pages 1 and 70 (opened as images) or in a text search of the OCR layer of all 70 pages",
+      "rights_reason": "The PDF, 70 pages extracted from an open Internet Archive scan of the journal volume, shows no license or rights statement in that search, so no redistribution grant is established; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "9887bb81385c6aa609f2f3d17608d5797dd49409c53d6e37d1977deae3f9b63b",
+        "verified_at_utc": "2026-12-24T18:20:54+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.2307/2372574",
+        "evidence_sha256": "9887bb81385c6aa609f2f3d17608d5797dd49409c53d6e37d1977deae3f9b63b",
+        "evidence_locator": "No copyright line, license or rights statement on PDF pages 1 and 70 (opened as images) or in a text search of the OCR layer of all 70 pages",
+        "reading_scope": "Rights notices on PDF pages 1 and 70 as images and in the OCR layer of all 70 pages; the note carries the content reading scope.",
+        "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1090/S0002-9939-02-06446-8",
+      "note": "docs/notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md",
+      "status": "external_only",
+      "acquisition": "download",
+      "sha256": "303d9865f1a94cd2ba9d58bc2c526fc5636468515c260859830d491d47663ce4",
+      "bytes": 148236,
+      "pages": 9,
+      "audited_at_utc": "2026-12-24T18:21:06+00:00",
+      "excluded_published_path": "docs/pdf/mimura-nishimoto-2002-cellular-decomposition-g2.pdf",
+      "local_cache_path": "docs/local_source_cache/mimura-nishimoto-2002-cellular-decomposition-g2.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the line (c) 2002 American Mathematical Society",
+      "rights_reason": "The PDF page 1 carries the line (c) 2002 American Mathematical Society and the PDF holds no redistribution grant; the Crossref record lists no license. The file is an Internet Archive Wayback capture of the publisher's PDF. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "303d9865f1a94cd2ba9d58bc2c526fc5636468515c260859830d491d47663ce4",
+        "verified_at_utc": "2026-12-24T18:21:06+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1090/S0002-9939-02-06446-8",
+        "evidence_sha256": "303d9865f1a94cd2ba9d58bc2c526fc5636468515c260859830d491d47663ce4",
+        "evidence_locator": "Original PDF page 1, the line (c) 2002 American Mathematical Society",
+        "reading_scope": "Copyright line on page 1 of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "American Mathematical Society copyright line (c) 2002; no redistribution grant in the PDF; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
+      "note": "docs/notes/papers/hatcher-2002-algebraic-topology.md",
+      "status": "external_only",
+      "acquisition": "download_from_author_page",
+      "sha256": "bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618",
+      "bytes": 8121741,
+      "pages": 560,
+      "audited_at_utc": "2026-12-24T18:21:18+00:00",
+      "excluded_published_path": "docs/pdf/hatcher-2002-algebraic-topology.pdf",
+      "local_cache_path": "docs/local_source_cache/hatcher-2002-algebraic-topology.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the cover, with the lines \"Copyright (c) 2001 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+      "rights_reason": "The cover permits paper or electronic copies for noncommercial use and reserves all other rights, which is no Creative Commons or public-domain grant and no permission to redistribute in a public repository. The lines are drawn into the cover image and are absent from the text layer. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618",
+        "verified_at_utc": "2026-12-24T18:21:18+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
+        "evidence_sha256": "bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618",
+        "evidence_locator": "Original PDF page 1, the cover, with the lines \"Copyright (c) 2001 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+        "reading_scope": "Copyright lines on the cover of the PDF, opened as an image; the note carries the content reading scope.",
+        "evidence_summary": "Author copyright 2001 with noncommercial copying permitted and all other rights reserved; no redistribution grant for a public repository."
+      }
+    },
+    {
+      "source_url": "https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf",
+      "note": "docs/notes/papers/hatcher-2017-vector-bundles-k-theory.md",
+      "status": "external_only",
+      "acquisition": "download_from_author_page",
+      "sha256": "04282b30dfa6305183827d399deddd0bd98240c2e6d2d0c416b06e2d4e1fa097",
+      "bytes": 1563812,
+      "pages": 124,
+      "audited_at_utc": "2026-12-24T18:21:18+00:00",
+      "excluded_published_path": "docs/pdf/hatcher-2017-vector-bundles-k-theory.pdf",
+      "local_cache_path": "docs/local_source_cache/hatcher-2017-vector-bundles-k-theory.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the title page, with the lines \"Copyright (c) 2003 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+      "rights_reason": "The title page permits paper or electronic copies for noncommercial use and reserves all other rights, which is no Creative Commons or public-domain grant and no permission to redistribute in a public repository. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "04282b30dfa6305183827d399deddd0bd98240c2e6d2d0c416b06e2d4e1fa097",
+        "verified_at_utc": "2026-12-24T18:21:18+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf",
+        "evidence_sha256": "04282b30dfa6305183827d399deddd0bd98240c2e6d2d0c416b06e2d4e1fa097",
+        "evidence_locator": "Original PDF page 1, the title page, with the lines \"Copyright (c) 2003 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+        "reading_scope": "Copyright lines on page 1 of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "Author copyright 2003 with noncommercial copying permitted and all other rights reserved; no redistribution grant for a public repository."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1017/CBO9780511662584.020",
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "41f0da0f4c6b0301405f5a01cb37bbb23dc2ed5918a0ff6aabe952238bb3cfe3",
+      "bytes": 985125,
+      "pages": 26,
+      "audited_at_utc": "2026-12-24T18:21:30+00:00",
+      "excluded_published_path": "docs/pdf/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.pdf",
+      "local_cache_path": "docs/local_source_cache/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "No copyright line, license or rights statement on PDF pages 1, 11, 12, 25 and 26 (opened as images) or in a text search of the OCR layer of all 26 pages",
+      "rights_reason": "The PDF, a scan of the reprint's pages from a third-party university web page, shows no license or rights statement in that search and holds no title or imprint page of the volume, so no redistribution grant is established; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "41f0da0f4c6b0301405f5a01cb37bbb23dc2ed5918a0ff6aabe952238bb3cfe3",
+        "verified_at_utc": "2026-12-24T18:21:30+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1017/CBO9780511662584.020",
+        "evidence_sha256": "41f0da0f4c6b0301405f5a01cb37bbb23dc2ed5918a0ff6aabe952238bb3cfe3",
+        "evidence_locator": "No copyright line, license or rights statement on PDF pages 1, 11, 12, 25 and 26 (opened as images) or in a text search of the OCR layer of all 26 pages",
+        "reading_scope": "Rights notices on PDF pages 1, 11, 12, 25 and 26 as images and in the OCR layer of all 26 pages; the note carries the content reading scope.",
+        "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1016/0040-9383(67)90010-9",
+      "note": "docs/notes/papers/hodgkin-1967-k-theory-lie-groups.md",
+      "status": "external_only",
+      "acquisition": "owner_supplied_download",
+      "sha256": "c7738e90b132efc598202b9d5ce1c20856c8b59b8964b225bd1604101f42ea7d",
+      "bytes": 2474627,
+      "pages": 36,
+      "audited_at_utc": "2026-12-24T18:24:53+00:00",
+      "excluded_published_path": "docs/pdf/hodgkin-1967-k-theory-lie-groups.pdf",
+      "local_cache_path": "docs/local_source_cache/hodgkin-1967-k-theory-lie-groups.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "PDF page 1, the line \"Topology Vol. 6, pp. 1-36. Pergamon Press, 1967. Printed in Great Britain\"; no copyright line, license or rights statement on that page (opened as an image) or in a text search of the OCR layer of all 36 pages",
+      "rights_reason": "The PDF names Pergamon Press as publisher and shows no license or rights statement in that search, so no redistribution grant is established; the Crossref record lists the Elsevier text-mining and open-archive user licenses, which are no Creative Commons or public-domain grant. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "c7738e90b132efc598202b9d5ce1c20856c8b59b8964b225bd1604101f42ea7d",
+        "verified_at_utc": "2026-12-24T18:24:53+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1016/0040-9383(67)90010-9",
+        "evidence_sha256": "c7738e90b132efc598202b9d5ce1c20856c8b59b8964b225bd1604101f42ea7d",
+        "evidence_locator": "PDF page 1, the line \"Topology Vol. 6, pp. 1-36. Pergamon Press, 1967. Printed in Great Britain\"; no copyright line, license or rights statement on that page (opened as an image) or in a text search of the OCR layer of all 36 pages",
+        "reading_scope": "Rights notices on PDF page 1 as an image and in the OCR layer of all 36 pages; the note carries the content reading scope.",
+        "evidence_summary": "Pergamon Press imprint line of 1967; no license or rights statement found by that search; the Crossref record names only the Elsevier user licenses."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.2307/2372983",
+      "note": "docs/notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "0ce5e98a2b8e99587e69febd85079c0305cd8e4d79c9e951eb470c5ec51cb25a",
+      "bytes": 698856,
+      "pages": 10,
+      "audited_at_utc": "2026-12-24T18:50:09+00:00",
+      "excluded_published_path": "docs/pdf/mostow-1962-covariant-fiberings-klein-spaces-ii.pdf",
+      "local_cache_path": "docs/local_source_cache/mostow-1962-covariant-fiberings-klein-spaces-ii.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the JSTOR cover page with the sentence that use of the JSTOR archive indicates acceptance of its Terms and Conditions of Use",
+      "rights_reason": "The PDF page 1 is a JSTOR cover page that subjects use to the JSTOR Terms and Conditions, and the PDF holds no redistribution grant from the journal or the author; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "0ce5e98a2b8e99587e69febd85079c0305cd8e4d79c9e951eb470c5ec51cb25a",
+        "verified_at_utc": "2026-12-24T18:50:09+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.2307/2372983",
+        "evidence_sha256": "0ce5e98a2b8e99587e69febd85079c0305cd8e4d79c9e951eb470c5ec51cb25a",
+        "evidence_locator": "Original PDF page 1, the JSTOR cover page with the sentence that use of the JSTOR archive indicates acceptance of its Terms and Conditions of Use",
+        "reading_scope": "Terms statement on the JSTOR cover page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "JSTOR cover page with its terms-of-use statement; no redistribution grant in the PDF; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1090/pspum/003/0139181",
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "3f39cd40e35e921d863d8455e62cfe01bf34c19f68cc76ff2e7d05417d6aaf06",
+      "bytes": 19399663,
+      "pages": 210,
+      "audited_at_utc": "2026-12-24T19:34:04+00:00",
+      "excluded_published_path": "docs/pdf/atiyah-hirzebruch-1961-differential-geometry-pspm-3.pdf",
+      "local_cache_path": "docs/local_source_cache/atiyah-hirzebruch-1961-differential-geometry-pspm-3.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 5, the copyright page with the line (c) 1961 by the American Mathematical Society and the statement that all rights are reserved except those granted to the United States Government",
+      "rights_reason": "The PDF page 5 carries the line (c) 1961 by the American Mathematical Society, reserves all rights except those granted to the United States Government and forbids reproduction in any form without permission of the publishers; the PDF holds no redistribution grant and the Crossref record lists no license. The held file is a DjVu scan converted to PDF, and the digest names the converted file. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "3f39cd40e35e921d863d8455e62cfe01bf34c19f68cc76ff2e7d05417d6aaf06",
+        "verified_at_utc": "2026-12-24T19:34:04+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1090/pspum/003/0139181",
+        "evidence_sha256": "3f39cd40e35e921d863d8455e62cfe01bf34c19f68cc76ff2e7d05417d6aaf06",
+        "evidence_locator": "Original PDF page 5, the copyright page with the line (c) 1961 by the American Mathematical Society and the statement that all rights are reserved except those granted to the United States Government",
+        "reading_scope": "Copyright notice on the copyright page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "American Mathematical Society copyright page of 1961 with an all-rights-reserved statement; no redistribution grant in the PDF; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1090/mmono/091",
+      "note": "docs/notes/papers/mimura-toda-1991-topology-of-lie-groups.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "a7ece9296a42d23428f3f259b22f7688c36aa134a31b5c2abc2657ac97e28754",
+      "bytes": 16266873,
+      "pages": 457,
+      "audited_at_utc": "2026-12-24T19:34:54+00:00",
+      "excluded_published_path": "docs/pdf/mimura-toda-1991-topology-of-lie-groups.pdf",
+      "local_cache_path": "docs/local_source_cache/mimura-toda-1991-topology-of-lie-groups.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 3, the copyright page with the lines \"Copyright (c) 1991 by the American Mathematical Society. All rights reserved.\" and \"The American Mathematical Society retains all rights except those granted to the United States Government.\"",
+      "rights_reason": "The PDF page 3 carries the line (c) 1991 by the American Mathematical Society with all rights reserved, and the PDF holds no redistribution grant; the Crossref record lists no license. The held file is a DjVu scan converted to PDF, and the digest names the converted file. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "a7ece9296a42d23428f3f259b22f7688c36aa134a31b5c2abc2657ac97e28754",
+        "verified_at_utc": "2026-12-24T19:34:54+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1090/mmono/091",
+        "evidence_sha256": "a7ece9296a42d23428f3f259b22f7688c36aa134a31b5c2abc2657ac97e28754",
+        "evidence_locator": "Original PDF page 3, the copyright page with the lines \"Copyright (c) 1991 by the American Mathematical Society. All rights reserved.\" and \"The American Mathematical Society retains all rights except those granted to the United States Government.\"",
+        "reading_scope": "Copyright notice on the copyright page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "American Mathematical Society copyright page of 1991 with an all-rights-reserved statement; no redistribution grant in the PDF; the Crossref record names no license."
       }
     }
   ],

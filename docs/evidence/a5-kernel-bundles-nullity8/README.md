@@ -428,8 +428,36 @@ unipotent radical `U`. The map `H/L_C -> H/S^0` has contractible fiber `U`, and 
 retracts the reductive homogeneous space `H/L_C` onto `K/L`. The finite component calculation above is then applied
 explicitly; on `W8` it gives the mapping torus rather than a connected homogeneous quotient. The vector fibers and
 the removed radial factor are contractible, so each unit section has the homotopy type in the table. The
-nonreductive covariant-fibering reference is G. D. Mostow, “Covariant Fiberings of Klein Spaces II,” *American
+nonreductive covariant-fibering reference is G. D. Mostow, “Covariant Fiberings of Klein Spaces, II,” *American
 Journal of Mathematics* 84 (1962), 466–474; this sequel replaces the former citation to the 1955 first paper alone.
+
+The statement read is Theorem A of the 1962 paper, p. 473
+([note](../../notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md)). Let `G` be a Lie group and `G'` a
+closed subgroup, each with finitely many connected components, `K'` a maximal compact subgroup of `G'`, and `K` a
+maximal compact subgroup of `G` that contains `K'`. Then `G'=K'E'` and `G=KFE'` are topological direct products with
+closed Euclidean subspaces `F` and `E'`, and `F` is invariant under conjugation by `K'`. Page 474 deduces
+`G/G'=K x_(K') F`, a bundle over `K/K'` with Euclidean fiber. The theorem assumes neither connectedness, nor
+reductivity, nor self-adjointness of `G'` modulo the radical.
+
+**Inferred:** This record needs the theorem for a stabilizer `S` with a nontrivial unipotent radical, and Theorem A as
+printed covers it on E8-bar, `Iso`, and `X_+-`. `S` is an algebraic subgroup of the connected group `H`, so it is
+closed with finitely many components, and `H/S` is homotopy equivalent to `K/K'`. The theorem also admits the
+disconnected stabilizer on `W8`, but it takes `K'`, with its components, as input. On `W8` the finite-component step
+above supplies the component group `Z/2` and the mapping torus, so the `W8` core still rests on that step.
+
+The input `K'` is the compact stabilizer `K cap S` at a point where it is a maximal compact subgroup of the full `S`.
+The dimension comparison below, called Mostow-adapted, establishes this for the identity components. That `K cap S`
+meets every component of `S` is a further condition, and the producer has no separate check of it.
+
+For a connected subgroup the first paper suffices: G. D. Mostow, “On Covariant Fiberings of Klein Spaces,” *American
+Journal of Mathematics* 77 (1955), 247–278, Theorem 3.1, p. 260
+([note](../../notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md)). For a connected Lie group `G`, a closed
+connected subgroup `C`, and a maximal compact subgroup `M` of `G` that contains a maximal compact subgroup of `C`,
+`G/C` has a strong deformation retraction onto a subset homeomorphic to `M/(M cap C)`. The theorem has no
+reductivity hypothesis. **Inferred:** it applies to `H/S^0` directly, unipotent radical included, at every point where
+`K` contains a maximal compact subgroup of `S^0`. On E8-bar, `Iso`, and `X_+-`, whose compact stabilizers are
+connected, that is the orbit `H/S` itself when the component condition above holds. The theorem states nothing on a
+quotient by a finite component group.
 
 The recorded `X_+` and `X_-` representatives are not Mostow-adapted: their intersection with the fixed compact form
 is only `SU(2)`, of dimension three. The explicit points `(m+e_3,0,-i m+i e_3)` and
@@ -439,10 +467,35 @@ selected `W8`, E8-bar, and coassociative `Iso` points are adapted as well. The n
 would give the wrong core and are no longer used for the `X` bundle-class input.
 
 The cellular and Kunneth calculations give the groups needed by the bundle invariants. The `V_2(R^7)` factor uses
-the committed cells in degrees `0,5,6,11` and boundary `d_6=2`. For `G_2`, the standard cells in degrees
-`0,3,5,6,8,9,11,14` have boundaries `d_6=d_9=2`; see Mamoru Mimura and Hirosi Toda, *Topology of Lie Groups, I and
-II*, Translations of Mathematical Monographs 91, American Mathematical Society, 1991. The producer takes that
-standard `G_2` cell structure as an **Inferred** input and computes:
+the committed cells in degrees `0,5,6,11` and boundary `d_6=2`. For `G_2`, the producer takes one cell in each of the
+degrees `0,3,5,6,8,9,11,14`, with boundaries `d_6=d_9=2`, as an **Inferred** input. The first source below prints the
+cells. Neither source prints the boundaries; they are inferred from the two together:
+
+- Mamoru Mimura and Tetsu Nishimoto, “On the cellular decomposition of the exceptional Lie group G_2,” *Proceedings
+  of the American Mathematical Society* 130 (2002), 2451–2459, Theorem 4.2, p. 2458
+  ([note](../../notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md)): a cellular decomposition of `G_2`
+  with one cell in each of these eight degrees. The paper gives no incidence numbers.
+- Armand Borel, “Sur l'homologie et la cohomologie des groupes de Lie compacts connexes,” *American Journal of
+  Mathematics* 76 (1954), 273–342, Théorème 17.2, pp. 327–328
+  ([note](../../notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md)): `H^*(G_2;Z)` has infinite cyclic
+  summands generated in degrees `3,11,14` and summands of order two generated in degrees `6,9`, beside `H^0=Z`.
+
+**Inferred:** among the eight degrees only `5,6` and `8,9` are adjacent, so every boundary other than `d_6` and `d_9`
+is zero. `H^6` is the cokernel of the transpose of `d_6: Z -> Z`, because the complex has no cell of degree seven, and
+`H^9` is the cokernel of the transpose of `d_9`, because it has none of degree ten. Both groups are `Z/2`, so `d_6`
+and `d_9` are multiplication by 2 up to sign.
+
+Mamoru Mimura and Hirosi Toda, *Topology of Lie Groups, I and II*, Translations of Mathematical Monographs 91, American
+Mathematical Society, 1991 ([note](../../notes/papers/mimura-toda-1991-topology-of-lie-groups.md)), is a check on this
+input and no source for the cells or the boundaries. Theorem 6.2 of Chapter VII, p. 420, is the mod 2 cohomology
+`H^*(G_2;Z_2)=Z_2[x_3]/(x_3^4) tensor Lambda(x_5)` with `x_5=Sq^2 x_3`. Theorem 5.10 of Chapter VI, p. 347, makes the
+rational cohomology an exterior algebra on classes of degrees `3,11`, and Theorem 5.12 of Chapter VII, p. 416, lists 2
+as the only torsion prime. The pages read, and a search of the scan's text layer, show no cellular decomposition of
+`G_2` and no incidence number. **Inferred:** the mod 2 cohomology has one class in each of the eight degrees, so `d_6`
+and `d_9` are even; `Sq^1 x_5=x_3^2` and `Sq^1(x_3 x_5)=x_3^3` are nonzero, so each is 2 times an odd number; and
+without odd torsion each is 2 up to sign, in agreement with Borel.
+
+The producer computes:
 
 | Core | Nonzero integral cohomology | `K^0` | `K^1` | Reduced `K^0` |
 | --- | --- | --- | --- | --- |
@@ -452,7 +505,13 @@ standard `G_2` cell structure as an **Inferred** input and computes:
 
 The Stiefel K-groups come from the committed Hodgkin calculation, and free Kunneth factors introduce no `Tor` term.
 For `G_2`, Hodgkin's exterior-algebra theorem gives `K^0(G_2)=K^1(G_2)=Z^2`; see Luke Hodgkin, “On the K-Theory of
-Lie Groups,” *Topology* 6 (1967), 1–36.
+Lie Groups,” *Topology* 6 (1967), 1–36, Theorem A, p. 1
+([note](../../notes/papers/hodgkin-1967-k-theory-lie-groups.md)): for a compact connected Lie group `G` with `pi_1(G)`
+torsion-free, `K^*(G)` is the exterior algebra on its primitive elements, which have degree one, and for `G`
+semi-simple of rank `l` the classes `beta(rho_1),...,beta(rho_l)` of the basic representations are a basis of them.
+**Inferred:** `G_2` is simply connected of rank two, so there are two generators in `K^1`, and the even and odd parts
+are each `Z^2`. Statement (11.1), p. 85, of Hodgkin's 1975 paper
+([note](../../notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md)) restates the theorem for generators of `R(G)`.
 
 The falsifier was a complex stabilizer dimension different from sixteen minus the committed orbit dimension, a
 Killing kernel that failed to be an ideal, a claimed unipotent direction represented by a nonnilpotent matrix, a

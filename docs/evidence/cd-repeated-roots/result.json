@@ -1,0 +1,677 @@
+{
+ "a5_nullity_four": {
+  "dim 0, Q = 0, G = 0": 1344,
+  "dim 1, Q != 0, G = 0": 2016,
+  "dim 1, Q = 0, G != 0": 5208
+ },
+ "a6_four_term": {
+  "k 12, dim M 3, repeated True, central multiplicity 2, rank at most 2 True on 6 points": 1344,
+  "k 12, dim M 4, repeated True, central multiplicity 2, rank at most 2 True on 10 points": 384,
+  "k 12, dim M 5, repeated True, central multiplicity 2, rank at most 2 True on 15 points": 960,
+  "k 12, repeated False": 22448,
+  "k 16, dim M 7, repeated True, central multiplicity 3, rank at most 2 True on 28 points": 864,
+  "k 16, repeated False": 26008,
+  "k 20, dim M 9, repeated True, central multiplicity 2, rank at most 6 True on 495 points": 864,
+  "k 20, repeated False": 5280,
+  "k 24, repeated False": 6184,
+  "k 28, repeated False": 1856,
+  "k 32, repeated False": 72,
+  "k 36, repeated False": 72,
+  "k 40, repeated False": 32,
+  "k 8, dim M 0, criterion True, repeated True": 2688,
+  "k 8, dim M 1, criterion False, repeated False": 4032,
+  "k 8, dim M 1, criterion True, repeated True": 1344,
+  "k 8, dim M 2, criterion False, repeated False": 9264,
+  "k 8, dim M 3, criterion False, repeated False": 42888,
+  "k 8, dim M 4, criterion False, repeated False": 1680
+ },
+ "a7_boxes": {
+  "k11_box": {
+   "k 16, dim M 0, repeated True, central multiplicity 4, rank at most 0 True on 0 points": 64,
+   "k 16, dim M 3, repeated True, central multiplicity 2, rank at most 4 True on 10 points": 64,
+   "k 16, repeated False": 2656,
+   "k 24, repeated False": 320,
+   "k 32, repeated False": 1056,
+   "k 48, repeated False": 480,
+   "k 8, dim M 2, criterion False, repeated False": 96,
+   "k 8, dim M 3, criterion False, repeated False": 96
+  },
+  "k14_box": {
+   "k 16, dim M 1, repeated True, central multiplicity 3, rank at most 2 True on 1 points": 64,
+   "k 16, repeated False": 336,
+   "k 24, repeated False": 448,
+   "k 28, repeated False": 144,
+   "k 32, repeated False": 192,
+   "k 40, repeated False": 176,
+   "k 48, repeated False": 240,
+   "k 56, repeated False": 288,
+   "k 8, dim M 3, criterion False, repeated False": 448
+  }
+ },
+ "doubles_a5_in_a6": {
+  "k 8, dim M(a) 0, dim M 1, criterion True, repeated True": 1344,
+  "k 8, dim M(a) 1, dim M 3, criterion False, repeated False": 7224
+ },
+ "doubles_a6_in_a7": {
+  "k 8, dim M(a) 0, dim M 1, criterion True, repeated True": 32,
+  "k 8, dim M(a) 1, dim M 3, criterion False, repeated False": 1912
+ },
+ "orbits": {
+  "B9": {
+   "constant_terms_zero": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "nullity": 12,
+   "order": 3,
+   "orders": [
+    1,
+    2
+   ],
+   "ratios": [
+    "3/6316544"
+   ],
+   "space_dimension": 6,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Ehat": {
+   "constant_terms_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 8,
+   "order": 2,
+   "orders": [
+    1,
+    1
+   ],
+   "ratios": [
+    "1/192000"
+   ],
+   "space_dimension": 4,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Iso": {
+   "constant_terms_zero": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 8,
+   "order": 3,
+   "orders": [
+    1,
+    2
+   ],
+   "ratios": [
+    "0"
+   ],
+   "space_dimension": 3,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Nm": {
+   "constant_terms_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 16,
+   "order": 4,
+   "orders": [
+    1,
+    3
+   ],
+   "ratios": [
+    "1/128"
+   ],
+   "space_dimension": 9,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Np": {
+   "constant_terms_zero": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "nullity": 16,
+   "order": 4,
+   "orders": [
+    1,
+    3
+   ],
+   "ratios": [
+    "1/128"
+   ],
+   "space_dimension": 9,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "V": {
+   "constant_terms_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 12,
+   "order": 3,
+   "orders": [
+    1,
+    2
+   ],
+   "ratios": [
+    "1/1000000"
+   ],
+   "space_dimension": 7,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "VB": {
+   "constant_terms_zero": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "nullity": 12,
+   "order": 3,
+   "orders": [
+    1,
+    2
+   ],
+   "ratios": [
+    "1/64"
+   ],
+   "space_dimension": 4,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Vam": {
+   "constant_terms_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 12,
+   "order": 3,
+   "orders": [
+    1,
+    2
+   ],
+   "ratios": [
+    "1/64"
+   ],
+   "space_dimension": 7,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Vap": {
+   "constant_terms_zero": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "nullity": 12,
+   "order": 3,
+   "orders": [
+    1,
+    2
+   ],
+   "ratios": [
+    "1/64"
+   ],
+   "space_dimension": 7,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "W8": {
+   "constant_terms_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     2,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 8,
+   "order": 2,
+   "orders": [
+    0,
+    2
+   ],
+   "ratios": [
+    "1/64"
+   ],
+   "space_dimension": 3,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Xm": {
+   "constant_terms_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 8,
+   "order": 2,
+   "orders": [
+    1,
+    1
+   ],
+   "ratios": [
+    "1/512"
+   ],
+   "space_dimension": 4,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "Xp": {
+   "constant_terms_zero": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "factor_degrees": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "leading_form_squarefree": true,
+   "leading_form_zero": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "nullity": 8,
+   "order": 2,
+   "orders": [
+    1,
+    1
+   ],
+   "ratios": [
+    "1/512"
+   ],
+   "space_dimension": 4,
+   "squarefree": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ },
+ "sources": {
+  "docs/evidence/a5-rank-strata-equations/rederive_strata_equations.py": "17994a1fa3c76fe8a1922d47963a5df7fbee6f2866fd53eff42df4b54c0cb57b",
+  "docs/evidence/a5-strata-regularity/strata_regularity.py": "fc765d6579744cc3c3297e40d7425b356e9b2ccec57459c7478388cc9687d651",
+  "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
+  "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
+  "scripts/a5_kernel_branching.py": "fbf24940425148fc41fc5503d740b7239bb8db831eb12d3bc26f2d90595be617",
+  "scripts/cd_repeated_roots.py": "656d21942717688e4e434121c99fe5094bfccb8308a427cb36532e338255fa83"
+ }
+}

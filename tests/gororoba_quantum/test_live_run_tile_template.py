@@ -9,11 +9,13 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 import rustworkx as rx
 from qiskit import QuantumCircuit
 from qiskit.transpiler import CouplingMap, Target
 
 import live_run
+import runtime_contracts
 
 GROUP = "pathion_kernel_map_orientation_merged"
 TEMPLATE = ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5))
@@ -121,3 +123,12 @@ def test_record_fields_state_the_template_and_flag_a_region_off_the_couplers() -
         f"the per-region coupler flags are wrong: {fields['assignments']}",
     )
     _expect(fields["assignments"][1]["initial_layout"] == broken, "the region's assignment is not recorded")
+
+
+@pytest.mark.parametrize("omitted", ["factoring/__init__.py", "factoring/core.py", "factoring/order_finding.py"])
+def test_the_source_manifest_refuses_an_omitted_package_file(omitted: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A package module, and the initializer whose re-exports a run imports, participate in the experiment digest."""
+    kept = tuple(name for name in live_run.EXPERIMENT_SOURCE_MANIFEST if name != omitted)
+    monkeypatch.setattr(live_run, "EXPERIMENT_SOURCE_MANIFEST", kept)
+    with pytest.raises(RuntimeError, match=f"dependency {omitted}"):
+        runtime_contracts._verify_experiment_source_manifest()

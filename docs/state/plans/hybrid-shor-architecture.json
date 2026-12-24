@@ -5,7 +5,7 @@
   "summary": "Hybrid Shor architecture for IBM Heron r2",
   "sources": [
     "docs/evidence/plan-reconciliation/sources/f29deebccca539e8e8b45b0c6d31d942b726c2e3d33e10df9a7a8d3d5dfe2d4e.txt",
-    "docs/design/hybrid-shor.md"
+    "docs/design/factoring/hybrid-shor.md"
   ],
   "state": "inbox",
   "scope": "Hybrid Shor architecture for IBM Heron r2",

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import copy
 import hashlib
 import io
@@ -45,13 +44,15 @@ from qiskit_ibm_runtime.results.quantum_program import (
     SchedulerTiming,
 )
 
-import hybrid_shor  # noqa: F401 - proves the digest ignores module load order
+import factoring.hybrid_shor  # noqa: F401 - proves the digest ignores module load order
 import live_run as live_run_module
+import module_files
 import packing
 import parallel
 import run_archive
 import variance
 from experiments import MIRROR_SUFFIX, Group, experiment_groups
+from factoring.order_finding import factor_order_finding
 from live_run import (
     RECORD_SCHEMA_CONTRACT,
     RECORD_SCHEMA_VERSION,
@@ -110,7 +111,6 @@ from live_run import (
     write_archive,
     write_json,
 )
-from order_finding import factor_order_finding
 from packing import Replica
 
 SINGLE_REPLICA_POLICY = ReplicaPolicy(max_replicas=1, isolated_reference=False)
@@ -3331,16 +3331,10 @@ def _verify_experiment_source_manifest() -> None:
     source_root = Path(live_run_module.__file__).resolve().parent
     manifest = set(live_run_module.EXPERIMENT_SOURCE_MANIFEST)
     for relative_path in sorted(manifest):
-        for node in ast.walk(ast.parse((source_root / relative_path).read_text())):
-            modules: list[str] = []
-            if isinstance(node, ast.Import):
-                modules = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                modules = [node.module]
-            for module in modules:
-                dependency = module.split(".")[0] + ".py"
-                if (source_root / dependency).is_file() and dependency not in manifest:
-                    raise RuntimeError(f"experiment source manifest omits {relative_path}'s dependency {dependency}")
+        imported = module_files.imported_files(source_root / relative_path, (source_root,))
+        omitted = sorted({path.relative_to(source_root).as_posix() for path in imported} - manifest)
+        if omitted:
+            raise RuntimeError(f"experiment source manifest omits {relative_path}'s dependency {omitted[0]}")
     first_digest = experiment_digest()
     second_digest = experiment_digest()
     if len(first_digest) != 64 or first_digest != second_digest:

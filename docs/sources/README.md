@@ -379,6 +379,15 @@ snapshot; the Howard note adds the 51st source and records its separate audit.
 | [hodgkin-1975-equivariant-kunneth-theorem](../notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md) | Hodgkin, The Equivariant Künneth Theorem in K-Theory (in Topics in K-Theory, Lecture Notes in Mathematics 496, Springer, 1975) | none | medium | none |
 | [bott-1959-stable-homotopy-classical-groups](../notes/papers/bott-1959-stable-homotopy-classical-groups.md) | Bott, The stable homotopy of the classical groups (Ann. of Math. 70, 1959) | none | low | none |
 | [husemoller-1994-fibre-bundles](../notes/papers/husemoller-1994-fibre-bundles.md) | Husemoller, Fibre Bundles, third edition (Springer, 1994) | none | low | none |
+| [mostow-1955-covariant-fiberings-klein-spaces](../notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md) | Mostow, On covariant fiberings of Klein spaces (Amer. J. Math. 77, 1955) | none | low | none |
+| [borel-1954-homologie-groupes-de-lie-compacts](../notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md) | Borel, Sur l'homologie et la cohomologie des groupes de Lie compacts connexes (Amer. J. Math. 76, 1954) | none | low | none |
+| [mimura-nishimoto-2002-cellular-decomposition-g2](../notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md) | Mimura and Nishimoto, On the cellular decomposition of the exceptional Lie group G_2 (Proc. Amer. Math. Soc. 130, 2002) | none | low | none |
+| [hatcher-2002-algebraic-topology](../notes/papers/hatcher-2002-algebraic-topology.md) | Hatcher, Algebraic Topology (Cambridge University Press, 2002; author's web copy): mapping torus and product formula | none | low | none |
+| [hatcher-2017-vector-bundles-k-theory](../notes/papers/hatcher-2017-vector-bundles-k-theory.md) | Hatcher, Vector Bundles and K-Theory, Version 2.2 (author's web text, 2017) | none | low | none |
+| [atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces](../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md) | Atiyah and Hirzebruch, Vector bundles and homogeneous spaces (Proc. Sympos. Pure Math. 3, 1961; second copy in the Cambridge University Press reprint) | none | low | none |
+| [hodgkin-1967-k-theory-lie-groups](../notes/papers/hodgkin-1967-k-theory-lie-groups.md) | Hodgkin, On the K-theory of Lie groups (Topology 6, 1967) | none | low | none |
+| [mostow-1962-covariant-fiberings-klein-spaces-ii](../notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md) | Mostow, Covariant fiberings of Klein spaces, II (Amer. J. Math. 84, 1962) | none | low | none |
+| [mimura-toda-1991-topology-of-lie-groups](../notes/papers/mimura-toda-1991-topology-of-lie-groups.md) | Mimura and Toda, Topology of Lie Groups, I and II (Transl. Math. Monogr. 91, American Mathematical Society, 1991) | none | low | none |
 
 The [parallel-experiment synthesis](../notes/quantum_experiment_parallelism.md)
 connects these sources to fixed and varied companions, patch/time blocking,
@@ -419,7 +428,7 @@ Two notes survey the sister repository rather than a paper:
   recursion and its circuit, closed forms for the defect and edge counts, and
   replay scripts.
 
-docs/design/factoring-notes.md re-checks the sign recursion and the
+docs/design/factoring/notes.md re-checks the sign recursion and the
 defect count independently.
 
 The first eight quantum and factoring papers in the table contain no Cayley-Dickson,
@@ -437,7 +446,7 @@ manifests bind their hashes.
 | Annihilator ledger | `bd5d6b2e97165d560df588084098056fce5a2fd1` | `02f4cf4fb7dee46e5fd87052cf5d4c0a81087c848948bad17af246b764f080d5` | [topology verification](../../results/hw_estimate/cayley_dickson_topology_verification.json), `source_sha256` |
 | Rank-topology ledger | `f4eda251822b380d695564fcf39a7a9e528f994e` | `bd478146132ddade390396b5b330f3a08091b2ebae83d9bacab1d23644756a30` | [rank verification](../../results/hw_estimate/rank_topology_verification.json), `documentation_sha256` |
 
-[FACTORING_NOTES.md](../design/factoring-notes.md) carries the factoring
+[FACTORING_NOTES.md](../design/factoring/notes.md) carries the factoring
 analysis.
 
 

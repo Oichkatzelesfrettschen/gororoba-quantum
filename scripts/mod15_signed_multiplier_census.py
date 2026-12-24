@@ -10,7 +10,7 @@ controlled Gray-path transposition of 0 and 15 that restores them.
 
 The census verifies every circuit as a 32-state unitary (control qubit 0, work
 qubits 1..4) on both input domains, derives the ideal order-finding yield under
-the decoder in factoring.py at the phase-bit count order_finding uses for
+the decoder in factoring/core.py at the phase-bit count order_finding uses for
 N = 15, and compiles one controlled multiplier per base on the static FakeFez
 target. Base 14 = -1 has order 2 and a^(r/2) = -1, so the factor extractor
 rejects it: it is the arithmetic negative control, executable and
@@ -45,9 +45,9 @@ DEFAULT_SEEDS = tuple(range(8))
 TOLERANCE = 1e-12
 SOURCE_PATHS = (
     "gororoba_quantum/compile_evidence.py",
-    "gororoba_quantum/factoring.py",
+    "gororoba_quantum/factoring/core.py",
     "gororoba_quantum/modular_arithmetic.py",
-    "gororoba_quantum/order_finding.py",
+    "gororoba_quantum/factoring/order_finding.py",
     "scripts/mod15_signed_multiplier_census.py",
 )
 
@@ -365,7 +365,7 @@ def build_census(
     from qiskit_ibm_runtime.fake_provider import FakeFez
 
     from compile_evidence import OPTIMIZATION_LEVEL, _portable_output_path, _sha256, _versions
-    from order_finding import order_finding_plan
+    from factoring.order_finding import order_finding_plan
 
     phase_bits = order_finding_plan(MODULUS, 2).phase_bits
     _require(

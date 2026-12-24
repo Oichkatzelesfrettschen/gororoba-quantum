@@ -91,6 +91,7 @@ from qiskit.transpiler import Target, generate_preset_pass_manager  # noqa: E402
 
 import parallel  # noqa: E402
 from compile_evidence import MODULUS, OPTIMIZATION_LEVEL, _versions, _write_atomic  # noqa: E402
+from factoring.order_finding import ENCODED_STRATEGY, order_finding_plan  # noqa: E402
 from linear_conjugation_challenger import (  # noqa: E402
     COMPARED_METRICS,
     PROBLEMS,
@@ -110,7 +111,6 @@ from modular_arithmetic import (  # noqa: E402
     linear_encoding,
     modular_permutation,
 )
-from order_finding import ENCODED_STRATEGY, order_finding_plan  # noqa: E402
 from target_flip import target_flip_network  # noqa: E402
 
 SCHEMA = "gl52-split-conjugators-v1"

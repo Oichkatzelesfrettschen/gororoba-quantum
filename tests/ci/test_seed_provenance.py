@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -154,6 +155,150 @@ def test_base_allocated_literal_stays_out_of_the_baseline() -> None:
     held = seed_provenance.unaccounted({key[0]: seed_provenance.Counter({key: 1})}, seed_provenance.Counter({key: 1}))
     if not seed_provenance.shrink_problems([], head, held):
         raise AssertionError("a QRNG literal allocated on the base entered the reproduction baseline")
+
+
+def git(root: Path, *arguments: str) -> None:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+    subprocess.run(["git", *identity, *arguments], cwd=root, check=True, capture_output=True)
+
+
+def renamed_consumer(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    allocated: bool,
+    head_path: str = "pack/new.py",
+    text: str = "import random\n\nGENERATOR = random.Random(314)\n",
+    base_rows: list[dict[str, Any]] | None = None,
+    head_rows: list[dict[str, Any]] | None = None,
+) -> None:
+    """A repository whose HEAD moves old.py, which holds seed literals, to head_path. By default the base accounts
+    for its one literal by a QRNG allocation or by a baseline row, and the head lists it under the new path."""
+
+    ((path, name, value), *_) = seed_provenance.text_literals("old.py", text)[0]
+    row = {"path": path, "name": name, "value": value}
+    baseline, allocations = tmp_path / "seeds.json", tmp_path / "allocations.json"
+    git(tmp_path, "init", "--quiet", "--initial-branch=base")
+    (tmp_path / "old.py").write_text(text)
+    allocations.write_text(json.dumps({"allocations": [row] if allocated else []}))
+    seeds = base_rows if base_rows is not None else ([] if allocated else [{**row, "count": 1}])
+    baseline.write_text(json.dumps({"seeds": seeds}))
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "base")
+    git(tmp_path, "switch", "-qc", "head")
+    (tmp_path / head_path).parent.mkdir(parents=True, exist_ok=True)
+    git(tmp_path, "mv", "old.py", head_path)
+    allocations.write_text(json.dumps({"allocations": []}))
+    moved = head_rows if head_rows is not None else [{**row, "path": head_path, "count": 1}]
+    baseline.write_text(json.dumps({"seeds": moved}))
+    git(tmp_path, "commit", "-qam", "head")
+    for attribute, held in (("ROOT", tmp_path), ("BASELINE", baseline), ("ALLOCATIONS", allocations)):
+        monkeypatch.setattr(seed_provenance, attribute, held)
+    monkeypatch.setattr(seed_provenance, "BASE_REF", "base")
+
+
+def test_a_renamed_file_keeps_its_baseline_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    renamed_consumer(tmp_path, monkeypatch, allocated=False)
+    seed_provenance.check_shrink()
+
+
+def test_a_rename_moves_no_allocated_draw_into_the_baseline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    renamed_consumer(tmp_path, monkeypatch, allocated=True)
+    with pytest.raises(seed_provenance.SeedError, match="exceeds 0"):
+        seed_provenance.check_shrink()
+
+
+def test_a_stale_row_under_the_old_path_frees_no_draw_of_the_moved_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A move to a path that sorts first, with a raised row left under the old path, still keys the allocation by
+    the head path, and the old path holds no literals once its file has moved."""
+    text = "import random\n\nGENERATOR = random.Random(314)\nOTHER = random.Random(271)\n"
+    keys = seed_provenance.text_literals("old.py", text)[0]
+    rows = [{"path": "a/new.py", "name": keys[0][1], "value": keys[0][2], "count": 1}]
+    rows.append({"path": "old.py", "name": keys[1][1], "value": keys[1][2], "count": 1})
+    renamed_consumer(tmp_path, monkeypatch, allocated=True, head_path="a/new.py", text=text, head_rows=rows)
+    with pytest.raises(seed_provenance.SeedError) as refused:
+        seed_provenance.check_shrink()
+    for key in (("a/new.py", keys[0][1], keys[0][2]), ("old.py", keys[1][1], keys[1][2])):
+        if str(key) not in str(refused.value):
+            raise AssertionError(f"{key} passes: {refused.value}")
+
+
+def test_a_rename_turns_no_constant_row_into_value_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    text = "import random\n\nN = 3\nSEEDS = tuple(range(0, N))\nGENERATORS = [random.Random(seed) for seed in SEEDS]\n"
+    name = seed_provenance.text_literals("old.py", text)[0][0][1]
+    constant = [{"path": "old.py", "name": name, "constant": "N", "start": 0, "stop": 3, "count": 1}]
+    values = [{"path": "pack/new.py", "name": name, "value": value, "count": 1} for value in range(3)]
+    renamed_consumer(tmp_path, monkeypatch, allocated=False, text=text, base_rows=constant, head_rows=values)
+    with pytest.raises(seed_provenance.SeedError, match="re-lists a value of a constant row"):
+        seed_provenance.check_shrink()
+
+
+def test_a_move_admits_no_literal_the_baseline_lacked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A file from outside the scanned directories brings literals that no base row accounts for."""
+    renamed_consumer(tmp_path, monkeypatch, allocated=False, base_rows=[])
+    with pytest.raises(seed_provenance.SeedError, match="exceeds 0"):
+        seed_provenance.check_shrink()
+
+
+@pytest.mark.parametrize("holder", [None, "d.py"])
+def test_a_move_paired_with_another_files_rows_frees_no_draw(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, holder: str | None
+) -> None:
+    """The change deletes a.py, which holds a reproduction seed, and moves its twin b.py, which holds the same value
+    as an allocated draw; the rename detector pairs a.py with the moved file. The change drops the draw's allocation or
+    hands it to another file."""
+    text = "import random\n\nGENERATOR = random.Random(314)\n"
+    ((_, name, value),) = seed_provenance.text_literals("a.py", text)[0]
+    baseline, allocations = tmp_path / "seeds.json", tmp_path / "allocations.json"
+    git(tmp_path, "init", "--quiet", "--initial-branch=base")
+    for path in ("a.py", "b.py"):
+        (tmp_path / path).write_text(text)
+    baseline.write_text(json.dumps({"seeds": [{"path": "a.py", "name": name, "value": value, "count": 1}]}))
+    allocations.write_text(json.dumps({"allocations": [{"path": "b.py", "name": name, "value": value}]}))
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "base")
+    git(tmp_path, "rm", "-q", "a.py")
+    git(tmp_path, "mv", "b.py", "c.py")
+    baseline.write_text(json.dumps({"seeds": [{"path": "c.py", "name": name, "value": value, "count": 1}]}))
+    held_on = [{"path": holder, "name": name, "value": value}] if holder else []
+    allocations.write_text(json.dumps({"allocations": held_on}))
+    for attribute, held in (("ROOT", tmp_path), ("BASELINE", baseline), ("ALLOCATIONS", allocations)):
+        monkeypatch.setattr(seed_provenance, attribute, held)
+    monkeypatch.setattr(seed_provenance, "BASE_REF", "base")
+    if seed_provenance.base_renames() != {"a.py": "c.py"}:
+        raise AssertionError(f"the fixture pairs {seed_provenance.base_renames()}")
+    with pytest.raises(seed_provenance.SeedError, match="a draw allocated on base"):
+        seed_provenance.check_shrink()
+
+
+def test_a_staged_move_keeps_its_baseline_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    renamed_consumer(tmp_path, monkeypatch, allocated=False)
+    git(tmp_path, "reset", "--soft", "base")
+    seed_provenance.check_shrink()
+
+
+def test_the_rename_map_follows_a_later_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    renamed_consumer(tmp_path, monkeypatch, allocated=False)
+    before = set(seed_provenance.base_renames().items())
+    git(tmp_path, "mv", "pack/new.py", "pack/newer.py")
+    git(tmp_path, "commit", "-qm", "later")
+    if set(seed_provenance.base_renames().items()) == before:
+        raise AssertionError(f"the map predates the later commit: {before}")
+
+
+def test_the_rename_map_follows_the_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    first, second = tmp_path / "first", tmp_path / "second"
+    for root, head_path in ((first, "pack/new.py"), (second, "sub/moved.py")):
+        root.mkdir()
+        renamed_consumer(root, monkeypatch, allocated=False, head_path=head_path)
+    monkeypatch.setattr(seed_provenance, "ROOT", first)
+    if seed_provenance.base_renames() != {"old.py": "pack/new.py"}:
+        raise AssertionError(seed_provenance.base_renames())
+    monkeypatch.setattr(seed_provenance, "ROOT", second)
+    if seed_provenance.base_renames() != {"old.py": "sub/moved.py"}:
+        raise AssertionError(f"the map of another repository returns: {seed_provenance.base_renames()}")
 
 
 def test_manifest_scan_equals_the_two_scans(tmp_path: Path) -> None:
