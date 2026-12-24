@@ -198,8 +198,10 @@ Survives:
   takes both facts as given. In dimension 20 the trace leaves two patterns for the remaining 12 eigenvalues:
   multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
 - Two published constructions, (a, 2a) with dimension 2 dim Eig_1(a) and (a, i a) with 8 + dim Eig_(1/2)(a), carry
-  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values that Question 9.2 of [0905.2987](../0905.2987.md)
-  conjectures to occur there, 4, 12, 20, 28, 36, 40, 44 and 56, need other elements. [E]
+  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. Pixton
+  ([2009](../papers/pixton-2009-alternators.md), Theorem 4.6) realizes every value that Question 9.2 of
+  [0905.2987](../0905.2987.md) conjectures, at every n >= 5, and excludes the rest for n >= 7; dimension 20 in A_5 and 52 in
+  A_6 stay open. [E][P]
 
 Fails:
 - A zero divisor with annihilator dimension k, moved to eigenvalue 1/2 by a multiple of the doubling unit and then

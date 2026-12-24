@@ -5639,6 +5639,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_kernels.py --check docs/evidence/cd-null-operand-kernels/result.json",
+      "name": "core-cd-null-operand-kernels",
+      "seconds": 10.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-null-operand-kernels/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_kernels.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_null_operand_kernels.py --self-test",
+      "name": "core-cd-null-operand-kernels-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation.py --check docs/evidence/a5-scalar-mutation/result.json",
       "name": "core-a5-scalar-mutation",
       "seconds": 120.0,
