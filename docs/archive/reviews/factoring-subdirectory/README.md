@@ -210,9 +210,9 @@ neither found a defect to fix.
 
 | Reader | Model | Outcome |
 |---|---|---|
-| vibe | zai-glm-5-3 | seven claims, all survive; V1 to V4 |
+| vibe | zai-glm-5-3 | seven claims, all survive; remarks V1 to V4 |
 | grok, first run | grok-4.7, high effort | stopped at its 30-minute limit without a finding |
-| grok, second run | grok-4.7, high effort, on the seed ratchet, the source lists and the audit | two claims survive, one in part; G1 to G4 |
+| grok, second run | grok-4.7, high effort, on the seed ratchet, the source lists and the audit | two claims survive, one in part; remarks G1 to G4 |
 
 | Id | Remark | Disposition |
 |---|---|---|
