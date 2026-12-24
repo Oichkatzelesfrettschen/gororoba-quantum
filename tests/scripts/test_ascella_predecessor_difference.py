@@ -40,6 +40,13 @@ def test_validate_accepts_the_retained_record() -> None:
         (("intermittence", "clicks_modes_8_to_10", record.TWO_PHOTON[2], "dispersion_by_mode", "9"), 9.0),
         (("target_settings_pooled", "with_a_common_shift", "likelihood_ratio"), 60.0),
         (("target_settings_pooled", "one_distribution", "likelihood_ratio"), 20.0),
+        (("target_settings_pooled", "with_a_common_shift", "shift"), 0.05),
+        (("target_settings_pooled", "with_a_common_shift", "freedom"), 30),
+        (("target_settings_pooled", "with_a_shift_for_each_setting", "likelihood_ratio"), 18.0),
+        (("target_settings_pooled", "with_a_shift_for_each_setting", "shifts", "control Lab"), -0.02),
+        (("visibility", "by_setting", record.PREDECESSOR[0], "chi2"), 3.0),
+        (("dark_count_model", "two_photon_held_out", "window_ns_by_mode_two_clicks_only", "8"), 100.0),
+        (("intermittence", "target_level_in_the_repeat", "trend", "deviance"), 15.0),
         (("exact_repeats_inside_a_job", record.PREDECESSOR[0], "target", "chi2"), 5.0),
     ],
 )

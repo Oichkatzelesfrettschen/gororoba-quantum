@@ -309,6 +309,32 @@ def role_ratio(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
     return parts | {"expected_ratio": sig(1 / split_share)}
 
 
+def target_level(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Poisson deviances of the target clicks on modes 8 to 10 under a constant rate, an exponential trend and one step.
+    The step is read at every cut that leaves two target iterations on each side."""
+    clicks, samples = series(job, DARK_MODES)
+    index = np.array([i for i, s in enumerate(settings) if s["role"] == "target"])
+    c, n = clicks[index], samples[index]
+
+    def fitted(weight: np.ndarray) -> float:
+        mean = weight * c.sum() / weight.sum()
+        return 2 * float((c * np.log(c / mean)).sum())
+
+    def stepped(cut: int) -> float:
+        late = index >= cut
+        rate = np.where(late, c[late].sum() / n[late].sum(), c[~late].sum() / n[~late].sum())
+        return 2 * float((c * np.log(c / (n * rate))).sum())
+
+    cuts = {int(cut): stepped(int(cut)) for cut in index[2:-1]}
+    best = min(cuts, key=lambda cut: cuts[cut])
+    slope = golden(lambda b: fitted(n * np.exp(b * index)), -0.5, 0.5)
+    return {
+        "constant": {"deviance": sig(fitted(n)), "freedom": len(index) - 1},
+        "trend": {"deviance": sig(fitted(n * np.exp(slope * index))), "freedom": len(index) - 2, "slope": sig(slope)},
+        "step": {"deviance": sig(cuts[best]), "first_late_target_iteration": best, "freedom": len(index) - 2},
+    }
+
+
 def setting_correlation(jobs: Sequence[Job]) -> dict[str, float]:
     """Spearman correlation of the click fractions on modes 8 to 10 between two jobs of the same settings, matched by
     setting name."""
@@ -396,9 +422,9 @@ def pooled_settings(jobs: Sequence[Job], settings: Sequence[dict[str, Any]]) -> 
         require(bool((first + second > 0).all()), "every routed pair has counts")
         rows.append((slope, first, second))
 
-    def ratio(shift: float) -> float:
+    def ratio(shift: float, chosen: Sequence[tuple[np.ndarray, np.ndarray, np.ndarray]] = tuple(rows)) -> float:
         total = 0.0
-        for slope, first, second in rows:
+        for slope, first, second in chosen:
             law = (first + second) / (first + second).sum()
             for _ in range(400):
                 law = first + second * law / np.clip(law + shift * slope, 1e-12, None)
@@ -411,9 +437,16 @@ def pooled_settings(jobs: Sequence[Job], settings: Sequence[dict[str, Any]]) -> 
 
     best = golden(ratio, -0.05, 0.05)
     freedom = len(rows) * (len(PAIRS) - 1)
+    own = [golden(lambda x, row=row: ratio(x, (row,)), -0.05, 0.05) for row in rows]  # type: ignore[misc]
+    separate = sum(ratio(x, (row,)) for x, row in zip(own, rows, strict=True))
     return {
         "one_distribution": {"likelihood_ratio": sig(ratio(0.0)), "freedom": freedom},
         "with_a_common_shift": {"likelihood_ratio": sig(ratio(best)), "freedom": freedom - 1, "shift": sig(best)},
+        "with_a_shift_for_each_setting": {
+            "likelihood_ratio": sig(separate),
+            "freedom": freedom - len(rows),
+            "shifts": {name: sig(x) for name, x in zip(sorted(set(names)), own, strict=True)},
+        },
     }
 
 
@@ -487,6 +520,7 @@ def build_result() -> dict[str, Any]:
             },
             "cold_predecessors": {job.path: cold_predecessors(job, manifest[0]) for job in (first, repeat)},
             "same_settings_two_jobs": setting_correlation(one[:2]),
+            "target_level_in_the_repeat": target_level(repeat, manifest[0]),
             "target_over_predecessor_in_the_repeat": role_ratio(repeat, manifest[0]),
         },
         "repeats_inside_a_job": {job.path: repeats(job, kinds[0]) for job in (first, repeat)},
@@ -548,10 +582,30 @@ def validate(result: dict[str, Any]) -> None:
     require(
         parts["before"]["ratio"] < parts["expected_ratio"] < parts["after"]["ratio"], "bunching alone gives no step"
     )
+    level = bursts["target_level_in_the_repeat"]
+    step, trend = level["step"], level["trend"]
+    require(step["deviance"] < 24 and trend["deviance"] > 36, "one step fits the target clicks and a trend does not")
+    require(step["first_late_target_iteration"] == STEP + 1, "the best cut lies between target iterations 9 and 11")
+    held = result["dark_count_model"]["two_photon_held_out"]["window_ns_by_mode_two_clicks_only"]
+    require(all(0.6 <= w <= 3.6 for w in held.values()), "D4 holds on samples of exactly two clicks")
+    chi2 = [row["chi2"] for row in shift["by_setting"].values()]
+    require(
+        min(chi2) > 11.3, "in neither job does one visibility fit the four settings, at 1 % on 3 degrees of freedom"
+    )
     pooled = result["target_settings_pooled"]
     one_law, shifted = pooled["one_distribution"], pooled["with_a_common_shift"]
     require(one_law["likelihood_ratio"] > 3 * one_law["freedom"], "the target settings differ between the jobs")
-    require(shifted["likelihood_ratio"] < 1.5 * shifted["freedom"], "one visibility shift accounts for the difference")
+    require(shifted["likelihood_ratio"] < 1.5 * shifted["freedom"], "one shift takes up most of the difference")
+    own = pooled["with_a_shift_for_each_setting"]
+    require([row["freedom"] for row in (one_law, shifted, own)] == [20, 19, 16], "degrees of freedom of the three fits")
+    require(abs(shifted["shift"] - shift["shift"]) < 1e-3, "the pooled fit and the ideal law give one mean shift")
+    require(
+        shifted["likelihood_ratio"] - own["likelihood_ratio"] > 7.8, "the settings shift by different amounts, at 5 %"
+    )
+    by_route = [[x for name, x in own["shifts"].items() if name.endswith(f" {route}")] for route in ("LaLb", "Lab")]
+    require(
+        max(by_route[0]) < -0.008 and -0.008 < min(by_route[1]) and max(by_route[1]) < 0, "the route LaLb shifts more"
+    )
     for path in TWO_PHOTON[2:]:
         by_mode = bursts["clicks_modes_8_to_10"][path]["dispersion_by_mode"]
         require(

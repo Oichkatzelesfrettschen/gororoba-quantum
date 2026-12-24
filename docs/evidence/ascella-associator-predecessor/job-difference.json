@@ -895,6 +895,22 @@
    "settings": 64,
    "spearman": -0.235605
   },
+  "target_level_in_the_repeat": {
+   "constant": {
+    "deviance": 88.22,
+    "freedom": 15
+   },
+   "step": {
+    "deviance": 20.5291,
+    "first_late_target_iteration": 11,
+    "freedom": 14
+   },
+   "trend": {
+    "deviance": 40.9323,
+    "freedom": 14,
+    "slope": 0.0201738
+   }
+  },
   "target_over_predecessor_in_the_repeat": {
    "after": {
     "predecessor": 0.00229492,
@@ -1182,6 +1198,16 @@
    "freedom": 19,
    "likelihood_ratio": 19.3297,
    "shift": -0.00831506
+  },
+  "with_a_shift_for_each_setting": {
+   "freedom": 16,
+   "likelihood_ratio": 8.31284,
+   "shifts": {
+    "associator LaLb": -0.0139366,
+    "associator Lab": -0.00439583,
+    "control LaLb": -0.0108254,
+    "control Lab": -0.0041846
+   }
   }
  },
  "verdicts": {
