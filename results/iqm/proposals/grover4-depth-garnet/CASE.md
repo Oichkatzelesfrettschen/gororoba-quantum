@@ -1,16 +1,16 @@
 # IQM Garnet arm of the four-qubit Grover depth law
 
-Status: written case awaiting the owner's approval. Nothing is submitted, the `garnet:mock` twin included. The draft bytes
-below were built on the build host against Garnet calibration set `d46ea140-b007-4a02-a659-6b6093785770` (read
-2026-12-23T18:42Z); the bytes the owner approves are rebuilt with `build --live` in the pinned `iqm-pin` environment
-(`docs/PYTHON.md`, Defaults) on the day of the run, and that rebuild changes the digest.
+Status: written case awaiting the owner's approval. Nothing is submitted, the `garnet:mock` twin included. The bytes
+below are built with `build --live` against Garnet calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5` (read
+2026-12-24T03:28Z) and pass `check` in the pinned `iqm-pin` environment (`docs/PYTHON.md`, Defaults). Garnet replaces its
+set about daily, and a new set means a rebuild, a new digest and a fresh approval.
 
 - Case directory: [grover4-depth-garnet](../../cases/grover4-depth-garnet/cases.json), built by
   `scripts/iqm_grover4_depth_case.py`.
-- Draft `cases.json` sha256 `9303208df58328de4d6ea47d0c3c4456f0377bc8a4759fdb84ec705b62363740`; `prediction.json` sha256
-  `fa0eac90c83ae4bf01c1335f5745619d61ed40bdb4cf42b783c2668087868e06` (bound as `prediction_sha256`).
+- `cases.json` sha256 `8a4a72c142700d957e23bd7e7b15025b9abda18f52bbae9b5b35d54bad45509d`; `prediction.json` sha256
+  `16d5833120fd6d6c95811ef621dd6485e0ad06646b3bbc58eff7ec641232113b` (bound as `prediction_sha256`).
 - Backend `iqm:garnet`, pay-as-you-go 0.50 credits per second. Balance 30.00 credits, expiring 2027-01-01T00:00Z
-  (December 31, 4:00 PM Pacific), read 2026-12-23.
+  (December 31, 4:00 PM Pacific), read 2026-12-24.
 - Companion case: [ibm_kingston](../../../live/2026-12-23T182812.294608Z/CASE.md), the same twenty logical circuits.
 
 ## Question
@@ -33,7 +33,7 @@ Garnet, and the Kingston case asks the same on a second vendor's chip with the s
 ## Why a simulation cannot answer it
 
 `iqm_sim` carries depolarizing PRX and CZ, idle T1 and T2 and readout assignment, and no coherent error, leakage or
-crosstalk. Its loss is per gate, not per iteration, so it reads f near zero but not at zero (+0.018 and +0.010 here,
+crosstalk. Its loss is per gate, not per iteration, so it reads f near zero but not at zero (+0.018 and +0.009 here,
 from uneven gate counts per iteration and readout). A bend beyond the model needs an error that the model omits, which
 only the chip shows.
 
@@ -45,14 +45,14 @@ only the chip shows.
 - Native compilation: qiskit `transpile` at optimization level 3 onto the star (wire 0 at the center, wires 1 to 3 its
   leaves), basis r and cz, then converted to Garnet prx, cz and measure, with each run of prx between two CZ fused into
   one and the residual Z frame carried through the CZ (`iqm_garnet_followup.fused`). Fusion halves the prx count (372 to
-  183 at k = 3 for mark 1011) and raises the predicted marked probability at k = 3 from 0.316 to 0.365. The transpiler seed is index 40 of
+  183 at k = 3 for mark 1011) and raises the predicted marked probability at k = 3 from 0.316 to 0.365 on the calibration of 2026-12-23. The transpiler seed is index 40 of
   `docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json` (the Kingston case takes indices 0 and 1, and its order reads
   nine values from index 2 without rejections; `order()` refuses to read index 40 or beyond).
 - Every native circuit's noiseless outcome distribution equals the logical circuit's law to 1e-9
   (`compile_star`), and the self-test requires a circuit with its CZ removed to fail that check.
-- Qubits: every star of a degree-three qubit and three neighbors on the calibration (36 stars on the draft calibration, every one scored), ranked by the model's mean
-  marked probability at three iterations over both marks. The draft build picks QB14 with leaves QB9, QB13 and QB18
-  (score 0.3734; next QB16 with QB11, QB17 and QB20 at 0.3347). The rebuild on the run day ranks again.
+- Qubits: every star of a degree-three qubit and three neighbors on the calibration (36 stars, every one scored), ranked by the model's mean
+  marked probability at three iterations over both marks. This build picks QB14 with leaves QB9, QB13 and QB18
+  (score 0.3427; next QB4 with QB3, QB5 and QB9 at 0.3247). A rebuild ranks again.
 - CZ count: 0, 37, 77 and 115 at k = 0 to 3 (the Kingston compile has 0, 37, 75 and 113); prx count 4, 60, 123 and
   183 or 184.
 
@@ -75,9 +75,9 @@ Fixed in `prediction.json` (`decisions`) and implemented by `analyze`:
 - Per mark, the marked frequency p_k pools both copies over the kept (heralded) shots. f and its delta-method standard
   error come from `grover4_depth.depth_statistic`.
 - Bend: z = (f - f_model) / se. |z| > 3 reads "bend beyond the model"; otherwise "no bend beyond the model". The
-  comparison is against f_model (+0.018 and +0.010), not against the geometric law's 0.
+  comparison is against f_model (+0.018 and +0.009), not against the geometric law's 0.
 - Reported beside it, deciding nothing: z_geometric = f / se against the geometric law's 0. On the model's own
-  frequencies it reads +2.8 for 1011, so a device that follows the geometric law exactly would read near -2.8 against
+  frequencies it reads +3.0 for 1011, so a device that follows the geometric law exactly would read near -3.0 against
   the model; the verdict names the model as its null for that reason.
 - Mark dependence: z of the two marks' f difference; |z| > 3 reads "mark-dependent".
 - Reported, deciding nothing: the maximum-likelihood counting estimate of theta (Suzuki et al., arXiv:1904.10246) and its
@@ -87,20 +87,20 @@ Fixed in `prediction.json` (`decisions`) and implemented by `analyze`:
 
 ## Predictions and power
 
-The model (draft calibration):
+The model:
 
 | Mark | p_0 | p_1 | p_2 | p_3 | lambda_1 | lambda_2 | lambda_3 | f_model | se at 33,600 kept shots |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1011 | 0.0589 | 0.3232 | 0.4436 | 0.3654 | 0.6356 | 0.4505 | 0.3370 | +0.018 | 0.0062 |
-| 0100 | 0.0662 | 0.3304 | 0.4639 | 0.3815 | 0.6531 | 0.4745 | 0.3549 | +0.010 | 0.0064 |
+| 1011 | 0.0601 | 0.3132 | 0.4145 | 0.3332 | 0.6112 | 0.4162 | 0.3012 | +0.018 | 0.0059 |
+| 0100 | 0.0649 | 0.3211 | 0.4384 | 0.3522 | 0.6304 | 0.4443 | 0.3223 | +0.009 | 0.0062 |
 
 - The se column takes the kept fraction of the retained Garnet Grover jobs (0.84 of 40,000 shots per depth and mark). A
   3 se threshold resolves a bend of about 0.019 from the model.
-- The retained three-qubit bend (-0.122) would read about -20 se here.
-- The counting estimate reads theta = 0.125 against asin(1/4) = 0.253 under the model, a bias of -0.128 rad. Noise
+- The retained three-qubit bend (-0.122) would read about -21 to -24 se here.
+- The counting estimate reads theta = 0.120 against asin(1/4) = 0.253 under the model for 1011, a bias of -0.133 rad. Noise
   biases the estimator, and the job measures that bias.
 - Kingston comparison: the IBM case predicts f = -0.002 and +0.006 with se 0.0037, lambda_1 of 0.84 to 0.86 on 37 CZ.
-  Garnet's lambda_1 is 0.64 on the same CZ count.
+  Garnet's lambda_1 is 0.61 to 0.63 on the same CZ count.
 
 ## Cost
 
@@ -118,8 +118,8 @@ The model (draft calibration):
 
 ## Steps before a submission
 
-1. Rebuild in `iqm-pin` on the compute workstation with `build --live`, then `check`; commit the rebuilt case and record
-   the new digests here. The `check` gate and `garnet_followup_analysis.read_job` (which compares the run's
+1. Rebuild with `build --live` when Garnet's calibration set differs from the one above, then `check` in `iqm-pin` on the
+   compute workstation; commit the rebuilt case and record the new digests here. The `check` gate and `garnet_followup_analysis.read_job` (which compares the run's
    `cases.json` with the committed one) both refuse a run of uncommitted bytes.
 2. Owner approval quoting the new `cases.json` sha256 for the `garnet:mock` job; `submit --dry`, then the mock submit
    and `collect`, which report acceptance and the compile estimate only.
@@ -155,10 +155,10 @@ The run directory under `results/iqm/runs/`, the analysis JSON beside the retain
 
 - The star is chosen by the model, which omits coherent error; the chosen qubits may carry a larger coherent error than
   a lower-ranked star.
-- At 115 CZ the predicted marked probability at k = 3 is 0.37, well above 1/16. A device loss twice the model's would
+- At 115 CZ the predicted marked probability at k = 3 is 0.33 to 0.35, well above 1/16. A device loss twice the model's would
   bring it near 0.15, where lambda_3 is still resolved but f has a larger se.
-- The draft bytes were built on the build host and reproduce byte for byte under `iqm-pin` on the compute workstation
-  (`check` and both gates, 2026-12-23); the approved build runs there.
+- The bytes were built on the build host and reproduce byte for byte under `iqm-pin` on the compute workstation
+  (`check` and both gates, 2026-12-24).
 - Readout drift from the calibrated values enters f uncorrected; the 0.90 void floor bounds it and the readout pair
   reports it.
 - The planned se takes a kept fraction of 0.84; the retained reader constant is 0.856, so the planned se is slightly
