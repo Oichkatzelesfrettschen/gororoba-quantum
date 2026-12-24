@@ -1065,6 +1065,12 @@
     },
     "docs/notes/papers/hatcher-2017-vector-bundles-k-theory.md": {
       "status": "journal-venue-unverified"
+    },
+    "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1017/CBO9780511662584.020",
+      "venue": "Reprint in J. F. Adams, Algebraic Topology: A Student's Guide (Cambridge University Press), 196-222; first published in Proceedings of Symposia in Pure Mathematics 3, 7-38 (1961)",
+      "receipt_url": "https://api.crossref.org/works/10.1017/CBO9780511662584.020"
     }
   },
   "web_sources": [
@@ -4611,6 +4617,24 @@
       "bytes": 6127,
       "retrieved_at_utc": "2026-12-24T18:11:47+00:00",
       "reading_scope": "Crossref bibliographic search for the title and author, three rows: three chapters of the 2009 volume Moduli Spaces and Vector Bundles; no record of this text, so no DOI is registered",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "url": "https://api.crossref.org/works/10.1017/CBO9780511662584.020",
+      "sha256": "2261f679721a2b4206b733caadd3827d138f285f708c36b259ff3643fe7bddf1",
+      "bytes": 1894,
+      "retrieved_at_utc": "2026-12-24T17:52:40+00:00",
+      "reading_scope": "Crossref DOI metadata of the reprint chapter: title, authors Atiyah, Hirzebruch and Adams, the volume title, publisher Cambridge University Press and pages 196-222; the record carries no year and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "url": "https://api.crossref.org/works/10.1090/pspum/003/0139181",
+      "sha256": "8625cb78545d4018b941003bb19b27d1e0302f4889f249c35068805242f1e608",
+      "bytes": 1926,
+      "retrieved_at_utc": "2026-12-24T17:44:01+00:00",
+      "reading_scope": "Crossref DOI metadata of the first publication: title, both authors, Proceedings of Symposia in Pure Mathematics, publisher American Mathematical Society, pages 7-38 and the year 1961; the record carries no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17462,6 +17486,34 @@
         "evidence_locator": "Original PDF page 1, the title page, with the lines \"Copyright (c) 2003 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
         "reading_scope": "Copyright lines on page 1 of the PDF; the note carries the content reading scope.",
         "evidence_summary": "Author copyright 2003 with noncommercial copying permitted and all other rights reserved; no redistribution grant for a public repository."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1017/CBO9780511662584.020",
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "41f0da0f4c6b0301405f5a01cb37bbb23dc2ed5918a0ff6aabe952238bb3cfe3",
+      "bytes": 985125,
+      "pages": 26,
+      "audited_at_utc": "2026-12-24T18:21:30+00:00",
+      "excluded_published_path": "docs/pdf/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.pdf",
+      "local_cache_path": "docs/local_source_cache/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "No copyright line, license or rights statement on PDF pages 1, 11, 12, 25 and 26 (opened as images) or in a text search of the OCR layer of all 26 pages",
+      "rights_reason": "The PDF, a scan of the reprint's pages from a third-party university web page, shows no license or rights statement in that search and holds no title or imprint page of the volume, so no redistribution grant is established; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "41f0da0f4c6b0301405f5a01cb37bbb23dc2ed5918a0ff6aabe952238bb3cfe3",
+        "verified_at_utc": "2026-12-24T18:21:30+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1017/CBO9780511662584.020",
+        "evidence_sha256": "41f0da0f4c6b0301405f5a01cb37bbb23dc2ed5918a0ff6aabe952238bb3cfe3",
+        "evidence_locator": "No copyright line, license or rights statement on PDF pages 1, 11, 12, 25 and 26 (opened as images) or in a text search of the OCR layer of all 26 pages",
+        "reading_scope": "Rights notices on PDF pages 1, 11, 12, 25 and 26 as images and in the OCR layer of all 26 pages; the note carries the content reading scope.",
+        "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
       }
     }
   ],

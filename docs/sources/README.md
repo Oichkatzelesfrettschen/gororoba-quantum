@@ -384,6 +384,7 @@ snapshot; the Howard note adds the 51st source and records its separate audit.
 | [mimura-nishimoto-2002-cellular-decomposition-g2](../notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md) | Mimura and Nishimoto, On the cellular decomposition of the exceptional Lie group G_2 (Proc. Amer. Math. Soc. 130, 2002) | none | low | none |
 | [hatcher-2002-algebraic-topology](../notes/papers/hatcher-2002-algebraic-topology.md) | Hatcher, Algebraic Topology (Cambridge University Press, 2002; author's web copy): mapping torus and product formula | none | low | none |
 | [hatcher-2017-vector-bundles-k-theory](../notes/papers/hatcher-2017-vector-bundles-k-theory.md) | Hatcher, Vector Bundles and K-Theory, Version 2.2 (author's web text, 2017) | none | low | none |
+| [atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces](../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md) | Atiyah and Hirzebruch, Vector bundles and homogeneous spaces (Proc. Sympos. Pure Math. 3, 1961; read in the Cambridge University Press reprint) | none | low | none |
 
 The [parallel-experiment synthesis](../notes/quantum_experiment_parallelism.md)
 connects these sources to fixed and varied companions, patch/time blocking,
