@@ -813,6 +813,36 @@
     "persistence": -0.0808997
    }
   },
+  "clicks_per_million_shots": {
+   "cases/ascella_associator_predecessor/job-00": {
+    "after": {
+     "error": 0.104875,
+     "predecessor": 31.3409,
+     "ratio": 0.936128,
+     "target": 29.3391
+    },
+    "before": {
+     "error": 0.21781,
+     "predecessor": 21.4429,
+     "ratio": 1.12405,
+     "target": 24.1028
+    }
+   },
+   "cases/ascella_associator_predecessor/job-01": {
+    "after": {
+     "error": 0.0706501,
+     "predecessor": 45.9253,
+     "ratio": 1.32418,
+     "target": 60.8132
+    },
+    "before": {
+     "error": 0.0902433,
+     "predecessor": 37.0359,
+     "ratio": 0.965729,
+     "target": 35.7666
+    }
+   }
+  },
   "cold_predecessors": {
    "cases/ascella_associator_predecessor/job-00": {
     "iterations": [
@@ -911,18 +941,17 @@
     "slope": 0.0201738
    }
   },
-  "target_over_predecessor_in_the_repeat": {
-   "after": {
-    "predecessor": 0.00229492,
-    "ratio": 2.12258,
-    "target": 0.00487115
+  "targets_by_predecessor": {
+   "cases/ascella_associator_predecessor/job-00": {
+    "cold": 20.1416,
+    "hot": 36.9263,
+    "wrapped": 7.32422
    },
-   "before": {
-    "predecessor": 0.00183594,
-    "ratio": 1.58314,
-    "target": 0.00290654
-   },
-   "expected_ratio": 1.86504
+   "cases/ascella_associator_predecessor/job-01": {
+    "cold": 43.1675,
+    "hot": 42.4378,
+    "wrapped": 41.7588
+   }
   }
  },
  "jobs": {

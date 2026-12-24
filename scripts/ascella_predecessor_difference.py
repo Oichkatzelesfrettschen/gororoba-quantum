@@ -82,6 +82,8 @@ class Job:
             {tuple(int(x) for x in state.strip("|>").split(",")): int(n) for state, n in entry["counts"].items()}
             for entry in json.loads(self.files["results.json"])["iterations"]
         ]
+        fields = [entry["result_fields"] for entry in json.loads(self.files["results.json"])["iterations"]]
+        self.shots = np.array([float(row.get("nb_shots_used", "nan")) for row in fields])
         self.perfs = json.loads(self.files["submission.json"])["perfs_at_plan"]
         self.dark = [float(x) for x in self.perfs["Dark counts (detection/s)"]]
         percent = self.perfs.get("Transmittance (%)")
@@ -293,20 +295,29 @@ def cold_predecessors(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str,
 
 
 def role_ratio(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """The click fractions on modes 8 to 10 of target and predecessor iterations before and from iteration STEP on, and
-    their ratios, against one over the share of target pairs that leave by two different modes, the rest being bunched
-    pairs that fire one detector. Bunching alone gives the expected value in both parts."""
-    clicks, samples = series(job, DARK_MODES)
+    """The clicks on modes 8 to 10 per million shots in target and predecessor iterations, before STEP and from
+    it on, with the ratio of the roles and its counting error. The roles alternate, so a background that depends on time
+    alone gives both roles one rate per shot and the ratio 1."""
+    clicks, _samples = series(job, DARK_MODES)
     target = np.array([s["role"] == "target" for s in settings])
     late = np.arange(len(settings)) >= STEP
     parts: dict[str, Any] = {}
     for name, part in (("before", ~late), ("after", late)):
-        high, low = (float(clicks[part & m].sum() / samples[part & m].sum()) for m in (target, ~target))
-        parts[name] = {"target": sig(high), "predecessor": sig(low), "ratio": sig(high / low)}
-    table = laws(job, settings)
-    v = visibility(table)[0]
-    split_share = sum(float((v * pure + (1 - v) * mixed).sum()) for pure, mixed, _n in table) / len(table)
-    return parts | {"expected_ratio": sig(1 / split_share)}
+        counts = [float(clicks[part & mask].sum()) for mask in (target, ~target)]
+        high, low = (c / float(job.shots[part & m].sum()) * 1e6 for c, m in zip(counts, (target, ~target), strict=True))
+        error = high / low * math.sqrt(sum(1 / c for c in counts))
+        parts[name] = {"target": sig(high), "predecessor": sig(low), "ratio": sig(high / low), "error": sig(error)}
+    return parts
+
+
+def targets_by_predecessor(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, float]:
+    """The clicks on modes 8 to 10 per 10,000 samples of the target iterations after each kind of predecessor."""
+    clicks, samples = series(job, DARK_MODES)
+    values = {}
+    for kind in ("cold", "hot", "wrapped"):
+        chosen = [i for i, s in enumerate(settings) if s["role"] == "target" and s["pred"] == kind]
+        values[kind] = sig(float(clicks[chosen].sum() / samples[chosen].sum()) * 1e4)
+    return values
 
 
 def target_level(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
@@ -521,7 +532,8 @@ def build_result() -> dict[str, Any]:
             "cold_predecessors": {job.path: cold_predecessors(job, manifest[0]) for job in (first, repeat)},
             "same_settings_two_jobs": setting_correlation(one[:2]),
             "target_level_in_the_repeat": target_level(repeat, manifest[0]),
-            "target_over_predecessor_in_the_repeat": role_ratio(repeat, manifest[0]),
+            "targets_by_predecessor": {job.path: targets_by_predecessor(job, manifest[0]) for job in (first, repeat)},
+            "clicks_per_million_shots": {job.path: role_ratio(job, manifest[0]) for job in (first, repeat)},
         },
         "repeats_inside_a_job": {job.path: repeats(job, kinds[0]) for job in (first, repeat)},
         "target_settings_pooled": pooled_settings((first, repeat), manifest[0]),
@@ -577,11 +589,14 @@ def validate(result: dict[str, Any]) -> None:
     unsteady, steady = (cold[name]["dispersion"] for name in ("modes 8 to 10", "modes 4 to 7"))
     require(unsteady > 10 and steady < 3, "one circuit, two states of modes 8 to 10")
     require(abs(bursts["same_settings_two_jobs"]["spearman"]) < 0.4, "the swings do not follow the setting")
-    parts = bursts["target_over_predecessor_in_the_repeat"]
-    require(parts["after"]["target"] > 1.5 * parts["before"]["target"], "the repeat has a step in its target settings")
-    require(
-        parts["before"]["ratio"] < parts["expected_ratio"] < parts["after"]["ratio"], "bunching alone gives no step"
-    )
+    shots = bursts["clicks_per_million_shots"]
+    even = [shots[PREDECESSOR[0]]["before"], shots[PREDECESSOR[0]]["after"], shots[PREDECESSOR[1]]["before"]]
+    require(all(abs(row["ratio"] - 1) < 2 * row["error"] for row in even), "one rate per shot for both roles")
+    kinds = [bursts["targets_by_predecessor"][path] for path in PREDECESSOR]
+    require(kinds[0]["hot"] > 1.5 * max(kinds[0]["cold"], kinds[0]["wrapped"]), "job 00: more clicks after hot ones")
+    require(max(kinds[1].values()) < 1.1 * min(kinds[1].values()), "job 01: the three kinds agree within 10 %")
+    late = shots[PREDECESSOR[1]]["after"]
+    require(late["ratio"] - 1 > 4 * late["error"], "late in the repeat the target settings click more per shot")
     level = bursts["target_level_in_the_repeat"]
     step, trend = level["step"], level["trend"]
     require(step["deviance"] < 24 and trend["deviance"] > 36, "one step fits the target clicks and a trend does not")
