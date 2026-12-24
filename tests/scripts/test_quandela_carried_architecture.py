@@ -269,6 +269,7 @@ def plan_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, record: dict[s
     monkeypatch.setattr(qd_platform, "explorer_row", lambda platform: row)
     monkeypatch.setattr(qd_platform, "get", lambda route, auth=True: record)
     monkeypatch.setattr(qd_platform, "availability", lambda: counters)
+    monkeypatch.setattr(qd_platform, "month_now", lambda: {"left": 600, "basis": "stub"})
     monkeypatch.setattr(qd_platform, "payload", lambda *a, **k: built)
     return case
 

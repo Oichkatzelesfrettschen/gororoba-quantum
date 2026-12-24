@@ -40,11 +40,15 @@ Subcommands:
   windows and software versions change between reads and stay out of the
   table.
 - facts DIR prints the table.
+- month [--left N] prints the QPU seconds the plan leaves this month (month_seconds); --left stores N, the figure the
+  portal's balance page shows, beside the token as the reference of the month.
 - plan RUN_DIR --platform NAME --max-credits C --expected-seconds S
   --per-job-credits P [--admit-status STATUS ...] (network, read-only) runs every check submit makes and
   prints the result: the circuit matches its cases.json sha256, the platform
   is one the case admits, is available and allows the case's max_duration,
-  S stays within max_duration, P plus the largest iteration's max_shots times
+  S stays within max_duration and, on a QPU, within the seconds left of
+  the month (max_duration stands in for S = 0), P plus the largest
+  iteration's max_shots times
   the live price per shot stays within C, the processor's perfs (HOM and g2 among them) are
   recorded, and a two-photon case on a QPU whose HOM visibility is absent or
   not above 90 % draws a warning on stderr,
@@ -129,6 +133,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 from unittest.mock import MagicMock, patch
+from zoneinfo import ZoneInfo
 
 from oq_platform import keys
 
@@ -183,6 +188,9 @@ PLATFORM_FIELDS = (
 )
 MAINTENANCE_FIELDS = ("maintenance_title", "start_time", "end_time", "time_zone")
 PACKAGES = ("perceval-quandela", "exqalibur")
+# The QPU seconds of a month on the free plan, qpu:belenos and qpu:ascella together (offer record of 2026-11-30).
+MONTH_SECONDS = 600
+BALANCE_FILE = "month-balance.json"
 # The MCP server's tools; qd_cancel_job alone changes remote state.
 MCP_TOOLS = (
     "qd_availability",
@@ -347,6 +355,96 @@ def usage_rows(report: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def availability() -> dict[str, Any]:
     record = get("/api/jobs/availability")
     return {key: record.get(key) for key in AVAILABILITY_KEYS}
+
+
+def qpu_seconds(report: Any) -> int:
+    """duration_seconds summed over the QPU rows of a token usage report; the counter runs on across months."""
+    if not isinstance(report, list):
+        raise PlatformError("the usage report is not a list")
+    total = 0
+    for token_row in report:
+        rows = token_row.get("usage") if isinstance(token_row, dict) else None
+        if not isinstance(rows, list):
+            raise PlatformError("the usage report holds a token without usage rows")
+        for row in rows:
+            name, seconds = row.get("platform_name"), row.get("duration_seconds")
+            if not isinstance(name, str) or type(seconds) is not int or seconds < 0:
+                raise PlatformError("the usage report holds a row without a platform and whole seconds")
+            total += seconds if name.startswith("qpu:") else 0
+    return total
+
+
+def last_usage_before(cutoff: datetime.datetime, results: Path) -> tuple[str, int] | None:
+    """The time and QPU seconds of the last usage report that a retained run read before cutoff."""
+    readings = []
+    for receipt in results.rglob("submission.json"):
+        for path, when, key in (
+            (receipt, "submitted_utc", "usage_before"),
+            (receipt.with_name("results.json"), "collected_utc", "usage_after"),
+        ):
+            record = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+            if not isinstance(record, dict) or not record.get(key) or not isinstance(record.get(when), str):
+                continue
+            moment = datetime.datetime.fromisoformat(record[when])
+            if moment < cutoff:
+                readings.append((moment, record[when], record[key]))
+    if not readings:
+        return None
+    _, text, report = max(readings, key=lambda reading: reading[0])
+    return text, qpu_seconds(report)
+
+
+def month_seconds(report: Any, balance: Path, moment: datetime.datetime, results: Path) -> dict[str, Any]:
+    """The QPU seconds left of the UTC month of moment, and the reading the figure rests on.
+
+    The job token reads no balance, so the use of the month is the growth of the usage counter since a reference:
+    the balance page's own figure when month --left stored one this month, otherwise the last report that a retained
+    run read before the month. The plan names no zone for its reset, so that report must precede midnight in Paris,
+    the earlier of the two candidates. Seconds of the old month after that report count as used, which can refuse a
+    job that fits and admits none that does not. Jobs of another token of the account are seen only by the balance
+    page. A counter below its reference belongs to another token or a failed read, and is refused.
+    """
+    current = qpu_seconds(report)
+    month = moment.astimezone(datetime.UTC).strftime("%Y-%m")
+    stored = json.loads(balance.read_text(encoding="utf-8")) if balance.is_file() else None
+    if stored is not None and str(stored["read_utc"])[:7] == month:
+        basis, reference, base, left = "balance page", stored["read_utc"], stored["qpu_seconds"], stored["left"]
+    else:
+        start = datetime.datetime.fromisoformat(f"{month}-01").replace(tzinfo=ZoneInfo("Europe/Paris"))
+        found = last_usage_before(start, results)
+        if found is None:
+            raise PlatformError(
+                "no usage report precedes this month; store the balance page's figure with month --left"
+            )
+        basis, (reference, base), left = "last retained usage report before the month", found, MONTH_SECONDS
+    if current < base:
+        raise PlatformError(
+            f"the usage counter reads {current} s, below the {base} s of {reference}; store the balance page's figure "
+            "with month --left"
+        )
+    return {
+        "left": left - (current - base),
+        "basis": basis,
+        "reference_utc": reference,
+        "reference_qpu_seconds": base,
+        "qpu_seconds": current,
+    }
+
+
+def month_now() -> dict[str, Any]:
+    """month_seconds of this moment, from a live usage report."""
+    report = usage_rows(get("/api/tokens/usage/report"))
+    balance = submission_directory() / BALANCE_FILE
+    return month_seconds(report, balance, datetime.datetime.now(datetime.UTC), ROOT / "results/quandela")
+
+
+def store_balance(left: int) -> dict[str, Any]:
+    """Keep the balance page's figure beside the token with the usage counter of the same moment."""
+    if not 0 <= left <= MONTH_SECONDS:
+        raise PlatformError(f"--left {left} lies outside 0 to {MONTH_SECONDS}")
+    record = {"read_utc": now(), "left": left, "qpu_seconds": qpu_seconds(get("/api/tokens/usage/report"))}
+    write_json(submission_directory() / BALANCE_FILE, record)
+    return record
 
 
 def versions() -> dict[str, str | None]:
@@ -1650,6 +1748,19 @@ def plan(
         raise PlatformError(f"max_duration {manifest['max_duration']} exceeds the platform's {row['max_duration']}")
     if expected_seconds > manifest["max_duration"]:
         raise PlatformError(f"expected {expected_seconds} s exceed the case's max_duration {manifest['max_duration']}")
+    month = month_now() if row["type"] == "qpu" else None
+    if month is not None:
+        needed = expected_seconds or manifest["max_duration"]
+        if needed > month["left"]:
+            raise PlatformError(
+                f"{needed:g} s exceed the {month['left']} QPU seconds left of the month ({month['basis']})"
+            )
+        if manifest["max_duration"] > month["left"]:
+            print(
+                f"warning: the cap of {manifest['max_duration']} s exceeds the {month['left']} QPU seconds left of the "
+                "month; the service may reserve the cap at launch",
+                file=sys.stderr,
+            )
     # An iterated job bills at most its largest iteration's max_shots, the ceiling that --max-credits must cover
     # (docs/runbooks/quandela-credit-optimization.md).
     billed_shots = max(shots for _, shots in iteration_budgets(manifest))
@@ -1684,6 +1795,7 @@ def plan(
         "perfs_at_estimate": built.get("estimate_perfs"),
         "availability_at_plan": counters,
         "expected_seconds": expected_seconds,
+        **({} if month is None else {"month_at_plan": month}),
         "per_job_credits": per_job_credits,
         "max_samples": manifest["max_samples"],
         "max_shots": manifest["max_shots"],
@@ -3345,6 +3457,8 @@ def main() -> int:
             p.add_argument("--reviewed-sha256", help="the independently retained packet SHA-256")
         if name == "review":
             p.add_argument("--out", type=Path, required=True, help="write-once complete acquisition review packet")
+    p = sub.add_parser("month")
+    p.add_argument("--left", type=int, help="the seconds the portal's balance page shows now")
     p = sub.add_parser("recover")
     p.add_argument("case_dir", type=Path)
     p = sub.add_parser("collect")
@@ -3370,9 +3484,13 @@ def main() -> int:
         check(args.directory, args.agents)
     elif args.command == "facts":
         print(facts_table(load(args.directory)), end="")
-    elif args.command in ("plan", "review", "submit", "recover", "collect", "runs"):
+    elif args.command in ("month", "plan", "review", "submit", "recover", "collect", "runs"):
         try:
-            if args.command == "plan":
+            if args.command == "month":
+                if args.left is not None:
+                    store_balance(args.left)
+                print(json.dumps(month_now(), indent=1, sort_keys=True))
+            elif args.command == "plan":
                 checked = plan(
                     args.case_dir,
                     args.platform,

@@ -59,7 +59,12 @@ added its 43 s to the usage report, so the unused part is not charged. If a job 
 (hypothesis; the next job that starts with less than 300 s left tests it). The
 help text also names no reset hour or zone, and the job token reads no balance:
 the month's use is the change in `duration_seconds` of `qd_usage` for the two
-QPUs since the month began. Conflict in the source: the same offer record still
+QPUs since the month began. `qd_platform.py month` prints what is left, from the last
+report that a retained run read before the month (midnight in Paris, the earlier of the
+two candidates). On the stored reports it gives 309 s for 2026-12-23, the figure of the
+portal's balance page that day. `month --left N` stores the page's own figure beside the
+token, which then serves for the rest of the month; use it when jobs ran elsewhere or no
+run was retained. Conflict in the source: the same offer record still
 carries `monthly_quota` 200 and a job example priced in credits.
 
 ## Vocabulary
@@ -341,7 +346,9 @@ credits more.
 2. Run the circuits locally (`bdsc_cases.py --local` for the BDSC case) so
    no QPU time is spent finding a construction error.
 3. Run `qd_platform.py plan` and read its credit ceiling, payload version
-   basis and body before the written case.
+   basis and body before the written case. `plan` and `submit` refuse a QPU job
+   whose expected seconds exceed what is left of the month, and warn when only
+   its `max_duration` does.
 4. Read `qd_usage` before and after each job: the growth of `duration_seconds`
    on the QPU is the time charged. A growth of `credits` or `free_credits`
    departs from the seconds plan and stops further submissions.
