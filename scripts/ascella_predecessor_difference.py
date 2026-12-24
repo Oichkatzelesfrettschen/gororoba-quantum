@@ -3,8 +3,8 @@
 Claim. docs/evidence/ascella-associator-predecessor/job-difference.md: jobs 00 and 01 ran the same 32 settings, and
 their counts differ. This record splits the difference into clicks on the unrouted modes 4 to 11 and the distribution
 over the routed modes 0 to 3, compares each part with the scatter among repeats of one setting inside a job, fits the
-unrouted clicks by the dark rates that the provider reported at plan time, and replays the two tests of that model on
-other jobs that dark-count-predictions.md states (D1 to D5).
+unrouted clicks by the dark rates that the provider reported at plan time, reads those clicks iteration by iteration,
+and replays the tests on other jobs that dark-count-predictions.md (D1 to D5) and burst-predictions.md (B1 to B3) state.
 
 Arithmetic. Integer counts from the retained results; Poisson and multinomial likelihoods in double precision, their
 minima by bisection and golden section with fixed iteration counts, rounded to six significant digits. No random draw
@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -215,7 +216,7 @@ def split(jobs: Sequence[Job], roles: Sequence[str]) -> dict[str, Any]:
 
 
 def repeats(job: Job, kinds: Sequence[str]) -> dict[str, Any]:
-    """The same two statistics among the four repeats of each target setting inside one job."""
+    """The same two statistics among the four runs of each target setting inside one job, whose predecessors differ."""
     focal_sum, sentinel_sum = [0.0, 0], [0.0, 0]
     for kind in sorted(set(kinds) - {"predecessor"}):
         rows = [job.iterations[i] for i, name in enumerate(kinds) if name == kind]
@@ -232,6 +233,81 @@ def repeats(job: Job, kinds: Sequence[str]) -> dict[str, Any]:
         name: {"chi2": sig(value), "freedom": freedom}
         for name, (value, freedom) in (("focal", focal_sum), ("sentinel", sentinel_sum))
     }
+
+
+def exact_repeats(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The routed distribution among runs that share the setting and the predecessor: the two target runs after a cold
+    predecessor for each block and route, and the runs of each predecessor circuit."""
+    record = {}
+    for role, fields in (("target", ("block", "route")), ("predecessor", ("pred",))):
+        value, freedom = 0.0, 0
+        for key in sorted({tuple(s[f] for f in fields) for s in settings}):
+            rows = [
+                focal(job.iterations[i])
+                for i, s in enumerate(settings)
+                if s["role"] == role
+                and tuple(s[f] for f in fields) == key
+                and (role == "predecessor" or s["pred"] == "cold")
+            ]
+            chi2, df = pearson(rows)
+            value, freedom = value + chi2, freedom + df
+        record[role] = {"chi2": sig(value), "freedom": freedom}
+    return record
+
+
+def series(job: Job, modes: Sequence[int]) -> tuple[np.ndarray, np.ndarray]:
+    """The samples with a click on one of the modes, and all samples, by iteration."""
+    clicks = [sum(n for state, n in row.items() if any(state[m] for m in modes)) for row in job.iterations]
+    return np.array(clicks, dtype=float), np.array([sum(row.values()) for row in job.iterations], dtype=float)
+
+
+def intermittence(clicks: np.ndarray, samples: np.ndarray) -> dict[str, Any]:
+    """The dispersion and persistence of burst-predictions.md."""
+    expected = samples * clicks.sum() / samples.sum()
+    residual = (clicks - expected) / np.sqrt(expected)
+    return {
+        "dispersion": sig(float((residual**2).sum()) / (len(clicks) - 1)),
+        "persistence": sig(float((residual[1:] * residual[:-1]).sum() / (residual**2).sum())),
+    }
+
+
+def cold_predecessors(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The eight runs of one circuit, the cold predecessor: clicks on modes 8 to 10 and, as control, 4 to 7."""
+    chosen = [i for i, s in enumerate(settings) if s["role"] == "predecessor" and s["pred"] == "cold"]
+    require(len({json.dumps(settings[i]["circuit_params"], sort_keys=True) for i in chosen}) == 1, "one circuit")
+    record: dict[str, Any] = {"iterations": chosen}
+    for name, modes in (("modes 8 to 10", DARK_MODES), ("modes 4 to 7", (4, 5, 6, 7))):
+        clicks, samples = (x[chosen] for x in series(job, modes))
+        dispersion = intermittence(clicks, samples)["dispersion"]
+        record[name] = {"clicks": [int(c) for c in clicks], "dispersion": dispersion}
+    return record
+
+
+def role_ratio(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, float]:
+    """The click fraction on modes 8 to 10 in target over predecessor iterations, against one over the share of target
+    pairs that leave by two different modes, the rest being bunched pairs that fire one detector."""
+    clicks, samples = series(job, DARK_MODES)
+    target = np.array([s["role"] == "target" for s in settings])
+    fraction = [float(clicks[mask].sum() / samples[mask].sum()) for mask in (target, ~target)]
+    table = laws(job, settings)
+    v = visibility(table)[0]
+    split_share = sum(float((v * pure + (1 - v) * mixed).sum()) for pure, mixed, _n in table) / len(table)
+    return {"measured": sig(fraction[0] / fraction[1]), "expected": sig(1 / split_share)}
+
+
+def setting_correlation(jobs: Sequence[Job]) -> dict[str, float]:
+    """Spearman correlation of the click fractions on modes 8 to 10 between two jobs of the same settings, matched by
+    setting name."""
+    tables = []
+    for job in jobs:
+        names = [s["name"] for s in json.loads((RESULTS / job.path / "cases.json").read_bytes())["settings"]]
+        clicks, samples = series(job, DARK_MODES)
+        tables.append(dict(zip(names, clicks / samples, strict=True)))
+    require(set(tables[0]) == set(tables[1]) and len(tables[0]) == 64, "both jobs run the same 64 settings")
+    order = sorted(tables[0])
+    require([list(t) for t in tables][0] != [list(t) for t in tables][1], "the two jobs order them differently")
+    rho = spearmanr([tables[0][k] for k in order], [tables[1][k] for k in order]).statistic
+    return {"settings": len(order), "spearman": sig(float(rho))}
 
 
 Law = tuple[np.ndarray, np.ndarray, np.ndarray]
@@ -331,19 +407,36 @@ def build_result() -> dict[str, Any]:
             }
             for job in jobs
         },
+        "exact_repeats_inside_a_job": {job.path: exact_repeats(job, manifest[0]) for job in (first, repeat)},
+        "intermittence": {
+            "clicks_modes_8_to_10": {
+                job.path: {"by_iteration": [int(c) for c in series(job, DARK_MODES)[0]]}
+                | intermittence(*series(job, DARK_MODES))
+                for job in jobs
+            },
+            "cold_predecessors": {job.path: cold_predecessors(job, manifest[0]) for job in (first, repeat)},
+            "same_settings_two_jobs": setting_correlation(one[:2]),
+            "target_over_predecessor_in_the_repeat": role_ratio(repeat, manifest[0]),
+        },
         "repeats_inside_a_job": {job.path: repeats(job, kinds[0]) for job in (first, repeat)},
         "visibility": visibility_record((first, repeat), manifest[0]),
     }
 
 
 def verdicts(result: dict[str, Any]) -> dict[str, bool]:
-    """D1 to D5 of dark-count-predictions.md."""
+    """D1 to D5 of dark-count-predictions.md and B1 to B3 of burst-predictions.md."""
+    bursts = result["intermittence"]["clicks_modes_8_to_10"]
+    october = [bursts[path] for path in (*ONE_PHOTON[:2], *TWO_PHOTON[:2])]
+    november = [bursts[path] for path in (*ONE_PHOTON[2:], *TWO_PHOTON[2:])]
     model = result["dark_count_model"]
     fit = model["one_photon_held_out"]["fit"]
     one = model["one_photon_held_out"]["window_ns_by_mode"].values()
     two = list(model["two_photon_held_out"]["window_ns_by_mode"].values())
     mean = sum(two) / len(two)
     return {
+        "B1": all(row["dispersion"] >= 2 for row in october),
+        "B2": all(row["dispersion"] < 1.5 for row in november),
+        "B3": all(row["persistence"] >= 0.2 for row in october),
         "D1": 1.6 <= fit["window_ns"] <= 3.2,
         "D2": fit["deviance_without_dark_counts"] - fit["deviance"] >= 100,
         "D3": all(abs(w / FITTED_WINDOW_NS - 1) <= 0.3 for w in one),
@@ -352,11 +445,11 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
     }
 
 
-VERDICTS = {"D1": False, "D2": True, "D3": False, "D4": False, "D5": True}
+VERDICTS = {"B1": True, "B2": False, "B3": False, "D1": False, "D2": True, "D3": False, "D4": False, "D5": True}
 
 
 def validate(result: dict[str, Any]) -> None:
-    require(result["verdicts"] == VERDICTS == verdicts(result), "D1, D3 and D4 fail; D2 and D5 hold")
+    require(result["verdicts"] == VERDICTS == verdicts(result), "B1, D2 and D5 hold; the others fail")
     fitted = result["dark_count_model"]["predecessor_jobs_fitted"]
     require(2.3 < fitted["window_ns"] < 2.5 and fitted["deviance"] < 14.1, "one window fits the eight unrouted modes")
     require(fitted["deviance_without_dark_counts"] > 150, "without dark counts the unrouted modes do not fit")
@@ -369,7 +462,16 @@ def validate(result: dict[str, Any]) -> None:
     between = (target["chi2"] - shift["likelihood_ratio_of_the_shift"]) / (target["freedom"] - 1)
     inside = [row["focal"] for row in result["repeats_inside_a_job"].values()]
     within = sum(row["chi2"] for row in inside) / sum(row["freedom"] for row in inside)
-    require(1.4 < between < 2.0 and 1.4 < within < 2.0, "between the jobs as inside them, after the visibility shift")
+    exact = [row["target"] for row in result["exact_repeats_inside_a_job"].values()]
+    same = sum(row["chi2"] for row in exact) / sum(row["freedom"] for row in exact)
+    require(between < within and between < same, "less excess between the jobs than inside them, visibility removed")
+    bursts = result["intermittence"]
+    cold = bursts["cold_predecessors"][PREDECESSOR[0]]
+    unsteady, steady = (cold[name]["dispersion"] for name in ("modes 8 to 10", "modes 4 to 7"))
+    require(unsteady > 10 and steady < 3, "one circuit, two states of modes 8 to 10")
+    require(abs(bursts["same_settings_two_jobs"]["spearman"]) < 0.4, "the swings do not follow the setting")
+    ratio = bursts["target_over_predecessor_in_the_repeat"]
+    require(abs(ratio["measured"] / ratio["expected"] - 1) < 0.1, "bunched pairs explain the ratio of the roles")
     require(shift["shift"] < 0 and abs(shift["shift"]) > 2 * shift["shift_error_with_scatter"], "the visibility falls")
 
 
@@ -394,6 +496,11 @@ def self_test() -> None:
     for job in rolled:
         job.dark = job.dark[:4] + job.dark[7:] + job.dark[4:7]
     require(window_fit(rolled, 2)["deviance"] > 10 * fitted["deviance"], "dark rates of other modes do not fit")
+    blocks = np.array(([5.0] * 5 + [45.0] * 5) * 4)
+    stretch = intermittence(blocks, np.full(40, 1000.0))
+    mixed = intermittence(np.array([5.0, 45.0] * 20), np.full(40, 1000.0))
+    require(stretch["dispersion"] > 10 and stretch["persistence"] > 0.5, "stretches are dispersed and persistent")
+    require(mixed["dispersion"] > 10 and mixed["persistence"] < -0.5, "an alternation is dispersed and not persistent")
     print("self-test passed")
 
 

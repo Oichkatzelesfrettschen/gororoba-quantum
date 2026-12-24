@@ -35,6 +35,9 @@ def test_validate_accepts_the_retained_record() -> None:
         (("difference", "predecessor focal", "chi2"), 90.0),
         (("difference", "target focal", "chi2"), 400.0),
         (("visibility", "shift"), 0.0083),
+        (("intermittence", "same_settings_two_jobs", "spearman"), 0.9),
+        (("intermittence", "target_over_predecessor_in_the_repeat", "measured"), 1.0),
+        (("exact_repeats_inside_a_job", record.PREDECESSOR[0], "target", "chi2"), 5.0),
     ],
 )
 def test_validate_rejects_a_changed_value(path: tuple[str, ...], value: object) -> None:

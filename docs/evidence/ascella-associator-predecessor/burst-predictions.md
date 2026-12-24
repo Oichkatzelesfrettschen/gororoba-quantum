@@ -30,3 +30,13 @@ autocorrelation of (c_i - e_i) / sqrt(e_i). Iterations are taken in the order of
 
 Falsifier of each: one job on the other side. A failure of B1 or B3 leaves the stretches a feature of job 00. A dispersion can also
 come from settings that change the coincidence rate, which persistence does not share unless neighboring settings are alike.
+
+## Outcome
+
+The predictions were committed at 2026-12-24 17:40:33 UTC (d1f35686b) and the counts read by iteration after that.
+
+- B1 holds: the dispersion is 257 and 550 in signed coherence 02 and 03, and 8.1 and 10.3 in CZ tomography 00 and 01.
+- B2 fails: it is 0.76 and 1.12 in signed coherence 08 and 09, and 6.7 and 6.9 in the two CZ reference jobs.
+- B3 fails: the persistence is between -0.31 and -0.20 in the October jobs, against 0.50 in predecessor job 00.
+
+The clicks are intermittent beyond job 00. Stretches of 10 to 20 seconds are a feature of job 00 alone.

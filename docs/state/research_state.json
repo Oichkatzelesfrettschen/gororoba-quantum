@@ -19842,7 +19842,7 @@
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration and sample budget are confounded; both jobs were served byte-identical computed circuits in all 32 settings. A later record (docs/evidence/ascella-associator-predecessor/job-difference.md) splits the difference: the clicks on the unrouted modes follow the detector dark rates reported at plan time, mode by mode, with one fitted window (deviance 4.8 on 7 degrees of freedom, 188.7 on 8 without dark counts); the routed modes of the target settings show a two-photon visibility lower by 0.0083 (error 0.0025) in the repeat and otherwise no more scatter than repeats of one setting inside a job. The dark-count model was fitted after the counts were read; of five predictions on other jobs two held and three failed, so the window is no device constant. The origin of the higher dark rates, of the visibility shift and of the scatter is open.",
+      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration and sample budget are confounded; both jobs were served byte-identical computed circuits in all 32 settings. A later record (docs/evidence/ascella-associator-predecessor/job-difference.md) splits the difference. The clicks on unrouted modes 8 to 10 are intermittent in the first job with the circuit fixed (1 to 37 per 8,192 samples over eight runs of one predecessor circuit, dispersion 17.9 against 2.1 on modes 4 to 7) and present throughout the repeat, and the pattern by predecessor follows from the places of the wrapped and hot pairs in the schedule. The routed modes of the target settings show a two-photon visibility lower by 0.0083 (error 0.0025) in the repeat and otherwise no more scatter than runs of one setting inside a job. The split was read after the counts; of eight predictions on other jobs three held and five failed. The origin of the dark source, of the visibility shift and of the scatter is open.",
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
@@ -19874,7 +19874,7 @@
         },
         {
           "path": "docs/evidence/ascella-associator-predecessor/job-difference.json",
-          "sha256": "0abbc9ba8fa4f9ea24c4bf3b6b6f90749f3411bd0d4522578d67722442688750"
+          "sha256": "f2549321e90756a3dc480ef269d7d5fc68db05adffad277e29c8c1882ebd49a6"
         }
       ],
       "documents": [
