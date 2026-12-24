@@ -87,6 +87,15 @@ def left_alternative_failures(dim: int) -> int:
     return sum(ordered_map(_left_alternative_fails, tasks))
 
 
+def _clifford_blade_associator_norm(index: int) -> float:
+    """The largest associator norm over the blade triples of Cl(0,3) whose first blade has this index."""
+    import clifford as cf  # the system interpreter carries it; the pinned CI interpreter does not
+
+    blade_list = cf.Cl(0, 3)[0].blades_list
+    x = blade_list[index]
+    return max(float(np.linalg.norm(((x * y) * z - x * (y * z)).value)) for y in blade_list for z in blade_list)
+
+
 def evaluate_clifford_associativity() -> dict[str, Any]:
     """The largest associator norm over every triple of the 8 basis blades of Cl(0, 3); zero makes the basis, and by
     trilinearity the algebra, associative."""
@@ -100,13 +109,7 @@ def evaluate_clifford_associativity() -> dict[str, Any]:
     e2_sq = float((e2 * e2).value[0])
     e3_sq = float((e3 * e3).value[0])
 
-    blade_list = layout.blades_list
-    assoc_norm = max(
-        float(np.linalg.norm(((x * y) * z - x * (y * z)).value))
-        for x in blade_list
-        for y in blade_list
-        for z in blade_list
-    )
+    assoc_norm = max(ordered_map(_clifford_blade_associator_norm, list(range(len(layout.blades_list)))))
 
     return {
         "algebra": "Cl(0, 3)",
