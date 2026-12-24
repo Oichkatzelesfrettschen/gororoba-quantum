@@ -35,3 +35,11 @@ def test_verifier_rejects_a_changed_count() -> None:
     data["rows"][5]["count"] += 1
     with pytest.raises(AssertionError, match="count off the formula"):
         record.verify(data)
+
+
+@pytest.mark.parametrize(("key", "value"), [("formula", 999999), ("dimension", 8)])
+def test_verifier_rejects_a_changed_control(key: str, value: int) -> None:
+    data = json.loads(RECORD.read_text())
+    data["flipped_table"][0][key] = value
+    with pytest.raises(AssertionError):
+        record.verify(data)

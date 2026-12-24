@@ -298,11 +298,22 @@ def record() -> dict[str, Any]:
 
 
 def verify(data: dict[str, Any]) -> None:
+    require((data["schema"], data["draw"]) == ("cd-null-operand-kernels-v1", DRAW), "schema and draw")
+    require(
+        [(row["level"], row["prime"], row["kind"]) for row in data["samples"]] == [item[:3] for item in sample_items()],
+        "the sampled cases",
+    )
+    require(list(data["identity_failures"]) == [str(n) for n in IDENTITY_LEVELS], "the levels of the identity")
+    require(
+        {tuple(row["units"]): row["fixed_dimension"] for row in data["dictionary"]} == FOUR_UNIT,
+        "the elements of four units",
+    )
     for row in data["samples"]:
         generic = GENERIC[row["level"]]
         counts = {int(k): v for k, v in row["nullities"].items()}
         require(min(counts) == generic, f"smallest nullity of {row}")
         require(max(counts, key=lambda k: counts[k]) == generic, f"commonest nullity of {row}")
+        require(sum(counts.values()) == SAMPLES[row["level"]], f"number of draws in {row}")
     require(not any(data["identity_failures"].values()), "x (x* e_h) = N(x) e_h")
     for row in data["dictionary"]:
         require(2 * row["idempotent_nullity"] == row["fixed_dimension"], f"half the eigenspace: {row}")

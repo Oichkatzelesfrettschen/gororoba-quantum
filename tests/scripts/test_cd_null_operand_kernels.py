@@ -60,3 +60,14 @@ def test_verifier_rejects_a_smaller_sampled_nullity() -> None:
     data["samples"][-1]["nullities"]["0"] = 1
     with pytest.raises(AssertionError, match="smallest nullity"):
         record.verify(data)
+
+
+@pytest.mark.parametrize(
+    ("part", "value"),
+    [("schema", "x"), ("draw", ""), ("samples", []), ("identity_failures", {}), ("dictionary", []), ("line", [])],
+)
+def test_verifier_rejects_a_missing_part(part: str, value: object) -> None:
+    data = json.loads(RECORD.read_text())
+    data[part] = value
+    with pytest.raises(AssertionError):
+        record.verify(data)

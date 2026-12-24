@@ -42,3 +42,16 @@ The same two readers read commit e237134dc.
 | The cited Lean module is absent from gororoba-math main | Mistral | survives | that pull request merges first, and the citation then gains digest and commit |
 | The index is read on one derivation | GLM, Mistral | holds; one suffices for a simple algebra, and GLM checked 21 | the text says so |
 | Conjecture: every coupling of arXiv 2612.29286 reduces to t_8 on one matrix | GLM | refuted: the file has 1623 couplings, most of them with four-forms | none |
+
+## The whole change
+
+Iceman, a free OpenCode Go model, read commit b1593dd1c with the dispositions above; the paid row ahead of it was closed by its
+allowance. It replayed the three records and recomputed the count and the triality sum.
+
+| Finding | Reader | Verdict | Action |
+|---|---|---|---|
+| The verifier of the kernel record accepts empty samples, identity levels and elements, and any schema | Iceman | survives | it demands the schema, the draw, every case and the number of draws; six tests |
+| The verifier of the G_2 record accepts an empty index and any schema | Iceman | survives | schema and levels are demanded; three tests |
+| The verifier of the count record ignores the formula and dimension of the control | Iceman | survives | both are checked; two tests |
+| Statement 4 passes from independence at one point to the least value in one step | Iceman | survives as wording | the dense open set is named |
+| The Lean proof of the count cannot be checked in this worktree | Iceman | boundary | the citation carries path, digest and commit once that pull request merges |

@@ -83,7 +83,8 @@ def verify(data: dict) -> None:
         require(row["count"] == row["formula"], f"count off the formula at {row}")
     for q in FIELDS:
         rows = [r for r in data["flipped_table"] if r["q"] == q]
-        require([r["k"] for r in rows] == list(EXPONENTS), "the cases of the control")
+        require([(r["dimension"], r["k"]) for r in rows] == [(4, k) for k in EXPONENTS], "the cases of the control")
+        require(all(r["formula"] == formula(4, q, r["k"]) for r in rows), "a stored formula value of the control")
         require(any(r["count"] != formula(4, q, r["k"]) for r in rows), f"the flipped table passes at q = {q}")
 
 
@@ -100,7 +101,7 @@ def self_test() -> None:
             for k in EXPONENTS
         ],
         "flipped_table": [
-            {"dimension": 4, "q": q, "k": k, "count": 0, "formula": 0} for q in FIELDS for k in EXPONENTS
+            {"dimension": 4, "q": q, "k": k, "count": 0, "formula": formula(4, q, k)} for q in FIELDS for k in EXPONENTS
         ],
     }
     verify(data)

@@ -36,3 +36,11 @@ def test_verifier_rejects_a_changed_entry(path: tuple[str, int, str], value: obj
     data[part][row][key] = value
     with pytest.raises(AssertionError):
         record.verify(data)
+
+
+@pytest.mark.parametrize(("part", "value"), [("schema", "x"), ("derivations", []), ("index", [])])
+def test_verifier_rejects_a_missing_part(part: str, value: object) -> None:
+    data = json.loads(RECORD.read_text())
+    data[part] = value
+    with pytest.raises(AssertionError):
+        record.verify(data)

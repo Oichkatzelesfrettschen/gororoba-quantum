@@ -34,6 +34,8 @@ from cd_core import cd_sign  # noqa: E402
 ORBITS = {(2, 2, 1, 1, 1): "A1", (3, 2, 2): "short A1", (3, 3, 1): "G2(a1)", (7,): "G2"}
 EXPECTED = [[2, 2, 1, 1, 1]] * 2 + [[3, 3, 1]] * 4
 X = sp.symbols("x1:5")
+SCHEMA = "cd-g2-spin8-checks-v1"
+LEVELS = range(3, 8)
 SQUARE = sp.Symbol("c")
 TRIALITY_SUM = "-12*(c - 6)*(x1**2 + x2**2 + x3**2 + x4**2)**2"
 
@@ -155,9 +157,9 @@ def record() -> dict[str, Any]:
         for name in ("even", "odd")
     }
     return {
-        "schema": "cd-g2-spin8-checks-v1",
+        "schema": SCHEMA,
         "derivations": orbit_rows(),
-        "index": [index_row(level) for level in range(3, 8)],
+        "index": [index_row(level) for level in LEVELS],
         "triality_failures": triality_failures(),
         "triality_sum": triality_sum(),
         "half_spin_pfaffian_coefficient": halves,
@@ -165,10 +167,12 @@ def record() -> dict[str, Any]:
 
 
 def verify(data: dict[str, Any]) -> None:
+    require(data["schema"] == SCHEMA, "schema")
     require([row["jordan"] for row in data["derivations"]] == EXPECTED, "Jordan types of the six derivations")
     for row in data["derivations"]:
         require(seven_type(jordan_type(row["ranks"], 15)) == row["jordan"], "ranks and Jordan type")
         require(ORBITS[tuple(row["jordan"])] == row["orbit"], "orbit of the Jordan type")
+    require([row["level"] for row in data["index"]] == list(LEVELS), "the levels of the index")
     for row in data["index"]:
         require(row["leibniz_failures"] == 0, f"derivation at level {row['level']}")
         require(row["index"] == 1 << (row["level"] - 3), f"index at level {row['level']}")
