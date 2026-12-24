@@ -20677,6 +20677,98 @@
       "supersedes": [],
       "superseded_by": null,
       "proof_origin": "repository-written"
+    },
+    {
+      "id": "qd-belenos-gauge-quench-loop-rise",
+      "statement": "On qpu:belenos job ba8ccf19 (2026-12-14, 17 settings of 2,000 samples, 109 s) one photon from mode 20 reaches the intended mode of five routing controls in at least 96.7 % of all samples. The Wilson-loop expectation of a four-link Z2 ring encoded in five modes rises by 0.5855 (counting error 0.022) between t = 0 and t = 1, against 0.6111 on an ideal device. The energy summed from three settings, constant on an ideal device, drifts by 0.403 with a counting error of 0.064.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "One job on one chip. The note that holds the limits (routes 0.80, rise 0.30) is stamped 39 s after the submission and before the collection, so its order against the send is not shown. One photon: classical wave interference. An encoded simulation that measures no gauge field. The drift compares different optical networks and is no evidence against energy conservation: the second job rejects the consistency of such sums (qd-belenos-gauge-direct-inconsistent).",
+      "evidence": [
+        {
+          "path": "docs/evidence/quandela/gauge-quench/result.json",
+          "sha256": "168a1dafbb5940c84d4eabe1f45206698ce06608f1e555b9ab699f9a87c05524"
+        },
+        {
+          "path": "docs/evidence/quandela/gauge-quench/rules.txt",
+          "sha256": "21acc76ec4fcb888af040d1d1981c66cdb7abc58d1d8b32d34d8fc3a8433c1cc"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00/cases.json",
+          "sha256": "d044b97348c8f50cf7cfd25808d629f4fff4d45907b3d0a5ebfea354b900da5d"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00/submission.json",
+          "sha256": "d2f10d9046122441ab9117e9647f36272effecd78f9f6abf1ec20858018025b8"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00/results.json",
+          "sha256": "036eb74ed28c101ea11c594153a1425915153aabe1ed6f3dd607bb41b4af3d41"
+        }
+      ],
+      "documents": [
+        "docs/evidence/quandela/gauge-quench/README.md",
+        "scripts/belenos_gauge_quench.py"
+      ],
+      "gates": {
+        "core-belenos-gauge-quench-replay": "replay"
+      },
+      "acquisitions": [
+        "qd-belenos-gauge-quench"
+      ],
+      "assumptions": [
+        "A sample without exactly one click inside modes 16 to 20 scores 0 and stays in the denominator."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qd-belenos-gauge-direct-inconsistent",
+      "statement": "On qpu:belenos job 55b52321 (2026-12-14, 21 settings of 2,000 samples, 139 s) the written test of optical consistency fails. Pooled over two port orders, the energy of the encoded ring read in its own eigenbasis drifts by 0.089 (counting error 0.025) between t = 0 and t = 1, the sum of three other settings by 0.196 (0.047), and the two differ by 0.104 and 0.211, against limits of 0.15. The five routing controls reach at least 97.0 %.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "One job on one chip; counting errors only. The rule is stamped 03:17:57 UTC, before the submission at 03:19:35, but no commit or receipt shows that order. The failure says that values read through different optical networks disagree at this size on this chip, and names no cause: compilation error, basis-dependent loss and drift inside the job stay open. One photon and an encoded model, as in the first job.",
+      "evidence": [
+        {
+          "path": "docs/evidence/quandela/gauge-quench/result.json",
+          "sha256": "168a1dafbb5940c84d4eabe1f45206698ce06608f1e555b9ab699f9a87c05524"
+        },
+        {
+          "path": "docs/evidence/quandela/gauge-quench/rules.txt",
+          "sha256": "21acc76ec4fcb888af040d1d1981c66cdb7abc58d1d8b32d34d8fc3a8433c1cc"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01/cases.json",
+          "sha256": "c56a8bc92bda7bb23f40ae2210453e7e530ec1e2f816a0c3bbd26a2eaa642b30"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01/submission.json",
+          "sha256": "23d919d1f1211121a7c3defba288c24528ecab5389f244afb2f9429a5e7c3830"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01/results.json",
+          "sha256": "f2e9db268fadfc0a043edb88a5958637ea03a151ca90c9203c1bad39c5c5ea6e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/quandela/gauge-quench/README.md",
+        "scripts/belenos_gauge_quench.py"
+      ],
+      "gates": {
+        "core-belenos-gauge-quench-replay": "replay"
+      },
+      "acquisitions": [
+        "qd-belenos-gauge-direct"
+      ],
+      "assumptions": [
+        "A sample without exactly one click inside modes 16 to 20 scores 0 and stays in the denominator."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }

@@ -161,8 +161,9 @@ The map is lexical evidence rather than proof of complete route coverage or
 runtime reachability. Dynamic route templates retain their unresolved expressions.
 The offline inventory replay pins the route-map bytes to SHA-256
 `29842b690e3fd8a48fa3d36286c5f7ec7258ba9639a62f9f5b6410a9f91c7262`.
-That integrity check preserves the reviewed lexical evidence; recomputing the
-call sites from the public bundle remains the separate `--portal-map` probe.
+That integrity check preserves the reviewed lexical evidence. The map is not
+recomputed: Article 10.2 of the Quandela Cloud terms forbids reverse engineering
+of the console, so no script reads the portal's script files.
 The three literal strings `hardware_config`, `hardware_info` and
 `circuit_input_ports` are absent from that bundle.
 
@@ -189,12 +190,11 @@ export PYTHON="${PYTHON:-python3}"
 "$PYTHON" scripts/quandela_api_inventory.py docs/evidence/quandela/input-port-api-audit
 ```
 
-Add `--portal-map` to fetch and compare the public bundle. A fresh OpenAPI
+A fresh OpenAPI
 capture uses `--capture` and a new or empty destination; the destination check
 precedes network access. The capture writes `capture-sha256.json`, which binds
-that successor's three raw schemas and portal route map. An offline replay
-uses the successor's own ledger, so a new WebIDE deployment can enter a new
-capture without replacing the historical portal digest. The ledger records
+that successor's three raw schemas. An offline replay uses the successor's own
+ledger and leaves the historical digests as they are. The ledger records
 retrieved identity; an unreviewed successor remains a new evidence object.
 
 The historical capture in this directory always uses the four reviewed

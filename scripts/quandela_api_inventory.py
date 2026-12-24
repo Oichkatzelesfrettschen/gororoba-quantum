@@ -1,8 +1,10 @@
 """Retain public Quandela API schemas and recursively inventory their contracts.
 
-Captures fetch the three literal public OpenAPI URLs and the public WebIDE
-bundle. Inventoried operations remain descriptions; jobs and QRNG/token
-routes are never executed by the inventory.
+Captures fetch the three literal public OpenAPI URLs. Inventoried operations
+remain descriptions; jobs and QRNG/token routes are never executed by the
+inventory. The historical capture also retains a route map of the portal's
+script file, which is checked by digest and never read from the portal again
+(Quandela Cloud terms, Article 10.2).
 """
 
 from __future__ import annotations
@@ -21,14 +23,15 @@ DOCUMENTS = {
     "account": "https://api.account.quandela.com/openapi.json",
 }
 METHODS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "trace"})
-PORTAL_MAP_SHA256 = "29842b690e3fd8a48fa3d36286c5f7ec7258ba9639a62f9f5b6410a9f91c7262"
+PORTAL_MAP = "portal-route-map.json"
 HISTORICAL_DIRECTORY = Path(__file__).resolve().parents[1] / "docs/evidence/quandela/input-port-api-audit"
 CAPTURE_LEDGER = "capture-sha256.json"
+CAPTURED = frozenset(f"{name}-openapi.json" for name in DOCUMENTS)
 HISTORICAL_DIGESTS = {
     "cloud-openapi.json": "d444026d3d2735c4eee078410e001efe67863d670b55aaa0696e8f440540ab2f",
     "toolbox-openapi.json": "a1fe41a393a997f6bd764f05043e7a6478fa295806c5aab0b733944896d2d279",
     "account-openapi.json": "eecb463e7e8c53dc2d39b1ce2f3c07a9684210b82757584d0e877f6b4baac65a",
-    "portal-route-map.json": PORTAL_MAP_SHA256,
+    PORTAL_MAP: "29842b690e3fd8a48fa3d36286c5f7ec7258ba9639a62f9f5b6410a9f91c7262",
 }
 
 
@@ -42,34 +45,11 @@ def capture_digests(directory: Path) -> dict[str, str]:
     if (
         record.get("schema") != "quandela-api-capture-sha256-v1"
         or not isinstance(digests, dict)
-        or set(digests) != set(HISTORICAL_DIGESTS)
+        or set(digests) != CAPTURED
         or any(not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None for value in digests.values())
     ):
         raise ValueError("the capture digest ledger schema or file set differs")
     return digests
-
-
-def portal_routes(data: bytes, url: str) -> dict[str, Any]:
-    """Map literal request$1 call sites without treating lexical matches as an API contract."""
-    source = data.decode("utf-8")
-    routes = []
-    for match in re.finditer(r'request\$1\.(get|post|put|patch|delete)\((`[^`]+`|"[^"]+")', source):
-        method, literal = match.groups()
-        if "/api/" in literal:
-            routes.append({"method": method.upper(), "literal": literal[1:-1], "offset": match.start()})
-    return {
-        "schema": "quandela-portal-lexical-routes-v1",
-        "source_url": url,
-        "source_sha256": hashlib.sha256(data).hexdigest(),
-        "source_bytes": len(data),
-        "routes": routes,
-        "hardware_terms": {
-            term: term in source for term in ["hardware_config", "hardware_info", "circuit_input_ports"]
-        },
-        "boundary": (
-            "literal call-site map; does not prove endpoint coverage, authentication scope or runtime reachability"
-        ),
-    }
 
 
 def inventory(document: dict[str, Any], strict_references: bool = True) -> dict[str, Any]:
@@ -152,8 +132,7 @@ def retain(path: Path, data: bytes) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--capture", action="store_true", help="GET the three public schemas and WebIDE bundle")
-    parser.add_argument("--portal-map", action="store_true", help="also GET and map the public WebIDE index bundle")
+    parser.add_argument("--capture", action="store_true", help="GET the three public schemas")
     arguments = parser.parse_args()
     if arguments.capture and arguments.directory.exists() and any(arguments.directory.iterdir()):
         raise ValueError("a fresh capture requires a new or empty destination")
@@ -173,7 +152,10 @@ def main() -> int:
         record = inventory(json.loads(data), strict_references=False)
         record.update(source_url=url, source_sha256=hashlib.sha256(data).hexdigest())
         encoded = (json.dumps(record, indent=1, sort_keys=True) + "\n").encode()
-        retain(arguments.directory / f"{name}-inventory.json", encoded)
+        derived = arguments.directory / f"{name}-inventory.json"
+        if not arguments.capture and not derived.exists():
+            raise ValueError(f"the retained inventory is absent: {derived.name}")
+        retain(derived, encoded)
         records.append(
             {
                 "document": name,
@@ -182,19 +164,8 @@ def main() -> int:
                 "sha256": record["source_sha256"],
             }
         )
-    if arguments.portal_map or arguments.capture:
-        from capture_qd_docs import WEBIDE, bundle
-
-        url, data = bundle(WEBIDE)
-        retain(
-            arguments.directory / "portal-route-map.json",
-            (json.dumps(portal_routes(data, url), indent=1, sort_keys=True) + "\n").encode(),
-        )
-    portal = arguments.directory / "portal-route-map.json"
     if arguments.capture:
-        digests = {
-            name: hashlib.sha256((arguments.directory / name).read_bytes()).hexdigest() for name in HISTORICAL_DIGESTS
-        }
+        digests = {name: hashlib.sha256((arguments.directory / name).read_bytes()).hexdigest() for name in CAPTURED}
         retain(
             arguments.directory / CAPTURE_LEDGER,
             (
@@ -202,7 +173,11 @@ def main() -> int:
                 + "\n"
             ).encode(),
         )
-    elif expected is not None and hashlib.sha256(portal.read_bytes()).hexdigest() != expected[portal.name]:
+    elif (
+        expected is not None
+        and PORTAL_MAP in expected
+        and (hashlib.sha256((arguments.directory / PORTAL_MAP).read_bytes()).hexdigest() != expected[PORTAL_MAP])
+    ):
         raise ValueError("the retained portal capture bytes differ from their digest")
     print(json.dumps(records, sort_keys=True))
     return 0

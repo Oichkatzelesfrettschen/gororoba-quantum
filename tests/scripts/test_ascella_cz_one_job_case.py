@@ -13,9 +13,7 @@ import qd_platform
 
 LAW = np.array([0.88, 0.04, 0.04, 0.04])
 SURFACE = "docs/evidence/quandela/platform-surface-2026-12-22.json"
-NOISIEST_SUBMISSION = (
-    "results/quandela/runs/2026-10-29T192905Z-qpu_ascella-ascella_two_photon_associator-job-00/submission.json"
-)
+NOISIEST_SUBMISSION = "results/quandela/cases/ascella_associator_character/job-00/submission.json"
 
 
 def tallies(mesh: float = 0.0, drift: float = 0.0, same_mesh_as_november: bool = True) -> list[dict[str, Any]]:
@@ -187,16 +185,26 @@ def test_a_chip_with_many_dark_counts_is_refused() -> None:
 def test_every_stored_submission_clears_the_floors() -> None:
     """The least forecast fractions over the stored qpu:ascella submissions that state a transmittance."""
     reads: list[dict[str, Any]] = []
-    for path in sorted((case.ROOT / "results/quandela/runs").glob("*qpu_ascella*/submission.json")):
-        perfs = json.loads(path.read_text(encoding="utf-8")).get("perfs_at_plan") or {}
+    largest = 0.0
+    for path in sorted((case.ROOT / "results/quandela").rglob("submission.json")):
+        submission = json.loads(path.read_text(encoding="utf-8"))
+        perfs = submission.get("perfs_at_plan") or {}
+        if submission.get("platform") != ens.PLATFORM:
+            continue
+        largest = max([largest, *perfs.get("Dark counts (detection/s)", [])])
         if "Transmittance (%)" in perfs and perfs not in reads:
             reads.append(perfs)
+    noisiest = json.loads((case.ROOT / NOISIEST_SUBMISSION).read_text(encoding="utf-8"))["perfs_at_plan"]
+    if largest != max(noisiest["Dark counts (detection/s)"]):
+        raise AssertionError(
+            f"a stored submission reads {largest} dark counts, more than the one the gate is tested on"
+        )
     least = {"interference": 1.0, "other": 1.0}
     for perfs in reads:
         for name, fraction in case.forecast_correct(perfs).items():
             kind = "interference" if name in case.INTERFERING else "other"
             least[kind] = min(least[kind], fraction)
-    if len(reads) != 15 or {k: f"{v:.4f}" for k, v in least.items()} != {"interference": "0.7541", "other": "0.9767"}:
+    if len(reads) != 21 or {k: f"{v:.4f}" for k, v in least.items()} != {"interference": "0.7374", "other": "0.9691"}:
         raise AssertionError(f"{len(reads)} reads give {least}")
 
 
