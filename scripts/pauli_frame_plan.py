@@ -4,9 +4,10 @@ garnet and kingston: circuits of the A_5 complex kernel case in one design. Arm 
 as compiled, four copies; arm F sends s124 in random frames, one copy each. Reading: 8 + 8 (r(s124) - r(s808)), exact
 value 4, with the null of arm O for both arms. If coherent errors displace arm O, the compiled circuit is one more draw
 from the distribution over frames, so the displacement O - 4 is judged against sigma, the spread of the frame readings
-beyond shot noise. With O displaced by three standard errors, the verdict is "coherent" when three times the lower 95
-percent bound of sigma reaches O - 4 and the mean over frames keeps less than half of the displacement, and "not
-coherent" when the bound stays below and the mean keeps at least half, three standard errors above 4. "coherent" draws
+beyond shot noise and the drift read from the copies of arm O. With O displaced by three standard errors, the verdict is
+"frame-dependent" when three times the lower bound of sigma reaches the displacement and the mean over frames keeps less
+than half of it, and "shared" when the bound stays below and the mean keeps at least half, three standard errors from 4.
+A frame-dependent cause can be a coherent error or leakage; scripts/pauli_frame_fit.py separates them. "coherent" draws
 devices whose coherent errors displace arm O by 0.5 to 1.2; "other" adds a displacement of 0.75 to every circuit; "none"
 has small errors and no displacement.
 grover: one-iteration Grover circuits in random frames, two copies each in two blocks, on the same Kingston placements;
@@ -106,9 +107,9 @@ def ratio(p: model.Array) -> model.Array:
     return np.asarray((c - a) / (c + a))
 
 
-def ratio_variance(p: model.Array, kept: int) -> model.Array:
+def ratio_variance(p: model.Array, kept: int, excess: model.Array | float = 0.0) -> model.Array:
     c, a = p[..., 1] - p[..., 0], p[..., 3] - p[..., 2]
-    shot = p * (1 - p) / kept
+    shot = p * (1 - p) / kept + excess
     return np.asarray(4 * (a**2 * shot[..., :2].sum(-1) + c**2 * shot[..., 2:].sum(-1)) / (c + a) ** 4)
 
 
@@ -120,20 +121,23 @@ def kernel_trials(item: tuple[dict[str, Any], int, int, float, float, int]) -> d
         drift = 0.005 * draws.normal(size=(TRIALS, len(table), 1))
         return np.asarray(draws.binomial(kept, np.clip(table + drift, 0, 1), size=(TRIALS, *table.shape)) / kept)
 
-    pooled = sample(np.repeat(device["O"][None], COPIES, 0)).mean(1)
+    copies = sample(np.repeat(device["O"][None], COPIES, 0))
+    pooled = copies.mean(1)
+    excess = (copies.var(1, ddof=1) - pooled * (1 - pooled) / kept).mean(1).clip(min=0)[:, None]
     framed = sample(device["F"][:count])
-    null, null_var = ratio(pooled[:, 4:]), 64 * ratio_variance(pooled[:, 4:], COPIES * kept)
+    null, null_var = ratio(pooled[:, 4:]), 64 * ratio_variance(pooled[:, 4:], COPIES * kept, excess / COPIES)
     o = 8 + 8 * (ratio(pooled[:, :4]) - null) + shift
-    se_o = np.sqrt(64 * ratio_variance(pooled[:, :4], COPIES * kept) + null_var)
+    se_o = np.sqrt(64 * ratio_variance(pooled[:, :4], COPIES * kept, excess / COPIES) + null_var)
     single = 8 + 8 * (ratio(framed) - null[:, None]) + shift
     f, scatter = single.mean(1), single.var(1, ddof=1)
-    shot = 64 * ratio_variance(framed, kept).mean(1)
+    shot = 64 * ratio_variance(framed, kept, excess[:, None]).mean(1)
     se_f = np.sqrt(scatter / count + null_var)
     low = np.sqrt(np.maximum(0, scatter * (count - 1) / chi2.ppf(0.975, count - 1) - shot))
-    displaced = o - 4 >= DISPLACED * se_o
-    enough = OUTLIER * low >= o - 4
-    half = (o - 4) / 2
-    back, stays = f - 4 < half, (f - 4 >= half) & (f - 4 >= DISPLACED * se_f)
+    side, size = np.sign(o - 4), np.abs(o - 4)
+    kept_by_frames = side * (f - 4)
+    displaced = size >= DISPLACED * se_o
+    enough = OUTLIER * low >= size
+    back, stays = kept_by_frames < size / 2, (kept_by_frames >= size / 2) & (kept_by_frames >= DISPLACED * se_f)
     return {
         "o": float(np.median(o)),
         "se_o": float(np.median(se_o)),
@@ -142,8 +146,8 @@ def kernel_trials(item: tuple[dict[str, Any], int, int, float, float, int]) -> d
         "sigma": float(np.median(np.sqrt(np.maximum(0, scatter - shot)))),
         "se_frame": float(np.median(np.sqrt(shot))),
         "not_displaced": float((~displaced).mean()),
-        "coherent": float((displaced & enough & back).mean()),
-        "not_coherent": float((displaced & ~enough & stays).mean()),
+        "frame_dependent": float((displaced & enough & back).mean()),
+        "shared": float((displaced & ~enough & stays).mean()),
     }
 
 

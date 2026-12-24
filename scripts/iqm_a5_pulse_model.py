@@ -136,7 +136,9 @@ class Device:
         return out
 
     def law(self, key: Key, x: Array, rule: str) -> Array:
-        """Outcome law of the measured bits under the errors x."""
+        """Outcome law of the measured bits under the errors x. Three entries past PARAMETERS give the share of |11>
+        that leaves the computational space at a CZ of each coupler; it returns without phase and reads as |11>."""
+        leakage = x[PARAMETERS:]
         rho = np.zeros((16, 16), dtype=complex)
         rho[0, 0] = 1
         clock, measured = [0.0] * 4, list[int]()
@@ -159,6 +161,10 @@ class Device:
             a, c = BIT[leaf], BIT[CENTER]
             phase = np.exp(1j * ((math.pi + x[4 + n]) * a * c + x[7 + n] * a + x[10 + n] * c))
             rho = rho * np.outer(phase, phase.conj())
+            if len(leakage):
+                share, both = min(0.5, abs(leakage[n])), a * c == 1
+                keep = np.where(both, math.sqrt(1 - share), 1.0)
+                rho = rho * np.outer(keep, keep) + share * rho * np.outer(both, both)
             loss = min(0.5, self.cz[leaf] * math.exp(x[13]))
             rho = (1 - loss) * rho + loss * depolarized(depolarized(rho, leaf), CENTER)
         for q in measured:

@@ -504,3 +504,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [qet-chain-cross-path/README.md](qet-chain-cross-path/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the comparison of the QET chain record across numeric paths (PR 1398) |
 | [a5-kernel-dimension-eight/README.md](a5-kernel-dimension-eight/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the nullity divisible by 8 and the zero divisors where s has a repeated root (PR 1395) |
 | [a5-kernel-second-star/README.md](a5-kernel-second-star/README.md) | agy Neon high (three passes), opencode DeepSeek, the Advisor and Codex on the A_5 kernel circuits on a second Garnet star and the held four-qubit Grover depth case |
+| [pauli-frame-spread/README.md](pauli-frame-spread/README.md) | GLM 5.3 and Mistral 5 Flash through vibe and the Advisor on the plan of the Pauli-frame experiments |

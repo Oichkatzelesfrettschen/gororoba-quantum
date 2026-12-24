@@ -1,0 +1,185 @@
+{
+ "coherent": {
+  "devices": 16,
+  "displacement": 1.08,
+  "rule": {
+   "explained": 0.69,
+   "nothing to explain": 0.31
+  },
+  "rule_with_shared_cause": {
+   "explained": 0.06,
+   "not explained": 0.31,
+   "nothing to explain": 0.12,
+   "partly explained": 0.5
+  },
+  "leakage_found": 0.0,
+  "complete": 1.0,
+  "coherent": {
+   "chi": [
+    0.92,
+    0.99,
+    1.06
+   ],
+   "prediction_error": 0.068,
+   "stated_error": 0.045,
+   "largest_pull": 3.0,
+   "phase_error": 0.0035
+  },
+  "leakage": {
+   "chi": [
+    0.91,
+    1.03,
+    1.21
+   ],
+   "prediction_error": 0.067,
+   "stated_error": 0.047,
+   "largest_pull": 2.8,
+   "phase_error": 0.0036
+  }
+ },
+ "leakage": {
+  "devices": 16,
+  "displacement": 0.11,
+  "rule": {
+   "nothing to explain": 1.0
+  },
+  "rule_with_shared_cause": {
+   "not explained": 0.94,
+   "nothing to explain": 0.06
+  },
+  "leakage_found": 1.0,
+  "complete": 1.0,
+  "coherent": {
+   "chi": [
+    1.18,
+    1.41,
+    1.59
+   ],
+   "prediction_error": 0.117,
+   "stated_error": 0.069,
+   "largest_pull": 2.6,
+   "phase_error": 0.0058
+  },
+  "leakage": {
+   "chi": [
+    0.9,
+    0.99,
+    1.06
+   ],
+   "prediction_error": 0.042,
+   "stated_error": 0.069,
+   "largest_pull": 1.8,
+   "phase_error": 0.0056
+  }
+ },
+ "both": {
+  "devices": 16,
+  "displacement": 0.7,
+  "rule": {
+   "explained": 0.38,
+   "nothing to explain": 0.56,
+   "partly explained": 0.06
+  },
+  "rule_with_shared_cause": {
+   "not explained": 0.56,
+   "nothing to explain": 0.25,
+   "partly explained": 0.19
+  },
+  "leakage_found": 1.0,
+  "complete": 1.0,
+  "coherent": {
+   "chi": [
+    1.04,
+    1.17,
+    1.27
+   ],
+   "prediction_error": 0.087,
+   "stated_error": 0.053,
+   "largest_pull": 4.3,
+   "phase_error": 0.004
+  },
+  "leakage": {
+   "chi": [
+    0.94,
+    0.99,
+    1.04
+   ],
+   "prediction_error": 0.036,
+   "stated_error": 0.055,
+   "largest_pull": 1.5,
+   "phase_error": 0.0035
+  }
+ },
+ "none": {
+  "devices": 16,
+  "displacement": 0.13,
+  "rule": {
+   "nothing to explain": 1.0
+  },
+  "rule_with_shared_cause": {
+   "not explained": 1.0
+  },
+  "leakage_found": 0.0,
+  "complete": 1.0,
+  "coherent": {
+   "chi": [
+    0.93,
+    1.01,
+    1.06
+   ],
+   "prediction_error": 0.049,
+   "stated_error": 0.053,
+   "largest_pull": 2.1,
+   "phase_error": 0.005
+  },
+  "leakage": {
+   "chi": [
+    0.93,
+    1.03,
+    1.19
+   ],
+   "prediction_error": 0.047,
+   "stated_error": 0.054,
+   "largest_pull": 2.1,
+   "phase_error": 0.0049
+  }
+ },
+ "moving": {
+  "devices": 16,
+  "displacement": 0.53,
+  "rule": {
+   "explained": 0.56,
+   "nothing to explain": 0.38,
+   "partly explained": 0.06
+  },
+  "rule_with_shared_cause": {
+   "not explained": 0.56,
+   "nothing to explain": 0.31,
+   "partly explained": 0.12
+  },
+  "leakage_found": 0.0,
+  "complete": 0.0,
+  "coherent": {
+   "chi": [
+    1.68,
+    1.83,
+    2.1
+   ],
+   "prediction_error": 0.065,
+   "stated_error": 0.043,
+   "largest_pull": 3.7,
+   "phase_error": 0.0063
+  },
+  "leakage": {
+   "chi": [
+    1.69,
+    1.85,
+    2.73
+   ],
+   "prediction_error": 0.062,
+   "stated_error": 0.045,
+   "largest_pull": 4.0,
+   "phase_error": 0.0063
+  }
+ }
+}
