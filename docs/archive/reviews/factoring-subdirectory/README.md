@@ -29,6 +29,17 @@ their pre-move paths, so its keys keep the old spelling.
 | agy, the adversarial reader of the pair | gemini-4-neon-low | 5f9afcf5d | 7 findings, every one confirmed at the source |
 | opencode, free row | opencode/nemotron-3.5-lightning-free | 9710b94f6 | no finding on all six claims; weak |
 | Advisor | the advisor tool | 5f9afcf5d, then the final head | 10 items, 5 of them blocking |
+| nvidia-api/auto, the T3 further reader the owner chose | nvidia/nemotron-3-ultra-550b-a55b by the route's own pick | d7ccb71c4, as an embedded diff | no defect in what it read; it declined to clear the claims whose files the brief did not show |
+
+The further reader's first run returned one line, "I'll start by reading the AGENTS.md files as instructed", because the
+NVIDIA route carries no file tools. The second run embedded the diff in the brief. The reader opened its report by
+naming the truncation of that embedded diff and reviewed only the visible text, which is the correct reading: the
+brief carried README.md, ci/gates.json, ci/reproduction_seeds.json and the head of hybrid-shor.md, and it cleared each
+of those consistently. It raised one substantive question, whether a sibling bare-name import resolves when the
+package is reached through sys.path rather than through the working directory. It does: tests/conftest.py puts
+gororoba_quantum on sys.path, under which the 137 selected tests and the 1,694-file type check pass, and every gate
+command runs with cwd gororoba_quantum. The failure it describes belongs to running a module as a file path, which
+finding A3 removed.
 
 The nemotron report is recorded as weak: it shows no executed check, and it miscounts the re-export list as 21 or 22
 names where the file carries 20. It corroborates the six claims and carries none of them alone.
