@@ -381,6 +381,7 @@ snapshot; the Howard note adds the 51st source and records its separate audit.
 | [husemoller-1994-fibre-bundles](../notes/papers/husemoller-1994-fibre-bundles.md) | Husemoller, Fibre Bundles, third edition (Springer, 1994) | none | low | none |
 | [mostow-1955-covariant-fiberings-klein-spaces](../notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md) | Mostow, On covariant fiberings of Klein spaces (Amer. J. Math. 77, 1955) | none | low | none |
 | [borel-1954-homologie-groupes-de-lie-compacts](../notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md) | Borel, Sur l'homologie et la cohomologie des groupes de Lie compacts connexes (Amer. J. Math. 76, 1954) | none | low | none |
+| [mimura-nishimoto-2002-cellular-decomposition-g2](../notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md) | Mimura and Nishimoto, On the cellular decomposition of the exceptional Lie group G_2 (Proc. Amer. Math. Soc. 130, 2002) | none | low | none |
 
 The [parallel-experiment synthesis](../notes/quantum_experiment_parallelism.md)
 connects these sources to fixed and varied companions, patch/time blocking,

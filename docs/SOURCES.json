@@ -1053,6 +1053,12 @@
       "doi": "10.2307/2372574",
       "venue": "American Journal of Mathematics 76(2), 273-342 (1954)",
       "receipt_url": "https://api.crossref.org/works/10.2307/2372574"
+    },
+    "docs/notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1090/S0002-9939-02-06446-8",
+      "venue": "Proceedings of the American Mathematical Society 130(8), 2451-2459 (2002)",
+      "receipt_url": "https://api.crossref.org/works/10.1090/S0002-9939-02-06446-8"
     }
   },
   "web_sources": [
@@ -4572,6 +4578,15 @@
       "bytes": 1506,
       "retrieved_at_utc": "2026-12-24T17:44:07+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, journal, volume 76, issue 2, first page 273 and the issue date April 1954; the record carries no last page and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md",
+      "url": "https://api.crossref.org/works/10.1090/S0002-9939-02-06446-8",
+      "sha256": "f8e42303a78ce3d893f6f35abafe96f0cec3f1265d395f50a661f9910bbfe6c2",
+      "bytes": 2233,
+      "retrieved_at_utc": "2026-12-24T17:52:39+00:00",
+      "reading_scope": "Crossref DOI metadata: title, both authors, journal, volume 130, issue 8, pages 2451-2459, electronic publication date February 4, 2002 and issue date August 2002; the record carries no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17339,6 +17354,34 @@
         "evidence_locator": "No copyright line, license or rights statement on PDF pages 1 and 70 (opened as images) or in a text search of the OCR layer of all 70 pages",
         "reading_scope": "Rights notices on PDF pages 1 and 70 as images and in the OCR layer of all 70 pages; the note carries the content reading scope.",
         "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1090/S0002-9939-02-06446-8",
+      "note": "docs/notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md",
+      "status": "external_only",
+      "acquisition": "download",
+      "sha256": "303d9865f1a94cd2ba9d58bc2c526fc5636468515c260859830d491d47663ce4",
+      "bytes": 148236,
+      "pages": 9,
+      "audited_at_utc": "2026-12-24T18:21:06+00:00",
+      "excluded_published_path": "docs/pdf/mimura-nishimoto-2002-cellular-decomposition-g2.pdf",
+      "local_cache_path": "docs/local_source_cache/mimura-nishimoto-2002-cellular-decomposition-g2.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the line (c) 2002 American Mathematical Society",
+      "rights_reason": "The PDF page 1 carries the line (c) 2002 American Mathematical Society and the PDF holds no redistribution grant; the Crossref record lists no license. The file is an Internet Archive Wayback capture of the publisher's PDF. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "303d9865f1a94cd2ba9d58bc2c526fc5636468515c260859830d491d47663ce4",
+        "verified_at_utc": "2026-12-24T18:21:06+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1090/S0002-9939-02-06446-8",
+        "evidence_sha256": "303d9865f1a94cd2ba9d58bc2c526fc5636468515c260859830d491d47663ce4",
+        "evidence_locator": "Original PDF page 1, the line (c) 2002 American Mathematical Society",
+        "reading_scope": "Copyright line on page 1 of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "American Mathematical Society copyright line (c) 2002; no redistribution grant in the PDF; the Crossref record names no license."
       }
     }
   ],

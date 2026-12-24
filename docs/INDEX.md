@@ -437,6 +437,7 @@ exclusion from hosting does not assert that every possible reuse is forbidden.
 | [Husemoller 1994 -- Fibre Bundles, third edition](notes/papers/husemoller-1994-fibre-bundles.md) | [PDF](https://doi.org/10.1007/978-1-4757-2261-1) | `husemoller-1994-fibre-bundles.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.1007/978-1-4757-2261-1) |
 | [Mostow 1955 -- On Covariant Fiberings of Klein Spaces (American Journal of Mathematics 77)](notes/papers/mostow-1955-covariant-fiberings-klein-spaces.md) | [PDF](https://doi.org/10.2307/2372530) | `mostow-1955-covariant-fiberings-klein-spaces.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.2307/2372530) |
 | [Borel 1954 -- Sur l'homologie et la cohomologie des groupes de Lie compacts connexes (American Journal of Mathematics 76)](notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md) | [PDF](https://doi.org/10.2307/2372574) | `borel-1954-homologie-groupes-de-lie-compacts.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.2307/2372574) |
+| [Mimura and Nishimoto 2002 -- On the Cellular Decomposition of the Exceptional Lie Group G_2 (Proceedings of the AMS 130)](notes/papers/mimura-nishimoto-2002-cellular-decomposition-g2.md) | [PDF](https://doi.org/10.1090/S0002-9939-02-06446-8) | `mimura-nishimoto-2002-cellular-decomposition-g2.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.1090/S0002-9939-02-06446-8) |
 
 ## Licensed software source snapshots
 The [Nebe--Sloane lattice catalogue note](notes/papers/nebe-lattices-d14-a13.md)
