@@ -88,4 +88,8 @@ python3 blind_s19_ccd3_wide_member_count.py ROOT FIELD_WIDE --space wide --slabs
 ```
 
 ROOT is the strip root of the census; FIELD_NARROW and FIELD_WIDE are the field directories of the sizing run, which
-hold `field19.npz` and the Horizons tables of each record. Each run took under 2 minutes.
+hold `field19.npz` and the Horizons tables of each record. Each run took under 2 minutes through the eager TorchTracker
+admission. With `--geometry LIB`, LIB holding `libgeometry.so` built from `wide-fused-unit/geometry.cu` as the fused
+unit's docstring gives, the admission runs through that kernel: every count stays identical and the three runs take
+1.3, 2.3 and 1.7 s on the RTX 4090 Laptop ([decomposition note](blind-s19-ccd3-wide-decomposition.md), "ALU rates and the
+geometry profile").

@@ -58,6 +58,38 @@ same GPU (inference: L2 and L1 reuse across the 1,001 shifts of one member and a
 Compute not run). One strip bin holds 280,466 to 815,104 pixels; in the gather's 8-byte (float2) layout that is 2.2 to
 6.5 MB, so the 64 MiB L2 holds 10 to 30 bins of one strip at a time.
 
+## ALU rates and the geometry profile (measured, [ALU rates](blind-s19-ccd3-gpu-alu-rates.json))
+
+Each SIMT class ran eight register chains a thread, one class a process, while nvidia-smi sampled the SM clock every
+50 ms; the two GPUs agree per SM clock within 1 percent on every class. Operations per SM per clock, RTX 4090 Laptop,
+against the documented 8.9 rate (CUDA C++ Programming Guide 12.6, "Throughput of Native Arithmetic Instructions"):
+
+| Class | Measured | Documented | Note |
+|---|---|---|---|
+| FP32 FFMA, register operands | 231 | 256 | ncu: 3.66 FMA warp instructions a cycle, issue 98.8 percent; the rest is loop control |
+| FP32 FFMA, constant-bank operand | 197 | 256 | ncu: 3.12, issue 92.7 percent |
+| FP16x2 and BF16x2 HFMA2 | 245 | 256 | 128 results a clock, two flops each |
+| FP64 DFMA | 3.3 | 4 | 1/70 of FP32 here; the guide's ratio is 64:1 |
+| INT32 IMAD | 62.6 | 64 | multiply-adds |
+| SFU sine | 15.4 | 16 | |
+| FP16 and BF16 tensor, FP32 accumulate | 494 | | flops; 490 on the 4070 Ti |
+| FP16 tensor, FP16 accumulate | 969 | | 4070 Ti only (cuBLAS gemmEx, CUBLAS_COMPUTE_16F) |
+| TF32 tensor | 257 | | |
+| FP8 e4m3 tensor | 990 | | 971 on the 4070 Ti |
+
+Under load the RTX 4090 Laptop holds 2.1 to 2.4 GHz and the 4070 Ti 2.4 to 2.85 GHz; the tensor rows draw the clock
+down furthest, so their per-second rates mislead by up to a fifth, and only the per-clock column compares across GPUs.
+
+Nsight Compute on the two geometry.cu kernels during a member-count plane (RTX 4070 Ti; the workstation refuses counter
+access): kepler_nodes keeps the FP64 pipe 89.5 percent busy with 9.3 of 32 lanes active a warp, and interp_project
+88.5 percent with all 32. The geometry is FP64-pipe bound, so a float32 formulation (C10) addresses the pipe a 70-fold
+faster class sits beside, and the Kepler divergence (C12) wastes about two thirds of the kepler_nodes pipe time.
+
+The member count's admission through geometry.cu (`--geometry`) keeps every count identical and runs the wide count in
+2.3 s, against 38.2 s through the eager TorchTracker kernels; slab 5 falls from 26 s to 0.6 s, and the profile shows 5,777
+kernels busy 0.30 s of a 1.15 s span. The admission oracle is TorchTracker: on 50,000 slab 3 points it and the host
+per-bin Kepler path (track_numpy) admit the same 4,673 points, with a largest pixel gap of 3.3e-7 px.
+
 ## Candidates
 
 Each candidate states its mechanism, the unit it predicts, the falsifier and the cheapest test. None has run.
@@ -214,6 +246,19 @@ Prediction (hypothesis). The 0.42 us setup term vanishes and rejected cells cost
 Falsifier: early exit saves under a factor 2 on rejected cells of the slab 3 edge box. Cheapest test: the admission
 loop with early exit on that box against geometry.cu.
 
+### C12. Branch-uniform Kepler nodes (cuts kepler_nodes pipe time)
+
+Mechanism. kepler_nodes iterates Newton's method per member until each converges, so lanes of one warp leave the loop
+at different counts; Nsight Compute measures 9.3 active lanes of 32 while the FP64 pipe reads 89.5 percent busy. A
+fixed iteration count at the slab's worst-case convergence, or members sorted by eccentric anomaly before the launch,
+keeps the lanes together. A fixed count changes the iterate only where Newton has not reached its fixed point, so the
+equality check decides it.
+
+Prediction (hypothesis). Active lanes rise above 24 and kepler_nodes time falls at least twofold, with every admission
+decision and rounded pixel equal to geometry.cu's on the slab 1 and slab 3 boxes. Falsifier: a changed decision or
+rounded pixel, or a speedup under 1.5. Cheapest test: the geometry unit (`blind_s19_ccd3_wide_fused_unit.py geometry`) on
+those boxes, under a minute each.
+
 ## Combined projection (inference)
 
 If C1 (no host term, tests at the census's estimated 1.15e12), C2 (tenfold geometry), C3 (half the strip geometry) and
@@ -228,14 +273,22 @@ Each factor is a prediction above; the product carries every one of their failur
 
 ## Order of tests
 
-1. C4, the fused normalization: a large device term, testable on the existing dense block and narrow replay.
+Each test is one on-device unit of 1 to 10 minutes on one GPU, with its prediction written before the run; a unit that
+would take longer runs on a fixed shard whose falsifier scales with it.
+
+1. C4, the fused normalization: the dense block, then a quarter shard of the narrow replay (the whole replay takes
+   1,587 s, outside the window) against null-maxima.tsv.
 2. C1, row intervals: removes the largest term, testable on the retained census draws.
-3. C10, single-precision geometry: one build flag and a guard, testable on the retained boxes.
-4. C2, interpolated geometry, then C3, reachable strips, and C9, tile-centered prefilters.
-5. C11, the persistent kernel, once its parts pass.
-6. The gather: after C4 and C11 it holds a fifth to a third of the projection (6.5e4 to 8.8e4 s of 2.0e5 to 3.4e5),
+3. C10, single-precision geometry: one build flag and a guard, testable on the retained boxes. Its acceptance is equal
+   decisions and rounded pixels; the bitwise test of the device admission guards the float64 port alone.
+4. C12, branch-uniform Kepler nodes, on the same boxes.
+5. C2, interpolated geometry, then C3, reachable strips, and C9, tile-centered prefilters.
+6. C11, the persistent kernel, once its parts pass.
+7. The gather: after C4 and C11 it holds a fifth to a third of the projection (6.5e4 to 8.8e4 s of 2.0e5 to 3.4e5),
    so the shared-tile, deduplicated and texture variants the readers proposed come next, each against the dense block.
-7. C5 to C8: each changes the family or the statistic, so each needs its own record.
+   The note's gather units (0.22 ns in the cost table, 0.39 ns on the e2e box, 0.57 to 0.60 ns on the dense block)
+   are not yet one unit, and the L2 reuse behind them is inference until an Nsight Compute pass on the dense block.
+8. C5 to C8: each changes the family or the statistic, so each needs its own record.
 
 ## Prior work
 

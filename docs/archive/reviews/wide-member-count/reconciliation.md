@@ -91,3 +91,26 @@ The Advisor reversed no result and asked for: the draft checks (contracts, lint,
 | The plane loop regenerates the Halton points serially for every plane (AGENTS.md, parallel.py rule) | survives, fixed | The points do not depend on the plane, so the slab draws them once; `cs.halton` now runs digit by digit over every index at once (0.35 s for 400,000 points in four dimensions, against 2.3 s), and `tests/test_tess_blind_s19_ccd3_halton.py` holds its output byte-equal to the per-point loop at starts 0, 1 and 123457. Retained outputs do not change, since every plane received the same points before |
 | The rule of three does not bound a fixed Halton sequence | survives, fixed | The 0.09 percent figure is labeled a heuristic scale under independent sampling, not a bound |
 | plane_values builds the whole product before the limit check | survives, fixed | The plane total is computed from the range lengths and checked first; a test with 2,000,001 planes a side on three axes raises at once |
+
+## RTX 4090 falsification council (owner goal of 2026-12-23), packet 68d33720db8de6ddd073daa5157f5714179fb1964325e81ffdb2504847d8a125
+
+The owner withheld the merge for a falsification on the RTX 4090 and a council on the code, the GPU architecture and
+the ALU rates. One packet (moment `plan`, 97,736 bytes, built from a public-only record of the work, attachments the
+decomposition note, the goal record, the ALU rates, the geometry, projection and gather kernels and the admission code)
+went to three seats, each in its own run: counsel (agy, gemini-4-neon-low), counsel (grok, grok-4.7 high, review
+sandbox) and counsel (vibe, mistral-large-4-0, review sandbox in tmux). Raw reports stay in the ignored review
+directory. The heads below are this branch's.
+
+| Finding | Seats | Disposition |
+|---|---|---|
+| F1. Fuse admission: 37,583 eager float64 kernels remained after the device reduction | agy 4, vibe 4, grok 1 | fixed in b99de3a48: `--geometry` routes admission through geometry.cu; counts identical, wide 7.8 s to 2.3 s, slab 5 4.0 s to 0.6 s, 5,777 kernels |
+| F2. Name the exactness oracle: TorchTracker or the host per-bin Kepler path | vibe 1, grok 4 | checked: the oracle is TorchTracker (admit's host branch uses track_numpy); on 50,000 slab 3 points both admit the same 4,673, largest gap 3.3e-7 px, no rounding change; the note states it |
+| F3. The 9 percent FFMA gap: clock and power dips (agy), or an issue loss to profile (vibe, grok) | agy 5, vibe 6, grok 3 | refuted for clock and power: ncu at a locked 2.61 GHz reads 3.66 FMA warp instructions a cycle at 98.8 percent issue, the rest loop control; agy's confound (unroll on one row) is true and the constant-bank comparison predates the unroll |
+| F4. Tensor rows lack FP16 accumulation and a per-clock figure | vibe 2, vibe 3, grok 3 | fixed in 57e4b8f32: every tensor row samples the clock; FP16 accumulation reads 969 flops a clock, the FP8 rate and twice FP32 accumulation; per clock the two GPUs agree |
+| F5. Assign an ALU by each term's limiter; is the geometry FP64 bound | grok 2, agy 1 | measured: kepler_nodes and interp_project hold the FP64 pipe at 89.5 and 88.5 percent; kepler_nodes runs 9.3 of 32 lanes, recorded as candidate C12 |
+| F6. C10 float32 geometry with a float64 guard, built with `--fmad=false` | agy 1, vibe 5, grok 5 | boundary: C10 stays a hypothesis, accepted on equal decisions and rounded pixels (the note's test order says so); `--fmad=false` is refuted as a parity requirement, since geometry.cu with contraction already keeps every decision and rounded pixel of TorchTracker on slabs 2 and 4 and every member count |
+| F7. C1 row intervals on the device remove the largest term | agy 2, grok 2 | boundary: second in the test order, on the retained census draws |
+| F8. The narrow replay of C4 takes 1,587 s, outside a 1 to 10 minute unit | agy 6, grok 6 | fixed: the order runs C4 on the dense block and a quarter shard first |
+| F9. The gather's three units disagree and its L2 reuse is unmeasured | grok 7, vibe 6 | boundary: recorded in the test order; the Nsight Compute pass on the dense block is open |
+| F10. The full census is no 1 to 10 minute run; the window applies to units | agy 3 | agreed and recorded |
+| F11. Schedule C5 to C8 as their own records | vibe 7 (hypothesis) | no change: the order already says so |
