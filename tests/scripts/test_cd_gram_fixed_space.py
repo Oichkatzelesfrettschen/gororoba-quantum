@@ -1,0 +1,56 @@
+"""Bounded checks of the fixed-space producer: known values, both routes on small supports, kinds and mutants."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import cd_gram_fixed_space as record  # noqa: E402
+
+
+def expect(actual: object, expected: object) -> None:
+    if actual != expected:
+        raise AssertionError(f"{actual!r} differs from {expected!r}")
+
+
+def test_known_values_by_both_routes() -> None:
+    for n, support, mu in ((2, (1,), 16), (4, (1, 10), 64), (5, (0, 1, 15, 17), 96)):
+        group = record.group_route(n, support)
+        expect(sum(group["blocks"]), mu)
+        expect(record.block_route(n, support), group["blocks"])
+
+
+def test_equality_support_reaches_the_bound() -> None:
+    entry = record.support_item((4, (1, 4, 9, 10)))
+    expect((entry["mu"], entry["bound"], entry["kind"]), (entry["bound"], 1 << (5 - entry["rho"]), "equal"))
+    expect((entry["f1"], entry["f2"], entry["f3"], entry["f4"]), (True, True, True, True))
+
+
+def test_rank_deficit_keeps_the_excess_in_the_two_blocks() -> None:
+    entry = record.support_item((4, (0, 1, 4, 9, 10)))
+    expect(entry["kind"], "rank_only")
+    expect(entry["mu"] > entry["bound"], True)
+    expect(entry["fixed_outside_0_and_top"], 0)
+    expect(entry["mutant_rho_wrong"], True)
+
+
+def test_large_classes_put_fixed_vectors_outside() -> None:
+    entry = record.support_item((4, (0,)))
+    expect(entry["kind"], "classes_only")
+    expect(entry["fixed_outside_0_and_top"] > 0, True)
+    expect(entry["mutant_rank_only_wrong"], True)
+
+
+def test_a_flipped_sign_changes_the_group_route() -> None:
+    support = (14, 19, 20, 23, 25, 26, 29, 30)
+    expect(sum(record.group_route(5, support)["blocks"]), 4)
+    expect(sum(record.group_route(5, support, flip=True)["blocks"]) != 4, True)
+
+
+def test_kinds_cover_the_four_cases() -> None:
+    expect(
+        [record.kind(a, b) for a, b in ((True, True), (False, True), (True, False), (False, False))], list(record.KINDS)
+    )

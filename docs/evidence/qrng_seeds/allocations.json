@@ -4332,6 +4332,16 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T183835Z.json",
    "path": "scripts/cd_gram_moment_levels.py",
    "reason": "Draw 17 of 17 of the Gram-moment levels record: planned in its predictions and made with the others; the cursor stops in draw 16, so no value is read and the draw stays unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T050823Z.json",
+   "path": "scripts/cd_gram_fixed_space.py",
+   "reason": "Draw 1 of 2 of the Gram-sampler fixed-space record: indices 0 to 649 are basis indices of its random supports, read in stamp order by the moment-levels cursor (one byte per index at n <= 8, 129 repeats skipped); the remaining values stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T050826Z.json",
+   "path": "scripts/cd_gram_fixed_space.py",
+   "reason": "Draw 2 of 2 of the Gram-sampler fixed-space record: made with the first as a margin; the cursor stops in draw 1, so no value is read and the draw stays unused."
   }
  ]
 }
