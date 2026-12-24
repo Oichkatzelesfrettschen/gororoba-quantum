@@ -6274,6 +6274,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --check docs/evidence/cd-gram-fixed-space/result.json",
+      "name": "core-cd-gram-fixed-space",
+      "seconds": 2969.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-fixed-space/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --self-test",
+      "name": "core-cd-gram-fixed-space-self-test",
+      "seconds": 8.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error scripts/a5_w8_special_fiber_subloci.py --check docs/evidence/a5-w8-special-fiber-subloci/result.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-w8-special-fiber-subloci",
       "requires": [
