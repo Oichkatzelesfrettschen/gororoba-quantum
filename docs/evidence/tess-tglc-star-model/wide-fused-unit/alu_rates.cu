@@ -35,6 +35,9 @@ __global__ void k_fp32r(float *out, float b, float c, long long iters) {
     cr = c + (float)(int)(blockDim.x - THREADS);
 #pragma unroll
     for (int i = 0; i < CHAINS; i++) a[i] = 1e-3f * (threadIdx.x + i);
+    /* Four schedulers issue one warp instruction a clock and 128 lanes take an FFMA in each slot, so the loop
+     * control's slots come out of the FFMA rate; an eightfold unroll spreads them over 64 FFMAs a chain set. */
+#pragma unroll 8
     for (long long n = 0; n < iters; n++) {
 #pragma unroll
         for (int i = 0; i < CHAINS; i++) a[i] = fmaf(a[i], br, cr);

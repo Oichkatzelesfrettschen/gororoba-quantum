@@ -37,15 +37,16 @@ def smi() -> dict[str, str]:
 
 
 SIMT = ("fp32_fma", "fp32_fma_reg", "fp64_fma", "fp16x2_fma", "bf16x2_fma", "int32_imad", "sfu_sin")
-# Lanes a class issues per SM per clock on compute capability 8.9 (CUDA C++ Programming Guide, arithmetic instruction
-# throughput table), times the operations of one lane's instruction; the measured rate over SMs x sampled clock is
-# compared with it.
+# Operations per SM per clock at compute capability 8.9: results per clock per SM from the CUDA C++ Programming Guide
+# 12.6, table "Throughput of Native Arithmetic Instructions", times the operations of one result (an FMA is two flops).
+# BF16 has no row there. The measured rate over SMs x sampled clock is compared with it.
 SM89_PER_CLOCK = {
     "fp32_fma": 128 * 2,
     "fp32_fma_reg": 128 * 2,
     "fp64_fma": 2 * 2,
-    "fp16x2_fma": 128 * 4,
-    "bf16x2_fma": 128 * 4,
+    "fp16x2_fma": 128 * 2,
+    "int32_imad": 64,
+    "sfu_sin": 16,
 }
 
 
