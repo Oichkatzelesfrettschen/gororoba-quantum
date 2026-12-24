@@ -1,5 +1,14 @@
 # Hybrid Shor architecture for IBM Heron r2
 
+**Scope.** This note covers a bounded order-finding demonstration: the executable
+frontier is N = 15 with a = 2, the N = 21 cases stand at compile-only status
+(synthesized, compiled and checked in ideal simulation, noise admission pending), and one hybrid-Shor QPU job has been submitted and collected
+(`results/live/2026-10-11T152922.787095Z`, ibm_kingston). It describes the host
+and QPU architecture, the Boolean coefficient derivation, the synthesis and
+compiler evidence, and the admission falsifiers. It holds no key material, no
+protocol and no attack, and [notes.md](notes.md) carries the negative result
+against one published RSA-2048 resource estimate.
+
 This repository now carries a bounded, end-to-end Shor decomposition. The
 classical host performs deterministic preprocessing, coefficient extraction,
 resource admission, exact order validation, and factor extraction. An IBM
@@ -63,7 +72,7 @@ controlled arithmetic and the decoder on hardware and nothing about the
 semiclassical inverse QFT; folded QPE, whose eigenstate inputs make the
 second bit deterministic only under the correct conditional phase, is the
 feed-forward test that record contains. For N = 21, a = 4 at two phase
-bits (order 3), the [source notes](../notes/papers/1111.4147.md) propose
+bits (order 3), the [source notes](../../notes/papers/1111.4147.md) propose
 probabilities (3/8, 1/4, 1/8, 1/4) with feed-forward and
 (3/8, 1/8, 1/8, 3/8) without it, in phase-index order (0, 1, 2, 3), a total
 variation distance of 1/8. `qpe_diagnostics.py` derives the exact labeled
@@ -72,9 +81,9 @@ order `b0 + 2*b1`, and rejects a swapped-register mutation.
 `order_finding.py` also checks the sampled frequencies against those labeled
 laws. Order recovery is zero at two bits, so the proposed observable is the
 labeled distribution; the
-[hardware plan](../../gororoba_quantum/HARDWARE_PLAN.md#hardware-evidence-and-next-cases)
+[hardware plan](../../../gororoba_quantum/HARDWARE_PLAN.md#hardware-evidence-and-next-cases)
 tracks statistical admission and the separate approval boundary. The
-[semiclassical-QFT source note](../notes/papers/quant-ph-9511007.md)
+[semiclassical-QFT source note](../../notes/papers/quant-ph-9511007.md)
 grounds the independent coherent-QPE comparison.
 
 ## Host and QPU boundary
@@ -189,7 +198,7 @@ multiplier `2^k`, so any nonzero exact scaled LCU over signed XOR translations
 has effective normalization at least T. The direct circuit and the LCU
 dictionary therefore rank the positive rotation in opposite ways: the direct
 circuit needs `n-gcd(n,k)` swaps while the effective LCU normalization grows
-exponentially whenever `gcd(n,k)=1`. `factoring-notes.md` derives the bound and
+exponentially whenever `gcd(n,k)=1`. [notes.md](notes.md) derives the bound and
 its non-universal base boundary.
 
 ### ANF compute, swap, uncompute
@@ -290,10 +299,10 @@ The parser controls run from the repository root:
 FLOW_PROBE_DIRECTORY="$(mktemp -d)"
 trap 'rm -r -- "$FLOW_PROBE_DIRECTORY"' EXIT
 cflow --no-cpp --all gororoba_quantum/compile_evidence.py \
-  gororoba_quantum/order_finding.py gororoba_quantum/modular_arithmetic.py \
+  gororoba_quantum/factoring/order_finding.py gororoba_quantum/modular_arithmetic.py \
   >"$FLOW_PROBE_DIRECTORY/cflow.out" 2>"$FLOW_PROBE_DIRECTORY/cflow.err"
 cscope -bqk -f "$FLOW_PROBE_DIRECTORY/cscope.out" \
-  gororoba_quantum/compile_evidence.py gororoba_quantum/order_finding.py \
+  gororoba_quantum/compile_evidence.py gororoba_quantum/factoring/order_finding.py \
   gororoba_quantum/modular_arithmetic.py
 cscope -dL -3 append_controlled_modular_multiply \
   -f "$FLOW_PROBE_DIRECTORY/cscope.out"
@@ -841,12 +850,12 @@ All commands run without QPU submission:
 
 ```sh
 PYTHON="${PYTHON:-$(command -v python3)}"
-"$PYTHON" gororoba_quantum/factoring.py
+(cd gororoba_quantum && "$PYTHON" -m factoring)
 "$PYTHON" gororoba_quantum/modular_arithmetic.py
-"$PYTHON" gororoba_quantum/order_finding.py
+(cd gororoba_quantum && "$PYTHON" -m factoring.order_finding)
 "$PYTHON" gororoba_quantum/runtime_contracts.py
-"$PYTHON" gororoba_quantum/hybrid_shor.py plan 15
-"$PYTHON" gororoba_quantum/hybrid_shor.py simulate 15 --shots 256 --seed 7
+(cd gororoba_quantum && "$PYTHON" -m factoring.hybrid_shor plan 15)
+(cd gororoba_quantum && "$PYTHON" -m factoring.hybrid_shor simulate 15 --shots 256 --seed 7)
 PYTHONDONTWRITEBYTECODE=1 "$PYTHON" scripts/python_call_graph.py
 "$PYTHON" gororoba_quantum/compile_evidence.py \
   --out results/hw_estimate/n21_heavy_hex_mcx_workspace.json

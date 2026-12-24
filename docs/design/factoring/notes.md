@@ -1,5 +1,12 @@
 # Factoring and the Cayley-Dickson ladder
 
+**Scope.** This note is a negative result. It derives why no product of
+Cayley-Dickson basis left multiplications is a modular multiplier at any
+dimension, and compares one published RSA-2048 resource estimate (arXiv:2505.15917,
+the cost of one construction rather than a proven lower bound) with the hardware
+these experiments reach. The executable work it reports stops at N = 15. It holds
+no key material, no protocol and no attack.
+
 Cayley-Dickson structure does not carry Shor's algorithm for RSA-2048 on these
 devices, and no folding of zero-divisor chunks changes that. Two independent
 reasons:
@@ -25,7 +32,7 @@ at dim 8 already is Bernstein-Vazirani, and to certified non-Clifford benchmarks
 gate class that dominates factoring cost. The checks behind each claim are
 named inline; literature notes live under docs/notes/.
 
-`hybrid-shor.md` carries the implemented host/QPU architecture, Boolean
+`factoring/hybrid-shor.md` carries the implemented host/QPU architecture, Boolean
 coefficient derivation, exact bounded synthesis, compiler evidence, admission
 falsifiers, and roadmap.
 
@@ -481,7 +488,7 @@ PYTHONDONTWRITEBYTECODE=1 "$PYTHON" scripts/mod15_signed_multiplier_census.py \
   Reed-Muller solver in `verify.check_pathion_separator_sign_bridge` rejects
   every degree-at-most-two polynomial on the 15 labels before recovering the
   cubic witness.
-- The [latest C881 proof](../notes/c881_exhaustive_proof.md) rejects all
+- The [latest C881 proof](../../notes/c881_exhaustive_proof.md) rejects all
   2048 degree-at-most-two coefficient choices, proves their completeness, and
   checks the cubic witness. The independent local solver reconstructs that
   finite lower bound. The verifier hash-pins the freshly audited source before
@@ -533,7 +540,7 @@ PYTHONDONTWRITEBYTECODE=1 "$PYTHON" scripts/mod15_signed_multiplier_census.py \
   removes the Fredkin gates. The primary's ideal factor yield is 0.5; the exact
   uniform-decoder yield is 0.296875, so experiment summaries report the margin
   over both controls.
-- `"$PYTHON" order_finding.py` checks the multiplier on the full register, the
+- `"$PYTHON" -m factoring.order_finding` checks the multiplier on the full register, the
   eigenvalues i^s, and the readout exactly. The generic controlled synthesis of
   the rotation costs 248 CZ on the FakeFez target; the Fredkin form costs 67.
 - The live dry run of 2026-10-10T17:23:16Z placed the group on ibm_kingston at

@@ -889,6 +889,22 @@ def shrink_problems(
     return raised + moved
 
 
+def base_renames() -> dict[str, str]:
+    """Pre-move path to present path for every file the change moves since BASE_REF. The diff reads the working tree,
+    as the baseline and allocation reads do, and carries no pathspec, since a pathspec hides the deleted source from
+    the rename detector. A move that leaves a file at the old path is no rename here, and its rows are refused."""
+    named = subprocess.run(
+        ["git", "diff", "--name-status", "-z", "-M", "--diff-filter=R", BASE_REF],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if named.returncode != 0:
+        return {}
+    fields = named.stdout.split("\0")
+    return dict(zip(fields[1::3], fields[2::3], strict=False))
+
+
 def base_file_literals(path: str) -> Counter[Key]:
     """The seed literal counts of one file as BASE_REF holds it; empty when BASE_REF lacks the file."""
     shown = subprocess.run(["git", "show", f"{BASE_REF}:{path}"], cwd=ROOT, capture_output=True, text=True)
@@ -906,6 +922,18 @@ def base_allocated() -> Counter[Key]:
     return Counter(
         (row["path"], row["name"], row["value"]) for row in parse_rows(shown.stdout, relative, "allocations")
     )
+
+
+def moved_draw_problems(head: list[dict[str, Any]], moved: set[str], drawn: set[int]) -> list[str]:
+    """Rows of a moved file that list a value allocated on BASE_REF. The rename detector pairs files by similarity and
+    may give a moved consumer of a draw another deleted file's rows, so any drawn value is refused, kept or not."""
+    return [
+        f"ci/reproduction_seeds.json: {row['path']} {row['name']} lists {value}, a draw allocated on {BASE_REF}"
+        for row in head
+        if row["path"] in moved
+        for value in row_values(row)
+        if value in drawn
+    ]
 
 
 def unaccounted(literals: dict[str, Counter[Key]], allocated: Counter[Key]) -> dict[str, Counter[Key]]:
@@ -929,12 +957,20 @@ def base_baseline() -> list[dict[str, Any]] | None:
 
 
 def check_shrink() -> int:
+    """A moved file keeps the baseline rows it had and gains none: its base rows are read under its present path, and
+    the exemption for literals that the base tree holds covers only files that did not move."""
     base = base_baseline()
     head = load(BASELINE, "seeds")
-    paths = [] if base is None else sorted({key[0] for key, _, _ in raised_rows(base, head)})
-    literals = dict(zip(paths, parallel.ordered_map(base_file_literals, paths), strict=True))
-    base_literals = unaccounted(literals, base_allocated() if paths else Counter())
-    problems = [] if base is None else shrink_problems(base, head, base_literals)
+    problems: list[str] = []
+    if base is not None:
+        renames = base_renames()
+        base = [{**row, "path": renames.get(row["path"], row["path"])} for row in base]
+        paths = sorted({key[0] for key, _, _ in raised_rows(base, head)})
+        still = [path for path in paths if path not in renames and path not in renames.values()]
+        literals = dict(zip(still, parallel.ordered_map(base_file_literals, still), strict=True))
+        allocated = base_allocated() if paths or renames else Counter()
+        problems = shrink_problems(base, head, unaccounted(literals, allocated))
+        problems += moved_draw_problems(head, set(renames.values()), {value for _, _, value in allocated})
     if problems:
         raise SeedError("\n".join(problems))
     print(f"seed provenance: reproduction seeds only shrink against {BASE_REF}")

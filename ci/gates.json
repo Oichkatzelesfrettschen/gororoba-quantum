@@ -474,7 +474,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" factoring.py",
+      "cmd": "\"$PYTHON\" -m factoring",
       "name": "core-065",
       "seconds": 0.1
     },
@@ -502,7 +502,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" order_finding.py",
+      "cmd": "\"$PYTHON\" -m factoring.order_finding",
       "name": "core-070",
       "seconds": 48.4
     },
@@ -844,7 +844,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" ../results/live/verify_source_closure.py --check",
+      "cmd": "\"$PYTHON\" ../results/live/verify_source_closure.py --check && \"$PYTHON\" ../results/live/verify_source_closure_v2.py --check",
       "name": "core-112",
       "seconds": 0.2
     },
@@ -893,7 +893,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" hybrid_shor.py simulate 15 --shots 256 --seed 7",
+      "cmd": "\"$PYTHON\" -m factoring.hybrid_shor simulate 15 --shots 256 --seed 7",
       "name": "core-119",
       "seconds": 2.6
     },

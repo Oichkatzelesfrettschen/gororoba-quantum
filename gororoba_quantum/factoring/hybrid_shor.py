@@ -19,7 +19,7 @@ from qiskit import transpile
 from qiskit_aer import AerSimulator
 
 import qrng_seeds
-from factoring import (
+from factoring.core import (
     PrecheckResult,
     classical_precheck,
     decode_counts,
@@ -27,7 +27,7 @@ from factoring import (
     ideal_phase_distribution,
     reference_multiplicative_order,
 )
-from order_finding import factor_order_finding, order_finding_plan
+from factoring.order_finding import factor_order_finding, order_finding_plan
 
 
 def _precheck_payload(result: PrecheckResult) -> dict[str, Any]:
@@ -129,7 +129,7 @@ def _simulate_payload(args: argparse.Namespace) -> dict[str, Any]:
             f"multiplier_strategy={args.multiplier_strategy} evidence={args.evidence} shots={args.shots}"
         )
         payload["seed_source"] = qrng_seeds.seed_record(
-            "gororoba_quantum/hybrid_shor.py", "--seed", experiment, args.seed_source
+            "gororoba_quantum/factoring/hybrid_shor.py", "--seed", experiment, args.seed_source
         )
     return payload
 
