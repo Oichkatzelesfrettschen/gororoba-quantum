@@ -6185,6 +6185,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ascella_predecessor_difference.py --check docs/evidence/ascella-associator-predecessor/job-difference.json",
+      "name": "core-ascella-predecessor-difference",
+      "seconds": 4.0,
+      "replays": [
+        "docs/evidence/ascella-associator-predecessor/job-difference.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ascella_predecessor_difference.py --self-test",
+      "name": "core-ascella-predecessor-difference-self-test",
+      "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_repeated_roots.py --check docs/evidence/cd-repeated-roots/result.json",
       "name": "core-cd-repeated-roots",
       "seconds": 60.0,
@@ -6253,6 +6270,24 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_moment_levels.py --self-test",
       "name": "core-cd-gram-moment-levels-self-test",
       "seconds": 0.4
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --check docs/evidence/cd-gram-fixed-space/result.json",
+      "name": "core-cd-gram-fixed-space",
+      "seconds": 2969.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-fixed-space/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --self-test",
+      "name": "core-cd-gram-fixed-space-self-test",
+      "seconds": 8.0
     },
     {
       "suite": "core",

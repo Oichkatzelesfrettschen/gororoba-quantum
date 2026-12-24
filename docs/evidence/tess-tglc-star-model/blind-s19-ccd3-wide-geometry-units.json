@@ -1,0 +1,635 @@
+{
+ "measured_utc": "2026-12-24T05:07Z to 05:56Z",
+ "predictions": "PREDICTIONS-blind-s19-ccd3-wide-geometry-units.md (committed 271b3c75e before every run)",
+ "code_base": "271b3c75e plus the uncommitted unit code of this commit",
+ "tools": {
+  "nvcc": "CUDA 13.5 V13.5.79",
+  "ncu": "2026.4.1.0",
+  "torch": "2.15.0",
+  "build": "nvcc -O3 -arch=sm_89 -shared -Xcompiler -fPIC"
+ },
+ "conditions": "RTX 4070 Ti unless named; from about 05:15:50Z an unrelated Godot process loaded the RTX 4070 Ti at 56 to 99 percent SM, which overlaps U3 and U4 (not U1 or U2); its first U5 run is void for that reason",
+ "u1_c12": {
+  "geometry_unit": {
+   "baseline-s1": {
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "slab": 1,
+    "tracks": {
+     "19": {
+      "bins": 158,
+      "fused_us_member": 0.7692253110036518,
+      "max_abs_px": 6.366462912410498e-12,
+      "merged_us_member": 13.198260925051386,
+      "rounding_changes": 0
+     },
+     "59-1-3": {
+      "bins": 201,
+      "fused_us_member": 0.5983032220768791,
+      "max_abs_px": 8.185452315956354e-12,
+      "merged_us_member": 10.141793671536448,
+      "rounding_changes": 0
+     },
+     "59-1-4": {
+      "bins": 201,
+      "fused_us_member": 0.5380559375822713,
+      "max_abs_px": 1.5825207810848951e-10,
+      "merged_us_member": 10.80146414089711,
+      "rounding_changes": 0
+     },
+     "73-1-3": {
+      "bins": 156,
+      "fused_us_member": 0.42265267907737325,
+      "max_abs_px": 1.0913936421275139e-11,
+      "merged_us_member": 8.541717376076008,
+      "rounding_changes": 0
+     },
+     "73-1-4": {
+      "bins": 156,
+      "fused_us_member": 0.4353172009530226,
+      "max_abs_px": 1.3690441846847534e-7,
+      "merged_us_member": 8.353633393909377,
+      "rounding_changes": 0
+     },
+     "admission": {
+      "admitted": 40,
+      "decisions_equal": true,
+      "fused_us_point": 0.800404235334895,
+      "points": 32768
+     }
+    }
+   },
+   "baseline-s3": {
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "slab": 3,
+    "tracks": {
+     "19": {
+      "bins": 158,
+      "fused_us_member": 0.4730842899647314,
+      "max_abs_px": 6.366462912410498e-12,
+      "merged_us_member": 17.56706369171468,
+      "rounding_changes": 0
+     },
+     "59-1-3": {
+      "bins": 201,
+      "fused_us_member": 0.3835932318452251,
+      "max_abs_px": 7.275957614183426e-12,
+      "merged_us_member": 6.3177962026372825,
+      "rounding_changes": 0
+     },
+     "59-1-4": {
+      "bins": 201,
+      "fused_us_member": 0.3829901729091034,
+      "max_abs_px": 6.821210263296962e-12,
+      "merged_us_member": 6.333238738776004,
+      "rounding_changes": 0
+     },
+     "73-1-3": {
+      "bins": 156,
+      "fused_us_member": 0.32436556907100567,
+      "max_abs_px": 6.934897101018578e-12,
+      "merged_us_member": 4.91912750177903,
+      "rounding_changes": 0
+     },
+     "73-1-4": {
+      "bins": 156,
+      "fused_us_member": 0.3212881463099393,
+      "max_abs_px": 6.821210263296962e-12,
+      "merged_us_member": 4.95090185559377,
+      "rounding_changes": 0
+     },
+     "admission": {
+      "admitted": 3068,
+      "decisions_equal": true,
+      "fused_us_point": 0.48289599519080184,
+      "points": 32768
+     }
+    }
+   },
+   "c12-s1": {
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "slab": 1,
+    "tracks": {
+     "19": {
+      "bins": 158,
+      "fused_us_member": 0.3502096852514569,
+      "max_abs_px": 6.366462912410498e-12,
+      "merged_us_member": 13.390164703253049,
+      "rounding_changes": 0
+     },
+     "59-1-3": {
+      "bins": 201,
+      "fused_us_member": 0.31008117673536617,
+      "max_abs_px": 8.185452315956354e-12,
+      "merged_us_member": 6.3103505567596585,
+      "rounding_changes": 0
+     },
+     "59-1-4": {
+      "bins": 201,
+      "fused_us_member": 0.31094421437671826,
+      "max_abs_px": 1.5825207810848951e-10,
+      "merged_us_member": 6.321956085741931,
+      "rounding_changes": 0
+     },
+     "73-1-3": {
+      "bins": 156,
+      "fused_us_member": 0.26771508743195227,
+      "max_abs_px": 1.0913936421275139e-11,
+      "merged_us_member": 4.931167328692254,
+      "rounding_changes": 0
+     },
+     "73-1-4": {
+      "bins": 156,
+      "fused_us_member": 0.25803643843858026,
+      "max_abs_px": 1.3690441846847534e-7,
+      "merged_us_member": 4.935187714494305,
+      "rounding_changes": 0
+     },
+     "admission": {
+      "admitted": 40,
+      "decisions_equal": true,
+      "fused_us_point": 0.3335385425629056,
+      "points": 32768
+     }
+    }
+   },
+   "c12-s3": {
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "slab": 3,
+    "tracks": {
+     "19": {
+      "bins": 158,
+      "fused_us_member": 0.3206387333420935,
+      "max_abs_px": 6.366462912410498e-12,
+      "merged_us_member": 12.185243164708481,
+      "rounding_changes": 0
+     },
+     "59-1-3": {
+      "bins": 201,
+      "fused_us_member": 0.3185180652565123,
+      "max_abs_px": 7.275957614183426e-12,
+      "merged_us_member": 6.315932189693285,
+      "rounding_changes": 0
+     },
+     "59-1-4": {
+      "bins": 201,
+      "fused_us_member": 0.3206417833467867,
+      "max_abs_px": 6.821210263296962e-12,
+      "merged_us_member": 6.3231267084518095,
+      "rounding_changes": 0
+     },
+     "73-1-3": {
+      "bins": 156,
+      "fused_us_member": 0.2582244267301803,
+      "max_abs_px": 6.934897101018578e-12,
+      "merged_us_member": 4.937504943569593,
+      "rounding_changes": 0
+     },
+     "73-1-4": {
+      "bins": 156,
+      "fused_us_member": 0.2526586300177769,
+      "max_abs_px": 6.821210263296962e-12,
+      "merged_us_member": 4.940231690397923,
+      "rounding_changes": 0
+     },
+     "admission": {
+      "admitted": 3068,
+      "decisions_equal": true,
+      "fused_us_point": 0.3301699837976457,
+      "points": 32768
+     }
+    }
+   }
+  },
+  "ncu_slab5_member_count": {
+   "base": [
+    {
+     "kernel": "kepler_nodes",
+     "gpu__time_duration.sum": 14.63,
+     "sm__pipe_fp64_cycles_active.avg.pct_of_peak_sustained_active": 89.5,
+     "smsp__inst_executed.sum": 520339360,
+     "smsp__sass_branch_targets_threads_divergent.sum": 5472160,
+     "smsp__thread_inst_executed_per_inst_executed.ratio": 9.34
+    },
+    {
+     "kernel": "interp_project",
+     "gpu__time_duration.sum": 18.19,
+     "sm__pipe_fp64_cycles_active.avg.pct_of_peak_sustained_active": 88.47,
+     "smsp__inst_executed.sum": 582774784,
+     "smsp__sass_branch_targets_threads_divergent.sum": 0,
+     "smsp__thread_inst_executed_per_inst_executed.ratio": 32
+    }
+   ],
+   "c12": [
+    {
+     "kernel": "kepler_nodes",
+     "gpu__time_duration.sum": 3.84,
+     "sm__pipe_fp64_cycles_active.avg.pct_of_peak_sustained_active": 86.37,
+     "smsp__inst_executed.sum": 69574560,
+     "smsp__sass_branch_targets_threads_divergent.sum": 454560,
+     "smsp__thread_inst_executed_per_inst_executed.ratio": 23.05
+    },
+    {
+     "kernel": "interp_project",
+     "gpu__time_duration.sum": 18.14,
+     "sm__pipe_fp64_cycles_active.avg.pct_of_peak_sustained_active": 88.47,
+     "smsp__inst_executed.sum": 582774784,
+     "smsp__sass_branch_targets_threads_divergent.sum": 0,
+     "smsp__thread_inst_executed_per_inst_executed.ratio": 32
+    }
+   ]
+  },
+  "mufu_rcp64h_in_kepler_nodes_sass": {
+   "baseline": 36,
+   "c12": 13
+  }
+ },
+ "u2_c10": {
+  "rtx4070ti": {
+   "s1": {
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "guard_px": 0.01,
+    "slab": 1,
+    "tracks": {
+     "19": {
+      "bins": 158,
+      "flagged_fraction": 0.998260498046875,
+      "float32_max_abs_px": 0.0022070798149798065,
+      "float64_us_member": 0.607671264418741,
+      "guarded_us_member": 0.7082793889168215,
+      "rounding_changes": 0
+     },
+     "59-1-3": {
+      "bins": 201,
+      "flagged_fraction": 0.99981689453125,
+      "float32_max_abs_px": 0.001688933979835383,
+      "float64_us_member": 0.5649686585229574,
+      "guarded_us_member": 0.732232575018088,
+      "rounding_changes": 0
+     },
+     "59-1-4": {
+      "bins": 201,
+      "flagged_fraction": 0.999481201171875,
+      "float32_max_abs_px": 0.0024187340277421754,
+      "float64_us_member": 0.5483776241987925,
+      "guarded_us_member": 0.9752397467366336,
+      "rounding_changes": 0
+     },
+     "73-1-3": {
+      "bins": 156,
+      "flagged_fraction": 0.998565673828125,
+      "float32_max_abs_px": 0.002215851084656606,
+      "float64_us_member": 0.5009943233602598,
+      "guarded_us_member": 0.7074715870913906,
+      "rounding_changes": 0
+     },
+     "73-1-4": {
+      "bins": 156,
+      "flagged_fraction": 0.99853515625,
+      "float32_max_abs_px": 0.017909448128193617,
+      "float64_us_member": 0.4964797977180524,
+      "guarded_us_member": 0.6394502864992546,
+      "rounding_changes": 0
+     },
+     "admission": {
+      "admitted": 40,
+      "decisions_equal": true,
+      "flagged_fraction": 0.00030517578125,
+      "float32_max_abs_px": 0.0015177852516996548,
+      "float64_us_point": 0.5804369518358499,
+      "guarded_us_point": 0.1724534914870901,
+      "points": 32768
+     }
+    }
+   },
+   "s3": {
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "guard_px": 0.01,
+    "slab": 3,
+    "tracks": {
+     "19": {
+      "bins": 158,
+      "flagged_fraction": 0.999114990234375,
+      "float32_max_abs_px": 0.0018515951901463268,
+      "float64_us_member": 0.5600027161989374,
+      "guarded_us_member": 0.726205506396127,
+      "rounding_changes": 0
+     },
+     "59-1-3": {
+      "bins": 201,
+      "flagged_fraction": 0.999755859375,
+      "float32_max_abs_px": 0.001395483460100877,
+      "float64_us_member": 0.5742139599362872,
+      "guarded_us_member": 0.7104018244774579,
+      "rounding_changes": 0
+     },
+     "59-1-4": {
+      "bins": 201,
+      "flagged_fraction": 0.999847412109375,
+      "float32_max_abs_px": 0.0012074806903683566,
+      "float64_us_member": 0.5762809447418249,
+      "guarded_us_member": 0.5127528073245458,
+      "rounding_changes": 0
+     },
+     "73-1-3": {
+      "bins": 156,
+      "flagged_fraction": 0.9986572265625,
+      "float32_max_abs_px": 0.0017408636114168985,
+      "float64_us_member": 0.2788497628358755,
+      "guarded_us_member": 0.3519598994472517,
+      "rounding_changes": 0
+     },
+     "73-1-4": {
+      "bins": 156,
+      "flagged_fraction": 0.998870849609375,
+      "float32_max_abs_px": 0.001827186377909129,
+      "float64_us_member": 0.30498617498153635,
+      "guarded_us_member": 0.37088922155703585,
+      "rounding_changes": 0
+     },
+     "admission": {
+      "admitted": 3068,
+      "decisions_equal": true,
+      "flagged_fraction": 0.007659912109375,
+      "float32_max_abs_px": 0.0018833400848583537,
+      "float64_us_point": 0.3793075862290607,
+      "guarded_us_point": 0.1967994069929091,
+      "points": 32768
+     }
+    }
+   }
+  },
+  "guard_px": 0.01
+ },
+ "u3_c1": {
+  "median_30_s3": {
+   "admitted_keys_identical": true,
+   "box": 30,
+   "device": {
+    "admitted": 810000,
+    "candidates": 810000,
+    "passes": 810000,
+    "rows": 675000,
+    "tiles": 7776,
+    "tiles_kept": 216,
+    "tiles_s": 0.015809461008757353,
+    "total_s": 0.21487041097134352
+   },
+   "gpu": "NVIDIA GeForce RTX 4070 Ti",
+   "host": {
+    "admit_s": 29.235475668974686,
+    "admitted": 810000,
+    "cube_points": 810000,
+    "enumerate_s": 38.27726284699747,
+    "prefilter_passes": 810000,
+    "splitting_s": 9.041787178022787
+   },
+   "passes_identical": true,
+   "passes_only_device": 0,
+   "passes_only_host": 0,
+   "row_axis": 0,
+   "slab": 3,
+   "speedup_splitting": 42.08018748206638,
+   "tile": 5
+  },
+  "edge_30_s3": {
+   "admitted_keys_identical": true,
+   "box": 30,
+   "center": "edge",
+   "device": {
+    "admitted": 375632,
+    "candidates": 810000,
+    "passes": 810000,
+    "rows": 675000,
+    "tiles": 7776,
+    "tiles_kept": 216,
+    "tiles_s": 0.019779350026510656,
+    "total_s": 0.22954902600031346
+   },
+   "gpu": "NVIDIA GeForce RTX 4070 Ti",
+   "host": {
+    "admit_s": 26.957986371940933,
+    "admitted": 375632,
+    "cube_points": 810000,
+    "enumerate_s": 34.667725417995825,
+    "prefilter_passes": 810000,
+    "splitting_s": 7.709739046054892
+   },
+   "passes_identical": true,
+   "passes_only_device": 0,
+   "passes_only_host": 0,
+   "row_axis": 0,
+   "slab": 3,
+   "speedup_splitting": 33.5864594173637,
+   "tile": 5
+  },
+  "edge_30_s1": {
+   "admitted_keys_identical": true,
+   "box": 30,
+   "center": "edge",
+   "device": {
+    "admitted": 0,
+    "candidates": 638761,
+    "passes": 638547,
+    "rows": 565625,
+    "tiles": 7776,
+    "tiles_kept": 181,
+    "tiles_s": 0.020901943964418024,
+    "total_s": 0.19827781995991245
+   },
+   "gpu": "NVIDIA GeForce RTX 4070 Ti",
+   "host": {
+    "admit_s": 22.586866640951484,
+    "admitted": 0,
+    "cube_points": 638547,
+    "enumerate_s": 26.334449517016765,
+    "prefilter_passes": 638547,
+    "splitting_s": 3.7475828760652803
+   },
+   "passes_identical": true,
+   "passes_only_device": 0,
+   "passes_only_host": 0,
+   "row_axis": 0,
+   "slab": 1,
+   "speedup_splitting": 18.90066613009444,
+   "tile": 5
+  },
+  "edge_60_s3": {
+   "admitted_keys_identical": true,
+   "box": 60,
+   "center": "edge",
+   "device": {
+    "admitted": 6211316,
+    "candidates": 11960300,
+    "passes": 11960091,
+    "rows": 5400000,
+    "tiles": 248832,
+    "tiles_kept": 1728,
+    "tiles_s": 0.1285828569671139,
+    "total_s": 1.580217303999234
+   },
+   "gpu": "NVIDIA GeForce RTX 4070 Ti",
+   "host": {
+    "admit_s": 429.00559625495225,
+    "admitted": 6211316,
+    "cube_points": 11960091,
+    "enumerate_s": 631.0085180680035,
+    "prefilter_passes": 11960091,
+    "splitting_s": 202.00292181305122
+   },
+   "passes_identical": true,
+   "passes_only_device": 0,
+   "passes_only_host": 0,
+   "row_axis": 0,
+   "slab": 3,
+   "speedup_splitting": 127.83236919493265,
+   "tile": 5
+  },
+  "note": "the median box was the recorded protocol; the three edge boxes were added after its prefilter proved not to bind there"
+ },
+ "u4_gather_ncu_slab3_half4": [
+  {
+   "kernel": "gather_scores",
+   "dram__throughput.avg.pct_of_peak_sustained_elapsed": 3.83,
+   "gpu__time_duration.sum": 1.83,
+   "l1tex__t_sector_hit_rate.pct": 69.48,
+   "l1tex__throughput.avg.pct_of_peak_sustained_active": 45.05,
+   "lts__t_sector_hit_rate.pct": 96.42,
+   "lts__throughput.avg.pct_of_peak_sustained_elapsed": 31.21,
+   "smsp__issue_active.avg.pct_of_peak_sustained_active": 36.9,
+   "smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct": 0.16,
+   "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 63.42,
+   "smsp__warp_issue_stalled_tex_throttle_per_warp_active.pct": 0,
+   "Duration": 1.83,
+   "Block Limit Registers": 3,
+   "Theoretical Occupancy": 25,
+   "Achieved Occupancy": 24.36
+  },
+  {
+   "kernel": "gather_scores",
+   "dram__throughput.avg.pct_of_peak_sustained_elapsed": 6.2,
+   "gpu__time_duration.sum": 1.46,
+   "l1tex__t_sector_hit_rate.pct": 69.55,
+   "l1tex__throughput.avg.pct_of_peak_sustained_active": 46.1,
+   "lts__t_sector_hit_rate.pct": 95.91,
+   "lts__throughput.avg.pct_of_peak_sustained_elapsed": 34.73,
+   "smsp__issue_active.avg.pct_of_peak_sustained_active": 35.94,
+   "smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct": 0.3,
+   "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 64.27,
+   "smsp__warp_issue_stalled_tex_throttle_per_warp_active.pct": 0,
+   "Duration": 1.46,
+   "Block Limit Registers": 3,
+   "Theoretical Occupancy": 25,
+   "Achieved Occupancy": 24.36
+  },
+  {
+   "kernel": "gather_scores",
+   "dram__throughput.avg.pct_of_peak_sustained_elapsed": 6.15,
+   "gpu__time_duration.sum": 1.84,
+   "l1tex__t_sector_hit_rate.pct": 69.41,
+   "l1tex__throughput.avg.pct_of_peak_sustained_active": 44.77,
+   "lts__t_sector_hit_rate.pct": 95.93,
+   "lts__throughput.avg.pct_of_peak_sustained_elapsed": 31.35,
+   "smsp__issue_active.avg.pct_of_peak_sustained_active": 36.8,
+   "smsp__warp_issue_stalled_lg_throttle_per_warp_active.pct": 0.16,
+   "smsp__warp_issue_stalled_long_scoreboard_per_warp_active.pct": 63.53,
+   "smsp__warp_issue_stalled_tex_throttle_per_warp_active.pct": 0,
+   "Duration": 1.84,
+   "Block Limit Registers": 3,
+   "Theoretical Occupancy": 25,
+   "Achieved Occupancy": 24.35
+  }
+ ],
+ "u5_int8": {
+  "rtx4090_laptop": [
+   {
+    "op": "tensor_fp16",
+    "unit": "flop",
+    "per_s_median": 81913220739546.64,
+    "per_s_min": 79556414610657.86,
+    "per_s_max": 82403257036219.69,
+    "seconds_median": 0.2684576721191406,
+    "runs": 5,
+    "sm_clock_mhz_median": 2190,
+    "sm_clock_samples": 26,
+    "per_sm_per_clock": 492.1486465966513
+   },
+   {
+    "op": "tensor_bf16",
+    "unit": "flop",
+    "per_s_median": 83137196805246.67,
+    "per_s_min": 82131171071546.58,
+    "per_s_max": 83793824072594.83,
+    "seconds_median": 0.26450534057617187,
+    "runs": 5,
+    "sm_clock_mhz_median": 2220,
+    "sm_clock_samples": 26,
+    "per_sm_per_clock": 492.7524703961989
+   },
+   {
+    "op": "tensor_tf32",
+    "unit": "flop",
+    "per_s_median": 40599912778788.86,
+    "per_s_min": 39586581666355.14,
+    "per_s_max": 40687605110574.45,
+    "seconds_median": 0.2708162536621094,
+    "runs": 5,
+    "sm_clock_mhz_median": 2115,
+    "sm_clock_samples": 27,
+    "per_sm_per_clock": 252.58126650982246
+   },
+   {
+    "op": "matmul_fp32",
+    "unit": "flop",
+    "per_s_median": 24413626598435.855,
+    "per_s_min": 23609511988404.523,
+    "per_s_max": 24544353081908.676,
+    "seconds_median": 0.18014720153808594,
+    "runs": 5,
+    "sm_clock_mhz_median": 1695,
+    "sm_clock_samples": 18,
+    "per_sm_per_clock": 189.51736219869474
+   },
+   {
+    "op": "matmul_fp64",
+    "unit": "flop",
+    "per_s_median": 622638061577.8665,
+    "per_s_min": 622435920975.467,
+    "per_s_max": 622762733044.5234,
+    "seconds_median": 0.22073651123046875,
+    "runs": 5,
+    "sm_clock_mhz_median": 2355,
+    "sm_clock_samples": 22,
+    "per_sm_per_clock": 3.4788136192751504
+   },
+   {
+    "op": "tensor_fp16_acc16",
+    "unavailable": "No module named 'cupy'"
+   },
+   {
+    "op": "tensor_int8",
+    "unit": "op",
+    "per_s_median": 47162996314230.76,
+    "per_s_min": 47020042220218.76,
+    "per_s_max": 47469291958362.26,
+    "seconds_median": 2.797561767578125,
+    "runs": 5,
+    "sm_clock_mhz_median": 2122.5,
+    "sm_clock_samples": 276,
+    "per_sm_per_clock": 292.3749074095267
+   },
+   {
+    "op": "tensor_fp8_e4m3",
+    "unit": "flop",
+    "per_s_median": 153319412357940.1,
+    "per_s_min": 152940513339767.84,
+    "per_s_max": 153758506452595.22,
+    "seconds_median": 0.14342758178710938,
+    "runs": 5,
+    "sm_clock_mhz_median": 2040,
+    "sm_clock_samples": 14,
+    "per_sm_per_clock": 988.9022984903257
+   }
+  ],
+  "rtx4070ti": "not run: the long run waits for the RTX 4070 Ti to be free of the unrelated load"
+ }
+}

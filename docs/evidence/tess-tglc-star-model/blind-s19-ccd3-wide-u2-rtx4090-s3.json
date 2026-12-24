@@ -1,0 +1,56 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+ "guard_px": 0.01,
+ "slab": 3,
+ "tracks": {
+  "19": {
+   "bins": 158,
+   "flagged_fraction": 0.999114990234375,
+   "float32_max_abs_px": 0.0018515951901463268,
+   "float64_us_member": 0.30891723632863605,
+   "guarded_us_member": 0.38617776489200534,
+   "rounding_changes": 0
+  },
+  "59-1-3": {
+   "bins": 201,
+   "flagged_fraction": 0.999755859375,
+   "float32_max_abs_px": 0.0013954834602145638,
+   "float64_us_member": 0.30558328247085736,
+   "guarded_us_member": 0.3837867431641731,
+   "rounding_changes": 0
+  },
+  "59-1-4": {
+   "bins": 201,
+   "flagged_fraction": 0.999847412109375,
+   "float32_max_abs_px": 0.0012074806903683566,
+   "float64_us_member": 0.2994121398930058,
+   "guarded_us_member": 0.3673369445801253,
+   "rounding_changes": 0
+  },
+  "73-1-3": {
+   "bins": 156,
+   "flagged_fraction": 0.9986572265625,
+   "float32_max_abs_px": 0.001740863611075838,
+   "float64_us_member": 0.24385894775453415,
+   "guarded_us_member": 0.3042162170403817,
+   "rounding_changes": 0
+  },
+  "73-1-4": {
+   "bins": 156,
+   "flagged_fraction": 0.998870849609375,
+   "float32_max_abs_px": 0.0018271863766585739,
+   "float64_us_member": 0.25421499633832,
+   "guarded_us_member": 0.3233833007817294,
+   "rounding_changes": 0
+  },
+  "admission": {
+   "admitted": 3068,
+   "decisions_equal": true,
+   "flagged_fraction": 0.007659912109375,
+   "float32_max_abs_px": 0.0018833400866911099,
+   "float64_us_point": 0.3132715759275942,
+   "guarded_us_point": 0.08584497070314445,
+   "points": 32768
+  }
+ }
+}
