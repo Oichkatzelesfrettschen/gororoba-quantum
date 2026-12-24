@@ -30,7 +30,7 @@ On the pages read, the printed page number is the PDF page index minus 3: PDF pa
 
 ## Mapping to this repository
 
-- [I] Ledger rows A5-381, A5-385, A5-394 and A5-396 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) compute the complex K-theory of homogeneous spaces `G_2/H` (the Stiefel manifold `V_2(R^7) = G_2/SU(2)` and the compact cores built on it) from `Tor_(R(G_2))(R(H), Z)` by a Koszul complex. The statement they use is Corollary 2 (p. 5), which rests on Theorem 8.1 (ii) with `Y = G` free.
+- [I] Ledger row A5-381 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) computes the complex K-theory of the Stiefel manifold `V_2(R^7) = G_2/SU(2)` from `Tor_(R(G_2))(R(SU(2)), Z)` by a Koszul complex and names Hodgkin's equivariant Künneth theorem as its premise. Rows A5-385, A5-394 and A5-396 name Hodgkin's theorem as a premise for the K-groups of spaces built on that manifold, without naming a statement of the paper. Reading the premise of all four as Corollary 2 (p. 5), which rests on Theorem 8.1 (ii) with `Y = G` free, is a repository reading; the rows cite no theorem number.
 - [I] Hypotheses to check for those rows: `G` compact, connected, with `pi_1(G)` torsion-free, and `H` closed. The compact `G_2` is connected and simply connected; that fact is standard and is not on the pages read. The pages read do not say that the spectral sequence collapses at `E_2`, and give no computation for `G_2`; the collapse the rows use is their own argument.
 - [I] The pages read give no statement on Mostow's fibering theorem, the cell structure of `G_2`, Bott periodicity or the Atiyah-Hirzebruch spectral sequence, the other premises those rows name.
 
