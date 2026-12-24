@@ -5,3 +5,6 @@ path ci/check_us_spelling.py
 # Published names of gororoba_quantum/tess/blind_search.py and the TESS sector 19 scripts.
 text centre_kernel
 text neighbour_ok
+# Title of Husemoller's book and the note slug derived from it.
+text Fibre Bundles
+text husemoller-1994-fibre-bundles

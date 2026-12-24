@@ -1029,6 +1029,18 @@
       "doi": "10.1007/BFb0082284",
       "venue": "Lecture Notes in Mathematics 496 (Springer, 1975)",
       "receipt_url": "https://api.crossref.org/works/10.1007/BFb0082284"
+    },
+    "docs/notes/papers/bott-1959-stable-homotopy-classical-groups.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.2307/1970106",
+      "venue": "Annals of Mathematics 70(2), 313-337 (1959)",
+      "receipt_url": "https://api.crossref.org/works/10.2307/1970106"
+    },
+    "docs/notes/papers/husemoller-1994-fibre-bundles.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1007/978-1-4757-2261-1",
+      "venue": "Fibre Bundles, third edition, Graduate Texts in Mathematics 20 (Springer, 1994)",
+      "receipt_url": "https://api.crossref.org/works/10.1007/978-1-4757-2261-1"
     }
   },
   "web_sources": [
@@ -4512,6 +4524,24 @@
       "bytes": 9317,
       "retrieved_at_utc": "2026-12-24T04:21:32+00:00",
       "reading_scope": "Crossref DOI metadata: chapter title as registered (K-theorem), author Hodgkin, pages 1-101 and the containing volume",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/bott-1959-stable-homotopy-classical-groups.md",
+      "url": "https://api.crossref.org/works/10.2307/1970106",
+      "sha256": "31e00110b167960e6f596ac0587707954bba6e47a1e1bb40db70a23b9ab82bbb",
+      "bytes": 1467,
+      "retrieved_at_utc": "2026-12-24T05:14:56+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 70, issue 2, first page 313 and the issue date September 1959; the record carries no last page and no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/husemoller-1994-fibre-bundles.md",
+      "url": "https://api.crossref.org/works/10.1007/978-1-4757-2261-1",
+      "sha256": "1bea5d770489f5806f5dd51201bbd99515b586a308640b703a6d6555d8b335b6",
+      "bytes": 4012,
+      "retrieved_at_utc": "2026-12-24T05:14:56+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, series Graduate Texts in Mathematics, publisher Springer New York, two ISBNs and the year 1994; the license list holds only the Springer text-mining terms",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17167,6 +17197,62 @@
         "evidence_locator": "Original PDF page 2, the Springer imprint page with the sentence This work is subject to copyright. All rights are reserved and the line (c) by Springer-Verlag Berlin Heidelberg 1975",
         "reading_scope": "Rights notice on the imprint page of the PDF; the note carries the content reading scope.",
         "evidence_summary": "Springer copyright line (c) 1975 with all rights reserved on the imprint page; no redistribution grant in the PDF; the Crossref records name only the Springer text-mining terms."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.2307/1970106",
+      "note": "docs/notes/papers/bott-1959-stable-homotopy-classical-groups.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "91be5d7b9f46704ec64f7aece609f10ac6e27ce1b07f6c245b0333d57181d79e",
+      "bytes": 1906059,
+      "pages": 26,
+      "audited_at_utc": "2026-12-24T05:14:56+00:00",
+      "excluded_published_path": "docs/pdf/bott-1959-stable-homotopy-classical-groups.pdf",
+      "local_cache_path": "docs/local_source_cache/bott-1959-stable-homotopy-classical-groups.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the JSTOR cover page with the sentence that use of the JSTOR archive indicates acceptance of its Terms and Conditions of Use",
+      "rights_reason": "The PDF page 1 is a JSTOR cover page that subjects use to the JSTOR Terms and Conditions, and the PDF holds no redistribution grant from the journal or the author; the Crossref record lists no license. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "91be5d7b9f46704ec64f7aece609f10ac6e27ce1b07f6c245b0333d57181d79e",
+        "verified_at_utc": "2026-12-24T05:14:56+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.2307/1970106",
+        "evidence_sha256": "91be5d7b9f46704ec64f7aece609f10ac6e27ce1b07f6c245b0333d57181d79e",
+        "evidence_locator": "Original PDF page 1, the JSTOR cover page with the sentence that use of the JSTOR archive indicates acceptance of its Terms and Conditions of Use",
+        "reading_scope": "Terms statement on the JSTOR cover page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "JSTOR cover page with its terms-of-use statement; no redistribution grant in the PDF; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1007/978-1-4757-2261-1",
+      "note": "docs/notes/papers/husemoller-1994-fibre-bundles.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "1098fb22f96d4834d72d3a99e194dd03ff8b953e5b4d5a1d1aa01f5d06497996",
+      "bytes": 30866878,
+      "pages": 377,
+      "audited_at_utc": "2026-12-24T05:40:00+00:00",
+      "excluded_published_path": "docs/pdf/husemoller-1994-fibre-bundles.pdf",
+      "local_cache_path": "docs/local_source_cache/husemoller-1994-fibre-bundles.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 4, the Springer-Verlag imprint page with the line (c) 1994 Springer-Verlag New York, Inc. and the all-rights-reserved statement",
+      "rights_reason": "The PDF page 4 states that all rights are reserved and carries the line (c) 1994 Springer-Verlag New York, Inc., and holds no redistribution grant from the rights holder; the Crossref record lists only the Springer text-mining terms, which are no Creative Commons or public-domain grant. The held file is a DjVu scan converted to PDF, and the digest names the converted file. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "1098fb22f96d4834d72d3a99e194dd03ff8b953e5b4d5a1d1aa01f5d06497996",
+        "verified_at_utc": "2026-12-24T05:40:00+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1007/978-1-4757-2261-1",
+        "evidence_sha256": "1098fb22f96d4834d72d3a99e194dd03ff8b953e5b4d5a1d1aa01f5d06497996",
+        "evidence_locator": "Original PDF page 4, the Springer-Verlag imprint page with the line (c) 1994 Springer-Verlag New York, Inc. and the all-rights-reserved statement",
+        "reading_scope": "Copyright notice on the imprint page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "Springer imprint page with an all-rights-reserved copyright notice; no redistribution grant in the PDF; the Crossref record names only text-mining terms."
       }
     }
   ],
