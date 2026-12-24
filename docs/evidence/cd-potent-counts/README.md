@@ -46,7 +46,9 @@ form in k, every q and every D = 2^n >= 4.
 
 ## Formal proof
 
-gororoba-math `lean/GororobaMath/CayleyDickson/PotentCounts.lean` proves the divisibility criterion
+gororoba-math `lean/GororobaMath/CayleyDickson/PotentCounts.lean` (sha256
+`5702b59daa599baf19851ea6f1e2935f24bb4965341848a1f7242e155f60e245` at commit `7102b65d4b7e5c605c0bab50d1fab8c32051fef3`) proves the
+divisibility criterion
 (`Tower.leftPow_eq_self_iff_dvd`), the size of each fiber of (Re, N) (`Tower.card_re_norm`) and the case k = 3
 (`Tower.card_nonscalar_tripotents`) at every level n >= 2 over every finite field with 2 != 0. The sum over the factors of
 t^k - t for general k has the proof above and no kernel check.

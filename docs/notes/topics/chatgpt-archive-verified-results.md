@@ -339,8 +339,9 @@ them outside the ranking above. In those 58 only the paragraphs that hold such a
 - **New consequence, proved in Lean.** If X^k = X with k >= 2 and c != 0, then N^3 = 0, and N^2 = 0 for even k. An eigenvector
   of X with eigenvalue z goes under N to the eigenvalue z + c, every eigenvalue is 0 or a (k-1)-th root of unity, and the unit
   circle with its center holds no four points in arithmetic progression; three such points are -w, 0, w. The matrix
-  diag(1, 0, -1) with its raising matrix has N^2 != 0. The proof is gororoba-math `lean/GororobaMath/Algebra/PotentGrading.lean`,
-  theorems `PotentGrading.pow_three_eq_zero`, `sq_eq_zero_of_even` and `exists_sq_ne_zero`.
+  diag(1, 0, -1) with its raising matrix has N^2 != 0. The proof is gororoba-math `lean/GororobaMath/Algebra/PotentGrading.lean`
+  (sha256 `29c59035c71b7ab49bacddbbc6b8b59a037f52867984616b9a1eecb146b84e67` at commit
+  `7102b65d4b7e5c605c0bab50d1fab8c32051fef3`), theorems `PotentGrading.pow_three_eq_zero`, `sq_eq_zero_of_even` and `exists_sq_ne_zero`.
 - **Fails [T].** The conversations derive a contracting recursion from |a| + |b| < 1 for scalars a, b in place of X and N. A nonzero X
   with X^k = X has an eigenvalue of absolute value 1, so the recursion does not contract. They also report c about 0.3. For N != 0 the
   number c is a difference of two solutions of z^k = z (`PotentGrading.exists_root_pair`), an algebraic integer, so it is
