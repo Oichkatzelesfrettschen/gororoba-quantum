@@ -31,6 +31,7 @@ On the pages read, the printed page number is the PDF page index minus 3: PDF pa
 ## The K-theory of a group (Section 11, p. 85)
 
 - [P] Statement (11.1) (p. 85): for `G` connected with `pi_1(G)` torsion-free and `rho_1, ..., rho_l` generators of `R(G)`, `K^*(G)` is, as a ring, the exterior algebra over `Z` on `beta(rho_1), ..., beta(rho_l)`, with `beta` defined in Corollary 10.2 (not read). The text introduces it as the result of its reference [13], "rephrasing theorem A in our terminology", and completes the proof of Theorem 8.1 with it.
+- [P] The page says "generators of `R(G)` as above". Page 83 (OCR layer) fixes them: `rho_1, ..., rho_l` denotes a set of generators, and `I(G)` is a free `R(G)`-module on the differences of the `rho_i` and their augmentations.
 - [P] The same page places `beta(rho_i)` in `K^1(G)`, as the image of the degree-one generators of the Koszul complex.
 - [P] Generators (p. 82, OCR layer, and p. 86): for the simply connected factor of `G`, `R` is the polynomial ring on the basic representations, and p. 86 writes `l = rank G` and `rho_1, ..., rho_l` for the basic representations of a simply connected simple group.
 - [P] Reference [13] (p. 101) reads: L. H. Hodgkin, "The K-theory of Lie groups", Topology 6 (1967), 1-36.

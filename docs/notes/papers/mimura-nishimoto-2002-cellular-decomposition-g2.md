@@ -20,7 +20,7 @@ The printed page number is the PDF page index plus 2450: PDF page 1 is printed p
 - [P] Introduction (p. 2451): `G_2` is the automorphism group of the Cayley algebra. The text calls it long known that `G_2` has the homotopy type of `S^3 cup e^5 cup e^6 cup e^8 cup e^9 cup e^11 cup e^14`, and sets out to give a cellular decomposition of `G_2` itself with these cells.
 - [P] Section 2 (p. 2453): the cells are `e^0 = {1}`, the images `e^3`, `e^5`, `e^6` of explicit maps, and the products `e^8 = e^5 e^3`, `e^9 = e^6 e^3`, `e^11 = e^6 e^5`, `e^14 = e^6 e^5 e^3`.
 - [P] Theorem 4.2 (p. 2458): the cell complex `e^0 cup e^3 cup e^5 cup e^6 cup e^8 cup e^9 cup e^11 cup e^14` so constructed gives a cellular decomposition of `G_2`.
-- [P] Proof (p. 2458): the boundary of each cell lies in cells of lower dimension; the boundary of `e^6` lies in `e^5`, that of `e^9` in `e^6 cup e^8`, that of `e^11` in `e^5 cup e^9` and that of `e^14` in `e^8 cup e^9 cup e^11`.
+- [P] Proof (p. 2458): the boundary of each cell lies in cells of lower dimension. The boundary of `e^6` is a union of three sets, which are the identity, a subset of `SU(2) = e^0 cup e^3` and a subset of `e^5`; the boundary of `e^9` lies in `e^6 cup e^8`, that of `e^11` in `e^5 cup e^9` and that of `e^14` in `e^8 cup e^9 cup e^11`.
 - [I] The paper states no incidence number and computes no homology.
 
 ## Mapping to this repository
