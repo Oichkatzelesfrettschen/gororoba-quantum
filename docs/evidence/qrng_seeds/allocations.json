@@ -2010,6 +2010,20 @@
    "value": 43195,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 519
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
+   "name": "default_rng",
+   "value": 34378,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 520
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
+   "name": "default_rng",
+   "value": 19732,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 521
   }
  ],
  "runtime": [

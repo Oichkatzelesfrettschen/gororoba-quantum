@@ -157,7 +157,8 @@ class RowIntervals(unittest.TestCase):
     def test_rows_find_every_single_cell_prefilter_pass(self):
         import blind_s19_ccd3_wide_fused_unit as fu
 
-        rng = np.random.default_rng(7)
+        # ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json, index 520.
+        rng = np.random.default_rng(34378)
         dims, nb, radius = 4, 5, 1.5
         gen = 0.12 * np.eye(dims) + 0.02 * rng.standard_normal((dims, dims))
         response = rng.standard_normal((dims, 2 * nb))
@@ -218,7 +219,8 @@ class RowIntervalsBounds(unittest.TestCase):
         # A bin with no response along the row axis (qa == 0) and a cube row with no row-axis term (gen_row == 0).
         import blind_s19_ccd3_wide_fused_unit as fu
 
-        rng = np.random.default_rng(11)
+        # ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json, index 521.
+        rng = np.random.default_rng(19732)
         gen = 0.12 * np.eye(3) + 0.02 * rng.standard_normal((3, 3))
         gen[1, 0] = 0.0
         lat = mc.cs.Lattice(gen, np.array([-9, -8, -9]), np.array([19, 17, 19]))
