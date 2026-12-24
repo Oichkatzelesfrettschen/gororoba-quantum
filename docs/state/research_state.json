@@ -19619,7 +19619,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/iqm/runs/2026-11-23T162638Z-garnet-grover-plane-mirrored-101-grover/cases.json",
@@ -19669,7 +19669,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/iqm/runs/2026-11-23T162130Z-garnet_mock-grover-plane-mirrored-101-grover/cases.json",
@@ -19769,7 +19769,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
@@ -19832,7 +19832,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quandela/cases/ascella_associator_predecessor/job-00/cases.json",
@@ -19887,7 +19887,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quandela/cases/ascella_associator_character/job-00/cases.json",
@@ -19931,7 +19931,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quandela/cases/ascella_associator_character/sim-00/cases.json",
@@ -19971,7 +19971,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/cases.json",
@@ -20015,7 +20015,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quandela/cases/ascella_two_photon_character/job-01/cases.json",
@@ -20059,7 +20059,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quandela/runs/2026-11-14T203025Z-sim_ascella-ascella_predecessor-sim-ascella-billing-rule/cases.json",
@@ -20177,7 +20177,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-qx/cases.json",
@@ -20217,7 +20217,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-ry/cases.json",
@@ -20258,7 +20258,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0710Z-provider-probe-tuna/cases.json",
@@ -20298,7 +20298,7 @@
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
-          "sha256": "ec25ef9201a8472e93aaf726789c3403f2c41f15534367af39064e6694aa316e"
+          "sha256": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34"
         },
         {
           "path": "results/quantum_inspire/runs/2026-11-24T0630Z-tuna17-replicated-q11-rep-00/cases.json",
