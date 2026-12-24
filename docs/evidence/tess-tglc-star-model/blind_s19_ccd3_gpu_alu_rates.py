@@ -90,26 +90,37 @@ def tensor(runs: int) -> list[dict]:
     dev = torch.device("cuda")
     rows = []
 
+    sms = torch.cuda.get_device_properties(0).multi_processor_count
+    smi_cmd = ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", "50"]
+
     def timed(name, unit, ops, fn):
         try:
             fn()
-        except (RuntimeError, TypeError, AttributeError) as err:
+        except (RuntimeError, TypeError, AttributeError, ImportError) as err:
             rows.append({"op": name, "unavailable": str(err).splitlines()[0][:200]})
             return
         torch.cuda.synchronize()
+        sampler = subprocess.Popen(smi_cmd, stdout=subprocess.PIPE, text=True)
         s = []
-        for _ in range(runs):
-            e0, e1 = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
-            e0.record()
-            fn()
-            e1.record()
-            torch.cuda.synchronize()
-            s.append(e0.elapsed_time(e1) * 1e-3)
+        try:
+            for _ in range(runs):
+                e0, e1 = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+                e0.record()
+                fn()
+                e1.record()
+                torch.cuda.synchronize()
+                s.append(e0.elapsed_time(e1) * 1e-3)
+        finally:
+            sampler.terminate()
+            samples, _ = sampler.communicate(timeout=10)
+        mhz = [float(v) for v in samples.split() if v.replace(".", "", 1).isdigit()]
         s.sort()
         med = statistics.median(s)
+        clock = statistics.median(mhz) if mhz else None
         rows.append(
             {"op": name, "unit": unit, "per_s_median": ops / med, "per_s_min": ops / s[-1], "per_s_max": ops / s[0]}
-            | {"seconds_median": med, "runs": runs}
+            | {"seconds_median": med, "runs": runs, "sm_clock_mhz_median": clock, "sm_clock_samples": len(mhz)}
+            | ({"per_sm_per_clock": ops / med / (sms * clock * 1e6)} if clock else {})
         )
 
     def mm(dtype, n, reps, tf32=False):
@@ -132,6 +143,33 @@ def tensor(runs: int) -> list[dict]:
         fn, ops = mm(dtype, n, reps, tf32)
         timed(name, "flop", ops, fn)
     torch.backends.cuda.matmul.allow_tf32 = False
+
+    def fp16_accumulate(n=8192, reps=20):
+        # cuBLAS gemmEx with FP16 inputs and output and CUBLAS_COMPUTE_16F (64); torch.mm accumulates FP16 in FP32.
+        import cupy as cp
+        import numpy as np
+        from cupy.cuda import cublas
+
+        h = cp.cuda.device.get_cublas_handle()
+        a = cp.random.standard_normal((n, n), dtype=cp.float32).astype(cp.float16)
+        b = cp.random.standard_normal((n, n), dtype=cp.float32).astype(cp.float16)
+        c = cp.empty((n, n), dtype=cp.float16)
+        alpha, beta = np.array(1.0, np.float16), np.array(0.0, np.float16)
+
+        def fn():
+            for _ in range(reps):
+                cublas.gemmEx(
+                    h, 0, 0, n, n, n, alpha.ctypes.data, a.data.ptr, 2, n, b.data.ptr, 2, n, beta.ctypes.data,
+                    c.data.ptr, 2, n, 64, -1,
+                )  # fmt: skip
+
+        return fn, 2.0 * n**3 * reps
+
+    try:
+        fn16, ops16 = fp16_accumulate()
+        timed("tensor_fp16_acc16", "flop", ops16, fn16)
+    except ImportError as err:
+        rows.append({"op": "tensor_fp16_acc16", "unavailable": str(err)[:200]})
 
     n = 8192
     ai = torch.randint(-64, 64, (n, n), device=dev, dtype=torch.int8)
