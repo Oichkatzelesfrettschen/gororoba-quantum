@@ -4795,6 +4795,20 @@
       "run": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override",
       "family": "belenos_input_override",
       "question": "Does naming the input mode in each setting of a qpu:belenos job still route the photon correctly on mesh 29dc6ef8?"
+    },
+    {
+      "id": "qd-belenos-gauge-quench",
+      "provider": "quandela",
+      "run": "results/quandela/runs/2026-12-14T030917Z-qpu_belenos-gauge_quench-job-00",
+      "family": "gauge_quench",
+      "question": "Does the Wilson loop of a four-link Z2 ring, encoded in five modes of qpu:belenos, rise by at least 0.30 between t = 0 and t = 1 while five routing controls stay above 80 %?"
+    },
+    {
+      "id": "qd-belenos-gauge-direct",
+      "provider": "quandela",
+      "run": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01",
+      "family": "gauge_direct",
+      "question": "Does the energy of the same ring, read in its own eigenbasis, stay constant and agree with the sum of three other settings within 0.15, in two port orders?"
     }
   ],
   "claims": [
@@ -20352,6 +20366,237 @@
       ],
       "assumptions": [],
       "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qd-belenos-named-input-mode-routes",
+      "statement": "On qpu:belenos job 3733c348 (2026-12-22, HOM 88.6 %, 43 s) names in every setting the input mode 20 that its circuit already uses, on the circuit of belenos_mesh job-16 with seeds 46667 and 20 in turn. All six settings of 10,000 samples, the opening one reported without deciding, pass the preregistered limit of 0.20 on tvd_cone_from_ideal: 0.076, 0.072, 0.064, 0.080, 0.082 and 0.069. The preregistered reading is \"override works\", which refutes the prediction that naming the input breaks the routing, so the control job was not sent.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. No control job ran beside it, so an intermittent fault that spared this job is not excluded, and nothing here bounds its chance; the job also carried a cap of 90 s, which no earlier job used. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
+      "evidence": [
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/cases.json",
+          "sha256": "92a1adce777bda133ba8c43fc174bd3eadedc0feba3ef074f9d6d86678db2bb4"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/submission.json",
+          "sha256": "e016134677b1638a3bdb8ebc8f8b5df4b6a381fdc7f450bfe8782fa9d270b122"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/results.json",
+          "sha256": "386793f56af9435c52c04eedfae68d69b9603167a4e848fc2524ed35120707b5"
+        },
+        {
+          "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/raw/result.json",
+          "sha256": "e63d3f653ebb0c50f01dc61b63fd7ff5d107ef81a2ebc20ada8e36b58907e273"
+        }
+      ],
+      "documents": [
+        "docs/design/belenos-input-override-case.md",
+        "docs/evidence/quandela/opening-states/README.md",
+        "scripts/belenos_input_override.py"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-belenos-input-override"
+      ],
+      "assumptions": [
+        "The reading rule and its limits 0.20 and 0.50 were fixed in the case before the job was sent."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qd-belenos-job16-replay-routes-after-a-load",
+      "statement": "The byte replay of belenos_mesh job-16 on qpu:belenos (job a3eb02eb, 2026-11-28, ten settings of 10,000 samples, seeds 20 and 46667 in turn, no named input mode) returns the retained meshes 29dc6ef8 and 14a96ca6. Its four later settings on mesh 29dc6ef8 route the photon into the block cone with probability 0.993 to 0.995 at 0.106 to 0.131 from the ideal, inside the envelope of job-16; the opening setting reads 0.712 and 0.618. No setting holds a packet of 32 or more clicks on modes 0, 1 and 5, against 23 of 24 in job-16. The preregistered reading is \"neither\": the chip did not lose the routing of this mesh, and the packets that defined the case are gone.",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "boundary": "One job of one circuit on one day after the outage of 2026-11-27. The rule decides between two explanations and selects neither. That the packets vanished through a change of the chip or the service is an inference from two jobs 41 days apart, outside the rule. The opening setting decides nothing under the rule, since the first entry of a job is confounded. The live couplers were unread at the plan; the served circuits match the retained architecture.",
+      "evidence": [
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/cases.json",
+          "sha256": "e280f39f59c45579caa174d76667a39b888a0c8554a17222392062a3b331e725"
+        },
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/submission.json",
+          "sha256": "9fb77921f7b8ced3828707af7e7d0d7c028f22bcfd9fccf0a745b56ba4a44c19"
+        },
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/results.json",
+          "sha256": "5ea4dff9f5b7ca42ea7069d9e3f61a91bbb01ccf5ffdfeb0deccf29f0a41faa5"
+        },
+        {
+          "path": "results/quandela/cases/belenos_job16_replay/job-00/raw/result.json",
+          "sha256": "f7f01e4f4cbc782831662d321ce2706114391fe37c647f3fc50c4169e10837ba"
+        }
+      ],
+      "documents": [
+        "docs/design/belenos-job16-replay-case.md",
+        "scripts/belenos_job16_replay.py"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "qd-belenos-job16-replay"
+      ],
+      "assumptions": [
+        "The envelope is one-sided, as the case defines it: in_block_cone at or above the least value, and tvd_cone_from_ideal at or below the largest value, of the 13 retained settings of job-16 on mesh 29dc6ef8."
+      ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "qd-belenos-offcone-mechanisms-withheld",
+      "statement": "Three qpu:belenos jobs of 2026-11-28 (7b918f1c, 74edcf2e with mitigations off, 21baf895; 715,000 samples each) switch the named input mode between 20 and 22. Their settings from mode 20 on mesh 29dc6ef8 lose the routing that job-16 showed: the median probability inside the block cone is 0.159, 0.170 and 0.158, against 0.992 in job-16. The routing gate of the analyzer therefore withholds every verdict on the origin of the off-cone clicks. Mode 22 is served on another mesh, 500c4fab, so input and mesh are confounded in the contrast of the two sources.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "The routing gate was written after the data were known. No mechanism of the off-cone clicks is confirmed or refuted. The binary presence count depends on a cone threshold that a change of 16 % in the level of mode 6 removes. Whether the switching between modes or a change of the chip or its service caused the loss of routing is open; naming one mode without switching works (claim qd-belenos-named-input-mode-routes).",
+      "evidence": [
+        {
+          "path": "docs/evidence/quandela/belenos_offcone_mechanisms_analysis.json",
+          "sha256": "850743876015d52b569d61cb71ec37ed162e204b4b9bcf6871e00d2185a4efc8"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-00/cases.json",
+          "sha256": "3cfea723a031a0ec359c0dbcd38d0c97e873d0c7e25b4b63f806eeaa8e9d86d7"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-00/submission.json",
+          "sha256": "95401a0cbc3ca0d2936f0d5251c887983981063ccb744e796e51a2e9a51e0d44"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-00/results.json",
+          "sha256": "b32c6d257dbb23556515f7f7b8dd5d58301d01f97bb1862df08b08443388e522"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-01/cases.json",
+          "sha256": "b3aaa1bd08aae40346ea989d12d3ff474e29d2b94fe39a60b1e6256552be4383"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-01/submission.json",
+          "sha256": "ec0be2d80da3769d3b7faa370846464ce08bf35582507948d08735816cb63f3a"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-01/results.json",
+          "sha256": "21ff1720a48162f723687254f193495128b05907cc0c002329f30c92ada94fbb"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-02/cases.json",
+          "sha256": "d0ec6c4906d1b0b7aceac735e61fa107026b3670563be20f4cb9663f7a937117"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-02/submission.json",
+          "sha256": "2f996908b19e1602ee323a2411ea043af70a2e59cf3dd74f47292504e83ed27f"
+        },
+        {
+          "path": "results/quandela/cases/belenos_offcone_mechanisms/job-02/results.json",
+          "sha256": "42452cf9d98c6a305ef0a879f6a11613e31a26864884f1a062878d1ce1ca9ad0"
+        }
+      ],
+      "documents": [
+        "docs/design/belenos-offcone-mechanisms-case.md",
+        "scripts/belenos_offcone_mechanisms_analyze.py"
+      ],
+      "gates": {
+        "core-belenos-offcone-mechanisms-analysis-replay": "replay"
+      },
+      "acquisitions": [
+        "qd-belenos-offcone-mechanisms-default",
+        "qd-belenos-offcone-mechanisms-mitigations-off",
+        "qd-belenos-offcone-mechanisms-default-repeat"
+      ],
+      "assumptions": [],
+      "depends_on": [
+        "qd-belenos-named-input-mode-routes",
+        "qd-belenos-job16-replay-routes-after-a-load"
+      ],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ascella-cz-tomography-pair-score-and-spread",
+      "statement": "Two process tomographies of the postselected CZ gate on qpu:ascella, 144 settings each, on 2026-10-31 and 2026-11-09, share no seed and no mesh. Their process fidelities agree: 0.849 (0.828 to 0.869) and 0.832 (0.824 to 0.839). The outcomes of single settings do not: homogeneity gives chi-square 2,599 on 426 degrees of freedom, and 1,903 on 424 once one common change of the control and the target rail is allowed.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "Written after both runs were read. The runs differ by nine days, by 0.86 points of HOM and by their samples (4,000 a setting against about 27,600), so the pair does not separate the serving mesh from drift. The mesh is the leading explanation of the spread, on the persistence shown by ascella-signed-coherence-long-horizon-persistence, and is not proved here.",
+      "evidence": [
+        {
+          "path": "docs/evidence/quandela/ascella-cz-designs/result.json",
+          "sha256": "bd5f75c1a9b08624c9c045db6d2774cf5d54bb2c958cb98dbc55eb2dace49e8f"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/cases.json",
+          "sha256": "2f5e9d9743da782043cb646c436d18a21ad37eef3a51b64984f661aef03455dd"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/submission.json",
+          "sha256": "fbcc6816203f6c28ef781e3cecac5cc37ae4a87d2ea4326bf3e7d97d6346fc10"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00/results.json",
+          "sha256": "e60f6b82048f4d65c88ad87c786404195fe916f5e3c7aa59d71f070dcc63fed2"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/cases.json",
+          "sha256": "e7c5b2969f5989157a0ba9d1da66fbb60a5468545d02ba004ceb411dafa1a6bc"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/submission.json",
+          "sha256": "e63aca08232734ca272b2d22c11216c86d5f4f602f68a53eb677b70142db4fe4"
+        },
+        {
+          "path": "results/quandela/runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01/results.json",
+          "sha256": "25fe70c1f70fbf45c96079fdeed119cb610f2d1859c954ea3e03b4be32c1dde3"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/cases.json",
+          "sha256": "5f1012629d4accf92d3ee895a523f0c7dedad4203b554256cf1c6da7e46b34a8"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/submission.json",
+          "sha256": "b56a6b11df82b516a774eb24e7493ab5e42a2e64eb63685e4982d2368faca6b5"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00/results.json",
+          "sha256": "bd6aac912ca15b437c06962723373bd0708b8b323dd42ec9504f9b5d40d0f7fe"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01/cases.json",
+          "sha256": "2b342ec20d6677a4baf315fca0ec5b956479becffaea901a7ae01caffd905d36"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01/submission.json",
+          "sha256": "2c79759a44101e6e897bb124c34ea73bb98661fc7db8ebea2f6d3758e17be9f2"
+        },
+        {
+          "path": "results/quandela/runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01/results.json",
+          "sha256": "3f0caad6bc2eb4e969e9988cc1705980683eb7ae19a4c68f657a783972ded4e0"
+        }
+      ],
+      "documents": [
+        "docs/evidence/quandela/ascella-cz-designs/README.md",
+        "docs/evidence/quandela/ascella-cz-designs/design_study.py"
+      ],
+      "gates": {
+        "core-ascella-cz-design-study": "replay"
+      },
+      "acquisitions": [
+        "qd-qpu-ascella-cz-tomography-job-00",
+        "qd-qpu-ascella-cz-tomography-job-01",
+        "qd-qpu-ascella-cz-tomography-reference-job-00",
+        "qd-qpu-ascella-cz-tomography-reference-job-01"
+      ],
+      "assumptions": [],
+      "depends_on": [
+        "ascella-signed-coherence-long-horizon-persistence"
+      ],
       "supersedes": [],
       "superseded_by": null
     },
