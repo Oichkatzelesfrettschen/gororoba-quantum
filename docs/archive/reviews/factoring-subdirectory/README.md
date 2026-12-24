@@ -5,22 +5,29 @@ merge of origin/main, so its own diff is read as `git diff $(git merge-base orig
 
 ## Tier
 
-T3, printed by the workspace tier script. Its reasons on this diff:
+T3, printed by the workspace tier script with the three sibling checkouts given to `--pins`. Its T3 reasons:
 
-- `ci/gates.json` and `ci/reproduction_seeds.json`: a path of proofs, gates, credentials, hosts, providers or agent
-  config.
+- 366 changed lines, where T3 starts at 301.
+- `ci/gates.json`, `ci/reproduction_seeds.json` and `gororoba_quantum/live_run.py`: a path of proofs, gates,
+  credentials, hosts, providers or agent config.
 - `gororoba_quantum/factoring/__init__.py`, `factoring/hybrid_shor.py` and the pre-move `hybrid_shor.py`: the diff
-  changes lines carrying the word "secret", which the seed-source and credential-free wording uses.
-- `docs/design/factoring/hybrid-shor.md`, `notes.md`, `factoring/core.py`, `affine_residual_challenger.py` and
-  `correction_circuits.py`: their bytes before the change are pinned by sha256 somewhere in the tree.
+  changes lines the script reads as touching a secret, which is the credential-free and seed-source wording of the CLI.
 
-The pin condition is resolved, not waived. Each pre-change digest was computed from the merge base and searched across
-the repository. Every hit sits in a commit-bound or time-bound record: the closure-window receipts under
-`docs/evidence/a5-exceptional-fibers/scratch-runs/` carry `source_commit` with `before_sha256` and `after_sha256` of a
-past stage, and the plan-reconciliation inventories carry `observed_at` and `canonical_revision`. No gate names either
-directory, so no live pin reads those bytes, and both records stay accurate as history with their bytes untouched.
+The earlier run without `--pins` also raised a pinned-bytes condition on five files. That condition is resolved by
+evidence, over all 32 pre-change paths of the diff rather than the five: each path's pre-change sha256 was computed
+from the merge base and searched across the repository, uncut. Every hit falls in one of three classes, and no gate's
+`replays` list names any of them:
+
+- commit-bound and time-bound evidence records: the closure-window receipts under
+  `docs/evidence/a5-exceptional-fibers/scratch-runs/` carry `source_commit` with `before_sha256` and `after_sha256` of
+  a past stage, and the plan-reconciliation inventories carry `observed_at` and `canonical_revision`;
+- run records: the Kaggle submission records under `results/kaggle/` and the retention captures;
+- retained source snapshots named by their own digest: `docs/state/plans/hybrid-shor-architecture.json` cites
+  `docs/evidence/plan-reconciliation/sources/f29deeb....txt`, a copy of the design note as it stood when the plan was
+  filed, beside the live note whose path this change updates.
+
 `docs/VALIDATION.json` is the same case: it records digests at base commit c4e2074f, where the three modules stood at
-their pre-move paths, so its keys keep the old spelling.
+their pre-move paths, so its keys keep the old spelling and its bytes are untouched.
 
 ## Readers
 
@@ -78,20 +85,32 @@ that import name: a flat module by its stem, a package module by `factoring.<ste
 canonical module naming the head's 7,010 edge and root lines are identical to the merge base's, root_union included
 (279 functions, 512 edges).
 
-Advisor items, on 5f9afcf5d:
+Advisor items, first call on 5f9afcf5d:
 
 | Id | Item | Disposition |
 |---|---|---|
-| V1 | The A2 fix is unverified: exit 0 and a discarded stdout test nothing | Confirmed, and it was wrong. The stdout diff is the check now |
-| V2 | The failure class behind A2 may have other instances | Swept `ci/`, `scripts/`, `gororoba_quantum/`, `tests/` and `.github/` for non-recursive enumerations of `gororoba_quantum/*.py`; the call graph is the only one |
-| V3 | Old names outside the earlier sweeps | Whole-tree `git grep` found two live hits. `docs/state/hypercomplex-libraries/libraries.json` was stale and its `--check` failed, which gate core-630 runs; regenerated from `scripts/hypercomplex_libraries.py`, the diff is one added import root `"factoring": []`, and the check validates 362 distributions. The remaining strings sit under `historical_imported_by`, a record of past importers |
-| V4 | The banner is an HTML comment that renders nowhere, "N = 15" understates the package, and the hardware clause rests on nothing read | Confirmed on all three. Both notes now carry visible `**Scope.**` prose below the heading; `hybrid-shor.md` names N = 15 as the executable frontier, the N = 21 cases as planned, synthesized and simulated, and the one submitted QPU job with its record path; the README bullet carries its own scope clause |
-| V5 | Run the gates through `ci/run_gates.py`, core-071 included | Done: 6 passed, 1 failed of 7 |
-| V6 | Read the repository guide and the rest of the review guide | Done. The guide's "form no installable package" names installability, which holds: nothing installs, `gororoba_quantum/` is still not a package, and `gororoba_quantum/tess/` is the existing subpackage precedent in the same tree. The three modules still run from `gororoba_quantum/`, now as `-m` modules |
+| V1 | The A2 fix is unverified: exit 0 and a discarded stdout test nothing | Confirmed, and the fix was wrong. A stdout diff against the merge base showed 42 edges and 24 functions missing. The second repair keys a module by the name an importer writes, and the stdout is now identical to the merge base |
+| V2 | The failure class behind A2 may have other instances | One further instance, found by the rerun sweep: the library inventory, below. The sweep over `.stem`, `glob("*.py")` and `ls-files` across `ci/`, `scripts/`, `gororoba_quantum/`, `tests/` and `.github/` shows no other non-recursive enumeration of the module directory |
+| V3 | Old names outside the earlier sweeps | `docs/state/hypercomplex-libraries/libraries.json` was stale and its own `--check` failed, which gate core-630 runs. Regenerated from `scripts/hypercomplex_libraries.py`; the diff is one added import root `"factoring": []`. The remaining strings sit under `historical_imported_by` |
+| V4 | The banner is an HTML comment that renders nowhere, "N = 15" understates the package, and the hardware clause rests on nothing read | Confirmed on all three. Both notes carry visible `**Scope.**` prose, `hybrid-shor.md` names the one submitted QPU job with its record path, and the README bullet and the package docstring name N = 15 as the executable frontier beside the simulated N = 21 |
+| V5 | Run the gates through `ci/run_gates.py`, core-071 included | Done, and then redone from the diff: see the validation table |
+| V6 | Read the repository guide and the rest of the review guide | Done. The guide's "form no installable package" names installability, which holds: nothing installs, `gororoba_quantum/` is still not a package, and `gororoba_quantum/tess/` is the existing subpackage precedent. The guide's "run as scripts from gororoba_quantum/" no longer describes these three, which now run as `-m` modules from that directory; the owner decides whether the guide sentence follows |
 | V7 | The record belongs under `docs/archive/reviews/<slug>/` without a pull-request number, and must not carry usage figures | This file |
 | V8 | The second reader is weak | Recorded as weak above |
 | V9 | The pull-request body is stale | Rewritten on the final head |
-| V10 | The further-reader offer, the usage read, and the ended monitor | The offer goes to the owner through the question tool; the hosted round waits on a live usage read |
+| V10 | The further-reader offer, the usage read, and the ended monitor | The owner chose the NVIDIA reader through the question tool; the monitor is re-armed; the hosted round waits on a live usage read |
+
+Advisor items, second call on a3c18565b:
+
+| Id | Item | Disposition |
+|---|---|---|
+| W1 | `"factoring": []` in the library inventory looks like a misclassification rather than a regained root | Refuted by the file itself: `tess` is an empty-valued import root in the inventory at the merge base, and `factoring` joins it under the same generator rule. `tests/scripts/test_hypercomplex_libraries.py` and `tests/gororoba_quantum/test_hypercomplex_library_maps.py` pass, 68 passed and 15 skipped for absent optional distributions |
+| W2 | The V2 sweep showed nothing, cut at 20 lines of `iterdir` noise | Rerun uncut without `iterdir`, over `.stem`, the non-recursive glob and `ls-files`. Every hit reads a result-file name or a git listing for another purpose; no second enumeration of the module directory exists |
+| W3 | The gates were hand-picked | Derived from the diff: every gate whose `cmd` or `replays` names a changed file, which expands to 69 registered cases |
+| W4 | Core-071 is not run: a pin mismatch at 0.0 s is an unmet prerequisite | Confirmed. `ci/fetch_gororoba_math.sh` checked the pinned commit ac1345cd into a scratch destination, leaving the shared checkout untouched, and core-071 then passes |
+| W5 | The pin claim covers 5 of about 20 files from a listing cut at 12 lines | Redone over all 32 pre-change paths, uncut: see the tier section |
+| W6 | Tests: nothing ran after 5f9afcf5d, and the selection misses importers | `pytest --collect-only` ids are identical at the merge base and the head, 11,740 lines each, so no test left collection. `sh ci/pr_checks.sh tests` passes on the affected files |
+| W7 | The scope text disagrees with itself on N | Confirmed and fixed: the README bullet and the package docstring now name the simulated N = 21 beside the executable N = 15 |
 
 ## Validation on the final head
 
@@ -99,17 +118,24 @@ Build host, interpreter `ci-py3.14.7`.
 
 | Check | Result |
 |---|---|
+| `ci/run_gates.py` on every gate the diff touches (24 names, 69 registered cases) | 69 passed, 0 skipped, 0 failed |
 | `sh ci/pr_checks.sh types` | no issues in 1,694 source files |
-| `ci/pinned_tool.py ruff check`, gororoba_quantum scripts ci tests | all checks passed |
-| `ci/pinned_tool.py ruff format --check`, the changed files | already formatted |
+| `sh ci/pr_checks.sh tests` on the affected test files | 149 passed, 15 skipped |
+| `pytest --collect-only` ids against the merge base | identical, 11,740 lines each |
+| `ci/pinned_tool.py ruff check` and `ruff format --check` | pass |
 | `scripts/check_markdown_links.py` | every relative link and anchor resolves in 2,382 files |
-| `ci/run_gates.py --gates core-003,core-065,core-070,core-071,core-072,core-119,core-630` | 6 passed, 1 failed |
-| call-graph stdout against the merge base | identical under canonical module naming, 7,010 lines |
-| `pytest -k 'factoring or shor or order_finding or runtime_contract or census or conjugation or affine'` | 137 passed, 2 skipped, 1 failed |
+| Call-graph stdout against the merge base | identical under canonical module naming, 7,010 edge and root lines, root_union 279 functions and 512 edges |
+| `compile_evidence.py --seeds 20261010 --candidate one_clean_cycle` at the merge base and the head | the compiled result matches exactly: cz=19738, depth=54427 |
 
-Two failures, both pre-existing, each shown so by running the same command at the merge base:
+The compile-evidence comparison corrects an earlier claim of this branch. The record's `inputs` map changes more than
+its keys: `factoring/core.py` keeps digest 59d8bb78, since the move left its bytes alone, while
+`factoring/hybrid_shor.py`, `factoring/order_finding.py`, `compile_evidence.py` and `scripts/python_call_graph.py`
+carry new digests, because their import lines and the seed-record string changed. The physical result the record
+reports is unchanged.
 
-- Gate core-071 fails because the workspace gororoba-math checkout stands at 617d681d while `ci/gororoba_math.pin`
-  names ac1345cd. The merge base fails identically with the same message.
-- `tests/gororoba_quantum/test_contract_suites.py::test_contract_unit[runtime_contracts:schema_discrimination]` fails a
-  duration budget at 25.45 s against 10 s. The same selection at the merge base fails at 15.92 s on this loaded host.
+The duration-budget failure of `test_contract_unit[runtime_contracts:schema_discrimination]` appears only in a bare
+local `pytest` run on this loaded host, at 25.45 s here and 15.92 s at the merge base. It passes under
+`sh ci/pr_checks.sh tests`, the hosted environment.
+
+The gororoba-math pin fetch wrote only to a scratch destination; the shared workspace checkout, which stands at
+617d681d, was not moved.

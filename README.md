@@ -54,8 +54,8 @@ gaps and unresolved dependencies separately from the registry.
   expanding their predicates; gororoba-math `rocq/quantum/TargetFlipN21.v` certifies the three
   scheduled N=21 multiplier witnesses.
 - `gororoba_quantum/factoring/` (`core.py`, `order_finding.py`, `hybrid_shor.py`) --
-  a bounded order-finding demonstration at N = 15, with no key material, protocol
-  or attack:
+  a bounded order-finding demonstration, executable at N = 15 and simulated at
+  N = 21, with no key material, protocol or attack:
   classical admission and decoding around faithful `|1>` semiclassical order
   finding, plus a credential-free plan, simulation, and decode CLI.
 - `gororoba_quantum/claim_boundaries.py` and `CLAIM_BOUNDARIES.md` -- executable

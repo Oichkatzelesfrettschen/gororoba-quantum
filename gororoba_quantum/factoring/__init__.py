@@ -1,12 +1,13 @@
 """Bounded hybrid Shor host and order-finding surface.
 
-Scope: a demonstration at N = 15, a = 2, and a negative result.
+Scope: a bounded demonstration and a negative result. The executable frontier is
+N = 15 with a = 2; the N = 21 cases are planned, synthesized and simulated.
 docs/design/factoring/notes.md derives why no product of Cayley-Dickson basis
 left multiplications is a modular multiplier at any dimension, against the
 RSA-2048 resource estimate of arXiv:2505.15917, the cost of one construction
 rather than a proven lower bound. No module here holds key
 material, a protocol or an attack: the host stages are exact arithmetic over a
-modulus below 2^64, and the circuits are order finding on a textbook case.
+modulus below 2^64, and the circuits are order finding on N = 15 and N = 21.
 
 core carries the exact host stages, order_finding the semiclassical circuit
 surface, and hybrid_shor the credential-free CLI. The names re-exported below
