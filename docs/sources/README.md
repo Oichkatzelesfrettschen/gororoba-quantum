@@ -376,6 +376,7 @@ snapshot; the Howard note adds the 51st source and records its separate audit.
 | [bruns-herzog-1998-cohen-macaulay-rings](../notes/papers/bruns-herzog-1998-cohen-macaulay-rings.md) | Bruns and Herzog, Cohen-Macaulay Rings, revised edition (Cambridge Studies in Advanced Mathematics 39, 1998) | none | none | none |
 | [fulton-harris-2004-representation-theory](../notes/papers/fulton-harris-2004-representation-theory.md) | Fulton and Harris, Representation Theory: A First Course (Graduate Texts in Mathematics 129, Springer, 2004) | none | none | none |
 | [kato-1995-perturbation-theory-linear-operators](../notes/papers/kato-1995-perturbation-theory-linear-operators.md) | Kato, Perturbation Theory for Linear Operators, reprint of the 1980 edition (Classics in Mathematics, Springer, 1995) | none | none | none |
+| [hodgkin-1975-equivariant-kunneth-theorem](../notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md) | Hodgkin, The Equivariant Künneth Theorem in K-Theory (in Topics in K-Theory, Lecture Notes in Mathematics 496, Springer, 1975) | none | medium | none |
 
 The [parallel-experiment synthesis](../notes/quantum_experiment_parallelism.md)
 connects these sources to fixed and varied companions, patch/time blocking,
