@@ -198,8 +198,7 @@ ON_DEMAND: Mapping[str, str] = {
         "the default sequence (core-094), repetition delay (core-523), serialized-noise equivalence (core-548),"
         " heralded reuse in four cases (core-570), initialization herald (core-445), approved-prediction reuse"
         " (core-549), window bracket (core-446), state-prep control (core-524), the prep-excitation check and the"
-        " measurement-sequence"
-        " family, which no gate runs"
+        " measurement-sequence family (core-781)"
     ),
     "replica_covariance_contracts": "the whole verification, 3.5 s of CPU on the build host (core-486)",
     "real_frontier_contracts": "the whole audit, whose last stage doubles a dimension-256 pencil (core-190)",
