@@ -15,3 +15,30 @@ not finish.
 | The float search for dimension 20 has no retained artifact | Mistral | holds as the README says; the sentence stays marked exploratory and outside the record | none |
 | Conjecture: the nullity of c + y is half the multiplicity of N(y) at every complex y | both | open; GLM's 350 samples at n = 4 and 5 agree. The eigenvalues r i and -r i of L_y have equal multiplicity since J anticommutes with L_y, so it holds where L_y is diagonalizable at them | none |
 | Alternator dimension 20 in A_5 | both | open; neither reader has an argument or an element | none |
+
+## Counts of k-potents and the kernel sheaf at level four
+
+The same two readers read commit 64bc30ac.
+
+| Finding | Reader | Verdict | Action |
+|---|---|---|---|
+| Statement 7: a common factor over Q(i) can lose degree modulo a prime | GLM | survives as a gap in the wording; the exact gcd over Q(i) is 1 (GLM) | the argument takes homogeneous forms, whose degree the reduction keeps |
+| "B + B e_8 is alternative" cites no theorem | Mistral | survives | Artin and Schafer are named |
+| Conjecture: nullity 4 at every null operand at n = 4 | GLM | refuted: 8 at i + e_1 | statement 7 says so |
+| Conjecture: nullities above 4 occur at n = 4 | Mistral | holds: 6 and 8 at exact points | as above |
+| Conjecture: the four generators are dependent exactly where the nullity exceeds 4 | GLM | open; twelve exact points agree | none |
+| The count at q = 9 and where p divides k - 1 | both | holds in their enumerations | none |
+
+## G_2 derivations, t_8 and the archive section
+
+The same two readers read commit e237134dc.
+
+| Finding | Reader | Verdict | Action |
+|---|---|---|---|
+| The verifier ignores the ranks and Jordan types, and two table rows are untested | GLM, Mistral | survives | types come from the ranks of all powers; the self-test covers the four types |
+| The coefficient -6 is tested at one other value | Mistral | survives | the sum carries the coefficient as a symbol |
+| "c near 0.3" is not refuted by integrality | Mistral | survives | the text refutes 3/10 alone |
+| "A zero divisor is purely imaginary" has no proof in the section | Mistral | survives | one line of proof |
+| The cited Lean module is absent from gororoba-math main | Mistral | survives | that pull request merges first, and the citation then gains digest and commit |
+| The index is read on one derivation | GLM, Mistral | holds; one suffices for a simple algebra, and GLM checked 21 | the text says so |
+| Conjecture: every coupling of arXiv 2612.29286 reduces to t_8 on one matrix | GLM | refuted: the file has 1623 couplings, most of them with four-forms | none |
