@@ -37,8 +37,9 @@ vector one plus and minus 288 x_1 x_2 x_3 x_4. The identity
 a (x y) = (a x + x a) y - x (a y) of octonion multiplications, checked on the basis, supplies the triality triple (L_a, L_a + R_a, -L_a).
 
 The quartic trace relations of so(8) are standard (Green and Schwarz 1984); the reading as a condition on the coefficient is an
-elementary consequence, and no novelty is claimed for it. The eight-derivative actions of 2026 (arXiv 2612.29286 and 2612.34124) contain
-t_8 t_8 R^4; this record takes no number from them and tests none.
+elementary consequence, and no novelty is claimed for it. Bobev and Gautason (arXiv
+2612.29286, README of their data repository at commit de978e9b) define t_8 by its polarized form, which on one matrix M is
+24 tr M^4 - 6 (tr M^2)^2, the coefficient fixed here. Their 1623 rational couplings are not tested by this record.
 
 ## Reproduce
 
