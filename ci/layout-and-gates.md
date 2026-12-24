@@ -50,11 +50,14 @@ per native library, `GOROROBA_PINS_REQUIRED=1`):
   `arm-macos-shard` runs them on `macos-26` as the two shards of `tests`
   (`TEST_SHARD`, the contract suites in the core shard), each after a bytecode
   precompile, with a 10-minute pytest step and a 6-minute contract-suites step;
-  the `arm (macos-26)` check passes when both macOS shards pass.
+  the `arm (macos-26)` check passes when both macOS shards pass. The two macOS
+  jobs run only while the repository variable `MACOS_RUNNERS_ENABLED` reads
+  `true`. It is unset since 2026-12-24, when GitHub had no macOS runner to
+  give, so both are skipped.
 
 A sixth job, `spelling`, runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose
 or source fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
-The branch protection of main does not require it, so read it with the six required checks before a merge.
+The branch protection of main does not require it, so read it with the five required checks before a merge.
 
 Pull-request CI answers one question: does the change break the repository's
 own Python. Each test it runs builds its input or reads a small fixture and
@@ -81,8 +84,7 @@ The job timeouts are 8 minutes for `lint`, 10 for `types` (its mypy step 4), 12 
 .github/actions/pins-venv, under a cache key that hashes the venv's inputs, and
 build it with ci/install_pins.sh on a miss; a push to main saves it where later
 pull requests restore it. Branch protection on main requires `lint`, `types`, `tests`, `contracts` and
-both `arm` legs (`arm (ubuntu-26.04-arm)`, `arm (macos-26)`) green on the
-head, for administrators too, without requiring the branch to
+`arm (ubuntu-26.04-arm)` green on the head, for administrators too, without requiring the branch to
 be current with main. A pull request that `GITHUB_TOKEN` opened starts no
 `pull_request` workflow, so its author dispatches pr.yml on the branch
 (scripts/qd_schedule_tick.sh does so when a schedule finishes); a branch whose

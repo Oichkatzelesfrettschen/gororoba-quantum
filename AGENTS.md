@@ -33,8 +33,8 @@ the two differ.
   bounded fixtures; historical replays, digest and source checks live in
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
-- The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
-  `arm` legs green on the head admit a merge. A draft runs only `lint`, `types`, `contracts` and `spelling`, and `gh pr ready`
+- The five `pr.yml` checks `lint`, `types`, `tests`, `contracts` and
+  `arm (ubuntu-26.04-arm)` green on the head admit a merge. A draft runs only `lint`, `types`, `contracts` and `spelling`, and `gh pr ready`
   starts the full set, so keep a pull request a draft while it takes commits. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
