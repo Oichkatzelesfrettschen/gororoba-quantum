@@ -8,7 +8,8 @@ committed before its test (762b44aef, 20be020fc), K9, the mechanism of statement
 (eceebdf28), and K10 to K13, which replay that mechanism at every level checked and test squarefreeness for generic w,
 committed before their run (3b2e5fa76), and K14, which reads that mechanism in an A_7 box with nullity 4 mod 8,
 committed before its run (a4d7dbc3b), and K15, which shifts the e_h coefficient of w, committed before its run
-(fd293a983). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
+(fd293a983), and K16 to K19, which test the nullity value of statement 12 and the repeated root of statement 13,
+committed before their runs (a1f9407a1, 9b85b7af4). Every decision is exact: integer and rational ranks, kernels and characteristic polynomials in
 python-flint, and counts of distinct rows of 0-1 sign tables. No random draw enters.
 
 ## Why the record exists
@@ -124,8 +125,14 @@ coordinates vanish.
    r = s(x^2) with s in Q[t]. **Hence for every n >= 2, every zero divisor y of A_n and every pure w, the
    compression of L_w to ker L_y has characteristic polynomial s(x^2)^2.** At y = 0, where ker L_y = A_n, the law
    is Proposition 3.20 of the eigentheory paper (arXiv 0905.2987) for nonzero pure w: L_w^T L_w = -L_w^2 has every
-   eigenspace of dimension divisible by 4; w = 0 gives x^(2^n). Theorems (i) to (iv) are published and kernel-checked; the
-   step from them to the law is a written argument.
+   eigenspace of dimension divisible by 4; w = 0 gives x^(2^n). Theorems (i) to (iv) are published and kernel-checked.
+   Lean also checks the law over the reals, for every n >= 2, every y and every pure w:
+   `CayleyDickson.Tower.exists_charpoly_compression` in gororoba-math
+   `lean/GororobaMath/CayleyDickson/KernelCompression.lean` at commit ed5d9aef95330e1367f3a6f486081c68c92b51fa, sha256
+   71b4bcddda9c4f45f16c224287a1e6110bff65637f5c842001a92e5526782256. The theorem gives s(x^2)^2 with s monic, every root of s real
+   and at most -w_h^2, and the coefficients of s in every subfield that holds those of the characteristic polynomial,
+   so in Q for rational y and w. The formula -(alpha_j^2 + w_h^2) for the roots, and the anticommutation of J_K with
+   C_(w') as a statement of its own, rest on the written argument.
    The record replays the theorems under its own implementation. K10: at n = 2 to 11 the table of `cd_sign` equals the
    table built from the doubling rule alone, S_n = [[S, S^T], [S G, -S^T G]] with G = diag(1, -1, ..., -1), and on it
    every L_(e_u), u != 0, is skew, conjugation reverses every product of units, and J anticommutes with every L_(e_u),
@@ -144,7 +151,7 @@ coordinates vanish.
    at the first point of each nonzero nullity, +e1 +e2 +e25 +e81 (8), +e1 +e2 +e9 +e66 (16), +e1 +e2 +e17 +e66 (24),
    +e1 +e2 +e11 +e68 (32) and +e1 +e2 +e19 +e68 (48), every check of statement 9 holds and the characteristic
    polynomial is s(x^2)^2 for w1 and w2; s is squarefree at all seven, read without a prediction. Every nullity of
-   this box is divisible by 8, but A_7 does not force that. Over the 4,096 points with 32 < b < 41 and 64 <= c < 128
+   this box with c > 64 is divisible by 8 by statement 12, and those with c = 64 are 0; A_7 alone does not force that. Over the 4,096 points with 32 < b < 41 and 64 <= c < 128
    (K14), the 64 with c = 64 have nullity 0. The others have nullity 0, 8, 16, 24, 28, 32, 40, 48 and 56 on 1,696, 448,
    400, 448, 144, 192, 176, 240 and 288 points. At the first point of each nonzero nullity, among them +e1 +e2 +e33
    +e66 at nullity 28, every check of statement 9 holds and the characteristic polynomial is s(x^2)^2 for w1 and w2,
@@ -165,7 +172,37 @@ coordinates vanish.
    {0, 1, 7, w_h}, s_t(u) = s_0(u + t^2) over Q, so s_t, a translate of s_0, is squarefree for every t or for none
    (the record's second flag restates that); the same check on
    e_15 in place of e_16 fails at e_1 + e_10 (self-test). Squarefreeness holds for generic w at every point where a
-   witness was read, and fails for some w at every zero divisor of nullity at least 8.
+   witness was read, and fails for some w at every zero divisor of nullity at least 8. Statement 13 gives two zero
+   divisors with no such witness.
+12. **Nullity divisible by 8 (K16, K17, K19).** Let m >= 2, h = 2^m, p a nonzero pure element of A_m and q a basis unit
+   other than e_0 of A_(m+1), and write N(a) = dim ker L_a. **If |p| != 1, then 8 divides the nullity of
+   y = p + e_(2h) q in A_(m+2)**, with the value below. The record evaluates p + e_(2h + s) = (p, e_s); since
+   e_(2h) e_s = -e_(2h + s), that is y at q = -e_s, and the value is the same for q and -q.
+   - 2 dim ker L_(p + e_h e_r), taken in A_(m+1), for q = e_r in A_m, also at |p| = 1 when p is not orthogonal to e_r;
+   - 2 (N(p + e_r) + N(p - e_r)), taken in A_m, for q = e_(h + r), r != 0;
+   - 2 dim ker(R_p^2 + 1), taken in A_m, for q = e_h. The record computes ker(L_p^2 + 1), of the same dimension, since
+     conjugation carries R_p to -L_p for pure p.
+
+   The proof is [nullity-eight-proof.md](nullity-eight-proof.md). It reduces ker L_y
+   to ker(S^2 + 1), S = L_q R_p on A_(m+1), and compares two kernels that differ only through u z = -z u, valid for
+   pure u and every z orthogonal to 1 and u. For q = e_r the two halves have dimensions divisible by 4 that differ by at most 3; for q = e_(h + r) the
+   half has even dimension within 1 of a multiple of 4; for q = e_h the two kernels coincide. The condition on |p| is what
+   removes the last linear condition in each count. In the K11 box p = e_1 +- e_2 +- e_b lies in A_5 with |p|^2 = 3, so
+   every nullity there is divisible by 8, for either sign of e_c: the nullity is read from S^2, and S changes
+   sign with q. In the K14 box b >= 32 puts p outside A_5, and nullity 28
+   occurs. The value agrees with the exact nullity at all 7,308 points of the K11 box with c > 64 and e_c of coefficient +1, at the 6,510
+   points p = e_a + 2 e_b of A_6, at 2,540 points of A_8 that all have nullity 0, and at 762 points of A_8 of which 448
+   have nullities 8 to 80. The condition is needed: at |p| = 1, over p = e_a in A_4 and every unit q = e_s of A_5, 126 points of A_6 have
+   nullity 4, 84 have 12, 84 have 20 and 156 have 28; the 15 points with s = a have nullity 0, the value of the first
+   case. This refutes the conjecture of the earlier review that p in A_m alone
+   forces the factor 8.
+13. **Zero divisors where s is never squarefree (K18).** Let C_u be the compression of L_(e_u) to ker L_y in A_6. At
+   y = e_1 + e_10 + e_23 + e_24, of nullity 8, C_u C_v + C_v C_u is a scalar matrix for all u, v outside {0, 32}, so
+   C_(w')^2 is scalar and s has a double root for every pure w. At y = e_1 - e_12 + e_24 + e_43, of nullity 8, C_u = 0
+   for every u outside {0, 32}, so s = (t + w_32^2)^2 for every pure w. **D_y therefore vanishes identically at both
+   points**, and squarefreeness for generic w is no property of every zero divisor. e_1 + e_10, the control, fails the
+   scalar test. The first point has every index below 32, so it is the double (a, 0) of a zero divisor a of A_5 with
+   nullity 4, where s has degree 1. How many zero divisors share the property is not counted.
 
 ## Deviations from the predictions
 
@@ -183,17 +220,21 @@ coordinates vanish.
   of itself, and K15 after a reviewer's derivation and before any run ([predictions-revision.md](predictions-revision.md),
   fifth and sixth revisions). Both came from the review of this extension
   ([record](../../archive/reviews/a5-doubling-unit-every-level/README.md)).
+- K16 to K19 held as written, after exploratory runs that the seventh revision names. The A_8 box of K17 (b) has nullity 0
+  at every point and tests the zero case alone; K19 was added for that reason, before its run.
 
 ## What the record does not show
 
 - Squarefreeness for generic w (statement 11) is shown at the four-term points of A_5 and at the named and first
-  points of statements 4 and 10; whether D_y vanishes identically at some other zero divisor is open.
-- Why every nullity of the box of statement 10 with 2 < b < 32 is divisible by 8 is open; the box with 32 < b < 41
-  reaches 28.
-- `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v and LeftMulMatrix.lean are
-  cited by path, sha256 and commit alone.
-- The step from theorems (i) to (iv) to the law of statement 9 is a written argument; a kernel-checked form would
-  extend `KernelParity.v` in gororoba-math.
+  points of statements 4 and 10, and is refuted at the two A_6 points of statement 13. Which zero divisors have D_y
+  identically zero, and whether one exists in A_5, is open.
+- Statement 12 is a written argument with exact checks; no proof checker has verified it. It gives a sufficient condition
+  and says nothing when p has a component outside A_m or when q is no multiple of a basis unit.
+- `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v, LeftMulMatrix.lean and
+  KernelCompression.lean are cited by path, sha256 and commit alone.
+- The kernel-checked law of statement 9 is over the reals for the product of the gororoba-math tower. That `cd_sign` is
+  the same product is checked at n = 2 to 11 (K10). The root formula of statement 9, and with it the independence of D_y
+  from w_h in statement 11, is a written argument.
 - The widths of statement 1 are read to n = 11 and the bond dimensions of the named points to n = 9; only the bounds
   10 and 3 m carry to every n, by their written arguments.
 - Theorems (i) to (iii) are published ([DDD]; Moreno's Corollary 1.17) and kernel-checked in gororoba-math. The
@@ -210,5 +251,5 @@ export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
 "$PYTHON" -B -W error scripts/a5_kernel_branching.py --self-test
 ```
 
-The full run takes about 140 s with six workers and 2.1 GB at peak on the build host; gate
+The full run takes 130 to 170 s with six workers and 2.1 GB at peak on the build host; gate
 `core-a5-kernel-branching` replays it and `core-a5-kernel-branching-self-test` runs the controls.
