@@ -74,6 +74,116 @@ def test_planted_heater_gain_is_recovered() -> None:
         raise AssertionError(values)
 
 
+class _Stop:
+    """An optimizer result that reports a failed line search at a chosen point."""
+
+    success = False
+    message = "ABNORMAL: "
+
+    def __init__(self, x: np.ndarray, status: int) -> None:
+        self.x = x
+        self.status = status
+
+
+def _stop_at(monkeypatch: pytest.MonkeyPatch, x: list[float], status: int = models.LINE_SEARCH_STOP) -> None:
+    monkeypatch.setattr(models, "minimize", lambda *args, **kwargs: _Stop(np.array(x), status))
+
+
+def test_an_iteration_limit_at_the_optimum_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    d = data({"family": "heater_gain", "values": np.array([0.002, 0.02])})
+    _stop_at(monkeypatch, [0.002, 0.02], status=1)
+    with pytest.raises(ValueError, match="did not converge"):
+        models.fit_parameters(d, "heater_gain")
+
+
+def test_a_line_search_stop_at_the_optimum_is_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
+    planted = np.array([0.002, 0.02])
+    d = data({"family": "heater_gain", "values": planted})
+    _stop_at(monkeypatch, [0.002, 0.01999999])
+    values = models.fit_parameters(d, "heater_gain")
+    if not np.array_equal(values, [0.002, 0.01999999]):
+        raise AssertionError(values)
+    if not models.stop_distance(d, "heater_gain", values) < 1e-3:
+        raise AssertionError(models.stop_distance(d, "heater_gain", values))
+
+
+@pytest.mark.parametrize("errors", [0.05, 3.0, -3.0])
+def test_a_line_search_stop_away_from_the_optimum_is_refused(monkeypatch: pytest.MonkeyPatch, errors: float) -> None:
+    planted = np.array([0.002, 0.02])
+    d = data({"family": "heater_gain", "values": planted})
+    light = models.family_probabilities(d, "heater_gain", planted)
+    information = models.fisher(d, models.finite_jacobian(d, "heater_gain", planted), light)
+    kappa_error = math.sqrt(np.linalg.inv(information)[1, 1])
+    stop = [0.002, 0.02 + errors * kappa_error]
+    distance = models.stop_distance(d, "heater_gain", np.array(stop))
+    if not 0.5 * abs(errors) < distance < 2 * abs(errors):
+        raise AssertionError((errors, distance))
+    _stop_at(monkeypatch, stop)
+    with pytest.raises(ValueError, match="did not converge"):
+        models.fit_parameters(d, "heater_gain")
+
+
+def test_a_line_search_stop_held_by_a_bound_is_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Counts planted at a gain of 0.25 pull kappa above its bound of 0.2: the stop at the bound is the optimum
+    # of the interval although the score along kappa is far from zero there.
+    beyond = data()
+    light = models.family_probabilities(
+        {**beyond, "phases": beyond["phases"] * 1.25 / 1.2}, "heater_gain", np.array([0.002, 0.2])
+    )
+    beyond["block"] = models.setting_probabilities(beyond, light) * TOTAL
+    held = models.fit_parameters(beyond, "heater_gain")
+    if held[1] != 0.2:
+        raise AssertionError(held)
+    _stop_at(monkeypatch, [float(held[0]), 0.2])
+    if models.stop_distance(beyond, "heater_gain", held) > models.STOP_DISTANCE:
+        raise AssertionError(models.stop_distance(beyond, "heater_gain", held))
+    if not np.array_equal(models.fit_parameters(beyond, "heater_gain"), held):
+        raise AssertionError("the stop at the bound was moved")
+    # At the lower bound of phase_variance the planted data pull the parameter into the interval: no optimum.
+    d = data({"family": "heater_gain", "values": np.array([0.002, 0.02])})
+    _stop_at(monkeypatch, [0.0, 0.02])
+    with pytest.raises(ValueError, match="did not converge"):
+        models.fit_parameters(d, "heater_gain")
+
+
+PLANTED = {
+    "dephasing": [0.003],
+    "heater_gain": [0.002, 0.02],
+    "thermal_crosstalk": [0.002, 0.01],
+    "coupler_offset": [0.002, 0.03],
+    "coupler_noise": [0.002, 0.004],
+    "detector_efficiency": [0.002, 0.05, -0.04, 0.03],
+}
+
+
+@pytest.mark.parametrize("family", sorted(PLANTED))
+def test_every_accepted_iterate_lies_within_a_standard_error_of_the_optimum(family: str) -> None:
+    """Iterates of the real optimizer, cut short at each count: the rule accepts none that is a standard error away."""
+    from scipy.optimize import minimize
+
+    planted = np.array(PLANTED[family])
+    d = data({"family": family, "values": planted})
+    information = models.fisher(
+        d, models.finite_jacobian(d, family, planted), models.family_probabilities(d, family, planted)
+    )
+    errors = np.sqrt(np.diag(np.linalg.inv(information)))
+    accepted = 0
+    for limit in range(1, 13):
+        stop = minimize(
+            lambda v: -models.log_likelihood(d, models.family_probabilities(d, family, v)),
+            np.zeros(len(planted)),
+            method="L-BFGS-B",
+            bounds=[(low, high) for _, low, high in models.FAMILIES[family]],
+            options={"ftol": models.FIT_TOLERANCE, "gtol": models.FIT_TOLERANCE, "maxiter": limit},
+        ).x
+        if models.stop_distance(d, family, stop) <= models.STOP_DISTANCE:
+            accepted += 1
+            if (np.abs(stop - planted) > errors).any():
+                raise AssertionError((family, limit, stop, errors))
+    if accepted == 0:
+        raise AssertionError(f"{family}: the rule accepted no iterate, so the test checked nothing")
+
+
 def test_nominal_counts_leave_every_noise_family_at_zero() -> None:
     d = data({"family": "nominal", "values": []})
     for family in ("dephasing", "coupler_noise"):
