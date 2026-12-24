@@ -26,7 +26,10 @@ from scipy.stats import chi2 as chi2_dist
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
+import iqm_records  # noqa: E402
 import parallel  # noqa: E402
+import qd_records  # noqa: E402
+import qi_records  # noqa: E402
 
 RECORD = ROOT / "docs/evidence/acquisition-decomposition/result.json"
 IQM = "results/iqm/runs/"
@@ -62,6 +65,11 @@ class Files:
 
     def json(self, name: str, run: str | None = None) -> Any:
         return json.loads(self.text(name, run))
+
+    def note(self, *names: str) -> None:
+        """Keep the digest of files whose content a validated reader of gororoba_quantum/ supplies."""
+        for name in names:
+            self.text(name)
 
 
 def wilson(k: int, n: int) -> Row:
@@ -458,14 +466,11 @@ def entry(
 
 def iqm(run: str) -> Row:
     files = Files(IQM + run)
-    cases, submission, results = (files.json(f"{n}.json") for n in ("cases", "submission", "results"))
-    job = files.json("raw/job.json")
+    record = iqm_records.read_run(ROOT / files.run)
+    submission, results, job, case_job = record.submission, record.results, record.job, record.row
+    files.note("cases.json", "submission.json", "results.json", *(f"raw/{name}" for name in results["raw_sha256"]))
     prediction = files.json("prediction.json")
-    raw = files.json("raw/measurement_counts.json")
-    for name, digest in results["raw_sha256"].items():
-        files.text(f"raw/{name}")
-        require(files.seen[f"{files.run}/raw/{name}"] == digest, f"{run}: {name} differs from its recorded sha256")
-    (case_job,) = cases["jobs"]
+    raw = json.loads(record.raw["measurement_counts.json"])
     arms = prediction.get("arms", {})
     rows = []
     for circuit, counts in zip(case_job["circuits"], raw, strict=True):
@@ -477,7 +482,7 @@ def iqm(run: str) -> Row:
             row["predicted_marked"] = sig(arm["predicted_marked"])
         rows.append(row)
     require([sum(r["counts"].values()) for r in rows] == results["shots_per_circuit"], f"{run}: shot totals differ")
-    shots = files.json("raw/measurements.json")
+    shots = record.completed_measurements()
     ordered, strings = [], []
     for row, block in zip(rows, shots, strict=True):
         ((_, records),) = block.items()
@@ -534,26 +539,24 @@ def usage_totals(usage: list[Row]) -> Row:
     }
 
 
-def quandela_iterations(files: Files, results: Row) -> list[Row]:
-    """Counts per iteration decoded from the provider's raw result, required to equal results.json."""
-    from perceval.serialization import deserialize
+def quandela_run(files: Files) -> qd_records.Run:
+    """The run as its shared reader validates it: receipt, digests, and the raw result against the collection."""
+    record = qd_records.read_run(ROOT / files.run)
+    files.note("cases.json", "submission.json", "results.json", "raw/result.json")
+    return record
 
-    raw = files.json("raw/result.json")
-    listed = results.get("iterations", [])
-    text = raw.get("results") if isinstance(raw, dict) else None
-    if not listed:
-        return []
-    decoded = json.loads(str(text))["results_list"]
-    present = [(index, entry) for index, entry in enumerate(listed) if "missing" not in entry]
-    require(len(decoded) == len(present), f"{files.run}: raw and collected iteration counts differ")
-    rows = [{"index": i, "counts": {}, "missing": e["missing"]} for i, e in enumerate(listed) if "missing" in e]
-    for item, (index, collected) in zip(decoded, present, strict=True):
-        counts = {",".join(str(n) for n in state): int(v) for state, v in deserialize(item["results"]).items()}
-        other = {",".join(str(n) for n in occupation(s)): v for s, v in (collected.get("counts") or {}).items()}
-        require(counts == other, f"{files.run}: iteration {index} differs between raw and results.json")
-        seed = collected["iteration"].get("compilation_seed")
+
+def quandela_iterations(summary: Row | None) -> list[Row]:
+    """Counts per iteration of a validated run's summary; an iteration without an answer keeps its position."""
+    rows: list[Row] = []
+    for index, item in enumerate((summary or {}).get("iterations", [])):
+        if "counts" not in item:
+            rows.append({"index": index, "counts": {}, "missing": item["missing"]})
+            continue
+        counts = {",".join(str(n) for n in occupation(state)): n for state, n in item["counts"].items()}
+        seed = item["iteration"].get("compilation_seed")
         rows.append({"index": index, "compilation_seed": seed, "counts": dict(sorted(counts.items()))})
-    return sorted(rows, key=lambda row: row["index"])
+    return rows
 
 
 def require_report(rows: list[Row], report: Row, run: str) -> None:
@@ -578,8 +581,9 @@ def require_report(rows: list[Row], report: Row, run: str) -> None:
 
 def quandela(run: str, kind: str) -> Row:
     files = Files(QD + run)
-    cases, submission, results = (files.json(f"{n}.json") for n in ("cases", "submission", "results"))
-    rows = quandela_iterations(files, results)
+    record = quandela_run(files)
+    cases, submission, results = record.manifest, record.submission, record.collected
+    rows = quandela_iterations(record.summary)
     data, status = results["data"], results["status"]
     platform = submission["platform"]
     before = usage_totals(submission["usage_before"])
@@ -738,7 +742,10 @@ def ideal(source: str, rightmost_is_q0: bool) -> tuple[str, list[int], float, di
 
 def qi(run: str, kind: str) -> Row:
     files = Files(QI + run)
-    cases, submission, results = (files.json(f"{n}.json") for n in ("cases", "submission", "results"))
+    loaded = qi_records.load_run(ROOT / files.run)
+    acquisition = qi_records.validate_run(loaded, f"Quantum Inspire run {run}")
+    cases, submission, results = loaded["cases"], loaded["submission"], loaded["results"]
+    files.note("cases.json", "submission.json", "results.json")
     failure = files.json("provider-failure.json") if (ROOT / files.run / "provider-failure.json").exists() else None
     rightmost = cases.get("backend") != "Rydberg"
     declared = {c["file"]: c for c in cases.get("circuits", []) if isinstance(c, dict)}
@@ -746,21 +753,20 @@ def qi(run: str, kind: str) -> Row:
     baseline = {"probe": "tuna-idle.cq", "replicated": "readout-0.cq"}[kind]
     if cases.get("backend") == "QXsinglenodesimulator":
         baseline = "qx-idle.cq"
-    for item in results["jobs"]:
-        job, name = item["job"], item["file"]
+    for item, validated in zip(results["jobs"], acquisition.jobs, strict=True):
+        job, name = item["job"], validated.file
         source = files.text(name)
-        raw = ROOT / files.run / "raw" / f"{name}.json"
-        counts = dict(sorted(Counter(files.json(f"raw/{name}.json")).items())) if raw.exists() else {}
-        require(bool(counts) == (job["status"] == "completed"), f"{run}: {name} status and raw shots disagree")
+        shots = list(validated.raw or ())
+        counts = dict(sorted(Counter(shots).items()))
         row = {"name": name, "status": job["status"], "counts": counts}
         row |= {"rightmost_is_q0": rightmost, "baseline": baseline}
         if counts:
-            ordered.append(halves(name, str(job["id"]), files.json(f"raw/{name}.json")))
+            files.note(f"raw/{name}.json")
+            ordered.append(halves(name, str(job["id"]), shots))
         if name == "witness-b.cq":
             pairs = [re.findall(r"q\[(\d+)\]", line) for line in source.splitlines() if line.startswith("CZ ")]
             row["cz_per_qubit"] = [sum(str(q) in pair for pair in pairs) for q in range(17)]
         if "expected" in declared.get(name, {}):
-            require(hashlib.sha256(source.encode()).hexdigest() == declared[name]["sha256"], f"{run}: {name} digest")
             ((expected, _),) = declared[name]["expected"].items()
             active: list[int] = []
             row["expected_derived"] = bool(counts)
@@ -892,24 +898,31 @@ def cross_predecessor(done: dict[str, Row]) -> Row:
     }
 
 
+def served_unitary(text: str) -> np.ndarray:
+    """The unitary of one served circuit; one pool item."""
+    from perceval.serialization import deserialize
+
+    return np.array(deserialize(text).compute_unitary(), dtype=complex)
+
+
 def served_mesh() -> Row:
     """Served unitaries of the two predecessor jobs, setting by setting, on all elements and as photon-column moduli."""
     import ascella_associator_predecessor as predecessor
-    from perceval.serialization import deserialize
 
     columns = sorted(predecessor.ALGEBRA_TO_LOGICAL[m] for m in predecessor.PHOTON_ALGEBRA_MODES)
     files: Row = {}
-    served, wanted, strings, seeds, names = {}, {}, {}, {}, {}
+    wanted, strings, seeds, names = {}, {}, {}, {}
     for job in ("job-00", "job-01"):
         reader = Files(f"{QD}cases/ascella_associator_predecessor/{job}")
-        settings = reader.json("cases.json")["settings"]
-        iterations = reader.json("results.json")["iterations"]
+        record = quandela_run(reader)
+        settings, iterations = record.manifest["settings"], record.collected["iterations"]
         names[job] = [s["name"] for s in settings]
         wanted[job] = [np.array(s["operator"]["real"]) + 1j * np.array(s["operator"]["imaginary"]) for s in settings]
         strings[job] = [i["result_fields"]["computed_circuit"] for i in iterations]
         seeds[job] = [i["iteration"].get("compilation_seed") for i in iterations]
-        served[job] = [np.array(deserialize(text).compute_unitary(), dtype=complex) for text in strings[job]]
         files |= reader.seen
+    both = parallel.ordered_map(served_unitary, strings["job-00"] + strings["job-01"], 2)
+    served = {"job-00": both[: len(strings["job-00"])], "job-01": both[len(strings["job-00"]) :]}
     require(names["job-00"] == names["job-01"], "the two jobs list their settings in different orders")
 
     def moduli(u: np.ndarray) -> np.ndarray:
@@ -942,7 +955,7 @@ def cross_slots(first: str, repeat: str, done: dict[str, Row]) -> Row:
     requests = []
     for ident in (first, repeat):
         run = done[ident]["identity"]["run"]
-        requests.append([(s["name"], s["circuit_params"]) for s in Files(run).json("cases.json")["settings"]])
+        requests.append([(s["name"], s["circuit_params"]) for s in quandela_run(Files(run)).manifest["settings"]])
     require(requests[0] == requests[1], f"{first} and {repeat} request different settings")
     by_name = [
         {r["name"]: r["counts"] for r in done[i]["tables"]["iterations"] if r["counts"]} for i in (first, repeat)
@@ -1000,30 +1013,28 @@ def unitary_distance(a: list[np.ndarray], b: list[np.ndarray]) -> float:
 
 def cross_coherence(done: dict[str, Row]) -> Row:
     """Requested and served unitaries of the simulator replay against the QPU job it replays."""
-    from perceval.serialization import deserialize
-
     runs = {
         "replay": QD + "runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay",
         "qpu": QD + "runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02",
     }
     requested: Row = {}
-    served: Row = {}
     strings: Row = {}
     names: Row = {}
     params: Row = {}
     files: dict[str, str] = {}
     for side, run in runs.items():
         reader = Files(run)
-        settings = reader.json("cases.json")["settings"]
-        iterations = reader.json("results.json")["iterations"]
+        record = quandela_run(reader)
+        settings, iterations = record.manifest["settings"], record.collected["iterations"]
         names[side] = [s["name"] for s in settings]
         params[side] = [s["circuit_params"] for s in settings]
         requested[side] = [
             np.array(s["operator"]["real"]) + 1j * np.array(s["operator"]["imaginary"]) for s in settings
         ]
         strings[side] = [i["result_fields"]["computed_circuit"] for i in iterations]
-        served[side] = [np.array(deserialize(text).compute_unitary(), dtype=complex) for text in strings[side]]
         files |= reader.seen
+    both = parallel.ordered_map(served_unitary, strings["replay"] + strings["qpu"], 2)
+    served = {"replay": both[: len(strings["replay"])], "qpu": both[len(strings["replay"]) :]}
     require(names["replay"] == names["qpu"], "the replay lists other settings than the QPU job")
     return {
         "settings": len(names["qpu"]),
@@ -1129,6 +1140,10 @@ def build_one(ident: str) -> Row:
 
 
 def build() -> Row:
+    # perceval creates its data directory at import and warns when another process creates it first, so the parent
+    # imports it before the pool starts.
+    import perceval  # noqa: F401
+
     idents = list(ACQUISITIONS)
     done = dict(zip(idents, parallel.ordered_map(build_one, idents, 1), strict=True))
     for ident, record in done.items():

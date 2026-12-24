@@ -2,6 +2,7 @@
  "schema": "runner-image-records-v1",
  "image": "9aa3928fcaa2041c740fb11d083cf3a98bab3dcc4aa0af978edc1ddd44f7491a",
  "records": {
+  "docs/evidence/acquisition-decomposition/result.json": "cfee699f0b10974786c3b1d5b8082e2e69966c861f06249f0837c6e1d7b03f34",
   "docs/evidence/cataldo-exotic-sources/bounds.json": "7ef3341783f60696fb35e676f216ce57fcc7c3dc9c9e09daf9d73f12def6a31b",
   "docs/evidence/cataldo-stability-continuation/outer-tail-riccati-replay.json": "3a39d510d086be3e8922801a5234dee4c34768d908926899c5e7f49a4b46fccf",
   "docs/evidence/cataldo-stability-continuation/threshold-hypotheses.json": "a8bb896b22213e4dabb0b845915197f36b44accc785dabe32267aab4936a2720",

@@ -9,6 +9,7 @@ request of 2026-12-23 to claim every acquisition.
 | pair, first | agy | gemini-4-neon-high | 6ff536bb2 | 6 findings; it recomputed the figures of every claim from the raw files |
 | pair, second | opencode | opencode-go/deepseek-v4.1-flash#high, paid | a7a871994 | 7 findings; it recomputed the figures of all 13 claims |
 | last local | Advisor | advisor tool | e74886555 | 4 points on dates and gates, all fixed; the class of the Grover claim stands |
+| hosted | Codex | one round | de1f6a947 | 3 findings, all fixed |
 
 ## Findings and dispositions
 
@@ -31,3 +32,8 @@ request of 2026-12-23 to claim every acquisition.
 | C2 | Advisor | the Tuna-17 times are run labels | Fixed: the raw records give 06:29, 06:54 and 08:49 UTC |
 | C3 | Advisor | the gate fixtures use every gate without separating them | Fixed: seven more circuits; every swap of two fixed gates and every reversed rotation axis now fails |
 | C4 | Advisor | the two new gates had not run through the gate runner | Run: both pass |
+| X1 | Codex, hosted | a second Quantum Inspire reader bypasses the receipt, job and histogram checks of `qi_records.py` | Fixed for all three providers: every run is read through `iqm_records`, `qd_records` or `qi_records`, and the own parsing is removed. All 25 runs and the three hardware twins validate; no number of the record moves, and eight file digests join it |
+| X2 | Codex, hosted | the test of the retained record replays history in a workflow | Fixed: removed; the gate `core-acquisition-decomposition-self-test` holds it on demand |
+| X3 | Codex, hosted | 192 served unitaries are computed serially (1.17 s and 0.50 s) | Fixed: they run through `parallel.py` |
+| T1 | hosted tests | the record holds floats and has no binding to the runner image | Fixed: written in the image with the bytes this host writes, and bound |
+| T2 | runner image | on an empty home directory the pool workers race to create perceval's data directory, and the warning ends the run | Fixed: the parent imports perceval before the pool starts |

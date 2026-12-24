@@ -1211,9 +1211,13 @@
    "circuit_params_equal": true,
    "files": {
     "results/quandela/runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02/cases.json": "1dd8ea5fda47cd135d7aae7a90206e3f62e14f12e50c72941865143788d6f99d",
+    "results/quandela/runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02/raw/result.json": "1333e68b56ba0a2a86b848dc0f285805eb5af7284a932e09cd7af0124552c112",
     "results/quandela/runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02/results.json": "3343f9d9acf679c8a0f7c6bab77c54693a98a1ac06eebe525c0bcc177887add2",
+    "results/quandela/runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02/submission.json": "f76fd8b2f385cc6cafb1f6e3bd99f29f9d4d26e549275538902e548bc11e53b6",
     "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/cases.json": "1dd8ea5fda47cd135d7aae7a90206e3f62e14f12e50c72941865143788d6f99d",
-    "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/results.json": "bba750db893309afe5e1c1d83973d23571b586e4101258e6873749a07925346d"
+    "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/raw/result.json": "208e2f03ef56177fce15e79797ca54192e8d596225d994cc0b7cb407388529fe",
+    "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/results.json": "bba750db893309afe5e1c1d83973d23571b586e4101258e6873749a07925346d",
+    "results/quandela/runs/2026-11-06T175319Z-sim_ascella-ascella_signed_coherence-job-02-sim-replay/submission.json": "c51a4ccc57749c1b2a14ab0b434daa24ed23c2e845188ca10527d3a4596e46eb"
    },
    "requested_max_abs_difference": 0.0,
    "requested_within_tolerance": true,
@@ -1235,7 +1239,7 @@
    "served_mesh": {
     "byte_equal_strings": 32,
     "equal_compilation_seeds": 32,
-    "files": {"results/quandela/cases/ascella_associator_predecessor/job-00/cases.json":"668855eb03b090ecec3710e2678ddab47fb884fa5245950805619740031117af","results/quandela/cases/ascella_associator_predecessor/job-00/results.json":"9c50de88a95faa55eb627f98a0cca465d4bb074b3c3758f13b5235f4011f7b8c","results/quandela/cases/ascella_associator_predecessor/job-01/cases.json":"e1df5e0fc0a772e483dcbe3bbdf1933482bdbb825dee6b95277008c483d93bfe","results/quandela/cases/ascella_associator_predecessor/job-01/results.json":"493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72"},
+    "files": {"results/quandela/cases/ascella_associator_predecessor/job-00/cases.json":"668855eb03b090ecec3710e2678ddab47fb884fa5245950805619740031117af","results/quandela/cases/ascella_associator_predecessor/job-00/raw/result.json":"be540b5c4660cad6f2a7776d6ce4bb1f204d2e4020e4d0eed610be5ffbf8559e","results/quandela/cases/ascella_associator_predecessor/job-00/results.json":"9c50de88a95faa55eb627f98a0cca465d4bb074b3c3758f13b5235f4011f7b8c","results/quandela/cases/ascella_associator_predecessor/job-00/submission.json":"f78c17e166a9e77e92be789935591d1c60eb469c89cdfa17e991f040133d1a14","results/quandela/cases/ascella_associator_predecessor/job-01/cases.json":"e1df5e0fc0a772e483dcbe3bbdf1933482bdbb825dee6b95277008c483d93bfe","results/quandela/cases/ascella_associator_predecessor/job-01/raw/result.json":"77a3638bccd8f50613fe15f8cf3edc9d828f90d2343fa6e582b8bc3b73c7e1f0","results/quandela/cases/ascella_associator_predecessor/job-01/results.json":"493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72","results/quandela/cases/ascella_associator_predecessor/job-01/submission.json":"86c7aa33b87b1dd97cdb273651755e0b4e5829d90f66897d03987189aeab4316"},
     "max_abs_element_difference": 0.0,
     "max_abs_modulus_squared_difference": 0.0,
     "photon_columns": [0,2],

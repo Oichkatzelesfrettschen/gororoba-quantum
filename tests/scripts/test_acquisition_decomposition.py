@@ -76,10 +76,18 @@ def test_ideal_applies_every_gate_kind(source: str, text: str) -> None:
     ad.require(got == text and probability > 1 - 1e-9, "fixture")
 
 
+def test_an_unanswered_iteration_keeps_its_position() -> None:
+    answered = {"iteration": {"compilation_seed": 7}, "counts": {"|0,1,1>": 3, "|1,0,0>": 2}}
+    ad.require(
+        ad.quandela_iterations({"iterations": [answered, {"missing": True}]})
+        == [
+            {"index": 0, "compilation_seed": 7, "counts": {"0,1,1": 3, "1,0,0": 2}},
+            {"index": 1, "counts": {}, "missing": True},
+        ],
+        "fixture",
+    )
+
+
 def test_the_gate_fixtures_use_every_supported_gate() -> None:
     lines = [line for source, _ in ad.GATE_FIXTURES for line in source.splitlines() if not line.startswith("qubit")]
     ad.require({line.split()[0].split("(")[0] for line in lines} == ad.GATES, "a gate without a fixture")
-
-
-def test_retained_record_rejects_mutations() -> None:
-    ad.self_test()

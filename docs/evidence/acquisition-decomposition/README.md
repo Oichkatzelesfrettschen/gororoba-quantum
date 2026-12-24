@@ -1,5 +1,7 @@
 # Decomposition of 25 retained acquisitions
 
+Each run is read by its provider's validated reader (`iqm_records.py`, `qd_records.py` or `qi_records.py` in
+`gororoba_quantum/`).
 [`result.json`](result.json) holds each acquisition's identity, file digests, budget, one row of integer counts per
 circuit or setting, and estimates. [`scripts/acquisition_decomposition.py`](../../../scripts/acquisition_decomposition.py)
 builds it from the retained run files alone, without network access. `--check` compares a fresh build byte for byte.
