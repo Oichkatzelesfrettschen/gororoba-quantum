@@ -25,8 +25,15 @@ exactly at n = 4 to 6 and could not falsify the theorem, the corollary, the numb
 
 | Finding | Disposition | Commit |
 |---|---|---|
-| H1: `letter_map` is tied to independent signs only at n = 3 and 4, so a sign mutant at n >= 6 that keeps transpose closure and the top-unit commutation passes every verdict | Fixed: the self-test compares `letter_map` with `cd_core.cd_sign` on 32 pairs at each of n = 5 to 8 | this head |
-| M2: a block route that returns the group route's blocks keeps F1 true | Fixed: a test corrupts the group route and requires F1 to fail, which an aliasing block route cannot meet | this head |
+| H1: `letter_map` is tied to independent signs only at n = 3 and 4, so a sign mutant at n >= 6 that keeps transpose closure and the top-unit commutation passes every verdict | Fixed: the self-test compares `letter_map` with `cd_core.cd_sign` at each of n = 5 to 8 (corrected by the Advisor below) | 5c9d88ba8, 7c51d796b |
+| M2: a block route that returns the group route's blocks keeps F1 true | Fixed: a test corrupts the group route and requires F1 to fail, which an aliasing block route cannot meet | 5c9d88ba8 |
 | M3: F4 and F5c read wider than the predictions | Boundary: both are stronger checks, stated in the README beside the predictions, which stay unchanged | - |
-| L4: two paraphrases (Gyurik, Cade and Dunjko; Berry and coauthors) exceed their abstracts | Fixed: both now follow the abstract wording | this head |
-| L5: the owned allocation reason calls the 650 draw values indices | Fixed: it counts 1,299 bytes, 1,170 indices, 129 repeats and the unread low byte | this head |
+| L4: two paraphrases (Gyurik, Cade and Dunjko; Berry and coauthors) exceed their abstracts | Fixed: both now follow the abstract wording | 5c9d88ba8 |
+| L5: the owned allocation reason calls the 650 draw values indices | Fixed: it counts 1,299 bytes, 1,170 indices, 129 repeats and the unread low byte | 5c9d88ba8 |
+
+## Last reviewer: the Advisor
+
+It signed the five fixes of the first reader and M2, M3 (boundary), L4 and L5 of the second, and found the H1 fix
+vacuous: the pairs (37a, 101a) mod 2^n have p = q at n = 5 and 6, since 101 - 37 = 64, so every tied letter there was
+the identity. Fixed in 7c51d796b: the tie reads the 30 ordered pairs of six spread indices at each level, and a test
+applies the second reader's sign twist at n = 6 and requires the tie to raise.
