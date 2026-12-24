@@ -61,7 +61,8 @@ help text also names no reset hour or zone, and the job token reads no balance:
 the month's use is the change in `duration_seconds` of `qd_usage` for the two
 QPUs since the month began. `qd_platform.py month` prints what is used and left, from the last
 report that a retained run read before the month (midnight in Paris, the earlier of the
-two candidates). On the stored reports it gives 309 s left for 2026-12-23, the figure of the
+two candidates); jobs of the old month after that report count as used, so the figure left is a lower
+bound. On the stored reports it gives 309 s left for 2026-12-23, the figure of the
 portal's balance page that day. `month --left N` stores the page's own figure beside the
 token, which then serves for the rest of the month; use it when jobs ran elsewhere or no
 run was retained, from a page loaded after the last job ended. A running or queued job is
