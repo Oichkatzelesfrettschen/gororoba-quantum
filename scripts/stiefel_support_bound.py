@@ -43,7 +43,8 @@ import flint
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
-from cd_core import cd_multiply_exact, cd_sign  # noqa: E402
+from cd_core import cd_sign  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 SCHEMA = "stiefel-support-bound-v1"
 DIRECT_RANKS = (6, 7, 8, 9)
@@ -205,23 +206,40 @@ def places(n: int) -> list[int]:
     return [(k & 15) + (half // 2 if k & 16 else 0) + (half if k & 32 else 0) for k in range(64)]
 
 
+def double_product(x: Sequence[int], y: Sequence[int]) -> list[int]:
+    """(a, b)(c, d) = (a c - conj(d) b, d a + b conj(c)) by recursion on the vectors, without a sign table."""
+    if not any(x) or not any(y):
+        return [0] * len(x)
+    if len(x) == 1:
+        return [x[0] * y[0]]
+    half = len(x) // 2
+    a, b, c, d = x[:half], x[half:], y[:half], y[half:]
+    left = zip(double_product(a, c), double_product(conjugate(d), b), strict=True)
+    right = zip(double_product(d, a), double_product(b, conjugate(c)), strict=True)
+    return [p - q for p, q in left] + [p + q for p, q in right]
+
+
+def conjugate(x: Sequence[int]) -> list[int]:
+    return [x[0], *(-v for v in x[1:])]
+
+
 def middle_type(g: int) -> str:
     count = g.bit_count()
     return TYPES[0] if count == 0 else TYPES[1] if count % 2 else TYPES[2]
 
 
-def sign_block(n: int, middle: int) -> tuple[int, ...]:
+def sign_block(item: tuple[int, int]) -> tuple[int, ...]:
     """Signs of e_p e_(q + g), g = 16 middle, for p, q in E in the order of A_6: low four digits, then s, then h."""
+    n, middle = item
     return tuple(cd_sign(1 << n, p, q ^ (middle << 4)) for p in places(n) for q in places(n))
 
 
 def middle_digits() -> dict[str, tuple[int, ...]]:
     """The sign block of each type, required equal for every index of middle digits and every n of MIDDLE_DIGITS."""
     blocks: dict[str, tuple[int, ...]] = {}
-    for n in MIDDLE_DIGITS:
-        for middle in range(1 << (n - 6)):
-            block = sign_block(n, middle)
-            require(blocks.setdefault(middle_type(middle), block) == block, f"A_{n}: index {middle} leaves its type")
+    items = [(n, middle) for n in MIDDLE_DIGITS for middle in range(1 << (n - 6))]
+    for (n, middle), block in zip(items, ordered_map(sign_block, items, min_items=8), strict=True):
+        require(blocks.setdefault(middle_type(middle), block) == block, f"A_{n}: index {middle} leaves its type")
     require(sorted(blocks) == sorted(TYPES) and len(set(blocks.values())) == 3, "the three types are not distinct")
     return blocks
 
@@ -232,6 +250,16 @@ def block_determinant(block: Sequence[int], terms: dict[int, int]) -> int:
         for q in range(64):
             rows[p ^ q][q] += c * block[64 * p + q]
     return int(flint.fmpz_mat(rows).det())
+
+
+def divides_on_hyperplane(character: int) -> bool:
+    """Whether Q divides f on the index group of A_6 that the character annihilates."""
+    kept = tuple(k for k in range(32) if (k & character).bit_count() % 2 == 0)
+    return bool(slice_identity(32, kept, 16)["q_divides"])
+
+
+def family_rank(n: int) -> int:
+    return left_rank(1 << n, family(n))
 
 
 def measure() -> dict[str, Any]:
@@ -257,12 +285,11 @@ def measure() -> dict[str, Any]:
     require(sorted(identities) == ["octonion", "quasi-octonion"], "the two representatives lie in one class")
     require(all(r["q_divides"] for r in identities.values()), "Q does not divide f for one of the classes")
     require(identities["octonion"]["quotient_is_gram_form"], "the octonion class departs from the A_5 factor G")
-    divides = {}
-    for character in range(1, 32):
-        kept = tuple(k for k in range(32) if (k & character).bit_count() % 2 == 0)
-        divides[character] = slice_identity(32, kept, 16)["q_divides"]
+    characters = range(1, 32)
+    divides = dict(zip(characters, ordered_map(divides_on_hyperplane, characters, min_items=8), strict=True))
     require([c for c, ok in divides.items() if ok] == list(range(1, 17)), f"divisibility by Q on the groups: {divides}")
-    ranks = {f"A_{n}": left_rank(1 << n, family(n)) for n in DIRECT_RANKS}
+    direct = ordered_map(family_rank, DIRECT_RANKS, min_items=2)
+    ranks = {f"A_{n}": rank for n, rank in zip(DIRECT_RANKS, direct, strict=True)}
     require(ranks == {f"A_{n}": 1 << n for n in DIRECT_RANKS}, f"the ranks of the family read {ranks}")
     require(all(len(group([*(k % (1 << n - 1) for k in family(n))])) == 32 for n in DIRECT_RANKS), "a covered support")
     require(
@@ -300,19 +327,24 @@ def self_test() -> str:
     require(norms == (3, 1) and left_rank(64, four) == 64, "the unbalanced element is a zero divisor")
     balanced = {12: 1, 16: 2, 32 + 23: 1, 32 + 2: 2}
     require(left_rank(64, balanced) < 64, "a balanced four-term element is invertible")
-    require(block_determinant(sign_block(8, 0), balanced) == 0, "its block is regular")
-    require(sign_block(8, 1) == sign_block(9, 7) != sign_block(8, 3), "the parity of the middle digits is not seen")
-    # The three determinants again, from the exact product of A_8, which shares no code with cd_sign.
+    require(block_determinant(sign_block((8, 0)), balanced) == 0, "its block is regular")
+    require(
+        sign_block((8, 1)) == sign_block((9, 7)) != sign_block((8, 3)), "the parity of the middle digits is not seen"
+    )
+    # The three determinants again from double_product, which reads no sign table; cd_core.cd_multiply_exact would not
+    # do, since it builds each product from cd_sign.
     y = [family(8).get(k, 0) for k in range(256)]
-    expected = {kind: block_determinant(sign_block(8, m), family(6)) for kind, m in zip(TYPES, (0, 1, 3), strict=True)}
+    expected = {
+        kind: block_determinant(sign_block((8, m)), family(6)) for kind, m in zip(TYPES, (0, 1, 3), strict=True)
+    }
     for kind, middle in zip(TYPES, (0, 1, 3), strict=True):
         span = [q ^ (middle << 4) for q in places(8)]
-        images = [cd_multiply_exact(256, y, [int(k == q) for k in range(256)]) for q in span]
+        images = [double_product(y, [int(k == q) for k in range(256)]) for q in span]
         require(
             all(sum(v != 0 for v in image) == sum(image[k] != 0 for k in span) for image in images), "the span moves"
         )
         block = flint.fmpz_mat([[int(image[k]) for image in images] for k in span])
-        require(int(block.det()) == expected[kind], f"the exact product disagrees on the type {kind}")
+        require(int(block.det()) == expected[kind], f"the recursive product disagrees on the type {kind}")
     return "self-test: a flipped triple, a group without 16, an unbalanced element and a parity change are told apart"
 
 
