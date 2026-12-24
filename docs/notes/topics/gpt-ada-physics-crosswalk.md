@@ -16,6 +16,8 @@ evidence, [R] settled by an existing record.
 |---|---|---|
 | G. B. De Luca, E. Silverstein, G. Torroba, *A Frontier de Sitter model in M theory*, arXiv 2612.30255v1 (hep-th, 2026-12-18), 121 pp. | gororoba-documents-private, sha256 83f6742cf4aef68ac63431adcd73976d569bea1dfd206e77ef86a6284a504164, with a text-layer transcription | github.com/gbdl/ds-frontier at 17e778f (MIT), Lean 4.35.0 and Mathlib 56a00585 in `appendix-f/` |
 | N. Craig, *Hamiltonian Formulation of Chiral Lattice Gauge Theories*, 224 pp. including the supplement, no arXiv record on 2026-12-21 | gororoba-documents-private, sha256 edc1017dc3439a2aac5f2e74d99513d01d2fcb70858bc2a075acf28f4df08caa, no license notice | none published |
+| N. Craig, *A gauge-invariant measure for lattice chiral fermions*, arXiv 2610.09093v1 (hep-lat, 126 pp., CC-BY-4.0) | gororoba-documents-public, `physics/field-theory/2610.09093v1.pdf`, sha256 45c8d3eaecb57f220a444192220464af64f00e3a15cab1d50c4719f62e934382, with Marker + authors' LaTeX transcription | none published |
+| A. Guevara, A. Lupsasca, D. Skinner, A. Strominger, K. Weil, *Single-minus gluon tree amplitudes are nonzero*, arXiv 2602.12176v2 (hep-th, public preprint) | public arXiv preprint; `gororoba-open` claim C-777 and `crates/gororoba_algebra/src/physics/amplitudes.rs` | `gororoba-open` `amplitudes.rs` |
 
 Neither paper is in the openai/math repository at its 2026-12-19 head (25d68c071), which holds mathematics manuscripts.
 
@@ -91,6 +93,39 @@ anticommuting generators act on 64 real components. A quadratic Majorana Hamilto
 orientation n exactly when its matrices form such a Clifford family, and the Hurwitz-Radon theorem caps the family on
 R^m at rho(m) - 1 complex structures, with rho(64) - 1 = 11 [E]. The Kitaev-Wen register is therefore the smallest
 real space that carries a uniform gap over the whole ten-dimensional orientation sphere together with tau_z.
+
+## Companion Euclidean overlap measure and Klein-signature gluon amplitudes
+
+Craig (arXiv 2610.09093v1, CC-BY-4.0) constructs a nonperturbative Euclidean lattice measure for SU(5) chiral fermions
+in 10 + 5-bar (and the four Standard Model global quotients) using Neuberger's overlap operator
+D = (1/a)(1 + gamma_5 sign H), H = gamma_5(a D_W - 1), eqs. (1)-(7) [P]. The check script
+(`overlap_ginsparg_wilson_luscher`) verifies in exact 4D Euclidean Dirac matrix arithmetic that [E]:
+
+- at all 16 Brillouin corners p_mu in {0, pi} (r = 1, a = 1), D vanishes at p = 0 and equals 2 I_4 at all 15 doubler
+  corners;
+- at generic momentum and on a nonzero-index Hermitian sign matrix sign(H) = diag(1, 1, 1, -1), D satisfies the
+  Ginsparg-Wilson relation {gamma_5, D} = a D gamma_5 D, Luscher's modified chirality hat_gamma_5 = gamma_5(1 - a D) =
+  -sign(H) satisfies hat_gamma_5^2 = I and gamma_5 D + D hat_gamma_5 = 0, the chiral projectors
+  hat_P_- = (1 - hat_gamma_5)/2 and P_+ = (1 + gamma_5)/2 are idempotent with P_+ D = D hat_P_-, and the chiral
+  Jacobian anomaly trace obeys Tr(gamma_5 + hat_gamma_5) = -a Tr(gamma_5 D) = -Tr(sign H) = 2 index(D) = -2 for
+  index(D) = -1.
+
+Structural contrast. Craig's Euclidean construction compares Luescher projectors hat_P_-[U^(n)] across refined lattice
+spacings, relying on 10 + 5-bar cubic anomaly cancellation to make the measure current sum converge; it uses no
+hypercomplex doubling. In the Hamiltonian Kitaev-Wen paper, by contrast, the 64-Majorana register count matches the
++1/-1 eigenspace halving 64 + 64 = 128 of the A_7 chain volume element `chain_volume_element()` (proved symbolically in
+`gororoba-math:lean/GororobaMath/CayleyDickson/ChainVolumeHalving.lean`, `exists_sixtyFour_dim_clifford_eleven_submodule`).
+
+Klein-signature spinors and R_1 single-minus gluon amplitudes (arXiv 2602.12176v2, Guevara, Lupsasca, Skinner,
+Strominger and Weil). In (2,2) Klein signature, real spinors act through the split-quaternion algebra M_2(R) ~=
+ParamTower(-1, +1) with determinant norm x_0^2 + x_1^2 - x_2^2 - x_3^2 [E]. In the half-collinear region R_1
+(omega_1 < 0 < omega_2, ..., omega_n), eq. (39) evaluates the stripped single-minus tree amplitude to
+A_n = 2^-(n-2) prod_{m=2}^{n-1} (sg_{m,m+1} + sg_{1,2..m}), cross-referenced in `gororoba-open` claim C-777.
+`klein_spinor_r1_sign_imbalance` verifies exhaustively for n = 3..6 that A_n != 0 holds on exactly 2^(n-2) of 4^(n-2)
+free sign assignments (exact zero-imbalance support) and matches the exact integer Berends-Giele recursion (eqs. 18-22)
+across monotone nonzero and non-monotone vanishing R_1 kinematic configurations [E]. No Cayley-Dickson zero-divisor
+obstruction enters eq. (39): the chambers are hyperplane arrangements cut by real 2-brackets [a b] = omega_a omega_b
+(z_a - z_b).
 
 ## Contact with the Cayley-Dickson tower: norm-multiplicative subspaces
 
