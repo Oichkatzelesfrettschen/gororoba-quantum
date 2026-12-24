@@ -10,15 +10,19 @@ Perceval, Quandela's SDK, installed as Arch packages, through
 `scripts/qd_platform.py` for account reads and through
 `scripts/qd_mcp_server.py`, an MCP server this repository owns, since
 Quandela publishes none. The live pages stay the authority because they
-change; the captures below record what they said when read.
+change; the captures below record what they said when read. Article 10.2 of the
+cloud terms forbids reverse engineering of the console, so no script reads the
+portal's script files. To read a guide, the terms or the plan again, open its page
+in the browser and quote it with the date; the offer record is also public JSON at
+`https://api.account.quandela.com/api/public/offer/list`.
 
 | Path | Content |
 |---|---|
-| `guide/` | the 32 English guides the webide bundle embeds: user guide, entity management, Quantum Toolbox (`scripts/capture_qd_docs.py --guide`) |
-| `legal/` | the cloud terms of service and privacy policy from the portal bundle, the www.quandela.com privacy policy and legal terms (`--legal`) |
-| `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`--perceval`) |
+| `guide/` | the 32 English guides of the application, as of 2026-10-17: user guide, entity management, Quantum Toolbox (retained and checked, not captured again) |
+| `legal/` | the cloud terms of service and privacy policy, the www.quandela.com privacy policy and legal terms, as of 2026-10-17 (retained and checked, not captured again; the cloud terms changed on 2026-11-15) |
+| `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`scripts/capture_qd_docs.py --perceval`) |
 | `api/` | the OpenAPI descriptions of the cloud API, its QRNG API and the account API (`--api`) |
-| `offer/` | the portal and webide strings that define offers and credits, with the bundle each sits in (`--offer`) |
+| `offer/` | the portal strings that defined offers and credits on 2026-10-17 (retained and checked, not captured again) |
 | `pypi/` | release metadata and file sha256 of perceval-quandela, exqalibur, perceval-interop and scmver (`--pypi`) |
 | `../../evidence/quandela/catalogue.json` | the account snapshot: Explorer platforms, processor records, job limits, token usage (`scripts/qd_platform.py snapshot`) |
 | `platform-specifications.md` | each QPU and simulator: modes, photons, inputs, commands, performance figures at the snapshot and live, the chip architecture, the contradictions in the record, the vendor product pages and the Perceval constraint checker |
@@ -344,7 +348,11 @@ available running`).
 | Personal data | Content carries no personal data | `legal/cloud_terms-of-service.md` 7.9 |
 | Attribution | no citation or acknowledgement clause in either text | both terms texts |
 
-The terms read "Last Updated: November 1st, 2022" (`legal/MANIFEST.json`).
+The table and its article numbers follow the retained terms, "Last Updated:
+November 1st, 2022" (`legal/MANIFEST.json`). The terms that the signed-in portal
+showed on 2026-12-23 carry "Last updated: November 15, 2026"; they change and
+renumber articles, those on results and confidentiality among them, and no copy
+is retained here. Read the current terms in the portal before relying on a row.
 The two privacy texts differ on processing raw data for quality, so an
 unpublished method enters a Quandela job only with that use accepted.
 
