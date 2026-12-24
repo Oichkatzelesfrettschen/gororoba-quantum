@@ -2358,6 +2358,7 @@ def collect(case_dir: Path, poll: float, timeout: float) -> dict[str, Any]:
         moving = (
             "collected_utc",
             "usage_after",
+            "usage_after_utc",
             "usage_absent",
             "couplers_checked",
             "couplers_checked_utc",
