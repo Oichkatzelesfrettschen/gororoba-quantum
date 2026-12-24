@@ -50,7 +50,7 @@ jobs:
 
   types:
     name: types
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
@@ -66,7 +66,7 @@ jobs:
             /docs/**/*.py
             /results/**/*.py
       - uses: ./.github/actions/pins-venv
-      # mypy rechecks the modules that differ from the cache of the last push to main; a cold run takes about 95 s.
+      # mypy rechecks the modules that differ from the cache of the last push to main; a cold run took 127 s on x64.
       - name: Restore the mypy cache of main
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0, Node 24
         with:
@@ -92,10 +92,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1/7, 2/7, 3/7, 4/7, 5/7, 6/7, 7/7]
+        shard: [1/9, 2/9, 3/9, 4/9, 5/9, 6/9, 7/9, 8/9, 9/9]
     steps:
-      # The raw shot files and compiled circuits of results/live are 4.6 GB, over half of what the A5 patterns leave, and
-      # no test here reads them. A test that starts to fails here by its missing file.
+      # The raw shot files, compiled circuits and records of results/live are 5.7 GB of the 8.0 GB that the A5 patterns
+      # leave, so they stay unfetched but for the runs named last, which tests read. A test that starts to read another
+      # run fails here by its missing file: name that file below.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           filter: blob:none
@@ -115,6 +116,28 @@ jobs:
             !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
             !/results/live/*/raw/
             !/results/live/*/*isa.qpy
+            !/results/live/*/record.json
+            /results/live/2026-10-11T152922.787095Z/record.json
+            /results/live/2026-10-11T152922.787095Z/isa.qpy
+            /results/live/2026-10-11T152922.787095Z/raw/
+            /results/live/2026-10-12T055624.091217Z/record.json
+            /results/live/2026-10-12T055624.091217Z/isa.qpy
+            /results/live/2026-10-12T055624.091217Z/raw/
+            /results/live/2026-10-13T083417.634585Z/record.json
+            /results/live/2026-10-13T083417.634585Z/isa.qpy
+            /results/live/2026-10-13T083417.634585Z/raw/
+            /results/live/2026-10-17T214153.170495Z/record.json
+            /results/live/2026-10-17T214153.170495Z/isa.qpy
+            /results/live/2026-10-17T214153.170495Z/raw/
+            /results/live/2026-10-27T012214.435220Z/record.json
+            /results/live/2026-10-28T163139.827337Z/record.json
+            /results/live/2026-11-06T183538.809814Z/record.json
+            /results/live/2026-11-28T041415.297826Z/record.json
+            /results/live/2026-12-12T184146.637291Z/record.json
+            /results/live/2026-12-13T200335.964588Z/record.json
+            /results/live/kingston-wide-control-result/record.json
+            /results/live/kingston-wide-control-result/isa.qpy
+            /results/live/kingston-wide-control-result/raw/
       - uses: ./.github/actions/pins-venv
       # ci/seed_provenance.py compares the reproduction-seed baseline with main's.
       - name: Fetch main
@@ -158,8 +181,9 @@ jobs:
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     steps:
-      # The raw shot files and compiled circuits of results/live are 4.6 GB, over half of what the A5 patterns leave, and
-      # no test here reads them. A test that starts to fails here by its missing file.
+      # The raw shot files, compiled circuits and records of results/live are 5.7 GB of the 8.0 GB that the A5 patterns
+      # leave, so they stay unfetched but for the runs named last, which tests read. A test that starts to read another
+      # run fails here by its missing file: name that file below.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
         with:
           filter: blob:none
@@ -179,6 +203,28 @@ jobs:
             !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
             !/results/live/*/raw/
             !/results/live/*/*isa.qpy
+            !/results/live/*/record.json
+            /results/live/2026-10-11T152922.787095Z/record.json
+            /results/live/2026-10-11T152922.787095Z/isa.qpy
+            /results/live/2026-10-11T152922.787095Z/raw/
+            /results/live/2026-10-12T055624.091217Z/record.json
+            /results/live/2026-10-12T055624.091217Z/isa.qpy
+            /results/live/2026-10-12T055624.091217Z/raw/
+            /results/live/2026-10-13T083417.634585Z/record.json
+            /results/live/2026-10-13T083417.634585Z/isa.qpy
+            /results/live/2026-10-13T083417.634585Z/raw/
+            /results/live/2026-10-17T214153.170495Z/record.json
+            /results/live/2026-10-17T214153.170495Z/isa.qpy
+            /results/live/2026-10-17T214153.170495Z/raw/
+            /results/live/2026-10-27T012214.435220Z/record.json
+            /results/live/2026-10-28T163139.827337Z/record.json
+            /results/live/2026-11-06T183538.809814Z/record.json
+            /results/live/2026-11-28T041415.297826Z/record.json
+            /results/live/2026-12-12T184146.637291Z/record.json
+            /results/live/2026-12-13T200335.964588Z/record.json
+            /results/live/kingston-wide-control-result/record.json
+            /results/live/kingston-wide-control-result/isa.qpy
+            /results/live/kingston-wide-control-result/raw/
       - uses: ./.github/actions/pins-venv
       - name: pytest
         timeout-minutes: 3
