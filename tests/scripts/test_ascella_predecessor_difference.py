@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ascella_predecessor_difference as record  # noqa: E402
 
 RECORD = ROOT / "docs/evidence/ascella-associator-predecessor/job-difference.json"
+SCATTER = ("target_settings_pooled", "scatter_of_single_runs")
 
 
 def retained() -> dict[str, Any]:
@@ -49,6 +50,11 @@ def test_validate_accepts_the_retained_record() -> None:
         (("dark_count_model", "two_photon_held_out", "window_ns_by_mode_two_clicks_only", "8"), 100.0),
         (("intermittence", "target_level_in_the_repeat", "trend", "deviance"), 15.0),
         (("exact_repeats_inside_a_job", record.PREDECESSOR[0], "target", "chi2"), 5.0),
+        (("visibility", "likelihood_ratio_of_the_shift"), 1_000_000.0),
+        ((*SCATTER, "between_jobs_with_the_common_shift", "likelihood_ratio"), 20.0),
+        ((*SCATTER, "between_jobs_with_the_common_shift", "likelihood_ratio"), 1_000_000.0),
+        ((*SCATTER, "inside_a_job", "likelihood_ratio"), 120.0),
+        (("intermittence", "swapped_roles", record.PREDECESSOR[1], "from_the_step", "p"), 0.4),
     ],
 )
 def test_validate_rejects_a_changed_value(path: tuple[str, ...], value: object) -> None:

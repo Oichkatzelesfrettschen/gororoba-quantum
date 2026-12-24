@@ -3,8 +3,8 @@
 Jobs 00 and 01 of 2026-10-29 ran the same 32 settings on one circuit template and were served byte-identical circuits,
 yet their counts are not samples of one distribution ([acquisition decomposition](../acquisition-decomposition/README.md),
 chi-square 577.8 on 155 degrees of freedom). The largest part of the difference is an intermittent detector background on modes 8
-to 10: it comes and goes in the first job and is present in every iteration of the repeat, whose later target settings add an excess that
-time alone does not explain.
+to 10: it comes and goes in the first job and is present in every iteration of the repeat, whose later target settings add an excess
+of open origin.
 
 | Part of the difference | chi-square / df | Reading | Class |
 | --- | --- | --- | --- |
@@ -37,8 +37,7 @@ wrapped predecessors in job 00, and 43.2, 42.4 and 41.8 in job 01. All four wrap
 stretches, and three of the four hot targets into active ones. In job 01, where every iteration has the background, the three kinds
 agree. An effect of the predecessor is not needed; a small one is not excluded.
 
-**Targets against predecessors, per shot.** Target and predecessor iterations alternate, so a background that depends on time alone gives both
-one rate per shot. Clicks per million shots, with the counting error of the ratio:
+**Targets against predecessors, per shot.** Clicks per million shots, with the counting error of the ratio:
 
 | Part | target | predecessor | ratio |
 | --- | --- | --- | --- |
@@ -47,8 +46,10 @@ one rate per shot. Clicks per million shots, with the counting error of the rati
 | job 01, iterations 0 to 9 | 35.8 | 37.0 | 0.97 +- 0.09 |
 | job 01, iterations 10 to 31 | 60.8 | 45.9 | 1.32 +- 0.07 |
 
-The first three rows fit a source that depends on time alone. The last does not: late in the repeat the target settings gain more than the
-predecessors between them. Per sample the targets carry more clicks in every part, since they need 1.6 times as many shots for one kept sample. Five target
+The first three rows fit one rate for both roles; the last rejects a rate that is constant over its part. The two roles occupy different iterations,
+so a rate that changes in time could separate them as well. An exact test lets each predecessor trade places with the target after it, which allows any
+change from pair to pair. From iteration 10 of job 01 on, a cut read from the counts, the target is higher in 10 of 11 pairs (p = 0.0020); over all 16
+pairs of that job p is 0.019, and in job 00 it is 0.88 and 0.99. A source whose swings keep step with the alternation of the roles stays possible. Per sample the targets carry more clicks in every part, since they need 1.6 times as many shots for one kept sample. Five target
 iterations of job 01 (1, 3, 5, 23 and 27) end at the cap of 1,638,400 shots with 19,776 to 20,454 samples in place of 20,480.
 
 **The reported rates.** The rates the provider reported at plan time are 1.5 to 2.4 times higher for job 01. With a
@@ -114,6 +115,10 @@ Single runs scatter by more than counting noise:
 
 A fixed fractional fluctuation would show more strongly in the larger samples of job 01. It shows less, so the scatter of job 00 is the larger
 one, and the two jobs share no common size of it. The predecessor circuits show none.
+
+The same scatter accounts for what separates the jobs run by run. With one statistic for both, the likelihood ratio of the routed counts, the 16 target iterations
+give 133.2 on 79 degrees of freedom between the jobs once the common visibility shift is taken out, 1.69 for each, and the runs of one setting give 208.9 on 120
+inside the jobs, 1.74 for each.
 
 ## What is settled and what is not
 

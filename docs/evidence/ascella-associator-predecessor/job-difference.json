@@ -925,6 +925,32 @@
    "settings": 64,
    "spearman": -0.235605
   },
+  "swapped_roles": {
+   "cases/ascella_associator_predecessor/job-00": {
+    "from_the_step": {
+     "p": 0.879883,
+     "pairs": 11,
+     "target_higher": 6
+    },
+    "whole_job": {
+     "p": 0.993744,
+     "pairs": 16,
+     "target_higher": 9
+    }
+   },
+   "cases/ascella_associator_predecessor/job-01": {
+    "from_the_step": {
+     "p": 0.00195312,
+     "pairs": 11,
+     "target_higher": 10
+    },
+    "whole_job": {
+     "p": 0.0189819,
+     "pairs": 16,
+     "target_higher": 12
+    }
+   }
+  },
   "target_level_in_the_repeat": {
    "constant": {
     "deviance": 88.22,
@@ -1223,6 +1249,16 @@
    "freedom": 20,
    "likelihood_ratio": 62.1362
   },
+  "scatter_of_single_runs": {
+   "between_jobs_with_the_common_shift": {
+    "freedom": 79,
+    "likelihood_ratio": 133.247
+   },
+   "inside_a_job": {
+    "freedom": 120,
+    "likelihood_ratio": 208.945
+   }
+  },
   "with_a_common_shift": {
    "freedom": 19,
    "likelihood_ratio": 19.3297,
@@ -1233,7 +1269,7 @@
    "likelihood_ratio": 8.31284,
    "shifts": {
     "associator LaLb": -0.0139366,
-    "associator Lab": -0.00439583,
+    "associator Lab": -0.00439581,
     "control LaLb": -0.0108254,
     "control Lab": -0.0041846
    }

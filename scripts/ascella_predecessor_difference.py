@@ -124,12 +124,12 @@ def pearson(table: Sequence[Sequence[int]]) -> tuple[float, int]:
 
 
 def golden(function: Callable[[float], float], low: float, high: float) -> float:
-    """The minimizer of a unimodal function, by 120 golden-section steps."""
+    """The minimizer of a unimodal function, by 60 golden-section steps, which narrow the interval by 3e-13."""
     ratio = (math.sqrt(5) - 1) / 2
     a, b = low, high
     x, y = b - ratio * (b - a), a + ratio * (b - a)
     fx, fy = function(x), function(y)
-    for _ in range(120):
+    for _ in range(60):
         if fx <= fy:
             b, y, fy = y, x, fx
             x = b - ratio * (b - a)
@@ -150,18 +150,17 @@ def leakage(counts: Sequence[int], samples: Sequence[int], offsets: Sequence[flo
     if min(offsets) > 0 and slope(0.0) >= 0:
         return 0.0
     low, high = 0.0, 1.0
-    for _ in range(100):
+    for _ in range(55):
         middle = (low + high) / 2
         low, high = (low, middle) if slope(middle) > 0 else (middle, high)
     return high
 
 
-def deviance(jobs: Sequence[Job], photons: int, window: float, modes: Sequence[int]) -> float:
-    """Poisson deviance of the click counts under A_j + window x photons x d_j / T, every A_j at its maximum."""
+def deviance(jobs: Sequence[Job], clicks: dict[int, list[int]], photons: int, window: float) -> float:
+    """Poisson deviance of the clicks by mode under A_j + window x photons x d_j / T, every A_j at its maximum."""
     total = 0.0
     samples = [job.samples() for job in jobs]
-    for mode in modes:
-        counts = [job.clicks(mode) for job in jobs]
+    for mode, counts in clicks.items():
         offsets = [window * job.exposure(mode, photons) for job in jobs]
         a = leakage(counts, samples, offsets)
         for c, n, o in zip(counts, samples, offsets, strict=True):
@@ -171,13 +170,16 @@ def deviance(jobs: Sequence[Job], photons: int, window: float, modes: Sequence[i
 
 
 def window_fit(jobs: Sequence[Job], photons: int) -> dict[str, Any]:
-    window = golden(lambda t: deviance(jobs, photons, t * 1e-9, SENTINELS), 0.0, WINDOW_BOUND_NS)
+    """One window for the eight unrouted modes. The minimization takes at most 44 ms on the build
+    host and stays serial."""
+    clicks = {mode: [job.clicks(mode) for job in jobs] for mode in SENTINELS}
+    window = golden(lambda t: deviance(jobs, clicks, photons, t * 1e-9), 0.0, WINDOW_BOUND_NS)
     freedom = len(SENTINELS) * (len(jobs) - 1)
     return {
         "window_ns": sig(window),
-        "deviance": sig(deviance(jobs, photons, window * 1e-9, SENTINELS)),
+        "deviance": sig(deviance(jobs, clicks, photons, window * 1e-9)),
         "freedom": freedom - 1,
-        "deviance_without_dark_counts": sig(deviance(jobs, photons, 0.0, SENTINELS)),
+        "deviance_without_dark_counts": sig(deviance(jobs, clicks, photons, 0.0)),
         "freedom_without_dark_counts": freedom,
     }
 
@@ -296,8 +298,7 @@ def cold_predecessors(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str,
 
 def role_ratio(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """The clicks on modes 8 to 10 per million shots in target and predecessor iterations, before STEP and from
-    it on, with the ratio of the roles and its counting error. The roles alternate, so a background that depends on time
-    alone gives both roles one rate per shot and the ratio 1."""
+    it on, with the ratio of the roles and its counting error. A rate that is constant in a part gives the ratio 1."""
     clicks, _samples = series(job, DARK_MODES)
     target = np.array([s["role"] == "target" for s in settings])
     late = np.arange(len(settings)) >= STEP
@@ -308,6 +309,20 @@ def role_ratio(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
         error = high / low * math.sqrt(sum(1 / c for c in counts))
         parts[name] = {"target": sig(high), "predecessor": sig(low), "ratio": sig(high / low), "error": sig(error)}
     return parts
+
+
+def swapped_roles(job: Job, start: int) -> dict[str, Any]:
+    """The exact two-sided p of the difference of the roles in clicks on modes 8 to 10 per shot, when each predecessor
+    and the target after it may trade places. It allows a rate that changes between pairs in any way, and inside a pair
+    without regard to the role."""
+    clicks, _samples = series(job, DARK_MODES)
+    rate = clicks / job.shots
+    difference = rate[start + 1 :: 2] - rate[start::2]
+    sums = np.zeros(1)
+    for value in difference:
+        sums = np.concatenate([sums + value, sums - value])
+    p = float((np.abs(sums) >= abs(float(difference.sum())) * (1 - 1e-9)).mean())
+    return {"pairs": len(difference), "target_higher": int((difference > 0).sum()), "p": sig(p)}
 
 
 def targets_by_predecessor(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str, float]:
@@ -416,53 +431,89 @@ def setting_visibility(job: Job, settings: Sequence[dict[str, Any]]) -> dict[str
     return {"settings": values, "chi2": sig(chi2), "freedom": len(fits) - 1}
 
 
+def shift_ratio(shift: float, slope: np.ndarray, first: np.ndarray, second: np.ndarray) -> float:
+    """The likelihood ratio, summed over the rows, of counts whose first law is free in each row and whose second law is
+    the first plus shift times the slope. The free law solves l = (first + second l / (l + shift slope)) / N."""
+    law = (first + second) / (first + second).sum(axis=1, keepdims=True)
+    for _ in range(400):
+        update = first + second * law / np.clip(law + shift * slope, 1e-12, None)
+        update = update / update.sum(axis=1, keepdims=True)
+        change = float(np.abs(update - law).max())
+        law = update
+        if change < 1e-15:
+            break
+    other = np.clip(law + shift * slope, 1e-12, None)
+    total = 0.0
+    for counts, model in ((first, law), (second, other / other.sum(axis=1, keepdims=True))):
+        share = counts / counts.sum(axis=1, keepdims=True)
+        total += 2 * float((counts * np.log(np.where(counts > 0, share, model) / model)).sum())
+    return total
+
+
 def pooled_settings(jobs: Sequence[Job], settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """The routed distribution of each target setting, its four runs added in each job, job against job: the likelihood
     ratio against one distribution for both jobs, and against distributions that differ by one visibility shift common
-    to the four settings. The distribution of the first job is free in both."""
+    to the four settings or by one for each. The distribution of the first job is free throughout. The same ratio, run
+    by run, measures the scatter: the 16 target iterations job against job with one shift, and the four runs of each
+    setting inside a job. All of it takes 69 to 89 ms on the build host, so the minimizations stay serial."""
     names = [f"{s['block']} {s['route']}" for s in settings if s["role"] == "target"]
+    kinds = sorted(set(names))
     tables = [laws(job, settings) for job in jobs]
     middle = visibility([row for table in tables for row in table])[0]
-    rows = []
-    for name in sorted(set(names)):
-        chosen = [i for i, n in enumerate(names) if n == name]
-        pure, mixed, _counts = tables[0][chosen[0]]
+    slopes = []
+    for pure, mixed, _counts in tables[0]:
         high, low = (v * pure + (1 - v) * mixed for v in (middle + 1e-4, middle - 1e-4))
-        slope = (high / high.sum() - low / low.sum()) / 2e-4
-        first, second = (sum((table[i][2] for i in chosen), np.zeros(len(PAIRS))) for table in tables)
-        require(bool((first + second > 0).all()), "every routed pair has counts")
-        rows.append((slope, first, second))
-
-    def ratio(shift: float, chosen: Sequence[tuple[np.ndarray, np.ndarray, np.ndarray]] = tuple(rows)) -> float:
-        total = 0.0
-        for slope, first, second in chosen:
-            law = (first + second) / (first + second).sum()
-            for _ in range(400):
-                law = first + second * law / np.clip(law + shift * slope, 1e-12, None)
-                law = law / law.sum()
-            other = np.clip(law + shift * slope, 1e-12, None)
-            for counts, model in ((first, law), (second, other / other.sum())):
-                seen = counts > 0
-                total += 2 * float((counts[seen] * np.log(counts[seen] / counts.sum() / model[seen])).sum())
-        return total
-
-    best = golden(ratio, -0.05, 0.05)
-    freedom = len(rows) * (len(PAIRS) - 1)
-    own = [golden(lambda x, row=row: ratio(x, (row,)), -0.05, 0.05) for row in rows]  # type: ignore[misc]
-    separate = sum(ratio(x, (row,)) for x, row in zip(own, rows, strict=True))
+        slopes.append((high / high.sum() - low / low.sum()) / 2e-4)
+    runs = [np.array([counts for _p, _m, counts in table]) for table in tables]
+    chosen = [[i for i, name in enumerate(names) if name == kind] for kind in kinds]
+    slope = np.array([slopes[index[0]] for index in chosen])
+    first, second = (np.array([table[index].sum(axis=0) for index in chosen]) for table in runs)
+    require(bool((first + second > 0).all()), "every routed pair has counts")
+    best = golden(lambda x: shift_ratio(x, slope, first, second), -0.05, 0.05)
+    own = [
+        golden(lambda x, k=k: shift_ratio(x, slope[k : k + 1], first[k : k + 1], second[k : k + 1]), -0.05, 0.05)  # type: ignore[misc]
+        for k in range(len(kinds))
+    ]
+    separate = sum(shift_ratio(x, slope[k : k + 1], first[k : k + 1], second[k : k + 1]) for k, x in enumerate(own))
+    freedom = len(kinds) * (len(PAIRS) - 1)
+    inside = 0.0
+    for table in runs:
+        for index in chosen:
+            pooled = table[index].sum(axis=0)
+            share = table[index] / table[index].sum(axis=1, keepdims=True) / (pooled / pooled.sum())
+            inside += 2 * float((table[index] * np.log(np.where(table[index] > 0, share, 1.0))).sum())
+    between = shift_ratio(best, np.array(slopes), *runs)
     return {
-        "one_distribution": {"likelihood_ratio": sig(ratio(0.0)), "freedom": freedom},
-        "with_a_common_shift": {"likelihood_ratio": sig(ratio(best)), "freedom": freedom - 1, "shift": sig(best)},
+        "one_distribution": {
+            "likelihood_ratio": sig(shift_ratio(0.0, slope, first, second)),
+            "freedom": freedom,
+        },
+        "with_a_common_shift": {
+            "likelihood_ratio": sig(shift_ratio(best, slope, first, second)),
+            "freedom": freedom - 1,
+            "shift": sig(best),
+        },
         "with_a_shift_for_each_setting": {
             "likelihood_ratio": sig(separate),
-            "freedom": freedom - len(rows),
-            "shifts": {name: sig(x) for name, x in zip(sorted(set(names)), own, strict=True)},
+            "freedom": freedom - len(kinds),
+            "shifts": {name: sig(x) for name, x in zip(kinds, own, strict=True)},
+        },
+        "scatter_of_single_runs": {
+            "between_jobs_with_the_common_shift": {
+                "likelihood_ratio": sig(between),
+                "freedom": len(names) * (len(PAIRS) - 1) - 1,
+            },
+            "inside_a_job": {
+                "likelihood_ratio": sig(inside),
+                "freedom": len(jobs) * (len(names) - len(kinds)) * (len(PAIRS) - 1),
+            },
         },
     }
 
 
 def visibility_record(jobs: Sequence[Job], settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """The visibility of each job, its scatter over the 16 target iterations, and the shift between the jobs."""
+    """The visibility of each job, its scatter over the 16 target iterations, and the shift between the jobs. The fits
+    take 50 to 58 ms on the build host and stay serial."""
     tables = [laws(job, settings) for job in jobs]
     rows, values, errors = [], [], []
     for table in tables:
@@ -534,6 +585,10 @@ def build_result() -> dict[str, Any]:
             "target_level_in_the_repeat": target_level(repeat, manifest[0]),
             "targets_by_predecessor": {job.path: targets_by_predecessor(job, manifest[0]) for job in (first, repeat)},
             "clicks_per_million_shots": {job.path: role_ratio(job, manifest[0]) for job in (first, repeat)},
+            "swapped_roles": {
+                job.path: {"from_the_step": swapped_roles(job, STEP), "whole_job": swapped_roles(job, 0)}
+                for job in (first, repeat)
+            },
         },
         "repeats_inside_a_job": {job.path: repeats(job, kinds[0]) for job in (first, repeat)},
         "target_settings_pooled": pooled_settings((first, repeat), manifest[0]),
@@ -578,12 +633,16 @@ def validate(result: dict[str, Any]) -> None:
     require(quiet["chi2"] < 1.5 * quiet["freedom"], "the predecessor settings agree on the routed modes")
     shift = result["visibility"]
     target = difference["target focal"]
-    between = (target["chi2"] - shift["likelihood_ratio_of_the_shift"]) / (target["freedom"] - 1)
-    inside = [row["focal"] for row in result["repeats_inside_a_job"].values()]
-    within = sum(row["chi2"] for row in inside) / sum(row["freedom"] for row in inside)
+    require(target["freedom"] == 80 and 160 < target["chi2"] < 190, "the target runs differ between the jobs")
+    scatter = result["target_settings_pooled"]["scatter_of_single_runs"]
+    outer, inner = scatter["between_jobs_with_the_common_shift"], scatter["inside_a_job"]
+    require((outer["freedom"], inner["freedom"]) == (79, 120), "degrees of freedom of the scatter of single runs")
+    between, inside = (row["likelihood_ratio"] / row["freedom"] for row in (outer, inner))
+    require(inside > 1.5, "the runs of one setting scatter by more than counting noise inside a job")
+    require(abs(between / inside - 1) < 0.15, "after the common shift the jobs differ as much as runs inside a job")
     exact = [row["target"] for row in result["exact_repeats_inside_a_job"].values()]
     same = sum(row["chi2"] for row in exact) / sum(row["freedom"] for row in exact)
-    require(between < within and between < same, "less excess between the jobs than inside them, visibility removed")
+    require(same > 1.5, "the scatter stays when the predecessor is the same")
     bursts = result["intermittence"]
     cold = bursts["cold_predecessors"][PREDECESSOR[0]]
     unsteady, steady = (cold[name]["dispersion"] for name in ("modes 8 to 10", "modes 4 to 7"))
@@ -597,6 +656,11 @@ def validate(result: dict[str, Any]) -> None:
     require(max(kinds[1].values()) < 1.1 * min(kinds[1].values()), "job 01: the three kinds agree within 10 %")
     late = shots[PREDECESSOR[1]]["after"]
     require(late["ratio"] - 1 > 4 * late["error"], "late in the repeat the target settings click more per shot")
+    swapped = {path: bursts["swapped_roles"][path] for path in PREDECESSOR}
+    require(all(row["p"] > 0.5 for row in swapped[PREDECESSOR[0]].values()), "job 00: the roles may trade places")
+    trade = swapped[PREDECESSOR[1]]
+    require(trade["from_the_step"]["p"] < 0.005, "job 01 from the step on: the roles may not trade places")
+    require(0.01 < trade["whole_job"]["p"] < 0.05, "job 01 as a whole: weaker evidence")
     level = bursts["target_level_in_the_repeat"]
     step, trend = level["step"], level["trend"]
     require(step["deviance"] < 24 and trend["deviance"] > 36, "one step fits the target clicks and a trend does not")
@@ -610,6 +674,8 @@ def validate(result: dict[str, Any]) -> None:
     pooled = result["target_settings_pooled"]
     one_law, shifted = pooled["one_distribution"], pooled["with_a_common_shift"]
     require(one_law["likelihood_ratio"] > 3 * one_law["freedom"], "the target settings differ between the jobs")
+    gain = one_law["likelihood_ratio"] - shifted["likelihood_ratio"]
+    require(abs(shift["likelihood_ratio_of_the_shift"] - gain) < 1, "two routes to the likelihood ratio of the shift")
     require(shifted["likelihood_ratio"] < 1.5 * shifted["freedom"], "one shift takes up most of the difference")
     own = pooled["with_a_shift_for_each_setting"]
     require([row["freedom"] for row in (one_law, shifted, own)] == [20, 19, 16], "degrees of freedom of the three fits")
@@ -656,6 +722,11 @@ def self_test() -> None:
     mixed = intermittence(np.array([5.0, 45.0] * 20), np.full(40, 1000.0))
     require(stretch["dispersion"] > 10 and stretch["persistence"] > 0.5, "stretches are dispersed and persistent")
     require(mixed["dispersion"] > 10 and mixed["persistence"] < -0.5, "an alternation is dispersed and not persistent")
+    slope = np.array([[0.2, -0.1, -0.1]])
+    law = np.array([[0.2, 0.3, 0.5]])
+    moved = 5000 * (law + 0.1 * slope)
+    require(shift_ratio(0.1, slope, 1000 * law, moved) < 1e-9, "counts at the shifted law have likelihood ratio 0")
+    require(shift_ratio(0.0, slope, 1000 * law, moved) > 1, "without the shift they do not")
     print("self-test passed")
 
 
