@@ -1,6 +1,8 @@
 # IQM Garnet arm of the four-qubit Grover depth law
 
-Status: written case awaiting the owner's approval. Nothing is submitted, the `garnet:mock` twin included. The bytes
+Status: held, not submitted to `garnet`. The review of 2026-12-24 found that the design confuses ordinary drift with a
+bend (section "Why the case is held"). The `garnet:mock` job `01a2a61f-5910-723a-b485-358dc82527dd` accepted the bytes at
+0 credits with a compile estimate of 8.12 s. The bytes
 below are built with `build --live` against Garnet calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5` (read
 2026-12-24T03:28Z) and pass `check` in the pinned `iqm-pin` environment (`docs/PYTHON.md`, Defaults). Garnet replaces its
 set about daily, and a new set means a rebuild, a new digest and a fresh approval.
@@ -134,6 +136,20 @@ noise statistic, and meets the rules that carry over: a mutated circuit fails th
 the job's center, the k = 0 circuits are the arm whose ideal signal is uniform, the digest binds the prediction, and mock
 runs and other calibration sets are refused. No kernel-minus-control difference applies. A coherent first-order error is
 the effect under test, so nothing in the job cancels it.
+
+## Why the case is held
+
+Computed on the committed prediction (33,600 kept shots per depth and mark):
+
+- The compile measures the marked bits on different qubits at k = 1 (QB13, QB18, QB9, QB14) and at k = 2 and 3 (QB9, QB13,
+  QB18, QB14), and `analyze` applies no readout correction. A rise of the QB18 error on a prepared 1 from 0.037 to 0.09, which
+  passes the 0.90 void floor, moves f by +3.0 se for mark 1011 and -3.9 se for 0100; the same on QB13 moves it by -3.9 and
+  +3.4 se. Each 0.01 of such a rise moves f by about 0.65 se.
+- The mirrored order cancels a linear drift and leaves a quadratic one: k = 3 of mark 1011 sits at positions 0 and 19, k = 1 at
+  9 and 10. A quadratic drift of -0.02 at the ends of the job moves f by -3.6 and -2.8 se.
+
+A successor keeps one measurement order at every depth, corrects p_k with the readout pair, balances the squared
+positions over the depths, and names the decision that each verdict changes.
 
 ## Falsifiers
 
