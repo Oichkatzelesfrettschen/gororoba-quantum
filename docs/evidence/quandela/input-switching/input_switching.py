@@ -28,6 +28,8 @@ sys.path.insert(0, str(HERE.parent / "opening-states"))
 
 import opening_states  # noqa: E402
 
+import parallel  # noqa: E402  (on sys.path once opening_states is imported)
+
 mesh = opening_states.mesh
 RECORD = HERE / "result.json"
 OUTAGE_DAY = "2026-11-28"
@@ -92,53 +94,68 @@ def summary(submitted: str, name: str, rows: list[dict[str, Any]]) -> dict[str, 
     }
 
 
-def record() -> dict[str, Any]:
+def run_findings(item: tuple[str, Path]) -> dict[str, Any]:
+    """What one run adds to the record; the unit that parallel.ordered_map maps."""
+    name, run = item
     ideal = Ideals()
-    switching, steady, repeats = [], [], []
+    submitted = json.loads((run / "submission.json").read_text(encoding="utf-8"))["submitted_utc"]
+    rows = one_photon_settings(run, ideal)
+    switches = len({row["input"] for row in rows}) > 1
+    design = json.loads((run / "cases.json").read_text(encoding="utf-8")).get("settings") or []
     own: list[float] = []
     held: list[float] = []
     copied: list[float] = []
-    settings = 0
-    for name, run in opening_states.collected():
-        submitted = json.loads((run / "submission.json").read_text(encoding="utf-8"))["submitted_utc"]
-        rows = one_photon_settings(run, ideal)
-        settings += len(rows)
-        if len({row["input"] for row in rows}) > 1:
-            switching.append(summary(submitted, name, rows))
-        elif rows and submitted >= OUTAGE_DAY:
-            steady.append(summary(submitted, name, rows))
-        design = json.loads((run / "cases.json").read_text(encoding="utf-8")).get("settings") or []
-        for before, row in zip([None, *rows], rows, strict=False):
-            failed = submitted[:10] == OUTAGE_DAY and row["input"] == 20 and row["distance"] > opening_states.LIMIT
-            if failed and len({entry["input"] for entry in rows}) > 1:
-                shares, served = row["shares"], row["mesh"]
-                own.append(min(opening_states.distance(shares, ideal(served, k)) for k in range(mesh.MODES)))
-                if before is not None and before["mesh"] != served:
-                    held.append(opening_states.distance(shares, ideal(before["mesh"], 20)))
-                    copied.append(opening_states.distance(shares, before["shares"]))
-            if before is None or before["index"] + 1 != row["index"]:
-                continue
-            to_before = opening_states.distance(row["shares"], ideal(before["mesh"], before["input"]))
-            if to_before < NEAR and row["distance"] > FAR:
-                asked = np.zeros(mesh.MODES)
-                column = np.array(design[row["index"]]["column"])
-                asked[: len(column)] = (column**2).sum(axis=1)
-                returned = ideal(row["mesh"], row["input"])
-                repeats.append(
-                    {
-                        "job": name,
-                        "index": row["index"],
-                        "distance_from_own": f"{row['distance']:.3f}",
-                        "distance_from_setting_before": f"{to_before:.3f}",
-                        "returned_circuit_from_the_requested_one": f"{opening_states.distance(asked, returned):.3f}",
-                    }
-                )
+    repeats = []
+    for before, row in zip([None, *rows], rows, strict=False):
+        failed = submitted[:10] == OUTAGE_DAY and row["input"] == 20 and row["distance"] > opening_states.LIMIT
+        if failed and switches:
+            shares, served = row["shares"], row["mesh"]
+            own.append(min(opening_states.distance(shares, ideal(served, k)) for k in range(mesh.MODES)))
+            if before is not None and before["mesh"] != served:
+                held.append(opening_states.distance(shares, ideal(before["mesh"], 20)))
+                copied.append(opening_states.distance(shares, before["shares"]))
+        if before is None or before["index"] + 1 != row["index"]:
+            continue
+        to_before = opening_states.distance(row["shares"], ideal(before["mesh"], before["input"]))
+        if to_before < NEAR and row["distance"] > FAR:
+            asked = np.zeros(mesh.MODES)
+            column = np.array(design[row["index"]]["column"])
+            asked[: len(column)] = (column**2).sum(axis=1)
+            returned = ideal(row["mesh"], row["input"])
+            repeats.append(
+                {
+                    "job": name,
+                    "index": row["index"],
+                    "distance_from_own": f"{row['distance']:.3f}",
+                    "distance_from_setting_before": f"{to_before:.3f}",
+                    "returned_circuit_from_the_requested_one": f"{opening_states.distance(asked, returned):.3f}",
+                }
+            )
+    return {
+        "settings": len(rows),
+        "meshes": set(ideal.elements),
+        "switching": [summary(submitted, name, rows)] if switches else [],
+        "steady": [summary(submitted, name, rows)] if rows and not switches and submitted >= OUTAGE_DAY else [],
+        "own": own,
+        "held": held,
+        "copied": copied,
+        "repeats": repeats,
+    }
+
+
+def record() -> dict[str, Any]:
+    found = parallel.ordered_map(run_findings, opening_states.collected(), min_items=2)
+
+    def joined(key: str) -> list[Any]:
+        return [entry for part in found for entry in part[key]]
+
+    own, held, copied = joined("own"), joined("held"), joined("copied")
     return {
         "schema": "belenos-input-switching-v1",
-        "one_photon_settings": settings,
-        "meshes": len(ideal.elements),
-        "switching_jobs": switching,
-        "same_input_jobs": steady,
+        "one_photon_settings": sum(part["settings"] for part in found),
+        "meshes": len(set(joined("meshes"))),
+        "switching_jobs": joined("switching"),
+        "same_input_jobs": joined("steady"),
         "failing_input_20": {
             "settings": len(own),
             "least_distance_from_any_input_of_the_same_mesh": f"{min(own):.3f}",
@@ -146,7 +163,7 @@ def record() -> dict[str, Any]:
             "least_distance_from_the_mesh_before_at_input_20": f"{min(held):.3f}",
             "least_distance_from_the_counts_before": f"{min(copied):.3f}",
         },
-        "repeats_of_the_setting_before": repeats,
+        "repeats_of_the_setting_before": joined("repeats"),
     }
 
 

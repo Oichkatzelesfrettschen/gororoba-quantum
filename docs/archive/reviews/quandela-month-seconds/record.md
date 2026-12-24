@@ -40,3 +40,12 @@ Tried without success: every other month boundary, the callers of `plan` and `su
 | the stored Ascella submissions under `cases/` were left out of the floors test | Fixed: 21 readings, least forecast 0.7374 and 0.9691, largest dark count 12,005 |
 | "no plan needs several inputs" overlooks candidate C1 | Fixed: the record names it |
 | a malformed balance file raises a traceback; `plan` needs the token's private directory | Boundary: both stop before a request that creates a job |
+
+## Codex, 21fd1a327
+
+| Finding | Disposition |
+|---|---|
+| a second collection of a job fails, since `usage_after_utc` differs from the retained one or is absent from it | Fixed: the comparison leaves the field out, with a test that fails without the fix in both cases |
+| `input_switching.py` reads the runs one after another | Fixed: `parallel.ordered_map` over the runs; 9.9 s before, 4.5 s after, the same record |
+
+The hosted tests of that commit fail in `belenos_job16_replay.py --offline-plan`: the plan now reads the month, which needs the job token, and the local runs held one. The offline plan takes a full month as its stand-in and says so; the tests pass with `QUANDELA_TOKEN_FILE` unset.
