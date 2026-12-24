@@ -70,7 +70,7 @@ import subprocess
 import sys
 import zlib
 from collections import Counter
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -889,61 +889,51 @@ def shrink_problems(
     return raised + moved
 
 
-@functools.cache
-def _renames_at(root: Path, ref: str) -> dict[str, str]:
+def base_renames() -> dict[str, str]:
+    """Pre-move path to present path for every file the change moves since BASE_REF. The diff reads the working tree,
+    as the baseline and allocation reads do, and carries no pathspec, since a pathspec hides the deleted source from
+    the rename detector. A move that leaves a file at the old path is no rename here, and its rows are refused."""
     named = subprocess.run(
-        ["git", "diff", "--name-status", "-M", "--diff-filter=R", ref, "HEAD"], cwd=root, capture_output=True, text=True
+        ["git", "diff", "--name-status", "-z", "-M", "--diff-filter=R", BASE_REF],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
     )
     if named.returncode != 0:
         return {}
-    pairs = {}
-    for line in named.stdout.splitlines():
-        fields = line.split("\t")
-        if len(fields) == 3 and fields[0].startswith("R"):
-            pairs[fields[2]] = fields[1]
-    return pairs
-
-
-def base_renames() -> dict[str, str]:
-    """Head path to pre-rename path for every file BASE_REF holds under another name, cached per repository and
-    reference. The diff carries no pathspec, since a pathspec hides the deleted source from the rename detector and
-    every pair is lost."""
-    return _renames_at(ROOT, BASE_REF)
-
-
-def moved_baseline(base: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The base baseline with each row of a moved file under its head path, so a move compares row for row and a
-    constant row stays a constant row; a row of a file that did not move is unchanged."""
-    heads = {old: new for new, old in base_renames().items()}
-    return [{**row, "path": heads.get(row["path"], row["path"])} for row in base]
+    fields = named.stdout.split("\0")
+    return dict(zip(fields[1::3], fields[2::3], strict=False))
 
 
 def base_file_literals(path: str) -> Counter[Key]:
-    """The seed literal counts of one head file as BASE_REF holds it, read at its pre-rename path when the change
-    moves it and keyed by the head path; empty when BASE_REF lacks it, and for a path the change moves away, whose
-    literals belong to its head path."""
-    renames = base_renames()
-    if path in renames.values() and path not in renames:
-        return Counter()
-    shown = subprocess.run(
-        ["git", "show", f"{BASE_REF}:{renames.get(path, path)}"], cwd=ROOT, capture_output=True, text=True
-    )
+    """The seed literal counts of one file as BASE_REF holds it; empty when BASE_REF lacks the file."""
+    shown = subprocess.run(["git", "show", f"{BASE_REF}:{path}"], cwd=ROOT, capture_output=True, text=True)
     if shown.returncode != 0:
         return Counter()
     return Counter(text_literals(path, shown.stdout)[0])
 
 
-def base_allocated(paths: Sequence[str]) -> Counter[Key]:
-    """Allocation counts per literal key of the head paths in BASE_REF's allocations.json; empty when BASE_REF lacks
-    the file. Each base allocation is keyed by the head path of its file, as base_file_literals keys its literals,
-    so a move frees no draw index the file still uses."""
+def base_allocated() -> Counter[Key]:
+    """Allocation counts per literal key in BASE_REF's allocations.json; empty when BASE_REF lacks the file."""
     relative = ALLOCATIONS.relative_to(ROOT).as_posix()
     shown = subprocess.run(["git", "show", f"{BASE_REF}:{relative}"], cwd=ROOT, capture_output=True, text=True)
     if shown.returncode != 0:
         return Counter()
-    wanted = set(paths)
-    rows = moved_baseline(parse_rows(shown.stdout, relative, "allocations"))
-    return Counter((row["path"], row["name"], row["value"]) for row in rows if row["path"] in wanted)
+    return Counter(
+        (row["path"], row["name"], row["value"]) for row in parse_rows(shown.stdout, relative, "allocations")
+    )
+
+
+def freed_draw_problems(head: list[dict[str, Any]], moved: set[str], freed: set[int]) -> list[str]:
+    """Rows of a moved file that hold a value whose QRNG allocation the change drops. The rename detector pairs files
+    by similarity and may pair a moved consumer with another deleted file's rows, so the value decides."""
+    return [
+        f"ci/reproduction_seeds.json: {row['path']} {row['name']} lists {value}, a draw allocated on {BASE_REF}"
+        for row in head
+        if row["path"] in moved
+        for value in row_values(row)
+        if value in freed
+    ]
 
 
 def unaccounted(literals: dict[str, Counter[Key]], allocated: Counter[Key]) -> dict[str, Counter[Key]]:
@@ -967,13 +957,22 @@ def base_baseline() -> list[dict[str, Any]] | None:
 
 
 def check_shrink() -> int:
+    """A moved file keeps the baseline rows it had and gains none: its base rows are read under its present path, and
+    the exemption for literals that the base tree holds covers only files that did not move."""
     base = base_baseline()
-    base = None if base is None else moved_baseline(base)
     head = load(BASELINE, "seeds")
-    paths = [] if base is None else sorted({key[0] for key, _, _ in raised_rows(base, head)})
-    literals = dict(zip(paths, parallel.ordered_map(base_file_literals, paths), strict=True))
-    base_literals = unaccounted(literals, base_allocated(paths) if paths else Counter())
-    problems = [] if base is None else shrink_problems(base, head, base_literals)
+    problems: list[str] = []
+    if base is not None:
+        renames = base_renames()
+        base = [{**row, "path": renames.get(row["path"], row["path"])} for row in base]
+        paths = sorted({key[0] for key, _, _ in raised_rows(base, head)})
+        still = [path for path in paths if path not in renames]
+        literals = dict(zip(still, parallel.ordered_map(base_file_literals, still), strict=True))
+        allocated = base_allocated() if paths or renames else Counter()
+        kept = {row["value"] for row in load(ALLOCATIONS, "allocations")} if renames else set()
+        freed = {value for _, _, value in allocated} - kept
+        problems = shrink_problems(base, head, unaccounted(literals, allocated))
+        problems += freed_draw_problems(head, set(renames.values()), freed)
     if problems:
         raise SeedError("\n".join(problems))
     print(f"seed provenance: reproduction seeds only shrink against {BASE_REF}")
