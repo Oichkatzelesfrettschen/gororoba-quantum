@@ -98,3 +98,26 @@ def test_surreal_sedenion_pairs_are_zero_divisors() -> None:
     result = checks.surreal_sedenion_zero_divisors()
     if result != {"(e_1 + e_10)(e_5 + e_14)": True, "(e_3 + e_10)(e_6 - e_15)": True}:
         raise AssertionError(f"zero-divisor pairs {result}")
+
+
+def test_overlap_ginsparg_wilson_and_luscher_index() -> None:
+    result = checks.overlap_ginsparg_wilson_luscher()
+    if result != {
+        "massless_corners": 1,
+        "lifted_corners": 15,
+        "generic_gw_and_axial_hold": True,
+        "nonzero_index": -1,
+        "jacobian_trace": -2,
+    }:
+        raise AssertionError(f"overlap check {result}")
+
+
+def test_klein_spinor_and_r1_sign_imbalance_match_berends_giele() -> None:
+    result = checks.klein_spinor_r1_sign_imbalance()
+    if result["free_sign_nonzero_counts"] != {"3": [2, 4], "4": [4, 16], "5": [8, 64], "6": [16, 256]}:
+        raise AssertionError(f"free sign counts {result}")
+    if result["kinematic_r1_matches_bg"] != [-1, 1, -1, 0, -1, 0, 1]:
+        raise AssertionError(f"kinematic amplitudes {result}")
+    # Negative control: a single mismatched sign pair makes the R_1 product formula vanish.
+    if checks._r1_product_formula([1, -1], [1, 1]) != 0:
+        raise AssertionError("mismatched R_1 sign pair must vanish")
