@@ -50,9 +50,11 @@ def plane_values(extent: np.ndarray, coarse: np.ndarray, limit: int) -> list[tup
     return [tuple(c) for c in itertools.product(*ranges)]
 
 
-def plane_count(world, slab, G, ref, coarse, fine, values, extent, x, device) -> tuple[float, float, int, int]:
+def plane_count(
+    world, slab, G, ref, coarse, fine, values, extent, x, device, admit=None
+) -> tuple[float, float, int, int]:
     """Admitted-point estimate of one plane from the slab's points x in [-1, 1]^len(fine): (count, standard error,
-    in-cube samples, admitted samples)."""
+    in-cube samples, admitted samples). admit replaces cs.admit (geometry_admit)."""
     frame, sky19 = world.frame, world.sky19
     dims, samples = G.shape[0], len(x)
     n = np.zeros((samples, dims))
@@ -62,7 +64,7 @@ def plane_count(world, slab, G, ref, coarse, fine, values, extent, x, device) ->
     inside = (np.abs(u) <= 1.0).all(axis=1)
     if not inside.any():
         return 0.0, 0.0, 0, 0
-    ok = cs.admit(frame, sky19, ref, frame.params_from_unit(slab, u[inside]), device)
+    ok = (admit or cs.admit)(frame, sky19, ref, frame.params_from_unit(slab, u[inside]), device)
     k = int(ok.sum())
     volume = float(np.prod(2.0 * extent[fine])) if len(fine) else 1.0
     p = k / samples
@@ -71,7 +73,35 @@ def plane_count(world, slab, G, ref, coarse, fine, values, extent, x, device) ->
     return volume * p, volume * float(np.sqrt(p * (1.0 - p) / samples)), int(inside.sum()), k
 
 
-def slab_count(world, slab, coarse_planes, samples, device, max_planes, log) -> dict[str, Any]:
+def geometry_admit(lib: Path, device):
+    """cs.admit through geometry.cu: Kepler nodes, interpolation, projection and each member's largest distance from
+    the reference track in one launch. The wide fused unit's geometry records hold its decisions equal to cs.admit's
+    on slabs 2 and 4; rows with a non-finite parameter fail, as in cs.admit, and never reach the kernel."""
+    import blind_s19_ccd3_wide_fused_unit as fu
+    import torch
+
+    geo, state = fu.load_geometry(lib), {}
+
+    def admit(frame, sky19, ref, P, device_=None, chunk=1 << 16):
+        P = np.asarray(P, np.float64)
+        finite = np.isfinite(P).all(axis=1)
+        key = np.asarray(ref, np.float64).tobytes()
+        if state.get("key") != key:
+            sky19.torch_track(frame, P[finite][:1], device)
+            state.update(key=key, tracker=fu.GeometryTracker(geo, sky19.tracker))
+            state["ref"] = torch.as_tensor(np.asarray(ref, np.float64), device=device)
+        rows = np.flatnonzero(finite)
+        ok = np.zeros(len(P), bool)
+        for a in range(0, len(rows), chunk):
+            r = rows[a : a + chunk]
+            worst = state["tracker"].run(frame, torch.as_tensor(P[r], device=device), state["ref"])
+            ok[r] = cs.to_numpy(worst <= cs.ADMIT_PX)
+        return ok
+
+    return admit
+
+
+def slab_count(world, slab, coarse_planes, samples, device, max_planes, log, admit=None) -> dict[str, Any]:
     frame, sky19, space = world.frame, world.sky19, world.space
     ref = sky19.track(frame, cs.reference_params(frame), device)[0]
     later = [world.skies[space.strips[s][-1]] for s in (59, 73)]
@@ -89,7 +119,7 @@ def slab_count(world, slab, coarse_planes, samples, device, max_planes, log) -> 
     x = cs.halton(samples, max(len(fine), 1), 1)[:, : len(fine)]  # in [-1, 1]
     total, var, planes = 0.0, 0.0, []
     for c in values:
-        count, se, inside, k = plane_count(world, slab, G, ref, coarse, fine, c, extent, x, device)
+        count, se, inside, k = plane_count(world, slab, G, ref, coarse, fine, c, extent, x, device, admit)
         total += count
         var += se * se
         planes.append({"coarse": list(c), "count": count, "se": se, "inside": inside, "admitted_samples": k})
@@ -118,6 +148,7 @@ def main(argv=None):
     ap.add_argument("--coarse-planes", type=float, default=8.0, help="an axis spanning fewer planes is enumerated")
     ap.add_argument("--samples", type=int, default=400_000, help="Halton points per plane")
     ap.add_argument("--max-planes", type=int, default=256)
+    ap.add_argument("--geometry", type=Path, help="directory holding libgeometry.so: admission through geometry.cu")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.samples < 1 or a.coarse_planes < 0:
@@ -129,13 +160,15 @@ def main(argv=None):
     space = cs.SPACES[a.space]
     world = cs.World(a.root, None, space, a.field, fetch=False)
     chosen = [int(x) for x in a.slabs.split(",")] if a.slabs else list(range(len(space.slabs)))
+    admit = geometry_admit(a.geometry, device) if a.geometry else None
     started, slabs = time.time(), []
     for slab in chosen:
         try:
-            slabs.append(slab_count(world, slab, a.coarse_planes, a.samples, device, a.max_planes, print))
+            slabs.append(slab_count(world, slab, a.coarse_planes, a.samples, device, a.max_planes, print, admit))
         except cs.InfeasibleSlab:
             slabs.append({"slab": slab, "infeasible": True})
-    out = {"space": a.space, "coarse_planes": a.coarse_planes, "slabs": slabs, "sec": round(time.time() - started, 1)}
+    out = {"space": a.space, "coarse_planes": a.coarse_planes, "geometry_kernel": a.geometry is not None}
+    out |= {"slabs": slabs, "sec": round(time.time() - started, 1)}
     a.out.write_text(json.dumps(out, indent=1) + "\n")
 
 
