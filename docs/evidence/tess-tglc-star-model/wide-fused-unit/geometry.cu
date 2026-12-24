@@ -218,9 +218,9 @@ extern "C" __global__ void interp_project_f(const float* __restrict__ body, int 
     if (worst) {
         float dx = x - ref[2 * b], dy = y - ref[2 * b + 1];
         float r = sqrtf(dx * dx + dy * dy);
-        // A non-finite float32 distance (a vanishing depth, a SIP or square overflow) says nothing about the float64
-        // one, so the member reruns in float64.
-        if (!isfinite(r)) {
+        // A non-finite float32 distance (a vanishing depth, a SIP or square overflow), or a coordinate from 2^22 px,
+        // where the float32 spacing reaches half a pixel, says nothing about the float64 one, so the member reruns.
+        if (!isfinite(r) || !(fabsf(x) < 4194304.0f) || !(fabsf(y) < 4194304.0f)) {
             atomicOr(flag + m, 1);
             r = 3.0e38f;
         }

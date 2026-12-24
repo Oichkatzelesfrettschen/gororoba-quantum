@@ -50,7 +50,8 @@ slab 3; `interp_project`, unchanged, now holds most of the geometry time.
 | 3 | yes | 0.77 % | 1.88e-3 | 0.379 (U1: 0.330) | 0.197 | 1.93 (U1: 1.68) |
 
 The float64 column is the C12 build, as the prediction names. Admission decisions stay equal, the flagged fraction stays
-far under 5 percent and the float32 error stays under 0.003 px, but the speedup falls short of 4 on both slabs, which
+far under 5 percent and the admission float32 error stays under 0.003 px (track mode breaks that bound on one strip,
+below), but the speedup falls short of 4 on both slabs, which
 meets the recorded falsifier. Hypothesis: the float32 path still reads float64 states and node times (the reference is
 cast to float32 once), and the SIP iteration of `interp_project` runs as before; the decisive next check is Nsight Compute on
 `kepler_nodes_f` and `interp_project_f` against their float64 versions.
@@ -116,9 +117,9 @@ Nsight Compute on three `gather_scores` launches of the dense block (slab 3, hal
 | achieved occupancy (theoretical 25 %, register-limited to 3 blocks of 128) | 24.35 to 24.36 % |
 
 The gather is L2-resident, as predicted. It is latency-bound rather than bandwidth-bound: most warp stalls wait on loads, issue is
-active on about 36 percent of cycles, and the load-store throttle stall stays under 0.3 percent, which refutes the
+active on about 36 percent of cycles, and the load-store throttle stall stays at or under 0.3 percent, which refutes the
 prediction's L1 and load-store issue limit. The sm_89 build of `gather.cu` uses 130 registers a thread
-(`cuobjdump --dump-resource-usage`, CUDA 13.5), so a block of 128 threads takes 17,408 of the 65,536 registers of an SM
+([blind-s19-ccd3-wide-gather-resource-usage.txt](blind-s19-ccd3-wide-gather-resource-usage.txt), CUDA 13.5), so a block of 128 threads takes 17,408 of the 65,536 registers of an SM
 after allocation rounding, which sets the limit of 3 blocks. The 96 accumulators of a 32-shift tile are most of those
 registers. Hypothesis for a next unit: 16 shifts a tile doubles the resident warps only if the build comes in at 80
 registers or fewer (6 blocks); 130 less 48 accumulators gives 82, so that unit needs a register cap or a second change.
@@ -126,8 +127,9 @@ registers or fewer (6 blocks); 130 less 48 accumulators gives 82, so that unit n
 ## U5. 8-bit integer tensor clock
 
 The RTX 4090 Laptop GPU run of 120 products (2.80 s a run, 276 clock samples, median 2122.5 MHz, 292.4 operations per
-SM per clock) is void: the 8-bit row kept all 120 outputs of 256 MiB each alive at once, 30 GiB on a 16 GiB card, so the
-throughput fell 15 percent from the 20-product run while the clock rose from 1,590 to 2,122.5 MHz. The 8-bit and fp8 rows
+SM per clock) is void: the 8-bit row of commit 300929291 built a list of all 120 outputs of 256 MiB each, 30 GiB on a 16 GiB card, and its
+throughput fell 15 percent from the 20-product run while the clock rose from 1,590 to 2,122.5 MHz. Hypothesis: the
+driver paged the oversubscribed outputs to system memory; no paging trace was taken. The 8-bit and fp8 rows
 now drop each output before the next product starts. On the RTX 4070 Ti, idle at the start (210 MHz, 10 W), the
 streamed 8-bit row runs 2.23 s a run with 223 clock samples, median 2,640 MHz, and 373.5 operations per SM per clock
 ([blind-s19-ccd3-wide-u5-rtx4070ti-streamed.json](blind-s19-ccd3-wide-u5-rtx4070ti-streamed.json), torch 2.16.0, measured

@@ -162,6 +162,45 @@ class RowIntervalsNearTangent(unittest.TestCase):
         np.testing.assert_array_equal(np.sort(lat.encode(cells.numpy())), np.flatnonzero(want))
 
 
+def brute_cells(lat, offset, response, radius):
+    n = lat.decode(np.arange(lat.total))
+    d = (n.astype(float) @ (lat.gen.T @ response)).reshape(len(n), -1, 2) + offset.reshape(1, -1, 2)
+    keep = (np.abs(n @ lat.gen.T) <= 1.0 + 1e-12).all(1) & (np.linalg.norm(d, axis=2) <= radius).all(1)
+    return np.flatnonzero(keep)
+
+
+class RowIntervalsBounds(unittest.TestCase):
+    @unittest.skipUnless(torch_ready(), "needs torch")
+    def test_a_tile_on_the_cube_face_keeps_its_cells(self):
+        # 3 g rounds to the cube bound while the tile's center-and-half bound rounds just past it.
+        import blind_s19_ccd3_wide_fused_unit as fu
+
+        g = (1.0 + 1e-12) / 3.0
+        lat = mc.cs.Lattice(np.diag([0.5, g]), np.array([-1, 3]), np.array([3, 2]))
+        offset, response = np.zeros(2), np.zeros((2, 2))
+        cells, _, _ = fu.row_intervals(lat, (None, offset, response), 1.0, row_axis=0, tile=2)
+        want = brute_cells(lat, offset, response, 1.0)
+        self.assertEqual(len(want), 3)
+        np.testing.assert_array_equal(np.sort(lat.encode(cells.numpy())), want)
+
+    @unittest.skipUnless(torch_ready(), "needs torch")
+    def test_degenerate_rows_match_the_scan(self):
+        # A bin with no response along the row axis (qa == 0) and a cube row with no row-axis term (gen_row == 0).
+        import blind_s19_ccd3_wide_fused_unit as fu
+
+        rng = np.random.default_rng(11)
+        gen = 0.12 * np.eye(3) + 0.02 * rng.standard_normal((3, 3))
+        gen[1, 0] = 0.0
+        lat = mc.cs.Lattice(gen, np.array([-9, -8, -9]), np.array([19, 17, 19]))
+        response = np.linalg.solve(gen.T, rng.standard_normal((3, 6)))
+        response[:, 0:2] = np.linalg.solve(gen.T, np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]]))
+        offset = 0.4 * rng.standard_normal(6)
+        cells, _, counts = fu.row_intervals(lat, (None, offset, response), 1.2, row_axis=0, tile=3)
+        want = brute_cells(lat, offset, response, 1.2)
+        self.assertTrue(len(want) > 0)
+        np.testing.assert_array_equal(np.sort(lat.encode(cells.numpy())), want)
+
+
 class PlaneLimit(unittest.TestCase):
     def test_count_checked_before_the_product(self):
         # 2,000,001 planes a side on three axes: the product would not fit in memory.

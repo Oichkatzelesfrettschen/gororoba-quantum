@@ -166,7 +166,8 @@ class GeometryTracker:
         out, flagged = self.run32(frame, P, ref, guard)
         rows = self.torch.nonzero(flagged).flatten()
         if len(rows):
-            out[rows] = self.run(frame, P[rows], ref)
+            pick = rows if self.torch.is_tensor(P) else rows.cpu().numpy()
+            out[rows] = self.run(frame, P[pick], ref)
         return out, flagged
 
 
@@ -919,6 +920,11 @@ def row_intervals(lat, bins_offset_resp, radius, row_axis=0, tile=5, chunk=1 << 
     resp = torch.as_tensor(lat.gen.T @ response, **f64).reshape(dims, nb, 2)
     off = torch.as_tensor(offset, **f64).reshape(nb, 2)
     cut = 1.0 + 1e-12
+    # The tile and interval stages run on a radius and a cube bound padded far past float64 rounding, so a cell the
+    # exact single-cell test admits on a tangent row, at the cube face or at a tile's bound is never cut by rounding.
+    pad = 1e-9
+    radius_pad = radius * (1.0 + pad) + pad
+    cut_pad = cut + pad
     others = [i for i in range(dims) if i != row_axis]
     lo, size = lat.lo, lat.size
     sync = torch.cuda.synchronize if torch.device(device or "cpu").type == "cuda" else (lambda: None)
@@ -935,10 +941,10 @@ def row_intervals(lat, bins_offset_resp, radius, row_axis=0, tile=5, chunk=1 << 
     blo_t, bext_t = torch.as_tensor(blo, device=device), torch.as_tensor(bext, device=device)
     half = (bext_t - 1).double() / 2.0
     center = blo_t.double() + half
-    keep = ((center @ gen.T).abs() - half @ gen.abs().T <= cut).all(1)
+    keep = ((center @ gen.T).abs() - half @ gen.abs().T <= cut_pad).all(1)
     d = (center @ resp.reshape(dims, -1)).reshape(-1, nb, 2) + off[None]
     dev = torch.sqrt(((half @ resp.abs().reshape(dims, -1)).reshape(-1, nb, 2) ** 2).sum(2))
-    keep &= (torch.linalg.norm(d, dim=2) - dev <= radius).all(1)
+    keep &= (torch.linalg.norm(d, dim=2) - dev <= radius_pad).all(1)
     blo_t, bext_t = blo_t[keep], bext_t[keep]
     sync()
     t_tiles = time.perf_counter() - t0
@@ -950,11 +956,7 @@ def row_intervals(lat, bins_offset_resp, radius, row_axis=0, tile=5, chunk=1 << 
     resp_o = resp[others].reshape(len(others), -1)
     gen_row, gen_o = gen[:, row_axis], gen[:, others]
     cells, n_rows, n_candidates = [], len(R), 0
-    # The interval stage runs on a radius and a cube bound padded far past float64 rounding, so a cell the exact
-    # single-cell test admits on a tangent row or at the cube face is never cut by cancellation in the quadratic.
-    pad = 1e-9
-    r2 = (radius * (1.0 + pad) + pad) ** 2
-    cut_pad = cut + pad
+    r2 = radius_pad**2
     for a in range(0, len(R), chunk):
         r = R[a : a + chunk]
         rd = r.double()
