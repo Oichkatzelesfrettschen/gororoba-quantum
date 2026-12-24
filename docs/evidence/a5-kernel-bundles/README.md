@@ -1034,7 +1034,8 @@ and representation-theoretic inputs.
 - Luke Hodgkin, “The equivariant Kunneth theorem in K-theory,” in *Topics in K-Theory*, Lecture Notes in Mathematics
   496, Springer, 1975, pp. 1–101: the Tor spectral sequence for homogeneous spaces used for `G_2/SU(2)`.
 - Raoul Bott, “The stable homotopy of the classical groups,” *Annals of Mathematics* 70 (1959), pp. 313–337:
-  periodicity and `pi_6(U)=0`; stability of `U(6)` in degree six gives `pi_6(U(6))=0`.
+  periodicity and `pi_6(U)=0` (pp. 314–315). The paper states stability without a range; the standard stable range
+  `k<2n` for `U(n)`, from the fibrations `U(n) -> U(n+1) -> S^(2n+1)`, gives `pi_6(U(6))=0`.
 
 ## Scope
 
