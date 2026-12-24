@@ -37,7 +37,7 @@ def test_validate_accepts_the_retained_content() -> None:
         (("orbits", "V", "order"), 2),
         (("orbits", "V", "leading_form_squarefree"), False),
         (("orbits", "W8", "ratios"), ["1/64", "1/65"]),
-        (("orbits", "Np", "squarefree"), [True, True, True, False]),
+        (("orbits", "Np", "squarefree"), [True] * 6 + [False]),
         (("orbits", "Iso", "space_dimension"), 0),
         (("a5_nullity_four", "dim 0, Q = 0, G = 0"), 1343),
         (("a6_four_term", "k 8, dim M 1, criterion True, repeated True"), 1345),

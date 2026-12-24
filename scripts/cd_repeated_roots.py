@@ -59,6 +59,9 @@ SPLIT_DIRECTIONS: tuple[tuple[Vector, Vector], ...] = (
     (tuple(j * j - 7 for j in range(1, 16)), tuple(3 - j for j in range(1, 16))),
     ((2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47), (1, -1, 2, 0, 3, 1, -2, 5, 0, 1, 4, -3, 2, 1, 6)),
     ((0, 1, 0, 0, 2, 0, 1, 1, 0, 3, 0, 0, 1, 0, 0), (1, 0, 0, 2, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 5)),
+    ((3, -1, 4, 1, -5, 9, 2, -6, 5, 3, -5, 8, 9, -7, 9), (2, 7, -1, 8, 2, -8, 1, 8, -2, 8, 4, 5, -9, 0, 4)),
+    ((1, 4, -1, 4, 2, 1, -3, 5, 6, 2, 3, -7, 3, 0, 9), (5, 0, 4, 8, -8, 0, 1, 6, 8, -8, 7, 2, 4, 2, -9)),
+    ((-6, 1, 8, 0, 3, -3, 9, 8, -8, 7, 4, 9, 8, 9, 4), (8, -4, 8, 2, 0, 4, -5, 8, 6, 8, -3, 4, 3, 6, 5)),
 )
 """R2: the directions a + i b in split coordinates, as pairs (a, b)."""
 A7_BOXES = {"k11_box": branching.A7_B, "k14_box": branching.A7_WIDE_B}
@@ -509,6 +512,7 @@ def validate(result: dict[str, Any]) -> None:
             row["order"] == row["nullity"] // 4 and row["leading_form_squarefree"], f"R1: the leading form at {name}"
         )
         require(len(row["ratios"]) == 1 and row["ratios"] != ["0"], f"R2: one nonzero ratio at {name}")
+        require(row["constant_terms_zero"].count(False) >= 3, f"R2: at least three informative directions at {name}")
     require(result["a5_nullity_four"] == A5_NULLITY_FOUR, "R3: M(y) = 0 exactly where Q = G = 0")
     check_tally(result["a6_four_term"], A6_NULLITY_EIGHT, A6_CERTIFIED, branching.A6_TALLY)
     boxes = {"k11_box": branching.A7_TALLY, "k14_box": branching.A7_WIDE_TALLY}

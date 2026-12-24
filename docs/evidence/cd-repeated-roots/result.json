@@ -62,7 +62,10 @@
     true,
     false,
     false,
-    true
+    true,
+    false,
+    false,
+    false
    ],
    "factor_degrees": [
     [
@@ -93,11 +96,17 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
   "Ehat": {
    "constant_terms_zero": [
+    false,
+    false,
+    false,
     false,
     false,
     false,
@@ -128,11 +137,17 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
   "Iso": {
    "constant_terms_zero": [
+    true,
+    true,
+    true,
     true,
     true,
     true,
@@ -167,11 +182,17 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
   "Nm": {
    "constant_terms_zero": [
+    false,
+    false,
+    false,
     false,
     false,
     false,
@@ -202,6 +223,9 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
@@ -210,7 +234,10 @@
     true,
     false,
     false,
-    true
+    true,
+    false,
+    false,
+    false
    ],
    "factor_degrees": [
     [
@@ -237,11 +264,17 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
   "V": {
    "constant_terms_zero": [
+    false,
+    false,
+    false,
     false,
     false,
     false,
@@ -272,6 +305,9 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
@@ -280,7 +316,10 @@
     true,
     false,
     false,
-    true
+    true,
+    false,
+    false,
+    false
    ],
    "factor_degrees": [
     [
@@ -311,11 +350,17 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
   "Vam": {
    "constant_terms_zero": [
+    false,
+    false,
+    false,
     false,
     false,
     false,
@@ -346,6 +391,9 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
@@ -354,7 +402,10 @@
     false,
     false,
     false,
-    true
+    true,
+    false,
+    false,
+    false
    ],
    "factor_degrees": [
     [
@@ -381,11 +432,17 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
   "W8": {
    "constant_terms_zero": [
+    false,
+    false,
+    false,
     false,
     false,
     false,
@@ -412,11 +469,17 @@
     true,
     true,
     true,
+    true,
+    true,
+    true,
     true
    ]
   },
   "Xm": {
    "constant_terms_zero": [
+    false,
+    false,
+    false,
     false,
     false,
     false,
@@ -444,6 +507,9 @@
    ],
    "space_dimension": 4,
    "squarefree": [
+    true,
+    true,
+    true,
     true,
     true,
     true,
@@ -455,6 +521,9 @@
     true,
     false,
     true,
+    false,
+    false,
+    false,
     false
    ],
    "factor_degrees": [
@@ -479,6 +548,9 @@
    ],
    "space_dimension": 4,
    "squarefree": [
+    true,
+    true,
+    true,
     true,
     true,
     true,
@@ -492,6 +564,6 @@
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
   "scripts/a5_kernel_branching.py": "fbf24940425148fc41fc5503d740b7239bb8db831eb12d3bc26f2d90595be617",
-  "scripts/cd_repeated_roots.py": "69862e6852338fced44b5a085c5e96bad7e43a94f8430b2f42142fab50b35736"
+  "scripts/cd_repeated_roots.py": "38da73fcb6749a32a1008751b179b22da93a105fef254388d4341ce433d16806"
  }
 }

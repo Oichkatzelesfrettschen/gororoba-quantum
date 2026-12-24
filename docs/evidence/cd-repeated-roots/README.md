@@ -22,7 +22,10 @@ double roots that a kernel of C_w does not explain (exploratory float run, not r
 Evidence classes: theorems 1 to 6 are written arguments; the finite inputs are exact computations over Q in
 [result.json](result.json). No proof checker has verified the theorems. The predictions are
 [predictions.md](predictions.md) (R1 to R5) and [predictions-higher-nullity.md](predictions-higher-nullity.md) (R6, R7),
-each committed before the code that tests it; both list the exploratory runs that came first.
+each committed before the code that tests it; both list the exploratory runs that came first. The first list omits one: before
+R1 and R2 were written, a float run compared the rank of the compressions and the squarefreeness of s with the derivation at ten named
+points of A_4 to A_6. Three of the seven directions of R2 were added after the first four had been read, so that every orbit but Iso has at
+least three with s_w(0) not 0.
 
 ## Notation
 
