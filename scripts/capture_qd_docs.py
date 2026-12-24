@@ -11,12 +11,12 @@ Three sources can be captured, each retained with its identity:
   (PYPI_RELEASES): requirements, project URLs and every distribution file's
   name, upload time, size and sha256.
 
-Three kinds are only checked: ``guide`` (the English guides), ``legal`` (the
-terms and privacy pages) and ``offer`` (strings that define plans and
-credits), retained on 2026-10-17. The guides, the cloud terms and the offer
-strings came from the portal's script files, and Article 10.2 of the Quandela
-Cloud terms forbids reverse engineering of the console, so no mode reads those
-files. A changed page is read in the browser and quoted with its date.
+The kind ``legal`` is only checked: the privacy and legal pages of www.quandela.com,
+retained on 2026-10-17. Copies of the portal's own pages left the repository on
+2026-12-24; removed-copies.json keeps their addresses and digests. They came from
+the portal's script files, and Article 10.2 of the Quandela Cloud terms forbids
+reverse engineering of the console, so no mode reads those files. A portal page
+is read in the browser and quoted with its date.
 
 Pages render through pandoc as in capture_oq_docs.py, whose fetch, conversion
 and manifest helpers this script reuses. Each kind writes MANIFEST.json and
@@ -57,52 +57,13 @@ from capture_oq_docs import (
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = ROOT / "docs/notes/quandela"
-RETAINED = ("guide", "legal", "offer")
+RETAINED = ("legal",)
 CAPTURED = ("perceval", "api", "pypi")
-CLOUD = "https://cloud.quandela.com/"
-WEBIDE = CLOUD + "webide/"
 WWW = "https://www.quandela.com/"
 PERCEVAL = "https://perceval.quandela.net/docs/v1.3/"
 PYPI = "https://pypi.org/pypi/"
 
-GUIDE_PAGES = (
-    "entity-manage-guide/00-introduction",
-    "entity-manage-guide/01-cloud-entity-management",
-    "quantum-toolbox-guide/chemistryvqe/01-api-documentation",
-    "quantum-toolbox-guide/chemistryvqe/02-job-creation",
-    "quantum-toolbox-guide/chemistryvqe/03-job-estimator",
-    "quantum-toolbox-guide/chemistryvqe/04-job-results",
-    "quantum-toolbox-guide/customvqe/01-api-documentation",
-    "quantum-toolbox-guide/customvqe/02-job-creation",
-    "quantum-toolbox-guide/customvqe/03-job-estimator",
-    "quantum-toolbox-guide/customvqe/04-job-results",
-    "quantum-toolbox-guide/cvarvqe/01-api-documentation",
-    "quantum-toolbox-guide/cvarvqe/02-qubo-problem-formulation",
-    "quantum-toolbox-guide/cvarvqe/03-job-creation",
-    "quantum-toolbox-guide/cvarvqe/04-job-estimator",
-    "quantum-toolbox-guide/cvarvqe/05-job-results",
-    "quantum-toolbox-guide/graphdsi/01-api-documentation",
-    "quantum-toolbox-guide/graphdsi/02-job-creation",
-    "quantum-toolbox-guide/graphdsi/03-job-estimator",
-    "quantum-toolbox-guide/graphdsi/04-job-results",
-    "quantum-toolbox-guide/graphisomorphism/01-api-documentation",
-    "quantum-toolbox-guide/graphisomorphism/02-job-creation",
-    "quantum-toolbox-guide/graphisomorphism/03-job-estimator",
-    "quantum-toolbox-guide/graphisomorphism/04-job-results",
-    "quantum-toolbox-guide/vqe/01-api-documentation",
-    "quantum-toolbox-guide/vqe/02-algorithm-explanation",
-    "quantum-toolbox-guide/vqe/03-job-creation",
-    "quantum-toolbox-guide/vqe/04-job-estimator",
-    "quantum-toolbox-guide/vqe/05-job-results",
-    "user-guide/01-product-tour",
-    "user-guide/02-understanding-platforms",
-    "user-guide/03-token-and-job-management",
-    "user-guide/04-compilation",
-)
-
 LEGAL_PAGES = (
-    (CLOUD + "terms-of-service", "cloud_terms-of-service"),
-    (CLOUD + "privacy-policy", "cloud_privacy-policy"),
     (WWW + "privacy-policy/", "www_privacy-policy"),
     (WWW + "legal-terms/", "www_legal-terms"),
 )
@@ -148,10 +109,6 @@ PYPI_INFO = ("name", "version", "summary", "license", "requires_python", "requir
 
 def header(url: str, stamp: str, flag: str, origin: str) -> str:
     return f"> Full piece: [{url}]({url})\n> Retrieved {stamp} by scripts/capture_qd_docs.py {flag} {origin}.\n\n"
-
-
-def guide_path(page: str, base: Path = BASE) -> Path:
-    return base / "guide" / f"{page}.md"
 
 
 def write_row(path: Path, text: str, source: str, rows: list[dict[str, Any]]) -> None:
@@ -244,16 +201,12 @@ def write_manifest(kind: str, rows: list[dict[str, Any]], extra: dict[str, Any])
 
 def inventory(kind: str, base: Path, root: Path) -> dict[str, str]:
     """Root-relative path to pinned source URL for every file of a kind."""
-    if kind == "guide":
-        return {rel(guide_path(page, base), root): WEBIDE + "guide/" + page for page in GUIDE_PAGES}
     if kind == "legal":
         return {rel(base / "legal" / f"{stem}.md", root): page for page, stem in LEGAL_PAGES}
     if kind == "perceval":
         return {rel(perceval_path(page, base), root): PERCEVAL + page for page in PERCEVAL_PAGES}
     if kind == "api":
         return {rel(base / "api" / name, root): url for url, name in API_DOCUMENTS}
-    if kind == "offer":
-        return {rel(base / "offer" / "sources.json", root): CLOUD + "pricing"}
     return {rel(base / "pypi" / f"{name}.json", root): pypi_url(name, version) for name, version in PYPI_RELEASES}
 
 
@@ -340,11 +293,9 @@ def self_test() -> int:
             next(row for row in doc["files"] if row["path"] == name)["source"] = "https://example.invalid/"
 
         for kind, victim in (
-            ("guide", guide_path("user-guide/03-token-and-job-management", base)),
-            ("legal", base / "legal" / "cloud_terms-of-service.md"),
+            ("legal", base / "legal" / "www_legal-terms.md"),
             ("perceval", perceval_path("reference/providers/quandela.html", base)),
             ("api", base / "api" / "cloud-openapi.json"),
-            ("offer", base / "offer" / "sources.json"),
             ("pypi", base / "pypi" / "exqalibur.json"),
         ):
             name = rel(victim, root)

@@ -2024,6 +2024,13 @@
    "value": 19732,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 521
+  },
+  {
+   "path": "docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py",
+   "name": "SEED",
+   "value": 38776,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 540
   }
  ],
  "runtime": [
