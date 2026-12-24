@@ -38,3 +38,11 @@ The Advisor, last among the local readers, 2026-12-24, on 1b24844ea:
 | the ledger or inventory that a retained run refreshes | `docs/runbooks/quandela-credit-optimization.md` held both jobs already and now links the runs; Quandela has no usage ledger in this repository |
 | two audit tests fail on the build host | `test_numeric_stack_reports_the_selected_openblas_core` (the drift of numpy that python-stack.md states) and `qet_chain_reference.py --check`, both on files this change does not touch; 113 others pass |
 | the control tests the floor of the routes alone | Fixed: a missed rise and a moved energy fail too |
+
+Hosted Codex round, 2026-12-24, on 43014ce4d:
+
+| Finding | Disposition |
+|---|---|
+| the two readings run in one serial loop without a recorded time | Fixed: 45 ms for both, stated in the script |
+| the bound of 0.25 belongs to the reading "override breaks the routing", which needs a control job, and not to the observed one | Fixed: the claim states that nothing bounds the chance |
+| a photon lost without a click leaves no sample, since the jobs ask for one detected photon, so the text on loss is wrong | Fixed: the README tells rejected events from lost photons |

@@ -20375,7 +20375,7 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. No control job ran beside it, so an intermittent fault of rate q would give this reading by chance with probability up to q (1 - q), at most 0.25, and a report to the provider waits for a second pair with the control first; the job also carried a cap of 90 s, which no earlier job used. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
+      "boundary": "One job, one circuit, one input mode, the meshes 29dc6ef8 and 14a96ca6, and an opening on the second. A named mode that differs from the one the circuit uses, a switch between modes inside a job and an opening on mesh 29dc6ef8 are untested. No control job ran beside it, so an intermittent fault that spared this job is not excluded, and nothing here bounds its chance; the job also carried a cap of 90 s, which no earlier job used. The cause of the 45 failed settings of 2026-11-28 stays open between that switching and a change of the chip or its service (mosaiq-belenos 2.9.5 before, 2.10.1.1 after).",
       "evidence": [
         {
           "path": "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override/cases.json",

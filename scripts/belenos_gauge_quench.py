@@ -11,6 +11,8 @@ Rules of the case texts (docs/evidence/quandela/gauge-quench/README.md): every r
 t = 1 less loop at t = 0 at least 0.30; second job, pooled over two port orders, each drift and each difference between
 the direct energy and the sum at most 0.15 in magnitude. Standard errors hold counting alone.
 
+The two readings take 45 ms together (five runs on the build host, 2026-12-24), so they stay in one process.
+
 Usage:
     "$PYTHON" scripts/belenos_gauge_quench.py --out docs/evidence/quandela/gauge-quench/result.json
     "$PYTHON" scripts/belenos_gauge_quench.py --check docs/evidence/quandela/gauge-quench/result.json
