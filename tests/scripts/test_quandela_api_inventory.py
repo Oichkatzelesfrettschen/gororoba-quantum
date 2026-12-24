@@ -136,6 +136,18 @@ def test_historical_code_pins_override_a_rewritten_local_ledger(
         api.main()
 
 
+def test_offline_replay_rejects_a_missing_inventory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    target = tmp_path / "capture"
+    shutil.copytree(api.HISTORICAL_DIRECTORY, target)
+    inventory_path = target / "cloud-inventory.json"
+    inventory_path.unlink()
+    monkeypatch.setattr(sys, "argv", ["quandela_api_inventory", str(target)])
+    with pytest.raises(ValueError, match="absent: cloud-inventory.json"):
+        api.main()
+    if inventory_path.exists():
+        raise AssertionError("a replay wrote the inventory it was to check")
+
+
 @pytest.mark.parametrize(
     ("module", "arguments"),
     [

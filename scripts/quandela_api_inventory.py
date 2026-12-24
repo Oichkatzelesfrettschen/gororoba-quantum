@@ -152,7 +152,10 @@ def main() -> int:
         record = inventory(json.loads(data), strict_references=False)
         record.update(source_url=url, source_sha256=hashlib.sha256(data).hexdigest())
         encoded = (json.dumps(record, indent=1, sort_keys=True) + "\n").encode()
-        retain(arguments.directory / f"{name}-inventory.json", encoded)
+        derived = arguments.directory / f"{name}-inventory.json"
+        if not arguments.capture and not derived.exists():
+            raise ValueError(f"the retained inventory is absent: {derived.name}")
+        retain(derived, encoded)
         records.append(
             {
                 "document": name,

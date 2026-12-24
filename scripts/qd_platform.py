@@ -40,7 +40,7 @@ Subcommands:
   windows and software versions change between reads and stay out of the
   table.
 - facts DIR prints the table.
-- month [--left N] prints the QPU seconds the plan leaves this month (month_seconds); --left stores N, the figure the
+- month [--left N] prints the QPU seconds used and left this month (month_seconds); --left stores N, the figure the
   portal's balance page shows, beside the token as the reference of the month.
 - plan RUN_DIR --platform NAME --max-credits C --expected-seconds S
   --per-job-credits P [--admit-status STATUS ...] (network, read-only) runs every check submit makes and

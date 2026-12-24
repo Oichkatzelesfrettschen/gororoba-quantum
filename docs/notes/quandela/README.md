@@ -348,7 +348,11 @@ available running`).
 | Personal data | Content carries no personal data | `legal/cloud_terms-of-service.md` 7.9 |
 | Attribution | no citation or acknowledgement clause in either text | both terms texts |
 
-The terms read "Last Updated: November 1st, 2022" (`legal/MANIFEST.json`).
+The table and its article numbers follow the retained terms, "Last Updated:
+November 1st, 2022" (`legal/MANIFEST.json`). The page
+https://cloud.quandela.com/terms-of-service, read on 2026-12-23, carries "Last
+updated: November 15, 2026"; it changes and renumbers articles, those on results
+and confidentiality among them, so read that page before relying on a row.
 The two privacy texts differ on processing raw data for quality, so an
 unpublished method enters a Quandela job only with that use accepted.
 
