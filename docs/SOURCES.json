@@ -1059,6 +1059,12 @@
       "doi": "10.1090/S0002-9939-02-06446-8",
       "venue": "Proceedings of the American Mathematical Society 130(8), 2451-2459 (2002)",
       "receipt_url": "https://api.crossref.org/works/10.1090/S0002-9939-02-06446-8"
+    },
+    "docs/notes/papers/hatcher-2002-algebraic-topology.md": {
+      "status": "journal-venue-unverified"
+    },
+    "docs/notes/papers/hatcher-2017-vector-bundles-k-theory.md": {
+      "status": "journal-venue-unverified"
     }
   },
   "web_sources": [
@@ -4587,6 +4593,24 @@
       "bytes": 2233,
       "retrieved_at_utc": "2026-12-24T17:52:39+00:00",
       "reading_scope": "Crossref DOI metadata: title, both authors, journal, volume 130, issue 8, pages 2451-2459, electronic publication date February 4, 2002 and issue date August 2002; the record carries no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hatcher-2002-algebraic-topology.md",
+      "url": "https://api.crossref.org/works?query.bibliographic=Algebraic+Topology+Allen+Hatcher+Cambridge+University+Press&rows=3",
+      "sha256": "ba2ceeec18886bf94cb9e18221bed4e5e7357aebeff975f58d2e0e50cc17b0ee",
+      "bytes": 5680,
+      "retrieved_at_utc": "2026-12-24T18:11:41+00:00",
+      "reading_scope": "Crossref bibliographic search for the book title, author and publisher, three rows: a 2003 review whose title gives the book as Cambridge University Press, 2002, 556 pages, with two ISBNs, a 2004 chapter on topology resources and a 1973 review of a book by J. F. Adams; no record of the book, so no DOI is registered",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hatcher-2017-vector-bundles-k-theory.md",
+      "url": "https://api.crossref.org/works?query.bibliographic=Vector+Bundles+and+K-Theory+Allen+Hatcher&rows=3",
+      "sha256": "f056284ec738035754cb7303e03a01aba3f0883091204743525bf609383830dc",
+      "bytes": 6127,
+      "retrieved_at_utc": "2026-12-24T18:11:47+00:00",
+      "reading_scope": "Crossref bibliographic search for the title and author, three rows: three chapters of the 2009 volume Moduli Spaces and Vector Bundles; no record of this text, so no DOI is registered",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17382,6 +17406,62 @@
         "evidence_locator": "Original PDF page 1, the line (c) 2002 American Mathematical Society",
         "reading_scope": "Copyright line on page 1 of the PDF; the note carries the content reading scope.",
         "evidence_summary": "American Mathematical Society copyright line (c) 2002; no redistribution grant in the PDF; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
+      "note": "docs/notes/papers/hatcher-2002-algebraic-topology.md",
+      "status": "external_only",
+      "acquisition": "download_from_author_page",
+      "sha256": "bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618",
+      "bytes": 8121741,
+      "pages": 560,
+      "audited_at_utc": "2026-12-24T18:21:18+00:00",
+      "excluded_published_path": "docs/pdf/hatcher-2002-algebraic-topology.pdf",
+      "local_cache_path": "docs/local_source_cache/hatcher-2002-algebraic-topology.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the cover, with the lines \"Copyright (c) 2001 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+      "rights_reason": "The cover permits paper or electronic copies for noncommercial use and reserves all other rights, which is no Creative Commons or public-domain grant and no permission to redistribute in a public repository. The lines are drawn into the cover image and are absent from the text layer. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618",
+        "verified_at_utc": "2026-12-24T18:21:18+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
+        "evidence_sha256": "bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618",
+        "evidence_locator": "Original PDF page 1, the cover, with the lines \"Copyright (c) 2001 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+        "reading_scope": "Copyright lines on the cover of the PDF, opened as an image; the note carries the content reading scope.",
+        "evidence_summary": "Author copyright 2001 with noncommercial copying permitted and all other rights reserved; no redistribution grant for a public repository."
+      }
+    },
+    {
+      "source_url": "https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf",
+      "note": "docs/notes/papers/hatcher-2017-vector-bundles-k-theory.md",
+      "status": "external_only",
+      "acquisition": "download_from_author_page",
+      "sha256": "04282b30dfa6305183827d399deddd0bd98240c2e6d2d0c416b06e2d4e1fa097",
+      "bytes": 1563812,
+      "pages": 124,
+      "audited_at_utc": "2026-12-24T18:21:18+00:00",
+      "excluded_published_path": "docs/pdf/hatcher-2017-vector-bundles-k-theory.pdf",
+      "local_cache_path": "docs/local_source_cache/hatcher-2017-vector-bundles-k-theory.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 1, the title page, with the lines \"Copyright (c) 2003 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+      "rights_reason": "The title page permits paper or electronic copies for noncommercial use and reserves all other rights, which is no Creative Commons or public-domain grant and no permission to redistribute in a public repository. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "04282b30dfa6305183827d399deddd0bd98240c2e6d2d0c416b06e2d4e1fa097",
+        "verified_at_utc": "2026-12-24T18:21:18+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf",
+        "evidence_sha256": "04282b30dfa6305183827d399deddd0bd98240c2e6d2d0c416b06e2d4e1fa097",
+        "evidence_locator": "Original PDF page 1, the title page, with the lines \"Copyright (c) 2003 by Allen Hatcher\", \"Paper or electronic copies for noncommercial use may be made freely without explicit permission from the author.\" and \"All other rights reserved.\"",
+        "reading_scope": "Copyright lines on page 1 of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "Author copyright 2003 with noncommercial copying permitted and all other rights reserved; no redistribution grant for a public repository."
       }
     }
   ],
