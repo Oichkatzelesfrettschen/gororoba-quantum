@@ -18,11 +18,15 @@ Tier T3. The brief is `brief.md` beside this record.
 
 ## Later pass, head `71b43f889`
 
-The agy seat was vacant (account quota reached, an empty report); the fallback list filled it.
+The agy seat was vacant (account quota reached, an empty report). The first fallback route, another model
+through agy, was not run: the account's usage read 0 percent remaining for every model group. The free opencode
+order filled the seat and chose `beam-contributor`. Its report addresses the Mimura and Toda page claims alone;
+the pages listed under "Pages read as images after the first pass" cover the other claims of the later-pass brief.
 
 | Reader | Verdict | Findings |
 | --- | --- | --- |
 | agy, Neon high | not run: quota | - |
+| agy, another model | not run: quota | - |
 | opencode, `beam-contributor` high | revise | 1 |
 
 | # | Finding | Disposition |
@@ -31,15 +35,29 @@ The agy seat was vacant (account quota reached, an empty report); the fallback l
 
 ## Changes after the first pass
 
-- Two sources registered: the 1961 printing of Atiyah and Hirzebruch (pp. 17, 18 and 31 read as images by the
-  author of this record) and Mimura and Toda 1991 (pp. 359, 361, 419, 420 and 442 read as images).
+- Two sources registered: the 1961 printing of Atiyah and Hirzebruch and Mimura and Toda 1991.
 - The falsifier column of row A5-394 names Mimura and Nishimoto for the `G_2` cell structure; Mimura and Toda print
   no cell decomposition of `G_2` on the pages read, in the index or in a text search of the scan.
 - The second route to `d_6 = d_9 = +-2` (eight cells, Theorem 6.2 of Chapter VII, `Sq^1`, the torsion list) was
   checked by hand: the mod 2 Poincare series has eight terms, so the mod 2 boundaries vanish; the nonzero `Sq^1`
   makes each boundary twice an odd number; 2 as the only torsion prime makes the odd number a unit.
 
-## Validation on `71b43f889`
+## Pages read as images after the first pass
+
+- Atiyah and Hirzebruch 1961: pp. 17, 18, 31, 32, 33, 36 and 37. Theorems 5.2 and 5.3, the special cases of 5.4,
+  Proposition 5.7 with its corollary and conjecture, Theorem 5.8 and paragraph 5.9 agree with the note. Pages 34 and
+  35 and the copyright page were read as images by the registering pass alone.
+- Mimura and Toda 1991: pp. 347, 359, 360, 361, 416, 419, 420, 441 and 442 agree with the note. Pages 357 and 440,
+  the copyright page and the index were read by the registering pass alone.
+
+No hosted reader can open the retained PDFs, so these page reads are the check of the page claims.
+
+## Round ledger of the nullity-8 record
+
+`docs/evidence/a5-kernel-bundles-nullity8/ledger.md` takes no new row: the change corrects which source prints a
+statement and asks no new question.
+
+## Validation on the head that files this record
 
 `python3 docs/verify_sources.py`, `python3 -m unittest check_verify_sources`, `python3 scripts/check_markdown_links.py`,
 `python3 -I ci/check_us_spelling.py origin/main HEAD`, `sh ci/pr_checks.sh lint` and the ledger tests (48 passed) each
