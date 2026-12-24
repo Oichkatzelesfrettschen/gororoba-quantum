@@ -77,3 +77,15 @@ def test_a_bypassed_block_route_is_seen(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(record, "block_route", lambda n, support: [0] * (1 << n))
     entry = record.support_item((4, (1, 4, 9, 10)))
     expect((entry["f1"], entry["f2"]), (False, False))
+
+
+def test_a_wrong_group_route_fails_f1(monkeypatch: pytest.MonkeyPatch) -> None:
+    right = record.group_route
+
+    def shifted(n: int, support: tuple[int, ...], flip: bool = False) -> dict[str, object]:
+        out = right(n, support, flip)
+        out["blocks"] = [b + (d == 1) for d, b in enumerate(out["blocks"])]
+        return out
+
+    monkeypatch.setattr(record, "group_route", shifted)
+    expect(record.support_item((4, (1, 4, 9, 10)))["f1"], False)

@@ -72,7 +72,8 @@ The excess splits in two parts: 2 (2^(n - rho') - 2^(n - rho)) inside the blocks
    The block route is `block_item` of the moment-levels producer at n <= 6 and a rank-only copy at n = 7 and 8, which
    the self-test ties to `block_item` at n = 5. Both routes read the letters through `letter_map`, which the self-test
    ties to the products L_p^T L_q of left-multiplication matrices built from `cd_core.cd_sign` at n = 3 and 4 for every p
-   and q. The self-test also ties `letters` to the defects of those matrices for every pair at n = 3 and 4 and on one
+   and q, and to `cd_core.cd_sign` directly on 32 pairs at each of n = 5 to 8, the levels of the random families. The
+   self-test also ties `letters` to the defects of those matrices for every pair at n = 3 and 4 and on one
    support of twelve units at n = 6, and checks both routes against a third, the commutant solved over Z from the
    matrix letters (`commutant_dimension`, which reads neither `letter_map` nor `letters`), on all 696 supports of size
    1 to 3 at n = 4.

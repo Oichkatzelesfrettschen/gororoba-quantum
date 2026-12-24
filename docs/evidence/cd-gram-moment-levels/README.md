@@ -180,14 +180,14 @@ efficient classical algorithm (Knill and Laflamme, Phys. Rev. Lett. 81, 5672 (19
 complete or hard for it: estimating Jones polynomials (Shor and Jordan, Quantum Inf. Comput. 8 (2008),
 doi:10.26421/qic8.8-9-1), approximating Tr(|A|^p) for a log-local A and p = poly(n), in DQC1 at one accuracy and
 DQC1-hard at a somewhat higher one (Cade and Montanaro, TQC 2018, LIPIcs 111, 4), a natural generalization of the
-Betti-number problem of the Lloyd-Garnerone-Zanardi algorithm (Gyurik, Cade and Dunjko, Quantum 6, 855 (2022)) and
+problem that the Lloyd-Garnerone-Zanardi algorithm for topological data analysis solves (Gyurik, Cade and Dunjko, Quantum 6, 855 (2022)) and
 estimating normalized Betti numbers (Cade and Crichigno, Quantum 8, 1325 (2024)).
 
 **Against.** Path-integral Monte Carlo estimates normalized Betti numbers in time n^(O(log(1/eps) / sqrt(gamma))), gamma the
 spectral gap (Apers, Gribling, Sen and Szabó, Quantum 7, 1202 (2023)); the singular value transformation of a sparse
 matrix by a low-degree polynomial dequantizes at constant precision (Gharibian and Le Gall, STOC 2022); and a
-dequantization of the Betti-number algorithm shows large dimension and large output necessary and not sufficient for
-a superpolynomial advantage (Berry and coauthors, PRX Quantum 5, 010319 (2024)). The hardness results above concern
+dequantization of the Betti-number algorithm shows exponentially large dimension and Betti number necessary and not
+sufficient for a superpolynomial advantage (Berry and coauthors, PRX Quantum 5, 010319 (2024)). The hardness results above concern
 families that encode arbitrary local Hamiltonians or circuits; these Gram matrices are fixed by n and S, form a
 finite group of signed translations (the fixed-space record) and have operand-dependent quaternionic eigenspaces
 (statement 2), and structure of either kind can make a family classically easy.

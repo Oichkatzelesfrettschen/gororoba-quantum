@@ -4336,7 +4336,7 @@
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-24T050823Z.json",
    "path": "scripts/cd_gram_fixed_space.py",
-   "reason": "Draw 1 of 2 of the Gram-sampler fixed-space record: indices 0 to 649 are basis indices of its random supports, read in stamp order by the moment-levels cursor (one byte per index at n <= 8, 129 repeats skipped); the remaining values stay unused."
+   "reason": "Draw 1 of 2 of the Gram-sampler fixed-space record: values 0 to 649 supply the basis indices of its random supports, read in stamp order by the moment-levels cursor (one byte per index at n <= 8: 1,299 bytes give 1,170 indices and 129 skipped repeats, and the low byte of value 649 stays unread); the remaining values stay unused."
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-24T050826Z.json",

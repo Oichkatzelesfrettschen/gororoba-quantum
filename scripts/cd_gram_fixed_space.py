@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cd_gram_chebyshev_moments as gram_record  # noqa: E402
 import cd_gram_moment_levels as levels  # noqa: E402
 
+import cd_core  # noqa: E402
 import parallel  # noqa: E402
 
 DRAWS = (
@@ -379,6 +380,14 @@ def self_test() -> None:
             product = left[p].transpose() * left[q]
             w, s = levels.letter_map(n, p, q)
             require(all(int(product[int(w[x]), x]) == int(s[x]) for x in range(dim)), "letter_map is L_p^T L_q")
+    for n in (5, 6, 7, 8):
+        dim = 1 << n
+        u_all = np.arange(dim)
+        for p, q in ((a * 37 % dim, a * 101 % dim) for a in range(1, 33)):
+            w, sign = levels.letter_map(n, p, q)
+            target = [p ^ q ^ int(x) for x in u_all]
+            direct = [cd_core.cd_sign(dim, q, int(x)) * cd_core.cd_sign(dim, p, p ^ q ^ int(x)) for x in u_all]
+            require(w.tolist() == target and sign.tolist() == direct, f"letter_map against cd_sign at n = {n}")
     for n in (3, 4):
         dim = 1 << n
         listed = set(levels.letters(n, tuple(range(dim))))
