@@ -26,8 +26,8 @@ The printed page number is the PDF page index plus 311: PDF page 2 is printed p.
 ## Mapping to this repository
 
 - [I] Ledger row A5-385 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) uses `pi_6(U(6)) = 0` "by Bott periodicity" to trivialize a rank-6 complex bundle. From the pages read: `pi_6(U) = pi_0(U) = 0` by formula (1.5) and the values on p. 315.
-- [I] The step from the stable group to `U(6)` is not on the pages read. It needs the stable range `pi_k(U(n)) = pi_k(U)` for `k < 2n`, here `6 < 12`, which follows from the fibrations `U(n) -> U(n+1) -> S^(2n+1)` and is a standard fact; the paper states stability without a range. The unstable value quoted on p. 315, `pi_(2n)(U(n)) = Z/n!Z`, sits at the first degree outside that range and is consistent with it.
-- [I] Other premises of the kernel-bundle rows are in separate sources: the equivariant Künneth theorem in [Hodgkin 1975](hodgkin-1975-equivariant-kunneth-theorem.md) and stable-range cancellation in [Husemoller 1994](husemoller-1994-fibre-bundles.md); Mostow's fibering theorem, the cell structure of `G_2`, the Atiyah-Hirzebruch spectral sequence and the 1967 theorem on `K^*(G_2)` are not registered.
+- [I] The step from the stable group to `U(6)` is not on the pages read. It needs the stable range `pi_k(U(n)) = pi_k(U)` for `k < 2n`, here `6 < 12`, which follows from the fibrations `U(n) -> U(n+1) -> S^(2n+1)`; [Husemoller 1994](husemoller-1994-fibre-bundles.md), Chapter 8, Theorem 4.1 and Remark 4.2 (pp. 94 and 95), states it. Bott's paper states stability without a range. The unstable value quoted on p. 315, `pi_(2n)(U(n)) = Z/n!Z`, sits at the first degree outside that range and is consistent with it.
+- [I] Other premises of the kernel-bundle rows are in separate sources: the equivariant Künneth theorem in [Hodgkin 1975](hodgkin-1975-equivariant-kunneth-theorem.md), the exterior algebra `K^*(G)` of a group in [Hodgkin 1967](hodgkin-1967-k-theory-lie-groups.md), stable-range cancellation in [Husemoller 1994](husemoller-1994-fibre-bundles.md), the retraction onto a compact homogeneous space in [Mostow 1955](mostow-1955-covariant-fiberings-klein-spaces.md) and [Mostow 1962](mostow-1962-covariant-fiberings-klein-spaces-ii.md), the cells and the cohomology of `G_2` in [Mimura and Nishimoto 2002](mimura-nishimoto-2002-cellular-decomposition-g2.md) and [Borel 1954](borel-1954-homologie-groupes-de-lie-compacts.md), and the Atiyah-Hirzebruch spectral sequence in [Atiyah and Hirzebruch 1961](atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md).
 
 ## Relevance
 
@@ -37,4 +37,4 @@ The printed page number is the PDF page index plus 311: PDF page 2 is printed p.
 
 ## Boundaries
 
-[I] Only the pages listed under the reading scope were opened. The note asserts nothing about the proofs or about pp. 316 to 337. A row that cites the periodicity cites a corollary whose proof this note did not read, and takes the stable range from outside the paper.
+[I] Only the pages listed under the reading scope were opened. The note asserts nothing about the proofs or about pp. 316 to 337. A row that cites the periodicity cites a corollary whose proof this note did not read, and takes the stable range from outside the paper, from Husemoller's book.
