@@ -23,7 +23,7 @@ def laws(error: float, stochastic: bool) -> list[model.Array]:
     device.t1, device.t2 = [1e9] * 4, [1e9] * 4
     if not stochastic:
         device.prx, device.cz, device.readout = [0.0] * 4, dict.fromkeys(model.LEAVES, 0.0), [(0.0, 0.0)] * 4
-    source, draws = device.circuits[KEY], np.random.default_rng(1)
+    source, draws = device.circuits[KEY], np.random.default_rng(5113)
     x = np.zeros(model.PARAMETERS)
     x[4:7] = error
     out = []
@@ -53,7 +53,7 @@ def test_a_coherent_error_spreads_over_the_frames() -> None:
 
 
 def test_all_frames_play_the_same_pulses() -> None:
-    device, draws = model.Device("a5-complex-kernel-garnet"), np.random.default_rng(2)
+    device, draws = model.Device("a5-complex-kernel-garnet"), np.random.default_rng(49366)
     source = device.circuits[KEY]
     identity = frames.frame(source, device.patch, None)
     for _ in range(3):
@@ -64,7 +64,7 @@ def test_all_frames_play_the_same_pulses() -> None:
 
 def test_a_half_turn_keeps_two_quarter_turns() -> None:
     device = model.Device("a5-complex-kernel-garnet")
-    framed = frames.frame(device.circuits[KEY], device.patch, np.random.default_rng(3))
+    framed = frames.frame(device.circuits[KEY], device.patch, np.random.default_rng(3470))
     slots: dict[str, int] = {}
     for name, locus in frames.pulses(framed):
         if name == "prx":
@@ -119,7 +119,7 @@ def test_the_verdict_names_the_planted_case(compiled: float, framed: list[float]
 
 
 def test_every_run_gets_one_verdict() -> None:
-    draws = np.random.default_rng(6)
+    draws = np.random.default_rng(264)
     copies, framed = (np.clip(table([4.0] * 8) + draws.normal(scale=0.03, size=(500, 8, 4)), 0, 1) for _ in range(2))
     found = verdict(copies, framed, 3600, 4.0)
     require(bool((np.sum([found[k] for k in CELLS], axis=0) == 1).all()), "the cells cover every run once")
@@ -139,7 +139,7 @@ def test_the_star_circuits_read_the_grover_law_on_every_placement() -> None:
         device.prx, device.cz, device.readout = [0.0] * 4, dict.fromkeys(model.LEAVES, 0.0), [(0.0, 0.0)] * 4
         for mark in grover.MARKS:
             source = star_circuit(mark)
-            for circuit in (source, frames.frame(source, device.patch, np.random.default_rng(4))):
+            for circuit in (source, frames.frame(source, device.patch, np.random.default_rng(18108))):
                 device.circuits[(mark, "", "")] = circuit
                 law = device.law((mark, "", ""), np.zeros(model.PARAMETERS), "compiler")
                 require(abs(law[grover.outcome(mark)] - grover.ideal_marked(1)) < 1e-9, "the marked probability")

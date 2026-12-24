@@ -52,6 +52,7 @@ JOBS = {"garnet": (2, 4), "kingston": (1,)}
 SHOTS, KEPT = {"garnet": 5000, "kingston": 4000}, {"garnet": 0.72, "kingston": 1.0}
 COPIES, FRAMES = 2, 10
 DRIFT = 0.0045  # spread of a selector probability between copies of one circuit in the first retained run
+SIMULATION_SEED = 53923  # index 45 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json; the case takes 41 to 44
 CAUSES = ("coherent", "leakage", "crosstalk", "shared", "small")
 DEVICES, TRIALS, GROVER_FRAMES, GROVER_SHOTS = 48, 200, 8, 4000
 DISPLACED, SMALLEST = 3.0, 0.3  # standard errors and size of a displaced reading
@@ -78,7 +79,7 @@ def device_of(machine: str, index: int) -> model.Device:
 
 
 def errors(size: float, seed: int, loss: float) -> model.Array:
-    draws = np.random.default_rng([seed, 7])
+    draws = np.random.default_rng([SIMULATION_SEED, seed, 7])
     x = np.zeros(model.PARAMETERS + 4)
     x[:4], x[4:13], x[13] = 0.3 * size * draws.normal(size=4), size * draws.normal(size=9), math.log(loss)
     return x
@@ -99,7 +100,10 @@ def kernel_device(item: tuple[str, str, int]) -> dict[str, Any]:
     device = device_of(machine, seed)
     keys = sorted(k for k in device.circuits if k[0] in EXACT)
     source = {k: device.circuits[k] for k in keys}
-    x, draws = planted(cause, seed, 2.5 if machine == "garnet" else 1.5), np.random.default_rng([seed, 11])
+    x, draws = (
+        planted(cause, seed, 2.5 if machine == "garnet" else 1.5),
+        np.random.default_rng([SIMULATION_SEED, seed, 11]),
+    )
 
     def row(circuits: dict[model.Key, frames.Instructions]) -> list[float]:
         out = []
@@ -159,7 +163,7 @@ def verdict(
 
 def kernel_trials(item: tuple[dict[str, Any], str, int, float, int]) -> dict[str, dict[str, float]]:
     device, machine, jobs, shift, seed = item
-    draws, kept = np.random.default_rng([seed, 13]), round(SHOTS[machine] * KEPT[machine])
+    draws, kept = np.random.default_rng([SIMULATION_SEED, seed, 13]), round(SHOTS[machine] * KEPT[machine])
 
     def sample(table: model.Array) -> model.Array:
         level = np.clip(table + DRIFT * draws.normal(size=(TRIALS, *table.shape)), 0, 1)
@@ -219,7 +223,7 @@ def star_circuit(mark: str) -> frames.Instructions:
         coupling_map=CouplingMap(edges),
         initial_layout=[0, 1, 2, 3],
         optimization_level=3,
-        seed_transpiler=7,
+        seed_transpiler=29926,
     )
     turned, out = [0.0] * 4, []
     for step in compiled.data:
@@ -241,7 +245,7 @@ def grover_device(item: tuple[float, int]) -> list[list[float]]:
     """Marked probability per mark and frame on one simulated Kingston placement."""
     size, seed = item
     device, x = kingston_device(seed % 3), errors(size, seed, 1.5)
-    draws, rows = np.random.default_rng(17), []
+    draws, rows = np.random.default_rng(48695), []
     for mark in grover.MARKS:
         source, row = star_circuit(mark), []
         for _ in range(GROVER_FRAMES):
@@ -254,7 +258,7 @@ def grover_device(item: tuple[float, int]) -> list[list[float]]:
 def grover_trials(p: model.Array, seed: int) -> dict[str, float]:
     """The share of runs in which fewer than 0.5 percent of the permutations of the frame labels within a block give a
     covariance of the two copies as large as the observed one."""
-    draws, hits, spread = np.random.default_rng([seed, 19]), 0, []
+    draws, hits, spread = np.random.default_rng([SIMULATION_SEED, seed, 19]), 0, []
     placements, marks, count = p.shape
     for _ in range(TRIALS // 4):
         wander = np.cumsum(draws.normal(scale=0.002, size=(placements, 1, 2 * count)), 2)

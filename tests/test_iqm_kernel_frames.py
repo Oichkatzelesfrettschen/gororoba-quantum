@@ -13,9 +13,11 @@ import pauli_frames as frames  # noqa: E402
 
 from gram_decoder import require  # noqa: E402
 
+JOB_SEED = 2657
+
 
 def test_a_job_holds_copies_and_distinct_frames_of_one_pulse_pattern() -> None:
-    circuits = case.job_circuits(case.patches()["second"], 5)
+    circuits = case.job_circuits(case.patches()["second"], JOB_SEED)
     names = [c["name"] for c in circuits]
     require(len(circuits) == 96 and len(set(names)) == 96, "96 names")
     groups: dict[str, list[frames.Instructions]] = {}
@@ -32,7 +34,7 @@ def test_a_job_holds_copies_and_distinct_frames_of_one_pulse_pattern() -> None:
 
 def tables(offset: float, frame_offset: float, spread: float, unstable: float = 0.0) -> list[case.Table]:
     """Two jobs of planted zeros: contrast 0.4, both operands off their value by the offsets."""
-    draws, out = np.random.default_rng(8), []
+    draws, out = np.random.default_rng(13771), []
     for _ in range(2):
         table: case.Table = {}
         for operand, exact in case.plan.EXACT.items():

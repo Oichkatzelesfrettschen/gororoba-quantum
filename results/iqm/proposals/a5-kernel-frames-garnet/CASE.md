@@ -59,6 +59,6 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 ## Residual risk
 
 - The verdict names a class and no mechanism.
-- Coherent errors of the retained size read "frame-dependent" on s124 in 0.31 of the simulated stars; most others read "quiet", since the compiled circuit then happens to lie near its value.
+- Coherent errors of the retained size read "frame-dependent" on s124 in 0.30 of the simulated stars; most others read "quiet", since the compiled circuit then happens to lie near its value.
 - Four jobs run within minutes to hours. A change of the chip between them shows in the copies.
 - A job that stops the sequence leaves one star with half its frames; that star is then reported without a verdict.

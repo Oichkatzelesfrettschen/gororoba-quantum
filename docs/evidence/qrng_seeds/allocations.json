@@ -2010,6 +2010,76 @@
    "value": 43195,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 519
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "SIMULATION_SEED",
+   "value": 53923,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 45
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "seed_transpiler",
+   "value": 29926,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 46
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "default_rng",
+   "value": 48695,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 47
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 5113,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 48
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 49366,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 49
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 3470,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 50
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 18108,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 51
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 264,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 52
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "default_rng",
+   "value": 13771,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 53
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "JOB_SEED",
+   "value": 2657,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 54
   }
  ],
  "runtime": [

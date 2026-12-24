@@ -51,7 +51,7 @@ unless every frame shows the same sequence of instructions in the submitted form
 ## Verdict for each operand and star, fixed before the run
 
 O is the reading of the pooled copies and F the mean over random frames, both less the exact value. The variance is shot noise times 1.54; the error of F uses the scatter of the frames where that is larger.
-Each is **displaced** at 3 standard errors and at least 0.3, a size above the 0.18 that relaxation gives s124.
+Each is **displaced** at 3 standard errors and at least 0.3, a size above the 0.17 that relaxation gives s124.
 
 | O | F | Verdict | Meaning |
 |---|---|---|---|
@@ -75,34 +75,34 @@ Garnet, one star, two jobs:
 
 | Planted cause | operand | rms error, compiled | rms error, frame mean | quiet | frame-dependent | shared | hidden | unresolved |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| coherent errors, 0.05 rad per CZ phase | s124 | 0.60 | 0.23 | 0.54 | 0.31 | 0.01 | 0.06 | 0.09 |
-| coherent errors, 0.05 rad per CZ phase | s808 | 0.47 | 0.10 | 0.42 | 0.52 | 0.00 | 0.00 | 0.06 |
-| leakage, 0.05 of \|11> per CZ | s124 | 0.33 | 0.53 | 0.03 | 0.00 | 0.04 | 0.94 | 0.00 |
-| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.08 | 0.95 | 0.03 | 0.00 | 0.00 | 0.02 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.49 | 0.20 | 0.63 | 0.08 | 0.00 | 0.08 | 0.21 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.12 | 0.04 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
-| displacement of 0.75 in every circuit | s124 | 0.64 | 0.58 | 0.00 | 0.00 | 0.87 | 0.13 | 0.00 |
-| displacement of 0.75 in every circuit | s808 | 0.72 | 0.73 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
-| small errors, 0.01 rad | s124 | 0.21 | 0.18 | 0.96 | 0.00 | 0.00 | 0.02 | 0.02 |
-| small errors, 0.01 rad | s808 | 0.12 | 0.04 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
+| coherent errors, 0.05 rad per CZ phase | s124 | 0.58 | 0.23 | 0.55 | 0.30 | 0.04 | 0.03 | 0.08 |
+| coherent errors, 0.05 rad per CZ phase | s808 | 0.45 | 0.12 | 0.56 | 0.43 | 0.01 | 0.00 | 0.01 |
+| leakage, 0.05 of \|11> per CZ | s124 | 0.32 | 0.55 | 0.01 | 0.00 | 0.03 | 0.95 | 0.00 |
+| leakage, 0.05 of \|11> per CZ | s808 | 0.15 | 0.07 | 0.97 | 0.01 | 0.00 | 0.00 | 0.01 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.59 | 0.19 | 0.52 | 0.14 | 0.00 | 0.05 | 0.30 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.11 | 0.04 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
+| displacement of 0.75 in every circuit | s124 | 0.66 | 0.59 | 0.00 | 0.00 | 0.88 | 0.12 | 0.00 |
+| displacement of 0.75 in every circuit | s808 | 0.74 | 0.73 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
+| small errors, 0.01 rad | s124 | 0.20 | 0.18 | 0.96 | 0.00 | 0.00 | 0.02 | 0.02 |
+| small errors, 0.01 rad | s808 | 0.11 | 0.04 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
 
 Kingston, one star:
 
 | Planted cause | operand | rms error, compiled | rms error, frame mean | quiet | frame-dependent | shared | hidden | unresolved |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| coherent errors, 0.05 rad per CZ phase | s124 | 0.63 | 0.18 | 0.56 | 0.37 | 0.00 | 0.00 | 0.07 |
-| coherent errors, 0.05 rad per CZ phase | s808 | 0.48 | 0.13 | 0.47 | 0.46 | 0.00 | 0.00 | 0.07 |
-| leakage, 0.05 of \|11> per CZ | s124 | 0.27 | 0.46 | 0.27 | 0.00 | 0.01 | 0.72 | 0.00 |
-| leakage, 0.05 of \|11> per CZ | s808 | 0.17 | 0.10 | 0.98 | 0.01 | 0.00 | 0.00 | 0.01 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.61 | 0.15 | 0.53 | 0.21 | 0.00 | 0.01 | 0.24 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.13 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.01 |
-| displacement of 0.75 in every circuit | s124 | 0.71 | 0.68 | 0.00 | 0.00 | 0.94 | 0.06 | 0.00 |
-| displacement of 0.75 in every circuit | s808 | 0.74 | 0.74 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
-| small errors, 0.01 rad | s124 | 0.18 | 0.10 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
+| coherent errors, 0.05 rad per CZ phase | s124 | 0.64 | 0.18 | 0.50 | 0.40 | 0.00 | 0.01 | 0.08 |
+| coherent errors, 0.05 rad per CZ phase | s808 | 0.48 | 0.14 | 0.58 | 0.41 | 0.00 | 0.00 | 0.01 |
+| leakage, 0.05 of \|11> per CZ | s124 | 0.27 | 0.46 | 0.20 | 0.00 | 0.01 | 0.78 | 0.00 |
+| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.10 | 0.99 | 0.01 | 0.00 | 0.00 | 0.01 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.72 | 0.13 | 0.37 | 0.27 | 0.00 | 0.01 | 0.35 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.13 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
+| displacement of 0.75 in every circuit | s124 | 0.73 | 0.68 | 0.00 | 0.00 | 0.94 | 0.06 | 0.00 |
+| displacement of 0.75 in every circuit | s808 | 0.76 | 0.75 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
+| small errors, 0.01 rad | s124 | 0.18 | 0.10 | 0.98 | 0.00 | 0.00 | 0.00 | 0.01 |
 | small errors, 0.01 rad | s808 | 0.13 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
 
-- Frames bring the rms error of s124 from 0.60 to 0.23 under coherent errors. **Under leakage they raise it from 0.33 to 0.53.** Frames are no general repair.
-- Four jobs on one star give "frame-dependent" on s124 in 0.45 of the coherent devices, two in 0.31. The rate counts devices without a displacement, too. The other classes gain little, so the four
+- Frames bring the rms error of s124 from 0.58 to 0.23 under coherent errors. **Under leakage they raise it from 0.32 to 0.55.** Frames are no general repair.
+- Four jobs on one star give "frame-dependent" on s124 in 0.50 of the coherent devices, two in 0.30. The rate counts devices without a displacement, too. The other classes gain little, so the four
   jobs cover both stars.
 
 ## Reading of the Grover part
@@ -112,11 +112,11 @@ each of the three stars contributes both marks.
 
 | Error per gate (rad) | true spread of the marked frequency | detected |
 |---:|---:|---:|
-| 0 | 0.0005 | 0.00 |
-| 0.005 | 0.0032 | 0.04 |
-| 0.01 | 0.0064 | 0.46 |
-| 0.02 | 0.0130 | 0.98 |
-| 0.04 | 0.0263 | 1.00 |
+| 0 | 0.0007 | 0.01 |
+| 0.005 | 0.0033 | 0.04 |
+| 0.01 | 0.0065 | 0.40 |
+| 0.02 | 0.0129 | 0.98 |
+| 0.04 | 0.0259 | 1.00 |
 
 A null result bounds the spread at about 0.013. It says nothing about a spread of 0.003.
 
