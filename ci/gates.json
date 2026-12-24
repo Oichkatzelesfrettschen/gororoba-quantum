@@ -4508,11 +4508,11 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py --check",
       "name": "core-belenos-shared-phase-offset",
-      "seconds": 180.0,
+      "seconds": 60.0,
+      "workers": "all",
       "replays": [
         "docs/evidence/quandela/shared-phase-offset/result.json",
-        "docs/evidence/quandela/shared-phase-offset/rule.json",
-        "docs/evidence/quandela/shared-phase-offset/sensitivity.json"
+        "docs/evidence/quandela/shared-phase-offset/calibration.json"
       ]
     },
     {

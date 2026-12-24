@@ -15,18 +15,20 @@ that prediction with the remainder of the mesh left out, over all meshes and out
 below. The critical value comes from synthetic counts without a shared offset.
 
 Usage: python3 docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py
-       (--rule PATH | --fit PATH | --sensitivity PATH | --check)
-  --rule simulates and writes the critical value and the power; it reads no count of a single output.
+       (--fit PATH | --calibration PATH | --check)
   --fit reads rule.json beside this file and the retained counts, and applies the rule.
+  --calibration simulates the null and the power again; it reads no count of a single output.
 
-The simulation is vectorized over the draws and runs in series over the 29 meshes: all meshes draw from one generator,
-so another order would change the critical value that was fixed before the fit. --sensitivity was added after the fit:
-it repeats the intervals with independent coupler errors beside the phase errors, and with another size in each mesh.
+rule.json is the output of --rule in the version of this script at commit 93af08d76, before the fit; its digest is
+pinned here. That version took its seed from a date and drew all runs from one generator. The calibration takes its
+seed from the ANU quantum random number generator (docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json, index 540) and
+adds coupler errors and error sizes that differ between meshes.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -44,10 +46,12 @@ MODES = mesh.MODES
 FIRST_DAY, LAST_DAY, SOURCE, PASS = "2026-11-28", "2026-12-22", 20, 0.4
 SHARED_SD = OWN_SD = 0.05 / np.sqrt(2)
 EFFICIENCY_SD, DEPHASING_SD, BACKGROUND_SD, FLOOR = 0.3, 2.0, 0.02, 0.003
-ALPHA, NULL_DRAWS, POWER_DRAWS, SEED = 0.005, 4000, 1000, 20261224
+ALPHA, DRAWS = 0.005, 4000
+SEED = 38776
+RULE = "0dadbffc2c3cd7753fd67b6b0ce72d19d0f78716518c53fff8a53a328fce0ff8"
 SIZES = (0.02, 0.03, 0.05, 0.08, 0.12)
 SHARES = (0.1, 0.25, 0.5, 0.75, 1.0)
-PHASE_AND_COUPLER = ((0.04, 0.04), (0.03, 0.06), (None, 0.0))
+ERRORS = ((0.03, 0.0), (0.05, 0.0), (0.08, 0.0), (None, 0.0), (0.04, 0.04), (0.03, 0.06), (0.015, 0.06))
 
 
 def settings() -> tuple[list[Any], np.ndarray, np.ndarray]:
@@ -145,42 +149,54 @@ def distance(departures: np.ndarray) -> float:
     return float(0.5 * np.abs(departures).sum(-1).mean())
 
 
-def rule(test: HeldOut) -> dict[str, Any]:
-    rng = np.random.default_rng(SEED)
-    null = {}
-    for size in (*SIZES, None):
-        drawn = test.draw(rng, NULL_DRAWS, size, 0.0)
-        null[str(size or "mixed")] = {
-            "mean_distance": round(distance(drawn), 3),
-            "critical": round(float(np.quantile(test(drawn), 1 - ALPHA)), 3),
-        }
-    critical = max(row["critical"] for row in null.values())
+class Draws:
+    """The mean distance and the statistics of synthetic runs; the unit that parallel.ordered_map maps.
 
-    def fires(size: float, share: float, **couplers: float) -> dict[str, float]:
-        r = test(test.draw(rng, POWER_DRAWS, size, share, **couplers))
+    A job is (phase error or None for mixed sizes, shared part, coupler error, its fixed part) and its number, which
+    gives it a generator of its own.
+    """
+
+    def __init__(self, test: HeldOut) -> None:
+        self.test = test
+
+    def __call__(self, job: tuple[tuple[float | None, float, float, float], int]) -> tuple[float, np.ndarray]:
+        (size, share, couplers, fixed), number = job
+        drawn = self.test.draw(np.random.default_rng([SEED, number]), DRAWS, size, share, couplers, fixed)
+        return distance(drawn), self.test(drawn)
+
+
+def calibration(test: HeldOut, critical: float) -> dict[str, Any]:
+    """The null and the power again, from another seed than the rule, and with errors that the rule leaves out."""
+    nulls = [(size, 0.0, 0.0, 0.0) for size in (*SIZES, None)]
+    couplers = [(0.0, 0.0, 0.05, fixed) for fixed in (0.0, 0.5, 1.0)]
+    shared = [(size, share, angle, 0.0) for size, angle in ERRORS for share in SHARES]
+    jobs = [*nulls, *couplers, *shared]
+    drawn = input_switching.parallel.ordered_map(
+        Draws(test), list(zip(jobs, range(len(jobs)), strict=True)), min_items=2
+    )
+    rows = []
+    for (size, share, angle, fixed), (mean, r) in zip(jobs, drawn, strict=True):
         low, middle, high = np.quantile(r, [0.025, 0.5, 0.975])
-        return {
-            "fires": round(float((r > critical).mean()), 2),
-            "low": round(float(low), 2),
-            "median": round(float(middle), 2),
-            "high": round(float(high), 2),
-        }
-
+        rows.append(
+            {
+                "phase_error_rad": "mixed" if size is None else size,
+                "shared_part_of_the_phase_variance": share,
+                "coupler_error_rad": angle,
+                "fixed_part_of_the_coupler_variance": fixed,
+                "mean_distance": round(mean, 3),
+                "above_the_critical_value": round(float((r > critical).mean()), 3),
+                "low": round(float(low), 2),
+                "median": round(float(middle), 2),
+                "high": round(float(high), 2),
+            }
+        )
+    points = [float(np.quantile(r, 1 - ALPHA)) for _, r in drawn[: len(nulls)]]
     return {
-        "schema": "belenos-shared-phase-offset-rule-v1",
-        "meshes": len(test.totals),
-        "phase_shifters": test.phases.shape[1],
-        "clicks": [int(test.totals.min()), int(test.totals.max())],
-        "alpha": ALPHA,
-        "critical": critical,
-        "null_by_phase_error_rad": null,
-        "fresh_null_fires": fires(0.05, 0.0)["fires"],
-        "power_by_phase_error_and_shared_part": {
-            str(size): {str(share): fires(size, share) for share in SHARES} for size in SIZES[1:4]
-        },
-        "coupler_errors_alone_0.05_rad_by_fixed_part": {
-            str(fixed): fires(0.0, 0.0, couplers=0.05, fixed=fixed) for fixed in (0.0, 0.5, 1.0)
-        },
+        "schema": "belenos-shared-phase-offset-calibration-v1",
+        "written": "after the fit",
+        "draws": DRAWS,
+        "largest_99.5_percent_point_of_the_nulls": round(max(points), 3),
+        "rows": rows,
     }
 
 
@@ -209,34 +225,6 @@ def fit(test: HeldOut, counts: np.ndarray, fixed: dict[str, Any]) -> dict[str, A
     }
 
 
-class Interval:
-    """The central 95 percent of r for one (phase error, None for mixed sizes; coupler error; shared part; seed)."""
-
-    def __init__(self, test: HeldOut) -> None:
-        self.test = test
-
-    def __call__(self, job: tuple[float | None, float, float, int]) -> dict[str, Any]:
-        phase, couplers, share, index = job
-        drawn = self.test.draw(np.random.default_rng([SEED, index]), NULL_DRAWS, phase, share, couplers=couplers)
-        r = self.test(drawn)
-        low, middle, high = np.quantile(r, [0.025, 0.5, 0.975])
-        return {
-            "phase_error_rad": phase or "mixed",
-            "coupler_error_rad": couplers,
-            "shared_part_of_the_phase_variance": share,
-            "mean_distance": round(distance(drawn), 3),
-            "low": round(float(low), 2),
-            "median": round(float(middle), 2),
-            "high": round(float(high), 2),
-        }
-
-
-def sensitivity(test: HeldOut) -> dict[str, Any]:
-    jobs = [(phase, angle, share) for phase, angle in PHASE_AND_COUPLER for share in SHARES[1:]]
-    rows = input_switching.parallel.ordered_map(Interval(test), [(*job, k) for k, job in enumerate(jobs)], min_items=2)
-    return {"schema": "belenos-shared-phase-offset-sensitivity-v1", "written": "after the fit", "rows": rows}
-
-
 def close(a: Any, b: Any) -> bool:
     if isinstance(a, dict) and isinstance(b, dict):
         return a.keys() == b.keys() and all(close(a[key], b[key]) for key in a)
@@ -250,27 +238,26 @@ def close(a: Any, b: Any) -> bool:
 def main() -> None:
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--rule", type=Path)
     mode.add_argument("--fit", type=Path)
-    mode.add_argument("--sensitivity", type=Path)
+    mode.add_argument("--calibration", type=Path)
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    data = (HERE / "rule.json").read_bytes()
+    if hashlib.sha256(data).hexdigest() != RULE:
+        raise SystemExit("shared_phase_offset: rule.json differs from the rule committed before the fit")
+    rule = json.loads(data)
     arch, phases, counts = settings()
     test = HeldOut(arch, phases, counts.sum(1))
-    if args.rule:
-        args.rule.write_text(json.dumps(rule(test), indent=1) + "\n", encoding="utf-8")
-        return
-    if args.sensitivity:
-        args.sensitivity.write_text(json.dumps(sensitivity(test), indent=1) + "\n", encoding="utf-8")
-        return
-    fixed = json.loads((HERE / "rule.json").read_text(encoding="utf-8"))
     if args.fit:
-        args.fit.write_text(json.dumps(fit(test, counts, fixed), indent=1) + "\n", encoding="utf-8")
+        args.fit.write_text(json.dumps(fit(test, counts, rule), indent=1) + "\n", encoding="utf-8")
+        return
+    again = calibration(test, rule["critical"])
+    if args.calibration:
+        args.calibration.write_text(json.dumps(again, indent=1) + "\n", encoding="utf-8")
         return
     stored = json.loads((HERE / "result.json").read_text(encoding="utf-8"))
-    varied = json.loads((HERE / "sensitivity.json").read_text(encoding="utf-8"))
-    same = close(rule(test), fixed) and close(fit(test, counts, fixed), stored) and close(sensitivity(test), varied)
-    if not same:
+    kept = json.loads((HERE / "calibration.json").read_text(encoding="utf-8"))
+    if not close(fit(test, counts, rule), stored) or not close(again, kept):
         raise SystemExit("shared_phase_offset: the record differs from the recomputation")
 
 

@@ -8,7 +8,7 @@ Both reran the script, moved the counts of a mesh left out and saw its predictio
 
 | Finding | Disposition |
 |---|---|
-| the exclusion of a quarter and more fails once independent coupler errors of 0.06 rad enter (both) | Fixed: `--sensitivity`, marked as written after the fit; the claim is three quarters and more |
+| the exclusion of a quarter and more fails once independent coupler errors of 0.06 rad enter (both) | Fixed: coupler errors enter the intervals, marked as written after the fit (now `calibration.json`); the claim narrowed |
 | the 0.5 percent level holds for phase errors alone | Fixed: said in the README with the rate under fixed coupler errors. The committed rule stays |
 | "most of the phase error of a mesh belongs to that mesh" says more than the statistic shows (both) | Removed |
 | "one tenth of the variance" reads as an estimate | Fixed: the tested grid is named |
@@ -26,4 +26,12 @@ Both reran the script, moved the counts of a mesh left out and saw its predictio
 | the guide pages, the cloud terms and the offer texts came from the same script files | Fixed: the copies left; `removed-copies.json` keeps address, date and digest |
 | the text of the pull request still called a tenth the limit | Fixed |
 
-The sensitivity record and the removal of the page copies were read by the Advisor, the session and the hosted round alone.
+The removal of the page copies was read by the session and the hosted round alone.
+
+## Hosted Codex round, 98cac4c36
+
+| Finding | Disposition |
+|---|---|
+| the calibration seed is a date, not a registered quantum random value | Fixed: a second calibration takes index 540 of a retained ANU draw; the rule of before the fit stays as committed, pinned by digest; the null points agree (0.445, 0.447) |
+| the simulation runs in series | Fixed: each row of the calibration is a job of `parallel.ordered_map` with a generator of its own |
+| the exclusion is stated beyond the tested error mixtures | Fixed: the design note names them, and a row with small phase errors (0.015 rad beside 0.06 rad) shows where the test goes blind |
