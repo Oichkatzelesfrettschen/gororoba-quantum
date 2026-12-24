@@ -44,10 +44,11 @@ the pages listed under "Pages read as images after the first pass" cover the oth
 
 ## Pages read as images after the first pass
 
-- Atiyah and Hirzebruch 1961: pp. 17, 18, 31, 32, 33, 36 and 37. Theorems 5.2 and 5.3, the special cases of 5.4,
-  Proposition 5.7 with its corollary and conjecture, Theorem 5.8 and paragraph 5.9 agree with the note. Pages 34 and
-  35 and the copyright page were read as images by the registering pass alone.
-- Mimura and Toda 1991: pp. 347, 359, 360, 361, 416, 419, 420, 441 and 442 agree with the note. Pages 357 and 440,
+- Atiyah and Hirzebruch 1961: pp. 8, 17, 18, 19, 31, 32, 33, 36 and 37. The class of spaces of 1.1, the theorems of
+  2.1, 2.3 and 2.4, the corollary of 2.5, Theorems 5.2 and 5.3, the first special cases of 5.4,
+  Proposition 5.7 with its corollary and conjecture, Theorem 5.8 and paragraph 5.9 agree with the note. Pages 7, 16, 34, 35
+  and 38 and the copyright page were read as images by the registering pass alone.
+- Mimura and Toda 1991: pp. 203, 347, 359, 360, 361, 416, 419, 420, 441 and 442 agree with the note. Pages 357 and 440,
   the copyright page and the index were read by the registering pass alone.
 
 No hosted reader can open the retained PDFs, so these page reads are the check of the page claims.
