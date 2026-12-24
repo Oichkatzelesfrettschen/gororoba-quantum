@@ -29,6 +29,12 @@ of the trace forms, 1, 2, 4, 8, 16, at n = 3 to 7, on one derivation, which suff
 every basis pair. A level-k module of the affine algebra
 of so(2^n - 1) restricts to level 2^(n-3) k of the affine algebra of g_2. The octonions are the one step of index 1.
 
+With the Sugawara central charge c = k dim g / (k + h) of a level-k affine algebra, h the dual Coxeter number, level 1 of
+so(2^n - 1) has c = (8 m - 1)/2 and g_2 at level m = 2^(n-3) has c = 14 m / (m + 4). The difference is
+(8 m^2 + 3 m - 4) / (2 (m + 4)), positive at every m >= 1, so no step of the tower is a conformal embedding. At n = 3 it is
+7/2 - 14/5 = 7/10, the tricritical Ising value; at n = 4 it is 17/6. The formula also returns the known control
+14/5 + 26/5 = 8 for g_2 and f_4 at level 1 in e_8 at level 1.
+
 ## t_8 as a triality condition
 
 For F in so(8) the tensor t_8 of the eight-derivative couplings contracts to t_8 F^4 = 24 tr F^4 - 6 (tr F^2)^2, the traces in the
