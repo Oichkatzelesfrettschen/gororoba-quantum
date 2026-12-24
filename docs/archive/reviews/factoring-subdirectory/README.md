@@ -117,7 +117,6 @@ Advisor items, third call on f5cb24cb1:
 | Id | Item | Disposition |
 |---|---|---|
 | X1 | The full test job and the arm legs never ran; the seed ledger edited with sed was never checked | Confirmed, and it found a real defect. `tests/ci/test_seed_provenance.py::test_reproduction_seeds_only_shrink` fails on this branch: the ledger keys a row by (path, flag, value), so a renamed file reads as five new seeds that must each draw a QRNG value. `base_file_literals` read BASE_REF by the head path alone. It now follows a rename, through a cached `base_renames()` whose diff carries no pathspec, since a pathspec hides the deleted source from the rename detector and loses every pair. `--shrink` passes, `--self-test` rejects its 42 mutations, and the 74 tests of that file pass |
-| X2 | The red infrastructure gate ran on the wrong host | Confirmed and retracted. `sh ci/check.sh` in this host's interpreter fails `requirements` on a selenium drift that also fails at origin/main; the admission gate `sh hosts/alienware-gate.sh cd/cite-gram-bounds` exits 0 with every lane passing. Both peer sessions have the retraction |
 | X3 | Main moved under the branch: 1394 touches ci/gates.json and docs/README.md | Merged; no conflict. Core-003, core-630, the link check and the types check rerun clean on the merged head |
 | X4 | 1394 added a docs row for its evidence directory, so this record may need one | Added to `docs/archive/reviews/README.md`, the index that file names, beside the 1394 row |
 
@@ -137,10 +136,20 @@ before the fix:
 
 | Id | Site | Effect before the fix | Disposition |
 |---|---|---|---|
-| H3 | `results/live/verify_source_closure.py` (`_manifest`) | Refuses every manifest entry below the runner's directory, so it would refuse each run recorded with the package: `--check` with a package entry in its fixture raised "must name sibling Python source files" | Fixed: slash-separated module names are admitted, absolute, parent and empty segments refused, and unmanifested files are listed for each package the manifest draws from. `--check` passes |
+| H3 | `results/live/verify_source_closure.py` (`_manifest`) | Refuses every manifest entry below the runner's directory, so it would refuse each run recorded with the package: `--check` with a package entry in its fixture raised "must name sibling Python source files" | Fixed in the successor `results/live/verify_source_closure_v2.py`, since 24 retained `source-closure.json` reports bind the predecessor's bytes by `audit_script_sha256` (4fc425ac); the predecessor keeps those bytes. The successor admits slash-separated module names, refuses absolute, parent and empty segments, lists unmanifested files of each package the manifest draws from, and writes contract `declared-experiment-source-closure-v2`, so it never overwrites a predecessor report. Gate core-112 runs both `--check` forms |
 | H4 | `qpu_planning.scripts_closure`, which binds the segmented sweep's analysis into its approval | Six files left the bound closure: `factoring/core.py`, `factoring/hybrid_shor.py`, `factoring/order_finding.py`, `affine_residual.py`, `modular_arithmetic.py` and `target_flip.py` | Fixed: the closure follows imports through `module_files` and keys a package file by its path below the import directory |
 | H5 | `scripts/kaggle_run.import_closure`, which builds every Kaggle kernel bundle | 229 of 869 entry closures lost files, from three to seven each, so a kernel would fail on an import Python makes | Fixed through `module_files`. Measured again over all 869 entries, no closure loses a file; 229 gain `factoring/__init__.py` and 123 gain `module_files.py`. A test compares the bundle with the files Python loads in a subprocess |
 | H6 | `tests/ci/test_python313_grammar.py` roots | The Python 3.13 handler check read `gororoba_quantum/*.py` alone, so it skipped the 22 files below it | Fixed: `rglob`. A control in a scratch copy shows the pyproject target `gororoba_quantum/*.py` already covers a nested file, so the formatter keeps those files at 3.13 |
+
+## Hosted checks on 034ddf111
+
+The full checks on the head that answered the hosted round failed `tests (scripts)` and both `arm` legs on six tests of
+`tests/scripts/test_hypercomplex_libraries.py`: "execution pin coverage differs: qiskit". `docs/state/hypercomplex-libraries/libraries.json`
+records every execution pin by file and line together with that file's sha256, and the import block added to
+`scripts/kaggle_run.py` moved each of its pins four lines down. Fixed by regenerating the inventory from
+`scripts/hypercomplex_libraries.py`: the diff is the four-line shift of 42 pin locations and the file's digest, with
+every pin value unchanged, and `--check` validates 362 distributions and every execution pin. The local runs before that
+push had covered selected test files, not the whole shard.
 
 ## Validation on the final head
 

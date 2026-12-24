@@ -844,7 +844,7 @@
     {
       "suite": "core",
       "cwd": "gororoba_quantum",
-      "cmd": "\"$PYTHON\" ../results/live/verify_source_closure.py --check",
+      "cmd": "\"$PYTHON\" ../results/live/verify_source_closure.py --check && \"$PYTHON\" ../results/live/verify_source_closure_v2.py --check",
       "name": "core-112",
       "seconds": 0.2
     },
