@@ -1,0 +1,2 @@
+# Prediction: T6 at dim 512 (written 2026-12-22T03:24:22.613Z, before the run)
+The recursion of RESULT-T6 predicts Z(9) = 2 x 29886 + 255 x 254 = 124542 pairs with C != 0, of the 130305 pairs at dim 512. It also predicts low = high = 29886 and straddle = 64770, equality with the annihilator set, and a defect spectrum palindromic under d -> 504 - d, with the top class at d = 504 unpaired. Against: any of these numbers or symmetries failing.

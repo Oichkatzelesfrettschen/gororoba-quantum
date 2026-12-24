@@ -21,7 +21,7 @@ GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/ev
 GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error docs/evidence/pathion-kernel-map/bit4-idle-phase/bit4_idle_phase.py --check docs/evidence/pathion-kernel-map/bit4-idle-phase
 ```
 
-`--out` and `--check` take 467 s on ALIENWARE and `--self-test` 416 s (wall time at the default 32 workers, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1,
+`--out` and `--check` take 467 s on XXXXXXXXX and `--self-test` 416 s (wall time at the default 32 workers, qiskit 2.6.2, qiskit-aer 0.18.2, scipy 1.17.1,
 numpy 2.2.6, Python 3.14.9; the host was shared, see Limits). The gates `core-bit4-idle-phase-replay` (`--check`) and
 `core-bit4-idle-phase-self-test` (`--self-test`) carry these wall times as their `seconds`. Platform of the records: AMD Ryzen 9 7945HX (Zen 4) under WSL2, numpy
 dispatch up to AVX512_ICL (AVX512_SPR not found), OpenBLAS 0.3.32 core Cooperlake with 32 threads; the gate is proven on that machine
@@ -88,7 +88,7 @@ The margin of 0.05 and the pooled-twin rule are this record's reading of the par
 
 ## Controls (`--self-test`, each raises on failure)
 
-Measured on ALIENWARE; the maxima run over 8 regions.
+Measured on XXXXXXXXX; the maxima run over 8 regions.
 
 | Control | Result | Threshold |
 |---|---|---|
@@ -355,11 +355,11 @@ arm, the own compile routes 157 CZ against 149 on the fit unit, 125 against 117 
 Controls, each raised on failure:
 - The cross-compile G16 reproduces the retained `g16_under_xx` within 4.3e-5 (tolerance 1e-3), which measures the rounding of the retained parameters.
 - Zero parameters on the own compile give the ideal contrast under both paddings, with 0 difference. The noiseless conditional contrasts are exact ±1 or 0, so this control reads 0 while the producer's law control reads 1e-16.
-- The fused simulator equals the Aer builder on region 0, on the fit unit and on ckmap_e1pe3 (a unit whose wire order differs from the fit unit's), within 1e-10. The record states the tolerance, and `--self-test` prints the measured value (5.7e-16 on ALIENWARE), so last-bit values stay out of the replayed bytes.
+- The fused simulator equals the Aer builder on region 0, on the fit unit and on ckmap_e1pe3 (a unit whose wire order differs from the fit unit's), within 1e-10. The record states the tolerance, and `--self-test` prints the measured value (5.7e-16 on XXXXXXXXX), so last-bit values stay out of the replayed bytes.
 - A wire-permuted M1 changes every region's own-compile RSS. This is a sensitivity check: it binds neither the sign of the change nor the wire mapping, which rests on the qubit and edge requirements.
 - The producer's own inputs (baseline compile, its counts, the duration table) are pinned beside the XX inputs.
 
-The record was written on ALIENWARE (WSL, 32 threads) under the pinned host environment `ci-py3.14.7`: qiskit 2.6.2,
+The record was written on XXXXXXXXX (WSL, 32 threads) under the pinned host environment `ci-py3.14.7`: qiskit 2.6.2,
 qiskit-aer 0.18.2, numpy 2.5.4, scipy 1.18.1. The full record takes 6 s and the region-0 self-test 4 to 62 s, depending
 on host load.
 
@@ -512,7 +512,7 @@ extended sweep, the out-of-sample fit, this producer with the competitor, and th
   fit surface is multimodal at the bound.
 - RSS and R2 are unweighted over the 32 bins, so the win counts are descriptive. A shot-noise-weighted score from the retained counts
   is untested and could move a close region.
-- The records fix the arithmetic of one machine class. The byte replay held on ALIENWARE at the default worker count (32 threads, 467 s) and at
+- The records fix the arithmetic of one machine class. The byte replay held on XXXXXXXXX at the default worker count (32 threads, 467 s) and at
   GOROROBA_WORKERS=6 (745 s), and `--self-test` passed in 416 s. Another session's jobs held the host during these runs (load average 36 to
   57 on 32 threads), so each wall time exceeds an idle host's: the first `--out` of the restructured producer, started at load 4, took 337 s.
   Another CPU or library build can move the last printed digit of a fit.

@@ -1,0 +1,2 @@
+FS-1: holds; 470443 (2007 XV50) replay 8.3526 peak 8.3530 gap 2.05e-07 nearest 8.0512 nearest/peak 0.964; 19521 Chaos (1998 WH24) replay 10.0296 peak 10.0300 gap 9.83e-08 nearest 10.0196 nearest/peak 0.999; 84922 (2003 VS2) replay 17.5179 peak 17.5180 gap 1.11e-07 nearest 16.6631 nearest/peak 0.951; (2010 WD81) replay 10.7656 peak 10.7660 gap 4.02e-08 nearest 10.2816 nearest/peak 0.955
+FS-2 to FS-4 untested

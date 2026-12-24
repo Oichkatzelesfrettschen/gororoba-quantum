@@ -1,0 +1,41 @@
+Predictions, recorded before any measurement run (smoke tests of the script are not measurements).
+
+Source A: the parent brief, verbatim.
+ A1. int8 tensor cores are fastest on the GPU for the large shapes, at least 5x float64 CPU at 32 threads.
+ A2. GPU float64 loses to CPU float64 at 32 threads on the large shapes.
+ A3. At 245 x 2500 x 5100, host-device copies dominate the GPU time, and CPU float64 wins.
+
+Definitions that decide each claim (fixed now, before the runs).
+ Large shapes: 2048x4096x1024, 2048x2048x5100, 8192x8192x8192.
+ "seconds" for a GPU backend: device int32 residues in, device int32 residues out, median of 5 after a warm-up, with the
+ limb split, products and modular combine included; copies excluded. CPU "seconds": float64 operands in, float64 residues
+ out (BLAS, accumulation and mod p included).
+ A1 holds when the best int8 backend has the smallest GPU seconds on every large shape and its seconds are at most 1/5 of
+ CPU 32-thread seconds on every large shape.
+ A2 holds when GPU float64 seconds exceed CPU 32-thread seconds on every large shape.
+ A3 has two parts. Copies dominate when (h2d_pageable + d2h) exceeds half of the fastest GPU backend's end-to-end time
+ (h2d + seconds + d2h). CPU wins when the CPU end-to-end time (int32 to float64 cast + seconds + cast back) is below the
+ fastest GPU end-to-end time. The compute-only comparison is reported beside it.
+
+Source B: agent expectations (exploratory estimates from vendor peak figures; the hardware is a Ryzen 9 7945HX with 16
+cores and 32 threads, and an RTX 4090 Laptop GPU with a 175 W limit under WSL).
+ B1. CPU float64 BLAS at 8192^3: about 50 GFLOP/s at 1 thread, about 300 at 8, about 500 to 800 at 32. Falsifier: 32-thread
+     result under 250 or over 1100 GFLOP/s.
+ B2. GPU float64 DGEMM at 8192^3 about 400 to 470 GFLOP/s (1/64 of fp32 rate), so the GPU float64 to CPU 32-thread ratio sits
+     between 0.6 and 1.0; A2 is a near-tie that I put at 55 percent likely to hold. Falsifier: ratio outside 0.4 to 1.5.
+ B3. int8 4-product backends reach 15 to 40 effective TFLOP/s at 8192^3 (raw int8 rate divided by 4, minus split and
+     combine passes); the repository's fused kernels beat the torch eager int8 backend by 1.2x to 2x. Falsifier: eager
+     faster than fused, or int8 effective rate under 8 TFLOP/s.
+ B4. fp32 limbs, fp16 limbs and bf16 limbs land at 1 to 5 effective TFLOP/s, below int8 and above GPU float64; the
+     float64 accumulation passes cost about as much as the products. Falsifier: any of them above the best int8 backend.
+ B5. int8 Karatsuba with three int8 products is infeasible at p = 32009: every balanced two-digit split has a digit sum
+     above 127 in magnitude (about 179 at best). The hybrid (two int8 products plus the sum product on fp16 tensor cores)
+     is slower than the plain 4-product int8 backend. Falsifier: an int8-feasible base found, or the hybrid faster.
+ B6. Every backend is exact: zero mismatches against the int64 reference, including the worst-case digit extremes.
+     fp16 and bf16 are exact only through an fp32 output type (torch.mm out_dtype); bf16 holds every integer up to 256.
+     Falsifier: any mismatch.
+ B7. At 245 x 2500 x 5100 the GPU end-to-end time is 2x to 6x below the CPU 32-thread end-to-end time, so A3 holds in its
+     first part (copies dominate, about 60 to 90 percent of end-to-end) and fails in its second part. Falsifier: CPU
+     end-to-end below GPU end-to-end.
+ B8. Ranking by large-shape seconds: fused int8 (DeviceArithmetic) < eager int8 < fp16/bf16/fp32 limbs < CPU 32 threads
+     ~ GPU float64 < CPU 8 threads < CPU 1 thread.

@@ -21,14 +21,14 @@ Prediction (written by the parent before the run): A and B are removed by XX dec
 operand-dependent signs, so A alone can reproduce the fez pattern (-0.155 and +0.103). Report whether each part holds.
 
 ## Constraints (owner rules, verbatim where quoted)
-- Compute runs on ALIENWARE (`ssh laptop-wsl`), never on the build host: "No jobs on the build host".
-- Read-only on every repository: change no tracked file, never commit, push or stash; write only under ~/scratch/qpu80-sweep/ on ALIENWARE.
+- Compute runs on XXXXXXXXX (`ssh laptop-wsl`), never on the build host: "No jobs on the build host".
+- Read-only on every repository: change no tracked file, never commit, push or stash; write only under ~/scratch/qpu80-sweep/ on XXXXXXXXX.
 - No provider job, no network read of any provider API, no new random seed (quadrature only; transpile with the retained
   identifier seed 64202, which the merged design names).
-- Python starts with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096; interpreter ~/venvs/gq-max/bin/python on ALIENWARE (qiskit 2.6.2, qiskit-aer 0.18.2).
+- Python starts with GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096; interpreter ~/venvs/gq-max/bin/python on XXXXXXXXX (qiskit 2.6.2, qiskit-aer 0.18.2).
 - Spawn no subagents.
 
-## What to read first (in ~/Projects/gororoba-workspace/gororoba-quantum on ALIENWARE; `git fetch origin` then read origin/main)
+## What to read first (in ~/Projects/gororoba-workspace/gororoba-quantum on XXXXXXXXX; `git fetch origin` then read origin/main)
 - gororoba_quantum/pathion_kernel_map.py: pathion_kernel_map_group() (members kmap_e1pe26_plus/_minus, kmap_e1pe18_plus/_minus,
   their logical circuits and ideal laws) and output_contrast().
 - docs/evidence/pathion-kernel-map/nhat-bias/nhat_spectral.py lines 1-110: the G16 estimator (Walsh coefficients of the observed
@@ -51,4 +51,4 @@ arms of a mechanism. A no-noise run must give G16 = 0 within 1e-9 for both opera
 ## Report (your final message, under 400 words)
 First line: STATUS: done | blocked. Then the control result, the table (operand x mechanism x strength x {baseline, DD}), the
 strengths that reproduce -0.13 to -0.165 for e1+e26 per mechanism and the e1+e18 sign there, which prediction parts held, the
-durations and fragment used, and the script path on ALIENWARE with its sha256.
+durations and fragment used, and the script path on XXXXXXXXX with its sha256.

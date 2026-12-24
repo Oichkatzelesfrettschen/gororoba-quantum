@@ -137,11 +137,11 @@ for a fold.
   - On that class every component is finite exactly when the matrix is
     positive definite, where the solve equals Fraction elimination.
     Otherwise every component is bottom.
-  - Outside that class bottom and infinity carry no consistency or kernel
-    information. `solve([[0, -1], [0, -1]], [-1, 0])` is inconsistent and
-    returns bottom. `solve([[1, 1], [1, 1]], [1, 2])` is inconsistent and
-    returns infinity. The wheel self-test keeps both as the documented
-    limitation.
+  - Outside that class bottom certifies neither consistency nor singularity:
+    `solve([[0, -1], [0, -1]], [-1, 0])` is inconsistent and returns bottom.
+    Infinity appears only for an inconsistent system, as in
+    `solve([[1, 1], [1, 1]], [1, 2])`. The wheel self-test keeps both
+    systems.
 
 ## Method
 

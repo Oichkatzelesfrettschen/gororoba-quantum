@@ -1,0 +1,47 @@
+{
+ "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU",
+ "slab": 3,
+ "tracks": {
+  "19": {
+   "bins": 158,
+   "fused_us_member": 0.4717595523118234,
+   "max_abs_px": 6.59383658785373e-12,
+   "merged_us_member": 6.867966707346795,
+   "rounding_changes": 0
+  },
+  "59-1-3": {
+   "bins": 201,
+   "fused_us_member": 0.3597533542176734,
+   "max_abs_px": 7.16227077646181e-12,
+   "merged_us_member": 5.556733853495643,
+   "rounding_changes": 0
+  },
+  "59-1-4": {
+   "bins": 201,
+   "fused_us_member": 0.3586970187541283,
+   "max_abs_px": 7.16227077646181e-12,
+   "merged_us_member": 5.212239472029978,
+   "rounding_changes": 0
+  },
+  "73-1-3": {
+   "bins": 156,
+   "fused_us_member": 0.3068455818322491,
+   "max_abs_px": 7.617018127348274e-12,
+   "merged_us_member": 3.8454131185972074,
+   "rounding_changes": 0
+  },
+  "73-1-4": {
+   "bins": 156,
+   "fused_us_member": 0.30526422278853715,
+   "max_abs_px": 7.275957614183426e-12,
+   "merged_us_member": 3.838056638727494,
+   "rounding_changes": 0
+  },
+  "admission": {
+   "admitted": 3068,
+   "decisions_equal": true,
+   "fused_us_point": 0.45979629348380513,
+   "points": 32768
+  }
+ }
+}

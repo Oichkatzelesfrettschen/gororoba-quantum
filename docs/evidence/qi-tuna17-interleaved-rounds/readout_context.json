@@ -1,0 +1,223 @@
+{
+ "schema": "qi-tuna17-readout-context-v1",
+ "run": "2026-11-19T1735Z-t17-characterization_interleaved_tuna_17-crosstalk-batch-00",
+ "shots": 8192,
+ "readout_shift": {
+  "0": 0.002319,
+  "1": -0.000244,
+  "3": 0.000732,
+  "4": -0.000122,
+  "5": 0.01001,
+  "6": -0.001343,
+  "7": -0.001709,
+  "8": 0.00293,
+  "9": 0.001099,
+  "10": 0.005493,
+  "11": 0.002197,
+  "12": 0.001587,
+  "13": 0.004761,
+  "14": 0.003418,
+  "15": 0.020264,
+  "16": 0.01001
+ },
+ "largest_shift": 0.020264,
+ "flags": [
+  {
+   "unit": "x90-128",
+   "context": "A",
+   "qubit": 4,
+   "retained": 0.131226,
+   "over_shift": 1075.0
+  },
+  {
+   "unit": "x90-128",
+   "context": "A",
+   "qubit": 5,
+   "retained": 0.052246,
+   "over_shift": 5.2
+  },
+  {
+   "unit": "x90-128",
+   "context": "A",
+   "qubit": 6,
+   "retained": 0.0802,
+   "over_shift": 59.7
+  },
+  {
+   "unit": "x90-128",
+   "context": "A",
+   "qubit": 10,
+   "retained": -0.05835,
+   "over_shift": 10.6
+  },
+  {
+   "unit": "x90-128",
+   "context": "A",
+   "qubit": 11,
+   "retained": 0.056152,
+   "over_shift": 25.6
+  },
+  {
+   "unit": "x90-128",
+   "context": "A",
+   "qubit": 16,
+   "retained": -0.034424,
+   "over_shift": 3.4
+  },
+  {
+   "unit": "x90-128",
+   "context": "B",
+   "qubit": 1,
+   "retained": -0.037476,
+   "over_shift": 153.5
+  },
+  {
+   "unit": "x90-128",
+   "context": "B",
+   "qubit": 3,
+   "retained": 0.052979,
+   "over_shift": 72.3
+  },
+  {
+   "unit": "x90-128",
+   "context": "B",
+   "qubit": 7,
+   "retained": -0.065918,
+   "over_shift": 38.6
+  },
+  {
+   "unit": "x90-128",
+   "context": "B",
+   "qubit": 8,
+   "retained": 0.050171,
+   "over_shift": 17.1
+  },
+  {
+   "unit": "x90-128",
+   "context": "B",
+   "qubit": 13,
+   "retained": -0.074829,
+   "over_shift": 15.7
+  },
+  {
+   "unit": "x90-128",
+   "context": "B",
+   "qubit": 14,
+   "retained": -0.050171,
+   "over_shift": 14.7
+  },
+  {
+   "unit": "t1-1000",
+   "context": "A",
+   "qubit": 6,
+   "retained": -0.056274,
+   "over_shift": 41.9
+  },
+  {
+   "unit": "t1-1000",
+   "context": "A",
+   "qubit": 11,
+   "retained": -0.036499,
+   "over_shift": 16.6
+  },
+  {
+   "unit": "t1-1000",
+   "context": "A",
+   "qubit": 12,
+   "retained": 0.053711,
+   "over_shift": 33.8
+  },
+  {
+   "unit": "t1-1000",
+   "context": "B",
+   "qubit": 3,
+   "retained": 0.04126,
+   "over_shift": 56.3
+  },
+  {
+   "unit": "t1-1000",
+   "context": "B",
+   "qubit": 7,
+   "retained": 0.053589,
+   "over_shift": 31.4
+  },
+  {
+   "unit": "t1-250",
+   "context": "A",
+   "qubit": 4,
+   "retained": -0.034546,
+   "over_shift": 283.0
+  },
+  {
+   "unit": "t1-250",
+   "context": "B",
+   "qubit": 3,
+   "retained": -0.041138,
+   "over_shift": 56.2
+  },
+  {
+   "unit": "t1-250",
+   "context": "B",
+   "qubit": 8,
+   "retained": -0.034424,
+   "over_shift": 11.8
+  },
+  {
+   "unit": "t1-250",
+   "context": "B",
+   "qubit": 14,
+   "retained": -0.11438,
+   "over_shift": 33.5
+  },
+  {
+   "unit": "x90-256",
+   "context": "A",
+   "qubit": 4,
+   "retained": 0.206909,
+   "over_shift": 1695.0
+  },
+  {
+   "unit": "x90-256",
+   "context": "A",
+   "qubit": 5,
+   "retained": -0.04126,
+   "over_shift": 4.1
+  },
+  {
+   "unit": "x90-256",
+   "context": "A",
+   "qubit": 6,
+   "retained": 0.092896,
+   "over_shift": 69.2
+  },
+  {
+   "unit": "x90-256",
+   "context": "B",
+   "qubit": 3,
+   "retained": -0.032959,
+   "over_shift": 45.0
+  },
+  {
+   "unit": "x90-256",
+   "context": "B",
+   "qubit": 13,
+   "retained": 0.045288,
+   "over_shift": 9.5
+  },
+  {
+   "unit": "x90-256",
+   "context": "B",
+   "qubit": 15,
+   "retained": 0.382324,
+   "over_shift": 18.9
+  }
+ ],
+ "order": {
+  "batches": 30,
+  "queue_and_finish_order_differ": [],
+  "seconds_from_finish_to_next_queue_entry": {
+   "least": 0.031,
+   "most": 0.239
+  }
+ }
+}

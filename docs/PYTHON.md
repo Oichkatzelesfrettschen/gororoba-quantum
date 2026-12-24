@@ -62,10 +62,10 @@ platform boundaries:
    - Package management: Arch system packages (`pacman`, `paru` for AUR recipes) and the workspace's own
      recipes in gororoba-infrastructure `packaging/`, all linking the system OpenBLAS (`blas-openblas`) as
      BLAS and LAPACK. `/etc/makepkg.conf` builds with `-march=native -O3`, LTO and Rust `target-cpu=native`.
-   - Hardware acceleration: NVIDIA RTX 4070 Ti (SM 89), CUDA 13.4.3, cuQuantum 26.09.0.8
-     (libcustatevec.so.1 and libcutensornet.so.2), and cutensor 2.8.1.0.
-   - Locally compiled packages: `python-qiskit` (2.6.2), `python-qiskit-aer-cuda` (0.18.2-3 with cuStateVec support and unique provider names),
-     `python-samplomatic` (0.21.0), and `python-qiskit-ibm-runtime` (0.51.0); the library wiring
+   - Hardware acceleration: NVIDIA RTX 4070 Ti (SM 89), CUDA 13.5.1, cuQuantum 26.09.0.8
+     (libcustatevec.so.1 and libcutensornet.so.2), and cutensor 2.9.0.5.
+   - Locally compiled packages: `python-qiskit` (2.6.2), `python-qiskit-aer-cuda` (0.18.4-1 with cuStateVec support and unique provider names),
+     `python-samplomatic` (0.21.0), and `python-qiskit-ibm-runtime` (0.52.1); the library wiring
      is in [python-stack.md](notes/build_host/python-stack.md).
    - Computer algebra: System `sagemath` (10.10) for exact algebraic geometry and
      rotation-composite audits.
@@ -259,7 +259,7 @@ Source: package metadata and imports read on the compute workstation and the bui
 | Provider MCP servers | mcp | `scripts/*_mcp_server.py` | provider guides |
 | Kaggle control, browser checks | kaggle, kagglesdk, requests; playwright, selenium | kernel push and status; rendered-viewer and session checks | [kaggle/README.md](notes/kaggle/README.md), [ci/requirements-browser.txt](../ci/requirements-browser.txt) |
 | AWS service calls and local stand-ins | host AWS packages | a build-host client, a console script, or a local stand-in named in the package note | [python-packages.md](notes/aws/python-packages.md), [aws/README.md](notes/aws/README.md) |
-| Process pools | `gororoba_quantum/parallel.py` | every CPU-bound loop over independent items; dask and joblib stay unused | below |
+| Process pools | `gororoba_quantum/parallel.py` | every CPU-bound loop over independent items, except one recorded under the 100 ms floor of `ci/AGENTS.md`; dask and joblib stay unused | below |
 
 A gate that needs a library outside the pin files retains its output with
 `--out` and checks that output with the pinned stack, as core-489 does for

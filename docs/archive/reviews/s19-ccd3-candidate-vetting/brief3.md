@@ -1,0 +1,12 @@
+# Review brief: PR 1332 post-Codex commits (gororoba-quantum)
+
+Read the workspace AGENTS.md and the repository AGENTS.md first. You change no file, start no job, provider run or cloud resource, and spawn no subagent. Report findings most severe first, each with file:line, the evidence class (computed, documented, or hypothesis:) and a falsifier.
+
+Material, in the PR branch worktree: `git diff ac32c6948..HEAD -- docs/evidence/tess-tglc-star-model/blind_s19_ccd3_null_scale.py tests/test_tess_blind_s19_ccd3_null_scale.py docs/evidence/tess-tglc-star-model/blind-s19-ccd3/null-scale/null-scale.tsv docs/evidence/tess-tglc-star-model/blind-s19-ccd3-null-scale-results.md docs/archive/reviews/s19-ccd3-candidate-vetting/reconciliation.md docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json` (the merge of origin/main in between is not under review).
+
+Claims, each with its falsifier:
+1. The 200-track draw now takes index 0 of draw-2026-12-21T200802Z.json (value 63111) and no QRNG index is used twice among DRAWS. Falsifier: two refs in DRAWS resolve to the same ledger index, or resolve(refs[-1]) != 63111.
+2. null-scale.tsv differs from its previous version (git show ac32c6948:PATH) only in the five count200 rows. Falsifier: any other row differs in any column.
+3. The results table and NS-1/NS-2 sentences match the new TSV: 200-track/registered scale ratios 0.992, 0.995, 1.000, 0.996, 1.005; NS-1 0.8 percent; NS-2 7.719 against 7.163, 6.944, 6.682; and the claim that the 200-track scales moved by at most 0.5 percent from the first run. Falsifier: a recomputation from the two TSV versions disagrees at the printed precision.
+4. The test now restores blind_search_ccd's CCD after each PlacementTest, and `seed=None` in the probe's nulls signature passes tests/ci/test_seed_provenance.py. Falsifier: running tests/test_tess_blind_s19_ccd3_null_scale.py before tests/test_tess_blind_search_ccd.py in one pytest process fails (you may run: GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 python3 -m pytest -q -p no:randomly tests/test_tess_blind_s19_ccd3_null_scale.py tests/test_tess_blind_search_ccd.py tests/ci/test_seed_provenance.py).
+5. The results note names the commits accurately: the rerun at d5e2f0061's probe and the first run at d1b0079a3. Falsifier: git log shows the probe bytes at d5e2f0061 differ from what the run used (the run used the working tree immediately before that commit).

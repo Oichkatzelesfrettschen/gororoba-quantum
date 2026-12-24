@@ -11,9 +11,11 @@ Tools that change remote state are qi_compile (creates a project, algorithm,
 commit and file, and runs the remote compiler; no execution) and qi_submit_case
 (creates and enqueues a batch job from a retained case directory). Each tool
 annotation states which, and the client's permission rules ask before either.
-qi_submit_case uses qi_platform.submit's durable submission guard and requires
-the user's approval text. The legacy raw-string qi_submit refuses execution
-and names the case-directory replacement.
+qi_submit_case submits through qi_platform_leased.submit, which keeps
+qi_platform's durable submission guard, takes the account's submit lease on a
+hardware backend type and requires the user's approval text. The legacy
+raw-string qi_submit refuses execution and names the case-directory
+replacement.
 
 qi_performance_dashboard and qi_performance_query read QuTech's public
 Grafana dashboards (status, tuna-17, tuna-9, tuna-5, ry_emulator) through
@@ -35,12 +37,13 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import qi_platform_leased  # noqa: E402
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
 from mcp.types import ToolAnnotations  # noqa: E402
 from qi_monitoring import dashboard as monitoring_dashboard  # noqa: E402
 from qi_monitoring import query as monitoring_query  # noqa: E402
-from qi_platform import Client, PlatformError, declared_qubits, ledger, submit, utc_now  # noqa: E402
+from qi_platform import Client, PlatformError, declared_qubits, ledger, utc_now  # noqa: E402
 
 LOCAL_MAX_QUBITS = 24
 LOCAL_MAX_SHOTS = 100_000
@@ -283,9 +286,11 @@ def qi_submit_case(case_dir: str, backend_type_id: int, approval: str) -> dict[s
     The directory contains cases.json and every cQASM file whose digest it
     names. The manifest supplies the shots. Existing submission state blocks
     another run, including after an uncertain response. Use qi_platform.py
-    reconcile for read-only recovery and collect to retain the results.
+    reconcile for read-only recovery and collect to retain the results. A
+    hardware backend type needs the submit lease that QI_SUBMIT_LEASE_COMMAND
+    reaches; without it the tool refuses before any write.
     """
-    return submit(Path(case_dir), backend_type_id, approval)
+    return qi_platform_leased.submit(Path(case_dir), backend_type_id, approval)
 
 
 @server.tool(annotations=MUTATE)

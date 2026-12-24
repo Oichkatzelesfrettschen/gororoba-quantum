@@ -1,0 +1,367 @@
+{
+ "schema": "ascella-cz-one-job-power-v2",
+ "model": "correct fraction 0.87 before the changes, the rest shared equally by the three wrong outcomes; events a setting from the forecast of ascella_cz_ensemble at six times its samples",
+ "datasets": 20000,
+ "scenarios": [
+  {
+   "scenario": "nothing changes",
+   "change": {},
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.981",
+    "undecided": "0.019"
+   }
+  },
+  {
+   "scenario": "mesh 0.018",
+   "change": {
+    "mesh": "0.0176"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.852",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.148"
+   }
+  },
+  {
+   "scenario": "mesh 0.029",
+   "change": {
+    "mesh": "0.0294"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "1.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.000"
+   }
+  },
+  {
+   "scenario": "mesh 0.029 and a straight change of 0.03",
+   "change": {
+    "mesh": "0.0294",
+    "straight": "0.03"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.909",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.091"
+   }
+  },
+  {
+   "scenario": "mesh 0.029 and iteration spread 0.010",
+   "change": {
+    "mesh": "0.0294",
+    "time": "0.01"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.891",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.109"
+   }
+  },
+  {
+   "scenario": "iteration spread 0.010",
+   "change": {
+    "time": "0.01"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.004",
+    "no_dependence_seen": "0.013",
+    "undecided": "0.983"
+   }
+  },
+  {
+   "scenario": "iteration spread 0.018",
+   "change": {
+    "time": "0.0176"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.023",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.977"
+   }
+  },
+  {
+   "scenario": "iteration spread 0.029",
+   "change": {
+    "time": "0.0294"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.031",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.969"
+   }
+  },
+  {
+   "scenario": "straight change of 0.03",
+   "change": {
+    "straight": "0.03"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.007",
+    "undecided": "0.993"
+   }
+  },
+  {
+   "scenario": "straight change of 0.06",
+   "change": {
+    "straight": "0.06"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "one wave of 0.03",
+   "change": {
+    "wave": "0.03",
+    "cycles": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "two waves of 0.025",
+   "change": {
+    "wave": "0.025",
+    "cycles": "2"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "four waves of 0.025",
+   "change": {
+    "wave": "0.025",
+    "cycles": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.007",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.993"
+   }
+  },
+  {
+   "scenario": "twelve waves of 0.025",
+   "change": {
+    "wave": "0.025",
+    "cycles": "12"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "one step of 0.05 at a random place",
+   "change": {
+    "step": "0.05"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.001",
+    "undecided": "0.999"
+   }
+  },
+  {
+   "scenario": "one iteration moved by 0.15",
+   "change": {
+    "spike": "0.15",
+    "spikes": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "two iterations moved by 0.10",
+   "change": {
+    "spike": "0.1",
+    "spikes": "2"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "two iterations moved by 0.15",
+   "change": {
+    "spike": "0.15",
+    "spikes": "2"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "two neighbors moved by 0.15",
+   "change": {
+    "spike": "0.15",
+    "spikes": "2",
+    "neighbors": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "three iterations moved by 0.10",
+   "change": {
+    "spike": "0.1",
+    "spikes": "3"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "four iterations moved by 0.04",
+   "change": {
+    "spike": "0.04",
+    "spikes": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.999"
+   }
+  },
+  {
+   "scenario": "four iterations moved by 0.07",
+   "change": {
+    "spike": "0.07",
+    "spikes": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.007",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.993"
+   }
+  },
+  {
+   "scenario": "four iterations moved by 0.10",
+   "change": {
+    "spike": "0.1",
+    "spikes": "4"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.011",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.989"
+   }
+  },
+  {
+   "scenario": "iteration spread 0.018 on the settings that prepare |-> alone",
+   "change": {
+    "unanchored": "0.0176"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.176",
+    "no_dependence_seen": "0.001",
+    "undecided": "0.823"
+   }
+  },
+  {
+   "scenario": "mesh 0.018, fractions of the forecast",
+   "change": {
+    "mesh": "0.0176",
+    "forecast": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.994",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.006"
+   }
+  },
+  {
+   "scenario": "mesh 0.029 on the interference settings alone",
+   "change": {
+    "mesh": "0.0294",
+    "forecast": "1",
+    "only_interference": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.811",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.189"
+   }
+  },
+  {
+   "scenario": "mesh 0.018 on the interference settings alone",
+   "change": {
+    "mesh": "0.0176",
+    "forecast": "1",
+    "only_interference": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.143",
+    "no_dependence_seen": "0.002",
+    "undecided": "0.855"
+   }
+  },
+  {
+   "scenario": "mesh 0.029 on two settings alone",
+   "change": {
+    "mesh": "0.0294",
+    "only_two": "1"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.267",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.733"
+   }
+  },
+  {
+   "scenario": "one seed of every setting moved by 0.067",
+   "change": {
+    "outlier": "0.067"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.000",
+    "no_dependence_seen": "0.000",
+    "undecided": "1.000"
+   }
+  },
+  {
+   "scenario": "interference spread 0.029",
+   "change": {
+    "interference": "0.0285"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.051",
+    "no_dependence_seen": "0.000",
+    "undecided": "0.949"
+   }
+  },
+  {
+   "scenario": "rail weight spread 0.12",
+   "change": {
+    "rail": "0.12"
+   },
+   "readings": {
+    "mesh_sets_the_outcomes": "0.007",
+    "no_dependence_seen": "0.002",
+    "undecided": "0.991"
+   }
+  }
+ ]
+}

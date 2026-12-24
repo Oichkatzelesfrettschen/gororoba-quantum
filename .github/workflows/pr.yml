@@ -5,19 +5,24 @@ name: pr
 # deselected (pyproject.toml), its contract suites in a parallel job. The gates of ci/gates.json (record replays,
 # digest and source checks, research-script runs) run on demand, and no workflow compiles Rocq.
 # A job or step that reaches its timeout fails.
+# A draft pull request runs lint, types, contracts and spelling; marking it ready starts the full set, and each later
+# push to it runs the full set again. Branch protection counts a skipped required check as passed. GitHub shows a
+# skipped job under its unevaluated `name` expression (run 50983637259), and an evaluated one would end in
+# `, once ready`, so on a draft no job reports the required `tests` or arm names.
 # workflow_dispatch serves a pull request that GITHUB_TOKEN opened, whose
 # pull_request event starts no workflow; check runs attach to the dispatched
 # commit, which is that pull request's head.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
 
-# A newer pull-request push replaces its stale run; a run on main completes, so
-# every merged result is checked once.
+# A newer pull-request push replaces its stale run. Each push to main has a group of its own, so pushes that land close
+# together all run: a group shared by the branch would hold one pending run and drop the others.
 concurrency:
-  group: pr-${{ github.event.pull_request.number || github.ref }}
+  group: pr-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -77,6 +82,7 @@ jobs:
   # below passes only when both shards pass, so the required check keeps its name.
   tests-shard:
     name: tests (${{ matrix.shard }})
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 12
     strategy:
@@ -133,10 +139,11 @@ jobs:
             ${{ runner.temp }}/runner-profile.json
           if-no-files-found: ignore
 
-  tests:
-    name: tests
+  # The job id differs from the required name, so no skipped job can report `tests`.
+  tests-summary:
+    name: ${{ github.event.pull_request.draft && 'tests, once ready' || 'tests' }}
     needs: tests-shard
-    if: always()
+    if: ${{ always() && !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
@@ -192,7 +199,8 @@ jobs:
   # ubuntu-26.04-arm, against 1.6 to 1.9 times slower on the x64 runners), so the x64 reference would loosen their
   # budget by up to twice while their suite runs as fast as the fastest x64 runner.
   arm:
-    name: arm (ubuntu-26.04-arm)
+    name: ${{ github.event.pull_request.draft && 'arm (ubuntu-26.04-arm), once ready' || 'arm (ubuntu-26.04-arm)' }}
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 25
     steps:
@@ -240,6 +248,7 @@ jobs:
   # The contract suites run in the core shard. The `arm (macos-26)` check below passes when both shards pass.
   arm-macos-shard:
     name: arm (macos-26, ${{ matrix.shard }})
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: macos-26
     timeout-minutes: 25
     strategy:
@@ -301,9 +310,9 @@ jobs:
           if-no-files-found: ignore
 
   arm-macos:
-    name: arm (macos-26)
+    name: ${{ github.event.pull_request.draft && 'arm (macos-26), once ready' || 'arm (macos-26)' }}
     needs: arm-macos-shard
-    if: always()
+    if: ${{ always() && !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
@@ -311,3 +320,28 @@ jobs:
         env:
           RESULT: ${{ needs.arm-macos-shard.result }}
         run: test "$RESULT" = success
+
+  # American spelling on the lines a pull request adds (ci/check_us_spelling.py). The merge commit's first parent is
+  # the base branch, so two commits of history hold the whole comparison.
+  spelling:
+    name: spelling
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
+        with:
+          fetch-depth: 2
+          # The check reads the diff from git objects and needs only ci/ on disk.
+          filter: blob:none
+          sparse-checkout: ci
+      - name: Install the pinned typos
+        run: |
+          python3 -m venv "$RUNNER_TEMP/typos"
+          "$RUNNER_TEMP/typos/bin/python" -m pip install --quiet --require-hashes --only-binary :all: -r ci/us_spelling_tools.txt
+          echo "$RUNNER_TEMP/typos/bin" >> "$GITHUB_PATH"
+      - name: Calibrate the check, then read the added lines
+        run: |
+          git rev-parse --quiet --verify 'HEAD^2' >/dev/null || { echo "HEAD is not the merge commit"; exit 2; }
+          python3 -I ci/check_us_spelling.py --self-test
+          python3 -I ci/check_us_spelling.py HEAD^1

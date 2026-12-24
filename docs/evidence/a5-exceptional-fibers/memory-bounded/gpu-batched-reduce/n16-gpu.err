@@ -1,0 +1,6 @@
+products built in 603.1 s: 4381 retained rows
+closure round 1: ranks [15345, 15240, 15285, 15286], frontier [8255, 8172, 8244, 8237]
+closure round 2: ranks [15363, 15264, 15313, 15313], frontier [18, 24, 28, 27]
+closure round 3: ranks [15364, 15264, 15315, 15315], frontier [1, 0, 2, 2]
+closure round 4: ranks [15364, 15264, 15315, 15315], frontier [0, 0, 0, 0]
+echelon insert seconds in the closure: 560.8

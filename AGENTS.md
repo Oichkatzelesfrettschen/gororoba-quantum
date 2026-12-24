@@ -34,9 +34,10 @@ the two differ.
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
 - The six `pr.yml` checks `lint`, `types`, `tests`, `contracts` and the two
-  `arm` legs green on the head admit a merge. No local gate run or premerge replay is required before a
+  `arm` legs green on the head admit a merge. A draft runs only `lint`, `types`, `contracts` and `spelling`, and `gh pr ready`
+  starts the full set, so keep a pull request a draft while it takes commits. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
-  `triage-automated-review` skill; `sh ci/pr_checks.sh tests PATH` runs
+  `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.
 - Before each push, every touched Python file passes through
   `"$PYTHON" ci/pinned_tool.py` for ruff format, ruff check and mypy
@@ -45,7 +46,9 @@ the two differ.
   local shells too; the combined Qiskit Rust and Aer OpenMP extensions
   require it.
 - Every CPU-bound loop over independent items runs through parallel.py, and
-  a serial loop over such items is a defect review rejects. Items that share
+  a serial loop over such items is a defect review rejects, unless its whole
+  serial run, at the largest size its callers use, is measured under 100 ms
+  and the time is recorded ([ci/AGENTS.md](ci/AGENTS.md)). Items that share
   a seeded generator draw every input first, then map. A batched replicate
   estimator keeps the scalar arithmetic bits
   ([vectorized-fits](docs/runbooks/vectorized-fits.md)).
@@ -279,10 +282,13 @@ lives; read it before writing one.
   then the owner. No Copilot review is requested, assigned or watched on any
   PR (owner, 2026-11-17). When
   the PR is a merge candidate the operator requests the Codex review through
-  `scripts/codex_review_request.sh PR`, which posts `@Codex review` and
-  refuses a request whose PR diff equals the last reviewed head's or that
-  would open a second round, then answers and resolves every thread in one
-  push. The operator then reports the PR's
+  `workspace/codex_review_request.sh PR` in gororoba-infrastructure, run from
+  this repository's checkout. It posts `@Codex review` and refuses a request
+  whose PR diff equals the last reviewed head's, that would open a second
+  round, or that the shared Codex usage does not cover
+  (`workspace/codex_usage.py`, run before `gh pr ready`); the runbook linked
+  below locates that checkout. The operator then
+  answers and resolves every thread in one push, and reports the PR's
   state to the owner, who decides the merge or a further round: further
   automated rounds have found new edge cases without converging (PR #712 ran
   eight). A merge of main or a regenerated view earns no request,
@@ -291,7 +297,7 @@ lives; read it before writing one.
 - Reply to each thread's root comment beginning `Fixed in <commit>`,
   `Refuted:` followed by the refuting source line, or `Boundary:` followed by
   the documented limit and the follow-up issue, then run
-  `scripts/resolve_answered_threads.sh PR`. Never resolve a thread whose
+  `workspace/resolve_answered_threads.sh PR`. Never resolve a thread whose
   finding has not been read and answered.
 - Merge with a merge commit (`merge_method=merge`), which overrides the
   squash option of the `land-changes-through-pr` skill. A branch whose history
@@ -300,3 +306,26 @@ lives; read it before writing one.
   PRs bottom-up, and retarget the next PR to main before deleting a merged
   base branch, because deleting a base closes every PR that targets it. The
   full loop is in [codex-review-loop](docs/runbooks/codex-review-loop.md).
+
+## Code Review Rules
+
+The hosted Codex review reads this section beside the rules above, which all still apply.
+
+### Statements and their evidence
+
+- Compare each statement added to a ledger row, a record or a document with what its script or proof decides. Report a
+  status or a quantifier wider than that: `proved` on samples, every field read at two primes, every level read at one, a
+  mean given as a count. Safe path: a narrower statement, or the argument that carries it further beside it.
+
+### Checks that can fail
+
+- For each new test, control or falsifier, find a wrong result that it would accept. Report a result whose one check is a
+  recomputation by the code that wrote it, a threshold that the data cannot reach and a control that holds for another reason
+  than the one given. Safe path: a value derived apart from that code, a mutant that fails or a second route to the number. A
+  replay gate of `ci/gates.json` is no such report, and a hardware probe keeps its own mutation test.
+
+### Inputs that were never read
+
+- Follow the empty, missing and boundary inputs of a new estimator, search or exclusion to its verdict. Report a verdict they
+  reach as if read: an uncovered cell counted as a null result, an exclusion that ignores the edge of its range. Safe path:
+  an explicit skip with its count, or a failure.
