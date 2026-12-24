@@ -6,7 +6,8 @@ import directories the first regular package or module of a name wins, a namespa
 directory holds one, and within one directory a package shadows a module of the same name. Where the source alone
 leaves open whether a file runs, the file is named: a submodule its package may shadow by a binding, every module of
 a star-imported package, an import inside a function or under TYPE_CHECKING. importlib.import_module calls and
-module __getattr__ hooks stay outside the static read.
+module __getattr__ hooks stay outside the static read, and so does an __all__ entry with a dot. The import
+directories are disjoint and hold no symbolic link.
 """
 
 from __future__ import annotations

@@ -35,6 +35,7 @@ their pre-move paths, so its keys keep the old spelling and its bytes are untouc
 | agy, first reader | gemini-helium-medium, the default of `workspace/agy-review.sh` without a tier; the guide names Neon high at T3 | 5f9afcf5d | 7 findings, every one confirmed at the source |
 | agy, delta read after the hosted round | gemini-4-neon-high | 7806d9f4d, range 6f5a27bb7..7806d9f4d | 7 findings; see the delta table |
 | agy, second delta read | gemini-4-neon-high | 2fff30ea7, commits 127b23fe4, 90a54c4bf, bf036b8c6 and 2fff30ea7 | 11 findings; see the second delta table |
+| agy, third delta read | gemini-4-neon-high | c0dab81b4, commits c5dafaab5, 8e699c4de and c0dab81b4 | 9 findings; see the third delta table |
 | opencode, free row | opencode/nemotron-3.5-lightning-free | 9710b94f6 | no finding on all six claims; weak |
 | Advisor | the advisor tool | 5f9afcf5d, a3c18565b, f5cb24cb1 and 034ddf111 | 10, 7, 5 and 5 blocking items, every one dispositioned below |
 | nvidia-api/auto, the T3 further reader the owner chose | the route's own pick, named in its attempts record | d7ccb71c4, as an embedded diff that carried no code | no defect in what it read; it declined to clear the claims whose files the brief did not show |
@@ -149,9 +150,9 @@ overstated. The delta read on Neon high then read `6f5a27bb7..7806d9f4d` against
 
 | Id | Finding | Disposition |
 |---|---|---|
-| D1 | `base_allocated` built a dict over head paths, so a raised row left under a moved file's old path, sorting after its new path, overwrote the new key and freed the moved file's allocated draw | Fixed: `moved_baseline` keys each base row and each base allocation by its file's head path, and a path the change moves away holds no literals. `test_a_stale_row_under_the_old_path_frees_no_draw_of_the_moved_file` fails on the earlier code and passes |
-| D2 | `base_renames` cached one map per process while reading the mutable globals `ROOT` and `BASE_REF` | Fixed: the cache is keyed by repository and reference. `test_the_rename_map_follows_the_repository` fails on the earlier code and passes |
-| D3 | The constant-row check keyed base constant rows by the old path, so a move could turn a constant row into value rows | Fixed by the same remap, which `check_shrink` applies to the whole base baseline. `test_a_rename_turns_no_constant_row_into_value_rows` fails on the earlier code and passes |
+| D1, replaced by E1 | `base_allocated` built a dict over head paths, so a raised row left under a moved file's old path, sorting after its new path, overwrote the new key and freed the moved file's allocated draw | Fixed: `moved_baseline` keys each base row and each base allocation by its file's head path, and a path the change moves away holds no literals. `test_a_stale_row_under_the_old_path_frees_no_draw_of_the_moved_file` fails on the earlier code and passes |
+| D2, replaced by E1 | `base_renames` cached one map per process while reading the mutable globals `ROOT` and `BASE_REF` | Fixed: the cache is keyed by repository and reference. `test_the_rename_map_follows_the_repository` fails on the earlier code and passes |
+| D3, replaced by E1 | The constant-row check keyed base constant rows by the old path, so a move could turn a constant row into value rows | Fixed by the same remap, which `check_shrink` applies to the whole base baseline. `test_a_rename_turns_no_constant_row_into_value_rows` fails on the earlier code and passes |
 | D4, replaced by E4 | `module_files` took the first directory with any file, emitted both a package and a module of one name, read a submodule where the initializer binds the name, followed `if TYPE_CHECKING:` imports, resolved nothing for a relative path, and wrapped a relative import above the top package | Fixed: the resolver follows the path finder, a package shadowing a module and the first regular package or module along the directories winning over a namespace directory; a submodule of "from M import NAME" loads only when M's initializer does not bind NAME; the body of `if TYPE_CHECKING:` is skipped; paths resolve; an import above the top package names nothing. Nine layouts are checked against a fresh interpreter's `sys.modules`, and five of them fail on the earlier code |
 | D5 | `kaggle_run.import_closure` omitted the package initializers that an import of a package entry runs | Fixed through `module_files.entry_files`; the bundles of `factoring.core` and `tess.paired` now hold every file the interpreter loads. Dynamic `importlib.import_module` calls stay outside the static scan, as on origin/main |
 | D6 | `_verify_experiment_source_manifest` reads imports below `gororoba_quantum/` only, so six `scripts/` modules that manifest sources load stay outside the experiment digest | Boundary: the same scope holds on origin/main, and the manifest names files below the runner's directory, so covering `scripts/` changes its format; a follow-up for the owner |
@@ -178,11 +179,29 @@ that another worktree wrote; the reviewed files stayed as they were.
 | E10 | The validation table held counts from before the first delta fixes and contradicted the text on two Kaggle closures | Fixed: the table is remeasured. With E4 the two closures keep `cd_core.py` and `hypercomplex_operators.py` |
 | E11 | The count of 32 pre-change paths named no commit | Fixed in the tier section |
 
-Each fix has a test that fails on 2fff30ea7. The closure tests run fourteen layouts in a fresh interpreter and state for
+Each code fix has a test that fails on 2fff30ea7. The closure tests run fourteen layouts in a fresh interpreter and state for
 each the files the closure names beyond those Python loads.
 
 The owner approved, through the question tool, a correction of the guide sentence "The modules run as scripts from
 gororoba_quantum/"; `README.md` and `ci/layout-and-gates.md` stated the same and change with it.
+
+## Third delta read
+
+The read on c0dab81b4 took five claims. The kernel-exclusion claim survived. F1 to F4 need inputs that no file of the
+repository holds today. The hosted `lint` check on the same head failed on the guide sentence, which put two guide chains
+over their 32,768-byte limit; every other hosted check passed.
+
+| Id | Finding | Disposition |
+|---|---|---|
+| F1 | The refusal of E2 compared values, so a draw that another allocation row also lists, or that the change hands to another file, still let the moved consumer into the baseline | Fixed by a simpler rule: a moved file's row that lists any value allocated on the base is refused. The test runs the dropped and the handed-over draw |
+| F2 | A symbolic link inside an import directory gives a module the package of its target | Boundary, stated in `module_files.py`: the import directories hold no symbolic link |
+| F3 | Nested import directories give a module the package of the outer one | Boundary, stated there: `gororoba_quantum/` and `scripts/` are disjoint |
+| F4 | An `__all__` entry with a dot loads a nested module, which a star import does not name | Boundary, stated there: no `__all__` of the repository holds one |
+| F5 | The new guide sentence said every packaged module runs as `-m factoring.NAME`; `core` runs through `-m factoring`, and `tess/` holds library modules without an entry point | Fixed: the three texts say that the factoring/ package runs with `-m` |
+| F6 | No test covered a second commit in one process, the second half of E3 | Fixed: `test_the_rename_map_follows_a_later_commit` |
+| F7 | The record counted 14 move tests, which was the size of a wider test selection | Fixed in the validation table |
+| F8 | The record gave 884 files without its rule: the files that exist on both sides, including `kaggle_kernel/` | Fixed in the validation table |
+| F9 | D1 to D3 named helpers that a later fix removed | Fixed: each row names its replacement |
 
 ## Hosted checks on 034ddf111
 
@@ -196,14 +215,15 @@ push had covered selected test files, not the whole shard.
 
 ## Validation
 
-Build host, interpreter `ci-py3.14.7`, on the fixes of the second delta read merged with origin/main 2e5af0110.
+Build host, interpreter `ci-py3.14.7`, merged with origin/main 2e5af0110. The closure and gate rows were measured on
+the code of c0dab81b4; the third delta changes the seed ratchet, its tests and one docstring after it.
 
 | Check | Result |
 |---|---|
-| Kaggle bundle closures of 884 files and both analyzer closures against origin/main | none loses a file; the Ramsey closure keeps sha256 aacc814e; the segmented closure holds 115 files against 113, the two more being `factoring/__init__.py` and `module_files.py` |
+| Kaggle bundle closures of the 884 files under `gororoba_quantum/`, `scripts/` and `kaggle_kernel/` that both sides hold, and both analyzer closures against origin/main | none loses a file; the Ramsey closure keeps sha256 aacc814e; the segmented closure holds 115 files against 113, the two more being `factoring/__init__.py` and `module_files.py` |
 | `ci/seed_provenance.py --shrink`, `--self-test` and `--check` | shrink only against origin/main; 42 mutations rejected; 1,329 literals accounted |
-| `tests/gororoba_quantum/test_module_files.py` and the move tests of `tests/ci/test_seed_provenance.py` | 31 and 14 passed |
-| The other tests of `tests/ci/test_seed_provenance.py` | assertions pass; several shards exceed the 10 s budget on this loaded host, so the hosted `tests` check decides |
+| `tests/gororoba_quantum/test_module_files.py` | 31 passed |
+| `tests/ci/test_seed_provenance.py` less its self-test and the eight literal shards | 75 passed; the shards exceed the 10 s budget on this loaded host, so the hosted `tests` check decides them |
 | `sh ci/pr_checks.sh types` | no issues in 1,708 source files |
 | `scripts/check_markdown_links.py` | every relative link and anchor resolves in 2,415 files |
 | Gates core-592 and core-602, the approval-closure contracts | 2 passed |

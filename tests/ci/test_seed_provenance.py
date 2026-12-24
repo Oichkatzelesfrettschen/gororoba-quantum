@@ -242,9 +242,13 @@ def test_a_move_admits_no_literal_the_baseline_lacked(tmp_path: Path, monkeypatc
         seed_provenance.check_shrink()
 
 
-def test_a_move_paired_with_another_files_rows_frees_no_draw(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("holder", [None, "d.py"])
+def test_a_move_paired_with_another_files_rows_frees_no_draw(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, holder: str | None
+) -> None:
     """The change deletes a.py, which holds a reproduction seed, and moves its twin b.py, which holds the same value
-    as an allocated draw; the rename detector pairs a.py with the moved file."""
+    as an allocated draw; the rename detector pairs a.py with the moved file. The change drops the draw's allocation or
+    hands it to another file."""
     text = "import random\n\nGENERATOR = random.Random(314)\n"
     ((_, name, value),) = seed_provenance.text_literals("a.py", text)[0]
     baseline, allocations = tmp_path / "seeds.json", tmp_path / "allocations.json"
@@ -258,7 +262,8 @@ def test_a_move_paired_with_another_files_rows_frees_no_draw(tmp_path: Path, mon
     git(tmp_path, "rm", "-q", "a.py")
     git(tmp_path, "mv", "b.py", "c.py")
     baseline.write_text(json.dumps({"seeds": [{"path": "c.py", "name": name, "value": value, "count": 1}]}))
-    allocations.write_text(json.dumps({"allocations": []}))
+    held_on = [{"path": holder, "name": name, "value": value}] if holder else []
+    allocations.write_text(json.dumps({"allocations": held_on}))
     for attribute, held in (("ROOT", tmp_path), ("BASELINE", baseline), ("ALLOCATIONS", allocations)):
         monkeypatch.setattr(seed_provenance, attribute, held)
     monkeypatch.setattr(seed_provenance, "BASE_REF", "base")
@@ -272,6 +277,15 @@ def test_a_staged_move_keeps_its_baseline_rows(tmp_path: Path, monkeypatch: pyte
     renamed_consumer(tmp_path, monkeypatch, allocated=False)
     git(tmp_path, "reset", "--soft", "base")
     seed_provenance.check_shrink()
+
+
+def test_the_rename_map_follows_a_later_commit(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    renamed_consumer(tmp_path, monkeypatch, allocated=False)
+    before = set(seed_provenance.base_renames().items())
+    git(tmp_path, "mv", "pack/new.py", "pack/newer.py")
+    git(tmp_path, "commit", "-qm", "later")
+    if set(seed_provenance.base_renames().items()) == before:
+        raise AssertionError(f"the map predates the later commit: {before}")
 
 
 def test_the_rename_map_follows_the_repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

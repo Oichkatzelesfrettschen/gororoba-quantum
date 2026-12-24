@@ -201,8 +201,9 @@ bound by record digest under `AGENTS.md`.
 
 requirements.txt pins the tested numpy, qiskit, qiskit-aer, and
 qiskit-ibm-runtime versions. The modules run from gororoba_quantum/, which puts
-their sibling imports on sys.path: a flat module as a script, a module inside a
-package such as factoring/ with `-m`. They form no installable package, and pyproject.toml carries only lint and type-check configuration. The IBM Quantum credential
+their sibling imports on sys.path: a flat module as a script, the factoring/
+package with `-m`. They form no installable package, and pyproject.toml carries
+only lint and type-check configuration. The IBM Quantum credential
 is read from the qiskit account store (`~/.qiskit/qiskit-ibm.json`), not from
 this repository. The kernel ground-truth CSV is located through `GOROROBA_ROOT`
 (default `../gororoba-open`, beside this repository); `verify.py` needs that checkout, the circuit

@@ -924,15 +924,15 @@ def base_allocated() -> Counter[Key]:
     )
 
 
-def freed_draw_problems(head: list[dict[str, Any]], moved: set[str], freed: set[int]) -> list[str]:
-    """Rows of a moved file that hold a value whose QRNG allocation the change drops. The rename detector pairs files
-    by similarity and may pair a moved consumer with another deleted file's rows, so the value decides."""
+def moved_draw_problems(head: list[dict[str, Any]], moved: set[str], drawn: set[int]) -> list[str]:
+    """Rows of a moved file that list a value allocated on BASE_REF. The rename detector pairs files by similarity and
+    may give a moved consumer of a draw another deleted file's rows, so any drawn value is refused, kept or not."""
     return [
         f"ci/reproduction_seeds.json: {row['path']} {row['name']} lists {value}, a draw allocated on {BASE_REF}"
         for row in head
         if row["path"] in moved
         for value in row_values(row)
-        if value in freed
+        if value in drawn
     ]
 
 
@@ -966,13 +966,11 @@ def check_shrink() -> int:
         renames = base_renames()
         base = [{**row, "path": renames.get(row["path"], row["path"])} for row in base]
         paths = sorted({key[0] for key, _, _ in raised_rows(base, head)})
-        still = [path for path in paths if path not in renames]
+        still = [path for path in paths if path not in renames and path not in renames.values()]
         literals = dict(zip(still, parallel.ordered_map(base_file_literals, still), strict=True))
         allocated = base_allocated() if paths or renames else Counter()
-        kept = {row["value"] for row in load(ALLOCATIONS, "allocations")} if renames else set()
-        freed = {value for _, _, value in allocated} - kept
         problems = shrink_problems(base, head, unaccounted(literals, allocated))
-        problems += freed_draw_problems(head, set(renames.values()), freed)
+        problems += moved_draw_problems(head, set(renames.values()), {value for _, _, value in allocated})
     if problems:
         raise SeedError("\n".join(problems))
     print(f"seed provenance: reproduction seeds only shrink against {BASE_REF}")
