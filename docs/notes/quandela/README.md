@@ -339,12 +339,12 @@ available running`).
 
 | Item | Rule | Source |
 |---|---|---|
-| Ownership | the user retains copyright and every other right in submitted Content (circuits and parameters) | [terms of 2022](https://cloud.quandela.com/terms-of-service) 1.3, 11.2 |
+| Ownership | the user retains copyright and every other right in submitted Content (circuits and parameters) | terms of 2022, read 2026-10-17 (digest in `removed-copies.json`), 1.3, 11.2 |
 | License to Quandela | limited, royalty-free, non-exclusive, to store, reproduce, transmit, adapt and publish Content "in order to provide you with the Services" | 11.3 |
 | Retention | Content is stored only to provide the Services and is not retained beyond them; not used to improve the Services | 4.7, 11.4 |
-| Privacy policy, cloud | computation data "is not stored permanently and not shared"; raw data and output are stored only to generate the computation | [cloud privacy policy](https://cloud.quandela.com/privacy-policy) 10 |
+| Privacy policy, cloud | computation data "is not stored permanently and not shared"; raw data and output are stored only to generate the computation | cloud privacy policy, read 2026-10-17 (digest in `removed-copies.json`), 10 |
 | Privacy policy, www | computation data stays in the user workspace, is destroyed on account removal, and "Quandela might process the raw data for statistics reason and improvement of the quality of the processing" | `legal/www_privacy-policy.md` 10 |
-| Personal data | Content carries no personal data | [terms of 2022](https://cloud.quandela.com/terms-of-service) 7.9 |
+| Personal data | Content carries no personal data | terms of 2022, read 2026-10-17 (digest in `removed-copies.json`), 7.9 |
 | Attribution | no citation or acknowledgement clause in either text | both terms texts |
 
 The table and its article numbers follow the terms "Last Updated: November 1st,
