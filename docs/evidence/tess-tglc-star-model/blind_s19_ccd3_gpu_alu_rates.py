@@ -84,7 +84,7 @@ def simt(nvcc: str, target: float, runs: int) -> list[dict]:
     return rows
 
 
-def tensor(runs: int) -> list[dict]:
+def tensor(runs: int, int8_reps: int = 20) -> list[dict]:
     import torch
 
     dev = torch.device("cuda")
@@ -174,17 +174,23 @@ def tensor(runs: int) -> list[dict]:
     n = 8192
     ai = torch.randint(-64, 64, (n, n), device=dev, dtype=torch.int8)
     bi = torch.randint(-64, 64, (n, n), device=dev, dtype=torch.int8)
-    timed("tensor_int8", "op", 2.0 * n**3 * 20, lambda: [torch._int_mm(ai, bi) for _ in range(20)])
+
+    def int8_products():
+        # Each product is dropped as the next starts, so one output stays resident, as in the floating-point rows.
+        for _ in range(int8_reps):
+            torch._int_mm(ai, bi)
+
+    timed("tensor_int8", "op", 2.0 * n**3 * int8_reps, int8_products)
     if hasattr(torch, "float8_e4m3fn"):
         a8 = torch.randn(n, n, device=dev).to(torch.float8_e4m3fn)
         b8 = torch.randn(n, n, device=dev).to(torch.float8_e4m3fn).t()
         one = torch.ones((), device=dev)
-        timed(
-            "tensor_fp8_e4m3",
-            "flop",
-            2.0 * n**3 * 20,
-            lambda: [torch._scaled_mm(a8, b8, scale_a=one, scale_b=one, out_dtype=torch.bfloat16) for _ in range(20)],
-        )
+
+        def fp8_products():
+            for _ in range(20):
+                torch._scaled_mm(a8, b8, scale_a=one, scale_b=one, out_dtype=torch.bfloat16)
+
+        timed("tensor_fp8_e4m3", "flop", 2.0 * n**3 * 20, fp8_products)
     return rows
 
 
@@ -193,6 +199,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--target", type=float, default=0.25, help="seconds of one timed SIMT run")
     ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--int8-reps", type=int, default=20, help="8-bit integer products in one timed tensor run")
     ap.add_argument("--nvcc", default=shutil.which("nvcc") or "/opt/cuda/bin/nvcc")
     a = ap.parse_args(argv)
     if a.out.exists():
@@ -202,7 +209,7 @@ def main(argv=None) -> int:
     started = time.time()
     before = smi()
     rows = simt(a.nvcc, a.target, a.runs)
-    rows += tensor(a.runs)
+    rows += tensor(a.runs, a.int8_reps)
     after = smi()
     record = {
         "device": torch.cuda.get_device_name(),
