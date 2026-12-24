@@ -1,0 +1,422 @@
+"""Record of where the two Ascella associator-predecessor jobs differ, and of the dark-count model of that difference.
+
+Claim. docs/evidence/ascella-associator-predecessor/job-difference.md: jobs 00 and 01 ran the same 32 settings, and
+their counts differ. This record splits the difference into clicks on the unrouted modes 4 to 11 and the distribution
+over the routed modes 0 to 3, compares each part with the scatter among repeats of one setting inside a job, fits the
+unrouted clicks by the dark rates that the provider reported at plan time, and replays the two tests of that model on
+other jobs that dark-count-predictions.md states (D1 to D5).
+
+Arithmetic. Integer counts from the retained results; Poisson and multinomial likelihoods in double precision, their
+minima by bisection and golden section with fixed iteration counts, rounded to six significant digits. No random draw
+enters, and nothing is submitted or fetched.
+
+    "$PYTHON" -B -W error scripts/ascella_predecessor_difference.py --out PATH
+    "$PYTHON" -B -W error scripts/ascella_predecessor_difference.py --check PATH
+    "$PYTHON" -B -W error scripts/ascella_predecessor_difference.py --self-test
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import itertools
+import json
+import math
+import sys
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import ascella_associator_predecessor as predecessor  # noqa: E402
+
+RESULTS = ROOT / "results" / "quandela"
+PREDECESSOR = tuple(f"cases/ascella_associator_predecessor/job-0{i}" for i in (0, 1))
+ONE_PHOTON = (
+    "runs/2026-10-25T184636Z-qpu_ascella-ascella_signed_coherence-job-02",
+    "runs/2026-10-26T035018Z-qpu_ascella-ascella_signed_coherence-job-03",
+    "runs/2026-11-06T183602Z-qpu_ascella-ascella_signed_coherence-job-08",
+    "runs/2026-11-07T042228Z-qpu_ascella-ascella_signed_coherence-job-09",
+)
+TWO_PHOTON = (
+    "runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-00",
+    "runs/2026-10-31T050944Z-qpu_ascella-ascella_cz_tomography-job-01",
+    "runs/2026-11-09T174125Z-qpu_ascella-ascella_cz_tomography_reference-job-00",
+    "runs/2026-11-09T175201Z-qpu_ascella-ascella_cz_tomography_reference-job-01",
+)
+FIXED_TRANSMITTANCE = 0.0522
+"""The value dark-count-predictions.md fixes for signed-coherence jobs 02 and 03, which record none."""
+SENTINELS = tuple(range(4, 12))
+DARK_MODES = (8, 9, 10)
+PAIRS = tuple(itertools.combinations(range(4), 2))
+FITTED_WINDOW_NS = 2.4
+WINDOW_BOUND_NS = 200.0
+CLOCK_HZ = 13.33e6
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+def sig(value: float) -> float:
+    return float(f"{value:.6g}")
+
+
+class Job:
+    """The counts of one retained job by iteration, with the rates the provider reported at plan time."""
+
+    def __init__(self, path: str) -> None:
+        folder = RESULTS / path
+        self.files = {name: (folder / name).read_bytes() for name in ("results.json", "submission.json")}
+        self.path = path
+        self.iterations = [
+            {tuple(int(x) for x in state.strip("|>").split(",")): int(n) for state, n in entry["counts"].items()}
+            for entry in json.loads(self.files["results.json"])["iterations"]
+        ]
+        self.perfs = json.loads(self.files["submission.json"])["perfs_at_plan"]
+        self.dark = [float(x) for x in self.perfs["Dark counts (detection/s)"]]
+        percent = self.perfs.get("Transmittance (%)")
+        self.transmittance = FIXED_TRANSMITTANCE if percent is None else float(percent) / 100
+
+    def samples(self) -> int:
+        return sum(sum(counts.values()) for counts in self.iterations)
+
+    def clicks(self, mode: int) -> int:
+        """The samples with at least one click in the mode."""
+        return sum(n for counts in self.iterations for state, n in counts.items() if state[mode])
+
+    def exposure(self, mode: int, photons: int) -> float:
+        """photons x d / T: the dark rate over the ratio of coincidences to single detections, to leading order in T."""
+        return photons * self.dark[mode] / self.transmittance
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Likelihoods
+
+
+def pearson(table: Sequence[Sequence[int]]) -> tuple[float, int]:
+    """Homogeneity chi-square of the rows; columns with an expected count below 5 are pooled into one."""
+    counts = np.array(table, dtype=float)
+    share = counts.sum(axis=1) / counts.sum()
+    low = (counts.sum(axis=0) * share.min()) < 5
+    if low.any():
+        counts = np.column_stack([counts[:, ~low], counts[:, low].sum(axis=1)])
+        counts = counts[:, counts.sum(axis=0) * share.min() >= 1]
+    expected = np.outer(counts.sum(axis=1), counts.sum(axis=0)) / counts.sum()
+    return float(((counts - expected) ** 2 / expected).sum()), (counts.shape[0] - 1) * (counts.shape[1] - 1)
+
+
+def golden(function: Callable[[float], float], low: float, high: float) -> float:
+    """The minimizer of a unimodal function, by 120 golden-section steps."""
+    ratio = (math.sqrt(5) - 1) / 2
+    a, b = low, high
+    x, y = b - ratio * (b - a), a + ratio * (b - a)
+    fx, fy = function(x), function(y)
+    for _ in range(120):
+        if fx <= fy:
+            b, y, fy = y, x, fx
+            x = b - ratio * (b - a)
+            fx = function(x)
+        else:
+            a, x, fx = x, y, fy
+            y = a + ratio * (b - a)
+            fy = function(y)
+    return (a + b) / 2
+
+
+def leakage(counts: Sequence[int], samples: Sequence[int], offsets: Sequence[float]) -> float:
+    """The A >= 0 that maximizes the Poisson likelihood of rates A + offset: a root of a monotone derivative."""
+
+    def slope(a: float) -> float:
+        return sum(n - (c / (a + o) if c else 0.0) for c, n, o in zip(counts, samples, offsets, strict=True))
+
+    if min(offsets) > 0 and slope(0.0) >= 0:
+        return 0.0
+    low, high = 0.0, 1.0
+    for _ in range(100):
+        middle = (low + high) / 2
+        low, high = (low, middle) if slope(middle) > 0 else (middle, high)
+    return high
+
+
+def deviance(jobs: Sequence[Job], photons: int, window: float, modes: Sequence[int]) -> float:
+    """Poisson deviance of the click counts under A_j + window x photons x d_j / T, every A_j at its maximum."""
+    total = 0.0
+    samples = [job.samples() for job in jobs]
+    for mode in modes:
+        counts = [job.clicks(mode) for job in jobs]
+        offsets = [window * job.exposure(mode, photons) for job in jobs]
+        a = leakage(counts, samples, offsets)
+        for c, n, o in zip(counts, samples, offsets, strict=True):
+            mean = n * (a + o)
+            total += 2 * ((c * math.log(c / mean) if c else 0.0) - c + mean)
+    return total
+
+
+def window_fit(jobs: Sequence[Job], photons: int) -> dict[str, Any]:
+    window = golden(lambda t: deviance(jobs, photons, t * 1e-9, SENTINELS), 0.0, WINDOW_BOUND_NS)
+    freedom = len(SENTINELS) * (len(jobs) - 1)
+    return {
+        "window_ns": sig(window),
+        "deviance": sig(deviance(jobs, photons, window * 1e-9, SENTINELS)),
+        "freedom": freedom - 1,
+        "deviance_without_dark_counts": sig(deviance(jobs, photons, 0.0, SENTINELS)),
+        "freedom_without_dark_counts": freedom,
+    }
+
+
+def window_by_mode(high: Sequence[Job], low: Sequence[Job], photons: int) -> dict[str, float]:
+    """The difference of the pooled click fractions over the difference of the pooled exposures, in ns."""
+
+    def pooled(jobs: Sequence[Job], mode: int) -> tuple[float, float]:
+        samples = sum(job.samples() for job in jobs)
+        exposure = sum(job.samples() * job.exposure(mode, photons) for job in jobs) / samples
+        return sum(job.clicks(mode) for job in jobs) / samples, exposure
+
+    values = {}
+    for mode in DARK_MODES:
+        (f_high, x_high), (f_low, x_low) = pooled(high, mode), pooled(low, mode)
+        values[str(mode)] = sig((f_high - f_low) / (x_high - x_low) * 1e9)
+    return values
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The two predecessor jobs
+
+
+def focal(counts: dict[tuple[int, ...], int]) -> list[int]:
+    """The six coincidences of two different routed modes with nothing elsewhere."""
+    return [counts.get(tuple(int(m in pair) for m in range(12)), 0) for pair in PAIRS]
+
+
+def sentinel(counts: dict[tuple[int, ...], int]) -> int:
+    return sum(n for state, n in counts.items() if any(state[4:]))
+
+
+def split(jobs: Sequence[Job], roles: Sequence[str]) -> dict[str, Any]:
+    """Per setting, job against job: clicks outside the routed modes against the rest, then the routed distribution."""
+    sums: dict[str, list[float]] = {key: [0.0, 0] for key in ("sentinel", "target focal", "predecessor focal")}
+    for index, role in enumerate(roles):
+        rows = [job.iterations[index] for job in jobs]
+        outside = [sentinel(row) for row in rows]
+        for key, table in (
+            ("sentinel", [[s, sum(row.values()) - s] for s, row in zip(outside, rows, strict=True)]),
+            (f"{role} focal", [focal(row) for row in rows]),
+        ):
+            value, freedom = pearson(table)
+            sums[key][0] += value
+            sums[key][1] += freedom
+    return {key: {"chi2": sig(value), "freedom": freedom} for key, (value, freedom) in sums.items()}
+
+
+def repeats(job: Job, kinds: Sequence[str]) -> dict[str, Any]:
+    """The same two statistics among the four repeats of each target setting inside one job."""
+    focal_sum, sentinel_sum = [0.0, 0], [0.0, 0]
+    for kind in sorted(set(kinds) - {"predecessor"}):
+        rows = [job.iterations[i] for i, name in enumerate(kinds) if name == kind]
+        require(len(rows) == 4, "each target setting is repeated four times")
+        outside = [sentinel(row) for row in rows]
+        for target, table in (
+            (focal_sum, [focal(row) for row in rows]),
+            (sentinel_sum, [[s, sum(row.values()) - s] for s, row in zip(outside, rows, strict=True)]),
+        ):
+            value, freedom = pearson(table)
+            target[0] += value
+            target[1] += freedom
+    return {
+        name: {"chi2": sig(value), "freedom": freedom}
+        for name, (value, freedom) in (("focal", focal_sum), ("sentinel", sentinel_sum))
+    }
+
+
+Law = tuple[np.ndarray, np.ndarray, np.ndarray]
+
+
+def laws(job: Job, settings: Sequence[dict[str, Any]]) -> list[Law]:
+    """Per target setting: the two-click law of indistinguishable and of distinguishable photons, and the counts."""
+    rows = []
+    for index, setting in enumerate(settings):
+        if setting["role"] == "target":
+            block = np.array(setting["operator"]["real"], dtype=float)[:4, :4]
+            pure, mixed = (predecessor.two_click_law(block, v) for v in (1.0, 0.0))
+            keys = ["".join(map(str, pair)) for pair in PAIRS]
+            rows.append(
+                (
+                    np.array([pure[k] for k in keys]),
+                    np.array([mixed[k] for k in keys]),
+                    np.array(focal(job.iterations[index]), dtype=float),
+                )
+            )
+    return rows
+
+
+def negative_log_likelihood(visibility: float, rows: Sequence[Law]) -> float:
+    total = 0.0
+    for pure, mixed, counts in rows:
+        law = visibility * pure + (1 - visibility) * mixed
+        total -= float((counts * np.log(law / law.sum())).sum())
+    return total
+
+
+def visibility(rows: Sequence[Law]) -> tuple[float, float]:
+    """The maximum-likelihood visibility with the standard error of its curvature."""
+    value = golden(lambda v: negative_log_likelihood(v, rows), 0.5, 0.999)
+    step = 1e-3
+    curvature = (
+        negative_log_likelihood(value + step, rows)
+        - 2 * negative_log_likelihood(value, rows)
+        + negative_log_likelihood(value - step, rows)
+    ) / step**2
+    return value, curvature**-0.5
+
+
+def visibility_record(jobs: Sequence[Job], settings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The visibility of each job, its scatter over the 16 target iterations, and the shift between the jobs."""
+    tables = [laws(job, settings) for job in jobs]
+    rows, values, errors = [], [], []
+    for table in tables:
+        value, error = visibility(table)
+        single = [visibility([row]) for row in table]
+        scatter = sum(((v - value) / e) ** 2 for v, e in single)
+        inflated = error * math.sqrt(max(1.0, scatter / (len(single) - 1)))
+        rows.append({"visibility": sig(value), "scatter_chi2": sig(scatter), "freedom": len(single) - 1})
+        values.append(value)
+        errors.append(inflated)
+    separate = sum(negative_log_likelihood(v, table) for v, table in zip(values, tables, strict=True))
+    joint = [row for table in tables for row in table]
+    common = negative_log_likelihood(visibility(joint)[0], joint)
+    return {
+        "jobs": rows,
+        "shift": sig(values[1] - values[0]),
+        "shift_error_with_scatter": sig(math.hypot(*errors)),
+        "likelihood_ratio_of_the_shift": sig(2 * (common - separate)),
+    }
+
+
+def build_result() -> dict[str, Any]:
+    first, repeat = (Job(path) for path in PREDECESSOR)
+    manifest = [json.loads((RESULTS / path / "cases.json").read_bytes())["settings"] for path in PREDECESSOR]
+    kinds = [
+        [s["role"] if s["role"] == "predecessor" else f"{s['block']} {s['route']}" for s in settings]
+        for settings in manifest
+    ]
+    require(kinds[0] == kinds[1] and len(kinds[0]) == 32, "both jobs run one schedule of 32 settings")
+    roles = [s["role"] for s in manifest[0]]
+    one, two = [Job(path) for path in ONE_PHOTON], [Job(path) for path in TWO_PHOTON]
+    jobs = (first, repeat, *one, *two)
+    return {
+        "dark_count_model": {
+            "predecessor_jobs_fitted": window_fit((first, repeat), 2),
+            "one_photon_held_out": {
+                "fit": window_fit(one, 1),
+                "window_ns_by_mode": window_by_mode(one[:2], one[2:], 1),
+            },
+            "two_photon_held_out": {"window_ns_by_mode": window_by_mode(two[:2], two[2:], 2)},
+        },
+        "difference": split((first, repeat), roles),
+        "inputs": {
+            f"{job.path}/{name}": hashlib.sha256(data).hexdigest() for job in jobs for name, data in job.files.items()
+        },
+        "jobs": {
+            job.path: {
+                "samples": job.samples(),
+                "sentinel_clicks": [job.clicks(mode) for mode in SENTINELS],
+                "reported_dark_rates": job.dark[4:],
+                "transmittance": sig(job.transmittance),
+            }
+            for job in jobs
+        },
+        "repeats_inside_a_job": {job.path: repeats(job, kinds[0]) for job in (first, repeat)},
+        "visibility": visibility_record((first, repeat), manifest[0]),
+    }
+
+
+def verdicts(result: dict[str, Any]) -> dict[str, bool]:
+    """D1 to D5 of dark-count-predictions.md."""
+    model = result["dark_count_model"]
+    fit = model["one_photon_held_out"]["fit"]
+    one = model["one_photon_held_out"]["window_ns_by_mode"].values()
+    two = list(model["two_photon_held_out"]["window_ns_by_mode"].values())
+    mean = sum(two) / len(two)
+    return {
+        "D1": 1.6 <= fit["window_ns"] <= 3.2,
+        "D2": fit["deviance_without_dark_counts"] - fit["deviance"] >= 100,
+        "D3": all(abs(w / FITTED_WINDOW_NS - 1) <= 0.3 for w in one),
+        "D4": all(0.6 <= w <= 3.6 for w in two),
+        "D5": all(abs(w / mean - 1) <= 0.25 for w in two),
+    }
+
+
+VERDICTS = {"D1": False, "D2": True, "D3": False, "D4": False, "D5": True}
+
+
+def validate(result: dict[str, Any]) -> None:
+    require(result["verdicts"] == VERDICTS == verdicts(result), "D1, D3 and D4 fail; D2 and D5 hold")
+    fitted = result["dark_count_model"]["predecessor_jobs_fitted"]
+    require(2.3 < fitted["window_ns"] < 2.5 and fitted["deviance"] < 14.1, "one window fits the eight unrouted modes")
+    require(fitted["deviance_without_dark_counts"] > 150, "without dark counts the unrouted modes do not fit")
+    difference = result["difference"]
+    require(difference["sentinel"]["freedom"] == 32 and difference["sentinel"]["chi2"] > 300, "the unrouted part")
+    quiet = difference["predecessor focal"]
+    require(quiet["chi2"] < 1.5 * quiet["freedom"], "the predecessor settings agree on the routed modes")
+    shift = result["visibility"]
+    target = difference["target focal"]
+    between = (target["chi2"] - shift["likelihood_ratio_of_the_shift"]) / (target["freedom"] - 1)
+    inside = [row["focal"] for row in result["repeats_inside_a_job"].values()]
+    within = sum(row["chi2"] for row in inside) / sum(row["freedom"] for row in inside)
+    require(1.4 < between < 2.0 and 1.4 < within < 2.0, "between the jobs as inside them, after the visibility shift")
+    require(shift["shift"] < 0 and abs(shift["shift"]) > 2 * shift["shift_error_with_scatter"], "the visibility falls")
+
+
+def serialize(result: dict[str, Any]) -> str:
+    return json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
+
+
+def self_test() -> None:
+    """Each control pairs a property of the true input with a mutant on which it fails."""
+    require(pearson([[50, 50], [50, 50]]) == (0.0, 1), "equal rows have chi-square 0")
+    require(pearson([[90, 10], [10, 90]])[0] > 100, "unequal rows are reported")
+    require(pearson([[50, 50, 1], [50, 50, 2]])[1] <= 2, "a sparse column is pooled")
+    require(abs(golden(lambda x: (x - 0.3) ** 2, 0.0, 1.0) - 0.3) < 1e-6, "golden section finds a minimum")
+    require(abs(leakage([30, 60], [1000, 2000], [0.01, 0.01]) - 0.02) < 1e-9, "the leakage of two equal rates")
+    require(leakage([1], [1000], [0.01]) == 0.0, "a leakage never falls below 0")
+    first, repeat = (Job(path) for path in PREDECESSOR)
+    fitted = window_fit((first, repeat), 2)
+    swapped = Job(PREDECESSOR[0]), Job(PREDECESSOR[1])
+    swapped[0].dark, swapped[1].dark = repeat.dark, first.dark
+    require(window_fit(swapped, 2)["window_ns"] < 1e-3, "dark rates of the other job give no window")
+    rolled = Job(PREDECESSOR[0]), Job(PREDECESSOR[1])
+    for job in rolled:
+        job.dark = job.dark[:4] + job.dark[7:] + job.dark[4:7]
+    require(window_fit(rolled, 2)["deviance"] > 10 * fitted["deviance"], "dark rates of other modes do not fit")
+    print("self-test passed")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path)
+    mode.add_argument("--check", type=Path)
+    mode.add_argument("--self-test", action="store_true")
+    arguments = parser.parse_args()
+    if arguments.self_test:
+        self_test()
+        return
+    result = build_result()
+    result["verdicts"] = verdicts(result)
+    validate(result)
+    text = serialize(result)
+    if arguments.out is not None:
+        arguments.out.write_text(text, encoding="utf-8")
+        return
+    require(arguments.check.read_text(encoding="utf-8") == text, "the recomputed record differs from the file")
+    print("record reproduced")
+
+
+if __name__ == "__main__":
+    main()

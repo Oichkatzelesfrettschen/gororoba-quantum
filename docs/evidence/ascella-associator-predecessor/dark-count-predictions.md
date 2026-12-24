@@ -67,3 +67,15 @@ the difference of 2 d / T.
 - **D4.** Every w_j lies between 0.6 and 3.6 ns, that is 2.40 ns times the range 0.27 to 1.5 of the common factor.
   Falsifier: one mode outside; the clock period, 75 ns, would be.
 - **D5.** The three w_j agree within 25 % of their mean. Falsifier: one mode further off.
+
+## Outcome of D4 and D5
+
+The two statements were committed at 2026-12-24 04:53:44 UTC (commit 4a61dbdd1), before the script that reads these counts ran.
+The values are 3.42, 3.69 and 3.62 ns on modes 8, 9 and 10.
+
+- D4 fails: modes 9 and 10 lie above the upper limit of 3.6 ns, by 0.09 and 0.02 ns.
+- D5 holds: the three values lie within 4.4 % of their mean.
+
+[job-difference.json](job-difference.json) recomputes D1 to D5 from the retained counts. It counts a click on a mode once per
+sample, where the first fit weighted by photon number and kept two-photon states alone, so its window for the predecessor jobs
+is 2.43 ns with a deviance of 4.8, and 188.7 without dark counts. Its search for D1 runs to 200 ns in place of 20 and stops at 66.0 ns.

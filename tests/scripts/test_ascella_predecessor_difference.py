@@ -1,0 +1,54 @@
+"""Bounded checks of the job-difference record: the statistics on small tables, and mutated records."""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import ascella_predecessor_difference as record  # noqa: E402
+
+RECORD = ROOT / "docs/evidence/ascella-associator-predecessor/job-difference.json"
+
+
+def retained() -> dict[str, Any]:
+    return dict(json.loads(RECORD.read_text(encoding="utf-8")))
+
+
+def test_validate_accepts_the_retained_record() -> None:
+    record.validate(retained())
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (("verdicts", "D4"), True),
+        (("dark_count_model", "two_photon_held_out", "window_ns_by_mode", "9"), 75.0),
+        (("dark_count_model", "predecessor_jobs_fitted", "deviance"), 150.0),
+        (("difference", "predecessor focal", "chi2"), 90.0),
+        (("difference", "target focal", "chi2"), 400.0),
+        (("visibility", "shift"), 0.0083),
+    ],
+)
+def test_validate_rejects_a_changed_value(path: tuple[str, ...], value: object) -> None:
+    mutant = copy.deepcopy(retained())
+    target = mutant
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    with pytest.raises(RuntimeError):
+        record.validate(mutant)
+
+
+def test_statistics_on_small_tables() -> None:
+    if record.pearson([[10, 20], [20, 40]]) != (0.0, 1):
+        raise AssertionError("proportional rows are homogeneous")
+    if abs(record.leakage([50], [1000], [0.02]) - 0.03) > 1e-9:
+        raise AssertionError("the leakage is the rate above the offset")

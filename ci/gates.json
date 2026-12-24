@@ -6151,6 +6151,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ascella_predecessor_difference.py --check docs/evidence/ascella-associator-predecessor/job-difference.json",
+      "name": "core-ascella-predecessor-difference",
+      "seconds": 4.0,
+      "replays": [
+        "docs/evidence/ascella-associator-predecessor/job-difference.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/ascella_predecessor_difference.py --self-test",
+      "name": "core-ascella-predecessor-difference-self-test",
+      "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/acquisition_decomposition.py --check docs/evidence/acquisition-decomposition/result.json",
       "name": "core-acquisition-decomposition",
       "seconds": 10.0,
