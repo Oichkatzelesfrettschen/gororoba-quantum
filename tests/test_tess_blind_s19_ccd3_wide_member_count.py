@@ -103,13 +103,17 @@ class GeometryAdmission(unittest.TestCase):
             # A threshold placed on one member's own float64 distance puts that member inside every guard band.
             threshold = float(np.sort(w64[np.isfinite(w64) & (w64 < 1e30)])[len(w64) // 2])
             with unittest.mock.patch.object(cs, "ADMIT_PX", threshold):
-                _, flagged = gt.run32(w.frame, Pt, ref_t, guard)
+                w32, flagged = gt.run32(w.frame, Pt, ref_t, guard)
                 wg, _ = gt.run_guarded(w.frame, Pt, ref_t, guard)
             xy64 = gt.run(w.frame, Pt)
             xyg, _ = gt.run_guarded(w.frame, Pt, None, guard)
-        flagged = flagged.cpu().numpy()
+        flagged, w32 = flagged.cpu().numpy(), w32.cpu().numpy()
         self.assertTrue(flagged.any() and not flagged.all())
-        self.assertTrue(flagged[np.abs(w64 - threshold) < guard].all())
+        # The guard tests the float32 distance, so it covers every member within guard less the float32 error of the
+        # float64 threshold crossing; with that error under half the guard, the inner half band is always flagged.
+        finite = np.isfinite(w64) & (w64 < 1e30) & ~flagged
+        self.assertLess(float(np.abs(w32[finite] - w64[finite]).max()), guard / 2)
+        self.assertTrue(flagged[np.abs(w64 - threshold) < guard / 2].all())
         np.testing.assert_array_equal(wg.cpu().numpy() <= threshold, w64 <= threshold)
         np.testing.assert_array_equal(torch.round(xyg).cpu().numpy(), torch.round(xy64).cpu().numpy())
 
