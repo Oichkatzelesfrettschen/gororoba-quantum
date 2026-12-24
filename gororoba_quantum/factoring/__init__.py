@@ -1,11 +1,11 @@
 """Bounded hybrid Shor host and order-finding surface.
 
 Scope: a bounded demonstration and a negative result. The executable frontier is
-N = 15 with a = 2; the N = 21 cases are planned, synthesized and simulated.
-docs/design/factoring/notes.md derives why no product of Cayley-Dickson basis
-left multiplications is a modular multiplier at any dimension, against the
-RSA-2048 resource estimate of arXiv:2505.15917, the cost of one construction
-rather than a proven lower bound. No module here holds key
+N = 15 with a = 2; the N = 21 cases stand at compile-only status, checked in
+ideal simulation. docs/design/factoring/notes.md derives why no product of
+Cayley-Dickson basis left multiplications is a modular multiplier at any
+dimension, against the RSA-2048 resource estimate of arXiv:2505.15917, the cost
+of one construction rather than a proven lower bound. No module here holds key
 material, a protocol or an attack: the host stages are exact arithmetic over a
 modulus below 2^64, and the circuits are order finding on N = 15 and N = 21.
 

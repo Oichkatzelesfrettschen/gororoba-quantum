@@ -90,7 +90,7 @@ Advisor items, first call on 5f9afcf5d:
 | Id | Item | Disposition |
 |---|---|---|
 | V1 | The A2 fix is unverified: exit 0 and a discarded stdout test nothing | Confirmed, and the fix was wrong. A stdout diff against the merge base showed 42 edges and 24 functions missing. The second repair keys a module by the name an importer writes, and the stdout is now identical to the merge base |
-| V2 | The failure class behind A2 may have other instances | Two further instances: the library inventory below, and the seed-provenance ratchet of item X1. The sweep over `.stem`, `glob("*.py")` and `ls-files` across `ci/`, `scripts/`, `gororoba_quantum/`, `tests/` and `.github/` shows no other non-recursive enumeration of the module directory |
+| V2 | The failure class behind A2 may have other instances | Confirmed, and wider than this table first stated: see the hosted-round table. The class is "an import or a manifest entry mapped to one flat file". Besides the call graph it held the seed ratchet (X1), the experiment-source manifest contract, the source-closure audit, the planner's analyzer closure, the Kaggle bundler and the Python 3.13 grammar check; the hosted round found the first two of those last five and an uncut sweep the rest |
 | V3 | Old names outside the earlier sweeps | `docs/state/hypercomplex-libraries/libraries.json` was stale and its own `--check` failed, which gate core-630 runs. Regenerated from `scripts/hypercomplex_libraries.py`; the diff is one added import root `"factoring": []`. The remaining strings sit under `historical_imported_by` |
 | V4 | The banner is an HTML comment that renders nowhere, "N = 15" understates the package, and the hardware clause rests on nothing read | Confirmed on all three. Both notes carry visible `**Scope.**` prose, `hybrid-shor.md` names the one submitted QPU job with its record path, and the README bullet and the package docstring name N = 15 as the executable frontier beside the simulated N = 21 |
 | V5 | Run the gates through `ci/run_gates.py`, core-071 included | Done, and then redone from the diff: see the validation table |
@@ -105,7 +105,7 @@ Advisor items, second call on a3c18565b:
 | Id | Item | Disposition |
 |---|---|---|
 | W1 | `"factoring": []` in the library inventory looks like a misclassification rather than a regained root | Refuted by the file itself: `tess` is an empty-valued import root in the inventory at the merge base, and `factoring` joins it under the same generator rule. `tests/scripts/test_hypercomplex_libraries.py` and `tests/gororoba_quantum/test_hypercomplex_library_maps.py` pass, 68 passed and 15 skipped for absent optional distributions |
-| W2 | The V2 sweep showed nothing, cut at 20 lines of `iterdir` noise | Rerun uncut without `iterdir`, over `.stem`, the non-recursive glob and `ls-files`. Every hit reads a result-file name or a git listing for another purpose; no second enumeration of the module directory exists |
+| W2 | The V2 sweep showed nothing, cut at 20 lines of `iterdir` noise | Confirmed. The rerun this row first recorded was itself cut at 3,000 characters and missed `qpu_planning.scripts_closure`, `kaggle_run.module_path` and the grammar check. The sweep run after the hosted round wrote every hit to a file and read it whole; see the hosted-round table |
 | W3 | The gates were hand-picked | Derived from the diff: every gate whose `cmd` or `replays` names a changed file, which expands to 69 registered cases |
 | W4 | Core-071 is not run: a pin mismatch at 0.0 s is an unmet prerequisite | Confirmed. `ci/fetch_gororoba_math.sh` checked the pinned commit ac1345cd into a scratch destination, leaving the shared checkout untouched, and core-071 then passes |
 | W5 | The pin claim covers 5 of about 20 files from a listing cut at 12 lines | Redone over all 32 pre-change paths, uncut: see the tier section |
@@ -121,30 +121,53 @@ Advisor items, third call on f5cb24cb1:
 | X3 | Main moved under the branch: 1394 touches ci/gates.json and docs/README.md | Merged; no conflict. Core-003, core-630, the link check and the types check rerun clean on the merged head |
 | X4 | 1394 added a docs row for its evidence directory, so this record may need one | Added to `docs/archive/reviews/README.md`, the index that file names, beside the 1394 row |
 
+## Hosted round
+
+The request through `workspace/codex_review_request.sh` ran on 6f5a27bb7 after a live usage read. Its first attempt ended
+with "Something went wrong ... An unknown error occurred" and produced no review. The owner chose a retry through the
+question tool, and the retry completed on the same head with two P2 findings.
+
+| Id | Finding | Check | Disposition |
+|---|---|---|---|
+| H1 | `EXPERIMENT_SOURCE_MANIFEST` lists the three moved modules but not `factoring/__init__.py`, whose re-exports `experiments.py` imports, and `_verify_experiment_source_manifest` maps each import to `module.split(".")[0] + ".py"`, so it misses the omission | A test that drops each factoring file from the manifest expects the contract to raise; before the fix it raised for none of the three, so the contract would also have missed `core.py` and `order_finding.py` | Fixed. The manifest gains the initializer and `module_files.py`. The contract resolves imports through `module_files`, which names each file an import runs, initializers and relative imports included. The test passes for all three files |
+| H2 | The rename lookup keys a moved file's base literals by its head path while `base_allocated` keys allocations by the old path, so `unaccounted` subtracts nothing and a moved QRNG literal enters the reproduction baseline while its allocation is dropped | A fixture repository moves a file holding one allocated literal into a package and lists the literal in the baseline; before the fix `check_shrink` accepted it | Fixed: `base_allocated` takes the head paths and keys each base allocation by its moved name. The fixture is refused, its unallocated twin is admitted, and all 76 tests of `tests/ci/test_seed_provenance.py` pass |
+
+The same mapping, an import or manifest entry reduced to one flat file, appeared in four more places. Each was checked
+before the fix:
+
+| Id | Site | Effect before the fix | Disposition |
+|---|---|---|---|
+| H3 | `results/live/verify_source_closure.py` (`_manifest`) | Refuses every manifest entry below the runner's directory, so it would refuse each run recorded with the package: `--check` with a package entry in its fixture raised "must name sibling Python source files" | Fixed: slash-separated module names are admitted, absolute, parent and empty segments refused, and unmanifested files are listed for each package the manifest draws from. `--check` passes |
+| H4 | `qpu_planning.scripts_closure`, which binds the segmented sweep's analysis into its approval | Six files left the bound closure: `factoring/core.py`, `factoring/hybrid_shor.py`, `factoring/order_finding.py`, `affine_residual.py`, `modular_arithmetic.py` and `target_flip.py` | Fixed: the closure follows imports through `module_files` and keys a package file by its path below the import directory |
+| H5 | `scripts/kaggle_run.import_closure`, which builds every Kaggle kernel bundle | 229 of 869 entry closures lost files, from three to seven each, so a kernel would fail on an import Python makes | Fixed through `module_files`. Measured again over all 869 entries, no closure loses a file; 229 gain `factoring/__init__.py` and 123 gain `module_files.py`. A test compares the bundle with the files Python loads in a subprocess |
+| H6 | `tests/ci/test_python313_grammar.py` roots | The Python 3.13 handler check read `gororoba_quantum/*.py` alone, so it skipped the 22 files below it | Fixed: `rglob`. A control in a scratch copy shows the pyproject target `gororoba_quantum/*.py` already covers a nested file, so the formatter keeps those files at 3.13 |
+
 ## Validation on the final head
 
-Build host, interpreter `ci-py3.14.7`.
+Build host, interpreter `ci-py3.14.7`, after the hosted-round fixes and a merge of origin/main.
 
 | Check | Result |
 |---|---|
-| `ci/run_gates.py` on every gate the diff touches (24 names, 69 registered cases) | 69 passed, 0 skipped, 0 failed |
-| `sh ci/pr_checks.sh types` | no issues in 1,694 source files |
-| `sh ci/pr_checks.sh tests` on the affected test files | 149 passed, 15 skipped |
-| `pytest --collect-only` ids against the merge base | identical, 11,740 lines each |
-| `ci/pinned_tool.py ruff check` and `ruff format --check` | pass |
-| `scripts/check_markdown_links.py` | every relative link and anchor resolves in 2,382 files |
-| Call-graph stdout against the merge base | identical under canonical module naming, 7,010 edge and root lines, root_union 279 functions and 512 edges |
-| `compile_evidence.py --seeds 20261010 --candidate one_clean_cycle` at the merge base and the head | the compiled result matches exactly: cz=19738, depth=54427 |
+| `ci/run_gates.py` on every gate whose command or replay list names a changed file (19 names, 75 registered cases), core-071 against a scratch checkout of the pinned gororoba-math commit ac1345cd | 74 passed and core-074--fused_collection failed in that run; on a rerun of core-074 alone, all 46 of its cases pass |
+| `sh ci/pr_checks.sh types` | no issues in 1,706 source files |
+| `tests/ci/test_seed_provenance.py`, `tests/gororoba_quantum/test_module_files.py`, `test_live_run_tile_template.py`, `test_python313_grammar.py`, `test_module_names.py` | 76 and 25 passed |
+| `ci/seed_provenance.py --shrink` and `--self-test` | shrink only against origin/main; 42 mutations rejected |
+| `results/live/verify_source_closure.py --check` | passes |
+| `scripts/check_markdown_links.py` | every relative link and anchor resolves in 2,406 files |
+| Kaggle bundle closures over all 869 entries against origin/main | no closure loses a file |
+| Call-graph stdout against the merge base | identical under canonical module naming, 7,010 edge and root lines |
+| `compile_evidence.py --seeds 20261010 --candidate one_clean_cycle` at the merge base and the head | the compiled result matches: cz=19738, depth=54427 |
+
+The failed fused_collection case plans a run, stores its experiment digest and collects it 136 s later. During that
+window the session edited the docstring of `factoring/__init__.py`, which the manifest now hashes, so the digest moved
+between plan and collect and the case refused collection, as it should. The rerun on an unchanged tree passes.
 
 The compile-evidence comparison corrects an earlier claim of this branch. The record's `inputs` map changes more than
 its keys: `factoring/core.py` keeps digest 59d8bb78, since the move left its bytes alone, while
 `factoring/hybrid_shor.py`, `factoring/order_finding.py`, `compile_evidence.py` and `scripts/python_call_graph.py`
-carry new digests, because their import lines and the seed-record string changed. The physical result the record
-reports is unchanged.
+carry new digests, because their import lines and the seed-record string changed.
 
-The duration-budget failure of `test_contract_unit[runtime_contracts:schema_discrimination]` appears only in a bare
-local `pytest` run on this loaded host, at 25.45 s here and 15.92 s at the merge base. It passes under
-`sh ci/pr_checks.sh tests`, the hosted environment.
+The scope prose names N = 21 as compile-only, the status `hybrid-shor.md` gives it ("keeps `N = 21` at compile-only
+status"): synthesized, compiled and checked in ideal simulation, with noise admission pending.
 
-The gororoba-math pin fetch wrote only to a scratch destination; the shared workspace checkout, which stands at
-617d681d, was not moved.
+The gororoba-math pin fetch wrote only to a scratch destination; the shared workspace checkout was not moved.

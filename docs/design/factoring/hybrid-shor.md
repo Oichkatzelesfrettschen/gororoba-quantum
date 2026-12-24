@@ -1,8 +1,8 @@
 # Hybrid Shor architecture for IBM Heron r2
 
 **Scope.** This note covers a bounded order-finding demonstration: the executable
-frontier is N = 15 with a = 2, the N = 21 cases are planned, synthesized and
-simulated, and one hybrid-Shor QPU job has been submitted and collected
+frontier is N = 15 with a = 2, the N = 21 cases stand at compile-only status
+(synthesized, compiled and checked in ideal simulation, noise admission pending), and one hybrid-Shor QPU job has been submitted and collected
 (`results/live/2026-10-11T152922.787095Z`, ibm_kingston). It describes the host
 and QPU architecture, the Boolean coefficient derivation, the synthesis and
 compiler evidence, and the admission falsifiers. It holds no key material, no
@@ -198,7 +198,7 @@ multiplier `2^k`, so any nonzero exact scaled LCU over signed XOR translations
 has effective normalization at least T. The direct circuit and the LCU
 dictionary therefore rank the positive rotation in opposite ways: the direct
 circuit needs `n-gcd(n,k)` swaps while the effective LCU normalization grows
-exponentially whenever `gcd(n,k)=1`. `factoring-notes.md` derives the bound and
+exponentially whenever `gcd(n,k)=1`. [notes.md](notes.md) derives the bound and
 its non-universal base boundary.
 
 ### ANF compute, swap, uncompute

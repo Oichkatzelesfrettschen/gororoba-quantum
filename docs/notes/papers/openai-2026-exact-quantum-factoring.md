@@ -70,7 +70,7 @@ PDF page indices.
   circuit with mid-circuit measurement and feed-forward. The statement concerns the paper's construction only; the
   hybrid Shor circuits of this repository are a different algorithm with a different output distribution.
 - [I] Resources. With `n >= 128` the transition cap `n^10` exceeds `10^21`, so the construction offers nothing to the
-  resource floor of [factoring-notes.md](../../design/factoring/notes.md); Gidney's estimate remains the cost
+  resource floor of [factoring/notes.md](../../design/factoring/notes.md); Gidney's estimate remains the cost
   reference there.
 
 - [I] Finite ingredient. The [quarter-mass conformance suite](../../design/quantum-experiment-conformance.md)
