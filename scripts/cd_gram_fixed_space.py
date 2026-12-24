@@ -161,6 +161,28 @@ def group_route(n: int, support: tuple[int, ...], flip: bool = False) -> dict[st
     }
 
 
+def matrix_letters(n: int, support: tuple[int, ...]) -> list[fmpz_mat]:
+    """The non-identity letters from products of cd_core left-multiplication matrices, with defects read from them."""
+    left = {p: gram_record.left_matrix(n, ((p, 1),)) for p in support}
+    zero = fmpz_mat(1 << n, 1 << n)
+    out = []
+    for p, q in itertools.permutations(support, 2):
+        if left[p].transpose() * left[q] + left[q].transpose() * left[p] != zero:
+            out.append(left[p].transpose() * left[q])
+    return out
+
+
+def commutant_dimension(n: int, support: tuple[int, ...]) -> int:
+    """dim {X : l X = X l for every letter}, solved over Z from matrix_letters: a route that reads no letter_map."""
+    dim = 1 << n
+    letters_ = [np.array(m.tolist(), dtype=np.int64) for m in matrix_letters(n, support)]
+    if not letters_:
+        return dim * dim
+    eye = np.eye(dim, dtype=np.int64)
+    rows = np.vstack([np.kron(eye, m) - np.kron(m.T, eye) for m in letters_])
+    return dim * dim - int(fmpz_mat(rows.tolist()).rank())
+
+
 def block_rank(n: int, word_letters: tuple[tuple[int, int], ...], d: int) -> int:
     """The nullity of M_1 T_d - M_1 over Z: block_item of the moment-levels producer without its power sums."""
     dim = 1 << n
@@ -357,6 +379,29 @@ def self_test() -> None:
             product = left[p].transpose() * left[q]
             w, s = levels.letter_map(n, p, q)
             require(all(int(product[int(w[x]), x]) == int(s[x]) for x in range(dim)), "letter_map is L_p^T L_q")
+    for n in (3, 4):
+        dim = 1 << n
+        listed = set(levels.letters(n, tuple(range(dim))))
+        left = [gram_record.left_matrix(n, ((p, 1),)) for p in range(dim)]
+        zero = fmpz_mat(dim, dim)
+        for p, q in itertools.product(range(dim), repeat=2):
+            defect = left[p].transpose() * left[q] + left[q].transpose() * left[p] != zero
+            require(((p, q) in listed) == (p == q or defect), "letters lists exactly the pairs with a nonzero defect")
+    drawn6 = (1, 6, 11, 12, 13, 40, 33, 50, 27, 58, 7, 62)
+    pairs6 = {(p, q) for p, q in levels.letters(6, drawn6) if p != q}
+    left6 = {p: gram_record.left_matrix(6, ((p, 1),)) for p in drawn6}
+    zero6 = fmpz_mat(64, 64)
+    direct6 = {
+        (p, q)
+        for p, q in itertools.permutations(drawn6, 2)
+        if left6[p].transpose() * left6[q] + left6[q].transpose() * left6[p] != zero6
+    }
+    require(pairs6 == direct6, "letters at n = 6 against matrix defects")
+    for size in (1, 2, 3):
+        for chosen in itertools.combinations(range(16), size):
+            mu = commutant_dimension(4, chosen)
+            require(sum(group_route(4, chosen)["blocks"]) == mu, f"group route against the commutant at {chosen}")
+            require(sum(block_route(4, chosen)) == mu, f"block route against the commutant at {chosen}")
     known = {(2, (1,)): 16, (4, (1, 10)): 64, (5, (0, 1, 15, 17)): 96, (5, (14, 19, 20, 23, 25, 26, 29, 30)): 4}
     for (n, support), mu in known.items():
         group = group_route(n, support)

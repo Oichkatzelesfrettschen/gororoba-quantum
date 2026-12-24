@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -54,3 +56,24 @@ def test_kinds_cover_the_four_cases() -> None:
     expect(
         [record.kind(a, b) for a, b in ((True, True), (False, True), (True, False), (False, False))], list(record.KINDS)
     )
+
+
+def test_the_commutant_route_reads_the_signs_from_cd_core() -> None:
+    expect(record.commutant_dimension(4, (1, 4, 9, 10)), 4)
+    expect(record.commutant_dimension(4, (1, 10)), 64)
+
+
+def test_a_wrong_block_route_fails_f1(monkeypatch: pytest.MonkeyPatch) -> None:
+    right = record.block_route
+
+    def shifted(n: int, support: tuple[int, ...]) -> list[int]:
+        return [b + (d == 1) for d, b in enumerate(right(n, support))]
+
+    monkeypatch.setattr(record, "block_route", shifted)
+    expect(record.support_item((4, (1, 4, 9, 10)))["f1"], False)
+
+
+def test_a_bypassed_block_route_is_seen(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(record, "block_route", lambda n, support: [0] * (1 << n))
+    entry = record.support_item((4, (1, 4, 9, 10)))
+    expect((entry["f1"], entry["f2"]), (False, False))

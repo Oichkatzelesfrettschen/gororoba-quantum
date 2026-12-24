@@ -72,7 +72,10 @@ The excess splits in two parts: 2 (2^(n - rho') - 2^(n - rho)) inside the blocks
    The block route is `block_item` of the moment-levels producer at n <= 6 and a rank-only copy at n = 7 and 8, which
    the self-test ties to `block_item` at n = 5. Both routes read the letters through `letter_map`, which the self-test
    ties to the products L_p^T L_q of left-multiplication matrices built from `cd_core.cd_sign` at n = 3 and 4 for every p
-   and q.
+   and q. The self-test also ties `letters` to the defects of those matrices for every pair at n = 3 and 4 and on one
+   support of twelve units at n = 6, and checks both routes against a third, the commutant solved over Z from the
+   matrix letters (`commutant_dimension`, which reads neither `letter_map` nor `letters`), on all 696 supports of size
+   1 to 3 at n = 4.
 2. **Blocks 0 and 2^(n-1) hold 2^(n - rho') each (F2), equality follows the criterion (F3), and the excess lies where
    the corollary puts it (F4); all hold on every support.** On the 3,487 supports that fail by the rank
    deficit alone, every fixed vector lies in the blocks 0 and 2^(n-1); on every support with a class larger than a pair,
@@ -84,6 +87,14 @@ The excess splits in two parts: 2 (2^(n - rho') - 2^(n - rho)) inside the blocks
 
 The cursor of the moment-levels record read 650 values of the two draws (one byte per index, high byte first), skipped
 129 repeated indices and dropped no byte.
+
+## Evaluation beside the predictions
+
+Two verdicts read wider than the text of the predictions, each toward a stronger check. F5c evaluates the flipped-sign
+mutant on every support of the record, where the predictions name the self-test supports; the self-test runs it on
+its own named support as well. F4 checks "no fixed vector outside the blocks 0 and 2^(n-1)" on every support whose
+classes are all pairs, the supports that reach the bound included, where the predictions name the rank-deficit
+supports alone. The predictions file is unchanged.
 
 ## Consequence
 
@@ -107,4 +118,4 @@ reaches the bound. **Evidence class:** the condition is proved; the counts are c
 ```
 
 `--out` took 2,969 s with six workers and one BLAS thread per worker (137 MB peak per process); the eight supports at
-n = 8 cost about 140 s each and the self-test takes about 2 s.
+n = 8 cost about 140 s each and the self-test takes about 15 s.

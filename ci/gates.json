@@ -6218,7 +6218,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --self-test",
       "name": "core-cd-gram-fixed-space-self-test",
-      "seconds": 2.0
+      "seconds": 15.0
     },
     {
       "suite": "core",

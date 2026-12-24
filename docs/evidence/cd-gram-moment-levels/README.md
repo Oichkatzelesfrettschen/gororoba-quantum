@@ -175,14 +175,15 @@ of S with a nonzero defect operator ([the fixed-space record](../cd-gram-fixed-s
 
 **For.** The two classical routes these records measure turn exponential exactly under (i) and (ii): word contraction
 costs m^(2J) n with J about 2.7 x (statement 3), and the path sampler needs about mu N_J^2 4^(-n) / eps^2 samples with
-ln N_J at least 2.8 x (statements 3 and 4). Normalized trace estimation at inverse-polynomial precision is DQC1-complete
-or DQC1-hard for related families: traces of unitary circuits (Knill and Laflamme, Phys. Rev. Lett. 81, 5672 (1998);
-Shor and Jordan, Quantum Inf. Comput. 8 (2008), doi:10.26421/qic8.8-9-1, Jones polynomials), Tr(|A|^p) for log-local A with p = poly(n)
-(Cade and Montanaro, TQC 2018, LIPIcs 111, 4), low-lying spectral densities of sparse positive semidefinite matrices
-(Gyurik, Cade and Dunjko, Quantum 6, 855 (2022)) and normalized Betti numbers (Cade and Crichigno, Quantum 8, 1325
-(2024)).
+ln N_J at least 2.8 x (statements 3 and 4). The one-clean-qubit model runs physics simulations with no known
+efficient classical algorithm (Knill and Laflamme, Phys. Rev. Lett. 81, 5672 (1998)), and related trace problems are
+complete or hard for it: estimating Jones polynomials (Shor and Jordan, Quantum Inf. Comput. 8 (2008),
+doi:10.26421/qic8.8-9-1), approximating Tr(|A|^p) for a log-local A and p = poly(n), in DQC1 at one accuracy and
+DQC1-hard at a somewhat higher one (Cade and Montanaro, TQC 2018, LIPIcs 111, 4), a natural generalization of the
+Betti-number problem of the Lloyd-Garnerone-Zanardi algorithm (Gyurik, Cade and Dunjko, Quantum 6, 855 (2022)) and
+estimating normalized Betti numbers (Cade and Crichigno, Quantum 8, 1325 (2024)).
 
-**Against.** Path-integral Monte Carlo estimates normalized Betti numbers in time n^(O(log(1/eps) / gamma)), gamma the
+**Against.** Path-integral Monte Carlo estimates normalized Betti numbers in time n^(O(log(1/eps) / sqrt(gamma))), gamma the
 spectral gap (Apers, Gribling, Sen and Szabó, Quantum 7, 1202 (2023)); the singular value transformation of a sparse
 matrix by a low-degree polynomial dequantizes at constant precision (Gharibian and Le Gall, STOC 2022); and a
 dequantization of the Betti-number algorithm shows large dimension and large output necessary and not sufficient for
@@ -194,7 +195,8 @@ finite group of signed translations (the fixed-space record) and have operand-de
 **Gap and falsifiers.** No source maps one-clean-qubit circuits into Cayley-Dickson Gram instances; that reduction is
 the open step. A classical algorithm polynomial in n under (i) to (iii), or an obstruction to circuit gadgets met by
 every support, refutes the conjecture. Reading scope: the abstracts and bibliographic records of the eight works
-through OpenAlex; their full texts were not read for this section.
+through OpenAlex, with the arXiv abstract of Apers and coauthors for its exponent; their full texts were not read
+for this section, so each attribution states what an abstract states.
 
 ## Reproduce
 
