@@ -40,7 +40,7 @@ Subcommands:
   windows and software versions change between reads and stay out of the
   table.
 - facts DIR prints the table.
-- month [--left N] prints the QPU seconds the plan leaves this month (month_seconds); --left stores N, the figure the
+- month [--left N] prints the QPU seconds used and left this month (month_seconds); --left stores N, the figure the
   portal's balance page shows, beside the token as the reference of the month.
 - plan RUN_DIR --platform NAME --max-credits C --expected-seconds S
   --per-job-credits P [--admit-status STATUS ...] (network, read-only) runs every check submit makes and
@@ -406,8 +406,9 @@ def month_seconds(report: Any, balance: Path, moment: datetime.datetime, results
     The job token reads no balance, so the use of the month is the growth of the usage counter since a reference:
     the balance page's own figure when month --left stored one this month, otherwise the last report that a retained
     run read before the month. The plan names no zone for its reset, so that report must precede midnight in Paris,
-    the earlier of the two candidates. Seconds of the old month after that report count as used, which can refuse a
-    job that fits and admits none that does not. Jobs of another token of the account are seen only by the balance
+    the earlier of the two candidates. Seconds of the old month after that report count as used, so on this reference
+    "used" is an upper bound and "left" a lower one: a job that fits can be refused, and none that does not is admitted.
+    Jobs of another token of the account are seen only by the balance
     page. A counter below its reference belongs to another token or a failed read, and is refused. The clock of this
     host and of the hosts that wrote the reports is taken as right.
     """
@@ -433,8 +434,10 @@ def month_seconds(report: Any, balance: Path, moment: datetime.datetime, results
             f"the usage counter reads {current} s, below the {base} s of {reference}; store the balance page's figure "
             "with month --left"
         )
+    remaining = left - (current - base)
     return {
-        "left": left - (current - base),
+        "left": remaining,
+        "used": MONTH_SECONDS - remaining,
         "basis": basis,
         "reference_utc": reference,
         "reference_qpu_seconds": base,
