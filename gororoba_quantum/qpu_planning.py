@@ -7,7 +7,6 @@ the optimizer receives explicit scientific quantities and accounting units.
 
 from __future__ import annotations
 
-import ast
 import copy
 import hashlib
 import json
@@ -28,6 +27,7 @@ import law_encoding
 import local_compute
 import measurement_sequence_analysis
 import measurement_sequence_scatter
+import module_files
 import msq_envelope
 import msq_envelope_analysis
 import msq_successor_analysis
@@ -131,27 +131,13 @@ MODULES_DIR = Path(__file__).resolve().parent
 
 def scripts_closure(entry: Path, directories: tuple[Path, ...]) -> list[Path]:
     """entry and every module of directories its imports reach, at any nesting, sorted by name."""
-    seen: dict[str, Path] = {}
-    pending = [entry]
+    seen: set[Path] = set()
+    pending = {entry}
     while pending:
         path = pending.pop()
-        if path.name in seen:
-            continue
-        seen[path.name] = path
-        for node in ast.walk(ast.parse(path.read_text(), str(path))):
-            names = (
-                [alias.name for alias in node.names]
-                if isinstance(node, ast.Import)
-                else [node.module]
-                if isinstance(node, ast.ImportFrom) and node.module and node.level == 0
-                else []
-            )
-            for name in names:
-                for directory in directories:
-                    candidate = directory / f"{name.split('.')[0]}.py"
-                    if candidate.is_file():
-                        pending.append(candidate)
-    return [seen[name] for name in sorted(seen)]
+        seen.add(path)
+        pending |= module_files.imported_files(path, directories) - seen
+    return sorted(seen, key=lambda path: (path.name, path))
 
 
 def ramsey_analyzer_closure() -> dict[str, Any]:
@@ -198,8 +184,9 @@ def analyzer_closure(entry: Path, directories: tuple[Path, ...]) -> dict[str, An
     contract that points SCRIPTS_DIR at a modified copy hashes that copy.
     """
     files = {
-        f"{path.parent.name}/{path.name}": hashlib.sha256(path.read_bytes()).hexdigest()
+        "/".join((path.parents[len(package)].name, *package, path.name)): hashlib.sha256(path.read_bytes()).hexdigest()
         for path in scripts_closure(entry, directories)
+        for package in (module_files.package_parts(path, directories),)
     }
     digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     return {"sha256": digest, "files": files}

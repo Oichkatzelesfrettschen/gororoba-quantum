@@ -1,0 +1,76 @@
+"""The import resolver behind the approval closures, the Kaggle bundles and the experiment source manifest names
+every repository file that Python loads, package initializers and submodules included.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import kaggle_run
+import pytest
+
+import module_files
+import qpu_planning
+
+ROOT = Path(__file__).resolve().parents[2]
+PACKAGE = ROOT / "gororoba_quantum"
+FACTORING = {f"gororoba_quantum/factoring/{name}.py" for name in ("__init__", "core", "order_finding")}
+# Loads one module and prints the repository files that sys.modules then holds.
+LOADER = """
+import importlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path[:0] = [str(root / "gororoba_quantum"), str(root / "scripts")]
+importlib.import_module(sys.argv[2])
+files = {Path(module.__file__).resolve() for module in list(sys.modules.values()) if getattr(module, "__file__", None)}
+print(json.dumps(sorted(path.relative_to(root).as_posix() for path in files if path.is_relative_to(root))))
+"""
+
+
+def _expect(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+@pytest.mark.parametrize(
+    ("statement", "expected"),
+    [
+        ("import flat", {"flat.py"}),
+        ("import pack.part", {"pack/__init__.py", "pack/part.py"}),
+        ("from pack import part", {"pack/__init__.py", "pack/part.py"}),
+        ("from pack import VALUE", {"pack/__init__.py"}),
+        ("from pack.part import VALUE", {"pack/__init__.py", "pack/part.py"}),
+        ("from pack import *", {"pack/__init__.py"}),
+        ("def late():\n    import pack.part", {"pack/__init__.py", "pack/part.py"}),
+        ("import json", set()),
+    ],
+)
+def test_an_import_names_every_file_it_runs(tmp_path: Path, statement: str, expected: set[str]) -> None:
+    (tmp_path / "pack").mkdir()
+    for name in ("flat.py", "pack/__init__.py", "pack/part.py", "pack/other.py"):
+        (tmp_path / name).write_text("VALUE = 1\n")
+    entry = tmp_path / "entry.py"
+    entry.write_text(statement + "\n")
+    found = {path.relative_to(tmp_path).as_posix() for path in module_files.imported_files(entry, (tmp_path,))}
+    _expect(found == expected, f"{statement!r} resolves to {sorted(found)}")
+    (tmp_path / "pack/other.py").write_text("from . import part\nfrom .part import VALUE\n")
+    relative = module_files.imported_files(tmp_path / "pack/other.py", (tmp_path,))
+    _expect(tmp_path / "pack/part.py" in relative, f"a relative import resolves to {relative}")
+
+
+@pytest.mark.parametrize("module", ["correction_circuits", "factoring.hybrid_shor"])
+def test_the_bundle_holds_every_file_python_loads(module: str) -> None:
+    command = [sys.executable, "-c", LOADER, str(ROOT), module]
+    loaded = set(json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout))
+    _expect(FACTORING <= loaded, f"{module} loads {sorted(loaded)}")
+    entry = PACKAGE.joinpath(*module.split(".")).with_suffix(".py")
+    bundled = {path.relative_to(ROOT).as_posix() for path in kaggle_run.import_closure(entry)}
+    _expect(loaded <= bundled, f"the bundle lacks {sorted(loaded - bundled)}")
+
+
+def test_the_segmented_approval_binds_the_package_files_under_their_paths() -> None:
+    bound = set(qpu_planning.segmented_analyzer_closure()["files"])
+    _expect(FACTORING <= bound, f"the approval closure lacks {sorted(FACTORING - bound)}")
