@@ -2308,6 +2308,24 @@ def _verify_measurement_sequence_diagnostic_family() -> None:
         "max_total_execution_seconds": 200.0,
         "reserve_seconds": 0.0,
     }
+    unregistered: dict[str, Any] = {}
+    planned = qpu_planning.family_candidates(
+        live_run, [snapshot], _args("measurement-sequence-diagnostic", layout=qubits, **base), unregistered
+    )
+    _require(not planned, "a backend without registered diagnostic main qubits was planned")
+    _require(
+        "no diagnostic main qubits are registered" in str(unregistered.get("family_rejections")),
+        f"refused for another reason: {unregistered}",
+    )
+    # The planner reads a diagnostic run's main qubits from the per-backend registry, so the fixture enters it
+    # with none: every named qubit is then an extra qubit.
+    with patch.dict(diagnostic_experiments.MSQD_MAIN_QUBITS_BY_BACKEND, {backend.name: ()}):
+        _verify_registered_diagnostic_family(snapshot, calibration, qubits, base)
+
+
+def _verify_registered_diagnostic_family(
+    snapshot: Any, calibration: dict[str, Any], qubits: list[int], base: dict[str, Any]
+) -> None:
     trace: dict[str, Any] = {}
     candidates = qpu_planning.family_candidates(
         live_run, [snapshot], _args("measurement-sequence-diagnostic", layout=qubits, **base), trace
