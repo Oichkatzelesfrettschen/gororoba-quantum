@@ -1,0 +1,73 @@
+{
+ "measured": "2026-12-23",
+ "script": "torch.cuda.get_device_properties and a 1 GiB float32 copy_, median of 10 after 3 warm-ups; torch 2.15.0, CUDA 13.5",
+ "devices": [
+  {
+   "name": "NVIDIA GeForce RTX 4090 Laptop GPU",
+   "major": 8,
+   "minor": 9,
+   "multi_processor_count": 76,
+   "total_memory": 17170956288,
+   "L2_cache_size": 67108864,
+   "max_threads_per_multi_processor": 1536,
+   "regs_per_multiprocessor": 65536,
+   "shared_memory_per_multiprocessor": 102400,
+   "shared_memory_per_block_optin": 101376,
+   "warp_size": 32,
+   "clock_rate": 1950000,
+   "memory_clock_rate": 9001000,
+   "memory_bus_width": 256,
+   "torch": "2.15.0",
+   "cuda": "13.5"
+  },
+  {
+   "name": "NVIDIA GeForce RTX 4070 Ti",
+   "major": 8,
+   "minor": 9,
+   "multi_processor_count": 60,
+   "total_memory": 12480872448,
+   "L2_cache_size": 50331648,
+   "max_threads_per_multi_processor": 1536,
+   "regs_per_multiprocessor": 65536,
+   "shared_memory_per_multiprocessor": 102400,
+   "shared_memory_per_block_optin": 101376,
+   "warp_size": 32,
+   "clock_rate": 2625000,
+   "memory_clock_rate": 10501000,
+   "memory_bus_width": 192,
+   "torch": "2.15.0",
+   "cuda": "13.5"
+  }
+ ],
+ "copy": [
+  {
+   "device": "NVIDIA GeForce RTX 4090 Laptop GPU",
+   "bytes_per_copy": 2147483648,
+   "copy_bytes_per_s_median": 518768856813.80304,
+   "min": 511763300064.5921,
+   "max": 520142223065.4555
+  },
+  {
+   "device": "NVIDIA GeForce RTX 4070 Ti",
+   "bytes_per_copy": 2147483648,
+   "copy_bytes_per_s_median": 423566963525.30975,
+   "min": 419403533006.19507,
+   "max": 435252685774.1885
+  }
+ ],
+ "fp64": [
+  {
+   "device": "NVIDIA GeForce RTX 4090 Laptop GPU",
+   "float32_matmul_flops_median": 26685823077736.547,
+   "float64_matmul_flops_median": 627281135365.5176,
+   "fp64_over_fp32": 0.02350615656628728
+  },
+  {
+   "device": "NVIDIA GeForce RTX 4070 Ti",
+   "float32_matmul_flops_median": 24270176858603.695,
+   "float64_matmul_flops_median": 569116282501.4163,
+   "fp64_over_fp32": 0.0234492021140615
+  }
+ ],
+ "fp64_script": "4096 x 4096 matmul, TF32 off, median of 5 after 2 warm-ups"
+}
