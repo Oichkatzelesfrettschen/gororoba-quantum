@@ -1068,9 +1068,9 @@
     },
     "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md": {
       "status": "journal-identity-verified",
-      "doi": "10.1017/CBO9780511662584.020",
-      "venue": "Reprint in J. F. Adams, Algebraic Topology: A Student's Guide (Cambridge University Press), 196-222; first published in Proceedings of Symposia in Pure Mathematics 3, 7-38 (1961)",
-      "receipt_url": "https://api.crossref.org/works/10.1017/CBO9780511662584.020"
+      "doi": "10.1090/pspum/003/0139181",
+      "venue": "Proceedings of Symposia in Pure Mathematics 3, 7-38 (1961); reprinted in J. F. Adams, Algebraic Topology: A Student's Guide (Cambridge University Press), 196-222",
+      "receipt_url": "https://api.crossref.org/works/10.1090/pspum/003/0139181"
     },
     "docs/notes/papers/hodgkin-1967-k-theory-lie-groups.md": {
       "status": "journal-identity-verified",
@@ -17600,6 +17600,34 @@
         "evidence_locator": "Original PDF page 1, the JSTOR cover page with the sentence that use of the JSTOR archive indicates acceptance of its Terms and Conditions of Use",
         "reading_scope": "Terms statement on the JSTOR cover page of the PDF; the note carries the content reading scope.",
         "evidence_summary": "JSTOR cover page with its terms-of-use statement; no redistribution grant in the PDF; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1090/pspum/003/0139181",
+      "note": "docs/notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md",
+      "status": "external_only",
+      "acquisition": "download_from_third_party_mirror",
+      "sha256": "3f39cd40e35e921d863d8455e62cfe01bf34c19f68cc76ff2e7d05417d6aaf06",
+      "bytes": 19399663,
+      "pages": 210,
+      "audited_at_utc": "2026-12-24T19:34:04+00:00",
+      "excluded_published_path": "docs/pdf/atiyah-hirzebruch-1961-differential-geometry-pspm-3.pdf",
+      "local_cache_path": "docs/local_source_cache/atiyah-hirzebruch-1961-differential-geometry-pspm-3.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "Original PDF page 5, the copyright page with the line (c) 1961 by the American Mathematical Society and the statement that all rights are reserved except those granted to the United States Government",
+      "rights_reason": "The PDF page 5 carries the line (c) 1961 by the American Mathematical Society, reserves all rights except those granted to the United States Government and forbids reproduction in any form without permission of the publishers; the PDF holds no redistribution grant and the Crossref record lists no license. The held file is a DjVu scan converted to PDF, and the digest names the converted file. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "3f39cd40e35e921d863d8455e62cfe01bf34c19f68cc76ff2e7d05417d6aaf06",
+        "verified_at_utc": "2026-12-24T19:34:04+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1090/pspum/003/0139181",
+        "evidence_sha256": "3f39cd40e35e921d863d8455e62cfe01bf34c19f68cc76ff2e7d05417d6aaf06",
+        "evidence_locator": "Original PDF page 5, the copyright page with the line (c) 1961 by the American Mathematical Society and the statement that all rights are reserved except those granted to the United States Government",
+        "reading_scope": "Copyright notice on the copyright page of the PDF; the note carries the content reading scope.",
+        "evidence_summary": "American Mathematical Society copyright page of 1961 with an all-rights-reserved statement; no redistribution grant in the PDF; the Crossref record names no license."
       }
     }
   ],
