@@ -324,6 +324,31 @@ Unsupported: self-contradictory 256D/512D/1024D/2048D synthetic point-cloud mean
 -2.54 and -1.19, norm as both 56.67 and 50.48), Wasserstein-2 distances, and fixed spectral cumulants carrying no
 reproducible defining map.
 
+## Potent operators in 58 conversations outside the ranking (created 2023 to 2026)
+
+A search of the whole export for idempotents, nilpotents, tripotents, Peirce decompositions, derivation algebras, Kac-Moody
+algebras, K-theory, M-theory and triality finds 214 conversations with at least three uses of one term beside mathematics, 58 of
+them outside the ranking above. In those 58 only the paragraphs that hold such a term beside a mathematical one were read, about
+145,000 characters in 43 conversations; the rest of their text was not. Most of these paragraphs state no checkable claim. Four do.
+
+- **Holds in a sharper form [T].** Several conversations of 2025 posit S_(m+1) = X S_m + N S_(m-1) with X "x-potent", N nilpotent and
+  [X, N] = c N. Over the complex numbers in finite dimension and for c != 0 the relation alone makes N nilpotent: X and N span a solvable
+  Lie algebra, Lie's theorem puts both in triangular form, and N = [X, N]/c is strictly triangular. The same form gives
+  det(z^2 - z X - N) = z^d det(z - X), so the growth rates of the recursion are the eigenvalues of X and zeros, and N does not
+  enter them.
+- **New consequence, proved in Lean.** If X^k = X with k >= 2 and c != 0, then N^3 = 0, and N^2 = 0 for even k. An eigenvector
+  of X with eigenvalue z goes under N to the eigenvalue z + c, every eigenvalue is 0 or a (k-1)-th root of unity, and the unit
+  circle with its center holds no four points in arithmetic progression; three such points are -w, 0, w. The matrix
+  diag(1, 0, -1) with its raising matrix has N^2 != 0. The proof is gororoba-math `lean/GororobaMath/Algebra/PotentGrading.lean`,
+  theorems `PotentGrading.pow_three_eq_zero`, `sq_eq_zero_of_even` and `exists_sq_ne_zero`.
+- **Fails [T].** The conversations report c near 0.3 and stability from |a| + |b| < 1 for scalars a, b in place of X and N. For N != 0 and
+  X^k = X the number c is a difference of two algebraic integers, so it is not 3/10; and a nonzero X has an eigenvalue of absolute
+  value 1, so the recursion does not contract.
+- **Fails [T].** "Under z -> z^2 + d with d a zero divisor every orbit reaches 0 in finitely many steps or diverges." A zero divisor
+  d of A_n is purely imaginary, so R + R d is a copy of the complex numbers and the map there is z^2 + i |d|. At |d| = 1/10 it has
+  an attracting fixed point w with w = w^2 + i/10, which is neither. Zero divisors span no "idempotent subspaces": the
+  idempotents of A_n over the reals are 0 and 1.
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
