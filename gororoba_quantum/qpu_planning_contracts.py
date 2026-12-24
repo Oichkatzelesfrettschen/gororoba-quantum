@@ -2326,10 +2326,11 @@ def _verify_measurement_sequence_diagnostic_family() -> None:
         _verify_registered_diagnostic_family(snapshot, calibration, qubits, base)
     # A registered main qubit that the layout names takes the main role and leaves the others extra.
     with patch.dict(diagnostic_experiments.MSQD_MAIN_QUBITS_BY_BACKEND, {backend.name: (qubits[0],)}):
+        split_trace: dict[str, Any] = {}
         split = qpu_planning.family_candidates(
-            live_run, [snapshot], _args("measurement-sequence-diagnostic", layout=qubits, **base), {}
+            live_run, [snapshot], _args("measurement-sequence-diagnostic", layout=qubits, **base), split_trace
         )
-    _require(len(split) == 1, f"the layout with one main qubit produced {len(split)} candidates")
+    _require(len(split) == 1, f"the layout with one main qubit produced {len(split)} candidates: {split_trace}")
     roles = split[0][1]
     _require(
         roles["main_qubits"] == qubits[:1] and roles["extra_qubits"] == qubits[1:],
