@@ -17,7 +17,7 @@ The printed page number is the PDF page index plus 311: PDF page 2 is printed p.
 
 ## Periodicity (Section 1, pp. 314 and 315)
 
-- [P] Theorem II (p. 314) gives three sequences of symmetric spaces, (1.2) for the unitary groups, (1.3) for the orthogonal and (1.4) for the symplectic groups, each a "nu-sequence" in the sense the paper defines on that page, with the value of `|nu|` indicated at each step; (1.2) reads `U(2n)/U(n) x U(n) -> U(2n)` with `|nu| = 2n + 2`.
+- [P] Theorem II (p. 314) gives three sequences of symmetric spaces, (1.2), (1.3) and (1.4), which end at `U(2n)`, `Sp(2n)` and `SO(8n)`, each a "nu-sequence" in the sense the paper defines on that page, with the value of `|nu|` indicated at each step; (1.2) reads `U(2n)/U(n) x U(n) -> U(2n)` with `|nu| = 2n + 2`.
 - [P] Stable values (p. 314): the text says `|nu|` tends to infinity with `n` at each step, and calls it "well known" that for each of the symmetric spaces involved `pi_k` becomes independent of `n` for `n` much larger than `k`; the stable values are written without the subscript `n`. The page gives no explicit stable range.
 - [P] Corollary (p. 314, formula (1.5)): the stable homotopy of the classical groups is periodic, `pi_k(U) = pi_(k+2)(U)`, `pi_k(O) = pi_(k+4)(Sp)` and `pi_k(Sp) = pi_(k+4)(O)` for `k = 0, 1, ...`.
 - [P] Values (p. 315): the groups `pi_k(U)` are `0`, `Z` for `k = 0, 1`, so `0, Z` is the period of `pi_*(U)`; the period of `pi_*(O)` is `Z_2, Z_2, 0, Z, 0, 0, 0, Z`.
@@ -27,7 +27,7 @@ The printed page number is the PDF page index plus 311: PDF page 2 is printed p.
 
 - [I] Ledger row A5-385 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) uses `pi_6(U(6)) = 0` "by Bott periodicity" to trivialize a rank-6 complex bundle. From the pages read: `pi_6(U) = pi_0(U) = 0` by formula (1.5) and the values on p. 315.
 - [I] The step from the stable group to `U(6)` is not on the pages read. It needs the stable range `pi_k(U(n)) = pi_k(U)` for `k < 2n`, here `6 < 12`, which follows from the fibrations `U(n) -> U(n+1) -> S^(2n+1)` and is a standard fact; the paper states stability without a range. The unstable value quoted on p. 315, `pi_(2n)(U(n)) = Z/n!Z`, sits at the first degree outside that range and is consistent with it.
-- [I] Other premises of the kernel-bundle rows are in separate sources: the equivariant Künneth theorem in [Hodgkin 1975](hodgkin-1975-equivariant-kunneth-theorem.md); stable-range cancellation, Mostow's fibering theorem, the cell structure of `G_2`, the Atiyah-Hirzebruch spectral sequence and the 1967 theorem on `K^*(G_2)` are not registered.
+- [I] Other premises of the kernel-bundle rows are in separate sources: the equivariant Künneth theorem in [Hodgkin 1975](hodgkin-1975-equivariant-kunneth-theorem.md) and stable-range cancellation in [Husemoller 1994](husemoller-1994-fibre-bundles.md); Mostow's fibering theorem, the cell structure of `G_2`, the Atiyah-Hirzebruch spectral sequence and the 1967 theorem on `K^*(G_2)` are not registered.
 
 ## Relevance
 

@@ -481,6 +481,7 @@ differs from it only in the `cd_core.py` digest.
 | [kato-1995-perturbation-theory-linear-operators.md](notes/papers/kato-1995-perturbation-theory-linear-operators.md) | Kato 1995 Perturbation Theory for Linear Operators: the eigenvalue problem, resolvent and eigenprojections in finite dimension (Chapter One, Section 5), analytic perturbation of eigenvalues with the Puiseux expansions and the holomorphic total projection (Chapter Two, Section 1) and the opening of the perturbation series (Section 2); no statement on a limit of the kernel (PDF pages 1-18 and printed pp. 34-43 and 62-78 read) |
 | [hodgkin-1975-equivariant-kunneth-theorem.md](notes/papers/hodgkin-1975-equivariant-kunneth-theorem.md) | Hodgkin 1975 The Equivariant Künneth Theorem in K-Theory: the spectral sequence Tor over R(G) of Theorems 1 and 2, its form for a homogeneous space G/H (Corollary 2) and the convergence statement Theorem 8.1 (printed pp. 4, 5, 59 and 60 read) |
 | [bott-1959-stable-homotopy-classical-groups.md](notes/papers/bott-1959-stable-homotopy-classical-groups.md) | Bott 1959 The Stable Homotopy of the Classical Groups: the periodicity corollary (1.5) and the values of the stable groups of U and O (printed pp. 314 and 315 read) |
+| [husemoller-1994-fibre-bundles.md](notes/papers/husemoller-1994-fibre-bundles.md) | Husemoller 1994 Fibre Bundles, third edition, Chapter 9 Section 1: trivial summands (1.1, 1.2) and the cancellation theorem 1.5 for bundles over an n-dimensional CW-complex (printed pp. 111 and 112 read) |
 
 ### Algebra and proofs
 
