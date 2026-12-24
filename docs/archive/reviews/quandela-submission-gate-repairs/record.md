@@ -33,3 +33,6 @@ Second pass, 2026-12-23, the owner's choice: grok-4.7 at high effort on the reso
 | 5: the power table starts from 0.77 while the least stored fraction is 0.754 | Boundary: the case document states the lower power near the floors; a new table changes the preregistered case |
 | 6: the comment of the wrapper names the wrong file of Perceval | Fixed in "runner_image_records" |
 | confirms the 15 readings, the independence of the two floors, the arguments of the wrapper and the workflow expression | None needed |
+
+The Advisor, last among the local readers, 2026-12-23: the boundary on `HOME` was unverified (checked: `ci/gate_env.py` keeps `HOME=/root` in the container, and two fresh containers with twelve importing processes each raise no warning); the pull-request body held old figures (fixed); the limit of 0.1 dark
+clicks is no key of `submission_policy` (Boundary: it guards the forecast, and a new key would rebuild the bound case); c87bd012e was pushed with a failing test of a rounded figure, which the next commit fixes. Hosted Codex round, d99af94ac: this record had no inbound link (fixed in the review index).
