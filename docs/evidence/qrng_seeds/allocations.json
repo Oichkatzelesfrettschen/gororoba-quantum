@@ -2012,6 +2012,20 @@
    "index": 519
   },
   {
+   "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
+   "name": "default_rng",
+   "value": 34378,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 520
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
+   "name": "default_rng",
+   "value": 19732,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 521
+  },
+  {
    "path": "docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py",
    "name": "SEED",
    "value": 38776,
@@ -4339,6 +4353,16 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T183835Z.json",
    "path": "scripts/cd_gram_moment_levels.py",
    "reason": "Draw 17 of 17 of the Gram-moment levels record: planned in its predictions and made with the others; the cursor stops in draw 16, so no value is read and the draw stays unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T050823Z.json",
+   "path": "scripts/cd_gram_fixed_space.py",
+   "reason": "Draw 1 of 2 of the Gram-sampler fixed-space record: values 0 to 649 supply the basis indices of its random supports, read in stamp order by the moment-levels cursor (one byte per index at n <= 8: 1,299 bytes give 1,170 indices and 129 skipped repeats, and the low byte of value 649 stays unread); the remaining values stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T050826Z.json",
+   "path": "scripts/cd_gram_fixed_space.py",
+   "reason": "Draw 2 of 2 of the Gram-sampler fixed-space record: made with the first as a margin; the cursor stops in draw 1, so no value is read and the draw stays unused."
   }
  ]
 }
