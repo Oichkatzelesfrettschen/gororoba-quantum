@@ -39,3 +39,26 @@ control pull request into main, which reads the shared group. Runs are listed 30
    change.
 2. Wherever both runs start, the control shows one of them cancelled, and the test pull request shows neither cancelled.
    One cancelled run on the test pull request refutes the change.
+
+## Result of the sweep
+
+Pull request 1422 has the split groups, control 1426 the shared group.
+
+| Gap | Split groups | Shared group |
+|---|---|---|
+| 5, 10 and 20 s, two each | draft and ready runs both alive after 30 s, 6 of 6 | draft run cancelled 5 of 6, still running beside a pending ready run 1 of 6 |
+| 0 s, two each | draft run only, 2 of 2 | ready run only, 2 of 2 |
+
+The second prediction holds at 5 s and more on the test pull request. The first is not met: at 0 s the control got a ready
+run and the test pull request did not, which this record names as evidence against the change. The two pull requests also
+differ in their base branch.
+
+## Third prediction, committed before the probe
+
+Two pull requests share one base and differ in the group line alone. Their `pr.yml` holds one 100 s job, and `run-name` prints
+the event action and the draft state of the payload. Ten trials each wait 0 s, and two each wait 5 s.
+
+1. If the group line causes the loss, the shared arm shows a `ready_for_review` run in most 0 s trials and the split arm in few.
+2. If event delivery causes it, both arms lose the `ready_for_review` run about equally often at 0 s. A full run then depends on
+   whether the payload of the push already reads `draft: false`.
+3. At 5 s the split arm completes both runs, and the shared arm cancels one.
