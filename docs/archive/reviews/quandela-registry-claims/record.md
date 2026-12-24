@@ -1,6 +1,6 @@
 # Review record: registry claims for the Quandela jobs of October to December 2026
 
-Tier T2 (structured data). First pass, 2026-12-23: agy on gemini-4-neon-low read ad4e016b9 and recomputed every figure; opencode-go/subq-savant-1.4-free read de8d71676, which held agy's fixes, with file reads only.
+Tier T3 (`ci/` paths, over 300 changed lines). First pass, 2026-12-23: agy on gemini-4-neon-low read ad4e016b9 and recomputed every figure; opencode-go/subq-savant-1.4-free read de8d71676, which held agy's fixes, with file reads only.
 
 | Reader | Finding | Disposition |
 |---|---|---|
@@ -26,3 +26,15 @@ Delta read, 2026-12-23: agy on gemini-4-neon-low read 80cbf51a1, which holds the
 | agy 4 | belenos-capabilities.md still opens with "have not merged" | Fixed |
 | agy 5 | confirms both run directories, the absence of secrets and the two scanner entries | None needed |
 | Advisor | a claim on the two jobs belongs to a later change than the one that retains them (AGENTS.md) | Fixed: this change registers both acquisitions and their reading, without a claim |
+
+Second seat of the delta, 2026-12-23: opencode/nemotron-3.5-lightning-free, after four free models refused, read the fixed head with file reads alone and confirms the figures of the README, the scanner entries and the control; it raises nothing.
+
+The Advisor, last among the local readers, 2026-12-24, on 1b24844ea:
+
+| Finding | Disposition |
+|---|---|
+| the tier is T3 | Fixed above; the owner chose the Advisor and the hosted round in place of a further reader |
+| records computed over all retained runs could change | Checked: no program of a gate enumerates every Quandela run; the gates that read a family by pattern (`core-676`, `core-belenos-seed-recurrence`, `core-belenos-noise-model`, `core-belenos-opening-states`) pass |
+| the ledger or inventory that a retained run refreshes | `docs/runbooks/quandela-credit-optimization.md` held both jobs already and now links the runs; Quandela has no usage ledger in this repository |
+| two audit tests fail on the build host | `test_numeric_stack_reports_the_selected_openblas_core` (the drift of numpy that python-stack.md states) and `qet_chain_reference.py --check`, both on files this change does not touch; 113 others pass |
+| the control tests the floor of the routes alone | Fixed: a missed rise and a moved energy fail too |

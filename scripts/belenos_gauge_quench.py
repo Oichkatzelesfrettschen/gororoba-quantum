@@ -161,6 +161,12 @@ def measure() -> dict[str, Any]:
         require(rule(read(settings, ideal))["rule_met"], f"{name}: an ideal device fails the rule")
         lost = [{pattern(20): 1}, *ideal[1:]]
         require(not rule(read(settings, lost))["rule_met"], f"{name}: a device that loses one route passes")
+        moved = {"loop2": 16, "energy_1_0": 20}
+        shifted = [
+            {pattern(moved[s["name"]]): 2000} if s["name"] in moved else row
+            for s, row in zip(settings, ideal, strict=True)
+        ]
+        require(not rule(read(settings, shifted))["rule_met"], f"{name}: a device that misses a limit passes")
         readings[name] = {"run": RUNS[name], **rule(read(settings, rows))}
     return {"schema": "belenos-gauge-quench-reading-v1", "readings": readings}
 
