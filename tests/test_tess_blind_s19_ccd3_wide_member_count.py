@@ -3,7 +3,11 @@ product is built."""
 
 from __future__ import annotations
 
+import importlib.util
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -34,6 +38,40 @@ class AllCoarsePlane(unittest.TestCase):
 
     def test_rejected_point_counts_zero(self):
         self.assertEqual(all_coarse(False), (0.0, 0.0, 10, 0))
+
+
+def cuda_ready() -> bool:
+    try:
+        import torch
+    except ImportError:
+        return False
+    return torch.cuda.is_available() and shutil.which("nvcc") is not None
+
+
+@unittest.skipUnless(cuda_ready(), "needs torch with CUDA and nvcc")
+class GeometryAdmission(unittest.TestCase):
+    def test_geometry_kernel_admits_as_cs_admit(self):
+        spec = importlib.util.spec_from_file_location(
+            "scorer_tests", ROOT / "tests/test_tess_blind_s19_ccd3_cross_score.py"
+        )
+        if spec is None or spec.loader is None:
+            self.fail("the scorer tests cannot be loaded")
+        scorer_tests = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(scorer_tests)
+        w = scorer_tests.World()
+        cs = mc.cs
+        u = cs.halton(300, 4) * np.linspace(0.02, 1.0, 300)[:, None]
+        P = w.frame.params_from_unit(0, u)
+        P[7] = np.nan
+        ref = w.sky19.track(w.frame, cs.reference_params(w.frame), "cuda")[0]
+        with tempfile.TemporaryDirectory() as lib:
+            source = ROOT / "docs/evidence/tess-tglc-star-model/wide-fused-unit/geometry.cu"
+            build = ["nvcc", "-O3", "-arch=native", "-shared", "-Xcompiler", "-fPIC", "-allow-unsupported-compiler"]
+            subprocess.run([*build, "-o", f"{lib}/libgeometry.so", str(source)], check=True)
+            got = mc.geometry_admit(Path(lib), "cuda")(w.frame, w.sky19, ref, P, "cuda", chunk=64)
+        want = cs.admit(w.frame, w.sky19, ref, P, "cuda")
+        np.testing.assert_array_equal(got, want)
+        self.assertTrue(want.any() and not want.all())
 
 
 class PlaneLimit(unittest.TestCase):
