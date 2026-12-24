@@ -1,5 +1,7 @@
 # Do the Belenos meshes share a phase offset?
 
+**No shared offset shows.** The held-out correlation is −0.226, below the critical value of 0.447 ([`result.json`](result.json)). Candidate C1 closes.
+
 [`shared_phase_offset.py`](shared_phase_offset.py) asks whether one fixed offset for each phase shifter, fitted on some meshes, predicts the errors of others. It uses the runs after the outage of November 2026. It is the offline gate of candidate C1 in [the job candidates](../../../design/belenos-a5-job-candidates.md): the candidate stands only if a shared offset shows here. No job was sent for it.
 
 ## The rule, written before the fit
@@ -21,3 +23,17 @@
 - **Limits.** A result below the critical value excludes a fully shared offset with good confidence and says little about half. Coupler errors that are the same in all meshes fire in 0.14 of the runs at 0.05 rad, so a positive result would not tell the two kinds apart.
 - **Seen before the rule.** The distances of these meshes from their ideals, and that the error of two meshes keeps its pattern from November to December. No fit of a shared offset on these runs.
 - **Prediction.** r stays at or below 0.447 (about 80 percent sure): on Ascella the offset increment read 0.213 (ledger row A5-202). A value above it would count against this.
+
+## The result
+
+The rule was committed and pushed (93af08d76) before the one fit of the counts, 2026-12-24.
+
+| Quantity | Value |
+|---|---|
+| Mean distance from ideal, 29 meshes | 0.081, inside the simulated range |
+| Held-out correlation r | −0.226; critical value 0.447 |
+| Shared parts that hold r in their central 95 percent | one tenth of the variance; a quarter and more do not |
+
+- In the model, r would fall this low in fewer than 2.5 percent of runs if a quarter or more of the error variance were one fixed offset for each shifter. For a quarter the margin is small (−0.19 to −0.21 is the edge).
+- So most of the phase error of a mesh belongs to that mesh. This agrees with the recurrence of an error with its mesh ([seed recurrence](../seed_recurrence.json)) and gives no map that would correct the next mesh.
+- The conclusion holds for the linear model above, one input mode and these seven weeks at most; it says nothing about Ascella (A5-202).

@@ -17,6 +17,9 @@ below. The critical value comes from synthetic counts without a shared offset.
 Usage: python3 docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py (--rule PATH | --fit PATH | --check)
   --rule simulates and writes the critical value and the power; it reads no count of a single output.
   --fit reads rule.json beside this file and the retained counts, and applies the rule.
+
+The simulation is vectorized over the draws and runs in series over the 29 meshes: all meshes draw from one generator,
+so another order would change the critical value that was fixed before the fit.
 """
 
 from __future__ import annotations

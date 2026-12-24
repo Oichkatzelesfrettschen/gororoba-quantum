@@ -43,4 +43,4 @@ New here: among the 900 stored one-photon settings no other does this, and the f
 ## Consequence
 
 A job of one circuit with compilation seeds keeps one input mode. Several inputs go into the parameterized form, one mesh for each setting, which carried them in October; it has not been tried since. Settling the cause needs a job
-that alternates 20 and 22 on the seeded circuit again. The one candidate that could need several inputs in one job, C1 of [the job candidates](../../../design/belenos-a5-job-candidates.md), waits on an offline refit, so no job is proposed here.
+that alternates 20 and 22 on the seeded circuit again. The one candidate that could need several inputs in one job, C1 of [the job candidates](../../../design/belenos-a5-job-candidates.md), closed on 2026-12-24 ([shared-offset test](../shared-phase-offset/README.md)), so no plan needs such a job and none is proposed.

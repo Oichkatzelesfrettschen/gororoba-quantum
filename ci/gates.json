@@ -4506,6 +4506,17 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py --check",
+      "name": "core-belenos-shared-phase-offset",
+      "seconds": 145.0,
+      "replays": [
+        "docs/evidence/quandela/shared-phase-offset/result.json",
+        "docs/evidence/quandela/shared-phase-offset/rule.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/quandela/noise-model/noise_model.py --check",
       "name": "core-belenos-noise-model",
       "seconds": 30.0,
