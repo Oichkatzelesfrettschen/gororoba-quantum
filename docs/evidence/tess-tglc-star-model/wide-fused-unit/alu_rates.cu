@@ -83,6 +83,8 @@ int main(int argc, char **argv) {
     int blocks = p.multiProcessorCount * (p.maxThreadsPerMultiProcessor / THREADS) * 4;
     float *out;
     cudaMalloc(&out, sizeof(float) * blocks * THREADS);
+    /* Raise the SM clock from idle before the first timed class: about one second of FP32 chains. */
+    for (double spun = 0.0; spun < 1.0;) spun += seconds(k_fp32, blocks, out, 0.9999f, 1e-6f, 1LL << 16);
     printf("{\"device\": \"%s\", \"sms\": %d, \"blocks\": %d}\n", p.name, p.multiProcessorCount, blocks);
     measure(Op{"fp32_fma", 2.0, "flop"}, k_fp32, blocks, out, 0.9999f, 1e-6f, target_s, runs);
     measure(Op{"fp64_fma", 2.0, "flop"}, k_fp64, blocks, out, 0.9999, 1e-9, target_s, runs);
