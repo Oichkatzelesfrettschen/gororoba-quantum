@@ -246,9 +246,11 @@ jobs:
   # The macOS arm64 leg runs as the two shards of the x64 tests job on the runner's three CPUs: unsharded, its pytest
   # step took 471 to 586 s of its 600 s limit (issue 1009), against 220 s for the same suite on ubuntu-26.04-arm.
   # The contract suites run in the core shard. The `arm (macos-26)` check below passes when both shards pass.
+  # Both jobs run only while the repository variable MACOS_RUNNERS_ENABLED reads true. Unset, both are
+  # skipped and no macOS runner is requested.
   arm-macos-shard:
     name: arm (macos-26, ${{ matrix.shard }})
-    if: ${{ !github.event.pull_request.draft }}
+    if: ${{ vars.MACOS_RUNNERS_ENABLED == 'true' && !github.event.pull_request.draft }}
     runs-on: macos-26
     timeout-minutes: 25
     strategy:
@@ -312,7 +314,7 @@ jobs:
   arm-macos:
     name: ${{ github.event.pull_request.draft && 'arm (macos-26), once ready' || 'arm (macos-26)' }}
     needs: arm-macos-shard
-    if: ${{ always() && !github.event.pull_request.draft }}
+    if: ${{ always() && vars.MACOS_RUNNERS_ENABLED == 'true' && !github.event.pull_request.draft }}
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
