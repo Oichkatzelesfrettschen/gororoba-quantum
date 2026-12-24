@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pytest
@@ -70,14 +71,20 @@ def test_collection_status_refuses_another_schema_job_or_an_empty_status() -> No
         collection(samples=None),
         collection(data={"job_id": "65755d93-5dd6-4e42-afe9-0c0f184e500c"}),
         collection(data={"status": "completed"}),
+        collection(data=[1, 2]),
     ):
         with pytest.raises(RuntimeError):
             mas.collection_status(bad, mas.M2_QPU_JOB)
+    with pytest.raises(RuntimeError):
+        mas.collection_status(cast("dict[str, object]", [collection()]), mas.M2_QPU_JOB)
 
 
 def test_an_analysis_report_takes_precedence_over_the_collection() -> None:
     check(mas.qpu_status({"status": "ADMITTED"}, ("CANCELED", 0)) == ("ADMITTED", 0))
     check(mas.qpu_status(None, ("CANCELED", 0)) == ("CANCELED", 0))
+    for bad in ({}, {"status": ""}, {"status": 3}):
+        with pytest.raises(RuntimeError):
+            mas.qpu_status(bad, ("CANCELED", 0))
 
 
 def test_conclusions_follow_the_computed_values() -> None:

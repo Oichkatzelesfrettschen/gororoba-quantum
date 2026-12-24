@@ -272,6 +272,8 @@ def collection_status(collection: dict[str, Any] | None, job_id: str) -> tuple[s
     without a collection record reads PENDING_COLLECTION."""
     if collection is None:
         return "PENDING_COLLECTION", None
+    if not isinstance(collection, dict):
+        raise RuntimeError(f"collection record of type {type(collection).__name__}")
     require(collection.get("schema") == "qd-collection-v1", f"collection schema {collection.get('schema')}")
     require(collection.get("job_id") == job_id, f"collection of job {collection.get('job_id')}, expected {job_id}")
     envelope = collection.get("status")
@@ -284,7 +286,9 @@ def collection_status(collection: dict[str, Any] | None, job_id: str) -> tuple[s
     if type(samples) is not int or samples < 0:
         raise RuntimeError(f"collection samples {samples!r}")
     data = collection.get("data")
-    if isinstance(data, dict):
+    if data is not None:
+        if not isinstance(data, dict):
+            raise RuntimeError(f"collection data of type {type(data).__name__}")
         require(data.get("job_id", job_id) == job_id, f"collection data of job {data.get('job_id')}")
         require(data.get("status", status) == status, f"collection data status {data.get('status')!r}")
     return status.strip().upper(), samples
@@ -299,7 +303,12 @@ def seed_origin(seed_spelling: str) -> str:
 
 def qpu_status(report: dict[str, Any] | None, collected: tuple[str, int | None]) -> tuple[str, int | None]:
     """The analysis verdict when an analysis report exists, else the provider status of the collection."""
-    return (report["status"], collected[1]) if report is not None else collected
+    if report is None:
+        return collected
+    status = report.get("status") if isinstance(report, dict) else None
+    if not isinstance(status, str) or not status.strip():
+        raise RuntimeError(f"analysis report status {status!r}")
+    return status, collected[1]
 
 
 def evidence_classes(
