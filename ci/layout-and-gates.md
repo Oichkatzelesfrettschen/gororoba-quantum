@@ -12,7 +12,9 @@ parts `working/azure-results/**/*.tgz.part*`. A bulk file outside these patterns
 fetched until a pattern names it; the relation files, receipts and `.sha256` digests stay, since the A5 tests and
 findings ledger read those. `lint` and `types` fetch docs/ and results/ as their Python files
 only. Checkout took about 200 s of every job before (pull request 1008). A check that starts reading an excluded file
-adds it back to its job's pattern list.
+adds it back to its job's pattern list. The `raw/` folders, circuits and `record.json` files of results/live (5.7 GB)
+stay out as well, except those that ci/test_live_records.txt names; a test that starts to read another run fails by its
+missing file, and its author adds that file to the list.
 
 The modules run from gororoba_quantum/, a flat module as a script and the
 factoring/ package with `-m`, and form no installable
