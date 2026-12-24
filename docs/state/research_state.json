@@ -14700,7 +14700,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). Given Biss-Christensen-Dugger-Isaksen Theorem 1.5, V(Q, f_6) contains the component {Q = z_16 = 0} and at least one other, through e_16 + i e_1 (nullity 28). Every Stiefel element of A_6 supported on at most four coordinates is a zero divisor by an exact slice computation in the ungated --explore record, not by a gate. Open: f_n modulo Q, absolute irreducibility, the number and real structure of components, and least supports at A_7 and A_8.",
+      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). Given Biss-Christensen-Dugger-Isaksen Theorem 1.5, V(Q, f_6) contains the component {Q = z_16 = 0} and at least one other, through e_16 + i e_1 (nullity 28). The dimension holds for every n >= 6 and four coordinates never suffice: claims stiefel-question-answered-all-n and stiefel-four-coordinate-support-all-n. Open: f_n modulo Q, absolute irreducibility, and the number and real structure of components.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/result.json",
@@ -20620,6 +20620,75 @@
       ],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "stiefel-question-answered-all-n",
+      "statement": "Moreno's question, whether every Stiefel element of A_n is a zero divisor, has the answer yes for n = 4 and 5 and no for every n >= 6: with h = 2^(n-1) and s = h/2 the Stiefel element e_12 + e_15 + e_s + e_(s+7) + 2 e_(h+2) of A_n is invertible. For every n >= 6 the cofactor identity P_j = f_n z_j holds, det L_y = N^4 |f_n|^4 on doubly pure y, Q does not divide f_n, and the zero divisors among the Stiefel elements form a cone of pure real dimension 2^n - 6, codimension 2 in the Stiefel cone.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "The proof for every n is written: the sign of e_p e_(q + g) sees the middle digits g through three types, so left multiplication by the element is a sum of copies of three integer matrices of order 64, whose determinants 2^60, 2^40 57^4 and 2^40 57^4 are exact. The script also checks the types on every g for n = 6 to 11 and the exact rank for n = 6 to 9. The case n = 4 is Moreno's, the case n = 5 is claim a5-stiefel-universal. The irreducibility of f_n is known for n = 6, 7, 8 alone. Searches of November and December 2026 found no earlier answer; MathSciNet and Google Scholar were not read. Not formalized.",
+      "evidence": [
+        {
+          "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
+          "sha256": "f673dcb26cefb6afb504a27f0112f5e35705ecc86cb78468da7e5b4e9805876e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/stiefel-pfaffian-higher/README.md",
+        "scripts/stiefel_support_bound.py"
+      ],
+      "gates": {
+        "core-stiefel-support-bound-replay": "replay",
+        "core-stiefel-support-bound-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "Moreno, math/0511691, Proposition 12.1, for A_4"
+      ],
+      "depends_on": [
+        "stiefel-pfaffian-transport-all-n",
+        "a5-stiefel-universal"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
+    },
+    {
+      "id": "stiefel-four-coordinate-support-all-n",
+      "statement": "Let n >= 5, h = 2^(n-1) and s = h/2. A nonzero Stiefel element of A_n whose coordinate support, together with s, lies in one index group of order 16 is a zero divisor. With the cited results of Biss, Christensen, Dugger and Isaksen, every nonzero Stiefel element of A_n (n >= 4) on at most four coordinates is a zero divisor, and for every n >= 6 the least support of an invertible Stiefel element is five.",
+      "domain": "algebra",
+      "evidence_class": "mathematical claim",
+      "status": "established",
+      "boundary": "The proof is written; its finite part is exact: two orientation classes of the Fano plane, and Q | f over Z[z] for one representative of each, computed in A_6 and extended by the class argument. The corollary for supports without s rests on the cited theorem and proposition, read through the repository's note. The identity has one implementation. A search of 2026-12-23 over 210 titles found no earlier statement. Not formalized.",
+      "evidence": [
+        {
+          "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
+          "sha256": "f673dcb26cefb6afb504a27f0112f5e35705ecc86cb78468da7e5b4e9805876e"
+        }
+      ],
+      "documents": [
+        "docs/evidence/stiefel-pfaffian-higher/README.md",
+        "scripts/stiefel_support_bound.py"
+      ],
+      "gates": {
+        "core-stiefel-support-bound-replay": "replay",
+        "core-stiefel-support-bound-self-test": "admission"
+      },
+      "acquisitions": [],
+      "assumptions": [
+        "cd_core.cd_sign doubling convention (a, b)(c, d) = (ac - conj(d) b, da + b conj(c))",
+        "Biss, Christensen, Dugger and Isaksen, math/0702075, Theorem 1.5 and Proposition 5.11, for supports that omit s",
+        "Moreno, math/0511691, Proposition 12.1, for A_4"
+      ],
+      "depends_on": [
+        "stiefel-pfaffian-transport-all-n",
+        "stiefel-question-answered-all-n"
+      ],
+      "supersedes": [],
+      "superseded_by": null,
+      "proof_origin": "repository-written"
     }
   ]
 }
