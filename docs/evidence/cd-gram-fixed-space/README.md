@@ -119,5 +119,5 @@ reaches the bound. **Evidence class:** the condition is proved; the counts are c
 "$PYTHON" -B -W error scripts/cd_gram_fixed_space.py --self-test
 ```
 
-`--out` took 1,825 to 2,969 s over two runs with six workers and one BLAS thread per worker (137 MB peak per process); the eight supports at
+`--out` took 1,489 to 2,969 s over three runs with six workers, and `--check` reproduced the bytes in 1,864 s, and one BLAS thread per worker (137 MB peak per process); the eight supports at
 n = 8 cost about 140 s each and the self-test takes about 15 s.
