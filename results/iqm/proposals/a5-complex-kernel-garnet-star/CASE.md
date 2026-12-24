@@ -1,8 +1,8 @@
 # IQM Garnet: the A_5 complex kernel circuits on a second star, with gate-error probes
 
-Status: written case awaiting the owner's approval. Nothing is submitted, the `garnet:mock` twin included. The bytes are built
-on Garnet calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5` (read 2026-12-24T03:28Z). Garnet replaces its set about
-daily, and a new set means a rebuild, a new digest and a fresh approval.
+Status: run. The owner approved `cases.json` sha256 `1572e08c940520e6366e300e8703d39e84b187e1f2e607bce3aede34cbbd2fa1` for `garnet:mock` and, once the mock
+accepted it on an unchanged calibration, for `garnet` (question tool, 2026-12-24: "Approve mock, then Garnet (Recommended)"). Both ran on 2026-12-24
+on calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5`; the section "Result" holds the reading, and the sections before it stand as they were approved.
 
 - Case directory: [a5-complex-kernel-garnet-star](../../cases/a5-complex-kernel-garnet-star/cases.json), built by
   `scripts/iqm_complex_kernel_star.py`.
@@ -114,3 +114,38 @@ and any change of the A5-669 boundary follow in a later change.
 - Three of the new star's qubits (QB11, QB16 and QB17) read a non-linear PRX train on set a18a947f of 2026-10-25.
 - The PRX trains run on the four qubits at once, so they include the crosstalk of simultaneous pulses. Leakage stays unmeasured.
 - No same-day control runs on the first star; its two readings are 26 and 24 days old.
+
+## Result
+
+- `garnet:mock` job `01a2a66e-0af2-7262-9429-328f7f226cd7`: accepted, compile estimate 8.12 s, 0 credits.
+- `garnet` job `01a2a66e-414a-77e4-81a4-fc93c65e6b57`: 5.17 s of runtime, 6 billed seconds, 3.0 credits, 72 percent of the shots kept. The balance reads 27.00.
+- [analysis.json](../../runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/analysis.json) by `iqm_complex_kernel_star.py analyze`.
+
+**Verdict of the preregistered rule: does not recur.** Every control holds, and the three strata read within the tolerance of 2.0.
+
+| Reading | s124 (exact 4) | s412 (exact 12) | s016 (exact 16) | s808 null (exact 8) |
+|---|---:|---:|---:|---:|
+| before the null subtraction | 4.43 +- 0.23 | 13.25 +- 0.21 | 16.12 +- 0.13 | 8.41 +- 0.11 |
+| after it | 4.02 +- 0.26 | 12.84 +- 0.24 | 15.71 +- 0.18 | |
+
+What limits it:
+
+- The standard errors exceed the planned 0.13 and 0.16, and the 0.17 and 0.21 of the kept-shot floor. The s124 visibility reads 0.41 against 0.63 in the calibration
+  model, so the circuit loses more signal on this star than the model holds.
+- After the subtraction the reading lies 2.6 standard errors below the mean of the first star's two runs (4.74 +- 0.10); before it, 1.0 below (4.67 +- 0.09).
+  The rule compares with 4 and not with the first star, and this comparison, made after the run, does not separate the two stars.
+- Before the subtraction s124 lies 1.88 standard errors above 4, near the limit of 2.
+- s412 reads 3.6 standard errors above 12 after the subtraction. The displacement of a stratum by less than one unit is thus no property of s124 or of the first star alone.
+
+The run therefore supports "no displacement of s124 resolved on this star" and leaves the seat of the first star's displacement open. The consequence that the table above gives
+for "does not recur" (the first star as the seat) is stronger than these errors carry.
+
+Gate errors read by the probes (at the calibrated CZ loss; up to 25 percent larger at three times that loss):
+
+| Coupler | Z per CZ, leaf (rad) | Z per CZ, center (rad) | Conditional phase (rad) |
+|---|---:|---:|---:|
+| QB16-QB11 | +0.0097 +- 0.0010 | +0.0019 +- 0.0011 | +0.0035 +- 0.0015 |
+| QB16-QB17 | +0.0430 +- 0.0010 | +0.0132 +- 0.0011 | -0.0076 +- 0.0014 |
+| QB16-QB20 | +0.0082 +- 0.0010 | -0.0154 +- 0.0011 | -0.0007 +- 0.0014 |
+
+SX over-rotation: QB11 -0.04, QB17 +0.12, QB16 -0.19 and QB20 +0.09 percent, each +- 0.05. The conditional phase is the difference of the leaf's two trains.

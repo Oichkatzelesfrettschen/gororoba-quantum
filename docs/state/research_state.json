@@ -4104,6 +4104,20 @@
       "question": "On Garnet, does the null-subtracted coset-block reading of the complex kernel map read the complex nullities 16, 12 and 4 within the preregistered tolerance?"
     },
     {
+      "id": "iqm-garnet-mock-a5-complex-kernel-star",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-24T050235Z-garnet_mock-a5-complex-kernel-garnet-star-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "Does the garnet:mock station accept the second-star A_5 case with its gate-error probes and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-a5-complex-kernel-star",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel",
+      "family": "A_5 complex kernel map, coset blocks on Garnet",
+      "question": "On a Garnet star that shares no qubit with the first one, do the same circuits read the complex nullity 4 of e_1 + i e_18 above its exact value again?"
+    },
+    {
       "id": "iqm-garnet-mock-grover4-depth",
       "provider": "iqm",
       "run": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover",

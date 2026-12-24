@@ -15,6 +15,7 @@ from gram_decoder import require
 
 ROOT = Path(__file__).resolve().parent.parent
 CALIBRATION = star.CASE_DIR / "calibration"
+RUN = ROOT / "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel"
 PREDICTION = json.loads((star.CASE_DIR / "prediction.json").read_text(encoding="utf-8"))
 PATCH = tuple(PREDICTION["patch"])
 KEPT = 18_000
@@ -177,3 +178,8 @@ def test_split_counts_keeps_the_probe_signs_apart_and_refuses_a_wrong_width() ->
     measurements[0] = {"m": [[0, 1]]}
     with pytest.raises(star.iqm_records.RecordError, match="not 4 bits"):
         star.split_counts(names, measurements, PREDICTION)
+
+
+def test_the_retained_run_replays_to_its_analysis() -> None:
+    text = json.dumps(star.analyze_run(RUN), indent=1, sort_keys=True) + "\n"
+    require(text == (RUN / "analysis.json").read_text(encoding="utf-8"), "the analysis of the retained run")
