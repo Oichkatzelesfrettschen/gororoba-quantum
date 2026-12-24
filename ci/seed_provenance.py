@@ -890,14 +890,9 @@ def shrink_problems(
 
 
 @functools.cache
-def base_renames() -> dict[str, str]:
-    """Head path to pre-rename path for every file BASE_REF holds under another name. The diff carries no
-    pathspec, since a pathspec hides the deleted source from the rename detector and every pair is lost."""
+def _renames_at(root: Path, ref: str) -> dict[str, str]:
     named = subprocess.run(
-        ["git", "diff", "--name-status", "-M", "--diff-filter=R", BASE_REF, "HEAD"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
+        ["git", "diff", "--name-status", "-M", "--diff-filter=R", ref, "HEAD"], cwd=root, capture_output=True, text=True
     )
     if named.returncode != 0:
         return {}
@@ -909,12 +904,30 @@ def base_renames() -> dict[str, str]:
     return pairs
 
 
+def base_renames() -> dict[str, str]:
+    """Head path to pre-rename path for every file BASE_REF holds under another name, cached per repository and
+    reference. The diff carries no pathspec, since a pathspec hides the deleted source from the rename detector and
+    every pair is lost."""
+    return _renames_at(ROOT, BASE_REF)
+
+
+def moved_baseline(base: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The base baseline with each row of a moved file under its head path, so a move compares row for row and a
+    constant row stays a constant row; a row of a file that did not move is unchanged."""
+    heads = {old: new for new, old in base_renames().items()}
+    return [{**row, "path": heads.get(row["path"], row["path"])} for row in base]
+
+
 def base_file_literals(path: str) -> Counter[Key]:
-    """The seed literal counts of one file as BASE_REF holds it, read at its pre-rename path when the change moves
-    it and keyed by the head path, so a moved file's literals compare against the rows that name it now; empty
-    when BASE_REF lacks the file."""
-    source = base_renames().get(path, path)
-    shown = subprocess.run(["git", "show", f"{BASE_REF}:{source}"], cwd=ROOT, capture_output=True, text=True)
+    """The seed literal counts of one head file as BASE_REF holds it, read at its pre-rename path when the change
+    moves it and keyed by the head path; empty when BASE_REF lacks it, and for a path the change moves away, whose
+    literals belong to its head path."""
+    renames = base_renames()
+    if path in renames.values() and path not in renames:
+        return Counter()
+    shown = subprocess.run(
+        ["git", "show", f"{BASE_REF}:{renames.get(path, path)}"], cwd=ROOT, capture_output=True, text=True
+    )
     if shown.returncode != 0:
         return Counter()
     return Counter(text_literals(path, shown.stdout)[0])
@@ -922,18 +935,15 @@ def base_file_literals(path: str) -> Counter[Key]:
 
 def base_allocated(paths: Sequence[str]) -> Counter[Key]:
     """Allocation counts per literal key of the head paths in BASE_REF's allocations.json; empty when BASE_REF lacks
-    the file. A moved file's allocations stand under its pre-rename path there and are keyed here as
-    base_file_literals keys its literals, so a move frees no draw index the file still uses."""
+    the file. Each base allocation is keyed by the head path of its file, as base_file_literals keys its literals,
+    so a move frees no draw index the file still uses."""
     relative = ALLOCATIONS.relative_to(ROOT).as_posix()
     shown = subprocess.run(["git", "show", f"{BASE_REF}:{relative}"], cwd=ROOT, capture_output=True, text=True)
     if shown.returncode != 0:
         return Counter()
-    heads = {base_renames().get(path, path): path for path in paths}
-    return Counter(
-        (heads[row["path"]], row["name"], row["value"])
-        for row in parse_rows(shown.stdout, relative, "allocations")
-        if row["path"] in heads
-    )
+    wanted = set(paths)
+    rows = moved_baseline(parse_rows(shown.stdout, relative, "allocations"))
+    return Counter((row["path"], row["name"], row["value"]) for row in rows if row["path"] in wanted)
 
 
 def unaccounted(literals: dict[str, Counter[Key]], allocated: Counter[Key]) -> dict[str, Counter[Key]]:
@@ -958,6 +968,7 @@ def base_baseline() -> list[dict[str, Any]] | None:
 
 def check_shrink() -> int:
     base = base_baseline()
+    base = None if base is None else moved_baseline(base)
     head = load(BASELINE, "seeds")
     paths = [] if base is None else sorted({key[0] for key, _, _ in raised_rows(base, head)})
     literals = dict(zip(paths, parallel.ordered_map(base_file_literals, paths), strict=True))
