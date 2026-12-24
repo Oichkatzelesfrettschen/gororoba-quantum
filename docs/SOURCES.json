@@ -1071,6 +1071,12 @@
       "doi": "10.1017/CBO9780511662584.020",
       "venue": "Reprint in J. F. Adams, Algebraic Topology: A Student's Guide (Cambridge University Press), 196-222; first published in Proceedings of Symposia in Pure Mathematics 3, 7-38 (1961)",
       "receipt_url": "https://api.crossref.org/works/10.1017/CBO9780511662584.020"
+    },
+    "docs/notes/papers/hodgkin-1967-k-theory-lie-groups.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1016/0040-9383(67)90010-9",
+      "venue": "Topology 6(1), 1-36 (1967)",
+      "receipt_url": "https://api.crossref.org/works/10.1016/0040-9383(67)90010-9"
     }
   },
   "web_sources": [
@@ -4635,6 +4641,15 @@
       "bytes": 1926,
       "retrieved_at_utc": "2026-12-24T17:44:01+00:00",
       "reading_scope": "Crossref DOI metadata of the first publication: title, both authors, Proceedings of Symposia in Pure Mathematics, publisher American Mathematical Society, pages 7-38 and the year 1961; the record carries no license",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/hodgkin-1967-k-theory-lie-groups.md",
+      "url": "https://api.crossref.org/works/10.1016/0040-9383(67)90010-9",
+      "sha256": "97a057ac2537d14b21c389a7f64655040858f00990511a63718cd15d02e1b3c8",
+      "bytes": 10621,
+      "retrieved_at_utc": "2026-12-24T17:43:58+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 6, issue 1, pages 1-36 and the issue date March 1967; the license list holds the Elsevier text-mining and open-archive user licenses",
       "retention": "retrieval_receipt; response bytes are unretained"
     }
   ],
@@ -17514,6 +17529,34 @@
         "evidence_locator": "No copyright line, license or rights statement on PDF pages 1, 11, 12, 25 and 26 (opened as images) or in a text search of the OCR layer of all 26 pages",
         "reading_scope": "Rights notices on PDF pages 1, 11, 12, 25 and 26 as images and in the OCR layer of all 26 pages; the note carries the content reading scope.",
         "evidence_summary": "No copyright line, license or rights statement found by that search; the Crossref record names no license."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1016/0040-9383(67)90010-9",
+      "note": "docs/notes/papers/hodgkin-1967-k-theory-lie-groups.md",
+      "status": "external_only",
+      "acquisition": "owner_supplied_download",
+      "sha256": "c7738e90b132efc598202b9d5ce1c20856c8b59b8964b225bd1604101f42ea7d",
+      "bytes": 2474627,
+      "pages": 36,
+      "audited_at_utc": "2026-12-24T18:24:53+00:00",
+      "excluded_published_path": "docs/pdf/hodgkin-1967-k-theory-lie-groups.pdf",
+      "local_cache_path": "docs/local_source_cache/hodgkin-1967-k-theory-lie-groups.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "PDF page 1, the line \"Topology Vol. 6, pp. 1-36. Pergamon Press, 1967. Printed in Great Britain\"; no copyright line, license or rights statement on that page (opened as an image) or in a text search of the OCR layer of all 36 pages",
+      "rights_reason": "The PDF names Pergamon Press as publisher and shows no license or rights statement in that search, so no redistribution grant is established; the Crossref record lists the Elsevier text-mining and open-archive user licenses, which are no Creative Commons or public-domain grant. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "c7738e90b132efc598202b9d5ce1c20856c8b59b8964b225bd1604101f42ea7d",
+        "verified_at_utc": "2026-12-24T18:24:53+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1016/0040-9383(67)90010-9",
+        "evidence_sha256": "c7738e90b132efc598202b9d5ce1c20856c8b59b8964b225bd1604101f42ea7d",
+        "evidence_locator": "PDF page 1, the line \"Topology Vol. 6, pp. 1-36. Pergamon Press, 1967. Printed in Great Britain\"; no copyright line, license or rights statement on that page (opened as an image) or in a text search of the OCR layer of all 36 pages",
+        "reading_scope": "Rights notices on PDF page 1 as an image and in the OCR layer of all 36 pages; the note carries the content reading scope.",
+        "evidence_summary": "Pergamon Press imprint line of 1967; no license or rights statement found by that search; the Crossref record names only the Elsevier user licenses."
       }
     }
   ],

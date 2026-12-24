@@ -441,6 +441,7 @@ exclusion from hosting does not assert that every possible reuse is forbidden.
 | [Hatcher 2002 -- Algebraic Topology (mapping torus and product formula)](notes/papers/hatcher-2002-algebraic-topology.md) | [PDF](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) | `hatcher-2002-algebraic-topology.pdf` | [Noncommercial copies permitted, other rights reserved](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) |
 | [Hatcher 2017 -- Vector Bundles and K-Theory, Version 2.2](notes/papers/hatcher-2017-vector-bundles-k-theory.md) | [PDF](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf) | `hatcher-2017-vector-bundles-k-theory.pdf` | [Noncommercial copies permitted, other rights reserved](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf) |
 | [Atiyah and Hirzebruch 1961 -- Vector Bundles and Homogeneous Spaces (reprint in Adams, Algebraic Topology: A Student's Guide)](notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md) | [PDF](https://doi.org/10.1017/CBO9780511662584.020) | `atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.1017/CBO9780511662584.020) |
+| [Hodgkin 1967 -- On the K-Theory of Lie Groups (Topology 6)](notes/papers/hodgkin-1967-k-theory-lie-groups.md) | [PDF](https://doi.org/10.1016/0040-9383(67)90010-9) | `hodgkin-1967-k-theory-lie-groups.pdf` | [No redistribution grant found in the PDF](https://doi.org/10.1016/0040-9383(67)90010-9) |
 
 ## Licensed software source snapshots
 The [Nebe--Sloane lattice catalogue note](notes/papers/nebe-lattices-d14-a13.md)
