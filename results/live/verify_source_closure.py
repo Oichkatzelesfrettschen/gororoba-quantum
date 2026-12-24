@@ -55,8 +55,8 @@ def _manifest(source: bytes) -> tuple[str, ...]:
         raise ValueError("experiment source manifest must be a nonempty tuple of filenames")
     if len(set(manifest)) != len(manifest):
         raise ValueError("experiment source manifest contains duplicate filenames")
-    if any(Path(name).name != name or not re.fullmatch(r"[A-Za-z0-9_]+\.py", name) for name in manifest):
-        raise ValueError("experiment source manifest must name sibling Python source files")
+    if any(not re.fullmatch(r"(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+\.py", name) for name in manifest):
+        raise ValueError("experiment source manifest must name Python source files at or below the runner's directory")
     if RUNNER_PATH.name not in manifest:
         raise ValueError("experiment source manifest must include its declaring runner")
     return tuple(manifest)
@@ -155,10 +155,13 @@ def audit(
         )
 
     directory_status = _git(repo, "status", "--porcelain", "--", RUNNER_PATH.parent.as_posix()).decode().splitlines()
+    source_root = repo / RUNNER_PATH.parent
+    # The directories the manifest draws from: the runner's own and each package it names a module of.
     unmanifested = sorted(
         path.relative_to(repo).as_posix()
-        for path in (repo / RUNNER_PATH.parent).glob("*.py")
-        if path.name not in manifest
+        for directory in {(source_root / name).parent for name in manifest}
+        for path in directory.glob("*.py")
+        if path.relative_to(source_root).as_posix() not in manifest
     )
     # A second byte check detects source drift while the Git/version reads run.
     for row in source_rows:
@@ -249,8 +252,11 @@ def _verify() -> None:
         repo = Path(directory)
         source = repo / RUNNER_PATH.parent
         source.mkdir()
-        runner = b'EXPERIMENT_SOURCE_MANIFEST = ("live_run.py", "model.py")\n'
+        runner = b'EXPERIMENT_SOURCE_MANIFEST = ("live_run.py", "model.py", "pack/part.py")\n'
         model = b"VALUE = 1\n"
+        part = b"PART = 1\n"
+        (source / "pack").mkdir()
+        (source / "pack" / "part.py").write_bytes(part)
         (source / "live_run.py").write_bytes(runner)
         (source / "model.py").write_bytes(model)
         (repo / "requirements.txt").write_text("numpy==2.5.4\n")
@@ -267,7 +273,7 @@ def _verify() -> None:
             "fixture",
         )
         head = _git(repo, "rev-parse", "HEAD").decode().strip()
-        digest = hashlib.sha256(b"live_run.py" + runner + b"model.py" + model).hexdigest()
+        digest = hashlib.sha256(b"live_run.py" + runner + b"model.py" + model + b"pack/part.py" + part).hexdigest()
         record_path = repo / "results" / "record.json"
         record_path.parent.mkdir()
         record = {
@@ -278,15 +284,26 @@ def _verify() -> None:
         record_path.write_text(json.dumps(record))
         (source / "notes.md").write_text("uncommitted explanation\n")
         (source / "unqualified.py").write_text("VALUE = 2\n")
+        (source / "pack" / "part_extra.py").write_text("VALUE = 2\n")
 
         def version(_package: str) -> str:
             return "2.5.4"
 
         report = audit(repo, record_path, installed_version=version)
-        assert report["source_file_count"] == 2
+        assert report["source_file_count"] == 3
         assert report["recorded_sources_modified"] is True
         assert report["observed_directory_status"]
-        assert report["unmanifested_python_files"] == ["gororoba_quantum/unqualified.py"]
+        assert report["unmanifested_python_files"] == [
+            "gororoba_quantum/pack/part_extra.py",
+            "gororoba_quantum/unqualified.py",
+        ]
+        for escaping in ("../model.py", "/model.py", "pack/../model.py", "pack//part.py", "./model.py"):
+            try:
+                _manifest(f'EXPERIMENT_SOURCE_MANIFEST = ("live_run.py", "{escaping}")\n'.encode())
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"manifest admits a path outside its module names: {escaping}")
         before = record_path.read_bytes()
         output = record_path.parent / "source-closure.json"
         write_report(output, report, record_path)
@@ -353,6 +370,7 @@ def _verify() -> None:
 
         for path, mutation in (
             (source / "model.py", b"VALUE = 3\n"),
+            (source / "pack" / "part.py", b"PART = 3\n"),
             (source / "live_run.py", b'EXPERIMENT_SOURCE_MANIFEST = ("live_run.py",)\n'),
             (repo / "requirements.txt", b"numpy==0.0.0\n"),
             (record_path, json.dumps(record | {"experiment_digest": "0" * 64}).encode()),
