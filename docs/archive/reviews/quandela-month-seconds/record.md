@@ -14,7 +14,7 @@ Tier T3 (`ci/gates.json`, a submission module). Pull request 1410, readers on 20
 | a job can end between the balance page and `month --left` | Refused while a job is open; the runbook asks for a fresh page |
 | the month of a stored balance is a slice of its text | Fixed: read in UTC |
 | 0.827 compared with an ideal, not counts; openings missing from 0.302; the replay named no input | Fixed: 0.811 against the counts, 0.299 over all 45, and the naming stated as open |
-| the service returned the requested circuit for the three settings of `transform-repeat-block-0` | Confirmed (distance 0.000) and taken into the record |
+| the service returned the requested circuit for the three settings of `transform-repeat-block-0` | Confirmed (distance 0.000); see the Advisor below |
 | no test covers the exclusion of simulators; two descriptions omit the month | Fixed |
 
 Tried without success: the 309 s by the sum of the three December jobs; the October, November and repeated settings recomputed from the raw data; every figure of the two claims.
@@ -29,3 +29,14 @@ Tried without success: the 309 s by the sum of the three December jobs; the Octo
 | no test drives a boolean, a queued job or a negative balance | Fixed |
 
 Tried without success: every other month boundary, the callers of `plan` and `submit`, the figures of the record and of the two claims, a fourth repeated setting.
+
+## The Advisor, 6a4afedea
+
+| Point | Disposition |
+|---|---|
+| the branch trails main, and the tests of the submit path did not run after the last move of the check | Main merged; the runs of the pull request body follow it |
+| no test shows that a receipt with `month_at_plan` and `usage_after_utc` reads back | Checked: a copy of the last run with both keys passes `read_run` and `run_facts` |
+| a claim may read the settings whose counts follow the one before | It does: `belenos-operator-repeat-counts-and-compilation-boundary` found them in October and leaves the cause open. The record cites it and withdraws "the chip kept the mesh" |
+| the stored Ascella submissions under `cases/` were left out of the floors test | Fixed: 21 readings, least forecast 0.7374 and 0.9691, largest dark count 12,005 |
+| "no plan needs several inputs" overlooks candidate C1 | Fixed: the record names it |
+| a malformed balance file raises a traceback; `plan` needs the token's private directory | Boundary: both stop before a request that creates a job |

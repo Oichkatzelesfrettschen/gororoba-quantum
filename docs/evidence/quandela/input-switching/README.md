@@ -33,16 +33,14 @@ Distances are total variation distances from the ideal of the mesh that the serv
 
 Passing settings from mode 20 on this circuit lie within 0.165.
 
-## A setting that ran on the mesh of the one before it
+## The setting that follows the one before it
 
-One job of 2026-10-22 (`transform-repeat-block-0`, 24 settings, eight circuits three times over) shows another fault. Its seventh circuit gave, in all three rounds, the distribution of the sixth:
-0.031 to 0.034 from the setting before and 0.996 to 0.997 from its own ideal. The other 21 settings pass. The circuit that the service returned for these
-three is the one requested (distance 0.000 from the requested column), so the returned record is right and the chip did not run it: it kept the mesh of the setting before. Why this circuit is skipped each time is open. No
-other stored one-photon setting does this.
+The claim `belenos-operator-repeat-counts-and-compilation-boundary` records one Fourier setting of 2026-10-22 (`transform-repeat-block-0`, indices 6, 14 and 22) whose counts match the circuit of the setting before it in all three rounds: 0.031 to 0.034
+from that one and 0.996 to 0.997 from its own, while the returned circuit is the one requested. That claim leaves open whether the applied controls or the assignment of the result caused it, and so does this record.
 
-An analysis that takes the returned circuit as what ran misreads such a setting. Compare each setting with the ideal of the one before it, too.
+New here: among the 900 stored one-photon settings no other does this, and the failures of 2026-11-28 are not of this kind (table above). An analysis can test for it by comparing each setting with the ideal of the one before.
 
 ## Consequence
 
 A job of one circuit with compilation seeds keeps one input mode. Several inputs go into the parameterized form, one mesh for each setting, which carried them in October; it has not been tried since. Settling the cause needs a job
-that alternates 20 and 22 on the seeded circuit again. No plan needs that form, so none is proposed.
+that alternates 20 and 22 on the seeded circuit again. The one candidate that could need several inputs in one job, C1 of [the job candidates](../../../design/belenos-a5-job-candidates.md), waits on an offline refit, so no job is proposed here.
