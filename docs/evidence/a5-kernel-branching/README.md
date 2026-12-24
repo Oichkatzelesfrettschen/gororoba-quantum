@@ -202,7 +202,8 @@ coordinates vanish.
    for every u outside {0, 32}, so s = (t + w_32^2)^2 for every pure w. **D_y therefore vanishes identically at both
    points**, and squarefreeness for generic w is no property of every zero divisor. e_1 + e_10, the control, fails the
    scalar test. The first point has every index below 32, so it is the double (a, 0) of a zero divisor a of A_5 with
-   nullity 4, where s has degree 1. How many zero divisors share the property is not counted.
+   nullity 4, where s has degree 1. The [repeated-root record](../cd-repeated-roots/README.md) decides the property at
+   every zero divisor of A_5, where it never holds, at nullity 8 of every level, and at the four-term points of A_6.
 
 ## Deviations from the predictions
 
@@ -226,8 +227,9 @@ coordinates vanish.
 ## What the record does not show
 
 - Squarefreeness for generic w (statement 11) is shown at the four-term points of A_5 and at the named and first
-  points of statements 4 and 10, and is refuted at the two A_6 points of statement 13. Which zero divisors have D_y
-  identically zero, and whether one exists in A_5, is open.
+  points of statements 4 and 10, and is refuted at the two A_6 points of statement 13. The
+  [repeated-root record](../cd-repeated-roots/README.md) proves it at every zero divisor of A_5; which zero divisors
+  of nullity 12 and above have D_y identically zero is open from A_6 on.
 - Statement 12 is a written argument with exact checks; no proof checker has verified it. It gives a sufficient condition
   and says nothing when p has a component outside A_m or when q is no multiple of a basis unit.
 - `math_sources.py` reads only `rocq/quantum` of gororoba-math, so CDTowerZeroDivisors.v, LeftMulMatrix.lean and
