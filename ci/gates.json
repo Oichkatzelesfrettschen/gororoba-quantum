@@ -5400,6 +5400,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_support_bound.py --check docs/evidence/stiefel-pfaffian-higher/support.json",
+      "name": "core-stiefel-support-bound-replay",
+      "seconds": 1.5,
+      "replays": [
+        "docs/evidence/stiefel-pfaffian-higher/support.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_support_bound.py --self-test && \"$PYTHON\" -B -W error -O scripts/stiefel_support_bound.py --self-test",
+      "name": "core-stiefel-support-bound-self-test",
+      "seconds": 1.5
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error gororoba_quantum/measurement_sequence_scatter.py check results/live/2026-10-26T031010.724660Z docs/evidence/measurement_sequence/scatter-floor.json",
       "name": "core-msq-scatter-floor-replay",
       "seconds": 3.5
