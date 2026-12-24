@@ -51,10 +51,10 @@ tests passed.
 
 ## Branches after the merge
 
-`ascella-synthesis-collection-status` and its worktree are removed, locally and on origin. The local branch
-`ascella-synthesis-canceled-job` (5cde611ce) and its worktree are removed: its one commit touches only the three files
-the pull request changed, and its two uncommitted files equaled the blobs of be8d0d6c1, which `main` now contains. Its
-pushed copy on origin remains, since the owner's answer named the branch and its worktree.
+`ascella-synthesis-collection-status` and its worktree are removed, locally and on origin. The earlier branch
+`ascella-synthesis-canceled-job` held one commit on the same three files; its lines that `main` lacks are earlier forms
+of the merged logic (returned shots where the merged reader reports samples, and differently named conclusion keys).
+The owner chose on 2026-12-24 to remove it, locally and on origin, so its commit id is left out of this record.
 
 ## Residual risk
 
