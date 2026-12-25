@@ -1,0 +1,732 @@
+{
+ "schema": "cd-null-operand-levels-v1",
+ "bivector_determinant": 268435456,
+ "levels": [
+  {
+   "n": 4,
+   "prime": 17,
+   "elements": {
+    "two units": 182,
+    "four units": 400,
+    "three units": 400,
+    "dense": 100
+   },
+   "null": [
+    {
+     "pure": 4,
+     "real_part": 4,
+     "form_rank": 0,
+     "elements": 531
+    },
+    {
+     "pure": 6,
+     "real_part": 6,
+     "form_rank": 0,
+     "elements": 15
+    },
+    {
+     "pure": 8,
+     "real_part": 6,
+     "form_rank": 4,
+     "elements": 3
+    },
+    {
+     "pure": 8,
+     "real_part": 8,
+     "form_rank": 0,
+     "elements": 131
+    },
+    {
+     "pure": 10,
+     "real_part": 8,
+     "form_rank": 4,
+     "elements": 2
+    }
+   ],
+   "norm_nonzero": [
+    {
+     "real_part": 4,
+     "elements": 315
+    },
+    {
+     "real_part": 6,
+     "elements": 36
+    },
+    {
+     "real_part": 8,
+     "elements": 49
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "prime": 32009,
+   "elements": {
+    "two units": 182,
+    "four units": 400,
+    "three units": 400,
+    "dense": 100
+   },
+   "null": [
+    {
+     "pure": 4,
+     "real_part": 4,
+     "form_rank": 0,
+     "elements": 531
+    },
+    {
+     "pure": 6,
+     "real_part": 6,
+     "form_rank": 0,
+     "elements": 15
+    },
+    {
+     "pure": 8,
+     "real_part": 6,
+     "form_rank": 4,
+     "elements": 3
+    },
+    {
+     "pure": 8,
+     "real_part": 8,
+     "form_rank": 0,
+     "elements": 131
+    },
+    {
+     "pure": 10,
+     "real_part": 8,
+     "form_rank": 4,
+     "elements": 2
+    }
+   ],
+   "norm_nonzero": [
+    {
+     "real_part": 4,
+     "elements": 315
+    },
+    {
+     "real_part": 6,
+     "elements": 36
+    },
+    {
+     "real_part": 8,
+     "elements": 49
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "prime": 17,
+   "elements": {
+    "two units": 400,
+    "four units": 400,
+    "three units": 400,
+    "dense": 100
+   },
+   "null": [
+    {
+     "pure": 4,
+     "real_part": 3,
+     "form_rank": 2,
+     "elements": 126
+    },
+    {
+     "pure": 4,
+     "real_part": 4,
+     "form_rank": 0,
+     "elements": 368
+    },
+    {
+     "pure": 6,
+     "real_part": 6,
+     "form_rank": 0,
+     "elements": 17
+    },
+    {
+     "pure": 8,
+     "real_part": 6,
+     "form_rank": 4,
+     "elements": 14
+    },
+    {
+     "pure": 8,
+     "real_part": 7,
+     "form_rank": 2,
+     "elements": 4
+    },
+    {
+     "pure": 8,
+     "real_part": 8,
+     "form_rank": 0,
+     "elements": 140
+    },
+    {
+     "pure": 10,
+     "real_part": 8,
+     "form_rank": 4,
+     "elements": 1
+    },
+    {
+     "pure": 10,
+     "real_part": 10,
+     "form_rank": 0,
+     "elements": 1
+    },
+    {
+     "pure": 12,
+     "real_part": 9,
+     "form_rank": 6,
+     "elements": 3
+    },
+    {
+     "pure": 12,
+     "real_part": 12,
+     "form_rank": 0,
+     "elements": 105
+    },
+    {
+     "pure": 16,
+     "real_part": 16,
+     "form_rank": 0,
+     "elements": 120
+    },
+    {
+     "pure": 20,
+     "real_part": 16,
+     "form_rank": 8,
+     "elements": 1
+    }
+   ],
+   "norm_nonzero": [
+    {
+     "real_part": 4,
+     "elements": 213
+    },
+    {
+     "real_part": 6,
+     "elements": 4
+    },
+    {
+     "real_part": 8,
+     "elements": 103
+    },
+    {
+     "real_part": 10,
+     "elements": 10
+    },
+    {
+     "real_part": 12,
+     "elements": 43
+    },
+    {
+     "real_part": 14,
+     "elements": 2
+    },
+    {
+     "real_part": 16,
+     "elements": 25
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "prime": 32009,
+   "elements": {
+    "two units": 400,
+    "four units": 400,
+    "three units": 400,
+    "dense": 100
+   },
+   "null": [
+    {
+     "pure": 4,
+     "real_part": 3,
+     "form_rank": 2,
+     "elements": 134
+    },
+    {
+     "pure": 4,
+     "real_part": 4,
+     "form_rank": 0,
+     "elements": 360
+    },
+    {
+     "pure": 6,
+     "real_part": 6,
+     "form_rank": 0,
+     "elements": 17
+    },
+    {
+     "pure": 8,
+     "real_part": 6,
+     "form_rank": 4,
+     "elements": 14
+    },
+    {
+     "pure": 8,
+     "real_part": 7,
+     "form_rank": 2,
+     "elements": 4
+    },
+    {
+     "pure": 8,
+     "real_part": 8,
+     "form_rank": 0,
+     "elements": 140
+    },
+    {
+     "pure": 10,
+     "real_part": 8,
+     "form_rank": 4,
+     "elements": 1
+    },
+    {
+     "pure": 10,
+     "real_part": 10,
+     "form_rank": 0,
+     "elements": 1
+    },
+    {
+     "pure": 12,
+     "real_part": 9,
+     "form_rank": 6,
+     "elements": 3
+    },
+    {
+     "pure": 12,
+     "real_part": 12,
+     "form_rank": 0,
+     "elements": 105
+    },
+    {
+     "pure": 16,
+     "real_part": 16,
+     "form_rank": 0,
+     "elements": 120
+    },
+    {
+     "pure": 20,
+     "real_part": 16,
+     "form_rank": 8,
+     "elements": 1
+    }
+   ],
+   "norm_nonzero": [
+    {
+     "real_part": 4,
+     "elements": 213
+    },
+    {
+     "real_part": 6,
+     "elements": 4
+    },
+    {
+     "real_part": 8,
+     "elements": 103
+    },
+    {
+     "real_part": 10,
+     "elements": 10
+    },
+    {
+     "real_part": 12,
+     "elements": 43
+    },
+    {
+     "real_part": 14,
+     "elements": 2
+    },
+    {
+     "real_part": 16,
+     "elements": 25
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "prime": 17,
+   "elements": {
+    "two units": 120,
+    "four units": 120,
+    "three units": 120,
+    "dense": 30
+   },
+   "null": [
+    {
+     "pure": 4,
+     "real_part": 3,
+     "form_rank": 2,
+     "elements": 37
+    },
+    {
+     "pure": 4,
+     "real_part": 4,
+     "form_rank": 0,
+     "elements": 58
+    },
+    {
+     "pure": 8,
+     "real_part": 6,
+     "form_rank": 4,
+     "elements": 11
+    },
+    {
+     "pure": 8,
+     "real_part": 7,
+     "form_rank": 2,
+     "elements": 1
+    },
+    {
+     "pure": 8,
+     "real_part": 8,
+     "form_rank": 0,
+     "elements": 26
+    },
+    {
+     "pure": 12,
+     "real_part": 7,
+     "form_rank": 10,
+     "elements": 3
+    },
+    {
+     "pure": 12,
+     "real_part": 8,
+     "form_rank": 8,
+     "elements": 4
+    },
+    {
+     "pure": 12,
+     "real_part": 9,
+     "form_rank": 6,
+     "elements": 1
+    },
+    {
+     "pure": 12,
+     "real_part": 12,
+     "form_rank": 0,
+     "elements": 34
+    },
+    {
+     "pure": 16,
+     "real_part": 10,
+     "form_rank": 12,
+     "elements": 3
+    },
+    {
+     "pure": 16,
+     "real_part": 12,
+     "form_rank": 8,
+     "elements": 1
+    },
+    {
+     "pure": 16,
+     "real_part": 14,
+     "form_rank": 4,
+     "elements": 2
+    },
+    {
+     "pure": 16,
+     "real_part": 15,
+     "form_rank": 2,
+     "elements": 1
+    },
+    {
+     "pure": 16,
+     "real_part": 16,
+     "form_rank": 0,
+     "elements": 23
+    },
+    {
+     "pure": 18,
+     "real_part": 14,
+     "form_rank": 8,
+     "elements": 1
+    },
+    {
+     "pure": 20,
+     "real_part": 12,
+     "form_rank": 16,
+     "elements": 1
+    },
+    {
+     "pure": 20,
+     "real_part": 15,
+     "form_rank": 10,
+     "elements": 1
+    },
+    {
+     "pure": 20,
+     "real_part": 20,
+     "form_rank": 0,
+     "elements": 12
+    },
+    {
+     "pure": 24,
+     "real_part": 24,
+     "form_rank": 0,
+     "elements": 10
+    },
+    {
+     "pure": 28,
+     "real_part": 22,
+     "form_rank": 12,
+     "elements": 1
+    },
+    {
+     "pure": 28,
+     "real_part": 28,
+     "form_rank": 0,
+     "elements": 14
+    },
+    {
+     "pure": 32,
+     "real_part": 24,
+     "form_rank": 16,
+     "elements": 1
+    },
+    {
+     "pure": 32,
+     "real_part": 32,
+     "form_rank": 0,
+     "elements": 24
+    }
+   ],
+   "norm_nonzero": [
+    {
+     "real_part": 4,
+     "elements": 57
+    },
+    {
+     "real_part": 8,
+     "elements": 20
+    },
+    {
+     "real_part": 12,
+     "elements": 20
+    },
+    {
+     "real_part": 16,
+     "elements": 11
+    },
+    {
+     "real_part": 20,
+     "elements": 7
+    },
+    {
+     "real_part": 24,
+     "elements": 2
+    },
+    {
+     "real_part": 32,
+     "elements": 3
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "prime": 32009,
+   "elements": {
+    "two units": 120,
+    "four units": 120,
+    "three units": 120,
+    "dense": 30
+   },
+   "null": [
+    {
+     "pure": 4,
+     "real_part": 3,
+     "form_rank": 2,
+     "elements": 38
+    },
+    {
+     "pure": 4,
+     "real_part": 4,
+     "form_rank": 0,
+     "elements": 57
+    },
+    {
+     "pure": 8,
+     "real_part": 6,
+     "form_rank": 4,
+     "elements": 11
+    },
+    {
+     "pure": 8,
+     "real_part": 7,
+     "form_rank": 2,
+     "elements": 1
+    },
+    {
+     "pure": 8,
+     "real_part": 8,
+     "form_rank": 0,
+     "elements": 26
+    },
+    {
+     "pure": 12,
+     "real_part": 7,
+     "form_rank": 10,
+     "elements": 3
+    },
+    {
+     "pure": 12,
+     "real_part": 8,
+     "form_rank": 8,
+     "elements": 4
+    },
+    {
+     "pure": 12,
+     "real_part": 9,
+     "form_rank": 6,
+     "elements": 1
+    },
+    {
+     "pure": 12,
+     "real_part": 12,
+     "form_rank": 0,
+     "elements": 34
+    },
+    {
+     "pure": 16,
+     "real_part": 10,
+     "form_rank": 12,
+     "elements": 3
+    },
+    {
+     "pure": 16,
+     "real_part": 12,
+     "form_rank": 8,
+     "elements": 1
+    },
+    {
+     "pure": 16,
+     "real_part": 14,
+     "form_rank": 4,
+     "elements": 2
+    },
+    {
+     "pure": 16,
+     "real_part": 15,
+     "form_rank": 2,
+     "elements": 1
+    },
+    {
+     "pure": 16,
+     "real_part": 16,
+     "form_rank": 0,
+     "elements": 23
+    },
+    {
+     "pure": 18,
+     "real_part": 14,
+     "form_rank": 8,
+     "elements": 1
+    },
+    {
+     "pure": 20,
+     "real_part": 12,
+     "form_rank": 16,
+     "elements": 1
+    },
+    {
+     "pure": 20,
+     "real_part": 15,
+     "form_rank": 10,
+     "elements": 1
+    },
+    {
+     "pure": 20,
+     "real_part": 20,
+     "form_rank": 0,
+     "elements": 12
+    },
+    {
+     "pure": 24,
+     "real_part": 24,
+     "form_rank": 0,
+     "elements": 10
+    },
+    {
+     "pure": 28,
+     "real_part": 22,
+     "form_rank": 12,
+     "elements": 1
+    },
+    {
+     "pure": 28,
+     "real_part": 28,
+     "form_rank": 0,
+     "elements": 14
+    },
+    {
+     "pure": 32,
+     "real_part": 24,
+     "form_rank": 16,
+     "elements": 1
+    },
+    {
+     "pure": 32,
+     "real_part": 32,
+     "form_rank": 0,
+     "elements": 24
+    }
+   ],
+   "norm_nonzero": [
+    {
+     "real_part": 4,
+     "elements": 57
+    },
+    {
+     "real_part": 8,
+     "elements": 20
+    },
+    {
+     "real_part": 12,
+     "elements": 20
+    },
+    {
+     "real_part": 16,
+     "elements": 11
+    },
+    {
+     "real_part": 20,
+     "elements": 7
+    },
+    {
+     "real_part": 24,
+     "elements": 2
+    },
+    {
+     "real_part": 32,
+     "elements": 3
+    }
+   ]
+  }
+ ],
+ "census_three_elements": [
+  {
+   "case": "a', b', a' x b' independent",
+   "nullity": 4,
+   "generators": 4,
+   "operands": 6840288
+  },
+  {
+   "case": "a' x b' in the plane of a', b'",
+   "nullity": 6,
+   "generators": 3,
+   "operands": 314496
+  },
+  {
+   "case": "pure, isotropic plane, a' x b' = 0",
+   "nullity": 8,
+   "generators": 2,
+   "operands": 8736
+  },
+  {
+   "case": "a', b' on one line",
+   "nullity": 8,
+   "generators": 2,
+   "operands": 13120
+  }
+ ]
+}

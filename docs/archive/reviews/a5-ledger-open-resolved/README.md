@@ -19,6 +19,7 @@ d1a5fee2e. Last: the Advisor.
 | A digest pinned before an edit is invisible to a scan of the edited files | Advisor | checked: the old bytes of every changed file, searched by sha256, are pinned nowhere |
 | The tests of the last head are not the hosted replay's | Advisor | `full.yml` runs on 12a887d9, the last head that changes more than this record |
 
-Evidence: all 764 lines stand in the two files, each once. A hosted Singular replay of `nullity8_fiber_import.py`
+Evidence: all 764 lines stand in the two files, each once, and so do the 768 of main after the merge of pull request
+1467. A hosted Singular replay of `nullity8_fiber_import.py`
 changed the producer digest of its record and no value. The pathion evidence table and the output of
 `scratch_ranks.py` are the same before and after the split.
