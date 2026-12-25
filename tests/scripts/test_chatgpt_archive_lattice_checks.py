@@ -19,7 +19,7 @@ def test_every_check_passes_with_its_values() -> None:
         raise AssertionError(f"roots {norms}")
     if norms["32"] != {"4": 1, "6": 19, "8": 12}:
         raise AssertionError(f"squared norms of the 32-row table {norms['32']}")
-    if record["table_symmetries"] != {"256": 24, "512": 4, "1024": 4, "2048": 8}:
+    if record["table_symmetries"] != {"32": 192, "256": 24, "512": 4, "1024": 4, "2048": 8}:
         raise AssertionError(f"symmetries {record['table_symmetries']}")
     if record["half_integer_octonions"] != {
         "norm_1": 16,
@@ -36,5 +36,13 @@ def test_controls_reject_wrong_statements() -> None:
     chain = [tuple(int(i <= k) for i in range(8)) for k in range(8)]
     if claims.symmetries(chain) != 1 or claims.symmetries(chain[:7]) != 2:
         raise AssertionError("a chain has no symmetry but the sign of a coordinate it leaves at 0")
+    if claims.symmetries(chain + [tuple(-x for x in v) for v in chain]) != 2:
+        raise AssertionError("a chain with its negatives has the identity and the negation")
+    for call in (lambda: claims.symmetries([(3, 0, 0, 0, 0, 0, 0, 0)]), lambda: claims.closed({0, 1, 2})):
+        try:
+            call()
+        except AssertionError:
+            continue
+        raise AssertionError("a point outside {-1, 0, 1}^8 or a set of words that is no code passes")
     if claims.closed(claims.span([0b00000011])) or not claims.closed(claims.span([0b11111111])):
         raise AssertionError("closure accepts (e_0 + e_1)/2 or rejects (e_0 + ... + e_7)/2")
