@@ -6,7 +6,8 @@ y is orthogonal to 1 and to the newest unit e_h, c lies in their span and N(c) =
 - at n = 4, 5 and 6 and modulo two primes, elements y with coordinates 0, 1, -1, i and -i on two, three or four units,
   and dense null y: the nullity of L_y, the nullity of L_(c + y) at several c != 0, the dimension of the kernel of
   L_y^2 + N(y) and the rank of the bilinear form on the kernel of L_y;
-- the nullity of L_x at every null operand x of A_4 over the field of three elements, up to sign, by case of the table.
+- the nullity of L_x and the rank of the four generators of its kernel at every null operand x of A_4 over the field of
+  three elements, up to sign, by case of the table.
 
 Signs come from gororoba_quantum/cd_core.py; ranks modulo a prime from python-flint and, over three elements, numpy.
 
@@ -41,6 +42,8 @@ LEVELS = (4, 5, 6)
 # Elements kept per level and kind; every pair of units is kept where the list is shorter.
 KEPT = {4: 400, 5: 400, 6: 120}
 CHUNK = 3**11
+# Null operands of A_4 over three elements, up to sign, in the first four cases of the table; the other two are empty.
+CENSUS = (6840288, 314496, 8736, 13120)
 Vector = list[int]
 Sparse = tuple[tuple[int, int, int], ...]  # (unit, real part, imaginary part)
 
@@ -195,8 +198,8 @@ def ranks_mod_3(m: np.ndarray) -> np.ndarray:
     return rank
 
 
-def census_chunk(start: int) -> list[list[int]]:
-    """Null operands start * CHUNK, ... in base 3 whose first nonzero coordinate is 1: counts by case and nullity."""
+def census_chunk(start: int) -> list[list[list[int]]]:
+    """Null operands start * CHUNK, ... in base 3 whose first nonzero coordinate is 1, by case, nullity and rank."""
     digits = start * CHUNK + np.arange(CHUNK)
     x = np.stack([(digits // 3**k) % 3 for k in range(16)], axis=1).astype(np.uint8)
     support = (x != 0).sum(axis=1)
@@ -206,6 +209,14 @@ def census_chunk(start: int) -> list[list[int]]:
     rows = size[:, None] ^ size[None, :]
     signs = np.array(S16)[rows, size[None, :]] % 3
     nullities = 16 - ranks_mod_3((x[:, rows] * signs % 3).astype(np.uint8))
+    # The generators x* y for y = 1, e_8, (a, 0) and (b, 0).
+    star = x.astype(np.int64)
+    star[:, 1:] *= 2
+    seeds = np.zeros((len(x), 4, 16), dtype=np.int64)
+    seeds[:, 0, 0] = seeds[:, 1, 8] = 1
+    seeds[:, 2, :8], seeds[:, 3, :8] = x[:, :8], x[:, 8:]
+    images = np.einsum("mrk,mgk->mgr", star[:, rows] * signs % 3, seeds) % 3
+    generated = ranks_mod_3(images.astype(np.uint8))
     a, b = x[:, 1:8].astype(np.int64), x[:, 9:16].astype(np.int64)
     cross = np.zeros_like(a)
     for i, j in product(range(1, 8), repeat=2):
@@ -218,19 +229,20 @@ def census_chunk(start: int) -> list[list[int]]:
     isotropic &= ~(cross % 3).any(axis=1)
     # b' = +-i a' with a' != 0 asks for a square root of -1, which three elements do not hold.
     case = np.select([three == 3, (two == 2) & isotropic, two == 2, two == 1], [0, 2, 1, 3], default=4)
-    counts = np.zeros((len(CASES), 17), dtype=np.int64)
-    np.add.at(counts, (case, nullities), 1)
-    return [[int(v) for v in row] for row in counts]
+    counts = np.zeros((len(CASES), 17, 5), dtype=np.int64)
+    np.add.at(counts, (case, nullities, generated), 1)
+    listed: list[list[list[int]]] = counts.tolist()
+    return listed
 
 
 def census() -> list[dict[str, Any]]:
-    total = np.zeros((len(CASES), 17), dtype=np.int64)
+    total = np.zeros((len(CASES), 17, 5), dtype=np.int64)
     for part in ordered_map(census_chunk, list(range(3**16 // CHUNK)), min_items=2):
         total += np.array(part)
     return [
-        {"case": CASES[c], "nullity": n, "operands": int(total[c, n])}
-        for c, n in product(range(len(CASES)), range(17))
-        if total[c, n]
+        {"case": CASES[c], "nullity": n, "generators": g, "operands": int(total[c, n, g])}
+        for c, n, g in product(range(len(CASES)), range(17), range(5))
+        if total[c, n, g]
     ]
 
 
@@ -260,9 +272,10 @@ def verify(data: dict[str, Any]) -> None:
     rows = data["census_three_elements"]
     require([row["case"] for row in rows] == CASES[:4], "the cases over three elements")
     for row in rows:
-        require(row["nullity"] == RULE[row["case"]][0], f"the table at {row}")
+        require((row["nullity"], row["generators"]) == RULE[row["case"]], f"the table at {row}")
     # 3^15 + 2 * 3^7 zeros of the split form on sixteen variables, less the zero vector, up to sign.
     require(sum(row["operands"] for row in rows) == (3**15 + 3**8 - 3**7 - 1) // 2, "the number of null operands")
+    require(tuple(row["operands"] for row in rows) == CENSUS, "the operands by case")
 
 
 def self_test() -> None:

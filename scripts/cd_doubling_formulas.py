@@ -164,7 +164,11 @@ def verify(data: dict[str, Any]) -> None:
     require(data["schema"] == SCHEMA and data["formulas"] == 256, "schema and number of formulas")
     require(data["multiplicative_norm"] == {"R": 256, "C": 32, "H": 4}, "formulas with a multiplicative norm")
     require(data["over_H"] == sorted(DOUBLINGS), "the four formulas over H")
-    require(set(data["maps"]) == set(DOUBLINGS), "a map for each")
+    conjugated = {name: (row["conjugate_a"], row["conjugate_b"]) for name, row in data["maps"].items()}
+    require(
+        conjugated == dict(zip(DOUBLINGS, ((False, False), (False, True), (True, True), (True, False)), strict=True)),
+        "the maps",
+    )
     require(data["sequences_at_16"] == {"checked": 256, "carried": 256}, "every sequence at dimension 16")
     require(data["constant_sequences"] == {"32": 4, "64": 4}, "constant sequences at dimensions 32 and 64")
     expected = {**dict.fromkeys(DOUBLINGS, 0), **dict.fromkeys(PSEUDO, 48)}

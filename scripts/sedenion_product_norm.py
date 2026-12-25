@@ -110,7 +110,7 @@ def verify(data: dict[str, Any]) -> None:
     require([row["dimension"] for row in rows] == [1, 2, 4, 8, 16, 32], "the dimensions")
     for row in rows:
         require(row["cases"] == row["dimension"] ** 3, f"cases at {row}")
-        require((row["failures"] == 0) == (row["dimension"] <= 8), f"the factorization at {row}")
+    require([row["failures"] for row in rows] == [0, 0, 0, 0, 672, 10080], "the factorization by dimension")
 
 
 def self_test() -> None:

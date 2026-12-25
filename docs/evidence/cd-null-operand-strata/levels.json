@@ -707,21 +707,25 @@
   {
    "case": "a', b', a' x b' independent",
    "nullity": 4,
+   "generators": 4,
    "operands": 6840288
   },
   {
    "case": "a' x b' in the plane of a', b'",
    "nullity": 6,
+   "generators": 3,
    "operands": 314496
   },
   {
    "case": "pure, isotropic plane, a' x b' = 0",
    "nullity": 8,
+   "generators": 2,
    "operands": 8736
   },
   {
    "case": "a', b' on one line",
    "nullity": 8,
+   "generators": 2,
    "operands": 13120
   }
  ]

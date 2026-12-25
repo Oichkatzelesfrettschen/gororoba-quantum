@@ -54,5 +54,13 @@ def test_replay_equals_the_record() -> None:
 def test_partner_product_lies_in_the_set() -> None:
     elements = record.divisors()
     known = set(elements)
+    require(len(record.partners(elements)) == 168)
     for p, q in record.partners(elements).items():
         require(tuple(v // 2 for v in record.multiply(p, q)) in known)
+
+
+def test_verifier_rejects_a_changed_count_of_failures() -> None:
+    data = load()
+    data["laplacian"][4]["failures"] = 1
+    with pytest.raises(AssertionError, match="factorization"):
+        record.verify(data)

@@ -63,3 +63,10 @@ def test_pseudo_formula_has_no_map() -> None:
     for formula in record.PSEUDO.values():
         with pytest.raises(AssertionError, match="no map"):
             record.carrying_map(formula)
+
+
+def test_verifier_rejects_a_changed_map() -> None:
+    data = load()
+    data["maps"]["ac - db*, a*d + cb"]["conjugate_a"] = True
+    with pytest.raises(AssertionError, match="the maps"):
+        record.verify(data)

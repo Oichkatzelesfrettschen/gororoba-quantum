@@ -78,9 +78,9 @@ The proof above is written over an algebraically closed field and divides by 2 a
 - The turn by u asks for infinitely many values of a_0, for square roots and for s^2 + t^2 = 1, all present in the algebraic closure.
 - The third part splits by (p + i v)/2 and (p - i v)/2 and uses that a skew operator g x has (im)^perp = ker.
 
-Ranks do not change under an extension of K, and neither do the conditions of the table. The last case asks for a' != 0 and b' = +-i a' over K,
-so it is empty when K holds no square root of -1. The table therefore holds over every field of characteristic other than 2. Over the field of
-three elements it is checked at all 7,176,640 null operands up to sign: 6,840,288 of nullity 4, 314,496 of nullity 6, and 8,736 and 13,120 of nullity 8 in
+Ranks do not change under an extension of K, and neither do the conditions of the table. The last case asks for a' != 0 and b' = +-i a' over K, and
+the case a' = b' = 0 for a null c != 0, so both are empty when K holds no square root of -1. The table therefore holds over every field of characteristic other than 2. Over the field of
+three elements the nullity and the rank of the generators are checked at all 7,176,640 null operands up to sign: 6,840,288 of nullity 4, 314,496 of nullity 6, and 8,736 and 13,120 of nullity 8 in
 the third and the fourth case.
 
 ## Every level
@@ -140,4 +140,4 @@ the result may be folklore.
     GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/cd_null_operand_levels.py \
         --check docs/evidence/cd-null-operand-strata/levels.json
 
-The first run takes about 5 s on six threads and the second about 40 s.
+The first run takes about 5 s on six threads and the second about 70 s.

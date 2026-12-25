@@ -5701,7 +5701,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_levels.py --check docs/evidence/cd-null-operand-strata/levels.json",
       "name": "core-cd-null-operand-levels",
-      "seconds": 60.0,
+      "seconds": 100.0,
       "workers": "all",
       "replays": [
         "docs/evidence/cd-null-operand-strata/levels.json"

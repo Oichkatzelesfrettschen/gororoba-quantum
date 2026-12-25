@@ -69,3 +69,19 @@ def test_verifier_rejects_a_lost_operand() -> None:
     data["census_three_elements"][0]["operands"] -= 1
     with pytest.raises(AssertionError, match="number of null operands"):
         record.verify(data)
+
+
+def test_verifier_rejects_a_shifted_operand_and_a_changed_rank() -> None:
+    data = load()
+    data["census_three_elements"][0]["operands"] -= 1
+    data["census_three_elements"][1]["operands"] += 1
+    with pytest.raises(AssertionError, match="operands by case"):
+        record.verify(data)
+    data = load()
+    data["census_three_elements"][2]["generators"] = 3
+    with pytest.raises(AssertionError, match="the table"):
+        record.verify(data)
+
+
+def test_level_four_replays_modulo_17() -> None:
+    require(record.level_row((4, 17)) == load()["levels"][0])
