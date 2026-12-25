@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -32,9 +32,59 @@ import parallel  # noqa: E402
 
 independent = ust.independent
 
+RESULT = HERE / "stabilizer-component-groups-result.json"
+TOPOLOGY = HERE / "unit-section-topology-result.json"
 PRIME = 3
 ORBIT_LIMIT = 6_000_000
 FRONT_CHUNK = 8_192
+
+# Expected values as the README states them, written apart from the functions that fill the record. Phase and boost
+# are lambda = a + i b and sigma = c + i d, each on the unit circle.
+PHASE_REAL, PHASE_IMAG, BOOST_REAL, BOOST_IMAG = sp.symbols("a b c d", real=True)
+TORUS = (PHASE_REAL, PHASE_IMAG, BOOST_REAL, BOOST_IMAG)
+CIRCLES = (PHASE_REAL**2 + PHASE_IMAG**2 - 1, BOOST_REAL**2 + BOOST_IMAG**2 - 1)
+CORE_RELATIONS = {
+    "W8": (PHASE_REAL**2 - 1, PHASE_IMAG),
+    "E8bar": (PHASE_REAL - 1, PHASE_IMAG, BOOST_REAL - 1, BOOST_IMAG),
+    "Iso": (),
+    "X+": (BOOST_REAL - PHASE_REAL, BOOST_IMAG + PHASE_IMAG),
+    "X-": (BOOST_REAL - PHASE_REAL, BOOST_IMAG - PHASE_IMAG),
+}
+NOT_ADAPTED = (PHASE_REAL - BOOST_REAL, PHASE_IMAG, BOOST_REAL**2 - 1, BOOST_IMAG)
+REPRESENTATIVE_RELATIONS = {
+    "W8": CORE_RELATIONS["W8"],
+    "E8bar": CORE_RELATIONS["E8bar"],
+    "Iso": NOT_ADAPTED,
+    "X+": NOT_ADAPTED,
+    "X-": NOT_ADAPTED,
+}
+PI0 = {"W8": "Z/2", "E8bar": "0", "Iso": "0", "X+": "0", "X-": "0"}
+# Orbit: dim S, external torus rank, dim of a maximal compact of S, dim of K cap S at the representative, F_3 orbit.
+DIMENSIONS = {
+    "W8": (4, 1, 4, 4, 176904),
+    "E8bar": (5, 0, 3, 3, 19656),
+    "Iso": (5, 2, 2, 0, 157248),
+    "X+": (6, 1, 4, 3, 19656),
+    "X-": (6, 1, 4, 3, 19656),
+}
+PAIR_DATA = {
+    "W8": {"mu": "0", "eta_ss": "0", "eta_sd": "-2", "eta_dd": "0"},
+    "E8bar": {"mu": "4", "eta_ss": "-64", "eta_dd": "-4"},
+    "Iso": {"mu": "0", "eta_ss": "0", "eta_sd": "0", "eta_dd": "0"},
+    "X+": {"mu": "0", "eta_ss": "-4", "eta_dd": "0", "cross_over_d": "2"},
+    "X-": {"mu": "0", "eta_ss": "0", "eta_dd": "-4", "cross_over_s": "-2"},
+}
+ISO_FLAG = {
+    "dims": [3, 4, 6],
+    "flag": [True, True, True],
+    "form_rank_on_F6": 2,
+    "f4_in_radical": True,
+    "v_in_F6": True,
+    "v_outside_F4": True,
+    "n_cross_F6_in_F3": True,
+    "n_cross_F4_in_F1": True,
+    "image_rank_F6_mod_F1": 2,
+}
 
 
 def _require(condition: bool, message: str) -> None:
@@ -81,9 +131,9 @@ def _pair_row(z: Sequence[Any]) -> dict[str, Any]:
     }
 
 
-def _sl3_facts() -> dict[str, Any]:
+def _sl3_facts(vector: Sequence[Any] | None = None) -> dict[str, Any]:
     """L_e on e'_1-perp has two 3-dimensional eigenspaces, dual under eta, with a nonzero cubic form on each."""
-    e = independent.e(1)
+    e = independent.e(1) if vector is None else vector
     left = [[independent.cross(e, independent.e(j))[i] for j in range(1, 8)] for i in range(7)]
     matrix = sp.Matrix(7, 7, lambda i, j: sp.Rational(left[i][j].numerator, left[i][j].denominator))
     out: dict[str, Any] = {"square_eigen": [], "stabilizer_dim": _pointwise_dim([e])}
@@ -178,10 +228,11 @@ def _compact_image(name: str, real_point: Sequence[Fraction]) -> dict[str, Any]:
     }
 
 
-def _compact_dim(real_point: Sequence[Fraction], split_point: ust.GaussianPoint) -> int:
-    """Dimension of the stabilizer of a point in Lie(K)."""
+def _compact_dim(real_point: Sequence[Fraction], split_point: ust.GaussianPoint, boost: bool = True) -> int:
+    """Dimension of the stabilizer of a point in Lie(K). boost=False drops the boost column as a mutation."""
     columns = [ust.stabilizer._matrix_vector(t[0], real_point) for _name, t in ust.stabilizer._compact_triples()]
-    columns.append(ust._compact_boost_tangent(split_point))
+    if boost:
+        columns.append(ust._compact_boost_tangent(split_point))
     return 16 - int(ust.symmetry._rank(columns))
 
 
@@ -290,19 +341,102 @@ def build_record() -> dict[str, Any]:
     return {"sl3": _sl3_facts(), "iso_flag": _iso_flag(independent.REPS["Iso"]), "orbits": orbits}
 
 
-def self_test() -> None:
-    """Controls that can fail.
+def _ideal(generators: Sequence[Any]) -> list[str]:
+    return sorted(sp.sstr(g) for g in sp.groebner([*CIRCLES, *generators], *TORUS).exprs)
 
-    One vector of nonzero norm has the 8-dimensional stabilizer SL_3, a W8 pair has the 3-dimensional SL_2, and a row
-    built from another orbit's representative differs from the orbit's own.
-    """
-    s8, _d8, _mu8 = _split(independent.REPS["E8bar"])
-    _require(independent.eta2(s8, s8) != 0 and _pointwise_dim([s8]) == 8, "one vector: dimension is not 8")
-    s, d, _mu = _split(independent.REPS["W8"])
-    _require(_pointwise_dim([s, d]) == 3, "W8 pair: pointwise stabilizer dimension is not 3")
-    mutant = _pair_row(independent.REPS["E8bar"])
-    _require(_pair_row(independent.REPS["W8"]) != mutant, "the mutant row equals the true row")
-    _require(mutant["pointwise_dim"] != 3, "the mutant pair has the W8 stabilizer dimension")
+
+def _image_ideal(image: dict[str, Any]) -> list[str]:
+    names = {str(symbol): symbol for symbol in TORUS}
+    return _ideal([sp.sympify(g, locals=names) for g in image["basis"]])
+
+
+def _check_sl3(facts: dict[str, Any]) -> None:
+    _require(facts["stabilizer_dim"] == 8, "sl3: stabilizer dimension")
+    _require(facts["square_eigen"] == [["-1", 3], ["0", 1], ["1", 3]], "sl3: eigenvalues")
+    _require(facts["A_eigenvalue"] in ("1", "-1"), "sl3: A")
+    _require(all(Fraction(facts[key]) != 0 for key in ("cubic_1", "cubic_-1", "W8_pairing")), "sl3: a form vanishes")
+
+
+def _check_pair(name: str, row: dict[str, Any]) -> None:
+    dim_s, torus_rank, *_rest = DIMENSIONS[name]
+    for key, value in PAIR_DATA[name].items():
+        _require(row[key] == value, f"{name}: {key} is {row[key]}, expected {value}")
+    _require(row["pointwise_dim"] == dim_s - torus_rank, f"{name}: pointwise stabilizer dimension")
+
+
+def validate(record: dict[str, Any]) -> None:
+    """Compare a record with the expected values above and with the committed unit-section topology record."""
+    models = {row["orbit"]: row for row in json.loads(TOPOLOGY.read_text())["orbit_models"]}
+    _check_sl3(record["sl3"])
+    _require(record["iso_flag"] == ISO_FLAG, "iso_flag")
+    _require(sorted(record["orbits"]) == sorted(DIMENSIONS), "orbit names")
+    for name, (dim_s, torus_rank, maximal, at_representative, orbit) in DIMENSIONS.items():
+        row = record["orbits"][name]
+        _check_pair(name, row)
+        _require((row["S_dim"], row["torus_rank"]) == (dim_s, torus_rank), f"{name}: dim S or torus rank")
+        _require(
+            maximal == models[name]["maximal_compact_stabilizer_dimension"] == row["compact_dim_core"],
+            f"{name}: maximal compact dimension",
+        )
+        _require(row["compact_dim_rep"] == at_representative, f"{name}: dimension at the representative")
+        core = _image_ideal(row["compact_image_core"])
+        _require(core == _ideal(CORE_RELATIONS[name]), f"{name}: torus image at the core point")
+        _require(
+            _image_ideal(row["compact_image_rep"]) == _ideal(REPRESENTATIVE_RELATIONS[name]),
+            f"{name}: torus image at the representative",
+        )
+        # S_pt is connected, so pi_0 is read from the torus image: two sheets when lambda^2 = 1 and lambda is free.
+        two_sheets = core == _ideal((PHASE_REAL**2 - 1, PHASE_IMAG))
+        _require(PI0[name] == ("Z/2" if two_sheets else "0"), f"{name}: pi_0 from the torus image")
+        _require(PI0[name] == models[name]["compact_stabilizer_component_group"], f"{name}: pi_0")
+        count = row[f"orbit_mod_{PRIME}"]
+        _require(count["orbit"] == orbit and count["generators"] == 60, f"{name}: F_3 orbit")
+
+
+def _rejects(call: Callable[[], object]) -> bool:
+    try:
+        call()
+    except RuntimeError:
+        return True
+    return False
+
+
+def self_test() -> None:
+    """Controls that can fail: each record function on its expected value, and on an input that changes the verdict."""
+    reps = independent.REPS
+    _check_sl3(_sl3_facts())
+    _require(_rejects(lambda: _sl3_facts(independent.A_VEC)), "sl3: a null vector passes")
+    _require(_iso_flag(reps["Iso"]) == ISO_FLAG, "iso_flag")
+    _require(_rejects(lambda: _iso_flag(reps["W8"])), "iso_flag: the W8 representative passes")
+    for name in DIMENSIONS:
+        _check_pair(name, _pair_row(reps[name]))
+    _require(_rejects(lambda: _check_pair("W8", _pair_row(reps["E8bar"]))), "the E8bar pair passes as W8")
+
+    rational = tuple(Fraction(x) for x in reps["X+"])
+    real = tuple(ust.symmetry.equations.y_from_split(rational))
+    core_real, core_split, _label = ust._compact_point("X+")
+    _require(
+        _image_ideal(_compact_image("X+", real)) == _ideal(REPRESENTATIVE_RELATIONS["X+"]),
+        "compact image at the X+ representative",
+    )
+    _require(
+        _image_ideal(_compact_image("X+", core_real)) == _ideal(CORE_RELATIONS["X+"]),
+        "compact image at the X+ core point",
+    )
+    _require(_compact_dim(real, ust._gaussian_split_from_rational(rational)) == 3, "X+ representative dimension")
+    _require(_compact_dim(core_real, core_split) == 4, "X+ core dimension")
+    e8_real, e8_split, _label = ust._compact_point("E8bar")
+    _require(_compact_dim(e8_real, e8_split) == 3, "E8bar dimension")
+    _require(_compact_dim(e8_real, e8_split, boost=False) == 4, "E8bar: dropping the boost column is not seen")
+
+    generators = _unipotent_generators(PRIME)
+    _require(_orbit_count_row(("E8bar", generators))["orbit"] == DIMENSIONS["E8bar"][4], "E8bar orbit")
+    _require(_rejects(lambda: _orbit_count_row(("E8bar", generators[:1]))), "one generator gives the same verdict")
+
+    record = json.loads(RESULT.read_text())
+    validate(record)
+    record["orbits"]["E8bar"]["compact_dim_core"] = 4
+    _require(_rejects(lambda: validate(record)), "a wrong maximal compact dimension passes")
 
 
 def _record_bytes(record: dict[str, Any]) -> bytes:
@@ -319,9 +453,12 @@ def main() -> int:
     if arguments.self_test:
         self_test()
     if arguments.out is not None:
-        arguments.out.write_bytes(_record_bytes(build_record()))
+        record = build_record()
+        validate(record)
+        arguments.out.write_bytes(_record_bytes(record))
     if arguments.check is not None:
         expected = arguments.check.read_bytes()
+        validate(json.loads(expected))
         _require(_record_bytes(build_record()) == expected, f"record differs from {arguments.check}")
     if not arguments.self_test and arguments.out is None and arguments.check is None:
         parser.error("select --out, --check, or --self-test")
