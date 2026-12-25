@@ -326,7 +326,8 @@ def connes_distance() -> dict[str, object]:
 
     For a = diag(f) the commutator has entries m (f_j - f_i). M = 1 f^T - f 1^T satisfies (M M^T)^2 = c M M^T with
     c = n |f|^2 - (sum f)^2 and trace 2 c, so its norm is sqrt(c); and n (f_1 - f_2)^2 <= 2 c, with equality at
-    f = e_1 - e_2, where c = 2 n. The cycle C_n has effective resistance d (n - d)/n at graph distance d.
+    f = e_1 - e_2, where c = 2 n. For complex f the same holds with M M^* and c = n |f|^2 - |sum f|^2, which is the sum
+    of |f_i - f_j|^2 over pairs. The cycle C_n has effective resistance d (n - d)/n at graph distance d.
     """
     squared = {}
     for n in range(2, 7):
@@ -338,6 +339,18 @@ def connes_distance() -> dict[str, object]:
             require(g * g == c * g and sum(int(g[i, i]) for i in range(n)) == 2 * c, f"norm of the commutator at {f}")
             require(n * (f[0] - f[1]) ** 2 <= 2 * c, f"distance bound at {f}")
         squared[str(n)] = str(Fraction(2, n))
+    for n in range(2, 6):  # Gaussian integers, whose products stay exact in complex floats
+        z = [complex(k * k % 3 - 1, k * (k + 1) % 4 - 1) for k in range(n)]
+        total = sum(z)
+        c_complex = n * sum(v.real**2 + v.imag**2 for v in z) - (total.real**2 + total.imag**2)
+        rows = [[z[j] - z[i] for j in range(n)] for i in range(n)]
+        gram = [[sum(rows[i][k] * rows[j][k].conjugate() for k in range(n)) for j in range(n)] for i in range(n)]
+        square = [[sum(gram[i][k] * gram[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+        require(
+            c_complex > 0 and square == [[c_complex * v for v in row] for row in gram], f"complex commutator at {z}"
+        )
+        gap = z[0] - z[1]
+        require(n * (gap.real**2 + gap.imag**2) <= 2 * c_complex, f"complex distance bound at {z}")
     for n in (3, 4):
         for point in itertools.product(range(-2, 3), repeat=n):
             bound = 2 * (n * sum(v * v for v in point) - sum(point) ** 2)

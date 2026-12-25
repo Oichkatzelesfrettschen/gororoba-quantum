@@ -444,9 +444,9 @@ Survives:
 - Series (`exp_log_series`): the series of exp(9) converges in Q_3, since the n-th term, n >= 1, has valuation 2n - v_3(n!) > n,
   and its sum is 10 modulo 81 and not modulo 243. [E]
 - The Connes distance of two points of the complete graph K_n, n >= 2, every off-diagonal entry of the Dirac matrix equal to m
-  != 0, is sqrt(2/n)/|m| (`connes_distance`): the commutator with diag(f) is m (1 f^T - f 1^T), of norm |m| sqrt(n |f|^2 - (sum
-  f)^2), and n (f_1 - f_2)^2 <= 2 (n |f|^2 - (sum f)^2) with equality at f = e_1 - e_2. At n = 2 it is the two-point distance
-  1/|m|. The effective resistance on the cycle C_n at graph distance d is d (n - d)/n. [T][E]
+  != 0, is sqrt(2/n)/|m| (`connes_distance`): the commutator with diag(f) is m (1 f^T - f 1^T), of norm |m| sqrt(n |f|^2 - |sum
+  f|^2) for real or complex f, and n |f_1 - f_2|^2 <= 2 (n |f|^2 - |sum f|^2) with equality at f = e_1 - e_2. At n = 2 it is the
+  two-point distance 1/|m|. The effective resistance on the cycle C_n at graph distance d is d (n - d)/n. [T][E]
 - A constant factor (`constant_rescaling`): C_p = p^(-nu) C turns the flow -beta C + gamma C^2 + delta C^3 into -beta C_p +
   gamma p^nu C_p^2 + delta p^(2 nu) C_p^3, moves each fixed point to p^(-nu) times itself, and multiplies a Dixmier trace of
   D^(-s) by p^(nu s). [T]
