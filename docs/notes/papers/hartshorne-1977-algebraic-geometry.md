@@ -50,7 +50,7 @@ Printed page numbers are the PDF page index minus 14 in Section II.7 (PDF page 1
 ## Mapping to this repository
 
 - [I] Equations of the blow-up. The proof of Proposition 7.14 (p. 164) presents the blowing-up of `Spec A` along `I = (a_0, ..., a_n)` inside `P^n_A` by the ideal of all forms that vanish on the generators. This is the defining ideal of the Rees
-  algebra of [Huneke and Swanson 2006](huneke-swanson-2006-integral-closure-ideals-rings-modules.md) (p. 110), which the A_5 fiber-cone program (`docs/evidence/a5-exceptional-fibers/ledger.tsv`, rows A5-416 and A5-418) computes by elimination
+  algebra of [Huneke and Swanson 2006](huneke-swanson-2006-integral-closure-ideals-rings-modules.md) (p. 110), which the A_5 fiber-cone program (`docs/evidence/a5-exceptional-fibers/`, rows A5-416 and A5-418) computes by elimination
   ([Greuel and Pfister 2008](greuel-pfister-2008-singular-introduction-commutative-algebra.md), Lemma 1.8.16).
 - [I] Graph closure. Section II.7 states no sentence of the form "the blowing-up is the closure of the graph of `x -> [a_0(x) : ... : a_n(x)]`". Proposition 7.13 (b), Proposition 7.16 and Example 7.17.3 give the parts (an isomorphism over the
   complement of the center, integrality for a variety, and the extension of the map to projective space); the statement itself is Proposition IV-22 of [Eisenbud and Harris 2000](eisenbud-harris-2000-geometry-of-schemes.md).

@@ -1,6 +1,6 @@
 # Methods of the A_5 fiber-cone program and the sources that justify them
 
-The A_5 fiber-cone program ([ledger](../../evidence/a5-exceptional-fibers/ledger.tsv),
+The A_5 fiber-cone program ([ledger](../../evidence/a5-exceptional-fibers/README.md),
 [findings](a5-exceptional-fiber-findings.md)) studies, at a point of a deeper nullity stratum of the 32-dimensional
 Cayley-Dickson algebra, the limits of kernels along a shallower stratum, as the special fiber of a blow-up. This note
 maps each method the ledger uses to the registered source and the numbered statement that justifies it, and names the

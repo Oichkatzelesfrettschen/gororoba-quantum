@@ -5,7 +5,7 @@ the Cayley-Dickson tower. The run was exploratory: no prediction precedes it, an
 
 ## Six nilpotent derivations
 
-Row A5-751 of the [findings ledger](../a5-exceptional-fibers/ledger.tsv) builds a polynomial chart from six nilpotent G_2
+Row A5-751 of the [findings ledger](../a5-exceptional-fibers/README.md) builds a polynomial chart from six nilpotent G_2
 derivations and records their orders, 2, 2, 3, 3, 3, 3. On the 15 imaginary sedenion coordinates G_2 acts by two copies of its
 7-dimensional representation and a trivial line. The ranks of the powers of X there give its Jordan type, which names the orbit
 (Collingwood and McGovern, *Nilpotent Orbits in Semisimple Lie Algebras*, Section 8.4, page 128: orbits 0, A_1, short A_1,

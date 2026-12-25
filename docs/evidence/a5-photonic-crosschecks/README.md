@@ -53,7 +53,7 @@ For an LCU herald implementing `L_y / alpha`, with `alpha=sum_i |c_i|`, every ba
 
 ## A5 computation frontier
 
-The [exceptional-fiber ledger](../a5-exceptional-fibers/ledger.tsv) owns the current algebraic status. As of
+The [exceptional-fiber ledger](../a5-exceptional-fibers/README.md) owns the current algebraic status. As of
 2026-11-11, E8 degree five has h5=952 at both retained primes, and the Iso, W8 and E8-to-VB full fiber equalities
 are established at both primes. E8 degree six is settled at h6 = 1666 on both headers at both primes (A5-335); A5-251 had bounded it by
 1526 <= h6 <= 1666. Its 140-dimensional
