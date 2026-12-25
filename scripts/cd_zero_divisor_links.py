@@ -36,6 +36,10 @@ from parallel import ordered_map  # noqa: E402
 SCHEMA = "cd-zero-divisor-links-v1"
 P = 2147483629
 LEVELS = (4, 5, 6, 7, 8)
+# ANU QRNG draw docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json: indices 0 to 4 for the points of each
+# level and 5 to 9 for its plane, in the order of LEVELS.
+LEVEL_SEEDS = (33268, 4214, 47489, 58756, 43103)
+PLANE_SEEDS = (5659, 4905, 47368, 35515, 18399)
 ROOT_I = next(pow(g, (P - 1) // 4, P) for g in range(2, 50) if pow(g, (P - 1) // 2, P) == P - 1)
 HALF = (P + 1) // 2
 Array = np.ndarray[Any, np.dtype[np.int64]]
@@ -147,7 +151,7 @@ CHUNK = 256
 def plane(n: int) -> tuple[Array, Array, Array]:
     """The random plane a x + b y + c of level n, from its own seed."""
     m = (1 << (n - 1)) - 1
-    rng = np.random.default_rng(100 + n)
+    rng = np.random.default_rng(PLANE_SEEDS[LEVELS.index(n)])
     a, b, c = (rng.integers(1, P, (1, m)) for _ in range(3))
     return a, b, c
 
@@ -216,7 +220,7 @@ def determinant_holds(n: int, rng: np.random.Generator) -> bool:
 
 
 def level(n: int) -> dict[str, Any]:
-    rng = np.random.default_rng(n)
+    rng = np.random.default_rng(LEVEL_SEEDS[LEVELS.index(n)])
     m = (1 << (n - 1)) - 1
     z = rng.integers(1, P, (4, m))
     c = c_matrix(n, z)

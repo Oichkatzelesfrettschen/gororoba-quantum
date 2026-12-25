@@ -39,8 +39,9 @@ def test_level_five_recomputes() -> None:
 
 def test_quartic_and_quadric_at_level_five() -> None:
     """At level 5 F_5 = Q G vanishes at a zero of Q."""
-    rng = np.random.default_rng(0)
-    require(int(record.cofactor(5, record.null_vector(rng, 15))[0]) == 0)
+    null = np.zeros((1, 15), dtype=np.int64)
+    null[0, 0], null[0, 1] = 1, record.ROOT_I
+    require(int(record.cofactor(5, null)[0]) == 0)
 
 
 @pytest.mark.parametrize(
