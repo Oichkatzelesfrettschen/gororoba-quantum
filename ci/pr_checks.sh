@@ -192,7 +192,7 @@ tests | contracts)
 	if [ "$check" = contracts ]; then
 		set -- tests/gororoba_quantum/test_contract_suites.py "$@"
 	elif [ $# -eq 0 ]; then
-		# TEST_SHARD splits the suite: K/N by measured time in pr.yml, core and scripts between two jobs of full.yml.
+		# TEST_SHARD splits the suite: K/N by measured time for local runs, core and scripts between two jobs of full.yml.
 		case ${TEST_SHARD:-all} in
 		all) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py ;;
 		core) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py --ignore=tests/scripts ;;

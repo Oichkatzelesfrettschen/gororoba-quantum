@@ -4219,6 +4219,18 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_kernel_frames.py check results/iqm/cases/a5-kernel-frames-garnet",
+      "name": "core-iqm-kernel-frames-case",
+      "seconds": 30.0,
+      "replays": [
+        "results/iqm/cases/a5-kernel-frames-garnet/cases.json",
+        "results/iqm/cases/a5-kernel-frames-garnet/circuits",
+        "results/iqm/cases/a5-kernel-frames-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,
@@ -6394,6 +6406,42 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_moment_scaling.py --check docs/evidence/cd-gram-moment-scaling/result.json",
+      "name": "core-cd-gram-moment-scaling",
+      "seconds": 1500.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-moment-scaling/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_moment_scaling.py --self-test",
+      "name": "core-cd-gram-moment-scaling-self-test",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_sampler_frontier.py --check docs/evidence/cd-gram-sampler-frontier/result.json",
+      "name": "core-cd-gram-sampler-frontier",
+      "seconds": 410.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-sampler-frontier/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_sampler_frontier.py --self-test",
+      "name": "core-cd-gram-sampler-frontier-self-test",
+      "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "if [ \"${GOROROBA_SINGULAR_REQUIRED:-0}\" = 1 ]; then \"$PYTHON\" -B -W error scripts/a5_w8_special_fiber_subloci.py --check docs/evidence/a5-w8-special-fiber-subloci/result.json; else echo \"skipped: Singular 4.4 is absent here; rerun with GOROROBA_SINGULAR_REQUIRED=1 on a host with Singular 4.4 to replay this record\"; exit 77; fi",
       "name": "core-a5-w8-special-fiber-subloci",
       "requires": [
@@ -7054,6 +7102,40 @@
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/unit_section_topology.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/unit_section_topology.py --self-test",
       "name": "core-748",
       "seconds": 6.7
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --check docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json",
+      "name": "core-782",
+      "seconds": 13.0,
+      "replays": [
+        "docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test",
+      "name": "core-783",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --check docs/evidence/a5-kernel-bundles-nullity8/q1-homology-screen-result.json",
+      "name": "core-784",
+      "seconds": 0.4,
+      "replays": [
+        "docs/evidence/a5-kernel-bundles-nullity8/q1-homology-screen-result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --self-test",
+      "name": "core-785",
+      "seconds": 0.7
     },
     {
       "suite": "core",
@@ -9259,6 +9341,26 @@
       "workers": 1,
       "requires": [
         "singular"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_kernel_frames.py analyze results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b --out results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/analysis.json --replay",
+      "name": "core-iqm-kernel-frames-analysis",
+      "seconds": 4.3,
+      "replays": [
+        "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_kernel_contrast.py --check",
+      "name": "core-iqm-kernel-contrast",
+      "seconds": 7.2,
+      "replays": [
+        "results/iqm/proposals/a5-kernel-frames-garnet/contrast.json"
       ]
     }
   ],

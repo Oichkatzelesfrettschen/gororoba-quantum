@@ -1,0 +1,175 @@
+{
+ "calibrated_day_before": {
+  "s124": 0.122,
+  "s808": 0.577
+ },
+ "frame_counts": {
+  "s124": {
+   "copies_chi_square": 4.9,
+   "copies_freedom": 12,
+   "excess_probability": 0.0102,
+   "frames_chi_square": 189.8,
+   "frames_freedom": 72,
+   "log10_p": -11.8,
+   "log10_p_at_1.54": -3.8,
+   "pooled_error": 0.1471
+  },
+  "s808": {
+   "copies_chi_square": 12.3,
+   "copies_freedom": 12,
+   "excess_probability": 0.0141,
+   "frames_chi_square": 312.9,
+   "frames_freedom": 72,
+   "log10_p": -31.0,
+   "log10_p_at_1.54": -13.7,
+   "pooled_error": 0.0672
+  }
+ },
+ "listed_frame_spread": {
+  "s124": 0.0036,
+  "s808": 0.001
+ },
+ "retained_readings": {
+  "first star, 2026-11-28": {
+   "copies": {
+    "chi_square": 867,
+    "freedom": 612
+   },
+   "s016": {
+    "exact": 16.0,
+    "reading": 15.94,
+    "se": 0.1
+   },
+   "s124": {
+    "exact": 4.0,
+    "reading": 4.83,
+    "se": 0.11
+   },
+   "s412": {
+    "exact": 12.0,
+    "reading": 12.12,
+    "se": 0.1
+   },
+   "s808": {
+    "exact": 8.0,
+    "reading": 8.13,
+    "se": 0.08
+   }
+  },
+  "first star, 2026-11-30": {
+   "copies": {
+    "chi_square": 719,
+    "freedom": 612
+   },
+   "s016": {
+    "exact": 16.0,
+    "reading": 15.98,
+    "se": 0.12
+   },
+   "s124": {
+    "exact": 4.0,
+    "reading": 4.41,
+    "se": 0.14
+   },
+   "s412": {
+    "exact": 12.0,
+    "reading": 12.36,
+    "se": 0.14
+   },
+   "s808": {
+    "exact": 8.0,
+    "reading": 7.62,
+    "se": 0.09
+   }
+  },
+  "second star, 2026-12-24": {
+   "copies": {
+    "chi_square": 700,
+    "freedom": 612
+   },
+   "s016": {
+    "exact": 16.0,
+    "reading": 16.12,
+    "se": 0.13
+   },
+   "s124": {
+    "exact": 4.0,
+    "reading": 4.43,
+    "se": 0.23
+   },
+   "s412": {
+    "exact": 12.0,
+    "reading": 13.25,
+    "se": 0.21
+   },
+   "s808": {
+    "exact": 8.0,
+    "reading": 8.41,
+    "se": 0.11
+   }
+  }
+ },
+ "runs": {
+  "2026-11-28": {
+   "calibrated": {
+    "s124": 0.704,
+    "s808": 0.893
+   },
+   "excess_loss": {
+    "s124": 0.07,
+    "s808": 0.08
+   },
+   "kept": 0.887,
+   "measured": {
+    "s124": 0.655,
+    "s808": 0.824
+   }
+  },
+  "2026-11-30": {
+   "calibrated": {
+    "s124": 0.662,
+    "s808": 0.873
+   },
+   "excess_loss": {
+    "s124": -0.0,
+    "s808": 0.04
+   },
+   "kept": 0.887,
+   "measured": {
+    "s124": 0.664,
+    "s808": 0.838
+   }
+  },
+  "2026-12-25 first-a": {
+   "calibrated": {
+    "s124": 0.627,
+    "s808": 0.854
+   },
+   "excess_loss": {
+    "s124": 0.6,
+    "s808": 0.38
+   },
+   "kept": 0.781,
+   "measured": {
+    "s124": 0.345,
+    "s808": 0.584
+   }
+  },
+  "2026-12-25 first-b": {
+   "calibrated": {
+    "s124": 0.627,
+    "s808": 0.854
+   },
+   "excess_loss": {
+    "s124": 0.58,
+    "s808": 0.36
+   },
+   "kept": 0.787,
+   "measured": {
+    "s124": 0.352,
+    "s808": 0.594
+   }
+  }
+ },
+ "schema": "iqm-kernel-contrast-v1"
+}

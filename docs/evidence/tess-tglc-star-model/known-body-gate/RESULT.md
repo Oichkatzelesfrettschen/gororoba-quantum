@@ -152,6 +152,38 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   that the runs cover other controls and exits 1 (record K11). This shows the loss of every scored body; no smaller
   loss has been shown on real data.
 
+## Second verdict from the asteroid set
+
+`judge-set` compares two score tables of the asteroid set, or two columns of one, by the mean log ratio of the z of
+each body, with the bodies of one 256-pixel core left out together in the jackknife
+([known_body_gate.py](../../../../gororoba_quantum/tess/known_body_gate.py), `judge_set`). Better or worse needs a mean
+further from zero than 1.645 standard errors.
+
+    "$PYTHON" known_body_scores.py judge-set asteroid-calibration/asteroid-scores.tsv --columns raw_z,star_z
+
+The before table alone chooses the bodies, so a change cannot remove the bodies it hurts: a body whose before score
+is not positive or is capped is left out. A kept body whose after score is below 0.1 times its before score, a score at
+or below zero included, enters at that floor, a loss of 90 percent. A kept body capped after stays with its score, a
+lower bound of its gain.
+
+Measured on [asteroid-scores.tsv](../asteroid-calibration/asteroid-scores.tsv), star-subtracted after raw scores:
+better, exit 0; the exchanged columns read worse, exit 1.
+
+| Before, after | Bodies kept | Before not positive | Capped before | At the floor | Capped after | Mean ln ratio | Standard error | Smallest visible change |
+|---|---|---|---|---|---|---|---|---|
+| raw, star | 3588 | 49 | 520 | 19 | 334 | +0.2990 | 0.0088 | ratio 1.0145 |
+| star, raw | 3252 | 51 | 854 | 19 | 0 | -0.3354 | 0.0086 | ratio 1.0142 |
+
+Both rows use 64 cores. Limits:
+
+- The bodies move 25 to 60 arcsec an hour, so the verdict does not test how much of a slow body the background removes.
+- A body capped or not positive before leaves the mean, so the verdict does not read a change in those bodies.
+- The floor bounds the weight of one lost body at ln 0.1: a gain of the others larger than that share still reads better.
+- A gain has no ceiling, and a body with a small before score that is noise tends to rise in a new scoring, toward
+  better. The bodies with a before score below 1 add 0.0005 to the first mean and -0.0024 to the second.
+- The smallest visible change holds for the spread of this comparison; another change has its own standard error.
+- The retained table compares the two star treatments only. A verdict on another change needs two scored tables.
+
 ## Limits
 
 - The gate reads forced scores; the blind finds enter as lists that the caller supplies.
@@ -165,6 +197,7 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
     "$PYTHON" known-body-gate/score_factors.py s19 SCRATCH OUT.tsv CONES
     "$PYTHON" known_body_scores.py score WORKDIR OUT.npz [--variant V2k30]
     "$PYTHON" known_body_scores.py judge BEFORE.npz AFTER.npz
+    "$PYTHON" known_body_scores.py judge-set BEFORE.tsv AFTER.tsv [--column star_z]
     "$PYTHON" known-body-gate/gate_power.py SCORES.npz
 
 SCRATCH is the workspace scratch directory with the sector 19 CCD 3 cube and the strips; the three scoring commands
