@@ -358,7 +358,8 @@ tripotent. The text outside both choices stays unread. These statements have a s
 - **Holds [T].** Nonzero sedenions x, y with x y = 0 are orthogonal. L_x is Re(x) plus a skew matrix, so x and likewise y are imaginary, and
   (x, y) = -Re(x y) = 0.
 - **Holds, checked exactly.** {x, y, z} = ((x y*) z + (z y*) x)/2 satisfies the Jordan triple identity on every basis 5-tuple of the quaternions and the
-  octonions and fails it for the sedenions. An element with p^3 = p under the product is 0, 1 or -1 there, while every unit vector has
+  octonions and fails it for the sedenions (gororoba-open `crates/gororoba_algebra/src/physics/tripotent_topology.rs`, function
+  `triple_product`, at commit 75efb870f). An element with p^3 = p under the product is 0, 1 or -1 there, while every unit vector has
   (p p*) p = p, so the two senses of "tripotent" differ.
 - **Holds in part.** Four of seven box-kites vanish at the strut constants 9 to 15 in dimension 32. In dimension 64 the visible numbers are 35, 19, 7 and 23, and
   no strut constant hides 19, as one conversation states ([box-kites by strut constant](../../evidence/cd-box-kite-strut-counts/README.md)).
