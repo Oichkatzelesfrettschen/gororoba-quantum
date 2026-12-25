@@ -32,11 +32,6 @@ EXPECTED: dict[str, tuple[frozenset[str], str]] = {
     "test_groups_without_per_placement_laws_plan_byte_identically[design_a]": (MACOS, IDENTITY),
     "tests/gororoba_quantum/test_composite_placement.py::"
     "test_groups_without_per_placement_laws_plan_byte_identically[design_c_8_1_4]": (MACOS, IDENTITY),
-    "tests/scripts/test_ascella_physical_models.py::test_planted_heater_gain_is_recovered": (
-        MACOS,
-        "L-BFGS-B stops ABNORMAL in its line search 5.3e-9 from the planted gain (finite-difference gradient 0.19"
-        " at the optimum), and fit_parameters accepts only a reported convergence (issue 805)",
-    ),
     "tests/test_msq_envelope.py::test_batched_brentq_replays_scipy_brentq": (
         MACOS,
         "after equal objective values the batched interpolation step and SciPy's compiled brentq step differ by 2 ulp"
