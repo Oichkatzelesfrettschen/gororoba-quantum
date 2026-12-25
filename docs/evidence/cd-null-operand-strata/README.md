@@ -133,6 +133,14 @@ Moreno (1998) and Biss, Dugger and Isaksen (2008) treat real zero divisors, wher
 role and the value 10 were not found in the notes and papers held here, by keyword search on 2026-12-25. The proof is elementary, and
 the result may be folklore.
 
+## Lean
+
+For c with nonzero real part the count is proved in Lean over every field with 2 != 0, in the form 2 dim ker L_(c + y) = dim ker (L_y^2 - N(c)):
+`Tower.two_mul_finrank_ker_mulLeft_add` in gororoba-math `lean/GororobaMath/CayleyDickson/NullOperandCount.lean`, sha256
+`870dbc35aa1c89441c08fb094c8530858287d3dc5478e0b01e630e5be8270e7d`, from the factorization (c + y)((c' - y) x) = N(c) x - y(y x), `Tower.add_mul_sub_mul_eq` in
+`lean/GororobaMath/CayleyDickson/NullOperandFactor.lean`, sha256 `71bbb61294e1c880ddbe4069e12017281faa93e0b3918dde5d9ea50437b0de56`, both at gororoba-math commit d71af8757.
+The case c = beta e_h, and the jump at c = 0, are proved by hand only.
+
 ## Reproduce
 
     GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/cd_null_operand_strata.py \
