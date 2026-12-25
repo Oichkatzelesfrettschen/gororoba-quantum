@@ -370,8 +370,8 @@ known paragraphs carry notation, so they measure the reader on that kind of text
 - The coordinate valuation vectors of the elements of A_5(K) with G(z) = 0 and q_0 or s_0 different from 0. D6 decides
   each element, and its Corollary 2 each vector with q_0 = s_0 = 0 and each vector of Q(z) = 0; with m != 0 the terms
   (f.f)(g.g), 2 m^2 (f.g) and m^4 of G share coordinates, and no exact list of vectors is known. L1' and Corollary 3 of
-  D6 are necessary there, and together with L2 and L3 they are not sufficient: for p = p_1 e_1, q = q_0, r = 0, s = s_0
-  + s_2 e_2 with v(s_0) > 0 and the other three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|,
+  D6 are necessary there, and together with L2 and L3 they are not sufficient: at p = p_1 e_1, q = q_0, r = 0,
+  s = s_2 e_2 + s_0 with v(s_0) > 0 and the other three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|,
   and Q(z) = 0 fails T2. At p_1 = q_0 = 1, s_0 = 1/29, s_2 = 41/29 the norms agree, the inequalities hold and the rank
   is 32.
 - A machine-checked proof of Corollary 3 of D6, of the condition "for every vector" and of the valuation part of

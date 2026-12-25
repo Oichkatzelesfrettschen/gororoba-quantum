@@ -701,11 +701,11 @@ def d6():
         ({2: 2, 3: 1, 8: 2, 9: -2, 24: -2, 26: -2}, (True, True, False)),
         ({1: 2, 10: 1, 17: 1, 26: 1}, (True, False, True)),
         ({1: 1, 9: 1}, (True, False, True)),
-        ({17: 1, 25: 1}, (True, False, True)),
         ({8: F(3, 2), 17: 1, 25: 1}, (False, False, True)),
     ):
         x = sparse(entries)
-        require(left_rank(x) == 32 and level_five_sharp(x) == laws, f"the laws that fail at {entries}")
+        for w in (x, x[16:] + x[:16]):
+            require(left_rank(w) == 32 and level_five_sharp(w) == laws, f"the laws that fail at {entries}")
     return (
         f"D6: singular exactly when the real parts vanish and Q or G does, on {len(found)} kernel elements, as many "
         "neighbors and 11 named elements; the two forms of G agree on each; the sharper laws hold on the kernel"
