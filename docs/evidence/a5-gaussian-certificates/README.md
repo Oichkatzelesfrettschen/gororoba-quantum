@@ -21,7 +21,7 @@ from them:
 
 | File | Why it stays here |
 | --- | --- |
-| `span_certificate.py`, `render_span.py`, `span.json` and this README | row A5-500 of [the findings ledger](../a5-exceptional-fibers/README.md) cites them as evidence, and `tests/test_a5_findings_ledger.py` requires every cited file to exist |
+| `span_certificate.py`, `render_span.py`, `span.json` and this README | row A5-500 of [the findings ledger](../a5-exceptional-fibers/ledger.tsv) cites them as evidence, and `tests/test_a5_findings_ledger.py` requires every cited file to exist |
 | `gaussian_certificates.py` | `render_span.py` and `span_certificate.py` import it, so they run and type-check (`sources-122`) only with it beside them |
 | `left-inverses.json` | `gaussian_certificates.py` names it (`LEFT_INVERSES`) and `span_certificate.py --left-inverses` reads it, which `--verify`, `--check` and the test `test_a5_gaussian_certificates.py` need |
 | [source_hashes.sha256](source_hashes.sha256) | the sha256 of the seven gororoba-math sources that the retained records bind (the three generated files and `GaussianIntegerHom.v`, `MatrixLeftInverseCertificate.v`, `MatrixSplittingCertificate.v` and `CdTowerLeibnizSystem.v`), which `gororoba_quantum/math_sources.py` reads |

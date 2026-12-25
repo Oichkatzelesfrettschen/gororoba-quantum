@@ -13,6 +13,7 @@ d1a5fee2e. Last: the Advisor.
 | `sort_files` raises `ValueError` on an empty file and leaves a staged file after a failed write | agy | fixed, with a test |
 | No test shows that the results index and the audit bind the resolved file | agy | fixed: one assertion in each test file |
 | About 30 documents link `ledger.tsv` for rows that are resolved | DeepSeek | fixed: they link the README, which names both files; two notes bound by digest in `docs/state/plans` keep their link |
+| `docs/evidence/a5-gaussian-certificates/README.md` keeps its bytes by the root guide, as evidence of A5-500 | Codex | fixed: the file is as on main, and its link still opens `ledger.tsv` |
 | `check_filing` alone passes an id that stands in both files with a fitting status in each | DeepSeek | boundary: `check` reports the repeated id, and `--check` and the results index run both |
 | The cleanup after a failed write can raise a second error | DeepSeek | boundary: the first staged file is gone by then, and the run still ends with an `OSError` |
 | `evidence_pivots.md` of the pathion kernel map lags 42 later runs | both | present on main before this change; it has a row of its own in the work ledger |
