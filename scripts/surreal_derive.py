@@ -2,190 +2,387 @@
 D1 birthday as code length; D2 the archive's entropy and recursion formulas; D3 rank of a tensor with surreal entries;
 D4 valuations of the coordinates of a sedenion zero divisor over an ordered valued field.
 Exact arithmetic only (int, Fraction, the CNF class of surreal_core)."""
-import sys, itertools, random
+
+import itertools
+import random
+import sys
 from fractions import Fraction as F
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from surreal_core import CNF, _c, OMEGA, EPS, ONE, CZERO, simplest_between, dyadic_birthday, sign_expansion
+from surreal_core import CNF, CZERO, EPS, OMEGA, ONE, _c, dyadic_birthday, sign_expansion, simplest_between
+
 
 def require(c, msg):
-    if not c: raise AssertionError(msg)
+    if not c:
+        raise AssertionError(msg)
+
 
 # ---- D1: birthday = code length ---------------------------------------------------------------------------------
 def d1():
-    vals = {F(0)}; per_day = {0: 1}
+    vals = {F(0)}
+    per_day = {0: 1}
     for n in range(1, 11):
-        cur = sorted(vals); new = {simplest_between(cur[i - 1] if i else None, cur[i] if i < len(cur) else None) for i in range(len(cur) + 1)}
-        vals |= new; per_day[n] = len(new)
-        require(len(new) == 2 ** n and all(len(sign_expansion(v)) == n for v in new), 'day %d census' % n)
-        require(sum(F(1, 2 ** dyadic_birthday(v)) for v in new) == 1, 'Kraft equality on day %d' % n)
-    # stopping walk: at each number stop with probability 1/2, else step to its left or right child with probability 1/4 each.
-    # A number of birthday n has mass 2^-(2n+1): a prefix code of 2n + 1 bits (two per sign, one to stop). Day n has mass 2^-(n+1).
-    N = 10; mass = sum(F(per_day[n], 2 ** (2 * n + 1)) for n in range(N + 1)); require(mass == 1 - F(1, 2 ** (N + 1)), 'stopping measure')
-    mean = sum(F(n * per_day[n], 2 ** (2 * n + 1)) for n in range(N + 1)); require(mean == 1 - F(N + 2, 2 ** (N + 1)), 'mean birthday tends to 1')
-    require(sum(F(n, 2 ** n) for n in range(1, N + 1)) == 2 - F(N + 2, 2 ** N), 'sum n 2^-n = 2 - (N+2) 2^-N')
-    return 'D1: day n holds 2^n new numbers for n = 1..10, each with a sign expansion of n signs; sum over a day of 2^-birthday = 1; the stopping walk gives code length 2 birthday + 1 and mean birthday 1'
+        cur = sorted(vals)
+        new = {
+            simplest_between(cur[i - 1] if i else None, cur[i] if i < len(cur) else None) for i in range(len(cur) + 1)
+        }
+        vals |= new
+        per_day[n] = len(new)
+        require(len(new) == 2**n and all(len(sign_expansion(v)) == n for v in new), f"day {n} census")
+        require(sum(F(1, 2 ** dyadic_birthday(v)) for v in new) == 1, f"Kraft equality on day {n}")
+    # stopping walk: at each number stop with probability 1/2, else step to its left or right child with probability
+    # 1/4 each.
+
+    # A number of birthday n has mass 2^-(2n+1): a prefix code of 2n + 1 bits (two per sign, one to stop). Day n has
+    # mass 2^-(n+1).
+
+    N = 10
+    mass = sum(F(per_day[n], 2 ** (2 * n + 1)) for n in range(N + 1))
+    require(mass == 1 - F(1, 2 ** (N + 1)), "stopping measure")
+    mean = sum(F(n * per_day[n], 2 ** (2 * n + 1)) for n in range(N + 1))
+    require(mean == 1 - F(N + 2, 2 ** (N + 1)), "mean birthday tends to 1")
+    require(sum(F(n, 2**n) for n in range(1, N + 1)) == 2 - F(N + 2, 2**N), "sum n 2^-n = 2 - (N+2) 2^-N")
+    return (
+        "D1: day n holds 2^n new numbers for n = 1..10, each with a sign expansion of n signs; sum over a day of "
+        "2^-birthday = 1; the stopping walk gives code length 2 birthday + 1 and mean birthday 1"
+    )
+
 
 # ---- D2: the archive formulas, as identities in the coefficient of ln 2 --------------------------------------------
 def d2():
-    S = lambda x: F(x, 2 ** x)                              # S(A_x) / ln 2 = x 2^-x = -p log2 p at p = 2^-x
+    def S(x):
+        return F(x, 2**x)  # S(A_x) / ln 2 = x 2^-x = -p log2 p at p = 2^-x
+
     for x in range(3, 40):
-        require(S(x - 1) - S(x) == F(x - 2, 2 ** x), 'difference')         # exact: (x - 2) 2^-x, positive for x > 2
-        require(S(x - 1) - S(x) != -F(1, 2 ** x), 'archive value')         # the archive states about -2^-x for large x
-    require(S(0) - S(1) == -F(1, 2), 'the two expressions agree at x = 1 only')
+        require(S(x - 1) - S(x) == F(x - 2, 2**x), "difference")  # exact: (x - 2) 2^-x, positive for x > 2
+        require(S(x - 1) - S(x) != -F(1, 2**x), "archive value")  # the archive states about -2^-x for large x
+    require(S(0) - S(1) == -F(1, 2), "the two expressions agree at x = 1 only")
+
     # S_(n+1) = S_n / 2 + f(n): closed form, and the forward difference is -S_n/2 + f(n) (f, not f')
-    f = lambda n: F(n * n + 1, 3); s = F(5)
+    def f(n):
+        return F(n * n + 1, 3)
+
+    s = F(5)
     for n in range(12):
-        closed = F(5, 2 ** n) + sum(f(k) / 2 ** (n - 1 - k) for k in range(n)); require(closed == s, 'closed form'); 
-        require((s / 2 + f(n)) - s == -s / 2 + f(n), 'difference form'); s = s / 2 + f(n)
-    return 'D2: S(A_(x-1)) - S(A_x) = (x - 2) 2^-x ln 2 (the archive value -2^-x ln 2 fails); the recursion has forward difference -S/2 + f'
+        closed = F(5, 2**n) + sum(f(k) / 2 ** (n - 1 - k) for k in range(n))
+        require(closed == s, "closed form")
+        require((s / 2 + f(n)) - s == -s / 2 + f(n), "difference form")
+        s = s / 2 + f(n)
+    return (
+        "D2: S(A_(x-1)) - S(A_x) = (x - 2) 2^-x ln 2 (the archive value -2^-x ln 2 fails); the recursion has "
+        "forward difference -S/2 + f"
+    )
+
 
 # ---- D3: tensors with surreal entries ----------------------------------------------------------------------------
 def hyperdet(t):
-    a = lambda i, j, k: t[(i, j, k)]
-    return (a(0,0,0)*a(0,0,0)*a(1,1,1)*a(1,1,1) + a(0,0,1)*a(0,0,1)*a(1,1,0)*a(1,1,0) + a(0,1,0)*a(0,1,0)*a(1,0,1)*a(1,0,1) + a(1,0,0)*a(1,0,0)*a(0,1,1)*a(0,1,1)
-            - 2*(a(0,0,0)*a(0,0,1)*a(1,1,0)*a(1,1,1) + a(0,0,0)*a(0,1,0)*a(1,0,1)*a(1,1,1) + a(0,0,0)*a(1,0,0)*a(0,1,1)*a(1,1,1)
-                 + a(0,0,1)*a(0,1,0)*a(1,0,1)*a(1,1,0) + a(0,0,1)*a(1,0,0)*a(0,1,1)*a(1,1,0) + a(0,1,0)*a(1,0,0)*a(0,1,1)*a(1,0,1))
-            + 4*(a(0,0,0)*a(0,1,1)*a(1,0,1)*a(1,1,0) + a(0,0,1)*a(0,1,0)*a(1,0,0)*a(1,1,1)))
-def rank1(u, v, w): return {(i, j, k): u[i] * v[j] * w[k] for i in (0, 1) for j in (0, 1) for k in (0, 1)}
+    def a(i, j, k):
+        return t[(i, j, k)]
+
+    return (
+        a(0, 0, 0) * a(0, 0, 0) * a(1, 1, 1) * a(1, 1, 1)
+        + a(0, 0, 1) * a(0, 0, 1) * a(1, 1, 0) * a(1, 1, 0)
+        + a(0, 1, 0) * a(0, 1, 0) * a(1, 0, 1) * a(1, 0, 1)
+        + a(1, 0, 0) * a(1, 0, 0) * a(0, 1, 1) * a(0, 1, 1)
+        - 2
+        * (
+            a(0, 0, 0) * a(0, 0, 1) * a(1, 1, 0) * a(1, 1, 1)
+            + a(0, 0, 0) * a(0, 1, 0) * a(1, 0, 1) * a(1, 1, 1)
+            + a(0, 0, 0) * a(1, 0, 0) * a(0, 1, 1) * a(1, 1, 1)
+            + a(0, 0, 1) * a(0, 1, 0) * a(1, 0, 1) * a(1, 1, 0)
+            + a(0, 0, 1) * a(1, 0, 0) * a(0, 1, 1) * a(1, 1, 0)
+            + a(0, 1, 0) * a(1, 0, 0) * a(0, 1, 1) * a(1, 0, 1)
+        )
+        + 4 * (a(0, 0, 0) * a(0, 1, 1) * a(1, 0, 1) * a(1, 1, 0) + a(0, 0, 1) * a(0, 1, 0) * a(1, 0, 0) * a(1, 1, 1))
+    )
+
+
+def rank1(u, v, w):
+    return {(i, j, k): u[i] * v[j] * w[k] for i in (0, 1) for j in (0, 1) for k in (0, 1)}
+
+
 def d3():
     idx = list(itertools.product((0, 1), repeat=3))
-    W = {i: _c(1 if sum(i) == 1 else 0) for i in idx}                      # a(x)a(x)b + a(x)b(x)a + b(x)a(x)a, a = e0, b = e1
-    require(hyperdet(W) == CZERO, 'W has zero hyperdeterminant')
-    # slices M0 = [[0,1],[1,0]] (invertible), M1 = [[1,0],[0,0]]: M0^-1 M1 = [[0,0],[1,0]] is nilpotent and nonzero, so the pencil is
+    W = {i: _c(1 if sum(i) == 1 else 0) for i in idx}  # a(x)a(x)b + a(x)b(x)a + b(x)a(x)a, a = e0, b = e1
+    require(hyperdet(W) == CZERO, "W has zero hyperdeterminant")
+    # slices M0 = [[0,1],[1,0]] (invertible), M1 = [[1,0],[0,0]]: M0^-1 M1 = [[0,0],[1,0]] is nilpotent and nonzero,
+    # so the pencil is
+
     # not diagonalizable and the rank of W exceeds 2 over every field
-    N = [[0, 0], [1, 0]]; N2 = [[sum(N[i][k] * N[k][j] for k in (0, 1)) for j in (0, 1)] for i in (0, 1)]
-    require(N2 == [[0, 0], [0, 0]] and N != [[0, 0], [0, 0]], 'nilpotent pencil')
-    e = EPS; u = (ONE, e)                                                    # a + eps b
+    N = [[0, 0], [1, 0]]
+    N2 = [[sum(N[i][k] * N[k][j] for k in (0, 1)) for j in (0, 1)] for i in (0, 1)]
+    require(N2 == [[0, 0], [0, 0]] and N != [[0, 0], [0, 0]], "nilpotent pencil")
+    e = EPS
+    u = (ONE, e)  # a + eps b
     p, q = rank1(u, u, u), rank1((ONE, CZERO), (ONE, CZERO), (ONE, CZERO))
-    T = {i: OMEGA * (p[i] - q[i]) for i in idx}                              # omega ((a + eps b)^(x)3 - a^(x)3): two rank-one terms
+    T = {i: OMEGA * (p[i] - q[i]) for i in idx}  # omega ((a + eps b)^(x)3 - a^(x)3): two rank-one terms
     diff = {i: T[i] - W[i] for i in idx}
-    require(all(d == CZERO or d.valuation() > CZERO for d in diff.values()), 'T - W is infinitesimal in every entry')
-    require(any(d != CZERO for d in diff.values()), 'nonzero difference')
-    # lambda u^(x)3 + mu v^(x)3 has hyperdeterminant (lambda mu)^2 det[u v]^6: here (omega^2)^2 eps^6 = eps^2, positive and infinitesimal
-    hd = hyperdet(T); require(hd == e * e and hd > CZERO, 'hyperdeterminant of T is eps^2')
-    # a generic two-term tensor at infinitesimal distance: omega ((a + eps b)^(x)3 - (a - eps b)^(x)3) / 2 has positive hyperdeterminant
-    um = (ONE, -e); p2 = rank1(um, um, um)
+    require(all(d == CZERO or d.valuation() > CZERO for d in diff.values()), "T - W is infinitesimal in every entry")
+    require(any(d != CZERO for d in diff.values()), "nonzero difference")
+    # lambda u^(x)3 + mu v^(x)3 has hyperdeterminant (lambda mu)^2 det[u v]^6: here (omega^2)^2 eps^6 = eps^2,
+    # positive and infinitesimal
+
+    hd = hyperdet(T)
+    require(hd == e * e and hd > CZERO, "hyperdeterminant of T is eps^2")
+    # a generic two-term tensor at infinitesimal distance: omega ((a + eps b)^(x)3 - (a - eps b)^(x)3) / 2 has
+    # positive hyperdeterminant
+
+    um = (ONE, -e)
+    p2 = rank1(um, um, um)
     T2 = {i: OMEGA * (p[i] - p2[i]) * F(1, 2) for i in idx}
     d2_ = {i: T2[i] - W[i] for i in idx}
-    require(all(d == CZERO or d.valuation() > CZERO for d in d2_.values()), 'T2 - W infinitesimal')
-    h2 = hyperdet(T2); require(h2 == 4 * e * e and h2.valuation() == _c(2), 'hyperdeterminant of T2 is 4 eps^2')
-    require(d2_[(1, 1, 1)] == e * e and sum(1 for d in d2_.values() if d != CZERO) == 1, 'T2 - W = eps^2 b^(x)3')
-    return 'D3: W has rank 3 and hyperdeterminant 0; omega((a+eps b)^3 - a^3) has hyperdeterminant eps^2; omega((a+eps b)^3 - (a-eps b)^3)/2 = W + eps^2 b^3 has hyperdeterminant 4 eps^2 > 0'
+    require(all(d == CZERO or d.valuation() > CZERO for d in d2_.values()), "T2 - W infinitesimal")
+    h2 = hyperdet(T2)
+    require(h2 == 4 * e * e and h2.valuation() == _c(2), "hyperdeterminant of T2 is 4 eps^2")
+    require(d2_[(1, 1, 1)] == e * e and sum(1 for d in d2_.values() if d != CZERO) == 1, "T2 - W = eps^2 b^(x)3")
+    return (
+        "D3: W has rank 3 and hyperdeterminant 0; omega((a+eps b)^3 - a^3) has hyperdeterminant eps^2; "
+        "omega((a+eps b)^3 - (a-eps b)^3)/2 = W + eps^2 b^3 has hyperdeterminant 4 eps^2 > 0"
+    )
+
 
 # ---- D4: sedenion zero divisors over an ordered valued field -----------------------------------------------------
 def conj(x):
     return [x[0]] + [-c for c in x[1:]]
+
+
 def cd_mul(x, y):
     """Cayley-Dickson product (a, b)(c, d) = (ac - d* b, da + b c*), any commutative coefficient ring."""
     n = len(x)
-    if n == 1: return [x[0] * y[0]]
-    h = n // 2; a, b, c, d = x[:h], x[h:], y[:h], y[h:]
-    ac = cd_mul(a, c); dsb = cd_mul(conj(d), b); da = cd_mul(d, a); bcs = cd_mul(b, conj(c))
-    return [p - q for p, q in zip(ac, dsb)] + [p + q for p, q in zip(da, bcs)]
+    if n == 1:
+        return [x[0] * y[0]]
+    h = n // 2
+    a, b, c, d = x[:h], x[h:], y[:h], y[h:]
+    ac = cd_mul(a, c)
+    dsb = cd_mul(conj(d), b)
+    da = cd_mul(d, a)
+    bcs = cd_mul(b, conj(c))
+    return [p - q for p, q in zip(ac, dsb, strict=False)] + [p + q for p, q in zip(da, bcs, strict=False)]
+
+
 def left_matrix(x):
-    n = len(x); cols = []
+    n = len(x)
+    cols = []
     for j in range(n):
-        e = [F(0)] * n; e[j] = F(1); cols.append(cd_mul(x, e))
+        e = [F(0)] * n
+        e[j] = F(1)
+        cols.append(cd_mul(x, e))
     return [[cols[j][i] for j in range(n)] for i in range(n)]
+
+
 def rank(M):
-    M = [r[:] for r in M]; r = 0; n = len(M)
+    M = [r[:] for r in M]
+    r = 0
+    n = len(M)
     for c in range(len(M[0])):
         p = next((i for i in range(r, n) if M[i][c] != 0), None)
-        if p is None: continue
+        if p is None:
+            continue
         M[r], M[p] = M[p], M[r]
         for i in range(r + 1, n):
             if M[i][c] != 0:
-                f = M[i][c] / M[r][c]; M[i] = [a - f * b for a, b in zip(M[i], M[r])]
+                f = M[i][c] / M[r][c]
+                M[i] = [a - f * b for a, b in zip(M[i], M[r], strict=False)]
         r += 1
     return r
+
+
 def criterion(x):
     a, b = x[:8], x[8:]
-    return (a[0] == 0 and b[0] == 0 and sum(p * q for p, q in zip(a, b)) == 0 and sum(p * p for p in a) == sum(q * q for q in b) and any(a))
+    return (
+        a[0] == 0
+        and b[0] == 0
+        and sum(p * q for p, q in zip(a, b, strict=False)) == 0
+        and sum(p * p for p in a) == sum(q * q for q in b)
+        and any(a)
+    )
+
+
 def d4():
     rng = random.Random(20261224)
-    # (i) the criterion against exact ranks: x = (a, b) is a zero divisor iff a, b are pure, orthogonal, of equal nonzero norm
-    hits = 0; n_on = 0
+    # (i) the criterion against exact ranks: x = (a, b) is a zero divisor iff a, b are pure, orthogonal, of equal
+    # nonzero norm
+
+    hits = 0
+    n_on = 0
     for trial in range(400):
         if trial % 2:
             x = [F(rng.randint(-3, 3)) for _ in range(16)]
-        else:                                   # a point on the cone: Pythagorean pure a, b
+        else:  # a point on the cone: Pythagorean pure a, b
             while True:
-                a = [0] + [rng.randint(-2, 2) for _ in range(7)]; b = [0] + [rng.randint(-2, 2) for _ in range(7)]
-                if any(a) and sum(p * q for p, q in zip(a, b)) == 0 and sum(p * p for p in a) == sum(q * q for q in b): break
-            x = [F(v) for v in a + b]; n_on += 1
-        r = rank(left_matrix(x)); c = criterion(x)
-        require((r < 16) == c, 'criterion fails at %r' % (x,)); require(r in (16, 12), 'nullity is 0 or 4'); hits += c
-    require(n_on == 200 and hits >= 200, 'both classes sampled')
+                a = [0] + [rng.randint(-2, 2) for _ in range(7)]
+                b = [0] + [rng.randint(-2, 2) for _ in range(7)]
+                if (
+                    any(a)
+                    and sum(p * q for p, q in zip(a, b, strict=False)) == 0
+                    and sum(p * p for p in a) == sum(q * q for q in b)
+                ):
+                    break
+            x = [F(v) for v in a + b]
+            n_on += 1
+        r = rank(left_matrix(x))
+        c = criterion(x)
+        require((r < 16) == c, f"criterion fails at {x!r}")
+        require(r in (16, 12), "nullity is 0 or 4")
+        hits += c
+    require(n_on == 200 and hits >= 200, "both classes sampled")
     # near misses: each single violation of the criterion at a point of the cone gives full rank
     near = 0
     while near < 60:
-        a = [0] + [rng.randint(-2, 2) for _ in range(7)]; b = [0] + [rng.randint(-2, 2) for _ in range(7)]
-        if not (any(a) and sum(p * q for p, q in zip(a, b)) == 0 and sum(p * p for p in a) == sum(q * q for q in b)): continue
-        x = [F(v) for v in a + b]; require(rank(left_matrix(x)) == 12, 'on the cone')
-        x1 = x[:]; x1[0] = F(rng.choice((-2, -1, 1, 2)))                       # real part in the first half
-        x2 = x[:]; x2[8] = F(rng.choice((-2, -1, 1, 2)))                       # real part in the second half
-        x3 = x[:8] + [2 * c for c in x[8:]]                                    # unequal norms, still orthogonal
-        j = next(i for i in range(1, 8) if x[i] != 0); x4 = x[:]; x4[8 + j] += 1  # dot product a_j != 0 (norms may differ too)
-        x5 = x[:8] + x[:8]                                                     # b = a: pure, equal norms, not orthogonal
+        a = [0] + [rng.randint(-2, 2) for _ in range(7)]
+        b = [0] + [rng.randint(-2, 2) for _ in range(7)]
+        if not (
+            any(a)
+            and sum(p * q for p, q in zip(a, b, strict=False)) == 0
+            and sum(p * p for p in a) == sum(q * q for q in b)
+        ):
+            continue
+        x = [F(v) for v in a + b]
+        require(rank(left_matrix(x)) == 12, "on the cone")
+        x1 = x[:]
+        x1[0] = F(rng.choice((-2, -1, 1, 2)))  # real part in the first half
+        x2 = x[:]
+        x2[8] = F(rng.choice((-2, -1, 1, 2)))  # real part in the second half
+        x3 = x[:8] + [2 * c for c in x[8:]]  # unequal norms, still orthogonal
+        j = next(i for i in range(1, 8) if x[i] != 0)
+        x4 = x[:]
+        x4[8 + j] += 1  # dot product a_j != 0 (norms may differ too)
+        x5 = x[:8] + x[:8]  # b = a: pure, equal norms, not orthogonal
         for k, xx in enumerate((x1, x2, x3, x4, x5), 1):
-            require(not criterion(xx) and rank(left_matrix(xx)) == 16, 'near miss %d is singular at %r' % (k, xx))
+            require(not criterion(xx) and rank(left_matrix(xx)) == 16, f"near miss {k} is singular at {xx!r}")
         near += 1
-    y = [F(0)] * 16; y[1] = F(1); y[9] = F(1)                               # e1 + e9: orthogonality alone fails
-    require(not criterion(y) and rank(left_matrix(y)) == 16, 'e1 + e9 is no zero divisor')
-    # (i') T1, T2 and the sufficiency construction, exact in normal forms: valuations 0..3 or infinite on seven coordinates
-    INF = None; built = 0; t1_fail = 0; t2_fail = 0
-    el = lambda val, c: CZERO if val is INF else CNF(((_c(-val), F(c)),))        # c omega^-val has valuation val
-    fin = lambda vs: [z for z in vs if z is not INF]
+    y = [F(0)] * 16
+    y[1] = F(1)
+    y[9] = F(1)  # e1 + e9: orthogonality alone fails
+    require(not criterion(y) and rank(left_matrix(y)) == 16, "e1 + e9 is no zero divisor")
+    # (i') T1, T2 and the sufficiency construction, exact in normal forms: valuations 0..3 or infinite on seven
+    # coordinates
+
+    INF = None
+    built = 0
+    t1_fail = 0
+    t2_fail = 0
+
+    def el(val, c):
+        return CZERO if val is INF else CNF(((_c(-val), F(c)),))  # c omega^-val has valuation val
+
+    def fin(vs):
+        return [z for z in vs if z is not INF]
+
     while built < 60 or t1_fail < 20 or t2_fail < 20:
-        al = [rng.choice((0, 1, 2, 3, INF)) for _ in range(7)]; be = [rng.choice((0, 1, 2, 3, INF)) for _ in range(7)]
-        if not fin(al) or not fin(be): continue
+        al = [rng.choice((0, 1, 2, 3, INF)) for _ in range(7)]
+        be = [rng.choice((0, 1, 2, 3, INF)) for _ in range(7)]
+        if not fin(al) or not fin(be):
+            continue
         sums = [(al[i] + be[i]) if al[i] is not INF and be[i] is not INF else INF for i in range(7)]
-        T1 = min(fin(al)) == min(fin(be)); e = min(fin(sums)) if fin(sums) else INF
+        T1 = min(fin(al)) == min(fin(be))
+        e = min(fin(sums)) if fin(sums) else INF
         T2 = e is INF or sums.count(e) >= 2
-        a = [el(al[i], rng.randint(1, 5)) for i in range(7)]; b = [el(be[i], rng.randint(1, 5)) for i in range(7)]
-        na = sum((z * z for z in a), CZERO); nb = sum((z * z for z in b), CZERO)
-        require(na.valuation() == _c(2 * min(fin(al))) and nb.valuation() == _c(2 * min(fin(be))), 'valuation of a sum of squares')
+        a = [el(al[i], rng.randint(1, 5)) for i in range(7)]
+        b = [el(be[i], rng.randint(1, 5)) for i in range(7)]
+        na = sum((z * z for z in a), CZERO)
+        nb = sum((z * z for z in b), CZERO)
+        require(
+            na.valuation() == _c(2 * min(fin(al))) and nb.valuation() == _c(2 * min(fin(be))),
+            "valuation of a sum of squares",
+        )
         if not T1:
-            require(na.valuation() != nb.valuation(), 'T1 fails: the norms have different valuation'); t1_fail += 1; continue
-        if not T2:                                    # the least term stands alone: no signs or units make the dot product vanish
+            require(na.valuation() != nb.valuation(), "T1 fails: the norms have different valuation")
+            t1_fail += 1
+            continue
+        if not T2:  # the least term stands alone: no signs or units make the dot product vanish
             for _ in range(4):
                 bb = [z * rng.choice((-3, -1, 1, 2)) for z in b]
-                require(sum((p * q for p, q in zip(a, bb)), CZERO).valuation() == _c(e), 'T2 fails: dot product of valuation e')
-            t2_fail += 1; continue
+                require(
+                    sum((p * q for p, q in zip(a, bb, strict=False)), CZERO).valuation() == _c(e),
+                    "T2 fails: dot product of valuation e",
+                )
+            t2_fail += 1
+            continue
         if e is not INF:
-            p = sums.index(e); s = sum((a[i] * b[i] for i in range(7) if i != p), CZERO)
-            require(s.valuation() == _c(e), 'positive terms do not cancel')
-            (ya, ca) = a[p].leading(); b[p] = -s * CNF(((-ya, 1 / ca),))
-            require(b[p].valuation() == _c(be[p]), 'the solved coordinate keeps its valuation')
-        require(sum((p_ * q for p_, q in zip(a, b)), CZERO) == CZERO, 'constructed pair is orthogonal')
-        nb = sum((z * z for z in b), CZERO); require(na.valuation() == nb.valuation(), 'norm ratio has valuation 0')
-        require(all((b[i] == CZERO) == (be[i] is INF) and (be[i] is INF or b[i].valuation() == _c(be[i])) for i in range(7)), 'pattern realized')
+            p = sums.index(e)
+            s = sum((a[i] * b[i] for i in range(7) if i != p), CZERO)
+            require(s.valuation() == _c(e), "positive terms do not cancel")
+            (ya, ca) = a[p].leading()
+            b[p] = -s * CNF(((-ya, 1 / ca),))
+            require(b[p].valuation() == _c(be[p]), "the solved coordinate keeps its valuation")
+        require(sum((p_ * q for p_, q in zip(a, b, strict=False)), CZERO) == CZERO, "constructed pair is orthogonal")
+        nb = sum((z * z for z in b), CZERO)
+        require(na.valuation() == nb.valuation(), "norm ratio has valuation 0")
+        require(
+            all(
+                (b[i] == CZERO) == (be[i] is INF) and (be[i] is INF or b[i].valuation() == _c(be[i])) for i in range(7)
+            ),
+            "pattern realized",
+        )
         built += 1
-    # (ii) a zero divisor with coordinates in three valuation classes, exact in a parameter u (u infinitesimal after u -> eps):
+    # (ii) a zero divisor with coordinates in three valuation classes, exact in a parameter u (u infinitesimal after u
+    # -> eps):
+
     #      a = (1 - u^2) e1 + 2u e2, b = (1 + u^2) e3: pure, disjoint supports, |a|^2 = (1 + u^2)^2 = |b|^2
-    for u in (F(1, 3), F(1, 7), F(-2, 5), F(1, 10 ** 6)):
-        x = [F(0)] * 16; x[1] = 1 - u * u; x[2] = 2 * u; x[8 + 3] = 1 + u * u
-        require(criterion(x) and rank(left_matrix(x)) == 12, 'three-class zero divisor at u = %s' % u)
-    e = EPS; xs = [CZERO] * 16; xs[1] = ONE - e * e; xs[2] = 2 * e; xs[11] = ONE + e * e
-    na = sum((c * c for c in xs[:8]), CZERO); nb = sum((c * c for c in xs[8:]), CZERO)
-    require(na == nb and sum((p * q for p, q in zip(xs[:8], xs[8:])), CZERO) == CZERO, 'surreal instance on the cone')
-    val = lambda v: min((c.valuation() for c in v if c != CZERO), key=lambda z: z.terms[0][1] if z.terms else F(0))
-    require(val(xs[:8]) == CZERO and val(xs[8:]) == CZERO and xs[2].valuation() == _c(1), 'halves of valuation 0, one coordinate of valuation 1')
+    for u in (F(1, 3), F(1, 7), F(-2, 5), F(1, 10**6)):
+        x = [F(0)] * 16
+        x[1] = 1 - u * u
+        x[2] = 2 * u
+        x[8 + 3] = 1 + u * u
+        require(criterion(x) and rank(left_matrix(x)) == 12, f"three-class zero divisor at u = {u}")
+    e = EPS
+    xs = [CZERO] * 16
+    xs[1] = ONE - e * e
+    xs[2] = 2 * e
+    xs[11] = ONE + e * e
+    na = sum((c * c for c in xs[:8]), CZERO)
+    nb = sum((c * c for c in xs[8:]), CZERO)
+    require(
+        na == nb and sum((p * q for p, q in zip(xs[:8], xs[8:], strict=False)), CZERO) == CZERO,
+        "surreal instance on the cone",
+    )
+
+    def val(v):
+        return min((c.valuation() for c in v if c != CZERO), key=lambda z: z.terms[0][1] if z.terms else F(0))
+
+    require(
+        val(xs[:8]) == CZERO and val(xs[8:]) == CZERO and xs[2].valuation() == _c(1),
+        "halves of valuation 0, one coordinate of valuation 1",
+    )
     # (iii) necessity of equal half valuations: scaling one half by eps leaves the cone
     ys = [c for c in xs[:8]] + [e * c for c in xs[8:]]
-    require(sum((c * c for c in ys[:8]), CZERO) != sum((c * c for c in ys[8:]), CZERO), 'unequal classes leave the cone')
+    require(
+        sum((c * c for c in ys[:8]), CZERO) != sum((c * c for c in ys[8:]), CZERO), "unequal classes leave the cone"
+    )
     for u in (F(1, 3), F(1, 7)):
-        x = [F(0)] * 16; x[1] = 1 - u * u; x[2] = 2 * u; x[11] = u * (1 + u * u)
-        require(rank(left_matrix(x)) == 16, 'a half scaled by u is no zero divisor')
-    # (iv) the level-5 boundary: (z, 0) with z a sedenion zero divisor is a zero divisor of A_5 whose halves have unequal valuation
-    z = [F(0)] * 16; z[1] = F(1); z[10] = F(1); x5 = z + [F(0)] * 16
-    require(rank(left_matrix(x5)) < 32, '(z, 0) is a zero divisor of A_5')
-    # (v) the product named in the archive audit, in this convention
-    w = [F(0)] * 16; w[5] = F(1); w[14] = F(1); pr = cd_mul(z, w)
-    alt = [F(0)] * 16; alt[5] = F(1); alt[14] = F(-1); pr2 = cd_mul(z, alt)
-    require(any(pr) != any(pr2), 'exactly one of (e1+e10)(e5+e14), (e1+e10)(e5-e14) vanishes in this sign convention')
-    return 'D4: criterion matches exact rank on 400 rational samples (nullity 0 or 4) and five kinds of near miss; T1, T2 and the construction checked on %d patterns; three-class zero divisor exact;' % (built + t1_fail + t2_fail) + ' level-5 boundary; (e1+e10)(e5%se14) = 0 here' % ('+' if not any(pr) else '-')
+        x = [F(0)] * 16
+        x[1] = 1 - u * u
+        x[2] = 2 * u
+        x[11] = u * (1 + u * u)
+        require(rank(left_matrix(x)) == 16, "a half scaled by u is no zero divisor")
+    # (iv) the level-5 boundary: (z, 0) with z a sedenion zero divisor is a zero divisor of A_5 whose halves have
+    # unequal valuation
 
-if __name__ == '__main__':
-    for fn in (d1, d2, d3, d4): print(fn())
+    z = [F(0)] * 16
+    z[1] = F(1)
+    z[10] = F(1)
+    x5 = z + [F(0)] * 16
+    require(rank(left_matrix(x5)) < 32, "(z, 0) is a zero divisor of A_5")
+    # (v) the product named in the archive audit, in this convention
+    w = [F(0)] * 16
+    w[5] = F(1)
+    w[14] = F(1)
+    pr = cd_mul(z, w)
+    alt = [F(0)] * 16
+    alt[5] = F(1)
+    alt[14] = F(-1)
+    pr2 = cd_mul(z, alt)
+    require(any(pr) != any(pr2), "exactly one of (e1+e10)(e5+e14), (e1+e10)(e5-e14) vanishes in this sign convention")
+    return (
+        "D4: criterion matches exact rank on 400 rational samples (nullity 0 or 4) and five kinds of near miss; "
+        f"T1, T2 and the construction checked on {built + t1_fail + t2_fail} patterns; "
+        "three-class zero divisor exact; level-5 boundary; "
+        f"(e1+e10)(e5{'+' if not any(pr) else '-'}e14) = 0 here"
+    )
+
+
+if __name__ == "__main__":
+    for fn in (d1, d2, d3, d4):
+        print(fn())
