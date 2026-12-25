@@ -54,7 +54,9 @@ degree of its class, and a square when it meets that degree.
 Araki and Shikata leave open whether `Sq^2 x_15` is 0 or `x_17` (p. 619). Thomas (1964, Theorem 1) finds a generator
 with `Sq^2 x_15 = x_17` in E_6, E_7 and E_8, and there `Q_1 x_15 = Sq^1 x_17 + Sq^2 Sq^1 x_15 = x_9^2 + Sq^2 Sq^1 x_15`.
 The last term vanishes in E_6, which has no class of degree 16, and in E_7, where the only one, `x_3^2 x_5^2`, goes to
-`x_3^6 = 0`; in E_8 it is 0 or `x_3^6`. Each group's images of `x_3`, `x_5`, `x_9` and `x_17`, and in the three E groups the
+`x_3^6 = 0`; in E_8 it is 0 or `x_3^6`. The count of E_8 is the same for both. For the second value take
+`y = x_15 + x_3^2 x_9`, again of height 4, and `z = x_27 + x_3^4 y`: then `Q_1 y = x_9^2` and `Q_1 z = y^2`, the relations of
+the first value, and 1 and `z` are a basis over the other generators as 1 and `x_27` are. Each group's images of `x_3`, `x_5`, `x_9` and `x_17`, and in the three E groups the
 `x_9^2` of `x_15`, are thus one set of values cut by the heights of its ring. The script refuses a table that differs,
 among them both misprints named above.
 
