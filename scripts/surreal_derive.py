@@ -230,6 +230,59 @@ def left_rank(x):
     return rank(left_matrix(x))
 
 
+def products(al, be):
+    """The valuations al_i + be_i; None stands for infinity."""
+    return [None if p is None or q is None else p + q for p, q in zip(al, be, strict=True)]
+
+
+def least(vs):
+    return min((v for v in vs if v is not None), default=None)
+
+
+def pattern_kind(al, be):
+    """The first of T1 and T2 that the pattern breaks, or "built" when it meets both."""
+    if least(al) != least(be):
+        return "T1"
+    sums = products(al, be)
+    e = least(sums)
+    return "built" if e is None or sums.count(e) >= 2 else "T2"
+
+
+def check_pattern(item):
+    """One pattern of coordinate valuations: an orthogonal pair that realizes it, with norms of equal valuation, or the
+    obstruction T1 or T2 on the drawn representatives."""
+    al, be, units, scales = item
+    a, b = (
+        [CZERO if v is None else CNF(((_c(-v), F(c)),)) for v, c in zip(vals, cs, strict=True)]
+        for vals, cs in zip((al, be), units, strict=True)
+    )
+    na, nb = (sum((z * z for z in v), CZERO).valuation() for v in (a, b))
+    require(na == _c(2 * least(al)) and nb == _c(2 * least(be)), "valuation of a sum of squares")
+    kind = pattern_kind(al, be)
+    sums = products(al, be)
+    e = least(sums)
+    if kind == "T1":
+        require(na != nb, "T1 fails: the norms have different valuation")
+        return
+    if kind == "T2":  # the least term stands alone: no signs or units make the dot product vanish
+        for scale in scales:
+            total = sum((p * q * c for p, q, c in zip(a, b, scale, strict=True)), CZERO)
+            require(total.valuation() == _c(e), "T2 fails: dot product of valuation e")
+        return
+    if e is not None:
+        p = sums.index(e)
+        s = sum((a[i] * b[i] for i in range(7) if i != p), CZERO)
+        require(s.valuation() == _c(e), "positive terms do not cancel")
+        (ya, ca) = a[p].leading()
+        b[p] = -s * CNF(((-ya, 1 / ca),))
+    require(sum((p * q for p, q in zip(a, b, strict=True)), CZERO) == CZERO, "constructed pair is orthogonal")
+    require(na == sum((z * z for z in b), CZERO).valuation(), "norm ratio has valuation 0")
+    require(
+        all((z == CZERO) if v is None else (z != CZERO and z.valuation() == _c(v)) for z, v in zip(b, be, strict=True)),
+        "pattern realized",
+    )
+
+
 def d4():
     rng = random.Random(21753)
     # (i) the criterion against exact ranks: x = (a, b) is a zero divisor iff a, b are pure, orthogonal, of equal
@@ -296,64 +349,18 @@ def d4():
     # (i') T1, T2 and the sufficiency construction, exact in normal forms: valuations 0..3 or infinite on seven
     # coordinates
 
-    INF = None
-    built = 0
-    t1_fail = 0
-    t2_fail = 0
-
-    def el(val, c):
-        return CZERO if val is INF else CNF(((_c(-val), F(c)),))  # c omega^-val has valuation val
-
-    def fin(vs):
-        return [z for z in vs if z is not INF]
-
-    while built < 60 or t1_fail < 20 or t2_fail < 20:
-        al = [rng.choice((0, 1, 2, 3, INF)) for _ in range(7)]
-        be = [rng.choice((0, 1, 2, 3, INF)) for _ in range(7)]
-        if not fin(al) or not fin(be):
+    patterns, count = [], {"built": 0, "T1": 0, "T2": 0}
+    while count["built"] < 60 or count["T1"] < 20 or count["T2"] < 20:
+        require(len(patterns) < 2000, "all three kinds of pattern occur")
+        al, be = ([rng.choice((0, 1, 2, 3, None)) for _ in range(7)] for _ in range(2))
+        if al.count(None) == 7 or be.count(None) == 7:
             continue
-        sums = [(al[i] + be[i]) if al[i] is not INF and be[i] is not INF else INF for i in range(7)]
-        T1 = min(fin(al)) == min(fin(be))
-        e = min(fin(sums)) if fin(sums) else INF
-        T2 = e is INF or sums.count(e) >= 2
-        a = [el(al[i], rng.randint(1, 5)) for i in range(7)]
-        b = [el(be[i], rng.randint(1, 5)) for i in range(7)]
-        na = sum((z * z for z in a), CZERO)
-        nb = sum((z * z for z in b), CZERO)
-        require(
-            na.valuation() == _c(2 * min(fin(al))) and nb.valuation() == _c(2 * min(fin(be))),
-            "valuation of a sum of squares",
-        )
-        if not T1:
-            require(na.valuation() != nb.valuation(), "T1 fails: the norms have different valuation")
-            t1_fail += 1
-            continue
-        if not T2:  # the least term stands alone: no signs or units make the dot product vanish
-            for _ in range(4):
-                bb = [z * rng.choice((-3, -1, 1, 2)) for z in b]
-                require(
-                    sum((p * q for p, q in zip(a, bb, strict=False)), CZERO).valuation() == _c(e),
-                    "T2 fails: dot product of valuation e",
-                )
-            t2_fail += 1
-            continue
-        if e is not INF:
-            p = sums.index(e)
-            s = sum((a[i] * b[i] for i in range(7) if i != p), CZERO)
-            require(s.valuation() == _c(e), "positive terms do not cancel")
-            (ya, ca) = a[p].leading()
-            b[p] = -s * CNF(((-ya, 1 / ca),))
-            require(b[p].valuation() == _c(be[p]), "the solved coordinate keeps its valuation")
-        require(sum((p_ * q for p_, q in zip(a, b, strict=False)), CZERO) == CZERO, "constructed pair is orthogonal")
-        nb = sum((z * z for z in b), CZERO)
-        require(na.valuation() == nb.valuation(), "norm ratio has valuation 0")
-        require(
-            all(
-                (b[i] == CZERO) == (be[i] is INF) and (be[i] is INF or b[i].valuation() == _c(be[i])) for i in range(7)
-            ),
-            "pattern realized",
-        )
-        built += 1
+        units = [[rng.randint(1, 5) for _ in range(7)] for _ in range(2)]
+        kind = pattern_kind(al, be)
+        scales = [[rng.choice((-3, -1, 1, 2)) for _ in range(7)] for _ in range(4)] if kind == "T2" else []
+        patterns.append((al, be, units, scales))
+        count[kind] += 1
+    ordered_map(check_pattern, patterns)
     # (ii) a zero divisor with coordinates in three valuation classes, exact in a parameter u (u infinitesimal after u
     # -> eps):
 
@@ -415,7 +422,7 @@ def d4():
     require(any(pr) != any(pr2), "exactly one of (e1+e10)(e5+e14), (e1+e10)(e5-e14) vanishes in this sign convention")
     return (
         "D4: criterion matches exact rank on 400 rational samples (nullity 0 or 4) and five kinds of near miss; "
-        f"T1, T2 and the construction checked on {built + t1_fail + t2_fail} patterns; "
+        f"T1, T2 and the construction checked on {len(patterns)} patterns; "
         "three-class zero divisor exact; level-5 boundary; "
         f"(e1+e10)(e5{'+' if not any(pr) else '-'}e14) = 0 here"
     )
@@ -442,6 +449,29 @@ def null_vectors(x):
 
 def dot(p, q):
     return sum((s * t for s, t in zip(p, q, strict=True)), F(0))
+
+
+def check_vanishing_halves(item):
+    """The halves of x and of five y with x y = 0 are pure, pairwise orthogonal and of equal norm in y."""
+    x, coeffs = item
+    kernel = null_vectors(x)
+    require(len(kernel) == 4, "the kernel of a sedenion zero divisor has dimension 4")
+    for y in [*kernel, [dot(coeffs, col) for col in zip(*kernel, strict=True)]]:
+        require(not any(cd_mul(x, y)), "y lies in the kernel")
+        halves = (x[:8], x[8:], y[:8], y[8:])
+        require(all(h[0] == 0 for h in halves), "the halves are pure")
+        require(all(dot(p, q) == 0 for p, q in itertools.combinations(halves, 2)), "the halves are orthogonal")
+        require(dot(y[:8], y[:8]) == dot(y[8:], y[8:]), "the halves of y have equal norm")
+
+
+def check_defect_form(i):
+    """(e_i x e_j).(e_k x e_m) - (e_i.e_k)(e_j.e_m) + (e_i.e_m)(e_j.e_k) = -<e_i, [e_j, e_k, e_m]> / 2 on R^7."""
+    units = [[int(p == q) for p in range(8)] for q in range(8)]
+    table = [[cd_mul(p, q) for q in units] for p in units]
+    for j, k, m in itertools.product(range(1, 8), repeat=3):
+        left = sum(table[i][j][c] * table[k][m][c] for c in range(1, 8)) - (i == k) * (j == m) + (i == m) * (j == k)
+        assoc = cd_mul(table[j][k], units[m])[i] - cd_mul(units[j], table[k][m])[i]
+        require(2 * left == -assoc, f"defect form at {(i, j, k, m)}")
 
 
 def norm_terms(a):
@@ -476,25 +506,12 @@ def level_five_zero_divisor(item):
 def d5():
     rng = random.Random(40052)
     # (i) x y = 0 in A_4: the four halves are pure and pairwise orthogonal, and the halves of y have equal norm
-    seen = 0
-    while seen < 60:
-        a = [0] + [rng.randint(-2, 2) for _ in range(7)]
-        b = [0] + [rng.randint(-2, 2) for _ in range(7)]
-        x = [F(v) for v in a + b]
-        if not criterion(x):
-            continue
-        kernel = null_vectors(x)
-        require(len(kernel) == 4, "the kernel of a sedenion zero divisor has dimension 4")
-        coeffs = [F(rng.randint(-3, 3)) for _ in kernel]
-        for y in [*kernel, [dot(coeffs, col) for col in zip(*kernel, strict=True)]]:
-            require(not any(cd_mul(x, y)), "y lies in the kernel")
-            halves = (x[:8], x[8:], y[:8], y[8:])
-            require(all(h[0] == 0 for h in halves), "the halves are pure")
-            require(
-                all(dot(p, q) == 0 for p, q in itertools.combinations(halves, 2)), "the halves are pairwise orthogonal"
-            )
-            require(dot(y[:8], y[:8]) == dot(y[8:], y[8:]), "the halves of y have equal norm")
-        seen += 1
+    items = []
+    while len(items) < 60:
+        x = [F(v) for _ in range(2) for v in [0, *(rng.randint(-2, 2) for _ in range(7))]]
+        if criterion(x):
+            items.append((x, [F(rng.randint(-3, 3)) for _ in range(4)]))
+    ordered_map(check_vanishing_halves, items)
     # (ii) these conditions do not describe the pairs: (e1, e2) annihilates no nonzero (s e3, t e4)
     x = [F(0)] * 16
     x[1] = x[8 + 2] = F(1)
@@ -516,12 +533,7 @@ def d5():
         require(rank(left_matrix(w)) == 32, "e1 + e10 + c e2 is regular at level 5")
     # (v) the norm defect of the sedenion product is the coassociative form of R^7: for pure octonions
     # (u x w).(r x s) - (u.r)(w.s) + (u.s)(w.r) = -<u, [w, r, s]> / 2 on every basis quadruple, both sides multilinear
-    units = [[int(i == j) for i in range(8)] for j in range(8)]
-    table = [[cd_mul(p, q) for q in units] for p in units]
-    for i, j, k, m in itertools.product(range(1, 8), repeat=4):
-        left = sum(table[i][j][c] * table[k][m][c] for c in range(1, 8)) - (i == k) * (j == m) + (i == m) * (j == k)
-        assoc = [p - q for p, q in zip(cd_mul(table[j][k], units[m]), cd_mul(units[j], table[k][m]), strict=True)]
-        require(2 * left == -assoc[i], f"defect form at {(i, j, k, m)}")
+    ordered_map(check_defect_form, range(1, 8), min_items=2)
     # (vi) level 5: every zero divisor (a, b) has the three terms of each half at most 4 N(a) N(b); a regular (a, b)
     # breaks the bound, and singular ones with a small second half and one more coordinate of the same size keep it
     items = []
@@ -539,6 +551,13 @@ def d5():
             w[extra], w[17] = t, s
             require(rank(left_matrix(w)) == want, f"rank of (e1 + e10 + t e{extra}, s e1) at s = {s}")
             require(level_five_bounded(w) == (want == 28), "the bound separates the two sizes of s")
+    # (vii) the bound and a singular leading residue do not suffice: e1 + e18 is singular, and e1 + e18 + t (e3 + e19)
+    # keeps the bound and is regular
+    for t, want in ((F(0), 20), (F(1, 1000), 32), (F(-2, 7), 32)):
+        w = [F(0)] * 32
+        w[1] = w[18] = F(1)
+        w[3] = w[19] = t
+        require(level_five_bounded(w) and rank(left_matrix(w)) == want, f"rank of e1 + e18 + t (e3 + e19) at t = {t}")
     return (
         "D5: halves of 60 x 5 vanishing sedenion products are pure, pairwise orthogonal and of equal norm in each "
         "factor; (e1, e2) and (e3, e4) meet these conditions and form no such pair; at level 5 (s z, t z) is singular "

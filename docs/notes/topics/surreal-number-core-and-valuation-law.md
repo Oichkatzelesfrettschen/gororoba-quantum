@@ -142,8 +142,9 @@ Classical.choice and Quot.sound. There Corollary 1 needs a compatible partial or
 valuation monotone on nonnegative elements; the theorem needs a linear order, a surjective valuation and square roots of
 nonnegative elements; Corollary 2 needs a surjective valuation and no order.
 
-**D5. A valuation law at level 5 [E].** Let x = (a, b) be a zero divisor of A_5(K), with a = (p, q) and b sedenions, and
-let q' be the pure part of the octonion q. Write v(a) for the least valuation of a coordinate of a, and inf for 0.
+**D5. A valuation law at level 5 [E].** Let x = (a, b) be a zero divisor of A_5(K), with sedenions a = (p, q) and b =
+(r, s), and let q' be the pure part of the octonion q. Write v(a) for the least valuation of a coordinate of a, and inf
+for 0.
 
 *Theorem.* The real parts of a and b vanish, and
 
@@ -151,11 +152,12 @@ let q' be the pure part of the octonion q. Write v(a) for the least valuation of
 - (L2) if v(b) > v(a), then v(p) = v(q') = v(a);
 - (L3) the minimum of v(p_i) + v(q_i) over i = 1..7 is at least v(a) + v(b) or is attained at least twice;
 
-and the same holds with a and b exchanged. For b = 0 these are q_0 = 0, T1 and T2, the necessity half of D4.
+and the same holds with a and b exchanged, so with (r, s) in place of (p, q). For b = 0 these are q_0 = 0, T1 and T2,
+the necessity half of D4.
 
 *Proof.* Let (a, b)(c, d) = 0 with (c, d) != 0. The four halves have real part zero, by positivity alone
-(`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math), and |a c| = |d b|, |d a| = |b c|. Write u, w for the
-pure parts of the halves of a and w(a) = |u ^ w| for the area they span. The eigenvalues of L_a^T L_a are N(a) and
+(`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math), and |a c| = |d b|, |d a| = |b c|. Write w(a) = |p ^ q'|
+for the area the pure parts of the halves of a span. The eigenvalues of L_a^T L_a are N(a) and
 N(a) +- 2 w(a) (Biss, Christensen, Dugger and Isaksen, Eigentheory of Cayley-Dickson algebras, arXiv 0905.2987,
 Corollary 7.3, over R; a first-order statement, so it holds over K), and conjugation gives the right multiplications the
 same bounds. Hence |a c|^2 >= (N(a) - 2 w(a)) N(c) and |d b|^2 <= (N(b) + 2 w(b)) N(d) <= 2 N(b) N(d), since
@@ -173,9 +175,18 @@ The exchange of a and b follows from (b, -a)(c, d) = 0.
 The script checks the inequality on 113 zero divisors of A_5 with two nonzero halves. It is sharp in the sizes it
 compares: (e_1 + e_10 + t e_8, t e_1) and (e_1 + e_10 + t e_2, t e_1) have nullity 4 at t = 1/10, and with the second
 half divided by 1000 both have full rank. It also checks a second route to the spectral bound: the norm defect of the
-sedenion product ([verified results](chatgpt-archive-verified-results.md)) is 4 f with f = -<u, [w, r, s]> / 2 on the
-7^4 basis quadruples, an alternating form, so |f| <= |u ^ w| |r ^ s|. An adversarial reader of this note proposed the
+sedenion product ([verified results](chatgpt-archive-verified-results.md)) is 4 f
+with f = -<u, [w, y, z]> / 2, for the pure parts u, w and y, z of the halves of the two factors, on the
+7^4 basis quadruples, an alternating form, so |f| <= |u ^ w| |y ^ z|. An adversarial reader of this note proposed the
 bound.
+
+*The law with a singular leading residue is not sufficient.* Let v(e) > 0 and x = e_1 + e_18 + e (e_3 + e_19). It meets
+L1 to L3 on both sides, and its leading residue e_1 + e_18 is a zero divisor (rank 20). An element with the coordinate
+valuations of x has q = s = 0 and <p, r> = p_3 r_3 != 0. Such an element is regular: on the pairs ((c, 0), (d, 0)) it
+acts as the sedenion (p, r), which is regular by D4; on the pairs ((0, c), (0, d)) the equation reads c p = d r and d p
+= -c r, so N(c) <p, r> = <c p, c r> = -<d r, d p> = -N(d) <p, r> and c = d = 0. The script finds rank 32 at e = 1/1000
+and e = -2/7. The example is due to a second adversarial reader. A further necessary condition therefore couples a with
+b.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
 Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
@@ -229,9 +240,9 @@ residue base changes is 0, inside the predicted 0 to 3.
 
 ## Open
 
-- The coordinate valuation vectors of zero divisors of A_5(K). D5 is necessary, and so is a leading residue that is a
-  zero divisor of A_5 over the residue field; whether the two together suffice is not settled. The residue condition
-  alone does not: e_1 + e_10 + c e_2 with v(c) > 0 has the leading residue e_1 + e_10 and full rank in A_4 and in A_5.
+- The coordinate valuation vectors of zero divisors of A_5(K). D5 and a singular leading residue are necessary and not
+  sufficient; the condition that couples the pure parts of a with those of b is not known. The residue condition alone
+  also admits e_1 + e_10 + c e_2 with v(c) > 0, which has full rank in A_4 and in A_5.
 - The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3.
 - A machine-checked proof of D5 and of Corollary 3.
 - The paragraphs without notation, the code blocks and the model thoughts of the export stay unread for this word. 
