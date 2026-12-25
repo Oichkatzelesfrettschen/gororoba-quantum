@@ -99,7 +99,8 @@ so E anticommutes with L_y. Let V+ and V- be the eigenspaces of E for i and -i. 
 With c = c_0 + c_1 e_h, L_c is l = c_0 + i c_1 on V+ and m = c_0 - i c_1 on V-, and l m = N(c). A vector (u, v) lies in ker L_(c + y) when
 l u + B v = 0 and C u + m v = 0. One of l, m is not 0, say m: then v = -C u / m and B C u = l m u = -N(y) u, so the nullity is
 dim ker(B C + N(y)) on V+. For l != 0 it is dim ker(C B + N(y)) on V- in the same way. E is skew, so V+ and V- are isotropic and dual to each other under the form.
-L_y is skew, so the transpose of B C is C B, and both kernels have one dimension. L_y^2 is B C on V+ and C B on V-, so each is half of ker(L_y^2 + N(y)).
+L_y is skew, so
+<B C u, v> = -<C u, B v> = <u, C B v> for u in V+ and v in V-: under this pairing C B is the transpose of B C, and both kernels have one dimension. L_y^2 is B C on V+ and C B on V-, so each is half of ker(L_y^2 + N(y)).
 
 Let N(y) = 0 and k = dim ker L_y. L_y is skew, so (ker L_y)^perp = im L_y, and the form on ker L_y has the radical ker L_y n im L_y, of dimension rank L_y - rank L_y^2. Its
 rank is k - rank L_y + rank L_y^2 = 2k - dim ker L_y^2, twice the excess. QED.
