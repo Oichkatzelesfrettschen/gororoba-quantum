@@ -67,7 +67,7 @@ sequence for all frames rests on the submitted form and the vendor's published r
 ## Residual risk
 
 - The verdict names a class and no mechanism.
-- Coherent errors of the retained size read "frame-dependent" on s124 in 0.27 of the simulated stars; most others read "quiet", since the compiled circuit then happens to lie near its value.
+- Coherent errors of the retained size read "frame-dependent" on s124 in 0.22 of the simulated stars; most others read "quiet", since the compiled circuit then happens to lie near its value.
 - Four jobs run within minutes to hours. A change of the chip between them widens the error of O, shows in the frame means of the two jobs, and does not count as a difference between frames.
 - The kept share of a circuit follows the circuit that ran before it (R squared 0.70 to 0.85 in the retained runs), so an excitation outlives the reset. The order is shuffled in every job, and equal circuits with different neighbors agree within 1.42 times shot noise there.
 - A job cancelled at 12 s can bill up to 14 s (7.0 credits) with the documented stop latency. The sequence then ends, so the total stays below 27.
