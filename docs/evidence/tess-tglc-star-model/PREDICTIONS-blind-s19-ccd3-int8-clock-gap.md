@@ -33,3 +33,25 @@ The 8-bit floating-point row of the same records agrees (980.2 and 974.7, ratio 
 - Control: the 8-bit floating-point ratio in L lies in [0.95, 1.05]; otherwise the lock run is void.
 - Prior, recorded before the runs: H2 most likely, then H3, then H1, since U's 4090 clock already rested on 238
   samples at 50 ms and the 8-bit floating-point control agrees.
+
+## Revision after the RTX 4070 Ti runs, 2026-12-25T00:08:48Z, before any RTX 4090 result
+
+The original predictions above stand as written. The 4070 Ti runs (U, N and L) ended before this revision, and no
+4090 run had produced a result. On the 4070 Ti the 8-bit integer row reads 376.5 operations per SM per clock unlocked
+(2,640 MHz sampled; Nsight Compute cycles over duration 2,616 MHz) and 463.3 at the locked 1,500 MHz, while the
+8-bit floating-point, FP16 tensor and FP32 rows keep their per-clock rates within 1 percent across the two clocks. The
+kernel is `cutlass1x::gemm_kernel_nolb` with `IgemmTraits` and a 32 x 64 x 64 tile. H1 is rejected on this card:
+the sampled clock agrees with the cycle count within 1 percent.
+
+H4, a revision: the 8-bit integer kernel is held by a limit outside the SM clock domain, so its work per SM clock
+falls as the SM clock rises, and the gap of the original records is the two cards' different clocks during that
+row (1,545 MHz against 2,640 MHz).
+
+H4 predicts, on fresh 4090 evidence:
+- The 4090's L 8-bit integer per-clock rate lies within 5 percent of 463.3, in [440.1, 486.5].
+- The 4090's U 8-bit integer per-clock rate lies within 5 percent of 468.0 at a sampled clock within 100 MHz of
+  1,545 MHz.
+- The 4090's N names a `cutlass1x` IGEMM kernel.
+
+H4 is rejected when the 4090's L rate lies outside [440.1, 486.5] while its L median sampled clock lies within 30
+MHz of 1,500.
