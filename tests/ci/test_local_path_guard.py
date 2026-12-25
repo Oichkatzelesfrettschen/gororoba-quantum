@@ -51,13 +51,17 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.chdir(tmp_path)
     _git("init", "-q")
     (tmp_path / "first").write_text("x\n")
-    _git("add", "-A")
-    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "one")
+    _commit()
     return tmp_path
 
 
 def _git(*args: str) -> None:
     subprocess.run(["git", *args], check=True, capture_output=True)
+
+
+def _commit() -> None:
+    _git("add", "-A")
+    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "one")
 
 
 def _staged(repository: Path, data: bytes, attribute: str = "") -> list[str]:
@@ -110,22 +114,116 @@ def test_a_command_the_repository_names_neither_runs_nor_hides_a_path(repository
 
 @pytest.mark.parametrize(
     ("name", "value"),
-    [("diff.mnemonicPrefix", "true"), ("diff.noprefix", "true"), ("diff.dstPrefix", "zz/"), ("diff.orderFile", "none")],
+    [
+        ("diff.mnemonicPrefix", "true"),
+        ("diff.noprefix", "true"),
+        ("diff.dstPrefix", "zz/"),
+        ("diff.orderFile", "none"),
+        ("diff.relative", "true"),
+        ("color.ui", "always"),
+        ("grep.column", "true"),
+    ],
 )
-def test_repository_settings_do_not_change_the_reported_file(repository: Path, name: str, value: str) -> None:
+def test_repository_settings_do_not_change_the_reported_file(
+    repository: Path, monkeypatch: pytest.MonkeyPatch, name: str, value: str
+) -> None:
     _git("config", name, value)
     (repository / "b").mkdir()
-    (repository / "b" / "caf\N{LATIN SMALL LETTER E WITH ACUTE}.txt").write_bytes(LEAK)
+    (repository / "other").mkdir()
+    (repository / "b" / "x.md").write_bytes(LEAK)
+    _git("add", "-A")
+    tracked = list(guard.tracked())
+    monkeypatch.chdir(repository / "other")
+    want = [f"b/x.md:1: {HOME}/alice/"]
+    _expect(tracked == want, f"--tracked under {name}: {tracked}")
+    found = list(guard.staged())
+    _expect(found == want, f"--staged under {name}: {found}")
+
+
+@pytest.mark.parametrize(
+    ("name", "reported"),
+    [
+        (b"two words.md", "two words.md"),
+        (b"caf\xc3\xa9.md", "caf\N{LATIN SMALL LETTER E WITH ACUTE}.md"),
+        (b"caf\xe9.md", "caf\\xe9.md"),
+        (b"a:7:b.md", "a:7:b.md"),
+        (b'a"b\\c.md', 'a"b\\c.md'),
+        (b"a\nb\t.md", "a\\nb\\t.md"),
+    ],
+)
+def test_a_file_name_is_reported_on_one_line(repository: Path, name: bytes, reported: str) -> None:
+    (repository / ".gitattributes").write_text("* -diff\n")
+    Path(os.fsdecode(os.fsencode(repository) + b"/" + name)).write_bytes(b"a\n" + LEAK)
+    _git("add", "-A")
+    for found in (list(guard.staged()), list(guard.tracked())):
+        _expect(found == [f"{reported}:2: {HOME}/alice/"], f"file name: {found}")
+
+
+@pytest.mark.parametrize("old", [b"\0" + b"kept\n" * 50, b"kept\n" * 50])
+def test_a_line_added_with_a_rename_is_found(repository: Path, old: bytes) -> None:
+    (repository / ".gitattributes").write_text("*.bin -diff\n")
+    (repository / "old.bin").write_bytes(old + LEAK + b" old\n")
+    _commit()
+    (repository / "old.bin").unlink()
+    new = old.lstrip(b"\0")
+    (repository / "new.txt").write_bytes(new + LEAK + b" new\n")
     _git("add", "-A")
     found = list(guard.staged())
-    _expect(found == [f"b/caf\N{LATIN SMALL LETTER E WITH ACUTE}.txt:1: {HOME}/alice/"], f"name under {name}: {found}")
+    _expect(found == [f"new.txt:51: {HOME}/alice/"], f"renamed file: {found}")
+
+
+def test_a_renamed_file_keeps_its_old_lines(repository: Path) -> None:
+    (repository / "old.txt").write_bytes(LEAK + b"\n" + LEAK + b"\n")
+    _commit()
+    (repository / "old.txt").rename(repository / "new.txt")
+    _git("add", "-A")
+    _expect(list(guard.staged()) == [], "a pure rename was refused")
+    (repository / "new.txt").write_bytes((LEAK + b"\n") * 3)
+    _git("add", "-A")
+    _expect(list(guard.staged()) == [f"new.txt:3: {HOME}/alice/"], "a third copy of the line was missed")
+
+
+def test_a_submodule_is_left_to_its_own_repository(repository: Path) -> None:
+    inner = repository / "inner"
+    inner.mkdir()
+    _git("-C", "inner", "init", "-q")
+    mark = repository / "ran"
+    for text in (b"a\n", LEAK):
+        (inner / "x.txt").write_bytes(text)
+        _git("-C", "inner", "add", "-A")
+        _git("-C", "inner", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "x")
+        _git("-c", "advice.addEmbeddedRepo=false", "add", "inner")
+        if text != LEAK:
+            _commit()
+    _git("-C", "inner", "config", "diff.external", f"touch '{mark}'; true")
+    _git("config", "diff.submodule", "diff")
+    _expect(list(guard.staged()) == [], "a submodule update was refused")
+    _expect(not mark.exists(), "the guard ran a command of the submodule")
+
+
+def test_a_replacement_object_hides_nothing(repository: Path) -> None:
+    _staged(repository, LEAK)
+    (repository / "clean").write_text("clean\n")
+    ids = [
+        subprocess.run(["git", "hash-object", "-w", name], check=True, capture_output=True, text=True).stdout.strip()
+        for name in ("added.txt", "clean")
+    ]
+    _git("replace", *ids)
+    found = list(guard.staged())
+    _expect(found == [f"added.txt:1: {HOME}/alice/"], f"replaced blob: {found}")
+
+
+def test_the_first_commit_of_a_repository_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    _git("init", "-q")
+    found = _staged(tmp_path, LEAK)
+    _expect(found == [f"added.txt:1: {HOME}/alice/"], f"first commit: {found}")
 
 
 def test_a_copied_file_counts_as_added(repository: Path) -> None:
     lines = (LEAK + b"\n") * 9
     (repository / "old.txt").write_bytes(lines)
-    _git("add", "-A")
-    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    _commit()
     _git("config", "diff.renames", "copies")
     (repository / "copy.txt").write_bytes(lines)
     (repository / "old.txt").write_bytes(lines + b"more\n")
@@ -134,17 +232,15 @@ def test_a_copied_file_counts_as_added(repository: Path) -> None:
     _expect(found == [f"copy.txt:{n}: {HOME}/alice/" for n in range(1, 10)], f"copied lines: {found}")
 
 
-def test_a_file_name_in_another_encoding_hides_nothing(repository: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (repository / ".gitattributes").write_text("* -diff\n")
-    Path(os.fsdecode(os.fsencode(repository) + b"/caf\xe9.txt")).write_bytes(LEAK)
-    _git("add", "-A")
-    _expect(guard.main(["--staged"]) == 1, "the guard passed a path in a file with a Latin-1 name")
-    _expect(f":1: {HOME}/alice/" in capsys.readouterr().out, "the finding is not printed")
+def test_the_command_line_prints_and_refuses(repository: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _staged(repository, LEAK)
+    _expect(guard.main(["--staged"]) == 1, "a finding exits 0")
+    _expect(f"added.txt:1: {HOME}/alice/" in capsys.readouterr().out, "the finding is not printed")
 
 
 def test_a_file_that_turns_into_a_link_is_reported_once(repository: Path) -> None:
     _staged(repository, b"a\n", "binary")
-    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    _commit()
     (repository / "added.txt").unlink()
     (repository / "added.txt").symlink_to(LEAK.decode())
     _git("add", "-A")
@@ -155,25 +251,16 @@ def test_a_file_that_turns_into_a_link_is_reported_once(repository: Path) -> Non
 def test_repository_settings_do_not_shift_the_line_numbers(repository: Path) -> None:
     target = repository / "added.txt"
     target.write_text("1\n\n3\n4\n")
-    _git("add", "-A")
-    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    _commit()
     for name, value in (("diff.interHunkContext", "9"), ("diff.suppressBlankEmpty", "true"), ("diff.noprefix", "true")):
         _git("config", name, value)
     found = _staged(repository, b"one\n\n3\n" + LEAK + b"\n")
     _expect(found == [f"added.txt:4: {HOME}/alice/"], f"line number: {found}")
 
 
-def test_a_file_name_with_a_space_is_printed_whole(repository: Path) -> None:
-    (repository / "two words.txt").write_bytes(LEAK)
-    _git("add", "-A")
-    found = list(guard.staged())
-    _expect(found == [f"two words.txt:1: {HOME}/alice/"], f"file name: {found}")
-
-
 def test_a_removed_or_untouched_path_is_no_finding(repository: Path) -> None:
     (repository / "old.txt").write_bytes(LEAK + b"\nkept\n" + LEAK + b"\n")
-    _git("add", "-A")
-    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    _commit()
     (repository / "old.txt").write_bytes(b"kept\nnew\n" + LEAK + b"\n")
     _git("add", "-A")
     found = list(guard.staged())
