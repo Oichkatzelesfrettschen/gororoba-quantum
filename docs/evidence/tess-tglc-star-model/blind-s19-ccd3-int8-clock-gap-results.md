@@ -81,8 +81,8 @@ Locked over unlocked per-clock rate, every row:
   - Judgment made after the runs, not a registered criterion: the 4090 result was a weak test of H4. Its unlocked
     8-bit run already sat at 1,545 MHz, so locking it at 1,500 moved its clock by 3 percent.
   - The 4090 run did test H3, which was still open at revision time and predicted a ratio outside the band.
-  - H4's clock dependence rests only on the two 4070 Ti runs that suggested it, so these runs give it no fresh
-    test. The locked-clock sweep below is that test.
+  - In these runs, H4's clock dependence rests only on the two 4070 Ti runs that suggested it. The locked-clock
+    sweep below tests it at fresh clocks.
 
 ## Mechanism, measured and hypothesized
 
@@ -202,3 +202,5 @@ Result: on the RTX 4070 Ti the 8-bit integer kernel's work per SM clock falls st
 - Read after the runs: the formula follows the fall within about 3 percent at the other steps whose control holds.
   Under `SM Frequency`, the L2 clock's share is too small to carry the fall alone.
 - Open: the falling DRAM bytes a product, and the 1,800 MHz step.
+- Limit: clocks and throughput percentages do not show where the stall cycles go. The sweep separates the two readings
+  by the shape of the curve alone, and no stall counter was read.

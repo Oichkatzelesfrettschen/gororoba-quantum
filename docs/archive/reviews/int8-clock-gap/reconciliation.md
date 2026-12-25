@@ -36,15 +36,28 @@ Readers:
 | C4: "about 467 on both cards" does not fit 463.3 | Fixed in 90e1ec733 |
 | C5: the FP32 ratio is 1.005, not 1.006 | Fixed in 90e1ec733 |
 | F1 (blocking): the L2 ratio is too small to carry the loss | Fixed in f1ef82d2c: at most about 43 percent |
-| F2 (blocking): DRAM latency in SM cycles is an unnamed rival | Fixed in f1ef82d2c, with its prediction committed before any sweep step; its listed step values were corrected in 3eafdb7d2, also before any step |
+| F2 (blocking): DRAM latency in SM cycles is an unnamed rival | Fixed in f1ef82d2c, with its prediction committed before any sweep step; its listed step values were corrected in 3eafdb7d2, also before any step. Boundary: F also notes that the sweep separates the readings by the shape of the curve alone, since clocks and throughput percentages do not show where the stall cycles go. No stall counter was added |
 | F3: equal DRAM percentages over unequal durations imply unequal traffic | Fixed in f1ef82d2c: stated, with `dram__bytes.sum` added to the sweep |
 | F4: the RTX 4090 profile has no L2 or DRAM clock | Fixed in f1ef82d2c: it fits either reading |
 | D1: "no surviving hypothesis predicted a different result" is wrong, since H3 was open | Fixed in 423c2fd7d |
 | D2: H4's unfired rejection clause is not stated, and a later judgment is unlabeled | Fixed in 423c2fd7d |
 | D3: H3 has no registered rejection clause | Fixed in 423c2fd7d: stated |
 | D4: the 30 MHz condition is not reported | Fixed in 423c2fd7d |
-| D5: the title claims more than the registered tests carry | Fixed in 423c2fd7d |
+| D5: the title claims more than the registered tests carry | Narrowed in 423c2fd7d, not fully fixed. Boundary: the title still states the clock reading. The later sweep measured the clock dependence at fresh steps, and the refutation of H1 still rests on a check that was not pre-registered, as the text says |
 | E: no private host name, address, path, token or credential in the diff | No finding; its patterns are its own, and it ran no secret scanner |
 
 The sweep that tests the two readings is recorded in pull request 1442, with its own review record in
 [int8-clock-sweep](../int8-clock-sweep/reconciliation.md).
+
+## Reader of this record
+
+agy `gemini-4-neon-high` read 7bc92c8bf against the reports of A, C, D and F; the owner chose this single pass. The
+runner reported exit 5 for branch-tracking entries in the shared git config; the report is complete.
+
+| Finding | Disposition |
+|---|---|
+| Row F2 omits that the sweep cannot attribute the stall cycles | Fixed in the row, and stated in the sweep's open items |
+| Row D5 calls a narrowed title fixed | Fixed in the row |
+| The H4 sentence still says the clock dependence rests only on two runs | Fixed: scoped to the runs of that section |
+
+It could not check reader E, whose report it was not given, or the text of V.
