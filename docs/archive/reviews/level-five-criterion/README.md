@@ -13,10 +13,12 @@ Rounds:
 2. Fixes in 3d7550b91.
 3. opencode on iceman-contributor-free, read-only, at 3d7550b91, with the dispositions of round 1: verdict proceed.
 4. The Advisor, on 7ece8060e: the change passes 300 lines, so tier T3 owes a Neon pass and the T3 reader.
+5. agy on Neon (high), read-only, at 9c3c4859b: the same exit 5, over another session's branch deletion; the report is
+   complete and the tree stayed clean.
 
 | Finding | Source | Disposition |
 |---|---|---|
-| level_five_sharp passes without the s_0 side and with 2 N(b') or 4 N(b') as the bound | agy | Fixed in 3d7550b91: an equality case and a near miss with unequal halves, in both orders. Eighteen mutations of d6 are rejected |
+| level_five_sharp passes without the s_0 side and with 2 N(b') or 4 N(b') as the bound | agy | Fixed in 3d7550b91: an equality case and a near miss with unequal halves, in both orders. Each is rejected |
 | "Open" omits the unscreened paragraphs and the missing Lean proof of Corollary 3 | agy | Fixed in 3d7550b91 |
 | a sentence on the residue condition stands under "Open" | agy | Fixed in 3d7550b91: moved to D5 |
 | L1 and its sharper form share one name; the index map, m, the real parts in the proof over K and the criterion of A_4 are implicit | agy | Fixed in 3d7550b91 |
@@ -27,5 +29,11 @@ Rounds:
 | the Lean theorem of L1 states L1' | opencode | Fixed: the first mention says so |
 | the equality family is claimed at every member and checked at one | Advisor | Fixed: the note gives G = 0 on the family, and d6 holds three members |
 | the second reading of the sample stopped at 900 characters a paragraph | Advisor | Fixed: the five longer ones are read to the end and hold no precise statement |
+| seven weaker forms of level_five_sharp pass every check | Neon | Fixed: three regular elements between each law and its weaker form, and m = 301/100. All 26 mutations tried are rejected |
+| the second example of Corollary 2 does not need the freedom at equal valuations | Neon | Fixed: p = e_1 + e_2, q = 0, r = s = e_1 needs it, and the note says what the old example shows |
+| "Corollary 3" without its statement, and the Lean theorem covers its algebraic part alone | Neon | Fixed |
+| "Open" omits the metadata and counts the 200 read paragraphs | Neon | Fixed |
+| L1', L2, L3 and Corollary 3 are not sufficient for q_0 or s_0 different from 0 | Neon | Added under "Open", with a regular element in d6 |
+| conjecture: bivector valuations with equality of the dominant one decide the open case | Neon | Boundary: necessity is argued, sufficiency is not; kept in the ledger row |
 
 The first reader of the proofs conjectured q_0^2 <= 2 N(b') and stated Corollary 3 of D6; the note credits both.

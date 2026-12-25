@@ -49,7 +49,7 @@ attributions, 57 objections from pasted reviews) [R]. Conversation text and titl
    forms with surreal exponents were in neither repository before these scripts.
 7. **Algebras over the numbers.** A_n(No) is the scalar extension of A_n(R); every first-order statement about A_n at
    fixed rational points transfers, and a product loses valuation exactly when the leading residues multiply to zero
-   (docs/evidence/a5-zero-product-jets, "Valued coefficients"). Statements D4 and D5 below are the first ones here
+   (docs/evidence/a5-zero-product-jets, "Valued coefficients"). Statements D4 to D6 below are the first ones here
    about the valuation that are neither of those.
 
 ## The constructions the archive builds on the word
@@ -197,7 +197,8 @@ with equality at (e_1 + e_10 + t e_8, t e_1) and at (3 e_1 + e_10, e_2 + e_9). T
 `Tower.sq_dot_sub_le_of_mul_eq_zero`; L1 (in the sharper
 form below), L2 and L3 are `Tower.val_re_le_nrm_of_mul_eq_zero`,
 `Tower.nrm_eq_of_mul_eq_zero` and `Tower.exists_ne_val_mul_le_of_mul_eq_zero`, `Tower.mk_swap_mul_eq_zero` exchanges a
-and b, as (b, a)(c, -d) = 0, and Corollary 3 is `Tower.halves_of_mk_mul_mk_eq_zero`.
+and b, as (b, a)(c, -d) = 0, and the
+algebraic part of Corollary 3 of D4 is `Tower.halves_of_mk_mul_mk_eq_zero`; its valuation part follows by T1 and T2.
 
 *A sharper form of L1, L1'.* Let b' = (r, s') be b without its coordinate s_0. For every zero divisor
 
@@ -212,7 +213,7 @@ q_0 (N(c) + N(d)) = <b c, d e> - <d b, e c>.
 The part s_0 e of b adds s_0 (<e c, d e> - <d e, e c>) = 0, so b may be replaced by b'. Each of the two terms is at most
 (N(b') + 2 w(b))^(1/2) |c| |d|, and 2 |c| |d| <= N(c) + N(d). The first bound is an equality at every a = e_1 + (s + t)
 e_8 + e_10, b = s e_2 + t e_9 with s t >= 0, where N(b') = s^2 + t^2 and w(b) = s t, and both are at s = t. With m = s +
-t these are zero divisors by D6: G(z) = m^2 ((s - t)^2 - 2 (s^2 + t^2) + m^2) = 0. A reader of the change that added D6
+t these are zero divisors by D6: G(z) = m^2 ((s - t)^2 - 2 (s^2 + t^2) + m^2) = 0. The first reader of the Lean modules
 conjectured q_0^2 <= 2 N(b') from a numerical search. In the module above this is `Tower.re_sq_le_of_mul_eq_zero`, with
 `Tower.re_sq_le_two_mul_of_mul_eq_zero`, and `Tower.val_re_le_nrm_of_mul_eq_zero` states L1'.
 
@@ -265,8 +266,10 @@ Proof: a difference of two elements has exactly these valuations, each choice of
 prescribed valuations with a given difference, and the proof of D4 builds the pair of differences. The sign of s and of
 q does not enter, so (p + s, r - q) adds no pattern. For x = e_1 + e_18 + e (e_3 + e_19) no coordinate of p meets one of
 s and none of q meets one of r, so mu and nu are the valuations of p and r; they fail T2 at i = 3, as (a, b) does. The
-freedom at equal valuations is needed: p = e_1, q = (e - 1) e_3, r = e_3, s = e_1 - e e_2 is a zero divisor with Q(z) !=
-0, through differences of valuation v(e).
+freedom at equal valuations is needed: p = e_1 + e_2, q = 0, r = s = e_1 is a zero divisor through (p - s, q + r) =
+(e_2, e_1), while (a, b) and the vectors mu and nu of least valuation both fail T2 at i = 1. The same cancellation at a
+finite valuation gives p = e_1, q = (e - 1) e_3, r = e_3, s = e_1 - e e_2, with differences of valuation v(e) and
+Q(z) != 0; elements of the same valuations are zero divisors without it.
 
 *Corollary 3.* For a zero divisor put X = p ^ q' - r ^ s' and Y = p ^ s' + r ^ q'. Then
 
@@ -275,7 +278,8 @@ freedom at equal valuations is needed: p = e_1, q = (e - 1) e_3, r = e_3, s = e_
 Proof: both left sides vanish when Q(z) = 0. When G(z) = 0, Q^2 = 4 (u ^ y).(u ^ y) with u ^ y = X + i Y. Put A = N(a) -
 N(b) and B = 2 <a, b>. The real part reads A^2 - 4 |X|^2 = B^2 - 4 |Y|^2 and the imaginary part A B = 4 <X, Y>, so A^2
 B^2 <= (4 |X|^2)(4 |Y|^2), and the two equal differences are not positive. The first inequality implies the law N(a) -
-N(b) <= 2 w(a) + 2 w(b) of D5. The same reader stated both.
+N(b) <= 2 w(a) + 2 w(b) of D5. The first
+reader of the Lean modules stated both inequalities.
 
 *For every vector.* If x is a zero divisor, then for Q or for G, in the real part and in the imaginary part alike, the
 least valuation of a monomial in the 30 real coordinates is attained at least twice or is inf. This is not sufficient:
@@ -352,16 +356,20 @@ session read the 200 in full as well, not blind to the reader's answers [R]. The
 the 200 and 19 of the 203. The 4 are three numbers from undefined physics models and one entry attached to the wrong
 paragraph; the second reading finds no precise statement in the 200. The 19 restate standard facts (algebras over No are
 division algebras up to the octonions, No is real-closed) or basis products of sedenions; one subject, the algebraic
-closure of No[i], is absent from the 1,122 candidates and stands in every textbook. So the 7,471 stay unscreened: with 0
-of 200, at most 1.5 percent of them (one-sided 95 percent bound), about 111, hold such a statement. The 12 known
-paragraphs carry notation, so they measure the reader on that kind of text and not on plain prose.
+closure of No[i], is absent from the 1,122 candidates and stands in every textbook. So the other 7,271 stay unscreened:
+with 0 of 200, at most 1.5 percent of the 7,471 (one-sided 95 percent bound), about 111, hold such a statement. The 12
+known paragraphs carry notation, so they measure the reader on that kind of text and not on plain prose.
 
 ## Open
 
 - The coordinate valuation vectors of zero divisors of A_5(K) with q_0 or s_0 different from 0. D6 decides each element,
   and its Corollary 2 each vector with q_0 = s_0 = 0; with m != 0 the terms (f.f)(g.g), 2 m^2 (f.g) and m^4 of G share
-  coordinates, and no exact list of vectors is known. L1' and Corollary 3 of D6 are necessary there.
-- A machine-checked proof of Corollary 3 of D6 and of the condition "for every vector".
-- The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3.
-- The code blocks of the export stay unread for this word, by the scope of the survey (mathematics, no code), and the
-  7,471 paragraphs without notation stay unscreened, by the rule above. 
+  coordinates, and no exact list of vectors is known. L1' and Corollary 3 of D6 are necessary there, and together with
+  L2 and L3 they are not sufficient: for p = p_1 e_1, q = q_0, r = 0, s = s_0 + s_2 e_2 with v(s_0) > 0 and the other
+  three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|, and Q(z) = 0 fails T2.
+- A machine-checked proof of Corollary 3 of D6, of the condition "for every vector" and of the valuation part of
+  Corollary 3 of D4.
+- The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3 of
+  D4.
+- The code blocks and the message metadata of the export stay unread for this word, by the scope of the survey
+  (mathematics, no code), and 7,271 of the paragraphs without notation stay unscreened, by the rule above.
