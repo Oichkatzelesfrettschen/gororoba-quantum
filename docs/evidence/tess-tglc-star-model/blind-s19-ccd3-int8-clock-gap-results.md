@@ -81,8 +81,8 @@ Locked over unlocked per-clock rate, every row:
   - Judgment made after the runs, not a registered criterion: the 4090 result was a weak test of H4. Its unlocked
     8-bit run already sat at 1,545 MHz, so locking it at 1,500 moved its clock by 3 percent.
   - The 4090 run did test H3, which was still open at revision time and predicted a ratio outside the band.
-  - H4's clock dependence rests only on the two 4070 Ti runs that suggested it, so it has no fresh test yet. The
-    locked-clock sweep below is that test.
+  - In these runs, H4's clock dependence rests only on the two 4070 Ti runs that suggested it. The locked-clock
+    sweep below tests it at fresh clocks.
 
 ## Mechanism, measured and hypothesized
 
@@ -113,7 +113,7 @@ with 64 threads a block cannot hide them.
 - Against: the two unlocked launches show the L2 clock rising with the SM clock (2,242 to 2,308 MHz) at a fixed ratio.
   An earlier draft of this record read a plateau near 2.24 GHz, and these launches do not show one. The sweep
   prediction committed before this correction keeps that plateau as its stated test.
-- Against: DRAM throughput reads about 69 percent at both clocks, although the duration differs 1.39-fold. The
+- Against: DRAM throughput reads about 69 percent at both clocks, although the duration differs 1.39- to 1.43-fold. The
   profile therefore does not show which memory level stalls the kernel. Equal percentages over durations 1.39- to
   1.43-fold apart would mean 1.39 to 1.43 times the DRAM traffic a product when locked, which neither reading
   predicts. The Nsight
@@ -202,3 +202,5 @@ Result: on the RTX 4070 Ti the 8-bit integer kernel's work per SM clock falls st
 - Read after the runs: the formula follows the fall within about 3 percent at the other steps whose control holds.
   Under `SM Frequency`, the L2 clock's share is too small to carry the fall alone.
 - Open: the falling DRAM bytes a product, and the 1,800 MHz step.
+- Limit: clocks and throughput percentages do not show where the stall cycles go. The sweep separates the two readings
+  by the shape of the curve alone, and no stall counter was read.
