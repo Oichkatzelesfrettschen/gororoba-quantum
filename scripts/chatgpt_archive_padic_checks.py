@@ -492,7 +492,10 @@ def vladimirov_on_ball() -> dict[str, list[int]]:
     Lambda_j = p^N p^((j - 1) alpha) + p^(N - 1) (p - 1) (1 + p^alpha + ... + p^((j - 2) alpha)). For x in Z_p the
     integral over the complement of Z_p adds t f(x), t = (1 - 1/p)/(p^alpha - 1), so with the constant
     c = (p^alpha - 1)/(1 - p^(-1 - alpha)) of D^alpha the eigenvalue is c (Lambda_j / p^N + t) = p^(alpha j): the
-    eigenvalue p^(alpha (1 - gamma)) of Kozyrev's wavelets (arXiv math-ph/0012019) at scale gamma = 1 - j.
+    eigenvalue p^(alpha (1 - gamma)) of Kozyrev's wavelets (arXiv math-ph/0012019, Theorem 2) at scale gamma = 1 - j.
+
+    With A_k the average over the classes modulo p^k and Lambda_0 = 0, L = Lambda_N - sum over k < N of
+    (Lambda_(k+1) - Lambda_k) A_k. The A_k are nested projections, and W_j is the image of A_j - A_(j-1).
     """
     out = {}
     for p, depth, alpha in ((2, 4, 1), (3, 3, 1), (3, 3, 2), (5, 2, 1)):
@@ -530,7 +533,12 @@ def vladimirov_on_ball() -> dict[str, list[int]]:
             require(constant * (Fraction(eigenvalue, n) + tail) == p ** (alpha * j), f"Kozyrev eigenvalue at level {j}")
             eigenvalues.append(eigenvalue)
             total += dimension
-        require(total == n, f"the level spaces and the constants span {total} of {n} dimensions")
+        levels = [0, *eigenvalues]
+        require(sorted(set(levels)) == levels and total == n, f"{total} of {n} dimensions in distinct eigenspaces")
+        row = [sum(weight)] + [-w for w in weight[1:]]  # L is a circulant; this is its row at x = 0
+        for z in range(n):
+            averaged = sum((levels[k + 1] - levels[k]) * p**k for k in range(depth) if z % p**k == 0)
+            require(n * row[z] == (levels[depth] * n if z == 0 else 0) - averaged, f"averaging form at z = {z}")
         out[f"{p},{depth},{alpha}"] = eigenvalues
     require(out["3,3,1"] == [27, 99, 315], f"eigenvalues at p = 3, N = 3, alpha = 1: {out['3,3,1']}")
     return out

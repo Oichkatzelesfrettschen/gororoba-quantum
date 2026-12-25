@@ -466,8 +466,11 @@ Survives:
   p^(N-1) (p - 1) (1 + p^alpha + ... + p^((j-2) alpha)); these spaces have dimension (p - 1) p^(j-1) and span everything beside
   the constants. At p = 3, N = 3, alpha = 1 the values are 27, 99, 315. With the part t = (1 - 1/p)/(p^alpha - 1) of the
   integral outside Z_p and the constant c = (p^alpha - 1)/(1 - p^(-1-alpha)) of the operator, c (Lambda_j / p^N + t) = p^(alpha
-  j), the eigenvalue of Kozyrev's wavelets at scale 1 - j. The spectrum on a ball is discrete, and on the level spaces it is a
-  geometric progression in p^alpha after the shift t, not before it; the constants have eigenvalue 0. [E]
+  j), the eigenvalue of Kozyrev's wavelets at scale 1 - j. The reason is one identity: with A_k the average over the classes
+  modulo p^k and Lambda_0 = 0, L = Lambda_N - sum over k < N of (Lambda_(k+1) - Lambda_k) A_k, a combination of nested
+  projections, so the operators of every order alpha commute and share the level spaces. The spectrum on a ball is discrete, and
+  on the level spaces it is a geometric progression in p^alpha after the shift t, not before it; the constants have eigenvalue
+  0. [E]
 - Published: Kozyrev's wavelets are an orthonormal eigenbasis of the Vladimirov operator (arXiv math-ph/0012019); a p-adic
   AdS/CFT with the Tate curve as bulk is the subject of JHEP 03 (2025) 097; arXiv hep-th/9506097 carries the title a
   conversation gives it, and quant-ph/9506097, cited beside it, returns no arXiv record. [P]
