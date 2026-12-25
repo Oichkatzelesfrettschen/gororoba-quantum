@@ -224,8 +224,12 @@ Theorem 1's zero-divisor statement is formalized in Rocq in gororoba-math (commi
 that contains an i with i^2 = -1 and in which 2 is invertible, and `gororoba-math:rocq/quantum/StiefelA5Real.v` proves
 `real_stiefel_zero_divisor` over R. The Pfaffian expansion and its symplectic kernel lemma are in `Pfaffian.v`, the
 coefficient certificate in `StiefelA5Certificate.v` (checked by `vm_compute`), its evaluation in `StiefelA5Pfaffian.v`
-and the transport identities in `StiefelA5Transport.v`. The nullity bound of Theorem 1, the identity D_14 = N |Q G|^2
-and Theorem 2 are not formalized.
+and the transport identities in `StiefelA5Transport.v`. In Lean, gororoba-math at
+commit 428e4be6c proves the nullity bound of Theorem 1 (`four_le_finrank_ker_stiefel`) and `det L_y = N^4 |Q G|^4` on
+doubly pure y (`det_mulLeft_level_five`), in
+`lean/GororobaMath/CayleyDickson/StiefelZeroDivisorDimension.lean` (sha256
+`bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256`) and `DoublyPureDeterminant.lean` beside it (sha256
+`4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33`). The identity D_14 = N |Q G|^2 for Koebisu's polynomial and Theorem 2 are not formalized.
 
 ## Relation to the companion and the earlier review
 
