@@ -10,7 +10,6 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from itertools import product
 
 import numpy as np
 from scipy.stats import norm
@@ -20,7 +19,8 @@ from tess.forced_track import paired_change
 BRIGHT_V = 22.0
 ALPHA = 0.05
 CONTROL_LIMIT = 3.0
-EXACT_BODIES = 16
+# 2^24 signed sums take 128 MiB and the doubling peaks near 320 MiB; the usable bodies of two CCDs exceed 16.
+EXACT_BODIES = 24
 # An exact one-sided sign-flip test on n bodies has the smallest p 2^-n, so ALPHA is out of reach below five.
 SMALLEST_GROUP = 5
 
@@ -59,13 +59,17 @@ def combined_z(p_values: Sequence[float]) -> float:
 
 
 def sign_flip_p(differences: Sequence[float] | np.ndarray) -> float:
-    """One-sided exact sign-flip p of a positive mean: the share of sign patterns with a sum at least as large."""
+    """One-sided exact sign-flip p of a positive mean: the share of sign patterns with a sum at least as large.
+
+    A sum within the tolerance 1e-12 * max(1, sum of |differences|) below the observed sum counts as a tie."""
     d = np.asarray(differences, float)
     if not len(d) or not np.isfinite(d).all():
         raise ValueError("the sign-flip test needs finite differences")
     if len(d) > EXACT_BODIES:
         raise ValueError(f"exact enumeration covers at most {EXACT_BODIES} bodies")
-    sums = np.array(list(product((1.0, -1.0), repeat=len(d)))) @ d
+    sums = np.zeros(1)
+    for x in d:
+        sums = np.concatenate([sums + x, sums - x])
     return float(np.mean(sums >= d.sum() - 1e-12 * max(1.0, np.abs(d).sum())))
 
 

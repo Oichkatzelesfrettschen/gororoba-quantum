@@ -9380,6 +9380,16 @@
       "replays": [
         "results/iqm/proposals/a5-kernel-frames-garnet/contrast.json"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "{ s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz || s=$?; echo \"exit $s\"; s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz --peaks-before 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-reverse.tsv.gz --peaks-after 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-reverse.tsv.gz --peaks-after 4 docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-reverse.tsv.gz || s=$?; echo \"exit $s\"; } | cmp - docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt",
+      "name": "core-tess-known-body-gate",
+      "seconds": 2,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt"
+      ]
     }
   ],
   "excluded": [
