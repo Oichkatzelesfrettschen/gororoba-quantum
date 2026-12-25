@@ -7,10 +7,12 @@ gororoba-math pull request 443, whose record is
 
 Rounds:
 
-1. agy on Helium (medium), read-only, at 0bbffde45. The launcher ended with exit 5 over worktree entries that this
-   session wrote to the shared repository configuration; the report is complete and the tree stayed clean.
+1. agy on Helium (medium), read-only, at 0bbffde45. The launcher ended with exit 5: during the run another
+   session added a worktree entry to the shared repository configuration, the one line its state file shows. The report
+   is complete and the tree stayed clean.
 2. Fixes in 3d7550b91.
 3. opencode on iceman-contributor-free, read-only, at 3d7550b91, with the dispositions of round 1: verdict proceed.
+4. The Advisor, on 7ece8060e: the change passes 300 lines, so tier T3 owes a Neon pass and the T3 reader.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -23,5 +25,7 @@ Rounds:
 | the letter v names a vector and the valuation in D6 | opencode | Fixed: the vector is y |
 | "the 14 pure coordinates of (a, b)" reads as 14 in all | opencode | Fixed: 14 of a paired with 14 of b |
 | the Lean theorem of L1 states L1' | opencode | Fixed: the first mention says so |
+| the equality family is claimed at every member and checked at one | Advisor | Fixed: the note gives G = 0 on the family, and d6 holds three members |
+| the second reading of the sample stopped at 900 characters a paragraph | Advisor | Fixed: the five longer ones are read to the end and hold no precise statement |
 
 The first reader of the proofs conjectured q_0^2 <= 2 N(b') and stated Corollary 3 of D6; the note credits both.

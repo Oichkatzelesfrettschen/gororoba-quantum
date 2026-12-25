@@ -184,7 +184,7 @@ with f = -<u, [w, y, z]> / 2, for the pure parts u, w and y, z of the halves of 
 bound.
 
 *Machine-checked form.* gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveNormLaw.lean`, sha256
-`730e184dc453e0ace7c6a811a8f26a0627ac5d9ada70b1abb5de93969de1606e`, commit `b38399e85`, on the axioms propext,
+`8581ab6b519b30d9c9484b76510fee39288ddbb9a9a9aebf88e34fdd58e8091a`, commit `06c14220b`, on the axioms propext,
 Classical.choice and Quot.sound. `Tower.sq_dot_mul_sub_le` proves the
 spectral bound over every linearly ordered commutative ring without an eigenvalue: for a = (p, q) and c = (g, h) with p
 pure, (|a c|^2 - |a|^2 |c|^2) / 2 is <h p, q g*> - <p g, h* q>, a form linear in q that vanishes at q = 1 and, by
@@ -210,11 +210,11 @@ by conjugation <d a, d e> = q_0 N(d). With a c = -d b and d a = b c the sum is
 q_0 (N(c) + N(d)) = <b c, d e> - <d b, e c>.
 
 The part s_0 e of b adds s_0 (<e c, d e> - <d e, e c>) = 0, so b may be replaced by b'. Each of the two terms is at most
-(N(b') + 2 w(b))^(1/2) |c| |d|, and 2 |c| |d| <= N(c) + N(d). The first bound is an equality at every
-a = e_1 + (s + t) e_8 + e_10, b = s e_2 + t e_9 with s t >= 0, where N(b') = s^2 + t^2 and w(b) = s t, and both are at
-s = t. A reader of the change that added D6 conjectured q_0^2 <= 2 N(b') from a numerical search. In
-the module above this is `Tower.re_sq_le_of_mul_eq_zero`, with `Tower.re_sq_le_two_mul_of_mul_eq_zero`, and
-`Tower.val_re_le_nrm_of_mul_eq_zero` states L1'.
+(N(b') + 2 w(b))^(1/2) |c| |d|, and 2 |c| |d| <= N(c) + N(d). The first bound is an equality at every a = e_1 + (s + t)
+e_8 + e_10, b = s e_2 + t e_9 with s t >= 0, where N(b') = s^2 + t^2 and w(b) = s t, and both are at s = t. With m = s +
+t these are zero divisors by D6: G(z) = m^2 ((s - t)^2 - 2 (s^2 + t^2) + m^2) = 0. A reader of the change that added D6
+conjectured q_0^2 <= 2 N(b') from a numerical search. In the module above this is `Tower.re_sq_le_of_mul_eq_zero`, with
+`Tower.re_sq_le_two_mul_of_mul_eq_zero`, and `Tower.val_re_le_nrm_of_mul_eq_zero` states L1'.
 
 *The law with a singular leading residue is not sufficient.* Let v(e) > 0 and x = e_1 + e_18 + e (e_3 + e_19). It meets
 L1 to L3 on both sides, and its leading residue e_1 + e_18 is a zero divisor (rank 20). An element with the coordinate
@@ -285,7 +285,7 @@ p_1^2 p_3 r_3 and -4 r_2^2 p_3 r_3, and every element with these valuations is r
 The theorem, Corollary 1 and Corollary 2 are `Tower.mk_isLeftZeroDivisor_level_five_iff`,
 `Tower.mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero` and `Tower.exists_isLeftZeroDivisor_level_five_val_iff` of
 gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveCriterion.lean`, sha256
-`f86038458a935178c499996a3f63f017bf1fc768555ed8aebc2b9ecfe2f75be4`, commit `b38399e85`, on the same three
+`f86038458a935178c499996a3f63f017bf1fc768555ed8aebc2b9ecfe2f75be4`, commit `06c14220b`, on the same three
 axioms. The script
 compares the theorem with exact rank on 42 kernel elements, 42 neighbors and nine named elements, one of which meets
 G = 0 and fails the real part alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on
@@ -348,13 +348,13 @@ The screen left out 7,471 distinct paragraphs that hold the word and no notation
 distinct paragraphs. The rule was written before any reading: screen the 7,471 exactly when a random 200 of them yield a
 precise mathematical statement whose subject the 1,122 candidates lack. One Haiku reader took the 200, all 203
 paragraphs of model thoughts and 12 paragraphs of known candidates in one shuffled order under blind numbers; the
-session read the 200 as well, not blind to the reader's answers [R]. The reader named all 12 known ones, 4 of the 200
-and 19 of the 203. The 4 are three numbers from undefined physics models and one entry attached to the wrong paragraph;
-the second reading finds no precise statement in the 200. The 19 restate standard facts (algebras over No are division
-algebras up to the octonions, No is real-closed) or basis products of sedenions; one subject, the algebraic closure of
-No[i], is absent from the 1,122 candidates and stands in every textbook. So the 7,471 stay unscreened: with 0 of 200, at
-most 1.5 percent of them (one-sided 95 percent bound), about 111, hold such a statement. The 12 known paragraphs carry
-notation, so they measure the reader on that kind of text and not on plain prose.
+session read the 200 in full as well, not blind to the reader's answers [R]. The reader named all 12 known ones, 4 of
+the 200 and 19 of the 203. The 4 are three numbers from undefined physics models and one entry attached to the wrong
+paragraph; the second reading finds no precise statement in the 200. The 19 restate standard facts (algebras over No are
+division algebras up to the octonions, No is real-closed) or basis products of sedenions; one subject, the algebraic
+closure of No[i], is absent from the 1,122 candidates and stands in every textbook. So the 7,471 stay unscreened: with 0
+of 200, at most 1.5 percent of them (one-sided 95 percent bound), about 111, hold such a statement. The 12 known
+paragraphs carry notation, so they measure the reader on that kind of text and not on plain prose.
 
 ## Open
 

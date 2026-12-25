@@ -682,6 +682,10 @@ def d6():
         x = sparse({1: 1, 8: m, 10: 1, 18: 2, 25: 1})
         for w in (x, x[16:] + x[:16]):
             require(left_rank(w) == want and level_five_sharp(w) == laws, f"the laws at a = e1 + {m} e8 + e10")
+    # two more members of the family (s + t)^2 = |b'|^2 + 2 |r ^ s'|, and the equality N(a) - N(b) = 2 w(a) + 2 w(b)
+    for s, t in ((F(1, 3), F(5)), (F(0), F(2))):
+        require(left_rank(sparse({1: 1, 8: s + t, 10: 1, 18: s, 25: t})) == 28, f"the equality family at {s}, {t}")
+    require(left_rank(sparse({1: 3, 10: 1, 18: 1, 25: 1})) == 28, "a zero divisor at 10 - 2 = 6 + 2")
     for entries, laws in (({1: 1}, (True, False, True)), ({1: 1, 17: 1}, (True, True, False))):
         x = sparse(entries)
         require(left_rank(x) == 32 and level_five_sharp(x) == laws, f"each law fails alone at {entries}")
