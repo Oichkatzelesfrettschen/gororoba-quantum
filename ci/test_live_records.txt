@@ -1,0 +1,22 @@
+# Sparse-checkout patterns, added after those of pr.yml: the raw files, records and circuits of results/live that
+# tests/ reads. A test that starts to read another run fails in pr.yml by its missing file; name that file here.
+/results/live/2026-10-12T055624.091217Z/isa.qpy
+/results/live/2026-10-12T055624.091217Z/raw/
+/results/live/2026-10-12T055624.091217Z/record.json
+/results/live/2026-10-13T083417.634585Z/isa.qpy
+/results/live/2026-10-13T083417.634585Z/raw/
+/results/live/2026-10-13T083417.634585Z/record.json
+/results/live/2026-10-17T203941.331080Z/isa.qpy
+/results/live/2026-10-17T203941.331080Z/record.json
+/results/live/2026-10-17T214153.170495Z/isa.qpy
+/results/live/2026-10-17T214153.170495Z/record.json
+/results/live/2026-10-27T012214.435220Z/record.json
+/results/live/2026-10-28T163139.827337Z/record.json
+/results/live/2026-11-06T183538.809814Z/record.json
+/results/live/2026-11-28T041415.297826Z/record.json
+/results/live/2026-12-12T184146.637291Z/record.json
+/results/live/2026-12-13T063559.299454Z/record.json
+/results/live/2026-12-13T200335.964588Z/record.json
+/results/live/2026-12-16T060230.010745Z/record.json
+/results/live/2026-12-16T060257.026735Z/record.json
+/results/live/kingston-wide-control-result/raw/

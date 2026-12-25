@@ -60,7 +60,6 @@ EXCLUDED_PREFIXES = (
     "docs/notes/open_quantum/site/",
     "docs/notes/packages/manual/",
     "docs/notes/qbraid/docs/",
-    "docs/notes/quandela/guide/",
     "docs/notes/quandela/legal/",
     "docs/notes/quandela/perceval/",
     "docs/notes/quantum_inspire/cqasm-spec/",

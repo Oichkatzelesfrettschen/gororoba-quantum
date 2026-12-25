@@ -12,7 +12,10 @@ parts `working/azure-results/**/*.tgz.part*`. A bulk file outside these patterns
 fetched until a pattern names it; the relation files, receipts and `.sha256` digests stay, since the A5 tests and
 findings ledger read those. `lint` and `types` fetch docs/ and results/ as their Python files
 only. Checkout took about 200 s of every job before (pull request 1008). A check that starts reading an excluded file
-adds it back to its job's pattern list.
+adds it back to its job's pattern list. The `raw/` folders, circuits and `record.json` files of results/live (5.7 GB)
+stay out as well, except those that ci/test_live_records.txt names; a test that starts to read another run fails by its
+missing file, and its author adds that file to the list, or marks the
+test `nightly` when it reads tens of megabytes: the shards of `pr.yml` deselect that marker and `full.yml` runs it.
 
 The modules run from gororoba_quantum/, a flat module as a script and the
 factoring/ package with `-m`, and form no installable
@@ -22,36 +25,37 @@ lint and type-check configuration only.
 **Pull requests.** [.github/workflows/pr.yml](../.github/workflows/pr.yml)
 runs on every pull-request push, on every push to main (so the merged result is
 checked once) and on `workflow_dispatch`, cancels the run a newer pull-request
-push replaces, and holds the jobs below. A draft runs `lint`, `types`,
-`contracts` and `spelling` alone; marking it ready (`ready_for_review`) starts
-every job, and each push while it stays ready runs them all. A skipped
-required check counts as passed, so on a draft the `tests` and `arm` jobs carry
-another name and the required names stay unreported until the full set runs. A
-new required check that a draft skips needs the same. Dispatching the
-workflow on a draft's branch runs the full set on demand. The jobs call
+push replaces, and holds the jobs below. Every job ends within two minutes of
+its runner's start (owner, 2026-12-24), a draft and a ready pull request run the
+same set, and a check that takes longer belongs in
+[.github/workflows/full.yml](../.github/workflows/full.yml), which runs nightly
+on main. The jobs call
 [ci/pr_checks.sh](pr_checks.sh) with its environment (loader TLS, one thread
 per native library, `GOROROBA_PINS_REQUIRED=1`):
 - `lint` installs the Ruff pin of ci/requirements-ci.txt and runs `ruff check`
   and `ruff format --check` over ci/, tests/, gororoba_quantum/, scripts/ and
   kaggle_kernel/;
-- `types` runs mypy over the same directories from gororoba_quantum/;
+- `types` runs mypy over the same directories from gororoba_quantum/, over the
+  mypy cache that the last push to main saved;
 - `tests` runs `pytest -n auto --dist loadgroup -m "not audit"` over tests/
-  under an 8-minute step timeout and writes the 25 slowest tests to the job
-  summary, leaving out tests/gororoba_quantum/test_contract_suites.py; in
-  pr.yml it runs as two shards, tests/scripts and the rest (`TEST_SHARD`),
-  each after ci/runner_profile.py and a bytecode precompile, and the `tests`
-  check passes when both shards pass;
-- `contracts` runs that file the same way in parallel with `tests` under a
-  5-minute step timeout, so neither pytest step approaches its timeout;
-- `arm` runs the `tests` and `contracts` lanes on `ubuntu-26.04-arm`, and
-  `arm-macos-shard` runs them on `macos-26` as the two shards of `tests`
-  (`TEST_SHARD`, the contract suites in the core shard), each after a bytecode
-  precompile, with a 10-minute pytest step and a 6-minute contract-suites step;
-  the `arm (macos-26)` check passes when both macOS shards pass.
+  on `ubuntu-26.04-arm`, leaving out
+  tests/gororoba_quantum/test_contract_suites.py, and writes the 25 slowest
+  tests to the job summary. It runs as shards `K/N` (`TEST_SHARD`), which
+  ci/shard_tests.py balances by the seconds of ci/test_seconds.tsv, and both
+  `tests` and `arm (ubuntu-26.04-arm)` pass when every shard passes;
+- `contracts` runs that file the same way in parallel with `tests`.
+
+`full.yml` runs the whole suite on the x64 runners and, unsharded, on arm64,
+each with the contract suites. A red run opens the issue "main is red: full.yml"
+with the merges since the last green run (ci/red_main_issue.sh), and the next
+green run closes it. Repair a red main before the next merge. The numeric results
+of x64 are read there alone, so a change to numeric code dispatches it first:
+`gh workflow run full.yml --ref BRANCH`. No workflow requests a macOS runner
+(owner, 2026-12-24).
 
 A sixth job, `spelling`, runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose
 or source fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
-The branch protection of main does not require it, so read it with the six required checks before a merge.
+The branch protection of main does not require it, so read it with the five required checks before a merge.
 
 Pull-request CI answers one question: does the change break the repository's
 own Python. Each test it runs builds its input or reads a small fixture and
@@ -72,14 +76,11 @@ resolve, with the reason. One file per library
 exercises the calls the code makes against answers fixed by construction (a Bell
 pair's support, the Hong-Ou-Mandel zero, a certain readout flip), locally and
 without credentials.
-The job timeouts are 8 minutes for `lint`, 10 for `types` (its mypy step 4), 12 for `tests` and
-`contracts`, 25 for `arm` and each `arm-macos-shard` job, and 2 for the `arm (macos-26)` check.
-`types`, `tests`, `contracts` and `arm` restore the pinned venv through
+`types`, `tests` and `contracts` restore the pinned venv through
 .github/actions/pins-venv, under a cache key that hashes the venv's inputs, and
 build it with ci/install_pins.sh on a miss; a push to main saves it where later
 pull requests restore it. Branch protection on main requires `lint`, `types`, `tests`, `contracts` and
-both `arm` legs (`arm (ubuntu-26.04-arm)`, `arm (macos-26)`) green on the
-head, for administrators too, without requiring the branch to
+`arm (ubuntu-26.04-arm)` green on the head, for administrators too, without requiring the branch to
 be current with main. A pull request that `GITHUB_TOKEN` opened starts no
 `pull_request` workflow, so its author dispatches pr.yml on the branch
 (scripts/qd_schedule_tick.sh does so when a schedule finishes); a branch whose

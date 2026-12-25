@@ -1078,6 +1078,12 @@
       "venue": "Topology 6(1), 1-36 (1967)",
       "receipt_url": "https://api.crossref.org/works/10.1016/0040-9383(67)90010-9"
     },
+    "docs/notes/papers/pixton-2009-alternators.md": {
+      "status": "journal-identity-verified",
+      "doi": "10.1515/FORUM.2009.042",
+      "venue": "Forum Mathematicum 21(5), 853-869 (2009)",
+      "receipt_url": "https://api.crossref.org/works/10.1515/forum.2009.042"
+    },
     "docs/notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md": {
       "status": "journal-identity-verified",
       "doi": "10.2307/2372983",
@@ -4662,6 +4668,15 @@
       "bytes": 10621,
       "retrieved_at_utc": "2026-12-24T17:43:58+00:00",
       "reading_scope": "Crossref DOI metadata: title, author, journal, volume 6, issue 1, pages 1-36 and the issue date March 1967; the license list holds the Elsevier text-mining and open-archive user licenses",
+      "retention": "retrieval_receipt; response bytes are unretained"
+    },
+    {
+      "note": "docs/notes/papers/pixton-2009-alternators.md",
+      "url": "https://api.crossref.org/works/10.1515/forum.2009.042",
+      "sha256": "a6bd65febfeaa4d98073ba55b1f7ac74cec3fd86cb80830a52dc7ea9736c8bf3",
+      "bytes": 2096,
+      "retrieved_at_utc": "2026-12-24T21:41:56+00:00",
+      "reading_scope": "Crossref DOI metadata: title, author, journal, volume 21, issue 5 and the year 2009; the record carries no page range and no license",
       "retention": "retrieval_receipt; response bytes are unretained"
     },
     {
@@ -17587,6 +17602,34 @@
         "evidence_locator": "PDF page 1, the line \"Topology Vol. 6, pp. 1-36. Pergamon Press, 1967. Printed in Great Britain\"; no copyright line, license or rights statement on that page (opened as an image) or in a text search of the OCR layer of all 36 pages",
         "reading_scope": "Rights notices on PDF page 1 as an image and in the OCR layer of all 36 pages; the note carries the content reading scope.",
         "evidence_summary": "Pergamon Press imprint line of 1967; no license or rights statement found by that search; the Crossref record names only the Elsevier user licenses."
+      }
+    },
+    {
+      "source_url": "https://doi.org/10.1515/FORUM.2009.042",
+      "note": "docs/notes/papers/pixton-2009-alternators.md",
+      "status": "external_only",
+      "acquisition": "owner_supplied_download",
+      "sha256": "46aac1f12eb17d653f2079911e6bb66f675d697d842ed332ac61dcb2dbf7a725",
+      "bytes": 228195,
+      "pages": 17,
+      "audited_at_utc": "2026-12-24T21:41:56+00:00",
+      "excluded_published_path": "docs/pdf/pixton-2009-alternators.pdf",
+      "local_cache_path": "docs/local_source_cache/pixton-2009-alternators.pdf",
+      "redistribution": "excluded_without_permission",
+      "rights_locator": "PDF page 1 as text, the lines \"Forum Math. 21 (2009), 853-869\" and \"(c) de Gruyter 2009\"; a library download stamp on every page; no license or redistribution statement in the text layer of all 17 pages",
+      "rights_reason": "The PDF carries the publisher's copyright line and no license, and the Crossref record names none, so no redistribution grant is established. The repository retains the citation and digest and excludes the PDF from the published library.",
+      "rights": {
+        "verified": true,
+        "pdf_sha256": "46aac1f12eb17d653f2079911e6bb66f675d697d842ed332ac61dcb2dbf7a725",
+        "verified_at_utc": "2026-12-24T21:41:56+00:00",
+        "decision": "external_only",
+        "license_identifier": "NOASSERTION",
+        "license_url": null,
+        "evidence_url": "https://doi.org/10.1515/FORUM.2009.042",
+        "evidence_sha256": "46aac1f12eb17d653f2079911e6bb66f675d697d842ed332ac61dcb2dbf7a725",
+        "evidence_locator": "PDF page 1 as text, the lines \"Forum Math. 21 (2009), 853-869\" and \"(c) de Gruyter 2009\"; a library download stamp on every page; no license or redistribution statement in the text layer of all 17 pages",
+        "reading_scope": "Rights notices in the text layer of all 17 pages; the note carries the content reading scope.",
+        "evidence_summary": "De Gruyter copyright line of 2009; no license or rights grant found; the Crossref record names no license."
       }
     },
     {

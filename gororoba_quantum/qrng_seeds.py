@@ -29,6 +29,7 @@ admit draws through one table.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -70,7 +71,8 @@ def source_directory(record_path: str) -> str:
 def read_record(record_path: str, root: Path = ROOT) -> dict[str, Any]:
     directory = source_directory(record_path)
     record: dict[str, Any] = json.loads((root / record_path).read_text(encoding="utf-8"))
-    SOURCES[directory](record)
+    # The clients under scripts/ stay outside experiment_digest, so each checks a copy and can alter no value.
+    SOURCES[directory](copy.deepcopy(record))
     return record
 
 
