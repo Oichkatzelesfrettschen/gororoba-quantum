@@ -23,6 +23,7 @@ import kernel_echo_frames as family  # noqa: E402
 OPENING_SECONDS = 2.1  # charge of a job beside its shots
 CIRCUITS = (
     len(family.EXACT) * len(family.KINDS) * len(family.SIGNS) * len(family.ECHOES) * (family.COPIES + family.FRAMES)
+    + 2 * family.COPIES
 )
 Gate = tuple[str, tuple[int, ...]]
 

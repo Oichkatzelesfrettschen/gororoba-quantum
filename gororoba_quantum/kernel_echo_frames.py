@@ -11,8 +11,8 @@ The fixed form carries the identity frame, and a random form carries Pauli pairs
 between two gates is an explicit delay (echo off) or delay, x, delay, x, delay of the same length (echo on). The two
 factors therefore cross on circuits of one schedule, and one job holds all of them.
 
-The job sends each block of the design in its own random order. live_run compiles the circuits at optimization level 0,
-which keeps every delay and pulse.
+Each block of the design runs in its own random order and ends with two circuits that read all wires in 0 and in 1.
+live_run compiles the circuits at optimization level 0, which keeps every delay and pulse.
 """
 
 from __future__ import annotations
@@ -52,6 +52,7 @@ EXACT = {"s124": 4.0, "s808": 8.0, "e1pie26": 12.0}
 KINDS, SIGNS = ("cplx", "real"), ("minus", "plus")
 ECHOES = ("off", "on")
 COPIES, FRAMES = 2, 8
+READ = "read"  # first part of the name of a circuit that prepares every wire in 0 or in 1
 FRAME_SEED = 974  # index 57 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
 ROUTE_SEED = 53704  # index 58 of the same draw
 SX_DT, CZ_DT = 8, 17  # durations on ibm_kingston in dt of 4 ns
@@ -292,6 +293,17 @@ def circuits() -> list[QuantumCircuit]:
         forms = {f"c{block}", *(f"f{n}" for n in range(block * FRAMES // COPIES, (block + 1) * FRAMES // COPIES))}
         mine = [c for c in rows if c.name.rsplit("-", 1)[1] in forms]
         out += [mine[n] for n in draws.permutation(len(mine))]
+        out += [readout(bit, block) for bit in (0, 1)]
+    return out
+
+
+def readout(bit: int, block: int) -> QuantumCircuit:
+    """Every wire prepared in bit and measured, to read the assignment of each placement."""
+    out = QuantumCircuit(WIRES, WIRES, name=f"{READ}-{bit}-c{block}")
+    if bit:
+        out.x(range(WIRES))
+    out.barrier()
+    out.measure(range(WIRES), range(WIRES))
     return out
 
 
@@ -336,9 +348,10 @@ def group() -> Group:
     rows = circuits()
     laws = {k: law(source_of(*k).circuit) for k in wires}
 
+    def exact(circuit: QuantumCircuit) -> np.ndarray:
+        return law(circuit) if circuit.name.startswith(READ) else laws[key_of(circuit.name)]
+
     def summarize(dist: dict[str, Any]) -> dict[str, float]:
         return readings(dist, wires)
 
-    return Group(
-        FAMILY, tuple(Member(c.name, c, laws[key_of(c.name)]) for c in rows), summarize, replica_floor=PLACEMENT_FLOOR
-    )
+    return Group(FAMILY, tuple(Member(c.name, c, exact(c)) for c in rows), summarize, replica_floor=PLACEMENT_FLOOR)

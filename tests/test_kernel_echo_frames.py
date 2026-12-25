@@ -41,7 +41,7 @@ def rows() -> dict:
 
 
 def test_every_form_keeps_the_law_of_its_source_and_reads_the_exact_value(rows: dict) -> None:
-    require(len(rows) == check.CIRCUITS == 240, f"{len(rows)} circuits")
+    require(len(rows) == check.CIRCUITS == 244, f"{len(rows)} circuits")
     dist = {}
     for key in family.selector_wires():
         want = family.law(family.source_of(*key).circuit)
@@ -156,7 +156,7 @@ def test_the_check_refuses_a_slow_gate_and_a_plan_beside_the_case() -> None:
         return {
             "shots": shots,
             "policy": {"rep_delay_seconds": delay},
-            "execution_pubs": [pub] * 240,
+            "execution_pubs": [pub] * check.CIRCUITS,
             "groups": [{"group": family.FAMILY, "tile_template": template}],
         }
 
@@ -195,3 +195,11 @@ def test_a_collected_job_gives_the_counts_of_the_rule_and_refuses_a_gap(rows: di
     measured.popitem()
     with pytest.raises(ValueError, match="circuits"):
         rule.collected({"measured": measured, "executed": executed}, set(rows))
+
+
+def test_a_placement_with_a_wire_that_reads_wrong_is_found() -> None:
+    size = 2**family.WIRES
+    good = {f"{family.READ}-{bit}-c{n}": np.eye(size)[bit * (size - 1)] * 100 for bit in (0, 1) for n in range(2)}
+    require(rule.assignment(good) == 1.0, "a right placement")
+    wrong = {**good, f"{family.READ}-1-c0": np.eye(size)[size - 1 - 8] * 100}  # wire 3 reads 0 in half the shots
+    require(rule.assignment(wrong) == 0.5, f"{rule.assignment(wrong)}")

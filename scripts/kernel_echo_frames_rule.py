@@ -19,7 +19,7 @@ Exploratory.
 
 --run reads a collected job in place of the simulation: the law of each circuit on each placement in collect.json.
 
-Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N | --run DIRECTORY] [--out FILE]
+Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N | --run DIRECTORY] [--placements N] [--out FILE]
 """
 
 from __future__ import annotations
@@ -45,6 +45,7 @@ Array = np.ndarray[Any, np.dtype[Any]]
 SEEN, READABLE = 3.0, 0.1  # standard errors of a mean square, and the least contrast of a cell that is read
 NOISE = 1.54  # variance of equal circuits over shot noise, as in the Garnet runs
 FEWEST = 5  # placements
+ASSIGNED = 0.9  # least share of right readings of every wire of a placement
 LEAST_GAIN = 0.02  # of the contrast; the pulses of an echo alone move it by less
 SIMULATION_SEED = 46769  # index 59 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
 CELLS = [(echo, form) for echo in family.ECHOES for form in ("fixed", "random")]
@@ -147,7 +148,7 @@ PLANTED: dict[str, dict[str, float]] = {
     "gates: phases of 0.04 rad": {"phase": 0.04},
     "waits and gates": {"detuning": 15.0, "phase": 0.03},
 }
-POOL = 24  # simulated placements per cause, from which each trial draws family.REPLICAS
+POOL = 24  # simulated placements per cause, from which each trial draws its placements
 T1, T2, SX_LOSS, CZ_LOSS, READ = 250e-6, 150e-6, 2.5e-4, 2.5e-3, 0.008
 SIZE = 2**family.WIRES
 BITS = np.array([[(i >> q) & 1 for i in range(SIZE)] for q in range(family.WIRES)])
@@ -221,8 +222,8 @@ def noisy_law(item: tuple[Any, dict[str, Array]]) -> Array:
     return np.asarray(np.clip(law, 0, None) / law.sum())
 
 
-def simulate(trials: int) -> dict[str, Any]:
-    rows = family.circuits()
+def simulate(trials: int, placements: int) -> dict[str, Any]:
+    rows = [c for c in family.circuits() if not c.name.startswith(family.READ)]
     draws = np.random.default_rng(SIMULATION_SEED)
     out = {}
     for name, cause in PLANTED.items():
@@ -237,7 +238,7 @@ def simulate(trials: int) -> dict[str, Any]:
         laws = parallel.ordered_map(noisy_law, [(c, e) for e in placed for c in rows], min_items=1)
         found: dict[str, list[dict[str, Any]]] = {o: [] for o in family.EXACT}
         for _ in range(trials):
-            picked = draws.choice(len(placed), family.REPLICAS, replace=len(placed) < family.REPLICAS)
+            picked = draws.choice(len(placed), placements, replace=len(placed) < placements)
             counts = [
                 {c.name: draws.multinomial(family.SHOTS, laws[p * len(rows) + n]) for n, c in enumerate(rows)}
                 for p in picked
@@ -256,7 +257,13 @@ def simulate(trials: int) -> dict[str, Any]:
             for o in family.EXACT
         }
     order = [" ".join(c) for c in CELLS]
-    return {"schema": "kernel-echo-frames-simulation-v2", "trials": trials, "cells": order, "planted": out}
+    return {
+        "schema": "kernel-echo-frames-simulation-v3",
+        "trials": trials,
+        "placements": placements,
+        "cells": order,
+        "planted": out,
+    }
 
 
 def collected(entry: dict[str, Any], names: set[str]) -> list[dict[str, Array]]:
@@ -273,18 +280,32 @@ def collected(entry: dict[str, Any], names: set[str]) -> list[dict[str, Array]]:
     return [{name: np.rint(laws[name][p] * family.SHOTS) for name in names} for p in range(placements.pop())]
 
 
+def assignment(counts: dict[str, Array]) -> float:
+    """Least share of right readings over the wires and the two prepared bits."""
+    least = 1.0
+    for bit in (0, 1):
+        total = sum(counts[f"{family.READ}-{bit}-c{n}"] for n in range(family.COPIES))
+        for wire in range(family.WIRES):
+            zero = family.selector_zero(np.asarray(total), wire)
+            least = min(least, 1 - zero if bit else zero)
+    return least
+
+
 def analyze(run: Path) -> dict[str, Any]:
     data = (run / "collect.json").read_bytes()
     entries = [e for e in json.loads(data) if e.get("group") == family.FAMILY]
     if len(entries) != 1:
         raise ValueError(f"{len(entries)} entries of {family.FAMILY}")
     counts = collected(entries[0], {c.name for c in family.circuits()})
+    least = [assignment(one) for one in counts]
+    kept = [one for one, share in zip(counts, least, strict=True) if share >= ASSIGNED]
     return {
         "schema": "kernel-echo-frames-analysis-v1",
         "collect_sha256": hashlib.sha256(data).hexdigest(),
         "job_id": entries[0]["job_id"],
-        "placements": len(counts),
-        "operands": judge(counts),
+        "assignment": [round(share, 4) for share in least],
+        "placements": len(kept),
+        "operands": judge(kept),
     }
 
 
@@ -293,9 +314,10 @@ def main() -> int:
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--trials", type=int, default=64)
     source.add_argument("--run", type=Path)
+    parser.add_argument("--placements", type=int, default=6)  # of the dry run of 2026-12-25
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    text = json.dumps(analyze(args.run) if args.run else simulate(args.trials), indent=1) + "\n"
+    text = json.dumps(analyze(args.run) if args.run else simulate(args.trials, args.placements), indent=1) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")
     else:
