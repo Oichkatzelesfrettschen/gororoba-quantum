@@ -699,9 +699,10 @@ r_m = G/2 - 1 = 2^(t-1) - 1. [T]
 and codebooks. A screen by Claude Haiku returned 5,718 claims, of which 1,636 concern lattices, integer orders, point tables
 or zero-divisor graphs. Each of these has a verdict on what the conversation states, in a table kept beside the export: 468
 hold, 378 agree with published results, 199 hold in part, 318 fail, 153 cannot be reproduced, 117 are vague and 3 are
-undecided, so 23 percent of the 1,363 decided claims fail. Limits: 137 of the 1,636 have one reader, 48 of the published
-results were read again at a source, and 116 verdicts rest on recall or an unscripted elementary step. Before adjudication a second blind reader agreed with the
-first verdict on 69 percent of 757 claims and on 78 percent of 742 others. The items below rest on none of this: a sentence tagged [E] is computed by the function of
+undecided, so 23 percent of the 1,363 decided claims fail. Limits: 137 of the 1,636 have one reader, 50 of the published
+results were read again at a source, and 117 verdicts rest on recall or an unscripted elementary step. Before adjudication a second
+blind reader agreed with the first verdict on 69 percent of 757 claims and on 72 percent of 742 others. The items below rest on none
+of this: a sentence tagged [E] is computed by the function of
 [scripts/chatgpt_archive_lattice_checks.py](../../../scripts/chatgpt_archive_lattice_checks.py) named in parentheses, and [its
 test](../../../tests/scripts/test_chatgpt_archive_lattice_checks.py) runs nightly in `full.yml`.
 

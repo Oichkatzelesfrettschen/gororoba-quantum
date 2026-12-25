@@ -1,6 +1,7 @@
 # Review reconciliation: label order and zero-product graph of the archive note
 
-The brief is [brief.md](brief.md). Readers, in order:
+The brief is [brief.md](brief.md). The opencode readers had it with the findings of the first reader and their disposition, the first six rows
+below. Readers, in order:
 - gemini-4-neon-high read commit df87cf526 (verdict: fix first);
 - opencode-go/beam-contributor and opencode-go/iceman-contributor-free read commit e3dffaaf7 (verdicts: proceed; fix first).
 
@@ -24,4 +25,12 @@ The brief is [brief.md](brief.md). Readers, in order:
 
 ## Advisor round
 
-Pending.
+The Advisor read commit c24557c2b, rechecked the derivation of statement 1 by hand and found it consistent. No other reader has read the commits
+after e3dffaaf7.
+
+| Finding | Disposition |
+|---|---|
+| The number of recalled verdicts comes from a matcher that takes ordinary words for check names | Fixed: a plain word counts only as a whole entry. The number moves from 116 to 117, and the published results read at a source from 48 to 50. |
+| The agreement of 78 percent is measured against adjudicated verdicts, the 69 percent against raw ones | Fixed: the raw figure for the 742 claims is 72 percent. |
+| The record leaves out which brief the later readers had | Fixed above. |
+| 137 claims have one reader, so the counts of the note can still change | Open: the hosted round waits until their second read is settled. |

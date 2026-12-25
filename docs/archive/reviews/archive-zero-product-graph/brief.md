@@ -1,8 +1,8 @@
 # Brief: gororoba-quantum, label order of the point tables and the graph of two-term zero products
 
-Read first: ~/Projects/gororoba-workspace/AGENTS.md, then AGENTS.md of the worktree you start in. Work read-only: edit, commit and push nothing; spawn no subagents; read no credential file and nothing under ~/chatgpt-backup. Run code freely in a scratch directory outside every repository, each run under 5 minutes, one thread. Print the report.
+Read first: AGENTS.md of the workspace, then AGENTS.md of the worktree you start in. Work read-only: edit, commit and push nothing; spawn no subagents; read no credential file and nothing of the private export. Run code freely in a scratch directory outside every repository, each run under 5 minutes, one thread. Print the report.
 
-Material: the worktree you start in, branch archive-note/zero-divisor-graph-counts, one commit on origin/main (`git show HEAD`): docs/notes/topics/chatgpt-archive-verified-results.md (the bullet on basis labels and the last subsection), scripts/chatgpt_archive_lattice_checks.py and its test. The product is gororoba_quantum/cd_core.py. The tables are in ~/Projects/gororoba-workspace/gororoba-open (data/csv/cayley_dickson/*_lattice_mapping.csv; curated/01_theory_frameworks/Reverse_Mapping__Pathions_to_421_E__Lattice.csv).
+Material: the worktree you start in, one commit on origin/main (`git show HEAD`): docs/notes/topics/chatgpt-archive-verified-results.md (the bullet on basis labels and the last subsection), scripts/chatgpt_archive_lattice_checks.py and its test. The product is gororoba_quantum/cd_core.py. The tables are in the gororoba-open checkout (data/csv/cayley_dickson/*_lattice_mapping.csv; curated/01_theory_frameworks/Reverse_Mapping__Pathions_to_421_E__Lattice.csv).
 
 ## Claims (each is a claim, not a fact; justify or falsify it)
 
