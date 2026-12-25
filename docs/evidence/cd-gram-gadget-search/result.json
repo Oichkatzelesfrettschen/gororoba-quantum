@@ -1,0 +1,334 @@
+{
+ "controls": {
+  "anticommutator_mutant_chain_2": 5,
+  "ising_chain": {
+   "2": 6,
+   "3": 15,
+   "4": 28,
+   "5": 45
+  },
+  "one_qubit": 3,
+  "universal": {
+   "2": 15,
+   "3": 63
+  }
+ },
+ "levels": [
+  {
+   "coset_patterns": [
+    {
+     "cycle:4:g2:1:14": 168,
+     "cycle:4:su2+su2:1:6": 42,
+     "cycle:6:su2+su2:1:6": 35,
+     "path:3:su2:1:3": 210,
+     "path:4:su2+su2:1:6": 210,
+     "path:5:su2+su2:1:6": 210
+    }
+   ],
+   "cosets": 1,
+   "defect_pairs": 42,
+   "n": 4,
+   "size_two": {
+    "count": 42,
+    "one_coset": true,
+    "sha256": "c013103e28ecad1ed90aa47c2f6ee12b2e7df9514d9a2a9b8463e75c276a2385",
+    "xor_values": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   },
+   "walsh_sizes": {
+    "2": 42
+   }
+  },
+  {
+   "coset_patterns": [
+    {
+     "cycle:4:g2:1:14": 168,
+     "cycle:4:su2+su2:1:6": 42,
+     "cycle:6:su2+su2:1:6": 35,
+     "path:3:su2:1:3": 210,
+     "path:4:su2+su2:1:6": 210,
+     "path:5:su2+su2:1:6": 210
+    }
+   ],
+   "cosets": 2,
+   "defect_pairs": 294,
+   "n": 5,
+   "size_two": {
+    "count": 84,
+    "one_coset": true,
+    "sha256": "78fdfb45086f229f7eb16be05e372194b6d76f3029f3928d7c270e4d3c2b4adf",
+    "xor_values": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   },
+   "walsh_sizes": {
+    "2": 84,
+    "4": 168,
+    "6": 42
+   }
+  },
+  {
+   "coset_patterns": [
+    {
+     "cycle:4:g2:1:14": 168,
+     "cycle:4:su2+su2:1:6": 42,
+     "cycle:6:su2+su2:1:6": 35,
+     "path:3:su2:1:3": 210,
+     "path:4:su2+su2:1:6": 210,
+     "path:5:su2+su2:1:6": 210
+    }
+   ],
+   "cosets": 4,
+   "defect_pairs": 1518,
+   "n": 6,
+   "size_two": {
+    "count": 168,
+    "one_coset": true,
+    "sha256": "74222e241089cb5f8e9e125ab9fa3120d00ac43a8bd594b569666baff02b7a64",
+    "xor_values": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   },
+   "walsh_sizes": {
+    "10": 126,
+    "12": 210,
+    "2": 168,
+    "4": 336,
+    "6": 84,
+    "8": 594
+   }
+  },
+  {
+   "coset_patterns": [
+    {
+     "cycle:4:g2:1:14": 168,
+     "cycle:4:su2+su2:1:6": 42,
+     "cycle:6:su2+su2:1:6": 35,
+     "path:3:su2:1:3": 210,
+     "path:4:su2+su2:1:6": 210,
+     "path:5:su2+su2:1:6": 210
+    }
+   ],
+   "cosets": 8,
+   "defect_pairs": 6942,
+   "n": 7,
+   "size_two": {
+    "count": 336,
+    "one_coset": true,
+    "sha256": "de7753b7f8a908b56b92cf3c69ab1983b9c1175eca303e7c8568811d1b997858",
+    "xor_values": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   },
+   "walsh_sizes": {
+    "10": 252,
+    "12": 420,
+    "16": 1968,
+    "18": 378,
+    "2": 336,
+    "20": 630,
+    "24": 930,
+    "4": 672,
+    "6": 168,
+    "8": 1188
+   }
+  },
+  {
+   "coset_patterns": [
+    {
+     "cycle:4:g2:1:14": 168,
+     "cycle:4:su2+su2:1:6": 42,
+     "cycle:6:su2+su2:1:6": 35,
+     "path:3:su2:1:3": 210,
+     "path:4:su2+su2:1:6": 210,
+     "path:5:su2+su2:1:6": 210
+    }
+   ],
+   "cosets": 16,
+   "defect_pairs": 29886,
+   "n": 8,
+   "size_two": {
+    "count": 672,
+    "one_coset": true,
+    "sha256": "c1a249c0ab8c3f12ce7dfab894cc644980f2c273d43f5c938da8853044a23df4",
+    "xor_values": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   },
+   "walsh_sizes": {
+    "10": 504,
+    "12": 840,
+    "16": 3936,
+    "18": 756,
+    "2": 672,
+    "20": 1260,
+    "24": 1860,
+    "32": 6282,
+    "34": 1134,
+    "36": 1890,
+    "4": 1344,
+    "40": 2790,
+    "48": 3906,
+    "6": 336,
+    "8": 2376
+   }
+  },
+  {
+   "coset_patterns": [
+    {
+     "cycle:4:g2:1:14": 168,
+     "cycle:4:su2+su2:1:6": 42,
+     "cycle:6:su2+su2:1:6": 35,
+     "path:3:su2:1:3": 210,
+     "path:4:su2+su2:1:6": 210,
+     "path:5:su2+su2:1:6": 210
+    }
+   ],
+   "cosets": 32,
+   "defect_pairs": 124542,
+   "n": 9,
+   "size_two": {
+    "count": 1344,
+    "one_coset": true,
+    "sha256": "9116b64195cbe5a3743be324677fe0f52acb6206f7a446d67403fddcf5f878f2",
+    "xor_values": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   },
+   "walsh_sizes": {
+    "10": 1008,
+    "12": 1680,
+    "16": 7872,
+    "18": 1512,
+    "2": 1344,
+    "20": 2520,
+    "24": 3720,
+    "32": 12564,
+    "34": 2268,
+    "36": 3780,
+    "4": 2688,
+    "40": 5580,
+    "48": 7812,
+    "6": 672,
+    "64": 19608,
+    "66": 3402,
+    "68": 5670,
+    "72": 8370,
+    "8": 4752,
+    "80": 11718,
+    "96": 16002
+   }
+  },
+  {
+   "coset_patterns": [
+    {
+     "cycle:4:g2:1:14": 168,
+     "cycle:4:su2+su2:1:6": 42,
+     "cycle:6:su2+su2:1:6": 35,
+     "path:3:su2:1:3": 210,
+     "path:4:su2+su2:1:6": 210,
+     "path:5:su2+su2:1:6": 210
+    }
+   ],
+   "cosets": 64,
+   "defect_pairs": 509694,
+   "n": 10,
+   "size_two": {
+    "count": 2688,
+    "one_coset": true,
+    "sha256": "3e735ad382a2884531a397ed62e097017638e498a38824cb920483aa7fb67b2f",
+    "xor_values": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ]
+   },
+   "walsh_sizes": {
+    "10": 2016,
+    "12": 3360,
+    "128": 60354,
+    "130": 10206,
+    "132": 17010,
+    "136": 25110,
+    "144": 35154,
+    "16": 15744,
+    "160": 48006,
+    "18": 3024,
+    "192": 64770,
+    "2": 2688,
+    "20": 5040,
+    "24": 7440,
+    "32": 25128,
+    "34": 4536,
+    "36": 7560,
+    "4": 5376,
+    "40": 11160,
+    "48": 15624,
+    "6": 1344,
+    "64": 39216,
+    "66": 6804,
+    "68": 11340,
+    "72": 16740,
+    "8": 9504,
+    "80": 23436,
+    "96": 32004
+   }
+  }
+ ],
+ "schema": "cd-gram-gadget-search-v1",
+ "sources": {
+  "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
+  "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
+  "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
+  "scripts/cd_gram_gadget_search.py": "f858320c39e5661779d6c22400e7793e84ff7ce064bab58750a58784e4b654ce",
+  "scripts/cd_gram_moment_levels.py": "b3dc75732da7da8ac69ed17ea476f364e801fe7f942062f8a4346195de073877"
+ },
+ "verdicts": {
+  "G1": true,
+  "G2": false,
+  "G3": true,
+  "G4": true,
+  "K1": true
+ }
+}

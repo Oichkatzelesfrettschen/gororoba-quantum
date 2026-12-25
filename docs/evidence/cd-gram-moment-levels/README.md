@@ -162,7 +162,8 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
 - The cause of the gap-ratio offset against the exploratory sample; which supports give mu = 2^(1 + n - rho) is settled in the fixed-space record.
 - The second moment above n = 8 and for x much below n, where the identity-reducing words carry the mass.
 - Any hardness statement for the one-clean-qubit model: the conjecture below states one with its conditions and
-  stays unproved.
+  stays unproved. The [gadget-search record](../cd-gram-gadget-search/README.md) closes one route to a reduction: no
+  induced path or cycle of Walsh-size-2 defect operators generates a universal algebra at n = 4 to 10.
 
 ## One-clean-qubit conjecture
 
