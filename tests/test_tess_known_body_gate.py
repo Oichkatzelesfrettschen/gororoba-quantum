@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "docs/evidence/tess-tglc-star-model"
@@ -328,6 +329,7 @@ class SetGate(unittest.TestCase):
             self.assertEqual(self.run_set(few, few)[0], 1)
             self.assertEqual(self.run_set(base, up)[0], 0)
 
+    @pytest.mark.audit
     def test_the_star_model_reads_better_on_the_retained_asteroids(self) -> None:
         """Pins the measured verdicts between raw_z and star_z of asteroid-scores.tsv: the mean ln ratio, its standard
         error, the bodies kept and left out, and those at the floor."""
@@ -349,6 +351,7 @@ class SetGate(unittest.TestCase):
 
 
 class BreakEven(unittest.TestCase):
+    @pytest.mark.audit
     def test_injected_scores_come_from_the_retained_table(self) -> None:
         s19, s59, s73 = break_even.injected_scores()
         self.assertAlmostEqual(s19, 9.35, delta=0.02)
