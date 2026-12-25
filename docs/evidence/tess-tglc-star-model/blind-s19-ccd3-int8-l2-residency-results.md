@@ -70,6 +70,8 @@ What the data leave open:
   runs. At n = 2,048 the DRAM reads are 12.8 MB at 1,500 MHz and 1.4 MB at 2,600 MHz without one missed lookup from L1; other
   traffic on the card or in the driver may cause them. They count against the limit and stay inside it.
 - **The fall of the DRAM bytes** from 8.99 to 5.95 GB as the clock rises is measured and has no explanation here.
+- The profiles ran 10.6 hours after the rates, in other processes on the same card, so no counter belongs to a timed row. The
+  cycle ratios above repeat the rates' ratios within 0.8 percent.
 - The profiler's SM clock at n = 2,048 is 2,563 MHz, 37 MHz below the 2,600 MHz lock. The registered clock condition concerns the
   rates, which meet it.
 
