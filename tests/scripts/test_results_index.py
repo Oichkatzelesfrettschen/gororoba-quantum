@@ -27,12 +27,14 @@ def _algebra_fixture(root: Path) -> Path:
     ledger = root / "docs/evidence/a5-exceptional-fibers/ledger.tsv"
     ledger.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ALGEBRA_VALIDATOR, ledger.with_suffix(".py"))
-    ledger.write_text(
-        "id\tkind\tfibers\tprimes\tclaim\tstatus\tbasis\tevidence\tfalsifier\tsupersedes\tupdated\n"
-        "A5-001\tequation\tall\t32009\tfinite-field identity\tproved\texact computation\t"
+    header = "id\tkind\tfibers\tprimes\tclaim\tstatus\tbasis\tevidence\tfalsifier\tsupersedes\tupdated\n"
+    ledger.write_text(header)
+    resolved = ledger.with_name("ledger_resolved.tsv")
+    resolved.write_text(
+        header + "A5-001\tequation\tall\t32009\tfinite-field identity\tproved\texact computation\t"
         "docs/x.md\tnone\t\t2026-01-01\n"
     )
-    return ledger
+    return resolved
 
 
 class _Provider:

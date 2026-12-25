@@ -419,13 +419,15 @@ copies live in the owner's documents repositories.
 
 ## Ledger of hypotheses
 
-The claim ledger is [ledger.tsv](../../evidence/a5-exceptional-fibers/ledger.tsv): one row per claim of the program
+The claim ledger is the pair [ledger.tsv](../../evidence/a5-exceptional-fibers/ledger.tsv) and
+[ledger_resolved.tsv](../../evidence/a5-exceptional-fibers/ledger_resolved.tsv): one row per claim of the program
 (equations, structural statements, methods and operational findings), with its status after justification and
 falsification (proved, certified, survives, open, refuted, rejected, superseded, stalled, boundary), the deciding
-basis in words, the evidence paths, the falsifier and the date of the last change. Refuted, superseded and stalled
-rows stay, so the ledger records what was tried and what it cost as well as what survives.
+basis in words, the evidence paths, the falsifier and the date of the last change. The first file holds the rows whose
+deciding test is owed (survives, open, stalled, boundary) and the second the rest, refuted and superseded rows
+included, so the ledger records what was tried and what it cost as well as what survives. No row is deleted.
 `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --check` validates it (status vocabulary, unique ids,
-existing evidence paths), `--summary` counts it, and `--open` lists what remains to decide. A new result enters the
+existing evidence paths), `--summary` counts it, `--open` lists what remains to decide, and `--sort` files each row after an edit or a merge. A new result enters the
 ledger in the change that retains its evidence; the sections above explain the results the ledger rows cite.
 The per-degree rows h_d (every fiber, prime and degree d = 1..6) come from `claims.json` with corrections the
 registry cannot yet carry (#753), because it records rank certificates only: W8 -> N- h_5 = 4116 at 32009 (two product

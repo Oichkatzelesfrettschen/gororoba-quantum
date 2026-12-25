@@ -1,10 +1,12 @@
-"""Check and summarize the A_5 exceptional-fiber claim ledger (`ledger.tsv`).
+"""Check and summarize the A_5 exceptional-fiber claim ledger (`ledger.tsv` and `ledger_resolved.tsv`).
 
 The ledger holds one row per claim of the program: every equation computed (a Hilbert-function value, a rank, a
 degree), every structural statement (radical, prime, Cohen-Macaulay, a decomposition, a fiber inclusion), every method
 claim and every operational finding, with its status after justification and falsification, the evidence that
-decides it, and the test that would overturn it. Failures stay in the ledger with status refuted, rejected,
-superseded or stalled, so the record shows what was tried as well as what survives.
+decides it, and the test that would overturn it. `ledger.tsv` holds the rows whose deciding test is still owed
+(survives, open, stalled, boundary) and `ledger_resolved.tsv` every other row, refuted and superseded ones included,
+so the record shows what was tried as well as what survives. A row moves with its status and is never deleted;
+`--sort` files every row by its status, in id order, and changes no cell.
 
 Columns (tab-separated, first line is the header):
 
@@ -39,7 +41,7 @@ A done cell cites at least one row and only proved or certified rows; a partial 
 status never decides a cell: the cell's state is assigned by reading what the row covers, and the check enforces only
 these negatives.
 
-    $PYTHON docs/evidence/a5-exceptional-fibers/ledger.py [--check] [--summary] [--open] [--incidences]
+    $PYTHON docs/evidence/a5-exceptional-fibers/ledger.py [--check] [--summary] [--open] [--incidences] [--sort]
 """
 
 import argparse
@@ -53,6 +55,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LEDGER = HERE / "ledger.tsv"
+RESOLVED = HERE / "ledger_resolved.tsv"
 INCIDENCES = HERE / "incidences.tsv"
 COLUMNS = [
     "id",
@@ -80,7 +83,7 @@ STATUSES = {
     "stalled": "a computation that would decide it did not finish; the evidence records the cost",
     "boundary": "outside what the current records can decide; the evidence names the follow-up",
 }
-# The statuses of a row whose falsifier or deciding test is still outstanding; `--open` lists these rows.
+# The statuses of a row whose falsifier or deciding test is still outstanding; `ledger.tsv` holds these rows.
 OPEN_STATUSES = frozenset({"survives", "open", "stalled", "boundary"})
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RELOCATED = re.compile(r"gororoba-math:rocq/quantum/[A-Za-z0-9_]+\.v")
@@ -94,12 +97,58 @@ DONE_STATUSES = frozenset({"proved", "certified"})
 INCIDENCE_COUNT = 33
 
 
-def rows() -> list[dict[str, str]]:
-    with LEDGER.open(newline="") as fh:
+def read_table(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="") as fh:
         reader = csv.DictReader(fh, delimiter="\t")
         if reader.fieldnames != COLUMNS:
-            raise SystemExit(f"header {reader.fieldnames} differs from {COLUMNS}")
+            raise SystemExit(f"{path.name}: header {reader.fieldnames} differs from {COLUMNS}")
         return list(reader)
+
+
+def rows() -> list[dict[str, str]]:
+    """The rows of both files as one list, in id order."""
+    return sorted(read_table(LEDGER) + read_table(RESOLVED), key=lambda row: row["id"])
+
+
+def check_filing() -> list[str]:
+    """Each row that stands in the file of the other statuses."""
+    return [
+        f"{row['id']}: status {row['status']} stands in {path.name}; run --sort"
+        for path in (LEDGER, RESOLVED)
+        for row in read_table(path)
+        if (row["status"] in OPEN_STATUSES) != (path == LEDGER)
+    ]
+
+
+def sort_files() -> None:
+    """File every row by its status, in id order, moving whole lines so that no cell changes.
+
+    An unknown status or a repeated id stops the run with both files unchanged.
+    """
+    header = "\t".join(COLUMNS)
+    lines: dict[str, str] = {}
+    for path in (LEDGER, RESOLVED):
+        first, *rest = path.read_text(encoding="utf-8").splitlines()
+        if first != header:
+            raise SystemExit(f"{path.name}: header differs from {COLUMNS}")
+        for line in rest:
+            cells = line.split("\t")
+            if len(cells) != len(COLUMNS) or cells[5] not in STATUSES:
+                raise SystemExit(f"{path.name}: {cells[0]}: wrong cell count or unknown status; no file written")
+            if cells[0] in lines:
+                raise SystemExit(f"{cells[0]}: id stands twice; keep the edited copy; no file written")
+            lines[cells[0]] = line
+    ordered = [lines[rid] for rid in sorted(lines)]
+    # Both files are written before either is replaced, since a moved row would otherwise be in neither.
+    staged = []
+    for path in (LEDGER, RESOLVED):
+        kept = [line for line in ordered if (line.split("\t")[5] in OPEN_STATUSES) == (path == LEDGER)]
+        temporary = path.with_suffix(".staged")
+        temporary.write_text("".join(f"{line}\n" for line in (header, *kept)), encoding="utf-8")
+        staged.append((temporary, path, len(kept)))
+    for temporary, path, count in staged:
+        temporary.replace(path)
+        print(f"{path.name}: {count} rows")
 
 
 def check(data: list[dict[str, str]]) -> list[str]:
@@ -222,9 +271,14 @@ def main() -> int:
         action="store_true",
         help="list all rows with outstanding falsifiers (survives, open, stalled, boundary)",
     )
+    ap.add_argument("--sort", action="store_true", help="file every row by its status and write both files")
     a = ap.parse_args()
+    if a.sort:
+        sort_files()
     data = rows()
     problems = check(data)
+    if a.check:
+        problems += check_filing()
     if a.check or a.incidences:
         problems += check_incidences(incidence_rows(), data)
     if a.check:
@@ -232,7 +286,7 @@ def main() -> int:
         problems += [f"{d}: no ledger row cites this evidence directory" for d in uncited]
     for line in problems:
         print(line)
-    if a.summary or not (a.check or a.open or a.incidences):
+    if a.summary or not (a.check or a.open or a.incidences or a.sort):
         print("rows", len(data))
         for status, n in sorted(Counter(r["status"] for r in data).items()):
             print(f"  {status:<10} {n:>4}  {STATUSES[status] if status in STATUSES else ''}")
