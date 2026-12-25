@@ -32,8 +32,10 @@ other artifacts of the 2026-12-25 run are not retained. The earlier snapshot
 stays whole, because scripts and tests read files of it that this record does
 not hold: `scripts/iqm_sim.py` and `scripts/iqm_measurement_sequence.py` its
 calibration files, `scripts/iqm_complex_kernel_analyze.py` its Garnet details,
+that script's test the server's list of quantum computers as well,
 `scripts/research_state.py` its credit answer and
-`scripts/provider_api_audit.py` its OpenAPI schema.
+`scripts/provider_api_audit.py` its OpenAPI schema, and
+`scripts/iqm_platform.py check` reads the whole directory by default.
 
 The new run read IQM Server 3.2.7 and station control 51.1.0 on all six
 targets; what else changed with those versions is not examined here.

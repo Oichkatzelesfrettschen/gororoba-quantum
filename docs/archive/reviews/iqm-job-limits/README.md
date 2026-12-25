@@ -12,6 +12,7 @@ Emerald limits as live.
 | agy, gemini-4-helium-medium | `439445fff` | Table, arithmetic and digests confirmed; three findings |
 | opencode, Iceman | `1f9af990d` | Table, arithmetic and digests confirmed; three findings |
 | opencode, Beam | `1f9af990d` | Table, arithmetic and digests confirmed; one finding |
+| Advisor | the head with this record | Upheld every disposition but the script list, which still omitted two readers |
 
 ## Findings
 
@@ -19,7 +20,7 @@ Emerald limits as live.
 |---|---|
 | The station-control version has no retained source | Fixed: the six `artifacts/about.json` answers are retained and indexed |
 | `docs/design/packed-pauli-response-current-balance.md` states the old limits in the present tense | Boundary: the admission plan and the plan inventories bind that file by sha256, so it keeps its bytes. An edit made at `1f9af990d` is reverted; the IQM notes link the new limits |
-| The list of scripts that read the earlier snapshot is incomplete (three readers) | Fixed: the record names each script and what it reads |
+| The list of scripts that read the earlier snapshot is incomplete (three readers, then the Advisor) | Fixed: the record names the five scripts, the default of `iqm_platform.py check` and the one test that a search for the path in `scripts/`, `gororoba_quantum/`, `ci/` and `tests/` returns |
 | `iqm_platform.py check` refuses the new directory, although its index has the schema of a full run | Fixed: the record says it holds 13 files of a run and that the check expects all of them |
 | "A snapshot run" reads as if the directory were the whole run | Fixed by the same sentence |
 
