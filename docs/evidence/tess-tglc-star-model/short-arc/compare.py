@@ -5,7 +5,9 @@
 
 TESS_EV and TESS_DATA as in census.py; no network. --searches holds search-ccd4-cI-ROW.json for I in 2 to 5, and every
 --cache the Horizons answers census.py writes. RADIUS (px) and SPEED (px/d) are the duplicate rule's limits. "seam"
-applies the seam rule to the tracks the duplicate rule keeps.
+applies the seam rule to the tracks the duplicate rule keeps. A census candidate without a Horizons answer in the
+caches stops the run with exit 2 before any score: a partial census lowers the eligible count and turns its bodies'
+tracks into unmatched ones.
 """
 
 from __future__ import annotations
@@ -219,6 +221,10 @@ def main() -> None:
     first_row = json.loads((work / "binned/bins.json").read_text())["rows"][0]
     seams = seam_rows(json.loads((work / "stage2/tiles.json").read_text()), first_row)
     row = Row(Census(args.cache), args.row, args.searches)
+    missing = len(row.bad.get("not fetched", []))
+    if missing:
+        print(f"{missing} of {row.n} census candidates have no Horizons answer in the caches; no record written")
+        sys.exit(2)
     rule = (args.radius, args.speed)
     out = {
         "row": args.row,
