@@ -78,7 +78,9 @@ def kingston_device(placement: int) -> model.Device:
 
 
 def device_of(machine: str, index: int) -> model.Device:
-    return model.Device(FIRST_STAR) if machine == "garnet" else kingston_device(index % 3)
+    device = model.Device(FIRST_STAR) if machine == "garnet" else kingston_device(index % 3)
+    device.count_pulses = True
+    return device
 
 
 def errors(size: float, seed: int, loss: float) -> model.Array:

@@ -114,6 +114,7 @@ class Device:
         self.t2 = [cal.values[f"characterization.model.{q}.t2_time"] for q in self.patch]
         self.readout = [cal.readout(q, True) for q in self.patch]
         self.quarter, self.cz_time = DURATIONS["r"], DURATIONS["cz"]
+        self.count_pulses = False  # True times a PRX by its SX pulses; the retained record times each PRX as one
         self.circuits: dict[Key, list[dict[str, Any]]] = {}
         for operand in builder.OPERANDS:
             for kind in operand.kinds:
@@ -135,6 +136,11 @@ class Device:
         out[np.ix_(high, low)] *= keep
         return out
 
+    def pulses(self, step: dict[str, Any]) -> int:
+        """SX pulses of a PRX under the compiler's rule: one for a quarter turn, two for any other angle."""
+        quarter = math.isclose(abs(step["args"]["angle"]), math.pi / 2, abs_tol=1e-6)
+        return 2 if self.count_pulses and not quarter else 1
+
     def law(self, key: Key, x: Array, rule: str) -> Array:
         """Outcome law of the measured bits under the errors x. Entries past PARAMETERS plant errors that no fit
         here holds: the share of |11> that leaks at a CZ of each coupler, after which the center reads 1 and the leaf
@@ -151,7 +157,7 @@ class Device:
             start = max(clock[q] for q in qubits)
             for q in qubits:
                 rho = self.idle(rho, q, start - clock[q], math.exp(x[14]))
-                clock[q] = start + (self.quarter if step["name"] == "prx" else self.cz_time)
+                clock[q] = start + (self.pulses(step) * self.quarter if step["name"] == "prx" else self.cz_time)
             if step["name"] == "prx":
                 q = qubits[0]
                 rho = on_qubit(rho, RULES[rule](step["args"]["angle"], step["args"]["phase"], x[q]), q)

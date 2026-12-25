@@ -11,7 +11,7 @@ Verdict: change first. The reader confirmed the frame construction, the error fo
 |---|---|
 | Leakage without any coherent error gives the verdict "coherent" | Accepted. The verdict names a class, "frame-dependent" or "shared", and no mechanism. A first repair, a fit with a leakage term, failed: its channel moved no population (second read, finding 6) |
 | On IBM two quarter turns of one phase merge into a half turn | Accepted: barrier inside the slot, no optimization, and a refusal unless the submitted instruction sequences agree |
-| "Not coherent" is wrong in 5.2 percent of coherent Kingston devices | Accepted: rates restated for the new rule; "shared" under coherent errors is 0.04 on a Garnet star and 0.00 on a Kingston star |
+| "Not coherent" is wrong in 5.2 percent of coherent Kingston devices | Accepted: rates restated for the new rule; "shared" under coherent errors is 0.03 on a Garnet star and 0.00 on a Kingston star |
 | The rule sees a displacement above 4 only | Fixed: both sides |
 | The quiet spread is not relaxation; drift lands in sigma | Fixed: the text names the source, and the copies of the compiled circuits estimate the drift |
 | 96 circuits buy one star, not three | Refuted: a Kingston circuit runs on all three stars at once, as the earlier case did; the table now says so |
@@ -52,7 +52,7 @@ This read covered the superseded design. The owner then asked for further reads 
 
 | Finding | Disposition |
 |---|---|
-| 1. No cell for a quiet compiled circuit with displaced frames; leakage falls there in 81 percent of the runs | Fixed: F is judged on its own, the cell is "hidden", and leakage reads "hidden" in 0.95 of the runs. Averaging over frames is recommended only where F is not displaced |
+| 1. No cell for a quiet compiled circuit with displaced frames; leakage falls there in 81 percent of the runs | Fixed: F is judged on its own, the cell is "hidden", and leakage reads "hidden" in 0.94 of the runs. Averaging over frames is recommended only where F is not displaced |
 | 2. The retained readings carry smaller errors than the merged case | Fixed: one variance, shot noise times decision.PHI, in the table and the rule; a test compares it with the merged numbers |
 | 3. The identity frame has no rule | Dropped, with the readout circuits |
 | 4. s124 reads high on both stars; ask the owner about two jobs on each | Adopted as the recommendation: the rates of two jobs a star are close to those of four. The owner decides with the price |
@@ -76,3 +76,16 @@ This read covered the superseded design. The owner then asked for further reads 
 | The kept shots enter as one harmonic mean (Beam) | Kept: they vary little between circuits, and the kept share is reported |
 | Do repeats of one frame scatter like different frames? (Iceman) | Taken: one frame of s124 is sent twice in every job, in the four free places. The shots went from 5,000 to 4,800 to hold the executions |
 | Frame s808 alone on the second star (Beam) | Contained in the present jobs |
+
+## GLM 5.3 through vibe, head 56d8f0bc6
+
+The sign-in limit ended the read after 13 minutes, before a verdict. The findings below come from its session log.
+
+| Finding | Disposition |
+|---|---|
+| The compiled circuit plays 142 SX pulses and its frame 124 (61 and 42 for s808); the simulation timed every PRX as one pulse, so it had the order of the lengths reversed | Fixed: the simulation counts the pulses, with a test. The reading of the compiled circuits moves by 0.015. The plan states the difference |
+| "Differ by chance at level 0.005" overstates the rate; it computed 0.001 to 0.0015 | Fixed in the text |
+| The 0.18 "that relaxation gives s124" has no source; the calibrated model gives 0.08 to 0.09 | Fixed: the number is the simulated frame mean with relaxation and small errors |
+| The overrun of 1.5 clears the cancel threshold by 0.06 s | Known: the shots were set to 4,800 for this check. A job that is cancelled stops the sequence |
+
+It confirmed the retained table with its own code, the digests, the build, the selector bit, the seeds, the star of the second case and the cost range.

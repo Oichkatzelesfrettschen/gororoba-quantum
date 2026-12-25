@@ -74,6 +74,17 @@ def test_a_half_turn_keeps_two_quarter_turns() -> None:
     require(not slots, "no quarter turn is left over")
 
 
+def test_the_compiled_circuit_plays_more_pulses_than_its_frames() -> None:
+    device = model.Device("a5-complex-kernel-garnet")
+    device.count_pulses = True
+    source = device.circuits[KEY]
+    counts = [
+        sum(device.pulses(step) for step in circuit if step["name"] == "prx")
+        for circuit in (source, frames.frame(source, device.patch, None))
+    ]
+    require(counts == [142, 124], f"{counts}: a half turn takes two pulses, and a slot of a frame two")
+
+
 def test_planted_errors_keep_the_norm_and_move_the_law() -> None:
     device = model.Device("a5-complex-kernel-garnet")
     before = device.law(KEY, np.zeros(model.PARAMETERS), "compiler")
