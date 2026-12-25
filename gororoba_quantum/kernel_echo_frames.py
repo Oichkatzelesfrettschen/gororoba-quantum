@@ -57,7 +57,10 @@ ROUTE_SEED = 53704  # index 58 of the same draw
 SX_DT, CZ_DT = 8, 17  # durations on ibm_kingston in dt of 4 ns
 SHORTEST_ECHO = 40  # dt; a shorter wait keeps its plain delay
 SHOTS, REPLICAS = 4096, 8
-REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 60
+REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 45
+# Share of the best placement's score. The rule compares the cells of one placement with each other, so a weaker
+# placement costs contrast and adds no bias.
+PLACEMENT_FLOOR = 0.8
 # Qubits 0 to 4 and 16 by the rule of the kernel-map runs; 7, 30, 34 and 138 end the four couplers whose cz takes longer
 # than CZ_DT (read 2026-12-25), which would add waits that the circuits do not hold.
 EXCLUDED = frozenset({0, 1, 2, 3, 4, 7, 16, 30, 34, 138})
@@ -336,4 +339,6 @@ def group() -> Group:
     def summarize(dist: dict[str, Any]) -> dict[str, float]:
         return readings(dist, wires)
 
-    return Group(FAMILY, tuple(Member(c.name, c, laws[key_of(c.name)]) for c in rows), summarize)
+    return Group(
+        FAMILY, tuple(Member(c.name, c, laws[key_of(c.name)]) for c in rows), summarize, replica_floor=PLACEMENT_FLOOR
+    )
