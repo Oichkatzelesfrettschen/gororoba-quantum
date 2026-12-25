@@ -34,6 +34,7 @@ independent = ust.independent
 
 PRIME = 3
 ORBIT_LIMIT = 6_000_000
+FRONT_CHUNK = 8_192
 
 
 def _require(condition: bool, message: str) -> None:
@@ -189,24 +190,31 @@ def _mod(value: Any, p: int) -> int:
     return fraction.numerator * pow(fraction.denominator, -1, p) % p
 
 
-def _orbit_count(z: Sequence[Any], p: int, limit: int) -> dict[str, Any]:
-    """Size of the orbit of (s, d) mod p under rational root unipotents of G_2, and the torus weights that keep it."""
+def _unipotent_generators(p: int) -> np.ndarray:
+    """The rational root unipotents of G_2 that reduce mod p, as one (count, 7, 7) array."""
     generators = []
     for nilpotent in independent.nilpotent_derivations():
         g = independent.expm_nilpotent(nilpotent)
         if any(Fraction(x).denominator % p == 0 for row in g for x in row):
             continue
         generators.append(np.array([[_mod(x, p) for x in row] for row in g], dtype=np.int64))
+    return np.stack(generators)
+
+
+def _orbit_count(z: Sequence[Any], generators: np.ndarray, p: int, limit: int) -> dict[str, Any]:
+    """Size of the orbit of (s, d) mod p under the generators, and the torus weights that keep it."""
     s, d, _mu = _split(z)
     vector = np.array([_mod(x, p) for x in (*s, *d)], dtype=np.int64)
     weights = p ** np.arange(14, dtype=np.int64)
     seen = vector[None, :] @ weights
     front = seen
     while front.size:
-        states = (front[:, None] // weights) % p
         images = []
-        for g in generators:
-            moved = np.concatenate([(states[:, :7] @ g.T) % p, (states[:, 7:] @ g.T) % p], axis=1)
+        # Every generator acts on a chunk of the front at once; the chunk bounds the (count, chunk, 14) array.
+        for start in range(0, front.size, FRONT_CHUNK):
+            states = (front[start : start + FRONT_CHUNK, None] // weights) % p
+            transposed = generators.transpose(0, 2, 1)
+            moved = np.concatenate([states[:, :7] @ transposed, states[:, 7:] @ transposed], axis=2) % p
             images.append(np.unique(moved @ weights))
         candidates = np.unique(np.concatenate(images))
         index = np.searchsorted(seen, candidates)
@@ -260,8 +268,9 @@ def _orbit_row(task: ust.CompactFixture) -> dict[str, Any]:
     return row
 
 
-def _orbit_count_row(name: str) -> dict[str, Any]:
-    row = _orbit_count(independent.REPS[name], PRIME, ORBIT_LIMIT)
+def _orbit_count_row(task: tuple[str, np.ndarray]) -> dict[str, Any]:
+    name, generators = task
+    row = _orbit_count(independent.REPS[name], generators, PRIME, ORBIT_LIMIT)
     row["connected_prediction"] = _connected_order(name, PRIME)
     _require(row["pointwise_order_bound"] == str(row["connected_prediction"]), f"{name} {row}")
     return row
@@ -272,7 +281,8 @@ def build_record() -> dict[str, Any]:
     names = [name for name, *_rest in fixtures]
     _require(tuple(names) == ust.ORBIT_NAMES, "the compact fixtures do not list the five orbits")
     rows = parallel.ordered_map(_orbit_row, fixtures, min_items=1)
-    counts = parallel.ordered_map(_orbit_count_row, names, min_items=1)
+    generators = _unipotent_generators(PRIME)
+    counts = parallel.ordered_map(_orbit_count_row, [(name, generators) for name in names], min_items=1)
     orbits = {}
     for name, row, count in zip(names, rows, counts, strict=True):
         row[f"orbit_mod_{PRIME}"] = count
