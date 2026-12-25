@@ -18,7 +18,7 @@ in the browser and quote it with the date; the offer record is also public JSON 
 
 | Path | Content |
 |---|---|
-| `removed-copies.json` | page address, date and sha256 of the 32 guide pages, the cloud terms and privacy policy of 2022 and the offer texts, whose copies left the repository on 2026-12-24 because they came from the portal's script files, and of the legal terms and privacy policy of www.quandela.com, whose copies left on 2026-12-25 because section 7 of those terms forbids reproduction without written authorization; read the pages where they are served |
+| `removed-copies.json` | page address, date and sha256 of the 32 guide pages, the cloud terms and privacy policy of 2022 and the offer texts, whose copies left the repository on 2026-12-24 because they came from the portal's script files, and of the legal terms and privacy policy of www.quandela.com, whose copies left on 2026-12-25 because section 7 of those terms forbids reproduction without written authorization or an applicable legal exception (`sha256` is the digest of the removed copy, `html_sha256` that of the page as fetched); read the pages where they are served |
 | `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`scripts/capture_qd_docs.py --perceval`) |
 | `api/` | the OpenAPI descriptions of the cloud API, its QRNG API and the account API (`--api`) |
 | `pypi/` | release metadata and file sha256 of perceval-quandela, exqalibur, perceval-interop and scmver (`--pypi`) |

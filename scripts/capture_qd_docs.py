@@ -15,8 +15,8 @@ No mode copies a page of the portal or of www.quandela.com: removed-copies.json
 keeps the addresses and digests of the copies that left the repository. Article
 10.2 of the Quandela Cloud terms forbids reverse engineering of the console, whose
 script files held the portal pages, and section 7 of the website's legal terms
-forbids reproduction of its contents without written authorization. Such a page is
-read in the browser and quoted with its date.
+forbids reproduction of its contents without written authorization or an applicable
+legal exception. Such a page is read in the browser and quoted with its date.
 
 Pages render through pandoc as in capture_oq_docs.py, whose fetch, conversion
 and manifest helpers this script reuses. Each kind writes MANIFEST.json and

@@ -10160,7 +10160,7 @@
         "license_url": null,
         "evidence_url": "https://www.quandela.com/legal-terms/",
         "evidence_sha256": "bcdea7707f1d2756d9bd5eb616a80a872f8b32f36d302325b732fb387fb0b87f",
-        "evidence_locator": "Quandela website legal terms, English section 7 (Intellectual Property), read 2026-10-17; digest in docs/notes/quandela/removed-copies.json",
+        "evidence_locator": "Quandela website legal terms, English section 7 (Intellectual Property), read 2026-10-17; evidence_sha256 is html_sha256 of its row in docs/notes/quandela/removed-copies.json",
         "reading_scope": "Operative terms of the website legal notice (section 7) and a text search of the PDF for license or copyright statements; the PDF carries none. The note records the separate content reading scope.",
         "evidence_summary": "The PDF prints no license. The site terms of the serving website (section 7, Intellectual Property) prohibit reproduction, extraction or reuse of its contents without prior written authorization from Quandela, so no redistribution grant is established."
       },

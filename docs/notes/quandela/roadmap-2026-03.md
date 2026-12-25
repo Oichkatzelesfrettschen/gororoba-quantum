@@ -23,8 +23,8 @@ reach.
   of the site that serves it (https://www.quandela.com/legal-terms/, section 7,
   Intellectual Property, read 2026-10-17; digest in
   [removed-copies.json](removed-copies.json)) prohibit reproduction,
-  extraction or reuse of the site's contents without prior written
-  authorization from Quandela. Retain the source as external-only with its
+  extraction or reuse of the site's contents unless Quandela authorizes it in
+  writing or a legal exception requires it. Retain the source as external-only with its
   audited URL and hash; the inspected PDF remains in the ignored local cache.
   The registry record in [SOURCES.json](../../SOURCES.json) uses
   `NOASSERTION` for the license.
