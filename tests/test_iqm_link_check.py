@@ -13,12 +13,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_link_check as case  # noqa: E402
 
+import coupler_probe_analysis as analysis  # noqa: E402
 import iqm_records  # noqa: E402
 from gram_decoder import require  # noqa: E402
 
+RUNS = (
+    "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
+    "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b",
+)
 JOB_SEED = 50866
 SOURCE = case.contrast.RUNS / case.contrast.NAMES["2026-12-25 first-a"]
-PATCH = case.star.source_patch()
+PATCH = analysis.star.source_patch()
 
 
 def test_a_job_holds_the_earlier_frames_and_balanced_probes() -> None:
@@ -27,35 +32,35 @@ def test_a_job_holds_the_earlier_frames_and_balanced_probes() -> None:
     sent = SOURCE / "circuits/first-a"
     for name, circuit in rows.items():
         steps = circuit["instructions"]
-        if case.is_kernel(name):
+        if analysis.is_kernel(name):
             old = name.replace("-c1", "-c0")
             require(steps == json.loads((sent / f"{old}.json").read_text())["instructions"], name)
             continue
-        gates = [next(q for q in s["locus"] if q != PATCH[case.model.CENTER]) for s in steps if s["name"] == "cz"]
+        gates = [next(q for q in s["locus"] if q != PATCH[analysis.model.CENTER]) for s in steps if s["name"] == "cz"]
         part, kind, *rest = name.split("-")
-        bits = case.ideal_bits(circuit, PATCH)
+        bits = analysis.ideal_bits(circuit, PATCH)
         if part == "read":
             require(bits == [int(b) for b in kind] and not gates, name)
             continue
         depth = int(rest[0])
         if part == "star":
-            require(gates == [PATCH[leaf] for leaf in case.model.LEAVES] * depth, name)
+            require(gates == [PATCH[leaf] for leaf in analysis.model.LEAVES] * depth, name)
         else:
             own = PATCH[int(part[4:])]
             require(gates[4:-4] == [own] * depth and own not in gates[:4] + gates[-4:], f"{name}: {gates}")
             require(all(gates[:4].count(q) == 2 for q in set(gates[:4])) and gates[:4] == gates[-4:], name)
     for name in (n for n in rows if n.startswith(("link", "star")) and n.endswith("-0")):
-        pair = [case.ideal_bits(rows[n], PATCH) for n in (name, name[:-1] + "1")]
+        pair = [analysis.ideal_bits(rows[n], PATCH) for n in (name, name[:-1] + "1")]
         require([1 - b for b in pair[0]] == pair[1], f"{name}: {pair} are complements")
 
 
 def test_the_inputs_on_the_equator_feel_a_phase_and_those_in_the_z_basis_do_not() -> None:
     rows = [c for c in case.job_circuits(PATCH, JOB_SEED) if c["name"].startswith("link0")]
     device = case.device_of(SOURCE)
-    still = np.zeros(case.model.PARAMETERS)
-    clean = case.laws_of((device, rows, still))
-    device.dephasing = dict.fromkeys(case.model.LEAVES, (0.9, 0.9, 1.0))
-    after = case.laws_of((device, rows, still))
+    still = np.zeros(analysis.model.PARAMETERS)
+    clean = analysis.laws_of((device, rows, still))
+    device.dephasing = dict.fromkeys(analysis.model.LEAVES, (0.9, 0.9, 1.0))
+    after = analysis.laws_of((device, rows, still))
     for name, law in clean.items():
         moved = float(np.abs(law - after[name]).max())
         require(moved > 0.1 if "-eq-" in name else moved < 1e-9, f"{name}: the phase moves the law by {moved}")
@@ -68,7 +73,7 @@ def test_the_readout_errors_come_from_the_readout_circuits() -> None:
     device.prx = [0.0] * 4
     device.t1 = device.t2 = [1.0] * 4
     rows = [c for c in case.job_circuits(PATCH, JOB_SEED) if c["name"].startswith("read")]
-    found = case.readout_of(case.laws_of((device, rows, np.zeros(case.model.PARAMETERS))), 4)
+    found = analysis.readout_of(analysis.laws_of((device, rows, np.zeros(analysis.model.PARAMETERS))), 4)
     require(np.allclose(found, planted, atol=1e-6), f"{found}")
 
 
@@ -81,7 +86,8 @@ def test_the_readout_errors_come_from_the_readout_circuits() -> None:
     ],
 )
 def test_the_analysis_names_the_planted_loss(planted: str, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(case, "FRAMES", 2)  # two of the five frames, for the time budget of a test
+    for module in (case, analysis):
+        monkeypatch.setattr(module, "FRAMES", 2)  # two of the five frames, for the time budget of a test
     found = case.trial((planted, 0), parts=())
     require(found["outcome"] == name, f"{planted}: {found['outcome']}, {found['log_loss']}")
     cause = case.PLANTED[planted]
@@ -103,12 +109,12 @@ def frame_draws() -> np.random.Generator:
 
 def frame_tables(
     repeating: float, passing: float, loud: float = 1.0, draws: np.random.Generator | None = None, frame: int = -1
-) -> tuple[list[case.Table], case.Table]:
+) -> tuple[list[analysis.Table], analysis.Table]:
     """Two jobs whose frames differ by a part that repeats and a part that does not, the latter larger by the factor
     loud in the first circuit or, with frame, in that frame of every circuit, with another mean in the second job; and
     the flat law the model expects."""
     draws = draws or frame_draws()
-    fixed = {(key, n): repeating * draws.normal() for key in case.KEYS for n in range(case.FRAMES)}
+    fixed = {(key, n): repeating * draws.normal() for key in analysis.KEYS for n in range(analysis.FRAMES)}
     out, flat = [], {}
     for job in range(2):
         table = {}
@@ -118,7 +124,7 @@ def frame_tables(
                 0.5
                 + shift
                 + 0.1 * job
-                + passing * (loud if (n == frame if frame >= 0 else key == case.KEYS[0]) else 1) * draws.normal()
+                + passing * (loud if (n == frame if frame >= 0 else key == analysis.KEYS[0]) else 1) * draws.normal()
             )
             table[name] = 3744 * np.array([zero, 1 - zero])
             flat[f"{name}@0"] = np.array([0.5, 0.5])
@@ -127,12 +133,12 @@ def frame_tables(
 
 
 def test_only_a_difference_that_repeats_counts_as_a_frame_effect() -> None:
-    steady = case.repeat_test(*frame_tables(0.02, 0.005))
-    require(steady["both"]["level"] < case.REPEAT_LEVEL, f"{steady}")
-    require(all(abs(steady[o]["spread"] - 0.02) < 0.008 for o in case.plan.EXACT), f"{steady}")
+    steady = analysis.repeat_test(*frame_tables(0.02, 0.005))
+    require(steady["both"]["level"] < analysis.REPEAT_LEVEL, f"{steady}")
+    require(all(abs(steady[o]["spread"] - 0.02) < 0.008 for o in analysis.plan.EXACT), f"{steady}")
     for loud in (1.0, 5.0):
-        passing = case.repeat_test(*frame_tables(0.0, 0.02, loud))["both"]
-        require(passing["level"] > case.REPEAT_LEVEL, f"scatter that does not repeat: {passing}")
+        passing = analysis.repeat_test(*frame_tables(0.0, 0.02, loud))["both"]
+        require(passing["level"] > analysis.REPEAT_LEVEL, f"scatter that does not repeat: {passing}")
 
 
 def test_a_frame_that_scatters_more_than_the_others_keeps_the_level() -> None:
@@ -144,7 +150,7 @@ def test_a_frame_that_scatters_more_than_the_others_keeps_the_level() -> None:
 def test_a_difference_that_the_model_expects_is_no_frame_effect() -> None:
     tables, _ = frame_tables(0.02, 0.002)
     expected = {f"{name}@0": law / law.sum() for name, law in tables[0].items()}
-    require(case.repeat_test(tables, expected)["both"]["level"] > case.REPEAT_LEVEL, "the model holds it")
+    require(analysis.repeat_test(tables, expected)["both"]["level"] > analysis.REPEAT_LEVEL, "the model holds it")
 
 
 @pytest.mark.parametrize(
@@ -165,8 +171,8 @@ def test_a_difference_that_the_model_expects_is_no_frame_effect() -> None:
 def test_the_registered_rule(
     published: tuple[float, float], measured: tuple[float, float], start: tuple[float, float], jobs: float, name: str
 ) -> None:
-    first, second, third = (dict(zip(case.plan.EXACT, row, strict=True)) for row in (published, measured, start))
-    found = case.outcome(first, second, third, jobs)
+    first, second, third = (dict(zip(analysis.plan.EXACT, row, strict=True)) for row in (published, measured, start))
+    found = analysis.outcome(first, second, third, jobs)
     require(found == name, f"{found} is {name}")
 
 
@@ -180,13 +186,13 @@ def test_the_registered_rule(
 )
 def test_a_loss_that_only_alternating_couplers_show(turns: tuple[float, float], name: str) -> None:
     published, measured = {"s124": 0.5, "s808": 0.3}, {"s124": 0.3, "s808": 0.1}
-    require(case.outcome(published, measured, measured, 0.0, turns) == name, name)
+    require(analysis.outcome(published, measured, measured, 0.0, turns) == name, name)
 
 
 def test_a_lost_signal_is_unread_and_no_crash() -> None:
     circuits = case.job_circuits(PATCH, JOB_SEED)
     flat = {c["name"]: np.full(2 ** len(c["instructions"][-1]["locus"]), 200.0) for c in circuits}
-    found = case.assess([flat, flat], [circuits, circuits], case.device_of(SOURCE), parts=())
+    found = analysis.assess([flat, flat], [circuits, circuits], case.device_of(SOURCE), parts=())
     require(found["outcome"] == "unread", f"{found['outcome']}")
 
 
@@ -201,3 +207,11 @@ def test_the_counts_follow_the_bit_order_of_the_measurement() -> None:
     empty = SimpleNamespace(row=row, completed_measurements=lambda: [{"m": []}])
     with pytest.raises(iqm_records.RecordError, match="not bits"):
         case.counts_of(cast(iqm_records.Run, empty))
+
+
+def test_the_analysis_reads_the_circuits_of_the_run_and_not_those_of_the_case(tmp_path: Path) -> None:
+    for name in ("cases.json", "prediction.json"):
+        (tmp_path / name).write_bytes((case.CASE_DIR / name).read_bytes())
+    runs = [case.contrast.RUNS / name for name in RUNS]
+    found = case.read_runs(runs, tmp_path)
+    require([len(rows) for _, rows, _ in found.values()] == [96, 96], "the circuits of the runs are missing")

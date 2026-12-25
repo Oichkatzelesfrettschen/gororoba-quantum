@@ -2145,7 +2145,7 @@
    "index": 5
   },
   {
-   "path": "scripts/iqm_link_check.py",
+   "path": "gororoba_quantum/coupler_probe_analysis.py",
    "name": "PERMUTATION_SEED",
    "value": 5707,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",

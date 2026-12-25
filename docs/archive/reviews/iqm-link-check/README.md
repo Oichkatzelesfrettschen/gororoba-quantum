@@ -62,3 +62,11 @@ Verdict: proceed. The reader replayed both records byte for byte and ran the tes
 | No planted row has the errors of the fitted device | Added: the remainder comes back as 0.00 and 0.17 where 0 and 0.17 are planted |
 | Two rounds of the fit may not converge at these sizes | Checked: 1 to 6 rounds give the same remainder |
 | The merge of main was pushed without a rerun | Both replays and the state check run on the head that adds this section |
+
+## Hosted Codex round, on 941c93493
+
+| Finding | Disposition |
+|---|---|
+| `laws_of` simulates independent circuits in a serial loop | Fixed: `parallel.ordered_map` |
+| The analyzer lives in a script | Fixed: `gororoba_quantum/coupler_probe_analysis.py` holds it, and the script keeps the case, the planted devices and the command line |
+| The analysis loads circuits from the case directory, whose bytes no digest check covers | Fixed: circuits and calibration come from the run, whose digests the reader checks. A test runs without the circuits of the case |
