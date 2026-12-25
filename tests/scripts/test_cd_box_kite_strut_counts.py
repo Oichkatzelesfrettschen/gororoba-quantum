@@ -49,7 +49,7 @@ def test_number_of_octahedra_is_the_number_of_planes() -> None:
             require(len(record.octahedra(level, strut)) == record.total(level))
 
 
-@pytest.mark.parametrize(("part", "value"), [("schema", "x"), ("levels", []), ("mutant_differences", 0)])
+@pytest.mark.parametrize(("part", "value"), [("schema", "x"), ("levels", []), ("mutant_differences", 15)])
 def test_verifier_rejects_a_changed_part(part: str, value: object) -> None:
     data = load()
     data[part] = value

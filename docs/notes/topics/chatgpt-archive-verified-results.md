@@ -363,6 +363,9 @@ tripotent. The text outside both choices stays unread. These statements have a s
   (p p*) p = p, so the two senses of "tripotent" differ.
 - **Holds in part.** Four of seven box-kites vanish at the strut constants 9 to 15 in dimension 32. In dimension 64 the visible numbers are 35, 19, 7 and 23, and
   no strut constant hides 19, as one conversation states ([box-kites by strut constant](../../evidence/cd-box-kite-strut-counts/README.md)).
+- **Holds for the strut constants 9 to 15 [T].** "Dimension 2^N has 2^(N-4) (2^(N-4) - 1) + (2^(N-3) - 1)(2^(N-3) - 2)/6 box-kites": 3, 19, 91, 395 at N = 5, 6, 7, 8.
+  The formula satisfies F(N) = 4 F(N-1) + 2^(N-3) - 1 with F(5) = 3, which is the recursion of the same record for these strut constants. The constants 1 to 8 have 7
+  at dimension 32.
 - **Fails [T].** "(a, b)(b*, -a) = 0 for all octonions a, b." The first component is a b* + a* b, which is -2 e_3 at a = e_1, b = e_2.
 - **Fails [T].** "e_i e_j = -delta_ij + epsilon_ijk e_k on the indices 0 to 7 defines the octonions." It gives e_0 e_0 = -1, so e_0 is no unit.
 - **Fails [T].** "Conjugations x -> u x u* by unit octonions realize the reflections of the E_8 root system." The determinant of the conjugation is
@@ -370,7 +373,7 @@ tripotent. The text outside both choices stays unread. These statements have a s
 - **Empty [T].** "The classes in the weight lattice modulo the root lattice restrict triads of E_7 roots." Every root has class 0.
 - **Fails [T].** "An operator with polynomial coefficients is bounded on every Sobolev space H^s." For f = (1 + x^2)^(-3/4) on the line, f lies in every
   H^s and x f is not square-integrable.
-- **Fails [T].** "The energy of (-Laplacian)^alpha f in R^8 is the double integral of |f(x) - f(y)|^2 / |x - y|^(8 + 2 alpha)." Under f(lambda x) the first
+- **Fails [T].** "The integral of |(-Laplacian)^alpha f|^2 over R^8 is the double integral of |f(x) - f(y)|^2 / |x - y|^(8 + 2 alpha)." Under f(lambda x) the first
   scales as lambda^(4 alpha - 8) and the second as lambda^(2 alpha - 8).
 
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)

@@ -256,6 +256,10 @@ def record() -> dict[str, Any]:
 def verify(data: dict[str, Any]) -> None:
     require(data["schema"] == SCHEMA, "schema")
     require([row["jordan"] for row in data["derivations"]] == EXPECTED, "Jordan types of the six derivations")
+    require(
+        [row["derivation"] for row in data["derivations"]] == [[list(t) for t in terms] for terms in chart.MOTIONS],
+        "the six derivations of the chart",
+    )
     for row in data["derivations"]:
         require(seven_type(jordan_type(row["ranks"], 15)) == row["jordan"], "ranks and Jordan type")
         require(ORBITS[tuple(row["jordan"])] == row["orbit"], "orbit of the Jordan type")

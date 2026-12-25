@@ -29,6 +29,7 @@ from parallel import ordered_map  # noqa: E402
 SCHEMA = "cd-box-kite-strut-counts-v1"
 LEVELS = range(4, 9)
 MUTANT_LEVEL = 6
+MUTANT_DIFFERENCES = 16
 Table = list[list[int]]
 
 
@@ -140,7 +141,7 @@ def verify(data: dict[str, Any]) -> None:
         expected = intervals(level, [rule(level, strut) for strut in range(1, 1 << (level - 1))])
         require(row["intervals"] == expected, f"the recursion at level {level}")
         require(len({part["box_kites"] for part in expected}) == 1 << (level - 4), f"distinct values at level {level}")
-    require(data["mutant_differences"] > 0, "the mutant keeps the recursion")
+    require(data["mutant_differences"] == MUTANT_DIFFERENCES, "strut constants that the mutant changes")
 
 
 def self_test() -> None:

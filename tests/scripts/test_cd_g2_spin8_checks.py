@@ -32,6 +32,7 @@ def require(condition: bool) -> None:
         (("derivations", 2, "orbit"), "short A1"),
         (("derivations", 0, "jordan"), [7]),
         (("derivations", 0, "ranks"), [0]),
+        (("derivations", 0, "derivation"), [[1, 1], [3, 1]]),
         (("signed_sums", 0, "count"), 9),
         (("signed_sums", 5, "first"), [[1, 1], [2, 1], [5, 1], [10, -1]]),
         (("index", 1, "index"), 1),

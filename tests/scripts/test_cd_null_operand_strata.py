@@ -75,6 +75,15 @@ def test_verifier_rejects_a_changed_count(key: str, value: object) -> None:
         record.verify(data)
 
 
+def test_verifier_rejects_a_split_count() -> None:
+    data = load()
+    entry = data["samples"][0]["counts"][0]
+    entry["draws"] -= 1
+    data["samples"][0]["counts"].append({**entry, "draws": 1})
+    with pytest.raises(AssertionError, match="one entry a case"):
+        record.verify(data)
+
+
 def test_verifier_demands_a_failure_of_the_unrestricted_rule() -> None:
     data = load()
     for row in data["samples"]:

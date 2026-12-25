@@ -356,6 +356,7 @@ def verify(data: dict[str, Any]) -> None:
             require((entry["nullity"], entry["generators"]) == RULE[entry["case"]], f"the rule at {entry}")
         require(sum(row["unrestricted_failures"] for row in rows) > 0, "the rule needs its clause on pure operands")
     for row in data["samples"]:
+        require(len({entry["case"] for entry in row["counts"]}) == len(row["counts"]), f"one entry a case in {row}")
         require(sum(entry["draws"] for entry in row["counts"]) == DRAWS, f"number of draws in {row}")
         require(row["split_failures"] == 0, "the kernel of a pure operand splits")
     require({n: (v["nullity"], v["generators"]) for n, v in data["exact"].items()} == RULE, "the rule over Q(i)")

@@ -59,7 +59,7 @@ algebra of dimension 32 changes the count at 16 of the 31 strut constants of dim
 
 The box-kites times twelve are the edge counts 84, 36 and 420 that gororoba-open states for the components of its zero-divisor
 graphs (rows C-481 and C-482 there), and the 2^(n-4) values agree with the 1, 2, 4, 8 regimes of its survey at dimensions 16 to 128.
-A claim of the ChatGPT archive has 19 hidden box-kites at dimension 64; the hidden counts are 0, 16, 28 and 12, and 19 is the visible count at
+A claim of the ChatGPT archive has 19 hidden box-kites at dimension 64; the hidden counts T_6 - B_6(S), octahedra without edges, are 0, 16, 28 and 12, and 19 is the visible count at
 S = 9 to 15.
 
 ## Novelty bound

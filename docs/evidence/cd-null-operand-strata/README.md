@@ -24,8 +24,9 @@ are a' ^ b' ^ (a' x b') = 0. Nullity 10 occurs exactly at the operands a (1 + i 
 **Operands with N(a) != 0.** Then N(b) = -N(a) != 0. The product (a, b)(p, q) = (ap - q* b, qa + b p*) vanishes when p = a* (q* b) / N(a)
 and, after conjugation of the second component, (a* w) b* = a* (w b*) for w = q* b. So q -> q* b maps the kernel onto
 {w : [a, w, b] = 0}, since a* and b* differ from -a and -b by scalars. The real part of w drops out. On imaginary u and v set
-w(u, v) = <[a', u, b'], v>, an alternating form with a' and b' in its radical. The kernel has dimension 8 - rank w, and rank w is at
-most 4. Two facts, both checked exactly, give the rank:
+w(u, v) = <[a', u, b'], v>, an alternating form with a' and b' in its radical. The kernel has dimension 8 - rank w. When a' and b' are
+dependent w = 0; otherwise w lives on the quotient of the 7-dimensional space by their plane, and an alternating form in 5
+dimensions has rank at most 4. Two facts, both checked exactly, give the rank:
 
 - a' ^ b' -> w is injective on the bivectors, of rank 21, so w = 0 only when a' and b' are dependent;
 - w ^ w = -4 i(a' ^ b' ^ (a' x b')) vol as a polynomial identity in a' and b', so rank w = 4 exactly when a', b' and a' x b' are
@@ -57,8 +58,8 @@ f (f g) = 0 and (f g) g = 0.
   imaginary and independent. The product a x b lies outside
   the plane: it is orthogonal to a and b, so inside this nondegenerate plane it would be 0, a b would be the nonzero scalar -<a, b>,
   and N(a b) = N(a) N(b) = 0 excludes that.
-- a and b independent, orthogonal, a x b != 0. Then f x g = -2 s a x b != 0. A solution with z_0 != 0 gives g x f = -(1/z_0) g x (g x z'), a multiple of g,
-  and so 0; hence z_0 = 0 and z' lies in K and f^perp. If f were orthogonal to K it would be g x z' for some z', with the same
+- a and b independent, orthogonal, a x b != 0. Then f x g = -2 s a x b != 0. A solution with z_0 != 0 gives g x f = -(1/z_0) g x (g x z'), a multiple of g.
+  So f x g would lie in the plane of f and g and vanish by the last fact, which it does not; hence z_0 = 0 and z' lies in K and f^perp. If f were orthogonal to K it would be g x z' for some z', with the same
   contradiction. So each s gives 2, and the nullity is 4. The generators are independent since a, b and a b are.
 - a and b independent, orthogonal, a x b = 0. Then f lies in K, so f = g x z' is solvable, a solution has <f, z'> = <g x z', z'> = 0, and f is
   orthogonal to K. Each s gives 1 + 3 = 4 and the nullity is 8. The generators (a, b), (b, -a), 0, 0 have rank 2.
