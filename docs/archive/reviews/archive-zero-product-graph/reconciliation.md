@@ -33,4 +33,4 @@ after e3dffaaf7.
 | The number of recalled verdicts comes from a matcher that takes ordinary words for check names | Fixed: a plain word counts only as a whole entry. The number moves from 116 to 117, and the published results read at a source from 48 to 50. |
 | The agreement of 78 percent is measured against adjudicated verdicts, the 69 percent against raw ones | Fixed: the raw figure for the 742 claims is 72 percent. |
 | The record leaves out which brief the later readers had | Fixed above. |
-| 137 claims have one reader, so the counts of the note can still change | Open: the hosted round waits until their second read is settled. |
+| 137 claims have one reader, so the counts of the note can still change | Fixed: their second read is in, and the note holds the final counts. One claim that the reader skipped is recomputed instead. |
