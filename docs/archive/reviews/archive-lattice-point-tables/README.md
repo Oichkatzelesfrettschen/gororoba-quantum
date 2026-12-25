@@ -13,6 +13,7 @@ calls of every reader were searched for its directory, and none opened it; one l
 | 2 | agy, gemini-4-neon-high | `cd5d528f3` | four of six claims fail, mathematics sound; the runner reported a changed tree, which was the session's own edit of a year in the heading |
 | 3 | opencode, deepseek-v4.1-flash (high) | `10eec467d` | one of six claims fails |
 | 4 | Advisor | `10eec467d` | hold for the third pass, the provenance of each archive statement and the times |
+| 5 | Advisor | `25401328d` | the mathematics and the script are sound; gate, privacy search, attribution and this record to complete |
 
 ## Evidence
 
@@ -22,7 +23,10 @@ calls of every reader were searched for its directory, and none opened it; one l
 | `ruff format`, `ruff check`, `mypy` on the script and its test | measured, Linux x64 | clean |
 | The five tables of gororoba-open against the rule, row by row | computed again by all three readers from the files | equal |
 | Symmetry counts 192, 24, 4, 4, 8 | computed again by passes 2 and 3 with a different method | equal |
-| Each statement attributed to the conversations | the session read the quoted passage of every one in the private table | each is in the export |
+| Each statement attributed to the conversations | the session read the quote the private table keeps for each, and the turn where the quote was too short | each is in the export; two wordings went further than their quote and were cut |
+| Titles and user text of the 104 conversations against the added text | local search, titles whole and user text in runs of seven words | no title; the one shared run is the formula (a, b)(c, d) = (ac - d b*, ...) |
+| `sh ci/pr_checks.sh tests` on the test | measured, Linux x64, pinned interpreter, since `pr.yml` no longer runs it | 2 passed |
+| `sh ci/pr_checks.sh contracts` | the same | 82 of 83 pass; `runtime_contracts:schema_discrimination` took 17 s in the parallel run against its limit of 15 s, and passes alone in 14 s here and on `main` |
 
 ## Findings
 
@@ -43,4 +47,12 @@ calls of every reader were searched for its directory, and none opened it; one l
 | The times were not recorded | 2, Advisor | Fixed: measured again on the last code |
 | The section named no unsupported class | 2 | Fixed |
 | The source of the failing doubling rule is unnamed | 3 | Fixed: "of one conversation"; titles stay private |
+| The table of 32 rows had no symmetry count; a type alias was unused | 1 | Fixed |
+| `roots_in_tables` stands beside symmetry counts it does not compute | 3 | Boundary: the bullet names both functions, one for the 815 negatives and one for the counts |
+| At dimension 2 both doubling rules compose, so that entry separates nothing | 3 | Boundary: dimensions 4 and 8 separate them |
+| "fails from dimension 4" is checked at 4 and 8 | 3 | Fixed: the text names the dimensions |
+| The message at dimension 16 spoke of every rule | 2 | Fixed: that check is gone, since the p-adic section holds it |
+| The dimension statement had no proof line | 3 | Fixed |
+| At dimension 4 the failing rule is the "Prather" variant of an earlier section | 3, Advisor | Fixed: cited |
+| The test has no row in `ci/test_seconds.tsv` | Advisor | Boundary: the file holds hosted times, and this test has none before its first nightly run |
 | Three tables carry the header "256D Basis Element" | 3 | Outside this change: a header of pinned data in gororoba-open |

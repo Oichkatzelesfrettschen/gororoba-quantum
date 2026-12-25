@@ -224,7 +224,7 @@ def composes(rule: str, dim: int) -> bool:
 
 
 def doubling_rules() -> dict[str, dict[str, bool]]:
-    """(ac - d b*, a* d + c b) composes through dimension 8; (ac - d b*, a d + b c*) fails from dimension 4."""
+    """(ac - d b*, a* d + c b) composes through dimension 8; (ac - d b*, a d + b c*) fails at 4 and 8."""
     out = {rule: {str(d): composes(rule, d) for d in (2, 4, 8)} for rule in ("a* d + c b", "a d + b c*")}
     require(all(out["a* d + c b"].values()), "the first rule composes")
     require(out["a d + b c*"] == {"2": True, "4": False, "8": False}, f"the second rule {out['a d + b c*']}")
