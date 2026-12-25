@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -96,13 +97,59 @@ def test_clean_and_binary_files_pass(repository: Path, data: bytes, attribute: s
     _expect(found == [], f"false finding: {found}")
 
 
-@pytest.mark.parametrize("setting", ["textconv", "command"])
-def test_a_repository_s_diff_driver_neither_runs_nor_hides_a_path(repository: Path, setting: str) -> None:
+@pytest.mark.parametrize("setting", ["diff.planted.textconv", "diff.planted.command", "core.fsmonitor"])
+def test_a_command_the_repository_names_neither_runs_nor_hides_a_path(repository: Path, setting: str) -> None:
+    _staged(repository, LEAK, "diff=planted")
     mark = repository / "ran"
-    _git("config", f"diff.planted.{setting}", f"touch '{mark}'; true")
-    found = _staged(repository, LEAK, "diff=planted")
+    _git("config", setting, f"touch '{mark}'; true")
+    found = list(guard.staged())
+    list(guard.tracked())
     _expect(not mark.exists(), f"the guard ran the repository's {setting}")
     _expect(found == [f"added.txt:1: {HOME}/alice/"], f"staged path behind {setting}: {found}")
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [("diff.mnemonicPrefix", "true"), ("diff.noprefix", "true"), ("diff.dstPrefix", "zz/"), ("diff.orderFile", "none")],
+)
+def test_repository_settings_do_not_change_the_reported_file(repository: Path, name: str, value: str) -> None:
+    _git("config", name, value)
+    (repository / "b").mkdir()
+    (repository / "b" / "caf\N{LATIN SMALL LETTER E WITH ACUTE}.txt").write_bytes(LEAK)
+    _git("add", "-A")
+    found = list(guard.staged())
+    _expect(found == [f"b/caf\N{LATIN SMALL LETTER E WITH ACUTE}.txt:1: {HOME}/alice/"], f"name under {name}: {found}")
+
+
+def test_a_copied_file_counts_as_added(repository: Path) -> None:
+    lines = (LEAK + b"\n") * 9
+    (repository / "old.txt").write_bytes(lines)
+    _git("add", "-A")
+    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    _git("config", "diff.renames", "copies")
+    (repository / "copy.txt").write_bytes(lines)
+    (repository / "old.txt").write_bytes(lines + b"more\n")
+    _git("add", "-A")
+    found = list(guard.staged())
+    _expect(found == [f"copy.txt:{n}: {HOME}/alice/" for n in range(1, 10)], f"copied lines: {found}")
+
+
+def test_a_file_name_in_another_encoding_hides_nothing(repository: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (repository / ".gitattributes").write_text("* -diff\n")
+    Path(os.fsdecode(os.fsencode(repository) + b"/caf\xe9.txt")).write_bytes(LEAK)
+    _git("add", "-A")
+    _expect(guard.main(["--staged"]) == 1, "the guard passed a path in a file with a Latin-1 name")
+    _expect(f":1: {HOME}/alice/" in capsys.readouterr().out, "the finding is not printed")
+
+
+def test_a_file_that_turns_into_a_link_is_reported_once(repository: Path) -> None:
+    _staged(repository, b"a\n", "binary")
+    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    (repository / "added.txt").unlink()
+    (repository / "added.txt").symlink_to(LEAK.decode())
+    _git("add", "-A")
+    found = list(guard.staged())
+    _expect(found == [f"added.txt:1: {HOME}/alice/"], f"link target: {found}")
 
 
 def test_repository_settings_do_not_shift_the_line_numbers(repository: Path) -> None:
