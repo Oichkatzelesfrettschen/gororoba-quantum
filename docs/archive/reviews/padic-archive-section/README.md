@@ -47,13 +47,13 @@ directory, and none opened it.
 | Sentences tagged [T], [P] or [R] have no computed check | Boundary: [E] alone marks a computed sentence |
 | Conjectures: recurrence of the cut counts, closed count of carry violations, complex f, averaging form of L | Adopted with checks |
 
-## Findings of the third pass (fixes in `3a9730135` and `3a9730135`)
+## Findings of the third pass (fixes in `3a9730135` and `b874a8fb5`)
 
 | Finding | Disposition |
 |---|---|
 | The valuation is an exponent, not a power | Fixed in `3a9730135` |
 | The cut counts hold for 0 < L < 2^D | Fixed in `3a9730135` |
-| The rearrangement x = 1 + p/x was an identity that uses no root | Fixed in `3a9730135`: the positive root is substituted |
+| The rearrangement x = 1 + p/x was an identity that uses no root | Fixed in `b874a8fb5`: the positive root is substituted |
 | A chained comparison held two literals | Fixed in `3a9730135` |
 | The minimum-norm check restates abs_p(0) = 0 | Boundary: the vanishing of that norm at the unit 1 is the whole counterexample |
 | The message on the indicator of a point said the opposite | Fixed in `3a9730135` |
@@ -62,21 +62,21 @@ directory, and none opened it.
 | -1 as a sum of four squares in Q_2 was unnamed | Fixed in `3a9730135`: the sentence gives x^2 + 2^2 + 1 + 1, which is the check that w conj(w) = 0 |
 | The docstring called all arithmetic exact, and its times were not reproduced | Fixed in `3a9730135`: three exceptions named, ranges from two sessions |
 | Removing the eigenvector check left the tests green | Fixed in `3a9730135`: the test applies the operator to its own vectors and to a sum of two levels |
-| Partial pins (composition defect, digits of 1/5, distances, product formula) | Fixed in `3a9730135` and `3a9730135`: whole values pinned |
+| Partial pins (composition defect, digits of 1/5, distances, product formula) | Fixed in `3a9730135` and `b874a8fb5`: whole values pinned |
 | The cover count was not compared with every partition | Fixed in `3a9730135` at depths 3 to 5 |
 | The script requires the count of depth 3 alone | Boundary: the recurrence ties depths 3 to 10 in the script, and the test pins each count |
 | Finite ranges behind general sentences: exp(9), Connes, x^2 = 1 for odd p | Fixed: a one-line proof stands in the note or the docstring ([T]) |
 | log(1 + x) is tested at p = 7, x = 1 alone | Boundary: one point refutes the quoted general claim |
 | Effective resistance is computed for C_5 to C_7 | Boundary: it is the series-parallel formula of d and n - d unit resistors |
 | 4,032 pairs exclude f = 0; the four finite sums agree to their stated digits; the recurrence needs an integer p >= 1 | Fixed in `3a9730135` |
-| Conjecture: the carry count for every b | Adopted in `3a9730135` with a proof |
-| Conjecture: equality case of the Connes bound | Adopted in `3a9730135` from the sum-of-squares form of the first reader |
+| Conjecture: the carry count for every b | Adopted in `b874a8fb5` with a proof |
+| Conjecture: equality case of the Connes bound | Adopted in `b874a8fb5` from the sum-of-squares form of the first reader |
 | Conjecture: the cut recurrence for every D | Open: replayed at D = 6 to 10. The first reader gives a three-state automaton with characteristic polynomial x^3 - x^2 - 2x + 1; its derivation is not checked here. Falsifier: a depth above 10 that breaks it |
 
 ## Advisor
 
 | Finding | Disposition |
 |---|---|
-| The four-squares check added in `3a9730135` repeated the line above it | Fixed in `3a9730135`: removed |
-| The first paragraph said that no paper was opened | Fixed in `3a9730135`: Kozyrev's is excepted |
+| The four-squares check added in `3a9730135` repeated the line above it | Fixed in `b874a8fb5`: removed |
+| The first paragraph said that no paper was opened | Fixed in `b874a8fb5`: Kozyrev's is excepted |
 | Several findings of the third pass had no disposition | Fixed: the table above |
