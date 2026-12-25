@@ -26,3 +26,7 @@ doubled s0 and a record without greedy rows. The test file ran three times after
 Still open: validate recomputes the rate of each moment cell but not log2_samples_micro (the test above covers the
 formula, the record's own validate does not); validate counts the greedy rows but does not compare their starts with the
 drawn starts. Both need a producer change, held while the --out run of bd36263e2 (task bc0se3kqs) runs.
+
+Update: the --out run of bd36263e2 stopped on its own theta guard (a margin of 0.05 milli-grid units, far wider than the
+measured cross-kernel spread near 6e-7 there). The next commit narrows the margin to 1e-3 and closes both open items:
+validate recomputes log2 S of every moment cell and requires each greedy row to grow from its drawn start.

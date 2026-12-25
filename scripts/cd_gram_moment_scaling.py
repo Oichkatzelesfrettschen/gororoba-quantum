@@ -120,7 +120,7 @@ def solver_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
     n, support = item
     theta, residual = lanczos_top(gram_operator(n, support), 1 << n, LANCZOS_STEPS)
     scaled = theta * GRID * 1000
-    require(abs(scaled - round(scaled)) < 0.45, "theta sits near a rounding boundary of the milli-grid")
+    require(abs(scaled - round(scaled)) < 0.499, "theta sits within 1e-3 of a rounding boundary of the milli-grid")
     require(not 5e-7 < residual < 2e-6, "the residual sits within a factor 2 of the P1b threshold")
     return {
         "n": n,
@@ -437,6 +437,8 @@ def validate(result: dict[str, Any]) -> None:
     )
     greedy = [t for t in result["truncation"] if t["family"] == "G"]
     require(len(greedy) == len(drawn["greedy_starts"]), "one greedy row per drawn start")
+    for t, (n_start, start) in zip(greedy, drawn["greedy_starts"], strict=True):
+        require(t["n"] == n_start and t["operand"][0] == [start, 1], "each greedy row grows from its drawn start")
     for t in result["truncation"]:
         scale, floor = t["scale"], t["exact_floor"]
         require(t["s0_micro"] == int((floor + Fraction(1, 2)) / (GRID * scale) * MICRO // 1), "s0")
@@ -449,6 +451,13 @@ def validate(result: dict[str, Any]) -> None:
     for m in result["moment"]:
         for c in m["cells"].values():
             require(abs(c["rate_micro"] - c["log_norm_micro"] / c["x_micro"] * MICRO) <= 2, "rate")
+            log2_s = (
+                math.log2(c["ceiling_ratio_nano"] / 10**9 * m["fixed_dimension"])
+                + 2 * c["log_norm_micro"] / MICRO / math.log(2)
+                - 2 * m["n"]
+                + 2 * EPSILON_LOG2
+            )
+            require(abs(c["log2_samples_micro"] - log2_s * MICRO) <= 4, "log2 S")
     require(result["summary"] == summary(result), "summary")
     require(result["verdicts"] == verdicts(result), "verdicts")
 
