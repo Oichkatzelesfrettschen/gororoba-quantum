@@ -35,4 +35,7 @@ Codex read c5a39cda3 once.
 
 | Id | Finding | Outcome |
 |---|---|---|
-| C1 (P2) | The driver prints a failed run or profile and still exits 0 after `DONE` | survives: it finishes the steps, resets the clock, prints `FAILED` and exits 1. With a stand-in for sudo whose profiler fails at one size, the former driver exits 0 and this one exits 1. The retained runs are unaffected: both of their steps read rc=0 |
+| C1 (P2) | The driver prints a failed run or profile and still exits 0 after `DONE` | survives: it finishes the steps, resets the clock, prints `FAILED` and exits 1. With a stand-in for sudo whose profiler fails at one size, the former driver exits 0 and this one exits 1. The first run showed the defect: its four failed profiles gave rc=200 at two steps and exit 0. The retained rates are the timed parts of that run, which succeeded, and the profiles come from the second run, whose steps read rc=0 |
+
+agy gemini-4-neon-high read that fix (978aa3f77): the exit status and the reset hold on each path under bash and dash; one blocking finding on
+this table, which had called both runs free of failures, is corrected above.
