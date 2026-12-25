@@ -86,3 +86,11 @@ Codex read commit 1141161a7.
 | The draw behind the kernel samples stands in no seed ledger, since the script resolves its seeds at run time | Codex | survives | the draw is owned by the script: values 0 to 19 used, the rest unused |
 | Six field enumerations run serially | Codex | survives | chunks run through the shared pool; the gate grants its workers |
 | The index checks run serially | Codex | survives | the Leibniz rows, the trace ratios and the orbit ranks run through the pool; so do the identity levels and the line certificates of the kernel record |
+
+## Conjectures settled on 2026-12-25
+
+| Conjecture above | Result | Record |
+|---|---|---|
+| The nullity of c + y is half the multiplicity of N(y) at every complex y | refuted at y = e_1 + e_10 + i e_11: 6 against 8 | [strata](../../../evidence/cd-null-operand-strata/README.md) |
+| The four generators are dependent exactly where the nullity exceeds 4 | proved, with the nullities 4, 6, 8 and 10 | [strata](../../../evidence/cd-null-operand-strata/README.md) |
+| Some sign combinations reach all four nonzero orbits | holds for sums of four basis derivations with signs; three terms reach two orbits | [G_2 checks](../../../evidence/cd-g2-spin8-checks/README.md) |

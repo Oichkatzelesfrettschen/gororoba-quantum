@@ -32,6 +32,8 @@ def require(condition: bool) -> None:
         (("derivations", 2, "orbit"), "short A1"),
         (("derivations", 0, "jordan"), [7]),
         (("derivations", 0, "ranks"), [0]),
+        (("signed_sums", 0, "count"), 9),
+        (("signed_sums", 5, "first"), [[1, 1], [2, 1], [5, 1], [10, -1]]),
         (("index", 1, "index"), 1),
         (("index", 0, "leibniz_failures"), 1),
     ],
@@ -44,7 +46,7 @@ def test_verifier_rejects_a_changed_entry(path: tuple[str, int, str], value: obj
         record.verify(data)
 
 
-@pytest.mark.parametrize(("part", "value"), [("schema", "x"), ("derivations", []), ("index", [])])
+@pytest.mark.parametrize(("part", "value"), [("schema", "x"), ("derivations", []), ("signed_sums", []), ("index", [])])
 def test_verifier_rejects_a_missing_part(part: str, value: object) -> None:
     data = json.loads(RECORD.read_text())
     data[part] = value

@@ -1,0 +1,389 @@
+{
+ "schema": "cd-null-operand-strata-v1",
+ "draw": "qrng:docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
+ "square_constants": [
+  -4
+ ],
+ "bivector_rank": 21,
+ "seed_failures": 0,
+ "samples": [
+  {
+   "family": "uniform",
+   "prime": 17,
+   "counts": [
+    {
+     "case": "a', b', a' x b' independent",
+     "nullity": 4,
+     "generators": 4,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "uniform",
+   "prime": 37,
+   "counts": [
+    {
+     "case": "a', b', a' x b' independent",
+     "nullity": 4,
+     "generators": 4,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "uniform",
+   "prime": 32009,
+   "counts": [
+    {
+     "case": "a', b', a' x b' independent",
+     "nullity": 4,
+     "generators": 4,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "null pair",
+   "prime": 17,
+   "counts": [
+    {
+     "case": "a', b', a' x b' independent",
+     "nullity": 4,
+     "generators": 4,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "null pair",
+   "prime": 37,
+   "counts": [
+    {
+     "case": "a', b', a' x b' independent",
+     "nullity": 4,
+     "generators": 4,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "null pair",
+   "prime": 32009,
+   "counts": [
+    {
+     "case": "a', b', a' x b' independent",
+     "nullity": 4,
+     "generators": 4,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "multiple",
+   "prime": 17,
+   "counts": [
+    {
+     "case": "a', b' on one line",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 86
+    },
+    {
+     "case": "pure, b = +-i a, a null",
+     "nullity": 10,
+     "generators": 1,
+     "draws": 4
+    }
+   ],
+   "unrestricted_failures": 4,
+   "split_failures": 0
+  },
+  {
+   "family": "multiple",
+   "prime": 37,
+   "counts": [
+    {
+     "case": "a', b' on one line",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 88
+    },
+    {
+     "case": "pure, b = +-i a, a null",
+     "nullity": 10,
+     "generators": 1,
+     "draws": 2
+    }
+   ],
+   "unrestricted_failures": 2,
+   "split_failures": 0
+  },
+  {
+   "family": "multiple",
+   "prime": 32009,
+   "counts": [
+    {
+     "case": "a', b' on one line",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "turned multiple",
+   "prime": 17,
+   "counts": [
+    {
+     "case": "a', b' on one line",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 48
+    },
+    {
+     "case": "pure, b = +-i a, a null",
+     "nullity": 10,
+     "generators": 1,
+     "draws": 42
+    }
+   ],
+   "unrestricted_failures": 42,
+   "split_failures": 0
+  },
+  {
+   "family": "turned multiple",
+   "prime": 37,
+   "counts": [
+    {
+     "case": "a', b' on one line",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 40
+    },
+    {
+     "case": "pure, b = +-i a, a null",
+     "nullity": 10,
+     "generators": 1,
+     "draws": 50
+    }
+   ],
+   "unrestricted_failures": 50,
+   "split_failures": 0
+  },
+  {
+   "family": "turned multiple",
+   "prime": 32009,
+   "counts": [
+    {
+     "case": "a', b' on one line",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 42
+    },
+    {
+     "case": "pure, b = +-i a, a null",
+     "nullity": 10,
+     "generators": 1,
+     "draws": 48
+    }
+   ],
+   "unrestricted_failures": 48,
+   "split_failures": 0
+  },
+  {
+   "family": "null in the kernel",
+   "prime": 17,
+   "counts": [
+    {
+     "case": "a' x b' in the plane of a', b'",
+     "nullity": 6,
+     "generators": 3,
+     "draws": 44
+    },
+    {
+     "case": "pure, isotropic plane, a' x b' = 0",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 45
+    },
+    {
+     "case": "a', b' on one line",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 1
+    }
+   ],
+   "unrestricted_failures": 45,
+   "split_failures": 0
+  },
+  {
+   "family": "null in the kernel",
+   "prime": 37,
+   "counts": [
+    {
+     "case": "a' x b' in the plane of a', b'",
+     "nullity": 6,
+     "generators": 3,
+     "draws": 37
+    },
+    {
+     "case": "pure, isotropic plane, a' x b' = 0",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 53
+    }
+   ],
+   "unrestricted_failures": 53,
+   "split_failures": 0
+  },
+  {
+   "family": "null in the kernel",
+   "prime": 32009,
+   "counts": [
+    {
+     "case": "a' x b' in the plane of a', b'",
+     "nullity": 6,
+     "generators": 3,
+     "draws": 48
+    },
+    {
+     "case": "pure, isotropic plane, a' x b' = 0",
+     "nullity": 8,
+     "generators": 2,
+     "draws": 42
+    }
+   ],
+   "unrestricted_failures": 42,
+   "split_failures": 0
+  },
+  {
+   "family": "eigenvector",
+   "prime": 17,
+   "counts": [
+    {
+     "case": "a' x b' in the plane of a', b'",
+     "nullity": 6,
+     "generators": 3,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "eigenvector",
+   "prime": 37,
+   "counts": [
+    {
+     "case": "a' x b' in the plane of a', b'",
+     "nullity": 6,
+     "generators": 3,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "eigenvector",
+   "prime": 32009,
+   "counts": [
+    {
+     "case": "a' x b' in the plane of a', b'",
+     "nullity": 6,
+     "generators": 3,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "scalar",
+   "prime": 17,
+   "counts": [
+    {
+     "case": "a' = b' = 0",
+     "nullity": 8,
+     "generators": 1,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "scalar",
+   "prime": 37,
+   "counts": [
+    {
+     "case": "a' = b' = 0",
+     "nullity": 8,
+     "generators": 1,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  },
+  {
+   "family": "scalar",
+   "prime": 32009,
+   "counts": [
+    {
+     "case": "a' = b' = 0",
+     "nullity": 8,
+     "generators": 1,
+     "draws": 90
+    }
+   ],
+   "unrestricted_failures": 0,
+   "split_failures": 0
+  }
+ ],
+ "exact": {
+  "a', b', a' x b' independent": {
+   "nullity": 4,
+   "generators": 4
+  },
+  "a' x b' in the plane of a', b'": {
+   "nullity": 6,
+   "generators": 3
+  },
+  "pure, isotropic plane, a' x b' = 0": {
+   "nullity": 8,
+   "generators": 2
+  },
+  "a', b' on one line": {
+   "nullity": 8,
+   "generators": 2
+  },
+  "a' = b' = 0": {
+   "nullity": 8,
+   "generators": 1
+  },
+  "pure, b = +-i a, a null": {
+   "nullity": 10,
+   "generators": 1
+  }
+ },
+ "counterexample": {
+  "half_multiplicity": 8,
+  "nullity": 6
+ }
+}
