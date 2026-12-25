@@ -87,7 +87,8 @@ truncation shortcut fails exactly where lambda approaches M^2. **Evidence class:
 
 ## What the record does not decide
 
-- The sampler rate below x = 10 and at levels above 8, and any lower bound on a classical algorithm.
+- The sampler rate below x = 10 and at levels above 8, and any lower bound on a classical algorithm; [the sampler-frontier
+  record](../cd-gram-sampler-frontier/README.md) measures the sampler below x = n.
 - The truncation law above n = 8 and for coefficient laws outside A, B and C.
 
 ## Reproduce
