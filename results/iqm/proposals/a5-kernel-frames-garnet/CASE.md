@@ -37,7 +37,8 @@ where that is larger. Equal circuits that scatter beyond 1.54 widen the noise of
 | contrast of either below 5 standard errors | | any | unread | no reading |
 
 The analysis reports two answers beside the verdict: whether the mean over frames is biased by 0.3 or more, and whether the frames of one job differ. A contrast below 5 standard errors is "unread". Equal circuits (the copies and the repeated frame)
-that disagree beyond 1.54 per degree of freedom at level 0.001 void that operand on that star.
+that disagree beyond 1.54 per degree of freedom at level 0.001 void that operand on that star. Frames whose contrast changes sign, or lies below 5 standard errors in one frame, are "unread" too: F is the ratio of the pooled frames,
+and it stands for the mean of their readings only without such a change (0.07 apart at most in the simulated devices).
 
 **Prediction.** O of s124 lies between +0.3 and +0.9 on the first star, and its frames spread by 0.3 to 0.5 on both. The verdict is open. An O of s124 on the first star that is not displaced counts against
 the stability of the displacement.
@@ -48,6 +49,7 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 
 ## Cost
 
+- The first star alone: 6 to 8 credits, ceiling 13. The rest is spent only on a resolved verdict.
 - Three jobs of 80 to 100 circuits on these stars billed 6 to 8 s. Expected here: 6 to 8 s a job, **12 to 16 credits together**. The runtime model gives 7.96 s a job.
 - Ceiling 6.5 credits a job (13 s, cancel at 12 s), 26 together. It clears 1.5 times the modeled runtime. `garnet:mock` costs 0.
 
@@ -55,7 +57,8 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 
 1. Owner approval of the digest.
 2. `garnet:mock`, one job: acceptance and the compile estimate only. The four jobs differ in seeds and qubits alone.
-3. `garnet`, the jobs in order, each collected before the next is sent. A cancelled or failed job, a billing above 8 s, or a changed calibration set stops the sequence.
+3. `garnet`, the two jobs of the first star, `first-a` and `first-b`, each collected before the next is sent, then the analysis. The jobs of the second star follow only when s124 or s808 on the first star reads frame-dependent, shared or hidden;
+   they then ask whether the class holds on another star. A cancelled or failed job, a billing above 8 s, or a changed calibration set stops the sequence.
 4. A new calibration set means `build --live`, a new digest and a new approval.
 
 ## Mock run

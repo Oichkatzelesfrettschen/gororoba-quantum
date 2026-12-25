@@ -109,6 +109,24 @@ def test_a_flat_contrast_is_not_read() -> None:
     require(all(r["verdict"] == "unread" for r in case.judge(flat).values()), "no contrast, no reading")
 
 
+def table_of(differences: list[tuple[float, float]]) -> case.Table:
+    """One job whose copies are exact and whose ten frames hold the given (cplx, real) selector differences."""
+    table: case.Table = {}
+    for operand, exact in case.plan.EXACT.items():
+        rows = {"c0": (exact / 32, 0.5 - exact / 32), "c1": (exact / 32, 0.5 - exact / 32)}
+        rows |= {f"f{n:02d}": d for n, d in enumerate(differences)} | {"r00": differences[0]}
+        for label, pair in rows.items():
+            for kind, difference in zip(("cplx", "real"), pair, strict=True):
+                for sign, side in (("minus", -1), ("plus", 1)):
+                    table[(operand, kind, sign, label)] = (round(20000 * (0.5 + side * difference / 2)), 20000)
+    return table
+
+
+def test_frames_of_opposite_contrast_are_not_read() -> None:
+    cancel = [table_of([(0.5, 0.3)] * 10), table_of([(-0.1, -0.3)] * 10)]
+    require(all(r["verdict"] == "unread" for r in case.judge(cancel).values()), "the pool is no mean of the readings")
+
+
 def test_a_stopped_sequence_reports_whole_stars_only(monkeypatch: pytest.MonkeyPatch) -> None:
     listed = json.loads((case.CASE_DIR / "cases.json").read_text(encoding="utf-8"))["jobs"]
     compiled = json.loads((case.CASE_DIR / "prediction.json").read_text(encoding="utf-8"))["calibration_set"]

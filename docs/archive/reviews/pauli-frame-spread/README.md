@@ -138,3 +138,16 @@ Rates after the repairs (500 planted stars a row, retained contrasts): equal fra
 ## Mock run of first-a, one reader of the records
 
 Proceed: the submitted body holds the 100 circuits of the case. It expects 6 s billed for a chip job, with 6 to 9 s possible by the scatter of the earlier runs, so the stop above 8 s can trigger without a fault.
+
+## Grok 4.7 high, head c60c5f0ae: science worth it after a change, advantage no, fix first
+
+| Finding | Disposition |
+|---|---|
+| F is the ratio of the pooled frames and not the mean of their readings: frames with contrasts 0.8 and -0.4 pool to +8 while their readings average to -1 | Fixed: frames of mixed or weak contrast are unread, with this input as a test. In simulated devices the two differ by 0.07 at most, so the pooled ratio stays |
+| A negative contrast of any size is unread, though the ratio is defined | Fixed: the contrast may lie on either side |
+| The compiled s124 circuit has 123 SX pulses, not 142 | Refuted: the count takes the 19 angles other than a quarter or half turn as one pulse; the compiler's rule gives them two (30 + 2 x 56 = 142) |
+| 0.67 of the simulated s124 verdicts change nothing | Kept for a random device. Given the displacement that the first star showed twice, 0.64 (s124) and 0.91 (s808) are frame-dependent |
+| Run the first star alone, about 8 credits; leave the second unsent | Adopted: the second star follows only on a resolved verdict |
+| No quantum advantage; the method is randomized compiling (two papers from memory) | Adopted. Both papers were looked up and exist as cited |
+
+It confirmed the identity 8 + 8r = 16 D_c / (D_c + D_r) and the values 4 and 8 from the ranks and from the submitted circuits.

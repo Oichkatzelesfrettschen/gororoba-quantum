@@ -138,10 +138,13 @@ def ratio_variance(p: model.Array, kept: model.Array | float) -> model.Array:
     )
 
 
+def contrast(p: model.Array) -> model.Array:
+    return np.asarray(p[..., 1] - p[..., 0] + p[..., 3] - p[..., 2])
+
+
 def visible(p: model.Array, kept: float) -> model.Array:
-    """Whether the contrast under the ratio lies VISIBLE standard errors from zero."""
-    contrast = p[..., 1] - p[..., 0] + p[..., 3] - p[..., 2]
-    return np.asarray(contrast >= VISIBLE * np.sqrt(decision.PHI * (p * (1 - p)).sum(-1) / kept))
+    """Whether the contrast under the ratio lies VISIBLE standard errors from zero, on either side."""
+    return np.asarray(np.abs(contrast(p)) >= VISIBLE * np.sqrt(decision.PHI * (p * (1 - p)).sum(-1) / kept))
 
 
 def verdict(
@@ -167,7 +170,10 @@ def verdict(
     within = single.reshape(len(single), jobs, count // jobs).var(2, ddof=1).mean(1)
     spread = within * (count - jobs) / noise > chi2.ppf(0.995, count - jobs)
     together = moved_o & moved_f & (o * f > 0)
-    read = visible(pooled, number * kept) & visible(framed.mean(1), count * (kept_framed or kept))
+    # The ratio of the pooled frames stands for the mean of their readings only while every frame has a contrast of one
+    # sign; frames of opposite contrast cancel in the pool.
+    one_sign = (np.sign(contrast(framed)) == np.sign(contrast(framed.mean(1)))[:, None]).all(1)
+    read = visible(pooled, number * kept) & one_sign & visible(framed, kept_framed or kept).all(1)
     return {
         "compiled": o,
         "compiled_se": se_o,

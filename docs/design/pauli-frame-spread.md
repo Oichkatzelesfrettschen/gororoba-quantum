@@ -154,6 +154,19 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
 - **Kingston against Garnet:** the same sign and class on both chips points to the circuits, a difference to the chip.
 - **Grover:** the spread is the systematic error of one compiled circuit at 37 CZ.
 
+## What the result is for, and what it is not
+
+- **The value of the kernel is known.** Exact rank computation gives the complex nullities 4 and 8 in less than a millisecond (reviewer's timing 0.6 ms for both), so the run measures the chip with a known answer. It shows no advantage over a classical computer and does not lead to one: the block is
+  a fixed 64 x 64 matrix, and the Grover part searches a list of 16.
+- **The method is randomized compiling:** Wallman and Emerson, Phys. Rev. A 94, 052325 (2016), and on a superconducting chip Hashim et al., Phys. Rev. X 11, 041039 (2021). New here is the use: an algebraic integer as the known answer, two operands as each other's control, and a
+  rule that says for one compiled circuit whether averaging helps, hides or harms.
+- **The claim it serves** is `iqm-garnet-a5-complex-kernel-nullities` in `docs/state/research_state.json`, whose boundary says that the reading identifies no mechanism of the displacement above 4. The run narrows that boundary and leaves the claim itself unchanged.
+- **Value on the first star.** Over all simulated coherent devices 0.67 of the s124 verdicts are quiet or unresolved. The first star has shown the displacement in both earlier runs. Given a displaced compiled circuit, the simulated verdict is
+  frame-dependent in 0.64 (s124) and 0.91 (s808), unresolved in 0.21 and 0.09, shared in 0.14 and 0.00. So the first star runs first, and alone.
+- **Earlier twirling on Kingston** (claims `ibm-kingston-pathion-complex-kernel-map-arm-readings` and `-twirl-target-case`): decoupling moved a reading from 9.75 to 12.04 against 12, and twirling on top of it gave 12.05. These arms were exploratory and differ in compilation.
+  The Kingston part of this plan therefore needs a decoupled arm before its frames say anything new.
+- **Idle phases are no candidate on Garnet.** Three qubits of an s124 circuit idle for 1.5 to 1.9 us of 2.6. A static offset of 5 to 40 kHz in those gaps leaves the simulated reading of s124 between -0.24 and +0.04 (five draws a size, exploratory), against +0.41 to +0.83 measured.
+
 ## Limits
 
 - The simulation holds five causes. A chip can combine them or show another; the rule needs none of them, and its rates do.
