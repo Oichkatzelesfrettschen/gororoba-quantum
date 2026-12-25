@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Linked tracks of one row of CCD 4 cores against the census: without and with the duplicate rule, then the seam rule.
+
+  compare.py ROW RADIUS SPEED --searches DIR --cache DIR [--cache DIR ...] [--out FILE]
+
+TESS_EV and TESS_DATA as in census.py; no network. --searches holds search-ccd4-cI-ROW.json for I in 2 to 5, and every
+--cache the Horizons answers census.py writes. RADIUS (px) and SPEED (px/d) are the duplicate rule's limits. "seam"
+applies the seam rule to the tracks the duplicate rule keeps.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.interpolate import CubicSpline
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from census import CORE, CORES, Census  # noqa: E402
+from rules import MATCH_PX, match_body, merge, on_seam, seam_rows  # noqa: E402
+
+VMAX, COPY_PX, COPY_SPEED = 19.5, 7.0, 2.05
+SHIFTS = ((0, 0), (40, 0), (0, 40), (-40, -40))
+
+
+class Row:
+    """The census of one row of cores at the window centers of its search records."""
+
+    def __init__(self, census: Census, row: int, searches: Path) -> None:
+        self.row = row
+        bodies = census.candidates(row)
+        self.n = len(bodies)
+        self.names: list[str] = []
+        self.bad: dict[str, list[str]] = {}
+        splines = []
+        for body in bodies:
+            answer = census.track(body)
+            if isinstance(answer, str):
+                self.bad.setdefault(answer, []).append(body["name"])
+                continue
+            radec, magnitude = answer
+            splines.append(
+                (
+                    CubicSpline(census.day, np.degrees(np.unwrap(np.radians(radec[:, 0])))),
+                    CubicSpline(census.day, radec[:, 1]),
+                    CubicSpline(census.day, np.nan_to_num(magnitude, nan=99.0)),
+                )
+            )
+            self.names.append(body["name"])
+        self.searches = {i: json.loads((searches / f"search-ccd4-c{i}-{row}.json").read_text()) for i in CORES}
+        center = np.array(self.searches[CORES[0]]["center"])
+
+        def place(t: np.ndarray) -> np.ndarray:
+            ra = np.stack([f[0](t) % 360 for f in splines])
+            dec = np.stack([f[1](t) for f in splines])
+            pixels = census.pixels(np.stack([ra.ravel(), dec.ravel()], 1))
+            return pixels.reshape(len(splines), len(t), 2)
+
+        self.position = place(center)
+        self.velocity = (place(center + 1) - place(center - 1)) / 2
+        self.magnitude = np.stack([f[2](center) for f in splines])
+        self.magnitude[self.magnitude > 90] = np.nan
+
+    def score(self, rule: tuple[float, float] | None, seams: np.ndarray | None = None) -> dict[str, Any]:
+        position, velocity, magnitude, names = self.position, self.velocity, self.magnitude, self.names
+        cores: list[dict[str, Any]] = []
+        pairs: list[dict[str, Any]] = []
+        listed: list[dict[str, Any]] = []
+        for ci in CORES:
+            record = self.searches[ci]
+            if record["ccd"] != 4 or record["core"] != [ci, self.row]:
+                raise SystemExit(f"search record of core ({ci}, {self.row}) names another core")
+            tracks = record["tracks"]
+            if rule is not None:
+                tracks = [tracks[i] for i in merge(tracks, *rule)]
+            if seams is not None:
+                tracks = [t for t in tracks if not on_seam(t, seams)]
+            bins = np.array(record["bins"])
+            low = np.array([ci * CORE, self.row * CORE])
+            inside = ((position >= low) & (position < low + CORE)).all(2) & (bins >= 12)[None]
+            two = (inside[:, 1:] & inside[:, :-1]).any(1)
+            within = np.where(inside, magnitude, np.nan)
+            mean = np.full(len(names), np.nan)
+            seen = np.isfinite(within).any(1)
+            mean[seen] = np.nanmean(within[seen], 1)
+            for i in np.nonzero(two & (mean <= VMAX))[0]:
+                linked = max(
+                    (
+                        sum(
+                            np.hypot(p["x"] - position[i, p["window"], 0], p["y"] - position[i, p["window"], 1])
+                            <= MATCH_PX
+                            for p in track
+                        )
+                        for track in tracks
+                    ),
+                    default=0,
+                )
+                pairs.append({"core": ci, "name": names[i], "V": float(mean[i]), "recovered": bool(linked >= 2)})
+            counts = []
+            mine: list[dict[str, Any]] = []
+            for k, (sx, sy) in enumerate(SHIFTS):
+                primary = copies = 0
+                for track in tracks:
+                    windows = [p["window"] for p in track]
+                    xy = np.array([[p["x"] + sx, p["y"] + sy] for p in track])
+                    peak_velocity = np.array([[p["vx"], p["vy"]] for p in track])
+                    distance = np.hypot(*(position[:, windows] - xy).transpose(2, 0, 1))
+                    body, matched = match_body(distance)
+                    bright = np.median(np.nan_to_num(magnitude[:, windows], nan=99.0), 1) <= VMAX
+                    near = np.where(bright, np.median(distance, 1), np.inf)
+                    j = int(np.argmin(near))
+                    speed = float(np.median(np.hypot(*(velocity[j, windows] - peak_velocity).T)))
+                    copy = bool(near[j] <= COPY_PX and speed <= COPY_SPEED)
+                    primary += matched
+                    copies += copy
+                    if k == 0:
+                        mine.append(
+                            {
+                                "core": ci,
+                                "windows": windows,
+                                "x": track[0]["x"],
+                                "y": track[0]["y"],
+                                "score": max(p["score"] for p in track),
+                                "matched": names[body] if matched else None,
+                                "copy": (not matched) and copy,
+                            }
+                        )
+                counts.append((primary, copies))
+            eligible = [p for p in pairs if p["core"] == ci]
+            unmatched = [t for t in mine if t["matched"] is None]
+            cores.append(
+                {
+                    "core": ci,
+                    "threshold": record["threshold"],
+                    "peaks": sum(map(len, record["peaks"])),
+                    "eligible": len(eligible),
+                    "recovered": sum(p["recovered"] for p in eligible),
+                    "tracks": len(mine),
+                    "unmatched": len(unmatched),
+                    "copies": sum(t["copy"] for t in unmatched),
+                    "shifted": counts[1:],
+                }
+            )
+            listed += mine
+        total: dict[str, Any] = {
+            k: sum(r[k] for r in cores) for k in ("eligible", "recovered", "tracks", "unmatched", "copies")
+        }
+        total["distinct_eligible"] = len({p["name"] for p in pairs})
+        total["distinct_recovered"] = len({p["name"] for p in pairs if p["recovered"]})
+        total["distinct_matched"] = len({(t["core"], t["matched"]) for t in listed if t["matched"]})
+        total["shifted"] = [[sum(r["shifted"][k][m] for r in cores) for m in (0, 1)] for k in range(3)]
+        return {"cores": cores, "pooled": total, "pairs": pairs, "tracks": listed}
+
+
+def summary(scored: dict[str, Any]) -> str:
+    p = scored["pooled"]
+    t = p["tracks"]
+    return (
+        f"recovered {p['recovered']}/{p['eligible']} ({p['recovered'] / p['eligible']:.3f}), tracks {t}, "
+        f"unmatched {p['unmatched']} ({p['unmatched'] / t:.3f}), copies {p['copies']}, "
+        f"rest {p['unmatched'] - p['copies']}, matched body-core {p['distinct_matched']}, "
+        f"distinct {p['distinct_recovered']}/{p['distinct_eligible']}, "
+        f"chance primary {[s[0] for s in p['shifted']]} copy {[s[1] for s in p['shifted']]}"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("row", type=int)
+    parser.add_argument("radius", type=float)
+    parser.add_argument("speed", type=float)
+    parser.add_argument("--searches", type=Path, required=True)
+    parser.add_argument("--cache", type=Path, action="append", required=True)
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    work = Path(os.environ["TESS_DATA"])
+    first_row = json.loads((work / "binned/bins.json").read_text())["rows"][0]
+    seams = seam_rows(json.loads((work / "stage2/tiles.json").read_text()), first_row)
+    row = Row(Census(args.cache), args.row, args.searches)
+    rule = (args.radius, args.speed)
+    out = {
+        "row": args.row,
+        "R": args.radius,
+        "DV": args.speed,
+        "candidates": row.n,
+        "unusable": row.bad,
+        "without": row.score(None),
+        "with": row.score(rule),
+        "seam": row.score(rule, seams),
+    }
+    print("candidates", row.n, "unusable", {k: len(v) for k, v in row.bad.items()})
+    for name in ("without", "with", "seam"):
+        print(name, summary(out[name]))
+        for core in out[name]["cores"]:
+            print("   ", core)
+    if args.out:
+        args.out.write_text(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main()
