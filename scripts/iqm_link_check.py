@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import itertools
 import json
 import math
 import sys
@@ -599,7 +600,10 @@ PLANTED: dict[str, dict[str, Any]] = {
     "coherent coupler phases of 0.1": {"phase": 0.1},
     "couplers at 5 times in the second job": {"second": 5.0},
     "loss of 0.02 when the coupler changes": {"switching": 0.02},
+    "the device as measured": {"measured": True},
+    "the device as measured, fixed loss of 0.17": {"measured": True, "fixed": 0.17},
 }
+MEASURED = contrast.RUNS / "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/analysis.json"
 KEPT = 0.78
 
 
@@ -632,6 +636,15 @@ def trial(item: tuple[str, int], parts: tuple[str, ...] = PARTS) -> dict[str, An
     if "readout" in cause:
         planted.readout = [cause["readout"]] * 4
     planted.switching = cause.get("switching", 0.0)
+    if "measured" in cause:
+        seen = json.loads(MEASURED.read_text(encoding="utf-8"))
+        for leaf in model.LEAVES:
+            qubit = planted.patch[leaf]
+            planted.cz[leaf] = seen["cz_loss"][qubit][0]
+            one, two, three = (min(1.0, v) for v in seen["dephasing"][qubit])
+            planted.dephasing = planted.dephasing | {leaf: (one, two, three)}
+            planted.t1[leaf], planted.t2[leaf] = (1e-6 * v for v in seen["microseconds"][qubit][:2])
+        planted.readout = [(row[0], row[1]) for row in (seen["readout"][q] for q in planted.patch)]
     planted.t1, planted.t2 = ([v * cause.get("relax", 1.0) for v in row] for row in (planted.t1, planted.t2))
     x = np.zeros(model.PARAMETERS + 4)
     x[4:13] = cause.get("phase", 0.0) * draws.normal(size=9)
@@ -781,10 +794,73 @@ def losses_of(item: tuple[list[Table], list[list[Circuit]], Path]) -> dict[str, 
     return {"outcome": row["outcome"], "cz_loss": row.get("cz_loss")} | row.get("log_loss", {})
 
 
+SETS = [s for size in (1, 2, 3, 4) for s in itertools.combinations(range(4), size)]
+
+
+def products(law: model.Array, readout: Readout, bits: list[int]) -> model.Array:
+    """Expected product of the signed Z of each set of qubits in SETS, without the readout errors."""
+    index, share = np.arange(len(law)), law / law.sum()
+    z = [
+        (1 - 2.0 * (index >> n & 1) - (zero - one)) / (1 - one - zero) * (1 - 2 * bits[n])
+        for n, (one, zero) in enumerate(readout)
+    ]
+    return np.array([float(share @ math.prod(z[n] for n in s)) for s in SETS])
+
+
+def fixed_loss(tables: list[Table], jobs: list[list[Circuit]], device: model.Device) -> dict[str, Any]:
+    """Log deficit of the correlators of the link and star circuits against the model with every measured error, mean
+    over the eight cells of an input with its error. The fit reads slopes alone, so a loss that does not grow with the
+    train stays here. overlap is the sum of the deficits of the single qubits of a set less that of their product: 0 for
+    losses that strike each qubit by itself, positive for losses that strike them in the same shots."""
+    shares = {f"{k}@{n}": v / v.sum() for n, t in enumerate(tables) for k, v in t.items()}
+    probes = [
+        {**c, "name": f"{c['name']}@{n}"}
+        for n, rows in enumerate(jobs)
+        for c in rows
+        if c["name"].startswith(("link", "star"))
+    ]
+    bits = {c["name"]: ideal_bits(c, device.patch) for c in probes}
+    readout = readout_of(shares, len(device.patch))
+    full = fitted(device, probes, bits, slopes_of(shares, bits, readout))
+    full.readout = readout
+    every = laws_of((full, probes, np.zeros(model.PARAMETERS)))
+    out: dict[str, Any] = {}
+    for kind in INPUTS:
+        rows = []
+        for cell_name in sorted({n[: n.rindex("-")] for n in bits if f"-{kind}-" in n}):
+            names = [n for n in bits if n.startswith(cell_name + "-")]
+            seen, known = (np.mean([products(t[n], readout, bits[n]) for n in names], 0) for t in (shares, every))
+            rows.append(np.log(known / seen))
+        mean, error = np.mean(rows, 0), np.std(rows, 0, ddof=1) / math.sqrt(len(rows))
+        single = {s[0]: v for s, v in zip(SETS, mean, strict=True) if len(s) == 1}
+        out[kind] = {
+            " ".join(device.patch[n] for n in s): {"deficit": round(float(v), 3), "error": round(float(e), 3)}
+            | ({"overlap": round(float(sum(single[n] for n in s) - v), 3)} if len(s) > 1 else {})
+            for s, v, e in zip(SETS, mean, error, strict=True)
+        }
+    return out
+
+
+def neighbors(run_dirs: list[Path], circuits: list[list[Circuit]], patch: tuple[str, ...]) -> dict[str, list[float]]:
+    """Correlation per qubit of a wrong bit with one in the next kept shot, mean over the equator circuits, and its
+    error for independent shots."""
+    found, kept = [], 0
+    for directory, rows in zip(run_dirs, circuits, strict=True):
+        run = iqm_records.read_run(directory)
+        ideal = {c["name"]: ideal_bits(c, patch) for c in rows if "-eq-" in c["name"]}
+        for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
+            if Path(row["file"]).stem in ideal:
+                wrong = np.asarray(measured["m"]) != np.array(ideal[Path(row["file"]).stem])
+                centered = wrong - wrong.mean(0)
+                found.append((centered[1:] * centered[:-1]).mean(0) / centered.var(0))
+                kept += len(wrong)
+    return {"correlation": [round(float(v), 4) for v in np.mean(found, 0)], "error": [round(1 / math.sqrt(kept), 4)]}
+
+
 def spread(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
     """Exploratory, chosen after the result: the verdict with the coupler, star and readout circuits of one job alone,
-    the scatter of the log losses over counts redrawn from the measured frequencies, and the contrast that the same
-    frames had in job first-a of the earlier case."""
+    the scatter of the log losses over counts redrawn from the measured frequencies, the contrast that the same frames
+    had in job first-a of the earlier case, and the loss of the link circuits that does not grow with the train."""
     found = read_runs(run_dirs, case_dir)
     tables, jobs = [found[n][0] for n in JOBS], [found[n][1] for n in JOBS]
     items = []
@@ -815,6 +891,8 @@ def spread(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
             },
         },
         "earlier_contrast_of_these_frames": _rounded(kernel_contrast(same, "f")),
+        "loss_that_does_not_grow": fixed_loss(tables, jobs, device_of(case_dir)),
+        "wrong_bits_of_neighboring_shots": neighbors(run_dirs, jobs, device_of(case_dir).patch),
     }
 
 

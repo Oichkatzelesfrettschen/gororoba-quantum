@@ -86,7 +86,10 @@ The bound 0.15 is about twice the largest log loss of the November runs (0.08).
 | coherent coupler phases of 0.1 | recovered 11, measured errors explain 4, unread 1 | 15 | 0.14, 0.07 | -0.02, 0.02 | -0.02, 0.02 |
 | couplers at 5 times in the second job | unstable 16 | 0 | 0.28, 0.12 | 0.00, 0.02 | 0.00, 0.02 |
 | loss of 0.02 when the coupler changes | couplers in turn lose more 16 | 0 | 0.34, 0.09 | 0.34, 0.09 | 0.34, 0.09 |
+| the device as measured | measured errors explain 16 | 0 | 0.98, 0.30 | 0.00, 0.02 | -0.02, 0.00 |
+| the device as measured, fixed loss of 0.17 | not explained 9, start state explains 7 | 0 | 1.16, 0.47 | 0.19, 0.19 | 0.17, 0.18 |
 
+The last two rows were added after the run. They plant the errors that the run measured, and the analysis returns the planted remainder. At a fixed loss of 0.17, near the bound, the outcome falls on either side of it.
 Leakage and coherent phases, a ZZ phase between the leaves among them, differ between frames by themselves, so "repeats" is right for them. Over the other 15 devices the frame test fires in 2 of 240 trials. In runs without a frame effect it fires in 4 of 400 when one frame scatters six times more than the others, in 4 of 400 when the scatter doubles from frame to frame, and in 1 of 400 at a tenth of T1 and T2. A repeating spread of 0.010 is found in about 0.8 of runs, and one of 0.014 in 0.99.
 The scatter of B over the trials is at most 0.05 (s124) and 0.01 (s808) without coherent errors, which bounds the statistical error of the prediction on "growing".
 
@@ -115,13 +118,28 @@ Records: [analysis.json](../../runs/2026-12-25T183907Z-garnet-a5-kernel-link-che
 - **Registered outcome: not explained.** B is 0.28 on s808, above the bound of 0.15 in each job alone and in all 16 redrawn runs.
 - **The couplers lose two to six times the published figure** on the calibration set that publishes it. The figure is the loss common to all operators in the fit of the link circuits; the raw slopes of single operators run from 0.011 to 0.056 per gate, each above the model's. Two of nine dephasing factors come out at 1.003 and 1.005, above the possible 1, so the fit holds to about 0.005 per gate. With them and the waiting qubits the model accounts for 0.95 of the 1.12 on s124 and 0.27 of the 0.56 on s808.
 - **Prediction on "growing": met by the registered rule, with s124 at the bound.** On s124 the value 0.167 lies above 0.15 by less than its deviation of 0.04, and the two jobs alone give 0.13 and 0.20.
-- **The fixed loss of 0.27 that motivated the case is not confirmed.** The remainder is 0.15 on s124 and 0.28 on s808, not one number, and it is larger on the shorter circuits.
+- **One fixed loss stays possible.** The remainder is 0.15 on s124 and 0.28 on s808. The fit holds to about 0.005 per gate, which is 0.15 over the 29 gates of s124 and 0.05 over the 9 of s808, so the two numbers do not exclude one loss near 0.27.
 - **Prediction on the frames: failed.** The difference between frames repeats at level 0.011, not below 0.005 (s808 alone 0.0036, s124 alone 0.64; the rule reads both together, so a frame effect on s808 alone stays a hypothesis). This counts against the finding of the earlier run.
 - The star circuits lose 0.0024 +- 0.0023 per gate more than the model, so no error of two active couplers is seen.
 - The compiled circuits read +0.47 +- 0.46 (s124) and -0.17 +- 0.18 (s808) off the exact values.
 - Exploratory: within one calibration set the contrast of the same frames fell by a log of 0.60 (s124) and 0.23 (s808) in 14 hours. The ratio 2.6 is near the ratio 29 / 9 of the CZ gates, as for an error that grows with the circuit.
 
-The run does not say what the remainder on s808 is. Candidates outside the model are coherent errors and leakage (see "Residual risk"). It covers one star at one time.
+### A loss that does not grow with the train (exploratory)
+
+The slopes of the link circuits cancel any loss that is the same for 2 and 16 gates, and the comparison of the levels with the model shows one (`loss_that_does_not_grow` in [spread.json](spread.json)). Log deficits, mean over the eight cells of an input:
+
+| | QB8 (center) | QB13 | QB3 | QB9 | sum of the three leaves | product of the three leaves |
+|---|---:|---:|---:|---:|---:|---:|
+| Inputs on the equator | 0.25 | 0.12 | 0.20 | 0.17 | 0.50 | 0.07 |
+| Inputs in the Z basis | 0.21 | -0.09 | 0.05 | -0.06 | -0.09 | -0.24 |
+
+- The center loses about 0.2 in both bases. The leaves lose 0.12 to 0.20 on the equator alone.
+- On the equator the losses strike the qubits in the same shots: every product with the center loses 0.23 to 0.26, no more than the center alone. In the Z basis the losses of the center and the leaves add up.
+- Wrong bits of neighboring shots do not correlate (0.004 or less, error 0.003), so the cause changes from shot to shot.
+- The readout circuits do not show it: they read a 1 on the center wrong in 0.034 of the shots.
+
+Hypothesis: in about a fifth of the shots an event on the center QB8 spoils the phases of all four qubits. It has the size of the remainder on the kernel circuits. This run does not show that it causes the remainder, since the kernel circuits have no such probe, and the model misses products of leaves in the Z basis by up to 0.24.
+A test that could refute it: the same probes with the center idle, and on a star with another center. Leakage and coherent errors stay candidates as well (see "Residual risk"). The run covers one star at one time.
 
 ## Why a simulation cannot answer it
 

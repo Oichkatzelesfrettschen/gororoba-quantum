@@ -52,3 +52,13 @@ Verdict: proceed. The reader replayed both records byte for byte and ran the tes
 | Three tests exceed the time budget of 10 s on a busy host | Fixed: they send two of the five frames |
 | "No change of the script after the registration" | Corrected: the `spread` command came later. The registered script at a78adf4ff wrote analysis.json, and the present one replays it |
 | Next measurement: more frames on s808 and a probe of leakage | Kept as a proposal; no job is planned |
+
+## Advisor, on the result at c4d32bdae
+
+| Finding | Disposition |
+|---|---|
+| The levels of the link circuits show a loss on equator inputs that does not depend on the depth and that no fit reads | Confirmed and added to spread.json and CASE.md: it strikes the qubits in the same shots |
+| "The fixed loss is not confirmed" contradicts the precision of the fit | Corrected: one loss near 0.27 stays possible |
+| No planted row has the errors of the fitted device | Added: the remainder comes back as 0.00 and 0.17 where 0 and 0.17 are planted |
+| Two rounds of the fit may not converge at these sizes | Checked: 1 to 6 rounds give the same remainder |
+| The merge of main was pushed without a rerun | Both replays and the state check run on the head that adds this section |
