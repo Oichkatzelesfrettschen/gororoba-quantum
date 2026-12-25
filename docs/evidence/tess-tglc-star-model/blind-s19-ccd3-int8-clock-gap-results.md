@@ -1,8 +1,10 @@
-# The 8-bit integer per-clock gap: a clock-dependent kernel, not a clock-sampling error
+# The 8-bit integer per-clock gap is the clock each row ran at
 
 Predictions: [PREDICTIONS-blind-s19-ccd3-int8-clock-gap.md](PREDICTIONS-blind-s19-ccd3-int8-clock-gap.md).
 - Committed before any run: 91fd56323.
-- Revised after the RTX 4070 Ti runs and before any RTX 4090 result: 0d789056d.
+- Revised after the RTX 4070 Ti runs and before any RTX 4090 result: 0d789056d. The revision quotes the finished 4070
+  Ti runs; their JSON records were committed 87 s later (e912233e5), and the RTX 4090 records came after both
+  (01889ee22). The JSON records carry no wall-clock time, so commit times set the order.
 
 Measured 2026-12-25 between 00:04 and 00:14 UTC, with `blind_s19_ccd3_gpu_alu_rates.py --int8-reps 120 --sample-ms
 10` and `blind_s19_ccd3_int8_kernel_probe.py` under Nsight Compute with clock control off.
@@ -61,7 +63,8 @@ Locked over unlocked per-clock rate, every row:
 
 - **H1, the sampled clock misses the clock the work ran at: refuted, though both of its stated predictions held.**
   - The 4090 probe's clock, 1,947 MHz, exceeds the predicted 1,854.
-  - The locked ratio, 1.007, lies in the [0.95, 1.05] band.
+  - The locked ratio, 1.007, lies in the [0.95, 1.05] band. Both cards' locked median sampled clocks read 1,500 MHz,
+    inside the registered 30 MHz condition.
   - The pre-registered H1 test did not separate the cases. The probe times one 16 ms product alone under the
     profiler, so it reads a burst clock and not the sustained clock of the 2.4 s timed runs.
   - The check that refutes H1 was not pre-registered. On the 4090 the profiler counts 31.04 million SM cycles a
@@ -70,12 +73,14 @@ Locked over unlocked per-clock rate, every row:
     from the locked run's, against 1,545 MHz sampled. On the
     4070 Ti the profiler's clock, 2,616 MHz, lies within 1 percent of the sampled 2,640 MHz.
 - **H2, different kernels on the two hosts: rejected.** Nsight Compute names the same kernel on both cards.
-- **H3, the two parts differ in work per cycle at a common clock: rejected.** The locked ratio of 1.007 lies inside
-  the band.
+- **H3, the two parts differ in work per cycle at a common clock: rejected.** H3's registered prediction, a locked
+  ratio outside the band, failed at 1.007. The prediction record gives H3 no separate rejection clause.
 - **Control: holds.** The 8-bit floating-point locked ratio of 1.015 lies inside the band, so the lock runs stand.
-- **H4, the revision written after the 4070 Ti runs: its 4090 predictions held, but they were not a test.**
-  - The 4090's unlocked 8-bit run already sat at 1,545 MHz, so locking it at 1,500 moved its clock by 3 percent.
-  - No surviving hypothesis predicted a different 4090 result.
+- **H4, the revision written after the 4070 Ti runs: its 4090 predictions held, and its rejection clause did not
+  fire.**
+  - Judgment made after the runs, not a registered criterion: the 4090 result was a weak test of H4. Its unlocked
+    8-bit run already sat at 1,545 MHz, so locking it at 1,500 moved its clock by 3 percent.
+  - The 4090 run did test H3, which was still open at revision time and predicted a ratio outside the band.
   - H4's clock dependence rests only on the two 4070 Ti runs that suggested it, so it has no fresh test yet. The
     locked-clock sweep below is that test.
 
@@ -90,13 +95,13 @@ Two profiled launches each run; the two launches agree within the ranges given.
 |---|---|---|
 | SM clock (cycle counter) | 2,557 to 2,632 MHz | 1,500 MHz |
 | L2 clock | 2,242 to 2,308 MHz | 1,455 to 1,458 MHz |
-| L2 clock over SM clock | 0.877 | 0.970 |
+| L2 clock over SM clock | 0.877 | 0.970 to 0.972 |
 | DRAM clock | 10.24 GHz | 10.24 GHz |
 | SM throughput | 76.8 to 76.9 percent | 94.0 percent |
 | DRAM throughput | 69.0 to 70.0 percent | 69.4 to 69.5 percent |
 | SM cycles per product | 49.1 to 49.4 million | 39.4 million |
 
-One reading: unlocked, the L2 clock runs at 0.877 of the SM clock, against 0.970 when locked at 1,500 MHz, and the
+One reading: unlocked, the L2 clock runs at 0.877 of the SM clock, against 0.970 to 0.972 when locked at 1,500 MHz, and the
 DRAM clock is fixed. So at the high unlocked clock each memory access costs more SM cycles, and the small-tile kernel
 with 64 threads a block cannot hide them.
 - Limit: the L2-to-SM clock ratio changes 0.970 / 0.877 = 1.106-fold, while cycles per product grow 49.09 / 39.41
@@ -109,8 +114,9 @@ with 64 threads a block cannot hide them.
   An earlier draft of this record read a plateau near 2.24 GHz, and these launches do not show one. The sweep
   prediction committed before this correction keeps that plateau as its stated test.
 - Against: DRAM throughput reads about 69 percent at both clocks, although the duration differs 1.39-fold. The
-  profile therefore does not show which memory level stalls the kernel. Equal percentages over durations 1.394-fold
-  apart would mean 1.40 times the DRAM traffic a product when locked, which neither reading predicts. The Nsight
+  profile therefore does not show which memory level stalls the kernel. Equal percentages over durations 1.39- to
+  1.43-fold apart would mean 1.39 to 1.43 times the DRAM traffic a product when locked, which neither reading
+  predicts. The Nsight
   Compute Profiling Guide states that a throughput metric returns the largest percentage of its constituent counters,
   so the percentage need not measure bytes.
 - Next check, queued behind the build host GPU lock: a locked-clock sweep on the RTX 4070 Ti from 1,500 to 2,800
