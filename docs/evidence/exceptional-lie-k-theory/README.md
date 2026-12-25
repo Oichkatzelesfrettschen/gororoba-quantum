@@ -89,7 +89,7 @@ and Theorem 3.13; E_8, with heights 16, 8, 4, 4, 2, 2, 2, 2, with S. Araki and Y
 (1961), p. 619, Theorem 1. E. Thomas, Michigan Math. J. 11 (1964), p. 151, lists all five and prints `x_4` for the
 `x_5` of F_4.
 
-Four values of `Q_1` stay inputs: the zero of `Sq^2 Sq^1 x_15` in E_8; the zero on `x_15` in F_4, whose degree 18 holds
+These values of `Q_1` stay inputs: the zero of `Sq^2 Sq^1 x_15` in E_8; the zero on `x_15` in F_4, whose degree 18 holds
 `x_3 x_15`; `Q_1 x_27 = x_15^2`, which is 0 in E_7; and the zeros on `x_23` and `x_29`. The script checks the degrees, that
 `Q_1` squares to zero, and the two printed dimensions. Evidence class: exact finite computation under cited inputs; the
 winding statement is a short proof from Theorem A.
