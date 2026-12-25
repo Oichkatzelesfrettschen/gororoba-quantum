@@ -1,7 +1,7 @@
 """Exact checks of statements derived from the surreal spine: python3 -I surreal_derive.py
 D1 birthday as code length; D2 the archive's entropy and recursion formulas; D3 rank of a tensor with surreal entries;
 D4 valuations of the coordinates of a sedenion zero divisor over an ordered valued field; D5 the four halves of a
-vanishing sedenion product, and the halves of zero divisors at level 5.
+vanishing sedenion product, and the halves of zero divisors at level 5; D6 the exact criterion at level 5.
 Exact arithmetic only (int, Fraction, the CNF class of surreal_core)."""
 
 import itertools
@@ -490,6 +490,29 @@ def level_five_bounded(x):
     return a[0] == b[0] == 0 and max(sum(norm_terms(a)), sum(norm_terms(b))) <= 4 * dot(a, a) * dot(b, b)
 
 
+def level_five_sharp(x):
+    """Three laws of a zero divisor (a, b) = ((p, q), (r, s)), with pure parts written q', s' and b' = (r, s'):
+    q_0^2 <= |b'|^2 + 2 |r ^ s'| and the same with a and b exchanged; (N(a) - N(b))^2 <= 4 |p ^ q' - r ^ s'|^2;
+    <a, b>^2 <= |p ^ s' + r ^ q'|^2."""
+    a, b = x[:16], x[16:]
+    p, q, r, s = a[1:8], a[9:], b[1:8], b[9:]
+
+    def wedge(u, v, w, z):  # <u ^ v, w ^ z>
+        return dot(u, w) * dot(v, z) - dot(u, z) * dot(v, w)
+
+    def real_part(m, u, v):
+        excess = m * m - dot(u, u) - dot(v, v)
+        return excess <= 0 or excess * excess <= 4 * wedge(u, v, u, v)
+
+    difference = wedge(p, q, p, q) - 2 * wedge(p, q, r, s) + wedge(r, s, r, s)
+    mixed = wedge(p, s, p, s) + 2 * wedge(p, s, r, q) + wedge(r, q, r, q)
+    return (
+        real_part(a[8], r, s) and real_part(b[8], p, q),
+        (dot(a, a) - dot(b, b)) ** 2 <= 4 * difference,
+        dot(a, b) ** 2 <= mixed,
+    )
+
+
 def level_five_zero_divisor(item):
     """An x with x y = 0 for y = e_i + s e_j, drawn from the kernel of y, or None when y is regular."""
     i, j, s, coeffs = item
@@ -571,6 +594,131 @@ def d5():
     )
 
 
+# ---- D6: the zero divisors of level 5, exactly -------------------------------------------------------------------
+def complex_mul(x, y):
+    return (x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+
+
+def complex_dot(x, y):
+    """The bilinear sum of x_i y_i over pairs (real part, imaginary part), without conjugation."""
+    terms = [complex_mul(p, q) for p, q in zip(x, y, strict=True)]
+    return (sum(t[0] for t in terms), sum(t[1] for t in terms))
+
+
+def level_five_forms(x):
+    """Q and G at z = a + i b for x = (a, b), G once as Q^2 - 4 (U V - W^2) and once as f^2 g^2 + 2 m^2 f.g + m^4."""
+    z = [(x[k], x[16 + k]) for k in range(16)]
+    u, m, v = z[1:8], z[8], z[9:16]
+    uu, vv, uv, mm = complex_dot(u, u), complex_dot(v, v), complex_dot(u, v), complex_mul(m, m)
+    q = (uu[0] + vv[0] + mm[0], uu[1] + vv[1] + mm[1])
+    qq, prod, square = complex_mul(q, q), complex_mul(uu, vv), complex_mul(uv, uv)
+    g = tuple(qq[k] - 4 * (prod[k] - square[k]) for k in (0, 1))
+    plus = [(p[0] - r[1], p[1] + r[0]) for p, r in zip(u, v, strict=True)]  # f = u + i v
+    minus = [(p[0] + r[1], p[1] - r[0]) for p, r in zip(u, v, strict=True)]  # g = u - i v
+    ff_gg = complex_mul(complex_dot(plus, plus), complex_dot(minus, minus))
+    cross, m4 = complex_mul(mm, complex_dot(plus, minus)), complex_mul(mm, mm)
+    require(g == tuple(ff_gg[k] + 2 * cross[k] + m4[k] for k in (0, 1)), "the two forms of G agree")
+    return q, g
+
+
+def level_five_parts(x):
+    """(real parts vanish, Q = 0, G = 0) for a nonzero x of A_5."""
+    q, g = level_five_forms(x)
+    return x[0] == x[16] == 0, q == (0, 0), g == (0, 0)
+
+
+def check_level_five(x):
+    """x is singular exactly when its two real parts vanish and Q or G does; returns the parts."""
+    pure, q, g = level_five_parts(x)
+    require((left_rank(x) < 32) == (pure and (q or g)), f"the criterion of level 5 at {x!r}")
+    return pure, q, g
+
+
+def sparse(entries):
+    x = [F(0)] * 32
+    for k, value in entries.items():
+        x[k] = F(value)
+    return x
+
+
+def level_five_case(x):
+    """(left rank, the three sharper laws) of x."""
+    return left_rank(x), level_five_sharp(x)
+
+
+def d6():
+    # (i) one element for each way to meet or miss the criterion: G alone, Q alone, neither, and a real part alone
+    t = F(1, 1000)
+    named = [
+        ({1: 1, 10: 1, 24: 2}, (True, False, True)),
+        ({1: 1, 9: 2, 10: 2, 24: 3}, (True, True, False)),
+        ({1: 1, 18: 1, 3: t, 19: t}, (True, False, False)),
+        ({1: 1, 10: 1, 2: t}, (True, False, False)),
+        ({0: 1, 1: 1, 10: 1}, (False, False, True)),
+    ]
+    # q_0 = s_0 = 0: the pair (p - s, q + r) decides. With p = e1, s = e1 - t e2, q = (t - 1) e3, r = e3 the leading
+    # terms cancel, p - s and q + r have size t, and x is singular with Q != 0; with s = 2 e1 - t e2, of the same
+    # coordinate valuations, p - s keeps the size of e1 and x is regular
+    for t in (F(1, 1000), F(-2, 7)):
+        cancel = {1: 1, 11: t - 1, 19: 1, 25: 1, 26: -t}
+        named += [(cancel, (True, False, True)), (cancel | {25: 2}, (True, False, False))]
+    # p = e1 + e2, q = 0, r = s = e1: <a, b> = 1, and the pair (p - s, q + r) = (e2, e1) needs p_1 = s_1
+    named.append(({1: 1, 2: 1, 17: 1, 25: 1}, (True, False, True)))
+    # p = p_1 e1, q = q_0, r = 0, s = s_0 + s_2 e2 has X = 0, so G = 0 would force |q_0 s_0| = |p_1 s_2|; with equal
+    # norms it keeps the three laws and is regular
+    balanced = {1: 1, 8: 1, 24: F(1, 29), 26: F(41, 29)}
+    named.append((balanced, (True, False, False)))
+    got = ordered_map(check_level_five, [sparse(entries) for entries, _ in named], min_items=2)
+    for (entries, want), parts in zip(named, got, strict=True):
+        require(parts == want, f"parts of {entries}")
+    # (ii) kernel elements x of y = e_i +- e_j, and the same x with one coordinate moved
+    items = [
+        (i, j, s, [F((5 * i + 3 * j + 7 * k) % 7 - 3) for k in range(32)])
+        for i in range(1, 32)
+        for j in range(i + 1, 32)
+        for s in (-1, 1)
+        if (i + 2 * j + s) % 11 == 0
+    ]
+    found = [x for x in ordered_map(level_five_zero_divisor, items) if x is not None]
+    moved = [[c + (k == 1 + n % 31) for k, c in enumerate(x)] for n, x in enumerate(found)]
+    parts = ordered_map(check_level_five, found + moved)
+    hits = parts[: len(found)]
+    require(sum(not q for _, q, _ in hits) >= 10 and sum(not g for _, _, g in hits) >= 5, "both components are met")
+    require(sum(not (p and (q or g)) for p, q, g in parts[len(found) :]) >= 10, "regular neighbors are met")
+    # (iii) the three sharper laws hold on the kernel elements and at the balanced element. Each case below also runs
+    # with the halves exchanged. With a = e1 + (s + t) e8 + e10 and b = s e2 + t e9 the first law is an equality and x
+    # is singular; at s = 2, t = 1 the coefficient 301/100 in place of 3 breaks the first two laws, with its square
+    # still under 2 |b'|^2. At a = 3 e1 + e10, b = e2 + e9 the norms meet N(a) - N(b) = 2 w(a) + 2 w(b)
+    every = (True, True, True)
+    cases = [
+        ({1: 1, 8: 3, 10: 1, 18: 2, 25: 1}, 28, every),
+        ({1: 1, 8: F(301, 100), 10: 1, 18: 2, 25: 1}, 32, (False, False, True)),
+        ({1: 1, 8: F(16, 3), 10: 1, 18: F(1, 3), 25: 5}, 28, every),
+        ({1: 1, 8: 2, 10: 1, 25: 2}, 28, every),
+        ({1: 3, 10: 1, 18: 1, 25: 1}, 28, every),
+        (balanced, 32, every),
+        # e1 breaks the second law alone, (e1, e1) the third alone and the next element the first alone; the others
+        # stand between a law and a weaker one, with a sum of areas or a product of norms in place of an area
+        ({1: 1}, 32, (True, False, True)),
+        ({1: 1, 17: 1}, 32, (True, True, False)),
+        ({1: 2, 8: 2, 10: 2, 24: 2, 26: -1}, 32, (False, True, True)),
+        ({1: 1, 8: 1, 10: 1, 17: 2, 24: F(1, 2), 26: -1}, 32, (True, True, False)),
+        ({2: 2, 3: 1, 8: 2, 9: -2, 24: -2, 26: -2}, 32, (True, True, False)),
+        ({1: 2, 10: 1, 17: 1, 26: 1}, 32, (True, False, True)),
+        ({1: 1, 9: 1}, 32, (True, False, True)),
+        ({8: F(3, 2), 17: 1, 25: 1}, 32, (False, False, True)),
+    ]
+    elements = [sparse(entries) for entries, _, _ in cases]
+    got = ordered_map(level_five_case, elements + [x[16:] + x[:16] for x in elements], min_items=2)
+    for (entries, want, laws), one, two in zip(cases, got[: len(cases)], got[len(cases) :], strict=True):
+        require(one == two == (want, laws), f"the rank and the laws at {entries}")
+    require(all(laws == every for laws in ordered_map(level_five_sharp, found)), "the sharper laws of level 5")
+    return (
+        f"D6: singular exactly when the real parts vanish and Q or G does, on {len(found)} kernel elements, as many "
+        f"neighbors and {len(named)} named elements; the two forms of G agree on each; the sharper laws hold there"
+    )
+
+
 if __name__ == "__main__":
-    for fn in (d1, d2, d3, d4, d5):
+    for fn in (d1, d2, d3, d4, d5, d6):
         print(fn())
