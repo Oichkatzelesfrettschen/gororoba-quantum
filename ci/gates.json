@@ -6444,7 +6444,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_rescaled_sampler.py --check docs/evidence/cd-gram-rescaled-sampler/result.json",
       "name": "core-cd-gram-rescaled-sampler",
-      "seconds": 1288.0,
+      "seconds": 386.0,
       "workers": "all",
       "replays": [
         "docs/evidence/cd-gram-rescaled-sampler/result.json"

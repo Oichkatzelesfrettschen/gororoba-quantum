@@ -7,6 +7,7 @@
     "112": {
      "L": 20,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 120916726,
      "log_norm_micro": 40420535,
      "moment_bracket_nano": [
@@ -23,12 +24,51 @@
      ],
      "pauli_rate_micro": 1491631,
      "rate_micro": 1450304,
+     "series": {
+      "centered": {
+       "J": 45,
+       "log2_samples_micro": 181703254,
+       "log_norm_micro": 61487541,
+       "moment_bracket_nano": [
+        1953124,
+        1953125
+       ]
+      },
+      "monomial": {
+       "J": 70,
+       "log2_samples_micro": 217837567,
+       "log_norm_micro": 74010740,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 45,
+       "log2_samples_micro": 189530793,
+       "log_norm_micro": 64200360,
+       "moment_bracket_nano": [
+        1953124,
+        1953125
+       ]
+      },
+      "pauli_monomial": {
+       "J": 70,
+       "log2_samples_micro": 227789124,
+       "log_norm_micro": 77459687,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 27870391
     },
     "16": {
      "L": 5,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 25589750,
      "log_norm_micro": 7030326,
      "moment_bracket_nano": [
@@ -45,12 +85,51 @@
      ],
      "pauli_rate_micro": 1833787,
      "rate_micro": 1765755,
+     "series": {
+      "centered": {
+       "J": 7,
+       "log2_samples_micro": 27204865,
+       "log_norm_micro": 7910275,
+       "moment_bracket_nano": [
+        2083062,
+        2083063
+       ]
+      },
+      "monomial": {
+       "J": 12,
+       "log2_samples_micro": 33230939,
+       "log_norm_micro": 9941167,
+       "moment_bracket_nano": [
+        2337337,
+        2337338
+       ]
+      },
+      "pauli_centered": {
+       "J": 7,
+       "log2_samples_micro": 28025578,
+       "log_norm_micro": 8295964,
+       "moment_bracket_nano": [
+        1701204,
+        1701205
+       ]
+      },
+      "pauli_monomial": {
+       "J": 12,
+       "log2_samples_micro": 34505166,
+       "log_norm_micro": 10434526,
+       "moment_bracket_nano": [
+        2107541,
+        2107542
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 3981484
     },
     "224": {
      "L": 34,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 220262544,
      "log_norm_micro": 74851173,
      "moment_bracket_nano": [
@@ -67,12 +146,51 @@
      ],
      "pauli_rate_micro": 1378804,
      "rate_micro": 1342844,
+     "series": {
+      "centered": {
+       "J": 89,
+       "log2_samples_micro": 362833506,
+       "log_norm_micro": 124262503,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "monomial": {
+       "J": 140,
+       "log2_samples_micro": 434236379,
+       "log_norm_micro": 149008853,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 89,
+       "log2_samples_micro": 378598297,
+       "log_norm_micro": 129726163,
+       "moment_bracket_nano": [
+        1953124,
+        1953125
+       ]
+      },
+      "pauli_monomial": {
+       "J": 140,
+       "log2_samples_micro": 454505180,
+       "log_norm_micro": 156033484,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 55740781
     },
     "8": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 18091696,
      "log_norm_micro": 3386744,
      "moment_bracket_nano": [
@@ -89,6 +207,44 @@
      ],
      "pauli_rate_micro": 1774997,
      "rate_micro": 1701247,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 19193467,
+       "log_norm_micro": 4070710,
+       "moment_bracket_nano": [
+        17459637,
+        17459638
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 20806857,
+       "log_norm_micro": 4566963,
+       "moment_bracket_nano": [
+        19800414,
+        19800415
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 19428683,
+       "log_norm_micro": 4289917,
+       "moment_bracket_nano": [
+        13256903,
+        13256904
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 21095161,
+       "log_norm_micro": 4805609,
+       "moment_bracket_nano": [
+        15002976,
+        15002977
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1990742
     }
@@ -98,6 +254,7 @@
    "h_over_m": "25481/20480",
    "m": 10,
    "n": 5,
+   "pauli_weight_total": 2112,
    "support": [
     4,
     27,
@@ -118,6 +275,7 @@
     "112": {
      "L": 19,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 111162936,
      "log_norm_micro": 37040105,
      "moment_bracket_nano": [
@@ -134,12 +292,51 @@
      ],
      "pauli_rate_micro": 1396015,
      "rate_micro": 1396015,
+     "series": {
+      "centered": {
+       "J": 41,
+       "log2_samples_micro": 160895071,
+       "log_norm_micro": 54275975,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "monomial": {
+       "J": 68,
+       "log2_samples_micro": 196813769,
+       "log_norm_micro": 66724447,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 41,
+       "log2_samples_micro": 160895071,
+       "log_norm_micro": 54275975,
+       "moment_bracket_nano": [
+        1953124,
+        1953125
+       ]
+      },
+      "pauli_monomial": {
+       "J": 68,
+       "log2_samples_micro": 196813769,
+       "log_norm_micro": 66724447,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 26532734
     },
     "16": {
      "L": 5,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 23929848,
      "log_norm_micro": 6394256,
      "moment_bracket_nano": [
@@ -156,12 +353,51 @@
      ],
      "pauli_rate_micro": 1686965,
      "rate_micro": 1686965,
+     "series": {
+      "centered": {
+       "J": 7,
+       "log2_samples_micro": 24902169,
+       "log_norm_micro": 7080175,
+       "moment_bracket_nano": [
+        2220947,
+        2220948
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 30178066,
+       "log_norm_micro": 8769955,
+       "moment_bracket_nano": [
+        2931003,
+        2931004
+       ]
+      },
+      "pauli_centered": {
+       "J": 7,
+       "log2_samples_micro": 24701553,
+       "log_norm_micro": 7080175,
+       "moment_bracket_nano": [
+        1932621,
+        1932622
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 30068277,
+       "log_norm_micro": 8769955,
+       "moment_bracket_nano": [
+        2716231,
+        2716232
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 3790391
     },
     "224": {
      "L": 33,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 203948709,
      "log_norm_micro": 69197228,
      "moment_bracket_nano": [
@@ -178,12 +414,51 @@
      ],
      "pauli_rate_micro": 1303997,
      "rate_micro": 1303997,
+     "series": {
+      "centered": {
+       "J": 83,
+       "log2_samples_micro": 323270619,
+       "log_norm_micro": 110551051,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "monomial": {
+       "J": 136,
+       "log2_samples_micro": 391790474,
+       "log_norm_micro": 134298223,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 83,
+       "log2_samples_micro": 323270619,
+       "log_norm_micro": 110551051,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_monomial": {
+       "J": 136,
+       "log2_samples_micro": 391790474,
+       "log_norm_micro": 134298223,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 53065469
     },
     "8": {
      "L": 3,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 17504283,
      "log_norm_micro": 3045483,
      "moment_bracket_nano": [
@@ -200,6 +475,44 @@
      ],
      "pauli_rate_micro": 1606950,
      "rate_micro": 1606950,
+     "series": {
+      "centered": {
+       "J": 4,
+       "log2_samples_micro": 18077287,
+       "log_norm_micro": 3406378,
+       "moment_bracket_nano": [
+        30413279,
+        30413280
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 19962603,
+       "log_norm_micro": 4069760,
+       "moment_bracket_nano": [
+        29812145,
+        29812146
+       ]
+      },
+      "pauli_centered": {
+       "J": 4,
+       "log2_samples_micro": 18003394,
+       "log_norm_micro": 3406378,
+       "moment_bracket_nano": [
+        28894774,
+        28894775
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 19896810,
+       "log_norm_micro": 4069760,
+       "moment_bracket_nano": [
+        28483121,
+        28483122
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1895195
     }
@@ -209,6 +522,7 @@
    "h_over_m": "12129/10240",
    "m": 10,
    "n": 5,
+   "pauli_weight_total": 1728,
    "support": [
     10,
     16,
@@ -229,6 +543,7 @@
     "112": {
      "L": 9,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 72417507,
      "log_norm_micro": 23609197,
      "moment_bracket_nano": [
@@ -245,12 +560,51 @@
      ],
      "pauli_rate_micro": 1393500,
      "rate_micro": 2030984,
+     "series": {
+      "centered": {
+       "J": 18,
+       "log2_samples_micro": 117199069,
+       "log_norm_micro": 39132081,
+       "moment_bracket_nano": [
+        1953178,
+        1953179
+       ]
+      },
+      "monomial": {
+       "J": 32,
+       "log2_samples_micro": 163613872,
+       "log_norm_micro": 55218239,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 18,
+       "log2_samples_micro": 73887357,
+       "log_norm_micro": 24121396,
+       "moment_bracket_nano": [
+        1953134,
+        1953135
+       ]
+      },
+      "pauli_monomial": {
+       "J": 32,
+       "log2_samples_micro": 96211273,
+       "log_norm_micro": 31858278,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 11624512
     },
     "16": {
      "L": 3,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 20690663,
      "log_norm_micro": 4933810,
      "moment_bracket_nano": [
@@ -267,12 +621,51 @@
      ],
      "pauli_rate_micro": 1688622,
      "rate_micro": 2971021,
+     "series": {
+      "centered": {
+       "J": 4,
+       "log2_samples_micro": 22726744,
+       "log_norm_micro": 5945135,
+       "moment_bracket_nano": [
+        4759405,
+        4759406
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 26928771,
+       "log_norm_micro": 7634270,
+       "moment_bracket_nano": [
+        2987617,
+        2987618
+       ]
+      },
+      "pauli_centered": {
+       "J": 4,
+       "log2_samples_micro": 17573674,
+       "log_norm_micro": 3188377,
+       "moment_bracket_nano": [
+        33175214,
+        33175215
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 19566885,
+       "log_norm_micro": 3911407,
+       "moment_bracket_nano": [
+        31103854,
+        31103855
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1660645
     },
     "224": {
      "L": 17,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 141821736,
      "log_norm_micro": 47665638,
      "moment_bracket_nano": [
@@ -289,12 +682,51 @@
      ],
      "pauli_rate_micro": 1431886,
      "rate_micro": 2050221,
+     "series": {
+      "centered": {
+       "J": 33,
+       "log2_samples_micro": 224761285,
+       "log_norm_micro": 76410318,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "monomial": {
+       "J": 64,
+       "log2_samples_micro": 328871738,
+       "log_norm_micro": 112492251,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 33,
+       "log2_samples_micro": 143246562,
+       "log_norm_micro": 48159467,
+       "moment_bracket_nano": [
+        1953124,
+        1953125
+       ]
+      },
+      "pauli_monomial": {
+       "J": 64,
+       "log2_samples_micro": 191608261,
+       "log_norm_micro": 64920355,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 23249023
     },
     "32": {
      "L": 5,
      "best": "pauli",
+     "chebyshev_lowest": false,
      "log2_samples_micro": 33000232,
      "log_norm_micro": 9922787,
      "moment_bracket_nano": [
@@ -311,12 +743,51 @@
      ],
      "pauli_rate_micro": 1773861,
      "rate_micro": 2987631,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 33209875,
+       "log_norm_micro": 10001804,
+       "moment_bracket_nano": [
+        2040382,
+        2040383
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 48382119,
+       "log_norm_micro": 15277675,
+       "moment_bracket_nano": [
+        1969924,
+        1969925
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 21366018,
+       "log_norm_micro": 5913664,
+       "moment_bracket_nano": [
+        1973642,
+        1973643
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 29218959,
+       "log_norm_micro": 8472861,
+       "moment_bracket_nano": [
+        2731172,
+        2731173
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 3321289
     },
     "8": {
      "L": 2,
      "best": "pauli",
+     "chebyshev_lowest": false,
      "log2_samples_micro": 17038821,
      "log_norm_micro": 2576578,
      "moment_bracket_nano": [
@@ -333,6 +804,44 @@
      ],
      "pauli_rate_micro": 1527643,
      "rate_micro": 3103106,
+     "series": {
+      "centered": {
+       "J": 2,
+       "log2_samples_micro": 17054164,
+       "log_norm_micro": 2585151,
+       "moment_bracket_nano": [
+        77335864,
+        77335865
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 19020358,
+       "log_norm_micro": 3737791,
+       "moment_bracket_nano": [
+        30136620,
+        30136621
+       ]
+      },
+      "pauli_centered": {
+       "J": 2,
+       "log2_samples_micro": 15036491,
+       "log_norm_micro": 1267683,
+       "moment_bracket_nano": [
+        266280451,
+        266280452
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 15813335,
+       "log_norm_micro": 1644033,
+       "moment_bracket_nano": [
+        214931269,
+        214931270
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 830322
     }
@@ -342,6 +851,7 @@
    "h_over_m": "2657/2560",
    "m": 20,
    "n": 5,
+   "pauli_weight_total": 3200,
    "support": [
     21,
     18,
@@ -372,6 +882,7 @@
     "112": {
      "L": 11,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 79073036,
      "log_norm_micro": 25917487,
      "moment_bracket_nano": [
@@ -388,12 +899,51 @@
      ],
      "pauli_rate_micro": 1512320,
      "rate_micro": 1883268,
+     "series": {
+      "centered": {
+       "J": 24,
+       "log2_samples_micro": 126474722,
+       "log_norm_micro": 42346790,
+       "moment_bracket_nano": [
+        1953127,
+        1953128
+       ]
+      },
+      "monomial": {
+       "J": 38,
+       "log2_samples_micro": 160314763,
+       "log_norm_micro": 54074855,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 24,
+       "log2_samples_micro": 93537302,
+       "log_norm_micro": 30931551,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_monomial": {
+       "J": 38,
+       "log2_samples_micro": 114679096,
+       "log_norm_micro": 38258738,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 13761973
     },
     "16": {
      "L": 3,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 20092660,
      "log_norm_micro": 4615183,
      "moment_bracket_nano": [
@@ -410,12 +960,51 @@
      ],
      "pauli_rate_micro": 1718845,
      "rate_micro": 2347504,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 22890606,
+       "log_norm_micro": 6056022,
+       "moment_bracket_nano": [
+        4271351,
+        4271352
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 25134254,
+       "log_norm_micro": 6875951,
+       "moment_bracket_nano": [
+        3924542,
+        3924543
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 19112964,
+       "log_norm_micro": 4124929,
+       "moment_bracket_nano": [
+        14815209,
+        14815210
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 20864719,
+       "log_norm_micro": 4696348,
+       "moment_bracket_nano": [
+        15911461,
+        15911462
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1965996
     },
     "224": {
      "L": 19,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 144708095,
      "log_norm_micro": 48665986,
      "moment_bracket_nano": [
@@ -432,12 +1021,51 @@
      ],
      "pauli_rate_micro": 1440211,
      "rate_micro": 1768133,
+     "series": {
+      "centered": {
+       "J": 45,
+       "log2_samples_micro": 246776431,
+       "log_norm_micro": 84040186,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "monomial": {
+       "J": 74,
+       "log2_samples_micro": 319111395,
+       "log_norm_micro": 109109574,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      },
+      "pauli_centered": {
+       "J": 45,
+       "log2_samples_micro": 183149115,
+       "log_norm_micro": 61988638,
+       "moment_bracket_nano": [
+        1953124,
+        1953125
+       ]
+      },
+      "pauli_monomial": {
+       "J": 74,
+       "log2_samples_micro": 227989091,
+       "log_norm_micro": 77528990,
+       "moment_bracket_nano": [
+        1953125,
+        1953126
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 27523945
     },
     "32": {
      "L": 5,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 31164936,
      "log_norm_micro": 9241396,
      "moment_bracket_nano": [
@@ -454,12 +1082,51 @@
      ],
      "pauli_rate_micro": 1781278,
      "rate_micro": 2350309,
+     "series": {
+      "centered": {
+       "J": 7,
+       "log2_samples_micro": 36507538,
+       "log_norm_micro": 11159201,
+       "moment_bracket_nano": [
+        1982008,
+        1982009
+       ]
+      },
+      "monomial": {
+       "J": 12,
+       "log2_samples_micro": 47296872,
+       "log_norm_micro": 14902705,
+       "moment_bracket_nano": [
+        1965405,
+        1965406
+       ]
+      },
+      "pauli_centered": {
+       "J": 7,
+       "log2_samples_micro": 27208462,
+       "log_norm_micro": 7943246,
+       "moment_bracket_nano": [
+        1955001,
+        1955002
+       ]
+      },
+      "pauli_monomial": {
+       "J": 12,
+       "log2_samples_micro": 34187629,
+       "log_norm_micro": 10323783,
+       "moment_bracket_nano": [
+        2110464,
+        2110465
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 3931992
     },
     "8": {
      "L": 2,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 16672248,
      "log_norm_micro": 2339943,
      "moment_bracket_nano": [
@@ -476,6 +1143,44 @@
      ],
      "pauli_rate_micro": 1625912,
      "rate_micro": 2380415,
+     "series": {
+      "centered": {
+       "J": 3,
+       "log2_samples_micro": 17153791,
+       "log_norm_micro": 2665690,
+       "moment_bracket_nano": [
+        70537026,
+        70537027
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 18311034,
+       "log_norm_micro": 3287297,
+       "moment_bracket_nano": [
+        45379633,
+        45379634
+       ]
+      },
+      "pauli_centered": {
+       "J": 3,
+       "log2_samples_micro": 15731902,
+       "log_norm_micro": 1735104,
+       "moment_bracket_nano": [
+        169309772,
+        169309773
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 16433373,
+       "log_norm_micro": 2058548,
+       "moment_bracket_nano": [
+        144180382,
+        144180383
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 982998
     }
@@ -485,6 +1190,7 @@
    "h_over_m": "50329/40960",
    "m": 20,
    "n": 5,
+   "pauli_weight_total": 3968,
    "support": [
     20,
     3,
@@ -515,6 +1221,7 @@
     "112": {
      "L": 18,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 117473171,
      "log_norm_micro": 39880823,
      "moment_bracket_nano": [
@@ -531,12 +1238,51 @@
      ],
      "pauli_rate_micro": 1688760,
      "rate_micro": 1512072,
+     "series": {
+      "centered": {
+       "J": 46,
+       "log2_samples_micro": 189794914,
+       "log_norm_micro": 64984392,
+       "moment_bracket_nano": [
+        488918,
+        488919
+       ]
+      },
+      "monomial": {
+       "J": 68,
+       "log2_samples_micro": 222849670,
+       "log_norm_micro": 76440811,
+       "moment_bracket_nano": [
+        488416,
+        488417
+       ]
+      },
+      "pauli_centered": {
+       "J": 46,
+       "log2_samples_micro": 225385940,
+       "log_norm_micro": 77319954,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 68,
+       "log2_samples_micro": 269287048,
+       "log_norm_micro": 92534918,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 26374946
     },
     "16": {
      "L": 5,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 25931169,
      "log_norm_micro": 7413273,
      "moment_bracket_nano": [
@@ -553,12 +1299,51 @@
      ],
      "pauli_rate_micro": 2293147,
      "rate_micro": 1967508,
+     "series": {
+      "centered": {
+       "J": 7,
+       "log2_samples_micro": 27670909,
+       "log_norm_micro": 8443692,
+       "moment_bracket_nano": [
+        990093,
+        990094
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 32240183,
+       "log_norm_micro": 10058666,
+       "moment_bracket_nano": [
+        929855,
+        929856
+       ]
+      },
+      "pauli_centered": {
+       "J": 7,
+       "log2_samples_micro": 31778044,
+       "log_norm_micro": 10177341,
+       "moment_bracket_nano": [
+        532376,
+        532377
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 37644778,
+       "log_norm_micro": 12222932,
+       "moment_bracket_nano": [
+        519401,
+        519402
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 3767849
     },
     "224": {
      "L": 31,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 212892821,
      "log_norm_micro": 72983733,
      "moment_bracket_nano": [
@@ -575,12 +1360,51 @@
      ],
      "pauli_rate_micro": 1536674,
      "rate_micro": 1383581,
+     "series": {
+      "centered": {
+       "J": 91,
+       "log2_samples_micro": 381053820,
+       "log_norm_micro": 131270329,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "monomial": {
+       "J": 134,
+       "log2_samples_micro": 446429738,
+       "log_norm_micro": 153927896,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_centered": {
+       "J": 91,
+       "log2_samples_micro": 452711524,
+       "log_norm_micro": 156104998,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 134,
+       "log2_samples_micro": 539736213,
+       "log_norm_micro": 186265457,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 52749891
     },
     "8": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 18515435,
      "log_norm_micro": 3586800,
      "moment_bracket_nano": [
@@ -597,6 +1421,44 @@
      ],
      "pauli_rate_micro": 2257989,
      "rate_micro": 1903898,
+     "series": {
+      "centered": {
+       "J": 4,
+       "log2_samples_micro": 19156862,
+       "log_norm_micro": 4039449,
+       "moment_bracket_nano": [
+        18120446,
+        18120447
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 20827571,
+       "log_norm_micro": 4746561,
+       "moment_bracket_nano": [
+        14025328,
+        14025329
+       ]
+      },
+      "pauli_centered": {
+       "J": 4,
+       "log2_samples_micro": 20368845,
+       "log_norm_micro": 4932116,
+       "moment_bracket_nano": [
+        7041281,
+        7041282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 22499555,
+       "log_norm_micro": 5913992,
+       "moment_bracket_nano": [
+        4327261,
+        4327262
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1883925
     }
@@ -606,6 +1468,7 @@
    "h_over_m": "8681/6144",
    "m": 12,
    "n": 6,
+   "pauli_weight_total": 8096,
    "support": [
     32,
     12,
@@ -628,6 +1491,7 @@
     "112": {
      "L": 19,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 112831441,
      "log_norm_micro": 38275506,
      "moment_bracket_nano": [
@@ -644,12 +1508,51 @@
      ],
      "pauli_rate_micro": 1589151,
      "rate_micro": 1379915,
+     "series": {
+      "centered": {
+       "J": 49,
+       "log2_samples_micro": 168879765,
+       "log_norm_micro": 57735918,
+       "moment_bracket_nano": [
+        488758,
+        488759
+       ]
+      },
+      "monomial": {
+       "J": 70,
+       "log2_samples_micro": 194644666,
+       "log_norm_micro": 66665578,
+       "moment_bracket_nano": [
+        488537,
+        488538
+       ]
+      },
+      "pauli_centered": {
+       "J": 49,
+       "log2_samples_micro": 213879833,
+       "log_norm_micro": 73332241,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 70,
+       "log2_samples_micro": 248620994,
+       "log_norm_micro": 85372610,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 27737576
     },
     "16": {
      "L": 5,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 24683872,
      "log_norm_micro": 6683854,
      "moment_bracket_nano": [
@@ -666,12 +1569,51 @@
      ],
      "pauli_rate_micro": 2044273,
      "rate_micro": 1686773,
+     "series": {
+      "centered": {
+       "J": 7,
+       "log2_samples_micro": 25034270,
+       "log_norm_micro": 7353804,
+       "moment_bracket_nano": [
+        1408098,
+        1408099
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 29238345,
+       "log_norm_micro": 8756310,
+       "moment_bracket_nano": [
+        1570307,
+        1570308
+       ]
+      },
+      "pauli_centered": {
+       "J": 7,
+       "log2_samples_micro": 29531388,
+       "log_norm_micro": 9373593,
+       "moment_bracket_nano": [
+        559801,
+        559802
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 34805542,
+       "log_norm_micro": 11206906,
+       "moment_bracket_nano": [
+        553754,
+        553755
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 3962511
     },
     "224": {
      "L": 35,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 214605105,
      "log_norm_micro": 73579563,
      "moment_bracket_nano": [
@@ -688,12 +1630,51 @@
      ],
      "pauli_rate_micro": 1518965,
      "rate_micro": 1326352,
+     "series": {
+      "centered": {
+       "J": 97,
+       "log2_samples_micro": 338273139,
+       "log_norm_micro": 116443675,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "monomial": {
+       "J": 140,
+       "log2_samples_micro": 389262055,
+       "log_norm_micro": 134115087,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_centered": {
+       "J": 97,
+       "log2_samples_micro": 429213938,
+       "log_norm_micro": 147961355,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 140,
+       "log2_samples_micro": 499021579,
+       "log_norm_micro": 172154840,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 55475152
     },
     "8": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 17940735,
      "log_norm_micro": 3199856,
      "moment_bracket_nano": [
@@ -710,6 +1691,44 @@
      ],
      "pauli_rate_micro": 2003844,
      "rate_micro": 1615065,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 18586173,
+       "log_norm_micro": 3672764,
+       "moment_bracket_nano": [
+        25402295,
+        25402296
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 19777817,
+       "log_norm_micro": 4062666,
+       "moment_bracket_nano": [
+        26602926,
+        26602927
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 20223207,
+       "log_norm_micro": 4835361,
+       "moment_bracket_nano": [
+        7724156,
+        7724157
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 21627973,
+       "log_norm_micro": 5361181,
+       "moment_bracket_nano": [
+        7145062,
+        7145063
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1981255
     }
@@ -719,6 +1738,7 @@
    "h_over_m": "18259/12288",
    "m": 12,
    "n": 6,
+   "pauli_weight_total": 7136,
    "support": [
     35,
     38,
@@ -741,6 +1761,7 @@
     "112": {
      "L": 8,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 66646053,
      "log_norm_micro": 22170051,
      "moment_bracket_nano": [
@@ -757,12 +1778,51 @@
      ],
      "pauli_rate_micro": 1832071,
      "rate_micro": 2135591,
+     "series": {
+      "centered": {
+       "J": 17,
+       "log2_samples_micro": 114679208,
+       "log_norm_micro": 38940149,
+       "moment_bracket_nano": [
+        499917,
+        499918
+       ]
+      },
+      "monomial": {
+       "J": 28,
+       "log2_samples_micro": 155353052,
+       "log_norm_micro": 53047121,
+       "moment_bracket_nano": [
+        489535,
+        489536
+       ]
+      },
+      "pauli_centered": {
+       "J": 17,
+       "log2_samples_micro": 94761651,
+       "log_norm_micro": 32049023,
+       "moment_bracket_nano": [
+        488282,
+        488283
+       ]
+      },
+      "pauli_monomial": {
+       "J": 28,
+       "log2_samples_micro": 125235649,
+       "log_norm_micro": 42610508,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 10381226
     },
     "16": {
      "L": 3,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 20956717,
      "log_norm_micro": 5064640,
      "moment_bracket_nano": [
@@ -779,12 +1839,51 @@
      ],
      "pauli_rate_micro": 2705342,
      "rate_micro": 3415057,
+     "series": {
+      "centered": {
+       "J": 4,
+       "log2_samples_micro": 23016204,
+       "log_norm_micro": 6204385,
+       "moment_bracket_nano": [
+        3463436,
+        3463437
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 26686907,
+       "log_norm_micro": 7871498,
+       "moment_bracket_nano": [
+        1572037,
+        1572038
+       ]
+      },
+      "pauli_centered": {
+       "J": 4,
+       "log2_samples_micro": 20047707,
+       "log_norm_micro": 4785477,
+       "moment_bracket_nano": [
+        7556991,
+        7556992
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 22347600,
+       "log_norm_micro": 5874292,
+       "moment_bracket_nano": [
+        4216503,
+        4216504
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1483032
     },
     "224": {
      "L": 15,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 131078042,
      "log_norm_micro": 44615143,
      "moment_bracket_nano": [
@@ -801,12 +1900,51 @@
      ],
      "pauli_rate_micro": 1858216,
      "rate_micro": 2148838,
+     "series": {
+      "centered": {
+       "J": 32,
+       "log2_samples_micro": 224264114,
+       "log_norm_micro": 76930873,
+       "moment_bracket_nano": [
+        488560,
+        488561
+       ]
+      },
+      "monomial": {
+       "J": 56,
+       "log2_samples_micro": 314382857,
+       "log_norm_micro": 108163932,
+       "moment_bracket_nano": [
+        488283,
+        488284
+       ]
+      },
+      "pauli_centered": {
+       "J": 32,
+       "log2_samples_micro": 186632304,
+       "log_norm_micro": 63888967,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 56,
+       "log2_samples_micro": 253657749,
+       "log_norm_micro": 87118216,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 20762451
     },
     "32": {
      "L": 3,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 25072063,
      "log_norm_micro": 7138652,
      "moment_bracket_nano": [
@@ -823,12 +1961,51 @@
      ],
      "pauli_rate_micro": 2004265,
      "rate_micro": 2406776,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 33086819,
+       "log_norm_micro": 10317365,
+       "moment_bracket_nano": [
+        996725,
+        996726
+       ]
+      },
+      "monomial": {
+       "J": 8,
+       "log2_samples_micro": 43255919,
+       "log_norm_micro": 14030167,
+       "moment_bracket_nano": [
+        683724,
+        683725
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 26619511,
+       "log_norm_micro": 8353319,
+       "moment_bracket_nano": [
+        572361,
+        572362
+       ]
+      },
+      "pauli_monomial": {
+       "J": 8,
+       "log2_samples_micro": 34546815,
+       "log_norm_micro": 11137039,
+       "moment_bracket_nano": [
+        532253,
+        532254
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 2966064
     },
     "8": {
      "L": 2,
      "best": "pauli",
+     "chebyshev_lowest": false,
      "log2_samples_micro": 17218960,
      "log_norm_micro": 2691858,
      "moment_bracket_nano": [
@@ -845,6 +2022,44 @@
      ],
      "pauli_rate_micro": 2711562,
      "rate_micro": 3630208,
+     "series": {
+      "centered": {
+       "J": 2,
+       "log2_samples_micro": 17216621,
+       "log_norm_micro": 2689161,
+       "moment_bracket_nano": [
+        70298145,
+        70298146
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 19150151,
+       "log_norm_micro": 3880792,
+       "moment_bracket_nano": [
+        24771744,
+        24771745
+       ]
+      },
+      "pauli_centered": {
+       "J": 2,
+       "log2_samples_micro": 16119256,
+       "log_norm_micro": 1998492,
+       "moment_bracket_nano": [
+        130771062,
+        130771063
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 17310213,
+       "log_norm_micro": 2709472,
+       "moment_bracket_nano": [
+        72023813,
+        72023814
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 741516
     }
@@ -854,6 +2069,7 @@
    "h_over_m": "27335/24576",
    "m": 24,
    "n": 6,
+   "pauli_weight_total": 15456,
    "support": [
     16,
     36,
@@ -888,6 +2104,7 @@
     "112": {
      "L": 11,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 89374575,
      "log_norm_micro": 30173983,
      "moment_bracket_nano": [
@@ -904,12 +2121,51 @@
      ],
      "pauli_rate_micro": 2025955,
      "rate_micro": 2124666,
+     "series": {
+      "centered": {
+       "J": 27,
+       "log2_samples_micro": 160287522,
+       "log_norm_micro": 54758550,
+       "moment_bracket_nano": [
+        488292,
+        488293
+       ]
+      },
+      "monomial": {
+       "J": 38,
+       "log2_samples_micro": 194590100,
+       "log_norm_micro": 66646928,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_centered": {
+       "J": 27,
+       "log2_samples_micro": 150007692,
+       "log_norm_micro": 51195844,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 38,
+       "log2_samples_micro": 180979365,
+       "log_norm_micro": 61929808,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 14201755
     },
     "16": {
      "L": 2,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 18771574,
      "log_norm_micro": 3832825,
      "moment_bracket_nano": [
@@ -926,12 +2182,51 @@
      ],
      "pauli_rate_micro": 1776455,
      "rate_micro": 1889187,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 25502462,
+       "log_norm_micro": 7616182,
+       "moment_bracket_nano": [
+        1152589,
+        1152590
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 28250713,
+       "log_norm_micro": 8719380,
+       "moment_bracket_nano": [
+        852617,
+        852618
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 24008401,
+       "log_norm_micro": 7033124,
+       "moment_bracket_nano": [
+        1313272,
+        1313273
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 26422118,
+       "log_norm_micro": 8018343,
+       "moment_bracket_nano": [
+        975452,
+        975453
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 2028822
     },
     "224": {
      "L": 19,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 163154112,
      "log_norm_micro": 55751709,
      "moment_bracket_nano": [
@@ -948,12 +2243,51 @@
      ],
      "pauli_rate_micro": 1876681,
      "rate_micro": 1962846,
+     "series": {
+      "centered": {
+       "J": 52,
+       "log2_samples_micro": 317803921,
+       "log_norm_micro": 109349585,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "monomial": {
+       "J": 76,
+       "log2_samples_micro": 393018579,
+       "log_norm_micro": 135416999,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_centered": {
+       "J": 52,
+       "log2_samples_micro": 297906663,
+       "log_norm_micro": 102453721,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      },
+      "pauli_monomial": {
+       "J": 76,
+       "log2_samples_micro": 365608270,
+       "log_norm_micro": 125917310,
+       "moment_bracket_nano": [
+        488281,
+        488282
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 28403510
     },
     "32": {
      "L": 4,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 29064170,
      "log_norm_micro": 8876654,
      "moment_bracket_nano": [
@@ -970,12 +2304,51 @@
      ],
      "pauli_rate_micro": 2069539,
      "rate_micro": 2187637,
+     "series": {
+      "centered": {
+       "J": 9,
+       "log2_samples_micro": 48033911,
+       "log_norm_micro": 15835713,
+       "moment_bracket_nano": [
+        506899,
+        506900
+       ]
+      },
+      "monomial": {
+       "J": 12,
+       "log2_samples_micro": 56294233,
+       "log_norm_micro": 18709345,
+       "moment_bracket_nano": [
+        496046,
+        496047
+       ]
+      },
+      "pauli_centered": {
+       "J": 9,
+       "log2_samples_micro": 44668053,
+       "log_norm_micro": 14687905,
+       "moment_bracket_nano": [
+        488282,
+        488283
+       ]
+      },
+      "pauli_monomial": {
+       "J": 12,
+       "log2_samples_micro": 52115515,
+       "log_norm_micro": 17268695,
+       "moment_bracket_nano": [
+        488579,
+        488580
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 4057644
     },
     "8": {
      "L": 2,
      "best": "pauli",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 17656850,
      "log_norm_micro": 2991796,
      "moment_bracket_nano": [
@@ -992,6 +2365,44 @@
      ],
      "pauli_rate_micro": 2726033,
      "rate_micro": 2949294,
+     "series": {
+      "centered": {
+       "J": 3,
+       "log2_samples_micro": 18258319,
+       "log_norm_micro": 3415604,
+       "moment_bracket_nano": [
+        33849003,
+        33849004
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 19878987,
+       "log_norm_micro": 4399088,
+       "moment_bracket_nano": [
+        14560362,
+        14560363
+       ]
+      },
+      "pauli_centered": {
+       "J": 3,
+       "log2_samples_micro": 17782723,
+       "log_norm_micro": 3122540,
+       "moment_bracket_nano": [
+        43745118,
+        43745119
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 19185168,
+       "log_norm_micro": 3969772,
+       "moment_bracket_nano": [
+        21242774,
+        21242775
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1014411
     }
@@ -1001,6 +2412,7 @@
    "h_over_m": "12465/8192",
    "m": 24,
    "n": 6,
+   "pauli_weight_total": 23968,
    "support": [
     56,
     37,
@@ -1035,6 +2447,7 @@
     "112": {
      "L": 19,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 127635997,
      "log_norm_micro": 44085215,
      "moment_bracket_nano": [
@@ -1051,12 +2464,51 @@
      ],
      "pauli_rate_micro": 1770394,
      "rate_micro": 1486750,
+     "series": {
+      "centered": {
+       "J": 56,
+       "log2_samples_micro": 220384991,
+       "log_norm_micro": 76279494,
+       "moment_bracket_nano": [
+        122170,
+        122171
+       ]
+      },
+      "monomial": {
+       "J": 74,
+       "log2_samples_micro": 245546301,
+       "log_norm_micro": 85000002,
+       "moment_bracket_nano": [
+        122106,
+        122107
+       ]
+      },
+      "pauli_centered": {
+       "J": 56,
+       "log2_samples_micro": 295818423,
+       "log_norm_micro": 102423139,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "pauli_monomial": {
+       "J": 74,
+       "log2_samples_micro": 337081484,
+       "log_norm_micro": 116723826,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 29652065
     },
     "16": {
      "L": 4,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 24816549,
      "log_norm_micro": 6761998,
      "moment_bracket_nano": [
@@ -1073,12 +2525,51 @@
      ],
      "pauli_rate_micro": 1981792,
      "rate_micro": 1596313,
+     "series": {
+      "centered": {
+       "J": 9,
+       "log2_samples_micro": 31013478,
+       "log_norm_micro": 10288243,
+       "moment_bracket_nano": [
+        251034,
+        251035
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 33432383,
+       "log_norm_micro": 11097435,
+       "moment_bracket_nano": [
+        266097,
+        266098
+       ]
+      },
+      "pauli_centered": {
+       "J": 9,
+       "log2_samples_micro": 41089479,
+       "log_norm_micro": 14129980,
+       "moment_bracket_nano": [
+        124744,
+        124745
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 44056956,
+       "log_norm_micro": 15159464,
+       "moment_bracket_nano": [
+        124486,
+        124487
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 4236009
     },
     "224": {
      "L": 35,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 244583097,
      "log_norm_micro": 84658976,
      "moment_bracket_nano": [
@@ -1095,12 +2586,51 @@
      ],
      "pauli_rate_micro": 1690211,
      "rate_micro": 1427539,
+     "series": {
+      "centered": {
+       "J": 111,
+       "log2_samples_micro": 443818372,
+       "log_norm_micro": 153716013,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "monomial": {
+       "J": 148,
+       "log2_samples_micro": 494121989,
+       "log_norm_micro": 171149918,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "pauli_centered": {
+       "J": 111,
+       "log2_samples_micro": 595262395,
+       "log_norm_micro": 206202512,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "pauli_monomial": {
+       "J": 148,
+       "log2_samples_micro": 679559468,
+       "log_norm_micro": 235417651,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 59304129
     },
     "8": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 19365519,
      "log_norm_micro": 4044866,
      "moment_bracket_nano": [
@@ -1117,6 +2647,44 @@
      ],
      "pauli_rate_micro": 2479025,
      "rate_micro": 1909753,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 20317671,
+       "log_norm_micro": 4803502,
+       "moment_bracket_nano": [
+        8789398,
+        8789399
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 21504398,
+       "log_norm_micro": 5302114,
+       "moment_bracket_nano": [
+        7380932,
+        7380933
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 23057423,
+       "log_norm_micro": 6690406,
+       "moment_bracket_nano": [
+        1348225,
+        1348226
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 24863536,
+       "log_norm_micro": 7553683,
+       "moment_bracket_nano": [
+        838733,
+        838734
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 2118005
     }
@@ -1126,6 +2694,7 @@
    "h_over_m": "3321/1792",
    "m": 14,
    "n": 7,
+   "pauli_weight_total": 31360,
    "support": [
     111,
     115,
@@ -1150,6 +2719,7 @@
     "112": {
      "L": 17,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 121216614,
      "log_norm_micro": 41747350,
      "moment_bracket_nano": [
@@ -1166,12 +2736,51 @@
      ],
      "pauli_rate_micro": 2168682,
      "rate_micro": 1866944,
+     "series": {
+      "centered": {
+       "J": 39,
+       "log2_samples_micro": 197031985,
+       "log_norm_micro": 68137743,
+       "moment_bracket_nano": [
+        134538,
+        134539
+       ]
+      },
+      "monomial": {
+       "J": 58,
+       "log2_samples_micro": 239439338,
+       "log_norm_micro": 82861042,
+       "moment_bracket_nano": [
+        127713,
+        127714
+       ]
+      },
+      "pauli_centered": {
+       "J": 39,
+       "log2_samples_micro": 242735907,
+       "log_norm_micro": 84026137,
+       "moment_bracket_nano": [
+        122071,
+        122072
+       ]
+      },
+      "pauli_monomial": {
+       "J": 58,
+       "log2_samples_micro": 302601752,
+       "log_norm_micro": 104774062,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 22361328
     },
     "16": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 22242680,
      "log_norm_micro": 5843914,
      "moment_bracket_nano": [
@@ -1188,12 +2797,51 @@
      ],
      "pauli_rate_micro": 2197935,
      "rate_micro": 1829381,
+     "series": {
+      "centered": {
+       "J": 7,
+       "log2_samples_micro": 29713524,
+       "log_norm_micro": 9556363,
+       "moment_bracket_nano": [
+        440667,
+        440668
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 34282814,
+       "log_norm_micro": 11305374,
+       "moment_bracket_nano": [
+        316542,
+        316543
+       ]
+      },
+      "pauli_centered": {
+       "J": 7,
+       "log2_samples_micro": 35788711,
+       "log_norm_micro": 12211309,
+       "moment_bracket_nano": [
+        146847,
+        146848
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 43138806,
+       "log_norm_micro": 14806818,
+       "moment_bracket_nano": [
+        133363,
+        133364
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 3194475
     },
     "224": {
      "L": 26,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 200927387,
      "log_norm_micro": 69433490,
      "moment_bracket_nano": [
@@ -1210,12 +2858,51 @@
      ],
      "pauli_rate_micro": 1783566,
      "rate_micro": 1552535,
+     "series": {
+      "centered": {
+       "J": 76,
+       "log2_samples_micro": 394858833,
+       "log_norm_micro": 136742270,
+       "moment_bracket_nano": [
+        123459,
+        123460
+       ]
+      },
+      "monomial": {
+       "J": 114,
+       "log2_samples_micro": 481741991,
+       "log_norm_micro": 166858239,
+       "moment_bracket_nano": [
+        122338,
+        122339
+       ]
+      },
+      "pauli_centered": {
+       "J": 76,
+       "log2_samples_micro": 484542793,
+       "log_norm_micro": 167830022,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "pauli_monomial": {
+       "J": 114,
+       "log2_samples_micro": 606941488,
+       "log_norm_micro": 210250177,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 44722656
     },
     "8": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 19146304,
      "log_norm_micro": 3952953,
      "moment_bracket_nano": [
@@ -1232,6 +2919,44 @@
      ],
      "pauli_rate_micro": 3122846,
      "rate_micro": 2474868,
+     "series": {
+      "centered": {
+       "J": 4,
+       "log2_samples_micro": 20102519,
+       "log_norm_micro": 4606000,
+       "moment_bracket_nano": [
+        11239330,
+        11239331
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 21756657,
+       "log_norm_micro": 5414395,
+       "moment_bracket_nano": [
+        7023006,
+        7023007
+       ]
+      },
+      "pauli_centered": {
+       "J": 4,
+       "log2_samples_micro": 22022371,
+       "log_norm_micro": 6027158,
+       "moment_bracket_nano": [
+        2478970,
+        2478971
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 24548179,
+       "log_norm_micro": 7353867,
+       "moment_bracket_nano": [
+        1005194,
+        1005195
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1597238
     }
@@ -1241,6 +2966,7 @@
    "h_over_m": "40071/28672",
    "m": 14,
    "n": 7,
+   "pauli_weight_total": 30144,
    "support": [
     40,
     105,
@@ -1265,6 +2991,7 @@
     "112": {
      "L": 9,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 78068298,
      "log_norm_micro": 26739354,
      "moment_bracket_nano": [
@@ -1281,12 +3008,51 @@
      ],
      "pauli_rate_micro": 1884351,
      "rate_micro": 1786537,
+     "series": {
+      "centered": {
+       "J": 29,
+       "log2_samples_micro": 172551817,
+       "log_norm_micro": 59690445,
+       "moment_bracket_nano": [
+        124971,
+        124972
+       ]
+      },
+      "monomial": {
+       "J": 40,
+       "log2_samples_micro": 207351335,
+       "log_norm_micro": 71759415,
+       "moment_bracket_nano": [
+        122895,
+        122896
+       ]
+      },
+      "pauli_centered": {
+       "J": 29,
+       "log2_samples_micro": 186483570,
+       "log_norm_micro": 64530567,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "pauli_monomial": {
+       "J": 40,
+       "log2_samples_micro": 225969903,
+       "log_norm_micro": 78215487,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 14967146
     },
     "16": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 22444113,
      "log_norm_micro": 5995811,
      "moment_bracket_nano": [
@@ -1303,12 +3069,51 @@
      ],
      "pauli_rate_micro": 3022400,
      "rate_micro": 2804187,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 25916147,
+       "log_norm_micro": 8009186,
+       "moment_bracket_nano": [
+        699595,
+        699596
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 28730577,
+       "log_norm_micro": 9234556,
+       "moment_bracket_nano": [
+        424357,
+        424358
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 26834176,
+       "log_norm_micro": 8767253,
+       "moment_bracket_nano": [
+        290236,
+        290237
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 30208015,
+       "log_norm_micro": 10166661,
+       "moment_bracket_nano": [
+        183176,
+        183177
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 2138164
     },
     "224": {
      "L": 19,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 165584874,
      "log_norm_micro": 57237653,
      "moment_bracket_nano": [
@@ -1325,12 +3130,51 @@
      ],
      "pauli_rate_micro": 2015290,
      "rate_micro": 1912110,
+     "series": {
+      "centered": {
+       "J": 59,
+       "log2_samples_micro": 354756559,
+       "log_norm_micro": 122849335,
+       "moment_bracket_nano": [
+        122120,
+        122121
+       ]
+      },
+      "monomial": {
+       "J": 78,
+       "log2_samples_micro": 415844594,
+       "log_norm_micro": 144021014,
+       "moment_bracket_nano": [
+        122076,
+        122077
+       ]
+      },
+      "pauli_centered": {
+       "J": 59,
+       "log2_samples_micro": 383481762,
+       "log_norm_micro": 132804938,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "pauli_monomial": {
+       "J": 78,
+       "log2_samples_micro": 452338610,
+       "log_norm_micro": 156668903,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 29934291
     },
     "32": {
      "L": 5,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 35170161,
      "log_norm_micro": 11543755,
      "moment_bracket_nano": [
@@ -1347,12 +3191,51 @@
      ],
      "pauli_rate_micro": 2885422,
      "rate_micro": 2699456,
+     "series": {
+      "centered": {
+       "J": 9,
+       "log2_samples_micro": 49165716,
+       "log_norm_micro": 16722149,
+       "moment_bracket_nano": [
+        188660,
+        188661
+       ]
+      },
+      "monomial": {
+       "J": 12,
+       "log2_samples_micro": 57735981,
+       "log_norm_micro": 19763381,
+       "moment_bracket_nano": [
+        163684,
+        163685
+       ]
+      },
+      "pauli_centered": {
+       "J": 9,
+       "log2_samples_micro": 52794468,
+       "log_norm_micro": 18193203,
+       "moment_bracket_nano": [
+        123112,
+        123113
+       ]
+      },
+      "pauli_monomial": {
+       "J": 12,
+       "log2_samples_micro": 62793886,
+       "log_norm_micro": 21662032,
+       "moment_bracket_nano": [
+        122304,
+        122305
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 4276327
     },
     "8": {
      "L": 2,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 17972789,
      "log_norm_micro": 3181949,
      "moment_bracket_nano": [
@@ -1369,6 +3252,44 @@
      ],
      "pauli_rate_micro": 3253026,
      "rate_micro": 2976338,
+     "series": {
+      "centered": {
+       "J": 3,
+       "log2_samples_micro": 18520933,
+       "log_norm_micro": 3593875,
+       "moment_bracket_nano": [
+        28428680,
+        28428681
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 20297331,
+       "log_norm_micro": 4718919,
+       "moment_bracket_nano": [
+        10263703,
+        10263704
+       ]
+      },
+      "pauli_centered": {
+       "J": 3,
+       "log2_samples_micro": 19030319,
+       "log_norm_micro": 3980219,
+       "moment_bracket_nano": [
+        18686280,
+        18686281
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 21088694,
+       "log_norm_micro": 5305518,
+       "moment_bracket_nano": [
+        5495602,
+        5495603
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1069082
     }
@@ -1378,6 +3299,7 @@
    "h_over_m": "26821/14336",
    "m": 28,
    "n": 7,
+   "pauli_weight_total": 97952,
    "support": [
     77,
     62,
@@ -1416,6 +3338,7 @@
     "112": {
      "L": 11,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 90758632,
      "log_norm_micro": 31130257,
      "moment_bracket_nano": [
@@ -1432,12 +3355,51 @@
      ],
      "pauli_rate_micro": 2038721,
      "rate_micro": 1933025,
+     "series": {
+      "centered": {
+       "J": 33,
+       "log2_samples_micro": 182750068,
+       "log_norm_micro": 63188442,
+       "moment_bracket_nano": [
+        134421,
+        134422
+       ]
+      },
+      "monomial": {
+       "J": 42,
+       "log2_samples_micro": 209455326,
+       "log_norm_micro": 72462626,
+       "moment_bracket_nano": [
+        129448,
+        129449
+       ]
+      },
+      "pauli_centered": {
+       "J": 33,
+       "log2_samples_micro": 197790255,
+       "log_norm_micro": 68449159,
+       "moment_bracket_nano": [
+        122071,
+        122072
+       ]
+      },
+      "pauli_monomial": {
+       "J": 42,
+       "log2_samples_micro": 228047749,
+       "log_norm_micro": 78935613,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 16104422
     },
     "16": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 22419496,
      "log_norm_micro": 5964474,
      "moment_bracket_nano": [
@@ -1454,12 +3416,51 @@
      ],
      "pauli_rate_micro": 2786240,
      "rate_micro": 2592537,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 25694458,
+       "log_norm_micro": 7912257,
+       "moment_bracket_nano": [
+        728288,
+        728289
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 28455188,
+       "log_norm_micro": 9115557,
+       "moment_bracket_nano": [
+        444828,
+        444829
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 26613539,
+       "log_norm_micro": 8635689,
+       "moment_bracket_nano": [
+        324048,
+        324049
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 29890493,
+       "log_norm_micro": 10004754,
+       "moment_bracket_nano": [
+        203196,
+        203197
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 2300632
     },
     "224": {
      "L": 18,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 156889968,
      "log_norm_micro": 54139249,
      "moment_bracket_nano": [
@@ -1476,12 +3477,51 @@
      ],
      "pauli_rate_micro": 1767447,
      "rate_micro": 1680881,
+     "series": {
+      "centered": {
+       "J": 65,
+       "log2_samples_micro": 368907627,
+       "log_norm_micro": 127748812,
+       "moment_bracket_nano": [
+        123325,
+        123326
+       ]
+      },
+      "monomial": {
+       "J": 84,
+       "log2_samples_micro": 424622992,
+       "log_norm_micro": 147061644,
+       "moment_bracket_nano": [
+        122500,
+        122501
+       ]
+      },
+      "pauli_centered": {
+       "J": 65,
+       "log2_samples_micro": 399153061,
+       "log_norm_micro": 138236196,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      },
+      "pauli_monomial": {
+       "J": 84,
+       "log2_samples_micro": 462162134,
+       "log_norm_micro": 160073477,
+       "moment_bracket_nano": [
+        122070,
+        122071
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 32208845
     },
     "32": {
      "L": 5,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 34713506,
      "log_norm_micro": 11361334,
      "moment_bracket_nano": [
@@ -1498,12 +3538,51 @@
      ],
      "pauli_rate_micro": 2632327,
      "rate_micro": 2469177,
+     "series": {
+      "centered": {
+       "J": 9,
+       "log2_samples_micro": 48762193,
+       "log_norm_micro": 16532931,
+       "moment_bracket_nano": [
+        208238,
+        208239
+       ]
+      },
+      "monomial": {
+       "J": 12,
+       "log2_samples_micro": 57229427,
+       "log_norm_micro": 19520232,
+       "moment_bracket_nano": [
+        187376,
+        187377
+       ]
+      },
+      "pauli_centered": {
+       "J": 9,
+       "log2_samples_micro": 52119977,
+       "log_norm_micro": 17938966,
+       "moment_bracket_nano": [
+        128259,
+        128260
+       ]
+      },
+      "pauli_monomial": {
+       "J": 12,
+       "log2_samples_micro": 61872106,
+       "log_norm_micro": 21332926,
+       "moment_bracket_nano": [
+        124685,
+        124686
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 4601264
     },
     "8": {
      "L": 2,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 17928927,
      "log_norm_micro": 3140617,
      "moment_bracket_nano": [
@@ -1520,6 +3599,44 @@
      ],
      "pauli_rate_micro": 2972867,
      "rate_micro": 2730221,
+     "series": {
+      "centered": {
+       "J": 3,
+       "log2_samples_micro": 18445456,
+       "log_norm_micro": 3544814,
+       "moment_bracket_nano": [
+        29761125,
+        29761126
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 20181838,
+       "log_norm_micro": 4644742,
+       "moment_bracket_nano": [
+        10989229,
+        10989230
+       ]
+      },
+      "pauli_centered": {
+       "J": 3,
+       "log2_samples_micro": 18930465,
+       "log_norm_micro": 3912833,
+       "moment_bracket_nano": [
+        19952379,
+        19952380
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 20937299,
+       "log_norm_micro": 5202966,
+       "moment_bracket_nano": [
+        6074581,
+        6074582
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1150316
     }
@@ -1529,6 +3646,7 @@
    "h_over_m": "28859/14336",
    "m": 28,
    "n": 7,
+   "pauli_weight_total": 95136,
    "support": [
     19,
     119,
@@ -1567,6 +3685,7 @@
     "16": {
      "L": 4,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 25540494,
      "log_norm_micro": 7119495,
      "moment_bracket_nano": [
@@ -1583,12 +3702,51 @@
      ],
      "pauli_rate_micro": 2275821,
      "rate_micro": 1718581,
+     "series": {
+      "centered": {
+       "J": 9,
+       "log2_samples_micro": 33810823,
+       "log_norm_micro": 11250246,
+       "moment_bracket_nano": [
+        254819,
+        254820
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 36265293,
+       "log_norm_micro": 12102496,
+       "moment_bracket_nano": [
+        254007,
+        254008
+       ]
+      },
+      "pauli_centered": {
+       "J": 9,
+       "log2_samples_micro": 47701108,
+       "log_norm_micro": 16710658,
+       "moment_bracket_nano": [
+        69947,
+        69948
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 51223420,
+       "log_norm_micro": 17943380,
+       "moment_bracket_nano": [
+        68291,
+        68292
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 4142658
     },
     "8": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 19846099,
      "log_norm_micro": 4334888,
      "moment_bracket_nano": [
@@ -1605,6 +3763,44 @@
      ],
      "pauli_rate_micro": 2924687,
      "rate_micro": 2092805,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 21110245,
+       "log_norm_micro": 5269845,
+       "moment_bracket_nano": [
+        5990837,
+        5990838
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 22417522,
+       "log_norm_micro": 5848039,
+       "moment_bracket_nano": [
+        4664495,
+        4664496
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 25181202,
+       "log_norm_micro": 7993104,
+       "moment_bracket_nano": [
+        434085,
+        434086
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 27629615,
+       "log_norm_micro": 9152743,
+       "moment_bracket_nano": [
+        233008,
+        233009
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 2071329
     }
@@ -1614,6 +3810,7 @@
    "h_over_m": "51965/28672",
    "m": 14,
    "n": 8,
+   "pauli_weight_total": 85056,
    "support": [
     132,
     143,
@@ -1638,6 +3835,7 @@
     "16": {
      "L": 4,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 25666486,
      "log_norm_micro": 7163961,
      "moment_bracket_nano": [
@@ -1654,12 +3852,51 @@
      ],
      "pauli_rate_micro": 2186483,
      "rate_micro": 1638776,
+     "series": {
+      "centered": {
+       "J": 9,
+       "log2_samples_micro": 32566777,
+       "log_norm_micro": 11065006,
+       "moment_bracket_nano": [
+        155824,
+        155825
+       ]
+      },
+      "monomial": {
+       "J": 10,
+       "log2_samples_micro": 35028637,
+       "log_norm_micro": 11908240,
+       "moment_bracket_nano": [
+        158966,
+        158967
+       ]
+      },
+      "pauli_centered": {
+       "J": 9,
+       "log2_samples_micro": 46598377,
+       "log_norm_micro": 16684803,
+       "moment_bracket_nano": [
+        34298,
+        34299
+       ]
+      },
+      "pauli_monomial": {
+       "J": 10,
+       "log2_samples_micro": 50115524,
+       "log_norm_micro": 17915337,
+       "moment_bracket_nano": [
+        33512,
+        33513
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 4371532
     },
     "8": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 19804694,
      "log_norm_micro": 4303077,
      "moment_bracket_nano": [
@@ -1676,6 +3913,44 @@
      ],
      "pauli_rate_micro": 2780157,
      "rate_micro": 1968681,
+     "series": {
+      "centered": {
+       "J": 5,
+       "log2_samples_micro": 20921606,
+       "log_norm_micro": 5179731,
+       "moment_bracket_nano": [
+        6294686,
+        6294687
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 22198284,
+       "log_norm_micro": 5741898,
+       "moment_bracket_nano": [
+        4954506,
+        4954507
+       ]
+      },
+      "pauli_centered": {
+       "J": 5,
+       "log2_samples_micro": 24997011,
+       "log_norm_micro": 7979925,
+       "moment_bracket_nano": [
+        392260,
+        392261
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 27307924,
+       "log_norm_micro": 9136472,
+       "moment_bracket_nano": [
+        192604,
+        192605
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 2185766
     }
@@ -1685,6 +3960,7 @@
    "h_over_m": "13709/7168",
    "m": 14,
    "n": 8,
+   "pauli_weight_total": 84800,
    "support": [
     143,
     243,
@@ -1709,6 +3985,7 @@
     "16": {
      "L": 3,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 22533522,
      "log_norm_micro": 6150774,
      "moment_bracket_nano": [
@@ -1725,12 +4002,51 @@
      ],
      "pauli_rate_micro": 4020117,
      "rate_micro": 3392206,
+     "series": {
+      "centered": {
+       "J": 4,
+       "log2_samples_micro": 24736525,
+       "log_norm_micro": 7520814,
+       "moment_bracket_nano": [
+        820238,
+        820239
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 29251104,
+       "log_norm_micro": 9705109,
+       "moment_bracket_nano": [
+        237524,
+        237525
+       ]
+      },
+      "pauli_centered": {
+       "J": 4,
+       "log2_samples_micro": 26850648,
+       "log_norm_micro": 9069154,
+       "moment_bracket_nano": [
+        160503,
+        160504
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 33523747,
+       "log_norm_micro": 11995037,
+       "moment_bracket_nano": [
+        47086,
+        47087
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1813208
     },
     "8": {
      "L": 2,
      "best": "rescaled",
+     "chebyshev_lowest": false,
      "log2_samples_micro": 18158639,
      "log_norm_micro": 3335763,
      "moment_bracket_nano": [
@@ -1747,6 +4063,44 @@
      ],
      "pauli_rate_micro": 4499078,
      "rate_micro": 3679406,
+     "series": {
+      "centered": {
+       "J": 2,
+       "log2_samples_micro": 18117141,
+       "log_norm_micro": 3325255,
+       "moment_bracket_nano": [
+        36772474,
+        36772475
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 20710138,
+       "log_norm_micro": 5013873,
+       "moment_bracket_nano": [
+        7574916,
+        7574917
+       ]
+      },
+      "pauli_centered": {
+       "J": 2,
+       "log2_samples_micro": 19184620,
+       "log_norm_micro": 4095153,
+       "moment_bracket_nano": [
+        16525006,
+        16525007
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 22780954,
+       "log_norm_micro": 6478812,
+       "moment_bracket_nano": [
+        1699517,
+        1699518
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 906604
     }
@@ -1756,6 +4110,7 @@
    "h_over_m": "12997/8192",
    "m": 28,
    "n": 8,
+   "pauli_weight_total": 270816,
    "support": [
     211,
     100,
@@ -1794,6 +4149,7 @@
     "16": {
      "L": 2,
      "best": "rescaled",
+     "chebyshev_lowest": true,
      "log2_samples_micro": 19272846,
      "log_norm_micro": 4134027,
      "moment_bracket_nano": [
@@ -1810,12 +4166,51 @@
      ],
      "pauli_rate_micro": 3026610,
      "rate_micro": 2428129,
+     "series": {
+      "centered": {
+       "J": 4,
+       "log2_samples_micro": 23873877,
+       "log_norm_micro": 7071081,
+       "moment_bracket_nano": [
+        1108895,
+        1108896
+       ]
+      },
+      "monomial": {
+       "J": 6,
+       "log2_samples_micro": 27700015,
+       "log_norm_micro": 9046548,
+       "moment_bracket_nano": [
+        302554,
+        302555
+       ]
+      },
+      "pauli_centered": {
+       "J": 4,
+       "log2_samples_micro": 26940708,
+       "log_norm_micro": 9167501,
+       "moment_bracket_nano": [
+        140336,
+        140337
+       ]
+      },
+      "pauli_monomial": {
+       "J": 6,
+       "log2_samples_micro": 33759122,
+       "log_norm_micro": 12141306,
+       "moment_bracket_nano": [
+        41371,
+        41372
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 1702557
     },
     "8": {
      "L": 2,
      "best": "rescaled",
+     "chebyshev_lowest": false,
      "log2_samples_micro": 17828324,
      "log_norm_micro": 3120673,
      "moment_bracket_nano": [
@@ -1832,6 +4227,44 @@
      ],
      "pauli_rate_micro": 4852344,
      "rate_micro": 3665866,
+     "series": {
+      "centered": {
+       "J": 2,
+       "log2_samples_micro": 17783476,
+       "log_norm_micro": 3102583,
+       "moment_bracket_nano": [
+        45550212,
+        45550213
+       ]
+      },
+      "monomial": {
+       "J": 4,
+       "log2_samples_micro": 20087997,
+       "log_norm_micro": 4601806,
+       "moment_bracket_nano": [
+        11220486,
+        11220487
+       ]
+      },
+      "pauli_centered": {
+       "J": 2,
+       "log2_samples_micro": 19250106,
+       "log_norm_micro": 4144172,
+       "moment_bracket_nano": [
+        15677520,
+        15677521
+       ]
+      },
+      "pauli_monomial": {
+       "J": 4,
+       "log2_samples_micro": 22909490,
+       "log_norm_micro": 6573667,
+       "moment_bracket_nano": [
+        1536842,
+        1536843
+       ]
+      }
+     },
      "truncation_within_tolerance": true,
      "x_micro": 851278
     }
@@ -1841,6 +4274,7 @@
    "h_over_m": "85427/57344",
    "m": 28,
    "n": 8,
+   "pauli_weight_total": 277824,
    "support": [
     226,
     61,
@@ -1873,7 +4307,7 @@
    ]
   }
  ],
- "schema": "cd-gram-rescaled-sampler-v2",
+ "schema": "cd-gram-rescaled-sampler-v3",
  "sources": {
   "docs/evidence/cd-gram-moment-levels/result.json": "36b74e1ecdbc65b3b4726cad72c16abec7659af80023dea52241d875d4d93795",
   "docs/evidence/cd-gram-moment-scaling/result.json": "c7013417c11990cd18afc3950c5b746585bc3e5bed651ae9deeb067989564352",
@@ -1882,7 +4316,7 @@
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
   "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
   "scripts/cd_gram_moment_levels.py": "b3dc75732da7da8ac69ed17ea476f364e801fe7f942062f8a4346195de073877",
-  "scripts/cd_gram_rescaled_sampler.py": "159d1eac2a53f7db69d57f0f549bdcfdf6da12c87b21f720a0d00f97af755588",
+  "scripts/cd_gram_rescaled_sampler.py": "0d56b6eb51e6c5ac823b5376a00fac07c021e8d8e5f8b176a80f694f090c1586",
   "scripts/cd_gram_sampler_frontier.py": "73d86d9f0b33b8bbdd2fc077eea21b47a9aea7c8e36696352280dc2e6a840102"
  },
  "verdicts": {
@@ -1891,6 +4325,8 @@
   "R3": true,
   "R4": true,
   "R5": true,
-  "R6": false
+  "R6": false,
+  "R7": true,
+  "R8": false
  }
 }

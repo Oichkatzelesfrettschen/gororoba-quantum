@@ -39,3 +39,21 @@ Tier T3 (`workspace/review_tier.py`). Brief: [brief.md](brief.md). Each finding 
 7. **Low: sources omit the moment-levels record.** Fixed: the digest list includes it.
 8. **Low: the README understates and bounds the self-test.** Fixed: the proved-bound paragraph lists each check and states that
    degrees 112 and 224 and powers above 2 rest on route exactness and --check.
+
+## The Advisor, on 8ebcedba5
+
+1. **Only two mutants ran by execution.** Confirmed: three of agy's seven still passed (an unsigned identity weight, a constant
+   second moment, L = k). Fixed: the self-test requires the signed identity weight, the least L and least J, and E[X] and
+   E[X^2] / N^2 by enumerating every weighted word at n = 4. All twelve named mutants, run from temporary copies, now fail; the
+   alpha-free series N failed last and is caught by the frontier-record control. The earlier record sentence that --check
+   covers L = k was wrong, since --check reruns the same producer; the self-test now covers it.
+2. **Serial self-test.** Fixed: the two supports and the frontier control map through parallel.ordered_map.
+3. **Stale seconds.** Fixed after the final run: the record gate 386 s, the self-test 2.3 s, the test file 26.2 s, the README.
+4. **The 1,288 s gate against CI.** No change needed: full.yml runs the pytest suite; ci/gates.json lanes run on the build host,
+   where gates of several thousand seconds already stand. The v3 route shortened the gate to 386 s.
+5. **The excluded estimators rest on averaged evidence.** Confirmed, and the third Pauli-grouped expansion (centered) was
+   unnamed. Fixed: [predictions-addendum-2.md](../../../evidence/cd-gram-rescaled-sampler/predictions-addendum-2.md) (a2debccf8)
+   preceded exact second moments of the centered, Pauli-grouped monomial and Pauli-grouped centered samplers on all 62 cells.
+   R7 (the monomial control) holds to the micro-bit; R8 fails on five small-x cells, recorded as statement 6.
+6. **Non-blocking: stale titles and the opencode attempt.** Fixed: the README title, motivation and evidence lines and the PR
+   title describe six samplers; attempts.tsv records one completed auto-t3 reader (deepseek-v4.1-flash, high, exit 0).

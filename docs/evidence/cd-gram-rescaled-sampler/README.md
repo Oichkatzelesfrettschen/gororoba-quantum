@@ -1,23 +1,25 @@
-# Gram-sampler rescaling: the Chebyshev-rescaled path sampler beside the monomial one
+# Gram-sampler estimators: six path samplers for the Gram Chebyshev moment, exact second moments
 
 `result.json` is the output of [`scripts/cd_gram_rescaled_sampler.py`](../../../scripts/cd_gram_rescaled_sampler.py) `--out`;
 `--check` recomputes it and compares bytes, and `--self-test` runs the controls of its detectors.
 [predictions.md](predictions.md) states R0 to R4 and entered git in commit 371a96b9e, before the producer ran;
 [predictions-addendum.md](predictions-addendum.md) states R5 and R6 for the Pauli-grouped sampler and entered git in commit
-ed8b5755e, after the first output and its first reader and before any second moment of that sampler. The supports are
+ed8b5755e, after the first output and its first reader and before any second moment of that sampler;
+[predictions-addendum-2.md](predictions-addendum-2.md) states R7 and R8 for three more series samplers and entered git in
+commit a2debccf8, after both readers and before any second moment of those samplers. The supports are
 the identifiers of [the sampler-frontier record](../cd-gram-sampler-frontier/README.md) (twelve at n = 5 to 7 from the
 moment-scaling record, four at n = 8 from the moment-levels record); no new randomness enters. The monomial values beside
 each cell are read from the sampler-frontier and [moment-scaling](../cd-gram-moment-scaling/README.md) records.
 
 ## Why the record exists
 
-Exploratory sampling norms of the Gram-moment follow-up found the Chebyshev-rescaled estimator with a lower rate ln N / x than
-the monomial sampler, with no second moment computed and no retained record. This record computes its exact second moment and
-sample count on 62 cells (38 below the frontier x = n, 24 above it at k = 112 and 224) and compares it with the monomial one.
+Exploratory sampling norms of the Gram-moment follow-up computed float values of ln N for five estimators beside the monomial
+sampler, with no second moment and no retained record. This record computes the exact second moment and sample count of all six
+on 62 cells (38 below the frontier x = n, 24 above it at k = 112 and 224) and names the lowest per cell.
 
 **Evidence class.** Exact: characteristic polynomials, power sums, the Chebyshev coefficients gamma_l, traces of T_l(B), the
 truncation, N and the second moment. Float, rounded before it is written: logarithms and x (units of 1e-6). R0 is proved below;
-R1 to R4 are computed.
+R1 to R8 are computed.
 
 ## Estimator
 
@@ -31,8 +33,12 @@ partial-sum rule, which needs the exact moment the record has. The sampler draws
 weight: the identity with weight (m - h) / h and each defect letter L_p^T L_q, both orders, with weight 1 / h. Its
 normalization is N = sum_l |gamma_l| sum_i |t_(l,i)| alpha^i, alpha = (|m - h| + 2 #pairs) / h, and its second moment
 E[X^2] = N^2 sum_l sum_i |gamma_l| |t_(l,i)| alpha^i q_i / N, with q_i = E[(tr W / 2^n)^2] over words of i letters drawn by
-weight, computed by a weighted block route: the block of sector d is |m - h| I + sum of the defect letters l (x) l, scaled to
-integers.
+weight, computed by a weighted block route on the sectors v = u xor d.
+
+**One route for every weight.** With S_d the block of the defect letters l (x) l on sector d and T_j = sum_d tr S_d^j, a sampler
+whose identity has integer weight c and whose letters have weight w has sum_d tr (c I + w S_d)^i = sum_j C(i, j) c^(i - j) w^j T_j,
+so one set of block power sums serves the rescaled sampler (c = |2048 m - F|, w = 2048), the monomial one (c = m, w = 1) and the
+centered one (c = 0, w = 1). The rescaled values equal those of the earlier route, with c inside each block, on every field.
 
 ## Proved bound (R0)
 
@@ -42,7 +48,11 @@ one at n = 5 (m - h < 0). It checks that m I plus the defect letters rebuild A, 
 with tr B / 2^n = (m - h) / h, that the full sum over l = 0 to k equals the moment at k = 8 and 16, that the block route and
 the Pauli route give the q_1 and q_2 of word enumeration, that the Pauli strings rebuild A, and that N equals
 sum |gamma_l| |T_l(i alpha)| by an independent recurrence. Degrees 112 and 224 and powers above 2 rest on the exactness of
-the routes and on --check.
+the routes and on --check. It also requires the identity weight to be |2048 m - F| with the sign the support gives, the least L
+and the least series degree J, E[X] and E[X^2] / N^2 of the rescaled sampler by enumerating every weighted word at n = 4, and the
+monomial series on the first sampler-frontier support to reproduce that record's J, N and second moment. Twelve named mutants
+(an unsigned identity weight, a constant second moment, a dropped alpha in N or in the series N, dropped or half the defect letters,
+h doubled or raised by 1/2048, L = k, a lowered J, a wrong shift index, and unsigned Pauli eigenvalues) each fail it.
 
 ## Statements
 
@@ -75,27 +85,46 @@ word enumeration at n = 4 and 5 and checks that the strings rebuild A.
    Pauli-grouped sampler is lower by 0.069, 0.242 and 0.00007 bits, against the prediction; at k = 224 the exact sample
    counts favor it by 3e-8 bits, below the micro-bit of the written logarithms. **Mechanism:** alpha fixes N, and at equal N the order rests on the q_i, which alpha does not predict.
 
+## Three series samplers (R7, R8)
+
+The second addendum adds the series samplers of the exploratory script: T_k(A / m^2) = sum_i a_i A^i over the identity
+(weight m) and the defect letters (weight 1), the monomial sampler of the earlier records; the centered expansion
+sum_i c_i (A - m I)^i over the defect letters alone; and the same two expansions over the Pauli strings, whose blocks have
+eigenvalues c + w V with c = m 2^n or 0. Each truncates at the least degree J from which every partial sum stays within 1/1000.
+
+5. **R7 holds.** The monomial sample count recomputed by the shift identity equals the sampler-frontier and moment-scaling
+   records on all 62 cells to the micro-bit, so the route reproduces two retained records it shares no block code with.
+6. **R8 fails on five cells, all at k = 8 or 32.** The lower Chebyshev sampler is the lowest of the five non-monomial samplers
+   on 57 cells. On the size-20 support beginning (21, 18, 25) at n = 5 the Pauli-grouped centered sampler is lower by 0.254 bits at k = 32
+   (x = 3.32) and 0.0003 bits at k = 8; on one size-24 support at n = 6 it is lower by 0.018 bits at k = 8; on the two size-28
+   supports at n = 8 the centered sampler is lower by 0.041 and 0.045 bits at k = 8. Every such cell has x below 3.4; from
+   k = 112 the two centered samplers lie 22.8 to 351 bits above the best Chebyshev one, and the Pauli-grouped monomial sampler lies
+   above it on every cell. Every series second moment lies within its proved bound (E[X^2] / N^2 at most 0.267).
+
 ## Consequence
 
-The best retained estimator per cell is the lower of the two Chebyshev samplers: the Pauli-grouped one on 24 cells, the rescaled
-one on 38, decided by exact comparison of E[X^2] N^2. The rescaled sampler has lower log2 S(1/100) than the monomial sampler on every cell, and the Pauli-grouped one on 61 of
-62 (at n = 8, m = 14, k = 8 it is 0.076 bits higher); the best of the two is lower by at least 1.83 bits on every cell. Of the two, the
-rescaled sampler has ln N / x between 1.30 and 3.68, and the Pauli-grouped one wins where shared shifts cancel weight in the Walsh
-sum: on the four densest supports here (m^2 / 2^n of 9 and 12.5, against at most 6.125 elsewhere), and on the tie support
-(density 3.125), where its N equals the rescaled N and its second moment is lower. Both proved bounds read
-S(eps) <= N^2 / eps^2. L and N are taken at the truncation tolerance 1/1000, so a target eps below it needs a larger L and a
-larger N; the bound is polynomial in n wherever ln N = O(ln n) at that L and 1 / eps = poly(n), with L (at most 35 here) and the
-cost of one word. Above the frontier each of the three computed estimators needs more samples than any feasible run (log2 S above 51 at k = 112), so
-none makes the moment classically cheap there. **Evidence class:** the bounds are proved; the comparison is computed on the
-measured cells.
+The lowest of the six samplers per cell, by its sample count: the rescaled sampler on 37 cells, the Pauli-grouped Chebyshev one
+on 20, the Pauli-grouped centered one on 3 and the centered one on 2. The two Chebyshev samplers split by alpha and, at equal
+alpha, by their second moments (24 Pauli-grouped and 38 rescaled between the two, decided by exact comparison of E[X^2] N^2).
+The rescaled sampler has lower log2 S(1/100) than the monomial sampler on every cell, and the Pauli-grouped one on 61 of 62
+(at n = 8, m = 14, k = 8 it is 0.076 bits higher); the best of all six is lower by at least 1.83 bits on every cell. The
+Pauli-grouped Chebyshev sampler wins where shared shifts cancel weight in the Walsh sum: on the four densest supports here
+(m^2 / 2^n of 9 and 12.5, against at most 6.125 elsewhere), and on the tie support (density 3.125), where its N equals the
+rescaled N and its second moment is lower. The centered samplers win only at small x, where their truncation degree is a few
+letters and no identity weight enters a word.
+
+Every proved bound reads S(eps) <= N^2 / eps^2. L and N are taken at the truncation tolerance 1/1000, so a target eps below it
+needs a larger L and a larger N; the bound is polynomial in n wherever ln N = O(ln n) at that L and 1 / eps = poly(n), with L
+(at most 35 here) and the cost of one word. Above the frontier each of the six samplers needs more samples than any feasible run
+(log2 S above 51 at k = 112), so none makes the moment classically cheap there. **Evidence class:** the bounds are proved; the
+comparison is computed on the measured cells.
 
 ## What the record does not decide
 
-- The centered expansion and the Pauli-grouped monomial expansion of the exploratory script: both sample signed-permutation words,
-  so the bound carries over with their own N, and the record retains neither. Their exploratory rates (2.94 and 5.02, means over
-  n = 7 to 9 at m = 14 and k = 3584) lie above both Chebyshev variants.
-- A rule that picks the better Chebyshev sampler at equal alpha, and which wins on denser or larger supports than these.
-- Levels above 8, and any lower bound on a classical algorithm.
+- A rule that picks the lowest sampler without computing its second moment: alpha separates the Chebyshev pair except at a
+  tie, and the series samplers win at small x by margins under 0.26 bits.
+- Supports denser or larger than these, levels above 8, other expansions (for instance collapsing the Chebyshev sum into one
+  power series), and any lower bound on a classical algorithm.
 
 ## Reproduce
 
@@ -104,4 +133,4 @@ measured cells.
 "$PYTHON" -B -W error scripts/cd_gram_rescaled_sampler.py --self-test
 ```
 
-`--out` took 1,280 s and `--check` 1,288 s with four workers and one BLAS thread per worker; the self-test takes about 2 s.
+`--out` took 383 s and `--check` 386 s with four workers and one BLAS thread per worker; the self-test takes about 2.3 s.
