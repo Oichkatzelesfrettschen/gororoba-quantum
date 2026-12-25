@@ -48,7 +48,8 @@ class Forced:
 
 
 def combined_z(p_values: Sequence[float]) -> float:
-    """Stouffer sum of one-sided p-values: standard normal when no track holds a body."""
+    """Stouffer sum of one-sided p-values. Without a body on any track it is close to standard normal and errs toward
+    zero: Forced.p is a discrete p-value with one added to both counts, and a p of 1 enters as 1 - 1e-6."""
     p = np.asarray(p_values, float)
     if not len(p) or ((p <= 0) | (p > 1)).any():
         raise ValueError("p-values lie in (0, 1]")
@@ -76,7 +77,8 @@ class Verdict:
 
 def controls_hold(lost: Sequence[Forced], wrong_track: Sequence[Forced]) -> tuple[str, ...]:
     """Reasons to distrust the scores: a group without bodies on its tracks stands away from zero, or one of its
-    tracks does at ALPHA over the size of the group. A null too small to reach that level is a reason as well."""
+    tracks does at ALPHA over the size of the group. A null too small to reach that level is a reason as well. A single
+    control at a weaker level, such as p 0.03 among eight, passes."""
     reasons = []
     for name, group in (("bodies without a usable position", lost), ("time-reversed tracks", wrong_track)):
         if not group:
