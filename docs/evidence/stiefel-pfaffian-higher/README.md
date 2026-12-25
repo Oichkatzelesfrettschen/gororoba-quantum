@@ -15,7 +15,7 @@ statements and leaves a fifth open:
    Stiefel quadric;
 4. Moreno's question has a negative answer at A_7 and A_8 as well, and the zero-divisor Stiefel set has real
    codimension exactly 2 in the Stiefel cone at n = 6, 7, 8;
-5. the exact shape of f_n modulo Q (open).
+5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 5 ([Shape modulo Q](#shape-modulo-q)); the factor g is open.
 
 Every decision of the gate rests on an exact computation over Z, Z[z], an exact integer rank or determinant, or a
 polynomial factorization over Z. The modular inputs (the f^2 cross-checks of item 6 and the irreducibility of f_n
@@ -259,7 +259,8 @@ The decisive object is f_n modulo Q. The record gives the following, with differ
   a product of coordinate squares and one sum of two squares.
 - **Observed modulo p, not exact.** On isotropic lines (a, b) of {Q = 0} over F_p, the root of z_s(a + s b) is a
   root of f of multiplicity 2 at n = 6 and n = 7 (`special_root_multiplicity` in `explore.json`). This is
-  consistent with f = Q a + z_s^2 g for a polynomial g not divisible by z_s; it is not a proof.
+  consistent with f = Q a + z_s^2 g for a polynomial g not divisible by z_s. The form itself is proved in
+  [Shape modulo Q](#shape-modulo-q).
 - **Hyperplane specificity.** The avoidance table (item 10) shows that z_s = 0 is the only coordinate hyperplane
   z_k = 0 whose Stiefel elements are all zero divisors in the tested family: for every k != s a disjoint-support
   Stiefel element avoiding z_k is invertible.
@@ -286,23 +287,52 @@ least two irreducible components over C, one of them the BCDI hyperplane section
 - the first arithmetic line with f_n irreducible over F_p: t = 52 at n = 7 and t = 112 at n = 8, the values the
   gate verifies.
 
+## Shape modulo Q
+
+For every n >= 5 there are polynomials a, g in Z[z] with f_n = Q a + z_s^2 g. Write z = w + z_s e_s with w_s = 0, and read z as
+an element of the complexified A_(n-1).
+
+1. Left multiplication by z is L_z = A(z, z), so det L_z = Pf A(z, z)^2 = Q^2 f_n(z)^2.
+2. With J = L_(e_s), J^2 = -1 and L_w J = -J L_w (the Lean theorem `Perp.mul_newest_mul` of `StiefelSupport.lean`). So
+   J^-1 L_z J = -L_(w - z_s e_s), and det L_z is even in z_s.
+3. On z_s = 0 write z = (u, v) as a double. The determinant formula one level below, as a polynomial identity, gives
+   det L_z = Q^4 f_(n-1)(u + i v)^2 f_(n-1)(u - i v)^2, so f_n = +-Q f_(n-1)(u + i v) f_(n-1)(u - i v) there, which is not the
+   zero polynomial.
+4. By 1 and 2, f_n(w - z_s e_s) = +-f_n(z), and by 3 the sign is +. So f_n - f_n(w) = z_s^2 b, and
+   f_n(w) = (Q - z_s^2) c with c = +-f_(n-1)(u + i v) f_(n-1)(u - i v) in Z[u, v]. Take a = c and g = b - c. []
+
+So f_n vanishes on {Q = z_s = 0} to order at least 2 modulo Q, which gives the zero divisors of BCDI Theorem 1.5 on Stiefel
+elements again. The argument is written and not formalized. A check at four points modulo each of the primes 998244353 and
+2013265921, for n = 4 to 7, agrees with the evenness and with step 3 with the sign +; it is not retained as a script.
+
+## Formalization
+
+gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers unless stated otherwise (files under
+`lean/GororobaMath/`):
+
+| Statement | Theorem | File, sha256 |
+|---|---|---|
+| `det L_y = N^4 |f_n(z)|^4`, `f_4 = Q`, `f_5 = Q G`, Q does not divide f_n for n >= 6 | `det_mulLeft_real`, `cofactorPolynomial_three`, `cofactorPolynomial_four`, `not_normPolynomial_dvd_cofactorPolynomial` | `CayleyDickson/DoublyPureDeterminant.lean`, `4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33` |
+| An invertible Stiefel element for every n >= 6 | `exists_stiefel_invertible_real` | `CayleyDickson/StiefelEveryDimension.lean`, `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2` |
+| Dimension 2^n - 6 of the Stiefel zero divisors for every n >= 6, and 2^n - 7 on unit pairs; degree 2^(n-2) - 2 of f_n; nullity at least 4 at n = 5 | `dimH_stiefelZeroDivisorSet`, `dimH_stiefelSet`, `totalDegree_cofactorPolynomial`, `four_le_finrank_ker_stiefel` | `CayleyDickson/StiefelZeroDivisorDimension.lean`, `bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256` |
+| Theorem 2 (index groups of order 16) for every n >= 5 | `stiefel_zero_divisor_of_index_group` | `CayleyDickson/StiefelIndexGroup.lean`, `e120c6afc234d34287d851818281c4a1c1f74b3f2b4813c4001dbb652e59d34e` |
+| The corollary on four coordinates for every n >= 4, with five the least support for n >= 6 | `stiefel_zero_divisor_of_card_le_four`, `isLeast_card_stiefel_regular` | `CayleyDickson/StiefelSupport.lean`, `9759f22d15bb9365fc04fccf2bff339132ba9b200b8b8203fb9b5a78e628e27f` |
+
+The dimension is the Hausdorff dimension in every neighborhood of every point of the set, in the coordinates z. The zero
+divisors are the y with y x = 0 for some x != 0. Not formalized: the irreducibility of f_n for n = 6, 7, 8, the components of
+{Q = f_n = 0}, and [Shape modulo Q](#shape-modulo-q). The rank transport is formalized through C_z
+(`nullity_mk_add_two_rank_add_four` of `CayleyDickson/CzComplexKernel.lean`), not through A(z, conj z).
+
 ## Open questions
 
-- The exact factorization of f_6 modulo Q and whether f = Q a + z_16^2 g holds with g irreducible mod Q. Not
-  decided: only slices and mod-p lines support it.
+- The factor g of [Shape modulo Q](#shape-modulo-q): whether it is irreducible modulo Q, and whether z_s divides it
+  there. The mod-p lines of `explore.json` find z_s in f_n with multiplicity exactly 2 at n = 6 and n = 7.
 - Absolute irreducibility of f_n for n = 6, 7, 8. The line argument proves irreducibility over Q only; over C the
   polynomial could split into Galois-conjugate factors.
 - The components of {Q = f_n = 0} other than {Q = z_s = 0}, their number and their real structure.
 - The irreducibility of f_n for n >= 9.
 - Products of the Stiefel elements with alternative elements (for example (e_1 + e_2) times an octonion
   element), listed in the task, were not run.
-- Formalization. gororoba-math proves in Lean, at commit `aa4d2c8c8`, the invertible element for every n >= 6
-  (`lean/GororobaMath/CayleyDickson/StiefelEveryDimension.lean`, sha256
-  `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2`) and, for every n >= 4, the corollary on at
-  most four coordinates with five as the least support for n >= 6
-  (`lean/GororobaMath/CayleyDickson/StiefelSupport.lean`, sha256
-  `e30a7bcf063c5e9c1a63c0b2ffa9b7578e46bc43a85596a0c0a0d720badba2e0`). Not formalized: Theorem 2 for five or more
-  coordinates with s among them, the cofactor and determinant identities, Q not dividing f_n, and the dimension.
 
 ## Literature
 
