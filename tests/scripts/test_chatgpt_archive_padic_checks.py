@@ -30,6 +30,18 @@ def test_controls_reject_wrong_statements() -> None:
         raise AssertionError("composition holds through dimension 8 and fails at 16")
     if claims.cover(0, 8, 1, 8) != 3 or min(claims.cut(0, 8, 1, 8)) != 1:
         raise AssertionError("cover and cut of [1, 8) at depth 3")
+    if claims.fewest_blocks(3, 1, 8) != 3 or claims.fewest_blocks(4, 0, 16) != 1:
+        raise AssertionError("fewest aligned blocks of [1, 8) and [0, 16)")
+    level_one = [int(x % 3 == 0) - int(x % 3 == 1) for x in range(27)]
+    level_two = [int(x % 9 == 0) - int(x % 9 == 3) for x in range(27)]
+    mixed = [a + b for a, b in zip(level_one, level_two, strict=True)]
+    if claims.vladimirov_apply(3, 3, 1, level_one) != [27 * v for v in level_one]:
+        raise AssertionError("level 1 at p = 3, N = 3, alpha = 1 has eigenvalue 27")
+    if claims.vladimirov_apply(3, 3, 1, level_two) != [99 * v for v in level_two]:
+        raise AssertionError("level 2 at p = 3, N = 3, alpha = 1 has eigenvalue 99")
+    image = claims.vladimirov_apply(3, 3, 1, mixed)
+    if any(image == [eigenvalue * v for v in mixed] for eigenvalue in (0, 27, 99, 315)):
+        raise AssertionError("a sum of two levels passes as an eigenvector")
 
 
 def test_every_check_passes_with_its_values() -> None:
@@ -46,7 +58,7 @@ def test_every_check_passes_with_its_values() -> None:
     if norms["squared_norm_sum"] != ["2", "2", "1"] or norms["maximum_norm_of_product"] != {"2": "1/2", "5": "1/5"}:
         raise AssertionError(f"norms {norms}")
     defects = norms["first_composition_defect_of_the_doubling"]
-    if [defects[d] for d in ("2", "4", "8")] != [None, None, None] or defects["16"] is None:
+    if [defects[d] for d in ("2", "4", "8")] != [None, None, None] or list(defects["16"]) != [1, 10, 4, 15]:
         raise AssertionError(f"composition defects {defects}")
     if record["small_identities"]["orders_of_2_modulo_p_to_m"]["7"] != [3, 21, 147, 1029]:
         raise AssertionError("orders of 2 modulo powers of 7")
@@ -56,11 +68,21 @@ def test_every_check_passes_with_its_values() -> None:
         raise AssertionError(f"finite sums {record['finite_sums']}")
     if record["exp_log_series"]["exp_9_minus_10_valuation"] != 4:
         raise AssertionError("exp(9) in Q_3")
-    if record["qp_basic_facts"]["digits_of_one_fifth_base_3"][:4] != [2, 0, 1, 2]:
+    if record["qp_basic_facts"]["digits_of_one_fifth_base_3"] != [2, 0, 1, 2, 1, 0, 1, 2, 1]:
         raise AssertionError("digits of 1/5")
-    if record["connes_distance"]["squared_distance_times_m_squared"]["4"] != "1/2":
+    distances = record["connes_distance"]["squared_distance_times_m_squared"]
+    if distances != {"2": "1", "3": "2/3", "4": "1/2", "5": "2/5", "6": "1/3"}:
         raise AssertionError("distance on K_4")
-    if record["dyadic_tree"]["lengths_cut_below_digit_sum"] != {"3": 2, "4": 6, "5": 13, "6": 31, "7": 67}:
+    if record["dyadic_tree"]["lengths_cut_below_digit_sum"] != {
+        "3": 2,
+        "4": 6,
+        "5": 13,
+        "6": 31,
+        "7": 67,
+        "8": 148,
+        "9": 315,
+        "10": 672,
+    }:
         raise AssertionError(f"dyadic tree {record['dyadic_tree']}")
     if record["dyadic_tree"]["largest_cover_excess_over_bound"] != 0:
         raise AssertionError("the cover bound is not attained")

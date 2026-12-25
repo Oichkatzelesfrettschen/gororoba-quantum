@@ -9,11 +9,13 @@ graph, cuts and covers of an interval of leaves in a binary tree, a carry lemma 
 x^2 = 1 modulo p^n, the Vladimirov operator on Z/p^N with Kozyrev's eigenvalues, a lattice sum against Sierpinski's
 constant, and the integer matrix K of scripts/sedenion_norm_defect_checks.py read modulo 2 and 3.
 
-Arithmetic is exact (int, Fraction, sympy, python-flint); finite_sums and lattice_inverse_squares alone compare floats
-with stated values. No value is drawn at random. Every loop is serial. Measured on the build host with the CI
-interpreter (CPython 3.14.7), warm, three runs: algebra_norms 33 ms, connes_distance 16 ms, vladimirov_on_ball 15 ms,
-dyadic_tree 10 to 14 ms, carry_lemma 10 ms, every other loop under 6 ms; small_identities takes about 0.1 s in SymPy
-simplification, which is no loop over items.
+Arithmetic is exact (int, Fraction, sympy, python-flint) with three named exceptions: finite_sums and
+lattice_inverse_squares compare floats with stated values, and connes_distance multiplies Gaussian integers below 2^53
+as complex floats, which is exact. No value is drawn at random. Every loop is serial and under 100 ms. Measured on the
+build host with the CI interpreter (CPython 3.14.7), warm, in two sessions of different load: algebra_norms 33 to 66 ms,
+connes_distance 16 to 30 ms, vladimirov_on_ball 24 to 27 ms, dyadic_tree 22 to 24 ms, carry_lemma 10 to 20 ms,
+weighted_real_series 10 ms, every other loop under 6 ms; small_identities takes 0.10 to 0.15 s in SymPy simplification,
+which is no loop over items.
 
 Usage:
     "$PYTHON" scripts/chatgpt_archive_padic_checks.py [--out FILE]
@@ -22,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import functools
 import itertools
 import json
 import math
@@ -117,6 +120,7 @@ def sums_of_squares() -> dict[str, object]:
         if (x * x + 7) % 2 ** (j + 1):
             x += 2 ** (j - 1)
     require((x * x + 7) % 2**bits == 0 and x % 2 == 1, "x^2 = -7 modulo 2^16")
+    require((x * x + 2 * 2 + 1 * 1 + 1 * 1 + 1) % 2**bits == 0, "-1 = x^2 + 2^2 + 1^2 + 1^2 modulo 2^16")
     require(
         all((1 + a * a + b * b + c * c) % 8 for a, b, c in itertools.product(range(8), repeat=3)),
         "four squares modulo 8",
@@ -152,10 +156,15 @@ def exp_log_series() -> dict[str, object]:
 def weighted_real_series() -> dict[str, object]:
     """Real series with p-adic weights that the archive calls convergent, and one infinite product."""
     fibonacci = [0, 1]
-    while len(fibonacci) < 100:
+    while len(fibonacci) < 301:
         fibonacci.append(fibonacci[-1] + fibonacci[-2])
+    power = (1, 0)  # phi^n as a + b phi with phi^2 = phi + 1, phi = (1 + sqrt 5)/2
+    for n in range(1, 301):
+        power = (power[1], power[0] + power[1])
+        require(power == (fibonacci[n - 1], fibonacci[n]), f"phi^{n} = F_{n - 1} + F_{n} phi")
+        require(abs_p(n, 3) == (1 if n % 3 else Fraction(1, 3 ** vp(n, 3))), f"|{n}|_3")
     growth = [fibonacci[n] for n in (31, 61, 91)]  # phi^n >= F_n, and |n|_3 = 1 for n = 1 (mod 3)
-    require(all(abs_p(n, 3) == 1 for n in (31, 61, 91)) and growth[0] < growth[1] < growth[2], "terms |n|_3 phi^n grow")
+    require(growth[0] < growth[1] < growth[2], "the lower bounds F_n of the terms |n|_3 phi^n grow")
     units = {str(p): sum(1 for n in range(1, 1001) if abs_p(n, p) == 1) for p in (2, 3, 5)}
     require(units == {"2": 500, "3": 667, "5": 800}, f"terms equal to 1 below 1001: {units}")
     for p in (2, 3):
@@ -172,7 +181,10 @@ def qp_basic_facts() -> dict[str, object]:
     require([abs_p(Fraction(1, 3**j), 3) for j in (1, 2, 3)] == [3, 9, 27], "|3^(-k)|_3 = 3^k")
     require(abs_p(Fraction(1, 3), 3) == 3 and abs_p(2, 3) == 1, "|1/3|_3 = 3 and |2|_3 = 1")
     v = vp(18, 3)
-    require(v == 2 and 18 % 3**v == 0 and 18 % 3 ** (v + 1) != 0, "the valuation is the largest power of 3 dividing 18")
+    require(
+        v == 2 and 18 % 3**v == 0 and 18 % 3 ** (v + 1) != 0,
+        "v_3(18) = 2 is the exponent of the largest power of 3 dividing 18",
+    )
     require(abs_p(1000, 2) == Fraction(1, 8) and abs_p(1000, 5) == Fraction(1, 125), "|1000|_2 and |1000|_5")
     inverse = pow(5, -1, 3**9)
     digits = [(inverse // 3**i) % 3 for i in range(9)]
@@ -252,8 +264,7 @@ def small_identities() -> dict[str, object]:
         require(root * root - root - q == 0, f"{root} is no root of x^2 - x - {q}")
         require(root == 1 + Fraction(q, root) and 1 + Fraction(1, root + q) != root, f"the two recurrences at q = {q}")
     small = (sp.sqrt(5) - 1) / 2
-    require(sp.simplify(small**3 - (sp.sqrt(5) - 2)) == 0, "((sqrt 5 - 1)/2)^3 = sqrt 5 - 2")
-    require(abs(float(4 + small**3) - 4.2360680) < 1e-7, "4 + phi^3 = 4.236068")
+    require(sp.simplify(4 + small**3 - (2 + sp.sqrt(5))) == 0, "4 + ((sqrt 5 - 1)/2)^3 = 2 + sqrt 5")
     periods = {str(q): [int(sp.n_order(2, q**m)) for m in (1, 2, 3, 4)] for q in (3, 5, 7)}
     require(
         periods == {"3": [2, 6, 18, 54], "5": [4, 20, 100, 500], "7": [3, 21, 147, 1029]}, f"orders of 2: {periods}"
@@ -385,11 +396,24 @@ def cut(lo: int, hi: int, start: int, end: int) -> tuple[int, int]:
     """Fewest tree edges cut below [lo, hi) with its root on the side of the interval, and on the other side."""
     if hi - lo == 1:
         return (0, UNREACHABLE) if start <= lo < end else (UNREACHABLE, 0)
+    if start <= lo and hi <= end:
+        return 0, 2  # a root on the other side of its own leaves loses both child edges
+    if end <= lo or hi <= start:
+        return 2, 0
     mid = (lo + hi) // 2
     left, right = cut(lo, mid, start, end), cut(mid, hi, start, end)
     inside = min(left[0], left[1] + 1) + min(right[0], right[1] + 1)
     outside = min(left[1], left[0] + 1) + min(right[1], right[0] + 1)
     return inside, outside
+
+
+def fewest_blocks(depth: int, start: int, end: int) -> int:
+    """Fewest aligned blocks of the tree of this depth that partition [start, end), over every such partition."""
+    best = [0] * (end + 1)
+    for position in range(end - 1, start - 1, -1):
+        sizes = [1 << k for k in range(depth + 1) if position % (1 << k) == 0 and position + (1 << k) <= end]
+        best[position] = 1 + min(best[position + size] for size in sizes)
+    return best[start]
 
 
 def greedy_cover(depth: int, start: int, length: int) -> int:
@@ -404,10 +428,11 @@ def greedy_cover(depth: int, start: int, length: int) -> int:
 
 
 def dyadic_tree() -> dict[str, object]:
-    """Intervals of leaves of the binary tree: partitions into aligned blocks at depths 3 to 6, edge cuts to depth 7.
+    """Intervals of leaves of the binary tree: partitions into aligned blocks at depths 3 to 6, edge cuts to depth 10.
 
-    With a(D) the number of lengths 0 < L < 2^D whose interval [0, L) is cut off by fewer edges than the binary digit
-    sum of L, b(D) = 2^D - a(D) satisfies b(D) = b(D - 1) + 2 b(D - 2) - b(D - 3) at D = 6 and 7.
+    The canonical cover is compared with the minimum over every partition at depths 3 to 5. With a(D) the number of
+    lengths 0 < L < 2^D whose interval [0, L) is cut off by fewer edges than the binary digit sum of L,
+    b(D) = 2^D - a(D) satisfies b(D) = b(D - 1) + 2 b(D - 2) - b(D - 3) at D = 6 to 10.
     """
     below: dict[str, list[int]] = {}
     excess = -UNREACHABLE
@@ -418,13 +443,17 @@ def dyadic_tree() -> dict[str, object]:
             for start in range(n - length + 1):
                 blocks = cover(0, n, start, start + length)
                 require(greedy_cover(depth, start, length) == blocks, f"greedy cover at {(depth, start, length)}")
+                if depth <= 5:
+                    fewest = fewest_blocks(depth, start, start + length)
+                    require(fewest == blocks, f"fewest blocks at {(depth, start, length)}: {fewest}")
                 excess = max(excess, blocks - length.bit_count() - (length.bit_length() - 1))
         below[str(depth)] = [L for L in range(1, n) if min(cut(0, n, 0, L)) < L.bit_count()]
         require(min(cut(0, n, 0, 7)) == (1 if depth == 3 else 2), f"cuts of [0, 7) at depth {depth}")
     require(excess == 0 and below["3"] == [6, 7], f"excess {excess}, lengths below the digit sum {below['3']}")
-    below["7"] = [L for L in range(1, 128) if min(cut(0, 128, 0, L)) < L.bit_count()]
-    rest = {depth: (1 << depth) - len(below[str(depth)]) for depth in range(3, 8)}
-    require(all(rest[d] == rest[d - 1] + 2 * rest[d - 2] - rest[d - 3] for d in (6, 7)), f"recurrence of {rest}")
+    for depth in range(7, 11):
+        below[str(depth)] = [L for L in range(1, 1 << depth) if min(cut(0, 1 << depth, 0, L)) < L.bit_count()]
+    rest = {depth: (1 << depth) - len(below[str(depth)]) for depth in range(3, 11)}
+    require(all(rest[d] == rest[d - 1] + 2 * rest[d - 2] - rest[d - 3] for d in range(6, 11)), f"recurrence of {rest}")
     return {
         "lengths_cut_below_digit_sum": {d: len(v) for d, v in below.items()},
         "largest_cover_excess_over_bound": excess,
@@ -483,6 +512,19 @@ def unit_square_roots() -> dict[str, object]:
     return {"solutions": counts, "first_difference": first_difference}
 
 
+@functools.cache
+def vladimirov_weights(p: int, depth: int, alpha: int) -> tuple[int, ...]:
+    """p^(v_p(z) (1 + alpha)) for the residues 0 < z < p^depth, and 0 at z = 0."""
+    return (0, *(p ** (vp(z, p) * (1 + alpha)) for z in range(1, p**depth)))
+
+
+def vladimirov_apply(p: int, depth: int, alpha: int, f: list[int]) -> list[int]:
+    """(L f)(x) = sum over y != x of p^(k (1 + alpha)) (f(x) - f(y)), k = v_p(x - y), on Z/p^depth."""
+    n = p**depth
+    weight = vladimirov_weights(p, depth, alpha)
+    return [sum(weight[(x - y) % n] * (f[x] - f[y]) for y in range(n)) for x in range(n)]
+
+
 def vladimirov_on_ball() -> dict[str, list[int]]:
     """The Vladimirov operator of integer order alpha on functions on Z/p^N, with Kozyrev's eigenvalues.
 
@@ -500,14 +542,12 @@ def vladimirov_on_ball() -> dict[str, list[int]]:
     out = {}
     for p, depth, alpha in ((2, 4, 1), (3, 3, 1), (3, 3, 2), (5, 2, 1)):
         n = p**depth
-        weight = [0] + [p ** (vp(z, p) * (1 + alpha)) for z in range(1, n)]
-
-        def apply(f: list[int], n: int = n, weight: list[int] = weight) -> list[int]:
-            return [sum(weight[(x - y) % n] * (f[x] - f[y]) for y in range(n)) for x in range(n)]
+        weight = vladimirov_weights(p, depth, alpha)
+        apply = functools.partial(vladimirov_apply, p, depth, alpha)
 
         require(apply([1] * n) == [0] * n, "L annihilates the constants")
         point = apply([1] + [0] * (n - 1))
-        require(any(point[1:]), "the indicator of a point is an eigenvector")
+        require(any(point[1:]), "the indicator of a point is no eigenvector")
         eigenvalues: list[int] = []
         total = 1
         for j in range(1, depth + 1):
@@ -558,7 +598,7 @@ def lattice_inverse_squares() -> dict[str, float]:
     difference = 4 * quadrant - 2 * math.pi * math.log(radius)
     require(abs(constant - 2.5849817596) < 1e-9, f"Sierpinski's constant {constant}")
     require(abs(difference - constant) < 2e-3, f"lattice sum minus 2 pi log R at R = {radius}: {difference}")
-    require(abs(2.58 - constant) < 5e-3 < 7e-3 < abs(2.59295 - constant), "the two reported values against K")
+    require(abs(2.58 - constant) < 5e-3 and abs(2.59295 - constant) > 7e-3, "the two reported values against K")
     return {"sierpinski_constant": round(constant, 9), "difference_at_radius_200": round(difference, 5)}
 
 
