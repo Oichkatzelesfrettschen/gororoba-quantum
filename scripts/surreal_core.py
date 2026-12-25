@@ -19,7 +19,8 @@ def _req(ok: object, what: str = "check") -> None:
 
 
 # ---- 1. forms -------------------------------------------------------------------------------------------------
-# A form is a pair (L, R) of frozensets of forms. It is a NUMBER when no member of L is >= any member of R.
+# A form is a pair (L, R) of frozensets of forms. It is a NUMBER when every option is a number and no member of L is >=
+# any member of R.
 def form(L=(), R=()):
     return (frozenset(L), frozenset(R))
 
@@ -303,7 +304,6 @@ def inverse_trunc(x, n):
     """First n terms of 1/x for x != 0 in normal form: 1/(a w^y (1 - u)) = a^-1 w^-y (1 + u + u^2 + ...), u of
     positive valuation."""
     (y, a) = x.leading()
-    CNF(((y, a),))
     linv = CNF(((-y, 1 / a),))
     u = ONE - x * linv
     acc = CZERO
@@ -324,6 +324,14 @@ def self_test():
     _req(eq(add(half, half), one) and eq(mul(half, two), one) and eq(mul(two, two), add(two, two)))
     _req(eq(form([m1], [one]), ZERO) and not is_number(form([one], [one])))  # {-1|1} = 0; {1|1} is no number
     _req(value(form([ZERO], [half])) == F(1, 4) and value(form([one, two], [])) == 3)
+    # hereditary condition: {{1|1} | } has no pair of options to compare, and it is no number
+    _req(not is_number(form([form([one], [one])])) and not is_number(form([], [form([one], [one])])))
+    # a form can be built later than its value: {-1 | 1} is built on day 2 and has the value 0 of day 0
+    _req([birthday_of_form(x) for x in (ZERO, one, two, half, form([m1], [one]))] == [0, 1, 2, 2, 2])
+    _req(dyadic_birthday(value(form([m1], [one]))) == 0)
+    # one-sided gaps, at integers and between them
+    _req([simplest_between(None, F(q)) for q in (F(1, 2), F(0), F(-1), F(-5, 2))] == [0, -1, -2, -3])
+    _req([simplest_between(F(q), None) for q in (F(-1, 2), F(0), F(1), F(5, 2))] == [0, 1, 2, 3])
     # day census: the numbers born by day n are the 2^(n+1) - 1 dyadics with birthday <= n
     vals = {F(0)}
     for n in range(1, 4):
@@ -371,6 +379,7 @@ def self_test():
         and (e * e).valuation() == _c(2)
         and ((w + 1) * (e - 3)).valuation() == (w + 1).valuation() + (e - 3).valuation()
     )
+    _req(_c(F(2, 3)).is_real() and CZERO.is_real() and not (w + 1).is_real() and not e.is_real())
     return "forms, values, 15-number census of day 3, sign expansions, normal forms: all identities hold"
 
 

@@ -11,7 +11,20 @@ from fractions import Fraction as F
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from surreal_core import CNF, CZERO, EPS, OMEGA, ONE, _c, dyadic_birthday, sign_expansion, simplest_between
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
+from surreal_core import (  # noqa: E402
+    CNF,
+    CZERO,
+    EPS,
+    OMEGA,
+    ONE,
+    _c,
+    dyadic_birthday,
+    sign_expansion,
+    simplest_between,
+)
+
+from parallel import ordered_map  # noqa: E402
 
 
 def require(c, msg):
@@ -111,7 +124,11 @@ def d3():
     # so the pencil is
 
     # not diagonalizable and the rank of W exceeds 2 over every field
-    N = [[0, 0], [1, 0]]
+    s = [[[W[(i, j, k)].terms[0][1] if W[(i, j, k)].terms else F(0) for k in (0, 1)] for j in (0, 1)] for i in (0, 1)]
+    det = s[0][0][0] * s[0][1][1] - s[0][0][1] * s[0][1][0]
+    require(det == -1, "the first slice of W is invertible")
+    inv = [[s[0][1][1] / det, -s[0][0][1] / det], [-s[0][1][0] / det, s[0][0][0] / det]]
+    N = [[sum(inv[i][k] * s[1][k][j] for k in (0, 1)) for j in (0, 1)] for i in (0, 1)]
     N2 = [[sum(N[i][k] * N[k][j] for k in (0, 1)) for j in (0, 1)] for i in (0, 1)]
     require(N2 == [[0, 0], [0, 0]] and N != [[0, 0], [0, 0]], "nilpotent pencil")
     e = EPS
@@ -200,12 +217,16 @@ def criterion(x):
     )
 
 
+def left_rank(x):
+    return rank(left_matrix(x))
+
+
 def d4():
     rng = random.Random(21753)
     # (i) the criterion against exact ranks: x = (a, b) is a zero divisor iff a, b are pure, orthogonal, of equal
     # nonzero norm
 
-    hits = 0
+    samples = []
     n_on = 0
     for trial in range(400):
         if trial % 2:
@@ -222,15 +243,18 @@ def d4():
                     break
             x = [F(v) for v in a + b]
             n_on += 1
-        r = rank(left_matrix(x))
+        samples.append(x)
+    hits = 0
+    for x, r in zip(samples, ordered_map(left_rank, samples), strict=True):
         c = criterion(x)
         require((r < 16) == c, f"criterion fails at {x!r}")
         require(r in (16, 12), "nullity is 0 or 4")
         hits += c
     require(n_on == 200 and hits >= 200, "both classes sampled")
-    # near misses: each single violation of the criterion at a point of the cone gives full rank
-    near = 0
-    while near < 60:
+    # near misses at points of the cone: x3 breaks the equality of the norms alone and x5 orthogonality alone; a real
+    # part added to a half (x1, x2) and a changed coordinate (x4) move the norm as well
+    cone, near = [], []
+    while len(cone) < 60:
         a = [0] + [rng.randint(-2, 2) for _ in range(7)]
         b = [0] + [rng.randint(-2, 2) for _ in range(7)]
         if not (
@@ -240,7 +264,7 @@ def d4():
         ):
             continue
         x = [F(v) for v in a + b]
-        require(rank(left_matrix(x)) == 12, "on the cone")
+        cone.append(x)
         x1 = x[:]
         x1[0] = F(rng.choice((-2, -1, 1, 2)))  # real part in the first half
         x2 = x[:]
@@ -250,13 +274,16 @@ def d4():
         x4 = x[:]
         x4[8 + j] += 1  # dot product a_j != 0 (norms may differ too)
         x5 = x[:8] + x[:8]  # b = a: pure, equal norms, not orthogonal
-        for k, xx in enumerate((x1, x2, x3, x4, x5), 1):
-            require(not criterion(xx) and rank(left_matrix(xx)) == 16, f"near miss {k} is singular at {xx!r}")
-        near += 1
-    y = [F(0)] * 16
-    y[1] = F(1)
-    y[9] = F(1)  # e1 + e9: orthogonality alone fails
-    require(not criterion(y) and rank(left_matrix(y)) == 16, "e1 + e9 is no zero divisor")
+        near += [x1, x2, x3, x4, x5]
+    require(set(ordered_map(left_rank, cone)) == {12}, "nullity 4 on the cone")
+    for xx, r in zip(near, ordered_map(left_rank, near), strict=True):
+        require(not criterion(xx) and r == 16, f"a near miss is singular at {xx!r}")
+    # one condition broken alone: a real part in the first half, one in the second, orthogonality (e1 + e9), the norms
+    for support, scale in (((0, 1, 10, 11), 1), ((2, 3, 8, 9), 1), ((1, 9), 1), ((1, 10), 2)):
+        y = [F(0)] * 16
+        for i in support:
+            y[i] = F(scale if i >= 8 else 1)
+        require(not criterion(y) and left_rank(y) == 16, f"the support {support} carries no zero divisor")
     # (i') T1, T2 and the sufficiency construction, exact in normal forms: valuations 0..3 or infinite on seven
     # coordinates
 
@@ -341,8 +368,9 @@ def d4():
     )
 
     def val(v):
-        return min((c.valuation() for c in v if c != CZERO), key=lambda z: z.terms[0][1] if z.terms else F(0))
+        return min(c.valuation() for c in v if c != CZERO)
 
+    require(val([OMEGA, _c(2)]) == _c(-1) and val([e * e, e]) == _c(1), "the least valuation in the order of the group")
     require(
         val(xs[:8]) == CZERO and val(xs[8:]) == CZERO and xs[2].valuation() == _c(1),
         "halves of valuation 0, one coordinate of valuation 1",
@@ -407,6 +435,35 @@ def dot(p, q):
     return sum((s * t for s, t in zip(p, q, strict=True)), F(0))
 
 
+def norm_terms(a):
+    """N(a)^2 - 4 W(a) for a = (p, q) with p_0 = 0, W = |p|^2 |q'|^2 - <p, q'>^2 and q' the pure part of q, as the sum
+    of (|p|^2 - |q'|^2)^2, 4 <p, q'>^2 and r (2 |p|^2 + 2 |q'|^2 + r) with r = q_0^2."""
+    p, q = a[1:8], a[9:]
+    pp, qq, pq, r = dot(p, p), dot(q, q), dot(p, q), a[8] * a[8]
+    terms = ((pp - qq) ** 2, 4 * pq * pq, r * (2 * pp + 2 * qq + r))
+    require(a[0] == 0 and sum(terms) == dot(a, a) ** 2 - 4 * (pp * qq - pq * pq), "the three terms sum to the quartic")
+    return terms
+
+
+def level_five_bounded(x):
+    """The three terms of each half are at most 4 N(a) N(b)."""
+    a, b = x[:16], x[16:]
+    return a[0] == b[0] == 0 and max(norm_terms(a) + norm_terms(b)) <= 4 * dot(a, a) * dot(b, b)
+
+
+def level_five_zero_divisor(item):
+    """An x with x y = 0 for y = e_i + s e_j, drawn from the kernel of y, or None when y is regular."""
+    i, j, s, coeffs = item
+    y = [F(0)] * 32
+    y[i], y[j] = F(1), F(s)
+    kernel = null_vectors(y)
+    if not kernel:
+        return None
+    x = [dot(coeffs[: len(kernel)], col) for col in zip(*kernel, strict=True)]
+    require(not any(cd_mul(x, y)), "x y = 0")
+    return x if any(x) else None
+
+
 def d5():
     rng = random.Random(40052)
     # (i) x y = 0 in A_4: the four halves are pure and pairwise orthogonal, and the halves of y have equal norm
@@ -448,10 +505,36 @@ def d5():
         w[1] = w[10] = F(1)
         w[2] = c
         require(rank(left_matrix(w)) == 32, "e1 + e10 + c e2 is regular at level 5")
+    # (v) the norm defect of the sedenion product is the coassociative form of R^7: for pure octonions
+    # (u x w).(r x s) - (u.r)(w.s) + (u.s)(w.r) = -<u, [w, r, s]> / 2 on every basis quadruple, both sides multilinear
+    units = [[int(i == j) for i in range(8)] for j in range(8)]
+    table = [[cd_mul(p, q) for q in units] for p in units]
+    for i, j, k, m in itertools.product(range(1, 8), repeat=4):
+        left = sum(table[i][j][c] * table[k][m][c] for c in range(1, 8)) - (i == k) * (j == m) + (i == m) * (j == k)
+        assoc = [p - q for p, q in zip(cd_mul(table[j][k], units[m]), cd_mul(units[j], table[k][m]), strict=True)]
+        require(2 * left == -assoc[i], f"defect form at {(i, j, k, m)}")
+    # (vi) level 5: every zero divisor (a, b) has the three terms of each half at most 4 N(a) N(b); a regular (a, b)
+    # breaks the bound, and singular ones with a small second half and one more coordinate of the same size keep it
+    items = []
+    for _ in range(160):
+        i, j = sorted(rng.sample(range(1, 32), 2))
+        items.append((i, j, rng.choice((-1, 1)), [F(rng.randint(-3, 3)) for _ in range(32)]))
+    found = [x for x in ordered_map(level_five_zero_divisor, items) if x is not None]
+    both = [x for x in found if any(x[:16]) and any(x[16:])]
+    require(len(both) >= 40 and all(level_five_bounded(x) for x in found), "the bound of level 5")
+    t = F(1, 10)
+    for extra in (8, 2):
+        for s, want in ((t, 28), (t / 1000, 32)):
+            w = [F(0)] * 32
+            w[1] = w[10] = F(1)
+            w[extra], w[17] = t, s
+            require(rank(left_matrix(w)) == want, f"rank of (e1 + e10 + t e{extra}, s e1) at s = {s}")
+            require(level_five_bounded(w) == (want == 28), "the bound separates the two sizes of s")
     return (
         "D5: halves of 60 x 5 vanishing sedenion products are pure, pairwise orthogonal and of equal norm in each "
         "factor; (e1, e2) and (e3, e4) meet these conditions and form no such pair; at level 5 (s z, t z) is singular "
-        "for every (s, t) != 0 and e1 + e10 + c e2 is regular"
+        "for every (s, t) != 0, e1 + e10 + c e2 is regular, and the bound 4 N(a) N(b) holds on "
+        f"{len(both)} zero divisors with two nonzero halves"
     )
 
 
