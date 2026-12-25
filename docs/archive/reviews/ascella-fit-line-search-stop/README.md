@@ -26,7 +26,8 @@ The written prediction expected four of the five first tests to pass on the earl
 expected RuntimeError where `require` raises ValueError. With the class corrected the earlier code refuses every stop,
 so only the accepted-stop test separates the two versions.
 
-Issue 805 stays open until a native darwin-arm64 run shows the planted test passing through the new branch.
+The owner chose on 2026-12-25 to merge without a macOS run. Issue 805 stays open until a native darwin-arm64 run
+shows the planted test passing through the new branch.
 
 ## Findings
 
@@ -40,6 +41,7 @@ Issue 805 stays open until a native darwin-arm64 run shows the planted test pass
 | opencode free reader 1 | the iterate sweep calls `stop_distance` and not `fit_parameters`, so removing the status gate leaves it green | boundary: the sweep guards the threshold (raising it to 5 turns two families red) and the status gate has its own test |
 | opencode free reader 2 | no darwin-arm64 run backs the removal of the macOS expectation; on Accelerate the stop may lie farther than 0.01 | boundary: recorded as not run. If the planted test fails there once runners return, the entry returns with the measured distance and issue 805 stays open |
 | opencode free reader 2 | the retained-record replay was not completed in the review | refuted for the first version of the rule: the replay gate exited 0 on this host; the full suite reruns it on the final head |
+| Codex (hosted round, head 9bb6b7005) | the iterate sweep ran twelve independent fits per family serially, outside `parallel.ordered_map` | fixed: the fits map through `ordered_map` and the acceptance checks follow |
 
 Both free readers confirmed the score and information against `log_likelihood` and `setting_probabilities`, the
 bound rule, and that removing each guard turns a test red.
