@@ -127,8 +127,27 @@ class Gate(unittest.TestCase):
     def test_controls_reject_signal_where_no_body_is(self) -> None:
         quiet = [Forced(s, NULL) for s in (-1.0, 0.0, 1.0)]
         self.assertEqual(controls_hold(quiet, quiet), ())
-        self.assertEqual(len(controls_hold([Forced(5.0, NULL)] * 3, quiet)), 1)
+        self.assertEqual(len(controls_hold([Forced(5.0, NULL)] * 3, quiet)), 2)
         self.assertEqual(len(controls_hold([], quiet)), 1)
+
+    def test_one_strong_control_among_eight_is_rejected(self) -> None:
+        quiet = [Forced(s, NULL) for s in (-1.0, 0.0, 1.0)]
+        mixed = [Forced(5.0, NULL)] + [Forced(0.0, NULL)] * 7
+        self.assertLess(abs(combined_z([f.p for f in mixed])), 3.0)
+        self.assertEqual(
+            controls_hold(mixed, quiet), ("control fails: 1 of the bodies without a usable position reach p 0.0063",)
+        )
+
+    def test_a_null_too_small_for_the_level_is_named(self) -> None:
+        small = [Forced(0.0, NULL[140:260])] * 8
+        self.assertTrue(any("cannot be tested" in reason for reason in controls_hold(small, small)))
+
+    def test_a_new_blind_find_is_better_and_an_unknown_name_is_refused(self) -> None:
+        base = forced(0.0)
+        self.assertEqual(judge(base, base, V, set(), {"b1"}).verdict, "better")
+        self.assertEqual(judge(base, base, V, {"b2"}, {"b1"}).verdict, "worse")
+        with self.assertRaises(ValueError):
+            judge(base, base, V, set(), {"ghost"})
 
     def test_sign_flip_counts_patterns(self) -> None:
         self.assertEqual(sign_flip_p([1.0, 2.0, 3.0]), 1 / 8)

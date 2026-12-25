@@ -23,7 +23,8 @@ each factor the ratio of two consecutive partial scores ([score_budget.py](../..
 ## Factors on injected bodies
 
 Bodies of 0.91 e/s with a Gaussian of 0.8 px: 36 on 6 cores of sector 19 (injected after the star model), 24 on 4 tiles
-of 140 px in each strip (injected before it). Geometric means ([score-factors.tsv](score-factors.tsv),
+of 140 px in each strip (injected before it). The table file holds four decimals: the script asserts the identity at
+full precision for every body, and the printed values satisfy it within 0.003. Geometric means ([score-factors.tsv](score-factors.tsv),
 `score_factors.py table`):
 
 | Sector | Images | Background | Bodies | Score | Z0 | c | v | r | h | s |
@@ -61,7 +62,8 @@ Readings:
 2. The star model raises the bound Z0 by 1.5 to 1.8 in all three sectors. The score follows in sector 19 alone. In
    the raw strips the 30 temporal modes of V2k30 already remove noise that is common to the pixels (v 2.12 and
    1.93), which is the part the star model removes.
-3. Sector 73 loses on three factors: 59 of its 215 bins are empty (c 0.80), V2k30 keeps 0.14 of a body there,
+3. Sector 73 loses on three factors: 59 of its 215 bins are empty, and on the 156 filled ones a track uses 104
+   (c 0.80, a share of weight); V2k30 keeps 0.14 of a body there,
    and V4 pays v 0.46 and a null width of 1.92. V4k10 scores 2.78 against 2.96: no tested
    background repairs it.
 4. Limits of the table: a tile of 140 px gives the temporal modes fewer pixels than the whole strip that the
@@ -94,7 +96,7 @@ T1	T3	net_mag	largest_family
 With the measured scores of 2010 WD81 the three sectors add 0.28 mag of signal and the family costs 0.26 to 0.34 mag,
 so a maximum over the family gains depth only above a one-sector threshold of about 7. The statistic in use,
 J = (S59 + S73) / sqrt(2), leaves sector 19 out: for 2010 WD81 it gives 8.06 against 5.77, a ratio of 1.40, where
-sector 19 alone gives 9.77 against 6.05, a ratio of 1.61. Hypothesis: the later sectors serve better as a test of
+sector 19 alone gives 9.77 against 6.047, a ratio of 1.61. Hypothesis: the later sectors serve better as a test of
 candidates that one sector ranks, where the number of trials is the number of candidates.
 
 ## Known bodies of CCD 3

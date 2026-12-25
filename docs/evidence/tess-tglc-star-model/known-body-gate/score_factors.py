@@ -3,10 +3,11 @@
   score_factors.py s19|strips SCRATCH OUT.tsv CONES [VARIANT,...]
   score_factors.py table OUT.tsv
 
-SCRATCH holds s19-ccd13 (binned, stage2) and s19-wide (strips 59-1-4 and 73-1-3) and motions.npz, the pixel motions of
-six retained test orbits in each strip. s19 takes 6 cores of CCD 3 and injects after the star model; strips takes 4 tiles
-of 140 px a strip, injects before it and queries Gaia DR3 for one cone a tile, kept under CONES. Every body has 0.91 e/s and a Gaussian of
-0.8 px. The columns are those of tess.score_budget; the identity is asserted for every row. Needs a GPU."""
+SCRATCH holds s19-ccd13 (binned, stage2) and s19-wide (strips 59-1-4 and 73-1-3). motions.npz beside this file holds
+the pixel motions of six retained test orbits in each strip. s19 takes 6 cores of CCD 3 and injects after the star
+model; strips takes 4 tiles of 140 px a strip, injects before it and queries Gaia DR3 for one cone a tile, kept under
+CONES. Every body has 0.91 e/s and a Gaussian of 0.8 px. The columns are those of tess.score_budget, rounded to four
+decimals; the identity is checked at full precision for every row. The scoring modes need a GPU."""
 
 import json
 import sys
@@ -47,10 +48,10 @@ SC = Path(sys.argv[2])
 H = SC
 WK = SC / "s19-ccd13"
 sys.path[:0] = [str(EV), str(EV / "search-limits"), str(EV.parents[2] / "gororoba_quantum")]
-import blind_s19_cross_search as xs
-import blind_search_ccd as ccd
+import blind_s19_cross_search as xs  # noqa: E402
+import blind_search_ccd as ccd  # noqa: E402
 
-from tess.blind_search import huber_kappa, matched_filter, score_images
+from tess.blind_search import huber_kappa, matched_filter, score_images  # noqa: E402
 
 A, KER, kap, TILE = 0.91, xs.gaussian_kernel(0.8), huber_kappa(), ccd.TILE
 GOLDEN = (0.7548776662466927, 0.5698402909980532)
@@ -128,7 +129,7 @@ def measure(field, tile, name, plain, inj, times, pos, tr, places):
 
 
 def spread(count, first=1):
-    """Points of the unit square from the additive recurrence of the plastic number: even cover, fixed by construction."""
+    """Points of the unit square from the additive recurrence of the plastic number: an even, fixed cover."""
     k = np.arange(first, first + count)[:, None]
     return (0.5 + k * np.array(GOLDEN)[None, :]) % 1.0
 

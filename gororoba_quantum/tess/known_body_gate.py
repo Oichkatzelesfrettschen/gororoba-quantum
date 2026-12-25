@@ -75,7 +75,8 @@ class Verdict:
 
 
 def controls_hold(lost: Sequence[Forced], wrong_track: Sequence[Forced]) -> tuple[str, ...]:
-    """Reasons to distrust the scores: a group without bodies on its tracks stands away from zero."""
+    """Reasons to distrust the scores: a group without bodies on its tracks stands away from zero, or one of its
+    tracks does at ALPHA over the size of the group. A null too small to reach that level is a reason as well."""
     reasons = []
     for name, group in (("bodies without a usable position", lost), ("time-reversed tracks", wrong_track)):
         if not group:
@@ -84,6 +85,12 @@ def controls_hold(lost: Sequence[Forced], wrong_track: Sequence[Forced]) -> tupl
         z = combined_z([f.p for f in group])
         if abs(z) > CONTROL_LIMIT:
             reasons.append(f"control fails: {name} combine to z {z:+.2f}")
+        level = ALPHA / len(group)
+        if min(len(f.null) for f in group) + 1 < 1.0 / level:
+            reasons.append(f"control cannot be tested: {name} need nulls of at least {math.ceil(1.0 / level)} scores")
+        strong = sum(f.p <= level for f in group)
+        if strong:
+            reasons.append(f"control fails: {strong} of the {name} reach p {level:.4f}")
     return tuple(reasons)
 
 
@@ -97,11 +104,14 @@ def judge(
     """Compare two runs on the same bodies. found_* are the bodies the blind search ranked above its threshold.
 
     The groups are all bodies, the bright and the faint ones. Worse: a blind find is lost, or the scores of a group
-    fall. Better: neither happens and the scores of a group rise. Each group of at least SMALLEST_GROUP bodies takes an
-    exact sign-flip test at ALPHA; a smaller one is named as untested.
+    fall. Better: neither happens, and a blind find is new or the scores of a group rise. Each group of at least
+    SMALLEST_GROUP bodies takes an exact sign-flip test at ALPHA; a smaller one is named as untested.
     """
     if set(before) != set(after) or not before:
         raise ValueError("both runs must score the same bodies")
+    unknown = (found_before | found_after) - set(before)
+    if unknown:
+        raise ValueError(f"blind finds outside the scored bodies: {sorted(unknown)}")
     worse: list[str] = []
     better: list[str] = []
     untested: list[str] = []
@@ -110,12 +120,12 @@ def judge(
         worse.append(f"lost blind find: {name}")
     for name in sorted(found_after - found_before):
         better.append(f"new blind find: {name}")
+    rises = bool(found_after - found_before)
     groups = {
         "all": list(before),
         "bright": [n for n in before if magnitude[n] < BRIGHT_V],
         "faint": [n for n in before if magnitude[n] >= BRIGHT_V],
     }
-    rises = False
     for group, names in groups.items():
         if len(names) < SMALLEST_GROUP:
             untested.append(f"{group} ({len(names)})")
