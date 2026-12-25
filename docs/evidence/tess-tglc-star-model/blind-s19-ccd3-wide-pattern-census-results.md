@@ -138,8 +138,8 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
   at most about 460, under the 2,063 the neighborhood bound needed at the first unit, and at the measured unit no K_w
   reaches the line; that bound rests on the continuum sizing, which the family-size item questions, and the verdict
   stays scoped to slabs 1 to 5. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
-  of reading it as empty; the retained wide output predates that refusal. The scorer's own fix is a model taken about a
-  feasible point and the same refusal in enumerate_slab.
+  of reading it as empty; the retained wide output predates that refusal. The scorer's fix and
+  the slab's count are in "Slab 6 prefilter" below.
 
 ## Replay
 
@@ -179,6 +179,31 @@ admission test, and no prefilter. The lattice spans 2.06 and 7.47 planes along g
   continuum estimate (5.37e9 in blind-s19-ccd3-wide-sizing.json) or equals it: 4.8e9 to 1.33e10, a ratio of 0.9 to 2.5.
 - The planes at -1 and 1 along axis 3 hold under 1 percent of the count.
 - A count outside that range rejects the single-plane reading for slab 6.
+
+### Result
+
+Both predictions hold. The prefilter keeps every admitted point of slab 6, and the slab holds 5.3e9 admitted lattice
+points that a wide family build would have dropped without a message.
+
+| Item | Predicted | Measured |
+|---|---|---|
+| Slab 6 center, model | infeasible, finite | infeasible, finite |
+| Admitted points beyond the 1.5 px radius | 0 | 0 of 1,893 (largest reach 1.064 px); 0 on every other slab |
+| Largest affine error | below 0.5 px | 0.082 px; 0.026 to 0.053 px on slabs 1 to 5 |
+| Admitted slab 6 points tested in sector 73 | 0 | 0 of 1,893, beside 0 of 3,822 in blind-s19-ccd3-wide-sizing.json; 262 are tested in sector 59 |
+| Admitted lattice points of slab 6 | 4.8e9 to 1.33e10 | 5.26e9 (standard error 0.06e9), 0.98 of the 5.37e9 in blind-s19-ccd3-wide-sizing.json |
+| Share of the planes at -1 and 1 along axis 3 | under 1 percent | 0: neither plane holds a sample inside the cube |
+
+- Outputs: [the prefilter check](blind-s19-ccd3-wide-prefilter-check.json) and
+  [the lattice count](blind-s19-ccd3-wide-member-count-slab6.json), both on the CPU path.
+- With 0 of 1,893 and 0 of 3,822 points in both later sectors, slab 6 adds no member to the two-sector score that these
+  samples can see. Both are Halton samples of one cube, and the step that wrote the sizing is not
+  retained, so they may share points and count as one line of evidence. The rule-of-three bound of the slab 6 item above
+  stands on the larger set.
+- The verdict above keeps its scope of slabs 1 to 5. The wide record is closed, and no wide score has run.
+- Slab 0 (15 to 20 au) has a second defect that changes no result. A corner probe lies so far off a strip that the pixel
+  polynomial overflows, so its generators are not finite and it has no lattice count (`generators_finite` is false in the
+  check). It admits 0 of 200,000 points here and 0 of 400,000 in the sizing.
 
 ## Seeds
 
