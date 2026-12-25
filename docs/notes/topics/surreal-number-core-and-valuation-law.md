@@ -56,7 +56,7 @@ titles stay private; this note paraphrases.
 
 | Construction | Earliest formula | Ruling | Reduces to |
 |---|---|---|---|
-| Surreal tensor | a named symbol without entries; later a trigonometric polynomial T(x) | undefined as written; repairable as a tensor with entries in No or in a Hahn field | D3: its rank is the border rank of its standard part |
+| Surreal tensor | a named symbol without entries; later a trigonometric polynomial T(x) | undefined as written; repairable as a tensor with entries in No or in a Hahn field | D3: over a real-closed field, the least rank among the tensors at infinitesimal distance from a real tensor is its real border rank; a single such tensor can have larger rank |
 | Surreal entropy | S(A_x) = x 2^-x ln 2 | well-defined | -p ln p at p = 2^-x; D1 and D2 |
 | Surreal recursion | S_(n+1) = S_n / 2 + f(n) | well-defined | a linear recurrence; the archive's continuum form has f' where the forcing belongs (D2) |
 | Surreal noncommutative algebra | a list of properties without a product; a star product a b + (i theta / 2){da, db} | undefined; the star product is the Moyal product to first order | crosswalk note, archive table |

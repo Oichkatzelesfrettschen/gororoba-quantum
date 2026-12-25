@@ -13,6 +13,7 @@ Rounds:
 4. opencode on deepseek-v4.1-flash (high), read-only, at 57e3a135c, on [second-brief.md](second-brief.md): verdict
    proceed, one wording defect and one answer to an open question.
 5. The Advisor, on 0b561a533 with the reconciliation below: four findings, fixed in the commit after it.
+6. Hosted Codex, at 4f5157e36: three findings, each correct, fixed in the commit after it.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -31,3 +32,6 @@ Rounds:
 | the Lean lemma on the real parts is cited without path and digest | Advisor | Fixed after 0b561a533 |
 | the pull-request body and this record lag the head | Advisor | Fixed after 0b561a533 |
 | D5 with a singular leading residue is not sufficient | opencode | Adopted after bf8726b2a, with a rewritten proof and exact ranks 20, 32 and 32 |
+| the table says that the rank of a surreal tensor is the border rank of its standard part | Codex | Fixed after 4f5157e36: the least rank over all infinitesimally close tensors |
+| the level-5 check bounds each of the three terms and not their sum | Codex | Fixed after 4f5157e36: the sum is checked, and an element with terms 0, 4 and 5 against 6 is rejected |
+| two batches of 60 items fall below the pool threshold of 64 and run serially | Codex | Fixed after 4f5157e36: min_items=2 |

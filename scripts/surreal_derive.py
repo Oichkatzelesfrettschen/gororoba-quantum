@@ -337,7 +337,7 @@ def d4():
         x4[8 + j] += 1  # dot product a_j != 0 (norms may differ too)
         x5 = x[:8] + x[:8]  # b = a: pure, equal norms, not orthogonal
         near += [x1, x2, x3, x4, x5]
-    require(set(ordered_map(left_rank, cone)) == {12}, "nullity 4 on the cone")
+    require(set(ordered_map(left_rank, cone, min_items=2)) == {12}, "nullity 4 on the cone")
     for xx, r in zip(near, ordered_map(left_rank, near), strict=True):
         require(not criterion(xx) and r == 16, f"a near miss is singular at {xx!r}")
     # one condition broken alone: a real part in the first half, one in the second, orthogonality (e1 + e9), the norms
@@ -485,9 +485,9 @@ def norm_terms(a):
 
 
 def level_five_bounded(x):
-    """The three terms of each half are at most 4 N(a) N(b)."""
+    """N(a)^2 - 4 w(a)^2 <= 4 N(a) N(b) and the same with a and b exchanged, for halves with real part zero."""
     a, b = x[:16], x[16:]
-    return a[0] == b[0] == 0 and max(norm_terms(a) + norm_terms(b)) <= 4 * dot(a, a) * dot(b, b)
+    return a[0] == b[0] == 0 and max(sum(norm_terms(a)), sum(norm_terms(b))) <= 4 * dot(a, a) * dot(b, b)
 
 
 def level_five_zero_divisor(item):
@@ -511,7 +511,7 @@ def d5():
         x = [F(v) for _ in range(2) for v in [0, *(rng.randint(-2, 2) for _ in range(7))]]
         if criterion(x):
             items.append((x, [F(rng.randint(-3, 3)) for _ in range(4)]))
-    ordered_map(check_vanishing_halves, items)
+    ordered_map(check_vanishing_halves, items, min_items=2)
     # (ii) these conditions do not describe the pairs: (e1, e2) annihilates no nonzero (s e3, t e4)
     x = [F(0)] * 16
     x[1] = x[8 + 2] = F(1)
@@ -534,8 +534,13 @@ def d5():
     # (v) the norm defect of the sedenion product is the coassociative form of R^7: for pure octonions
     # (u x w).(r x s) - (u.r)(w.s) + (u.s)(w.r) = -<u, [w, r, s]> / 2 on every basis quadruple, both sides multilinear
     ordered_map(check_defect_form, range(1, 8), min_items=2)
-    # (vi) level 5: every zero divisor (a, b) has the three terms of each half at most 4 N(a) N(b); a regular (a, b)
-    # breaks the bound, and singular ones with a small second half and one more coordinate of the same size keep it
+    # (vi) level 5: every zero divisor (a, b) meets N(a)^2 - 4 w(a)^2 <= 4 N(a) N(b), the bound on the sum of the three
+    # terms; a regular (a, b) breaks it, and singular ones with a small second half and one more coordinate of the same
+    # size keep it. The control has terms 0, 4 and 5 against 6, so each term alone passes and the sum fails
+    control = [F(0)] * 32
+    control[1] = control[8] = control[9] = F(1)
+    control[17] = control[18] = F(1, 2)
+    require(max(norm_terms(control[:16])) <= 6 and not level_five_bounded(control), "the sum is bounded, not each term")
     items = []
     for _ in range(160):
         i, j = sorted(rng.sample(range(1, 32), 2))
