@@ -98,3 +98,12 @@ Change before the second run: 120 of the 600 bodies with V under 20, tracks from
 
 Outcome of K9 (first run): refuted. On the confirmation tiles of sector 73 V2k30 scores 2.79 and 3.31, V4k10 2.63 and 3.05, V4k3 2.23 and 2.58; no variant passes V2k30.
 Outcome of K8, second run: (a) the median measured flux is 0.80 of the expected one on raw images (0.70 to 0.89) and 0.78 on star-subtracted ones, at the lower edge of the predicted range and inside the falsifier; at offset places it is 0.00 to 0.02. (b) Star model over raw in z: median 1.11 (0.92 to 1.42), below the predicted 1.2 and above the falsifier 1.1; 1.21 for the 35 bodies beyond V 19.5, 1.02 for the 21 brighter than 19, whose bins reach the clip of the score. (c) Null scatter 1.09 and 1.21: holds. 79 of 120 bodies have more than 60 bins on the images.
+
+## K11 written 2026-12-25T01:05Z, before the run: the gate on a known-bad real input
+
+Input: CCD 3, V4, every catalog position moved by 6 columns and 4 rows (no body on any track), against the retained V4 scores.
+Predicted: verdict worse (exit 1), with the fall of all bodies as a reason.
+Counts against: undecided or better. Then eight bodies cannot even show the loss of every body.
+Two attempts stopped before a verdict: a position rounded past a core edge, then a run that ended without a message; one body's score of the first was read. The scorer was changed in between (a window that crosses a core edge is skipped).
+
+Outcome of K11, 2026-12-25T03:18Z: held. On the eight usable bodies scored in both runs the gate reads worse: all fall by 4.64 in z, the six faint ones by 1.79; the largest z on a moved position is 1.10. The exit status 1 comes as well from the coverage rule, since one lost body leaves its core by the move. On real data this shows the loss of every scored body (248835 has no score) and no smaller loss.

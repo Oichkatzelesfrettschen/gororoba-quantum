@@ -24,7 +24,10 @@ each factor the ratio of two consecutive partial scores ([score_budget.py](../..
 
 Bodies of 0.91 e/s with a Gaussian of 0.8 px: 36 on 6 cores of sector 19 (injected after the star model), 24 on 4 tiles
 of 140 px in each strip (injected before it). The table file holds four decimals: the script asserts the identity at
-full precision for every body, and the printed values satisfy it within 0.003. Geometric means ([score-factors.tsv](score-factors.tsv),
+full precision for every body, and the printed values satisfy it within 0.003. The column increase holds the change of
+the track's own score, which differs from the response by the change of the weights: over the 432 rows (84 injected tracks under the image and
+background settings of the table) their ratio has a median of 1.0001 and lies between 0.990 and 1.023. The rerun that added the column returned every earlier
+column unchanged. Geometric means ([score-factors.tsv](score-factors.tsv),
 `score_factors.py table`):
 
 | Sector | Images | Background | Bodies | Score | Z0 | c | v | r | h | s |
@@ -89,16 +92,17 @@ T1	T3	net_mag	largest_family
 6.615	8.71	-0.016	4.0e+06
 7.167	9.14	+0.018	5.4e+07
 7.950	9.77	+0.059	3.1e+09
-injected bodies: signal gain 1.239
+injected bodies: signal gain 1.224
 T1	T3	net_mag	largest_family
-6.047	8.29	-0.110	2.2e+04
-6.502	8.63	-0.075	9.9e+04
-6.615	8.71	-0.067	1.5e+05
-7.167	9.14	-0.032	1.1e+06
-7.950	9.77	+0.008	2.7e+07
+6.047	8.29	-0.122	1.1e+04
+6.502	8.63	-0.087	4.6e+04
+6.615	8.71	-0.079	6.7e+04
+7.167	9.14	-0.045	4.5e+05
+7.950	9.77	-0.004	8.6e+06
 ```
 
-The scores 9.77, 6.02 and 5.38 of 2010 WD81 are forced scores on star-subtracted cutouts (gls-flux-results.md), a
+The second block takes its three scores from score-factors.tsv (star-subtracted, V2k30): for bodies like the injected
+ones the family costs depth at every threshold listed. The scores 9.77, 6.02 and 5.38 of 2010 WD81 are forced scores on star-subtracted cutouts (gls-flux-results.md), a
 body of CCD 4 at 58 au; the strip scorer of the family search has produced no score of it. Under those scores three
 sectors add 0.28 mag of signal and the family costs 0.26 to 0.34 mag, so a maximum over the family gains depth only
 above a one-sector threshold of about 7. As an illustration with the same scores: J = (S59 + S73) / sqrt(2), which
@@ -138,8 +142,15 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   without new noise; the sign-flip test reads the agreement of signs, so a loss that leaves the noise untouched is
   seen at any size.
 - A real change draws the noise again. Between V2k30 and V4 the seven bodies other than 523746 differ by a standard
-  deviation of 1.1 in z, so a mean change under about 0.8 among the faint bodies stays undecided.
-- A known-bad run on the images (the catalog positions moved by `--offset`) is not run in this record.
+  deviation of 1.1 in z. As a rough scale, the gate's own figure 1.645 s / sqrt(n) gives 0.74 for six bodies with that
+  scatter, and 0.80 for the retained faint group, whose scatter is 1.19. It is no boundary of the verdict, since the
+  sign-flip test reads signs and magnitudes together: five falls of 0.01 and one of 2.7 are worse at p 1/64 with a
+  mean of 0.46.
+- A known-bad run on the images: with every catalog position moved by 6 columns and 4 rows (`--offset 6,4`, V4) the
+  gate reads worse against the retained V4 scores on the eight usable bodies scored in both runs (248835 has no
+  score): they fall by 4.64 in z on average, the six faint ones by 1.79, and none exceeds z 1.10 on the moved positions. One lost body leaves its core by the move, so the command also reports
+  that the runs cover other controls and exits 1 (record K11). This shows the loss of every scored body; no smaller
+  loss has been shown on real data.
 
 ## Limits
 

@@ -72,6 +72,15 @@ class Budget(unittest.TestCase):
         self.assertAlmostEqual(product, direct, places=10)
         self.assertAlmostEqual(b.kept, 1.0, places=6)
 
+    def test_increase_equals_the_response_only_at_unchanged_weights(self) -> None:
+        same = budget()[0]
+        self.assertAlmostEqual(same.increase, same.score, places=10)
+        one = np.ones((1, 3, 3))
+        plain, injected = (1.0 * one, 1.0 * one, 1.0 * one), (3.0 * one, 4.0 * one, 2.0 * one)
+        b = score_budget(plain, injected, np.ones((3, 3)), np.array([[1.0, 1.0]]), 1.0, 1.0)
+        self.assertAlmostEqual(b.increase, 0.0, places=12)
+        self.assertGreater(b.score, 0.4)
+
     def test_each_planted_fault_is_named(self) -> None:
         good = budget()[0]
         for fault, name in (({"kept": 0.5}, "kept"), ({"drop": 20}, "coverage"), ({"loud": 2.0}, "variance")):
@@ -89,6 +98,12 @@ class Budget(unittest.TestCase):
             score_budget(images[0], images[1], white, track + 40, 30.0, 1.0)
         with self.assertRaises(ValueError):
             score_budget(images[0], images[0], white, track, 30.0, 1.0)
+
+    def test_a_track_without_support_is_refused_before_any_division(self) -> None:
+        _, images, track = budget()
+        empty = tuple((f, np.zeros_like(w), u) for f, w, u in images)
+        with self.assertRaises(ValueError):
+            score_budget(empty[0], empty[1], np.ones((32, 32)), track, 30.0, 1.0)
 
     def test_bin_noise_ignores_slow_structure_and_empty_bins(self) -> None:
         cube = noise((400, 4, 4)) + np.linspace(0, 50, 400)[:, None, None]
@@ -162,6 +177,14 @@ class Gate(unittest.TestCase):
 
 
 class BreakEven(unittest.TestCase):
+    def test_injected_scores_come_from_the_retained_table(self) -> None:
+        s19, s59, s73 = break_even.injected_scores()
+        self.assertAlmostEqual(s19, 9.35, delta=0.02)
+        self.assertAlmostEqual(s59, 5.90, delta=0.02)
+        self.assertAlmostEqual(s73, 2.96, delta=0.02)
+        members = break_even.independent_members(break_even.FAMILY_THRESHOLD, break_even.FAMILY_LEVEL)
+        self.assertLess(break_even.net_depth(7.95, members, break_even.signal_gain((s19, s59, s73))), 0.0)
+
     def test_threshold_keeps_the_false_alarm_rate(self) -> None:
         high = break_even.joint_threshold(6.0, 1e7)
         self.assertAlmostEqual(1e7 * math.erfc(high / math.sqrt(2)) / math.erfc(6.0 / math.sqrt(2)), 1.0, places=6)
@@ -208,6 +231,56 @@ class Command(unittest.TestCase):
         for r in rows:
             self.assertEqual(r["class"] == "usable", float(r["sigma3_arcsec"]) < 5.0, r["name"])
 
+    def test_a_window_cut_by_the_edge_is_no_score(self) -> None:
+        scores = np.zeros((60, 60))
+        scores[20, 2] = 9.0
+        self.assertTrue(math.isnan(kbs.window_at(scores, 0, 20)))
+        self.assertEqual(kbs.window_at(scores, 1, 20), 9.0)
+        self.assertEqual(kbs.window_at(scores, 4, 20), 0.0)
+        self.assertTrue(math.isnan(kbs.window_at(scores, 60, 60)))
+        self.assertTrue(math.isnan(kbs.window_at(np.full((60, 60), np.nan), 30, 30)))
+
+    def partial(self, folder: str, source: Path, drop: str, name: str) -> Path:
+        """A copy of a score file without the entries whose key starts with drop."""
+        with np.load(source) as data:
+            kept = {k: data[k] for k in data.files if not k.startswith(drop)}
+        path = Path(folder) / f"{name}.npz"
+        np.savez(path, allow_pickle=False, **kept)
+        return path
+
+    def test_runs_that_cover_other_bodies_or_controls_give_no_verdict(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base, up = self.store(d, "base", 0.0), self.store(d, "up", 0.5)
+            body = next(b["name"] for b in kbs.read_bodies() if b["class"] == "usable")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                dropped = kbs.judge_cmd(base, self.partial(d, up, f"body|{body}", "dropped"), set(), set())
+            self.assertEqual(dropped, 1)
+            self.assertIn(f"scored in one run only (usable): {body}", out.getvalue())
+            self.assertIn("better", out.getvalue())
+            self.assertEqual(self.verdict(self.partial(d, base, f"body|{body}", "less"), up), 1)
+            self.assertEqual(self.verdict(self.partial(d, base, f"backward|{body}", "old"), up), 1)
+            self.assertEqual(self.verdict(base, self.partial(d, up, f"backward|{body}", "new")), 1)
+            self.assertEqual(self.verdict(base, up), 0)
+
+    def test_a_blind_find_outside_the_scored_bodies_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base, up = self.store(d, "base", 0.0), self.store(d, "up", 0.5)
+            self.assertEqual(self.verdict(base, up, {"ghost"}), 1)
+            self.assertEqual(self.verdict(base, up), 0)
+
+    def test_failed_controls_of_the_before_run_stop_the_comparison(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.verdict(self.store(d, "leak", 0.0, lost=1.9), self.store(d, "up", 0.5)), 1)
+
+    def test_each_skip_has_its_own_reason(self) -> None:
+        self.assertEqual(kbs.skip_reason(math.nan, 500, 0, 20, 60), "the window crosses the edge of the core")
+        self.assertEqual(kbs.skip_reason(math.nan, 50, 59, 20, 60), "the window crosses the edge of the core")
+        self.assertEqual(kbs.skip_reason(math.nan, 500, 30, 30, 60), "no finite score in the window")
+        self.assertEqual(kbs.skip_reason(1.0, 50, 30, 30, 60), "fewer than 100 null places")
+        with self.assertRaises(ValueError):
+            kbs.skip_reason(1.0, 500, 30, 30, 60)
+
     def test_peak_is_read_at_the_body_and_left_out_of_the_null(self) -> None:
         scores = np.zeros((60, 60))
         scores[21, 31] = 9.0
@@ -215,8 +288,7 @@ class Command(unittest.TestCase):
         self.assertEqual(peak, 9.0)
         self.assertEqual(float(null.max()), 0.0)
         self.assertEqual(kbs.body_and_null(scores, 10, 50)[0], 0.0)
-        with self.assertRaises(ValueError):
-            kbs.body_and_null(scores, 60, 20)
+        self.assertTrue(math.isnan(kbs.body_and_null(scores, 62, 20)[0]))
 
 
 if __name__ == "__main__":

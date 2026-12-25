@@ -10103,7 +10103,7 @@
         },
         {
           "path": "docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json",
-          "sha256": "6fb01a709c8b09f400e035941a688038fde651f6d0565392aa4a0029804c8c6e"
+          "sha256": "9268eae39b9997979e47a3502248b83de5d42b7218f18123aaab09e0f64f4534"
         },
         {
           "path": "docs/evidence/a5-kernel-bundles-nullity8/q1-homology-screen-result.json",
@@ -20799,6 +20799,86 @@
       "assumptions": [
         "A sample without exactly one click inside modes 16 to 20 scores 0 and stays in the denominator."
       ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-a5-complex-kernel-second-star",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "On a second star of IQM Garnet, which shares no qubit with the first one, the preregistered rule reads \"does not recur\" for the displacement of the complex nullity of e_1 + i e_18 (s124, exact value 4): N_c is 4.43 +- 0.23 before the null subtraction and 4.02 +- 0.26 after it. The other strata read 13.25 +- 0.21 and 16.12 +- 0.13 before and 12.84 +- 0.24 and 15.71 +- 0.18 after it (exact 12 and 16), within the tolerance of 2.0; the s808 null reads 8.41 +- 0.11 (exact 8), and every control holds.",
+      "boundary": "The standard errors exceed the planned 0.13 and 0.16, and the 0.17 and 0.21 of the kept-shot floor; the s124 visibility reads 0.41 against 0.63 in the calibration model, so the circuit loses more signal on this star than the model holds. After the subtraction the reading lies 2.6 standard errors below the mean of the first star's two runs (4.74 +- 0.10), and before it 1.0 below (4.67 +- 0.09): the rule compares with 4 and not with the first star, and this comparison, made after the run, does not separate the two stars. Before the subtraction s124 lies 1.88 standard errors above 4, near the limit of 2. s412 reads 3.6 standard errors above 12 after the subtraction, so the displacement of a stratum by less than one unit is no property of s124 or of the first star alone. The run supports no displacement of s124 resolved on this star and leaves the seat of the first star's displacement open: the consequence that the outcome table of the case gives for \"does not recur\", the first star as the seat, is stronger than these errors carry.",
+      "documents": [
+        "results/iqm/proposals/a5-complex-kernel-garnet-star/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/analysis.json",
+          "sha256": "761955ec1496125bfe93a4da06e01299d0c6090595cc3e45eb134618e1b68200"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/results.json",
+          "sha256": "692d233c7eea39b2804dd26f7ea5e4dcfaba363b631407c5bef93865c0c59e28"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/prediction.json",
+          "sha256": "30bce88ee1ecd0d0cca74f6e9232788de0fcb2cb8e8b1fa19394d73a99fbeca1"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "iqm-garnet-a5-complex-kernel-star"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-mock-second-star-and-grover4-depth-acceptance",
+      "statement": "The garnet:mock jobs of 2026-12-24 accept the second-star A_5 kernel case (100 circuits at 5,000 shots) and the four-qubit Grover depth case (20 circuits at 20,000 shots). They keep 28.0 and 25.0 % of requested shots after zero heralding, bill 3 s each at 0 credits and report compile estimates of 8.12 and 8.12 s of execution.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "A service fact of that date. Mock counts carry no physical statement.",
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-24T050235Z-garnet_mock-a5-complex-kernel-garnet-star-kernel/cases.json",
+          "sha256": "1572e08c940520e6366e300e8703d39e84b187e1f2e607bce3aede34cbbd2fa1"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050235Z-garnet_mock-a5-complex-kernel-garnet-star-kernel/submission.json",
+          "sha256": "10734149564b29e37bf3848264e26d0d351c3bf23d77a77b90dfa047159faebb"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050235Z-garnet_mock-a5-complex-kernel-garnet-star-kernel/results.json",
+          "sha256": "f8a9ddedbe8455b26ebc492c4921b909d345e02cef1b7a5132e897f001611e11"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover/cases.json",
+          "sha256": "8a4a72c142700d957e23bd7e7b15025b9abda18f52bbae9b5b35d54bad45509d"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover/submission.json",
+          "sha256": "8732521761291d8e749b2e44945898a98f616fd72e15562ce979672109513450"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover/results.json",
+          "sha256": "8c0aedb614cdcc5d8b2495167d4da6053a078338634489c1980a20e46813c1ab"
+        }
+      ],
+      "documents": [
+        "results/iqm/proposals/a5-complex-kernel-garnet-star/CASE.md",
+        "results/iqm/proposals/grover4-depth-garnet/CASE.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "iqm-garnet-mock-a5-complex-kernel-star",
+        "iqm-garnet-mock-grover4-depth"
+      ],
+      "assumptions": [],
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null

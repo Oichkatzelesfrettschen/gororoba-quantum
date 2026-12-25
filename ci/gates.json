@@ -5669,6 +5669,42 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_strata.py --check docs/evidence/cd-null-operand-strata/result.json",
+      "name": "core-cd-null-operand-strata",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-null-operand-strata/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_strata.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_null_operand_strata.py --self-test",
+      "name": "core-cd-null-operand-strata-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_box_kite_strut_counts.py --check docs/evidence/cd-box-kite-strut-counts/result.json",
+      "name": "core-cd-box-kite-strut-counts",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-box-kite-strut-counts/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_box_kite_strut_counts.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_box_kite_strut_counts.py --self-test",
+      "name": "core-cd-box-kite-strut-counts-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_potent_counts.py --check docs/evidence/cd-potent-counts/result.json",
       "name": "core-cd-potent-counts",
       "seconds": 15.0,
