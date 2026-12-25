@@ -71,7 +71,7 @@ The purpose, stated so a researcher can read it, is three questions:
 
 | Question | Who answers it | When |
 |---|---|---|
-| Does this change keep the contracts of the tree? | `pr.yml`: `tests` (unit tests on synthetic inputs, providers mocked); `lint` and `types` run beside it | every ready pull request and every push to main; a draft runs `contracts`, `lint` and `types` |
+| Does this change keep the contracts of the tree? | `pr.yml`: `tests` (unit tests on synthetic inputs, providers mocked); `lint` and `types` run beside it | every pull request and every push to main; `full.yml` runs the x64 suite nightly |
 | Does a proof still compile? | `ci/check_rocq.sh` of gororoba-math, which holds the sources; the retained bundles replay through its `ci/replay_quantum_bundles.sh` | a pull request in gororoba-math; on demand here |
 | Do the retained artifacts behind each claim still replay? | `sh ci/pr_checks.sh gates`, by hand | after a pin or producer change |
 
@@ -96,7 +96,7 @@ column names the check that would let the sentence leave.
 | Spend and publication | Every provider job, paid upload, notebook session, timeslot and provider QRNG read waits for the owner's written case naming the question, why simulation cannot answer it, backend, shots, seconds and credits; IBM `--submit` goes through `scripts/approved_run.sh`; `GOROROBA_IBM_ACCOUNT` is fixed across a case's dry run, submit and collect; Open Quantum's public plan publishes the upload; free QRNG draws, calibration reads, transpilation, local simulation, retrieval and `--preserve-raw` need no case | harness denies on every submit entry point; launcher refusals for the routing split |
 | Other workers | No cancellation of a job this session did not submit without the cancellation-authority record | the validator in front of each cancel tool |
 | Retained data | Raw provider data, approval-hashed records and published replay bundles keep their path and bytes and a correction is a new file; a derived analysis that a ledger binds is corrected in place with its ledger; `raw/<job_id>/` is never rewritten; external-only sources live in the private documents repository | the replay gates, selected by reach |
-| Shared history | Merge commits; retarget a stacked PR before deleting its base; Codex is the only hosted reviewer and reviews once per head, a second time only after the operator review changed code; the six required `pr.yml` checks admit a merge and no local gate run precedes a push | repository merge setting; the review scripts |
+| Shared history | Merge commits; retarget a stacked PR before deleting its base; Codex is the only hosted reviewer and reviews once per head, a second time only after the operator review changed code; the five required `pr.yml` checks admit a merge and no local gate run precedes a push | repository merge setting; the review scripts |
 | Claims | A mock timing never enters a claim or a figure; a new seed literal comes from a registered draw and a seed that reproduces a retained record keeps its value; hardware numbers and algebraic conventions come from the registered artifacts, never from recall | the claim checker; `ci/seed_provenance.py`, which already runs |
 | Routing | 14 qubits or fewer on Kaggle; 16 or more, or a device question, on IBM with a case saying why Aer cannot; 15 waits for a case naming the substrate | launcher refusals |
 

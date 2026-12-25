@@ -191,13 +191,18 @@ tests | contracts)
 	if [ "$check" = contracts ]; then
 		set -- tests/gororoba_quantum/test_contract_suites.py "$@"
 	elif [ $# -eq 0 ]; then
-		# TEST_SHARD splits the suite between two pr.yml jobs: tests/scripts holds about half of its test time.
+		# TEST_SHARD splits the suite: K/N by measured time in pr.yml, core and scripts between two jobs of full.yml.
 		case ${TEST_SHARD:-all} in
 		all) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py ;;
 		core) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py --ignore=tests/scripts ;;
 		scripts) set -- tests/scripts ;;
+		*/*)
+			files=$("$PYTHON" ci/shard_tests.py "$TEST_SHARD") || exit 2
+			# shellcheck disable=SC2086 # one path a line, and no test file name holds a space
+			set -- $files
+			;;
 		*)
-			echo "pr_checks.sh: TEST_SHARD must be all, core or scripts, not $TEST_SHARD" >&2
+			echo "pr_checks.sh: TEST_SHARD must be all, core, scripts or K/N, not $TEST_SHARD" >&2
 			exit 2
 			;;
 		esac
