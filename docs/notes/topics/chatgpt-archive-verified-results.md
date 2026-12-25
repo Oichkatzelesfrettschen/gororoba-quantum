@@ -376,10 +376,11 @@ tripotent. Later screens are described below the list. These statements have a s
 - **Fails [T].** "The integral of |(-Laplacian)^alpha f|^2 over R^8 is the double integral of |f(x) - f(y)|^2 / |x - y|^(8 + 2 alpha)." Under f(lambda x) the first
   scales as lambda^(4 alpha - 8) and the second as lambda^(2 alpha - 8).
 
-Later screens read the paragraphs of the 58 conversations that name one of these subjects or hold notation (2026-12-24 and 2026-12-25). The last one took 11,097
-paragraphs with notation and no such term, 3.3 million characters. It recovered 23 of 26 planted paragraphs known to hold claims, so about one such paragraph in nine may
-be missed. It returned 801 claims: 331 state nothing checkable, 381 are standard facts, 83 fail and 6 repeat one statement that holds. None is new. Prose with neither
-notation nor such a term, code blocks and paragraphs under 80 characters were left out. The claims on operators:
+Later screens read every paragraph of the 58 conversations with at least 80 characters that names one of these subjects or holds notation (2026-12-24 and
+2026-12-25). The last two took the 16,449 paragraphs with notation and no such term, 4.7 million characters, and returned 1,131 claims. Each was judged against its
+paragraph or by an exact check: 307 state nothing checkable, 605 are standard, 194 fail, 20 hold by a short argument, and 5 were left undecided. Of 26 planted paragraphs
+that name the subjects, the two screens returned 23 and 22. Of 39 paragraphs of this text that earlier work had cited, they returned 19; most of the others state physics or
+arithmetic outside these subjects, but a claim may have been missed. Prose with neither notation nor such a term, code blocks and shorter paragraphs were left out. The claims on operators:
 
 - **Fails [T].** "If O^4 = O or O^7 = O, repeated passes converge." O^k = O makes every orbit periodic from the first step, with a period that divides k - 1. A
   cyclic permutation of three points has O^4 = O and does not converge.
