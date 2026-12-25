@@ -1826,7 +1826,7 @@
       "cwd": "docs/evidence/cd-gram-wick-transfer",
       "cmd": "\"$PYTHON\" -B -W error ../../../ci/replay_check.py record.json -- sh -c 'exec \"$PYTHON\" -B -W error wick_transfer.py >\"$1\"' sh '{out}'",
       "name": "core-cd-gram-wick-transfer",
-      "seconds": 13.0,
+      "seconds": 9.0,
       "workers": 2,
       "replays": [
         "docs/evidence/cd-gram-wick-transfer/record.json"
