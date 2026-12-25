@@ -9,7 +9,7 @@ octonions, a doubling rule beside the one that composes, and the graph of the tw
 
 Arithmetic is exact (int); octonions with half-integer coordinates are stored doubled. No value is drawn at random.
 Every loop is serial and under 100 ms. Whole functions, measured warm on the build host in several runs of different
-load: half_integer_octonions 73 to 97 ms, zero_product_graphs 93 to 95 ms, table_symmetries 40 to 72 ms, every other one
+load: half_integer_octonions 73 to 97 ms, zero_product_graphs 67 to 71 ms, table_symmetries 40 to 72 ms, every other one
 under 26 ms.
 
 Usage:
@@ -293,6 +293,8 @@ def two_term_graph(dim: int) -> tuple[int, dict[int, int]]:
         if c in {a, b}:
             require(not types, f"the vertex {(a, b)} meets itself or its exchange at {dim}")
             continue
+        lifted = s[h + b][h + d], s[a][h + d], s[h + b][c]
+        require(lifted == (s[d][b], s[d][a], -s[b][c]), f"doubling rule at {(dim, a, b, c, d)}")
         associates = s[a][c] * s[a ^ c][b] == s[c][b] * s[a][c ^ b]
         require(len(types) == (not associates), f"edge and associator at {(dim, a, b, c, d)}")
         require(zero_types(s, a, b, d, c) == [-t for t in types], f"exchange at {(dim, a, b, c, d)}")

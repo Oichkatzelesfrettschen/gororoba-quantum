@@ -697,11 +697,11 @@ r_m = G/2 - 1 = 2^(t-1) - 1. [T]
 
 104 conversations reach a threshold in a count of lattice terms: named lattices, their invariants, integer rings, point tables
 and codebooks. A screen by Claude Haiku returned 5,718 claims, of which 1,636 concern lattices, integer orders, point tables
-or zero-divisor graphs. Each of these has a verdict on what the conversation states, in a table kept beside the export: 348
-hold, 474 agree with published results, 185 hold in part, 322 fail, 146 cannot be reproduced, 105 are vague and 56 are
-undecided, so 24 percent of the 1,329 decided claims fail. Limits: 879 of the 1,636 have one reader, and most published
-results were recalled and not read again. On the 757 with a second blind reader the two agreed on 69 percent of the verdicts
-before adjudication. The items below rest on none of this: a sentence tagged [E] is computed by the function of
+or zero-divisor graphs. Each of these has a verdict on what the conversation states, in a table kept beside the export: 468
+hold, 378 agree with published results, 199 hold in part, 318 fail, 153 cannot be reproduced, 117 are vague and 3 are
+undecided, so 23 percent of the 1,363 decided claims fail. Limits: 137 of the 1,636 have one reader, 48 of the published
+results were read again at a source, and 116 verdicts rest on recall alone. Before adjudication a second blind reader agreed with the
+first verdict on 69 percent of 757 claims and on 78 percent of 742 others. The items below rest on none of this: a sentence tagged [E] is computed by the function of
 [scripts/chatgpt_archive_lattice_checks.py](../../../scripts/chatgpt_archive_lattice_checks.py) named in parentheses, and [its
 test](../../../tests/scripts/test_chatgpt_archive_lattice_checks.py) runs nightly in `full.yml`.
 
@@ -759,9 +759,10 @@ Write x y for the product of units, which is a unit up to sign. Distinct imagina
 adjacent neither to itself nor to its exchange (b, a): in both products the two components ask for opposite values of s t. [T] The statements
 below leave these cells out.
 
-1. (a, b) ~ (c, d) exactly when e_a, e_c, e_b do not associate, and the graph has E = (h - 2)(h - 4)(h + 6)/4 edges in all. [T] Both components of
-   the product hold two terms on one unit, and they vanish for some signs exactly when s(a,c) s(d,b) = -s(d,a) s(b,c), where s(x,y) is the sign of
-   e_x e_y and d = a xor b xor c. The rules above give s(a xor c, b) = -s(d,b), s(a, c xor b) = s(d,a) and s(c,b) = -s(b,c), so
+1. (a, b) ~ (c, d) exactly when e_a, e_c, e_b do not associate, and the graph has E = (h - 2)(h - 4)(h + 6)/4 edges in all. [T] Let s(x,y) be the
+   sign of e_x e_y. The doubling (p, q)(r, u) = (p r - u* q, u p + q r*) gives s(h+b,h+d) = s(d,b), s(a,h+d) = s(d,a) and s(h+b,c) = -s(b,c). Both
+   components of the product hold two terms on one unit. They vanish exactly when s t = -s(a,c) s(d,b) and s t = s(d,a) s(b,c), so some signs give
+   0 exactly when s(a,c) s(d,b) = -s(d,a) s(b,c), an equation in the algebra of dimension h, where d = a xor b xor c. The rules above give s(a xor c, b) = -s(d,b), s(a, c xor b) = s(d,a) and s(c,b) = -s(b,c), so
    (e_a e_c) e_b = e_a (e_c e_b) reads s(a,c) s(d,b) = s(b,c) s(d,a). Two units generate an associative algebra, so a
    non-associating triple has independent indices, and then (a, b) and (c, d) are vertices, distinct and not exchanged. Ordered edges and ordered
    non-associating triples of dimension h thus correspond one to one. The relation ~ is symmetric by anticommutation, so E is half the number
