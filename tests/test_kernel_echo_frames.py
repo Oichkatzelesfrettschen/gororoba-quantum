@@ -11,6 +11,7 @@ from qiskit import QuantumCircuit
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_echo_frames_check as check  # noqa: E402
 import kernel_echo_frames_rule as rule  # noqa: E402
 
 import kernel_echo_frames as family  # noqa: E402
@@ -40,7 +41,7 @@ def rows() -> dict:
 
 
 def test_every_form_keeps_the_law_of_its_source_and_reads_the_exact_value(rows: dict) -> None:
-    require(len(rows) == 240, f"{len(rows)} circuits")
+    require(len(rows) == check.CIRCUITS == 240, f"{len(rows)} circuits")
     dist = {}
     for key in family.selector_wires():
         want = family.law(family.source_of(*key).circuit)
@@ -104,6 +105,21 @@ def test_the_verdict_names_what_removes_the_imbalance(squares: tuple[int, ...], 
     require(found == name, f"{found} instead of {name}")
 
 
+@pytest.mark.parametrize(
+    ("levels", "name"),
+    [
+        ((0.30, 0.30, 0.30, 0.40), "none"),
+        ((0.30, 0.30, 0.34, 0.40), "echo"),
+        ((0.30, 0.34, 0.30, 0.40), "frames"),
+        ((0.30, 0.34, 0.34, 0.40), "both"),
+        ((0.30, 0.319, 0.319, 0.40), "none"),
+    ],
+)
+def test_the_gain_names_the_factor_that_raises_the_contrast(levels: tuple[float, ...], name: str) -> None:
+    found = rule.gain({cell: (v, 0.004) for cell, v in zip(CELLS, levels, strict=True)})
+    require(found == name, f"{found} instead of {name}")
+
+
 def test_an_error_of_changing_sign_is_seen_and_noise_is_not() -> None:
     draws = np.random.default_rng(COUNT_SEED)
     wires = family.selector_wires()
@@ -129,3 +145,53 @@ def test_an_error_of_changing_sign_is_seen_and_noise_is_not() -> None:
     planted, clean = rule.judge(counts(0.12)), rule.judge(counts(0.0))
     require({r["verdict"] for r in planted.values()} == {"frames"}, f"{planted}")
     require({r["verdict"] for r in clean.values()} == {"quiet"}, f"{clean}")
+
+
+def test_the_check_refuses_a_slow_gate_and_a_plan_beside_the_case() -> None:
+    layout = [109, 110, 108, 118, 111, 107]
+    pub = {"components": ["a"], "target_gate_lower_bound_dt": 3000}
+
+    def plan(layouts: list[list[int]], shots: int = family.SHOTS, delay: float = 0.00002) -> dict:
+        template = {"assignments": [{"initial_layout": row} for row in layouts]}
+        return {
+            "shots": shots,
+            "policy": {"rep_delay_seconds": delay},
+            "execution_pubs": [pub] * 240,
+            "groups": [{"group": family.FAMILY, "tile_template": template}],
+        }
+
+    qubits = [*layout, 7]
+    length: dict[check.Gate, int] = {(name, (q,)): family.SX_DT for name in ("sx", "x") for q in qubits}
+    length |= {("cz", (a, b)): family.CZ_DT for a in qubits for b in qubits}
+    good = plan([layout] * 5)
+    require(check.failures(good, length, 4e-9) == [], f"{check.failures(good, length, 4e-9)}")
+    slow = length | {("cz", (layout[1], layout[4])): 20}
+    refused: dict[str, tuple[dict, dict[check.Gate, int]]] = {
+        "slow cz": (good, slow),
+        "four placements": (plan([layout] * 4), length),
+        "excluded qubit": (plan([[7, *layout[1:]]] * 5), length),
+        "other shots": (plan([layout] * 5, shots=100), length),
+        "price": (plan([layout] * 5, delay=0.001), length),
+    }
+    for name, (record, times) in refused.items():
+        require(check.failures(record, times, 4e-9) != [], f"{name}: admitted")
+
+
+def test_a_collected_job_gives_the_counts_of_the_rule_and_refuses_a_gap(rows: dict) -> None:
+    draws = np.random.default_rng(COUNT_SEED)
+    laws = {}
+    for name, circuit in rows.items():
+        size = 2**circuit.num_clbits
+        laws[name] = [draws.multinomial(family.SHOTS, np.full(size, 1 / size)) for _ in range(5)]
+    measured = {n: [list(np.round(v / family.SHOTS, 6)) for v in row] for n, row in laws.items()}
+    executed = {n: {"shots": family.SHOTS} for n in laws}
+    counts = rule.collected({"measured": measured, "executed": executed}, set(rows))
+    require(len(counts) == 5, f"{len(counts)} placements")
+    for name, row in laws.items():
+        for placement, value in enumerate(row):
+            require(bool((counts[placement][name] == value).all()), f"{name} placement {placement} differs")
+    with pytest.raises(ValueError, match="shots"):
+        rule.collected({"measured": measured, "executed": {n: {"shots": 100} for n in laws}}, set(rows))
+    measured.popitem()
+    with pytest.raises(ValueError, match="circuits"):
+        rule.collected({"measured": measured, "executed": executed}, set(rows))

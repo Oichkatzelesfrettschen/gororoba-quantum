@@ -56,8 +56,11 @@ FRAME_SEED = 974  # index 57 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.j
 ROUTE_SEED = 53704  # index 58 of the same draw
 SX_DT, CZ_DT = 8, 17  # durations on ibm_kingston in dt of 4 ns
 SHORTEST_ECHO = 40  # dt; a shorter wait keeps its plain delay
-SHOTS, REPLICAS = 2048, 8
-REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 45
+SHOTS, REPLICAS = 4096, 8
+REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 60
+# Qubits 0 to 4 and 16 by the rule of the kernel-map runs; 7, 30, 34 and 138 end the four couplers whose cz takes longer
+# than CZ_DT (read 2026-12-25), which would add waits that the circuits do not hold.
+EXCLUDED = frozenset({0, 1, 2, 3, 4, 7, 16, 30, 34, 138})
 
 
 class Source(NamedTuple):
@@ -266,7 +269,7 @@ def exposure_holds(args: Any) -> bool:
         "max_execution_seconds": CEILING_SECONDS,
         "max_total_execution_seconds": CEILING_SECONDS,
         "reserve_seconds": 60,
-        "exclude_qubits": {"ibm_kingston": frozenset({0, 1, 2, 3, 4, 16})},
+        "exclude_qubits": {"ibm_kingston": EXCLUDED},
     }
     return not (args.dd or args.twirl or args.isolated_reference) and all(
         getattr(args, name) == value for name, value in fixed.items()

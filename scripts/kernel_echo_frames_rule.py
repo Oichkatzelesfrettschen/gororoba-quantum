@@ -10,17 +10,23 @@ one placement to the next, and their mean over the placements hides them. The ru
 over the placements, as the product of e from two halves of the job: the two copies of the fixed form, or four frames
 each. Counting noise and the scatter between frames have mean 0 in that product.
 
+The contrast c_C + c_R gives a second reading of the same counts: an error that turns the phases lowers it on every
+placement, whatever its sign, and an echo or the mean over frames restores a part of it.
+
 simulate plants errors in a density matrix of the six wires: depolarizing gates, T1 and T2 at all times, a steady
 frequency offset per wire and a ZZ coupling per edge (the errors of a wait), and a phase per cz (an error of a gate).
 Exploratory.
 
-Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N] [--out FILE]
+--run reads a collected job in place of the simulation: the law of each circuit on each placement in collect.json.
+
+Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N | --run DIRECTORY] [--out FILE]
 """
 
 from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
 import math
 import sys
@@ -32,20 +38,23 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import kernel_echo_frames as family  # noqa: E402
+import law_encoding  # noqa: E402
 import parallel  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 SEEN, READABLE = 3.0, 0.1  # standard errors of a mean square, and the least contrast of a cell that is read
 NOISE = 1.54  # variance of equal circuits over shot noise, as in the Garnet runs
 FEWEST = 5  # placements
+LEAST_GAIN = 0.02  # of the contrast; the pulses of an echo alone move it by less
 SIMULATION_SEED = 46769  # index 59 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
 CELLS = [(echo, form) for echo in family.ECHOES for form in ("fixed", "random")]
 FORMS = {"fixed": [f"c{n}" for n in range(family.COPIES)], "random": [f"f{n}" for n in range(family.FRAMES)]}
 DT = 4e-9
 
 
-def halves(counts: list[dict[str, Array]], operand: str, echo: str, form: str) -> tuple[Array, Array, Array]:
-    """The imbalance e of both halves of a cell (placement, half), its variance, and the contrast per placement."""
+def halves(counts: list[dict[str, Array]], operand: str, echo: str, form: str) -> tuple[Array, Array, Array, Array]:
+    """The imbalance e of both halves of a cell (placement, half), its variance, and the contrast per placement with
+    its variance."""
     wires, t = family.selector_wires(), (family.EXACT[operand] - 8) / 8
     names = np.array(FORMS[form]).reshape(2, -1)
     weights = np.array([1 - t, -(1 - t), -(1 + t), 1 + t])  # complex minus and plus, real minus and plus
@@ -70,7 +79,8 @@ def halves(counts: list[dict[str, Array]], operand: str, echo: str, form: str) -
     pooled = freq.mean(1, keepdims=True)
     variance = NOISE * (weights**2 * pooled * (1 - pooled)).sum(2) / (shots * names.shape[1])
     signal = freq.mean(1) @ np.array([1, -1, 1, -1])
-    return freq @ weights, np.repeat(variance, 2, axis=1), signal
+    spread = NOISE * (pooled * (1 - pooled)).sum((1, 2)) / (2 * shots * names.shape[1])
+    return freq @ weights, np.repeat(variance, 2, axis=1), signal, spread
 
 
 def square(e: Array, variance: Array) -> tuple[float, float]:
@@ -86,12 +96,15 @@ def judge(counts: list[dict[str, Array]]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for operand in family.EXACT:
         cells = {cell: halves(counts, operand, *cell) for cell in CELLS}
-        mean = {cell: square(e, v) for cell, (e, v, _) in cells.items()}
-        contrast = {cell: abs(float(signal.mean())) for cell, (_, _, signal) in cells.items()}
+        mean = {cell: square(e, v) for cell, (e, v, _, _) in cells.items()}
+        level = {cell: (float(s.mean()), math.sqrt(float(w.sum())) / len(s)) for cell, (_, _, s, w) in cells.items()}
+        level = {cell: (abs(value), error) for cell, (value, error) in level.items()}
+        contrast = {cell: value for cell, (value, _) in level.items()}
         out[operand] = {
             "verdict": verdict(mean, contrast),
+            "gain": gain(level),
             "square": {" ".join(c): [round(x, 6) for x in v] for c, v in mean.items()},
-            "contrast": {" ".join(c): round(v, 3) for c, v in contrast.items()},
+            "contrast": {" ".join(c): [round(x, 4) for x in v] for c, v in level.items()},
         }
     return out
 
@@ -111,6 +124,18 @@ def verdict(mean: dict[tuple[str, str], tuple[float, float]], contrast: dict[tup
     if echo or frames:
         return "either" if echo and frames else "echo" if echo else "frames"
     return "both together" if removes(("on", "random")) else "neither"
+
+
+def gain(level: dict[tuple[str, str], tuple[float, float]]) -> str:
+    """Which factor alone raises the contrast of the plain cell, by SEEN errors and LEAST_GAIN."""
+    plain, error = level[("off", "fixed")]
+
+    def raises(cell: tuple[str, str]) -> bool:
+        value, own = level[cell]
+        return value - plain >= max(SEEN * math.hypot(error, own), LEAST_GAIN)
+
+    echo, frames = raises(("on", "fixed")), raises(("off", "random"))
+    return "both" if echo and frames else "echo" if echo else "frames" if frames else "none"
 
 
 # Planted errors: detuning in kHz per wire and zz in kHz per edge (standard deviations over devices), phase in rad per
@@ -222,8 +247,11 @@ def simulate(trials: int) -> dict[str, Any]:
         out[name] = {
             o: {
                 "verdicts": dict(sorted(collections.Counter(r["verdict"] for r in found[o]).items())),
+                "gains": dict(sorted(collections.Counter(r["gain"] for r in found[o]).items())),
                 "square": [round(float(np.mean([r["square"][" ".join(c)][0] for r in found[o]])), 6) for c in CELLS],
-                "contrast": [round(float(np.mean([r["contrast"][" ".join(c)] for r in found[o]])), 3) for c in CELLS],
+                "contrast": [
+                    round(float(np.mean([r["contrast"][" ".join(c)][0] for r in found[o]])), 3) for c in CELLS
+                ],
             }
             for o in family.EXACT
         }
@@ -231,12 +259,43 @@ def simulate(trials: int) -> dict[str, Any]:
     return {"schema": "kernel-echo-frames-simulation-v2", "trials": trials, "cells": order, "planted": out}
 
 
+def collected(entry: dict[str, Any], names: set[str]) -> list[dict[str, Array]]:
+    """Outcome counts by circuit name per placement, from the group entry of collect.json."""
+    if set(entry["measured"]) != names:
+        raise ValueError(f"{len(set(entry['measured']) ^ names)} circuits missing or beside the family")
+    laws = {name: [np.asarray(law_encoding.dense(d), dtype=float) for d in entry["measured"][name]] for name in names}
+    placements = {len(v) for v in laws.values()}
+    if len(placements) != 1:
+        raise ValueError(f"placements differ between circuits: {sorted(placements)}")
+    shots = {name: int(entry["executed"][name]["shots"]) for name in names}
+    if set(shots.values()) != {family.SHOTS}:
+        raise ValueError(f"shots {sorted(set(shots.values()))}, not {family.SHOTS}")
+    return [{name: np.rint(laws[name][p] * family.SHOTS) for name in names} for p in range(placements.pop())]
+
+
+def analyze(run: Path) -> dict[str, Any]:
+    data = (run / "collect.json").read_bytes()
+    entries = [e for e in json.loads(data) if e.get("group") == family.FAMILY]
+    if len(entries) != 1:
+        raise ValueError(f"{len(entries)} entries of {family.FAMILY}")
+    counts = collected(entries[0], {c.name for c in family.circuits()})
+    return {
+        "schema": "kernel-echo-frames-analysis-v1",
+        "collect_sha256": hashlib.sha256(data).hexdigest(),
+        "job_id": entries[0]["job_id"],
+        "placements": len(counts),
+        "operands": judge(counts),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--trials", type=int, default=64)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--trials", type=int, default=64)
+    source.add_argument("--run", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    text = json.dumps(simulate(args.trials), indent=1) + "\n"
+    text = json.dumps(analyze(args.run) if args.run else simulate(args.trials), indent=1) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")
     else:
