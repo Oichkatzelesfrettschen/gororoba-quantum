@@ -178,8 +178,10 @@ Verdict of V2k30 against V4 over CCDs 3 and 4 ([verdict.txt](verdict.txt), gate 
 
 Limits of this run:
 
-- The scoring window is 240 by 90 px wider than the core, the engine's 80 by 24, so a score differs from
-  forced-scores.tsv (2010 WD81 under V2k30: 10.32 here, 10.92 there).
+- 2010 WD81 reads 10.32 under V2k30 here and 10.92 in forced-scores.tsv. hypothesis: the scoring window causes the
+  difference, 240 by 90 px wider than the core here and 80 by 24 in the engine.
+- A body counts as covered when the tables hold its own core. A body within 2 px of a core edge whose neighbor core is
+  absent can read as a miss; no usable body lies that close to a core edge.
 - The CCD 4 work directory is a rebuild with 190 bins; its replay of the retained 2010 WD81 score agrees to 0.0000 on
   one core, and the content of the other frames is unverified.
 - A change in z is not a change in score: 2010 WD81 falls from 11.11 to 10.32 in score and rises from 11.42 to 15.22

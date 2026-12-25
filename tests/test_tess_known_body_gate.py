@@ -654,6 +654,7 @@ class Ccds(unittest.TestCase):
         with self.assertRaises(ValueError):
             sign_flip_p(np.ones(25))
 
+    @pytest.mark.audit
     def test_the_body_table_follows_its_generator(self) -> None:
         import make_bodies
 
