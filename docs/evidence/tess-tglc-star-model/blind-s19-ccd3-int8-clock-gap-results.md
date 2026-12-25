@@ -99,14 +99,24 @@ Two profiled launches each run; the two launches agree within the ranges given.
 One reading: unlocked, the L2 clock runs at 0.877 of the SM clock, against 0.970 when locked at 1,500 MHz, and the
 DRAM clock is fixed. So at the high unlocked clock each memory access costs more SM cycles, and the small-tile kernel
 with 64 threads a block cannot hide them.
-- Support: the 4090's probe at 1,947 MHz keeps 466.1 a cycle.
+- Limit: the L2-to-SM clock ratio changes 0.970 / 0.877 = 1.106-fold, while cycles per product grow 49.09 / 39.41
+  = 1.246-fold. The L2 ratio alone can carry at most about 43 percent of the loss.
+- Rival: DRAM latency counted in SM cycles. The DRAM clock is fixed and the SM clock rises 1.734-fold, so 33.5
+  percent of the locked cycles exposed to DRAM reproduce the 1.246-fold growth. The rival predicts about 417 a
+  clock at a locked 2,000 MHz, where the L2 reading predicts about 463.
+- The 4090's probe keeps 466.1 a cycle at 1,947 MHz. It records no L2 or DRAM clock, so it fits either reading.
 - Against: the two unlocked launches show the L2 clock rising with the SM clock (2,242 to 2,308 MHz) at a fixed ratio.
   An earlier draft of this record read a plateau near 2.24 GHz, and these launches do not show one. The sweep
   prediction committed before this correction keeps that plateau as its stated test.
 - Against: DRAM throughput reads about 69 percent at both clocks, although the duration differs 1.39-fold. The
-  profile therefore does not show which memory level stalls the kernel.
+  profile therefore does not show which memory level stalls the kernel. Equal percentages over durations 1.394-fold
+  apart would mean 1.40 times the DRAM traffic a product when locked, which neither reading predicts. The Nsight
+  Compute Profiling Guide states that a throughput metric returns the largest percentage of its constituent counters,
+  so the percentage need not measure bytes.
 - Next check, queued behind the build host GPU lock: a locked-clock sweep on the RTX 4070 Ti from 1,500 to 2,800
-  MHz, with predictions committed first (cf3bec1c8). It reads the L2-to-SM clock ratio at each step.
+  MHz, with predictions committed first (cf3bec1c8, and an addendum naming the DRAM rival). It reads the L2-to-SM
+  clock ratio and the DRAM bytes per product at each step. The 2,000 MHz step separates the two readings: about 417
+  for the DRAM rival, about 463 for the L2 reading.
 
 ## Consequence for the wide route
 

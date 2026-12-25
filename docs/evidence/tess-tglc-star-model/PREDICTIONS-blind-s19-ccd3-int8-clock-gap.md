@@ -77,3 +77,21 @@ The L2 reading is rejected by either of these:
 - the 8-bit integer rate falls more than 5 percent below 463 at a step where the L2 clock is at least 0.95 of the SM
   clock;
 - the 8-bit integer rate stays within 5 percent of 463 at a step where the L2 clock is below 0.90 of the SM clock.
+
+## Sweep addendum, 2026-12-25T00:40:49Z, before any sweep step
+
+A review of the mechanism names a rival to the L2 reading: DRAM latency counted in SM cycles.
+- The DRAM clock stays at 10.24 GHz, so a DRAM access costs SM-clock-proportional cycles.
+- If 33.5 percent of the locked 1,500 MHz cycles are exposed to DRAM, the rival reproduces the measured 1.246-fold
+  growth in cycles per product.
+- The L2 reading cannot carry the whole loss alone: the L2-to-SM clock ratio changes 1.106-fold.
+
+The rival predicts an 8-bit integer per-clock rate of 463.3 / (1 + 0.335 (f / 1,500 - 1)) at a locked clock of f MHz.
+At the sweep steps that is 463 (1,500), 433 (1,800), 417 (2,000), 406 (2,150), 400 (2,250), 390 (2,400), 377 (2,600)
+and 366 (2,800).
+
+The sweep step at 2,000 MHz separates the two readings:
+- a rate within 3 percent of 417 there supports the rival;
+- a rate within 3 percent of 463 supports the L2 reading.
+
+Each sweep step adds `dram__bytes.sum` to the profile, to give the DRAM bytes per product.
