@@ -52,10 +52,11 @@ degree of its class, and a square when it meets that degree.
 | `Sq^1 x_17` | `Sq^9 Sq^4 Sq^2` | `x_9^2` |
 
 Araki and Shikata leave open whether `Sq^2 x_15` is 0 or `x_17` (p. 619). Thomas (1964, Theorem 1) finds a generator
-with `Sq^2 x_15 = x_17` in E_6, E_7 and E_8, and then `Q_1 x_15 = Sq^1 x_17 + Sq^2 Sq^1 x_15 = x_9^2 + Sq^2 Sq^1
-x_15`. One derivation thus serves all five groups: each group's images of `x_3`, `x_5`, `x_9` and `x_17`, and the
-leading term of `x_15`, are these values cut by the heights of its ring, and the script refuses a table that differs.
-It refuses both misprints named above.
+with `Sq^2 x_15 = x_17` in E_6, E_7 and E_8, and there `Q_1 x_15 = Sq^1 x_17 + Sq^2 Sq^1 x_15 = x_9^2 + Sq^2 Sq^1 x_15`.
+The last term vanishes in E_6, which has no class of degree 16, and in E_7, where the only one, `x_3^2 x_5^2`, goes to
+`x_3^6 = 0`; in E_8 it is 0 or `x_3^6`. Each group's images of `x_3`, `x_5`, `x_9` and `x_17`, and in the three E groups the
+`x_9^2` of `x_15`, are thus one set of values cut by the heights of its ring. The script refuses a table that differs,
+among them both misprints named above.
 
 ## Maps from G_2 to U have even winding on SU(2)
 
@@ -88,7 +89,7 @@ and Theorem 3.13; E_8, with heights 16, 8, 4, 4, 2, 2, 2, 2, with S. Araki and Y
 (1961), p. 619, Theorem 1. E. Thomas, Michigan Math. J. 11 (1964), p. 151, lists all five and prints `x_4` for the
 `x_5` of F_4.
 
-Three values of `Q_1` stay inputs: the term `Sq^2 Sq^1 x_15`, taken as zero; `Q_1 x_27 = x_15^2`; and the zeros on
-`x_23` and `x_29`. In E_8 the class `Sq^1 x_15` lies in degree 16, which holds `x_3^2 x_5^2` alone, so the first is 0
-or `x_3^6`. The script checks the degrees, that `Q_1` squares to zero, and the two printed dimensions. Evidence class:
-exact finite computation under cited inputs; the winding statement is a short proof from Theorem A.
+Four values of `Q_1` stay inputs: the zero of `Sq^2 Sq^1 x_15` in E_8; the zero on `x_15` in F_4, whose degree 18 holds
+`x_3 x_15`; `Q_1 x_27 = x_15^2`, which is 0 in E_7; and the zeros on `x_23` and `x_29`. The script checks the degrees, that
+`Q_1` squares to zero, and the two printed dimensions. Evidence class: exact finite computation under cited inputs; the
+winding statement is a short proof from Theorem A.

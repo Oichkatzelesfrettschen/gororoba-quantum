@@ -111,6 +111,8 @@ def factor_homology(heights: dict[int, int], images: Images, shift: int) -> tupl
 
 def adem(a: int, b: int) -> set[tuple[int, ...]]:
     """Sq^a Sq^b for 0 < a < 2b as admissible words."""
+    if not 0 < a < 2 * b:
+        raise ValueError(f"Sq^{a} Sq^{b} needs no Adem relation")
     out: set[tuple[int, ...]] = set()
     for j in range(a // 2 + 1):
         if b - j - 1 >= a - 2 * j and math.comb(b - j - 1, a - 2 * j) % 2:
@@ -168,7 +170,7 @@ def check_images(derived: dict[str, dict[int, int]]) -> None:
     """The images each group is given must be the derived ones, cut by its own heights."""
     for name, (_, heights, images) in GROUPS.items():
         for source, case in ((3, "Q_1 x3"), (5, "Q_1 x5"), (9, "Q_1 x9"), (15, "Sq^1 x17"), (17, "Q_1 x17")):
-            # F_4 has x15 and no x17: its degree 18 holds no x9 to square
+            # F_4 has x15 and no x17, so its zero on x15 is an input that the empty cut of x9^2 only repeats
             image = {d: e for d, e in derived[case].items() if e < heights.get(d, 0)}
             if source in heights and images.get(source, {}) != image:
                 raise ValueError(f"the image of x{source} in {name} is not the one the Steenrod relations give")
