@@ -135,4 +135,4 @@ comparison is computed on the measured cells.
 "$PYTHON" -B -W error scripts/cd_gram_rescaled_sampler.py --self-test
 ```
 
-`--out` took 388 s and `--check` 390 s with four workers and one BLAS thread per worker; the self-test takes about 2.9 s.
+`--out` took 399 s and `--check` 387 s with four workers and one BLAS thread per worker; the self-test takes about 2.9 s.
