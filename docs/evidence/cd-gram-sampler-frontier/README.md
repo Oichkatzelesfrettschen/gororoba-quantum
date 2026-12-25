@@ -43,7 +43,7 @@ on every measured cell, and the record measures where the second moment falls be
    supports of size 14 still read a ratio of 4.16 to 5.21 at x from 4.14 to 4.38.
 3. **The rate and the sample count below the frontier (Q4 holds).** ln N_J / x lies between 2.05 and 5.54 on every cell,
    inside the predicted band [2.0, 6.0] of Q4 and wider on both ends than the range [2.40, 5.28] that the moment-scaling
-   record measured above the frontier; it rises with the support size (2.05 to 3.54 at m <= 2n, 3.34 to 5.54 at m > 2n). log2 S(1/100) lies between 18.3 and 22.5 at k = 8 (x from 0.74 to 2.19),
+   record measured above the frontier; its range shifts upward with the support size (2.05 to 3.54 at m <= 2n, 3.34 to 5.54 at m > 2n; the two ranges overlap). log2 S(1/100) lies between 18.3 and 22.5 at k = 8 (x from 0.74 to 2.19),
    between 25.1 and 36.3 at k = 16 (x from 1.48 to 4.38) and between 43.2 and 57.8 at k = 32 (x from 2.96 to 4.61). The
    fixed dimension mu is 2 on fifteen supports and 4 on one n = 8 support, as the moment-levels record found.
 
@@ -51,14 +51,14 @@ on every measured cell, and the record measures where the second moment falls be
 
 Two intervals hold on every measured cell, separately: the ratio rho = E[X^2] / (mu N_J^2 4^(-n)) lies in [1, 4^n / mu], the
 lower end measured and the upper end from the proved bound, and the sample count S(eps) lies in
-[mu N_J^2 4^(-n) / eps^2, N_J^2 / eps^2]. Below the frontier N_J sets the cost: the proved bound keeps the sampler polynomial
-in n wherever ln N_J = O(ln n) and 1 / eps = poly(n), and on the measured cells the second moment moves from the
+[mu N_J^2 4^(-n) / eps^2, N_J^2 / eps^2]. Below the frontier N_J sets the cost: the proved bound keeps the sample count polynomial
+in n wherever ln N_J = O(ln n) and 1 / eps = poly(n) (the total work also carries J and the cost of a word), and on the measured cells the second moment moves from the
 identity-dominated regime at the smallest x toward the floor term as k grows, at a crossover that depends on the support as
 well as on x. **Evidence class:** the bound is proved; the regimes are computed on the measured cells.
 
 ## How the verdicts read the record
 
-The frontier check and Q4 read the conservative ends of the exact x bracket (lambda between exact_floor / 1024 and
+The frontier check and Q4 read the conservative ends of the exact x bracket, Q4 taking every cell whose bracket reaches 1 (lambda between exact_floor / 1024 and
 (exact_floor + 1) / 1024), and Q3 and Q4 refuse an empty set of cells; Q1 to Q3 compare exact brackets. The stored x and
 rate fields are bracket midpoints rounded to 1e-6.
 

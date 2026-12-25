@@ -179,7 +179,8 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
     rows = result["rows"]
     cells = [(r, k, c) for r in rows for k, c in r["cells"].items()]
     at8 = [c for _, k, c in cells if k == "8"]
-    wide = [(r, k, c) for r, k, c in cells if x_bracket(r, k)[0] >= 1]
+    # A cell enters Q4 when its x bracket reaches 1 anywhere, so a bracket straddling 1 is checked, not dropped.
+    wide = [(r, k, c) for r, k, c in cells if x_bracket(r, k)[1] >= 1]
 
     def rate_inside(r: dict[str, Any], k: str, c: dict[str, Any]) -> bool:
         low, high = x_bracket(r, k)

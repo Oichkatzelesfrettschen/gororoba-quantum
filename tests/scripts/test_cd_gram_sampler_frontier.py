@@ -6,12 +6,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import cd_gram_chebyshev_moments as gram_record  # noqa: E402
+import cd_gram_fixed_space as fixed_space  # noqa: E402
 import cd_gram_moment_levels as levels  # noqa: E402
 import cd_gram_sampler_frontier as record  # noqa: E402
 
@@ -122,3 +124,29 @@ def test_validate_rejects_a_wrong_mu(monkeypatch: pytest.MonkeyPatch) -> None:
     result["rows"][0]["mu"] = 999999
     with pytest.raises(RuntimeError):
         record.validate(result)
+
+
+def test_a_summary_row_matches_independent_values() -> None:
+    support = (1, 2, 5, 10, 12, 15)
+    prep, blocks = small_case()
+    row = record.summary_item(prep, blocks)
+    top = float(np.linalg.eigvalsh(np.array(gram_record.gram(4, gram_record.units(support)).tolist(), dtype=float))[-1])
+    expect(row["exact_floor"], int(top * levels.GRID - 1e-9))
+    expect(row["mu"], sum(fixed_space.group_route(4, support)["blocks"]))
+    count, m = len(prep["letters"]), len(support)
+    for k_text, cell in row["cells"].items():
+        t_k = levels.chebyshev(int(k_text))
+        norm = sum(abs(t_k[j]) * (count / (m * m)) ** j for j in range(cell["degree"] + 1))
+        expect(abs(cell["log_norm_micro"] - np.log(norm) * 1e6) <= 2, True)
+
+
+def test_build_result_assembles_every_block(monkeypatch: pytest.MonkeyPatch) -> None:
+    support = (1, 2, 10)
+    monkeypatch.setattr(record, "supports", lambda: [(4, support)])
+    monkeypatch.setattr(record, "degrees_for", lambda n, m: (8,))
+    monkeypatch.setattr(record, "sources", lambda: {})
+    row = record.build_result()["rows"][0]
+    prep = record.prep_item((4, support))
+    expect(row["mu"], sum(fixed_space.group_route(4, support)["blocks"]))
+    second = record.enumerated_moment(prep, "8")
+    expect(row["cells"]["8"]["moment_bracket_nano"][0], int(second * 10**9 // 1))
