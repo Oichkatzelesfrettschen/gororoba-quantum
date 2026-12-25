@@ -2,7 +2,7 @@
   "inputs": {
     "docs/evidence/a5-kernel-bundles-nullity8/compact_orbit_ranks.py": "fa5d010de34b95bf67a7445ec1e196c9926dc320d6ba888b293a2a2f6f627900",
     "docs/evidence/a5-kernel-bundles-nullity8/remaining_orbit_moduli.py": "35babc8bed7f94c52872f828a3da4e1428fe304b9e2bf2ae0dab60bf8393d0f6",
-    "docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py": "031bc96673a1d11371fc190bc485d9dee1634e67330b31e1e25b94e3a0df36ac",
+    "docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py": "f1a37c26f4a0b12fc0f5af90a4a22357419ecb1642ee5b75b6cf9969d39896a4",
     "docs/evidence/a5-kernel-bundles-nullity8/stabilizer_fiber_samples.py": "09d88b77345e2ed06cab8e12bf63edeed8f99b65601791ba3134c35bdc6ec9f8",
     "docs/evidence/a5-kernel-bundles-nullity8/stabilizer_strata.py": "5c400f4ae0010c107b1bb2e3f82acccdac5b8bd77e8cafab22e4213b02417449",
     "docs/evidence/a5-kernel-bundles-nullity8/unit-section-topology-result.json": "5bcebb5175d9d4e481034c899b698f590dbd67fe3f05dfa0c3b71c36f1c5850d",

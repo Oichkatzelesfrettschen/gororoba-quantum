@@ -245,15 +245,20 @@ def _mod(value: Any, p: int) -> int:
     return fraction.numerator * pow(fraction.denominator, -1, p) % p
 
 
+def _reduced_unipotent(task: tuple[Any, int]) -> np.ndarray | None:
+    """One root unipotent reduced mod p, or None when a denominator is divisible by p."""
+    nilpotent, p = task
+    g = independent.expm_nilpotent(nilpotent)
+    if any(Fraction(x).denominator % p == 0 for row in g for x in row):
+        return None
+    return np.array([[_mod(x, p) for x in row] for row in g], dtype=np.int64)
+
+
 def _unipotent_generators(p: int) -> np.ndarray:
     """The rational root unipotents of G_2 that reduce mod p, as one (count, 7, 7) array."""
-    generators = []
-    for nilpotent in independent.nilpotent_derivations():
-        g = independent.expm_nilpotent(nilpotent)
-        if any(Fraction(x).denominator % p == 0 for row in g for x in row):
-            continue
-        generators.append(np.array([[_mod(x, p) for x in row] for row in g], dtype=np.int64))
-    return np.stack(generators)
+    tasks = [(nilpotent, p) for nilpotent in independent.nilpotent_derivations()]
+    reduced = parallel.ordered_map(_reduced_unipotent, tasks, min_items=1)
+    return np.stack([g for g in reduced if g is not None])
 
 
 def _orbit_count(z: Sequence[Any], generators: np.ndarray, p: int, limit: int) -> dict[str, Any]:
