@@ -403,7 +403,7 @@ twins could not isolate, and D = 0 leaves relaxation and readout asymmetry unsep
 - The live dry run through `scripts/approved_run.sh --check` (live Target, calibration, quota, placement), and a check
   script for the placement, as `scripts/pathion_kernel_map_check.py` is for the retained map.
 - One red-team pass, the Advisor review and the owner's approval of this case.
-- Ledger rows for the case in `docs/evidence/a5-exceptional-fibers/ledger.tsv` (rows A5-242 and A5-606).
+- Ledger rows for the case in `docs/evidence/a5-exceptional-fibers/` (rows A5-242 and A5-606).
 - Seeds for the live plan: the compile owns the draw named above, so the live seed_transpiler and seed_simulator take a fresh draw.
 - A Lean or Rocq statement of the algebra the case rests on (pair-split invariance of N and |c|, the exchange identity) is
   owed to gororoba-math; the case tests the device, not the algebra, and the statements above are Statevector checks.

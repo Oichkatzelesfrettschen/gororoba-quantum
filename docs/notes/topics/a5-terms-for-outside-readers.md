@@ -3,7 +3,7 @@
 Status: draft idea, written by a working session after an outside review read the repository's vocabulary as group
 theory and spectral graph theory. Use: a review brief that goes to a reader outside the project opens with the two
 definitions of "Concrete response" below. The quantum-algorithm statements follow the ledger of
-[a5-exceptional-fibers](../../evidence/a5-exceptional-fibers/ledger.tsv) (row A5-320) and
+[a5-exceptional-fibers](../../evidence/a5-exceptional-fibers/README.md) (row A5-320) and
 [quantum-linear-algebra-fit-a5.md](quantum-linear-algebra-fit-a5.md).
 
 Evidence status. Checked against the tree: the four nullities and the equation V(Q) ∪ V(G) of the zero-divisor locus

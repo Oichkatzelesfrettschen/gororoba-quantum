@@ -8,7 +8,7 @@ admits attaching maps on every admitted incidence, not a frontier matrix. Its wo
 3. compatibility;
 4. attaching maps.
 
-The exceptional-fiber computations (ledger `docs/evidence/a5-exceptional-fibers/ledger.tsv`) supply the supports and
+The exceptional-fiber computations (ledger `docs/evidence/a5-exceptional-fibers/`) supply the supports and
 limit sets these deliverables need. Item 7, the finite global model of Z_5 with its homology and cup products,
 consumes the attaching maps. Item 8, the recurrence across the doubling ladder, compares n = 4 with n = 5.
 

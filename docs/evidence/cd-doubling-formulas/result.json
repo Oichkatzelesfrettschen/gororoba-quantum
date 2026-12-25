@@ -1,0 +1,51 @@
+{
+ "schema": "cd-doubling-formulas-v1",
+ "formulas": 256,
+ "multiplicative_norm": {
+  "R": 256,
+  "C": 32,
+  "H": 4
+ },
+ "over_H": [
+  "ac - d*b, da + bc*",
+  "ac - db*, a*d + cb",
+  "ca - b*d, da* + bc",
+  "ca - bd*, ad + c*b"
+ ],
+ "maps": {
+  "ac - d*b, da + bc*": {
+   "conjugate_a": false,
+   "conjugate_b": false
+  },
+  "ac - db*, a*d + cb": {
+   "conjugate_a": false,
+   "conjugate_b": true
+  },
+  "ca - bd*, ad + c*b": {
+   "conjugate_a": true,
+   "conjugate_b": true
+  },
+  "ca - b*d, da* + bc": {
+   "conjugate_a": true,
+   "conjugate_b": false
+  }
+ },
+ "sequences_at_16": {
+  "checked": 256,
+  "carried": 256
+ },
+ "constant_sequences": {
+  "32": 4,
+  "64": 4
+ },
+ "zero_products_at_8": {
+  "ac - d*b, da + bc*": 0,
+  "ac - db*, a*d + cb": 0,
+  "ca - bd*, ad + c*b": 0,
+  "ca - b*d, da* + bc": 0,
+  "ca - db*, a*d + cb": 48,
+  "ac - b*d, da* + bc": 48,
+  "ca - d*b, da + bc*": 48,
+  "ac - bd*, ad + c*b": 48
+ }
+}

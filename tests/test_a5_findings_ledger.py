@@ -22,7 +22,7 @@ def load() -> ModuleType:
 
 def test_every_ledger_row_passes_the_check() -> None:
     mod = load()
-    problems = mod.check(mod.rows())
+    problems = mod.check(mod.rows()) + mod.check_filing()
     if problems:
         raise AssertionError(problems)
 
@@ -154,3 +154,68 @@ def test_the_incidence_table_passes_and_a_done_cell_on_an_open_row_is_reported()
         raise AssertionError(problems)
     if not any("32 rows" in p for p in mod.check_incidences(table[1:], data)):
         raise AssertionError("a table missing an incidence passes")
+
+
+def _pair(mod: ModuleType, directory: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """Two copied ledger files that the module reads and writes in place of the tracked ones."""
+    for name in ("LEDGER", "RESOLVED"):
+        copy = directory / getattr(mod, name).name
+        copy.write_bytes(getattr(mod, name).read_bytes())
+        monkeypatch.setattr(mod, name, copy)
+    return {path.name: path.read_text(encoding="utf-8") for path in (mod.LEDGER, mod.RESOLVED)}
+
+
+def test_a_row_whose_status_changed_is_reported_and_sort_moves_its_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = load()
+    before = _pair(mod, tmp_path, monkeypatch)
+    mod.sort_files()
+    if {path.name: path.read_text(encoding="utf-8") for path in (mod.LEDGER, mod.RESOLVED)} != before:
+        raise AssertionError("--sort changes the tracked files, so they are not in canonical order")
+    line = next(line for line in before["ledger.tsv"].splitlines() if "\tsurvives\t" in line)
+    decided = line.replace("\tsurvives\t", "\tproved\t")
+    mod.LEDGER.write_text(before["ledger.tsv"].replace(line, decided), encoding="utf-8")
+    rid = line.split("\t")[0]
+    if mod.check_filing() != [f"{rid}: status proved stands in ledger.tsv; run --sort"]:
+        raise AssertionError(mod.check_filing())
+    mod.sort_files()
+    if mod.check_filing() or decided not in mod.RESOLVED.read_text(encoding="utf-8").splitlines():
+        raise AssertionError(f"{rid} did not move to the resolved file")
+    if any(tmp_path.glob("*.staged")):
+        raise AssertionError("a staged file remains")
+
+
+@pytest.mark.parametrize("fault", ["status", "duplicate"])
+def test_sort_refuses_an_unknown_status_and_a_repeated_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    mod = load()
+    before = _pair(mod, tmp_path, monkeypatch)["ledger.tsv"]
+    line = next(line for line in before.splitlines() if "\tsurvives\t" in line)
+    if fault == "status":
+        mod.LEDGER.write_text(before.replace(line, line.replace("\tsurvives\t", "\tmaybe\t")), encoding="utf-8")
+    else:
+        with mod.RESOLVED.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    held = [path.read_bytes() for path in (mod.LEDGER, mod.RESOLVED)]
+    with pytest.raises(SystemExit, match="no file written"):
+        mod.sort_files()
+    if [path.read_bytes() for path in (mod.LEDGER, mod.RESOLVED)] != held:
+        raise AssertionError("a refused sort wrote a file")
+
+
+def test_sort_refuses_an_empty_file_and_clears_its_staged_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = load()
+    _pair(mod, tmp_path, monkeypatch)
+    (tmp_path / "ledger_resolved.staged").mkdir()
+    with pytest.raises(OSError, match=r"ledger_resolved\.staged"):
+        mod.sort_files()
+    if (tmp_path / "ledger.staged").exists():
+        raise AssertionError("a failed write leaves a staged file")
+    (tmp_path / "ledger_resolved.staged").rmdir()
+    mod.RESOLVED.write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit, match="header differs"):
+        mod.sort_files()

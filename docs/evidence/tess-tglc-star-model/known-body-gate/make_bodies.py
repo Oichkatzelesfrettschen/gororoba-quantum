@@ -5,7 +5,8 @@
 A CCD holds its catalogued bodies of in-grid-forced-scores (fixed exclusion) and the bodies brighter than V 22 on
 science pixels below the 30 au floor of the trial grid that the forced scores lack. A body is usable when the larger
 of the two JPL Horizons 3-sigma errors of uncertainty.tsv (geocentric, 2019-12-11 12:00 UT) is under 5 arcsec, else
-lost. A body without an error estimate belongs to neither group: the list leaves it out and names it.
+lost. A body without a JPL estimate takes the MPC value of mpc-uncertainty.tsv (mpc_uncertainty.py) under the same
+limit. A body without either estimate belongs to neither group: the list leaves it out and names it.
 --check compares with the retained bodies.tsv and writes nothing."""
 
 from __future__ import annotations
@@ -31,8 +32,10 @@ def select(
     forced: list[dict[str, str]],
     censuses: Mapping[int, Mapping[str, dict[str, str]]],
     errors: Mapping[str, tuple[str, str]],
+    second: Mapping[str, float] | None = None,
 ) -> tuple[str, list[str]]:
-    """The text of bodies.tsv and the bodies left out for lack of an error estimate."""
+    """The text of bodies.tsv and the bodies left out for lack of an error estimate. second holds the 3-sigma errors
+    of another source, read only for a body that JPL gives no estimate."""
     lines = ["name\tclass\tV\tdelta_au\tcolumn\trow\tsigma3_arcsec\tccd"]
     left_out: list[str] = []
     seen: set[str] = set()
@@ -50,10 +53,13 @@ def select(
             if name in seen:
                 raise ValueError(f"{name} stands on two CCDs")
             seen.add(name)
-            if "n.a." in errors[name]:
+            if "n.a." not in errors[name]:
+                sigma = max(float(v) for v in errors[name])
+            elif second and name in second:
+                sigma = second[name]
+            else:
                 left_out.append(name)
                 continue
-            sigma = max(float(v) for v in errors[name])
             r = census[name]
             kind = "usable" if sigma < USABLE_ARCSEC else "lost"
             delta = f"{float(r['delta_au']):.3f}"
@@ -66,7 +72,8 @@ def body_table() -> tuple[str, list[str]]:
     errors = {r["name"]: (r["ra_3s"], r["dec_3s"]) for r in read(HERE / "uncertainty.tsv")}
     forced = read(EVIDENCE / "in-grid-forced-scores/fixed-exclusion/forced-scores.tsv")
     censuses = {ccd: {r["name"]: r for r in read(EVIDENCE / table)} for ccd, table in CENSUS.items()}
-    return select(forced, censuses, errors)
+    second = {r["name"]: float(r["sigma3_arcsec"]) for r in read(HERE / "mpc-uncertainty.tsv")}
+    return select(forced, censuses, errors, second)
 
 
 def main() -> int:
