@@ -12,16 +12,22 @@ asteroid-scores-a1.tsv and result-tables-a1.md (prediction A1 of PREDICTIONS.md)
 
 The clip of the score is 3 per bin, not the 1.345 of tess.blind_search.score_images, and the frame scale of a bin is
 taken over the offset places of all bodies. --n takes the first N bodies of the fetch order.
+
+The loops over the bodies that read and build tracks run through parallel.py (serial: 1.8 s of cache reads and 5.1 s
+of tracks for 4,211 bodies on the build host); the predicted z is one array expression over the bodies. The delete-one-
+core loop stays serial at 1.3 ms for 64 cores.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 import time
 import warnings
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from scipy.interpolate import CubicSpline
@@ -32,11 +38,53 @@ sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[3] / "gororoba_qua
 
 import fetch_tracks  # noqa: E402
 
+import parallel  # noqa: E402
 from tess import forced_track as ft  # noqa: E402
 
 SUB, NOFF, CLIP = 9, 48, 3.0
 HALF, MINBINS, MINNULL = ft.HALF, ft.MIN_BINS, ft.MIN_PLACES
 SETS = ("raw", "star")
+
+
+def pixel_track(
+    cache: Path, day: np.ndarray, frame: Any, origin: list[float], times: np.ndarray, name: str
+) -> tuple[np.ndarray, np.ndarray] | str:
+    """(bins, SUB, 2) frame pixels and the magnitude of each bin of one body, or why it has no track.
+
+    An instant the frame cannot invert lies at -1e6, outside every stamp.
+    """
+    found = fetch_tracks.ephemeris(cache, name, day)
+    if isinstance(found, str):
+        return found
+    radec, mag = found
+    sub = (times[:, None] + np.linspace(-1, 1, SUB)[None] * 1.5 / 24 * (1 - 1 / SUB)).ravel()
+    ra = np.degrees(np.unwrap(np.radians(radec[:, 0])))
+    sky = np.stack([CubicSpline(day, ra)(sub) % 360, CubicSpline(day, radec[:, 1])(sub)], 1)
+    p = frame.all_world2pix(sky, 0, quiet=True)
+    bad = ~(np.abs((frame.all_pix2world(p, 0) - sky + 180) % 360 - 180) < 1e-3).all(1)
+    p[bad] = -1e6
+    p = p - origin
+    p[bad] = -1e6
+    return p.reshape(len(times), SUB, 2), np.interp(times, day, mag)
+
+
+def body_tracks(
+    cache: Path, bodies: list[dict[str, Any]], day: np.ndarray, info: dict[str, Any]
+) -> tuple[list[str], np.ndarray, np.ndarray, dict[str, list[str]]]:
+    """Names, tracks and magnitudes of the bodies with a track, and the others by reason, in the order of bodies."""
+    origin = [info["c0"] - 1, info["r0"] - 1]
+    one = functools.partial(pixel_track, cache, day, info["frame"], origin, info["times"])
+    names, tracks, magnitudes = [], [], []
+    skipped: dict[str, list[str]] = {}
+    found = parallel.ordered_map(one, [b["name"] for b in bodies])
+    for body, track in zip(bodies, found, strict=True):
+        if isinstance(track, str):
+            skipped.setdefault(track, []).append(body["name"])
+            continue
+        names.append(body["name"])
+        tracks.append(track[0])
+        magnitudes.append(track[1])
+    return names, np.stack(tracks), np.stack(magnitudes), skipped
 
 
 def extract(args: argparse.Namespace) -> None:
@@ -49,27 +97,7 @@ def extract(args: argparse.Namespace) -> None:
     T = info["times"]
     nb = len(T)
     nx, ny = info["nx"], info["ny"]
-    sub = (T[:, None] + np.linspace(-1, 1, SUB)[None] * 1.5 / 24 * (1 - 1 / SUB)).ravel()
-    names, tracks, magnitudes = [], [], []
-    skipped: dict[str, list[str]] = {}
-    for b in B:
-        e = fetch_tracks.ephemeris(args.cache, b["name"], day)
-        if isinstance(e, str):
-            skipped.setdefault(e, []).append(b["name"])
-            continue
-        radec, mag = e
-        ra = np.degrees(np.unwrap(np.radians(radec[:, 0])))
-        sky = np.stack([CubicSpline(day, ra)(sub) % 360, CubicSpline(day, radec[:, 1])(sub)], 1)
-        p = info["frame"].all_world2pix(sky, 0, quiet=True)
-        bad = ~(np.abs((info["frame"].all_pix2world(p, 0) - sky + 180) % 360 - 180) < 1e-3).all(1)
-        p[bad] = -1e6
-        p = p - [info["c0"] - 1, info["r0"] - 1]
-        p[bad] = -1e6
-        tracks.append(p.reshape(nb, SUB, 2))
-        magnitudes.append(np.interp(T, day, mag))
-        names.append(b["name"])
-    TR = np.stack(tracks)
-    V = np.stack(magnitudes)
+    names, TR, V, skipped = body_tracks(args.cache, B, day, info)
     nbody = len(names)
     print(nbody, "bodies with tracks; skipped", {k: len(v) for k, v in skipped.items()}, flush=True)
     OFF = ft.offset_places(NOFF)
@@ -168,14 +196,13 @@ def paired(a, b):
 
 def core_labels(args, names, C=256):
     """The 256-pixel core of each body's middle place, the group of the jackknife."""
-    B, day, info = fetch_tracks.bodies(args.workdir)
-    by = {b["name"]: b for b in B}
+    _, day, info = fetch_tracks.bodies(args.workdir)
+    read = functools.partial(fetch_tracks.ephemeris, args.cache, day=day)
     mid = []
-    for nm in names:
-        e = fetch_tracks.ephemeris(args.cache, by[nm]["name"], day)
-        if isinstance(e, str):
-            raise SystemExit(f"{nm}: {e}")
-        mid.append(e[0][len(day) // 2])
+    for nm, found in zip(names, parallel.ordered_map(read, [str(nm) for nm in names]), strict=True):
+        if isinstance(found, str):
+            raise SystemExit(f"{nm}: {found}")
+        mid.append(found[0][len(day) // 2])
     p = info["frame"].all_world2pix(np.array(mid), 0, quiet=True) - [info["c0"] - 1, info["r0"] - 1]
     c = np.clip(np.nan_to_num(p) // C, 0, 7).astype(int)
     return c[:, 0] * 8 + c[:, 1]
@@ -229,12 +256,15 @@ def tables(args: argparse.Namespace) -> None:
     even, odd = idx[row % 2 == 0], idx[row % 2 == 1]
     scale = [float(np.median(rm[m, even])) for m in range(2)]
 
-    def zpred(m, b, s):
-        mm = np.where(on[m, b], s * Et[b] * sw[m, b, 0] / sc[m], 0)
+    def zpred(m, s):
+        """The predicted z of every body of idx at flux scale s."""
+        lit = np.ascontiguousarray(on[m, idx])
+        root = np.ascontiguousarray(sw[m, idx, 0])
+        mm = np.where(lit, s * Et[idx] * root / sc[m], 0)
         if not posthoc:
-            return (huber_mean(mm) * sw[m, b, 0]).sum() / norm[m, b, 0] / sd[m, b]
-        beta = np.where(on[m, b], mu[m, b] * norm[m, b, 0] / sw[m, b, 0].sum(), 0)
-        return ((huber_mean(mm + beta) * sw[m, b, 0]).sum() / norm[m, b, 0] - mu[m, b]) / sd[m, b]
+            return (huber_mean(mm) * root).sum(-1) / norm[m, idx, 0] / sd[m, idx]
+        beta = np.where(lit, (mu[m, idx] * norm[m, idx, 0] / root.sum(-1))[:, None], 0)
+        return ((huber_mean(mm + beta) * root).sum(-1) / norm[m, idx, 0] - mu[m, idx]) / sd[m, idx]
 
     zp = np.full((2, nbody), np.nan)
     dz = np.full((2, nbody), np.nan)
@@ -243,9 +273,10 @@ def tables(args: argparse.Namespace) -> None:
         bright = even[V[even] < 20]
         logs = np.log(rm[m, bright][rm[m, bright] > 0])
         sig.append(float(1.4826 * np.median(np.abs(logs - np.median(logs)))))
-        for b in idx:
-            zp[m, b] = zpred(m, b, scale[m])
-            dz[m, b] = zpred(m, b, scale[m] * (1 + sig[m])) - zp[m, b]
+        zp[m, idx] = zpred(m, scale[m])
+        dz[m, idx] = zpred(m, scale[m] * (1 + sig[m])) - zp[m, idx]
+    core = np.zeros(nbody, int)
+    core[idx] = core_labels(args, name[idx])
     with open(args.out / f"asteroid-scores{tag}.tsv", "w") as f:
         print(
             "row\tname\tV\texpected_e_s",
@@ -266,6 +297,7 @@ def tables(args: argparse.Namespace) -> None:
                     "capped",
                 )
             ),
+            "core",
             sep="\t",
             file=f,
         )
@@ -292,6 +324,7 @@ def tables(args: argparse.Namespace) -> None:
                         int(capped[m, b]),
                     )
                 ),
+                core[b],
                 sep="\t",
                 file=f,
             )
@@ -311,11 +344,15 @@ def tables(args: argparse.Namespace) -> None:
     bins = [(a, a + 0.5, idx[(V[idx] >= a) & (V[idx] < a + 0.5)]) for a in edges[:-1]]
     bins = [x for x in bins if len(x[2])]
     rest = idx[(V[idx] < 17) | (V[idx] >= 23)]
-    dropped = {k: len(v) for k, v in skipped.items()}
+    unread = {k: len(v) for k, v in skipped.items()}
+    short = int((~use).any(0).sum())
+    thin = int((use.all(0) & ~keep).sum())
     say(
-        f"Bodies requested {int(d['n'])}, with tracks {nbody}, scored in both image sets {len(idx)} (more than "
-        f"{MINBINS} bins on the images, {MINNULL} of {NOFF} offset places or more); skipped {dropped}; V outside "
-        f"17 to 23: {len(rest)}. Capped: raw {int(capped[0, idx].sum())}, star {int(capped[1, idx].sum())}."
+        f"Bodies requested {int(d['n'])}, with tracks {nbody}, scored in both image sets {len(idx)}; skipped {unread}; "
+        f"dropped by the coverage rule {nbody - len(idx)} ({short} with {MINBINS} bins or fewer on the images, {thin} "
+        f"more with fewer than {MINNULL} of {NOFF} offset places of more than {MINBINS} bins). Scored with V outside "
+        f"17 to 23, in the rows 'all' and in no magnitude bin: {len(rest)}. Capped: raw "
+        f"{int(capped[0, idx].sum())}, star {int(capped[1, idx].sum())}."
     )
     if posthoc:
         say("\nPost hoc (prediction A2): the flux ratios are less the offset-place flux of the same track.")
@@ -413,15 +450,13 @@ def tables(args: argparse.Namespace) -> None:
                     f"{ls:+.4f} | {jse:.4f} |"
                 )
     if posthoc:
-        core_of = np.zeros(nbody, int)
-        core_of[idx] = core_labels(args, name[idx])
         say("\nCore jackknife of Table 5 (bodies of one 256-pixel core left out together):\n")
         say("| set | cores | SE of mean ln ratio | SE of ln ratio of sums |\n|---|---|---|---|")
         for lab, s in sel:
             for quantity, val in (("z", z), ("score - null mean", S[:, :, 0] - mu)):
                 t = s[(val[:, s] > 0).all(0)]
                 if len(t) > 2:
-                    g, se1, se2 = core_errors(val[0, t], val[1, t], core_of[t])
+                    g, se1, se2 = core_errors(val[0, t], val[1, t], core[t])
                     say(f"| {lab}; {quantity} | {g} | {se1:.4f} | {se2:.4f} |")
     (args.out / f"result-tables{tag}.md").write_text("\n".join(out) + "\n")
     print("\n".join(out))

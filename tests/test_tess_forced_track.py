@@ -75,6 +75,38 @@ class Forced(unittest.TestCase):
         explicit = ft.track_scores(self.f, self.w, scale, HUBER_C)[0]
         np.testing.assert_array_equal(score, explicit)
 
+    def test_score_follows_its_clip(self) -> None:
+        scale = ft.bin_scale(self.f[None], self.w[None])
+        score, ceiling, _ = ft.track_scores(self.f, self.w, scale, 3.0)
+        for place in (0, 1):
+            total = weight = root = 0.0
+            for f, w, s in zip(self.f[place], self.w[place], scale, strict=True):
+                if w > 0:
+                    total += min(3.0, max(-3.0, f / math.sqrt(w) / s)) * math.sqrt(w)
+                    root += math.sqrt(w)
+                    weight += w
+            self.assertAlmostEqual(score[place], total / math.sqrt(weight), places=9)
+            self.assertAlmostEqual(ceiling[place], 3 * root / math.sqrt(weight), places=9)
+        # the planted bins reach past 1.345, so the two clips give different scores
+        self.assertGreater(score[0] - ft.track_scores(self.f, self.w, scale)[0][0], 1)
+
+    def test_empty_axes_are_refused(self) -> None:
+        cube = self.cube
+        track = positions(9, 1.3)
+        cases = {
+            "no instant": lambda: ft.forced_flux(cube, self.var, track[:, :0], OFFSETS),
+            "no place": lambda: ft.forced_flux(cube, self.var, track, OFFSETS[:0]),
+            "no bin": lambda: ft.forced_flux(cube[:0], self.var[:0], track[:0], OFFSETS),
+            "kernel without instant": lambda: ft.track_kernel(np.zeros((2, 0, 2))),
+            "kernel without bin": lambda: ft.track_kernel(np.zeros((0, 3, 2))),
+            "scale without body": lambda: ft.bin_scale(self.f[None][:0], self.w[None][:0]),
+            "score without bin": lambda: ft.track_scores(self.f[:, :0], self.w[:, :0], np.ones(0)),
+            "amplitude without bin": lambda: ft.flux_amplitudes(self.f[:, :0], self.w[:, :0], np.ones(0)),
+        }
+        for name, call in cases.items():
+            with self.subTest(name), self.assertRaises(ValueError):
+                call()
+
     def test_smeared_source_is_not_biased(self) -> None:
         for step in (0.5, 4.0, 8.0):
             cube = plant(np.zeros((BINS, SIDE, SIDE)), step, FLUX)
@@ -101,6 +133,28 @@ class Paired(unittest.TestCase):
         self.assertLess(abs(changed.mean_log_ratio - math.log(1.03)), 3 * changed.standard_error)
         self.assertGreater(changed.mean_log_ratio, 5 * changed.standard_error)
         self.assertLess(abs(same.mean_log_ratio), 3 * same.standard_error)
+        # with groups of one size the leave-one-group-out error is the spread of the group means over sqrt(groups)
+        for found, after in ((changed, 1.03 * before * scatter), (same, before * scatter)):
+            means = [
+                math.fsum(math.log(after[i] / before[i]) for i in range(400) if i % 40 == key) / 10 for key in range(40)
+            ]
+            middle = math.fsum(means) / 40
+            expected = math.sqrt(math.fsum((m - middle) ** 2 for m in means) / 39 / 40)
+            self.assertAlmostEqual(found.standard_error / expected, 1.0, places=9)
+
+    def test_groups_that_cannot_carry_an_error_are_refused(self) -> None:
+        after = np.exp(np.array([0.0, 1.0, -1.0, 1.0, -1.0]))
+        cases = {
+            "one body against four": (np.ones(5), after, np.array([0, 1, 1, 1, 1])),
+            "three groups that cancel": (np.ones(5), after, np.array([0, 1, 1, 2, 2])),
+            "NaN labels": (np.ones(3), np.ones(3), np.array([0.0, np.nan, np.nan])),
+            "NaN among enough groups": (np.ones(9), np.ones(9), np.r_[np.arange(8.0), np.nan]),
+            "seven groups": (np.ones(7), np.ones(7), np.arange(7)),
+        }
+        for name, (z_before, z_after, groups) in cases.items():
+            with self.subTest(name), self.assertRaises(ValueError):
+                ft.paired_change(z_before, z_after, groups)
+        self.assertEqual(ft.paired_change(np.ones(8), np.ones(8), np.arange(8)).groups, 8)
 
 
 class Refusals(unittest.TestCase):
@@ -114,7 +168,7 @@ class Refusals(unittest.TestCase):
             "track_scores": lambda: ft.track_scores(one, one, np.ones(3), 0.0),
             "offset_null": lambda: ft.offset_null(np.ones(1), np.ones(1)),
             "flux_amplitudes": lambda: ft.flux_amplitudes(one, one, np.ones(4)),
-            "paired_change": lambda: ft.paired_change(np.array([1.0, -1.0]), np.ones(2), np.arange(2)),
+            "paired_change": lambda: ft.paired_change(np.r_[-1.0, np.ones(7)], np.ones(8), np.arange(8)),
         }
         for name, call in cases.items():
             with self.subTest(name), self.assertRaises(ValueError):

@@ -22,6 +22,7 @@ SIGMA_PX = 0.8
 MIN_BINS = 60
 MIN_PLACES = 30
 CLIP_SIGMA = 6.0
+MIN_GROUPS = 8
 
 
 class PairedChange(NamedTuple):
@@ -50,8 +51,8 @@ def track_kernel(frac: np.ndarray, half: int = HALF, sigma: float = SIGMA_PX) ->
 
     frac holds the position of each instant relative to the stamp center, (bins, instants, 2) as (column, row).
     """
-    if frac.ndim != 3 or frac.shape[-1] != 2 or not np.isfinite(frac).all():
-        raise ValueError("frac must be finite with shape (bins, instants, 2)")
+    if frac.ndim != 3 or frac.shape[-1] != 2 or frac.size == 0 or not np.isfinite(frac).all():
+        raise ValueError("frac must be finite with shape (bins, instants, 2) and no empty axis")
     if half < 1 or not sigma > 0:
         raise ValueError("half must be at least 1 and sigma positive")
     off = np.arange(-half, half + 1, dtype=np.float64)
@@ -74,12 +75,19 @@ def forced_flux(
 
     A stamp that leaves the frame gives F = W = 0, and so does a bin without a usable pixel; a pixel with a
     non-finite value or a variance at or below zero carries weight 0. F / W is the flux of the bin.
+
+    The loop over the places is serial: 49 places and 189 bins take 37 ms on the build host, under the 100 ms
+    exception of the parallel.py rule.
     """
-    if residual.ndim != 3 or residual.shape != variance.shape:
-        raise ValueError("residual and variance must be cubes of one shape")
+    if residual.ndim != 3 or residual.shape != variance.shape or residual.size == 0:
+        raise ValueError("residual and variance must be non-empty cubes of one shape")
     bins, ny, nx = residual.shape
-    if track.ndim != 3 or track.shape[0] != bins or track.shape[2] != 2 or not np.isfinite(track).all():
-        raise ValueError("track must be finite with shape (bins of the cube, instants, 2)")
+    if track.ndim != 3 or track.shape[0] != bins or track.shape[1] == 0 or track.shape[2] != 2:
+        raise ValueError("track must have shape (bins of the cube, instants, 2) with at least one instant")
+    if not np.isfinite(track).all():
+        raise ValueError("track must be finite")
+    if offsets.ndim != 2 or offsets.shape[0] == 0 or offsets.shape[1] != 2:
+        raise ValueError("offsets must have shape (places, 2) with at least one place")
     center = np.rint(track.mean(1)).astype(np.int64)
     kernel = track_kernel(track - center[:, None], half, sigma)
     off = np.arange(-half, half + 1)
@@ -100,7 +108,7 @@ def forced_flux(
 
 def bin_scale(f: np.ndarray, w: np.ndarray) -> np.ndarray:
     """Per bin, 1.4826 median |F / sqrt(W)| over the offset places of every body; f and w are (..., places, bins)."""
-    if f.shape != w.shape or f.ndim < 2 or f.shape[-2] < 2:
+    if f.shape != w.shape or f.ndim < 2 or f.shape[-2] < 2 or f.size == 0:
         raise ValueError("f and w must share a shape (..., places, bins) with at least one offset place")
     z = np.where(w > 0, f / np.sqrt(np.where(w > 0, w, 1.0)), np.nan)[..., 1:, :]
     if not np.isfinite(z).any():
@@ -120,8 +128,8 @@ def track_scores(
     The score is sum psi(F / sqrt(W) / scale) sqrt(W) / sqrt(sum W), psi clipped at clip as in
     tess.blind_search.score_images, whose clip is the default. The ceiling is the score with every bin at the clip.
     """
-    if f.shape != w.shape or f.shape[-1] != len(scale):
-        raise ValueError("f, w and scale disagree on the bins")
+    if f.shape != w.shape or f.shape[-1] != len(scale) or f.size == 0:
+        raise ValueError("f, w and scale must be non-empty and agree on the bins")
     if not (math.isfinite(clip) and clip > 0):
         raise ValueError("the clip must be finite and positive")
     ok = w > 0
@@ -140,6 +148,9 @@ def offset_null(
     """Mean and standard deviation of the score over the offset places with more than min_bins bins.
 
     score and bins are (..., places); a body with fewer than min_places such places reads NaN in both.
+
+    The loop over the bodies is serial: 4,157 bodies take 41 ms on the build host, under the 100 ms exception of
+    the parallel.py rule.
     """
     if score.shape != bins.shape or score.ndim < 1 or score.shape[-1] < 2 or min_places < 2:
         raise ValueError("score and bins must share a shape (..., places) and the null needs two places")
@@ -161,6 +172,8 @@ def flux_amplitudes(f: np.ndarray, w: np.ndarray, scale: np.ndarray) -> tuple[np
     """
     if f.shape != w.shape or f.shape[-1] != len(scale):
         raise ValueError("f, w and scale disagree on the bins")
+    if f.size == 0:
+        raise ValueError("f and w must be non-empty")
     ok = w > 0
     safe = np.where(ok, w, 1.0)
     with warnings.catch_warnings():
@@ -177,8 +190,12 @@ def flux_amplitudes(f: np.ndarray, w: np.ndarray, scale: np.ndarray) -> tuple[np
 def paired_change(z_before: np.ndarray, z_after: np.ndarray, groups: np.ndarray) -> PairedChange:
     """Mean ln(z_after / z_before) over bodies, with its leave-one-group-out jackknife standard error.
 
-    Bodies of one group share noise, for example one image core, and are left out together.
+    Bodies of one group share noise, for example one image core, and are left out together. groups holds whole
+    numbers, a group may hold one body, and fewer than MIN_GROUPS groups are refused: with a few groups the spread of
+    the leave-one-out means can collapse to zero.
     """
+    if groups.dtype.kind not in "iu":
+        raise ValueError("group labels must be whole numbers, not floating point, which admits NaN")
     if not (z_before.ndim == 1 and z_before.shape == z_after.shape == groups.shape):
         raise ValueError("z_before, z_after and groups must be vectors of one length")
     if (
@@ -189,8 +206,8 @@ def paired_change(z_before: np.ndarray, z_after: np.ndarray, groups: np.ndarray)
         raise ValueError("every score must be finite and positive; the caller counts and leaves out the rest")
     keys = np.unique(groups)
     g = len(keys)
-    if g < 2:
-        raise ValueError("the jackknife needs two groups or more")
+    if g < MIN_GROUPS:
+        raise ValueError(f"the jackknife needs {MIN_GROUPS} groups or more, not {g}")
     d = np.log(z_after / z_before)
     left = np.array([d[groups != key].mean() for key in keys])
     error = np.sqrt((g - 1) / g * ((left - left.mean()) ** 2).sum())

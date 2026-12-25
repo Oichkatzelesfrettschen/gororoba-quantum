@@ -12,7 +12,11 @@ measured on retained images of one CCD and one sector.
 - Star-subtracted, 0.89 of the bodies stand above z 4. Half of the bodies stand above z 5 to V 21.63 star-subtracted and
   21.28 raw.
 - The mean ln z ratio of star-subtracted over raw has a standard error of 0.70 percent over 2,844 bodies with the
-  bodies of one 256-pixel core left out together, and 0.78 percent over 1,841 bodies beyond V 20.
+  bodies of one 256-pixel core left out together, and 0.78 percent over 1,841 bodies beyond V 20 (the `z`, predicted `z`
+  and `core` columns of the TSV).
+- Of 4,211 requested bodies, all with tracks, 4,157 are scored and 54 are dropped by the coverage rule: 36 with 60 bins
+  or fewer on the images in either set, 18 more with fewer than 30 of 48 offset places of more than 60 bins. The two
+  bodies below V 17 are among the 4,157 scored; they enter the rows "all" and Table 5 and no magnitude bin.
 
 The score clips each bin at 3 frame scales, and the frame scale is 1.4826 median |F / sqrt(W)| over the offset places
 of all bodies. The search's own score images (`tess.blind_search.score_images`) clip at 1.345 about a centered scale of
@@ -21,7 +25,7 @@ the whole frame, so z and the completeness below describe the forced score, not 
 ## Records and commands
 
 - [asteroid-scores.tsv](asteroid-scores.tsv): one row a body, ordered by V (sha256
-  `5be242fe27e5667a1aaea5409a710e21f4c339e6211d09ce1e287a44f63065a0`).
+  `c9c59aac59c98c2450d2fe2f0b8f407e35a7c6082b2bdc39601ffa3df7afcc0e`).
 - [asteroid_scores.py](asteroid_scores.py) writes it and the tables; [fetch_tracks.py](fetch_tracks.py) asks JPL
   Horizons; [forced_track.py](../../../../gororoba_quantum/tess/forced_track.py) holds the flux, score, null and paired
   change ([tests](../../../../tests/test_tess_forced_track.py)).
@@ -47,7 +51,9 @@ The tables below are the output of `tables --posthoc`. Their rows are recomputab
 a note that names `extract.npz` marks numbers the TSV does not hold. Bins use V before the TSV rounds it to three
 decimals, so a recount from the TSV can move one or two bodies across a bin edge (V 19.5 to 20.5 and 21.5 to 22.5).
 
-Bodies requested 4211, with tracks 4211, scored in both image sets 4157 (more than 60 bins on the images, 30 of 48 offset places or more); skipped {}; V outside 17 to 23: 2. Capped: raw 520, star 854.
+Source of the next line: `extract.npz`.
+
+Bodies requested 4211, with tracks 4211, scored in both image sets 4157; skipped {}; dropped by the coverage rule 54 (36 with 60 bins or fewer on the images, 18 more with fewer than 30 of 48 offset places of more than 60 bins). Scored with V outside 17 to 23, in the rows 'all' and in no magnitude bin: 2. Capped: raw 520, star 854.
 
 Post hoc (prediction A2): the flux ratios are less the offset-place flux of the same track.
 
@@ -148,7 +154,7 @@ Source: odd rows of `*_z` minus `*_z_predicted`, uncapped bodies (`*_capped` 0);
 ## Table 5. Paired precision, star over raw
 
 Source: columns `*_z`, `*_score` and `*_null_mean` of the bodies with `*_z_predicted` over 5 in both sets; the core
-jackknife below it needs the body positions (Horizons cache).
+jackknife below it adds the column `core`, the 256-pixel core of the body's middle place.
 
 | set | bodies | left out, z at or under 0 | mean ln ratio | SE | sd per body | ln ratio of sums | jackknife SE |
 |---|---|---|---|---|---|---|---|
