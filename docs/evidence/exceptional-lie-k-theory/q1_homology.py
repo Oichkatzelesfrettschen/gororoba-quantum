@@ -46,11 +46,38 @@ def rank(rows: list[int]) -> int:
     return len(pivots)
 
 
+def factors(images: Images) -> list[Images]:
+    """The images grouped so that two groups share no generator: the algebra is the tensor product of their factors."""
+    groups: list[tuple[set[int], Images]] = []
+    for source, image in images.items():
+        used, merged = {source, *image}, {source: image}
+        apart = []
+        for degrees, group in groups:
+            if used & degrees:
+                used |= degrees
+                merged = {**group, **merged}
+            else:
+                apart.append((degrees, group))
+        groups = [*apart, (used, merged)]
+    return [group for _, group in groups]
+
+
 def homology(heights: dict[int, int], images: Images, shift: int) -> tuple[int, int]:
-    """Dimensions of the algebra and of its homology under the derivation with these generator images."""
-    moving = set(images) | {d for image in images.values() for d in image}
-    inert = math.prod(h for d, h in heights.items() if d not in moving)  # a free tensor factor with zero differential
-    degrees = [d for d in heights if d in moving]
+    """Dimensions of the algebra and of its homology, by Kuenneth over the independent factors of the derivation."""
+    dimension = remaining = 1
+    moving: set[int] = set()
+    for group in factors(images):
+        degrees = sorted(set(group) | {d for image in group.values() for d in image})
+        total, left = factor_homology({d: heights[d] for d in degrees}, group, shift)
+        dimension, remaining = dimension * total, remaining * left
+        moving.update(degrees)
+    inert = math.prod(h for d, h in heights.items() if d not in moving)
+    return inert * dimension, inert * remaining
+
+
+def factor_homology(heights: dict[int, int], images: Images, shift: int) -> tuple[int, int]:
+    """Dimensions of one factor and of its homology under the derivation with these generator images."""
+    degrees = list(heights)
     for source, image in images.items():
         if sum(d * e for d, e in image.items()) != source + shift:
             raise ValueError(f"the image of x{source} has the wrong degree")
@@ -79,7 +106,7 @@ def homology(heights: dict[int, int], images: Images, shift: int) -> tuple[int, 
             row ^= low
         if square:
             raise ValueError("the derivation does not square to zero")
-    return inert * len(basis), inert * (len(basis) - 2 * rank(rows))
+    return len(basis), len(basis) - 2 * rank(rows)
 
 
 def winding(weights: list[int]) -> int:

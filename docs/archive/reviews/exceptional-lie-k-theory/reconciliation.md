@@ -13,6 +13,7 @@ derive the inputs from the Steenrod relations.
 | opencode free, `iceman-free` | 7ed251768 | proceed |
 | opencode Go free, `iceman-contributor-free` | 7ed251768 | fix first, on the brief alone |
 | Advisor | 97cf3c454 | proceed after edits to the pull-request text |
+| hosted Codex | 5ee886987 | 2 findings |
 
 | # | Finding | From | Disposition |
 |---|---|---|---|
@@ -23,3 +24,5 @@ derive the inputs from the Steenrod relations.
 | 5 | the binomial paragraph omits `1 <= i <= p^r` | `agy` | Fixed |
 | 6 | the listed squares do not determine every value of `Q_1` | both opencode readers | Boundary: the values are inputs, and the README names the relations (2) to (7) that give them. `iceman-free` derived `Q_1 x_17 = x_5^4` on its own |
 | 7 | the pull-request text said that no review ran | Advisor | Fixed |
+| 8 | the E_8 controls run serially for more than 100 ms (220 to 630 ms measured) | hosted Codex | Fixed: the derivation splits into factors that share no generator; the whole run takes 9 ms, and the old and new code agree on all 42 subsets of the images |
+| 9 | the documentation maps link neither document | hosted Codex | Fixed |
