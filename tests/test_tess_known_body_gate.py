@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -233,13 +234,28 @@ class SetGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             base, up = self.table(d, "base", 1.0), self.table(d, "up", 1.03)
             self.assertEqual(self.run_set(base, up)[0], 0)
-            self.assertEqual(self.run_set(up, base)[0], 1)
+            code, out = self.run_set(up, base)
+            self.assertEqual(code, 1)
+            self.assertIn("verdict: worse", out)
             self.assertEqual(self.run_set(base, base)[0], 3)
             self.assertEqual(self.run_set(up, up, ("raw_z", "star_z"))[0], 0)
             self.assertEqual(self.run_set(up, up, ("star_z", "raw_z"))[0], 1)
             code, out = self.run_set(base, up, ("star", "star"))
             self.assertEqual(code, 1)
             self.assertIn("no verdict", out)
+
+    def test_the_command_line_takes_two_tables_or_two_columns(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base, up = str(self.table(d, "base", 1.0)), str(self.table(d, "up", 1.03))
+            for args, code in (([base, up, "--column", "star_z"], 0), ([up, "--columns", "star_z,raw_z"], 1)):
+                with mock.patch.object(sys, "argv", ["known_body_scores.py", "judge-set", *args]):
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(kbs.main(), code, args)
+            for args in ([base], [base, up, "--columns", "raw_z,star_z"], [base, "--columns", "raw_z"]):
+                with mock.patch.object(sys, "argv", ["known_body_scores.py", "judge-set", *args]):
+                    with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as refused:
+                        kbs.main()
+                    self.assertEqual(refused.exception.code, 2, args)
 
     def test_capped_and_non_positive_bodies_are_left_out(self) -> None:
         """Kept, the 40 capped falls turn the verdict to worse and the zero score is refused."""
@@ -252,7 +268,9 @@ class SetGate(unittest.TestCase):
             self.assertEqual(code, 0, out)
             self.assertIn("bodies kept 400; left out: 1 with a score not positive in both, 40 capped", out)
             uncapped = tuple(row.removesuffix("1") + "0" for row in capped)
-            self.assertEqual(self.run_set(base, self.table(d, "kept", 1.03, (*uncapped, "zero\t0\t5\t0\t0\t0")))[0], 1)
+            code, out = self.run_set(base, self.table(d, "kept", 1.03, (*uncapped, "zero\t0\t5\t0\t0\t0")))
+            self.assertEqual(code, 1)
+            self.assertIn("verdict: worse", out)
 
     def test_tables_that_give_no_verdict(self) -> None:
         with tempfile.TemporaryDirectory() as d:
