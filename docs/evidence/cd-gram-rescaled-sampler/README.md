@@ -48,7 +48,8 @@ full sum over l = 0 to k equals the moment, and the weighted block route gives t
 
 ## Consequence
 
-Of the two estimators with retained records, the Chebyshev-rescaled one has the lower sample count on every measured cell, and
+Of the two estimators with retained records, the Chebyshev-rescaled one has the lower sample count on every measured cell
+(supports of 10 to 28 units), and
 its proved bound S(eps) <= N^2 / eps^2 holds with ln N about 1.3 to 3.7 times x; the bound is polynomial in n wherever
 ln N = O(ln n) and 1 / eps = poly(n), with L, which stays at most 35 here, and the cost of a word outside it. Above the frontier
 both estimators need more samples than any feasible run (log2 S above 66 at k = 112), so neither makes the moment classically
@@ -56,9 +57,11 @@ cheap there. **Evidence class:** the bound is proved; the comparison is computed
 
 ## What the record does not decide
 
-- The centered expansion and the Pauli-grouped expansion of the exploratory script: both sample signed-permutation words, so
-  the bound carries over with their own N, but their exploratory rates (2.94 and 5.02 at m = 14) lie above the rescaled one,
-  and the record retains neither.
+- The centered expansion and the two Pauli-grouped expansions of the exploratory script: all sample signed-permutation
+  words, so the bound carries over with their own N, and the record retains none. At m = 14, the size nearest these cells,
+  their exploratory rates (2.94 centered, 5.02 Pauli-grouped monomial, 1.73 Pauli-grouped Chebyshev) lie above the rescaled
+  1.39; at m = 56 and 112, sizes outside these cells, the Pauli-grouped Chebyshev rate falls below the rescaled one (2.04
+  against 2.09 and 2.06 against 2.61), so the best estimator on larger supports stays open.
 - Levels above 8, and any lower bound on a classical algorithm.
 
 ## Reproduce
