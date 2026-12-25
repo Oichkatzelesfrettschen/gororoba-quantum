@@ -141,7 +141,9 @@ the product a b.
 `7fe789565f506289dc4a24a72794889c8ee0e17c1ce185470188cbb39ee0d94c`, commit `80c439ea9`, on the axioms propext,
 Classical.choice and Quot.sound. There Corollary 1 needs a compatible partial order with nonnegative squares and a
 valuation monotone on nonnegative elements; the theorem needs a linear order, a surjective valuation and square roots of
-nonnegative elements; Corollary 2 needs a surjective valuation and no order.
+nonnegative elements; Corollary 2 needs a surjective valuation and no order. Corollary 3 is
+`Tower.val_halves_of_mk_mul_mk_eq_zero` in `VanishingProductValuation.lean` beside it, sha256
+`cf75200ab1cbb2d9eb71d365970f3887b6f63be918449a246db5820392765c42`, commit `ab6c12ba0`.
 
 **D5. A valuation law at level 5 [E].** Let x = (a, b) be a zero divisor of A_5(K), with sedenions a = (p, q) and b =
 (r, s), and let q' be the pure part of the octonion q. Write v(a) for the least valuation of a coordinate of a, and inf
@@ -199,7 +201,7 @@ with equality at (e_1 + e_10 + t e_8, t e_1) and at (3 e_1 + e_10, e_2 + e_9). T
 form below), L2 and L3 are `Tower.val_re_le_nrm_of_mul_eq_zero`,
 `Tower.nrm_eq_of_mul_eq_zero` and `Tower.exists_ne_val_mul_le_of_mul_eq_zero`, `Tower.mk_swap_mul_eq_zero` exchanges a
 and b, as (b, a)(c, -d) = 0, and the
-algebraic part of Corollary 3 of D4 is `Tower.halves_of_mk_mul_mk_eq_zero`; its valuation part follows by T1 and T2.
+algebraic part of Corollary 3 of D4 is `Tower.halves_of_mk_mul_mk_eq_zero`; D4 names the theorem of its valuation part.
 
 *A sharper form of L1, L1'.* Let b' = (r, s') be b without its coordinate s_0. For every zero divisor
 
@@ -375,8 +377,7 @@ known paragraphs carry notation, so they measure the reader on that kind of text
   e_2 + s_0 with v(s_0) > 0 and the other three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|,
   and Q(z) = 0 fails T2. At p_1 = q_0 = 1, s_0 = 1/29, s_2 = 41/29 the norms agree, the inequalities hold and the rank
   is 32.
-- A machine-checked proof of Corollary 3 of D6, of the condition "for every vector" and of the valuation part of
-  Corollary 3 of D4.
+- A machine-checked proof of Corollary 3 of D6 and of the condition "for every vector".
 - The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3 of
   D4.
 - The code blocks and the message metadata of the export stay unread for this word, by the scope of the survey
