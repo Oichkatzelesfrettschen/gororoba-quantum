@@ -20,8 +20,9 @@ reach.
 - Rights: a text search of the extracted PDF for "copyright", "licen" and
   the copyright sign finds no match, so the PDF prints no license and no
   copyright line in its text layer. The English terms
-  of the site that serves it (section 7, Intellectual Property, captured in
-  [legal/www_legal-terms.md](legal/www_legal-terms.md)) prohibit reproduction,
+  of the site that serves it (https://www.quandela.com/legal-terms/, section 7,
+  Intellectual Property, read 2026-10-17; digest in
+  [removed-copies.json](removed-copies.json)) prohibit reproduction,
   extraction or reuse of the site's contents without prior written
   authorization from Quandela. Retain the source as external-only with its
   audited URL and hash; the inspected PDF remains in the ignored local cache.

@@ -11,12 +11,12 @@ Three sources can be captured, each retained with its identity:
   (PYPI_RELEASES): requirements, project URLs and every distribution file's
   name, upload time, size and sha256.
 
-The kind ``legal`` is only checked: the privacy and legal pages of www.quandela.com,
-retained on 2026-10-17. Copies of the portal's own pages left the repository on
-2026-12-24; removed-copies.json keeps their addresses and digests. They came from
-the portal's script files, and Article 10.2 of the Quandela Cloud terms forbids
-reverse engineering of the console, so no mode reads those files. A portal page
-is read in the browser and quoted with its date.
+No mode copies a page of the portal or of www.quandela.com: removed-copies.json
+keeps the addresses and digests of the copies that left the repository. Article
+10.2 of the Quandela Cloud terms forbids reverse engineering of the console, whose
+script files held the portal pages, and section 7 of the website's legal terms
+forbids reproduction of its contents without written authorization. Such a page is
+read in the browser and quoted with its date.
 
 Pages render through pandoc as in capture_oq_docs.py, whose fetch, conversion
 and manifest helpers this script reuses. Each kind writes MANIFEST.json and
@@ -57,16 +57,9 @@ from capture_oq_docs import (
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = ROOT / "docs/notes/quandela"
-RETAINED = ("legal",)
 CAPTURED = ("perceval", "api", "pypi")
-WWW = "https://www.quandela.com/"
 PERCEVAL = "https://perceval.quandela.net/docs/v1.3/"
 PYPI = "https://pypi.org/pypi/"
-
-LEGAL_PAGES = (
-    (WWW + "privacy-policy/", "www_privacy-policy"),
-    (WWW + "legal-terms/", "www_legal-terms"),
-)
 
 PERCEVAL_PAGES = (
     "getting_started.html",
@@ -201,8 +194,6 @@ def write_manifest(kind: str, rows: list[dict[str, Any]], extra: dict[str, Any])
 
 def inventory(kind: str, base: Path, root: Path) -> dict[str, str]:
     """Root-relative path to pinned source URL for every file of a kind."""
-    if kind == "legal":
-        return {rel(base / "legal" / f"{stem}.md", root): page for page, stem in LEGAL_PAGES}
     if kind == "perceval":
         return {rel(perceval_path(page, base), root): PERCEVAL + page for page in PERCEVAL_PAGES}
     if kind == "api":
@@ -214,7 +205,7 @@ def check_tree(root: Path) -> int:
     """Verifies every kind under root: file set, manifest rows, fixed inventory, sources and sha256."""
     base = root / BASE.relative_to(ROOT)
     count = 0
-    for kind in (*RETAINED, *CAPTURED):
+    for kind in CAPTURED:
         doc = json.loads(manifest_path(kind, base).read_text(encoding="utf-8"))
         rows = [row["path"] for row in doc["files"]]
         listed = set(rows)
@@ -293,7 +284,6 @@ def self_test() -> int:
             next(row for row in doc["files"] if row["path"] == name)["source"] = "https://example.invalid/"
 
         for kind, victim in (
-            ("legal", base / "legal" / "www_legal-terms.md"),
             ("perceval", perceval_path("reference/providers/quandela.html", base)),
             ("api", base / "api" / "cloud-openapi.json"),
             ("pypi", base / "pypi" / "exqalibur.json"),

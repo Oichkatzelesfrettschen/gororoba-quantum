@@ -211,6 +211,20 @@
    "copy": "docs/notes/quandela/offer/sources.json",
    "sha256": "fd6fe758109502ae91ee7e0c68fb625ce37844058fb9ce992fbd2294ac0ba56c",
    "read_utc": "2026-10-17T17:28Z"
+  },
+  {
+   "page": "https://www.quandela.com/legal-terms/",
+   "copy": "docs/notes/quandela/legal/www_legal-terms.md",
+   "sha256": "5882194bf5cea34cfaabb5cbdd1dcf79c1f91eabc675907f207f334d38474310",
+   "read_utc": "2026-10-17T17:29Z",
+   "removed": "2026-12-25"
+  },
+  {
+   "page": "https://www.quandela.com/privacy-policy/",
+   "copy": "docs/notes/quandela/legal/www_privacy-policy.md",
+   "sha256": "10bd5373dbb83b7df58efa8755c4b82ee73714b834afd5b995d79cd74349029d",
+   "read_utc": "2026-10-17T17:29Z",
+   "removed": "2026-12-25"
   }
  ]
 }
