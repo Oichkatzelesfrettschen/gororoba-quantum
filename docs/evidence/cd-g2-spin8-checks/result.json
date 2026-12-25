@@ -1,0 +1,178 @@
+{
+ "schema": "cd-g2-spin8-checks-v1",
+ "derivations": [
+  {
+   "derivation": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "ranks": [
+    4,
+    0
+   ],
+   "jordan": [
+    2,
+    2,
+    1,
+    1,
+    1
+   ],
+   "orbit": "A1"
+  },
+  {
+   "derivation": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     -1
+    ]
+   ],
+   "ranks": [
+    4,
+    0
+   ],
+   "jordan": [
+    2,
+    2,
+    1,
+    1,
+    1
+   ],
+   "orbit": "A1"
+  },
+  {
+   "derivation": [
+    [
+     1,
+     1
+    ],
+    [
+     12,
+     1
+    ]
+   ],
+   "ranks": [
+    8,
+    4,
+    0
+   ],
+   "jordan": [
+    3,
+    3,
+    1
+   ],
+   "orbit": "G2(a1)"
+  },
+  {
+   "derivation": [
+    [
+     2,
+     1
+    ],
+    [
+     7,
+     1
+    ]
+   ],
+   "ranks": [
+    8,
+    4,
+    0
+   ],
+   "jordan": [
+    3,
+    3,
+    1
+   ],
+   "orbit": "G2(a1)"
+  },
+  {
+   "derivation": [
+    [
+     3,
+     1
+    ],
+    [
+     6,
+     1
+    ]
+   ],
+   "ranks": [
+    8,
+    4,
+    0
+   ],
+   "jordan": [
+    3,
+    3,
+    1
+   ],
+   "orbit": "G2(a1)"
+  },
+  {
+   "derivation": [
+    [
+     4,
+     1
+    ],
+    [
+     9,
+     1
+    ]
+   ],
+   "ranks": [
+    8,
+    4,
+    0
+   ],
+   "jordan": [
+    3,
+    3,
+    1
+   ],
+   "orbit": "G2(a1)"
+  }
+ ],
+ "index": [
+  {
+   "level": 3,
+   "leibniz_failures": 0,
+   "index": 1
+  },
+  {
+   "level": 4,
+   "leibniz_failures": 0,
+   "index": 2
+  },
+  {
+   "level": 5,
+   "leibniz_failures": 0,
+   "index": 4
+  },
+  {
+   "level": 6,
+   "leibniz_failures": 0,
+   "index": 8
+  },
+  {
+   "level": 7,
+   "leibniz_failures": 0,
+   "index": 16
+  }
+ ],
+ "triality_failures": 0,
+ "triality_sum": "-12*(c - 6)*(x1**2 + x2**2 + x3**2 + x4**2)**2",
+ "half_spin_pfaffian_coefficient": {
+  "even": "288",
+  "odd": "-288"
+ }
+}

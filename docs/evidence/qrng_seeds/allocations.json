@@ -4363,6 +4363,11 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-24T050826Z.json",
    "path": "scripts/cd_gram_fixed_space.py",
    "reason": "Draw 2 of 2 of the Gram-sampler fixed-space record: made with the first as a margin; the cursor stops in draw 1, so no value is read and the draw stays unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
+   "path": "scripts/cd_null_operand_kernels.py",
+   "reason": "Seeds of the null-operand kernel record: values 0 to 19 seed one generator for each of its twenty cases (level, prime, element type), in the order of sample_items; values 20 to 63 stay unused."
   }
  ]
 }

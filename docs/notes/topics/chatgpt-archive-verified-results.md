@@ -198,8 +198,10 @@ Survives:
   takes both facts as given. In dimension 20 the trace leaves two patterns for the remaining 12 eigenvalues:
   multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
 - Two published constructions, (a, 2a) with dimension 2 dim Eig_1(a) and (a, i a) with 8 + dim Eig_(1/2)(a), carry
-  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values that Question 9.2 of [0905.2987](../0905.2987.md)
-  conjectures to occur there, 4, 12, 20, 28, 36, 40, 44 and 56, need other elements. [E]
+  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. Pixton
+  ([2009](../papers/pixton-2009-alternators.md), Theorem 4.6) realizes every value that Question 9.2 of
+  [0905.2987](../0905.2987.md) conjectures, at every n >= 5, and excludes the rest for n >= 7; dimension 20 in A_5 and 52 in
+  A_6 stay open. [E][P]
 
 Fails:
 - A zero divisor with annihilator dimension k, moved to eigenvalue 1/2 by a multiple of the doubling unit and then
@@ -321,6 +323,34 @@ Fails:
 Unsupported: self-contradictory 256D/512D/1024D/2048D synthetic point-cloud means and norms (e.g. mean reported as both
 -2.54 and -1.19, norm as both 56.67 and 50.48), Wasserstein-2 distances, and fixed spectral cumulants carrying no
 reproducible defining map.
+
+## Potent operators in 58 conversations outside the ranking (created 2023 to 2026)
+
+A search of the whole export for idempotents, nilpotents, tripotents, Peirce decompositions, derivation algebras, Kac-Moody
+algebras, K-theory, M-theory and triality finds 214 conversations with at least three uses of one term beside mathematics, 58 of
+them outside the ranking above. In those 58 only the paragraphs that hold such a term beside a mathematical one were read, about
+145,000 characters in 43 conversations; the rest of their text was not. Most of these paragraphs state no checkable claim. Four do.
+
+- **Holds in a sharper form [T].** Several conversations of 2025 posit S_(m+1) = X S_m + N S_(m-1) with X "x-potent", N nilpotent and
+  [X, N] = c N. Over the complex numbers in finite dimension and for c != 0 the relation alone makes N nilpotent: X and N span a solvable
+  Lie algebra, Lie's theorem puts both in triangular form, and N = [X, N]/c is strictly triangular. The same form gives
+  det(z^2 - z X - N) = z^d det(z - X), so the growth rates of the recursion are the eigenvalues of X and zeros, and N does not
+  enter them.
+- **New consequence, proved in Lean.** If X^k = X with k >= 2 and c != 0, then N^3 = 0, and N^2 = 0 for even k. An eigenvector
+  of X with eigenvalue z goes under N to the eigenvalue z + c, every eigenvalue is 0 or a (k-1)-th root of unity, and the unit
+  circle with its center holds no four points in arithmetic progression; three such points are -w, 0, w. The matrix
+  diag(1, 0, -1) with its raising matrix has N^2 != 0. The proof is gororoba-math `lean/GororobaMath/Algebra/PotentGrading.lean`
+  (sha256 `29c59035c71b7ab49bacddbbc6b8b59a037f52867984616b9a1eecb146b84e67` at commit
+  `7102b65d4b7e5c605c0bab50d1fab8c32051fef3`), theorems `PotentGrading.pow_three_eq_zero`, `sq_eq_zero_of_even` and `exists_sq_ne_zero`.
+- **Fails [T].** The conversations derive a contracting recursion from |a| + |b| < 1 for scalars a, b in place of X and N. A nonzero X
+  with X^k = X has an eigenvalue of absolute value 1, so the recursion does not contract. They also report c about 0.3. For N != 0 the
+  number c is a difference of two solutions of z^k = z (`PotentGrading.exists_root_pair`), an algebraic integer, so it is
+  not 3/10 exactly; differences near 0.3 occur for large k.
+- **Fails [T].** "Under z -> z^2 + d with d a zero divisor every orbit reaches 0 in finitely many steps or diverges." If d y = 0 with
+  y != 0, then 0 = (d y, y) = Re(d) |y|^2, since left multiplication by an imaginary element is skew. So d is purely imaginary,
+  R + R d is a copy of the complex numbers, and the map there is z^2 + i |d|. At |d| = 1/10 it has an attracting fixed point w != 0
+  with w = w^2 + i/10, which is neither. Zero divisors span no "idempotent subspaces": the
+  idempotents of A_n over the reals are 0 and 1.
 
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
