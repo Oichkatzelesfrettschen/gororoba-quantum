@@ -1,0 +1,331 @@
+{
+  "saturates_count": 7,
+  "spaces": {
+    "G_2": {
+      "H_Q1_by_degree": {
+        "0": 1,
+        "14": 1,
+        "5": 1,
+        "9": 1
+      },
+      "bound": [
+        2,
+        2
+      ],
+      "bound_forced_by_rank": true,
+      "degree_open_d_r": [
+        [
+          5,
+          14,
+          9
+        ],
+        [
+          9,
+          14,
+          5
+        ]
+      ],
+      "input_sources": {
+        "degrees_and_sq": "notes/papers/mimura-toda-1991-topology-of-lie-groups.md, Theorem 6.2 p. 420 read (ring, x_5 = Sq^2 x_3), and notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md, Theorem 17.3(c) p. 328 read (Sq^1 x_5 = x_6); Q_1 x_3 = x_3^2 and Q_1 x_5 = 0 are inferred from them",
+        "recorded_K": "notes/papers/hodgkin-1967-k-theory-lie-groups.md, Theorem A p. 1 read; the application to G_2 is inferred"
+      },
+      "rational": [
+        2,
+        2
+      ],
+      "recorded_F2": [
+        2,
+        2
+      ],
+      "saturates": true,
+      "within": true
+    },
+    "M_-": {
+      "H_Q1_by_degree": {
+        "0": 1,
+        "1": 1,
+        "6": 1,
+        "7": 1
+      },
+      "bound": [
+        2,
+        2
+      ],
+      "bound_forced_by_rank": false,
+      "degree_open_d_r": [
+        [
+          1,
+          6,
+          5
+        ]
+      ],
+      "input_sources": {
+        "degrees_and_sq": "retained record evidence/a5-kernel-bundles/v-topology-representation-result.json, mapping-torus cohomology by the Wang sequence; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
+        "recorded_K": "retained record evidence/a5-kernel-bundles/v-topology-representation-result.json; derivation in notes/papers/hatcher-2017-vector-bundles-k-theory.md, pp. 54-56 read"
+      },
+      "rational": [
+        1,
+        1
+      ],
+      "recorded_F2": [
+        2,
+        2
+      ],
+      "saturates": true,
+      "within": true
+    },
+    "S^1xM_-": {
+      "H_Q1_by_degree": {
+        "0": 1,
+        "1": 2,
+        "2": 1,
+        "6": 1,
+        "7": 2,
+        "8": 1
+      },
+      "bound": [
+        4,
+        4
+      ],
+      "bound_forced_by_rank": false,
+      "degree_open_d_r": [
+        [
+          1,
+          6,
+          5
+        ],
+        [
+          1,
+          8,
+          7
+        ],
+        [
+          2,
+          7,
+          5
+        ]
+      ],
+      "input_sources": {
+        "degrees_and_sq": "Kunneth with a circle on retained record evidence/a5-kernel-bundles/v-topology-representation-result.json, mapping-torus cohomology by the Wang sequence; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
+        "recorded_K": "evidence/a5-kernel-bundles/README.md (V_unit), inferred; derivation in notes/papers/hatcher-2017-vector-bundles-k-theory.md, pp. 54-56 read"
+      },
+      "rational": [
+        2,
+        2
+      ],
+      "recorded_F2": [
+        4,
+        4
+      ],
+      "saturates": true,
+      "within": true
+    },
+    "S^1xV": {
+      "H_Q1_by_degree": {
+        "0": 1,
+        "1": 1,
+        "11": 1,
+        "12": 1,
+        "5": 1,
+        "6": 2,
+        "7": 1
+      },
+      "bound": [
+        4,
+        4
+      ],
+      "bound_forced_by_rank": false,
+      "degree_open_d_r": [
+        [
+          1,
+          6,
+          5
+        ],
+        [
+          1,
+          12,
+          11
+        ],
+        [
+          5,
+          12,
+          7
+        ],
+        [
+          6,
+          11,
+          5
+        ],
+        [
+          7,
+          12,
+          5
+        ]
+      ],
+      "input_sources": {
+        "degrees_and_sq": "Kunneth with a circle on retained record evidence/a5-kernel-bundles/nullity-sixteen-bundle-result.json, cells in degrees 0, 5, 6, 11 with d_6 = 2; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
+        "recorded_K": "retained record evidence/a5-kernel-bundles-nullity8/unit-section-topology-result.json, inferred Kunneth product"
+      },
+      "rational": [
+        2,
+        2
+      ],
+      "recorded_F2": [
+        4,
+        4
+      ],
+      "saturates": true,
+      "within": true
+    },
+    "S^6": {
+      "H_Q1_by_degree": {
+        "0": 1,
+        "6": 1
+      },
+      "bound": [
+        2,
+        0
+      ],
+      "bound_forced_by_rank": true,
+      "degree_open_d_r": [],
+      "input_sources": {
+        "degrees_and_sq": "retained record evidence/a5-kernel-bundles/nullity-sixteen-bundle-result.json (sphere_cell_degrees 0, 6); Q_1 vanishes for degree reasons",
+        "recorded_K": "notes/papers/hatcher-2017-vector-bundles-k-theory.md, pp. 54-56 read (Corollary 2.12)"
+      },
+      "rational": [
+        2,
+        0
+      ],
+      "recorded_F2": [
+        2,
+        0
+      ],
+      "saturates": true,
+      "within": true
+    },
+    "T^2xV": {
+      "H_Q1_by_degree": {
+        "0": 1,
+        "1": 2,
+        "11": 1,
+        "12": 2,
+        "13": 1,
+        "2": 1,
+        "5": 1,
+        "6": 3,
+        "7": 3,
+        "8": 1
+      },
+      "bound": [
+        8,
+        8
+      ],
+      "bound_forced_by_rank": false,
+      "degree_open_d_r": [
+        [
+          1,
+          6,
+          5
+        ],
+        [
+          1,
+          8,
+          7
+        ],
+        [
+          1,
+          12,
+          11
+        ],
+        [
+          2,
+          7,
+          5
+        ],
+        [
+          2,
+          11,
+          9
+        ],
+        [
+          2,
+          13,
+          11
+        ],
+        [
+          5,
+          12,
+          7
+        ],
+        [
+          6,
+          11,
+          5
+        ],
+        [
+          6,
+          13,
+          7
+        ],
+        [
+          7,
+          12,
+          5
+        ],
+        [
+          8,
+          13,
+          5
+        ]
+      ],
+      "input_sources": {
+        "degrees_and_sq": "Kunneth with a torus on retained record evidence/a5-kernel-bundles/nullity-sixteen-bundle-result.json, cells in degrees 0, 5, 6, 11 with d_6 = 2; Q_1 vanishes on every generator for degree reasons, and it is a derivation (H^8 of V_2(R^7) is 0)",
+        "recorded_K": "retained record evidence/a5-kernel-bundles-nullity8/unit-section-topology-result.json, inferred Kunneth product"
+      },
+      "rational": [
+        4,
+        4
+      ],
+      "recorded_F2": [
+        8,
+        8
+      ],
+      "saturates": true,
+      "within": true
+    },
+    "V_2(R^7)": {
+      "H_Q1_by_degree": {
+        "0": 1,
+        "11": 1,
+        "5": 1,
+        "6": 1
+      },
+      "bound": [
+        2,
+        2
+      ],
+      "bound_forced_by_rank": false,
+      "degree_open_d_r": [
+        [
+          6,
+          11,
+          5
+        ]
+      ],
+      "input_sources": {
+        "degrees_and_sq": "retained record evidence/a5-kernel-bundles/nullity-sixteen-bundle-result.json, cells in degrees 0, 5, 6, 11 with d_6 = 2; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
+        "recorded_K": "retained record evidence/a5-kernel-bundles/nullity-sixteen-bundle-result.json, where the K-groups are inferred"
+      },
+      "rational": [
+        1,
+        1
+      ],
+      "recorded_F2": [
+        2,
+        2
+      ],
+      "saturates": true,
+      "within": true
+    }
+  }
+}
