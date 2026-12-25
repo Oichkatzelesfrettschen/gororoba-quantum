@@ -52,7 +52,7 @@ def test_real_pure_operand_has_half_the_alternator() -> None:
     [
         ("schema", "x"),
         ("draw", ""),
-        ("square_constants", [-4, 4]),
+        ("pfaffian_constants", [-4, 4]),
         ("bivector_rank", 20),
         ("seed_failures", 1),
         ("samples", []),
@@ -73,6 +73,17 @@ def test_verifier_rejects_a_changed_count(key: str, value: object) -> None:
     data["samples"][0]["counts"][0][key] = value
     with pytest.raises(AssertionError):
         record.verify(data)
+
+
+def test_pfaffian_of_the_form_at_two_units() -> None:
+    form = record.associator_form()
+    value = {(u, v): form.get((1, 2, u, v), 0) for u in range(1, 8) for v in range(1, 8)}
+    nonzero = {pair: number for pair, number in value.items() if number}
+    if nonzero != {(4, 7): -2, (7, 4): 2, (5, 6): 2, (6, 5): -2}:
+        raise AssertionError(nonzero)
+    pfaffian = value[4, 5] * value[6, 7] - value[4, 6] * value[5, 7] + value[4, 7] * value[5, 6]
+    if pfaffian != -4:
+        raise AssertionError(pfaffian)
 
 
 def test_verifier_rejects_a_split_count() -> None:

@@ -29,7 +29,7 @@ dependent w = 0; otherwise w lives on the quotient of the 7-dimensional space by
 dimensions has rank at most 4. Two facts, both checked exactly, give the rank:
 
 - a' ^ b' -> w is injective on the bivectors, of rank 21, so w = 0 only when a' and b' are dependent;
-- w ^ w is -4 times the contraction of the volume form with a' ^ b' ^ (a' x b'), as a polynomial identity in a' and b', so rank w = 4 exactly when a', b' and a' x b' are
+- (w ^ w)/2, whose components are the Pfaffians of w on four coordinates, is -4 times the contraction of the volume form with a' ^ b' ^ (a' x b'), as a polynomial identity in a' and b', so rank w = 4 exactly when a', b' and a' x b' are
   independent.
 
 The map q -> q* b takes the generators x*, x* e_8, x* a, x* b to -N(b), a b, -N(b) a and -N(b) b. Their rank is the dimension of the span of
@@ -87,7 +87,7 @@ characteristic 0.
 
 ## Novelty bound
 
-Moreno (1998) and Biss, Dugger and Isaksen (2008) treat real zero divisors, where the nullity in A_4 is 0 or 4. The table, the identity for w ^ w in this
+Moreno (1998) and Biss, Dugger and Isaksen (2008) treat real zero divisors, where the nullity in A_4 is 0 or 4. The table, the identity for (w ^ w)/2 in this
 role and the value 10 were not found in the notes and papers held here, by keyword search on 2026-12-25. The proof is elementary, and
 the result may be folklore.
 

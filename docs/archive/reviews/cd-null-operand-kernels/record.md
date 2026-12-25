@@ -127,3 +127,9 @@ this reading; the Advisor read the resolved text, and no further local reader sa
 | Row A5-795 says that the numbers depend on the basis, without a second basis | survives | they are the numbers of this basis |
 | The first archive bullet is known | survives | Chan and Dokovic, Proposition 2.1, is cited |
 | Conjecture: the table holds over every field of odd characteristic with a square root of -1 | open; the determinant on bivectors is -2^28 (DeepSeek), and an exploratory run over F_9 and F_49 put 1,178 and 1,128 null operands on the table | row of the work ledger |
+
+The hosted Codex round read commit b31a0a975.
+
+| Finding | Verdict | Action |
+|---|---|---|
+| The constant -4 belongs to the Pfaffians of w, and w ^ w is twice that: -8 at a = e_1, b = e_2 | survives; the rank argument is unaffected, and the three local readers missed it | every statement writes (w ^ w)/2, the record names the constant by the Pfaffian, and a test holds the value at e_1, e_2 |

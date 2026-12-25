@@ -2,8 +2,8 @@
 
 a', b' are the imaginary parts of the octonions a and b, and a' x b' is the imaginary part of a' b'. The record holds:
 
-- the two identities on the associator form w(u, v) = <[a', u, b'], v>: w ^ w = -4 contr(a' ^ b' ^ (a' x b')) vol as a
-  polynomial identity, and the injectivity of a' ^ b' -> w on the bivectors;
+- the two identities on the associator form w(u, v) = <[a', u, b'], v>: (w ^ w)/2 = -4 contr(a' ^ b' ^ (a' x b')) vol
+  as a polynomial identity, and the injectivity of a' ^ b' -> w on the bivectors;
 - the identities x* (a e_8) - x* b = (N(a) + N(b)) e_8 and x* (b e_8) + x* a = N(a) + N(b), which let the four
   generators x*, x* e_8, x* a, x* b of the kernel turn with the real parts of x;
 - operands of seven families modulo three primes: nullity of L_x and rank of the generators per case of the rule, the
@@ -105,8 +105,8 @@ def associator_form() -> dict[tuple[int, int, int, int], int]:
     return form
 
 
-def square_constants() -> list[int]:
-    """The constants c with w ^ w = c contr(a ^ b ^ (a x b)) vol, one per component with a nonzero right side."""
+def pfaffian_constants() -> list[int]:
+    """The constants c with (w ^ w)/2 = c contr(a ^ b ^ (a x b)) vol; the components of that half are Pfaffians."""
     a, b = sp.symbols("a1:8"), sp.symbols("b1:8")
     form = associator_form()
     zero = sp.Poly(0, *a, *b)
@@ -331,7 +331,7 @@ def record() -> dict[str, Any]:
     return {
         "schema": SCHEMA,
         "draw": DRAW,
-        "square_constants": square_constants(),
+        "pfaffian_constants": pfaffian_constants(),
         "bivector_rank": bivector_rank(),
         "seed_failures": seed_failures(),
         "samples": ordered_map(sample_row, sample_items(), min_items=2),
@@ -342,7 +342,7 @@ def record() -> dict[str, Any]:
 
 def verify(data: dict[str, Any]) -> None:
     require((data["schema"], data["draw"]) == (SCHEMA, DRAW), "schema and draw")
-    require(data["square_constants"] == [-4], "w ^ w = -4 contr(a ^ b ^ (a x b)) vol")
+    require(data["pfaffian_constants"] == [-4], "(w ^ w)/2 = -4 contr(a ^ b ^ (a x b)) vol")
     require(data["bivector_rank"] == 21, "a' ^ b' -> w is injective")
     require(data["seed_failures"] == 0, "the generators turn with the real parts")
     require(

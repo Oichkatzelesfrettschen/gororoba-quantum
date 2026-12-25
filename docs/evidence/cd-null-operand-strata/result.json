@@ -1,7 +1,7 @@
 {
  "schema": "cd-null-operand-strata-v1",
  "draw": "qrng:docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
- "square_constants": [
+ "pfaffian_constants": [
   -4
  ],
  "bivector_rank": 21,
