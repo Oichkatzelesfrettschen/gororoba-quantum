@@ -141,8 +141,8 @@ the product a b.
 `7fe789565f506289dc4a24a72794889c8ee0e17c1ce185470188cbb39ee0d94c`, commit `80c439ea9`, on the axioms propext,
 Classical.choice and Quot.sound. There Corollary 1 needs a compatible partial order with nonnegative squares and a
 valuation monotone on nonnegative elements; the theorem needs a linear order, a surjective valuation and square roots of
-nonnegative elements; Corollary 2 needs a surjective valuation and no order. Corollary 3 is
-`Tower.val_halves_of_mk_mul_mk_eq_zero` in `VanishingProductValuation.lean` beside it, sha256
+nonnegative elements; Corollary 2 needs a surjective valuation and no order. T1 and T2 of
+Corollary 3 are `Tower.val_halves_of_mk_mul_mk_eq_zero` in `VanishingProductValuation.lean` beside it, sha256
 `cf75200ab1cbb2d9eb71d365970f3887b6f63be918449a246db5820392765c42`, commit `ab6c12ba0`.
 
 **D5. A valuation law at level 5 [E].** Let x = (a, b) be a zero divisor of A_5(K), with sedenions a = (p, q) and b =
