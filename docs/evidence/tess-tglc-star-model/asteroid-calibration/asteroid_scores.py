@@ -228,10 +228,12 @@ def tables(args: argparse.Namespace) -> None:
     ok = W > 0
     Wp = np.where(ok, W, 1.0)
     sc = np.stack([ft.bin_scale(F[m], W[m]) for m in range(2)])  # (set, bin)
+    calibrated = ft.calibrated_bins(sc)
+    scored = ok & calibrated[:, None, None]
     S, cap, n = (np.stack(x) for x in zip(*(ft.track_scores(F[m], W[m], sc[m], CLIP) for m in range(2)), strict=True))
-    zn = np.where(ok, F / np.sqrt(Wp), np.nan) / sc[:, None, None]
-    sw = np.where(ok, np.sqrt(W), 0)
-    norm = np.sqrt(np.where(n > 0, W.sum(-1), 1.0))
+    zn = np.where(scored, F / np.sqrt(Wp), np.nan) / np.where(calibrated, sc, 1.0)[:, None, None]
+    sw = np.where(scored, np.sqrt(W), 0)
+    norm = np.sqrt(np.where(n > 0, np.where(scored, W, 0).sum(-1), 1.0))
     use = n[:, :, 0] > MINBINS
     nv = n[:, :, 1:] > MINBINS
     mu, sd = (np.stack(x) for x in zip(*(ft.offset_null(S[m], n[m]) for m in range(2)), strict=True))
@@ -258,9 +260,9 @@ def tables(args: argparse.Namespace) -> None:
 
     def zpred(m, s):
         """The predicted z of every body of idx at flux scale s."""
-        lit = np.ascontiguousarray(on[m, idx])
+        lit = np.ascontiguousarray(scored[m, idx, 0])
         root = np.ascontiguousarray(sw[m, idx, 0])
-        mm = np.where(lit, s * Et[idx] * root / sc[m], 0)
+        mm = np.where(lit, s * Et[idx] * root / np.where(calibrated[m], sc[m], 1.0), 0)
         if not posthoc:
             return (huber_mean(mm) * root).sum(-1) / norm[m, idx, 0] / sd[m, idx]
         beta = np.where(lit, (mu[m, idx] * norm[m, idx, 0] / root.sum(-1))[:, None], 0)

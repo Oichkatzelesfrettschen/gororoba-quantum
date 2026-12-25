@@ -90,6 +90,22 @@ class Forced(unittest.TestCase):
         # the planted bins reach past 1.345, so the two clips give different scores
         self.assertGreater(score[0] - ft.track_scores(self.f, self.w, scale)[0][0], 1)
 
+    def test_bins_without_a_scale_leave_score_and_coverage(self) -> None:
+        f, w = self.f.copy(), self.w.copy()
+        # every offset place loses its data after bin 9, so bin_scale reads NaN there
+        f[1:, 10:] = w[1:, 10:] = 0.0
+        scale = ft.bin_scale(f[None], w[None])
+        self.assertTrue(np.isnan(scale[10:]).all())
+        scale[9] = 0.0
+        score, ceiling, bins = ft.track_scores(f, w, scale, 3.0)
+        alone = ft.track_scores(f[:, :9], w[:, :9], scale[:9], 3.0)
+        self.assertEqual(int(bins[0]), 9)
+        np.testing.assert_allclose(score, alone[0], rtol=1e-12)
+        np.testing.assert_allclose(ceiling, alone[1], rtol=1e-12)
+        np.testing.assert_allclose(
+            ft.flux_amplitudes(f, w, scale)[1][0], ft.flux_amplitudes(f[:, :9], w[:, :9], scale[:9])[1][0], rtol=1e-12
+        )
+
     def test_empty_axes_are_refused(self) -> None:
         cube = self.cube
         track = positions(9, 1.3)

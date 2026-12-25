@@ -120,6 +120,12 @@ def bin_scale(f: np.ndarray, w: np.ndarray) -> np.ndarray:
     return scale
 
 
+def calibrated_bins(scale: np.ndarray) -> np.ndarray:
+    """The bins whose scale is finite and positive."""
+    usable: np.ndarray = np.isfinite(scale) & (scale > 0)
+    return usable
+
+
 def track_scores(
     f: np.ndarray, w: np.ndarray, scale: np.ndarray, clip: float = HUBER_C
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -127,18 +133,20 @@ def track_scores(
 
     The score is sum psi(F / sqrt(W) / scale) sqrt(W) / sqrt(sum W), psi clipped at clip as in
     tess.blind_search.score_images, whose clip is the default. The ceiling is the score with every bin at the clip.
+    A bin whose scale is not finite and positive has no calibration: it enters neither the score, the sum of W, the
+    ceiling nor the count of bins with data.
     """
     if f.shape != w.shape or f.shape[-1] != len(scale) or f.size == 0:
         raise ValueError("f, w and scale must be non-empty and agree on the bins")
     if not (math.isfinite(clip) and clip > 0):
         raise ValueError("the clip must be finite and positive")
-    ok = w > 0
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = np.where(ok, f / np.sqrt(np.where(ok, w, 1.0)), np.nan) / scale
+    calibrated = calibrated_bins(scale)
+    ok = (w > 0) & calibrated
+    z = np.where(ok, f / np.sqrt(np.where(ok, w, 1.0)), np.nan) / np.where(calibrated, scale, 1.0)
     psi = np.where(ok, np.nan_to_num(np.clip(z, -clip, clip)), 0)
     root = np.where(ok, np.sqrt(w), 0)
     n = ok.sum(-1)
-    norm = np.sqrt(np.where(n > 0, w.sum(-1), 1.0))
+    norm = np.sqrt(np.where(n > 0, np.where(ok, w, 0).sum(-1), 1.0))
     return (psi * root).sum(-1) / norm, clip * root.sum(-1) / norm, n
 
 
@@ -167,8 +175,8 @@ def offset_null(
 def flux_amplitudes(f: np.ndarray, w: np.ndarray, scale: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Median of F / W over the bins of each place, and the inverse-variance mean of the bins near that median.
 
-    A bin enters the mean when it lies within CLIP_SIGMA scaled standard errors of the median. f and w are
-    (..., places, bins); a place without data reads NaN in the median and 0 in the mean.
+    A bin enters the mean when it has a scale and lies within CLIP_SIGMA scaled standard errors of the median. f and
+    w are (..., places, bins); a place without data reads NaN in the median and 0 in the mean.
     """
     if f.shape != w.shape or f.shape[-1] != len(scale):
         raise ValueError("f, w and scale disagree on the bins")
@@ -180,9 +188,9 @@ def flux_amplitudes(f: np.ndarray, w: np.ndarray, scale: np.ndarray) -> tuple[np
         # A place without a bin of data yields NaN, and the caller's bin count excludes it.
         warnings.simplefilter("ignore", RuntimeWarning)
         median: np.ndarray = np.nanmedian(np.where(ok, f / safe, np.nan), -1)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        pull = np.abs(np.nan_to_num((f - median[..., None] * w) / np.sqrt(safe) / scale))
-    near = ok & (pull <= CLIP_SIGMA)
+    calibrated = calibrated_bins(scale)
+    pull = np.abs(np.nan_to_num((f - median[..., None] * w) / np.sqrt(safe) / np.where(calibrated, scale, 1.0)))
+    near = ok & calibrated & (pull <= CLIP_SIGMA)
     mean = np.where(near, f, 0).sum(-1) / np.maximum(np.where(near, w, 0).sum(-1), 1e-30)
     return median, mean
 
