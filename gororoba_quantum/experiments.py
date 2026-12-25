@@ -517,6 +517,7 @@ def standalone_campaign_groups() -> list[Group]:
     unchanged; plan() refuses to co-run a campaign with any other group.
     """
     import grover4_depth
+    import kernel_echo_frames
     import selector_response
     from conditional_ramsey import conditional_ramsey_group
     from crossed_tile_template import crossed_group
@@ -578,6 +579,7 @@ def standalone_campaign_groups() -> list[Group]:
         echo_group(),
         *(selector_response.group(f) for f in selector_response.FAMILIES),
         grover4_depth.group(),
+        kernel_echo_frames.group(),
         pathion_parallel_coset_group(),
         pathion_wide_coset_group(),
         pathion_wide_coset_d32_group(),
