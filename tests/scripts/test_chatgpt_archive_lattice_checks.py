@@ -30,6 +30,14 @@ def test_every_check_passes_with_its_values() -> None:
         raise AssertionError(f"half-integer octonions {record['half_integer_octonions']}")
     if record["doubling_rules"]["a d + b c*"] != {"2": True, "4": False, "8": False}:
         raise AssertionError(f"doubling rules {record['doubling_rules']}")
+    if record["label_order"] != {"32": 16, "256": 128, "512": 256, "1024": 512, "2048": 1024}:
+        raise AssertionError(f"labels {record['label_order']}")
+    if record["zero_product_graphs"] != {
+        "edges": {"16": 84, "32": 924, "64": 7980},
+        "empty_cells_32": [(0, 8), (96, 7)],
+        "empty_cells_64_strut_9": 384,
+    }:
+        raise AssertionError(f"zero-product graphs {record['zero_product_graphs']}")
 
 
 def test_controls_reject_wrong_statements() -> None:
@@ -48,6 +56,9 @@ def test_controls_reject_wrong_statements() -> None:
         lambda: claims.multiply("a d", (1,), (1,)),
         lambda: claims.multiply("a* d + c b", (1, 0, 0), (0, 1, 0)),
         lambda: claims.is_table(chain),
+        lambda: claims.are_labels([[0]]),
+        lambda: claims.two_term_graph(8),
+        lambda: claims.two_term_graph(48),
     )
     for call in refused:
         try:
