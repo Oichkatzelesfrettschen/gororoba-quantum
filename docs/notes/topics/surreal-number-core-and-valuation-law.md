@@ -1,8 +1,8 @@
-# Surreal numbers: the exact core, the archive claims placed on it, and five derived statements
+# Surreal numbers: the exact core, the archive claims placed on it, and six derived statements
 
 The owner's ChatGPT export of 2026-10-27 uses the word "surreal" in 302 conversations. This note fixes the part of that
 material that is mathematics: the surreal numbers built from their definitions with exact checks, a ruling on each
-construction the archive builds on the word, the verdicts of a screen of the mathematical passages, and five statements
+construction the archive builds on the word, the verdicts of a screen of the mathematical passages, and six statements
 derived from the core. The checks are [scripts/surreal_core.py](../../../scripts/surreal_core.py) and
 [scripts/surreal_derive.py](../../../scripts/surreal_derive.py) with
 [their test](../../../tests/scripts/test_surreal_core.py). Evidence classes: [E] exact computation or written proof
@@ -10,15 +10,15 @@ here, [P] published theorem, [R] record of a count that the public tree cannot r
 
 ## Sampling
 
-The export holds 32,018 occurrences of the word: 25,616 in message text (20,241 assistant, 5,375 user), 3,193 in model
-thoughts, 3,199 in message metadata and 10 in titles [R]. 22,922 of the message-text occurrences fall in 2025-02 to
-2025-04. The screen read, by message, every paragraph with mathematical notation that holds the word or stands within
-two paragraphs of one that does, and every such paragraph of a message with three or more passages of surreal-number
-vocabulary: 12 slices of that core (2.36 MB), 9 slices of the remaining notation (1.61 MB) and 10 slices of text the
-user pasted (1.75 MB). Left unread: paragraphs without notation (1.95 MB), code blocks (490 blocks), model thoughts and
-metadata. One Haiku call per slice named 1,122 distinct candidates (101 on the numbers, 123 on algebras over them, 418
-formulas and values, 361 definitions, 62 attributions, 57 objections from pasted reviews) [R]. Conversation text and
-titles stay private; this note paraphrases.
+The export holds 32,018 occurrences of the word: 25,616 in message text (20,241 assistant, 5,375 user), 453 in model
+thoughts (303 without a stored duplicate), 5,939 in message metadata, most of them quoted web snippets, and 10 in titles
+[R]. 22,922 of the message-text occurrences fall in 2025-02 to 2025-04. The screen read, by message, every paragraph
+with mathematical notation that holds the word or stands within two paragraphs of one that does, and every such
+paragraph of a message with three or more passages of surreal-number vocabulary: 12 slices of that core (2.36 MB), 9
+slices of the remaining notation (1.61 MB) and 10 slices of text the user pasted (1.75 MB). A sample decided the rest
+("The paragraphs without notation"). Left unread: code blocks (490 blocks) and metadata. One Haiku call per slice named
+1,122 distinct candidates (101 on the numbers, 123 on algebras over them, 418 formulas and values, 361 definitions, 62
+attributions, 57 objections from pasted reviews) [R]. Conversation text and titles stay private; this note paraphrases.
 
 ## The core, from the definitions
 
@@ -183,13 +183,109 @@ with f = -<u, [w, y, z]> / 2, for the pure parts u, w and y, z of the halves of 
 7^4 basis quadruples, an alternating form, so |f| <= |u ^ w| |y ^ z|. An adversarial reader of this note proposed the
 bound.
 
+*Machine-checked form.* gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveNormLaw.lean`, sha256
+`4d92b218ee47bc8b323033469cd75f317c23db80adaa4aef1c938f6876e485f3`, commit `c33da817b`, on the axioms propext,
+Classical.choice and Quot.sound. `Tower.sq_dot_mul_sub_le` proves the
+spectral bound over every linearly ordered commutative ring without an eigenvalue: for a = (p, q) and c = (g, h) with p
+pure, (|a c|^2 - |a|^2 |c|^2) / 2 is <h p, q g*> - <p g, h* q>, a form linear in q that vanishes at q = 1 and, by
+flexibility, at q = p, so q may be replaced by its part orthogonal to both. The sum of the bounds for a and for b is
+`Tower.dot_le_add_of_mul_eq_zero`,
+
+N(a) - N(b) <= 2 w(a) + 2 w(b),
+
+with equality at (e_1 + e_10 + t e_8, t e_1) and at (3 e_1 + e_10, e_2 + e_9). The displayed law is
+`Tower.sq_dot_sub_le_of_mul_eq_zero`; L1, L2 and L3 are `Tower.val_re_le_nrm_of_mul_eq_zero`,
+`Tower.nrm_eq_of_mul_eq_zero` and `Tower.exists_ne_val_mul_le_of_mul_eq_zero`, `Tower.mk_swap_mul_eq_zero` exchanges a
+and b, and Corollary 3 is `Tower.halves_of_mk_mul_mk_eq_zero`.
+
+*A sharper L1.* Let b' = (r, s') be b without its coordinate s_0. For every zero divisor
+
+q_0^2 <= N(b') + 2 w(b) <= 2 N(b'),
+
+so v(q_0) >= v(b') and, by the exchange, v(s_0) >= v(a'). L1 allows v(q_0) = v(s_0) < v(b'); this law does not. Proof:
+let e = e_8. The form of the last paragraph is linear in q and vanishes at q = 1, so <a c, e c> = q_0 N(c), and by
+conjugation <d a, d e> = q_0 N(d). With a c = -d b and d a = b c the sum is
+
+q_0 (N(c) + N(d)) = <b c, d e> - <d b, e c>.
+
+The part s_0 e of b adds s_0 (<e c, d e> - <d e, e c>) = 0, so b may be replaced by b'. Each of the two terms is at most
+(N(b') + 2 w(b))^(1/2) |c| |d|, and 2 |c| |d| <= N(c) + N(d). Equality holds at a = e_1 + 2 e_8 + e_10, b = e_2 + e_9,
+where q_0^2 = 4 = 2 N(b'). A reader of the change that added D6 conjectured q_0^2 <= 2 N(b') from a numerical search. In
+the module above this is `Tower.re_sq_le_of_mul_eq_zero`, with `Tower.re_sq_le_two_mul_of_mul_eq_zero`, and L1 has the
+sharper form.
+
 *The law with a singular leading residue is not sufficient.* Let v(e) > 0 and x = e_1 + e_18 + e (e_3 + e_19). It meets
 L1 to L3 on both sides, and its leading residue e_1 + e_18 is a zero divisor (rank 20). An element with the coordinate
 valuations of x has q = s = 0 and <p, r> = p_3 r_3 != 0. Such an element is regular: on the pairs ((c, 0), (d, 0)) it
 acts as the sedenion (p, r), which is regular by D4; on the pairs ((0, c), (0, d)) the equation reads c p = d r and d p
 = -c r, so N(c) <p, r> = <c p, c r> = -<d r, d p> = -N(d) <p, r> and c = d = 0. The script finds rank 32 at e = 1/1000
-and e = -2/7. The example is due to a second adversarial reader. A further necessary condition therefore couples a with
-b.
+and e = -2/7. The example is due to a second adversarial reader. The condition that couples a with b is D6.
+
+**D6. The zero divisors of level 5, exactly [E].** Let K be a linearly ordered field, i a square root of -1 and z = a +
+i b the complex coordinates of x = (a, b) with a = (p, q) and b = (r, s). Write u for z_1..z_7, m for z_8 and v for
+z_9..z_15, all products bilinear without conjugation, and
+
+Q = u.u + m^2 + v.v, G = Q^2 - 4 ((u.u)(v.v) - (u.v)^2).
+
+*Theorem.* x != 0 is a zero divisor of A_5(K) exactly when the real parts of a and b vanish and Q(z) = 0 or G(z) = 0.
+
+Q(z) = 0 says N(a) = N(b) and <a, b> = 0. G is the quartic N(a)^2 - 4 w(a)^2 of D5 read at the complex point z in place
+of the real point a: at b = 0 it is that quartic, whose zeros are the zero divisors of A_4. For b != 0 both of its parts
+mix the coordinates of a with those of b, which is what L1 to L3 miss: e_1 + e_18 + e (e_3 + e_19) has Q = 2 i e^2 and G
+= -4 e^4. Over R the theorem was in this workspace before this note ([the Pfaffian
+factorization](../../evidence/a5-stiefel-pfaffian-germs/README.md), Theorem 1, det L_x = N^4 |Q G|^4), and the degree-14
+factor of Koebisu (arXiv 2608.08232) equals N |Q G|^2 there; an earlier text of this note called the coupling condition
+unknown and overlooked it. New here are the ordered field and what follows.
+
+*Proof over K.* The determinant of L_x over the algebraic closure of K is N^4 (Q G)(z)^2 (Q G)(z')^2 with z' = a - i b
+and N = N(a) + N(b) != 0. For c, d in K, c + i d = 0 forces c^2 + d^2 = 0 and c = d = 0, so z and z' give the same two
+pairs of equations over K.
+
+*Corollary 1.* With f = u + i v and g = u - i v, G = (f.f)(g.g) + 2 m^2 (f.g) + m^4. If the real parts of q and s vanish
+as well, then m = 0, and x is a zero divisor exactly when one of the three pairs
+
+(a, b), (p - s, q + r), (p + s, r - q)
+
+is orthogonal with equal norms, (0, 0) included. For the two pairs of octonions this says: zero, or a zero divisor of
+A_4.
+
+*Corollary 2.* Let K be real-closed with a surjective convex valuation v, and prescribe valuations of the coordinates of
+p, q, r and s, inf for the real ones and finite for at least one. They are those of a zero divisor exactly when T1 and
+T2 hold for the 14 pure coordinates of (a, b), or there are vectors mu and nu in (Gamma u {inf})^7 that satisfy T1 and
+T2, or are both inf throughout, with
+
+- mu_i = min(v(p_i), v(s_i)) where the two differ, and any mu_i >= v(p_i) where they agree;
+- nu_i the same for q_i and r_i.
+
+Proof: a difference of two elements has exactly these valuations, each choice of mu_i is met by some p_i and s_i of the
+prescribed valuations with a given difference, and the proof of D4 builds the pair of differences. The sign of s and of
+q does not enter, so (p + s, r - q) adds no pattern. For x = e_1 + e_18 + e (e_3 + e_19) no coordinate of p meets one of
+s and none of q meets one of r, so mu and nu are the valuations of p and r; they fail T2 at i = 3, as (a, b) does. The
+freedom at equal valuations is needed: p = e_1, q = (e - 1) e_3, r = e_3, s = e_1 - e e_2 is a zero divisor with Q(z) !=
+0, through differences of valuation v(e).
+
+*Corollary 3.* For a zero divisor put X = p ^ q' - r ^ s' and Y = p ^ s' + r ^ q'. Then
+
+|N(a) - N(b)| <= 2 |X| and |<a, b>| <= |Y|.
+
+Proof: both left sides vanish when Q(z) = 0. When G(z) = 0, Q^2 = 4 (u ^ v).(u ^ v) with u ^ v = X + i Y. Put A = N(a) -
+N(b) and B = 2 <a, b>. The real part reads A^2 - 4 |X|^2 = B^2 - 4 |Y|^2 and the imaginary part A B = 4 <X, Y>, so A^2
+B^2 <= (4 |X|^2)(4 |Y|^2), and the two equal differences are not positive. The first inequality implies the law N(a) -
+N(b) <= 2 w(a) + 2 w(b) of D5. The same reader stated both.
+
+*For every vector.* If x is a zero divisor, then for Q or for G, in the real part and in the imaginary part alike, the
+least valuation of a monomial in the 30 real coordinates is attained at least twice or is inf. This is not sufficient:
+for e_1 + e_18 + e (e_3 + e_19) the least monomials of Re G are p_1^4, r_2^4 and -2 p_1^2 r_2^2, those of Im G are 4
+p_1^2 p_3 r_3 and -4 r_2^2 p_3 r_3, and every element with these valuations is regular by Corollary 2.
+
+The theorem, Corollary 1 and Corollary 2 are `Tower.mk_isLeftZeroDivisor_level_five_iff`,
+`Tower.mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero` and `Tower.exists_isLeftZeroDivisor_level_five_val_iff` of
+gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveCriterion.lean`, sha256
+`ca0226eb394d1711c36093a42b93bb4a3ee79018d3d77a75ddecd6fe7214c49a`, commit `c33da817b`, on the same three
+axioms. The script
+compares the theorem with exact rank on 42 kernel elements, 42 neighbors and nine named elements, one of which meets
+G = 0 and fails the real part alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on
+the 42 kernel elements, with a regular element that breaks each one alone.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
 Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
@@ -201,11 +297,12 @@ with sedenion or Cayley-Dickson; tropicalization of Stiefel manifolds) return no
 proof of priority. D5 is a short consequence of the published spectrum in Corollary 7.3; searches of the same day in
 arXiv and OpenAlex for norm bounds and eigenvalues in Cayley-Dickson algebras return no statement of it, and Koebisu
 (arXiv 2608.08232), who factors the determinant of L_x in dimension 32, states bounds on that determinant and none on
-the halves. D4 is not a transfer from R in the language of ordered fields, since it speaks of v. In the language with a
-valuation, such statements transfer between real-closed fields with nontrivial convex valuations by the quantifier
-elimination of Cherlin and Dickmann (Real closed rings II, 1983; read here only through its citation in Jell,
-Scheiderer and Yu, Theorem 6.2). D4 is not the residue base change, since T1 and T2 constrain coordinates below the
-leading residue.
+the halves. D6 over R is a rewording of the factorization cited there, and its corollaries are elementary from it; no
+search for them was run beyond the ones above. D4 is not a transfer from R in the language of ordered fields, since it
+speaks of v. In the language with a valuation, such statements transfer between real-closed fields with nontrivial
+convex valuations by the quantifier elimination of Cherlin and Dickmann (Real closed rings II, 1983; read here only
+through its citation in Jell, Scheiderer and Yu, Theorem 6.2). D4 is not the residue base change, since T1 and T2
+constrain coordinates below the leading residue.
 
 ## Verdicts of the screen
 
@@ -241,11 +338,25 @@ its recovery bar. A match on wording finds 3, so the recovery prediction is not 
 after that miss and therefore exploratory, finds 10. The count of new archive statements that are neither transfers nor
 residue base changes is 0, inside the predicted 0 to 3.
 
+### The paragraphs without notation
+
+The screen left out 7,471 distinct paragraphs that hold the word and no notation (1.95 MB) and the model thoughts, 203
+distinct paragraphs. The rule was written before any reading: screen the 7,471 exactly when a random 200 of them yield a
+precise mathematical statement whose subject the 1,122 candidates lack. One Haiku reader took the 200, all 203
+paragraphs of model thoughts and 12 paragraphs of known candidates in one shuffled order under blind numbers; the
+session read the 200 as well [R]. The reader named all 12 known ones, 4 of the 200 and 19 of the 203. The 4 are three
+numbers from undefined physics models and one entry attached to the wrong paragraph; the second reading finds no precise
+statement in the 200. The 19 restate standard facts (algebras over No are division algebras up to the octonions, No is
+real-closed) or basis products of sedenions; one subject, the algebraic closure of No[i], is absent from the 1,122
+candidates and stands in every textbook. So the 7,471 stay unscreened: with 0 of 200, at most 1.5 percent of them (95
+percent confidence), about 111, hold such a statement. The 12 known paragraphs carry notation, so they measure the
+reader on that kind of text and not on plain prose.
+
 ## Open
 
-- The coordinate valuation vectors of zero divisors of A_5(K). D5 and a singular leading residue are necessary and not
-  sufficient; the condition that couples the pure parts of a with those of b is not known. The residue condition alone
-  also admits e_1 + e_10 + c e_2 with v(c) > 0, which has full rank in A_4 and in A_5.
+- The coordinate valuation vectors of zero divisors of A_5(K) with q_0 or s_0 different from 0. D6 decides each element,
+  and its Corollary 2 each vector with q_0 = s_0 = 0; with m != 0 the terms (f.f)(g.g), 2 m^2 (f.g) and m^4 of G share
+  coordinates, and no exact list of vectors is known. The residue condition alone also admits e_1 + e_10 + c e_2 with
+  v(c) > 0, which has full rank in A_4 and in A_5.
 - The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3.
-- A machine-checked proof of D5 and of Corollary 3.
-- The paragraphs without notation, the code blocks and the model thoughts of the export stay unread for this word. 
+- The code blocks of the export stay unread for this word, by the scope of the survey (mathematics, no code). 
