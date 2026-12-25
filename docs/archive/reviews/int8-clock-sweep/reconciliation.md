@@ -50,3 +50,7 @@ them.
 | The counter behind `SM Frequency` is not named | Fixed: `gpc__cycles_elapsed.avg.per_second`, checked against elapsed cycles over duration at 16 launches |
 | The sweep does not settle what limits the kernel | Boundary: the per-step verdict is split and the falling DRAM bytes are unexplained, so the question stays open |
 | The pull-request body predates the third pass | Fixed in the body |
+
+## Hosted Codex round
+
+One round on f88ce4206, requested 2026-12-25T02:25:40Z: a clean result at 02:31:05Z, with no inline finding.
