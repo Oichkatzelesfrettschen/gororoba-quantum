@@ -53,6 +53,7 @@ SOURCES = (
     "scripts/cd_gram_rescaled_sampler.py",
     FRONTIER_RECORD,
     SCALING_RECORD,
+    "docs/evidence/cd-gram-moment-levels/result.json",
 )
 GRID = levels.GRID
 ABOVE = (112, 224)
@@ -315,7 +316,7 @@ def summary_item(item: tuple[dict[str, Any], list[list[int]], list[Fraction]]) -
             "pauli_rate_micro": micro(log_norm_p / x),
             "pauli_moment_bracket_nano": [int(second_p * NANO // 1), -int(-second_p * NANO // 1)],
             "pauli_log2_samples_micro": pauli_s,
-            "best": "pauli" if pauli_s < rescaled_s else "rescaled",
+            "best": "pauli" if second_p * norm_p**2 < second * norm**2 else "rescaled",
             "truncation_within_tolerance": abs(approx - trunc["exact"]) < TOLERANCE,
             "monomial_rate_micro": mono["rate_micro"],
             "monomial_log2_samples_micro": mono["log2_samples_micro"],
@@ -328,6 +329,7 @@ def summary_item(item: tuple[dict[str, Any], list[list[int]], list[Fraction]]) -
         "h_over_m": str(h / m),
         "alpha": str(alpha),
         "alpha_pauli": str(alpha_pauli),
+        "defect_letters": len(prep["defect"]),
         "cells": cells,
     }
 
@@ -392,7 +394,10 @@ def validate(result: dict[str, Any]) -> None:
     for r in result["rows"]:
         require(r["m"] == len(r["support"]) and r["exact_floor"] > 0, "row fields")
         require(Fraction(r["h_over_m"]) == Fraction(r["exact_floor"], 2 * GRID * r["m"]), "h / m")
-        require(Fraction(r["alpha"]) > 0 and Fraction(r["alpha_pauli"]) > 0, "alpha")
+        require(r["defect_letters"] % 2 == 0, "both orders of each defect pair")
+        identity_weight = abs(2 * GRID * r["m"] - r["exact_floor"])
+        alpha_value = Fraction(identity_weight + 2 * GRID * r["defect_letters"], r["exact_floor"])
+        require(Fraction(r["alpha"]) == alpha_value and Fraction(r["alpha_pauli"]) > 0, "alpha")
         require(sorted(r["cells"]) == sorted(str(k) for k in degrees_for(r["n"], r["m"])), "degrees")
         for k_text, c in r["cells"].items():
             require(0 <= c["L"] <= int(k_text), "truncation")
@@ -410,9 +415,11 @@ def validate(result: dict[str, Any]) -> None:
                 require(abs(c[prefix + "rate_micro"] - rate) <= slack, prefix + "rate")
                 high = c[prefix + "moment_bracket_nano"][1]
                 log2_s = math.log2(max(high, 1) / NANO) + 2 * c[prefix + "log_norm_micro"] / MICRO / math.log(2)
-                require(abs(c[prefix + "log2_samples_micro"] - (log2_s + 2 * EPSILON_LOG2) * MICRO) <= 4000, "log2 S")
-            better = "pauli" if c["pauli_log2_samples_micro"] < c["log2_samples_micro"] else "rescaled"
-            require(c["best"] == better, "best estimator")
+                require(abs(c[prefix + "log2_samples_micro"] - (log2_s + 2 * EPSILON_LOG2) * MICRO) <= 40, "log2 S")
+            gap = c["log2_samples_micro"] - c["pauli_log2_samples_micro"]
+            require(c["best"] in ("pauli", "rescaled"), "best estimator")
+            if abs(gap) > 80:
+                require(c["best"] == ("pauli" if gap > 0 else "rescaled"), "best estimator")
             mono = monomial[(r["n"], tuple(r["support"]), k_text)]
             require(c["monomial_rate_micro"] == mono["rate_micro"], "monomial rate")
             require(c["monomial_log2_samples_micro"] == mono["log2_samples_micro"], "monomial sample count")
@@ -465,6 +472,26 @@ def self_test() -> None:
     """Exact identities and enumeration controls on two supports (m - h above and below 0); mutants fail."""
     for n, support in ((4, (1, 2, 10)), (5, (3, 12, 20, 27, 5))):
         prep = prep_item((n, support))
+        dim = 1 << n
+        u = np.arange(dim)
+        gram_int = np.array(gram_record.gram(n, gram_record.units(support)).tolist(), dtype=np.int64)
+        letters_sum = prep["m"] * np.eye(dim, dtype=np.int64)
+        for p, q in prep["defect"]:
+            w, s = levels.letter_map(n, p, q)
+            letters_sum[w, u] += s
+        require(bool((letters_sum == gram_int).all()), "m I plus the defect letters rebuild A")
+        h_independent = Fraction(
+            levels.largest_root_floor(
+                levels.radical(gram_record.gram(n, gram_record.units(support)).charpoly()),
+                prep["m"] - 1,
+                prep["m"] ** 2,
+            ),
+            2 * GRID,
+        )
+        for k in prep["degrees"]:
+            trunc = truncation(prep, k)
+            require(trunc["h"] == h_independent, "the truncation uses h = exact_floor / 2048")
+            require(trunc["tau"][1] == (prep["m"] - h_independent) / h_independent, "tr B / 2^n = (m - h) / h")
         for k in prep["degrees"][:2]:
             trunc = truncation(prep, k)
             full = sum((trunc["gamma"][ell] * trunc["tau"][ell] for ell in range(k + 1)), Fraction(0))

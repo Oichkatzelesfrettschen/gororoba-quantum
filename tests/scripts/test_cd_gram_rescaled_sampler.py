@@ -74,6 +74,13 @@ def minimal(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     return result
 
 
+def test_validate_rejects_a_wrong_alpha(monkeypatch: pytest.MonkeyPatch) -> None:
+    result = minimal(monkeypatch)
+    result["rows"][0]["alpha"] = "1"
+    with pytest.raises(RuntimeError):
+        record.validate(result)
+
+
 def test_validate_accepts_a_consistent_record(monkeypatch: pytest.MonkeyPatch) -> None:
     record.validate(minimal(monkeypatch))
 
@@ -87,11 +94,16 @@ def test_validate_accepts_a_consistent_record(monkeypatch: pytest.MonkeyPatch) -
         ("pauli_log2_samples_micro", 0),
         ("best", "other"),
         ("pauli_rate_micro", 1),
+        ("pauli_log2_samples_micro_shift", 1000),
     ],
 )
 def test_validate_rejects_a_tampered_cell(monkeypatch: pytest.MonkeyPatch, field: str, value: object) -> None:
     result = minimal(monkeypatch)
     first = next(iter(result["rows"][0]["cells"]))
-    result["rows"][0]["cells"][first][field] = value
+    if field.endswith("_shift"):
+        name = field.removesuffix("_shift")
+        result["rows"][0]["cells"][first][name] += value
+    else:
+        result["rows"][0]["cells"][first][field] = value
     with pytest.raises(RuntimeError):
         record.validate(result)
