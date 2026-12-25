@@ -34,7 +34,7 @@ def test_third_is_not_born_on_a_finite_day() -> None:
 
 
 def test_derived_statements() -> None:
-    for fn in (sd.d1, sd.d2, sd.d3, sd.d4):
+    for fn in (sd.d1, sd.d2, sd.d3, sd.d4, sd.d5):
         _req(fn().startswith("D"))
 
 

@@ -1,6 +1,7 @@
 """Exact checks of statements derived from the surreal spine: python3 -I surreal_derive.py
 D1 birthday as code length; D2 the archive's entropy and recursion formulas; D3 rank of a tensor with surreal entries;
-D4 valuations of the coordinates of a sedenion zero divisor over an ordered valued field.
+D4 valuations of the coordinates of a sedenion zero divisor over an ordered valued field; D5 the four halves of a
+vanishing sedenion product, and the halves of zero divisors at level 5.
 Exact arithmetic only (int, Fraction, the CNF class of surreal_core)."""
 
 import itertools
@@ -383,6 +384,75 @@ def d4():
     )
 
 
+def null_vectors(x):
+    """A basis of the y with x y = 0, by row reduction of y -> x y on the unit vectors."""
+    n = len(x)
+    units = [[F(int(i == j)) for i in range(n)] for j in range(n)]
+    rows = [cd_mul(x, u) + u for u in units]
+    r = 0
+    for c in range(n):
+        p = next((i for i in range(r, n) if rows[i][c] != 0), None)
+        if p is None:
+            continue
+        rows[r], rows[p] = rows[p], rows[r]
+        for i in range(r + 1, n):
+            if rows[i][c] != 0:
+                f = rows[i][c] / rows[r][c]
+                rows[i] = [s - f * t for s, t in zip(rows[i], rows[r], strict=True)]
+        r += 1
+    return [row[n:] for row in rows[r:]]
+
+
+def dot(p, q):
+    return sum((s * t for s, t in zip(p, q, strict=True)), F(0))
+
+
+def d5():
+    rng = random.Random(22753)
+    # (i) x y = 0 in A_4: the four halves are pure and pairwise orthogonal, and the halves of y have equal norm
+    seen = 0
+    while seen < 60:
+        a = [0] + [rng.randint(-2, 2) for _ in range(7)]
+        b = [0] + [rng.randint(-2, 2) for _ in range(7)]
+        x = [F(v) for v in a + b]
+        if not criterion(x):
+            continue
+        kernel = null_vectors(x)
+        require(len(kernel) == 4, "the kernel of a sedenion zero divisor has dimension 4")
+        coeffs = [F(rng.randint(-3, 3)) for _ in kernel]
+        for y in [*kernel, [dot(coeffs, col) for col in zip(*kernel, strict=True)]]:
+            require(not any(cd_mul(x, y)), "y lies in the kernel")
+            halves = (x[:8], x[8:], y[:8], y[8:])
+            require(all(h[0] == 0 for h in halves), "the halves are pure")
+            require(all(dot(p, q) == 0 for p, q in itertools.combinations(halves, 2)), "the halves are pairwise orthogonal")
+            require(dot(y[:8], y[:8]) == dot(y[8:], y[8:]), "the halves of y have equal norm")
+        seen += 1
+    # (ii) these conditions do not describe the pairs: (e1, e2) annihilates no nonzero (s e3, t e4)
+    x = [F(0)] * 16
+    x[1] = x[8 + 2] = F(1)
+    e3 = [F(int(i == 3)) for i in range(16)]
+    e4 = [F(int(i == 8 + 4)) for i in range(16)]
+    require(rank([cd_mul(x, e3), cd_mul(x, e4)]) == 2, "(e1, e2)(s e3, t e4) = 0 forces s = t = 0")
+    # (iii) level 5: (s z, t z)(y, 0) = 0 whenever z y = 0 in A_4, so the halves take any two scales
+    z = [F(0)] * 16
+    z[1] = z[10] = F(1)
+    y = null_vectors(z)[0]
+    for s, t in ((F(1), F(0)), (F(0), F(1)), (F(1), F(1, 10**6)), (F(-7, 3), F(5))):
+        u = [s * c for c in z] + [t * c for c in z]
+        require(not any(cd_mul(u, y + [F(0)] * 16)), "(s z, t z)(y, 0) = 0")
+    # (iv) level 5: a leading residue that is a zero divisor does not suffice: (e1 + e10 + c e2, 0) is regular
+    for c in (F(1), F(1, 1000), F(-3, 7)):
+        w = [F(0)] * 32
+        w[1] = w[10] = F(1)
+        w[2] = c
+        require(rank(left_matrix(w)) == 32, "e1 + e10 + c e2 is regular at level 5")
+    return (
+        "D5: halves of 60 x 5 vanishing sedenion products are pure, pairwise orthogonal and of equal norm in each "
+        "factor; (e1, e2) and (e3, e4) meet these conditions and form no such pair; at level 5 (s z, t z) is singular "
+        "for every (s, t) != 0 and e1 + e10 + c e2 is regular"
+    )
+
+
 if __name__ == "__main__":
-    for fn in (d1, d2, d3, d4):
+    for fn in (d1, d2, d3, d4, d5):
         print(fn())

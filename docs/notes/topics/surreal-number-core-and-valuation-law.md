@@ -79,19 +79,23 @@ distribution on the 2^x basis elements of A_x. S(A_(x-1)) - S(A_x) = (x - 2) 2^-
 about -2^-x ln 2, agrees at x = 1 alone and has the wrong sign from x = 3 on. The recursion S_(n+1) = S_n / 2 + f(n) has forward difference -S_n / 2 +
 f(n), so its continuum form carries the forcing f, not f'.
 
-**D3. Rank of a tensor with surreal entries [P, transfer form E].** Let v be nontrivial. For a real tensor T, the border rank of T equals
-the least rank over K of a K-tensor whose entries differ from those of T by infinitesimals. Proof: "some tensor of rank
-at most r lies within e of T" is a first-order formula in e with real parameters, and R is an elementary substructure
-of K (Tarski); read it at one positive infinitesimal e in one direction and at every real e > 0 in the other. Witness:
-W = aab + aba + baa has rank 3, and omega((a + eps b)^3 - (a - eps b)^3) / 2 = W + eps^2 bbb is a sum of two rank-one
-tensors with hyperdeterminant 4 eps^2 > 0. This is the epsilon-definition of border rank (Bini, Capovani, Lotti and
-Romani 1979; Lehmkuhl and Lickteig 1989) read in a real-closed field.
+**D3. Rank of a tensor with surreal entries [P, transfer form E].** Let v be nontrivial. For a real tensor T, the
+border rank of T equals the least rank over K of a K-tensor whose entries differ from those of T by infinitesimals.
+Proof: "some tensor of rank at most r lies within e of T" is a first-order formula in e with real parameters, and R is
+an elementary substructure of K (Tarski); read it at one positive infinitesimal e in one direction and at every real
+e > 0 in the other. Witness: W = aab + aba + baa has rank 3, and
+omega((a + eps b)^3 - (a - eps b)^3) / 2 = W + eps^2 bbb is a sum of two rank-one tensors with hyperdeterminant
+4 eps^2 > 0. This is the epsilon-definition of border rank (Bläser, Fast Matrix Multiplication, Theory of Computing
+Graduate Surveys 5, 2013, Definition 6.1; the effect goes back to Bini, Capovani, Lotti and Romani, cited there) read in
+a real-closed field.
 
 **D4. Valuations of a sedenion zero divisor [E].** Input: x = (a, b) in A_4 over a formally real field is a zero
-divisor exactly when a and b are pure octonions with <a, b> = 0 and N(a) = N(b) != 0 (Moreno 1998; checked here
-against exact rank on 400 rational samples, with nullity 0 or 4, and on five kinds of near miss at 60 points of the
-cone, each of full rank, one of them with orthogonality alone broken). Write alpha_i = v(a_i) and beta_i = v(b_i),
-i = 1..7; the real coordinates a_0 and b_0 are 0.
+divisor exactly when a and b are pure octonions with <a, b> = 0 and N(a) = N(b) != 0 (over R: Moreno,
+arXiv q-alg/9710013, Corollaries 1.9 and 2.12; Biss, Dugger and Isaksen, arXiv math/0511691, Proposition 12.1; over
+every such field: `Tower.mk_isLeftZeroDivisor_iff` of gororoba-math). The script compares it with exact rank on 400
+rational samples, with nullity 0 or 4, and on five kinds of near miss at 60 points of the cone, each of full rank, one
+of them with orthogonality alone broken. Write alpha_i = v(a_i) and beta_i = v(b_i), i = 1..7; the real coordinates a_0
+and b_0 are 0.
 
 *Theorem.* A pair (alpha, beta) of vectors in (Gamma u {inf})^7 is the coordinate valuation vector of a zero divisor
 of A_4(K) exactly when (T1) min alpha = min beta < inf and (T2) the minimum of alpha_i + beta_i over i is attained at
@@ -111,53 +115,79 @@ stratification that gororoba-open claim C-1521 leaves untested; that claim's own
 Inside a half every pattern T2 allows occurs: (1 - eps^2) e_1 + 2 eps e_2 + (1 + eps^2) e_11 is a zero divisor with
 coordinates of valuation 0, 1 and 0.
 
-*Corollary 2.* The law stops at level 4 in this form: (z, 0) is a zero divisor of A_5 for every sedenion zero divisor
-z, so the sedenion halves of a zero divisor of A_5 need not have equal valuation.
+*Corollary 2.* From level 5 on the half valuations are arbitrary: for n >= 5 every pair in (Gamma u {inf})^2 other than
+(inf, inf) is the pair of half valuations of a zero divisor of A_n(K). Proof: take z, y != 0 in A_(n-1) with z y = 0;
+then y is pure and (s z, t z)(y, 0) = (s z y, -t z y) = 0 for all s, t in K. So the law of Corollary 1 belongs to level 4
+alone.
+
+*Corollary 3.* In a vanishing product (a, b)(c, d) = 0 of nonzero sedenions the four halves are pure and pairwise
+orthogonal, with N(a) = N(b) and N(c) = N(d) [E]. So T1 holds for (a, b) and for (c, d), and T2 holds for each of the
+six pairs of halves. Proof: with all halves pure the product gives a c = -d b and d a = b c, and alternativity turns
+these into (N(c) + N(d)) a = [d, b, c]; an octonion associator is orthogonal to its three arguments, so a is orthogonal
+to b, c and d. The products (c, d)(a, b) and (a, b)(d, -c) vanish too, and give the same for c and for d. The conditions
+are not sufficient: (e_1, e_2) and (e_3, e_4) meet them, and (e_1, e_2)(s e_3, t e_4) = 0 forces s = t = 0, since c must
+also be orthogonal to the product a b.
+
+*Machine-checked form.* The theorem, Corollary 1 for both factors of a vanishing product and Corollary 2 are
+`Tower.exists_isLeftZeroDivisor_val_iff`, `Tower.nrm_halves_eq_of_mul_eq_zero` and
+`Tower.exists_isLeftZeroDivisor_nrm_halves` of gororoba-math
+`lean/GororobaMath/CayleyDickson/SedenionZeroDivisorValuation.lean`, sha256
+`d5090756bf5ba920b670a67578d633c02fb23ac5797b48e015f9414548b5b90f`, commit `c9e5f3667`, on the axioms propext,
+Classical.choice and Quot.sound. The hypotheses there are an ordered field and a valuation monotone on nonnegative
+elements, and for the theorem also a surjective valuation and square roots of nonnegative elements.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
-Kapranov's theorem for the hypersurface sum a_i b_i = 0, and the zero-divisor locus is the cone over the Stiefel
-manifold V_2(R^7); D4 is the coordinatewise real tropicalization of that cone, inside the framework of Jell, Scheiderer
-and Yu (Real tropicalization and analytification of semialgebraic sets, arXiv 1810.05132). Searches of 2026-12-25 in zbMATH and arXiv (tropical with
-sedenion or Cayley-Dickson; Cayley-Dickson with valuation, non-Archimedean or surreal) return no statement of it [R].
-It is not a transfer from R in the language of ordered fields, since it speaks of v; in the language of ordered fields
-with a valuation it holds in every real-closed field with a nontrivial convex valuation at once (completeness of that
-theory, Cherlin and Dickmann, recalled and not opened). It is not the residue base change, since T1 and T2 constrain
-coordinates below the leading residue. An independent hostile read re-derived the input criterion by exact expansion
-and upheld the theorem with the two repairs carried above (the zero real coordinates, elements in place of monomials).
+Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
+zero-divisor locus is the cone over the Stiefel manifold V_2(R^7); D4 is the coordinatewise real tropicalization of that
+cone, inside the framework of Jell, Scheiderer and Yu (Real tropicalization and analytification of semialgebraic sets,
+arXiv 1810.05132). Searches of 2026-12-25 in zbMATH, arXiv and OpenAlex (tropical, valuation or non-Archimedean with
+sedenion or Cayley-Dickson; tropicalization of Stiefel manifolds) return no statement of it, and Mathlib at `3b556f81`
+holds no surreal or sedenion module [R]. The statement is elementary, and its absence from these indexes is no proof of
+priority. It is not a transfer from R in the language of ordered fields, since it speaks of v. In the language with a
+valuation, such statements transfer between real-closed fields with nontrivial convex valuations by the quantifier
+elimination of Cherlin and Dickmann (Real closed rings II, 1983; read here only through its citation in Jell, Scheiderer
+and Yu, Theorem 6.2). It is not the residue base change, since T1 and T2 constrain coordinates below the leading
+residue.
 
 ## Verdicts of the screen
 
-One reader ruled each candidate, with exact assertions in a private check file where a computation decides it; no
-second reader re-ran the rulings, and a ruling marked recalled rests on memory of the source [R]. 1097 of 1,122
-candidates carry a ruling; the remaining 25 were not reached.
+One reader ruled each of the 1,122 candidates, with exact assertions in a private check file where a computation decides
+it; a ruling marked recalled rests on memory of the source [R]. A second reader, blind to the first, ruled the 260 rows
+on the numbers, the algebras and the formulas that the first called holding or failing. The two agree on 232; the other
+28 were settled against the text of the row. The definitions, attributions and objections have one reader.
 
-| Kind | Rulings |
+| Kind | Rulings after both readings |
 |---|---|
-| On the numbers (101) | published 55, holds 12, in part 8, fails 20, vague 6, undecided 0 |
-| On algebras over them (123) | published 53, holds 43, in part 1, fails 15, vague 9, undecided 2 |
-| Formulas and values (418) | published 75, holds 104, in part 39, fails 61, vague 48, undecided 66 |
+| On the numbers (101) | published 55, holds 12, in part 8, fails 19, vague 7 |
+| On algebras over them (123) | published 53, holds 42, in part 3, fails 13, vague 10, undecided 2 |
+| Formulas and values (418) | published 77, holds 105, in part 51, fails 52, vague 56, undecided 77 |
 | Definitions (361) | well-defined 130, repairable 96, undefined 135 |
 | Attributions (62) | correct 39, unverifiable 17, misstated 5, misattributed 1 |
 | Objections from pasted reviews (57) | sound 19, partly 9, unsound 5, vague 24 |
 
+A holding row states what the screen wrote down, which for some rows is an error of the archive together with its
+correction.
+
 Rulings that recur: the birthday of 1/2 is 2; the product of surreal numbers is associative, so every associator the
 archive writes for it vanishes; the sedenions are not a division algebra and flexibility alone does not give
-power-associativity. The readers named 15 holding rows as possibly outside the textbooks. On reading, 13 are a standard fact, an elementary
-identity, or true by the definition they introduce, and one more (a bound 2|c|^2 <= |e|^2 on an idempotent c of a
-commutative algebra with an associative positive form) has a two-line proof: e - c is an idempotent orthogonal to c.
-The last is det(L_x)^2 = N^8 (N^2 - 4W)^4 on the sedenions, W = |a|^2 |b|^2 - <a, b>^2 for the pure halves a and b: the
-hostile read proves it by exact expansion (L_x^T L_x has eigenvalues N eight times and N +- 2 sqrt(W) four times each),
-it is the polynomial form of the input criterion of D4, and its presence in the repositories was not searched.
-Statement D4 comes from the decomposition above, not from the archive.
+power-associativity. The readers named 15 holding rows as possibly outside the textbooks. On reading, 13 are a standard
+fact, an elementary identity, or true by the definition they introduce, and one more (a bound 2|c|^2 <= |e|^2 on an
+idempotent c of a commutative algebra with an associative positive form) has a two-line proof: e - c is an idempotent
+orthogonal to c. The last, det L_x = N^4 (N^2 - 4W)^2 on the sedenions with W = |a|^2 |b|^2 - <a, b>^2 for the pure parts
+a and b of the halves, is Theorem 3.7 of Koebisu, Determinant Factorization for Left Multiplication in the Sedenions
+(arXiv 2512.13002). So the readers found no archive statement that is both true and new; statement D4 comes from the
+decomposition above.
 
-The screen's prediction, written before any model read, named 10 or more of the 13 surreal statements of the earlier
-audits as its recovery bar. A match on wording finds 3, so the recovery prediction is not met; a keyword match by
-subject, built after that miss and therefore exploratory, finds 10. The count of archive statements that hold and are
-neither transfers nor residue base changes is 0 confirmed with the determinant identity as one open lead, inside the
-predicted 0 to 3.
+The screen's prediction, written before any model read, set 10 of the 13 surreal statements of the earlier audits as its
+recovery bar. A match on wording finds 3, so the recovery prediction is not met; a keyword match by subject, built after
+that miss and therefore exploratory, finds 10. The count of new archive statements that are neither transfers nor residue
+base changes is 0, inside the predicted 0 to 3.
 
 ## Open
 
-- The coordinate valuation vectors of zero-divisor pairs (x, y) with x y = 0 in A_4(K), and of zero divisors of A_5(K).
-- A Lean statement of D4 beside `CayleyDickson/ValuatedTower` in gororoba-math.
+- The coordinate valuation vectors of zero divisors of A_5(K). Two conditions are necessary: the real parts of both
+  halves vanish (Moreno, Corollary 1.9), and the leading residue is a zero divisor of A_5 over the residue field. They
+  are not sufficient: e_1 + e_10 + c e_2 with v(c) > 0 has the leading residue e_1 + e_10 and is a zero divisor neither of
+  A_4 (T2 fails) nor, as (x, 0), of A_5.
+- The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3.
 - The paragraphs without notation, the code blocks and the model thoughts of the export stay unread for this word.
