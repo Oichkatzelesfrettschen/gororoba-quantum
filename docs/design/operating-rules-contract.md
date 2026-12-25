@@ -71,7 +71,7 @@ The purpose, stated so a researcher can read it, is three questions:
 
 | Question | Who answers it | When |
 |---|---|---|
-| Does this change keep the contracts of the tree? | `pr.yml`: `tests` (unit tests on synthetic inputs, providers mocked); `lint` and `types` run beside it | every ready pull request and every push to main; a draft runs `contracts`, `lint` and `types` |
+| Does this change keep the contracts of the tree? | `pr.yml`: `tests` (unit tests on synthetic inputs, providers mocked); `lint` and `types` run beside it | every pull request and every push to main; `full.yml` runs the x64 suite nightly |
 | Does a proof still compile? | `ci/check_rocq.sh` of gororoba-math, which holds the sources; the retained bundles replay through its `ci/replay_quantum_bundles.sh` | a pull request in gororoba-math; on demand here |
 | Do the retained artifacts behind each claim still replay? | `sh ci/pr_checks.sh gates`, by hand | after a pin or producer change |
 

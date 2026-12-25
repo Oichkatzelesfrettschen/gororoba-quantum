@@ -35,9 +35,5 @@ runner to test it on.
 
 ## Turning the jobs back on
 
-1. `gh variable set MACOS_RUNNERS_ENABLED --body true`.
-2. Then add `arm (macos-26)` to the required checks of main. In the other order every pull request is blocked, since a
-   skipped job reports under its unevaluated name.
-3. Return the six texts that name five checks: `AGENTS.md`, `ci/layout-and-gates.md`, `.github/copilot-instructions.md`,
-   `docs/runbooks/codex-review-loop.md`, `docs/design/operating-rules-contract.md` and
-   `docs/notes/topics/gurvits-computational-boundaries.md`.
+Superseded on 2026-12-24: the owner asked to remove the macOS lanes from the CI of every workspace repository. `pr.yml`
+holds no macOS job, no workflow reads `MACOS_RUNNERS_ENABLED`, and no step returns `arm (macos-26)` to the required checks.
