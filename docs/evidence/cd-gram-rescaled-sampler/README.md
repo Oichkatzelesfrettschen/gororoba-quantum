@@ -51,7 +51,8 @@ support gives, that the shift identity and the Pauli route give the q_1 and q_2 
 that the Pauli strings rebuild A, and that N equals sum |gamma_l| |T_l(i alpha)| by an independent recurrence. At n = 4 it
 enumerates every weighted word of the rescaled sampler for E[X] and E[X^2] / N^2, and checks every sampler's alpha, N and second
 moment, as the record computes them, against its explicit letter list, with q_i from traces of powers of
-sum |coefficient| (M (x) M) up to its truncation degree. The monomial series must reproduce the first sampler-frontier support's
+sum |coefficient| (M (x) M) up to its truncation degree; for the series samplers it also evaluates N and the second moment by
+Horner over the absolute series, at alpha and at that Kronecker matrix. The monomial series must reproduce the first sampler-frontier support's
 J, N and second moment. Higher powers at larger n rest on the exactness of the routes and on --check.
 
 ## Statements
@@ -134,4 +135,4 @@ comparison is computed on the measured cells.
 "$PYTHON" -B -W error scripts/cd_gram_rescaled_sampler.py --self-test
 ```
 
-`--out` took 388 s and `--check` 390 s with four workers and one BLAS thread per worker; the self-test takes about 2.6 s.
+`--out` took 388 s and `--check` 390 s with four workers and one BLAS thread per worker; the self-test takes about 2.9 s.

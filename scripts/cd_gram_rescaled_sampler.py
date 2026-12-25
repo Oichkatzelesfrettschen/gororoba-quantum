@@ -745,6 +745,23 @@ def wiring_control() -> str:
         else:
             norm, second = series_values(series(prep, k, name.endswith("centered")), alpha, q)
         require(out["alphas"][name] == alpha, name + ": alpha")
+        if name in SERIES:
+            # Horner over the absolute series at the Kronecker matrix: N = sum |a_i| alpha^i and
+            # N E[X^2] / N^2 = tr(sum |a_i| K^i / scale^i) / 4^n, both without series_values.
+            ser = series(prep, k, name.endswith("centered"))
+            absolute = [abs(ser["a"][i]) for i in range(degree + 1)]
+            horner = Fraction(0)
+            for c in reversed(absolute):
+                horner = horner * alpha + c
+            scaled = [c / Fraction(scale) ** i for i, c in enumerate(absolute)]
+            common = math.lcm(*(c.denominator for c in scaled))
+            ints_c = [int(c * common) for c in scaled]
+            acc = fmpz_mat((ints_c[-1] * np.eye(dim * dim, dtype=object)).tolist())
+            for c_int in reversed(ints_c[:-1]):
+                acc = acc * matrix + fmpz_mat((c_int * np.eye(dim * dim, dtype=object)).tolist())
+            trace = int(sum(acc[j, j] for j in range(dim * dim)))
+            oracle_second = Fraction(trace, common * dim * dim) / horner
+            require((horner, oracle_second) == out["values"][name][:2], name + ": N and E[X^2] / N^2 by Horner")
         require(out["values"][name][:2] == (norm, second), name + ": N and E[X^2] / N^2 against explicit letters")
     return "wiring"
 
