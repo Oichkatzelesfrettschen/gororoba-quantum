@@ -1,0 +1,373 @@
+{
+ "schema": "kernel-echo-frames-simulation-v3",
+ "trials": 256,
+ "placements": 6,
+ "cells": [
+  "off fixed",
+  "off random",
+  "on fixed",
+  "on random"
+ ],
+ "planted": {
+  "gate and relaxation errors alone": {
+   "s124": {
+    "verdicts": {
+     "quiet": 256
+    },
+    "gains": {
+     "none": 256
+    },
+    "square": [
+     2.2e-05,
+     2.3e-05,
+     2.8e-05,
+     2.6e-05
+    ],
+    "contrast": [
+     0.873,
+     0.873,
+     0.87,
+     0.871
+    ]
+   },
+   "s808": {
+    "verdicts": {
+     "quiet": 256
+    },
+    "gains": {
+     "none": 256
+    },
+    "square": [
+     3e-06,
+     2e-06,
+     -1.1e-05,
+     2e-06
+    ],
+    "contrast": [
+     0.946,
+     0.946,
+     0.946,
+     0.946
+    ]
+   },
+   "e1pie26": {
+    "verdicts": {
+     "quiet": 256
+    },
+    "gains": {
+     "none": 256
+    },
+    "square": [
+     4e-06,
+     5e-06,
+     1.2e-05,
+     7e-06
+    ],
+    "contrast": [
+     0.423,
+     0.422,
+     0.415,
+     0.414
+    ]
+   }
+  },
+  "waits: offsets of 20 kHz": {
+   "s124": {
+    "verdicts": {
+     "both together": 1,
+     "echo": 1,
+     "either": 43,
+     "frames": 34,
+     "neither": 2,
+     "quiet": 175
+    },
+    "gains": {
+     "both": 147,
+     "echo": 31,
+     "none": 78
+    },
+    "square": [
+     0.00135,
+     8.1e-05,
+     0.000319,
+     2.1e-05
+    ],
+    "contrast": [
+     0.832,
+     0.859,
+     0.866,
+     0.869
+    ]
+   },
+   "s808": {
+    "verdicts": {
+     "quiet": 256
+    },
+    "gains": {
+     "none": 256
+    },
+    "square": [
+     0.000181,
+     -0.000103,
+     0.000192,
+     -8e-06
+    ],
+    "contrast": [
+     0.942,
+     0.944,
+     0.943,
+     0.945
+    ]
+   },
+   "e1pie26": {
+    "verdicts": {
+     "both together": 11,
+     "echo": 3,
+     "either": 148,
+     "frames": 56,
+     "neither": 2,
+     "quiet": 34,
+     "unread": 2
+    },
+    "gains": {
+     "both": 241,
+     "echo": 15
+    },
+    "square": [
+     0.003046,
+     0.000148,
+     0.000454,
+     2.5e-05
+    ],
+    "contrast": [
+     0.187,
+     0.267,
+     0.379,
+     0.404
+    ]
+   }
+  },
+  "waits: ZZ of 40 kHz": {
+   "s124": {
+    "verdicts": {
+     "quiet": 256
+    },
+    "gains": {
+     "echo": 142,
+     "none": 114
+    },
+    "square": [
+     0.000286,
+     0.000363,
+     0.00016,
+     3.7e-05
+    ],
+    "contrast": [
+     0.853,
+     0.847,
+     0.875,
+     0.861
+    ]
+   },
+   "s808": {
+    "verdicts": {
+     "quiet": 256
+    },
+    "gains": {
+     "none": 256
+    },
+    "square": [
+     8.6e-05,
+     -6.3e-05,
+     0.000244,
+     3e-06
+    ],
+    "contrast": [
+     0.943,
+     0.948,
+     0.941,
+     0.945
+    ]
+   },
+   "e1pie26": {
+    "verdicts": {
+     "both together": 4,
+     "either": 16,
+     "frames": 11,
+     "neither": 1,
+     "quiet": 224
+    },
+    "gains": {
+     "both": 238,
+     "frames": 15,
+     "none": 3
+    },
+    "square": [
+     0.000958,
+     4.1e-05,
+     0.000125,
+     3e-06
+    ],
+    "contrast": [
+     0.334,
+     0.39,
+     0.388,
+     0.404
+    ]
+   }
+  },
+  "gates: phases of 0.04 rad": {
+   "s124": {
+    "verdicts": {
+     "both together": 5,
+     "frames": 101,
+     "neither": 5,
+     "quiet": 145
+    },
+    "gains": {
+     "frames": 60,
+     "none": 196
+    },
+    "square": [
+     0.001616,
+     -9.1e-05,
+     0.001551,
+     -8.3e-05
+    ],
+    "contrast": [
+     0.843,
+     0.856,
+     0.842,
+     0.854
+    ]
+   },
+   "s808": {
+    "verdicts": {
+     "both together": 3,
+     "frames": 139,
+     "neither": 4,
+     "quiet": 110
+    },
+    "gains": {
+     "frames": 51,
+     "none": 205
+    },
+    "square": [
+     0.001185,
+     -3e-05,
+     0.001167,
+     -3.3e-05
+    ],
+    "contrast": [
+     0.924,
+     0.935,
+     0.924,
+     0.935
+    ]
+   },
+   "e1pie26": {
+    "verdicts": {
+     "both together": 1,
+     "frames": 239,
+     "neither": 2,
+     "quiet": 14
+    },
+    "gains": {
+     "frames": 256
+    },
+    "square": [
+     0.005971,
+     -3.4e-05,
+     0.005806,
+     -4.5e-05
+    ],
+    "contrast": [
+     0.265,
+     0.353,
+     0.26,
+     0.346
+    ]
+   }
+  },
+  "waits and gates": {
+   "s124": {
+    "verdicts": {
+     "both together": 12,
+     "either": 1,
+     "frames": 84,
+     "neither": 4,
+     "quiet": 155
+    },
+    "gains": {
+     "both": 70,
+     "echo": 5,
+     "frames": 43,
+     "none": 138
+    },
+    "square": [
+     0.001321,
+     6e-06,
+     0.001128,
+     -1.5e-05
+    ],
+    "contrast": [
+     0.839,
+     0.858,
+     0.852,
+     0.861
+    ]
+   },
+   "s808": {
+    "verdicts": {
+     "frames": 41,
+     "neither": 3,
+     "quiet": 212
+    },
+    "gains": {
+     "frames": 42,
+     "none": 214
+    },
+    "square": [
+     0.000698,
+     -1.4e-05,
+     0.000703,
+     1.4e-05
+    ],
+    "contrast": [
+     0.93,
+     0.94,
+     0.93,
+     0.939
+    ]
+   },
+   "e1pie26": {
+    "verdicts": {
+     "both together": 6,
+     "echo": 1,
+     "either": 59,
+     "frames": 133,
+     "neither": 2,
+     "quiet": 55
+    },
+    "gains": {
+     "both": 215,
+     "echo": 33,
+     "frames": 6,
+     "none": 2
+    },
+    "square": [
+     0.002979,
+     0.0001,
+     0.001842,
+     -8e-06
+    ],
+    "contrast": [
+     0.269,
+     0.315,
+     0.333,
+     0.374
+    ]
+   }
+  }
+ }
+}
