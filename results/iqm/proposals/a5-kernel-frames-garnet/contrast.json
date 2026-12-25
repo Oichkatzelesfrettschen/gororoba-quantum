@@ -1,4 +1,8 @@
 {
+ "calibrated_day_before": {
+  "s124": 0.122,
+  "s808": 0.577
+ },
  "frame_counts": {
   "s124": {
    "copies_chi_square": 4.9,
@@ -18,6 +22,10 @@
    "log10_p": -31.0,
    "log10_p_at_1.54": -13.7
   }
+ },
+ "listed_frame_spread": {
+  "s124": 0.0036,
+  "s808": 0.001
  },
  "runs": {
   "2026-11-28": {

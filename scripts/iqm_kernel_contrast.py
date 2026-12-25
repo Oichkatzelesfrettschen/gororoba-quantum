@@ -29,6 +29,7 @@ NAMES = {
     "2026-12-25 first-a": "2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a",
     "2026-12-25 first-b": "2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b",
 }
+DAY_BEFORE = "2026-12-25T005319Z-garnet_mock-a5-kernel-frames-garnet-first-a"  # holds the set of 2026-12-24
 KEYS = [(o, k, s) for o in plan.EXACT for k in case.KINDS for s in case.SIGNS]
 
 
@@ -48,7 +49,7 @@ def measured(run: str) -> tuple[dict[str, float], float]:
     return contrasts(zeros), float(np.mean([len(m) for v in shots.values() for m in v])) / record.row["shots"]
 
 
-def calibrated(run: str) -> dict[str, float]:
+def calibrated_device(run: str) -> model.Device:
     device = model.Device(plan.SENT)
     device.count_pulses = True
     cal = iqm_sim.Calibration.from_directory(RUNS / run / "calibration")
@@ -58,8 +59,32 @@ def calibrated(run: str) -> dict[str, float]:
     device.t1 = [cal.values[f"characterization.model.{q}.t1_time"] for q in device.patch]
     device.t2 = [cal.values[f"characterization.model.{q}.t2_time"] for q in device.patch]
     device.readout = [cal.readout(q, True) for q in device.patch]
-    laws = {key: device.law(key, np.zeros(model.PARAMETERS), "compiler") for key in KEYS}
-    return contrasts({k: float(v[: len(v) // 2].sum()) for k, v in laws.items()})
+    return device
+
+
+def selector(device: model.Device, key: Any) -> float:
+    law = device.law(key, np.zeros(model.PARAMETERS), "compiler")
+    return float(law[: len(law) // 2].sum())
+
+
+def calibrated(run: str) -> dict[str, float]:
+    device = calibrated_device(run)
+    return contrasts({key: selector(device, key) for key in KEYS})
+
+
+def listed_frame_spread() -> dict[str, float]:
+    """Spread of a selector probability over the ten sent frames of a circuit under the published errors alone."""
+    out: dict[str, list[float]] = {o: [] for o in plan.EXACT}
+    for run in list(NAMES.values())[2:]:
+        device, job = calibrated_device(run), run[-7:]
+        for key in KEYS:
+            values = []
+            for n in range(10):
+                path = RUNS / run / "circuits" / job / f"{'-'.join(key)}-f{n:02d}.json"
+                device.circuits[key] = json.loads(path.read_text(encoding="utf-8"))["instructions"]
+                values.append(selector(device, key))
+            out[key[0]].append(float(np.var(values, ddof=1)))
+    return {o: round(math.sqrt(float(np.mean(v))), 4) for o, v in out.items()}
 
 
 def frame_counts() -> dict[str, dict[str, float]]:
@@ -98,7 +123,11 @@ def build() -> dict[str, Any]:
         (seen, kept), expected = measured(run), calibrated(run)
         loss = {o: round(math.log(expected[o] / seen[o]), 2) for o in plan.EXACT}
         out[name] = {"measured": seen, "calibrated": expected, "excess_loss": loss, "kept": round(kept, 3)}
-    return {"schema": "iqm-kernel-contrast-v1", "runs": out, "frame_counts": frame_counts()}
+    return {"schema": "iqm-kernel-contrast-v1", "runs": out} | {
+        "frame_counts": frame_counts(),
+        "listed_frame_spread": listed_frame_spread(),
+        "calibrated_day_before": calibrated(DAY_BEFORE),
+    }
 
 
 def main() -> int:

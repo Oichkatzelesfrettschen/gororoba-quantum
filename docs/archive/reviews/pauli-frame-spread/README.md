@@ -167,6 +167,13 @@ Three readers recomputed the verdict table from the raw shots and agree with it;
 | Iceman, GLM 5.3: the one follow-up with value is a repeat on the first star with a level registered for its own noise | Noted. The lost contrast comes first, since it halves the power of any repeat |
 | Iceman: "pooled copies" are means of frequencies | Kept: 0.003 apart |
 
+Advisor, last, head b1b35d893: the result stands; two exploratory sentences needed a check.
+
+| Finding | Disposition |
+|---|---|
+| "24 percent at zero depth" assumes an equal loss in every coupler; run the model with the calibration of the day before | Withdrawn. That set gives 0.12 and 0.58, and the runs read 0.35 and 0.59: drifting couplers are now the candidate |
+| Relaxation makes frames differ too; compute the spread under the published errors | Computed: 0.004 and 0.001 against 0.010 and 0.014 measured. The sentence stays, with the numbers |
+
 Mistral 5 Flash, on the resolved head 238e3cc4f: record stands.
 
 | Finding | Disposition |

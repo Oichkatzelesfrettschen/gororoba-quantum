@@ -86,14 +86,15 @@ Exploratory, read after the verdict:
 
 - **The raw counts of the frames differ on both operands.** The registered test reads the spread of the ratio on 18 degrees of freedom. The selector counts of the ten frames of each circuit and job have 72: chi-square 189.8 for s124 (p = 10^-11.8) and 312.9 for s808 (p = 10^-31.0) at shot
   noise, 10^-3.8 and 10^-13.7 with the factor 1.54. Equal circuits, which stand among other neighbors, agree (4.9 and 12.3 on 12). The frames shift a selector probability by 0.010 (s124) and 0.014 (s808) beyond noise. Frames have one pulse sequence in the submitted form, so an error that
-  depends on phases or on the state acts on this star. The test was chosen by a reader after the data; a confirming run registers it beforehand. Record: `frame_counts` in [contrast.json](contrast.json).
+  depends on phases or on the state acts on this star. The published errors, relaxation among them, would spread the sent frames by 0.004 and 0.001 only. The test was chosen by a reader after the data; a confirming run registers it beforehand. Record: `frame_counts` in [contrast.json](contrast.json).
 - "Frames differ" for s124 misses its level by 0.0003; leaving out one frame moves p between 0.003 and 0.043 (reader's computation). The factor 1.54 on the noise came from the November runs, and equal circuits show no excess here (0.47 per degree of freedom for s124). At shot noise alone the difference has p = 0.000007. The two sendings of one
   frame agree within 0.07 in both jobs, while frames range from -1.9 to +0.6. Frames of s124 therefore probably differ by about 0.5; a new run with a level set for its own noise would have to show it.
 - The contrast of the compiled s124 circuits is 0.35, against 0.66 in both November runs (s808: 0.59 against 0.82 and 0.84, the first of them on another compiled form). That doubles the error of O and makes this run weaker than planned. **The published calibration does not explain it**
   (`scripts/iqm_kernel_contrast.py`, record [contrast.json](contrast.json)): a model with the gate, coherence and readout figures of each run and no fitted number gives 0.70 and 0.66 for the November runs, which measured 0.66 and 0.66, and 0.63 for this one, which
-  measured 0.35. The fall of the listed CZ fidelities from 0.990-0.993 to 0.986-0.989 is inside that model. The extra loss is a factor 0.55 for s124 (29 CZ) and 0.69 for s808 (9 CZ), so it does not grow in proportion to the depth: two points allow a part of about 24 percent at zero depth and
-  1.1 percent a CZ. The herald also dropped more shots (0.78 kept against 0.89). Reset and herald settings equal those of 2026-11-30, and the calibration was younger than on that day (2 hours against 19). A larger error in preparation or readout than listed fits both signs; that is a hypothesis.
-  Its test: the fraction of zeros and ones of prepared |0000> and |1111> under the herald, in the same job as the kernel circuits.
+  measured 0.35. The fall of the listed CZ fidelities from 0.990-0.993 to 0.986-0.989 is inside that model. The extra loss is a factor 0.55 for s124 and 0.69 for s808. The herald also dropped more shots (0.78 kept against 0.89). Reset and herald settings equal
+  those of 2026-11-30, and the calibration was younger than on that day (2 hours against 19).
+- **Candidate: couplers that change between calibrations.** The set of the day before listed QB8-QB13 at 0.948 and QB8-QB9 at 0.935 (interleaved CZ fidelity). With that set the same model gives 0.12 for s124 and 0.58 for s808; the runs read 0.35 and 0.59, between the two sets. s124 plays 14 CZ on
+  QB8-QB13, 10 on QB8-QB9 and 5 on QB3-QB8; s808 plays 4, 0 and 5. This is a hypothesis: two operands do not name the coupler. Its test is a short CZ sequence on each of the three couplers in the same job. The second star read low as well on 2026-12-24 (0.41 and 0.68 against 0.60 and 0.79 in the model).
 
 ## Residual risk
 
