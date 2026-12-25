@@ -8,6 +8,7 @@ import itertools
 import random
 import sys
 from fractions import Fraction as F
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -179,14 +180,22 @@ def cd_mul(x, y):
     return [p - q for p, q in zip(ac, dsb, strict=False)] + [p + q for p, q in zip(da, bcs, strict=False)]
 
 
+@lru_cache(None)
+def sign_table(n):
+    """s with e_i e_j = s[i][j] e_(i xor j), read from the n products e_i (1, 2, ..., n)."""
+    table = []
+    for i in range(n):
+        product = cd_mul([int(k == i) for k in range(n)], list(range(1, n + 1)))
+        require(all(abs(product[i ^ j]) == j + 1 for j in range(n)), "a unit times a unit is a signed unit")
+        table.append([product[i ^ j] // (j + 1) for j in range(n)])
+    return table
+
+
 def left_matrix(x):
+    """The matrix of y -> x y, assembled from the sign table by bilinearity."""
     n = len(x)
-    cols = []
-    for j in range(n):
-        e = [F(0)] * n
-        e[j] = F(1)
-        cols.append(cd_mul(x, e))
-    return [[cols[j][i] for j in range(n)] for i in range(n)]
+    s = sign_table(n)
+    return [[x[i ^ j] * s[i ^ j][j] for j in range(n)] for i in range(n)]
 
 
 def rank(M):
@@ -416,7 +425,7 @@ def null_vectors(x):
     """A basis of the y with x y = 0, by row reduction of y -> x y on the unit vectors."""
     n = len(x)
     units = [[F(int(i == j)) for i in range(n)] for j in range(n)]
-    rows = [cd_mul(x, u) + u for u in units]
+    rows = [list(column) + u for column, u in zip(zip(*left_matrix(x), strict=True), units, strict=True)]
     r = 0
     for c in range(n):
         p = next((i for i in range(r, n) if rows[i][c] != 0), None)

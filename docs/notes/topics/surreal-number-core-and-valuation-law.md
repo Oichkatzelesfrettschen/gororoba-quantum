@@ -127,17 +127,17 @@ Isaksen, Theorem 10.1.
 *Corollary 3.* In a vanishing product (a, b)(c, d) = 0 of nonzero sedenions the four halves are pure and pairwise
 orthogonal, with N(a) = N(b) and N(c) = N(d). So T1 holds for (a, b) and for (c, d), and T2 holds for each of the six
 pairs of halves. Over R the algebraic part is contained in Biss, Dugger and Isaksen, Corollary 11.2 and Proposition
-12.1. Proof: with all halves pure the product gives a c = -d b and d a = b c, and by alternativity
-(N(c) + N(d)) a = [d, b, c]; an octonion associator is orthogonal to its three arguments, so a is orthogonal to b, c and d.
-The products (b, -a)(c, d) and (c, d)(a, b) vanish too, and give the same for b and for c. The conditions are not
-sufficient: (e_1, e_2) and (e_3, e_4) meet them, and (e_1, e_2)(s e_3, t e_4) = 0 forces s = t = 0, since c must also
-be orthogonal to the product a b.
+12.1. Proof: with all halves pure the product gives a c = -d b and d a = b c, and by alternativity (N(c) + N(d)) a =
+[d, b, c]; an octonion associator is orthogonal to its three arguments, so a is orthogonal to b, c and d. The products
+(b, -a)(c, d) and (c, d)(a, b) vanish too, and give the same for b and for c. The conditions are not sufficient: (e_1,
+e_2) and (e_3, e_4) meet them, and (e_1, e_2)(s e_3, t e_4) = 0 forces s = t = 0, since c must also be orthogonal to
+the product a b.
 
 *Machine-checked form.* The theorem, Corollary 1 for both factors of a vanishing product and Corollary 2 are
 `Tower.exists_isLeftZeroDivisor_val_iff`, `Tower.nrm_halves_eq_of_mul_eq_zero` and
 `Tower.exists_isLeftZeroDivisor_nrm_halves` of gororoba-math
 `lean/GororobaMath/CayleyDickson/SedenionZeroDivisorValuation.lean`, sha256
-`471faf34e5c13fc3f90ae2e2e1392bad66d2e75ba5409efc7d6f4077ea6c7b91`, commit `5040cb2e9`, on the axioms propext,
+`7fe789565f506289dc4a24a72794889c8ee0e17c1ce185470188cbb39ee0d94c`, commit `80c439ea9`, on the axioms propext,
 Classical.choice and Quot.sound. There Corollary 1 needs a compatible partial order with nonnegative squares and a
 valuation monotone on nonnegative elements; the theorem needs a linear order, a surjective valuation and square roots of
 nonnegative elements; Corollary 2 needs a surjective valuation and no order.
@@ -154,14 +154,13 @@ let q' be the pure part of the octonion q. Write v(a) for the least valuation of
 and the same holds with a and b exchanged. For b = 0 these are q_0 = 0, T1 and T2, the necessity half of D4.
 
 *Proof.* Let (a, b)(c, d) = 0 with (c, d) != 0. The four halves have real part zero, by positivity alone
-(`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math), and |a c| = |d b|, |d a| = |b c|. The norm defect of
-the sedenion product ([verified results](chatgpt-archive-verified-results.md)) reads |a c|^2 = N(a) N(c) + 4 f, where f
-= (u x w).(r x s) - (u.r)(w.s) + (u.s)(w.r) for the pure parts u, w of the halves of a and r, s of the halves of c.
-This f is -<u, [w, r, s]> / 2, checked on the 7^4 basis quadruples, hence alternating in u, w, r, s. An alternating
-form depends on u, w only through u ^ w, and on r, s only through r ^ s, so both pairs may be taken orthogonal, and
-|[w, r, s]| <= 2 |w| |r| |s| gives |f| <= |u ^ w| |r ^ s| <= |u ^ w| N(c) / 2. Write w(a) = |u ^ w|. Then |a c|^2 >=
-(N(a) - 2 w(a)) N(c), and |d b|^2 <= N(d) N(b) + 2 w(b) N(d) <= 2 N(b) N(d), since 2 w(b) <= N(b). The second equation
-gives the same with c and d exchanged. The sum of both is N(a) - 2 w(a) <= 2 N(b), and N(a) + 2 w(a) <= 2 N(a), so
+(`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math), and |a c| = |d b|, |d a| = |b c|. Write u, w for the
+pure parts of the halves of a and w(a) = |u ^ w| for the area they span. The eigenvalues of L_a^T L_a are N(a) and
+N(a) +- 2 w(a) (Biss, Christensen, Dugger and Isaksen, Eigentheory of Cayley-Dickson algebras, arXiv 0905.2987,
+Corollary 7.3, over R; a first-order statement, so it holds over K), and conjugation gives the right multiplications the
+same bounds. Hence |a c|^2 >= (N(a) - 2 w(a)) N(c) and |d b|^2 <= (N(b) + 2 w(b)) N(d) <= 2 N(b) N(d), since
+2 w(b) <= N(b). The second equation gives the same with c and d exchanged. The sum of both is N(a) - 2 w(a) <= 2 N(b),
+and N(a) + 2 w(a) <= 2 N(a), so
 
 N(a)^2 - 4 w(a)^2 <= 4 N(a) N(b).
 
@@ -173,20 +172,26 @@ The exchange of a and b follows from (b, -a)(c, d) = 0.
 
 The script checks the inequality on 113 zero divisors of A_5 with two nonzero halves. It is sharp in the sizes it
 compares: (e_1 + e_10 + t e_8, t e_1) and (e_1 + e_10 + t e_2, t e_1) have nullity 4 at t = 1/10, and with the second
-half divided by 1000 both have full rank. An adversarial reader of this note found the bound from the spectrum of L_a^T
-L_a.
+half divided by 1000 both have full rank. It also checks a second route to the spectral bound: the norm defect of the
+sedenion product ([verified results](chatgpt-archive-verified-results.md)) is 4 f with f = -<u, [w, r, s]> / 2 on the
+7^4 basis quadruples, an alternating form, so |f| <= |u ^ w| |r ^ s|. An adversarial reader of this note proposed the
+bound.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
 Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
-zero-divisor locus is the cone over the Stiefel manifold V_2(R^7); D4 is the coordinatewise real tropicalization of that
-cone, inside the framework of Jell, Scheiderer and Yu (Real tropicalization and analytification of semialgebraic sets,
-arXiv 1810.05132). Searches of 2026-12-25 in zbMATH, arXiv and OpenAlex (tropical, valuation or non-Archimedean with
-sedenion or Cayley-Dickson; tropicalization of Stiefel manifolds) return no statement of D4 or D5, and Mathlib at `3b556f81`
-holds no surreal or sedenion module [R]. Both are elementary, and absence from these indexes is no proof of priority. It is not a transfer from R in the language of ordered fields, since it speaks of v. In the language with a
+zero-divisor locus is the cone over the Stiefel manifold V_2(R^7); D4 is the coordinatewise real tropicalization of
+that cone, inside the framework of Jell, Scheiderer and Yu (Real tropicalization and analytification of semialgebraic
+sets, arXiv 1810.05132). Searches of 2026-12-25 in zbMATH, arXiv and OpenAlex (tropical, valuation or non-Archimedean
+with sedenion or Cayley-Dickson; tropicalization of Stiefel manifolds) return no statement of D4, and Mathlib at
+`3b556f81` holds no surreal or sedenion module [R]. The statement is elementary, and absence from these indexes is no
+proof of priority. D5 is a short consequence of the published spectrum in Corollary 7.3; searches of the same day in
+arXiv and OpenAlex for norm bounds and eigenvalues in Cayley-Dickson algebras return no statement of it, and Koebisu
+(arXiv 2608.08232), who factors the determinant of L_x in dimension 32, states bounds on that determinant and none on
+the halves. D4 is not a transfer from R in the language of ordered fields, since it speaks of v. In the language with a
 valuation, such statements transfer between real-closed fields with nontrivial convex valuations by the quantifier
-elimination of Cherlin and Dickmann (Real closed rings II, 1983; read here only through its citation in Jell, Scheiderer
-and Yu, Theorem 6.2). It is not the residue base change, since T1 and T2 constrain coordinates below the leading
-residue.
+elimination of Cherlin and Dickmann (Real closed rings II, 1983; read here only through its citation in Jell,
+Scheiderer and Yu, Theorem 6.2). D4 is not the residue base change, since T1 and T2 constrain coordinates below the
+leading residue.
 
 ## Verdicts of the screen
 
