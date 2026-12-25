@@ -326,7 +326,10 @@ gororoba-math proves in Lean, at commit `fabd7215b` and over the real numbers un
 
 The dimension is the Hausdorff dimension in every neighborhood of every point of the set, in the coordinates z. The zero
 divisors are the y with y x = 0 for some x != 0. Not formalized: the ranks at the explicit points of A_6 to A_8 and the other
-finite controls of this record. The [A_5 README](../a5-stiefel-pfaffian-germs/README.md) lists what is open there.
+finite controls of this record. The [A_5 README](../a5-stiefel-pfaffian-germs/README.md) lists what is open there. The rank
+transport also stands in terms of C_z: `nullity_mk_add_two_rank_add_four` of
+`lean/GororobaMath/CayleyDickson/CzComplexKernel.lean` (sha256
+`3c4d8eac72c7dffdea59ad3479f8d018f0a880a8363658aeea5717f4d08de9e7`).
 
 The Lean proof of irreducibility goes by induction on n over an algebraically closed field of characteristic zero and descends to its
 subfields and to Z. It uses the coordinates a = p + i q, b = p - i q of the halves of z, where Q = z_s^2 + a.b. The constant
