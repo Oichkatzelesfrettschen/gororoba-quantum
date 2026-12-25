@@ -14,6 +14,7 @@ calls of every reader were searched for its directory, and none opened it; one l
 | 3 | opencode, deepseek-v4.1-flash (high) | `10eec467d` | one of six claims fails |
 | 4 | Advisor | `10eec467d` | hold for the third pass, the provenance of each archive statement and the times |
 | 5 | Advisor | `25401328d` | the mathematics and the script are sound; gate, privacy search, attribution and this record to complete |
+| 6 | Codex, hosted round | `f10838bce` | no finding |
 
 ## Evidence
 
