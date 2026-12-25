@@ -4,7 +4,7 @@ Status: synthesis of 2026-11-07, living. This note joins the quantum-hardware pr
 maps, the IBM drain, Tuna-17, Ascella) to the A_5 exceptional-fiber program. It decomposes both to the object they
 share, states which results carry over between them, records the conflicts found and how each resolved, and sets the
 roadmap. Each fact has its home elsewhere: this note links the home and gives the decisive number. Ledger rows are in
-[ledger.tsv](../../evidence/a5-exceptional-fibers/ledger.tsv), with the A5- prefix omitted below.
+[the findings ledger](../../evidence/a5-exceptional-fibers/README.md), with the A5- prefix omitted below.
 
 ## The shared object
 

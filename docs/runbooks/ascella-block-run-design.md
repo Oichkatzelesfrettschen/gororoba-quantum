@@ -91,7 +91,7 @@ The static per-shifter map predicts the other orientation at r +0.54 to +0.88 ag
 such maps carry about 10 percent. The mesh-persistence case separates the two readings. The ledger falsifier of A5-191
 names the outcomes that end it: anchor configurations whose B/A agrees near 1.08, or replayed failing settings that do
 not reproduce the difference within 0.005
-([ledger](../evidence/a5-exceptional-fibers/ledger.tsv), rows A5-188 to A5-191).
+([ledger](../evidence/a5-exceptional-fibers/README.md), rows A5-188 to A5-191).
 
 ## The reading module
 

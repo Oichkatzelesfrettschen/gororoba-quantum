@@ -201,6 +201,14 @@ def test_corrupt_json_and_a5_242_mutation_fail_validation(tmp_path: Path) -> Non
     with pytest.raises(RuntimeError, match="A5-242 ledger status must stay boundary"):
         audit.validate(audit.build_result(d_a5))
 
+    d_resolved = tmp_path / "changed_resolved"
+    audit._build_synthetic_fixture(d_resolved)
+    before = audit.build_result(d_resolved)
+    with (d_resolved / audit.A5_LEDGER_FILES[1]).open("a", encoding="utf-8") as handle:
+        handle.write("A5-998\tmethod\tN-\tany\tclaim\tproved\tbasis\t-\tf\t\t2026-11-12\n")
+    if audit.build_result(d_resolved)["a5_ledger"] == before["a5_ledger"]:
+        raise AssertionError("a row added to the resolved ledger file leaves the audit unchanged")
+
     d_corrupt_ev = tmp_path / "corrupt_ev"
     audit._build_synthetic_fixture(d_corrupt_ev)
     (d_corrupt_ev / "docs/evidence/broken.json").write_text("{not valid json", encoding="utf-8")

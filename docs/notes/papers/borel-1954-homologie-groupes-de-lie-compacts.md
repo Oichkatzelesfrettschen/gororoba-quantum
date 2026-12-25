@@ -24,7 +24,7 @@ The printed page number is the PDF page index plus 272: PDF page 1 is printed p.
 
 ## Mapping to this repository
 
-- [I] With degree 0 added, Théorème 17.2 reads `H^0 = H^3 = H^11 = H^14 = Z`, `H^6 = H^9 = Z/2` and zero in every other degree. The `G_2` row of the cohomology table in the [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md), which row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) uses, states the same groups.
+- [I] With degree 0 added, Théorème 17.2 reads `H^0 = H^3 = H^11 = H^14 = Z`, `H^6 = H^9 = Z/2` and zero in every other degree. The `G_2` row of the cohomology table in the [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md), which row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/README.md) uses, states the same groups.
 - [I] The paper gives no cell structure on the pages read. The record's boundaries `d_6 = d_9 = 2` follow from these groups and a complex with one cell in each of the degrees 0, 3, 5, 6, 8, 9, 11 and 14; the record states that step.
 - [I] Lemme 17.1 is the identification `V_2(R^7) = G_2/SU(2)` that the kernel-bundle records use.
 

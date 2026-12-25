@@ -32,7 +32,7 @@ sedenions.
 ## Remaining computed evidence
 
 Ledger row A5-223 of
-[ledger.tsv](../a5-exceptional-fibers/ledger.tsv) keeps what stays computed:
+[the findings ledger](../a5-exceptional-fibers/README.md) keeps what stays computed:
 that J(z) and J(z') involve disjoint coordinate sets after the change of
 variables, so the variety is the product V(J) x V(J), its dimension 24, its
 degree 16 and its first Hilbert numerator N_J(t)^2. The records are in

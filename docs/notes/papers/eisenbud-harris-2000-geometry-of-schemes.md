@@ -57,7 +57,7 @@ Printed page numbers are the PDF page index minus 7 in Section IV.2 (PDF page 16
 
 ## Mapping to this repository
 
-- [I] Graph closure. The A_5 fiber-cone program (`docs/evidence/a5-exceptional-fibers/ledger.tsv`, rows A5-416 and A5-418) studies the blow-up of a germ along an ideal `I = (a_1, ..., a_n)` through the map
+- [I] Graph closure. The A_5 fiber-cone program (`docs/evidence/a5-exceptional-fibers/`, rows A5-416 and A5-418) studies the blow-up of a germ along an ideal `I = (a_1, ..., a_n)` through the map
   `x -> [a_1(x) : ... : a_n(x)]` on the complement of `V(I)`. Proposition IV-22 (p. 169) is that description for an affine scheme over any ring: the blow-up is the closure of the graph of that map in `Spec A x P^(n-1)`. Theorem IV-23 (p. 170)
   identifies the same scheme with `Proj` of the Rees algebra, so the defining ideal of the graph closure is the ideal of forms vanishing on the generators that
   [Huneke and Swanson 2006](huneke-swanson-2006-integral-closure-ideals-rings-modules.md) present on p. 110; the two books together give the statement that neither gives alone.
