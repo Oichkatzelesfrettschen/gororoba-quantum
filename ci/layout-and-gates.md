@@ -36,7 +36,8 @@ per native library, `GOROROBA_PINS_REQUIRED=1`):
   and `ruff format --check` over ci/, tests/, gororoba_quantum/, scripts/ and
   kaggle_kernel/;
 - `types` runs mypy over the same directories from gororoba_quantum/, over the
-  mypy cache that the last push to main saved;
+  mypy cache that the last push to main saved, and on a pull request `ci/seed_provenance.py --shrink`, the
+  comparison of the seed baseline with main's, which a run of main itself cannot fail;
 - `spelling` runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose or source
   fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
 
