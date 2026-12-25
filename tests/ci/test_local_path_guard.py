@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import subprocess
 from pathlib import Path
@@ -217,6 +218,12 @@ def test_content_a_partial_clone_lacks(
     (repository / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
     _expect(bool(list(guard.staged())) == refused, f"the {side} content is missing")
     _expect("added.txt" in capsys.readouterr().err, "the missing content is not named")
+
+
+@pytest.mark.parametrize("answer", [b"", b"id blob 9000\n" + b"\0" * 8500, b"id blob 9\nshort", b"id blob 5\nshort"])
+def test_a_git_that_stops_early_is_no_pass(answer: bytes) -> None:
+    with pytest.raises(SystemExit, match="git cat-file"):
+        guard.text_of("id", io.BytesIO(), io.BytesIO(answer))
 
 
 def test_a_submodule_is_left_to_its_own_repository(repository: Path) -> None:

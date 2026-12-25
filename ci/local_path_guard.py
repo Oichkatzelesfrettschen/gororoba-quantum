@@ -85,17 +85,21 @@ def text_of(blob: str, ask: IO[bytes], answer: IO[bytes]) -> str | None:
     ask.write(blob.encode() + b"\n")
     ask.flush()
     header = answer.readline().split()
-    if len(header) != 3:
+    if header[1:] == [b"missing"]:
         return None
-    left = int(header[2])
-    data = answer.read(min(left, HEAD_BYTES))
-    left -= len(data)
+    if len(header) != 3:
+        raise SystemExit(f"git cat-file gave no content for {blob}")
+    size = int(header[2])
+    data = answer.read(min(size, HEAD_BYTES))
+    left = size - len(data)
     if binary := b"\0" in data:
-        while left:
-            left -= len(answer.read(min(left, 1 << 20)))
+        while left and (chunk := answer.read(min(left, 1 << 20))):
+            left -= len(chunk)
     else:
         data += answer.read(left)
-    answer.read(1)
+        left = size - len(data)
+    if left or answer.read(1) != b"\n":
+        raise SystemExit(f"git cat-file ended inside {blob}")
     return "" if binary else data.decode("utf-8", "surrogateescape")
 
 

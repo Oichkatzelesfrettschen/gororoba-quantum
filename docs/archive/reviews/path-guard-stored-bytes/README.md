@@ -33,7 +33,10 @@ The findings on `0b23a0084` share one cause: the guard parsed a patch that the r
 | Cases that pass on every version | Kept: they state what held before |
 | `--tracked` misses a file with `working-tree-encoding` | Boundary: it reads the checked-out file; `--staged` reads the stored one |
 
+A later read by the author found that a `git cat-file` which stops early could hang the guard or pass a file as absent.
+Both end in a failure now, with a test.
+
 ## Checks
 
-- 46 tests pass; 32 of them fail on the earlier guard.
+- 50 tests pass; 36 of them fail on the earlier guard.
 - Replay of 51 earlier commits that add or remove a home path pattern: both guards refuse the same 23 with the same lines.
