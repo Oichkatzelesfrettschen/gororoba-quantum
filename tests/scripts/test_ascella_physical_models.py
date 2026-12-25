@@ -13,6 +13,9 @@ import ascella_physical_models as models
 import numpy as np
 import pytest
 import qd_belenos_mesh as mesh
+from scipy.optimize import minimize
+
+from parallel import ordered_map
 
 CONFIGURATIONS = 6
 COLUMNS = 6
@@ -156,26 +159,35 @@ PLANTED = {
 }
 
 
+def _cut_fit(item: tuple[str, int]) -> np.ndarray:
+    """The optimizer's iterate for a family's planted counts after at most `limit` iterations from zero."""
+    family, limit = item
+    d = data({"family": family, "values": np.array(PLANTED[family])})
+    return np.asarray(
+        minimize(
+            lambda v: -models.log_likelihood(d, models.family_probabilities(d, family, v)),
+            np.zeros(len(PLANTED[family])),
+            method="L-BFGS-B",
+            bounds=[(low, high) for _, low, high in models.FAMILIES[family]],
+            options={"ftol": models.FIT_TOLERANCE, "gtol": models.FIT_TOLERANCE, "maxiter": limit},
+        ).x
+    )
+
+
 @pytest.mark.parametrize("family", sorted(PLANTED))
 def test_every_accepted_iterate_lies_within_a_standard_error_of_the_optimum(family: str) -> None:
     """Iterates of the real optimizer, cut short at each count: the rule accepts none that is a standard error away."""
-    from scipy.optimize import minimize
-
     planted = np.array(PLANTED[family])
     d = data({"family": family, "values": planted})
     information = models.fisher(
         d, models.finite_jacobian(d, family, planted), models.family_probabilities(d, family, planted)
     )
     errors = np.sqrt(np.diag(np.linalg.inv(information)))
+    limits = list(range(1, 13))
     accepted = 0
-    for limit in range(1, 13):
-        stop = minimize(
-            lambda v: -models.log_likelihood(d, models.family_probabilities(d, family, v)),
-            np.zeros(len(planted)),
-            method="L-BFGS-B",
-            bounds=[(low, high) for _, low, high in models.FAMILIES[family]],
-            options={"ftol": models.FIT_TOLERANCE, "gtol": models.FIT_TOLERANCE, "maxiter": limit},
-        ).x
+    for limit, stop in zip(
+        limits, ordered_map(_cut_fit, [(family, limit) for limit in limits], min_items=1), strict=True
+    ):
         if models.stop_distance(d, family, stop) <= models.STOP_DISTANCE:
             accepted += 1
             if (np.abs(stop - planted) > errors).any():
