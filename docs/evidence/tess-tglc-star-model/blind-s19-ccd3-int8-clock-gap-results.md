@@ -138,13 +138,15 @@ Measured 00:52 to 01:00 UTC on an idle card, after the GPU lock freed, with no o
 - Predictions: the "Sweep" section (cf3bec1c8) and its addendum (f1ef82d2c, values corrected in 3eafdb7d2), both
   committed before the first step.
 - The clock was reset after every step. After the last it read 2,835 MHz unlocked (the record's `after_reset`).
-- The run used an earlier copy of the committed script, with the EXIT trap alone and no `ncu` timeout. The signal
-  traps and the timeout were added after the run, and tested with stub `sudo`, `nvidia-smi` and `python3` alone:
-  a TERM during a step exits 143 through the reset. They have not run against the card.
+- The run used an earlier copy of the committed script, with the EXIT trap alone and no `ncu` timeout, under bash.
+  The signal traps and the timeout were added after the run and have not run against the card.
+  - With stub `sudo`, `nvidia-smi` and `python3`, one HUP, INT, QUIT, ABRT, PIPE or TERM during a step ends in the
+    reset under bash and under dash. The copy that ran leaves the clock locked on each of the six under dash.
+  - The `ncu` timeout itself is not tested.
 - The sweep section compares the L2 clock with "the SM clock" and names no counter. The table's L2-to-SM ratio divides
   by the SpeedOfLight section's `SM Frequency`, which tracks each lock within 10 MHz from 1,500 to 2,600 MHz; that
   choice was made after the runs. The cycle-counter rate `sm__cycles_elapsed.avg.per_second` differs between a step's
-  two launches by up to 330 MHz; the scoring below gives both readings.
+  two launches by up to 329 MHz; the scoring below gives both readings.
 
 | Lock (sampled median) | 8-bit integer | vs L2 reading, 463 | vs DRAM rival | fp8, fp16 over their 1,500 MHz rates | L2 clock | L2 over SM | DRAM GB a product |
 |---|---|---|---|---|---|---|---|
@@ -168,8 +170,7 @@ Scoring against the registered criteria:
   - With the cycle counter, launch-by-launch, the first rejection clause fires. At 2,000 MHz launch 1 reads 0.977, and
     the rate lies 8.9 percent below 463, more than the 5 percent the clause allows. Launch 0 of that step reads 0.893.
 - **L2 plateau: rejected.** The prediction was a plateau within 5 percent of 2,242 MHz at every step of 2,400 MHz and
-  above. It fails at 2,400 (2,099 MHz, -6.4 percent) and at 2,800 (about 2,370 MHz, +5.7 percent). The L2 clock rises
-  with every step.
+  above. It fails at 2,400 (2,099 MHz, -6.4 percent) and at 2,800 (about 2,370 MHz, +5.7 percent).
 - **Separating step: favors the DRAM rival.** At 2,000 MHz the rate, 421.7, lies within 3 percent of the rival's 417
   (+1.2 percent) and not within 3 percent of 463 (-8.9 percent).
 - **Control: fails at one step.** The registered control requires the fp8 and FP16 rows to stay within 2 percent of
@@ -180,17 +181,20 @@ Read after the runs, not registered:
 - **The rival fits the other steps closely.** Excluding the 1,800 MHz step, where the control failed, the rival lands
   within 3.11 percent at every step, always above its value. The registered 3 percent band applies only at the
   2,000 MHz step.
-- **The L2 ratio alone cannot produce the fall.** If the L2-to-SM ratio set the per-clock rate alone, the rate could
-  fall no lower than 463.3 x (ratio / 0.971). That floor exceeds the measured rate at every step from 2,000 MHz up:
-  441 against 422 at 2,000 MHz, and 412 against 378 at 2,800 MHz. This extends the bound the earlier sections give
-  from two clocks.
+- **The L2 clock rises with every step**, from 1,457 to about 2,370 MHz.
+- **Under `SM Frequency`, the L2 ratio alone cannot produce the fall.** If the L2-to-SM ratio set the per-clock rate
+  alone, the rate could fall no lower than 463.3 x (ratio / 0.971). With `SM Frequency` that floor exceeds the measured
+  rate at every step from 2,000 MHz up: 441 against 422 at 2,000 MHz, and 412 against 378 at 2,800 MHz.
+  - With the cycle counter the argument fails at 3 of those 12 launches, where the floor lies below the measured rate:
+    401 against 414 at 2,150 MHz, 392 against 398 at 2,400 MHz, and 379.7 against 380.7 at 2,600 MHz.
 - **Unexplained:** DRAM bytes a product fall as the clock rises, from 8.98 GB at 1,500 MHz to 5.3 to 6.9 GB from
   2,000 MHz up. Neither reading predicts it. It agrees with the 1.39- to 1.43-fold traffic inferred above from equal
   DRAM throughput percentages.
 
 Result: on the RTX 4070 Ti the 8-bit integer kernel's work per SM clock falls steadily from about 1,800 MHz up.
-- The committed DRAM-latency formula follows that fall within about 3 percent, and it wins the separating step.
-- The L2 clock's share is too small to carry the fall alone, and its plateau does not exist.
-- The per-step L2 criteria hold under one SM clock and reject the L2 reading under the other. Where they hold, they
-  cannot tell the two readings apart.
+- By the registered criteria, the committed DRAM-latency formula wins the separating step, and the L2 plateau is
+  rejected.
+- By the registered per-step criteria, the L2 reading holds under one SM clock and is rejected under the other.
+- Read after the runs: the formula follows the fall within about 3 percent at the other steps whose control holds.
+  Under `SM Frequency`, the L2 clock's share is too small to carry the fall alone.
 - Open: the falling DRAM bytes a product, and the 1,800 MHz step.

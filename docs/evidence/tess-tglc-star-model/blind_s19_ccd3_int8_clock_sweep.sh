@@ -1,6 +1,7 @@
 #!/bin/sh
 # Locked-clock sweep of the 8-bit integer kernel: each step locks the SM clock, runs the rate script and a Nsight
-# Compute profile, then resets the clock; the exit trap resets it on any failure.
+# Compute profile, then resets the clock; the exit trap resets it on every exit but SIGKILL,
+# once the command in the foreground returns.
 # Usage: blind_s19_ccd3_int8_clock_sweep.sh EVIDENCE_DIR OUT_DIR (needs sudo for nvidia-smi -lgc and ncu).
 set -eu
 E=$1
@@ -11,6 +12,9 @@ reset() { sudo -A nvidia-smi -rgc >>"$O/lock.log" 2>&1 || sudo -A nvidia-smi -rg
 trap reset EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
+trap 'exit 131' QUIT
+trap 'exit 134' ABRT
+trap 'exit 141' PIPE
 trap 'exit 143' TERM
 echo "start $(date -u +%FT%TZ) $(nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader)"
 for f in 1500 1800 2000 2150 2250 2400 2600 2800; do
@@ -23,5 +27,5 @@ for f in 1500 1800 2000 2150 2250 2400 2600 2800; do
   reset
   echo "step $f rc=$rc $(date -u +%FT%TZ)"
 done
-trap - EXIT HUP INT TERM
+trap - EXIT HUP INT QUIT ABRT PIPE TERM
 echo "DONE $(date -u +%FT%TZ) $(nvidia-smi --query-gpu=clocks.sm,clocks.max.sm --format=csv,noheader)"
