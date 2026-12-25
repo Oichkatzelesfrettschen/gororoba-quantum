@@ -4263,6 +4263,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_center_dropout.py --check",
+      "name": "core-iqm-center-dropout",
+      "seconds": 7.6,
+      "replays": [
+        "docs/evidence/iqm-garnet-center-dropout/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,

@@ -18630,7 +18630,7 @@
       "evidence_class": "preregistered hardware inference",
       "status": "established",
       "statement": "On the Garnet star QB13, QB3, QB8, QB9, 16 hours into one calibration set, the coupler, waiting and readout errors measured in the same two jobs do not account for the contrast of the framed A_5 kernel circuits: the log loss beyond the model with all of them is 0.28 for e_1 + i e_10, above the registered bound 0.15, and 0.15 for e_1 + i e_18. The three couplers lose 0.034, 0.018 and 0.029 per CZ gate, against 0.006, 0.008 and 0.006 published in that set, which with the waiting qubits accounts for 0.95 of the log loss of 1.12 for e_1 + i e_18 and 0.27 of 0.56 for e_1 + i e_10.",
-      "boundary": "Two jobs four minutes apart on one star. Over redrawn counts the remainder deviates by 0.04 for e_1 + i e_18 and 0.02 for e_1 + i e_10, so only the second lies clear of the bound. The loss per gate holds the CZ gate, the quarter turns beside it and the idle time of the pair. Coherent errors and leakage are outside the model. The link circuits hold, besides, a loss of 0.12 to 0.25 on inputs on the equator that does not grow with the train and that no fit reads; it is an exploratory finding and may be the remainder. The difference between Pauli frames does not repeat at its registered level 0.005 (0.011).",
+      "boundary": "Two jobs four minutes apart on one star. Over redrawn counts the remainder deviates by 0.04 for e_1 + i e_18 and 0.02 for e_1 + i e_10, so only the second lies clear of the bound. The loss per gate holds the CZ gate, the quarter turns beside it and the idle time of the pair. Coherent errors and leakage are outside the model. The link circuits hold, besides, a loss of 0.12 to 0.25 on inputs on the equator that does not grow with the train and that no fit reads; it is an exploratory finding and may be the remainder. The difference between Pauli frames does not repeat at its registered level 0.005 (0.011). A later analysis of the same jobs (iqm-garnet-first-star-center-loss) moves much of the loss per gate from the couplers to the center qubit beside them.",
       "documents": [
         "results/iqm/proposals/a5-kernel-link-check-garnet/CASE.md",
         "docs/design/pauli-frame-spread.md"
@@ -18667,6 +18667,49 @@
       ],
       "assumptions": [],
       "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-first-star-center-loss",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the coupler and star circuits of the two Garnet jobs of 2026-12-25 on QB13, QB3, QB8 and QB9, a loss of 0.010 per quarter turn of the center QB8 and a share of 0.07 of the shots in which QB8 drops out early and reads 1 lower the Pearson sum from 26481 to 16259 at 940 degrees of freedom, and leave 0.014 to 0.015 of loss per CZ gate to the couplers. Fitted to those circuits alone, this model has the lowest sum of three registered models on the framed A_5 kernel circuits of both operands in both jobs, and it leaves log losses of at most 0.15 in their contrast.",
+      "boundary": "A description, not a cause: the shots return 0 or 1, and no third level was read. The loss per quarter turn and a loss of QB8 per CZ are not separable. The registered order of the three models fails on e_1 + i e_18, where the pulse term alone raises the sum, and on e_1 + i e_10 the step to the dropout lies within its error. Both jobs hold the same circuits. The remaining log loss was read during the search and is exploratory; it differs by 0.25 between the operands. Wrong readings of QB8 scatter by 0.03 to 0.04 between circuits, which no constant error tried explains. The readings of the kernel are ratios of differences in which the dropout cancels.",
+      "documents": [
+        "docs/evidence/iqm-garnet-center-dropout/README.md",
+        "docs/design/pauli-frame-spread.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/iqm-garnet-center-dropout/result.json",
+          "sha256": "9735d058bf4f404e83d267a9834c613b483693c4bde5928bb63f589b20a57e8b"
+        },
+        {
+          "path": "docs/evidence/iqm-garnet-center-dropout/PREDICTION.md",
+          "sha256": "18851d759efd2b352524fa523ade2dde89c619bb5ae5d171e09d7370059cc4d9"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a/results.json",
+          "sha256": "7a6a961b9121c6ecb2ac289ce5d70069e859a9769836eaf8f98b379d08461c42"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/results.json",
+          "sha256": "ff004a2c4689d3b7947e2a059e320458a5577f8d27dfae2818ff9c015c85ae5c"
+        }
+      ],
+      "gates": {
+        "core-iqm-center-dropout": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-a5-kernel-link-check-a",
+        "iqm-garnet-a5-kernel-link-check-b"
+      ],
+      "assumptions": [],
+      "depends_on": [
+        "iqm-garnet-first-star-coupler-loss-above-calibration"
+      ],
       "supersedes": [],
       "superseded_by": null
     },
