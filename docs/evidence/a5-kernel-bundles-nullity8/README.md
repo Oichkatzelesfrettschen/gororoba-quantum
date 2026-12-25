@@ -546,13 +546,15 @@ the JSON names its sources under `input_sources`.
 | `S^1 x V_2` | `(4,4)` | Kunneth on the `V_2(R^7)` cells | [unit-section record](unit-section-topology-result.json), **Inferred** |
 | `T^2 x V_2` | `(8,8)` | Kunneth on the `V_2(R^7)` cells | [unit-section record](unit-section-topology-result.json), **Inferred** |
 | `S^6` | `(2,0)` | cells in degrees 0 and 6, [nullity-16 record](../a5-kernel-bundles/nullity-sixteen-bundle-result.json) | [Hatcher](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md), Corollary 2.12, p. 55 |
-| `M_-` | `(2,2)` | Wang sequence, [topology record](../a5-kernel-bundles/v-topology-representation-result.json) | the same record; derivation in the [Hatcher note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) |
-| `S^1 x M_-` | `(4,4)` | Kunneth on the `M_-` cells | [nullity at least 12 record](../a5-kernel-bundles/README.md), **Inferred**; derivation in the [Hatcher note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) |
+| `M_-` | `(2,2)` | Wang sequence, [topology record](../a5-kernel-bundles/v-topology-representation-result.json); **Inferred:** mod 2 degrees 0, 1, 6, 7 | the same record; derivation in the [Hatcher note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) |
+| `S^1 x M_-` | `(4,4)` | Kunneth on the `M_-` cells | [topology record](../a5-kernel-bundles/v-topology-representation-result.json), **Inferred** there |
 
-On every space but `G_2`, `Q_1` vanishes on each generator for degree reasons and, being a derivation, on each product.
+On every space but `G_2`, `Q_1` vanishes on each generator and, being a derivation, on each product. The vanishing is
+by degree; on `T^2 x V_2` the class `Q_1 y_5` lies in degree 8 and is pulled back from `H^8(V_2(R^7))=0`.
 The producer requires `rational <= recorded <= dim H(Q_1)` in each parity and records equality with the upper bound as
-the observation `saturates_count`, which is 7. A record strictly below the bound passes when a differential `d_r` with
-`r >= 5` can account for the difference; `degree_open_d_r` lists the pairs of degrees that leave one possible.
+the observation `saturates_count`, which is 7, so no shortfall arose. The producer accepts a record strictly below the
+bound without testing whether a differential `d_r` with `r >= 5` accounts for it; `degree_open_d_r` lists the pairs of
+degrees that leave one possible.
 `--self-test` checks `RP^n` for `n=3,...,12` and `SU(3)`, and requires that dropping `Q_1 x_3` changes the `G_2` bound
 and that `G_2` with one `Z/2` and `V_2(R^7)` with `(Z/2)^2` exceed it.
 

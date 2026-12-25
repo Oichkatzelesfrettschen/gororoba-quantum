@@ -60,7 +60,7 @@
         ]
       ],
       "input_sources": {
-        "degrees_and_sq": "retained record evidence/a5-kernel-bundles/v-topology-representation-result.json, mapping-torus cohomology by the Wang sequence; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
+        "degrees_and_sq": "retained record evidence/a5-kernel-bundles/v-topology-representation-result.json, integral mapping-torus cohomology by the Wang sequence; the mod 2 degrees 0, 1, 6, 7 are inferred from it; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
         "recorded_K": "retained record evidence/a5-kernel-bundles/v-topology-representation-result.json; derivation in notes/papers/hatcher-2017-vector-bundles-k-theory.md, pp. 54-56 read"
       },
       "rational": [
@@ -106,8 +106,8 @@
         ]
       ],
       "input_sources": {
-        "degrees_and_sq": "Kunneth with a circle on retained record evidence/a5-kernel-bundles/v-topology-representation-result.json, mapping-torus cohomology by the Wang sequence; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
-        "recorded_K": "evidence/a5-kernel-bundles/README.md (V_unit), inferred; derivation in notes/papers/hatcher-2017-vector-bundles-k-theory.md, pp. 54-56 read"
+        "degrees_and_sq": "Kunneth with a circle on retained record evidence/a5-kernel-bundles/v-topology-representation-result.json, integral mapping-torus cohomology by the Wang sequence; the mod 2 degrees 0, 1, 6, 7 are inferred from it; Q_1 vanishes on every generator for degree reasons, and it is a derivation",
+        "recorded_K": "retained record evidence/a5-kernel-bundles/v-topology-representation-result.json (unit_section_K0, unit_section_K1), inferred there"
       },
       "rational": [
         2,

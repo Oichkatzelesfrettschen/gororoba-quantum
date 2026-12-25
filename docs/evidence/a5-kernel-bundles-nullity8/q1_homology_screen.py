@@ -45,7 +45,10 @@ STIEFEL = "evidence/a5-kernel-bundles/nullity-sixteen-bundle-result.json"
 TORUS = "evidence/a5-kernel-bundles/v-topology-representation-result.json"
 STIEFEL_CELLS = f"retained record {STIEFEL}, cells in degrees 0, 5, 6, 11 with d_6 = 2"
 STIEFEL_K = f"retained record {STIEFEL}, where the K-groups are inferred"
-TORUS_CELLS = f"retained record {TORUS}, mapping-torus cohomology by the Wang sequence"
+TORUS_CELLS = (
+    f"retained record {TORUS}, integral mapping-torus cohomology by the Wang sequence; "
+    "the mod 2 degrees 0, 1, 6, 7 are inferred from it"
+)
 HATCHER = "notes/papers/hatcher-2017-vector-bundles-k-theory.md, pp. 54-56 read"
 INPUT_SOURCES: dict[str, dict[str, str]] = {
     "G_2": {
@@ -77,7 +80,7 @@ INPUT_SOURCES: dict[str, dict[str, str]] = {
     },
     "S^1xM_-": {
         "degrees_and_sq": f"Kunneth with a circle on {TORUS_CELLS}; {PRODUCT}",
-        "recorded_K": f"evidence/a5-kernel-bundles/README.md (V_unit), inferred; derivation in {HATCHER}",
+        "recorded_K": f"retained record {TORUS} (unit_section_K0, unit_section_K1), inferred there",
     },
 }
 
