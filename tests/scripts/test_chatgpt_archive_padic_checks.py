@@ -48,8 +48,19 @@ def test_every_check_passes_with_its_values() -> None:
         raise AssertionError(f"dyadic tree {record['dyadic_tree']}")
     if record["carry_lemma"]["violations"] != 620:
         raise AssertionError(f"carry lemma {record['carry_lemma']}")
-    if record["unit_square_roots"]["2"] != [1, 2, 4, 4]:
+    if record["unit_square_roots"]["solutions"]["2"] != [1, 2, 4, 4]:
         raise AssertionError("x^2 = 1 modulo powers of 2")
+    if record["unit_square_roots"]["first_difference"] != {"2": 4, "3": 2, "5": 1}:
+        raise AssertionError("first n at which the stated zeta coefficient fails")
+    if record["vladimirov_on_ball"] != {
+        "2,4,1": [16, 40, 88, 184],
+        "3,3,1": [27, 99, 315],
+        "3,3,2": [27, 261, 2367],
+        "5,2,1": [25, 145],
+    }:
+        raise AssertionError(f"Vladimirov eigenvalues {record['vladimirov_on_ball']}")
+    if abs(record["lattice_inverse_squares"]["sierpinski_constant"] - 2.584981760) > 1e-8:
+        raise AssertionError("Sierpinski's constant")
     k = record["k_matrix_at_2_and_3"]
     if k != {"det": 128, "two_adic_valuation_of_det": 7, "rank_mod_2": 14, "rank_of_k_plus_1_mod_3": 7}:
         raise AssertionError(f"K {k}")

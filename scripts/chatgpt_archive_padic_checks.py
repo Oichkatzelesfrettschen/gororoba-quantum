@@ -6,11 +6,13 @@ over Z/2^16 they give, the domains of the exponential and logarithm series, real
 facts of Q_p and Z_p, three proposed norms on Cayley-Dickson algebras over Q_p and a fourth doubling formula, the
 identities that a constant factor p^(-nu) leaves in place, finite geometric sums, the Connes distance on a complete
 graph, cuts and covers of an interval of leaves in a binary tree, a carry lemma on bit streams, the solutions of
-x^2 = 1 modulo p^n, and the integer matrix K of scripts/sedenion_norm_defect_checks.py read modulo 2 and 3.
+x^2 = 1 modulo p^n, the Vladimirov operator on Z/p^N with Kozyrev's eigenvalues, a lattice sum against Sierpinski's
+constant, and the integer matrix K of scripts/sedenion_norm_defect_checks.py read modulo 2 and 3.
 
-Arithmetic is exact (int, Fraction, sympy, python-flint); finite_sums alone compares floats with stated three-digit
-values. No value is drawn at random. Every loop is serial: all_checks takes about 1 s on the CI interpreter, most of
-it SymPy simplification, and its largest loops, in connes_distance and dyadic_tree, take about 0.1 s each.
+Arithmetic is exact (int, Fraction, sympy, python-flint); finite_sums and lattice_inverse_squares alone compare floats
+with stated values. No value is drawn at random. Every loop is serial: all_checks takes about 1 s on the CI
+interpreter, most of it SymPy simplification, and its largest loops, in connes_distance and dyadic_tree, take about
+0.1 s each.
 
 Usage:
     "$PYTHON" scripts/chatgpt_archive_padic_checks.py [--out FILE]
@@ -255,6 +257,20 @@ def small_identities() -> dict[str, object]:
     return {"orders_of_2_modulo_p_to_m": periods}
 
 
+Matrix2 = tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction]]
+
+
+def times_2x2(a: Matrix2, b: Matrix2) -> Matrix2:
+    return (
+        (a[0][0] * b[0][0] + a[0][1] * b[1][0], a[0][0] * b[0][1] + a[0][1] * b[1][1]),
+        (a[1][0] * b[0][0] + a[1][1] * b[1][0], a[1][0] * b[0][1] + a[1][1] * b[1][1]),
+    )
+
+
+def scale_2x2(c: Fraction, a: Matrix2) -> Matrix2:
+    return ((c * a[0][0], c * a[0][1]), (c * a[1][0], c * a[1][1]))
+
+
 def constant_rescaling() -> dict[str, object]:
     """What multiplying by the real constant p^(-nu) does: nothing to shape statistics, a rescaling to a flow."""
     sample = [Fraction(k * k % 11) for k in range(1, 12)]
@@ -272,7 +288,11 @@ def constant_rescaling() -> dict[str, object]:
     flow = sp.expand(p ** (-nu) * (-beta * unscaled + gamma * unscaled**2 + delta * unscaled**3))
     stated = -beta * c + gamma * p**nu * c**2 + delta * p ** (2 * nu) * c**3
     require(sp.simplify(sp.powsimp(flow - stated)) == 0, "flow of C_p = p^(-nu) C")
-    require(Fraction(1, 3) != 1, "rho(1) = p^(-nu) differs from 1 at p = 3, nu = 1")
+    quarter_turn = ((Fraction(0), Fraction(-1)), (Fraction(1), Fraction(0)))  # the generator of Z/4 acting on the plane
+    scaled = scale_2x2(Fraction(1, 3), quarter_turn)
+    square = times_2x2(quarter_turn, quarter_turn)
+    require(times_2x2(scaled, scaled) == scale_2x2(Fraction(1, 9), square), "(c T(g))^2 = c^2 T(g^2)")
+    require(times_2x2(scaled, scaled) != scale_2x2(Fraction(1, 3), square), "c T is a representation at c = 1/3")
     return {"squared_skewness": str(base[0]), "kurtosis": str(base[1])}
 
 
@@ -411,16 +431,90 @@ def carry_lemma() -> dict[str, object]:
     }
 
 
-def unit_square_roots() -> dict[str, list[int]]:
+def unit_square_roots() -> dict[str, object]:
     """The number of x modulo p^n with x^2 = 1, against the stated coefficient (p - 1) p^(n - 1) of t^n."""
-    counts = {}
+    counts, stated, first_difference = {}, {}, {}
     for p in (2, 3, 5):
         counts[str(p)] = [sum(1 for x in range(p**n) if (x * x - 1) % p**n == 0) for n in range(1, 5)]
+        stated[str(p)] = [(p - 1) * p ** (n - 1) for n in range(1, 5)]
+        first_difference[str(p)] = next(n for n in range(1, 5) if counts[str(p)][n - 1] != stated[str(p)][n - 1])
     require(counts == {"2": [1, 2, 4, 4], "3": [2, 2, 2, 2], "5": [2, 2, 2, 2]}, f"solutions of x^2 = 1: {counts}")
     require(
-        (5 - 1) * 5**0 != 2 and (3 - 1) * 3**1 != 2, "the stated coefficients differ at p = 5, n = 1 and p = 3, n = 2"
+        first_difference == {"2": 4, "3": 2, "5": 1},
+        f"first n at which the stated coefficient fails: {first_difference}",
     )
-    return counts
+    return {"solutions": counts, "first_difference": first_difference}
+
+
+def vladimirov_on_ball() -> dict[str, list[int]]:
+    """The Vladimirov operator of integer order alpha on functions on Z/p^N, with Kozyrev's eigenvalues.
+
+    (L f)(x) = sum over y != x of p^(k (1 + alpha)) (f(x) - f(y)), k = v_p(x - y), is the integral of
+    (f(x) - f(y)) |x - y|_p^(-(1 + alpha)) over Z_p times p^N, for f constant modulo p^N. W_j holds the f that depend on
+    x modulo p^j and sum to 0 over each class modulo p^(j - 1); it has dimension (p - 1) p^(j - 1), and L acts on it as
+    Lambda_j = p^N p^((j - 1) alpha) + p^(N - 1) (p - 1) (1 + p^alpha + ... + p^((j - 2) alpha)). For x in Z_p the
+    integral over the complement of Z_p adds t f(x), t = (1 - 1/p)/(p^alpha - 1), so with the constant
+    c = (p^alpha - 1)/(1 - p^(-1 - alpha)) of D^alpha the eigenvalue is c (Lambda_j / p^N + t) = p^(alpha j): the
+    eigenvalue p^(alpha (1 - gamma)) of Kozyrev's wavelets (arXiv math-ph/0012019) at scale gamma = 1 - j.
+    """
+    out = {}
+    for p, depth, alpha in ((2, 4, 1), (3, 3, 1), (3, 3, 2), (5, 2, 1)):
+        n = p**depth
+        weight = [0] + [p ** (vp(z, p) * (1 + alpha)) for z in range(1, n)]
+
+        def apply(f: list[int], n: int = n, weight: list[int] = weight) -> list[int]:
+            return [sum(weight[(x - y) % n] * (f[x] - f[y]) for y in range(n)) for x in range(n)]
+
+        require(apply([1] * n) == [0] * n, "L annihilates the constants")
+        point = apply([1] + [0] * (n - 1))
+        require(any(point[1:]), "the indicator of a point is an eigenvector")
+        eigenvalues: list[int] = []
+        total = 1
+        for j in range(1, depth + 1):
+            eigenvalue = n * p ** ((j - 1) * alpha) + p ** (depth - 1) * (p - 1) * sum(
+                p ** (k * alpha) for k in range(j - 1)
+            )
+            basis = []
+            for a, (c, d) in itertools.product(range(p ** (j - 1)), itertools.combinations(range(p), 2)):
+                low, high = a + c * p ** (j - 1), a + d * p ** (j - 1)
+                f = [int(x % p**j == low) - int(x % p**j == high) for x in range(n)]
+                require(apply(f) == [eigenvalue * v for v in f], f"L f = Lambda_{j} f at {(p, depth, alpha, a, c, d)}")
+                if eigenvalues:
+                    require(
+                        apply(f) != [eigenvalues[0] * v for v in f],
+                        f"a level {j} function has the eigenvalue of level 1",
+                    )
+                if c == 0:
+                    basis.append(f)
+            dimension = int(fmpz_mat(basis).rank())
+            require(dimension == (p - 1) * p ** (j - 1), f"dim W_{j} = {dimension}")
+            constant = Fraction(p**alpha - 1) / (1 - Fraction(1, p ** (1 + alpha)))
+            tail = Fraction(p - 1, p) / (p**alpha - 1)
+            require(constant * (Fraction(eigenvalue, n) + tail) == p ** (alpha * j), f"Kozyrev eigenvalue at level {j}")
+            eigenvalues.append(eigenvalue)
+            total += dimension
+        require(total == n, f"the level spaces and the constants span {total} of {n} dimensions")
+        out[f"{p},{depth},{alpha}"] = eigenvalues
+    require(out["3,3,1"] == [27, 99, 315], f"eigenvalues at p = 3, N = 3, alpha = 1: {out['3,3,1']}")
+    return out
+
+
+def lattice_inverse_squares() -> dict[str, float]:
+    """The sum of |n|^(-2) over 0 < |n| <= R in Z^2 is 2 pi log R + K + o(1), K Sierpinski's constant 2.58498...
+
+    K = pi (2 gamma + 4 log Gamma(3/4) - log pi). The archive reports the difference near 2.58 and an extrapolated
+    2.59295; the first agrees with K to two decimals and the second misses it by 0.008.
+    """
+    constant = math.pi * (2 * float(sp.EulerGamma) + 4 * math.lgamma(0.75) - math.log(math.pi))
+    radius = 200
+    quadrant = math.fsum(
+        1 / (a * a + b * b) for a in range(1, radius + 1) for b in range(radius + 1) if a * a + b * b <= radius * radius
+    )
+    difference = 4 * quadrant - 2 * math.pi * math.log(radius)
+    require(abs(constant - 2.5849817596) < 1e-9, f"Sierpinski's constant {constant}")
+    require(abs(difference - constant) < 2e-3, f"lattice sum minus 2 pi log R at R = {radius}: {difference}")
+    require(abs(2.58 - constant) < 5e-3 < 7e-3 < abs(2.59295 - constant), "the two reported values against K")
+    return {"sierpinski_constant": round(constant, 9), "difference_at_radius_200": round(difference, 5)}
 
 
 def k_matrix_at_2_and_3() -> dict[str, int]:
@@ -459,6 +553,8 @@ def all_checks() -> dict[str, object]:
         "dyadic_tree": dyadic_tree(),
         "carry_lemma": carry_lemma(),
         "unit_square_roots": unit_square_roots(),
+        "vladimirov_on_ball": vladimirov_on_ball(),
+        "lattice_inverse_squares": lattice_inverse_squares(),
         "k_matrix_at_2_and_3": k_matrix_at_2_and_3(),
     }
 

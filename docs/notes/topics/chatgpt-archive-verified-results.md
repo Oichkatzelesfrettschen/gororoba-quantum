@@ -428,8 +428,8 @@ Unsupported (no derivation, no held source, no checkable content):
 A p-adic term beside the word "adic" stands in 5,116 distinct paragraphs of 197 conversations, 60 of them outside the ranking above;
 the first screen decided 12 p-adic candidates. A second screen by Claude Haiku read 5,091 paragraphs and short code blocks of 191
 conversations in 14 slices and returned 237 distinct candidates, 75 of them ranked checkable and consequential. Each has a verdict in
-a table kept beside the export: 38 hold, 24 restate a standard or published fact, 23 hold in part, 53 fail, 78 are unsupported,
-10 are undecided and 11 state a definition or convention and no claim. Of the 75, 19 hold, 11 hold in part and 39 fail. The
+a table kept beside the export: 39 hold, 24 restate a standard or published fact, 28 hold in part, 53 fail, 80 are unsupported,
+1 is undecided and 12 state a definition or convention and no claim. Of the 75, 20 hold, 11 hold in part and 39 fail. The
 exact checks are the functions of `scripts/chatgpt_archive_padic_checks.py` named in parentheses. A published fact below was read
 from the abstract in its arXiv or OpenAlex record; the papers themselves were not opened.
 
@@ -458,6 +458,14 @@ Survives:
   |1000|_5 = 1/125; 4 + phi^3 = 2 + sqrt 5 for phi = (sqrt 5 - 1)/2; the low m base-p digits of 2^k repeat in k with the period of 2
   modulo p^m, which is 2 * 3^(m-1), 4 * 5^(m-1) and 3 * 7^(m-1) for p = 3, 5, 7; four stated sums of p^(-k(1 - alpha)) agree to
   three digits. [E]
+- The Vladimirov operator on a ball (`vladimirov_on_ball`): on functions on Z/p^N the integer operator
+  (L f)(x) = sum over y != x of p^(k (1 + alpha)) (f(x) - f(y)), k = v_p(x - y), acts on the functions of level j, which depend on
+  x modulo p^j and sum to 0 over each class modulo p^(j-1), as the number
+  Lambda_j = p^N p^((j-1) alpha) + p^(N-1) (p - 1) (1 + p^alpha + ... + p^((j-2) alpha)); these spaces have dimension (p - 1) p^(j-1)
+  and span everything beside the constants. At p = 3, N = 3, alpha = 1 the values are 27, 99, 315. With the part
+  t = (1 - 1/p)/(p^alpha - 1) of the integral outside Z_p and the constant c = (p^alpha - 1)/(1 - p^(-1-alpha)) of the operator,
+  c (Lambda_j / p^N + t) = p^(alpha j), the eigenvalue of Kozyrev's wavelets at scale 1 - j. The spectrum on a ball is discrete,
+  and it is a geometric progression in p^alpha after the shift t, not before it. [E]
 - Published: Kozyrev's wavelets are an orthonormal eigenbasis of the Vladimirov operator (arXiv math-ph/0012019); a p-adic AdS/CFT
   with the Tate curve as bulk is the subject of JHEP 03 (2025) 097; arXiv hep-th/9506097 carries the title a conversation gives it,
   and quant-ph/9506097, cited beside it, returns no arXiv record. [P]
@@ -475,6 +483,9 @@ Holds in part:
 - "An interval of L aligned leaves takes digit-sum-of-L cuts" holds for covering blocks and fails for tree edges: at depth 3 the
   interval [0, 7) is cut off by one edge, and 2, 6, 13 and 31 lengths at depths 3 to 6 need fewer edges than their digit sum
   (`dyadic_tree`). [E]
+- The sum of |n|^(-2) over the points 0 < |n| <= R of Z^2, less 2 pi log R, tends to Sierpinski's constant
+  pi (2 gamma + 4 log Gamma(3/4) - log pi) = 2.58498 (`lattice_inverse_squares`: 2.58411 at R = 200). A reported 2.58 agrees
+  with it, and the value 2.59295 reported after an extrapolation misses it by 0.008. [E]
 
 Fails:
 
@@ -490,8 +501,8 @@ Fails:
   the first 1,000 terms |n|_3^beta equal 1, so neither series converges; the product of p^(-n) over n is 0, with partial product
   p^(-55) at n = 10. [E]
 - Basic facts (`qp_basic_facts`): the inverse limit of Z/p^n is Z_p and not Q_p, since p has no inverse modulo p^n; a p-adic
-  expansion holds finitely many negative powers, as |p^(-k)|_p = p^k grows, so "negative p-adics" of infinitely many are real
-  numbers in base p; Q_p is locally compact and not compact; |1/3|_3 = 3; the valuation takes the largest power of p dividing x. [T][E]
+  expansion holds finitely many negative powers, as |p^(-k)|_p = p^k grows, so a series of infinitely many negative powers is a real
+  number in base p and no p-adic one; Q_p is locally compact and not compact; |1/3|_3 = 3; the valuation takes the largest power of p dividing x. [T][E]
 - Norms on Cayley-Dickson algebras over Q_p (`algebra_norms`): the sum of squared coordinate norms gives 2, 2 and 1 on (1, 1),
   (1, -1) and their product (2, 0) at p = 3; the minimum of the coordinate norms vanishes at 1; the maximum gives 1, 1 and 1/p on
   1 + i, 1 - i and their product at p = 2, and on 1 + 2i, 1 - 2i at p = 5. None is multiplicative. [E]
@@ -504,14 +515,15 @@ Fails:
   theta = 0 or v_2(theta) >= v_2(f) - 1. The archived Coq proof ends in Admitted, and Rocq 9.3.1 rejects its valuation, a Fixpoint
   that recurses on i + 1, with "Cannot guess decreasing argument of fix" (measured on the build host). [E]
 - "The zeta series of x^2 = 1 over Q_p has coefficients (p - 1) p^(n - 1)" (`unit_square_roots`): x^2 = 1 has 2 solutions modulo
-  p^n for odd p and 1, 2, 4, 4 for p = 2. [E]
+  p^n for odd p and 1, 2, 4, 4 for p = 2; the stated coefficient first differs from the count at n = 1, 2 and 4 for p = 5, 3
+  and 2. [E]
 - Smaller items: the positive root of x^2 - x - p satisfies x = 1 + p/x and not 1 + 1/(x + p) (2 against 5/4 at p = 2); pi has
   no 5-adic expansion and the series of log 2 at x = 1 has unit terms 7-adically; Cl_(n+1) is Cl_n + Cl_n as a vector space and not
   as an algebra (Cl_(0,2) is the quaternions); the rationals are an ordered field with the 3-adic absolute value, against "an
   ordered field carries no non-Archimedean absolute value"; a sequence of linear complexity 32 excludes P/Q with
   max(deg P + 1, deg Q) <= 31 and not with max(deg P, deg Q) <= 31, since x^31 has linear complexity 32. [T][E]
 
-Unsupported, 78 candidates: measured figures with no retained run or data (silicon area, energy, hit rates, Wasserstein distances,
+Unsupported, 80 candidates: measured figures with no retained run or data (silicon area, energy, hit rates, Wasserstein distances,
 kurtosis values, error bounds of an embedding into E8); functors and dimension tables with no defining map (a "dimension 1/4" of
 Q_p, an inverse Cayley-Dickson process below dimension 1); and physical attributions with no derivation.
 
