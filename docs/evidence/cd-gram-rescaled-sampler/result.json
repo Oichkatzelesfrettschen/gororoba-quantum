@@ -1,0 +1,1349 @@
+{
+ "rows": [
+  {
+   "cells": {
+    "112": {
+     "L": 20,
+     "log2_samples_micro": 120916726,
+     "log_norm_micro": 40420535,
+     "moment_bracket_nano": [
+      1953129,
+      1953130
+     ],
+     "monomial_log2_samples_micro": 217837567,
+     "monomial_rate_micro": 2655533,
+     "rate_micro": 1450304,
+     "truncation_within_tolerance": true,
+     "x_micro": 27870391
+    },
+    "16": {
+     "L": 5,
+     "log2_samples_micro": 25589750,
+     "log_norm_micro": 7030326,
+     "moment_bracket_nano": [
+      3952011,
+      3952012
+     ],
+     "monomial_log2_samples_micro": 33230939,
+     "monomial_rate_micro": 2496849,
+     "rate_micro": 1765755,
+     "truncation_within_tolerance": true,
+     "x_micro": 3981484
+    },
+    "224": {
+     "L": 34,
+     "log2_samples_micro": 220262544,
+     "log_norm_micro": 74851173,
+     "moment_bracket_nano": [
+      1953125,
+      1953126
+     ],
+     "monomial_log2_samples_micro": 434236379,
+     "monomial_rate_micro": 2673247,
+     "rate_micro": 1342844,
+     "truncation_within_tolerance": true,
+     "x_micro": 55740781
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 18091696,
+     "log_norm_micro": 3386744,
+     "moment_bracket_nano": [
+      31948806,
+      31948807
+     ],
+     "monomial_log2_samples_micro": 20806857,
+     "monomial_rate_micro": 2294101,
+     "rate_micro": 1701247,
+     "truncation_within_tolerance": true,
+     "x_micro": 1990742
+    }
+   },
+   "exact_floor": 25481,
+   "h_over_m": "25481/20480",
+   "m": 10,
+   "n": 5,
+   "support": [
+    4,
+    27,
+    25,
+    14,
+    28,
+    8,
+    9,
+    10,
+    29,
+    22
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 19,
+     "log2_samples_micro": 111162936,
+     "log_norm_micro": 37040105,
+     "moment_bracket_nano": [
+      1953222,
+      1953223
+     ],
+     "monomial_log2_samples_micro": 196813769,
+     "monomial_rate_micro": 2514797,
+     "rate_micro": 1396015,
+     "truncation_within_tolerance": true,
+     "x_micro": 26532734
+    },
+    "16": {
+     "L": 5,
+     "log2_samples_micro": 23929848,
+     "log_norm_micro": 6394256,
+     "moment_bracket_nano": [
+      4462947,
+      4462948
+     ],
+     "monomial_log2_samples_micro": 30178066,
+     "monomial_rate_micro": 2313734,
+     "rate_micro": 1686965,
+     "truncation_within_tolerance": true,
+     "x_micro": 3790391
+    },
+    "224": {
+     "L": 33,
+     "log2_samples_micro": 203948709,
+     "log_norm_micro": 69197228,
+     "moment_bracket_nano": [
+      1953125,
+      1953126
+     ],
+     "monomial_log2_samples_micro": 391790474,
+     "monomial_rate_micro": 2530803,
+     "rate_micro": 1303997,
+     "truncation_within_tolerance": true,
+     "x_micro": 53065469
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 17504283,
+     "log_norm_micro": 3045483,
+     "moment_bracket_nano": [
+      42076639,
+      42076640
+     ],
+     "monomial_log2_samples_micro": 19962603,
+     "monomial_rate_micro": 2147409,
+     "rate_micro": 1606950,
+     "truncation_within_tolerance": true,
+     "x_micro": 1895195
+    }
+   },
+   "exact_floor": 24258,
+   "h_over_m": "12129/10240",
+   "m": 10,
+   "n": 5,
+   "support": [
+    10,
+    16,
+    26,
+    24,
+    4,
+    6,
+    9,
+    19,
+    21,
+    7
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 9,
+     "log2_samples_micro": 72417507,
+     "log_norm_micro": 23609197,
+     "moment_bracket_nano": [
+      1964054,
+      1964055
+     ],
+     "monomial_log2_samples_micro": 163613872,
+     "monomial_rate_micro": 4750156,
+     "rate_micro": 2030984,
+     "truncation_within_tolerance": true,
+     "x_micro": 11624512
+    },
+    "16": {
+     "L": 3,
+     "log2_samples_micro": 20690663,
+     "log_norm_micro": 4933810,
+     "moment_bracket_nano": [
+      8771162,
+      8771163
+     ],
+     "monomial_log2_samples_micro": 26928771,
+     "monomial_rate_micro": 4597173,
+     "rate_micro": 2971021,
+     "truncation_within_tolerance": true,
+     "x_micro": 1660645
+    },
+    "224": {
+     "L": 17,
+     "log2_samples_micro": 141821736,
+     "log_norm_micro": 47665638,
+     "moment_bracket_nano": [
+      1953210,
+      1953211
+     ],
+     "monomial_log2_samples_micro": 328871738,
+     "monomial_rate_micro": 4838580,
+     "rate_micro": 2050221,
+     "truncation_within_tolerance": true,
+     "x_micro": 23249023
+    },
+    "32": {
+     "L": 5,
+     "log2_samples_micro": 33000232,
+     "log_norm_micro": 9922787,
+     "moment_bracket_nano": [
+      2066504,
+      2066505
+     ],
+     "monomial_log2_samples_micro": 48382119,
+     "monomial_rate_micro": 4599923,
+     "rate_micro": 2987631,
+     "truncation_within_tolerance": true,
+     "x_micro": 3321289
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 17038821,
+     "log_norm_micro": 2576578,
+     "moment_bracket_nano": [
+      77841103,
+      77841104
+     ],
+     "monomial_log2_samples_micro": 19020358,
+     "monomial_rate_micro": 4501615,
+     "rate_micro": 3103106,
+     "truncation_within_tolerance": true,
+     "x_micro": 830322
+    }
+   },
+   "exact_floor": 42512,
+   "h_over_m": "2657/2560",
+   "m": 20,
+   "n": 5,
+   "support": [
+    21,
+    18,
+    25,
+    16,
+    17,
+    11,
+    30,
+    2,
+    13,
+    3,
+    14,
+    23,
+    7,
+    19,
+    8,
+    1,
+    28,
+    27,
+    15,
+    31
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 11,
+     "log2_samples_micro": 79073036,
+     "log_norm_micro": 25917487,
+     "moment_bracket_nano": [
+      1957549,
+      1957550
+     ],
+     "monomial_log2_samples_micro": 160314763,
+     "monomial_rate_micro": 3929295,
+     "rate_micro": 1883268,
+     "truncation_within_tolerance": true,
+     "x_micro": 13761973
+    },
+    "16": {
+     "L": 3,
+     "log2_samples_micro": 20092660,
+     "log_norm_micro": 4615183,
+     "moment_bracket_nano": [
+      10959638,
+      10959639
+     ],
+     "monomial_log2_samples_micro": 25134254,
+     "monomial_rate_micro": 3497439,
+     "rate_micro": 2347504,
+     "truncation_within_tolerance": true,
+     "x_micro": 1965996
+    },
+    "224": {
+     "L": 19,
+     "log2_samples_micro": 144708095,
+     "log_norm_micro": 48665986,
+     "moment_bracket_nano": [
+      1953166,
+      1953167
+     ],
+     "monomial_log2_samples_micro": 319111395,
+     "monomial_rate_micro": 3964169,
+     "rate_micro": 1768133,
+     "truncation_within_tolerance": true,
+     "x_micro": 27523945
+    },
+    "32": {
+     "L": 5,
+     "log2_samples_micro": 31164936,
+     "log_norm_micro": 9241396,
+     "moment_bracket_nano": [
+      2262592,
+      2262593
+     ],
+     "monomial_log2_samples_micro": 47296872,
+     "monomial_rate_micro": 3790116,
+     "rate_micro": 2350309,
+     "truncation_within_tolerance": true,
+     "x_micro": 3931992
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 16672248,
+     "log_norm_micro": 2339943,
+     "moment_bracket_nano": [
+      96916569,
+      96916570
+     ],
+     "monomial_log2_samples_micro": 18311034,
+     "monomial_rate_micro": 3344154,
+     "rate_micro": 2380415,
+     "truncation_within_tolerance": true,
+     "x_micro": 982998
+    }
+   },
+   "exact_floor": 50329,
+   "h_over_m": "50329/40960",
+   "m": 20,
+   "n": 5,
+   "support": [
+    20,
+    3,
+    30,
+    14,
+    28,
+    6,
+    12,
+    31,
+    16,
+    27,
+    0,
+    8,
+    1,
+    13,
+    19,
+    26,
+    9,
+    2,
+    25,
+    4
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 18,
+     "log2_samples_micro": 117473171,
+     "log_norm_micro": 39880823,
+     "moment_bracket_nano": [
+      528330,
+      528331
+     ],
+     "monomial_log2_samples_micro": 222849670,
+     "monomial_rate_micro": 2898236,
+     "rate_micro": 1512072,
+     "truncation_within_tolerance": true,
+     "x_micro": 26374946
+    },
+    "16": {
+     "L": 5,
+     "log2_samples_micro": 25931169,
+     "log_norm_micro": 7413273,
+     "moment_bracket_nano": [
+      2327945,
+      2327946
+     ],
+     "monomial_log2_samples_micro": 32240183,
+     "monomial_rate_micro": 2669604,
+     "rate_micro": 1967508,
+     "truncation_within_tolerance": true,
+     "x_micro": 3767849
+    },
+    "224": {
+     "L": 31,
+     "log2_samples_micro": 212892821,
+     "log_norm_micro": 72983733,
+     "moment_bracket_nano": [
+      494606,
+      494607
+     ],
+     "monomial_log2_samples_micro": 446429738,
+     "monomial_rate_micro": 2918070,
+     "rate_micro": 1383581,
+     "truncation_within_tolerance": true,
+     "x_micro": 52749891
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 18515435,
+     "log_norm_micro": 3586800,
+     "moment_bracket_nano": [
+      28724091,
+      28724092
+     ],
+     "monomial_log2_samples_micro": 20827571,
+     "monomial_rate_micro": 2519507,
+     "rate_micro": 1903898,
+     "truncation_within_tolerance": true,
+     "x_micro": 1883925
+    }
+   },
+   "exact_floor": 34724,
+   "h_over_m": "8681/6144",
+   "m": 12,
+   "n": 6,
+   "support": [
+    32,
+    12,
+    62,
+    56,
+    53,
+    35,
+    25,
+    2,
+    6,
+    27,
+    43,
+    38
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 19,
+     "log2_samples_micro": 112831441,
+     "log_norm_micro": 38275506,
+     "moment_bracket_nano": [
+      524766,
+      524767
+     ],
+     "monomial_log2_samples_micro": 194644666,
+     "monomial_rate_micro": 2403439,
+     "rate_micro": 1379915,
+     "truncation_within_tolerance": true,
+     "x_micro": 27737576
+    },
+    "16": {
+     "L": 5,
+     "log2_samples_micro": 24683872,
+     "log_norm_micro": 6683854,
+     "moment_bracket_nano": [
+      4217584,
+      4217585
+     ],
+     "monomial_log2_samples_micro": 29238345,
+     "monomial_rate_micro": 2209788,
+     "rate_micro": 1686773,
+     "truncation_within_tolerance": true,
+     "x_micro": 3962511
+    },
+    "224": {
+     "L": 35,
+     "log2_samples_micro": 214605105,
+     "log_norm_micro": 73579563,
+     "moment_bracket_nano": [
+      492240,
+      492241
+     ],
+     "monomial_log2_samples_micro": 389262055,
+     "monomial_rate_micro": 2417570,
+     "rate_micro": 1326352,
+     "truncation_within_tolerance": true,
+     "x_micro": 55475152
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 17940735,
+     "log_norm_micro": 3199856,
+     "moment_bracket_nano": [
+      41815756,
+      41815757
+     ],
+     "monomial_log2_samples_micro": 19777817,
+     "monomial_rate_micro": 2050551,
+     "rate_micro": 1615065,
+     "truncation_within_tolerance": true,
+     "x_micro": 1981255
+    }
+   },
+   "exact_floor": 36518,
+   "h_over_m": "18259/12288",
+   "m": 12,
+   "n": 6,
+   "support": [
+    35,
+    38,
+    36,
+    45,
+    20,
+    34,
+    40,
+    8,
+    23,
+    53,
+    22,
+    0
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 8,
+     "log2_samples_micro": 66646053,
+     "log_norm_micro": 22170051,
+     "moment_bracket_nano": [
+      639439,
+      639440
+     ],
+     "monomial_log2_samples_micro": 155353052,
+     "monomial_rate_micro": 5109909,
+     "rate_micro": 2135591,
+     "truncation_within_tolerance": true,
+     "x_micro": 10381226
+    },
+    "16": {
+     "L": 3,
+     "log2_samples_micro": 20956717,
+     "log_norm_micro": 5064640,
+     "moment_bracket_nano": [
+      8119136,
+      8119137
+     ],
+     "monomial_log2_samples_micro": 26686907,
+     "monomial_rate_micro": 5307706,
+     "rate_micro": 3415057,
+     "truncation_within_tolerance": true,
+     "x_micro": 1483032
+    },
+    "224": {
+     "L": 15,
+     "log2_samples_micro": 131078042,
+     "log_norm_micro": 44615143,
+     "moment_bracket_nano": [
+      508395,
+      508396
+     ],
+     "monomial_log2_samples_micro": 314382857,
+     "monomial_rate_micro": 5209594,
+     "rate_micro": 2148838,
+     "truncation_within_tolerance": true,
+     "x_micro": 20762451
+    },
+    "32": {
+     "L": 3,
+     "log2_samples_micro": 25072063,
+     "log_norm_micro": 7138652,
+     "moment_bracket_nano": [
+      2222738,
+      2222739
+     ],
+     "monomial_log2_samples_micro": 43255919,
+     "monomial_rate_micro": 4730230,
+     "rate_micro": 2406776,
+     "truncation_within_tolerance": true,
+     "x_micro": 2966064
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 17218960,
+     "log_norm_micro": 2691858,
+     "moment_bracket_nano": [
+      70033450,
+      70033451
+     ],
+     "monomial_log2_samples_micro": 19150151,
+     "monomial_rate_micro": 5233591,
+     "rate_micro": 3630208,
+     "truncation_within_tolerance": true,
+     "x_micro": 741516
+    }
+   },
+   "exact_floor": 54670,
+   "h_over_m": "27335/24576",
+   "m": 24,
+   "n": 6,
+   "support": [
+    16,
+    36,
+    23,
+    18,
+    1,
+    49,
+    55,
+    7,
+    47,
+    15,
+    9,
+    32,
+    2,
+    28,
+    5,
+    0,
+    29,
+    53,
+    63,
+    61,
+    22,
+    20,
+    31,
+    34
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 11,
+     "log2_samples_micro": 89374575,
+     "log_norm_micro": 30173983,
+     "moment_bracket_nano": [
+      496179,
+      496180
+     ],
+     "monomial_log2_samples_micro": 194590100,
+     "monomial_rate_micro": 4692866,
+     "rate_micro": 2124666,
+     "truncation_within_tolerance": true,
+     "x_micro": 14201755
+    },
+    "16": {
+     "L": 2,
+     "log2_samples_micro": 18771574,
+     "log_norm_micro": 3832825,
+     "moment_bracket_nano": [
+      20972831,
+      20972832
+     ],
+     "monomial_log2_samples_micro": 28250713,
+     "monomial_rate_micro": 4297755,
+     "rate_micro": 1889187,
+     "truncation_within_tolerance": true,
+     "x_micro": 2028822
+    },
+    "224": {
+     "L": 19,
+     "log2_samples_micro": 163154112,
+     "log_norm_micro": 55751709,
+     "moment_bracket_nano": [
+      488610,
+      488611
+     ],
+     "monomial_log2_samples_micro": 393018579,
+     "monomial_rate_micro": 4767615,
+     "rate_micro": 1962846,
+     "truncation_within_tolerance": true,
+     "x_micro": 28403510
+    },
+    "32": {
+     "L": 4,
+     "log2_samples_micro": 29064170,
+     "log_norm_micro": 8876654,
+     "moment_bracket_nano": [
+      1094016,
+      1094017
+     ],
+     "monomial_log2_samples_micro": 56294233,
+     "monomial_rate_micro": 4610888,
+     "rate_micro": 2187637,
+     "truncation_within_tolerance": true,
+     "x_micro": 4057644
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 17656850,
+     "log_norm_micro": 2991796,
+     "moment_bracket_nano": [
+      52071542,
+      52071543
+     ],
+     "monomial_log2_samples_micro": 19878987,
+     "monomial_rate_micro": 4336593,
+     "rate_micro": 2949294,
+     "truncation_within_tolerance": true,
+     "x_micro": 1014411
+    }
+   },
+   "exact_floor": 74790,
+   "h_over_m": "12465/8192",
+   "m": 24,
+   "n": 6,
+   "support": [
+    56,
+    37,
+    10,
+    52,
+    58,
+    12,
+    46,
+    19,
+    7,
+    48,
+    16,
+    61,
+    27,
+    53,
+    50,
+    63,
+    8,
+    34,
+    25,
+    36,
+    17,
+    42,
+    15,
+    23
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 19,
+     "log2_samples_micro": 127635997,
+     "log_norm_micro": 44085215,
+     "moment_bracket_nano": [
+      134999,
+      135000
+     ],
+     "monomial_log2_samples_micro": 245546301,
+     "monomial_rate_micro": 2866580,
+     "rate_micro": 1486750,
+     "truncation_within_tolerance": true,
+     "x_micro": 29652065
+    },
+    "16": {
+     "L": 4,
+     "log2_samples_micro": 24816549,
+     "log_norm_micro": 6761998,
+     "moment_bracket_nano": [
+      3954837,
+      3954838
+     ],
+     "monomial_log2_samples_micro": 33432383,
+     "monomial_rate_micro": 2619785,
+     "rate_micro": 1596313,
+     "truncation_within_tolerance": true,
+     "x_micro": 4236009
+    },
+    "224": {
+     "L": 35,
+     "log2_samples_micro": 244583097,
+     "log_norm_micro": 84658976,
+     "moment_bracket_nano": [
+      123878,
+      123879
+     ],
+     "monomial_log2_samples_micro": 494121989,
+     "monomial_rate_micro": 2885970,
+     "rate_micro": 1427539,
+     "truncation_within_tolerance": true,
+     "x_micro": 59304129
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 19365519,
+     "log_norm_micro": 4044866,
+     "moment_bracket_nano": [
+      20714588,
+      20714589
+     ],
+     "monomial_log2_samples_micro": 21504398,
+     "monomial_rate_micro": 2503353,
+     "rate_micro": 1909753,
+     "truncation_within_tolerance": true,
+     "x_micro": 2118005
+    }
+   },
+   "exact_floor": 53136,
+   "h_over_m": "3321/1792",
+   "m": 14,
+   "n": 7,
+   "support": [
+    111,
+    115,
+    94,
+    63,
+    98,
+    88,
+    10,
+    95,
+    87,
+    91,
+    101,
+    79,
+    84,
+    32
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 17,
+     "log2_samples_micro": 121216614,
+     "log_norm_micro": 41747350,
+     "moment_bracket_nano": [
+      169257,
+      169258
+     ],
+     "monomial_log2_samples_micro": 239439338,
+     "monomial_rate_micro": 3705551,
+     "rate_micro": 1866944,
+     "truncation_within_tolerance": true,
+     "x_micro": 22361328
+    },
+    "16": {
+     "L": 3,
+     "log2_samples_micro": 22242680,
+     "log_norm_micro": 5843914,
+     "moment_bracket_nano": [
+      4166340,
+      4166341
+     ],
+     "monomial_log2_samples_micro": 34282814,
+     "monomial_rate_micro": 3539039,
+     "rate_micro": 1829381,
+     "truncation_within_tolerance": true,
+     "x_micro": 3194475
+    },
+    "224": {
+     "L": 26,
+     "log2_samples_micro": 200927387,
+     "log_norm_micro": 69433490,
+     "moment_bracket_nano": [
+      149971,
+      149972
+     ],
+     "monomial_log2_samples_micro": 481741991,
+     "monomial_rate_micro": 3730955,
+     "rate_micro": 1552535,
+     "truncation_within_tolerance": true,
+     "x_micro": 44722656
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 19146304,
+     "log_norm_micro": 3952953,
+     "moment_bracket_nano": [
+      21385569,
+      21385570
+     ],
+     "monomial_log2_samples_micro": 21756657,
+     "monomial_rate_micro": 3389849,
+     "rate_micro": 2474868,
+     "truncation_within_tolerance": true,
+     "x_micro": 1597238
+    }
+   },
+   "exact_floor": 40071,
+   "h_over_m": "40071/28672",
+   "m": 14,
+   "n": 7,
+   "support": [
+    40,
+    105,
+    112,
+    73,
+    79,
+    123,
+    119,
+    47,
+    82,
+    78,
+    4,
+    10,
+    108,
+    106
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 9,
+     "log2_samples_micro": 78068298,
+     "log_norm_micro": 26739354,
+     "moment_bracket_nano": [
+      188535,
+      188536
+     ],
+     "monomial_log2_samples_micro": 207351335,
+     "monomial_rate_micro": 4794462,
+     "rate_micro": 1786537,
+     "truncation_within_tolerance": true,
+     "x_micro": 14967146
+    },
+    "16": {
+     "L": 3,
+     "log2_samples_micro": 22444113,
+     "log_norm_micro": 5995811,
+     "moment_bracket_nano": [
+      3535543,
+      3535544
+     ],
+     "monomial_log2_samples_micro": 28730577,
+     "monomial_rate_micro": 4318919,
+     "rate_micro": 2804187,
+     "truncation_within_tolerance": true,
+     "x_micro": 2138164
+    },
+    "224": {
+     "L": 19,
+     "log2_samples_micro": 165584874,
+     "log_norm_micro": 57237653,
+     "moment_bracket_nano": [
+      134902,
+      134903
+     ],
+     "monomial_log2_samples_micro": 415844594,
+     "monomial_rate_micro": 4811238,
+     "rate_micro": 1912110,
+     "truncation_within_tolerance": true,
+     "x_micro": 29934291
+    },
+    "32": {
+     "L": 5,
+     "log2_samples_micro": 35170161,
+     "log_norm_micro": 11543755,
+     "moment_bracket_nano": [
+      363492,
+      363493
+     ],
+     "monomial_log2_samples_micro": 57735981,
+     "monomial_rate_micro": 4621578,
+     "rate_micro": 2699456,
+     "truncation_within_tolerance": true,
+     "x_micro": 4276327
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 17972789,
+     "log_norm_micro": 3181949,
+     "moment_bracket_nano": [
+      44314180,
+      44314181
+     ],
+     "monomial_log2_samples_micro": 20297331,
+     "monomial_rate_micro": 4413993,
+     "rate_micro": 2976338,
+     "truncation_within_tolerance": true,
+     "x_micro": 1069082
+    }
+   },
+   "exact_floor": 107284,
+   "h_over_m": "26821/14336",
+   "m": 28,
+   "n": 7,
+   "support": [
+    77,
+    62,
+    32,
+    108,
+    89,
+    86,
+    17,
+    68,
+    75,
+    96,
+    83,
+    30,
+    43,
+    7,
+    116,
+    15,
+    39,
+    93,
+    60,
+    66,
+    61,
+    45,
+    92,
+    46,
+    100,
+    124,
+    104,
+    33
+   ]
+  },
+  {
+   "cells": {
+    "112": {
+     "L": 11,
+     "log2_samples_micro": 90758632,
+     "log_norm_micro": 31130257,
+     "moment_bracket_nano": [
+      191281,
+      191282
+     ],
+     "monomial_log2_samples_micro": 209455326,
+     "monomial_rate_micro": 4499548,
+     "rate_micro": 1933025,
+     "truncation_within_tolerance": true,
+     "x_micro": 16104422
+    },
+    "16": {
+     "L": 3,
+     "log2_samples_micro": 22419496,
+     "log_norm_micro": 5964474,
+     "moment_bracket_nano": [
+      3700536,
+      3700537
+     ],
+     "monomial_log2_samples_micro": 28455188,
+     "monomial_rate_micro": 3962197,
+     "rate_micro": 2592537,
+     "truncation_within_tolerance": true,
+     "x_micro": 2300632
+    },
+    "224": {
+     "L": 18,
+     "log2_samples_micro": 156889968,
+     "log_norm_micro": 54139249,
+     "moment_bracket_nano": [
+      159893,
+      159894
+     ],
+     "monomial_log2_samples_micro": 424622992,
+     "monomial_rate_micro": 4565878,
+     "rate_micro": 1680881,
+     "truncation_within_tolerance": true,
+     "x_micro": 32208845
+    },
+    "32": {
+     "L": 5,
+     "log2_samples_micro": 34713506,
+     "log_norm_micro": 11361334,
+     "moment_bracket_nano": [
+      381484,
+      381485
+     ],
+     "monomial_log2_samples_micro": 57229427,
+     "monomial_rate_micro": 4242363,
+     "rate_micro": 2469177,
+     "truncation_within_tolerance": true,
+     "x_micro": 4601264
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 17928927,
+     "log_norm_micro": 3140617,
+     "moment_bracket_nano": [
+      46691718,
+      46691719
+     ],
+     "monomial_log2_samples_micro": 20181838,
+     "monomial_rate_micro": 4037797,
+     "rate_micro": 2730221,
+     "truncation_within_tolerance": true,
+     "x_micro": 1150316
+    }
+   },
+   "exact_floor": 115436,
+   "h_over_m": "28859/14336",
+   "m": 28,
+   "n": 7,
+   "support": [
+    19,
+    119,
+    51,
+    15,
+    0,
+    53,
+    48,
+    66,
+    118,
+    88,
+    10,
+    114,
+    12,
+    116,
+    126,
+    90,
+    95,
+    27,
+    24,
+    107,
+    40,
+    78,
+    5,
+    72,
+    122,
+    29,
+    35,
+    73
+   ]
+  },
+  {
+   "cells": {
+    "16": {
+     "L": 4,
+     "log2_samples_micro": 25540494,
+     "log_norm_micro": 7119495,
+     "moment_bracket_nano": [
+      3195510,
+      3195511
+     ],
+     "monomial_log2_samples_micro": 36265293,
+     "monomial_rate_micro": 2921433,
+     "rate_micro": 1718581,
+     "truncation_within_tolerance": true,
+     "x_micro": 4142658
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 19846099,
+     "log_norm_micro": 4334888,
+     "moment_bracket_nano": [
+      16182101,
+      16182102
+     ],
+     "monomial_log2_samples_micro": 22417522,
+     "monomial_rate_micro": 2823327,
+     "rate_micro": 2092805,
+     "truncation_within_tolerance": true,
+     "x_micro": 2071329
+    }
+   },
+   "exact_floor": 51965,
+   "h_over_m": "51965/28672",
+   "m": 14,
+   "n": 8,
+   "support": [
+    132,
+    143,
+    81,
+    208,
+    252,
+    174,
+    41,
+    111,
+    250,
+    180,
+    23,
+    138,
+    173,
+    87
+   ]
+  },
+  {
+   "cells": {
+    "16": {
+     "L": 4,
+     "log2_samples_micro": 25666486,
+     "log_norm_micro": 7163961,
+     "moment_bracket_nano": [
+      3190394,
+      3190395
+     ],
+     "monomial_log2_samples_micro": 35028637,
+     "monomial_rate_micro": 2724043,
+     "rate_micro": 1638776,
+     "truncation_within_tolerance": true,
+     "x_micro": 4371532
+    },
+    "8": {
+     "L": 3,
+     "log2_samples_micro": 19804694,
+     "log_norm_micro": 4303077,
+     "moment_bracket_nano": [
+      16757204,
+      16757205
+     ],
+     "monomial_log2_samples_micro": 22198284,
+     "monomial_rate_micro": 2626950,
+     "rate_micro": 1968681,
+     "truncation_within_tolerance": true,
+     "x_micro": 2185766
+    }
+   },
+   "exact_floor": 54836,
+   "h_over_m": "13709/7168",
+   "m": 14,
+   "n": 8,
+   "support": [
+    143,
+    243,
+    82,
+    59,
+    175,
+    112,
+    129,
+    61,
+    157,
+    37,
+    242,
+    43,
+    156,
+    244
+   ]
+  },
+  {
+   "cells": {
+    "16": {
+     "L": 3,
+     "log2_samples_micro": 22533522,
+     "log_norm_micro": 6150774,
+     "moment_bracket_nano": [
+      2759126,
+      2759127
+     ],
+     "monomial_log2_samples_micro": 29251104,
+     "monomial_rate_micro": 5352454,
+     "rate_micro": 3392206,
+     "truncation_within_tolerance": true,
+     "x_micro": 1813208
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 18158639,
+     "log_norm_micro": 3335763,
+     "moment_bracket_nano": [
+      37058507,
+      37058508
+     ],
+     "monomial_log2_samples_micro": 20710138,
+     "monomial_rate_micro": 5530391,
+     "rate_micro": 3679406,
+     "truncation_within_tolerance": true,
+     "x_micro": 906604
+    }
+   },
+   "exact_floor": 90979,
+   "h_over_m": "12997/8192",
+   "m": 28,
+   "n": 8,
+   "support": [
+    211,
+    100,
+    104,
+    159,
+    250,
+    138,
+    56,
+    162,
+    96,
+    81,
+    17,
+    27,
+    239,
+    183,
+    152,
+    61,
+    134,
+    147,
+    46,
+    249,
+    71,
+    118,
+    28,
+    19,
+    68,
+    151,
+    196,
+    79
+   ]
+  },
+  {
+   "cells": {
+    "16": {
+     "L": 2,
+     "log2_samples_micro": 19272846,
+     "log_norm_micro": 4134027,
+     "moment_bracket_nano": [
+      16253026,
+      16253027
+     ],
+     "monomial_log2_samples_micro": 27700015,
+     "monomial_rate_micro": 5313507,
+     "rate_micro": 2428129,
+     "truncation_within_tolerance": true,
+     "x_micro": 1702557
+    },
+    "8": {
+     "L": 2,
+     "log2_samples_micro": 17828324,
+     "log_norm_micro": 3120673,
+     "moment_bracket_nano": [
+      45318757,
+      45318758
+     ],
+     "monomial_log2_samples_micro": 20087997,
+     "monomial_rate_micro": 5405759,
+     "rate_micro": 3665866,
+     "truncation_within_tolerance": true,
+     "x_micro": 851278
+    }
+   },
+   "exact_floor": 85427,
+   "h_over_m": "85427/57344",
+   "m": 28,
+   "n": 8,
+   "support": [
+    226,
+    61,
+    242,
+    192,
+    197,
+    161,
+    12,
+    141,
+    205,
+    84,
+    120,
+    126,
+    128,
+    114,
+    233,
+    37,
+    235,
+    224,
+    252,
+    8,
+    216,
+    40,
+    217,
+    245,
+    111,
+    125,
+    75,
+    63
+   ]
+  }
+ ],
+ "schema": "cd-gram-rescaled-sampler-v1",
+ "sources": {
+  "docs/evidence/cd-gram-moment-scaling/result.json": "c7013417c11990cd18afc3950c5b746585bc3e5bed651ae9deeb067989564352",
+  "docs/evidence/cd-gram-sampler-frontier/result.json": "f0e5e62b238f41717c093ff2c1f696cd77898dee2d4c58b8fcebaa21d09d0adf",
+  "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
+  "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
+  "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
+  "scripts/cd_gram_moment_levels.py": "b3dc75732da7da8ac69ed17ea476f364e801fe7f942062f8a4346195de073877",
+  "scripts/cd_gram_rescaled_sampler.py": "c4eefd7bed61132c999db5793e19bac2207ef76e5de43c3ab36f8f9f15dabfb7",
+  "scripts/cd_gram_sampler_frontier.py": "73d86d9f0b33b8bbdd2fc077eea21b47a9aea7c8e36696352280dc2e6a840102"
+ },
+ "verdicts": {
+  "R1": true,
+  "R2": true,
+  "R3": true,
+  "R4": true
+ }
+}

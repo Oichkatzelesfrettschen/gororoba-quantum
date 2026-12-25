@@ -71,7 +71,8 @@ moment-scaling record measured 2.40 to 5.28.
 
 ## What the record does not decide
 
-- Estimators other than the monomial sampler; the Chebyshev-rescaled estimator stays outside this record.
+- Estimators other than the monomial sampler; [the rescaling record](../cd-gram-rescaled-sampler/README.md) retains the
+  Chebyshev-rescaled one.
 - Levels above 8, and any lower bound on a classical algorithm.
 
 ## Reproduce
