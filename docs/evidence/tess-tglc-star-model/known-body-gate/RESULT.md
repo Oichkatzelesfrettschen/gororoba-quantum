@@ -152,6 +152,29 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   that the runs cover other controls and exits 1 (record K11). This shows the loss of every scored body; no smaller
   loss has been shown on real data.
 
+## Second verdict from the asteroid set
+
+`judge-set` compares two score tables of the asteroid set, or two columns of one, by the mean log ratio of the z of
+each body, with the bodies of one 256-pixel core left out together in the jackknife
+([known_body_gate.py](../../../../gororoba_quantum/tess/known_body_gate.py), `judge_set`). Better or worse needs a mean
+further from zero than 1.645 standard errors.
+
+    "$PYTHON" known_body_scores.py judge-set asteroid-calibration/asteroid-scores.tsv --columns raw_z,star_z
+
+Measured on [asteroid-scores.tsv](../asteroid-calibration/asteroid-scores.tsv), star-subtracted over raw scores: better,
+exit 0.
+
+| Bodies kept | Score not positive in both | Capped in either | Cores | Mean ln ratio | Standard error | Smallest visible change |
+|---|---|---|---|---|---|---|
+| 3235 | 68 | 854 | 64 | +0.3256 | 0.0084 | ratio 1.0139 |
+
+The exchanged columns read worse with mean -0.3256. Limits:
+
+- The bodies move 25 to 60 arcsec an hour, so the verdict does not test how much of a slow body the background removes.
+- A capped score and a score at or below zero leave the mean, so the verdict does not read a change in those bodies.
+- The smallest visible change holds for the spread of this comparison; another change has its own standard error.
+- The retained table compares the two star treatments only. A verdict on another change needs two scored tables.
+
 ## Limits
 
 - The gate reads forced scores; the blind finds enter as lists that the caller supplies.
@@ -165,6 +188,7 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
     "$PYTHON" known-body-gate/score_factors.py s19 SCRATCH OUT.tsv CONES
     "$PYTHON" known_body_scores.py score WORKDIR OUT.npz [--variant V2k30]
     "$PYTHON" known_body_scores.py judge BEFORE.npz AFTER.npz
+    "$PYTHON" known_body_scores.py judge-set BEFORE.tsv AFTER.tsv [--column star_z]
     "$PYTHON" known-body-gate/gate_power.py SCORES.npz
 
 SCRATCH is the workspace scratch directory with the sector 19 CCD 3 cube and the strips; the three scoring commands

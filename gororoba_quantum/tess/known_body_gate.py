@@ -15,6 +15,8 @@ from itertools import product
 import numpy as np
 from scipy.stats import norm
 
+from tess.forced_track import paired_change
+
 BRIGHT_V = 22.0
 ALPHA = 0.05
 CONTROL_LIMIT = 3.0
@@ -144,3 +146,27 @@ def judge(
     if rises:
         return Verdict("better", tuple(better), visible, tuple(untested))
     return Verdict("undecided", tuple(better), visible, tuple(untested))
+
+
+@dataclass(frozen=True)
+class SetVerdict:
+    """The verdict on a large set of bodies. smallest_visible_ratio is the score ratio, after over before, that lies
+    ALPHA's one-sided point of the standard error above one."""
+
+    verdict: str
+    mean_log_ratio: float
+    standard_error: float
+    smallest_visible_ratio: float
+    bodies: int
+    groups: int
+
+
+def judge_set(z_before: np.ndarray, z_after: np.ndarray, groups: np.ndarray) -> SetVerdict:
+    """Compare two positive scores of the same bodies: better or worse when the mean log ratio of paired_change lies
+    further from zero than the one-sided ALPHA point of its standard error, else undecided. The inputs that
+    paired_change refuses are refused."""
+    change = paired_change(z_before, z_after, groups)
+    bound = float(norm.isf(ALPHA)) * change.standard_error
+    mean = change.mean_log_ratio
+    verdict = "better" if mean > bound else "worse" if mean < -bound else "undecided"
+    return SetVerdict(verdict, mean, change.standard_error, math.exp(bound), change.bodies, change.groups)

@@ -20,7 +20,7 @@ import break_even  # noqa: E402
 import known_body_scores as kbs  # noqa: E402
 
 from tess.blind_search import huber_kappa, matched_filter, score_images  # noqa: E402
-from tess.known_body_gate import Forced, combined_z, controls_hold, judge, sign_flip_p  # noqa: E402
+from tess.known_body_gate import Forced, combined_z, controls_hold, judge, judge_set, sign_flip_p  # noqa: E402
 from tess.score_budget import bin_noise, leading_loss, score_budget  # noqa: E402
 
 NULL = np.linspace(-2.0, 2.0, 401)
@@ -174,6 +174,112 @@ class Gate(unittest.TestCase):
             Forced(math.nan, NULL)
         with self.assertRaises(ValueError):
             judge(forced(0.0), {}, V, set(), set())
+
+
+def planted(gain: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """400 bodies in 10 groups, scattered by 5 percent about a change of gain; the scatter has mean zero."""
+    scatter = 0.05 * noise((400,))
+    z = 5.0 + noise((20, 20)).ravel()
+    return z, z * gain * np.exp(scatter - scatter.mean()), np.arange(400) % 10
+
+
+class SetGate(unittest.TestCase):
+    def test_better_worse_and_undecided(self) -> None:
+        before, after, groups = planted(1.03)
+        better = judge_set(before, after, groups)
+        self.assertEqual((better.verdict, better.bodies, better.groups), ("better", 400, 10))
+        self.assertAlmostEqual(better.mean_log_ratio, math.log(1.03), places=12)
+        self.assertAlmostEqual(better.smallest_visible_ratio, math.exp(1.6448536 * better.standard_error), places=6)
+        self.assertGreater(better.smallest_visible_ratio, 1.0)
+        self.assertLess(better.smallest_visible_ratio, 1.03)
+        self.assertEqual(judge_set(after, before, groups).verdict, "worse")
+        before, after, groups = planted(1.0)
+        none = judge_set(before, after, groups)
+        self.assertEqual(none.verdict, "undecided")
+        self.assertGreater(none.standard_error, 0.0)
+
+    def test_the_bound_is_the_one_sided_point_of_the_error(self) -> None:
+        """A mutant with another multiple of the standard error changes one of the two verdicts."""
+        error = judge_set(*planted(1.0)).standard_error
+        for multiple, verdict in ((1.6, "undecided"), (1.7, "better")):
+            self.assertEqual(judge_set(*planted(math.exp(multiple * error))).verdict, verdict, multiple)
+
+    def test_the_refusals_of_the_paired_change_hold(self) -> None:
+        before, after, groups = planted(1.03)
+        for bad in (groups % 7, groups.astype(float)):
+            with self.assertRaises(ValueError):
+                judge_set(before, after, bad)
+        with self.assertRaises(ValueError):
+            judge_set(before, np.where(groups == 0, 0.0, after), groups)
+
+    def table(
+        self, folder: str, name: str, gain: float, extra: tuple[str, ...] = (), groups: int = 10, drop: int = 0
+    ) -> Path:
+        """A score table of planted bodies; each extra row is name, core, raw z and capped, star z and capped."""
+        before, after, core = planted(gain)
+        lines = ["name\tcore\traw_z\traw_capped\tstar_z\tstar_capped"]
+        lines += [f"b{i}\t{core[i] % groups}\t{before[i]}\t0\t{after[i]}\t0" for i in range(drop, 400)]
+        path = Path(folder) / f"{name}.tsv"
+        path.write_text("\n".join([*lines, *extra]) + "\n")
+        return path
+
+    def run_set(self, before: Path, after: Path, columns: tuple[str, str] = ("star_z", "star_z")) -> tuple[int, str]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = kbs.judge_set_cmd(before, after, *columns)
+        return code, out.getvalue()
+
+    def test_exit_codes_and_columns(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base, up = self.table(d, "base", 1.0), self.table(d, "up", 1.03)
+            self.assertEqual(self.run_set(base, up)[0], 0)
+            self.assertEqual(self.run_set(up, base)[0], 1)
+            self.assertEqual(self.run_set(base, base)[0], 3)
+            self.assertEqual(self.run_set(up, up, ("raw_z", "star_z"))[0], 0)
+            self.assertEqual(self.run_set(up, up, ("star_z", "raw_z"))[0], 1)
+            code, out = self.run_set(base, up, ("star", "star"))
+            self.assertEqual(code, 1)
+            self.assertIn("no verdict", out)
+
+    def test_capped_and_non_positive_bodies_are_left_out(self) -> None:
+        """Kept, the 40 capped falls turn the verdict to worse and the zero score is refused."""
+        with tempfile.TemporaryDirectory() as d:
+            falls = tuple(f"c{i}\t{i % 10}\t9\t0\t9\t0" for i in range(40))
+            base = self.table(d, "base", 1.0, (*falls, "zero\t0\t5\t0\t5\t0"))
+            capped = tuple(f"c{i}\t{i % 10}\t9\t0\t0.1\t1" for i in range(40))
+            up = self.table(d, "up", 1.03, (*capped, "zero\t0\t5\t0\t0\t0"))
+            code, out = self.run_set(base, up)
+            self.assertEqual(code, 0, out)
+            self.assertIn("bodies kept 400; left out: 1 with a score not positive in both, 40 capped", out)
+            uncapped = tuple(row.removesuffix("1") + "0" for row in capped)
+            self.assertEqual(self.run_set(base, self.table(d, "kept", 1.03, (*uncapped, "zero\t0\t5\t0\t0\t0")))[0], 1)
+
+    def test_tables_that_give_no_verdict(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base, up = self.table(d, "base", 1.0), self.table(d, "up", 1.03)
+            code, out = self.run_set(base, self.table(d, "less", 1.03, drop=1))
+            self.assertEqual(code, 1)
+            self.assertIn("in one table only 1", out)
+            self.assertIn("no verdict", out)
+            for wrong in (
+                self.table(d, "cores", 1.03, groups=9),
+                self.table(d, "twice", 1.03, ("b0\t0\t5\t0\t5\t0",)),
+            ):
+                code, out = self.run_set(base, wrong)
+                self.assertEqual(code, 1, out)
+                self.assertNotIn("better", out)
+            few = self.table(d, "few", 1.0, groups=7)
+            self.assertEqual(self.run_set(few, few)[0], 1)
+            self.assertEqual(self.run_set(base, up)[0], 0)
+
+    def test_the_star_model_reads_better_on_the_retained_asteroids(self) -> None:
+        """Pins the measured mean ln(star_z / raw_z) over the positive, uncapped bodies of asteroid-scores.tsv."""
+        table = EVIDENCE / "asteroid-calibration/asteroid-scores.tsv"
+        for columns, verdict, mean in ((("raw_z", "star_z"), "better", 0.33), (("star_z", "raw_z"), "worse", -0.33)):
+            pairs = kbs.paired_bodies(table, table, *columns)
+            result = judge_set(pairs.z_before, pairs.z_after, pairs.groups)
+            self.assertEqual((result.verdict, pairs.one_table), (verdict, 0))
+            self.assertAlmostEqual(result.mean_log_ratio, mean, delta=0.005)
 
 
 class BreakEven(unittest.TestCase):

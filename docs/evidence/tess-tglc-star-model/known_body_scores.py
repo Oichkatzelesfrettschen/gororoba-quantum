@@ -2,6 +2,8 @@
 
   known_body_scores.py score WORKDIR OUT.npz [--variant V4] [--body NAME ...] [--offset DX,DY]
   known_body_scores.py judge BEFORE.npz AFTER.npz [--found-before NAMES] [--found-after NAMES]
+  known_body_scores.py judge-set BEFORE.tsv AFTER.tsv [--column star_z]
+  known_body_scores.py judge-set TABLE.tsv --columns raw_z,star_z
 
 score runs the stage 3 images of sector 19 camera 1 CCD 3 (WORKDIR/binned, WORKDIR/stage2, a GPU) and writes, for
 each body of known-body-gate/bodies.tsv, the maximum of the 3 by 3 px about its catalog position and the same maximum
@@ -13,7 +15,12 @@ judge prints the verdict of tess.known_body_gate and exits 0 for better, 1 for w
 undecided. A scored body without its backward track in either run, a body
 or control scored in one run only, or a failed control exits 1; the verdict on the common bodies is still printed. NAMES joins body names by a
 semicolon.
-Eight usable bodies bear a verdict on gross faults alone; the undecided verdict states the change they could show."""
+Eight usable bodies bear a verdict on gross faults alone; the undecided verdict states the change they could show.
+
+judge-set takes the second verdict, from a large asteroid set: two tables in the format of
+asteroid-calibration/asteroid-scores.tsv, or two columns of one table. It pairs bodies by name, leaves out those whose
+score is not positive in both and then those capped in either (a capped score sits at the clip), groups them by the
+core column, and exits like judge. A body in one table only gives no verdict and exit 1."""
 
 from __future__ import annotations
 
@@ -21,6 +28,7 @@ import argparse
 import csv
 import math
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +37,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "gororoba_quantum"), str(HERE), str(HERE / "search-limits")]
 
-from tess.known_body_gate import Forced, controls_hold, judge  # noqa: E402
+from tess.known_body_gate import Forced, controls_hold, judge, judge_set  # noqa: E402
 
 BODIES = HERE / "known-body-gate/bodies.tsv"
 MARGINS = (240, 90)
@@ -184,6 +192,79 @@ def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: se
     return EXITS[result.verdict]
 
 
+def read_set(path: Path, column: str) -> dict[str, tuple[float, bool, int]]:
+    """Score, capped flag and core of each body of a score table; the capped column of X_z is X_capped."""
+    if not column.endswith("_z"):
+        raise ValueError(f"a score column ends in _z, not {column}")
+    capped = column.removesuffix("_z") + "_capped"
+    with path.open(newline="") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        missing = sorted({"name", "core", column, capped} - set(reader.fieldnames or ()))
+        if missing:
+            raise ValueError(f"{path.name} lacks the columns {', '.join(missing)}")
+        rows = list(reader)
+    if any(r[capped] not in ("0", "1") for r in rows):
+        raise ValueError(f"{path.name}: {capped} holds 0 or 1")
+    table = {r["name"]: (float(r[column]), r[capped] == "1", int(r["core"])) for r in rows}
+    if len(table) != len(rows):
+        raise ValueError(f"{path.name} names a body twice")
+    return table
+
+
+@dataclass(frozen=True)
+class Pairs:
+    """The kept bodies of two tables, and the count of each rule that left bodies out."""
+
+    z_before: np.ndarray
+    z_after: np.ndarray
+    groups: np.ndarray
+    one_table: int
+    not_positive: int
+    capped: int
+
+
+def paired_bodies(before: Path, after: Path, column_before: str, column_after: str) -> Pairs:
+    old, new = read_set(before, column_before), read_set(after, column_after)
+    both = [name for name in old if name in new]
+    if any(old[n][2] != new[n][2] for n in both):
+        raise ValueError("the two tables put a body in different cores")
+    z = np.array([[old[n][0], new[n][0]] for n in both], float).reshape(-1, 2)
+    positive = (z > 0).all(axis=1)
+    capped = np.array([old[n][1] or new[n][1] for n in both], bool)
+    kept = positive & ~capped
+    return Pairs(
+        z[kept, 0],
+        z[kept, 1],
+        np.array([old[n][2] for n in both], int)[kept],
+        len(set(old) ^ set(new)),
+        int((~positive).sum()),
+        int((positive & capped).sum()),
+    )
+
+
+def judge_set_cmd(before: Path, after: Path, column_before: str, column_after: str) -> int:
+    try:
+        pairs = paired_bodies(before, after, column_before, column_after)
+        print(
+            f"bodies kept {len(pairs.z_before)}; left out: {pairs.not_positive} with a score not positive in both, "
+            f"{pairs.capped} capped; in one table only {pairs.one_table}"
+        )
+        result = judge_set(pairs.z_before, pairs.z_after, pairs.groups)
+    except ValueError as error:
+        print(f"no verdict: {error}")
+        return 1
+    head = "on the bodies of both tables:" if pairs.one_table else "verdict:"
+    print(f"{head} {result.verdict}")
+    print(
+        f"mean ln ratio {result.mean_log_ratio:+.4f}, standard error {result.standard_error:.4f} "
+        f"over {result.groups} cores; smallest visible change: ratio {result.smallest_visible_ratio:.4f}"
+    )
+    if pairs.one_table:
+        print("the two tables do not cover the same bodies: no verdict")
+        return 1
+    return EXITS[result.verdict]
+
+
 def names(text: str) -> set[str]:
     return {part.strip() for part in text.split(";") if part.strip()}
 
@@ -202,7 +283,17 @@ def main() -> int:
     g.add_argument("after", type=Path)
     g.add_argument("--found-before", type=names, default=set())
     g.add_argument("--found-after", type=names, default=set())
+    j = sub.add_parser("judge-set")
+    j.add_argument("tables", type=Path, nargs="+")
+    which = j.add_mutually_exclusive_group()
+    which.add_argument("--column", default="star_z")
+    which.add_argument("--columns", type=lambda t: t.split(","))
     a = parser.parse_args()
+    if a.command == "judge-set":
+        columns = a.columns or [a.column, a.column]
+        if len(a.tables) != (1 if a.columns else 2) or len(columns) != 2:
+            parser.error("judge-set takes BEFORE.tsv AFTER.tsv, or TABLE.tsv --columns BEFORE,AFTER")
+        return judge_set_cmd(a.tables[0], a.tables[-1], columns[0], columns[1])
     if a.command == "score":
         score_cmd(a.workdir, a.out, a.variant, a.body, a.offset)
         return 0
