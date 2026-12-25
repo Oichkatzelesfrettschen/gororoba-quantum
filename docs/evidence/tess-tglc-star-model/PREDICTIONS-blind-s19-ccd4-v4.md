@@ -2,8 +2,9 @@
 
 Written 2026-12-25T13:43:34Z in a session record, before the first search pass of CCD 4 under the V4 background (the
 first card hold starts at 13:43:59Z). The record was filed here after the run, so the time is the record's own stamp
-and not a commit time; its sha256 at the end of the run is
-6397abc33e2164974ff86b4981f50c0733b3fc48ce7da0fdae4187d629074d91.
+and not a commit time. The sha256 6397abc33e2164974ff86b4981f50c0733b3fc48ce7da0fdae4187d629074d91 identifies the
+scratch record as written before the run; the filed text adds its heading and rewords the record, so the digest does
+not match this file and the order of writing is not checkable from the repository.
 
 Read before writing: the retained forced scores of the usable CCD 4 bodies under V4
 ([known-body-gate/RESULT.md](known-body-gate/RESULT.md)), the thresholds of CCD 3 under V4 (7.167) and of CCD 4 under

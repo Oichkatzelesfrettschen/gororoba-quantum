@@ -138,6 +138,9 @@ Outcome of K12, 2026-12-25T11:53Z ([verdict.txt](verdict.txt)): held. (a) All ni
 both runs, 17 usable bodies are scored in both, and the controls hold. (b) Undecided. (c) The smallest visible mean
 change of all bodies is 1.09 in z. (d) Both runs find 470443 alone among the CCD 3 bodies.
 
+Note of 2026-12-25T17:01Z: the V4 search of CCD 4 now exists, and the gate reads its peak tables on the before side
+([blind-s19-ccd4-v4-results.md](../blind-s19-ccd4-v4-results.md)).
+
 ## K13 written 2026-12-25T16:41:48Z, before the CCD 4 scores with (2018 RW137)
 
 Input: the MPC orbit covariance of (2018 RW137) gives a 3-sigma error of 0.39 arcsec or less over sector 19

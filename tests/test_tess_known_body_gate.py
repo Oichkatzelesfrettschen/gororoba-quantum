@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import contextlib
 import csv
+import gzip
 import io
 import itertools
+import json
 import math
 import sys
 import tempfile
@@ -65,6 +67,31 @@ def budget(flux: float = 30.0, kept: float = 1.0, drop: int = 0, loud: float = 1
         images.append((f, w, score_images(f, w)))
     white = np.full((32, 32), float((k**2).sum()))
     return score_budget(images[0], images[1], white, track, flux, 1.0), images, track
+
+
+def readmit(ccd: int, folder: Path) -> dict[str, str]:
+    """The tables admit_cmd derives from the retained V4 peak tables of one CCD: the tables are split back into the
+    core files of the two search passes and admitted again."""
+    import blind_search_ccd as engine
+
+    with tempfile.TemporaryDirectory() as d:
+        binned, out, made = Path(d) / "binned", Path(d) / "out", Path(d) / "made"
+        binned.mkdir()
+        (binned / "field.json").write_text(json.dumps({"sector": engine.SECTOR, "camera": engine.CAMERA, "ccd": ccd}))
+        # Only the injection tables read the corner of the field, and no injection pass enters here.
+        (binned / "bins.json").write_text(json.dumps({"columns": [0], "rows": [0]}))
+        for mode in ("forward", "reverse"):
+            search = out / f"{engine.search_prefix('stage3', 'V4')}-{mode}"
+            search.mkdir(parents=True)
+            for prefix, table in (("core", f"peaks-{mode}"), ("shells-core", f"peaks-shells-{mode}")):
+                with gzip.open(folder / f"{table}.tsv.gz", "rt") as f:
+                    header, *lines = f.read().splitlines()
+                for i, j in itertools.product(range(kbs.CORES_PER_SIDE), repeat=2):
+                    held = [line for line in lines if line.startswith(f"{i},{j}\t")]
+                    (search / f"{prefix}-{i}-{j}.tsv").write_text("\n".join([header, *held]) + "\n")
+        with mock.patch.object(engine, "CCD", ccd), contextlib.redirect_stdout(io.StringIO()):
+            engine.admit_cmd(binned, out, made, "stage3", "V4")
+        return {path.name: path.read_text() for path in made.glob("*.tsv")}
 
 
 class Budget(unittest.TestCase):
@@ -620,6 +647,11 @@ class Peaks(unittest.TestCase):
             with (EVIDENCE / folder / "known-bodies-recovered.tsv").open(newline="") as f:
                 retained = {r["name"] for r in csv.DictReader(f, delimiter="\t") if r["above_R"] == "True"}
             self.assertEqual(found, retained & {b["name"] for b in kbs.bodies_of(ccd) if b["class"] == "usable"})
+        for ccd, folder in ((3, "blind-s19-ccd3/V4"), (4, "blind-s19-ccd4/V4")):
+            made = readmit(ccd, EVIDENCE / folder)
+            for name in ("known-bodies-recovered.tsv", "thresholds.tsv", "admission.tsv"):
+                with self.subTest(folder=folder, table=name):
+                    self.assertEqual(made[name], (EVIDENCE / folder / name).read_text())
 
 
 class Ccds(unittest.TestCase):
