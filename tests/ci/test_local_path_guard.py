@@ -121,7 +121,7 @@ def test_a_command_the_repository_names_neither_runs_nor_hides_a_path(repository
         ("diff.orderFile", "none"),
         ("diff.relative", "true"),
         ("color.ui", "always"),
-        ("grep.column", "true"),
+        ("grep.fullName", "false"),
     ],
 )
 def test_repository_settings_do_not_change_the_reported_file(
@@ -132,8 +132,8 @@ def test_repository_settings_do_not_change_the_reported_file(
     (repository / "other").mkdir()
     (repository / "b" / "x.md").write_bytes(LEAK)
     _git("add", "-A")
-    tracked = list(guard.tracked())
     monkeypatch.chdir(repository / "other")
+    tracked = list(guard.tracked())
     want = [f"b/x.md:1: {HOME}/alice/"]
     _expect(tracked == want, f"--tracked under {name}: {tracked}")
     found = list(guard.staged())
@@ -181,6 +181,42 @@ def test_a_renamed_file_keeps_its_old_lines(repository: Path) -> None:
     (repository / "new.txt").write_bytes((LEAK + b"\n") * 3)
     _git("add", "-A")
     _expect(list(guard.staged()) == [f"new.txt:3: {HOME}/alice/"], "a third copy of the line was missed")
+
+
+def test_a_line_with_another_invalid_byte_is_another_line(repository: Path) -> None:
+    (repository / "added.txt").write_bytes(b"caf\xe9 " + LEAK)
+    _commit()
+    found = _staged(repository, b"caf\xe8 " + LEAK)
+    _expect(found == [f"added.txt:1: {HOME}/alice/"], f"changed line: {found}")
+
+
+def test_an_unmerged_file_accounts_for_no_line_elsewhere(repository: Path) -> None:
+    ident = ("-c", "user.name=t", "-c", "user.email=t@example.invalid")
+    for branch, text in (("base", LEAK), ("side", LEAK + b" side"), ("main2", LEAK + b" main")):
+        _git("checkout", "-q", "-B", branch, *(["base"] if branch == "main2" else []))
+        (repository / "both.txt").write_bytes(text)
+        _commit()
+    merge = subprocess.run(["git", *ident, "merge", "-q", "side"], capture_output=True)
+    _expect(merge.returncode == 1, "the merge met no conflict")
+    (repository / "new.txt").write_bytes(LEAK + b" main")
+    _git("add", "new.txt")
+    found = list(guard.staged())
+    _expect(found == [f"new.txt:1: {HOME}/alice/"], f"line beside a conflict: {found}")
+
+
+@pytest.mark.parametrize(("side", "refused"), [("staged", False), ("HEAD", True)])
+def test_content_a_partial_clone_lacks(
+    repository: Path, capsys: pytest.CaptureFixture[str], side: str, refused: bool
+) -> None:
+    (repository / "added.txt").write_bytes(LEAK + b"\n")
+    _commit()
+    _staged(repository, LEAK + b"\nmore\n")
+    _expect(list(guard.staged()) == [], "a kept line was refused")
+    name = ":added.txt" if side == "staged" else "HEAD:added.txt"
+    blob = subprocess.run(["git", "rev-parse", name], check=True, capture_output=True, text=True).stdout.strip()
+    (repository / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    _expect(bool(list(guard.staged())) == refused, f"the {side} content is missing")
+    _expect("added.txt" in capsys.readouterr().err, "the missing content is not named")
 
 
 def test_a_submodule_is_left_to_its_own_repository(repository: Path) -> None:

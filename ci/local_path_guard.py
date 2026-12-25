@@ -38,7 +38,7 @@ SUFFIXES = ("*.md", "*.py", "*.sh", "*.yml", "*.yaml", "*.toml", "*.tsv")
 HEAD_BYTES = 8000  # how far git looks for a NUL before it calls a file binary
 GIT = ("git", "-c", "core.fsmonitor=false")  # git starts the command this setting names when it reads the index
 CHANGES = ("diff-index", "--cached", "--raw", "-z", "--no-abbrev", "--no-renames", "--no-relative")
-TRACKED = ("grep", "-a", "-n", "-z", "-E", "--no-color", "--no-column", "--no-textconv", "--no-recurse-submodules")
+TRACKED = ("grep", "-a", "-n", "-z", "-E", "--full-name", "--no-color", "--no-textconv", "--no-recurse-submodules")
 GREP_ROW = re.compile(rb"([^\0]+)\0(\d+)[:\0]([^\n]*)\n")
 FILE_MODES = ("100644", "100755", "120000")  # a link's blob is its target; a submodule and an absent side have no blob
 
@@ -73,7 +73,9 @@ def shown(path: bytes) -> str:
 
 def tracked() -> Iterator[str]:
     """PATH:LINE: MATCH for the tracked source text, through git grep (one pass over the index's files)."""
-    for path, number, text in GREP_ROW.findall(git(*TRACKED, GREP, "--", *SUFFIXES, accept=(0, 1))):
+    for path, number, text in GREP_ROW.findall(
+        git(*TRACKED, GREP, "--", *(f":(top){s}" for s in SUFFIXES), accept=(0, 1))
+    ):
         for _, found in hits(text.decode("utf-8", "replace")):
             yield f"{shown(path)}:{int(number)}: {found}"
 
@@ -94,7 +96,7 @@ def text_of(blob: str, ask: IO[bytes], answer: IO[bytes]) -> str | None:
     else:
         data += answer.read(left)
     answer.read(1)
-    return "" if binary else data.decode("utf-8", "replace")
+    return "" if binary else data.decode("utf-8", "surrogateescape")
 
 
 def staged() -> Iterator[str]:
@@ -108,17 +110,21 @@ def staged() -> Iterator[str]:
         if blobs.stdin is None or blobs.stdout is None:
             raise RuntimeError("git cat-file gave no pipes")
         for row, path in zip(fields[::2], fields[1::2], strict=True):
-            old_mode, new_mode, old, new, _ = row.decode().removeprefix(":").split(" ")
+            old_mode, new_mode, old, new, status = row.decode().removeprefix(":").split(" ")
             if new_mode not in FILE_MODES:
-                deleted += [old] if old_mode in FILE_MODES else []
+                # An unmerged file has no mode either; git refuses to commit it, and HEAD's version is not deleted.
+                deleted += [old] if old_mode in FILE_MODES and status != "U" else []
                 continue
             text = text_of(new, blobs.stdin, blobs.stdout)
-            if text is None:
-                raise SystemExit(f"{shown(path)}: the staged content {new} is not in the repository")
+            if text is None:  # git commits a missing blob only where a partial clone's remote already holds it
+                print(f"local_path_guard: {shown(path)}: not read, its content is not in this clone", file=sys.stderr)
+                continue
             if not (found := list(hits(text))):
                 continue
             lines = text.split("\n")
-            before = text_of(old, blobs.stdin, blobs.stdout) if old_mode in FILE_MODES else None
+            before = text_of(old, blobs.stdin, blobs.stdout) if old_mode in FILE_MODES else ""
+            if before is None:
+                print(f"local_path_guard: {shown(path)}: HEAD's version is not in this clone", file=sys.stderr)
             added += unmatched(((path, n, match, lines[n - 1]) for n, match in found), [before])
         if added:
             added = unmatched(added, [text_of(blob, blobs.stdin, blobs.stdout) for blob in deleted])
