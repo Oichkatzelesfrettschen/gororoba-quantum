@@ -269,6 +269,10 @@ class Command(unittest.TestCase):
             self.assertEqual(self.verdict(base, up, {"ghost"}), 1)
             self.assertEqual(self.verdict(base, up), 0)
 
+    def test_failed_controls_of_the_before_run_stop_the_comparison(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.verdict(self.store(d, "leak", 0.0, lost=1.9), self.store(d, "up", 0.5)), 1)
+
     def test_each_skip_has_its_own_reason(self) -> None:
         self.assertEqual(kbs.skip_reason(math.nan, 500, 0, 20, 60), "the window crosses the edge of the core")
         self.assertEqual(kbs.skip_reason(math.nan, 50, 59, 20, 60), "the window crosses the edge of the core")

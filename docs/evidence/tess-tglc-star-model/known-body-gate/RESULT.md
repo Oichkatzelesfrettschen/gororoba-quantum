@@ -25,8 +25,8 @@ each factor the ratio of two consecutive partial scores ([score_budget.py](../..
 Bodies of 0.91 e/s with a Gaussian of 0.8 px: 36 on 6 cores of sector 19 (injected after the star model), 24 on 4 tiles
 of 140 px in each strip (injected before it). The table file holds four decimals: the script asserts the identity at
 full precision for every body, and the printed values satisfy it within 0.003. The column increase holds the change of
-the track's own score, which differs from the response by the change of the weights: over the 432 bodies their ratio
-has a median of 1.0001 and lies between 0.991 and 1.022. The rerun that added the column returned every earlier
+the track's own score, which differs from the response by the change of the weights: over the 432 rows (84 injected tracks under the image and
+background settings of the table) their ratio has a median of 1.0001 and lies between 0.990 and 1.023. The rerun that added the column returned every earlier
 column unchanged. Geometric means ([score-factors.tsv](score-factors.tsv),
 `score_factors.py table`):
 
@@ -147,10 +147,10 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   sign-flip test reads signs and magnitudes together: five falls of 0.01 and one of 2.7 are worse at p 1/64 with a
   mean of 0.46.
 - A known-bad run on the images: with every catalog position moved by 6 columns and 4 rows (`--offset 6,4`, V4) the
-  gate reads worse against the retained V4 scores, all bodies fall by 4.64 in z and the faint ones by 1.79; no usable
-  body exceeds z 1.10 on the moved positions. One lost body leaves its core by the move, so the command also reports
-  that the runs cover other controls and exits 1 (record K11). This shows the loss of every body; no smaller loss
-  has been shown on real data.
+  gate reads worse against the retained V4 scores on the eight usable bodies scored in both runs (248835 has no
+  score): they fall by 4.64 in z on average, the six faint ones by 1.79, and none exceeds z 1.10 on the moved positions. One lost body leaves its core by the move, so the command also reports
+  that the runs cover other controls and exits 1 (record K11). This shows the loss of every scored body; no smaller
+  loss has been shown on real data.
 
 ## Limits
 

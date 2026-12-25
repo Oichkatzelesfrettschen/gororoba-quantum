@@ -153,9 +153,13 @@ def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: se
     if unknown:
         print("blind finds outside the scored bodies:", "; ".join(unknown))
         return 1
-    broken = controls_hold(list(new["lost"].values()), list(new["backward"].values()))
-    if broken:
-        print("control failed:", "; ".join(broken))
+    failed = False
+    for label, run in (("before", old), ("after", new)):
+        broken = controls_hold(list(run["lost"].values()), list(run["backward"].values()))
+        if broken:
+            print(f"control failed in the {label} run:", "; ".join(broken))
+            failed = True
+    if failed:
         return 1
     both = set(old["usable"]) & set(new["usable"])
     if not both:
