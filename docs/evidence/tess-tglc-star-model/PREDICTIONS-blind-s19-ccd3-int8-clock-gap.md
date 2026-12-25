@@ -87,8 +87,8 @@ A review of the mechanism names a rival to the L2 reading: DRAM latency counted 
 - The L2 reading cannot carry the whole loss alone: the L2-to-SM clock ratio changes 1.106-fold.
 
 The rival predicts an 8-bit integer per-clock rate of 463.3 / (1 + 0.335 (f / 1,500 - 1)) at a locked clock of f MHz.
-At the sweep steps that is 463 (1,500), 433 (1,800), 417 (2,000), 406 (2,150), 400 (2,250), 390 (2,400), 377 (2,600)
-and 366 (2,800).
+At the sweep steps that is 463 (1,500), 434 (1,800), 417 (2,000), 405 (2,150), 397 (2,250), 386 (2,400), 372 (2,600)
+and 359 (2,800). These values were corrected before any sweep step; the formula is unchanged.
 
 The sweep step at 2,000 MHz separates the two readings:
 - a rate within 3 percent of 417 there supports the rival;
