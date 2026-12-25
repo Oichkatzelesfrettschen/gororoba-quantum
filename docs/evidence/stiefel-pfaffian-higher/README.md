@@ -311,12 +311,12 @@ elements again. Lean proves the statement ([Formalization](#formalization)). A c
 
 ## Formalization
 
-gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers unless stated otherwise:
+gororoba-math proves in Lean, at commit `fabd7215b` and over the real numbers unless stated otherwise:
 
 | Statement | Theorem | File, sha256 |
 |---|---|---|
 | det L_y = N^4 abs(f_n(z))^4, `f_4 = Q`, `f_5 = Q G`, Q does not divide f_n for n >= 6 | `det_mulLeft_real`, `cofactorPolynomial_three`, `cofactorPolynomial_four`, `not_normPolynomial_dvd_cofactorPolynomial` | `lean/GororobaMath/CayleyDickson/DoublyPureDeterminant.lean`, `4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33` |
-| f_n is irreducible over Z and over every field of characteristic zero, for every n >= 6; so are Q (from three variables on) and G | `irreducible_cofactorPolynomial`, `irreducible_cofactorOver`, `irreducible_normOver_of_charZero`, `irreducible_quarticOver` | `lean/GororobaMath/CayleyDickson/CofactorIrreducible.lean`, `6dbec21548c214b4a8ecb243b57985d16df0c50d7be013ff68307861c48234e3` |
+| f_n is irreducible over Z and over every field of characteristic zero, for every n >= 6; Q in at least 7 variables is irreducible over every field of characteristic zero, and G over every algebraically closed one | `irreducible_cofactorPolynomial`, `irreducible_cofactorOver`, `irreducible_normOver_of_charZero`, `irreducible_quarticOver` | `lean/GororobaMath/CayleyDickson/CofactorIrreducible.lean`, `6dbec21548c214b4a8ecb243b57985d16df0c50d7be013ff68307861c48234e3` |
 | f_n = Q a + z_s^2 g over Z for every n >= 4; for every n >= 6 the Stiefel zero divisors are {Q = z_s = 0}, which is irreducible, and a second closed set through e_s + i e_1, and neither contains the other | `exists_cofactorPolynomial_eq`, `stiefelZeroDivisorSet_eq_union`, `vanishingIdeal_newestSet`, `exists_two_minimalPrimes`, `twoTermPoint_eq` | `lean/GororobaMath/CayleyDickson/StiefelComponents.lean`, `c08634f5e9eaacd43e45e496cb007d44f49a4ec63c7a1bb22b1aa63cc38e4dfb` |
 | rank_R L_y = 2 rank_C A(z, conj z) | `finrank_range_mulLeft_eq_two_mul_rank` | `lean/GororobaMath/CayleyDickson/DoublyPureRank.lean`, `ae120e3dc88e2a0b152f568940c63e8a4d0bbe93215ad5b7077445cdaa05f5c9` |
 | An invertible Stiefel element for every n >= 6 | `exists_stiefel_invertible_real` | `lean/GororobaMath/CayleyDickson/StiefelEveryDimension.lean`, `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2` |
@@ -328,9 +328,11 @@ The dimension is the Hausdorff dimension in every neighborhood of every point of
 divisors are the y with y x = 0 for some x != 0. Not formalized: the ranks at the explicit points of A_6 to A_8 and the other
 finite controls of this record. The [A_5 README](../a5-stiefel-pfaffian-germs/README.md) lists what is open there.
 
-The Lean proof of irreducibility goes by induction on n, in the coordinates a = p + i q, b = p - i q of the halves of z, where
-Q = z_s^2 + a.b. The constant coefficient of f_n in z_s is +-(a.b) f_(n-1)(a) f_(n-1)(b), and the symmetry a <-> b leaves few ways to
-divide it between two factors. An evaluation at a = b = beta e_1 excludes the general one. At n = 6 two more remain, because
+The Lean proof of irreducibility goes by induction on n over an algebraically closed field of characteristic zero and descends to its
+subfields and to Z. It uses the coordinates a = p + i q, b = p - i q of the halves of z, where Q = z_s^2 + a.b. The constant
+coefficient of f_n in z_s is +-(a.b) f_(n-1)(a) f_(n-1)(b), and the symmetries z_s -> -z_s and a <-> b leave few ways to divide it
+between two factors. At a = b = 0 every zero of f_n in z_s is 0, so a factor whose constant coefficient is a constant is itself
+constant. An evaluation at a = b = beta e_1 excludes the constant coefficient a.b alone. At n = 6 two more cases remain, because
 f_5 = Q G has two factors; one element of A_5 whose squared left multiplication has the eigenvalues 0, -10 and -20 excludes both.
 
 ## Open questions
