@@ -83,8 +83,7 @@ The graph witnesses attain the connected-template width ceilings. They optimize 
 usable independent information or pulse concurrency. Native layout qualification must compare valid
 measurement/calibration metrics and retain weak or missing metrics explicitly before selecting sentinel roles.
 
-At this case's date IQM accepted 100 circuits/job, 20000 shots/circuit and 2000000 executions/job on these QPUs
-(Emerald's limits have [since risen](../evidence/iqm-job-limits/README.md)). The 36-circuit
+IQM accepts 100 circuits/job, 20000 shots/circuit and 2000000 executions/job on these QPUs. The 36-circuit
 design fits one circuit batch, but separate circuits remain separate acquisitions only if the served ordering
 and identity support the randomization contract. At 20000 shots the same design reaches 720000 executions;
 that is a structural capacity, not an affordable timing prediction. Increase shots only after the compiled
