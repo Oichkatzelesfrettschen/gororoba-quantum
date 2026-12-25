@@ -411,7 +411,7 @@ class Command(unittest.TestCase):
         counts = {
             ccd: [sum(r["class"] == c for r in kbs.bodies_of(ccd)) for c in ("usable", "lost")] for ccd in kbs.CCDS
         }
-        self.assertEqual(counts, {3: [9, 8], 4: [9, 2]})
+        self.assertEqual(counts, {3: [9, 8], 4: [10, 2]})
         for r in rows:
             self.assertEqual(r["class"] == "usable", float(r["sigma3_arcsec"]) < 5.0, r["name"])
 
@@ -764,13 +764,42 @@ class Ccds(unittest.TestCase):
         self.assertEqual(classes, [("forced", "usable"), ("inside", "usable"), ("lost", "lost"), ("edge", "usable")])
         self.assertEqual(left_out, ["no ra", "no dec"])
 
+    def test_a_second_source_classes_only_a_body_without_a_jpl_estimate(self) -> None:
+        import make_bodies
+
+        row = {"V": "21.9", "delta_au": "29.9", "on_science_pixels": "true", "column": "100", "row": "200"}
+        rows = {name: row | {"name": name} for name in ("near", "limit", "jpl", "neither")}
+        errors = {"near": ("n.a.", "n.a."), "limit": ("n.a.", "n.a."), "jpl": ("9", "9"), "neither": ("n.a.", "n.a.")}
+        second = {"near": 4.99, "limit": 5.0, "jpl": 0.1}
+        text, left_out = make_bodies.select([], {4: rows}, errors, second)
+        classes = [tuple(line.split("\t")[:2]) for line in text.splitlines()[1:]]
+        self.assertEqual(classes, [("near", "usable"), ("limit", "lost"), ("jpl", "lost")])
+        self.assertEqual(left_out, ["neither"])
+
+    def test_the_mpc_table_holds_the_largest_axis_of_the_sector(self) -> None:
+        with (EVIDENCE / "known-body-gate/mpc-uncertainty.tsv").open(newline="") as f:
+            (held,) = csv.DictReader(f, delimiter="\t")
+        self.assertEqual(float(held["sigma3_arcsec"]), max(float(held[k]) for k in ("start", "middle", "end")))
+        (body,) = (b for b in kbs.read_bodies() if b["name"] == held["name"])
+        self.assertEqual(body["class"], "usable")
+
+    @pytest.mark.audit
+    def test_the_mpc_record_gives_the_stored_uncertainty(self) -> None:
+        import mpc_uncertainty
+
+        computed = mpc_uncertainty.table(*mpc_uncertainty.axes())
+        self.assertTrue(mpc_uncertainty.agrees(mpc_uncertainty.RESULT.read_text(), computed), computed)
+        self.assertFalse(mpc_uncertainty.agrees(computed.replace("0.394", "0.494"), computed))
+        with self.assertRaisesRegex(ValueError, "from the Horizons place"):
+            mpc_uncertainty.check_frame(mpc_uncertainty.RECORD, dict.fromkeys(mpc_uncertainty.EPOCHS, (0.0, 0.0)))
+
     @pytest.mark.audit
     def test_the_body_table_follows_its_generator(self) -> None:
         import make_bodies
 
         text, left_out = make_bodies.body_table()
         self.assertEqual(text, kbs.BODIES.read_text())
-        self.assertEqual(left_out, ["(2018 RW137)"])
+        self.assertEqual(left_out, [])
 
 
 if __name__ == "__main__":

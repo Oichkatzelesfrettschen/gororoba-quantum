@@ -137,3 +137,25 @@ verdict, and (b) to (d) stay untested. (b) better or worse. (c) a value outside 
 Outcome of K12, 2026-12-25T11:53Z ([verdict.txt](verdict.txt)): held. (a) All nine usable CCD 4 bodies have a score in
 both runs, 17 usable bodies are scored in both, and the controls hold. (b) Undecided. (c) The smallest visible mean
 change of all bodies is 1.09 in z. (d) Both runs find 470443 alone among the CCD 3 bodies.
+
+## K13 written 2026-12-25T16:41:48Z, before the CCD 4 scores with (2018 RW137)
+
+Input: the MPC orbit covariance of (2018 RW137) gives a 3-sigma error of 0.39 arcsec or less over sector 19
+([mpc-uncertainty.tsv](mpc-uncertainty.tsv)), so the body enters CCD 4 as usable. CCD 4 is scored again in full under
+V4 and V2k30 with the retained seed constants.
+
+Seen beforehand: the V2k30 forced score 4.64 of in-grid-forced-scores, the blind peaks 5.470 (V2k30) and 5.249 (V4),
+and the verdict of K12. No gate score of this body has been read.
+
+Predicted: (a) every other key of both new CCD 4 score files equals the retained one. (b) The body scores between 3.5
+and 6.5 under V4 and between 3 and 6 under V2k30, with z between 2.5 and 8 in both. (c) 18 usable bodies are scored in
+both runs, 8 of them bright, and the controls hold. (d) The verdict stays undecided, the mean change of all bodies lies
+between +0.6 and +1.1, and the body enters no blind find.
+Counts against: (a) any differing key, which stops the change. (b) a score or z outside its range. (c) a skipped body
+or a failed control. (d) better or worse, a mean outside its range, or a find of the body.
+
+Outcome of K13, 2026-12-25T19:08Z ([verdict.txt](verdict.txt)): held. (a) The 20 other keys of both CCD 4 score files equal the retained
+ones. (b) The body scores 4.55 (z 4.36) under V4 and 5.08 (z 5.41) under V2k30. (c) 18 usable bodies are scored in both
+runs, 8 of them bright, and the controls hold. (d) Undecided, mean change +0.89, and the body enters no blind find.
+A first attempt under the CI interpreter, which lacks torch, ended before any score; the scores come from the
+workstation's GPU interpreter.

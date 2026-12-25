@@ -140,9 +140,29 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
 [make_bodies.py](make_bodies.py) builds both CCDs by one rule: the in-grid bodies of
 [forced-scores.tsv](../in-grid-forced-scores/fixed-exclusion/forced-scores.tsv), plus bodies brighter than V 22 on
 science pixels below the 30 au floor that the table lacks, classed by the larger JPL 3-sigma error of
-[uncertainty.tsv](uncertainty.tsv) (usable under 5 arcsec). On CCD 4 the second set is empty. CCD 4 holds 9 usable and
-2 lost bodies. (2018 RW137), V 21.5, has no error estimate at JPL Horizons (`n.a.`, read again on 2026-12-25) and
-belongs to neither group: the rule does not class it.
+[uncertainty.tsv](uncertainty.tsv) (usable under 5 arcsec). On CCD 4 the second set is empty. CCD 4 holds 10 usable and
+2 lost bodies. (2018 RW137), V 21.5, has no error estimate at JPL Horizons (`n.a.`, read again on 2026-12-25) and takes
+its class from a second source.
+
+### The MPC error of (2018 RW137)
+
+[mpc_uncertainty.py](mpc_uncertainty.py) propagates the Cartesian covariance of the MPC orbit record to sector 19 and
+writes [mpc-uncertainty.tsv](mpc-uncertainty.tsv): the 3-sigma major axis on the sky is 0.275, 0.319 and 0.394 arcsec
+at the start, middle and end, so the body is usable. The record
+[mpc-orb-2018-RW137.json](mpc-orb-2018-RW137.json) is the answer of the public MPC get-orb service, fetched on
+2026-12-25, sha256 628d2bdaf87cab12898d760761c59c15153bb587bf6cdadde4232dae4aead02b.
+
+- Frame: the energy and difference-step checks of the script cannot show that the state is read in the right frame.
+  The MPC state at its epoch (JD 2461200.5) equals the JPL Horizons heliocentric ecliptic vector
+  ([query of 2026-12-25](jpl-horizons-2018-RW137-vectors.txt): -5.952138908, 33.420740533, 6.229079722 au) to 2e-5 au
+  per axis. The two-body propagation of the script gives geocentric astrometric RA, Dec of 86.2835, 37.9691 on
+  2019-11-28 and 85.5340, 37.9419 on 2019-12-23 against 86.31181, 37.97798 and 85.56104, 37.95089 at Horizons
+  ([query of 2026-12-25](jpl-horizons-2018-RW137-geocentric.txt)): 86 and 83 arcsec apart, the size a
+  heliocentric two-body path leaves over 6.5 years, where a wrong frame leaves degrees. --check compares both, the
+  places at 0.05 degree.
+- U: the record holds U 3. U rates the runoff per decade outside the observed arc, and sector 19 (2019-11-28 to
+  2019-12-23) lies inside the arc of 47 observations over 6 oppositions, 2018 to 2026, where the fit interpolates. U
+  does not govern the class.
 
 Forced scores of the usable CCD 4 bodies, with the null-track seed of the retained CCD 4 passes:
 
@@ -156,6 +176,7 @@ Forced scores of the usable CCD 4 bodies, with the null-track seed of the retain
 | 84922 (2003 VS2) | 19.6 | 12.66 | 14.00 | 0.0001 | 17.59 | 20.98 | 0.0001 |
 | (2010 VE253) | 22.7 | 3.34 | 3.40 | 0.0006 | 2.15 | 1.15 | 0.1263 |
 | (2010 WD81) | 21.3 | 11.11 | 11.42 | 0.0001 | 10.32 | 15.22 | 0.0001 |
+| (2018 RW137) | 21.5 | 4.55 | 4.36 | 0.0001 | 5.08 | 5.41 | 0.0001 |
 | 757460 (2003 UP292) | 21.9 | 5.97 | 6.16 | 0.0001 | 3.84 | 3.44 | 0.0006 |
 
 Verdict of V2k30 against V4 over CCDs 3 and 4 ([verdict.txt](verdict.txt), gate `core-tess-known-body-gate`):
@@ -163,20 +184,20 @@ Verdict of V2k30 against V4 over CCDs 3 and 4 ([verdict.txt](verdict.txt), gate 
 
 | Group | Bodies | Mean change in z | Smallest visible change |
 |---|---|---|---|
-| all | 17 | +0.88 | 1.09 |
-| bright (V under 22) | 7 | +2.20 | 2.31 |
+| all | 18 | +0.89 | 1.03 |
+| bright (V under 22) | 8 | +2.06 | 2.01 |
 | faint | 10 | -0.04 | 0.69 |
 
 - The CCD 3 run alone read undecided with a smallest visible change of 1.42 in z over eight bodies.
 - The bright mean rises mostly through 84922 (+7.0), 523746 (+6.4) and 2010 WD81 (+3.8); the sign-flip test does not
   pass at 0.05.
-- Controls hold in both runs: the 10 lost bodies combine to z -1.81 (V4) and 0.79 (V2k30), the 17 backward tracks to
-  -0.50 and -2.61, inside the limit of 3.
-- Blind finds from the retained peak tables cover all 17 bodies on both sides. CCD 3 finds 470443 under V4 (threshold
+- Controls hold in both runs: the 10 lost bodies combine to z -1.81 (V4) and 0.79 (V2k30), the 18 backward tracks to
+  -0.42 and -2.76, inside the limit of 3.
+- Blind finds from the retained peak tables cover all 18 bodies on both sides. CCD 3 finds 470443 under V4 (threshold
   7.17) and under V2k30 (8.44). CCD 4 finds 84922, 2010 WD81 and Chaos under V4 (threshold 7.27,
   [blind-s19-ccd4-v4-results.md](../blind-s19-ccd4-v4-results.md)) and the same three under V2k30 (7.01). Four found
   before and the same four after: the blind finds agree with the undecided verdict.
-- The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 17 scored usable bodies.
+- The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 18 scored usable bodies.
 
 Limits of this run:
 
@@ -243,7 +264,7 @@ Both rows use 64 cores. Limits:
 
 - The gate reads forced scores; the blind finds enter as lists or from the peak tables of a search run, against the
   largest reversed value of that run (a single threshold, not the shell thresholds).
-- The 17 scored usable bodies of CCDs 3 and 4 bear a verdict on large changes alone.
+- The 18 scored usable bodies of CCDs 3 and 4 bear a verdict on large changes alone.
 - Injected bodies are Gaussians on rounded tracks. Real asteroids on JPL tracks give 0.80 of their expected flux in a
   scratch run (record K8), which is not part of this directory.
 

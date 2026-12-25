@@ -1,8 +1,8 @@
 # Results: V4 blind search of sector 19 camera 1 CCD 4
 
 The V4 background finds on CCD 4 the three known bodies that V2k30 finds, and no other peak stands above its
-threshold. With these tables the [known-body gate](known-body-gate/RESULT.md) reads blind finds for all 17 usable bodies
-of CCDs 3 and 4 on both sides; its verdict stays undecided. Predictions:
+threshold. With these tables the [known-body gate](known-body-gate/RESULT.md) reads blind finds for all 18 scored usable
+bodies of CCDs 3 and 4 on both sides; its verdict stays undecided. Predictions:
 [PREDICTIONS-blind-s19-ccd4-v4.md](PREDICTIONS-blind-s19-ccd4-v4.md). Tables: [blind-s19-ccd4/V4/](blind-s19-ccd4/V4/).
 
 ## Run
@@ -27,7 +27,7 @@ R = 7.268 (reversed, core 5,2, column 1373, row 728, 64.3 au); the next reversed
 6.630. Shell thresholds: 6.376, 6.575, 7.268, 7.162 ([thresholds.tsv](blind-s19-ccd4/V4/thresholds.tsv)). CCD 4 under
 V2k30: 7.013.
 
-## The nine usable bodies
+## The ten usable bodies
 
 Peak is the largest forward snr within 2 px among the 200 kept peaks of the body's core. Forced is the V4 score of
 [scores-ccd4-V4.npz](known-body-gate/scores-ccd4-V4.npz).
@@ -43,10 +43,12 @@ Peak is the largest forward snr within 2 px among the 200 kept peaks of the body
 | (1998 WS31) | not found | none within 5 px | | | 2.33 | not found |
 | (2004 TE282) | not found | none within 2 px (4.93 at 4.2 px) | | | 0.82 | not found |
 | (2004 TX357) | not found | none within 5 px | | | 0.32 | not found |
+| (2018 RW137) | not found | 5.249, below R | 0.59 | 48.3 | 4.55 | not found |
 
 The three found bodies are the only forward peaks above R ([admission.tsv](blind-s19-ccd4/V4/admission.tsv)); each
-passes the two-orbit vetting, and no reversed peak exceeds any of them. Unidentified peaks above R: 0. The unclassed
-body (2018 RW137) peaks at 5.249.
+passes the two-orbit vetting, and no reversed peak exceeds any of them. Unidentified peaks above R: 0. (2018 RW137), usable by
+the MPC orbit covariance ([known-body-gate/RESULT.md](known-body-gate/RESULT.md)), had no class when the predictions
+were written: P3 counts the six other bodies.
 
 ## Predictions
 
