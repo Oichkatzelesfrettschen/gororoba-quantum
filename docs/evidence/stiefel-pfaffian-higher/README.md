@@ -308,23 +308,23 @@ elements again. The argument is written and not formalized. A check at four poin
 
 ## Formalization
 
-gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers unless stated otherwise (files under
-`lean/GororobaMath/`):
+gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers unless stated otherwise:
 
 | Statement | Theorem | File, sha256 |
 |---|---|---|
-| det L_y = N^4 abs(f_n(z))^4, `f_4 = Q`, `f_5 = Q G`, Q does not divide f_n for n >= 6 | `det_mulLeft_real`, `cofactorPolynomial_three`, `cofactorPolynomial_four`, `not_normPolynomial_dvd_cofactorPolynomial` | `CayleyDickson/DoublyPureDeterminant.lean`, `4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33` |
-| An invertible Stiefel element for every n >= 6 | `exists_stiefel_invertible_real` | `CayleyDickson/StiefelEveryDimension.lean`, `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2` |
-| Dimension 2^n - 6 of the Stiefel zero divisors for every n >= 6, and 2^n - 7 on unit pairs; degree 2^(n-2) - 2 of f_n; nullity at least 4 at n = 5 | `dimH_stiefelZeroDivisorSet`, `dimH_stiefelSet`, `totalDegree_cofactorPolynomial`, `four_le_finrank_ker_stiefel` | `CayleyDickson/StiefelZeroDivisorDimension.lean`, `bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256` |
-| Theorem 2 (index groups of order 16) for every n >= 5 | `stiefel_zero_divisor_of_index_group` | `CayleyDickson/StiefelIndexGroup.lean`, `e120c6afc234d34287d851818281c4a1c1f74b3f2b4813c4001dbb652e59d34e` |
-| The corollary on four coordinates for every n >= 4, with five the least support for n >= 6 | `stiefel_zero_divisor_of_card_le_four`, `isLeast_card_stiefel_regular` | `CayleyDickson/StiefelSupport.lean`, `9759f22d15bb9365fc04fccf2bff339132ba9b200b8b8203fb9b5a78e628e27f` |
+| det L_y = N^4 abs(f_n(z))^4, `f_4 = Q`, `f_5 = Q G`, Q does not divide f_n for n >= 6 | `det_mulLeft_real`, `cofactorPolynomial_three`, `cofactorPolynomial_four`, `not_normPolynomial_dvd_cofactorPolynomial` | `lean/GororobaMath/CayleyDickson/DoublyPureDeterminant.lean`, `4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33` |
+| An invertible Stiefel element for every n >= 6 | `exists_stiefel_invertible_real` | `lean/GororobaMath/CayleyDickson/StiefelEveryDimension.lean`, `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2` |
+| Dimension 2^n - 6 of the Stiefel zero divisors for every n >= 6, and 2^n - 7 on unit pairs; degree 2^(n-2) - 2 of f_n; nullity at least 4 at n = 5 | `dimH_stiefelZeroDivisorSet`, `dimH_stiefelSet`, `totalDegree_cofactorPolynomial`, `four_le_finrank_ker_stiefel` | `lean/GororobaMath/CayleyDickson/StiefelZeroDivisorDimension.lean`, `bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256` |
+| Theorem 2 (index groups of order 16) for every n >= 5 | `stiefel_zero_divisor_of_index_group` | `lean/GororobaMath/CayleyDickson/StiefelIndexGroup.lean`, `e120c6afc234d34287d851818281c4a1c1f74b3f2b4813c4001dbb652e59d34e` |
+| The corollary on four coordinates for every n >= 4, with five the least support for n >= 6 | `stiefel_zero_divisor_of_card_le_four`, `isLeast_card_stiefel_regular` | `lean/GororobaMath/CayleyDickson/StiefelSupport.lean`, `9759f22d15bb9365fc04fccf2bff339132ba9b200b8b8203fb9b5a78e628e27f` |
 
 The dimension is the Hausdorff dimension in every neighborhood of every point of the set, in the coordinates z. The zero
 divisors are the y with y x = 0 for some x != 0. Not formalized: the irreducibility of Q and G and of f_n for n = 6, 7, 8, the
 components of {Q = f_n = 0}, the ranks at the explicit points of A_6 to A_8 and the other finite controls of this record, and
 [Shape modulo Q](#shape-modulo-q). The [A_5 README](../a5-stiefel-pfaffian-germs/README.md) lists what is open there, the identity
 D_14 = N |Q G|^2 for Koebisu's polynomial among it. The rank transport is formalized through C_z
-(`nullity_mk_add_two_rank_add_four` of `CayleyDickson/CzComplexKernel.lean`), not through A(z, conj z).
+(`nullity_mk_add_two_rank_add_four` of `lean/GororobaMath/CayleyDickson/CzComplexKernel.lean`, sha256
+`3c4d8eac72c7dffdea59ad3479f8d018f0a880a8363658aeea5717f4d08de9e7`), not through A(z, conj z).
 
 ## Open questions
 
