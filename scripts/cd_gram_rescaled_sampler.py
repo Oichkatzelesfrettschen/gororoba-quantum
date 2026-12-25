@@ -320,10 +320,15 @@ def bracket(value: Fraction) -> list[int]:
     return [int(value * NANO // 1), -int(-value * NANO // 1)]
 
 
-def summary_item(item: tuple[dict[str, Any], list[int], tuple[list[tuple[int, int]], int]]) -> dict[str, Any]:
-    prep, totals, (counts, raw_total) = item
-    n, m = prep["n"], prep["m"]
-    dim, letters = 1 << n, len(prep["defect"])
+SAMPLERS = ("rescaled", "pauli", *SERIES)
+
+
+def sampler_values(
+    prep: dict[str, Any], totals: list[int], spectrum: tuple[list[tuple[int, int]], int], k: int
+) -> dict[str, Any]:
+    """N, E[X^2] / N^2 and the truncation degree of each of the six samplers at degree k, exact."""
+    counts, raw_total = spectrum
+    dim, m, letters = 1 << prep["n"], prep["m"], len(prep["defect"])
     top = len(totals) - 1
     c_id, c_letter, total = weights(prep)
     q = {
@@ -335,37 +340,42 @@ def summary_item(item: tuple[dict[str, Any], list[int], tuple[list[tuple[int, in
         "pauli_centered": pauli_q(counts, 0, 1, raw_total, dim, top),
     }
     require(all(v[0] == 1 for v in q.values()), "q_0 = 1")
-    alpha = Fraction(total, prep["exact_floor"])
-    alpha_pauli = Fraction(c_id * dim + c_letter * raw_total, prep["exact_floor"] * dim)
     alphas = {
+        "rescaled": Fraction(total, prep["exact_floor"]),
+        "pauli": Fraction(c_id * dim + c_letter * raw_total, prep["exact_floor"] * dim),
         "monomial": Fraction(m + letters),
         "centered": Fraction(letters),
         "pauli_monomial": Fraction(m * dim + raw_total, dim),
         "pauli_centered": Fraction(raw_total, dim),
     }
+    trunc = truncation(prep, k)
+    expansions = {centered: series(prep, k, centered) for centered in (False, True)}
+    values: dict[str, tuple[Fraction, Fraction, int]] = {}
+    for name in SAMPLERS:
+        if name in ("rescaled", "pauli"):
+            values[name] = (*cell_values(trunc, alphas[name], q[name]), trunc["L"])
+        else:
+            ser = expansions[name.endswith("centered")]
+            values[name] = (*series_values(ser, alphas[name], q[name]), ser["J"])
+    return {"trunc": trunc, "values": values, "alphas": alphas}
+
+
+def summary_item(item: tuple[dict[str, Any], list[int], tuple[list[tuple[int, int]], int]]) -> dict[str, Any]:
+    prep, totals, spectrum = item
+    n, m = prep["n"], prep["m"]
     monomial = monomial_cells()
-    cells = {}
+    cells, alphas = {}, {}
     for k in prep["degrees"]:
-        trunc = truncation(prep, k)
-        norm, second = cell_values(trunc, alpha, q["rescaled"])
-        norm_p, second_p = cell_values(trunc, alpha_pauli, q["pauli"])
+        out = sampler_values(prep, totals, spectrum, k)
+        trunc, values, alphas = out["trunc"], out["values"], out["alphas"]
+        cost = {name: second * norm**2 for name, (norm, second, _) in values.items()}
+        norm, second, _ = values["rescaled"]
+        norm_p, second_p, _ = values["pauli"]
         approx = sum((trunc["gamma"][ell] * trunc["tau"][ell] for ell in range(trunc["L"] + 1)), Fraction(0))
         x = k * (prep["exact_floor"] + 0.5) / (GRID * m * m)
         log_norm, log_norm_p = log_fraction(norm), log_fraction(norm_p)
         mono = monomial[(n, tuple(prep["support"]), str(k))]
-        cheb_best = min(second * norm**2, second_p * norm_p**2)
-        others, lowest = {}, True
-        expansions = {centered: series(prep, k, centered) for centered in (False, True)}
-        for name in SERIES:
-            ser = expansions[name.endswith("centered")]
-            norm_s, second_s = series_values(ser, alphas[name], q[name])
-            lowest = lowest and (name == "monomial" or cheb_best < second_s * norm_s**2)
-            others[name] = {
-                "J": ser["J"],
-                "log_norm_micro": micro(log_fraction(norm_s)),
-                "moment_bracket_nano": bracket(second_s),
-                "log2_samples_micro": micro(log2_samples(second_s, norm_s)),
-            }
+        cheb_best = min(cost["rescaled"], cost["pauli"])
         cells[str(k)] = {
             "L": trunc["L"],
             "x_micro": micro(x),
@@ -377,9 +387,18 @@ def summary_item(item: tuple[dict[str, Any], list[int], tuple[list[tuple[int, in
             "pauli_rate_micro": micro(log_norm_p / x),
             "pauli_moment_bracket_nano": bracket(second_p),
             "pauli_log2_samples_micro": micro(log2_samples(second_p, norm_p)),
-            "best": "pauli" if second_p * norm_p**2 < second * norm**2 else "rescaled",
-            "chebyshev_lowest": lowest,
-            "series": others,
+            "best": "pauli" if cost["pauli"] < cost["rescaled"] else "rescaled",
+            "lowest": min(SAMPLERS, key=lambda name: cost[name]),
+            "chebyshev_lowest": all(cheb_best < cost[name] for name in SERIES if name != "monomial"),
+            "series": {
+                name: {
+                    "J": values[name][2],
+                    "log_norm_micro": micro(log_fraction(values[name][0])),
+                    "moment_bracket_nano": bracket(values[name][1]),
+                    "log2_samples_micro": micro(log2_samples(values[name][1], values[name][0])),
+                }
+                for name in SERIES
+            },
             "truncation_within_tolerance": abs(approx - trunc["exact"]) < TOLERANCE,
             "monomial_rate_micro": mono["rate_micro"],
             "monomial_log2_samples_micro": mono["log2_samples_micro"],
@@ -390,10 +409,10 @@ def summary_item(item: tuple[dict[str, Any], list[int], tuple[list[tuple[int, in
         "m": m,
         "exact_floor": prep["exact_floor"],
         "h_over_m": str(Fraction(prep["exact_floor"], 2 * GRID * m)),
-        "alpha": str(alpha),
-        "alpha_pauli": str(alpha_pauli),
-        "defect_letters": letters,
-        "pauli_weight_total": raw_total,
+        "alpha": str(alphas["rescaled"]),
+        "alpha_pauli": str(alphas["pauli"]),
+        "defect_letters": len(prep["defect"]),
+        "pauli_weight_total": spectrum[1],
         "cells": cells,
     }
 
@@ -507,6 +526,10 @@ def validate(result: dict[str, Any]) -> None:
                 require(c["chebyshev_lowest"], "chebyshev lowest")
             if any(best - o > 80 for o in others):
                 require(not c["chebyshev_lowest"], "chebyshev lowest")
+            logs = {"rescaled": c["log2_samples_micro"], "pauli": c["pauli_log2_samples_micro"]}
+            logs.update({name: c["series"][name]["log2_samples_micro"] for name in SERIES})
+            require(c["lowest"] in logs, "lowest sampler")
+            require(all(logs[c["lowest"]] - value <= 80 for value in logs.values()), "lowest sampler")
             mono = monomial[(r["n"], tuple(r["support"]), k_text)]
             require(c["monomial_rate_micro"] == mono["rate_micro"], "monomial rate")
             require(c["monomial_log2_samples_micro"] == mono["log2_samples_micro"], "monomial sample count")
@@ -672,17 +695,76 @@ def frontier_control() -> str:
     return "frontier"
 
 
-def self_test_job(item: tuple[int, tuple[int, ...]] | None) -> str:
-    return frontier_control() if item is None else self_test_item(item)
+def wiring_control() -> str:
+    """At n = 4, every sampler's N and second moment from sampler_values equal those of its explicit letter list: alpha
+    as the sum of absolute coefficients and q_i as traces of powers of sum |coefficient| (M (x) M)."""
+    n, support = 4, (1, 2, 10)
+    prep = prep_item((n, support))
+    dim, m = 1 << n, prep["m"]
+    k = prep["degrees"][0]
+    top = top_item(prep)
+    defect = tuple(tuple(pair) for pair in prep["defect"])
+    totals = [sum(col) for col in zip(*[block_sums((n, defect, d, top)) for d in range(dim)], strict=True)]
+    spectrum = pauli_spectrum(prep)
+    out = sampler_values(prep, totals, spectrum, k)
+    h = Fraction(prep["exact_floor"], 2 * GRID)
+    identity = np.eye(dim, dtype=np.int64)
+    defects = [(mat, Fraction(1)) for mat in letter_matrices(n, prep)]
+    walsh = shift_walsh(prep)
+    strings = [
+        (mat, Fraction(int(walsh[int(z)][int(chi)]), dim))
+        for (mat, _), (z, chi) in zip(pauli_maps(prep), zip(*np.nonzero(pauli_table(prep)), strict=True), strict=True)
+    ]
+    gram_int = np.array(gram_record.gram(n, gram_record.units(support)).tolist(), dtype=np.int64)
+    shifted_b = (gram_int.astype(object) - identity.astype(object) * h) / h
+    lists = {
+        "rescaled": ([(identity, (m - h) / h)] + [(a, c / h) for a, c in defects], shifted_b),
+        "pauli": ([(identity, (m - h) / h)] + [(a, c / h) for a, c in strings], shifted_b),
+        "monomial": ([(identity, Fraction(m))] + defects, gram_int),
+        "centered": (defects, gram_int - m * identity),
+        "pauli_monomial": ([(identity, Fraction(m))] + strings, gram_int),
+        "pauli_centered": (strings, gram_int - m * identity),
+    }
+    for name, (letters_list, operator) in lists.items():
+        rebuilt = sum((c * a.astype(object) for a, c in letters_list), np.zeros((dim, dim), dtype=object))
+        require(
+            bool((rebuilt == np.asarray(operator, dtype=object)).all()), name + ": the letters rebuild the operator"
+        )
+        alpha = sum((abs(c) for _, c in letters_list), Fraction(0))
+        scale = math.lcm(*(abs(c).denominator for _, c in letters_list))
+        ints = [(a, int(abs(c) * scale)) for a, c in letters_list]
+        total_int = sum(w for _, w in ints)
+        kron = sum((w * np.kron(a, a) for a, w in ints), np.zeros((dim * dim, dim * dim), dtype=np.int64))
+        degree = out["values"][name][2]
+        power, matrix, q = fmpz_mat(np.eye(dim * dim, dtype=np.int64).tolist()), fmpz_mat(kron.tolist()), [Fraction(1)]
+        for i in range(1, degree + 1):
+            power = power * matrix
+            q.append(Fraction(int(sum(power[j, j] for j in range(dim * dim))), total_int**i * dim * dim))
+        if name in ("rescaled", "pauli"):
+            norm, second = cell_values(out["trunc"], alpha, q)
+        else:
+            norm, second = series_values(series(prep, k, name.endswith("centered")), alpha, q)
+        require(out["alphas"][name] == alpha, name + ": alpha")
+        require(out["values"][name][:2] == (norm, second), name + ": N and E[X^2] / N^2 against explicit letters")
+    return "wiring"
+
+
+def self_test_job(item: tuple[int, tuple[int, ...]] | str) -> str:
+    if item == "frontier":
+        return frontier_control()
+    if item == "wiring":
+        return wiring_control()
+    require(not isinstance(item, str), "self-test job")
+    return self_test_item(item)  # type: ignore[arg-type]
 
 
 def self_test() -> None:
     """Controls on a support with m - h > 0 (n = 4) and one with m - h < 0 (n = 5); mutants fail."""
     prep = prep_item((5, (3, 12, 20, 27, 5)))
     require(Fraction(prep["exact_floor"], 2 * GRID) > prep["m"], "the n = 5 fixture has m - h < 0")
-    jobs: list[tuple[int, tuple[int, ...]] | None] = [(4, (1, 2, 10)), (5, (3, 12, 20, 27, 5)), None]
+    jobs: list[tuple[int, tuple[int, ...]] | str] = [(4, (1, 2, 10)), (5, (3, 12, 20, 27, 5)), "frontier", "wiring"]
     done = parallel.ordered_map(self_test_job, jobs, 1)
-    require(done == ["n = 4", "n = 5", "frontier"], "every control ran")
+    require(done == ["n = 4", "n = 5", "frontier", "wiring"], "every control ran")
     require(chebyshev_basis([Fraction(0), Fraction(0), Fraction(1)]) == [Fraction(1, 2), 0, Fraction(1, 2)], "t^2")
     print("self-test passed")
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import functools
 import sys
 from fractions import Fraction
@@ -59,11 +60,24 @@ def test_chebyshev_basis_of_known_polynomials() -> None:
     )
 
 
-def row(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+MONOMIAL = {"rate_micro": 10**7, "log2_samples_micro": 10**9}
+
+
+@functools.cache
+def cached_row() -> dict[str, Any]:
     prep, totals, spectrum = small()
-    monomial = {(4, (1, 2, 10), str(k)): {"rate_micro": 10**7, "log2_samples_micro": 10**9} for k in prep["degrees"]}
-    monkeypatch.setattr(record, "monomial_cells", lambda: monomial)
-    return record.summary_item((prep, totals, spectrum))
+    original = record.monomial_cells
+    record.monomial_cells = lambda: {(4, (1, 2, 10), str(k)): MONOMIAL for k in prep["degrees"]}
+    try:
+        return record.summary_item((prep, totals, spectrum))
+    finally:
+        record.monomial_cells = original
+
+
+def row(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    prep, _, _ = small()
+    monkeypatch.setattr(record, "monomial_cells", lambda: {(4, (1, 2, 10), str(k)): MONOMIAL for k in prep["degrees"]})
+    return copy.deepcopy(cached_row())
 
 
 def test_a_summary_row_respects_the_proved_bound(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -107,6 +121,7 @@ def test_validate_rejects_a_wrong_alpha(monkeypatch: pytest.MonkeyPatch) -> None
         ("pauli_rate_micro", 1),
         ("pauli_log2_samples_micro_shift", 1000),
         ("series", {}),
+        ("lowest", "other"),
     ],
 )
 def test_validate_rejects_a_tampered_cell(monkeypatch: pytest.MonkeyPatch, field: str, value: object) -> None:

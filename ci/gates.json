@@ -6455,7 +6455,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_rescaled_sampler.py --self-test",
       "name": "core-cd-gram-rescaled-sampler-self-test",
-      "seconds": 2.3
+      "seconds": 2.6
     },
     {
       "suite": "core",
