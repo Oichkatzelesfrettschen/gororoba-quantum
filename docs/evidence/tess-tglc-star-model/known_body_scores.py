@@ -51,7 +51,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "gororoba_quantum"), str(HERE), str(HERE / "search-limits")]
 
-from tess.known_body_gate import Forced, controls_hold, judge, judge_set  # noqa: E402
+from tess.known_body_gate import BRIGHT_V, Forced, controls_hold, judge, judge_set  # noqa: E402
 
 BODIES = HERE / "known-body-gate/bodies.tsv"
 # The smallest after score of judge-set, as a ratio of the before score of the same body.
@@ -330,6 +330,14 @@ def judge_cmd(
     )
     head = "on the bodies scored in both runs:" if incomplete else "verdict:"
     print(f"{head} {result.verdict}", *result.reasons, sep="; ")
+    change = {n: new["usable"][n].z - old["usable"][n].z for n in both}
+    groups = {
+        "all": list(change),
+        "bright": [n for n in change if magnitude[n] < BRIGHT_V],
+        "faint": [n for n in change if magnitude[n] >= BRIGHT_V],
+    }
+    means = ", ".join(f"{k} {np.mean([change[n] for n in v]):+.2f} ({len(v)})" for k, v in groups.items() if v)
+    print("mean change in z (bodies):", means)
     print("smallest visible change:", ", ".join(f"{k} {v:.2f}" for k, v in result.smallest_visible.items()))
     if result.untested_groups:
         print("too few bodies to test:", ", ".join(result.untested_groups))

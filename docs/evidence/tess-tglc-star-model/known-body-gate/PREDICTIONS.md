@@ -133,3 +133,7 @@ CCDs, and the controls of both runs hold. (b) The verdict is undecided. (c) The 
 bodies lies between 0.4 and 1.2 in z. (d) Among the finds of CCD 3 the two runs lose and gain none.
 Counts against: (a) a skipped usable CCD 4 body or a failed control; after a failed control the command gives no
 verdict, and (b) to (d) stay untested. (b) better or worse. (c) a value outside 0.4 to 1.2. (d) a lost or new find.
+
+Outcome of K12, 2026-12-25T11:53Z ([verdict.txt](verdict.txt)): held. (a) All nine usable CCD 4 bodies have a score in
+both runs, 17 usable bodies are scored in both, and the controls hold. (b) Undecided. (c) The smallest visible mean
+change of all bodies is 1.09 in z. (d) Both runs find 470443 alone among the CCD 3 bodies.

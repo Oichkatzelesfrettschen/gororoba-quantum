@@ -1,0 +1,13 @@
+verdict: undecided
+mean change in z (bodies): all +0.88 (17), bright +2.20 (7), faint -0.04 (10)
+smallest visible change: all 1.09, bright 2.31, faint 0.69
+peak tables of the before run, CCD 3: threshold 7.1667 on snr
+peak tables of the after run, CCD 3: threshold 8.4373 on snr
+peak tables of the after run, CCD 4: threshold 7.0133 on snr
+blind finds from peak tables: 8 bodies covered by both runs, 9 skipped
+skipped, core not covered by both runs: (1998 WS31); (2004 TE282); (2004 TX357); (2010 VE253); (2010 WD81); 143991 (2003 YO179); 19521 Chaos (1998 WH24); 757460 (2003 UP292); 84922 (2003 VS2)
+found in the before run: 470443 (2007 XV50)
+found in the after run: 470443 (2007 XV50)
+verdict: undecided
+mean change in z (bodies): all +0.88 (17), bright +2.20 (7), faint -0.04 (10)
+smallest visible change: all 1.09, bright 2.31, faint 0.69
