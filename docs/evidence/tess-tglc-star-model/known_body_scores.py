@@ -174,14 +174,19 @@ def load(*paths: Path) -> dict[str, dict[str, Forced]]:
     """The stored scores of one run by group: usable, lost and backward, over the union of its score files."""
     kind_of = {b["name"]: b["class"] for b in read_bodies()}
     groups: dict[str, dict[str, Forced]] = {"usable": {}, "lost": {}, "backward": {}}
+    earlier: set[str] = set()
     for path in paths:
+        held: set[str] = set()
         with np.load(path) as data:
             for key in data.files:
                 kind, name = key.split("|", 1)
-                group = groups["backward" if kind == "backward" else kind_of[name]]
-                if name in group:
+                if name in earlier:
                     raise ValueError(f"two score files of one run hold {name}")
-                group[name] = Forced(float(data[key][0]), data[key][1:])
+                held.add(name)
+                groups["backward" if kind == "backward" else kind_of[name]][name] = Forced(
+                    float(data[key][0]), data[key][1:]
+                )
+        earlier |= held
     return groups
 
 

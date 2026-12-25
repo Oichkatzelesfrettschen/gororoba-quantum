@@ -59,7 +59,9 @@ def combined_z(p_values: Sequence[float]) -> float:
 
 
 def sign_flip_p(differences: Sequence[float] | np.ndarray) -> float:
-    """One-sided exact sign-flip p of a positive mean: the share of sign patterns with a sum at least as large."""
+    """One-sided exact sign-flip p of a positive mean: the share of sign patterns with a sum at least as large.
+
+    A sum within the tolerance 1e-12 * max(1, sum of |differences|) below the observed sum counts as a tie."""
     d = np.asarray(differences, float)
     if not len(d) or not np.isfinite(d).all():
         raise ValueError("the sign-flip test needs finite differences")

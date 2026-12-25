@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,15 +27,16 @@ def read(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f, delimiter="\t"))
 
 
-def body_table() -> tuple[str, list[str]]:
+def select(
+    forced: list[dict[str, str]],
+    censuses: Mapping[int, Mapping[str, dict[str, str]]],
+    errors: Mapping[str, tuple[str, str]],
+) -> tuple[str, list[str]]:
     """The text of bodies.tsv and the bodies left out for lack of an error estimate."""
-    errors = {r["name"]: (r["ra_3s"], r["dec_3s"]) for r in read(HERE / "uncertainty.tsv")}
-    forced = read(EVIDENCE / "in-grid-forced-scores/fixed-exclusion/forced-scores.tsv")
     lines = ["name\tclass\tV\tdelta_au\tcolumn\trow\tsigma3_arcsec\tccd"]
     left_out: list[str] = []
     seen: set[str] = set()
-    for ccd, table in CENSUS.items():
-        census = {r["name"]: r for r in read(EVIDENCE / table)}
+    for ccd, census in censuses.items():
         names = [r["name"] for r in forced if r["ccd"] == str(ccd)]
         names += [
             name
@@ -57,6 +59,14 @@ def body_table() -> tuple[str, list[str]]:
             delta = f"{float(r['delta_au']):.3f}"
             lines.append("\t".join([name, kind, r["V"], delta, r["column"], r["row"], f"{sigma:.3g}", str(ccd)]))
     return "\n".join(lines) + "\n", left_out
+
+
+def body_table() -> tuple[str, list[str]]:
+    """select over the retained tables."""
+    errors = {r["name"]: (r["ra_3s"], r["dec_3s"]) for r in read(HERE / "uncertainty.tsv")}
+    forced = read(EVIDENCE / "in-grid-forced-scores/fixed-exclusion/forced-scores.tsv")
+    censuses = {ccd: {r["name"]: r for r in read(EVIDENCE / table)} for ccd, table in CENSUS.items()}
+    return select(forced, censuses, errors)
 
 
 def main() -> int:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import csv
 import io
+import itertools
 import math
 import sys
 import tempfile
@@ -25,7 +26,7 @@ import break_even  # noqa: E402
 import known_body_scores as kbs  # noqa: E402
 
 from tess.blind_search import huber_kappa, matched_filter, score_images  # noqa: E402
-from tess.known_body_gate import Forced, combined_z, controls_hold, judge, judge_set, sign_flip_p  # noqa: E402
+from tess.known_body_gate import EXACT_BODIES, Forced, combined_z, controls_hold, judge, judge_set, sign_flip_p  # noqa: E402
 from tess.score_budget import bin_noise, leading_loss, score_budget  # noqa: E402
 
 NULL = np.linspace(-2.0, 2.0, 401)
@@ -474,11 +475,11 @@ class Command(unittest.TestCase):
         self.assertTrue(math.isnan(kbs.body_and_null(scores, 62, 20)[0]))
 
 
-def peak_table(folder: str, name: str, rows: list[tuple[str, float, float, float]]) -> Path:
-    """A peak table of (core, value, column, row) rows on the statistic snr."""
+def peak_table(folder: str, name: str, rows: list[tuple[str, float, float, float]], statistic: str = "snr") -> Path:
+    """A peak table of (core, value, column, row) rows on one statistic."""
     path = Path(folder) / f"{name}.tsv"
     text = "core\trank\tstatistic\tvalue\tcolumn\trow\n"
-    text += "".join(f"{core}\t1\tsnr\t{value}\t{column}\t{row}\n" for core, value, column, row in rows)
+    text += "".join(f"{core}\t1\t{statistic}\t{value}\t{column}\t{row}\n" for core, value, column, row in rows)
     path.write_text(text)
     return path
 
@@ -511,6 +512,31 @@ class Peaks(unittest.TestCase):
         self.assertEqual(self.finds(7.1, 1.9), {self.NAME})
         self.assertEqual(self.finds(7.1, 2.1), set())
         self.assertEqual(self.finds(7.0, 0.0), set())
+
+    def test_the_radius_is_euclidean_and_closed_at_two_pixels(self) -> None:
+        def found(dx: float, dy: float) -> set[str]:
+            forward = peak_table(self.folder, "forward", [(self.core, 9.0, self.column + dx, self.row + dy)])
+            return kbs.peak_finds(3, forward, self.reverse).found
+
+        self.assertEqual(found(1.4, 1.4), {self.NAME})
+        self.assertEqual(found(1.5, 1.5), set())
+        self.assertEqual(math.hypot((self.column + 2.0) - self.column, 0.0), 2.0)
+        self.assertEqual(found(2.0, 0.0), {self.NAME})
+        self.assertEqual(found(2.000001, 0.0), set())
+
+    def test_the_threshold_is_the_largest_reversed_value(self) -> None:
+        for values in ((3.0, 7.0), (7.0, 3.0)):
+            reverse = peak_table(self.folder, "reverse2", [(self.core, v, 1.0, 1.0) for v in values])
+            for value, found in ((5.0, set()), (7.1, {self.NAME})):
+                forward = peak_table(self.folder, "forward", [(self.core, value, self.column, self.row)])
+                finds = kbs.peak_finds(3, forward, reverse)
+                self.assertEqual((finds.threshold, finds.found), (7.0, found))
+
+    def test_tables_of_the_robust_statistic_alone_are_read(self) -> None:
+        forward = peak_table(self.folder, "forward", [(self.core, 9.0, self.column, self.row)], "robust")
+        reverse = peak_table(self.folder, "reverse", [(self.core, 7.0, 1.0, 1.0)], "robust")
+        finds = kbs.peak_finds(3, forward, reverse)
+        self.assertEqual((finds.statistic, finds.threshold, finds.found), ("robust", 7.0, {self.NAME}))
 
     def test_exchanged_directions_find_nothing(self) -> None:
         _, forward, reverse = self.tables("forward", 9.0, 0.0)
@@ -548,7 +574,15 @@ class Peaks(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn(f"lost blind find: {self.NAME}", text)
 
+    def test_a_find_of_both_runs_is_no_loss(self) -> None:
+        status, text = self.judge(self.tables("had", 9.0, 0.0), self.tables("kept", 9.0, 1.0))
+        self.assertEqual(status, 0)
+        self.assertNotIn("lost blind find", text)
+        self.assertIn(f"found in the after run: {self.NAME}", text)
+
     def test_an_uncovered_core_is_a_skip_and_never_a_miss(self) -> None:
+        _, covered = self.judge(self.tables("had", 9.0, 0.0), self.tables("there", 9.0, 0.0))
+        self.assertIn(f"found in the after run: {self.NAME}", covered)
         status, text = self.judge(self.tables("had", 9.0, 0.0), self.tables("elsewhere", 9.0, 0.0, core="0,0"))
         self.assertEqual(status, 0)
         self.assertNotIn("lost blind find", text)
@@ -561,6 +595,17 @@ class Peaks(unittest.TestCase):
 
         self.assertEqual(kbs.CORE, blind_search_ccd.CORE)
         self.assertEqual((kbs.FIRST_COLUMN, kbs.FIRST_ROW), (known_bodies_ccd.COLUMNS[0], known_bodies_ccd.ROWS[0]))
+
+    def test_core_of_labels_a_place_as_the_search_does(self) -> None:
+        import in_grid_forced_scores as fs
+        import known_bodies_ccd
+
+        (c0, c1), (r0, r1) = known_bodies_ccd.COLUMNS, known_bodies_ccd.ROWS
+        nx, ny, size = c1 - c0 + 1, r1 - r0 + 1, kbs.CORE
+        xs, ys = ([-1, 0, 1, size - 1, size, n - size - 1, n - size, n - 2, n - 1, n] for n in (nx, ny))
+        for x, y in itertools.product(xs, ys):
+            i, j = fs.core_of(x, y, nx, ny)
+            self.assertEqual(kbs.core_of(x + c0, y + r0), f"{i},{j}", (x, y))
 
     @pytest.mark.audit
     def test_retained_tables_give_the_retained_recoveries(self) -> None:
@@ -649,10 +694,70 @@ class Ccds(unittest.TestCase):
             self.assertIn("scored in one run only (usable)", out.getvalue())
             self.assertIn("two score files of one run hold", out.getvalue())
 
+    def test_a_body_split_over_two_score_files_is_refused(self) -> None:
+        command = Command()
+        name = "470443 (2007 XV50)"
+        with tempfile.TemporaryDirectory() as d:
+            whole = command.store(d, "whole", 0.0, ccd=3)
+            with np.load(whole) as data:
+                rows = {key: data[key] for key in data.files}
+            first, second = Path(d) / "first.npz", Path(d) / "second.npz"
+            np.savez(second, allow_pickle=False, **{f"backward|{name}": rows.pop(f"backward|{name}")})
+            np.savez(first, allow_pickle=False, **rows)
+            with self.assertRaisesRegex(ValueError, "two score files of one run hold"):
+                kbs.load(first, second)
+
+    def test_a_body_of_one_side_stays_out_of_the_printed_verdict(self) -> None:
+        command = Command()
+        name = "470443 (2007 XV50)"
+        total = sum(b["class"] == "usable" for b in kbs.read_bodies())
+        with tempfile.TemporaryDirectory() as d:
+            base, up = command.store(d, "base", 0.0), command.store(d, "up", 0.5)
+            partial = command.partial(d, up, f"body|{name}", "partial")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(kbs.judge_cmd(base, partial, set(), set()), 1)
+            self.assertRegex(out.getvalue(), rf"mean change in z \(bodies\): all \S+ \({total - 1}\),")
+
+    def test_the_sign_flip_test_equals_an_enumeration_of_the_signs(self) -> None:
+        mixed = [3.0, -3.0, 0.0, 1.5, 1.5, -2.0, 5.0, -0.5, 4.0, 1.0]
+        for n in range(1, 11):
+            for d in (mixed[:n], [-x for x in mixed[:n]], [1.0] * n):
+                patterns = itertools.product((1, -1), repeat=n)
+                signed = [sum(s * x for s, x in zip(signs, d, strict=True)) for signs in patterns]
+                self.assertEqual(sign_flip_p(d), sum(v >= sum(d) for v in signed) / 2**n, d)
+
     def test_the_sign_flip_test_is_exact_up_to_its_bound(self) -> None:
+        self.assertEqual(EXACT_BODIES, 24)
         self.assertEqual(sign_flip_p(np.ones(18)), 2.0**-18)
         with self.assertRaises(ValueError):
             sign_flip_p(np.ones(25))
+
+    def test_the_selection_rule_holds_each_cut(self) -> None:
+        import make_bodies
+
+        def body(name: str, **cut: str) -> dict[str, str]:
+            row = {"name": name, "V": "21.9", "delta_au": "29.9", "on_science_pixels": "true"}
+            return row | {"column": "100", "row": "200"} | cut
+
+        rows = [
+            body("inside"),
+            body("faint", V="22.0"),
+            body("far", delta_au="30.0"),
+            body("off", on_science_pixels="false"),
+            body("lost"),
+            body("edge"),
+            body("no ra"),
+            body("no dec"),
+            body("forced", V="25.0", delta_au="40.0", on_science_pixels="false"),
+        ]
+        errors = {r["name"]: ("1", "1") for r in rows}
+        errors |= {"lost": ("1", "5.0"), "edge": ("4.99", "1"), "no ra": ("n.a.", "1"), "no dec": ("1", "n.a.")}
+        forced = [{"name": "forced", "ccd": "3"}]
+        text, left_out = make_bodies.select(forced, {3: {r["name"]: r for r in rows}}, errors)
+        classes = [tuple(line.split("\t")[:2]) for line in text.splitlines()[1:]]
+        self.assertEqual(classes, [("forced", "usable"), ("inside", "usable"), ("lost", "lost"), ("edge", "usable")])
+        self.assertEqual(left_out, ["no ra", "no dec"])
 
     @pytest.mark.audit
     def test_the_body_table_follows_its_generator(self) -> None:
