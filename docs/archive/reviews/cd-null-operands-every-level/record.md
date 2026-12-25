@@ -2,7 +2,7 @@
 
 One brief of six claims: the theorem at every level; the table in odd characteristic; the doubling formulas; the norms and the Laplacian; the strength of the verifiers; the
 wording of the rows. DeepSeek v4.1 flash (effort high) read commit 6b139b16d and Iceman contributor (default effort) read 9e237fc5b, both through `opencode` with programs of their own. GLM 5.3
-through `vibe` reached its time limit and left no report. The `agy` seat was empty: its quota returns on 2026-12-26.
+through `vibe` reached its time limit and left no report. The Advisor read the plan and the first computations; on the finished commits it timed out twice, so it has not read them. The `agy` seat was empty: its quota returns on 2026-12-26.
 
 | Finding | Reader | Verdict | Action |
 |---|---|---|---|
