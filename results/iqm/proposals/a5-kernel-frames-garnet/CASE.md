@@ -64,7 +64,7 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 ## Mock run
 
 Job `first-a` ran on `garnet:mock` on 2026-12-25 (UTC) in `results/iqm/runs/2026-12-25T005319Z-garnet_mock-a5-kernel-frames-garnet-first-a`: 100 circuits completed, 0 credits, compile estimate 8.29 s against 7.96 s
-in the runtime model. The estimate of the mock runs above that of the chip: for the second-star case 8.12 s against 5.35 s, billed 6 s. The analysis refuses the run, as it must. The vendor returns no compiled form, so one pulse
+in the runtime model. The estimate of the mock runs above that of the chip: for the second-star case 8.12 s against 5.35 s, billed 6 s. The analysis refuses the run, as it must. The case rebuilt on the later calibration set passed its own mock run, `first-b` in `2026-12-25T041751Z-garnet_mock-a5-kernel-frames-garnet-first-b`, 11 s before the first paid job: completed, 0 credits, the same estimate. The vendor returns no compiled form, so one pulse
 sequence for all frames rests on the submitted form and the vendor's published rule. The mock uses its own calibration set and keeps 25 percent of the shots, as its earlier runs did, so its counts say nothing about the chip.
 
 ## Result
@@ -77,16 +77,20 @@ Jobs `first-a` and `first-b` completed on calibration set `7e0a2ceb-14e5-4a6f-aa
 | s808 (exact 8) | -0.05 +- 0.13 | +0.08 +- 0.07 | +0.10, +0.06 | no (p = 0.086) | quiet |
 
 - **The prediction failed.** O of s124 was predicted between +0.3 and +0.9 and reads -0.12, within one standard error of the exact value. By the rule stated before the run this counts against a stable displacement: the circuits are those that read
-  +0.83 on 2026-11-28 (3.3 standard errors away) and +0.41 on 2026-11-30 (1.8). The bias of November belongs to a state of the chip, or to a cause that this calibration removed. The run does not tell these apart.
+  +0.83 on 2026-11-28 and +0.41 on 2026-11-30, which lie 3.3 and 1.8 combined standard errors above this reading. The test is weak: at this run's error O lies 1.6 standard errors below the lower end of the prediction. "Not seen again" holds, "gone" is not shown. If the bias of November is gone, it belonged to a state of the chip or to a cause that
+  this calibration removed; the run does not tell these apart.
 - **Averaging did not help here.** The compiled circuit lies nearer the exact value than the frame mean does. F of s124 is 2.7 standard errors low, below the threshold of 3.
 - Controls: equal circuits agree (chi-square 9.4 on 20 and 12.3 on 12 degrees of freedom), and the kept share of frames scatters as that of equal copies does (ratio 1.07, p = 0.47).
 
 Exploratory, read after the verdict:
 
-- "Frames differ" for s124 misses its level by 0.0003. The factor 1.54 on the noise came from the November runs, and equal circuits show no excess here (0.47 per degree of freedom for s124). At shot noise alone the difference has p = 0.00001. The two sendings of one
+- "Frames differ" for s124 misses its level by 0.0003. The factor 1.54 on the noise came from the November runs, and equal circuits show no excess here (0.47 per degree of freedom for s124). At shot noise alone the difference has p = 0.000007. The two sendings of one
   frame agree within 0.07 in both jobs, while frames range from -1.9 to +0.6. Frames of s124 therefore probably differ by about 0.5; a new run with a level set for its own noise would have to show it.
-- The contrast of the compiled s124 circuits is 0.35, against 0.66 in both November runs (s808: 0.59 against 0.82 and 0.84). That doubles the error of O and makes this run weaker than planned. The listed CZ fidelities of the star are 0.986 to 0.989 against 0.990 to 0.993; whether that
-  accounts for the loss is not computed.
+- The contrast of the compiled s124 circuits is 0.35, against 0.66 in both November runs (s808: 0.59 against 0.82 and 0.84). That doubles the error of O and makes this run weaker than planned. **The published calibration does not explain it**
+  (`scripts/iqm_kernel_contrast.py`, record [contrast.json](contrast.json)): a model with the gate, coherence and readout figures of each run and no fitted number gives 0.70 and 0.66 for the November runs, which measured 0.66 and 0.66, and 0.63 for this one, which
+  measured 0.35. The fall of the listed CZ fidelities from 0.990-0.993 to 0.986-0.989 is inside that model. The extra loss is a factor 0.55 for s124 (29 CZ) and 0.69 for s808 (9 CZ), so it does not grow in proportion to the depth: two points allow a part of about 24 percent at zero depth and
+  1.1 percent a CZ. The herald also dropped more shots (0.78 kept against 0.89). Reset and herald settings equal those of 2026-11-30, and the calibration was younger than on that day (2 hours against 19). A larger error in preparation or readout than listed fits both signs; that is a hypothesis.
+  Its test: the fraction of zeros and ones of prepared |0000> and |1111> under the herald, in the same job as the kernel circuits.
 
 ## Residual risk
 

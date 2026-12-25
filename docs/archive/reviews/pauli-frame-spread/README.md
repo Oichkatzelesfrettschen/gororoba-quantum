@@ -151,3 +151,18 @@ Proceed: the submitted body holds the 100 circuits of the case. It expects 6 s b
 | No quantum advantage; the method is randomized compiling (two papers from memory) | Adopted. Both papers were looked up and exist as cited |
 
 It confirmed the identity 8 + 8r = 16 D_c / (D_c + D_r) and the values 4 and 8 from the ranks and from the submitted circuits.
+
+## Results of the two Garnet jobs, head 0e7d635f4
+
+Three readers recomputed the verdict table from the raw shots and agree with it; two of them used their own arithmetic. The rule scripts did not change after the commit before the first job.
+
+| Reader and finding | Disposition |
+|---|---|
+| Iceman (fix first): "3.3 standard errors away" reads as the distance from zero | Fixed: combined errors above this reading |
+| Iceman, GLM 5.3: the mock run of the rebuilt case is missing in the record | Fixed |
+| Iceman: the listed CZ fidelities fell and may explain the lost contrast; Beam: the only numbered candidate | Refuted by computation: a model with the published figures falls from 0.66 to 0.63, the measurement to 0.35 |
+| GLM 5.3 (record stands): p at shot noise is 0.000007, not 0.00001 | Fixed |
+| GLM 5.3: this reading lies 2.4 and 3.7 standard errors from the November readings | Kept at 1.8 and 3.3, which combine the errors of both runs |
+| Beam (record stands): O lies 1.6 standard errors below the lower end of the prediction | Adopted: the record now calls the test weak |
+| Iceman, GLM 5.3: the one follow-up with value is a repeat on the first star with a level registered for its own noise | Noted. The lost contrast comes first, since it halves the power of any repeat |
+| Iceman: "pooled copies" are means of frequencies | Kept: 0.003 apart |

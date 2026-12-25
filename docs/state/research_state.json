@@ -18558,7 +18558,7 @@
       "evidence_class": "preregistered hardware inference",
       "status": "established",
       "statement": "On the Garnet star QB13, QB3, QB8, QB9 on one calibration set, the framed A_5 kernel case reads both operands quiet: the compiled circuits lie -0.12 +- 0.26 (e_1 + i e_18, exact 4) and -0.05 +- 0.13 (e_1 + i e_10, exact 8) off the exact nullity, and the means over 20 random Pauli frames -0.41 +- 0.15 and +0.08 +- 0.07, each below 3 standard errors or 0.3. The predicted compiled offset of +0.3 to +0.9 for e_1 + i e_18 did not occur.",
-      "boundary": "Two jobs within a minute on one star. The contrast of the e_1 + i e_18 circuits was 0.35 against 0.66 in the November runs, so the error of the compiled reading is twice the earlier one. The difference between frames misses its registered level 0.005 with p = 0.0053; its reading at shot noise alone is exploratory. The case separates no state of the chip from an effect of the new calibration.",
+      "boundary": "Two jobs within a minute on one star. The contrast of the e_1 + i e_18 circuits was 0.35 against 0.66 in the November runs, so the error of the compiled reading is twice the earlier one, and the reading lies 1.6 standard errors below the lower end of the prediction; the published calibration predicts a contrast of 0.63. The difference between frames misses its registered level 0.005 with p = 0.0053; its reading at shot noise alone is exploratory. The case separates no state of the chip from an effect of the new calibration.",
       "documents": [
         "results/iqm/proposals/a5-kernel-frames-garnet/CASE.md",
         "docs/design/pauli-frame-spread.md"

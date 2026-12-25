@@ -169,7 +169,7 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
 
 ## Garnet, first star: result
 
-Both operands read quiet on 2026-12-25 (UTC). O of s124 is -0.12 +- 0.26, outside the predicted +0.3 to +0.9, so the displacement of November did not return on the same circuits. The second star was not sent. Numbers, controls and exploratory readings:
+Both operands read quiet on 2026-12-25 (UTC). O of s124 is -0.12 +- 0.26, outside the predicted +0.3 to +0.9, so the displacement of November was not seen again on the same circuits, at twice the earlier error. The signal of s124 was half that of November, and the published calibration does not explain the loss. The second star was not sent. Numbers, controls and exploratory readings:
 [case record](../../results/iqm/proposals/a5-kernel-frames-garnet/CASE.md).
 
 ## Limits

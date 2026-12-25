@@ -10,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import iqm_kernel_contrast as contrast  # noqa: E402
 import iqm_kernel_frames as case  # noqa: E402
 import pauli_frames as frames  # noqa: E402
 
@@ -164,3 +165,10 @@ def test_the_retained_runs_give_the_recorded_analysis() -> None:
     )
     recorded = json.loads((second / "analysis.json").read_text(encoding="utf-8"))
     require(case.analyze_runs([first, second], case.CASE_DIR) == recorded, "the analysis replays from the raw shots")
+
+
+def test_the_calibration_explains_the_contrast_of_november_alone() -> None:
+    found = contrast.build()
+    require(found == json.loads(contrast.RECORD.read_text(encoding="utf-8")), "the contrast record replays")
+    loss = {name: row["excess_loss"]["s124"] for name, row in found["runs"].items()}
+    require(all((value > 0.5) == name.startswith("2026-12") for name, value in loss.items()), f"{loss}")
