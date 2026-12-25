@@ -198,6 +198,7 @@ counts it without excess, against 0.29 to 0.48 on slabs 1 to 4. The registered u
 | Largest affine error | below 0.5 px | 0.082 px; 0.026 to 0.053 px on slabs 1 to 5 |
 | Admitted slab 6 points tested in sector 73 | 0 | 0 of 1,893, beside 0 of 3,822 in blind-s19-ccd3-wide-sizing.json; 262 are tested in sector 59 |
 | Admitted lattice points of slab 6 | 4.8e9 to 1.33e10 | 5.26e9 (standard error 0.06e9), 0.98 of the 5.37e9 in blind-s19-ccd3-wide-sizing.json |
+| Members the family build would keep in slab 6 (tested in sector 59 or 73) | not predicted | 7.3e8 (standard error 0.4e8), an estimate: 5.26e9 times 262 / 1,893; no family was built |
 | Share of the planes at -1 and 1 along axis 3 | under 1 percent | 0: neither plane holds a sample inside the cube |
 
 - Outputs: [the prefilter check](blind-s19-ccd3-wide-prefilter-check.json) and
@@ -208,9 +209,12 @@ counts it without excess, against 0.29 to 0.48 on slabs 1 to 4. The registered u
   stands on the larger set.
 - The verdict above keeps its scope of slabs 1 to 5. The wide record is closed, and no wide score has run.
 - Slab 0 (15 to 20 au) has a second defect that changes no result. A corner probe lies so far off a strip that the pixel
-  polynomial overflows, so its generators are not finite and it has no lattice count (`generators_finite` is false in the
-  check). It admits 0 of 200,000 points here and 0 of 400,000 in the sizing. Such a slab
-  with admitted points now stops the family build and the member count, and fails the check.
+  polynomial grows past any use. On the CPU path of this check it overflows, the generators are not finite, and the slab
+  has no lattice count (`generators_finite` is false). The earlier GPU runs read finite and meaningless values from the same
+  probe: 1.8e155 cells in blind-s19-ccd3-wide-sizing.json, and q = 5.6e-156 in the census. The slab admits 0 of 200,000
+  points here and 0 of 400,000 in the sizing. Generators that are not finite now stop the family build of a slab with
+  admitted points, the member count and the census, and the check counts such points as lost. Finite and meaningless
+  generators stay possible, and the census's draw ceiling is the test that refused them.
 
 ## Seeds
 

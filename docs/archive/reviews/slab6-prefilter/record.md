@@ -39,4 +39,18 @@ The agy run exited 5: branch-tracking entries of the shared git config changed w
 | F9 | opencode | The census's own refusal is unreachable, since the scorer raises first | survives: the record names both |
 
 A sentence written for F8 said that the center plane carries the continuum's density. It was wrong and is replaced: the ratio is
-the width of the admitted region in lattice steps.
+the size of the admitted region in lattice steps, marked as an inference.
+
+## Advisor
+
+Read 36785fe51 last among the local readers. It confirmed every disposition of F1 to F9, with the boundaries of F3 and F6, and
+asked for these changes before the hosted round:
+
+| Id | Finding | Outcome |
+|---|---|---|
+| A1 | The record gives admitted lattice points where a family build keeps the members tested in a later sector | survives: 7.3e8 members added as a derived estimate |
+| A2 | The slab 0 sentence contradicts two retained outputs, whose values are finite | survives: scoped to the CPU path, with both values cited |
+| A3 | Other callers take the generators directly | the units of `blind_s19_ccd3_wide_fused_unit.py` all build a `Lattice`; the census stopped on the integer conversion of a NaN and now refuses by name |
+| A4 | The width of the admitted region is an inference no reader saw | survives: marked |
+| A5 | The pull-request body named the former test counts and omitted the generator guard | survives: body rewritten |
+| A6 | The checks had been read on an earlier head | lint, spelling and types pass on 36785fe51 |

@@ -182,6 +182,7 @@ def sample_slab(world, slab, rate, gen_t, device, chunk, log, max_draws, admit_c
     later = [world.skies[space.strips[s][-1]] for s in (59, 73)]
     G, _, _ = cs.generators(frame, slab, later, device)
     G = np.asarray(G, np.float64)
+    cs.require_finite_generators(G)
     dims = G.shape[0]
     half = 0.5 * np.abs(G).sum(axis=1)
     box = 2.0 * (1.0 + half)
