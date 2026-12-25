@@ -187,9 +187,10 @@ The prefilter keeps each of the 1,893 sampled admitted points of slab 6, as pred
 admitted lattice points that a wide family build would have dropped without a message. That count lies in its registered
 range, and the excess over the continuum that the prediction's reasoning allows for does not appear: the ratio is 0.98
 to the sizing's 5.37e9 and 0.99 to the check's own 5.32e9, with a standard error of 0.01. The continuum over the count
-is the size of the admitted region along the coarse axes in lattice steps: about 1.02 on slab 6, so one plane of axis 3
-counts it without excess, against 0.29 to 0.48 on slabs 1 to 4. The registered upper end, 1.33e10, is 2.5 times 5.32e9;
-2.5 times the 5.37e9 that the prediction names is 1.34e10.
+is the size of the admitted region along the coarse axes in lattice steps: about 1.02 on slab 6, against 0.29 to 0.48 on
+slabs 1 to 4. Inference, unchecked by a run: the region is about one step wide along axis 3, so its one plane counts it
+without excess. The registered upper end, 1.33e10, is 2.5 times 5.32e9; 2.5 times the 5.37e9 that the prediction names is
+1.34e10.
 
 | Item | Predicted | Measured |
 |---|---|---|
