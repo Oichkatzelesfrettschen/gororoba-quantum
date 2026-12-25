@@ -13,12 +13,13 @@ symplectic value 0.6744 (Atas, Bogomolny, Giraud and Roux, Phys. Rev. Lett. 110,
 derives the symmetry class, which predicts the symplectic value, and finds what holds the ratio below it.
 
 **Evidence class.** Proved for every n: the theorem below. Exact computation: X1 to X3 on every basis unit at n = 4 to 8,
-and C1. Numerical, with standard errors: every ratio. The step from the theorem to the value 0.584 is a random model that
-matches within 0.008, not a proof.
+and C1. Numerical, with standard errors: every ratio. The step from the theorem to the value 0.584 is a random model,
+not a proof: it reads within 0.006 of the unit family, partly through a cancellation, and 0.008 to 0.011 above the
+half-unit-free split family ("Where the model falls short").
 
 ## Objects
 
-t = 2^(n-1), h = 2^(n-2), J = L_t. The product is (a, b)(c, d) = (ac - conj(d) b, da + b conj(c)). x' is x without its
+x is a real operand of level n. t = 2^(n-1), h = 2^(n-2), J = L_t. The product is (a, b)(c, d) = (ac - conj(d) b, da + b conj(c)). x' is x without its
 coefficients at 0 and t, and x' = (a, b) with a, b of level n - 1. L and R are left and right multiplication of level n - 1,
 extended linearly to complex coefficients. The half units are h and t + h.
 
@@ -35,7 +36,7 @@ cancel, so A = (x_0^2 + x_t^2) I + L_x'^T L_x'.
 - **The class is that of complex antisymmetric matrices**, class DIII of Altland and Zirnbauer (Phys. Rev. B 55, 1142
   (1997)), whose levels repel with exponent 4. A Gaussian M of size t - 1 reads 0.6655, 0.6713 and 0.6727 here (S1).
 - The vectors e_0 and x lie in the eigenspace of the level |x|^2. The rest is B_n(x), the compression of M to the complement
-  of e_0, of odd size t - 1, with 2^(n-2) - 1 levels.
+  of e_0, of odd size t - 1, with 2^(n-2) - 1 pairs of singular values, counted with multiplicity.
 
 ## Theorem: the fold
 
@@ -50,6 +51,14 @@ B_n(x) =      0       B_(n-1)(y-)    w-
 
 two matrices of the same kind one level down and one border row, that of e_h.
 
+The splitting behind the fold is that of Biss, Christensen, Dugger and Isaksen, "Large annihilators in Cayley-Dickson
+algebras II" (arXiv math/0702075, Definition 3.1, Lemma 3.2, Proposition 4.1 and Theorem 4.5;
+[note](../../notes/math-0702075.md)). Off the quaternion subalgebra H_n = span(e_0, e_h, e_t, e_(t+h)), an element is
+{u, v} = (u + v, i(-u + v)) / sqrt 2, and left multiplication acts on the two coordinates separately up to terms in H_n.
+The agy reviewer of this record checked at n = 4, 5 and 6 that sqrt 2 v = y+ and that sqrt 2 u equals y- up to the
+automorphism (z1, z2) -> (z1, -z2) of level n - 1, and that f_+(u) and f_-(u) are sqrt 2 times the paper's {0, e_u} and {e_u, 0}.
+The record adds the complex antisymmetric form of that splitting, its single border row, and its use for level spacing.
+
 *Proof.*
 
 1. *B_n(x) is the compression of L_c, c = a + i b.* Let C be the conjugation of level n - 1. For imaginary b,
@@ -63,8 +72,9 @@ two matrices of the same kind one level down and one border row, that of e_h.
 3. *The diagonal blocks are the folds.* For r = s the entry is ((1 - i s K) e_w)^H (1 - i s K) L_c e_u
    = 2 e_w^T (1 - i s K) L_c e_u, since i K is Hermitian and (1 - i s K)^2 = 2 (1 - i s K). With c = (c1, c2),
    L_c (e_u, 0) = (c1 e_u, -c2 e_u) and K (y1, y2) = (-conj(y2), conj(y1)), so the first half of (1 - i s K) L_c e_u is
-   c1 e_u - i s e_u c2, because conj(c2 e_u) = conj(e_u) conj(c2) = e_u c2: e_u is imaginary for u >= 1, and c2 is imaginary
-   since x_t is excluded from x'. On the complement of e_0 the compression of R_(c2) is that of -L_(c2) by step 1, which leaves
+   c1 e_u - i s e_u c2. Here conj is the Cayley-Dickson conjugation C of step 1, extended complex-linearly, so i is fixed,
+   and C(c2 e_u) = C(e_u) C(c2) = e_u c2: e_u is imaginary for u >= 1, and c2 is imaginary because its coefficient at e_0 is
+   x_h + i x_(t+h), which vanishes for an operand without half units. On the complement of e_0 the compression of R_(c2) is that of -L_(c2) by step 1, which leaves
    L_(c1 + i s c2). Its operand is (a1 - b2) + i (a2 + b1) for s = +1 and (a1 + b2) + i (b1 - a2) for s = -1; step 1 one level
    down makes the two blocks B_(n-1)(y+) and B_(n-1)(y-). The factor 2 is the squared norm.
 4. *The border.* One basis vector is left, e_h. Its row has the entries e_h^T L_c conj(f), and L_c e_h = L_c K e_0 = -K c, so
@@ -72,8 +82,11 @@ two matrices of the same kind one level down and one border row, that of e_h.
 
 In the complex operand c = a + i b the fold is c1 + i c2 and c1 - i c2, one radix-2 butterfly.
 
-**A half unit acts between the sectors alone** (X3): K commutes with itself, so step 2 reverses for the coefficient of c at h.
-A nonzero half-unit coefficient adds a multiple of K, which is invertible, as a coupling of full rank beside the one border row.
+**A half unit leaves the diagonal blocks zero** (X3): K commutes with itself, so step 2 reverses for the coefficient of c
+at h. X3 checks only that the diagonal blocks vanish. By step 2 the half-unit coefficients x_h and x_(t+h) add
+(x_h + i x_(t+h)) K between the sectors, invertible when either is nonzero, so a coupling of full rank beside the one border
+row; the agy reviewer checked B_n(e_h) = K and B_n(e_(t+h)) = i K on the complement of e_0 at n = 4, 5 and 6, and the record
+does not.
 
 X1 to X3 check these identities in integers. Each is linear in x, so the 486 units of n = 4 to 8 cover every operand there.
 
@@ -103,11 +116,13 @@ Mean ratio and, in brackets, its standard error in units of 1e-4:
    sector is the pooled ratio. The folded blocks read 0.589 at each n, more than 5 standard errors from each class.
 3. **The missing coupling is the cause (S4, S5).** Setting 2 of 2^n Gaussian coefficients to zero lowers the ratio by 0.044,
    0.040 and 0.040, more than 23 standard errors each. Adding coefficients on the half units and their preimages raises the
-   unit family to 0.660, 0.667 and 0.668, within 0.006 of the DIII control.
+   unit family to 0.660, 0.667 and 0.668, within 0.006 of the DIII control. Those coefficients carry an expected squared
+   weight of 8n against 2n on the drawn units, so they dominate the operand; and the gauss family, with every half unit at
+   unit variance, stays at 0.630 to 0.633, 0.036 to 0.041 below DIII, which the record does not explain.
 4. **One border row gives the plateau (S6).** Merged without the border, the two blocks read 0.41 to 0.43. One border row makes
    the levels interlace the merged ones (S8) and restores part of the repulsion. A random matrix built the same way, DIII
-   blocks joined by one Gaussian border row at each of n - 5 splits, reads within 0.006 of the unit family; two blocks joined
-   by three border rows read 0.648 to 0.654. At fixed depth the mean of the model rises with n, as the operand's does at
+   blocks joined by one Gaussian border row at each of n - 5 splits, reads within 0.006 of the unit family and 0.008 to 0.011
+   above the split family; two blocks joined by three border rows read 0.648 to 0.654. At fixed depth the mean of the model rises with n, as the operand's does at
    small n.
 
 ## Where the model falls short
@@ -118,13 +133,25 @@ Mean ratio and, in brackets, its standard error in units of 1e-4:
 - The depth is a choice. The nested mean falls with depth, from 0.5964 at depth 1 to 0.5834 at depth 6 for n = 10; depth
   n - 5 was fixed before the draw and after the exploratory runs that the predictions list.
 - 2n drawn units contain a half unit with probability near 4n / 2^n (0.12, 0.07 and 0.04 at n = 8, 9 and 10); the split
-  family excludes them and reads 0.003 to 0.011 lower.
+  family excludes them and reads 0.003 to 0.011 lower. Split by that event, the stored unit samples read 0.6457 on 74, 0.6424
+  on 32 and 0.6563 on 6 draws with a half unit, and 0.5782, 0.5824 and 0.5825 on the 526, 368 and 194 without, at n = 8, 9
+  and 10. The model's match with the unit family is therefore partly a cancellation: the draws with a half unit raise the
+  unit mean, and the model reads 0.0082, 0.0113 and 0.0081 above the split family, 3.9 to 5.9 combined standard errors.
+- For a sparse operand the two folds y+ and y- share one support up to signs, so the two blocks are not independent, as
+  the model takes them; for a Gaussian operand the butterfly makes them independent.
+- Reported by the agy reviewer at n = 8 on 100 samples, not reproduced here: replacing the DIII leaves of the nested model
+  by Cayley-Dickson blocks B_5(y) of Gaussian operands lowers it by 0.018, more than 3.8 standard errors, while replacing
+  the border row of gauss-all by an independent one moves it by 0.002. If that holds, the leaf blocks, more than the border
+  correlation, carry the gap of the first item.
+- unit-on overwrites, rather than adds to, the coefficient of a drawn unit that is also a half unit or a preimage (about 2
+  of 16 units at n = 8); predictions.md describes an addition. The effect on S5 is small and is not measured.
 
 ## What the record does not decide
 
 - The limit of the ratio as n grows, and a closed form for the nested matrix.
-- Whether the fold is known. A keyword search of OpenAlex on 2026-12-25 for the spectrum of left multiplications in
-  Cayley-Dickson algebras returned no source for it; that search is too narrow to support a claim of novelty.
+- Whether the spectral reading of the splitting, its border row and the nested model, is known. A keyword search of
+  OpenAlex on 2026-12-25 returned no source, and that search is too narrow to support a claim of novelty; the splitting
+  itself is in the paper cited at the theorem.
 
 ## Reproduce
 
