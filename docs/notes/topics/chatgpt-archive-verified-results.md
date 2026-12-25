@@ -252,7 +252,7 @@ published; each item names its source and what the archive adds:
   of P, fourteen skew matrices that act on R^7 by derivations of the cross product, hence all of g2. [E][T] The norm is
   therefore multiplicative on a pair (a, b) exactly when (u x w).(r x s) = (u.r)(w.s) - (u.s)(w.r). [T]
 - The matrices L_a^T L_a span a space of dimension 22 among the 136 dimensions of symmetric matrices: one for |a|^2 and
-  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T] The [last section](#the-span-of-the-matrices-l_at-l_a-in-every-a_n)
+  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T] The [section on that span](#the-span-of-the-matrices-l_at-l_a-in-every-a_n)
   gives the dimension in every A_n.
 - The annihilator of each of the 84 zero divisors e_i + s e_(8+j) is a two-qubit stabilizer code: in the four-qubit index
   basis its projector is (1 + S_1)(1 + S_2)/4 for two commuting signed Pauli operators. [E] The two factors are the sector
@@ -692,3 +692,52 @@ with y = (2B - 1) x, and the determinant of 2B - 1 is odd. It maps (x, x, z) to 
 for x = -z 1 and 2 g z = 0. Each of the two subspaces is mapped into itself, and
 they have dimensions g and g + 1 and meet in 0, so M - 1 is invertible and
 r_m = G/2 - 1 = 2^(t-1) - 1. [T]
+
+## Integer point tables, half-integer octonions and doubling rules in 104 conversations (created 2023 to 2026)
+
+104 conversations reach a threshold in a count of lattice terms: named lattices, their invariants, integer rings, point tables
+and codebooks. A screen by Claude Haiku returned 5,718 claims, of which 1,636 concern lattices, integer orders, point tables
+or zero-divisor graphs. Each of these has a verdict on what the conversation states, in a table kept beside the export: 348
+hold, 474 agree with published results, 185 hold in part, 322 fail, 146 cannot be reproduced, 105 are vague and 56 are
+undecided, so 24 percent of the 1,329 decided claims fail. Limits: 879 of the 1,636 have one reader, and most published
+results were recalled and not read again. On the 757 with a second blind reader the two agreed on 69 percent of the verdicts
+before adjudication. The items below rest on none of this: a sentence tagged [E] is computed by the function of
+[scripts/chatgpt_archive_lattice_checks.py](../../../scripts/chatgpt_archive_lattice_checks.py) named in parentheses, and [its
+test](../../../tests/scripts/test_chatgpt_archive_lattice_checks.py) runs nightly in `full.yml`.
+
+The conversations map basis elements of the algebras of dimension 32 to 2,048 to integer points of R^8 and name these lattice
+points of E_8 after its root polytope 4_21. gororoba-open keeps the five tables, the one of 32 rows under
+`curated/01_theory_frameworks/` and the others under `data/csv/cayley_dickson/`.
+
+Survives:
+- One rule generates all five tables: row i is the i-th vector of {-1, 0, 1}^8 with even coordinate sum, in dictionary order.
+  The check compares the rule with a recorded digest of the points of each file (`generating_rule`), and tests in
+  gororoba-open, `crates/algebra_experimental/src/cd_external/filtration.rs`, read the files. The rule names no product, so
+  the points carry nothing of the algebras beyond the row number. The definition of the base set in gororoba-open lists two
+  more conditions. An even number of nonzero coordinates follows from the even sum, because x and |x| have equal parity and
+  |x| is 0 or 1 here. "First coordinate not 1" cuts the 3,281 even-sum vectors after the first 2,187, so it holds in every
+  table by the order. [T][E]
+- The table of 2,048 rows holds the negatives of 815 of its points, and 8 signed coordinate permutations preserve it, as
+  stated in the conversations. The tables of 32, 256, 512 and 1,024 rows have 192, 24, 4 and 4 (`roots_in_tables`,
+  `table_symmetries`). [E]
+- The octonions with all coordinates in Z or all in Z + 1/2 are closed under the product (`half_integer_octonions`): the units
+  e_i and h = (e_0 + ... + e_7)/2 span them over Z, and every product of two of these nine lies in the set. A map that would
+  restore closure has nothing to restore. The set is no maximal order: adding (e_0 + e_i + e_j + e_k)/2 for a line {i, j, k}
+  of the Fano plane gives a larger closed set, one for each of the seven lines. [E]
+
+Fails:
+- The points are not the vertices of 4_21, which are the 240 roots of E_8. In the usual coordinates 112 of the roots are
+  integer and 128 half-integer. The table of 32 rows holds no root, and those of 256, 512, 1,024 and 2,048 rows hold 1, 3, 14
+  and 97; the points have squared norms up to 8 (`roots_in_tables`). [E] Every integer vector with even coordinate sum does
+  lie in the E_8 lattice: the integer roots e_i + e_j and e_i - e_j generate D_8, which is the set of these vectors. [T]
+- The half-integer octonions above are not the E_8 lattice. With the norm as the sum of squares they hold 16 vectors of norm
+  1; those of even coordinate sum hold 240 of norm 2 and none of norm 1 (`half_integer_octonions`). [E] The latter are D_8
+  with its shift by h, since h has coordinate sum 4, and that is the E_8 lattice in its usual coordinates. [T]
+- The doubling rule (a, b)(c, d) = (ac - d b*, a d + b c*) of one conversation loses |xy|^2 = |x|^2 |y|^2 at dimension 4
+  (`doubling_rules`), where its halves commute and it is the "Prather" variant recorded above. With a* d + c b in the second
+  place the identity holds through dimension 8, as the p-adic section records. [E]
+- The dimension 248 = 240 + 8, roots and rank, belongs to the Lie algebra e_8. The lattice and the polytope 4_21 lie in R^8
+  and span it, so their dimension is 8, and not 248, 56 or 4, as several conversations state. [T]
+
+Unsupported: spectra, averages and simulation results that the conversations report without the code or data behind them,
+since the export holds no output of a tool, and statements whose maps or objects the conversation leaves undefined.
