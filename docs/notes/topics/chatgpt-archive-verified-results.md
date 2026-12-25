@@ -353,7 +353,7 @@ them outside the ranking above. In those 58 only the paragraphs that hold such a
   idempotents of A_n over the reals are 0 and 1.
 
 A second reading took 2,036 further paragraphs of the 58 conversations, chosen by term, and a third the paragraphs with the word
-tripotent. Four later screens are described below the list. These statements have a short proof or a retained check.
+tripotent. Later screens are described below the list. These statements have a short proof or a retained check.
 
 - **Holds [T].** Nonzero sedenions x, y with x y = 0 are orthogonal. L_x is Re(x) plus a skew matrix, so x and likewise y are imaginary, and
   (x, y) = -Re(x y) = 0. That zero divisors are imaginary is in Proposition 2.1 of [Chan and Dokovic](../papers/chan-dokovic-2006-sedenion-subalgebras.md).
