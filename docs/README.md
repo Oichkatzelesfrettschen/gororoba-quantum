@@ -840,4 +840,4 @@ differs from it only in the `cd_core.py` digest.
 | [provider-counter-audit.md](archive/handoffs/provider-counter-audit.md) | provider-counter audit: merged PRs, collection-boundary tasks, coverage gaps, closure and open provider questions |
 | [handoff-notes-2026-10-15.md](archive/handoffs/handoff-notes-2026-10-15.md) | chat-session decisions and falsification results |
 | [handoff-notes.md](archive/handoffs/handoff-notes.md) | program handoff sections |
-| [archive/reviews/README.md](archive/reviews/README.md) | review and audit reports; [docs audit](archive/reviews/docs-audit.md) |
+| [archive/reviews/README.md](archive/reviews/README.md) | review and audit reports; [docs audit](archive/reviews/docs-audit.md); [personal-path guard](archive/reviews/path-guard-stored-bytes/README.md): how it reads staged content, and its limits |
