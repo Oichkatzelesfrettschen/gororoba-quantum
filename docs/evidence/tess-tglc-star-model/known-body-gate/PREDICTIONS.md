@@ -16,6 +16,8 @@ Expectation: 9.5 per unit WD81 flux (mean of the two bodies), z = 9.5 f, combine
 
 Outcome, 2026-12-24T20:09:11Z (k1.txt): held. 10 of the 20 have a 3-sigma uncertainty from 450 arcsec up to a formal value without meaning (arcs of 1 to 384 days); the other 10 lie under 4 arcsec. Position known: z 4.83 against 6.18 expected, ratio 0.78 (0.14 to 1.26). Lost: z -1.61 against 7.38. Not predicted: the three bodies at V 21.5 to 21.9, all on CCD 4 with background V2k30, reach 0.49 of their expectation (0.39 to 0.62).
 
+Correction of the K1 outcome, 2026-12-24: the smallest error of the lost group is 828 arcsec, not 450. The ratio 0.49 of the three CCD 4 bodies used an expectation from two detected bodies; on the scale of fs4-v2-scale-calibration.md (0.388 of the first prediction) the three stand at 0.89, 0.90 and 1.11, and the statement of a shortfall is withdrawn.
+
 ## K2 written 2026-12-24T20:13:42Z, before the run: does the V2k30 background take the missing half of the CCD 4 bodies?
 
 Input: CCD 3 cube, the 7 in-grid bodies with a 3-sigma error under 4 arcsec, each on its exact track, under V2k30, V4 and V4k3 with the same code (CoreScorer of in_grid_forced_scores.py). p from the same track placed at every other position of its core.

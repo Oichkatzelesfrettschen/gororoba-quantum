@@ -46,13 +46,18 @@ full precision for every body, and the printed values satisfy it within 0.003. G
 | 73 | star model | V4 | 24 | 1.62 | 13.66 | 0.80 | 0.46 | 0.82 | 0.63 | 1.92 |
 | 73 | star model | V4k10 | 24 | 2.78 | 13.66 | 0.80 | 1.00 | 0.43 | 0.63 | 1.25 |
 
-Star model over raw in the summed score, with a bootstrap over tiles or cores:
+Star model over raw in the summed score, with the range over the tiles or cores:
 
-| Sector | V2k30 | V4 |
-|---|---|---|
-| 19 | 1.49 (1.34 to 1.67) | 1.53 (1.44 to 1.61) |
-| 59 | 1.08 (1.00 to 1.15) | 0.95 (0.85 to 1.05) |
-| 73 | 1.28 (1.23 to 1.36) | 1.00 (0.96 to 1.03) |
+| Sector | Background | Star model over raw, summed score | Smallest and largest tile or core |
+|---|---|---|---|
+| 19 | V2k30 | 1.49 | 1.19 to 1.96 |
+| 19 | V4 | 1.53 | 1.33 to 1.68 |
+| 59 | V2k30 | 1.08 | 0.97 to 1.18 |
+| 59 | V4 | 0.95 | 0.81 to 1.07 |
+| 59 | V4k10 | 0.91 | 0.69 to 1.16 |
+| 73 | V2k30 | 1.28 | 1.21 to 1.43 |
+| 73 | V4 | 1.00 | 0.96 to 1.05 |
+| 73 | V4k10 | 1.15 | 1.06 to 1.38 |
 
 Readings:
 
@@ -93,11 +98,13 @@ T1	T3	net_mag	largest_family
 7.950	9.77	+0.008	2.7e+07
 ```
 
-With the measured scores of 2010 WD81 the three sectors add 0.28 mag of signal and the family costs 0.26 to 0.34 mag,
-so a maximum over the family gains depth only above a one-sector threshold of about 7. The statistic in use,
-J = (S59 + S73) / sqrt(2), leaves sector 19 out: for 2010 WD81 it gives 8.06 against 5.77, a ratio of 1.40, where
-sector 19 alone gives 9.77 against 6.047, a ratio of 1.61. Hypothesis: the later sectors serve better as a test of
-candidates that one sector ranks, where the number of trials is the number of candidates.
+The scores 9.77, 6.02 and 5.38 of 2010 WD81 are forced scores on star-subtracted cutouts (gls-flux-results.md), a
+body of CCD 4 at 58 au; the strip scorer of the family search has produced no score of it. Under those scores three
+sectors add 0.28 mag of signal and the family costs 0.26 to 0.34 mag, so a maximum over the family gains depth only
+above a one-sector threshold of about 7. As an illustration with the same scores: J = (S59 + S73) / sqrt(2), which
+leaves sector 19 out, would read 8.06 against the family threshold 5.77, a ratio of 1.40, and sector 19 alone 9.77
+against the lowest shell threshold of CCD 3, 6.047, a ratio of 1.61. Hypothesis: the later sectors serve better as a
+test of candidates that one sector ranks, where the number of trials is the number of candidates.
 
 ## Known bodies of CCD 3
 
@@ -124,6 +131,16 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
 - Verdict of the gate for V2k30 against V4: undecided. Eight bodies show a mean change of 1.42 in z at the earliest,
   0.80 among the six faint ones, and two bright bodies are too few for a test.
 
+## What the gate can see
+
+- [gate_power.py](gate_power.py) lowers the score of each usable body above its null mean by a fixed share and keeps the
+  null scores: the verdict is worse from a loss of 1 percent on, for both retained score files. That is the bound
+  without new noise; the sign-flip test reads the agreement of signs, so a loss that leaves the noise untouched is
+  seen at any size.
+- A real change draws the noise again. Between V2k30 and V4 the seven bodies other than 523746 differ by a standard
+  deviation of 1.1 in z, so a mean change under about 0.8 among the faint bodies stays undecided.
+- A known-bad run on the images (the catalog positions moved by `--offset`) is not run in this record.
+
 ## Limits
 
 - The gate reads forced scores; the blind finds enter as lists that the caller supplies.
@@ -137,6 +154,7 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
     "$PYTHON" known-body-gate/score_factors.py s19 SCRATCH OUT.tsv CONES
     "$PYTHON" known_body_scores.py score WORKDIR OUT.npz [--variant V2k30]
     "$PYTHON" known_body_scores.py judge BEFORE.npz AFTER.npz
+    "$PYTHON" known-body-gate/gate_power.py SCORES.npz
 
 SCRATCH is the workspace scratch directory with the sector 19 CCD 3 cube and the strips; the three scoring commands
 need a GPU. `sh ci/pr_checks.sh tests tests/test_tess_known_body_gate.py` checks the gate, the budget and the
