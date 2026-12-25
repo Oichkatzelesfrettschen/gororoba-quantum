@@ -353,7 +353,7 @@ them outside the ranking above. In those 58 only the paragraphs that hold such a
   idempotents of A_n over the reals are 0 and 1.
 
 A second reading took 2,036 further paragraphs of the 58 conversations, chosen by term, and a third the paragraphs with the word
-tripotent. The text outside both choices stays unread. These statements have a short proof or a retained check.
+tripotent. Later screens are described below the list. These statements have a short proof or a retained check.
 
 - **Holds [T].** Nonzero sedenions x, y with x y = 0 are orthogonal. L_x is Re(x) plus a skew matrix, so x and likewise y are imaginary, and
   (x, y) = -Re(x y) = 0. That zero divisors are imaginary is in Proposition 2.1 of [Chan and Dokovic](../papers/chan-dokovic-2006-sedenion-subalgebras.md).
@@ -375,6 +375,27 @@ tripotent. The text outside both choices stays unread. These statements have a s
   H^s and x f is not square-integrable.
 - **Fails [T].** "The integral of |(-Laplacian)^alpha f|^2 over R^8 is the double integral of |f(x) - f(y)|^2 / |x - y|^(8 + 2 alpha)." Under f(lambda x) the first
   scales as lambda^(4 alpha - 8) and the second as lambda^(2 alpha - 8).
+
+Later screens read every paragraph of the 58 conversations with at least 80 characters that names one of these subjects or holds notation (2026-12-24 and
+2026-12-25). The last two took the 16,449 paragraphs with notation and no such term, 4.7 million characters, and returned 1,131 claims. Each was then judged against its
+paragraph, with a computation where one was cheap: 545 are standard, most of them by memory of the literature, 327 state nothing checkable, 203 fail, 20 hold by a short
+argument, 4 were left undecided, and 32 describe a paper or a program and were not checked. Of 18 paragraphs that earlier work had judged as well, 14 got the same outcome.
+The screens may have missed claims: of 33 paragraphs of this text that earlier work had cited they returned 18; by a reading after the fact, 12 of the 15 others state physics,
+timing or arithmetic outside these subjects. Prose with neither notation nor such a term, code blocks and shorter paragraphs were left out. The claims on operators:
+
+- **Fails [T].** "If O^4 = O or O^7 = O, repeated passes converge." O^k = O makes every orbit periodic from the first step, with a period that divides k - 1. A
+  cyclic permutation of three points has O^4 = O and does not converge.
+- **Fails [T].** "If |P^2 - P| <= eps, then P is within O(eps) of the identity on a subspace of dimension about rank P." P = d 1 with small d has
+  |P^2 - P| = d - d^2 and full rank, and moves every vector v by (1 - d)|v|. The dimension is the number of eigenvalues near 1 with
+  their multiplicity, and the constant in O(eps) depends on |P|.
+- **Holds [T].** For a matrix X and a number c with rho(X) + |c| < 1 the recursion S_(m+1) = X S_m + c S_(m-1) tends to 0. A growth rate r solves
+  r^2 = x r + c for an eigenvalue x of X, and |r| >= 1 would give |r|^2 <= (|x| + |c|) |r|^2 < |r|^2. The condition that rho(X) and |c| are each below 1 is not enough:
+  X = c = 0.9 has the growth rate 1.5.
+- **Fails [T].** "The recursion s_(m+1) = (1 - 2h + g) s_m - g s_(m-1) is stable for |g| < 1 and h < 1/2." By the Schur-Cohn conditions every solution tends to 0
+  exactly for |g| < 1 and 0 < h < 1 + g; at h = 2/5, g = -4/5 a root has modulus 1.24. Another passage of the
+  same conversation gives this region.
+- **Fails [T].** "Phi^3 = (p_0^2 - p_1^2 - p_2^2 - p_3^2) Phi + 4 p_0 Phi for a quaternion." At 1 + i the cube is -2 + 2i and the right side is 4 + 4i.
+- **Fails [T].** "Conjugation by a unit sedenion turns one plane and leaves the other directions." Conjugation by e_1 negates the 14 other imaginary units.
 
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
