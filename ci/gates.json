@@ -7034,7 +7034,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test",
       "name": "core-783",
-      "seconds": 2.8
+      "seconds": 5.0
     },
     {
       "suite": "core",
