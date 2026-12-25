@@ -65,6 +65,31 @@ def test_the_shape_test_separates_paths_cycles_and_others() -> None:
     expect(record.shape(square, 0b1111), None)
 
 
+def gadget_algebra(units: tuple[int, ...]) -> dict[str, Any]:
+    """The algebra of one n = 4 gadget, given as its units in cycle or path order."""
+    edges = list(zip(units, units[1:] + units[:1] if len(units) == 4 else units[1:], strict=False))
+    return record.algebra([record.pauli_form(4, min(a, b), max(a, b)) for a, b in edges])
+
+
+def test_one_g2_cycle_and_one_su2_path_of_the_sedenion_block() -> None:
+    adjacency = {a: 0 for a in range(record.COSET)}
+    for a in range(record.COSET):
+        for b in range(a + 1, record.COSET):
+            if record.defect_vector(4, a, b).any():
+                adjacency[a] |= 1 << b
+                adjacency[b] |= 1 << a
+    expect(record.shape(adjacency, sum(1 << a for a in (3, 4, 9, 10))), "cycle")
+    cycle = [3, 4, 9, 10]
+    order = [cycle[0]]
+    while len(order) < 4:
+        order.append(next(b for b in cycle if b not in order and adjacency[order[-1]] >> b & 1))
+    expect(gadget_algebra(tuple(order)), {"dimension": 14, "perfect": True, "rank": 2, "class": "g2"})
+    a, b = next((a, b) for a in range(16) for b in range(a + 1, 16) if adjacency[a] >> b & 1)
+    c = next(c for c in range(16) if c not in (a, b) and adjacency[b] >> c & 1 and not adjacency[a] >> c & 1)
+    expect(gadget_algebra((a, b, c)), {"dimension": 3, "perfect": True, "rank": 1, "class": "su2"})
+
+
+@pytest.mark.audit
 def test_one_sedenion_block_reproduces_the_stored_pattern() -> None:
     pattern = stored()["levels"][0]["coset_patterns"][0]
     expect(record.coset_item((4, 0))["gadgets"], pattern)

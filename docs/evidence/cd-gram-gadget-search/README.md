@@ -53,7 +53,7 @@ su(3) + su(2) + su(2), has rank 4.
 
 The roadmap asks for so(2^n_log) on a logical register, as against decoupled Clifford or matchgate blocks.
 
-- n_log >= 3: closed. so(8) has dimension 28, and the largest gadget algebra has dimension 14.
+- n_log >= 3: closed for this gadget class. so(8) has dimension 28, and the largest gadget algebra has dimension 14.
 - n_log = 2: undecided by the record. Its target so(4) has dimension 6, which every path of 4 or 5 units and every
   cycle of 6 reaches. The two-qubit Ising chain of K1, a matchgate algebra, also has dimension 6, so the record cannot
   tell a universal two-rebit gadget from a matchgate block.
