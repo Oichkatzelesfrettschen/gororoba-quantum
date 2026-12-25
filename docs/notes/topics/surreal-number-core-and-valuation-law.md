@@ -184,7 +184,7 @@ with f = -<u, [w, y, z]> / 2, for the pure parts u, w and y, z of the halves of 
 bound.
 
 *Machine-checked form.* gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveNormLaw.lean`, sha256
-`4d92b218ee47bc8b323033469cd75f317c23db80adaa4aef1c938f6876e485f3`, commit `c33da817b`, on the axioms propext,
+`730e184dc453e0ace7c6a811a8f26a0627ac5d9ada70b1abb5de93969de1606e`, commit `b38399e85`, on the axioms propext,
 Classical.choice and Quot.sound. `Tower.sq_dot_mul_sub_le` proves the
 spectral bound over every linearly ordered commutative ring without an eigenvalue: for a = (p, q) and c = (g, h) with p
 pure, (|a c|^2 - |a|^2 |c|^2) / 2 is <h p, q g*> - <p g, h* q>, a form linear in q that vanishes at q = 1 and, by
@@ -194,7 +194,8 @@ flexibility, at q = p, so q may be replaced by its part orthogonal to both. The 
 N(a) - N(b) <= 2 w(a) + 2 w(b),
 
 with equality at (e_1 + e_10 + t e_8, t e_1) and at (3 e_1 + e_10, e_2 + e_9). The displayed law is
-`Tower.sq_dot_sub_le_of_mul_eq_zero`; L1, L2 and L3 are `Tower.val_re_le_nrm_of_mul_eq_zero`,
+`Tower.sq_dot_sub_le_of_mul_eq_zero`; L1 (in the sharper
+form below), L2 and L3 are `Tower.val_re_le_nrm_of_mul_eq_zero`,
 `Tower.nrm_eq_of_mul_eq_zero` and `Tower.exists_ne_val_mul_le_of_mul_eq_zero`, `Tower.mk_swap_mul_eq_zero` exchanges a
 and b, as (b, a)(c, -d) = 0, and Corollary 3 is `Tower.halves_of_mk_mul_mk_eq_zero`.
 
@@ -225,10 +226,10 @@ e_1 + e_10 + c e_2 with v(c) > 0, which has full rank in A_4 and in A_5. The con
 
 **D6. The zero divisors of level 5, exactly [E].** Let K be a linearly ordered field, i a square root of -1 and z = a +
 i b the complex coordinates of x = (a, b) with a = (p, q) and b = (r, s). The basis element e_k of A_5 is e_k in a for k
-< 16 and e_(k-16) in b for k >= 16. Write z_k = a_k + i b_k for k = 0..15, u for z_1..z_7, m = q_0 + i s_0 for z_8 and v
+< 16 and e_(k-16) in b for k >= 16. Write z_k = a_k + i b_k for k = 0..15, u for z_1..z_7, m = q_0 + i s_0 for z_8 and y
 for z_9..z_15, all products bilinear without conjugation, and
 
-Q = u.u + m^2 + v.v, G = Q^2 - 4 ((u.u)(v.v) - (u.v)^2).
+Q = u.u + m^2 + y.y, G = Q^2 - 4 ((u.u)(y.y) - (u.y)^2).
 
 *Theorem.* x != 0 is a zero divisor of A_5(K) exactly when the real parts of a and b vanish and Q(z) = 0 or G(z) = 0.
 
@@ -244,7 +245,7 @@ unknown and overlooked it. New here are the ordered field and what follows.
 algebraic closure of K is N^4 (Q G)(z)^2 (Q G)(z')^2 with z' = a - i b and N = N(a) + N(b) != 0. For c, d in K, c + i d
 = 0 forces c^2 + d^2 = 0 and c = d = 0, so z and z' give the same two pairs of equations over K.
 
-*Corollary 1.* With f = u + i v and g = u - i v, G = (f.f)(g.g) + 2 m^2 (f.g) + m^4. If the real parts of q and s vanish
+*Corollary 1.* With f = u + i y and g = u - i y, G = (f.f)(g.g) + 2 m^2 (f.g) + m^4. If the real parts of q and s vanish
 as well, then m = 0, and x is a zero divisor exactly when one of the three pairs
 
 (a, b), (p - s, q + r), (p + s, r - q)
@@ -254,8 +255,8 @@ D4: the pair is zero, or it is a zero divisor of A_4.
 
 *Corollary 2.* Let K be real-closed with a surjective convex valuation v, and prescribe valuations of the coordinates of
 p, q, r and s, inf for the real ones and finite for at least one. They are those of a zero divisor exactly when T1 and
-T2 hold for the 14 pure coordinates of (a, b), or there are vectors mu and nu in (Gamma u {inf})^7 that satisfy T1 and
-T2, or are both inf throughout, with
+T2 hold for the 14 pure coordinates of a paired with the 14 of b, or there are vectors mu and nu in (Gamma u {inf})^7
+that satisfy T1 and T2, or are both inf throughout, with
 
 - mu_i = min(v(p_i), v(s_i)) where the two differ, and any mu_i >= v(p_i) where they agree;
 - nu_i the same for q_i and r_i.
@@ -271,7 +272,7 @@ freedom at equal valuations is needed: p = e_1, q = (e - 1) e_3, r = e_3, s = e_
 
 |N(a) - N(b)| <= 2 |X| and |<a, b>| <= |Y|.
 
-Proof: both left sides vanish when Q(z) = 0. When G(z) = 0, Q^2 = 4 (u ^ v).(u ^ v) with u ^ v = X + i Y. Put A = N(a) -
+Proof: both left sides vanish when Q(z) = 0. When G(z) = 0, Q^2 = 4 (u ^ y).(u ^ y) with u ^ y = X + i Y. Put A = N(a) -
 N(b) and B = 2 <a, b>. The real part reads A^2 - 4 |X|^2 = B^2 - 4 |Y|^2 and the imaginary part A B = 4 <X, Y>, so A^2
 B^2 <= (4 |X|^2)(4 |Y|^2), and the two equal differences are not positive. The first inequality implies the law N(a) -
 N(b) <= 2 w(a) + 2 w(b) of D5. The same reader stated both.
@@ -284,7 +285,7 @@ p_1^2 p_3 r_3 and -4 r_2^2 p_3 r_3, and every element with these valuations is r
 The theorem, Corollary 1 and Corollary 2 are `Tower.mk_isLeftZeroDivisor_level_five_iff`,
 `Tower.mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero` and `Tower.exists_isLeftZeroDivisor_level_five_val_iff` of
 gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveCriterion.lean`, sha256
-`ca0226eb394d1711c36093a42b93bb4a3ee79018d3d77a75ddecd6fe7214c49a`, commit `c33da817b`, on the same three
+`f86038458a935178c499996a3f63f017bf1fc768555ed8aebc2b9ecfe2f75be4`, commit `b38399e85`, on the same three
 axioms. The script
 compares the theorem with exact rank on 42 kernel elements, 42 neighbors and nine named elements, one of which meets
 G = 0 and fails the real part alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on

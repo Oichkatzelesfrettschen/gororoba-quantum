@@ -1,0 +1,27 @@
+# Review record: exact zero divisors of level 5 in the note on surreal numbers
+
+Subject: [the note](../../../notes/topics/surreal-number-core-and-valuation-law.md), D5 and D6, with
+`scripts/surreal_derive.py` and `tests/scripts/test_surreal_core.py`; pull request 1469. The proofs it cites are in
+gororoba-math pull request 443, whose record is
+`docs/archive/reviews/level-five-zero-divisor-criterion/record.md` there.
+
+Rounds:
+
+1. agy on Helium (medium), read-only, at 0bbffde45. The launcher ended with exit 5 over worktree entries that this
+   session wrote to the shared repository configuration; the report is complete and the tree stayed clean.
+2. Fixes in 3d7550b91.
+3. opencode on iceman-contributor-free, read-only, at 3d7550b91, with the dispositions of round 1: verdict proceed.
+
+| Finding | Source | Disposition |
+|---|---|---|
+| level_five_sharp passes without the s_0 side and with 2 N(b') or 4 N(b') as the bound | agy | Fixed in 3d7550b91: an equality case and a near miss with unequal halves, in both orders. Eighteen mutations of d6 are rejected |
+| "Open" omits the unscreened paragraphs and the missing Lean proof of Corollary 3 | agy | Fixed in 3d7550b91 |
+| a sentence on the residue condition stands under "Open" | agy | Fixed in 3d7550b91: moved to D5 |
+| L1 and its sharper form share one name; the index map, m, the real parts in the proof over K and the criterion of A_4 are implicit | agy | Fixed in 3d7550b91 |
+| the 95 percent bound is one-sided, and the second reading of the sample was not blind | agy | Fixed in 3d7550b91 |
+| conjecture: the coordinate valuations for q_0 or s_0 different from 0 | agy, opencode | Boundary: two forms proposed, neither proved; the question stands under "Open" |
+| the letter v names a vector and the valuation in D6 | opencode | Fixed: the vector is y |
+| "the 14 pure coordinates of (a, b)" reads as 14 in all | opencode | Fixed: 14 of a paired with 14 of b |
+| the Lean theorem of L1 states L1' | opencode | Fixed: the first mention says so |
+
+The first reader of the proofs conjectured q_0^2 <= 2 N(b') and stated Corollary 3 of D6; the note credits both.
