@@ -512,3 +512,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [macos-runners-variable/README.md](macos-runners-variable/README.md) | Two free opencode readers and the Advisor on the macOS jobs of `pr.yml` behind a repository variable (PR 1429) |
 | [experiment-digest-scripts/README.md](experiment-digest-scripts/README.md) | Two free opencode readers, NVIDIA and the Advisor on the `scripts/` files that `experiment_digest` leaves out (PR 1432) |
 | [padic-archive-section/README.md](padic-archive-section/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the p-adic section of the ChatGPT-archive note and its exact checks (PR 1437, PR 1443) |
+| [archive-lattice-point-tables/README.md](archive-lattice-point-tables/README.md) | agy Helium and Neon, opencode DeepSeek and the Advisor on the point-table section of the ChatGPT-archive note and its exact checks (PR 1457) |

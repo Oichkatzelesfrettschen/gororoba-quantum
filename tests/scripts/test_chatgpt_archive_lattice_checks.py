@@ -44,9 +44,10 @@ def test_controls_reject_wrong_statements() -> None:
         lambda: claims.symmetries([(3, 0, 0, 0, 0, 0, 0, 0)]),
         lambda: claims.symmetries([]),
         lambda: claims.symmetries([chain[0], chain[0]]),
-        lambda: claims.closed({0, 1, 2}),
-        lambda: claims.closed({0, 256}),
-        lambda: claims.multiply("a d", (1, 0), (0, 1)),
+        lambda: claims.closed([256]),
+        lambda: claims.multiply("a d", (1,), (1,)),
+        lambda: claims.multiply("a* d + c b", (1, 0, 0), (0, 1, 0)),
+        lambda: claims.is_table(chain),
     )
     for call in refused:
         try:
@@ -54,5 +55,5 @@ def test_controls_reject_wrong_statements() -> None:
         except AssertionError:
             continue
         raise AssertionError("an input outside the domain of a check passes")
-    if claims.closed(claims.span([0b00000011])) or not claims.closed(claims.span([0b11111111])):
+    if claims.closed([0b00000011]) or not claims.closed([0b11111111]):
         raise AssertionError("closure accepts (e_0 + e_1)/2 or rejects (e_0 + ... + e_7)/2")
