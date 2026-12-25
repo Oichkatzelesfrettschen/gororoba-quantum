@@ -4118,6 +4118,34 @@
       "question": "On a Garnet star that shares no qubit with the first one, do the same circuits read the complex nullity 4 of e_1 + i e_18 above its exact value again?"
     },
     {
+      "id": "iqm-garnet-mock-a5-kernel-frames-first-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T005319Z-garnet_mock-a5-kernel-frames-garnet-first-a",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "Does the garnet:mock station accept a job of 100 framed A_5 kernel circuits and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-mock-a5-kernel-frames-first-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T041751Z-garnet_mock-a5-kernel-frames-garnet-first-b",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "Does the garnet:mock station accept the framed A_5 kernel case rebuilt on the calibration set after the pause?"
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-frames-first-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "On the first Garnet star, is the reading of e_1 + i e_18 or e_1 + i e_10 displaced from its exact nullity as compiled, on the mean over random Pauli frames, or on neither (first of two jobs)?"
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-frames-first-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "On the first Garnet star, is the reading of e_1 + i e_18 or e_1 + i e_10 displaced from its exact nullity as compiled, on the mean over random Pauli frames, or on neither (second of two jobs)?"
+    },
+    {
       "id": "iqm-garnet-mock-grover4-depth",
       "provider": "iqm",
       "run": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover",
@@ -6554,7 +6582,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Written proof in docs/evidence/a5-stiefel-pfaffian-germs/README.md. The gate checks over Z[z, t] every coefficient of the 15 cofactor identities P_j = Q G z_j and of Pf A(z, t) = -(z.t) Q G, and the transport on all 30 imaginary basis elements against all 32 basis vectors; no density, genericity or random-point step enters. An independent route checks z (z x) = -Q x on the eight vectors (h, 0), (0, h), h in {1, u, v, uv}, which with irreducibility of the quadric Q = 0 gives the same bound. The statement is under the cd_core doubling convention. Its zero-divisor part is formalized in Rocq in gororoba-math at f69cf7506: rocq/quantum/StiefelA5ZeroDivisor.v (stiefel_zero_divisor, over any field with an i squaring to -1 and 2 invertible) and rocq/quantum/StiefelA5Real.v (real_stiefel_zero_divisor, over R); nullity at least 4 and the identity D_14 = N |Q G|^2 are not formalized. Literature: on the slice H_5^perp (y_0 = y_8 = y_16 = y_24 = 0) the Stiefel conditions equal C-orthogonality of the pair {a, b} of Biss, Christensen, Dugger and Isaksen (math/0702075, Theorem 1.5), which already makes every Stiefel element there a zero divisor for every n; a search of arXiv, the citations of math/0512517 and zbMATH Open on 2026-10-25 found no answer for the full A_5 Stiefel set, whose e_8 and e_24 directions that theorem leaves out. Koebisu's criterion D_14 = 0 (arXiv 2608.08232) decides zero divisors in A_5 without evaluating D_14 on the Stiefel set; the factorization here gives D_14 = N |Q G|^2 on doubly pure elements.",
+      "boundary": "Written proof in docs/evidence/a5-stiefel-pfaffian-germs/README.md. The gate checks over Z[z, t] every coefficient of the 15 cofactor identities P_j = Q G z_j and of Pf A(z, t) = -(z.t) Q G, and the transport on all 30 imaginary basis elements against all 32 basis vectors; no density, genericity or random-point step enters. An independent route checks z (z x) = -Q x on the eight vectors (h, 0), (0, h), h in {1, u, v, uv}, which with irreducibility of the quadric Q = 0 gives the same bound. The statement is under the cd_core doubling convention. Its zero-divisor part is formalized in Rocq in gororoba-math at f69cf7506: rocq/quantum/StiefelA5ZeroDivisor.v (stiefel_zero_divisor, over any field with an i squaring to -1 and 2 invertible) and rocq/quantum/StiefelA5Real.v (real_stiefel_zero_divisor, over R); nullity at least 4 and det L_y = N^4 |Q G|^4 on doubly pure y are formalized in Lean at 428e4be6c (four_le_finrank_ker_stiefel, det_mulLeft_level_five), and the identity D_14 = N |Q G|^2 at fabd7215b (lean/GororobaMath/CayleyDickson/KoebisuDoublyPure.lean, Koebisu.D14_mk). Literature: on the slice H_5^perp (y_0 = y_8 = y_16 = y_24 = 0) the Stiefel conditions equal C-orthogonality of the pair {a, b} of Biss, Christensen, Dugger and Isaksen (math/0702075, Theorem 1.5), which already makes every Stiefel element there a zero divisor for every n; a search of arXiv, the citations of math/0512517 and zbMATH Open on 2026-10-25 found no answer for the full A_5 Stiefel set, whose e_8 and e_24 directions that theorem leaves out. Koebisu's criterion D_14 = 0 (arXiv 2608.08232) decides zero divisors in A_5 without evaluating D_14 on the Stiefel set; the factorization here gives D_14 = N |Q G|^2 on doubly pure elements.",
       "evidence": [
         {
           "path": "docs/evidence/a5-stiefel-pfaffian-germs/result.json",
@@ -10059,7 +10087,7 @@
       "domain": "geometry",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Written proofs in docs/evidence/a5-kernel-bundles-nullity8/README.md, produced by a Codex CLI program (docs/design/a5-kernel-bundles-nullity8-program.md) under orchestrator review. Nine producers replay byte for byte (replay gates) with mutation self-tests (admission gates); verify_nullity8_independent.py re-derives the ranks, stabilizer strata, boundary path dependence, stabilizer dimensions and cores, and classes from cd_core at independent points. Arguments rather than computations: completeness of the invariants through rank-stratified normal forms, exhaustiveness of the stabilizer strata, the Mostow retractions, the W8 mapping-torus step, the K-theory over the cores, and X_+- -> B9 canonicity through the constant-rank lemma. Open: actual (not only stable) triviality of 2 xi on W8, the set of all boundary limits (the attaching data of roadmap item 6), incidences beyond the exact paths tested by the verifier, nullity 4, and roadmap items 6-8; not formalized in Rocq.",
+      "boundary": "Written proofs in docs/evidence/a5-kernel-bundles-nullity8/README.md, produced by a Codex CLI program (docs/design/a5-kernel-bundles-nullity8-program.md) under orchestrator review. Eleven producers replay byte for byte (replay gates) with mutation self-tests (admission gates); verify_nullity8_independent.py re-derives the ranks, stabilizer strata, boundary path dependence, stabilizer dimensions and cores, and classes from cd_core at independent points. Arguments rather than computations: completeness of the invariants through rank-stratified normal forms, exhaustiveness of the stabilizer strata, the Mostow retractions, the W8 mapping-torus step, the K-theory over the cores, and X_+- -> B9 canonicity through the constant-rank lemma. Open: actual (not only stable) triviality of 2 xi on W8, the set of all boundary limits (the attaching data of roadmap item 6), incidences beyond the exact paths tested by the verifier, nullity 4, and roadmap items 6-8; not formalized in Rocq. q1-homology-screen-result.json is a consistency screen under an uncited assumption on the mod 2 spectral sequence and confirms no K-group.",
       "evidence": [
         {
           "path": "docs/evidence/a5-kernel-bundles-nullity8/compact-orbit-ranks-result.json",
@@ -10100,6 +10128,14 @@
         {
           "path": "docs/evidence/a5-kernel-bundles-nullity8/verification.json",
           "sha256": "8fb07bcdab306e59910d329b20f789be8056b494f16f149bf3fb0ce56b2f4e9b"
+        },
+        {
+          "path": "docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json",
+          "sha256": "9268eae39b9997979e47a3502248b83de5d42b7218f18123aaab09e0f64f4534"
+        },
+        {
+          "path": "docs/evidence/a5-kernel-bundles-nullity8/q1-homology-screen-result.json",
+          "sha256": "9941b46704951348329c0563bce086f1f61e4cfa3eb637898cadb5b8aaa33ae3"
         }
       ],
       "documents": [
@@ -10127,7 +10163,11 @@
         "core-751": "replay",
         "core-752": "admission",
         "core-753": "regression",
-        "core-755": "admission"
+        "core-755": "admission",
+        "core-782": "replay",
+        "core-783": "admission",
+        "core-784": "replay",
+        "core-785": "admission"
       },
       "acquisitions": [],
       "assumptions": [
@@ -14668,7 +14708,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Written proof for every n in docs/evidence/stiefel-pfaffian-higher/README.md; gate core-692 checks the transport on every basis pair at n = 6 and 7 and the cofactor identities at n = 6, 7, 8, and the independent verification (verification.md) re-derived the proof and checked n = 8 with its own code. The degree-(2^(n-2) - 2) form of f_n beyond n = 8 rests on the written argument only; not formalized in Rocq.",
+      "boundary": "Written proof for every n in docs/evidence/stiefel-pfaffian-higher/README.md; gate core-692 checks the transport on every basis pair at n = 6 and 7 and the cofactor identities at n = 6, 7, 8, and the independent verification (verification.md) re-derived the proof and checked n = 8 with its own code. The determinant formula, the degree of f_n, f_4 = Q and f_5 = Q G are formalized in Lean, for every n >= 3 where n is free, in gororoba-math at 428e4be6c: lean/GororobaMath/CayleyDickson/DoublyPureDeterminant.lean (borderedPfaffian_eq, det_mulLeft_real, cofactorPolynomial_three, cofactorPolynomial_four) and StiefelZeroDivisorDimension.lean (totalDegree_cofactorPolynomial). The rank transport is formalized there at fabd7215b (lean/GororobaMath/CayleyDickson/DoublyPureRank.lean, finrank_range_mulLeft_eq_two_mul_rank), and through C_z in CzComplexKernel.lean (nullity_mk_add_two_rank_add_four). Not formalized in Rocq.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/result.json",
@@ -14700,7 +14740,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). Given Biss-Christensen-Dugger-Isaksen Theorem 1.5, V(Q, f_6) contains the component {Q = z_16 = 0} and at least one other, through e_16 + i e_1 (nullity 28). The dimension holds for every n >= 6 and four coordinates never suffice: claims stiefel-question-answered-all-n and stiefel-four-coordinate-support-all-n. Open: f_n modulo Q, absolute irreducibility, and the number and real structure of components.",
+      "boundary": "Irreducibility by a mod-p line argument in gate core-692 and, independently, by an exact factorization over Z on an integer line (verification.md); the dimension follows from Krull's principal ideal theorem on the irreducible quadric cone V(Q) because z = p + i q covers all of C^(2^(n-1) - 1). For every n >= 6, with s = 2^(n-2), f_n is irreducible over Z and over every field of characteristic zero, and V(Q, f_n) has the component {Q = z_s = 0} and at least one other, through e_s + i e_1: formalized in Lean in gororoba-math at fabd7215b, lean/GororobaMath/CayleyDickson/CofactorIrreducible.lean (irreducible_cofactorPolynomial, irreducible_cofactorOver) and StiefelComponents.lean (stiefelZeroDivisorSet_eq_union, vanishingIdeal_newestSet, exists_two_minimalPrimes). The dimension holds for every n >= 6 and four coordinates never suffice: claims stiefel-question-answered-all-n and stiefel-four-coordinate-support-all-n. Open: the factor g of f_n = Q a + z_s^2 g modulo Q (claim stiefel-pfaffian-f-modulo-q), and the number and real structure of components.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/result.json",
@@ -14758,11 +14798,11 @@
     },
     {
       "id": "stiefel-pfaffian-f-modulo-q",
-      "statement": "Open: the form of f_n modulo Q for n >= 6, whether f_n lies in (Q, z_s^2) with s = 2^(n-2), and whether f_n is absolutely irreducible.",
+      "statement": "Open: for n >= 6 and s = 2^(n-2), whether the polynomial g of f_n = Q a + z_s^2 g is irreducible modulo Q, and whether z_s divides g modulo Q for n >= 8.",
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "open",
-      "boundary": "f_n does not lie in (Q, z_s^3) for n = 6, 7 (isotropic lines over F_p, verification row 7b); membership in (Q, z_s^2) holds on two coordinate slices and on every tested line, which proves nothing beyond them.",
+      "boundary": "f_n does not lie in (Q, z_s^3) for n = 6, 7 (isotropic lines over F_p, verification row 7b); membership in (Q, z_s^2) holds for every n >= 4 by section Shape modulo Q of docs/evidence/stiefel-pfaffian-higher/README.md, formalized in Lean in gororoba-math at fabd7215b (lean/GororobaMath/CayleyDickson/StiefelComponents.lean, exists_cofactorPolynomial_eq). f_n is absolutely irreducible for every n >= 6 (lean/GororobaMath/CayleyDickson/CofactorIrreducible.lean, irreducible_cofactorOver).",
       "evidence": [],
       "documents": [
         "docs/evidence/stiefel-pfaffian-higher/README.md",
@@ -18525,6 +18565,45 @@
       "superseded_by": null
     },
     {
+      "id": "iqm-garnet-a5-kernel-frames-first-star-quiet",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "On the Garnet star QB13, QB3, QB8, QB9 on one calibration set, the framed A_5 kernel case reads both operands quiet: the compiled circuits lie -0.12 +- 0.26 (e_1 + i e_18, exact 4) and -0.05 +- 0.13 (e_1 + i e_10, exact 8) off the exact nullity, and the means over 20 random Pauli frames -0.41 +- 0.15 and +0.08 +- 0.07, each below 3 standard errors or 0.3. The predicted compiled offset of +0.3 to +0.9 for e_1 + i e_18 did not occur.",
+      "boundary": "Two jobs within a minute on one star. The contrast of the e_1 + i e_18 circuits was 0.35 against 0.66 in the November runs, so the error of the compiled reading is twice the earlier one, and the reading lies 1.6 standard errors below the lower end of the prediction; the published calibration predicts a contrast of 0.63. The difference between frames misses its registered level 0.005 with p = 0.0053; in an exploratory test the raw selector counts of the frames differ on both operands (p below 10^-11 at shot noise), while equal circuits agree. The case separates no state of the chip from an effect of the new calibration.",
+      "documents": [
+        "results/iqm/proposals/a5-kernel-frames-garnet/CASE.md",
+        "docs/design/pauli-frame-spread.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/analysis.json",
+          "sha256": "48186e150ce90989268cfcf04542d2b4204a2b71e50d91507447129d56a9223e"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a/results.json",
+          "sha256": "ffb683176c1b705ae3f4a992e9323819548f91929c8c317471ad2827403f2499"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/results.json",
+          "sha256": "7abedd7fac6b8894c21dc4abd3fea50918f648391d718356f09e1c99dc5e7d13"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/prediction.json",
+          "sha256": "e085fbee4f4cc1c4ea855b9b78509343c2b14f580739640982caa64e36d8f883"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "iqm-garnet-a5-kernel-frames-first-a",
+        "iqm-garnet-a5-kernel-frames-first-b"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "qi-pathion-null-rotation-scan-qx-emulator-control",
       "statement": "On the hosted QX emulator, the 4 batches (10 circuits) of the null rotation scan twin pass the preregistered noiseless control: every arm's total-variation distance to the ideal law sits within the registered factor 2.0 of its shot-noise floor (largest ratio 1.38, smallest 0.69), and the analysis reads the series complete.",
       "domain": "implementation",
@@ -19863,7 +19942,7 @@
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration and sample budget are confounded; both jobs were served byte-identical computed circuits in all 32 settings.",
+      "boundary": "The prediction of one distribution was written before the counts were read and is not a registered rule of the jobs. Time, calibration and sample budget are confounded; both jobs were served byte-identical computed circuits in all 32 settings. A later record (docs/evidence/ascella-associator-predecessor/job-difference.md) splits the difference. The clicks on unrouted modes 8 to 10 are intermittent in the first job with the circuit fixed (1 to 37 per 8,192 samples over eight runs of one predecessor circuit, dispersion 17.9 against 2.1 on modes 4 to 7) and present in every iteration of the repeat, where from iteration 10 on the target settings click 1.32 (error 0.07) times as often per shot as the alternating predecessors, which rejects one constant rate (exact test that swaps each predecessor with the target after it: p = 0.002 from that iteration on, a cut read from the counts, and 0.019 over the whole job) and leaves swings in step with the alternation possible; the places of the wrapped and hot pairs in the schedule account for the pattern by predecessor; a small effect of the predecessor is not excluded. For the routed modes, a two-photon visibility lower by 0.0083 on average (error 0.0025) takes the difference of the four pooled target settings from 62.1 on 20 degrees of freedom to 19.3 on 19; a shift for each setting takes it to 8.3 on 16, so the settings shift by different amounts; single runs of one setting scatter by more than counting noise inside each job, and by as much as runs of the two jobs differ once the shift is taken out. The split was read after the counts; of eight predictions on other jobs three held, four failed, and one failed as worded and holds under the filter that set its limit. The origin of the dark source, of the late excess, of the visibility shift and of the scatter is open.",
       "evidence": [
         {
           "path": "docs/evidence/acquisition-decomposition/result.json",
@@ -19892,16 +19971,25 @@
         {
           "path": "results/quandela/cases/ascella_associator_predecessor/job-01/results.json",
           "sha256": "493a76de2f93f4062dba08b18a49c7b20d1bcf771d82a2256bdd15c8e27e3f72"
+        },
+        {
+          "path": "docs/evidence/ascella-associator-predecessor/job-difference.json",
+          "sha256": "d7781710f59f9ae73e2280daff2a5f4c7b661b994ea73342f3a3d624b47373ea"
         }
       ],
       "documents": [
         "docs/evidence/acquisition-decomposition/README.md",
         "docs/evidence/ascella-associator-predecessor/README.md",
         "docs/evidence/ascella-associator-predecessor/job-01-deep-seismograph.md",
-        "scripts/acquisition_decomposition.py"
+        "docs/evidence/ascella-associator-predecessor/job-difference.md",
+        "scripts/acquisition_decomposition.py",
+        "scripts/ascella_predecessor_difference.py",
+        "docs/evidence/ascella-associator-predecessor/dark-count-predictions.md",
+        "docs/evidence/ascella-associator-predecessor/burst-predictions.md"
       ],
       "gates": {
-        "core-acquisition-decomposition": "replay"
+        "core-acquisition-decomposition": "replay",
+        "core-ascella-predecessor-difference": "replay"
       },
       "acquisitions": [
         "qd-ascella-associator-predecessor-first",
@@ -20627,7 +20715,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "The proof for every n is written: the sign of e_p e_(q + g) sees the middle digits g through three types, so left multiplication by the element is a sum of copies of three integer matrices of order 64, whose determinants 2^60, 2^40 57^4 and 2^40 57^4 are exact. The script also checks the types on every g for n = 6 to 11 and the exact rank for n = 6 to 9. The case n = 4 is Moreno's, the case n = 5 is claim a5-stiefel-universal. The irreducibility of f_n is known for n = 6, 7, 8 alone. Searches of November and December 2026 found no earlier answer; MathSciNet and Google Scholar were not read. Not formalized.",
+      "boundary": "The proof for every n is written: the sign of e_p e_(q + g) sees the middle digits g through three types, so left multiplication by the element is a sum of copies of three integer matrices of order 64, whose determinants 2^60, 2^40 57^4 and 2^40 57^4 are exact. The script also checks the types on every g for n = 6 to 11 and the exact rank for n = 6 to 9. The case n = 4 is Moreno's, the case n = 5 is claim a5-stiefel-universal. f_n is irreducible for every n >= 6 (Lean theorem irreducible_cofactorPolynomial, in the boundary of claim a6-a8-stiefel-zero-divisor-cone). Searches of November and December 2026 found no earlier answer; MathSciNet and Google Scholar were not read. The Stiefel identities and the invertibility of the element are formalized in Lean in gororoba-math at 428e4be6c: lean/GororobaMath/CayleyDickson/StiefelEveryDimension.lean (mk_stiefelP_stiefelQ, stiefel_mul_eq_zero, exists_stiefel_invertible_real); the case n = 5 is formalized with a5-stiefel-universal. The cofactor identity, the determinant formula and the statement on Q and f_n are formalized there in DoublyPureDeterminant.lean (borderedPfaffian_eq, det_mulLeft_real, not_normPolynomial_dvd_cofactorPolynomial), and the dimension in StiefelZeroDivisorDimension.lean (dimH_stiefelZeroDivisorSet, dimH_stiefelSet) as the Hausdorff dimension in every neighborhood of every point.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
@@ -20661,7 +20749,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "The proof is written; its finite part is exact: two orientation classes of the Fano plane, and Q | f over Z[z] for one representative of each, computed in A_6 and extended by the class argument. The corollary for supports without s rests on the cited theorem and proposition, read through the repository's note. The identity has one implementation. A search of 2026-12-23 over 210 titles found no earlier statement. Not formalized.",
+      "boundary": "The proof is written; its finite part is exact: two orientation classes of the Fano plane, and Q | f over Z[z] for one representative of each, computed in A_6 and extended by the class argument. The corollary for supports without s rests on the cited theorem and proposition, read through the repository's note. The identity has one implementation. A search of 2026-12-23 over 210 titles found no earlier statement. The statement on at most four coordinates for every n >= 4, supports without s of any size, and the least support five for every n >= 6 are formalized in Lean in gororoba-math at 428e4be6c: lean/GororobaMath/CayleyDickson/StiefelSupport.lean (stiefel_zero_divisor_of_card_le_four, stiefel_zero_divisor_of_perp, isLeast_card_stiefel_regular), by a route without the orientation classes. The statement on index groups of order 16 is formalized there for every n >= 5 in StiefelIndexGroup.lean (stiefel_zero_divisor_of_index_group), over all 128 sign patterns of the seven lines.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
@@ -20778,6 +20866,86 @@
       "assumptions": [
         "A sample without exactly one click inside modes 16 to 20 scores 0 and stays in the denominator."
       ],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-a5-complex-kernel-second-star",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "On a second star of IQM Garnet, which shares no qubit with the first one, the preregistered rule reads \"does not recur\" for the displacement of the complex nullity of e_1 + i e_18 (s124, exact value 4): N_c is 4.43 +- 0.23 before the null subtraction and 4.02 +- 0.26 after it. The other strata read 13.25 +- 0.21 and 16.12 +- 0.13 before and 12.84 +- 0.24 and 15.71 +- 0.18 after it (exact 12 and 16), within the tolerance of 2.0; the s808 null reads 8.41 +- 0.11 (exact 8), and every control holds.",
+      "boundary": "The standard errors exceed the planned 0.13 and 0.16, and the 0.17 and 0.21 of the kept-shot floor; the s124 visibility reads 0.41 against 0.63 in the calibration model, so the circuit loses more signal on this star than the model holds. After the subtraction the reading lies 2.6 standard errors below the mean of the first star's two runs (4.74 +- 0.10), and before it 1.0 below (4.67 +- 0.09): the rule compares with 4 and not with the first star, and this comparison, made after the run, does not separate the two stars. Before the subtraction s124 lies 1.88 standard errors above 4, near the limit of 2. s412 reads 3.6 standard errors above 12 after the subtraction, so the displacement of a stratum by less than one unit is no property of s124 or of the first star alone. The run supports no displacement of s124 resolved on this star and leaves the seat of the first star's displacement open: the consequence that the outcome table of the case gives for \"does not recur\", the first star as the seat, is stronger than these errors carry.",
+      "documents": [
+        "results/iqm/proposals/a5-complex-kernel-garnet-star/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/analysis.json",
+          "sha256": "761955ec1496125bfe93a4da06e01299d0c6090595cc3e45eb134618e1b68200"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/results.json",
+          "sha256": "692d233c7eea39b2804dd26f7ea5e4dcfaba363b631407c5bef93865c0c59e28"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/prediction.json",
+          "sha256": "30bce88ee1ecd0d0cca74f6e9232788de0fcb2cb8e8b1fa19394d73a99fbeca1"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "iqm-garnet-a5-complex-kernel-star"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-mock-second-star-and-grover4-depth-acceptance",
+      "statement": "The garnet:mock jobs of 2026-12-24 accept the second-star A_5 kernel case (100 circuits at 5,000 shots) and the four-qubit Grover depth case (20 circuits at 20,000 shots). They keep 28.0 and 25.0 % of requested shots after zero heralding, bill 3 s each at 0 credits and report compile estimates of 8.12 and 8.12 s of execution.",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "boundary": "A service fact of that date. Mock counts carry no physical statement.",
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-24T050235Z-garnet_mock-a5-complex-kernel-garnet-star-kernel/cases.json",
+          "sha256": "1572e08c940520e6366e300e8703d39e84b187e1f2e607bce3aede34cbbd2fa1"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050235Z-garnet_mock-a5-complex-kernel-garnet-star-kernel/submission.json",
+          "sha256": "10734149564b29e37bf3848264e26d0d351c3bf23d77a77b90dfa047159faebb"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050235Z-garnet_mock-a5-complex-kernel-garnet-star-kernel/results.json",
+          "sha256": "f8a9ddedbe8455b26ebc492c4921b909d345e02cef1b7a5132e897f001611e11"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover/cases.json",
+          "sha256": "8a4a72c142700d957e23bd7e7b15025b9abda18f52bbae9b5b35d54bad45509d"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover/submission.json",
+          "sha256": "8732521761291d8e749b2e44945898a98f616fd72e15562ce979672109513450"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover/results.json",
+          "sha256": "8c0aedb614cdcc5d8b2495167d4da6053a078338634489c1980a20e46813c1ab"
+        }
+      ],
+      "documents": [
+        "results/iqm/proposals/a5-complex-kernel-garnet-star/CASE.md",
+        "results/iqm/proposals/grover4-depth-garnet/CASE.md"
+      ],
+      "gates": {},
+      "acquisitions": [
+        "iqm-garnet-mock-a5-complex-kernel-star",
+        "iqm-garnet-mock-grover4-depth"
+      ],
+      "assumptions": [],
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null

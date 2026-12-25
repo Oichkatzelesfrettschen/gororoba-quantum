@@ -198,8 +198,10 @@ Survives:
   takes both facts as given. In dimension 20 the trace leaves two patterns for the remaining 12 eigenvalues:
   multiplicities (8, 4) with 2 l + m = 3, or (4, 4, 4) with l + m + n = 3. Whether 20 occurs stays open. [T]
 - Two published constructions, (a, 2a) with dimension 2 dim Eig_1(a) and (a, i a) with 8 + dim Eig_(1/2)(a), carry
-  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. The other values that Question 9.2 of [0905.2987](../0905.2987.md)
-  conjectures to occur there, 4, 12, 20, 28, 36, 40, 44 and 56, need other elements. [E]
+  the six elements to the dimensions 8, 16, 24, 32, 48 and 64 of A_6. Pixton
+  ([2009](../papers/pixton-2009-alternators.md), Theorem 4.6) realizes every value that Question 9.2 of
+  [0905.2987](../0905.2987.md) conjectures, at every n >= 5, and excludes the rest for n >= 7; dimension 20 in A_5 and 52 in
+  A_6 stay open. [E][P]
 
 Fails:
 - A zero divisor with annihilator dimension k, moved to eigenvalue 1/2 by a multiple of the doubling unit and then
@@ -250,7 +252,7 @@ published; each item names its source and what the archive adds:
   of P, fourteen skew matrices that act on R^7 by derivations of the cross product, hence all of g2. [E][T] The norm is
   therefore multiplicative on a pair (a, b) exactly when (u x w).(r x s) = (u.r)(w.s) - (u.s)(w.r). [T]
 - The matrices L_a^T L_a span a space of dimension 22 among the 136 dimensions of symmetric matrices: one for |a|^2 and
-  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T] The [last section](#the-span-of-the-matrices-l_at-l_a-in-every-a_n)
+  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T] The [section on that span](#the-span-of-the-matrices-l_at-l_a-in-every-a_n)
   gives the dimension in every A_n.
 - The annihilator of each of the 84 zero divisors e_i + s e_(8+j) is a two-qubit stabilizer code: in the four-qubit index
   basis its projector is (1 + S_1)(1 + S_2)/4 for two commuting signed Pauli operators. [E] The two factors are the sector
@@ -322,6 +324,79 @@ Unsupported: self-contradictory 256D/512D/1024D/2048D synthetic point-cloud mean
 -2.54 and -1.19, norm as both 56.67 and 50.48), Wasserstein-2 distances, and fixed spectral cumulants carrying no
 reproducible defining map.
 
+## Potent operators in 58 conversations outside the ranking (created 2023 to 2026)
+
+A search of the whole export for idempotents, nilpotents, tripotents, Peirce decompositions, derivation algebras, Kac-Moody
+algebras, K-theory, M-theory and triality finds 214 conversations with at least three uses of one term beside mathematics, 58 of
+them outside the ranking above. In those 58 only the paragraphs that hold such a term beside a mathematical one were read, about
+145,000 characters in 43 conversations; the rest of their text was not. Most of these paragraphs state no checkable claim. Four do.
+
+- **Holds in a sharper form [T].** Several conversations of 2025 posit S_(m+1) = X S_m + N S_(m-1) with X "x-potent", N nilpotent and
+  [X, N] = c N. Over the complex numbers in finite dimension and for c != 0 the relation alone makes N nilpotent: X and N span a solvable
+  Lie algebra, Lie's theorem puts both in triangular form, and N = [X, N]/c is strictly triangular. The same form gives
+  det(z^2 - z X - N) = z^d det(z - X), so the growth rates of the recursion are the eigenvalues of X and zeros, and N does not
+  enter them.
+- **New consequence, proved in Lean.** If X^k = X with k >= 2 and c != 0, then N^3 = 0, and N^2 = 0 for even k. An eigenvector
+  of X with eigenvalue z goes under N to the eigenvalue z + c, every eigenvalue is 0 or a (k-1)-th root of unity, and the unit
+  circle with its center holds no four points in arithmetic progression; three such points are -w, 0, w. The matrix
+  diag(1, 0, -1) with its raising matrix has N^2 != 0. The proof is gororoba-math `lean/GororobaMath/Algebra/PotentGrading.lean`
+  (sha256 `29c59035c71b7ab49bacddbbc6b8b59a037f52867984616b9a1eecb146b84e67` at commit
+  `7102b65d4b7e5c605c0bab50d1fab8c32051fef3`), theorems `PotentGrading.pow_three_eq_zero`, `sq_eq_zero_of_even` and `exists_sq_ne_zero`.
+- **Fails [T].** The conversations derive a contracting recursion from |a| + |b| < 1 for scalars a, b in place of X and N. A nonzero X
+  with X^k = X has an eigenvalue of absolute value 1, so the recursion does not contract. They also report c about 0.3. For N != 0 the
+  number c is a difference of two solutions of z^k = z (`PotentGrading.exists_root_pair`), an algebraic integer, so it is
+  not 3/10 exactly; differences near 0.3 occur for large k.
+- **Fails [T].** "Under z -> z^2 + d with d a zero divisor every orbit reaches 0 in finitely many steps or diverges." If d y = 0 with
+  y != 0, then 0 = (d y, y) = Re(d) |y|^2, since left multiplication by an imaginary element is skew. So d is purely imaginary,
+  R + R d is a copy of the complex numbers, and the map there is z^2 + i |d|. At |d| = 1/10 it has an attracting fixed point w != 0
+  with w = w^2 + i/10, which is neither. Zero divisors span no "idempotent subspaces": the
+  idempotents of A_n over the reals are 0 and 1.
+
+A second reading took 2,036 further paragraphs of the 58 conversations, chosen by term, and a third the paragraphs with the word
+tripotent. Later screens are described below the list. These statements have a short proof or a retained check.
+
+- **Holds [T].** Nonzero sedenions x, y with x y = 0 are orthogonal. L_x is Re(x) plus a skew matrix, so x and likewise y are imaginary, and
+  (x, y) = -Re(x y) = 0. That zero divisors are imaginary is in Proposition 2.1 of [Chan and Dokovic](../papers/chan-dokovic-2006-sedenion-subalgebras.md).
+- **Holds, checked exactly.** {x, y, z} = ((x y*) z + (z y*) x)/2 satisfies the Jordan triple identity on every basis 5-tuple of the quaternions and the
+  octonions and fails it for the sedenions (gororoba-open `crates/gororoba_algebra/src/physics/tripotent_topology.rs`, function
+  `triple_product`, at commit 75efb870f). An element with p^3 = p under the product is 0, 1 or -1 there, while every unit vector has
+  (p p*) p = p, so the two senses of "tripotent" differ.
+- **Holds in part.** Four of seven box-kites vanish at the strut constants 9 to 15 in dimension 32. In dimension 64 the visible numbers are 35, 19, 7 and 23, and
+  no strut constant hides 19, as one conversation states ([box-kites by strut constant](../../evidence/cd-box-kite-strut-counts/README.md)).
+- **Holds for the strut constants 9 to 15 [T].** "Dimension 2^N has 2^(N-4) (2^(N-4) - 1) + (2^(N-3) - 1)(2^(N-3) - 2)/6 box-kites": 3, 19, 91, 395 at N = 5, 6, 7, 8.
+  The formula satisfies F(N) = 4 F(N-1) + 2^(N-3) - 1 with F(5) = 3, which is the recursion of the same record for these strut constants. The constants 1 to 8 have 7
+  at dimension 32.
+- **Fails [T].** "(a, b)(b*, -a) = 0 for all octonions a, b." The first component is a b* + a* b, which is -2 e_3 at a = e_1, b = e_2.
+- **Fails [T].** "e_i e_j = -delta_ij + epsilon_ijk e_k on the indices 0 to 7 defines the octonions." It gives e_0 e_0 = -1, so e_0 is no unit.
+- **Fails [T].** "Conjugations x -> u x u* by unit octonions realize the reflections of the E_8 root system." The determinant of the conjugation is
+  continuous in u on the 7-sphere and 1 at u = 1; a reflection has determinant -1.
+- **Empty [T].** "The classes in the weight lattice modulo the root lattice restrict triads of E_7 roots." Every root has class 0.
+- **Fails [T].** "An operator with polynomial coefficients is bounded on every Sobolev space H^s." For f = (1 + x^2)^(-3/4) on the line, f lies in every
+  H^s and x f is not square-integrable.
+- **Fails [T].** "The integral of |(-Laplacian)^alpha f|^2 over R^8 is the double integral of |f(x) - f(y)|^2 / |x - y|^(8 + 2 alpha)." Under f(lambda x) the first
+  scales as lambda^(4 alpha - 8) and the second as lambda^(2 alpha - 8).
+
+Later screens read every paragraph of the 58 conversations with at least 80 characters that names one of these subjects or holds notation (2026-12-24 and
+2026-12-25). The last two took the 16,449 paragraphs with notation and no such term, 4.7 million characters, and returned 1,131 claims. Each was then judged against its
+paragraph, with a computation where one was cheap: 545 are standard, most of them by memory of the literature, 327 state nothing checkable, 203 fail, 20 hold by a short
+argument, 4 were left undecided, and 32 describe a paper or a program and were not checked. Of 18 paragraphs that earlier work had judged as well, 14 got the same outcome.
+The screens may have missed claims: of 33 paragraphs of this text that earlier work had cited they returned 18; by a reading after the fact, 12 of the 15 others state physics,
+timing or arithmetic outside these subjects. Prose with neither notation nor such a term, code blocks and shorter paragraphs were left out. The claims on operators:
+
+- **Fails [T].** "If O^4 = O or O^7 = O, repeated passes converge." O^k = O makes every orbit periodic from the first step, with a period that divides k - 1. A
+  cyclic permutation of three points has O^4 = O and does not converge.
+- **Fails [T].** "If |P^2 - P| <= eps, then P is within O(eps) of the identity on a subspace of dimension about rank P." P = d 1 with small d has
+  |P^2 - P| = d - d^2 and full rank, and moves every vector v by (1 - d)|v|. The dimension is the number of eigenvalues near 1 with
+  their multiplicity, and the constant in O(eps) depends on |P|.
+- **Holds [T].** For a matrix X and a number c with rho(X) + |c| < 1 the recursion S_(m+1) = X S_m + c S_(m-1) tends to 0. A growth rate r solves
+  r^2 = x r + c for an eigenvalue x of X, and |r| >= 1 would give |r|^2 <= (|x| + |c|) |r|^2 < |r|^2. The condition that rho(X) and |c| are each below 1 is not enough:
+  X = c = 0.9 has the growth rate 1.5.
+- **Fails [T].** "The recursion s_(m+1) = (1 - 2h + g) s_m - g s_(m-1) is stable for |g| < 1 and h < 1/2." By the Schur-Cohn conditions every solution tends to 0
+  exactly for |g| < 1 and 0 < h < 1 + g; at h = 2/5, g = -4/5 a root has modulus 1.24. Another passage of the
+  same conversation gives this region.
+- **Fails [T].** "Phi^3 = (p_0^2 - p_1^2 - p_2^2 - p_3^2) Phi + 4 p_0 Phi for a quaternion." At 1 + i the cube is -2 + 2i and the right side is 4 + 4i.
+- **Fails [T].** "Conjugation by a unit sedenion turns one plane and leaves the other directions." Conjugation by e_1 negates the 14 other imaginary units.
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim
@@ -392,6 +467,127 @@ Unsupported (no derivation, no held source, no checkable content):
 - Throat stabilization by scalar potentials, curvature couplings or reinforcement-learning controllers, which state
   no field equation; the stability record of [casimir-wormhole-zpe-reconciliation.md](casimir-wormhole-zpe-reconciliation.md)
   shows that a declared matter response decides the dynamics. [R]
+
+## p-adic numbers in 197 conversations, read by a second screen (created 2024 to 2026)
+
+A p-adic term beside the word "adic" stands in 5,116 distinct paragraphs of 197 conversations, 60 of them outside the ranking
+above; the first screen decided 12 p-adic candidates. A second screen by Claude Haiku read 5,091 paragraphs and short code
+blocks of 191 conversations in 14 slices and returned 237 distinct candidates, 75 of them ranked checkable and consequential.
+Each has a verdict in a table kept beside the export: 39 hold, 24 restate a standard or published fact, 28 hold in part, 53
+fail, 80 are unsupported, 1 is undecided and 12 state a definition or convention and no claim. Of the 75, 20 hold, 11 hold in
+part and 39 fail. The exact checks are the functions of `scripts/chatgpt_archive_padic_checks.py` named in parentheses. A
+published fact below was read from the abstract in its arXiv or OpenAlex record, except Kozyrev's paper, whose equation (1) and
+Theorem 2 were read in its TeX source.
+
+Survives:
+
+- Sums of squares and zero divisors (`sums_of_squares`): -1 is a sum of two squares modulo p^8 for p = 3, 5, 7, 11, 13 by Hensel
+  lifting, and x^2 = -7 has the root 16565 modulo 2^16, so the octonion w = x + 2 e_1 + e_2 + e_3 + e_4 has w conj(w) = 0 modulo
+  2^16: the octonions over Q_2 hold zero divisors. No a, b, c solve 1 + a^2 + b^2 + c^2 = 0 modulo 8, the residue step of the
+  proof that the quaternions over Q_2 hold none. gororoba-math `lean/GororobaMath/CayleyDickson/PadicSplitting.lean` (sha256
+  `57f3ea45c69573fe9a781b4e3cba1416bff633106de8a292744c53f1e555f2c0` at commit `ac2b500b4bebc2cac14c9d5ea3e2e2c228b3d0a6`)
+  proves the general statement for every level and prime. [R][E]
+- Series (`exp_log_series`): the series of exp(9) converges in Q_3, since the n-th term, n >= 1, has valuation 2n - v_3(n!) > n
+  (v_3(n!) < n/2 by Legendre's formula; computed to n = 400), and its sum is 10 modulo 81 and not modulo 243. [T][E]
+- The Connes distance of two points of the complete graph K_n, n >= 2, every off-diagonal entry of the Dirac matrix equal to m
+  != 0, is sqrt(2/n)/|m| (`connes_distance`): the commutator with diag(f) is m (1 f^T - f 1^T), of norm |m| sqrt(n |f|^2 - |sum
+  f|^2) for real or complex f, and n |f_1 - f_2|^2 <= 2 (n |f|^2 - |sum f|^2) with equality exactly when every other value of f
+  is the mean of f_1 and f_2, as at f = e_1 - e_2. At n = 2 it is the two-point distance 1/|m|. The effective resistance on the
+  cycle C_n at graph distance d is d (n - d)/n. [T][E]
+- A constant factor (`constant_rescaling`): C_p = p^(-nu) C turns the flow -beta C + gamma C^2 + delta C^3 into -beta C_p +
+  gamma p^nu C_p^2 + delta p^(2 nu) C_p^3, moves each fixed point to p^(-nu) times itself, and multiplies a Dixmier trace of
+  D^(-s) by p^(nu s). [T]
+- Intervals of leaves in the binary tree of depths 3 to 6 (`dyadic_tree`): the fewest aligned blocks that partition [0, L)
+  number the binary digit sum of L (the minimum over every partition is computed at depths 3 to 5), the greedy cover equals the
+  canonical one at every start, and a cover of L leaves at any start uses at most digit sum plus floor(log_2 L) blocks, with
+  equality reached. [E]
+- The integer matrix K of `scripts/sedenion_norm_defect_checks.py` (`k_matrix_at_2_and_3`): det K = 2^7, K has rank 14 modulo 2,
+  and (K + 1)^2 = 3 (K + 1) with K + 1 of rank 7 modulo 3, so (K + 1)/3 is no integer matrix while (2 - K)/3 is the projector on
+  the eigenvalue -1 over Z[1/3]. [R][E]
+- Values (`qp_basic_facts`, `small_identities`, `finite_sums`): the 3-adic digits of 1/5 begin 2, 0, 1, 2; |1000|_2 = 1/8 and
+  |1000|_5 = 1/125; 4 + phi^3 = 2 + sqrt 5 for phi = (sqrt 5 - 1)/2; the low m base-p digits of 2^k repeat in k with the period
+  of 2 modulo p^m, which for m <= 4 is 2 * 3^(m-1), 4 * 5^(m-1) and 3 * 7^(m-1) for p = 3, 5, 7; four stated sums of p^(-k(1 -
+  alpha)) agree to their stated digits. [E]
+- The Vladimirov operator on a ball (`vladimirov_on_ball`): for an integer order alpha >= 1, on functions on Z/p^N the integer
+  operator (L f)(x) = sum over y != x of p^(k (1 + alpha)) (f(x) - f(y)), k = v_p(x - y), acts on the functions of level j,
+  which depend on x modulo p^j and sum to 0 over each class modulo p^(j-1), as the number Lambda_j = p^N p^((j-1) alpha) +
+  p^(N-1) (p - 1) (1 + p^alpha + ... + p^((j-2) alpha)); these spaces have dimension (p - 1) p^(j-1) and span everything beside
+  the constants. At p = 3, N = 3, alpha = 1 the values are 27, 99, 315. With the part t = (1 - 1/p)/(p^alpha - 1) of the
+  integral outside Z_p and the constant c = (p^alpha - 1)/(1 - p^(-1-alpha)) of the operator, c (Lambda_j / p^N + t) = p^(alpha
+  j), the eigenvalue of Kozyrev's wavelets at scale 1 - j. The reason is one identity: with A_k the average over the classes
+  modulo p^k and Lambda_0 = 0, L = Lambda_N - sum over k < N of (Lambda_(k+1) - Lambda_k) A_k, a combination of nested
+  projections, so the operators of every order alpha commute and share the level spaces. The spectrum on a ball is discrete, and
+  on the level spaces it is a geometric progression in p^alpha after the shift t, not before it; the constants have eigenvalue
+  0. [E]
+- Published: Kozyrev's wavelets are an orthonormal eigenbasis of the Vladimirov operator (arXiv math-ph/0012019); a p-adic
+  AdS/CFT with the Tate curve as bulk is the subject of JHEP 03 (2025) 097; arXiv hep-th/9506097 carries the title a
+  conversation gives it, and quant-ph/9506097, cited beside it, returns no arXiv record. [P]
+
+Holds in part:
+
+- The doubling (a, b)(c, d) = (a c - d conj(b), conj(a) d + c b) of one conversation is a composition law through dimension 8
+  and first fails at dimension 16, where Hurwitz's theorem forces a failure (`algebra_norms`, by the polarized identity on basis
+  quadruples). [E]
+- |x|_p = p^(-n) with n an integer holds for nonzero rational x with n = v_p(x), and not for n a real distance. Extending x in
+  Q_p by zeros maps Q_p into the adeles additively, multiplicatively and injectively, and sends 1 to no unit element. The
+  unrestricted product of all Q_p with R is a ring that contains the adeles and is not the adele ring. [T]
+- "A series of C_n / n^beta converges in a mixed real and p-adic norm when the norms of C_n fall as n^(-gamma), gamma > beta":
+  for integer beta >= 0 the p-adic terms are at most M n^(beta - gamma) and tend to 0, which is convergence in Q_p; the real
+  series needs beta + gamma > 1 in addition, and the limit lies in R x Q_p. [T]
+- "An interval of L aligned leaves takes digit-sum-of-L cuts" holds for covering blocks and fails for tree edges: at depth 3 the
+  interval [0, 7) is cut off by one edge, and 2, 6, 13, 31 and 67 lengths 0 < L < 2^D at depths D = 3 to 7 need fewer edges than
+  their digit sum. With b(D) = 2^D less that count, b(D) = b(D-1) + 2 b(D-2) - b(D-3) at D = 6 to 10 (`dyadic_tree`). [E]
+- The sum of |n|^(-2) over the points 0 < |n| <= R of Z^2, less 2 pi log R, tends to Sierpinski's constant K = pi gamma + 4
+  beta'(1), beta the L-function of the character modulo 4, by partial summation against the count of lattice points in a disk
+  (`lattice_inverse_squares`, derivation in the docstring). K equals pi (2 gamma + 4 log Gamma(3/4) - log pi) = 2.58498 to 30
+  digits, and the difference at R = 200 is 2.58411. A reported 2.58 agrees with K, and the value 2.59295 reported after an
+  extrapolation misses it by 0.008. [T][E]
+
+Fails:
+
+- Product formula (`product_formula`): the product of |x|_p over the finite primes is 1/|x|, which is 1/12 at x = 12; it equals
+  1 only after the real absolute value joins it. [E]
+- Q_p embeds in no ordered field, so in particular not in the surreal numbers: -1 is a sum of two squares in Q_p for odd p, by a
+  count of the squares modulo p and Hensel's lemma, and of four in Q_2, where -1 = x^2 + 2^2 + 1 + 1 with x^2 = -7. The stated
+  obstacle, a mismatch of characteristic, does not exist, since both have characteristic 0 (`sums_of_squares`). [T][E]
+- "exp converges on Z_p" and "log(1 + x) converges at |x|_p = 1" (`exp_log_series`): v_p(1/n!) = -(p^j - 1)/(p - 1) at n = p^j,
+  the terms 2^n/n! have 2-adic valuation equal to the binary digit sum of n, which is 1 at every power of 2, and 1/n is a 7-adic
+  unit for every n = 1 modulo 7. [E]
+- Real series weighted by p-adic absolute values (`weighted_real_series`): the sum of |n|_3 phi^n over all integers n, phi = (1
+  + sqrt 5)/2 or its inverse, has terms at least the Fibonacci number F_|n| at every |n| = 1 modulo 3 on the side where phi^n
+  grows (phi^n = F_(n-1) + F_n phi, replayed to n = 300), and at least 667 of the first 1,000 terms |n|_3^beta equal 1 for every
+  beta, so neither series converges; the product of p^(-n) over n >= 1 is 0, with partial product p^(-55) at n = 10. [E]
+- Basic facts (`qp_basic_facts`): the inverse limit of Z/p^n is Z_p and not Q_p, since p has no inverse modulo p^n; a p-adic
+  expansion holds finitely many negative powers, as |p^(-k)|_p = p^k grows, so a series of infinitely many negative powers with
+  digits 0 to p - 1 is a real number in base p and no p-adic one; Q_p is locally compact and not compact; |1/3|_3 = 3; the
+  valuation of a nonzero integer x is the exponent of the largest power of p dividing x. [T][E]
+- Norms on Cayley-Dickson algebras over Q_p (`algebra_norms`): the sum of squared coordinate norms gives 2, 2 and 1 on (1, 1),
+  (1, -1) and their product (2, 0) at p = 3; the minimum of the coordinate norms vanishes at 1; the maximum gives 1, 1 and 1/p
+  on 1 + i, 1 - i and their product at p = 2, and on 1 + 2i, 1 - 2i at p = 5. None is multiplicative. [E]
+- The p-adic "deformation" T_p(x) = p^(-nu) T(x) of about a dozen claims is multiplication by a real constant
+  (`constant_rescaling`, which computes the skewness and kurtosis of a sample at p = 3, 5, 7 and the square of a scaled quarter
+  turn; each other sentence is one line): it adds no frequency to a spectrum, leaves skewness and kurtosis unchanged for every
+  p, cancels from a modular relation, and sends 1 to p^(-nu), so for nu != 0 it is no representation. Eigenvalues p^(-n), n >=
+  0, each of multiplicity 1, are trace class, and their Dixmier trace is 0, not a logarithmic divergence. [T][E]
+- A carry lemma on bit streams (`carry_lemma`): with Phi f = f xor (f and (f >> 1)) xor theta, the bound v_2(Phi f) >= v_2(f) -
+  1 under v_2(theta) >= k fails at f = 8, theta = 1, k = 0. On b-bit streams it fails exactly when theta != 0 and v_2(theta) <
+  v_2(f) - 1, at (2 * 4^(b-1) + 4)/3 - 2^b pairs for every b >= 2 (proved in the docstring, replayed for b = 2 to 7): 620 of the
+  4,032 pairs with f != 0 at b = 6, where the other 3,412 hold, 63 of them with Phi f = 0. The archived Coq proof ends in
+  Admitted, and Rocq 9.3.1 rejects its valuation, a Fixpoint that recurses on i + 1, with "Cannot guess decreasing argument of
+  fix" (measured on the build host). [T][E]
+- "The zeta series of x^2 = 1 over Q_p has coefficients (p - 1) p^(n - 1)" (`unit_square_roots`): x^2 = 1 has 2 solutions modulo
+  p^n for odd p, since p divides only one of x - 1 and x + 1, and 1, 2, 4, 4 at n = 1 to 4 for p = 2; the stated coefficient
+  first differs from the count at n = 1, 2 and 4 for p = 5, 3 and 2. [E]
+- Smaller items: for an integer p >= 1 the positive root of x^2 - x - p satisfies x = 1 + p/x and not 1 + 1/(x + p) (2 against
+  5/4 at p = 2); pi has no 5-adic expansion and the series of log 2 at x = 1 has unit terms 7-adically; Cl_(n+1) is Cl_n + Cl_n
+  as a vector space and not in general as an algebra (Cl_(0,2) is the quaternions, a division algebra); the rationals are an
+  ordered field with the 3-adic absolute value, against "an ordered field carries no non-Archimedean absolute value"; a sequence
+  of linear complexity 32 excludes P/Q with max(deg P + 1, deg Q) <= 31 and not with max(deg P, deg Q) <= 31, since x^31 has
+  linear complexity 32. [T][E]
+
+Unsupported, 80 candidates: measured figures with no retained run or data (silicon area, energy, hit rates, Wasserstein
+distances, kurtosis values, error bounds of an embedding into E8); functors and dimension tables with no defining map (a
+"dimension 1/4" of Q_p, an inverse Cayley-Dickson process below dimension 1); and physical attributions with no derivation.
 
 ## Results that bear on the repository
 
@@ -496,3 +692,52 @@ with y = (2B - 1) x, and the determinant of 2B - 1 is odd. It maps (x, x, z) to 
 for x = -z 1 and 2 g z = 0. Each of the two subspaces is mapped into itself, and
 they have dimensions g and g + 1 and meet in 0, so M - 1 is invertible and
 r_m = G/2 - 1 = 2^(t-1) - 1. [T]
+
+## Integer point tables, half-integer octonions and doubling rules in 104 conversations (created 2023 to 2026)
+
+104 conversations reach a threshold in a count of lattice terms: named lattices, their invariants, integer rings, point tables
+and codebooks. A screen by Claude Haiku returned 5,718 claims, of which 1,636 concern lattices, integer orders, point tables
+or zero-divisor graphs. Each of these has a verdict on what the conversation states, in a table kept beside the export: 348
+hold, 474 agree with published results, 185 hold in part, 322 fail, 146 cannot be reproduced, 105 are vague and 56 are
+undecided, so 24 percent of the 1,329 decided claims fail. Limits: 879 of the 1,636 have one reader, and most published
+results were recalled and not read again. On the 757 with a second blind reader the two agreed on 69 percent of the verdicts
+before adjudication. The items below rest on none of this: a sentence tagged [E] is computed by the function of
+[scripts/chatgpt_archive_lattice_checks.py](../../../scripts/chatgpt_archive_lattice_checks.py) named in parentheses, and [its
+test](../../../tests/scripts/test_chatgpt_archive_lattice_checks.py) runs nightly in `full.yml`.
+
+The conversations map basis elements of the algebras of dimension 32 to 2,048 to integer points of R^8 and name these lattice
+points of E_8 after its root polytope 4_21. gororoba-open keeps the five tables, the one of 32 rows under
+`curated/01_theory_frameworks/` and the others under `data/csv/cayley_dickson/`.
+
+Survives:
+- One rule generates all five tables: row i is the i-th vector of {-1, 0, 1}^8 with even coordinate sum, in dictionary order.
+  The check compares the rule with a recorded digest of the points of each file (`generating_rule`), and tests in
+  gororoba-open, `crates/algebra_experimental/src/cd_external/filtration.rs`, read the files. The rule names no product, so
+  the points carry nothing of the algebras beyond the row number. The definition of the base set in gororoba-open lists two
+  more conditions. An even number of nonzero coordinates follows from the even sum, because x and |x| have equal parity and
+  |x| is 0 or 1 here. "First coordinate not 1" cuts the 3,281 even-sum vectors after the first 2,187, so it holds in every
+  table by the order. [T][E]
+- The table of 2,048 rows holds the negatives of 815 of its points, and 8 signed coordinate permutations preserve it, as
+  stated in the conversations. The tables of 32, 256, 512 and 1,024 rows have 192, 24, 4 and 4 (`roots_in_tables`,
+  `table_symmetries`). [E]
+- The octonions with all coordinates in Z or all in Z + 1/2 are closed under the product (`half_integer_octonions`): the units
+  e_i and h = (e_0 + ... + e_7)/2 span them over Z, and every product of two of these nine lies in the set. A map that would
+  restore closure has nothing to restore. The set is no maximal order: adding (e_0 + e_i + e_j + e_k)/2 for a line {i, j, k}
+  of the Fano plane gives a larger closed set, one for each of the seven lines. [E]
+
+Fails:
+- The points are not the vertices of 4_21, which are the 240 roots of E_8. In the usual coordinates 112 of the roots are
+  integer and 128 half-integer. The table of 32 rows holds no root, and those of 256, 512, 1,024 and 2,048 rows hold 1, 3, 14
+  and 97; the points have squared norms up to 8 (`roots_in_tables`). [E] Every integer vector with even coordinate sum does
+  lie in the E_8 lattice: the integer roots e_i + e_j and e_i - e_j generate D_8, which is the set of these vectors. [T]
+- The half-integer octonions above are not the E_8 lattice. With the norm as the sum of squares they hold 16 vectors of norm
+  1; those of even coordinate sum hold 240 of norm 2 and none of norm 1 (`half_integer_octonions`). [E] The latter are D_8
+  with its shift by h, since h has coordinate sum 4, and that is the E_8 lattice in its usual coordinates. [T]
+- The doubling rule (a, b)(c, d) = (ac - d b*, a d + b c*) of one conversation loses |xy|^2 = |x|^2 |y|^2 at dimension 4
+  (`doubling_rules`), where its halves commute and it is the "Prather" variant recorded above. With a* d + c b in the second
+  place the identity holds through dimension 8, as the p-adic section records. [E]
+- The dimension 248 = 240 + 8, roots and rank, belongs to the Lie algebra e_8. The lattice and the polytope 4_21 lie in R^8
+  and span it, so their dimension is 8, and not 248, 56 or 4, as several conversations state. [T]
+
+Unsupported: spectra, averages and simulation results that the conversations report without the code or data behind them,
+since the export holds no output of a tool, and statements whose maps or objects the conversation leaves undefined.

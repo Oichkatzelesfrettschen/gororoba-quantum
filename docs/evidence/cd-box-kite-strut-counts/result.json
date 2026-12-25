@@ -1,0 +1,261 @@
+{
+ "schema": "cd-box-kite-strut-counts-v1",
+ "levels": [
+  {
+   "level": 4,
+   "octahedra": [
+    1
+   ],
+   "partial": 0,
+   "intervals": [
+    {
+     "first": 1,
+     "last": 7,
+     "box_kites": 1
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "octahedra": [
+    7
+   ],
+   "partial": 0,
+   "intervals": [
+    {
+     "first": 1,
+     "last": 8,
+     "box_kites": 7
+    },
+    {
+     "first": 9,
+     "last": 15,
+     "box_kites": 3
+    }
+   ]
+  },
+  {
+   "level": 6,
+   "octahedra": [
+    35
+   ],
+   "partial": 0,
+   "intervals": [
+    {
+     "first": 1,
+     "last": 8,
+     "box_kites": 35
+    },
+    {
+     "first": 9,
+     "last": 15,
+     "box_kites": 19
+    },
+    {
+     "first": 16,
+     "last": 16,
+     "box_kites": 35
+    },
+    {
+     "first": 17,
+     "last": 24,
+     "box_kites": 7
+    },
+    {
+     "first": 25,
+     "last": 31,
+     "box_kites": 23
+    }
+   ]
+  },
+  {
+   "level": 7,
+   "octahedra": [
+    155
+   ],
+   "partial": 0,
+   "intervals": [
+    {
+     "first": 1,
+     "last": 8,
+     "box_kites": 155
+    },
+    {
+     "first": 9,
+     "last": 15,
+     "box_kites": 91
+    },
+    {
+     "first": 16,
+     "last": 16,
+     "box_kites": 155
+    },
+    {
+     "first": 17,
+     "last": 24,
+     "box_kites": 43
+    },
+    {
+     "first": 25,
+     "last": 31,
+     "box_kites": 107
+    },
+    {
+     "first": 32,
+     "last": 32,
+     "box_kites": 155
+    },
+    {
+     "first": 33,
+     "last": 40,
+     "box_kites": 15
+    },
+    {
+     "first": 41,
+     "last": 47,
+     "box_kites": 79
+    },
+    {
+     "first": 48,
+     "last": 48,
+     "box_kites": 15
+    },
+    {
+     "first": 49,
+     "last": 56,
+     "box_kites": 127
+    },
+    {
+     "first": 57,
+     "last": 63,
+     "box_kites": 63
+    }
+   ]
+  },
+  {
+   "level": 8,
+   "octahedra": [
+    651
+   ],
+   "partial": 0,
+   "intervals": [
+    {
+     "first": 1,
+     "last": 8,
+     "box_kites": 651
+    },
+    {
+     "first": 9,
+     "last": 15,
+     "box_kites": 395
+    },
+    {
+     "first": 16,
+     "last": 16,
+     "box_kites": 651
+    },
+    {
+     "first": 17,
+     "last": 24,
+     "box_kites": 203
+    },
+    {
+     "first": 25,
+     "last": 31,
+     "box_kites": 459
+    },
+    {
+     "first": 32,
+     "last": 32,
+     "box_kites": 651
+    },
+    {
+     "first": 33,
+     "last": 40,
+     "box_kites": 91
+    },
+    {
+     "first": 41,
+     "last": 47,
+     "box_kites": 347
+    },
+    {
+     "first": 48,
+     "last": 48,
+     "box_kites": 91
+    },
+    {
+     "first": 49,
+     "last": 56,
+     "box_kites": 539
+    },
+    {
+     "first": 57,
+     "last": 63,
+     "box_kites": 283
+    },
+    {
+     "first": 64,
+     "last": 64,
+     "box_kites": 651
+    },
+    {
+     "first": 65,
+     "last": 72,
+     "box_kites": 31
+    },
+    {
+     "first": 73,
+     "last": 79,
+     "box_kites": 287
+    },
+    {
+     "first": 80,
+     "last": 80,
+     "box_kites": 31
+    },
+    {
+     "first": 81,
+     "last": 88,
+     "box_kites": 479
+    },
+    {
+     "first": 89,
+     "last": 95,
+     "box_kites": 223
+    },
+    {
+     "first": 96,
+     "last": 96,
+     "box_kites": 31
+    },
+    {
+     "first": 97,
+     "last": 104,
+     "box_kites": 591
+    },
+    {
+     "first": 105,
+     "last": 111,
+     "box_kites": 335
+    },
+    {
+     "first": 112,
+     "last": 112,
+     "box_kites": 591
+    },
+    {
+     "first": 113,
+     "last": 120,
+     "box_kites": 143
+    },
+    {
+     "first": 121,
+     "last": 127,
+     "box_kites": 399
+    }
+   ]
+  }
+ ],
+ "mutant_differences": 16
+}

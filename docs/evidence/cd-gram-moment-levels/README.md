@@ -60,7 +60,8 @@ record keeps every earlier value and all four verdicts, and adds derived fields.
    tested levels lambda / m shows no bound:** the means at n = 18 to 20 lie above every mean at n <= 17, and the
    saturating form fitted on n <= 14 is rejected. The series is not monotone (the mean at n = 15 lies 0.17 below the
    mean at n = 14, about one combined standard error). The levels cannot exclude a bound reached above n = 20, nor
-   separate ln n growth from a slow power. The elementary bounds leave the question open: A e_0 = m e_0 (statement 2)
+   separate ln n growth from a slow power. [The moment-scaling record](../cd-gram-moment-scaling/README.md) checks the
+   brackets at n = 16 to 20 with a second solver. The elementary bounds leave the question open: A e_0 = m e_0 (statement 2)
    gives lambda >= m, and each L_(e_p) is a signed permutation matrix, so ||L_x|| <= m and lambda = ||L_x||^2 <= m^2,
    hence 1 <= lambda / m <= m, and A / m^2 has its spectrum in [0, 1] (proved).
 2. **Adjacent-gap ratio (L2, holds).** 300 supports of size 2n per level, levels exact:
@@ -72,7 +73,15 @@ record keeps every earlier value and all four verdicts, and adds derived fields.
    | 7 | 0.5656 | 0.0034 | 0.5816 | 0 | 9 |
    | 8 | 0.5727 | 0.0023 | 0.5801 | 0 | 31 |
 
-   Every characteristic polynomial is a fourth power (1200 of 1200). <r>(8) lies 0.042 above the large-N GOE value
+   Every characteristic polynomial is a fourth power (1200 of 1200). The law holds for every nonzero real operand at
+   n >= 2 (proved). Write x = c_0 + w with w pure, w = w' + w_t e_t off and on the top unit t = 2^(n-1), and
+   J = L_(e_t). Each L_(e_p) with p > 0 is skew, so A = c_0^2 I - L_w^2, and -L_w^2 = w_t^2 I - L_(w')^2 because J
+   anticommutes with every L_(e_p), p outside {0, t} (statement 4), and J^2 = -I. -L_(w')^2 = L_(w')^T L_(w') commutes
+   with J and L_(w'); on its eigenspace of eigenvalue alpha^2 > 0, J and L_(w') / alpha are anticommuting complex
+   structures, which generate a quaternion algebra, so the dimension is divisible by 4, and the kernel has dimension
+   2^n minus a multiple of 4. The same argument for compressions is statement 9 of [the kernel-branching
+   record](../a5-kernel-branching/README.md), and Proposition 3.20 of the eigentheory paper ([note](../../notes/0905.2987.md))
+   is the published statement. The second complex structure depends on the operand. <r>(8) lies 0.042 above the large-N GOE value
    0.5307 and 0.027 below the GUE value 0.5996 of Atas, Bogomolny, Giraud and Roux (Phys. Rev. Lett. 110, 084101
    (2013), Table I); the GSE value is 0.6744. The rise from n = 5 to 7 is 0.058, and the step from 7 to 8 is 0.007. m
    is a level of every support, since A e_0 = m e_0 at every level: L_x e_0 = x, the diagonal terms of sum_(p,q) L_p^T
@@ -128,7 +137,8 @@ record keeps every earlier value and all four verdicts, and adds derived fields.
    mixes the sides (`letters_mixing_identity_and_top` is 0 on all four supports). Every L_t D is then fixed and lies
    in the block d = 2^(n-1), and mu >= 2^(1 + n - rho) on every support (proved). Equality holds on the fourteen
    supports (computed) and fails in general: at n = 2 the support {1} gives mu = 16 against 8, and at n = 4 the
-   support {1, 10} gives 64 against 16, with fixed vectors in other blocks (computed). The rank does not decide it.
+   support {1, 10} gives 64 against 16, with fixed vectors in other blocks (computed). The rank does not decide it. [The fixed-space record](../cd-gram-fixed-space/README.md) proves the exact value
+   of mu and the condition for equality.
    Exploratory, outside the record: on 2,073 supports at n = 4 to 6, enumerated at fixed strides, mu never falls below
    the bound; at n = 5 it exceeds the bound on 11 of 106 supports of size 8, nine of them of full rank, and on one of
    108 of size 10.
@@ -149,9 +159,45 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
 
 - Whether lambda / m is bounded: the levels n = 5 to 20 do not decide it. They reject the saturating form c - d / n
   fitted on n <= 14, and the law of g(n) between ln n and a slow power stays open.
-- The cause of the gap-ratio offset against the exploratory sample, and which supports give mu = 2^(1 + n - rho).
+- The cause of the gap-ratio offset against the exploratory sample; which supports give mu = 2^(1 + n - rho) is settled in the fixed-space record.
 - The second moment above n = 8 and for x much below n, where the identity-reducing words carry the mass.
-- Any hardness statement for the one-clean-qubit model.
+- Any hardness statement for the one-clean-qubit model: the conjecture below states one with its conditions and
+  stays unproved.
+
+## One-clean-qubit conjecture
+
+**Status: hypothesis, retained as a conjecture by the repository owner's decision of 2026-12-24; no proof and no
+reduction exist.**
+
+**Conjecture.** For supports S of m basis units at level n, estimating tr T_k(A / m^2) / 2^n to additive error
+1 / poly(n) is hard for the one-clean-qubit class DQC1 when three conditions hold together: (i) k is polynomial in n;
+(ii) x log m is of order n, x = k lambda / m^2; (iii) the defect rank rho' of S, the GF(2) rank of p xor q over the pairs
+of S with a nonzero defect operator ([the fixed-space record](../cd-gram-fixed-space/README.md)), is of order n.
+
+**For.** The two classical routes these records measure turn exponential exactly under (i) and (ii): word contraction
+costs m^(2J) n with J about 2.7 x (statement 3), and the path sampler needs about mu N_J^2 4^(-n) / eps^2 samples with
+ln N_J at least 2.8 x (statements 3 and 4). The one-clean-qubit model runs physics simulations with no known
+efficient classical algorithm (Knill and Laflamme, Phys. Rev. Lett. 81, 5672 (1998)), and related trace problems are
+complete or hard for it: estimating Jones polynomials (Shor and Jordan, Quantum Inf. Comput. 8 (2008),
+doi:10.26421/qic8.8-9-1), approximating Tr(|A|^p) for a log-local A and p = poly(n), in DQC1 at one accuracy and
+DQC1-hard at a somewhat higher one (Cade and Montanaro, TQC 2018, LIPIcs 111, 4), a natural generalization of the
+problem that the Lloyd-Garnerone-Zanardi algorithm for topological data analysis solves (Gyurik, Cade and Dunjko, Quantum 6, 855 (2022)) and
+estimating normalized Betti numbers (Cade and Crichigno, Quantum 8, 1325 (2024)).
+
+**Against.** Path-integral Monte Carlo estimates normalized Betti numbers in time n^(O(log(1/eps) / sqrt(gamma))), gamma the
+spectral gap (Apers, Gribling, Sen and Szabó, Quantum 7, 1202 (2023)); the singular value transformation of a sparse
+matrix by a low-degree polynomial dequantizes at constant precision (Gharibian and Le Gall, STOC 2022); and a
+dequantization of the Betti-number algorithm shows exponentially large dimension and Betti number necessary and not
+sufficient for a superpolynomial advantage (Berry and coauthors, PRX Quantum 5, 010319 (2024)). The hardness results above concern
+families that encode arbitrary local Hamiltonians or circuits; these Gram matrices are fixed by n and S, are
+sums of letters L_p^T L_q that generate a finite group of signed translations (the fixed-space record), and have operand-dependent quaternionic eigenspaces
+(statement 2), and structure of either kind can make a family classically easy.
+
+**Gap and falsifiers.** No source maps one-clean-qubit circuits into Cayley-Dickson Gram instances; that reduction is
+the open step. A classical algorithm polynomial in n under (i) to (iii), or an obstruction to circuit gadgets met by
+every support, refutes the conjecture. Reading scope: the abstracts and bibliographic records of the eight works
+through OpenAlex, with the arXiv abstract of Apers and coauthors for its exponent; their full texts were not read
+for this section, so each attribution states what an abstract states.
 
 ## Reproduce
 

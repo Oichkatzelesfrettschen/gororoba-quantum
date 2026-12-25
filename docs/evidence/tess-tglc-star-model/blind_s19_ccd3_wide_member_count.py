@@ -73,10 +73,12 @@ def plane_count(
     return volume * p, volume * float(np.sqrt(p * (1.0 - p) / samples)), int(inside.sum()), k
 
 
-def geometry_admit(lib: Path, device):
+def geometry_admit(lib: Path, device, guard: float | None = None):
     """cs.admit through geometry.cu: Kepler nodes, interpolation, projection and each member's largest distance from
     the reference track in one launch. The wide fused unit's geometry records hold its decisions equal to cs.admit's
-    on slabs 2 and 4; rows with a non-finite parameter fail, as in cs.admit, and never reach the kernel."""
+    on slabs 2 and 4; rows with a non-finite parameter fail, as in cs.admit, and never reach the kernel. With GUARD, the
+    float32 kernels run first and a member within GUARD px of ADMIT_PX, or with a large Kepler residual, reruns in
+    float64."""
     import blind_s19_ccd3_wide_fused_unit as fu
     import torch
 
@@ -94,7 +96,11 @@ def geometry_admit(lib: Path, device):
         ok = np.zeros(len(P), bool)
         for a in range(0, len(rows), chunk):
             r = rows[a : a + chunk]
-            worst = state["tracker"].run(frame, torch.as_tensor(P[r], device=device), state["ref"])
+            Pr = torch.as_tensor(P[r], device=device)
+            if guard is None:
+                worst = state["tracker"].run(frame, Pr, state["ref"])
+            else:
+                worst, _ = state["tracker"].run_guarded(frame, Pr, state["ref"], guard)
             ok[r] = cs.to_numpy(worst <= cs.ADMIT_PX)
         return ok
 
@@ -107,6 +113,8 @@ def slab_count(world, slab, coarse_planes, samples, device, max_planes, log, adm
     later = [world.skies[space.strips[s][-1]] for s in (59, 73)]
     G, sing, steps = cs.generators(frame, slab, later, device)
     G = np.asarray(G, np.float64)
+    if not np.isfinite(G).all():
+        raise SystemExit(f"slab {slab}: the lattice generators are not finite")
     extent = lattice_extent(G)
     coarse = coarse_axes(extent, coarse_planes)
     fine = np.setdiff1d(np.arange(G.shape[0]), coarse)

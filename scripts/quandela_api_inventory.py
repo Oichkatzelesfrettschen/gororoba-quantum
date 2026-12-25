@@ -2,9 +2,8 @@
 
 Captures fetch the three literal public OpenAPI URLs. Inventoried operations
 remain descriptions; jobs and QRNG/token routes are never executed by the
-inventory. The historical capture also retains a route map of the portal's
-script file, which is checked by digest and never read from the portal again
-(Quandela Cloud terms, Article 10.2).
+inventory. No mode reads the script files of the portal (Quandela Cloud terms,
+Article 10.2).
 """
 
 from __future__ import annotations
@@ -23,7 +22,6 @@ DOCUMENTS = {
     "account": "https://api.account.quandela.com/openapi.json",
 }
 METHODS = frozenset({"get", "post", "put", "patch", "delete", "head", "options", "trace"})
-PORTAL_MAP = "portal-route-map.json"
 HISTORICAL_DIRECTORY = Path(__file__).resolve().parents[1] / "docs/evidence/quandela/input-port-api-audit"
 CAPTURE_LEDGER = "capture-sha256.json"
 CAPTURED = frozenset(f"{name}-openapi.json" for name in DOCUMENTS)
@@ -31,7 +29,6 @@ HISTORICAL_DIGESTS = {
     "cloud-openapi.json": "d444026d3d2735c4eee078410e001efe67863d670b55aaa0696e8f440540ab2f",
     "toolbox-openapi.json": "a1fe41a393a997f6bd764f05043e7a6478fa295806c5aab0b733944896d2d279",
     "account-openapi.json": "eecb463e7e8c53dc2d39b1ce2f3c07a9684210b82757584d0e877f6b4baac65a",
-    PORTAL_MAP: "29842b690e3fd8a48fa3d36286c5f7ec7258ba9639a62f9f5b6410a9f91c7262",
 }
 
 
@@ -173,12 +170,6 @@ def main() -> int:
                 + "\n"
             ).encode(),
         )
-    elif (
-        expected is not None
-        and PORTAL_MAP in expected
-        and (hashlib.sha256((arguments.directory / PORTAL_MAP).read_bytes()).hexdigest() != expected[PORTAL_MAP])
-    ):
-        raise ValueError("the retained portal capture bytes differ from their digest")
     print(json.dumps(records, sort_keys=True))
     return 0
 

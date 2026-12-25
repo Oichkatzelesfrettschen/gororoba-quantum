@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
+import pickle
 import sys
 import tempfile
 import unittest
@@ -18,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
 
 import blind_s19_ccd3_cross_score as cs  # noqa: E402
+import blind_s19_ccd3_prefilter_check as prefilter_check  # noqa: E402
 
 T19, T59, T73 = 1790.0, 2780.0, 3180.0
 SHAPES = {"59-1-4": (300, 500), "73-1-3": (300, 500)}
@@ -316,6 +319,81 @@ class InfeasibleTest(unittest.TestCase):
             self.assertTrue(summary["slabs"][0]["infeasible"])
         finally:
             cs.SPACES.pop("test", None)
+
+
+class InfeasibleCenterTest(unittest.TestCase):
+    """A slab whose center exceeds the speed limit while part of its cube is feasible and admitted."""
+
+    @classmethod
+    def setUpClass(cls):
+        w = World(SPACE6)
+        space = dataclasses.replace(SPACE6, slabs=((45.0, 55.0),))
+        cls.frame, cls.sky19, cls.later = cs.Frame(space, w.times19, w.wcs19, w.table), w.sky19, list(w.skies.values())
+        cls.ref = cls.sky19.track(cls.frame, cs.reference_params(cls.frame))[0]
+
+    def test_the_model_is_finite_and_drops_no_admitted_point(self):
+        row = prefilter_check.check_slab(self.frame, 0, self.sky19, self.ref, self.later, 20000)
+        self.assertFalse(row["center_feasible"])
+        self.assertGreater(row["admitted"], 200)
+        self.assertEqual(row["dropped_by_prefilter"], 0)
+        self.assertLess(row["largest_affine_error_px"], cs.PREFILTER_SLACK_PX)
+
+    def test_enumeration_matches_the_unfiltered_admission(self):
+        u = cs.halton(4000, 6)
+        P = self.frame.params_from_unit(0, u)
+        start = u[np.flatnonzero(cs.admit(self.frame, self.sky19, self.ref, P))[0]]
+        gen, _, _ = cs.generators(self.frame, 0, self.later)
+        corner = np.round(np.linalg.solve(gen, start)).astype(np.int64) - 1
+        lat = cs.Lattice(gen, corner, np.full(6, 4))
+        keys = np.arange(lat.total)
+        unit = lat.unit(lat.decode(keys))
+        inside = (np.abs(unit) <= 1.0 + 1e-12).all(axis=1)
+        exact = inside & cs.admit(self.frame, self.sky19, self.ref, self.frame.params_from_unit(0, unit))
+        found = cs.enumerate_slab(self.frame, 0, lat, self.sky19, self.ref, None, lambda *a: None)[1]
+        self.assertGreater(int(exact.sum()), 0)
+        self.assertLess(int(exact.sum()), lat.total)
+        np.testing.assert_array_equal(found, keys[exact])
+
+    def test_admitted_points_without_a_lattice_count_as_lost(self):
+        args = (self.frame, 0, self.sky19, self.ref, self.later, 2000)
+        self.assertEqual(prefilter_check.lost_points([prefilter_check.check_slab(*args)]), 0)
+        for effect in (
+            {"side_effect": cs.InfeasibleSlab("all")},
+            {"return_value": (np.full((6, 6), np.nan), None, None)},
+        ):
+            with unittest.mock.patch.object(cs, "generators", **effect):
+                row = prefilter_check.check_slab(*args)
+            self.assertGreater(row["admitted"], 0)
+            self.assertEqual(prefilter_check.lost_points([row]), row["admitted"])
+
+    def test_the_cpu_path_maps_every_slab_and_a_device_runs_them_in_turn(self):
+        slabs = range(len(cs.SPACES["wide"].slabs))
+        self.assertIs(pickle.loads(pickle.dumps(prefilter_check.slab_row)), prefilter_check.slab_row)
+        with (
+            unittest.mock.patch.object(prefilter_check, "slab_row", side_effect=lambda task: task) as row,
+            unittest.mock.patch.object(prefilter_check.parallel, "ordered_map", return_value=["mapped"]) as mapped,
+        ):
+            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10), ["mapped"])
+            tasks = [(Path("s"), Path("w"), "wide", 10, None, s) for s in slabs]
+            mapped.assert_called_once_with(row, tasks, min_items=2)
+            row.assert_not_called()
+            tasks = [(Path("s"), Path("w"), "wide", 10, "cuda", s) for s in slabs]
+            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10, "cuda"), tasks)
+            self.assertEqual(mapped.call_count, 1)
+
+    def test_a_lattice_without_finite_generators_raises(self):
+        gen = np.eye(6)
+        gen[0, 0] = np.nan
+        with self.assertRaisesRegex(ValueError, "not finite"):
+            cs.lattice_for(gen, cs.halton(4, 6))
+        with self.assertRaisesRegex(ValueError, "not finite"):
+            cs.Lattice(gen, np.zeros(6), np.ones(6))
+
+    def test_a_non_finite_model_raises(self):
+        sky = unittest.mock.Mock(times=self.sky19.times)
+        sky.track.side_effect = lambda frame, P, device: np.full((len(P), len(self.sky19.times), 2), np.nan)
+        with self.assertRaisesRegex(ValueError, "not finite"):
+            cs.enumerate_slab(self.frame, 0, None, sky, self.ref, None, lambda *a: None)
 
 
 class FamilyTest(unittest.TestCase):

@@ -50,9 +50,16 @@ SM89_PER_CLOCK = {
 }
 
 
+SAMPLE_MS = 50
+
+
+def smi_clock_cmd() -> list[str]:
+    return ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", str(SAMPLE_MS)]
+
+
 def sampled_clock(cmd: list[str]) -> tuple[str, list[float]]:
-    """Run cmd while nvidia-smi samples the SM clock every 50 ms; (stdout, MHz samples)."""
-    smi_cmd = ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", "50"]
+    """Run cmd while nvidia-smi samples the SM clock every SAMPLE_MS ms; (stdout, MHz samples)."""
+    smi_cmd = smi_clock_cmd()
     sampler = subprocess.Popen(smi_cmd, stdout=subprocess.PIPE, text=True)
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
@@ -84,14 +91,14 @@ def simt(nvcc: str, target: float, runs: int) -> list[dict]:
     return rows
 
 
-def tensor(runs: int) -> list[dict]:
+def tensor(runs: int, int8_reps: int = 20) -> list[dict]:
     import torch
 
     dev = torch.device("cuda")
     rows = []
 
     sms = torch.cuda.get_device_properties(0).multi_processor_count
-    smi_cmd = ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", "50"]
+    smi_cmd = smi_clock_cmd()
 
     def timed(name, unit, ops, fn):
         try:
@@ -174,17 +181,23 @@ def tensor(runs: int) -> list[dict]:
     n = 8192
     ai = torch.randint(-64, 64, (n, n), device=dev, dtype=torch.int8)
     bi = torch.randint(-64, 64, (n, n), device=dev, dtype=torch.int8)
-    timed("tensor_int8", "op", 2.0 * n**3 * 20, lambda: [torch._int_mm(ai, bi) for _ in range(20)])
+
+    def int8_products():
+        # Each product is dropped as the next starts, so one output stays resident, as in the floating-point rows.
+        for _ in range(int8_reps):
+            torch._int_mm(ai, bi)
+
+    timed("tensor_int8", "op", 2.0 * n**3 * int8_reps, int8_products)
     if hasattr(torch, "float8_e4m3fn"):
         a8 = torch.randn(n, n, device=dev).to(torch.float8_e4m3fn)
         b8 = torch.randn(n, n, device=dev).to(torch.float8_e4m3fn).t()
         one = torch.ones((), device=dev)
-        timed(
-            "tensor_fp8_e4m3",
-            "flop",
-            2.0 * n**3 * 20,
-            lambda: [torch._scaled_mm(a8, b8, scale_a=one, scale_b=one, out_dtype=torch.bfloat16) for _ in range(20)],
-        )
+
+        def fp8_products():
+            for _ in range(20):
+                torch._scaled_mm(a8, b8, scale_a=one, scale_b=one, out_dtype=torch.bfloat16)
+
+        timed("tensor_fp8_e4m3", "flop", 2.0 * n**3 * 20, fp8_products)
     return rows
 
 
@@ -193,8 +206,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--target", type=float, default=0.25, help="seconds of one timed SIMT run")
     ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--int8-reps", type=int, default=20, help="8-bit integer products in one timed tensor run")
     ap.add_argument("--nvcc", default=shutil.which("nvcc") or "/opt/cuda/bin/nvcc")
+    ap.add_argument("--sample-ms", type=int, default=50, help="nvidia-smi SM clock sampling interval")
     a = ap.parse_args(argv)
+    if a.sample_ms < 1:
+        ap.error("--sample-ms must be positive")
+    global SAMPLE_MS
+    SAMPLE_MS = a.sample_ms
     if a.out.exists():
         ap.error(f"{a.out} exists")
     import torch
@@ -202,13 +221,14 @@ def main(argv=None) -> int:
     started = time.time()
     before = smi()
     rows = simt(a.nvcc, a.target, a.runs)
-    rows += tensor(a.runs)
+    rows += tensor(a.runs, a.int8_reps)
     after = smi()
     record = {
         "device": torch.cuda.get_device_name(),
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
         "source": "wide-fused-unit/alu_rates.cu",
+        "sample_ms": SAMPLE_MS,
         "nvidia_smi_before": before,
         "nvidia_smi_after": after,
         "rates": rows,

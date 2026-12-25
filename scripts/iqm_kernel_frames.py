@@ -7,8 +7,8 @@ compiled circuits are those of the replicate, moved qubit for qubit onto the sec
 Every noiseless circuit reads the exact selector difference of its operand before the case is written.
 
 analyze applies pauli_frame_plan.verdict to the four runs: per star and operand the reading of the pooled copies, the
-mean over the 20 frames, and one of quiet, frame-dependent, unresolved, shared and hidden. Copies that disagree beyond
-the dispersion decision.PHI at level 0.001 void the star.
+mean over the 20 frames, and one of quiet, frame-dependent, unresolved, shared and hidden. Frames are compared within a
+job. Copies that disagree beyond the dispersion decision.PHI at level 0.001 void the star.
 
 Usage: "$PYTHON" scripts/iqm_kernel_frames.py build DIR (--calibration SRC | --live)
        "$PYTHON" scripts/iqm_kernel_frames.py check DIR
@@ -19,12 +19,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from scipy.stats import chi2
+from scipy.stats import f as fisher
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
@@ -38,6 +40,7 @@ from iqm_platform import sha256  # noqa: E402
 
 import a5_complex_kernel_decision as decision  # noqa: E402
 import iqm_records  # noqa: E402
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 CASE = "a5-kernel-frames-garnet"
@@ -114,17 +117,23 @@ def job_circuits(patch: tuple[str, ...], seed: int) -> list[dict[str, Any]]:
     return out
 
 
+def circuits_of(item: tuple[tuple[str, ...], int]) -> list[dict[str, Any]]:
+    return job_circuits(*item)
+
+
 def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     calibration = iqm_sim.Calibration.from_directory(calibration_dir)
     linearity, _ = base.parallel_train_linearity()
     usable = {frozenset(row["patch"]) for row in base.rank_stars(calibration, linearity)}
     stars, files, jobs, orders = patches(), dict[str, str](), [], {}
     price = float(base.sizing.load_inputs()["price_garnet"])
-    for name, (which, index) in JOBS.items():
+    items = [(stars[which], qrng_seeds.resolve(seed_ref(index))[0]) for which, index in JOBS.values()]
+    built = parallel.ordered_map(circuits_of, items, min_items=2)
+    drawn = {name: (seed, rows) for name, (_, seed), rows in zip(JOBS, items, built, strict=True)}
+    for name, (which, _) in JOBS.items():
         if frozenset(stars[which]) not in usable:
             raise ValueError(f"the {which} star is not among the usable stars of this calibration set")
-        seed = qrng_seeds.resolve(seed_ref(index))[0]
-        circuits = job_circuits(stars[which], seed)
+        seed, circuits = drawn[name]
         sized = base.size_job(circuits, SHOTS)["adopted"]
         runtime, expected = sized["expected_runtime_seconds"], round(sized["expected_execution_seconds"], 3)
         if ceiling_credits(expected, price) > MAX_CREDITS:
@@ -198,11 +207,14 @@ def zeros_of(run: iqm_records.Run) -> Table:
     return out
 
 
-def disagreement(rows: Any) -> float:
-    """Chi-square of the zeros of equal circuits, (copy, circuit, zeros and shots), against their pooled share."""
+def disagreement(rows: Any) -> tuple[float, int]:
+    """Chi-square of the zeros of equal circuits, (copy, circuit, zeros and shots), against their pooled share, and its
+    degrees of freedom. A circuit that reads one value in every shot of every copy tests nothing and adds to neither."""
     p, kept = rows[..., 0] / rows[..., 1], rows[..., 1]
     pooled = rows[..., 0].sum(0) / kept.sum(0)
-    return float((kept * (p - pooled) ** 2 / (pooled * (1 - pooled))).sum())
+    varies = (pooled > 0) & (pooled < 1)
+    p, kept, pooled = p[:, varies], kept[:, varies], pooled[varies]
+    return float((kept * (p - pooled) ** 2 / (pooled * (1 - pooled))).sum()), (len(rows) - 1) * int(varies.sum())
 
 
 def number(value: Any) -> float | None:
@@ -221,19 +233,27 @@ def judge(tables: list[Table]) -> dict[str, Any]:
 
         copies = np.array([r for t in tables for r in rows(t, "c")], dtype=float)
         framed = np.array([r for t in tables for r in rows(t, "f")], dtype=float)
-        total, freedom = disagreement(copies), (len(copies) - 1) * len(keys)
+        total, freedom = disagreement(copies)
         for table in tables:
             for again in rows(table, "r"):
-                total += disagreement(np.array([rows(table, "f")[0], again], dtype=float))
-                freedom += len(keys)
+                value, more = disagreement(np.array([rows(table, "f")[0], again], dtype=float))
+                total, freedom = total + value, freedom + more
+        if not freedom:
+            raise iqm_records.RecordError(f"{operand}: every equal circuit reads one value, so no control exists")
         shots, shots_framed = (float(v[..., 1].size / (1 / v[..., 1]).sum()) for v in (copies, framed))
+        # Scatter of equal circuits beyond the assumed noise, such as a drift, widens the noise of both readings.
+        stretch = max(1.0, total / freedom / decision.PHI)
+        shots, shots_framed = shots / stretch, shots_framed / stretch
         found = plan.verdict(
             (copies[..., 0] / copies[..., 1])[None],
             (framed[..., 0] / framed[..., 1])[None],
             shots,
             exact,
             shots_framed,
+            len(tables),
         )
+        halves = framed.reshape(len(tables), -1, *framed.shape[1:])
+        by_job = 8 + 8 * plan.ratio((halves[..., 0] / halves[..., 1]).mean(1)) - exact
         cells = [c for c in CELLS if found[c][0]]
         void = bool(chi2.sf(total / decision.PHI, freedom) < VOID)
         numbers = {k: number(found[k][0]) for k in ("compiled", "compiled_se", "frames", "frames_se", "sigma")}
@@ -242,21 +262,36 @@ def judge(tables: list[Table]) -> dict[str, Any]:
             "mean_over_frames_biased": bool(found["mean_biased"][0]),
             "frames_differ": bool(found["spread"][0]),
             **numbers,
+            "frames_by_job": [number(v) for v in by_job],
             "equal_circuits": {"chi_square": round(total, 2), "freedom": freedom},
+            "repeated_frame": [
+                [number(v) for v in 8 + 8 * plan.ratio(pair[..., 0] / pair[..., 1]) - exact]
+                for t in tables
+                for again in rows(t, "r")
+                for pair in [np.array([rows(t, "f")[0], again], dtype=float)]
+            ],
             "single_frames": [number(v) for v in 8 + 8 * plan.ratio(framed[..., 0] / framed[..., 1]) - exact],
         }
     return out
 
 
 def kept_shares(tables: list[Table], shots: int) -> dict[str, float]:
-    """Heralded share of the shots, and the chi-square of its scatter over the circuits of each job."""
-    total, freedom, kept = 0.0, 0, []
+    """Heralded share of the shots, and its variance over the frames of a circuit against that over equal copies.
+
+    The share of a circuit follows the circuit that ran before it, so equal copies set the scale and not shot noise.
+    """
+    kept, variance = [], {"c": [0.0, 0], "f": [0.0, 0]}
     for table in tables:
-        share = np.array([n for _, n in table.values()]) / shots
-        total += float((shots * (share - share.mean()) ** 2 / (share.mean() * (1 - share.mean()))).sum())
-        freedom += len(share) - 1
-        kept.append(share.mean())
-    return {"mean": round(float(np.mean(kept)), 4), "chi_square": round(total, 1), "freedom": freedom}
+        kept.append(np.mean([n for _, n in table.values()]) / shots)
+        for letter, found in variance.items():
+            for circuit in sorted({k[:3] for k in table}):
+                share = np.array([n for k, (_, n) in table.items() if k[:3] == circuit and k[3][0] == letter]) / shots
+                found[0] += float(((share - share.mean()) ** 2).sum())
+                found[1] += len(share) - 1
+    (copies, low), (framed, high) = variance["c"], variance["f"]
+    ratio = framed / high / (copies / low) if copies else math.inf
+    level = float(fisher.sf(ratio, high, low))
+    return {"mean": round(float(np.mean(kept)), 4), "frames_to_copies": round(ratio, 2), "level": round(level, 4)}
 
 
 def analyze_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
@@ -282,6 +317,8 @@ def analyze_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
             whole = len(found) == sum(which == name for which, _ in JOBS.values())
             stars[name] = {"operands": judge(found)} if whole else {"incomplete": "one job of two, no verdict"}
             stars[name]["kept"] = kept_shares(found, SHOTS)
+        else:
+            stars[name] = {"incomplete": "no job of two, no verdict"}
     return {"schema": "iqm-kernel-frames-analysis-v1", "runs": seen, "stars": stars}
 
 
@@ -298,6 +335,7 @@ def main() -> int:
     analyze.add_argument("run_dirs", type=Path, nargs="+")
     analyze.add_argument("--case-dir", type=Path, default=CASE_DIR)
     analyze.add_argument("--out", type=Path)
+    analyze.add_argument("--replay", action="store_true", help="compare with --out instead of writing it")
     args = parser.parse_args()
     if args.command == "build":
         base.write(args.directory, args.calibration, args.live, build_from)
@@ -305,7 +343,10 @@ def main() -> int:
         base.check(args.directory, build_from)
     else:
         text = json.dumps(analyze_runs(args.run_dirs, args.case_dir), indent=1, sort_keys=True) + "\n"
-        if args.out:
+        if args.replay:
+            if args.out is None or args.out.read_text(encoding="utf-8") != text:
+                raise SystemExit("the analysis differs from the record named by --out")
+        elif args.out:
             args.out.write_text(text, encoding="utf-8")
         else:
             sys.stdout.write(text)
