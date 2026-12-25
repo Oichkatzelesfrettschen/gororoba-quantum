@@ -3329,7 +3329,7 @@ def _verify_compile_panic_isolation() -> None:
 # The files under scripts/ that manifest sources import and experiment_digest leaves out, each with the reason that a
 # change to it cannot alter a run unseen.
 _DRAW_CLIENT = "qrng_seeds hands its admit function a copy of a retained draw, so it can refuse a seed and change none"
-_ACTOR_HELPER = "readout_actor_family hashes it into the source_sha256 of its own records"
+_ACTOR_HELPER = "readout_actor_family records its sha256 with each plan, collection and analysis"
 MANIFEST_EXCLUSIONS = {
     "scripts/anu_qrng.py": _DRAW_CLIENT,
     "scripts/outshift_qrng.py": _DRAW_CLIENT,
