@@ -7093,6 +7093,23 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --check docs/evidence/a5-kernel-bundles-nullity8/q1-homology-screen-result.json",
+      "name": "core-784",
+      "seconds": 0.4,
+      "replays": [
+        "docs/evidence/a5-kernel-bundles-nullity8/q1-homology-screen-result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --self-test",
+      "name": "core-785",
+      "seconds": 0.7
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/kernel_transition_atlas.py --check docs/evidence/a5-kernel-bundles-nullity8/kernel-transition-atlas-result.json",
       "name": "core-749",
       "seconds": 5.4,
