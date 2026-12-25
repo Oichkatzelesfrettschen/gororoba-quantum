@@ -22,17 +22,17 @@ the monomial basis, applies `Q_1`, checks that it squares to zero and takes the 
 | E_7 | 1024 | 256 | 128 | 128 |
 | E_8 | 32768 | 512 | 256 | 256 |
 
-`Q_1` alone suffices up to E_6. For E_7 and E_8 the script requires the dimensions of Hodgkin's Lemmas 3.2 and 3.3 (p. 30),
-4 x 2^6 and 4 x 2^7, where 4 is the height of the class of `x_5` after `Q_1`. The next page is then free over the powers
-of that class, and `d_5 x_5 = x_5^2` leaves 2 of the 4. Filtering by the cofactor turns this into an upper bound, 2^7 and
-2^8, whatever `d_5` does to the other classes; the general inequality `dim >= 2^rank` (p. 20, (2)) makes it an
-equality. That last step is Hodgkin's (p. 31), and the script computes the bound alone.
+`Q_1` alone suffices up to E_6. For E_7 and E_8 the script requires the dimensions of Hodgkin's Lemmas 3.2 and 3.3 (p.
+30), 4 x 2^6 and 4 x 2^7, where 4 is the height of the class of `x_5` after `Q_1`. The next page is then free over the
+powers of that class, and `d_5 x_5 = x_5^2` leaves 2 of the 4. Filtering by the cofactor turns this into an upper
+bound, 2^7 and 2^8, whatever `d_5` does to the other classes; the general inequality `dim >= 2^rank` (p. 20, (2)) makes
+it an equality. That last step is Hodgkin's (p. 31), and the script computes the bound alone.
 
-Controls: E_8 with one image removed gives 1024 without `Q_1` of `x_3`, `x_15`, `x_17` or `x_27`, and 512 without `Q_1 x_9`,
-against 512. The count is blind to `Q_1 x_9 = x_3^4`, since `x_9 + x_3^3` is a cycle and the filtration of p. 31 then
-collapses in both cases. Relation (2) on p. 29 prints `x_3^4`; p. 31 prints the same image as `x_4^3`, and the ring has no
-generator of degree 4. Relation (4) prints `Q_1 x_17 = 0` for E_8 beside `Q_1 x_17 = x_5^4` for E_8; the zero belongs to E_7,
-where `x_5^4 = 0`.
+Controls: E_8 with one image removed gives 1024 without `Q_1` of `x_3`, `x_15`, `x_17` or `x_27`, and 512 without `Q_1
+x_9`, against 512. The count is blind to `Q_1 x_9 = x_3^4`, since `x_9 + x_3^3` is a cycle and the filtration of p. 31
+then collapses in both cases. Relation (2) on p. 29 prints `x_3^4`; p. 31 prints the same image as `x_4^3`, and the
+ring has no generator of degree 4. Relation (4) prints `Q_1 x_17 = 0` for E_8 beside `Q_1 x_17 = x_5^4` for E_8; the
+zero belongs to E_7, where `x_5^4 = 0`.
 
 ## Maps from G_2 to U have even winding on SU(2)
 
@@ -53,13 +53,14 @@ claimed. Falsifier: a map `G_2 -> U` of odd winding on this `SU(2)`.
 ## Projective unitary groups
 
 On the scalar circle of `U(p^r)` the i-th generator, `1 <= i <= p^r`, restricts to `C(p^r, i) y^i`. The script confirms
-`v_p(C(p^r, i)) = r - v_p(i)` for p = 2, 3, 5, 7 up to 64, 81, 125 and 49, a case of Kummer's theorem. The coefficient is
-a unit only at `i = p^r`.
+`v_p(C(p^r, i)) = r - v_p(i)` for p = 2, 3, 5, 7 up to 64, 81, 125 and 49, a case of Kummer's theorem. The coefficient
+is a unit only at `i = p^r`.
 
 ## Limits
 
-The cohomology rings and the values of `Q_1` and `d_5` are inputs taken from Hodgkin's part II, which cites Araki, Borel,
-Shikata and Thomas; for E_7 and E_8 they are his (3.1) and the relations (2) to (7), pp. 29-30, read on the page images. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12 (1961),
-p. 61 and Theorem 3.13; the E_8 ring was not compared with Araki and Shikata (1961). The script checks the degrees, that
+The cohomology rings and the values of `Q_1` and `d_5` are inputs taken from Hodgkin's part II, which cites Araki,
+Borel, Shikata and Thomas; for E_7 and E_8 they are his (3.1) and the relations (2) to (7), pp. 29-30, read on the page
+images. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12 (1961), p. 61
+and Theorem 3.13; the E_8 ring was not compared with Araki and Shikata (1961). The script checks the degrees, that
 `Q_1` squares to zero, and the two printed dimensions, and does not derive the inputs. Evidence class: exact finite
 computation under cited inputs; the winding statement is a short proof from Theorem A.
