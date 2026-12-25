@@ -504,12 +504,8 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [acquisition-decomposition/README.md](acquisition-decomposition/README.md) | agy Neon high, opencode DeepSeek and the Advisor on 13 claims and the count-level decomposition of 25 acquisitions (PR 1406) |
 | [qet-chain-cross-path/README.md](qet-chain-cross-path/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the comparison of the QET chain record across numeric paths (PR 1398) |
 | [a5-kernel-dimension-eight/README.md](a5-kernel-dimension-eight/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the nullity divisible by 8 and the zero divisors where s has a repeated root (PR 1395) |
-<<<<<<< HEAD
-| [ascella-fit-line-search-stop/README.md](ascella-fit-line-search-stop/README.md) | the Advisor and two free opencode readers on the acceptance of a line-search stop at a verified optimum in the Ascella physical-model fits (issue 805) |
-||||||| d526141ab
-=======
 | [nullity-eight-citation/README.md](nullity-eight-citation/README.md) | three opencode readers and the Advisor on the citation of the Lean proof that 8 divides the nullity (PR 1424) |
->>>>>>> origin/main
+| [ascella-fit-line-search-stop/README.md](ascella-fit-line-search-stop/README.md) | the Advisor and two free opencode readers on the acceptance of a line-search stop at a verified optimum in the Ascella physical-model fits (issue 805) |
 | [ascella-synthesis-status/README.md](ascella-synthesis-status/README.md) | agy Helium, two free opencode readers, the Advisor and the hosted Codex round on the mission synthesis status and conclusions (PR 1414) |
 | [a5-kernel-second-star/README.md](a5-kernel-second-star/README.md) | agy Neon high (three passes), opencode DeepSeek, the Advisor and Codex on the A_5 kernel circuits on a second Garnet star and the held four-qubit Grover depth case |
 | [macos-runners-variable/README.md](macos-runners-variable/README.md) | Two free opencode readers and the Advisor on the macOS jobs of `pr.yml` behind a repository variable (PR 1429) |
