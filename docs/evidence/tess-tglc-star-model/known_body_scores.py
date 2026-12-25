@@ -2,6 +2,8 @@
 
   known_body_scores.py score WORKDIR OUT.npz [--ccd 3] [--variant V4] [--body NAME ...] [--offset DX,DY]
   known_body_scores.py judge BEFORE.npz AFTER.npz [--found-before NAMES] [--found-after NAMES]
+  known_body_scores.py judge --before BEFORE.npz... --after AFTER.npz... [--peaks-before CCD FORWARD REVERSE]
+                             [--peaks-after CCD FORWARD REVERSE]
   known_body_scores.py judge-set BEFORE.tsv AFTER.tsv [--column star_z]
   known_body_scores.py judge-set TABLE.tsv --columns raw_z,star_z
 
@@ -15,7 +17,16 @@ judge prints the verdict of tess.known_body_gate and exits 0 for better, 1 for w
 undecided. A scored body without its backward track in either run, a body
 or control scored in one run only, or a failed control exits 1; the verdict on the common bodies is still printed. NAMES joins body names by a
 semicolon.
-Eight usable bodies bear a verdict on gross faults alone; the undecided verdict states the change they could show.
+The usable bodies of the CCDs bear a verdict on large changes alone; the undecided verdict states the change they
+could show. A side takes one score file per CCD and judges the union of their bodies; a body in two files of a side is
+refused.
+
+--peaks-before and --peaks-after read blind finds from the peak tables of a search run, once per CCD: FORWARD and
+REVERSE are each a .tsv or .tsv.gz table or a folder of core-I-J.tsv files. The run's threshold is the largest value of
+the reversed pass, on the statistic snr when the tables hold it and robust otherwise. A usable body is found when a
+forward peak strictly above the threshold lies within 2 px of its catalog place. A body whose core a side's tables do
+not cover, or whose CCD a side gives no tables for, is left out of the finds of both sides and counted: never a miss.
+--found-before and --found-after add names to the finds.
 
 judge-set takes the second verdict, from a large asteroid set: two tables in the format of
 asteroid-calibration/asteroid-scores.tsv, or two columns of one table. It pairs bodies by name and groups them by the
@@ -28,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import math
 import sys
 from dataclasses import dataclass
@@ -48,6 +60,11 @@ MARGINS = (240, 90)
 NULL_STEP, NULL_FAR = 3, 10.0
 ELEMENTS = ("e", "q", "tp", "node", "peri", "incl")
 CCDS = (3, 4)
+# The search's cores on sector 19 camera 1: blind_search_ccd.CORE and known_bodies_ccd.COLUMNS and ROWS, which judge
+# does not import because the search engine needs its GPU stack.
+CORE, FIRST_COLUMN, FIRST_ROW, CORES_PER_SIDE = 256, 45, 1, 8
+FIND_RADIUS = 2.0
+PEAK_COLUMNS = ("core", "statistic", "value", "column", "row")
 EXITS = {"better": 0, "worse": 1, "undecided": 3}
 
 
@@ -153,21 +170,119 @@ def score_cmd(
     np.savez_compressed(out, **kept)
 
 
-def load(path: Path) -> dict[str, dict[str, Forced]]:
-    """The stored scores by group: usable, lost and backward."""
+def load(*paths: Path) -> dict[str, dict[str, Forced]]:
+    """The stored scores of one run by group: usable, lost and backward, over the union of its score files."""
     kind_of = {b["name"]: b["class"] for b in read_bodies()}
     groups: dict[str, dict[str, Forced]] = {"usable": {}, "lost": {}, "backward": {}}
-    with np.load(path) as data:
-        for key in data.files:
-            kind, name = key.split("|", 1)
-            groups["backward" if kind == "backward" else kind_of[name]][name] = Forced(
-                float(data[key][0]), data[key][1:]
-            )
+    for path in paths:
+        with np.load(path) as data:
+            for key in data.files:
+                kind, name = key.split("|", 1)
+                group = groups["backward" if kind == "backward" else kind_of[name]]
+                if name in group:
+                    raise ValueError(f"two score files of one run hold {name}")
+                group[name] = Forced(float(data[key][0]), data[key][1:])
     return groups
 
 
-def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: set[str]) -> int:
-    old, new = load(before), load(after)
+def core_of(column: float, row: float) -> str:
+    """The core of a detector place, as the peak tables name it."""
+    i, j = (
+        int(np.clip((value - first) // CORE, 0, CORES_PER_SIDE - 1))
+        for value, first in ((column, FIRST_COLUMN), (row, FIRST_ROW))
+    )
+    return f"{i},{j}"
+
+
+def read_peak_rows(path: Path) -> list[dict[str, str]]:
+    """The rows of one peak table, or of every core-I-J.tsv of a search folder."""
+    paths = sorted(path.glob("core-*.tsv")) if path.is_dir() else [path]
+    if not paths:
+        raise ValueError(f"{path.name} holds no core-I-J.tsv")
+    rows: list[dict[str, str]] = []
+    for part in paths:
+        opened = gzip.open(part, "rt", newline="") if part.suffix == ".gz" else part.open(newline="")
+        with opened as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            missing = [c for c in PEAK_COLUMNS if c not in (reader.fieldnames or ())]
+            if missing:
+                raise ValueError(f"{part.name} lacks the columns {', '.join(missing)}")
+            rows += list(reader)
+    return rows
+
+
+@dataclass(frozen=True)
+class Finds:
+    """What one run's peak tables of one CCD say about the usable bodies of that CCD."""
+
+    found: set[str]
+    covered: set[str]
+    threshold: float
+    statistic: str
+
+
+def peak_finds(ccd: int, forward: Path, reverse: Path) -> Finds:
+    ahead, back = read_peak_rows(forward), read_peak_rows(reverse)
+    statistic = "snr" if any(r["statistic"] == "snr" for r in ahead) else "robust"
+    ahead = [r for r in ahead if r["statistic"] == statistic]
+    back = [r for r in back if r["statistic"] == statistic]
+    if not ahead or not back:
+        raise ValueError(f"CCD {ccd}: the forward and reversed tables need rows of the statistic {statistic}")
+    cores = {r["core"] for r in ahead}
+    if cores != {r["core"] for r in back}:
+        raise ValueError(f"CCD {ccd}: the forward and reversed tables cover other cores")
+    threshold = max(float(r["value"]) for r in back)
+    if not math.isfinite(threshold):
+        raise ValueError(f"CCD {ccd}: the threshold is not finite")
+    places = [(float(r["column"]), float(r["row"])) for r in ahead if float(r["value"]) > threshold]
+    found: set[str] = set()
+    covered: set[str] = set()
+    for body in bodies_of(ccd):
+        if body["class"] != "usable":
+            continue
+        column, row = float(body["column"]), float(body["row"])
+        if core_of(column, row) not in cores:
+            continue
+        covered.add(body["name"])
+        if any(math.hypot(x - column, y - row) <= FIND_RADIUS for x, y in places):
+            found.add(body["name"])
+    return Finds(found, covered, threshold, statistic)
+
+
+def run_finds(label: str, tables: list[tuple[str, Path, Path]]) -> Finds:
+    """The finds of one run over its CCDs, with each table's threshold printed."""
+    found: set[str] = set()
+    covered: set[str] = set()
+    seen: set[int] = set()
+    for text, forward, reverse in tables:
+        ccd = int(text)
+        null_seed_name(ccd)
+        if ccd in seen:
+            raise ValueError(f"the {label} run has two peak tables of CCD {ccd}")
+        seen.add(ccd)
+        one = peak_finds(ccd, Path(forward), Path(reverse))
+        print(f"peak tables of the {label} run, CCD {ccd}: threshold {one.threshold:.4f} on {one.statistic}")
+        found |= one.found
+        covered |= one.covered
+    return Finds(found, covered, math.nan, "")
+
+
+def judge_cmd(
+    before: Path | list[Path],
+    after: Path | list[Path],
+    found_before: set[str],
+    found_after: set[str],
+    peaks_before: list[tuple[str, Path, Path]] | None = None,
+    peaks_after: list[tuple[str, Path, Path]] | None = None,
+) -> int:
+    try:
+        old, new = (load(*(run if isinstance(run, list) else [run])) for run in (before, after))
+        if peaks_before or peaks_after:
+            first = run_finds("before", peaks_before or [])
+            second = run_finds("after", peaks_after or [])
+    except ValueError as error:
+        print(f"no verdict: {error}")
+        return 1
     incomplete = False
     for label, run in (("before", old), ("after", new)):
         unchecked = sorted(set(run["usable"]) - set(run["backward"]))
@@ -195,6 +310,16 @@ def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: se
     if not both:
         print("no usable body is scored in both runs")
         return 1
+    if peaks_before or peaks_after:
+        covered = first.covered & second.covered & both
+        skipped = sorted(both - covered)
+        print(f"blind finds from peak tables: {len(covered)} bodies covered by both runs, {len(skipped)} skipped")
+        if skipped:
+            print("skipped, core not covered by both runs:", "; ".join(skipped))
+        for label, finds in (("before", first), ("after", second)):
+            print(f"found in the {label} run:", "; ".join(sorted(finds.found & covered)) or "none")
+        found_before = found_before | (first.found & covered)
+        found_after = found_after | (second.found & covered)
     magnitude = {b["name"]: float(b["V"]) for b in read_bodies()}
     result = judge(
         {n: f for n, f in old["usable"].items() if n in both},
@@ -316,8 +441,10 @@ def main() -> int:
     s.add_argument("--body", action="append", default=[])
     s.add_argument("--offset", type=lambda t: tuple(float(v) for v in t.split(",")), default=(0.0, 0.0))
     g = sub.add_parser("judge")
-    g.add_argument("before", type=Path)
-    g.add_argument("after", type=Path)
+    g.add_argument("pair", type=Path, nargs="*", metavar="BEFORE AFTER")
+    for side in ("before", "after"):
+        g.add_argument(f"--{side}", type=Path, nargs="+", default=[])
+        g.add_argument(f"--peaks-{side}", nargs=3, action="append", default=[], metavar=("CCD", "FORWARD", "REVERSE"))
     g.add_argument("--found-before", type=names, default=set())
     g.add_argument("--found-after", type=names, default=set())
     j = sub.add_parser("judge-set")
@@ -334,7 +461,12 @@ def main() -> int:
     if a.command == "score":
         score_cmd(a.workdir, a.out, a.variant, a.body, a.offset, a.ccd)
         return 0
-    return judge_cmd(a.before, a.after, a.found_before, a.found_after)
+    if a.pair and (len(a.pair) != 2 or a.before or a.after):
+        parser.error("judge takes BEFORE.npz AFTER.npz, or --before and --after with one score file per CCD")
+    before, after = ([a.pair[0]], [a.pair[1]]) if a.pair else (a.before, a.after)
+    if not before or not after:
+        parser.error("judge needs score files of both runs")
+    return judge_cmd(before, after, a.found_before, a.found_after, a.peaks_before, a.peaks_after)
 
 
 if __name__ == "__main__":
