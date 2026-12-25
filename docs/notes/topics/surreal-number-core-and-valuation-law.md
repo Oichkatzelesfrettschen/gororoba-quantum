@@ -11,14 +11,15 @@ here, [P] published theorem, [R] record of a count that the public tree cannot r
 ## Sampling
 
 The export holds 32,018 occurrences of the word: 25,616 in message text (20,241 assistant, 5,375 user), 453 in model
-thoughts (303 without a stored duplicate), 5,939 in message metadata, most of them quoted web snippets, and 10 in titles
-[R]. 22,922 of the message-text occurrences fall in 2025-02 to 2025-04. The screen read, by message, every paragraph
-with mathematical notation that holds the word or stands within two paragraphs of one that does, and every such
-paragraph of a message with three or more passages of surreal-number vocabulary: 12 slices of that core (2.36 MB), 9
-slices of the remaining notation (1.61 MB) and 10 slices of text the user pasted (1.75 MB). A sample decided the rest
-("The paragraphs without notation"). Left unread: code blocks (490 blocks) and metadata. One Haiku call per slice named
-1,122 distinct candidates (101 on the numbers, 123 on algebras over them, 418 formulas and values, 361 definitions, 62
-attributions, 57 objections from pasted reviews) [R]. Conversation text and titles stay private; this note paraphrases.
+thoughts (303 without a stored duplicate, in 203 distinct paragraphs), 5,939 in message metadata, most of them quoted
+web snippets, and 10 in titles [R]. 22,922 of the message-text occurrences fall in 2025-02 to 2025-04. The screen read,
+by message, every paragraph with mathematical notation that holds the word or stands within two paragraphs of one that
+does, and every such paragraph of a message with three or more passages of surreal-number vocabulary: 12 slices of that
+core (2.36 MB), 9 slices of the remaining notation (1.61 MB) and 10 slices of text the user pasted (1.75 MB). A sample
+decided the rest ("The paragraphs without notation"). Left unread: code blocks (490 blocks) and metadata. One Haiku call
+per slice named 1,122 distinct candidates (101 on the numbers, 123 on algebras over them, 418 formulas and values, 361
+definitions, 62 attributions, 57 objections from pasted reviews) [R]. Conversation text and titles stay private; this
+note paraphrases.
 
 ## The core, from the definitions
 
@@ -159,13 +160,13 @@ the necessity half of D4.
 (`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math
 `lean/GororobaMath/CayleyDickson/ScaledPairAnnihilator.lean`, sha256
 `847113b94821909ac98c8798d2444467ff36a6aac0ad67d38f7134820acad361`, commit `2fbe7781e`, for every level over a
-commutative ring with nonnegative squares), and |a c| = |d b|, |d a| = |b c|. Write w(a) = |p ^ q'| for the area the
-pure parts of the halves of a span. The eigenvalues of L_a^T L_a are N(a) and N(a) +- 2 w(a) (Biss, Christensen, Dugger
-and Isaksen, Eigentheory of Cayley-Dickson algebras, arXiv 0905.2987, Corollary 7.3 for q_0 = 0; Proposition 3.10 adds
-q_0^2 to every eigenvalue, and N(a) grows by the same q_0^2; over R, and a first-order statement, so it holds over K),
-and conjugation gives the right multiplications the same bounds. Hence |a c|^2 >= (N(a) - 2 w(a)) N(c) and |d b|^2 <=
-(N(b) + 2 w(b)) N(d) <= 2 N(b) N(d), since 2 w(b) <= N(b). The second equation gives the same with c and d exchanged.
-The sum of both is N(a) - 2 w(a) <= 2 N(b), and N(a) + 2 w(a) <= 2 N(a), so
+commutative domain with a compatible partial order and nonnegative squares), and |a c| = |d b|, |d a| = |b c|. Write
+w(a) = |p ^ q'| for the area the pure parts of the halves of a span. The eigenvalues of L_a^T L_a are N(a) and N(a) +- 2
+w(a) (Biss, Christensen, Dugger and Isaksen, Eigentheory of Cayley-Dickson algebras, arXiv 0905.2987, Corollary 7.3 for
+q_0 = 0; Proposition 3.10 adds q_0^2 to every eigenvalue, and N(a) grows by the same q_0^2; over R, and a first-order
+statement, so it holds over K), and conjugation gives the right multiplications the same bounds. Hence |a c|^2 >= (N(a)
+- 2 w(a)) N(c) and |d b|^2 <= (N(b) + 2 w(b)) N(d) <= 2 N(b) N(d), since 2 w(b) <= N(b). The second equation gives the
+same with c and d exchanged. The sum of both is N(a) - 2 w(a) <= 2 N(b), and N(a) + 2 w(a) <= 2 N(a), so
 
 N(a)^2 - 4 w(a)^2 <= 4 N(a) N(b).
 
@@ -370,8 +371,8 @@ known paragraphs carry notation, so they measure the reader on that kind of text
 - The coordinate valuation vectors of the elements of A_5(K) with G(z) = 0 and q_0 or s_0 different from 0. D6 decides
   each element, and its Corollary 2 each vector with q_0 = s_0 = 0 and each vector of Q(z) = 0; with m != 0 the terms
   (f.f)(g.g), 2 m^2 (f.g) and m^4 of G share coordinates, and no exact list of vectors is known. L1' and Corollary 3 of
-  D6 are necessary there, and together with L2 and L3 they are not sufficient: at p = p_1 e_1, q = q_0, r = 0,
-  s = s_2 e_2 + s_0 with v(s_0) > 0 and the other three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|,
+  D6 are necessary there, and together with L2 and L3 they are not sufficient: at p = p_1 e_1, q = q_0, r = 0, s = s_2
+  e_2 + s_0 with v(s_0) > 0 and the other three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|,
   and Q(z) = 0 fails T2. At p_1 = q_0 = 1, s_0 = 1/29, s_2 = 41/29 the norms agree, the inequalities hold and the rank
   is 32.
 - A machine-checked proof of Corollary 3 of D6, of the condition "for every vector" and of the valuation part of
