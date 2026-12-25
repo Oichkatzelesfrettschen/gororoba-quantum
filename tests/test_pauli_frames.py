@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_a5_pulse_model as model  # noqa: E402
 import pauli_frames as frames  # noqa: E402
-from pauli_frame_plan import grover, kingston_device, retained, star_circuit, verdict  # noqa: E402
+from pauli_frame_plan import grover, kingston_device, star_circuit, verdict  # noqa: E402
 
 from gram_decoder import require  # noqa: E402
 
@@ -134,12 +134,6 @@ def test_every_run_gets_one_verdict() -> None:
     copies, framed = (np.clip(table([4.0] * 8) + draws.normal(scale=0.03, size=(500, 8, 4)), 0, 1) for _ in range(2))
     found = verdict(copies, framed, 3600, 4.0)
     require(bool((np.sum([found[k] for k in CELLS], axis=0) == 1).all()), "the cells cover every run once")
-
-
-def test_the_retained_readings_match_the_merged_analysis() -> None:
-    second = retained()["second star, 2026-12-24"]
-    require(second["s124"] == {"exact": 4.0, "reading": 4.43, "se": 0.23}, "4.43 +- 0.23 as in the retained case")
-    require(second["s808"] == {"exact": 8.0, "reading": 8.41, "se": 0.11}, "8.41 +- 0.11 as in the retained case")
 
 
 def test_the_star_circuits_read_the_grover_law_on_every_placement() -> None:

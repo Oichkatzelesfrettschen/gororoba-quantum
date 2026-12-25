@@ -29,6 +29,86 @@
   "s124": 0.0036,
   "s808": 0.001
  },
+ "retained_readings": {
+  "first star, 2026-11-28": {
+   "copies": {
+    "chi_square": 867,
+    "freedom": 612
+   },
+   "s016": {
+    "exact": 16.0,
+    "reading": 15.94,
+    "se": 0.1
+   },
+   "s124": {
+    "exact": 4.0,
+    "reading": 4.83,
+    "se": 0.11
+   },
+   "s412": {
+    "exact": 12.0,
+    "reading": 12.12,
+    "se": 0.1
+   },
+   "s808": {
+    "exact": 8.0,
+    "reading": 8.13,
+    "se": 0.08
+   }
+  },
+  "first star, 2026-11-30": {
+   "copies": {
+    "chi_square": 719,
+    "freedom": 612
+   },
+   "s016": {
+    "exact": 16.0,
+    "reading": 15.98,
+    "se": 0.12
+   },
+   "s124": {
+    "exact": 4.0,
+    "reading": 4.41,
+    "se": 0.14
+   },
+   "s412": {
+    "exact": 12.0,
+    "reading": 12.36,
+    "se": 0.14
+   },
+   "s808": {
+    "exact": 8.0,
+    "reading": 7.62,
+    "se": 0.09
+   }
+  },
+  "second star, 2026-12-24": {
+   "copies": {
+    "chi_square": 700,
+    "freedom": 612
+   },
+   "s016": {
+    "exact": 16.0,
+    "reading": 16.12,
+    "se": 0.13
+   },
+   "s124": {
+    "exact": 4.0,
+    "reading": 4.43,
+    "se": 0.23
+   },
+   "s412": {
+    "exact": 12.0,
+    "reading": 13.25,
+    "se": 0.21
+   },
+   "s808": {
+    "exact": 8.0,
+    "reading": 8.41,
+    "se": 0.11
+   }
+  }
+ },
  "runs": {
   "2026-11-28": {
    "calibrated": {

@@ -192,3 +192,12 @@ Hosted Codex review of pull request 1453, head 81847e7a5: five findings, all con
 | The Kingston simulation assumes one single-qubit error of 2.5e-4 | Fixed: the listed error of each qubit, up to 9.1e-4; the Kingston rates are computed again |
 | The replay of the retained records runs in a workflow | Moved to three gates of `ci/gates.json` |
 | The four jobs of the case are built one after another | Built through `parallel.ordered_map`; the case is unchanged byte for byte |
+
+Advisor, after the hosted round, head 2daeacb1b:
+
+| Finding | Disposition |
+|---|---|
+| The registered error belongs to the plain mean, which was not computed | Computed: 2.8 and 1.1 errors from the exact value, so this pairing changes no verdict either |
+| The suite ran before the merge with main | Merged, and the contract and case tests ran on the merged tree |
+| One more test replays retained runs | Moved into the record and gate of `scripts/iqm_kernel_contrast.py` |
+| Solve for the QB8-QB9 fidelity that gives the measured contrast | None does with the other two couplers at the values of the day before. QB8-QB9 alone is excluded by s808 |

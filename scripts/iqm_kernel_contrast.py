@@ -129,6 +129,7 @@ def build() -> dict[str, Any]:
         "frame_counts": frame_counts(),
         "listed_frame_spread": listed_frame_spread(),
         "calibrated_day_before": calibrated(DAY_BEFORE),
+        "retained_readings": plan.retained(),
     }
 
 

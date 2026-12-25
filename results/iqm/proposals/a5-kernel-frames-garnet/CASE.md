@@ -79,8 +79,8 @@ Jobs `first-a` and `first-b` completed on calibration set `7e0a2ceb-14e5-4a6f-aa
 - **The prediction failed.** O of s124 was predicted between +0.3 and +0.9 and reads -0.12, within one standard error of the exact value. By the rule stated before the run this counts against a stable displacement: the circuits are those that read
   +0.83 on 2026-11-28 and +0.41 on 2026-11-30, which lie 3.3 and 1.8 combined standard errors above this reading. The test is weak: at this run's error O lies 1.6 standard errors below the lower end of the prediction. "Not seen again" holds, "gone" is not shown. If the bias of November is gone, it belonged to a state of the chip or to a cause that
   this calibration removed; the run does not tell these apart.
-- The registered error of F is that of the plain mean of the ten readings a job, while F is the ratio of the pooled counts. The error that belongs to that ratio is 0.147 for s124 and 0.067 for s808 (`pooled_error` in [contrast.json](contrast.json)): F of s124 is then 2.8 errors low instead of 2.7, and no
-  verdict changes. The registered numbers stay in the table; a later case registers the error of the ratio.
+- The registered error of F is that of the plain mean of the ten readings a job, while F is the ratio of the pooled counts. The error that belongs to that ratio is 0.147 for s124 and 0.067 for s808 (`pooled_error` in [contrast.json](contrast.json)): F of s124 is then 2.8 errors low instead of 2.7. The plain mean of the readings, -0.44 and +0.07, over the registered error gives 2.8 and 1.1. No
+  verdict changes in either pairing. The registered numbers stay in the table; a later case registers the error of the ratio.
 - **Averaging did not help here.** The compiled circuit lies nearer the exact value than the frame mean does. F of s124 is 2.7 standard errors low, below the threshold of 3.
 - Controls: equal circuits agree (chi-square 9.4 on 20 and 12.3 on 12 degrees of freedom), and the kept share of frames scatters as that of equal copies does (ratio 1.07, p = 0.47).
 
@@ -96,7 +96,7 @@ Exploratory, read after the verdict:
   measured 0.35. The fall of the listed CZ fidelities from 0.990-0.993 to 0.986-0.989 is inside that model. The extra loss is a factor 0.55 for s124 and 0.69 for s808. The herald also dropped more shots (0.78 kept against 0.89). Reset and herald settings equal
   those of 2026-11-30, and the calibration was younger than on that day (2 hours against 19).
 - **Candidate: couplers that change between calibrations.** The set of the day before listed QB8-QB13 at 0.948 and QB8-QB9 at 0.935 (interleaved CZ fidelity). With that set the same model gives 0.12 for s124 and 0.58 for s808; the runs read 0.35 and 0.59, between the two sets. s124 plays 14 CZ on
-  QB8-QB13, 10 on QB8-QB9 and 5 on QB3-QB8; s808 plays 4, 0 and 5. This is a hypothesis: two operands do not name the coupler. Its test is a short CZ sequence on each of the three couplers in the same job. The second star read low as well on 2026-12-24 (0.41 and 0.68 against 0.60 and 0.79 in the model).
+  QB8-QB13, 10 on QB8-QB9 and 5 on QB3-QB8; s808 plays 4, 0 and 5. This is a hypothesis: two operands do not name the coupler. The set of the day before does not fit as it stands: with its values on QB8-QB13 and QB3-QB8, s124 reads 0.26 at most, whatever QB8-QB9 does. A loss on QB8-QB9 alone does not fit either, since s808 plays no gate there and fell too. Its test is a short CZ sequence on each of the three couplers in the same job. The second star read low as well on 2026-12-24 (0.41 and 0.68 against 0.60 and 0.79 in the model).
 
 ## Residual risk
 
