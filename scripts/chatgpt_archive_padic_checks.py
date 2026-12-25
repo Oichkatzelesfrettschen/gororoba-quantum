@@ -168,8 +168,6 @@ def weighted_real_series() -> dict[str, object]:
     require(units == {"2": 500, "3": 667, "5": 800}, f"terms equal to 1 below 1001: {units}")
     for p in (2, 3):
         require(math.prod(Fraction(1, p**n) for n in range(1, 11)) == Fraction(1, p**55), "partial product of p^(-n)")
-    require(all(abs_p(Fraction(1, n * n), 3) >= 1 for n in range(1, 500)), "|1/n^2|_3 is at least 1")
-    require([abs_p(Fraction(1, n * n), 3) for n in (3, 9)] == [9, 81], "|1/n^2|_3 at n = 3, 9")
     return {"fibonacci_lower_bounds": growth, "unit_terms_below_1001": units}
 
 

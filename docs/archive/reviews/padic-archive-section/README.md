@@ -65,6 +65,9 @@ directory, and none opened it.
 | Partial pins (composition defect, digits of 1/5, distances, product formula) | Fixed in `3a9730135` and `b874a8fb5`: whole values pinned |
 | The cover count was not compared with every partition | Fixed in `3a9730135` at depths 3 to 5 |
 | The script requires the count of depth 3 alone | Boundary: the recurrence ties depths 3 to 10 in the script, and the test pins each count |
+| The check \|1/n^2\|_3 >= 1 follows from the definition and backs no sentence | Fixed: removed after the final Advisor pass |
+| The product of p^(-n) is computed at p = 2, 3 and n = 10 alone | Boundary: the partial products p^(-n(n+1)/2) tend to 0 for every p, and p^(-55) is the value the note quotes |
+| -1 as a sum of two squares is computed for five odd primes | Boundary: the sentence carries its proof for every odd p, the count of squares modulo p and Hensel's lemma ([T]) |
 | Finite ranges behind general sentences: exp(9), Connes, x^2 = 1 for odd p | Fixed: a one-line proof stands in the note or the docstring ([T]) |
 | log(1 + x) is tested at p = 7, x = 1 alone | Boundary: one point refutes the quoted general claim |
 | Effective resistance is computed for C_5 to C_7 | Boundary: it is the series-parallel formula of d and n - d unit resistors |
@@ -80,3 +83,4 @@ directory, and none opened it.
 | The four-squares check added in `3a9730135` repeated the line above it | Fixed in `b874a8fb5`: removed |
 | The first paragraph said that no paper was opened | Fixed in `b874a8fb5`: Kozyrev's is excepted |
 | Several findings of the third pass had no disposition | Fixed: the table above |
+| Final pass on `b874a8fb5` (code) and `9da625eb0` (this record): the carry count, the sum-of-squares form and the root check hold; three leftovers of the third pass had no row | Fixed: the three rows above |
