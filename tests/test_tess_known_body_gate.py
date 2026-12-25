@@ -263,6 +263,12 @@ class Command(unittest.TestCase):
             self.assertEqual(self.verdict(base, self.partial(d, up, f"backward|{body}", "new")), 1)
             self.assertEqual(self.verdict(base, up), 0)
 
+    def test_a_blind_find_outside_the_scored_bodies_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base, up = self.store(d, "base", 0.0), self.store(d, "up", 0.5)
+            self.assertEqual(self.verdict(base, up, {"ghost"}), 1)
+            self.assertEqual(self.verdict(base, up), 0)
+
     def test_each_skip_has_its_own_reason(self) -> None:
         self.assertEqual(kbs.skip_reason(math.nan, 500, 0, 20, 60), "the window crosses the edge of the core")
         self.assertEqual(kbs.skip_reason(math.nan, 50, 59, 20, 60), "the window crosses the edge of the core")

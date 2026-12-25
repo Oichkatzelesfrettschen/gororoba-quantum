@@ -149,6 +149,10 @@ def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: se
         if once:
             print(f"scored in one run only ({group}):", "; ".join(once))
             incomplete = True
+    unknown = sorted((found_before | found_after) - (set(old["usable"]) | set(new["usable"])))
+    if unknown:
+        print("blind finds outside the scored bodies:", "; ".join(unknown))
+        return 1
     broken = controls_hold(list(new["lost"].values()), list(new["backward"].values()))
     if broken:
         print("control failed:", "; ".join(broken))

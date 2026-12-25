@@ -143,7 +143,11 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   scatter, and 0.80 for the retained faint group, whose scatter is 1.19. It is no boundary of the verdict, since the
   sign-flip test reads signs and magnitudes together: five falls of 0.01 and one of 2.7 are worse at p 1/64 with a
   mean of 0.46.
-- A known-bad run on the images (the catalog positions moved by `--offset`) is not run in this record.
+- A known-bad run on the images: with every catalog position moved by 6 columns and 4 rows (`--offset 6,4`, V4) the
+  gate reads worse against the retained V4 scores, all bodies fall by 4.64 in z and the faint ones by 1.79; no usable
+  body exceeds z 1.10 on the moved positions. One lost body leaves its core by the move, so the command also reports
+  that the runs cover other controls and exits 1 (record K11). This shows the loss of every body; no smaller loss
+  has been shown on real data.
 
 ## Limits
 
