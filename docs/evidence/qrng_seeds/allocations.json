@@ -2087,6 +2087,34 @@
    "value": 22823,
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 56
+  },
+  {
+   "path": "gororoba_quantum/kernel_frames_kingston.py",
+   "name": "KERNEL_FRAME_SEED",
+   "value": 974,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 57
+  },
+  {
+   "path": "gororoba_quantum/kernel_frames_kingston.py",
+   "name": "GROVER_FRAME_SEED",
+   "value": 53704,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 58
+  },
+  {
+   "path": "tests/test_kernel_frames_kingston.py",
+   "name": "PATTERN_SEED",
+   "value": 46769,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 59
+  },
+  {
+   "path": "tests/test_kernel_frames_kingston.py",
+   "name": "REMOVAL_SEED",
+   "value": 4449,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 60
   }
  ],
  "runtime": [
