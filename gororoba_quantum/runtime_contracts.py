@@ -3346,7 +3346,12 @@ def _verify_experiment_source_manifest() -> None:
     manifest = set(live_run_module.EXPERIMENT_SOURCE_MANIFEST)
     unused = set(MANIFEST_EXCLUSIONS)
     for relative_path in sorted(manifest):
-        imported = module_files.imported_files(source_root / relative_path, (source_root, scripts))
+        # A module that puts scripts/ first on sys.path makes a name found in both directories load from there.
+        imported = [
+            path
+            for directories in ((source_root, scripts), (scripts, source_root))
+            for path in module_files.imported_files(source_root / relative_path, directories)
+        ]
         names = {
             path.relative_to(source_root if path.is_relative_to(source_root) else source_root.parent).as_posix()
             for path in imported

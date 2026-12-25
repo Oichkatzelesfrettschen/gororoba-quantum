@@ -154,6 +154,20 @@ def test_the_source_manifest_refuses_an_exclusion_that_nothing_imports(monkeypat
         runtime_contracts._verify_experiment_source_manifest()
 
 
+def test_the_source_manifest_refuses_a_script_named_like_a_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """qrng_seeds puts scripts/ first on sys.path, so such a script would load in place of the hashed source."""
+    for name, text in (("gororoba_quantum/a.py", "import b"), ("gororoba_quantum/b.py", ""), ("scripts/b.py", "")):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text)
+    monkeypatch.setattr(live_run, "__file__", str(tmp_path / "gororoba_quantum/live_run.py"))
+    monkeypatch.setattr(live_run, "EXPERIMENT_SOURCE_MANIFEST", ("a.py", "b.py"))
+    monkeypatch.setattr(runtime_contracts, "MANIFEST_EXCLUSIONS", {})
+    with pytest.raises(RuntimeError, match="omits a.py's dependency scripts/b.py"):
+        runtime_contracts._verify_experiment_source_manifest()
+
+
 def test_a_draw_client_alters_no_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The clients stay outside the experiment digest, so an admit function that edits its record changes no value."""
     directory = "docs/evidence/anu_qrng"
