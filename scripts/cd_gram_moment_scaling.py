@@ -111,17 +111,22 @@ def lanczos_top(apply: Any, dim: int, steps: int) -> tuple[float, float]:
         basis[j + 1] = w / beta[j]
     tridiagonal = np.diag(alpha) + np.diag(beta[:-1], 1) + np.diag(beta[:-1], -1)
     values, vectors = np.linalg.eigh(tridiagonal)
-    return float(values[-1]), float(beta[-1] * abs(vectors[-1, -1]))
+    ritz = basis[:steps].T @ vectors[:, -1]
+    theta = float(values[-1])
+    return theta, float(np.linalg.norm(apply(ritz) - theta * ritz) / np.linalg.norm(ritz))
 
 
 def solver_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
     n, support = item
     theta, residual = lanczos_top(gram_operator(n, support), 1 << n, LANCZOS_STEPS)
+    scaled = theta * GRID * 1000
+    require(abs(scaled - round(scaled)) < 0.45, "theta sits near a rounding boundary of the milli-grid")
+    require(not 5e-7 < residual < 2e-6, "the residual sits within a factor 2 of the P1b threshold")
     return {
         "n": n,
         "support": list(support),
-        "theta_grid_micro": round(theta * GRID * MICRO),
-        "residual_log10_ceiling": math.ceil(math.log10(residual)) if residual > 0 else -99,
+        "theta_grid_milli": round(scaled),
+        "residual_at_most_1e_6": residual <= 1e-6,
     }
 
 
@@ -187,18 +192,22 @@ def dense_gram(n: int, operand: tuple[tuple[int, int], ...]) -> np.ndarray:
 
 
 def greedy_support(item: tuple[int, int]) -> tuple[int, ...]:
-    """Grow a support of size 2n from start, adding the index of largest top eigenvalue (ties: smallest)."""
+    """Grow a support of size 2n from start, adding the index of largest top eigenvalue (ties: smallest), batched."""
     n, start = item
+    dim = 1 << n
+    table = gram_record.cached_sign_table(n).astype(np.float64)
+    u = np.arange(dim)
+    units = np.zeros((dim, dim, dim))
+    for p in range(dim):
+        units[p, p ^ u, u] = table[p, u]
     support = [start]
     while len(support) < 2 * n:
-        best, best_value = -1, -1.0
-        for candidate in range(1 << n):
-            if candidate in support:
-                continue
-            value = float(np.linalg.eigvalsh(dense_gram(n, tuple((p, 1) for p in [*support, candidate])))[-1])
-            if value > best_value + 1e-7 * (len(support) + 1) ** 2:
-                best, best_value = candidate, value
-        support.append(best)
+        left = units[support].sum(axis=0)
+        candidates = [c for c in range(dim) if c not in support]
+        stacked = left[None, :, :] + units[candidates]
+        tops = np.linalg.eigvalsh(np.transpose(stacked, (0, 2, 1)) @ stacked)[:, -1]
+        best = int(np.flatnonzero(tops >= tops.max() - 1e-7 * (len(support) + 1) ** 2)[0])
+        support.append(candidates[best])
     return tuple(support)
 
 
@@ -359,7 +368,7 @@ def level_means(solved: list[dict[str, Any]]) -> dict[str, int]:
     out = {}
     for n in SOLVER_LEVELS:
         rows = [e for e in solved if e["n"] == n]
-        out[str(n)] = micro(sum(e["theta_grid_micro"] / (GRID * MICRO) / len(e["support"]) for e in rows) / len(rows))
+        out[str(n)] = micro(sum(e["theta_grid_milli"] / (GRID * 1000) / len(e["support"]) for e in rows) / len(rows))
     return out
 
 
@@ -379,10 +388,8 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
         return rho is not None and high <= min(rho, e_micro) and low >= rho - 50_000
 
     return {
-        "P1a": all(
-            e["rayleigh_floor"] * MICRO <= e["theta_grid_micro"] <= e["lanczos_ceiling"] * MICRO for e in solved
-        ),
-        "P1b": all(e["residual_log10_ceiling"] <= -6 for e in solved),
+        "P1a": all(e["rayleigh_floor"] * 1000 <= e["theta_grid_milli"] <= e["lanczos_ceiling"] * 1000 for e in solved),
+        "P1b": all(e["residual_at_most_1e_6"] for e in solved),
         "P1c": all(means[str(n)] > a - b / n for n in SOLVER_LEVELS),
         "P2a": all(c["above_floor"] for c in cells),
         "P2b": all(c["ceiling_ratio_nano"] <= 1_500_000_000 for c in cells if c["k"] == "224")
@@ -428,6 +435,20 @@ def validate(result: dict[str, Any]) -> None:
     require(
         [(t["family"], t["n"], tuple(tuple(x) for x in t["operand"])) for t in laws] == drawn["laws"], "law supports"
     )
+    greedy = [t for t in result["truncation"] if t["family"] == "G"]
+    require(len(greedy) == len(drawn["greedy_starts"]), "one greedy row per drawn start")
+    for t in result["truncation"]:
+        scale, floor = t["scale"], t["exact_floor"]
+        require(t["s0_micro"] == int((floor + Fraction(1, 2)) / (GRID * scale) * MICRO // 1), "s0")
+        for k_text, d in t["degrees"].items():
+            k, j = int(k_text), d["degree"]
+            low = int(Fraction(j * scale * GRID * MICRO, k * (floor + 1)) // 1)
+            high = -int(-Fraction(j * scale * GRID * MICRO, k * floor) // 1)
+            require(d["ratio_bracket_micro"] == [low, high], "J ratio bracket")
+            require(d["degree_over_k_micro"] == int(Fraction(j * MICRO, k) // 1), "J / k")
+    for m in result["moment"]:
+        for c in m["cells"].values():
+            require(abs(c["rate_micro"] - c["log_norm_micro"] / c["x_micro"] * MICRO) <= 2, "rate")
     require(result["summary"] == summary(result), "summary")
     require(result["verdicts"] == verdicts(result), "verdicts")
 
@@ -457,7 +478,15 @@ def self_test() -> None:
     require(coefficient("C", levels.Cursor([0xFC04])) == (2, 1), "law C skips bytes of 252 and above")
     require(coefficient("A", levels.Cursor([0x0100]))[0] == 2, "law A")
     require(coefficient("B", levels.Cursor([0x0300]))[0] == 4, "law B")
-    require(greedy_support((3, 0)) == greedy_support((3, 0)), "greedy is deterministic")
+    grown = greedy_support((4, 0))
+    for step in range(1, len(grown)):
+        tops = {
+            c: float(np.linalg.eigvalsh(dense_gram(4, tuple((p, 1) for p in [*grown[:step], c])))[-1])
+            for c in range(16)
+            if c not in grown[:step]
+        }
+        require(tops[grown[step]] >= max(tops.values()) - 1e-6, "greedy picks a largest top eigenvalue")
+    require(lanczos_top(gram_operator(10, support), 1 << 10, 5)[1] > 1e-6, "a short Lanczos run fails the threshold")
     print("self-test passed")
 
 
