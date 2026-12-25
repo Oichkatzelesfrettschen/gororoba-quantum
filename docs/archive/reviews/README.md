@@ -6,6 +6,7 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
+| [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
@@ -499,12 +500,16 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [ascella-predecessor-difference/README.md](ascella-predecessor-difference/README.md) | agy Neon high, opencode DeepSeek flash, two reads of the Advisor and one hosted Codex round on the difference between the two associator-predecessor jobs (PR 1413) |
 | [cd-repeated-roots/README.md](cd-repeated-roots/README.md) | agy Neon high, opencode DeepSeek flash and two reads of the Advisor on the repeated roots of kernel compressions (PR 1412) |
 | [zero-product-jets-gate/README.md](zero-product-jets-gate/README.md) | agy Neon low, opencode Savant and a counsel panel (Sonnet, grok) on the on-demand gates of the zero-product jets record (PR 1397) |
+| [surreal-core-valuation-law/README.md](surreal-core-valuation-law/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the exact surreal core and the valuation laws of zero divisors (PR 1439): eight surviving mutations closed, a level-5 law added, its insufficiency shown by an example |
 | [hodgkin-kunneth-source/README.md](hodgkin-kunneth-source/README.md) | agy Neon low, a free opencode DeepSeek reader and a Sonnet counsel seat on the registration of Hodgkin's equivariant Künneth theorem (PR 1407) |
 | [bott-husemoller-sources/README.md](bott-husemoller-sources/README.md) | agy Helium and Neon, three opencode readers and a counsel panel of a Sonnet seat and grok on the registration of Bott's periodicity paper and Husemoller's cancellation theorem (PR 1411) |
 | [acquisition-decomposition/README.md](acquisition-decomposition/README.md) | agy Neon high, opencode DeepSeek and the Advisor on 13 claims and the count-level decomposition of 25 acquisitions (PR 1406) |
 | [qet-chain-cross-path/README.md](qet-chain-cross-path/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the comparison of the QET chain record across numeric paths (PR 1398) |
 | [a5-kernel-dimension-eight/README.md](a5-kernel-dimension-eight/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the nullity divisible by 8 and the zero divisors where s has a repeated root (PR 1395) |
 | [nullity-eight-citation/README.md](nullity-eight-citation/README.md) | three opencode readers and the Advisor on the citation of the Lean proof that 8 divides the nullity (PR 1424) |
+| [ascella-fit-line-search-stop/README.md](ascella-fit-line-search-stop/README.md) | the Advisor, two free opencode readers and the hosted Codex round on the acceptance of a line-search stop at a verified optimum in the Ascella physical-model fits (issue 805) |
 | [ascella-synthesis-status/README.md](ascella-synthesis-status/README.md) | agy Helium, two free opencode readers, the Advisor and the hosted Codex round on the mission synthesis status and conclusions (PR 1414) |
 | [a5-kernel-second-star/README.md](a5-kernel-second-star/README.md) | agy Neon high (three passes), opencode DeepSeek, the Advisor and Codex on the A_5 kernel circuits on a second Garnet star and the held four-qubit Grover depth case |
 | [macos-runners-variable/README.md](macos-runners-variable/README.md) | Two free opencode readers and the Advisor on the macOS jobs of `pr.yml` behind a repository variable (PR 1429) |
+| [experiment-digest-scripts/README.md](experiment-digest-scripts/README.md) | Two free opencode readers, NVIDIA and the Advisor on the `scripts/` files that `experiment_digest` leaves out (PR 1432) |
+| [padic-archive-section/README.md](padic-archive-section/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the p-adic section of the ChatGPT-archive note and its exact checks (PR 1437, PR 1443) |

@@ -1,0 +1,44 @@
+{
+  "e8_q1_homology_without_one_image": {
+    "x15": 1024,
+    "x17": 1024,
+    "x27": 1024,
+    "x3": 1024,
+    "x9": 512
+  },
+  "g2_winding": {
+    "rho_14": 8,
+    "rho_7": 2
+  },
+  "groups": {
+    "E6": {
+      "cohomology": 128,
+      "q1_homology": 64,
+      "rank": 6
+    },
+    "E7": {
+      "cohomology": 1024,
+      "e6_upper_bound": 128,
+      "q1_homology": 256,
+      "rank": 7
+    },
+    "E8": {
+      "cohomology": 32768,
+      "e6_upper_bound": 256,
+      "q1_homology": 512,
+      "rank": 8
+    },
+    "F4": {
+      "cohomology": 32,
+      "q1_homology": 16,
+      "rank": 4
+    },
+    "G2": {
+      "cohomology": 8,
+      "q1_homology": 4,
+      "rank": 2
+    }
+  },
+  "petrie_binomial_valuations": true,
+  "su2_square_of_standard": 4
+}

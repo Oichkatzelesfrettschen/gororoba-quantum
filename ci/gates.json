@@ -5651,6 +5651,96 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_kernels.py --check docs/evidence/cd-null-operand-kernels/result.json",
+      "name": "core-cd-null-operand-kernels",
+      "seconds": 30.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-null-operand-kernels/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_kernels.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_null_operand_kernels.py --self-test",
+      "name": "core-cd-null-operand-kernels-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_strata.py --check docs/evidence/cd-null-operand-strata/result.json",
+      "name": "core-cd-null-operand-strata",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-null-operand-strata/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_strata.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_null_operand_strata.py --self-test",
+      "name": "core-cd-null-operand-strata-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_box_kite_strut_counts.py --check docs/evidence/cd-box-kite-strut-counts/result.json",
+      "name": "core-cd-box-kite-strut-counts",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-box-kite-strut-counts/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_box_kite_strut_counts.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_box_kite_strut_counts.py --self-test",
+      "name": "core-cd-box-kite-strut-counts-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_potent_counts.py --check docs/evidence/cd-potent-counts/result.json",
+      "name": "core-cd-potent-counts",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-potent-counts/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_potent_counts.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_potent_counts.py --self-test",
+      "name": "core-cd-potent-counts-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_g2_spin8_checks.py --check docs/evidence/cd-g2-spin8-checks/result.json",
+      "name": "core-cd-g2-spin8-checks",
+      "seconds": 15.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-g2-spin8-checks/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_g2_spin8_checks.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_g2_spin8_checks.py --self-test",
+      "name": "core-cd-g2-spin8-checks-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_scalar_mutation.py --check docs/evidence/a5-scalar-mutation/result.json",
       "name": "core-a5-scalar-mutation",
       "seconds": 120.0,

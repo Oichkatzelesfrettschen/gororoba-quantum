@@ -1,0 +1,251 @@
+# Surreal numbers: the exact core, the archive claims placed on it, and five derived statements
+
+The owner's ChatGPT export of 2026-10-27 uses the word "surreal" in 302 conversations. This note fixes the part of that
+material that is mathematics: the surreal numbers built from their definitions with exact checks, a ruling on each
+construction the archive builds on the word, the verdicts of a screen of the mathematical passages, and five statements
+derived from the core. The checks are [scripts/surreal_core.py](../../../scripts/surreal_core.py) and
+[scripts/surreal_derive.py](../../../scripts/surreal_derive.py) with
+[their test](../../../tests/scripts/test_surreal_core.py). Evidence classes: [E] exact computation or written proof
+here, [P] published theorem, [R] record of a count that the public tree cannot replay.
+
+## Sampling
+
+The export holds 32,018 occurrences of the word: 25,616 in message text (20,241 assistant, 5,375 user), 3,193 in model
+thoughts, 3,199 in message metadata and 10 in titles [R]. 22,922 of the message-text occurrences fall in 2025-02 to
+2025-04. The screen read, by message, every paragraph with mathematical notation that holds the word or stands within
+two paragraphs of one that does, and every such paragraph of a message with three or more passages of surreal-number
+vocabulary: 12 slices of that core (2.36 MB), 9 slices of the remaining notation (1.61 MB) and 10 slices of text the
+user pasted (1.75 MB). Left unread: paragraphs without notation (1.95 MB), code blocks (490 blocks), model thoughts and
+metadata. One Haiku call per slice named 1,122 distinct candidates (101 on the numbers, 123 on algebras over them, 418
+formulas and values, 361 definitions, 62 attributions, 57 objections from pasted reviews) [R]. Conversation text and
+titles stay private; this note paraphrases.
+
+## The core, from the definitions
+
+1. **Forms.** A form is a pair {L | R} of sets of earlier forms; it is a number when every member of L and of R is a
+   number and no member of L is at least any member of R. The order is one recursive rule: x <= y exactly when no left
+   option of x is >= y and no right option of y is <= x. Sum, negation and product are the recursive definitions of
+   Conway (On Numbers and Games, chapter 0). `surreal_core.py` implements them on finite forms; {-1 | 1} = 0, {1 | 1}
+   is not a number, 1/2 + 1/2 = 1 and 2 * 1/2 = 1 hold by evaluation of the definitions [E].
+2. **Values and simplicity.** A number form equals the simplest number between its options: the one of least birthday.
+   Day n creates exactly 2^n numbers for n >= 1, and the numbers of all finite days are the dyadic rationals; the
+   census through day 10 and the agreement of form arithmetic with rational arithmetic on every pair of numbers born by
+   day 2 are checked [E].
+3. **Sign expansions.** A number is a path of signs from 0 in the binary tree; the length of the path is the birthday,
+   and the order of numbers is the lexicographic order of paths with minus below the end of the path below plus. Every
+   real that is not dyadic has a path of length omega: 1/3 is + - - + - + ... and is born on day omega, with every
+   other non-dyadic real [E for the first 40 signs; P Conway, Gonshor].
+4. **Normal form and valuation.** Every number is a sum of terms r omega^y with real r and decreasing surreal exponents
+   y (Conway normal form), so the numbers are the Hahn series field R((omega^No)) with support conditions [P]. The
+   class `CNF` holds finite sums with rational r and exponents again in normal form: an ordered ring with omega,
+   epsilon = 1/omega, omega^(1/2) and omega^omega, on which v(x) = -(leading exponent) is a valuation [E].
+5. **What the field is.** The surreal numbers are a real-closed ordered field and a proper class [P]. Consequences that
+   settle recurring archive claims: x^2 > 0 for x != 0, so there is no nonzero nilpotent and no square root of -1; the
+   complex numbers, the quaternions and the p-adic fields are not subfields; the surcomplex numbers No[i] are
+   algebraically closed and do contain C.
+6. **What the repositories realize.** gororoba-open `surreal_algebra` holds the dyadic rationals (the numbers of the
+   finite days, with their birthday) and truncated Hahn series over Q with rational exponents; gororoba-math
+   `lean/GororobaMath/Surreal/` models both and proves the valuation of a product. Forms, sign expansions and normal
+   forms with surreal exponents were in neither repository before these scripts.
+7. **Algebras over the numbers.** A_n(No) is the scalar extension of A_n(R); every first-order statement about A_n at
+   fixed rational points transfers, and a product loses valuation exactly when the leading residues multiply to zero
+   (docs/evidence/a5-zero-product-jets, "Valued coefficients"). Statements D4 and D5 below are the first ones here
+   about the valuation that are neither of those.
+
+## The constructions the archive builds on the word
+
+| Construction | Earliest formula | Ruling | Reduces to |
+|---|---|---|---|
+| Surreal tensor | a named symbol without entries; later a trigonometric polynomial T(x) | undefined as written; repairable as a tensor with entries in No or in a Hahn field | D3: over a real-closed field, the least rank among the tensors at infinitesimal distance from a real tensor is its real border rank; a single such tensor can have larger rank |
+| Surreal entropy | S(A_x) = x 2^-x ln 2 | well-defined | -p ln p at p = 2^-x; D1 and D2 |
+| Surreal recursion | S_(n+1) = S_n / 2 + f(n) | well-defined | a linear recurrence; the archive's continuum form has f' where the forcing belongs (D2) |
+| Surreal noncommutative algebra | a list of properties without a product; a star product a b + (i theta / 2){da, db} | undefined; the star product is the Moyal product to first order | crosswalk note, archive table |
+| Inverse Cayley-Dickson step | A_(n-1) = A_n / 2 | undefined | halving exists only as the projection (a, b) -> a, which is not multiplicative |
+| Negative or fractional dimension | D_n = 2^-n | undefined as an algebra | a sequence of numbers |
+
+## Derived statements
+
+K is a real-closed field with a convex valuation v, value group Gamma and residue field R: a Hahn field inside No, or
+No with the omega-map.
+
+**D1. Birthday as code length [E].** Day n >= 1 creates the 2^n numbers whose sign expansion has n signs, so within
+its day a number costs birthday bits and the sum over a day of 2^-birthday is 1. Under the stopping walk on the number
+tree (stop with probability 1/2, else step to either child with probability 1/4) a number of birthday n has probability
+2^-(2n+1), day n has probability 2^-(n+1) and the mean birthday is 1. Reduces to counting binary strings and the Kraft
+equality.
+
+**D2. The archive's entropy formulas [E].** S(A_x) = x 2^-x ln 2 is one term of the entropy of the uniform distribution
+on the 2^x basis elements of A_x. S(A_(x-1)) - S(A_x) = (x - 2) 2^-x ln 2; the archive's value for large x, about -2^-x
+ln 2, agrees at x = 1 alone and has the wrong sign from x = 3 on. The recursion S_(n+1) = S_n / 2 + f(n) has forward
+difference -S_n / 2 + f(n), so its continuum form carries the forcing f, not f'.
+
+**D3. Rank of a tensor with surreal entries [P, transfer form E].** Let K contain R, as a Hahn field over R and No do,
+and let v be nontrivial. For a real tensor T, the real border rank of T (the least r such that T is a limit of real
+tensors of rank at most r) equals the least rank over K of a K-tensor whose entries differ from those of T by
+infinitesimals. Proof: "some tensor of rank at most r lies within e of T" is a first-order formula in e with real
+parameters, and R is an elementary substructure of K (Tarski); read it at one positive infinitesimal e in one direction
+and at every real e > 0 in the other. The real and the complex border rank can differ: e_000 - e_011 - e_101 - e_110 has
+hyperdeterminant -4, real border rank 3 and complex rank 2. Witness: W = aab + aba + baa has rank 3, and
+omega((a + eps b)^3 - (a - eps b)^3) / 2 = W + eps^2 bbb is a sum of two rank-one tensors with hyperdeterminant
+4 eps^2 > 0. Bläser (Fast Matrix Multiplication, Theory of Computing Graduate Surveys 5, 2013, Definition 6.1) defines
+border rank with an indeterminate eps in place of the limit; the effect goes back to Bini, Capovani, Lotti and Romani,
+cited there.
+
+**D4. Valuations of a sedenion zero divisor [E].** Input: x = (a, b) in A_4 over a formally real field is a zero
+divisor exactly when a and b are pure octonions with <a, b> = 0 and N(a) = N(b) != 0 (over R: Biss, Dugger and Isaksen,
+arXiv math/0511691, Proposition 12.1; the necessity also Moreno, arXiv q-alg/9710013, Corollaries 1.9 and 2.12; over
+every such field: `Tower.mk_isLeftZeroDivisor_iff` of gororoba-math). The script compares it with exact rank on 400
+rational samples, with nullity 0 or 4, on five kinds of near miss at 60 points of the cone, each of full rank, and on
+four elements that break one condition alone. Write alpha_i = v(a_i) and beta_i = v(b_i), i = 1..7; the real
+coordinates a_0 and b_0 are 0.
+
+*Theorem.* A pair (alpha, beta) of vectors in (Gamma u {inf})^7 is the coordinate valuation vector of a zero divisor
+of A_4(K) exactly when (T1) min alpha = min beta < inf and (T2) the minimum of alpha_i + beta_i over i is attained at
+least twice or is inf.
+
+*Proof.* Necessity: v is convex and squares are positive, so 0 < a_j^2 <= sum a_i^2 <= 7 max a_i^2 gives v(N(a)) = 2
+min alpha, and N(a) = N(b) gives T1; the ultrametric inequality on sum a_i b_i = 0 gives T2. Sufficiency: take any a_i
+and b_i of the prescribed valuations, 0 where the valuation is inf. If the minimum e of alpha_i + beta_i is finite,
+attained on S with |S| >= 2, fix p in S, choose signs with a_i b_i > 0 on S \ {p}, and replace b_p by -(sum over i != p
+of a_i b_i) / a_p, of valuation e - alpha_p = beta_p. Scale b by lambda = sqrt(N(a) / N(b)), which exists in K, is
+positive and has valuation 0 by T1; the scaling keeps <a, b> = 0 and every beta_i. On 255 random patterns with
+valuations 0 to 3 or inf the script builds the orthogonal pair before the scaling (60 patterns, with N(a) and N(b) of
+equal valuation; the square root lies outside its finite normal forms) and shows that a pattern without T1 or without
+T2 admits none (195 patterns).
+
+*Corollary 1.* The two octonion halves of a zero divisor of A_4(K) have equal valuation: no zero divisor mixes
+Archimedean classes between its halves. Proposed reading: this is one specification of the non-Archimedean
+stratification that gororoba-open claim C-1521 leaves untested; that claim's own text fixes no such specification.
+Inside a half every pattern T2 allows occurs: (1 - eps^2) e_1 + 2 eps e_2 + (1 + eps^2) e_11 is a zero divisor with
+coordinates of valuation 0, 1 and 0.
+
+*Corollary 2.* From level 5 on the half valuations are arbitrary: for n >= 5 every pair in (Gamma u {inf})^2 other than
+(inf, inf) is the pair of half valuations of a zero divisor of A_n(K). Proof: take z, y != 0 in A_(n-1) with z y = 0;
+then y is pure and (s z, t z)(y, 0) = (s z y, -t z y) = 0 for all s, t in K. The family is that of Biss, Dugger and
+Isaksen, Theorem 10.1.
+
+*Corollary 3.* In a vanishing product (a, b)(c, d) = 0 of nonzero sedenions the four halves are pure and pairwise
+orthogonal, with N(a) = N(b) and N(c) = N(d). So T1 holds for (a, b) and for (c, d), and T2 holds for each of the six
+pairs of halves. Over R the algebraic part is contained in Biss, Dugger and Isaksen, Corollary 11.2 and Proposition
+12.1. Proof: with all halves pure the product gives a c = -d b and d a = b c, and by alternativity (N(c) + N(d)) a =
+[d, b, c]; an octonion associator is orthogonal to its three arguments, so a is orthogonal to b, c and d. The products
+(b, -a)(c, d) and (c, d)(a, b) vanish too, and give the same for b and for c. The conditions are not sufficient: (e_1,
+e_2) and (e_3, e_4) meet them, and (e_1, e_2)(s e_3, t e_4) = 0 forces s = t = 0, since c must also be orthogonal to
+the product a b.
+
+*Machine-checked form.* The theorem, Corollary 1 for both factors of a vanishing product and Corollary 2 are
+`Tower.exists_isLeftZeroDivisor_val_iff`, `Tower.nrm_halves_eq_of_mul_eq_zero` and
+`Tower.exists_isLeftZeroDivisor_nrm_halves` of gororoba-math
+`lean/GororobaMath/CayleyDickson/SedenionZeroDivisorValuation.lean`, sha256
+`7fe789565f506289dc4a24a72794889c8ee0e17c1ce185470188cbb39ee0d94c`, commit `80c439ea9`, on the axioms propext,
+Classical.choice and Quot.sound. There Corollary 1 needs a compatible partial order with nonnegative squares and a
+valuation monotone on nonnegative elements; the theorem needs a linear order, a surjective valuation and square roots of
+nonnegative elements; Corollary 2 needs a surjective valuation and no order.
+
+**D5. A valuation law at level 5 [E].** Let x = (a, b) be a zero divisor of A_5(K), with sedenions a = (p, q) and b =
+(r, s), and let q' be the pure part of the octonion q. Write v(a) for the least valuation of a coordinate of a, and inf
+for 0.
+
+*Theorem.* The real parts of a and b vanish, and
+
+- (L1) v(q_0) >= v(b);
+- (L2) if v(b) > v(a), then v(p) = v(q') = v(a);
+- (L3) the minimum of v(p_i) + v(q_i) over i = 1..7 is at least v(a) + v(b) or is attained at least twice;
+
+and the same holds with a and b exchanged, so with (r, s) in place of (p, q). For b = 0 these are q_0 = 0, T1 and T2,
+the necessity half of D4.
+
+*Proof.* Let (a, b)(c, d) = 0 with (c, d) != 0. The four halves have real part zero, by positivity alone
+(`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math
+`lean/GororobaMath/CayleyDickson/ScaledPairAnnihilator.lean`, sha256
+`847113b94821909ac98c8798d2444467ff36a6aac0ad67d38f7134820acad361`, commit `2fbe7781e`, for every level over a
+commutative ring with nonnegative squares), and |a c| = |d b|, |d a| = |b c|. Write w(a) = |p ^ q'| for the area the
+pure parts of the halves of a span. The eigenvalues of L_a^T L_a are N(a) and N(a) +- 2 w(a) (Biss, Christensen, Dugger
+and Isaksen, Eigentheory of Cayley-Dickson algebras, arXiv 0905.2987, Corollary 7.3 for q_0 = 0; Proposition 3.10 adds
+q_0^2 to every eigenvalue, and N(a) grows by the same q_0^2; over R, and a first-order statement, so it holds over K),
+and conjugation gives the right multiplications the same bounds. Hence |a c|^2 >= (N(a) - 2 w(a)) N(c) and |d b|^2 <=
+(N(b) + 2 w(b)) N(d) <= 2 N(b) N(d), since 2 w(b) <= N(b). The second equation gives the same with c and d exchanged.
+The sum of both is N(a) - 2 w(a) <= 2 N(b), and N(a) + 2 w(a) <= 2 N(a), so
+
+N(a)^2 - 4 w(a)^2 <= 4 N(a) N(b).
+
+The left side equals (N(p) - N(q'))^2 + 4 <p, q'>^2 + q_0^2 (2 N(p) + 2 N(q') + q_0^2), a sum of three nonnegative
+terms, so each is at most 4 N(a) N(b). The third is at least q_0^2 N(a), which gives L1. The second gives v(<p, q'>) >=
+v(a) + v(b), which is L3 by the ultrametric inequality. The first gives v(N(p) - N(q')) >= v(a) + v(b); if v(b) > v(a),
+this exceeds 2 v(a), while L1 puts the least valuation of a in p or q', so N(p) and N(q') both have valuation 2 v(a).
+The exchange of a and b follows from (b, -a)(c, d) = 0.
+
+The script checks the inequality on 113 zero divisors of A_5 with two nonzero halves. It is sharp in the sizes it
+compares: (e_1 + e_10 + t e_8, t e_1) and (e_1 + e_10 + t e_2, t e_1) have nullity 4 at t = 1/10, and with the second
+half divided by 1000 both have full rank. It also checks a second route to the spectral bound: the norm defect of the
+sedenion product ([verified results](chatgpt-archive-verified-results.md)) is 4 f
+with f = -<u, [w, y, z]> / 2, for the pure parts u, w and y, z of the halves of the two factors, on the
+7^4 basis quadruples, an alternating form, so |f| <= |u ^ w| |y ^ z|. An adversarial reader of this note proposed the
+bound.
+
+*The law with a singular leading residue is not sufficient.* Let v(e) > 0 and x = e_1 + e_18 + e (e_3 + e_19). It meets
+L1 to L3 on both sides, and its leading residue e_1 + e_18 is a zero divisor (rank 20). An element with the coordinate
+valuations of x has q = s = 0 and <p, r> = p_3 r_3 != 0. Such an element is regular: on the pairs ((c, 0), (d, 0)) it
+acts as the sedenion (p, r), which is regular by D4; on the pairs ((0, c), (0, d)) the equation reads c p = d r and d p
+= -c r, so N(c) <p, r> = <c p, c r> = -<d r, d p> = -N(d) <p, r> and c = d = 0. The script finds rank 32 at e = 1/1000
+and e = -2/7. The example is due to a second adversarial reader. A further necessary condition therefore couples a with
+b.
+
+Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
+Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
+zero-divisor locus is the cone over the Stiefel manifold V_2(R^7); D4 is the coordinatewise real tropicalization of
+that cone, inside the framework of Jell, Scheiderer and Yu (Real tropicalization and analytification of semialgebraic
+sets, arXiv 1810.05132). Searches of 2026-12-25 in zbMATH, arXiv and OpenAlex (tropical, valuation or non-Archimedean
+with sedenion or Cayley-Dickson; tropicalization of Stiefel manifolds) return no statement of D4, and Mathlib at
+`3b556f81` holds no surreal or sedenion module [R]. The statement is elementary, and absence from these indexes is no
+proof of priority. D5 is a short consequence of the published spectrum in Corollary 7.3; searches of the same day in
+arXiv and OpenAlex for norm bounds and eigenvalues in Cayley-Dickson algebras return no statement of it, and Koebisu
+(arXiv 2608.08232), who factors the determinant of L_x in dimension 32, states bounds on that determinant and none on
+the halves. D4 is not a transfer from R in the language of ordered fields, since it speaks of v. In the language with a
+valuation, such statements transfer between real-closed fields with nontrivial convex valuations by the quantifier
+elimination of Cherlin and Dickmann (Real closed rings II, 1983; read here only through its citation in Jell,
+Scheiderer and Yu, Theorem 6.2). D4 is not the residue base change, since T1 and T2 constrain coordinates below the
+leading residue.
+
+## Verdicts of the screen
+
+One reader ruled each of the 1,122 candidates, with exact assertions in a private check file where a computation decides
+it; a ruling marked recalled rests on memory of the source [R]. A second reader, blind to the first, ruled the 260 rows
+on the numbers, the algebras and the formulas that the first called holding or failing. The two agree on 232; the other
+28 were settled against the text of the row. The definitions, attributions and objections have one reader.
+
+| Kind | Rulings after both readings |
+|---|---|
+| On the numbers (101) | published 55, holds 12, in part 8, fails 19, vague 7 |
+| On algebras over them (123) | published 53, holds 42, in part 3, fails 13, vague 10, undecided 2 |
+| Formulas and values (418) | published 77, holds 105, in part 51, fails 52, vague 56, undecided 77 |
+| Definitions (361) | well-defined 130, repairable 96, undefined 135 |
+| Attributions (62) | correct 39, unverifiable 17, misstated 5, misattributed 1 |
+| Objections from pasted reviews (57) | sound 19, partly 9, unsound 5, vague 24 |
+
+A holding row states what the screen wrote down, which for some rows is an error of the archive together with its
+correction.
+
+Rulings that recur: the birthday of 1/2 is 2; the product of surreal numbers is associative, so every associator the
+archive writes for it vanishes; the sedenions are not a division algebra and flexibility alone does not give
+power-associativity. The readers named 15 holding rows as possibly outside the textbooks. On reading, 13 are a standard
+fact, an elementary identity, or true by the definition they introduce, and one more (a bound 2|c|^2 <= |e|^2 on an
+idempotent c of a commutative algebra with an associative positive form) has a two-line proof: e - c is an idempotent
+orthogonal to c. The last, det L_x = N^4 (N^2 - 4W)^2 on the sedenions with W = |a|^2 |b|^2 - <a, b>^2 for the pure
+parts a and b of the halves, is Theorem 3.7 of Koebisu, Determinant Factorization for Left Multiplication in the
+Sedenions (arXiv 2512.13002). So the readers found no archive statement that is both true and new; statement D4 comes
+from the decomposition above.
+
+The screen's prediction, written before any model read, set 10 of the 13 surreal statements of the earlier audits as
+its recovery bar. A match on wording finds 3, so the recovery prediction is not met; a keyword match by subject, built
+after that miss and therefore exploratory, finds 10. The count of new archive statements that are neither transfers nor
+residue base changes is 0, inside the predicted 0 to 3.
+
+## Open
+
+- The coordinate valuation vectors of zero divisors of A_5(K). D5 and a singular leading residue are necessary and not
+  sufficient; the condition that couples the pure parts of a with those of b is not known. The residue condition alone
+  also admits e_1 + e_10 + c e_2 with v(c) > 0, which has full rank in A_4 and in A_5.
+- The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3.
+- A machine-checked proof of D5 and of Corollary 3.
+- The paragraphs without notation, the code blocks and the model thoughts of the export stay unread for this word. 
