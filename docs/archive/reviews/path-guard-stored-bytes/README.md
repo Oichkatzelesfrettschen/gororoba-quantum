@@ -16,8 +16,27 @@ each test can fail.
 | agy, gemini-4-neon-high | `27eefcfe4` | Commands: none ran. Conflicted file, invalid bytes, partial clone, `--tracked` from a subdirectory, one test that cannot fail |
 | opencode, paid DeepSeek | `27eefcfe4` | Commands: none ran. The partial clone, `--tracked` and test findings again |
 
+No outside reader but the hosted round read `48180a561` and `afd88a407`, which fix the findings on `27eefcfe4`; the Advisor
+read both and upheld the dispositions below.
+
 The findings on `0b23a0084` share one cause: the guard parsed a patch that the repository's settings shape. Commit
 `27eefcfe4` reads the stored blobs instead, and later readers read separate worktrees.
+
+## Findings on 93fdd8905 and 0b23a0084
+
+| Finding | Disposition |
+|---|---|
+| `core.fsmonitor` runs a command from the guard | Fixed, with a test |
+| Prefix, order, quoting and color settings change the reported file | Fixed, with tests: file names come from `-z` output |
+| A file that becomes a link is reported twice | Fixed, with a test |
+| A rename from a binary file hides an added line | Fixed by reading blobs, with a test |
+| `diff.submodule=diff` runs a submodule's commands and refuses a clean update | Fixed by reading blobs, with a test |
+| `--numstat` with `-U0` carries patch text: a crafted file ends in a traceback | Fixed: the call is gone |
+| A colon in a file name misplaces the line number of `--tracked` | Fixed, with a test |
+| A pure rename passes with its old lines | Boundary: HEAD already holds them |
+| A file made text by an attribute was read despite its NUL | Fixed: attributes take no part |
+| `--tracked` flags a file with a NUL that `--staged` passes | Boundary on the refusing side: `--tracked` reads source suffixes alone |
+| The test for one prefix setting fails for the quoting | Fixed: the prefix and file-name cases are separate |
 
 ## Findings on 27eefcfe4
 
@@ -38,5 +57,14 @@ Both end in a failure now, with a test.
 
 ## Checks
 
-- 50 tests pass; 36 of them fail on the earlier guard.
-- Replay of 51 earlier commits that add or remove a home path pattern: both guards refuse the same 23 with the same lines.
+Read on the code of `afd88a407`:
+
+- 50 tests pass; 36 of them fail on the earlier guard. Each of five mutations fails a test that names it.
+- Replay against the earlier guard: the newest 200 commits agree, and on 51 commits that add or remove a home path
+  pattern both guards refuse the same 23 with the same lines.
+- Real `git commit` through the global hook, in a scratch repository with a planted converter: plain, `-a`, with a file
+  name, and in a linked worktree. The earlier guard passes the home path and runs the converter each time; the new one
+  refuses each and runs nothing. A clean commit passes.
+- `git commit` refuses an index whose content is missing ("invalid object"), so the notice in place of a refusal hides
+  nothing outside a partial clone.
+- The pre-commit framework and its trufflehog hook start no converter in the same setting.
