@@ -28,3 +28,11 @@ Subject: the residency predictions, driver, rates, profiles, results and profile
 
 On b348844e4: the outcomes of F1, F2 and F4 to F8 hold. It asked for a test that tells the two drivers apart (F3, done), for the purpose of the
 reader's 2 percent clock guard in the script (done), and for the note on the subject of e9e51b92c (F1, done).
+
+## Hosted round
+
+Codex read c5a39cda3 once.
+
+| Id | Finding | Outcome |
+|---|---|---|
+| C1 (P2) | The driver prints a failed run or profile and still exits 0 after `DONE` | survives: it finishes the steps, resets the clock, prints `FAILED` and exits 1. With a stand-in for sudo whose profiler fails at one size, the former driver exits 0 and this one exits 1. The retained runs are unaffected: both of their steps read rc=0 |

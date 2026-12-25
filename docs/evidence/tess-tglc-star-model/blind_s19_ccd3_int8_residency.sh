@@ -3,7 +3,7 @@
 # The clock is reset on a normal exit, an error, and HUP, INT, QUIT, ABRT, PIPE or TERM, once the command in the foreground
 # returns. Any other fatal signal, SIGKILL among them, leaves it locked: run sudo nvidia-smi -rgc.
 # Usage: blind_s19_ccd3_int8_residency.sh EVIDENCE_DIR OUT_DIR [all|profiles] (needs sudo for nvidia-smi -lgc and ncu).
-# profiles repeats the two profiled clocks without the rates.
+# profiles repeats the two profiled clocks without the rates. Exit 1 when any timed run or profile failed, after every step.
 set -eu
 [ $# -ge 2 ] && [ $# -le 3 ] || { echo "usage: $0 EVIDENCE_DIR OUT_DIR [all|profiles]" >&2 && exit 2; }
 E=$1
@@ -31,6 +31,7 @@ trap 'exit 134' ABRT
 trap 'exit 141' PIPE
 trap 'exit 143' TERM
 echo "start $(date -u +%FT%TZ) $(nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader)"
+failed=0
 for f in $CLOCKS; do
   sudo -A nvidia-smi -lgc "$f,$f" >>"$O/lock.log" 2>&1
   rc=0
@@ -43,8 +44,11 @@ for f in $CLOCKS; do
         /usr/bin/python3 blind_s19_ccd3_int8_kernel_probe.py --n "$n" >"$O/p$f-$n.csv" 2>"$O/p$f-$n.err" || rc=$((rc + 100))
     done
   fi
+  [ "$rc" -eq 0 ] || failed=1
   reset
   echo "step $f rc=$rc $(date -u +%FT%TZ)"
 done
 trap - EXIT HUP INT QUIT ABRT PIPE TERM
-echo "DONE $(date -u +%FT%TZ) $(nvidia-smi --query-gpu=clocks.sm,clocks.max.sm --format=csv,noheader)"
+[ "$failed" -eq 0 ] && end=DONE || end=FAILED
+echo "$end $(date -u +%FT%TZ) $(nvidia-smi --query-gpu=clocks.sm,clocks.max.sm --format=csv,noheader)"
+exit "$failed"
