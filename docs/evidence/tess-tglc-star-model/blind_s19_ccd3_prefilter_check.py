@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Compare the affine sector 19 prefilter of the cross-sector scorer with the exact admission test, slab by slab.
+
+Usage: blind_s19_ccd3_prefilter_check.py STRIPS WORLD_OUT JSON_OUT [--space wide] [--samples 200000]
+STRIPS holds the strip directories and WORLD_OUT the saved sector 19 field and Horizons table of a family run. Each slab
+draws the same Halton points in its unit cube: an admitted point whose affine deviation exceeds the prefilter radius is
+a point the enumeration would lose. The member estimate is the cube's lattice points times the admitted fraction."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import blind_s19_ccd3_cross_score as cs  # noqa: E402
+
+
+def check_slab(frame, slab, sky19, ref, later, samples, device=None, scorable=None):
+    """One slab's row: admitted points, points the affine model would drop, and its largest error over admitted ones."""
+    dims = frame.space.dims
+    row = {"distance_au": list(frame.space.slabs[slab]), "samples": samples}
+    row["center_feasible"] = bool(np.isfinite(frame.params_from_unit(slab, np.zeros((1, dims)))).all())
+    u = cs.halton(samples, dims)
+    P = frame.params_from_unit(slab, u)
+    ok = cs.admit(frame, sky19, ref, P, device)
+    row.update(finite=int(np.isfinite(P).all(axis=1).sum()), admitted=int(ok.sum()))
+    try:
+        gen, _, _ = cs.generators(frame, slab, later, device)
+    except cs.InfeasibleSlab:
+        return {**row, "infeasible": True}
+    bins, offset, response = cs.prefilter_model(frame, slab, sky19, ref, device)
+    row["model_finite"] = bool(np.isfinite(offset).all() and np.isfinite(response).all())
+    row["lattice_points_in_cube"] = float(2.0**dims / abs(np.linalg.det(gen)))
+    row["admitted_members_estimate"] = row["lattice_points_in_cube"] * row["admitted"] / samples
+    if ok.any():
+        affine = (u[ok] @ response + offset[None, :]).reshape(-1, len(bins), 2)
+        exact = cs.to_numpy(sky19.track(frame, P[ok], device))[:, bins, :] - ref[None, bins, :]
+        reach = np.linalg.norm(affine, axis=2).max(axis=1)
+        row["dropped_by_prefilter"] = int((~(reach <= cs.ADMIT_PX + cs.PREFILTER_SLACK_PX)).sum())
+        row["largest_affine_reach_px"] = float(reach.max())
+        row["largest_affine_error_px"] = float(np.linalg.norm(affine - exact, axis=2).max())
+        if scorable is not None:
+            s59, s73 = scorable(P[ok])
+            row.update(tested_59=int(s59.sum()), tested_73=int(s73.sum()), tested_both=int((s59 & s73).sum()))
+    return row
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("strips", type=Path)
+    parser.add_argument("world_out", type=Path)
+    parser.add_argument("json_out", type=Path)
+    parser.add_argument("--space", choices=sorted(cs.SPACES), default="wide")
+    parser.add_argument("--samples", type=int, default=200_000)
+    args = parser.parse_args(argv)
+    space, device = cs.SPACES[args.space], cs.torch_device()
+    world = cs.World(args.strips, None, space, args.world_out, fetch=False)
+    ref = cs.to_numpy(world.sky19.track(world.frame, cs.reference_params(world.frame), device))[0]
+    later = [world.skies[space.strips[s][-1]] for s in (59, 73)]
+    rows = [
+        check_slab(
+            world.frame, s, world.sky19, ref, later, args.samples, device, lambda Q: cs.scorable_flags(world, Q, device)
+        )
+        for s in range(len(space.slabs))
+    ]
+    result = {
+        "space": args.space,
+        "radius_px": cs.ADMIT_PX + cs.PREFILTER_SLACK_PX,
+        "device": device or "numpy",
+        "slabs": rows,
+    }
+    args.json_out.write_text(json.dumps(result, indent=1) + "\n")
+    lost = sum(r.get("dropped_by_prefilter", 0) for r in rows)
+    for s, r in enumerate(rows):
+        print(s, json.dumps(r))
+    print(f"admitted points dropped by the prefilter: {lost}")
+    return 1 if lost else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

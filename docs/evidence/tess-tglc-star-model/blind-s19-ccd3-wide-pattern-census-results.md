@@ -156,6 +156,20 @@ strip cubes and score/ beside them), and every run adds `--seed` and `--boot-see
 At the head the census refuses slab 6, so the wide replay names `--slabs 1,2,3,4,5`; slab 6 adds no sampled point, so the
 moments do not change.
 
+## Slab 6 prefilter
+
+### Prediction, 2026-12-25, before the run on the retained strips
+
+The affine prefilter of blind_s19_ccd3_cross_score.py now takes an infeasible slab center with zero radial velocity, as
+the lattice generators do. The run is `blind_s19_ccd3_prefilter_check.py S S/score/size-wide OUT` with 200,000 Halton
+points a slab.
+- Slab 6 has an infeasible center, a finite model, and no admitted point beyond the 1.5 px prefilter radius.
+- Its largest affine error over admitted points stays below the 0.5 px slack. The lost radial response is about 0.06
+  px: at most 6.6e-3 au/day over 12.5 days changes a distance of 55 au by 0.15 percent, on a parallax of about 38 px.
+- No admitted slab 6 point is tested in sector 73, as in blind-s19-ccd3-wide-sizing.json (0 of 3,822).
+- An admitted point beyond the radius, or a non-finite model, rejects the change. A slab 6 point tested in sector 73
+  reopens the scope of the verdict above, which covers slabs 1 to 5.
+
 ## Seeds
 
 Every seed is one value of an ANU QRNG draw under docs/evidence/anu_qrng/, used once for one question; each row is a

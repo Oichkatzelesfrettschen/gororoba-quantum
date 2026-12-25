@@ -684,9 +684,18 @@ def prefilter_model(frame: Frame, slab: int, sky19: Sky, ref, device=None, h=0.0
     dims = frame.space.dims
     bins = np.unique(np.linspace(0, len(sky19.times) - 1, PREFILTER_BINS).round().astype(int))
     probes = np.vstack([np.zeros((1, dims)), np.concatenate([h * np.eye(dims), -h * np.eye(dims)])])
-    t = sky19.track(frame, frame.params_from_unit(slab, probes), device)[:, bins, :]
+    P = frame.params_from_unit(slab, probes)
+    # The radial unit coordinate of the center is 0, so a center above the speed limit keeps its geometry with zero
+    # radial velocity (as in generators) and the model loses the radial response alone; family_cmd compares the model
+    # with the slab's admitted samples.
+    P = np.where(np.isfinite(P), P, 0.0)
+    t = sky19.track(frame, P, device)[:, bins, :]
     response = ((t[1 : 1 + dims] - t[1 + dims :]) / (2.0 * h)).reshape(dims, -1)
-    return bins, (t[0] - ref[bins]).reshape(-1), response
+    offset = (t[0] - ref[bins]).reshape(-1)
+    # Every comparison with NaN fails, so a non-finite model would read as an empty slab.
+    if not (np.isfinite(offset).all() and np.isfinite(response).all()):
+        raise ValueError(f"slab {slab}: the prefilter model is not finite")
+    return bins, offset, response
 
 
 def enumerate_slab(frame: Frame, slab: int, lat: Lattice, sky19: Sky, ref, device, log, chunk=1 << 18, scorable=None):
