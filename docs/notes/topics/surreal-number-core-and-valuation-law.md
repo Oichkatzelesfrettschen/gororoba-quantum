@@ -156,13 +156,16 @@ and the same holds with a and b exchanged, so with (r, s) in place of (p, q). Fo
 the necessity half of D4.
 
 *Proof.* Let (a, b)(c, d) = 0 with (c, d) != 0. The four halves have real part zero, by positivity alone
-(`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math), and |a c| = |d b|, |d a| = |b c|. Write w(a) = |p ^ q'|
-for the area the pure parts of the halves of a span. The eigenvalues of L_a^T L_a are N(a) and
-N(a) +- 2 w(a) (Biss, Christensen, Dugger and Isaksen, Eigentheory of Cayley-Dickson algebras, arXiv 0905.2987,
-Corollary 7.3, over R; a first-order statement, so it holds over K), and conjugation gives the right multiplications the
-same bounds. Hence |a c|^2 >= (N(a) - 2 w(a)) N(c) and |d b|^2 <= (N(b) + 2 w(b)) N(d) <= 2 N(b) N(d), since
-2 w(b) <= N(b). The second equation gives the same with c and d exchanged. The sum of both is N(a) - 2 w(a) <= 2 N(b),
-and N(a) + 2 w(a) <= 2 N(a), so
+(`Tower.re_halves_eq_zero_of_mk_mul_eq_zero` of gororoba-math
+`lean/GororobaMath/CayleyDickson/ScaledPairAnnihilator.lean`, sha256
+`847113b94821909ac98c8798d2444467ff36a6aac0ad67d38f7134820acad361`, commit `2fbe7781e`, for every level over a
+commutative ring with nonnegative squares), and |a c| = |d b|, |d a| = |b c|. Write w(a) = |p ^ q'| for the area the
+pure parts of the halves of a span. The eigenvalues of L_a^T L_a are N(a) and N(a) +- 2 w(a) (Biss, Christensen, Dugger
+and Isaksen, Eigentheory of Cayley-Dickson algebras, arXiv 0905.2987, Corollary 7.3 for q_0 = 0; Proposition 3.10 adds
+q_0^2 to every eigenvalue, and N(a) grows by the same q_0^2; over R, and a first-order statement, so it holds over K),
+and conjugation gives the right multiplications the same bounds. Hence |a c|^2 >= (N(a) - 2 w(a)) N(c) and |d b|^2 <=
+(N(b) + 2 w(b)) N(d) <= 2 N(b) N(d), since 2 w(b) <= N(b). The second equation gives the same with c and d exchanged.
+The sum of both is N(a) - 2 w(a) <= 2 N(b), and N(a) + 2 w(a) <= 2 N(a), so
 
 N(a)^2 - 4 w(a)^2 <= 4 N(a) N(b).
 

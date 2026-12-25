@@ -12,6 +12,7 @@ Rounds:
    left multiplication from the sign table; the shard passes on it.
 4. opencode on deepseek-v4.1-flash (high), read-only, at 57e3a135c, on [second-brief.md](second-brief.md): verdict
    proceed, one wording defect and one answer to an open question.
+5. The Advisor, on 0b561a533 with the reconciliation below: four findings, fixed in the commit after it.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -26,4 +27,7 @@ Rounds:
 | conjecture: a valuation law at level 5 | agy | Adopted as D5, with constant 4 |
 | the search sentence covered D5, which it predates | author | Fixed in bf8726b2a: new searches; the spectrum of Biss, Christensen, Dugger and Isaksen, Corollary 7.3, carries the proof |
 | b = (r, s) is not introduced in D5 | opencode | Fixed after bf8726b2a |
+| Corollary 7.3 assumes both halves imaginary, and q_0 may differ from 0 | Advisor | Fixed after 0b561a533: Proposition 3.10 of the same paper shifts every eigenvalue by q_0^2 |
+| the Lean lemma on the real parts is cited without path and digest | Advisor | Fixed after 0b561a533 |
+| the pull-request body and this record lag the head | Advisor | Fixed after 0b561a533 |
 | D5 with a singular leading residue is not sufficient | opencode | Adopted after bf8726b2a, with a rewritten proof and exact ranks 20, 32 and 32 |
