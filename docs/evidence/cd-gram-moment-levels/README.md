@@ -60,7 +60,8 @@ record keeps every earlier value and all four verdicts, and adds derived fields.
    tested levels lambda / m shows no bound:** the means at n = 18 to 20 lie above every mean at n <= 17, and the
    saturating form fitted on n <= 14 is rejected. The series is not monotone (the mean at n = 15 lies 0.17 below the
    mean at n = 14, about one combined standard error). The levels cannot exclude a bound reached above n = 20, nor
-   separate ln n growth from a slow power. The elementary bounds leave the question open: A e_0 = m e_0 (statement 2)
+   separate ln n growth from a slow power. [The moment-scaling record](../cd-gram-moment-scaling/README.md) checks the
+   brackets at n = 16 to 20 with a second solver. The elementary bounds leave the question open: A e_0 = m e_0 (statement 2)
    gives lambda >= m, and each L_(e_p) is a signed permutation matrix, so ||L_x|| <= m and lambda = ||L_x||^2 <= m^2,
    hence 1 <= lambda / m <= m, and A / m^2 has its spectrum in [0, 1] (proved).
 2. **Adjacent-gap ratio (L2, holds).** 300 supports of size 2n per level, levels exact:

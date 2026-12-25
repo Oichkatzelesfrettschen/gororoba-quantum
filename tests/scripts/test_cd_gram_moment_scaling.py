@@ -83,7 +83,7 @@ def test_moment_summary_matches_an_independent_normalization() -> None:
 
 
 def minimal_record(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
-    row = record.truncation_family_item(("G", 4, tuple((p, 1) for p in (0, 3, 5, 9, 12, 14))))
+    row = record.truncation_family_item(("G", 4, tuple((p, 1) for p in (0, 3, 5, 9, 12, 14, 1, 7))))
     drawn = {"moment": [], "laws": [], "greedy_starts": [(4, 0)], "values_read": 0, "repeats_skipped": 0}
     drawn |= {"bytes_dropped": 0, "law_bytes_skipped": 0}
     monkeypatch.setattr(record, "drawn_items", lambda: drawn)
@@ -112,3 +112,40 @@ def test_validate_rejects_a_record_without_greedy_rows(monkeypatch: pytest.Monke
     result["truncation"] = []
     with pytest.raises(RuntimeError):
         record.validate(result)
+
+
+def test_solver_item_classifies_a_converged_residual() -> None:
+    support = (1, 6, 11, 12, 13, 40, 33, 50, 27, 58)
+    entry = record.solver_item((10, support))
+    top = float(np.linalg.eigvalsh(record.dense_gram(10, tuple((p, 1) for p in support)))[-1])
+    expect(entry["residual_class"], "below")
+    expect(abs(entry["theta_grid_milli"] - top * levels.GRID * 1000) <= 1, True)
+
+
+def test_the_degenerate_top_cluster_gives_a_small_residual() -> None:
+    n, support = 12, tuple((2654435761 * i + 12345) % 4096 for i in range(1, 25))
+    theta, residual = record.lanczos_top(record.gram_operator(n, support), 1 << n, 120)
+    expect(residual < 1e-10, True)
+
+
+def test_law_c_coefficients_set_scale_s0_and_rho() -> None:
+    operand = ((3, -2), (12, 3), (20, 1), (27, -1), (5, 2), (9, -3))
+    row = record.truncation_family_item(("C", 5, operand))
+    expect(row["scale"], 12**2)
+    s0 = (row["exact_floor"] + Fraction(1, 2)) / (levels.GRID * row["scale"])
+    expect(row["s0_micro"], int(s0 * 10**6 // 1))
+    expect(row["rho_ratio_micro"], round(levels.rho_star(float(s0)) / float(s0) * 10**6))
+
+
+def test_greedy_takes_the_smallest_index_on_ties() -> None:
+    grown = record.greedy_support((4, 0))
+    support = [0]
+    while len(support) < 8:
+        tops = {
+            c: float(np.linalg.eigvalsh(record.dense_gram(4, tuple((p, 1) for p in [*support, c])))[-1])
+            for c in range(16)
+            if c not in support
+        }
+        best = max(tops.values())
+        support.append(min(c for c, v in tops.items() if v >= best - 1e-7 * (len(support) + 1) ** 2))
+    expect(grown, tuple(support))

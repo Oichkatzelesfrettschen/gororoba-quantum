@@ -9,7 +9,8 @@ coefficient laws and on greedily grown supports, M the sum of the absolute coeff
 
 Arithmetic. Exact: characteristic polynomials, power sums, truncation degrees, lambda brackets (python-flint and Python
 integers), second moments (Fraction), fixed dimensions. Float, rounded before it is written: the Lanczos Ritz values
-(units of 1e-6 grid steps) and residuals (a decimal exponent), logarithms (units of 1e-6), the greedy eigenvalue search.
+(units of 1e-3 grid steps) and residual classes (below 5e-7, near, above 2e-6),
+logarithms (units of 1e-6), the greedy eigenvalue search.
 Independent items map through parallel.ordered_map; results do not depend on the worker count.
 
     "$PYTHON" -B -W error scripts/cd_gram_moment_scaling.py --out PATH
@@ -111,8 +112,17 @@ def lanczos_top(apply: Any, dim: int, steps: int) -> tuple[float, float]:
         basis[j + 1] = w / beta[j]
     tridiagonal = np.diag(alpha) + np.diag(beta[:-1], 1) + np.diag(beta[:-1], -1)
     values, vectors = np.linalg.eigh(tridiagonal)
-    ritz = basis[:steps].T @ vectors[:, -1]
     theta = float(values[-1])
+    # Every eigenvalue of A has multiplicity divisible by 4, so roundoff can seed a second copy of the top eigenvalue
+    # in the Krylov space; in that degenerate top cluster the combination with the smallest last component has the
+    # least residual.
+    cluster = vectors[:, values >= theta - 1e-9 * max(1.0, abs(theta))]
+    if cluster.shape[1] == 1:
+        y = cluster[:, 0]
+    else:
+        _, _, right = np.linalg.svd(cluster[-1:, :])
+        y = cluster @ right[-1]
+    ritz = basis[:steps].T @ y
     return theta, float(np.linalg.norm(apply(ritz) - theta * ritz) / np.linalg.norm(ritz))
 
 
@@ -147,6 +157,7 @@ def coefficient(law: str, cursor: Any) -> tuple[int, int]:
             return 1 + (byte & 1), skipped
         if law == "B":
             return 1 + (byte & 3), skipped
+        require(law == "C", f"unknown coefficient law {law!r}")
         if byte < 252:
             return (-3, -2, -1, 1, 2, 3)[byte % 6], skipped
         skipped += 1
@@ -434,10 +445,34 @@ def validate(result: dict[str, Any]) -> None:
     require(
         [(t["family"], t["n"], tuple(tuple(x) for x in t["operand"])) for t in laws] == drawn["laws"], "law supports"
     )
+    brackets = {(e["n"], tuple(e["support"])): e for e in levels_record()["lambda"]["supports"]}
+    for e in result["solver"]:
+        source = brackets[(e["n"], tuple(e["support"]))]
+        require(
+            (e["rayleigh_floor"], e["lanczos_ceiling"]) == (source["rayleigh_floor"], source["lanczos_ceiling"]),
+            "brackets",
+        )
+        require(e["residual_class"] in ("below", "near", "above"), "residual class")
+    for m in result["moment"]:
+        require(sorted(m["cells"]) == sorted(str(k) for k in MOMENT_DEGREES), "moment degrees")
+        for k_text, c in m["cells"].items():
+            x = int(k_text) * (m["exact_floor"] + 0.5) / (GRID * m["m"] * m["m"])
+            require(abs(c["x_micro"] - x * MICRO) <= 2, "x from the exact floor")
+    for t in result["truncation"]:
+        require(sorted(t["degrees"]) == sorted(str(k) for k in TRUNCATION_DEGREES), "truncation degrees")
+        require(t["scale"] == sum(abs(c) for _, c in t["operand"]) ** 2, "scale")
+        s0 = (t["exact_floor"] + Fraction(1, 2)) / (GRID * t["scale"])
+        try:
+            rho: int | None = micro(levels.rho_star(float(s0)) / float(s0))
+        except RuntimeError:
+            rho = None
+        require(t["rho_ratio_micro"] == rho, "rho*(s0) / s0")
     greedy = [t for t in result["truncation"] if t["family"] == "G"]
     require(len(greedy) == len(drawn["greedy_starts"]), "one greedy row per drawn start")
     for t, (n_start, start) in zip(greedy, drawn["greedy_starts"], strict=True):
         require(t["n"] == n_start and t["operand"][0] == [start, 1], "each greedy row grows from its drawn start")
+        indices = [p for p, _ in t["operand"]]
+        require(len(set(indices)) == 2 * n_start and all(c == 1 for _, c in t["operand"]), "greedy rows: 2n unit terms")
     for t in result["truncation"]:
         scale, floor = t["scale"], t["exact_floor"]
         require(t["s0_micro"] == int((floor + Fraction(1, 2)) / (GRID * scale) * MICRO // 1), "s0")
