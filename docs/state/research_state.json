@@ -4146,6 +4146,27 @@
       "question": "On the first Garnet star, is the reading of e_1 + i e_18 or e_1 + i e_10 displaced from its exact nullity as compiled, on the mean over random Pauli frames, or on neither (second of two jobs)?"
     },
     {
+      "id": "iqm-garnet-mock-a5-kernel-link-check-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T183400Z-garnet_mock-a5-kernel-link-check-garnet-check-a",
+      "family": "A_5 complex kernel map beside its couplers on Garnet",
+      "question": "Does the garnet:mock station accept a job of 96 kernel, coupler and readout circuits and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-link-check-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
+      "family": "A_5 complex kernel map beside its couplers on Garnet",
+      "question": "On the first Garnet star, do the coupler, waiting and readout errors measured in the same jobs account for the lost contrast of the A_5 kernel circuits, and does a difference between Pauli frames repeat (first of two jobs)?"
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-link-check-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b",
+      "family": "A_5 complex kernel map beside its couplers on Garnet",
+      "question": "On the first Garnet star, do the coupler, waiting and readout errors measured in the same jobs account for the lost contrast of the A_5 kernel circuits, and does a difference between Pauli frames repeat (second of two jobs)?"
+    },
+    {
       "id": "iqm-garnet-mock-grover4-depth",
       "provider": "iqm",
       "run": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover",

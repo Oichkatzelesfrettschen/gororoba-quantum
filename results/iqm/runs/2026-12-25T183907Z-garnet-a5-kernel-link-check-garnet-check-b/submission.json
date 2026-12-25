@@ -1,0 +1,18 @@
+{
+ "approval": "All three, rebuild if needed (Recommended)",
+ "body_sha256": "c6ad243d7892787c4a033fe1dd524f4bfcaf934f06bc2cc184460f85d3f86c3f",
+ "cases_sha256": "a2903d6c9fea31b7db1e879bcead20504c05b36690585d6ae1d6e1b25debe2fe",
+ "credit_before": {
+  "currentBalance": "18.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 7.098,
+ "job": "check-b",
+ "job_id": "01a2ae7f-f40e-71b9-ae4a-a9aff045f7d1",
+ "max_credits": 6.5,
+ "price_per_second": 0.5,
+ "qc": "garnet",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-25T18:39:10Z",
+ "wire_sha256": "e7f998f423494d4f60f20e61ae38f3111f9fbe8a850e5a792b5b9668e1a412e1"
+}

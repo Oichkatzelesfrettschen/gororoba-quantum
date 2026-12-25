@@ -4243,6 +4243,16 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py analyze results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b --out results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/analysis.json --replay",
+      "name": "core-iqm-link-check-analysis",
+      "seconds": 14.3,
+      "replays": [
+        "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,
