@@ -21,7 +21,9 @@ Each was written before its run.
 1. agy on Helium (medium), read-only, at 42d00d9f9.
 2. Fixes in 0382c0b1c.
 3. opencode on iceman-contributor-free and on beam-contributor, read-only, at f13851038, with the dispositions of round 1.
-4. Fixes in the commit that adds this record.
+4. Fixes in 76a2ea986.
+5. agy on Neon (high), read-only, at 76a2ea986, with every disposition above.
+6. Fixes in the commit that adds this line.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -32,7 +34,12 @@ Each was written before its run.
 | the balanced element meets Corollary 4 vacuously | agy | Fixed in 0382c0b1c: the real part of G = 0, proposed by the reader of the Lean modules, excludes it, and x' takes its place |
 | conjecture: a common zero of the least terms at a smooth point, or after a blow-up | agy | Adopted in part: x' shows that a common zero does not suffice; the blow-up stands as the closing remark of D6 |
 | Corollary 4 is checked on halves of different norm alone | opencode | Fixed: on every zero divisor among the cases with Q(z) != 0 |
-| the valuation forms of Corollary 4 are not evaluated | opencode | Boundary: `Tower.val_re_mul_nrm_le_of_mul_eq_zero` proves them |
+| the valuation forms of Corollary 4 are not evaluated | opencode | Boundary: `Tower.val_re_mul_nrm_le_of_mul_eq_zero` proves the form with alpha and beta, and the note the coordinate form, by the ultrametric inequality |
 | the inequalities of Corollary 3 fail at other elements with the valuations of x and x' | agy, opencode | Boundary: the note states them at x and x', and the regularity for every element |
 | the regularity of all elements with these valuations is broader than the samples | opencode | Refuted: it follows from the formulas for G(z), and no sample carries it |
-| thresholds and quantifiers of the checks can be weakened | opencode | Boundary: such an edit removes a check, and no wrong formula passes by it |
+| thresholds and quantifiers of the checks can be weakened | opencode | Boundary: such an edit removes a check |
+| x' needs e > 0: for negative e the inequality for <a, b> fails | agy (Neon) | Fixed |
+| wrong bounds between X and Y, wrong comparisons in Corollary 4, signs balanced on part of the equations, and an added Im G survive | agy (Neon) | Fixed: a regular element for each bound that breaks it alone, the sides of Corollary 4 at two elements by hand and a failure with a positive right side, two patterns of four halves, and the real part of G by the bivectors on every element. Eleven mutations fail, and the unchanged script passes |
+| "Open" names Corollary 3 where x' meets its inequalities alone, and the terms of the last eight coordinates are misnamed | agy (Neon) | Fixed |
+| an exact list for coordinates in one plane, with q_0 and s_0 free | agy (Neon) | Adopted as Corollary 5 of D6, with the proof written out and the product checked on 40 elements |
+| conjecture: a criterion for every element through a complex scalar t with m^2 = t g.g | agy (Neon) | Boundary: unproved; the exact list stays under "Open" |

@@ -135,10 +135,10 @@ e_2) and (e_3, e_4) meet them, and (e_1, e_2)(s e_3, t e_4) = 0 forces s = t = 0
 the product a b.
 
 *Conditions on single equations do not suffice.* The product is (a c - d* b, d a + b c*), so in each of its 16
-coordinates the least valuation of a term a_i c_j or b_i d_j is attained at least twice or is inf. This excludes the
-last pair, and two patterns show that it is still not sufficient. In both, the listed coordinates have valuation 0 and
-the others are 0, and no coordinate of the product and no dot product of two halves has a single term, so T1, T2 and the
-condition on the terms hold.
+coordinates the least valuation of a term, a_i c_j or b_i d_j in the first eight and a_i d_j or b_i c_j in the others,
+is attained at least twice or is inf. This excludes the last pair, and two patterns show that it is still not
+sufficient. In both, the listed coordinates have valuation 0 and the others are 0, and no coordinate of the product and
+no dot product of two halves has a single term, so T1, T2 and the condition on the terms hold.
 
 - Three halves in a plane: a, b and c on e_1 and e_2, d on e_4 and e_7. A vanishing product would make a, b and c three
   nonzero pairwise orthogonal vectors in a plane.
@@ -329,6 +329,30 @@ v(q_0) + v(a) is less than the minimum. Then mu > 0 has valuation 2 v(q_0), and 
 left side is at least 2 mu M > 0, so its valuation is at most 2 v(q_0) + 2 v(a). Each term on the right has a larger
 one, since v(s_0) > v(q_0), v(s_0) >= v(b) > v(a) and v(kappa) >= v(a) + v(b).
 
+*Corollary 5.* Let the coordinates of p, q', r and s' vanish outside two indices i != j, and leave q_0 and s_0 free.
+Then
+
+G(z) = (m^2 + (u_i + y_j)^2 + (u_j - y_i)^2) (m^2 + (u_i - y_j)^2 + (u_j + y_i)^2).
+
+Let K be real-closed with a surjective convex valuation v. Valuations of the ten coordinates, not all inf, are those of
+a zero of G exactly when there are values mu_1, mu_2, nu_1, nu_2 such that (v(q_0), mu_1, mu_2) and (v(s_0), nu_1, nu_2)
+satisfy T1 and T2 or are both inf throughout, with
+
+- mu_1 = min(v(p_i), v(q_j)) where the two differ, and any mu_1 >= v(p_i) where they agree;
+- mu_2, nu_1 and nu_2 the same for (p_j, q_i), (r_i, s_j) and (r_j, s_i).
+
+The vectors of Q(z) = 0 are those of Corollary 2, so this is the exact list on the plane, for every q_0 and s_0.
+
+Proof: u ^ y has the one coordinate u_i y_j - u_j y_i, so G is the product of Q + 2 (u_i y_j - u_j y_i) and Q - 2 (u_i
+y_j - u_j y_i), which are the two sums of squares. The first vanishes exactly when the real vectors (q_0, p_i + q_j,
+p_j - q_i) and (s_0, r_i + s_j, r_j - s_i) are orthogonal with equal norms. The proof of D4 gives such vectors for all
+valuations that satisfy T1 and T2, and the four pairs of coordinates are disjoint, so the proof of Corollary 2 finds
+each pair from its sum or difference. The second factor exchanges the signs of q' and s' and adds no pattern. A reader
+of this note stated the corollary.
+
+The balanced element of Corollary 3 has v(q_0) = 0, v(s_0) > 0, mu_1 = 0, nu_1 = 0 and mu_2 = nu_2 = inf, so T2 reads
+v(s_0) = 0 and fails.
+
 *For every vector.* If x is a zero divisor, then for Q or for G, in the real part and in the imaginary part alike, the
 least valuation of a monomial in the 30 real coordinates is attained at least twice or is inf. This is not sufficient:
 for e_1 + e_18 + e (e_3 + e_19) the least monomials of Re G are p_1^4, r_2^4 and -2 p_1^2 r_2^2, those of Im G are 4
@@ -341,9 +365,9 @@ x = e_1 + e_10 + e (e_8 + e_19 + e_28), so p = p_1 e_1, q = q_0 + q_2 e_2, r = r
 An element with the coordinate valuations of x has these five coordinates, p_1 and q_2 of valuation 0 and the others of
 valuation v(e). L1' reads v(e) >= v(e), L2 holds, and L3 has no finite term. In Corollary 3 the bivector X has the
 coordinates p_1 q_2 and -r_3 s_4, of valuations 0 and 2 v(e), Y has p_1 s_4 and r_3 q_2, of valuation v(e), on other
-pairs of indices, and <a, b> = 0; both inequalities hold at x itself. The imaginary parts of Q and G have no term, and
-the least terms of Re G are p_1^4, q_2^4 and -2 p_1^2 q_2^2, with a common zero at p_1 = q_2. Yet z has u.y = 0 and a
-real m = q_0, so
+pairs of indices, and <a, b> = 0; the four inequalities hold at x itself. The imaginary parts of Q and G have no term,
+and the least terms of Re G are p_1^4, q_2^4 and -2 p_1^2 q_2^2, with a common zero at p_1 = q_2. Yet z has u.y = 0 and
+a real m = q_0, so
 
 G(z) = q_0^4 + 2 q_0^2 (p_1^2 + q_2^2 - r_3^2 - s_4^2) + (p_1^2 - q_2^2 - r_3^2 + s_4^2)^2 > 0,
 
@@ -351,7 +375,7 @@ Q(z) > 0, and every such element is regular; the script finds rank 32 at e = 1/1
 removed. The least terms of G form a square, which vanishes without a change of sign, so the next term decides.
 Corollary 4 excludes x, since alpha = beta = s_0 = 0 there and q_0 != 0.
 
-*All of the conditions together do not suffice.* Let v(e) > 0 and
+*All of the conditions together do not suffice.* Let e be positive with v(e) > 0 and
 
 x' = (1 - 5 e / 4) e_1 - e^2 e_8 + e_10 + e (e_17 + e_24), so p = p_1 e_1, q = q_0 + q_2 e_2, r = r_1 e_1, s = s_0.
 
@@ -362,11 +386,12 @@ G(z) = (m^2 + (P + q_2)^2) (m^2 + (P - q_2)^2).
 A factor vanishes only for m = +-i (P +- q_2), so G(z) = 0 forces |q_0| = |r_1| and |s_0| = |p_1 +- q_2|. The real part
 of Q(z) is p_1^2 + q_2^2 + q_0^2 - r_1^2 - s_0^2. An element with the coordinate valuations of x' has v(q_0) = 2 v(e)
 and v(r_1) = v(e), and p_1 and q_2 of valuation 0 with r_1 and s_0 smaller; so neither form vanishes and it is regular.
-The element x' meets L1', L2 and L3, all inequalities of Corollary 3, and Corollary 4, where v(q_0) = 2 v(e) is at least
-v(s_0) = v(e). The least terms of Re G add to (p_1^2 - q_2^2)^2 and those of Im G to 4 p_1 r_1 (p_1^2 - q_2^2), so the
-monomials are matched, and p_1 = q_2 is a common real zero with nonzero coordinates. The script finds rank 32 at e =
-1/1000 and a singular element at |q_0| = |r_1|. Once the least terms cancel, the size of p_1^2 - q_2^2 is a new unknown,
-and an exact list has to follow it through a second equation.
+The element x' meets L1', L2 and L3, the four inequalities of Corollary 3, and Corollary 4, where v(q_0) = 2 v(e) is at
+least v(s_0) = v(e). The least terms of Re G add to (p_1^2 - q_2^2)^2 and those of Im G to 4 p_1 r_1 (p_1^2 - q_2^2), so
+the monomials are matched, and p_1 = q_2 is a common real zero with nonzero coordinates. The script finds rank 32 at e =
+1/1000 and a singular element at |q_0| = |r_1|. Corollary 5 excludes x' as well: T1 needs mu_1 = v(e), and the sums of
+T2 are then 3 v(e), 2 v(e) and inf. Once the least terms cancel, the size of p_1 - q_2 is a new unknown, here mu_1,
+which the conditions on the coordinates do not see.
 
 The theorem, Corollary 1 and Corollary 2 are `Tower.mk_isLeftZeroDivisor_level_five_iff`,
 `Tower.mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero` and `Tower.exists_isLeftZeroDivisor_level_five_val_iff` of
@@ -381,8 +406,10 @@ vector and the regular elements with the valuations of x are `Tower.sq_sub_le_an
 regularity of the elements with the valuations of x' has the written proof above. The script compares the theorem with
 exact rank on 42 kernel elements, 42 neighbors and 18 named elements, one of which meets G = 0 and fails the real part
 alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on the 42 kernel elements, with a
-regular element that breaks each one alone, Corollary 4 on the zero divisors among its cases with Q(z) != 0, and the
-identity behind it on the 42 neighbors and the named elements.
+regular element that breaks each one alone, the two inequalities from the real part on the zeros of G among its cases,
+with a regular element that breaks each one alone, Corollary 4 on the zero divisors among its cases with Q(z) != 0, and
+the identity behind it on the 42 neighbors and the named elements, and the product of Corollary 5 on 40 elements of the
+plane.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
 Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
@@ -452,9 +479,9 @@ known paragraphs carry notation, so they measure the reader on that kind of text
 ## Open
 
 - An exact list of the coordinate valuation vectors of the elements of A_5(K) with G(z) = 0 and q_0 or s_0 different
-  from 0. D6 decides each element, its Corollary 2 each vector with q_0 = s_0 = 0 and each vector of Q(z) = 0. L1', L2,
-  L3, Corollaries 3 and 4 of D6 and a common real zero of the least terms are necessary and together not sufficient, by
-  the element x' of D6.
+  from 0, outside the planes of Corollary 5 of D6. D6 decides each element, its Corollary 2 each vector with q_0 = s_0 =
+  0 and each vector of Q(z) = 0. L1', L2, L3, the four inequalities of Corollary 3, Corollary 4 and a common real zero
+  of the least terms are necessary and together not sufficient, by the element x' of D6.
 - An exact list of the coordinate valuation vectors of vanishing products in A_4(K). The conditions of Corollary 3 of
   D4, with the terms of each coordinate and with signs, are not sufficient.
 - The code blocks and the message metadata of the export stay unread for this word, by the scope of the survey
