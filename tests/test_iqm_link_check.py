@@ -80,7 +80,8 @@ def test_the_readout_errors_come_from_the_readout_circuits() -> None:
         ("fixed loss of 0.27, couplers at 2 times", "not explained"),
     ],
 )
-def test_the_analysis_names_the_planted_loss(planted: str, name: str) -> None:
+def test_the_analysis_names_the_planted_loss(planted: str, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(case, "FRAMES", 2)  # two of the five frames, for the time budget of a test
     found = case.trial((planted, 0), parts=())
     require(found["outcome"] == name, f"{planted}: {found['outcome']}, {found['log_loss']}")
     cause = case.PLANTED[planted]

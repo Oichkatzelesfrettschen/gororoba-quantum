@@ -39,3 +39,16 @@ The launcher exited 5, since other sessions changed branch entries of the shared
 | The retained CZ trains of 2026-12-24 may bear on the couplers | Checked: they ran on the second star and read phases, not losses |
 | An unread run reports no numbers of its link circuits | Fixed (own finding): the correlators are listed |
 | The gate time is not measured, and the pull-request text is stale | Fixed |
+
+## Third reader: opencode, iceman-contributor-free, on the result at 74868f232
+
+Verdict: proceed. The reader replayed both records byte for byte and ran the tests.
+
+| Finding | Disposition |
+|---|---|
+| "Loss per CZ gate" is a fitted number and no raw ratio, and two dephasing factors exceed 1 | Stated in CASE.md with the range of the raw slopes |
+| The remainder on s124 lies at the bound | Already stated; the claim rests on s808 |
+| A frame effect may act on s808 alone | Stated as a hypothesis: the registered rule reads both operands together |
+| Three tests exceed the time budget of 10 s on a busy host | Fixed: they send two of the five frames |
+| "No change of the script after the registration" | Corrected: the `spread` command came later. The registered script at a78adf4ff wrote analysis.json, and the present one replays it |
+| Next measurement: more frames on s808 and a probe of leakage | Kept as a proposal; no job is planned |

@@ -113,10 +113,10 @@ Records: [analysis.json](../../runs/2026-12-25T183907Z-garnet-a5-kernel-link-che
 | QB8-QB9 | 0.029 | 0.006 | 0.028 | 0.030 |
 
 - **Registered outcome: not explained.** B is 0.28 on s808, above the bound of 0.15 in each job alone and in all 16 redrawn runs.
-- **The couplers lose two to six times the published figure** on the calibration set that publishes it. With them and the waiting qubits the model accounts for 0.95 of the 1.12 on s124 and 0.27 of the 0.56 on s808.
+- **The couplers lose two to six times the published figure** on the calibration set that publishes it. The figure is the loss common to all operators in the fit of the link circuits; the raw slopes of single operators run from 0.011 to 0.056 per gate, each above the model's. Two of nine dephasing factors come out at 1.003 and 1.005, above the possible 1, so the fit holds to about 0.005 per gate. With them and the waiting qubits the model accounts for 0.95 of the 1.12 on s124 and 0.27 of the 0.56 on s808.
 - **Prediction on "growing": met by the registered rule, with s124 at the bound.** On s124 the value 0.167 lies above 0.15 by less than its deviation of 0.04, and the two jobs alone give 0.13 and 0.20.
 - **The fixed loss of 0.27 that motivated the case is not confirmed.** The remainder is 0.15 on s124 and 0.28 on s808, not one number, and it is larger on the shorter circuits.
-- **Prediction on the frames: failed.** The difference between frames repeats at level 0.011, not below 0.005 (s808 alone 0.0036, s124 alone 0.64). This counts against the finding of the earlier run.
+- **Prediction on the frames: failed.** The difference between frames repeats at level 0.011, not below 0.005 (s808 alone 0.0036, s124 alone 0.64; the rule reads both together, so a frame effect on s808 alone stays a hypothesis). This counts against the finding of the earlier run.
 - The star circuits lose 0.0024 +- 0.0023 per gate more than the model, so no error of two active couplers is seen.
 - The compiled circuits read +0.47 +- 0.46 (s124) and -0.17 +- 0.18 (s808) off the exact values.
 - Exploratory: within one calibration set the contrast of the same frames fell by a log of 0.60 (s124) and 0.23 (s808) in 14 hours. The ratio 2.6 is near the ratio 29 / 9 of the CZ gates, as for an error that grows with the circuit.
