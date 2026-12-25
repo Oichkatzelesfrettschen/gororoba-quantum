@@ -447,7 +447,8 @@ above supplies the component group `Z/2` and the mapping torus, so the `W8` core
 
 The input `K'` is the compact stabilizer `K cap S` at a point where it is a maximal compact subgroup of the full `S`.
 The dimension comparison below, called Mostow-adapted, establishes this for the identity components. That `K cap S`
-meets every component of `S` is a further condition, and the producer has no separate check of it.
+meets every component of `S` is a further condition, which `unit_section_topology.py` does not check;
+[Component groups of the stabilizer](#component-groups-of-the-stabilizer) supplies it.
 
 For a connected subgroup the first paper suffices: G. D. Mostow, “On Covariant Fiberings of Klein Spaces,” *American
 Journal of Mathematics* 77 (1955), 247–278, Theorem 3.1, p. 260
@@ -519,6 +520,90 @@ maximal compact dimension inconsistent with the semisimple and external-torus ra
 dimension, or cohomology inconsistent with the committed Stiefel boundary. Deleting the compact boost generator
 changes the full compact ranks. Replacing the Stiefel boundary `2` by `1` removes the downstream order-two
 cohomology. Both mutations fail the integrated record.
+
+## Component groups of the stabilizer
+
+[`stabilizer_component_groups.py`](stabilizer_component_groups.py) records the inputs below in
+[`stabilizer-component-groups-result.json`](stabilizer-component-groups-result.json). `S` is the stabilizer in `H` of
+an orbit representative. `pi_0(S)` is `Z/2` on `W8` and trivial on E8-bar, `Iso`, `X_+`, and `X_-`. At the core points
+that this record uses, `K cap S` has the same component group and the dimensions `4, 3, 2, 4, 4`.
+
+### `pi_0(S)`: a written argument on exact rational inputs
+
+Write `lambda` for the phase and `sigma` for the boost, and put `s=u'+v'` and `d=u'-v'`. The vector `s` has weight
+`lambda sigma`, `d` has weight `lambda/sigma`, and `mu'` has weight `lambda`. `S` maps to the torus of pairs
+`(lambda, sigma)` with kernel `S_pt`, the stabilizer of `(s,d)` in `G_2(C)`.
+
+`S_pt` is connected on all five orbits:
+
+- The stabilizer of `e'_1` acts faithfully on the three-dimensional eigenspace `V+` of `L_(e'_1)`, whose dual is `V-`,
+  and preserves a nonzero cubic form there. Its dimension is eight, so it is `SL_3(C)`.
+- On `W8`, `S_pt` fixes a vector `x` of `V+` and a covector `xi` with `xi(x)` nonzero, so it is `SL_2`.
+- On E8-bar, `X_+`, and `X_-`, `S_pt` fixes `e'_1` and the null eigenvector `A`, so it is `SL_2 semidirect C^2`.
+- On `Iso`, write `n=s`, `V` for the seven-dimensional space, `L_n a = n x a`, `F1=<n>`, `F3=ker L_n`, `F4` for the
+  `eta`-orthogonal of `F3`, and `F6` for that of `n`. `S_pt` fixes `n` and `d` and preserves `eta` and the cross
+  product, so it preserves the flag `F1<F3<F4<F6` and commutes with `L_n`. The record's `iso_flag` fields give the
+  inclusions, the dimensions `3, 4, 6`, and the rest of the ranks used here:
+  - `S_pt` acts trivially on `F1`, and on the line `V/F6`, because `eta(n,g a)=eta(n,a)`.
+  - `F6/F4` carries the two-form `eta(n x a,b)`, which `S_pt` preserves. It is nondegenerate (`form_rank_on_F6=2`,
+    `f4_in_radical`), and `S_pt` fixes the nonzero class of `d` there (`v_in_F6`, `v_outside_F4`; the record names
+    `d` as `v`). The action on this plane is therefore unipotent.
+  - `L_n` induces an isomorphism `F6/F4 -> F3/F1` (`n_cross_F6_in_F3`, `n_cross_F4_in_F1`,
+    `image_rank_F6_mod_F1=2`), so the action on `F3/F1` is unipotent.
+  - `L_n` maps `F4/F3` isomorphically to `F1` (`F3` is its kernel by definition), so the action on `F4/F3` is trivial.
+
+  Every element of `S_pt` is then unipotent on `V`, on which `G_2` is faithful. A unipotent group in characteristic
+  zero is connected.
+
+The image of `S` in the torus is:
+
+- `W8`: `eta(s,d)=-2` forces `lambda^2=1`, and the projection has rank one. The image is `{lambda=+1,-1} x C^*`.
+- E8-bar: `mu'` is nonzero, which gives `lambda=1`, and `eta(s,s)` is nonzero, which gives `sigma=+1` or `-1`. The
+  value `sigma=-1` negates `A` and `e'_1` but fixes `A x e'_1`, which is `+A` or `-A`, a contradiction. The image is
+  trivial.
+- `Iso`: the projection has rank two, so the image is the full torus.
+- `X_+` and `X_-`: an element of `S` acts on `s` by `(lambda sigma)^(-1)` and on `d` by `sigma/lambda` through its
+  `G_2` part, which preserves the cross product. On `X_+` the record gives `cross_over_d=2`, that is `s x d=2d`, so
+  `lambda^(-2)=sigma/lambda` and `lambda sigma=1`. On `X_-` it gives `cross_over_s=-2`, that is `s x d=-2s`, so
+  `lambda^(-2)=(lambda sigma)^(-1)` and `lambda=sigma`. The external torus projection has rank one (`torus_rank=1`),
+  so each image is the whole one-dimensional torus that its relation cuts out, a connected `C^*`.
+
+On `W8`, `mu'=0`, so the element of `H` with `G_2` part `1`, boost `-1`, and phase `-1` acts trivially. It lies in
+`K cap S` and in the component with `lambda=-1`. Hence `pi_0(S)` is `Z/2` on `W8` and `K cap S` meets both components.
+The other four torus images are connected.
+
+This argument is not machine checked, and it has had one reader besides its author.
+
+### `K cap S`: an exact Groebner basis
+
+The producer computes a Groebner basis of the ideal of the `(phase, boost)` pairs that fix every compact `G_2`
+invariant of this record, so the result rests on the completeness of that list. At the five core points the solutions
+are the unit-circle points of the torus images above: `lambda^2=1` on `W8`, the identity on E8-bar, the full torus on
+`Iso`, `lambda sigma=1` on `X_+`, and `lambda=sigma` on `X_-`. With the connected pointwise compact stabilizers,
+`K cap S` has the component group of `S` at each core point.
+
+The dimensions `4, 3, 2, 4, 4` of `K cap S` are those of a maximal compact subgroup of `S^0`, read from the table
+under [the compact core types](#the-unit-sections-retract-onto-three-compact-core-types). A Lie group with finitely
+many components has maximal compact subgroups, all conjugate, each meeting every component. **Inferred:** this
+standard theorem, used here without a source opened for it, makes `K cap S` maximal compact in `S` at the core points.
+The hypothesis on `K'` of Theorem A of Mostow 1962, p. 473
+([note](../../notes/papers/mostow-1962-covariant-fiberings-klein-spaces-ii.md)), therefore holds there.
+
+### Recorded representatives of `Iso`, `X_+`, and `X_-`
+
+At these representatives the compact stabilizer has an extra `Z/2`, generated by the same element (`G_2` part `1`,
+boost `-1`, phase `-1`), which acts trivially when `mu'=0`. The points are not adapted: the dimensions of `K cap S`
+there are `0, 3, 3`, against `2, 4, 4` at the core points. The `Z/2` of `W8` is that element.
+
+### Finite-field orbit counts
+
+The orbits of the pairs `(s,d)` over `F_3` under the rational root unipotents of `G_2` have `176904`, `19656`,
+`157248`, `19656`, and `19656` points on `W8`, E8-bar, `Iso`, `X_+`, and `X_-`. Dividing `|G_2(F_3)|` by these gives
+`24, 216, 27, 216, 216`, upper bounds on the pointwise stabilizers that equal the orders a connected `S_pt`
+predicts. The counts agree with the argument and are not a
+proof in characteristic zero.
+
+The falsifier is an orbit on which `S` has a component that `K cap S` misses at the core point.
 
 ## Order-twelve principal Pfaffians give 1,820 rank-four charts
 
@@ -710,6 +795,10 @@ export PYTHON="${PYTHON:-python3}"
 "$PYTHON" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/unit_section_topology.py --self-test
 "$PYTHON" docs/evidence/a5-kernel-bundles-nullity8/unit_section_topology.py \
     --check docs/evidence/a5-kernel-bundles-nullity8/unit-section-topology-result.json
+"$PYTHON" -B -W error docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test
+"$PYTHON" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test
+"$PYTHON" docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py \
+    --check docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json
 "$PYTHON" -B -W error docs/evidence/a5-kernel-bundles-nullity8/kernel_transition_atlas.py --self-test
 "$PYTHON" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/kernel_transition_atlas.py --self-test
 "$PYTHON" docs/evidence/a5-kernel-bundles-nullity8/kernel_transition_atlas.py \

@@ -10059,7 +10059,7 @@
       "domain": "geometry",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "Written proofs in docs/evidence/a5-kernel-bundles-nullity8/README.md, produced by a Codex CLI program (docs/design/a5-kernel-bundles-nullity8-program.md) under orchestrator review. Nine producers replay byte for byte (replay gates) with mutation self-tests (admission gates); verify_nullity8_independent.py re-derives the ranks, stabilizer strata, boundary path dependence, stabilizer dimensions and cores, and classes from cd_core at independent points. Arguments rather than computations: completeness of the invariants through rank-stratified normal forms, exhaustiveness of the stabilizer strata, the Mostow retractions, the W8 mapping-torus step, the K-theory over the cores, and X_+- -> B9 canonicity through the constant-rank lemma. Open: actual (not only stable) triviality of 2 xi on W8, the set of all boundary limits (the attaching data of roadmap item 6), incidences beyond the exact paths tested by the verifier, nullity 4, and roadmap items 6-8; not formalized in Rocq.",
+      "boundary": "Written proofs in docs/evidence/a5-kernel-bundles-nullity8/README.md, produced by a Codex CLI program (docs/design/a5-kernel-bundles-nullity8-program.md) under orchestrator review. Ten producers replay byte for byte (replay gates) with mutation self-tests (admission gates); verify_nullity8_independent.py re-derives the ranks, stabilizer strata, boundary path dependence, stabilizer dimensions and cores, and classes from cd_core at independent points. Arguments rather than computations: completeness of the invariants through rank-stratified normal forms, exhaustiveness of the stabilizer strata, the Mostow retractions, the W8 mapping-torus step, the K-theory over the cores, and X_+- -> B9 canonicity through the constant-rank lemma. Open: actual (not only stable) triviality of 2 xi on W8, the set of all boundary limits (the attaching data of roadmap item 6), incidences beyond the exact paths tested by the verifier, nullity 4, and roadmap items 6-8; not formalized in Rocq.",
       "evidence": [
         {
           "path": "docs/evidence/a5-kernel-bundles-nullity8/compact-orbit-ranks-result.json",
@@ -10100,6 +10100,10 @@
         {
           "path": "docs/evidence/a5-kernel-bundles-nullity8/verification.json",
           "sha256": "8fb07bcdab306e59910d329b20f789be8056b494f16f149bf3fb0ce56b2f4e9b"
+        },
+        {
+          "path": "docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json",
+          "sha256": "9268eae39b9997979e47a3502248b83de5d42b7218f18123aaab09e0f64f4534"
         }
       ],
       "documents": [
@@ -10127,7 +10131,9 @@
         "core-751": "replay",
         "core-752": "admission",
         "core-753": "regression",
-        "core-755": "admission"
+        "core-755": "admission",
+        "core-782": "replay",
+        "core-783": "admission"
       },
       "acquisitions": [],
       "assumptions": [
