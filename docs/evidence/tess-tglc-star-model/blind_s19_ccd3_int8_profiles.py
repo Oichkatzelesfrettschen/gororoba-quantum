@@ -20,6 +20,7 @@ CYCLES, SM_CLOCK = "Elapsed Cycles", "SM Frequency"
 UNITS = {**dict.fromkeys(DRAM, "byte"), **dict.fromkeys(LOOKUPS, "sector"), CYCLES: "cycle", SM_CLOCK: "hz"}
 KERNEL = ("gemm_kernel_nolb<", "IgemmTraits<", "Shape<32, 64, 64, 1>")
 DRAM_LIMIT = 0.25
+# Guards against a file of another lock. The registered 30 MHz condition concerns the timed rates, not these profiles.
 CLOCK_TOLERANCE = 0.02
 
 

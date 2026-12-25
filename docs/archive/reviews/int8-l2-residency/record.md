@@ -15,11 +15,16 @@ Subject: the residency predictions, driver, rates, profiles, results and profile
 
 | Id | Reader | Finding | Outcome |
 |---|---|---|---|
-| F1 | agy | The note infers latency over bandwidth, while the DRAM moves 342 and 326 GB/s at the two clocks | survives: the inference is withdrawn, and the note leaves the two apart as open |
+| F1 | agy | The note infers latency over bandwidth, while the DRAM moves 342 and 326 GB/s at the two clocks | survives: the inference is withdrawn, and the note leaves the two apart as open. The subject of e9e51b92c still names DRAM latency; the note governs |
 | F2 | agy | The note leaves out the unread stall split, the L2 clock that was not measured, and the 15 processes behind one column | survives: all three stated; the L2 lag is derived from this run (0.873) |
-| F3 | agy | The driver's header promises a reset on every exit but SIGKILL, and a second signal can cut the reset short | survives in part: the header names the signals, and later signals are ignored during the reset. With a stand-in for sudo, the former driver also completed its reset under a second TERM |
+| F3 | agy | The driver's header promises a reset on every exit but SIGKILL, and a second signal can cut the reset short | survives: the header names the signals, and later signals are ignored during the reset. With a stand-in for sudo and TERM sent twice to the process group, the former driver's reset is cut short and the present one's completes |
 | F4 | agy | The profile reader accepts NaN, wrong units, a wrong kernel, a copied profile and zero bytes | survives: each raises, with tests; the CSV files are committed and regenerate the JSON byte for byte |
 | F5 | agy | A wrong metric name passes the option check; a relative output directory resolves in the wrong place; extra arguments pass | survives: the first is stated in the note, the others are fixed |
 | F6 | agy | Two counter labels are loose | survives: both reworded |
 | F7 | opencode | No test covers the clock check of the reader script | refuted: with the tolerance widened to 9.0 the test of unusable sets fails |
 | F8 | opencode | The note does not say that rates and profiles come from different runs | survives: stated |
+
+## Advisor
+
+On b348844e4: the outcomes of F1, F2 and F4 to F8 hold. It asked for a test that tells the two drivers apart (F3, done), for the purpose of the
+reader's 2 percent clock guard in the script (done), and for the note on the subject of e9e51b92c (F1, done).
