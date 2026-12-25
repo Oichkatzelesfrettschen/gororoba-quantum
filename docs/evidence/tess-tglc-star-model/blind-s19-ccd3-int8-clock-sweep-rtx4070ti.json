@@ -2244,5 +2244,9 @@
     }
    ]
   }
- ]
+ ],
+ "after_reset": {
+  "clocks.sm": "2835 MHz",
+  "clocks.max.sm": "3120 MHz"
+ }
 }
