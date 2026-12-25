@@ -107,3 +107,29 @@ Counts against: undecided or better. Then eight bodies cannot even show the loss
 Two attempts stopped before a verdict: a position rounded past a core edge, then a run that ended without a message; one body's score of the first was read. The scorer was changed in between (a window that crosses a core edge is skipped).
 
 Outcome of K11, 2026-12-25T03:18Z: held. On the eight usable bodies scored in both runs the gate reads worse: all fall by 4.64 in z, the six faint ones by 1.79; the largest z on a moved position is 1.10. The exit status 1 comes as well from the coverage rule, since one lost body leaves its core by the move. On real data this shows the loss of every scored body (248835 has no score) and no smaller loss.
+
+## K12 written 2026-12-25T11:20:10Z, before any CCD 4 score of the gate: V2k30 against V4 over CCDs 3 and 4
+
+Input: CCD 3 (retained score files of V4 and V2k30) and CCD 4 of sector 19 camera 1, each CCD with the null-track seed
+of its retained search passes (CCD3_NULL_TRACK_SEED, NULL_TRACK_SEED). The bodies of bodies.tsv: 9 usable and 8 lost
+on CCD 3, 9 usable and 2 lost on CCD 4; (2018 RW137) has no error estimate and is left out. The CCD 4 work directory is
+the rebuilt one (190 bins).
+
+Verdict command (the primary one), from the directory of known_body_scores.py:
+
+    "$PYTHON" known_body_scores.py judge --before known-body-gate/scores-ccd3-V4.npz known-body-gate/scores-ccd4-V4.npz \
+        --after known-body-gate/scores-ccd3-V2k30.npz known-body-gate/scores-ccd4-V2k30.npz
+
+The second command adds the blind finds read from the retained peak tables: V4 and V2k30 of CCD 3 on both sides, the
+V2k30 stage 3 tables of CCD 4 on the after side. CCD 4 has no V4 search, so its bodies enter no find on either side.
+
+Seen beforehand: the CCD 3 verdict (undecided, mean change 1.42 in z at the smallest); the retained CCD 4 forced scores
+under V2k30 of in-grid-forced-scores (2010 WD81 10.92, 84922 16.66, 19521 9.99, 2018 RW137 4.64, 143991 3.35,
+2010 VE253 2.78, 757460 2.77, the others under 1.3) and the replay of 2010 WD81 on the rebuilt directory (10.9246). No
+V4 score of a CCD 4 body and no CCD 4 score of the gate has been read.
+
+Predicted: (a) every usable CCD 4 body has a score in both runs, 17 usable bodies are scored in both runs over the two
+CCDs, and the controls of both runs hold. (b) The verdict is undecided. (c) The smallest visible mean change of all
+bodies lies between 0.4 and 1.2 in z. (d) Among the finds of CCD 3 the two runs lose and gain none.
+Counts against: (a) a skipped usable CCD 4 body or a failed control; after a failed control the command gives no
+verdict, and (b) to (d) stay untested. (b) better or worse. (c) a value outside 0.4 to 1.2. (d) a lost or new find.

@@ -402,7 +402,10 @@ class Command(unittest.TestCase):
 
     def test_table_classes_follow_the_position_error(self) -> None:
         rows = kbs.read_bodies()
-        self.assertEqual([sum(r["class"] == c for r in rows) for c in ("usable", "lost")], [9, 8])
+        counts = {
+            ccd: [sum(r["class"] == c for r in kbs.bodies_of(ccd)) for c in ("usable", "lost")] for ccd in kbs.CCDS
+        }
+        self.assertEqual(counts, {3: [9, 8], 4: [9, 2]})
         for r in rows:
             self.assertEqual(r["class"] == "usable", float(r["sigma3_arcsec"]) < 5.0, r["name"])
 

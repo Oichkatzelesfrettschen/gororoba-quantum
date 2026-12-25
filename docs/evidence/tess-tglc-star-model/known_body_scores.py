@@ -1,12 +1,12 @@
 """Forced scores of known bodies on their catalog tracks, the input of the known-body gate.
 
-  known_body_scores.py score WORKDIR OUT.npz [--variant V4] [--body NAME ...] [--offset DX,DY]
+  known_body_scores.py score WORKDIR OUT.npz [--ccd 3] [--variant V4] [--body NAME ...] [--offset DX,DY]
   known_body_scores.py judge BEFORE.npz AFTER.npz [--found-before NAMES] [--found-after NAMES]
   known_body_scores.py judge-set BEFORE.tsv AFTER.tsv [--column star_z]
   known_body_scores.py judge-set TABLE.tsv --columns raw_z,star_z
 
-score runs the stage 3 images of sector 19 camera 1 CCD 3 (WORKDIR/binned, WORKDIR/stage2, a GPU) and writes, for
-each body of known-body-gate/bodies.tsv, the maximum of the 3 by 3 px about its catalog position and the same maximum
+score runs the stage 3 images of one CCD (3 or 4) of sector 19 camera 1 (WORKDIR/binned, WORKDIR/stage2, a GPU) and
+writes, for each body of known-body-gate/bodies.tsv on that CCD, the maximum of the 3 by 3 px about its catalog position and the same maximum
 at places of the core more than 10 px away. A body of class usable has a JPL 3-sigma error under 5 arcsec; class lost
 marks positions without meaning, which serve as a control beside the usable tracks run backward in time. The windows
 are 240 by 90 px wider than the core, so a body at 15 au stays inside. --offset moves every catalog position by
@@ -47,7 +47,19 @@ AFTER_FLOOR = 0.1
 MARGINS = (240, 90)
 NULL_STEP, NULL_FAR = 3, 10.0
 ELEMENTS = ("e", "q", "tp", "node", "peri", "incl")
+CCDS = (3, 4)
 EXITS = {"better": 0, "worse": 1, "undecided": 3}
+
+
+def null_seed_name(ccd: int) -> str:
+    """The engine's constant that seeds the null tracks of one CCD's retained search passes."""
+    if ccd not in CCDS:
+        raise ValueError(f"the known-body gate holds bodies of the CCDs {CCDS}, not {ccd}")
+    return "CCD3_NULL_TRACK_SEED" if ccd == 3 else "NULL_TRACK_SEED"
+
+
+def bodies_of(ccd: int) -> list[dict[str, str]]:
+    return [b for b in read_bodies() if int(b["ccd"]) == ccd]
 
 
 def read_bodies() -> list[dict[str, str]]:
@@ -98,17 +110,23 @@ def body_and_null(scores: np.ndarray, x: int, y: int) -> tuple[float, np.ndarray
 
 
 def score_cmd(
-    workdir: Path, out: Path, variant: str, only: list[str], offset: tuple[float, float] = (0.0, 0.0)
+    workdir: Path,
+    out: Path,
+    variant: str,
+    only: list[str],
+    offset: tuple[float, float] = (0.0, 0.0),
+    number: int = 3,
 ) -> None:
     import in_grid_forced_scores as fs
 
+    seed_name = null_seed_name(number)
     ccd = fs._ccd()
-    ccd.set_ccd(3)
+    ccd.set_ccd(number)
     ccd.MARGIN_COLUMNS, ccd.MARGIN_ROWS = MARGINS
     info = fs.field(workdir)
-    elements = {b["name"]: b for b in fs.census.load_bodies(3)}
+    elements = {b["name"]: b for b in fs.census.load_bodies(number)}
     kept: dict[str, np.ndarray] = {}
-    for body in read_bodies():
+    for body in bodies_of(number):
         name = body["name"]
         if only and name not in only:
             continue
@@ -119,7 +137,7 @@ def score_cmd(
         built = fs.core_job((workdir, i, j, [(name, orbit)], []))
         track = built["bodies"][name]["exact"].astype(np.int64)
         scorer = fs.CoreScorer(
-            workdir, i, j, variant, ccd.CCD3_NULL_TRACK_SEED, built["shifts"], int(np.abs(track).max())
+            workdir, i, j, variant, getattr(ccd, seed_name), built["shifts"], int(np.abs(track).max())
         )
         runs = [("body", track)] + ([("backward", track[::-1])] if body["class"] == "usable" else [])
         for kind, shifts in runs:
@@ -294,6 +312,7 @@ def main() -> int:
     s.add_argument("workdir", type=Path)
     s.add_argument("out", type=Path)
     s.add_argument("--variant", default="V4")
+    s.add_argument("--ccd", type=int, choices=CCDS, default=3)
     s.add_argument("--body", action="append", default=[])
     s.add_argument("--offset", type=lambda t: tuple(float(v) for v in t.split(",")), default=(0.0, 0.0))
     g = sub.add_parser("judge")
@@ -313,7 +332,7 @@ def main() -> int:
             parser.error("judge-set takes BEFORE.tsv AFTER.tsv, or TABLE.tsv --columns BEFORE,AFTER")
         return judge_set_cmd(a.tables[0], a.tables[-1], columns[0], columns[1])
     if a.command == "score":
-        score_cmd(a.workdir, a.out, a.variant, a.body, a.offset)
+        score_cmd(a.workdir, a.out, a.variant, a.body, a.offset, a.ccd)
         return 0
     return judge_cmd(a.before, a.after, a.found_before, a.found_after)
 
