@@ -309,19 +309,25 @@ B^2 <= (4 |X|^2)(4 |Y|^2), and the two equal differences are not positive. The f
 N(b) <= 2 w(a) + 2 w(b) of D5. The first
 reader of the Lean modules stated both inequalities.
 
-*Corollary 4.* Put M = N(p) + N(q') - N(r) - N(s'), mu = q_0^2 - s_0^2, nu = 2 q_0 s_0, alpha = <p, r> - <q', s'>, beta
-= <p, s'> + <r, q'> and kappa = <p, r> + <q', s'>. For a zero divisor with N(a) != N(b),
+When Q(z) != 0, the real part itself is a further condition: (N(a) - N(b))^2 - 4 |X|^2 = 4 (<a, b>^2 - |Y|^2), and both
+sides are at most 0. So |Y|^2 <= <a, b>^2 + |X|^2 and 4 |X|^2 <= (N(a) - N(b))^2 + 4 |Y|^2, and in valuations v(Y) >=
+min(v(<a, b>), v(X)) and v(X) >= min(v(N(a) - N(b)), v(Y)), with v(X) the least valuation of a coordinate of X. The
+regular element e_1 + e_8 + (1/29) e_24 + (41/29) e_26, of rank 32 with X = 0, meets the two inequalities of the
+corollary and breaks this one: |Y| = 41/29 and <a, b> = 1/29. A reader of the same modules stated the consequence.
+
+*Corollary 4.* Put M = N(p) + N(q') - N(r) - N(s'), mu = q_0^2 - s_0^2, nu = 2 q_0 s_0, alpha = <p, r> - <q', s'>,
+beta = <p, s'> + <r, q'> and kappa = <p, r> + <q', s'>. For a zero divisor with Q(z) != 0,
 
 mu^2 + 2 mu M <= nu^2 + 4 nu kappa + 4 alpha^2 + 4 beta^2.
 
-If v(b) > v(a), then v(q_0) + v(a) >= min(v(s_0) + v(a), v(alpha), v(beta)). In coordinates, with i from 1 to 7: v(q_0)
-+ v(a) is at least the least of v(s_0) + v(a) and the sums min(v(p_i), v(q_i)) + min(v(r_i), v(s_i)).
+If v(b) > v(a), then v(q_0) + v(a) >= min(v(s_0) + v(a), v(alpha), v(beta)). In coordinates, with i from 1 to 7:
+v(q_0) + v(a) is at least the least of v(s_0) + v(a) and the sums min(v(p_i), v(q_i)) + min(v(r_i), v(s_i)).
 
-Proof: Q(z) != 0, so G(z) = 0. The real part of G is the left side minus the right side plus the squares of N(p) - N(r)
-- N(q') + N(s') and of 2 (<p, q'> - <r, s'>). For the valuations, suppose that v(q_0) + v(a) is less than the minimum.
-Then mu has the sign of q_0^2 and valuation 2 v(q_0), and M > 0 has valuation 2 v(a) by L2, so the left side has
-valuation at most 2 v(q_0) + 2 v(a). Each term on the right has a larger one, since v(s_0) > v(q_0), v(s_0) >= v(b) >
-v(a) and v(kappa) >= v(a) + v(b).
+Proof: G(z) = 0, and the real part of G is the left side minus the right side plus the squares of N(p) - N(r) - N(q') +
+N(s') and of 2 (<p, q'> - <r, s'>). For the valuations, v(b) > v(a) gives N(a) > N(b), so Q(z) != 0. Suppose that
+v(q_0) + v(a) is less than the minimum. Then mu > 0 has valuation 2 v(q_0), and M > 0 has valuation 2 v(a) by L2. The left side
+is at least 2 mu M > 0, so its valuation is at most 2 v(q_0) + 2 v(a). Each term on the right has a larger one, since
+v(s_0) > v(q_0), v(s_0) >= v(b) > v(a) and v(kappa) >= v(a) + v(b).
 
 *For every vector.* If x is a zero divisor, then for Q or for G, in the real part and in the imaginary part alike, the
 least valuation of a monomial in the 30 real coordinates is attained at least twice or is inf. This is not sufficient:
@@ -343,22 +349,40 @@ G(z) = q_0^4 + 2 q_0^2 (p_1^2 + q_2^2 - r_3^2 - s_4^2) + (p_1^2 - q_2^2 - r_3^2 
 
 Q(z) > 0, and every such element is regular; the script finds rank 32 at e = 1/1000, and a rank below 32 once e_8 is
 removed. The least terms of G form a square, which vanishes without a change of sign, so the next term decides.
-Corollary 4 excludes x, since alpha = beta = s_0 = 0 there and q_0 != 0. With Corollary 4 and the condition for every
-vector the list still admits vectors whose elements are all regular ("Open", first item).
+Corollary 4 excludes x, since alpha = beta = s_0 = 0 there and q_0 != 0.
+
+*All of the conditions together do not suffice.* Let v(e) > 0 and
+
+x' = (1 - 5 e / 4) e_1 - e^2 e_8 + e_10 + e (e_17 + e_24), so p = p_1 e_1, q = q_0 + q_2 e_2, r = r_1 e_1, s = s_0.
+
+Put P = p_1 + i r_1. Then u.y = 0 and
+
+G(z) = (m^2 + (P + q_2)^2) (m^2 + (P - q_2)^2).
+
+A factor vanishes only for m = +-i (P +- q_2), so G(z) = 0 forces |q_0| = |r_1| and |s_0| = |p_1 +- q_2|. The real part
+of Q(z) is p_1^2 + q_2^2 + q_0^2 - r_1^2 - s_0^2. An element with the coordinate valuations of x' has v(q_0) = 2 v(e)
+and v(r_1) = v(e), and p_1 and q_2 of valuation 0 with r_1 and s_0 smaller; so neither form vanishes and it is regular.
+The element x' meets L1', L2 and L3, all inequalities of Corollary 3, and Corollary 4, where v(q_0) = 2 v(e) is at least
+v(s_0) = v(e). The least terms of Re G add to (p_1^2 - q_2^2)^2 and those of Im G to 4 p_1 r_1 (p_1^2 - q_2^2), so the
+monomials are matched, and p_1 = q_2 is a common real zero with nonzero coordinates. The script finds rank 32 at e =
+1/1000 and a singular element at |q_0| = |r_1|. Once the least terms cancel, the size of p_1^2 - q_2^2 is a new unknown,
+and an exact list has to follow it through a second equation.
 
 The theorem, Corollary 1 and Corollary 2 are `Tower.mk_isLeftZeroDivisor_level_five_iff`,
 `Tower.mk_isLeftZeroDivisor_level_five_iff_of_re_eq_zero` and `Tower.exists_isLeftZeroDivisor_level_five_val_iff` of
 gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveCriterion.lean`, sha256
-`f86038458a935178c499996a3f63f017bf1fc768555ed8aebc2b9ecfe2f75be4`, commit `06c14220b`, on the same three
-axioms. Corollary 3, the two forms of Corollary 4 with alpha and beta, the condition for every vector and the regular
-elements of the last paragraph are `Tower.sq_sub_le_and_sq_dot_le_of_mul_eq_zero`,
-`Tower.re_sq_sub_mul_le_of_mul_eq_zero`, `Tower.val_re_mul_nrm_le_of_mul_eq_zero`,
-`Tower.monomialBalanced_of_mul_eq_zero` and `Tower.mul_ne_zero_of_nrm_lt` in `LevelFiveNecessaryConditions.lean` beside
-it, sha256 `f167dec9c625a67ba2ba266ada4810bf3dc146af3652b8ca246b052ca03aecdb`, commit `7dfd3106e`, on the
-same axioms. The script compares the theorem with exact rank on 42 kernel elements, 42 neighbors and 13 named elements, one of which meets
-G = 0 and fails the real part alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on
-the 42 kernel elements, with a regular element that breaks each one alone, and Corollary 4 on the zero divisors among
-its cases whose halves differ in norm.
+`f86038458a935178c499996a3f63f017bf1fc768555ed8aebc2b9ecfe2f75be4`, commit `06c14220b`, on the same three axioms.
+Corollary 3, its condition from the real part, the two forms of Corollary 4 with alpha and beta, the condition for every
+vector and the regular elements with the valuations of x are `Tower.sq_sub_le_and_sq_dot_le_of_mul_eq_zero`,
+`Tower.sq_sub_sub_wedgeSubSq_eq_of_mul_eq_zero`, `Tower.re_sq_sub_mul_le_of_mul_eq_zero`,
+`Tower.val_re_mul_nrm_le_of_mul_eq_zero`, `Tower.monomialBalanced_of_mul_eq_zero` and
+`Tower.mk_mk_mul_ne_zero_of_dot_eq_zero` in `LevelFiveNecessaryConditions.lean` beside it, sha256
+`f167dec9c625a67ba2ba266ada4810bf3dc146af3652b8ca246b052ca03aecdb`, commit `7dfd3106e`, on the same axioms; the
+regularity of the elements with the valuations of x' has the written proof above. The script compares the theorem with
+exact rank on 42 kernel elements, 42 neighbors and 18 named elements, one of which meets G = 0 and fails the real part
+alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on the 42 kernel elements, with a
+regular element that breaks each one alone, Corollary 4 on the zero divisors among its cases whose halves differ in
+norm, and the identity behind it on the 42 neighbors.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
 Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
@@ -429,12 +453,8 @@ known paragraphs carry notation, so they measure the reader on that kind of text
 
 - An exact list of the coordinate valuation vectors of the elements of A_5(K) with G(z) = 0 and q_0 or s_0 different
   from 0. D6 decides each element, its Corollary 2 each vector with q_0 = s_0 = 0 and each vector of Q(z) = 0. L1', L2,
-  L3, Corollaries 3 and 4 of D6 and the condition on monomials are necessary and not sufficient: at p = p_1 e_1, q =
-  q_0, r = 0, s = s_2 e_2 + s_0 with v(s_0) > 0 and the other three of valuation 0, X = 0, so G(z) = 0 would force |q_0
-  s_0| = |p_1 s_2|, and Q(z) = 0 fails T2. At p_1 = q_0 = 1, s_0 = 1/29, s_2 = 41/29 the norms agree, the inequalities
-  hold and the rank is 32. There the least terms of Re G add to (p_1^2 + q_0^2 - s_2^2)^2 + 4 p_1^2 s_2^2 > 0. Whether
-  the list is sufficient once the least terms of Re G and Im G, or of Re Q and Im Q, must have a common real zero with
-  nonzero coordinates is not known.
+  L3, Corollaries 3 and 4 of D6 and a common real zero of the least terms are necessary and together not sufficient, by
+  the element x' of D6.
 - An exact list of the coordinate valuation vectors of vanishing products in A_4(K). The conditions of Corollary 3 of
   D4, with the terms of each coordinate and with signs, are not sufficient.
 - The code blocks and the message metadata of the export stay unread for this word, by the scope of the survey

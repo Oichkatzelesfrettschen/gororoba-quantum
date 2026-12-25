@@ -490,6 +490,19 @@ def level_five_bounded(x):
     return a[0] == b[0] == 0 and max(sum(norm_terms(a)), sum(norm_terms(b))) <= 4 * dot(a, a) * dot(b, b)
 
 
+def bivector_norms(x):
+    """|p ^ q' - r ^ s'|^2 and |p ^ s' + r ^ q'|^2 for the pure parts of the halves of x."""
+    p, q, r, s = x[1:8], x[9:16], x[17:24], x[25:]
+
+    def wedge(u, v, w, z):  # <u ^ v, w ^ z>
+        return dot(u, w) * dot(v, z) - dot(u, z) * dot(v, w)
+
+    return (
+        wedge(p, q, p, q) - 2 * wedge(p, q, r, s) + wedge(r, s, r, s),
+        wedge(p, s, p, s) + 2 * wedge(p, s, r, q) + wedge(r, q, r, q),
+    )
+
+
 def level_five_sharp(x):
     """Three laws of a zero divisor (a, b) = ((p, q), (r, s)), with pure parts written q', s' and b' = (r, s'):
     q_0^2 <= |b'|^2 + 2 |r ^ s'| and the same with a and b exchanged; (N(a) - N(b))^2 <= 4 |p ^ q' - r ^ s'|^2;
@@ -497,15 +510,11 @@ def level_five_sharp(x):
     a, b = x[:16], x[16:]
     p, q, r, s = a[1:8], a[9:], b[1:8], b[9:]
 
-    def wedge(u, v, w, z):  # <u ^ v, w ^ z>
-        return dot(u, w) * dot(v, z) - dot(u, z) * dot(v, w)
-
     def real_part(m, u, v):
         excess = m * m - dot(u, u) - dot(v, v)
-        return excess <= 0 or excess * excess <= 4 * wedge(u, v, u, v)
+        return excess <= 0 or excess * excess <= 4 * (dot(u, u) * dot(v, v) - dot(u, v) ** 2)
 
-    difference = wedge(p, q, p, q) - 2 * wedge(p, q, r, s) + wedge(r, s, r, s)
-    mixed = wedge(p, s, p, s) + 2 * wedge(p, s, r, q) + wedge(r, q, r, q)
+    difference, mixed = bivector_norms(x)
     return (
         real_part(a[8], r, s) and real_part(b[8], p, q),
         (dot(a, a) - dot(b, b)) ** 2 <= 4 * difference,
@@ -555,7 +564,8 @@ def balanced_signs(supports):
 
 def check_term_conditions():
     """Two patterns with all valuations 0 that meet Corollary 3 of D4 and the condition on the terms of each coordinate:
-    three halves in a plane, without balanced signs, and one with balanced signs. Neither has a vanishing product."""
+    three halves in a plane, without balanced signs, and one with balanced signs. The note proves that neither has a
+    vanishing product; the four equations that its second proof uses are checked here."""
     plane = tuple(map(frozenset, ((1, 2), (1, 2), (1, 2), (4, 7))))
     signed = tuple(map(frozenset, ((1, 2, 7), (1, 2, 6), (1, 3, 6, 7), (4, 5))))
     for supports in (plane, signed):
@@ -643,7 +653,7 @@ def d5():
     return (
         "D5: halves of 60 x 5 vanishing sedenion products are pure, pairwise orthogonal and of equal norm in each "
         "factor; (e1, e2) and (e3, e4) meet these conditions and form no such pair; two patterns of coordinates meet "
-        "the condition on terms too and carry no such pair, one of them with balanced signs; at level 5 (s z, t z) is "
+        "the condition on terms too, one of them with balanced signs; at level 5 (s z, t z) is "
         "singular for every (s, t) != 0, e1 + e10 + c e2 is regular, and the bound 4 N(a) N(b) holds on "
         f"{len(both)} zero divisors with two nonzero halves"
     )
@@ -696,13 +706,38 @@ def sparse(entries):
     return x
 
 
-def real_part_bound(x):
-    """Corollary 4 of D6: mu^2 + 2 mu M <= nu^2 + 4 nu kappa + 4 alpha^2 + 4 beta^2, for mu = q_0^2 - s_0^2."""
+def real_part_sides(x):
+    """The sides mu^2 + 2 mu M and nu^2 + 4 nu kappa + 4 alpha^2 + 4 beta^2 of Corollary 4 of D6 and the sum of squares
+    by which the real part of G exceeds their difference."""
     p, q0, q, r, s0, s = x[1:8], x[8], x[9:16], x[17:24], x[24], x[25:]
     m = dot(p, p) + dot(q, q) - dot(r, r) - dot(s, s)
     mu, nu = q0 * q0 - s0 * s0, 2 * q0 * s0
     alpha, beta, kappa = dot(p, r) - dot(q, s), dot(p, s) + dot(r, q), dot(p, r) + dot(q, s)
-    return mu * mu + 2 * mu * m <= nu * nu + 4 * nu * kappa + 4 * alpha * alpha + 4 * beta * beta
+    squares = (dot(p, p) - dot(r, r) - dot(q, q) + dot(s, s)) ** 2 + 4 * (dot(p, q) - dot(r, s)) ** 2
+    return mu * mu + 2 * mu * m, nu * nu + 4 * nu * kappa + 4 * alpha * alpha + 4 * beta * beta, squares
+
+
+def real_part_bound(x):
+    left, right, _ = real_part_sides(x)
+    return left <= right
+
+
+def real_part_differences(x):
+    """The real part of G = 0: (N(a) - N(b))^2 - 4 |X|^2 = 4 <a, b>^2 - 4 |Y|^2, with X and Y of Corollary 3 of D6."""
+    a, b = x[:16], x[16:]
+    x2, y2 = bivector_norms(x)
+    return (dot(a, a) - dot(b, b)) ** 2 - 4 * x2 == 4 * dot(a, b) ** 2 - 4 * y2
+
+
+def planar_zero_divisor(s, t, u):
+    """An element with G = 0 for complex rational s, t and u = (u_1, u_2): m = i (s^2 + t^2) and y in the span of e1 and
+    e2 with (u_1 + y_2)^2 + (u_2 - y_1)^2 + m^2 = 0, a factor of G on that plane."""
+    ss, tt, st = complex_mul(s, s), complex_mul(t, t), complex_mul(s, t)
+    m = (-ss[1] - tt[1], ss[0] + tt[0])
+    y1 = tuple(u[1][k] - 2 * st[k] for k in (0, 1))
+    y2 = tuple(ss[k] - tt[k] - u[0][k] for k in (0, 1))
+    z = {1: u[0], 2: u[1], 8: m, 9: y1, 10: y2}
+    return {i + 16 * k: value[k] for i, value in z.items() for k in (0, 1)}
 
 
 def separate_planes(p1, q0, q2, r3, s4):
@@ -746,6 +781,21 @@ def d6():
         form = (q0**4 + 2 * q0**2 * (p1**2 + q2**2 - r3**2 - s4**2) + (p1**2 - q2**2 - r3**2 + s4**2) ** 2, 0)
         require(level_five_forms(separate_planes(p1, q0, q2, r3, s4))[1] == form, "G on four separate units")
     require(not real_part_bound(sparse(apart)) and real_part_bound(sparse(apart | {8: 0})), "Corollary 4 excludes q_0")
+    # p = p_1 e1, q = q_0 + q_2 e2, r = r_1 e1, s = s_0: with P = p_1 + i r_1 the form G is the product of
+    # m^2 + (P + q_2)^2 and m^2 + (P - q_2)^2, so G = 0 forces |q_0| = |r_1|; split has v(q_0) = 2 v(r_1)
+    split = {1: 1 - 5 * t / 4, 8: -t * t, 10: 1, 17: t, 24: t}
+    named += [(split, (True, False, False)), ({1: 1 + t / 2, 8: -t, 10: 1, 17: t, 24: t / 2}, (True, False, True))]
+    for p1, q0, q2, r1, s0 in ((1 - 5 * t / 4, -t * t, 1, t, t), (3, F(1, 2), -2, 1, F(2, 3)), (5, -1, 7, F(1, 9), 2)):
+        square = complex_mul((q0, s0), (q0, s0))
+        one, two = (complex_mul((p1 + k, r1), (p1 + k, r1)) for k in (q2, -q2))
+        form = complex_mul(*((square[0] + w[0], square[1] + w[1]) for w in (one, two)))
+        require(level_five_forms(sparse({1: p1, 8: q0, 10: q2, 17: r1, 24: s0}))[1] == form, "G as a product")
+    # zero divisors for which nu, alpha, beta and kappa differ from 0
+    named += [
+        (planar_zero_divisor((1, 1), (2, -1), ((1, 2), (3, -1))), (True, False, True)),
+        (planar_zero_divisor((2, 1), (1, -3), ((-1, 1), (2, 5))), (True, False, True)),
+        (planar_zero_divisor((1, 0), (F(1, 2), 1), ((3, 1), (1, -2))), (True, False, True)),
+    ]
     got = ordered_map(check_level_five, [sparse(entries) for entries, _ in named], min_items=2)
     for (entries, want), parts in zip(named, got, strict=True):
         require(parts == want, f"parts of {entries}")
@@ -776,6 +826,7 @@ def d6():
         ({1: 3, 10: 1, 18: 1, 25: 1}, 28, every),
         (balanced, 32, every),
         (apart, 32, every),
+        (split, 32, every),
         # e1 breaks the second law alone, (e1, e1) the third alone and the next element the first alone; the others
         # stand between a law and a weaker one, with a sum of areas or a product of norms in place of an area
         ({1: 1}, 32, (True, False, True)),
@@ -792,12 +843,22 @@ def d6():
     for (entries, want, laws), one, two in zip(cases, got[: len(cases)], got[len(cases) :], strict=True):
         require(one == two == (want, laws), f"the rank and the laws at {entries}")
     require(all(laws == every for laws in ordered_map(level_five_sharp, found)), "the sharper laws of level 5")
-    # Corollary 4 of D6 on the zero divisors above whose halves differ in norm, with the halves exchanged as well
+    # the real part of G = 0 and Corollary 4 of D6 on the zero divisors above, with the halves exchanged as well; split
+    # keeps Corollary 4 and the inequalities that follow from the real part, and the balanced element breaks one
     singular = found + [x for x, (_, r, _) in zip(elements, cases, strict=True) if r < 32]
     singular += [sparse(entries) for entries, (pure, q, g) in named if pure and (q or g)]
     uneven = [x for x in singular if dot(x[:16], x[:16]) != dot(x[16:], x[16:])]
     require(len(uneven) >= 8, "zero divisors with halves of different norm")
     require(all(real_part_bound(y) for x in uneven for y in (x, x[16:] + x[:16])), "Corollary 4 of D6")
+    for x in moved:  # regular and singular elements alike
+        left, right, squares = real_part_sides(x)
+        require(level_five_forms(x)[1][0] == left - right + squares, "the real part of G by the sides of Corollary 4")
+    require(all(real_part_differences(x) for x in singular if level_five_parts(x)[2]), "the real part of G = 0")
+    for entries, want in ((split, True), (balanced, False)):
+        x = sparse(entries)
+        (x2, y2), difference, inner = bivector_norms(x), dot(x[:16], x[:16]) - dot(x[16:], x[16:]), dot(x[:16], x[16:])
+        require(not real_part_differences(x) and real_part_bound(x), "a regular element that keeps Corollary 4")
+        require((y2 <= inner**2 + x2 and 4 * x2 <= difference**2 + 4 * y2) == want, "the bounds between X and Y")
     return (
         f"D6: singular exactly when the real parts vanish and Q or G does, on {len(found)} kernel elements, as many "
         f"neighbors and {len(named)} named elements; the two forms of G agree on each; the sharper laws hold there"
