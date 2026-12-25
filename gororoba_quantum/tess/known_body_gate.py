@@ -19,7 +19,7 @@ from tess.forced_track import paired_change
 BRIGHT_V = 22.0
 ALPHA = 0.05
 CONTROL_LIMIT = 3.0
-# 2^24 signed sums take 128 MiB, and the usable bodies of two CCDs exceed 16.
+# 2^24 signed sums take 128 MiB and the doubling peaks near 320 MiB; the usable bodies of two CCDs exceed 16.
 EXACT_BODIES = 24
 # An exact one-sided sign-flip test on n bodies has the smallest p 2^-n, so ALPHA is out of reach below five.
 SMALLEST_GROUP = 5
