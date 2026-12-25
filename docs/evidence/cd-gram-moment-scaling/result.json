@@ -2206,7 +2206,7 @@
    "lanczos_ceiling": 185499,
    "n": 18,
    "rayleigh_floor": 185498,
-   "residual_class": "near",
+   "residual_class": "below",
    "support": [
     260284,
     126301,
@@ -2719,7 +2719,7 @@
    "lanczos_ceiling": 221177,
    "n": 19,
    "rayleigh_floor": 221176,
-   "residual_class": "near",
+   "residual_class": "below",
    "support": [
     212428,
     501686,
@@ -3105,7 +3105,7 @@
    "lanczos_ceiling": 225481,
    "n": 20,
    "rayleigh_floor": 225480,
-   "residual_class": "above",
+   "residual_class": "below",
    "support": [
     151728,
     1013406,
@@ -3453,7 +3453,7 @@
   "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
   "scripts/cd_gram_fixed_space.py": "a595ecbc4d947f46f780ee5cb630bbf5c19b3b6196187d9e0eaae8c0b508eedd",
   "scripts/cd_gram_moment_levels.py": "b3dc75732da7da8ac69ed17ea476f364e801fe7f942062f8a4346195de073877",
-  "scripts/cd_gram_moment_scaling.py": "d16764f313915fe43fe038fb0c32e4e11105486f02355aea2a3d723267f18a3a"
+  "scripts/cd_gram_moment_scaling.py": "47e18abe6251cde7e45ea1607bada538cfd42de88e78d57c3593e436e8f610aa"
  },
  "summary": {
   "rate_range_micro": [
@@ -5418,7 +5418,7 @@
  ],
  "verdicts": {
   "P1a": true,
-  "P1b": false,
+  "P1b": true,
   "P1c": true,
   "P2a": true,
   "P2b": true,

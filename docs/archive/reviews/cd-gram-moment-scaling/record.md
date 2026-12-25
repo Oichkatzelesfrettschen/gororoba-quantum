@@ -34,3 +34,17 @@ validate recomputes log2 S of every moment cell and requires each greedy row to 
 Update: the --out run of 5ed9403bc stopped on the residual guard: on one support the true residual after 120 steps lies
 between 5e-7 and 2e-6, at the P1b threshold. The next commit records a residual class per support (below 5e-7, near,
 above 2e-6) in place of the guard, and P1b holds only when every support is below; a near support counts against P1b.
+
+## T3 first reader: agy, gemini-4-neon-high, on 39d40e37b
+
+The run exited 5 on another session's branch-tracking write to the shared git configuration; the worktree was unchanged.
+
+| Finding | Disposition | Commit |
+|---|---|---|
+| Fatal: the residual class flips across BLAS kernels because the fourfold top eigenvalue makes the top Ritz pair degenerate and `eigh` returns an arbitrary vector of it; the least-residual vector of the pair has residual 1e-13 to 3e-13 on every kernel | Fixed: `lanczos_top` takes the combination with the smallest last component inside the top cluster (eigenvalues within 1e-9 theta); a test at n = 12 requires a residual below 1e-10; the rerun checks the bytes under two OpenBLAS core types | 34f488f92 |
+| P1b reads r <= 5e-7 where the predictions say 1e-6, and the README overstated what the near class decides | Fixed: the README states the guard band and the narrowing | this head |
+| Five README bounds rounded inward past values in result.json | Fixed: every bound rounds outward in the rewritten README | this head |
+| Wrong producers pass: a hard-coded solver_item, the recurrence residual, a wrong scale and rho, a reversed tie rule; validate admits missing degrees, a truncated greedy row, a doubled x and false brackets | Fixed: validate requires the degree key sets, scale = (sum abs c)^2, the recomputed rho*(s0) / s0, x from the exact floor, the levels-record brackets, the residual class domain and 2n distinct unit terms per greedy row; tests call solver_item, law C and the exact smallest-index tie rule | 34f488f92 |
+| Row 6 disclosures (midpoint, shared inputs of P2c) missing from the README | Fixed: both stated in the rewritten README | this head |
+| x*(n) called linear in n, while c rises with m | Fixed: the README gives c per size and drops "linear" | this head |
+| Stale docstring, no inbound link, law fallback | Fixed: docstring, an inbound link from the levels README, `coefficient` refuses an unknown law | 34f488f92 |
