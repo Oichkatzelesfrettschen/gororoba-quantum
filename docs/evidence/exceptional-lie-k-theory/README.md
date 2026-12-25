@@ -59,7 +59,7 @@ a unit only at `i = p^r`.
 ## Limits
 
 The cohomology rings and the values of `Q_1` and `d_5` are inputs taken from Hodgkin's part II, which cites Araki, Borel,
-Shikata and Thomas. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12 (1961),
+Shikata and Thomas; for E_7 and E_8 they are his (3.1) and the relations (2) to (7), pp. 29-30, read on the page images. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12 (1961),
 p. 61 and Theorem 3.13; the E_8 ring was not compared with Araki and Shikata (1961). The script checks the degrees, that
 `Q_1` squares to zero, and the two printed dimensions, and does not derive the inputs. Evidence class: exact finite
 computation under cited inputs; the winding statement is a short proof from Theorem A.
