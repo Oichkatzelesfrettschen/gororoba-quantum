@@ -54,3 +54,11 @@ asked for these changes before the hosted round:
 | A4 | The width of the admitted region is an inference no reader saw | survives: marked |
 | A5 | The pull-request body named the former test counts and omitted the generator guard | survives: body rewritten |
 | A6 | The checks had been read on an earlier head | lint, spelling and types pass on 36785fe51 |
+
+## Hosted round
+
+Codex read c63f1ec52 once.
+
+| Id | Finding | Outcome |
+|---|---|---|
+| C1 (P1) | The check runs its independent slabs one after another on the CPU, against the `parallel.py` rule of AGENTS.md | survives: `slab_rows` maps the slabs over the process pool on the CPU path and runs them in turn on a CUDA device; four workers write the retained output byte for byte in 548 s; test added |

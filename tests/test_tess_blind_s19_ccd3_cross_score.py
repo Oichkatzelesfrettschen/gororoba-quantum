@@ -365,6 +365,19 @@ class InfeasibleCenterTest(unittest.TestCase):
             self.assertGreater(row["admitted"], 0)
             self.assertEqual(prefilter_check.lost_points([row]), row["admitted"])
 
+    def test_the_cpu_path_maps_every_slab_and_a_device_runs_them_in_turn(self):
+        count = len(cs.SPACES["wide"].slabs)
+        with (
+            unittest.mock.patch.object(prefilter_check, "slab_row", side_effect=lambda task: task[-1]),
+            unittest.mock.patch.object(
+                prefilter_check.parallel, "ordered_map", side_effect=lambda f, items, min_items: [f(i) for i in items]
+            ) as mapped,
+        ):
+            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10), list(range(count)))
+            self.assertEqual(mapped.call_count, 1)
+            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10, "cuda"), list(range(count)))
+            self.assertEqual(mapped.call_count, 1)
+
     def test_a_lattice_without_finite_generators_raises(self):
         gen = np.eye(6)
         gen[0, 0] = np.nan
