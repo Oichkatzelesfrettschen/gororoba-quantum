@@ -75,7 +75,7 @@ def test_the_readout_errors_come_from_the_readout_circuits() -> None:
 @pytest.mark.parametrize(
     ("planted", "name"),
     [
-        ("couplers at 3 times the loss", "measured errors explain"),
+        ("T1 and T2 at a tenth", "measured errors explain"),
         ("dephasing of 0.03 a gate", "measured errors explain"),
         ("fixed loss of 0.27, couplers at 2 times", "not explained"),
     ],
@@ -88,19 +88,37 @@ def test_the_analysis_names_the_planted_loss(planted: str, name: str) -> None:
         require(abs(fitted - published * cause.get("cz", 1.0)) < 0.004, f"{planted}, {qubit}: {fitted}")
         kept = cause.get("dephasing", (1.0, 1.0, 1.0))
         require(np.allclose(found["dephasing"][qubit], kept, atol=0.008), f"{found['dephasing']}")
+        after, listed = np.array(found["microseconds"][qubit]).reshape(2, 2)
+        relax = cause.get("relax")
+        if relax:
+            require(np.allclose(after / listed, relax, rtol=0.35), f"{planted}, {qubit}: {after} of {listed}")
+        else:
+            require(abs(listed[1] / after[1] - 1) < 0.5, f"{planted}, {qubit}: T2 of {after[1]} against {listed[1]}")
 
 
-def frame_tables(repeating: float, passing: float, loud: float = 1.0) -> tuple[list[case.Table], case.Table]:
+def frame_draws() -> np.random.Generator:
+    return np.random.default_rng(32575)
+
+
+def frame_tables(
+    repeating: float, passing: float, loud: float = 1.0, draws: np.random.Generator | None = None, frame: int = -1
+) -> tuple[list[case.Table], case.Table]:
     """Two jobs whose frames differ by a part that repeats and a part that does not, the latter larger by the factor
-    loud in the first circuit, with another mean in the second job; and the flat law the model expects."""
-    draws = np.random.default_rng(32575)
+    loud in the first circuit or, with frame, in that frame of every circuit, with another mean in the second job; and
+    the flat law the model expects."""
+    draws = draws or frame_draws()
     fixed = {(key, n): repeating * draws.normal() for key in case.KEYS for n in range(case.FRAMES)}
     out, flat = [], {}
     for job in range(2):
         table = {}
         for (key, n), shift in fixed.items():
             name = "-".join((*key, f"f{n:02d}"))
-            zero = 0.5 + shift + 0.1 * job + passing * (loud if key == case.KEYS[0] else 1) * draws.normal()
+            zero = (
+                0.5
+                + shift
+                + 0.1 * job
+                + passing * (loud if (n == frame if frame >= 0 else key == case.KEYS[0]) else 1) * draws.normal()
+            )
             table[name] = 3744 * np.array([zero, 1 - zero])
             flat[f"{name}@0"] = np.array([0.5, 0.5])
         out.append(table)
@@ -116,6 +134,13 @@ def test_only_a_difference_that_repeats_counts_as_a_frame_effect() -> None:
         require(passing["level"] > case.REPEAT_LEVEL, f"scatter that does not repeat: {passing}")
 
 
+def test_a_frame_that_scatters_more_than_the_others_keeps_the_level() -> None:
+    draws = frame_draws()
+    levels = [case.repeat_test(*frame_tables(0.0, 0.008, 6.0, draws, 4))["both"]["level"] for _ in range(60)]
+    hits = sum(level < case.REPEAT_LEVEL for level in levels)
+    require(hits <= 2, f"{hits} of 60 nulls below the level")
+
+
 def test_a_difference_that_the_model_expects_is_no_frame_effect() -> None:
     tables, _ = frame_tables(0.02, 0.002)
     expected = {f"{name}@0": law / law.sum() for name, law in tables[0].items()}
@@ -126,7 +151,10 @@ def test_a_difference_that_the_model_expects_is_no_frame_effect() -> None:
     ("published", "measured", "start", "jobs", "name"),
     [
         ((0.1, 0.1), (0.0, 0.0), (0.0, 0.0), 0.0, "recovered"),
-        ((0.5, 0.3), (0.0, 0.0), (0.0, 0.0), 0.3, "unstable"),
+        ((0.5, 0.3), (0.0, 0.0), (0.0, 0.0), 0.21, "unstable"),
+        ((0.5, 0.3), (0.0, 0.0), (0.0, 0.0), 0.19, "measured errors explain"),
+        ((0.16, 0.0), (0.14, 0.0), (0.0, 0.0), 0.0, "measured errors explain"),
+        ((0.5, 0.3), (0.16, 0.0), (0.2, 0.2), 0.0, "not explained"),
         ((0.5, 0.3), (-0.2, 0.0), (0.0, 0.0), 0.0, "overpredicted"),
         ((0.5, 0.1), (0.1, 0.1), (0.3, 0.3), 0.0, "measured errors explain"),
         ((0.5, 0.3), (0.1, 0.2), (0.1, 0.1), 0.0, "start state explains"),

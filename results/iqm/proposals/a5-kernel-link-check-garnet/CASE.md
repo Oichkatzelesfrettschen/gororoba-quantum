@@ -1,9 +1,9 @@
 # IQM Garnet: the couplers of the first star beside the A_5 kernel circuits
 
-Status: built, simulated and read by one reviewer. No job is sent. The mock run and the two paid jobs wait for the owner's approval.
+Status: built, simulated and read by two reviewers ([record](../../../../docs/archive/reviews/iqm-link-check/README.md)). No job is sent. The mock run and the two paid jobs wait for the owner's approval.
 
 - Case directory: [a5-kernel-link-check-garnet](../../cases/a5-kernel-link-check-garnet/cases.json), built by `scripts/iqm_link_check.py`.
-- `cases.json` sha256 `0fe0e850aeaa351061db764a215fa4c246dbb1e5b3b01e8747a3bc4f453f3cf2`; `prediction.json` sha256 `a99310d18ab112947dd0b9e7a70ebd29760546412f2bb67f9fcf612d48c1dcbb`.
+- `cases.json` sha256 `a2903d6c9fea31b7db1e879bcead20504c05b36690585d6ae1d6e1b25debe2fe`; `prediction.json` sha256 `a99310d18ab112947dd0b9e7a70ebd29760546412f2bb67f9fcf612d48c1dcbb`.
 - Calibration set `7e0a2ceb-14e5-4a6f-aa82-072e9751a054`, read live on 2026-12-25 (UTC): the set of the runs that lost contrast. It is replaced at the daily pause that starts at 2026-12-26T01:15Z.
 - Backend `iqm:garnet`, 0.50 credits per second. Balance 21.00 credits, expiring 2027-01-01T00:00Z, read 2026-12-25T15:31Z.
 
@@ -24,7 +24,7 @@ Two jobs, `check-a` and `check-b`, each 96 circuits x 4,800 shots on QB13, QB3, 
 | Part | Circuits a job | Content |
 |---|---:|---|
 | Kernel | 56 | two copies of the eight compiled circuits; frames `f00` to `f04` of the earlier job `first-a`, byte for byte, the same in both jobs |
-| Links | 24 | per coupler a train of 2 or 16 CZ gates, from inputs on the equator and in the Z basis, two random Pauli frames each with complementary outcomes. Two CZ gates on each other coupler before and after the train hold the other two leaves in wait during it, since the chip plays every gate as early as it can |
+| Links | 24 | per coupler a train of 2 or 16 CZ gates, from inputs on the equator and in the Z basis, two Pauli frames each with complementary outcomes. In the Z basis the two frames hold complementary states throughout, so a waiting qubit is as often in 1 as in 0. Two CZ gates on each other coupler before and after the train hold the other two leaves in wait during it, since the chip plays every gate as early as it can |
 | Star | 8 | the three couplers in turn, 2 or 6 gates each, same inputs and frames |
 | Readout | 8 | the patterns 0000, 1111, 0101 and 1010, twice |
 
@@ -34,15 +34,15 @@ The seeds of the two jobs are indices 0 and 1 of `docs/evidence/anu_qrng/draw-20
 
 1. The readout circuits give the readout errors of each qubit, and every correlator of the link circuits is corrected with them.
 2. The log ratio of a correlator between 2 and 16 gates, over 14, is its loss per gate; preparation and readout scale out. Its excess over the same number in the model is the factor that the model lacks.
-   In the Z basis the excess gives a loss common to all operators. On the equator it gives, besides, the dephasing of the leaf, of the center and of their parity. The waiting leaves give T1 and T2.
+   The fit takes this step twice, the second time for what relaxation in the guard gates adds. In the Z basis the excess gives a loss common to all operators. On the equator it gives, besides, the dephasing of the leaf, of the center and of their parity. The waiting leaves give T1 and T2.
 3. The noise model with these numbers and no other change predicts the contrast of the kernel frames. No kernel or star circuit enters a fit.
 4. Log losses of the kernel frames, per operand: A against the published figures, B against the model with every measured error, S against the model that puts the excess of ones read from an empty register into the start state instead of the readout.
 
 | Condition, in this order | Outcome |
 |---|---|
-| a kernel contrast below five standard errors, or a link correlator at or below 0.04 | unread |
+| a kernel contrast below five standard errors at 1.54 times shot noise (each job and the pool), a link correlator at or below 0.04, or more than 0.9 of the shots starting in 1 on some qubit | unread |
 | A differs by more than 0.2 between the jobs | unstable |
-| A below 0.15 on both operands | recovered: the contrast is back, and the run does not say what took it |
+| A below 0.15 on both operands | recovered: the contrast is back or above the published figure, and the run does not say what took it |
 | B below -0.15 on an operand | overpredicted: the probe circuits lose more than the kernel circuits do |
 | B below 0.15 on both | measured errors explain; the rows "couplers", "waiting", "growing" (both) and "readout" say which |
 | S within 0.15 on both | start state explains |
@@ -50,7 +50,7 @@ The seeds of the two jobs are indices 0 and 1 of `docs/evidence/anu_qrng/draw-20
 
 The bound 0.15 is about twice the largest log loss of the November runs (0.08).
 
-5. Frames: the product of the deviations of a frame in the two jobs, less what the model with the measured errors gives that frame, summed over the circuits of both operands. The null law permutes the frames of the second job within each circuit. Level 0.005.
+5. Frames: the product of the deviations of a frame in the two jobs, less what the model with the measured errors gives that frame, summed over the circuits of both operands. Two null laws, one that permutes the frames of the second job within each circuit and one that flips the signs of its deviations; the larger level counts. Level 0.005.
 6. Reported without a verdict: the offset of the compiled circuits from 4 and 8, the star circuits against the model, and each number by itself. The frame mean of this run rests on five frames, so it gets no displacement verdict.
 
 ## Prediction
@@ -67,23 +67,25 @@ The bound 0.15 is about twice the largest log loss of the November runs (0.08).
 | Planted | Outcome | Repeats | A | Growing | B |
 |---|---|---:|---|---|---|
 | published figures | recovered 16 | 0 | 0.00, 0.00 | 0.00, 0.00 | 0.00, 0.00 |
-| couplers of the day before | measured errors explain 16 | 0 | 1.64, 0.38 | 0.02, -0.01 | 0.02, -0.01 |
-| couplers at 3 times the loss | measured errors explain 16 | 1 | 0.33, 0.12 | 0.00, 0.00 | 0.00, 0.00 |
+| couplers of the day before | measured errors explain 16 | 0 | 1.62, 0.38 | 0.00, 0.01 | 0.00, 0.01 |
+| couplers at 3 times the loss | measured errors explain 16 | 0 | 0.33, 0.12 | 0.00, 0.00 | 0.00, 0.00 |
 | dephasing of 0.03 a gate | measured errors explain 16 | 0 | 0.63, 0.24 | -0.01, 0.00 | -0.01, 0.00 |
-| parity dephasing of 0.05 a gate | measured errors explain 16 | 0 | 0.77, 0.31 | 0.00, 0.00 | 0.00, 0.00 |
-| T1 and T2 at a third | measured errors explain 16 | 0 | 0.32, 0.05 | 0.00, 0.00 | 0.00, 0.00 |
-| readout errors of 0.02 and 0.20 | measured errors explain 16 | 0 | 0.22, 0.22 | 0.22, 0.22 | 0.00, 0.00 |
-| readout errors of 0.12 and 0.15 | measured errors explain 16 | 0 | 0.29, 0.29 | 0.29, 0.29 | 0.00, 0.00 |
-| center starts in 1 at 0.15 | measured errors explain 16 | 0 | 0.36, 0.36 | 0.36, 0.36 | 0.01, 0.00 |
-| every qubit starts in 1 at 0.10 | start state explains 16 | 0 | 0.51, 0.51 | 0.52, 0.52 | 0.30, 0.29 |
+| parity dephasing of 0.05 a gate | measured errors explain 16 | 0 | 0.78, 0.31 | 0.01, 0.00 | 0.01, 0.00 |
+| T1 and T2 at a third | measured errors explain 16 | 0 | 0.32, 0.05 | -0.01, 0.00 | -0.01, 0.00 |
+| T1 and T2 at a tenth | measured errors explain 16 | 1 | 1.45, 0.21 | 0.03, 0.00 | 0.03, 0.00 |
+| readout errors of 0.02 and 0.20 | measured errors explain 16 | 0 | 0.22, 0.22 | 0.23, 0.22 | 0.01, 0.00 |
+| readout errors of 0.12 and 0.15 | measured errors explain 16 | 0 | 0.29, 0.29 | 0.28, 0.29 | -0.01, 0.00 |
+| center starts in 1 at 0.15 | measured errors explain 16 | 1 | 0.36, 0.35 | 0.36, 0.35 | 0.01, 0.00 |
+| every qubit starts in 1 at 0.10 | start state explains 16 | 1 | 0.51, 0.51 | 0.51, 0.51 | 0.29, 0.29 |
 | fixed loss of 0.35 | not explained 16 | 0 | 0.35, 0.35 | 0.35, 0.35 | 0.35, 0.35 |
 | fixed loss of 0.27, couplers at 2 times | not explained 16 | 0 | 0.44, 0.33 | 0.27, 0.27 | 0.27, 0.27 |
-| leakage of 0.04 a gate | measured errors explain 16 | 8 | 0.24, 0.11 | -0.04, 0.01 | -0.04, 0.01 |
-| phase of 0.15 between the leaves | unread 13, overpredicted 3 | 3 | 0.27, 0.00 | -3.14, -0.50 | -3.14, -0.50 |
-| coherent coupler phases of 0.1 | recovered 11, measured errors explain 4, overpredicted 1 | 15 | 0.10, 0.06 | -0.05, 0.00 | -0.05, 0.00 |
-| couplers at 5 times in the second job | unstable 16 | 0 | 0.27, 0.12 | 0.00, 0.02 | 0.00, 0.02 |
+| leakage of 0.04 a gate | measured errors explain 16 | 8 | 0.23, 0.10 | -0.05, 0.01 | -0.05, 0.01 |
+| phase of 0.15 between the leaves | unread 16 | 0 | not read | not read | not read |
+| coherent coupler phases of 0.1 | recovered 11, measured errors explain 4, unread 1 | 15 | 0.14, 0.07 | -0.02, 0.02 | -0.02, 0.02 |
+| couplers at 5 times in the second job | unstable 16 | 0 | 0.28, 0.12 | 0.00, 0.02 | 0.00, 0.02 |
 
-Leakage and coherent phases differ between frames by themselves, so "repeats" is right for them. Over the 13 devices without one the frame test fires in 1 of 208 trials.
+Leakage and coherent phases, a ZZ phase between the leaves among them, differ between frames by themselves, so "repeats" is right for them. Over the other 14 devices the frame test fires in 3 of 224 trials.
+The scatter of B over the trials is at most 0.05 (s124) and 0.01 (s808) without coherent errors, which bounds the statistical error of the prediction on "growing".
 
 ## Why a simulation cannot answer it
 
@@ -103,7 +105,7 @@ The simulation returns the error that is planted in it. Which error the chip has
 
 ## Residual risk
 
-- Coherent errors are outside the model. Phases of 0.1 rad on the couplers scatter B by 0.12 (s124), which can cross the bound of 0.15. A steady ZZ phase between two leaves reads "unread" or "overpredicted", since the waiting leaf turns through it 16 times.
+- Coherent errors are outside the model. Phases of 0.1 rad on the couplers scatter B by 0.12 (s124), which can cross the bound of 0.15. A steady ZZ phase of 0.15 rad between two leaves reads "unread", since the waiting leaf turns through it 16 times; the correlators of the waiting leaves then show it.
 - Relaxation in the center while it waits keeps its published figure; the center plays in every CZ gate and waits little.
 - The loss per gate holds the CZ gate, the quarter turns beside it and the idle time of the pair.
 - The vendor returns no compiled form, so the count of the played CZ gates rests on the decay itself.

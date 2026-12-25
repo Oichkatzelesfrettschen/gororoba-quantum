@@ -69,6 +69,7 @@ RECOVERED, EXPLAINED = 0.15, 0.15  # log contrast; the runs of November lie 0.00
 UNSTABLE = 0.2  # difference of the log loss between the jobs
 VISIBLE = 5.0  # standard errors below which a correlator or a contrast is not read
 REPEAT_LEVEL, PERMUTATIONS = 0.005, 20000
+ROUNDS = 2  # of the fit of the link circuits
 ANOMALY_SET = "7e0a2ceb-14e5-4a6f-aa82-072e9751a054"  # the calibration set of the runs that lost contrast
 QUESTION = (
     "Do the losses of the three couplers and of the readout, measured in the same job, account for the contrast that "
@@ -97,9 +98,12 @@ def kernel_circuits() -> list[Circuit]:
     return out
 
 
-def probe(patch: tuple[str, ...], order: list[int], kind: str, flips: Any, draws: np.random.Generator) -> Circuit:
+def probe(
+    patch: tuple[str, ...], order: list[int], kind: str, flips: Any, inverted: int, draws: np.random.Generator
+) -> Circuit:
     """All four qubits in a product state, CZ gates between the center and the leaves in the given order, an even number
-    on each, and the inverse preparation, after which qubit n reads flips[n] without noise."""
+    on each, and the inverse preparation, after which qubit n reads flips[n] without noise. inverted turns every input
+    of the Z basis into its complement."""
     steps: frames.Instructions = []
     ends = []
     for qubit, flip in zip(patch, flips, strict=True):
@@ -108,7 +112,7 @@ def probe(patch: tuple[str, ...], order: list[int], kind: str, flips: Any, draws
             steps.append(star.prx(qubit, 0.5, phase))
             ends.append(star.prx(qubit, 0.5, phase + math.pi * (1 - int(flip))))
             continue
-        excited = int(draws.integers(2))
+        excited = int(draws.integers(2)) ^ inverted
         steps += [star.prx(qubit, 1.0, 0.0)] * excited
         ends += [star.prx(qubit, 1.0, 0.0)] * (excited ^ int(flip))
     steps += [{"name": "cz", "locus": [patch[model.CENTER], patch[leaf]], "args": {}} for leaf in order]
@@ -128,8 +132,12 @@ def probe_circuits(patch: tuple[str, ...], draws: np.random.Generator) -> list[C
     out = []
     for part, kind, depth, order in cells:
         flips = draws.integers(2, size=len(patch))
+        seeds = [int(v) for v in draws.integers(2**31, size=2)]
         for n, bits in enumerate((flips, 1 - flips)):
-            circuit = {"name": f"{part}-{kind}-{depth}-{n}", **probe(patch, order, kind, bits, draws)}
+            # In the Z basis both frames take the same Paulis on complementary inputs, so a waiting qubit is as often in
+            # 1 as in 0 and its relaxation multiplies the mean correlator.
+            own = np.random.default_rng(seeds[0 if kind == "zz" else n])
+            circuit = {"name": f"{part}-{kind}-{depth}-{n}", **probe(patch, order, kind, bits, n, own)}
             if ideal_bits(circuit, patch) != list(bits):
                 raise ValueError(f"{circuit['name']}: the noiseless outcome is not the planned one")
             out.append(circuit)
@@ -236,33 +244,46 @@ def readout_of(shares: Table, width: int) -> Readout:
     return out
 
 
-def linked(device: model.Device, measured: Cells, listed: Cells, readout: Readout) -> dict[str, model.Device]:
-    """Copies of the device with the measured errors: in the couplers, in the waiting leaves, in both of these (what
-    grows with the circuit), in the readout, and all.
+def fitted(device: model.Device, probes: list[Circuit], bits: dict[str, list[int]], measured: Cells) -> model.Device:
+    """The device with the coupler losses and the leaves' T1 and T2 at which its link circuits repeat the measured
+    slopes.
 
     A Pauli error multiplies each correlator, so the measured slope less the modeled one is the log of the factor that
     the model lacks. In the Z basis all three operators of a pair lose the depolarizing share alone. On the equator the
-    leaf, the center and their product lose, besides, two of the three dephasing factors each."""
-    excess = {key: measured[key][0] - listed[key][0] for key in measured}
-    couplers, waiting, reading = (copy.copy(device) for _ in range(3))
-    couplers.cz, couplers.dephasing = dict(device.cz), {}
-    waiting.t1, waiting.t2 = list(device.t1), list(device.t2)
+    leaf, the center and their product lose, besides, two of the three dephasing factors each. The step is exact for
+    such errors, and the further rounds take up what relaxation in the guard gates adds to it."""
+    out = copy.copy(device)
+    out.cz, out.t1, out.t2 = dict(device.cz), list(device.t1), list(device.t2)
+    out.dephasing = dict.fromkeys(model.LEAVES, (1.0, 1.0, 1.0))
+    links = [c for c in probes if c["name"].startswith("link")]
     cycle = 2 * device.quarter + device.cz_time
-    for leaf in model.LEAVES:
-        own = {mark: excess[(str(leaf), mark)] for mark in ("eqL", "eqC", "eqP", "zzL", "zzC", "zzP")}
-        common = (own["zzL"] + own["zzC"] + own["zzP"]) / 3
-        couplers.cz[leaf] = 1 - (1 - device.cz[leaf]) * math.exp(-common)
-        a, b, c = (own[k] - common for k in ("eqL", "eqC", "eqP"))
-        couplers.dephasing[leaf] = math.exp(-(a + c - b) / 2), math.exp(-(b + c - a) / 2), math.exp(-(a + b - c) / 2)
-        for kind, times in (("zz", waiting.t1), ("eq", waiting.t2)):
-            more = float(np.mean([excess[(str(o), f"{kind}{leaf}")] for o in model.LEAVES if o != leaf])) / cycle
-            times[leaf] = 1 / max(1 / times[leaf] + more, 1.0)
+    for _ in range(ROUNDS):
+        now = slopes_of(laws_of((out, links, np.zeros(model.PARAMETERS))), bits, out.readout)
+        excess = {key: value[0] - now[key][0] for key, value in measured.items()}
+        for leaf in model.LEAVES:
+            own = {mark: excess[(str(leaf), mark)] for mark in ("eqL", "eqC", "eqP", "zzL", "zzC", "zzP")}
+            common = (own["zzL"] + own["zzC"] + own["zzP"]) / 3
+            out.cz[leaf] = 1 - (1 - out.cz[leaf]) * math.exp(-common)
+            a, b, c = (own[k] - common for k in ("eqL", "eqC", "eqP"))
+            more = ((a + c - b) / 2, (b + c - a) / 2, (a + b - c) / 2)
+            old = out.dephasing[leaf]
+            out.dephasing[leaf] = tuple(k * math.exp(-m) for k, m in zip(old, more, strict=True))  # type: ignore[assignment]
+            for kind, times in (("zz", out.t1), ("eq", out.t2)):
+                rate = float(np.mean([excess[(str(o), f"{kind}{leaf}")] for o in model.LEAVES if o != leaf])) / cycle
+                times[leaf] = 1 / max(1 / times[leaf] + rate, 1.0)
+    return out
+
+
+def linked(device: model.Device, full: model.Device, readout: Readout) -> dict[str, model.Device]:
+    """Copies of the device with the measured errors in the couplers, in the waiting leaves, in both of these (what
+    grows with the circuit), in the readout, and all."""
+    couplers, waiting, reading = (copy.copy(device) for _ in range(3))
+    couplers.cz, couplers.dephasing = full.cz, full.dephasing
+    waiting.t1, waiting.t2 = full.t1, full.t2
     reading.readout = list(readout)
-    growing = copy.copy(couplers)
-    growing.t1, growing.t2 = waiting.t1, waiting.t2
-    every = copy.copy(growing)
+    every = copy.copy(full)
     every.readout = reading.readout
-    return {"couplers": couplers, "waiting": waiting, "growing": growing, "readout": reading, "all": every}
+    return {"couplers": couplers, "waiting": waiting, "growing": full, "readout": reading, "all": every}
 
 
 def selector_zero(law: model.Array) -> float:
@@ -284,8 +305,9 @@ def kernel_contrast(shares: Table, letter: str) -> dict[str, float]:
 def repeat_test(tables: list[Table], expected: Table) -> dict[str, dict[str, float]]:
     """Whether the frames of a circuit differ in the same way in both jobs, beyond what the model with the measured
     errors gives them. The statistic is the sum over circuits of the product of the two jobs' deviations over the
-    binomial variance; its null law permutes the frame labels of the second job within each circuit, so a scatter that
-    does not repeat gives no effect whatever its size."""
+    binomial variance. Two null laws hold for a scatter that does not repeat: one permutes the frame labels of the
+    second job within each circuit, the other flips the signs of its deviations and allows frames of unequal scatter.
+    The level is the larger of the two."""
     draws = np.random.default_rng(PERMUTATION_SEED)
     out: dict[str, dict[str, float]] = {}
     scores, nulls = [], []
@@ -301,8 +323,9 @@ def repeat_test(tables: list[Table], expected: Table) -> dict[str, dict[str, flo
             )
         first, second = (np.array([r[j] for r in rows]) / np.sqrt(np.array(scale))[:, None] for j in (0, 1))
         score = float((first * second).sum())
-        shuffled = draws.permuted(np.broadcast_to(second, (PERMUTATIONS, *second.shape)).copy(), axis=2)
-        null = (first[None] * shuffled).sum((1, 2))
+        many = np.broadcast_to(second, (PERMUTATIONS, *second.shape))
+        flips = draws.choice((-1.0, 1.0), size=many.shape)
+        null = np.array([(first[None] * v).sum((1, 2)) for v in (draws.permuted(many.copy(), axis=2), many * flips)])
         scores.append(score)
         nulls.append(null)
         shared = float(np.mean([(r[0] * r[1]).sum() / (FRAMES - 1) for r in rows]))
@@ -312,7 +335,7 @@ def repeat_test(tables: list[Table], expected: Table) -> dict[str, dict[str, flo
 
 
 def _repeat(score: float, null: model.Array) -> dict[str, float]:
-    level = (1 + int((null >= score - 1e-9).sum())) / (1 + len(null))
+    level = (1 + int((null >= score - 1e-9).sum(1).max())) / (1 + null.shape[1])
     return {"score": round(score, 1), "level": float(f"{level:.3g}")}
 
 
@@ -344,6 +367,8 @@ def excited_start(device: model.Device, circuits: list[Circuit], readout: Readou
         (min(seen[0], known[0]), max(0.0, seen[1] - extra))
         for seen, known, extra in zip(readout, listed, share, strict=True)
     ]
+    if sum(share) > 0.9:
+        raise Unread(f"the start state holds {sum(share):.2f} of excited qubits, beyond one at a time")
     total = {name: (1 - sum(share)) * law for name, law in laws_of((changed, circuits, still)).items()}
     for qubit, weight in enumerate(share):
         if weight > 0:
@@ -378,20 +403,28 @@ def assess(
         | {"frames_published": _rounded(published["f"]), "compiled_published": _rounded(published["c"])},
         "compiled_offset": _offsets(shares, COPIES * len(tables) * kept),
     }
-    noise = VISIBLE * math.sqrt(decision.PHI / (FRAMES * kept))
-    if min(v for table in (*apart, *seen.values()) for v in table.values()) < noise:
+    # A contrast sums four frequencies, so 1 / shots bounds its variance before the factor on the noise.
+    held = [(v, FRAMES) for row in apart for v in row.values()]
+    held += [(v, FRAMES * len(tables)) for v in seen["f"].values()] + [
+        (v, COPIES * len(tables)) for v in seen["c"].values()
+    ]
+    if any(v < VISIBLE * math.sqrt(decision.PHI / (count * kept)) for v, count in held):
         return {"outcome": "unread", "reason": "a kernel contrast lies below five standard errors"} | result
     readout = readout_of(shares, len(device.patch))
     try:
         measured = slopes_of(shares, bits, readout)
         listed = slopes_of(expected, bits, device.readout)
+        full = fitted(device, probes, bits, measured)
     except Unread as reason:
         return {"outcome": "unread", "reason": str(reason)} | result
-    devices = linked(device, measured, listed, readout)
+    devices = linked(device, full, readout)
     laws = {name: laws_of((changed, kernel, still)) for name, changed in devices.items() if name in (*parts, "all")}
     losses = {"published": log_loss(published["f"], seen["f"])}
     losses |= {name: log_loss(kernel_contrast(law, "f"), seen["f"]) for name, law in laws.items()}
-    start = kernel_contrast(excited_start(devices["all"], kernel, readout, device.readout), "f")
+    try:
+        start = kernel_contrast(excited_start(devices["all"], kernel, readout, device.readout), "f")
+    except Unread as reason:
+        return {"outcome": "unread", "reason": str(reason)} | result
     losses["start"] = log_loss(start, seen["f"])
     by_job = [log_loss(published["f"], row) for row in apart]
     change = max(abs(by_job[0][o] - by_job[1][o]) for o in plan.EXACT)
@@ -523,6 +556,7 @@ PLANTED: dict[str, dict[str, Any]] = {
     "dephasing of 0.03 a gate": {"dephasing": (0.97, 0.97, 1.0)},
     "parity dephasing of 0.05 a gate": {"dephasing": (1.0, 1.0, 0.95)},
     "T1 and T2 at a third": {"relax": 1 / 3},
+    "T1 and T2 at a tenth": {"relax": 0.1},
     "readout errors of 0.02 and 0.20": {"readout": (0.02, 0.20)},
     "readout errors of 0.12 and 0.15": {"readout": (0.12, 0.15)},
     "center starts in 1 at 0.15": {"excited": (0, 0, 0.15, 0)},
