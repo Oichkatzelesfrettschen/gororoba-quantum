@@ -5,8 +5,10 @@ input scripts, run logs, relation and receipt files, consultant briefs and answe
 the Kaggle distribution scripts. The [findings note](../../notes/topics/a5-exceptional-fiber-findings.md) states
 the results, the hypotheses tested against them and what survives; this directory is the data it rests on. Results
 here are diagnostic working data over F_32009 (and F_32029 where named). The central claim record is
-[ledger.tsv](ledger.tsv): one row per claim of this directory and of the sibling A_5 evidence directories (strata,
-equations, kernel bundles, kernel attachments, cross-checks), each with its status, basis, evidence and falsifier;
+the pair [ledger.tsv](ledger.tsv) and [ledger_resolved.tsv](ledger_resolved.tsv): one row per claim of this directory
+and of the sibling A_5 evidence directories (strata, equations, kernel bundles, kernel attachments, cross-checks), each
+with its status, basis, evidence and falsifier. The first file holds the rows whose deciding test is still owed
+(survives, open, stalled, boundary), the second every other row, and a row A5-NNN cited anywhere stands in one of them;
 the [kernel-attachments ledger](../a5-kernel-attachments/README.md) stays the program log of that track.
 
 Every file of the working directory is retained except cloud run-control files named `ip` or `known_hosts*`
@@ -79,7 +81,7 @@ The registry and its checks sit beside `working/` and read only from it:
 
 | File | Content |
 |---|---|
-| [ledger.py](ledger.py) | [ledger.tsv](ledger.tsv): the claim ledger of the program, one row per equation, structural statement, method or operational finding with its status after falsification, basis, evidence paths and falsifier; `--check`, `--summary`, `--open` |
+| [ledger.py](ledger.py) | [ledger.tsv](ledger.tsv) and [ledger_resolved.tsv](ledger_resolved.tsv): the claim ledger of the program, one row per equation, structural statement, method or operational finding with its status after falsification, basis, evidence paths and falsifier; `--check`, `--summary`, `--open`, and `--sort` files each row by its status after an edit or a merge |
 | [incidences.tsv](incidences.tsv) | completion of each of the 33 tracked incidences split into five claims (cone, identification, real_arcs, boundary, formal), each with a state and the ledger rows that carry it; `ledger.py --incidences` prints the counts and `--check` validates the cited rows |
 | [build_registry.py](build_registry.py) | builds [claims.json](claims.json), [certificates.jsonl](certificates.jsonl) and [unbound.jsonl](unbound.jsonl) from the retained records; `--check` rebuilds in memory and is the on-demand gate `core-a5-registry-check`. Scan roots, run from this directory in this order (the first root holding a record names its source): `d5-p2 degree-one n15-laptop n16-laptop n18-laptop d4-p2 xm-lown a5-failed-runs iso-d6-n19-laptop vb-d6-laptop w8-n16-azure vb-d7`; the scan reads `.json`, `.jsonl` and the engine-stdout `.out` records, and any other list rewrites the registry without `--check` |
 | [witnesses.py](witnesses.py) | [witnesses.jsonl](witnesses.jsonl): header-pair identities, sign isomorphisms between paired fibers, and k2-span identities between each degree-2 receipt and each K2 source |
