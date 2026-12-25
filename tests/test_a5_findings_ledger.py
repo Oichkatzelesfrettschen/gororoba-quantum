@@ -79,7 +79,7 @@ def test_a_supersedes_pointer_runs_from_a_live_successor_to_a_superseded_row() -
 
 
 def test_registry_binds_the_w8_degree_5_engine_stdout_records() -> None:
-    claims = json.loads((LEDGER_PY.parent / "claims.json").read_text())
+    claims = json.loads((LEDGER_PY.parent / "claims_resolved.json").read_text())
     cells = {
         (f["fiber"], f["prime"]): next(g for g in f["degrees"] if g["d"] == 5)
         for f in claims["fibers"]
