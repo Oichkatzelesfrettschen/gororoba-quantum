@@ -1826,7 +1826,7 @@
       "cwd": "docs/evidence/cd-gram-wick-transfer",
       "cmd": "\"$PYTHON\" -B -W error ../../../ci/replay_check.py record.json -- sh -c 'exec \"$PYTHON\" -B -W error wick_transfer.py >\"$1\"' sh '{out}'",
       "name": "core-cd-gram-wick-transfer",
-      "seconds": 9.0,
+      "seconds": 13.0,
       "workers": 2,
       "replays": [
         "docs/evidence/cd-gram-wick-transfer/record.json"
@@ -7018,6 +7018,23 @@
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/unit_section_topology.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/unit_section_topology.py --self-test",
       "name": "core-748",
       "seconds": 6.7
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --check docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json",
+      "name": "core-782",
+      "seconds": 13.0,
+      "replays": [
+        "docs/evidence/a5-kernel-bundles-nullity8/stabilizer-component-groups-result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test && \"$PYTHON\" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/stabilizer_component_groups.py --self-test",
+      "name": "core-783",
+      "seconds": 2.8
     },
     {
       "suite": "core",

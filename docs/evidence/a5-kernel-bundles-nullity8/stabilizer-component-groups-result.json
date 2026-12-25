@@ -1,0 +1,365 @@
+{
+  "iso_flag": {
+    "dims": [
+      3,
+      4,
+      6
+    ],
+    "f4_in_radical": true,
+    "flag": [
+      true,
+      true,
+      true
+    ],
+    "form_rank_on_F6": 2,
+    "image_rank_F6_mod_F1": 2,
+    "n_cross_F4_in_F1": true,
+    "n_cross_F6_in_F3": true,
+    "v_in_F6": true,
+    "v_outside_F4": true
+  },
+  "orbits": {
+    "E8bar": {
+      "S_dim": 5,
+      "compact_dim_core": 3,
+      "compact_dim_rep": 3,
+      "compact_image_core": {
+        "basis": [
+          "a - 1",
+          "b",
+          "c - 1",
+          "d"
+        ],
+        "points": [
+          [
+            "1",
+            "0",
+            "1",
+            "0"
+          ]
+        ],
+        "zero_dimensional": true
+      },
+      "compact_image_rep": {
+        "basis": [
+          "a - 1",
+          "b",
+          "c - 1",
+          "d"
+        ],
+        "points": [
+          [
+            "1",
+            "0",
+            "1",
+            "0"
+          ]
+        ],
+        "zero_dimensional": true
+      },
+      "core_pattern": "010000000000",
+      "cross_nonzero": true,
+      "cross_over_d": "None",
+      "cross_over_s": "None",
+      "eta_dd": "-4",
+      "eta_sd": "16",
+      "eta_ss": "-64",
+      "mu": "4",
+      "orbit_mod_3": {
+        "connected_prediction": 216,
+        "generators": 60,
+        "orbit": 19656,
+        "p": 3,
+        "pointwise_order_bound": "216",
+        "torus_weights_s_d": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "pointwise_dim": 5,
+      "rank_s_d_cross": 2,
+      "rep_pattern": "010000000000",
+      "torus_rank": 0
+    },
+    "Iso": {
+      "S_dim": 5,
+      "compact_dim_core": 2,
+      "compact_dim_rep": 0,
+      "compact_image_core": {
+        "basis": [
+          "a**2 + b**2 - 1",
+          "c**2 + d**2 - 1"
+        ],
+        "points": null,
+        "zero_dimensional": false
+      },
+      "compact_image_rep": {
+        "basis": [
+          "a - c",
+          "b",
+          "c**2 - 1",
+          "d"
+        ],
+        "points": [
+          [
+            "-1",
+            "0",
+            "-1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "1",
+            "0"
+          ]
+        ],
+        "zero_dimensional": true
+      },
+      "core_pattern": "101000000000",
+      "cross_nonzero": true,
+      "cross_over_d": "None",
+      "cross_over_s": "None",
+      "eta_dd": "0",
+      "eta_sd": "0",
+      "eta_ss": "0",
+      "mu": "0",
+      "orbit_mod_3": {
+        "connected_prediction": 27,
+        "generators": 60,
+        "orbit": 157248,
+        "p": 3,
+        "pointwise_order_bound": "27",
+        "torus_weights_s_d": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "pointwise_dim": 3,
+      "rank_s_d_cross": 3,
+      "rep_pattern": "101000000000",
+      "torus_rank": 2
+    },
+    "W8": {
+      "S_dim": 4,
+      "compact_dim_core": 4,
+      "compact_dim_rep": 4,
+      "compact_image_core": {
+        "basis": [
+          "a**2 - 1",
+          "b",
+          "c**2 + d**2 - 1"
+        ],
+        "points": null,
+        "zero_dimensional": false
+      },
+      "compact_image_rep": {
+        "basis": [
+          "a**2 - 1",
+          "b",
+          "c**2 + d**2 - 1"
+        ],
+        "points": null,
+        "zero_dimensional": false
+      },
+      "core_pattern": "100000000000",
+      "cross_nonzero": true,
+      "cross_over_d": "None",
+      "cross_over_s": "None",
+      "eta_dd": "0",
+      "eta_sd": "-2",
+      "eta_ss": "0",
+      "mu": "0",
+      "orbit_mod_3": {
+        "connected_prediction": 24,
+        "generators": 60,
+        "orbit": 176904,
+        "p": 3,
+        "pointwise_order_bound": "24",
+        "torus_weights_s_d": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "pointwise_dim": 3,
+      "rank_s_d_cross": 3,
+      "rep_pattern": "100000000000",
+      "torus_rank": 1
+    },
+    "X+": {
+      "S_dim": 6,
+      "compact_dim_core": 4,
+      "compact_dim_rep": 3,
+      "compact_image_core": {
+        "basis": [
+          "a - c",
+          "b + d",
+          "c**2 + d**2 - 1"
+        ],
+        "points": null,
+        "zero_dimensional": false
+      },
+      "compact_image_rep": {
+        "basis": [
+          "a - c",
+          "b",
+          "c**2 - 1",
+          "d"
+        ],
+        "points": [
+          [
+            "-1",
+            "0",
+            "-1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "1",
+            "0"
+          ]
+        ],
+        "zero_dimensional": true
+      },
+      "core_pattern": "010100000000",
+      "cross_nonzero": true,
+      "cross_over_d": "2",
+      "cross_over_s": "None",
+      "eta_dd": "0",
+      "eta_sd": "0",
+      "eta_ss": "-4",
+      "mu": "0",
+      "orbit_mod_3": {
+        "connected_prediction": 216,
+        "generators": 60,
+        "orbit": 19656,
+        "p": 3,
+        "pointwise_order_bound": "216",
+        "torus_weights_s_d": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "pointwise_dim": 5,
+      "rank_s_d_cross": 2,
+      "rep_pattern": "010100000000",
+      "torus_rank": 1
+    },
+    "X-": {
+      "S_dim": 6,
+      "compact_dim_core": 4,
+      "compact_dim_rep": 3,
+      "compact_image_core": {
+        "basis": [
+          "a - c",
+          "b - d",
+          "c**2 + d**2 - 1"
+        ],
+        "points": null,
+        "zero_dimensional": false
+      },
+      "compact_image_rep": {
+        "basis": [
+          "a - c",
+          "b",
+          "c**2 - 1",
+          "d"
+        ],
+        "points": [
+          [
+            "-1",
+            "0",
+            "-1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "1",
+            "0"
+          ]
+        ],
+        "zero_dimensional": true
+      },
+      "core_pattern": "010010000000",
+      "cross_nonzero": true,
+      "cross_over_d": "None",
+      "cross_over_s": "-2",
+      "eta_dd": "-4",
+      "eta_sd": "0",
+      "eta_ss": "0",
+      "mu": "0",
+      "orbit_mod_3": {
+        "connected_prediction": 216,
+        "generators": 60,
+        "orbit": 19656,
+        "p": 3,
+        "pointwise_order_bound": "216",
+        "torus_weights_s_d": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "pointwise_dim": 5,
+      "rank_s_d_cross": 2,
+      "rep_pattern": "010010000000",
+      "torus_rank": 1
+    }
+  },
+  "sl3": {
+    "A_eigenvalue": "1",
+    "W8_pairing": "1/2",
+    "cubic_-1": "4",
+    "cubic_1": "-4",
+    "square_eigen": [
+      [
+        "-1",
+        3
+      ],
+      [
+        "0",
+        1
+      ],
+      [
+        "1",
+        3
+      ]
+    ],
+    "stabilizer_dim": 8
+  }
+}
