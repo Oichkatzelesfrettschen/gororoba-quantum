@@ -1019,3 +1019,37 @@ def test_sparse_actor_retention_uses_external_anchor_without_current_source_reva
         result = audit.failed_row(job, run, Decimal("0.01"))
         if result["provenance"] != "failed_actor_collection" or result["raw_data_files"] != 0:
             raise AssertionError("failed actor retention must preserve status without synthesizing shots")
+
+
+def test_actor_second_batch_is_admitted_after_the_first_charge_settles(
+    environment: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GOROROBA_WORKERS", "1")
+    specification = case()
+    specification["allocations"] = [
+        dict(specification["allocations"][0], rep_delay_seconds=0.00003),
+        dict(specification["allocations"][1], rep_delay_seconds=0.00004),
+    ]
+    specification["max_total_execution_seconds"] = 10
+    approved = tmp_path / "approved"
+    record, archive = save_plan(approved, environment, specification)
+    if len(family._batches(specification)) != 2 or record["execution_contract"]["combined_ceiling_seconds"] != 10:
+        raise AssertionError("the replay needs two batches with a 10 s combined ceiling")
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "isa.qpy").write_bytes(archive)
+    # The start balance covers both ceilings and the reserve. Each sent job lowers it by exactly the
+    # settled charge that the job itself reports, with no concurrent account usage.
+    start = 11.0
+    charge = Job([], 0).usage()
+    environment.usage = lambda: {
+        "usage_remaining_seconds": start - charge * len(environment.sent),
+        "usage_limit_reached": False,
+    }
+    anchor = family.digest((approved / "record.json").read_bytes())
+    try:
+        submit_reviewed(live_run, environment, record, archive, run, approved, anchor)
+    except live_run.LiveRunError as error:
+        raise AssertionError(f"admission stopped after {len(environment.sent)} of 2 batches: {error}") from error
+    if len(environment.sent) != 2 or record["state"] != "submitted":
+        raise AssertionError("both batches must submit")
