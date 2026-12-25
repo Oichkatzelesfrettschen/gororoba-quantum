@@ -1,17 +1,19 @@
 """IQM Garnet case: the couplers of the first star and the A_5 kernel circuits in the same two jobs.
 
-On 2026-12-25 the kernel circuits kept 0.35 (s124) and 0.59 (s808) of their contrast where the published calibration
-predicts 0.63 and 0.85. A loss in the couplers and a loss that does not grow with the number of CZ gates both fit those
-two numbers. Each job therefore holds, in one shuffled order:
+On 2026-12-25 the Pauli frames of the kernel circuits kept 0.38 (s124) and 0.61 (s808) of their contrast where the
+published calibration predicts 0.65 and 0.87. A loss in the couplers and a loss that does not grow with the number of CZ
+gates both fit those two numbers. Each job therefore holds, in one shuffled order:
 
 kernel   two copies of the eight compiled circuits and the first five frames that job first-a of the earlier case sent;
          both jobs send the same frames, so a frame effect has to repeat in another order
-links    per coupler, 6 or 14 CZ gates in three random Pauli frames, from inputs on the equator and in the Z basis, and
-         the same inputs without a CZ gate (depth 0)
-readout  all qubits in 0 and all in 1
+links    per coupler a train of 2 or 16 CZ gates in random Pauli frames, from inputs on the equator and in the Z basis;
+         two CZ gates on each other coupler before and after the train hold the other leaves in wait during it
+star     the three couplers in turn, 2 or 6 gates each, as a check that no fit sees
+readout  four bit patterns
 
-analyze fits one loss per coupler to the link circuits and takes the readout errors from the readout circuits. The noise
-model with those numbers and no other change predicts the contrast of the kernel frames, which no fit has seen.
+analyze reads per coupler a loss that acts on every Pauli operator and three kinds of dephasing, per leaf the decay
+while it waits, and the readout errors. The noise model with those numbers and no other change predicts the contrast of
+the kernel frames. No kernel circuit enters a fit.
 
 Usage: "$PYTHON" scripts/iqm_link_check.py build DIR (--calibration SRC | --live)
        "$PYTHON" scripts/iqm_link_check.py check DIR
@@ -22,6 +24,7 @@ Usage: "$PYTHON" scripts/iqm_link_check.py build DIR (--calibration SRC | --live
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import sys
@@ -29,8 +32,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.optimize import brentq
-from scipy.stats import f as fisher
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
@@ -54,16 +55,20 @@ CASE = "a5-kernel-link-check-garnet"
 CASE_DIR = ROOT / "results/iqm/cases" / CASE
 SEED_FILE = "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json"
 JOBS = {"check-a": 0, "check-b": 1}  # job -> index of its seed in SEED_FILE
+PERMUTATION_SEED = 5707  # index 41 of SEED_FILE; the readers of the review drew from 6 to 40
 SIMULATION_SEED = 39632  # index 2 of SEED_FILE
 KEYS = contrast.KEYS
 COPIES, FRAMES = 2, 5
-DEPTHS, INPUTS, RANDOM = (6, 14), ("eq", "zz"), 3
+DEPTHS, INPUTS = (2, 16), ("eq", "zz")
+STAR_ROUNDS = (2, 6)
+PATTERNS = ("0000", "1111", "0101", "1010")
 SHOTS = 4800
 MAX_CREDITS = 6.5
 OVERRUN = 1.5
 RECOVERED, EXPLAINED = 0.15, 0.15  # log contrast; the runs of November lie 0.00 to 0.08 from the published figures
-REPEAT_LEVEL = 0.005
-LARGEST_LOSS = 0.2  # depolarizing share of a CZ gate at the end of the fit's range
+UNSTABLE = 0.2  # difference of the log loss between the jobs
+VISIBLE = 5.0  # standard errors below which a correlator or a contrast is not read
+REPEAT_LEVEL, PERMUTATIONS = 0.005, 20000
 ANOMALY_SET = "7e0a2ceb-14e5-4a6f-aa82-072e9751a054"  # the calibration set of the runs that lost contrast
 QUESTION = (
     "Do the losses of the three couplers and of the readout, measured in the same job, account for the contrast that "
@@ -92,44 +97,50 @@ def kernel_circuits() -> list[Circuit]:
     return out
 
 
-def link_circuit(
-    patch: tuple[str, ...], leaf: int | None, kind: str, depth: int, draws: np.random.Generator
-) -> Circuit:
-    """All four qubits in a product state, an even train of CZ gates on one coupler, and the inverse preparation up to
-    a random flip of each qubit. A flip of every input and output balances the two readout errors."""
+def probe(patch: tuple[str, ...], order: list[int], kind: str, flips: Any, draws: np.random.Generator) -> Circuit:
+    """All four qubits in a product state, CZ gates between the center and the leaves in the given order, an even number
+    on each, and the inverse preparation, after which qubit n reads flips[n] without noise."""
     steps: frames.Instructions = []
     ends = []
-    for qubit in patch:
+    for qubit, flip in zip(patch, flips, strict=True):
         if kind == "eq":
-            phase, flip = math.pi / 2 * int(draws.integers(4)), int(draws.integers(2))
+            phase = math.pi / 2 * int(draws.integers(4))
             steps.append(star.prx(qubit, 0.5, phase))
-            ends.append(star.prx(qubit, 0.5, phase + math.pi * (1 - flip)))
-        elif draws.integers(2):
-            steps.append(star.prx(qubit, 1.0, 0.0))
-    if leaf is not None:
-        gate = {"name": "cz", "locus": [patch[model.CENTER], patch[leaf]], "args": {}}
-        steps += [dict(gate) for _ in range(depth)]
+            ends.append(star.prx(qubit, 0.5, phase + math.pi * (1 - int(flip))))
+            continue
+        excited = int(draws.integers(2))
+        steps += [star.prx(qubit, 1.0, 0.0)] * excited
+        ends += [star.prx(qubit, 1.0, 0.0)] * (excited ^ int(flip))
+    steps += [{"name": "cz", "locus": [patch[model.CENTER], patch[leaf]], "args": {}} for leaf in order]
     return {"instructions": earlier.rounded(frames.frame([*steps, *ends, star.measure(patch)], patch, draws))}
 
 
+def train(leaf: int, depth: int) -> list[int]:
+    guard = [other for other in model.LEAVES if other != leaf for _ in range(2)]
+    return [*guard, *[leaf] * depth, *guard]
+
+
 def probe_circuits(patch: tuple[str, ...], draws: np.random.Generator) -> list[Circuit]:
+    """Every cell holds two random frames whose noiseless outcomes are complements of each other, so an offset of the
+    readout cancels in a correlator of one qubit."""
+    cells = [(f"link{leaf}", kind, d, train(leaf, d)) for leaf in model.LEAVES for kind in INPUTS for d in DEPTHS]
+    cells += [("star", kind, n, list(model.LEAVES) * n) for kind in INPUTS for n in STAR_ROUNDS]
     out = []
-    for kind in INPUTS:
-        for n in range(2):
-            out.append({"name": f"link-{kind}-0-{n}", **link_circuit(patch, None, kind, 0, draws)})
-        for leaf in model.LEAVES:
-            for depth in DEPTHS:
-                for n in range(RANDOM):
-                    name = f"link{leaf}-{kind}-{depth}-{n}"
-                    out.append({"name": name, **link_circuit(patch, leaf, kind, depth, draws)})
-    for bit in (0, 1):
-        steps = [star.prx(q, 1.0, 0.0) for q in patch] if bit else []
-        out += [{"name": f"read-{bit}-{n}", "instructions": [*steps, star.measure(patch)]} for n in range(2)]
+    for part, kind, depth, order in cells:
+        flips = draws.integers(2, size=len(patch))
+        for n, bits in enumerate((flips, 1 - flips)):
+            circuit = {"name": f"{part}-{kind}-{depth}-{n}", **probe(patch, order, kind, bits, draws)}
+            if ideal_bits(circuit, patch) != list(bits):
+                raise ValueError(f"{circuit['name']}: the noiseless outcome is not the planned one")
+            out.append(circuit)
+    for pattern in PATTERNS:
+        steps = [star.prx(q, 1.0, 0.0) for q, bit in zip(patch, pattern, strict=True) if bit == "1"]
+        out += [{"name": f"read-{pattern}-{n}", "instructions": [*steps, star.measure(patch)]} for n in range(2)]
     return out
 
 
 def ideal_bits(circuit: Circuit, patch: tuple[str, ...]) -> list[int]:
-    """The outcome of a link or readout circuit without noise; it is one string."""
+    """The outcome of a probe circuit without noise; it is one string."""
     law = star.noiseless_law(star.on_patch(circuit, patch))
     index = int(np.argmax(law))
     if law[index] < 1 - 1e-8:
@@ -140,8 +151,8 @@ def ideal_bits(circuit: Circuit, patch: tuple[str, ...]) -> list[int]:
 def job_circuits(patch: tuple[str, ...], seed: int) -> list[Circuit]:
     draws = np.random.default_rng(seed)
     rows = kernel_circuits() + probe_circuits(patch, draws)
-    if len(rows) != base.MAX_CIRCUITS:
-        raise ValueError(f"{len(rows)} circuits, not {base.MAX_CIRCUITS}")
+    if len(rows) > base.MAX_CIRCUITS:
+        raise ValueError(f"{len(rows)} circuits, more than {base.MAX_CIRCUITS}")
     return [rows[n] for n in draws.permutation(len(rows))]
 
 
@@ -163,81 +174,95 @@ def is_kernel(name: str) -> bool:
     return name.startswith(tuple(plan.EXACT))
 
 
-def signed(law: model.Array, bits: list[int]) -> model.Array:
-    """Per qubit the expected Z after the noiseless outcome is mapped to +1, then the product with the center."""
-    index = np.arange(len(law))
-    z = np.array([1 - 2.0 * ((index >> n & 1) ^ b) for n, b in enumerate(bits)])
-    pairs = [z[leaf] * z[model.CENTER] for leaf in model.LEAVES]
-    share = law / law.sum()
-    return np.array([float(share @ v) for v in (*z, *pairs)])
+Readout = list[tuple[float, float]]
+Cells = dict[tuple[str, str], tuple[float, float]]
 
 
-def pair_level(shares: Table, bits: dict[str, list[int]], leaf: int, depth: int) -> tuple[float, float]:
-    """Mean of the pair's three signed correlators over inputs and frames at one depth, with its error from the scatter
-    over the frames of one input."""
-    groups = []
-    for kind in INPUTS:
-        prefix = f"link{leaf}-{kind}-{depth}-" if depth else f"link-{kind}-0-"
-        rows = [signed(law, bits[name]) for name, law in shares.items() if name.startswith(prefix)]
-        pair = [leaf, model.CENTER, 4 + model.LEAVES.index(leaf)]
-        groups.append([float(np.mean(r[pair])) for r in rows])
-    error = math.sqrt(sum(float(np.var(g, ddof=1)) / len(g) for g in groups)) / len(groups)
-    return float(np.mean([np.mean(g) for g in groups])), error
+class Unread(Exception):
+    """A signal too small for the number that the analysis needs from it."""
 
 
-Levels = dict[int, dict[int, tuple[float, float]]]
+def corrected(law: model.Array, readout: Readout) -> model.Array:
+    """Per qubit the expected Z, then its product with that of the center per leaf, without the readout errors."""
+    index, share = np.arange(len(law)), law / law.sum()
+    z = []
+    for n, (one, zero) in enumerate(readout):
+        scale, offset = 1 - one - zero, zero - one
+        z.append((1 - 2.0 * (index >> n & 1) - offset) / scale)
+    return np.array([float(share @ v) for v in (*z, *(z[leaf] * z[model.CENTER] for leaf in model.LEAVES))])
 
 
-def link_levels(shares: Table, bits: dict[str, list[int]]) -> Levels:
-    return {leaf: {d: pair_level(shares, bits, leaf, d) for d in (0, *DEPTHS)} for leaf in model.LEAVES}
+def signs(bits: list[int]) -> model.Array:
+    z = [1 - 2 * b for b in bits]
+    return np.array([*z, *(z[leaf] * z[model.CENTER] for leaf in model.LEAVES)])
 
 
-def slope(levels: dict[int, tuple[float, float]]) -> tuple[float, float]:
-    """Loss per CZ gate between the two depths, free of preparation and readout errors, and its standard error."""
-    (near, near_se), (far, far_se) = (levels[d] for d in DEPTHS)
-    if near <= 0 or far <= 0:
-        raise iqm_records.RecordError("a link correlator is not positive, so its loss is not read")
-    return math.log(near / far) / (DEPTHS[1] - DEPTHS[0]), math.hypot(near_se / near, far_se / far) / (
-        DEPTHS[1] - DEPTHS[0]
+def cell(shares: Table, bits: dict[str, list[int]], readout: Readout, prefix: str) -> model.Array:
+    """The corrected and signed correlators of every circuit of a cell, one row a circuit."""
+    return np.array(
+        [corrected(law, readout) * signs(bits[name]) for name, law in shares.items() if name.startswith(prefix)]
     )
 
 
-def readout_of(shares: Table, width: int) -> list[tuple[float, float]]:
+def slopes_of(shares: Table, bits: dict[str, list[int]], readout: Readout) -> Cells:
+    """Log decay per CZ gate of the train, with its error from the scatter over frames. Keys: (link, operator), where
+    the operator is the input with L, C or P for the leaf, the center and their product, or a waiting leaf's number."""
+    out: Cells = {}
+    for n, leaf in enumerate(model.LEAVES):
+        places = {"L": leaf, "C": model.CENTER, "P": 4 + n} | {str(o): o for o in model.LEAVES if o != leaf}
+        for kind in INPUTS:
+            near, far = (cell(shares, bits, readout, f"link{leaf}-{kind}-{d}-") for d in DEPTHS)
+            for mark, at in places.items():
+                level = [float(rows[:, at].mean()) for rows in (near, far)]
+                error = [float(rows[:, at].std(ddof=1)) / math.sqrt(len(rows)) for rows in (near, far)]
+                if any(v <= max(0.02, VISIBLE * 0.008) for v in level):
+                    raise Unread(f"link{leaf}-{kind}: a correlator of {min(level):.3f}")
+                span = DEPTHS[1] - DEPTHS[0]
+                out[(str(leaf), kind + mark)] = (
+                    math.log(level[0] / level[1]) / span,
+                    math.hypot(error[0] / level[0], error[1] / level[1]) / span,
+                )
+    return out
+
+
+def readout_of(shares: Table, width: int) -> Readout:
     out = []
     for n in range(width):
-        one = [
-            float(
-                np.mean([law[np.arange(len(law)) >> n & 1 == 1].sum() for k, law in shares.items() if k.startswith(p)])
-            )
-            for p in ("read-0-", "read-1-")
-        ]
-        out.append((one[0], 1 - one[1]))
+        one = {"0": list[float](), "1": list[float]()}
+        for name, law in shares.items():
+            if name.startswith("read-"):
+                one[name.split("-")[1][n]].append(float(law[np.arange(len(law)) >> n & 1 == 1].sum() / law.sum()))
+        out.append((float(np.mean(one["0"])), 1 - float(np.mean(one["1"]))))
     return out
 
 
-def fitted(
-    device: model.Device, circuits: list[Circuit], bits: dict[str, list[int]], measured: dict[int, float]
-) -> dict[int, float]:
-    """The CZ loss per coupler at which the model repeats the measured loss per gate; the other errors stay."""
-    probes = [c for c in circuits if c["name"].startswith("link")]
-    published, still = dict(device.cz), np.zeros(model.PARAMETERS)
-    out = {}
+def linked(device: model.Device, measured: Cells, listed: Cells, readout: Readout) -> dict[str, model.Device]:
+    """Copies of the device with the measured errors: in the couplers, in the waiting leaves, in both of these (what
+    grows with the circuit), in the readout, and all.
+
+    A Pauli error multiplies each correlator, so the measured slope less the modeled one is the log of the factor that
+    the model lacks. In the Z basis all three operators of a pair lose the depolarizing share alone. On the equator the
+    leaf, the center and their product lose, besides, two of the three dephasing factors each."""
+    excess = {key: measured[key][0] - listed[key][0] for key in measured}
+    couplers, waiting, reading = (copy.copy(device) for _ in range(3))
+    couplers.cz, couplers.dephasing = dict(device.cz), {}
+    waiting.t1, waiting.t2 = list(device.t1), list(device.t2)
+    cycle = 2 * device.quarter + device.cz_time
     for leaf in model.LEAVES:
-        mine = [c for c in probes if c["name"].startswith(f"link{leaf}-")]
-
-        def gap(loss: float, at: int = leaf, rows: list[Circuit] = mine) -> float:
-            device.cz[at] = loss
-            shares = laws_of((device, rows, still))
-            return slope({d: pair_level(shares, bits, at, d) for d in DEPTHS})[0] - measured[at]
-
-        if gap(0.0) >= 0:
-            out[leaf] = 0.0
-        elif gap(LARGEST_LOSS) <= 0:
-            raise iqm_records.RecordError(f"{device.patch[leaf]}: the loss per gate lies beyond {LARGEST_LOSS}")
-        else:
-            out[leaf] = float(brentq(gap, 0.0, LARGEST_LOSS, xtol=1e-7))
-        device.cz[leaf] = published[leaf]
-    return out
+        own = {mark: excess[(str(leaf), mark)] for mark in ("eqL", "eqC", "eqP", "zzL", "zzC", "zzP")}
+        common = (own["zzL"] + own["zzC"] + own["zzP"]) / 3
+        couplers.cz[leaf] = 1 - (1 - device.cz[leaf]) * math.exp(-common)
+        a, b, c = (own[k] - common for k in ("eqL", "eqC", "eqP"))
+        couplers.dephasing[leaf] = math.exp(-(a + c - b) / 2), math.exp(-(b + c - a) / 2), math.exp(-(a + b - c) / 2)
+        for kind, times in (("zz", waiting.t1), ("eq", waiting.t2)):
+            more = float(np.mean([excess[(str(o), f"{kind}{leaf}")] for o in model.LEAVES if o != leaf])) / cycle
+            times[leaf] = 1 / max(1 / times[leaf] + more, 1.0)
+    reading.readout = list(readout)
+    growing = copy.copy(couplers)
+    growing.t1, growing.t2 = waiting.t1, waiting.t2
+    every = copy.copy(growing)
+    every.readout = reading.readout
+    return {"couplers": couplers, "waiting": waiting, "growing": growing, "readout": reading, "all": every}
 
 
 def selector_zero(law: model.Array) -> float:
@@ -256,124 +281,167 @@ def kernel_contrast(shares: Table, letter: str) -> dict[str, float]:
     return out
 
 
-def repeat_test(tables: list[Table]) -> dict[str, dict[str, float]]:
-    """Whether the frames of a circuit differ in the same way in both jobs: mean square between frames over the mean
-    square of what does not repeat, after the mean of each job is removed. No assumed noise level enters."""
+def repeat_test(tables: list[Table], expected: Table) -> dict[str, dict[str, float]]:
+    """Whether the frames of a circuit differ in the same way in both jobs, beyond what the model with the measured
+    errors gives them. The statistic is the sum over circuits of the product of the two jobs' deviations over the
+    binomial variance; its null law permutes the frame labels of the second job within each circuit, so a scatter that
+    does not repeat gives no effect whatever its size."""
+    draws = np.random.default_rng(PERMUTATION_SEED)
     out: dict[str, dict[str, float]] = {}
-    total = {"between": 0.0, "within": 0.0, "freedom": 0}
+    scores, nulls = [], []
     for operand in plan.EXACT:
-        between, within, freedom = 0.0, 0.0, 0
-        for key in KEYS:
-            if key[0] != operand:
-                continue
-            p = np.array([[selector_zero(t["-".join((*key, f"f{n:02d}"))]) for n in range(FRAMES)] for t in tables])
-            p -= p.mean(1, keepdims=True)
-            steady = p.mean(0)
-            between += len(p) * float((steady**2).sum())
-            within += float(((p - steady) ** 2).sum())
-            freedom += FRAMES - 1
-        out[operand] = _ratio(between, within, freedom, freedom * (len(tables) - 1))
-        total = {
-            "between": total["between"] + between,
-            "within": total["within"] + within,
-            "freedom": total["freedom"] + freedom,
-        }
-    n = int(total["freedom"])
-    out["both"] = _ratio(total["between"], total["within"], n, n * (len(tables) - 1))
+        rows, scale = [], []
+        for key in (k for k in KEYS if k[0] == operand):
+            names = ["-".join((*key, f"f{n:02d}")) for n in range(FRAMES)]
+            model_p = np.array([selector_zero(expected[f"{n}@0"]) for n in names])
+            p = np.array([[selector_zero(t[n]) for n in names] for t in tables]) - model_p
+            rows.append(p - p.mean(1, keepdims=True))
+            scale.append(
+                float(model_p.mean() * (1 - model_p.mean())) / float(np.mean([t[names[0]].sum() for t in tables]))
+            )
+        first, second = (np.array([r[j] for r in rows]) / np.sqrt(np.array(scale))[:, None] for j in (0, 1))
+        score = float((first * second).sum())
+        shuffled = draws.permuted(np.broadcast_to(second, (PERMUTATIONS, *second.shape)).copy(), axis=2)
+        null = (first[None] * shuffled).sum((1, 2))
+        scores.append(score)
+        nulls.append(null)
+        shared = float(np.mean([(r[0] * r[1]).sum() / (FRAMES - 1) for r in rows]))
+        out[operand] = _repeat(score, null) | {"spread": round(math.copysign(math.sqrt(abs(shared)), shared), 4)}
+    out["both"] = _repeat(sum(scores), np.sum(nulls, axis=0))
     return out
 
 
-def _ratio(between: float, within: float, high: int, low: int) -> dict[str, float]:
-    value = between / high / (within / low) if within > 0 else math.inf
-    excess = math.sqrt(max(0.0, (between / high - within / low) / 2))
-    return {"ratio": round(value, 2), "level": float(f"{fisher.sf(value, high, low):.3g}"), "spread": round(excess, 4)}
+def _repeat(score: float, null: model.Array) -> dict[str, float]:
+    level = (1 + int((null >= score - 1e-9).sum())) / (1 + len(null))
+    return {"score": round(score, 1), "level": float(f"{level:.3g}")}
 
 
-def outcome(published: dict[str, float], linked: dict[str, float]) -> str:
-    """The registered reading of the two log losses per operand: against the published figures and against the model
-    that holds the measured couplers and readout."""
-    if min(linked.values()) < -EXPLAINED:
-        return "links overpredict"
+def outcome(published: dict[str, float], measured: dict[str, float], start: dict[str, float], jobs: float) -> str:
+    """The registered reading of the log losses per operand: against the published figures, against the model with every
+    measured error, against the one that puts the excess of read ones into the start state, and the largest change of
+    the first between the jobs."""
+    if jobs > UNSTABLE:
+        return "unstable"
     if max(published.values()) < RECOVERED:
         return "recovered"
-    return "links explain" if max(linked.values()) < EXPLAINED else "links do not explain"
+    if min(measured.values()) < -EXPLAINED:
+        return "overpredicted"
+    if max(measured.values()) < EXPLAINED:
+        return "measured errors explain"
+    return "start state explains" if max(abs(v) for v in start.values()) < EXPLAINED else "not explained"
 
 
-def assess(tables: list[Table], jobs: list[list[Circuit]], device: model.Device) -> dict[str, Any]:
-    """tables: outcome counts per circuit name and job; jobs: the circuits of those jobs."""
+def log_loss(predicted: dict[str, float], seen: dict[str, float]) -> dict[str, float]:
+    return {o: round(math.log(predicted[o] / seen[o]), 3) for o in plan.EXACT}
+
+
+def excited_start(device: model.Device, circuits: list[Circuit], readout: Readout, listed: Readout) -> Table:
+    """Kernel laws when the ones read from an empty register beyond the published error sit in the start state."""
     still = np.zeros(model.PARAMETERS)
-    bits = [{c["name"]: ideal_bits(c, device.patch) for c in rows if not is_kernel(c["name"])} for rows in jobs]
+    share = [max(0.0, seen[0] - known[0]) for seen, known in zip(readout, listed, strict=True)]
+    changed = copy.copy(device)
+    changed.readout = [
+        (min(seen[0], known[0]), max(0.0, seen[1] - extra))
+        for seen, known, extra in zip(readout, listed, share, strict=True)
+    ]
+    total = {name: (1 - sum(share)) * law for name, law in laws_of((changed, circuits, still)).items()}
+    for qubit, weight in enumerate(share):
+        if weight > 0:
+            changed.start = 1 << qubit
+            for name, law in laws_of((changed, circuits, still)).items():
+                total[name] = total[name] + weight * law
+    return total
+
+
+PARTS = ("couplers", "waiting", "growing", "readout")
+
+
+def assess(
+    tables: list[Table], jobs: list[list[Circuit]], device: model.Device, parts: tuple[str, ...] = PARTS
+) -> dict[str, Any]:
+    """tables: outcome counts per circuit name and job; jobs: the circuits of those jobs; parts: the measured errors
+    whose share alone is reported beside the prediction with all of them."""
+    still = np.zeros(model.PARAMETERS)
     shares = {f"{k}@{n}": v / v.sum() for n, t in enumerate(tables) for k, v in t.items()}
     circuits = [{**c, "name": f"{c['name']}@{n}"} for n, rows in enumerate(jobs) for c in rows]
-    pooled_bits = {f"{k}@{n}": v for n, rows in enumerate(bits) for k, v in rows.items()}
-    levels = link_levels(shares, pooled_bits)
-    slopes = {leaf: slope(v) for leaf, v in levels.items()}
-    kernel = [c for c in circuits if is_kernel(c["name"]) and c["name"].endswith("@0")]
-    probes = [c for c in circuits if not is_kernel(c["name"])]
+    # Both jobs send the same kernel circuits, so one copy of each law serves both.
+    kernel = [c for c in circuits if is_kernel(c["name"]) and c["name"].endswith("@0") and "-c1@" not in c["name"]]
+    probes = [c for c in circuits if not is_kernel(c["name"]) and not c["name"].startswith("read")]
+    bits = {c["name"]: ideal_bits(c, device.patch) for c in probes}
     expected = laws_of((device, kernel + probes, still))
-    listed = link_levels(expected, pooled_bits)
-    seen = {letter: kernel_contrast(shares, letter) for letter in "cf"}
     published = {letter: kernel_contrast(expected, letter) for letter in "cf"}
-    original, readout = dict(device.cz), list(device.readout)
-    device.cz = {**device.cz, **fitted(device, probes, pooled_bits, {k: v[0] for k, v in slopes.items()})}
-    links = dict(device.cz)
-    device.readout = readout_of(shares, len(device.patch))
-    measured_readout = list(device.readout)
-    after = laws_of((device, kernel, still))
-    linked = {letter: kernel_contrast(after, letter) for letter in "cf"}
-    device.cz, device.readout = original, readout
-
-    def loss(predicted: dict[str, float], letter: str) -> dict[str, float]:
-        return {o: round(math.log(predicted[o] / seen[letter][o]), 3) for o in plan.EXACT}
-
-    losses = {letter: (loss(published[letter], letter), loss(linked[letter], letter)) for letter in "cf"}
-    kept = float(np.mean([v.sum() for k, t in enumerate(tables) for v in t.values()]))
-    reading = {}
-    for operand, exact in plan.EXACT.items():
-        p = np.array(
-            [
-                np.mean([selector_zero(v) for k, v in shares.items() if k.startswith("-".join(key) + "-c")])
-                for key in KEYS
-                if key[0] == operand
-            ]
-        )
-        error = 8 * math.sqrt(float(plan.ratio_variance(p, COPIES * len(tables) * kept)))
-        reading[operand] = {"offset": round(float(8 + 8 * plan.ratio(p)) - exact, 3), "error": round(error, 3)}
-    return {
-        "outcome": outcome(*losses["f"]),
-        "contrast": {
-            name: {o: round(v, 3) for o, v in table.items()}
-            for name, table in {
-                "frames": seen["f"],
-                "frames_published": published["f"],
-                "frames_linked": linked["f"],
-                "compiled": seen["c"],
-                "compiled_published": published["c"],
-                "compiled_linked": linked["c"],
-            }.items()
-        },
-        "log_loss": {
-            "frames_published": losses["f"][0],
-            "frames_linked": losses["f"][1],
-            "compiled_published": losses["c"][0],
-            "compiled_linked": losses["c"][1],
-        },
-        "links": {
-            device.patch[leaf]: {
-                "loss_per_gate": round(value, 5),
-                "error": round(error, 5),
-                "published": round(slope(listed[leaf])[0], 5),
-                "cz_loss": round(links[leaf], 5),
-                "cz_loss_published": round(original[leaf], 5),
-                "fixed_loss": round(math.log(listed[leaf][0][0] / levels[leaf][0][0]), 4),
-            }
-            for leaf, (value, error) in slopes.items()
-        },
-        "readout": {q: [round(v, 4) for v in pair] for q, pair in zip(device.patch, measured_readout, strict=True)},
-        "readout_published": {q: [round(v, 4) for v in pair] for q, pair in zip(device.patch, readout, strict=True)},
-        "frames_repeat": repeat_test(tables),
-        "compiled_offset": reading,
+    seen = {letter: kernel_contrast(shares, letter) for letter in "cf"}
+    apart = [kernel_contrast({f"{k}@{n}": v / v.sum() for k, v in t.items()}, "f") for n, t in enumerate(tables)]
+    kept = float(np.mean([v.sum() for t in tables for v in t.values()]))
+    result: dict[str, Any] = {
+        "contrast": {"frames": _rounded(seen["f"]), "compiled": _rounded(seen["c"])}
+        | {"frames_published": _rounded(published["f"]), "compiled_published": _rounded(published["c"])},
+        "compiled_offset": _offsets(shares, COPIES * len(tables) * kept),
     }
+    noise = VISIBLE * math.sqrt(decision.PHI / (FRAMES * kept))
+    if min(v for table in (*apart, *seen.values()) for v in table.values()) < noise:
+        return {"outcome": "unread", "reason": "a kernel contrast lies below five standard errors"} | result
+    readout = readout_of(shares, len(device.patch))
+    try:
+        measured = slopes_of(shares, bits, readout)
+        listed = slopes_of(expected, bits, device.readout)
+    except Unread as reason:
+        return {"outcome": "unread", "reason": str(reason)} | result
+    devices = linked(device, measured, listed, readout)
+    laws = {name: laws_of((changed, kernel, still)) for name, changed in devices.items() if name in (*parts, "all")}
+    losses = {"published": log_loss(published["f"], seen["f"])}
+    losses |= {name: log_loss(kernel_contrast(law, "f"), seen["f"]) for name, law in laws.items()}
+    start = kernel_contrast(excited_start(devices["all"], kernel, readout, device.readout), "f")
+    losses["start"] = log_loss(start, seen["f"])
+    by_job = [log_loss(published["f"], row) for row in apart]
+    change = max(abs(by_job[0][o] - by_job[1][o]) for o in plan.EXACT)
+    every = laws_of((devices["all"], probes, still))
+    checks = {}
+    for part, depths in [(f"link{leaf}", DEPTHS) for leaf in model.LEAVES] + [("star", STAR_ROUNDS)]:
+        for kind in INPUTS:
+            for depth in depths:
+                prefix = f"{part}-{kind}-{depth}-"
+                pair = [float(cell(table, bits, readout, prefix)[:, :4].mean()) for table in (shares, every)]
+                checks[prefix[:-1]] = [round(v, 4) for v in pair]
+    return {
+        "outcome": outcome(losses["published"], losses["all"], losses["start"], change),
+        **result,
+        "log_loss": losses | {"compiled_all": log_loss(kernel_contrast(laws["all"], "c"), seen["c"])},
+        "log_loss_by_job": by_job,
+        "slopes": {
+            f"{device.patch[int(leaf)]} {mark}": [
+                round(v, 5) for v in (*measured[(leaf, mark)], listed[(leaf, mark)][0])
+            ]
+            for leaf, mark in measured
+        },
+        "cz_loss": {device.patch[k]: [round(devices["all"].cz[k], 5), round(v, 5)] for k, v in device.cz.items()},
+        "dephasing": {device.patch[k]: [round(v, 5) for v in row] for k, row in devices["all"].dephasing.items()},
+        "microseconds": {
+            device.patch[k]: [round(1e6 * v[k], 1) for d in (devices["all"], device) for v in (d.t1, d.t2)]
+            for k in model.LEAVES
+        },
+        "readout": {
+            q: [round(v, 4) for v in (*pair, *known)]
+            for q, pair, known in zip(device.patch, readout, device.readout, strict=True)
+        },
+        "probe_levels": checks,
+        "frames_repeat": repeat_test(tables, laws["all"]),
+    }
+
+
+def _rounded(table: dict[str, float]) -> dict[str, float]:
+    return {k: round(v, 3) for k, v in table.items()}
+
+
+def _offsets(shares: Table, kept: float) -> dict[str, dict[str, float]]:
+    """Reading of the compiled circuits less the exact value, with its error at 1.54 times shot noise."""
+    out = {}
+    for operand, exact in plan.EXACT.items():
+        heads = ["-".join(key) + "-c" for key in KEYS if key[0] == operand]
+        p = np.array([np.mean([selector_zero(v) for k, v in shares.items() if k.startswith(h)]) for h in heads])
+        error = 8 * math.sqrt(float(plan.ratio_variance(p, kept)))
+        out[operand] = {"offset": round(float(8 + 8 * plan.ratio(p)) - exact, 3), "error": round(error, 3)}
+    return out
 
 
 def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
@@ -423,6 +491,8 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
         "decision": {
             "log_loss_recovered_below": RECOVERED,
             "log_loss_explained_within": EXPLAINED,
+            "log_loss_unstable_above": UNSTABLE,
+            "visible_standard_errors": VISIBLE,
             "frames_repeat_level": REPEAT_LEVEL,
             "phi": decision.PHI,
         },
@@ -442,20 +512,45 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     return files, prediction
 
 
-# Planted devices: factor on the published CZ losses, or the losses of the day before; a share of the shots of a kernel
-# circuit that reads at random; the size of the coherent phases of a coupler, in radians.
+# Planted devices. cz: factor on the published losses, or the losses of the day before; fixed: log share of the kernel
+# shots that read at random; phase: size of the coherent phases of a coupler; dephasing: kept coherence of leaf, center
+# and parity per CZ gate; readout: errors of every qubit; relax: factor on T1 and T2; leakage and crosstalk: the last
+# entries of x in iqm_a5_pulse_model.Device.law; excited: share of a start in 1 per qubit; second: cz in the second job.
 PLANTED: dict[str, dict[str, Any]] = {
     "published figures": {},
     "couplers of the day before": {"cz": "day before"},
-    "all couplers at 3 times the loss": {"cz": 3.0},
+    "couplers at 3 times the loss": {"cz": 3.0},
+    "dephasing of 0.03 a gate": {"dephasing": (0.97, 0.97, 1.0)},
+    "parity dephasing of 0.05 a gate": {"dephasing": (1.0, 1.0, 0.95)},
+    "T1 and T2 at a third": {"relax": 1 / 3},
+    "readout errors of 0.02 and 0.20": {"readout": (0.02, 0.20)},
+    "readout errors of 0.12 and 0.15": {"readout": (0.12, 0.15)},
+    "center starts in 1 at 0.15": {"excited": (0, 0, 0.15, 0)},
+    "every qubit starts in 1 at 0.10": {"excited": (0.1,) * 4},
     "fixed loss of 0.35": {"fixed": 0.35},
     "fixed loss of 0.27, couplers at 2 times": {"fixed": 0.27, "cz": 2.0},
+    "leakage of 0.04 a gate": {"leakage": 0.04},
+    "phase of 0.15 between the leaves": {"crosstalk": 0.15},
     "coherent coupler phases of 0.1": {"phase": 0.1},
+    "couplers at 5 times in the second job": {"second": 5.0},
 }
 KEPT = 0.78
 
 
-def trial(item: tuple[str, int]) -> dict[str, Any]:
+def planted_laws(device: model.Device, circuits: list[Circuit], cause: dict[str, Any], x: model.Array) -> Table:
+    share = cause.get("excited", (0.0,) * 4)
+    laws = {name: (1 - sum(share)) * law for name, law in laws_of((device, circuits, x)).items()}
+    for qubit, weight in enumerate(share):
+        if weight:
+            started = copy.copy(device)
+            started.start = 1 << qubit
+            for name, law in laws_of((started, circuits, x)).items():
+                laws[name] = laws[name] + weight * law
+    keep = math.exp(-cause.get("fixed", 0.0))
+    return {name: keep * law + (1 - keep) / len(law) if is_kernel(name) else law for name, law in laws.items()}
+
+
+def trial(item: tuple[str, int], parts: tuple[str, ...] = PARTS) -> dict[str, Any]:
     """One planted device, two sampled jobs, and the analysis with the published figures of the last calibration."""
     name, number = item
     cause = PLANTED[name]
@@ -466,36 +561,44 @@ def trial(item: tuple[str, int]) -> dict[str, Any]:
         planted.cz = device_of(contrast.RUNS / contrast.DAY_BEFORE).cz
     else:
         planted.cz = {k: v * cause.get("cz", 1.0) for k, v in planted.cz.items()}
-    x = np.zeros(model.PARAMETERS)
+    if "dephasing" in cause:
+        planted.dephasing = dict.fromkeys(model.LEAVES, cause["dephasing"])
+    if "readout" in cause:
+        planted.readout = [cause["readout"]] * 4
+    planted.t1, planted.t2 = ([v * cause.get("relax", 1.0) for v in row] for row in (planted.t1, planted.t2))
+    x = np.zeros(model.PARAMETERS + 4)
     x[4:13] = cause.get("phase", 0.0) * draws.normal(size=9)
+    x[model.PARAMETERS :] = [cause.get("leakage", 0.0)] * 3 + [cause.get("crosstalk", 0.0)]
     jobs = [job_circuits(planted.patch, int(draws.integers(2**31))) for _ in JOBS]
-    tables = []
-    for rows in jobs:
-        table = {}
-        for circuit, law in laws_of((planted, rows, x)).items():
-            if is_kernel(circuit):
-                keep = math.exp(-cause.get("fixed", 0.0))
-                law = keep * law + (1 - keep) / len(law)
-            table[circuit] = draws.multinomial(round(KEPT * SHOTS), law / law.sum()).astype(float)
-        tables.append(table)
-    return assess(tables, jobs, analyst)
+    tables: list[Table] = []
+    laws: Table = {}
+    for n, rows in enumerate(jobs):
+        device = copy.copy(planted)
+        device.cz = {k: v * (cause.get("second", 1.0) if n else 1.0) for k, v in planted.cz.items()}
+        again = {k: v for k, v in laws.items() if is_kernel(k) and "second" not in cause}  # one circuit in both jobs
+        laws = planted_laws(device, [c for c in rows if c["name"] not in again], cause, x) | again
+        tables.append({k: draws.multinomial(round(KEPT * SHOTS), v / v.sum()).astype(float) for k, v in laws.items()})
+    return assess(tables, jobs, analyst, parts)
 
 
 def simulate(trials: int = 16) -> dict[str, Any]:
+    items = [(name, n) for name in PLANTED for n in range(trials)]
+    found = parallel.ordered_map(trial, items, min_items=1)
     out = {}
     for name in PLANTED:
-        rows = parallel.ordered_map(trial, [(name, n) for n in range(trials)], min_items=1)
-        found = [r["outcome"] for r in rows]
+        rows = [row for (planted, _), row in zip(items, found, strict=True) if planted == name]
+        named = [r["outcome"] for r in rows]
+        read = [r for r in rows if "log_loss" in r]
         out[name] = {
-            "outcomes": {k: found.count(k) for k in sorted(set(found))},
-            "frames_repeat": sum(r["frames_repeat"]["both"]["level"] < REPEAT_LEVEL for r in rows),
-            "log_loss_linked": {
-                o: [round(float(f([r["log_loss"]["frames_linked"][o] for r in rows])), 3) for f in (np.mean, np.std)]
-                for o in plan.EXACT
+            "outcomes": {k: named.count(k) for k in sorted(set(named))},
+            "frames_repeat": sum(r["frames_repeat"]["both"]["level"] < REPEAT_LEVEL for r in read),
+            "log_loss": {
+                cause: {o: round(float(np.mean([r["log_loss"][cause][o] for r in read])), 3) for o in plan.EXACT}
+                for cause in ("published", *PARTS, "all", "start")
+                if read
             },
-            "slope_error": round(float(np.mean([v["error"] for r in rows for v in r["links"].values()])), 5),
-            "slopes": {
-                q: round(float(np.mean([r["links"][q]["loss_per_gate"] for r in rows])), 4) for q in rows[0]["links"]
+            "scatter_all": {
+                o: round(float(np.std([r["log_loss"]["all"][o] for r in read])), 3) for o in plan.EXACT if read
             },
         }
     return {"schema": "iqm-link-check-simulation-v1", "trials": trials, "devices": out}

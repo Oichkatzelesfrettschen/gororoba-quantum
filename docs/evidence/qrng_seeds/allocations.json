@@ -2140,16 +2140,16 @@
   {
    "path": "tests/test_iqm_link_check.py",
    "name": "default_rng",
-   "value": 4047,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 4
-  },
-  {
-   "path": "tests/test_iqm_link_check.py",
-   "name": "default_rng",
    "value": 32575,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 5
+  },
+  {
+   "path": "scripts/iqm_link_check.py",
+   "name": "PERMUTATION_SEED",
+   "value": 5707,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 41
   }
  ],
  "runtime": [
