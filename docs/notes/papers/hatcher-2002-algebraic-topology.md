@@ -29,7 +29,7 @@ The printed page number is the PDF page index minus 9: PDF page 160 is printed p
 
 ## Mapping to this repository
 
-- [I] Row A5-383 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv), through the [a5-kernel-bundles record](../../evidence/a5-kernel-bundles/README.md), computes the cohomology of the mapping torus `M_-` of the antipodal map of `S^6`. Example 2.48 with `X = Y = S^6`, `f` the identity and `g` of degree -1 gives `H_0 = H_1 = Z`, `H_6 = Z/2` and zero otherwise.
+- [I] Row A5-383 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/README.md), through the [a5-kernel-bundles record](../../evidence/a5-kernel-bundles/README.md), computes the cohomology of the mapping torus `M_-` of the antipodal map of `S^6`. Example 2.48 with `X = Y = S^6`, `f` the identity and `g` of degree -1 gives `H_0 = H_1 = Z`, `H_6 = Z/2` and zero otherwise.
 - [I] The row uses cohomology. The derivation of p. 151 runs the same way for the cohomology of the pair `(Z, Y)` with arrows reversed: `... -> H^n(Z) -> H^n(Y) -> H^n(X) -> H^(n+1)(Z) -> ...` with middle map `f^* - g^*`. On `H^6(S^6)` it is `1 - (-1) = 2`, so `H^7(M_-) = Z/2`, and `H^0 = H^1 = Z`. The book does not state this form on the pages read.
 - [I] The degree -1 of the antipodal map of `S^6` is a standard fact that stands on no page read here.
 - [I] Theorem 3.15 with `Y = S^1`, whose integral cohomology is `Z` in degrees 0 and 1, gives `H^*(S^1 x M_-) = H^*(S^1) (x) H^*(M_-)`: `Z`, `Z^2`, `Z`, `Z/2`, `Z/2` in degrees 0, 1, 2, 7, 8. The torsion of `H^7(M_-)` causes no failure, because the freeness hypothesis falls on the circle factor alone.

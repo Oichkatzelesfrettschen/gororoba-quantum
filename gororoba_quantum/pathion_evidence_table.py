@@ -241,8 +241,10 @@ def ledger_cites(ledger: Iterable[Mapping[str, str]], run_dir: str) -> str:
     )
 
 
-def parse_ledger(text: str) -> list[dict[str, str]]:
-    return [dict(row) for row in csv.DictReader(io.StringIO(text), delimiter="\t")]
+def parse_ledger(*texts: str) -> list[dict[str, str]]:
+    """The rows of the ledger files given as text (the open and the resolved one), in id order."""
+    rows = [dict(row) for text in texts for row in csv.DictReader(io.StringIO(text), delimiter="\t")]
+    return sorted(rows, key=lambda row: row["id"])
 
 
 # ---------------------------------------------------------------- IBM

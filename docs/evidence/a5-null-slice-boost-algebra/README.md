@@ -128,7 +128,7 @@ Each statement is computed: an exact check of the record, named in parentheses, 
   spectrum {(alpha + beta)^2: n, (alpha - beta)^2: n, alpha^2 + beta^2: D - 2n} for every two-support operand
   alpha e_i + beta e_j. Statement 2 extends it from one spatial direction to a six-dimensional space, where
   K(x)^3 = r^2 K(x) replaces the block count.
-- Row A5-037 of the [exceptional-fibers ledger](../a5-exceptional-fibers/ledger.tsv) refutes a kernel lift of the
+- Row A5-037 of the [exceptional-fibers ledger](../a5-exceptional-fibers/README.md) refutes a kernel lift of the
   split-coordinate boost by constant kernel-pencil symmetries. Statement 5 is a related negative result on this
   slice, for pairs (X, Y) acting on L_y.
 - [a5-kernel-bundles](../a5-kernel-bundles/README.md) computes the K-theory of kernel bundles over strata; the

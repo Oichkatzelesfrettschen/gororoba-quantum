@@ -3,7 +3,7 @@
 This note records an offline, zero-QPU-spend recount of the A_5 exceptional-fiber ledger and a full-2026
 cross-provider provenance join across every retained hardware, simulator, and compute-kernel directory in
 `results/` regardless of run date. Every count below is recomputed programmatically by
-[scripts/a5_qpu_granular_audit.py](../../../scripts/a5_qpu_granular_audit.py) (`schema: a5-qpu-granular-audit-v4`)
+[scripts/a5_qpu_granular_audit.py](../../../scripts/a5_qpu_granular_audit.py) (`schema: a5-qpu-granular-audit-v4` at the pinned commit; from v5 on it reads the ledger as two files)
 and guarded by [tests/scripts/test_a5_qpu_granular_audit.py](../../../tests/scripts/test_a5_qpu_granular_audit.py).
 
 Tags: [E] computed from pinned files; [P] recorded in an existing repository evidence file; [I] repository deduction.

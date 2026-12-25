@@ -18,7 +18,7 @@ format does not carry.
 
 ## Sizes for the Iso fiber cone (17 generators, 68 quadrics)
 
-Recorded data (`docs/evidence/a5-exceptional-fibers/ledger.tsv`): row A5-294 gives the 68 quadrics and
+Recorded data (`docs/evidence/a5-exceptional-fibers/`): row A5-294 gives the 68 quadrics and
 h_2 = 85 over Q(i), and row A5-422 gives dimension 5 and degree 23 with the Hilbert function of the modular
 ideal in every degree. The h-vector (1, 12, 10) is the working value of the A_5 program: it has the recorded
 degree 1 + 12 + 10 = 23 and gives HF(d) = sum_i h_i binomial(d - i + 4, 4) with HF(1) = 17 and HF(2) = 85. A

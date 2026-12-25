@@ -1,0 +1,48 @@
+{
+ "calibration_set": "7e0a2ceb-14e5-4a6f-aa82-072e9751a054",
+ "cost": {
+  "adopted": {
+   "max_credits": 13.0,
+   "max_credits_per_job": 6.5
+  }
+ },
+ "decision": {
+  "frames_repeat_level": 0.005,
+  "log_loss_explained_within": 0.15,
+  "log_loss_recovered_below": 0.15,
+  "log_loss_unstable_above": 0.2,
+  "phi": 1.54,
+  "visible_standard_errors": 5.0
+ },
+ "frames_from": {
+  "case": "results/iqm/cases/a5-kernel-frames-garnet",
+  "cases_sha256": "3c7fb4fd50cd7cb5e20024182cac5d450da72c5a3155e2911608797e4793d94c",
+  "job": "first-a"
+ },
+ "jobs": {
+  "check-a": {
+   "expected_runtime": 7.534,
+   "seed": 31557
+  },
+  "check-b": {
+   "expected_runtime": 7.534,
+   "seed": 60036
+  }
+ },
+ "patch": [
+  "QB13",
+  "QB3",
+  "QB8",
+  "QB9"
+ ],
+ "same_set_as_the_lost_contrast": true,
+ "seed_source": {
+  "experiment": "a5-kernel-link-check-garnet",
+  "flag": "JOBS",
+  "script": "scripts/iqm_link_check.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#0",
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#1"
+  ]
+ }
+}

@@ -6,9 +6,10 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
-| [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
-| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
+| [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
+| [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
+| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
@@ -219,6 +220,7 @@ repository-relative; a branch name stands for its worktree.
 | [audit-kaggle-aer-runner.md](audit-kaggle-aer-runner.md) | tools/kaggle-aer-runner against main and the substrate-routing branch |
 | [audit-dangling-docs-references.md](audit-dangling-docs-references.md) | dangling references under docs/ on main |
 | [quandela-belenos-b1-repeat-case/reconciliation.md](quandela-belenos-b1-repeat-case/reconciliation.md) | Local codex round on the sim:belenos b1 completion-time repeat case (PR 960): job-level timing, six jobs, slot balance and the billing terms; with the brief |
+| [quandela-website-copies/record.md](quandela-website-copies/record.md) | removal of the copied legal terms and privacy policy of www.quandela.com (PR 1476) |
 | [open-issue-triage.md](open-issue-triage.md) | open issues checked against the named files |
 | [quantum-inspire-branch-pair-map.md](quantum-inspire-branch-pair-map.md) | the two Quantum Inspire branches and their merge order |
 | [open-gororoba-anf-degree-issue-draft.md](open-gororoba-anf-degree-issue-draft.md) | draft upstream issue for open_gororoba (ANF degree closed forms); not filed |
@@ -501,6 +503,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [cd-repeated-roots/README.md](cd-repeated-roots/README.md) | agy Neon high, opencode DeepSeek flash and two reads of the Advisor on the repeated roots of kernel compressions (PR 1412) |
 | [zero-product-jets-gate/README.md](zero-product-jets-gate/README.md) | agy Neon low, opencode Savant and a counsel panel (Sonnet, grok) on the on-demand gates of the zero-product jets record (PR 1397) |
 | [surreal-core-valuation-law/README.md](surreal-core-valuation-law/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the exact surreal core and the valuation laws of zero divisors (PR 1439): eight surviving mutations closed, a level-5 law added, its insufficiency shown by an example |
+| [level-five-criterion/README.md](level-five-criterion/README.md) | agy Helium and Neon, opencode Iceman and DeepSeek and the Advisor on the exact zero divisors of level 5 (PR 1469): fourteen surviving mutations closed, an example of Corollary 2 replaced, the open question narrowed to G(z) = 0 |
 | [hodgkin-kunneth-source/README.md](hodgkin-kunneth-source/README.md) | agy Neon low, a free opencode DeepSeek reader and a Sonnet counsel seat on the registration of Hodgkin's equivariant Künneth theorem (PR 1407) |
 | [bott-husemoller-sources/README.md](bott-husemoller-sources/README.md) | agy Helium and Neon, three opencode readers and a counsel panel of a Sonnet seat and grok on the registration of Bott's periodicity paper and Husemoller's cancellation theorem (PR 1411) |
 | [acquisition-decomposition/README.md](acquisition-decomposition/README.md) | agy Neon high, opencode DeepSeek and the Advisor on 13 claims and the count-level decomposition of 25 acquisitions (PR 1406) |
@@ -516,3 +519,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [padic-archive-section/README.md](padic-archive-section/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the p-adic section of the ChatGPT-archive note and its exact checks (PR 1437, PR 1443) |
 | [archive-lattice-point-tables/README.md](archive-lattice-point-tables/README.md) | agy Helium and Neon, opencode DeepSeek and the Advisor on the point-table section of the ChatGPT-archive note and its exact checks (PR 1457) |
 | [pr-keeps-fast-checks/README.md](pr-keeps-fast-checks/README.md) | A free opencode reader and the tier-three reader on `pr.yml` reduced to lint, types and spelling, with the test suites nightly in `full.yml` (PR 1454) |
+| [IQM job limits](iqm-job-limits/README.md) | The raised Emerald limits and who reads the earlier snapshot |

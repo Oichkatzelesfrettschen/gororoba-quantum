@@ -33,7 +33,7 @@ On the pages read from p. 202 on, the printed page number is the PDF page index 
 
 ## Mapping to this repository
 
-- [I] The [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md) and row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) use cells of `G_2` in degrees 0, 3, 5, 6, 8, 9, 11 and 14 with boundaries `d_6 = d_9 = 2`. This book is no source for the cells: they are Theorem 4.2 of [Mimura and Nishimoto 2002](mimura-nishimoto-2002-cellular-decomposition-g2.md). The boundaries are a deduction from those cells and the integral cohomology in [Borel 1954](borel-1954-homologie-groupes-de-lie-compacts.md), Théorème 17.2.
+- [I] The [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md) and row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/README.md) use cells of `G_2` in degrees 0, 3, 5, 6, 8, 9, 11 and 14 with boundaries `d_6 = d_9 = 2`. This book is no source for the cells: they are Theorem 4.2 of [Mimura and Nishimoto 2002](mimura-nishimoto-2002-cellular-decomposition-g2.md). The boundaries are a deduction from those cells and the integral cohomology in [Borel 1954](borel-1954-homologie-groupes-de-lie-compacts.md), Théorème 17.2.
 - [I] This book gives a second route to the boundaries, once the eight cells are given. Theorem 6.2 has one class in each of the eight degrees, so `d_6` and `d_9` are even. `Sq^1 x_5 = Sq^1 Sq^2 x_3 = Sq^3 x_3 = x_3^2` and `Sq^1 (x_3 x_5) = x_3^3` are nonzero, so each boundary is 2 times an odd number. The torsion list leaves 2 as the only torsion prime, so the odd number is 1 up to sign.
 
 ## Relevance
