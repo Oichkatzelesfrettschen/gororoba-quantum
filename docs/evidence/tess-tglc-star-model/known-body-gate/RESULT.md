@@ -24,7 +24,10 @@ each factor the ratio of two consecutive partial scores ([score_budget.py](../..
 
 Bodies of 0.91 e/s with a Gaussian of 0.8 px: 36 on 6 cores of sector 19 (injected after the star model), 24 on 4 tiles
 of 140 px in each strip (injected before it). The table file holds four decimals: the script asserts the identity at
-full precision for every body, and the printed values satisfy it within 0.003. Geometric means ([score-factors.tsv](score-factors.tsv),
+full precision for every body, and the printed values satisfy it within 0.003. The column increase holds the change of
+the track's own score, which differs from the response by the change of the weights: over the 432 bodies their ratio
+has a median of 1.0001 and lies between 0.991 and 1.022. The rerun that added the column returned every earlier
+column unchanged. Geometric means ([score-factors.tsv](score-factors.tsv),
 `score_factors.py table`):
 
 | Sector | Images | Background | Bodies | Score | Z0 | c | v | r | h | s |
