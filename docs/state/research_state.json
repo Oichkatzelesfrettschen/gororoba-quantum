@@ -4118,6 +4118,34 @@
       "question": "On a Garnet star that shares no qubit with the first one, do the same circuits read the complex nullity 4 of e_1 + i e_18 above its exact value again?"
     },
     {
+      "id": "iqm-garnet-mock-a5-kernel-frames-first-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T005319Z-garnet_mock-a5-kernel-frames-garnet-first-a",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "Does the garnet:mock station accept a job of 100 framed A_5 kernel circuits and what runtime does it estimate?"
+    },
+    {
+      "id": "iqm-garnet-mock-a5-kernel-frames-first-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T041751Z-garnet_mock-a5-kernel-frames-garnet-first-b",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "Does the garnet:mock station accept the framed A_5 kernel case rebuilt on the calibration set after the pause?"
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-frames-first-a",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "On the first Garnet star, is the reading of e_1 + i e_18 or e_1 + i e_10 displaced from its exact nullity as compiled, on the mean over random Pauli frames, or on neither (first of two jobs)?"
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-frames-first-b",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b",
+      "family": "A_5 complex kernel map in random Pauli frames on Garnet",
+      "question": "On the first Garnet star, is the reading of e_1 + i e_18 or e_1 + i e_10 displaced from its exact nullity as compiled, on the mean over random Pauli frames, or on neither (second of two jobs)?"
+    },
+    {
       "id": "iqm-garnet-mock-grover4-depth",
       "provider": "iqm",
       "run": "results/iqm/runs/2026-12-24T033638Z-garnet_mock-grover4-depth-garnet-grover",
@@ -18518,6 +18546,45 @@
       "acquisitions": [
         "iqm-garnet-a5-complex-kernel",
         "iqm-garnet-a5-complex-kernel-replicate"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-frames-first-star-quiet",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "On the Garnet star QB13, QB3, QB8, QB9 on one calibration set, the framed A_5 kernel case reads both operands quiet: the compiled circuits lie -0.12 +- 0.26 (e_1 + i e_18, exact 4) and -0.05 +- 0.13 (e_1 + i e_10, exact 8) off the exact nullity, and the means over 20 random Pauli frames -0.41 +- 0.15 and +0.08 +- 0.07, each below 3 standard errors or 0.3. The predicted compiled offset of +0.3 to +0.9 for e_1 + i e_18 did not occur.",
+      "boundary": "Two jobs within a minute on one star. The contrast of the e_1 + i e_18 circuits was 0.35 against 0.66 in the November runs, so the error of the compiled reading is twice the earlier one. The difference between frames misses its registered level 0.005 with p = 0.0053; its reading at shot noise alone is exploratory. The case separates no state of the chip from an effect of the new calibration.",
+      "documents": [
+        "results/iqm/proposals/a5-kernel-frames-garnet/CASE.md",
+        "docs/design/pauli-frame-spread.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/analysis.json",
+          "sha256": "48186e150ce90989268cfcf04542d2b4204a2b71e50d91507447129d56a9223e"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a/results.json",
+          "sha256": "ffb683176c1b705ae3f4a992e9323819548f91929c8c317471ad2827403f2499"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/results.json",
+          "sha256": "7abedd7fac6b8894c21dc4abd3fea50918f648391d718356f09e1c99dc5e7d13"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/prediction.json",
+          "sha256": "e085fbee4f4cc1c4ea855b9b78509343c2b14f580739640982caa64e36d8f883"
+        }
+      ],
+      "gates": {},
+      "acquisitions": [
+        "iqm-garnet-a5-kernel-frames-first-a",
+        "iqm-garnet-a5-kernel-frames-first-b"
       ],
       "assumptions": [],
       "depends_on": [],

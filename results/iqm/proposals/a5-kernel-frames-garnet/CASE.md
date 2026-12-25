@@ -1,6 +1,6 @@
 # IQM Garnet: the A_5 kernel circuits in random Pauli frames on two stars
 
-Status: approved. After the reviews the owner approved the two jobs of the first star, and a rebuild for a new calibration set within the same limits (question tool, 2026-12-24 Pacific). The second star is not approved.
+Status: the two jobs of the first star ran on 2026-12-25 (UTC; owner approval by question tool, 2026-12-24 Pacific). Both operands read quiet, so by the rule the second star is not sent.
 
 - Case directory: [a5-kernel-frames-garnet](../../cases/a5-kernel-frames-garnet/cases.json), built by `scripts/iqm_kernel_frames.py`.
 - `cases.json` sha256 `3c7fb4fd50cd7cb5e20024182cac5d450da72c5a3155e2911608797e4793d94c`; `prediction.json` sha256
@@ -66,6 +66,27 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 Job `first-a` ran on `garnet:mock` on 2026-12-25 (UTC) in `results/iqm/runs/2026-12-25T005319Z-garnet_mock-a5-kernel-frames-garnet-first-a`: 100 circuits completed, 0 credits, compile estimate 8.29 s against 7.96 s
 in the runtime model. The estimate of the mock runs above that of the chip: for the second-star case 8.12 s against 5.35 s, billed 6 s. The analysis refuses the run, as it must. The vendor returns no compiled form, so one pulse
 sequence for all frames rests on the submitted form and the vendor's published rule. The mock uses its own calibration set and keeps 25 percent of the shots, as its earlier runs did, so its counts say nothing about the chip.
+
+## Result
+
+Jobs `first-a` and `first-b` completed on calibration set `7e0a2ceb-14e5-4a6f-aa82-072e9751a054`: 6 s billed each, 6.00 credits together, 21.00 left. The rule was committed before the first job. Analysis: `analysis.json` in the run directory of `first-b`.
+
+| Operand | O, compiled | F, frame mean | frame means by job | frames differ (level 0.005) | verdict |
+|---|---:|---:|---:|---|---|
+| s124 (exact 4) | -0.12 +- 0.26 | -0.41 +- 0.15 | -0.48, -0.34 | no (p = 0.0053) | quiet |
+| s808 (exact 8) | -0.05 +- 0.13 | +0.08 +- 0.07 | +0.10, +0.06 | no (p = 0.086) | quiet |
+
+- **The prediction failed.** O of s124 was predicted between +0.3 and +0.9 and reads -0.12, within one standard error of the exact value. By the rule stated before the run this counts against a stable displacement: the circuits are those that read
+  +0.83 on 2026-11-28 (3.3 standard errors away) and +0.41 on 2026-11-30 (1.8). The bias of November belongs to a state of the chip, or to a cause that this calibration removed. The run does not tell these apart.
+- **Averaging did not help here.** The compiled circuit lies nearer the exact value than the frame mean does. F of s124 is 2.7 standard errors low, below the threshold of 3.
+- Controls: equal circuits agree (chi-square 9.4 on 20 and 12.3 on 12 degrees of freedom), and the kept share of frames scatters as that of equal copies does (ratio 1.07, p = 0.47).
+
+Exploratory, read after the verdict:
+
+- "Frames differ" for s124 misses its level by 0.0003. The factor 1.54 on the noise came from the November runs, and equal circuits show no excess here (0.47 per degree of freedom for s124). At shot noise alone the difference has p = 0.00001. The two sendings of one
+  frame agree within 0.07 in both jobs, while frames range from -1.9 to +0.6. Frames of s124 therefore probably differ by about 0.5; a new run with a level set for its own noise would have to show it.
+- The contrast of the compiled s124 circuits is 0.35, against 0.66 in both November runs (s808: 0.59 against 0.82 and 0.84). That doubles the error of O and makes this run weaker than planned. The listed CZ fidelities of the star are 0.986 to 0.989 against 0.990 to 0.993; whether that
+  accounts for the loss is not computed.
 
 ## Residual risk
 

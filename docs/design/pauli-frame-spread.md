@@ -167,6 +167,11 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
   The Kingston part of this plan therefore needs a decoupled arm before its frames say anything new.
 - **Idle phases are no candidate on Garnet.** Three qubits of an s124 circuit idle for 1.5 to 1.9 us of 2.6. A static offset of 5 to 40 kHz in those gaps leaves the simulated reading of s124 between -0.24 and +0.04 (five draws a size, exploratory), against +0.41 to +0.83 measured.
 
+## Garnet, first star: result
+
+Both operands read quiet on 2026-12-25 (UTC). O of s124 is -0.12 +- 0.26, outside the predicted +0.3 to +0.9, so the displacement of November did not return on the same circuits. The second star was not sent. Numbers, controls and exploratory readings:
+[case record](../../results/iqm/proposals/a5-kernel-frames-garnet/CASE.md).
+
 ## Limits
 
 - The simulation holds five causes. A chip can combine them or show another; the rule needs none of them, and its rates do.

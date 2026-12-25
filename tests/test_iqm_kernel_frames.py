@@ -154,3 +154,13 @@ def test_a_stopped_sequence_reports_whole_stars_only(monkeypatch: pytest.MonkeyP
 def test_the_four_ceilings_fit_the_balance() -> None:
     require(case.MAX_CREDITS * len(case.JOBS) <= 27, "the ceilings together stay within 27 credits")
     require([star for star, _ in case.JOBS.values()] == ["first", "second", "second", "first"], "mirrored stars")
+
+
+def test_the_retained_runs_give_the_recorded_analysis() -> None:
+    runs = case.ROOT / "results/iqm/runs"
+    first, second = (
+        runs / "2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a",
+        runs / "2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b",
+    )
+    recorded = json.loads((second / "analysis.json").read_text(encoding="utf-8"))
+    require(case.analyze_runs([first, second], case.CASE_DIR) == recorded, "the analysis replays from the raw shots")
