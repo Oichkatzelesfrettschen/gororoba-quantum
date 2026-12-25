@@ -2031,6 +2031,20 @@
    "value": 38776,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 540
+  },
+  {
+   "path": "scripts/surreal_derive.py",
+   "name": "Random",
+   "value": 21753,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 41
+  },
+  {
+   "path": "scripts/surreal_derive.py",
+   "name": "Random",
+   "value": 40052,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 42
   }
  ],
  "runtime": [
@@ -4368,6 +4382,11 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
    "path": "scripts/cd_null_operand_kernels.py",
    "reason": "Seeds of the null-operand kernel record: values 0 to 19 seed one generator for each of its twenty cases (level, prime, element type), in the order of sample_items; values 20 to 40 seed the strata record, value 41 seeds a test of its rule, and values 42 to 63 stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T001114Z.json",
+   "path": "scripts/cd_gram_moment_scaling.py",
+   "reason": "Values 0 to 316 supply the basis indices, coefficient bytes and greedy start indices of the Gram-sampler moment-scaling record, read in stamp order by the moment-levels cursor (one byte per index at n <= 8; 53 repeated indices and one coefficient byte of law C skipped); the remaining values stay unused."
   }
  ]
 }
