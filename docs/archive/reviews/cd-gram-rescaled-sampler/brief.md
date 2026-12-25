@@ -12,6 +12,9 @@ Try to falsify each claim; give file, line, the claim and the evidence that brea
 3. The weighted block route computes q_i exactly; the self-test identities (the full sum equals the moment, block route equals
    enumeration) can fail; find a wrong producer that passes the self-test, the tests and validate.
 4. Every README number equals or bounds outward what result.json gives, and the monomial values match the cited records.
-5. The Pauli-grouped boundary and the scope of "best estimator" are stated no wider than the evidence.
+5. The Pauli-grouped sampler (predictions-addendum.md, committed before its second moment): the group-algebra block route
+   (pauli_q, walsh_2d) computes its q_i exactly; R5 and the R6 failure on the tie support are reported as the record shows;
+   the best-estimator claim per cell and the density statement are no wider than the 62 cells.
+6. The fixes for the first reader's findings in record.md hold; find a mutant the new controls still pass.
 
 Output: a Markdown report, findings by severity with evidence, then the claims you could not falsify.
