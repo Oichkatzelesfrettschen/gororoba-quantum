@@ -1,8 +1,9 @@
-"""The model with a center outside its qubit levels meets the pulse model without it, and the record replays."""
+"""The star model meets the pulse model without its new terms, each term does what it says, and the record holds."""
 
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -15,10 +16,27 @@ import iqm_center_dropout as dropout  # noqa: E402
 
 import coupler_probe_analysis as probe  # noqa: E402
 
+PATCH = ("QB13", "QB3", "QB8", "QB9")
+
 
 def require(condition: bool, message: str) -> None:
     if not condition:
         raise AssertionError(message)
+
+
+def turn(qubit: str, angle: float, phase: float = 0.0) -> dict:
+    return {"name": "prx", "locus": [qubit], "args": {"angle": angle, "phase": phase}}
+
+
+def circuit(*steps: dict) -> dropout.Family:
+    end = {"name": "measure", "locus": list(PATCH), "args": {}}
+    return dropout.families([{"name": "one", "instructions": [*steps, end]}], PATCH)[0]
+
+
+def star(**values: float) -> dropout.Errors:
+    """A star without errors beside the values."""
+    clean = dropout.Errors([1e3] * 4, [1e3] * 4, [0.0] * 4, dict.fromkeys(dropout.LEAVES, 0.0), [(0.0, 0.0)] * 4, 0, 0)
+    return clean.with_values(values)
 
 
 @pytest.fixture(scope="module")
@@ -26,30 +44,49 @@ def data() -> dropout.Data:
     return dropout.load()
 
 
-def test_without_center_errors_the_shares_are_those_of_the_pulse_model(data: dropout.Data) -> None:
-    circuits = [*data.probes[:3], *data.kernel[:2]]
+def test_without_new_terms_the_shares_are_those_of_the_pulse_model(data: dropout.Data) -> None:
+    circuits = [*data.probes[:2], data.kernel[0], *data.compiled[:3]]
+    angles = {round(abs(s["args"]["angle"]), 6) for c in circuits for s in c["instructions"] if s["name"] == "prx"}
+    require(len(angles) > 1, "every angle is a quarter turn, so the pulse count is untested")
     device = dropout.link.device_of(dropout.RUNS[0])
     device.readout = list(data.errors.readout)
+    device.count_pulses = True
     want = probe.laws_of((device, circuits, np.zeros(probe.model.PARAMETERS)))
-    found = dropout.shares(dropout.families(circuits, data.patch), data.errors)
-    for name, law in found.items():
+    for name, law in dropout.shares(dropout.families(circuits, data.patch), data.errors).items():
         require(bool(np.allclose(law, want[name], atol=1e-10)), f"{name}: {np.abs(law - want[name]).max()}")
 
 
-def test_an_absent_center_reads_one_and_every_error_keeps_the_sum(data: dropout.Data) -> None:
-    rows = dropout.families(data.probes[:2], data.patch)
-    gone = data.errors.with_values({"dropout": 1.0})
-    ones = dropout.BITS[dropout.CENTER] == 1
-    for law in dropout.shares(rows, gone).values():
-        require(abs(law[ones].sum() - (1 - data.errors.readout[dropout.CENTER][1])) < 1e-9, f"{law[ones].sum()}")
-    every = {name: dropout.BOUNDS[name.partition(":")[0]][0] for name in dropout.MODELS["dropout and leakage"]}
-    for law in dropout.shares(rows, data.errors.with_values(every)).values():
-        require(abs(law.sum() - 1) < 1e-9 and law.min() > 0, f"sum {law.sum()}, least {law.min()}")
+def test_an_absent_center_ignores_pulses_and_dephases_its_neighbor() -> None:
+    cz = {"name": "cz", "locus": ["QB3", "QB8"], "args": {}}
+    back = [turn("QB3", math.pi / 2), cz, turn("QB3", -math.pi / 2)]
+    leaf = dropout.BITS[1] == 1
+    center = dropout.BITS[dropout.CENTER] == 1
+    here = dropout.distributions(circuit(*back), star())[0]
+    require(here[leaf].sum() < 1e-9, f"a present center in 0 moves the leaf: {here[leaf].sum()}")
+    gone = dropout.distributions(circuit(turn("QB8", math.pi), *back), star(dropout=1.0, one=0.7))[0]
+    require(abs(gone[leaf].sum() - 0.5) < 1e-9, f"the leaf keeps its phase: {gone[leaf].sum()}")
+    require(abs(gone[center].sum() - 0.7) < 1e-9, f"the center reads 1 in {gone[center].sum()}")
 
 
-def test_the_record_orders_the_models_as_its_document_states() -> None:
+def test_scrambled_shots_are_uniform_and_grow_per_cz_where_stated() -> None:
+    cz = {"name": "cz", "locus": ["QB3", "QB8"], "args": {}}
+    once = dropout.distributions(circuit(turn("QB3", math.pi), cz, cz), star(scrambled=0.16))[0]
+    require(abs(once[0] - 0.01) < 1e-9 and abs(once[2] - 0.85) < 1e-9, f"{once[[0, 2]]}")
+    each = dropout.distributions(circuit(turn("QB3", math.pi), cz, cz), star(**{"scrambled per CZ": 0.1}))[0]
+    require(abs(each[0] - 0.19 / 16) < 1e-9, f"{each[0]}")
+
+
+def test_the_record_carries_the_verdicts_of_its_document() -> None:
     held = json.loads(dropout.RECORD.read_text(encoding="utf-8"))
-    for cell, row in held["cells"].items():
-        sums = row["sums"]
-        registered = ["couplers", "center pulses", "center dropout"]
-        require(min(registered, key=sums.__getitem__) == "center dropout", f"{cell}: {sums}")
+    for cell, row in held["registered_framed_pearson"].items():
+        sums, falls = row["sums"], row["falls"]
+        require(min(sums, key=sums.__getitem__) == "center dropout", f"{cell}: {sums}")
+        fall, error = falls["center pulses to center dropout"]
+        require((fall >= 2 * error) == cell.startswith("s124"), f"{cell}: {fall} +- {error}")
+    for cell, row in held["compiled_deviance"].items():
+        fall, error = row["falls"][f"beside to {dropout.REVISED}"]
+        require((fall >= 2 * error) == cell.startswith("s124"), f"{cell}: {fall} +- {error}")
+        fall, error = row["falls"][f"pulse, dropout, scrambled to {dropout.REVISED}"]
+        require(abs(fall) >= 2 * error and (fall > 0) == cell.startswith("s124"), f"{cell}: {fall} +- {error}")
+    left = held["models"][dropout.REVISED]["kernel_log_loss_left"]
+    require(max(abs(v) for job in left for v in job.values()) <= 0.15, f"{left}")

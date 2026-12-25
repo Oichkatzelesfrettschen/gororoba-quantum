@@ -1,20 +1,22 @@
-"""Loss on the center qubit of the first Garnet star, fitted to its coupler circuits and scored on its kernel circuits.
+"""Where the shots of the first Garnet star go wrong, from its coupler circuits, tested on its kernel circuits.
 
-Reads the two retained jobs of the coupler check (scripts/iqm_link_check.py). Each model is fitted to the 64 coupler and
-star circuits alone, by the full outcome distributions, and then scored on the 80 framed kernel circuits:
+Reads the two retained jobs of the coupler check (scripts/iqm_link_check.py). Each model is fitted to the outcome
+distributions of the 64 coupler and star circuits alone and then scored on the framed and the compiled kernel circuits.
+Every model holds a loss and a dephasing per CZ and T1 and T2 of the three leaves, and adds to them:
 
-- couplers: loss and dephasing per CZ, and T1 and T2 of the three leaves;
-- center pulses: also a loss per quarter turn of the center;
-- center dropout: also a share of shots in which the center has left its two qubit levels before the first CZ;
-- dropout and leakage: also a move of the center out of |11> at each CZ, and a return.
+- pulse: a loss of the center QB8 per quarter turn;
+- beside: a loss of the center per CZ, one value per coupler;
+- dropout: a share of the shots in which the center has left its two qubit levels before the first CZ; it then
+  ignores its pulses, dephases a neighbor at each CZ, and reads 1 with the share one;
+- scrambled: a share of the shots whose four qubits end at random;
+- scrambled per CZ: the same as a share per CZ gate.
 
-A center outside the qubit levels reads 1, ignores its pulses, and a CZ with it leaves the neighbor dephased. The start
-is a stand-in for an early event: these circuits do not place it in time, and the readout circuits exclude it before the
-first pulse. A loss per center pulse and a loss of the center per CZ enter all circuits in nearly one ratio and are not
-separable.
+The start is a stand-in for an early event; these circuits do not place it in time. The models of PREDICTION.md keep
+the parameters of their weighted least-squares fit; the revised ones maximize the multinomial likelihood.
 
 Usage: "$PYTHON" scripts/iqm_center_dropout.py (--fit | --check) [--out FILE]
---fit fits the models and writes the record; --check recomputes every figure of the record from its parameters.
+--fit fits the revised models, keeps the registered parameters of the record and writes it; --check recomputes every
+figure of the record from its parameters.
 """
 
 from __future__ import annotations
@@ -45,7 +47,7 @@ RUNS = [
     ROOT / "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b",
 ]
 RECORD = ROOT / "docs/evidence/iqm-garnet-center-dropout/result.json"
-SCHEMA = "iqm-center-dropout-v1"
+SCHEMA = "iqm-center-dropout-v2"
 CENTER, LEAVES = 2, (0, 1, 3)
 SLOT = {0: 0, 1: 1, 3: 2}  # bit of each leaf in the block of the absent center
 BITS = np.array([[i >> q & 1 for i in range(16)] for q in range(4)])
@@ -61,16 +63,24 @@ BOUNDS = {  # start, least, greatest; times in microseconds, dephasing as 1 - ke
     "center": (0.005, 0.0, 0.3),
     "pair": (0.005, 0.0, 0.3),
     "pulse": (0.002, 0.0, 0.2),
+    "beside": (0.02, 0.0, 0.3),
     "dropout": (0.05, 0.0, 0.9),
-    "leak": (0.02, 0.0, 0.5),
-    "return": (0.05, 0.0, 0.9),
+    "one": (0.8, 0.0, 1.0),
+    "scrambled": (0.02, 0.0, 0.5),
+    "scrambled per CZ": (0.002, 0.0, 0.1),
 }
-COUPLERS = [f"{kind}:{q}" for kind in ("cz", "t1", "t2", "leaf", "center", "pair") for q in LEAVES]
+COUPLERS = [f"{kind}:{q}" for kind in ("cz", "t1", "t2", "leaf", "pair") for q in LEAVES]
+BESIDE = [f"beside:{q}" for q in LEAVES]
+REVISED = "beside, dropout, scrambled"
+REGISTERED = ("couplers", "center pulses", "center dropout")
 MODELS = {
-    "couplers": COUPLERS,
-    "center pulses": [*COUPLERS, "pulse"],
-    "center dropout": [*COUPLERS, "pulse", "dropout"],
-    "dropout and leakage": [*COUPLERS, "pulse", "dropout", *(f"leak:{q}" for q in LEAVES), "return"],
+    "pulse": [*COUPLERS, "pulse"],
+    "beside": [*COUPLERS, *BESIDE],
+    "beside, dropout": [*COUPLERS, *BESIDE, "dropout", "one"],
+    "beside, scrambled": [*COUPLERS, *BESIDE, "scrambled"],
+    "beside, dropout, scrambled": [*COUPLERS, *BESIDE, "dropout", "one", "scrambled"],
+    "beside, dropout, scrambled per CZ": [*COUPLERS, *BESIDE, "dropout", "one", "scrambled per CZ"],
+    "pulse, dropout, scrambled": [*COUPLERS, "pulse", "dropout", "one", "scrambled"],
 }
 
 
@@ -86,8 +96,11 @@ class Errors:
     quarter: float
     cz_time: float
     dropout: float = 0.0
-    back: float = 0.0
-    leak: dict[int, float] = field(default_factory=lambda: dict.fromkeys(LEAVES, 0.0))
+    one: float = 1.0
+    scrambled: float = 0.0
+    scrambled_per_cz: float = 0.0
+    per_pulse: bool = False  # whether prx is a loss per pulse; the published figure is one per PRX
+    beside: dict[int, float] = field(default_factory=lambda: dict.fromkeys(LEAVES, 0.0))
     kept: dict[int, list[float]] = field(default_factory=lambda: {q: [1.0, 1.0, 1.0] for q in LEAVES})
 
     def with_values(self, values: dict[str, float]) -> Errors:
@@ -100,13 +113,11 @@ class Errors:
             elif kind in ("leaf", "center", "pair"):
                 out.kept[q][("leaf", "center", "pair").index(kind)] = 1 - value
             elif kind == "pulse":
-                out.prx[CENTER] = value
-            elif kind == "dropout":
-                out.dropout = value
-            elif kind == "return":
-                out.back = value
+                out.prx[CENTER], out.per_pulse = value, True
+            elif kind in ("cz", "beside"):
+                getattr(out, kind)[q] = value
             else:
-                {"cz": out.cz, "leak": out.leak}[kind][q] = value
+                setattr(out, kind.lower().replace(" ", "_"), value)
         return out
 
 
@@ -141,11 +152,21 @@ def differ(bits: Array, kept: float) -> Array:
     return np.where(bits[:, None] != bits[None, :], kept, 1.0)
 
 
-def distributions(steps: Sequence[tuple[str, tuple[int, ...]]], gates: list[Array | None], errors: Errors) -> Array:
+@dataclass
+class Family:
+    """Circuits with one sequence of steps."""
+
+    steps: tuple[tuple[str, tuple[int, ...], int], ...]  # name, qubits, pulses played
+    gates: list[Array | None]
+    names: list[str]
+    measured: list[tuple[int, ...]]
+
+
+def distributions(family: Family, errors: Errors) -> Array:
     """Outcome shares over the 16 states, by circuit, of circuits with one sequence of steps.
 
     rho holds the shots with the center in its qubit levels, away (over the leaves alone) the others."""
-    batch = next(g.shape[0] for g in gates if g is not None)
+    batch = len(family.names)
     rho, away = np.zeros((batch, 16, 16), dtype=complex), np.zeros((batch, 8, 8), dtype=complex)
     rho[:, 0, 0], away[:, 0, 0] = 1 - errors.dropout, errors.dropout
     clock = [0.0] * 4
@@ -158,16 +179,17 @@ def distributions(steps: Sequence[tuple[str, tuple[int, ...]]], gates: list[Arra
                 away = waited(away, SLOT[q], time - clock[q], errors.t1[q], errors.t2[q])
         clock[q] = time
 
-    for (name, qubits), gate in zip(steps, gates, strict=True):
+    for (name, qubits, pulses), gate in zip(family.steps, family.gates, strict=True):
         start = max(clock[q] for q in qubits)
         for q in qubits:
             until(q, start)
         if gate is not None:
             q = qubits[0]
-            rho = mixed(turned(rho, gate, q), q, errors.prx[q])
+            loss = 1 - (1 - errors.prx[q]) ** (pulses if errors.per_pulse else 1)
+            rho = mixed(turned(rho, gate, q), q, loss)
             if q != CENTER:
-                away = mixed(turned(away, gate, SLOT[q]), SLOT[q], errors.prx[q])
-            clock[q] = start + errors.quarter
+                away = mixed(turned(away, gate, SLOT[q]), SLOT[q], loss)
+            clock[q] = start + pulses * errors.quarter
             continue
         if name != "cz":
             raise ValueError(f"no rule for {name}")
@@ -176,29 +198,23 @@ def distributions(steps: Sequence[tuple[str, tuple[int, ...]]], gates: list[Arra
         sign = 1.0 - 2.0 * (x * c)
         rho = rho * np.outer(sign, sign)
         away = away * differ(alone, 0.0)
-        if errors.leak[q] > 0:
-            both = np.flatnonzero(x * c == 1)
-            target = TO_LEAVES[both - 2**q]
-            moved = errors.leak[q] * rho[:, both[:, None], both]
-            stay = np.where(x * c == 1, math.sqrt(1 - errors.leak[q]), 1.0)
-            rho = rho * np.outer(stay, stay)
-            away[:, target[:, None], target] += moved
-        if errors.leak[q] > 0 or errors.back > 0:
-            share = 1 - math.exp(-2 * errors.cz_time / errors.t1[CENTER]) + errors.back
-            rho[:, READS_ONE[:, None], READS_ONE] += share * away
-            away = (1 - share) * away
         rho = (1 - errors.cz[q]) * rho + errors.cz[q] * mixed(mixed(rho, q, 1.0), CENTER, 1.0)
+        rho = mixed(rho, CENTER, errors.beside[q])
         away = mixed(away, SLOT[q], errors.cz[q])
         for bits, kept in zip((x, c, x ^ c), errors.kept[q], strict=True):
             rho = rho * differ(bits, kept)
-        away = away * differ(alone, errors.kept[q][0] * errors.kept[q][2])
         for z in qubits:
             clock[z] = start + errors.cz_time
     end = max(clock)
     for q in range(4):
         until(q, end)
     law = np.real(np.einsum("bii->bi", rho)).copy()
-    law[:, READS_ONE] += np.real(np.einsum("bii->bi", away))
+    gone = np.real(np.einsum("bii->bi", away))
+    law[:, READS_ONE] += errors.one * gone
+    law[:, READS_ONE - (1 << CENTER)] += (1 - errors.one) * gone
+    count = sum(name == "cz" for name, _, _ in family.steps)
+    lost = 1 - (1 - errors.scrambled) * (1 - errors.scrambled_per_cz) ** count
+    law = (1 - lost) * law + lost / 16
     for q in range(4):
         up, down = errors.readout[q]
         other = law[:, np.arange(16) ^ (1 << q)]
@@ -206,21 +222,18 @@ def distributions(steps: Sequence[tuple[str, tuple[int, ...]]], gates: list[Arra
     return np.asarray(law)
 
 
-@dataclass
-class Family:
-    """Circuits with one sequence of steps."""
-
-    steps: tuple[tuple[str, tuple[int, ...]], ...]
-    gates: list[Array | None]
-    names: list[str]
-    measured: list[tuple[int, ...]]
+def pulses_of(step: Circuit) -> int:
+    """Pulses of a PRX under the vendor's compiler: a quarter turn is one, any other angle two."""
+    if step["name"] != "prx":
+        return 0
+    return 1 if math.isclose(abs(step["args"]["angle"]), math.pi / 2, abs_tol=1e-6) else 2
 
 
 def families(circuits: list[Circuit], patch: Sequence[str]) -> list[Family]:
     grouped: dict[Any, list[Circuit]] = {}
     for circuit in circuits:
         steps = tuple(
-            (s["name"], tuple(patch.index(q) for q in s["locus"]))
+            (s["name"], tuple(patch.index(q) for q in s["locus"]), pulses_of(s))
             for s in circuit["instructions"]
             if s["name"] != "measure"
         )
@@ -229,7 +242,7 @@ def families(circuits: list[Circuit], patch: Sequence[str]) -> list[Family]:
     for steps, rows in grouped.items():
         plays = [[s for s in c["instructions"] if s["name"] != "measure"] for c in rows]
         gates: list[Array | None] = []
-        for n, (name, _) in enumerate(steps):
+        for n, (name, _, _) in enumerate(steps):
             if name != "prx":
                 gates.append(None)
                 continue
@@ -247,7 +260,7 @@ def families(circuits: list[Circuit], patch: Sequence[str]) -> list[Family]:
 def shares(rows: list[Family], errors: Errors) -> dict[str, Array]:
     out = {}
     for one in rows:
-        for name, law, read in zip(one.names, distributions(one.steps, one.gates, errors), one.measured, strict=True):
+        for name, law, read in zip(one.names, distributions(one, errors), one.measured, strict=True):
             out[name] = np.bincount(
                 sum(BITS[q] << n for n, q in enumerate(read)), weights=law, minlength=2 ** len(read)
             )
@@ -260,6 +273,7 @@ class Data:
     order: list[list[str]]
     probes: list[Circuit]
     kernel: list[Circuit]
+    compiled: list[Circuit]
     patch: tuple[str, ...]
     errors: Errors  # published loss, measured readout
 
@@ -271,6 +285,7 @@ def load(runs: list[Path] | None = None) -> Data:
     counts: dict[str, Array] = {}
     probes: list[Circuit] = []
     kernel: list[Circuit] = []
+    compiled: list[Circuit] = []
     order: list[list[str]] = []
     for n, job in enumerate(link.JOBS):
         table, circuits = found[job][:2]
@@ -279,10 +294,18 @@ def load(runs: list[Path] | None = None) -> Data:
         order.append([c["name"] for c in named])
         probes += [c for c in named if c["name"].startswith(("link", "star"))]
         kernel += [c for c in named if probe.is_kernel(c["name"]) and "-f" in c["name"]]
+        compiled += [c for c in named if probe.is_kernel(c["name"]) and "-f" not in c["name"]]
     readout = [(float(up), float(down)) for up, down in probe.readout_of(counts, 4)]
     times = (list(device.t1), list(device.t2), list(device.prx))
     errors = Errors(*times, dict(device.cz), readout, device.quarter, device.cz_time)
-    return Data(counts, order, probes, kernel, tuple(device.patch), errors)
+    return Data(counts, order, probes, kernel, compiled, tuple(device.patch), errors)
+
+
+def deviance(counts: Array, law: Array) -> Array:
+    """Signed root of each outcome's part of twice the log likelihood ratio against the observed shares."""
+    expected = counts.sum() * np.maximum(law, 1e-9)
+    part = np.where(counts > 0, counts * np.log(np.maximum(counts, 1e-9) / expected), 0.0) - counts + expected
+    return np.asarray(np.sign(counts - expected) * np.sqrt(2 * np.maximum(part, 0)))
 
 
 def fit(item: tuple[Data, str]) -> dict[str, float]:
@@ -295,15 +318,10 @@ def fit(item: tuple[Data, str]) -> dict[str, float]:
 
     def residual(x: Array) -> Array:
         errors = data.errors.with_values(dict(zip(names, x * start, strict=True)))
-        parts = []
-        for name, law in shares(rows, errors).items():
-            shots = data.counts[name].sum()
-            seen = data.counts[name] / shots
-            parts.append((seen - law) / np.sqrt(np.maximum(seen, 2 / shots) / shots))
-        return np.concatenate(parts)
+        return np.concatenate([deviance(data.counts[n], law) for n, law in shares(rows, errors).items()])
 
     bounds = (least / start, greatest / start)
-    found = least_squares(residual, np.ones(len(names)), bounds=bounds, diff_step=1e-3, max_nfev=150, ftol=1e-5)
+    found = least_squares(residual, np.ones(len(names)), bounds=bounds, diff_step=1e-3, max_nfev=150, ftol=1e-6)
     if found.status <= 0:
         raise RuntimeError(f"{model}: no convergence after {found.nfev} evaluations")
     return {n: round(float(v), 5) for n, v in zip(names, found.x * start, strict=True)}
@@ -327,44 +345,74 @@ def center_excess(data: Data, laws: dict[str, Array]) -> list[Array]:
     return out
 
 
+def leaves_wrong_together(data: Data, laws: dict[str, Array] | None = None) -> int:
+    """Shots of the circuits on basis states with all three leaves wrong and the center right, seen or modeled."""
+    total = 0.0
+    for circuit in data.probes:
+        name = circuit["name"]
+        if "-zz-" in name:
+            ideal = probe.ideal_bits(circuit, data.patch)
+            hit = np.all([(BITS[q] != ideal[q]) == (q != CENTER) for q in range(4)], axis=0)
+            law = data.counts[name] if laws is None else laws[name] * data.counts[name].sum()
+            total += float(law[hit].sum())
+    return round(total)
+
+
+def cells(sums: dict[str, dict[str, float]], against: list[tuple[str, str]]) -> dict[str, Any]:
+    """Sums per operand and job, and falls between models with the spread between circuits as their error."""
+    out = {}
+    for operand in ("s124", "s808"):
+        for n, job in enumerate(link.JOBS):
+            names = [k for k in next(iter(sums.values())) if k.startswith(operand) and k.endswith(f"@{n}")]
+            table = {m: np.array([v[k] for k in names]) for m, v in sums.items()}
+            falls = {}
+            for before, after in against:
+                step = table[before] - table[after]
+                falls[f"{before} to {after}"] = [round(step.sum()), round(step.std() * math.sqrt(len(step)))]
+            totals = {m: round(v.sum()) for m, v in table.items()}
+            out[f"{operand} {job}"] = {"circuits": len(names), "sums": totals, "falls": falls}
+    return out
+
+
 def scored(data: Data, parameters: dict[str, dict[str, float]]) -> dict[str, Any]:
-    probes, kernel = families(data.probes, data.patch), families(data.kernel, data.patch)
-    out: dict[str, Any] = {"models": {}, "cells": {}}
-    sums: dict[str, dict[str, float]] = {}
+    probes, framed = families(data.probes, data.patch), families(data.kernel, data.patch)
+    compiled = families(data.compiled, data.patch)
+    models, chi, near_framed, near_compiled = {}, {}, {}, {}
     for model, values in parameters.items():
         errors = data.errors.with_values(values)
-        near, far = shares(probes, errors), shares(kernel, errors)
-        sums[model] = {n: pearson(data.counts[n], law) for n, law in far.items()}
-        remainder = []
+        near, far, other = shares(probes, errors), shares(framed, errors), shares(compiled, errors)
+        chi[model] = {n: pearson(data.counts[n], law) for n, law in far.items()}
+        near_framed[model] = {n: float((deviance(data.counts[n], law) ** 2).sum()) for n, law in far.items()}
+        near_compiled[model] = {n: float((deviance(data.counts[n], law) ** 2).sum()) for n, law in other.items()}
+        left = []
         for n in range(len(link.JOBS)):
             mine = {k: v for k, v in far.items() if k.endswith(f"@{n}")}
             law = probe.kernel_contrast(mine, "f")
             seen = probe.kernel_contrast({k: data.counts[k] / data.counts[k].sum() for k in mine}, "f")
-            remainder.append({o: round(math.log(law[o] / seen[o]), 3) for o in sorted(law)})
-        excess = center_excess(data, near)
-        out["models"][model] = {
+            left.append({o: round(math.log(law[o] / seen[o]), 3) for o in sorted(law)})
+        models[model] = {
             "parameters": values,
-            "probe_sum": round(sum(pearson(data.counts[n], law) for n, law in near.items())),
+            "probe_deviance": round(sum(float((deviance(data.counts[n], law) ** 2).sum()) for n, law in near.items())),
+            "probe_pearson": round(sum(pearson(data.counts[n], law) for n, law in near.items())),
             "probe_freedom": 15 * len(near) - len(values),
-            "kernel_log_loss_left": remainder,
-            "center_scatter": [round(float(e.std()), 3) for e in excess],
-            "center_neighbor_correlation": [round(float(np.corrcoef(e[:-1], e[1:])[0, 1]), 2) for e in excess],
+            "kernel_log_loss_left": left,
+            "center_scatter": [round(float(e.std()), 3) for e in center_excess(data, near)],
+            "leaves_wrong_together": leaves_wrong_together(data, near),
         }
     zeros = [v for k, v in data.counts.items() if k.startswith("read-") and k.split("-")[1][CENTER] == "0"]
     ones = [float(v[BITS[CENTER] == 1].sum() / v.sum()) for v in zeros]
-    out["center_reads_one_without_cz"] = [round(float(np.mean(ones)), 4), round(max(ones), 4)]
-    ranked = list(parameters)
-    for operand in ("s124", "s808"):
-        for n in range(len(link.JOBS)):
-            names = [k for k in sums[ranked[0]] if k.startswith(operand) and k.endswith(f"@{n}")]
-            table = {m: np.array([sums[m][k] for k in names]) for m in ranked}
-            falls = {}
-            for before, after in zip(ranked[:-1], ranked[1:], strict=True):
-                step = table[before] - table[after]
-                falls[f"{before} to {after}"] = [round(step.sum()), round(step.std() * math.sqrt(len(step)))]
-            totals = {m: round(v.sum()) for m, v in table.items()}
-            out["cells"][f"{operand} {list(link.JOBS)[n]}"] = {"circuits": len(names), "sums": totals, "falls": falls}
-    return out
+    first = {m: chi[m] for m in REGISTERED if m in chi}
+    pairs = [(m, REVISED) for m in parameters if m != REVISED] if REVISED in parameters else []
+    return {
+        "models": models,
+        "leaves_wrong_together_seen": leaves_wrong_together(data),
+        "center_reads_one_without_pulse": [round(float(np.mean(ones)), 4), round(max(ones), 4)],
+        "registered_framed_pearson": cells(
+            first, [("couplers", "center pulses"), ("center pulses", "center dropout"), ("couplers", "center dropout")]
+        ),
+        "framed_deviance": cells(near_framed, pairs),
+        "compiled_deviance": cells(near_compiled, pairs) if data.compiled else {},
+    }
 
 
 def record(parameters: dict[str, dict[str, float]], data: Data) -> str:
@@ -381,8 +429,10 @@ def main() -> int:
     args = parser.parse_args()
     data = load()
     if args.fit:
+        held = json.loads(args.out.read_text(encoding="utf-8"))["models"]
+        first = {m: held[m]["parameters"] for m in REGISTERED}
         found = parallel.ordered_map(fit, [(data, model) for model in MODELS], min_items=1)
-        args.out.write_text(record(dict(zip(MODELS, found, strict=True)), data), encoding="utf-8")
+        args.out.write_text(record(first | dict(zip(MODELS, found, strict=True)), data), encoding="utf-8")
         return 0
     held = args.out.read_text(encoding="utf-8")
     if record({m: row["parameters"] for m, row in json.loads(held)["models"].items()}, data) != held:

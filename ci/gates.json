@@ -4265,7 +4265,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_center_dropout.py --check",
       "name": "core-iqm-center-dropout",
-      "seconds": 7.6,
+      "seconds": 17.8,
       "replays": [
         "docs/evidence/iqm-garnet-center-dropout/result.json"
       ]
