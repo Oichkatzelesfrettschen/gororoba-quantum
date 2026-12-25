@@ -297,8 +297,8 @@ an element of the complexified A_(n-1).
    J^-1 L_z J = -L_(w - z_s e_s), and det L_z is even in z_s.
 3. On z_s = 0 write z = (u, v) as a double. For real u, v it is a doubly pure element of A_(n-1) with N = |u|^2 + |v|^2 = Q(z)
    and conj(f_(n-1)(u + i v)) = f_(n-1)(u - i v), so the determinant formula one level below reads
-   det L_z = Q^4 f_(n-1)(u + i v)^2 f_(n-1)(u - i v)^2. Both sides are polynomials, so this holds for complex u, v. Hence f_n = +-Q f_(n-1)(u + i v) f_(n-1)(u - i v) there, which is not the
-   zero polynomial.
+   det L_z = Q^4 f_(n-1)(u + i v)^2 f_(n-1)(u - i v)^2. Both sides are polynomials, so this holds for complex u, v. Hence
+   f_n = +-Q f_(n-1)(u + i v) f_(n-1)(u - i v) there, which is not the zero polynomial.
 4. By 1 and 2, f_n(w - z_s e_s) = +-f_n(z), and by 3 the sign is +. So f_n - f_n(w) = z_s^2 b, and
    f_n(w) = (Q - z_s^2) c with c = +-f_(n-1)(u + i v) f_(n-1)(u - i v) in Z[u, v]. Take a = c and g = b - c. []
 
@@ -313,7 +313,7 @@ gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers un
 
 | Statement | Theorem | File, sha256 |
 |---|---|---|
-| `det L_y = N^4 |f_n(z)|^4`, `f_4 = Q`, `f_5 = Q G`, Q does not divide f_n for n >= 6 | `det_mulLeft_real`, `cofactorPolynomial_three`, `cofactorPolynomial_four`, `not_normPolynomial_dvd_cofactorPolynomial` | `CayleyDickson/DoublyPureDeterminant.lean`, `4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33` |
+| det L_y = N^4 abs(f_n(z))^4, `f_4 = Q`, `f_5 = Q G`, Q does not divide f_n for n >= 6 | `det_mulLeft_real`, `cofactorPolynomial_three`, `cofactorPolynomial_four`, `not_normPolynomial_dvd_cofactorPolynomial` | `CayleyDickson/DoublyPureDeterminant.lean`, `4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33` |
 | An invertible Stiefel element for every n >= 6 | `exists_stiefel_invertible_real` | `CayleyDickson/StiefelEveryDimension.lean`, `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2` |
 | Dimension 2^n - 6 of the Stiefel zero divisors for every n >= 6, and 2^n - 7 on unit pairs; degree 2^(n-2) - 2 of f_n; nullity at least 4 at n = 5 | `dimH_stiefelZeroDivisorSet`, `dimH_stiefelSet`, `totalDegree_cofactorPolynomial`, `four_le_finrank_ker_stiefel` | `CayleyDickson/StiefelZeroDivisorDimension.lean`, `bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256` |
 | Theorem 2 (index groups of order 16) for every n >= 5 | `stiefel_zero_divisor_of_index_group` | `CayleyDickson/StiefelIndexGroup.lean`, `e120c6afc234d34287d851818281c4a1c1f74b3f2b4813c4001dbb652e59d34e` |
