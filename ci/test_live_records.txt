@@ -19,4 +19,5 @@
 /results/live/2026-12-13T200335.964588Z/record.json
 /results/live/2026-12-16T060230.010745Z/record.json
 /results/live/2026-12-16T060257.026735Z/record.json
+/results/live/2026-12-23T182812.294608Z/record.json
 /results/live/kingston-wide-control-result/raw/
