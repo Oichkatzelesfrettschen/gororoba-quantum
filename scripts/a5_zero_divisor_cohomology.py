@@ -80,20 +80,24 @@ def direct_chunk(start: int) -> list[int]:
     return [int((first == 0).sum()), int((second == 0).sum()), int(((first == 0) & (second == 0)).sum())]
 
 
-def fibers() -> dict[str, list[int]]:
-    """Fiber sizes over F_5 at p = 0 and at the 5^3 points p on the first three units, by the value of p.p."""
+def fiber(head: Triple) -> tuple[str, int]:
+    """The kind of the point p = (head, 0, 0, 0, 0) over F_5 and the size of its fiber."""
     q = 5
     grid = np.stack([(np.arange(q**7) // q**k) % q for k in range(7)], axis=1)
-    norms = (grid * grid).sum(1)
+    p = np.array([*head, 0, 0, 0, 0])
+    value = int(p @ p) % q
+    zero = (value * (grid * grid).sum(1) + 2 * (grid @ p) + 1) % q == 0
+    shifted = value * grid + p
+    if value:
+        require(bool((zero == ((shifted * shifted).sum(1) % q == 0)).all()), "the fiber is the shifted null cone")
+    return "p = 0" if not p.any() else "p.p != 0" if value else "p.p = 0", int(zero.sum())
+
+
+def fibers() -> dict[str, list[int]]:
+    """Fiber sizes over F_5 at the 5^3 points p on the first three units, by the value of p.p."""
     sizes: dict[str, set[int]] = {"p = 0": set(), "p.p = 0": set(), "p.p != 0": set()}
-    for head in product(range(q), repeat=3):
-        p = np.array([*head, 0, 0, 0, 0])
-        value = int(p @ p) % q
-        zero = (value * norms + 2 * (grid @ p) + 1) % q == 0
-        shifted = value * grid + p
-        if value:
-            require(bool((zero == ((shifted * shifted).sum(1) % q == 0)).all()), "the fiber is the shifted null cone")
-        sizes["p = 0" if not p.any() else "p.p != 0" if value else "p.p = 0"].add(int(zero.sum()))
+    for kind, size in ordered_map(fiber, list(product(range(5), repeat=3)), min_items=2):
+        sizes[kind].add(size)
     return {name: sorted(found) for name, found in sizes.items()}
 
 

@@ -33,8 +33,8 @@ rational cohomology of S^27, and P(Q) is a smooth quadric of odd dimension 13.
     (p.p) G(p, 1, q) = r.r  for  r = (p.p) q + p,
 
 the fiber over p is the cone r.r = 0 in C^7 if p.p != 0. If p.p = 0 and p != 0 it is the hyperplane 2 p.q = -1, and over p = 0 it is empty. All fibers are irreducible of dimension 6, and
-the map is flat over C^7 - 0, since Y is a hypersurface with fibers of one dimension over a smooth base. The cone r.r = 0 has compactly supported rational cohomology in degree 12 alone: its projective quadric
-of dimension 5 has the Betti numbers of P^5. So the direct image with compact support is one constant sheaf of rank 1 in degree 12, by the trace map, and H_c^i(Y) = H_c^(i - 12)(C^7 - 0) is Q for i = 13 and 26 and 0
+the map is flat over C^7 - 0, since Y is a hypersurface with fibers of one dimension over a smooth base. The cone r.r = 0 has compactly supported rational cohomology in degree 12 alone: its link is V_2(R^7),
+a rational homology sphere of dimension 11. So the direct image with compact support is one constant sheaf of rank 1 in degree 12, by the trace map, and H_c^i(Y) = H_c^(i - 12)(C^7 - 0) is Q for i = 13 and 26 and 0
 otherwise.
 
 **The part mu = 0.** It is D u D' in P^13, D = {p.p = 0} and D' = {q.q = 0}. D consists of P^6 (p = 0) and a vector bundle of rank 7 over the quadric of dimension 5, and D n D' of that quadric (p = 0) and a bundle of
@@ -59,9 +59,11 @@ degree 14, and A' adds the degrees 0 to 12.
 
 **The union.** In the Mayer-Vietoris sequence the powers of h fill H(X) except for one class in degree 14, which P(Q) and P(G) do not reach, as their H^14 is spanned by h^7. It gives the class in degree 15. The kernels give the other degrees.
 
-**The unit zero divisors.** Multiplication by h on the cohomology of the union has two steps that need an argument. From degree 13 to 15 it is 0: Frobenius acts on the first class by e q^6 and on the second by q^7, by the
-counts below, and h multiplies by q, so for e = -1 the image is 0. From degree 24 to 26 it has rank 1: a class of degree 24 is a multiple a h^12 on P(Q) and a class y on P(G) with equal integrals over X. X is cut
-from P(G) by a quadric, so these are 8 a = 2 int(y h), and the product with h has the integrals 2 a and 4 a. The Gysin sequence gives the last row. The Euler characteristic of the row is 0, as it must be for a circle bundle.
+**The unit zero divisors.** Multiplication by h on the cohomology of the union has two steps that need an argument. From degree 13 to 15 it is 0: the
+involution s: v -> -v exchanges p and q and fixes h, and it acts by -1 on the first class and by +1 on the second. Its fixed points on P(G) are the quadrics u.u + mu^2 = 0 (v = 0) and v.v = 0 (u = 0, mu = 0), of the dimensions 6 and
+5, and the same points are its fixed points on X. So its Lefschetz number is 8 + 6 = 14 on both. On P(G) the even degrees other than 24 give 13 and degree 24 gives 0, as s exchanges D and D', so degree 13 has the trace -1. On X the powers of h give 13, so the other class of
+degree 14 has the trace +1, and the Mayer-Vietoris map carries it to degree 15. From degree 24 to 26 it has rank 1: a class of degree 24 is a multiple a h^12 on P(Q) and a class y on P(G) with equal integrals over X. X is cut
+from P(G) by a quadric, so these are 8 a = 2 int(y h), and the product with h has the integral 2 a over P(Q) and 4 a over P(G). The Gysin sequence gives the last row. The Euler characteristic of the row is 0, as it must be for a circle bundle.
 
 **Euler characteristics.** The maximal torus of SO(7) and the rotation p -> t p, q -> q / t act on P^14 and keep Q and G. Together they have 15 fixed points: the seven weight vectors in p, the seven in q, and the point p = q = 0. Q and G vanish at
 the first fourteen and not at the last. The Euler characteristic is the number of fixed points. QED.
@@ -80,7 +82,7 @@ the formulas and with [predictions.md](predictions.md).
 
 ## Limits
 
-The coefficients are rational: the link of the cone r.r = 0 is V_2(R^7), which has 2-torsion, and torsion is not computed. The proof is by hand and not formalized. No published source for S(G) was searched for beyond the notes held here.
+The coefficients are rational: the link of the cone r.r = 0 is V_2(R^7), which has 2-torsion, and torsion is not computed. The script checks the numbers of points and the fibers, and its test the arithmetic of the exact sequences; the maps in them rest on the proof, which is by hand and not formalized. No published source for S(G) was searched for beyond the notes held here.
 
 ## Reproduce
 
