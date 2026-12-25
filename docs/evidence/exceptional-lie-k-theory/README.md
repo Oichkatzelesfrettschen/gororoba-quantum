@@ -42,7 +42,8 @@ number, and 2 occurs.
    four doublets and three singlets, winding 8. Both are even, so every integer combination is.
 
 The nonzero `Q_1 x_3 = x_3^2` shows the same obstruction in cohomology. These windings are Dynkin indices (Dynkin 1952),
-and the 2 is the known Dynkin index of `G_2`; no novelty is claimed. Falsifier: a map `G_2 -> U` of odd winding on this
+and the 2 is the known Dynkin index of `G_2`, stated by Laszlo and Sorger (arXiv alg-geom/9507002v3, 8.7); no novelty is
+claimed. Falsifier: a map `G_2 -> U` of odd winding on this
 `SU(2)`.
 
 ## Projective unitary groups
@@ -54,5 +55,6 @@ a unit only at `i = p^r`.
 ## Limits
 
 The cohomology rings and the values of `Q_1` and `d_5` are inputs taken from Hodgkin's part II, which cites Araki, Borel,
-Shikata and Thomas. The script checks their degrees and that `Q_1` squares to zero, and does not derive them. Evidence
+Shikata and Thomas. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12
+(1961), p. 61 and Theorem 3.13; the E_8 ring was not compared with Araki and Shikata (1961). The script checks their degrees and that `Q_1` squares to zero, and does not derive them. Evidence
 class: exact finite computation under cited inputs; the winding statement is a short proof from Theorem A.
