@@ -19,10 +19,14 @@ together with this merge, leaving `lint` and `types`.
 
 - Measured, GitHub-hosted runners, latest green `pr.yml` run before the change: lint 20 s, types 21 s, spelling
   11 s, contracts 78 s, test shards 80 to 92 s.
-- Measured on the first head of the pull request: lint 21 s, types 21 s, spelling 10 s, all passing.
+- Measured on the first head of the pull request: lint 21 s, types 21 s, spelling 10 s, all passing. On head 4a83203,
+  which edits `pyproject.toml`: lint 21 s, spelling 11 s, types 58 s (mypy 35 s). hypothesis: the mypy cache key
+  hashes `pyproject.toml`, so that head ran cold; the first pull request after main saves its cache decides it.
+- Whole suite on the branch, `full.yml` dispatched (run 51729233820): x64 core 323 s, x64 scripts 417 s, x64
+  contracts 150 s, arm64 whole suite 433 s, all passing.
 - `actionlint .github/workflows/pr.yml` clean; `sh -n` and `shellcheck -S error` pass on `ci/pr_checks.sh`.
-- `pytest tests/ci/test_agents_loaders.py tests/ci/test_seed_provenance.py`: 99 passed on the first commit
-  (Linux x86-64).
+- `pytest tests/ci/test_agents_loaders.py tests/ci/test_seed_provenance.py tests/ci/test_shard_tests.py`: 110
+  passed on the third commit (Linux x86-64).
 - Scheduled run of `full.yml`: not run at the time of the review. The workflow dates from 2026-12-24 and had one
   run, a manual dispatch that passed.
 - The red-main issue path: not run in production.
@@ -44,14 +48,17 @@ together with this merge, leaving `lint` and `types`.
 | 11 | tier-three reader | a `full.yml` run dispatched on a branch, or cancelled as a whole, opens no red-main issue | boundary: the report job is scoped to `main` by design; recorded as residual risk |
 | 12 | `lint` job on the third commit | the guide chains of `ci/AGENTS.md` and `kaggle_kernel/AGENTS.md` exceeded 32768 bytes by 68 and 49 (`ci/check_agents_chain_size.sh`) | fixed: the added guide sentences are shortened; chains read 32713 and 32716 |
 | 13 | `types` job on the third commit | 50 s, over the 45 s limit, on the head that edits `pyproject.toml`, a key of the mypy cache | boundary: a cold cache follows any `pyproject.toml` change; 21 s on the first head |
+| 14 | the Advisor | the shrink-only seed comparison with `origin/main` cannot fail on a nightly run of `main`, so moving it nightly drops it | fixed: `ci/seed_provenance.py --shrink` runs in the `types` job (1 s measured) |
+| 15 | the Advisor | the nightly path, the whole suite on the head and the branch-protection step were unproven or unstated | whole suite dispatched on the branch: four jobs pass (150 to 433 s); the protection contexts are read before and after the removal; the scheduled run stays not run |
+| 16 | Codex (one round, head 4a83203) | a `workflow_dispatch` run of `pr.yml` on a branch skipped the shrink comparison, the path of pull requests that `GITHUB_TOKEN` opens | fixed: both steps run unless the event is a push |
 
 Both readers confirmed that `pr.yml` is valid with exactly three jobs, that `full.yml` selects a superset of what
 the removed jobs ran (it adds the three `nightly` tests and all of results/live), that no script or workflow waits
 on a removed check name, and that the `types` job still saves the caches pull requests restore. The second free
-reader of the first pass reached its usage limit: not run.
+reader of the first pass reached its usage limit: not run. agy: not run, its quota is exhausted until 2026-12-26.
 
 ## Residual risk
 
-A regression in the test suite surfaces the next morning on `main`. The seed-provenance check and the
-provider-library regressions run nightly only. Until the first scheduled `full.yml` run reports, the nightly path
+A regression in the test suite surfaces the next morning on `main`. The seed-ledger accounting and the
+provider-library regressions run nightly only; the shrink comparison stays on pull requests. Until the first scheduled `full.yml` run reports, the nightly path
 rests on one manual run.

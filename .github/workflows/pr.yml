@@ -68,12 +68,13 @@ jobs:
             /results/**/*.py
       - uses: ./.github/actions/pins-venv
       # ci/seed_provenance.py --shrink compares the reproduction-seed baseline with main's. On a run of main itself the
-      # two are one commit and the comparison cannot fail, so it runs here and not in full.yml.
+      # two are one commit and the comparison cannot fail, so it runs here, on a pull request and on a dispatched branch
+      # run, and not in full.yml.
       - name: Fetch main
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'push'
         run: git fetch --no-tags --depth=1 --filter=blob:none origin +refs/heads/main:refs/remotes/origin/main
       - name: Reproduction seeds only shrink against main
-        if: github.event_name == 'pull_request'
+        if: github.event_name != 'push'
         run: '"$PYTHON" -B ci/seed_provenance.py --shrink'
       # mypy rechecks the modules that differ from the cache of the last push to main. A cold run in one process took
       # 82 to 133 s, so it uses the runner's four cores.
