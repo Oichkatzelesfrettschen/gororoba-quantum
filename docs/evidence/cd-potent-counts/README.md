@@ -57,4 +57,4 @@ t^k - t for general k has the proof above and no kernel check.
 
     "$PYTHON" -B -W error scripts/cd_potent_counts.py --check docs/evidence/cd-potent-counts/result.json
 
-The run takes about 10 s.
+The run takes about 7 s on 12 threads.

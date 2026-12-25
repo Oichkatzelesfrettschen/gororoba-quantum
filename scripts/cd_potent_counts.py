@@ -13,6 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 
 from cd_core import cd_sign  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 SCHEMA = "cd-potent-counts-v1"
 DIMENSIONS = (4, 8)
@@ -43,37 +44,43 @@ def formula(dim: int, q: int, k: int) -> int:
     return (g + 1) + (main + half) * (g + 1) * g // 2 + (main - half) * (big - g) // 2 + (main - 1) * double
 
 
-def counts(table: np.ndarray, q: int) -> list[int]:
-    """The number of x with x^k = x for each exponent, by enumeration of all q^dim elements."""
-    dim = len(table)
-    totals = [0] * len(EXPONENTS)
-    for start in range(0, q**dim, CHUNK):
-        index = np.arange(start, min(start + CHUNK, q**dim), dtype=np.int64)
-        x = np.stack([index // q**i % q for i in range(dim)])
-        power = x
-        for slot in range(len(EXPONENTS)):
-            product = np.zeros_like(x)
-            for i in range(dim):
-                for j in range(dim):
-                    product[i ^ j] += table[i, j] * x[i] * power[j]
-            power = product % q
-            totals[slot] += int(np.count_nonzero((power == x).all(axis=0)))
+def chunk_counts(item: tuple[int, int, bool, int]) -> list[int]:
+    """The number of x with x^k = x for each exponent, among the CHUNK elements from index start."""
+    dim, q, flipped, start = item
+    table = sign_table(dim, flipped)
+    index = np.arange(start, min(start + CHUNK, q**dim), dtype=np.int64)
+    x = np.stack([index // q**i % q for i in range(dim)])
+    power = x
+    totals = []
+    for _ in EXPONENTS:
+        product = np.zeros_like(x)
+        for i in range(dim):
+            for j in range(dim):
+                product[i ^ j] += table[i, j] * x[i] * power[j]
+        power = product % q
+        totals.append(int(np.count_nonzero((power == x).all(axis=0))))
     return totals
 
 
+def counts(cases: list[tuple[int, int, bool]]) -> list[list[int]]:
+    """The counts of each case (dimension, q, flipped table), by enumeration of all q^dimension elements."""
+    items = [(*case, start) for case in cases for start in range(0, case[1] ** case[0], CHUNK)]
+    totals = {case: [0] * len(EXPONENTS) for case in cases}
+    for item, part in zip(items, ordered_map(chunk_counts, items, min_items=2), strict=True):
+        totals[item[:3]] = [a + b for a, b in zip(totals[item[:3]], part, strict=True)]
+    return [totals[case] for case in cases]
+
+
 def build() -> dict:
+    main = [(dim, q, False) for dim in DIMENSIONS for q in FIELDS]
+    cases = main + [(4, q, True) for q in FIELDS]
     rows = [
         {"dimension": dim, "q": q, "k": k, "count": count, "formula": formula(dim, q, k)}
-        for dim in DIMENSIONS
-        for q in FIELDS
-        for k, count in zip(EXPONENTS, counts(sign_table(dim), q), strict=True)
+        for (dim, q, _), totals in zip(cases, counts(cases), strict=True)
+        for k, count in zip(EXPONENTS, totals, strict=True)
     ]
-    control = [
-        {"dimension": 4, "q": q, "k": k, "count": count, "formula": formula(4, q, k)}
-        for q in FIELDS
-        for k, count in zip(EXPONENTS, counts(sign_table(4, flipped=True), q), strict=True)
-    ]
-    return {"schema": SCHEMA, "rows": rows, "flipped_table": control}
+    cut = len(main) * len(EXPONENTS)
+    return {"schema": SCHEMA, "rows": rows[:cut], "flipped_table": rows[cut:]}
 
 
 def verify(data: dict) -> None:
@@ -93,7 +100,7 @@ def verify(data: dict) -> None:
 def self_test() -> None:
     require(formula(4, 3, 2) == 2 + 9 + 3, "idempotents of the quaternions over F_3")
     require(formula(8, 5, 3) == 3 + 3 * (5**6 + 5**3), "tripotents of the octonions over F_5")
-    require(counts(sign_table(4), 3)[0] == 14, "enumerated idempotents over F_3")
+    require(counts([(4, 3, False)])[0][0] == 14, "enumerated idempotents over F_3")
     data: dict = {
         "schema": SCHEMA,
         "rows": [

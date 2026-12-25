@@ -5672,6 +5672,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_potent_counts.py --check docs/evidence/cd-potent-counts/result.json",
       "name": "core-cd-potent-counts",
       "seconds": 15.0,
+      "workers": "all",
       "replays": [
         "docs/evidence/cd-potent-counts/result.json"
       ]
@@ -5689,6 +5690,7 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_g2_spin8_checks.py --check docs/evidence/cd-g2-spin8-checks/result.json",
       "name": "core-cd-g2-spin8-checks",
       "seconds": 15.0,
+      "workers": "all",
       "replays": [
         "docs/evidence/cd-g2-spin8-checks/result.json"
       ]

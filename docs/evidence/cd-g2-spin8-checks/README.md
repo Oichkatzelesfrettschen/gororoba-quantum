@@ -54,4 +54,4 @@ elementary consequence, and no novelty is claimed for it. Bobev and Gautason (ar
 
     "$PYTHON" -B -W error scripts/cd_g2_spin8_checks.py --check docs/evidence/cd-g2-spin8-checks/result.json
 
-The run takes about 12 s.
+The run takes about 10 s on 12 threads. The triality loop stays serial: its seven items take 24 ms in all.

@@ -277,6 +277,10 @@ def line_rank(prime: int) -> dict[str, int]:
     return {"prime": prime, "gcd_degree": int(divisor.degree()), "rank_at_u": int(nmod_mat(leading, prime).rank())}
 
 
+def identity_level(n: int) -> int:
+    return identity_failures(sign_table(n))
+
+
 def mutant_failures() -> int:
     signs = sign_table(3)
     signs[1][2] = -signs[1][2]
@@ -288,11 +292,17 @@ def record() -> dict[str, Any]:
         "schema": "cd-null-operand-kernels-v1",
         "draw": DRAW,
         "samples": ordered_map(sample_row, sample_items(), min_items=2),
-        "identity_failures": {str(n): identity_failures(sign_table(n)) for n in IDENTITY_LEVELS},
+        "identity_failures": dict(
+            zip(
+                map(str, IDENTITY_LEVELS),
+                ordered_map(identity_level, list(IDENTITY_LEVELS), min_items=2),
+                strict=True,
+            )
+        ),
         "dictionary": ordered_map(dictionary_row, list(FOUR_UNIT.items()), min_items=2),
         "witnesses": witnesses(),
         "sections": ordered_map(section_count, list(SECTIONS), min_items=2),
-        "line": [line_rank(prime) for prime in PRIMES],
+        "line": ordered_map(line_rank, list(PRIMES), min_items=2),
         "mutant_identity_failures": mutant_failures(),
     }
 

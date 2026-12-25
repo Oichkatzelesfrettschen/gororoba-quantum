@@ -76,3 +76,13 @@ and gororoba-open 2d06f9881, and had no finding against their code.
 | Six earlier findings have no disposition here | Advisor | survives | the rows stand above |
 | The Lean citations need digest and commit before the hosted round | Advisor | survives | both modules are pinned at their merge commit |
 | The central-charge paragraph has no check in the tree | Advisor | survives; the algebra holds | a test in exact fractions |
+
+## Hosted round
+
+Codex read commit 1141161a7.
+
+| Finding | Reader | Verdict | Action |
+|---|---|---|---|
+| The draw behind the kernel samples stands in no seed ledger, since the script resolves its seeds at run time | Codex | survives | the draw is owned by the script: values 0 to 19 used, the rest unused |
+| Six field enumerations run serially | Codex | survives | chunks run through the shared pool; the gate grants its workers |
+| The index checks run serially | Codex | survives | the Leibniz rows, the trace ratios and the orbit ranks run through the pool; so do the identity levels and the line certificates of the kernel record |

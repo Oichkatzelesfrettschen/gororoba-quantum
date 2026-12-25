@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from functools import cache
 from itertools import product
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,7 @@ for folder in (CHART, ROOT / "scripts", ROOT / "gororoba_quantum"):
 import iso_nm_polynomial_chart as chart  # noqa: E402
 
 from cd_core import cd_sign  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 # Jordan types on the 7-dimensional representation of the nonzero nilpotent orbits of G_2
 # (Collingwood and McGovern, Nilpotent Orbits in Semisimple Lie Algebras, Section 8.4).
@@ -71,35 +73,38 @@ def seven_type(blocks: list[int]) -> list[int]:
     return blocks[:-1:2]
 
 
-def orbit_rows() -> list[dict[str, Any]]:
-    rows = []
-    for terms in chart.MOTIONS:
-        x = chart.split_matrix(terms)
-        ranks: list[int] = []
-        power = x
-        while not ranks or ranks[-1]:
-            ranks.append(int(power.rank()))
-            power = power * x
-        jordan = seven_type(jordan_type(ranks, 15))
-        rows.append(
-            {"derivation": [list(t) for t in terms], "ranks": ranks, "jordan": jordan, "orbit": ORBITS[tuple(jordan)]}
-        )
-    return rows
+def orbit_row(motion: int) -> dict[str, Any]:
+    terms = chart.MOTIONS[motion]
+    x = chart.split_matrix(terms)
+    ranks: list[int] = []
+    power = x
+    while not ranks or ranks[-1]:
+        ranks.append(int(power.rank()))
+        power = power * x
+    jordan = seven_type(jordan_type(ranks, 15))
+    return {"derivation": [list(t) for t in terms], "ranks": ranks, "jordan": jordan, "orbit": ORBITS[tuple(jordan)]}
 
 
+@cache
 def octonion_derivation() -> sp.Matrix:
     """D_(a, b) = [L_a, L_b] + [L_a, R_b] + [R_a, R_b] at a = e_1, b = e_2."""
     la, lb, ra, rb = left(8, 1), left(8, 2), right(8, 1), right(8, 2)
     return la * lb - lb * la + la * rb - rb * la + ra * rb - rb * ra
 
 
-def index_row(level: int) -> dict[str, int]:
-    """The derivation acts on each octonion block of A_n; the index is the ratio of the two trace forms."""
+@cache
+def tower_derivation(level: int) -> sp.Matrix:
+    """The octonion derivation on each octonion block of A_n."""
+    return sp.diag(*([octonion_derivation()] * (1 << (level - 3))))
+
+
+def leibniz_failures(item: tuple[int, int]) -> int:
+    """Failures of the Leibniz rule on the products e_i e_j, i fixed."""
+    level, i = item
     dim = 1 << level
-    seven = octonion_derivation()
-    big = sp.diag(*([seven] * (dim // 8)))
+    big = tower_derivation(level)
     failures = 0
-    for i, j in product(range(dim), repeat=2):
+    for j in range(dim):
         image = cd_sign(dim, i, j) * big[:, i ^ j]
         leibniz = sp.zeros(dim, 1)
         for k in range(dim):
@@ -108,10 +113,16 @@ def index_row(level: int) -> dict[str, int]:
             if big[k, j]:
                 leibniz[i ^ k] += big[k, j] * cd_sign(dim, i, k)
         failures += image != leibniz
+    return failures
+
+
+def index_ratio(level: int) -> int:
+    """The index is the ratio of the two trace forms."""
+    seven, big = octonion_derivation(), tower_derivation(level)
     small = sum(seven[r, c] * seven[c, r] for r in range(8) for c in range(8))
-    large = sum(big[r, c] * big[c, r] for r in range(dim) for c in range(dim) if big[r, c])
+    large = sum(value * big[c, r] for (r, c), value in big.todok().items())
     require(small != 0 and large % small == 0, "the ratio of the trace forms is an integer")
-    return {"level": level, "leibniz_failures": failures, "index": int(large // small)}
+    return int(large // small)
 
 
 def triality_failures() -> int:
@@ -156,10 +167,17 @@ def record() -> dict[str, Any]:
         name: str(sp.expand((quartic(spectra[name], 6) + half * quartic(spectra["vector"], 6)) / pfaffian))
         for name in ("even", "odd")
     }
+    items = [(level, i) for level in LEVELS for i in range(1 << level)]
+    failures = dict.fromkeys(LEVELS, 0)
+    for (level, _), count in zip(items, ordered_map(leibniz_failures, items, min_items=2), strict=True):
+        failures[level] += count
     return {
         "schema": SCHEMA,
-        "derivations": orbit_rows(),
-        "index": [index_row(level) for level in LEVELS],
+        "derivations": ordered_map(orbit_row, list(range(len(chart.MOTIONS))), min_items=2),
+        "index": [
+            {"level": level, "leibniz_failures": failures[level], "index": ratio}
+            for level, ratio in zip(LEVELS, ordered_map(index_ratio, list(LEVELS), min_items=2), strict=True)
+        ],
         "triality_failures": triality_failures(),
         "triality_sum": triality_sum(),
         "half_spin_pfaffian_coefficient": halves,
