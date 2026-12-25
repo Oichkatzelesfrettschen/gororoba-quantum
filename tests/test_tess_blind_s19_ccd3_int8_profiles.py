@@ -16,6 +16,7 @@ sys.path.insert(0, str(EVIDENCE))
 import blind_s19_ccd3_int8_profiles as profiles  # noqa: E402
 
 RETAINED = EVIDENCE / "blind-s19-ccd3-int8-l2-residency-profiles-rtx4070ti.json"
+CSV_FILES = EVIDENCE / "blind-s19-ccd3-int8-l2-residency-profiles"
 
 
 class ResidencyConditions(unittest.TestCase):
@@ -31,13 +32,35 @@ class ResidencyConditions(unittest.TestCase):
     def test_the_retained_profiles_meet_both_conditions(self):
         self.assertEqual(self.verdict(self.data), 0)
 
-    def test_more_dram_bytes_or_a_second_kernel_fail(self):
-        more = copy.deepcopy(self.data)
-        more["2600-2048"]["metrics"][profiles.DRAM[0]]["value"] = 0.26 * 5_949_617_664 / 64
-        self.assertEqual(self.verdict(more), 1)
+    def test_the_csv_files_give_the_retained_counters(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            out = Path(d) / "out.json"
+            self.assertEqual(profiles.main([str(CSV_FILES), str(out)]), 0)
+            self.assertEqual(out.read_bytes(), RETAINED.read_bytes())
+
+    def test_more_dram_bytes_at_either_clock_or_a_second_kernel_fail(self):
+        for name, metric, large in (("1500", 1, 8_992_640_128), ("2600", 0, 5_949_617_664)):
+            more = copy.deepcopy(self.data)
+            more[f"{name}-2048"]["metrics"][profiles.DRAM[metric]]["value"] = 0.26 * large / 64
+            self.assertEqual(self.verdict(more), 1)
         other = copy.deepcopy(self.data)
-        other["1500-2048"]["kernel"] = "another kernel"
+        other["1500-2048"]["kernel"] += " variant"
         self.assertEqual(self.verdict(other), 1)
+
+    def test_an_input_that_is_no_profile_set_raises(self):
+        dram = self.data["2600-2048"]["metrics"][profiles.DRAM[0]]
+        for key, value in (("value", float("nan")), ("value", 0.0), ("value", -1e9), ("unit", "Gbyte")):
+            bad = copy.deepcopy(self.data)
+            bad["2600-2048"]["metrics"][profiles.DRAM[0]] = {**dram, key: value}
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self.verdict(bad)
+        unnamed = {k: {**p, "kernel": ""} for k, p in self.data.items()}
+        copied = {**self.data, "2600-2048": self.data["1500-2048"]}
+        relocked = {**self.data, "2600-2048": {**self.data["1500-2048"], "csv_sha256": "0"}}
+        partial = {k: p for k, p in self.data.items() if k != "1500-8192"}
+        for bad in (unnamed, copied, relocked, partial):
+            with self.assertRaises(ValueError):
+                self.verdict(bad)
 
     def test_a_file_with_two_launches_or_none_raises(self):
         head = '"ID","Kernel Name","Metric Name","Metric Unit","Metric Value"\n'

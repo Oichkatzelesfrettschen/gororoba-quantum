@@ -204,5 +204,5 @@ Result: on the RTX 4070 Ti the 8-bit integer kernel's work per SM clock falls st
 - Open: the falling DRAM bytes a product, and the 1,800 MHz step.
 - Limit: clocks and throughput percentages do not show where the stall cycles go. The sweep separates the two readings
   by the shape of the curve alone, and no stall counter was read. The later run with the matrices inside the L2 cache
-  separates them by removing the DRAM accesses, and the DRAM reading holds
+  separates them by removing the DRAM accesses: the DRAM reading holds, with latency and bandwidth not told apart
   ([blind-s19-ccd3-int8-l2-residency-results.md](blind-s19-ccd3-int8-l2-residency-results.md)).

@@ -6,11 +6,13 @@ at c955b18ee with an addendum at 2f6a6f119, both before the run. Rates:
 [blind_s19_ccd3_int8_residency.sh](blind_s19_ccd3_int8_residency.sh). The run took the RTX 4070 Ti behind its lock from
 2026-12-25T08:09:19Z to 08:11:37Z for the rates, and from 18:50:33Z to 18:55:12Z for the profiles. Counters:
 [blind-s19-ccd3-int8-l2-residency-profiles-rtx4070ti.json](blind-s19-ccd3-int8-l2-residency-profiles-rtx4070ti.json),
-written and checked by [blind_s19_ccd3_int8_profiles.py](blind_s19_ccd3_int8_profiles.py).
+written and checked by [blind_s19_ccd3_int8_profiles.py](blind_s19_ccd3_int8_profiles.py) from the
+[profiler's CSV files](blind-s19-ccd3-int8-l2-residency-profiles).
 
 **Verdict: the DRAM reading holds.** Every registered condition holds, and R(2,048) = 0.995 lies in its band (at least 0.97).
 With its matrices inside the L2 cache the kernel keeps its work per clock from 1,500 to 2,610 MHz, although the L2 clock lags
-the SM clock over that range. The loss at n = 8,192 comes with the accesses that miss the cache.
+the SM clock over that range. The loss at n = 8,192 comes with the accesses that reach DRAM. Whether their latency or the
+DRAM bandwidth sets it stays open.
 
 ## Rates
 
@@ -43,7 +45,7 @@ One product, the third of its process, with warm caches:
 | Counter | 2,048 at 1,500 | 2,048 at 2,600 | 8,192 at 1,500 | 8,192 at 2,600 |
 |---|---|---|---|---|
 | DRAM bytes, read and written | 17.8 MB | 15.5 MB | 8.99 GB | 5.95 GB |
-| L2 lookups that miss | 0 | 0 | 62 percent | 38 percent |
+| L2 sector lookups from L1 that miss | 0 | 0 | 62 percent | 38 percent |
 | SM cycles | 668,988 | 674,260 | 39,410,961 | 47,380,081 |
 | Warp cycles per issued instruction | 4.50 | 4.50 | 4.93 | 6.02 |
 | DRAM throughput, percent of peak | 8.1 | 12.0 | 69.6 | 66.4 |
@@ -52,12 +54,25 @@ One product, the third of its process, with warm caches:
   n = 8,192, against 0.995 and 0.825.
 - The small product tests the L2 clock at the same load. It makes 1.125 (1,500 MHz) and 0.986 (2,600 MHz) times the L2 lookups
   per operation of the large one, so a limit set by the L2 clock would show at both sizes. This comparison was not registered.
-- Inference: the wait is on DRAM latency and not on its bandwidth, since the DRAM runs at 66 to 70 percent of its peak while
-  the cycles grow. A run with the memory clock changed would test that; none was made.
+- The L2 clock lags in this run too. No L2 clock was read, but lookups per second over the L2 throughput percentage give the
+  growth of its peak rate: 1.49 for an SM clock 1.71 times higher at n = 2,048, a quotient of 0.873 (0.857 at n = 8,192;
+  the sweep's clocks gave 0.885).
 
-Two limits. The sampled SM clock of the 2,600 MHz profile at n = 2,048 is 2,563 MHz, 37 MHz below its lock; the registered clock
-condition concerns the rates, which meet it. The fall of the DRAM bytes from 8.99 to 5.95 GB as the clock rises is measured
-and has no explanation here.
+What the data leave open:
+
+- **Latency or bandwidth.** The large product moves 342 GB/s at 1,500 MHz and 326 GB/s at 2,600 MHz, 66 to 70 percent of the peak.
+  A nearly constant rate below the peak fits a fixed latency and also a bandwidth ceiling for this access pattern. A test needs a
+  copy or read loop of the same pattern that measures that ceiling.
+- **The stall split.** The predictions announced the warp latency by stall reason, to be read after the verdict. The profiler printed only
+  the total: its sampling counter was missing, and the long-scoreboard ratio came in instructions per warp, not cycles. The total
+  grows from 4.93 to 6.02 cycles per instruction, and its cause by stall reason is unread.
+- **Counters of one column come from 15 runs of the program**, one per counter pass, with caches kept, so they carry the variance between
+  runs. At n = 2,048 the DRAM reads are 12.8 MB at 1,500 MHz and 1.4 MB at 2,600 MHz without one missed lookup from L1; other
+  traffic on the card or in the driver may cause them. They count against the limit and stay inside it.
+- **The fall of the DRAM bytes** from 8.99 to 5.95 GB as the clock rises is measured and has no explanation here.
+- The profiler's SM clock at n = 2,048 is 2,563 MHz, 37 MHz below the 2,600 MHz lock. The registered clock condition concerns the
+  rates, which meet it.
 
 The first attempt at the profiles, at 08:10Z, stopped at a wrong section name and read no counter. The driver now resolves its
-options with `ncu --list-metrics` before it locks a clock.
+sections with `ncu --list-metrics` before it locks a clock; a wrong metric name still passes that check. After the run its reset was hardened
+against a second signal, and its header now names the signals it covers.

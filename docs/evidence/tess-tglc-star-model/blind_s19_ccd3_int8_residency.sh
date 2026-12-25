@@ -1,11 +1,13 @@
 #!/bin/sh
 # Rates at three locked SM clocks and profiles at two of them, for 8-bit integer products inside and outside the L2 cache.
-# The exit trap resets the clock on every exit but SIGKILL, once the command in the foreground returns.
+# The clock is reset on a normal exit, an error, and HUP, INT, QUIT, ABRT, PIPE or TERM, once the command in the foreground
+# returns. Any other fatal signal, SIGKILL among them, leaves it locked: run sudo nvidia-smi -rgc.
 # Usage: blind_s19_ccd3_int8_residency.sh EVIDENCE_DIR OUT_DIR [all|profiles] (needs sudo for nvidia-smi -lgc and ncu).
 # profiles repeats the two profiled clocks without the rates.
 set -eu
+[ $# -ge 2 ] && [ $# -le 3 ] || { echo "usage: $0 EVIDENCE_DIR OUT_DIR [all|profiles]" >&2 && exit 2; }
 E=$1
-O=$2
+O=$(cd "$2" && pwd)
 MODE=${3:-all}
 case $MODE in
 all) CLOCKS="1500 2000 2600" ;;
@@ -20,7 +22,8 @@ set -- --clock-control none --cache-control none --replay-mode application --lau
 # A wrong option or section stops the run before a clock is locked; a wrong metric name passes this check.
 /usr/bin/ncu "$@" --list-metrics >"$O/metrics.txt" 2>&1 || { cat "$O/metrics.txt" >&2 && exit 2; }
 reset() { sudo -A nvidia-smi -rgc >>"$O/lock.log" 2>&1 || sudo -A nvidia-smi -rgc; }
-trap reset EXIT
+# A second signal during the reset is ignored, so it cannot cut the reset short.
+trap 'trap "" HUP INT QUIT ABRT PIPE TERM; reset' EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 131' QUIT
