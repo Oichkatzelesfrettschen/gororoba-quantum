@@ -352,6 +352,30 @@ them outside the ranking above. In those 58 only the paragraphs that hold such a
   with w = w^2 + i/10, which is neither. Zero divisors span no "idempotent subspaces": the
   idempotents of A_n over the reals are 0 and 1.
 
+A second reading took 2,036 further paragraphs of the 58 conversations, chosen by term, and a third the paragraphs with the word
+tripotent. The text outside both choices stays unread. These statements have a short proof or a retained check.
+
+- **Holds [T].** Nonzero sedenions x, y with x y = 0 are orthogonal. L_x is Re(x) plus a skew matrix, so x and likewise y are imaginary, and
+  (x, y) = -Re(x y) = 0. That zero divisors are imaginary is in Proposition 2.1 of [Chan and Dokovic](../papers/chan-dokovic-2006-sedenion-subalgebras.md).
+- **Holds, checked exactly.** {x, y, z} = ((x y*) z + (z y*) x)/2 satisfies the Jordan triple identity on every basis 5-tuple of the quaternions and the
+  octonions and fails it for the sedenions (gororoba-open `crates/gororoba_algebra/src/physics/tripotent_topology.rs`, function
+  `triple_product`, at commit 75efb870f). An element with p^3 = p under the product is 0, 1 or -1 there, while every unit vector has
+  (p p*) p = p, so the two senses of "tripotent" differ.
+- **Holds in part.** Four of seven box-kites vanish at the strut constants 9 to 15 in dimension 32. In dimension 64 the visible numbers are 35, 19, 7 and 23, and
+  no strut constant hides 19, as one conversation states ([box-kites by strut constant](../../evidence/cd-box-kite-strut-counts/README.md)).
+- **Holds for the strut constants 9 to 15 [T].** "Dimension 2^N has 2^(N-4) (2^(N-4) - 1) + (2^(N-3) - 1)(2^(N-3) - 2)/6 box-kites": 3, 19, 91, 395 at N = 5, 6, 7, 8.
+  The formula satisfies F(N) = 4 F(N-1) + 2^(N-3) - 1 with F(5) = 3, which is the recursion of the same record for these strut constants. The constants 1 to 8 have 7
+  at dimension 32.
+- **Fails [T].** "(a, b)(b*, -a) = 0 for all octonions a, b." The first component is a b* + a* b, which is -2 e_3 at a = e_1, b = e_2.
+- **Fails [T].** "e_i e_j = -delta_ij + epsilon_ijk e_k on the indices 0 to 7 defines the octonions." It gives e_0 e_0 = -1, so e_0 is no unit.
+- **Fails [T].** "Conjugations x -> u x u* by unit octonions realize the reflections of the E_8 root system." The determinant of the conjugation is
+  continuous in u on the 7-sphere and 1 at u = 1; a reflection has determinant -1.
+- **Empty [T].** "The classes in the weight lattice modulo the root lattice restrict triads of E_7 roots." Every root has class 0.
+- **Fails [T].** "An operator with polynomial coefficients is bounded on every Sobolev space H^s." For f = (1 + x^2)^(-3/4) on the line, f lies in every
+  H^s and x f is not square-integrable.
+- **Fails [T].** "The integral of |(-Laplacian)^alpha f|^2 over R^8 is the double integral of |f(x) - f(y)|^2 / |x - y|^(8 + 2 alpha)." Under f(lambda x) the first
+  scales as lambda^(4 alpha - 8) and the second as lambda^(2 alpha - 8).
+
 ## Wormhole, Casimir and zero-point-energy claims (2024-11 to 2025-02)
 
 Five extraction passes read the export's wormhole, throat, Casimir and vacuum-energy excerpts (262 quantitative claim

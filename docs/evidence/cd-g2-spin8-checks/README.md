@@ -1,7 +1,7 @@
 # Nilpotent types of G_2 derivations, the index of g_2 along the tower, and t_8
 
 [`scripts/cd_g2_spin8_checks.py`](../../../scripts/cd_g2_spin8_checks.py) replays three exact facts about the symmetry algebras of
-the Cayley-Dickson tower. The run was exploratory: no prediction precedes it.
+the Cayley-Dickson tower. The run was exploratory: no prediction precedes it, and a float search of the signed sums came before the exact one.
 
 ## Six nilpotent derivations
 
@@ -18,6 +18,22 @@ G_2(a_1) and G_2 of dimension 0, 6, 8, 10 and 12). The table lists labels and di
 
 The order alone leaves two orbits for the last four, the short A_1 with type 3, 2, 2 and G_2(a_1); the rank of X^2 separates them.
 None is regular, whose order is 7, so the chart stays within exponentials of degree 2.
+
+## Signed sums of the basis derivations
+
+The fourteen derivations D_1, ..., D_14 of the chart are integral and span g_2. Among their sums with coefficients 0, 1 and -1, at most four of them
+nonzero and up to a common sign, the nilpotent ones fall into the orbits as follows, by exact ranks of every power.
+
+| Terms | A_1 | short A_1 | G_2(a_1) | G_2 |
+|---|---|---|---|---|
+| 1 | 0 | 0 | 0 | 0 |
+| 2 | 10 | 0 | 50 | 0 |
+| 3 | 8 | 0 | 36 | 0 |
+| 4 | 18 | 34 | 232 | 324 |
+
+So four terms reach all four nonzero orbits, and three reach two. D_1 + D_2 + D_5 + D_10 lies in the short A_1, with ranks 8, 2, 0, and
+D_1 + D_2 + D_5 - D_10 is regular, with ranks 12, 10, 8, 6, 4, 2, 0. The counts belong to this basis and have no meaning for g_2 itself. They settle a
+conjecture of the [review record](../../archive/reviews/cd-null-operand-kernels/record.md) for sums of the basis derivations.
 
 ## Index along the tower
 

@@ -4367,7 +4367,7 @@
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
    "path": "scripts/cd_null_operand_kernels.py",
-   "reason": "Seeds of the null-operand kernel record: values 0 to 19 seed one generator for each of its twenty cases (level, prime, element type), in the order of sample_items; values 20 to 63 stay unused."
+   "reason": "Seeds of the null-operand kernel record: values 0 to 19 seed one generator for each of its twenty cases (level, prime, element type), in the order of sample_items; values 20 to 40 seed the strata record, value 41 seeds a test of its rule, and values 42 to 63 stay unused."
   }
  ]
 }
