@@ -1,11 +1,11 @@
 # IQM Garnet: the A_5 kernel circuits in random Pauli frames on two stars
 
-Status: built; the mock run is done and free. The owner approved the mock and the four jobs within the limits below, to follow the review chain (question tool, 2026-12-24). No job went to the chip.
+Status: approved. After the reviews the owner approved the two jobs of the first star, and a rebuild for a new calibration set within the same limits (question tool, 2026-12-24 Pacific). The second star is not approved.
 
 - Case directory: [a5-kernel-frames-garnet](../../cases/a5-kernel-frames-garnet/cases.json), built by `scripts/iqm_kernel_frames.py`.
-- `cases.json` sha256 `e046394e34277eb6a69610f68aef1ccab9b7728496132b1d4da69a86dc70b7f9`; `prediction.json` sha256
-  `9e6940e93ac8c81ddc57226c1a4e060a00da5a5fa17d09d33bd2d5a3abf1bd00` (bound as `prediction_sha256`).
-- Calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5`, the set of the second-star run of 2026-12-24.
+- `cases.json` sha256 `3c7fb4fd50cd7cb5e20024182cac5d450da72c5a3155e2911608797e4793d94c`; `prediction.json` sha256
+  `e085fbee4f4cc1c4ea855b9b78509343c2b14f580739640982caa64e36d8f883` (bound as `prediction_sha256`).
+- Calibration set `7e0a2ceb-14e5-4a6f-aa82-072e9751a054`, rebuilt live on 2026-12-25 (UTC) after the daily pause. The circuits equal those of the first build, `e046394e3427...`. The CZ fidelities of QB8-QB13 and QB8-QB9 moved from 0.948 and 0.935 to 0.995 and 0.996.
 - Backend `iqm:garnet`, 0.50 credits per second. Balance 27.00 credits, expiring 2027-01-01T00:00Z (December 31, 4:00 PM Pacific), read 2026-12-24.
 - Design, reviews and simulated rates: [pauli-frame-spread.md](../../../../docs/design/pauli-frame-spread.md).
 
@@ -59,7 +59,7 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 2. `garnet:mock`, one job: acceptance and the compile estimate only. The four jobs differ in seeds and qubits alone.
 3. `garnet`, the two jobs of the first star, `first-a` and `first-b`, each collected before the next is sent, then the analysis. The jobs of the second star follow only when s124 or s808 on the first star reads frame-dependent, shared or hidden;
    they then ask whether the class holds on another star. A cancelled or failed job, a billing above 8 s, or a changed calibration set stops the sequence.
-4. A new calibration set means `build --live`, a new digest and a new approval.
+4. A new calibration set means `build --live`, a new digest and a new mock run. The approval of the first star covers that within the same limits; it ends if a qubit or coupler of the star drops out or the mock estimates more than 12 s.
 
 ## Mock run
 
