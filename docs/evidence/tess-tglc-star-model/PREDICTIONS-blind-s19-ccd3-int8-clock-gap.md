@@ -55,3 +55,25 @@ H4 predicts, on fresh 4090 evidence:
 
 H4 is rejected when the 4090's L rate lies outside [440.1, 486.5] while its L median sampled clock lies within 30
 MHz of 1,500.
+
+## Sweep on the RTX 4070 Ti, 2026-12-25T00:31:31Z, before any sweep step
+
+The owner approved the sweep on an idle card (2026-12-25, question tool). It queues behind the build host GPU lock,
+with no override.
+- Steps: SM clock locked at 1,500, 1,800, 2,000, 2,150, 2,250, 2,400, 2,600 and 2,800 MHz.
+- At each step: `blind_s19_ccd3_gpu_alu_rates.py --int8-reps 120 --sample-ms 10`, then the probe under
+  `ncu --clock-control none` with the SpeedOfLight section and the SM, L2 and DRAM clock counters, then `-rgc`.
+- A step whose int8 median sampled clock lies more than 30 MHz from its lock is reported at its sampled clock.
+
+The L2 reading (H4, mechanism) predicts:
+- The 8-bit integer per-clock rate stays within 3 percent of 463 at every step where the L2 clock is at least 0.95
+  of the SM clock.
+- That rate falls below 440 at every step where the L2 clock is below 0.90 of the SM clock.
+- The L2 clock stops rising near 2.24 GHz: within 5 percent of 2,242 MHz at every step of 2,400 MHz and above.
+- The 8-bit floating-point and FP16 tensor rows stay within 2 percent of their 1,500 MHz per-clock rates at every
+  step (control).
+
+The L2 reading is rejected by either of these:
+- the 8-bit integer rate falls more than 5 percent below 463 at a step where the L2 clock is at least 0.95 of the SM
+  clock;
+- the 8-bit integer rate stays within 5 percent of 463 at a step where the L2 clock is below 0.90 of the SM clock.
