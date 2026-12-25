@@ -120,7 +120,6 @@ def sums_of_squares() -> dict[str, object]:
         if (x * x + 7) % 2 ** (j + 1):
             x += 2 ** (j - 1)
     require((x * x + 7) % 2**bits == 0 and x % 2 == 1, "x^2 = -7 modulo 2^16")
-    require((x * x + 2 * 2 + 1 * 1 + 1 * 1 + 1) % 2**bits == 0, "-1 = x^2 + 2^2 + 1^2 + 1^2 modulo 2^16")
     require(
         all((1 + a * a + b * b + c * c) % 8 for a, b, c in itertools.product(range(8), repeat=3)),
         "four squares modulo 8",
@@ -257,8 +256,9 @@ def algebra_norms() -> dict[str, object]:
 
 def small_identities() -> dict[str, object]:
     """phi_p = 1 + p/phi_p, 4 + phi^3 and the periods of 2^k modulo p^m."""
-    x, p = sp.symbols("x p", positive=True)
-    require(sp.simplify((x**2 - x - p) / x - (x - 1 - p / x)) == 0, "x^2 - x - p = 0 reads x = 1 + p/x")
+    p = sp.symbols("p", positive=True)
+    positive_root = (1 + sp.sqrt(1 + 4 * p)) / 2
+    require(sp.simplify(positive_root - 1 - p / positive_root) == 0, "the positive root of x^2 - x - p is 1 + p/x")
     for q in (2, 6, 12):  # x^2 - x - q has the integer root 2, 3, 4
         root = (1 + math.isqrt(1 + 4 * q)) // 2
         require(root * root - root - q == 0, f"{root} is no root of x^2 - x - {q}")
@@ -338,7 +338,9 @@ def connes_distance() -> dict[str, object]:
     For a = diag(f) the commutator has entries m (f_j - f_i). M = 1 f^T - f 1^T satisfies (M M^T)^2 = c M M^T with
     c = n |f|^2 - (sum f)^2 and trace 2 c, so its norm is sqrt(c); and n (f_1 - f_2)^2 <= 2 c, with equality at
     f = e_1 - e_2, where c = 2 n. For complex f the same holds with M M^* and c = n |f|^2 - |sum f|^2, which is the sum
-    of |f_i - f_j|^2 over pairs. The cycle C_n has effective resistance d (n - d)/n at graph distance d.
+    of |f_i - f_j|^2 over pairs. The difference 2 c - n |f_1 - f_2|^2 is the sum of |f_1 + f_2 - 2 f_k|^2 over k > 2 and
+    of 2 |f_i - f_j|^2 over the pairs beyond 2, so equality holds exactly when every other f_k is the mean of f_1 and
+    f_2. The cycle C_n has effective resistance d (n - d)/n at graph distance d.
     """
     squared = {}
     for n in range(2, 7):
@@ -365,7 +367,9 @@ def connes_distance() -> dict[str, object]:
     for n in (3, 4):
         for point in itertools.product(range(-2, 3), repeat=n):
             bound = 2 * (n * sum(v * v for v in point) - sum(point) ** 2)
-            require(n * (point[0] - point[1]) ** 2 <= bound, f"distance bound at {point}")
+            rest = sum((point[0] + point[1] - 2 * v) ** 2 for v in point[2:])
+            rest += 2 * sum((u - v) ** 2 for u, v in itertools.combinations(point[2:], 2))
+            require(bound - n * (point[0] - point[1]) ** 2 == rest, f"sum-of-squares form of the bound at {point}")
     for n in (5, 6, 7):
         laplacian = sp.zeros(n, n)
         for i in range(n):
@@ -463,9 +467,12 @@ def dyadic_tree() -> dict[str, object]:
 def carry_lemma() -> dict[str, object]:
     """v2(Phi f) >= v2(f) - 1 for Phi f = f xor (f and (f >> 1)) xor theta on bit streams, v2 the lowest set bit.
 
-    The archived lemma assumes v2(theta) >= k for an arbitrary k and fails at k = 0. On b-bit streams, b = 2 to 7, the
-    bound fails exactly when theta != 0 and v2(theta) < v2(f) - 1, at (2 4^(b-1) + 4)/3 - 2^b pairs; a pair with
-    Phi f = 0 counts as holding, and there are 2^b - 1 of those.
+    The archived lemma assumes v2(theta) >= k for an arbitrary k and fails at k = 0. On b-bit streams the bound fails
+    exactly when theta != 0 and v2(theta) < v2(f) - 1, at (2 4^(b-1) + 4)/3 - 2^b pairs; a pair with Phi f = 0 counts as
+    holding, and there are 2^b - 1 of those. For every b >= 2: g = f xor (f and (f >> 1)) keeps the highest bit of f and
+    has no bit below r = v2(f), so v2(g xor theta) = v2(theta) when v2(theta) < r, and it is at least r - 1 otherwise.
+    The count is the sum over r = 2 to b - 1 of 2^(b-1-r) values f times 2^b - 2^(b-r+1) values theta. The loop replays
+    b = 2 to 7.
     """
 
     def v2(value: int) -> int:

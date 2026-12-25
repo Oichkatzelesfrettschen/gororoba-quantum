@@ -431,7 +431,8 @@ blocks of 191 conversations in 14 slices and returned 237 distinct candidates, 7
 Each has a verdict in a table kept beside the export: 39 hold, 24 restate a standard or published fact, 28 hold in part, 53
 fail, 80 are unsupported, 1 is undecided and 12 state a definition or convention and no claim. Of the 75, 20 hold, 11 hold in
 part and 39 fail. The exact checks are the functions of `scripts/chatgpt_archive_padic_checks.py` named in parentheses. A
-published fact below was read from the abstract in its arXiv or OpenAlex record; the papers themselves were not opened.
+published fact below was read from the abstract in its arXiv or OpenAlex record, except Kozyrev's paper, whose equation (1) and
+Theorem 2 were read in its TeX source.
 
 Survives:
 
@@ -445,8 +446,9 @@ Survives:
   (v_3(n!) < n/2 by Legendre's formula; computed to n = 400), and its sum is 10 modulo 81 and not modulo 243. [T][E]
 - The Connes distance of two points of the complete graph K_n, n >= 2, every off-diagonal entry of the Dirac matrix equal to m
   != 0, is sqrt(2/n)/|m| (`connes_distance`): the commutator with diag(f) is m (1 f^T - f 1^T), of norm |m| sqrt(n |f|^2 - |sum
-  f|^2) for real or complex f, and n |f_1 - f_2|^2 <= 2 (n |f|^2 - |sum f|^2) with equality at f = e_1 - e_2. At n = 2 it is the
-  two-point distance 1/|m|. The effective resistance on the cycle C_n at graph distance d is d (n - d)/n. [T][E]
+  f|^2) for real or complex f, and n |f_1 - f_2|^2 <= 2 (n |f|^2 - |sum f|^2) with equality exactly when every other value of f
+  is the mean of f_1 and f_2, as at f = e_1 - e_2. At n = 2 it is the two-point distance 1/|m|. The effective resistance on the
+  cycle C_n at graph distance d is d (n - d)/n. [T][E]
 - A constant factor (`constant_rescaling`): C_p = p^(-nu) C turns the flow -beta C + gamma C^2 + delta C^3 into -beta C_p +
   gamma p^nu C_p^2 + delta p^(2 nu) C_p^3, moves each fixed point to p^(-nu) times itself, and multiplies a Dixmier trace of
   D^(-s) by p^(nu s). [T]
@@ -509,9 +511,9 @@ Fails:
   grows (phi^n = F_(n-1) + F_n phi, replayed to n = 300), and at least 667 of the first 1,000 terms |n|_3^beta equal 1 for every
   beta, so neither series converges; the product of p^(-n) over n >= 1 is 0, with partial product p^(-55) at n = 10. [E]
 - Basic facts (`qp_basic_facts`): the inverse limit of Z/p^n is Z_p and not Q_p, since p has no inverse modulo p^n; a p-adic
-  expansion holds finitely many negative powers, as |p^(-k)|_p = p^k grows, so a series of infinitely many negative powers is a
-  real number in base p and no p-adic one; Q_p is locally compact and not compact; |1/3|_3 = 3; the valuation of a nonzero
-  integer x is the exponent of the largest power of p dividing x. [T][E]
+  expansion holds finitely many negative powers, as |p^(-k)|_p = p^k grows, so a series of infinitely many negative powers with
+  digits 0 to p - 1 is a real number in base p and no p-adic one; Q_p is locally compact and not compact; |1/3|_3 = 3; the
+  valuation of a nonzero integer x is the exponent of the largest power of p dividing x. [T][E]
 - Norms on Cayley-Dickson algebras over Q_p (`algebra_norms`): the sum of squared coordinate norms gives 2, 2 and 1 on (1, 1),
   (1, -1) and their product (2, 0) at p = 3; the minimum of the coordinate norms vanishes at 1; the maximum gives 1, 1 and 1/p
   on 1 + i, 1 - i and their product at p = 2, and on 1 + 2i, 1 - 2i at p = 5. None is multiplicative. [E]
@@ -521,13 +523,14 @@ Fails:
   p, cancels from a modular relation, and sends 1 to p^(-nu), so for nu != 0 it is no representation. Eigenvalues p^(-n), n >=
   0, each of multiplicity 1, are trace class, and their Dixmier trace is 0, not a logarithmic divergence. [T][E]
 - A carry lemma on bit streams (`carry_lemma`): with Phi f = f xor (f and (f >> 1)) xor theta, the bound v_2(Phi f) >= v_2(f) -
-  1 under v_2(theta) >= k fails at f = 8, theta = 1, k = 0. On b-bit streams, b = 2 to 7, it fails exactly when theta != 0 and
-  v_2(theta) < v_2(f) - 1, at (2 * 4^(b-1) + 4)/3 - 2^b pairs: 620 of the 4,032 pairs with f != 0 at b = 6, where the other
-  3,412 hold, 63 of them with Phi f = 0. The archived Coq proof ends in Admitted, and Rocq 9.3.1 rejects its valuation, a
-  Fixpoint that recurses on i + 1, with "Cannot guess decreasing argument of fix" (measured on the build host). [E]
+  1 under v_2(theta) >= k fails at f = 8, theta = 1, k = 0. On b-bit streams it fails exactly when theta != 0 and v_2(theta) <
+  v_2(f) - 1, at (2 * 4^(b-1) + 4)/3 - 2^b pairs for every b >= 2 (proved in the docstring, replayed for b = 2 to 7): 620 of the
+  4,032 pairs with f != 0 at b = 6, where the other 3,412 hold, 63 of them with Phi f = 0. The archived Coq proof ends in
+  Admitted, and Rocq 9.3.1 rejects its valuation, a Fixpoint that recurses on i + 1, with "Cannot guess decreasing argument of
+  fix" (measured on the build host). [T][E]
 - "The zeta series of x^2 = 1 over Q_p has coefficients (p - 1) p^(n - 1)" (`unit_square_roots`): x^2 = 1 has 2 solutions modulo
-  p^n for odd p and 1, 2, 4, 4 for p = 2; the stated coefficient first differs from the count at n = 1, 2 and 4 for p = 5, 3 and
-  2. [E]
+  p^n for odd p, since p divides only one of x - 1 and x + 1, and 1, 2, 4, 4 at n = 1 to 4 for p = 2; the stated coefficient
+  first differs from the count at n = 1, 2 and 4 for p = 5, 3 and 2. [E]
 - Smaller items: for an integer p >= 1 the positive root of x^2 - x - p satisfies x = 1 + p/x and not 1 + 1/(x + p) (2 against
   5/4 at p = 2); pi has no 5-adic expansion and the series of log 2 at x = 1 has unit terms 7-adically; Cl_(n+1) is Cl_n + Cl_n
   as a vector space and not in general as an algebra (Cl_(0,2) is the quaternions, a division algebra); the rationals are an
