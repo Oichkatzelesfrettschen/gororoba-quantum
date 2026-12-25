@@ -42,6 +42,12 @@ class DuplicateRule(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(rules.merge([base, other], RADIUS, SPEED), [0, 1])
 
+    def test_pair_at_a_limit_merges(self) -> None:
+        base = track([3, 4], 0.0, 200.0, score=14.0)
+        self.assertEqual(rules.merge([base, track([3, 4], 0.0, 200.0 + RADIUS, score=8.0)], RADIUS, SPEED), [0])
+        still = track([3], 0.0, 200.0, vx=0.0, score=14.0)
+        self.assertEqual(rules.merge([still, track([3], -3 * SPEED, 200.0, vx=SPEED, score=8.0)], RADIUS, SPEED), [0])
+
 
 class Matcher(unittest.TestCase):
     def test_body_within_3_px_of_half_the_peaks_matches(self) -> None:
@@ -67,6 +73,10 @@ class SeamRule(unittest.TestCase):
         self.assertFalse(rules.on_seam(track([1, 2], 0.0, 141.0), self.rows))
         # median y 136.0 on the seam, |vy| above the limit
         self.assertFalse(rules.on_seam(track([1, 2], 0.0, 138.85, vy=-1.9), self.rows))
+
+    def test_crossing_at_the_speed_limit_is_on_it(self) -> None:
+        for vy in (rules.SEAM_VY, -rules.SEAM_VY):
+            self.assertTrue(rules.on_seam(track([1, 2], 0.0, 136.0 - 1.5 * vy, vy=vy), self.rows))
 
 
 if __name__ == "__main__":

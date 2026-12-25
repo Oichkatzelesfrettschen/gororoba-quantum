@@ -14,8 +14,9 @@ and the outcome of each line of P7.
 - Rate cells: 9672 of ecliptic velocity, westward longitude 20 to 65.06 and latitude -20.125 to 20.125 arcsec/h in
   steps of 0.4375 arcsec/h. A Gaussian of sigma 0.8 px is smeared along the motion of one bin.
 - Score: matched filter clipped at 3 over the bins with data, 12 bins or more.
-- Null: within each TESS orbit of n bins, slot i takes bin (37 i) mod n. The threshold is the largest null score of the
-  core. No random seed.
+- Null: within each TESS orbit of n bins, slot i takes bin (s i) mod n, where s is the smallest integer of 37 or more
+  that is coprime to n (37 on every orbit of the retained runs). The threshold is the largest null score of the core.
+  No random seed.
 - Peaks and tracks: greedy suppression (5 px, or paths within 3 px in the window), then one-to-one links of peaks of
   consecutive windows whose straight paths meet within 2 px.
 - Census: bodies of the retained sb_ident answers of CCDs 3 and 4 with JPL Horizons tracks seen from TESS. A body of V
