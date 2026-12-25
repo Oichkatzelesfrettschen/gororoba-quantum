@@ -674,13 +674,14 @@ def d6():
         cancel = {1: 1, 11: t - 1, 19: 1, 25: 1, 26: -t}
         require(check_level_five(sparse(cancel)) == (True, False, True), "a cancellation between p and s")
         require(check_level_five(sparse(cancel | {25: 2})) == (True, False, False), "the same valuations, regular")
-    # (iv) the three sharper laws hold on the kernel elements. With a = e1 + m e8 + e10 and b = e2 + e9 the first and
-    # the second are equalities at m = 2, where x is singular, and m = 3 breaks both. e1 breaks the second alone and
-    # (e1, e1) the third alone; both are regular
+    # (iv) the three sharper laws hold on the kernel elements. With a = e1 + m e8 + e10 and b = 2 e2 + e9, or with
+    # the halves exchanged, the first and the second are equalities at m = 3, where x is singular; m = 31/10 breaks
+    # both, with m^2 still under 2 |b'|^2. e1 breaks the second alone and (e1, e1) the third alone; both are regular
     require(all(all(level_five_sharp(x)) for x in found), "the sharper laws of level 5")
-    for m, want, laws in ((2, 28, (True, True, True)), (3, 32, (False, False, True))):
-        x = sparse({1: 1, 8: m, 10: 1, 18: 1, 25: 1})
-        require(left_rank(x) == want and level_five_sharp(x) == laws, f"the laws at a = e1 + {m} e8 + e10")
+    for m, want, laws in ((3, 28, (True, True, True)), (F(31, 10), 32, (False, False, True))):
+        x = sparse({1: 1, 8: m, 10: 1, 18: 2, 25: 1})
+        for w in (x, x[16:] + x[:16]):
+            require(left_rank(w) == want and level_five_sharp(w) == laws, f"the laws at a = e1 + {m} e8 + e10")
     for entries, laws in (({1: 1}, (True, False, True)), ({1: 1, 17: 1}, (True, True, False))):
         x = sparse(entries)
         require(left_rank(x) == 32 and level_five_sharp(x) == laws, f"each law fails alone at {entries}")

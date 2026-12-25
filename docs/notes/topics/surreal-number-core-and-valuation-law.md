@@ -196,34 +196,37 @@ N(a) - N(b) <= 2 w(a) + 2 w(b),
 with equality at (e_1 + e_10 + t e_8, t e_1) and at (3 e_1 + e_10, e_2 + e_9). The displayed law is
 `Tower.sq_dot_sub_le_of_mul_eq_zero`; L1, L2 and L3 are `Tower.val_re_le_nrm_of_mul_eq_zero`,
 `Tower.nrm_eq_of_mul_eq_zero` and `Tower.exists_ne_val_mul_le_of_mul_eq_zero`, `Tower.mk_swap_mul_eq_zero` exchanges a
-and b, and Corollary 3 is `Tower.halves_of_mk_mul_mk_eq_zero`.
+and b, as (b, a)(c, -d) = 0, and Corollary 3 is `Tower.halves_of_mk_mul_mk_eq_zero`.
 
-*A sharper L1.* Let b' = (r, s') be b without its coordinate s_0. For every zero divisor
+*A sharper form of L1, L1'.* Let b' = (r, s') be b without its coordinate s_0. For every zero divisor
 
 q_0^2 <= N(b') + 2 w(b) <= 2 N(b'),
 
-so v(q_0) >= v(b') and, by the exchange, v(s_0) >= v(a'). L1 allows v(q_0) = v(s_0) < v(b'); this law does not. Proof:
-let e = e_8. The form of the last paragraph is linear in q and vanishes at q = 1, so <a c, e c> = q_0 N(c), and by
-conjugation <d a, d e> = q_0 N(d). With a c = -d b and d a = b c the sum is
+so L1' holds: v(q_0) >= v(b') and, by the exchange, v(s_0) >= v(a'). L1 allows v(q_0) = v(s_0) < v(b'); L1' does not.
+Proof: let e = e_8. The form of the last paragraph is linear in q and vanishes at q = 1, so <a c, e c> = q_0 N(c), and
+by conjugation <d a, d e> = q_0 N(d). With a c = -d b and d a = b c the sum is
 
 q_0 (N(c) + N(d)) = <b c, d e> - <d b, e c>.
 
 The part s_0 e of b adds s_0 (<e c, d e> - <d e, e c>) = 0, so b may be replaced by b'. Each of the two terms is at most
-(N(b') + 2 w(b))^(1/2) |c| |d|, and 2 |c| |d| <= N(c) + N(d). Equality holds at a = e_1 + 2 e_8 + e_10, b = e_2 + e_9,
-where q_0^2 = 4 = 2 N(b'). A reader of the change that added D6 conjectured q_0^2 <= 2 N(b') from a numerical search. In
-the module above this is `Tower.re_sq_le_of_mul_eq_zero`, with `Tower.re_sq_le_two_mul_of_mul_eq_zero`, and L1 has the
-sharper form.
+(N(b') + 2 w(b))^(1/2) |c| |d|, and 2 |c| |d| <= N(c) + N(d). The first bound is an equality at every
+a = e_1 + (s + t) e_8 + e_10, b = s e_2 + t e_9 with s t >= 0, where N(b') = s^2 + t^2 and w(b) = s t, and both are at
+s = t. A reader of the change that added D6 conjectured q_0^2 <= 2 N(b') from a numerical search. In
+the module above this is `Tower.re_sq_le_of_mul_eq_zero`, with `Tower.re_sq_le_two_mul_of_mul_eq_zero`, and
+`Tower.val_re_le_nrm_of_mul_eq_zero` states L1'.
 
 *The law with a singular leading residue is not sufficient.* Let v(e) > 0 and x = e_1 + e_18 + e (e_3 + e_19). It meets
 L1 to L3 on both sides, and its leading residue e_1 + e_18 is a zero divisor (rank 20). An element with the coordinate
 valuations of x has q = s = 0 and <p, r> = p_3 r_3 != 0. Such an element is regular: on the pairs ((c, 0), (d, 0)) it
 acts as the sedenion (p, r), which is regular by D4; on the pairs ((0, c), (0, d)) the equation reads c p = d r and d p
 = -c r, so N(c) <p, r> = <c p, c r> = -<d r, d p> = -N(d) <p, r> and c = d = 0. The script finds rank 32 at e = 1/1000
-and e = -2/7. The example is due to a second adversarial reader. The condition that couples a with b is D6.
+and e = -2/7. The example is due to a second adversarial reader. The residue condition alone also admits
+e_1 + e_10 + c e_2 with v(c) > 0, which has full rank in A_4 and in A_5. The condition that couples a with b is D6.
 
 **D6. The zero divisors of level 5, exactly [E].** Let K be a linearly ordered field, i a square root of -1 and z = a +
-i b the complex coordinates of x = (a, b) with a = (p, q) and b = (r, s). Write u for z_1..z_7, m for z_8 and v for
-z_9..z_15, all products bilinear without conjugation, and
+i b the complex coordinates of x = (a, b) with a = (p, q) and b = (r, s). The basis element e_k of A_5 is e_k in a for k
+< 16 and e_(k-16) in b for k >= 16. Write z_k = a_k + i b_k for k = 0..15, u for z_1..z_7, m = q_0 + i s_0 for z_8 and v
+for z_9..z_15, all products bilinear without conjugation, and
 
 Q = u.u + m^2 + v.v, G = Q^2 - 4 ((u.u)(v.v) - (u.v)^2).
 
@@ -237,17 +240,17 @@ factorization](../../evidence/a5-stiefel-pfaffian-germs/README.md), Theorem 1, d
 factor of Koebisu (arXiv 2608.08232) equals N |Q G|^2 there; an earlier text of this note called the coupling condition
 unknown and overlooked it. New here are the ordered field and what follows.
 
-*Proof over K.* The determinant of L_x over the algebraic closure of K is N^4 (Q G)(z)^2 (Q G)(z')^2 with z' = a - i b
-and N = N(a) + N(b) != 0. For c, d in K, c + i d = 0 forces c^2 + d^2 = 0 and c = d = 0, so z and z' give the same two
-pairs of equations over K.
+*Proof over K.* The real parts of a zero divisor vanish by D5, so let them vanish. The determinant of L_x over the
+algebraic closure of K is N^4 (Q G)(z)^2 (Q G)(z')^2 with z' = a - i b and N = N(a) + N(b) != 0. For c, d in K, c + i d
+= 0 forces c^2 + d^2 = 0 and c = d = 0, so z and z' give the same two pairs of equations over K.
 
 *Corollary 1.* With f = u + i v and g = u - i v, G = (f.f)(g.g) + 2 m^2 (f.g) + m^4. If the real parts of q and s vanish
 as well, then m = 0, and x is a zero divisor exactly when one of the three pairs
 
 (a, b), (p - s, q + r), (p + s, r - q)
 
-is orthogonal with equal norms, (0, 0) included. For the two pairs of octonions this says: zero, or a zero divisor of
-A_4.
+is orthogonal with equal norms, (0, 0) included. For the two pairs of octonions this says, by the criterion for A_4 in
+D4: the pair is zero, or it is a zero divisor of A_4.
 
 *Corollary 2.* Let K be real-closed with a surjective convex valuation v, and prescribe valuations of the coordinates of
 p, q, r and s, inf for the real ones and finite for at least one. They are those of a zero divisor exactly when T1 and
@@ -344,19 +347,20 @@ The screen left out 7,471 distinct paragraphs that hold the word and no notation
 distinct paragraphs. The rule was written before any reading: screen the 7,471 exactly when a random 200 of them yield a
 precise mathematical statement whose subject the 1,122 candidates lack. One Haiku reader took the 200, all 203
 paragraphs of model thoughts and 12 paragraphs of known candidates in one shuffled order under blind numbers; the
-session read the 200 as well [R]. The reader named all 12 known ones, 4 of the 200 and 19 of the 203. The 4 are three
-numbers from undefined physics models and one entry attached to the wrong paragraph; the second reading finds no precise
-statement in the 200. The 19 restate standard facts (algebras over No are division algebras up to the octonions, No is
-real-closed) or basis products of sedenions; one subject, the algebraic closure of No[i], is absent from the 1,122
-candidates and stands in every textbook. So the 7,471 stay unscreened: with 0 of 200, at most 1.5 percent of them (95
-percent confidence), about 111, hold such a statement. The 12 known paragraphs carry notation, so they measure the
-reader on that kind of text and not on plain prose.
+session read the 200 as well, not blind to the reader's answers [R]. The reader named all 12 known ones, 4 of the 200
+and 19 of the 203. The 4 are three numbers from undefined physics models and one entry attached to the wrong paragraph;
+the second reading finds no precise statement in the 200. The 19 restate standard facts (algebras over No are division
+algebras up to the octonions, No is real-closed) or basis products of sedenions; one subject, the algebraic closure of
+No[i], is absent from the 1,122 candidates and stands in every textbook. So the 7,471 stay unscreened: with 0 of 200, at
+most 1.5 percent of them (one-sided 95 percent bound), about 111, hold such a statement. The 12 known paragraphs carry
+notation, so they measure the reader on that kind of text and not on plain prose.
 
 ## Open
 
 - The coordinate valuation vectors of zero divisors of A_5(K) with q_0 or s_0 different from 0. D6 decides each element,
   and its Corollary 2 each vector with q_0 = s_0 = 0; with m != 0 the terms (f.f)(g.g), 2 m^2 (f.g) and m^4 of G share
-  coordinates, and no exact list of vectors is known. The residue condition alone also admits e_1 + e_10 + c e_2 with
-  v(c) > 0, which has full rank in A_4 and in A_5.
+  coordinates, and no exact list of vectors is known. L1' and Corollary 3 of D6 are necessary there.
+- A machine-checked proof of Corollary 3 of D6 and of the condition "for every vector".
 - The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3.
-- The code blocks of the export stay unread for this word, by the scope of the survey (mathematics, no code). 
+- The code blocks of the export stay unread for this word, by the scope of the survey (mathematics, no code), and the
+  7,471 paragraphs without notation stay unscreened, by the rule above. 
