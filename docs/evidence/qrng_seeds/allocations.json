@@ -4363,6 +4363,11 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-24T050826Z.json",
    "path": "scripts/cd_gram_fixed_space.py",
    "reason": "Draw 2 of 2 of the Gram-sampler fixed-space record: made with the first as a margin; the cursor stops in draw 1, so no value is read and the draw stays unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T001114Z.json",
+   "path": "scripts/cd_gram_moment_scaling.py",
+   "reason": "Values 0 to 316 supply the basis indices, coefficient bytes and greedy start indices of the Gram-sampler moment-scaling record, read in stamp order by the moment-levels cursor (one byte per index at n <= 8; 53 repeated indices and one coefficient byte of law C skipped); the remaining values stay unused."
   }
  ]
 }

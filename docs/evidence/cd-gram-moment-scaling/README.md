@@ -1,0 +1,75 @@
+# Gram-sampler moment scaling: a second solver for lambda, the exact sampler cost at small levels, and the truncation law on new families
+
+`result.json` is the output of [`scripts/cd_gram_moment_scaling.py`](../../../scripts/cd_gram_moment_scaling.py) `--out`;
+`--check` recomputes it and compares bytes, and `--self-test` runs the controls of its detectors.
+[predictions.md](predictions.md) states P1 to P3 with their falsifiers and entered git in commit 4962323f8, before the ANU
+draw `draw-2026-12-25T001114Z` (commit eba429c42) supplied the new supports and before the producer ran. The record succeeds
+[the moment-levels record](../cd-gram-moment-levels/README.md) and [the fixed-space record](../cd-gram-fixed-space/README.md)
+and imports their producers unchanged. The review record is
+[docs/archive/reviews/cd-gram-moment-scaling/record.md](../../archive/reviews/cd-gram-moment-scaling/record.md).
+
+## Why the record exists
+
+The moment-levels record brackets the largest eigenvalue lambda of A = L_x^T L_x at n = 16 to 20 between an exact Rayleigh
+lower end and an ARPACK Lanczos estimate of the upper end, with no second solver at those levels. Its path sampler has a second
+moment computed exactly only at n = 8, and its truncation law J of about 2.7 k lambda / m^2 was measured on drawn unit
+supports alone. This record adds a second solver, the exact second moment at n = 5 to 7 with the sample count it implies, and
+the truncation law on three coefficient laws and on supports grown greedily for the largest eigenvalue.
+
+**Evidence class.** Exact: characteristic polynomials, power sums, truncation degrees, lambda brackets, second moments and
+fixed dimensions. Float, rounded before it is written: the Lanczos Ritz values (units of 1e-3 grid steps, with a guard of
+1e-3 against a rounding boundary), the residual class (below 5e-7, near, above 2e-6), logarithms (units of 1e-6) and the
+greedy eigenvalue search. The sample-count reading of statement 2 is inference from the measured cells.
+
+## Statements
+
+1. **Second solver at n = 16 to 20 (P1a and P1c hold, P1b fails).** A Lanczos iteration written apart from ARPACK (120 steps,
+   full reorthogonalization, start vector cos(0.618 u + 0.3)) puts theta inside the recorded bracket
+   [rayleigh_floor, lanczos_ceiling] / 1024 on all 60 supports (P1a), so the two solvers agree within one grid step at every
+   support. The true residual |A v - theta v| / |v| of its Ritz vector is below 5e-7 on 57 supports, near 1e-6 on two (n = 18
+   and 19) and above 2e-6 on one (n = 20), so P1b, which predicted at most 1e-6 everywhere, fails: on those three supports the
+   bracket agreement stands and the residual certificate does not. The level means of theta / m (5.237, 5.217, 5.636, 5.638 and
+   5.784 at n = 16 to 20) lie above the saturating fit 6.005 - 18.905 / n of the levels record at all five levels (P1c).
+2. **Exact second moment of the path sampler at n = 5 to 7 (P2a to P2d hold).** On twelve ANU supports (two each of size 2n
+   and 4n per level) and k = 112, 224 and 896, E[X^2] / (mu N_J^2 4^(-n)) is at least 1 in every cell, at most 1.0605 at
+   k = 112, at most 1.0036 at k = 224 and 1 + 1e-9 at k = 896. The fixed dimension mu is 2 on every support by the block route
+   and by the group route of the fixed-space record. ln N_J / x lies between 2.40 and 5.28, x = k lambda / m^2, so with the
+   n = 8 cells of the levels record the rate is measured on four levels. The sample count for additive error 1/100 is
+   S = E[X^2] / 10^-4; its base-2 logarithm lies between 155 and 1985 on these cells (for example 245.5 at n = 7, m = 14,
+   k = 112). Since log2 S = log2(ratio mu) + 2 ln N_J / ln 2 - 2n + 2 log2 100 and the ratio stays near 1, S grows like
+   exp(2 c x - 2 n ln 2) with c the measured rate; it is bounded by a polynomial in n only for x below x*(n) = n ln 2 / c,
+   between 0.13 n and 0.29 n for the measured c. Every measured cell has x of at least 10.4, above x*(n) at n = 5 to 7, so no
+   measured cell is in the polynomial regime. **Evidence class:** the cells are exact; the regime is inference, and the rate
+   below x = 10 is unmeasured.
+3. **Truncation law on new families (P3a to P3c hold).** On the coefficient laws A ({1, 2}), B ({1, ..., 4}) and C
+   ({-3, ..., 3} without 0) at n = 7 and 8, J M^2 / (k lambda) at k = 3584 lies between 2.411 and 2.578, below e and 0.0015 to
+   0.0044 below rho*(s0) / s0, with s0 = lambda / M^2 between 0.20 and 0.31: the constant of the drawn unit supports holds there
+   with M = sum |c_p| in place of m. The four greedy supports reach s0 between 0.62 and 0.999998 (lambda = M^2 to within the
+   bracket on one support at n = 8), where rho*(s0) has no root, and J = k at every degree from 112 to 3584, so J M^2 / (k lambda)
+   equals 1 / s0 there (1.00 to 1.61): the drawn-support constant fails on greedy supports, and the truncation saves nothing.
+
+The cursor read 317 values of the draw (one byte per index), skipped 53 repeated indices and one coefficient byte of law C,
+and dropped no byte.
+
+## Consequence
+
+The second solver closes the question the levels record left about its upper ends at n = 16 to 20: both solvers give the same
+bracket on every support, and on 57 of 60 the residual certifies an eigenvalue within 5e-7. The path sampler's cost on the
+drawn supports is exponential in x - x*(n), with x*(n) linear in n, and the truncation shortcut fails exactly where lambda
+approaches M^2. **Evidence class:** inference from statements 1 to 3.
+
+## What the record does not decide
+
+- A residual certificate on the three supports at n = 18 to 20 whose residual sits near or above 1e-6 after 120 steps.
+- The sampler rate below x = 10 and at levels above 8, and any lower bound on a classical algorithm.
+- The truncation law above n = 8 and for coefficient laws outside A, B and C.
+
+## Reproduce
+
+```sh
+"$PYTHON" -B -W error scripts/cd_gram_moment_scaling.py --check docs/evidence/cd-gram-moment-scaling/result.json
+"$PYTHON" -B -W error scripts/cd_gram_moment_scaling.py --self-test
+```
+
+`--out` and then `--check` ran on the compute workstation with six workers and one BLAS thread per worker, inside a 12 GB
+memory cap; `--check` reproduced the bytes there.
