@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import sys
+from fractions import Fraction
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -49,3 +53,62 @@ def test_greedy_growth_adds_the_largest_eigenvalue_index() -> None:
     expect(len(grown), 8)
     expect(len(set(grown)), 8)
     expect(grown[0], 0)
+
+
+def test_a_short_lanczos_run_fails_the_residual_threshold() -> None:
+    support = (1, 6, 11, 12, 13, 40, 33, 50)
+    expect(record.lanczos_top(record.gram_operator(6, support), 64, 3)[1] > 1e-6, True)
+
+
+def test_moment_summary_matches_an_independent_normalization() -> None:
+    n, support = 4, (1, 2, 5, 10, 12, 15)
+    prep = levels.moment_prep((n, support))
+    jmax = max(prep["degrees"].values())
+    letters = tuple(tuple(pair) for pair in prep["letters"])
+    blocks = [levels.block_item((n, letters, d, jmax)) for d in range(1 << n)]
+    floor, group_mu = record.moment_floor((n, support))
+    out = record.moment_summary(prep, blocks, floor, group_mu)
+    m, count = len(support), len(prep["letters"])
+    for k_text, cell in out["cells"].items():
+        degree = prep["degrees"][k_text]
+        t_k = levels.chebyshev(int(k_text))
+        norm = sum(abs(t_k[j]) * Fraction(count, m * m) ** j for j in range(degree + 1))
+        expect(abs(cell["log_norm_micro"] - math.log(norm) * 1e6) <= 2, True)
+        x = int(k_text) * (floor + 0.5) / (levels.GRID * m * m)
+        expect(abs(cell["x_micro"] - x * 1e6) <= 2, True)
+        ratio = cell["ceiling_ratio_nano"] / 1e9
+        log2_s = math.log2(ratio * out["fixed_dimension"]) + 2 * math.log2(norm) - 2 * n + 2 * math.log2(100)
+        expect(abs(cell["log2_samples_micro"] - log2_s * 1e6) <= 2, True)
+    expect(out["fixed_dimension"], group_mu)
+
+
+def minimal_record(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    row = record.truncation_family_item(("G", 4, tuple((p, 1) for p in (0, 3, 5, 9, 12, 14))))
+    drawn = {"moment": [], "laws": [], "greedy_starts": [(4, 0)], "values_read": 0, "repeats_skipped": 0}
+    drawn |= {"bytes_dropped": 0, "law_bytes_skipped": 0}
+    monkeypatch.setattr(record, "drawn_items", lambda: drawn)
+    monkeypatch.setattr(record, "solver_supports", lambda: [])
+    monkeypatch.setattr(record, "sources", lambda: {})
+    monkeypatch.setattr(record, "summary", lambda result: {})
+    monkeypatch.setattr(record, "verdicts", lambda result: {})
+    keys = ("values_read", "repeats_skipped", "bytes_dropped", "law_bytes_skipped")
+    result = {"schema": "cd-gram-moment-scaling-v1", "sources": {}, "draws": {k: 0 for k in keys}}
+    return result | {"solver": [], "moment": [], "truncation": [row], "summary": {}, "verdicts": {}}
+
+
+def test_validate_accepts_a_consistent_minimal_record(monkeypatch: pytest.MonkeyPatch) -> None:
+    record.validate(minimal_record(monkeypatch))
+
+
+def test_validate_rejects_a_doubled_s0(monkeypatch: pytest.MonkeyPatch) -> None:
+    result = minimal_record(monkeypatch)
+    result["truncation"][0]["s0_micro"] *= 2
+    with pytest.raises(RuntimeError):
+        record.validate(result)
+
+
+def test_validate_rejects_a_record_without_greedy_rows(monkeypatch: pytest.MonkeyPatch) -> None:
+    result = minimal_record(monkeypatch)
+    result["truncation"] = []
+    with pytest.raises(RuntimeError):
+        record.validate(result)

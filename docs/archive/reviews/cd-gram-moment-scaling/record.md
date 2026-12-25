@@ -12,3 +12,17 @@ unfinished; no result.json exists. Every finding below stands open until the pro
 | The greedy candidate loop runs serially (53 to 61 s per start at n = 8) | serious | map candidates through parallel.ordered_map |
 | theta is rounded without a margin guard; rho* is read at the bracket midpoint, which the predictions do not state; P2c shares letters and letter_map between its routes | minor | add the guard; state the midpoint in the README; name the shared inputs |
 | One unexplained test failure in a full run, passing alone and on rerun | minor | rerun the test file three times after the fixes and record the outcome |
+
+## Resolution, 2026-12-25
+
+The producer fixes landed in bd36263e2, each confirmed by a separate read-only reader: the true residual, the guarded
+rounding of theta and of the P1b flag, the batched greedy step with a brute-force self-test at n = 4, and a validate that
+requires one greedy row per drawn start and recomputes s0, the J brackets, J / k and the rate. The test file adds one
+test per mutant that must fail: a 3-step Lanczos run fails the residual threshold; moment_summary is compared with an
+independent Fraction normalization, x and log2 S at n = 4; validate accepts a consistent minimal record and rejects a
+doubled s0 and a record without greedy rows. The test file ran three times after the fixes: 9 passed, 9 passed, 9 passed
+(3.3 to 4.0 s); the earlier unexplained failure did not recur.
+
+Still open: validate recomputes the rate of each moment cell but not log2_samples_micro (the test above covers the
+formula, the record's own validate does not); validate counts the greedy rows but does not compare their starts with the
+drawn starts. Both need a producer change, held while the --out run of bd36263e2 (task bc0se3kqs) runs.
