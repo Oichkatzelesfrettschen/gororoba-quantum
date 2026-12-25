@@ -9,7 +9,8 @@ The record holds:
 - for dimensions 1 to 32 the number of basis cases (i, j, f) where e_i* (e_j f) + e_j* (e_i f) = 2 delta_ij f fails, the
   identity behind D* (D F) = Laplacian F for D = sum e_i d_i.
 
-Signs come from gororoba_quantum/cd_core.py.
+Signs come from gororoba_quantum/cd_core.py. The whole record takes 76 ms in one process on the build host, so it runs
+serially.
 
 Usage:
     "$PYTHON" scripts/sedenion_product_norm.py (--out FILE | --check FILE | --self-test)

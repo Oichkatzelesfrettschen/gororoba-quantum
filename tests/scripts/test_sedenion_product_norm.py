@@ -47,6 +47,7 @@ def test_verifier_rejects_a_changed_part(part: str, value: object) -> None:
         record.verify(data)
 
 
+@pytest.mark.audit
 def test_replay_equals_the_record() -> None:
     require(record.record() == load())
 

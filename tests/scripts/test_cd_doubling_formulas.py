@@ -50,6 +50,7 @@ def test_verifier_rejects_a_changed_part(part: str, value: object) -> None:
         record.verify(data)
 
 
+@pytest.mark.audit
 def test_replay_equals_the_record() -> None:
     require(record.record() == load())
 
@@ -70,3 +71,10 @@ def test_verifier_rejects_a_changed_map() -> None:
     data["maps"]["ac - db*, a*d + cb"]["conjugate_a"] = True
     with pytest.raises(AssertionError, match="the maps"):
         record.verify(data)
+
+
+def test_formulas_over_the_reals_and_the_quaternions() -> None:
+    pseudo = record.PSEUDO["ac - b*d, da* + bc"]
+    require(record.doubles_well((0, pseudo)))
+    require(not record.doubles_well((2, pseudo)))
+    require(all(record.doubles_well((2, formula)) for formula in record.DOUBLINGS.values()))

@@ -15,5 +15,7 @@ through `vibe` reached its time limit and left no report. The Advisor read the p
 | A test of the partners passes on an empty map | DeepSeek | survives | the number 168 is required |
 | The transpose of B C is not C B, since B B^T and B^T B can differ in rank | Iceman | refuted | the form pairs V+ with V-, which are isotropic, so <B C u, v> = -<C u, B v> = <u, C B v>; the proof now shows this line |
 | The verifiers compare with fixed values and do not recompute | Iceman | boundary: `--check` recomputes every record | none |
+| Three tests replay retained records inside the nightly test selection | Codex, on c385bc796 | survives | they carry the `audit` marker, which that selection leaves out; bounded tests stay |
+| The record of the doubling formulas loops over independent items in one process | Codex, on c385bc796 | survives | it took 558 ms and now runs through `parallel.py`; the record of the norms takes 76 ms, stated in its docstring |
 
-Both readers confirm claims 1 to 4 by samples and enumeration; DeepSeek counted the null operands over three elements with a program of its own and found the same numbers.
+Both local readers confirm claims 1 to 4 by samples and enumeration; DeepSeek counted the null operands over three elements with a program of its own and found the same numbers.

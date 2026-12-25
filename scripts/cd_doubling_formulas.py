@@ -28,8 +28,11 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+for folder in (ROOT / "scripts", ROOT / "gororoba_quantum"):
+    sys.path.insert(0, str(folder))
 from cd_null_operand_kernels import require, sign_table  # noqa: E402
+
+from parallel import ordered_map  # noqa: E402
 
 SCHEMA = "cd-doubling-formulas-v1"
 # A word (order, u, v): the product of x and y (order 0) or of y and x (1), conjugating x if u and y if v.
@@ -141,22 +144,35 @@ def zero_products(formula: Formula) -> int:
     )
 
 
+def doubles_well(item: tuple[int, Formula]) -> bool:
+    """Whether the formula doubles the algebra of dimension 2^n to one with a multiplicative norm."""
+    n, formula = item
+    return multiplicative(doubled(tensor(sign_table(n)), formula))
+
+
 def record() -> dict[str, Any]:
-    levels = {}
-    for n, name in enumerate("RCH"):
-        t = tensor(sign_table(n))
-        levels[name] = [f for f in formulas() if multiplicative(doubled(t, f))]
+    found = ordered_map(doubles_well, [(n, f) for n in range(3) for f in formulas()], min_items=2)
+    size = len(formulas())
+    levels = {
+        name: [f for f, good in zip(formulas(), found[n * size : (n + 1) * size], strict=True) if good]
+        for n, name in enumerate("RCH")
+    }
     names = {formula: name for name, formula in DOUBLINGS.items()}
     sequences = list(product(DOUBLINGS, repeat=4))
+    every = {**DOUBLINGS, **PSEUDO}
     return {
         "schema": SCHEMA,
         "formulas": len(formulas()),
         "multiplicative_norm": {name: len(found) for name, found in levels.items()},
         "over_H": sorted(names.get(f, "unnamed") for f in levels["H"]),
         "maps": {name: carrying_map(f) for name, f in DOUBLINGS.items()},
-        "sequences_at_16": {"checked": len(sequences), "carried": sum(carried(s) for s in sequences)},
-        "constant_sequences": {str(2**n): sum(carried((name,) * n) for name in DOUBLINGS) for n in (5, 6)},
-        "zero_products_at_8": {name: zero_products(f) for name, f in {**DOUBLINGS, **PSEUDO}.items()},
+        "sequences_at_16": {"checked": len(sequences), "carried": sum(ordered_map(carried, sequences, min_items=2))},
+        "constant_sequences": {
+            str(2**n): sum(ordered_map(carried, [(name,) * n for name in DOUBLINGS], min_items=2)) for n in (5, 6)
+        },
+        "zero_products_at_8": dict(
+            zip(every, ordered_map(zero_products, list(every.values()), min_items=2), strict=True)
+        ),
     }
 
 

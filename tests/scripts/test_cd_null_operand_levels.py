@@ -83,5 +83,6 @@ def test_verifier_rejects_a_shifted_operand_and_a_changed_rank() -> None:
         record.verify(data)
 
 
+@pytest.mark.audit
 def test_level_four_replays_modulo_17() -> None:
     require(record.level_row((4, 17)) == load()["levels"][0])
