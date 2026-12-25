@@ -6,6 +6,7 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
+| [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |

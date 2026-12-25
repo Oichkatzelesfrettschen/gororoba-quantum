@@ -1,0 +1,479 @@
+"""Exact checks behind the p-adic section of docs/notes/topics/chatgpt-archive-verified-results.md.
+
+Each function decides one class of the claims that a screen of the ChatGPT export returned about p-adic numbers, and
+raises when its statement fails: the product formula, sums of squares that vanish in Q_p with the octonion zero divisor
+over Z/2^16 they give, the domains of the exponential and logarithm series, real series with p-adic weights, the basic
+facts of Q_p and Z_p, three proposed norms on Cayley-Dickson algebras over Q_p and a fourth doubling formula, the
+identities that a constant factor p^(-nu) leaves in place, finite geometric sums, the Connes distance on a complete
+graph, cuts and covers of an interval of leaves in a binary tree, a carry lemma on bit streams, the solutions of
+x^2 = 1 modulo p^n, and the integer matrix K of scripts/sedenion_norm_defect_checks.py read modulo 2 and 3.
+
+Arithmetic is exact (int, Fraction, sympy, python-flint); finite_sums alone compares floats with stated three-digit
+values. No value is drawn at random. Every loop is serial: all_checks takes about 1 s on the CI interpreter, most of
+it SymPy simplification, and its largest loops, in connes_distance and dyadic_tree, take about 0.1 s each.
+
+Usage:
+    "$PYTHON" scripts/chatgpt_archive_padic_checks.py [--out FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import math
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+import sympy as sp
+from flint import fmpz_mat, nmod_mat
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+sys.path.insert(0, str(ROOT / "scripts"))
+import sedenion_norm_defect_checks as norm_defect  # noqa: E402
+
+from cd_core import cd_multiply_exact  # noqa: E402
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def vp(x: Fraction | int, p: int) -> int:
+    """The p-adic valuation of a nonzero rational."""
+    x = Fraction(x)
+    require(x != 0, "the valuation of 0 is infinite")
+    n, d, v = x.numerator, x.denominator, 0
+    while n % p == 0:
+        n //= p
+        v += 1
+    while d % p == 0:
+        d //= p
+        v -= 1
+    return v
+
+
+def abs_p(x: Fraction | int, p: int) -> Fraction:
+    return Fraction(0) if x == 0 else Fraction(p) ** (-vp(x, p))
+
+
+def vp_factorial(n: int, p: int) -> int:
+    """Legendre's formula for v_p(n!)."""
+    v = 0
+    while n:
+        n //= p
+        v += n
+    return v
+
+
+def product_formula() -> dict[str, str]:
+    """The product of |x|_p over the finite primes is 1/|x|, so it is 1 only at x = 1 or -1."""
+    out = {}
+    for x in (Fraction(12), Fraction(1, 7), Fraction(-45, 28), Fraction(1)):
+        primes = {int(p) for p in sp.primefactors(x.numerator)} | {int(p) for p in sp.primefactors(x.denominator)}
+        value = math.prod((abs_p(x, p) for p in sorted(primes)), start=Fraction(1))
+        require(value == 1 / abs(x), f"product formula at {x}")
+        out[str(x)] = str(value)
+    require(out["12"] == "1/12" and out["1"] == "1", "the product is 1/12 at 12 and 1 at 1")
+    return out
+
+
+def hensel_sqrt(c: int, root: int, p: int, k: int) -> int:
+    """A square root of c modulo p^k for odd p, from a unit root modulo p, by Newton steps."""
+    require((root * root - c) % p == 0 and root % p != 0, f"{root} is no unit root of {c} modulo {p}")
+    modulus, x = p, root % p
+    while modulus < p**k:
+        modulus = min(modulus * modulus, p**k)
+        x = (x - (x * x - c) * pow(2 * x, -1, modulus)) % modulus
+    require((x * x - c) % p**k == 0, f"the lift of {root} fails modulo {p}^{k}")
+    return x
+
+
+def sums_of_squares() -> dict[str, object]:
+    """-1 is a sum of two squares in Q_p for odd p and of four in Q_2, with the octonion zero divisor that follows.
+
+    Controls: 1 + a^2 is nonzero modulo a prime p = 3 (mod 4), and 1 + a^2 + b^2 + c^2 is nonzero modulo 8, so one
+    square fewer does not suffice there.
+    """
+    k = 8
+    odd = {}
+    for p in (3, 5, 7, 11, 13):
+        a, b = next((a, b) for b in range(p) for a in range(1, p) if (a * a + b * b + 1) % p == 0)
+        lifted = hensel_sqrt(-(b * b + 1), a, p, k)
+        require((lifted * lifted + b * b + 1) % p**k == 0, f"sum of squares modulo {p}^{k}")
+        odd[str(p)] = [lifted, b]
+        if p % 4 == 3:
+            require(all((1 + a * a) % p for a in range(p)), f"-1 is a square modulo {p}")
+    bits = 16
+    x = 1
+    for j in range(3, bits):
+        require((x * x + 7) % 2**j == 0, f"x^2 + 7 modulo 2^{j}")
+        if (x * x + 7) % 2 ** (j + 1):
+            x += 2 ** (j - 1)
+    require((x * x + 7) % 2**bits == 0 and x % 2 == 1, "x^2 = -7 modulo 2^16")
+    require(
+        all((1 + a * a + b * b + c * c) % 8 for a, b, c in itertools.product(range(8), repeat=3)),
+        "four squares modulo 8",
+    )
+    w = [x, 2, 1, 1, 1, 0, 0, 0]
+    conjugate = [w[0]] + [-v for v in w[1:]]
+    product = cd_multiply_exact(8, w, conjugate)
+    require(all(int(v) % 2**bits == 0 for v in product), "w conj(w) vanishes modulo 2^16")
+    return {"odd_primes_modulus_power": k, "odd_primes": odd, "two_adic_bits": bits, "two_adic_root_of_minus_7": x}
+
+
+def exp_log_series() -> dict[str, object]:
+    """Where sum x^n/n! and sum (-1)^(n-1) x^n/n converge: by the valuations of their terms."""
+    out: dict[str, object] = {}
+    for p in (2, 3, 5, 7):
+        low = [-vp_factorial(p**j, p) for j in (1, 2, 3, 4)]
+        require(low == [-(p**j - 1) // (p - 1) for j in (1, 2, 3, 4)], f"v_{p}(1/n!) at powers of {p}")
+        out[f"exp_at_1_p{p}"] = low
+    for p in (3, 5, 7):
+        require(all((n - vp_factorial(n, p)) * (p - 1) >= n * (p - 2) for n in range(1, 400)), f"exp({p}) in Q_{p}")
+    require(all(n - vp_factorial(n, 2) == n.bit_count() for n in range(1, 2000)), "v_2(2^n/n!) is the digit sum of n")
+    require(all(2**j - vp_factorial(2**j, 2) == 1 for j in range(11)), "the terms of exp(2) in Q_2 do not tend to 0")
+    require(all(2 * n - vp_factorial(n, 2) > n for n in range(1, 2000)), "exp(4) in Q_2")
+    partial = sum((Fraction(9**n, math.factorial(n)) for n in range(41)), start=Fraction(0))
+    require(all(2 * n - vp_factorial(n, 3) > 41 for n in range(41, 400)), "tail of exp(9) in Q_3")
+    require(vp(partial - 1, 3) == 2 and vp(partial - 10, 3) == 4, "exp(9) = 10 modulo 81 and no further")
+    out["exp_9_minus_10_valuation"] = vp(partial - 10, 3)
+    require(all(vp(Fraction(1, n), 7) <= 0 for n in range(1, 344)), "the terms of log(1 + 1) in Q_7")
+    require(all(vp(Fraction(1, 7 * j + 1), 7) == 0 for j in range(49)), "infinitely many terms are units")
+    return out
+
+
+def weighted_real_series() -> dict[str, object]:
+    """Real series with p-adic weights that the archive calls convergent, and one infinite product."""
+    fibonacci = [0, 1]
+    while len(fibonacci) < 100:
+        fibonacci.append(fibonacci[-1] + fibonacci[-2])
+    growth = [fibonacci[n] for n in (31, 61, 91)]  # phi^n >= F_n, and |n|_3 = 1 for n = 1 (mod 3)
+    require(all(abs_p(n, 3) == 1 for n in (31, 61, 91)) and growth[0] < growth[1] < growth[2], "terms |n|_3 phi^n grow")
+    units = {str(p): sum(1 for n in range(1, 1001) if abs_p(n, p) == 1) for p in (2, 3, 5)}
+    require(units == {"2": 500, "3": 667, "5": 800}, f"terms equal to 1 below 1001: {units}")
+    for p in (2, 3):
+        require(math.prod(Fraction(1, p**n) for n in range(1, 11)) == Fraction(1, p**55), "partial product of p^(-n)")
+    require(all(abs_p(Fraction(1, n * n), 3) >= 1 for n in range(1, 500)), "|1/n^2|_3 is at least 1")
+    require([abs_p(Fraction(1, n * n), 3) for n in (3, 9)] == [9, 81], "|1/n^2|_3 at n = 3, 9")
+    return {"fibonacci_lower_bounds": growth, "unit_terms_below_1001": units}
+
+
+def qp_basic_facts() -> dict[str, object]:
+    """Z_p against Q_p, one-sided expansions, the norm of 1/3, and the 3-adic digits of 1/5."""
+    for p, n in itertools.product((2, 3, 5), range(1, 7)):
+        require(all((p * x - 1) % p**n for x in range(p**n)), f"p is a unit modulo {p}^{n}")
+    require([abs_p(Fraction(1, 3**j), 3) for j in (1, 2, 3)] == [3, 9, 27], "|3^(-k)|_3 = 3^k")
+    require(abs_p(Fraction(1, 3), 3) == 3 and abs_p(2, 3) == 1, "|1/3|_3 = 3 and |2|_3 = 1")
+    require(vp(18, 3) == 2 and 18 % 3 == 0, "the valuation takes the largest power of 3 dividing 18")
+    require(abs_p(1000, 2) == Fraction(1, 8) and abs_p(1000, 5) == Fraction(1, 125), "|1000|_2 and |1000|_5")
+    inverse = pow(5, -1, 3**9)
+    digits = [(inverse // 3**i) % 3 for i in range(9)]
+    require(digits == [2, 0, 1, 2, 1, 0, 1, 2, 1], f"3-adic digits of 1/5: {digits}")
+    return {"digits_of_one_fifth_base_3": digits}
+
+
+def doubled_variant(x: list[int], y: list[int]) -> list[int]:
+    """(a, b)(c, d) = (a c - d conj(b), conj(a) d + c b), applied recursively to halves."""
+    n = len(x)
+    if n == 1:
+        return [x[0] * y[0]]
+    h = n // 2
+    a, b, c, d = x[:h], x[h:], y[:h], y[h:]
+    star_a, star_b = [a[0]] + [-v for v in a[1:]], [b[0]] + [-v for v in b[1:]]
+    left = [u - v for u, v in zip(doubled_variant(a, c), doubled_variant(d, star_b), strict=True)]
+    right = [u + v for u, v in zip(doubled_variant(star_a, d), doubled_variant(c, b), strict=True)]
+    return left + right
+
+
+def composition_defect(dim: int) -> tuple[int, int, int, int] | None:
+    """The first basis quadruple at which N(x y) = N(x) N(y) fails for doubled_variant, by the polarized identity.
+
+    N(x y) = N(x) N(y) for all x, y is the statement that <e_i e_k, e_j e_l> + <e_i e_l, e_j e_k> equals
+    2 [i = j] [k = l] for all basis indices; every product of two basis elements is a signed basis element.
+    """
+    table = []
+    for i in range(dim):
+        row = []
+        for k in range(dim):
+            product = doubled_variant([int(t == i) for t in range(dim)], [int(t == k) for t in range(dim)])
+            support = [t for t in range(dim) if product[t]]
+            require(len(support) == 1 and abs(product[support[0]]) == 1, f"e_{i} e_{k} is no signed basis element")
+            row.append((support[0], product[support[0]]))
+        table.append(row)
+
+    def inner(a: tuple[int, int], b: tuple[int, int]) -> int:
+        return a[1] * b[1] if a[0] == b[0] else 0
+
+    for i, j, k, m in itertools.product(range(dim), repeat=4):
+        if inner(table[i][k], table[j][m]) + inner(table[i][m], table[j][k]) != 2 * int(i == j) * int(k == m):
+            return (i, j, k, m)
+    return None
+
+
+def algebra_norms() -> dict[str, object]:
+    """Three candidate norms on Cayley-Dickson algebras over Q_p, and the doubling formula of one conversation."""
+    x, y = [1, 1], [1, -1]
+    pair = [Fraction(v) for v in cd_multiply_exact(2, x, y)]
+    require(pair == [2, 0], f"(1, 1)(1, -1) = {pair}")
+    squares = [sum(abs_p(v, 3) ** 2 for v in vector) for vector in (x, y, pair)]
+    require(squares == [2, 2, 1], f"sum of squared 3-adic norms: {squares}")
+    require(min(abs_p(v, 3) for v in (1, 0, 0, 0)) == 0, "the minimum of the coordinate norms vanishes at 1")
+    maxima = {}
+    for p, u, v in ((2, [1, 1, 0, 0], [1, -1, 0, 0]), (5, [1, 2, 0, 0], [1, -2, 0, 0])):
+        product = cd_multiply_exact(4, u, v)
+        norms = [max(abs_p(Fraction(t), p) for t in vector) for vector in (u, v, product)]
+        require(norms[0] * norms[1] == 1 and norms[2] == Fraction(1, p), f"maximum norm at p = {p}: {norms}")
+        maxima[str(p)] = str(norms[2])
+    defects = {dim: composition_defect(dim) for dim in (2, 4, 8, 16)}
+    require(
+        all(defects[dim] is None for dim in (2, 4, 8)) and defects[16] is not None, f"composition defects {defects}"
+    )
+    return {
+        "squared_norm_sum": [str(s) for s in squares],
+        "maximum_norm_of_product": maxima,
+        "first_composition_defect_of_the_doubling": {str(dim): defect for dim, defect in defects.items()},
+    }
+
+
+def small_identities() -> dict[str, object]:
+    """phi_p = 1 + p/phi_p, 4 + phi^3, log 7 and the periods of 2^k modulo p^m."""
+    x, p = sp.symbols("x p", positive=True)
+    require(sp.simplify((x**2 - x - p) / x - (x - 1 - p / x)) == 0, "x^2 - x - p = 0 reads x = 1 + p/x")
+    phi_2 = Fraction(2)  # the positive root of x^2 - x - 2
+    require(phi_2 == 1 + 2 / phi_2 and 1 + 1 / (phi_2 + 2) == Fraction(5, 4), "phi_2 = 2 against 1 + 1/(phi_2 + 2)")
+    small = (sp.sqrt(5) - 1) / 2
+    require(sp.simplify(small**3 - (sp.sqrt(5) - 2)) == 0, "((sqrt 5 - 1)/2)^3 = sqrt 5 - 2")
+    require(abs(float(4 + small**3) - 4.2360680) < 1e-7 and abs(math.log(7) - 1.9459) < 1e-4, "4 + phi^3 and log 7")
+    periods = {str(q): [int(sp.n_order(2, q**m)) for m in (1, 2, 3, 4)] for q in (3, 5, 7)}
+    require(
+        periods == {"3": [2, 6, 18, 54], "5": [4, 20, 100, 500], "7": [3, 21, 147, 1029]}, f"orders of 2: {periods}"
+    )
+    return {"orders_of_2_modulo_p_to_m": periods}
+
+
+def constant_rescaling() -> dict[str, object]:
+    """What multiplying by the real constant p^(-nu) does: nothing to shape statistics, a rescaling to a flow."""
+    sample = [Fraction(k * k % 11) for k in range(1, 12)]
+
+    def shape(values: list[Fraction]) -> tuple[Fraction, Fraction]:
+        mean = sum(values, start=Fraction(0)) / len(values)
+        m2, m3, m4 = (sum(((v - mean) ** r for v in values), start=Fraction(0)) / len(values) for r in (2, 3, 4))
+        return m3**2 / m2**3, m4 / m2**2
+
+    base = shape(sample)
+    for q in (3, 5, 7):
+        require(shape([v / q for v in sample]) == base, f"skewness and kurtosis under the factor 1/{q}")
+    c, nu, p, beta, gamma, delta = sp.symbols("C_p nu p beta gamma delta", positive=True)
+    unscaled = p**nu * c
+    flow = sp.expand(p ** (-nu) * (-beta * unscaled + gamma * unscaled**2 + delta * unscaled**3))
+    stated = -beta * c + gamma * p**nu * c**2 + delta * p ** (2 * nu) * c**3
+    require(sp.simplify(sp.powsimp(flow - stated)) == 0, "flow of C_p = p^(-nu) C")
+    require(Fraction(1, 3) != 1, "rho(1) = p^(-nu) differs from 1 at p = 3, nu = 1")
+    return {"squared_skewness": str(base[0]), "kurtosis": str(base[1])}
+
+
+def finite_sums() -> dict[str, float]:
+    """sum_(k=0)^N p^(-k(1-alpha)) at the four stated parameter sets."""
+    stated = {(3, 0.5, 12): 2.364, (3, 1.0, 12): 13.0, (3, 1.5, 12): 1723.47, (5, 0.25, 10): 1.427}
+    out = {}
+    for (p, alpha, n), value in stated.items():
+        total = math.fsum(p ** (-k * (1 - alpha)) for k in range(n + 1))
+        require(abs(total - value) < 6e-3, f"sum at {(p, alpha, n)}: {total}")
+        out[f"{p},{alpha},{n}"] = round(total, 4)
+    return out
+
+
+def connes_distance() -> dict[str, object]:
+    """On the complete graph K_n with every Dirac entry m, the squared distance of two points is 2/(n |m|^2).
+
+    For a = diag(f) the commutator has entries m (f_j - f_i). M = 1 f^T - f 1^T satisfies (M M^T)^2 = c M M^T with
+    c = n |f|^2 - (sum f)^2 and trace 2 c, so its norm is sqrt(c); and n (f_1 - f_2)^2 <= 2 c, with equality at
+    f = e_1 - e_2, where c = 2 n. The cycle C_n has effective resistance d (n - d)/n at graph distance d.
+    """
+    squared = {}
+    for n in range(2, 7):
+        vectors = [[1, -1] + [0] * (n - 2), [k * k % 5 - 2 for k in range(n)], [(-1) ** k * (k + 1) for k in range(n)]]
+        for f in vectors:
+            c = n * sum(v * v for v in f) - sum(f) ** 2
+            m = fmpz_mat([[f[j] - f[i] for j in range(n)] for i in range(n)])
+            g = m * m.transpose()
+            require(g * g == c * g and sum(int(g[i, i]) for i in range(n)) == 2 * c, f"norm of the commutator at {f}")
+            require(n * (f[0] - f[1]) ** 2 <= 2 * c, f"distance bound at {f}")
+        squared[str(n)] = str(Fraction(2, n))
+    for n in (3, 4):
+        for point in itertools.product(range(-2, 3), repeat=n):
+            bound = 2 * (n * sum(v * v for v in point) - sum(point) ** 2)
+            require(n * (point[0] - point[1]) ** 2 <= bound, f"distance bound at {point}")
+    for n in (5, 6, 7):
+        laplacian = sp.zeros(n, n)
+        for i in range(n):
+            laplacian[i, i] = 2
+            laplacian[i, (i + 1) % n] = laplacian[i, (i - 1) % n] = -1
+        reduced = laplacian[1:, 1:]  # vertex 0 grounded
+        for d in range(1, n):
+            source = sp.zeros(n - 1, 1)
+            source[d - 1] = 1
+            require(reduced.LUsolve(source)[d - 1] == sp.Rational(d * (n - d), n), f"resistance on C_{n} at {d}")
+    return {"squared_distance_times_m_squared": squared}
+
+
+UNREACHABLE = 1 << 30  # the cost of a leaf labeled against its membership; above every cut count
+
+
+def cover(lo: int, hi: int, start: int, end: int) -> int:
+    """Number of maximal aligned blocks of [lo, hi) inside [start, end)."""
+    if end <= lo or hi <= start:
+        return 0
+    if start <= lo and hi <= end:
+        return 1
+    mid = (lo + hi) // 2
+    return cover(lo, mid, start, end) + cover(mid, hi, start, end)
+
+
+def cut(lo: int, hi: int, start: int, end: int) -> tuple[int, int]:
+    """Fewest tree edges cut below [lo, hi) with its root on the side of the interval, and on the other side."""
+    if hi - lo == 1:
+        return (0, UNREACHABLE) if start <= lo < end else (UNREACHABLE, 0)
+    mid = (lo + hi) // 2
+    left, right = cut(lo, mid, start, end), cut(mid, hi, start, end)
+    inside = min(left[0], left[1] + 1) + min(right[0], right[1] + 1)
+    outside = min(left[1], left[0] + 1) + min(right[1], right[0] + 1)
+    return inside, outside
+
+
+def greedy_cover(depth: int, start: int, length: int) -> int:
+    blocks, position, end = 0, start, start + length
+    while position < end:
+        size = 1 << depth if position == 0 else position & -position
+        while position + size > end:
+            size //= 2
+        position += size
+        blocks += 1
+    return blocks
+
+
+def dyadic_tree() -> dict[str, object]:
+    """Intervals of leaves of the binary tree of depth D <= 6: covers by aligned blocks against edge cuts."""
+    below, excess = {}, 0
+    for depth in range(3, 7):
+        n = 1 << depth
+        for length in range(1, n + 1):
+            require(cover(0, n, 0, length) == length.bit_count(), f"cover of [0, {length}) at depth {depth}")
+            for start in range(n - length + 1):
+                blocks = cover(0, n, start, start + length)
+                require(greedy_cover(depth, start, length) == blocks, f"greedy cover at {(depth, start, length)}")
+                excess = max(excess, blocks - length.bit_count() - (length.bit_length() - 1))
+        below[str(depth)] = [L for L in range(1, n) if min(cut(0, n, 0, L)) < L.bit_count()]
+        require(min(cut(0, n, 0, 7)) == (1 if depth == 3 else 2), f"cuts of [0, 7) at depth {depth}")
+    require(excess == 0 and below["3"] == [6, 7], f"excess {excess}, lengths below the digit sum {below['3']}")
+    return {
+        "lengths_cut_below_digit_sum": {d: len(v) for d, v in below.items()},
+        "largest_cover_excess_over_bound": excess,
+    }
+
+
+def carry_lemma() -> dict[str, object]:
+    """v2(Phi f) >= v2(f) - 1 for Phi f = f xor (f and f >> 1) xor theta on 6-bit streams, v2 the lowest set bit.
+
+    The archived lemma assumes v2(theta) >= k for an arbitrary k. It fails at k = 0 and holds on every stream when
+    theta = 0 or v2(theta) >= v2(f) - 1.
+    """
+    bits = 6
+
+    def v2(value: int) -> int:
+        return (value & -value).bit_length() - 1
+
+    def phi(f: int, theta: int) -> int:
+        return f ^ (f & (f >> 1)) ^ theta
+
+    require(v2(phi(8, 1)) == 0 and v2(8) == 3, "f = 8, theta = 1 gives v2(Phi f) = 0 against v2(f) - 1 = 2")
+    violations = bounded = undefined = 0
+    for f, theta in itertools.product(range(1, 1 << bits), range(1 << bits)):
+        image = phi(f, theta)
+        if image == 0:
+            undefined += 1
+            continue
+        fails = v2(image) < v2(f) - 1
+        violations += fails
+        if theta == 0 or v2(theta) >= v2(f) - 1:
+            bounded += 1
+            require(not fails, f"the bound fails at f = {f}, theta = {theta}")
+    require(violations > 0 and undefined == (1 << bits) - 1, f"violations {violations}, zero images {undefined}")
+    return {
+        "bits": bits,
+        "violations": violations,
+        "pairs_within_the_repaired_hypothesis": bounded,
+        "zero_images": undefined,
+    }
+
+
+def unit_square_roots() -> dict[str, list[int]]:
+    """The number of x modulo p^n with x^2 = 1, against the stated coefficient (p - 1) p^(n - 1) of t^n."""
+    counts = {}
+    for p in (2, 3, 5):
+        counts[str(p)] = [sum(1 for x in range(p**n) if (x * x - 1) % p**n == 0) for n in range(1, 5)]
+    require(counts == {"2": [1, 2, 4, 4], "3": [2, 2, 2, 2], "5": [2, 2, 2, 2]}, f"solutions of x^2 = 1: {counts}")
+    require(
+        (5 - 1) * 5**0 != 2 and (3 - 1) * 3**1 != 2, "the stated coefficients differ at p = 5, n = 1 and p = 3, n = 2"
+    )
+    return counts
+
+
+def k_matrix_at_2_and_3() -> dict[str, int]:
+    """K of sedenion_norm_defect_checks.py: det 2^7, rank 14 modulo 2, and K + 1 nilpotent of rank 7 modulo 3."""
+    rows = norm_defect.defect_matrix()
+    k = fmpz_mat(rows)
+    one = fmpz_mat([[int(i == j) for j in range(21)] for i in range(21)])
+    require(k * (k - one) == 2 * one, "K (K - 1) = 2")
+    determinant = int(k.det())
+    require(determinant == 2**7, f"det K = {determinant}")
+    rank_2 = int(nmod_mat(rows, 2).rank())
+    shifted = [[rows[i][j] + int(i == j) for j in range(21)] for i in range(21)]
+    rank_3 = int(nmod_mat(shifted, 3).rank())
+    require((k + one) * (k + one) == 3 * (k + one), "(K + 1)^2 = 3 (K + 1)")
+    require(rank_2 == 14 and rank_3 == 7, f"ranks modulo 2 and 3: {rank_2}, {rank_3}")
+    return {
+        "det": determinant,
+        "two_adic_valuation_of_det": vp(determinant, 2),
+        "rank_mod_2": rank_2,
+        "rank_of_k_plus_1_mod_3": rank_3,
+    }
+
+
+def all_checks() -> dict[str, object]:
+    return {
+        "product_formula": product_formula(),
+        "sums_of_squares": sums_of_squares(),
+        "exp_log_series": exp_log_series(),
+        "weighted_real_series": weighted_real_series(),
+        "qp_basic_facts": qp_basic_facts(),
+        "algebra_norms": algebra_norms(),
+        "small_identities": small_identities(),
+        "constant_rescaling": constant_rescaling(),
+        "finite_sums": finite_sums(),
+        "connes_distance": connes_distance(),
+        "dyadic_tree": dyadic_tree(),
+        "carry_lemma": carry_lemma(),
+        "unit_square_roots": unit_square_roots(),
+        "k_matrix_at_2_and_3": k_matrix_at_2_and_3(),
+    }
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    text = json.dumps(all_checks(), indent=1, default=str) + "\n"
+    if args.out:
+        args.out.write_text(text)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,13 +1,14 @@
 """Forced scores of known bodies on their catalog tracks, the input of the known-body gate.
 
-  known_body_scores.py score WORKDIR OUT.npz [--variant V4] [--body NAME ...]
+  known_body_scores.py score WORKDIR OUT.npz [--variant V4] [--body NAME ...] [--offset DX,DY]
   known_body_scores.py judge BEFORE.npz AFTER.npz [--found-before NAMES] [--found-after NAMES]
 
 score runs the stage 3 images of sector 19 camera 1 CCD 3 (WORKDIR/binned, WORKDIR/stage2, a GPU) and writes, for
 each body of known-body-gate/bodies.tsv, the maximum of the 3 by 3 px about its catalog position and the same maximum
 at places of the core more than 10 px away. A body of class usable has a JPL 3-sigma error under 5 arcsec; class lost
 marks positions without meaning, which serve as a control beside the usable tracks run backward in time. The windows
-are 240 by 90 px wider than the core, so a body at 15 au stays inside.
+are 240 by 90 px wider than the core, so a body at 15 au stays inside. --offset moves every catalog position by
+DX, DY px: a run without bodies on its tracks, the known-bad input of the gate.
 judge prints the verdict of tess.known_body_gate and exits 0 for better, 1 for worse or a failed control, 3 for
 undecided. NAMES joins body names by a semicolon.
 Eight usable bodies bear a verdict on gross faults alone; the undecided verdict states the change they could show."""
@@ -60,7 +61,9 @@ def body_and_null(scores: np.ndarray, x: int, y: int) -> tuple[float, np.ndarray
     return float(peak[min(max(y, 1), ny - 2), min(max(x, 1), nx - 2)]), null[np.isfinite(null)]
 
 
-def score_cmd(workdir: Path, out: Path, variant: str, only: list[str]) -> None:
+def score_cmd(
+    workdir: Path, out: Path, variant: str, only: list[str], offset: tuple[float, float] = (0.0, 0.0)
+) -> None:
     import in_grid_forced_scores as fs
 
     ccd = fs._ccd()
@@ -73,7 +76,7 @@ def score_cmd(workdir: Path, out: Path, variant: str, only: list[str]) -> None:
         name = body["name"]
         if only and name not in only:
             continue
-        place = {"column": float(body["column"]), "row": float(body["row"])}
+        place = {"column": float(body["column"]) + offset[0], "row": float(body["row"]) + offset[1]}
         i, j = fs.anchor_core(place, info, info["nx"], info["ny"])
         x, y = fs.anchor_pixel(place, info, i, j, ccd.CORE)
         orbit = [elements[name][k] for k in ELEMENTS]
@@ -135,6 +138,7 @@ def main() -> int:
     s.add_argument("out", type=Path)
     s.add_argument("--variant", default="V4")
     s.add_argument("--body", action="append", default=[])
+    s.add_argument("--offset", type=lambda t: tuple(float(v) for v in t.split(",")), default=(0.0, 0.0))
     g = sub.add_parser("judge")
     g.add_argument("before", type=Path)
     g.add_argument("after", type=Path)
@@ -142,7 +146,7 @@ def main() -> int:
     g.add_argument("--found-after", type=names, default=set())
     a = parser.parse_args()
     if a.command == "score":
-        score_cmd(a.workdir, a.out, a.variant, a.body)
+        score_cmd(a.workdir, a.out, a.variant, a.body, a.offset)
         return 0
     return judge_cmd(a.before, a.after, a.found_before, a.found_after)
 

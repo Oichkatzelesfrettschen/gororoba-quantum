@@ -37,6 +37,20 @@ def table(path):
     for (field, images, background), x in sorted(groups.items()):
         mean = np.exp(np.log(np.array(x)).mean(0))
         print(f"| {field[7:]} | {images} | {background} | {len(x)} |", " | ".join(f"{m:.2f}" for m in mean), "|")
+    print()
+    print("| Sector | Background | Star model over raw, summed score | Smallest and largest tile or core |")
+    print("|---|---|---|---|")
+    sums = {}
+    for r in rows:
+        key = (r["field"][7:9], r["background"], r["field"] + "/" + r["tile"])
+        sums.setdefault(key, {"raw": 0.0, "star model": 0.0})[r["images"]] += float(r["score"])
+    for sector, background in sorted({k[:2] for k in sums}):
+        parts = [v for k, v in sums.items() if k[:2] == (sector, background) and v["raw"] > 0 and v["star model"] > 0]
+        if not parts:
+            continue
+        whole = sum(v["star model"] for v in parts) / sum(v["raw"] for v in parts)
+        each = [v["star model"] / v["raw"] for v in parts]
+        print(f"| {sector} | {background} | {whole:.2f} | {min(each):.2f} to {max(each):.2f} |")
 
 
 if len(sys.argv) == 3 and sys.argv[1] == "table":
