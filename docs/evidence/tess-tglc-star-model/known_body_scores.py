@@ -173,7 +173,8 @@ def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: se
         found_before & both,
         found_after & both,
     )
-    print("on the bodies scored in both runs:" if incomplete else "verdict:", result.verdict, *result.reasons, sep="; ")
+    head = "on the bodies scored in both runs:" if incomplete else "verdict:"
+    print(f"{head} {result.verdict}", *result.reasons, sep="; ")
     print("smallest visible change:", ", ".join(f"{k} {v:.2f}" for k, v in result.smallest_visible.items()))
     if result.untested_groups:
         print("too few bodies to test:", ", ".join(result.untested_groups))
