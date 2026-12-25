@@ -641,6 +641,11 @@ def sparse(entries):
     return x
 
 
+def level_five_case(x):
+    """(left rank, the three sharper laws) of x."""
+    return left_rank(x), level_five_sharp(x)
+
+
 def d6():
     # (i) one element for each way to meet or miss the criterion: G alone, Q alone, neither, and a real part alone
     t = F(1, 1000)
@@ -651,8 +656,21 @@ def d6():
         ({1: 1, 10: 1, 2: t}, (True, False, False)),
         ({0: 1, 1: 1, 10: 1}, (False, False, True)),
     ]
-    for entries, want in named:
-        require(check_level_five(sparse(entries)) == want, f"parts of {entries}")
+    # q_0 = s_0 = 0: the pair (p - s, q + r) decides. With p = e1, s = e1 - t e2, q = (t - 1) e3, r = e3 the leading
+    # terms cancel, p - s and q + r have size t, and x is singular with Q != 0; with s = 2 e1 - t e2, of the same
+    # coordinate valuations, p - s keeps the size of e1 and x is regular
+    for t in (F(1, 1000), F(-2, 7)):
+        cancel = {1: 1, 11: t - 1, 19: 1, 25: 1, 26: -t}
+        named += [(cancel, (True, False, True)), (cancel | {25: 2}, (True, False, False))]
+    # p = e1 + e2, q = 0, r = s = e1: <a, b> = 1, and the pair (p - s, q + r) = (e2, e1) needs p_1 = s_1
+    named.append(({1: 1, 2: 1, 17: 1, 25: 1}, (True, False, True)))
+    # p = p_1 e1, q = q_0, r = 0, s = s_0 + s_2 e2 has X = 0, so G = 0 would force |q_0 s_0| = |p_1 s_2|; with equal
+    # norms it keeps the three laws and is regular
+    balanced = {1: 1, 8: 1, 24: F(1, 29), 26: F(41, 29)}
+    named.append((balanced, (True, False, False)))
+    got = ordered_map(check_level_five, [sparse(entries) for entries, _ in named], min_items=2)
+    for (entries, want), parts in zip(named, got, strict=True):
+        require(parts == want, f"parts of {entries}")
     # (ii) kernel elements x of y = e_i +- e_j, and the same x with one coordinate moved
     items = [
         (i, j, s, [F((5 * i + 3 * j + 7 * k) % 7 - 3) for k in range(32)])
@@ -667,48 +685,37 @@ def d6():
     hits = parts[: len(found)]
     require(sum(not q for _, q, _ in hits) >= 10 and sum(not g for _, _, g in hits) >= 5, "both components are met")
     require(sum(not (p and (q or g)) for p, q, g in parts[len(found) :]) >= 10, "regular neighbors are met")
-    # (iii) q_0 = s_0 = 0: the pair (p - s, q + r) decides. With p = e1, s = e1 - t e2, q = (t - 1) e3, r = e3 the
-    # leading terms cancel, p - s and q + r have size t, and x is singular with Q != 0; with s = 2 e1 - t e2, of the
-    # same coordinate valuations, p - s keeps the size of e1 and x is regular
-    for t in (F(1, 1000), F(-2, 7)):
-        cancel = {1: 1, 11: t - 1, 19: 1, 25: 1, 26: -t}
-        require(check_level_five(sparse(cancel)) == (True, False, True), "a cancellation between p and s")
-        require(check_level_five(sparse(cancel | {25: 2})) == (True, False, False), "the same valuations, regular")
-    # p = e1 + e2, q = 0, r = s = e1: <a, b> = 1, and the pair (p - s, q + r) = (e2, e1) needs p_1 = s_1
-    require(check_level_five(sparse({1: 1, 2: 1, 17: 1, 25: 1})) == (True, False, True), "singular by cancellation")
-    # p = p_1 e1, q = q_0, r = 0, s = s_0 + s_2 e2 has X = 0, so G = 0 would force |q_0 s_0| = |p_1 s_2|; with equal
-    # norms it keeps the three laws and is regular
-    x = sparse({1: 1, 8: 1, 24: F(1, 29), 26: F(41, 29)})
-    require(check_level_five(x) == (True, False, False) and all(level_five_sharp(x)), "the laws do not suffice")
-    # (iv) the three sharper laws hold on the kernel elements. With a = e1 + m e8 + e10 and b = 2 e2 + e9, or with
-    # the halves exchanged, the first and the second are equalities at m = 3, where x is singular; m = 301/100
-    # breaks both, with m^2 still under 2 |b'|^2. e1 breaks the second alone and (e1, e1) the third alone
-    require(all(all(level_five_sharp(x)) for x in found), "the sharper laws of level 5")
-    for m, want, laws in ((3, 28, (True, True, True)), (F(301, 100), 32, (False, False, True))):
-        x = sparse({1: 1, 8: m, 10: 1, 18: 2, 25: 1})
-        for w in (x, x[16:] + x[:16]):
-            require(left_rank(w) == want and level_five_sharp(w) == laws, f"the laws at a = e1 + {m} e8 + e10")
-    # two more members of the family (s + t)^2 = |b'|^2 + 2 |r ^ s'|, and the equality N(a) - N(b) = 2 w(a) + 2 w(b)
-    for s, t in ((F(1, 3), F(5)), (F(0), F(2))):
-        require(left_rank(sparse({1: 1, 8: s + t, 10: 1, 18: s, 25: t})) == 28, f"the equality family at {s}, {t}")
-    require(left_rank(sparse({1: 3, 10: 1, 18: 1, 25: 1})) == 28, "a zero divisor at 10 - 2 = 6 + 2")
-    # the others stand between a law and a weaker one: sums of areas or products of norms in place of a wedge
-    for entries, laws in (
-        ({1: 1}, (True, False, True)),
-        ({1: 1, 17: 1}, (True, True, False)),
-        ({1: 2, 8: 2, 10: 2, 24: 2, 26: -1}, (False, True, True)),
-        ({1: 1, 8: 1, 10: 1, 17: 2, 24: F(1, 2), 26: -1}, (True, True, False)),
-        ({2: 2, 3: 1, 8: 2, 9: -2, 24: -2, 26: -2}, (True, True, False)),
-        ({1: 2, 10: 1, 17: 1, 26: 1}, (True, False, True)),
-        ({1: 1, 9: 1}, (True, False, True)),
-        ({8: F(3, 2), 17: 1, 25: 1}, (False, False, True)),
-    ):
-        x = sparse(entries)
-        for w in (x, x[16:] + x[:16]):
-            require(left_rank(w) == 32 and level_five_sharp(w) == laws, f"the laws that fail at {entries}")
+    # (iii) the three sharper laws hold on the kernel elements and at the balanced element. Each case below also runs
+    # with the halves exchanged. With a = e1 + (s + t) e8 + e10 and b = s e2 + t e9 the first law is an equality and x
+    # is singular; at s = 2, t = 1 the coefficient 301/100 in place of 3 breaks the first two laws, with its square
+    # still under 2 |b'|^2. At a = 3 e1 + e10, b = e2 + e9 the norms meet N(a) - N(b) = 2 w(a) + 2 w(b)
+    every = (True, True, True)
+    cases = [
+        ({1: 1, 8: 3, 10: 1, 18: 2, 25: 1}, 28, every),
+        ({1: 1, 8: F(301, 100), 10: 1, 18: 2, 25: 1}, 32, (False, False, True)),
+        ({1: 1, 8: F(16, 3), 10: 1, 18: F(1, 3), 25: 5}, 28, every),
+        ({1: 1, 8: 2, 10: 1, 25: 2}, 28, every),
+        ({1: 3, 10: 1, 18: 1, 25: 1}, 28, every),
+        (balanced, 32, every),
+        # e1 breaks the second law alone, (e1, e1) the third alone and the next element the first alone; the others
+        # stand between a law and a weaker one, with a sum of areas or a product of norms in place of an area
+        ({1: 1}, 32, (True, False, True)),
+        ({1: 1, 17: 1}, 32, (True, True, False)),
+        ({1: 2, 8: 2, 10: 2, 24: 2, 26: -1}, 32, (False, True, True)),
+        ({1: 1, 8: 1, 10: 1, 17: 2, 24: F(1, 2), 26: -1}, 32, (True, True, False)),
+        ({2: 2, 3: 1, 8: 2, 9: -2, 24: -2, 26: -2}, 32, (True, True, False)),
+        ({1: 2, 10: 1, 17: 1, 26: 1}, 32, (True, False, True)),
+        ({1: 1, 9: 1}, 32, (True, False, True)),
+        ({8: F(3, 2), 17: 1, 25: 1}, 32, (False, False, True)),
+    ]
+    elements = [sparse(entries) for entries, _, _ in cases]
+    got = ordered_map(level_five_case, elements + [x[16:] + x[:16] for x in elements], min_items=2)
+    for (entries, want, laws), one, two in zip(cases, got[: len(cases)], got[len(cases) :], strict=True):
+        require(one == two == (want, laws), f"the rank and the laws at {entries}")
+    require(all(laws == every for laws in ordered_map(level_five_sharp, found)), "the sharper laws of level 5")
     return (
         f"D6: singular exactly when the real parts vanish and Q or G does, on {len(found)} kernel elements, as many "
-        "neighbors and 11 named elements; the two forms of G agree on each; the sharper laws hold on the kernel"
+        f"neighbors and {len(named)} named elements; the two forms of G agree on each; the sharper laws hold there"
     )
 
 
