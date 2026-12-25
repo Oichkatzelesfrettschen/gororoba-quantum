@@ -2122,6 +2122,104 @@
    "value": 40052,
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 42
+  },
+  {
+   "path": "scripts/iqm_link_check.py",
+   "name": "SIMULATION_SEED",
+   "value": 39632,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 2
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "JOB_SEED",
+   "value": 50866,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "default_rng",
+   "value": 32575,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 5
+  },
+  {
+   "path": "gororoba_quantum/coupler_probe_analysis.py",
+   "name": "PERMUTATION_SEED",
+   "value": 5707,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 41
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 33268,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 4214,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 1
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 47489,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 2
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 58756,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 3
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 43103,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 4
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 5659,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 5
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 4905,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 6
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 47368,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 7
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 35515,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 8
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 18399,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 9
   }
  ],
  "runtime": [
@@ -3540,6 +3638,22 @@
    "script": "scripts/iqm_kernel_frames.py",
    "flag": "JOBS",
    "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 0,
+   "value": 31557,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 1,
+   "value": 60036,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",

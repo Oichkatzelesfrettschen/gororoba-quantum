@@ -4231,6 +4231,38 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py check results/iqm/cases/a5-kernel-link-check-garnet",
+      "name": "core-iqm-link-check-case",
+      "seconds": 1.2,
+      "replays": [
+        "results/iqm/cases/a5-kernel-link-check-garnet/cases.json",
+        "results/iqm/cases/a5-kernel-link-check-garnet/circuits",
+        "results/iqm/cases/a5-kernel-link-check-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py analyze results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b --out results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/analysis.json --replay",
+      "name": "core-iqm-link-check-analysis",
+      "seconds": 14.3,
+      "replays": [
+        "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py spread results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b --out results/iqm/proposals/a5-kernel-link-check-garnet/spread.json --replay",
+      "name": "core-iqm-link-check-spread",
+      "seconds": 45.2,
+      "replays": [
+        "results/iqm/proposals/a5-kernel-link-check-garnet/spread.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,
@@ -5765,6 +5797,24 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/a5_zero_divisor_cohomology.py --self-test && \"$PYTHON\" -B -W error -O scripts/a5_zero_divisor_cohomology.py --self-test",
       "name": "core-a5-zero-divisor-cohomology-self-test",
       "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_divisor_links.py --check docs/evidence/cd-zero-divisor-links/result.json",
+      "name": "core-cd-zero-divisor-links",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-zero-divisor-links/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_divisor_links.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_zero_divisor_links.py --self-test",
+      "name": "core-cd-zero-divisor-links-self-test",
+      "seconds": 10.0
     },
     {
       "suite": "core",
@@ -9454,7 +9504,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "{ s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz || s=$?; echo \"exit $s\"; s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz --peaks-before 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-reverse.tsv.gz --peaks-after 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-reverse.tsv.gz --peaks-after 4 docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-reverse.tsv.gz || s=$?; echo \"exit $s\"; } | cmp - docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt",
+      "cmd": "{ s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz || s=$?; echo \"exit $s\"; s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz --peaks-before 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-reverse.tsv.gz --peaks-before 4 docs/evidence/tess-tglc-star-model/blind-s19-ccd4/V4/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd4/V4/peaks-reverse.tsv.gz --peaks-after 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-reverse.tsv.gz --peaks-after 4 docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-reverse.tsv.gz || s=$?; echo \"exit $s\"; } | cmp - docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt",
       "name": "core-tess-known-body-gate",
       "seconds": 2,
       "replays": [
