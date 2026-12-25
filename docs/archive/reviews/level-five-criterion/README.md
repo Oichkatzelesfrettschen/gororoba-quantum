@@ -17,6 +17,7 @@ Rounds:
    complete and the tree stayed clean.
 6. opencode on deepseek-v4.1-flash (high), the reader of T3, read-only, at b9bd279da.
 7. The Advisor, on af6510c79: the dispositions stand, and this record gains the rows and commit ids it lacked.
+8. The hosted Codex round, at a7f6c42ae: one finding.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -46,5 +47,6 @@ Rounds:
 | the theorem on the real parts also assumes a domain and a compatible order | opencode T3 | Fixed: the clause names both |
 | 303 hits and 203 paragraphs of model thoughts read as two counts of one thing | agy | Fixed: the first count names the second |
 | 79 undecided rows and 17 unverifiable attributions of the screen stay open | Neon | Boundary: the table of verdicts states both, and no statement of the note rests on them |
+| the named and regular elements of d6 run exact ranks in serial loops without a recorded time | Codex | Fixed in 98f17403a: 34 ranks took 150 to 190 ms, over the exemption of 100 ms, and run through ordered_map |
 
 The first reader of the proofs conjectured q_0^2 <= 2 N(b') and stated Corollary 3 of D6; the note credits both.
