@@ -84,6 +84,13 @@ def test_verifier_rejects_a_split_count() -> None:
         record.verify(data)
 
 
+def test_verifier_bounds_the_failures_by_the_draws() -> None:
+    data = load()
+    data["samples"][0]["unrestricted_failures"] = record.DRAWS + 1
+    with pytest.raises(AssertionError, match="failures in"):
+        record.verify(data)
+
+
 def test_verifier_demands_a_failure_of_the_unrestricted_rule() -> None:
     data = load()
     for row in data["samples"]:

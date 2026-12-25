@@ -113,7 +113,8 @@ hand. GLM checked the sign table with a program of its own; neither ran an indep
 | Conjecture: at n = 5 the nullity still depends on the imaginary parts alone where N(a) != 0 | GLM | open | row of the work ledger |
 
 DeepSeek V4.1 Flash (reasoning high) read commit 1514d7698 with these dispositions. With programs of its own it compared about 230,000 null operands
-over five primes with the table, counted the box-kites at dimensions 16 to 256 and enumerated the 9,660 signed sums; every number agrees.
+over five primes with the table, counted the box-kites at dimensions 16 to 256 and enumerated the 9,660 signed sums; every number agrees. The fixes came after
+this reading; the Advisor read the resolved text, and no further local reader saw it.
 
 | Finding | Verdict | Action |
 |---|---|---|
@@ -125,4 +126,4 @@ over five primes with the table, counted the box-kites at dimensions 16 to 256 a
 | "Half the multiplicity" fails for the algebraic multiplicity alone | survives | the text proves the statement for the dimension of the eigenspace |
 | Row A5-795 says that the numbers depend on the basis, without a second basis | survives | they are the numbers of this basis |
 | The first archive bullet is known | survives | Chan and Dokovic, Proposition 2.1, is cited |
-| Conjecture: the table holds over every field of odd characteristic with a square root of -1 | open; the determinant on bivectors is -2^28 (DeepSeek) | row of the work ledger |
+| Conjecture: the table holds over every field of odd characteristic with a square root of -1 | open; the determinant on bivectors is -2^28 (DeepSeek), and an exploratory run over F_9 and F_49 put 1,178 and 1,128 null operands on the table | row of the work ledger |
