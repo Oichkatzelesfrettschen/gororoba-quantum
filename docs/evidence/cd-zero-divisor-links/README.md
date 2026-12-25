@@ -31,7 +31,7 @@ the first two; it does not at the third, where L_z is invertible. The Euler char
 
 (3) Let V be the cone F_n = 0 without 0, and O the part w' != 0. The scaling (w, mu, w') -> (s^2 w, s mu, w'), a combination of the C* above and of the homotheties, keeps V, and as s goes to 0 it contracts O to the set
 w = 0, mu = 0, which is C^k without 0. In the same way the part w != 0 contracts to C^k without 0. So ZD_n is the homotopy pushout of two spheres S^(2k - 1) over W = {w != 0, w' != 0} in V.
-Take w0' != 0 with F_(n-1)(w0') = 0, which exists for n >= 5. The bordered matrix B of (w, w0') has the Pfaffian F_(n-1)(w0') (w.w0') = 0 for every w, so F_n(w, 0, w0') = 0 for every w (in Lean: `Tower.evalSplit_zero_splitCofactor_eq_zero` in `lean/GororobaMath/CayleyDickson/SplitPlaneZeros.lean` of gororoba-math). So V holds the linear space
+Take w0' != 0 with F_(n-1)(w0') = 0, which exists for n >= 5. The bordered matrix B of (w, w0') has the Pfaffian F_(n-1)(w0') (w.w0') = 0 for every w, so F_n(w, 0, w0') = 0 for every w (in Lean: `Tower.evalSplit_zero_splitCofactor_eq_zero` in gororoba-math `lean/GororobaMath/CayleyDickson/SplitPlaneZeros.lean`, sha256 `b68d9ca62264329b9a83d63f47c67b3fef778244f3769184fe28a88549dde247`, commit ed6d8973a). So V holds the linear space
 C^k + C w0' without 0, and the sphere of w lies in a sphere of dimension 2 k + 1, in which it is null-homotopic. The same holds for the other sphere. The cofiber of S^(2k-1) v S^(2k-1) -> ZD_n is the suspension of W up to
 homotopy, and as the map is null it is ZD_n v S^(2k) v S^(2k). So ZD_n is a retract of a suspension. A simply connected co-H-space has no nonzero cup products and is rationally a wedge of spheres.
 
