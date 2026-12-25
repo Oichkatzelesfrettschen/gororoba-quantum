@@ -350,8 +350,9 @@ valuations that satisfy T1 and T2, and the four pairs of coordinates are disjoin
 each pair from its sum or difference. The second factor exchanges the signs of q' and s' and adds no pattern. A reader
 of this note stated the corollary.
 
-The balanced element of Corollary 3 has v(q_0) = 0, v(s_0) > 0, mu_1 = 0, nu_1 = 0 and mu_2 = nu_2 = inf, so T2 reads
-v(s_0) = 0 and fails.
+For v(p_1) = v(q_0) = v(s_2) = 0 < v(s_0) and the other valuations inf, mu_1 = nu_1 = 0 and mu_2 = nu_2 = inf, so T2
+compares v(s_0) with 0 and fails: no zero of G has these valuations. The balanced element of Corollary 3 has v(s_0) = 0
+as well, and there the corollary does not decide the element: e_1 + e_8 + e_24 + e_26 has the same valuations and G = 0.
 
 *For every vector.* If x is a zero divisor, then for Q or for G, in the real part and in the imaginary part alike, the
 least valuation of a monomial in the 30 real coordinates is attained at least twice or is inf. This is not sufficient:
@@ -409,11 +410,11 @@ vector and the regular elements with the valuations of x are `Tower.sq_sub_le_an
 `Tower.mk_mk_mul_ne_zero_of_dot_eq_zero` in `LevelFiveNecessaryConditions.lean` beside it, sha256
 `9ef3f482f87c63990651c268356df7bfdbd0a5c782199100d838e4c74e21f017`, commit `88b6dc04e`, on the same axioms; the
 regularity of the elements with the valuations of x' has the written proof above. The script compares the theorem with
-exact rank on 42 kernel elements, 42 neighbors and 18 named elements, one of which meets G = 0 and fails the real part
-alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on the 42 kernel elements, with a
+exact rank on 51 kernel elements, 51 neighbors and 19 named elements, one of which meets G = 0 and fails the real part
+alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on the 51 kernel elements, with a
 regular element that breaks each one alone, the two inequalities from the real part on the zeros of G among its cases,
 with a regular element that breaks each one alone, Corollary 4 on the zero divisors among its cases with Q(z) != 0, and
-the identity behind it on the 41 neighbors and the 17 named elements whose halves have real part 0, and the product of
+the identity behind it on the 49 neighbors and the 18 named elements whose halves have real part 0, and the product of
 Corollary 5 on 40 elements of the plane.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of

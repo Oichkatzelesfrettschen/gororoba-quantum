@@ -822,13 +822,14 @@ def d6():
         (planar_zero_divisor((1, 1), (2, -1), ((1, 2), (3, -1))), (True, False, True)),
         (planar_zero_divisor((2, 1), (1, -3), ((-1, 1), (2, 5))), (True, False, True)),
         (planar_zero_divisor((1, 0), (F(1, 2), 1), ((3, 1), (1, -2))), (True, False, True)),
+        ({1: 1, 8: 1, 24: 1, 26: 1}, (True, False, True)),  # singular, with the valuations of the balanced element
     ]
     got = ordered_map(check_level_five, [sparse(entries) for entries, _ in named], min_items=2)
     for (entries, want), parts in zip(named, got, strict=True):
         require(parts == want, f"parts of {entries}")
     # (ii) kernel elements x of y = e_i +- e_j, and the same x with one coordinate moved
     items = [
-        (i, j, s, [F((5 * i + 3 * j + 7 * k) % 7 - 3) for k in range(32)])
+        (i, j, s, [F((5 * i + 3 * j + 2 * k) % 7 - 3) for k in range(32)])
         for i in range(1, 32)
         for j in range(i + 1, 32)
         for s in (-1, 1)
@@ -884,7 +885,7 @@ def d6():
     require(8 <= uneven < len(generic), "zero divisors with Q != 0, of equal and of different norms")
     require(all(real_part_bound(y) for x in generic for y in (x, x[16:] + x[:16])), "Corollary 4 of D6")
     pure = [x for x in moved + [sparse(entries) for entries, _ in named] if x[0] == x[16] == 0]
-    require(len(pure) == 58, "41 neighbors and 17 named elements have halves of real part 0")
+    require((len(found), len(pure)) == (51, 67), "49 of 51 neighbors and 18 named elements have halves of real part 0")
     ordered_map(check_real_part, pure, min_items=2)
     zeros = [x for x in singular if level_five_parts(x)[2]]
     require(all(coupled_bounds(x) == (True, True) for x in zeros), "the bounds between X and Y")
@@ -901,7 +902,10 @@ def d6():
     require(left > right > 0 and not real_part_bound(x), "Corollary 4 fails with right side > 0")
     # Corollary 5: G is a product on the elements with coordinates in the plane of e1 and e2
     plane = [k + h for h in (0, 16) for k in (1, 2, 8, 9, 10)]
-    in_plane = [sparse({k: (n * n + 3 * n * k + 5 * k) % 7 - 3 for k in plane}) for n in range(40)]
+    in_plane = [sparse({k: pow(k + 2, n + 1, 101) % 7 - 3 for k in plane}) for n in range(40)]
+    varied = all(any(x[j] != x[k] for x in in_plane) for j, k in itertools.combinations(plane, 2))
+    require(varied and len({tuple(x) for x in in_plane}) == 40, "40 elements, no two coordinates equal on all of them")
+    require(plane_factors(sparse({1: 1})) == (1, 0) and plane_factors(sparse({8: 2})) == (16, 0), "G at e1 and at 2 e8")
     require(sum(any(plane_factors(x)) for x in in_plane) >= 30, "elements of the plane with G != 0")
     require(all(plane_factors(x) == level_five_forms(x)[1] for x in in_plane), "G as a product on a plane")
     return (

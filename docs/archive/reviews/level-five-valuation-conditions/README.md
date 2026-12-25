@@ -28,7 +28,9 @@ Each was written before its run.
    read-only, at ccab2253e.
 8. Fixes in cb48dfeb0.
 9. The Advisor, on cb48dfeb0 and on 88b6dc04e of gororoba-math.
-10. Fixes in the commit that adds this line.
+10. Fixes in 6ca784df4.
+11. The hosted Codex round, at bb11ec61f: two findings.
+12. Fixes in the commit that adds this line.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -53,6 +55,9 @@ Each was written before its run.
 | the positivity of G and Q at x needs the sizes of r_3 and s_4 | opencode (T3) | Fixed |
 | the signed pattern needs a_1 or b_2 different from 0 | opencode (T3) | Refuted: both have valuation 0 |
 | new exact ranks run one by one | Advisor | Fixed: they join the pooled cases. The identity of Corollary 4 runs through the pool too; the pattern checks (33 ms), the bounds on the zero divisors (48 ms) and the products on the plane (15 ms), measured on the build host, stay serial |
-| the identity is checked on fewer elements than the note says | Advisor | Fixed: 41 neighbors and 17 named elements, a count the script requires |
+| the identity is checked on fewer elements than the note says | Advisor | Fixed: the note names the elements with halves of real part 0, and the script requires the count |
 | the common zero of the least terms is called necessary without a proof | Advisor | Fixed: the proof stands in D6 |
 | the pull request has no hosted run, and its pins follow the merge of the Lean modules | Advisor | Order of landing: gororoba-math PR 456 merged first, and its files keep the bytes the note names; the hosted lint, types and spelling checks pass, and the tests ran on the build host, since the hosted checks run none |
+| the balanced element has v(s_0) = 0, so T2 does not exclude its valuations; e_1 + e_8 + e_24 + e_26 has them and G = 0 | Codex | Fixed: the exclusion is stated for v(s_0) > 0, and the second element is a named case |
+| the 40 elements of the plane are seven, with m = u_1 on each, so a wrong index passes | Codex | Fixed: 40 distinct elements on which no two coordinates agree throughout, and G by hand at e_1 and 2 e_8; every exchange of one index for another fails |
+| the kernel elements of D6 have one coefficient for every kernel vector, by the same slip modulo 7 | this change, after the Codex finding | Fixed: coefficients that vary, 51 distinct elements in place of 42 |
