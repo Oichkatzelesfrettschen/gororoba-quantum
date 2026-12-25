@@ -74,10 +74,10 @@ tree (stop with probability 1/2, else step to either child with probability 1/4)
 2^-(2n+1), day n has probability 2^-(n+1) and the mean birthday is 1. Reduces to counting binary strings and the Kraft
 equality.
 
-**D2. The archive's entropy formulas [E].** S(A_x) = x 2^-x ln 2 is one term of the entropy of the uniform
-distribution on the 2^x basis elements of A_x. S(A_(x-1)) - S(A_x) = (x - 2) 2^-x ln 2; the archive's value for large x,
-about -2^-x ln 2, agrees at x = 1 alone and has the wrong sign from x = 3 on. The recursion S_(n+1) = S_n / 2 + f(n) has forward difference -S_n / 2 +
-f(n), so its continuum form carries the forcing f, not f'.
+**D2. The archive's entropy formulas [E].** S(A_x) = x 2^-x ln 2 is one term of the entropy of the uniform distribution
+on the 2^x basis elements of A_x. S(A_(x-1)) - S(A_x) = (x - 2) 2^-x ln 2; the archive's value for large x, about -2^-x
+ln 2, agrees at x = 1 alone and has the wrong sign from x = 3 on. The recursion S_(n+1) = S_n / 2 + f(n) has forward
+difference -S_n / 2 + f(n), so its continuum form carries the forcing f, not f'.
 
 **D3. Rank of a tensor with surreal entries [P, transfer form E].** Let v be nontrivial. For a real tensor T, the
 border rank of T equals the least rank over K of a K-tensor whose entries differ from those of T by infinitesimals.
@@ -117,8 +117,8 @@ coordinates of valuation 0, 1 and 0.
 
 *Corollary 2.* From level 5 on the half valuations are arbitrary: for n >= 5 every pair in (Gamma u {inf})^2 other than
 (inf, inf) is the pair of half valuations of a zero divisor of A_n(K). Proof: take z, y != 0 in A_(n-1) with z y = 0;
-then y is pure and (s z, t z)(y, 0) = (s z y, -t z y) = 0 for all s, t in K. So the law of Corollary 1 belongs to level 4
-alone.
+then y is pure and (s z, t z)(y, 0) = (s z y, -t z y) = 0 for all s, t in K. So the law of Corollary 1 belongs to level
+4 alone.
 
 *Corollary 3.* In a vanishing product (a, b)(c, d) = 0 of nonzero sedenions the four halves are pure and pairwise
 orthogonal, with N(a) = N(b) and N(c) = N(d) [E]. So T1 holds for (a, b) and for (c, d), and T2 holds for each of the
@@ -173,21 +173,21 @@ archive writes for it vanishes; the sedenions are not a division algebra and fle
 power-associativity. The readers named 15 holding rows as possibly outside the textbooks. On reading, 13 are a standard
 fact, an elementary identity, or true by the definition they introduce, and one more (a bound 2|c|^2 <= |e|^2 on an
 idempotent c of a commutative algebra with an associative positive form) has a two-line proof: e - c is an idempotent
-orthogonal to c. The last, det L_x = N^4 (N^2 - 4W)^2 on the sedenions with W = |a|^2 |b|^2 - <a, b>^2 for the pure parts
-a and b of the halves, is Theorem 3.7 of Koebisu, Determinant Factorization for Left Multiplication in the Sedenions
-(arXiv 2512.13002). So the readers found no archive statement that is both true and new; statement D4 comes from the
-decomposition above.
+orthogonal to c. The last, det L_x = N^4 (N^2 - 4W)^2 on the sedenions with W = |a|^2 |b|^2 - <a, b>^2 for the pure
+parts a and b of the halves, is Theorem 3.7 of Koebisu, Determinant Factorization for Left Multiplication in the
+Sedenions (arXiv 2512.13002). So the readers found no archive statement that is both true and new; statement D4 comes
+from the decomposition above.
 
-The screen's prediction, written before any model read, set 10 of the 13 surreal statements of the earlier audits as its
-recovery bar. A match on wording finds 3, so the recovery prediction is not met; a keyword match by subject, built after
-that miss and therefore exploratory, finds 10. The count of new archive statements that are neither transfers nor residue
-base changes is 0, inside the predicted 0 to 3.
+The screen's prediction, written before any model read, set 10 of the 13 surreal statements of the earlier audits as
+its recovery bar. A match on wording finds 3, so the recovery prediction is not met; a keyword match by subject, built
+after that miss and therefore exploratory, finds 10. The count of new archive statements that are neither transfers nor
+residue base changes is 0, inside the predicted 0 to 3.
 
 ## Open
 
 - The coordinate valuation vectors of zero divisors of A_5(K). Two conditions are necessary: the real parts of both
   halves vanish (Moreno, Corollary 1.9), and the leading residue is a zero divisor of A_5 over the residue field. They
-  are not sufficient: e_1 + e_10 + c e_2 with v(c) > 0 has the leading residue e_1 + e_10 and is a zero divisor neither of
-  A_4 (T2 fails) nor, as (x, 0), of A_5.
+  are not sufficient: x = e_1 + e_10 + c e_2 with v(c) > 0 has the leading residue e_1 + e_10 and is a zero divisor
+  neither of A_4 (T2 fails) nor, as (x, 0), of A_5.
 - The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3.
 - The paragraphs without notation, the code blocks and the model thoughts of the export stay unread for this word.

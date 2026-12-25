@@ -408,7 +408,7 @@ def dot(p, q):
 
 
 def d5():
-    rng = random.Random(22753)
+    rng = random.Random(40052)
     # (i) x y = 0 in A_4: the four halves are pure and pairwise orthogonal, and the halves of y have equal norm
     seen = 0
     while seen < 60:
@@ -424,7 +424,9 @@ def d5():
             require(not any(cd_mul(x, y)), "y lies in the kernel")
             halves = (x[:8], x[8:], y[:8], y[8:])
             require(all(h[0] == 0 for h in halves), "the halves are pure")
-            require(all(dot(p, q) == 0 for p, q in itertools.combinations(halves, 2)), "the halves are pairwise orthogonal")
+            require(
+                all(dot(p, q) == 0 for p, q in itertools.combinations(halves, 2)), "the halves are pairwise orthogonal"
+            )
             require(dot(y[:8], y[:8]) == dot(y[8:], y[8:]), "the halves of y have equal norm")
         seen += 1
     # (ii) these conditions do not describe the pairs: (e1, e2) annihilates no nonzero (s e3, t e4)
