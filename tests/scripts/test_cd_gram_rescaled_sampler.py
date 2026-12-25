@@ -66,12 +66,9 @@ MONOMIAL = {"rate_micro": 10**7, "log2_samples_micro": 10**9}
 @functools.cache
 def cached_row() -> dict[str, Any]:
     prep, totals, spectrum = small()
-    original = record.monomial_cells
-    record.monomial_cells = lambda: {(4, (1, 2, 10), str(k)): MONOMIAL for k in prep["degrees"]}
-    try:
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(record, "monomial_cells", lambda: {(4, (1, 2, 10), str(k)): MONOMIAL for k in prep["degrees"]})
         return record.summary_item((prep, totals, spectrum))
-    finally:
-        record.monomial_cells = original
 
 
 def row(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
