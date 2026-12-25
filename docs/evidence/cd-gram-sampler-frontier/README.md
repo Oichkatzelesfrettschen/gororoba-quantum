@@ -31,10 +31,10 @@ on every measured cell, and the record measures where the second moment falls be
 
 ## Statements
 
-1. **The proved bound holds and is loose by a bounded factor (Q1 holds).** On all 38 cells (16 supports; k = 8 and 16 on
+1. **The proved bound holds, with a measured gap (Q1 holds).** On all 38 cells (16 supports; k = 8 and 16 on
    every support, k = 32 on the six supports of size 4n), E[X^2] / N_J^2 lies between 1.5e-4 and 0.0454, so log2 S(1/100)
    lies 4.4 to 7.8 bits below the proved bound at k = 8, 7.9 to 12.7 bits below at k = 16 and 8.9 to 12.6 bits below at
-   k = 32.
+   k = 32; nothing here bounds that gap as n grows.
 2. **The floor is far from the second moment at the smallest degree and close to it by k = 32 (Q2, Q3 hold).** The ratio
    E[X^2] / (mu N_J^2 4^(-n)) lies in [10.1, 368] at k = 8, in [1.19, 9.92] at k = 16 and in [1.00, 1.54] at k = 32. It rises
    with n at k = 8 (10.1 to 23.3 at n = 5, 76.4 to 368 at n = 8): at the smallest x the identity-reducing words carry the
@@ -60,7 +60,14 @@ well as on x. **Evidence class:** the bound is proved; the regimes are computed 
 
 The frontier check and Q4 read the conservative ends of the exact x bracket, Q4 taking every cell whose bracket reaches 1 (lambda between exact_floor / 1024 and
 (exact_floor + 1) / 1024), and Q3 and Q4 refuse an empty set of cells; Q1 to Q3 compare exact brackets. The stored x and
-rate fields are bracket midpoints rounded to 1e-6.
+rate fields are bracket midpoints rounded to 1e-6. These rules changed after the first output (commit 2c3379412) was read,
+each toward a stricter reading: the frontier check and Q4 then read midpoints, Q4 dropped a cell whose bracket straddles
+1, and Q3 and Q4 passed on an empty set. On the 38 cells the verdicts are the same under both rules, and the rerun changed
+only the producer digest of the record.
+
+Two phrases of the predictions, which stay unchanged, are looser than the record: Q0 states the polynomial sample count
+without the condition 1 / eps = poly(n), and Q4 calls its band 2.0 to 6.0 the range measured above the frontier, where the
+moment-scaling record measured 2.40 to 5.28.
 
 ## What the record does not decide
 
@@ -74,4 +81,4 @@ rate fields are bracket midpoints rounded to 1e-6.
 "$PYTHON" -B -W error scripts/cd_gram_sampler_frontier.py --self-test
 ```
 
-`--out` took 418 s and `--check` 409 s with four workers and one BLAS thread per worker; the self-test takes under 1 s.
+`--out` took 418 s and `--check` 409 s with four workers and one BLAS thread per worker; the self-test takes about 4 s.

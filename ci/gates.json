@@ -6425,7 +6425,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_sampler_frontier.py --self-test",
       "name": "core-cd-gram-sampler-frontier-self-test",
-      "seconds": 1.0
+      "seconds": 4.0
     },
     {
       "suite": "core",

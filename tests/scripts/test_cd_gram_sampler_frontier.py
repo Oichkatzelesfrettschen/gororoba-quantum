@@ -143,9 +143,9 @@ def test_a_summary_row_matches_independent_values() -> None:
 def test_build_result_assembles_every_block(monkeypatch: pytest.MonkeyPatch) -> None:
     support = (1, 2, 10)
     monkeypatch.setattr(record, "supports", lambda: [(4, support)])
-    monkeypatch.setattr(record, "degrees_for", lambda n, m: (8,))
     monkeypatch.setattr(record, "sources", lambda: {})
     row = record.build_result()["rows"][0]
+    expect(sorted(row["cells"]), ["16", "8"])
     prep = record.prep_item((4, support))
     expect(row["mu"], sum(fixed_space.group_route(4, support)["blocks"]))
     second = record.enumerated_moment(prep, "8")
