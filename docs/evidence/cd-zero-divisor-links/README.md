@@ -31,7 +31,7 @@ the first two; it does not at the third, where L_z is invertible. The Euler char
 
 (3) Let V be the cone F_n = 0 without 0, and O the part w' != 0. The scaling (w, mu, w') -> (s^2 w, s mu, w'), a combination of the C* above and of the homotheties, keeps V, and as s goes to 0 it contracts O to the set
 w = 0, mu = 0, which is C^k without 0. In the same way the part w != 0 contracts to C^k without 0. So ZD_n is the homotopy pushout of two spheres S^(2k - 1) over W = {w != 0, w' != 0} in V.
-Take w0' != 0 with F_(n-1)(w0') = 0, which exists for n >= 5. The bordered matrix B of (w, w0') has the Pfaffian F_(n-1)(w0') (w.w0') = 0 for every w, so F_n(w, 0, w0') = 0 for every w. So V holds the linear space
+Take w0' != 0 with F_(n-1)(w0') = 0, which exists for n >= 5. The bordered matrix B of (w, w0') has the Pfaffian F_(n-1)(w0') (w.w0') = 0 for every w, so F_n(w, 0, w0') = 0 for every w (in Lean: `Tower.evalSplit_zero_splitCofactor_eq_zero` in `lean/GororobaMath/CayleyDickson/SplitPlaneZeros.lean` of gororoba-math). So V holds the linear space
 C^k + C w0' without 0, and the sphere of w lies in a sphere of dimension 2 k + 1, in which it is null-homotopic. The same holds for the other sphere. The cofiber of S^(2k-1) v S^(2k-1) -> ZD_n is the suspension of W up to
 homotopy, and as the map is null it is ZD_n v S^(2k) v S^(2k). So ZD_n is a retract of a suspension. A simply connected co-H-space has no nonzero cup products and is rationally a wedge of spheres.
 
@@ -50,20 +50,23 @@ At n = 4 the third part fails: F_3 = 1 has no zero, and ZD_4 = V_2(R^7) has a no
 F_n is irreducible over every field of characteristic 0 for every n >= 6: `Tower.irreducible_cofactorOver` in `CofactorIrreducible.lean` of the same library. So r = 1 at every level but n = 5, and dimension 32 is the one level at which the zero
 divisors fall into two pieces. A second check without that proof: the section of F_n by a random plane modulo the prime 2147483629 is irreducible with a smooth rational point for n = 6, 7 and 8.
 
-## Theorem 3 (integral cohomology at dimension 32)
+## Theorem 3 (homotopy type at dimension 32)
 
-| Space | Integral cohomology in positive degrees |
-|---|---|
-| ZD_5 | Z in 13, 15, 16, 24 and 26; Z + Z/2 in 14 and 25; Z^2 in 27; (Z/2)^2 in 19 and 20; Z/2 in 21 and 22 |
-| S(G), the unit section of the quartic factor | Z in 13, 14, 24, 25 and 27; Z/2 in 16, 19, 20, 21 and 22 |
-| S(Q) = V_2(R^15) | Z/2 in 14; Z in 27 |
-| S(Q) n S(G) | Z/4 in 13 and 24; Z in 14, 15 and 25; Z/2 in 18, 19, 20 and 21 |
+ZD_5 is a 12-connected co-H-space of dimension 27. Rationally it is the wedge
 
-The derivation is in [integral.md](integral.md). With Theorem 2 this gives the homotopy type of ZD_5 up to its 2-local and small-prime attaching maps: a 12-connected co-H-space of dimension 27 with these groups. The groups have no odd torsion, and the first
-p-torsion of the stable stems lies in the stem 2 p - 3, so at every prime p >= 11 it is a wedge of nine spheres.
+    S^13 v S^14 v S^15 v S^16 v S^24 v S^25 v S^26 v S^27 v S^27,
+
+by Theorem 2 and the Betti numbers of row A5-801. With integral coefficients H^i(ZD_5) = 0 for 0 < i < 13, H^13(ZD_5) = Z (Hurewicz), H^27(ZD_5) = Z^2 (two pieces), and every cup product of positive degrees vanishes.
+Of the two pieces, S(Q) = V_2(R^15) has the integral cohomology Z, Z/2, Z in the degrees 0, 14, 27, so 2-torsion does occur in a piece.
+
+## Computations
+
+[`scripts/cd_zero_divisor_links.py`](../../../scripts/cd_zero_divisor_links.py) checks at n = 4 to 8, modulo 2147483629 and at seeded points, that C_z is skew with C_z z = 0, that the signed Pfaffians are F_n z_j, the degree, the invariance under (t w, mu, w'/t), the determinant formula (n <= 6), the plane of zeros with its control, whether z.z divides F_n, and the factors of F_n on a random plane ([result.json](result.json), [predictions.md](predictions.md)).
+
+    "$PYTHON" -B -W error scripts/cd_zero_divisor_links.py --check docs/evidence/cd-zero-divisor-links/result.json
 
 ## Limits
 
+- The torsion of H^*(ZD_5; Z) between the degrees 14 and 26 is not computed, nor are the attaching maps of the wedge decomposition. The rational type and the integral facts above are all that is proved.
 - For n >= 6 the Betti numbers between the two ends are not computed.
-- The attaching maps of ZD_5 at the primes 2, 3, 5 and 7 are not computed.
-- The proofs are by hand.
+- Theorems 2 and 3 are proved by hand. Theorem 1 and the irreducibility are proved in Lean.
