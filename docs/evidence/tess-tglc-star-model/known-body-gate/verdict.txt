@@ -1,6 +1,7 @@
 verdict: undecided
 mean change in z (bodies): all +0.88 (17), bright +2.20 (7), faint -0.04 (10)
 smallest visible change: all 1.09, bright 2.31, faint 0.69
+exit 3
 peak tables of the before run, CCD 3: threshold 7.1667 on snr
 peak tables of the after run, CCD 3: threshold 8.4373 on snr
 peak tables of the after run, CCD 4: threshold 7.0133 on snr
@@ -11,3 +12,4 @@ found in the after run: 470443 (2007 XV50)
 verdict: undecided
 mean change in z (bodies): all +0.88 (17), bright +2.20 (7), faint -0.04 (10)
 smallest visible change: all 1.09, bright 2.31, faint 0.69
+exit 3
