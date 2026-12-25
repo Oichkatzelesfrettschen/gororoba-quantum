@@ -55,9 +55,14 @@ Both readers reran the self-test under 1.53.0 (27 of 27) and compared the hashes
 ## An emoji pass (2026-12-25)
 
 Scope: `new_emoji` of the checker and the `emoji GLOB` lines of its allow list. A change fails when it adds more of an emoji than it
-removes, in any file git diffs as text. The checker (sha256 `b027371c...5e59`) has the bytes that gororoba-math merged in its pull
-request 449, after two readers, the Advisor and a hosted round on the emoji pass.
+removes, in any file git diffs as text. Two readers, the Advisor and a hosted round read the pass before it reached this repository, and a second hosted round read it here.
+The checker has sha256 `305cfa2b...0d4d`, the same bytes in every repository that holds it.
 
-Checks here: the self-test passes 43 of 43; replayed over 300 first-parent commits of `main`, the checker flags none. The allow list
+| Finding | Reader | Disposition |
+|---|---|---|
+| A rename out of a listed path carries its emoji into prose unseen, since git prints no line of an unchanged renamed file | Codex | Fixed: the pass reads renamed files whole, with a case that fails without it |
+| The match over every changed line is a serial loop with no measured time | Codex | Fixed: the parser leaves ASCII lines out. Without the diff itself the pass takes 4.2 ms on the slowest of the last 300 commits of `main`; before, 157 ms on an import of 5.9 million lines |
+
+Checks here: the self-test passes 45 of 45; replayed over 300 first-parent commits of `main`, the checker flags none. The allow list
 names the 11 tracked files that held an emoji on that day, by their directories. A text with an emoji added to each of them passes, and
 the same line added to `README.md` fails.
