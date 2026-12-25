@@ -65,8 +65,9 @@ generators; the count of 2 refutes it, and the prediction of 302 cubic sections 
 
 9. **Every sedenion nullity.** At n = 4 the nullity of a null operand is 4, 6, 8 or 10, and the four generators of statement 7 are dependent exactly
    where it exceeds 4. The value 10 occurs at a (1 + i e_8) and a (1 - i e_8) with a null and imaginary, and nowhere else. The [strata
-   record](../cd-null-operand-strata/README.md) holds the table and its proof. At complex w statement 3 fails: at
-   y = e_1 + e_10 + i e_11, N(y) = 1, half the multiplicity of the eigenvalue 1 of L_y^T L_y is 8 and the nullity of i + y is 6.
+   record](../cd-null-operand-strata/README.md) holds the table and its proof. The half of statement 3 holds at
+   complex y for the dimension of the eigenspace and fails for the algebraic multiplicity: at y = e_1 + e_10 + i e_11, N(y) = 1, these are 12 and 16 for the eigenvalue 1
+   of L_y^T L_y, and the nullity of i + y is 6.
 
 ## Values that occur
 

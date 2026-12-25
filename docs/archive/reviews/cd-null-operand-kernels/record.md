@@ -91,6 +91,38 @@ Codex read commit 1141161a7.
 
 | Conjecture above | Result | Record |
 |---|---|---|
-| The nullity of c + y is half the multiplicity of N(y) at every complex y | refuted at y = e_1 + e_10 + i e_11: 6 against 8 | [strata](../../../evidence/cd-null-operand-strata/README.md) |
+| The nullity of c + y is half the multiplicity of N(y) at every complex y | refuted for the algebraic multiplicity at y = e_1 + e_10 + i e_11: 6 against 8; proved for the dimension of the eigenspace | [strata](../../../evidence/cd-null-operand-strata/README.md) |
 | The four generators are dependent exactly where the nullity exceeds 4 | proved, with the nullities 4, 6, 8 and 10 | [strata](../../../evidence/cd-null-operand-strata/README.md) |
 | Some sign combinations reach all four nonzero orbits | holds for sums of four basis derivations with signs; three terms reach two orbits | [G_2 checks](../../../evidence/cd-g2-spin8-checks/README.md) |
+
+## Strata, box-kite counts and signed sums
+
+GLM 5.3 (reasoning high) and Mistral 5 Flash (reasoning max) read commit a93c8b1c8 with one brief of nine claims and traced the proofs by
+hand. GLM checked the sign table with a program of its own; neither ran an independent count before its report was due.
+
+| Finding | Reader | Verdict | Action |
+|---|---|---|---|
+| "Rank w is at most 4" has no reason in the text | GLM | survives | w lives on a quotient of dimension 5, where an alternating form has rank at most 4 |
+| The pure case does not say why f x g leaves the plane of f and g | Mistral | survives | the step is written out |
+| `verify` asks only for some change under the mutant, where the text says 16 | both | survives | the value is pinned |
+| `verify` accepts one case split into two entries | GLM | survives | one entry a case; the draws of a case are held by `--check`, which recomputes the record |
+| `verify` of the G_2 record ignores the terms of the six derivations | Mistral | survives | they are compared with the chart |
+| The bullet on (-Laplacian)^alpha names an energy, which can be read as the quadratic form, where the identity holds | both | survives as wording: the archived sentence squares the function | the bullet states the integral of the square |
+| Row A5-794 omits a' x b' = 0 at the isotropic planes | Mistral | survives as wording: for a pure operand it follows | the row says so |
+| "Hidden" is undefined in the box-kite record | GLM | survives | defined as T_n - B_n(S) |
+| Conjecture: at n = 5 the nullity still depends on the imaginary parts alone where N(a) != 0 | GLM | open | row of the work ledger |
+
+DeepSeek V4.1 Flash (reasoning high) read commit 1514d7698 with these dispositions. With programs of its own it compared about 230,000 null operands
+over five primes with the table, counted the box-kites at dimensions 16 to 256 and enumerated the 9,660 signed sums; every number agrees.
+
+| Finding | Verdict | Action |
+|---|---|---|
+| The box-kite induction states Q_S(i, j) = -Q_s(i, j) also at i = s, where it fails | survives; the counts were unaffected | the case excludes s among i, j and i xor j, and a test holds the statement at dimension 32 |
+| The proof computes one pair of an octahedron and asserts the edges of all three | survives | Q_S(i, i xor j) = Q_S(i, j) by e_i (e_i e_j) = -e_j, tested at dimension 32 |
+| "-4 i(...) vol" reads as a factor i, where a contraction is meant | survives | written as the contraction |
+| `verify` accepts 999 failures of 90 draws and a repeated row of signed sums | survives | both are refused; draws and first sums are held by `--check`, which recomputes the record |
+| u^2 covers SO(2) over C and not over F_5 | holds; the statement is over C | the text says so |
+| "Half the multiplicity" fails for the algebraic multiplicity alone | survives | the text proves the statement for the dimension of the eigenspace |
+| Row A5-795 says that the numbers depend on the basis, without a second basis | survives | they are the numbers of this basis |
+| The first archive bullet is known | survives | Chan and Dokovic, Proposition 2.1, is cited |
+| Conjecture: the table holds over every field of odd characteristic with a square root of -1 | open; the determinant on bivectors is -2^28 (DeepSeek) | row of the work ledger |

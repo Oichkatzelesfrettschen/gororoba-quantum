@@ -356,7 +356,7 @@ A second reading took 2,036 further paragraphs of the 58 conversations, chosen b
 tripotent. The text outside both choices stays unread. These statements have a short proof or a retained check.
 
 - **Holds [T].** Nonzero sedenions x, y with x y = 0 are orthogonal. L_x is Re(x) plus a skew matrix, so x and likewise y are imaginary, and
-  (x, y) = -Re(x y) = 0.
+  (x, y) = -Re(x y) = 0. That zero divisors are imaginary is in Proposition 2.1 of [Chan and Dokovic](../papers/chan-dokovic-2006-sedenion-subalgebras.md).
 - **Holds, checked exactly.** {x, y, z} = ((x y*) z + (z y*) x)/2 satisfies the Jordan triple identity on every basis 5-tuple of the quaternions and the
   octonions and fails it for the sedenions (gororoba-open `crates/gororoba_algebra/src/physics/tripotent_topology.rs`, function
   `triple_product`, at commit 75efb870f). An element with p^3 = p under the product is 0, 1 or -1 there, while every unit vector has

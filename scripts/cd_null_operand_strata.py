@@ -2,7 +2,7 @@
 
 a', b' are the imaginary parts of the octonions a and b, and a' x b' is the imaginary part of a' b'. The record holds:
 
-- the two identities on the associator form w(u, v) = <[a', u, b'], v>: w ^ w = -4 i(a' ^ b' ^ (a' x b')) vol as a
+- the two identities on the associator form w(u, v) = <[a', u, b'], v>: w ^ w = -4 contr(a' ^ b' ^ (a' x b')) vol as a
   polynomial identity, and the injectivity of a' ^ b' -> w on the bivectors;
 - the identities x* (a e_8) - x* b = (N(a) + N(b)) e_8 and x* (b e_8) + x* a = N(a) + N(b), which let the four
   generators x*, x* e_8, x* a, x* b of the kernel turn with the real parts of x;
@@ -106,7 +106,7 @@ def associator_form() -> dict[tuple[int, int, int, int], int]:
 
 
 def square_constants() -> list[int]:
-    """The constants c with w ^ w = c i(a ^ b ^ (a x b)) vol, one per component with a nonzero right side."""
+    """The constants c with w ^ w = c contr(a ^ b ^ (a x b)) vol, one per component with a nonzero right side."""
     a, b = sp.symbols("a1:8"), sp.symbols("b1:8")
     form = associator_form()
     zero = sp.Poly(0, *a, *b)
@@ -342,7 +342,7 @@ def record() -> dict[str, Any]:
 
 def verify(data: dict[str, Any]) -> None:
     require((data["schema"], data["draw"]) == (SCHEMA, DRAW), "schema and draw")
-    require(data["square_constants"] == [-4], "w ^ w = -4 i(a ^ b ^ (a x b)) vol")
+    require(data["square_constants"] == [-4], "w ^ w = -4 contr(a ^ b ^ (a x b)) vol")
     require(data["bivector_rank"] == 21, "a' ^ b' -> w is injective")
     require(data["seed_failures"] == 0, "the generators turn with the real parts")
     require(
@@ -358,6 +358,7 @@ def verify(data: dict[str, Any]) -> None:
     for row in data["samples"]:
         require(len({entry["case"] for entry in row["counts"]}) == len(row["counts"]), f"one entry a case in {row}")
         require(sum(entry["draws"] for entry in row["counts"]) == DRAWS, f"number of draws in {row}")
+        require(row["unrestricted_failures"] <= DRAWS, f"failures in {row}")
         require(row["split_failures"] == 0, "the kernel of a pure operand splits")
     require({n: (v["nullity"], v["generators"]) for n, v in data["exact"].items()} == RULE, "the rule over Q(i)")
     require(data["counterexample"] == {"half_multiplicity": 8, "nullity": 6}, "the counterexample")

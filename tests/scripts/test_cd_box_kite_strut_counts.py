@@ -43,6 +43,24 @@ def test_edges_follow_the_four_signs_one_level_down() -> None:
                 require(record.joined(upper, strut, i, j) == (four == -1))
 
 
+def product_of_four(signs: list[list[int]], strut: int, i: int, j: int) -> int:
+    return signs[i][j] * signs[i ^ strut][j ^ strut] * signs[i][j ^ strut] * signs[i ^ strut][j]
+
+
+def test_an_octahedron_has_one_value_and_a_new_top_digit_negates_it() -> None:
+    signs, half = record.sign_table(5), 16
+    for strut in range(1, 32):
+        for i in range(1, 32):
+            for j in range(1, 32):
+                if strut in (i, j) or i in (j, j ^ strut):
+                    continue
+                value = product_of_four(signs, strut, i, j)
+                require(value == product_of_four(signs, strut, i, i ^ j) == product_of_four(signs, strut, j, i))
+                lower = strut - half
+                if lower > 0 and max(i, j) < half and lower not in (i, j, i ^ j):
+                    require(value == -product_of_four(signs, lower, i, j))
+
+
 def test_number_of_octahedra_is_the_number_of_planes() -> None:
     for level in (4, 5, 6):
         for strut in range(1, 1 << (level - 1)):

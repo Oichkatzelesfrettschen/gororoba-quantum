@@ -17,6 +17,13 @@ def test_retained_record_passes_its_verifier() -> None:
     record.verify(json.loads(RECORD.read_text()))
 
 
+def test_verifier_rejects_a_repeated_row() -> None:
+    data = json.loads(RECORD.read_text())
+    data["signed_sums"].append(data["signed_sums"][0])
+    with pytest.raises(AssertionError, match="one row"):
+        record.verify(data)
+
+
 def test_self_test_passes() -> None:
     record.self_test()
 

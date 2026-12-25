@@ -32,21 +32,24 @@ doubling formula (a, b)(c, d) = (ac - d* b, da + b c*) gives s(G + i^, G + j^) =
 of the product fix the product of the two chosen signs, to -s(i, j) s(G + i^, G + j^) and to -s(i, G + j^) s(G + i^, j). They agree exactly when
 the four signs have product 1, and since distinct imaginary units anticommute this reads Q_S(i, j) = -1. Q_S does not change when i or j is replaced by its partner.
 
+**One value for each octahedron.** An octahedron is a plane of three classes {i, i^}, {j, j^}, {k, k^} with k = i xor j, and each pair of classes has four
+possible edges, all present or all absent. By e_i (e_i e_j) = -e_j one has s(i, i xor j) = -s(i, j). Applied to the four signs this gives
+Q_S(i, i xor j) = Q_S(i, j), and Q_S(i, j) = Q_S(j, i) by anticommutation. So the three pairs share one value, the edges are twelve or none, and one pair decides.
+
 **Induction.** Units of A_(n-1) are m or g + m with m < g. The conjugate in the doubling formula matters only at m = 0.
 
 - *S < g.* A plane inside the units below g has the edges it has one level down, B_(n-1)(S) in all. Any other plane is given by a line {b, b^}
   below g, one of 2^(n-3) - 1, and a class g + c modulo b and S. Each of the four signs of Q_S(g + c, b) gains a factor -1 against
-  Q_S(c, b), and Q_S(g + c, g + b) = Q_S(b, c). When c lies in the span of b and S, take c = 0: the
+  Q_S(c, b), so the two are equal for c outside the span of b and S. When c lies in the span of b and S, take c = 0: the
   signs with 0 cancel in pairs, and s(S, b^) s(S, b) = -1 by e_S (e_S e_b) = -e_b, so the octahedron is present. Otherwise {0, b, c, b xor c} is
   an octahedron one level down, met by its three lines b, and the new one has its edges. The total is
   B_(n-1)(S) + 3 B_(n-1)(S) + 2^(n-3) - 1.
 - *S = g.* Every class has a representative i < g, and i^ = g + i. Q = s(i, j) s(j, i) s(j, i) (-s(i, j)) = -1.
-- *S = g + s.* Again i, j < g, and i^ = g + (i xor s). The three upper signs give Q_S(i, j) = -Q_s(i, j) when j is not in {s, i xor s}: a plane that avoids s has its
+- *S = g + s.* Again i, j < g, and i^ = g + (i xor s). The three upper signs give Q_S(i, j) = -Q_s(i, j) when none of i, j and i xor j is s: a plane that avoids s has its
   edges exactly when the plane one level down has none. Each plane modulo s has four lifts that avoid s, so these give 4 (T_(n-1) - B_(n-1)(s)). A
-  plane that holds s, one of 2^(n-3) - 1, has Q_S(i, s) = s(i, s) s(i xor s, s) = -1 by (e_i e_s) e_s = -e_i, and Q_S(i, i xor s) = -1 in the same way.
+  plane that holds s, one of 2^(n-3) - 1, has Q_S(i, s) = s(i, s) s(i xor s, s) = -1 by (e_i e_s) e_s = -e_i, so it has its edges.
 
-In each case the edges of one octahedron are present or absent together, which carries that statement to level n. At n = 4 the seven
-octahedra are present, the box-kites of the sedenions.
+At n = 4 the seven octahedra are present, the box-kites of the sedenions.
 
 **Distinct values.** T_n = 4 T_(n-1) + 2^(n-3) - 1, and T_n and every B_n(S) are odd for n >= 4. So the values of the first and third line of the recursion never
 meet, since B_(n-1) is odd and T_(n-1) - B_(n-1) is even, and T_n is a value of the first line at S <= 8. The number of values doubles. QED.

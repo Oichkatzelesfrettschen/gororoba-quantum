@@ -266,6 +266,7 @@ def verify(data: dict[str, Any]) -> None:
     require(
         {(r["terms"], r["orbit"]): r["count"] for r in data["signed_sums"]} == SIGNED_SUMS, "the signed sums by orbit"
     )
+    require(len(data["signed_sums"]) == len(SIGNED_SUMS), "one row for each size and orbit")
     for row in data["signed_sums"]:
         chosen = tuple(k - 1 for k, _ in row["first"])
         require((row["orbit"], row["first"]) in signed_sum_rows(chosen), f"the first sum of {row}")

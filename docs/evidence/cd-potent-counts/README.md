@@ -58,3 +58,7 @@ t^k - t for general k has the proof above and no kernel check.
     "$PYTHON" -B -W error scripts/cd_potent_counts.py --check docs/evidence/cd-potent-counts/result.json
 
 The run takes about 7 s on 12 threads.
+
+The closed count itself is `CayleyDickson.Tower.two_mul_card_leftPow_eq_self` of gororoba-math `lean/GororobaMath/CayleyDickson/PotentCountClosed.lean` (sha256
+`bfd8b450eb78585988444eb4d45b5235c1f14f2a4b6d8978f5eb6effad8b2e9c`, commit 0a3e55771), for every n >= 2, k >= 2 and finite field with 2 != 0. It states
+twice the count, and it covers the power notation x (x (... x)) used here.

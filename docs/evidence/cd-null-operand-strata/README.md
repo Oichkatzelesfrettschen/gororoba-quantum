@@ -29,14 +29,14 @@ dependent w = 0; otherwise w lives on the quotient of the 7-dimensional space by
 dimensions has rank at most 4. Two facts, both checked exactly, give the rank:
 
 - a' ^ b' -> w is injective on the bivectors, of rank 21, so w = 0 only when a' and b' are dependent;
-- w ^ w = -4 i(a' ^ b' ^ (a' x b')) vol as a polynomial identity in a' and b', so rank w = 4 exactly when a', b' and a' x b' are
+- w ^ w is -4 times the contraction of the volume form with a' ^ b' ^ (a' x b'), as a polynomial identity in a' and b', so rank w = 4 exactly when a', b' and a' x b' are
   independent.
 
 The map q -> q* b takes the generators x*, x* e_8, x* a, x* b to -N(b), a b, -N(b) a and -N(b) b. Their rank is the dimension of the span of
 1, a', b' and a' x b': 4 or 3 when a' and b' are independent, 2 when they are dependent and not both 0, and 1 when both vanish.
 
 **Real parts turn.** Let u = s + t e_8 with s^2 + t^2 = 1. By statement 2 of the kernel record L_u L_x L_u = L_z with z = u^2 c + y, y = (a', b'). The
-elements u^2 run through all of SO(2), which acts transitively on {c : c c* = k} for each k != 0 and scales each of the two null
+elements u^2 run through all of SO(2) over C, which acts transitively on {c : c c* = k} for each k != 0 and scales each of the two null
 lines by every nonzero factor. If N(a) = 0 and c != 0, some u moves a_0 to a value with N(a) != 0, and a', b' stay. The nullity is unchanged. So is the rank
 of the generators: they are x* T with T the span of 1, e_8, a', b'. Conjugation gives z* v = u^(-1) (x* (u^(-1) v)), and x* (e_8 T) lies in
 x* T by the identities x* (a e_8) - x* b = (N(a) + N(b)) e_8 and x* (b e_8) + x* a = N(a) + N(b), whose right sides vanish at a null x.
@@ -71,9 +71,10 @@ Every null x falls under one of the three parts, and each case of the table foll
 
 ## Half the multiplicity
 
-At a real pure w the nullity of r i + L_w is half the dimension of the eigenspace of L_w^T L_w for N(w) (statement 3 of the kernel record). Over
-the complex numbers half the multiplicity is no substitute: at y = e_1 + e_10 + i e_11, N(y) = 1, half the multiplicity of the
-eigenvalue 1 of L_y^T L_y is 8 and the nullity of L_(i + y) is 6. This refutes a conjecture of the
+At a real pure w the nullity of r i + L_w is half the dimension of the eigenspace of L_w^T L_w for N(w) = r^2 (statement 3 of the kernel record). The same
+holds at every complex y orthogonal to 1 and e_h with N(y) = r^2 != 0: the eigenspace is the sum of the kernels of L_y - r i and L_y + r i, and
+L_(e_h), which anticommutes with L_y, exchanges them. The algebraic multiplicity is no substitute: at y = e_1 + e_10 + i e_11, N(y) = 1, the eigenvalue 1 of
+L_y^T L_y has algebraic multiplicity 16 and an eigenspace of dimension 12, and the nullity of L_(i + y) is 6. This refutes a conjecture of the
 [review record](../../archive/reviews/cd-null-operand-kernels/record.md). There L_y is not diagonalizable at the eigenvalue i or -i.
 
 ## Sampled and exact checks
