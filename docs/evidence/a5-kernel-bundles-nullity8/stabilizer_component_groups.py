@@ -3,7 +3,8 @@
 S is the stabilizer in G_2(C) x SO(2,C) x C^* of an orbit representative and K is the compact form
 G_2 x S^1_boost x S^1_phase. The record holds the exact inputs of the argument that pi_0(S) is Z/2 on W8 and trivial
 on E8-bar, Iso, X+ and X-, a Groebner basis of the (phase, boost) image of K cap S at the recorded representative and
-at the core point of each orbit, and a count of the G_2(F_3) orbit of each pair (s, d).
+at the core point of each orbit, and a count of the orbit of each pair (s, d) mod 3 under the rational root unipotents
+of G_2.
 
 Arithmetic: Fraction and Python int; the finite-field orbit count uses int64 residues modulo p = 3. No random draw
 enters. The representatives, the cross product and the compact fixtures are imported read-only.
