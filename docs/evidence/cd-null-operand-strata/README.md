@@ -1,6 +1,6 @@
 # Nullity strata of null operands of the complexified sedenions
 
-Let x = (a, b) be a null operand of A_4 over an algebraically closed field of characteristic 0: x != 0 and N(x) = N(a) + N(b) = 0,
+Let x = (a, b) be a null operand of A_4 over a field K of characteristic other than 2: x != 0 and N(x) = N(a) + N(b) = 0,
 a and b octonions. Write a = a_0 + a' and b = b_0 + b' with a', b' imaginary, c = a_0 + b_0 e_8, and u x v for the imaginary part
 of u v. The [kernel record](../cd-null-operand-kernels/README.md) (statement 7) shows that x*, x* e_8, x* a and x* b lie in the kernel of L_x and
 span it at a generic x. This record finds the nullity of L_x and the rank of these four generators at every x.
@@ -69,6 +69,48 @@ f (f g) = 0 and (f g) g = 0.
 
 Every null x falls under one of the three parts, and each case of the table follows. QED.
 
+## Which fields
+
+The proof above is written over an algebraically closed field and divides by 2 alone.
+
+- The first part uses that a' ^ b' -> w is injective, a map of determinant 2^28 up to sign on the 21 bivectors, and the identity with the
+  constant -4, which has integer coefficients. An alternating form of rank 4 has a nonzero Pfaffian on four coordinates in every characteristic.
+- The turn by u asks for infinitely many values of a_0, for square roots and for s^2 + t^2 = 1, all present in the algebraic closure.
+- The third part splits by (p + i v)/2 and (p - i v)/2 and uses that a skew operator g x has (im)^perp = ker.
+
+Ranks do not change under an extension of K, and neither do the conditions of the table. The last case asks for a' != 0 and b' = +-i a' over K,
+so it is empty when K holds no square root of -1. The table therefore holds over every field of characteristic other than 2. Over the field of
+three elements it is checked at all 7,176,640 null operands up to sign: 6,840,288 of nullity 4, 314,496 of nullity 6, and 8,736 and 13,120 of nullity 8 in
+the third and the fourth case.
+
+## Every level
+
+Let A_n have dimension 2^n, n >= 2, over a field of characteristic other than 2, e_h the newest unit, y orthogonal to 1 and e_h, and c in the span of
+1 and e_h with N(c) = -N(y).
+
+**Theorem.** If c != 0, the nullity of L_(c + y) is half the dimension of ker(L_y^2 + N(y)); it depends on y alone. If N(y) = 0, the nullity of
+L_y exceeds it by half the rank of the bilinear form <u, v> on ker L_y.
+
+*Proof.* Pass to the algebraic closure, which changes no rank. Write E = L_(e_h), so E(p, q) = (-q*, p*) and E^2 = -1. For y = (a, b) with a and b imaginary,
+
+    L_y E (p, q) = (-a q* - p b, p* a - b q),    E L_y (p, q) = (a q* + p b, -p* a + b q),
+
+so E anticommutes with L_y. Let V+ and V- be the eigenspaces of E for i and -i. L_y exchanges them: let C be its part from V+ to V- and B its part from V- to V+.
+With c = c_0 + c_1 e_h, L_c is l = c_0 + i c_1 on V+ and m = c_0 - i c_1 on V-, and l m = N(c). A vector (u, v) lies in ker L_(c + y) when
+l u + B v = 0 and C u + m v = 0. One of l, m is not 0, say m: then v = -C u / m and B C u = l m u = -N(y) u, so the nullity is
+dim ker(B C + N(y)) on V+. For l != 0 it is dim ker(C B + N(y)) on V- in the same way. E is skew, so V+ and V- are isotropic and dual to each other under the form.
+L_y is skew, so the transpose of B C is C B, and both kernels have one dimension. L_y^2 is B C on V+ and C B on V-, so each is half of ker(L_y^2 + N(y)).
+
+Let N(y) = 0 and k = dim ker L_y. L_y is skew, so (ker L_y)^perp = im L_y, and the form on ker L_y has the radical ker L_y n im L_y, of dimension rank L_y - rank L_y^2. Its
+rank is k - rank L_y + rank L_y^2 = 2k - dim ker L_y^2, twice the excess. QED.
+
+So the nullity at c = 0 is larger exactly where ker L_y is not isotropic. In A_4 this happens in the third case of the table, 8 against 6, and in the last, 10
+against 8, and nowhere else. From n = 5 on it is common: many of the sampled null y have nullity 4 at c = 0 and 3 at c != 0.
+
+[`scripts/cd_null_operand_levels.py`](../../../scripts/cd_null_operand_levels.py) compares the four numbers at 1,082, 1,300 and 390 elements y of A_4, A_5 and
+A_6 modulo 17 and modulo 32009, at six values of c each ([levels.json](levels.json)). The elements have the coordinates 1, -1, i, -i on two to four units, or are dense.
+The run also holds the determinant and the count over three elements.
+
 ## Half the multiplicity
 
 At a real pure w the nullity of r i + L_w is half the dimension of the eigenspace of L_w^T L_w for N(w) = r^2 (statement 3 of the kernel record). The same
@@ -82,8 +124,7 @@ L_y^T L_y has algebraic multiplicity 16 and an eigenspace of dimension 12, and t
 [`scripts/cd_null_operand_strata.py`](../../../scripts/cd_null_operand_strata.py) draws 90 operands from each of seven families modulo 17, 37 and
 32009, with registered seeds, and compares both ranks with the table; all 1,890 agree, and every case is drawn at every prime. Without the
 clauses on c = 0 the table fails at every prime. The splitting of the kernel holds at every pure draw. One operand over Z[i] shows each case over Q(i).
-Predictions stand in [predictions.md](predictions.md); all five hold. The samples illustrate the theorem at three primes, and the proof is for
-characteristic 0.
+Predictions stand in [predictions.md](predictions.md); all five hold. The samples illustrate the theorem at three primes.
 
 ## Novelty bound
 
@@ -96,4 +137,7 @@ the result may be folklore.
     GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/cd_null_operand_strata.py \
         --check docs/evidence/cd-null-operand-strata/result.json
 
-The run takes about 5 s on six threads.
+    GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 "$PYTHON" -B -W error scripts/cd_null_operand_levels.py \
+        --check docs/evidence/cd-null-operand-strata/levels.json
+
+The first run takes about 5 s on six threads and the second about 40 s.

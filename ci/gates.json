@@ -5699,6 +5699,58 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_levels.py --check docs/evidence/cd-null-operand-strata/levels.json",
+      "name": "core-cd-null-operand-levels",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-null-operand-strata/levels.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_null_operand_levels.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_null_operand_levels.py --self-test",
+      "name": "core-cd-null-operand-levels-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_doubling_formulas.py --check docs/evidence/cd-doubling-formulas/result.json",
+      "name": "core-cd-doubling-formulas",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/cd-doubling-formulas/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_doubling_formulas.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_doubling_formulas.py --self-test",
+      "name": "core-cd-doubling-formulas-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/sedenion_product_norm.py --check docs/evidence/sedenion-product-norm/result.json",
+      "name": "core-sedenion-product-norm",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/sedenion-product-norm/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/sedenion_product_norm.py --self-test && \"$PYTHON\" -B -W error -O scripts/sedenion_product_norm.py --self-test",
+      "name": "core-sedenion-product-norm-self-test",
+      "seconds": 5.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_box_kite_strut_counts.py --check docs/evidence/cd-box-kite-strut-counts/result.json",
       "name": "core-cd-box-kite-strut-counts",
       "seconds": 15.0,
