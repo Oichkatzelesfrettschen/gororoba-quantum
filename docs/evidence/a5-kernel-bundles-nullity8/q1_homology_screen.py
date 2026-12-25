@@ -354,7 +354,7 @@ def retained_k_groups() -> dict[str, tuple[Pair, Pair]]:
     }
 
 
-# name: (recorded F_2 dimensions, bound, dim H(Q_1) by degree, pairs (s, t, r) left by degrees). Written by hand.
+# name: (recorded F_2 dimensions, bound, dim H(Q_1) by degree, pairs (s, t, r) left by degrees). Typed literals.
 EXPECTED: dict[str, tuple[Pair, Pair, dict[int, int], list[tuple[int, int, int]]]] = {
     "G_2": ((2, 2), (2, 2), {0: 1, 5: 1, 9: 1, 14: 1}, [(5, 14, 9), (9, 14, 5)]),
     "V_2(R^7)": ((2, 2), (2, 2), {0: 1, 5: 1, 6: 1, 11: 1}, [(6, 11, 5)]),
