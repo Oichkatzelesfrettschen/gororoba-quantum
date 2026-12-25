@@ -185,10 +185,11 @@ admission test, and no prefilter. The lattice spans 2.06 and 7.47 planes along g
 
 The prefilter keeps each of the 1,893 sampled admitted points of slab 6, as predicted. The slab holds an estimated 5.3e9
 admitted lattice points that a wide family build would have dropped without a message. That count lies in its registered
-range, and the excess over the continuum that the prediction's reasoning allows for does not appear: the ratio is 0.98 to
-the sizing's 5.37e9 and 0.99 to the check's own 5.32e9, with a standard error of 0.01. On slab 6 the center plane of axis 3
-therefore carries the continuum's density, unlike the center planes of slabs 1 to 4 (2.1 to 3.45 times it). The registered
-upper end, 1.33e10, is 2.5 times 5.32e9; 2.5 times the 5.37e9 that the prediction names is 1.34e10.
+range, and the excess over the continuum that the prediction's reasoning allows for does not appear: the ratio is 0.98
+to the sizing's 5.37e9 and 0.99 to the check's own 5.32e9, with a standard error of 0.01. The continuum over the count
+is the size of the admitted region along the coarse axes in lattice steps: about 1.02 on slab 6, so one plane of axis 3
+counts it without excess, against 0.29 to 0.48 on slabs 1 to 4. The registered upper end, 1.33e10, is 2.5 times 5.32e9;
+2.5 times the 5.37e9 that the prediction names is 1.34e10.
 
 | Item | Predicted | Measured |
 |---|---|---|
