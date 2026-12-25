@@ -5,7 +5,7 @@ ruling of 2026-12-25 the opencode reader ran first and agy second.
 
 ## opencode auto-t3 (opencode-go iceman-contributor-free, without the high variant), on 5fed1ed99
 
-The paid DeepSeek row was skipped (weekly allowance at 100 percent) and the high variant of the free row answered
+The paid DeepSeek row was skipped under the allowance gate and the high variant of the free row answered
 "Variant unavailable"; attempts.tsv records one completed reader, exit 0.
 
 1. **Medium: the full-block test exceeds the pull-request budget** (19.8 s against 10 s). Confirmed. Fixed (66129fdfc): the
@@ -37,3 +37,17 @@ entries of the shared git config alone, and the report is complete.
 7. **Minor: stale test count in the pull-request body.** Fixed: 17 unmarked tests and one audit test.
 8. **Minor: "such as su(3) + su(2) + su(2)"; unnormalized float closure.** Fixed: "the only other"; float_dimension stores
    normalized matrices.
+
+## The Advisor, on b004c2cb8
+
+The Advisor overturned no disposition.
+
+1. **The fourth obstruction was paraphrased.** Fixed: the README states it as the complexity roadmap writes it, a condition
+   M_1(x) / ||B_x||_op >= 1 + Omega(1) on the instances a reduction outputs.
+2. **Full lanes and the link check on the final head; a stale 482 s in the body.** Fixed: the checks ran on the final head;
+   the body cites both measured durations.
+3. **ci/test_seconds.tsv conflicts with PR 1480.** Resolved at the second merge, on a merge of origin/main.
+4. **Reviewer credit in the README; the decomposition seed; the associator identity as a test.** Fixed: the README keeps
+   evidence labels only and names numpy default_rng(3); `test_every_sedenion_defect_operator_is_an_octonion_associator`
+   checks all 42 pairs exactly, outside the producer's sources, so result.json keeps its bytes. The reviewer's further
+   claim that the 42 so(4) cycles of 4 are those with a1 xor a2 = b1 xor b2 is left out of the README, unchecked.

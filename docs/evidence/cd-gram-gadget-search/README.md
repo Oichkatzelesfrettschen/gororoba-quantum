@@ -63,18 +63,19 @@ for n_log >= 2, since 14 < 15.
   perfectness, rank), and the two-qubit matchgate algebra, the Ising chain of K1, is isomorphic to so(4), so no
   invariant in the record separates a universal two-rebit gadget from a matchgate block. Only the representation
   separates them.
-- exploratory, outside the record, at n = 4 only, by a float computation with tolerance 1e-6 on eigenvalue gaps: C^16
+- exploratory, outside the record, at n = 4 only, by a float computation with tolerance 1e-6 on eigenvalue gaps and
+  numpy default_rng(3): C^16
   decomposed under each gadget algebra, through the eigenspaces of one random Hermitian element of the commutant and
   the algebra's dimension on each. In 168 of the 210 paths of 4 units, 168 of the 210 of 5, 28 of the 35 cycles of 6
   and all 42 cycles of 4 with a 6-dimensional algebra, C^16 holds a 4-dimensional irreducible subspace on which the
   whole algebra acts, the defining representation of so(4). In the other 42, 42 and 7, C^16 splits as 2 + 2 + 2 + 2
-  plus eight trivial lines, each su(2) factor acting on its own 2-dimensional pieces. The agy reviewer of the pull
-  request reproduced every count independently.
+  plus eight trivial lines, each su(2) factor acting on its own 2-dimensional pieces. A second, independent computation
+  gave every count.
 
 ## Mechanism: defect operators are octonion associators
 
-Exploratory, outside the record, at n = 4: found by the agy reviewer of the pull request and reproduced here by a
-separate float computation.
+Exploratory, outside the record, at n = 4, by two independent float computations. The associator identity is also an
+exact test, `test_every_sedenion_defect_operator_is_an_octonion_associator`.
 
 - Every defect pair of the sedenions joins a unit a of the lower half to a unit 8 + b of the upper half, a != b in 1 to 7,
   and S_(a, 8+b) has the block form [[0, -A], [A, 0]], with A(x) = (e_a e_b) x - e_a (e_b x) the octonion associator
@@ -82,10 +83,9 @@ separate float computation.
   of sigma_y through the Lie algebra the associators generate, which explains the split 7 + 7 + 1 + 1 of every g2 cycle.
 - On each of the 168 g2 cycles of 4 the associators generate tau_m Der(O) tau_m, where Der(O) is the 14-dimensional
   derivation algebra of the octonions of cd_core and tau_m reverses the sign of e_m, for one m in 1 to 7. Each m occurs
-  on 24 cycles, and no cycle generates Der(O) itself. The reviewer reports that the 42 other cycles of 4 are those whose
-  two xor values a1 xor a2 and b1 xor b2 agree; the reproduction here does not check that.
-- Every ingredient is classical (Der(O) = g2, the Cayley-Dickson doubling, the associator); a search of the sources
-  the reviewer opened found no statement of this cycle-by-cycle identification. Retaining it needs a prediction and an
+  on 24 cycles, and no cycle generates Der(O) itself.
+- Every ingredient is classical (Der(O) = g2, the Cayley-Dickson doubling, the associator); the sources opened in
+  review state no cycle-by-cycle identification of this kind. Retaining it needs a prediction and an
   exact record.
 
 ## Reading
@@ -94,8 +94,9 @@ separate float computation.
   exist and the largest has 6 units, so the algebras are small because the gadgets are, not because gadgets are absent.
 - The route meets four obstructions that the record leaves as they were: the coefficient coupling W_rs = c_r c_s has
   rank one; the symmetric subspace offers no Z-only projector, each defect operator having Z-weight at least 2; the
-  algebra of level n1 + n2 is not the tensor product of those of levels n1 and n2; and the first moment of a Monte Carlo
-  estimator exceeds the operator norm of B_x by a factor bounded away from one.
+  algebra of level n1 + n2 is not the tensor product of those of levels n1 and n2; and a valid reduction must output
+  Chebyshev-moment queries or operator-norm-bounded instances with M_1(x) / ||B_x||_op >= 1 + Omega(1), since otherwise
+  path-sampling Monte Carlo estimates the normalized traces classically.
 
 ## Reproduction
 

@@ -117,6 +117,27 @@ def test_the_path_deficit_is_the_paths_with_an_interior_least_unit() -> None:
     expect(end_paths, {3: 105, 4: 105, 5: 70})
 
 
+def test_every_sedenion_defect_operator_is_an_octonion_associator() -> None:
+    """S_(a, 8+b) = [[0, -A], [A, 0]] with A(x) = (e_a e_b) x - e_a (e_b x), exactly, for a != b in 1 to 7."""
+    table = record.sign_table(3)
+
+    def left(i: int) -> np.ndarray:
+        out = np.zeros((8, 8), dtype=np.int64)
+        for j in range(8):
+            out[i ^ j, j] = table[i, j]
+        return out
+
+    for a in range(1, 8):
+        for b in range(1, 8):
+            if a == b:
+                continue
+            associator = table[a, b] * left(a ^ b) - left(a) @ left(b)
+            full = record.dense(4, record.pauli_form(4, a, 8 + b)) * 2
+            expect(np.array_equal(full[8:, :8], associator), True)
+            expect(np.array_equal(full[:8, 8:], -associator), True)
+            expect(np.any(full[:8, :8]) or np.any(full[8:, 8:]), False)
+
+
 def test_the_stored_record_validates() -> None:
     record.validate(stored())
 
