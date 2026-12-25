@@ -734,6 +734,13 @@ def real_part_by_bivectors(x):
     return (dot(a, a) - dot(b, b)) ** 2 - 4 * x2 - 4 * dot(a, b) ** 2 + 4 * y2
 
 
+def check_real_part(x):
+    """The real part of G from the sides of Corollary 4 of D6 and from the bivectors of Corollary 3, for pure halves."""
+    left, right, squares = real_part_sides(x)
+    require(level_five_forms(x)[1][0] == left - right + squares, "the real part of G by the sides of Corollary 4")
+    require(level_five_forms(x)[1][0] == real_part_by_bivectors(x), "the real part of G by the two bivectors")
+
+
 def coupled_bounds(x):
     """|Y|^2 <= <a, b>^2 + |X|^2 and 4 |X|^2 <= (N(a) - N(b))^2 + 4 |Y|^2, for the zeros of G."""
     a, b = x[:16], x[16:]
@@ -838,6 +845,9 @@ def d6():
     # is singular; at s = 2, t = 1 the coefficient 301/100 in place of 3 breaks the first two laws, with its square
     # still under 2 |b'|^2. At a = 3 e1 + e10, b = e2 + e9 the norms meet N(a) - N(b) = 2 w(a) + 2 w(b)
     every = (True, True, True)
+    # z -> (1 + i) z takes the balanced element to turned and exchanges the roles of X and Y
+    turned = {1: 1, 8: F(28, 29), 10: F(-41, 29), 17: 1, 24: F(30, 29), 26: F(41, 29)}
+    breaks_real_part = apart | {17: t / 2}
     cases = [
         ({1: 1, 8: 3, 10: 1, 18: 2, 25: 1}, 28, every),
         ({1: 1, 8: F(301, 100), 10: 1, 18: 2, 25: 1}, 32, (False, False, True)),
@@ -847,6 +857,8 @@ def d6():
         (balanced, 32, every),
         (apart, 32, every),
         (split, 32, every),
+        (turned, 32, every),
+        (breaks_real_part, 32, every),
         # e1 breaks the second law alone, (e1, e1) the third alone and the next element the first alone; the others
         # stand between a law and a weaker one, with a sum of areas or a product of norms in place of an area
         ({1: 1}, 32, (True, False, True)),
@@ -872,26 +884,21 @@ def d6():
     require(8 <= uneven < len(generic), "zero divisors with Q != 0, of equal and of different norms")
     require(all(real_part_bound(y) for x in generic for y in (x, x[16:] + x[:16])), "Corollary 4 of D6")
     pure = [x for x in moved + [sparse(entries) for entries, _ in named] if x[0] == x[16] == 0]
-    require(len(pure) >= 50, "regular and singular elements with halves of real part 0")
-    for x in pure:
-        left, right, squares = real_part_sides(x)
-        require(level_five_forms(x)[1][0] == left - right + squares, "the real part of G by the sides of Corollary 4")
-        require(level_five_forms(x)[1][0] == real_part_by_bivectors(x), "the real part of G by the two bivectors")
+    require(len(pure) == 58, "41 neighbors and 17 named elements have halves of real part 0")
+    ordered_map(check_real_part, pure, min_items=2)
     zeros = [x for x in singular if level_five_parts(x)[2]]
     require(all(coupled_bounds(x) == (True, True) for x in zeros), "the bounds between X and Y")
-    # the balanced element breaks the first of these bounds alone; z -> (1 + i) z exchanges the roles of X and Y
-    x = sparse(balanced)
-    turned = [p - q for p, q in zip(x[:16], x[16:], strict=True)] + [p + q for p, q in zip(x[:16], x[16:], strict=True)]
-    for y, want in ((x, (False, True)), (turned, (True, False)), (sparse(split), (True, True))):
-        require(left_rank(y) == 32 and coupled_bounds(y) == want, "regular elements against the bounds between X and Y")
-        require(level_five_sharp(y) == every and real_part_bound(y), "the other laws hold at these elements")
+    # three of the regular cases: the balanced element breaks the first of these bounds alone and turned the second
+    for entries, want in ((balanced, (False, True)), (turned, (True, False)), (split, (True, True))):
+        require(coupled_bounds(sparse(entries)) == want, "regular elements against the bounds between X and Y")
+        require(real_part_bound(sparse(entries)), "Corollary 4 holds at these elements")
     # the sides of Corollary 4 by hand, and a regular element with a positive right side that breaks it
     require(real_part_sides(sparse({1: 2, 8: 1, 17: 1})) == (7, 16, 9), "the sides at 2 e1 + e8 + e17")
     by_hand = sparse({1: 2, 8: 1, 9: 1, 17: 1, 24: 3, 26: 1})
     require(real_part_sides(by_hand) == (16, 104, 25), "the sides with nu, alpha, beta and kappa different from 0")
-    x = sparse(apart | {17: t / 2})
+    x = sparse(breaks_real_part)
     left, right, _ = real_part_sides(x)
-    require(left > right > 0 and not real_part_bound(x) and left_rank(x) == 32, "Corollary 4 fails with right side > 0")
+    require(left > right > 0 and not real_part_bound(x), "Corollary 4 fails with right side > 0")
     # Corollary 5: G is a product on the elements with coordinates in the plane of e1 and e2
     plane = [k + h for h in (0, 16) for k in (1, 2, 8, 9, 10)]
     in_plane = [sparse({k: (n * n + 3 * n * k + 5 * k) % 7 - 3 for k in plane}) for n in range(40)]

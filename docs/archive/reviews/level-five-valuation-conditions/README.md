@@ -26,7 +26,9 @@ Each was written before its run.
 6. Fixes in ccab2253e.
 7. opencode on iceman-contributor-free (the weekly allowance of deepseek-v4.1-flash was spent), the reader of T3,
    read-only, at ccab2253e.
-8. Fixes in the commit that adds this line.
+8. Fixes in cb48dfeb0.
+9. The Advisor, on cb48dfeb0 and on 88b6dc04e of gororoba-math.
+10. Fixes in the commit that adds this line.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -50,3 +52,7 @@ Each was written before its run.
 | 3 nu kappa in place of 4 nu kappa survives | opencode (T3) | Refuted: the reader ran the bound alone; the script stops at the identity |
 | the positivity of G and Q at x needs the sizes of r_3 and s_4 | opencode (T3) | Fixed |
 | the signed pattern needs a_1 or b_2 different from 0 | opencode (T3) | Refuted: both have valuation 0 |
+| new exact ranks run one by one | Advisor | Fixed: they join the pooled cases. The identity of Corollary 4 runs through the pool too; the pattern checks (33 ms), the bounds on the zero divisors (48 ms) and the products on the plane (15 ms), measured on the build host, stay serial |
+| the identity is checked on fewer elements than the note says | Advisor | Fixed: 41 neighbors and 17 named elements, a count the script requires |
+| the common zero of the least terms is called necessary without a proof | Advisor | Fixed: the proof stands in D6 |
+| the pull request has no hosted run, and its pins follow the merge of the Lean modules | Advisor | Order of landing: gororoba-math first, then the pins and the hosted checks, then the Codex round |

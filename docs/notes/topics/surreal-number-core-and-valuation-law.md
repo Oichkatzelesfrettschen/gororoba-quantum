@@ -356,7 +356,11 @@ v(s_0) = 0 and fails.
 *For every vector.* If x is a zero divisor, then for Q or for G, in the real part and in the imaginary part alike, the
 least valuation of a monomial in the 30 real coordinates is attained at least twice or is inf. This is not sufficient:
 for e_1 + e_18 + e (e_3 + e_19) the least monomials of Re G are p_1^4, r_2^4 and -2 p_1^2 r_2^2, those of Im G are 4
-p_1^2 p_3 r_3 and -4 r_2^2 p_3 r_3, and every element with these valuations is regular by Corollary 2.
+p_1^2 p_3 r_3 and -4 r_2^2 p_3 r_3, and every element with these valuations is regular by Corollary 2. More holds: the
+least terms of both parts of Q, or those of both parts of G, have a common zero with nonzero coordinates in the residue
+field. K is real-closed, so its positive elements form a divisible group and v has a multiplicative section t on them.
+Divide each nonzero coordinate c by t(v(c)); the residues are nonzero, and the residue of a part of Q or G divided by t
+of its least valuation is the sum of its least terms at these residues.
 
 *The conditions before Corollary 4 do not suffice together.* Let e be positive with v(e) > 0 and
 
@@ -389,7 +393,7 @@ of Q(z) is p_1^2 + q_2^2 + q_0^2 - r_1^2 - s_0^2. An element with the coordinate
 and v(r_1) = v(e), and p_1 and q_2 of valuation 0 with r_1 and s_0 smaller; so neither form vanishes and it is regular.
 The element x' meets L1', L2 and L3, the four inequalities of Corollary 3, and Corollary 4, where v(q_0) = 2 v(e) is at
 least v(s_0) = v(e). The least terms of Re G add to (p_1^2 - q_2^2)^2 and those of Im G to 4 p_1 r_1 (p_1^2 - q_2^2), so
-the monomials are matched, and p_1 = q_2 is a common real zero with nonzero coordinates. The script finds rank 32 at e =
+the monomials are matched, and p_1 = q_2 is a common zero with nonzero coordinates. The script finds rank 32 at e =
 1/1000 and a singular element at |q_0| = |r_1|. Corollary 5 excludes x' as well: T1 needs mu_1 = v(e), and the sums of
 T2 are then 3 v(e), 2 v(e) and inf. Once the least terms cancel, the size of p_1 - q_2 is a new unknown, here mu_1,
 which the conditions on the coordinates do not see.
@@ -409,8 +413,8 @@ exact rank on 42 kernel elements, 42 neighbors and 18 named elements, one of whi
 alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on the 42 kernel elements, with a
 regular element that breaks each one alone, the two inequalities from the real part on the zeros of G among its cases,
 with a regular element that breaks each one alone, Corollary 4 on the zero divisors among its cases with Q(z) != 0, and
-the identity behind it on the 42 neighbors and the named elements, and the product of Corollary 5 on 40 elements of the
-plane.
+the identity behind it on the 41 neighbors and the 17 named elements whose halves have real part 0, and the product of
+Corollary 5 on 40 elements of the plane.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
 Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the
@@ -481,8 +485,8 @@ known paragraphs carry notation, so they measure the reader on that kind of text
 
 - An exact list of the coordinate valuation vectors of the elements of A_5(K) with G(z) = 0 and q_0 or s_0 different
   from 0, outside the planes of Corollary 5 of D6. D6 decides each element, its Corollary 2 each vector with q_0 = s_0 =
-  0 and each vector of Q(z) = 0. L1', L2, L3, the four inequalities of Corollary 3, Corollary 4 and a common real zero
-  of the least terms are necessary and together not sufficient, by the element x' of D6.
+  0 and each vector of Q(z) = 0. L1', L2, L3, the four inequalities of Corollary 3, Corollary 4 and a common zero of the
+  least terms are necessary and together not sufficient, by the element x' of D6.
 - An exact list of the coordinate valuation vectors of vanishing products in A_4(K). The conditions of Corollary 3 of
   D4, with the terms of each coordinate and with signs, are not sufficient.
 - The code blocks and the message metadata of the export stay unread for this word, by the scope of the survey
