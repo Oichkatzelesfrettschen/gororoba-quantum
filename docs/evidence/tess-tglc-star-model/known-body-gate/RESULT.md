@@ -160,6 +160,13 @@ at the start, middle and end, so the body is usable. The record
   ([query of 2026-12-25](jpl-horizons-2018-RW137-geocentric.txt)): 86 and 83 arcsec apart, the size a
   heliocentric two-body path leaves over 6.5 years, where a wrong frame leaves degrees. --check compares both, the
   places at 0.05 degree.
+- Covariance: the Horizons answers place the state, not its covariance. The Jacobian of the cometary elements of the
+  state maps the Cartesian covariance onto the 1-sigma values the record lists for q, e, i, node, argument of
+  perihelion and perihelion time to 3 parts in a million; a covariance turned by the obliquity in either sense gives
+  6.6 to 7.2 times the listed inclination and node values. The script stops at a relative difference of 0.001.
+- Mass model: the planets enter as mass added to the Sun. Without that mass the major axis changes by under 0.05
+  percent, and the script stops at 1 percent. The tidal part of the planetary perturbation on the mapping is not
+  measured; the limit of 5 arcsec stands 13 times above the largest axis.
 - U: the record holds U 3. U rates the runoff per decade outside the observed arc, and sector 19 (2019-11-28 to
   2019-12-23) lies inside the arc of 47 observations over 6 oppositions, 2018 to 2026, where the fit interpolates. U
   does not govern the class.

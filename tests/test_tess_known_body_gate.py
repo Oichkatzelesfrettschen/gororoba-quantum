@@ -824,6 +824,11 @@ class Ccds(unittest.TestCase):
         self.assertFalse(mpc_uncertainty.agrees(computed.replace("0.394", "0.494"), computed))
         with self.assertRaisesRegex(ValueError, "from the Horizons place"):
             mpc_uncertainty.check_frame(mpc_uncertainty.RECORD, dict.fromkeys(mpc_uncertainty.EPOCHS, (0.0, 0.0)))
+        _, orbit, state, sigma, covariance = mpc_uncertainty.read_record(mpc_uncertainty.RECORD)
+        turn = np.kron(np.eye(2), mpc_uncertainty.to_ecliptic(orbit))
+        for turned in (turn @ covariance @ turn.T, turn.T @ covariance @ turn):
+            with self.assertRaisesRegex(ValueError, "times the listed ones"):
+                mpc_uncertainty.check_covariance(orbit, state, sigma, turned)
 
     @pytest.mark.audit
     def test_the_body_table_follows_its_generator(self) -> None:

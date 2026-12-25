@@ -10,6 +10,12 @@ The run stops when the energy of the nominal state drifts or a second difference
 reads the frame of the record, so two retained JPL Horizons answers do (queried 2026-12-25): the MPC state at its epoch
 against the heliocentric ecliptic vector, and the nominal astrometric place at each date against the geocentric one.
 The two-body path leaves 83 to 86 arcsec of the Horizons place over 6.5 years; a wrong frame leaves degrees.
+Those answers place the state, not its covariance. The covariance is tied to the state's axes by the record itself: the
+Jacobian of the cometary elements of the state maps it onto the 1-sigma values the record lists for those elements, and
+a covariance turned by the obliquity misses the listed inclination and node by a factor near 7.
+The planets enter as mass added to the Sun; the run also stops when the axis without that mass differs by a percent,
+which bounds the dependence on the mass model and leaves the tidal part of the perturbation unmeasured. The limit of
+5 arcsec stands 13 times above the largest axis.
 
 The U parameter of the MPC record (3) does not enter the class: it rates the runoff per decade outside the observed
 arc, and sector 19 lies inside the arc of 47 observations over 6 oppositions, 2018 to 2026, where the fit interpolates.
@@ -51,21 +57,25 @@ DIFFERENCE_STEPS = (1.0, 10.0)
 ENERGY_TOLERANCE, JACOBIAN_TOLERANCE = 1e-10, 1e-4
 # Stored values hold three decimals of an arcsecond.
 CHECK_TOLERANCE = 0.002
+# Sun alone, au^3/day^2: the constant of the record's osculating elements
+GM_SUN = 0.01720209895**2
+# Relative agreement of mapped and listed element uncertainties, and of the axis with and without the planets' mass
+ELEMENT_TOLERANCE, MASS_TOLERANCE = 1e-3, 1e-2
 
 
-def acceleration(r: np.ndarray) -> np.ndarray:
-    return np.asarray(-GM * r / np.linalg.norm(r, axis=1, keepdims=True) ** 3)
+def acceleration(r: np.ndarray, gm: float) -> np.ndarray:
+    return np.asarray(-gm * r / np.linalg.norm(r, axis=1, keepdims=True) ** 3)
 
 
-def propagate(states: np.ndarray, days: float) -> np.ndarray:
+def propagate(states: np.ndarray, days: float, gm: float = GM) -> np.ndarray:
     """Fourth-order Runge-Kutta over states of shape (n, 6), all in one array."""
     r, v = states[:, :3].copy(), states[:, 3:].copy()
     h = days / STEPS
     for _ in range(STEPS):
-        k1r, k1v = v, acceleration(r)
-        k2r, k2v = v + h / 2 * k1v, acceleration(r + h / 2 * k1r)
-        k3r, k3v = v + h / 2 * k2v, acceleration(r + h / 2 * k2r)
-        k4r, k4v = v + h * k3v, acceleration(r + h * k3r)
+        k1r, k1v = v, acceleration(r, gm)
+        k2r, k2v = v + h / 2 * k1v, acceleration(r + h / 2 * k1r, gm)
+        k3r, k3v = v + h / 2 * k2v, acceleration(r + h / 2 * k2r, gm)
+        k4r, k4v = v + h * k3v, acceleration(r + h * k3r, gm)
         r = r + h / 6 * (k1r + 2 * k2r + 2 * k3r + k4r)
         v = v + h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v)
     return np.concatenate([r, v], axis=1)
@@ -73,6 +83,48 @@ def propagate(states: np.ndarray, days: float) -> np.ndarray:
 
 def energy(state: np.ndarray) -> float:
     return float(0.5 * state[3:] @ state[3:] - GM / np.linalg.norm(state[:3]))
+
+
+def cometary(state: np.ndarray, epoch: float) -> np.ndarray:
+    """Perihelion distance, eccentricity, inclination, node, argument of perihelion (degrees) and perihelion time (days,
+    the scale of epoch) of a heliocentric ecliptic state on an ellipse."""
+    r, v = state[:3], state[3:]
+    distance = float(np.linalg.norm(r))
+    h = np.cross(r, v)
+    toward = np.cross(v, h) / GM_SUN - r / distance
+    e = float(np.linalg.norm(toward))
+    a = 1 / (2 / distance - float(v @ v) / GM_SUN)
+    node = np.array([-h[1], h[0], 0.0])
+    eccentric = math.atan2(float(r @ v) / (e * math.sqrt(GM_SUN * a)), (1 - distance / a) / e)
+    mean = eccentric - e * math.sin(eccentric)
+    return np.array(
+        [
+            a * (1 - e),
+            e,
+            math.degrees(math.acos(h[2] / np.linalg.norm(h))),
+            math.degrees(math.atan2(node[1], node[0])) % 360,
+            math.degrees(math.atan2(float(np.cross(node, toward) @ h) / np.linalg.norm(h), float(node @ toward))) % 360,
+            epoch - mean / math.sqrt(GM_SUN / a**3),
+        ]
+    )
+
+
+def check_covariance(orbit: dict[str, Any], state: np.ndarray, sigma: np.ndarray, covariance: np.ndarray) -> None:
+    """Refuse a covariance that does not map onto the element uncertainties the record lists: one in other axes than
+    the state's does not."""
+    com = orbit["COM"]
+    if com["coefficient_names"][:6] != ["q", "e", "i", "node", "argperi", "peri_time"]:
+        raise ValueError("the record holds no cometary elements in the expected order")
+    epoch = float(orbit["epoch_data"]["epoch"])
+    jacobian = np.zeros((6, 6))
+    for k in range(6):
+        d = np.zeros(6)
+        d[k] = sigma[k]
+        jacobian[:, k] = (cometary(state + d, epoch) - cometary(state - d, epoch)) / (2 * sigma[k])
+    mapped = np.sqrt(np.diag(jacobian @ covariance @ jacobian.T))
+    listed = np.array(com["coefficient_uncertainties"][:6], float)
+    if not np.allclose(mapped, listed, rtol=ELEMENT_TOLERANCE, atol=0.0):
+        raise ValueError(f"the covariance maps to element uncertainties {mapped / listed} times the listed ones")
 
 
 def read_record(path: Path) -> tuple[str, dict[str, Any], np.ndarray, np.ndarray, np.ndarray]:
@@ -92,6 +144,7 @@ def read_record(path: Path) -> tuple[str, dict[str, Any], np.ndarray, np.ndarray
             covariance[i, j] = covariance[j, i] = car["covariance"][f"cov{i}{j}"]
     if not np.allclose(np.sqrt(np.diag(covariance)), sigma, rtol=0.01, atol=0.0):
         raise ValueError("the covariance disagrees with the listed uncertainties")
+    check_covariance(orbit, state, sigma, covariance)
     name = f"({orbit['designation_data']['unpacked_primary_provisional_designation']})"
     return name, orbit, state, sigma, covariance
 
@@ -176,6 +229,10 @@ def axes(path: Path = RECORD) -> tuple[str, dict[str, float]]:
             values.append(major_axis(orbit, nominal, jacobian, covariance, t))
         if abs(values[1] / values[0] - 1) > JACOBIAN_TOLERANCE:
             raise ValueError(f"{label}: the Jacobian depends on the difference step")
+        light = propagate(states[:13], float(t.tt.mjd - epoch.mjd), GM_SUN)
+        bare = (light[1:7, :3] - light[7:13, :3]).T / (2 * np.diag(shifts[0]))
+        if abs(major_axis(orbit, light[0], bare, covariance, t) / values[0] - 1) > MASS_TOLERANCE:
+            raise ValueError(f"{label}: the axis depends on the mass added to the Sun")
         out[label] = values[0]
     check_frame(path, places)
     return name, out
