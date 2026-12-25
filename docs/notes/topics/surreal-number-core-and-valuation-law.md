@@ -162,7 +162,7 @@ nonnegative elements; Corollary 2 needs a surjective valuation and no order. T1 
 Corollary 3 are `Tower.val_halves_of_mk_mul_mk_eq_zero` in `VanishingProductValuation.lean` beside it, sha256
 `cf75200ab1cbb2d9eb71d365970f3887b6f63be918449a246db5820392765c42`, commit `ab6c12ba0`. The argument for three halves in
 the span of two units is `Tower.mk_mul_mk_ne_zero_of_repr_eq_zero` in `VanishingProductPlane.lean` beside it, sha256
-`78f321258ca1b5fe4c73bd15248419cc0b6a3c81d444f4c877758e4f1acd44df`, commit `e11ad9244`; the pattern with signs has
+`2d2cc1773f62d6a7dc2960599d92ba29bba3205490148d3e50768e6102155859`, commit `88b6dc04e`; the pattern with signs has
 the written proof above.
 
 **D5. A valuation law at level 5 [E].** Let x = (a, b) be a zero divisor of A_5(K), with sedenions a = (p, q) and b =
@@ -326,8 +326,8 @@ v(q_0) + v(a) is at least the least of v(s_0) + v(a) and the sums min(v(p_i), v(
 Proof: G(z) = 0, and the real part of G is the left side minus the right side plus the squares of N(p) - N(r) - N(q') +
 N(s') and of 2 (<p, q'> - <r, s'>). For the valuations, v(b) > v(a) gives N(a) > N(b), so Q(z) != 0. Suppose that
 v(q_0) + v(a) is less than the minimum. Then mu > 0 has valuation 2 v(q_0), and M > 0 has valuation 2 v(a) by L2. The
-left side is at least 2 mu M > 0, so its valuation is at most 2 v(q_0) + 2 v(a). Each term on the right has a larger one, since
-v(s_0) > v(q_0), v(s_0) >= v(b) > v(a) and v(kappa) >= v(a) + v(b).
+left side is at least 2 mu M > 0, so its valuation is at most 2 v(q_0) + 2 v(a). Each term on the right has a larger
+one, since v(s_0) > v(q_0), v(s_0) >= v(b) > v(a) and v(kappa) >= v(a) + v(b).
 
 *For every vector.* If x is a zero divisor, then for Q or for G, in the real part and in the imaginary part alike, the
 least valuation of a monomial in the 30 real coordinates is attained at least twice or is inf. This is not sufficient:
@@ -377,12 +377,12 @@ vector and the regular elements with the valuations of x are `Tower.sq_sub_le_an
 `Tower.sq_sub_sub_wedgeSubSq_eq_of_mul_eq_zero`, `Tower.re_sq_sub_mul_le_of_mul_eq_zero`,
 `Tower.val_re_mul_nrm_le_of_mul_eq_zero`, `Tower.monomialBalanced_of_mul_eq_zero` and
 `Tower.mk_mk_mul_ne_zero_of_dot_eq_zero` in `LevelFiveNecessaryConditions.lean` beside it, sha256
-`9ef3f482f87c63990651c268356df7bfdbd0a5c782199100d838e4c74e21f017`, commit `e11ad9244`, on the same axioms; the
+`9ef3f482f87c63990651c268356df7bfdbd0a5c782199100d838e4c74e21f017`, commit `88b6dc04e`, on the same axioms; the
 regularity of the elements with the valuations of x' has the written proof above. The script compares the theorem with
 exact rank on 42 kernel elements, 42 neighbors and 18 named elements, one of which meets G = 0 and fails the real part
 alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on the 42 kernel elements, with a
-regular element that breaks each one alone, Corollary 4 on the zero divisors among its cases whose halves differ in
-norm, and the identity behind it on the 42 neighbors.
+regular element that breaks each one alone, Corollary 4 on the zero divisors among its cases with Q(z) != 0, and the
+identity behind it on the 42 neighbors and the named elements.
 
 Novelty bound: T1 is positivity of sums of squares in an ordered valued field, T2 is the real, sign-aware form of
 Kapranov's theorem (Einsiedler, Kapranov and Lind, arXiv math/0408311) for the hypersurface sum a_i b_i = 0, and the

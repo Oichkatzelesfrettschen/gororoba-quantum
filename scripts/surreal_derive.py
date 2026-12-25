@@ -847,10 +847,11 @@ def d6():
     # keeps Corollary 4 and the inequalities that follow from the real part, and the balanced element breaks one
     singular = found + [x for x, (_, r, _) in zip(elements, cases, strict=True) if r < 32]
     singular += [sparse(entries) for entries, (pure, q, g) in named if pure and (q or g)]
-    uneven = [x for x in singular if dot(x[:16], x[:16]) != dot(x[16:], x[16:])]
-    require(len(uneven) >= 8, "zero divisors with halves of different norm")
-    require(all(real_part_bound(y) for x in uneven for y in (x, x[16:] + x[:16])), "Corollary 4 of D6")
-    for x in moved:  # regular and singular elements alike
+    generic = [x for x in singular if not level_five_parts(x)[1]]
+    uneven = sum(dot(x[:16], x[:16]) != dot(x[16:], x[16:]) for x in generic)
+    require(8 <= uneven < len(generic), "zero divisors with Q != 0, of equal and of different norms")
+    require(all(real_part_bound(y) for x in generic for y in (x, x[16:] + x[:16])), "Corollary 4 of D6")
+    for x in moved + [sparse(entries) for entries, _ in named]:  # regular and singular elements alike
         left, right, squares = real_part_sides(x)
         require(level_five_forms(x)[1][0] == left - right + squares, "the real part of G by the sides of Corollary 4")
     require(all(real_part_differences(x) for x in singular if level_five_parts(x)[2]), "the real part of G = 0")
