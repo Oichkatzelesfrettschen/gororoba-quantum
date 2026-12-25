@@ -5,7 +5,7 @@ ruling of 2026-12-25 the opencode reader ran first and agy second.
 
 ## opencode auto-t3 (opencode-go iceman-contributor-free, without the high variant), on f4c978b59
 
-The paid DeepSeek row was skipped (weekly allowance at 100 percent). A first run was stopped by the session's script limit
+The paid DeepSeek row was skipped under the allowance gate. A first run was stopped by the session's script limit
 without a report; the second completed, exit 0, VERDICT proceed.
 
 1. **Low: step 3 compresses the conjugation.** Confirmed. Fixed in 00712eef6, and corrected again after agy item 1.
@@ -31,6 +31,25 @@ directory. The second also exited 5 for branch-tracking entries alone, and its r
    dependence, the reviewer's leaf-block experiment (labeled not reproduced) and the unit-on overwrite; item 3 states the
    8n weight and the unexplained gauss deficit; the evidence class and the moment-levels bullet are narrowed.
 4. **Moderate: X3 checks only the diagonal blocks.** Confirmed. Fixed: the README cites X3 for the vanishing diagonal blocks
-   alone and states the full-rank coupling as following from step 2, checked by the reviewer and not by the record.
+   alone and states the full-rank coupling as following from step 2, checked by a float computation and not by the record.
+   The two sub-items need no change: sector_basis orthogonality and norm 2 are what X2's block equality would break, so a
+   wrong basis fails X2 on every unit; and X1 at level 3, used by the folds at n = 4, is the moment-levels record's
+   statement 4, an exact check at n = 3 to 7.
+   The reviewer's leaf-block experiment (n = 8, 100 samples, not reproduced): replacing the DIII leaves of the nested model by
+   Cayley-Dickson blocks B_5(y) of Gaussian operands lowered it by 0.018, more than 3.8 standard errors, while an independent
+   border row for gauss-all moved it by 0.002. The README states the leaf choice as an open gap.
 5. **Minor: singular-value pairs, real x, the unit-on overwrite.** Fixed in the README; the producer keeps its bytes, since
    the overwrite changes no verdict and predictions.md stays as committed.
+
+## The Advisor, on 0774c4e86
+
+The Advisor overturned no disposition and checked the corrected step 3 (K b = (b2, -b1) for imaginary b1, b2).
+
+1. **The unmarked counterpart took 5.8 s under load.** Its two computations take 5 ms and 3 ms of CPU; the remainder is the
+   shared load of result.json. Measured again at 2.3 s, under the 3 s of the audit marker; no further change.
+2. **ci/test_seconds.tsv conflicts with PR 1481.** Both insert after the same row; the second merge resolves it on a merge of
+   origin/main, and its checks are read on that head.
+3. **The pull-request body predates the fixes.** Fixed: the body cites the splitting, the split-family gap and the test counts.
+4. **Full lanes on the final head.** Fixed: the link checker, lint and types ran on the final head.
+5. **Reviewer credit and an unreproduced experiment in the README.** Fixed: the README keeps evidence labels only; the
+   experiment moved to this record; the coordinate notation reads K (-u + v).

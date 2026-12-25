@@ -83,7 +83,7 @@ tests/scripts/test_cataldo_wormhole_ledger.py	3.0
 tests/scripts/test_cataldo_wormhole_stability.py	12.3
 tests/scripts/test_cd_alternativity_four_block.py	0.8
 tests/scripts/test_cd_gram_chebyshev_moments.py	0.7
-tests/scripts/test_cd_gram_level_spacing.py	7.9
+tests/scripts/test_cd_gram_level_spacing.py	3.0
 tests/scripts/test_cd_gram_moment_levels.py	1.4
 tests/scripts/test_cd_gram_moment_scaling.py	10.5
 tests/scripts/test_cd_gram_rescaled_sampler.py	4.4

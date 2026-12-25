@@ -54,9 +54,9 @@ two matrices of the same kind one level down and one border row, that of e_h.
 The splitting behind the fold is that of Biss, Christensen, Dugger and Isaksen, "Large annihilators in Cayley-Dickson
 algebras II" (arXiv math/0702075, Definition 3.1, Lemma 3.2, Proposition 4.1 and Theorem 4.5;
 [note](../../notes/math-0702075.md)). Off the quaternion subalgebra H_n = span(e_0, e_h, e_t, e_(t+h)), an element is
-{u, v} = (u + v, i(-u + v)) / sqrt 2, and left multiplication acts on the two coordinates separately up to terms in H_n.
-The agy reviewer of this record checked at n = 4, 5 and 6 that sqrt 2 v = y+ and that sqrt 2 u equals y- up to the
-automorphism (z1, z2) -> (z1, -z2) of level n - 1, and that f_+(u) and f_-(u) are sqrt 2 times the paper's {0, e_u} and {e_u, 0}.
+{u, v} = (u + v, K (-u + v)) / sqrt 2, with K = e_h the doubling unit of level n - 1, and left multiplication acts on the two coordinates separately up to terms in H_n.
+A float check at n = 4, 5 and 6 finds sqrt 2 v = y+ and that sqrt 2 u equals y- up to the
+automorphism (z1, z2) -> (z1, -z2) of level n - 1, and f_+(u) and f_-(u) equal to sqrt 2 times the paper's {0, e_u} and {e_u, 0}.
 The record adds the complex antisymmetric form of that splitting, its single border row, and its use for level spacing.
 
 *Proof.*
@@ -85,8 +85,8 @@ In the complex operand c = a + i b the fold is c1 + i c2 and c1 - i c2, one radi
 **A half unit leaves the diagonal blocks zero** (X3): K commutes with itself, so step 2 reverses for the coefficient of c
 at h. X3 checks only that the diagonal blocks vanish. By step 2 the half-unit coefficients x_h and x_(t+h) add
 (x_h + i x_(t+h)) K between the sectors, invertible when either is nonzero, so a coupling of full rank beside the one border
-row; the agy reviewer checked B_n(e_h) = K and B_n(e_(t+h)) = i K on the complement of e_0 at n = 4, 5 and 6, and the record
-does not.
+row; a float check finds B_n(e_h) = K and B_n(e_(t+h)) = i K on the complement of e_0 at n = 4, 5 and 6, and the record
+does not check it.
 
 X1 to X3 check these identities in integers. Each is linear in x, so the 486 units of n = 4 to 8 cover every operand there.
 
@@ -139,10 +139,9 @@ Mean ratio and, in brackets, its standard error in units of 1e-4:
   unit mean, and the model reads 0.0082, 0.0113 and 0.0081 above the split family, 3.9 to 5.9 combined standard errors.
 - For a sparse operand the two folds y+ and y- share one support up to signs, so the two blocks are not independent, as
   the model takes them; for a Gaussian operand the butterfly makes them independent.
-- Reported by the agy reviewer at n = 8 on 100 samples, not reproduced here: replacing the DIII leaves of the nested model
-  by Cayley-Dickson blocks B_5(y) of Gaussian operands lowers it by 0.018, more than 3.8 standard errors, while replacing
-  the border row of gauss-all by an independent one moves it by 0.002. If that holds, the leaf blocks, more than the border
-  correlation, carry the gap of the first item.
+- The leaf blocks of the model are Gaussian DIII matrices, not Cayley-Dickson blocks of the same size; whether that
+  choice, rather than the correlation of the border row, carries the gap of the first item is open (the review record
+  lists an unreproduced experiment on it).
 - unit-on overwrites, rather than adds to, the coefficient of a drawn unit that is also a half unit or a preimage (about 2
   of 16 units at n = 8); predictions.md describes an addition. The effect on S5 is small and is not measured.
 
