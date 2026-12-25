@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import math
 import sys
 from fractions import Fraction
@@ -124,9 +123,11 @@ def test_solver_item_classifies_a_converged_residual() -> None:
 
 
 def test_the_degenerate_top_cluster_gives_a_small_residual() -> None:
-    n, support = 12, tuple((2654435761 * i + 12345) % 4096 for i in range(1, 25))
+    # At this support the top Ritz pair is degenerate (gap near 3.5e-11): an arbitrary vector of the pair leaves a
+    # residual near 1.2e-10, the least-residual combination one near 6e-14.
+    n, support = 14, tuple((2654435761 * i + 12345) % 16384 for i in range(1, 29))
     theta, residual = record.lanczos_top(record.gram_operator(n, support), 1 << n, 120)
-    expect(residual < 1e-10, True)
+    expect(residual < 1e-12, True)
 
 
 def test_law_c_coefficients_set_scale_s0_and_rho() -> None:
@@ -152,22 +153,105 @@ def test_greedy_takes_the_smallest_index_on_ties() -> None:
     expect(grown, tuple(support))
 
 
-RECORD = json.loads((ROOT / "docs/evidence/cd-gram-moment-scaling/result.json").read_text(encoding="utf-8"))
+# Rows of docs/evidence/cd-gram-moment-scaling/result.json, inlined as bounded fixtures: (n, support, exact floor).
+MOMENT_ROWS = (
+    (5, (4, 27, 25, 14, 28, 8, 9, 10, 29, 22), 25481),
+    (5, (10, 16, 26, 24, 4, 6, 9, 19, 21, 7), 24258),
+    (5, (21, 18, 25, 16, 17, 11, 30, 2, 13, 3, 14, 23, 7, 19, 8, 1, 28, 27, 15, 31), 42512),
+    (5, (20, 3, 30, 14, 28, 6, 12, 31, 16, 27, 0, 8, 1, 13, 19, 26, 9, 2, 25, 4), 50329),
+    (6, (32, 12, 62, 56, 53, 35, 25, 2, 6, 27, 43, 38), 34724),
+    (6, (35, 38, 36, 45, 20, 34, 40, 8, 23, 53, 22, 0), 36518),
+    (6, (16, 36, 23, 18, 1, 49, 55, 7, 47, 15, 9, 32, 2, 28, 5, 0, 29, 53, 63, 61, 22, 20, 31, 34), 54670),
+    (6, (56, 37, 10, 52, 58, 12, 46, 19, 7, 48, 16, 61, 27, 53, 50, 63, 8, 34, 25, 36, 17, 42, 15, 23), 74790),
+    (7, (111, 115, 94, 63, 98, 88, 10, 95, 87, 91, 101, 79, 84, 32), 53136),
+    (7, (40, 105, 112, 73, 79, 123, 119, 47, 82, 78, 4, 10, 108, 106), 40071),
+    (
+        7,
+        (
+            77,
+            62,
+            32,
+            108,
+            89,
+            86,
+            17,
+            68,
+            75,
+            96,
+            83,
+            30,
+            43,
+            7,
+            116,
+            15,
+            39,
+            93,
+            60,
+            66,
+            61,
+            45,
+            92,
+            46,
+            100,
+            124,
+            104,
+            33,
+        ),
+        107284,
+    ),
+    (
+        7,
+        (
+            19,
+            119,
+            51,
+            15,
+            0,
+            53,
+            48,
+            66,
+            118,
+            88,
+            10,
+            114,
+            12,
+            116,
+            126,
+            90,
+            95,
+            27,
+            24,
+            107,
+            40,
+            78,
+            5,
+            72,
+            122,
+            29,
+            35,
+            73,
+        ),
+        115436,
+    ),
+)
+# The two greedy rows at n = 7 of that record, each starting from its drawn index.
+GREEDY_ROWS_N7 = (
+    (106, 1, 10, 18, 34, 73, 81, 90, 97, 114, 28, 124, 44, 52),
+    (69, 1, 13, 21, 37, 121, 82, 50, 98, 74, 42, 26, 94, 62),
+)
 
 
-@pytest.mark.parametrize("index", range(len(RECORD["moment"])))
-def test_recorded_moment_floors_follow_from_their_supports(index: int) -> None:
-    row = RECORD["moment"][index]
-    support = tuple(row["support"])
-    poly = record.gram_record.gram(row["n"], record.gram_record.units(support)).charpoly()
+@pytest.mark.parametrize("row", MOMENT_ROWS)
+def test_recorded_moment_floors_follow_from_their_supports(row: tuple[int, tuple[int, ...], int]) -> None:
+    n, support, floor = row
+    poly = record.gram_record.gram(n, record.gram_record.units(support)).charpoly()
     m = len(support)
-    expect(levels.largest_root_floor(levels.radical(poly), m - 1, m * m), row["exact_floor"])
+    expect(levels.largest_root_floor(levels.radical(poly), m - 1, m * m), floor)
 
 
-@pytest.mark.parametrize("index", [i for i, t in enumerate(RECORD["truncation"]) if t["family"] == "G" and t["n"] == 7])
-def test_recorded_greedy_rows_at_n7_follow_the_rule(index: int) -> None:
-    row = RECORD["truncation"][index]
-    support = [row["operand"][0][0]]
+@pytest.mark.parametrize("row", GREEDY_ROWS_N7)
+def test_recorded_greedy_rows_at_n7_follow_the_rule(row: tuple[int, ...]) -> None:
+    support = [row[0]]
     while len(support) < 14:
         tops = {
             c: float(np.linalg.eigvalsh(record.dense_gram(7, tuple((p, 1) for p in [*support, c])))[-1])
@@ -176,4 +260,4 @@ def test_recorded_greedy_rows_at_n7_follow_the_rule(index: int) -> None:
         }
         best = max(tops.values())
         support.append(min(c for c, v in tops.items() if v >= best - 1e-7 * (len(support) + 1) ** 2))
-    expect([p for p, _ in row["operand"]], support)
+    expect(tuple(support), row)

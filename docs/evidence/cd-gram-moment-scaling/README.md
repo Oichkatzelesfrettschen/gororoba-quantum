@@ -25,6 +25,15 @@ midpoint of the exact lambda bracket, a step the predictions leave unstated; the
 verdict also holds at its conservative end. P2c compares the block route and the group route, which share the letters and
 `letter_map` of the moment-levels producer; the fixed-space record ties both to `cd_core` matrices.
 
+## Changes after the first output
+
+The first output (commit 05711ec07, sha256 392736ff27618d710b3029534332dfb7aeab18799ae95710197106fc1eee2972) read the top Ritz
+vector as an arbitrary vector of a degenerate top pair, and P1b failed there (57 supports below 5e-7, two near and one above).
+A reader traced the failure to that choice, which moved the residual by three to four orders of magnitude across BLAS kernels;
+the solver now takes the least-residual combination inside the top cluster (34f488f92), and P1b holds for the revised solver
+on the same 60 supports. Every other field of the record is unchanged between the two outputs; the predictions file is
+unchanged.
+
 ## Statements
 
 1. **Second solver at n = 16 to 20 (P1a to P1c hold).** A Lanczos iteration written apart from ARPACK (120 steps, full
@@ -45,8 +54,10 @@ verdict also holds at its conservative end. P2c compares the block route and the
    and by the group route of the fixed-space record. ln N_J / x lies between 2.40 and 3.79 at m = 2n and between 3.92 and 5.28 at m = 4n, x = k lambda / m^2, so with the
    n = 8 cells of the levels record the rate is measured on four levels. The sample count for additive error 1/100 is
    S = E[X^2] / 10^-4; its base-2 logarithm lies between 155 and 1986 on these cells (for example 245.5 at n = 7, m = 14,
-   k = 112). Since log2 S = log2(ratio mu) + 2 ln N_J / ln 2 - 2n + 2 log2 100 and the ratio stays near 1, S grows like
-   exp(2 c x - 2 n ln 2) with c the measured rate; it stays bounded for x below x*(n) = n ln 2 / c and bounded by a
+   k = 112). Since log2 S = log2(ratio mu) + 2 ln N_J / ln 2 - 2n + 2 log2 100 and the ratio stays near 1 on the measured cells,
+   S grows there like exp(2 c x - 2 n ln 2) with c the measured rate. Every measured cell has x above n, the frontier the
+   moment-levels record names; below it the identity-reducing words can lift the ratio far above 1, which no cell here
+   measures, so x*(n) below follows from the floor term alone; it stays bounded for x below x*(n) = n ln 2 / c and bounded by a
    polynomial in n for x below x*(n) + O(ln n) / c. Since c rises with m, x*(n) shrinks as the support grows; at the
    measured c it lies between 0.13 n and 0.29 n. Every measured cell has x of at least 10.38, more than five times x*(n) at n = 5
    to 7, and log2 S of at least 155, so the estimator needs more than 2^155 samples on every measured cell; the O(ln n)
