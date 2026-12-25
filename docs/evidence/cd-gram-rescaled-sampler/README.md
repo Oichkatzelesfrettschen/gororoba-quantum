@@ -37,8 +37,12 @@ integers.
 ## Proved bound (R0)
 
 Every word is a product of the identity and signed permutation matrices, so |tr W| / 2^n <= 1, X^2 <= N^2 and
-S(eps) = E[X^2] / eps^2 <= N^2 / eps^2, as for the monomial sampler, with this estimator's N. The self-test checks two identities exactly: the
-full sum over l = 0 to k equals the moment, and the weighted block route gives the q_i of word enumeration at n = 4.
+S(eps) = E[X^2] / eps^2 <= N^2 / eps^2, as for the monomial sampler, with this estimator's N. The self-test runs on a support at n = 4 (m - h > 0) and
+one at n = 5 (m - h < 0). It checks that m I plus the defect letters rebuild A, that every truncation uses h = exact_floor / 2048
+with tr B / 2^n = (m - h) / h, that the full sum over l = 0 to k equals the moment at k = 8 and 16, that the block route and
+the Pauli route give the q_1 and q_2 of word enumeration, that the Pauli strings rebuild A, and that N equals
+sum |gamma_l| |T_l(i alpha)| by an independent recurrence. Degrees 112 and 224 and powers above 2 rest on the exactness of
+the routes and on --check.
 
 ## Statements
 
@@ -68,18 +72,20 @@ word enumeration at n = 4 and 5 and checks that the strings rebuild A.
    alpha on eleven supports, and the rescaled sampler is lower on all 38 of their cells, by 0.11 to 45.0 bits. On the support
    (10, 16, 26, 24, 4, 6, 9, 19, 21, 7) at n = 5, alpha_P = alpha exactly, so N_P = N, and the Pauli-grouped second moment is
    the lower one: at k = 8, 16 and 112 it is 0.0401, 0.00377 and 0.0019531 against 0.0421, 0.00446 and 0.0019532, so the
-   Pauli-grouped sampler is lower by 0.069, 0.242 and 0.00007 bits, against the prediction; at k = 224 the two agree to the
-   micro-bit. **Mechanism:** alpha fixes N, and at equal N the order rests on the q_i, which alpha does not predict.
+   Pauli-grouped sampler is lower by 0.069, 0.242 and 0.00007 bits, against the prediction; at k = 224 the exact sample
+   counts favor it by 3e-8 bits, below the micro-bit of the written logarithms. **Mechanism:** alpha fixes N, and at equal N the order rests on the q_i, which alpha does not predict.
 
 ## Consequence
 
-The best retained estimator per cell is the lower of the two Chebyshev samplers: the Pauli-grouped one on 23 cells, the rescaled
-one on 39. Both have lower log2 S(1/100) than the monomial sampler on every cell, the best by at least 1.83 bits. Of the two, the
+The best retained estimator per cell is the lower of the two Chebyshev samplers: the Pauli-grouped one on 24 cells, the rescaled
+one on 38, decided by exact comparison of E[X^2] N^2. The rescaled sampler has lower log2 S(1/100) than the monomial sampler on every cell, and the Pauli-grouped one on 61 of
+62 (at n = 8, m = 14, k = 8 it is 0.076 bits higher); the best of the two is lower by at least 1.83 bits on every cell. Of the two, the
 rescaled sampler has ln N / x between 1.30 and 3.68, and the Pauli-grouped one wins where shared shifts cancel weight in the Walsh
-sum, the four densest supports here (m^2 / 2^n of 9 and 12.5, against at most 6.125 elsewhere). Both proved bounds read
+sum: on the four densest supports here (m^2 / 2^n of 9 and 12.5, against at most 6.125 elsewhere), and on the tie support
+(density 3.125), where its N equals the rescaled N and its second moment is lower. Both proved bounds read
 S(eps) <= N^2 / eps^2. L and N are taken at the truncation tolerance 1/1000, so a target eps below it needs a larger L and a
 larger N; the bound is polynomial in n wherever ln N = O(ln n) at that L and 1 / eps = poly(n), with L (at most 35 here) and the
-cost of one word. Above the frontier every estimator needs more samples than any feasible run (log2 S above 51 at k = 112), so
+cost of one word. Above the frontier each of the three computed estimators needs more samples than any feasible run (log2 S above 51 at k = 112), so
 none makes the moment classically cheap there. **Evidence class:** the bounds are proved; the comparison is computed on the
 measured cells.
 
@@ -98,4 +104,4 @@ measured cells.
 "$PYTHON" -B -W error scripts/cd_gram_rescaled_sampler.py --self-test
 ```
 
-`--out` took 1,273 s and `--check` 1,272 s with four workers and one BLAS thread per worker; the self-test takes about 2 s.
+`--out` took 1,280 s and `--check` 1,288 s with four workers and one BLAS thread per worker; the self-test takes about 2 s.

@@ -93,6 +93,7 @@
      "x_micro": 1990742
     }
    },
+   "defect_letters": 62,
    "exact_floor": 25481,
    "h_over_m": "25481/20480",
    "m": 10,
@@ -160,7 +161,7 @@
     },
     "224": {
      "L": 33,
-     "best": "rescaled",
+     "best": "pauli",
      "log2_samples_micro": 203948709,
      "log_norm_micro": 69197228,
      "moment_bracket_nano": [
@@ -203,6 +204,7 @@
      "x_micro": 1895195
     }
    },
+   "defect_letters": 54,
    "exact_floor": 24258,
    "h_over_m": "12129/10240",
    "m": 10,
@@ -335,6 +337,7 @@
      "x_micro": 830322
     }
    },
+   "defect_letters": 238,
    "exact_floor": 42512,
    "h_over_m": "2657/2560",
    "m": 20,
@@ -477,6 +480,7 @@
      "x_micro": 982998
     }
    },
+   "defect_letters": 204,
    "exact_floor": 50329,
    "h_over_m": "50329/40960",
    "m": 20,
@@ -597,6 +601,7 @@
      "x_micro": 1883925
     }
    },
+   "defect_letters": 96,
    "exact_floor": 34724,
    "h_over_m": "8681/6144",
    "m": 12,
@@ -709,6 +714,7 @@
      "x_micro": 1981255
     }
    },
+   "defect_letters": 80,
    "exact_floor": 36518,
    "h_over_m": "18259/12288",
    "m": 12,
@@ -843,6 +849,7 @@
      "x_micro": 741516
     }
    },
+   "defect_letters": 364,
    "exact_floor": 54670,
    "h_over_m": "27335/24576",
    "m": 24,
@@ -989,6 +996,7 @@
      "x_micro": 1014411
     }
    },
+   "defect_letters": 428,
    "exact_floor": 74790,
    "h_over_m": "12465/8192",
    "m": 24,
@@ -1113,6 +1121,7 @@
      "x_micro": 2118005
     }
    },
+   "defect_letters": 152,
    "exact_floor": 53136,
    "h_over_m": "3321/1792",
    "m": 14,
@@ -1227,6 +1236,7 @@
      "x_micro": 1597238
     }
    },
+   "defect_letters": 156,
    "exact_floor": 40071,
    "h_over_m": "40071/28672",
    "m": 14,
@@ -1363,6 +1373,7 @@
      "x_micro": 1069082
     }
    },
+   "defect_letters": 646,
    "exact_floor": 107284,
    "h_over_m": "26821/14336",
    "m": 28,
@@ -1513,6 +1524,7 @@
      "x_micro": 1150316
     }
    },
+   "defect_letters": 632,
    "exact_floor": 115436,
    "h_over_m": "28859/14336",
    "m": 28,
@@ -1597,6 +1609,7 @@
      "x_micro": 2071329
     }
    },
+   "defect_letters": 172,
    "exact_floor": 51965,
    "h_over_m": "51965/28672",
    "m": 14,
@@ -1667,6 +1680,7 @@
      "x_micro": 2185766
     }
    },
+   "defect_letters": 168,
    "exact_floor": 54836,
    "h_over_m": "13709/7168",
    "m": 14,
@@ -1737,6 +1751,7 @@
      "x_micro": 906604
     }
    },
+   "defect_letters": 704,
    "exact_floor": 90979,
    "h_over_m": "12997/8192",
    "m": 28,
@@ -1821,6 +1836,7 @@
      "x_micro": 851278
     }
    },
+   "defect_letters": 624,
    "exact_floor": 85427,
    "h_over_m": "85427/57344",
    "m": 28,
@@ -1859,13 +1875,14 @@
  ],
  "schema": "cd-gram-rescaled-sampler-v2",
  "sources": {
+  "docs/evidence/cd-gram-moment-levels/result.json": "36b74e1ecdbc65b3b4726cad72c16abec7659af80023dea52241d875d4d93795",
   "docs/evidence/cd-gram-moment-scaling/result.json": "c7013417c11990cd18afc3950c5b746585bc3e5bed651ae9deeb067989564352",
   "docs/evidence/cd-gram-sampler-frontier/result.json": "f0e5e62b238f41717c093ff2c1f696cd77898dee2d4c58b8fcebaa21d09d0adf",
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
   "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
   "scripts/cd_gram_moment_levels.py": "b3dc75732da7da8ac69ed17ea476f364e801fe7f942062f8a4346195de073877",
-  "scripts/cd_gram_rescaled_sampler.py": "e91e83a6aa247199bd4310a72914f25afd1791dd747e9cd66d88d68cdd9678d8",
+  "scripts/cd_gram_rescaled_sampler.py": "159d1eac2a53f7db69d57f0f549bdcfdf6da12c87b21f720a0d00f97af755588",
   "scripts/cd_gram_sampler_frontier.py": "73d86d9f0b33b8bbdd2fc077eea21b47a9aea7c8e36696352280dc2e6a840102"
  },
  "verdicts": {

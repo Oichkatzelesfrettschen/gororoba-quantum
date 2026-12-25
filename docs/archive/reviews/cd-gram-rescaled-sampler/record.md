@@ -19,3 +19,23 @@ Tier T3 (`workspace/review_tier.py`). Brief: [brief.md](brief.md). Each finding 
 5. **Sloppy: undocumented differences from the exploratory script.** Fixed: the README states the h choice, the top eigenvalue
    of B up to 1 + 2 / exact_floor, the same L as h = lambda / 2 on all cells (the reader's measurement), and the omission of L_sup.
 6. **Sloppy: R2 and R3 certify 57 cells.** Fixed: statement 2 names the 57 cells and the five k = 8 cells below x = 1.
+
+## opencode auto-t3 (opencode-go deepseek-v4.1-flash, high), on 444d5c6e4
+
+1. **High: a producer with one order per defect pair passes the controls.** Confirmed by the reader's temporary copy. Fixed:
+   the self-test requires that m I plus the defect letters rebuild A, and validate requires an even letter count and the exact
+   alpha from it; the mutant now fails with "m I plus the defect letters rebuild A".
+2. **High: "both beat the monomial sampler on every cell".** Confirmed (n = 8, m = 14, k = 8: Pauli-grouped 0.076 bits higher).
+   Fixed: the Consequence names the rescaled sampler on every cell and the Pauli-grouped one on 61 of 62.
+3. **Medium: loose validate tolerances.** Fixed for the named cases: the log2 S tolerance is 40 micro-bits (the bracket and
+   rounding error is under 15), best must match the sign of any gap above 80 micro-bits, and alpha is checked exactly. A cell with
+   truncation_within_tolerance false and R4 false stays accepted: it is a consistent record of a failed prediction, and
+   --check catches tampering.
+4. **Medium: a wrong h passes the self-test.** Confirmed. Fixed: every truncation must use h = exact_floor / 2048 computed
+   independently from the characteristic polynomial, with tr B / 2^n = (m - h) / h; the h + 1/2048 mutant now fails.
+5. **Low: best decided by rounded logarithms.** Confirmed at the tie support, k = 224 (3e-8 bits). Fixed: best compares the exact
+   products E[X^2] N^2; the counts read 24 and 38.
+6. **Low: the Pauli mechanism wording omits the tie support; "every estimator".** Fixed in the Consequence.
+7. **Low: sources omit the moment-levels record.** Fixed: the digest list includes it.
+8. **Low: the README understates and bounds the self-test.** Fixed: the proved-bound paragraph lists each check and states that
+   degrees 112 and 224 and powers above 2 rest on route exactness and --check.
