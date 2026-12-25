@@ -296,7 +296,13 @@ least two irreducible components over C, one of them the BCDI hyperplane section
 - The irreducibility of f_n for n >= 9.
 - Products of the Stiefel elements with alternative elements (for example (e_1 + e_2) times an octonion
   element), listed in the task, were not run.
-- Rocq formalization: none of the statements is formalized.
+- Formalization. gororoba-math proves in Lean, at commit `aa4d2c8c8`, the invertible element for every n >= 6
+  (`lean/GororobaMath/CayleyDickson/StiefelEveryDimension.lean`, sha256
+  `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2`) and, for every n >= 4, the corollary on at
+  most four coordinates with five as the least support for n >= 6
+  (`lean/GororobaMath/CayleyDickson/StiefelSupport.lean`, sha256
+  `e30a7bcf063c5e9c1a63c0b2ffa9b7578e46bc43a85596a0c0a0d720badba2e0`). Not formalized: Theorem 2 for five or more
+  coordinates with s among them, the cofactor and determinant identities, Q not dividing f_n, and the dimension.
 
 ## Literature
 

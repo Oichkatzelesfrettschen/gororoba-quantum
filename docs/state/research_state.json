@@ -20636,7 +20636,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "The proof for every n is written: the sign of e_p e_(q + g) sees the middle digits g through three types, so left multiplication by the element is a sum of copies of three integer matrices of order 64, whose determinants 2^60, 2^40 57^4 and 2^40 57^4 are exact. The script also checks the types on every g for n = 6 to 11 and the exact rank for n = 6 to 9. The case n = 4 is Moreno's, the case n = 5 is claim a5-stiefel-universal. The irreducibility of f_n is known for n = 6, 7, 8 alone. Searches of November and December 2026 found no earlier answer; MathSciNet and Google Scholar were not read. Not formalized.",
+      "boundary": "The proof for every n is written: the sign of e_p e_(q + g) sees the middle digits g through three types, so left multiplication by the element is a sum of copies of three integer matrices of order 64, whose determinants 2^60, 2^40 57^4 and 2^40 57^4 are exact. The script also checks the types on every g for n = 6 to 11 and the exact rank for n = 6 to 9. The case n = 4 is Moreno's, the case n = 5 is claim a5-stiefel-universal. The irreducibility of f_n is known for n = 6, 7, 8 alone. Searches of November and December 2026 found no earlier answer; MathSciNet and Google Scholar were not read. The Stiefel identities and the invertibility of the element are formalized in Lean in gororoba-math at aa4d2c8c8: lean/GororobaMath/CayleyDickson/StiefelEveryDimension.lean (mk_stiefelP_stiefelQ, stiefel_mul_eq_zero, exists_stiefel_invertible_real); the case n = 5 is formalized with a5-stiefel-universal. The cofactor identity, the determinant formula, the statement on Q and f_n and the dimension are not formalized.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
@@ -20670,7 +20670,7 @@
       "domain": "algebra",
       "evidence_class": "mathematical claim",
       "status": "established",
-      "boundary": "The proof is written; its finite part is exact: two orientation classes of the Fano plane, and Q | f over Z[z] for one representative of each, computed in A_6 and extended by the class argument. The corollary for supports without s rests on the cited theorem and proposition, read through the repository's note. The identity has one implementation. A search of 2026-12-23 over 210 titles found no earlier statement. Not formalized.",
+      "boundary": "The proof is written; its finite part is exact: two orientation classes of the Fano plane, and Q | f over Z[z] for one representative of each, computed in A_6 and extended by the class argument. The corollary for supports without s rests on the cited theorem and proposition, read through the repository's note. The identity has one implementation. A search of 2026-12-23 over 210 titles found no earlier statement. The statement on at most four coordinates for every n >= 4, supports without s of any size, and the least support five for every n >= 6 are formalized in Lean in gororoba-math at aa4d2c8c8: lean/GororobaMath/CayleyDickson/StiefelSupport.lean (stiefel_zero_divisor_of_card_le_four, stiefel_zero_divisor_of_perp, isLeast_card_stiefel_regular), by a route without the orientation classes. The statement on index groups of order 16 is not formalized for five or more coordinates with s among them.",
       "evidence": [
         {
           "path": "docs/evidence/stiefel-pfaffian-higher/support.json",
