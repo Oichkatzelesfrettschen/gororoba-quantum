@@ -16,6 +16,8 @@ directory, and none opened it.
 | 2 | opencode, nemotron-3.5-lightning-free | `129965c9b` | proceed; restates the claims with no independent derivation, so it counts for little |
 | 3 | opencode, deepseek-v4.1-flash (high) | `3b4e30182` | fix first |
 | 4 | Advisor | `3a9730135` | no blocker in the code; two small defects and the missing rows below |
+| 5 | Advisor | `b874a8fb5` (code), `9da625eb0` | proceed to the hosted round |
+| 6 | Codex, hosted round | `d7e5985bf` | one finding |
 
 ## Evidence
 
@@ -84,3 +86,9 @@ directory, and none opened it.
 | The first paragraph said that no paper was opened | Fixed in `b874a8fb5`: Kozyrev's is excepted |
 | Several findings of the third pass had no disposition | Fixed: the table above |
 | Final pass on `b874a8fb5` (code) and `9da625eb0` (this record): the carry count, the sum-of-squares form and the root check hold; three leftovers of the third pass had no row | Fixed: the three rows above |
+
+## Hosted Codex round
+
+| Finding | Disposition |
+|---|---|
+| The limit of the lattice sum is stated as computed, while the script evaluates R = 200 against a typed decimal and a closed form from memory | Fixed in `8b5474891`: the docstring derives K = pi gamma + 4 beta'(1) by partial summation, the script computes it from Stieltjes constants and compares it with the closed form at 30 digits, and the typed decimal is gone |
