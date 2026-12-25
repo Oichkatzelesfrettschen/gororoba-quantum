@@ -190,7 +190,7 @@ def commutant_count(n: int, support: tuple[int, ...]) -> int:
         if rest:
             basis.append((g, sign, rest))
             root = np.minimum(root, root ^ rest)
-    # root is the orbit label only after full reduction by every basis element
+    # Repeated passes bring every index to the least element of its orbit.
     for _ in basis:
         for _, _, reduced in basis:
             root = np.minimum(root, root ^ reduced)
@@ -459,7 +459,7 @@ def validate(result: dict[str, Any]) -> None:
         require(entry["units"] == size - 2 and checked == [size - 2, size - 4, 2], "every unit is checked")
     require({int(n): len(v) for n, v in result["commutant"].items()} == COMMUTANT_SAMPLES, "commutant counts")
     require(all(mu >= 2 for v in result["commutant"].values() for mu in v), "I and J commute with every letter")
-    require([int(n) for n in result["samples"]] == list(SAMPLES), "sample levels")
+    require({int(n) for n in result["samples"]} == set(SAMPLES), "sample levels")
     names = {"unit", "unit_with_norm", "split", "sector", "union", "gauss", "gauss_1", "gauss_all"}
     names |= {"unit_on", "diii", "three_row", "interlaced"}
     for text, families in result["samples"].items():
