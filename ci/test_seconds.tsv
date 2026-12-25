@@ -88,6 +88,7 @@ tests/scripts/test_cd_left_gram_spectrum.py	7.8
 tests/scripts/test_cd_one_sided_inverses.py	0.7
 tests/scripts/test_cd_star_lattice.py	0.5
 tests/scripts/test_chatgpt_archive_checks.py	0.6
+tests/scripts/test_chatgpt_archive_padic_checks.py	1.2
 tests/scripts/test_coherence_probes.py	1.0
 tests/scripts/test_compare_submitted_circuits.py	0.7
 tests/scripts/test_experiment_cases.py	2.9
