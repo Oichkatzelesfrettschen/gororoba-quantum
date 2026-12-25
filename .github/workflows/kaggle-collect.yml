@@ -12,9 +12,9 @@ name: kaggle-collect
 # the repository owner.
 # KAGGLE_API_TOKEN lives only in the kaggle environment, whose deployment
 # branches are restricted to kaggle-collect/*.
+# It waits for hours, so a person starts it on the pushed branch: gh workflow run kaggle-collect.yml --ref BRANCH.
 on:
-  push:
-    branches: ["kaggle-collect/**"]
+  workflow_dispatch:
 
 concurrency:
   group: kaggle-collect-${{ github.ref }}
