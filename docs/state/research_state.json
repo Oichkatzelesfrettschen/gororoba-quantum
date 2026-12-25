@@ -18625,6 +18625,52 @@
       "superseded_by": null
     },
     {
+      "id": "iqm-garnet-first-star-coupler-loss-above-calibration",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "On the Garnet star QB13, QB3, QB8, QB9, 16 hours into one calibration set, the coupler, waiting and readout errors measured in the same two jobs do not account for the contrast of the framed A_5 kernel circuits: the log loss beyond the model with all of them is 0.28 for e_1 + i e_10, above the registered bound 0.15, and 0.15 for e_1 + i e_18. The three couplers lose 0.034, 0.018 and 0.029 per CZ gate, against 0.006, 0.008 and 0.006 published in that set, which with the waiting qubits accounts for 0.95 of the log loss of 1.12 for e_1 + i e_18 and 0.27 of 0.56 for e_1 + i e_10.",
+      "boundary": "Two jobs four minutes apart on one star. Over redrawn counts the remainder deviates by 0.04 for e_1 + i e_18 and 0.02 for e_1 + i e_10, so only the second lies clear of the bound. The loss per gate holds the CZ gate, the quarter turns beside it and the idle time of the pair. Coherent errors and leakage are outside the model. The difference between Pauli frames does not repeat at its registered level 0.005 (0.011).",
+      "documents": [
+        "results/iqm/proposals/a5-kernel-link-check-garnet/CASE.md",
+        "docs/design/pauli-frame-spread.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/analysis.json",
+          "sha256": "80d90a92db14f77383d2862f535ae27815f819db549fd27c32b954be7d812e06"
+        },
+        {
+          "path": "results/iqm/proposals/a5-kernel-link-check-garnet/spread.json",
+          "sha256": "b88894740fd7f7f38c168fe61ea0cd911d93493dd6b0794806e8e5cfbab48044"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a/results.json",
+          "sha256": "7a6a961b9121c6ecb2ac289ce5d70069e859a9769836eaf8f98b379d08461c42"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/results.json",
+          "sha256": "ff004a2c4689d3b7947e2a059e320458a5577f8d27dfae2818ff9c015c85ae5c"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b/prediction.json",
+          "sha256": "a99310d18ab112947dd0b9e7a70ebd29760546412f2bb67f9fcf612d48c1dcbb"
+        }
+      ],
+      "gates": {
+        "core-iqm-link-check-analysis": "replay",
+        "core-iqm-link-check-spread": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-a5-kernel-link-check-a",
+        "iqm-garnet-a5-kernel-link-check-b"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
       "id": "qi-pathion-null-rotation-scan-qx-emulator-control",
       "statement": "On the hosted QX emulator, the 4 batches (10 circuits) of the null rotation scan twin pass the preregistered noiseless control: every arm's total-variation distance to the ideal law sits within the registered factor 2.0 of its shot-noise floor (largest ratio 1.38, smallest 0.69), and the analysis reads the series complete.",
       "domain": "implementation",

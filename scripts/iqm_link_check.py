@@ -18,7 +18,7 @@ the kernel frames. No kernel circuit enters a fit.
 Usage: "$PYTHON" scripts/iqm_link_check.py build DIR (--calibration SRC | --live)
        "$PYTHON" scripts/iqm_link_check.py check DIR
        "$PYTHON" scripts/iqm_link_check.py simulate [--out FILE]
-       "$PYTHON" scripts/iqm_link_check.py analyze RUN_DIR RUN_DIR [--case-dir DIR] [--out FILE [--replay]]
+       "$PYTHON" scripts/iqm_link_check.py (analyze | spread) RUN_DIR RUN_DIR [--case-dir DIR] [--out FILE [--replay]]
 """
 
 from __future__ import annotations
@@ -69,6 +69,7 @@ RECOVERED, EXPLAINED = 0.15, 0.15  # log contrast; the runs of November lie 0.00
 KERNEL_GATES = 29  # CZ gates of an s124 circuit, which scale the loss per gate that the star circuits show in excess
 UNSTABLE = 0.2  # difference of the log loss between the jobs
 VISIBLE = 5.0  # standard errors below which a correlator or a contrast is not read
+REDRAWN = 16
 REPEAT_LEVEL, PERMUTATIONS = 0.005, 20000
 ROUNDS = 2  # of the fit of the link circuits
 ANOMALY_SET = "7e0a2ceb-14e5-4a6f-aa82-072e9751a054"  # the calibration set of the runs that lost contrast
@@ -744,7 +745,7 @@ def counts_of(run: iqm_records.Run) -> Table:
     return out
 
 
-def analyze_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
+def read_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, tuple[Table, list[Circuit], dict[str, Any]]]:
     prediction = json.loads((case_dir / "prediction.json").read_text(encoding="utf-8"))
     found: dict[str, tuple[Table, list[Circuit], dict[str, Any]]] = {}
     for directory in run_dirs:
@@ -762,11 +763,59 @@ def analyze_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
         found[name] = counts_of(run), circuits, facts
     if set(found) != set(JOBS):
         raise iqm_records.RecordError(f"the jobs read are {sorted(found)}, not {sorted(JOBS)}")
+    return found
+
+
+def analyze_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
+    found = read_runs(run_dirs, case_dir)
     rows = [found[name] for name in JOBS]
     result = assess([r[0] for r in rows], [r[1] for r in rows], device_of(case_dir))
     kept = {name: round(float(np.mean([v.sum() for v in found[name][0].values()])) / SHOTS, 4) for name in JOBS}
     runs = {name: found[name][2] for name in JOBS}
     return {"schema": "iqm-link-check-analysis-v1", "runs": runs, "kept": kept, **result}
+
+
+def losses_of(item: tuple[list[Table], list[list[Circuit]], Path]) -> dict[str, Any]:
+    tables, jobs, case_dir = item
+    row = assess(tables, jobs, device_of(case_dir), ("growing",))
+    return {"outcome": row["outcome"], "cz_loss": row.get("cz_loss")} | row.get("log_loss", {})
+
+
+def spread(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
+    """Exploratory, chosen after the result: the verdict with the coupler, star and readout circuits of one job alone,
+    the scatter of the log losses over counts redrawn from the measured frequencies, and the contrast that the same
+    frames had in job first-a of the earlier case."""
+    found = read_runs(run_dirs, case_dir)
+    tables, jobs = [found[n][0] for n in JOBS], [found[n][1] for n in JOBS]
+    items = []
+    for table, circuits in zip(tables, jobs, strict=True):
+        probes = {k: v for k, v in table.items() if not is_kernel(k)}
+        listed = [c for c in circuits if not is_kernel(c["name"])]
+        mixed = [{k: v for k, v in t.items() if is_kernel(k)} | probes for t in tables]
+        items.append((mixed, [[c for c in job if is_kernel(c["name"])] + listed for job in jobs], case_dir))
+    draws = np.random.default_rng([SIMULATION_SEED, 4000])
+    for _ in range(REDRAWN):
+        again = [{k: draws.multinomial(int(v.sum()), v / v.sum()).astype(float) for k, v in t.items()} for t in tables]
+        items.append((again, jobs, case_dir))
+    rows = parallel.ordered_map(losses_of, items, min_items=1)
+    before = iqm_records.read_run(contrast.RUNS / contrast.NAMES["2026-12-25 first-a"])
+    names = {f"{'-'.join(key)}-f{n:02d}" for key in KEYS for n in range(FRAMES)}
+    same = {k: v / v.sum() for k, v in counts_of(before).items() if k in names}
+    if set(same) != names:
+        raise iqm_records.RecordError("job first-a lacks a frame of this case")
+    return {
+        "schema": "iqm-link-check-spread-v1",
+        "one_job": dict(zip(JOBS, rows, strict=False)),
+        "redrawn": {
+            "runs": REDRAWN,
+            "outcomes": {o: sum(r["outcome"] == o for r in rows[2:]) for o in sorted({r["outcome"] for r in rows[2:]})},
+            "deviation": {
+                part: {o: round(float(np.std([r[part][o] for r in rows[2:]], ddof=1)), 3) for o in plan.EXACT}
+                for part in ("growing", "all", "start")
+            },
+        },
+        "earlier_contrast_of_these_frames": _rounded(kernel_contrast(same, "f")),
+    }
 
 
 def main() -> int:
@@ -780,11 +829,12 @@ def main() -> int:
     sub.add_parser("check").add_argument("directory", type=Path)
     planned = sub.add_parser("simulate")
     planned.add_argument("--out", type=Path)
-    analyze = sub.add_parser("analyze")
-    analyze.add_argument("run_dirs", type=Path, nargs=2)
-    analyze.add_argument("--case-dir", type=Path, default=CASE_DIR)
-    analyze.add_argument("--out", type=Path)
-    analyze.add_argument("--replay", action="store_true", help="compare with --out instead of writing it")
+    for name in ("analyze", "spread"):
+        reader = sub.add_parser(name)
+        reader.add_argument("run_dirs", type=Path, nargs=2)
+        reader.add_argument("--case-dir", type=Path, default=CASE_DIR)
+        reader.add_argument("--out", type=Path)
+        reader.add_argument("--replay", action="store_true", help="compare with --out instead of writing it")
     args = parser.parse_args()
     if args.command == "build":
         base.write(args.directory, args.calibration, args.live, build_from)
@@ -792,7 +842,10 @@ def main() -> int:
     if args.command == "check":
         base.check(args.directory, build_from)
         return 0
-    result = simulate() if args.command == "simulate" else analyze_runs(args.run_dirs, args.case_dir)
+    if args.command == "simulate":
+        result = simulate()
+    else:
+        result = (spread if args.command == "spread" else analyze_runs)(args.run_dirs, args.case_dir)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if getattr(args, "replay", False):
         if args.out is None or args.out.read_text(encoding="utf-8") != text:
