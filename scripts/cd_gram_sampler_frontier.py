@@ -175,7 +175,10 @@ def validate(result: dict[str, Any]) -> None:
         for k_text, c in r["cells"].items():
             x = int(k_text) * (r["exact_floor"] + 0.5) / (GRID * r["m"] * r["m"])
             require(abs(c["x_micro"] - x * MICRO) <= 2, "x")
-            require(abs(c["rate_micro"] - c["log_norm_micro"] / c["x_micro"] * MICRO) <= 2, "rate")
+            x_value, log_value = c["x_micro"] / MICRO, abs(c["log_norm_micro"]) / MICRO
+            # Each stored field rounds to 1e-6, so the recomputed rate carries 0.5 (1 / x + |ln N_J| / x^2) micro-units.
+            slack = 2 + 0.5 * (1 / x_value + log_value / x_value**2) + 1
+            require(abs(c["rate_micro"] - c["log_norm_micro"] / c["x_micro"] * MICRO) <= slack, "rate")
             require(c["log2_floor_bound_micro"] <= c["log2_samples_micro"] + 4 or not result["verdicts"]["Q2"], "floor")
             require(
                 c["log2_samples_micro"] <= c["log2_proved_bound_micro"] + 4 or not result["verdicts"]["Q1"], "bound"
