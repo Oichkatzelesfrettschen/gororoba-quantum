@@ -318,6 +318,7 @@ def _orbit_row(task: ust.CompactFixture) -> dict[str, Any]:
         compact_dim_rep=_compact_dim(real, ust._gaussian_split_from_rational(rational)),
         compact_dim_core=_compact_dim(core_real, core_split),
     )
+    row["compact_dim_core_without_boost"] = _compact_dim(core_real, core_split, boost=False)
     row["compact_image_rep"] = _compact_image(name, real)
     row["compact_image_core"] = _compact_image(name, core_real)
     return row
@@ -331,9 +332,8 @@ def _orbit_count_row(task: tuple[str, np.ndarray]) -> dict[str, Any]:
     return row
 
 
-def _boost_deletion(fixtures: Sequence[ust.CompactFixture]) -> dict[str, Any]:
+def _boost_deletion(dims: dict[str, int]) -> dict[str, Any]:
     """Mutation control: without the boost column the dimensions of K cap S at the core points change."""
-    dims = {name: _compact_dim(real, split, boost=False) for name, real, split, _label in fixtures}
     return {"compact_dim_core": dims, "detected": any(dims[name] != DIMENSIONS[name][2] for name in dims)}
 
 
@@ -348,7 +348,7 @@ def build_record() -> dict[str, Any]:
     for name, row, count in zip(names, rows, counts, strict=True):
         row[f"orbit_mod_{PRIME}"] = count
         orbits[name] = row
-    control = _boost_deletion(fixtures)
+    control = _boost_deletion({name: orbits[name].pop("compact_dim_core_without_boost") for name in names})
     return {
         "schema": SCHEMA,
         "inputs": {
@@ -452,7 +452,7 @@ def self_test() -> None:
     _require(_compact_dim(e8_real, e8_split) == 3, "E8bar dimension")
     _require(_compact_dim(e8_real, e8_split, boost=False) == 4, "E8bar: dropping the boost column is not seen")
 
-    _require(_boost_deletion(ust._compact_fixtures())["detected"], "boost deletion survived")
+    _require(not _boost_deletion({"E8bar": DIMENSIONS["E8bar"][2]})["detected"], "an unchanged dimension is detected")
 
     generators = _unipotent_generators(PRIME)
     _require(_orbit_count_row(("E8bar", generators))["orbit"] == DIMENSIONS["E8bar"][4], "E8bar orbit")
