@@ -37,9 +37,13 @@ def test_a_job_holds_copies_and_distinct_frames_of_one_pulse_pattern() -> None:
     require(all(sum(n.endswith(f"c{b}") for n in (names[:48], names[48:])[b]) == 8 for b in (0, 1)), "a copy a block")
 
 
+def planted_draws() -> np.random.Generator:
+    return np.random.default_rng(13771)
+
+
 def tables(offset: float, frame_offset: float, spread: float, unstable: float = 0.0) -> list[case.Table]:
     """Two jobs of planted zeros: contrast 0.4, both operands off their value by the offsets."""
-    draws, out = np.random.default_rng(13771), []
+    draws, out = planted_draws(), []
     for _ in range(2):
         table: case.Table = {}
         for operand, exact in case.plan.EXACT.items():
@@ -86,7 +90,7 @@ def test_a_drift_of_equal_circuits_widens_the_error_of_the_compiled_reading() ->
 
 
 def test_kept_shares_compare_frames_with_equal_copies() -> None:
-    draws, steady = np.random.default_rng(13771), tables(0.0, 0.0, 0.0)
+    draws, steady = planted_draws(), tables(0.0, 0.0, 0.0)
     even = [{k: (z, int(3400 + 40 * draws.normal())) for k, (z, _) in t.items()} for t in steady]
     skewed = [{k: (z, n + 60 * int(k[3][1:]) * (k[3][0] == "f")) for k, (z, n) in t.items()} for t in even]
     require(case.kept_shares(even, 4800)["level"] > 0.005, "scatter that copies share is no frame effect")
