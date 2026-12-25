@@ -95,7 +95,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1/12, 2/12, 3/12, 4/12, 5/12, 6/12, 7/12, 8/12, 9/12, 10/12, 11/12, 12/12]
+        shard: [1/9, 2/9, 3/9, 4/9, 5/9, 6/9, 7/9, 8/9, 9/9]
     steps:
       # The raw shot files, compiled circuits and records of results/live are 5.7 GB of the 8.0 GB that the A5 patterns
       # leave; the next step fetches those that tests read.
