@@ -144,10 +144,16 @@ def visible(p: model.Array, kept: float) -> model.Array:
 
 
 def verdict(
-    copies: model.Array, framed: model.Array, kept: float, exact: float, kept_framed: float | None = None
+    copies: model.Array,
+    framed: model.Array,
+    kept: float,
+    exact: float,
+    kept_framed: float | None = None,
+    jobs: int = 1,
 ) -> dict[str, model.Array]:
     """The rule on one operand: selector-zero frequencies (run, copy or frame, circuit) with kept shots a circuit, and
-    kept_framed for the frames where it differs."""
+    kept_framed for the frames where it differs. The frames stand job after job, equally many in each. Whether frames
+    differ is read within the jobs, so a change of the chip between two jobs does not count as a difference."""
     number, count, pooled = copies.shape[1], framed.shape[1], copies.mean(1)
     o = 8 + 8 * ratio(pooled) - exact
     se_o = 8 * np.sqrt(ratio_variance(pooled, number * kept))
@@ -157,7 +163,8 @@ def verdict(
     se_f = np.sqrt(np.maximum(scatter, noise) / count)
     moved_o = np.abs(o) >= np.maximum(DISPLACED * se_o, SMALLEST)
     moved_f = np.abs(f) >= np.maximum(DISPLACED * se_f, SMALLEST)
-    spread = scatter * (count - 1) / noise > chi2.ppf(0.995, count - 1)
+    within = single.reshape(len(single), jobs, count // jobs).var(2, ddof=1).mean(1)
+    spread = within * (count - jobs) / noise > chi2.ppf(0.995, count - jobs)
     together = moved_o & moved_f & (o * f > 0)
     read = visible(pooled, number * kept) & visible(framed.mean(1), count * (kept_framed or kept))
     return {
@@ -165,7 +172,7 @@ def verdict(
         "compiled_se": se_o,
         "frames": f,
         "frames_se": se_f,
-        "sigma": np.sqrt(np.maximum(0, scatter - noise)),
+        "sigma": np.sqrt(np.maximum(0, within - noise)),
         "spread": spread,
         "mean_biased": moved_f,
         "unread": ~read,
@@ -189,7 +196,7 @@ def kernel_trials(item: tuple[dict[str, Any], str, int, float, int]) -> dict[str
     out = {}
     for n, (operand, exact) in enumerate(EXACT.items()):
         cut = slice(4 * n, 4 * n + 4)
-        found = verdict(copies[..., cut], framed[..., cut], kept, exact - shift)
+        found = verdict(copies[..., cut], framed[..., cut], kept, exact - shift, jobs=jobs)
         out[operand] = {k: float(np.mean(v**2 if k in ("compiled", "frames") else v)) for k, v in found.items()}
     return out
 

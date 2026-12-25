@@ -50,29 +50,35 @@ unless every frame shows the same sequence of instructions in the submitted form
 
 ## Verdict for each operand and star, fixed before the run
 
-O is the reading of the pooled copies and F the mean over random frames, both less the exact value. The variance is shot noise times 1.54; the error of F uses the scatter of the frames where that is larger.
+O is the reading of the pooled copies and F the mean over random frames, both less the exact value. The variance is shot noise times 1.54; the error of F uses the scatter of the frames where that is larger, and equal circuits that scatter beyond 1.54 widen the noise of both readings by the same factor (the simulated rates below leave this widening out).
 Each is **displaced** at 3 standard errors and at least 0.3, a size above the 0.17 that relaxation and small errors leave on the frame mean of s124 in the simulation. Both readings use the ratio of the pooled frequencies.
 
-The run answers two questions, and the analysis reports both answers beside the verdict: **is the mean over frames biased, and do the frames differ?** A chip with several causes can answer yes to both.
+The run answers two questions, and the analysis reports both answers beside the verdict: **is the mean over frames biased by 0.3 or more, and do the frames differ?** The first answer is printed with F and its error, since a smaller bias that is resolved reads "no". A chip with several causes can answer yes to both.
 
 | O | F | Frames | Verdict | Meaning |
 |---|---|---|---|---|
-| not displaced | not displaced | any | quiet | no bias resolved |
+| not displaced | not displaced | any | quiet | no bias of 0.3 or more resolved |
 | displaced | not displaced | differ | frame-dependent | the compiled circuit is biased; the mean over frames is not, within 3 standard errors or 0.3 |
 | displaced | not displaced | no difference seen | unresolved | |
 | displaced | displaced, same side | any | shared | the mean over frames is biased, as the compiled circuit is |
-| not displaced, or on the other side | displaced | any | hidden | the mean over frames is biased, and the compiled circuit does not show that bias |
+| not displaced, or on the other side | displaced | any | hidden | the mean over frames is biased, and the reading of the compiled circuit does not show it; two errors can cancel in it |
+| contrast of either below 5 standard errors | | any | unread | no reading |
 
 The verdict names a class, not a mechanism. Controls:
 
 - a contrast below 5 standard errors is "unread";
 - equal circuits, the copies and one frame of s124 that is sent twice in a job, that disagree beyond 1.54 per degree of freedom at level 0.001 void the operand;
-- the kept share of the shots is compared over the circuits of a job, since a herald that depends on the frame would bias the readings.
+- the kept share of the shots varies over the frames of a circuit as it does over equal copies (F test, reported at level 0.005). Shot noise is no scale for it: in the retained runs equal copies scatter by 12 to 25 times
+  shot noise, since the share follows the circuit that ran before (R squared 0.70 to 0.85, against 0.13 to 0.32 for the circuit after). The readings of equal circuits agree within 1.42 there, which bounds the effect on a reading;
+- all frames hold one sequence of pulses in the submitted form. The vendor's compiled form is not visible.
 
-Two stars and two operands give four verdicts. The nominal level of "differ" is 0.005 an operand. The factor 1.54 makes the test stricter: about 0.001 to 0.0015 at the drift of the simulation (reviewer's computation).
+Two stars and two operands give four verdicts. Frames are compared within a job, so a change of the chip between the two jobs of a star, which equal frames would show too, does not count as a difference; the frame mean of each job is reported. The nominal level of "differ" is 0.005 an operand. The factor 1.54 makes the test stricter: about 0.001 to 0.0015 at the drift of the simulation (reviewer's computation).
 
 The compiled circuit and its frames differ in their pulses too: 142 against 124 SX pulses for a circuit of s124, 61 against 42 for one of s808. "Unresolved" therefore includes a bias of the compiled pulses that
 no frame shares. In the model the difference in length moves the readings by 0.015.
+
+**The second star is weak for one question.** At its contrast of 2026-12-24, frames of s124 that spread by 0.45 read "differ" in 0.19 of the runs, against 0.89 at the contrast of the first star on 2026-11-28 (reviewer's
+computation, 20,000 runs). "No difference seen" for s124 on that star is therefore no evidence of equal frames.
 
 **Prediction.** O of s124 lies between +0.3 and +0.9 on the first star, and its frames spread by 0.3 to 0.5 on both. The verdict is open: the offsets of s808 change sign between runs, which favors
 "frame-dependent"; all offsets of s124 and s412 are positive, which favors "shared". An O of s124 within 3 standard errors of 4 on the first star counts against the stability of the displacement.
@@ -142,8 +148,8 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
 ## What each outcome changes
 
 - **Frame-dependent:** one compiled circuit is no measurement of a kernel dimension on that star. Later readings average over frames, provided F is not displaced on either operand.
-- **Shared or hidden:** the mean over frames is biased. The cause is leakage, relaxation or a distortion that every pulse carries, and the next test varies the time between gates.
-- **Quiet:** the offsets of the earlier runs were states of the chip on those days.
+- **Shared or hidden:** the mean over frames is biased. The cause is one that every frame carries, such as leakage, relaxation or a pulse distortion, or the residue of a frame-dependent error that 20 frames did not average out (0.05 of the simulated coherent devices); the answer "frames differ" and more frames separate them. The next test varies the time between gates.
+- **Quiet:** no bias of 0.3 is resolved on that day. Half of the simulated coherent devices read "quiet" too, so it does not say that the earlier offsets were passing states of the chip.
 - **The two Garnet stars:** the same class on both withdraws the statement that the displacement belongs to the first star.
 - **Kingston against Garnet:** the same sign and class on both chips points to the circuits, a difference to the chip.
 - **Grover:** the spread is the systematic error of one compiled circuit at 37 CZ.
@@ -152,6 +158,6 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
 
 - The simulation holds five causes. A chip can combine them or show another; the rule needs none of them, and its rates do.
 - Every circuit of a frame is a new draw, so F averages 20 draws of each circuit on a Garnet star and 10 on a Kingston star.
-- The herald of Garnet drops 28 percent of the shots on a measurement before the circuit starts, so the drop should not depend on the frame. The analysis reports the scatter of the kept share.
+- The herald of Garnet drops 28 percent of the shots on a measurement before the circuit starts, so the drop should not depend on the frame. It does depend on the circuit that ran before. The analysis compares the kept share of frames with that of equal copies.
 - The price of a Kingston job with 128 circuits is an extrapolation.
 - The algebra is exact and known. These runs measure chips, and none is a quantum speedup.

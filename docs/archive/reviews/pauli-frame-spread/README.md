@@ -89,3 +89,29 @@ The sign-in limit ended the read after 13 minutes, before a verdict. The finding
 | The overrun of 1.5 clears the cancel threshold by 0.06 s | Known: the shots were set to 4,800 for this check. A job that is cancelled stops the sequence |
 
 It confirmed the retained table with its own code, the digests, the build, the selector bit, the seeds, the star of the second case and the cost range.
+
+## Mistral 5 Flash through vibe, head f92c6b7b9: fix first
+
+| Finding | Disposition |
+|---|---|
+| The error of O holds shot noise alone, so a drift that does not void (up to 4.2 per degree of freedom) understates it by up to 1.65 | Fixed: the scatter of equal circuits beyond 1.54 widens the noise of both readings, with a test |
+| "Shared or hidden" names a cause every pulse carries, though 0.05 of the simulated coherent devices land there | Fixed in the text |
+| "Hidden" also arises when two errors cancel in the compiled circuit | Fixed: the row speaks of the reading |
+| A large negative contrast reads "unread" | Kept: the rule refuses a reading there, and no retained contrast is negative |
+| One pulse sequence is checked in the submitted form only | Stated in the plan. The vendor does not return its compiled form |
+| The control on kept shots has no level | Fixed, see the next section |
+| "Unread" is missing in the tables; a star without a job is missing in the report | Fixed |
+
+It recomputed the retained table from the raw shots with its own parser and confirmed the degrees of freedom, the seeds and the selector bit.
+
+## Five Claude readers with one task each, head f92c6b7b9
+
+| Reader and finding | Disposition |
+|---|---|
+| Physics and statistics (fix first): a change of the chip between the two jobs of a star makes equal frames "differ", in 0.91 of the runs at a jump of 0.5 on s808; the reading of s808 on the first star moved by 0.51 between two retained runs | Fixed: frames are compared within a job, the frame mean of each job is reported, and a test plants the jump |
+| The same: "mean biased: no" can hide a resolved bias below 0.3, and "quiet" is read as no bias | Fixed: both texts name the 0.3 |
+| Error rates: at a drift of 0.01 the frames "differ" in 0.16 to 0.24 of the runs with exact circuits, and the error of O covers 0.88 | Fixed by the widened noise; the new rate is not computed |
+| Error rates: on the second star frames of s124 that spread by 0.45 read "differ" in 0.19 of the runs, against 0.89 on the first | Stated in the plan as a limit |
+| Kept shots (fix first): equal copies scatter by 12 to 25 times shot noise; the share follows the circuit before (R squared 0.70 to 0.85), not the one after (0.13 to 0.32) | Fixed: the control compares frames with equal copies. The residual excitation as its cause is a hypothesis |
+| Submission path: collect returns 0 for a cancelled job, no command compares the calibration set or the balance, and a cancel can bill 14 s | The session reads all three before each job; the bill is stated under residual risk |
+| Circuits: a separate simulator reads all 400 circuits from the case files; every selector difference agrees within 5.5e-11 and every digest matches | No finding |

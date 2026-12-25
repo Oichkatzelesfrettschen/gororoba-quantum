@@ -74,6 +74,32 @@ def test_the_analysis_names_the_planted_case(planted: tuple[float, ...], name: s
     require(all(row["verdict"] == name for row in found.values()), f"{found} is {name}")
 
 
+def test_a_drift_of_equal_circuits_widens_the_error_of_the_compiled_reading() -> None:
+    calm, drifting = (case.judge(tables(0.0, 0.0, 0.0, unstable)) for unstable in (0.0, 0.0045))
+    wider = []
+    for name, row in drifting.items():
+        per = row["equal_circuits"]["chi_square"] / row["equal_circuits"]["freedom"] / case.decision.PHI
+        wider.append(per > 1)
+        require(row["verdict"] != "void", f"{name}: a drift that does not void, {per}")
+        require(abs(row["compiled_se"] / calm[name]["compiled_se"] / max(1, per) ** 0.5 - 1) < 0.05, f"{name}: {row}")
+    require(any(wider), "one operand scatters beyond the assumed noise")
+
+
+def test_kept_shares_compare_frames_with_equal_copies() -> None:
+    draws, steady = np.random.default_rng(13771), tables(0.0, 0.0, 0.0)
+    even = [{k: (z, int(3400 + 40 * draws.normal())) for k, (z, _) in t.items()} for t in steady]
+    skewed = [{k: (z, n + 60 * int(k[3][1:]) * (k[3][0] == "f")) for k, (z, n) in t.items()} for t in even]
+    require(case.kept_shares(even, 4800)["level"] > 0.005, "scatter that copies share is no frame effect")
+    require(case.kept_shares(skewed, 4800)["level"] < 0.005, "a share that follows the frame shows")
+
+
+def test_a_jump_between_two_jobs_is_no_difference_of_frames() -> None:
+    before, after = tables(0.0, 0.0, 0.0)[0], tables(0.5, 0.5, 0.0)[1]
+    for name, row in case.judge([before, after]).items():
+        require(not row["frames_differ"], f"{name}: equal frames, two states of the chip: {row}")
+        require(abs(row["frames_by_job"][1] - row["frames_by_job"][0] - 0.5) < 0.1, f"{name}: the jump is reported")
+
+
 def test_a_flat_contrast_is_not_read() -> None:
     flat = [{k: (n // 2, n) for k, (_, n) in t.items()} for t in tables(0.0, 0.0, 0.0)]
     require(all(r["verdict"] == "unread" for r in case.judge(flat).values()), "no contrast, no reading")

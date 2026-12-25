@@ -25,17 +25,18 @@ The builder refuses a circuit pair whose noiseless selector difference is not th
 ## Rule, fixed before the run
 
 Per star and operand, from two jobs: O is the reading of the pooled copies and F the mean over 20 frames, both less the exact value, with variance 1.54 times shot noise and, for F, the scatter of the frames
-where that is larger. Each is displaced at 3 standard errors and at least 0.3.
+where that is larger. Equal circuits that scatter beyond 1.54 widen the noise of both readings by the same factor. Each is displaced at 3 standard errors and at least 0.3.
 
 | O | F | Frames | Verdict | Meaning |
 |---|---|---|---|---|
-| not displaced | not displaced | any | quiet | no bias resolved |
+| not displaced | not displaced | any | quiet | no bias of 0.3 or more resolved |
 | displaced | not displaced | differ | frame-dependent | the compiled circuit is biased; the mean over frames is not, within 3 standard errors or 0.3 |
 | displaced | not displaced | no difference seen | unresolved | |
 | displaced | displaced, same side | any | shared | the mean over frames is biased, as the compiled circuit is |
-| not displaced, or on the other side | displaced | any | hidden | the mean over frames is biased, and the compiled circuit does not show that bias |
+| not displaced, or on the other side | displaced | any | hidden | the mean over frames is biased, and the reading of the compiled circuit does not show it; two errors can cancel in it |
+| contrast of either below 5 standard errors | | any | unread | no reading |
 
-The analysis reports two answers beside the verdict: whether the mean over frames is biased, and whether the frames differ. A contrast below 5 standard errors is "unread". Equal circuits (the copies and the repeated frame)
+The analysis reports two answers beside the verdict: whether the mean over frames is biased by 0.3 or more, and whether the frames of one job differ. A contrast below 5 standard errors is "unread". Equal circuits (the copies and the repeated frame)
 that disagree beyond 1.54 per degree of freedom at level 0.001 void that operand on that star.
 
 **Prediction.** O of s124 lies between +0.3 and +0.9 on the first star, and its frames spread by 0.3 to 0.5 on both. The verdict is open. An O of s124 on the first star that is not displaced counts against
@@ -61,5 +62,7 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 
 - The verdict names a class and no mechanism.
 - Coherent errors of the retained size read "frame-dependent" on s124 in 0.27 of the simulated stars; most others read "quiet", since the compiled circuit then happens to lie near its value.
-- Four jobs run within minutes to hours. A change of the chip between them shows in the copies.
+- Four jobs run within minutes to hours. A change of the chip between them widens the error of O, shows in the frame means of the two jobs, and does not count as a difference between frames.
+- The kept share of a circuit follows the circuit that ran before it (R squared 0.70 to 0.85 in the retained runs), so an excitation outlives the reset. The order is shuffled in every job, and equal circuits with different neighbors agree within 1.42 times shot noise there.
+- A job cancelled at 12 s can bill up to 14 s (7.0 credits) with the documented stop latency. The sequence then ends, so the total stays below 27.
 - A job that stops the sequence leaves one star with half its frames; that star is then reported without a verdict.
