@@ -1,4 +1,4 @@
-"""Bounded checks of the rescaled-sampler producer: exact identity, weighted block route, bound, validate."""
+"""Bounded checks of the rescaled-sampler producer: identities, block routes, bound, validate."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,26 +23,33 @@ def expect(actual: object, expected: object) -> None:
 
 
 @functools.cache
-def small() -> tuple[dict[str, Any], list[list[int]]]:
+def small() -> tuple[dict[str, Any], list[int], tuple[list[tuple[int, int]], int]]:
     prep = record.prep_item((4, (1, 2, 10)))
-    c_id, c_letter, _ = record.weights(prep)
     defect = tuple(tuple(pair) for pair in prep["defect"])
     top = record.top_item(prep)
-    return prep, [record.block_sums((4, defect, d, max(top, 2), c_id, c_letter)) for d in range(16)]
+    sums = [record.block_sums((4, defect, d, top)) for d in range(16)]
+    return prep, [sum(col) for col in zip(*sums, strict=True)], record.pauli_spectrum(prep)
 
 
 def test_the_full_rescaled_sum_equals_the_moment() -> None:
-    prep, _ = small()
+    prep, _, _ = small()
     for k in (8, 16):
         trunc = record.truncation(prep, k)
         full = sum((g * t for g, t in zip(trunc["gamma"], trunc["tau"], strict=True)), Fraction(0))
         expect(full, trunc["exact"])
+        for centered in (False, True):
+            ser = record.series(prep, k, centered)
+            expect(sum((a * t for a, t in zip(ser["a"], ser["traces"], strict=True)), Fraction(0)), trunc["exact"])
 
 
-def test_the_weighted_block_route_matches_enumeration() -> None:
-    prep, sums = small()
-    _, _, total = record.weights(prep)
-    expect(Fraction(sum(s[2] for s in sums), total**2 * 256), record.enumerated_q(4, prep, 2))
+def test_the_shift_identity_matches_enumeration() -> None:
+    prep, totals, _ = small()
+    mats = record.letter_matrices(4, prep)
+    identity = np.eye(16, dtype=np.int64)
+    for c, w in ((3, 1), (0, 1), (7, 2)):
+        maps = ([(identity, c)] if c else []) + [(mat, w) for mat in mats]
+        total = c + w * len(mats)
+        expect(record.shifted_q(totals, c, w, total, 16, 2)[2], record.enumerate_q(maps, total, 16, 2))
 
 
 def test_chebyshev_basis_of_known_polynomials() -> None:
@@ -51,27 +59,34 @@ def test_chebyshev_basis_of_known_polynomials() -> None:
     )
 
 
-def test_a_summary_row_respects_the_proved_bound(monkeypatch: pytest.MonkeyPatch) -> None:
-    prep, sums = small()
+def row(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    prep, totals, spectrum = small()
     monomial = {(4, (1, 2, 10), str(k)): {"rate_micro": 10**7, "log2_samples_micro": 10**9} for k in prep["degrees"]}
     monkeypatch.setattr(record, "monomial_cells", lambda: monomial)
-    row = record.summary_item((prep, sums, record.pauli_q((prep, len(sums[0]) - 1))))
-    for cell in row["cells"].values():
+    return record.summary_item((prep, totals, spectrum))
+
+
+def test_a_summary_row_respects_the_proved_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    for cell in row(monkeypatch)["cells"].values():
         expect(cell["moment_bracket_nano"][1] <= 10**9, True)
+        expect(cell["pauli_moment_bracket_nano"][1] <= 10**9, True)
+        for entry in cell["series"].values():
+            expect(entry["moment_bracket_nano"][1] <= 10**9, True)
         expect(cell["truncation_within_tolerance"], True)
 
 
 def minimal(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
-    prep, sums = small()
-    monomial = {(4, (1, 2, 10), str(k)): {"rate_micro": 10**7, "log2_samples_micro": 10**9} for k in prep["degrees"]}
-    monkeypatch.setattr(record, "monomial_cells", lambda: monomial)
-    row = record.summary_item((prep, sums, record.pauli_q((prep, len(sums[0]) - 1))))
+    one = row(monkeypatch)
     monkeypatch.setattr(record, "supports", lambda: [(4, (1, 2, 10))])
-    monkeypatch.setattr(record, "degrees_for", lambda n, m: tuple(int(k) for k in row["cells"]))
+    monkeypatch.setattr(record, "degrees_for", lambda n, m: tuple(int(k) for k in one["cells"]))
     monkeypatch.setattr(record, "sources", lambda: {})
-    result: dict[str, Any] = {"schema": "cd-gram-rescaled-sampler-v2", "sources": {}, "rows": [row]}
+    result: dict[str, Any] = {"schema": record.SCHEMA, "sources": {}, "rows": [one]}
     result["verdicts"] = record.verdicts(result)
     return result
+
+
+def test_validate_accepts_a_consistent_record(monkeypatch: pytest.MonkeyPatch) -> None:
+    record.validate(minimal(monkeypatch))
 
 
 def test_validate_rejects_a_wrong_alpha(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -79,10 +94,6 @@ def test_validate_rejects_a_wrong_alpha(monkeypatch: pytest.MonkeyPatch) -> None
     result["rows"][0]["alpha"] = "1"
     with pytest.raises(RuntimeError):
         record.validate(result)
-
-
-def test_validate_accepts_a_consistent_record(monkeypatch: pytest.MonkeyPatch) -> None:
-    record.validate(minimal(monkeypatch))
 
 
 @pytest.mark.parametrize(
@@ -95,15 +106,24 @@ def test_validate_accepts_a_consistent_record(monkeypatch: pytest.MonkeyPatch) -
         ("best", "other"),
         ("pauli_rate_micro", 1),
         ("pauli_log2_samples_micro_shift", 1000),
+        ("series", {}),
     ],
 )
 def test_validate_rejects_a_tampered_cell(monkeypatch: pytest.MonkeyPatch, field: str, value: object) -> None:
     result = minimal(monkeypatch)
     first = next(iter(result["rows"][0]["cells"]))
+    cell = result["rows"][0]["cells"][first]
     if field.endswith("_shift"):
-        name = field.removesuffix("_shift")
-        result["rows"][0]["cells"][first][name] += value
+        cell[field.removesuffix("_shift")] += value
     else:
-        result["rows"][0]["cells"][first][field] = value
+        cell[field] = value
+    with pytest.raises(RuntimeError):
+        record.validate(result)
+
+
+def test_validate_rejects_a_tampered_series(monkeypatch: pytest.MonkeyPatch) -> None:
+    result = minimal(monkeypatch)
+    first = next(iter(result["rows"][0]["cells"]))
+    result["rows"][0]["cells"][first]["series"]["centered"]["log2_samples_micro"] += 1000
     with pytest.raises(RuntimeError):
         record.validate(result)

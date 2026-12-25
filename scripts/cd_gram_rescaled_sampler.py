@@ -1,15 +1,22 @@
-"""Record of the Chebyshev-rescaled path sampler beside the monomial one: exact second moments and sample counts.
+"""Record of six path samplers for tr T_k(A / m^2) / 2^n: exact second moments and sample counts.
 
-Claim. docs/evidence/cd-gram-rescaled-sampler/predictions.md states R0 to R4, committed before this producer.
-With h = exact_floor / 2048 and B = (A - h I) / h, tr T_k(A / m^2) / 2^n = sum_l gamma_l tr T_l(B) / 2^n exactly;
-the sampler draws l, a degree of T_l and that many letters of B (the identity with weight (m - h) / h, each
-defect letter with weight 1 / h) by absolute weight. The producer computes, on the cells of the sampler-frontier
-and moment-scaling records, the truncation L, the normalization N, the exact E[X^2] / N^2 by a weighted block
-route, and the sample count, beside the monomial sampler's values read from those records.
+Claim. docs/evidence/cd-gram-rescaled-sampler/predictions.md states R0 to R4, predictions-addendum.md R5 and R6, and
+predictions-addendum-2.md R7 and R8, each committed before the values it predicts. With h = exact_floor / 2048 and
+B = (A - h I) / h, tr T_k(A / m^2) / 2^n = sum_l gamma_l tr T_l(B) / 2^n exactly. Two Chebyshev samplers draw l, a
+degree of T_l and that many letters of B by absolute weight: the rescaled one over the identity and the defect letters,
+the Pauli-grouped one over the identity and the Pauli strings X^z Z^chi of the Walsh expansion of each shift's summed
+defect vector. Four series samplers draw a degree of a truncated power series and that many letters: the monomial one in
+powers of A over the identity and the defect letters (a control against the sampler-frontier and moment-scaling
+records), the centered one in powers of A - m I over the defect letters, and the Pauli-grouped monomial and centered
+ones over the Pauli strings. Every letter is a signed permutation matrix, so X^2 <= N^2.
 
-Arithmetic. Exact: characteristic polynomials, power sums, the Chebyshev coefficients gamma_l, traces of T_l(B), the
-truncation, N and the second moment (Fraction). Float, rounded before it is written: logarithms and x (units of 1e-6).
-Independent items map through parallel.ordered_map; results do not depend on the worker count.
+Route. With S_d the defect-letter block on the sector v = u xor d and T_j = sum_d tr S_d^j, a block of identity weight
+c and letter weight w has sum_d tr (c I + w S_d)^i = sum_j C(i, j) c^(i - j) w^j T_j; a Pauli block has eigenvalues
+c + w V, V a two-dimensional Walsh transform of the absolute Walsh table.
+
+Arithmetic. Exact: characteristic polynomials, power sums, coefficients, traces, truncations, N and second moments
+(Fraction). Float, rounded before it is written: logarithms and x (units of 1e-6). Independent items map through
+parallel.ordered_map; results do not depend on the worker count.
 
     "$PYTHON" -B -W error scripts/cd_gram_rescaled_sampler.py --out PATH
     "$PYTHON" -B -W error scripts/cd_gram_rescaled_sampler.py --check PATH
@@ -55,6 +62,8 @@ SOURCES = (
     SCALING_RECORD,
     "docs/evidence/cd-gram-moment-levels/result.json",
 )
+SCHEMA = "cd-gram-rescaled-sampler-v3"
+SERIES = ("monomial", "centered", "pauli_monomial", "pauli_centered")
 GRID = levels.GRID
 ABOVE = (112, 224)
 TOLERANCE = Fraction(1, 1000)
@@ -159,17 +168,48 @@ def truncation(prep: dict[str, Any], k: int) -> dict[str, Any]:
     return {"gamma": gamma, "tau": tau, "exact": exact, "L": least, "h": h}
 
 
-def block_sums(item: tuple[int, tuple[tuple[int, int], ...], int, int, int, int]) -> list[int]:
-    """Power sums to top of the integer block c_id I + c_letter sum_defect (ell (x) ell) on the sector v = u xor d."""
-    n, defect, d, top, c_id, c_letter = item
+def series(prep: dict[str, Any], k: int, centered: bool) -> dict[str, Any]:
+    """Coefficients a_i with T_k(A / m^2) = sum_i a_i A^i (or sum_i a_i (A - m I)^i) and the least truncation degree
+    from which every partial sum of a_i tr(.)^i / 2^n stays within 1/1000 of the exact moment."""
+    n, m, sums = prep["n"], prep["m"], prep["power_sums"]
+    dim = 1 << n
+    t_k = levels.chebyshev(k)
+    a = [Fraction(c, m ** (2 * j)) for j, c in enumerate(t_k)]
+    traces = [Fraction(s, dim) for s in sums[: k + 1]]
+    if centered:
+        a = [sum((a[j] * math.comb(j, i) * m ** (j - i) for j in range(i, k + 1)), Fraction(0)) for i in range(k + 1)]
+        traces = [
+            sum((math.comb(i, j) * (-m) ** (i - j) * sums[j] for j in range(i + 1)), Fraction(0)) / dim
+            for i in range(k + 1)
+        ]
+    exact = sum((Fraction(c * sums[j] * m ** (2 * (k - j))) for j, c in enumerate(t_k)), Fraction(0))
+    exact /= m ** (2 * k) * dim
+    partial, least = Fraction(0), 0
+    for i in range(k + 1):
+        partial += a[i] * traces[i]
+        if abs(partial - exact) >= TOLERANCE:
+            least = i + 1
+    return {"a": a, "traces": traces, "exact": exact, "J": least}
+
+
+def block_sums(item: tuple[int, tuple[tuple[int, int], ...], int, int]) -> list[int]:
+    """Power sums tr S_d^j, j <= top, of the defect-letter block S_d = sum_defect (ell (x) ell) on v = u xor d."""
+    n, defect, d, top = item
     dim = 1 << n
     u = np.arange(dim)
     block = np.zeros((dim, dim), dtype=np.int64)
     for p, q in defect:
         w, s = levels.letter_map(n, p, q)
         np.add.at(block, (w, u), s * s[u ^ d])
-    matrix = fmpz_mat((c_letter * block + c_id * np.eye(dim, dtype=np.int64)).tolist())
-    return [int(x) for x in gram_record.power_sums(matrix.charpoly(), top)]
+    return [int(x) for x in gram_record.power_sums(fmpz_mat(block.tolist()).charpoly(), top)]
+
+
+def shifted_q(totals: list[int], c: int, w: int, total: int, dim: int, top: int) -> list[Fraction]:
+    """q_i = sum_d tr (c I + w S_d)^i / (total^i 4^n) from T_j = sum_d tr S_d^j by the binomial shift."""
+    return [
+        Fraction(sum(math.comb(i, j) * c ** (i - j) * w**j * totals[j] for j in range(i + 1)), total**i * dim * dim)
+        for i in range(top + 1)
+    ]
 
 
 def weights(prep: dict[str, Any]) -> tuple[int, int, int]:
@@ -210,15 +250,13 @@ def shift_walsh(prep: dict[str, Any]) -> dict[int, np.ndarray]:
     return {z: gram_record.walsh(v) for z, v in grouped.items()}
 
 
-def pauli_weights(prep: dict[str, Any]) -> tuple[int, np.ndarray, int]:
-    """Integer identity weight, weight table a[z, chi] of the Pauli strings and their total, all scaled by 2^n F."""
-    n, floor = prep["n"], prep["exact_floor"]
-    dim = 1 << n
+def pauli_table(prep: dict[str, Any]) -> np.ndarray:
+    """The absolute Walsh table |Walsh(d_z)(chi)|, indexed [z, chi]; A = m I + sum (Walsh / 2^n) X^z Z^chi."""
+    dim = 1 << prep["n"]
     table = np.zeros((dim, dim), dtype=np.int64)
     for z, spectrum in shift_walsh(prep).items():
-        table[z] = 2 * GRID * np.abs(spectrum)
-    identity = abs(2 * GRID * prep["m"] - floor) * dim
-    return identity, table, identity + int(table.sum())
+        table[z] = np.abs(spectrum)
+    return table
 
 
 def walsh_2d(table: np.ndarray) -> np.ndarray:
@@ -236,87 +274,112 @@ def walsh_2d(table: np.ndarray) -> np.ndarray:
     return out
 
 
-def pauli_q(item: tuple[dict[str, Any], int]) -> list[Fraction]:
-    """q_i of the Pauli-grouped sampler: on block d, P (x) P with P = X^z Z^chi acts as (-1)^(chi.d) times the
-    translation by z, so the block is a group-algebra element with eigenvalues identity + walsh_2d(table)[psi, d]."""
-    prep, top = item
-    dim = 1 << prep["n"]
-    identity, table, total = pauli_weights(prep)
-    values = (identity + walsh_2d(table)).ravel().tolist()
+def pauli_spectrum(prep: dict[str, Any]) -> tuple[list[tuple[int, int]], int]:
+    """Distinct values of walsh_2d(table) with their counts, and the table total. On block d, P (x) P with
+    P = X^z Z^chi acts as (-1)^(chi.d) times the translation by z, so a block of identity weight c and string
+    weight w is
+    a group-algebra element with eigenvalues c + w V."""
+    table = pauli_table(prep)
     counts: dict[int, int] = {}
-    for v in values:
+    for v in walsh_2d(table).ravel().tolist():
         counts[int(v)] = counts.get(int(v), 0) + 1
-    return [Fraction(sum(c * v**i for v, c in counts.items()), total**i * dim * dim) for i in range(top + 1)]
+    return sorted(counts.items()), int(table.sum())
 
 
-def cell_values(
-    prep: dict[str, Any], trunc: dict[str, Any], alpha: Fraction, q: list[Fraction]
-) -> tuple[Fraction, Fraction]:
-    """N and E[X^2] / N^2 of a sampler over the truncated rescaled expansion, from its alpha and its q_i."""
+def pauli_q(counts: list[tuple[int, int]], c: int, w: int, total: int, dim: int, top: int) -> list[Fraction]:
+    return [Fraction(sum(n * (c + w * v) ** i for v, n in counts), total**i * dim * dim) for i in range(top + 1)]
+
+
+def cell_values(trunc: dict[str, Any], alpha: Fraction, q: list[Fraction]) -> tuple[Fraction, Fraction]:
+    """N and E[X^2] / N^2 of a Chebyshev sampler over the truncated rescaled expansion, from its alpha and its q_i."""
     least = trunc["L"]
     require(least < len(q), "the second-moment route reaches the truncation")
-    norm = sum(
-        (
-            abs(trunc["gamma"][ell]) * abs(c) * alpha**i
-            for ell in range(least + 1)
-            for i, c in enumerate(levels.chebyshev(ell))
-        ),
-        Fraction(0),
-    )
-    second = (
-        sum(
-            (
-                abs(trunc["gamma"][ell]) * abs(c) * alpha**i * q[i]
-                for ell in range(least + 1)
-                for i, c in enumerate(levels.chebyshev(ell))
-                if c
-            ),
-            Fraction(0),
-        )
-        / norm
-    )
-    return norm, second
+    terms = [
+        (abs(trunc["gamma"][ell]) * abs(c) * alpha**i, i)
+        for ell in range(least + 1)
+        for i, c in enumerate(levels.chebyshev(ell))
+        if c
+    ]
+    norm = sum((t for t, _ in terms), Fraction(0))
+    return norm, sum((t * q[i] for t, i in terms), Fraction(0)) / norm
+
+
+def series_values(ser: dict[str, Any], alpha: Fraction, q: list[Fraction]) -> tuple[Fraction, Fraction]:
+    """N and E[X^2] / N^2 of a series sampler truncated at J."""
+    require(ser["J"] < len(q), "the second-moment route reaches the truncation")
+    terms = [abs(ser["a"][i]) * alpha**i for i in range(ser["J"] + 1)]
+    norm = sum(terms, Fraction(0))
+    return norm, sum((t * q[i] for i, t in enumerate(terms)), Fraction(0)) / norm
 
 
 def log2_samples(second: Fraction, norm: Fraction) -> float:
     return log_fraction(second) / math.log(2) + 2 * log_fraction(norm) / math.log(2) + 2 * EPSILON_LOG2
 
 
-def summary_item(item: tuple[dict[str, Any], list[list[int]], list[Fraction]]) -> dict[str, Any]:
-    prep, sums_by_block, q_pauli = item
+def bracket(value: Fraction) -> list[int]:
+    return [int(value * NANO // 1), -int(-value * NANO // 1)]
+
+
+def summary_item(item: tuple[dict[str, Any], list[int], tuple[list[tuple[int, int]], int]]) -> dict[str, Any]:
+    prep, totals, (counts, raw_total) = item
     n, m = prep["n"], prep["m"]
-    dim = 1 << n
-    _, _, total = weights(prep)
-    top = len(sums_by_block[0]) - 1
-    q = [Fraction(sum(s[i] for s in sums_by_block), total**i * dim * dim) for i in range(top + 1)]
-    require(q[0] == 1 and q_pauli[0] == 1, "q_0 = 1")
-    h = Fraction(prep["exact_floor"], 2 * GRID)
+    dim, letters = 1 << n, len(prep["defect"])
+    top = len(totals) - 1
+    c_id, c_letter, total = weights(prep)
+    q = {
+        "rescaled": shifted_q(totals, c_id, c_letter, total, dim, top),
+        "monomial": shifted_q(totals, m, 1, m + letters, dim, top),
+        "centered": shifted_q(totals, 0, 1, letters, dim, top),
+        "pauli": pauli_q(counts, c_id * dim, c_letter, c_id * dim + c_letter * raw_total, dim, top),
+        "pauli_monomial": pauli_q(counts, m * dim, 1, m * dim + raw_total, dim, top),
+        "pauli_centered": pauli_q(counts, 0, 1, raw_total, dim, top),
+    }
+    require(all(v[0] == 1 for v in q.values()), "q_0 = 1")
     alpha = Fraction(total, prep["exact_floor"])
-    _, _, total_pauli = pauli_weights(prep)
-    alpha_pauli = Fraction(total_pauli, prep["exact_floor"] * dim)
+    alpha_pauli = Fraction(c_id * dim + c_letter * raw_total, prep["exact_floor"] * dim)
+    alphas = {
+        "monomial": Fraction(m + letters),
+        "centered": Fraction(letters),
+        "pauli_monomial": Fraction(m * dim + raw_total, dim),
+        "pauli_centered": Fraction(raw_total, dim),
+    }
     monomial = monomial_cells()
     cells = {}
     for k in prep["degrees"]:
         trunc = truncation(prep, k)
-        norm, second = cell_values(prep, trunc, alpha, q)
-        norm_p, second_p = cell_values(prep, trunc, alpha_pauli, q_pauli)
+        norm, second = cell_values(trunc, alpha, q["rescaled"])
+        norm_p, second_p = cell_values(trunc, alpha_pauli, q["pauli"])
         approx = sum((trunc["gamma"][ell] * trunc["tau"][ell] for ell in range(trunc["L"] + 1)), Fraction(0))
         x = k * (prep["exact_floor"] + 0.5) / (GRID * m * m)
         log_norm, log_norm_p = log_fraction(norm), log_fraction(norm_p)
         mono = monomial[(n, tuple(prep["support"]), str(k))]
-        rescaled_s, pauli_s = micro(log2_samples(second, norm)), micro(log2_samples(second_p, norm_p))
+        cheb_best = min(second * norm**2, second_p * norm_p**2)
+        others, lowest = {}, True
+        expansions = {centered: series(prep, k, centered) for centered in (False, True)}
+        for name in SERIES:
+            ser = expansions[name.endswith("centered")]
+            norm_s, second_s = series_values(ser, alphas[name], q[name])
+            lowest = lowest and (name == "monomial" or cheb_best < second_s * norm_s**2)
+            others[name] = {
+                "J": ser["J"],
+                "log_norm_micro": micro(log_fraction(norm_s)),
+                "moment_bracket_nano": bracket(second_s),
+                "log2_samples_micro": micro(log2_samples(second_s, norm_s)),
+            }
         cells[str(k)] = {
             "L": trunc["L"],
             "x_micro": micro(x),
             "log_norm_micro": micro(log_norm),
             "rate_micro": micro(log_norm / x),
-            "moment_bracket_nano": [int(second * NANO // 1), -int(-second * NANO // 1)],
-            "log2_samples_micro": rescaled_s,
+            "moment_bracket_nano": bracket(second),
+            "log2_samples_micro": micro(log2_samples(second, norm)),
             "pauli_log_norm_micro": micro(log_norm_p),
             "pauli_rate_micro": micro(log_norm_p / x),
-            "pauli_moment_bracket_nano": [int(second_p * NANO // 1), -int(-second_p * NANO // 1)],
-            "pauli_log2_samples_micro": pauli_s,
+            "pauli_moment_bracket_nano": bracket(second_p),
+            "pauli_log2_samples_micro": micro(log2_samples(second_p, norm_p)),
             "best": "pauli" if second_p * norm_p**2 < second * norm**2 else "rescaled",
+            "chebyshev_lowest": lowest,
+            "series": others,
             "truncation_within_tolerance": abs(approx - trunc["exact"]) < TOLERANCE,
             "monomial_rate_micro": mono["rate_micro"],
             "monomial_log2_samples_micro": mono["log2_samples_micro"],
@@ -326,10 +389,11 @@ def summary_item(item: tuple[dict[str, Any], list[list[int]], list[Fraction]]) -
         "support": prep["support"],
         "m": m,
         "exact_floor": prep["exact_floor"],
-        "h_over_m": str(h / m),
+        "h_over_m": str(Fraction(prep["exact_floor"], 2 * GRID * m)),
         "alpha": str(alpha),
         "alpha_pauli": str(alpha_pauli),
-        "defect_letters": len(prep["defect"]),
+        "defect_letters": letters,
+        "pauli_weight_total": raw_total,
         "cells": cells,
     }
 
@@ -338,29 +402,31 @@ def sources() -> dict[str, str]:
     return {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in SOURCES}
 
 
+def top_item(prep: dict[str, Any]) -> int:
+    """The largest truncation over the degrees and samplers of one support."""
+    return max(
+        max(truncation(prep, k)["L"], series(prep, k, False)["J"], series(prep, k, True)["J"]) for k in prep["degrees"]
+    )
+
+
 def build_result() -> dict[str, Any]:
     items = supports()
     preps = parallel.ordered_map(prep_item, items, 1)
     tops = parallel.ordered_map(top_item, preps, 1)
     jobs = []
     for prep, top in zip(preps, tops, strict=True):
-        c_id, c_letter, _ = weights(prep)
         defect = tuple(tuple(pair) for pair in prep["defect"])
-        jobs += [(prep["n"], defect, d, top, c_id, c_letter) for d in range(1 << prep["n"])]
+        jobs += [(prep["n"], defect, d, max(top, 1)) for d in range(1 << prep["n"])]
     sums = parallel.ordered_map(block_sums, jobs, 1)
-    pauli = parallel.ordered_map(pauli_q, list(zip(preps, tops, strict=True)), 1)
+    spectra = parallel.ordered_map(pauli_spectrum, preps, 1)
     summaries, start = [], 0
-    for prep, q_pauli in zip(preps, pauli, strict=True):
+    for prep, spectrum in zip(preps, spectra, strict=True):
         per = 1 << prep["n"]
-        summaries.append((prep, sums[start : start + per], q_pauli))
+        block = sums[start : start + per]
+        summaries.append((prep, [sum(s[j] for s in block) for j in range(len(block[0]))], spectrum))
         start += per
     rows = parallel.ordered_map(summary_item, summaries, 1)
-    return {"schema": "cd-gram-rescaled-sampler-v2", "sources": sources(), "rows": rows}
-
-
-def top_item(prep: dict[str, Any]) -> int:
-    """The largest truncation L over the degrees of one support."""
-    return max(truncation(prep, k)["L"] for k in prep["degrees"])
+    return {"schema": SCHEMA, "sources": sources(), "rows": rows}
 
 
 def x_reaches_one(row: dict[str, Any], k_text: str) -> bool:
@@ -382,12 +448,26 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
         "R4": bool(cells) and all(c["truncation_within_tolerance"] for _, _, c in cells),
         "R5": bool(cells) and all(c["pauli_moment_bracket_nano"][1] <= NANO for _, _, c in cells),
         "R6": bool(cells) and all(c["best"] == expected(r) for r, _, c in cells),
+        "R7": bool(cells)
+        and all(
+            abs(c["series"]["monomial"]["log2_samples_micro"] - c["monomial_log2_samples_micro"]) <= 2
+            for _, _, c in cells
+        ),
+        "R8": bool(cells) and all(c["chebyshev_lowest"] for _, _, c in cells),
     }
+
+
+def check_samples(entry: dict[str, Any], prefix: str, name: str) -> None:
+    high = entry[prefix + "moment_bracket_nano"][1]
+    log2_s = math.log2(max(high, 1) / NANO) + 2 * entry[prefix + "log_norm_micro"] / MICRO / math.log(2)
+    require(abs(entry[prefix + "log2_samples_micro"] - (log2_s + 2 * EPSILON_LOG2) * MICRO) <= 40, name + " log2 S")
+    low, high = entry[prefix + "moment_bracket_nano"]
+    require(0 <= low <= high <= low + 1, name + " bracket")
 
 
 def validate(result: dict[str, Any]) -> None:
     """Structure, supports, each derived field against its sources and the verdicts; computed fields rest on --check."""
-    require(result["schema"] == "cd-gram-rescaled-sampler-v2", "schema")
+    require(result["schema"] == SCHEMA, "schema")
     require(result["sources"] == sources(), "source digests")
     require([(r["n"], tuple(r["support"])) for r in result["rows"]] == supports(), "supports")
     monomial = monomial_cells()
@@ -395,15 +475,14 @@ def validate(result: dict[str, Any]) -> None:
         require(r["m"] == len(r["support"]) and r["exact_floor"] > 0, "row fields")
         require(Fraction(r["h_over_m"]) == Fraction(r["exact_floor"], 2 * GRID * r["m"]), "h / m")
         require(r["defect_letters"] % 2 == 0, "both orders of each defect pair")
+        dim = 1 << r["n"]
         identity_weight = abs(2 * GRID * r["m"] - r["exact_floor"])
         alpha_value = Fraction(identity_weight + 2 * GRID * r["defect_letters"], r["exact_floor"])
-        require(Fraction(r["alpha"]) == alpha_value and Fraction(r["alpha_pauli"]) > 0, "alpha")
+        pauli_value = Fraction(identity_weight * dim + 2 * GRID * r["pauli_weight_total"], r["exact_floor"] * dim)
+        require(Fraction(r["alpha"]) == alpha_value and Fraction(r["alpha_pauli"]) == pauli_value, "alpha")
         require(sorted(r["cells"]) == sorted(str(k) for k in degrees_for(r["n"], r["m"])), "degrees")
         for k_text, c in r["cells"].items():
             require(0 <= c["L"] <= int(k_text), "truncation")
-            for name in ("moment_bracket_nano", "pauli_moment_bracket_nano"):
-                low, high = c[name]
-                require(0 <= low <= high <= low + 1, name)
             require(c["x_micro"] > 0, "positive x")
             x = int(k_text) * (r["exact_floor"] + 0.5) / (GRID * r["m"] * r["m"])
             require(abs(c["x_micro"] - x * MICRO) <= 2, "x")
@@ -413,13 +492,21 @@ def validate(result: dict[str, Any]) -> None:
                 slack = 3 + 0.5 * (1 / x_value + log_value / x_value**2)
                 rate = c[prefix + "log_norm_micro"] / c["x_micro"] * MICRO
                 require(abs(c[prefix + "rate_micro"] - rate) <= slack, prefix + "rate")
-                high = c[prefix + "moment_bracket_nano"][1]
-                log2_s = math.log2(max(high, 1) / NANO) + 2 * c[prefix + "log_norm_micro"] / MICRO / math.log(2)
-                require(abs(c[prefix + "log2_samples_micro"] - (log2_s + 2 * EPSILON_LOG2) * MICRO) <= 40, "log2 S")
+                check_samples(c, prefix, prefix + "chebyshev")
             gap = c["log2_samples_micro"] - c["pauli_log2_samples_micro"]
             require(c["best"] in ("pauli", "rescaled"), "best estimator")
             if abs(gap) > 80:
                 require(c["best"] == ("pauli" if gap > 0 else "rescaled"), "best estimator")
+            require(sorted(c["series"]) == sorted(SERIES), "series samplers")
+            best = min(c["log2_samples_micro"], c["pauli_log2_samples_micro"])
+            others = [c["series"][name]["log2_samples_micro"] for name in SERIES if name != "monomial"]
+            for name in SERIES:
+                require(0 <= c["series"][name]["J"] <= int(k_text), name + " truncation")
+                check_samples(c["series"][name], "", name)
+            if all(o - best > 80 for o in others):
+                require(c["chebyshev_lowest"], "chebyshev lowest")
+            if any(best - o > 80 for o in others):
+                require(not c["chebyshev_lowest"], "chebyshev lowest")
             mono = monomial[(r["n"], tuple(r["support"]), k_text)]
             require(c["monomial_rate_micro"] == mono["rate_micro"], "monomial rate")
             require(c["monomial_log2_samples_micro"] == mono["log2_samples_micro"], "monomial sample count")
@@ -430,118 +517,173 @@ def serialize(result: dict[str, Any]) -> str:
     return json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
 
 
-def enumerate_words(n: int, maps: list[tuple[np.ndarray, np.ndarray, int]], total: int, length: int) -> Fraction:
-    """E[(tr W / 2^n)^2] over words of the given length, each letter drawn by its integer weight: by enumeration."""
+def letter_matrices(n: int, prep: dict[str, Any]) -> list[np.ndarray]:
+    """The defect letters as dense signed permutation matrices."""
     dim = 1 << n
     u = np.arange(dim)
+    out = []
+    for p, q in prep["defect"]:
+        w, s = levels.letter_map(n, p, q)
+        mat = np.zeros((dim, dim), dtype=np.int64)
+        mat[w, u] = s
+        out.append(mat)
+    return out
+
+
+def enumerate_q(maps: list[tuple[np.ndarray, int]], total: int, dim: int, length: int) -> Fraction:
+    """E[(tr W / 2^n)^2] over words of the given length, each letter drawn by its integer weight: by enumeration."""
     acc = Fraction(0)
     for word in itertools.product(range(len(maps)), repeat=length):
-        position, sign, weight = u.copy(), np.ones(dim, dtype=np.int64), 1
+        mat, weight = np.eye(dim, dtype=np.int64), 1
         for index in word:
-            w, s, c = maps[index]
-            sign = sign * s[position]
-            position = w[position]
-            weight *= c
-        trace = int(sign[position == u].sum())
+            mat = maps[index][0] @ mat
+            weight *= maps[index][1]
+        trace = int(np.trace(mat))
         acc += Fraction(weight * trace * trace, total**length * dim * dim)
     return acc
 
 
-def enumerated_q(n: int, prep: dict[str, Any], length: int) -> Fraction:
-    """The rescaled sampler's q_i by enumerating weighted words of the identity and the defect letters."""
-    u = np.arange(1 << n)
-    c_id, c_letter, total = weights(prep)
-    maps = [(u.copy(), np.ones(1 << n, dtype=np.int64), c_id)]
-    maps += [(*levels.letter_map(n, p, q), c_letter) for p, q in prep["defect"]]
-    return enumerate_words(n, maps, total, length)
-
-
-def enumerated_pauli_q(n: int, prep: dict[str, Any], length: int) -> Fraction:
-    """The Pauli-grouped sampler's q_i by enumerating weighted words of the identity and the strings X^z Z^chi."""
-    dim = 1 << n
+def pauli_maps(prep: dict[str, Any]) -> list[tuple[np.ndarray, int]]:
+    dim = 1 << prep["n"]
     u = np.arange(dim)
-    identity, table, total = pauli_weights(prep)
-    maps = [(u.copy(), np.ones(dim, dtype=np.int64), identity)]
+    table = pauli_table(prep)
+    out = []
     for z, chi in zip(*np.nonzero(table), strict=True):
-        signs = 1 - 2 * (np.array([bin(int(chi) & int(x)).count("1") for x in u]) % 2)
-        maps.append((u ^ int(z), signs.astype(np.int64), int(table[z, chi])))
-    return enumerate_words(n, maps, total, length)
+        mat = np.zeros((dim, dim), dtype=np.int64)
+        mat[u ^ int(z), u] = 1 - 2 * (np.array([bin(int(chi) & int(x)).count("1") for x in u]) % 2)
+        out.append((mat, int(table[z, chi])))
+    return out
+
+
+def self_test_item(item: tuple[int, tuple[int, ...]]) -> str:
+    """Exact identities and enumeration controls on one support."""
+    n, support = item
+    prep = prep_item(item)
+    dim, m = 1 << n, prep["m"]
+    gram_int = np.array(gram_record.gram(n, gram_record.units(support)).tolist(), dtype=np.int64)
+    mats = letter_matrices(n, prep)
+    require(
+        bool((m * np.eye(dim, dtype=np.int64) + sum(mats) == gram_int).all()), "m I plus the defect letters rebuild A"
+    )
+    floor = levels.largest_root_floor(
+        levels.radical(gram_record.gram(n, gram_record.units(support)).charpoly()), m - 1, m * m
+    )
+    h = Fraction(floor, 2 * GRID)
+    c_id, c_letter, total = weights(prep)
+    require(c_id == (floor - 2 * GRID * m if h > m else 2 * GRID * m - floor), "identity weight |2048 m - F|")
+    for k in prep["degrees"]:
+        trunc = truncation(prep, k)
+        require(trunc["h"] == h, "the truncation uses h = exact_floor / 2048")
+        require(trunc["tau"][1] == (m - h) / h, "tr B / 2^n = (m - h) / h")
+        partials = list(itertools.accumulate(g * t for g, t in zip(trunc["gamma"], trunc["tau"], strict=True)))
+        require(partials[-1] == trunc["exact"], "the full rescaled sum equals the exact moment")
+        least = trunc["L"]
+        require(all(abs(p - trunc["exact"]) < TOLERANCE for p in partials[least:]), "partial sums from L stay inside")
+        require(least == 0 or abs(partials[least - 1] - trunc["exact"]) >= TOLERANCE, "L is least")
+        for centered in (False, True):
+            ser = series(prep, k, centered)
+            terms = list(itertools.accumulate(a * t for a, t in zip(ser["a"], ser["traces"], strict=True)))
+            require(terms[-1] == ser["exact"] == trunc["exact"], "the full series equals the exact moment")
+            require(ser["J"] == 0 or abs(terms[ser["J"] - 1] - ser["exact"]) >= TOLERANCE, "J is least")
+        require(
+            series(prep, k, False)["J"] == levels.truncation(prep["power_sums"], levels.chebyshev(k), m * m, dim), "J"
+        )
+    defect = tuple(tuple(pair) for pair in prep["defect"])
+    totals = [sum(col) for col in zip(*[block_sums((n, defect, d, 2)) for d in range(dim)], strict=True)]
+    identity = np.eye(dim, dtype=np.int64)
+    for c, w in ((c_id, c_letter), (m, 1), (0, 1)):
+        maps = ([(identity, c)] if c else []) + [(mat, w) for mat in mats]
+        total_cw = c + w * len(mats)
+        shifted = shifted_q(totals, c, w, total_cw, dim, 2)
+        for i in (1, 2):
+            require(shifted[i] == enumerate_q(maps, total_cw, dim, i), "the shift identity against enumeration")
+    counts, raw_total = pauli_spectrum(prep)
+    strings = pauli_maps(prep)
+    rebuilt = m * dim * identity + 0
+    for (mat, _), (z, chi) in zip(strings, zip(*np.nonzero(pauli_table(prep)), strict=True), strict=True):
+        spectrum = shift_walsh(prep)[int(z)][int(chi)]
+        rebuilt = rebuilt + int(spectrum) * mat
+    require(bool((rebuilt == gram_int * dim).all()), "the Pauli strings rebuild A")
+    for c, w in ((c_id * dim, c_letter), (m * dim, 1), (0, 1)):
+        maps = ([(identity, c)] if c else []) + [(mat, w * a) for mat, a in strings]
+        total_cw = c + w * raw_total
+        values = pauli_q(counts, c, w, total_cw, dim, 2)
+        for i in (1, 2):
+            require(values[i] == enumerate_q(maps, total_cw, dim, i), "the Pauli route against enumeration")
+    alpha = Fraction(total, floor)
+    trunc = truncation(prep, prep["degrees"][0])
+    q = shifted_q(
+        [sum(col) for col in zip(*[block_sums((n, defect, d, trunc["L"])) for d in range(dim)], strict=True)],
+        c_id,
+        c_letter,
+        total,
+        dim,
+        trunc["L"],
+    )
+    norm, second = cell_values(trunc, alpha, q)
+    real, imaginary, previous, current = [Fraction(1)], [Fraction(0)], (Fraction(1), Fraction(0)), (Fraction(0), alpha)
+    for _ in range(trunc["L"]):
+        real.append(current[0])
+        imaginary.append(current[1])
+        previous, current = current, (-2 * alpha * current[1] - previous[0], 2 * alpha * current[0] - previous[1])
+    magnitude = [abs(a) + abs(b) for a, b in zip(real, imaginary, strict=True)]
+    require(
+        norm == sum((abs(trunc["gamma"][e]) * magnitude[e] for e in range(trunc["L"] + 1)), Fraction(0)), "N recurrence"
+    )
+    if n == 4:
+        letters_b = [(identity, Fraction(m) - h)] + [(mat, Fraction(1)) for mat in mats]
+        mean, square = Fraction(0), Fraction(0)
+        for ell in range(trunc["L"] + 1):
+            for i, t in enumerate(levels.chebyshev(ell)):
+                if not t:
+                    continue
+                coefficient = trunc["gamma"][ell] * t
+                for word in itertools.product(range(len(letters_b)), repeat=i):
+                    mat, value = np.eye(dim, dtype=np.int64), coefficient / h**i
+                    for index in word:
+                        mat = letters_b[index][0] @ mat
+                        value *= letters_b[index][1]
+                    trace = Fraction(int(np.trace(mat)), dim)
+                    mean += value * trace
+                    square += abs(value) * norm * trace * trace
+        approx = sum((trunc["gamma"][e] * trunc["tau"][e] for e in range(trunc["L"] + 1)), Fraction(0))
+        require(mean == approx, "E[X] by word enumeration equals the truncated sum")
+        require(square / norm**2 == second, "E[X^2] / N^2 by word enumeration")
+    return f"n = {n}"
+
+
+def frontier_control() -> str:
+    """The monomial series on the first sampler-frontier support reproduces that record's N and second moment."""
+    row = json.loads((ROOT / FRONTIER_RECORD).read_text(encoding="utf-8"))["rows"][0]
+    n, support = row["n"], tuple(row["support"])
+    prep = prep_item((n, support))
+    dim, m, letters = 1 << n, prep["m"], len(prep["defect"])
+    expansions = {k_text: series(prep, int(k_text), False) for k_text in row["cells"]}
+    top = max(ser["J"] for ser in expansions.values())
+    defect = tuple(tuple(pair) for pair in prep["defect"])
+    totals = [sum(col) for col in zip(*[block_sums((n, defect, d, top)) for d in range(dim)], strict=True)]
+    q = shifted_q(totals, m, 1, m + letters, dim, top)
+    for k_text, ser in expansions.items():
+        cell = row["cells"][k_text]
+        require(ser["J"] == cell["degree"], "J against the frontier record")
+        norm, second = series_values(ser, Fraction(m + letters), q)
+        require(abs(micro(log_fraction(norm)) - cell["log_norm_micro"]) <= 1, "N against the frontier record")
+        require(bracket(second) == cell["moment_bracket_nano"], "E[X^2] / N^2 against the frontier record")
+    return "frontier"
+
+
+def self_test_job(item: tuple[int, tuple[int, ...]] | None) -> str:
+    return frontier_control() if item is None else self_test_item(item)
 
 
 def self_test() -> None:
-    """Exact identities and enumeration controls on two supports (m - h above and below 0); mutants fail."""
-    for n, support in ((4, (1, 2, 10)), (5, (3, 12, 20, 27, 5))):
-        prep = prep_item((n, support))
-        dim = 1 << n
-        u = np.arange(dim)
-        gram_int = np.array(gram_record.gram(n, gram_record.units(support)).tolist(), dtype=np.int64)
-        letters_sum = prep["m"] * np.eye(dim, dtype=np.int64)
-        for p, q in prep["defect"]:
-            w, s = levels.letter_map(n, p, q)
-            letters_sum[w, u] += s
-        require(bool((letters_sum == gram_int).all()), "m I plus the defect letters rebuild A")
-        h_independent = Fraction(
-            levels.largest_root_floor(
-                levels.radical(gram_record.gram(n, gram_record.units(support)).charpoly()),
-                prep["m"] - 1,
-                prep["m"] ** 2,
-            ),
-            2 * GRID,
-        )
-        for k in prep["degrees"]:
-            trunc = truncation(prep, k)
-            require(trunc["h"] == h_independent, "the truncation uses h = exact_floor / 2048")
-            require(trunc["tau"][1] == (prep["m"] - h_independent) / h_independent, "tr B / 2^n = (m - h) / h")
-        for k in prep["degrees"][:2]:
-            trunc = truncation(prep, k)
-            full = sum((trunc["gamma"][ell] * trunc["tau"][ell] for ell in range(k + 1)), Fraction(0))
-            require(full == trunc["exact"], "the full rescaled sum equals the exact moment")
-        c_id, c_letter, total = weights(prep)
-        defect = tuple(tuple(pair) for pair in prep["defect"])
-        sums = [block_sums((n, defect, d, 2, c_id, c_letter)) for d in range(1 << n)]
-        for i in (1, 2):
-            block_q = Fraction(sum(s[i] for s in sums), total**i * 4**n)
-            require(block_q == enumerated_q(n, prep, i), f"weighted block route against enumeration at n = {n}")
-        pauli = pauli_q((prep, 2))
-        for i in (1, 2):
-            require(pauli[i] == enumerated_pauli_q(n, prep, i), f"Pauli route against enumeration at n = {n}")
-        dim = 1 << n
-        left = np.array(gram_record.gram(n, gram_record.units(support)).tolist(), dtype=np.int64) * dim
-        rebuilt = prep["m"] * dim * np.eye(dim, dtype=np.int64)
-        u = np.arange(dim)
-        for z, spectrum in shift_walsh(prep).items():
-            for chi in np.nonzero(spectrum)[0]:
-                signs = 1 - 2 * (np.array([bin(int(chi) & int(x)).count("1") for x in u]) % 2)
-                rebuilt[u ^ z, u] += int(spectrum[chi]) * signs
-        require(bool((rebuilt == left).all()), "the Pauli strings rebuild A")
+    """Controls on a support with m - h > 0 (n = 4) and one with m - h < 0 (n = 5); mutants fail."""
     prep = prep_item((5, (3, 12, 20, 27, 5)))
-    require(Fraction(prep["exact_floor"], 2 * GRID) > prep["m"], "the fixture has m - h < 0")
-    c_id, c_letter, _ = weights(prep)
-    require(
-        c_id == 2 * GRID * prep["m"] - prep["exact_floor"] or c_id == prep["exact_floor"] - 2 * GRID * prep["m"], "abs"
-    )
-    defect = tuple(tuple(pair) for pair in prep["defect"])
-    shifted = [block_sums((5, defect, d, 2, c_id + 1, c_letter)) for d in range(32)]
-    base = [block_sums((5, defect, d, 2, c_id, c_letter)) for d in range(32)]
-    require(sum(s[2] for s in shifted) != sum(s[2] for s in base), "a changed identity weight changes q_2")
+    require(Fraction(prep["exact_floor"], 2 * GRID) > prep["m"], "the n = 5 fixture has m - h < 0")
+    jobs: list[tuple[int, tuple[int, ...]] | None] = [(4, (1, 2, 10)), (5, (3, 12, 20, 27, 5)), None]
+    done = parallel.ordered_map(self_test_job, jobs, 1)
+    require(done == ["n = 4", "n = 5", "frontier"], "every control ran")
     require(chebyshev_basis([Fraction(0), Fraction(0), Fraction(1)]) == [Fraction(1, 2), 0, Fraction(1, 2)], "t^2")
-    for n, support in ((4, (1, 2, 10)), (5, (3, 12, 20, 27, 5))):
-        prep = prep_item((n, support))
-        _, _, total = weights(prep)
-        alpha = Fraction(total, prep["exact_floor"])
-        trunc = truncation(prep, prep["degrees"][0])
-        q = [Fraction(1)] + [enumerated_q(n, prep, i) for i in range(1, trunc["L"] + 1)]
-        norm, second = cell_values(prep, trunc, alpha, q)
-        real, imaginary, previous = [Fraction(1)], [Fraction(0)], (Fraction(1), Fraction(0))
-        current = (Fraction(0), alpha)
-        for _ in range(trunc["L"]):
-            real.append(current[0])
-            imaginary.append(current[1])
-            previous, current = current, (-2 * alpha * current[1] - previous[0], 2 * alpha * current[0] - previous[1])
-        magnitude = [abs(a) + abs(b) for a, b in zip(real, imaginary, strict=True)]
-        recurrence = sum((abs(trunc["gamma"][ell]) * magnitude[ell] for ell in range(trunc["L"] + 1)), Fraction(0))
-        require(norm == recurrence, "N equals the sum of |gamma_l| |T_l(i alpha)|")
-        require(0 < second <= 1, "E[X^2] / N^2 within the proved bound")
     print("self-test passed")
 
 
