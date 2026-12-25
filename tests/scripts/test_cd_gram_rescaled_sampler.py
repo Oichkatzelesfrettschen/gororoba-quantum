@@ -55,7 +55,7 @@ def test_a_summary_row_respects_the_proved_bound(monkeypatch: pytest.MonkeyPatch
     prep, sums = small()
     monomial = {(4, (1, 2, 10), str(k)): {"rate_micro": 10**7, "log2_samples_micro": 10**9} for k in prep["degrees"]}
     monkeypatch.setattr(record, "monomial_cells", lambda: monomial)
-    row = record.summary_item(prep, sums)
+    row = record.summary_item((prep, sums, record.pauli_q((prep, len(sums[0]) - 1))))
     for cell in row["cells"].values():
         expect(cell["moment_bracket_nano"][1] <= 10**9, True)
         expect(cell["truncation_within_tolerance"], True)
@@ -65,11 +65,11 @@ def minimal(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     prep, sums = small()
     monomial = {(4, (1, 2, 10), str(k)): {"rate_micro": 10**7, "log2_samples_micro": 10**9} for k in prep["degrees"]}
     monkeypatch.setattr(record, "monomial_cells", lambda: monomial)
-    row = record.summary_item(prep, sums)
+    row = record.summary_item((prep, sums, record.pauli_q((prep, len(sums[0]) - 1))))
     monkeypatch.setattr(record, "supports", lambda: [(4, (1, 2, 10))])
     monkeypatch.setattr(record, "degrees_for", lambda n, m: tuple(int(k) for k in row["cells"]))
     monkeypatch.setattr(record, "sources", lambda: {})
-    result: dict[str, Any] = {"schema": "cd-gram-rescaled-sampler-v1", "sources": {}, "rows": [row]}
+    result: dict[str, Any] = {"schema": "cd-gram-rescaled-sampler-v2", "sources": {}, "rows": [row]}
     result["verdicts"] = record.verdicts(result)
     return result
 
@@ -78,7 +78,17 @@ def test_validate_accepts_a_consistent_record(monkeypatch: pytest.MonkeyPatch) -
     record.validate(minimal(monkeypatch))
 
 
-@pytest.mark.parametrize("field, value", [("log2_samples_micro", 0), ("moment_bracket_nano", [5, 1]), ("L", 10**6)])
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("log2_samples_micro", 0),
+        ("moment_bracket_nano", [5, 1]),
+        ("L", 10**6),
+        ("pauli_log2_samples_micro", 0),
+        ("best", "other"),
+        ("pauli_rate_micro", 1),
+    ],
+)
 def test_validate_rejects_a_tampered_cell(monkeypatch: pytest.MonkeyPatch, field: str, value: object) -> None:
     result = minimal(monkeypatch)
     first = next(iter(result["rows"][0]["cells"]))
