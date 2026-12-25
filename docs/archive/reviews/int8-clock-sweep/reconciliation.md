@@ -28,10 +28,25 @@ Readers, in order:
 | V4: the committed script is not the copy that ran, and its signal paths are untested | Fixed in 0d71e20d2: stated, with a stub test |
 | V5: the address search over the JSON was too narrow | Checked over the whole diff, with a control the pattern matches: no address, home path or host name |
 | D1: the L2-only floor fails under the cycle counter | Fixed in 42591eac2: recomputed, 3 of 12 launches from 2,000 MHz up; the argument is scoped to `SM Frequency` |
-| D2: QUIT, ABRT and PIPE end the script without the reset | Fixed in 42591eac2. Reproduced under dash at 0d71e20d2; under bash the EXIT trap already runs |
+| D2: QUIT, ABRT and PIPE end the script without the reset | Fixed in 42591eac2. Reproduced under dash at 0d71e20d2. Under bash the clock is reset there too: the EXIT trap runs on ABRT and PIPE, and QUIT does not end the script |
 | D3: the Result list repeats readings made after the runs without a label | Fixed in 42591eac2 |
 | D4: the launch difference is 329 MHz, not 330 | Fixed in 42591eac2 |
 
 Signal test at 42591eac2, with stub `sudo`, `nvidia-smi` and `python3`: HUP, INT, QUIT, ABRT, PIPE and TERM each end in
 `nvidia-smi -rgc` under bash and dash. Known-bad control: the script at d3b27a49d leaves the clock locked on all six
 under dash.
+The copy that ran differs from d3b27a49d in its header comment and its askpass path alone, and gives the same six results
+under dash.
+
+## Last reviewer
+
+The Advisor read a81e4f5a3 with every finding above and asked for these changes; the commit that adds this section makes
+them.
+
+| Finding | Disposition |
+|---|---|
+| The dash control ran on d3b27a49d, not on the copy that ran | Settled by running it on that copy: the clock stays locked on all six signals |
+| D2 misstates how bash treats QUIT | Fixed in the D2 row |
+| The counter behind `SM Frequency` is not named | Fixed: `gpc__cycles_elapsed.avg.per_second`, checked against elapsed cycles over duration at 16 launches |
+| The sweep does not settle what limits the kernel | Boundary: the per-step verdict is split and the falling DRAM bytes are unexplained, so the question stays open |
+| The pull-request body predates the third pass | Fixed in the body |
