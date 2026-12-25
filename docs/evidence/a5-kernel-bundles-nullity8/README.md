@@ -524,11 +524,20 @@ cohomology. Both mutations fail the integrated record.
 ## `Q_1` homology screen of the recorded K-groups
 
 **Observed:** on the seven spaces (`G_2`, `V_2(R^7)`, `S^1 x V_2`, `T^2 x V_2`, `S^6`, `M_-`, `S^1 x M_-`) the `F_2`
-dimension of the recorded K-groups equals `dim H(Q_1)` in both parities; no discrepancy. `M_-` is the mapping torus of
-the antipodal map of `S^6`, and `V_2` is `V_2(R^7)`. `Q_1=Sq^1 Sq^2+Sq^2 Sq^1` is the first mod 2 differential of the
-spectral sequence from `H^*(X;F_2)` to `K^*(X;F_2)`, and `dim H(Q_1)` bounds that dimension from above
-([dimension count](../exceptional-lie-k-theory/README.md#dimension-count), cited there for Lie groups). The prediction
-predates the run (2026-12-25T00:37Z, kept outside the repository).
+dimension computed from the recorded K-groups equals `dim H(Q_1)` in both parities; no discrepancy. `M_-` is the
+mapping torus of the antipodal map of `S^6`, and `V_2` is `V_2(R^7)`.
+
+**Inferred**, as the assumption of the screen: for a finite CW complex `X` a spectral sequence runs from `H^*(X;F_2)`
+to `K^*(X;F_2)`, its first differential is `Q_1=Sq^1 Sq^2+Sq^2 Sq^1` and its even differentials vanish, so
+`dim H(Q_1)` bounds `dim K^*(X;F_2)` from above in each parity. The `F_2` dimension of `K^i(X;F_2)` is the free rank of
+`K^i(X)` plus the numbers of 2-primary cyclic summands of `K^i(X)` and `K^(i+1)(X)`. A source for the screen has to
+state both for finite CW complexes. The
+[Atiyah and Hirzebruch note](../../notes/papers/atiyah-hirzebruch-1961-vector-bundles-homogeneous-spaces.md) records the
+integral sequence with `d_3=Sq^3`, and the [dimension count](../exceptional-lie-k-theory/README.md#dimension-count)
+states the `Q_1` form for compact Lie groups without a citation.
+
+The prediction predates the run (2026-12-25T00:37Z, kept outside the repository, sha256
+`8426c71c3c49276b835e27fd0225203426e813af7ff452c9ac7b45277463d06f`).
 
 The test has low power: `Q_1` is nonzero only on `G_2`; it cannot tell `Z/2` from `Z/4` nor the parity of the torsion;
 for `G_2` it is Hodgkin's own method and so does not establish the K-groups independently. On the other six spaces it
@@ -546,17 +555,21 @@ the JSON names its sources under `input_sources`.
 | `S^1 x V_2` | `(4,4)` | Kunneth on the `V_2(R^7)` cells | [unit-section record](unit-section-topology-result.json), **Inferred** |
 | `T^2 x V_2` | `(8,8)` | Kunneth on the `V_2(R^7)` cells | [unit-section record](unit-section-topology-result.json), **Inferred** |
 | `S^6` | `(2,0)` | cells in degrees 0 and 6, [nullity-16 record](../a5-kernel-bundles/nullity-sixteen-bundle-result.json) | [Hatcher](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md), Corollary 2.12, p. 55 |
-| `M_-` | `(2,2)` | Wang sequence, [topology record](../a5-kernel-bundles/v-topology-representation-result.json); **Inferred:** mod 2 degrees 0, 1, 6, 7 | the same record; derivation in the [Hatcher note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) |
+| `M_-` | `(2,2)` | Wang sequence, [topology record](../a5-kernel-bundles/v-topology-representation-result.json); **Inferred:** mod 2 degrees 0, 1, 6, 7 | the same record, **Inferred**; derivation in the [Hatcher note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) |
 | `S^1 x M_-` | `(4,4)` | Kunneth on the `M_-` cells | [topology record](../a5-kernel-bundles/v-topology-representation-result.json), **Inferred** there |
 
 On every space but `G_2`, `Q_1` vanishes on each generator and, being a derivation, on each product. The vanishing is
 by degree; on `T^2 x V_2` the class `Q_1 y_5` lies in degree 8 and is pulled back from `H^8(V_2(R^7))=0`.
-The producer requires `rational <= recorded <= dim H(Q_1)` in each parity and records equality with the upper bound as
-the observation `saturates_count`, which is 7, so no shortfall arose. The producer accepts a record strictly below the
-bound without testing whether a differential `d_r` with `r >= 5` accounts for it; `degree_open_d_r` lists the pairs of
-degrees that leave one possible.
-`--self-test` checks `RP^n` for `n=3,...,12` and `SU(3)`, and requires that dropping `Q_1 x_3` changes the `G_2` bound
-and that `G_2` with one `Z/2` and `V_2(R^7)` with `(Z/2)^2` exceed it.
+[`q1_homology_screen.py`](q1_homology_screen.py) writes
+[`q1-homology-screen-result.json`](q1-homology-screen-result.json), which stores the ring, `Q_1` and K-group inputs of
+each space. It requires `rational <= recorded <= dim H(Q_1)` in each parity, equal shortfalls in the two parities,
+since an odd differential lowers both by its rank, and a pair of degrees for a differential wherever a shortfall
+occurs. It records equality with the upper bound as `saturates_count`, which is 7, so no shortfall arose. It does not
+test whether a differential `d_r` with `r >= 5` accounts for a shortfall; `degree_open_d_r` lists the pairs of degrees
+that leave one possible. Both `--out` and `--check` compare the K-group inputs with the retained records, `S^6` with a
+typed pair, and the computed rows with a typed table. `--self-test` checks the degree map of `RP^n` for `n=3,...,12`
+and of `SU(3)`, with `Q_1` derived from `Sq^1` and `Sq^2`, the `Tor` terms on asymmetric inputs, the `G_2` bound with
+and without `Q_1 x_3`, and rejection of unequal shortfalls, exchanged parities and K-groups with the torsion moved.
 
 ## Component groups of the stabilizer
 
