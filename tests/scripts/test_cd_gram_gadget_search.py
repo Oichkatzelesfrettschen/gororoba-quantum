@@ -70,6 +70,28 @@ def test_one_sedenion_block_reproduces_the_stored_pattern() -> None:
     expect(record.coset_item((4, 0))["gadgets"], pattern)
 
 
+def test_the_path_deficit_is_the_paths_with_an_interior_least_unit() -> None:
+    """The exploratory search grew paths from their least unit, so it found only those whose least unit is an end."""
+    n = 4
+    adjacency = {a: 0 for a in range(record.COSET)}
+    for a in range(record.COSET):
+        for b in range(a + 1, record.COSET):
+            if record.defect_vector(n, a, b).any():
+                adjacency[a] |= 1 << b
+                adjacency[b] |= 1 << a
+    all_paths: dict[int, int] = {}
+    end_paths: dict[int, int] = {}
+    for subset in range(1, 1 << record.COSET):
+        if subset.bit_count() >= 3 and record.shape(adjacency, subset) == "path":
+            units = subset.bit_count()
+            least = (subset & -subset).bit_length() - 1
+            all_paths[units] = all_paths.get(units, 0) + 1
+            if (adjacency[least] & subset).bit_count() == 1:
+                end_paths[units] = end_paths.get(units, 0) + 1
+    expect(all_paths, {3: 210, 4: 210, 5: 210})
+    expect(end_paths, {3: 105, 4: 105, 5: 70})
+
+
 def test_the_stored_record_validates() -> None:
     record.validate(stored())
 
