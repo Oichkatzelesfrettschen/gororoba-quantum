@@ -137,8 +137,9 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
   points in both sectors (the 95 percent rule-of-three bound), all in one class, the both-sector K_w of 73-1-4 would read
   at most about 460, under the 2,063 the neighborhood bound needed at the first unit, and at the measured unit no K_w
   reaches the line; that bound rests on the continuum sizing, which the family-size item questions, and the verdict
-  stays scoped to slabs 1 to 5. The census script refuses a slab whose model is not finite (require_finite_model); the
-  retained wide output predates that refusal. The scorer's fix, after which the model is finite in slab 6, and the slab's
+  stays scoped to slabs 1 to 5. The census refuses a slab whose model is not finite, at first through its own
+  require_finite_model and now through the scorer's prefilter_model, which raises before it; the retained wide output
+  predates both. The scorer's fix, after which the model is finite in slab 6, and the slab's
   count are in "Slab 6 prefilter" below.
 
 ## Replay
@@ -182,10 +183,12 @@ admission test, and no prefilter. The lattice spans 2.06 and 7.47 planes along g
 
 ### Result
 
-Both predictions hold. The prefilter keeps each of the 1,893 sampled admitted points of slab 6, and the slab holds an
-estimated 5.3e9 admitted lattice points that a wide family build would have dropped without a message. The range of the
-count's prediction is 0.9 to 2.5 times the check's own continuum estimate, 5.32e9; 2.5 times the 5.37e9 it names would be
-1.34e10.
+The prefilter keeps each of the 1,893 sampled admitted points of slab 6, as predicted. The slab holds an estimated 5.3e9
+admitted lattice points that a wide family build would have dropped without a message. That count lies in its registered
+range, and the excess over the continuum that the prediction's reasoning allows for does not appear: the ratio is 0.98 to
+the sizing's 5.37e9 and 0.99 to the check's own 5.32e9, with a standard error of 0.01. On slab 6 the center plane of axis 3
+therefore carries the continuum's density, unlike the center planes of slabs 1 to 4 (2.1 to 3.45 times it). The registered
+upper end, 1.33e10, is 2.5 times 5.32e9; 2.5 times the 5.37e9 that the prediction names is 1.34e10.
 
 | Item | Predicted | Measured |
 |---|---|---|
