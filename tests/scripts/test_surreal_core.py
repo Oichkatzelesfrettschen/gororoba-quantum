@@ -6,6 +6,8 @@ import sys
 from fractions import Fraction as F
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -33,9 +35,9 @@ def test_third_is_not_born_on_a_finite_day() -> None:
     _req(len(prefix) == 40 and sc.from_sign_expansion(prefix) != F(1, 3))
 
 
-def test_derived_statements() -> None:
-    for fn in (sd.d1, sd.d2, sd.d3, sd.d4, sd.d5):
-        _req(fn().startswith("D"))
+@pytest.mark.parametrize("name", ["d1", "d2", "d3", "d4", "d5", "d6"])
+def test_derived_statement(name: str) -> None:
+    _req(getattr(sd, name)().startswith(name.upper()))
 
 
 def test_zero_divisor_criterion_rejects_a_scaled_half() -> None:
@@ -44,3 +46,9 @@ def test_zero_divisor_criterion_rejects_a_scaled_half() -> None:
     _req(sd.criterion(x) and sd.rank(sd.left_matrix(x)) == 12)
     x[10] = F(2)
     _req(not sd.criterion(x) and sd.rank(sd.left_matrix(x)) == 16)
+
+
+def test_level_five_criterion_needs_both_components_and_both_real_parts() -> None:
+    _req(sd.level_five_parts(sd.sparse({1: 1, 10: 1, 24: 2})) == (True, False, True))
+    _req(sd.level_five_parts(sd.sparse({1: 1, 18: 1, 16: 1})) == (False, True, True))
+    _req(sd.left_rank(sd.sparse({1: 1, 18: 1})) == 20 and sd.left_rank(sd.sparse({1: 1, 18: 1, 16: 1})) == 32)

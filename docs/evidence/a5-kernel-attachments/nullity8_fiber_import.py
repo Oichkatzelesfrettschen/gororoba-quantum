@@ -36,7 +36,7 @@ import parallel  # noqa: E402
 SCHEMA = "a5-kernel-attachments-nullity8-fiber-import-v1"
 FIBERS = ROOT / "docs" / "evidence" / "a5-exceptional-fibers"
 HEADERS = FIBERS / "working" / "build" / "inputs"
-LEDGER = FIBERS / "ledger.tsv"
+LEDGERS = (FIBERS / "ledger.tsv", FIBERS / "ledger_resolved.tsv")
 HILBERT = FIBERS / "k2-hilbert.jsonl"
 COHEN_MACAULAY = FIBERS / "k2-cm.jsonl"
 NULLITY16_RESULT = HERE / "nullity16-rees-fibers-result.json"
@@ -231,8 +231,12 @@ def regenerate_cell(cell: tuple[int, int]) -> dict[str, dict[str, Any]]:
 
 
 def ledger_statuses() -> dict[str, str]:
-    with LEDGER.open(encoding="utf-8", newline="") as handle:
-        return {row["id"]: row["status"] for row in csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)}
+    statuses: dict[str, str] = {}
+    for path in LEDGERS:
+        with path.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE):
+                statuses[row["id"]] = row["status"]
+    return statuses
 
 
 def _jsonl(path: Path) -> list[dict[str, Any]]:
