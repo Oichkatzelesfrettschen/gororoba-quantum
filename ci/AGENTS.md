@@ -167,7 +167,7 @@ change that retains a qrng-seeded run adds its ledger row with
 `"$PYTHON" ci/seed_provenance.py --add-runtime`. The seed sources and their
 draw rules are in [docs/notes/qrng/README.md](../docs/notes/qrng/README.md).
 `sh ci/pr_checks.sh tests` accounts the literals and admits the
-allocation, owned and reserved rows, each night in full.yml and in a local run. The checks that read
+allocation, owned and reserved rows, nightly in full.yml. The checks that read
 the retained tree under results/ (5.27 GB) carry `audit` and run in gate
 `core-behavior-01` and through `"$PYTHON" ci/seed_provenance.py --check` and
 `--runtime`: that no case manifest owns a ledger row's draw, and that the

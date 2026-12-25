@@ -511,3 +511,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [a5-kernel-second-star/README.md](a5-kernel-second-star/README.md) | agy Neon high (three passes), opencode DeepSeek, the Advisor and Codex on the A_5 kernel circuits on a second Garnet star and the held four-qubit Grover depth case |
 | [macos-runners-variable/README.md](macos-runners-variable/README.md) | Two free opencode readers and the Advisor on the macOS jobs of `pr.yml` behind a repository variable (PR 1429) |
 | [experiment-digest-scripts/README.md](experiment-digest-scripts/README.md) | Two free opencode readers, NVIDIA and the Advisor on the `scripts/` files that `experiment_digest` leaves out (PR 1432) |
+| [pr-keeps-fast-checks/README.md](pr-keeps-fast-checks/README.md) | A free opencode reader and the tier-three reader on `pr.yml` reduced to lint, types and spelling, with the test suites nightly in `full.yml` (PR 1454) |

@@ -34,7 +34,7 @@ the two differ.
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
 - The `pr.yml` checks `lint`, `types` and `spelling` green on the head admit a merge. Each job ends within 45 seconds
-  (owner, 2026-12-25); `full.yml` runs the test suite and the contract suites nightly on x64 and arm64, and a red main
+  (owner, 2026-12-25); `full.yml` runs the test and contract suites nightly, and a red main
   is repaired before the next merge. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
@@ -58,8 +58,8 @@ the two differ.
   [compute-flags](docs/runbooks/compute-flags.md).
 - Mock outcomes (`--native-dry-run` timing) never enter scientific analysis
   or measured visualizations.
-- A change to live_run.py or experiments.py is proven by `sh ci/pr_checks.sh tests` (local, and nightly in
-  full.yml) and a local `sh ci/pr_checks.sh gates` run; a live dry run (`"$PYTHON" live_run.py
+- A change to live_run.py or experiments.py is proven by `sh ci/pr_checks.sh tests`
+  and a local `sh ci/pr_checks.sh gates` run; a live dry run (`"$PYTHON" live_run.py
   --out ../results/live`, a record under results/live/) belongs to a change
   of calibration admission, the approval comparison, the submission path or
   execution readiness, and to every case that heads for `--submit`.
@@ -101,8 +101,8 @@ result imports the earlier seed constant by name, and a new job on an earlier
 circuit that needs its own randomness takes new values from a draw. A CLI
 seed goes through `qrng_seeds.add_seed_argument`.
 `ci/seed_provenance.py` enforces the ledger: `sh ci/pr_checks.sh tests` accounts every
-seed literal and admits every allocation, owned and reserved row, each night in full.yml and locally
-before a change to a seed, and gate `core-behavior-01` adds the checks that read the retained tree
+seed literal and admits every allocation, owned and reserved row, nightly in full.yml,
+and gate `core-behavior-01` adds the checks that read the retained tree
 under results/: case-manifest ownership of a draw and the runtime ledger
 ([ci/AGENTS.md](ci/AGENTS.md#seed-ledger)).
 
