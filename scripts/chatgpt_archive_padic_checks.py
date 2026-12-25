@@ -10,12 +10,12 @@ x^2 = 1 modulo p^n, the Vladimirov operator on Z/p^N with Kozyrev's eigenvalues,
 constant, and the integer matrix K of scripts/sedenion_norm_defect_checks.py read modulo 2 and 3.
 
 Arithmetic is exact (int, Fraction, sympy, python-flint) with three named exceptions: finite_sums and
-lattice_inverse_squares compare floats with stated values, and connes_distance multiplies Gaussian integers below 2^53
-as complex floats, which is exact. No value is drawn at random. Every loop is serial and under 100 ms. Measured on the
-build host with the CI interpreter (CPython 3.14.7), warm, in two sessions of different load: algebra_norms 33 to 66 ms,
-connes_distance 16 to 30 ms, vladimirov_on_ball 24 to 27 ms, dyadic_tree 22 to 24 ms, carry_lemma 10 to 20 ms,
-weighted_real_series 10 ms, every other loop under 6 ms; small_identities takes 0.10 to 0.15 s in SymPy simplification,
-which is no loop over items.
+lattice_inverse_squares compare floats (the second also 40-digit numbers) with stated values, and connes_distance
+multiplies Gaussian integers below 2^53 as complex floats, which is exact. No value is drawn at random. Every loop
+is serial and under 100 ms. Measured on the build host with the CI interpreter (CPython 3.14.7), warm, in two
+sessions of different load: algebra_norms 33 to 66 ms, connes_distance 16 to 30 ms, vladimirov_on_ball 24 to 27 ms,
+dyadic_tree 22 to 24 ms, carry_lemma 10 to 20 ms, weighted_real_series 10 ms, every other loop under 6 ms;
+small_identities takes 0.10 to 0.15 s in SymPy simplification, which is no loop over items.
 
 Usage:
     "$PYTHON" scripts/chatgpt_archive_padic_checks.py [--out FILE]
@@ -32,6 +32,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+import mpmath
 import sympy as sp
 from flint import fmpz_mat, nmod_mat
 
@@ -592,16 +593,30 @@ def vladimirov_on_ball() -> dict[str, list[int]]:
 def lattice_inverse_squares() -> dict[str, float]:
     """The sum of |n|^(-2) over 0 < |n| <= R in Z^2 is 2 pi log R + K + o(1), K Sierpinski's constant 2.58498...
 
-    K = pi (2 gamma + 4 log Gamma(3/4) - log pi). The archive reports the difference near 2.58 and an extrapolated
+    The limit: let N(t) count the points with 0 < |n|^2 <= t, so N(t) = pi t + E(t) with E(t) = O(sqrt t). Partial
+    summation turns the sum into pi log R^2 + pi + E(R^2)/R^2 + the integral of E(t)/t^2 over 1 < t < R^2, which gives
+    K = pi + the integral of E(t)/t^2 over t > 1. The same summation of |n|^(-2 s), s > 1, gives
+    pi s/(s - 1) + s times the integral of E(t)/t^(s + 1), so K is the finite part at s = 1 of the sum of |n|^(-2 s),
+    which is 4 zeta(s) beta(s) with beta the L-function of the character modulo 4: K = pi gamma + 4 beta'(1).
+
+    The function computes beta'(1) from Stieltjes constants at 1/4 and 3/4 and compares K at 30 digits with the closed
+    form pi (2 gamma + 4 log Gamma(3/4) - log pi). The archive reports the difference near 2.58 and an extrapolated
     2.59295; the first agrees with K to two decimals and the second misses it by 0.008.
     """
-    constant = math.pi * (2 * float(sp.EulerGamma) + 4 * math.lgamma(0.75) - math.log(math.pi))
+    with mpmath.workdps(40):
+        low, high = mpmath.mpf(1) / 4, mpmath.mpf(3) / 4
+        digammas = mpmath.digamma(high) - mpmath.digamma(low)
+        stieltjes = mpmath.stieltjes(1, high) - mpmath.stieltjes(1, low)
+        beta_derivative = (stieltjes - mpmath.log(4) * digammas) / 4
+        finite_part = mpmath.pi * mpmath.euler + 4 * beta_derivative
+        closed_form = mpmath.pi * (2 * mpmath.euler + 4 * mpmath.loggamma(high) - mpmath.log(mpmath.pi))
+        require(abs(finite_part - closed_form) < mpmath.mpf(10) ** -30, f"{finite_part} against {closed_form}")
+        constant = float(finite_part)
     radius = 200
     quadrant = math.fsum(
         1 / (a * a + b * b) for a in range(1, radius + 1) for b in range(radius + 1) if a * a + b * b <= radius * radius
     )
     difference = 4 * quadrant - 2 * math.pi * math.log(radius)
-    require(abs(constant - 2.5849817596) < 1e-9, f"Sierpinski's constant {constant}")
     require(abs(difference - constant) < 2e-3, f"lattice sum minus 2 pi log R at R = {radius}: {difference}")
     require(abs(2.58 - constant) < 5e-3 and abs(2.59295 - constant) > 7e-3, "the two reported values against K")
     return {"sierpinski_constant": round(constant, 9), "difference_at_radius_200": round(difference, 5)}

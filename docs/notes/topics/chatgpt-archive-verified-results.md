@@ -492,9 +492,11 @@ Holds in part:
 - "An interval of L aligned leaves takes digit-sum-of-L cuts" holds for covering blocks and fails for tree edges: at depth 3 the
   interval [0, 7) is cut off by one edge, and 2, 6, 13, 31 and 67 lengths 0 < L < 2^D at depths D = 3 to 7 need fewer edges than
   their digit sum. With b(D) = 2^D less that count, b(D) = b(D-1) + 2 b(D-2) - b(D-3) at D = 6 to 10 (`dyadic_tree`). [E]
-- The sum of |n|^(-2) over the points 0 < |n| <= R of Z^2, less 2 pi log R, tends to Sierpinski's constant pi (2 gamma + 4 log
-  Gamma(3/4) - log pi) = 2.58498 (`lattice_inverse_squares`: 2.58411 at R = 200). A reported 2.58 agrees with it, and the value
-  2.59295 reported after an extrapolation misses it by 0.008. [E]
+- The sum of |n|^(-2) over the points 0 < |n| <= R of Z^2, less 2 pi log R, tends to Sierpinski's constant K = pi gamma + 4
+  beta'(1), beta the L-function of the character modulo 4, by partial summation against the count of lattice points in a disk
+  (`lattice_inverse_squares`, derivation in the docstring). K equals pi (2 gamma + 4 log Gamma(3/4) - log pi) = 2.58498 to 30
+  digits, and the difference at R = 200 is 2.58411. A reported 2.58 agrees with K, and the value 2.59295 reported after an
+  extrapolation misses it by 0.008. [T][E]
 
 Fails:
 
