@@ -10,15 +10,17 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from itertools import product
 
 import numpy as np
 from scipy.stats import norm
 
+from tess.forced_track import paired_change
+
 BRIGHT_V = 22.0
 ALPHA = 0.05
 CONTROL_LIMIT = 3.0
-EXACT_BODIES = 16
+# 2^24 signed sums take 128 MiB and the doubling peaks near 320 MiB; the usable bodies of two CCDs exceed 16.
+EXACT_BODIES = 24
 # An exact one-sided sign-flip test on n bodies has the smallest p 2^-n, so ALPHA is out of reach below five.
 SMALLEST_GROUP = 5
 
@@ -57,13 +59,17 @@ def combined_z(p_values: Sequence[float]) -> float:
 
 
 def sign_flip_p(differences: Sequence[float] | np.ndarray) -> float:
-    """One-sided exact sign-flip p of a positive mean: the share of sign patterns with a sum at least as large."""
+    """One-sided exact sign-flip p of a positive mean: the share of sign patterns with a sum at least as large.
+
+    A sum within the tolerance 1e-12 * max(1, sum of |differences|) below the observed sum counts as a tie."""
     d = np.asarray(differences, float)
     if not len(d) or not np.isfinite(d).all():
         raise ValueError("the sign-flip test needs finite differences")
     if len(d) > EXACT_BODIES:
         raise ValueError(f"exact enumeration covers at most {EXACT_BODIES} bodies")
-    sums = np.array(list(product((1.0, -1.0), repeat=len(d)))) @ d
+    sums = np.zeros(1)
+    for x in d:
+        sums = np.concatenate([sums + x, sums - x])
     return float(np.mean(sums >= d.sum() - 1e-12 * max(1.0, np.abs(d).sum())))
 
 
@@ -144,3 +150,27 @@ def judge(
     if rises:
         return Verdict("better", tuple(better), visible, tuple(untested))
     return Verdict("undecided", tuple(better), visible, tuple(untested))
+
+
+@dataclass(frozen=True)
+class SetVerdict:
+    """The verdict on a large set of bodies. smallest_visible_ratio is the score ratio, after over before, that lies
+    ALPHA's one-sided point of the standard error above one."""
+
+    verdict: str
+    mean_log_ratio: float
+    standard_error: float
+    smallest_visible_ratio: float
+    bodies: int
+    groups: int
+
+
+def judge_set(z_before: np.ndarray, z_after: np.ndarray, groups: np.ndarray) -> SetVerdict:
+    """Compare two positive scores of the same bodies: better or worse when the mean log ratio of paired_change lies
+    further from zero than the one-sided ALPHA point of its standard error, else undecided. The inputs that
+    paired_change refuses are refused."""
+    change = paired_change(z_before, z_after, groups)
+    bound = float(norm.isf(ALPHA)) * change.standard_error
+    mean = change.mean_log_ratio
+    verdict = "better" if mean > bound else "worse" if mean < -bound else "undecided"
+    return SetVerdict(verdict, mean, change.standard_error, math.exp(bound), change.bodies, change.groups)

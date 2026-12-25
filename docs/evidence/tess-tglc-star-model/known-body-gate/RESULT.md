@@ -1,6 +1,6 @@
 # Known-body gate and the factors of a score
 
-Evidence class: measured on sector 19 camera 1 CCD 3 and on the strips of sectors 59 and 73 of the cross-sector
+Evidence class: measured on sector 19 camera 1 CCDs 3 and 4 and on the strips of sectors 59 and 73 of the cross-sector
 search, 2026-12-24; exploratory, with the prediction records of [PREDICTIONS.md](PREDICTIONS.md).
 
 ## The identity
@@ -112,7 +112,7 @@ test of candidates that one sector ranks, where the number of trials is the numb
 
 ## Known bodies of CCD 3
 
-[bodies.tsv](bodies.tsv) holds the 15 catalogued bodies inside the trial grid of CCD 3 and the two bright bodies below
+[bodies.tsv](bodies.tsv), written by [make_bodies.py](make_bodies.py), holds on CCD 3 the 15 catalogued bodies inside the trial grid of CCD 3 and the two bright bodies below
 its 30 au floor, with the JPL Horizons 3-sigma position error read on 2026-12-24: 9 are usable (under 5 arcsec) and 8
 are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body_scores.py](../known_body_scores.py)):
 
@@ -135,6 +135,59 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
 - Verdict of the gate for V2k30 against V4: undecided. Eight bodies show a mean change of 1.42 in z at the earliest,
   0.80 among the six faint ones, and two bright bodies are too few for a test.
 
+## Known bodies of CCD 4, and the verdict over both CCDs
+
+[make_bodies.py](make_bodies.py) builds both CCDs by one rule: the in-grid bodies of
+[forced-scores.tsv](../in-grid-forced-scores/fixed-exclusion/forced-scores.tsv), plus bodies brighter than V 22 on
+science pixels below the 30 au floor that the table lacks, classed by the larger JPL 3-sigma error of
+[uncertainty.tsv](uncertainty.tsv) (usable under 5 arcsec). On CCD 4 the second set is empty. CCD 4 holds 9 usable and
+2 lost bodies. (2018 RW137), V 21.5, has no error estimate at JPL Horizons (`n.a.`, read again on 2026-12-25) and
+belongs to neither group: the rule does not class it.
+
+Forced scores of the usable CCD 4 bodies, with the null-track seed of the retained CCD 4 passes:
+
+| Body | V | V4 score | z | p | V2k30 score | z | p |
+|---|---|---|---|---|---|---|---|
+| (1998 WS31) | 23.4 | 2.33 | 1.65 | 0.0533 | 1.49 | 0.50 | 0.3076 |
+| (2004 TE282) | 23.2 | 0.82 | -0.21 | 0.5847 | 1.93 | 0.88 | 0.1852 |
+| (2004 TX357) | 23.3 | 0.32 | -0.78 | 0.7816 | 1.25 | 0.27 | 0.3874 |
+| 143991 (2003 YO179) | 21.7 | 3.14 | 2.52 | 0.0095 | 2.08 | 1.52 | 0.0637 |
+| 19521 Chaos (1998 WH24) | 20.8 | 9.87 | 9.96 | 0.0001 | 9.95 | 11.89 | 0.0001 |
+| 84922 (2003 VS2) | 19.6 | 12.66 | 14.00 | 0.0001 | 17.59 | 20.98 | 0.0001 |
+| (2010 VE253) | 22.7 | 3.34 | 3.40 | 0.0006 | 2.15 | 1.15 | 0.1263 |
+| (2010 WD81) | 21.3 | 11.11 | 11.42 | 0.0001 | 10.32 | 15.22 | 0.0001 |
+| 757460 (2003 UP292) | 21.9 | 5.97 | 6.16 | 0.0001 | 3.84 | 3.44 | 0.0006 |
+
+Verdict of V2k30 against V4 over CCDs 3 and 4 ([verdict.txt](verdict.txt), gate `core-tess-known-body-gate`):
+**undecided**.
+
+| Group | Bodies | Mean change in z | Smallest visible change |
+|---|---|---|---|
+| all | 17 | +0.88 | 1.09 |
+| bright (V under 22) | 7 | +2.20 | 2.31 |
+| faint | 10 | -0.04 | 0.69 |
+
+- The CCD 3 run alone read undecided with a smallest visible change of 1.42 in z over eight bodies.
+- The bright mean rises mostly through 84922 (+7.0), 523746 (+6.4) and 2010 WD81 (+3.8); the sign-flip test does not
+  pass at 0.05.
+- Controls hold in both runs: the 10 lost bodies combine to z -1.81 (V4) and 0.79 (V2k30), the 17 backward tracks to
+  -0.50 and -2.61, inside the limit of 3.
+- Blind finds from the retained peak tables: CCD 3 finds 470443 under V4 (threshold 7.17) and under V2k30 (8.44). CCD 4
+  has a V2k30 search (threshold 7.01) and no V4 search, so its 9 bodies are skipped on both sides.
+- The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 17 scored usable bodies.
+
+Limits of this run:
+
+- 2010 WD81 reads 10.32 under V2k30 here and 10.92 in forced-scores.tsv. hypothesis: the scoring window causes the
+  difference, 240 by 90 px wider than the core here and 80 by 24 in the engine.
+- A body counts as covered when the tables hold its own core. A body within 2 px of a core edge whose neighbor core is
+  absent can read as a miss; no usable body lies that close to a core edge.
+- The CCD 4 work directory is a rebuild with 190 bins; its replay of the retained 2010 WD81 score agrees to 0.0000 on
+  one core, and the content of the other frames is unverified.
+- A change in z is not a change in score: 2010 WD81 falls from 11.11 to 10.32 in score and rises from 11.42 to 15.22
+  in z.
+- No smaller loss than that of every scored body has been shown on real data.
+
 ## What the gate can see
 
 - [gate_power.py](gate_power.py) lowers the score of each usable body above its null mean by a fixed share and keeps the
@@ -152,10 +205,43 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   that the runs cover other controls and exits 1 (record K11). This shows the loss of every scored body; no smaller
   loss has been shown on real data.
 
+## Second verdict from the asteroid set
+
+`judge-set` compares two score tables of the asteroid set, or two columns of one, by the mean log ratio of the z of
+each body, with the bodies of one 256-pixel core left out together in the jackknife
+([known_body_gate.py](../../../../gororoba_quantum/tess/known_body_gate.py), `judge_set`). Better or worse needs a mean
+further from zero than 1.645 standard errors.
+
+    "$PYTHON" known_body_scores.py judge-set asteroid-calibration/asteroid-scores.tsv --columns raw_z,star_z
+
+The before table alone chooses the bodies, so a change cannot remove the bodies it hurts: a body whose before score
+is not positive or is capped is left out. A kept body whose after score is below 0.1 times its before score, a score at
+or below zero included, enters at that floor, a loss of 90 percent. A kept body capped after stays with its score, a
+lower bound of its gain.
+
+Measured on [asteroid-scores.tsv](../asteroid-calibration/asteroid-scores.tsv), star-subtracted after raw scores:
+better, exit 0; the exchanged columns read worse, exit 1.
+
+| Before, after | Bodies kept | Before not positive | Capped before | At the floor | Capped after | Mean ln ratio | Standard error | Smallest visible change |
+|---|---|---|---|---|---|---|---|---|
+| raw, star | 3588 | 49 | 520 | 19 | 334 | +0.2990 | 0.0088 | ratio 1.0145 |
+| star, raw | 3252 | 51 | 854 | 19 | 0 | -0.3354 | 0.0086 | ratio 1.0142 |
+
+Both rows use 64 cores. Limits:
+
+- The bodies move 25 to 60 arcsec an hour, so the verdict does not test how much of a slow body the background removes.
+- A body capped or not positive before leaves the mean, so the verdict does not read a change in those bodies.
+- The floor bounds the weight of one lost body at ln 0.1: a gain of the others larger than that share still reads better.
+- A gain has no ceiling, and a body with a small before score that is noise tends to rise in a new scoring, toward
+  better. The bodies with a before score below 1 add 0.0005 to the first mean and -0.0024 to the second.
+- The smallest visible change holds for the spread of this comparison; another change has its own standard error.
+- The retained table compares the two star treatments only. A verdict on another change needs two scored tables.
+
 ## Limits
 
-- The gate reads forced scores; the blind finds enter as lists that the caller supplies.
-- Eight bodies bear a verdict on gross faults alone. CCD 4 holds nine more usable bodies and has no cube on this host.
+- The gate reads forced scores; the blind finds enter as lists or from the peak tables of a search run, against the
+  largest reversed value of that run (a single threshold, not the shell thresholds).
+- The 17 scored usable bodies of CCDs 3 and 4 bear a verdict on large changes alone.
 - Injected bodies are Gaussians on rounded tracks. Real asteroids on JPL tracks give 0.80 of their expected flux in a
   scratch run (record K8), which is not part of this directory.
 
@@ -163,10 +249,14 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
 
     "$PYTHON" known-body-gate/score_factors.py strips SCRATCH OUT.tsv CONES V2k30,V4,V4k10
     "$PYTHON" known-body-gate/score_factors.py s19 SCRATCH OUT.tsv CONES
-    "$PYTHON" known_body_scores.py score WORKDIR OUT.npz [--variant V2k30]
+    "$PYTHON" known-body-gate/make_bodies.py [--check]
+    "$PYTHON" known_body_scores.py score WORKDIR OUT.npz [--ccd 4] [--variant V2k30]
     "$PYTHON" known_body_scores.py judge BEFORE.npz AFTER.npz
+    "$PYTHON" known_body_scores.py judge --before CCD3.npz CCD4.npz --after CCD3.npz CCD4.npz [--peaks-before CCD FORWARD REVERSE]
+    "$PYTHON" known_body_scores.py judge-set BEFORE.tsv AFTER.tsv [--column star_z]
     "$PYTHON" known-body-gate/gate_power.py SCORES.npz
 
-SCRATCH is the workspace scratch directory with the sector 19 CCD 3 cube and the strips; the three scoring commands
-need a GPU. `sh ci/pr_checks.sh tests tests/test_tess_known_body_gate.py` checks the gate, the budget and the
+SCRATCH is the workspace scratch directory with the sector 19 cubes and the strips; the two `score_factors.py`
+commands and `score` need a GPU. The retained score files of V4 and V2k30 are `scores-ccd3-*.npz` and
+`scores-ccd4-*.npz` (4.8 MB together). `sh ci/pr_checks.sh tests tests/test_tess_known_body_gate.py` checks the gate, the budget and the
 break-even on planted inputs.

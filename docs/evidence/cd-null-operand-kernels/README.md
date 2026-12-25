@@ -4,7 +4,7 @@ A_n is the Cayley-Dickson algebra of dimension D = 2^n with the product of
 [`cd_core.py`](../../../gororoba_quantum/cd_core.py), (a, b)(c, d) = (ac - d* b, da + b c*). Write h = 2^(n-1),
 e_h = (0, 1) for the newest unit, x* for the conjugate and N(x) for the sum of the squared coordinates. A null operand is
 a nonzero x with N(x) = 0 over a field K that holds a square root of -1. By row A5-661 of the
-[findings ledger](../a5-exceptional-fibers/ledger.tsv) the null lines with Re(x) != 0 are the lines of the idempotents
+[findings ledger](../a5-exceptional-fibers/README.md) the null lines with Re(x) != 0 are the lines of the idempotents
 other than 0 and 1, and those with Re(x) = 0 are the lines of square-zero elements. The
 [count record](../a5-nilpotent-idempotent-counts/README.md) counts both and leaves their left kernels open; this record
 reads those kernels. Predictions were committed before the seeds were drawn ([predictions.md](predictions.md)); all five

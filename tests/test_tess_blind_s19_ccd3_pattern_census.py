@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -31,6 +33,20 @@ def pytest_importorskip(name):
 def family(sizes):
     sizes = np.asarray(sizes)
     return np.repeat(np.arange(len(sizes)), sizes), float((sizes**2).sum() / sizes.sum())
+
+
+class SampleSlabTest(unittest.TestCase):
+    def test_generators_that_are_not_finite_are_refused(self):
+        pytest_importorskip("torch")
+        sky = SimpleNamespace(track=lambda frame, P, device: np.zeros((1, 2, 2)))
+        space = SimpleNamespace(strips={59: ("a",), 73: ("b",)})
+        world = SimpleNamespace(frame=None, sky19=sky, space=space, skies={"a": None, "b": None})
+        with (
+            unittest.mock.patch.object(pc.cs, "reference_params", return_value=None),
+            unittest.mock.patch.object(pc.cs, "generators", return_value=(np.full((2, 2), np.nan), None, None)),
+            self.assertRaisesRegex(ValueError, "generators are not finite"),
+        ):
+            pc.sample_slab(world, 0, 1e-5, None, None, 10, print, 1e9)
 
 
 class ClassMomentsTest(unittest.TestCase):

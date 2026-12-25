@@ -4,7 +4,7 @@
 compares its bytes, and `--self-test` runs three controls that must fail. The record asks where the scheme
 Z_n = {(x, y) : x y = 0}, cut out by the 2^n bilinear coordinates of the product, is smooth at a zero pair of A_n, and
 what the answer means for the valuation jump v(x y) - v(x) - v(y) of an arc of pairs over a valued field.
-Ledger rows A5-700 to A5-712 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the statements.
+Ledger rows A5-700 to A5-712 of [the claim ledger](../a5-exceptional-fibers/README.md) carry the statements.
 
 ## Conventions
 

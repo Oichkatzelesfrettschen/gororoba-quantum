@@ -28,7 +28,7 @@ claim to test, not a fact to summarize.
 
 Repository rules a review checks here (`AGENTS.md`, `ci/AGENTS.md` and `docs/README.md` hold them in full):
 
-- A merge needs the five `pr.yml` checks `lint`, `types`, `tests`, `contracts` and `arm (ubuntu-26.04-arm)`; historical replays and digest gates run
+- A merge needs the `pr.yml` checks `lint`, `types` and `spelling`, and `full.yml` runs the test and contract suites nightly; historical replays and digest gates run
   on demand from `ci/gates.json`, never in a workflow.
 - Every provider job, notebook session or QPU submission needs the owner's approval of a written case; a change that
   submits without one is a defect.
@@ -36,7 +36,7 @@ Repository rules a review checks here (`AGENTS.md`, `ci/AGENTS.md` and `docs/REA
 - Raw records under `raw/<job_id>/` and approval-hashed records keep their bytes; a claim that interprets an
   acquisition lands in a later change than the acquisition.
 - Algebra: `gororoba_quantum/cd_core.py` is the specification; `a -> L_a` is a linear encoding, never a homomorphism;
-  algebra index bit `b` sits on qubit `b`. Ledgers such as `docs/evidence/a5-exceptional-fibers/ledger.tsv` carry
+  algebra index bit `b` sits on qubit `b`. Ledgers such as `docs/evidence/a5-exceptional-fibers/ledger.tsv` (with `ledger_resolved.tsv` beside it) carry
   each claim's status, evidence and falsifier, and a sentence elsewhere may not claim more than its row.
 - Every CPU-bound loop over independent items runs through `gororoba_quantum/parallel.py`, except a loop whose whole
   serial run is recorded under 100 ms (`ci/AGENTS.md`).

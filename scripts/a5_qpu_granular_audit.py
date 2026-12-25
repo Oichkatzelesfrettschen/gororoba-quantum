@@ -1,11 +1,11 @@
 """Pinned-revision A_5 ledger recount and all-2026 five-provider QPU provenance audit.
 
 Operates strictly offline on retained repository files with zero QPU spend and zero network access:
-1. Recounts docs/evidence/a5-exceptional-fibers/ledger.tsv and incidences.tsv programmatically from their
+1. Recounts ledger.tsv, ledger_resolved.tsv and incidences.tsv of docs/evidence/a5-exceptional-fibers from their
    pinned SHA-256 digests and git HEAD (never hardcoding planning counts).
 2. Scans all five retained 2026 provider trees (IBM results/live/, Quandela results/quandela/, Quantum Inspire
    results/quantum_inspire/, IQM results/iqm/, and Kaggle results/kaggle/) regardless of run date and joins
-   every job to existing scientific evidence (research_state.json, ledger.tsv, and docs/evidence/**/*.json,
+   every job to existing scientific evidence (research_state.json, both ledger files, and docs/evidence/**/*.json,
    excluding account usage and inventory counter dumps) using:
    - provider-scoped (provider, job_id) pairs (never unscoped cross-provider job IDs),
    - normalized exact PurePosixPath component containment (rejecting '..' traversal and raw string prefixes
@@ -82,6 +82,12 @@ BACKEND_PROVIDER_TOKENS: tuple[tuple[str, str], ...] = (
 
 _BACKEND_TOKEN_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = tuple(
     (tok, re.compile(rf"(?<![a-z0-9_]){re.escape(tok)}(?![a-z0-9_])"), prov) for tok, prov in BACKEND_PROVIDER_TOKENS
+)
+
+# The A5 claim ledger: the rows whose deciding test is owed, then the resolved ones.
+A5_LEDGER_FILES = (
+    "docs/evidence/a5-exceptional-fibers/ledger.tsv",
+    "docs/evidence/a5-exceptional-fibers/ledger_resolved.tsv",
 )
 
 # Non-scientific account-usage and inventory-counter dumps excluded from claim-evidence joins.
@@ -367,15 +373,21 @@ def _is_valid_cadence_provenance(value: Any) -> bool:
     return True
 
 
-def recount_a5_ledger(root: Path) -> dict[str, Any]:
-    """Programmatically recount ledger.tsv and incidences.tsv from pinned file bytes."""
-    ledger_p = root / "docs/evidence/a5-exceptional-fibers/ledger.tsv"
-    inc_p = root / "docs/evidence/a5-exceptional-fibers/incidences.tsv"
-    require(ledger_p.is_file(), f"missing ledger: {ledger_p}")
-    require(inc_p.is_file(), f"missing incidences: {inc_p}")
+def read_a5_ledger(root: Path) -> list[dict[str, str]]:
+    """The rows of the open and the resolved file of the A5 claim ledger, in id order."""
+    rows: list[dict[str, str]] = []
+    for path in (root / name for name in A5_LEDGER_FILES):
+        require(path.is_file(), f"missing ledger: {path}")
+        with path.open(encoding="utf-8", newline="") as fh:
+            rows += csv.DictReader(fh, delimiter="\t")
+    return sorted(rows, key=lambda row: row.get("id", ""))
 
-    with ledger_p.open(encoding="utf-8", newline="") as fh:
-        rows = list(csv.DictReader(fh, delimiter="\t"))
+
+def recount_a5_ledger(root: Path) -> dict[str, Any]:
+    """Programmatically recount the ledger pair and incidences.tsv from pinned file bytes."""
+    inc_p = root / "docs/evidence/a5-exceptional-fibers/incidences.tsv"
+    require(inc_p.is_file(), f"missing incidences: {inc_p}")
+    rows = read_a5_ledger(root)
 
     status_counts = dict(sorted(Counter(r.get("status", "") for r in rows).items()))
     kind_counts = dict(sorted(Counter(r.get("kind", "") for r in rows).items()))
@@ -399,7 +411,7 @@ def recount_a5_ledger(root: Path) -> dict[str, Any]:
         incidence_summary[col] = dict(sorted(counts.items()))
 
     return {
-        "ledger_sha256": sha256_file(ledger_p),
+        "ledger_sha256": {name: sha256_file(root / name) for name in A5_LEDGER_FILES},
         "incidences_sha256": sha256_file(inc_p),
         "ledger_row_count": len(rows),
         "status_counts": status_counts,
@@ -1054,22 +1066,19 @@ def join_provider_jobs_to_evidence(
                     if eh is not None:
                         claim_hashes.add(eh)
 
-    # Provider-scoped evidence index from ledger.tsv
-    ledger_p = root / "docs/evidence/a5-exceptional-fibers/ledger.tsv"
+    # Provider-scoped evidence index from the A5 claim ledger
     ledger_hashes: set[str] = set()
     ledger_paths: set[str] = set()
     ledger_scoped_text: dict[str, list[str]] = {}
-    if ledger_p.is_file():
-        with ledger_p.open(encoding="utf-8", newline="") as fh:
-            for row in csv.DictReader(fh, delimiter="\t"):
-                row_blob = " ".join(str(v or "") for v in row.values())
-                for h in HEX64_RE.findall(row_blob):
-                    if h != EMPTY_SHA256:
-                        ledger_hashes.add(h)
-                ledger_paths.update(PROVIDER_PATH_RE.findall(row_blob))
-                provs = infer_provider_from_text(row_blob)
-                if len(provs) == 1:
-                    ledger_scoped_text.setdefault(next(iter(provs)), []).append(row_blob)
+    for row in read_a5_ledger(root):
+        row_blob = " ".join(str(v or "") for v in row.values())
+        for h in HEX64_RE.findall(row_blob):
+            if h != EMPTY_SHA256:
+                ledger_hashes.add(h)
+        ledger_paths.update(PROVIDER_PATH_RE.findall(row_blob))
+        provs = infer_provider_from_text(row_blob)
+        if len(provs) == 1:
+            ledger_scoped_text.setdefault(next(iter(provs)), []).append(row_blob)
 
     # Evidence-side index from docs/evidence/**/*.json files only (parallelized via ordered_map).
     # Exclude non-scientific account-usage and inventory-counter dumps by path and by schema.
@@ -1263,7 +1272,7 @@ def build_result(root: Path) -> dict[str, Any]:
     join_summary, _ = join_provider_jobs_to_evidence(root, jobs)
     tuna_gate = audit_tuna17_timing_gate(root)
     return {
-        "schema": "a5-qpu-granular-audit-v4",
+        "schema": "a5-qpu-granular-audit-v5",
         "zero_qpu_spend": True,
         "repo_git_head": git_head(root),
         "a5_ledger": a5,
@@ -1323,11 +1332,15 @@ def _build_synthetic_fixture(base: Path, *, raw_payload: Any = None) -> None:
     (base / "results/quantum_inspire/runs/run-123/raw").mkdir(parents=True)
     (base / "results/iqm/runs/iqm-run-1").mkdir(parents=True)
 
-    (base / "docs/evidence/a5-exceptional-fibers/ledger.tsv").write_text(
-        "id\tkind\tfibers\tprimes\tclaim\tstatus\tbasis\tevidence\tfalsifier\tsupersedes\tupdated\n"
-        "A5-242\tmethod\tN-\t-\tFull-map bias\tboundary\tibm_kingston\t"
-        "results/live/2026-11-30T000000Z/collect.json\tf\t\t2026-12-02\n"
-        "A5-001\tstructure\tVB\t32009\tFiber cone\tproved\ttest\t-\tf\t\t2026-11-01\n",
+    header = "id\tkind\tfibers\tprimes\tclaim\tstatus\tbasis\tevidence\tfalsifier\tsupersedes\tupdated\n"
+    open_ledger, resolved_ledger = (base / name for name in A5_LEDGER_FILES)
+    open_ledger.write_text(
+        header + "A5-242\tmethod\tN-\t-\tFull-map bias\tboundary\tibm_kingston\t"
+        "results/live/2026-11-30T000000Z/collect.json\tf\t\t2026-12-02\n",
+        encoding="utf-8",
+    )
+    resolved_ledger.write_text(
+        header + "A5-001\tstructure\tVB\t32009\tFiber cone\tproved\ttest\t-\tf\t\t2026-11-01\n",
         encoding="utf-8",
     )
     (base / "docs/evidence/a5-exceptional-fibers/incidences.tsv").write_text(

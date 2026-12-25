@@ -6,9 +6,10 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
-| [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
-| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
+| [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
+| [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
+| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
@@ -501,6 +502,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [cd-repeated-roots/README.md](cd-repeated-roots/README.md) | agy Neon high, opencode DeepSeek flash and two reads of the Advisor on the repeated roots of kernel compressions (PR 1412) |
 | [zero-product-jets-gate/README.md](zero-product-jets-gate/README.md) | agy Neon low, opencode Savant and a counsel panel (Sonnet, grok) on the on-demand gates of the zero-product jets record (PR 1397) |
 | [surreal-core-valuation-law/README.md](surreal-core-valuation-law/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the exact surreal core and the valuation laws of zero divisors (PR 1439): eight surviving mutations closed, a level-5 law added, its insufficiency shown by an example |
+| [level-five-criterion/README.md](level-five-criterion/README.md) | agy Helium and Neon, opencode Iceman and DeepSeek and the Advisor on the exact zero divisors of level 5 (PR 1469): fourteen surviving mutations closed, an example of Corollary 2 replaced, the open question narrowed to G(z) = 0 |
 | [hodgkin-kunneth-source/README.md](hodgkin-kunneth-source/README.md) | agy Neon low, a free opencode DeepSeek reader and a Sonnet counsel seat on the registration of Hodgkin's equivariant Künneth theorem (PR 1407) |
 | [bott-husemoller-sources/README.md](bott-husemoller-sources/README.md) | agy Helium and Neon, three opencode readers and a counsel panel of a Sonnet seat and grok on the registration of Bott's periodicity paper and Husemoller's cancellation theorem (PR 1411) |
 | [acquisition-decomposition/README.md](acquisition-decomposition/README.md) | agy Neon high, opencode DeepSeek and the Advisor on 13 claims and the count-level decomposition of 25 acquisitions (PR 1406) |
@@ -510,6 +512,9 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [ascella-fit-line-search-stop/README.md](ascella-fit-line-search-stop/README.md) | the Advisor, two free opencode readers and the hosted Codex round on the acceptance of a line-search stop at a verified optimum in the Ascella physical-model fits (issue 805) |
 | [ascella-synthesis-status/README.md](ascella-synthesis-status/README.md) | agy Helium, two free opencode readers, the Advisor and the hosted Codex round on the mission synthesis status and conclusions (PR 1414) |
 | [a5-kernel-second-star/README.md](a5-kernel-second-star/README.md) | agy Neon high (three passes), opencode DeepSeek, the Advisor and Codex on the A_5 kernel circuits on a second Garnet star and the held four-qubit Grover depth case |
+| [pauli-frame-spread/README.md](pauli-frame-spread/README.md) | GLM 5.3 and Mistral 5 Flash through vibe, a free opencode pair, five Claude readers, grok and the Advisor on the Pauli-frame experiments, their Garnet case and its mock run |
 | [macos-runners-variable/README.md](macos-runners-variable/README.md) | Two free opencode readers and the Advisor on the macOS jobs of `pr.yml` behind a repository variable (PR 1429) |
 | [experiment-digest-scripts/README.md](experiment-digest-scripts/README.md) | Two free opencode readers, NVIDIA and the Advisor on the `scripts/` files that `experiment_digest` leaves out (PR 1432) |
 | [padic-archive-section/README.md](padic-archive-section/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the p-adic section of the ChatGPT-archive note and its exact checks (PR 1437, PR 1443) |
+| [archive-lattice-point-tables/README.md](archive-lattice-point-tables/README.md) | agy Helium and Neon, opencode DeepSeek and the Advisor on the point-table section of the ChatGPT-archive note and its exact checks (PR 1457) |
+| [pr-keeps-fast-checks/README.md](pr-keeps-fast-checks/README.md) | A free opencode reader and the tier-three reader on `pr.yml` reduced to lint, types and spelling, with the test suites nightly in `full.yml` (PR 1454) |

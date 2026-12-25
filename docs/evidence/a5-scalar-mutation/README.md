@@ -6,7 +6,7 @@ input, in normal and `-O` modes. Every decision is an exact rational rank, kerne
 product; no random draw enters. [predictions.md](predictions.md) holds M1 to M20 as written before the runs they concern.
 M1 to M9 share a commit with the first record, so their order is documented by the author; M10 to M20 entered git in
 commits of their own ahead of the producer that tests them. M6, M10 (b), M12 (b), M17 and M18 failed, and each failure is
-kept with its mechanism. Ledger rows A5-684 to A5-695 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry
+kept with its mechanism. Ledger rows A5-684 to A5-695 of [the claim ledger](../a5-exceptional-fibers/README.md) carry
 the statements, and gororoba-math proves statements 1 to 4 in Lean ([machine proofs](#machine-proofs)).
 
 The question the record answers: which conclusions of the annihilator program ([nullity

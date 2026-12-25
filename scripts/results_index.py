@@ -289,12 +289,14 @@ class Index:
         findings = validator.rows()
         if any(set(row) != set(validator.COLUMNS) or any(value is None for value in row.values()) for row in findings):
             raise ValueError("invalid A5 ledger: row width differs from its header")
-        problems = validator.check(findings)
+        problems = validator.check(findings) + validator.check_filing()
         if problems:
             raise ValueError("invalid A5 ledger: " + "; ".join(problems))
         view["algebra_findings"] = {
             "path": findings_path.relative_to(ROOT).as_posix(),
             "sha256": research_state.digest(findings_path),
+            "resolved_path": validator.RESOLVED.relative_to(ROOT).as_posix(),
+            "resolved_sha256": research_state.digest(validator.RESOLVED),
             "rows": findings,
             "boundary": (
                 "A5 statuses and field restrictions retain the algebra ledger's meanings. "
