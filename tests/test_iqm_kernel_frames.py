@@ -1,7 +1,9 @@
 """The frame case of the A_5 kernel circuits: its jobs, and its verdict on planted shots."""
 
+import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -19,17 +21,20 @@ JOB_SEED = 2657
 def test_a_job_holds_copies_and_distinct_frames_of_one_pulse_pattern() -> None:
     circuits = case.job_circuits(case.patches()["second"], JOB_SEED)
     names = [c["name"] for c in circuits]
-    require(len(circuits) == 96 and len(set(names)) == 96, "96 names")
+    require(len(circuits) == 100 and len(set(names)) == 100, "100 names")
     groups: dict[str, list[frames.Instructions]] = {}
     copies: dict[str, list[frames.Instructions]] = {}
+    again: dict[str, list[frames.Instructions]] = {}
     for circuit in circuits:
         key, label = circuit["name"].rsplit("-", 1)
-        (copies if label[0] == "c" else groups).setdefault(key, []).append(circuit["instructions"])
+        {"c": copies, "f": groups, "r": again}[label[0]].setdefault(key, []).append(circuit["instructions"])
     require(all(len(v) == 2 and v[0] == v[1] for v in copies.values()), "two equal copies")
+    source = {c["name"]: c["instructions"] for c in circuits}
+    require(len(again) == 4 and all(v[0] == source[k + "-f00"] for k, v in again.items()), "one frame returns")
     for rows in groups.values():
         require(len(rows) == 10 and len({str(frames.pulses(r)) for r in rows}) == 1, "ten frames, one pattern")
         require(len({str(r) for r in rows}) == 10, "ten different frames")
-    require(all(sum(n.endswith(f"c{b}") for n in names[48 * b : 48 * b + 48]) == 8 for b in (0, 1)), "a copy a block")
+    require(all(sum(n.endswith(f"c{b}") for n in (names[:48], names[48:])[b]) == 8 for b in (0, 1)), "a copy a block")
 
 
 def tables(offset: float, frame_offset: float, spread: float, unstable: float = 0.0) -> list[case.Table]:
@@ -38,8 +43,12 @@ def tables(offset: float, frame_offset: float, spread: float, unstable: float = 
     for _ in range(2):
         table: case.Table = {}
         for operand, exact in case.plan.EXACT.items():
-            for label in ("c0", "c1", *(f"f{n:02d}" for n in range(10))):
+            repeated = 0.0
+            for label in ("c0", "c1", *(f"f{n:02d}" for n in range(10)), "r00"):
                 off = offset if label[0] == "c" else frame_offset + spread * draws.normal()
+                if label == "f00":
+                    repeated = off
+                off = repeated if label == "r00" else off
                 r = (exact + off - 8) / 8
                 for kind, half in (("cplx", 0.1 * (1 + r)), ("real", 0.1 * (1 - r))):
                     for sign, side in (("minus", -1), ("plus", 1)):
@@ -63,6 +72,35 @@ def tables(offset: float, frame_offset: float, spread: float, unstable: float = 
 def test_the_analysis_names_the_planted_case(planted: tuple[float, ...], name: str) -> None:
     found = case.judge(tables(*planted))
     require(all(row["verdict"] == name for row in found.values()), f"{found} is {name}")
+
+
+def test_a_flat_contrast_is_not_read() -> None:
+    flat = [{k: (n // 2, n) for k, (_, n) in t.items()} for t in tables(0.0, 0.0, 0.0)]
+    require(all(r["verdict"] == "unread" for r in case.judge(flat).values()), "no contrast, no reading")
+
+
+def test_a_stopped_sequence_reports_whole_stars_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    listed = json.loads((case.CASE_DIR / "cases.json").read_text(encoding="utf-8"))["jobs"]
+    compiled = json.loads((case.CASE_DIR / "prediction.json").read_text(encoding="utf-8"))["calibration_set"]
+    draws, names = np.random.default_rng(22823), iter(("first-a", "second-a", "second-b"))
+
+    def fake(_directory: Path) -> SimpleNamespace:
+        name = next(names)
+        row = next(j for j in listed if j["job"] == name)
+        widths = [case.base.block_of(case.base.operand_named(Path(c["file"]).stem[:4])).d + 1 for c in row["circuits"]]
+        return SimpleNamespace(
+            row=row,
+            completed_measurements=lambda: [{"m": draws.integers(0, 2, size=(50, w)).tolist()} for w in widths],
+            submission={"job": name, "qc": "garnet", "job_id": name},
+            results={"status": "completed"},
+            job={"compilation": {"calibration_set_id": compiled}},
+            billed_seconds=6,
+        )
+
+    monkeypatch.setattr(case.iqm_records, "read_run", fake)
+    found = case.analyze_runs([case.CASE_DIR] * 3, case.CASE_DIR)
+    require("incomplete" in found["stars"]["first"], "one job of two gives no verdict")
+    require(set(found["stars"]["second"]["operands"]) == {"s124", "s808"}, "a whole star is judged")
 
 
 def test_the_four_ceilings_fit_the_balance() -> None:

@@ -23,8 +23,8 @@ Readings 8 + 8 r before any subtraction, from `scripts/pauli_frame_plan.py`. The
 
 - **The errors are stable.** Copies of one circuit agree within 1.14 to 1.42 times shot noise. Models of the gate errors, 15 to 91 parameters, miss the same counts by 8 or more (exploratory fits).
 - **No gate-error model at hand names the cause.** The 15-parameter model misses the second star, which passed its test, by 24 per degree of freedom, against 22 and 15 for the first.
-- **The reference is displaced too.** s808 lies 1.6, -4.2, 3.7 standard errors off 8 in the three runs. Subtracting it moved the second star's s124 from 4.43 to 4.02. Before the subtraction s124 reads high in
-  all three, by 0.83, 0.41, 0.43 (7.5, 2.9, 1.9 standard errors). Whether the second star is free of the displacement is therefore open.
+- **The reference is displaced too.** s808 lies 1.6, -4.2, 3.7 standard errors off 8 in the three runs. Subtracting it moved the second star's s124 from 4.43 to 4.02. Before the subtraction s124 lies above 4 in
+  all three, by 0.83, 0.41, 0.43 (7.5, 2.9, 1.9 standard errors). The third value, on the second star, is not resolved. Whether that star is free of the displacement is open.
 
 ## The method
 
@@ -39,8 +39,8 @@ Both operands are framed. Each is judged against its own exact value, without a 
 |---|---|---|---|
 | Question | does the bias of a star depend on the compiled form? | does the same hold on another chip? | how far does one compiled circuit differ from its frames? |
 | Compiled circuits of s124 and s808 | 8, two copies a job | 8, two copies | none |
-| Frames | 10 random ones of each of the 8, new draws in every job | the same | marks 1011 and 0100, one iteration, 8 frames, 2 copies |
-| Circuits x shots | 96 x 5,000 a job, **four jobs** | 96 x 4,000 | 32 x 4,000 |
+| Frames | 10 random ones of each of the 8, new draws in every job; one frame of s124 twice | 10 of each | marks 1011 and 0100, one iteration, 8 frames, 2 copies |
+| Circuits x shots | 100 x 4,800 a job, **four jobs** | 96 x 4,000 | 32 x 4,000 |
 | Stars | two jobs on the first star, two on the second | three disjoint stars; every circuit runs on all three at once | the same three |
 | Order | shuffled within two blocks a job, each with one copy | the same | two blocks, shuffled |
 | Cost | 3.00 credits for 100 circuits x 5,000 shots on 2026-12-24, so about 12; 27 expire 2027-01-01T00:00Z | one job with the Grover part: 512,000 executions, 140 s by a fit on jobs with fewer circuits; ceiling 160 s | in that job |
@@ -51,18 +51,25 @@ unless every frame shows the same sequence of instructions in the submitted form
 ## Verdict for each operand and star, fixed before the run
 
 O is the reading of the pooled copies and F the mean over random frames, both less the exact value. The variance is shot noise times 1.54; the error of F uses the scatter of the frames where that is larger.
-Each is **displaced** at 3 standard errors and at least 0.3, a size above the 0.17 that relaxation gives s124.
+Each is **displaced** at 3 standard errors and at least 0.3, a size above the 0.18 that relaxation gives s124. Both readings use the ratio of the pooled frequencies.
 
-| O | F | Verdict | Meaning |
-|---|---|---|---|
-| not displaced | not displaced | quiet | no bias resolved |
-| displaced | not displaced, frames scatter at level 0.005 | frame-dependent | the bias belongs to the compiled form; the mean over frames removes it |
-| displaced | not displaced, no scatter | unresolved | |
-| displaced | displaced, same side | shared | every form carries the bias |
-| not displaced, or on the other side | displaced | hidden | every form carries a bias that the compiled circuit does not show |
+The run answers two questions, and the analysis reports both answers beside the verdict: **is the mean over frames biased, and do the frames differ?** A chip with several causes can answer yes to both.
 
-The verdict names a class, not a mechanism. In the simulation leakage reads "hidden" on s124 and coherent errors and crosstalk read "frame-dependent" where they displace O. The copies are a control: a
-chi-square between them above 1.54 per degree of freedom at level 0.001 voids the run.
+| O | F | Frames | Verdict | Meaning |
+|---|---|---|---|---|
+| not displaced | not displaced | any | quiet | no bias resolved |
+| displaced | not displaced | differ | frame-dependent | the compiled circuit is biased; the mean over frames is not, within 3 standard errors or 0.3 |
+| displaced | not displaced | no difference seen | unresolved | |
+| displaced | displaced, same side | any | shared | the mean over frames is biased, as the compiled circuit is |
+| not displaced, or on the other side | displaced | any | hidden | the mean over frames is biased, and the compiled circuit does not show that bias |
+
+The verdict names a class, not a mechanism. Controls:
+
+- a contrast below 5 standard errors is "unread";
+- equal circuits, the copies and one frame of s124 that is sent twice in a job, that disagree beyond 1.54 per degree of freedom at level 0.001 void the operand;
+- the kept share of the shots is compared over the circuits of a job, since a herald that depends on the frame would bias the readings.
+
+Two stars and two operands give four verdicts. The frames of a quiet operand "differ" by chance at level 0.005 each, 0.02 together.
 
 **Prediction.** O of s124 lies between +0.3 and +0.9 on the first star, and its frames spread by 0.3 to 0.5 on both. The verdict is open: the offsets of s808 change sign between runs, which favors
 "frame-dependent"; all offsets of s124 and s412 are positive, which favors "shared". An O of s124 within 3 standard errors of 4 on the first star counts against the stability of the displacement.
@@ -73,35 +80,44 @@ chi-square between them above 1.54 per degree of freedom at level 0.001 voids th
 
 Garnet, one star, two jobs:
 
-| Planted cause | operand | rms error, compiled | rms error, frame mean | quiet | frame-dependent | shared | hidden | unresolved |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| coherent errors, 0.05 rad per CZ phase | s124 | 0.58 | 0.23 | 0.55 | 0.30 | 0.04 | 0.03 | 0.08 |
-| coherent errors, 0.05 rad per CZ phase | s808 | 0.45 | 0.12 | 0.56 | 0.43 | 0.01 | 0.00 | 0.01 |
-| leakage, 0.05 of \|11> per CZ | s124 | 0.32 | 0.55 | 0.01 | 0.00 | 0.03 | 0.95 | 0.00 |
-| leakage, 0.05 of \|11> per CZ | s808 | 0.15 | 0.07 | 0.97 | 0.01 | 0.00 | 0.00 | 0.01 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.59 | 0.19 | 0.52 | 0.14 | 0.00 | 0.05 | 0.30 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.11 | 0.04 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
-| displacement of 0.75 in every circuit | s124 | 0.66 | 0.59 | 0.00 | 0.00 | 0.88 | 0.12 | 0.00 |
-| displacement of 0.75 in every circuit | s808 | 0.74 | 0.73 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
-| small errors, 0.01 rad | s124 | 0.20 | 0.18 | 0.96 | 0.00 | 0.00 | 0.02 | 0.02 |
-| small errors, 0.01 rad | s808 | 0.11 | 0.04 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
+| Planted cause | operand | rms error, compiled | rms error, frame mean | mean biased | frames differ | quiet | frame-dependent | shared | hidden | unresolved |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| coherent errors, 0.05 rad per CZ phase | s124 | 0.58 | 0.21 | 0.06 | 0.69 | 0.56 | 0.30 | 0.04 | 0.02 | 0.08 |
+| coherent errors, 0.05 rad per CZ phase | s808 | 0.45 | 0.12 | 0.01 | 0.91 | 0.56 | 0.43 | 0.01 | 0.00 | 0.01 |
+| leakage, 0.05 of \|11> per CZ | s124 | 0.32 | 0.54 | 0.98 | 0.03 | 0.02 | 0.00 | 0.03 | 0.95 | 0.00 |
+| leakage, 0.05 of \|11> per CZ | s808 | 0.15 | 0.07 | 0.00 | 0.53 | 0.97 | 0.01 | 0.00 | 0.00 | 0.01 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.59 | 0.18 | 0.04 | 0.24 | 0.54 | 0.12 | 0.00 | 0.04 | 0.30 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.12 | 0.05 | 0.00 | 0.03 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
+| displacement of 0.75 in every circuit | s124 | 0.66 | 0.59 | 1.00 | 0.00 | 0.00 | 0.00 | 0.87 | 0.13 | 0.00 |
+| displacement of 0.75 in every circuit | s808 | 0.74 | 0.73 | 1.00 | 0.03 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
+| small errors, 0.01 rad | s124 | 0.20 | 0.17 | 0.02 | 0.00 | 0.96 | 0.00 | 0.00 | 0.02 | 0.02 |
+| small errors, 0.01 rad | s808 | 0.12 | 0.05 | 0.00 | 0.03 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
+| coherent errors and leakage of 0.02 | s124 | 0.57 | 0.34 | 0.29 | 0.64 | 0.46 | 0.21 | 0.09 | 0.21 | 0.04 |
+| coherent errors and leakage of 0.02 | s808 | 0.44 | 0.13 | 0.00 | 0.89 | 0.57 | 0.42 | 0.00 | 0.00 | 0.01 |
+| coherent errors and a displacement of 0.4 | s124 | 0.69 | 0.27 | 0.15 | 0.69 | 0.44 | 0.34 | 0.05 | 0.10 | 0.06 |
+| coherent errors and a displacement of 0.4 | s808 | 0.60 | 0.39 | 0.62 | 0.91 | 0.14 | 0.23 | 0.33 | 0.29 | 0.00 |
 
 Kingston, one star:
 
-| Planted cause | operand | rms error, compiled | rms error, frame mean | quiet | frame-dependent | shared | hidden | unresolved |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| coherent errors, 0.05 rad per CZ phase | s124 | 0.64 | 0.18 | 0.50 | 0.40 | 0.00 | 0.01 | 0.08 |
-| coherent errors, 0.05 rad per CZ phase | s808 | 0.48 | 0.14 | 0.58 | 0.41 | 0.00 | 0.00 | 0.01 |
-| leakage, 0.05 of \|11> per CZ | s124 | 0.27 | 0.46 | 0.20 | 0.00 | 0.01 | 0.78 | 0.00 |
-| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.10 | 0.99 | 0.01 | 0.00 | 0.00 | 0.01 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.72 | 0.13 | 0.37 | 0.27 | 0.00 | 0.01 | 0.35 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.13 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
-| displacement of 0.75 in every circuit | s124 | 0.73 | 0.68 | 0.00 | 0.00 | 0.94 | 0.06 | 0.00 |
-| displacement of 0.75 in every circuit | s808 | 0.76 | 0.75 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
-| small errors, 0.01 rad | s124 | 0.18 | 0.10 | 0.98 | 0.00 | 0.00 | 0.00 | 0.01 |
-| small errors, 0.01 rad | s808 | 0.13 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
+| Planted cause | operand | rms error, compiled | rms error, frame mean | mean biased | frames differ | quiet | frame-dependent | shared | hidden | unresolved |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| coherent errors, 0.05 rad per CZ phase | s124 | 0.64 | 0.17 | 0.01 | 0.77 | 0.51 | 0.40 | 0.00 | 0.01 | 0.08 |
+| coherent errors, 0.05 rad per CZ phase | s808 | 0.48 | 0.13 | 0.00 | 0.88 | 0.58 | 0.41 | 0.00 | 0.00 | 0.01 |
+| leakage, 0.05 of \|11> per CZ | s124 | 0.27 | 0.45 | 0.78 | 0.09 | 0.22 | 0.00 | 0.01 | 0.77 | 0.00 |
+| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.10 | 0.00 | 0.44 | 0.99 | 0.01 | 0.00 | 0.00 | 0.01 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.72 | 0.13 | 0.01 | 0.42 | 0.37 | 0.27 | 0.00 | 0.01 | 0.35 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.13 | 0.05 | 0.00 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
+| displacement of 0.75 in every circuit | s124 | 0.73 | 0.68 | 1.00 | 0.01 | 0.00 | 0.00 | 0.94 | 0.06 | 0.00 |
+| displacement of 0.75 in every circuit | s808 | 0.76 | 0.75 | 1.00 | 0.05 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
+| small errors, 0.01 rad | s124 | 0.18 | 0.10 | 0.00 | 0.01 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
+| small errors, 0.01 rad | s808 | 0.13 | 0.05 | 0.00 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
+| coherent errors and leakage of 0.02 | s124 | 0.62 | 0.28 | 0.10 | 0.73 | 0.53 | 0.32 | 0.03 | 0.07 | 0.06 |
+| coherent errors and leakage of 0.02 | s808 | 0.47 | 0.14 | 0.00 | 0.87 | 0.62 | 0.37 | 0.00 | 0.00 | 0.01 |
+| coherent errors and a displacement of 0.4 | s124 | 0.79 | 0.36 | 0.29 | 0.77 | 0.29 | 0.37 | 0.11 | 0.18 | 0.04 |
+| coherent errors and a displacement of 0.4 | s808 | 0.64 | 0.42 | 0.40 | 0.88 | 0.23 | 0.36 | 0.19 | 0.21 | 0.01 |
 
-- Frames bring the rms error of s124 from 0.58 to 0.23 under coherent errors. **Under leakage they raise it from 0.32 to 0.55.** Frames are no general repair.
+- Frames bring the rms error of s124 from 0.58 to 0.21 under coherent errors. **Under leakage they raise it from 0.32 to 0.54.** Frames are no general repair.
+- Causes that act together spread over the classes. The two answers stay right one by one: a bias of the mean is reported in 0.62 of the runs on s808 when 0.4 is common to all circuits.
 - Four jobs on one star give "frame-dependent" on s124 in 0.50 of the coherent devices, two in 0.30. The rate counts devices without a displacement, too. The other classes gain little, so the four
   jobs cover both stars.
 
@@ -133,6 +149,6 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
 
 - The simulation holds five causes. A chip can combine them or show another; the rule needs none of them, and its rates do.
 - Every circuit of a frame is a new draw, so F averages 20 draws of each circuit on a Garnet star and 10 on a Kingston star.
-- The herald of Garnet drops 28 percent of the shots on a measurement before the circuit starts, so the drop should not depend on the outcome (argument, not checked on data).
+- The herald of Garnet drops 28 percent of the shots on a measurement before the circuit starts, so the drop should not depend on the frame. The analysis reports the scatter of the kept share.
 - The price of a Kingston job with 128 circuits is an extrapolation.
 - The algebra is exact and known. These runs measure chips, and none is a quantum speedup.

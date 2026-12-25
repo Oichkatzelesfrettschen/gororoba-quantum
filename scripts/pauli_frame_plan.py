@@ -6,9 +6,10 @@ The verdict uses no model of the errors. The reading O of the compiled circuits 
 displaced when they lie three standard errors and at least 0.3 off that value. O displaced alone is "frame-dependent"
 when the frames scatter beyond noise (level 0.005) and "unresolved" when they do not; F on the side of O is "shared";
 F displaced without O, or on the other side, is "hidden", a bias that the compiled circuit does not show; neither is
-"quiet". The variance is shot noise times decision.PHI, as in the retained analyses, which covers the disagreement of
-the copies seen so far. The planted causes: coherent errors, leakage that moves population, a ZZ phase between
-spectator leaves, a displacement of 0.75 common to all circuits, and small errors alone.
+"quiet"; a contrast below five standard errors is "unread". The variance is shot noise times decision.PHI, as in the
+retained analyses, which covers the disagreement of the copies seen so far. The planted causes: coherent errors,
+leakage that moves population, a ZZ phase between spectator leaves, a displacement of 0.75 common to all circuits,
+small errors alone, and coherent errors together with leakage or a common displacement.
 retained: the readings before subtraction and the agreement of the copies in the three runs on Garnet.
 grover: one-iteration Grover circuits in random frames, two copies each in two blocks, on the same Kingston placements;
 the covariance of the two copies over frames against its permutation distribution within a block.
@@ -49,11 +50,13 @@ KINGSTON = ROOT / "results/live/2026-12-23T182812.294608Z/record.json"
 EXACT = {"s124": 4.0, "s808": 8.0}
 # jobs: each holds two copies of the eight compiled circuits and ten random frames of each
 JOBS = {"garnet": (2, 4), "kingston": (1,)}
-SHOTS, KEPT = {"garnet": 5000, "kingston": 4000}, {"garnet": 0.72, "kingston": 1.0}
+SHOTS, KEPT = {"garnet": 4800, "kingston": 4000}, {"garnet": 0.72, "kingston": 1.0}
 COPIES, FRAMES = 2, 10
 DRIFT = 0.0045  # spread of a selector probability between copies of one circuit in the first retained run
 SIMULATION_SEED = 53923  # index 45 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json; the case takes 41 to 44
-CAUSES = ("coherent", "leakage", "crosstalk", "shared", "small")
+CAUSES = ("coherent", "leakage", "crosstalk", "shared", "small", "coherent and leakage", "coherent and shared")
+SHIFT = {"shared": 0.75, "coherent and shared": 0.4}
+VISIBLE = 5.0  # standard errors of the contrast below which a reading is not read
 DEVICES, TRIALS, GROVER_FRAMES, GROVER_SHOTS = 48, 200, 8, 4000
 DISPLACED, SMALLEST = 3.0, 0.3  # standard errors and size of a displaced reading
 
@@ -86,9 +89,9 @@ def errors(size: float, seed: int, loss: float) -> model.Array:
 
 
 def planted(cause: str, seed: int, loss: float) -> model.Array:
-    x = errors(0.05 if cause == "coherent" else 0.01, seed, loss)
-    if cause == "leakage":
-        x[model.PARAMETERS : model.PARAMETERS + 3] = 0.05
+    x = errors(0.05 if cause.startswith("coherent") else 0.01, seed, loss)
+    if "leakage" in cause:
+        x[model.PARAMETERS : model.PARAMETERS + 3] = 0.05 if cause == "leakage" else 0.02
     if cause == "crosstalk":
         x[model.PARAMETERS + 3] = 0.06
     return x
@@ -121,13 +124,21 @@ def kernel_device(item: tuple[str, str, int]) -> dict[str, Any]:
 def ratio(p: model.Array) -> model.Array:
     """r of one operand from its selector-zero probabilities in sorted key order: cplx minus, plus, real minus, plus."""
     c, a = p[..., 1] - p[..., 0], p[..., 3] - p[..., 2]
-    return np.asarray((c - a) / (c + a))
+    return np.asarray((c - a) / np.where(c + a == 0, np.nan, c + a))
 
 
 def ratio_variance(p: model.Array, kept: model.Array | float) -> model.Array:
     c, a = p[..., 1] - p[..., 0], p[..., 3] - p[..., 2]
     shot = decision.PHI * p * (1 - p) / kept
-    return np.asarray(4 * (a**2 * shot[..., :2].sum(-1) + c**2 * shot[..., 2:].sum(-1)) / (c + a) ** 4)
+    return np.asarray(
+        4 * (a**2 * shot[..., :2].sum(-1) + c**2 * shot[..., 2:].sum(-1)) / np.where(c + a == 0, np.nan, c + a) ** 4
+    )
+
+
+def visible(p: model.Array, kept: float) -> model.Array:
+    """Whether the contrast under the ratio lies VISIBLE standard errors from zero."""
+    contrast = p[..., 1] - p[..., 0] + p[..., 3] - p[..., 2]
+    return np.asarray(contrast >= VISIBLE * np.sqrt(decision.PHI * (p * (1 - p)).sum(-1) / kept))
 
 
 def verdict(
@@ -139,13 +150,14 @@ def verdict(
     o = 8 + 8 * ratio(pooled) - exact
     se_o = 8 * np.sqrt(ratio_variance(pooled, number * kept))
     single = 8 + 8 * ratio(framed) - exact
-    f, scatter = single.mean(1), single.var(1, ddof=1)
+    f, scatter = 8 + 8 * ratio(framed.mean(1)) - exact, single.var(1, ddof=1)
     noise = 64 * ratio_variance(framed, kept_framed or kept).mean(1)
     se_f = np.sqrt(np.maximum(scatter, noise) / count)
     moved_o = np.abs(o) >= np.maximum(DISPLACED * se_o, SMALLEST)
     moved_f = np.abs(f) >= np.maximum(DISPLACED * se_f, SMALLEST)
     spread = scatter * (count - 1) / noise > chi2.ppf(0.995, count - 1)
     together = moved_o & moved_f & (o * f > 0)
+    read = visible(pooled, number * kept) & visible(framed.mean(1), count * (kept_framed or kept))
     return {
         "compiled": o,
         "compiled_se": se_o,
@@ -153,11 +165,13 @@ def verdict(
         "frames_se": se_f,
         "sigma": np.sqrt(np.maximum(0, scatter - noise)),
         "spread": spread,
-        "quiet": ~moved_o & ~moved_f,
-        "frame_dependent": moved_o & ~moved_f & spread,
-        "unresolved": moved_o & ~moved_f & ~spread,
-        "shared": together,
-        "hidden": moved_f & ~together,
+        "mean_biased": moved_f,
+        "unread": ~read,
+        "quiet": read & ~moved_o & ~moved_f,
+        "frame_dependent": read & moved_o & ~moved_f & spread,
+        "unresolved": read & moved_o & ~moved_f & ~spread,
+        "shared": read & together,
+        "hidden": read & moved_f & ~together,
     }
 
 
@@ -293,7 +307,7 @@ def plan() -> dict[str, Any]:
         for cause in CAUSES:
             found = ordered_map(kernel_device, [(machine, cause, n) for n in range(DEVICES)], min_items=1)
             for jobs in options:
-                shift = 0.75 if cause == "shared" else 0.0
+                shift = SHIFT.get(cause, 0.0)
                 rows = ordered_map(kernel_trials, [(d, machine, jobs, shift, n) for n, d in enumerate(found)])
                 out[machine][f"{jobs} jobs"][cause] = {o: kernel_summary([r[o] for r in rows]) for o in EXACT}
     out["grover"] = {}

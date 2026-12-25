@@ -46,7 +46,7 @@ Verdict: change first. That head fitted 15 gate errors to the frames and predict
   the first star. The largest models predict the other run worse.
 - Control, asked for by the Advisor: the same model on the second star, whose reading passed. It leaves 24, and 13 with free readout. The model is inadequate on every star, so its fit names no cause.
 
-This read covered the superseded design. The order set by the owner asks for no further reader of the present one.
+This read covered the superseded design. The owner then asked for further reads of the present one.
 
 ## Advisor, head f0f1807aa
 
@@ -58,3 +58,21 @@ This read covered the superseded design. The order set by the owner asks for no 
 | 4. s124 reads high on both stars; ask the owner about two jobs on each | Adopted as the recommendation: the rates of two jobs a star are close to those of four. The owner decides with the price |
 | 5. The answer about the herald is an argument | Labeled so |
 | 6. Garnet's submitted form must keep both quarter turns | A check of the mock run |
+
+## Free OpenCode pair, head 7b6e0efd7
+
+`opencode-go/iceman-contributor-free` and `opencode-go/beam-contributor#high`. Both: fix first. Both recomputed the retained table and confirmed the selector bit, the ceilings and the frame construction.
+
+| Finding | Disposition |
+|---|---|
+| Mixed causes make "shared" and "hidden" false as worded (both) | Confirmed by a simulation of five mixtures. The meanings now speak of the mean over frames, the two answers are reported beside the verdict, and two mixtures join the simulated table |
+| A stopped sequence raises an error, though the case promises a report (Iceman) | Fixed, with a test |
+| O is a ratio of means and F a mean of ratios; a vanishing contrast falls into a quiet cell (both) | Fixed: one estimator, and "unread" below 5 standard errors of the contrast |
+| No check of the submitted form on Garnet (Iceman) | The builder refuses frames of one circuit with different pulse patterns. The compiler's rule, one SX pulse for a quarter turn of any phase, is read from the vendor's source; its output is not visible |
+| No statement for four verdicts together; the void test has 12 degrees of freedom, not 4 (both) | Stated. The number 4 stood in the brief and not in the plan |
+| "s124 reads high on both stars" at 1.9 standard errors (both) | Accepted: the text calls the value on the second star not resolved |
+| That offset is an artifact of the reference (Beam) | Not adopted: it presumes that the subtraction is right, and the offset of s808 is itself unexplained |
+| The herald could depend on the frame (Beam) | The analysis reports the scatter of the kept share |
+| The kept shots enter as one harmonic mean (Beam) | Kept: they vary little between circuits, and the kept share is reported |
+| Do repeats of one frame scatter like different frames? (Iceman) | Taken: one frame of s124 is sent twice in every job, in the four free places. The shots went from 5,000 to 4,800 to hold the executions |
+| Frame s808 alone on the second star (Beam) | Contained in the present jobs |

@@ -2080,6 +2080,13 @@
    "value": 2657,
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 54
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "default_rng",
+   "value": 22823,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 56
   }
  ],
  "runtime": [

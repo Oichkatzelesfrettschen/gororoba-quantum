@@ -1,7 +1,8 @@
 """IQM Garnet case of the A_5 kernel circuits in random Pauli frames, on two stars (docs/design/pauli-frame-spread.md).
 
 Four jobs, two per star in the order first, second, second, first. A job holds, for each of the eight selector circuits
-of the operands s124 and s808, two copies as compiled and ten random frames, in two blocks shuffled on their own. The
+of the operands s124 and s808, two copies as compiled and ten random
+frames, and one frame of s124 a second time, in two blocks shuffled on their own. The
 compiled circuits are those of the replicate, moved qubit for qubit onto the second star as in the case of 2026-12-24.
 Every noiseless circuit reads the exact selector difference of its operand before the case is written.
 
@@ -11,7 +12,7 @@ the dispersion decision.PHI at level 0.001 void the star.
 
 Usage: "$PYTHON" scripts/iqm_kernel_frames.py build DIR (--calibration SRC | --live)
        "$PYTHON" scripts/iqm_kernel_frames.py check DIR
-       "$PYTHON" scripts/iqm_kernel_frames.py analyze RUN_DIR RUN_DIR RUN_DIR RUN_DIR [--case-dir DIR] [--out FILE]
+       "$PYTHON" scripts/iqm_kernel_frames.py analyze RUN_DIR... [--case-dir DIR] [--out FILE]
 """
 
 from __future__ import annotations
@@ -47,10 +48,12 @@ JOBS = {"first-a": ("first", 41), "second-a": ("second", 42), "second-b": ("seco
 OPERANDS = tuple(plan.EXACT)
 KINDS, SIGNS = ("cplx", "real"), ("minus", "plus")
 BLOCKS = 2
-SHOTS = 5000
+REPEATED = "s124"  # the operand whose frame f00 returns in the second block, as a repeat of one frame
+SHOTS = plan.SHOTS["garnet"]
 MAX_CREDITS = 6.5  # four ceilings stay within the balance of 27 credits
 OVERRUN = 1.5  # of the modeled runtime; 2.3 times the 5.17 s that a job of this size took on 2026-12-24
 VOID = 0.001
+CELLS = ("unread", "quiet", "frame_dependent", "unresolved", "shared", "hidden")
 QUESTION = (
     "On two Garnet stars, does the bias of the kernel readings s124 and s808 belong to the compiled circuit or to "
     "every Pauli frame of it?"
@@ -87,8 +90,10 @@ def job_circuits(patch: tuple[str, ...], seed: int) -> list[dict[str, Any]]:
     keys = [(o, k, s) for o in OPERANDS for k in KINDS for s in SIGNS]
     source = {key: star.source_circuit(key[0], key[1], key[2] == "plus", patch)["instructions"] for key in keys}
     exact = {(o, k): base.ideal_difference(base.block_of(base.operand_named(o)), k) for o in OPERANDS for k in KINDS}
+    first: list[dict[str, Any]] = []
+    patterns: dict[tuple[str, str, str], Any] = {}
     for block in range(BLOCKS):
-        rows = []
+        rows = [{"name": c["name"].replace("-f00", "-r00"), "instructions": c["instructions"]} for c in first]
         for number in range(plan.FRAMES // BLOCKS + 1):
             label = f"c{block}" if number == 0 else f"f{block * (plan.FRAMES // BLOCKS) + number - 1:02d}"
             zero = {}
@@ -97,6 +102,10 @@ def job_circuits(patch: tuple[str, ...], seed: int) -> list[dict[str, Any]]:
                 circuit = {"name": "-".join((*key, label)), "instructions": steps}
                 zero[key] = checked(circuit, key[0], patch)
                 rows.append(circuit)
+                if number and patterns.setdefault(key, frames.pulses(steps)) != frames.pulses(steps):
+                    raise ValueError(f"{circuit['name']}: another pulse pattern than the first frame")
+                if label == "f00" and key[0] == REPEATED:
+                    first.append(circuit)
             for (operand, kind), ideal in exact.items():
                 found = zero[(operand, kind, "plus")] - zero[(operand, kind, "minus")]
                 if abs(found - ideal) > 1e-8:
@@ -189,38 +198,65 @@ def zeros_of(run: iqm_records.Run) -> Table:
     return out
 
 
+def disagreement(rows: Any) -> float:
+    """Chi-square of the zeros of equal circuits, (copy, circuit, zeros and shots), against their pooled share."""
+    p, kept = rows[..., 0] / rows[..., 1], rows[..., 1]
+    pooled = rows[..., 0].sum(0) / kept.sum(0)
+    return float((kept * (p - pooled) ** 2 / (pooled * (1 - pooled))).sum())
+
+
+def number(value: Any) -> float | None:
+    return round(float(value), 4) if np.isfinite(value) else None
+
+
 def judge(tables: list[Table]) -> dict[str, Any]:
-    """Verdict per operand from the jobs of one star."""
+    """Verdict per operand from the jobs of one star, with the two answers it combines."""
     out: dict[str, Any] = {}
+    keys = [(k, s) for k in KINDS for s in SIGNS]
     for operand, exact in plan.EXACT.items():
-        keys = [(k, s) for k in KINDS for s in SIGNS]
 
-        def rows(letter: str, name: str = operand, columns: list[tuple[str, str]] = keys) -> Any:
-            labels = [sorted({k[3] for k in t if k[3][0] == letter}) for t in tables]
-            return np.array(
-                [[t[(name, *c, n)] for c in columns] for t, names in zip(tables, labels, strict=True) for n in names],
-                dtype=float,
-            )
+        def rows(table: Table, letter: str, name: str = operand) -> list[list[tuple[int, int]]]:
+            labels = sorted({k[3] for k in table if k[0] == name and k[3][0] == letter})
+            return [[table[(name, *c, n)] for c in keys] for n in labels]
 
-        copies, framed = rows("c"), rows("f")
-        p, kept = copies[..., 0] / copies[..., 1], copies[..., 1]
-        pooled = copies[..., 0].sum(0) / kept.sum(0)
-        total = float((kept * (p - pooled) ** 2 / (pooled * (1 - pooled))).sum())
-        freedom = (len(copies) - 1) * len(keys)
-        shots = float(len(copies) * 4 / (1 / copies[..., 1]).sum())
-        shots_framed = float(len(framed) * 4 / (1 / framed[..., 1]).sum())
-        found = plan.verdict(p[None], (framed[..., 0] / framed[..., 1])[None], shots, exact, shots_framed)
-        cells = [c for c in ("quiet", "frame_dependent", "unresolved", "shared", "hidden") if found[c][0]]
+        copies = np.array([r for t in tables for r in rows(t, "c")], dtype=float)
+        framed = np.array([r for t in tables for r in rows(t, "f")], dtype=float)
+        total, freedom = disagreement(copies), (len(copies) - 1) * len(keys)
+        for table in tables:
+            for again in rows(table, "r"):
+                total += disagreement(np.array([rows(table, "f")[0], again], dtype=float))
+                freedom += len(keys)
+        shots, shots_framed = (float(v[..., 1].size / (1 / v[..., 1]).sum()) for v in (copies, framed))
+        found = plan.verdict(
+            (copies[..., 0] / copies[..., 1])[None],
+            (framed[..., 0] / framed[..., 1])[None],
+            shots,
+            exact,
+            shots_framed,
+        )
+        cells = [c for c in CELLS if found[c][0]]
         void = bool(chi2.sf(total / decision.PHI, freedom) < VOID)
-        numbers = {k: round(float(found[k][0]), 4) for k in ("compiled", "compiled_se", "frames", "frames_se", "sigma")}
+        numbers = {k: number(found[k][0]) for k in ("compiled", "compiled_se", "frames", "frames_se", "sigma")}
         out[operand] = {
             "verdict": "void" if void else cells[0],
+            "mean_over_frames_biased": bool(found["mean_biased"][0]),
+            "frames_differ": bool(found["spread"][0]),
             **numbers,
-            "spread": bool(found["spread"][0]),
-            "copies": {"chi_square": round(total, 2), "freedom": freedom},
-            "single_frames": [round(float(v), 3) for v in 8 + 8 * plan.ratio(framed[..., 0] / framed[..., 1]) - exact],
+            "equal_circuits": {"chi_square": round(total, 2), "freedom": freedom},
+            "single_frames": [number(v) for v in 8 + 8 * plan.ratio(framed[..., 0] / framed[..., 1]) - exact],
         }
     return out
+
+
+def kept_shares(tables: list[Table], shots: int) -> dict[str, float]:
+    """Heralded share of the shots, and the chi-square of its scatter over the circuits of each job."""
+    total, freedom, kept = 0.0, 0, []
+    for table in tables:
+        share = np.array([n for _, n in table.values()]) / shots
+        total += float((shots * (share - share.mean()) ** 2 / (share.mean() * (1 - share.mean()))).sum())
+        freedom += len(share) - 1
+        kept.append(share.mean())
+    return {"mean": round(float(np.mean(kept)), 4), "chi_square": round(total, 1), "freedom": freedom}
 
 
 def analyze_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
@@ -240,9 +276,13 @@ def analyze_runs(run_dirs: list[Path], case_dir: Path) -> dict[str, Any]:
             raise iqm_records.RecordError(f"{directory.name}: compiled against another calibration set, {compiled}")
         seen[name] = {"run": directory.name, "job_id": run.submission["job_id"], "billed_seconds": run.billed_seconds}
         tables[JOBS[name][0]].append(zeros_of(run))
-    if set(seen) != set(JOBS):
-        raise iqm_records.RecordError(f"the four jobs are needed, found {sorted(seen)}")
-    return {"schema": "iqm-kernel-frames-analysis-v1", "runs": seen, "stars": {k: judge(t) for k, t in tables.items()}}
+    stars: dict[str, dict[str, Any]] = {}
+    for name, found in tables.items():
+        if found:
+            whole = len(found) == sum(which == name for which, _ in JOBS.values())
+            stars[name] = {"operands": judge(found)} if whole else {"incomplete": "one job of two, no verdict"}
+            stars[name]["kept"] = kept_shares(found, SHOTS)
+    return {"schema": "iqm-kernel-frames-analysis-v1", "runs": seen, "stars": stars}
 
 
 def main() -> int:
@@ -255,7 +295,7 @@ def main() -> int:
     group.add_argument("--live", action="store_true")
     sub.add_parser("check").add_argument("directory", type=Path)
     analyze = sub.add_parser("analyze")
-    analyze.add_argument("run_dirs", type=Path, nargs=4)
+    analyze.add_argument("run_dirs", type=Path, nargs="+")
     analyze.add_argument("--case-dir", type=Path, default=CASE_DIR)
     analyze.add_argument("--out", type=Path)
     args = parser.parse_args()

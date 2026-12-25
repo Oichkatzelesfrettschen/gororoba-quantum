@@ -1,10 +1,10 @@
 # IQM Garnet: the A_5 kernel circuits in random Pauli frames on two stars
 
-Status: built, awaiting the owner's approval. Nothing is submitted.
+Status: built. The owner approved the mock and the four jobs within the limits below, to follow the review chain (question tool, 2026-12-24). Nothing is submitted.
 
 - Case directory: [a5-kernel-frames-garnet](../../cases/a5-kernel-frames-garnet/cases.json), built by `scripts/iqm_kernel_frames.py`.
-- `cases.json` sha256 `4d6b3d9fda34b4f103a5c3711fa6b82c9c0470edd07bf132509f258f9d73c276`; `prediction.json` sha256
-  `833a9300c3cbc6907d2f1241f9499300e6d19661a320ecf3ca1d985e3c9d83e7` (bound as `prediction_sha256`).
+- `cases.json` sha256 `e046394e34277eb6a69610f68aef1ccab9b7728496132b1d4da69a86dc70b7f9`; `prediction.json` sha256
+  `9e6940e93ac8c81ddc57226c1a4e060a00da5a5fa17d09d33bd2d5a3abf1bd00` (bound as `prediction_sha256`).
 - Calibration set `092df1e6-353e-47ee-bec8-700b0bde5bd5`, the set of the second-star run of 2026-12-24.
 - Backend `iqm:garnet`, 0.50 credits per second. Balance 27.00 credits, expiring 2027-01-01T00:00Z (December 31, 4:00 PM Pacific), read 2026-12-24.
 - Design, reviews and simulated rates: [pauli-frame-spread.md](../../../../docs/design/pauli-frame-spread.md).
@@ -16,8 +16,8 @@ the compiled circuit, so that the mean over equivalent circuits removes it, or d
 
 ## Jobs
 
-Four jobs, `first-a`, `second-a`, `second-b` and `first-b`, each 96 circuits x 5,000 shots on one star: first QB13, QB3, QB8, QB9; second QB11, QB17, QB16, QB20. A job holds two copies of the
-eight compiled selector circuits and ten random frames of each, new in every job, in two shuffled blocks. The seeds are indices 41 to 44 of an ANU draw. Heralding on zeros and one active reset cycle, as in the
+Four jobs, `first-a`, `second-a`, `second-b` and `first-b`, each 100 circuits x 4,800 shots on one star: first QB13, QB3, QB8, QB9; second QB11, QB17, QB16, QB20. A job holds two copies of the
+eight compiled selector circuits and ten random frames of each, new in every job, in two shuffled blocks. One frame of s124 is sent in both blocks. The seeds are indices 41 to 44 of an ANU draw. Heralding on zeros and one active reset cycle, as in the
 earlier runs.
 
 The builder refuses a circuit pair whose noiseless selector difference is not the exact one. All frames of a circuit have one pulse pattern.
@@ -27,15 +27,16 @@ The builder refuses a circuit pair whose noiseless selector difference is not th
 Per star and operand, from two jobs: O is the reading of the pooled copies and F the mean over 20 frames, both less the exact value, with variance 1.54 times shot noise and, for F, the scatter of the frames
 where that is larger. Each is displaced at 3 standard errors and at least 0.3.
 
-| O | F | Verdict |
-|---|---|---|
-| not displaced | not displaced | quiet |
-| displaced | not displaced, frames scatter at level 0.005 | frame-dependent |
-| displaced | not displaced, no scatter | unresolved |
-| displaced | displaced, same side | shared |
-| not displaced, or on the other side | displaced | hidden |
+| O | F | Frames | Verdict | Meaning |
+|---|---|---|---|---|
+| not displaced | not displaced | any | quiet | no bias resolved |
+| displaced | not displaced | differ | frame-dependent | the compiled circuit is biased; the mean over frames is not, within 3 standard errors or 0.3 |
+| displaced | not displaced | no difference seen | unresolved | |
+| displaced | displaced, same side | any | shared | the mean over frames is biased, as the compiled circuit is |
+| not displaced, or on the other side | displaced | any | hidden | the mean over frames is biased, and the compiled circuit does not show that bias |
 
-Copies that disagree beyond 1.54 per degree of freedom at level 0.001 void that operand on that star.
+The analysis reports two answers beside the verdict: whether the mean over frames is biased, and whether the frames differ. A contrast below 5 standard errors is "unread". Equal circuits (the copies and the repeated frame)
+that disagree beyond 1.54 per degree of freedom at level 0.001 void that operand on that star.
 
 **Prediction.** O of s124 lies between +0.3 and +0.9 on the first star, and its frames spread by 0.3 to 0.5 on both. The verdict is open. An O of s124 on the first star that is not displaced counts against
 the stability of the displacement.
@@ -46,7 +47,7 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 
 ## Cost
 
-- Three jobs of 80 to 100 circuits on these stars billed 6 to 8 s. Expected here: 6 to 8 s a job, **12 to 16 credits together**. The runtime model gives 7.94 s a job.
+- Three jobs of 80 to 100 circuits on these stars billed 6 to 8 s. Expected here: 6 to 8 s a job, **12 to 16 credits together**. The runtime model gives 7.96 s a job.
 - Ceiling 6.5 credits a job (13 s, cancel at 12 s), 26 together. It clears 1.5 times the modeled runtime. `garnet:mock` costs 0.
 
 ## Steps before a submission

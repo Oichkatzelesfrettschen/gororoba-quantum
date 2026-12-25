@@ -31,22 +31,22 @@
  },
  "jobs": {
   "first-a": {
-   "expected_runtime": 7.941,
+   "expected_runtime": 7.959,
    "seed": 21753,
    "star": "first"
   },
   "first-b": {
-   "expected_runtime": 7.941,
+   "expected_runtime": 7.959,
    "seed": 31261,
    "star": "first"
   },
   "second-a": {
-   "expected_runtime": 7.941,
+   "expected_runtime": 7.959,
    "seed": 40052,
    "star": "second"
   },
   "second-b": {
-   "expected_runtime": 7.941,
+   "expected_runtime": 7.959,
    "seed": 33395,
    "star": "second"
   }
