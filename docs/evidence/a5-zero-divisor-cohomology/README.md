@@ -5,7 +5,7 @@ C^15 = {(u, mu, v)}, u and v in C^7, with
 
     Q = u.u + mu^2 + v.v,    G = Q^2 - 4 ((u.u)(v.v) - (u.v)^2),
 
-and both unit sections are connected. This record finds the rational cohomology of each.
+and both unit sections are connected. This record finds the rational cohomology of each, of their intersection and of their union, the set of all unit zero divisors.
 
 ## Theorem
 
@@ -17,6 +17,9 @@ Let P(Q) and P(G) be the projective hypersurfaces in P^14, and S(Q) and S(G) the
 | S(Q) = V_2(R^15) | 1 in the degrees 0 and 27 |
 | P(G) | 1 in the degrees 0, 2, ..., 22, 26 and 13; 2 in the degree 24 |
 | S(G) | 1 in the degrees 0, 13, 14, 24, 25 and 27 |
+| X = P(Q) n P(G) | 1 in the degrees 0, 2, ..., 24 except 2 in the degree 14 |
+| P(Q) u P(G) | 1 in the degrees 0, 2, ..., 22, 13 and 15; 2 in the degrees 24 and 26 |
+| S(Q) u S(G), the unit zero divisors | 1 in the degrees 0, 13, 14, 15, 16, 24, 25 and 26; 2 in the degree 27 |
 
 The projective V(Q), V(G), V(Q) n V(G) and V(Q) u V(G) have the Euler characteristic 14 each.
 
@@ -44,6 +47,22 @@ which comes from P(G), so the map is 0. This gives the table.
 **S(G).** The Gysin sequence of the circle bundle S(G) -> P(G) has the hyperplane class h as its map. Multiplication by h is an isomorphism between the even degrees 0 to 22, injective from 22 to 24, surjective from 24
 to 26, and 0 on degree 13. Its cokernel has rank 1 in the degrees 0, 13 and 24, and its kernel in 13, 24 and 26. A kernel in degree k adds a class in degree k + 1.
 
+**The intersection X.** On X, mu^2 = -p.q and (p.p)(q.q) = (p.q)^2. Let A' be the P^6 where q = 0, and send the rest of X to q in P^6. Over a null q the fiber is p.q = 0, mu = 0, a C^6. Over
+any other q, p = t q + w with w null and orthogonal to q, and mu^2 = -t (q.q), so the fiber is C (the coordinate mu) times the null cone of C^6. That cone has compactly supported cohomology in the degrees 5, 6 and 10, the
+first two from the two rulings of its quadric. A loop of q around the null quadric exchanges the rulings, so these two classes form a local system L of order 2. The direct images with compact support are the
+constant sheaf in degree 12 and L, extended by 0, in the degrees 7 and 8. H_c of P^6 minus the null quadric with coefficients in L is Q in degree 6 alone: the double cover is the affine quadric of
+dimension 6. So the terms are one class in each of the degrees 12, 14, ..., 24 and one more in 13 and in 14, and the only possible differential goes from 12 to 13.
+
+It is not 0. If it were, a class of degree 12 with compact support on X - A' would be nonzero on every fiber. Restrict it to the real unit vectors q in S^6 and remove the factor C: the space is the cone bundle
+over S^6 with the link V_3(R^7), and the class would come from H^9(V_3(R^7)). But V_3(R^7) = SO(7)/SO(4) has rational cohomology in the degrees 0, 4, 11 and 15 alone. So H_c(X - A') has rank 1 in the degrees 16, 18, ..., 24 and 2 in
+degree 14, and A' adds the degrees 0 to 12.
+
+**The union.** In the Mayer-Vietoris sequence the powers of h fill H(X) except for one class in degree 14, which P(Q) and P(G) do not reach, as their H^14 is spanned by h^7. It gives the class in degree 15. The kernels give the other degrees.
+
+**The unit zero divisors.** Multiplication by h on the cohomology of the union has two steps that need an argument. From degree 13 to 15 it is 0: Frobenius acts on the first class by e q^6 and on the second by q^7, by the
+counts below, and h multiplies by q, so for e = -1 the image is 0. From degree 24 to 26 it has rank 1: a class of degree 24 is a multiple a h^12 on P(Q) and a class y on P(G) with equal integrals over X. X is cut
+from P(G) by a quadric, so these are 8 a = 2 int(y h), and the product with h has the integrals 2 a and 4 a. The Gysin sequence gives the last row. The Euler characteristic of the row is 0, as it must be for a circle bundle.
+
 **Euler characteristics.** The maximal torus of SO(7) and the rotation p -> t p, q -> q / t act on P^14 and keep Q and G. Together they have 15 fixed points: the seven weight vectors in p, the seven in q, and the point p = q = 0. Q and G vanish at
 the first fourteen and not at the last. The Euler characteristic is the number of fixed points. QED.
 
@@ -61,8 +80,7 @@ the formulas and with [predictions.md](predictions.md).
 
 ## Limits
 
-The coefficients are rational: the link of the cone r.r = 0 is V_2(R^7), which has 2-torsion, and torsion is not computed. The cohomology of V(Q) n V(G), and with it that of the union, is not computed beyond the Euler characteristic.
-The proof is by hand and not formalized. No published source for S(G) was searched for beyond the notes held here.
+The coefficients are rational: the link of the cone r.r = 0 is V_2(R^7), which has 2-torsion, and torsion is not computed. The proof is by hand and not formalized. No published source for S(G) was searched for beyond the notes held here.
 
 ## Reproduce
 
