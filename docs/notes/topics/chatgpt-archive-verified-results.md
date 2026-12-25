@@ -751,31 +751,28 @@ since the export holds no output of a tool, and statements whose maps or objects
 
 The conversations count the zero products (e_a + s e_(h+b)) (e_c + t e_(h+d)) = 0 with signs s, t in the algebra of dimension 2h, h a
 power of two from 8 on, with a, b, c, d in 1, ..., h - 1 and a xor b = c xor d = S, the strut. The vertices are the pairs (a, b) with a not b, and
-(a, b) ~ (c, d) when some choice of signs gives 0. The counts 84, 924 and 7,980 at dimension 16, 32 and 64 are those of the
-[survey](open_gororoba_survey_deep_notes.md), which finds the total E(D) = D^3/32 - 7D/2 + 12 at five dimensions and leaves it unproved. It
-holds at every dimension, by the first statement. The function `zero_product_graphs` checks the three statements cell by cell at dimension 16, 32
-and 64. Whether the statements stand in the literature is unsearched beyond the reading notes of this repository.
+(a, b) ~ (c, d) when some choice of signs gives 0. This graph is that of the [box-kites by strut
+constant](../../evidence/cd-box-kite-strut-counts/README.md), which has twelve edges for each box-kite. The function `zero_product_graphs` multiplies the elements of
+every cell at dimension 16, 32 and 64.
 
-Write x y for the product of units, which is a unit up to sign; distinct imaginary units anticommute, and x (x y) = -y = (y x) x.
+Write x y for the product of units, which is a unit up to sign. Distinct imaginary units anticommute, and x (x y) = -y = (y x) x. A pair (a, b) is
+adjacent neither to itself nor to its exchange (b, a): in both products the two components ask for opposite values of s t. [T] The statements
+below leave these cells out.
 
-1. (a, b) ~ (c, d) exactly when e_a, e_c, e_b do not associate, so E(2h) = (h - 2)(h - 4)(h + 6)/4. [T] Both components of the product hold two
-   terms on one unit, and they vanish for some signs exactly when s(a,c) s(d,b) = -s(d,a) s(b,c), where s(x,y) is the sign of
+1. (a, b) ~ (c, d) exactly when e_a, e_c, e_b do not associate, and the graph has E = (h - 2)(h - 4)(h + 6)/4 edges in all. [T] Both components of
+   the product hold two terms on one unit, and they vanish for some signs exactly when s(a,c) s(d,b) = -s(d,a) s(b,c), where s(x,y) is the sign of
    e_x e_y and d = a xor b xor c. The rules above give s(a xor c, b) = -s(d,b), s(a, c xor b) = s(d,a) and s(c,b) = -s(b,c), so
    (e_a e_c) e_b = e_a (e_c e_b) reads s(a,c) s(d,b) = s(b,c) s(d,a). Two units generate an associative algebra, so a
-   non-associating triple has independent indices. It then names two distinct vertices, and ordered edges and ordered non-associating
-   triples of dimension h correspond one to one. Their number is (h - 2)(h - 4)(h + 6)/2 by the
-   [associator census](cd_associator_defect_census.md).
+   non-associating triple has independent indices, and then (a, b) and (c, d) are vertices, distinct and not exchanged. Ordered edges and ordered
+   non-associating triples of dimension h thus correspond one to one. The relation ~ is symmetric by anticommutation, so E is half the number
+   (h - 2)(h - 4)(h + 6)/2 of the [associator census](cd_associator_defect_census.md). In D = 2h this is E = D^3/32 - 7D/2 + 12, which the
+   [survey](open_gororoba_survey_deep_notes.md) finds at five dimensions and leaves unproved.
 2. Exchanging c and d keeps an edge and reverses its type, the product s t. [T] The two components demand s t = -s(a,c) s(h+b,h+d) and
    s t = -s(a,h+d) s(h+b,c), and the exchange turns each demand into the negative of the other. Hence each strut has as many edges
-   of type +1 as of type -1. Exchanges act on the triangles in orbits of 8, and an orbit holds the four type patterns
-   of one parity twice each. So a quarter of all triangles have three equal types, as the conversations report from counts.
-3. Let e(h, S) be the number of ordered pairs of distinct vertices of strut S, not exchanged with each other, that are no edge. Then
-   e(2h, S) = 4 e(h, S) for S < h. [T] Reduce a and c modulo h to a', c'. If a', c', S are independent, each of the four lifts
-   associates exactly when (a', c', a' xor S) does. In A_h + A_h, for x, y, z imaginary, (x, 0)(0, y) = (0, yx), (0, x)(y, 0) = -(0, xy) and
-   (0, x)(0, y) = (yx, 0), and each of the triples (x, (0,y), z), ((0,x), y, (0,z)) and ((0,x), (0,y), (0,z)) reduces to (xy)z against x(yz). If they
-   are dependent, the triple lies in the octonion algebra H + H e_h over a quaternion algebra H, where independent units never
-   associate, and the pair is an edge.
+   of type +1 as of type -1. The three exchanges at a triangle act freely, because no vertex is adjacent to its exchange, and an orbit of 8
+   holds the four type patterns of one parity twice each. So a quarter of all triangles have three equal types, as the conversations report from counts.
 
-The third statement corrects one limit. At dimension 32 the struts 9 to 15 have 96 such pairs of 168, so the share of edges is 3/7
-([de Marrais](../papers/0804.3416.md) gives the pattern of these tables). It is then 1 - (3/8) h^2 / ((h - 2)(h - 4)), that is 19/35, 91/155,
-395/651, and tends to 5/8. One conversation states that it tends to 1. The struts 1 to 8 and all powers of two keep every edge. [T]
+The share of edges among the cells of one strut is the share B/T of box-kites among the octahedra. The recursion of the record above gives T - B a
+factor of 4 per doubling for a fixed strut, while T = (g - 1)(g - 2)/6 with g = h/2. For the struts 9 to 15 the share is 3/7 at dimension 32, then
+19/35, 91/155 and 395/651, that is 1 - (3/8) h^2 / ((h - 2)(h - 4)), and tends to 5/8. One conversation states that it tends to 1, which is
+false for every strut that is neither at most 8 nor a power of two. [T]

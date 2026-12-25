@@ -9,7 +9,7 @@ octonions, a doubling rule beside the one that composes, and the graph of the tw
 
 Arithmetic is exact (int); octonions with half-integer coordinates are stored doubled. No value is drawn at random.
 Every loop is serial and under 100 ms. Whole functions, measured warm on the build host in several runs of different
-load: half_integer_octonions 73 to 97 ms, zero_product_graphs 55 to 64 ms, table_symmetries 40 to 72 ms, every other one
+load: half_integer_octonions 73 to 97 ms, zero_product_graphs 93 to 95 ms, table_symmetries 40 to 72 ms, every other one
 under 26 ms.
 
 Usage:
@@ -264,13 +264,21 @@ def label_order() -> dict[str, int]:
     return out
 
 
-def two_term_graph(dim: int) -> tuple[int, dict[int, int]]:
-    """The edges of the zero products (e_a +- e_(h+b)) (e_c +- e_(h+d)) = 0, with h = dim / 2 and a xor b = c xor d = S,
-    and by S the ordered pairs of distinct vertices, not exchanged with each other, that are no edge.
+def zero_types(s: Sequence[Sequence[int]], a: int, b: int, c: int, d: int) -> list[int]:
+    """The signs t with (e_a + e_(h+b)) (e_c + t e_(h+d)) = 0, a xor b = c xor d, s the sign table of dimension 2h.
 
-    The two components of the product vanish for signs of product t exactly when both demand the same t. Each cell is
-    compared with the associator of (e_a, e_c, e_b). Exchanging c and d exchanges the two demands and reverses both,
-    so it keeps an edge and reverses its t.
+    The product has two terms on the unit a xor c and two on h + (a xor d).
+    """
+    h = len(s) // 2
+    return [t for t in (1, -1) if s[a][c] + t * s[h + b][h + d] == 0 == t * s[a][h + d] + s[h + b][c]]
+
+
+def two_term_graph(dim: int) -> tuple[int, dict[int, int]]:
+    """The edges of the zero products (e_a +- e_(h+b)) (e_c +- e_(h+d)) = 0, h = dim / 2, a xor b = c xor d = S.
+
+    By S, it also counts the ordered pairs of distinct vertices, not exchanged with each other, that are no edge.
+    An edge must be a cell whose units e_a, e_c, e_b do not associate, and exchanging c and d must reverse its type t.
+    A vertex must be adjacent neither to itself nor to its exchange.
     """
     h = dim // 2
     require(h >= 8 and dim & (dim - 1) == 0, "a power of two from 16 on")
@@ -279,29 +287,30 @@ def two_term_graph(dim: int) -> tuple[int, dict[int, int]]:
     empty = dict.fromkeys(range(1, h), 0)
     for strut, a, c in itertools.product(range(1, h), repeat=3):
         b, d = a ^ strut, c ^ strut
-        if a == c or a == d or 0 in {b, d}:
+        if 0 in {b, d}:
             continue
-        first, second = -s[a][c] * s[h + b][h + d], -s[a][h + d] * s[h + b][c]
-        swapped = -s[a][d] * s[h + b][h + c], -s[a][h + c] * s[h + b][d]
+        types = zero_types(s, a, b, c, d)
+        if c in {a, b}:
+            require(not types, f"the vertex {(a, b)} meets itself or its exchange at {dim}")
+            continue
         associates = s[a][c] * s[a ^ c][b] == s[c][b] * s[a][c ^ b]
-        require((first == second) != associates, f"edge and associator at {(dim, a, b, c, d)}")
-        require(swapped == (-second, -first), f"exchange at {(dim, a, b, c, d)}")
-        filled += first == second
-        empty[strut] += first != second
+        require(len(types) == (not associates), f"edge and associator at {(dim, a, b, c, d)}")
+        require(zero_types(s, a, b, d, c) == [-t for t in types], f"exchange at {(dim, a, b, c, d)}")
+        filled += len(types)
+        empty[strut] += associates
     require(4 * filled == 2 * (h - 2) * (h - 4) * (h + 6), f"{filled} ordered edges at {dim}")
     return filled // 2, empty
 
 
 def zero_product_graphs() -> dict[str, object]:
-    """Edge totals of three dimensions and the empty cells, which grow fourfold per doubling for each strut S < h."""
+    """Edge totals of three dimensions and the empty cells of each strut, fourfold per doubling for a fixed strut."""
     graphs = {dim: two_term_graph(dim) for dim in (16, 32, 64)}
     for low, high in ((16, 32), (32, 64)):
         for strut, count in graphs[low][1].items():
             require(graphs[high][1][strut] == 4 * count, f"empty cells of strut {strut} from {low} to {high}")
     return {
         "edges": {str(dim): edges for dim, (edges, _) in graphs.items()},
-        "empty_cells_32": sorted(Counter(graphs[32][1].values()).items()),
-        "empty_cells_64_strut_9": graphs[64][1][9],
+        "empty_cells": {str(dim): list(empty.values()) for dim, (_, empty) in graphs.items()},
     }
 
 

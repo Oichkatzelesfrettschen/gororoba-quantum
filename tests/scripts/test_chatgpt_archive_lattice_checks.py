@@ -34,10 +34,24 @@ def test_every_check_passes_with_its_values() -> None:
         raise AssertionError(f"labels {record['label_order']}")
     if record["zero_product_graphs"] != {
         "edges": {"16": 84, "32": 924, "64": 7980},
-        "empty_cells_32": [(0, 8), (96, 7)],
-        "empty_cells_64_strut_9": 384,
+        "empty_cells": {
+            "16": [0] * 7,
+            "32": [0] * 8 + [96] * 7,
+            "64": [0] * 8 + [384] * 7 + [0] + [672] * 8 + [288] * 7,
+        },
     }:
         raise AssertionError(f"zero-product graphs {record['zero_product_graphs']}")
+
+
+def test_the_edge_rule_reads_the_product() -> None:
+    signs = [[claims.cd_sign(16, x, y) for y in range(16)] for x in range(16)]
+    if claims.zero_types(signs, 1, 2, 4, 7) != [-1] or claims.zero_types(signs, 1, 2, 7, 4) != [1]:
+        raise AssertionError("(e_1 + e_10)(e_4 - e_15) = 0 and (e_1 + e_10)(e_7 + e_12) = 0 are the zero products")
+    if claims.zero_types(signs, 1, 2, 2, 1) or claims.zero_types(signs, 1, 2, 1, 2):
+        raise AssertionError("a vertex meets itself or its exchange")
+    signs[10][15] *= -1
+    if claims.zero_types(signs, 1, 2, 4, 7):
+        raise AssertionError("a flipped sign leaves the zero product")
 
 
 def test_controls_reject_wrong_statements() -> None:
