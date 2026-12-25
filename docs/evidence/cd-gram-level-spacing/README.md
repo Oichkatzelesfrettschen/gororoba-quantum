@@ -26,7 +26,8 @@ extended linearly to complex coefficients. The half units are h and t + h.
 
 J anticommutes with L_p for every p other than 0 and t (statement 4 of the moment-levels record; X1). With J as the
 imaginary unit and the vectors (v, 0) as the real form, L_x' (v, 0) = (av, b conj(v)) = (av, 0) - J (vb, 0). So
-L_x' v = M conj(v) with M = L_a - i R_b, a complex antisymmetric matrix of size t. The cross terms of x_0 and x_t with x'
+L_x' v = M conj(v) with M = L_a - i R_b, a complex antisymmetric matrix of size t; X1 checks the anticommutation, this
+antilinear form and the antisymmetry of M. The cross terms of x_0 and x_t with x'
 cancel, so A = (x_0^2 + x_t^2) I + L_x'^T L_x'.
 
 - **An antiunitary symmetry squaring to -1 exists.** L_x' is antilinear and L_x'^2 = -L_x'^T L_x'. On the eigenspace of a
@@ -62,7 +63,8 @@ two matrices of the same kind one level down and one border row, that of e_h.
 3. *The diagonal blocks are the folds.* For r = s the entry is ((1 - i s K) e_w)^H (1 - i s K) L_c e_u
    = 2 e_w^T (1 - i s K) L_c e_u, since i K is Hermitian and (1 - i s K)^2 = 2 (1 - i s K). With c = (c1, c2),
    L_c (e_u, 0) = (c1 e_u, -c2 e_u) and K (y1, y2) = (-conj(y2), conj(y1)), so the first half of (1 - i s K) L_c e_u is
-   c1 e_u - i s e_u c2. On the complement of e_0 the compression of R_(c2) is that of -L_(c2) by step 1, which leaves
+   c1 e_u - i s e_u c2, because conj(c2 e_u) = conj(e_u) conj(c2) = e_u c2: e_u is imaginary for u >= 1, and c2 is imaginary
+   since x_t is excluded from x'. On the complement of e_0 the compression of R_(c2) is that of -L_(c2) by step 1, which leaves
    L_(c1 + i s c2). Its operand is (a1 - b2) + i (a2 + b1) for s = +1 and (a1 + b2) + i (b1 - a2) for s = -1; step 1 one level
    down makes the two blocks B_(n-1)(y+) and B_(n-1)(y-). The factor 2 is the squared norm.
 4. *The border.* One basis vector is left, e_h. Its row has the entries e_h^T L_c conj(f), and L_c e_h = L_c K e_0 = -K c, so

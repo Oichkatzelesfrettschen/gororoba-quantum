@@ -99,6 +99,16 @@ def test_interlacing_rejects_a_moved_level() -> None:
     expect(record.interlaces(np.array([0.5, 2.0]), merged), False)
 
 
+def test_two_families_of_one_stored_sample_are_reproduced() -> None:
+    n, index = 8, 0
+    samples = stored()["samples"]["8"]
+    unit = record.pair_levels(record.compressed(n, record.indicator(n, record.unit_support(n, index))))
+    expect(record.scaled(record.ratio(unit)), samples["unit"][0])
+    diii = record.antisymmetric(record.generator(record.FAMILIES["diii"], n, index), (1 << (n - 1)) - 1)
+    expect(record.scaled(record.ratio(record.pair_levels(diii))), samples["diii"][0])
+
+
+@pytest.mark.audit
 def test_one_stored_sample_is_reproduced() -> None:
     row = record.sample_item((8, 0))
     expect(row, {key: values[0] for key, values in stored()["samples"]["8"].items()})
