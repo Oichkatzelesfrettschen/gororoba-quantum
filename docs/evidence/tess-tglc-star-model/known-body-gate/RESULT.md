@@ -161,17 +161,26 @@ further from zero than 1.645 standard errors.
 
     "$PYTHON" known_body_scores.py judge-set asteroid-calibration/asteroid-scores.tsv --columns raw_z,star_z
 
-Measured on [asteroid-scores.tsv](../asteroid-calibration/asteroid-scores.tsv), star-subtracted over raw scores: better,
-exit 0.
+The before table alone chooses the bodies, so a change cannot remove the bodies it hurts: a body whose before score
+is not positive or is capped is left out. A kept body whose after score is below 0.1 times its before score, a score at
+or below zero included, enters at that floor, a loss of 90 percent. A kept body capped after stays with its score, a
+lower bound of its gain.
 
-| Bodies kept | Score not positive in both | Capped in either | Cores | Mean ln ratio | Standard error | Smallest visible change |
-|---|---|---|---|---|---|---|
-| 3235 | 68 | 854 | 64 | +0.3256 | 0.0084 | ratio 1.0139 |
+Measured on [asteroid-scores.tsv](../asteroid-calibration/asteroid-scores.tsv), star-subtracted after raw scores:
+better, exit 0; the exchanged columns read worse, exit 1.
 
-The exchanged columns read worse with mean -0.3256. Limits:
+| Before, after | Bodies kept | Before not positive | Capped before | At the floor | Capped after | Mean ln ratio | Standard error | Smallest visible change |
+|---|---|---|---|---|---|---|---|---|
+| raw, star | 3588 | 49 | 520 | 19 | 334 | +0.2990 | 0.0088 | ratio 1.0145 |
+| star, raw | 3252 | 51 | 854 | 19 | 0 | -0.3354 | 0.0086 | ratio 1.0142 |
+
+Both rows use 64 cores. Limits:
 
 - The bodies move 25 to 60 arcsec an hour, so the verdict does not test how much of a slow body the background removes.
-- A capped score and a score at or below zero leave the mean, so the verdict does not read a change in those bodies.
+- A body capped or not positive before leaves the mean, so the verdict does not read a change in those bodies.
+- The floor bounds the weight of one lost body at ln 0.1: a gain of the others larger than that share still reads better.
+- A gain has no ceiling, and a body with a small before score that is noise tends to rise in a new scoring, toward
+  better. The bodies with a before score below 1 add 0.0005 to the first mean and -0.0024 to the second.
 - The smallest visible change holds for the spread of this comparison; another change has its own standard error.
 - The retained table compares the two star treatments only. A verdict on another change needs two scored tables.
 

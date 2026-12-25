@@ -184,13 +184,26 @@ def planted(gain: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return z, z * gain * np.exp(scatter - scatter.mean()), np.arange(400) % 10
 
 
+def jackknife_error(before: np.ndarray, after: np.ndarray, groups: np.ndarray) -> float:
+    """The leave-one-group-out standard error of the mean log ratio, written out apart from paired_change."""
+    ratios = [math.log(a / b) for a, b in zip(after, before, strict=True)]
+    means = []
+    for out in sorted(set(groups.tolist())):
+        rest = [r for r, g in zip(ratios, groups, strict=True) if g != out]
+        means.append(sum(rest) / len(rest))
+    center = sum(means) / len(means)
+    return math.sqrt((len(means) - 1) / len(means) * sum((m - center) ** 2 for m in means))
+
+
 class SetGate(unittest.TestCase):
     def test_better_worse_and_undecided(self) -> None:
         before, after, groups = planted(1.03)
         better = judge_set(before, after, groups)
         self.assertEqual((better.verdict, better.bodies, better.groups), ("better", 400, 10))
         self.assertAlmostEqual(better.mean_log_ratio, math.log(1.03), places=12)
-        self.assertAlmostEqual(better.smallest_visible_ratio, math.exp(1.6448536 * better.standard_error), places=6)
+        error = jackknife_error(before, after, groups)
+        self.assertAlmostEqual(better.standard_error, error, delta=1e-12)
+        self.assertAlmostEqual(better.smallest_visible_ratio, math.exp(1.6448536269514722 * error), delta=1e-12)
         self.assertGreater(better.smallest_visible_ratio, 1.0)
         self.assertLess(better.smallest_visible_ratio, 1.03)
         self.assertEqual(judge_set(after, before, groups).verdict, "worse")
@@ -201,7 +214,7 @@ class SetGate(unittest.TestCase):
 
     def test_the_bound_is_the_one_sided_point_of_the_error(self) -> None:
         """A mutant with another multiple of the standard error changes one of the two verdicts."""
-        error = judge_set(*planted(1.0)).standard_error
+        error = jackknife_error(*planted(1.0))
         for multiple, verdict in ((1.6, "undecided"), (1.7, "better")):
             self.assertEqual(judge_set(*planted(math.exp(multiple * error))).verdict, verdict, multiple)
 
@@ -257,20 +270,45 @@ class SetGate(unittest.TestCase):
                         kbs.main()
                     self.assertEqual(refused.exception.code, 2, args)
 
-    def test_capped_and_non_positive_bodies_are_left_out(self) -> None:
-        """Kept, the 40 capped falls turn the verdict to worse and the zero score is refused."""
+    def scores(self, folder: str, name: str, rows: list[tuple[float, int]]) -> Path:
+        """A table of one score column: row i is a star z and its capped flag, in core i modulo 8."""
+        lines = [f"b{i}\t{i % 8}\t{z}\t{capped}" for i, (z, capped) in enumerate(rows)]
+        path = Path(folder) / f"{name}.tsv"
+        path.write_text("\n".join(["name\tcore\tstar_z\tstar_capped", *lines]) + "\n")
+        return path
+
+    def test_bodies_that_a_change_loses_read_worse(self) -> None:
+        """72 bodies rise from 10 to 12 and one in each core falls to nothing: leaving the fallen out reads better."""
+        rises = [(12.0 + 0.01 * (i % 7), 0) for i in range(72)]
         with tempfile.TemporaryDirectory() as d:
-            falls = tuple(f"c{i}\t{i % 10}\t9\t0\t9\t0" for i in range(40))
-            base = self.table(d, "base", 1.0, (*falls, "zero\t0\t5\t0\t5\t0"))
-            capped = tuple(f"c{i}\t{i % 10}\t9\t0\t0.1\t1" for i in range(40))
-            up = self.table(d, "up", 1.03, (*capped, "zero\t0\t5\t0\t0\t0"))
+            base = self.scores(d, "base", [(10.0, 0)] * 80)
+            code, out = self.run_set(base, self.scores(d, "zero", rises + [(0.0, 0)] * 8))
+            self.assertEqual(code, 1, out)
+            self.assertIn("verdict: worse", out)
+            self.assertIn("8 at the floor of 0.1 times the before score (8 with a score not positive)", out)
+            mean = out.split("mean ln ratio ")[1].split(",")[0]
+            for fallen in (-3.0, 0.0001):
+                other = self.run_set(base, self.scores(d, "other", rises + [(fallen, 0)] * 8))[1]
+                self.assertEqual(other.split("mean ln ratio ")[1].split(",")[0], mean, fallen)
+
+    def test_losers_that_turn_non_positive_outweigh_a_small_gain(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base = self.table(d, "base", 1.0, tuple(f"c{i}\t{i % 10}\t9\t0\t9\t0" for i in range(40)))
+            up = self.table(d, "up", 1.03, tuple(f"c{i}\t{i % 10}\t9\t0\t-1\t0" for i in range(40)))
+            code, out = self.run_set(base, up)
+            self.assertEqual(code, 1, out)
+            self.assertIn("verdict: worse", out)
+
+    def test_the_before_table_alone_chooses_the_bodies(self) -> None:
+        """A body capped or not positive before is left out; one capped after stays with its score."""
+        with tempfile.TemporaryDirectory() as d:
+            rows = [(10.0, 0)] * 80
+            base = self.scores(d, "base", [*rows, (9.0, 1), (0.0, 0)])
+            up = self.scores(d, "up", [(10.5 + 0.01 * (i % 7), i % 2) for i in range(80)] + [(0.1, 0), (50.0, 0)])
             code, out = self.run_set(base, up)
             self.assertEqual(code, 0, out)
-            self.assertIn("bodies kept 400; left out: 1 with a score not positive in both, 40 capped", out)
-            uncapped = tuple(row.removesuffix("1") + "0" for row in capped)
-            code, out = self.run_set(base, self.table(d, "kept", 1.03, (*uncapped, "zero\t0\t5\t0\t0\t0")))
-            self.assertEqual(code, 1)
-            self.assertIn("verdict: worse", out)
+            self.assertIn("bodies kept 80; left out: 1 with a before score not positive, 1 capped before", out)
+            self.assertIn("40 capped after", out)
 
     def test_tables_that_give_no_verdict(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -291,13 +329,23 @@ class SetGate(unittest.TestCase):
             self.assertEqual(self.run_set(base, up)[0], 0)
 
     def test_the_star_model_reads_better_on_the_retained_asteroids(self) -> None:
-        """Pins the measured mean ln(star_z / raw_z) over the positive, uncapped bodies of asteroid-scores.tsv."""
+        """Pins the measured verdicts between raw_z and star_z of asteroid-scores.tsv: the mean ln ratio, its standard
+        error, the bodies kept and left out, and those at the floor."""
         table = EVIDENCE / "asteroid-calibration/asteroid-scores.tsv"
-        for columns, verdict, mean in ((("raw_z", "star_z"), "better", 0.33), (("star_z", "raw_z"), "worse", -0.33)):
+        pins = (
+            (("raw_z", "star_z"), "better", 0.2990, 0.008766, (3588, 49, 520, 19)),
+            (("star_z", "raw_z"), "worse", -0.3354, 0.008582, (3252, 51, 854, 19)),
+        )
+        for columns, verdict, mean, error, counts in pins:
             pairs = kbs.paired_bodies(table, table, *columns)
             result = judge_set(pairs.z_before, pairs.z_after, pairs.groups)
             self.assertEqual((result.verdict, pairs.one_table), (verdict, 0))
-            self.assertAlmostEqual(result.mean_log_ratio, mean, delta=0.005)
+            self.assertEqual((result.bodies, pairs.not_positive, pairs.capped, pairs.floored), counts)
+            self.assertAlmostEqual(result.mean_log_ratio, mean, delta=5e-5)
+            self.assertAlmostEqual(result.standard_error, error, delta=5e-7)
+            self.assertAlmostEqual(
+                result.standard_error, jackknife_error(pairs.z_before, pairs.z_after, pairs.groups), delta=1e-12
+            )
 
 
 class BreakEven(unittest.TestCase):

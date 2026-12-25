@@ -18,9 +18,11 @@ semicolon.
 Eight usable bodies bear a verdict on gross faults alone; the undecided verdict states the change they could show.
 
 judge-set takes the second verdict, from a large asteroid set: two tables in the format of
-asteroid-calibration/asteroid-scores.tsv, or two columns of one table. It pairs bodies by name, leaves out those whose
-score is not positive in both and then those capped in either (a capped score sits at the clip), groups them by the
-core column, and exits like judge. A body in one table only gives no verdict and exit 1."""
+asteroid-calibration/asteroid-scores.tsv, or two columns of one table. It pairs bodies by name and groups them by the
+core column. The before table alone chooses the bodies: one whose before score is not positive, and then one capped
+before (a capped score sits at the clip), is left out. A kept body whose after score is below 0.1 times its before
+score, a score at or below zero included, enters at that floor, a loss of 90 percent. A kept body capped after stays
+with its score, a lower bound of its gain. It exits like judge. A body in one table only gives no verdict and exit 1."""
 
 from __future__ import annotations
 
@@ -40,6 +42,8 @@ sys.path[:0] = [str(ROOT / "gororoba_quantum"), str(HERE), str(HERE / "search-li
 from tess.known_body_gate import Forced, controls_hold, judge, judge_set  # noqa: E402
 
 BODIES = HERE / "known-body-gate/bodies.tsv"
+# The smallest after score of judge-set, as a ratio of the before score of the same body.
+AFTER_FLOOR = 0.1
 MARGINS = (240, 90)
 NULL_STEP, NULL_FAR = 3, 10.0
 ELEMENTS = ("e", "q", "tp", "node", "peri", "incl")
@@ -213,7 +217,7 @@ def read_set(path: Path, column: str) -> dict[str, tuple[float, bool, int]]:
 
 @dataclass(frozen=True)
 class Pairs:
-    """The kept bodies of two tables, and the count of each rule that left bodies out."""
+    """The kept bodies of two tables, and the count of each rule that left out or changed bodies."""
 
     z_before: np.ndarray
     z_after: np.ndarray
@@ -221,24 +225,34 @@ class Pairs:
     one_table: int
     not_positive: int
     capped: int
+    floored: int
+    after_not_positive: int
+    after_capped: int
 
 
 def paired_bodies(before: Path, after: Path, column_before: str, column_after: str) -> Pairs:
+    """The before table alone chooses the bodies, so that a change cannot remove the bodies it hurts; an after score
+    below AFTER_FLOOR times the before score enters at that floor."""
     old, new = read_set(before, column_before), read_set(after, column_after)
     both = [name for name in old if name in new]
     if any(old[n][2] != new[n][2] for n in both):
         raise ValueError("the two tables put a body in different cores")
     z = np.array([[old[n][0], new[n][0]] for n in both], float).reshape(-1, 2)
-    positive = (z > 0).all(axis=1)
-    capped = np.array([old[n][1] or new[n][1] for n in both], bool)
+    positive = z[:, 0] > 0
+    capped = np.array([old[n][1] for n in both], bool)
     kept = positive & ~capped
+    z_before, z_after = z[kept, 0], z[kept, 1]
+    floor = AFTER_FLOOR * z_before
     return Pairs(
-        z[kept, 0],
-        z[kept, 1],
+        z_before,
+        np.maximum(z_after, floor),
         np.array([old[n][2] for n in both], int)[kept],
         len(set(old) ^ set(new)),
         int((~positive).sum()),
         int((positive & capped).sum()),
+        int((z_after < floor).sum()),
+        int((z_after <= 0).sum()),
+        int((np.array([new[n][1] for n in both], bool) & kept).sum()),
     )
 
 
@@ -246,8 +260,12 @@ def judge_set_cmd(before: Path, after: Path, column_before: str, column_after: s
     try:
         pairs = paired_bodies(before, after, column_before, column_after)
         print(
-            f"bodies kept {len(pairs.z_before)}; left out: {pairs.not_positive} with a score not positive in both, "
-            f"{pairs.capped} capped; in one table only {pairs.one_table}"
+            f"bodies kept {len(pairs.z_before)}; left out: {pairs.not_positive} with a before score not positive, "
+            f"{pairs.capped} capped before; in one table only {pairs.one_table}"
+        )
+        print(
+            f"kept: {pairs.floored} at the floor of {AFTER_FLOOR} times the before score "
+            f"({pairs.after_not_positive} with a score not positive), {pairs.after_capped} capped after"
         )
         result = judge_set(pairs.z_before, pairs.z_after, pairs.groups)
     except ValueError as error:
