@@ -425,109 +425,113 @@ Unsupported (no derivation, no held source, no checkable content):
 
 ## p-adic numbers in 197 conversations, read by a second screen (created 2024 to 2026)
 
-A p-adic term beside the word "adic" stands in 5,116 distinct paragraphs of 197 conversations, 60 of them outside the ranking above;
-the first screen decided 12 p-adic candidates. A second screen by Claude Haiku read 5,091 paragraphs and short code blocks of 191
-conversations in 14 slices and returned 237 distinct candidates, 75 of them ranked checkable and consequential. Each has a verdict in
-a table kept beside the export: 39 hold, 24 restate a standard or published fact, 28 hold in part, 53 fail, 80 are unsupported,
-1 is undecided and 12 state a definition or convention and no claim. Of the 75, 20 hold, 11 hold in part and 39 fail. The
-exact checks are the functions of `scripts/chatgpt_archive_padic_checks.py` named in parentheses. A published fact below was read
-from the abstract in its arXiv or OpenAlex record; the papers themselves were not opened.
+A p-adic term beside the word "adic" stands in 5,116 distinct paragraphs of 197 conversations, 60 of them outside the ranking
+above; the first screen decided 12 p-adic candidates. A second screen by Claude Haiku read 5,091 paragraphs and short code
+blocks of 191 conversations in 14 slices and returned 237 distinct candidates, 75 of them ranked checkable and consequential.
+Each has a verdict in a table kept beside the export: 39 hold, 24 restate a standard or published fact, 28 hold in part, 53
+fail, 80 are unsupported, 1 is undecided and 12 state a definition or convention and no claim. Of the 75, 20 hold, 11 hold in
+part and 39 fail. The exact checks are the functions of `scripts/chatgpt_archive_padic_checks.py` named in parentheses. A
+published fact below was read from the abstract in its arXiv or OpenAlex record; the papers themselves were not opened.
 
 Survives:
 
 - Sums of squares and zero divisors (`sums_of_squares`): -1 is a sum of two squares modulo p^8 for p = 3, 5, 7, 11, 13 by Hensel
-  lifting, and x^2 = -7 has the root 16565 modulo 2^16, so the octonion w = x + 2 e_1 + e_2 + e_3 + e_4 has w conj(w) = 0 modulo 2^16:
-  the octonions over Q_2 hold zero divisors. No a, b, c solve 1 + a^2 + b^2 + c^2 = 0 modulo 8, the residue step of the proof that
-  the quaternions over Q_2 hold none.
-  gororoba-math `lean/GororobaMath/CayleyDickson/PadicSplitting.lean` (sha256 `57f3ea45c69573fe9a781b4e3cba1416bff633106de8a292744c53f1e555f2c0` at commit `ac2b500b4bebc2cac14c9d5ea3e2e2c228b3d0a6`) proves the general statement for every level and prime. [R][E]
-- Series (`exp_log_series`): the series of exp(9) converges in Q_3, since the n-th term, n >= 1, has valuation 2n - v_3(n!) > n, and its sum is
-  10 modulo 81 and not modulo 243. [E]
-- The Connes distance of two points of the complete graph K_n, n >= 2, every off-diagonal entry of the Dirac matrix equal to m != 0, is sqrt(2/n)/|m|
-  (`connes_distance`): the commutator with diag(f) is m (1 f^T - f 1^T), of norm |m| sqrt(n |f|^2 - (sum f)^2), and
-  n (f_1 - f_2)^2 <= 2 (n |f|^2 - (sum f)^2) with equality at f = e_1 - e_2. At n = 2 it is the two-point distance 1/|m|. The effective
-  resistance on the cycle C_n at graph distance d is d (n - d)/n. [T][E]
-- A constant factor (`constant_rescaling`): C_p = p^(-nu) C turns the flow -beta C + gamma C^2 + delta C^3 into
-  -beta C_p + gamma p^nu C_p^2 + delta p^(2 nu) C_p^3, moves each fixed point to p^(-nu) times itself, and multiplies a Dixmier trace of
+  lifting, and x^2 = -7 has the root 16565 modulo 2^16, so the octonion w = x + 2 e_1 + e_2 + e_3 + e_4 has w conj(w) = 0 modulo
+  2^16: the octonions over Q_2 hold zero divisors. No a, b, c solve 1 + a^2 + b^2 + c^2 = 0 modulo 8, the residue step of the
+  proof that the quaternions over Q_2 hold none. gororoba-math `lean/GororobaMath/CayleyDickson/PadicSplitting.lean` (sha256
+  `57f3ea45c69573fe9a781b4e3cba1416bff633106de8a292744c53f1e555f2c0` at commit `ac2b500b4bebc2cac14c9d5ea3e2e2c228b3d0a6`)
+  proves the general statement for every level and prime. [R][E]
+- Series (`exp_log_series`): the series of exp(9) converges in Q_3, since the n-th term, n >= 1, has valuation 2n - v_3(n!) > n,
+  and its sum is 10 modulo 81 and not modulo 243. [E]
+- The Connes distance of two points of the complete graph K_n, n >= 2, every off-diagonal entry of the Dirac matrix equal to m
+  != 0, is sqrt(2/n)/|m| (`connes_distance`): the commutator with diag(f) is m (1 f^T - f 1^T), of norm |m| sqrt(n |f|^2 - (sum
+  f)^2), and n (f_1 - f_2)^2 <= 2 (n |f|^2 - (sum f)^2) with equality at f = e_1 - e_2. At n = 2 it is the two-point distance
+  1/|m|. The effective resistance on the cycle C_n at graph distance d is d (n - d)/n. [T][E]
+- A constant factor (`constant_rescaling`): C_p = p^(-nu) C turns the flow -beta C + gamma C^2 + delta C^3 into -beta C_p +
+  gamma p^nu C_p^2 + delta p^(2 nu) C_p^3, moves each fixed point to p^(-nu) times itself, and multiplies a Dixmier trace of
   D^(-s) by p^(nu s). [T]
-- Intervals of leaves in the binary tree of depths 3 to 6 (`dyadic_tree`): the fewest aligned blocks that partition [0, L) number the
-  binary digit sum of L, the greedy cover equals the canonical one at every start, and a cover of L leaves at any start uses at most
-  digit sum plus floor(log_2 L) blocks, with equality reached. [E]
+- Intervals of leaves in the binary tree of depths 3 to 6 (`dyadic_tree`): the fewest aligned blocks that partition [0, L)
+  number the binary digit sum of L, the greedy cover equals the canonical one at every start, and a cover of L leaves at any
+  start uses at most digit sum plus floor(log_2 L) blocks, with equality reached. [E]
 - The integer matrix K of `scripts/sedenion_norm_defect_checks.py` (`k_matrix_at_2_and_3`): det K = 2^7, K has rank 14 modulo 2,
-  and (K + 1)^2 = 3 (K + 1) with K + 1 of rank 7 modulo 3, so (K + 1)/3 is no integer matrix while (2 - K)/3 is the projector on the
-  eigenvalue -1 over Z[1/3]. [R][E]
+  and (K + 1)^2 = 3 (K + 1) with K + 1 of rank 7 modulo 3, so (K + 1)/3 is no integer matrix while (2 - K)/3 is the projector on
+  the eigenvalue -1 over Z[1/3]. [R][E]
 - Values (`qp_basic_facts`, `small_identities`, `finite_sums`): the 3-adic digits of 1/5 begin 2, 0, 1, 2; |1000|_2 = 1/8 and
-  |1000|_5 = 1/125; 4 + phi^3 = 2 + sqrt 5 for phi = (sqrt 5 - 1)/2; the low m base-p digits of 2^k repeat in k with the period of 2
-  modulo p^m, which for m <= 4 is 2 * 3^(m-1), 4 * 5^(m-1) and 3 * 7^(m-1) for p = 3, 5, 7; four stated sums of p^(-k(1 - alpha)) agree to
-  three digits. [E]
-- The Vladimirov operator on a ball (`vladimirov_on_ball`): for an integer order alpha >= 1, on functions on Z/p^N the integer operator
-  (L f)(x) = sum over y != x of p^(k (1 + alpha)) (f(x) - f(y)), k = v_p(x - y), acts on the functions of level j, which depend on
-  x modulo p^j and sum to 0 over each class modulo p^(j-1), as the number
-  Lambda_j = p^N p^((j-1) alpha) + p^(N-1) (p - 1) (1 + p^alpha + ... + p^((j-2) alpha)); these spaces have dimension (p - 1) p^(j-1)
-  and span everything beside the constants. At p = 3, N = 3, alpha = 1 the values are 27, 99, 315. With the part
-  t = (1 - 1/p)/(p^alpha - 1) of the integral outside Z_p and the constant c = (p^alpha - 1)/(1 - p^(-1-alpha)) of the operator,
-  c (Lambda_j / p^N + t) = p^(alpha j), the eigenvalue of Kozyrev's wavelets at scale 1 - j. The spectrum on a ball is discrete,
-  and on the level spaces it is a geometric progression in p^alpha after the shift t, not before it; the constants have eigenvalue 0. [E]
-- Published: Kozyrev's wavelets are an orthonormal eigenbasis of the Vladimirov operator (arXiv math-ph/0012019); a p-adic AdS/CFT
-  with the Tate curve as bulk is the subject of JHEP 03 (2025) 097; arXiv hep-th/9506097 carries the title a conversation gives it,
-  and quant-ph/9506097, cited beside it, returns no arXiv record. [P]
+  |1000|_5 = 1/125; 4 + phi^3 = 2 + sqrt 5 for phi = (sqrt 5 - 1)/2; the low m base-p digits of 2^k repeat in k with the period
+  of 2 modulo p^m, which for m <= 4 is 2 * 3^(m-1), 4 * 5^(m-1) and 3 * 7^(m-1) for p = 3, 5, 7; four stated sums of p^(-k(1 -
+  alpha)) agree to three digits. [E]
+- The Vladimirov operator on a ball (`vladimirov_on_ball`): for an integer order alpha >= 1, on functions on Z/p^N the integer
+  operator (L f)(x) = sum over y != x of p^(k (1 + alpha)) (f(x) - f(y)), k = v_p(x - y), acts on the functions of level j,
+  which depend on x modulo p^j and sum to 0 over each class modulo p^(j-1), as the number Lambda_j = p^N p^((j-1) alpha) +
+  p^(N-1) (p - 1) (1 + p^alpha + ... + p^((j-2) alpha)); these spaces have dimension (p - 1) p^(j-1) and span everything beside
+  the constants. At p = 3, N = 3, alpha = 1 the values are 27, 99, 315. With the part t = (1 - 1/p)/(p^alpha - 1) of the
+  integral outside Z_p and the constant c = (p^alpha - 1)/(1 - p^(-1-alpha)) of the operator, c (Lambda_j / p^N + t) = p^(alpha
+  j), the eigenvalue of Kozyrev's wavelets at scale 1 - j. The spectrum on a ball is discrete, and on the level spaces it is a
+  geometric progression in p^alpha after the shift t, not before it; the constants have eigenvalue 0. [E]
+- Published: Kozyrev's wavelets are an orthonormal eigenbasis of the Vladimirov operator (arXiv math-ph/0012019); a p-adic
+  AdS/CFT with the Tate curve as bulk is the subject of JHEP 03 (2025) 097; arXiv hep-th/9506097 carries the title a
+  conversation gives it, and quant-ph/9506097, cited beside it, returns no arXiv record. [P]
 
 Holds in part:
 
-- The doubling (a, b)(c, d) = (a c - d conj(b), conj(a) d + c b) of one conversation is a composition law through dimension 8 and
-  first fails at dimension 16, where Hurwitz's theorem forces a failure (`algebra_norms`, by the polarized identity on basis quadruples). [E]
-- |x|_p = p^(-n) with n an integer holds for nonzero rational x with n = v_p(x), and not for n a real distance. Extending x in Q_p
-  by zeros maps Q_p into the adeles additively, multiplicatively and injectively, and sends 1 to no unit element. The unrestricted
-  product of all Q_p with R is a ring that contains the adeles and is not the adele ring. [T]
-- "A series of C_n / n^beta converges in a mixed real and p-adic norm when the norms of C_n fall as n^(-gamma), gamma > beta": for
-  integer beta >= 0 the p-adic terms are at most M n^(beta - gamma) and tend to 0, which is convergence in Q_p; the real series needs
-  beta + gamma > 1 in addition, and the limit lies in R x Q_p. [T]
+- The doubling (a, b)(c, d) = (a c - d conj(b), conj(a) d + c b) of one conversation is a composition law through dimension 8
+  and first fails at dimension 16, where Hurwitz's theorem forces a failure (`algebra_norms`, by the polarized identity on basis
+  quadruples). [E]
+- |x|_p = p^(-n) with n an integer holds for nonzero rational x with n = v_p(x), and not for n a real distance. Extending x in
+  Q_p by zeros maps Q_p into the adeles additively, multiplicatively and injectively, and sends 1 to no unit element. The
+  unrestricted product of all Q_p with R is a ring that contains the adeles and is not the adele ring. [T]
+- "A series of C_n / n^beta converges in a mixed real and p-adic norm when the norms of C_n fall as n^(-gamma), gamma > beta":
+  for integer beta >= 0 the p-adic terms are at most M n^(beta - gamma) and tend to 0, which is convergence in Q_p; the real
+  series needs beta + gamma > 1 in addition, and the limit lies in R x Q_p. [T]
 - "An interval of L aligned leaves takes digit-sum-of-L cuts" holds for covering blocks and fails for tree edges: at depth 3 the
-  interval [0, 7) is cut off by one edge, and 2, 6, 13, 31 and 67 lengths at depths 3 to 7 need fewer edges than their digit sum. With
-  b(D) = 2^D less that count, b(D) = b(D-1) + 2 b(D-2) - b(D-3) at D = 6 and 7 (`dyadic_tree`). [E]
-- The sum of |n|^(-2) over the points 0 < |n| <= R of Z^2, less 2 pi log R, tends to Sierpinski's constant
-  pi (2 gamma + 4 log Gamma(3/4) - log pi) = 2.58498 (`lattice_inverse_squares`: 2.58411 at R = 200). A reported 2.58 agrees
-  with it, and the value 2.59295 reported after an extrapolation misses it by 0.008. [E]
+  interval [0, 7) is cut off by one edge, and 2, 6, 13, 31 and 67 lengths at depths 3 to 7 need fewer edges than their digit
+  sum. With b(D) = 2^D less that count, b(D) = b(D-1) + 2 b(D-2) - b(D-3) at D = 6 and 7 (`dyadic_tree`). [E]
+- The sum of |n|^(-2) over the points 0 < |n| <= R of Z^2, less 2 pi log R, tends to Sierpinski's constant pi (2 gamma + 4 log
+  Gamma(3/4) - log pi) = 2.58498 (`lattice_inverse_squares`: 2.58411 at R = 200). A reported 2.58 agrees with it, and the value
+  2.59295 reported after an extrapolation misses it by 0.008. [E]
 
 Fails:
 
-- Product formula (`product_formula`): the product of |x|_p over the finite primes is 1/|x|, which is 1/12 at x = 12; it equals 1
-  only after the real absolute value joins it. [E]
-- Q_p embeds in no ordered field, so in particular not in the surreal numbers: -1 is a sum of squares in Q_p. The stated obstacle,
-  a mismatch of characteristic, does not exist, since both have characteristic 0 (`sums_of_squares`). [T][E]
-- "exp converges on Z_p" and "log(1 + x) converges at |x|_p = 1" (`exp_log_series`): v_p(1/n!) = -(p^j - 1)/(p - 1) at n = p^j, the
-  terms 2^n/n! have 2-adic valuation equal to the binary digit sum of n, which is 1 at every power of 2, and 1/n is a 7-adic unit
-  for every n = 1 modulo 7. [E]
+- Product formula (`product_formula`): the product of |x|_p over the finite primes is 1/|x|, which is 1/12 at x = 12; it equals
+  1 only after the real absolute value joins it. [E]
+- Q_p embeds in no ordered field, so in particular not in the surreal numbers: -1 is a sum of squares in Q_p. The stated
+  obstacle, a mismatch of characteristic, does not exist, since both have characteristic 0 (`sums_of_squares`). [T][E]
+- "exp converges on Z_p" and "log(1 + x) converges at |x|_p = 1" (`exp_log_series`): v_p(1/n!) = -(p^j - 1)/(p - 1) at n = p^j,
+  the terms 2^n/n! have 2-adic valuation equal to the binary digit sum of n, which is 1 at every power of 2, and 1/n is a 7-adic
+  unit for every n = 1 modulo 7. [E]
 - Real series weighted by p-adic absolute values (`weighted_real_series`): the sum of |n|_3 phi^n over all integers n, phi a
-  positive golden ratio, has terms at least the Fibonacci number F_|n| at every |n| = 1 modulo 3 on the side where phi^n grows, and 667 of
-  the first 1,000 terms |n|_3^beta equal 1, so neither series converges; the product of p^(-n) over n >= 1 is 0, with partial product
-  p^(-55) at n = 10. [E]
+  positive golden ratio, has terms at least the Fibonacci number F_|n| at every |n| = 1 modulo 3 on the side where phi^n grows,
+  and 667 of the first 1,000 terms |n|_3^beta equal 1, so neither series converges; the product of p^(-n) over n >= 1 is 0, with
+  partial product p^(-55) at n = 10. [E]
 - Basic facts (`qp_basic_facts`): the inverse limit of Z/p^n is Z_p and not Q_p, since p has no inverse modulo p^n; a p-adic
-  expansion holds finitely many negative powers, as |p^(-k)|_p = p^k grows, so a series of infinitely many negative powers is a real
-  number in base p and no p-adic one; Q_p is locally compact and not compact; |1/3|_3 = 3; the valuation of a nonzero integer x takes the largest power of p dividing x. [T][E]
+  expansion holds finitely many negative powers, as |p^(-k)|_p = p^k grows, so a series of infinitely many negative powers is a
+  real number in base p and no p-adic one; Q_p is locally compact and not compact; |1/3|_3 = 3; the valuation of a nonzero
+  integer x takes the largest power of p dividing x. [T][E]
 - Norms on Cayley-Dickson algebras over Q_p (`algebra_norms`): the sum of squared coordinate norms gives 2, 2 and 1 on (1, 1),
-  (1, -1) and their product (2, 0) at p = 3; the minimum of the coordinate norms vanishes at 1; the maximum gives 1, 1 and 1/p on
-  1 + i, 1 - i and their product at p = 2, and on 1 + 2i, 1 - 2i at p = 5. None is multiplicative. [E]
+  (1, -1) and their product (2, 0) at p = 3; the minimum of the coordinate norms vanishes at 1; the maximum gives 1, 1 and 1/p
+  on 1 + i, 1 - i and their product at p = 2, and on 1 + 2i, 1 - 2i at p = 5. None is multiplicative. [E]
 - The p-adic "deformation" T_p(x) = p^(-nu) T(x) of about a dozen claims is multiplication by a real constant
   (`constant_rescaling`): it adds no frequency to a spectrum, leaves skewness and kurtosis unchanged for every p, cancels from a
-  modular relation, and sends 1 to p^(-nu), so for nu != 0 it is no representation. Eigenvalues p^(-n), n >= 0, each of multiplicity 1, are trace class, and their Dixmier trace
-  is 0, not a logarithmic divergence. [T][E]
-- A carry lemma on bit streams (`carry_lemma`): with Phi f = f xor (f and (f >> 1)) xor theta, the bound v_2(Phi f) >= v_2(f) - 1
-  under v_2(theta) >= k fails at f = 8, theta = 1, k = 0. On b-bit streams, b = 2 to 7, it fails exactly when
-  theta != 0 and v_2(theta) < v_2(f) - 1, at (2 * 4^(b-1) + 4)/3 - 2^b pairs: 620 of the 4,032 pairs at b = 6, where the other
-  3,412 hold, 63 of them with Phi f = 0. The archived Coq proof ends in Admitted, and Rocq 9.3.1 rejects its valuation, a Fixpoint
-  that recurses on i + 1, with "Cannot guess decreasing argument of fix" (measured on the build host). [E]
+  modular relation, and sends 1 to p^(-nu), so for nu != 0 it is no representation. Eigenvalues p^(-n), n >= 0, each of
+  multiplicity 1, are trace class, and their Dixmier trace is 0, not a logarithmic divergence. [T][E]
+- A carry lemma on bit streams (`carry_lemma`): with Phi f = f xor (f and (f >> 1)) xor theta, the bound v_2(Phi f) >= v_2(f) -
+  1 under v_2(theta) >= k fails at f = 8, theta = 1, k = 0. On b-bit streams, b = 2 to 7, it fails exactly when theta != 0 and
+  v_2(theta) < v_2(f) - 1, at (2 * 4^(b-1) + 4)/3 - 2^b pairs: 620 of the 4,032 pairs at b = 6, where the other 3,412 hold, 63
+  of them with Phi f = 0. The archived Coq proof ends in Admitted, and Rocq 9.3.1 rejects its valuation, a Fixpoint that
+  recurses on i + 1, with "Cannot guess decreasing argument of fix" (measured on the build host). [E]
 - "The zeta series of x^2 = 1 over Q_p has coefficients (p - 1) p^(n - 1)" (`unit_square_roots`): x^2 = 1 has 2 solutions modulo
-  p^n for odd p and 1, 2, 4, 4 for p = 2; the stated coefficient first differs from the count at n = 1, 2 and 4 for p = 5, 3
-  and 2. [E]
+  p^n for odd p and 1, 2, 4, 4 for p = 2; the stated coefficient first differs from the count at n = 1, 2 and 4 for p = 5, 3 and
+  2. [E]
 - Smaller items: the positive root of x^2 - x - p satisfies x = 1 + p/x and not 1 + 1/(x + p) (2 against 5/4 at p = 2); pi has
-  no 5-adic expansion and the series of log 2 at x = 1 has unit terms 7-adically; Cl_(n+1) is Cl_n + Cl_n as a vector space and not
-  in general as an algebra (Cl_(0,2) is the quaternions, a division algebra); the rationals are an ordered field with the 3-adic absolute value, against "an
-  ordered field carries no non-Archimedean absolute value"; a sequence of linear complexity 32 excludes P/Q with
-  max(deg P + 1, deg Q) <= 31 and not with max(deg P, deg Q) <= 31, since x^31 has linear complexity 32. [T][E]
+  no 5-adic expansion and the series of log 2 at x = 1 has unit terms 7-adically; Cl_(n+1) is Cl_n + Cl_n as a vector space and
+  not in general as an algebra (Cl_(0,2) is the quaternions, a division algebra); the rationals are an ordered field with the
+  3-adic absolute value, against "an ordered field carries no non-Archimedean absolute value"; a sequence of linear complexity
+  32 excludes P/Q with max(deg P + 1, deg Q) <= 31 and not with max(deg P, deg Q) <= 31, since x^31 has linear complexity 32.
+  [T][E]
 
-Unsupported, 80 candidates: measured figures with no retained run or data (silicon area, energy, hit rates, Wasserstein distances,
-kurtosis values, error bounds of an embedding into E8); functors and dimension tables with no defining map (a "dimension 1/4" of
-Q_p, an inverse Cayley-Dickson process below dimension 1); and physical attributions with no derivation.
+Unsupported, 80 candidates: measured figures with no retained run or data (silicon area, energy, hit rates, Wasserstein
+distances, kurtosis values, error bounds of an embedding into E8); functors and dimension tables with no defining map (a
+"dimension 1/4" of Q_p, an inverse Cayley-Dickson process below dimension 1); and physical attributions with no derivation.
 
 ## Results that bear on the repository
 
