@@ -1,7 +1,7 @@
 # Review record: a finite prefilter model for a slab with an infeasible center
 
 Subject: pull request 1461, `blind_s19_ccd3_cross_score.py`, `blind_s19_ccd3_prefilter_check.py`,
-`blind_s19_ccd3_wide_member_count.py`, their tests, and "Slab 6 prefilter" of
+`blind_s19_ccd3_wide_member_count.py`, `blind_s19_ccd3_pattern_census.py`, their tests, one sentence of the member-count results, and "Slab 6 prefilter" of
 [the census results](../../../evidence/tess-tglc-star-model/blind-s19-ccd3-wide-pattern-census-results.md). Tier T3 (over 300
 changed lines, most of them two JSON outputs).
 
@@ -38,8 +38,7 @@ The agy run exited 5: branch-tracking entries of the shared git config changed w
 | F8 | opencode | The count is 0.98 of the estimate, and the prediction's reasoning expected an excess or equality | survives: the result says that the count lies in the range and that the excess does not appear |
 | F9 | opencode | The census's own refusal is unreachable, since the scorer raises first | survives: the record names both |
 
-A sentence written for F8 said that the center plane carries the continuum's density. It was wrong and is replaced: the ratio is
-the size of the admitted region in lattice steps, marked as an inference.
+A sentence written for F8 said that the center plane carries the continuum's density. It was wrong, and so was its replacement (D1 below); the record now states the ratio alone.
 
 ## Advisor
 
@@ -49,9 +48,9 @@ asked for these changes before the hosted round:
 | Id | Finding | Outcome |
 |---|---|---|
 | A1 | The record gives admitted lattice points where a family build keeps the members tested in a later sector | survives: 7.3e8 members added as a derived estimate |
-| A2 | The slab 0 sentence contradicts two retained outputs, whose values are finite | survives: scoped to the CPU path, with both values cited |
+| A2 | The slab 0 sentence contradicts two earlier GPU readings, which are finite | survives: scoped to the CPU path, with both values cited |
 | A3 | Other callers take the generators directly | the units of `blind_s19_ccd3_wide_fused_unit.py` all build a `Lattice`; the census stopped on the integer conversion of a NaN and now refuses by name |
-| A4 | The width of the admitted region is an inference no reader saw | survives: marked |
+| A4 | The width of the admitted region is an inference no reader saw | survives: marked at c63f1ec52, then removed (D1) |
 | A5 | The pull-request body named the former test counts and omitted the generator guard | survives: body rewritten |
 | A6 | The checks had been read on an earlier head | lint, spelling and types pass on 36785fe51 |
 
@@ -62,3 +61,17 @@ Codex read c63f1ec52 once.
 | Id | Finding | Outcome |
 |---|---|---|
 | C1 (P1) | The check runs its independent slabs one after another on the CPU, against the `parallel.py` rule of AGENTS.md | survives: `slab_rows` maps the slabs over the process pool on the CPU path and runs them in turn on a CUDA device; four workers write the retained output byte for byte in 548 s; test added |
+
+## Delta read
+
+agy gemini-4-neon-high read 36785fe51..aab67c0e4, which holds the changes after the Advisor and the hosted round. The run exited 5
+on branch-tracking entries of the shared git config; its report is complete. Row order, the device path and the handling of a
+failing worker hold.
+
+| Id | Finding | Outcome |
+|---|---|---|
+| D1 (blocking) | The region-width sentence compares a ratio over one axis on slab 6 with a ratio over two axes on slabs 1 to 4 | survives: the sentence and its inference are removed; no result rested on them |
+| D2 | This record misstated the inference mark and left two files out of its subject | survives: corrected |
+| D3 | q = 5.6e-156 stands in prose alone, and the family build stops only on admitted points tested in a later sector | survives: both stated |
+| D4 | The cached world and the lookup of a space by name suit one command-line run, not repeated calls in one process | boundary: the check is a command with the two built-in spaces |
+| D5 | The scheduling test checks neither the task, `min_items` nor pickling, and the census refusal has no test | survives: both tested |

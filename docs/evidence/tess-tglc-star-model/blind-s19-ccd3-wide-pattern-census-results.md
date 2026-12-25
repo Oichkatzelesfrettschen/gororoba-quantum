@@ -186,11 +186,8 @@ admission test, and no prefilter. The lattice spans 2.06 and 7.47 planes along g
 The prefilter keeps each of the 1,893 sampled admitted points of slab 6, as predicted. The slab holds an estimated 5.3e9
 admitted lattice points that a wide family build would have dropped without a message. That count lies in its registered
 range, and the excess over the continuum that the prediction's reasoning allows for does not appear: the ratio is 0.98
-to the sizing's 5.37e9 and 0.99 to the check's own 5.32e9, with a standard error of 0.01. The continuum over the count
-is the size of the admitted region along the coarse axes in lattice steps: about 1.02 on slab 6, against 0.29 to 0.48 on
-slabs 1 to 4. Inference, unchecked by a run: the region is about one step wide along axis 3, so its one plane counts it
-without excess. The registered upper end, 1.33e10, is 2.5 times 5.32e9; 2.5 times the 5.37e9 that the prediction names is
-1.34e10.
+to the sizing's 5.37e9 and 0.99 to the check's own 5.32e9, with a standard error of 0.01. The registered upper end,
+1.33e10, is 2.5 times 5.32e9; 2.5 times the 5.37e9 that the prediction names is 1.34e10.
 
 | Item | Predicted | Measured |
 |---|---|---|
@@ -212,9 +209,10 @@ without excess. The registered upper end, 1.33e10, is 2.5 times 5.32e9; 2.5 time
 - Slab 0 (15 to 20 au) has a second defect that changes no result. A corner probe lies so far off a strip that the pixel
   polynomial grows past any use. On the CPU path of this check it overflows, the generators are not finite, and the slab
   has no lattice count (`generators_finite` is false). The earlier GPU runs read finite and meaningless values from the same
-  probe: 1.8e155 cells in blind-s19-ccd3-wide-sizing.json, and q = 5.6e-156 in the census. The slab admits 0 of 200,000
+  probe: 1.8e155 cells in blind-s19-ccd3-wide-sizing.json, and q = 5.6e-156 in the census probe, whose value stands in
+  this record alone (it stopped before an output). The slab admits 0 of 200,000
   points here and 0 of 400,000 in the sizing. Generators that are not finite now stop the family build of a slab with
-  admitted points, the member count and the census, and the check counts such points as lost. Finite and meaningless
+  admitted points tested in sector 59 or 73, the member count and the census, and the check counts such points as lost. Finite and meaningless
   generators stay possible, and the census's draw ceiling is the test that refused them.
 
 ## Seeds

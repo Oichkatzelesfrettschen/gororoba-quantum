@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import pickle
 import sys
 import tempfile
 import unittest
@@ -366,16 +367,18 @@ class InfeasibleCenterTest(unittest.TestCase):
             self.assertEqual(prefilter_check.lost_points([row]), row["admitted"])
 
     def test_the_cpu_path_maps_every_slab_and_a_device_runs_them_in_turn(self):
-        count = len(cs.SPACES["wide"].slabs)
+        slabs = range(len(cs.SPACES["wide"].slabs))
+        self.assertIs(pickle.loads(pickle.dumps(prefilter_check.slab_row)), prefilter_check.slab_row)
         with (
-            unittest.mock.patch.object(prefilter_check, "slab_row", side_effect=lambda task: task[-1]),
-            unittest.mock.patch.object(
-                prefilter_check.parallel, "ordered_map", side_effect=lambda f, items, min_items: [f(i) for i in items]
-            ) as mapped,
+            unittest.mock.patch.object(prefilter_check, "slab_row", side_effect=lambda task: task) as row,
+            unittest.mock.patch.object(prefilter_check.parallel, "ordered_map", return_value=["mapped"]) as mapped,
         ):
-            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10), list(range(count)))
-            self.assertEqual(mapped.call_count, 1)
-            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10, "cuda"), list(range(count)))
+            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10), ["mapped"])
+            tasks = [(Path("s"), Path("w"), "wide", 10, None, s) for s in slabs]
+            mapped.assert_called_once_with(row, tasks, min_items=2)
+            row.assert_not_called()
+            tasks = [(Path("s"), Path("w"), "wide", 10, "cuda", s) for s in slabs]
+            self.assertEqual(prefilter_check.slab_rows(Path("s"), Path("w"), "wide", 10, "cuda"), tasks)
             self.assertEqual(mapped.call_count, 1)
 
     def test_a_lattice_without_finite_generators_raises(self):
