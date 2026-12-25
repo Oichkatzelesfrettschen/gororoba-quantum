@@ -3,12 +3,14 @@
 A_n is the real Cayley-Dickson algebra of dimension 2^n, n >= 4, with (a, b)(c, d) = (a c - d* b, d a + b c*). Put k = 2^(n-2) - 1 and m = 2 k + 1 = 2^(n-1) - 1. ZD_n is the set of
 unit vectors y with a nonzero x such that y x = 0.
 
-## Theorem 1 (one equation)
+## Theorem 1 (one equation, known here)
 
 A zero divisor of A_n is doubly pure: y = (p, q) with p and q in Im A_(n-1). Put z = p + i q in C^m. There is a homogeneous polynomial F_n with integer coefficients and degree
 2^(n-2) - 2 such that y is a zero divisor exactly if F_n(z) = 0. So ZD_n is the unit section, the link, of one complex hypersurface of C^m.
 
-*Proof.* Let C_z x = Im(z x) on Im A_(n-1) over C. Left multiplication by a pure element is skew, so C_z is skew, of odd size m, and C_z z = Im(z z) = 0. The vector of its signed maximal Pfaffians
+This is proved in Lean at every level: `Tower.exists_mul_eq_zero_iff_cofactorValue` and `Tower.det_mulLeft_real` in `lean/GororobaMath/CayleyDickson/DoublyPureDeterminant.lean` of gororoba-math, where F_n is `cofactorPolynomial (n - 1)`. The argument:
+
+Let C_z x = Im(z x) on Im A_(n-1) over C. Left multiplication by a pure element is skew, so C_z is skew, of odd size m, and C_z z = Im(z z) = 0. The vector of its signed maximal Pfaffians
 spans the kernel where the rank is m - 1, which holds at a unit z = e_1. So it is F z for a rational function F, and F is a polynomial as the coordinates of z have no common factor. The degree is (m - 1)/2 - 1.
 In the coordinates c +- i d* the operator L_y is the pair of bordered skew matrices ((0, -z^T), (z, C_zbar)) and its conjugate (rows A5-767 and A5-357 of the
 [findings ledger](../a5-exceptional-fibers/README.md)). The Pfaffian of a bordered skew matrix is the sum of (-1)^j z_j Pf_j(C_zbar), which is F(zbar) z.zbar = F(zbar) |z|^2. It is 0 exactly if F(z) = 0.
@@ -45,8 +47,8 @@ At n = 4 the third part fails: F_3 = 1 has no zero, and ZD_4 = V_2(R^7) has a no
 | 7 | 128 | 123 | 60 | irreducible of degree 30 |
 | 8 | 256 | 251 | 124 | irreducible of degree 62 |
 
-The section of F_n by a random plane modulo the prime 2147483629 is irreducible with a smooth rational point for n = 6, 7 and 8. A factorization of F_n over the algebraic numbers would reduce to one of the section, so F_n is irreducible over C.
-So dimension 32 is the one level of the table at which the zero divisors fall into two pieces.
+F_n is irreducible over every field of characteristic 0 for every n >= 6: `Tower.irreducible_cofactorOver` in `CofactorIrreducible.lean` of the same library. So r = 1 at every level but n = 5, and dimension 32 is the one level at which the zero
+divisors fall into two pieces. A second check without that proof: the section of F_n by a random plane modulo the prime 2147483629 is irreducible with a smooth rational point for n = 6, 7 and 8.
 
 ## Theorem 3 (integral cohomology at dimension 32)
 
@@ -62,6 +64,6 @@ p-torsion of the stable stems lies in the stem 2 p - 3, so at every prime p >= 1
 
 ## Limits
 
-- For n >= 6 the Betti numbers between the two ends are not computed. Irreducibility for every n >= 6 is not proved.
+- For n >= 6 the Betti numbers between the two ends are not computed.
 - The attaching maps of ZD_5 at the primes 2, 3, 5 and 7 are not computed.
 - The proofs are by hand.
