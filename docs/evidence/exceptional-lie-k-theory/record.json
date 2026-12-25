@@ -39,6 +39,21 @@
       "rank": 2
     }
   },
+  "images_from_steenrod_relations": {
+    "Q_1 x17": {
+      "x5": 4
+    },
+    "Q_1 x3": {
+      "x3": 2
+    },
+    "Q_1 x5": {},
+    "Q_1 x9": {
+      "x3": 4
+    },
+    "Sq^1 x17": {
+      "x9": 2
+    }
+  },
   "petrie_binomial_valuations": true,
   "su2_square_of_standard": 4
 }
