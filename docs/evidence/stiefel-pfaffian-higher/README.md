@@ -295,8 +295,9 @@ an element of the complexified A_(n-1).
 1. Left multiplication by z is L_z = A(z, z), so det L_z = Pf A(z, z)^2 = Q^2 f_n(z)^2.
 2. With J = L_(e_s), J^2 = -1 and L_w J = -J L_w (the Lean theorem `Perp.mul_newest_mul` of `StiefelSupport.lean`). So
    J^-1 L_z J = -L_(w - z_s e_s), and det L_z is even in z_s.
-3. On z_s = 0 write z = (u, v) as a double. The determinant formula one level below, as a polynomial identity, gives
-   det L_z = Q^4 f_(n-1)(u + i v)^2 f_(n-1)(u - i v)^2, so f_n = +-Q f_(n-1)(u + i v) f_(n-1)(u - i v) there, which is not the
+3. On z_s = 0 write z = (u, v) as a double. For real u, v it is a doubly pure element of A_(n-1) with N = |u|^2 + |v|^2 = Q(z)
+   and conj(f_(n-1)(u + i v)) = f_(n-1)(u - i v), so the determinant formula one level below reads
+   det L_z = Q^4 f_(n-1)(u + i v)^2 f_(n-1)(u - i v)^2. Both sides are polynomials, so this holds for complex u, v. Hence f_n = +-Q f_(n-1)(u + i v) f_(n-1)(u - i v) there, which is not the
    zero polynomial.
 4. By 1 and 2, f_n(w - z_s e_s) = +-f_n(z), and by 3 the sign is +. So f_n - f_n(w) = z_s^2 b, and
    f_n(w) = (Q - z_s^2) c with c = +-f_(n-1)(u + i v) f_(n-1)(u - i v) in Z[u, v]. Take a = c and g = b - c. []
@@ -321,7 +322,8 @@ gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers un
 The dimension is the Hausdorff dimension in every neighborhood of every point of the set, in the coordinates z. The zero
 divisors are the y with y x = 0 for some x != 0. Not formalized: the irreducibility of Q and G and of f_n for n = 6, 7, 8, the
 components of {Q = f_n = 0}, the ranks at the explicit points of A_6 to A_8 and the other finite controls of this record, and
-[Shape modulo Q](#shape-modulo-q). The rank transport is formalized through C_z
+[Shape modulo Q](#shape-modulo-q). The [A_5 README](../a5-stiefel-pfaffian-germs/README.md) lists what is open there, the identity
+D_14 = N |Q G|^2 for Koebisu's polynomial among it. The rank transport is formalized through C_z
 (`nullity_mk_add_two_rank_add_four` of `CayleyDickson/CzComplexKernel.lean`), not through A(z, conj z).
 
 ## Open questions
