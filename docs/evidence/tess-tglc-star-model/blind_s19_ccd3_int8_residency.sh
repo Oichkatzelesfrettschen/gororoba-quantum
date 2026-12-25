@@ -22,8 +22,9 @@ for f in 1500 2000 2600; do
   timeout 300 python3 blind_s19_ccd3_int8_residency.py --out "$O/r$f.json" >"$O/r$f.log" 2>&1 || rc=$?
   if [ "$f" != 2000 ]; then
     for n in 2048 8192; do
-      sudo -A timeout 600 env GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 /usr/bin/ncu --clock-control none --csv \
-        --page details -k regex:gemm --launch-count 2 --section SpeedOfLight --section WarpStateStatistics \
+      sudo -A timeout 600 env GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096 /usr/bin/ncu --clock-control none \
+        --cache-control none --replay-mode application --launch-skip 2 --csv \
+        --page details -k regex:gemm --launch-count 1 --section SpeedOfLight --section WarpStateStatistics \
         --metrics "dram__bytes_read.sum,dram__bytes_write.sum,lts__t_sectors_srcunit_tex_lookup_hit.sum,lts__t_sectors_srcunit_tex_lookup_miss.sum,smsp__average_warp_latency_per_inst_issued.ratio,smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio" \
         /usr/bin/python3 blind_s19_ccd3_int8_kernel_probe.py --n "$n" >"$O/p$f-$n.csv" 2>"$O/p$f-$n.err" || rc=$((rc + 100))
     done

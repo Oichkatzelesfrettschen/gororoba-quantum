@@ -37,3 +37,23 @@ The stall split carries no criterion. It is read after the verdict, to show whic
 
 Known limit: the gap between launches is constant in time, so it costs more SM cycles at a higher clock and lowers
 R(2,048). The FP16 row at n = 2,048 runs through the same launch path and measures that effect.
+
+## Addendum, 2026-12-25T07:53:27Z, before any run of this record
+
+The text above stands as first committed (c955b18ee). Three changes follow, and each replaces only the item it names.
+
+1. **DRAM condition.** The first form could void the run by arithmetic. After a cache flush, one product at n = 2,048 moves
+   at least its 24 MiB, which is 1.61 GB for the operations of one product at n = 8,192. The sweep measured 8.98 GB there
+   at 1,500 MHz and 5.3 to 6.9 GB above it, so the ratio would read 0.18 to 0.30 against the limit of 0.25 with every
+   later access inside the cache. The profiles now keep the caches (`--cache-control none`), replay the whole program
+   for each counter pass (`--replay-mode application`), so no buffer is restored between passes, and read the third
+   product. The limit stays: DRAM bytes per operation at n = 2,048 at most a quarter of those at n = 8,192, at both
+   clocks. The profile then shows the state the timed loop runs in.
+2. **FP16 at n = 2,048.** Let F be its per-clock rate at 2,600 MHz over that at 1,500 MHz. Launch gaps lower F and
+   R(2,048) alike.
+   - F at least 0.98: the bands above apply to R(2,048).
+   - F below 0.98: the bands apply to R(2,048) and to R(2,048) / F, and a verdict needs both in one band. Otherwise the
+     run is undecided. The quotient overcorrects when the FP16 product is the shorter of the two, so the pair brackets
+     the corrected value; when the FP16 product is the longer, the run is undecided.
+3. **Spread.** Host load on this machine varies. When the five repeats of an n = 2,048 row differ by more than 3 percent
+   from smallest to largest, that row is undecided.
