@@ -521,6 +521,41 @@ dimension, or cohomology inconsistent with the committed Stiefel boundary. Delet
 changes the full compact ranks. Replacing the Stiefel boundary `2` by `1` removes the downstream order-two
 cohomology. Both mutations fail the integrated record.
 
+## `Q_1` homology screen of the recorded K-groups
+
+**Observed:** on the seven spaces (`G_2`, `V_2(R^7)`, `S^1 x V_2`, `T^2 x V_2`, `S^6`, `M_-`, `S^1 x M_-`) the `F_2`
+dimension of the recorded K-groups equals `dim H(Q_1)` in both parities; no discrepancy. `M_-` is the mapping torus of
+the antipodal map of `S^6`, and `V_2` is `V_2(R^7)`. `Q_1=Sq^1 Sq^2+Sq^2 Sq^1` is the first mod 2 differential of the
+spectral sequence from `H^*(X;F_2)` to `K^*(X;F_2)`, and `dim H(Q_1)` bounds that dimension from above
+([dimension count](../exceptional-lie-k-theory/README.md#dimension-count), cited there for Lie groups). The prediction
+predates the run (2026-12-25T00:37Z, kept outside the repository).
+
+The test has low power: `Q_1` is nonzero only on `G_2`; it cannot tell `Z/2` from `Z/4` nor the parity of the torsion;
+for `G_2` it is Hodgkin's own method and so does not establish the K-groups independently. On the other six spaces it
+compares a recorded K-group with the recorded cohomology of the same space. A record with fewer summands than the truth
+passes the upper bound. The `G_2` count of the [exceptional-group record](../exceptional-lie-k-theory/README.md) is
+the same computation from the same ring.
+
+The degrees, the `Sq` data and the K-groups are inputs, and the producer derives none of them from a space. Each row of
+the JSON names its sources under `input_sources`.
+
+| Space | `(even, odd)` | Degrees and `Sq` input | K-group input |
+| --- | ---: | --- | --- |
+| `G_2` | `(2,2)` | ring and `x_5=Sq^2 x_3` of [Mimura and Toda](../../notes/papers/mimura-toda-1991-topology-of-lie-groups.md), p. 420; `Sq^1 x_5=x_6` of [Borel](../../notes/papers/borel-1954-homologie-groupes-de-lie-compacts.md), p. 328; **Inferred:** `Q_1 x_3=x_3^2`, `Q_1 x_5=0` | [Hodgkin 1967](../../notes/papers/hodgkin-1967-k-theory-lie-groups.md), Theorem A, p. 1; **Inferred** application to `G_2` |
+| `V_2(R^7)` | `(2,2)` | cells and `d_6=2` of the [nullity-16 record](../a5-kernel-bundles/nullity-sixteen-bundle-result.json) | the same record, **Inferred** there |
+| `S^1 x V_2` | `(4,4)` | Kunneth on the `V_2(R^7)` cells | [unit-section record](unit-section-topology-result.json), **Inferred** |
+| `T^2 x V_2` | `(8,8)` | Kunneth on the `V_2(R^7)` cells | [unit-section record](unit-section-topology-result.json), **Inferred** |
+| `S^6` | `(2,0)` | cells in degrees 0 and 6, [nullity-16 record](../a5-kernel-bundles/nullity-sixteen-bundle-result.json) | [Hatcher](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md), Corollary 2.12, p. 55 |
+| `M_-` | `(2,2)` | Wang sequence, [topology record](../a5-kernel-bundles/v-topology-representation-result.json) | the same record; derivation in the [Hatcher note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) |
+| `S^1 x M_-` | `(4,4)` | Kunneth on the `M_-` cells | [nullity at least 12 record](../a5-kernel-bundles/README.md), **Inferred**; derivation in the [Hatcher note](../../notes/papers/hatcher-2017-vector-bundles-k-theory.md) |
+
+On every space but `G_2`, `Q_1` vanishes on each generator for degree reasons and, being a derivation, on each product.
+The producer requires `rational <= recorded <= dim H(Q_1)` in each parity and records equality with the upper bound as
+the observation `saturates_count`, which is 7. A record strictly below the bound passes when a differential `d_r` with
+`r >= 5` can account for the difference; `degree_open_d_r` lists the pairs of degrees that leave one possible.
+`--self-test` checks `RP^n` for `n=3,...,12` and `SU(3)`, and requires that dropping `Q_1 x_3` changes the `G_2` bound
+and that `G_2` with one `Z/2` and `V_2(R^7)` with `(Z/2)^2` exceed it.
+
 ## Component groups of the stabilizer
 
 [`stabilizer_component_groups.py`](stabilizer_component_groups.py) records the inputs below in
@@ -790,6 +825,10 @@ export PYTHON="${PYTHON:-python3}"
 "$PYTHON" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/kernel_bundle_classes.py --self-test
 "$PYTHON" docs/evidence/a5-kernel-bundles-nullity8/kernel_bundle_classes.py \
     --check docs/evidence/a5-kernel-bundles-nullity8/kernel-bundle-classes-result.json
+"$PYTHON" -B -W error docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --self-test
+"$PYTHON" -B -W error -O docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py --self-test
+"$PYTHON" docs/evidence/a5-kernel-bundles-nullity8/q1_homology_screen.py \
+    --check docs/evidence/a5-kernel-bundles-nullity8/q1-homology-screen-result.json
 ```
 
 The measured `--check` wall times on the 2026-10-27 build host with four workers were 3.09 seconds for compact
