@@ -172,8 +172,10 @@ Verdict of V2k30 against V4 over CCDs 3 and 4 ([verdict.txt](verdict.txt), gate 
   pass at 0.05.
 - Controls hold in both runs: the 10 lost bodies combine to z -1.81 (V4) and 0.79 (V2k30), the 17 backward tracks to
   -0.50 and -2.61, inside the limit of 3.
-- Blind finds from the retained peak tables: CCD 3 finds 470443 under V4 (threshold 7.17) and under V2k30 (8.44). CCD 4
-  has a V2k30 search (threshold 7.01) and no V4 search, so its 9 bodies are skipped on both sides.
+- Blind finds from the retained peak tables cover all 17 bodies on both sides. CCD 3 finds 470443 under V4 (threshold
+  7.17) and under V2k30 (8.44). CCD 4 finds 84922, 2010 WD81 and Chaos under V4 (threshold 7.27,
+  [blind-s19-ccd4-v4-results.md](../blind-s19-ccd4-v4-results.md)) and the same three under V2k30 (7.01). Four found
+  before and the same four after: the blind finds agree with the undecided verdict.
 - The exact sign-flip test covers 24 bodies (16 before), since the two CCDs hold 17 scored usable bodies.
 
 Limits of this run:

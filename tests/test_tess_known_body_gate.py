@@ -609,7 +609,12 @@ class Peaks(unittest.TestCase):
 
     @pytest.mark.audit
     def test_retained_tables_give_the_retained_recoveries(self) -> None:
-        for ccd, folder in ((3, "blind-s19-ccd3/V4"), (3, "blind-s19-ccd3/V2k30"), (4, "blind-s19-ccd-stage3")):
+        for ccd, folder in (
+            (3, "blind-s19-ccd3/V4"),
+            (3, "blind-s19-ccd3/V2k30"),
+            (4, "blind-s19-ccd-stage3"),
+            (4, "blind-s19-ccd4/V4"),
+        ):
             tables = [EVIDENCE / folder / f"peaks-{d}.tsv.gz" for d in ("forward", "reverse")]
             found = kbs.peak_finds(ccd, *tables).found
             with (EVIDENCE / folder / "known-bodies-recovered.tsv").open(newline="") as f:
