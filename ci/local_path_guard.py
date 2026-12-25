@@ -9,6 +9,8 @@ Usage:
   "$PYTHON" ci/local_path_guard.py --tracked   tracked source text (SUFFIXES), the pull-request test
   "$PYTHON" ci/local_path_guard.py --staged    lines the index adds, for a pre-commit hook in any repository
   "$PYTHON" ci/local_path_guard.py FILE...     whole files, as pre-commit passes them
+A file counts as binary when its first 8000 bytes hold a NUL, git's own rule, and is left out; an attribute that calls a
+text file binary, and a text converter that the repository configures, change nothing.
 Exit 0 when nothing matches, 1 with one PATH:LINE: MATCH line per finding.
 """
 
@@ -28,6 +30,10 @@ PLACEHOLDERS = frozenset(
 PATTERN = re.compile(r"/home/([A-Za-z_<][A-Za-z0-9._>-]*)/|/Users/([A-Za-z0-9._<>-]+)/|/tmp/claude-[0-9]+")
 GREP = r"/home/[A-Za-z_<][A-Za-z0-9._>-]*/|/Users/[A-Za-z0-9._<>-]+/|/tmp/claude-[0-9]+"  # coarse git grep pass
 SUFFIXES = ("*.md", "*.py", "*.sh", "*.yml", "*.yaml", "*.toml", "*.tsv")
+HEAD_BYTES = 8000  # how far git looks for a NUL before it calls a file binary
+# Each option overrides a setting by which a repository could run a command here or change the rows read below.
+STAGED = ("diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--no-relative")
+HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
 def hits(text: str) -> Iterator[tuple[int, str]]:
@@ -41,46 +47,69 @@ def hits(text: str) -> Iterator[tuple[int, str]]:
 
 
 def git(*args: str) -> str:
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+    """The output of git, without text mode, which would turn a carriage return inside a line into a new line."""
+    return subprocess.run(["git", *args], check=True, capture_output=True).stdout.decode("utf-8", "replace")
 
 
 def tracked() -> Iterator[str]:
     """PATH:LINE: MATCH for the tracked source text, through git grep (one pass over the index's files)."""
-    out = subprocess.run(
-        ["git", "grep", "-I", "-n", "-E", GREP, "--", *SUFFIXES],
-        capture_output=True,
-        text=True,
-    )
+    out = subprocess.run(["git", "grep", "-a", "-n", "-E", GREP, "--", *SUFFIXES], capture_output=True)
     if out.returncode not in (0, 1):
-        raise SystemExit(f"git grep failed: {out.stderr.strip()}")
-    for row in out.stdout.splitlines():
+        raise SystemExit(f"git grep failed: {out.stderr.decode('utf-8', 'replace').strip()}")
+    for row in out.stdout.decode("utf-8", "replace").split("\n")[:-1]:
         path, number, text = row.split(":", 2)
         for _, found in hits(text):
             yield f"{path}:{number}: {found}"
 
 
+def added(diff: str) -> Iterator[tuple[str, int, str]]:
+    """(path, line number, text) of each added line; the hunk header's counts tell an added "++ x" from a header."""
+    path = ""
+    line = old = new = 0
+    for row in diff.split("\n"):
+        if old or new:
+            mark = row[:1]
+            if mark == "+":
+                yield path, line, row[1:]
+            old -= mark in ("-", " ", "")
+            new -= mark in ("+", " ", "")
+            line += mark in ("+", " ", "")
+        elif row.startswith("+++ "):
+            path = row[4:].removeprefix("b/").rstrip("\t")
+        elif match := HUNK.match(row):
+            old, line, new = int(match[1] or 1), int(match[2]), int(match[3] or 1)
+
+
+def staged_as_text(path: str) -> bool:
+    """Whether the staged file holds text by git's own rule, whatever its attributes say."""
+    with subprocess.Popen(["git", "cat-file", "blob", f":0:{path}"], stdout=subprocess.PIPE) as blob:
+        if blob.stdout is None:
+            raise RuntimeError("git cat-file gave no output pipe")
+        return b"\0" not in blob.stdout.read(HEAD_BYTES)
+
+
 def staged() -> Iterator[str]:
     """PATH:LINE: MATCH for the lines the index adds against HEAD."""
-    path = ""
-    line = 0
-    for row in git("diff", "--cached", "-U0", "--no-color", "--no-ext-diff").splitlines():
-        if row.startswith("+++ "):
-            path = row[6:] if row.startswith("+++ b/") else row[4:]
-        elif row.startswith("@@"):
-            line = int(row.split("+", 1)[1].split(" ", 1)[0].split(",", 1)[0])
-        elif row.startswith("+"):
-            for _, found in hits(row[1:]):
+    diffs = [git(*STAGED)]
+    counts = git(*STAGED, "--numstat", "-z", "--no-renames", "--diff-filter=d").split("\0")
+    called_binary = [row.split("\t", 2)[2] for row in counts if row.startswith("-\t-\t")]
+    if text := [f":(top,literal){path}" for path in called_binary if staged_as_text(path)]:
+        diffs.append(git(*STAGED, "--text", "--no-renames", "--", *text))
+    for diff in diffs:
+        for path, line, content in added(diff):
+            for _, found in hits(content):
                 yield f"{path}:{line}: {found}"
-            line += 1
 
 
 def files(paths: Iterable[str]) -> Iterator[str]:
     for name in paths:
         try:
-            text = Path(name).read_text(encoding="utf-8")
-        except UnicodeDecodeError, IsADirectoryError, FileNotFoundError:
+            data = Path(name).read_bytes()
+        except IsADirectoryError, FileNotFoundError:
             continue
-        for number, found in hits(text):
+        if b"\0" in data[:HEAD_BYTES]:
+            continue
+        for number, found in hits(data.decode("utf-8", "replace")):
             yield f"{name}:{number}: {found}"
 
 

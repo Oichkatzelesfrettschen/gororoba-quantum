@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import subprocess
+from pathlib import Path
+
 import local_path_guard as guard
+import pytest
 
 HOME = "/" + "home"
 MAC = "/" + "Users"
@@ -33,3 +37,104 @@ def test_personal_and_scratch_paths_are_flagged_and_placeholders_pass() -> None:
 def test_tracked_source_text_holds_no_personal_path() -> None:
     found = list(guard.tracked())
     _expect(found == [], f"personal or scratch paths in tracked files: {found[:10]}")
+
+
+LEAK = f"{HOME}/alice/notes.txt".encode()
+
+
+@pytest.fixture
+def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """An empty repository with one commit, as the working directory, apart from the host's git settings."""
+    for name, value in (("GLOBAL", "/dev/null"), ("NOSYSTEM", "1")):
+        monkeypatch.setenv(f"GIT_CONFIG_{name}", value)
+    monkeypatch.chdir(tmp_path)
+    _git("init", "-q")
+    (tmp_path / "first").write_text("x\n")
+    _git("add", "-A")
+    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "one")
+    return tmp_path
+
+
+def _git(*args: str) -> None:
+    subprocess.run(["git", *args], check=True, capture_output=True)
+
+
+def _staged(repository: Path, data: bytes, attribute: str = "") -> list[str]:
+    if attribute:
+        (repository / ".gitattributes").write_text(f"*.txt {attribute}\n")
+    (repository / "added.txt").write_bytes(data)
+    _git("add", "-A")
+    return list(guard.staged())
+
+
+@pytest.mark.parametrize(
+    ("data", "attribute", "line"),
+    [
+        (b"a\n" + LEAK + b"\n", "", 2),
+        (LEAK, "-diff", 1),
+        (b"a\n" + LEAK, "binary", 2),
+        (b"++ " + LEAK + b"\n", "", 1),
+        (b"++ a\n-- b\n@@ -1 +1 @@\n" + LEAK, "", 4),
+        (b"a\x0c" + LEAK + b"\n", "", 1),
+        (b"a\r" + LEAK + b"\r", "", 1),
+        (b"caf\xe9\n" + LEAK, "", 2),
+    ],
+)
+def test_a_staged_path_is_found_however_the_file_presents_it(
+    repository: Path, data: bytes, attribute: str, line: int
+) -> None:
+    found = _staged(repository, data, attribute)
+    _expect(found == [f"added.txt:{line}: {HOME}/alice/"], f"staged path: {found}")
+
+
+@pytest.mark.parametrize(
+    ("data", "attribute"),
+    [(b"caf\xe9\n", ""), (b"a\n", "-diff"), (b"\0" + LEAK, ""), (f"{HOME}/user/x\n".encode(), "binary")],
+)
+def test_clean_and_binary_files_pass(repository: Path, data: bytes, attribute: str) -> None:
+    found = _staged(repository, data, attribute)
+    _expect(found == [], f"false finding: {found}")
+
+
+@pytest.mark.parametrize("setting", ["textconv", "command"])
+def test_a_repository_s_diff_driver_neither_runs_nor_hides_a_path(repository: Path, setting: str) -> None:
+    mark = repository / "ran"
+    _git("config", f"diff.planted.{setting}", f"touch '{mark}'; true")
+    found = _staged(repository, LEAK, "diff=planted")
+    _expect(not mark.exists(), f"the guard ran the repository's {setting}")
+    _expect(found == [f"added.txt:1: {HOME}/alice/"], f"staged path behind {setting}: {found}")
+
+
+def test_repository_settings_do_not_shift_the_line_numbers(repository: Path) -> None:
+    target = repository / "added.txt"
+    target.write_text("1\n\n3\n4\n")
+    _git("add", "-A")
+    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    for name, value in (("diff.interHunkContext", "9"), ("diff.suppressBlankEmpty", "true"), ("diff.noprefix", "true")):
+        _git("config", name, value)
+    found = _staged(repository, b"one\n\n3\n" + LEAK + b"\n")
+    _expect(found == [f"added.txt:4: {HOME}/alice/"], f"line number: {found}")
+
+
+def test_a_file_name_with_a_space_is_printed_whole(repository: Path) -> None:
+    (repository / "two words.txt").write_bytes(LEAK)
+    _git("add", "-A")
+    found = list(guard.staged())
+    _expect(found == [f"two words.txt:1: {HOME}/alice/"], f"file name: {found}")
+
+
+def test_a_removed_or_untouched_path_is_no_finding(repository: Path) -> None:
+    (repository / "old.txt").write_bytes(LEAK + b"\nkept\n" + LEAK + b"\n")
+    _git("add", "-A")
+    _git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "two")
+    (repository / "old.txt").write_bytes(b"kept\nnew\n" + LEAK + b"\n")
+    _git("add", "-A")
+    found = list(guard.staged())
+    _expect(found == [], f"removed or untouched line flagged: {found}")
+
+
+def test_a_named_file_in_another_encoding_is_read(repository: Path) -> None:
+    name = str(repository / "latin.txt")
+    Path(name).write_bytes(b"caf\xe9\n" + LEAK)
+    found = list(guard.files([name]))
+    _expect(found == [f"{name}:2: {HOME}/alice/"], f"named file: {found}")
