@@ -144,7 +144,7 @@ A PR merges after this sequence:
 When the owner says "just merge", that is the decision of step 5, given at
 once: the operator merges and cleans up and does nothing else, with no edited
 body, no exception record and no further review. Steps 3 and 4 still bind the
-merge itself, because branch protection on `main` requires the five checks
+merge itself, because branch protection on `main` requires `lint` and `types`
 with admins enforced and refuses an earlier merge; while they run, one
 background loop polls them and calls the merge once they pass and the state
 is clean.
