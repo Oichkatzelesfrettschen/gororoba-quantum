@@ -55,4 +55,4 @@ Each was written before its run.
 | new exact ranks run one by one | Advisor | Fixed: they join the pooled cases. The identity of Corollary 4 runs through the pool too; the pattern checks (33 ms), the bounds on the zero divisors (48 ms) and the products on the plane (15 ms), measured on the build host, stay serial |
 | the identity is checked on fewer elements than the note says | Advisor | Fixed: 41 neighbors and 17 named elements, a count the script requires |
 | the common zero of the least terms is called necessary without a proof | Advisor | Fixed: the proof stands in D6 |
-| the pull request has no hosted run, and its pins follow the merge of the Lean modules | Advisor | Order of landing: gororoba-math first, then the pins and the hosted checks, then the Codex round |
+| the pull request has no hosted run, and its pins follow the merge of the Lean modules | Advisor | Order of landing: gororoba-math PR 456 merged first, and its files keep the bytes the note names; the hosted lint, types and spelling checks pass, and the tests ran on the build host, since the hosted checks run none |
