@@ -7,7 +7,8 @@ SCRATCH holds s19-ccd13 (binned, stage2) and s19-wide (strips 59-1-4 and 73-1-3)
 the pixel motions of six retained test orbits in each strip. s19 takes 6 cores of CCD 3 and injects after the star
 model; strips takes 4 tiles of 140 px a strip, injects before it and queries Gaia DR3 for one cone a tile, kept under
 CONES. Every body has 0.91 e/s and a Gaussian of 0.8 px. The columns are those of tess.score_budget, rounded to four
-decimals; the identity is checked at full precision for every row. The scoring modes need a GPU."""
+decimals; the identity is checked at full precision for every row. increase is the change of the track's own
+score, which the response equals when the injection leaves the weights unchanged. The scoring modes need a GPU."""
 
 import json
 import sys
@@ -20,7 +21,7 @@ import numpy as np
 warnings.simplefilter("ignore")
 sys.dont_write_bytecode = True
 EV = Path(__file__).resolve().parents[1]
-COL = "field tile body images background score Z0 c v r h s bins_used bins".split()
+COL = "field tile body images background score Z0 c v r h s bins_used bins increase".split()
 
 
 def table(path):
@@ -45,12 +46,20 @@ def table(path):
         key = (r["field"][7:9], r["background"], r["field"] + "/" + r["tile"])
         sums.setdefault(key, {"raw": 0.0, "star model": 0.0})[r["images"]] += float(r["score"])
     for sector, background in sorted({k[:2] for k in sums}):
-        parts = [v for k, v in sums.items() if k[:2] == (sector, background) and v["raw"] > 0 and v["star model"] > 0]
+        every = [v for k, v in sums.items() if k[:2] == (sector, background)]
+        parts = [v for v in every if v["raw"] > 0]
+        if len(parts) < len(every):
+            print(f"| {sector} | {background} | left out, no positive raw score: {len(every) - len(parts)} tiles | |")
         if not parts:
             continue
         whole = sum(v["star model"] for v in parts) / sum(v["raw"] for v in parts)
         each = [v["star model"] / v["raw"] for v in parts]
         print(f"| {sector} | {background} | {whole:.2f} | {min(each):.2f} to {max(each):.2f} |")
+    if rows and "increase" in rows[0]:
+        ratio = np.array([float(r["increase"]) / float(r["score"]) for r in rows if float(r["score"]) > 0])
+        low, mid, high = np.quantile(ratio, [0.05, 0.5, 0.95])
+        print()
+        print(f"Increase of the own score over the response: median {mid:.3f}, 5 to 95 percent {low:.3f} to {high:.3f}")
 
 
 if len(sys.argv) == 3 and sys.argv[1] == "table":
@@ -121,6 +130,10 @@ def measure(field, tile, name, plain, inj, times, pos, tr, places):
             r = dF / (A * W)
             h = dU / dF
             z = dU / (kap * W) ** 0.5 / s
+            own = (
+                u1[b, y, x][use].sum() / (kap * W) ** 0.5
+                - u0[b, y, x][use].sum() / (kap * w1[b, y, x][use].sum()) ** 0.5
+            )
             if abs(z - Z0 * c * vv * r * h / (s * kap**0.5)) > 1e-6 * abs(z) + 1e-9:
                 raise ValueError("the factors do not multiply to the score")
             print(
@@ -132,6 +145,7 @@ def measure(field, tile, name, plain, inj, times, pos, tr, places):
                 *(f"{k:.4f}" for k in (z, Z0, c, vv, r, h, s)),
                 int(use.sum()),
                 nb,
+                f"{own / s:.4f}",
                 sep="\t",
                 file=fh,
                 flush=True,
