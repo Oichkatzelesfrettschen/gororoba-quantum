@@ -2122,6 +2122,34 @@
    "value": 40052,
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 42
+  },
+  {
+   "path": "scripts/iqm_link_check.py",
+   "name": "SIMULATION_SEED",
+   "value": 39632,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 2
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "JOB_SEED",
+   "value": 50866,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "default_rng",
+   "value": 4047,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 4
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "default_rng",
+   "value": 32575,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 5
   }
  ],
  "runtime": [
@@ -3540,6 +3568,22 @@
    "script": "scripts/iqm_kernel_frames.py",
    "flag": "JOBS",
    "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 0,
+   "value": 31557,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 1,
+   "value": 60036,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",

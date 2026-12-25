@@ -179,3 +179,8 @@ Both operands read quiet on 2026-12-25 (UTC). O of s124 is -0.12 +- 0.26, outsid
 - The herald of Garnet drops 28 percent of the shots on a measurement before the circuit starts, so the drop should not depend on the frame. It does depend on the circuit that ran before. The analysis compares the kept share of frames with that of equal copies.
 - The price of a Kingston job with 128 circuits is an extrapolation.
 - The algebra is exact and known. These runs measure chips, and none is a quantum speedup.
+
+## Follow-up on Garnet
+
+The frame run of 2026-12-25 kept about half to two thirds of the contrast that the published calibration predicts. The case [a5-kernel-link-check-garnet](../../results/iqm/proposals/a5-kernel-link-check-garnet/CASE.md)
+measures the three couplers and the readout in the same jobs as the kernel circuits, and sends five frames in both jobs, so that a difference between frames has to repeat.

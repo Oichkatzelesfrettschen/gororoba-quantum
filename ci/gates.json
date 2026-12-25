@@ -4231,6 +4231,18 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py check results/iqm/cases/a5-kernel-link-check-garnet",
+      "name": "core-iqm-link-check-case",
+      "seconds": 4.0,
+      "replays": [
+        "results/iqm/cases/a5-kernel-link-check-garnet/cases.json",
+        "results/iqm/cases/a5-kernel-link-check-garnet/circuits",
+        "results/iqm/cases/a5-kernel-link-check-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,
