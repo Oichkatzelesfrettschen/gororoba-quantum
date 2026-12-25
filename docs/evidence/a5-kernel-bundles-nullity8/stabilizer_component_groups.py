@@ -13,6 +13,7 @@ enters. The representatives, the cross product and the compact fixtures are impo
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from collections.abc import Callable, Sequence
@@ -35,6 +36,8 @@ independent = ust.independent
 
 RESULT = HERE / "stabilizer-component-groups-result.json"
 TOPOLOGY = HERE / "unit-section-topology-result.json"
+SCHEMA = "a5-kernel-bundles-nullity8-stabilizer-component-groups-v1"
+SOURCE_PATHS = (*ust.SOURCE_PATHS, TOPOLOGY, Path(__file__).resolve())
 PRIME = 3
 ORBIT_LIMIT = 6_000_000
 FRONT_CHUNK = 8_192
@@ -328,6 +331,12 @@ def _orbit_count_row(task: tuple[str, np.ndarray]) -> dict[str, Any]:
     return row
 
 
+def _boost_deletion(fixtures: Sequence[ust.CompactFixture]) -> dict[str, Any]:
+    """Mutation control: without the boost column the dimensions of K cap S at the core points change."""
+    dims = {name: _compact_dim(real, split, boost=False) for name, real, split, _label in fixtures}
+    return {"compact_dim_core": dims, "detected": any(dims[name] != DIMENSIONS[name][2] for name in dims)}
+
+
 def build_record() -> dict[str, Any]:
     fixtures = ust._compact_fixtures()
     names = [name for name, *_rest in fixtures]
@@ -339,7 +348,18 @@ def build_record() -> dict[str, Any]:
     for name, row, count in zip(names, rows, counts, strict=True):
         row[f"orbit_mod_{PRIME}"] = count
         orbits[name] = row
-    return {"sl3": _sl3_facts(), "iso_flag": _iso_flag(independent.REPS["Iso"]), "orbits": orbits}
+    control = _boost_deletion(fixtures)
+    return {
+        "schema": SCHEMA,
+        "inputs": {
+            str(path.relative_to(ust.ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in SOURCE_PATHS
+        },
+        "sl3": _sl3_facts(),
+        "iso_flag": _iso_flag(independent.REPS["Iso"]),
+        "orbits": orbits,
+        "mutation_control": {"delete_boost": control},
+        "pass": control["detected"],
+    }
 
 
 def _ideal(generators: Sequence[Any]) -> list[str]:
@@ -368,6 +388,8 @@ def _check_pair(name: str, row: dict[str, Any]) -> None:
 def validate(record: dict[str, Any]) -> None:
     """Compare a record with the expected values above and with the committed unit-section topology record."""
     models = {row["orbit"]: row for row in json.loads(TOPOLOGY.read_text())["orbit_models"]}
+    _require(record["schema"] == SCHEMA and record["pass"] is True, "schema or pass")
+    _require(record["mutation_control"]["delete_boost"]["detected"] is True, "boost deletion survived")
     _check_sl3(record["sl3"])
     _require(record["iso_flag"] == ISO_FLAG, "iso_flag")
     _require(sorted(record["orbits"]) == sorted(DIMENSIONS), "orbit names")
@@ -429,6 +451,8 @@ def self_test() -> None:
     e8_real, e8_split, _label = ust._compact_point("E8bar")
     _require(_compact_dim(e8_real, e8_split) == 3, "E8bar dimension")
     _require(_compact_dim(e8_real, e8_split, boost=False) == 4, "E8bar: dropping the boost column is not seen")
+
+    _require(_boost_deletion(ust._compact_fixtures())["detected"], "boost deletion survived")
 
     generators = _unipotent_generators(PRIME)
     _require(_orbit_count_row(("E8bar", generators))["orbit"] == DIMENSIONS["E8bar"][4], "E8bar orbit")
