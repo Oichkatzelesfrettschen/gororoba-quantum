@@ -1,4 +1,24 @@
 {
+ "frame_counts": {
+  "s124": {
+   "copies_chi_square": 4.9,
+   "copies_freedom": 12,
+   "excess_probability": 0.0102,
+   "frames_chi_square": 189.8,
+   "frames_freedom": 72,
+   "log10_p": -11.8,
+   "log10_p_at_1.54": -3.8
+  },
+  "s808": {
+   "copies_chi_square": 12.3,
+   "copies_freedom": 12,
+   "excess_probability": 0.0141,
+   "frames_chi_square": 312.9,
+   "frames_freedom": 72,
+   "log10_p": -31.0,
+   "log10_p_at_1.54": -13.7
+  }
+ },
  "runs": {
   "2026-11-28": {
    "calibrated": {

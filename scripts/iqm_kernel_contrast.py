@@ -1,7 +1,9 @@
 """Contrast of the A_5 selector circuits on the first Garnet star, measured and as the calibration predicts it.
 
 The contrast is the sum of the two selector differences under the ratio, 1 without noise. The calibrated model takes the
-gate, coherence and readout figures that each run retains, with no fitted number. Exploratory: written after the runs.
+gate, coherence and readout figures that each run retains, with no fitted number. frame_counts tests the raw selector
+counts over the frames. The s808 circuits of 2026-11-28 are another compiled form than the modeled one. Exploratory:
+written after the runs.
 
 Usage: "$PYTHON" scripts/iqm_kernel_contrast.py (--write | --check)
 """
@@ -17,6 +19,7 @@ import iqm_kernel_frames as case
 import iqm_sim
 import numpy as np
 import pauli_frame_plan as plan
+from scipy.stats import chi2
 
 RUNS = case.ROOT / "results/iqm/runs"
 RECORD = case.ROOT / "results/iqm/proposals/a5-kernel-frames-garnet/contrast.json"
@@ -59,13 +62,43 @@ def calibrated(run: str) -> dict[str, float]:
     return contrasts({k: float(v[: len(v) // 2].sum()) for k, v in laws.items()})
 
 
+def frame_counts() -> dict[str, dict[str, float]]:
+    """Chi-square of the selector zeros over the ten frames of each circuit and job, and over equal circuits, at shot
+    noise alone. The excess is the spread of a selector probability over frames beyond that noise."""
+    tables = [case.zeros_of(model.iqm_records.read_run(RUNS / run)) for run in list(NAMES.values())[2:]]
+    out = {}
+    for operand in plan.EXACT:
+
+        def rows(table: case.Table, letter: str, name: str = operand) -> Any:
+            labels = sorted({k[3] for k in table if k[0] == name and k[3][0] == letter})
+            keys = [key for key in KEYS if key[0] == name]
+            return np.array([[table[(*key, n)] for key in keys] for n in labels], dtype=float)
+
+        framed = [rows(t, "f") for t in tables]
+        equal = np.concatenate([rows(t, "c") for t in tables])
+        value, freedom = sum(case.disagreement(f) for f in framed), sum((len(f) - 1) * f.shape[1] for f in framed)
+        same, low = case.disagreement(equal), (len(equal) - 1) * equal.shape[1]
+        p, kept = np.concatenate([f[..., 0] / f[..., 1] for f in framed]), float(np.mean([f[..., 1] for f in framed]))
+        excess = math.sqrt(max(0.0, value / freedom - 1) * float((p * (1 - p)).mean()) / kept)
+        out[operand] = {
+            "frames_chi_square": round(value, 1),
+            "frames_freedom": freedom,
+            "log10_p": round(float(chi2.logsf(value, freedom)) / math.log(10), 1),
+            "log10_p_at_1.54": round(float(chi2.logsf(value / case.decision.PHI, freedom)) / math.log(10), 1),
+            "copies_chi_square": round(same, 1),
+            "copies_freedom": low,
+            "excess_probability": round(excess, 4),
+        }
+    return out
+
+
 def build() -> dict[str, Any]:
     out: dict[str, Any] = {}
     for name, run in NAMES.items():
         (seen, kept), expected = measured(run), calibrated(run)
         loss = {o: round(math.log(expected[o] / seen[o]), 2) for o in plan.EXACT}
         out[name] = {"measured": seen, "calibrated": expected, "excess_loss": loss, "kept": round(kept, 3)}
-    return {"schema": "iqm-kernel-contrast-v1", "runs": out}
+    return {"schema": "iqm-kernel-contrast-v1", "runs": out, "frame_counts": frame_counts()}
 
 
 def main() -> int:

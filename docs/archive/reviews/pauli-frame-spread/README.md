@@ -166,3 +166,12 @@ Three readers recomputed the verdict table from the raw shots and agree with it;
 | Beam (record stands): O lies 1.6 standard errors below the lower end of the prediction | Adopted: the record now calls the test weak |
 | Iceman, GLM 5.3: the one follow-up with value is a repeat on the first star with a level registered for its own noise | Noted. The lost contrast comes first, since it halves the power of any repeat |
 | Iceman: "pooled copies" are means of frequencies | Kept: 0.003 apart |
+
+Mistral 5 Flash, on the resolved head 238e3cc4f: record stands.
+
+| Finding | Disposition |
+|---|---|
+| The selector counts of the frames differ on both operands, p = 1.5e-12 (s124) and 8.9e-32 (s808), while equal circuits agree | Confirmed by a second computation, tracked in `scripts/iqm_kernel_contrast.py`, and stated first among the exploratory readings |
+| Its explanation for s808, that the movement cancels in the ratio | Not adopted: the ratio test has 18 degrees of freedom against 72, and a spread of 0.014 in each probability predicts about 0.37 in the reading against 0.23 observed, within the scatter of 18 degrees of freedom |
+| The s808 circuits of 2026-11-28 are another compiled form | Fixed: stated in the case and the script |
+| The p of 0.0053 moves between 0.0029 and 0.043 when one frame is left out | Added |

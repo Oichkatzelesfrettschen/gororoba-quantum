@@ -171,4 +171,7 @@ def test_the_calibration_explains_the_contrast_of_november_alone() -> None:
     found = contrast.build()
     require(found == json.loads(contrast.RECORD.read_text(encoding="utf-8")), "the contrast record replays")
     loss = {name: row["excess_loss"]["s124"] for name, row in found["runs"].items()}
+    counts = found["frame_counts"]
+    require(all(r["log10_p"] < -10 for r in counts.values()), "the counts of the frames differ")
+    require(all(r["copies_chi_square"] < 2 * r["copies_freedom"] for r in counts.values()), "equal circuits agree")
     require(all((value > 0.5) == name.startswith("2026-12") for name, value in loss.items()), f"{loss}")
