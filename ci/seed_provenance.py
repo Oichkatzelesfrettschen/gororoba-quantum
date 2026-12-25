@@ -97,7 +97,7 @@ PLAIN_SEED_FLAGS = frozenset(
         ("scripts/compare_submitted_circuits.py", "--seed"),
     }
 )
-# The shrink-only comparison reads the baseline main holds; pr.yml fetches this ref before the tests.
+# The shrink-only comparison reads the baseline main holds; the types job of pr.yml fetches this ref.
 BASE_REF = "origin/main"
 DRAW_NAME = qrng_seeds.DRAW_NAME
 # The bytes every DRAW_NAME and qrng_seeds.REF match contains.
