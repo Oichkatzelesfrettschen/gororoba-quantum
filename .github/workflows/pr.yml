@@ -1,7 +1,8 @@
 name: pr
 
-# Checks of every pull-request push and every push to main, through ci/pr_checks.sh. Each job ends within two minutes of
-# its runner's start (owner, 2026-12-24), a draft included; what takes longer runs in full.yml, nightly or weekly. The
+# Checks of every pull-request push and every push to main, through ci/pr_checks.sh: lint, types and spelling, each
+# under 45 s of job time (owner, 2026-12-25). The test shards and the contract suites measured 78 to 92 s a job, so
+# full.yml runs them each night on main with the whole suite. The
 # gates of ci/gates.json (record replays, digest and source checks, research-script runs) run on demand, and no workflow
 # compiles Rocq.
 # workflow_dispatch serves a pull request that GITHUB_TOKEN opened, whose
@@ -85,113 +86,6 @@ jobs:
         with:
           path: gororoba_quantum/.mypy_cache
           key: mypy-${{ hashFiles('ci/requirements-ci.txt', 'requirements.txt', 'pyproject.toml') }}-${{ github.sha }}
-
-  # The whole suite, less the contract suites, on arm64: it takes 789 CPU-seconds there against 2041 on the x64 runners,
-  # whose verdict full.yml gives each night. ci/shard_tests.py splits the files by their measured time.
-  tests-shard:
-    name: tests (${{ matrix.shard }})
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1/12, 2/12, 3/12, 4/12, 5/12, 6/12, 7/12, 8/12, 9/12, 10/12, 11/12, 12/12]
-    steps:
-      # The raw shot files, compiled circuits and records of results/live are 5.7 GB of the 8.0 GB that the A5 patterns
-      # leave; the next step fetches those that tests read.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/evidence/a5-exceptional-fibers/**/sq.txt
-            !/docs/evidence/a5-exceptional-fibers/**/sq.txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/s[0-9]_nf[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
-            !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
-            !/results/live/*/raw/
-            !/results/live/*/*isa.qpy
-            !/results/live/*/record.json
-      - name: Fetch the live records that tests read
-        run: grep -v '^#' ci/test_live_records.txt | git sparse-checkout add --stdin
-      - uses: ./.github/actions/pins-venv
-      # ci/seed_provenance.py compares the reproduction-seed baseline with main's.
-      - name: Fetch main
-        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
-      # pytest runs under -B, so without compiled bytecode each worker compiles every module it imports.
-      - name: Precompile bytecode
-        run: '"$PYTHON" -m compileall -q -j 0 gororoba_quantum scripts ci tests > /dev/null'
-      - name: pytest
-        timeout-minutes: 3
-        env:
-          TEST_SHARD: ${{ matrix.shard }}
-        run: sh ci/pr_checks.sh tests
-
-  # Main requires both names below, and both read the arm64 shards.
-  tests:
-    name: tests
-    needs: tests-shard
-    if: always()
-    runs-on: ubuntu-26.04
-    timeout-minutes: 2
-    steps:
-      - name: Every shard passed
-        env:
-          RESULT: ${{ needs.tests-shard.result }}
-        run: test "$RESULT" = success
-
-  arm:
-    name: arm (ubuntu-26.04-arm)
-    needs: tests-shard
-    if: always()
-    runs-on: ubuntu-26.04
-    timeout-minutes: 2
-    steps:
-      - name: Every shard passed
-        env:
-          RESULT: ${{ needs.tests-shard.result }}
-        run: test "$RESULT" = success
-
-  contracts:
-    name: contracts
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 5
-    steps:
-      # The raw shot files, compiled circuits and records of results/live are 5.7 GB of the 8.0 GB that the A5 patterns
-      # leave; the next step fetches those that tests read.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node 24
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/docs/evidence/a5-exceptional-fibers/**/sq.txt
-            !/docs/evidence/a5-exceptional-fibers/**/sq.txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/**/nf-d[0-9].txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/**/nf[0-9].txt.part*
-            !/docs/evidence/a5-exceptional-fibers/**/s[0-9]_nf[0-9].txt
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/q[BM]*.txt.part*
-            !/docs/evidence/a5-exceptional-fibers/working/exports/*/s.txt
-            !/docs/evidence/a5-exceptional-fibers/working/azure-results/**/*.tgz.part*
-            !/results/live/*/raw/
-            !/results/live/*/*isa.qpy
-            !/results/live/*/record.json
-      - name: Fetch the live records that tests read
-        run: grep -v '^#' ci/test_live_records.txt | git sparse-checkout add --stdin
-      - uses: ./.github/actions/pins-venv
-      - name: pytest
-        timeout-minutes: 3
-        run: sh ci/pr_checks.sh contracts
 
   # American spelling on the lines a pull request adds (ci/check_us_spelling.py). The merge commit's first parent is
   # the base branch, so two commits of history hold the whole comparison.

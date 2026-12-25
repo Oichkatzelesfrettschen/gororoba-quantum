@@ -33,9 +33,9 @@ the two differ.
   bounded fixtures; historical replays, digest and source checks live in
   ci/gates.json and run on demand ([ci/AGENTS.md](ci/AGENTS.md#on-demand-gates)),
   never in a workflow.
-- The five `pr.yml` checks `lint`, `types`, `tests`, `contracts` and
-  `arm (ubuntu-26.04-arm)` green on the head admit a merge. Each job ends within two minutes (owner, 2026-12-24); `full.yml` runs the
-  x64 suite nightly, and a red main is repaired before the next merge. No local gate run or premerge replay is required before a
+- The `pr.yml` checks `lint`, `types` and `spelling` green on the head admit a merge. Each job ends within 45 seconds
+  (owner, 2026-12-25); `full.yml` runs the test suite and the contract suites nightly on x64 and arm64, and a red main
+  is repaired before the next merge. No local gate run or premerge replay is required before a
   push, which overrides the local replica of the slowest CI lanes in the
   `land-changes-through-pr` skill; `sh ci/pr_checks.sh tests PATH` runs
   touched tests under the hosted environment.

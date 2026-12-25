@@ -15,7 +15,7 @@ only. Checkout took about 200 s of every job before (pull request 1008). A check
 adds it back to its job's pattern list. The `raw/` folders, circuits and `record.json` files of results/live (5.7 GB)
 stay out as well, except those that ci/test_live_records.txt names; a test that starts to read another run fails by its
 missing file, and its author adds that file to the list, or marks the
-test `nightly` when it reads tens of megabytes: the shards of `pr.yml` deselect that marker and `full.yml` runs it.
+test `nightly` when it reads tens of megabytes: `sh ci/pr_checks.sh tests` deselects that marker and `full.yml` runs it.
 
 The modules run from gororoba_quantum/, a flat module as a script and the
 factoring/ package with `-m`, and form no installable
@@ -25,9 +25,9 @@ lint and type-check configuration only.
 **Pull requests.** [.github/workflows/pr.yml](../.github/workflows/pr.yml)
 runs on every pull-request push, on every push to main (so the merged result is
 checked once) and on `workflow_dispatch`, cancels the run a newer pull-request
-push replaces, and holds the jobs below. Every job ends within two minutes of
-its runner's start (owner, 2026-12-24), a draft and a ready pull request run the
-same set, and a check that takes longer belongs in
+push replaces, and holds the jobs below: lint, types and spelling. Every job ends within 45 seconds
+(owner, 2026-12-25), a draft and a ready pull request run the
+same set, and a check that takes longer, the test suite and the contract suites included, belongs in
 [.github/workflows/full.yml](../.github/workflows/full.yml), which runs nightly
 on main. The jobs call
 [ci/pr_checks.sh](pr_checks.sh) with its environment (loader TLS, one thread
@@ -37,13 +37,14 @@ per native library, `GOROROBA_PINS_REQUIRED=1`):
   kaggle_kernel/;
 - `types` runs mypy over the same directories from gororoba_quantum/, over the
   mypy cache that the last push to main saved;
-- `tests` runs `pytest -n auto --dist loadgroup -m "not audit"` over tests/
-  on `ubuntu-26.04-arm`, leaving out
-  tests/gororoba_quantum/test_contract_suites.py, and writes the 25 slowest
-  tests to the job summary. It runs as shards `K/N` (`TEST_SHARD`), which
-  ci/shard_tests.py balances by the seconds of ci/test_seconds.tsv, and both
-  `tests` and `arm (ubuntu-26.04-arm)` pass when every shard passes;
-- `contracts` runs that file the same way in parallel with `tests`.
+- `spelling` runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose or source
+  fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
+
+The test suite and the contract suites left pr.yml on the owner's 45-second rule (2026-12-25), where their jobs
+measured 78 to 92 s each. `sh ci/pr_checks.sh tests` runs `pytest -n auto --dist loadgroup -m "not audit"` over
+tests/, leaving out tests/gororoba_quantum/test_contract_suites.py, and `sh ci/pr_checks.sh contracts` runs that
+file; either can be run locally (`sh ci/pr_checks.sh tests PATH` for the touched tests), no local run is required
+before a push, and full.yml runs both each night. `TEST_SHARD=K/N` still splits the suite by the seconds of ci/test_seconds.tsv (ci/shard_tests.py).
 
 `full.yml` runs the whole suite on the x64 runners and, unsharded, on arm64,
 each with the contract suites. A red run opens the issue "main is red: full.yml"
@@ -52,10 +53,6 @@ green run closes it. Repair a red main before the next merge. The numeric result
 of x64 are read there alone, so a change to numeric code dispatches it first:
 `gh workflow run full.yml --ref BRANCH`. No workflow requests a macOS runner
 (owner, 2026-12-24).
-
-A sixth job, `spelling`, runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose
-or source fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
-The branch protection of main does not require it, so read it with the five required checks before a merge.
 
 Pull-request CI answers one question: does the change break the repository's
 own Python. Each test it runs builds its input or reads a small fixture and
@@ -79,8 +76,8 @@ without credentials.
 `types`, `tests` and `contracts` restore the pinned venv through
 .github/actions/pins-venv, under a cache key that hashes the venv's inputs, and
 build it with ci/install_pins.sh on a miss; a push to main saves it where later
-pull requests restore it. Branch protection on main requires `lint`, `types`, `tests`, `contracts` and
-`arm (ubuntu-26.04-arm)` green on the head, for administrators too, without requiring the branch to
+pull requests restore it. Branch protection on main requires `lint` and `types`
+green on the head, for administrators too, without requiring the branch to
 be current with main. A pull request that `GITHUB_TOKEN` opened starts no
 `pull_request` workflow, so its author dispatches pr.yml on the branch
 (scripts/qd_schedule_tick.sh does so when a schedule finishes); a branch whose
@@ -339,9 +336,9 @@ carries `audit` and takes the `math_source` fixture of tests/conftest.py, since 
 repository.
 
 **Behavioral suite.** tests/ holds one pytest suite with two selections.
-`pr.yml` runs every test the `audit` marker (pyproject.toml) leaves
+`full.yml` runs every test the `audit` marker (pyproject.toml) leaves
 unmarked, so a new test needs no gate entry, timing entry or group and runs
-on every pull request. The rules that keep that run small:
+each night; `sh ci/pr_checks.sh tests PATH` runs it locally before a push. The rules that keep that run small:
 - A bug fix adds a focused unmarked test that fails before the fix.
 - A pull-request test builds its input in the test or reads it from
   tests/**/data/ or a retained file it checks in at most 3 s of CPU on the
