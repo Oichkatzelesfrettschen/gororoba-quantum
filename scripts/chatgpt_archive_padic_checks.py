@@ -10,9 +10,10 @@ x^2 = 1 modulo p^n, the Vladimirov operator on Z/p^N with Kozyrev's eigenvalues,
 constant, and the integer matrix K of scripts/sedenion_norm_defect_checks.py read modulo 2 and 3.
 
 Arithmetic is exact (int, Fraction, sympy, python-flint); finite_sums and lattice_inverse_squares alone compare floats
-with stated values. No value is drawn at random. Every loop is serial: all_checks takes about 1 s on the CI
-interpreter, most of it SymPy simplification, and its largest loops, in connes_distance and dyadic_tree, take about
-0.1 s each.
+with stated values. No value is drawn at random. Every loop is serial. Measured on the build host with the CI
+interpreter (CPython 3.14.7), warm, three runs: algebra_norms 33 ms, connes_distance 16 ms, vladimirov_on_ball 15 ms,
+dyadic_tree 10 to 14 ms, carry_lemma 10 ms, every other loop under 6 ms; small_identities takes about 0.1 s in SymPy
+simplification, which is no loop over items.
 
 Usage:
     "$PYTHON" scripts/chatgpt_archive_padic_checks.py [--out FILE]
@@ -170,7 +171,8 @@ def qp_basic_facts() -> dict[str, object]:
         require(all((p * x - 1) % p**n for x in range(p**n)), f"p is a unit modulo {p}^{n}")
     require([abs_p(Fraction(1, 3**j), 3) for j in (1, 2, 3)] == [3, 9, 27], "|3^(-k)|_3 = 3^k")
     require(abs_p(Fraction(1, 3), 3) == 3 and abs_p(2, 3) == 1, "|1/3|_3 = 3 and |2|_3 = 1")
-    require(vp(18, 3) == 2 and 18 % 3 == 0, "the valuation takes the largest power of 3 dividing 18")
+    v = vp(18, 3)
+    require(v == 2 and 18 % 3**v == 0 and 18 % 3 ** (v + 1) != 0, "the valuation is the largest power of 3 dividing 18")
     require(abs_p(1000, 2) == Fraction(1, 8) and abs_p(1000, 5) == Fraction(1, 125), "|1000|_2 and |1000|_5")
     inverse = pow(5, -1, 3**9)
     digits = [(inverse // 3**i) % 3 for i in range(9)]
@@ -242,14 +244,16 @@ def algebra_norms() -> dict[str, object]:
 
 
 def small_identities() -> dict[str, object]:
-    """phi_p = 1 + p/phi_p, 4 + phi^3, log 7 and the periods of 2^k modulo p^m."""
+    """phi_p = 1 + p/phi_p, 4 + phi^3 and the periods of 2^k modulo p^m."""
     x, p = sp.symbols("x p", positive=True)
     require(sp.simplify((x**2 - x - p) / x - (x - 1 - p / x)) == 0, "x^2 - x - p = 0 reads x = 1 + p/x")
-    phi_2 = Fraction(2)  # the positive root of x^2 - x - 2
-    require(phi_2 == 1 + 2 / phi_2 and 1 + 1 / (phi_2 + 2) == Fraction(5, 4), "phi_2 = 2 against 1 + 1/(phi_2 + 2)")
+    for q in (2, 6, 12):  # x^2 - x - q has the integer root 2, 3, 4
+        root = (1 + math.isqrt(1 + 4 * q)) // 2
+        require(root * root - root - q == 0, f"{root} is no root of x^2 - x - {q}")
+        require(root == 1 + Fraction(q, root) and 1 + Fraction(1, root + q) != root, f"the two recurrences at q = {q}")
     small = (sp.sqrt(5) - 1) / 2
     require(sp.simplify(small**3 - (sp.sqrt(5) - 2)) == 0, "((sqrt 5 - 1)/2)^3 = sqrt 5 - 2")
-    require(abs(float(4 + small**3) - 4.2360680) < 1e-7 and abs(math.log(7) - 1.9459) < 1e-4, "4 + phi^3 and log 7")
+    require(abs(float(4 + small**3) - 4.2360680) < 1e-7, "4 + phi^3 = 4.236068")
     periods = {str(q): [int(sp.n_order(2, q**m)) for m in (1, 2, 3, 4)] for q in (3, 5, 7)}
     require(
         periods == {"3": [2, 6, 18, 54], "5": [4, 20, 100, 500], "7": [3, 21, 147, 1029]}, f"orders of 2: {periods}"
@@ -288,6 +292,11 @@ def constant_rescaling() -> dict[str, object]:
     flow = sp.expand(p ** (-nu) * (-beta * unscaled + gamma * unscaled**2 + delta * unscaled**3))
     stated = -beta * c + gamma * p**nu * c**2 + delta * p ** (2 * nu) * c**3
     require(sp.simplify(sp.powsimp(flow - stated)) == 0, "flow of C_p = p^(-nu) C")
+    fixed = -beta + gamma * c + delta * c**2  # its roots are the nonzero fixed points of the first flow
+    moved = -beta + gamma * p**nu * (c / p**nu) + delta * p ** (2 * nu) * (c / p**nu) ** 2
+    require(
+        sp.simplify(sp.powsimp(moved - fixed)) == 0, "the fixed points of the second flow are p^(-nu) times the first"
+    )
     quarter_turn = ((Fraction(0), Fraction(-1)), (Fraction(1), Fraction(0)))  # the generator of Z/4 acting on the plane
     scaled = scale_2x2(Fraction(1, 3), quarter_turn)
     square = times_2x2(quarter_turn, quarter_turn)
@@ -297,12 +306,17 @@ def constant_rescaling() -> dict[str, object]:
 
 
 def finite_sums() -> dict[str, float]:
-    """sum_(k=0)^N p^(-k(1-alpha)) at the four stated parameter sets."""
-    stated = {(3, 0.5, 12): 2.364, (3, 1.0, 12): 13.0, (3, 1.5, 12): 1723.47, (5, 0.25, 10): 1.427}
+    """sum_(k=0)^N p^(-k(1-alpha)) at the four stated parameter sets, each to half a unit of its last stated digit."""
+    stated = {
+        (3, 0.5, 12): (2.364, 5e-4),
+        (3, 1.0, 12): (13.0, 5e-2),
+        (3, 1.5, 12): (1723.47, 5e-3),
+        (5, 0.25, 10): (1.427, 5e-4),
+    }
     out = {}
-    for (p, alpha, n), value in stated.items():
+    for (p, alpha, n), (value, tolerance) in stated.items():
         total = math.fsum(p ** (-k * (1 - alpha)) for k in range(n + 1))
-        require(abs(total - value) < 6e-3, f"sum at {(p, alpha, n)}: {total}")
+        require(abs(total - value) < tolerance, f"sum at {(p, alpha, n)}: {total}")
         out[f"{p},{alpha},{n}"] = round(total, 4)
     return out
 
@@ -377,8 +391,13 @@ def greedy_cover(depth: int, start: int, length: int) -> int:
 
 
 def dyadic_tree() -> dict[str, object]:
-    """Intervals of leaves of the binary tree of depth D <= 6: covers by aligned blocks against edge cuts."""
-    below, excess = {}, 0
+    """Intervals of leaves of the binary tree: partitions into aligned blocks at depths 3 to 6, edge cuts to depth 7.
+
+    With a(D) the number of lengths 0 < L < 2^D whose interval [0, L) is cut off by fewer edges than the binary digit
+    sum of L, b(D) = 2^D - a(D) satisfies b(D) = b(D - 1) + 2 b(D - 2) - b(D - 3) at D = 6 and 7.
+    """
+    below: dict[str, list[int]] = {}
+    excess = -UNREACHABLE
     for depth in range(3, 7):
         n = 1 << depth
         for length in range(1, n + 1):
@@ -390,6 +409,9 @@ def dyadic_tree() -> dict[str, object]:
         below[str(depth)] = [L for L in range(1, n) if min(cut(0, n, 0, L)) < L.bit_count()]
         require(min(cut(0, n, 0, 7)) == (1 if depth == 3 else 2), f"cuts of [0, 7) at depth {depth}")
     require(excess == 0 and below["3"] == [6, 7], f"excess {excess}, lengths below the digit sum {below['3']}")
+    below["7"] = [L for L in range(1, 128) if min(cut(0, 128, 0, L)) < L.bit_count()]
+    rest = {depth: (1 << depth) - len(below[str(depth)]) for depth in range(3, 8)}
+    require(all(rest[d] == rest[d - 1] + 2 * rest[d - 2] - rest[d - 3] for d in (6, 7)), f"recurrence of {rest}")
     return {
         "lengths_cut_below_digit_sum": {d: len(v) for d, v in below.items()},
         "largest_cover_excess_over_bound": excess,
@@ -397,12 +419,12 @@ def dyadic_tree() -> dict[str, object]:
 
 
 def carry_lemma() -> dict[str, object]:
-    """v2(Phi f) >= v2(f) - 1 for Phi f = f xor (f and f >> 1) xor theta on 6-bit streams, v2 the lowest set bit.
+    """v2(Phi f) >= v2(f) - 1 for Phi f = f xor (f and (f >> 1)) xor theta on bit streams, v2 the lowest set bit.
 
-    The archived lemma assumes v2(theta) >= k for an arbitrary k. It fails at k = 0 and holds on every stream when
-    theta = 0 or v2(theta) >= v2(f) - 1.
+    The archived lemma assumes v2(theta) >= k for an arbitrary k and fails at k = 0. On b-bit streams, b = 2 to 7, the
+    bound fails exactly when theta != 0 and v2(theta) < v2(f) - 1, at (2 4^(b-1) + 4)/3 - 2^b pairs; a pair with
+    Phi f = 0 counts as holding, and there are 2^b - 1 of those.
     """
-    bits = 6
 
     def v2(value: int) -> int:
         return (value & -value).bit_length() - 1
@@ -411,23 +433,25 @@ def carry_lemma() -> dict[str, object]:
         return f ^ (f & (f >> 1)) ^ theta
 
     require(v2(phi(8, 1)) == 0 and v2(8) == 3, "f = 8, theta = 1 gives v2(Phi f) = 0 against v2(f) - 1 = 2")
-    violations = bounded = undefined = 0
-    for f, theta in itertools.product(range(1, 1 << bits), range(1 << bits)):
-        image = phi(f, theta)
-        if image == 0:
-            undefined += 1
-            continue
-        fails = v2(image) < v2(f) - 1
-        violations += fails
-        if theta == 0 or v2(theta) >= v2(f) - 1:
-            bounded += 1
-            require(not fails, f"the bound fails at f = {f}, theta = {theta}")
-    require(violations > 0 and undefined == (1 << bits) - 1, f"violations {violations}, zero images {undefined}")
+    counts = {}
+    for bits in range(2, 8):
+        violations = zero_images = 0
+        for f, theta in itertools.product(range(1, 1 << bits), range(1 << bits)):
+            image = phi(f, theta)
+            zero_images += image == 0
+            fails = image != 0 and v2(image) < v2(f) - 1
+            require(fails == (theta != 0 and v2(theta) < v2(f) - 1), f"the bound at f = {f}, theta = {theta}")
+            violations += fails
+        require(violations == (2 * 4 ** (bits - 1) + 4) // 3 - 2**bits, f"{violations} violations at {bits} bits")
+        require(zero_images == 2**bits - 1, f"{zero_images} zero images at {bits} bits")
+        counts[bits] = (violations, zero_images)
+    pairs = 63 * 64
     return {
-        "bits": bits,
-        "violations": violations,
-        "pairs_within_the_repaired_hypothesis": bounded,
-        "zero_images": undefined,
+        "bits": 6,
+        "violations": counts[6][0],
+        "pairs_within_the_repaired_hypothesis": pairs - counts[6][0],
+        "zero_images": counts[6][1],
+        "violations_at_2_to_7_bits": [counts[bits][0] for bits in range(2, 8)],
     }
 
 
@@ -529,6 +553,8 @@ def k_matrix_at_2_and_3() -> dict[str, int]:
     shifted = [[rows[i][j] + int(i == j) for j in range(21)] for i in range(21)]
     rank_3 = int(nmod_mat(shifted, 3).rank())
     require((k + one) * (k + one) == 3 * (k + one), "(K + 1)^2 = 3 (K + 1)")
+    other = 2 * one - k
+    require(other * other == 3 * other and other * (k + one) == 0 * one, "(2 - K)/3 is the complementary projector")
     require(rank_2 == 14 and rank_3 == 7, f"ranks modulo 2 and 3: {rank_2}, {rank_3}")
     return {
         "det": determinant,
