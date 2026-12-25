@@ -212,10 +212,11 @@ q_0 (N(c) + N(d)) = <b c, d e> - <d b, e c>.
 
 The part s_0 e of b adds s_0 (<e c, d e> - <d e, e c>) = 0, so b may be replaced by b'. Each of the two terms is at most
 (N(b') + 2 w(b))^(1/2) |c| |d|, and 2 |c| |d| <= N(c) + N(d). The first bound is an equality at every a = e_1 + (s + t)
-e_8 + e_10, b = s e_2 + t e_9 with s t >= 0, where N(b') = s^2 + t^2 and w(b) = s t, and both are at s = t. With m = s +
-t these are zero divisors by D6: G(z) = m^2 ((s - t)^2 - 2 (s^2 + t^2) + m^2) = 0. The first reader of the Lean modules
-conjectured q_0^2 <= 2 N(b') from a numerical search. In the module above this is `Tower.re_sq_le_of_mul_eq_zero`, with
-`Tower.re_sq_le_two_mul_of_mul_eq_zero`, and `Tower.val_re_le_nrm_of_mul_eq_zero` states L1'.
+e_8 + e_10, b = s e_2 + t e_9, each in the basis of A_4, with s t >= 0, where N(b') = s^2 + t^2 and w(b) = s t, and both
+are at s = t. With m = s + t these are zero divisors by D6: G(z) = m^2 ((s - t)^2 - 2 (s^2 + t^2) + m^2) = 0. The first
+reader of the Lean modules conjectured q_0^2 <= 2 N(b') from a numerical search. In the module above this is
+`Tower.re_sq_le_of_mul_eq_zero`, with `Tower.re_sq_le_two_mul_of_mul_eq_zero`, and `Tower.val_re_le_nrm_of_mul_eq_zero`
+states L1'.
 
 *The law with a singular leading residue is not sufficient.* Let v(e) > 0 and x = e_1 + e_18 + e (e_3 + e_19). It meets
 L1 to L3 on both sides, and its leading residue e_1 + e_18 is a zero divisor (rank 20). An element with the coordinate
@@ -238,7 +239,8 @@ Q(z) = 0 says N(a) = N(b) and <a, b> = 0. G is the quartic N(a)^2 - 4 w(a)^2 of 
 of the real point a: at b = 0 it is that quartic, whose zeros are the zero divisors of A_4. For b != 0 both of its parts
 mix the coordinates of a with those of b, which is what L1 to L3 miss: e_1 + e_18 + e (e_3 + e_19) has Q = 2 i e^2 and G
 = -4 e^4. Over R the theorem was in this workspace before this note ([the Pfaffian
-factorization](../../evidence/a5-stiefel-pfaffian-germs/README.md), Theorem 1, det L_x = N^4 |Q G|^4), and the degree-14
+factorization](../../evidence/a5-stiefel-pfaffian-germs/README.md), the paragraph after
+Theorem 1, det L_x = N^4 |Q G|^4), and the degree-14
 factor of Koebisu (arXiv 2608.08232) equals N |Q G|^2 there; an earlier text of this note called the coupling condition
 unknown and overlooked it. New here are the ordered field and what follows.
 
@@ -256,11 +258,14 @@ D4: the pair is zero, or it is a zero divisor of A_4.
 
 *Corollary 2.* Let K be real-closed with a surjective convex valuation v, and prescribe valuations of the coordinates of
 p, q, r and s, inf for the real ones and finite for at least one. They are those of a zero divisor exactly when T1 and
-T2 hold for the 14 pure coordinates of a paired with the 14 of b, or there are vectors mu and nu in (Gamma u {inf})^7
-that satisfy T1 and T2, or are both inf throughout, with
+T2, read for vectors of 14 coordinates, hold for the pure coordinates of (p, q) and those of (r, s), or there are
+vectors mu and nu in (Gamma u {inf})^7 that satisfy T1 and T2, or are both inf throughout, with
 
 - mu_i = min(v(p_i), v(s_i)) where the two differ, and any mu_i >= v(p_i) where they agree;
 - nu_i the same for q_i and r_i.
+
+The first alternative is the case Q(z) = 0. The proof of D4 holds for any number of coordinates, so with q_0 and s_0 as
+a fifteenth pair it describes the vectors of Q(z) = 0 for every q_0 and s_0.
 
 Proof: a difference of two elements has exactly these valuations, each choice of mu_i is met by some p_i and s_i of the
 prescribed valuations with a given difference, and the proof of D4 builds the pair of differences. The sign of s and of
@@ -291,7 +296,7 @@ The theorem, Corollary 1 and Corollary 2 are `Tower.mk_isLeftZeroDivisor_level_f
 gororoba-math `lean/GororobaMath/CayleyDickson/LevelFiveCriterion.lean`, sha256
 `f86038458a935178c499996a3f63f017bf1fc768555ed8aebc2b9ecfe2f75be4`, commit `06c14220b`, on the same three
 axioms. The script
-compares the theorem with exact rank on 42 kernel elements, 42 neighbors and nine named elements, one of which meets
+compares the theorem with exact rank on 42 kernel elements, 42 neighbors and 11 named elements, one of which meets
 G = 0 and fails the real part alone, and evaluates G by both formulas. It checks the sharper L1 and Corollary 3 on
 the 42 kernel elements, with a regular element that breaks each one alone.
 
@@ -362,11 +367,13 @@ known paragraphs carry notation, so they measure the reader on that kind of text
 
 ## Open
 
-- The coordinate valuation vectors of zero divisors of A_5(K) with q_0 or s_0 different from 0. D6 decides each element,
-  and its Corollary 2 each vector with q_0 = s_0 = 0; with m != 0 the terms (f.f)(g.g), 2 m^2 (f.g) and m^4 of G share
-  coordinates, and no exact list of vectors is known. L1' and Corollary 3 of D6 are necessary there, and together with
-  L2 and L3 they are not sufficient: for p = p_1 e_1, q = q_0, r = 0, s = s_0 + s_2 e_2 with v(s_0) > 0 and the other
-  three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|, and Q(z) = 0 fails T2.
+- The coordinate valuation vectors of the elements of A_5(K) with G(z) = 0 and q_0 or s_0 different from 0. D6 decides
+  each element, and its Corollary 2 each vector with q_0 = s_0 = 0 and each vector of Q(z) = 0; with m != 0 the terms
+  (f.f)(g.g), 2 m^2 (f.g) and m^4 of G share coordinates, and no exact list of vectors is known. L1' and Corollary 3 of
+  D6 are necessary there, and together with L2 and L3 they are not sufficient: for p = p_1 e_1, q = q_0, r = 0, s = s_0
+  + s_2 e_2 with v(s_0) > 0 and the other three of valuation 0, X = 0, so G(z) = 0 would force |q_0 s_0| = |p_1 s_2|,
+  and Q(z) = 0 fails T2. At p_1 = q_0 = 1, s_0 = 1/29, s_2 = 41/29 the norms agree, the inequalities hold and the rank
+  is 32.
 - A machine-checked proof of Corollary 3 of D6, of the condition "for every vector" and of the valuation part of
   Corollary 3 of D4.
 - The coordinate valuation vectors of vanishing products in A_4(K), beyond the necessary conditions of Corollary 3 of

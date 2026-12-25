@@ -15,6 +15,7 @@ Rounds:
 4. The Advisor, on 7ece8060e: the change passes 300 lines, so tier T3 owes a Neon pass and the T3 reader.
 5. agy on Neon (high), read-only, at 9c3c4859b: the same exit 5, over another session's branch deletion; the report is
    complete and the tree stayed clean.
+6. opencode on deepseek-v4.1-flash (high), the reader of T3, read-only, at b9bd279da.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -29,11 +30,16 @@ Rounds:
 | the Lean theorem of L1 states L1' | opencode | Fixed: the first mention says so |
 | the equality family is claimed at every member and checked at one | Advisor | Fixed: the note gives G = 0 on the family, and d6 holds three members |
 | the second reading of the sample stopped at 900 characters a paragraph | Advisor | Fixed: the five longer ones are read to the end and hold no precise statement |
-| seven weaker forms of level_five_sharp pass every check | Neon | Fixed: three regular elements between each law and its weaker form, and m = 301/100. All 26 mutations tried are rejected |
+| seven weaker forms of level_five_sharp pass every check | Neon | Fixed: three regular elements between each law and its weaker form, and m = 301/100. Every mutation tried is rejected |
 | the second example of Corollary 2 does not need the freedom at equal valuations | Neon | Fixed: p = e_1 + e_2, q = 0, r = s = e_1 needs it, and the note says what the old example shows |
 | "Corollary 3" without its statement, and the Lean theorem covers its algebraic part alone | Neon | Fixed |
 | "Open" omits the metadata and counts the 200 read paragraphs | Neon | Fixed |
 | L1', L2, L3 and Corollary 3 are not sufficient for q_0 or s_0 different from 0 | Neon | Added under "Open", with a regular element in d6 |
 | conjecture: bivector valuations with equality of the dominant one decide the open case | Neon | Boundary: necessity is argued, sufficiency is not; kept in the ledger row |
+| the third law with norms in place of two areas passes every check | opencode T3 | Fixed: a regular element with <p, s'> != 0 |
+| the open question includes the vectors of Q(z) = 0, which the proof of D4 settles | opencode T3 | Fixed: narrowed to G(z) = 0, and Corollary 2 says why |
+| the regular element under "Open" breaks Corollary 3 itself | opencode T3 | Fixed: one with equal norms, which keeps all three laws |
+| nine named elements for eleven, and no element breaks the first law alone | opencode T3 | Fixed |
+| e_k names two bases, T1 and T2 are read for 14 coordinates, and the criterion stands after Theorem 1 | opencode T3 | Fixed |
 
 The first reader of the proofs conjectured q_0^2 <= 2 N(b') and stated Corollary 3 of D6; the note credits both.
