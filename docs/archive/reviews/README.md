@@ -6,10 +6,10 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
+|---|---|
 | [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
 | [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
-|---|---|
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
