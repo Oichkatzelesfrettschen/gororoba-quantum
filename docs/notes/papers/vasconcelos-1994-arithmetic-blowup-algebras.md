@@ -103,7 +103,7 @@ page 140 is printed page 130 and PDF page 263 is printed page 253). The front ma
 
 ## Mapping to this repository
 
-- [I] Presentation step of the A_5 fiber-cone program ([run rulebook](../../runbooks/run-rulebook.md), ledger rows A5-416 and A5-418 in `docs/evidence/a5-exceptional-fibers/ledger.tsv`): the program writes the Rees
+- [I] Presentation step of the A_5 fiber-cone program ([run rulebook](../../runbooks/run-rulebook.md), ledger rows A5-416 and A5-418 in `docs/evidence/a5-exceptional-fibers/`): the program writes the Rees
   algebra `R[It]` as a quotient of a polynomial ring in the generators of `I`. Page 195 states this presentation with its kernel `L`, and page 196 gives the exact sequence `0 -> A -> S(I) -> R(I) -> 0`
   whose middle term is the quotient by the linear part `L_1` read from a presentation matrix (the degree-one relations of the program).
 - [I] Saturation or elimination step. Proposition 10.2.12 gives the Rees ideal as `(J_0, 1 - f t)` contracted to `R[T]`, an elimination of the variable `t`, with `J_0` the symmetric algebra ideal and `f` any nonzero element of `I`;

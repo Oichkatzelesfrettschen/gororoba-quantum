@@ -34,7 +34,7 @@ The printed page number is the PDF page index plus 246: PDF page 1 is printed p.
 
 ## Mapping to this repository
 
-- [I] The [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md) and row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/ledger.tsv) retract each orbit `H/S`, with `H = G_2(C) x SO(2,C) x C^*`, onto a compact quotient. `H` is connected, so Theorem 3.1 with `G = H` and `C = S` gives the retraction for each closed connected stabilizer `S`, a nontrivial unipotent radical included.
+- [I] The [nullity-8 record](../../evidence/a5-kernel-bundles-nullity8/README.md) and row A5-394 of [the A_5 ledger](../../evidence/a5-exceptional-fibers/README.md) retract each orbit `H/S`, with `H = G_2(C) x SO(2,C) x C^*`, onto a compact quotient. `H` is connected, so Theorem 3.1 with `G = H` and `C = S` gives the retraction for each closed connected stabilizer `S`, a nontrivial unipotent radical included.
 - [I] The record's condition that a core point be "Mostow-adapted" is the hypothesis on `M`: the fixed maximal compact subgroup of `H` must contain a maximal compact subgroup of the stabilizer.
 - [I] The compact stabilizer on `W8` has two components, so the stabilizer is disconnected and Theorem 3.1 applies to its identity component alone. The theorem states no compatibility of the retraction with a finite component group; the record treats that quotient by its own finite-component step. Theorem A of the sequel admits the disconnected stabilizer itself and takes its maximal compact subgroup, components included, as input.
 

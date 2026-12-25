@@ -6,7 +6,7 @@ for one run, and the session wrongly applied it to every run. No run-time cap ex
 - the transfer of the W8 -> N- Hilbert function to characteristic 0 over Q(i).
 
 This document splits each into scoped runs. For every run it states the conjecture, the falsifier, the measured cost
-behind the estimate and the decision the run feeds. The ledger (`docs/evidence/a5-exceptional-fibers/ledger.tsv`) records statuses, and this document
+behind the estimate and the decision the run feeds. The ledger (`docs/evidence/a5-exceptional-fibers/`) records statuses, and this document
 holds the plan.
 
 ## E8-bar -> VB degree 7

@@ -1,6 +1,6 @@
 # Rational cohomology of the hypersurfaces of zero divisors of A_5
 
-By row A5-357 of the [findings ledger](../a5-exceptional-fibers/ledger.tsv) the nonzero real zero divisors of the 32-dimensional Cayley-Dickson algebra A_5 are the nonzero points of V(Q) u V(G) in
+By row A5-357 of the [findings ledger](../a5-exceptional-fibers/README.md) the nonzero real zero divisors of the 32-dimensional Cayley-Dickson algebra A_5 are the nonzero points of V(Q) u V(G) in
 C^15 = {(u, mu, v)}, u and v in C^7, with
 
     Q = u.u + mu^2 + v.v,    G = Q^2 - 4 ((u.u)(v.v) - (u.v)^2),
