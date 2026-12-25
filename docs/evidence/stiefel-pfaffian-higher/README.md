@@ -319,14 +319,15 @@ gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers un
 | The corollary on four coordinates for every n >= 4, with five the least support for n >= 6 | `stiefel_zero_divisor_of_card_le_four`, `isLeast_card_stiefel_regular` | `CayleyDickson/StiefelSupport.lean`, `9759f22d15bb9365fc04fccf2bff339132ba9b200b8b8203fb9b5a78e628e27f` |
 
 The dimension is the Hausdorff dimension in every neighborhood of every point of the set, in the coordinates z. The zero
-divisors are the y with y x = 0 for some x != 0. Not formalized: the irreducibility of f_n for n = 6, 7, 8, the components of
-{Q = f_n = 0}, and [Shape modulo Q](#shape-modulo-q). The rank transport is formalized through C_z
+divisors are the y with y x = 0 for some x != 0. Not formalized: the irreducibility of Q and G and of f_n for n = 6, 7, 8, the
+components of {Q = f_n = 0}, the ranks at the explicit points of A_6 to A_8 and the other finite controls of this record, and
+[Shape modulo Q](#shape-modulo-q). The rank transport is formalized through C_z
 (`nullity_mk_add_two_rank_add_four` of `CayleyDickson/CzComplexKernel.lean`), not through A(z, conj z).
 
 ## Open questions
 
 - The factor g of [Shape modulo Q](#shape-modulo-q): whether it is irreducible modulo Q, and whether z_s divides it
-  there. The mod-p lines of `explore.json` find z_s in f_n with multiplicity exactly 2 at n = 6 and n = 7.
+  there for n >= 8. The mod-p lines of `explore.json` find z_s in f_n with multiplicity exactly 2 at n = 6 and n = 7.
 - Absolute irreducibility of f_n for n = 6, 7, 8. The line argument proves irreducibility over Q only; over C the
   polynomial could split into Galois-conjugate factors.
 - The components of {Q = f_n = 0} other than {Q = z_s = 0}, their number and their real structure.
