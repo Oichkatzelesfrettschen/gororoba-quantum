@@ -110,20 +110,20 @@ Kingston, one star:
 
 | Planted cause | operand | rms error, compiled | rms error, frame mean | mean biased | frames differ | quiet | frame-dependent | shared | hidden | unresolved |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| coherent errors, 0.05 rad per CZ phase | s124 | 0.63 | 0.18 | 0.01 | 0.77 | 0.52 | 0.40 | 0.00 | 0.01 | 0.08 |
+| coherent errors, 0.05 rad per CZ phase | s124 | 0.63 | 0.18 | 0.01 | 0.77 | 0.52 | 0.39 | 0.00 | 0.01 | 0.08 |
 | coherent errors, 0.05 rad per CZ phase | s808 | 0.47 | 0.14 | 0.00 | 0.88 | 0.58 | 0.41 | 0.00 | 0.00 | 0.01 |
-| leakage, 0.05 of \|11> per CZ | s124 | 0.28 | 0.45 | 0.78 | 0.09 | 0.22 | 0.00 | 0.01 | 0.77 | 0.00 |
-| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.10 | 0.00 | 0.42 | 0.99 | 0.01 | 0.00 | 0.00 | 0.01 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.71 | 0.13 | 0.01 | 0.42 | 0.39 | 0.27 | 0.00 | 0.01 | 0.33 |
-| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.13 | 0.05 | 0.00 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
+| leakage, 0.05 of \|11> per CZ | s124 | 0.28 | 0.46 | 0.78 | 0.09 | 0.21 | 0.00 | 0.01 | 0.77 | 0.00 |
+| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.10 | 0.00 | 0.43 | 0.99 | 0.01 | 0.00 | 0.00 | 0.01 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.71 | 0.13 | 0.01 | 0.41 | 0.39 | 0.26 | 0.00 | 0.01 | 0.34 |
+| ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.13 | 0.05 | 0.00 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.01 |
 | displacement of 0.75 in every circuit | s124 | 0.72 | 0.68 | 1.00 | 0.01 | 0.00 | 0.00 | 0.93 | 0.07 | 0.00 |
 | displacement of 0.75 in every circuit | s808 | 0.76 | 0.75 | 1.00 | 0.05 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
-| small errors, 0.01 rad | s124 | 0.18 | 0.10 | 0.00 | 0.01 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
+| small errors, 0.01 rad | s124 | 0.18 | 0.10 | 0.00 | 0.01 | 0.98 | 0.00 | 0.00 | 0.00 | 0.01 |
 | small errors, 0.01 rad | s808 | 0.13 | 0.05 | 0.00 | 0.05 | 0.98 | 0.00 | 0.00 | 0.00 | 0.02 |
-| coherent errors and leakage of 0.02 | s124 | 0.61 | 0.28 | 0.10 | 0.73 | 0.53 | 0.31 | 0.03 | 0.07 | 0.06 |
-| coherent errors and leakage of 0.02 | s808 | 0.46 | 0.14 | 0.00 | 0.87 | 0.62 | 0.37 | 0.00 | 0.00 | 0.01 |
-| coherent errors and a displacement of 0.4 | s124 | 0.78 | 0.36 | 0.30 | 0.77 | 0.30 | 0.37 | 0.11 | 0.19 | 0.04 |
-| coherent errors and a displacement of 0.4 | s808 | 0.63 | 0.42 | 0.40 | 0.88 | 0.24 | 0.36 | 0.18 | 0.21 | 0.01 |
+| coherent errors and leakage of 0.02 | s124 | 0.62 | 0.28 | 0.10 | 0.73 | 0.53 | 0.30 | 0.03 | 0.07 | 0.06 |
+| coherent errors and leakage of 0.02 | s808 | 0.46 | 0.14 | 0.00 | 0.87 | 0.62 | 0.36 | 0.00 | 0.00 | 0.01 |
+| coherent errors and a displacement of 0.4 | s124 | 0.78 | 0.36 | 0.28 | 0.77 | 0.31 | 0.37 | 0.11 | 0.17 | 0.04 |
+| coherent errors and a displacement of 0.4 | s808 | 0.64 | 0.42 | 0.40 | 0.88 | 0.23 | 0.36 | 0.19 | 0.22 | 0.01 |
 
 - Frames bring the rms error of s124 from 0.57 to 0.25 under coherent errors. **Under leakage they raise it from 0.39 to 0.58.** Frames are no general repair.
 - Causes that act together spread over the classes. The two answers stay right one by one: a bias of the mean is reported in 0.61 of the runs on s808 when 0.4 is common to all circuits.
@@ -137,11 +137,11 @@ each of the three stars contributes both marks.
 
 | Error per gate (rad) | true spread of the marked frequency | detected |
 |---:|---:|---:|
-| 0 | 0.0007 | 0.01 |
+| 0 | 0.0007 | 0.00 |
 | 0.005 | 0.0033 | 0.04 |
-| 0.01 | 0.0065 | 0.40 |
-| 0.02 | 0.0129 | 0.98 |
-| 0.04 | 0.0259 | 1.00 |
+| 0.01 | 0.0064 | 0.46 |
+| 0.02 | 0.0128 | 0.98 |
+| 0.04 | 0.0257 | 1.00 |
 
 A null result bounds the spread at about 0.013. It says nothing about a spread of 0.003.
 

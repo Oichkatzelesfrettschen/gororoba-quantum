@@ -70,7 +70,7 @@ def kingston_device(placement: int) -> model.Device:
     qubits = [leaves[0], leaves[1], center, leaves[2]]
     rows = [group["placed_qubit_calibration"][str(q)] for q in qubits]
     fingerprint = group["calibration_fingerprint"]
-    device.prx = [2.5e-4 * 2] * 4
+    device.prx = [2 * fingerprint[f"target:sx({q},):error"] for q in qubits]
     device.cz = {n: 4 * fingerprint[f"target:cz({center}, {qubits[n]}):error"] / 3 for n in model.LEAVES}
     device.t1, device.t2 = [r["T1"] * 1e-6 for r in rows], [r["T2"] * 1e-6 for r in rows]
     device.readout = [(r["prob_meas1_prep0"], r["prob_meas0_prep1"]) for r in rows]
@@ -136,6 +136,17 @@ def ratio_variance(p: model.Array, kept: model.Array | float) -> model.Array:
     return np.asarray(
         4 * (a**2 * shot[..., :2].sum(-1) + c**2 * shot[..., 2:].sum(-1)) / np.where(c + a == 0, np.nan, c + a) ** 4
     )
+
+
+def pooled_error(framed: model.Array, kept: float) -> float:
+    """Standard error of the ratio of the pooled frames of one run, (frame, circuit), in units of the reading. The rule
+    in verdict takes the error of the plain mean of the single readings, which weights every frame alike."""
+    pool = framed.mean(0)
+    whole, r = float(contrast(pool)), float(ratio(pool))
+    slope = 8 * np.array([-(1 - r), 1 - r, 1 + r, -(1 + r)]) / whole
+    scatter = float((framed @ slope).var(ddof=1))
+    noise = float((decision.PHI * framed * (1 - framed) / kept @ slope**2).mean())
+    return math.sqrt(max(scatter, noise) / len(framed))
 
 
 def contrast(p: model.Array) -> model.Array:

@@ -40,6 +40,7 @@ from iqm_platform import sha256  # noqa: E402
 
 import a5_complex_kernel_decision as decision  # noqa: E402
 import iqm_records  # noqa: E402
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 CASE = "a5-kernel-frames-garnet"
@@ -116,17 +117,23 @@ def job_circuits(patch: tuple[str, ...], seed: int) -> list[dict[str, Any]]:
     return out
 
 
+def circuits_of(item: tuple[tuple[str, ...], int]) -> list[dict[str, Any]]:
+    return job_circuits(*item)
+
+
 def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     calibration = iqm_sim.Calibration.from_directory(calibration_dir)
     linearity, _ = base.parallel_train_linearity()
     usable = {frozenset(row["patch"]) for row in base.rank_stars(calibration, linearity)}
     stars, files, jobs, orders = patches(), dict[str, str](), [], {}
     price = float(base.sizing.load_inputs()["price_garnet"])
-    for name, (which, index) in JOBS.items():
+    items = [(stars[which], qrng_seeds.resolve(seed_ref(index))[0]) for which, index in JOBS.values()]
+    built = parallel.ordered_map(circuits_of, items, min_items=2)
+    drawn = {name: (seed, rows) for name, (_, seed), rows in zip(JOBS, items, built, strict=True)}
+    for name, (which, _) in JOBS.items():
         if frozenset(stars[which]) not in usable:
             raise ValueError(f"the {which} star is not among the usable stars of this calibration set")
-        seed = qrng_seeds.resolve(seed_ref(index))[0]
-        circuits = job_circuits(stars[which], seed)
+        seed, circuits = drawn[name]
         sized = base.size_job(circuits, SHOTS)["adopted"]
         runtime, expected = sized["expected_runtime_seconds"], round(sized["expected_execution_seconds"], 3)
         if ceiling_credits(expected, price) > MAX_CREDITS:
@@ -200,11 +207,14 @@ def zeros_of(run: iqm_records.Run) -> Table:
     return out
 
 
-def disagreement(rows: Any) -> float:
-    """Chi-square of the zeros of equal circuits, (copy, circuit, zeros and shots), against their pooled share."""
+def disagreement(rows: Any) -> tuple[float, int]:
+    """Chi-square of the zeros of equal circuits, (copy, circuit, zeros and shots), against their pooled share, and its
+    degrees of freedom. A circuit that reads one value in every shot of every copy tests nothing and adds to neither."""
     p, kept = rows[..., 0] / rows[..., 1], rows[..., 1]
     pooled = rows[..., 0].sum(0) / kept.sum(0)
-    return float((kept * (p - pooled) ** 2 / (pooled * (1 - pooled))).sum())
+    varies = (pooled > 0) & (pooled < 1)
+    p, kept, pooled = p[:, varies], kept[:, varies], pooled[varies]
+    return float((kept * (p - pooled) ** 2 / (pooled * (1 - pooled))).sum()), (len(rows) - 1) * int(varies.sum())
 
 
 def number(value: Any) -> float | None:
@@ -223,11 +233,13 @@ def judge(tables: list[Table]) -> dict[str, Any]:
 
         copies = np.array([r for t in tables for r in rows(t, "c")], dtype=float)
         framed = np.array([r for t in tables for r in rows(t, "f")], dtype=float)
-        total, freedom = disagreement(copies), (len(copies) - 1) * len(keys)
+        total, freedom = disagreement(copies)
         for table in tables:
             for again in rows(table, "r"):
-                total += disagreement(np.array([rows(table, "f")[0], again], dtype=float))
-                freedom += len(keys)
+                value, more = disagreement(np.array([rows(table, "f")[0], again], dtype=float))
+                total, freedom = total + value, freedom + more
+        if not freedom:
+            raise iqm_records.RecordError(f"{operand}: every equal circuit reads one value, so no control exists")
         shots, shots_framed = (float(v[..., 1].size / (1 / v[..., 1]).sum()) for v in (copies, framed))
         # Scatter of equal circuits beyond the assumed noise, such as a drift, widens the noise of both readings.
         stretch = max(1.0, total / freedom / decision.PHI)
@@ -323,6 +335,7 @@ def main() -> int:
     analyze.add_argument("run_dirs", type=Path, nargs="+")
     analyze.add_argument("--case-dir", type=Path, default=CASE_DIR)
     analyze.add_argument("--out", type=Path)
+    analyze.add_argument("--replay", action="store_true", help="compare with --out instead of writing it")
     args = parser.parse_args()
     if args.command == "build":
         base.write(args.directory, args.calibration, args.live, build_from)
@@ -330,7 +343,10 @@ def main() -> int:
         base.check(args.directory, build_from)
     else:
         text = json.dumps(analyze_runs(args.run_dirs, args.case_dir), indent=1, sort_keys=True) + "\n"
-        if args.out:
+        if args.replay:
+            if args.out is None or args.out.read_text(encoding="utf-8") != text:
+                raise SystemExit("the analysis differs from the record named by --out")
+        elif args.out:
             args.out.write_text(text, encoding="utf-8")
         else:
             sys.stdout.write(text)

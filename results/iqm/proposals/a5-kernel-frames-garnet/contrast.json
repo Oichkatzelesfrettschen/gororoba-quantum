@@ -11,7 +11,8 @@
    "frames_chi_square": 189.8,
    "frames_freedom": 72,
    "log10_p": -11.8,
-   "log10_p_at_1.54": -3.8
+   "log10_p_at_1.54": -3.8,
+   "pooled_error": 0.1471
   },
   "s808": {
    "copies_chi_square": 12.3,
@@ -20,7 +21,8 @@
    "frames_chi_square": 312.9,
    "frames_freedom": 72,
    "log10_p": -31.0,
-   "log10_p_at_1.54": -13.7
+   "log10_p_at_1.54": -13.7,
+   "pooled_error": 0.0672
   }
  },
  "listed_frame_spread": {

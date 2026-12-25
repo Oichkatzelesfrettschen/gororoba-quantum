@@ -79,6 +79,8 @@ Jobs `first-a` and `first-b` completed on calibration set `7e0a2ceb-14e5-4a6f-aa
 - **The prediction failed.** O of s124 was predicted between +0.3 and +0.9 and reads -0.12, within one standard error of the exact value. By the rule stated before the run this counts against a stable displacement: the circuits are those that read
   +0.83 on 2026-11-28 and +0.41 on 2026-11-30, which lie 3.3 and 1.8 combined standard errors above this reading. The test is weak: at this run's error O lies 1.6 standard errors below the lower end of the prediction. "Not seen again" holds, "gone" is not shown. If the bias of November is gone, it belonged to a state of the chip or to a cause that
   this calibration removed; the run does not tell these apart.
+- The registered error of F is that of the plain mean of the ten readings a job, while F is the ratio of the pooled counts. The error that belongs to that ratio is 0.147 for s124 and 0.067 for s808 (`pooled_error` in [contrast.json](contrast.json)): F of s124 is then 2.8 errors low instead of 2.7, and no
+  verdict changes. The registered numbers stay in the table; a later case registers the error of the ratio.
 - **Averaging did not help here.** The compiled circuit lies nearer the exact value than the frame mean does. F of s124 is 2.7 standard errors low, below the threshold of 3.
 - Controls: equal circuits agree (chi-square 9.4 on 20 and 12.3 on 12 degrees of freedom), and the kept share of frames scatters as that of equal copies does (ratio 1.07, p = 0.47).
 

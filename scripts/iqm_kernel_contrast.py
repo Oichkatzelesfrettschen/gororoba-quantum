@@ -101,8 +101,9 @@ def frame_counts() -> dict[str, dict[str, float]]:
 
         framed = [rows(t, "f") for t in tables]
         equal = np.concatenate([rows(t, "c") for t in tables])
-        value, freedom = sum(case.disagreement(f) for f in framed), sum((len(f) - 1) * f.shape[1] for f in framed)
-        same, low = case.disagreement(equal), (len(equal) - 1) * equal.shape[1]
+        tested = [case.disagreement(f) for f in framed]
+        value, freedom = sum(v for v, _ in tested), sum(n for _, n in tested)
+        same, low = case.disagreement(equal)
         p, kept = np.concatenate([f[..., 0] / f[..., 1] for f in framed]), float(np.mean([f[..., 1] for f in framed]))
         excess = math.sqrt(max(0.0, value / freedom - 1) * float((p * (1 - p)).mean()) / kept)
         out[operand] = {
@@ -113,6 +114,7 @@ def frame_counts() -> dict[str, dict[str, float]]:
             "copies_chi_square": round(same, 1),
             "copies_freedom": low,
             "excess_probability": round(excess, 4),
+            "pooled_error": round(plan.pooled_error(p, 1 / float((1 / np.concatenate(framed)[..., 1]).mean())), 4),
         }
     return out
 

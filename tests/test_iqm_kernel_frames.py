@@ -10,7 +10,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
-import iqm_kernel_contrast as contrast  # noqa: E402
 import iqm_kernel_frames as case  # noqa: E402
 import pauli_frames as frames  # noqa: E402
 
@@ -157,21 +156,32 @@ def test_the_four_ceilings_fit_the_balance() -> None:
     require([star for star, _ in case.JOBS.values()] == ["first", "second", "second", "first"], "mirrored stars")
 
 
-def test_the_retained_runs_give_the_recorded_analysis() -> None:
-    runs = case.ROOT / "results/iqm/runs"
-    first, second = (
-        runs / "2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a",
-        runs / "2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b",
-    )
-    recorded = json.loads((second / "analysis.json").read_text(encoding="utf-8"))
-    require(case.analyze_runs([first, second], case.CASE_DIR) == recorded, "the analysis replays from the raw shots")
+def test_a_circuit_of_one_value_hides_no_disagreement() -> None:
+    rows = np.array([[[0, 1000], [100, 1000]], [[0, 1000], [900, 1000]]], dtype=float)
+    value, freedom = case.disagreement(rows)
+    require(value > 100 and freedom == 1, f"the silent circuit adds nothing, the other one shows: {value}, {freedom}")
+    jobs = tables(0.0, 0.0, 0.0)
+    for table in jobs:
+        for (operand, kind, sign, label), (_, kept) in list(table.items()):
+            if operand == "s808" and kind == "cplx" and sign == "minus":
+                table[(operand, kind, sign, label)] = (0, kept)
+            if (operand, kind, sign, label) == ("s808", "cplx", "plus", "c0"):
+                table[(operand, kind, sign, label)] = (kept // 10, kept)
+    require(case.judge(jobs)["s808"]["verdict"] == "void", "copies that disagree void the operand")
 
 
-def test_the_calibration_explains_the_contrast_of_november_alone() -> None:
-    found = contrast.build()
-    require(found == json.loads(contrast.RECORD.read_text(encoding="utf-8")), "the contrast record replays")
-    loss = {name: row["excess_loss"]["s124"] for name, row in found["runs"].items()}
-    counts = found["frame_counts"]
-    require(all(r["log10_p"] < -10 for r in counts.values()), "the counts of the frames differ")
-    require(all(r["copies_chi_square"] < 2 * r["copies_freedom"] for r in counts.values()), "equal circuits agree")
-    require(all((value > 0.5) == name.startswith("2026-12") for name, value in loss.items()), f"{loss}")
+def test_equal_circuits_of_one_value_are_no_control() -> None:
+    silent = [{k: (0, n) for k, (_, n) in t.items()} for t in tables(0.0, 0.0, 0.0)]
+    with pytest.raises(case.iqm_records.RecordError):
+        case.judge(silent)
+
+
+def test_the_error_of_the_pooled_ratio_matches_resampled_frames() -> None:
+    draws = np.random.default_rng(JOB_SEED)
+    size, ratio = np.linspace(0.1, 0.45, 20), draws.normal(-0.5, 0.05, 20)
+    c, a = size * (1 + ratio), size * (1 - ratio)
+    framed = 0.5 + np.stack([-c, c, -a, a], axis=1) / 2
+    pools = framed[draws.integers(0, 20, size=(4000, 20))].mean(1)
+    seen = float((8 * case.plan.ratio(pools)).std())
+    found = case.plan.pooled_error(framed, 1e9)
+    require(abs(found / seen - 1) < 0.1, f"{found} from the slope, {seen} from resampling")

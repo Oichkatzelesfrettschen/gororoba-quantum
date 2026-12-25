@@ -182,3 +182,13 @@ Mistral 5 Flash, on the resolved head 238e3cc4f: record stands.
 | Its explanation for s808, that the movement cancels in the ratio | Not adopted: the ratio test has 18 degrees of freedom against 72, and a spread of 0.014 in each probability predicts about 0.37 in the reading against 0.23 observed, within the scatter of 18 degrees of freedom |
 | The s808 circuits of 2026-11-28 are another compiled form | Fixed: stated in the case and the script |
 | The p of 0.0053 moves between 0.0029 and 0.043 when one frame is left out | Added |
+
+Hosted Codex review of pull request 1453, head 81847e7a5: five findings, all confirmed.
+
+| Finding | Disposition |
+|---|---|
+| The error of F describes the plain mean of the readings, and F is the ratio of the pooled counts | The rule was registered before the jobs and stays. The error of the ratio is computed beside it (0.147 against 0.153, 0.067 against 0.067): no verdict changes. A test compares it with resampled frames |
+| A circuit that reads one value in every shot makes the control statistic undefined and hides disagreeing copies | Fixed with two tests; such a circuit adds no degree of freedom, and a control without any is refused. The runs hold no such circuit, and the analysis replays byte for byte |
+| The Kingston simulation assumes one single-qubit error of 2.5e-4 | Fixed: the listed error of each qubit, up to 9.1e-4; the Kingston rates are computed again |
+| The replay of the retained records runs in a workflow | Moved to three gates of `ci/gates.json` |
+| The four jobs of the case are built one after another | Built through `parallel.ordered_map`; the case is unchanged byte for byte |
