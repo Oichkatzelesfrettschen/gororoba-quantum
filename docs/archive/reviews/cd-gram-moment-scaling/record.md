@@ -77,5 +77,5 @@ replays live in ci/gates.json.
 
 | Finding | Disposition | Commit |
 |---|---|---|
-| P1: below x*(n) only the floor contribution is bounded; the full sample count also carries the unmeasured ratio | Fixed: the README bounds the floor contribution alone and states that no bound on S below the frontier follows | 71b07a365 |
-| P1: the n = 16 to 20 brackets are numerical, not exact, and the second solver's residual certifies proximity to an eigenvalue, not maximality | Fixed in the README (evidence class, statement 1, consequence); Boundary for the producer docstring, whose exact lambda brackets are its own characteristic-polynomial brackets of parts 2 and 3: an edit there would change the hashed producer and the record without changing a field | 71b07a365 |
+| P1: below x*(n) only the floor contribution is bounded; the full sample count also carries the unmeasured ratio | Fixed: the README bounds the floor contribution alone and states that no bound on S below the frontier follows | "numerical brackets and the floor-only bound" |
+| P1: the n = 16 to 20 brackets are numerical, not exact, and the second solver's residual certifies proximity to an eigenvalue, not maximality | Fixed in the README (evidence class, statement 1, consequence); Boundary for the producer docstring, whose exact lambda brackets are its own characteristic-polynomial brackets of parts 2 and 3: an edit there would change the hashed producer and the record without changing a field | "numerical brackets and the floor-only bound" |
