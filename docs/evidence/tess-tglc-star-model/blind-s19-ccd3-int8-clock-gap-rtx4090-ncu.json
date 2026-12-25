@@ -1,0 +1,29 @@
+{
+ "tool": "Nsight Compute, --clock-control none",
+ "kernels": [
+  {
+   "run": "n",
+   "id": 2,
+   "kernel": "void cutlass1x::gemm_kernel_nolb<cutlass1x::Gemm<cutlass1x::IgemmTraits<1, 1, cutlass1x::Shape<32, 64, 64, 1>, int, cutlass1x::LinearScalingDevicePtr<int, cutlass1x::FragmentMultiplyAdd<int, int, 1>>, cutlass1x::Shape<32, 8, 8, 1>, int, cutlass1x::IgemmTraitsHelper<1, 1, cutlass1x::Shape<32, 64, 64, 1>, int, cutlass1x::LinearScalingDevicePtr<int, cutlass1x::FragmentMultiplyAdd<int, int, 1>>, cutlass1x::Shape<32, 8, 8, 1>, int>>>>(Params)",
+   "gpu__time_duration.sum_ns": 15943872.0,
+   "sm__cycles_elapsed.avg": 31039427.39,
+   "sm__cycles_elapsed.avg.per_second": 1946793563.99
+  },
+  {
+   "run": "n",
+   "id": 3,
+   "kernel": "void cutlass1x::gemm_kernel_nolb<cutlass1x::Gemm<cutlass1x::IgemmTraits<1, 1, cutlass1x::Shape<32, 64, 64, 1>, int, cutlass1x::LinearScalingDevicePtr<int, cutlass1x::FragmentMultiplyAdd<int, int, 1>>, cutlass1x::Shape<32, 8, 8, 1>, int, cutlass1x::IgemmTraitsHelper<1, 1, cutlass1x::Shape<32, 64, 64, 1>, int, cutlass1x::LinearScalingDevicePtr<int, cutlass1x::FragmentMultiplyAdd<int, int, 1>>, cutlass1x::Shape<32, 8, 8, 1>, int>>>>(Params)",
+   "gpu__time_duration.sum_ns": 15943136.0,
+   "sm__cycles_elapsed.avg": 31038404.42,
+   "sm__cycles_elapsed.avg.per_second": 1946819272.01
+  },
+  {
+   "run": "n",
+   "id": 4,
+   "kernel": "void cutlass1x::gemm_kernel_nolb<cutlass1x::Gemm<cutlass1x::IgemmTraits<1, 1, cutlass1x::Shape<32, 64, 64, 1>, int, cutlass1x::LinearScalingDevicePtr<int, cutlass1x::FragmentMultiplyAdd<int, int, 1>>, cutlass1x::Shape<32, 8, 8, 1>, int, cutlass1x::IgemmTraitsHelper<1, 1, cutlass1x::Shape<32, 64, 64, 1>, int, cutlass1x::LinearScalingDevicePtr<int, cutlass1x::FragmentMultiplyAdd<int, int, 1>>, cutlass1x::Shape<32, 8, 8, 1>, int>>>>(Params)",
+   "gpu__time_duration.sum_ns": 15943520.0,
+   "sm__cycles_elapsed.avg": 31037975.79,
+   "sm__cycles_elapsed.avg.per_second": 1946745498.45
+  }
+ ]
+}

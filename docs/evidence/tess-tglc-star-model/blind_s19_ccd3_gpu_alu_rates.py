@@ -50,9 +50,16 @@ SM89_PER_CLOCK = {
 }
 
 
+SAMPLE_MS = 50
+
+
+def smi_clock_cmd() -> list[str]:
+    return ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", str(SAMPLE_MS)]
+
+
 def sampled_clock(cmd: list[str]) -> tuple[str, list[float]]:
-    """Run cmd while nvidia-smi samples the SM clock every 50 ms; (stdout, MHz samples)."""
-    smi_cmd = ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", "50"]
+    """Run cmd while nvidia-smi samples the SM clock every SAMPLE_MS ms; (stdout, MHz samples)."""
+    smi_cmd = smi_clock_cmd()
     sampler = subprocess.Popen(smi_cmd, stdout=subprocess.PIPE, text=True)
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
@@ -91,7 +98,7 @@ def tensor(runs: int, int8_reps: int = 20) -> list[dict]:
     rows = []
 
     sms = torch.cuda.get_device_properties(0).multi_processor_count
-    smi_cmd = ["nvidia-smi", "--query-gpu=clocks.sm", "--format=csv,noheader,nounits", "-i", "0", "-lms", "50"]
+    smi_cmd = smi_clock_cmd()
 
     def timed(name, unit, ops, fn):
         try:
@@ -201,7 +208,12 @@ def main(argv=None) -> int:
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--int8-reps", type=int, default=20, help="8-bit integer products in one timed tensor run")
     ap.add_argument("--nvcc", default=shutil.which("nvcc") or "/opt/cuda/bin/nvcc")
+    ap.add_argument("--sample-ms", type=int, default=50, help="nvidia-smi SM clock sampling interval")
     a = ap.parse_args(argv)
+    if a.sample_ms < 1:
+        ap.error("--sample-ms must be positive")
+    global SAMPLE_MS
+    SAMPLE_MS = a.sample_ms
     if a.out.exists():
         ap.error(f"{a.out} exists")
     import torch
@@ -216,6 +228,7 @@ def main(argv=None) -> int:
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
         "source": "wide-fused-unit/alu_rates.cu",
+        "sample_ms": SAMPLE_MS,
         "nvidia_smi_before": before,
         "nvidia_smi_after": after,
         "rates": rows,
