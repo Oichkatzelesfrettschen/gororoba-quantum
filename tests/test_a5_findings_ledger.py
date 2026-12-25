@@ -203,3 +203,19 @@ def test_sort_refuses_an_unknown_status_and_a_repeated_id(
         mod.sort_files()
     if [path.read_bytes() for path in (mod.LEDGER, mod.RESOLVED)] != held:
         raise AssertionError("a refused sort wrote a file")
+
+
+def test_sort_refuses_an_empty_file_and_clears_its_staged_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mod = load()
+    _pair(mod, tmp_path, monkeypatch)
+    (tmp_path / "ledger_resolved.staged").mkdir()
+    with pytest.raises(OSError, match=r"ledger_resolved\.staged"):
+        mod.sort_files()
+    if (tmp_path / "ledger.staged").exists():
+        raise AssertionError("a failed write leaves a staged file")
+    (tmp_path / "ledger_resolved.staged").rmdir()
+    mod.RESOLVED.write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit, match="header differs"):
+        mod.sort_files()

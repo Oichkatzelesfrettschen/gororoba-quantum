@@ -128,7 +128,7 @@ def sort_files() -> None:
     header = "\t".join(COLUMNS)
     lines: dict[str, str] = {}
     for path in (LEDGER, RESOLVED):
-        first, *rest = path.read_text(encoding="utf-8").splitlines()
+        first, *rest = path.read_text(encoding="utf-8").splitlines() or [""]
         if first != header:
             raise SystemExit(f"{path.name}: header differs from {COLUMNS}")
         for line in rest:
@@ -141,11 +141,16 @@ def sort_files() -> None:
     ordered = [lines[rid] for rid in sorted(lines)]
     # Both files are written before either is replaced, since a moved row would otherwise be in neither.
     staged = []
-    for path in (LEDGER, RESOLVED):
-        kept = [line for line in ordered if (line.split("\t")[5] in OPEN_STATUSES) == (path == LEDGER)]
-        temporary = path.with_suffix(".staged")
-        temporary.write_text("".join(f"{line}\n" for line in (header, *kept)), encoding="utf-8")
-        staged.append((temporary, path, len(kept)))
+    try:
+        for path in (LEDGER, RESOLVED):
+            kept = [line for line in ordered if (line.split("\t")[5] in OPEN_STATUSES) == (path == LEDGER)]
+            temporary = path.with_suffix(".staged")
+            staged.append((temporary, path, len(kept)))
+            temporary.write_text("".join(f"{line}\n" for line in (header, *kept)), encoding="utf-8")
+    except OSError:
+        for temporary, _, _ in staged:
+            temporary.unlink(missing_ok=True)
+        raise
     for temporary, path, count in staged:
         temporary.replace(path)
         print(f"{path.name}: {count} rows")

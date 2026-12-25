@@ -243,6 +243,9 @@ def test_complete_ledger_keeps_algebra_scope_and_tracked_denominator(
     view = index.ledger()
     if view["algebra_findings"]["rows"][0]["primes"] != "32009":
         raise RuntimeError("a finite-field finding loses its field restriction")
+    resolved = root / "docs/evidence/a5-exceptional-fibers/ledger_resolved.tsv"
+    if view["algebra_findings"]["resolved_sha256"] != research_state.digest(resolved):
+        raise RuntimeError("the index leaves the resolved ledger file unbound")
     if any(row["path"] == "results/scratch.json" for row in view["artifacts"]):
         raise RuntimeError("untracked scratch enters the artifact denominator")
     if view["gaps"]["untracked_claim_artifacts"]:
