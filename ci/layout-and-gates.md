@@ -14,7 +14,8 @@ findings ledger read those. `lint` and `types` fetch docs/ and results/ as their
 only. Checkout took about 200 s of every job before (pull request 1008). A check that starts reading an excluded file
 adds it back to its job's pattern list. The `raw/` folders, circuits and `record.json` files of results/live (5.7 GB)
 stay out as well, except those that ci/test_live_records.txt names; a test that starts to read another run fails by its
-missing file, and its author adds that file to the list.
+missing file, and its author adds that file to the list, or marks the
+test `nightly` when it reads tens of megabytes: the shards of `pr.yml` deselect that marker and `full.yml` runs it.
 
 The modules run from gororoba_quantum/, a flat module as a script and the
 factoring/ package with `-m`, and form no installable

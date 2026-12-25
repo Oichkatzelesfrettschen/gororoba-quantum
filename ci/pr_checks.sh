@@ -187,6 +187,7 @@ types)
 	"$PYTHON" ../ci/pinned_tool.py mypy . ../scripts ../ci ../tests ../kaggle_kernel $typed_files
 	;;
 tests | contracts)
+	deselect="not audit"
 	# The contract suites run in their own job beside tests, so neither job's pytest step reaches its timeout.
 	if [ "$check" = contracts ]; then
 		set -- tests/gororoba_quantum/test_contract_suites.py "$@"
@@ -198,6 +199,7 @@ tests | contracts)
 		scripts) set -- tests/scripts ;;
 		*/*)
 			files=$("$PYTHON" ci/shard_tests.py "$TEST_SHARD") || exit 2
+			deselect="not audit and not nightly"
 			# shellcheck disable=SC2086 # one path a line, and no test file name holds a space
 			set -- $files
 			;;
@@ -214,7 +216,7 @@ tests | contracts)
 	{
 		status=0
 		# TEST_REPORT names a JUnit XML file that keeps every test's duration for the run.
-		"$PYTHON" -B -m pytest -n auto --dist loadgroup -m "not audit" --durations=25 \
+		"$PYTHON" -B -m pytest -n auto --dist loadgroup -m "$deselect" --durations=25 \
 			${TEST_REPORT:+--junitxml="$TEST_REPORT"} "$@" 2>&1 || status=$?
 		echo "$status" >"$code"
 	} | tee "$log"
