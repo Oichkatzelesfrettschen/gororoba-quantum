@@ -30,3 +30,7 @@ drawn starts. Both need a producer change, held while the --out run of bd36263e2
 Update: the --out run of bd36263e2 stopped on its own theta guard (a margin of 0.05 milli-grid units, far wider than the
 measured cross-kernel spread near 6e-7 there). The next commit narrows the margin to 1e-3 and closes both open items:
 validate recomputes log2 S of every moment cell and requires each greedy row to grow from its drawn start.
+
+Update: the --out run of 5ed9403bc stopped on the residual guard: on one support the true residual after 120 steps lies
+between 5e-7 and 2e-6, at the P1b threshold. The next commit records a residual class per support (below 5e-7, near,
+above 2e-6) in place of the guard, and P1b holds only when every support is below; a near support counts against P1b.

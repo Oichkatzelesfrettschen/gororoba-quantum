@@ -121,12 +121,11 @@ def solver_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
     theta, residual = lanczos_top(gram_operator(n, support), 1 << n, LANCZOS_STEPS)
     scaled = theta * GRID * 1000
     require(abs(scaled - round(scaled)) < 0.499, "theta sits within 1e-3 of a rounding boundary of the milli-grid")
-    require(not 5e-7 < residual < 2e-6, "the residual sits within a factor 2 of the P1b threshold")
     return {
         "n": n,
         "support": list(support),
         "theta_grid_milli": round(scaled),
-        "residual_at_most_1e_6": residual <= 1e-6,
+        "residual_class": "below" if residual <= 5e-7 else ("above" if residual >= 2e-6 else "near"),
     }
 
 
@@ -389,7 +388,7 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
 
     return {
         "P1a": all(e["rayleigh_floor"] * 1000 <= e["theta_grid_milli"] <= e["lanczos_ceiling"] * 1000 for e in solved),
-        "P1b": all(e["residual_at_most_1e_6"] for e in solved),
+        "P1b": all(e["residual_class"] == "below" for e in solved),
         "P1c": all(means[str(n)] > a - b / n for n in SOLVER_LEVELS),
         "P2a": all(c["above_floor"] for c in cells),
         "P2b": all(c["ceiling_ratio_nano"] <= 1_500_000_000 for c in cells if c["k"] == "224")
