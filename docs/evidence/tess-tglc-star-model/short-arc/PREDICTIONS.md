@@ -318,3 +318,11 @@ eligible body-core pairs.
 
 The duplicate rule is confirmed on row 5 by the lines of P7. The seam rule removes no rest track there and loses 4
 recovered pairs, more than twice the share predicted from rows 3 and 4; it is not adopted on this evidence.
+
+Note of 2026-12-25T20:47Z, post hoc, after the hosted review: the eligibility rule of P7 counts a window by its number
+of time slots (12 or more). Windows 0, 10, 12 and 22 hold no stack in any retained search record (their largest score
+is the empty-map value) although they have 24, 16, 13 and 25 slots, so a body seen only next to one of them is eligible
+and cannot be recovered. The outcome lines above keep the rule as committed. Requiring two consecutive windows with a
+stack leaves 141 of the 149 eligible pairs of row 5; none of the other 8 is recovered, and with the duplicate rule the
+recovered share is 117 of 141 = 0.830 (rows 3 and 4: 162 of 203 = 0.798 and 118 of 152 = 0.776). The records carry
+both counts (eligible, supported).

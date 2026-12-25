@@ -11,6 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/short-arc"))
+import compare  # noqa: E402
 import rules  # noqa: E402
 
 RADIUS, SPEED = 6.0, 2.05
@@ -57,6 +58,38 @@ class Matcher(unittest.TestCase):
     def test_farther_or_fewer_peaks_do_not_match(self) -> None:
         self.assertEqual(rules.match_body(np.array([[3.1, 3.1]]))[1], False)
         self.assertEqual(rules.match_body(np.array([[1.0, 9.0, 9.0]]))[1], False)
+
+
+class Eligibility(unittest.TestCase):
+    def test_pair_on_a_window_without_a_stack_is_eligible_but_not_supported(self) -> None:
+        low = np.array([2 * compare.CORE, 5 * compare.CORE], float)
+        away = np.full(2, -1e6)
+        position = np.stack(
+            [
+                np.stack([low + 10, low + 12, away, away]),  # windows 0 and 1: window 0 holds no stack
+                np.stack([away, low + 40, low + 42, away]),  # windows 1 and 2: both scored
+            ]
+        )
+        record = {
+            "core": [2, 5],
+            "tracks": [],
+            "bins": [24, 24, 24, 24],
+            "real_max": [-1e9, 5.0, 5.0, 5.0],
+            "threshold": 7.0,
+            "peaks": [[], [], [], []],
+        }
+        summed, pairs, _ = compare.score_core(
+            record,
+            row=5,
+            position=position,
+            velocity=np.zeros_like(position),
+            magnitude=np.full((2, 4), 18.0),
+            names=["first", "second"],
+            rule=None,
+            seams=None,
+        )
+        self.assertEqual((summed["eligible"], summed["supported"], summed["supported_recovered"]), (2, 1, 0))
+        self.assertEqual([p["supported"] for p in pairs], [False, True])
 
 
 class SeamRule(unittest.TestCase):

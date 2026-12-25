@@ -12,6 +12,8 @@
     "peaks": 654,
     "eligible": 55,
     "recovered": 40,
+    "supported": 52,
+    "supported_recovered": 40,
     "tracks": 104,
     "unmatched": 17,
     "copies": 14,
@@ -36,6 +38,8 @@
     "peaks": 708,
     "eligible": 60,
     "recovered": 48,
+    "supported": 53,
+    "supported_recovered": 48,
     "tracks": 114,
     "unmatched": 17,
     "copies": 15,
@@ -60,6 +64,8 @@
     "peaks": 608,
     "eligible": 55,
     "recovered": 38,
+    "supported": 48,
+    "supported_recovered": 38,
     "tracks": 99,
     "unmatched": 15,
     "copies": 15,
@@ -84,6 +90,8 @@
     "peaks": 679,
     "eligible": 56,
     "recovered": 39,
+    "supported": 50,
+    "supported_recovered": 39,
     "tracks": 98,
     "unmatched": 16,
     "copies": 14,
@@ -106,6 +114,8 @@
   "pooled": {
    "eligible": 226,
    "recovered": 165,
+   "supported": 203,
+   "supported_recovered": 165,
    "tracks": 415,
    "unmatched": 65,
    "copies": 58,
@@ -132,1357 +142,1583 @@
     "core": 2,
     "name": "49905 (1999 XU165)",
     "V": 17.928020949328758,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "63996 (2001 SU110)",
     "V": 18.45208371968344,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.369073349594961,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "55 Pandora (A858 RB)",
     "V": 11.308594384536548,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.205486317639497,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.642392234359676,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "5425 Vojtech (1984 SA1)",
     "V": 15.971190320166384,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "6244 Okamoto (1990 QF)",
     "V": 15.611076323241813,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.865775419651868,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "7449 Dollen (1949 QL)",
     "V": 16.765541447831687,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.427130182941173,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "16867 (1998 AX)",
     "V": 16.69493683471758,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "18753 (1999 GE17)",
     "V": 18.47897525201731,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.318223140217913,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "23421 (1981 DR)",
     "V": 18.429204407655902,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "26128 (1993 BO10)",
     "V": 17.709188112013507,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.289264443067978,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.10329650898247,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "30274 (2000 HN53)",
     "V": 17.148517420193983,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "39200 (2000 XX11)",
     "V": 18.99094637459485,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "39533 (1990 QD3)",
     "V": 18.506104490680833,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "42238 (2001 FF4)",
     "V": 19.162281193009495,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "55522 (2001 VY50)",
     "V": 18.851303238435477,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "56552 (2000 HL78)",
     "V": 18.52833443570381,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "56609 (2000 JA60)",
     "V": 18.33113131476125,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "67212 (2000 DY35)",
     "V": 19.3506723053451,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "75736 (2000 AA143)",
     "V": 19.074055913313472,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "76250 (2000 EJ88)",
     "V": 18.251062482883945,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "77394 (2001 FB159)",
     "V": 18.184142849938002,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "79529 (1998 QP1)",
     "V": 18.965128339811148,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "81702 (2000 JZ19)",
     "V": 18.710338810606775,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "86853 (2000 HC5)",
     "V": 19.002678926223822,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "101254 (1998 SK93)",
     "V": 18.57009318378095,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "118331 (1999 AM2)",
     "V": 17.60975700550376,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "125339 (2001 VQ51)",
     "V": 19.15504858219202,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "129329 (2005 TW172)",
     "V": 19.470109796847225,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "135344 (2001 TC34)",
     "V": 19.026786945025737,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "148084 (1999 CN24)",
     "V": 18.249133080263835,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "152295 (2005 TX42)",
     "V": 19.390844808509797,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "156739 (2002 XA59)",
     "V": 18.103661978362865,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "161191 (2002 TZ183)",
     "V": 19.319493819434957,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "167519 (2003 YD140)",
     "V": 19.26257024423305,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "190477 (2000 DX88)",
     "V": 19.188448302601557,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "196264 (2003 EE11)",
     "V": 19.22590451164069,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "198095 (2004 SY32)",
     "V": 18.519819877848516,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "206156 (2002 TX170)",
     "V": 18.979515127791224,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "206229 (2002 VP113)",
     "V": 19.072425596522045,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "238049 (2003 BP40)",
     "V": 19.075798427351604,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "279298 (2009 WD155)",
     "V": 19.366525649147444,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "286524 (2002 CJ71)",
     "V": 19.434728857509732,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "334938 (2004 BL75)",
     "V": 19.19606599495803,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "368553 (2003 YB140)",
     "V": 19.192813251139743,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "451569 (2011 YJ74)",
     "V": 19.319657218141987,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "562283 (2015 XT383)",
     "V": 18.99721867537505,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "430679 (2003 WE24)",
     "V": 18.961068293287937,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.404865244704395,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.28224376466446,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.588796419076687,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "5425 Vojtech (1984 SA1)",
     "V": 16.0699560871639,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "6244 Okamoto (1990 QF)",
     "V": 15.712410965765837,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.831137868236148,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.5134320999828,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "16867 (1998 AX)",
     "V": 16.715838060353406,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "18753 (1999 GE17)",
     "V": 18.55891068922907,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.276247218156527,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "23421 (1981 DR)",
     "V": 18.41847143991357,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "26128 (1993 BO10)",
     "V": 17.80423725102674,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.376812521291928,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.181621371464495,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "30274 (2000 HN53)",
     "V": 17.110406050357632,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "39200 (2000 XX11)",
     "V": 18.967792192965884,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "39533 (1990 QD3)",
     "V": 18.49630674866065,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "55522 (2001 VY50)",
     "V": 18.829794403809125,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56552 (2000 HL78)",
     "V": 18.624668011009536,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56609 (2000 JA60)",
     "V": 18.30923459072573,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56756 (2000 OW14)",
     "V": 18.004042218201022,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "76250 (2000 EJ88)",
     "V": 18.35935911989458,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "76368 (2000 ES174)",
     "V": 18.75365916604254,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "77394 (2001 FB159)",
     "V": 18.257571841019722,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "79529 (1998 QP1)",
     "V": 19.026096791284026,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "86853 (2000 HC5)",
     "V": 19.06522748853026,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "129329 (2005 TW172)",
     "V": 19.422144107084165,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "131259 (2001 FE30)",
     "V": 19.38076407097215,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "135344 (2001 TC34)",
     "V": 19.003337159015064,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "152295 (2005 TX42)",
     "V": 19.437922783756193,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "156739 (2002 XA59)",
     "V": 18.13585011660759,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "161191 (2002 TZ183)",
     "V": 19.396694116085,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "167519 (2003 YD140)",
     "V": 19.31661182666492,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "190477 (2000 DX88)",
     "V": 19.287052578662728,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "196264 (2003 EE11)",
     "V": 19.322390437050572,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "198095 (2004 SY32)",
     "V": 18.613963072441177,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "206156 (2002 TX170)",
     "V": 19.061997908863248,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "206229 (2002 VP113)",
     "V": 19.107422198312555,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "238049 (2003 BP40)",
     "V": 19.17048050031851,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "280436 (2003 YE141)",
     "V": 19.391623502925665,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "286524 (2002 CJ71)",
     "V": 19.494030711802395,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "368553 (2003 YB140)",
     "V": 19.146089726872958,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "420815 (2013 HX28)",
     "V": 19.318607024552552,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "451569 (2011 YJ74)",
     "V": 19.35704463171237,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "486158 (2012 XJ110)",
     "V": 19.125477201832233,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "562283 (2015 XT383)",
     "V": 19.046804635763408,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "(2019 YV)",
     "V": 19.411104497477005,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "56401 (2000 EN155)",
     "V": 18.25207372640085,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "98113 (2000 RN94)",
     "V": 18.340359215206902,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "124628 (2001 SY60)",
     "V": 18.30417095853732,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "147203 (2002 VM121)",
     "V": 18.859907880090557,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "153050 (2000 QL95)",
     "V": 18.47654532492809,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "183532 (2003 GC27)",
     "V": 19.33327553772322,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "252438 (2001 TE167)",
     "V": 18.470942824897488,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "258335 (2001 VJ68)",
     "V": 19.29693630020098,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "288203 (2003 YF11)",
     "V": 18.901733727103696,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "415977 (2001 YZ71)",
     "V": 19.122485040198363,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "624248 (2002 QO43)",
     "V": 19.478354963489853,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "157079 (2003 WB98)",
     "V": 17.229685896550457,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "461497 (2003 BM6)",
     "V": 19.186000448980035,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.522763125388726,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.373073317516699,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.617362765111885,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.857891350573272,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.616434226560404,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "16867 (1998 AX)",
     "V": 16.82840597847559,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.324579339168597,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "23421 (1981 DR)",
     "V": 18.50727462305346,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.450006071742806,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.26245364371509,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "30274 (2000 HN53)",
     "V": 17.134413497109126,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "39200 (2000 XX11)",
     "V": 19.033786050499486,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "39533 (1990 QD3)",
     "V": 18.556552951226355,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "55522 (2001 VY50)",
     "V": 18.903292775657242,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56609 (2000 JA60)",
     "V": 18.376413966646556,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56756 (2000 OW14)",
     "V": 18.077737224310297,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "76250 (2000 EJ88)",
     "V": 18.46520484000428,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "76368 (2000 ES174)",
     "V": 18.821932156964543,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "77394 (2001 FB159)",
     "V": 18.371080490504777,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "79529 (1998 QP1)",
     "V": 19.105294658702547,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "129329 (2005 TW172)",
     "V": 19.437274866307174,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "135344 (2001 TC34)",
     "V": 19.074976305334673,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "156739 (2002 XA59)",
     "V": 18.2122094651908,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "167519 (2003 YD140)",
     "V": 19.430684197870615,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "198095 (2004 SY32)",
     "V": 18.70478225536968,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "280436 (2003 YE141)",
     "V": 19.466907666569973,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "368553 (2003 YB140)",
     "V": 19.141088232406837,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "420815 (2013 HX28)",
     "V": 19.372794845289587,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "486158 (2012 XJ110)",
     "V": 19.196224265370176,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "10182 Junkobiwaki (1996 FL5)",
     "V": 17.217157141575935,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "14831 Gentileschi (1987 BS1)",
     "V": 16.15839287757225,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "26573 (2000 EG87)",
     "V": 16.96614967689295,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "54553 (2000 QE103)",
     "V": 18.21143749313838,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56401 (2000 EN155)",
     "V": 18.256412931910724,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "65079 (2002 BV6)",
     "V": 19.41280860139616,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "82149 (2001 FG162)",
     "V": 19.492916932526867,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "84464 (2002 TT256)",
     "V": 19.250817259824316,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "98113 (2000 RN94)",
     "V": 18.32661690293704,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "117143 (2004 PE90)",
     "V": 18.992528557581796,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "124628 (2001 SY60)",
     "V": 18.27669025396919,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "132013 (2002 CU104)",
     "V": 18.882099420418182,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "132335 (2002 GU38)",
     "V": 18.965218267003923,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "147203 (2002 VM121)",
     "V": 18.83040032388384,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "173035 (2006 QL50)",
     "V": 18.98907963030851,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "183532 (2003 GC27)",
     "V": 19.319463324186163,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "194127 (2001 SF281)",
     "V": 18.748568994856186,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "217385 (2004 XK1)",
     "V": 18.56675234773601,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "252438 (2001 TE167)",
     "V": 18.492222471669624,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "258335 (2001 VJ68)",
     "V": 19.275134226597988,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "288203 (2003 YF11)",
     "V": 18.87059784280386,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "415977 (2001 YZ71)",
     "V": 19.18114707815722,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "624248 (2002 QO43)",
     "V": 19.4317354778152,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "185817 (1999 XP197)",
     "V": 18.186301506348478,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "424885 (2008 VG79)",
     "V": 19.44089165910667,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "(2019 VH6)",
     "V": 19.491222021001906,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.704255532157028,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.932017288535675,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "16867 (1998 AX)",
     "V": 16.938664131702065,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.42290913045554,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "23421 (1981 DR)",
     "V": 18.61094058292899,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "30274 (2000 HN53)",
     "V": 17.201230879977206,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "39200 (2000 XX11)",
     "V": 19.122512315957326,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "39533 (1990 QD3)",
     "V": 18.64952269968654,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "55522 (2001 VY50)",
     "V": 19.018691213847088,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56609 (2000 JA60)",
     "V": 18.48006677592775,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56756 (2000 OW14)",
     "V": 18.20347242880096,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "135344 (2001 TC34)",
     "V": 19.193525366346087,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "420815 (2013 HX28)",
     "V": 19.460740107976545,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "486158 (2012 XJ110)",
     "V": 19.309090755527066,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "3382 Cassidy (1948 RD)",
     "V": 15.71177045907956,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "13038 Woolston (1990 EN4)",
     "V": 17.85452545973507,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "14831 Gentileschi (1987 BS1)",
     "V": 16.21599055728232,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "26573 (2000 EG87)",
     "V": 16.95513218525867,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "28909 (2000 NC10)",
     "V": 17.29383072237609,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "48829 (1997 YH1)",
     "V": 17.52961132426417,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "54553 (2000 QE103)",
     "V": 18.226507308898764,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56401 (2000 EN155)",
     "V": 18.343541452814975,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "65079 (2002 BV6)",
     "V": 19.457507576322342,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "67988 (2000 XM19)",
     "V": 18.68076952004143,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "69001 (2002 TM173)",
     "V": 18.915808844737537,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "82149 (2001 FG162)",
     "V": 19.488409936596256,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "84464 (2002 TT256)",
     "V": 19.301817256282643,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "90736 (1993 FB15)",
     "V": 19.01771682332335,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "97951 (2000 QU127)",
     "V": 19.03562033748635,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "98113 (2000 RN94)",
     "V": 18.38052867726741,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "117143 (2004 PE90)",
     "V": 18.97173226083241,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "124628 (2001 SY60)",
     "V": 18.318655654655505,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "132013 (2002 CU104)",
     "V": 18.93768147301277,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "132335 (2002 GU38)",
     "V": 18.95520811463024,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "147203 (2002 VM121)",
     "V": 18.87431252471078,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "161096 (2002 PP92)",
     "V": 19.318073419752135,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "173035 (2006 QL50)",
     "V": 19.001561863417418,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "194127 (2001 SF281)",
     "V": 18.793274387448328,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "207802 (2007 TS214)",
     "V": 19.406092279595704,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "217385 (2004 XK1)",
     "V": 18.560609718886028,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "234947 (2002 VV66)",
     "V": 19.40932198128425,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "242135 (2003 AQ4)",
     "V": 19.380310008411985,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "244583 (2002 XM16)",
     "V": 19.18375252184962,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "252438 (2001 TE167)",
     "V": 18.61572164448605,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "258335 (2001 VJ68)",
     "V": 19.336932595862574,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "288203 (2003 YF11)",
     "V": 18.923220350020532,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "310445 (2000 DH100)",
     "V": 18.88253239402064,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "323900 (2005 TD10)",
     "V": 19.40447350832188,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "330695 (2008 KF2)",
     "V": 19.463273711481023,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "415977 (2001 YZ71)",
     "V": 19.32476692786052,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "624248 (2002 QO43)",
     "V": 19.441567246443913,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "6239 Minos (1989 QF)",
     "V": 18.834614207442552,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "354110 (2002 AB3)",
     "V": 18.759962812170528,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "176922 (2002 VS108)",
     "V": 19.000456273931757,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "243923 (2001 NQ1)",
     "V": 16.593740835337314,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "323111 (2002 YL29)",
     "V": 19.09897639133895,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    }
   ],
   "tracks": [
@@ -6963,6 +7199,8 @@
     "peaks": 654,
     "eligible": 55,
     "recovered": 40,
+    "supported": 52,
+    "supported_recovered": 40,
     "tracks": 87,
     "unmatched": 6,
     "copies": 4,
@@ -6987,6 +7225,8 @@
     "peaks": 708,
     "eligible": 60,
     "recovered": 48,
+    "supported": 53,
+    "supported_recovered": 48,
     "tracks": 93,
     "unmatched": 4,
     "copies": 2,
@@ -7011,6 +7251,8 @@
     "peaks": 608,
     "eligible": 55,
     "recovered": 36,
+    "supported": 48,
+    "supported_recovered": 36,
     "tracks": 85,
     "unmatched": 6,
     "copies": 6,
@@ -7035,6 +7277,8 @@
     "peaks": 679,
     "eligible": 56,
     "recovered": 38,
+    "supported": 50,
+    "supported_recovered": 38,
     "tracks": 87,
     "unmatched": 9,
     "copies": 7,
@@ -7057,6 +7301,8 @@
   "pooled": {
    "eligible": 226,
    "recovered": 162,
+   "supported": 203,
+   "supported_recovered": 162,
    "tracks": 352,
    "unmatched": 25,
    "copies": 19,
@@ -7083,1357 +7329,1583 @@
     "core": 2,
     "name": "49905 (1999 XU165)",
     "V": 17.928020949328758,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "63996 (2001 SU110)",
     "V": 18.45208371968344,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.369073349594961,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "55 Pandora (A858 RB)",
     "V": 11.308594384536548,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.205486317639497,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.642392234359676,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "5425 Vojtech (1984 SA1)",
     "V": 15.971190320166384,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "6244 Okamoto (1990 QF)",
     "V": 15.611076323241813,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.865775419651868,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "7449 Dollen (1949 QL)",
     "V": 16.765541447831687,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.427130182941173,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "16867 (1998 AX)",
     "V": 16.69493683471758,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "18753 (1999 GE17)",
     "V": 18.47897525201731,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.318223140217913,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "23421 (1981 DR)",
     "V": 18.429204407655902,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "26128 (1993 BO10)",
     "V": 17.709188112013507,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.289264443067978,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.10329650898247,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "30274 (2000 HN53)",
     "V": 17.148517420193983,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "39200 (2000 XX11)",
     "V": 18.99094637459485,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "39533 (1990 QD3)",
     "V": 18.506104490680833,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "42238 (2001 FF4)",
     "V": 19.162281193009495,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "55522 (2001 VY50)",
     "V": 18.851303238435477,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "56552 (2000 HL78)",
     "V": 18.52833443570381,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "56609 (2000 JA60)",
     "V": 18.33113131476125,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "67212 (2000 DY35)",
     "V": 19.3506723053451,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "75736 (2000 AA143)",
     "V": 19.074055913313472,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "76250 (2000 EJ88)",
     "V": 18.251062482883945,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "77394 (2001 FB159)",
     "V": 18.184142849938002,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "79529 (1998 QP1)",
     "V": 18.965128339811148,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "81702 (2000 JZ19)",
     "V": 18.710338810606775,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "86853 (2000 HC5)",
     "V": 19.002678926223822,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "101254 (1998 SK93)",
     "V": 18.57009318378095,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "118331 (1999 AM2)",
     "V": 17.60975700550376,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "125339 (2001 VQ51)",
     "V": 19.15504858219202,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "129329 (2005 TW172)",
     "V": 19.470109796847225,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "135344 (2001 TC34)",
     "V": 19.026786945025737,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "148084 (1999 CN24)",
     "V": 18.249133080263835,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "152295 (2005 TX42)",
     "V": 19.390844808509797,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "156739 (2002 XA59)",
     "V": 18.103661978362865,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "161191 (2002 TZ183)",
     "V": 19.319493819434957,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "167519 (2003 YD140)",
     "V": 19.26257024423305,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "190477 (2000 DX88)",
     "V": 19.188448302601557,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "196264 (2003 EE11)",
     "V": 19.22590451164069,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "198095 (2004 SY32)",
     "V": 18.519819877848516,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "206156 (2002 TX170)",
     "V": 18.979515127791224,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "206229 (2002 VP113)",
     "V": 19.072425596522045,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "238049 (2003 BP40)",
     "V": 19.075798427351604,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "279298 (2009 WD155)",
     "V": 19.366525649147444,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "286524 (2002 CJ71)",
     "V": 19.434728857509732,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "334938 (2004 BL75)",
     "V": 19.19606599495803,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "368553 (2003 YB140)",
     "V": 19.192813251139743,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "451569 (2011 YJ74)",
     "V": 19.319657218141987,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "562283 (2015 XT383)",
     "V": 18.99721867537505,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "430679 (2003 WE24)",
     "V": 18.961068293287937,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.404865244704395,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.28224376466446,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.588796419076687,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "5425 Vojtech (1984 SA1)",
     "V": 16.0699560871639,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "6244 Okamoto (1990 QF)",
     "V": 15.712410965765837,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.831137868236148,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.5134320999828,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "16867 (1998 AX)",
     "V": 16.715838060353406,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "18753 (1999 GE17)",
     "V": 18.55891068922907,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.276247218156527,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "23421 (1981 DR)",
     "V": 18.41847143991357,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "26128 (1993 BO10)",
     "V": 17.80423725102674,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.376812521291928,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.181621371464495,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "30274 (2000 HN53)",
     "V": 17.110406050357632,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "39200 (2000 XX11)",
     "V": 18.967792192965884,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "39533 (1990 QD3)",
     "V": 18.49630674866065,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "55522 (2001 VY50)",
     "V": 18.829794403809125,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56552 (2000 HL78)",
     "V": 18.624668011009536,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56609 (2000 JA60)",
     "V": 18.30923459072573,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56756 (2000 OW14)",
     "V": 18.004042218201022,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "76250 (2000 EJ88)",
     "V": 18.35935911989458,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "76368 (2000 ES174)",
     "V": 18.75365916604254,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "77394 (2001 FB159)",
     "V": 18.257571841019722,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "79529 (1998 QP1)",
     "V": 19.026096791284026,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "86853 (2000 HC5)",
     "V": 19.06522748853026,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "129329 (2005 TW172)",
     "V": 19.422144107084165,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "131259 (2001 FE30)",
     "V": 19.38076407097215,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "135344 (2001 TC34)",
     "V": 19.003337159015064,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "152295 (2005 TX42)",
     "V": 19.437922783756193,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "156739 (2002 XA59)",
     "V": 18.13585011660759,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "161191 (2002 TZ183)",
     "V": 19.396694116085,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "167519 (2003 YD140)",
     "V": 19.31661182666492,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "190477 (2000 DX88)",
     "V": 19.287052578662728,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "196264 (2003 EE11)",
     "V": 19.322390437050572,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "198095 (2004 SY32)",
     "V": 18.613963072441177,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "206156 (2002 TX170)",
     "V": 19.061997908863248,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "206229 (2002 VP113)",
     "V": 19.107422198312555,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "238049 (2003 BP40)",
     "V": 19.17048050031851,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "280436 (2003 YE141)",
     "V": 19.391623502925665,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "286524 (2002 CJ71)",
     "V": 19.494030711802395,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "368553 (2003 YB140)",
     "V": 19.146089726872958,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "420815 (2013 HX28)",
     "V": 19.318607024552552,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "451569 (2011 YJ74)",
     "V": 19.35704463171237,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "486158 (2012 XJ110)",
     "V": 19.125477201832233,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "562283 (2015 XT383)",
     "V": 19.046804635763408,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "(2019 YV)",
     "V": 19.411104497477005,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "56401 (2000 EN155)",
     "V": 18.25207372640085,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "98113 (2000 RN94)",
     "V": 18.340359215206902,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "124628 (2001 SY60)",
     "V": 18.30417095853732,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "147203 (2002 VM121)",
     "V": 18.859907880090557,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "153050 (2000 QL95)",
     "V": 18.47654532492809,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "183532 (2003 GC27)",
     "V": 19.33327553772322,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "252438 (2001 TE167)",
     "V": 18.470942824897488,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "258335 (2001 VJ68)",
     "V": 19.29693630020098,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "288203 (2003 YF11)",
     "V": 18.901733727103696,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "415977 (2001 YZ71)",
     "V": 19.122485040198363,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "624248 (2002 QO43)",
     "V": 19.478354963489853,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "157079 (2003 WB98)",
     "V": 17.229685896550457,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "461497 (2003 BM6)",
     "V": 19.186000448980035,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.522763125388726,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.373073317516699,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.617362765111885,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.857891350573272,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.616434226560404,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "16867 (1998 AX)",
     "V": 16.82840597847559,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.324579339168597,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "23421 (1981 DR)",
     "V": 18.50727462305346,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.450006071742806,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.26245364371509,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "30274 (2000 HN53)",
     "V": 17.134413497109126,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "39200 (2000 XX11)",
     "V": 19.033786050499486,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "39533 (1990 QD3)",
     "V": 18.556552951226355,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "55522 (2001 VY50)",
     "V": 18.903292775657242,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56609 (2000 JA60)",
     "V": 18.376413966646556,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56756 (2000 OW14)",
     "V": 18.077737224310297,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "76250 (2000 EJ88)",
     "V": 18.46520484000428,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "76368 (2000 ES174)",
     "V": 18.821932156964543,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "77394 (2001 FB159)",
     "V": 18.371080490504777,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "79529 (1998 QP1)",
     "V": 19.105294658702547,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "129329 (2005 TW172)",
     "V": 19.437274866307174,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "135344 (2001 TC34)",
     "V": 19.074976305334673,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "156739 (2002 XA59)",
     "V": 18.2122094651908,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "167519 (2003 YD140)",
     "V": 19.430684197870615,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "198095 (2004 SY32)",
     "V": 18.70478225536968,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "280436 (2003 YE141)",
     "V": 19.466907666569973,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "368553 (2003 YB140)",
     "V": 19.141088232406837,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "420815 (2013 HX28)",
     "V": 19.372794845289587,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "486158 (2012 XJ110)",
     "V": 19.196224265370176,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "10182 Junkobiwaki (1996 FL5)",
     "V": 17.217157141575935,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "14831 Gentileschi (1987 BS1)",
     "V": 16.15839287757225,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "26573 (2000 EG87)",
     "V": 16.96614967689295,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "54553 (2000 QE103)",
     "V": 18.21143749313838,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56401 (2000 EN155)",
     "V": 18.256412931910724,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "65079 (2002 BV6)",
     "V": 19.41280860139616,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "82149 (2001 FG162)",
     "V": 19.492916932526867,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "84464 (2002 TT256)",
     "V": 19.250817259824316,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "98113 (2000 RN94)",
     "V": 18.32661690293704,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "117143 (2004 PE90)",
     "V": 18.992528557581796,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "124628 (2001 SY60)",
     "V": 18.27669025396919,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "132013 (2002 CU104)",
     "V": 18.882099420418182,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "132335 (2002 GU38)",
     "V": 18.965218267003923,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "147203 (2002 VM121)",
     "V": 18.83040032388384,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "173035 (2006 QL50)",
     "V": 18.98907963030851,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "183532 (2003 GC27)",
     "V": 19.319463324186163,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "194127 (2001 SF281)",
     "V": 18.748568994856186,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "217385 (2004 XK1)",
     "V": 18.56675234773601,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "252438 (2001 TE167)",
     "V": 18.492222471669624,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "258335 (2001 VJ68)",
     "V": 19.275134226597988,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "288203 (2003 YF11)",
     "V": 18.87059784280386,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "415977 (2001 YZ71)",
     "V": 19.18114707815722,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "624248 (2002 QO43)",
     "V": 19.4317354778152,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "185817 (1999 XP197)",
     "V": 18.186301506348478,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "424885 (2008 VG79)",
     "V": 19.44089165910667,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "(2019 VH6)",
     "V": 19.491222021001906,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.704255532157028,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.932017288535675,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "16867 (1998 AX)",
     "V": 16.938664131702065,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.42290913045554,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "23421 (1981 DR)",
     "V": 18.61094058292899,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "30274 (2000 HN53)",
     "V": 17.201230879977206,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "39200 (2000 XX11)",
     "V": 19.122512315957326,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "39533 (1990 QD3)",
     "V": 18.64952269968654,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "55522 (2001 VY50)",
     "V": 19.018691213847088,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56609 (2000 JA60)",
     "V": 18.48006677592775,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56756 (2000 OW14)",
     "V": 18.20347242880096,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "135344 (2001 TC34)",
     "V": 19.193525366346087,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "420815 (2013 HX28)",
     "V": 19.460740107976545,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "486158 (2012 XJ110)",
     "V": 19.309090755527066,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "3382 Cassidy (1948 RD)",
     "V": 15.71177045907956,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "13038 Woolston (1990 EN4)",
     "V": 17.85452545973507,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "14831 Gentileschi (1987 BS1)",
     "V": 16.21599055728232,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "26573 (2000 EG87)",
     "V": 16.95513218525867,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "28909 (2000 NC10)",
     "V": 17.29383072237609,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "48829 (1997 YH1)",
     "V": 17.52961132426417,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "54553 (2000 QE103)",
     "V": 18.226507308898764,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56401 (2000 EN155)",
     "V": 18.343541452814975,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "65079 (2002 BV6)",
     "V": 19.457507576322342,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "67988 (2000 XM19)",
     "V": 18.68076952004143,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "69001 (2002 TM173)",
     "V": 18.915808844737537,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "82149 (2001 FG162)",
     "V": 19.488409936596256,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "84464 (2002 TT256)",
     "V": 19.301817256282643,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "90736 (1993 FB15)",
     "V": 19.01771682332335,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "97951 (2000 QU127)",
     "V": 19.03562033748635,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "98113 (2000 RN94)",
     "V": 18.38052867726741,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "117143 (2004 PE90)",
     "V": 18.97173226083241,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "124628 (2001 SY60)",
     "V": 18.318655654655505,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "132013 (2002 CU104)",
     "V": 18.93768147301277,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "132335 (2002 GU38)",
     "V": 18.95520811463024,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "147203 (2002 VM121)",
     "V": 18.87431252471078,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "161096 (2002 PP92)",
     "V": 19.318073419752135,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "173035 (2006 QL50)",
     "V": 19.001561863417418,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "194127 (2001 SF281)",
     "V": 18.793274387448328,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "207802 (2007 TS214)",
     "V": 19.406092279595704,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "217385 (2004 XK1)",
     "V": 18.560609718886028,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "234947 (2002 VV66)",
     "V": 19.40932198128425,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "242135 (2003 AQ4)",
     "V": 19.380310008411985,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "244583 (2002 XM16)",
     "V": 19.18375252184962,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "252438 (2001 TE167)",
     "V": 18.61572164448605,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "258335 (2001 VJ68)",
     "V": 19.336932595862574,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "288203 (2003 YF11)",
     "V": 18.923220350020532,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "310445 (2000 DH100)",
     "V": 18.88253239402064,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "323900 (2005 TD10)",
     "V": 19.40447350832188,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "330695 (2008 KF2)",
     "V": 19.463273711481023,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "415977 (2001 YZ71)",
     "V": 19.32476692786052,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "624248 (2002 QO43)",
     "V": 19.441567246443913,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "6239 Minos (1989 QF)",
     "V": 18.834614207442552,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "354110 (2002 AB3)",
     "V": 18.759962812170528,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "176922 (2002 VS108)",
     "V": 19.000456273931757,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "243923 (2001 NQ1)",
     "V": 16.593740835337314,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "323111 (2002 YL29)",
     "V": 19.09897639133895,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    }
   ],
   "tracks": [
@@ -13129,6 +13601,8 @@
     "peaks": 654,
     "eligible": 55,
     "recovered": 40,
+    "supported": 52,
+    "supported_recovered": 40,
     "tracks": 86,
     "unmatched": 5,
     "copies": 4,
@@ -13153,6 +13627,8 @@
     "peaks": 708,
     "eligible": 60,
     "recovered": 47,
+    "supported": 53,
+    "supported_recovered": 47,
     "tracks": 88,
     "unmatched": 2,
     "copies": 2,
@@ -13177,6 +13653,8 @@
     "peaks": 608,
     "eligible": 55,
     "recovered": 36,
+    "supported": 48,
+    "supported_recovered": 36,
     "tracks": 85,
     "unmatched": 6,
     "copies": 6,
@@ -13201,6 +13679,8 @@
     "peaks": 679,
     "eligible": 56,
     "recovered": 38,
+    "supported": 50,
+    "supported_recovered": 38,
     "tracks": 85,
     "unmatched": 7,
     "copies": 7,
@@ -13223,6 +13703,8 @@
   "pooled": {
    "eligible": 226,
    "recovered": 161,
+   "supported": 203,
+   "supported_recovered": 161,
    "tracks": 344,
    "unmatched": 20,
    "copies": 19,
@@ -13249,1357 +13731,1583 @@
     "core": 2,
     "name": "49905 (1999 XU165)",
     "V": 17.928020949328758,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "63996 (2001 SU110)",
     "V": 18.45208371968344,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.369073349594961,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "55 Pandora (A858 RB)",
     "V": 11.308594384536548,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.205486317639497,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.642392234359676,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "5425 Vojtech (1984 SA1)",
     "V": 15.971190320166384,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "6244 Okamoto (1990 QF)",
     "V": 15.611076323241813,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.865775419651868,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "7449 Dollen (1949 QL)",
     "V": 16.765541447831687,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.427130182941173,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "16867 (1998 AX)",
     "V": 16.69493683471758,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "18753 (1999 GE17)",
     "V": 18.47897525201731,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.318223140217913,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "23421 (1981 DR)",
     "V": 18.429204407655902,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "26128 (1993 BO10)",
     "V": 17.709188112013507,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.289264443067978,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.10329650898247,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "30274 (2000 HN53)",
     "V": 17.148517420193983,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "39200 (2000 XX11)",
     "V": 18.99094637459485,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "39533 (1990 QD3)",
     "V": 18.506104490680833,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "42238 (2001 FF4)",
     "V": 19.162281193009495,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "55522 (2001 VY50)",
     "V": 18.851303238435477,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "56552 (2000 HL78)",
     "V": 18.52833443570381,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "56609 (2000 JA60)",
     "V": 18.33113131476125,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "67212 (2000 DY35)",
     "V": 19.3506723053451,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "75736 (2000 AA143)",
     "V": 19.074055913313472,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "76250 (2000 EJ88)",
     "V": 18.251062482883945,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "77394 (2001 FB159)",
     "V": 18.184142849938002,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "79529 (1998 QP1)",
     "V": 18.965128339811148,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "81702 (2000 JZ19)",
     "V": 18.710338810606775,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "86853 (2000 HC5)",
     "V": 19.002678926223822,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "101254 (1998 SK93)",
     "V": 18.57009318378095,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "118331 (1999 AM2)",
     "V": 17.60975700550376,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "125339 (2001 VQ51)",
     "V": 19.15504858219202,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "129329 (2005 TW172)",
     "V": 19.470109796847225,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "135344 (2001 TC34)",
     "V": 19.026786945025737,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "148084 (1999 CN24)",
     "V": 18.249133080263835,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "152295 (2005 TX42)",
     "V": 19.390844808509797,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "156739 (2002 XA59)",
     "V": 18.103661978362865,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "161191 (2002 TZ183)",
     "V": 19.319493819434957,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "167519 (2003 YD140)",
     "V": 19.26257024423305,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "190477 (2000 DX88)",
     "V": 19.188448302601557,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "196264 (2003 EE11)",
     "V": 19.22590451164069,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "198095 (2004 SY32)",
     "V": 18.519819877848516,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "206156 (2002 TX170)",
     "V": 18.979515127791224,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "206229 (2002 VP113)",
     "V": 19.072425596522045,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "238049 (2003 BP40)",
     "V": 19.075798427351604,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "279298 (2009 WD155)",
     "V": 19.366525649147444,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "286524 (2002 CJ71)",
     "V": 19.434728857509732,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "334938 (2004 BL75)",
     "V": 19.19606599495803,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "368553 (2003 YB140)",
     "V": 19.192813251139743,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 2,
     "name": "451569 (2011 YJ74)",
     "V": 19.319657218141987,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 2,
     "name": "562283 (2015 XT383)",
     "V": 18.99721867537505,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 2,
     "name": "430679 (2003 WE24)",
     "V": 18.961068293287937,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.404865244704395,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.28224376466446,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.588796419076687,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "5425 Vojtech (1984 SA1)",
     "V": 16.0699560871639,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "6244 Okamoto (1990 QF)",
     "V": 15.712410965765837,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.831137868236148,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.5134320999828,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "16867 (1998 AX)",
     "V": 16.715838060353406,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "18753 (1999 GE17)",
     "V": 18.55891068922907,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.276247218156527,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "23421 (1981 DR)",
     "V": 18.41847143991357,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "26128 (1993 BO10)",
     "V": 17.80423725102674,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.376812521291928,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.181621371464495,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "30274 (2000 HN53)",
     "V": 17.110406050357632,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "39200 (2000 XX11)",
     "V": 18.967792192965884,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "39533 (1990 QD3)",
     "V": 18.49630674866065,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "55522 (2001 VY50)",
     "V": 18.829794403809125,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56552 (2000 HL78)",
     "V": 18.624668011009536,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56609 (2000 JA60)",
     "V": 18.30923459072573,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "56756 (2000 OW14)",
     "V": 18.004042218201022,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "76250 (2000 EJ88)",
     "V": 18.35935911989458,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "76368 (2000 ES174)",
     "V": 18.75365916604254,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "77394 (2001 FB159)",
     "V": 18.257571841019722,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "79529 (1998 QP1)",
     "V": 19.026096791284026,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "86853 (2000 HC5)",
     "V": 19.06522748853026,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "129329 (2005 TW172)",
     "V": 19.422144107084165,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "131259 (2001 FE30)",
     "V": 19.38076407097215,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "135344 (2001 TC34)",
     "V": 19.003337159015064,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "152295 (2005 TX42)",
     "V": 19.437922783756193,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "156739 (2002 XA59)",
     "V": 18.13585011660759,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "161191 (2002 TZ183)",
     "V": 19.396694116085,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "167519 (2003 YD140)",
     "V": 19.31661182666492,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "190477 (2000 DX88)",
     "V": 19.287052578662728,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "196264 (2003 EE11)",
     "V": 19.322390437050572,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "198095 (2004 SY32)",
     "V": 18.613963072441177,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "206156 (2002 TX170)",
     "V": 19.061997908863248,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "206229 (2002 VP113)",
     "V": 19.107422198312555,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "238049 (2003 BP40)",
     "V": 19.17048050031851,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "280436 (2003 YE141)",
     "V": 19.391623502925665,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "286524 (2002 CJ71)",
     "V": 19.494030711802395,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "368553 (2003 YB140)",
     "V": 19.146089726872958,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "420815 (2013 HX28)",
     "V": 19.318607024552552,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "451569 (2011 YJ74)",
     "V": 19.35704463171237,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "486158 (2012 XJ110)",
     "V": 19.125477201832233,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "562283 (2015 XT383)",
     "V": 19.046804635763408,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "(2019 YV)",
     "V": 19.411104497477005,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "56401 (2000 EN155)",
     "V": 18.25207372640085,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "98113 (2000 RN94)",
     "V": 18.340359215206902,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "124628 (2001 SY60)",
     "V": 18.30417095853732,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "147203 (2002 VM121)",
     "V": 18.859907880090557,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "153050 (2000 QL95)",
     "V": 18.47654532492809,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "183532 (2003 GC27)",
     "V": 19.33327553772322,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "252438 (2001 TE167)",
     "V": 18.470942824897488,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "258335 (2001 VJ68)",
     "V": 19.29693630020098,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "288203 (2003 YF11)",
     "V": 18.901733727103696,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "415977 (2001 YZ71)",
     "V": 19.122485040198363,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 3,
     "name": "624248 (2002 QO43)",
     "V": 19.478354963489853,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 3,
     "name": "157079 (2003 WB98)",
     "V": 17.229685896550457,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 3,
     "name": "461497 (2003 BM6)",
     "V": 19.186000448980035,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "35 Leukothea (A855 HA)",
     "V": 13.522763125388726,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "1048 Feodosia (A924 WQ)",
     "V": 14.373073317516699,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.617362765111885,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.857891350573272,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "10355 Kojiroharada (1993 EQ)",
     "V": 17.616434226560404,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "16867 (1998 AX)",
     "V": 16.82840597847559,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.324579339168597,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "23421 (1981 DR)",
     "V": 18.50727462305346,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "26934 Jordancotler (1997 EV33)",
     "V": 18.450006071742806,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "30186 Ostojic (2000 GY95)",
     "V": 19.26245364371509,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "30274 (2000 HN53)",
     "V": 17.134413497109126,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "39200 (2000 XX11)",
     "V": 19.033786050499486,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "39533 (1990 QD3)",
     "V": 18.556552951226355,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "55522 (2001 VY50)",
     "V": 18.903292775657242,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56609 (2000 JA60)",
     "V": 18.376413966646556,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56756 (2000 OW14)",
     "V": 18.077737224310297,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "76250 (2000 EJ88)",
     "V": 18.46520484000428,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "76368 (2000 ES174)",
     "V": 18.821932156964543,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "77394 (2001 FB159)",
     "V": 18.371080490504777,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "79529 (1998 QP1)",
     "V": 19.105294658702547,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "129329 (2005 TW172)",
     "V": 19.437274866307174,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "135344 (2001 TC34)",
     "V": 19.074976305334673,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "156739 (2002 XA59)",
     "V": 18.2122094651908,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "167519 (2003 YD140)",
     "V": 19.430684197870615,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "198095 (2004 SY32)",
     "V": 18.70478225536968,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "280436 (2003 YE141)",
     "V": 19.466907666569973,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "368553 (2003 YB140)",
     "V": 19.141088232406837,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "420815 (2013 HX28)",
     "V": 19.372794845289587,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "486158 (2012 XJ110)",
     "V": 19.196224265370176,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "10182 Junkobiwaki (1996 FL5)",
     "V": 17.217157141575935,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "14831 Gentileschi (1987 BS1)",
     "V": 16.15839287757225,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "26573 (2000 EG87)",
     "V": 16.96614967689295,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "54553 (2000 QE103)",
     "V": 18.21143749313838,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "56401 (2000 EN155)",
     "V": 18.256412931910724,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "65079 (2002 BV6)",
     "V": 19.41280860139616,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "82149 (2001 FG162)",
     "V": 19.492916932526867,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "84464 (2002 TT256)",
     "V": 19.250817259824316,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "98113 (2000 RN94)",
     "V": 18.32661690293704,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "117143 (2004 PE90)",
     "V": 18.992528557581796,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "124628 (2001 SY60)",
     "V": 18.27669025396919,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "132013 (2002 CU104)",
     "V": 18.882099420418182,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "132335 (2002 GU38)",
     "V": 18.965218267003923,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "147203 (2002 VM121)",
     "V": 18.83040032388384,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "173035 (2006 QL50)",
     "V": 18.98907963030851,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "183532 (2003 GC27)",
     "V": 19.319463324186163,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "194127 (2001 SF281)",
     "V": 18.748568994856186,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "217385 (2004 XK1)",
     "V": 18.56675234773601,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "252438 (2001 TE167)",
     "V": 18.492222471669624,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "258335 (2001 VJ68)",
     "V": 19.275134226597988,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "288203 (2003 YF11)",
     "V": 18.87059784280386,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "415977 (2001 YZ71)",
     "V": 19.18114707815722,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "624248 (2002 QO43)",
     "V": 19.4317354778152,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 4,
     "name": "185817 (1999 XP197)",
     "V": 18.186301506348478,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 4,
     "name": "424885 (2008 VG79)",
     "V": 19.44089165910667,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 4,
     "name": "(2019 VH6)",
     "V": 19.491222021001906,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "5300 Sats (1974 SX1)",
     "V": 16.704255532157028,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "6764 Kirillavrov (1981 TM3)",
     "V": 16.932017288535675,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "16867 (1998 AX)",
     "V": 16.938664131702065,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "22538 Lucasmoller (1998 FS63)",
     "V": 17.42290913045554,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "23421 (1981 DR)",
     "V": 18.61094058292899,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "30274 (2000 HN53)",
     "V": 17.201230879977206,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "39200 (2000 XX11)",
     "V": 19.122512315957326,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "39533 (1990 QD3)",
     "V": 18.64952269968654,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "55522 (2001 VY50)",
     "V": 19.018691213847088,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56609 (2000 JA60)",
     "V": 18.48006677592775,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56756 (2000 OW14)",
     "V": 18.20347242880096,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "135344 (2001 TC34)",
     "V": 19.193525366346087,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "420815 (2013 HX28)",
     "V": 19.460740107976545,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "486158 (2012 XJ110)",
     "V": 19.309090755527066,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "3382 Cassidy (1948 RD)",
     "V": 15.71177045907956,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "13038 Woolston (1990 EN4)",
     "V": 17.85452545973507,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "14831 Gentileschi (1987 BS1)",
     "V": 16.21599055728232,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "26573 (2000 EG87)",
     "V": 16.95513218525867,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "28909 (2000 NC10)",
     "V": 17.29383072237609,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "48829 (1997 YH1)",
     "V": 17.52961132426417,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "54553 (2000 QE103)",
     "V": 18.226507308898764,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "56401 (2000 EN155)",
     "V": 18.343541452814975,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "65079 (2002 BV6)",
     "V": 19.457507576322342,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "67988 (2000 XM19)",
     "V": 18.68076952004143,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "69001 (2002 TM173)",
     "V": 18.915808844737537,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "82149 (2001 FG162)",
     "V": 19.488409936596256,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "84464 (2002 TT256)",
     "V": 19.301817256282643,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "90736 (1993 FB15)",
     "V": 19.01771682332335,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "97951 (2000 QU127)",
     "V": 19.03562033748635,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "98113 (2000 RN94)",
     "V": 18.38052867726741,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "117143 (2004 PE90)",
     "V": 18.97173226083241,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "124628 (2001 SY60)",
     "V": 18.318655654655505,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "132013 (2002 CU104)",
     "V": 18.93768147301277,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "132335 (2002 GU38)",
     "V": 18.95520811463024,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "147203 (2002 VM121)",
     "V": 18.87431252471078,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "161096 (2002 PP92)",
     "V": 19.318073419752135,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "173035 (2006 QL50)",
     "V": 19.001561863417418,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "194127 (2001 SF281)",
     "V": 18.793274387448328,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "207802 (2007 TS214)",
     "V": 19.406092279595704,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "217385 (2004 XK1)",
     "V": 18.560609718886028,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "234947 (2002 VV66)",
     "V": 19.40932198128425,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    },
    {
     "core": 5,
     "name": "242135 (2003 AQ4)",
     "V": 19.380310008411985,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "244583 (2002 XM16)",
     "V": 19.18375252184962,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "252438 (2001 TE167)",
     "V": 18.61572164448605,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "258335 (2001 VJ68)",
     "V": 19.336932595862574,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "288203 (2003 YF11)",
     "V": 18.923220350020532,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "310445 (2000 DH100)",
     "V": 18.88253239402064,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "323900 (2005 TD10)",
     "V": 19.40447350832188,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "330695 (2008 KF2)",
     "V": 19.463273711481023,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "415977 (2001 YZ71)",
     "V": 19.32476692786052,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "624248 (2002 QO43)",
     "V": 19.441567246443913,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "6239 Minos (1989 QF)",
     "V": 18.834614207442552,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "354110 (2002 AB3)",
     "V": 18.759962812170528,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "176922 (2002 VS108)",
     "V": 19.000456273931757,
-    "recovered": true
+    "recovered": true,
+    "supported": true
    },
    {
     "core": 5,
     "name": "243923 (2001 NQ1)",
     "V": 16.593740835337314,
-    "recovered": false
+    "recovered": false,
+    "supported": true
    },
    {
     "core": 5,
     "name": "323111 (2002 YL29)",
     "V": 19.09897639133895,
-    "recovered": false
+    "recovered": false,
+    "supported": false
    }
   ],
   "tracks": [

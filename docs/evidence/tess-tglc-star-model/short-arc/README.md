@@ -55,6 +55,10 @@ retained one in every field but the run time.
 | tracks unmatched | 42 of 361 (0.116) | 13 of 316 (0.041) | 13 of 311 (0.042) |
 | rest tracks | 1 | 1 | 1 |
 
+Of the 149 eligible pairs, 8 have no two consecutive windows with a stack (windows 0, 10, 12 and 22 hold none) and none
+of the 8 is recovered; over the 141 supported pairs the duplicate rule recovers 0.830 (post hoc count, kept beside the
+committed rule in the records as "supported").
+
 The route passes with the duplicate rule and fails without it, by its limit of 0.10 unmatched
 ([compare-row5.json](compare-row5.json)). The seam rule removes no rest track and loses 4 recovered pairs, against a
 predicted 0.003 share (at most 0.012), so it is not adopted on this evidence. Row 5 shares sector, camera, CCD, census

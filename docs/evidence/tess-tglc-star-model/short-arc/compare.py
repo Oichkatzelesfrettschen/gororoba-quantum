@@ -32,6 +32,8 @@ from rules import MATCH_PX, match_body, merge, on_seam, seam_rows  # noqa: E402
 import parallel  # noqa: E402
 
 VMAX, COPY_PX, COPY_SPEED = 19.5, 7.0, 2.05
+# search.py writes -1e9 as the largest score of a window without a stack
+EMPTY_SCORE = -1e8
 SHIFTS = ((0, 0), (40, 0), (0, 40), (-40, -40))
 
 
@@ -72,6 +74,9 @@ def score_core(
     low = np.array([ci * CORE, row * CORE])
     inside = ((position >= low) & (position < low + CORE)).all(2) & (bins >= 12)[None]
     two = (inside[:, 1:] & inside[:, :-1]).any(1)
+    # A window whose largest score is the search's empty-map value holds no stack and can give no peak.
+    scored = inside & (np.array(record["real_max"]) > EMPTY_SCORE)[None]
+    supported = (scored[:, 1:] & scored[:, :-1]).any(1)
     within = np.where(inside, magnitude, np.nan)
     mean = np.full(len(names), np.nan)
     seen = np.isfinite(within).any(1)
@@ -87,7 +92,15 @@ def score_core(
             ),
             default=0,
         )
-        pairs.append({"core": ci, "name": names[i], "V": float(mean[i]), "recovered": bool(linked >= 2)})
+        pairs.append(
+            {
+                "core": ci,
+                "name": names[i],
+                "V": float(mean[i]),
+                "recovered": bool(linked >= 2),
+                "supported": bool(supported[i]),
+            }
+        )
     counts = []
     mine: list[dict[str, Any]] = []
     for k, (sx, sy) in enumerate(SHIFTS):
@@ -126,6 +139,8 @@ def score_core(
         "peaks": sum(map(len, record["peaks"])),
         "eligible": len(eligible),
         "recovered": sum(p["recovered"] for p in eligible),
+        "supported": sum(p["supported"] for p in eligible),
+        "supported_recovered": sum(p["supported"] and p["recovered"] for p in eligible),
         "tracks": len(mine),
         "unmatched": len(unmatched),
         "copies": sum(t["copy"] for t in unmatched),
@@ -187,7 +202,8 @@ class Row:
             pairs += eligible
             listed += mine
         total: dict[str, Any] = {
-            k: sum(r[k] for r in cores) for k in ("eligible", "recovered", "tracks", "unmatched", "copies")
+            k: sum(r[k] for r in cores)
+            for k in ("eligible", "recovered", "supported", "supported_recovered", "tracks", "unmatched", "copies")
         }
         total["distinct_eligible"] = len({p["name"] for p in pairs})
         total["distinct_recovered"] = len({p["name"] for p in pairs if p["recovered"]})
