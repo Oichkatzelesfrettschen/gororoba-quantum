@@ -16,8 +16,8 @@ not retained.
 The wide record's stop condition holds: no mix of one correlation image per shift-normalized pattern and per-member
 gathers brings the wide score inside 7 days on two GPUs, so the wide record returns to the owner before any score. A
 scorer of another decomposition (per-bin partial sums, say, which the narrow census left unmeasured) lies outside this
-bound. The verdict covers slabs 1 to 5, the slabs the census sampled and the slabs the current scorer builds (its NaN
-prefilter model drops slab 6 as well).
+bound. The verdict covers slabs 1 to 5, the slabs the census sampled and the slabs the scorer of that run built (its
+prefilter model was NaN in slab 6 and dropped it as well).
 
 - The members tested in both later sectors number 8.86e10 (sector 59 strips) and 8.86e10
   (sector 73 strips). The record's 3.3e10 came from sizing.json, so the merged gather route costs 2.03e7 s
@@ -129,17 +129,17 @@ by 1,000 for strip images, and 16.6 for neighborhood images.
   their admitted fraction against the continuum fraction. Settled by [the member count](blind-s19-ccd3-wide-member-count-results.md):
   on slabs 1 to 4 the lattice holds one center plane of those axes, the plane count equals the census to 3 percent on every
   slab, and the census count stands.
-- Slab 6 (55 to 80 au) went unsampled, not empty. The affine prefilter model of blind_s19_ccd3_cross_score.py is NaN
-  there: the slab center has no feasible radial velocity, and only 46,125 of 100,000 Halton points of the slab have finite
-  parameters. So every prefilter comparison fails. A Halton check (exploratory, output not retained) admits 961 of 100,000 points in slab 6. enumerate_slab
-  and family_cmd use the same model, so a wide family build would drop slab 6 without a message; sizing.json's Halton points
+- Slab 6 (55 to 80 au) went unsampled, not empty. The affine prefilter model of blind_s19_ccd3_cross_score.py was NaN
+  there at the run's commit: the slab center has no feasible radial velocity, and only 46,125 of 100,000 Halton points of
+  the slab have finite parameters. So every prefilter comparison failed. A Halton check (exploratory, output not retained) admits 961 of 100,000 points in slab 6. enumerate_slab
+  and family_cmd use the same model, so a wide family build would have dropped slab 6 without a message; sizing.json's Halton points
   of slab 6 reach no sector 73 strip (0 of 3,822 admitted). If the slab held 3 / 3,822 of its 5.4e9 estimated admitted
   points in both sectors (the 95 percent rule-of-three bound), all in one class, the both-sector K_w of 73-1-4 would read
   at most about 460, under the 2,063 the neighborhood bound needed at the first unit, and at the measured unit no K_w
   reaches the line; that bound rests on the continuum sizing, which the family-size item questions, and the verdict
-  stays scoped to slabs 1 to 5. The census script now refuses a slab whose model is not finite (require_finite_model), so a rerun names slab 6 in place
-  of reading it as empty; the retained wide output predates that refusal. The scorer's fix and
-  the slab's count are in "Slab 6 prefilter" below.
+  stays scoped to slabs 1 to 5. The census script refuses a slab whose model is not finite (require_finite_model); the
+  retained wide output predates that refusal. The scorer's fix, after which the model is finite in slab 6, and the slab's
+  count are in "Slab 6 prefilter" below.
 
 ## Replay
 
@@ -182,8 +182,10 @@ admission test, and no prefilter. The lattice spans 2.06 and 7.47 planes along g
 
 ### Result
 
-Both predictions hold. The prefilter keeps every admitted point of slab 6, and the slab holds 5.3e9 admitted lattice
-points that a wide family build would have dropped without a message.
+Both predictions hold. The prefilter keeps each of the 1,893 sampled admitted points of slab 6, and the slab holds an
+estimated 5.3e9 admitted lattice points that a wide family build would have dropped without a message. The range of the
+count's prediction is 0.9 to 2.5 times the check's own continuum estimate, 5.32e9; 2.5 times the 5.37e9 it names would be
+1.34e10.
 
 | Item | Predicted | Measured |
 |---|---|---|
@@ -203,7 +205,8 @@ points that a wide family build would have dropped without a message.
 - The verdict above keeps its scope of slabs 1 to 5. The wide record is closed, and no wide score has run.
 - Slab 0 (15 to 20 au) has a second defect that changes no result. A corner probe lies so far off a strip that the pixel
   polynomial overflows, so its generators are not finite and it has no lattice count (`generators_finite` is false in the
-  check). It admits 0 of 200,000 points here and 0 of 400,000 in the sizing.
+  check). It admits 0 of 200,000 points here and 0 of 400,000 in the sizing. Such a slab
+  with admitted points now stops the family build and the member count, and fails the check.
 
 ## Seeds
 

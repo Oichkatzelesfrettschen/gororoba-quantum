@@ -353,6 +353,26 @@ class InfeasibleCenterTest(unittest.TestCase):
         self.assertLess(int(exact.sum()), lat.total)
         np.testing.assert_array_equal(found, keys[exact])
 
+    def test_admitted_points_without_a_lattice_count_as_lost(self):
+        args = (self.frame, 0, self.sky19, self.ref, self.later, 2000)
+        self.assertEqual(prefilter_check.lost_points([prefilter_check.check_slab(*args)]), 0)
+        for effect in (
+            {"side_effect": cs.InfeasibleSlab("all")},
+            {"return_value": (np.full((6, 6), np.nan), None, None)},
+        ):
+            with unittest.mock.patch.object(cs, "generators", **effect):
+                row = prefilter_check.check_slab(*args)
+            self.assertGreater(row["admitted"], 0)
+            self.assertEqual(prefilter_check.lost_points([row]), row["admitted"])
+
+    def test_a_lattice_without_finite_generators_raises(self):
+        gen = np.eye(6)
+        gen[0, 0] = np.nan
+        with self.assertRaisesRegex(ValueError, "not finite"):
+            cs.lattice_for(gen, cs.halton(4, 6))
+        with self.assertRaisesRegex(ValueError, "not finite"):
+            cs.Lattice(gen, np.zeros(6), np.ones(6))
+
     def test_a_non_finite_model_raises(self):
         sky = unittest.mock.Mock(times=self.sky19.times)
         sky.track.side_effect = lambda frame, P, device: np.full((len(P), len(self.sky19.times), 2), np.nan)

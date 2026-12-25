@@ -113,6 +113,8 @@ def slab_count(world, slab, coarse_planes, samples, device, max_planes, log, adm
     later = [world.skies[space.strips[s][-1]] for s in (59, 73)]
     G, sing, steps = cs.generators(frame, slab, later, device)
     G = np.asarray(G, np.float64)
+    if not np.isfinite(G).all():
+        raise SystemExit(f"slab {slab}: the lattice generators are not finite")
     extent = lattice_extent(G)
     coarse = coarse_axes(extent, coarse_planes)
     fine = np.setdiff1d(np.arange(G.shape[0]), coarse)

@@ -3,8 +3,9 @@
 
 Usage: blind_s19_ccd3_prefilter_check.py STRIPS WORLD_OUT JSON_OUT [--space wide] [--samples 200000]
 STRIPS holds the strip directories and WORLD_OUT the saved sector 19 field and Horizons table of a family run. Each slab
-draws the same Halton points in its unit cube: an admitted point whose affine deviation exceeds the prefilter radius is
-a point the enumeration would lose. The member estimate is the cube's lattice points times the admitted fraction."""
+draws the same Halton points in its unit cube. An admitted point is lost when its affine deviation exceeds the prefilter
+radius, or when its slab has no finite lattice generators. The member estimate is the cube's lattice points times the
+admitted fraction."""
 
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ def check_slab(frame, slab, sky19, ref, later, samples, device=None, scorable=No
     try:
         gen, _, _ = cs.generators(frame, slab, later, device)
     except cs.InfeasibleSlab:
-        return {**row, "infeasible": True}
+        return {**row, "infeasible": True} | ({"lost_without_lattice": row["admitted"]} if ok.any() else {})
     bins, offset, response = cs.prefilter_model(frame, slab, sky19, ref, device)
     row["model_finite"] = bool(np.isfinite(offset).all() and np.isfinite(response).all())
     row["generators_finite"] = bool(np.isfinite(gen).all())
@@ -39,6 +40,8 @@ def check_slab(frame, slab, sky19, ref, later, samples, device=None, scorable=No
     cells = float(2.0**dims / abs(np.linalg.det(gen))) if row["generators_finite"] else None
     row["lattice_points_in_cube"] = cells
     row["admitted_members_estimate"] = None if cells is None else cells * row["admitted"] / samples
+    if ok.any() and not row["generators_finite"]:
+        row["lost_without_lattice"] = row["admitted"]
     if ok.any():
         affine = (u[ok] @ response + offset[None, :]).reshape(-1, len(bins), 2)
         exact = cs.to_numpy(sky19.track(frame, P[ok], device))[:, bins, :] - ref[None, bins, :]
@@ -50,6 +53,11 @@ def check_slab(frame, slab, sky19, ref, later, samples, device=None, scorable=No
             s59, s73 = scorable(P[ok])
             row.update(tested_59=int(s59.sum()), tested_73=int(s73.sum()), tested_both=int((s59 & s73).sum()))
     return row
+
+
+def lost_points(rows) -> int:
+    """Admitted points the family build would lose: dropped by the prefilter, or in a slab without a usable lattice."""
+    return sum(r.get("lost_without_lattice", r.get("dropped_by_prefilter", 0)) for r in rows)
 
 
 def main(argv=None):
@@ -77,10 +85,10 @@ def main(argv=None):
         "slabs": rows,
     }
     args.json_out.write_text(json.dumps(result, indent=1, allow_nan=False) + "\n")
-    lost = sum(r.get("dropped_by_prefilter", 0) for r in rows)
+    lost = lost_points(rows)
     for s, r in enumerate(rows):
         print(s, json.dumps(r))
-    print(f"admitted points dropped by the prefilter: {lost}")
+    print(f"admitted points lost: {lost}")
     return 1 if lost else 0
 
 
