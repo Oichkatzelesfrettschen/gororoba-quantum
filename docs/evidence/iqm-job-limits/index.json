@@ -1,11 +1,25 @@
 {
   "captured_at": "2026-12-25T18:00:35Z",
   "files": {
+    "qc/emerald/artifacts/about.json": {
+      "bytes": 73,
+      "path": "api/v1/quantum-computers/emerald/artifacts/about",
+      "required": true,
+      "sha256": "cb5b57c1e02d1e52aae13bdc9c1a358e530e7cd74a64627731b46583e58a133d",
+      "status": 200
+    },
     "qc/emerald/limits.json": {
       "bytes": 162,
       "path": "api/v1/quantum-computers/emerald/limits",
       "required": true,
       "sha256": "f291f81a2cbbe84aa8e5158d7074906f019cc8a4fd4d5dccf49f968a4c40249f",
+      "status": 200
+    },
+    "qc/emerald_mock/artifacts/about.json": {
+      "bytes": 73,
+      "path": "api/v1/quantum-computers/emerald:mock/artifacts/about",
+      "required": true,
+      "sha256": "cb5b57c1e02d1e52aae13bdc9c1a358e530e7cd74a64627731b46583e58a133d",
       "status": 200
     },
     "qc/emerald_mock/limits.json": {
@@ -15,11 +29,25 @@
       "sha256": "3ed8ef81c855d3108b51494c139e812812ee7476b8d0da3e6c4b1a7fefe16cba",
       "status": 200
     },
+    "qc/garnet/artifacts/about.json": {
+      "bytes": 73,
+      "path": "api/v1/quantum-computers/garnet/artifacts/about",
+      "required": true,
+      "sha256": "cb5b57c1e02d1e52aae13bdc9c1a358e530e7cd74a64627731b46583e58a133d",
+      "status": 200
+    },
     "qc/garnet/limits.json": {
       "bytes": 159,
       "path": "api/v1/quantum-computers/garnet/limits",
       "required": true,
       "sha256": "e956401f3cb02615eae1961ba99fdd78312ae626ac574338ebe71cf45ea195d0",
+      "status": 200
+    },
+    "qc/garnet_mock/artifacts/about.json": {
+      "bytes": 73,
+      "path": "api/v1/quantum-computers/garnet:mock/artifacts/about",
+      "required": true,
+      "sha256": "cb5b57c1e02d1e52aae13bdc9c1a358e530e7cd74a64627731b46583e58a133d",
       "status": 200
     },
     "qc/garnet_mock/limits.json": {
@@ -29,11 +57,25 @@
       "sha256": "959811d9d77a9f1c81091d501fc3e844f7cb444b4a0a418648c54e1a87b9fc17",
       "status": 200
     },
+    "qc/sirius/artifacts/about.json": {
+      "bytes": 73,
+      "path": "api/v1/quantum-computers/sirius/artifacts/about",
+      "required": true,
+      "sha256": "cb5b57c1e02d1e52aae13bdc9c1a358e530e7cd74a64627731b46583e58a133d",
+      "status": 200
+    },
     "qc/sirius/limits.json": {
       "bytes": 159,
       "path": "api/v1/quantum-computers/sirius/limits",
       "required": true,
       "sha256": "df28ee432fdeccc7ae501443c1d307fc4a29cc06abff17ac44d0c683bcc9e89b",
+      "status": 200
+    },
+    "qc/sirius_mock/artifacts/about.json": {
+      "bytes": 73,
+      "path": "api/v1/quantum-computers/sirius:mock/artifacts/about",
+      "required": true,
+      "sha256": "cb5b57c1e02d1e52aae13bdc9c1a358e530e7cd74a64627731b46583e58a133d",
       "status": 200
     },
     "qc/sirius_mock/limits.json": {

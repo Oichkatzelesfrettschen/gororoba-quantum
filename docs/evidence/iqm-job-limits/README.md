@@ -2,9 +2,9 @@
 
 IQM Resonance raised the job limits of the Emerald QPU after the account
 snapshot of 2026-10-22T20:48Z ([docs/evidence/iqm/](../iqm/)). This directory
-retains the `limits` answer of each quantum computer and the server's
-`about` answer, byte for byte, from a `scripts/iqm_platform.py snapshot` run
-of 2026-12-25T18:00Z. `index.json` holds the request path, status, size and
+retains the `limits` answer and the station-control version of each quantum
+computer and the server's `about` answer, byte for byte, from a
+`scripts/iqm_platform.py snapshot` run of 2026-12-25T18:00:35Z. `index.json` holds the request path, status, size and
 sha256 of each file.
 
 | QC | shots per circuit | circuits per job | instructions per circuit | executions per job | queued jobs per user |
@@ -21,12 +21,13 @@ The five rows without a date read the same in both snapshots. The QPU now
 accepts longer circuits than its mock: a circuit of more than 10,000
 instructions has no `emerald:mock` rehearsal.
 
-The executions limit binds first. At 200,000 shots an Emerald job holds 25
+The executions limit, circuits times shots, binds first. At 200,000 shots an Emerald job holds 25
 circuits, and at 1,000 circuits it holds 5,000 shots each.
 
 A limit is what the server accepts, not what the account can pay for, and the
 caps in the case scripts stay as they are. The calibration sets, metrics and
-artifacts of the 2026-12-25 run are not retained: the simulator
-(`scripts/iqm_sim.py`) and the provider audit bind the files of the earlier
-snapshot. That run read IQM Server 3.2.7 and station control 51.1.0 on all six
+other artifacts of the 2026-12-25 run are not retained. The earlier snapshot
+stays whole, because `scripts/iqm_sim.py` and
+`scripts/iqm_measurement_sequence.py` read its calibration files and the
+provider audit pins its files by sha256. The new run read IQM Server 3.2.7 and station control 51.1.0 on all six
 targets; what else changed with those versions is not examined here.
