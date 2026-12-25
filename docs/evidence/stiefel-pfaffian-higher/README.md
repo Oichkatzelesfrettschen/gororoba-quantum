@@ -15,7 +15,10 @@ statements and leaves a fifth open:
    Stiefel quadric;
 4. Moreno's question has a negative answer at A_7 and A_8 as well, and the zero-divisor Stiefel set has real
    codimension exactly 2 in the Stiefel cone at n = 6, 7, 8;
-5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 5 ([Shape modulo Q](#shape-modulo-q)); the factor g is open.
+5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 4 ([Shape modulo Q](#shape-modulo-q)); the factor g is open.
+
+For every n >= 6, f_n is irreducible over Z and over every field of characteristic zero, and {Q = f_n = 0} is reducible; both
+have a Lean proof ([Formalization](#formalization)).
 
 Every decision of the gate rests on an exact computation over Z, Z[z], an exact integer rank or determinant, or a
 polynomial factorization over Z. The modular inputs (the f^2 cross-checks of item 6 and the irreducibility of f_n
@@ -289,7 +292,7 @@ least two irreducible components over C, one of them the BCDI hyperplane section
 
 ## Shape modulo Q
 
-For every n >= 5 there are polynomials a, g in Z[z] with f_n = Q a + z_s^2 g. Write z = w + z_s e_s with w_s = 0, and read z as
+For every n >= 4 there are polynomials a, g in Z[z] with f_n = Q a + z_s^2 g; here f_3 = -1. Write z = w + z_s e_s with w_s = 0, and read z as
 an element of the complexified A_(n-1).
 
 1. Left multiplication by z is L_z = A(z, z), so det L_z = Pf A(z, z)^2 = Q^2 f_n(z)^2.
@@ -303,37 +306,44 @@ an element of the complexified A_(n-1).
    f_n(w) = (Q - z_s^2) c with c = +-f_(n-1)(u + i v) f_(n-1)(u - i v) in Z[u, v]. Take a = c and g = b - c. []
 
 So f_n vanishes on {Q = z_s = 0} to order at least 2 modulo Q, which gives the zero divisors of BCDI Theorem 1.5 on Stiefel
-elements again. The argument is written and not formalized. A check at four points modulo each of the primes 998244353 and
+elements again. Lean proves the statement ([Formalization](#formalization)). A check at four points modulo each of the primes 998244353 and
 2013265921, for n = 4 to 7, agrees with the evenness and with step 3 with the sign +; it is not retained as a script.
 
 ## Formalization
 
-gororoba-math proves in Lean, at commit `428e4be6c` and over the real numbers unless stated otherwise:
+gororoba-math proves in Lean, at commit `fabd7215b` and over the real numbers unless stated otherwise:
 
 | Statement | Theorem | File, sha256 |
 |---|---|---|
 | det L_y = N^4 abs(f_n(z))^4, `f_4 = Q`, `f_5 = Q G`, Q does not divide f_n for n >= 6 | `det_mulLeft_real`, `cofactorPolynomial_three`, `cofactorPolynomial_four`, `not_normPolynomial_dvd_cofactorPolynomial` | `lean/GororobaMath/CayleyDickson/DoublyPureDeterminant.lean`, `4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33` |
+| f_n is irreducible over Z and over every field of characteristic zero, for every n >= 6; Q in at least 7 variables is irreducible over every field of characteristic zero, and G over every algebraically closed field of characteristic zero | `irreducible_cofactorPolynomial`, `irreducible_cofactorOver`, `irreducible_normOver_of_charZero`, `irreducible_quarticOver` | `lean/GororobaMath/CayleyDickson/CofactorIrreducible.lean`, `6dbec21548c214b4a8ecb243b57985d16df0c50d7be013ff68307861c48234e3` |
+| f_n = Q a + z_s^2 g over Z for every n >= 4; for every n >= 6 the Stiefel zero divisors are {Q = z_s = 0}, which is irreducible, and a second closed set through e_s + i e_1, and neither contains the other | `exists_cofactorPolynomial_eq`, `stiefelZeroDivisorSet_eq_union`, `vanishingIdeal_newestSet`, `exists_two_minimalPrimes`, `twoTermPoint_eq` | `lean/GororobaMath/CayleyDickson/StiefelComponents.lean`, `c08634f5e9eaacd43e45e496cb007d44f49a4ec63c7a1bb22b1aa63cc38e4dfb` |
+| rank_R L_y = 2 rank_C A(z, conj z) | `finrank_range_mulLeft_eq_two_mul_rank` | `lean/GororobaMath/CayleyDickson/DoublyPureRank.lean`, `ae120e3dc88e2a0b152f568940c63e8a4d0bbe93215ad5b7077445cdaa05f5c9` |
 | An invertible Stiefel element for every n >= 6 | `exists_stiefel_invertible_real` | `lean/GororobaMath/CayleyDickson/StiefelEveryDimension.lean`, `6c981ea20de6b1c7f0eea3c910c6cf119893a5a334542f704caefd1b30f9c4b2` |
 | Dimension 2^n - 6 of the Stiefel zero divisors for every n >= 6, and 2^n - 7 on unit pairs; degree 2^(n-2) - 2 of f_n; nullity at least 4 at n = 5 | `dimH_stiefelZeroDivisorSet`, `dimH_stiefelSet`, `totalDegree_cofactorPolynomial`, `four_le_finrank_ker_stiefel` | `lean/GororobaMath/CayleyDickson/StiefelZeroDivisorDimension.lean`, `bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256` |
 | Theorem 2 (index groups of order 16) for every n >= 5 | `stiefel_zero_divisor_of_index_group` | `lean/GororobaMath/CayleyDickson/StiefelIndexGroup.lean`, `e120c6afc234d34287d851818281c4a1c1f74b3f2b4813c4001dbb652e59d34e` |
 | The corollary on four coordinates for every n >= 4, with five the least support for n >= 6 | `stiefel_zero_divisor_of_card_le_four`, `isLeast_card_stiefel_regular` | `lean/GororobaMath/CayleyDickson/StiefelSupport.lean`, `9759f22d15bb9365fc04fccf2bff339132ba9b200b8b8203fb9b5a78e628e27f` |
 
 The dimension is the Hausdorff dimension in every neighborhood of every point of the set, in the coordinates z. The zero
-divisors are the y with y x = 0 for some x != 0. Not formalized: the irreducibility of Q and G and of f_n for n = 6, 7, 8, the
-components of {Q = f_n = 0}, the ranks at the explicit points of A_6 to A_8 and the other finite controls of this record, and
-[Shape modulo Q](#shape-modulo-q). The [A_5 README](../a5-stiefel-pfaffian-germs/README.md) lists what is open there, the identity
-D_14 = N |Q G|^2 for Koebisu's polynomial among it. The rank transport is formalized through C_z
-(`nullity_mk_add_two_rank_add_four` of `lean/GororobaMath/CayleyDickson/CzComplexKernel.lean`, sha256
-`3c4d8eac72c7dffdea59ad3479f8d018f0a880a8363658aeea5717f4d08de9e7`), not through A(z, conj z).
+divisors are the y with y x = 0 for some x != 0. Not formalized: the ranks at the explicit points of A_6 to A_8 and the other
+finite controls of this record. The [A_5 README](../a5-stiefel-pfaffian-germs/README.md) lists what is open there. The rank
+transport also stands in terms of C_z: `nullity_mk_add_two_rank_add_four` of
+`lean/GororobaMath/CayleyDickson/CzComplexKernel.lean` (sha256
+`3c4d8eac72c7dffdea59ad3479f8d018f0a880a8363658aeea5717f4d08de9e7`).
+
+The Lean proof of irreducibility goes by induction on n over an algebraically closed field of characteristic zero and descends to its
+subfields and to Z. It uses the coordinates a = p + i q, b = p - i q of the halves of z, where Q = z_s^2 + a.b. The constant
+coefficient of f_n in z_s is +-(a.b) f_(n-1)(a) f_(n-1)(b), and the symmetries z_s -> -z_s and a <-> b leave few ways to divide it
+between two factors. At a = b = 0 every zero of f_n in z_s is 0, so a factor whose constant coefficient is a constant is itself
+constant. An evaluation at a = b = beta e_1 excludes the constant coefficient a.b alone. At n = 6 two more cases remain, because
+f_5 = Q G has two factors; one element of A_5 whose squared left multiplication has the eigenvalues 0, -10 and -20 excludes both.
 
 ## Open questions
 
 - The factor g of [Shape modulo Q](#shape-modulo-q): whether it is irreducible modulo Q, and whether z_s divides it
   there for n >= 8. The mod-p lines of `explore.json` find z_s in f_n with multiplicity exactly 2 at n = 6 and n = 7.
-- Absolute irreducibility of f_n for n = 6, 7, 8. The line argument proves irreducibility over Q only; over C the
-  polynomial could split into Galois-conjugate factors.
-- The components of {Q = f_n = 0} other than {Q = z_s = 0}, their number and their real structure.
-- The irreducibility of f_n for n >= 9.
+- The number of components of {Q = f_n = 0} and their real structure. If g is irreducible modulo Q and z_s does not divide it
+  there, the components are {Q = z_s = 0} and {Q = g = 0}.
 - Products of the Stiefel elements with alternative elements (for example (e_1 + e_2) times an octonion
   element), listed in the task, were not run.
 

@@ -229,7 +229,10 @@ commit 428e4be6c proves the nullity bound of Theorem 1 (`four_le_finrank_ker_sti
 doubly pure y (`det_mulLeft_level_five`), in
 `lean/GororobaMath/CayleyDickson/StiefelZeroDivisorDimension.lean` (sha256
 `bf4ec450d81709e8bc3330b1c1bf96a48c53c75ffcc37891f5a4aa2a412e6256`) and `DoublyPureDeterminant.lean` beside it (sha256
-`4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33`). The identity D_14 = N |Q G|^2 for Koebisu's polynomial and Theorem 2 are not formalized.
+`4e83a6ce191bcfa6c116fd9263dd8cca58bdc53ada3c17ffec7ae55e21445f33`). On doubly pure y the identity D_14 = N |Q G|^2 for
+Koebisu's polynomial, defined from the traces of (L_y^T L_y)^k as in his paper, is `Koebisu.D14_mk` of
+`lean/GororobaMath/CayleyDickson/KoebisuDoublyPure.lean` at commit fabd7215b (sha256
+`c61ec0d89b9c8a07db014616088141b22d53c1d31e7b50ab401f3fc76ea080f1`). Theorem 2 is not formalized.
 
 ## Relation to the companion and the earlier review
 
