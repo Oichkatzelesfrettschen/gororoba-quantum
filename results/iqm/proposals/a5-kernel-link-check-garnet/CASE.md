@@ -45,17 +45,19 @@ The seeds of the two jobs are indices 0 and 1 of `docs/evidence/anu_qrng/draw-20
 | A below 0.15 on both operands | recovered: the contrast is back or above the published figure, and the run does not say what took it |
 | B below -0.15 on an operand | overpredicted: the probe circuits lose more than the kernel circuits do |
 | B below 0.15 on both | measured errors explain; the rows "couplers", "waiting", "growing" (both) and "readout" say which |
+| the star circuits lose at least 0.0052 per CZ gate more than the model with every measured error, at three standard errors (0.15 over the 29 gates of s124) | couplers in turn lose more: an error that needs two active couplers acts, and the reading on the fixed loss is void |
 | S within 0.15 on both | start state explains |
 | else | not explained |
 
 The bound 0.15 is about twice the largest log loss of the November runs (0.08).
 
-5. Frames: the product of the deviations of a frame in the two jobs, less what the model with the measured errors gives that frame, summed over the circuits of both operands. Two null laws, one that permutes the frames of the second job within each circuit and one that flips the signs of its deviations; the larger level counts. Level 0.005.
-6. Reported without a verdict: the offset of the compiled circuits from 4 and 8, the star circuits against the model, and each number by itself. The frame mean of this run rests on five frames, so it gets no displacement verdict.
+5. Frames: the product of the deviations of a frame in the two jobs, less what the model with the measured errors gives that frame, summed over the circuits of both operands. Three null laws: one permutes the frames of the second job within each circuit, and two flip the signs of either job's deviations from the median, which allows frames of unequal scatter. The largest level counts. Level 0.005.
+6. Reported without a verdict: the offset of the compiled circuits from 4 and 8, and each number by itself. The frame mean of this run rests on five frames, so it gets no displacement verdict.
 
 ## Prediction
 
-- On calibration set `7e0a2ceb`: the errors that grow with the circuit ("growing") leave a log loss of at least 0.15 on both operands. Growing errors that leave less than 0.15 on both count against it, and then the fixed loss is refuted.
+- On calibration set `7e0a2ceb`: the errors that grow with the circuit ("growing") leave a log loss of at least 0.15 on both operands. Growing errors that leave less than 0.15 on both count against it, and then the fixed loss is refuted. At least 0.15 on one operand alone leaves it undecided. The outcomes "couplers in turn lose more", "unread" and "unstable" decide nothing about it.
+- Earlier probes do not decide this: the CZ trains of 2026-12-24 ran on the second star and read phases (up to 0.04 rad per gate on a leaf), not losses.
 - The outcome among "measured errors explain" through the readout, "start state explains" and "not explained" is open.
 - On a later set: the contrast is predicted to stay low (A at least 0.15 on an operand). "Recovered" there means that the loss belonged to the earlier calibration, and it leaves the errors of that day unread.
 - Frames: the difference repeats at level 0.005. A level above it counts against the finding of 2026-12-25.
@@ -72,19 +74,20 @@ The bound 0.15 is about twice the largest log loss of the November runs (0.08).
 | dephasing of 0.03 a gate | measured errors explain 16 | 0 | 0.63, 0.24 | -0.01, 0.00 | -0.01, 0.00 |
 | parity dephasing of 0.05 a gate | measured errors explain 16 | 0 | 0.78, 0.31 | 0.01, 0.00 | 0.01, 0.00 |
 | T1 and T2 at a third | measured errors explain 16 | 0 | 0.32, 0.05 | -0.01, 0.00 | -0.01, 0.00 |
-| T1 and T2 at a tenth | measured errors explain 16 | 1 | 1.45, 0.21 | 0.03, 0.00 | 0.03, 0.00 |
+| T1 and T2 at a tenth | measured errors explain 16 | 0 | 1.45, 0.21 | 0.03, 0.00 | 0.03, 0.00 |
 | readout errors of 0.02 and 0.20 | measured errors explain 16 | 0 | 0.22, 0.22 | 0.23, 0.22 | 0.01, 0.00 |
 | readout errors of 0.12 and 0.15 | measured errors explain 16 | 0 | 0.29, 0.29 | 0.28, 0.29 | -0.01, 0.00 |
 | center starts in 1 at 0.15 | measured errors explain 16 | 1 | 0.36, 0.35 | 0.36, 0.35 | 0.01, 0.00 |
 | every qubit starts in 1 at 0.10 | start state explains 16 | 1 | 0.51, 0.51 | 0.51, 0.51 | 0.29, 0.29 |
 | fixed loss of 0.35 | not explained 16 | 0 | 0.35, 0.35 | 0.35, 0.35 | 0.35, 0.35 |
 | fixed loss of 0.27, couplers at 2 times | not explained 16 | 0 | 0.44, 0.33 | 0.27, 0.27 | 0.27, 0.27 |
-| leakage of 0.04 a gate | measured errors explain 16 | 8 | 0.23, 0.10 | -0.05, 0.01 | -0.05, 0.01 |
+| leakage of 0.04 a gate | measured errors explain 16 | 6 | 0.23, 0.10 | -0.05, 0.01 | -0.05, 0.01 |
 | phase of 0.15 between the leaves | unread 16 | 0 | not read | not read | not read |
 | coherent coupler phases of 0.1 | recovered 11, measured errors explain 4, unread 1 | 15 | 0.14, 0.07 | -0.02, 0.02 | -0.02, 0.02 |
 | couplers at 5 times in the second job | unstable 16 | 0 | 0.28, 0.12 | 0.00, 0.02 | 0.00, 0.02 |
+| loss of 0.02 when the coupler changes | couplers in turn lose more 16 | 0 | 0.34, 0.09 | 0.34, 0.09 | 0.34, 0.09 |
 
-Leakage and coherent phases, a ZZ phase between the leaves among them, differ between frames by themselves, so "repeats" is right for them. Over the other 14 devices the frame test fires in 3 of 224 trials.
+Leakage and coherent phases, a ZZ phase between the leaves among them, differ between frames by themselves, so "repeats" is right for them. Over the other 15 devices the frame test fires in 2 of 240 trials. In runs without a frame effect it fires in 4 of 400 when one frame scatters six times more than the others, in 4 of 400 when the scatter doubles from frame to frame, and in 1 of 400 at a tenth of T1 and T2. A repeating spread of 0.010 is found in about 0.8 of runs, and one of 0.014 in 0.99.
 The scatter of B over the trials is at most 0.05 (s124) and 0.01 (s808) without coherent errors, which bounds the statistical error of the prediction on "growing".
 
 ## Why a simulation cannot answer it

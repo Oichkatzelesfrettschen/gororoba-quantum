@@ -135,10 +135,9 @@ def test_only_a_difference_that_repeats_counts_as_a_frame_effect() -> None:
 
 
 def test_a_frame_that_scatters_more_than_the_others_keeps_the_level() -> None:
-    draws = frame_draws()
-    levels = [case.repeat_test(*frame_tables(0.0, 0.008, 6.0, draws, 4))["both"]["level"] for _ in range(60)]
-    hits = sum(level < case.REPEAT_LEVEL for level in levels)
-    require(hits <= 2, f"{hits} of 60 nulls below the level")
+    # At a rate of 0.07, which permutations alone give, 4 or fewer of 150 come up in 1 run of 50.
+    hits = sum(case.null_hit(("one loud frame", number)) for number in range(150))
+    require(hits <= 4, f"{hits} of 150 nulls below the level")
 
 
 def test_a_difference_that_the_model_expects_is_no_frame_effect() -> None:
@@ -168,6 +167,19 @@ def test_the_registered_rule(
     first, second, third = (dict(zip(case.plan.EXACT, row, strict=True)) for row in (published, measured, start))
     found = case.outcome(first, second, third, jobs)
     require(found == name, f"{found} is {name}")
+
+
+@pytest.mark.parametrize(
+    ("turns", "name"),
+    [
+        ((0.006, 0.001), "couplers in turn lose more"),
+        ((0.005, 0.001), "not explained"),
+        ((0.006, 0.003), "not explained"),
+    ],
+)
+def test_a_loss_that_only_alternating_couplers_show(turns: tuple[float, float], name: str) -> None:
+    published, measured = {"s124": 0.5, "s808": 0.3}, {"s124": 0.3, "s808": 0.1}
+    require(case.outcome(published, measured, measured, 0.0, turns) == name, name)
 
 
 def test_a_lost_signal_is_unread_and_no_crash() -> None:

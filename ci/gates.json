@@ -4233,7 +4233,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py check results/iqm/cases/a5-kernel-link-check-garnet",
       "name": "core-iqm-link-check-case",
-      "seconds": 4.0,
+      "seconds": 1.2,
       "replays": [
         "results/iqm/cases/a5-kernel-link-check-garnet/cases.json",
         "results/iqm/cases/a5-kernel-link-check-garnet/circuits",

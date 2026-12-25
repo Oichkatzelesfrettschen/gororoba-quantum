@@ -4,6 +4,8 @@ The case [a5-kernel-link-check-garnet](../../../../results/iqm/proposals/a5-kern
 
 ## First reader: agy, gemini-4-neon-high, on 8609120b0
 
+The launcher exited 5, since other sessions changed branch entries of the shared git configuration during the run. The reviewed tree was unchanged, and the report stands without a rerun.
+
 | Finding | Disposition |
 |---|---|
 | The mean of all correlators saturates under pure Z or ZZ dephasing, so a coupler that loses phase reads "links do not explain" | Fixed in 5f87951e4: inputs and operators are read apart, and three dephasing factors per coupler enter the model. Planted rows of both kinds |
@@ -19,10 +21,21 @@ The case [a5-kernel-link-check-garnet](../../../../results/iqm/proposals/a5-kern
 | Finding | Disposition |
 |---|---|
 | T1 of a waiting leaf depends on the drawn inputs: at a tenth of the published T1 and T2 the fit returns 0.56 to 1.54 of the planted T1 | Fixed: the two Z-basis frames hold complementary states, and the fit takes a second step. Planted row "T1 and T2 at a tenth" |
-| The permutation test fires in 0.05 to 0.07 of null runs when one frame scatters six times more than the others in both jobs | Fixed: a second null law flips signs, and the larger level counts. A test with that pattern |
+| The permutation test fires in 0.05 to 0.07 of null runs when one frame scatters six times more than the others in both jobs | Fixed: two null laws flip the signs of deviations from the median, and the largest level counts. Rates over 400 null runs of both patterns stand in CASE.md |
 | Two mutants pass: no fit of T1 and T2, and another bound for "unstable" | Fixed: the recovered T1 and T2 and both sides of each bound are tested |
 | "Recovered" accepts a contrast above the published figure | Stated in CASE.md |
 | Start shares above 1 break the mixture | Fixed: more than 0.9 reads "unread" |
 | "Five standard errors" is 7.1 for the pooled frames and 4.5 for the copies | Fixed: each contrast takes the error of its own shots |
 | No uncertainty is printed for "growing" | The scatter over simulated runs stands in CASE.md |
 | Claims 3 (no kernel data in the fit) and 6 (no change of retained records) hold | Confirmed |
+
+## Advisor, on d622474b0
+
+| Finding | Disposition |
+|---|---|
+| The star circuits decide nothing, so an error of two active couplers would confirm the prediction for a wrong reason | Fixed: outcome "couplers in turn lose more", with a planted row |
+| The level of the frame test is not measured at the rate the second reader found | Fixed: 400 null runs per pattern. The sign law of that head still fired in 13 and 9 of 400, so its center moved from the mean to the median |
+| The prediction leaves out a loss on one operand only | Fixed: undecided |
+| The retained CZ trains of 2026-12-24 may bear on the couplers | Checked: they ran on the second star and read phases, not losses |
+| An unread run reports no numbers of its link circuits | Fixed (own finding): the correlators are listed |
+| The gate time is not measured, and the pull-request text is stale | Fixed |

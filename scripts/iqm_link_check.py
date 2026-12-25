@@ -66,6 +66,7 @@ SHOTS = 4800
 MAX_CREDITS = 6.5
 OVERRUN = 1.5
 RECOVERED, EXPLAINED = 0.15, 0.15  # log contrast; the runs of November lie 0.00 to 0.08 from the published figures
+KERNEL_GATES = 29  # CZ gates of an s124 circuit, which scale the loss per gate that the star circuits show in excess
 UNSTABLE = 0.2  # difference of the log loss between the jobs
 VISIBLE = 5.0  # standard errors below which a correlator or a contrast is not read
 REPEAT_LEVEL, PERMUTATIONS = 0.005, 20000
@@ -302,12 +303,12 @@ def kernel_contrast(shares: Table, letter: str) -> dict[str, float]:
     return out
 
 
-def repeat_test(tables: list[Table], expected: Table) -> dict[str, dict[str, float]]:
+def repeat_test(tables: list[Table], expected: Table, permutations: int = PERMUTATIONS) -> dict[str, dict[str, float]]:
     """Whether the frames of a circuit differ in the same way in both jobs, beyond what the model with the measured
     errors gives them. The statistic is the sum over circuits of the product of the two jobs' deviations over the
-    binomial variance. Two null laws hold for a scatter that does not repeat: one permutes the frame labels of the
-    second job within each circuit, the other flips the signs of its deviations and allows frames of unequal scatter.
-    The level is the larger of the two."""
+    binomial variance. A scatter that does not repeat gets three null laws, and the largest level counts: one permutes
+    the frame labels of the second job within each circuit, and two flip the signs of the deviations of either job from
+    its median, which allows frames of unequal scatter."""
     draws = np.random.default_rng(PERMUTATION_SEED)
     out: dict[str, dict[str, float]] = {}
     scores, nulls = [], []
@@ -316,20 +317,21 @@ def repeat_test(tables: list[Table], expected: Table) -> dict[str, dict[str, flo
         for key in (k for k in KEYS if k[0] == operand):
             names = ["-".join((*key, f"f{n:02d}")) for n in range(FRAMES)]
             model_p = np.array([selector_zero(expected[f"{n}@0"]) for n in names])
-            p = np.array([[selector_zero(t[n]) for n in names] for t in tables]) - model_p
-            rows.append(p - p.mean(1, keepdims=True))
-            scale.append(
-                float(model_p.mean() * (1 - model_p.mean())) / float(np.mean([t[names[0]].sum() for t in tables]))
-            )
-        first, second = (np.array([r[j] for r in rows]) / np.sqrt(np.array(scale))[:, None] for j in (0, 1))
+            rows.append(np.array([[selector_zero(t[n]) for n in names] for t in tables]) - model_p)
+            shots = float(np.mean([t[names[0]].sum() for t in tables]))
+            scale.append(math.sqrt(float(model_p.mean() * (1 - model_p.mean())) / shots))
+        jobs = np.array(rows).transpose(1, 0, 2) / np.array(scale)[:, None]
+        first, second = jobs - jobs.mean(2, keepdims=True)
+        steady = jobs - np.median(jobs, 2, keepdims=True)
+        shape = (permutations, *first.shape)
+        null = [(first * draws.permuted(np.broadcast_to(second, shape).copy(), axis=2)).sum((1, 2))]
+        for own, other in ((first, steady[1]), (second, steady[0])):
+            null.append((own * other * draws.choice((-1.0, 1.0), size=shape)).sum((1, 2)))
         score = float((first * second).sum())
-        many = np.broadcast_to(second, (PERMUTATIONS, *second.shape))
-        flips = draws.choice((-1.0, 1.0), size=many.shape)
-        null = np.array([(first[None] * v).sum((1, 2)) for v in (draws.permuted(many.copy(), axis=2), many * flips)])
         scores.append(score)
-        nulls.append(null)
-        shared = float(np.mean([(r[0] * r[1]).sum() / (FRAMES - 1) for r in rows]))
-        out[operand] = _repeat(score, null) | {"spread": round(math.copysign(math.sqrt(abs(shared)), shared), 4)}
+        nulls.append(np.array(null))
+        shared = float(np.mean([(r[0] - r[0].mean()) @ (r[1] - r[1].mean()) / (FRAMES - 1) for r in rows]))
+        out[operand] = _repeat(score, nulls[-1]) | {"spread": round(math.copysign(math.sqrt(abs(shared)), shared), 4)}
     out["both"] = _repeat(sum(scores), np.sum(nulls, axis=0))
     return out
 
@@ -339,10 +341,16 @@ def _repeat(score: float, null: model.Array) -> dict[str, float]:
     return {"score": round(score, 1), "level": float(f"{level:.3g}")}
 
 
-def outcome(published: dict[str, float], measured: dict[str, float], start: dict[str, float], jobs: float) -> str:
+def outcome(
+    published: dict[str, float],
+    measured: dict[str, float],
+    start: dict[str, float],
+    jobs: float,
+    turns: tuple[float, float] = (0.0, 0.0),
+) -> str:
     """The registered reading of the log losses per operand: against the published figures, against the model with every
     measured error, against the one that puts the excess of read ones into the start state, and the largest change of
-    the first between the jobs."""
+    the first between the jobs; turns is the loss per gate of the star circuits beyond the model, with its error."""
     if jobs > UNSTABLE:
         return "unstable"
     if max(published.values()) < RECOVERED:
@@ -351,7 +359,25 @@ def outcome(published: dict[str, float], measured: dict[str, float], start: dict
         return "overpredicted"
     if max(measured.values()) < EXPLAINED:
         return "measured errors explain"
+    if turns[0] * KERNEL_GATES >= EXPLAINED and turns[0] >= 3 * turns[1]:
+        return "couplers in turn lose more"
     return "start state explains" if max(abs(v) for v in start.values()) < EXPLAINED else "not explained"
+
+
+def turning(shares: Table, every: Table, bits: dict[str, list[int]], readout: Readout) -> tuple[float, float]:
+    """Loss per CZ gate of the star circuits, whose couplers play in turn, beyond that of the model with every measured
+    error, and its standard error from the scatter over circuits."""
+    span = len(model.LEAVES) * (STAR_ROUNDS[1] - STAR_ROUNDS[0])
+    excess, variance = 0.0, 0.0
+    for kind in INPUTS:
+        for rounds, side in zip(STAR_ROUNDS, (1, -1), strict=True):
+            prefix = f"star-{kind}-{rounds}-"
+            seen, known = (cell(table, bits, readout, prefix)[:, :4].mean(1) for table in (shares, every))
+            if seen.mean() <= 0.04:
+                raise Unread(f"{prefix[:-1]}: a correlator of {seen.mean():.3f}")
+            excess += side * math.log(float(seen.mean() / known.mean()))
+            variance += float((seen - known).var(ddof=1)) / len(seen) / float(seen.mean()) ** 2
+    return excess / len(INPUTS) / span, math.sqrt(variance) / len(INPUTS) / span
 
 
 def log_loss(predicted: dict[str, float], seen: dict[str, float]) -> dict[str, float]:
@@ -416,19 +442,22 @@ def assess(
         listed = slopes_of(expected, bits, device.readout)
         full = fitted(device, probes, bits, measured)
     except Unread as reason:
-        return {"outcome": "unread", "reason": str(reason)} | result
+        names = sorted({n[: n.rindex("-")] for n in shares if n.startswith("link")})
+        levels = {n: [round(float(v), 3) for v in cell(shares, bits, readout, n + "-").mean(0)] for n in names}
+        return {"outcome": "unread", "reason": str(reason), "levels": levels} | result
     devices = linked(device, full, readout)
     laws = {name: laws_of((changed, kernel, still)) for name, changed in devices.items() if name in (*parts, "all")}
     losses = {"published": log_loss(published["f"], seen["f"])}
     losses |= {name: log_loss(kernel_contrast(law, "f"), seen["f"]) for name, law in laws.items()}
+    every = laws_of((devices["all"], probes, still))
     try:
+        turns = turning(shares, every, bits, readout)
         start = kernel_contrast(excited_start(devices["all"], kernel, readout, device.readout), "f")
     except Unread as reason:
         return {"outcome": "unread", "reason": str(reason)} | result
     losses["start"] = log_loss(start, seen["f"])
     by_job = [log_loss(published["f"], row) for row in apart]
     change = max(abs(by_job[0][o] - by_job[1][o]) for o in plan.EXACT)
-    every = laws_of((devices["all"], probes, still))
     checks = {}
     for part, depths in [(f"link{leaf}", DEPTHS) for leaf in model.LEAVES] + [("star", STAR_ROUNDS)]:
         for kind in INPUTS:
@@ -437,7 +466,8 @@ def assess(
                 pair = [float(cell(table, bits, readout, prefix)[:, :4].mean()) for table in (shares, every)]
                 checks[prefix[:-1]] = [round(v, 4) for v in pair]
     return {
-        "outcome": outcome(losses["published"], losses["all"], losses["start"], change),
+        "outcome": outcome(losses["published"], losses["all"], losses["start"], change, turns),
+        "turns": [round(v, 5) for v in turns],
         **result,
         "log_loss": losses | {"compiled_all": log_loss(kernel_contrast(laws["all"], "c"), seen["c"])},
         "log_loss_by_job": by_job,
@@ -567,6 +597,7 @@ PLANTED: dict[str, dict[str, Any]] = {
     "phase of 0.15 between the leaves": {"crosstalk": 0.15},
     "coherent coupler phases of 0.1": {"phase": 0.1},
     "couplers at 5 times in the second job": {"second": 5.0},
+    "loss of 0.02 when the coupler changes": {"switching": 0.02},
 }
 KEPT = 0.78
 
@@ -599,6 +630,7 @@ def trial(item: tuple[str, int], parts: tuple[str, ...] = PARTS) -> dict[str, An
         planted.dephasing = dict.fromkeys(model.LEAVES, cause["dephasing"])
     if "readout" in cause:
         planted.readout = [cause["readout"]] * 4
+    planted.switching = cause.get("switching", 0.0)
     planted.t1, planted.t2 = ([v * cause.get("relax", 1.0) for v in row] for row in (planted.t1, planted.t2))
     x = np.zeros(model.PARAMETERS + 4)
     x[4:13] = cause.get("phase", 0.0) * draws.normal(size=9)
@@ -613,6 +645,69 @@ def trial(item: tuple[str, int], parts: tuple[str, ...] = PARTS) -> dict[str, An
         laws = planted_laws(device, [c for c in rows if c["name"] not in again], cause, x) | again
         tables.append({k: draws.multinomial(round(KEPT * SHOTS), v / v.sum()).astype(float) for k, v in laws.items()})
     return assess(tables, jobs, analyst, parts)
+
+
+SCATTER = {"one loud frame": (0.008, 0.008, 0.008, 0.008, 0.05), "ramp": (0.008, 0.016, 0.032, 0.064, 0.128)}
+NULLS = 400
+
+
+def null_table(name: str, number: int) -> tuple[list[Table], Table]:
+    """Two jobs whose frames scatter around 0.5 by the listed standard deviations and share no difference."""
+    draws = np.random.default_rng([SIMULATION_SEED, 1000 + list(SCATTER).index(name), number])
+    names = [("-".join((*key, f"f{n:02d}")), sd) for key in KEYS for n, sd in enumerate(SCATTER[name])]
+    out = []
+    for _ in JOBS:
+        zero = {k: float(np.clip(0.5 + sd * draws.normal(), 0.01, 0.99)) for k, sd in names}
+        out.append({k: draws.multinomial(round(KEPT * SHOTS), (p, 1 - p)).astype(float) for k, p in zero.items()})
+    return out, {f"{k}@0": np.array([0.5, 0.5]) for k, _ in names}
+
+
+def null_hit(item: tuple[str, int]) -> bool:
+    return repeat_test(*null_table(*item), permutations=2000)["both"]["level"] < REPEAT_LEVEL
+
+
+def relaxed_hits(number: int) -> int:
+    """Frame tests below the level among 50 samples of the kernel frames at a tenth of T1 and T2, with the model's
+    expectation from the link circuits of one simulated run."""
+    draws = np.random.default_rng([SIMULATION_SEED, 2000, number])
+    source = contrast.RUNS / contrast.NAMES["2026-12-25 first-a"]
+    planted, analyst = device_of(source), device_of(source)
+    planted.t1, planted.t2 = [0.1 * v for v in planted.t1], [0.1 * v for v in planted.t2]
+    still = np.zeros(model.PARAMETERS)
+    jobs = [job_circuits(planted.patch, int(draws.integers(2**31))) for _ in JOBS]
+    rows = [{**c, "name": f"{c['name']}@{n}"} for n, job in enumerate(jobs) for c in job]
+    probes = [c for c in rows if c["name"].startswith("link")]
+    reads = [c for c in rows if c["name"].startswith("read")]
+    framed = [c for c in rows if is_kernel(c["name"]) and "-f" in c["name"] and c["name"].endswith("@0")]
+    laws = laws_of((planted, probes + reads + framed, still))
+    shares = {k: draws.multinomial(round(KEPT * SHOTS), v / v.sum()) / round(KEPT * SHOTS) for k, v in laws.items()}
+    bits = {c["name"]: ideal_bits(c, planted.patch) for c in probes}
+    readout = readout_of(shares, len(planted.patch))
+    full = fitted(analyst, probes, bits, slopes_of(shares, bits, readout))
+    full.readout = readout
+    expected = laws_of((full, framed, still))
+    hits = 0
+    for _ in range(50):
+        tables = [
+            {
+                c["name"][:-2]: draws.multinomial(round(KEPT * SHOTS), laws[c["name"]] / laws[c["name"]].sum()).astype(
+                    float
+                )
+                for c in framed
+            }
+            for _ in JOBS
+        ]
+        hits += repeat_test(tables, expected, permutations=2000)["both"]["level"] < REPEAT_LEVEL
+    return hits
+
+
+def null_rates() -> dict[str, list[int]]:
+    """Runs without a frame effect in which the frame test fires, of NULLS."""
+    out = {}
+    for name in SCATTER:
+        out[name] = [sum(parallel.ordered_map(null_hit, [(name, n) for n in range(NULLS)], min_items=1)), NULLS]
+    out["T1 and T2 at a tenth"] = [sum(parallel.ordered_map(relaxed_hits, range(NULLS // 50), min_items=1)), NULLS]
+    return out
 
 
 def simulate(trials: int = 16) -> dict[str, Any]:
@@ -635,7 +730,7 @@ def simulate(trials: int = 16) -> dict[str, Any]:
                 o: round(float(np.std([r["log_loss"]["all"][o] for r in read])), 3) for o in plan.EXACT if read
             },
         }
-    return {"schema": "iqm-link-check-simulation-v1", "trials": trials, "devices": out}
+    return {"schema": "iqm-link-check-simulation-v1", "trials": trials, "devices": out, "null_rates": null_rates()}
 
 
 def counts_of(run: iqm_records.Run) -> Table:
