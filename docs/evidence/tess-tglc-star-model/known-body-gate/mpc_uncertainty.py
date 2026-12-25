@@ -37,9 +37,13 @@ from astropy.coordinates import get_body_barycentric
 from astropy.time import Time
 from astropy.utils import iers
 
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+
+import parallel  # noqa: E402
+
 iers.conf.auto_download = False
 
-HERE = Path(__file__).resolve().parent
 RECORD = HERE / "mpc-orb-2018-RW137.json"
 RESULT = HERE / "mpc-uncertainty.tsv"
 VECTORS = HERE / "jpl-horizons-2018-RW137-vectors.txt"
@@ -207,35 +211,39 @@ def major_axis(
     return 3 * math.sqrt(float(np.linalg.eigvalsh(projected)[-1])) * math.degrees(1) * 3600
 
 
-def axes(path: Path = RECORD) -> tuple[str, dict[str, float]]:
-    """The body and its 3-sigma major axis at each epoch of sector 19; the nominal places pass check_frame."""
-    name, orbit, state, sigma, covariance = read_record(path)
+def epoch_axis(item: tuple[str, str]) -> tuple[tuple[float, float], float]:
+    """The nominal place and the 3-sigma major axis of the record at one epoch; a pool worker."""
+    path, iso = item
+    _, orbit, state, sigma, covariance = read_record(Path(path))
     epoch = Time(orbit["epoch_data"]["epoch"], format="mjd", scale="tt")
     shifts = [scale * np.diag(sigma) for scale in DIFFERENCE_STEPS]
     states = np.concatenate([state[None]] + [state + sign * d for d in shifts for sign in (1, -1)])
-    out: dict[str, float] = {}
-    places: dict[str, tuple[float, float]] = {}
-    for label, iso in EPOCHS.items():
-        t = Time(iso, scale="utc")
-        moved = propagate(states, float(t.tt.mjd - epoch.mjd))
-        nominal = moved[0]
-        places[label] = place(orbit, nominal, t)
-        if abs(energy(nominal) / energy(state) - 1) > ENERGY_TOLERANCE:
-            raise ValueError(f"{label}: the propagation does not conserve energy")
-        values = []
-        for k, d in enumerate(shifts):
-            plus, minus = moved[1 + 12 * k : 7 + 12 * k], moved[7 + 12 * k : 13 + 12 * k]
-            jacobian = (plus[:, :3] - minus[:, :3]).T / (2 * np.diag(d))
-            values.append(major_axis(orbit, nominal, jacobian, covariance, t))
-        if abs(values[1] / values[0] - 1) > JACOBIAN_TOLERANCE:
-            raise ValueError(f"{label}: the Jacobian depends on the difference step")
-        light = propagate(states[:13], float(t.tt.mjd - epoch.mjd), GM_SUN)
-        bare = (light[1:7, :3] - light[7:13, :3]).T / (2 * np.diag(shifts[0]))
-        if abs(major_axis(orbit, light[0], bare, covariance, t) / values[0] - 1) > MASS_TOLERANCE:
-            raise ValueError(f"{label}: the axis depends on the mass added to the Sun")
-        out[label] = values[0]
-    check_frame(path, places)
-    return name, out
+    t = Time(iso, scale="utc")
+    days = float(t.tt.mjd - epoch.mjd)
+    moved = propagate(states, days)
+    nominal = moved[0]
+    if abs(energy(nominal) / energy(state) - 1) > ENERGY_TOLERANCE:
+        raise ValueError(f"{iso}: the propagation does not conserve energy")
+    values = []
+    for k, d in enumerate(shifts):
+        plus, minus = moved[1 + 12 * k : 7 + 12 * k], moved[7 + 12 * k : 13 + 12 * k]
+        jacobian = (plus[:, :3] - minus[:, :3]).T / (2 * np.diag(d))
+        values.append(major_axis(orbit, nominal, jacobian, covariance, t))
+    if abs(values[1] / values[0] - 1) > JACOBIAN_TOLERANCE:
+        raise ValueError(f"{iso}: the Jacobian depends on the difference step")
+    bare = propagate(states[:13], days, GM_SUN)
+    jacobian = (bare[1:7, :3] - bare[7:13, :3]).T / (2 * np.diag(shifts[0]))
+    if abs(major_axis(orbit, bare[0], jacobian, covariance, t) / values[0] - 1) > MASS_TOLERANCE:
+        raise ValueError(f"{iso}: the axis depends on the mass added to the Sun")
+    return place(orbit, nominal, t), values[0]
+
+
+def axes(path: Path = RECORD) -> tuple[str, dict[str, float]]:
+    """The body and its 3-sigma major axis at each epoch of sector 19; the nominal places pass check_frame."""
+    name = read_record(path)[0]
+    found = parallel.ordered_map(epoch_axis, [(str(path), iso) for iso in EPOCHS.values()], min_items=2)
+    check_frame(path, {label: where for label, (where, _) in zip(EPOCHS, found, strict=True)})
+    return name, {label: axis for label, (_, axis) in zip(EPOCHS, found, strict=True)}
 
 
 def table(name: str, values: dict[str, float]) -> str:
