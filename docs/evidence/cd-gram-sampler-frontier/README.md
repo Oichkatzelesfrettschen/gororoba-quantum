@@ -43,8 +43,7 @@ on every measured cell, and the record measures where the second moment falls be
    supports of size 14 still read a ratio of 4.16 to 5.21 at x from 4.14 to 4.38.
 3. **The rate and the sample count below the frontier (Q4 holds).** ln N_J / x lies between 2.05 and 5.54 on every cell,
    inside the predicted band [2.0, 6.0] of Q4 and wider on both ends than the range [2.40, 5.28] that the moment-scaling
-   record measured above the frontier; it rises with the support size (2.05 to 2.92 at m = 2n or less, up to 5.54 at
-   m = 28). log2 S(1/100) lies between 18.3 and 22.5 at k = 8 (x from 0.74 to 2.19),
+   record measured above the frontier; it rises with the support size (2.05 to 3.54 at m <= 2n, 3.34 to 5.54 at m > 2n). log2 S(1/100) lies between 18.3 and 22.5 at k = 8 (x from 0.74 to 2.19),
    between 25.1 and 36.3 at k = 16 (x from 1.48 to 4.38) and between 43.2 and 57.8 at k = 32 (x from 2.96 to 4.61). The
    fixed dimension mu is 2 on fifteen supports and 4 on one n = 8 support, as the moment-levels record found.
 
