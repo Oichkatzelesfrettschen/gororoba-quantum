@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import chatgpt_archive_padic_checks as claims
@@ -32,7 +33,7 @@ def test_controls_reject_wrong_statements() -> None:
 
 
 def test_every_check_passes_with_its_values() -> None:
-    record = claims.all_checks()
+    record = cast("dict[str, Any]", claims.all_checks())
     if record["product_formula"]["12"] != "1/12":
         raise AssertionError(f"product formula {record['product_formula']}")
     if record["sums_of_squares"]["two_adic_root_of_minus_7"] ** 2 % 2**16 != 2**16 - 7:
