@@ -139,6 +139,20 @@ def test_a_tampered_record_fails_validate(field: str) -> None:
         record.validate(tampered)
 
 
+def test_a_class_with_the_wrong_dimension_fails_g3() -> None:
+    tampered = copy.deepcopy(stored())
+    pattern = tampered["levels"][0]["coset_patterns"][0]
+    pattern["cycle:4:g2:1:12"] = pattern.pop("cycle:4:g2:1:14")
+    expect(record.verdicts(tampered)["G3"], False)
+
+
+def test_an_empty_pattern_fails_validate() -> None:
+    tampered = copy.deepcopy(stored())
+    tampered["levels"][1]["coset_patterns"] = []
+    with pytest.raises(RuntimeError):
+        record.validate(tampered)
+
+
 def test_a_dimension_fifteen_gadget_fails_g4() -> None:
     tampered = copy.deepcopy(stored())
     pattern = tampered["levels"][0]["coset_patterns"][0]

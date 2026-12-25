@@ -321,7 +321,7 @@
   "gororoba_quantum/cd_core.py": "3ca79d18217bf5803725a9726787cf73e170fdd0727f10156d82018cd605e4f0",
   "gororoba_quantum/parallel.py": "90a8ad476841cbc985e911f5f4eba3494e8594e205cbd1710d0d273c530bab48",
   "scripts/cd_gram_chebyshev_moments.py": "f1093dba9ff8be0211ca2c2d9f6f5d6c20bfb346ae55a6aad93e62c7099d7918",
-  "scripts/cd_gram_gadget_search.py": "f858320c39e5661779d6c22400e7793e84ff7ce064bab58750a58784e4b654ce",
+  "scripts/cd_gram_gadget_search.py": "b7f9552d1f3a76b6628dfc7827b39be15007e1d4a166a1fa32527524c7ca964b",
   "scripts/cd_gram_moment_levels.py": "b3dc75732da7da8ac69ed17ea476f364e801fe7f942062f8a4346195de073877"
  },
  "verdicts": {

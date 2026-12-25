@@ -50,6 +50,7 @@ COSET = 16
 RANK_PROBES = 5
 CLASSES = {(3, 1): "su2", (6, 2): "su2+su2", (14, 2): "g2"}
 """Compact perfect Lie algebras of the measured dimension and rank; each pair names exactly one."""
+DIMENSIONS = {name: size for (size, _), name in CLASSES.items()}
 
 Key = tuple[int, int, int]
 """(p, x, z): the operator i^p X^x Z^z, X^x e_u = e_(u xor x), Z^z e_u = (-1)^popcount(z & u) e_u, p in {0, 1}."""
@@ -102,7 +103,7 @@ def pair_item(item: tuple[int, int]) -> tuple[dict[int, int], list[int]]:
 
 
 def pauli_form(n: int, i: int, j: int) -> Element:
-    """S_ij / 2 as integer combinations of X^(i xor j) Z^chi: S_ij e_u = w(u) e_(u xor i xor j)."""
+    """S_ij / 2 as dyadic rational combinations of X^(i xor j) Z^chi: S_ij e_u = w(u) e_(u xor i xor j)."""
     spectrum = hadamard(defect_vector(n, i, j))
     out: Element = {}
     for chi in np.flatnonzero(spectrum):
@@ -349,7 +350,14 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
         return out
 
     def g3(pattern: dict[str, int]) -> bool:
-        cycles4 = {label.split(":")[2]: count for label, count in pattern.items() if label.startswith("cycle:4:")}
+        cycles4: dict[str, int] = {}
+        for label, count in pattern.items():
+            if label.startswith("cycle:4:"):
+                cycles4[label.split(":")[2]] = cycles4.get(label.split(":")[2], 0) + count
+        consistent = all(
+            len(label.split(":")) == 5 and int(label.split(":")[4]) == DIMENSIONS.get(label.split(":")[2], -1)
+            for label in pattern
+        )
         rest = all(
             label.split(":")[3] == "1"
             and label.split(":")[2] in good_classes.get(":".join(label.split(":")[:2]), set())
@@ -357,7 +365,7 @@ def verdicts(result: dict[str, Any]) -> dict[str, bool]:
             if not label.startswith("cycle:4:")
         )
         perfect = all(label.split(":")[3] == "1" for label in pattern)
-        return rest and perfect and cycles4 == {"su2+su2": 42, "g2": 168}
+        return bool(pattern) and consistent and rest and perfect and cycles4 == {"su2+su2": 42, "g2": 168}
 
     levels = result["levels"]
     k1 = result["controls"]
@@ -388,6 +396,7 @@ def validate(result: dict[str, Any]) -> None:
         require(lv["cosets"] == 1 << (n - 4), "every coset is searched")
         require(sum(lv["walsh_sizes"].values()) == lv["defect_pairs"], "the Walsh sizes cover every defect pair")
         require(lv["size_two"]["count"] == lv["walsh_sizes"].get("2", 0), "the size-2 list matches its count")
+        require(bool(lv["coset_patterns"]) and all(lv["coset_patterns"]), "every level carries a nonempty pattern")
     require(result["controls"] == controls(), "controls")
     require(result["verdicts"] == verdicts(result), "the verdicts follow from the record")
 
@@ -426,7 +435,7 @@ def float_dimension(matrices: list[np.ndarray]) -> int:
             v = v - np.vdot(b, v) * b
         if np.linalg.norm(v) > 1e-8:
             basis.append(v / np.linalg.norm(v))
-            found.append(m)
+            found.append(m / np.linalg.norm(m))
 
     for m in matrices:
         add(1j * m)
