@@ -103,7 +103,7 @@ take any a_i and b_i of the prescribed valuations, 0 where the valuation is inf.
 finite, attained on S with |S| >= 2, fix p in S, choose signs with a_i b_i > 0 on S \ {p}, and replace b_p by
 -(sum over i != p of a_i b_i) / a_p, of valuation e - alpha_p = beta_p. Scale b by lambda = sqrt(N(a) / N(b)), which
 exists in K, is positive and has valuation 0 by T1; the scaling keeps <a, b> = 0 and every beta_i. The script builds
-the pair in normal forms for 400 random patterns with valuations 0 to 3 or inf and checks both failure directions.
+the pair in normal forms for 255 random patterns with valuations 0 to 3 or inf and checks both failure directions.
 
 *Corollary 1.* The two octonion halves of a zero divisor of A_4(K) have equal valuation: no zero divisor mixes
 Archimedean classes between its halves, which is the stratification that gororoba-open claim C-1521 leaves untested.

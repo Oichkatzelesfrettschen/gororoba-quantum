@@ -200,7 +200,7 @@ def criterion(x):
 
 
 def d4():
-    rng = random.Random(20261224)
+    rng = random.Random(21753)
     # (i) the criterion against exact ranks: x = (a, b) is a zero divisor iff a, b are pure, orthogonal, of equal
     # nonzero norm
 

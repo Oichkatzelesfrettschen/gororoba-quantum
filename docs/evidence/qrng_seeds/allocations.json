@@ -2031,6 +2031,13 @@
    "value": 38776,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 540
+  },
+  {
+   "path": "scripts/surreal_derive.py",
+   "name": "Random",
+   "value": 21753,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 41
   }
  ],
  "runtime": [
