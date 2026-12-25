@@ -526,6 +526,59 @@ def level_five_zero_divisor(item):
     return x if any(x) else None
 
 
+def vanishing_equations(supports):
+    """The terms (sign, coordinate, coordinate) of the 16 coordinates of (a, b)(c, d) and of the six dot products of its
+    halves, for halves with the given supports in e_1, ..., e_7; a coordinate is (half, index)."""
+    s = sign_table(16)
+    products = [[] for _ in range(16)]
+    for g, h in itertools.product((0, 1), repeat=2):
+        for m, n in itertools.product(sorted(supports[g]), sorted(supports[2 + h])):
+            i, j = 8 * g + m, 8 * h + n
+            products[i ^ j].append((s[i][j], (g, m), (2 + h, n)))
+    dots = [
+        [(1, (g, i), (h, i)) for i in sorted(supports[g] & supports[h])] for g, h in itertools.combinations(range(4), 2)
+    ]
+    return products, dots
+
+
+def balanced_signs(supports):
+    """Signs of the coordinates that give every nonempty equation terms of both signs, or None."""
+    products, dots = vanishing_equations(supports)
+    keys = [(h, i) for h in range(4) for i in sorted(supports[h])]
+    equations = [q for q in products + dots if q]
+    for signs in itertools.product((1, -1), repeat=len(keys)):
+        value = dict(zip(keys, signs, strict=True))
+        if all(len({e * value[x] * value[y] for e, x, y in q}) == 2 for q in equations):
+            return value
+    return None
+
+
+def check_term_conditions():
+    """Two patterns with all valuations 0 that meet Corollary 3 of D4 and the condition on the terms of each coordinate:
+    three halves in a plane, without balanced signs, and one with balanced signs. Neither has a vanishing product."""
+    plane = tuple(map(frozenset, ((1, 2), (1, 2), (1, 2), (4, 7))))
+    signed = tuple(map(frozenset, ((1, 2, 7), (1, 2, 6), (1, 3, 6, 7), (4, 5))))
+    for supports in (plane, signed):
+        products, dots = vanishing_equations(supports)
+        require(all(len(q) != 1 for q in products + dots), "no coordinate and no dot product has a single term")
+    require(balanced_signs(plane) is None and balanced_signs(signed) is not None, "the signs separate the two patterns")
+    units = tuple(map(frozenset, ((1,), (2,), (3,), (4,))))
+    require(any(len(q) == 1 for q in vanishing_equations(units)[0]), "(e1, e2)(e3, e4) has single terms")
+    # the signed pattern: these four coordinates are a_1 c_6 + b_2 d_5, a_1 d_5 + b_2 c_6, a_2 c_7 + b_1 d_4 and
+    # a_2 d_4 + b_1 c_7 up to sign, so c_6^2 = d_5^2 and c_7^2 = d_4^2, and N(c) = N(d) leaves c_1^2 + c_3^2 = 0
+    a, b, c, d = range(4)
+    want = {
+        7: {((a, 1), (c, 6)), ((b, 2), (d, 5))},
+        12: {((a, 1), (d, 5)), ((b, 2), (c, 6))},
+        5: {((a, 2), (c, 7)), ((b, 1), (d, 4))},
+        14: {((a, 2), (d, 4)), ((b, 1), (c, 7))},
+    }
+    products, _ = vanishing_equations(signed)
+    for k, terms in want.items():
+        require({(x, y) for _, x, y in products[k]} == terms, f"the terms of coordinate {k}")
+        require(len({e for e, _, _ in products[k]}) == 1, f"the terms of coordinate {k} have one sign")
+
+
 def d5():
     rng = random.Random(40052)
     # (i) x y = 0 in A_4: the four halves are pure and pairwise orthogonal, and the halves of y have equal norm
@@ -541,6 +594,7 @@ def d5():
     e3 = [F(int(i == 3)) for i in range(16)]
     e4 = [F(int(i == 8 + 4)) for i in range(16)]
     require(rank([cd_mul(x, e3), cd_mul(x, e4)]) == 2, "(e1, e2)(s e3, t e4) = 0 forces s = t = 0")
+    check_term_conditions()
     # (iii) level 5: (s z, t z)(y, 0) = 0 whenever z y = 0 in A_4, so the halves take any two scales
     z = [F(0)] * 16
     z[1] = z[10] = F(1)
@@ -588,8 +642,9 @@ def d5():
         require(level_five_bounded(w) and rank(left_matrix(w)) == want, f"rank of e1 + e18 + t (e3 + e19) at t = {t}")
     return (
         "D5: halves of 60 x 5 vanishing sedenion products are pure, pairwise orthogonal and of equal norm in each "
-        "factor; (e1, e2) and (e3, e4) meet these conditions and form no such pair; at level 5 (s z, t z) is singular "
-        "for every (s, t) != 0, e1 + e10 + c e2 is regular, and the bound 4 N(a) N(b) holds on "
+        "factor; (e1, e2) and (e3, e4) meet these conditions and form no such pair; two patterns of coordinates meet "
+        "the condition on terms too and carry no such pair, one of them with balanced signs; at level 5 (s z, t z) is "
+        "singular for every (s, t) != 0, e1 + e10 + c e2 is regular, and the bound 4 N(a) N(b) holds on "
         f"{len(both)} zero divisors with two nonzero halves"
     )
 
@@ -641,6 +696,20 @@ def sparse(entries):
     return x
 
 
+def real_part_bound(x):
+    """Corollary 4 of D6: mu^2 + 2 mu M <= nu^2 + 4 nu kappa + 4 alpha^2 + 4 beta^2, for mu = q_0^2 - s_0^2."""
+    p, q0, q, r, s0, s = x[1:8], x[8], x[9:16], x[17:24], x[24], x[25:]
+    m = dot(p, p) + dot(q, q) - dot(r, r) - dot(s, s)
+    mu, nu = q0 * q0 - s0 * s0, 2 * q0 * s0
+    alpha, beta, kappa = dot(p, r) - dot(q, s), dot(p, s) + dot(r, q), dot(p, r) + dot(q, s)
+    return mu * mu + 2 * mu * m <= nu * nu + 4 * nu * kappa + 4 * alpha * alpha + 4 * beta * beta
+
+
+def separate_planes(p1, q0, q2, r3, s4):
+    """p = p1 e1, q = q0 + q2 e2, r = r3 e3, s = s4 e4."""
+    return sparse({1: p1, 8: q0, 10: q2, 19: r3, 28: s4})
+
+
 def level_five_case(x):
     """(left rank, the three sharper laws) of x."""
     return left_rank(x), level_five_sharp(x)
@@ -668,6 +737,15 @@ def d6():
     # norms it keeps the three laws and is regular
     balanced = {1: 1, 8: 1, 24: F(1, 29), 26: F(41, 29)}
     named.append((balanced, (True, False, False)))
+    # p = p_1 e1, q = q_0 + q_2 e2, r = r_3 e3, s = s_4 e4 with small q_0, r and s: G is the sum of squares below plus
+    # 2 q_0^2 (p_1^2 + q_2^2 - r_3^2 - s_4^2), so x is regular for q_0 != 0; at q_0 = 0 and p_1 = q_2 it is singular
+    t = F(1, 1000)
+    apart = {1: 1, 8: t, 10: 1, 19: t, 28: t}
+    named += [(apart, (True, False, False)), (apart | {8: 0}, (True, False, True))]
+    for p1, q0, q2, r3, s4 in ((1, t, 1, t, t), (3, F(1, 2), -2, 1, F(2, 3)), (5, -1, 7, F(1, 9), 2)):
+        form = (q0**4 + 2 * q0**2 * (p1**2 + q2**2 - r3**2 - s4**2) + (p1**2 - q2**2 - r3**2 + s4**2) ** 2, 0)
+        require(level_five_forms(separate_planes(p1, q0, q2, r3, s4))[1] == form, "G on four separate units")
+    require(not real_part_bound(sparse(apart)) and real_part_bound(sparse(apart | {8: 0})), "Corollary 4 excludes q_0")
     got = ordered_map(check_level_five, [sparse(entries) for entries, _ in named], min_items=2)
     for (entries, want), parts in zip(named, got, strict=True):
         require(parts == want, f"parts of {entries}")
@@ -697,6 +775,7 @@ def d6():
         ({1: 1, 8: 2, 10: 1, 25: 2}, 28, every),
         ({1: 3, 10: 1, 18: 1, 25: 1}, 28, every),
         (balanced, 32, every),
+        (apart, 32, every),
         # e1 breaks the second law alone, (e1, e1) the third alone and the next element the first alone; the others
         # stand between a law and a weaker one, with a sum of areas or a product of norms in place of an area
         ({1: 1}, 32, (True, False, True)),
@@ -713,6 +792,12 @@ def d6():
     for (entries, want, laws), one, two in zip(cases, got[: len(cases)], got[len(cases) :], strict=True):
         require(one == two == (want, laws), f"the rank and the laws at {entries}")
     require(all(laws == every for laws in ordered_map(level_five_sharp, found)), "the sharper laws of level 5")
+    # Corollary 4 of D6 on the zero divisors above whose halves differ in norm, with the halves exchanged as well
+    singular = found + [x for x, (_, r, _) in zip(elements, cases, strict=True) if r < 32]
+    singular += [sparse(entries) for entries, (pure, q, g) in named if pure and (q or g)]
+    uneven = [x for x in singular if dot(x[:16], x[:16]) != dot(x[16:], x[16:])]
+    require(len(uneven) >= 8, "zero divisors with halves of different norm")
+    require(all(real_part_bound(y) for x in uneven for y in (x, x[16:] + x[:16])), "Corollary 4 of D6")
     return (
         f"D6: singular exactly when the real parts vanish and Q or G does, on {len(found)} kernel elements, as many "
         f"neighbors and {len(named)} named elements; the two forms of G agree on each; the sharper laws hold there"
