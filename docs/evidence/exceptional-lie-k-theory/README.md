@@ -34,7 +34,28 @@ Controls: E_8 with one image removed gives 1024 without `Q_1` of `x_3`, `x_15`, 
 x_9`, against 512. The count is blind to `Q_1 x_9 = x_3^4`, since `x_9 + x_3^3` is a cycle and the filtration of p. 31
 then collapses in both cases. Relation (2) on p. 29 prints `x_3^4`; p. 31 prints the same image as `x_4^3`, and the
 ring has no generator of degree 4. Relation (4) prints `Q_1 x_17 = 0` for E_8 beside `Q_1 x_17 = x_5^4` for E_8; the
-zero belongs to E_7, where `x_5^4 = 0`.
+zero belongs to E_7, where `x_5^4 = 0`. The next section derives both values.
+
+## The values of Q_1 from the Steenrod relations
+
+Araki and Shikata (1961, Theorem 2) choose generators with `x_5 = Sq^2 x_3`, `x_9 = Sq^4 x_5` and `x_17 = Sq^8 x_9`, and
+no group here has a class of degree 4, so `Sq^1 x_3 = 0`. The script writes `Q_1 = Sq^3 + Sq^2 Sq^1` on these classes in
+admissible form by the Adem relations and reads each word on `x_3`: it is zero when it ends in `Sq^1` or passes the
+degree of its class, and a square when it meets that degree.
+
+| Class | Surviving word on `x_3` | Value |
+|---|---|---|
+| `Q_1 x_3` | `Sq^3` | `x_3^2` |
+| `Q_1 x_5` | none | 0 |
+| `Q_1 x_9` | `Sq^6 Sq^3` | `x_3^4` |
+| `Q_1 x_17` | `Sq^10 Sq^5 Sq^2` | `x_5^4` |
+| `Sq^1 x_17` | `Sq^9 Sq^4 Sq^2` | `x_9^2` |
+
+Araki and Shikata leave open whether `Sq^2 x_15` is 0 or `x_17` (p. 619). Thomas (1964, Theorem 1) finds a generator
+with `Sq^2 x_15 = x_17` in E_6, E_7 and E_8, and then `Q_1 x_15 = Sq^1 x_17 + Sq^2 Sq^1 x_15 = x_9^2 + Sq^2 Sq^1
+x_15`. One derivation thus serves all five groups: each group's images of `x_3`, `x_5`, `x_9` and `x_17`, and the
+leading term of `x_15`, are these values cut by the heights of its ring, and the script refuses a table that differs.
+It refuses both misprints named above.
 
 ## Maps from G_2 to U have even winding on SU(2)
 
@@ -60,9 +81,14 @@ is a unit only at `i = p^r`.
 
 ## Limits
 
-The cohomology rings and the values of `Q_1` and `d_5` are inputs taken from Hodgkin's part II, which cites Araki,
-Borel, Shikata and Thomas; for E_7 and E_8 they are his (3.1) and the relations (2) to (7), pp. 29-30, read on the page
-images. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12 (1961), p. 61
-and Theorem 3.13; the E_8 ring was not compared with Araki and Shikata (1961). The script checks the degrees, that
-`Q_1` squares to zero, and the two printed dimensions, and does not derive the inputs. Evidence class: exact finite
-computation under cited inputs; the winding statement is a short proof from Theorem A.
+The cohomology rings and `d_5` are inputs taken from Hodgkin's part II, which cites Araki, Borel, Shikata and Thomas;
+for E_7 and E_8 they are his (3.1) and the relations (2) to (7), pp. 29-30, read on the page images. The rings agree
+with the primary sources on their page images: E_6 and E_7 with S. Araki, J. Math. Osaka City Univ. 12 (1961), p. 61
+and Theorem 3.13; E_8, with heights 16, 8, 4, 4, 2, 2, 2, 2, with S. Araki and Y. Shikata, Proc. Japan Acad. 37
+(1961), p. 619, Theorem 1. E. Thomas, Michigan Math. J. 11 (1964), p. 151, lists all five and prints `x_4` for the
+`x_5` of F_4.
+
+Three values of `Q_1` stay inputs: the term `Sq^2 Sq^1 x_15`, taken as zero; `Q_1 x_27 = x_15^2`; and the zeros on
+`x_23` and `x_29`. In E_8 the class `Sq^1 x_15` lies in degree 16, which holds `x_3^2 x_5^2` alone, so the first is 0
+or `x_3^6`. The script checks the degrees, that `Q_1` squares to zero, and the two printed dimensions. Evidence class:
+exact finite computation under cited inputs; the winding statement is a short proof from Theorem A.

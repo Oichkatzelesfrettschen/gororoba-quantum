@@ -109,6 +109,71 @@ def factor_homology(heights: dict[int, int], images: Images, shift: int) -> tupl
     return len(basis), len(basis) - 2 * rank(rows)
 
 
+def adem(a: int, b: int) -> set[tuple[int, ...]]:
+    """Sq^a Sq^b for 0 < a < 2b as admissible words."""
+    out: set[tuple[int, ...]] = set()
+    for j in range(a // 2 + 1):
+        if b - j - 1 >= a - 2 * j and math.comb(b - j - 1, a - 2 * j) % 2:
+            out ^= {(a + b - j, j) if j else (a + b,)}
+    return out
+
+
+def admissible(word: tuple[int, ...]) -> set[tuple[int, ...]]:
+    """A word of Steenrod squares as a sum of admissible words, each entry at least twice the next."""
+    for at, (a, b) in enumerate(itertools.pairwise(word)):
+        if a < 2 * b:
+            out: set[tuple[int, ...]] = set()
+            for middle in adem(a, b):
+                out ^= admissible(word[:at] + middle + word[at + 2 :])
+            return out
+    return {word}
+
+
+def on_x3(word: tuple[int, ...]) -> tuple[int, int] | None:
+    """The value of an admissible word on x3 as (generator, power of 2), or None for zero.
+
+    Used are Sq^1 x3 = 0, since no group here has a class of degree 4, x5 = Sq^2 x3, x9 = Sq^4 x5 and x17 = Sq^8 x9
+    (Araki and Shikata 1961, Theorem 2), Sq^n y = 0 above the degree of y and Sq^n y = y^2 at it."""
+    named = {(): 3, (2,): 5, (4, 2): 9, (8, 4, 2): 17}
+    if word in named:
+        return named[word], 1
+    below = 3 + sum(word[1:])
+    if word[-1] == 1 or word[0] > below:
+        return None
+    if word[0] < below:
+        raise ValueError(f"no relation gives the value of {word} on x3")
+    rest = on_x3(word[1:])
+    return rest and (rest[0], 2 * rest[1])
+
+
+def derived_images() -> dict[str, dict[int, int]]:
+    """Q_1 = Sq^3 + Sq^2 Sq^1 on x3, x5, x9 and x17, and Sq^1 x17, which is Q_1 x15 up to Sq^2 Sq^1 x15 once
+    x17 = Sq^2 x15 (Thomas 1964, Theorem 1)."""
+    names = {"x3": (), "x5": (2,), "x9": (4, 2), "x17": (8, 4, 2)}
+    cases = {f"Q_1 {name}": [(3, *word), (2, 1, *word)] for name, word in names.items()}
+    cases["Sq^1 x17"] = [(1, 8, 4, 2)]
+    out = {}
+    for name, words in cases.items():
+        terms: set[tuple[int, ...]] = set()
+        for word in words:
+            terms ^= admissible(word)
+        values = [value for term in sorted(terms) if (value := on_x3(term))]
+        if len(values) > 1:
+            raise ValueError(f"{name} is no monomial")
+        out[name] = dict(values)
+    return out
+
+
+def check_images(derived: dict[str, dict[int, int]]) -> None:
+    """The images each group is given must be the derived ones, cut by its own heights."""
+    for name, (_, heights, images) in GROUPS.items():
+        for source, case in ((3, "Q_1 x3"), (5, "Q_1 x5"), (9, "Q_1 x9"), (15, "Sq^1 x17"), (17, "Q_1 x17")):
+            # F_4 has x15 and no x17: its degree 18 holds no x9 to square
+            image = {d: e for d, e in derived[case].items() if e < heights.get(d, 0)}
+            if source in heights and images.get(source, {}) != image:
+                raise ValueError(f"the image of x{source} in {name} is not the one the Steenrod relations give")
+
+
 def winding(weights: list[int]) -> int:
     """Winding number on SU(2) = S^3 of a representation with these weights; the standard one, 1 and -1, gives 1."""
     return sum(w * w for w in weights) // 2
@@ -145,6 +210,8 @@ def binomials() -> bool:
 
 
 def build() -> dict[str, object]:
+    derived = derived_images()
+    check_images(derived)
     groups = {}
     for name, (lie_rank, heights, images) in GROUPS.items():
         total, first = homology(heights, images, 3)
@@ -162,6 +229,7 @@ def build() -> dict[str, object]:
     }
     return {
         "groups": groups,
+        "images_from_steenrod_relations": {k: {f"x{d}": e for d, e in v.items()} for k, v in derived.items()},
         "e8_q1_homology_without_one_image": dropped,
         "g2_winding": g2_windings(),
         "su2_square_of_standard": winding([2, 0, 0, -2]),
