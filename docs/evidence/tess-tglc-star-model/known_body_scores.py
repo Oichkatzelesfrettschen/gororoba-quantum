@@ -10,7 +10,8 @@ marks positions without meaning, which serve as a control beside the usable trac
 are 240 by 90 px wider than the core, so a body at 15 au stays inside. --offset moves every catalog position by
 DX, DY px: a run without bodies on its tracks, the known-bad input of the gate.
 judge prints the verdict of tess.known_body_gate and exits 0 for better, 1 for worse or a failed control, 3 for
-undecided. A scored body without its backward track, or a failed control, exits 1. NAMES joins body names by a
+undecided. A scored body without its backward track in either run, a body
+or control scored in one run only, or a failed control exits 1; the verdict on the common bodies is still printed. NAMES joins body names by a
 semicolon.
 Eight usable bodies bear a verdict on gross faults alone; the undecided verdict states the change they could show."""
 
@@ -64,6 +65,17 @@ def window_at(scores: np.ndarray, x: int, y: int) -> float:
     return float(part.max()) if part.size else math.nan
 
 
+def skip_reason(score: float, null_count: int, x: int, y: int, size: int) -> str:
+    """Why a track has no forced score: its window leaves the core, holds no finite score, or the null is too small."""
+    if not (1 <= x <= size - 2 and 1 <= y <= size - 2):
+        return "the window crosses the edge of the core"
+    if not math.isfinite(score):
+        return "no finite score in the window"
+    if null_count < 100:
+        return "fewer than 100 null places"
+    raise ValueError("the track has a score")
+
+
 def body_and_null(scores: np.ndarray, x: int, y: int) -> tuple[float, np.ndarray]:
     """The window maximum at the body and at every third pixel more than NULL_FAR px away."""
     peak = window_max(scores)
@@ -105,11 +117,7 @@ def score_cmd(
                 f = Forced(score, null)
                 print(name, body["class"], kind, f"score {score:.3f} z {f.z:.2f} p {f.p:.4f}", sep="\t", flush=True)
             else:
-                why = (
-                    "the window crosses the edge of the core"
-                    if not np.isfinite(score) and len(null) >= 100
-                    else "too few bins"
-                )
+                why = skip_reason(score, len(null), x, y, ccd.CORE)
                 print(name, body["class"], kind, f"skip: {why}", sep="\t", flush=True)
         scorer.release()
     np.savez_compressed(out, **kept)
@@ -130,30 +138,40 @@ def load(path: Path) -> dict[str, dict[str, Forced]]:
 
 def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: set[str]) -> int:
     old, new = load(before), load(after)
+    incomplete = False
+    for label, run in (("before", old), ("after", new)):
+        unchecked = sorted(set(run["usable"]) - set(run["backward"]))
+        if unchecked:
+            print(f"control missing in the {label} run: no backward track for", "; ".join(unchecked))
+            incomplete = True
     for group in ("usable", "lost", "backward"):
         once = sorted(set(old[group]) ^ set(new[group]))
         if once:
-            print(f"not compared, scored in one run only ({group}):", "; ".join(once))
-    both = set(old["usable"]) & set(new["usable"])
-    if not both:
-        print("no usable body is scored in both runs")
-        return 1
-    old["usable"] = {n: f for n, f in old["usable"].items() if n in both}
-    new["usable"] = {n: f for n, f in new["usable"].items() if n in both}
-    unchecked = sorted(set(new["usable"]) - set(new["backward"]))
-    if unchecked:
-        print("control missing: no backward track for", "; ".join(unchecked))
-        return 1
+            print(f"scored in one run only ({group}):", "; ".join(once))
+            incomplete = True
     broken = controls_hold(list(new["lost"].values()), list(new["backward"].values()))
     if broken:
         print("control failed:", "; ".join(broken))
         return 1
+    both = set(old["usable"]) & set(new["usable"])
+    if not both:
+        print("no usable body is scored in both runs")
+        return 1
     magnitude = {b["name"]: float(b["V"]) for b in read_bodies()}
-    result = judge(old["usable"], new["usable"], magnitude, found_before, found_after)
-    print(result.verdict, *result.reasons, sep="; ")
+    result = judge(
+        {n: f for n, f in old["usable"].items() if n in both},
+        {n: f for n, f in new["usable"].items() if n in both},
+        magnitude,
+        found_before & both,
+        found_after & both,
+    )
+    print("on the bodies scored in both runs:" if incomplete else "verdict:", result.verdict, *result.reasons, sep="; ")
     print("smallest visible change:", ", ".join(f"{k} {v:.2f}" for k, v in result.smallest_visible.items()))
     if result.untested_groups:
         print("too few bodies to test:", ", ".join(result.untested_groups))
+    if incomplete:
+        print("the two runs do not cover the same bodies and controls: no verdict")
+        return 1
     return EXITS[result.verdict]
 
 

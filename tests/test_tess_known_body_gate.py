@@ -99,6 +99,12 @@ class Budget(unittest.TestCase):
         with self.assertRaises(ValueError):
             score_budget(images[0], images[0], white, track, 30.0, 1.0)
 
+    def test_a_track_without_support_is_refused_before_any_division(self) -> None:
+        _, images, track = budget()
+        empty = tuple((f, np.zeros_like(w), u) for f, w, u in images)
+        with self.assertRaises(ValueError):
+            score_budget(empty[0], empty[1], np.ones((32, 32)), track, 30.0, 1.0)
+
     def test_bin_noise_ignores_slow_structure_and_empty_bins(self) -> None:
         cube = noise((400, 4, 4)) + np.linspace(0, 50, 400)[:, None, None]
         cube[7] = np.nan
@@ -234,31 +240,36 @@ class Command(unittest.TestCase):
         self.assertTrue(math.isnan(kbs.window_at(scores, 60, 60)))
         self.assertTrue(math.isnan(kbs.window_at(np.full((60, 60), np.nan), 30, 30)))
 
-    def test_bodies_scored_in_one_run_only_are_named_and_left_out(self) -> None:
+    def partial(self, folder: str, source: Path, drop: str, name: str) -> Path:
+        """A copy of a score file without the entries whose key starts with drop."""
+        with np.load(source) as data:
+            kept = {k: data[k] for k in data.files if not k.startswith(drop)}
+        path = Path(folder) / f"{name}.npz"
+        np.savez(path, allow_pickle=False, **kept)
+        return path
+
+    def test_runs_that_cover_other_bodies_or_controls_give_no_verdict(self) -> None:
         with tempfile.TemporaryDirectory() as d:
-            base = self.store(d, "base", 0.0)
-            with np.load(self.store(d, "down", -0.5)) as data:
-                kept = {k: data[k] for k in data.files}
-            name = next(k for k in kept if k.startswith("body|") and k.replace("body|", "backward|") in kept)
-            del kept[name], kept[name.replace("body|", "backward|")]
-            path = Path(d) / "fewer.npz"
-            np.savez(path, allow_pickle=False, **kept)
+            base, up = self.store(d, "base", 0.0), self.store(d, "up", 0.5)
+            body = next(b["name"] for b in kbs.read_bodies() if b["class"] == "usable")
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = kbs.judge_cmd(base, path, set(), set())
-            self.assertEqual(code, 1)
-            self.assertIn("not compared, scored in one run only (usable): " + name[5:], out.getvalue())
+                dropped = kbs.judge_cmd(base, self.partial(d, up, f"body|{body}", "dropped"), set(), set())
+            self.assertEqual(dropped, 1)
+            self.assertIn(f"scored in one run only (usable): {body}", out.getvalue())
+            self.assertIn("better", out.getvalue())
+            self.assertEqual(self.verdict(self.partial(d, base, f"body|{body}", "less"), up), 1)
+            self.assertEqual(self.verdict(self.partial(d, base, f"backward|{body}", "old"), up), 1)
+            self.assertEqual(self.verdict(base, self.partial(d, up, f"backward|{body}", "new")), 1)
+            self.assertEqual(self.verdict(base, up), 0)
 
-    def test_a_scored_body_without_its_backward_track_fails_the_comparison(self) -> None:
-        with tempfile.TemporaryDirectory() as d:
-            base = self.store(d, "base", 0.0)
-            with np.load(self.store(d, "up", 0.5)) as data:
-                kept = {k: data[k] for k in data.files}
-            dropped = next(k for k in kept if k.startswith("backward|"))
-            del kept[dropped]
-            path = Path(d) / "partial.npz"
-            np.savez(path, allow_pickle=False, **kept)
-            self.assertEqual(self.verdict(base, path), 1)
+    def test_each_skip_has_its_own_reason(self) -> None:
+        self.assertEqual(kbs.skip_reason(math.nan, 500, 0, 20, 60), "the window crosses the edge of the core")
+        self.assertEqual(kbs.skip_reason(math.nan, 50, 59, 20, 60), "the window crosses the edge of the core")
+        self.assertEqual(kbs.skip_reason(math.nan, 500, 30, 30, 60), "no finite score in the window")
+        self.assertEqual(kbs.skip_reason(1.0, 50, 30, 30, 60), "fewer than 100 null places")
+        with self.assertRaises(ValueError):
+            kbs.skip_reason(1.0, 500, 30, 30, 60)
 
     def test_peak_is_read_at_the_body_and_left_out_of_the_null(self) -> None:
         scores = np.zeros((60, 60))

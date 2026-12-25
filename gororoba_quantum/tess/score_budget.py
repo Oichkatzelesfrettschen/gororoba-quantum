@@ -80,10 +80,12 @@ def score_budget(
     limit = white_weight[y, x]
     all_white, used_white, weight = float(limit.sum()), float(limit[used].sum()), float(w1[used].sum())
     signal, clipped = float((f1 - f0)[used].sum()), float((u1 - u0)[used].sum())
-    plain_weight = float(w0[used].sum())
-    own = float(u1[used].sum()) / math.sqrt(weight) - float(u0[used].sum()) / math.sqrt(plain_weight)
     if not (used_white > 0 and weight > 0 and signal > 0):
         raise ValueError("the track carries no support or no signal")
+    plain_weight = float(w0[used].sum())
+    if not plain_weight > 0:
+        raise ValueError("the track carries no weight without the body")
+    own = float(u1[used].sum()) / math.sqrt(weight) - float(u0[used].sum()) / math.sqrt(plain_weight)
     return ScoreBudget(
         score=clipped / math.sqrt(huber_kappa() * weight) / null_width,
         white=amplitude * math.sqrt(all_white),

@@ -139,9 +139,10 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   without new noise; the sign-flip test reads the agreement of signs, so a loss that leaves the noise untouched is
   seen at any size.
 - A real change draws the noise again. Between V2k30 and V4 the seven bodies other than 523746 differ by a standard
-  deviation of 1.1 in z. As a rough scale, six faint bodies with that scatter show a mean change of about 0.8; it is
-  no boundary of the verdict, since the sign-flip test reads signs and magnitudes together: five falls of 0.01 and one
-  of 2.7 are worse at p 1/64 with a mean of 0.46.
+  deviation of 1.1 in z. As a rough scale, the gate's own figure 1.645 s / sqrt(n) gives 0.74 for six bodies with that
+  scatter, and 0.80 for the retained faint group, whose scatter is 1.19. It is no boundary of the verdict, since the
+  sign-flip test reads signs and magnitudes together: five falls of 0.01 and one of 2.7 are worse at p 1/64 with a
+  mean of 0.46.
 - A known-bad run on the images (the catalog positions moved by `--offset`) is not run in this record.
 
 ## Limits
