@@ -11,7 +11,8 @@ products (...((p_1 p_2) p_3)...) p_n reach it for every n.
 
 by 2|a||b| <= |x|^2 and 2|c||d| <= |y|^2. The bound is published: by Corollary 4.8 of Biss, Christensen, Dugger and Isaksen (*Eigentheory of Cayley-Dickson
 algebras*, Forum Mathematicum, 2009, arXiv 0905.2987) the eigenvalues of L_a* L_a at a unit vector a of A_n lie in [0, 2^(n-3)], so |xy| <= 2^((n-3)/2) |x| |y|, and by
-their Theorem 8.3 every value occurs.
+their Theorem 8.3 every value occurs. For right-nested products p_1 (p_2 (... p_n)) the bound is proved in Lean: `Tower.dot_nestedProduct_le_sedenion` in gororoba-math
+`lean/GororobaMath/CayleyDickson/NestedProductNorm.lean`, sha256 `6090400e5ecb9402af175a3a05341488333b324c3f6daaf31e31d445ba9febea`, commit ed6d8973a, which also states 2^((n-3)(m-1)) for m units at every level n >= 3.
 
 *Attained.* Let Z be the set of the 168 elements (+-e_a +- e_b)/sqrt(2), a < 8 < b, that lie in a zero product of two such elements. For each p in Z there is a q in Z with
 p q = sqrt(2) r and r in Z, by a check of all 168. Start at p_1 in Z and take p_(k+1) as the partner of the unit multiple of the product so far. Each step
