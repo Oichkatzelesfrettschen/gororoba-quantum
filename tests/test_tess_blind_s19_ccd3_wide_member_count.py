@@ -234,6 +234,20 @@ class RowIntervalsBounds(unittest.TestCase):
 
 
 class PlaneLimit(unittest.TestCase):
+    def test_a_slab_without_finite_generators_stops_the_count(self):
+        sky = SimpleNamespace(track=lambda frame, P, device: np.zeros((1, 2, 2)))
+        strips = {59: ("a",), 73: ("b",)}
+        world = SimpleNamespace(
+            frame=None, sky19=sky, space=SimpleNamespace(strips=strips), skies={"a": None, "b": None}
+        )
+        gen = np.full((2, 2), np.nan)
+        with (
+            unittest.mock.patch.object(mc.cs, "reference_params", return_value=None),
+            unittest.mock.patch.object(mc.cs, "generators", return_value=(gen, np.ones(2), np.ones(2))),
+            self.assertRaisesRegex(SystemExit, "not finite"),
+        ):
+            mc.slab_count(world, 0, 8.0, 10, None, 256, lambda *a: None)
+
     def test_count_checked_before_the_product(self):
         # 2,000,001 planes a side on three axes: the product would not fit in memory.
         with self.assertRaisesRegex(ValueError, "exceed 256"):
