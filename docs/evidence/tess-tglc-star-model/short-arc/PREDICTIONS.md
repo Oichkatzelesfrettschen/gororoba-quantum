@@ -290,3 +290,31 @@ in-sample: the seam pattern was found on its rest tracks.
 | rest tracks removed | 2 (1 to 5) | 0 when 4 or more rest tracks exist, or more than 5 |
 | share of eligible pairs lost against the duplicate rule alone | 0.003 (0.000 to 0.012) | more than 0.012 |
 | matched body-cores lost | 3 (0 to 8) | more than 8 |
+
+## Outcome of P7
+
+Row 5 ran after the push of commit a13e397715c501e721649578dfd9567fc1b33b78 (2026-12-25T19:38:49Z), which holds P7;
+its census log opens at 19:39:01Z and its first stack record is written at 19:52:58Z ([compare-row5.json](compare-row5.json), [seams-row5.json](seams-row5.json),
+search-ccd4-c2-5.json to search-ccd4-c5-5.json): the census holds 3086 candidates, each with a Horizons track, and 149
+eligible body-core pairs.
+
+| Claim (row 5, pooled) | Predicted | Measured | Outcome |
+|---|---|---|---|
+| threshold per core | 6.8 (6.3 to 8) | 6.92 to 7.26 | held |
+| share of eligible pairs recovered, with rule | 0.72 (0.60 to 0.83) | 117 of 149 = 0.785 | held |
+| share recovered, without rule | at most 0.03 above the ruled share | 120 of 149 = 0.805, 0.020 above | held |
+| unmatched share, with rule | 0.06 (0.03 to 0.10) | 13 of 316 = 0.041 | held |
+| unmatched share, without rule | 0.13 (0.08 to 0.20) | 42 of 361 = 0.116 | held |
+| rest, share of tracks, with rule | 0.02 (0.00 to 0.045) | 1 of 316 = 0.003 | held |
+| rest tracks within 4 px of a tile seam row | half or more when 4 or more rest tracks exist | 0 of 1 | not testable: 1 rest track |
+| chance rate primary, with rule | 0.035 (0.01 to 0.09) | 12, 9, 6 of 316, mean 0.028 | held |
+| route | passes with the rule | 0.785 recovered, 0.041 unmatched | held: passes |
+
+| Claim (row 5, seam rule after the duplicate rule) | Predicted | Measured | Outcome |
+|---|---|---|---|
+| rest tracks removed | 2 (1 to 5) | 0 of 1 | missed the range; the against condition (4 or more rest tracks) is not met |
+| share of eligible pairs lost | 0.003 (0.000 to 0.012) | 4 of 149 = 0.027 | missed; counts against |
+| matched body-cores lost | 3 (0 to 8) | 4 (283 to 279) | held |
+
+The duplicate rule is confirmed on row 5 by the lines of P7. The seam rule removes no rest track there and loses 4
+recovered pairs, more than twice the share predicted from rows 3 and 4; it is not adopted on this evidence.

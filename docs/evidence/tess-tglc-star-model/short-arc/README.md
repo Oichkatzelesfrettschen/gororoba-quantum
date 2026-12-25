@@ -1,10 +1,11 @@
 # Short-arc asteroid search on 3-day stacks, sector 19
 
 A blind shift-and-add of 3-day windows recovers catalogued main-belt asteroids in the star-subtracted sector 19 cubes of
-camera 1, and a rule that merges duplicate tracks brings the unmatched share under 10 percent on the rows of CCD 4 cores
-scored so far. Every result on this page is exploratory: predictions P1 to P6 are records without a commit.
-[PREDICTIONS.md](PREDICTIONS.md) holds them and P7, the confirmatory prediction for row 5 of CCD 4, committed before
-that row is searched.
+camera 1, and a rule that merges duplicate tracks keeps the unmatched share under 10 percent on rows 3 to 5 of CCD 4
+cores. Row 5 is the confirmatory pass: its prediction P7 is committed before the row is searched, and with the rule it
+recovers 117 of 149 eligible body-core pairs (0.785) and leaves 13 of 316 tracks unmatched (0.041). Every earlier result
+is exploratory: predictions P1 to P6 are records without a commit. [PREDICTIONS.md](PREDICTIONS.md) holds all of them
+and the outcome of each line of P7.
 
 ## Mechanism
 
@@ -29,7 +30,7 @@ that row is searched.
 ## Route
 
 TESS_EV is docs/evidence/tess-tglc-star-model and TESS_DATA the work directory of the CCD. --searches and --cache are
-directories outside the tree for a new run; the retained search records of rows 3 and 4 are in this directory.
+directories outside the tree for a new run; the retained search records of rows 3 to 5 are in this directory.
 
     python3 census.py 5 --cache CACHE                      # Horizons tracks of one row, one request in 1.1 s
     python3 search.py 2 5 4 --out SEARCHES                 # one core a run, on a CUDA card; repeat for cores 3 to 5
@@ -45,7 +46,20 @@ comparisons exactly in their pooled figures, cores, pairs and tracks; suppressio
 peaks and tracks of all eight CCD 4 cores from their maps; and a full rerun of core (2, 4) gives a record equal to the
 retained one in every field but the run time.
 
-## Results, all exploratory
+## Confirmatory result, row 5 of CCD 4
+
+| Cores (2 to 5, 5) | Without the rule | With the duplicate rule | With the seam rule after it |
+|---|---|---|---|
+| eligible pairs recovered, of 149 | 120 (0.805) | 117 (0.785) | 113 (0.758) |
+| tracks unmatched | 42 of 361 (0.116) | 13 of 316 (0.041) | 13 of 311 (0.042) |
+| rest tracks | 1 | 1 | 1 |
+
+The route passes with the duplicate rule and fails without it, by its limit of 0.10 unmatched
+([compare-row5.json](compare-row5.json)). The seam rule removes no rest track and loses 4 recovered pairs, against a
+predicted 0.003 share (at most 0.012), so it is not adopted on this evidence. Row 5 shares sector, camera, CCD, census
+rule and code with rows 3 and 4: it is a fresh set of cores, not an independent sector or camera.
+
+## Earlier results, all exploratory
 
 | Run | Result | Record |
 |---|---|---|
@@ -59,8 +73,7 @@ retained one in every field but the run time.
 | Seam rule after the duplicate rule, row 3 (in-sample) | 161 of 226 recovered; 20 of 344 unmatched; rest tracks 6 to 1 | [compare-row3.json](compare-row3.json) |
 | Seam rule after the duplicate rule, row 4 | 118 of 163 recovered; 16 of 338 unmatched; rest tracks 7 to 5 | [compare-row4.json](compare-row4.json) |
 
-A rest track is unmatched and not a copy. Rows 3 and 4 share sector, CCD, census and code, so row 4 is not an
-independent sector or camera.
+A rest track is unmatched and not a copy. Rows 3 and 4 share sector, CCD, census and code.
 
 Mechanism of the duplicates on row 3 ([row3-dup.json](row3-dup.json)): 38 of 45 unmatched second tracks share a window
 with the matched track, and lie a median 5.2 px from it, 5.1 px along the motion and 0.7 px across.
