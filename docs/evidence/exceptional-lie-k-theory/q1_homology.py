@@ -24,9 +24,13 @@ GROUPS: dict[str, tuple[int, dict[int, int], Images]] = {
     "E8": (
         8,
         {3: 16, 5: 8, 9: 4, 15: 4, 17: 2, 23: 2, 27: 2, 29: 2},
-        {3: {3: 2}, 9: {3: 4}, 15: {9: 2}, 27: {15: 2}},
+        {3: {3: 2}, 9: {3: 4}, 15: {9: 2}, 17: {5: 4}, 27: {15: 2}},
     ),
 }
+
+# Dimension of E_4 printed in Lemmas 3.2 and 3.3 (p. 30), where the class of x5 has height 4 in both groups.
+PRINTED_E4 = {"E7": 4 * 2**6, "E8": 4 * 2**7}
+X5_HEIGHT = 4
 
 
 def rank(rows: list[int]) -> int:
@@ -118,10 +122,12 @@ def build() -> dict[str, object]:
     for name, (lie_rank, heights, images) in GROUPS.items():
         total, first = homology(heights, images, 3)
         entry = {"rank": lie_rank, "cohomology": total, "q1_homology": first}
-        if name in {"E7", "E8"}:
-            # d_5 x5 = x5^2 acts on the powers of x5, a free tensor factor of the Q_1 homology
-            powers, left = homology({5: heights[5]}, {5: {5: 2}}, 5)
-            entry["d5_homology"] = first // powers * left
+        if name in PRINTED_E4:
+            if first != PRINTED_E4[name]:
+                raise ValueError(f"the Q_1 homology of {name} differs from the printed lemma")
+            # E_5 is free over the powers of x5; filtering by the cofactor bounds E_6 by H(powers) times its dimension
+            powers, left = homology({5: X5_HEIGHT}, {5: {5: 2}}, 5)
+            entry["e6_upper_bound"] = first // powers * left
         groups[name] = entry
     heights, images = GROUPS["E8"][1], GROUPS["E8"][2]
     dropped = {

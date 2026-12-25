@@ -14,20 +14,25 @@ The first mod 2 differential of the spectral sequence from `H*(G; F_2)` to `K*(G
 derivation of degree 3. `K*(G)` has no 2-torsion exactly when the last page has dimension `2^rank`. The script builds
 the monomial basis, applies `Q_1`, checks that it squares to zero and takes the rank over `F_2`.
 
-| Group | `H*(G; F_2)` | after `Q_1` | after `d_5` | `2^rank` |
+| Group | `H*(G; F_2)` | after `Q_1` | bound after `d_5` | `2^rank` |
 |---|---:|---:|---:|---:|
 | G_2 | 8 | 4 | - | 4 |
 | F_4 | 32 | 16 | - | 16 |
 | E_6 | 128 | 64 | - | 64 |
 | E_7 | 1024 | 256 | 128 | 128 |
-| E_8 | 32768 | 1024 | 256 | 256 |
+| E_8 | 32768 | 512 | 256 | 256 |
 
-`Q_1` alone suffices up to E_6. In E_7 and E_8 the class `x_5` has height 4 and 8, its powers survive `Q_1`, and
-`d_5 x_5 = x_5^2` leaves 2 of them, which removes the remaining factors 2 and 4.
+`Q_1` alone suffices up to E_6. For E_7 and E_8 the script requires the dimensions of Hodgkin's Lemmas 3.2 and 3.3 (p. 30),
+4 x 2^6 and 4 x 2^7, where 4 is the height of the class of `x_5` after `Q_1`. The next page is then free over the powers
+of that class, and `d_5 x_5 = x_5^2` leaves 2 of the 4. Filtering by the cofactor turns this into an upper bound, 2^7 and
+2^8, whatever `d_5` does to the other classes; the general inequality `dim >= 2^rank` (p. 20, (2)) makes it an
+equality. That last step is Hodgkin's (p. 31), and the script computes the bound alone.
 
-Controls: E_8 with one image removed gives 2048 without `Q_1 x15`, 2048 without `Q_1 x27`, 2048 without `Q_1 x3`, 1024 without `Q_1 x9`, against 1024. The
-count is blind to `Q_1 x_9 = x_3^4`, since `x_9 + x_3^3` is a cycle that can replace `x_9`. Page 31 prints that image as
-`x_4^3`; the ring has no generator of degree 4, and the degree 9 + 3 = 12 agrees with `x_3^4`.
+Controls: E_8 with one image removed gives 1024 without `Q_1` of `x_3`, `x_15`, `x_17` or `x_27`, and 512 without `Q_1 x_9`,
+against 512. The count is blind to `Q_1 x_9 = x_3^4`, since `x_9 + x_3^3` is a cycle and the filtration of p. 31 then
+collapses in both cases. Relation (2) on p. 29 prints `x_3^4`; p. 31 prints the same image as `x_4^3`, and the ring has no
+generator of degree 4. Relation (4) prints `Q_1 x_17 = 0` for E_8 beside `Q_1 x_17 = x_5^4` for E_8; the zero belongs to E_7,
+where `x_5^4 = 0`.
 
 ## Maps from G_2 to U have even winding on SU(2)
 
@@ -43,18 +48,18 @@ number, and 2 occurs.
 
 The nonzero `Q_1 x_3 = x_3^2` shows the same obstruction in cohomology. These windings are Dynkin indices (Dynkin 1952),
 and the 2 is the known Dynkin index of `G_2`, stated by Laszlo and Sorger (arXiv alg-geom/9507002v3, 8.7); no novelty is
-claimed. Falsifier: a map `G_2 -> U` of odd winding on this
-`SU(2)`.
+claimed. Falsifier: a map `G_2 -> U` of odd winding on this `SU(2)`.
 
 ## Projective unitary groups
 
-On the scalar circle of `U(p^r)` the i-th generator restricts to `C(p^r, i) y^i`. The script confirms
+On the scalar circle of `U(p^r)` the i-th generator, `1 <= i <= p^r`, restricts to `C(p^r, i) y^i`. The script confirms
 `v_p(C(p^r, i)) = r - v_p(i)` for p = 2, 3, 5, 7 up to 64, 81, 125 and 49, a case of Kummer's theorem. The coefficient is
 a unit only at `i = p^r`.
 
 ## Limits
 
 The cohomology rings and the values of `Q_1` and `d_5` are inputs taken from Hodgkin's part II, which cites Araki, Borel,
-Shikata and Thomas. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12
-(1961), p. 61 and Theorem 3.13; the E_8 ring was not compared with Araki and Shikata (1961). The script checks their degrees and that `Q_1` squares to zero, and does not derive them. Evidence
-class: exact finite computation under cited inputs; the winding statement is a short proof from Theorem A.
+Shikata and Thomas. The rings of E_6 and E_7 agree with the primary source, S. Araki, J. Math. Osaka City Univ. 12 (1961),
+p. 61 and Theorem 3.13; the E_8 ring was not compared with Araki and Shikata (1961). The script checks the degrees, that
+`Q_1` squares to zero, and the two printed dimensions, and does not derive the inputs. Evidence class: exact finite
+computation under cited inputs; the winding statement is a short proof from Theorem A.

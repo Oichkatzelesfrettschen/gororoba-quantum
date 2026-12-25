@@ -1,9 +1,10 @@
 {
   "e8_q1_homology_without_one_image": {
-    "x15": 2048,
-    "x27": 2048,
-    "x3": 2048,
-    "x9": 1024
+    "x15": 1024,
+    "x17": 1024,
+    "x27": 1024,
+    "x3": 1024,
+    "x9": 512
   },
   "g2_winding": {
     "rho_14": 8,
@@ -17,14 +18,14 @@
     },
     "E7": {
       "cohomology": 1024,
-      "d5_homology": 128,
+      "e6_upper_bound": 128,
       "q1_homology": 256,
       "rank": 7
     },
     "E8": {
       "cohomology": 32768,
-      "d5_homology": 256,
-      "q1_homology": 1024,
+      "e6_upper_bound": 256,
+      "q1_homology": 512,
       "rank": 8
     },
     "F4": {
