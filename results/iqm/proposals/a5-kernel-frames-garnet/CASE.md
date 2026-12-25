@@ -1,6 +1,6 @@
 # IQM Garnet: the A_5 kernel circuits in random Pauli frames on two stars
 
-Status: built. The owner approved the mock and the four jobs within the limits below, to follow the review chain (question tool, 2026-12-24). Nothing is submitted.
+Status: built; the mock run is done and free. The owner approved the mock and the four jobs within the limits below, to follow the review chain (question tool, 2026-12-24). No job went to the chip.
 
 - Case directory: [a5-kernel-frames-garnet](../../cases/a5-kernel-frames-garnet/cases.json), built by `scripts/iqm_kernel_frames.py`.
 - `cases.json` sha256 `e046394e34277eb6a69610f68aef1ccab9b7728496132b1d4da69a86dc70b7f9`; `prediction.json` sha256
@@ -57,6 +57,12 @@ A simulation returns the verdict of the errors planted in it: leakage reads "hid
 2. `garnet:mock`, one job: acceptance and the compile estimate only. The four jobs differ in seeds and qubits alone.
 3. `garnet`, the jobs in order, each collected before the next is sent. A cancelled or failed job, a billing above 8 s, or a changed calibration set stops the sequence.
 4. A new calibration set means `build --live`, a new digest and a new approval.
+
+## Mock run
+
+Job `first-a` ran on `garnet:mock` on 2026-12-25 (UTC) in `results/iqm/runs/2026-12-25T005319Z-garnet_mock-a5-kernel-frames-garnet-first-a`: 100 circuits completed, 0 credits, compile estimate 8.29 s against 7.96 s
+in the runtime model. The estimate of the mock runs above that of the chip: for the second-star case 8.12 s against 5.35 s, billed 6 s. The analysis refuses the run, as it must. The vendor returns no compiled form, so one pulse
+sequence for all frames rests on the submitted form and the vendor's published rule. The mock uses its own calibration set and keeps 25 percent of the shots, as its earlier runs did, so its counts say nothing about the chip.
 
 ## Residual risk
 

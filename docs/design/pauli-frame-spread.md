@@ -72,13 +72,13 @@ The verdict names a class, not a mechanism. Controls:
   shot noise, since the share follows the circuit that ran before (R squared 0.70 to 0.85, against 0.13 to 0.32 for the circuit after). The readings of equal circuits agree within 1.42 there, which bounds the effect on a reading;
 - all frames hold one sequence of pulses in the submitted form. The vendor's compiled form is not visible.
 
-Two stars and two operands give four verdicts. Frames are compared within a job, so a change of the chip between the two jobs of a star, which equal frames would show too, does not count as a difference; the frame mean of each job is reported. The nominal level of "differ" is 0.005 an operand. The factor 1.54 makes the test stricter: about 0.001 to 0.0015 at the drift of the simulation (reviewer's computation).
+Two stars and two operands give four verdicts. Frames are compared within a job, so a change of the chip between the two jobs of a star, which equal frames would show too, does not count as a difference; the frame mean of each job is reported. The nominal level of "differ" is 0.005 an operand. Its rate with equal frames, from 500 planted stars a row at the contrasts of the retained runs: at most 0.004 at the drift of the simulation, also when the chip moves a
+reading by 0.5 or 0.8 between the jobs, and 0.03 to 0.07 at twice that drift. Frames of s124 that spread by 0.45 read "differ" in 0.82 of the rows on the first star, in 0.81 with a jump of 0.5 as well.
 
 The compiled circuit and its frames differ in their pulses too: 142 against 124 SX pulses for a circuit of s124, 61 against 42 for one of s808. "Unresolved" therefore includes a bias of the compiled pulses that
 no frame shares. In the model the difference in length moves the readings by 0.015.
 
-**The second star is weak for one question.** At its contrast of 2026-12-24, frames of s124 that spread by 0.45 read "differ" in 0.19 of the runs, against 0.89 at the contrast of the first star on 2026-11-28 (reviewer's
-computation, 20,000 runs). "No difference seen" for s124 on that star is therefore no evidence of equal frames.
+**The second star is weak for one question.** At its contrast of 2026-12-24, frames of s124 that spread by 0.45 read "differ" in 0.26 of the rows, against 0.82 at the contrast of the first star on 2026-11-28. "No difference seen" for s124 on that star is therefore no evidence of equal frames.
 
 **Prediction.** O of s124 lies between +0.3 and +0.9 on the first star, and its frames spread by 0.3 to 0.5 on both. The verdict is open: the offsets of s808 change sign between runs, which favors
 "frame-dependent"; all offsets of s124 and s412 are positive, which favors "shared". An O of s124 within 3 standard errors of 4 on the first star counts against the stability of the displacement.
@@ -94,14 +94,14 @@ Garnet, one star, two jobs:
 | coherent errors, 0.05 rad per CZ phase | s124 | 0.56 | 0.21 | 0.06 | 0.69 | 0.60 | 0.27 | 0.03 | 0.02 | 0.07 |
 | coherent errors, 0.05 rad per CZ phase | s808 | 0.45 | 0.12 | 0.01 | 0.90 | 0.56 | 0.43 | 0.01 | 0.00 | 0.01 |
 | leakage, 0.05 of \|11> per CZ | s124 | 0.34 | 0.54 | 0.98 | 0.03 | 0.02 | 0.00 | 0.03 | 0.94 | 0.00 |
-| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.07 | 0.00 | 0.52 | 0.97 | 0.02 | 0.00 | 0.00 | 0.02 |
+| leakage, 0.05 of \|11> per CZ | s808 | 0.16 | 0.07 | 0.00 | 0.50 | 0.97 | 0.01 | 0.00 | 0.00 | 0.02 |
 | ZZ phase between spectator leaves, 0.06 rad per CZ | s124 | 0.56 | 0.18 | 0.04 | 0.23 | 0.61 | 0.10 | 0.00 | 0.04 | 0.26 |
 | ZZ phase between spectator leaves, 0.06 rad per CZ | s808 | 0.12 | 0.05 | 0.00 | 0.03 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
 | displacement of 0.75 in every circuit | s124 | 0.64 | 0.59 | 1.00 | 0.00 | 0.00 | 0.00 | 0.80 | 0.20 | 0.00 |
 | displacement of 0.75 in every circuit | s808 | 0.73 | 0.73 | 1.00 | 0.03 | 0.00 | 0.00 | 1.00 | 0.00 | 0.00 |
 | small errors, 0.01 rad | s124 | 0.22 | 0.17 | 0.01 | 0.00 | 0.96 | 0.00 | 0.00 | 0.01 | 0.02 |
 | small errors, 0.01 rad | s808 | 0.12 | 0.05 | 0.00 | 0.03 | 0.99 | 0.00 | 0.00 | 0.00 | 0.01 |
-| coherent errors and leakage of 0.02 | s124 | 0.56 | 0.34 | 0.29 | 0.65 | 0.48 | 0.19 | 0.08 | 0.21 | 0.04 |
+| coherent errors and leakage of 0.02 | s124 | 0.56 | 0.34 | 0.29 | 0.63 | 0.48 | 0.19 | 0.08 | 0.21 | 0.04 |
 | coherent errors and leakage of 0.02 | s808 | 0.44 | 0.12 | 0.00 | 0.89 | 0.57 | 0.42 | 0.00 | 0.00 | 0.01 |
 | coherent errors and a displacement of 0.4 | s124 | 0.67 | 0.27 | 0.16 | 0.69 | 0.47 | 0.32 | 0.05 | 0.10 | 0.05 |
 | coherent errors and a displacement of 0.4 | s808 | 0.59 | 0.39 | 0.63 | 0.90 | 0.15 | 0.22 | 0.32 | 0.30 | 0.00 |
@@ -127,7 +127,7 @@ Kingston, one star:
 
 - Frames bring the rms error of s124 from 0.56 to 0.21 under coherent errors. **Under leakage they raise it from 0.34 to 0.54.** Frames are no general repair.
 - Causes that act together spread over the classes. The two answers stay right one by one: a bias of the mean is reported in 0.63 of the runs on s808 when 0.4 is common to all circuits.
-- Four jobs on one star give "frame-dependent" on s124 in 0.47 of the coherent devices, two in 0.27. The rate counts devices without a displacement, too. The other classes gain little, so the four
+- Four jobs on one star give "frame-dependent" on s124 in 0.45 of the coherent devices, two in 0.27. The rate counts devices without a displacement, too. The other classes gain little, so the four
   jobs cover both stars.
 
 ## Reading of the Grover part
@@ -148,7 +148,7 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
 ## What each outcome changes
 
 - **Frame-dependent:** one compiled circuit is no measurement of a kernel dimension on that star. Later readings average over frames, provided F is not displaced on either operand.
-- **Shared or hidden:** the mean over frames is biased. The cause is one that every frame carries, such as leakage, relaxation or a pulse distortion, or the residue of a frame-dependent error that 20 frames did not average out (0.05 of the simulated coherent devices); the answer "frames differ" and more frames separate them. The next test varies the time between gates.
+- **Shared or hidden:** the mean over frames is biased. The cause is one that every frame carries, such as leakage, relaxation or a pulse distortion, or the residue of a frame-dependent error that 20 frames did not average out (0.06 of the simulated coherent devices); the answer "frames differ" and more frames separate them. The next test varies the time between gates.
 - **Quiet:** no bias of 0.3 is resolved on that day. Half of the simulated coherent devices read "quiet" too, so it does not say that the earlier offsets were passing states of the chip.
 - **The two Garnet stars:** the same class on both withdraws the statement that the displacement belongs to the first star.
 - **Kingston against Garnet:** the same sign and class on both chips points to the circuits, a difference to the chip.

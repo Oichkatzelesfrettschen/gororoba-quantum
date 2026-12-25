@@ -79,13 +79,16 @@ This read covered the superseded design. The owner then asked for further reads 
 
 ## GLM 5.3 through vibe, head 56d8f0bc6
 
-The sign-in limit ended the read after 13 minutes, before a verdict. The findings below come from its session log.
+The sign-in limit ended the read after 13 minutes, before a verdict. The findings below come from its session log, whose last note ranks them.
 
 | Finding | Disposition |
 |---|---|
 | The compiled circuit plays 142 SX pulses and its frame 124 (61 and 42 for s808); the simulation timed every PRX as one pulse, so it had the order of the lengths reversed | Fixed: the simulation counts the pulses, with a test. The reading of the compiled circuits moves by 0.015. The plan states the difference |
 | "Differ by chance at level 0.005" overstates the rate; it computed 0.001 to 0.0015 | Fixed in the text |
 | The 0.18 "that relaxation gives s124" has no source; the calibrated model gives 0.08 to 0.09 | Fixed: the number is the simulated frame mean with relaxation and small errors |
+| The simulated s808 rows use the circuits of the case of 2026-11-28; the frame case sends those of 2026-11-30, whose s808 circuits differ (s124 is the same) | Fixed: the simulation takes the circuits and the calibration of the case that is sent. The rule and the jobs are untouched |
+| The second reading of the repeated frame is not reported | Fixed: both readings stand in the report |
+| The kept share of 0.72 is that of the second star; the first kept 0.89 | Kept: the simulated errors of the first star are about 6 percent too large |
 | The overrun of 1.5 clears the cancel threshold by 0.06 s | Known: the shots were set to 4,800 for this check. A job that is cancelled stops the sequence |
 
 It confirmed the retained table with its own code, the digests, the build, the selector bit, the seeds, the star of the second case and the cost range.
@@ -115,3 +118,23 @@ It recomputed the retained table from the raw shots with its own parser and conf
 | Kept shots (fix first): equal copies scatter by 12 to 25 times shot noise; the share follows the circuit before (R squared 0.70 to 0.85), not the one after (0.13 to 0.32) | Fixed: the control compares frames with equal copies. The residual excitation as its cause is a hypothesis |
 | Submission path: collect returns 0 for a cancelled job, no command compares the calibration set or the balance, and a cancel can bill 14 s | The session reads all three before each job; the bill is stated under residual risk |
 | Circuits: a separate simulator reads all 400 circuits from the case files; every selector difference agrees within 5.5e-11 and every digest matches | No finding |
+
+Two smaller results of these readers: within equal copies of 2026-12-24 the kept share and the selector share correlate (r = 0.31, p = 0.0016; the other runs 0.17 and -0.10, p = 0.13 and 0.37), unresolved; and a collect command
+can end on a network error while the job runs, so it is repeated at once and never replaced by a submission.
+
+Rates after the repairs (500 planted stars a row, retained contrasts): equal frames "differ" in at most 0.004 with a jump of 0.5 or 0.8 between the jobs, and in 0.03 to 0.07 at a drift of 0.01; the interval of O covers 0.93 to 0.98
+(1.96 errors); frames of s124 with a spread of 0.45 "differ" in 0.82 on the first star, 0.81 with a jump of 0.5 as well, and 0.26 on the second.
+
+## Advisor, head d48c4ac88
+
+| Finding | Disposition |
+|---|---|
+| The simulated tables predate the comparison within a job | Regenerated |
+| The repairs are shown by single planted tables; compute the rates | Done, see above |
+| A cancelled job can bill 7.0 credits, above the 6.5 the owner saw; the case asks for a new approval after a new calibration set | Both go to the owner before a paid job |
+| The GLM session was read in part | Read to its ranked list; two findings added |
+| Read the mock run for the pulse rule and a compiled form | The vendor returns counts, shots and estimates, and no compiled form; stated in the case |
+
+## Mock run of first-a, one reader of the records
+
+Proceed: the submitted body holds the 100 circuits of the case. It expects 6 s billed for a chip job, with 6 to 9 s possible by the scatter of the earlier runs, so the stop above 8 s can trigger without a fault.

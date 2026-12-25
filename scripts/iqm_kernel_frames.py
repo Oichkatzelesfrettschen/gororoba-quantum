@@ -252,6 +252,12 @@ def judge(tables: list[Table]) -> dict[str, Any]:
             **numbers,
             "frames_by_job": [number(v) for v in by_job],
             "equal_circuits": {"chi_square": round(total, 2), "freedom": freedom},
+            "repeated_frame": [
+                [number(v) for v in 8 + 8 * plan.ratio(pair[..., 0] / pair[..., 1]) - exact]
+                for t in tables
+                for again in rows(t, "r")
+                for pair in [np.array([rows(t, "f")[0], again], dtype=float)]
+            ],
             "single_frames": [number(v) for v in 8 + 8 * plan.ratio(framed[..., 0] / framed[..., 1]) - exact],
         }
     return out

@@ -41,6 +41,7 @@ import grover4_depth as grover  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 FIRST_STAR = "a5-complex-kernel-garnet"
+SENT = "a5-complex-kernel-garnet-replicate"  # the compiled form the frame case sends; s808 differs from FIRST_STAR
 RETAINED = {
     "first star, 2026-11-28": "2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel",
     "first star, 2026-11-30": "2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel",
@@ -78,7 +79,7 @@ def kingston_device(placement: int) -> model.Device:
 
 
 def device_of(machine: str, index: int) -> model.Device:
-    device = model.Device(FIRST_STAR) if machine == "garnet" else kingston_device(index % 3)
+    device = model.Device(SENT) if machine == "garnet" else kingston_device(index % 3)
     device.count_pulses = True
     return device
 
