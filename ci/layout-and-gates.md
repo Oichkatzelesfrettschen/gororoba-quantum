@@ -12,10 +12,10 @@ parts `working/azure-results/**/*.tgz.part*`. A bulk file outside these patterns
 fetched until a pattern names it; the relation files, receipts and `.sha256` digests stay, since the A5 tests and
 findings ledger read those. `lint` and `types` fetch docs/ and results/ as their Python files
 only. Checkout took about 200 s of every job before (pull request 1008). A check that starts reading an excluded file
-adds it back to its job's pattern list. The `raw/` folders, circuits and `record.json` files of results/live (5.7 GB)
-stay out as well, except those that ci/test_live_records.txt names; a test that starts to read another run fails by its
-missing file, and its author adds that file to the list, or marks the
-test `nightly` when it reads tens of megabytes: `sh ci/pr_checks.sh tests` deselects that marker and `full.yml` runs it.
+adds it back to its job's pattern list. The jobs of full.yml that run pytest fetch all of results/live. A test that reads tens of megabytes of retained
+records carries the `nightly` marker: `TEST_SHARD=K/N` deselects it, and the `core`, `scripts` and unsharded
+selections that full.yml uses run it. ci/test_live_records.txt lists the live files the tests read, the patterns a
+sparse checkout adds to run them without the rest of results/live.
 
 The modules run from gororoba_quantum/, a flat module as a script and the
 factoring/ package with `-m`, and form no installable
@@ -61,9 +61,10 @@ replay, a `sha256sum -c` of committed files, a source-registry or reading-copy
 check against the gororoba-documents repositories, a research script run end to
 end) is an on-demand gate of [ci/gates.json](gates.json) (On-demand gates
 in [ci/AGENTS.md](AGENTS.md#on-demand-gates)), since it fails on state the pull request did not change.
-tests/providers/ holds the provider-library regressions, run in `tests` like
-any other test, so a pull request that bumps a pin in requirements.txt or
-ci/requirements-ci.txt runs them under the new versions. ci/provider_surface.py
+tests/providers/ holds the provider-library regressions, run by `sh ci/pr_checks.sh tests` like
+any other test, so the nightly full.yml run after a pin bump in requirements.txt or
+ci/requirements-ci.txt runs them under the new versions; a pull request that bumps a pin dispatches
+full.yml on its branch first (`gh workflow run full.yml --ref BRANCH`). ci/provider_surface.py
 scans gororoba_quantum/, scripts/ and ci/ at run time through parallel.py, and
 test_surface.py resolves every name the code imports from a pinned provider
 library (Qiskit, Aer, qiskit-ibm-runtime, samplomatic, Perceval, exqalibur,
@@ -73,7 +74,7 @@ resolve, with the reason. One file per library
 exercises the calls the code makes against answers fixed by construction (a Bell
 pair's support, the Hong-Ou-Mandel zero, a certain readout flip), locally and
 without credentials.
-`types`, `tests` and `contracts` restore the pinned venv through
+`types` and the pytest jobs of full.yml restore the pinned venv through
 .github/actions/pins-venv, under a cache key that hashes the venv's inputs, and
 build it with ci/install_pins.sh on a miss; a push to main saves it where later
 pull requests restore it. Branch protection on main requires `lint` and `types`
@@ -95,7 +96,7 @@ types and tests), an unset one takes the host environment, and a drifted one
 exits 2 naming the differing pins and the command that runs the lane under
 the host environment.
 
-No workflow runs a schedule. The two crons that remain, quandela-schedule.yml
+full.yml is the one workflow that checks the tree on a schedule. The two other crons, quandela-schedule.yml
 and quandela-record-watch.yml, operate provider jobs and check no gate.
 `ci/premerge_gates.py` runs the fast gates of ci/gates.json on the merge of a
 branch into main, locally, to catch two branches that merge without a textual

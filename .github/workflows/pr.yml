@@ -1,7 +1,7 @@
 name: pr
 
-# Checks of every pull-request push and every push to main, through ci/pr_checks.sh: lint, types and spelling, each
-# under 45 s of job time (owner, 2026-12-25). The test shards and the contract suites measured 78 to 92 s a job, so
+# Checks of every pull-request push and every push to main, through ci/pr_checks.sh: lint and types, and spelling on
+# pull requests, each under 45 s of job time (owner, 2026-12-25). The test shards and the contract suites measured 78 to 92 s a job, so
 # full.yml runs them each night on main with the whole suite. The
 # gates of ci/gates.json (record replays, digest and source checks, research-script runs) run on demand, and no workflow
 # compiles Rocq.

@@ -18,7 +18,7 @@ here is [repository-layout-reconciliation](repository-layout-reconciliation.md).
 
 The measurements describe the CI as it stood when they were taken: a nightly and weekly audit, selection of
 gates by reach under a 900 s budget, and a gate ledger. That machinery is gone. `pr.yml` runs lint, types and
-the unit tests on each ready pull request and each push to main, every gate of `ci/gates.json` runs on demand,
+spelling on each pull request, `full.yml` runs the unit tests and the contract suites nightly, every gate of `ci/gates.json` runs on demand,
 and no workflow compiles Rocq: the retained bundles replay on demand from gororoba-math ([ci/AGENTS.md](../../ci/AGENTS.md)). The
 verdict column and the sections "What the CI is for" and "Falsifiers" below state the present rule.
 
@@ -71,7 +71,7 @@ The purpose, stated so a researcher can read it, is three questions:
 
 | Question | Who answers it | When |
 |---|---|---|
-| Does this change keep the contracts of the tree? | `pr.yml`: `tests` (unit tests on synthetic inputs, providers mocked); `lint` and `types` run beside it | every pull request and every push to main; `full.yml` runs the x64 suite nightly |
+| Does this change keep the contracts of the tree? | `full.yml`: the unit tests (synthetic inputs, providers mocked) and the contract suites; `pr.yml`: `lint` and `types` | `full.yml` nightly on x64 and arm64; `pr.yml` on every pull request and every push to main |
 | Does a proof still compile? | `ci/check_rocq.sh` of gororoba-math, which holds the sources; the retained bundles replay through its `ci/replay_quantum_bundles.sh` | a pull request in gororoba-math; on demand here |
 | Do the retained artifacts behind each claim still replay? | `sh ci/pr_checks.sh gates`, by hand | after a pin or producer change |
 
@@ -106,7 +106,7 @@ check that already runs, a runbook that already exists, or a fact a file already
 
 ### Checks that replace text and already run
 
-`lint`, `types`, `tests` (`pr.yml`); `tests/ci/test_seed_provenance.py`; `core-611` for links and
+`lint`, `types` (`pr.yml`), the test suite (`full.yml`); `tests/ci/test_seed_provenance.py`; `core-611` for links and
 anchors; `core-plan-tracker`; `scripts/approved_run.sh`; ruff `S101` for stripped asserts; the
 vectorized-fits equivalence gate; the Rocq gate of gororoba-math, which compiles each pull request that touches a
 proof source.
@@ -203,8 +203,8 @@ the private gororoba-documents-private repository.
 Shared history. Branch, pull request, merge commit (merge_method=merge). Retarget a stacked PR to main
 before deleting its base. Codex is the only hosted reviewer: one @Codex review per head, a second only
 when the operator review changed code; reply Fixed in <commit>, Refuted: <source line> or Boundary:
-<limit, issue>, then workspace/resolve_answered_threads.sh in gororoba-infrastructure. The four pr.yml
-checks admit a merge; no local gate run precedes a push. Procedure: docs/runbooks/codex-review-loop.md.
+<limit, issue>, then workspace/resolve_answered_threads.sh in gororoba-infrastructure. The pr.yml
+checks (lint, types, spelling) admit a merge; no local gate run precedes a push. Procedure: docs/runbooks/codex-review-loop.md.
 
 Claims. A mock or --native-dry-run timing never enters a claim or a measured figure. Every new seed
 comes from a registered QRNG draw through qrng_seeds.add_seed_argument or a ledger row; a seed that

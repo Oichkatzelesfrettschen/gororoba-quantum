@@ -1,5 +1,5 @@
-# Sparse-checkout patterns, added after those of pr.yml: the raw files, records and circuits of results/live that
-# tests/ reads. A test that starts to read another run fails in pr.yml by its missing file; name that file here.
+# Sparse-checkout patterns: the raw files, records and circuits of results/live that tests/ reads. No workflow
+# applies them since full.yml fetches all of results/live; a sparse local checkout adds them to run the tests.
 /results/live/2026-10-12T055624.091217Z/isa.qpy
 /results/live/2026-10-12T055624.091217Z/raw/
 /results/live/2026-10-12T055624.091217Z/record.json
