@@ -37,6 +37,9 @@ homotopy, and as the map is null it is ZD_n v S^(2k) v S^(2k). So ZD_n is a retr
 
 At n = 4 the third part fails: F_3 = 1 has no zero, and ZD_4 = V_2(R^7) has a nonzero product of degrees 5 and 6 modulo 2.
 
+A check at n = 5: the piece S(Q) = V_2(R^15) has classes x_13 and x_14 modulo 2 with x_13 x_14 != 0. In ZD_5 every product vanishes, so x_13 must not extend from S(Q) to ZD_5. Its dual cycle is the
+unit sphere of the isotropic space {(w, 0, 0)}, which is the sphere the plane of zeros makes null in ZD_5.
+
 ## Number of pieces
 
 | n | Dimension of A_n | Real dimension of ZD_n | Connected up to degree | F_n |

@@ -141,17 +141,39 @@ def zero_of(n: int, rng: np.random.Generator) -> Array:
     raise AssertionError("no zero found")
 
 
-def factors(n: int, rng: np.random.Generator) -> list[list[Any]]:
-    """Degree, multiplicity and a found smooth point of each factor of F_n on a random plane."""
-    d, m = (1 << (n - 2)) - 2, (1 << (n - 1)) - 1
+CHUNK = 256
+
+
+def plane(n: int) -> tuple[Array, Array, Array]:
+    """The random plane a x + b y + c of level n, from its own seed."""
+    m = (1 << (n - 1)) - 1
+    rng = np.random.default_rng(100 + n)
     a, b, c = (rng.integers(1, P, (1, m)) for _ in range(3))
-    nodes = np.arange(1, d + 2)
+    return a, b, c
+
+
+def grid(n: int) -> tuple[Array, Array]:
+    nodes = np.arange(1, (1 << (n - 2)))
     xs, ys = (t.ravel() for t in np.meshgrid(nodes, nodes, indexing="ij"))
-    values = np.concatenate(
-        [cofactor(n, (a * xs[s : s + 256, None] + b * ys[s : s + 256, None] + c) % P) for s in range(0, len(xs), 256)]
-    )
+    return xs, ys
+
+
+def plane_chunk(item: tuple[int, int]) -> list[int]:
+    """F_n at the grid points start .. start + CHUNK - 1 of the plane of level n."""
+    n, start = item
+    a, b, c = plane(n)
+    xs, ys = grid(n)
+    x, y = xs[start : start + CHUNK, None], ys[start : start + CHUNK, None]
+    return [int(v) for v in cofactor(n, (a * x + b * y + c) % P)]
+
+
+def factors(item: tuple[int, list[int]]) -> list[list[Any]]:
+    """Degree, multiplicity and a found smooth point of each factor of F_n on its plane, from its values."""
+    n, values = item
+    d = (1 << (n - 2)) - 2
+    nodes = np.arange(1, d + 2)
     inv = nmod_mat(d + 1, d + 1, [pow(int(x), e, P) for x in nodes for e in range(d + 1)], P).inv()
-    coeffs = inv * nmod_mat(d + 1, d + 1, [int(v) for v in values], P) * inv.transpose()
+    coeffs = inv * nmod_mat(d + 1, d + 1, values, P) * inv.transpose()
     ctx = nmod_mpoly_ctx.get(("x", "y"), modulus=P, ordering=Ordering.lex)
     poly = ctx.from_dict({(i, j): int(coeffs[i, j]) for i in range(d + 1) for j in range(d + 1) if int(coeffs[i, j])})
     found = []
@@ -168,6 +190,13 @@ def factors(n: int, rng: np.random.Generator) -> list[list[Any]]:
                 break
         found.append([int(factor.total_degree()), int(multiplicity), smooth])
     return sorted(found)
+
+
+def plane_factors(levels: list[int]) -> list[list[list[Any]]]:
+    items = [(n, s) for n in levels for s in range(0, len(grid(n)[0]), CHUNK)]
+    values = ordered_map(plane_chunk, items, min_items=2)
+    per_level = [(n, [v for (m, _), chunk in zip(items, values, strict=True) if m == n for v in chunk]) for n in levels]
+    return ordered_map(factors, per_level, min_items=2)
 
 
 def determinant_holds(n: int, rng: np.random.Generator) -> bool:
@@ -212,12 +241,14 @@ def level(n: int) -> dict[str, Any]:
         row["plane"] = bool((cofactor(n, join(free, nought, np.repeat(zero, 4, axis=0))) == 0).all())
         row["plane_control_vanishes"] = bool((cofactor(n, join(free, nought, other)) == 0).any())
     row["norm_divides"] = int(cofactor(n, null_vector(rng, m))[0]) == 0
-    row["factors"] = factors(n, rng)
     return row
 
 
 def record() -> dict[str, Any]:
-    return {"schema": SCHEMA, "prime": P, "levels": ordered_map(level, list(LEVELS), min_items=2)}
+    rows = ordered_map(level, list(LEVELS), min_items=2)
+    for row, found in zip(rows, plane_factors(list(LEVELS)), strict=True):
+        row["factors"] = found
+    return {"schema": SCHEMA, "prime": P, "levels": rows}
 
 
 EXPECTED_FACTORS = {
@@ -248,7 +279,7 @@ def verify(data: dict[str, Any]) -> None:
 def self_test() -> None:
     z = np.array([[1, 0, 0, 0, 0, 0, 0]], dtype=np.int64)
     require(int(cofactor(4, z)[0]) == 1, "F_4(e_1) = e_1.e_1")
-    require(level(4)["factors"] == EXPECTED_FACTORS[4], "level 4")
+    require(plane_factors([4]) == [EXPECTED_FACTORS[4]], "level 4")
     require(int(pfaffian(np.array([[[0, 2], [P - 2, 0]]], dtype=np.int64))[0]) == 2, "Pfaffian of a 2 x 2 block")
 
 

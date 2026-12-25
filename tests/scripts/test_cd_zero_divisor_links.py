@@ -31,8 +31,10 @@ def test_self_test_passes() -> None:
     record.self_test()
 
 
+@pytest.mark.audit
 def test_level_five_recomputes() -> None:
-    require(record.level(5) == load()["levels"][1])
+    expected = {key: value for key, value in load()["levels"][1].items() if key != "factors"}
+    require(record.level(5) == expected)
 
 
 def test_quartic_and_quadric_at_level_five() -> None:
@@ -56,3 +58,7 @@ def test_verifier_rejects_a_changed_entry(index: int, key: str, value: object) -
     data["levels"][index][key] = value
     with pytest.raises(AssertionError):
         record.verify(data)
+
+
+def test_factors_of_a_product_are_found() -> None:
+    require(record.plane_factors([5]) == [record.EXPECTED_FACTORS[5]])
