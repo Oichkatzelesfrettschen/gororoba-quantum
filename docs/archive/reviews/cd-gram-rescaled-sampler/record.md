@@ -57,3 +57,39 @@ Tier T3 (`workspace/review_tier.py`). Brief: [brief.md](brief.md). Each finding 
    R7 (the monomial control) holds to the micro-bit; R8 fails on five small-x cells, recorded as statement 6.
 6. **Non-blocking: stale titles and the opencode attempt.** Fixed: the README title, motivation and evidence lines and the PR
    title describe six samplers; attempts.tsv records one completed auto-t3 reader (deepseek-v4.1-flash, high, exit 0).
+
+## The Advisor, on e2af37b87
+
+1. **Winner counts from rounded logarithms.** Confirmed: the tie support's k = 224 cell went to the rescaled sampler by dict
+   order. Fixed: the producer writes lowest, the exact minimum of E[X^2] N^2 over the six samplers, validated within 80
+   micro-bits; the counts read 36, 21, 3 and 2.
+2. **No failing control through the new samplers' wiring.** Confirmed: a centered alpha of letters + m, a Pauli-grouped
+   centered alpha without the 1 / 2^n factor, and centered q built with the monomial weights each passed. Fixed: sampler_values
+   carries every sampler's alpha, q and truncation, and the wiring control at n = 4 checks each against an explicit letter list
+   (alpha the sum of absolute coefficients, the letters rebuilding the operator, q_i from traces of Kronecker powers). All
+   fifteen named mutants, run from temporary copies of the producer, fail the self-test:
+
+   | Mutant | Failing check |
+   |---|---|
+   | identity weight without abs | identity weight abs(2048 m - F) |
+   | constant second moment | E[X^2] / N^2 by word enumeration |
+   | alpha dropped from the Chebyshev N | N recurrence |
+   | defect letters dropped | m I plus the defect letters rebuild A |
+   | one order per defect pair | m I plus the defect letters rebuild A |
+   | h doubled | the truncation uses h = exact_floor / 2048 |
+   | h raised by 1/2048 | the truncation uses h = exact_floor / 2048 |
+   | L = k | L is least |
+   | series J lowered by one | J |
+   | alpha dropped from the series N | N against the frontier record |
+   | wrong index in the binomial shift | the shift identity against enumeration |
+   | unsigned Pauli eigenvalues | the Pauli route against enumeration |
+   | centered alpha of letters + m | centered: alpha |
+   | Pauli-grouped centered alpha without 1 / 2^n | pauli_centered: alpha |
+   | centered q with monomial weights | centered: N and E[X^2] / N^2 against explicit letters |
+
+   The README states the self-test controls and leaves the mutant list to this record.
+3. **Stale README claims.** Fixed: the self-test paragraph matches the code (every degree; powers 1 and 2 by enumeration; the
+   wiring control to each truncation degree), the 0.267 bound names the three added series, the truncation degree names J up
+   to 148, and the R7 sentence names how the two routes differ.
+4. **Final-head verification.** Rerun after the regeneration: ruff, mypy on both files, 16 tests in 4.3 s (the row is cached),
+   the self-test in 2.6 s, --out 388 s and --check 390 s; the seconds files carry these values.

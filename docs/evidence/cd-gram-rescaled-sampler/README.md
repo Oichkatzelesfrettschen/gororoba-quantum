@@ -44,15 +44,15 @@ centered one (c = 0, w = 1). The rescaled values equal those of the earlier rout
 
 Every word is a product of the identity and signed permutation matrices, so |tr W| / 2^n <= 1, X^2 <= N^2 and
 S(eps) = E[X^2] / eps^2 <= N^2 / eps^2, as for the monomial sampler, with this estimator's N. The self-test runs on a support at n = 4 (m - h > 0) and
-one at n = 5 (m - h < 0). It checks that m I plus the defect letters rebuild A, that every truncation uses h = exact_floor / 2048
-with tr B / 2^n = (m - h) / h, that the full sum over l = 0 to k equals the moment at k = 8 and 16, that the block route and
-the Pauli route give the q_1 and q_2 of word enumeration, that the Pauli strings rebuild A, and that N equals
-sum |gamma_l| |T_l(i alpha)| by an independent recurrence. Degrees 112 and 224 and powers above 2 rest on the exactness of
-the routes and on --check. It also requires the identity weight to be |2048 m - F| with the sign the support gives, the least L
-and the least series degree J, E[X] and E[X^2] / N^2 of the rescaled sampler by enumerating every weighted word at n = 4, and the
-monomial series on the first sampler-frontier support to reproduce that record's J, N and second moment. Twelve named mutants
-(an unsigned identity weight, a constant second moment, a dropped alpha in N or in the series N, dropped or half the defect letters,
-h doubled or raised by 1/2048, L = k, a lowered J, a wrong shift index, and unsigned Pauli eigenvalues) each fail it.
+one at n = 5 (m - h < 0). At every degree it checks that the truncation uses h = exact_floor / 2048 with
+tr B / 2^n = (m - h) / h, that the full Chebyshev sum and both full series equal the moment, and that L and each series degree J
+are least. It checks that m I plus the defect letters rebuild A, that the identity weight is |2048 m - F| with the sign the
+support gives, that the shift identity and the Pauli route give the q_1 and q_2 of word enumeration for three weight pairs each,
+that the Pauli strings rebuild A, and that N equals sum |gamma_l| |T_l(i alpha)| by an independent recurrence. At n = 4 it
+enumerates every weighted word of the rescaled sampler for E[X] and E[X^2] / N^2, and checks every sampler's alpha, N and second
+moment, as the record computes them, against its explicit letter list, with q_i from traces of powers of
+sum |coefficient| (M (x) M) up to its truncation degree. The monomial series must reproduce the first sampler-frontier support's
+J, N and second moment. Higher powers at larger n rest on the exactness of the routes and on --check.
 
 ## Statements
 
@@ -93,18 +93,19 @@ sum_i c_i (A - m I)^i over the defect letters alone; and the same two expansions
 eigenvalues c + w V with c = m 2^n or 0. Each truncates at the least degree J from which every partial sum stays within 1/1000.
 
 5. **R7 holds.** The monomial sample count recomputed by the shift identity equals the sampler-frontier and moment-scaling
-   records on all 62 cells to the micro-bit, so the route reproduces two retained records it shares no block code with.
+   records on all 62 cells to the micro-bit; those records build each block with the identity inside it, and this route adds the
+   identity by the binomial shift.
 6. **R8 fails on five cells, all at k = 8 or 32.** The lower Chebyshev sampler is the lowest of the five non-monomial samplers
    on 57 cells. On the size-20 support beginning (21, 18, 25) at n = 5 the Pauli-grouped centered sampler is lower by 0.254 bits at k = 32
    (x = 3.32) and 0.0003 bits at k = 8; on one size-24 support at n = 6 it is lower by 0.018 bits at k = 8; on the two size-28
    supports at n = 8 the centered sampler is lower by 0.041 and 0.045 bits at k = 8. Every such cell has x below 3.4; from
    k = 112 the two centered samplers lie 22.8 to 351 bits above the best Chebyshev one, and the Pauli-grouped monomial sampler lies
-   above it on every cell. Every series second moment lies within its proved bound (E[X^2] / N^2 at most 0.267).
+   above it on every cell. Each of the three added series samplers has E[X^2] / N^2 at most 0.267, within its proved bound.
 
 ## Consequence
 
-The lowest of the six samplers per cell, by its sample count: the rescaled sampler on 37 cells, the Pauli-grouped Chebyshev one
-on 20, the Pauli-grouped centered one on 3 and the centered one on 2. The two Chebyshev samplers split by alpha and, at equal
+The lowest of the six samplers per cell, by exact comparison of E[X^2] N^2 (the lowest field): the rescaled sampler on 36
+cells, the Pauli-grouped Chebyshev one on 21, the Pauli-grouped centered one on 3 and the centered one on 2. The two Chebyshev samplers split by alpha and, at equal
 alpha, by their second moments (24 Pauli-grouped and 38 rescaled between the two, decided by exact comparison of E[X^2] N^2).
 The rescaled sampler has lower log2 S(1/100) than the monomial sampler on every cell, and the Pauli-grouped one on 61 of 62
 (at n = 8, m = 14, k = 8 it is 0.076 bits higher); the best of all six is lower by at least 1.83 bits on every cell. The
@@ -114,8 +115,8 @@ rescaled N and its second moment is lower. The centered samplers win only at sma
 letters and no identity weight enters a word.
 
 Every proved bound reads S(eps) <= N^2 / eps^2. L and N are taken at the truncation tolerance 1/1000, so a target eps below it
-needs a larger L and a larger N; the bound is polynomial in n wherever ln N = O(ln n) at that L and 1 / eps = poly(n), with L
-(at most 35 here) and the cost of one word. Above the frontier each of the six samplers needs more samples than any feasible run
+needs a larger L and a larger N; the bound is polynomial in n wherever ln N = O(ln n) at that L and 1 / eps = poly(n), with the
+truncation degree (L at most 35 for the Chebyshev samplers, J at most 148 for the series samplers here) and the cost of one word. Above the frontier each of the six samplers needs more samples than any feasible run
 (log2 S above 51 at k = 112), so none makes the moment classically cheap there. **Evidence class:** the bounds are proved; the
 comparison is computed on the measured cells.
 
@@ -133,4 +134,4 @@ comparison is computed on the measured cells.
 "$PYTHON" -B -W error scripts/cd_gram_rescaled_sampler.py --self-test
 ```
 
-`--out` took 383 s and `--check` 386 s with four workers and one BLAS thread per worker; the self-test takes about 2.3 s.
+`--out` took 388 s and `--check` 390 s with four workers and one BLAS thread per worker; the self-test takes about 2.6 s.
