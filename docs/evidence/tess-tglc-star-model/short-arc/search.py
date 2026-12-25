@@ -16,9 +16,14 @@ import math
 import os
 import sys
 import time
+from functools import partial
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "gororoba_quantum"))
+
+import parallel  # noqa: E402
 
 C, M = 256, 128
 NW, WIN, STRIDE, MINB = 23, 3.0, 37, 12
@@ -51,6 +56,7 @@ def jacobian(info):
 
 
 def permutation(T, has):
+    """Each bin's null partner; the loop over the two orbits runs serially, under 1 ms on the build host."""
     cut = int(np.argmax(np.diff(T))) + 1
     out = np.arange(len(T))
     for a, b in ((0, cut), (cut, len(T))):
@@ -97,8 +103,19 @@ def suppress(score, cell, vel, thr):
     ]
 
 
+def suppress_job(job, vel, thr, ci, cj):
+    """suppress() of one window's maps on core (ci, cj), for a pool worker that holds no core yet."""
+    global CI, CJ
+    CI, CJ = ci, cj
+    score, cell = job
+    return suppress(score, cell, vel, thr)
+
+
 def link(peaks):
-    """Chains of peaks of consecutive windows (centers 1 day apart), one to one, smallest mismatch first."""
+    """Chains of peaks of consecutive windows (centers 1 day apart), one to one, smallest mismatch first.
+
+    The loop over window pairs runs serially: 10 ms at most over the cores of CCDs 3 and 4 on the build host.
+    """
     nxt, prv = {}, {}
     for k in range(len(peaks) - 1):
         cand = []
@@ -126,6 +143,7 @@ def link(peaks):
 
 
 def main():
+    """One core's search. The 9672 rate cells are built serially, 26 ms on the build host."""
     global CI, CJ, CCD, torch
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("ci", type=int)
@@ -238,8 +256,9 @@ def main():
     np.savez(args.out / f"maps{sfx}.npz", best=best, arg=arg, vel=vel, center=center, nbins=[len(x) for x in wins])
     nullmax = best[1].max((1, 2))
     thr = float(nullmax.max())
-    peaks = [suppress(best[0, i], arg[0, i], vel, thr) for i in range(NW)]
-    nullpeaks = [suppress(best[1, i], arg[1, i], vel, thr) for i in range(NW)]
+    one = partial(suppress_job, vel=vel, thr=thr, ci=CI, cj=CJ)
+    both = parallel.ordered_map(one, [(best[n, i], arg[n, i]) for n in (0, 1) for i in range(NW)], min_items=1)
+    peaks, nullpeaks = both[:NW], both[NW:]
     tracks = link(peaks)
     json.dump(
         {

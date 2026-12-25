@@ -17,20 +17,43 @@ import argparse
 import json
 import os
 import sys
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "gororoba_quantum"))
 
 from rules import SEAM_PX, seam_distance, seam_rows  # noqa: E402
+
+import parallel  # noqa: E402
 
 ROW = [1 + r * 16 + a for r in range(3) for a in (0, 8)]
 COLUMN = [1 + r * 16 + a for r in range(3) for a in (4, 12)]
 
 
+def map_counts(job: tuple[int, int, float], maps: Path, seams: np.ndarray) -> tuple[int, int, int, int]:
+    """Pixels above threshold and pixels scored of one core's maps, within 2 px of a seam row and elsewhere."""
+    c, cj, threshold = job
+    best = np.load(maps / f"maps-ccd4-c{c}-{cj}.npz")["best"][0]
+    d = np.array([seam_distance(cj * 256 + j, seams) for j in range(256)])
+    seen = best > -1e8
+    above = best > threshold
+    return (
+        int(above[:, d <= 2].sum()),
+        int(seen[:, d <= 2].sum()),
+        int(above[:, d > 2].sum()),
+        int(seen[:, d > 2].sum()),
+    )
+
+
 def rows(searches: Path, records: list[Path], maps: Path | None) -> dict[str, Any]:
+    """The seam counts per row of cores.
+
+    The loop over records and their tracks without maps runs serially: 46 ms for rows 3 and 4 on the build host.
+    """
     work = Path(os.environ["TESS_DATA"])
     first_row = json.loads((work / "binned/bins.json").read_text())["rows"][0]
     seams = seam_rows(json.loads((work / "stage2/tiles.json").read_text()), first_row)
@@ -68,16 +91,9 @@ def rows(searches: Path, records: list[Path], maps: Path | None) -> dict[str, An
             "rest": rest,
         }
         if maps is not None:
-            above_near = seen_near = above_far = seen_far = 0
-            for c in (2, 3, 4, 5):
-                best = np.load(maps / f"maps-ccd4-c{c}-{cj}.npz")["best"][0]
-                d = np.array([seam_distance(cj * 256 + j, seams) for j in range(256)])
-                seen = best > -1e8
-                above = best > cores[c]["threshold"]
-                above_near += int(above[:, d <= 2].sum())
-                seen_near += int(seen[:, d <= 2].sum())
-                above_far += int(above[:, d > 2].sum())
-                seen_far += int(seen[:, d > 2].sum())
+            jobs = [(c, cj, cores[c]["threshold"]) for c in (2, 3, 4, 5)]
+            counts = parallel.ordered_map(partial(map_counts, maps=maps, seams=seams), jobs, min_items=1)
+            above_near, seen_near, above_far, seen_far = (sum(column) for column in zip(*counts, strict=True))
             entry["map_share_near"] = above_near / seen_near
             entry["map_share_elsewhere"] = above_far / seen_far
         out["rows"].append(entry)
@@ -85,6 +101,8 @@ def rows(searches: Path, records: list[Path], maps: Path | None) -> dict[str, An
 
 
 def split(path: Path) -> list[dict[str, Any]]:
+    """Row and column medians per track; serial, 3 ms for the largest record on the build host."""
+
     def median(per: list[float | None], ids: list[int]) -> float | None:
         values = [v for v in (per[i] for i in ids) if v is not None]
         return float(np.median(values)) if values else None

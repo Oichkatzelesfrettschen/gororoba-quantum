@@ -20,10 +20,15 @@ import time
 import urllib.parse
 import urllib.request
 from collections.abc import Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "gororoba_quantum"))
+
+import parallel  # noqa: E402
 
 API = "https://ssd.jpl.nasa.gov/api/horizons.api"
 CORES, CORE = (2, 3, 4, 5), 256
@@ -42,6 +47,64 @@ def key(body: dict[str, Any]) -> tuple[str, str]:
     return "DES=" + name.strip("()") + ";", re.sub(r"\W+", "_", name.strip("()"))
 
 
+def project(frame: Any, origin: np.ndarray, radec: np.ndarray) -> np.ndarray:
+    """Mosaic pixels of (n, 2) sky positions; a position the projection does not invert lands far off the chip."""
+    place = frame.all_world2pix(radec, 0, quiet=True)
+    bad = ~(np.abs((frame.all_pix2world(place, 0) - radec + 180) % 360 - 180) < 1e-3).all(1)
+    place[bad] = -1e6
+    return place - origin
+
+
+def crosses(
+    body: dict[str, Any],
+    frame: Any,
+    origin: np.ndarray,
+    dt: np.ndarray,
+    low: np.ndarray,
+    high: np.ndarray,
+) -> bool:
+    """Whether the linear path of a body, dt days from the answer's epoch, enters the box of mosaic pixels."""
+    if abs((body["ra"] - 85 + 180) % 360 - 180) > 30:
+        return False
+    ra = body["ra"] + body["rate_ra"] / np.cos(np.radians(body["dec"])) * dt * 24 / 3600
+    dec = body["dec"] + body["rate_dec"] * dt * 24 / 3600
+    place = project(frame, origin, np.stack([ra % 360, dec], 1))
+    return bool(((place > low) & (place < high)).all(1).any())
+
+
+def answer_path(body: dict[str, Any], caches: Sequence[Path]) -> Path | None:
+    """The first cache file that holds a body's answer."""
+    stem = key(body)[1]
+    return next((p for p in (d / f"{stem}.json" for d in caches) if p.exists()), None)
+
+
+def read_track(body: dict[str, Any], caches: Sequence[Path], days: int) -> tuple[np.ndarray, np.ndarray] | str:
+    """((days, 2) right ascension and declination, V by day, NaN without one), or why the answer is unusable."""
+    path = answer_path(body, caches)
+    if path is None:
+        return "not fetched"
+    text = json.loads(path.read_text()).get("result", "")
+    table = re.search(r"\$\$SOE\s*(.*?)\s*\$\$EOE", text, re.S)
+    target = re.search(r"Target body name: (.*?)\s*\{", text)
+    if not table or not target:
+        return "no ephemeris"
+    name = body["name"]
+    if body["kind"] == "a" and name.strip("() ") not in target.group(1) and target.group(1).strip() != name.strip():
+        return "other body"
+    rows = [[x.strip() for x in line.split(",")] for line in table.group(1).splitlines()]
+    if len(rows) != days:
+        return "row count"
+
+    def number(x: str) -> float:
+        try:
+            return float(x)
+        except ValueError:
+            return float("nan")
+
+    radec = np.array([[float(r[3]), float(r[4])] for r in rows])
+    return radec, np.array([number(r[5]) for r in rows])
+
+
 class Census:
     """The field of one work directory, its ephemeris days and the cached Horizons answers."""
 
@@ -58,61 +121,27 @@ class Census:
         self.caches = list(caches)
 
     def pixels(self, radec: np.ndarray) -> np.ndarray:
-        """Mosaic pixels of (n, 2) sky positions; a position the projection does not invert lands far off the chip."""
-        frame = self.info["frame"]
-        place = frame.all_world2pix(radec, 0, quiet=True)
-        bad = ~(np.abs((frame.all_pix2world(place, 0) - radec + 180) % 360 - 180) < 1e-3).all(1)
-        place[bad] = -1e6
-        return place - self.origin
+        return project(self.info["frame"], self.origin, radec)
 
     def candidates(self, row: int) -> list[dict[str, Any]]:
         bodies: dict[str, dict[str, Any]] = {}
-        for ccd in (3, 4):
-            for body in self.bodies_module.load_bodies(ccd):
+        for loaded in parallel.ordered_map(self.bodies_module.load_bodies, (3, 4), min_items=1):
+            for body in loaded:
                 bodies.setdefault(body["name"], body)
         dt = 2457000 + np.linspace(self.times[0], self.times[-1], 100) - self.bodies_module.OBS_JD
         low = np.array([min(CORES) * CORE, row * CORE]) - 300
         high = np.array([(max(CORES) + 1) * CORE, (row + 1) * CORE]) + 300
-        found = []
-        for body in bodies.values():
-            if abs((body["ra"] - 85 + 180) % 360 - 180) > 30:
-                continue
-            ra = body["ra"] + body["rate_ra"] / np.cos(np.radians(body["dec"])) * dt * 24 / 3600
-            dec = body["dec"] + body["rate_dec"] * dt * 24 / 3600
-            place = self.pixels(np.stack([ra % 360, dec], 1))
-            if ((place > low) & (place < high)).all(1).any():
-                found.append(body)
-        return found
+        inside = partial(crosses, frame=self.info["frame"], origin=self.origin, dt=dt, low=low, high=high)
+        keep = parallel.ordered_map(inside, list(bodies.values()))
+        return [body for body, found in zip(bodies.values(), keep, strict=True) if found]
 
-    def answer(self, body: dict[str, Any]) -> Path | None:
-        stem = key(body)[1]
-        return next((p for p in (d / f"{stem}.json" for d in self.caches) if p.exists()), None)
+    def missing(self, bodies: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The bodies without a cached answer."""
+        paths = parallel.ordered_map(partial(answer_path, caches=self.caches), list(bodies))
+        return [body for body, path in zip(bodies, paths, strict=True) if path is None]
 
-    def track(self, body: dict[str, Any]) -> tuple[np.ndarray, np.ndarray] | str:
-        """((days, 2) right ascension and declination, V by day, NaN without one), or why the answer is unusable."""
-        path = self.answer(body)
-        if path is None:
-            return "not fetched"
-        text = json.loads(path.read_text()).get("result", "")
-        table = re.search(r"\$\$SOE\s*(.*?)\s*\$\$EOE", text, re.S)
-        target = re.search(r"Target body name: (.*?)\s*\{", text)
-        if not table or not target:
-            return "no ephemeris"
-        name = body["name"]
-        if body["kind"] == "a" and name.strip("() ") not in target.group(1) and target.group(1).strip() != name.strip():
-            return "other body"
-        rows = [[x.strip() for x in line.split(",")] for line in table.group(1).splitlines()]
-        if len(rows) != len(self.day):
-            return "row count"
-
-        def number(x: str) -> float:
-            try:
-                return float(x)
-            except ValueError:
-                return float("nan")
-
-        radec = np.array([[float(r[3]), float(r[4])] for r in rows])
-        return radec, np.array([number(r[5]) for r in rows])
+    def tracks(self, bodies: Sequence[dict[str, Any]]) -> list[tuple[np.ndarray, np.ndarray] | str]:
+        return parallel.ordered_map(partial(read_track, caches=self.caches, days=len(self.day)), list(bodies))
 
     def query(self, command: str) -> str:
         q = {
@@ -143,7 +172,7 @@ def main() -> None:
     args.cache.mkdir(parents=True, exist_ok=True)
     census = Census([args.cache, *args.read])
     bodies = census.candidates(args.row)
-    todo = [b for b in bodies if census.answer(b) is None]
+    todo = census.missing(bodies)
     print(len(bodies), "candidates,", len(todo), "to fetch", flush=True)
     last = 0.0
     for attempt in (1, 2, 3):
@@ -169,14 +198,13 @@ def main() -> None:
                     break
             if (k + 1) % 100 == 0:
                 print(k + 1, "of", len(todo), flush=True)
-        todo = [b for b in bodies if census.answer(b) is None]
+        todo = census.missing(bodies)
         print("pass", attempt, "errors", errors, "left", len(todo), flush=True)
         if not todo:
             break
         time.sleep(120)
     unusable: dict[str, list[str]] = {}
-    for body in bodies:
-        track = census.track(body)
+    for body, track in zip(bodies, census.tracks(bodies), strict=True):
         if isinstance(track, str):
             unusable.setdefault(track, []).append(body["name"])
     print("unusable", json.dumps(unusable), flush=True)
