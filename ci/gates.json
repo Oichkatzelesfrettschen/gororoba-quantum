@@ -5801,6 +5801,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_divisor_links.py --check docs/evidence/cd-zero-divisor-links/result.json",
+      "name": "core-cd-zero-divisor-links",
+      "seconds": 60.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-zero-divisor-links/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_zero_divisor_links.py --self-test && \"$PYTHON\" -B -W error -O scripts/cd_zero_divisor_links.py --self-test",
+      "name": "core-cd-zero-divisor-links-self-test",
+      "seconds": 10.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_box_kite_strut_counts.py --check docs/evidence/cd-box-kite-strut-counts/result.json",
       "name": "core-cd-box-kite-strut-counts",
       "seconds": 15.0,
@@ -9486,7 +9504,7 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "{ s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz || s=$?; echo \"exit $s\"; s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz --peaks-before 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-reverse.tsv.gz --peaks-after 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-reverse.tsv.gz --peaks-after 4 docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-reverse.tsv.gz || s=$?; echo \"exit $s\"; } | cmp - docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt",
+      "cmd": "{ s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz || s=$?; echo \"exit $s\"; s=0; \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/known_body_scores.py judge --before docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V4.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V4.npz --after docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd3-V2k30.npz docs/evidence/tess-tglc-star-model/known-body-gate/scores-ccd4-V2k30.npz --peaks-before 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V4/peaks-reverse.tsv.gz --peaks-before 4 docs/evidence/tess-tglc-star-model/blind-s19-ccd4/V4/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd4/V4/peaks-reverse.tsv.gz --peaks-after 3 docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd3/V2k30/peaks-reverse.tsv.gz --peaks-after 4 docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-forward.tsv.gz docs/evidence/tess-tglc-star-model/blind-s19-ccd-stage3/peaks-reverse.tsv.gz || s=$?; echo \"exit $s\"; } | cmp - docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt",
       "name": "core-tess-known-body-gate",
       "seconds": 2,
       "replays": [

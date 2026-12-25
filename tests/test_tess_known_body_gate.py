@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import contextlib
 import csv
+import gzip
 import io
 import itertools
+import json
 import math
 import sys
 import tempfile
@@ -65,6 +67,31 @@ def budget(flux: float = 30.0, kept: float = 1.0, drop: int = 0, loud: float = 1
         images.append((f, w, score_images(f, w)))
     white = np.full((32, 32), float((k**2).sum()))
     return score_budget(images[0], images[1], white, track, flux, 1.0), images, track
+
+
+def readmit(ccd: int, folder: Path) -> dict[str, str]:
+    """The tables admit_cmd derives from the retained V4 peak tables of one CCD: the tables are split back into the
+    core files of the two search passes and admitted again."""
+    import blind_search_ccd as engine
+
+    with tempfile.TemporaryDirectory() as d:
+        binned, out, made = Path(d) / "binned", Path(d) / "out", Path(d) / "made"
+        binned.mkdir()
+        (binned / "field.json").write_text(json.dumps({"sector": engine.SECTOR, "camera": engine.CAMERA, "ccd": ccd}))
+        # Only the injection tables read the corner of the field, and no injection pass enters here.
+        (binned / "bins.json").write_text(json.dumps({"columns": [0], "rows": [0]}))
+        for mode in ("forward", "reverse"):
+            search = out / f"{engine.search_prefix('stage3', 'V4')}-{mode}"
+            search.mkdir(parents=True)
+            for prefix, table in (("core", f"peaks-{mode}"), ("shells-core", f"peaks-shells-{mode}")):
+                with gzip.open(folder / f"{table}.tsv.gz", "rt") as f:
+                    header, *lines = f.read().splitlines()
+                for i, j in itertools.product(range(kbs.CORES_PER_SIDE), repeat=2):
+                    held = [line for line in lines if line.startswith(f"{i},{j}\t")]
+                    (search / f"{prefix}-{i}-{j}.tsv").write_text("\n".join([header, *held]) + "\n")
+        with mock.patch.object(engine, "CCD", ccd), contextlib.redirect_stdout(io.StringIO()):
+            engine.admit_cmd(binned, out, made, "stage3", "V4")
+        return {path.name: path.read_text() for path in made.glob("*.tsv")}
 
 
 class Budget(unittest.TestCase):
@@ -411,7 +438,7 @@ class Command(unittest.TestCase):
         counts = {
             ccd: [sum(r["class"] == c for r in kbs.bodies_of(ccd)) for c in ("usable", "lost")] for ccd in kbs.CCDS
         }
-        self.assertEqual(counts, {3: [9, 8], 4: [9, 2]})
+        self.assertEqual(counts, {3: [9, 8], 4: [10, 2]})
         for r in rows:
             self.assertEqual(r["class"] == "usable", float(r["sigma3_arcsec"]) < 5.0, r["name"])
 
@@ -609,12 +636,22 @@ class Peaks(unittest.TestCase):
 
     @pytest.mark.audit
     def test_retained_tables_give_the_retained_recoveries(self) -> None:
-        for ccd, folder in ((3, "blind-s19-ccd3/V4"), (3, "blind-s19-ccd3/V2k30"), (4, "blind-s19-ccd-stage3")):
+        for ccd, folder in (
+            (3, "blind-s19-ccd3/V4"),
+            (3, "blind-s19-ccd3/V2k30"),
+            (4, "blind-s19-ccd-stage3"),
+            (4, "blind-s19-ccd4/V4"),
+        ):
             tables = [EVIDENCE / folder / f"peaks-{d}.tsv.gz" for d in ("forward", "reverse")]
             found = kbs.peak_finds(ccd, *tables).found
             with (EVIDENCE / folder / "known-bodies-recovered.tsv").open(newline="") as f:
                 retained = {r["name"] for r in csv.DictReader(f, delimiter="\t") if r["above_R"] == "True"}
             self.assertEqual(found, retained & {b["name"] for b in kbs.bodies_of(ccd) if b["class"] == "usable"})
+        for ccd, folder in ((3, "blind-s19-ccd3/V4"), (4, "blind-s19-ccd4/V4")):
+            made = readmit(ccd, EVIDENCE / folder)
+            for name in ("known-bodies-recovered.tsv", "thresholds.tsv", "admission.tsv"):
+                with self.subTest(folder=folder, table=name):
+                    self.assertEqual(made[name], (EVIDENCE / folder / name).read_text())
 
 
 class Ccds(unittest.TestCase):
@@ -759,13 +796,47 @@ class Ccds(unittest.TestCase):
         self.assertEqual(classes, [("forced", "usable"), ("inside", "usable"), ("lost", "lost"), ("edge", "usable")])
         self.assertEqual(left_out, ["no ra", "no dec"])
 
+    def test_a_second_source_classes_only_a_body_without_a_jpl_estimate(self) -> None:
+        import make_bodies
+
+        row = {"V": "21.9", "delta_au": "29.9", "on_science_pixels": "true", "column": "100", "row": "200"}
+        rows = {name: row | {"name": name} for name in ("near", "limit", "jpl", "neither")}
+        errors = {"near": ("n.a.", "n.a."), "limit": ("n.a.", "n.a."), "jpl": ("9", "9"), "neither": ("n.a.", "n.a.")}
+        second = {"near": 4.99, "limit": 5.0, "jpl": 0.1}
+        text, left_out = make_bodies.select([], {4: rows}, errors, second)
+        classes = [tuple(line.split("\t")[:2]) for line in text.splitlines()[1:]]
+        self.assertEqual(classes, [("near", "usable"), ("limit", "lost"), ("jpl", "lost")])
+        self.assertEqual(left_out, ["neither"])
+
+    def test_the_mpc_table_holds_the_largest_axis_of_the_sector(self) -> None:
+        with (EVIDENCE / "known-body-gate/mpc-uncertainty.tsv").open(newline="") as f:
+            (held,) = csv.DictReader(f, delimiter="\t")
+        self.assertEqual(float(held["sigma3_arcsec"]), max(float(held[k]) for k in ("start", "middle", "end")))
+        (body,) = (b for b in kbs.read_bodies() if b["name"] == held["name"])
+        self.assertEqual(body["class"], "usable")
+
+    @pytest.mark.audit
+    def test_the_mpc_record_gives_the_stored_uncertainty(self) -> None:
+        import mpc_uncertainty
+
+        computed = mpc_uncertainty.table(*mpc_uncertainty.axes())
+        self.assertTrue(mpc_uncertainty.agrees(mpc_uncertainty.RESULT.read_text(), computed), computed)
+        self.assertFalse(mpc_uncertainty.agrees(computed.replace("0.394", "0.494"), computed))
+        with self.assertRaisesRegex(ValueError, "from the Horizons place"):
+            mpc_uncertainty.check_frame(mpc_uncertainty.RECORD, dict.fromkeys(mpc_uncertainty.EPOCHS, (0.0, 0.0)))
+        _, orbit, state, sigma, covariance = mpc_uncertainty.read_record(mpc_uncertainty.RECORD)
+        turn = np.kron(np.eye(2), mpc_uncertainty.to_ecliptic(orbit))
+        for turned in (turn @ covariance @ turn.T, turn.T @ covariance @ turn):
+            with self.assertRaisesRegex(ValueError, "times the listed ones"):
+                mpc_uncertainty.check_covariance(orbit, state, sigma, turned)
+
     @pytest.mark.audit
     def test_the_body_table_follows_its_generator(self) -> None:
         import make_bodies
 
         text, left_out = make_bodies.body_table()
         self.assertEqual(text, kbs.BODIES.read_text())
-        self.assertEqual(left_out, ["(2018 RW137)"])
+        self.assertEqual(left_out, [])
 
 
 if __name__ == "__main__":

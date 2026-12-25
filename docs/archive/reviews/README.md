@@ -220,6 +220,7 @@ repository-relative; a branch name stands for its worktree.
 | [audit-kaggle-aer-runner.md](audit-kaggle-aer-runner.md) | tools/kaggle-aer-runner against main and the substrate-routing branch |
 | [audit-dangling-docs-references.md](audit-dangling-docs-references.md) | dangling references under docs/ on main |
 | [quandela-belenos-b1-repeat-case/reconciliation.md](quandela-belenos-b1-repeat-case/reconciliation.md) | Local codex round on the sim:belenos b1 completion-time repeat case (PR 960): job-level timing, six jobs, slot balance and the billing terms; with the brief |
+| [quandela-website-copies/record.md](quandela-website-copies/record.md) | removal of the copied legal terms and privacy policy of www.quandela.com (PR 1476) |
 | [open-issue-triage.md](open-issue-triage.md) | open issues checked against the named files |
 | [quantum-inspire-branch-pair-map.md](quantum-inspire-branch-pair-map.md) | the two Quantum Inspire branches and their merge order |
 | [open-gororoba-anf-degree-issue-draft.md](open-gororoba-anf-degree-issue-draft.md) | draft upstream issue for open_gororoba (ANF degree closed forms); not filed |
@@ -518,3 +519,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [padic-archive-section/README.md](padic-archive-section/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the p-adic section of the ChatGPT-archive note and its exact checks (PR 1437, PR 1443) |
 | [archive-lattice-point-tables/README.md](archive-lattice-point-tables/README.md) | agy Helium and Neon, opencode DeepSeek and the Advisor on the point-table section of the ChatGPT-archive note and its exact checks (PR 1457) |
 | [pr-keeps-fast-checks/README.md](pr-keeps-fast-checks/README.md) | A free opencode reader and the tier-three reader on `pr.yml` reduced to lint, types and spelling, with the test suites nightly in `full.yml` (PR 1454) |
+| [IQM job limits](iqm-job-limits/README.md) | The raised Emerald limits and who reads the earlier snapshot |

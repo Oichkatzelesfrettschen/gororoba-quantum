@@ -2150,6 +2150,76 @@
    "value": 5707,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 41
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 33268,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 4214,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 1
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 47489,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 2
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 58756,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 3
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 43103,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 4
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 5659,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 5
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 4905,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 6
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 47368,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 7
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 35515,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 8
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 18399,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 9
   }
  ],
  "runtime": [
