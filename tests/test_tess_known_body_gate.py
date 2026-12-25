@@ -225,17 +225,29 @@ class Command(unittest.TestCase):
         for r in rows:
             self.assertEqual(r["class"] == "usable", float(r["sigma3_arcsec"]) < 5.0, r["name"])
 
-    def test_the_window_at_an_edge_is_clipped_and_never_moved_inward(self) -> None:
+    def test_a_window_cut_by_the_edge_is_no_score(self) -> None:
         scores = np.zeros((60, 60))
         scores[20, 2] = 9.0
-        self.assertEqual(kbs.window_at(scores, 0, 20), 0.0)
+        self.assertTrue(math.isnan(kbs.window_at(scores, 0, 20)))
         self.assertEqual(kbs.window_at(scores, 1, 20), 9.0)
-        scores[59, 59] = 7.0
-        self.assertEqual(kbs.window_at(scores, 60, 60), 7.0)
-        self.assertEqual(kbs.window_at(scores, 57, 59), 0.0)
+        self.assertEqual(kbs.window_at(scores, 4, 20), 0.0)
+        self.assertTrue(math.isnan(kbs.window_at(scores, 60, 60)))
         self.assertTrue(math.isnan(kbs.window_at(np.full((60, 60), np.nan), 30, 30)))
-        with self.assertRaises(ValueError):
-            kbs.window_at(scores, 62, 20)
+
+    def test_bodies_scored_in_one_run_only_are_named_and_left_out(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base = self.store(d, "base", 0.0)
+            with np.load(self.store(d, "down", -0.5)) as data:
+                kept = {k: data[k] for k in data.files}
+            name = next(k for k in kept if k.startswith("body|") and k.replace("body|", "backward|") in kept)
+            del kept[name], kept[name.replace("body|", "backward|")]
+            path = Path(d) / "fewer.npz"
+            np.savez(path, allow_pickle=False, **kept)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = kbs.judge_cmd(base, path, set(), set())
+            self.assertEqual(code, 1)
+            self.assertIn("not compared, scored in one run only (usable): " + name[5:], out.getvalue())
 
     def test_a_scored_body_without_its_backward_track_fails_the_comparison(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -255,8 +267,7 @@ class Command(unittest.TestCase):
         self.assertEqual(peak, 9.0)
         self.assertEqual(float(null.max()), 0.0)
         self.assertEqual(kbs.body_and_null(scores, 10, 50)[0], 0.0)
-        with self.assertRaises(ValueError):
-            kbs.body_and_null(scores, 62, 20)
+        self.assertTrue(math.isnan(kbs.body_and_null(scores, 62, 20)[0]))
 
 
 if __name__ == "__main__":

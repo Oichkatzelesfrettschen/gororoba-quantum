@@ -53,13 +53,13 @@ def window_max(scores: np.ndarray) -> np.ndarray:
 
 
 def window_at(scores: np.ndarray, x: int, y: int) -> float:
-    """Largest finite score of the 3 by 3 px about (x, y), clipped at the edge of the map; NaN when none is finite. A
-    position within half a pixel of the upper edge of a core rounds to the pixel after its last one; the clipped
-    window is then the last row or column, and no pixel farther than one from the position is read."""
+    """Largest finite score of the 3 by 3 px about (x, y); NaN when the window does not lie inside the map or holds
+    no finite score. A window cut by the edge has fewer pixels than the windows of the null, so its maximum is no
+    score of the same kind; the caller skips such a body and says so."""
     ny, nx = scores.shape
-    if not (-1 <= x <= nx and -1 <= y <= ny):
-        raise ValueError("the body lies outside the core")
-    part = scores[max(y - 1, 0) : min(y + 2, ny), max(x - 1, 0) : min(x + 2, nx)]
+    if not (1 <= x <= nx - 2 and 1 <= y <= ny - 2):
+        return math.nan
+    part = scores[y - 1 : y + 2, x - 1 : x + 2]
     part = part[np.isfinite(part)]
     return float(part.max()) if part.size else math.nan
 
@@ -105,7 +105,12 @@ def score_cmd(
                 f = Forced(score, null)
                 print(name, body["class"], kind, f"score {score:.3f} z {f.z:.2f} p {f.p:.4f}", sep="\t", flush=True)
             else:
-                print(name, body["class"], kind, "skip: too few bins on the images", sep="\t", flush=True)
+                why = (
+                    "the window crosses the edge of the core"
+                    if not np.isfinite(score) and len(null) >= 100
+                    else "too few bins"
+                )
+                print(name, body["class"], kind, f"skip: {why}", sep="\t", flush=True)
         scorer.release()
     np.savez_compressed(out, **kept)
 
@@ -125,6 +130,16 @@ def load(path: Path) -> dict[str, dict[str, Forced]]:
 
 def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: set[str]) -> int:
     old, new = load(before), load(after)
+    for group in ("usable", "lost", "backward"):
+        once = sorted(set(old[group]) ^ set(new[group]))
+        if once:
+            print(f"not compared, scored in one run only ({group}):", "; ".join(once))
+    both = set(old["usable"]) & set(new["usable"])
+    if not both:
+        print("no usable body is scored in both runs")
+        return 1
+    old["usable"] = {n: f for n, f in old["usable"].items() if n in both}
+    new["usable"] = {n: f for n, f in new["usable"].items() if n in both}
     unchecked = sorted(set(new["usable"]) - set(new["backward"]))
     if unchecked:
         print("control missing: no backward track for", "; ".join(unchecked))
