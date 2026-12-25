@@ -16,8 +16,11 @@ moment computed exactly only at n = 8, and its truncation law J of about 2.7 k l
 supports alone. This record adds a second solver, the exact second moment at n = 5 to 7 with the sample count it implies, and
 the truncation law on three coefficient laws and on supports grown greedily for the largest eigenvalue.
 
-**Evidence class.** Exact: characteristic polynomials, power sums, truncation degrees, lambda brackets, second moments and
-fixed dimensions. Float, rounded before it is written: the Lanczos Ritz values (units of 1e-3 grid steps, with a guard of
+**Evidence class.** Exact: characteristic polynomials, power sums, truncation degrees, the lambda brackets of statements 2
+and 3 (from characteristic polynomials), second moments and fixed dimensions. Numerical: the n = 16 to 20 brackets of
+statement 1, imported from the moment-levels record, whose lower end is an exact Rayleigh quotient and whose upper end is a
+rounded ARPACK estimate, not a certified bound; the second solver's agreement with them is agreement between two numerical
+solvers, and its residual certifies an eigenvalue of A within 5e-7 of theta, not that no larger eigenvalue exists. Float, rounded before it is written: the Lanczos Ritz values (units of 1e-3 grid steps, with a guard of
 1e-3 against a rounding boundary), the residual class (below 5e-7, near, above 2e-6), logarithms (units of 1e-6) and the
 greedy eigenvalue search. The record reproduces its bytes under two OpenBLAS core types (Haswell and SandyBridge). The
 sample-count reading of statement 2 is inference from the measured cells. Three verdicts read x, s0 and rho*(s0) at the
@@ -57,8 +60,9 @@ unchanged.
    k = 112). Since log2 S = log2(ratio mu) + 2 ln N_J / ln 2 - 2n + 2 log2 100 and the ratio stays near 1 on the measured cells,
    S grows there like exp(2 c x - 2 n ln 2) with c the measured rate. Every measured cell has x above n, the frontier the
    moment-levels record names; below it the identity-reducing words can lift the ratio far above 1, which no cell here
-   measures, so x*(n) below follows from the floor term alone; it stays bounded for x below x*(n) = n ln 2 / c and bounded by a
-   polynomial in n for x below x*(n) + O(ln n) / c. Since c rises with m, x*(n) shrinks as the support grows; at the
+   measures, so x*(n) below follows from the floor term alone: the floor contribution mu N_J^2 4^(-n) / eps^2 stays bounded for x
+   below x*(n) = n ln 2 / c and bounded by a polynomial in n for x below x*(n) + O(ln n) / c, while the full sample count
+   there also carries the unmeasured ratio, so no bound on S below the frontier follows. Since c rises with m, x*(n) shrinks as the support grows; at the
    measured c it lies between 0.13 n and 0.29 n. Every measured cell has x of at least 10.38, more than five times x*(n) at n = 5
    to 7, and log2 S of at least 155, so the estimator needs more than 2^155 samples on every measured cell; the O(ln n)
    slack of the polynomial window carries no stated constant, so this bounds the measured cells and not the window. **Evidence class:** the cells are exact; the regime is inference, and the rate
@@ -75,8 +79,9 @@ and dropped no byte.
 
 ## Consequence
 
-The second solver closes the question the levels record left about its upper ends at n = 16 to 20: both solvers give the same
-bracket on every support, and on every support the residual certifies an eigenvalue within 5e-7. The path sampler's cost on
+The second solver gives the control the levels record lacked at n = 16 to 20: two numerical solvers give the same bracket on
+every support, and on every support the residual certifies an eigenvalue within 5e-7 of the second solver's value; neither
+solver certifies that no larger eigenvalue exists. The path sampler's cost on
 the drawn supports grows like exp(2 c (x - x*(n))), with x*(n) = n ln 2 / c and c rising with the support size, and the
 truncation shortcut fails exactly where lambda approaches M^2. **Evidence class:** inference from statements 1 to 3.
 

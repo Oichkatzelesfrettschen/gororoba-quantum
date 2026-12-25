@@ -72,3 +72,10 @@ frontier x = n (now in the README), and a cluster test that can fail: the n = 12
 old vector choice passed it, so the test now runs at n = 14, where the pair is degenerate (gap 3.5e-11) and the old choice
 gives a residual near 1.2e-10 against a 1e-12 threshold. The record-reading tests became inline fixtures, since historical
 replays live in ci/gates.json.
+
+## Hosted round: Codex, on 1046c17
+
+| Finding | Disposition | Commit |
+|---|---|---|
+| P1: below x*(n) only the floor contribution is bounded; the full sample count also carries the unmeasured ratio | Fixed: the README bounds the floor contribution alone and states that no bound on S below the frontier follows | 71b07a365 |
+| P1: the n = 16 to 20 brackets are numerical, not exact, and the second solver's residual certifies proximity to an eigenvalue, not maximality | Fixed in the README (evidence class, statement 1, consequence); Boundary for the producer docstring, whose exact lambda brackets are its own characteristic-polynomial brackets of parts 2 and 3: an edit there would change the hashed producer and the record without changing a field | 71b07a365 |
