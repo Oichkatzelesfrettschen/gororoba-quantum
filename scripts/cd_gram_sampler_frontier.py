@@ -103,6 +103,17 @@ def moment(prep: dict[str, Any], blocks: list[tuple[list[int], int]], k_text: st
     )
 
 
+def enumerated_moment(prep: dict[str, Any], k_text: str) -> Fraction:
+    """E[X^2] / N_J^2 = sum_j pi_j q_j with every q_j by enumerating the words of length j: the control of moment."""
+    m, count = prep["m"], len(prep["letters"])
+    degree = prep["degrees"][k_text]
+    coefficients = levels.chebyshev(int(k_text))
+    weights = [abs(coefficients[j]) * m ** (2 * (degree - j)) * count**j for j in range(degree + 1)]
+    letters = [tuple(pair) for pair in prep["letters"]]
+    q = [Fraction(1)] + [levels.enumerated_q(prep["n"], letters, j) for j in range(1, degree + 1)]
+    return sum((Fraction(w) * qj for w, qj in zip(weights, q, strict=True)), Fraction(0)) / sum(weights)
+
+
 def summary_item(prep: dict[str, Any], blocks: list[tuple[list[int], int]]) -> dict[str, Any]:
     n, m, count = prep["n"], prep["m"], len(prep["letters"])
     mu = sum(dim for _, dim in blocks)
@@ -112,9 +123,11 @@ def summary_item(prep: dict[str, Any], blocks: list[tuple[list[int], int]]) -> d
     for k_text, degree in prep["degrees"].items():
         second = moment(prep, blocks, k_text)
         ratio = second * 4**n / mu
+        expected = combined["degrees"][k_text]
         require(
-            combined["degrees"][k_text]["floor_ratio_nano"] == int(ratio * NANO // 1),
-            "moment agrees with moment_combine",
+            (expected["floor_ratio_nano"], expected["ceiling_ratio_nano"])
+            == (int(ratio * NANO // 1), -int(-ratio * NANO // 1)),
+            "moment agrees with moment_combine at both bracket ends",
         )
         coefficients = levels.chebyshev(int(k_text))
         norm = sum(abs(coefficients[j]) * count**j * m ** (2 * (degree - j)) for j in range(degree + 1))
@@ -155,34 +168,64 @@ def build_result() -> dict[str, Any]:
     return {"schema": "cd-gram-sampler-frontier-v1", "sources": sources(), "rows": rows}
 
 
+def x_bracket(row: dict[str, Any], k_text: str) -> tuple[Fraction, Fraction]:
+    """The exact bracket of x = k lambda / m^2 from the lambda bracket (exact_floor, exact_floor + 1] / GRID."""
+    scale = GRID * row["m"] * row["m"]
+    return Fraction(int(k_text) * row["exact_floor"], scale), Fraction(int(k_text) * (row["exact_floor"] + 1), scale)
+
+
 def verdicts(result: dict[str, Any]) -> dict[str, bool]:
-    cells = [(r["n"], k, c) for r in result["rows"] for k, c in r["cells"].items()]
+    """Q1 to Q3 compare exact brackets; the frontier and Q4 read the conservative ends of the x bracket."""
+    rows = result["rows"]
+    cells = [(r, k, c) for r in rows for k, c in r["cells"].items()]
+    at8 = [c for _, k, c in cells if k == "8"]
+    wide = [(r, k, c) for r, k, c in cells if x_bracket(r, k)[0] >= 1]
+
+    def rate_inside(r: dict[str, Any], k: str, c: dict[str, Any]) -> bool:
+        low, high = x_bracket(r, k)
+        log_norm = Fraction(c["log_norm_micro"], MICRO)
+        return 2 <= log_norm / high and log_norm / low <= 6
+
     return {
-        "below_frontier": all(c["x_micro"] < n * MICRO for n, _, c in cells),
-        "Q1": all(c["moment_bracket_nano"][1] <= NANO for _, _, c in cells),
-        "Q2": all(c["ratio_bracket_nano"][0] >= NANO for _, _, c in cells),
-        "Q3": all(c["ratio_bracket_nano"][0] >= 10 * NANO for _, k, c in cells if k == "8"),
-        "Q4": all(2 * MICRO <= c["rate_micro"] <= 6 * MICRO for _, _, c in cells if c["x_micro"] >= MICRO),
+        "below_frontier": bool(cells) and all(x_bracket(r, k)[1] < r["n"] for r, k, _ in cells),
+        "Q1": bool(cells) and all(c["moment_bracket_nano"][1] <= NANO for _, _, c in cells),
+        "Q2": bool(cells) and all(c["ratio_bracket_nano"][0] >= NANO for _, _, c in cells),
+        "Q3": bool(at8) and all(c["ratio_bracket_nano"][0] >= 10 * NANO for c in at8),
+        "Q4": bool(wide) and all(rate_inside(r, k, c) for r, k, c in wide),
     }
 
 
 def validate(result: dict[str, Any]) -> None:
+    """Structure, the supports, every derived field against the fields it comes from, and the verdicts."""
     require(result["schema"] == "cd-gram-sampler-frontier-v1", "schema")
     require(result["sources"] == sources(), "source digests")
     require([(r["n"], tuple(r["support"])) for r in result["rows"]] == supports(), "supports")
     for r in result["rows"]:
+        require(r["m"] == len(r["support"]) and r["mu"] >= 1 and r["exact_floor"] > 0, "row fields")
         require(sorted(r["cells"]) == sorted(str(k) for k in degrees_for(r["n"], r["m"])), "degrees")
         for k_text, c in r["cells"].items():
+            require(0 <= c["degree"] <= int(k_text), "truncation degree")
+            for name in ("moment_bracket_nano", "ratio_bracket_nano"):
+                low, high = c[name]
+                require(0 <= low <= high <= low + 1, f"{name} order and width")
+            ratio_from_moment = Fraction(c["moment_bracket_nano"][0], NANO) * 4 ** r["n"] / r["mu"]
+            require(abs(ratio_from_moment * NANO - c["ratio_bracket_nano"][0]) <= 4 ** r["n"], "moment and ratio")
+            require(c["x_micro"] > 0, "positive x")
             x = int(k_text) * (r["exact_floor"] + 0.5) / (GRID * r["m"] * r["m"])
             require(abs(c["x_micro"] - x * MICRO) <= 2, "x")
             x_value, log_value = c["x_micro"] / MICRO, abs(c["log_norm_micro"]) / MICRO
             # Each stored field rounds to 1e-6, so the recomputed rate carries 0.5 (1 / x + |ln N_J| / x^2) micro-units.
             slack = 2 + 0.5 * (1 / x_value + log_value / x_value**2) + 1
             require(abs(c["rate_micro"] - c["log_norm_micro"] / c["x_micro"] * MICRO) <= slack, "rate")
-            require(c["log2_floor_bound_micro"] <= c["log2_samples_micro"] + 4 or not result["verdicts"]["Q2"], "floor")
-            require(
-                c["log2_samples_micro"] <= c["log2_proved_bound_micro"] + 4 or not result["verdicts"]["Q1"], "bound"
-            )
+            log2_norm = 2 * c["log_norm_micro"] / MICRO / math.log(2)
+            second = c["moment_bracket_nano"][1] / NANO
+            fields = {
+                "log2_proved_bound_micro": log2_norm + 2 * EPSILON_LOG2,
+                "log2_floor_bound_micro": math.log2(r["mu"]) - 2 * r["n"] + log2_norm + 2 * EPSILON_LOG2,
+                "log2_samples_micro": math.log2(second) + log2_norm + 2 * EPSILON_LOG2,
+            }
+            for name, value in fields.items():
+                require(abs(c[name] - value * MICRO) <= 8, name)
     require(result["verdicts"] == verdicts(result), "verdicts")
 
 
@@ -200,6 +243,10 @@ def self_test() -> None:
     q, _ = levels.block_q(n, [tuple(pair) for pair in letters], jmax)
     for j in (1, 2):
         require(q[j] == levels.enumerated_q(n, [tuple(pair) for pair in letters], j), "block q_j against enumeration")
+    small = prep_item((4, (1, 2, 10)))
+    small_letters = tuple(tuple(pair) for pair in small["letters"])
+    small_blocks = [levels.block_item((4, small_letters, d, small["degrees"]["8"])) for d in range(16)]
+    require(moment(small, small_blocks, "8") == enumerated_moment(small, "8"), "moment against word enumeration")
     row = summary_item(prep, blocks)
     for c in row["cells"].values():
         require(c["moment_bracket_nano"][1] <= NANO, "E[X^2] / N_J^2 <= 1")

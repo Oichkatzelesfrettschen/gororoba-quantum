@@ -23,9 +23,11 @@ computed.
 Each sample of the monomial path sampler is X = N_J s tr(W) / 2^n, with s a sign and W a word of letters L_p^T L_q, each a
 signed permutation matrix. A product of signed permutation matrices is one, so its trace has absolute value at most 2^n,
 |tr W| / 2^n <= 1, and X^2 <= N_J^2 for every sample. Hence E[X^2] <= N_J^2 and the sample count for additive error eps is at
-most S(eps) <= N_J^2 / eps^2. With ln N_J = c x, the sampler is polynomial in n wherever x = O(ln n / c). The floor bound
-of the moment-levels record gives the other side, E[X^2] >= mu N_J^2 4^(-n) on every measured cell; the record measures where
-the second moment falls between the two.
+most S(eps) <= N_J^2 / eps^2. That count is polynomial in n when ln N_J = O(ln n) and 1 / eps = poly(n); with
+ln N_J = c x it needs x = O(ln n / c), and c is not constant: it rises with the support size (statement 3), so for m of order
+n the condition is stronger than x = O(ln n). The bound counts samples only; the truncation degree J grows as eps falls,
+and each sample costs a word evaluation. The floor of the moment-levels record gives the other side, E[X^2] >= mu N_J^2 4^(-n)
+on every measured cell, and the record measures where the second moment falls between the two.
 
 ## Statements
 
@@ -36,19 +38,30 @@ the second moment falls between the two.
 2. **The floor is far from the second moment at the smallest degree and close to it by k = 32 (Q2, Q3 hold).** The ratio
    E[X^2] / (mu N_J^2 4^(-n)) lies in [10.1, 368] at k = 8, in [1.19, 9.92] at k = 16 and in [1.00, 1.54] at k = 32. It rises
    with n at k = 8 (10.1 to 23.3 at n = 5, 76.4 to 368 at n = 8): at the smallest x the identity-reducing words carry the
-   second moment, and by x of 3 to 4.6, below the frontier, the floor term mu N_J^2 4^(-n) already carries it.
+   second moment. On the six cells at k = 32 (x from 2.96 to 4.61, supports of size 4n at n = 5 to 7) the floor term
+   mu N_J^2 4^(-n) carries it to within a factor 1.54; the crossover depends on more than x, since at k = 16 the two n = 8
+   supports of size 14 still read a ratio of 4.16 to 5.21 at x from 4.14 to 4.38.
 3. **The rate and the sample count below the frontier (Q4 holds).** ln N_J / x lies between 2.05 and 5.54 on every cell,
-   within the range measured above the frontier. log2 S(1/100) lies between 18.3 and 22.5 at k = 8 (x from 0.74 to 2.19),
+   inside the predicted band [2.0, 6.0] of Q4 and wider on both ends than the range [2.40, 5.28] that the moment-scaling
+   record measured above the frontier; it rises with the support size (2.05 to 2.92 at m = 2n or less, up to 5.54 at
+   m = 28). log2 S(1/100) lies between 18.3 and 22.5 at k = 8 (x from 0.74 to 2.19),
    between 25.1 and 36.3 at k = 16 (x from 1.48 to 4.38) and between 43.2 and 57.8 at k = 32 (x from 2.96 to 4.61). The
    fixed dimension mu is 2 on fifteen supports and 4 on one n = 8 support, as the moment-levels record found.
 
 ## Consequence
 
-The sampler's sample count is S(eps) = rho mu N_J^2 4^(-n) / eps^2 with rho the measured ratio, between 1 and N_J^2 / eps^2 by
-proof at one end and by the floor at the other. Below the frontier the measured cost is set by N_J, which grows like
-exp(c x): the sampler stays polynomial in n wherever x = O(ln n), by the proved bound, and on the measured cells its cost
-moves from the identity-dominated regime at x below 2 to the floor-dominated regime by x of 3 to 4.6. **Evidence class:**
-the bound is proved; the regimes are computed on the measured cells and inferred between them.
+Two intervals hold on every measured cell, separately: the ratio rho = E[X^2] / (mu N_J^2 4^(-n)) lies in [1, 4^n / mu], the
+lower end measured and the upper end from the proved bound, and the sample count S(eps) lies in
+[mu N_J^2 4^(-n) / eps^2, N_J^2 / eps^2]. Below the frontier N_J sets the cost: the proved bound keeps the sampler polynomial
+in n wherever ln N_J = O(ln n) and 1 / eps = poly(n), and on the measured cells the second moment moves from the
+identity-dominated regime at the smallest x toward the floor term as k grows, at a crossover that depends on the support as
+well as on x. **Evidence class:** the bound is proved; the regimes are computed on the measured cells.
+
+## How the verdicts read the record
+
+The frontier check and Q4 read the conservative ends of the exact x bracket (lambda between exact_floor / 1024 and
+(exact_floor + 1) / 1024), and Q3 and Q4 refuse an empty set of cells; Q1 to Q3 compare exact brackets. The stored x and
+rate fields are bracket midpoints rounded to 1e-6.
 
 ## What the record does not decide
 

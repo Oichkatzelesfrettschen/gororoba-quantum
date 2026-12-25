@@ -6,9 +6,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import cd_gram_chebyshev_moments as gram_record  # noqa: E402
 import cd_gram_moment_levels as levels  # noqa: E402
 import cd_gram_sampler_frontier as record  # noqa: E402
 
@@ -53,3 +56,69 @@ def test_degrees_and_supports_follow_the_predictions() -> None:
     items = record.supports()
     expect(len(items), 16)
     expect(sorted({n for n, _ in items}), [5, 6, 7, 8])
+
+
+def test_moment_matches_word_enumeration() -> None:
+    prep = record.prep_item((4, (1, 2, 10)))
+    letters = tuple(tuple(pair) for pair in prep["letters"])
+    blocks = [levels.block_item((4, letters, d, prep["degrees"]["8"])) for d in range(16)]
+    expect(record.moment(prep, blocks, "8"), record.enumerated_moment(prep, "8"))
+
+
+def test_letters_are_the_pairs_with_a_nonzero_defect() -> None:
+    support = (1, 2, 5, 10, 12, 15)
+    left = {p: gram_record.left_matrix(4, ((p, 1),)) for p in support}
+    direct = {(p, p) for p in support} | {
+        (p, q)
+        for p in support
+        for q in support
+        if p != q and (left[p].transpose() * left[q] + left[q].transpose() * left[p]).tolist() != [[0] * 16] * 16
+    }
+    expect({tuple(pair) for pair in record.prep_item((4, support))["letters"]}, direct)
+
+
+def test_degrees_match_the_gram_moment_rule() -> None:
+    support = (1, 2, 5, 10, 12, 15)
+    prep = record.prep_item((4, support))
+    poly = gram_record.gram(4, gram_record.units(support)).charpoly()
+    sums = gram_record.power_sums(poly, 16)
+    for k in (8, 16):
+        expect(prep["degrees"][str(k)], gram_record.truncation_degree(sums, k, 36, 16)["degree"])
+
+
+def minimal_record(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    prep, blocks = small_case()
+    row = record.summary_item(prep, blocks)
+    monkeypatch.setattr(record, "supports", lambda: [(4, (1, 2, 5, 10, 12, 15))])
+    monkeypatch.setattr(record, "degrees_for", lambda n, m: (8, 16))
+    monkeypatch.setattr(record, "sources", lambda: {})
+    result: dict[str, Any] = {"schema": "cd-gram-sampler-frontier-v1", "sources": {}, "rows": [row]}
+    result["verdicts"] = record.verdicts(result)
+    return result
+
+
+def test_validate_accepts_a_consistent_record(monkeypatch: pytest.MonkeyPatch) -> None:
+    record.validate(minimal_record(monkeypatch))
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("log2_samples_micro", 0),
+        ("ratio_bracket_nano", [10**12, 10**12]),
+        ("moment_bracket_nano", [0, 1]),
+        ("degree", 9999),
+    ],
+)
+def test_validate_rejects_a_tampered_cell(monkeypatch: pytest.MonkeyPatch, field: str, value: object) -> None:
+    result = minimal_record(monkeypatch)
+    result["rows"][0]["cells"]["8"][field] = value
+    with pytest.raises(RuntimeError):
+        record.validate(result)
+
+
+def test_validate_rejects_a_wrong_mu(monkeypatch: pytest.MonkeyPatch) -> None:
+    result = minimal_record(monkeypatch)
+    result["rows"][0]["mu"] = 999999
+    with pytest.raises(RuntimeError):
+        record.validate(result)
