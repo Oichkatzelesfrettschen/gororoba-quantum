@@ -32,8 +32,8 @@ def test_self_test_passes() -> None:
 
 
 def test_rule_holds_over_the_field_of_five_elements() -> None:
-    """A prime outside the record, every family, with a generator of its own."""
-    rng = random.Random(1)
+    """A prime outside the record, every family, with the next value of the draw."""
+    rng = random.Random(record.resolve(f"{record.DRAW}#41")[0])
     for family in record.FAMILIES:
         for _ in range(12):
             x = record.operand(rng, family, 5, 2)
