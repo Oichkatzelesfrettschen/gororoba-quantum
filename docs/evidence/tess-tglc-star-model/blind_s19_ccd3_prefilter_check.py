@@ -34,8 +34,11 @@ def check_slab(frame, slab, sky19, ref, later, samples, device=None, scorable=No
         return {**row, "infeasible": True}
     bins, offset, response = cs.prefilter_model(frame, slab, sky19, ref, device)
     row["model_finite"] = bool(np.isfinite(offset).all() and np.isfinite(response).all())
-    row["lattice_points_in_cube"] = float(2.0**dims / abs(np.linalg.det(gen)))
-    row["admitted_members_estimate"] = row["lattice_points_in_cube"] * row["admitted"] / samples
+    row["generators_finite"] = bool(np.isfinite(gen).all())
+    # A corner probe far off a strip overflows its pixel polynomial, so the slab has no lattice count.
+    cells = float(2.0**dims / abs(np.linalg.det(gen))) if row["generators_finite"] else None
+    row["lattice_points_in_cube"] = cells
+    row["admitted_members_estimate"] = None if cells is None else cells * row["admitted"] / samples
     if ok.any():
         affine = (u[ok] @ response + offset[None, :]).reshape(-1, len(bins), 2)
         exact = cs.to_numpy(sky19.track(frame, P[ok], device))[:, bins, :] - ref[None, bins, :]
@@ -73,7 +76,7 @@ def main(argv=None):
         "device": device or "numpy",
         "slabs": rows,
     }
-    args.json_out.write_text(json.dumps(result, indent=1) + "\n")
+    args.json_out.write_text(json.dumps(result, indent=1, allow_nan=False) + "\n")
     lost = sum(r.get("dropped_by_prefilter", 0) for r in rows)
     for s, r in enumerate(rows):
         print(s, json.dumps(r))

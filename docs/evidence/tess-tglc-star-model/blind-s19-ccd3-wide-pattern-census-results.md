@@ -153,8 +153,8 @@ strip cubes and score/ beside them), and every run adds `--seed` and `--boot-see
 | slab 3 unit | 2ee0d3bb1 | `S S/score/size-wide OUT --space wide --rate 2e-5 --slabs 3 --on-device` |
 | wide | 5226cd422 | `S S/score/size-wide OUT --space wide --rate 2e-5 --slab-rate 1=1e-5 --slabs 1,2,3,4,5,6 --on-device` |
 
-At the head the census refuses slab 6, so the wide replay names `--slabs 1,2,3,4,5`; slab 6 adds no sampled point, so the
-moments do not change.
+The retained wide output holds no slab 6 point, so its replay names `--slabs 1,2,3,4,5`. The scorer's prefilter model is
+finite in slab 6 since the section below, so the census accepts that slab, and a run that names it samples new points.
 
 ## Slab 6 prefilter
 
@@ -169,6 +169,16 @@ points a slab.
 - No admitted slab 6 point is tested in sector 73, as in blind-s19-ccd3-wide-sizing.json (0 of 3,822).
 - An admitted point beyond the radius, or a non-finite model, rejects the change. A slab 6 point tested in sector 73
   reopens the scope of the verdict above, which covers slabs 1 to 5.
+
+### Prediction for the lattice count, 2026-12-25T07:58:32Z, before its run
+
+[blind_s19_ccd3_wide_member_count.py](blind_s19_ccd3_wide_member_count.py) counts the admitted lattice points of slab 6
+plane by plane: `S S/score/size-wide --space wide --slabs 6 --samples 200000 --out OUT`. It reads the generators and the
+admission test, and no prefilter. The lattice spans 2.06 and 7.47 planes along generator axes 3 and 4, 21 planes in all.
+- Along axis 3 the center plane holds the cube but for its corners, as on slabs 1 to 4, so the count exceeds the
+  continuum estimate (5.37e9 in blind-s19-ccd3-wide-sizing.json) or equals it: 4.8e9 to 1.33e10, a ratio of 0.9 to 2.5.
+- The planes at -1 and 1 along axis 3 hold under 1 percent of the count.
+- A count outside that range rejects the single-plane reading for slab 6.
 
 ## Seeds
 
