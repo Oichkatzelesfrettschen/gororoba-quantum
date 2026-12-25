@@ -106,7 +106,8 @@ exists in K, is positive and has valuation 0 by T1; the scaling keeps <a, b> = 0
 the pair in normal forms for 255 random patterns with valuations 0 to 3 or inf and checks both failure directions.
 
 *Corollary 1.* The two octonion halves of a zero divisor of A_4(K) have equal valuation: no zero divisor mixes
-Archimedean classes between its halves, which is the stratification that gororoba-open claim C-1521 leaves untested.
+Archimedean classes between its halves. Proposed reading: this is one specification of the non-Archimedean
+stratification that gororoba-open claim C-1521 leaves untested; that claim's own text fixes no such specification.
 Inside a half every pattern T2 allows occurs: (1 - eps^2) e_1 + 2 eps e_2 + (1 + eps^2) e_11 is a zero divisor with
 coordinates of valuation 0, 1 and 0.
 
@@ -141,13 +142,19 @@ candidates carry a ruling; the remaining 25 were not reached.
 
 Rulings that recur: the birthday of 1/2 is 2; the product of surreal numbers is associative, so every associator the
 archive writes for it vanishes; the sedenions are not a division algebra and flexibility alone does not give
-power-associativity. The readers named no archive statement that holds and lies outside the textbooks: each holding
-row is a standard fact, an elementary identity, or true by the definition it introduces. Statement D4 comes from the
-decomposition above, not from the archive.
+power-associativity. The readers named 15 holding rows as possibly outside the textbooks. On reading, 13 are a standard fact, an elementary
+identity, or true by the definition they introduce, and one more (a bound 2|c|^2 <= |e|^2 on an idempotent c of a
+commutative algebra with an associative positive form) has a two-line proof: e - c is an idempotent orthogonal to c.
+The last is det(L_x)^2 = N^8 (N^2 - 4W)^4 on the sedenions, W = |a|^2 |b|^2 - <a, b>^2 for the pure halves a and b: the
+hostile read proves it by exact expansion (L_x^T L_x has eigenvalues N eight times and N +- 2 sqrt(W) four times each),
+it is the polynomial form of the input criterion of D4, and its presence in the repositories was not searched.
+Statement D4 comes from the decomposition above, not from the archive.
 
-The screen's prediction, written before any model read: it named 3 of the 13 surreal statements of the earlier audits
-by a match on their wording and 10 of 13 by subject, against a predicted 10 or more; the count of new statements
-that hold and are neither transfers nor residue base changes is 0 from the archive, inside the predicted 0 to 3.
+The screen's prediction, written before any model read, named 10 or more of the 13 surreal statements of the earlier
+audits as its recovery bar. A match on wording finds 3, so the recovery prediction is not met; a keyword match by
+subject, built after that miss and therefore exploratory, finds 10. The count of archive statements that hold and are
+neither transfers nor residue base changes is 0 confirmed with the determinant identity as one open lead, inside the
+predicted 0 to 3.
 
 ## Open
 
