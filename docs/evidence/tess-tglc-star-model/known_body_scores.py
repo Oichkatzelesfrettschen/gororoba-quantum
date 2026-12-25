@@ -10,13 +10,15 @@ marks positions without meaning, which serve as a control beside the usable trac
 are 240 by 90 px wider than the core, so a body at 15 au stays inside. --offset moves every catalog position by
 DX, DY px: a run without bodies on its tracks, the known-bad input of the gate.
 judge prints the verdict of tess.known_body_gate and exits 0 for better, 1 for worse or a failed control, 3 for
-undecided. NAMES joins body names by a semicolon.
+undecided. A scored body without its backward track, or a failed control, exits 1. NAMES joins body names by a
+semicolon.
 Eight usable bodies bear a verdict on gross faults alone; the undecided verdict states the change they could show."""
 
 from __future__ import annotations
 
 import argparse
 import csv
+import math
 import sys
 from pathlib import Path
 
@@ -50,15 +52,25 @@ def window_max(scores: np.ndarray) -> np.ndarray:
     return out
 
 
+def window_at(scores: np.ndarray, x: int, y: int) -> float:
+    """Largest finite score of the 3 by 3 px about (x, y), clipped at the edge of the map; NaN when none is finite. A
+    position within half a pixel of the upper edge of a core rounds to the pixel after its last one; the clipped
+    window is then the last row or column, and no pixel farther than one from the position is read."""
+    ny, nx = scores.shape
+    if not (-1 <= x <= nx and -1 <= y <= ny):
+        raise ValueError("the body lies outside the core")
+    part = scores[max(y - 1, 0) : min(y + 2, ny), max(x - 1, 0) : min(x + 2, nx)]
+    part = part[np.isfinite(part)]
+    return float(part.max()) if part.size else math.nan
+
+
 def body_and_null(scores: np.ndarray, x: int, y: int) -> tuple[float, np.ndarray]:
     """The window maximum at the body and at every third pixel more than NULL_FAR px away."""
     peak = window_max(scores)
     ny, nx = peak.shape
-    if not (0 <= x < nx and 0 <= y < ny):
-        raise ValueError("the body lies outside the core")
     yy, xx = np.mgrid[1 : ny - 1 : NULL_STEP, 1 : nx - 1 : NULL_STEP]
     null = peak[yy, xx][np.hypot(xx - x, yy - y) > NULL_FAR]
-    return float(peak[min(max(y, 1), ny - 2), min(max(x, 1), nx - 2)]), null[np.isfinite(null)]
+    return window_at(scores, x, y), null[np.isfinite(null)]
 
 
 def score_cmd(
@@ -113,6 +125,10 @@ def load(path: Path) -> dict[str, dict[str, Forced]]:
 
 def judge_cmd(before: Path, after: Path, found_before: set[str], found_after: set[str]) -> int:
     old, new = load(before), load(after)
+    unchecked = sorted(set(new["usable"]) - set(new["backward"]))
+    if unchecked:
+        print("control missing: no backward track for", "; ".join(unchecked))
+        return 1
     broken = controls_hold(list(new["lost"].values()), list(new["backward"].values()))
     if broken:
         print("control failed:", "; ".join(broken))

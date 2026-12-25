@@ -72,6 +72,15 @@ class Budget(unittest.TestCase):
         self.assertAlmostEqual(product, direct, places=10)
         self.assertAlmostEqual(b.kept, 1.0, places=6)
 
+    def test_increase_equals_the_response_only_at_unchanged_weights(self) -> None:
+        same = budget()[0]
+        self.assertAlmostEqual(same.increase, same.score, places=10)
+        one = np.ones((1, 3, 3))
+        plain, injected = (1.0 * one, 1.0 * one, 1.0 * one), (3.0 * one, 4.0 * one, 2.0 * one)
+        b = score_budget(plain, injected, np.ones((3, 3)), np.array([[1.0, 1.0]]), 1.0, 1.0)
+        self.assertAlmostEqual(b.increase, 0.0, places=12)
+        self.assertGreater(b.score, 0.4)
+
     def test_each_planted_fault_is_named(self) -> None:
         good = budget()[0]
         for fault, name in (({"kept": 0.5}, "kept"), ({"drop": 20}, "coverage"), ({"loud": 2.0}, "variance")):
@@ -162,6 +171,14 @@ class Gate(unittest.TestCase):
 
 
 class BreakEven(unittest.TestCase):
+    def test_injected_scores_come_from_the_retained_table(self) -> None:
+        s19, s59, s73 = break_even.injected_scores()
+        self.assertAlmostEqual(s19, 9.35, delta=0.02)
+        self.assertAlmostEqual(s59, 5.90, delta=0.02)
+        self.assertAlmostEqual(s73, 2.96, delta=0.02)
+        members = break_even.independent_members(break_even.FAMILY_THRESHOLD, break_even.FAMILY_LEVEL)
+        self.assertLess(break_even.net_depth(7.95, members, break_even.signal_gain((s19, s59, s73))), 0.0)
+
     def test_threshold_keeps_the_false_alarm_rate(self) -> None:
         high = break_even.joint_threshold(6.0, 1e7)
         self.assertAlmostEqual(1e7 * math.erfc(high / math.sqrt(2)) / math.erfc(6.0 / math.sqrt(2)), 1.0, places=6)
@@ -208,6 +225,29 @@ class Command(unittest.TestCase):
         for r in rows:
             self.assertEqual(r["class"] == "usable", float(r["sigma3_arcsec"]) < 5.0, r["name"])
 
+    def test_the_window_at_an_edge_is_clipped_and_never_moved_inward(self) -> None:
+        scores = np.zeros((60, 60))
+        scores[20, 2] = 9.0
+        self.assertEqual(kbs.window_at(scores, 0, 20), 0.0)
+        self.assertEqual(kbs.window_at(scores, 1, 20), 9.0)
+        scores[59, 59] = 7.0
+        self.assertEqual(kbs.window_at(scores, 60, 60), 7.0)
+        self.assertEqual(kbs.window_at(scores, 57, 59), 0.0)
+        self.assertTrue(math.isnan(kbs.window_at(np.full((60, 60), np.nan), 30, 30)))
+        with self.assertRaises(ValueError):
+            kbs.window_at(scores, 62, 20)
+
+    def test_a_scored_body_without_its_backward_track_fails_the_comparison(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            base = self.store(d, "base", 0.0)
+            with np.load(self.store(d, "up", 0.5)) as data:
+                kept = {k: data[k] for k in data.files}
+            dropped = next(k for k in kept if k.startswith("backward|"))
+            del kept[dropped]
+            path = Path(d) / "partial.npz"
+            np.savez(path, allow_pickle=False, **kept)
+            self.assertEqual(self.verdict(base, path), 1)
+
     def test_peak_is_read_at_the_body_and_left_out_of_the_null(self) -> None:
         scores = np.zeros((60, 60))
         scores[21, 31] = 9.0
@@ -216,7 +256,7 @@ class Command(unittest.TestCase):
         self.assertEqual(float(null.max()), 0.0)
         self.assertEqual(kbs.body_and_null(scores, 10, 50)[0], 0.0)
         with self.assertRaises(ValueError):
-            kbs.body_and_null(scores, 60, 20)
+            kbs.body_and_null(scores, 62, 20)
 
 
 if __name__ == "__main__":

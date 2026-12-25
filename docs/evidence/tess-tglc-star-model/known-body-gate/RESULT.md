@@ -89,16 +89,17 @@ T1	T3	net_mag	largest_family
 6.615	8.71	-0.016	4.0e+06
 7.167	9.14	+0.018	5.4e+07
 7.950	9.77	+0.059	3.1e+09
-injected bodies: signal gain 1.239
+injected bodies: signal gain 1.224
 T1	T3	net_mag	largest_family
-6.047	8.29	-0.110	2.2e+04
-6.502	8.63	-0.075	9.9e+04
-6.615	8.71	-0.067	1.5e+05
-7.167	9.14	-0.032	1.1e+06
-7.950	9.77	+0.008	2.7e+07
+6.047	8.29	-0.122	1.1e+04
+6.502	8.63	-0.087	4.6e+04
+6.615	8.71	-0.079	6.7e+04
+7.167	9.14	-0.045	4.5e+05
+7.950	9.77	-0.004	8.6e+06
 ```
 
-The scores 9.77, 6.02 and 5.38 of 2010 WD81 are forced scores on star-subtracted cutouts (gls-flux-results.md), a
+The second block takes its three scores from score-factors.tsv (star-subtracted, V2k30): for bodies like the injected
+ones the family costs depth at every threshold listed. The scores 9.77, 6.02 and 5.38 of 2010 WD81 are forced scores on star-subtracted cutouts (gls-flux-results.md), a
 body of CCD 4 at 58 au; the strip scorer of the family search has produced no score of it. Under those scores three
 sectors add 0.28 mag of signal and the family costs 0.26 to 0.34 mag, so a maximum over the family gains depth only
 above a one-sector threshold of about 7. As an illustration with the same scores: J = (S59 + S73) / sqrt(2), which
@@ -138,7 +139,9 @@ are lost (828 arcsec and more). Score, z and p of the usable bodies ([known_body
   without new noise; the sign-flip test reads the agreement of signs, so a loss that leaves the noise untouched is
   seen at any size.
 - A real change draws the noise again. Between V2k30 and V4 the seven bodies other than 523746 differ by a standard
-  deviation of 1.1 in z, so a mean change under about 0.8 among the faint bodies stays undecided.
+  deviation of 1.1 in z. As a rough scale, six faint bodies with that scatter show a mean change of about 0.8; it is
+  no boundary of the verdict, since the sign-flip test reads signs and magnitudes together: five falls of 0.01 and one
+  of 2.7 are worse at p 1/64 with a mean of 0.46.
 - A known-bad run on the images (the catalog positions moved by `--offset`) is not run in this record.
 
 ## Limits
