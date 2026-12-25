@@ -15,7 +15,8 @@ multiplies Gaussian integers below 2^53 as complex floats, which is exact. No va
 is serial and under 100 ms. Measured on the build host with the CI interpreter (CPython 3.14.7), warm, in two
 sessions of different load: algebra_norms 33 to 66 ms, connes_distance 16 to 30 ms, vladimirov_on_ball 24 to 27 ms,
 dyadic_tree 22 to 24 ms, carry_lemma 10 to 20 ms, weighted_real_series 10 ms, every other loop under 6 ms;
-small_identities takes 0.10 to 0.15 s in SymPy simplification, which is no loop over items.
+small_identities takes 0.10 to 0.15 s in SymPy simplification and lattice_inverse_squares 0.17 s in two Stieltjes
+constants, which are no loops over items.
 
 Usage:
     "$PYTHON" scripts/chatgpt_archive_padic_checks.py [--out FILE]
