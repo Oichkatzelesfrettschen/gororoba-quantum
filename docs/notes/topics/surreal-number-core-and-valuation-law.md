@@ -327,7 +327,7 @@ Proof: G(z) = 0, and the real part of G is the left side minus the right side pl
 N(s') and of 2 (<p, q'> - <r, s'>). For the valuations, v(b) > v(a) gives N(a) > N(b), so Q(z) != 0. Suppose that
 v(q_0) + v(a) is less than the minimum. Then mu > 0 has valuation 2 v(q_0), and M > 0 has valuation 2 v(a) by L2. The
 left side is at least 2 mu M > 0, so its valuation is at most 2 v(q_0) + 2 v(a). Each term on the right has a larger
-one, since v(s_0) > v(q_0), v(s_0) >= v(b) > v(a) and v(kappa) >= v(a) + v(b).
+one, since the supposition gives v(s_0) > v(q_0), while v(s_0) >= v(b) > v(a) and v(kappa) >= v(a) + v(b).
 
 *Corollary 5.* Let the coordinates of p, q', r and s' vanish outside two indices i != j, and leave q_0 and s_0 free.
 Then
@@ -371,9 +371,10 @@ a real m = q_0, so
 
 G(z) = q_0^4 + 2 q_0^2 (p_1^2 + q_2^2 - r_3^2 - s_4^2) + (p_1^2 - q_2^2 - r_3^2 + s_4^2)^2 > 0,
 
-Q(z) > 0, and every such element is regular; the script finds rank 32 at e = 1/1000, and a rank below 32 once e_8 is
-removed. The least terms of G form a square, which vanishes without a change of sign, so the next term decides.
-Corollary 4 excludes x, since alpha = beta = s_0 = 0 there and q_0 != 0.
+since r_3 and s_4 are infinitesimal beside p_1 and q_2. For the same reason Q(z) > 0, and every such element is regular;
+the script finds rank 32 at e = 1/1000, and a rank below 32 once e_8 is removed. The least terms of G form a square,
+which vanishes without a change of sign, so the next term decides. Corollary 4 excludes x, since alpha = beta = s_0 = 0
+there and q_0 != 0.
 
 *All of the conditions together do not suffice.* Let e be positive with v(e) > 0 and
 

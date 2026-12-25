@@ -23,7 +23,10 @@ Each was written before its run.
 3. opencode on iceman-contributor-free and on beam-contributor, read-only, at f13851038, with the dispositions of round 1.
 4. Fixes in 76a2ea986.
 5. agy on Neon (high), read-only, at 76a2ea986, with every disposition above.
-6. Fixes in the commit that adds this line.
+6. Fixes in ccab2253e.
+7. opencode on iceman-contributor-free (the weekly allowance of deepseek-v4.1-flash was spent), the reader of T3,
+   read-only, at ccab2253e.
+8. Fixes in the commit that adds this line.
 
 | Finding | Source | Disposition |
 |---|---|---|
@@ -43,3 +46,7 @@ Each was written before its run.
 | "Open" names Corollary 3 where x' meets its inequalities alone, and the terms of the last eight coordinates are misnamed | agy (Neon) | Fixed |
 | an exact list for coordinates in one plane, with q_0 and s_0 free | agy (Neon) | Adopted as Corollary 5 of D6, with the proof written out and the product checked on 40 elements |
 | conjecture: a criterion for every element through a complex scalar t with m^2 = t g.g | agy (Neon) | Boundary: unproved; the exact list stays under "Open" |
+| the proof of Corollary 4 uses v(s_0) > v(q_0) without a reason | opencode (T3) | Refuted: the supposition that v(q_0) + v(a) is less than v(s_0) + v(a) gives it; the sentence now says so |
+| 3 nu kappa in place of 4 nu kappa survives | opencode (T3) | Refuted: the reader ran the bound alone; the script stops at the identity |
+| the positivity of G and Q at x needs the sizes of r_3 and s_4 | opencode (T3) | Fixed |
+| the signed pattern needs a_1 or b_2 different from 0 | opencode (T3) | Refuted: both have valuation 0 |
