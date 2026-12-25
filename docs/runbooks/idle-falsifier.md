@@ -40,10 +40,11 @@ host: two workers on the four-qubit segmented spectator run `2026-10-21T064222.7
 
 [.github/workflows/idle-falsifier.yml](../../.github/workflows/idle-falsifier.yml) runs one matrix job per audited
 run (up to 20 at once, 355 minutes each) and uploads `PARTS/RUN.json` beside the runner's `lscpu` and
-`/usr/bin/time -v` output. A push to a `compute/idle-falsifier/` branch runs the workflow file of the pushed commit:
+`/usr/bin/time -v` output. A dispatch runs the workflow file of the branch it names:
 
 ```sh
 git push origin HEAD:compute/idle-falsifier/SLUG
+gh workflow run idle-falsifier.yml --ref compute/idle-falsifier/SLUG
 gh run download RUN_ID --dir DOWNLOADS
 mkdir -p PARTS && cp DOWNLOADS/idle-part-*/*.json PARTS/
 "$PYTHON" -B scripts/local_idle_falsifier.py --runs all --parts PARTS --parts-only \
