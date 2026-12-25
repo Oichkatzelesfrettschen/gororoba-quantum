@@ -540,7 +540,7 @@ The prediction predates the run (2026-12-25T00:37Z, kept outside the repository,
 `8426c71c3c49276b835e27fd0225203426e813af7ff452c9ac7b45277463d06f`).
 
 The test has low power: `Q_1` is nonzero only on `G_2`; it cannot tell `Z/2` from `Z/4` nor the parity of the torsion;
-for `G_2` it is Hodgkin's own method and so does not establish the K-groups independently. On the other six spaces it
+for `G_2` it is the same count as the exceptional-group record and so does not establish the K-groups independently. On the other six spaces it
 compares a recorded K-group with the recorded cohomology of the same space. A record with fewer summands than the truth
 passes the upper bound. The `G_2` count of the [exceptional-group record](../exceptional-lie-k-theory/README.md) is
 the same computation from the same ring.
@@ -562,7 +562,9 @@ On every space but `G_2`, `Q_1` vanishes on each generator and, being a derivati
 by degree; on `T^2 x V_2` the class `Q_1 y_5` lies in degree 8 and is pulled back from `H^8(V_2(R^7))=0`.
 [`q1_homology_screen.py`](q1_homology_screen.py) writes
 [`q1-homology-screen-result.json`](q1-homology-screen-result.json), which stores the ring, `Q_1` and K-group inputs of
-each space. It requires `rational <= recorded <= dim H(Q_1)` in each parity, equal shortfalls in the two parities,
+each space. It requires `rational <= recorded <= dim H(Q_1)` in each parity (the lower bound tests nothing here:
+in all seven rows the rational pair equals the free ranks of the recorded K-groups), equal shortfalls in the two
+parities,
 since an odd differential lowers both by its rank, and a pair of degrees for a differential wherever a shortfall
 occurs. It records equality with the upper bound as `saturates_count`, which is 7, so no shortfall arose. It does not
 test whether a differential `d_r` with `r >= 5` accounts for a shortfall; `degree_open_d_r` lists the pairs of degrees
