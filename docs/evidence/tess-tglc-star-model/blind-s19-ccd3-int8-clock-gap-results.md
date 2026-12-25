@@ -139,7 +139,7 @@ Measured 00:52 to 01:00 UTC on an idle card, after the GPU lock freed, with no o
   committed before the first step.
 - The clock was reset after every step. After the last it read 2,835 MHz unlocked (the record's `after_reset`).
 - The L2-to-SM ratio below divides the L2 clock by the SpeedOfLight section's `SM Frequency`, which tracks each lock
-  within 6 MHz from 1,500 to 2,600 MHz. The cycle-counter rate `sm__cycles_elapsed.avg.per_second` differs between
+  within 10 MHz from 1,500 to 2,600 MHz. The cycle-counter rate `sm__cycles_elapsed.avg.per_second` differs between
   a step's two launches by up to 330 MHz, so the record does not use it for the ratio.
 
 | Lock (sampled median) | 8-bit integer | vs L2 reading, 463 | vs DRAM rival | fp8, fp16 over their 1,500 MHz rates | L2 clock | L2 over SM | DRAM GB a product |
@@ -169,7 +169,7 @@ Scoring against the registered criteria:
   (+1.2 percent) and not within 3 percent of 463 (-8.9 percent).
 - **Control: fails at one step.** The registered control requires the fp8 and FP16 rows to stay within 2 percent of
   their 1,500 MHz rates at every step. It fails at 1,800 MHz, where fp8 reads 0.975 (-2.5 percent). Elsewhere fp8 lies
-  within 0.74 percent and FP16 within 0.69 percent.
+  within 0.74 percent and FP16 within 0.70 percent.
 
 Read after the runs, not registered:
 - **The rival fits the other steps closely.** Excluding the 1,800 MHz step, where the control failed, the rival lands
