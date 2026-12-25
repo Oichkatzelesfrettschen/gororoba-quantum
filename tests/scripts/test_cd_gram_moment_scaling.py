@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import sys
 from fractions import Fraction
@@ -115,9 +116,9 @@ def test_validate_rejects_a_record_without_greedy_rows(monkeypatch: pytest.Monke
 
 
 def test_solver_item_classifies_a_converged_residual() -> None:
-    support = (1, 6, 11, 12, 13, 40, 33, 50, 27, 58)
-    entry = record.solver_item((10, support))
-    top = float(np.linalg.eigvalsh(record.dense_gram(10, tuple((p, 1) for p in support)))[-1])
+    support = (1, 6, 11, 12, 13, 40, 33, 50)
+    entry = record.solver_item((8, support))
+    top = float(np.linalg.eigvalsh(record.dense_gram(8, tuple((p, 1) for p in support)))[-1])
     expect(entry["residual_class"], "below")
     expect(abs(entry["theta_grid_milli"] - top * levels.GRID * 1000) <= 1, True)
 
@@ -149,3 +150,30 @@ def test_greedy_takes_the_smallest_index_on_ties() -> None:
         best = max(tops.values())
         support.append(min(c for c, v in tops.items() if v >= best - 1e-7 * (len(support) + 1) ** 2))
     expect(grown, tuple(support))
+
+
+RECORD = json.loads((ROOT / "docs/evidence/cd-gram-moment-scaling/result.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("index", range(len(RECORD["moment"])))
+def test_recorded_moment_floors_follow_from_their_supports(index: int) -> None:
+    row = RECORD["moment"][index]
+    support = tuple(row["support"])
+    poly = record.gram_record.gram(row["n"], record.gram_record.units(support)).charpoly()
+    m = len(support)
+    expect(levels.largest_root_floor(levels.radical(poly), m - 1, m * m), row["exact_floor"])
+
+
+@pytest.mark.parametrize("index", [i for i, t in enumerate(RECORD["truncation"]) if t["family"] == "G" and t["n"] == 7])
+def test_recorded_greedy_rows_at_n7_follow_the_rule(index: int) -> None:
+    row = RECORD["truncation"][index]
+    support = [row["operand"][0][0]]
+    while len(support) < 14:
+        tops = {
+            c: float(np.linalg.eigvalsh(record.dense_gram(7, tuple((p, 1) for p in [*support, c])))[-1])
+            for c in range(128)
+            if c not in support
+        }
+        best = max(tops.values())
+        support.append(min(c for c, v in tops.items() if v >= best - 1e-7 * (len(support) + 1) ** 2))
+    expect([p for p, _ in row["operand"]], support)

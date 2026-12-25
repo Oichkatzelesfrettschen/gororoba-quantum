@@ -35,8 +35,9 @@ verdict also holds at its conservative end. P2c compares the block route and the
    solver takes the combination with the smallest last component inside that cluster, whose true residual
    |A v - theta v| / |v| is below 5e-7 on all 60 supports (P1b). An arbitrary vector of the pair, the first version of this
    producer, gave residuals from 1e-10 to 2e-6 that moved with the BLAS kernel. The verdict reads the class "below 5e-7",
-   narrower than the predicted 1e-6, with the band from 5e-7 to 2e-6 kept apart so that a kernel cannot move a support across
-   the threshold. The level means of theta / m (5.237, 5.217, 5.636, 5.638 and 5.784 at n = 16 to 20) lie above the
+   narrower than the predicted 1e-6, with the band from 5e-7 to 2e-6 recorded as "near" so that a residual close to the
+   threshold reads as undecided; the band edges carry no rounding guard, and the stability of the class rests on the two
+   byte reproductions under different BLAS core types. The level means of theta / m (5.237, 5.217, 5.636, 5.638 and 5.784 at n = 16 to 20) lie above the
    saturating fit 6.005 - 18.905 / n of the levels record at all five levels (P1c).
 2. **Exact second moment of the path sampler at n = 5 to 7 (P2a to P2d hold).** On twelve ANU supports (two each of size 2n
    and 4n per level) and k = 112, 224 and 896, E[X^2] / (mu N_J^2 4^(-n)) is at least 1 in every cell, at most 1.0605 at
@@ -47,8 +48,9 @@ verdict also holds at its conservative end. P2c compares the block route and the
    k = 112). Since log2 S = log2(ratio mu) + 2 ln N_J / ln 2 - 2n + 2 log2 100 and the ratio stays near 1, S grows like
    exp(2 c x - 2 n ln 2) with c the measured rate; it stays bounded for x below x*(n) = n ln 2 / c and bounded by a
    polynomial in n for x below x*(n) + O(ln n) / c. Since c rises with m, x*(n) shrinks as the support grows; at the
-   measured c it lies between 0.13 n and 0.29 n. Every measured cell has x of at least 10.38, above x*(n) at n = 5 to 7, so no
-   measured cell is in the polynomial regime. **Evidence class:** the cells are exact; the regime is inference, and the rate
+   measured c it lies between 0.13 n and 0.29 n. Every measured cell has x of at least 10.38, more than five times x*(n) at n = 5
+   to 7, and log2 S of at least 155, so the estimator needs more than 2^155 samples on every measured cell; the O(ln n)
+   slack of the polynomial window carries no stated constant, so this bounds the measured cells and not the window. **Evidence class:** the cells are exact; the regime is inference, and the rate
    below x = 10 is unmeasured.
 3. **Truncation law on new families (P3a to P3c hold).** On the coefficient laws A ({1, 2}), B ({1, ..., 4}) and C
    ({-3, ..., 3} without 0) at n = 7 and 8, J M^2 / (k lambda) at k = 3584 lies between 2.411 and 2.579, below e and 0.0015 to

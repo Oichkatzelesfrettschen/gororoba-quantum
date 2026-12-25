@@ -48,3 +48,17 @@ The run exited 5 on another session's branch-tracking write to the shared git co
 | Row 6 disclosures (midpoint, shared inputs of P2c) missing from the README | Fixed: both stated in the rewritten README | this head |
 | x*(n) called linear in n, while c rises with m | Fixed: the README gives c per size and drops "linear" | this head |
 | Stale docstring, no inbound link, law fallback | Fixed: docstring, an inbound link from the levels README, `coefficient` refuses an unknown law | 34f488f92 |
+
+## T3 second reader: opencode-go/deepseek-v4.1-flash, on ede6a17a9
+
+| Finding | Disposition | Commit |
+|---|---|---|
+| H1: the n = 10 solver_item test took 26 s under load, past the 10 s x 1.5 per-test budget | Fixed: the test runs at n = 8 | this head |
+| H2: validate trusts stored exact floors and other computed fields | Fixed in part: a test recomputes every moment row's exact floor from its support out of the committed record; the remaining fields are decided only by the computation and guarded by --check, as the moment-levels producer documents | this head |
+| H3: the greedy rule is checked only at n = 4 | Fixed: a test replays both recorded greedy rows at n = 7 by brute force and matches them | this head |
+| M1: the brief's P1b wording is stale | Refuted: the README on this head reports P1b as holding and states the narrowing | - |
+| M2: only theta carries a coded guard; the residual class rests on the byte reproductions | Fixed: the README says so | this head |
+| M3: "no measured cell in the polynomial regime" does not follow with an unbounded O(ln n) slack | Fixed: the README states the measured bound, more than 2^155 samples on every cell | this head |
+| M4: the record lacks the current test run; the batched greedy step is serial in one process; the tie test reuses the producer tolerance; P3c is vacuous at the verdict level on an empty list | Fixed: the test run below; the batched step is one vectorized eigvalsh call per step, not a Python loop over items (Boundary); the tolerance is the one the producer applies to float ties (Boundary); validate refuses a record without greedy rows before the verdicts are read (Refuted at the record level) | this head |
+
+Test file on this head: 27 passed in 8.9 s, slowest test 2.9 s.
