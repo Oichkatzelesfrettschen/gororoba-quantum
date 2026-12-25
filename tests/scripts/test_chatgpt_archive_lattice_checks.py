@@ -38,11 +38,21 @@ def test_controls_reject_wrong_statements() -> None:
         raise AssertionError("a chain has no symmetry but the sign of a coordinate it leaves at 0")
     if claims.symmetries(chain + [tuple(-x for x in v) for v in chain]) != 2:
         raise AssertionError("a chain with its negatives has the identity and the negation")
-    for call in (lambda: claims.symmetries([(3, 0, 0, 0, 0, 0, 0, 0)]), lambda: claims.closed({0, 1, 2})):
+    if claims.is_table([*claims.even_sum(claims.ternary())[1:32], (-1,) * 8]):
+        raise AssertionError("a table with its first row moved to the end passes")
+    refused = (
+        lambda: claims.symmetries([(3, 0, 0, 0, 0, 0, 0, 0)]),
+        lambda: claims.symmetries([]),
+        lambda: claims.symmetries([chain[0], chain[0]]),
+        lambda: claims.closed({0, 1, 2}),
+        lambda: claims.closed({0, 256}),
+        lambda: claims.multiply("a d", (1, 0), (0, 1)),
+    )
+    for call in refused:
         try:
             call()
         except AssertionError:
             continue
-        raise AssertionError("a point outside {-1, 0, 1}^8 or a set of words that is no code passes")
+        raise AssertionError("an input outside the domain of a check passes")
     if claims.closed(claims.span([0b00000011])) or not claims.closed(claims.span([0b11111111])):
         raise AssertionError("closure accepts (e_0 + e_1)/2 or rejects (e_0 + ... + e_7)/2")

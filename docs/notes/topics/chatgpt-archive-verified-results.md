@@ -252,7 +252,7 @@ published; each item names its source and what the archive adds:
   of P, fourteen skew matrices that act on R^7 by derivations of the cross product, hence all of g2. [E][T] The norm is
   therefore multiplicative on a pair (a, b) exactly when (u x w).(r x s) = (u.r)(w.s) - (u.s)(w.r). [T]
 - The matrices L_a^T L_a span a space of dimension 22 among the 136 dimensions of symmetric matrices: one for |a|^2 and
-  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T] The [last section](#the-span-of-the-matrices-l_at-l_a-in-every-a_n)
+  21 for u ^ w. It follows from the closed form, since K is invertible. [E][T] The [section on that span](#the-span-of-the-matrices-l_at-l_a-in-every-a_n)
   gives the dimension in every A_n.
 - The annihilator of each of the 84 zero divisors e_i + s e_(8+j) is a two-qubit stabilizer code: in the four-qubit index
   basis its projector is (1 + S_1)(1 + S_2)/4 for two commuting signed Pauli operators. [E] The two factors are the sector
@@ -672,7 +672,7 @@ for x = -z 1 and 2 g z = 0. Each of the two subspaces is mapped into itself, and
 they have dimensions g and g + 1 and meet in 0, so M - 1 is invertible and
 r_m = G/2 - 1 = 2^(t-1) - 1. [T]
 
-## Integer point tables, half-integer octonions and doubling rules in 104 conversations (created 2024 to 2026)
+## Integer point tables, half-integer octonions and doubling rules in 104 conversations (created 2023 to 2026)
 
 104 conversations use lattice vocabulary beside Cayley-Dickson, exceptional or zero-divisor terms. A screen by Claude Haiku
 returned 5,718 claims, of which 1,636 concern lattices, integer orders, point tables or zero-divisor graphs. Each of these has
@@ -685,15 +685,16 @@ this: each is computed by the function of
 test](../../../tests/scripts/test_chatgpt_archive_lattice_checks.py) runs in the `tests` check.
 
 The conversations map basis elements of the algebras of dimension 32 to 2,048 to integer points of R^8 and call them points of
-the E_8 lattice and vertices of its root polytope 4_21. gororoba-open keeps the five tables.
+the E_8 lattice and vertices of its root polytope 4_21. gororoba-open keeps the five tables, the one of 32 rows under
+`curated/01_theory_frameworks/` and the others under `data/csv/cayley_dickson/`.
 
 Survives:
 - One rule generates all five tables: row i is the i-th vector of {-1, 0, 1}^8 with even coordinate sum, in dictionary order.
-  The tests of gororoba-open in `crates/algebra_experimental/src/cd_external/filtration.rs` compare every row; the facts below
-  are computed from the rule (`generating_rule`). The rule names no product, so the points carry nothing of the algebras
-  beyond the row number. The base set of gororoba-open lists two more conditions. An even number of nonzero coordinates
-  follows from the even sum, because x and |x| have equal parity. "First coordinate not 1" cuts the 3,281 even-sum vectors
-  after the first 2,187, so it holds in every table by the order. [T][E]
+  The check holds a digest of the points of each file in row order (`generating_rule`), and tests in gororoba-open,
+  `crates/algebra_experimental/src/cd_external/filtration.rs`, compare the files themselves. The rule names no product, so the
+  points carry nothing of the algebras beyond the row number. The base set of gororoba-open lists two more conditions. An even
+  number of nonzero coordinates follows from the even sum, because x and |x| have equal parity. "First coordinate not 1" cuts
+  the 3,281 even-sum vectors after the first 2,187, so it holds in every table by the order. [T][E]
 - The table of 2,048 rows holds the negatives of 815 of its points, and 8 signed coordinate permutations preserve it, as
   stated in the conversations. The tables of 32, 256, 512 and 1,024 rows have 192, 24, 4 and 4 (`roots_in_tables`,
   `table_symmetries`). [E]
@@ -708,9 +709,12 @@ Fails:
   points have squared norms up to 8 (`roots_in_tables`). Every integer vector with even coordinate sum does lie in the E_8
   lattice, as a sum of integer roots. [E][T]
 - The half-integer octonions above are not the E_8 lattice. With the norm as the sum of squares they hold 16 vectors of norm
-  1; the vectors of even coordinate sum among them form the E_8 lattice, with 240 vectors of norm 2 and none of norm 1
-  (`half_integer_octonions`). [E]
+  1; those of even coordinate sum are D_8 with its shift by h, the usual coordinates of the E_8 lattice, with 240 vectors of
+  norm 2 and none of norm 1 (`half_integer_octonions`). [T][E]
 - The doubling rule (a, b)(c, d) = (ac - d b*, a d + b c*) loses |xy|^2 = |x|^2 |y|^2 at dimension 4 (`doubling_rules`). With
   a* d + c b in the second place the identity holds through dimension 8, as the p-adic section records. [E]
 - The dimension 248 belongs to the Lie algebra e_8, 240 roots and rank 8; the lattice and the polytope 4_21 have dimension 8,
   and not 248, 56, 16 or 4, as several conversations state. [T]
+
+Unsupported: spectra, distances and averages of graphs and point sets that the conversations report without the code or data
+behind them, since the export holds no output of a tool, and statements whose terms the conversation leaves undefined.
