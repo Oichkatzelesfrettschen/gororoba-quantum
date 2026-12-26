@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -41,10 +43,10 @@ def rows() -> dict:
 
 
 def test_every_form_keeps_the_law_of_its_source_and_reads_the_exact_value(rows: dict) -> None:
-    require(len(rows) == check.CIRCUITS == 244, f"{len(rows)} circuits")
+    require(len(rows) == check.CIRCUITS == 104, f"{len(rows)} circuits")
     dist = {}
     for key in family.selector_wires():
-        want = family.law(family.source_of(*key).circuit)
+        want = family.law(family.source_of(*key[1:]).circuit)
         for echo in family.ECHOES:
             for form in ("c0", "f0", "f7"):
                 name = family.label(*key, echo, form)
@@ -61,7 +63,7 @@ def test_both_factors_leave_the_clock_and_the_gates(rows: dict) -> None:
     for operand, kind, sign in family.selector_wires():
         base = rows[family.label(operand, kind, sign, "off", "c0")]
         pulses = base.count_ops()
-        for form in ("c0", "c1", *(f"f{n}" for n in range(family.FRAMES))):
+        for form in (*(f"c{n}" for n in range(family.COPIES)), *(f"f{n}" for n in range(family.FRAMES))):
             off, on = (rows[family.label(operand, kind, sign, echo, form)] for echo in family.ECHOES)
             require(clocks(off) == clocks(on) == clocks(base), f"{on.name}: another clock")
             require(len(set(clocks(on))) == 1, f"{on.name}: the wires end apart")
@@ -70,8 +72,32 @@ def test_both_factors_leave_the_clock_and_the_gates(rows: dict) -> None:
             require(same.get("x", 0) == 0 and count["x"] > 0 and count["x"] % 2 == 0, f"{on.name}: {count}")
 
 
+def test_an_echo_undoes_a_steady_phase_a_shared_coupling_and_a_wrong_pulse_angle() -> None:
+    """One wait of two neighbors, with the sign of each wire's phase followed through the pulses."""
+    for time in (40, 83, 400):
+        signs = {}
+        for wire in (0, 1):
+            circuit = QuantumCircuit(family.WIRES)
+            family.wait(circuit, wire, time, echo=True)
+            sign, turn, sense, trace = 1, 0.0, 1, list[int]()
+            for step in circuit.data:
+                name = step.operation.name
+                if name == "rz":
+                    sense = -sense
+                elif name == "x":
+                    trace += [0] * family.SX_DT
+                    sign, turn = -sign, turn + sense
+                else:
+                    trace += [sign] * step.operation.duration
+            require(len(trace) == time, f"{len(trace)} dt, not {time}")
+            require(sign == 1 and turn == 0 and abs(sum(trace)) <= 3, f"wire {wire}, {time} dt: {sum(trace)}")
+            signs[wire] = np.array(trace)
+        shared = int((signs[0] * signs[1]).sum())
+        require(abs(shared) <= 3 * family.SX_DT, f"{time} dt: a shared phase of {shared}")
+
+
 def test_no_wire_takes_an_echo_before_its_first_gate(rows: dict) -> None:
-    for name in ("e1pie26-cplx-plus-on-f3", "s124-real-minus-on-c0"):
+    for name in ("e1pie26-cplx-plus-on-f3", "e1pie26-real-minus-on-c0"):
         circuit, begun = rows[name], set()
         for step in circuit.data:
             wires = [circuit.find_bit(q).index for q in step.qubits]
@@ -108,11 +134,12 @@ def test_the_verdict_names_what_removes_the_imbalance(squares: tuple[int, ...], 
 @pytest.mark.parametrize(
     ("levels", "name"),
     [
-        ((0.30, 0.30, 0.30, 0.40), "none"),
+        ((0.30, 0.30, 0.30, 0.30), "none"),
         ((0.30, 0.30, 0.34, 0.40), "echo"),
-        ((0.30, 0.34, 0.30, 0.40), "frames"),
+        ((0.30, 0.34, 0.30, 0.34), "frames"),
         ((0.30, 0.34, 0.34, 0.40), "both"),
-        ((0.30, 0.319, 0.319, 0.40), "none"),
+        ((0.30, 0.319, 0.319, 0.33), "none"),
+        ((0.19, 0.26, 0.17, 0.32), "both"),
     ],
 )
 def test_the_gain_names_the_factor_that_raises_the_contrast(levels: tuple[float, ...], name: str) -> None:
@@ -133,7 +160,7 @@ def test_an_error_of_changing_sign_is_seen_and_noise_is_not() -> None:
                 signal = 0.4 * ((1 + t) if kind == "cplx" else (1 - t)) / 2
                 for echo, form in CELLS:
                     shift = tilt / (1 - t) * (-1) ** place * (kind == "cplx") if form == "fixed" else 0.0
-                    p = 0.5 + (signal + shift) / 2 * (1 if sign == "minus" else -1)
+                    p = 0.5 + (signal + shift) / 2 * (1 if sign == "plus" else -1)
                     for name in rule.FORMS[form]:
                         zero = draws.binomial(family.SHOTS, p)
                         law = np.zeros(2**family.WIRES)
@@ -147,34 +174,63 @@ def test_an_error_of_changing_sign_is_seen_and_noise_is_not() -> None:
     require({r["verdict"] for r in clean.values()} == {"quiet"}, f"{clean}")
 
 
-def test_the_check_refuses_a_slow_gate_and_a_plan_beside_the_case() -> None:
-    layout = [109, 110, 108, 118, 111, 107]
-    pub = {"components": ["a"], "target_gate_lower_bound_dt": 3000}
+def test_frames_that_scatter_do_not_make_a_gain() -> None:
+    """The scatter between frames is one draw for all placements, so more placements do not shrink its error."""
+    shift = 0.1 * np.random.default_rng(COUNT_SEED).normal(size=family.FRAMES)
+    table = {}
+    for (operand, kind, sign), wire in family.selector_wires().items():
+        for n in range(family.FRAMES):
+            law = np.zeros(2**family.WIRES)
+            law[0] = 0.5 + (0.1 + shift[n] / 4) * (1 if sign == "plus" else -1)
+            law[1 << wire] = 1 - law[0]
+            table[family.label(operand, kind, sign, "off", f"f{n}")] = law * family.SHOTS
+    want = float(shift.std(ddof=1)) / math.sqrt(family.FRAMES)
+    for placements in (5, 8):
+        found = rule.cell_of([table] * placements, "e1pie26", "off", "random")
+        require(math.isclose(found.error, want), f"{placements} placements: {found.error}, not {want}")
+        require(math.isclose(found.contrast, 0.4 + float(shift.mean())), f"{found.contrast}")
 
-    def plan(layouts: list[list[int]], shots: int = family.SHOTS, delay: float = 0.00002) -> dict:
-        template = {"assignments": [{"initial_layout": row} for row in layouts]}
+
+def test_a_turned_contrast_is_no_gain() -> None:
+    level = {cell: (value, 0.004) for cell, value in zip(CELLS, (0.1, -0.4, -0.4, -0.4), strict=True)}
+    require(rule.gain(level) == "none", "a contrast of the wrong sign counts as a gain")
+
+
+def test_the_check_refuses_a_slow_gate_and_a_plan_beside_the_case() -> None:
+    layouts = [[10 * n + w for w in range(1, 7)] for n in range(4, 9)]
+
+    def plan(**other: Any) -> dict:
+        pub = {"kind": "static", "backend": "ibm_kingston", "target_gate_lower_bound_dt": other.get("time", 4554)}
+        names = [f"m{n % other.get('names', check.CIRCUITS)}" for n in range(check.CIRCUITS)]
+        template = {"assignments": [{"initial_layout": row} for row in other.get("layouts", layouts)]}
         return {
-            "shots": shots,
-            "policy": {"rep_delay_seconds": delay},
-            "execution_pubs": [pub] * check.CIRCUITS,
+            "shots": other.get("shots", family.SHOTS),
+            "policy": {"rep_delay_seconds": other.get("delay", 0.00002), "dd": other.get("dd"), "twirl": False},
+            "execution_pubs": [pub | other.get("pub", {}) | {"components": [{"member": n}]} for n in names],
             "groups": [{"group": family.FAMILY, "tile_template": template}],
         }
 
-    qubits = [*layout, 7]
+    qubits = [q for row in layouts for q in row] + [7]
     length: dict[check.Gate, int] = {(name, (q,)): family.SX_DT for name in ("sx", "x") for q in qubits}
     length |= {("cz", (a, b)): family.CZ_DT for a in qubits for b in qubits}
-    good = plan([layout] * 5)
-    require(check.failures(good, length, 4e-9) == [], f"{check.failures(good, length, 4e-9)}")
-    slow = length | {("cz", (layout[1], layout[4])): 20}
-    refused: dict[str, tuple[dict, dict[check.Gate, int]]] = {
-        "slow cz": (good, slow),
-        "four placements": (plan([layout] * 4), length),
-        "excluded qubit": (plan([[7, *layout[1:]]] * 5), length),
-        "other shots": (plan([layout] * 5, shots=100), length),
-        "price": (plan([layout] * 5, delay=0.001), length),
+    require(check.failures(plan(), length, 4e-9) == [], f"{check.failures(plan(), length, 4e-9)}")
+    slow = length | {("cz", (layouts[0][1], layouts[0][4])): 20}
+    require(check.failures(plan(), slow, 4e-9) != [], "slow cz: admitted")
+    refused: dict[str, dict[str, Any]] = {
+        "four placements": {"layouts": layouts[:4]},
+        "a placement twice": {"layouts": [*layouts[:4], layouts[0]]},
+        "excluded qubit": {"layouts": [*layouts[:4], [7, *layouts[4][1:]]]},
+        "other shots": {"shots": 100},
+        "other delay": {"delay": 0.001},
+        "no delay": {"delay": None},
+        "echo pulses of the runner": {"dd": "XX"},
+        "another device": {"pub": {"backend": "ibm_fez"}},
+        "feedback": {"pub": {"kind": "dynamic"}},
+        "one circuit twice": {"names": check.CIRCUITS - 1},
+        "price": {"time": 12000},
     }
-    for name, (record, times) in refused.items():
-        require(check.failures(record, times, 4e-9) != [], f"{name}: admitted")
+    for name, other in refused.items():
+        require(check.failures(plan(**other), length, 4e-9) != [], f"{name}: admitted")
 
 
 def test_a_collected_job_gives_the_counts_of_the_rule_and_refuses_a_gap(rows: dict) -> None:
@@ -199,7 +255,8 @@ def test_a_collected_job_gives_the_counts_of_the_rule_and_refuses_a_gap(rows: di
 
 def test_a_placement_with_a_wire_that_reads_wrong_is_found() -> None:
     size = 2**family.WIRES
-    good = {f"{family.READ}-{bit}-c{n}": np.eye(size)[bit * (size - 1)] * 100 for bit in (0, 1) for n in range(2)}
+    right = {bit: np.eye(size)[bit * (size - 1)] * 100 for bit in (0, 1)}
+    good = {f"{family.READ}-{bit}-c{n}": right[bit] for bit in (0, 1) for n in range(family.COPIES)}
     require(rule.assignment(good) == 1.0, "a right placement")
-    wrong = {**good, f"{family.READ}-1-c0": np.eye(size)[size - 1 - 8] * 100}  # wire 3 reads 0 in half the shots
-    require(rule.assignment(wrong) == 0.5, f"{rule.assignment(wrong)}")
+    wrong = {**good, f"{family.READ}-1-c0": np.eye(size)[size - 1 - 8] * 100}  # wire 3 reads 0 in one copy of four
+    require(rule.assignment(wrong) == 0.75, f"{rule.assignment(wrong)}")

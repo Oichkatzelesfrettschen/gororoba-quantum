@@ -1,8 +1,9 @@
 """Admission check of a kernel_echo_frames plan, the --check of scripts/approved_run.sh.
 
-RUN names the directory of the plan. The plan is admitted if at least FEWEST placements lie on the spider and off the
-excluded qubits, every sx, x and cz they play takes the time that the circuits assume on the present Target, and the
-estimated charge stays within CEILING_SECONDS. A gate of another length would add waits that no echo setting holds.
+RUN names the directory of the plan. The plan is admitted if it holds the circuits of the case on its device and delay,
+at least FEWEST placements lie on the spider and off the excluded qubits without sharing one, every sx, x and cz they
+play takes the time that the circuits assume on the present Target, and the estimated charge stays within
+CEILING_SECONDS. A gate of another length would add waits that no echo setting holds.
 Exit 0 admits the plan, 1 refuses it and names each reason.
 """
 
@@ -20,7 +21,9 @@ import kernel_echo_frames_rule as rule  # noqa: E402
 
 import kernel_echo_frames as family  # noqa: E402
 
-OPENING_SECONDS = 2.1  # charge of a job beside its shots
+# Charge of a job beside its shots, and of a shot beside its delay and gates. They meet the charges of 30 retained
+# static jobs on ibm_kingston within 0.6 s.
+OPENING_SECONDS, SHOT_SECONDS = 2.1, 9.2e-6
 CIRCUITS = (
     len(family.EXACT) * len(family.KINDS) * len(family.SIGNS) * len(family.ECHOES) * (family.COPIES + family.FRAMES)
     + 2 * family.COPIES
@@ -36,11 +39,23 @@ def failures(record: dict[str, Any], length: dict[Gate, int], dt: float) -> list
     found = []
     if record["shots"] != family.SHOTS:
         found.append(f"{record['shots']} shots, not {family.SHOTS}")
-    if (count := sum(len(p["components"]) > 0 for p in record["execution_pubs"])) != CIRCUITS:
-        found.append(f"{count} circuits")
+    if record["policy"]["rep_delay_seconds"] != family.REP_DELAY_SECONDS:
+        return [
+            *found,
+            f"a repetition delay of {record['policy']['rep_delay_seconds']}, not {family.REP_DELAY_SECONDS}",
+        ]
+    if record["policy"]["dd"] or record["policy"]["twirl"]:
+        found.append("the runner adds pulses to the circuits")
+    if {(p["backend"], p["kind"]) for p in record["execution_pubs"]} != {("ibm_kingston", "static")}:
+        found.append("a circuit runs on another backend or with feedback")
+    members = [c["member"] for p in record["execution_pubs"] for c in p["components"]]
+    if not len(set(members)) == len(members) == len(record["execution_pubs"]) == CIRCUITS:
+        found.append(f"{len(set(members))} different circuits in {len(record['execution_pubs'])}, not {CIRCUITS}")
     layouts = [row["initial_layout"] for row in groups[0]["tile_template"]["assignments"]]
     if len(layouts) < rule.FEWEST:
         found.append(f"{len(layouts)} placements, fewer than {rule.FEWEST}")
+    if len({q for layout in layouts for q in layout}) != sum(map(len, layouts)):
+        found.append("two placements share a qubit")
     for layout in layouts:
         if set(layout) & family.EXCLUDED:
             found.append(f"placement {layout} holds an excluded qubit")
@@ -53,9 +68,9 @@ def failures(record: dict[str, Any], length: dict[Gate, int], dt: float) -> list
             for name, qubits, want in played
             if length.get((name, qubits)) != want
         ]
-    delay = record["policy"]["rep_delay_seconds"]
+    shot = family.REP_DELAY_SECONDS + SHOT_SECONDS
     charge = OPENING_SECONDS + sum(
-        record["shots"] * (delay + pub["target_gate_lower_bound_dt"] * dt) for pub in record["execution_pubs"]
+        record["shots"] * (shot + pub["target_gate_lower_bound_dt"] * dt) for pub in record["execution_pubs"]
     )
     if charge > family.CEILING_SECONDS:
         found.append(f"estimated charge {charge:.1f} s exceeds {family.CEILING_SECONDS} s")

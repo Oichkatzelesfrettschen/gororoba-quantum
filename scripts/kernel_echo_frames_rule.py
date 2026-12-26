@@ -7,11 +7,12 @@ on every placement. The exact reading x fixes the ratio of the complex and the r
 
 is 0 without an error that favors one of them; the reading lies 8 e / (c_C + c_R) off x. Such errors change sign from
 one placement to the next, and their mean over the placements hides them. The rule therefore reads the mean square of e
-over the placements, as the product of e from two halves of the job: the two copies of the fixed form, or four frames
+over the placements, as the product of e from two halves of the job: two copies of the fixed form or four frames
 each. Counting noise and the scatter between frames have mean 0 in that product.
 
 The contrast c_C + c_R gives a second reading of the same counts: an error that turns the phases lowers it on every
-placement, whatever its sign, and an echo or the mean over frames restores a part of it.
+placement, whatever its sign, and an echo or the mean over frames restores a part of it. Its error is the counting
+noise, or the scatter between the frames where that is larger.
 
 simulate plants errors in a density matrix of the six wires: depolarizing gates, T1 and T2 at all times, a steady
 frequency offset per wire and a ZZ coupling per edge (the errors of a wait), and a phase per cz (an error of a gate).
@@ -31,7 +32,7 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -53,40 +54,38 @@ FORMS = {"fixed": [f"c{n}" for n in range(family.COPIES)], "random": [f"f{n}" fo
 DT = 4e-9
 
 
-def halves(counts: list[dict[str, Array]], operand: str, echo: str, form: str) -> tuple[Array, Array, Array, Array]:
-    """The imbalance e of both halves of a cell (placement, half), its variance, and the contrast per placement with
-    its variance."""
+class Cell(NamedTuple):
+    imbalance: Array  # e by placement and half of the job
+    variance: Array  # of e, by placement
+    contrast: float  # mean over the placements
+    error: float  # of the contrast
+
+
+def cell_of(counts: list[dict[str, Array]], operand: str, echo: str, form: str) -> Cell:
     wires, t = family.selector_wires(), (family.EXACT[operand] - 8) / 8
-    names = np.array(FORMS[form]).reshape(2, -1)
-    weights = np.array([1 - t, -(1 - t), -(1 + t), 1 + t])  # complex minus and plus, real minus and plus
-    p, shots = [], 0.0
-    for one in counts:
-        rows = [
-            [[one[family.label(operand, k, s, echo, f)] for f in half] for k in family.KINDS for s in family.SIGNS]
-            for half in names
+    keys = [(operand, k, s) for k in family.KINDS for s in family.SIGNS]  # complex minus and plus, real minus and plus
+    weights = np.array([-(1 - t), 1 - t, 1 + t, -(1 + t)])
+    names = FORMS[form]
+    freq = np.array(
+        [
+            [[family.selector_zero(one[family.label(*k, echo, n)], wires[k]) for k in keys] for n in names]
+            for one in counts
         ]
-        keys = [(operand, k, s) for k in family.KINDS for s in family.SIGNS]
-        p.append(
-            [
-                [
-                    np.mean([family.selector_zero(v, wires[key]) for v in cell])
-                    for key, cell in zip(keys, r, strict=True)
-                ]
-                for r in rows
-            ]
-        )
-        shots = float(np.mean([v.sum() for r in rows for cell in r for v in cell]))
-    freq = np.array(p)
-    pooled = freq.mean(1, keepdims=True)
-    variance = NOISE * (weights**2 * pooled * (1 - pooled)).sum(2) / (shots * names.shape[1])
-    signal = freq.mean(1) @ np.array([1, -1, 1, -1])
-    spread = NOISE * (pooled * (1 - pooled)).sum((1, 2)) / (2 * shots * names.shape[1])
-    return freq @ weights, np.repeat(variance, 2, axis=1), signal, spread
+    )
+    shots = float(np.mean([one[family.label(*k, echo, n)].sum() for one in counts for k in keys for n in names]))
+    parts = freq.reshape(len(counts), 2, -1, len(keys)).mean(2)
+    pooled = freq.mean(1)
+    noise = NOISE * pooled * (1 - pooled) / (shots * len(names))
+    signal = freq @ np.array([-1, 1, -1, 1])  # by placement and form
+    error = math.sqrt(float(noise.sum())) / len(counts)
+    if form == "random":  # every placement plays the same frames, so their scatter does not average over placements
+        error = max(error, float(signal.mean(0).std(ddof=1)) / math.sqrt(len(names)))
+    return Cell(parts @ weights, 2 * noise @ weights**2, float(signal.mean()), error)
 
 
 def square(e: Array, variance: Array) -> tuple[float, float]:
     """Mean over the placements of the product of the halves, and its error for these placements."""
-    product, v = e.prod(1), variance[:, 0]
+    product, v = e.prod(1), variance
     return float(product.mean()), math.sqrt(float((2 * v * np.clip(product, 0, None) + v**2).sum())) / len(e)
 
 
@@ -96,10 +95,9 @@ def judge(counts: list[dict[str, Array]]) -> dict[str, Any]:
         raise ValueError(f"{len(counts)} placements, fewer than {FEWEST}")
     out: dict[str, Any] = {}
     for operand in family.EXACT:
-        cells = {cell: halves(counts, operand, *cell) for cell in CELLS}
-        mean = {cell: square(e, v) for cell, (e, v, _, _) in cells.items()}
-        level = {cell: (float(s.mean()), math.sqrt(float(w.sum())) / len(s)) for cell, (_, _, s, w) in cells.items()}
-        level = {cell: (abs(value), error) for cell, (value, error) in level.items()}
+        cells = {cell: cell_of(counts, operand, *cell) for cell in CELLS}
+        mean = {cell: square(one.imbalance, one.variance) for cell, one in cells.items()}
+        level = {cell: (one.contrast, one.error) for cell, one in cells.items()}
         contrast = {cell: value for cell, (value, _) in level.items()}
         out[operand] = {
             "verdict": verdict(mean, contrast),
@@ -128,25 +126,31 @@ def verdict(mean: dict[tuple[str, str], tuple[float, float]], contrast: dict[tup
 
 
 def gain(level: dict[tuple[str, str], tuple[float, float]]) -> str:
-    """Which factor alone raises the contrast of the plain cell, by SEEN errors and LEAST_GAIN."""
-    plain, error = level[("off", "fixed")]
+    """Which factor raises the contrast, by SEEN errors and LEAST_GAIN: the echo in either form, the frames without an
+    echo. An error of the echo pulses can hide the first in the fixed form; the frames average it."""
 
-    def raises(cell: tuple[str, str]) -> bool:
-        value, own = level[cell]
+    def raises(high: tuple[str, str], low: tuple[str, str]) -> bool:
+        (value, own), (plain, error) = level[high], level[low]
         return value - plain >= max(SEEN * math.hypot(error, own), LEAST_GAIN)
 
-    echo, frames = raises(("on", "fixed")), raises(("off", "random"))
+    echo = any(raises(("on", form), ("off", form)) for form in ("fixed", "random"))
+    frames = raises(("off", "random"), ("off", "fixed"))
     return "both" if echo and frames else "echo" if echo else "frames" if frames else "none"
 
 
 # Planted errors: detuning in kHz per wire and zz in kHz per edge (standard deviations over devices), phase in rad per
-# cz (leaf, center and conditional), all drawn anew for each placement.
+# cz (leaf, center and conditional), all drawn anew for each placement; over in rad per x pulse, one value.
 PLANTED: dict[str, dict[str, float]] = {
     "gate and relaxation errors alone": {},
     "waits: offsets of 20 kHz": {"detuning": 20.0},
     "waits: ZZ of 40 kHz": {"zz": 40.0},
     "gates: phases of 0.04 rad": {"phase": 0.04},
     "waits and gates": {"detuning": 15.0, "phase": 0.03},
+    "waits of 20 kHz, x pulses 0.05 rad too long": {"detuning": 20.0, "over": 0.05},
+    "x pulses 0.05 rad too long": {"over": 0.05},
+    "waits: offsets of 10 kHz": {"detuning": 10.0},
+    "waits: ZZ of 20 kHz": {"zz": 20.0},
+    "gates: phases of 0.02 rad": {"phase": 0.02},
 }
 POOL = 24  # simulated placements per cause, from which each trial draws its placements
 T1, T2, SX_LOSS, CZ_LOSS, READ = 250e-6, 150e-6, 2.5e-4, 2.5e-3, 0.008
@@ -213,6 +217,9 @@ def noisy_law(item: tuple[Any, dict[str, Array]]) -> Array:
             rho = (1 - CZ_LOSS) * rho + CZ_LOSS * both
             continue
         rho = gate_on(rho, np.asarray(operation.to_matrix()), wires[0])
+        if name == "x":
+            half = float(errors["over"]) / 2
+            rho = gate_on(rho, math.cos(half) * np.eye(2) - 1j * math.sin(half) * family.PAULIS[1], wires[0])
         if name != "rz":
             rho = mixed(rho, wires[0], SX_LOSS)
     until(float(clock.max()))
@@ -232,6 +239,7 @@ def simulate(trials: int, placements: int) -> dict[str, Any]:
                 "detuning": 1e3 * cause.get("detuning", 0.0) * draws.normal(size=family.WIRES),
                 "zz": 1e3 * cause.get("zz", 0.0) * np.abs(draws.normal(size=len(family.EDGES))),
                 "phase": cause.get("phase", 0.0) * draws.normal(size=(len(family.EDGES), 3)),
+                "over": np.array(cause.get("over", 0.0)),
             }
             for _ in range(POOL if cause else 1)
         ]
@@ -258,7 +266,7 @@ def simulate(trials: int, placements: int) -> dict[str, Any]:
         }
     order = [" ".join(c) for c in CELLS]
     return {
-        "schema": "kernel-echo-frames-simulation-v3",
+        "schema": "kernel-echo-frames-simulation-v4",
         "trials": trials,
         "placements": placements,
         "cells": order,

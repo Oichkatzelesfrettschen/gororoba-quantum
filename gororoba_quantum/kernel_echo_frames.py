@@ -1,14 +1,13 @@
 """Kernel circuits on ibm_kingston with and without echo pulses, in one fixed form and in random Pauli frames.
 
-Three operands, each read as 8 + 8 (c_C - c_R) / (c_C + c_R) from the selector contrasts c of its complex and its real
-circuit: s124 (exact 4) and s808 (8), the four-qubit A_5 circuits of the Garnet runs, and e1pie26 (12), the six-qubit
-map whose reading moved from 10.37 to 11.63 with decoupling on 2026-11-30. All run on the wires of one spider, a
-degree-three qubit whose neighbors are 1, 2 and 3 with 4 behind 1 and 5 behind 2.
+One operand, read as 8 + 8 (c_C - c_R) / (c_C + c_R) from the selector contrasts c of its complex and its real circuit:
+e1pie26 (exact 12), the six-qubit map whose reading moved from 10.37 to 11.63 with decoupling on 2026-11-30. It runs on
+the wires of one spider, a degree-three qubit whose neighbors are 1, 2 and 3 with 4 behind 1 and 5 behind 2.
 
 Every circuit is written as two sx per wire before each cz and before the measurement, so a frame changes only rz
 angles.
 The fixed form carries the identity frame, and a random form carries Pauli pairs around each cz. Each wire's wait
-between two gates is an explicit delay (echo off) or delay, x, delay, x, delay of the same length (echo on). The two
+between two gates is an explicit delay (echo off) or a delay of the same length around two x pulses (echo on). The two
 factors therefore cross on circuits of one schedule, and one job holds all of them.
 
 Each block of the design runs in its own random order and ends with two circuits that read all wires in 0 and in 1.
@@ -18,8 +17,6 @@ live_run compiles the circuits at optimization level 0, which keeps every delay 
 from __future__ import annotations
 
 import functools
-import hashlib
-import json
 import math
 import sys
 from collections.abc import Sequence
@@ -28,7 +25,6 @@ from typing import Any, NamedTuple
 
 import numpy as np
 from qiskit import QuantumCircuit, transpile
-from qiskit.circuit.library import RGate
 from qiskit.quantum_info import Statevector
 from qiskit.transpiler import CouplingMap
 
@@ -40,25 +36,24 @@ from coherence_probes import STRUCTURE_PRESERVING_CONTRACT  # noqa: E402
 from experiments import Group, Member  # noqa: E402
 
 FAMILY = "kernel_echo_frames"
-SOURCE = ROOT / "results/iqm/cases/a5-complex-kernel-garnet-replicate"  # the compiled Garnet circuits
-CENTER = 2  # place of the center in the patch of that case
 PAULIS = [
     np.array(m, dtype=complex) for m in ([[1, 0], [0, 1]], [[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]])
 ]
 FLIPS = (1, 2)  # X and Y anticommute with Z, so each sends a Z through the cz onto the other wire
 WIRES = 6
 EDGES = ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5))
-EXACT = {"s124": 4.0, "s808": 8.0, "e1pie26": 12.0}
+INNER = (1, 2, 3)  # every edge joins one of these to one of the others
+EXACT = {"e1pie26": 12.0}
 KINDS, SIGNS = ("cplx", "real"), ("minus", "plus")
 ECHOES = ("off", "on")
-COPIES, FRAMES = 2, 8
+COPIES, FRAMES = 4, 8  # copies of the fixed form, one per block, and frames
 READ = "read"  # first part of the name of a circuit that prepares every wire in 0 or in 1
 FRAME_SEED = 974  # index 57 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
 ROUTE_SEED = 53704  # index 58 of the same draw
 SX_DT, CZ_DT = 8, 17  # durations on ibm_kingston in dt of 4 ns
 SHORTEST_ECHO = 40  # dt; a shorter wait keeps its plain delay
 SHOTS, REPLICAS = 4096, 8
-REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 45
+REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 30
 # Share of the best placement's score. The rule compares the cells of one placement with each other, so a weaker
 # placement costs contrast and adds no bias.
 PLACEMENT_FLOOR = 0.8
@@ -70,28 +65,6 @@ EXCLUDED = frozenset({0, 1, 2, 3, 4, 7, 16, 30, 34, 138})
 class Source(NamedTuple):
     circuit: QuantumCircuit  # one-qubit gates and cz on the spider's wires, without a measurement
     selector: int  # the wire whose 0 the reading counts
-
-
-def star_source(operand: str, kind: str, sign: str) -> Source:
-    """A compiled Garnet circuit with its center on wire 0 and its leaves on wires 1 to 3."""
-    patch = json.loads((SOURCE / "prediction.json").read_text(encoding="utf-8"))["patch"]
-    order = [patch[CENTER], *(q for q in patch if q != patch[CENTER])]
-    file = f"circuits/{operand}-{kind}-{sign}-00.json"
-    data = (SOURCE / file).read_bytes()
-    listed = json.loads((SOURCE / "cases.json").read_text(encoding="utf-8"))["jobs"][0]["circuits"]
-    if hashlib.sha256(data).hexdigest() != next(row["sha256"] for row in listed if row["file"] == file):
-        raise ValueError(f"{file} differs from the digest of its case")
-    out = QuantumCircuit(WIRES)
-    *gates, measure = json.loads(data)["instructions"]
-    for step in gates:
-        wires = [order.index(q) for q in step["locus"]]
-        if step["name"] == "prx":
-            out.append(RGate(step["args"]["angle"], step["args"]["phase"]), wires)
-        elif step["name"] == "cz":
-            out.cz(*wires)
-        else:
-            raise ValueError(f"{file}: {step['name']} is no gate of a source circuit")
-    return Source(out, order.index(measure["locus"][-1]))
 
 
 def spider() -> CouplingMap:
@@ -126,15 +99,11 @@ def map_templates() -> dict[str, QuantumCircuit]:
     return pair
 
 
-def map_source(kind: str, sign: str) -> Source:
+def source_of(kind: str, sign: str) -> Source:
     template = map_templates()[kind]
     # By name: a worker process that imports the module holds another Parameter object of this name.
     bound = template.assign_parameters({pkm.ORIENTATION.name: math.pi if sign == "plus" else 0.0})
     return Source(bound, template.layout.final_index_layout()[pkm.DATA])
-
-
-def source_of(operand: str, kind: str, sign: str) -> Source:
-    return map_source(kind, sign) if operand == "e1pie26" else star_source(operand, kind, sign)
 
 
 def slot_angles(gate: np.ndarray) -> tuple[float, float, float]:
@@ -222,17 +191,23 @@ def scheduled(steps: Sequence[Step], echo: bool, name: str) -> QuantumCircuit:
 
 
 def wait(out: QuantumCircuit, wire: int, time: int, echo: bool) -> None:
+    """A delay, or a delay around two x of opposite sense, so that a wrong angle of the pulse cancels. A wire plays them
+    at 1/4 and 3/4 of the wait and its neighbors at 1/2 and 1, so that a ZZ phase of a shared wait cancels too."""
     if time <= 0:
         return
     if not echo or time < SHORTEST_ECHO:
         out.delay(time, wire, unit="dt")
         return
     free = time - 2 * SX_DT
-    first = free // 4
-    for part in (first, free - 2 * first):
-        out.delay(part, wire, unit="dt")
-        out.x(wire)
+    first, second = (free // 4, free - 2 * (free // 4)) if wire in INNER else (free // 2, free - free // 2)
     out.delay(first, wire, unit="dt")
+    out.x(wire)
+    out.delay(second, wire, unit="dt")
+    out.rz(math.pi, wire)
+    out.x(wire)
+    out.rz(-math.pi, wire)
+    if free > first + second:
+        out.delay(free - first - second, wire, unit="dt")
 
 
 def label(operand: str, kind: str, sign: str, echo: str, form: str) -> str:
@@ -242,7 +217,7 @@ def label(operand: str, kind: str, sign: str, echo: str, form: str) -> str:
 def built(item: tuple[str, str, str, int]) -> list[QuantumCircuit]:
     """All circuits of one source: both echo settings of every form share one set of frames."""
     operand, kind, sign, seed = item
-    source, draws = source_of(operand, kind, sign), np.random.default_rng(seed)
+    source, draws = source_of(kind, sign), np.random.default_rng(seed)
     out = []
     for n in range(FRAMES + 1):
         steps = steps_of(source.circuit, draws if n else None)
@@ -281,8 +256,8 @@ def exposure_holds(args: Any) -> bool:
 
 
 def circuits() -> list[QuantumCircuit]:
-    """The design in sending order: two blocks, each with a copy of the fixed form and half of the frames of every
-    source at both echo settings, shuffled on its own."""
+    """The design in sending order: one block per copy, each with a copy of the fixed form and its part of the frames of
+    every source at both echo settings, shuffled on its own."""
     map_templates()
     draws = np.random.default_rng(FRAME_SEED)
     keys = [(o, k, s) for o in EXACT for k in KINDS for s in SIGNS]
@@ -313,7 +288,7 @@ def key_of(name: str) -> tuple[str, str, str]:
 
 
 def selector_wires() -> dict[tuple[str, str, str], int]:
-    return {(o, k, s): source_of(o, k, s).selector for o in EXACT for k in KINDS for s in SIGNS}
+    return {(o, k, s): source_of(k, s).selector for o in EXACT for k in KINDS for s in SIGNS}
 
 
 def selector_zero(values: np.ndarray, wire: int) -> float:
@@ -346,7 +321,7 @@ def readings(dist: dict[str, np.ndarray], wires: dict[tuple[str, str, str], int]
 def group() -> Group:
     wires = selector_wires()
     rows = circuits()
-    laws = {k: law(source_of(*k).circuit) for k in wires}
+    laws = {k: law(source_of(*k[1:]).circuit) for k in wires}
 
     def exact(circuit: QuantumCircuit) -> np.ndarray:
         return law(circuit) if circuit.name.startswith(READ) else laws[key_of(circuit.name)]
