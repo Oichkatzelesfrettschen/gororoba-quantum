@@ -67,7 +67,8 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   tables it reads are not retained here): they read 6.246, 5.693 and 5.966 at 15 by 15 and rise at every step down to 7; at 9 by 9 they
   read 7.030, 6.567 and 6.683 against R = 7.175, and at 5 by 5 none stands above R = 8.128. The table follows a place within 4 pixels,
   so its empty cell at 5 by 5 for (1844, 805) hides a forward peak of 7.308 at (1848, 806), 4.1 pixels away
-  ([peaks-b5.tsv](tables/peaks-b5.tsv)); the three rows are the same at radii of 3 to 6 pixels (not retained here). `score --check`
+  ([peaks-b5.tsv](tables/peaks-b5.tsv)); the same three places stand at radii of 3 to 6 pixels, where that cell fills and, from 5 pixels, the 15 by 15 cell of (105, 271)
+  reads 6.279 (not retained here). `score --check`
   holds the table to the retained peaks: the same rows, and each cell equal to their trace or under the 50th forward peak of its size.
 - **Catalog check (record 6).** JPL sb_ident returns 2018 PO175 at 32 arcsec from (1433, 1998) and 470443 (2007 XV50) at 34 arcsec from
   (1988, 713), so both controls hold, and no slow body at the three places: one body within 0.05 degree of (105, 271), 2022 SK18 at
@@ -84,13 +85,21 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   maximum of the core that holds (62, 345) and (105, 271) rises from 6.066 at 15 by 15 to 6.663, 6.727, 7.093 and 8.128, by 34 percent
   where the median core rises by 4.8 ([reverse-core-maxima tables](tables/reverse-core-maxima-b15.tsv)). (1844, 805) lies
   elsewhere on the CCD.
-- **The corner is distinct in its pixel variance, which explains little of its peaks (measured, prediction first; record 7).** The
-  median over a core's pixels of the pixel variance under 7 by 7 relative to 15 by 15 is 0.894 and 0.921 in the two corner cores,
-  the two lowest of the 64 (CCD median 0.941, largest 0.950), and 0.823 and 0.858 at 5 by 5 (median 0.882), again the two lowest.
-  The prediction held: both cores among the four lowest at 7 by 7. A variance lower by 2 to 7 percent than the median core raises
-  snr by 1.1 to 3.5 percent, against a rise of that core's reversed maximum of 17 percent at 7 by 7 and 34 percent at 5 by 5, so the
-  falling variance marks the corner and does not account for its peaks; their cause stays open. The core of (1844, 805) ranks 46th
-  of 64 at both sizes. The ratios are not retained here.
+- **The corner is distinct in its pixel variance; whether that accounts for its peaks is not decided (measured, prediction first;
+  record 7).** The median over a core's pixels of the pixel variance under 7 by 7 relative to 15 by 15 is 0.894 and 0.921 in the two
+  corner cores, the two lowest of the 64 (CCD median 0.941, largest 0.950), and 0.823 and 0.858 at 5 by 5 (median 0.882), again the
+  two lowest. The prediction held: both cores among the four lowest at 7 by 7. The excess of the corner over other cores is small: its
+  median is lower by 2 to 7 percent than the median core's, 1.1 to 3.5 percent in snr, and its 10th percentile of the ratio (0.682
+  and 0.744 at 7 by 7) lies near that of the core of (1844, 805) (0.778), which ranks 46th of 64. Within every core, though, a tenth
+  of the pixels lose a fifth of their variance or more at 7 by 7 (12 to 21 percent in snr over the 64 cores, 13 at the median core,
+  16 and 21 in the corner cores), which reaches the rise of the corner core's reversed maximum (17 percent at 7 by 7, 34 at 5 by 5),
+  and a maximum selects pixels. The ratio along the tracks of the peaks
+  is not measured. The ratios are not retained here.
+- **hypothesis: the variance estimate falls faster than the noise of the stacked sums.** At a fixed residual the CCD-median
+  variance ratio alone raises every snr by 3.1 percent at 7 by 7 and 6.5 percent at 5 by 5, of the size of the rise of the reversed
+  pass (4.1 and 4.8 percent), and a null whose normalization follows its noise would not move with the noise level. The rival is a
+  whiter residual with more independent trials. Cheapest test: the spread of snr over trial tracks drawn at random in the reversed
+  pass at each size, which stays at one size under the rival and grows under this hypothesis. Not run.
 
 ## Which size
 
@@ -145,7 +154,8 @@ net gain at the threshold.
 ## The named variants
 
 The runs above replaced the half-width argument of the box median, and for record 5 the grid7 factors, at run time on the engine at
-sha256 bfcf3c540f0f3a53. Core (7, 2) of CCD 3 was computed again on the same card with the code of this change:
+sha256 bfcf3c540f0f3a53. Core (7, 2) of CCD 3 was computed again on the same card with the engine code of this change and the probe at an
+earlier revision, whose `faint` is the one committed:
 
 | Pass | Command | sha256 of core-7-2.tsv | Against the retained run |
 |---|---|---|---|
@@ -167,5 +177,6 @@ sha256 bfcf3c540f0f3a53. Core (7, 2) of CCD 3 was computed again on the same car
   null scales are summaries of one reversed pass a size.
 - The injections sit on the grid7 lattice; depth off the lattice is not measured.
 - 13 by 13 has forced scores and no search; 5, 7 and 9 have no CCD 4 search.
-- Not run: a CCD 4 faint-injection search at 9 and 7; the cause of the corner's peaks; a fit of the null tail.
+- Not run: a CCD 4 faint-injection search at 9 and 7; the variance ratio along the tracks of the corner's peaks; the spread of snr
+  over random reversed tracks at each size; a fit of the null tail.
 - The search default and the retained passes stay on 15 by 15.

@@ -28,8 +28,8 @@ reversed peak; recovered_at_core_median_scaled and recovered_at_rank_scaled coun
 times the ratio of that scale to the reference size's, which holds the place of the threshold in the null fixed
 where the null itself moves with the box.
 
-The gzipped peak tables are read through the process pool. The whole serial run of score over five sizes of 256
-injections takes 6 ms on the build host.
+tables and trace read their gzipped peak tables through the process pool, one file a worker from two files up. The
+whole serial run of score over five sizes of 256 injections takes 6 ms on the build host.
 """
 
 import csv
@@ -352,13 +352,15 @@ def main() -> None:
         shutil.copyfile(admit / "injections-grid7.tsv", tables / f"injections-grid7-b{size}.tsv")
         shutil.copyfile(admit / "thresholds.tsv", tables / f"thresholds-b{size}.tsv")
         names = ("forward", "reverse")
-        passes = dict(zip(names, ordered_map(snr_rows, [admit / f"peaks-{n}.tsv.gz" for n in names]), strict=True))
+        paths = [admit / f"peaks-{n}.tsv.gz" for n in names]
+        passes = dict(zip(names, ordered_map(snr_rows, paths, min_items=2), strict=True))
         (tables / f"peaks-b{size}.tsv").write_text(largest_peaks(passes))
         (tables / f"reverse-core-maxima-b{size}.tsv").write_text(core_maxima(passes["reverse"]))
     elif command == "trace" and len(args) >= 3 and all("=" in a for a in args[1:]):
         admits = {int(size): Path(path) for size, path in (a.split("=", 1) for a in args[1:])}
         limits = {size: threshold(read(admit / "thresholds.tsv")) for size, admit in admits.items()}
-        text = trace(dict(zip(admits, ordered_map(forward_peaks, list(admits.values())), strict=True)), limits)
+        peaks = ordered_map(forward_peaks, list(admits.values()), min_items=2)
+        text = trace(dict(zip(admits, peaks, strict=True)), limits)
         (Path(args[0]) / "new-peaks.tsv").write_text(text)
         print(text, end="")
     elif command == "score" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
