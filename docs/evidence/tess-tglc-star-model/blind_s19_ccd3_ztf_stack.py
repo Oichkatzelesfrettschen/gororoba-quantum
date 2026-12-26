@@ -759,7 +759,7 @@ def reading(tests):
     """The registered reading of the tests; a test that was not run is None and leaves the discovery standard open."""
     offset = tests["above every offset cell"]
     if offset is None:
-        return "discovery standard not evaluated"
+        raise ValueError("the offset null always runs")
     if not offset:
         return "noise"
     if not all(v for v in tests.values() if v is not None):

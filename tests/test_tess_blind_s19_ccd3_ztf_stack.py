@@ -232,14 +232,19 @@ def test_image_weights_follow_noise_and_track(tmp_path):
     still = [0.0, 0.0, 39.0, 0.0, 0.0, 0.0]
     weights = z.image_weights(Placed(tmp_path, [[0, 0], [0, 0], [0, 0]]), rows, still)
     require(weights[1] / weights[0] == pytest.approx(4.0, rel=1e-3) and weights[2] == 0.0)
-    # offset and rate each bring half the way to the image's edge: its map still holds data, the track does not
-    for trial, held in (
-        ([170, 0, 39, 0, 18.5, 0], False),
-        ([170, 0, 39, 0, 0, 0], True),
-        ([0, 0, 39, 0, 18.5, 0], True),
-    ):
-        moved = z.image_weights(Placed(tmp_path, [[0, 0], [0, 0], [0, 0]]), rows, trial)
-        require(moved[1] == pytest.approx(weights[1], rel=0.3) if held else moved[1] == 0.0)
+    # Path, offset and ten days of rate add up to a blank patch of the second image only when all six carry their sign.
+    with fits.open(new, mode="update") as hdus:
+        wcs = z.WCS(hdus[1].header)
+        blank = wcs.all_world2pix(*z.plane_radec(CORNER, np.array([[90.0, -120.0]])), 0)
+        px, py = (int(v[0]) for v in blank)
+        hdus[1].data[py - 32 : py + 33, px - 32 : px + 33] = np.nan
+    ground, offset, rate = np.array([30.0, -40.0]), np.array([20.0, -30.0]), np.array([4.0, -5.0])
+    for signs in np.ndindex(2, 2, 2, 2, 2, 2):
+        a, b, c = np.where(np.array(signs).reshape(3, 2), -1.0, 1.0)
+        path = np.stack([np.zeros(2), a * ground, np.zeros(2)])
+        trial = [*(b * offset), 39.0, 0.0, *(c * rate)]
+        held = z.image_weights(Placed(tmp_path, path), rows, trial)[1] > 0
+        require(held == any(signs))
     require(z.frame_maps((tmp_path / "frames", deep, np.array([355.0, 0.0]), 60, CORNER, []))[2] > 0)
 
 
@@ -271,7 +276,8 @@ def test_reading_of_the_tests():
     require(z.reading({**tests, "above every reversed cell": False}) == "follow-up target")
     require(z.reading({**tests, "above every reversed cell": None, "point source": False}) == "follow-up target")
     require(z.reading({**tests, "above every offset cell": False}) == "noise")
-    require(z.reading({**tests, "above every offset cell": None}) == "discovery standard not evaluated")
+    with pytest.raises(ValueError, match="offset null"):
+        z.reading({**tests, "above every offset cell": None})
     require("not evaluated" in z.reading({**tests, "point source": None}))
 
 
@@ -315,7 +321,7 @@ def test_reversed_home_cell_is_a_null_cell(tmp_path, capsys):
 
 
 def test_epochs_are_the_first_middle_and_last_image(monkeypatch):
-    times = [z.T0 - 40.0, z.T0 - 3.0, z.T0 + 20.0, z.T0 + 30.0, z.T0 + 45.0]
+    times = [z.T0 - 5.0, z.T0 + 1.0, z.T0 + 20.0, z.T0 + 30.0, z.T0 + 45.0]
 
     def rows(_, sense):
         require(sense == "forward")

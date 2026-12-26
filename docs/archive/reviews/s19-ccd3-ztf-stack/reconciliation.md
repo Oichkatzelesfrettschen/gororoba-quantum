@@ -10,6 +10,7 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | Codex, hosted | 2ee3f94d1 | 5 findings |
 | agy, delta read | a2e6cbd3d | 6 findings |
 | agy, second delta read | afc3c4504 | 5 findings |
+| agy, third delta read | 76b4f97ff | 3 findings; no retained result affected |
 | opencode, `deepseek-v4.1-flash` (paid) | - | `not run`: the weekly allowance is spent |
 
 The first reader's run ended with exit 5: the state file shows other sessions' branch-tracking entries and worktrees in the shared repository configuration, and no change to
@@ -88,3 +89,13 @@ The changes touch guards and tests. Rerun, both verdicts equal the retained file
 
 21 deliberate faults now each fail a test, from a passing baseline: the scan's shifts, weights and floor (7), the cell and stamp guards (4), the image weights (5), the
 reading of the tests (3) and the epochs (2). Both verdicts again equal the retained files.
+
+## Third delta read
+
+| Finding | Disposition |
+|---|---|
+| `reading` leaves the standard open when the offset null is missing and another test failed; no caller can reach it | fixed: a missing offset null raises |
+| The image-weight test no longer sees the ground path, the north axis or a joint sign turn | fixed: all 64 sign combinations of path, offset and rate are read, and one alone meets the blank patch |
+| The epoch test passes with the middle of the span in place of T0 | fixed |
+
+25 deliberate faults now each fail a test, the 21 above and four from this read. Both verdicts equal the retained files.
