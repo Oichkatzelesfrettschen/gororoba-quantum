@@ -315,6 +315,21 @@ and changes no line and no threshold.
   same counts over all targets are reported beside them without a line.
 - What the wider read cannot fix: omega and rho of a peak under 5.5, and the snr scale between shells, which stays the search's own.
 
+Readings fixed before the run (2026-12-26T14:58:16Z), where the records leave a choice open. Nothing of CCD 4 at 7 by 7 has been read.
+
+- A known body with several forward peaks within 4 pixels is read at the largest of them. The lines on bodies count bodies; its
+  further peaks are the body's, stay out of F and F_s, and carry no line.
+- The known bodies are those of the admit table of the run. The census behind that table can lack a body (record 6: 2018 PO175
+  on CCD 3), so before the fixed-track read every forward peak whose snr reaches the reversed maximum of the search gets the catalog
+  check of record 6: JPL sb_ident, geocentric, 2019-12-11 12:00 UT, asteroids, V to 24, half-width 0.05 degree, at the sky place of
+  the peak. A body it returns within 60 arcsec, moving slower than 12 arcsec per hour, is a known body at that peak. The check
+  precedes every read of omega and rho. Control that can fail: for each body of the admit table with a forward peak of snr 5 or
+  more, the check at that peak returns the body within 60 arcsec.
+- An injection is read at its nearest snr peak within 4 pixels, the larger at equal distance (record 9).
+- The search runs through the tracked commands: `background_box_size.py faint search3` with `--ccd 4 --variant V4b7` for the
+  forward, reverse and grid7 passes, `admit3` on its output, then `fixed_track_stack.py` and `fixed_track_reads.py record12`.
+  No new seed is drawn: the null of CCD 4 keeps the engine's retained seed.
+
 ## 16. The null spread by distance shell (2026-12-26T13:51:42Z)
 
 Reason: record 15 shows the distances from 77.8 au holding 4.1 percent of the trial tracks and 64 percent of the listed reversed

@@ -658,7 +658,7 @@ def second_ccd() -> list[dict[str, str]]:
     ]
     rows += [{**r, "core": f"{n},1"} for n, r in enumerate(back)]
     rows += [track("forward", 1.0, 300, snr=7.4, weight=1.3), track("forward", 1.0, 301, snr=6.8)]
-    return [*rows, track("body", 1.0, 302, snr=9.0)]
+    return [*rows, {**track("body", 1.0, 302, snr=9.0), "name": "1 (first)"}]
 
 
 def changed(rows: list[dict[str, str]], columns: range | tuple[int, ...], **cells: str) -> list[dict[str, str]]:
@@ -819,6 +819,22 @@ class RecordTwelve(unittest.TestCase):
         self.assertEqual(found["reversed_above_cut"][0], "3 of 12")
         self.assertEqual(found["all_reversed_above_cut"][0], "4 of 13")
         self.assertEqual(found["reversed_of_shells_1_to_3_above_cut"][0], "1 of 7")
+
+    def test_a_body_is_read_at_its_largest_peak(self) -> None:
+        heavy = {"weight_b7": "12"}
+        second = {**track("body", 1.0, 303, snr=5.2), "name": "1 (first)", **heavy}
+        other = {**track("body", 0.5, 304, snr=5.1), "name": "2 (second)"}
+        found = self.lines([*second_ccd(), second, other])
+        # The further peak of the first body lies above the cut and carries no line; the second body is its own.
+        self.assertEqual(found["targets_body"], ("3", "reported"))
+        self.assertEqual(found["bodies_above_cut"], ("0 of 2", "held"))
+        self.assertEqual(found["bodies_outside_band"], ("1 of 2", "counts against"))
+        larger = {**second, "snr_b7": "9.5000"}
+        self.assertEqual(self.lines([*second_ccd(), larger])["bodies_above_cut"], ("1 of 1", "counts against"))
+        level = {**second, "snr_b7": "9.0000"}
+        self.assertEqual(self.lines([*second_ccd(), level])["bodies_above_cut"], ("0 of 1", "held"))
+        with self.assertRaisesRegex(ValueError, "without the body's name"):
+            ftr.record_12([*second_ccd(), track("body", 1.0, 305)])
 
     def test_a_peak_at_the_cut_to_the_bit_lies_within_it(self) -> None:
         exact = {

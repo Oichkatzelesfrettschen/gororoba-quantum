@@ -317,16 +317,29 @@ def judged(hit: int, of: int, held: bool, against: bool) -> str:
     return f"{100.0 * hit / of:.1f} percent: " + ("counts against" if against else "held" if held else "failed")
 
 
+def body_readings(bodies: Rows) -> Rows:
+    """The largest snr peak of each named body, the first listed at equal snr. Its further peaks are the body's as
+    well and carry no line."""
+    if any(r["name"] == "-" for r in bodies):
+        raise ValueError("a peak of kind body without the body's name")
+    best: dict[str, dict[str, str]] = {}
+    for r in bodies:
+        if r["name"] not in best or float(r["snr_b7"]) > float(best[r["name"]]["snr_b7"]):
+            best[r["name"]] = r
+    return list(best.values())
+
+
 def record_12(tracks: Rows) -> list[tuple[str, str, str]]:
     """Every line of record 12 and of its three amendments on the fixed-track table of one CCD, as (line, value,
     verdict). The verdicts are held, failed, counts against and not evaluable; a row without a line reads reported.
     The cut is omega above WEIGHT_CUT, the band RECOVERED_BAND of rho, and a forward peak of kind body is left out of
-    the forward maxima. The counts of peaks are read on the three largest peaks of each core and pass."""
+    the forward maxima and a body is read at its largest peak. The counts of peaks are read on the three largest
+    peaks of each core and pass."""
     if not {"injected", "reversed", "forward"} <= {r["kind"] for r in tracks} <= set(KINDS):
         raise ValueError("the table holds injections and peaks of both passes, and no unknown kind")
     well_formed(tracks)
     by_kind = {k: [r for r in tracks if r["kind"] == k] for k in KINDS}
-    injected, reversed_, bodies = by_kind["injected"], by_kind["reversed"], by_kind["body"]
+    injected, reversed_, bodies = by_kind["injected"], by_kind["reversed"], body_readings(by_kind["body"])
     forward = by_kind["forward"] + by_kind["new"]
     listed = three_largest(reversed_)
 
