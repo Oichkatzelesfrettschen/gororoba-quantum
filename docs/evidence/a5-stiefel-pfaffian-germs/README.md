@@ -316,7 +316,7 @@ every A_5 Stiefel element and does not answer the question. BASE returned only m
 geometry.
 
 The Internet Archive's Wayback Machine holds the CERFACS report server and settles the Chatelin leads, all read on
-2026-11-23. The "unlocated 2007 report" of Semantic Scholar is F. Chaitin-Chatelin, *Elements of Hypercomputation on R and
+2026-11-23. The report that Semantic Scholar lists as of 2007 is F. Chaitin-Chatelin, *Elements of Hypercomputation on R and
 Z2 with the Dickson-Albert inductive process*, CERFACS TR/PA/03/34 (2003; captures of 2005 to 2007). It and her reports
 TR/PA/05/56, TR/PA/06/07 and TR/PA/07/55 credit Moreno's weak alternativity, his complexification of the singular values of
 L_a and private communications of 2004, and state nothing about Stiefel elements. Their references identify the Moreno
