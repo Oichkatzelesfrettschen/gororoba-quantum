@@ -284,7 +284,7 @@ def check_pattern(item):
 
 
 def d4():
-    rng = random.Random(21753)
+    rng = random.Random(49423)  # index 0 of docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json
     # (i) the criterion against exact ranks: x = (a, b) is a zero divisor iff a, b are pure, orthogonal, of equal
     # nonzero norm
 
@@ -595,7 +595,7 @@ def check_term_conditions():
 
 
 def d5():
-    rng = random.Random(40052)
+    rng = random.Random(38156)  # index 1 of docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json
     # (i) x y = 0 in A_4: the four halves are pure and pairwise orthogonal, and the halves of y have equal norm
     items = []
     while len(items) < 60:

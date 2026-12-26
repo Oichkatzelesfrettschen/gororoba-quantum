@@ -2140,16 +2140,16 @@
   {
    "path": "scripts/surreal_derive.py",
    "name": "Random",
-   "value": 21753,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
-   "index": 41
+   "value": 49423,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json",
+   "index": 0
   },
   {
    "path": "scripts/surreal_derive.py",
    "name": "Random",
-   "value": 40052,
-   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
-   "index": 42
+   "value": 38156,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json",
+   "index": 1
   },
   {
    "path": "scripts/cd_gram_level_spacing.py",
