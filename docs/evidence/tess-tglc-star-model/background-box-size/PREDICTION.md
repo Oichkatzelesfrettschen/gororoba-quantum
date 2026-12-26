@@ -464,3 +464,7 @@ values, so they overstate the fit; they show no gross departure and carry no mor
 rounding window of R undecided, and reads 176 at 9 by 9 on CCD 3. (5) The fit of the reason above ran through a library routine;
 the tracked command (law) reproduces its thresholds on CCD 3, and its control on CCD 4 at 7 by 7 (T 7.447, scale 0.259) runs on
 the retained 7 by 7 tables before the other sizes arrive.
+
+Correction (2026-12-26T22:46:41Z) to item (4) of the amendment: the 177 of the reason came from comparing printed scores with the printed R without
+the rounding window. The recovery flags of admit3 read 176 at 9 by 9 on CCD 3 (recovery.tsv), as the law table does; the other four
+counts agree under both readings. No line of the record depends on the count.
