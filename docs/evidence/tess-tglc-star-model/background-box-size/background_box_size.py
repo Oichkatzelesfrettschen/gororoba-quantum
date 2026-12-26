@@ -12,11 +12,11 @@ copies the injection and threshold tables of one admit3 output into TABLES under
 largest snr peaks of its forward and reversed passes (peaks-bSIZE.tsv) and the largest reversed snr peak of every
 core (reverse-core-maxima-bSIZE.tsv). score writes TABLES/recovery.tsv, one row a size, and, where TABLES holds
 known-bodies.tsv, TABLES/known-body-changes.tsv from it, and prints what it writes; --check compares the retained
-files with the recomputation and writes nothing. trace writes TABLES/new-peaks.tsv: every forward snr peak above its size's
-threshold that has no forward peak above the reference threshold within NEAR pixels at the reference size, with the
-largest forward snr peak within NEAR pixels of that place at every size given. --check also holds new-peaks.tsv to
-the retained peak tables: the same rows, and every cell equal to the trace of the retained peaks or, where that trace
-finds no peak, under the smallest retained forward peak of the size.
+files with the recomputation and writes nothing. trace writes TABLES/new-peaks.tsv: every forward snr peak above its
+size's threshold that has no forward peak above the reference threshold within NEAR pixels at the reference size,
+with the largest forward snr peak within NEAR pixels of that place at every size given. --check also holds
+new-peaks.tsv to the retained peak tables: the same rows, and every cell equal to the trace of the retained peaks
+or, where that trace finds no peak, under the smallest retained forward peak of the size.
 
 Columns of recovery.tsv. recovered and its split by factor are admit3's flags against the size's own threshold R,
 the largest reversed peak of the CCD; recovered_by_shell counts admit3's flags against the reversed maximum of each
