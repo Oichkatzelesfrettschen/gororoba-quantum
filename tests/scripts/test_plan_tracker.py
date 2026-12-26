@@ -577,7 +577,8 @@ def test_a_plan_that_moves_during_a_reading_is_read_once(
     """SEEN: whether the first listing still holds the file that moves before it is read."""
     item = plan()
     tracker.publish(root, {}, item)
-    listed, calls = records.plan_files, []
+    listed = records.plan_files
+    calls: list[None] = []
 
     def listing(place: Path) -> list[Path]:
         calls.append(None)
