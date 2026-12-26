@@ -453,3 +453,15 @@ pi over the square root of 6. An injection counts as recovered at T when its pea
 - What the record cannot show: the law beyond the largest of 64, which no reversed pass samples; and that one law holds for
   every core, since the fit pools the corner cores of record 7 with the rest. The level of a forward peak follows from the law only
   as far as that extrapolation holds: at the median threshold a CCD without a source shows a forward peak above T half the time.
+
+Amendment ([error] Permission denied for Bash: PreToolUse:Bash hook error: [python3]: the hook did not finish, so this call was not run.
+In this session a call is refused when one of its PreToolUse hooks times out, or when an agent hook ends without a decision. If many calls were under way at once, or this one has a very large input, the hook may have run out of time: make this call again on its own, with no other call under way, or with a smaller input. If it happens again, tell the user which hook it is, so that they can fix it or give it a longer "timeout" in their settings. The user needs to do this; Claude should not change the hook.), before the 9 by 9 or 15 by 15 output of CCD 4 is fetched. (1) The 15 by 15 size is not blind on CCD 4: the
+control of record 17 names its largest reversed peak, 7.268, from an earlier search of that CCD, and record 12 read forced scores
+at 15 by 15 there. Line (a) at 15 by 15 is therefore near certain, and 9 by 9 is the one size at which every line is a test. (2)
+The spread of the largest of 64 moves the recovered count on the tables read by 13 to 21 of 256 for one standard deviation, where
+the reason above says 15 to 20. (3) The Kolmogorov-Smirnov probabilities compare the 64 maxima with a law fitted to the same 64
+values, so they overstate the fit; they show no gross departure and carry no more. (4) The counts at R in the reason above (159,
+169, 177, 188, 134) are the recovery flags of admit3; the law table counts printed scores, which leaves a score within the
+rounding window of R undecided, and reads 176 at 9 by 9 on CCD 3. (5) The fit of the reason above ran through a library routine;
+the tracked command (law) reproduces its thresholds on CCD 3, and its control on CCD 4 at 7 by 7 (T 7.447, scale 0.259) runs on
+the retained 7 by 7 tables before the other sizes arrive.
