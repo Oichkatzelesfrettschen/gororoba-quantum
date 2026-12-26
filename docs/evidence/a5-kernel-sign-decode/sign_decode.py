@@ -61,6 +61,16 @@ def quarters(plus: Array, minus: Array) -> int:
     return int(plus.sum()) - int(minus.sum())
 
 
+def difference(plus: Array, minus: Array) -> int:
+    """Twice the dimension from one vote per label on the share of selector 0 in the plus arm against the minus arm.
+
+    The ideal values of the two arms are opposite, so an offset that both arms share leaves the vote.
+    """
+    share = [arm[:LABELS] / (arm[:LABELS] + arm[LABELS:]) for arm in (plus, minus)]
+    more = int((share[0] > share[1]).sum())
+    return 2 * more - LABELS
+
+
 def jobs() -> list[dict[str, Any]]:
     out = []
     for run in RUNS:
@@ -78,6 +88,9 @@ def jobs() -> list[dict[str, Any]]:
             pooled = votes(found[0].mean(0), found[1].mean(0))
             each = [quarters(*votes(p, m)) for p, m in zip(*found, strict=True)]
             twice = quarters(*exact)
+            if not np.array_equal(exact[0], ~exact[1]):
+                raise ValueError(f"{name}: the ideal values of the two arms are not opposite")
+            pair = [difference(p, m) for p, m in zip(*found, strict=True)]
             shots = record["submission"]["jobs"][0]["options"]["default_shots"]
             sure = 0
             for table, truth in zip(found, exact, strict=True):
@@ -94,6 +107,8 @@ def jobs() -> list[dict[str, Any]]:
                     "wrong_labels": [np.flatnonzero(p != e).tolist() for p, e in zip(pooled, exact, strict=True)],
                     "wrong_votes_of_64": int(sum((p != e).sum() for p, e in zip(pooled, exact, strict=True))),
                     "votes_reversed_beyond_three_sigma": sure,
+                    "twice_by_arm_difference": difference(found[0].mean(0), found[1].mean(0)),
+                    "placements_exact_by_arm_difference": sum(e == twice for e in pair),
                     "placements_exact": sum(e == twice for e in each),
                     "placements": len(each),
                 }
@@ -101,69 +116,68 @@ def jobs() -> list[dict[str, Any]]:
     return out
 
 
-def operand(name: str) -> str:
-    """The operand in a circuit name, such as e1pie26."""
-    return next((part for part in name.split("_") if part.startswith("e1") or part.startswith("e2")), name)
-
-
 def label_profiles() -> dict[str, Any]:
-    """Whether the labels that suffer follow the circuit or the processor.
+    """Which circuits share the pattern of labels that lose contrast, over the twelve jobs of the complex kernel map.
 
-    The profile of a circuit is the contrast of the vote for each label. Profiles of one circuit name are correlated
-    between jobs. The null shifts the labels of one profile by 1 to 31 places. Correlations are stored in hundredths.
+    The profile of a circuit is the contrast of the vote for each label. Every pair of jobs holds the same circuits: two
+    operands on the units 1 and 3 and three on 1 and 26, in two arms. Profiles are correlated between the jobs, for the
+    same operand, for another operand on the same units and for one on the other units, and for the same operand in the
+    opposite arm. The null shifts the labels by 1 to 31 places. Correlations are stored in hundredths.
     """
-    profiles: dict[tuple[str, str], Array] = {}
-    kind: dict[str, tuple[str, bool]] = {}
+    profiles: dict[tuple[str, str, str], Array] = {}
+    kind: dict[str, tuple[str, bool, bool]] = {}
     for run in RUNS:
         folder = ROOT / "results/live" / run
         record = json.loads((folder / "record.json").read_text(encoding="utf-8"))
         group = record["groups"][0]
-        kind[run] = (group["backend"], record["submission"]["jobs"][0]["options"]["dynamical_decoupling"]["enable"])
+        if group["group"] != "pathion_complex_kernel_map":
+            continue
+        options = record["submission"]["jobs"][0]["options"]
+        twirled = bool(options["twirling"]["enable_gates"])
+        kind[run] = (group["backend"], options["dynamical_decoupling"]["enable"], twirled)
         measured = json.loads((folder / "collect.json").read_text(encoding="utf-8"))[1]["measured"]
         for member in group["members"]:
+            _, operand, *rest = member["name"].split("_")
+            if member["name"] not in measured or len(rest) != 1:
+                continue
             law = np.array([float(v) for v in member["ideal"]])
-            if member["name"] in measured and law.size == 2 * LABELS:
-                found = np.atleast_2d(np.array(measured[member["name"]], dtype=float)).mean(0)
-                zero, one = found[:LABELS], found[LABELS:]
-                right = np.where(law[:LABELS] > law[LABELS:], zero, one)
-                profiles[run, member["name"]] = 2 * right / (zero + one) - 1
-    classes: dict[str, list[Array]] = collections.defaultdict(list)
-    swapped: dict[str, list[float]] = collections.defaultdict(list)
-    others: dict[str, list[float]] = collections.defaultdict(list)
-    for a, b in itertools.combinations(RUNS, 2):
-        (one_backend, one_echo), (other_backend, other_echo) = kind[a], kind[b]
+            found = np.atleast_2d(np.array(measured[member["name"]], dtype=float)).mean(0)
+            zero, one = found[:LABELS], found[LABELS:]
+            right = np.where(law[:LABELS] > law[LABELS:], zero, one)
+            profiles[run, operand, rest[0]] = 2 * right / (zero + one) - 1
+    names = sorted({key[1:] for key in profiles})
+    rows: dict[str, dict[str, list[float]]] = collections.defaultdict(lambda: collections.defaultdict(list))
+    shifts: dict[str, list[Array]] = collections.defaultdict(list)
+    pairs_of_jobs: collections.Counter[str] = collections.Counter()
+    for a, b in itertools.combinations(kind, 2):
+        (one_backend, one_echo, one_twirl), (other_backend, other_echo, other_twirl) = kind[a], kind[b]
         if one_echo != other_echo:
-            label = "one job decoupled"
+            label = "one job with an echo"
         elif one_echo:
-            label = "both decoupled"
+            label = f"echo, gates twirled in {('neither', 'one', 'both')[one_twirl + other_twirl]}"
         else:
-            label = f"none decoupled, {'same' if one_backend == other_backend else 'other'} backend"
-        for run, name in list(profiles):
-            stem, _, arm = name.rpartition("_")
-            other = f"{stem}_{'minus' if arm == 'plus' else 'plus'}"
-            if run == a and arm in ("plus", "minus") and (b, other) in profiles:
-                swapped[label].append(float(np.corrcoef(profiles[a, name], profiles[b, other])[0, 1]))
-            if run == a and arm in ("plus", "minus"):
-                others[label] += [
-                    float(np.corrcoef(profiles[a, name], profiles[b, n])[0, 1])
-                    for r, n in list(profiles)
-                    if r == b and n.endswith(arm) and operand(n) != operand(name)
-                ]
-            if run == a and (b, name) in profiles:
-                shifts = [np.corrcoef(np.roll(profiles[a, name], s), profiles[b, name])[0, 1] for s in range(LABELS)]
-                classes[label].append(np.array(shifts))
-    out = {}
-    for label, rows in sorted(classes.items()):
-        mean = np.mean(rows, axis=0)
-        out[label] = {
-            "circuit_pairs": len(rows),
-            "mean_correlation_hundredths": round(100 * float(mean[0])),
-            "largest_of_31_shifts_hundredths": round(100 * float(np.abs(mean[1:]).max())),
-            "other_operand_pairs": len(others[label]),
-            "other_operand_correlation_hundredths": round(100 * float(np.mean(others[label]))),
-            "opposite_arms_correlation_hundredths": round(100 * float(np.mean(swapped[label]))),
+            label = f"no echo, {'same' if one_backend == other_backend else 'other'} processor"
+        pairs_of_jobs[label] += 1
+        for (left, arm), (right_name, other_arm) in itertools.product(names, repeat=2):
+            x, y = profiles[a, left, arm], profiles[b, right_name, other_arm]
+            value = float(np.corrcoef(x, y)[0, 1])
+            if arm != other_arm:
+                if left == right_name:
+                    rows[label]["opposite_arm"].append(value)
+            elif left == right_name:
+                rows[label]["same_operand"].append(value)
+                shifts[label].append(np.array([np.corrcoef(np.roll(x, s), y)[0, 1] for s in range(1, LABELS)]))
+            else:
+                units = "same_units" if left.endswith("26") == right_name.endswith("26") else "other_units"
+                rows[label][units].append(value)
+    return {
+        label: {
+            "job_pairs": pairs_of_jobs[label],
+            **{name: round(100 * float(np.mean(values))) for name, values in sorted(found_rows.items())},
+            "largest_shifted": round(100 * float(np.abs(np.mean(shifts[label], axis=0)).max())),
         }
-    return out
+        for label, found_rows in sorted(rows.items())
+    }
 
 
 def forms() -> dict[str, list[str]]:
@@ -214,7 +228,8 @@ def echo_frames_job() -> dict[str, Any]:
                         "form": form,
                         "echo": echo,
                         "placement": placement,
-                        "dimension_hundredths": round(800 + Fraction(800 * (c - r), c + r)),
+                        "dimension_by_count": f"{c}/2",
+                        "dimension_by_ratio_of_votes_hundredths": round(800 + Fraction(800 * (c - r), c + r)),
                         "wrong_votes_of_128": wrong,
                         "label_chi_square_per_degree_hundredths": round(100 * spread / (4 * (LABELS - 1))),
                     }
