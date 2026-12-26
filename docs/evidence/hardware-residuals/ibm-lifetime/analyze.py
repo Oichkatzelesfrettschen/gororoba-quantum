@@ -251,6 +251,41 @@ def per_qubit(rows: list[Any], kind: str, run: str | None = None) -> dict[int, d
     return {q: slope(c) for q, c in sorted(by.items()) if np.all(c[1].sum() > c[1])}
 
 
+def wrap_matched(rows: list[Any], kind: str) -> dict[str, Any] | None:
+    """Exploratory, added after the outcomes: wrap pairs against adjacent pairs on the same qubit and run."""
+    wrap = kind + "W"
+    both = {(r[0], r[2]) for r, c in rows if r[1] == wrap and c[1].sum() > 0} & {
+        (r[0], r[2]) for r, c in rows if r[1] == kind and r[3] < 34 and c[1].sum() > 0
+    }
+    if not both:
+        return None
+    subset = [(r, c) for r, c in rows if (r[0], r[2]) in both and r[1] in (kind, wrap) and r[3] < 34]
+    totals = pooled(subset, lambda r: r[1])
+    a, w = totals[kind], totals[wrap]
+    delta = (w[0].sum() - w[0]) / (w[1].sum() - w[1]) - (a[0].sum() - a[0]) / (a[1].sum() - a[1])
+    return {
+        "qubit_runs": len(both),
+        "adjacent": slope(a),
+        "wrap": slope(w),
+        "wrap_minus_adjacent": round(float(w[0].sum() / w[1].sum() - a[0].sum() / a[1].sum()), 6),
+        "se": round(float(np.sqrt((BLOCKS - 1) * np.mean((delta - delta.mean()) ** 2))), 6),
+    }
+
+
+def controls(classes: dict[str, Any]) -> dict[str, bool]:
+    """The recorded control rules at 31 us on the full set; True is a pass."""
+    value = {k: v["slope"] for k, v in classes.items()}
+    error = {k: v["se"] for k, v in classes.items()}
+    out = {"same_pub_below_quarter_of_G": abs(value["S@slot"]) < value["G@31"] / 4}
+    for kind in ("G", "P"):
+        here = f"{kind}@31"
+        wrap = f"{kind}W@31"
+        out[f"wrap_agrees_{kind}"] = abs(value[wrap] - value[here]) <= 3 * float(np.hypot(error[wrap], error[here]))
+        out[f"other_qubit_below_quarter_{kind}"] = abs(value["X" + here]) < value[here] / 4
+        out[f"shuffle_reads_zero_{kind}"] = abs(value["H" + here]) <= 3 * error["H" + here]
+    return {k: bool(v) for k, v in out.items()}
+
+
 def build_result() -> dict[str, Any]:
     inventory = json.loads((HERE / "inventory.json").read_text())
     jobs = inventory["jobs"]
@@ -320,6 +355,8 @@ def build_result() -> dict[str, Any]:
     return {
         "inventory_sha256": hashlib.sha256((HERE / "inventory.json").read_bytes()).hexdigest(),
         "classes": classes,
+        "controls": controls(classes["all"]),
+        "exploratory_wrap_matched": {k: wrap_matched(rows, k) for k in ("G", "P")},
         "fits": fits,
         "matched_G_P": difference,
         "t1_relation": relation,
@@ -345,7 +382,9 @@ def uniform(label: str, n: int) -> np.ndarray:
 def synthetic_job(item: tuple[dict[str, Any], str, float, float, float]) -> dict[str, Any]:
     """Planted pairs on the real adjacent-pair design: survival s exp(-gap/T), optional drift."""
     job, case, s, t_us, drift = item
-    pubs, n, cells, naive = job["pubs"], job["shots"], {}, {}
+    pubs, n = job["pubs"], job["shots"]
+    cells: Cells = {}
+    naive: Cells = {}
     wave = 1.0 + drift * np.sin(2 * np.pi * 3 * np.arange(n) / n)
     for i in range(len(pubs) - 1):
         later = pubs[i + 1]

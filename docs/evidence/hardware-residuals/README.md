@@ -9,6 +9,7 @@ claim, and `docs/state/research_state.json` cites none of them.
 |---|---|---|
 | IBM Heron r2 shot-ordered records | 64 acquisitions under `results/live/` (74 jobs: ibm_kingston 49, ibm_fez 23, ibm_marrakesh 2, per `ibm/catalog.json`) | [ibm/REPORT.md](ibm/REPORT.md) |
 | Tuna-17 and Quandela (Belenos, Ascella) records | Quantum Inspire and Quandela records read through `qi_records.py` and `qd_records.py` | [tuna-quandela/REPORT.md](tuna-quandela/REPORT.md) |
+| Predicted test of repeated 1 outcomes across consecutive circuits | 56 ibm_kingston jobs outside the exploratory lifetime read, per `ibm-lifetime/inventory.json` | [ibm-lifetime/README.md](ibm-lifetime/README.md) |
 
 Each directory holds its scripts, the JSON every script writes, the run logs and, for the IBM pass, the full
 p-value lists (`a*_pvalues.json.gz`). `tuna-quandela/a3_belenos_mode_efficiency.json` depends on the numerical
