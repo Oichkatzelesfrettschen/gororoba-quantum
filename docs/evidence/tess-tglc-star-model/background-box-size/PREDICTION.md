@@ -4,7 +4,7 @@ The V4 background of [blind_search_ccd.py](../blind_search_ccd.py) subtracts, af
 15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Records 1 to 11 and 13 to 16 were
 each written with their UTC time in a working record outside this repository before the run they name, and none of them was committed to
 this repository before its run: their order in time rests on that record, not on the history of this file. They are reproduced with their
-numbers unchanged. Record 12 and its two amendments are committed here before its run. Sector 19, camera 1.
+numbers unchanged. Record 12 and its three amendments are committed here before its run. Sector 19, camera 1.
 
 ## 1. 11 by 11 on the known slow bodies (2026-12-25T15:09:04Z)
 
@@ -292,6 +292,28 @@ shells compares scores on different scales. The lines above stand and are read a
   uses it.
 - What the amendment leaves open: every snr still comes from the search's single null. A reading by shell compares peaks on one
   scale within a shell and does not correct the scale between shells.
+
+### Third amendment to record 12 (committed before its run; 2026-12-26T14:37:22Z)
+
+Nothing of CCD 4 at 7 by 7 has been read. On CCD 3 the lists of three peaks a core leave the readings by shell open: the largest
+reversed peak of shell 2 (6.7725, [thresholds-b7.tsv](tables/thresholds-b7.tsv)) is in no list, and within the cut the largest listed
+peak of shells 1 and 2 lies under the bound on the unlisted peaks in both passes (6.332 and 6.498 under 6.784 reversed, 6.042 and 6.373
+under 6.541 forward; computed from [fixed-tracks.tsv](tables/fixed-tracks.tsv) after the second amendment). The by-shell line of the
+second amendment would end "not evaluable" on CCD 4 for the same reason. This amendment widens the targets of the fixed-track read
+and changes no line and no threshold.
+
+- Targets: every snr peak of the forward and of the reversed core tables with snr of 5.5 or more; the peak of each injection as in
+  record 9; and, for each catalogued known body, every forward peak within 4 pixels of its place, whatever its snr. On CCD 3 at 7 by 7
+  the core tables hold 1,117 reversed and 1,004 forward peaks of 5.5 or more.
+- Control that can fail: the core table of every core and pass lists a peak under 5.5, so that no peak of 5.5 or more is unread. On
+  CCD 3 every table of 200 peaks reaches under 4.97.
+- Reading: R, F, R_s and F_s, before and after the cut, are taken over all targets. A value of 5.5 or more is exact, and the bound on
+  unlisted peaks of the first amendment falls away; a value that would lie under 5.5 is reported as "under 5.5" and a line that needs
+  it as not evaluable. Every forward peak within 4 pixels of a known body's place is that body's and is left out of F and F_s.
+- The lines that count peaks (record 12: the reversed peaks above the cut; the amendments: the reversed peaks outside the band, in
+  the far shell, and of shells 1 to 3 above the cut) are read on the three largest peaks of each core and pass, as on CCD 3. The
+  same counts over all targets are reported beside them without a line.
+- What the wider read cannot fix: omega and rho of a peak under 5.5, and the snr scale between shells, which stays the search's own.
 
 ## 16. The null spread by distance shell (2026-12-26T13:51:42Z)
 
