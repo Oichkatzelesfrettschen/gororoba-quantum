@@ -319,27 +319,31 @@ w = (p, q), a = p + i q, b = p - i q and D = a.b, so Q = z_s^2 + D. The coeffici
 **A circle symmetry.** f_n(c a, b/c, z_s) = f_n(a, b, z_s) for every nonzero c. With w~ = e_s w, Moreno shows L_w L_(w~) + L_(w~) L_w = 0 and
 L_(w~)^2 = L_w^2, so L_(r w + r' w~)^2 = (r^2 + r'^2) L_w^2 (math/0512517, Section 2, the display after Corollary 2.5, there for r^2 + r'^2 = 1).
 The rotation multiplies a by c and b by 1/c, with c = r + i r' up to the sign of i. As L_z^2 = L_w^2 - z_s^2, it keeps det L_z^2 = Q^4 f_n^4 and Q. So f_n changes
-by a fourth root of unity, which is 1 by continuity from c = 1. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b. This is
+by a fourth root of unity, which is 1 over C by continuity from c = 1, and then over K, since the coefficients lie in Z[i, 1/2]. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b. This is
 no automorphism of the algebra for general c; the automorphisms give c^3 = 1 alone.
 
 **An eigenvalue reading.** det(L_w^2 - T) = (T + D)^4 f_n^4 at z_s^2 = T. So -D = -w.w is always an eigenvalue of L_w^2, with multiplicity at least 4, and a Stiefel
-element z with D != 0 is a zero divisor exactly when that multiplicity is above 4: when more vectors x than usual satisfy w(w x) = -(w.w) x.
+element z with D != 0 is a zero divisor exactly when that (algebraic) multiplicity is above 4. For real w the matrix L_w^2 is symmetric, and the multiplicity
+counts independent vectors x with w(w x) = -(w.w) x.
 
 **Theorem.** For n = 6, 7, 8 the set {Q = f_n = 0} in K^(h-1) has exactly two irreducible components, {Q = z_s = 0} and {Q = g = 0}.
 
 *Reduction.* K[z]/(Q) = K[a, b][z_s]/(z_s^2 + D) is free of rank 2 over K[a, b]. As f_n is even in z_s, on Q = 0 it equals a polynomial h(a, b), and
-h = -D g by [Shape modulo Q](#shape-modulo-q). So {Q = f_n = 0} is the preimage of {D = 0} and of {g = 0} under (a, b, z_s) -> (a, b). The first
+h = -D g by [Shape modulo Q](#shape-modulo-q), with g read on Q = 0 as a polynomial in the vectors a and b. So {Q = f_n = 0} is the preimage of {D = 0} and of {g = 0} under (a, b, z_s) -> (a, b). The first
 preimage is {Q = z_s = 0}. The second is irreducible if g is irreducible and -D is not a square in the function field of {g = 0}.
 
 *The computation modulo p.* On a fixed plane in (a, b)-space over F_p, exact interpolation gives h, D and g. In every run g keeps its full degree 2^(n-2) - 4,
 D does not divide it, it is irreducible over F_p, and it has a smooth F_p-point. Factors conjugate over an extension would all pass through that point, so g is
-irreducible over the closure of F_p on the plane, and then on the whole space, since no factor loses degree. If -D were a square over the closure,
--D would be a constant times a square over F_p, and its quadratic character would be constant on the smooth F_p-points with D != 0. Both characters occur. Over such a point
-the preimage of the plane curve is smooth, so that preimage lies in one component of {Q = g = 0} modulo p, and since every component maps onto {g = 0}, there is
-one component.
+irreducible over the closure of F_p on the plane, and then on the whole space, since no factor loses degree. If -D were a square in the function field of the plane curve over the closure, it
+would be c v^2 with c in F_p and v in the function field over F_p. At a smooth F_p-point with D != 0 the local ring is a discrete valuation ring in which v is a unit, so the
+character of -D there would be that of c. Both characters occur, so the preimage of the plane curve is irreducible. Let P be such a point. The two points (P, z_s) with
+z_s^2 = -D(P) lie on that preimage and are smooth on {Q = g = 0}, since dg is nonzero at P and dQ/dz_s = 2 z_s is nonzero. So each lies on one component of
+{Q = g = 0} alone, the one that holds the preimage. The projection to (a, b) is finite, so every component has the dimension of {g = 0}, maps onto it and holds a point
+over P. So there is one component.
 
-*The lift.* Q, g is a regular sequence modulo p, so {Q = g = 0} is flat over the localization of Z[i] at a prime over p, and its special fiber is
-geometrically integral (irreducible, smooth at some point, Cohen-Macaulay). Then the generic fiber is geometrically integral (EGA IV 12.2.4). []
+*The lift.* Q and g are homogeneous and define a projective scheme over the localization O of Z[i] at a prime over p. Q, g is a regular sequence modulo p, so the scheme
+is flat over O, and its special fiber is geometrically integral: irreducible by the last step, smooth at some point and Cohen-Macaulay, hence reduced. For a proper flat morphism of
+finite presentation the points with a geometrically integral fiber form an open set (EGA IV 12.2.4), so the generic fiber is geometrically integral, and so is its cone. []
 
 | n | primes | degree of g | g on the plane | D divides g |
 |---|---|---|---|---|
@@ -407,7 +411,8 @@ relation to Biss, Christensen, Dugger and Isaksen (math/0702075) and Koebisu (26
 ```
 
 `"$PYTHON" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --check docs/evidence/stiefel-pfaffian-higher/components.json` recomputes the
-planes of n = 6 and 7 and validates the retained row of n = 8, whose computation takes minutes on 6 processes.
+planes of n = 6 and 7 and evaluates g and -D anew at the retained points of n = 8. It trusts the factorization stored for n = 8, which `--out`
+recomputes in minutes on 6 processes.
 
 The check of `stiefel_pfaffian_higher.py` recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs
 and 9.9 s serially (`GOROROBA_WORKERS=1`) at a machine load of about 12, with python-flint 0.9.0, numpy 2.5.4 and

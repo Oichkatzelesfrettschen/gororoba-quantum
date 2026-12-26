@@ -137,25 +137,20 @@ def symmetry(n, p):
 
 
 def run(n, p):
-    iota, m, degree = square_root_of_minus_one(p), 2 ** (n - 2) - 1, 2 ** (n - 2) - 2
-    v = [sequence(k, m, p) for k in range(6)]
+    degree = 2 ** (n - 2) - 2
     size = degree + 1
-    items = [
-        (p, iota, (v[0] + x * v[1] % p + y * v[2] % p) % p, (v[3] + x * v[4] % p + y * v[5] % p) % p)
-        for x in range(size)
-        for y in range(size)
-    ]
+    items = [plane_point(n, p, x, y) for x in range(size) for y in range(size)]
     values = ordered_map(on_quadric, items)
     ctx = flint.nmod_mpoly_ctx.get(("x", "y"), p, "lex")
     h, d = (bivariate([r[k] for r in values], size, ctx, p) for k in (0, 1))
-    out = {"n": n, "prime": p, "degree_f": degree, "degree_h": h.total_degree() if h else -1}
+    out = {"n": n, "prime": p, "degree_f": degree, "degree_h": int(h.total_degree()) if h else -1}
     out["symmetry"] = symmetry(n, p)
     if not h:
         return out
     g, rest = divmod(h, d)
     out["d_divides_h"] = not rest
     out["d_divides_g"] = not divmod(g, d)[1]
-    out["degree_g"] = g.total_degree()
+    out["degree_g"] = int(g.total_degree())
     out["factors_g"] = sorted([int(q.total_degree()), int(e)] for q, e in g.factor()[1])
     terms = g.to_dict().items()
     found, x = [], 0
@@ -175,7 +170,26 @@ def run(n, p):
     return out
 
 
+def plane_point(n, p, x, y):
+    iota, m = square_root_of_minus_one(p), 2 ** (n - 2) - 1
+    v = [sequence(k, m, p) for k in range(6)]
+    return p, iota, (v[0] + x * v[1] % p + y * v[2] % p) % p, (v[3] + x * v[4] % p + y * v[5] % p) % p
+
+
+def check_points(row):
+    """Each retained point is a zero of g with D != 0 and the stated quadratic character of -D, evaluated anew."""
+    n, p = row["n"], row["prime"]
+    found = row["smooth_points_with_character_of_minus_d"]
+    require(len(found) >= POINTS and all(0 <= x < p and 0 <= y < p for x, y, _ in found), "point coordinates")
+    for (h, d), (*_, c) in zip(
+        ordered_map(on_quadric, [plane_point(n, p, x, y) for x, y, _ in found]), found, strict=True
+    ):
+        require(h == 0 and d != 0, "a retained point is no zero of g off D = 0")
+        require(c == (1 if pow(p - d, (p - 1) // 2, p) == 1 else -1), "a wrong character")
+
+
 def validate(record):
+    require(record.get("schema") == "stiefel-components-v1", "schema")
     require([(r["n"], r["prime"]) for r in record["runs"]] == list(RUNS), "runs")
     for r in record["runs"]:
         e = 2 ** (r["n"] - 2) - 2
@@ -198,13 +212,19 @@ def self_test():
     good = json.loads((Path(__file__).parent / "components.json").read_text(encoding="utf-8"))
     validate(good)
     for key, bad in (("factors_g", [[6, 1], [6, 1]]), ("d_divides_g", True), ("degree_h", 13)):
-        broken = {"runs": [{**good["runs"][0], key: bad}, *good["runs"][1:]]}
+        broken = {**good, "runs": [{**good["runs"][0], key: bad}, *good["runs"][1:]]}
         try:
             validate(broken)
         except ValueError:
             continue
         raise RuntimeError(f"accepted a wrong {key}")
-    print("self-test: 6 controls pass")
+    moved = [[x + 1, y, c] for x, y, c in good["runs"][0]["smooth_points_with_character_of_minus_d"]]
+    try:
+        check_points({**good["runs"][0], "smooth_points_with_character_of_minus_d": moved})
+    except ValueError:
+        print("self-test: 7 controls pass")
+        return
+    raise RuntimeError("accepted points off the curve")
 
 
 def main():
@@ -221,6 +241,7 @@ def main():
     rows = [run(n, p) if n < 8 or args.out else retained[k] for k, (n, p) in enumerate(RUNS)]
     record = {"schema": "stiefel-components-v1", "runs": rows}
     validate(record)
+    check_points(rows[-1])
     text = json.dumps(record, indent=1) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")

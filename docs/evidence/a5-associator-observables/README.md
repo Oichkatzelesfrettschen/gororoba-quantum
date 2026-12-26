@@ -106,7 +106,7 @@ per multiplicity pattern.
   N+ and N- hold for the grid points of those strata as well (100 each, 55 and 57 on N+ and N-).
 - The phase `z -> (c + i s) z`, an element of the `C^*` factor of H, is not an automorphism (840 of 1,024 basis products fail
   for `(3/5, 4/5)`), and all 48 phase images (two angles, two base points, twelve strata) leave every observable, the
-  unnormalized characteristic polynomial included, unchanged. The cause is unproved: conjugacy of `L_y` and `L_(y')` by
+  unnormalized characteristic polynomial included, unchanged. Item 6 above gives the cause. It is no conjugacy of the obvious kind: conjugacy of `L_y` and `L_(y')` by
   `cI +- s L_e` or `cI +- s R_e` fails at three tested points. The sample is consistent with the nullities, associator ranks
   and normalized spectra being functions on the quotient of a stratum by the compact group `G_2 x U(1)` (the group of the
   [compact orbit ranks](../a5-kernel-bundles-nullity8/compact_orbit_ranks.py)) and the real scalings, with the unipotents and

@@ -1,0 +1,219 @@
+{
+ "schema": "stiefel-components-v1",
+ "runs": [
+  {
+   "n": 6,
+   "prime": 500000041,
+   "degree_f": 14,
+   "degree_h": 14,
+   "symmetry": {
+    "invariant": true,
+    "control_differs": true
+   },
+   "d_divides_h": true,
+   "d_divides_g": false,
+   "degree_g": 12,
+   "factors_g": [
+    [
+     12,
+     1
+    ]
+   ],
+   "smooth_points_with_character_of_minus_d": [
+    [
+     1,
+     392152960,
+     -1
+    ],
+    [
+     1,
+     352013969,
+     1
+    ],
+    [
+     1,
+     90695478,
+     1
+    ],
+    [
+     2,
+     381240566,
+     1
+    ],
+    [
+     3,
+     297496582,
+     -1
+    ],
+    [
+     4,
+     92946924,
+     -1
+    ],
+    [
+     4,
+     92735662,
+     -1
+    ]
+   ]
+  },
+  {
+   "n": 6,
+   "prime": 1000000009,
+   "degree_f": 14,
+   "degree_h": 14,
+   "symmetry": {
+    "invariant": true,
+    "control_differs": true
+   },
+   "d_divides_h": true,
+   "d_divides_g": false,
+   "degree_g": 12,
+   "factors_g": [
+    [
+     12,
+     1
+    ]
+   ],
+   "smooth_points_with_character_of_minus_d": [
+    [
+     1,
+     505445563,
+     1
+    ],
+    [
+     2,
+     984256207,
+     -1
+    ],
+    [
+     2,
+     382868297,
+     1
+    ],
+    [
+     2,
+     76589694,
+     -1
+    ],
+    [
+     3,
+     807274550,
+     1
+    ],
+    [
+     4,
+     636326450,
+     -1
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "prime": 500000041,
+   "degree_f": 30,
+   "degree_h": 30,
+   "symmetry": {
+    "invariant": true,
+    "control_differs": true
+   },
+   "d_divides_h": true,
+   "d_divides_g": false,
+   "degree_g": 28,
+   "factors_g": [
+    [
+     28,
+     1
+    ]
+   ],
+   "smooth_points_with_character_of_minus_d": [
+    [
+     1,
+     490481714,
+     1
+    ],
+    [
+     1,
+     316108176,
+     1
+    ],
+    [
+     1,
+     112061157,
+     -1
+    ],
+    [
+     2,
+     397249149,
+     -1
+    ],
+    [
+     4,
+     85779546,
+     1
+    ],
+    [
+     5,
+     216909743,
+     -1
+    ],
+    [
+     5,
+     184861996,
+     1
+    ]
+   ]
+  },
+  {
+   "n": 8,
+   "prime": 500000041,
+   "degree_f": 62,
+   "degree_h": 62,
+   "symmetry": {
+    "invariant": true,
+    "control_differs": true
+   },
+   "d_divides_h": true,
+   "d_divides_g": false,
+   "degree_g": 60,
+   "factors_g": [
+    [
+     60,
+     1
+    ]
+   ],
+   "smooth_points_with_character_of_minus_d": [
+    [
+     1,
+     486045318,
+     -1
+    ],
+    [
+     1,
+     455343887,
+     1
+    ],
+    [
+     1,
+     390875360,
+     -1
+    ],
+    [
+     2,
+     305098090,
+     -1
+    ],
+    [
+     4,
+     30118688,
+     -1
+    ],
+    [
+     5,
+     116200892,
+     1
+    ]
+   ]
+  }
+ ]
+}
