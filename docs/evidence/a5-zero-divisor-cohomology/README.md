@@ -86,10 +86,10 @@ has Z/2 in 8 and Z in 13 and 14.
 So the part of V(G) over U is U x C x K, C the coordinate mu, and the part of V is C x (T_1 u T_2), T_1 = {p.r = 0} and T_2 = U x K.
 
 *The part p.p = 0.* There G = mu^2 (mu^2 + 2 p.q) and Q = mu^2 + p.q. Put M_1 = {mu = 0}, M_2 = {mu^2 = -2 p.q} and M_3 = {mu^2 = -p.q}, with p in K. Any two of them meet in N = {mu = 0, p.q = 0}. M_1 = K x C^7 has
-Z/2 in 21 and Z in 26. Over p != 0 the shift of q by a multiple of mu^2 conj(p)/|p|^2 turns the other two into vector bundles of complex rank 7 over K - 0, and N is one of rank 6; over p = 0 all three are C^7. So M_2 and M_3 have groups in the degrees 14, 15, 21 and 26 alone, and N in 13, 14,
-19 and 24 alone, with Z/2 in 19.
+Z/2 in 21 and Z in 26. Over p != 0 the shift of q by a multiple of mu^2 conj(p)/|p|^2 turns the other two into vector bundles of complex rank 7 over K - 0, and N is one of rank 6; over p = 0 all three are C^7. So M_2 and M_3 can have groups only in the degrees 14, 15, 21 and 26, where the map Z -> Z from 14 to 15 is not needed, and N only in 13, 14,
+19 and 24, with Z/2 in 19.
 
-*S(G).* By the Künneth formula the part over U has Z/2 in 16 and 17, (Z/2)^2 in 22, Z/2 in 23, and Z in 27 and 28. The part M_1 u M_2 has, by Mayer-Vietoris, H^20 = H^19(N) = Z/2 and 0 in the degrees 16 to 19 and 22 to 24. In the sequence of the
+*S(G).* By the Künneth formula, with the Tor of degrees i and j in degree i + j - 1, the part over U has Z/2 in 16 and 17, (Z/2)^2 in 22, Z/2 in 23, and Z in 27 and 28. The part M_1 u M_2 has, by Mayer-Vietoris, H^20 = H^19(N) = Z/2 and 0 in the degrees 16 to 19 and 22 to 24. In the sequence of the
 open part over U and its closed complement the neighbors of the degrees 17, 20 and 23 vanish: H^17 and H^23 of V(G) are the groups over U, and H^20 is that of M_1 u M_2. Each is Z/2.
 
 *The union.* The sequence 0 -> Z -> Z(M_1) + Z(M_2) + Z(M_3) -> Z(N)^2 -> 0 of sheaves on it is exact, so the part p.p = 0 of V has H^19 = 0 and H^20 = H^19(N)^2 = (Z/2)^2. The groups of the part over U are those of T_1 u T_2 two degrees lower. T_1 is a vector bundle
