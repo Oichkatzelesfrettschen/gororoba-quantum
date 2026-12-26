@@ -70,6 +70,6 @@ Of the two pieces, S(Q) = V_2(R^15) has the integral cohomology Z, Z/2, Z in the
 
 ## Limits
 
-- The torsion of H^*(ZD_5; Z) between the degrees 14 and 26 is not computed, nor are the attaching maps of the wedge decomposition. The rational type and the integral facts above are all that is proved.
+- H^19(ZD_5; Z) is Z/2 or (Z/2)^2 ([2-torsion](../a5-zero-divisor-cohomology/README.md#2-torsion)), so the wedge of Theorem 3 is rational only. The rest of the torsion of H^*(ZD_5; Z) between the degrees 14 and 26 is not computed, nor are the attaching maps. The rational type and the integral facts above are all that is proved.
 - For n >= 6 the Betti numbers between the two ends are not computed.
 - Theorems 2 and 3 are proved by hand. Theorem 1 and the irreducibility are proved in Lean.
