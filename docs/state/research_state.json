@@ -4879,6 +4879,13 @@
       "run": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01",
       "family": "gauge_direct",
       "question": "Does the energy of the same ring, read in its own eigenbasis, stay constant and agree with the sum of three other settings within 0.15, in two port orders?"
+    },
+    {
+      "id": "ibm-kingston-kernel-echo-frames",
+      "provider": "ibm",
+      "run": "results/live/2026-12-26T055754.280399Z",
+      "family": "kernel_echo_frames",
+      "question": "Do the phase errors that lower the contrast of the six-qubit A_5 kernel circuit e1pie26 on Kingston arise in the waits between gates or in the gates?"
     }
   ],
   "claims": [
@@ -21062,6 +21069,82 @@
       ],
       "assumptions": [],
       "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-kernel-echo-and-frames-both",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcnlit9kg2os73eqv7ig of 2026-12-26 on five placements of ibm_kingston, an echo in the waits raises the contrast of the six-qubit A_5 kernel circuit e1pie26 by 0.037 in its fixed form and by 0.037 in eight random Pauli frames, where the rule fixed before the run needs 0.020 and 0.021. With the echo the frames still scatter 1.95 times as much as equal circuits, where the rule needs 1.71. The rule reads both: steady phases of the waits lower the contrast, and errors remain that act differently in each frame.",
+      "boundary": "One job, one calibration, five placements, one circuit; the errors hold the noise within the job and not the scatter between placements. The scatter of the frames does not name its cause: phase errors of the gates, a ZZ phase that the echo leaves, or leakage. In the simulation of the case, offsets that leave the measured contrast read as both in at most 0.06 of the trials. With echo and frames the contrast is 0.365 where the calibrated model gives 0.398. Without the third placement the gain of the fixed form is 0.0206.",
+      "documents": [
+        "results/live/2026-12-26T055754.280399Z/RESULT.md",
+        "results/live/2026-12-26T012736.461313Z/CASE.md",
+        "docs/archive/reviews/kernel-echo-frames/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-26T055754.280399Z/collect.json",
+          "sha256": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926"
+        },
+        {
+          "path": "results/live/2026-12-26T055754.280399Z/analysis.json",
+          "sha256": "08e585dfa522776c2c52e0039787c9fd3388f36fbedbe4f731353f83ab6b1bf6"
+        },
+        {
+          "path": "results/live/2026-12-26T012736.461313Z/CASE.md",
+          "sha256": "701520c4fbb90834d1de3af90832567d731428ccf9c5238ddb3b50e9618c16db"
+        },
+        {
+          "path": "results/live/2026-12-26T012736.461313Z/simulation.json",
+          "sha256": "d084e9eef10350bce26814f7c8d54c2179c073a2a5d9e02f787832bf719ace22"
+        }
+      ],
+      "gates": {
+        "core-ibm-echo-frames-analysis": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-kernel-echo-frames"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-kernel-value-scatter-between-placements",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "In the same job the kernel value of e1pie26, exactly 12, scatters between the five placements by 1.22 without and 1.03 with an echo when the circuit has one fixed form, where the shots give an error of 0.24 and 0.21. Over four random Pauli frames, at equal shots, it scatters by 0.25 and 0.33, where the shots give 0.23 and 0.20.",
+      "boundary": "Read after the job without a prediction. Five placements at one calibration. That frames turn coherent errors into a loss common to both contrasts, which cancels in the value, is a likely reason and not tested. A job on other placements in which the values under random frames scatter by more than twice the error of the shots, or those of the fixed form by less, refutes it.",
+      "documents": [
+        "results/live/2026-12-26T055754.280399Z/RESULT.md",
+        "results/live/2026-12-26T012736.461313Z/CASE.md",
+        "docs/archive/reviews/kernel-echo-frames/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-26T055754.280399Z/collect.json",
+          "sha256": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926"
+        },
+        {
+          "path": "results/live/2026-12-26T055754.280399Z/placements.json",
+          "sha256": "197e41ed7df23e0acfcaa903df09712636b6403e21d8724874e9781bd75d8c7c"
+        }
+      ],
+      "gates": {
+        "core-ibm-echo-frames-placements": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-kernel-echo-frames"
+      ],
+      "assumptions": [],
+      "depends_on": [
+        "ibm-kingston-kernel-echo-and-frames-both"
+      ],
       "supersedes": [],
       "superseded_by": null
     }

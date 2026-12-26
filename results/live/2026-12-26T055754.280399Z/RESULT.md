@@ -25,8 +25,8 @@ The rule fixed before the run reads **both** (`analysis.json`). The prediction, 
   simulation offsets of 40 kHz read as both and lower the plain contrast to 0.04. The job reads 0.31, which lies between the simulated 0.35 at 10 kHz and 0.21 at
   20 kHz, where offsets alone read as both in at most 0.06 of the trials. Offsets alone are therefore an unlikely cause. A ZZ phase that the echo leaves, or
   leakage, may still contribute.
-- The calibrated model holds loss, relaxation and readout and gives 0.40 to 0.42 in every cell. With both remedies 0.03 to 0.04 of the contrast is still
-  missing, and this job does not say why.
+- The calibrated model of the submitted plan holds loss, relaxation and readout and gives 0.40 to 0.42. With both remedies it gives 0.398 where the job reads
+  0.365. This job does not say why.
 
 By the case, the next kernel job on this device uses echo and random frames, with the plain circuit as its control.
 
