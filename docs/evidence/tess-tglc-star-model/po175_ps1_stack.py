@@ -128,7 +128,8 @@ def fetch_one(task):
         try:
             answer = get(url)
         except urllib.error.HTTPError as error:
-            if error.code == 404:
+            # the cutout service answers 400 for a file the archive does not hold
+            if error.code == 404 or b"FITS file not found" in error.read():
                 return url, None, "absent"
         except OSError:
             pass
