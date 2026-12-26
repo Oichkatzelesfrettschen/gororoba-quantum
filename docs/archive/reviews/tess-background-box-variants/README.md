@@ -62,4 +62,13 @@ Correction after the round, by the author from the engine source: a hypothesis p
 that the CCD-median variance ratio alone raises every snr by 3.1 percent at 7 by 7. The stage 3 snr divides the robust score by
 the spread of 24 fixed-track scores pooled over the neighborhood, so a common fall of the variance cancels. The paragraph is
 replaced by the statement of that normalization, the robust scores at the new peaks, and two labeled hypotheses with their
-falsifiers. No reader has read the replacement.
+falsifiers.
+
+The Advisor read the replacement at 7238916cb and found three sentences that outran the numbers; each is fixed in the commit after
+it. The trials hypothesis cited 7 by 7 alone, while the growth from the 10th to the 100th peak reads 1.10, 1.19, 1.26 and 1.45 at
+the four sizes against 1.29 from the model: the paragraph now states all four and is marked not decided. "A threshold scaled with
+the null is the matched comparison" contradicted that hypothesis, under which the shift at the threshold is half the scale the
+null-scaled columns apply: the sentence is removed. "The robust score moves little" left out (1844, 805), whose robust score
+rises 13 percent: the paragraph gives all three peaks and names the 15 by 15 values as those of the best track up to 2 pixels
+away. The premise of row 27, a conversion of variance ratios to snr percent by an inverse root, is superseded by the same source:
+each bin's score is scaled by its frame's spread and snr by the null spread, and the record carries no such figure.

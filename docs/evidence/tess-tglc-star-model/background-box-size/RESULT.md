@@ -94,19 +94,23 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
 - **How the variance enters snr (engine source).** snr is the robust score less the mean, over the spread, of the robust scores of
   24 fixed trial tracks pooled over 50 pixels either way (`empirical_null`). A fall of the variance common to that neighborhood
   cancels in snr. What moves snr is the variation of the fall inside the neighborhood and the fall of the null spread itself where
-  a smaller box removes correlated background. In the search tables of the runs (not retained here) the robust score at the new
-  peaks moves little from 15 by 15 to 7 by 7 (9.50 to 9.42 at (154, 137); 11.08 at (105, 272) to 11.85 at (105, 271)), while the
-  ratio of robust to snr falls from 1.59 to 1.32 and from 1.77 to 1.56; at the two bodies it falls from 1.31 to 1.23 and from 1.39
-  to 1.24. The snr gain of the new peaks comes mostly through the null terms, and those terms are largest in the corner at 15 by 15.
-- **hypothesis: the pooled null spread understates the spread of the tracks that peak in the corner.** The null spread is measured
-  on 24 tracks drawn over all trials. Falsifier: the spread of a peak's own track over the same neighborhood equals the null spread
-  at that place within 10 percent, at 15 by 15 and at 7 by 7. Not run.
-- **hypothesis: the rise of the reversed pass over the CCD is a rise in the number of independent trials.** A whiter residual
-  correlates neighboring places and tracks less. Support, computed after the runs from the 200 largest reversed peaks of each core
-  (not retained here): the paired rise of the k-th peak at 7 by 7 grows toward lower peaks, 3.4 +- 0.3 percent at the 10th and 4.8
-  +- 0.2 at the 200th, as a Gaussian tail with about 2.7 times the trials gives (3.4 and 4.8); the largest peak (3.8 +- 0.7) does
-  not separate that from a flat rise. Under this reading a threshold scaled with the null is the matched comparison. Falsifier: a
-  flat or falling rise between the 10th and the 100th peak at 9 by 9 and 5 by 5 in another CCD.
+  a smaller box removes correlated background.
+- **The gain of the three new peaks splits between the robust score and the null terms (search tables of the runs, not retained
+  here).** The 15 by 15 values are those of the best track at a place up to 2 pixels away, not of the same track. From 15 by 15 to
+  7 by 7 snr rises by 20, 21 and 32 percent at (154, 137), (105, 271) and (1844, 805), and the robust score by -1, +7 and +13
+  percent (9.50 to 9.42, 11.08 to 11.85, 9.28 to 10.51); the ratio of robust to snr falls from 1.59 to 1.32, from 1.77 to 1.56
+  and from 1.63 to 1.40. At the two bodies that ratio falls from 1.31 to 1.23 and from 1.39 to 1.24. The null terms carry most of
+  the gain at two of the peaks and over half at the third, and at 15 by 15 the ratio at all three places exceeds that at both
+  bodies.
+- **hypothesis: the pooled null spread understates the spread of the tracks that peak at these places.** The null spread is
+  measured on 24 tracks drawn over all trials. Falsifier: the spread of a peak's own track over the same neighborhood equals the
+  null spread at that place within 10 percent, at 15 by 15 and at 7 by 7. Not run.
+- **Not decided: whether the rise of the reversed pass over the CCD is a rise in the number of independent trials** (a whiter
+  residual correlates neighboring places and tracks less). Computed after the runs from the 200 largest reversed peaks of each core
+  (not retained here): from the 10th to the 100th peak the paired rise against 15 by 15 grows by the factor 1.10, 1.19, 1.26 and
+  1.45 at 11, 9, 7 and 5 pixels (at 7 by 7 from 3.4 +- 0.3 to 4.3 +- 0.2 percent), where a Gaussian tail with more trials gives
+  1.29 at every size and a rise common to all scores gives 1.00. The rise of the largest peak carries an error of a fifth of its
+  value and separates neither.
 
 ## Which size
 
