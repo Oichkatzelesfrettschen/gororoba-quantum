@@ -160,6 +160,8 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
 - Whether lambda / m is bounded: the levels n = 5 to 20 do not decide it. They reject the saturating form c - d / n
   fitted on n <= 14, and the law of g(n) between ln n and a slow power stays open.
 - The cause of the gap-ratio offset against the exploratory sample; which supports give mu = 2^(1 + n - rho) is settled in the fixed-space record.
+  The [level-spacing record](../cd-gram-level-spacing/README.md) derives the symmetry class and a fold of the spectrum,
+  and models the plateau near 0.584 with a random matrix that is not a proof.
 - The second moment above n = 8 and for x much below n, where the identity-reducing words carry the mass.
 - Any hardness statement for the one-clean-qubit model: the conjecture below states one with its conditions and
   stays unproved. The [gadget-search record](../cd-gram-gadget-search/README.md) closes one route to a reduction: no

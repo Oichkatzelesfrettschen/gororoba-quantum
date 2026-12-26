@@ -114,6 +114,9 @@ class Device:
         self.t2 = [cal.values[f"characterization.model.{q}.t2_time"] for q in self.patch]
         self.readout = [cal.readout(q, True) for q in self.patch]
         self.quarter, self.cz_time = DURATIONS["r"], DURATIONS["cz"]
+        self.start = 0  # basis state before the first gate, bit q for qubit q of the patch
+        self.dephasing: dict[int, tuple[float, float, float]] = {}  # per CZ: kept coherence of leaf, center and parity
+        self.switching = 0.0  # depolarizing share that a CZ adds when the CZ before it played another coupler
         self.count_pulses = False  # True times a PRX by its SX pulses; the retained record times each PRX as one
         self.circuits: dict[Key, list[dict[str, Any]]] = {}
         for operand in builder.OPERANDS:
@@ -147,8 +150,9 @@ class Device:
         0, and a ZZ phase between the two leaves outside each CZ."""
         leakage, crosstalk = x[PARAMETERS : PARAMETERS + 3], x[PARAMETERS + 3 :]
         rho = np.zeros((16, 16), dtype=complex)
-        rho[0, 0] = 1
+        rho[self.start, self.start] = 1
         clock, measured = [0.0] * 4, list[int]()
+        before: int | None = None
         for step in self.circuits[key]:
             qubits = [self.patch.index(q) for q in step["locus"]]
             if step["name"] == "measure":
@@ -179,7 +183,13 @@ class Device:
                 rho = rho * np.outer(keep, keep)
                 rho[np.ix_(both - 2**leaf, both - 2**leaf)] += lost
             loss = min(0.5, self.cz[leaf] * math.exp(x[13]))
+            if self.switching and before not in (None, leaf):
+                loss = 1 - (1 - loss) * (1 - self.switching)
+            before = leaf
             rho = (1 - loss) * rho + loss * depolarized(depolarized(rho, leaf), CENTER)
+            if leaf in self.dephasing:
+                for bit, kept in zip((a, c, a ^ c), self.dephasing[leaf], strict=True):
+                    rho = rho * np.where(bit[:, None] != bit[None, :], kept, 1.0)
         for q in measured:
             rho = self.idle(rho, q, max(clock) - clock[q], math.exp(x[14]))
         law = np.zeros(2 ** len(measured))

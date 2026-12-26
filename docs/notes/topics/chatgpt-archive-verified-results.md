@@ -697,11 +697,12 @@ r_m = G/2 - 1 = 2^(t-1) - 1. [T]
 
 104 conversations reach a threshold in a count of lattice terms: named lattices, their invariants, integer rings, point tables
 and codebooks. A screen by Claude Haiku returned 5,718 claims, of which 1,636 concern lattices, integer orders, point tables
-or zero-divisor graphs. Each of these has a verdict on what the conversation states, in a table kept beside the export: 348
-hold, 474 agree with published results, 185 hold in part, 322 fail, 146 cannot be reproduced, 105 are vague and 56 are
-undecided, so 24 percent of the 1,329 decided claims fail. Limits: 879 of the 1,636 have one reader, and most published
-results were recalled and not read again. On the 757 with a second blind reader the two agreed on 69 percent of the verdicts
-before adjudication. The items below rest on none of this: a sentence tagged [E] is computed by the function of
+or zero-divisor graphs. Each of these has a verdict on what the conversation states, in a table kept beside the export: 472
+hold, 373 agree with published results, 202 hold in part, 316 fail, 153 cannot be reproduced, 117 are vague and 3 are
+undecided, so 23 percent of the 1,363 decided claims fail. Limits: 49 of the published results were read again at a source, and 106
+verdicts rest on recall or an unscripted elementary step. A second blind reader took 1,635 of the claims, and before adjudication
+agreed with the first verdict on 69 percent of 757 and on 71 percent of 878. The items below rest on none
+of this: a sentence tagged [E] is computed by the function of
 [scripts/chatgpt_archive_lattice_checks.py](../../../scripts/chatgpt_archive_lattice_checks.py) named in parentheses, and [its
 test](../../../tests/scripts/test_chatgpt_archive_lattice_checks.py) runs nightly in `full.yml`.
 
@@ -717,6 +718,11 @@ Survives:
   more conditions. An even number of nonzero coordinates follows from the even sum, because x and |x| have equal parity and
   |x| is 0 or 1 here. "First coordinate not 1" cuts the 3,281 even-sum vectors after the first 2,187, so it holds in every
   table by the order. [T][E]
+- One rule also gives the basis labels, which are nested pairs with a single entry 1. In a table of 2^d rows the label of
+  row i places the 1, from the outermost pair inward, by the bits 0, 1, ..., d - 3, d - 1, d - 2 of i, with 0 for the
+  left member (`label_order`). [E] Equivalently, the list starts with the four units of the quaternions in their usual order and
+  replaces each label b by (b, 0), (0, b). Plain bit reversal exchanges the two highest bits, and so agrees on half of the rows. The
+  labels are thus in another order than the index of `cd_core`, whose highest bit is the outermost member. [T]
 - The table of 2,048 rows holds the negatives of 815 of its points, and 8 signed coordinate permutations preserve it, as
   stated in the conversations. The tables of 32, 256, 512 and 1,024 rows have 192, 24, 4 and 4 (`roots_in_tables`,
   `table_symmetries`). [E]
@@ -741,3 +747,34 @@ Fails:
 
 Unsupported: spectra, averages and simulation results that the conversations report without the code or data behind them,
 since the export holds no output of a tool, and statements whose maps or objects the conversation leaves undefined.
+
+### Zero products of two-term elements as a graph
+
+The conversations count the zero products (e_a + s e_(h+b)) (e_c + t e_(h+d)) = 0 with signs s, t in the algebra of dimension 2h, h a
+power of two from 8 on, with a, b, c, d in 1, ..., h - 1 and a xor b = c xor d = S, the strut. The vertices are the pairs (a, b) with a not b, and
+(a, b) ~ (c, d) when some choice of signs gives 0. This graph is that of the [box-kites by strut
+constant](../../evidence/cd-box-kite-strut-counts/README.md), which has twelve edges for each box-kite. The function `zero_product_graphs` multiplies the elements of
+every cell at dimension 16, 32 and 64.
+
+Write x y for the product of units, which is a unit up to sign. Distinct imaginary units anticommute, and x (x y) = -y = (y x) x. A pair (a, b) is
+adjacent neither to itself nor to its exchange (b, a): in both products the two components ask for opposite values of s t. [T] The statements
+below leave these cells out.
+
+1. (a, b) ~ (c, d) exactly when e_a, e_c, e_b do not associate, and the graph has E = (h - 2)(h - 4)(h + 6)/4 edges in all. [T] Let s(x,y) be the
+   sign of e_x e_y. The doubling (p, q)(r, u) = (p r - u* q, u p + q r*) gives s(h+b,h+d) = s(d,b), s(a,h+d) = s(d,a) and s(h+b,c) = -s(b,c). Both
+   components of the product hold two terms on one unit. They vanish exactly when s t = -s(a,c) s(d,b) and s t = s(d,a) s(b,c), so some signs give
+   0 exactly when s(a,c) s(d,b) = -s(d,a) s(b,c), an equation in the algebra of dimension h, where d = a xor b xor c. The rules above give s(a xor c, b) = -s(d,b), s(a, c xor b) = s(d,a) and s(c,b) = -s(b,c), so
+   (e_a e_c) e_b = e_a (e_c e_b) reads s(a,c) s(d,b) = s(b,c) s(d,a). Two units generate an associative algebra, so a
+   non-associating triple has independent indices, and then (a, b) and (c, d) are vertices, distinct and not exchanged. Ordered edges and ordered
+   non-associating triples of dimension h thus correspond one to one. The relation ~ is symmetric by anticommutation, so E is half the number
+   (h - 2)(h - 4)(h + 6)/2 of the [associator census](cd_associator_defect_census.md). In D = 2h this is E = D^3/32 - 7D/2 + 12, which the
+   [survey](open_gororoba_survey_deep_notes.md) finds at five dimensions and leaves unproved.
+2. Exchanging c and d keeps an edge and reverses its type, the product s t. [T] The two components demand s t = -s(a,c) s(h+b,h+d) and
+   s t = -s(a,h+d) s(h+b,c), and the exchange turns each demand into the negative of the other. Hence each strut has as many edges
+   of type +1 as of type -1. The three exchanges at a triangle act freely, because no vertex is adjacent to its exchange, and an orbit of 8
+   holds the four type patterns of one parity twice each. So a quarter of all triangles have three equal types, as the conversations report from counts.
+
+The share of edges among the cells of one strut is the share B/T of box-kites among the octahedra. The recursion of the record above gives T - B a
+factor of 4 per doubling for a fixed strut, while T = (g - 1)(g - 2)/6 with g = h/2. For the struts 9 to 15 the share is 3/7 at dimension 32, then
+19/35, 91/155 and 395/651, that is 1 - (3/8) h^2 / ((h - 2)(h - 4)), and tends to 5/8. One conversation states that it tends to 1, which is
+false for every strut that is neither at most 8 nor a power of two. [T]

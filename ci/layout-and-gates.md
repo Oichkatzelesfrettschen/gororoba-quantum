@@ -39,7 +39,8 @@ per native library, `GOROROBA_PINS_REQUIRED=1`):
   mypy cache that the last push to main saved, and on a pull request or a dispatched run `ci/seed_provenance.py --shrink`, the
   comparison of the seed baseline with main's, which a run of main itself cannot fail;
 - `spelling` runs ci/check_us_spelling.py on the lines a pull request adds: a British variant in prose or source
-  fails it, and ci/us_spelling_allow.txt lists the quoted titles, names and upstream identifiers that pass.
+  fails it, and so does an emoji beyond those the change removes; ci/us_spelling_allow.txt lists the quoted titles, names
+  and upstream identifiers that pass and the files of upstream text and captured output that may hold an emoji.
 
 The test suite and the contract suites left pr.yml on the owner's 45-second rule (2026-12-25), where their jobs
 measured 78 to 92 s each. `sh ci/pr_checks.sh tests` runs `pytest -n auto --dist loadgroup -m "not audit"` over
