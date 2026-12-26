@@ -97,3 +97,58 @@ The reader recomputed the gains and contrasts from `collect.json` with its own c
 | P1: the submitted case is edited after the run | Fixed: `CASE.md` and `case_meta.json` have the bytes of commit 2cd3c5650, from which the job was sent. `ci/seed_provenance.py --runtime` had refused the case for naming the seeds of its circuits, which the register gives to the code; it admits such a seed in a `case_meta.json` now, with two mutations in its self-test |
 | P1: the loop over the choices of four frames is serial without a recorded time | Fixed: 9 ms, recorded in the script |
 | P1: the share of "both" at 10 and 20 kHz does not bound the sizes between them | Fixed: the result gives the two simulated sizes and calls the inference a suggestion |
+
+## Claims: Helium medium, head 14b951099: fix first
+
+| Finding | Disposition |
+|---|---|
+| The gain that random frames need is 0.0215 and reads 0.021 | Fixed: 0.02153 rounds to 0.022 in the result and the claim |
+| 0.398 and 0.0206 stand in a claim whose evidence omits their files | Fixed: `record.json`, `placements.json` and the second gate are named |
+| The boundary names neither the cell that the simulated offsets enclose nor the sizes left out | Fixed: both named |
+| "Steady phases lower the contrast" lacks its scope | Fixed: in this job |
+| The condition that refutes the second claim names no frames, no echo setting and no error, and one job hardly decides it | Fixed: a ratio of variances over both echo settings with the limit four, and its error rates of 0.10 and 0.11 at four degrees of freedom |
+| All eight frames with an echo scatter by 1.96 times their shot error | Added: 0.28 against 0.14, chance 0.004. The frames lower the scatter and do not remove it |
+| Placement 5 has a qubit with a T2 of 31 microseconds | Added as an untested candidate |
+| The second claim does not rest on the first | Fixed: the link is removed |
+| The 70 choices of four frames share eight frames | Added to the boundary |
+| `placements.json` holds no job id and no digest of its input | Kept: the claim pins both files by digest, and the gate recomputes one from the other |
+| No check compares the figures of the prose with the files | Kept: the two gates guard the files, and the readers compare the prose |
+
+The launcher exited with 5, since this session had deleted a merged branch from the shared configuration; the report was complete.
+
+## Claims: free pair (Iceman; Nemotron Lightning), head 410433ce1: proceed, proceed
+
+Iceman recomputed the figures of both claims, the variance ratio (15.1) and its error rates (0.104, 0.114) from `collect.json`.
+
+| Finding | Disposition |
+|---|---|
+| 0.02153 is written where the analysis stores 0.0215 | Kept: 0.02153 is the value before the analysis rounds it |
+| The chance of 0.004 takes one error for five placements; weighted by placement it is 0.001 | Fixed: the result states both |
+| The factor of 15 follows from the four-frame scatter, not from the listed eight-frame values | Kept: the claim says four frames |
+| 0.398 is the model of the run's record and not of the simulation | Kept: the claim names the calibrated model and cites `record.json` |
+| Drift within the job may mimic the scatter of the frames | Boundary: the copies of the fixed form stand in four blocks across the job and scatter by 0.90 of the shot noise; a pair of frames stands in one block, so a drift that spares the fixed form stays open |
+| Errors of assignment, leakage and ZZ may contribute | Boundary: the claim leaves the cause open |
+| No gate compares the prose with the files | Kept, as above |
+
+Two findings of Helium medium lacked a disposition above:
+
+| Finding | Disposition |
+|---|---|
+| The echo gain differs by placement, from -0.015 to 0.100 in the fixed form | Added to the result and the boundary, with the standard errors between placements: 0.020 fixed, 0.011 random |
+| `kernel_echo_frames_placements.py` runs neither the custody check nor the exclusion of placements | Kept: the analysis of the same `collect.json` runs both and excludes none, and the claim pins that file |
+
+## Claims: Advisor, head 09fa8219a: fix before the hosted round
+
+| Finding | Disposition |
+|---|---|
+| A register may pin the bytes of `RESULT.md` | Checked: no tracked file holds its digest |
+| Two findings lack a disposition | Fixed, above |
+| The falsifier was replaced on data that nearly met the old one | Fixed: the old one stands as withdrawn, with that reason |
+| "Four shuffled blocks" was read from ranges of positions | Checked: copies 0, 1, 2 and 3 stand in four consecutive blocks of the submitted order |
+
+## Claims: Codex, hosted round, head 39c2ad48c
+
+| Finding | Disposition |
+|---|---|
+| P2: the error rates of 0.10 and 0.11 belong to a ratio at four degrees of freedom and not to the pooled statistic | Fixed: called an illustration, with the values at four and eight degrees of freedom; a new case calibrates the statistic by simulation |
+| P2: the scatter of the copies does not exclude a drift that acts on the frames alone | Fixed: the result states what the copies show and names the case left open |
