@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 import math_sources  # noqa: E402
 import parallel  # noqa: E402
+import research_registry  # noqa: E402
 
 SCHEMA = "work-plan-v1"
 DIRECTORY = Path("docs/state/plans")
@@ -49,7 +50,8 @@ PLAN_KEYS = {
 STEP_KEYS = {"id", "action", "acceptance", "state", "depends_on", "receipts", "reason"}
 # A local evidence reference PATH#COLLECTION/FIELD=VALUE names the one object of the top-level JSON array
 # COLLECTION of PATH whose string FIELD equals VALUE, and binds the digest() of that object, so an edit to
-# another record of a shared registry leaves the receipt fresh.
+# another record of a shared registry leaves the receipt fresh. A claim of docs/state/research_state.json keeps that
+# path in its references when it settles and moves to research_state_resolved.json.
 SELECTOR = re.compile(r"(?P<collection>[^/=]+)/(?P<field>[^/=]+)=(?P<value>.+)\Z")
 
 
@@ -309,6 +311,11 @@ def selected_record(root: Path, reference: str) -> dict[str, Any] | None:
     if not path.is_file():
         return None
     document = json_document(path.read_bytes())
+    if path == local_path(root, research_registry.REGISTRY):
+        resolved = research_registry.resolved_path(path)
+        if not resolved.is_file():
+            return None
+        document = research_registry.join(document, json_document(resolved.read_bytes()))
     members = document.get(match["collection"]) if isinstance(document, dict) else None
     found = [
         member
@@ -475,7 +482,7 @@ def validate(root: Path, plans: dict[str, dict[str, Any]]) -> None:
     for node in edges:
         visit(node)
     registry_path = root / "docs/state/research_state.json"
-    registry = loads(registry_path.read_text()) if registry_path.exists() else {"claims": [], "acquisitions": []}
+    registry = research_registry.load(registry_path) if registry_path.exists() else {"claims": [], "acquisitions": []}
     for name, plan in plans.items():
         require(name == plan["id"], "plan filename and ID differ")
         for key in ("related", "superseded_by"):

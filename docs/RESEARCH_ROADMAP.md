@@ -57,8 +57,8 @@ owns the link from literature and observations to the next intervention.
 
 ### Open and proposed claims
 
-[research_state.json](state/research_state.json) records every registered claim by evidence class and every
-executed acquisition. The claims whose status is `open` or `proposed` are the open and proposed work, ordered by each claim's `depends_on`;
+[research_state.json](state/research_state.json) records every claim that waits on work, by evidence class, and every
+executed acquisition; [research_state_resolved.json](state/research_state_resolved.json) records the settled claims. The claims whose status is `open` or `proposed` are the open and proposed work, ordered by each claim's `depends_on`;
 `"$PYTHON" scripts/research_state.py --write` renders them, with every other claim, into the on-demand state document
 ([generated views](runbooks/generated-views.md)).
 

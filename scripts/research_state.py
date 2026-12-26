@@ -1,7 +1,9 @@
 """Validate the research-state registry and render the state sections it owns.
 
-docs/state/research_state.json is the authoritative list of research claims
-and QPU acquisitions. Each claim names one evidence class, a status, its
+docs/state/research_state.json and docs/state/research_state_resolved.json
+are the authoritative list of research claims and QPU acquisitions: the first
+holds the acquisitions and the proposed, open and exploratory claims, the
+second the established, withdrawn and superseded ones. Each claim names one evidence class, a status, its
 retained evidence (sha256-pinned data files and prose documents), its CI
 gates with the role each plays (replay, freshness, admission, regression or bytes), the
 acquisitions it rests on and the claims it depends on, supersedes or is
@@ -54,7 +56,8 @@ A further provider adds one adapter class and one PROVIDERS entry.
 
 The script renders docs/state/RESEARCH_STATE.md in full on demand; the file is
 git-ignored and no check compares it. --check fails on any rule violation or
-a registry that does not render; --write renders the state document;
+a registry that does not render; --write moves each claim whose status changed
+to the file of its status and renders the state document;
 --self-test applies mutations to the registry that each rule must reject;
 --add-acquisition ID PROVIDER RUN FAMILY QUESTION appends one acquisition as
 text, which scripts/retain_run.sh calls when it retains an IBM run; it holds
@@ -92,8 +95,9 @@ import qi_platform  # noqa: E402
 import math_sources  # noqa: E402
 import parallel_memory  # noqa: E402
 import qi_records  # noqa: E402
+import research_registry  # noqa: E402
 
-REGISTRY = ROOT / "docs/state/research_state.json"
+REGISTRY = ROOT / research_registry.REGISTRY
 STATE_DOCUMENT = ROOT / "docs/state/RESEARCH_STATE.md"
 RETENTION_AUDIT = ROOT / "results/live/qpu-job-retention-audit.json"
 SERVICE_INVENTORY = ROOT / "results/live/qpu-job-inventory.json"
@@ -928,7 +932,8 @@ def render_state_document(registry: dict[str, Any], context: Context, rows: list
         "# Research state",
         "",
         "Rendered on demand by `scripts/research_state.py --write` from",
-        f"{_link('docs/state/research_state.json', origin, 'research_state.json')} and never committed. Edit the",
+        f"{_link(research_registry.REGISTRY, origin, 'research_state.json')} and",
+        f"{_link(research_registry.RESOLVED, origin, 'research_state_resolved.json')} and never committed. Edit the",
         "registry, never this file. Historical cases, collections",
         "and analyses keep their original bytes; this file states which of their",
         "conclusions stand.",
@@ -1621,6 +1626,7 @@ def add_acquisitions(entries: list[dict[str, str]]) -> None:
     refuse entries the registry rules reject once all of them are in place."""
     text = REGISTRY.read_text(encoding="utf-8")
     registry = json.loads(text)
+    resolved = load_json(research_registry.resolved_path(REGISTRY))
     ids = {row["id"] for row in registry["acquisitions"]}
     runs = {row["run"] for row in registry["acquisitions"]}
     blocks = []
@@ -1631,10 +1637,11 @@ def add_acquisitions(entries: list[dict[str, str]]) -> None:
         ids.add(entry["id"])
         runs.add(entry["run"])
         blocks.append("\n".join("    " + line for line in json.dumps(entry, indent=2, ensure_ascii=False).splitlines()))
-    head, separator, tail = text.partition('\n  ],\n  "claims": [\n')
+    head, separator, tail = text.partition('\n  ],\n  "claims": [')
     require(bool(separator), "the registry's acquisitions list ends in an unexpected layout")
     updated = head + "".join(f",\n{block}" for block in blocks) + separator + tail
-    validate(json.loads(updated), Context(), uncited=frozenset(entry["id"] for entry in entries))
+    whole = research_registry.join(json.loads(updated), resolved)
+    validate(whole, Context(), uncited=frozenset(entry["id"] for entry in entries))
     REGISTRY.write_text(updated, encoding="utf-8")
 
 
@@ -1642,7 +1649,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="validate the registry and confirm it renders")
-    mode.add_argument("--write", action="store_true", help="validate and render the git-ignored state document")
+    mode.add_argument("--write", action="store_true", help="file each claim by its status, validate and render")
     mode.add_argument("--self-test", action="store_true", help="apply registry mutations each rule must reject")
     mode.add_argument(
         "--add-acquisition",
@@ -1664,8 +1671,11 @@ def main() -> int:
             print(f"research state: registered acquisition {values[0]}")
         return 0
     try:
-        registry = load_json(REGISTRY)
         context = Context()
+        if arguments.write:
+            for claim in research_registry.file_claims(REGISTRY, lambda whole: validate(whole, context)):
+                print(f"research state: moved claim {claim}")
+        registry = research_registry.load(REGISTRY)
         if arguments.self_test:
             print(f"research state: {self_test(registry, context)} mutations rejected")
             return 0

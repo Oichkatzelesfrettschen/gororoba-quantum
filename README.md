@@ -29,9 +29,11 @@ the research state.
 
 ## Research state
 
-[docs/state/research_state.json](docs/state/research_state.json) is the registry of every claim with its
-evidence class, boundary, pinned evidence and reproducing gates, and of every retained acquisition of every
-provider. `"$PYTHON" scripts/research_state.py --write` renders the readable state document on demand, and
+[docs/state/research_state.json](docs/state/research_state.json) and
+[docs/state/research_state_resolved.json](docs/state/research_state_resolved.json) are one registry of every claim with
+its evidence class, boundary, pinned evidence and reproducing gates, and of every retained acquisition of every
+provider. The first file holds the acquisitions and the proposed, open and exploratory claims, the second the
+established, withdrawn and superseded ones. `"$PYTHON" scripts/research_state.py --write` renders the readable state document on demand, and
 `"$PYTHON" scripts/results_index.py summary` counts runs and coverage gaps
 ([generated views](docs/runbooks/generated-views.md)). The
 [derived closure view](docs/evidence/evidence-closure/README.md) preserves cross-branch coverage, denominator
