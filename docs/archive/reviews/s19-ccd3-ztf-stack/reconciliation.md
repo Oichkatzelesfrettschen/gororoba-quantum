@@ -6,7 +6,11 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 |---|---|---|
 | agy, `gemini-4-neon-high` | ce0f01ab2 | 12 findings |
 | opencode, `iceman-free` (Zen free) | 7976965ea | 6 findings |
+| Advisor | d982cde66 | confirms the 18 dispositions but agy 2 and 11; five checks before the hosted round |
 | opencode, `deepseek-v4.1-flash` (paid) | - | `not run`: the weekly allowance is spent |
+
+The first reader's run ended with exit 5: the state file shows other sessions' branch-tracking entries and worktrees in the shared repository configuration, and no change to
+the reviewed tree.
 
 ## First reader
 
@@ -23,7 +27,7 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | 9. The amendments do not say that the control's maps had been read | fixed in the record's wording |
 | 10. "V 22.0" and "from the TESS position" are loose | fixed |
 | 11. The scan's test cannot see a weight, bend or group-shift error | fixed: a five-day group, bends on both axes, unequal and missing weight |
-| 12. The edge-noise guard, the g images and the stamp have no test | fixed |
+| 12. The edge-noise guard, the g images and the stamp have no test | fixed; `along` and `verdict_stage` stay without a unit test (boundary: the control runs both) |
 
 ## Second reader
 
@@ -35,3 +39,13 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | 4. One flux return stands for four | fixed: 90 to 94 percent |
 | 5. The point-source stamp still uses linear resampling | fixed; the ratio stays 0.98 |
 | 6. The note does not say plainly that code changed after the opening | fixed |
+
+## Advisor
+
+| Finding | Disposition |
+|---|---|
+| The rewritten scan test may still pass on a wrong weight shift | confirmed: 4 of 7 deliberate faults passed. Two tests added; all 7 now fail |
+| Some numbers still have no retained file (agy 2) | labeled in the results note as session readings |
+| The control's TESS offset exceeds the record's 10.6 arcsec | confirmed: 15.70 at most, 8.09 median; the 10.6 describes the track's shape. Stated in the note |
+| The cross-sector family may not hold the body's distance | confirmed: 34.65 to 38.115 au against 39.4. Stated in both notes |
+| `calibrate` loops over bodies one at a time | fixed: 17.6 ms a body, now through `parallel.ordered_map`, output identical |

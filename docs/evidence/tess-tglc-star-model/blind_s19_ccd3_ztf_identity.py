@@ -165,6 +165,11 @@ def control(geo, out):
     middle = int(np.argmin(abs(table[:, 0] - stack.T0)))
     print(f"S {home[0]:.2f}; from JPL at T0 {size[middle]:.2f}, largest {size.max():.2f} arcsec over the window")
     print(f"distance found {home[1][2]:.2f} au, JPL {table[middle, 5]:.2f} au")
+    seen = horizons(geo.work, "500@-95", "2019-11-26", "2019-12-26", "470443;", "470443 (2007 XV50)")
+    seen = seen[(seen[:, 0] >= field.times[0]) & (seen[:, 0] <= field.times[-1])]
+    peak = np.stack([np.interp(seen[:, 0], field.times, field.seen[:, k]) for k in (0, 1)], 1)
+    size = np.hypot(*(peak - field.plane(stack.unit(seen[:, 1], seen[:, 2]))).T)
+    print(f"TESS peak from JPL, seen from TESS: median {np.median(size):.2f}, largest {size.max():.2f} arcsec")
     cell, (value, trial) = max(cells.items(), key=lambda c: c[1][0])
     truth = np.stack([np.interp(store["times"], table[:, 0], catalog[:, k]) for k in (0, 1)], 1)
     close = np.hypot(*(track(trial, store["times"]) - truth).T) < 3.0
@@ -180,6 +185,11 @@ def control(geo, out):
     print(f"scatter of S, weighted over nights {math.sqrt(np.average(np.square(spread), weights=share)):.2f}")
 
 
+def injected_path(task):
+    geo, times, reference, cell, offset, rate, state = task
+    return geo.ground(state, times) - reference + np.array(cell) + offset + np.outer(times - stack.T0, rate)
+
+
 def calibrate(geo, out):
     """S and flux of each injected body on its own orbit, without nights when another body is within 8 arcsec of it."""
     with np.load(geo.work / "target-maps.npz") as plain:
@@ -191,12 +201,8 @@ def calibrate(geo, out):
         with np.load(geo.work / f"target-inject{magnitude}-maps.npz") as store:
             layers = ((store["top"], 3), (store["weight"], 1))
         found = []
-        paths = np.array(
-            [
-                geo.ground(state, times) - reference + np.array(cell) + offset + np.outer(times - stack.T0, rate)
-                for cell, offset, rate, state in stack.bodies_for(geo, magnitude)
-            ]
-        )
+        tasks = [(geo, times, reference, *body) for body in stack.bodies_for(geo, magnitude)]
+        paths = np.array(stack.parallel.ordered_map(injected_path, tasks, min_items=2))
         for body, path in enumerate(paths):
             others = np.concatenate([np.delete(paths, body, 0), real[None]])
             alone = np.hypot(*np.moveaxis(others - path, 2, 0)).min(0) > 8.0

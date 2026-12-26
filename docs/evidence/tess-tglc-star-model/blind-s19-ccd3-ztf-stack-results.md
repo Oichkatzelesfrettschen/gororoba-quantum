@@ -62,8 +62,8 @@ A TESS pixel is 21 arcsec. The search put the peak at a trial distance of 36.3 a
 
 ## What changes
 
-- The readings "consistent with noise" in [the cross-sector results](blind-s19-ccd3-cross-sector-results.md) and "not confirmed" since are superseded. That
-  test had no power at this flux, and its own recovery table says so.
+- The reading "consistent with noise" in [the cross-sector results](blind-s19-ccd3-cross-sector-results.md) is superseded. That test had no power at this flux, as
+  its own recovery table says, and its orbit family spans 34.65 to 38.115 au, while the body was 39.4 au away: the family did not hold it.
 - The peak passed the search's threshold as a true positive at JPL V 22.0, about 0.6 magnitudes fainter than 2007 XV50, the control (V 21.4).
 - The TESS flux of 0.60 to 0.75 e/s reads V 21.8 to 21.56 on the record's scale, 0.2 to 0.4 magnitudes brighter than JPL's V. A selected peak is biased
   high, and a red body is brighter in the TESS band; these data do not separate the two.
@@ -71,6 +71,10 @@ A TESS pixel is 21 arcsec. The search put the peak at a trial distance of 36.3 a
   repeated before it is closed.
 
 ## Limits
+
+Some numbers were read in the session and have no retained file: in the prediction record the 20.3 arcsec of 28 recovered bodies and the 98 images, and in its
+amendments the ten images and the 21 times. No verdict rests on them. The record's 10.6 arcsec for 2007 XV50 compares the shape of its TESS track alone; with its position the
+peak lies up to 15.70 arcsec from JPL over the sector, median 8.09 ([control.txt](blind-s19-ccd3/ztf-stack/control.txt)), inside the search radius of 24.
 
 The stack holds for bodies on the peak's track; it is no survey of the field. The S of each image scatters by 1.14 where independent noise gives 1.00, which the
 null cells carry too. The injected bodies come from the same orbit family the search covers; the control is the independent check of the code.

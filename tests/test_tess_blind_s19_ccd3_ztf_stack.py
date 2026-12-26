@@ -122,6 +122,36 @@ def test_scan_recovers_position_rate_and_weight(monkeypatch):
     require(best.max() == pytest.approx(6.0 * math.sqrt(depth.sum()), rel=0.15))
 
 
+@pytest.mark.parametrize("axis", [0, 1])
+def test_scan_sums_the_weight_where_the_track_goes(monkeypatch, axis):
+    """With a numerator of 1 everywhere S is the count of nights over the root of the weight summed along the track."""
+    monkeypatch.setattr(z, "HALF", 40)
+    times = z.T0 + np.array([4.0, 8.0, 20.0, 24.0, 40.0, 44.0])
+    rates = np.array([0.96])
+    half = 40 + 110
+    offsets = np.zeros((1, 6, 2))
+    offsets[0, :, axis] = [20.0, 20.0, 28.0, 28.0, 36.0, 36.0]
+    ramp = np.exp(0.03 * np.arange(-half, half + 1.0))
+    field = np.broadcast_to(ramp[None, :] if axis == 0 else ramp[:, None], (2 * half + 1, 2 * half + 1))
+    weight = np.repeat(field[None], 6, 0).astype(np.float32)
+    best, _ = z.scan(np.ones_like(weight), weight, times, offsets, rates)
+    place = np.arange(-40, 40.0)
+    shift = offsets[0, :, axis] + rates[0] * (times - z.T0)
+    expected = 6.0 / np.sqrt(np.exp(0.03 * (place[:, None] + shift)).sum(1))
+    seen = best[40] if axis == 0 else best[:, 40]
+    held = np.isfinite(seen)
+    require(held[-20:].all() and np.allclose(seen[held], expected[held], rtol=0.1))
+
+
+def test_scan_leaves_out_places_with_little_weight(monkeypatch):
+    monkeypatch.setattr(z, "HALF", 80)
+    half = 80 + 10
+    weight = np.ones((3, 2 * half + 1, 2 * half + 1), np.float32)
+    weight[:, :, :24] = 0.1
+    best, _ = z.scan(np.ones_like(weight), weight, z.T0 + np.arange(3.0), np.zeros((1, 3, 2)), np.array([0.0]))
+    require(np.isneginf(best[:, :8]).all() and np.isfinite(best[:, 24:]).all())
+
+
 def test_mostly_empty_noise_block_is_masked():
     data = np.random.default_rng(1802).normal(0.0, 3.0, (96, 96))
     data[:32, :20] = np.nan
