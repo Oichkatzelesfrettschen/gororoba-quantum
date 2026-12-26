@@ -716,13 +716,15 @@ def check_reserved(
     read_record: Callable[[str], dict[str, Any]],
     files: dict[str, tuple[str, frozenset[int]]],
 ) -> None:
-    """Admit every reserved row. files maps each tracked path to its text and the values the scan detects in
-    it; an untracked path is absent."""
+    """Admit every reserved row, and refuse a runtime row on an index that a code literal took. files maps each
+    tracked path to its text and the values the scan detects in it; an untracked path is absent."""
     records: dict[str, dict[str, Any]] = {}
     owners: dict[tuple[str, int], str] = {}
     for section, rows in (("allocations", allocations), ("runtime", runtime)):
         for row in rows:
-            owners.setdefault((row["record"], row["index"]), section)
+            slot = (row["record"], row["index"])
+            if owners.setdefault(slot, section) != section:
+                raise SeedError(f"{section}: index {slot[1]} of {slot[0]} is already taken in {owners[slot]}")
     for row in reserved:
         key = (row["path"], row["value"])
         slot = (row["record"], row["index"])
@@ -1261,6 +1263,7 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
         "is not a tracked file": ([row], None, None, {}),
         "already taken in allocations": ([row], [taken], None, None),
         "already taken in runtime": ([row], None, [taken], None),
+        "runtime: index 2 of": ([], [taken], [taken], None),
         "already taken in reserved": ([row, dict(row, path="q.py")], None, None, {**files, "q.py": files["p.py"]}),
         "the scan detects": ([row], None, None, {"p.py": (text, frozenset({value}))}),
         "holds no integer token": ([row], None, None, {"p.py": (f"# {name}\nrng = RNG({value}0)\n", frozenset())}),
