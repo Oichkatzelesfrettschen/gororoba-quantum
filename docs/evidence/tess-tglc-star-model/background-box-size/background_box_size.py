@@ -4,6 +4,7 @@ Usage: python background_box_size.py faint ENGINE_ARGS...
        python background_box_size.py tables ADMIT TABLES SIZE
        python background_box_size.py score TABLES [--check]
        python background_box_size.py trace TABLES SIZE=ADMIT...
+       python background_box_size.py law TABLES [--check]
 
 faint runs blind_search_ccd.py with the grid7 flux factors FAINT in place of its own, which every box size recovers
 nearly whole; ENGINE_ARGS are that script's arguments, with --variant V4 for the 15 by 15 box and --variant V4bN for
@@ -27,6 +28,14 @@ scales of the reversed-pass null of a size, the median of the per-core reversed 
 reversed peak; recovered_at_core_median_scaled and recovered_at_rank_scaled count against the reference threshold
 times the ratio of that scale to the reference size's, which holds the place of the threshold in the null fixed
 where the null itself moves with the box.
+
+law writes TABLES/threshold-law.tsv, one row a size (PREDICTION.md, record 19), and --check compares it as score
+does. R is the largest of the per-core reversed maxima, one draw of the maximum of as many values as the CCD has
+cores. A Gumbel law fitted to those maxima by maximum likelihood gives the law of their largest: location
+L = location + scale ln(cores), mean L + 0.5772 scale, standard deviation scale pi / sqrt(6) and median
+T = L - scale ln ln 2. recovered_at_T counts the printed scores above T as the other counts do; R_in_sd_from_mean
+places the R of the run in that law. The law is not sampled beyond the largest core maximum, and the fit pools every
+core.
 
 tables and trace read their gzipped peak tables through the process pool, one file a worker from two files up. The
 whole serial run of score over five sizes of 256 injections takes 6 ms on the build host.
@@ -56,6 +65,20 @@ PEAK_COLUMNS = ("value", "column", "row", "delta_au")
 # Half a unit of the third decimal of a printed score plus half a unit of the fourth decimal of a printed threshold.
 ROUNDING = 0.00055
 KEY = ("column", "row", "factor_of_0.91_e_s", "delta_au")
+EULER = 0.5772156649015329
+LAW_COLUMNS = (
+    "box_px",
+    "cores",
+    "location",
+    "scale",
+    "mean_of_largest",
+    "sd_of_largest",
+    "T",
+    "R",
+    "R_in_sd_from_mean",
+    "recovered_at_T",
+    "recovered_at_R",
+)
 COLUMNS = (
     "box_px",
     "threshold",
@@ -219,6 +242,55 @@ def summarize(tables: dict[int, Size]) -> Rows:
     return rows
 
 
+def gumbel_fit(values: list[float]) -> tuple[float, float]:
+    """Location and scale of a Gumbel law of maxima by maximum likelihood. The scale b solves
+    b = mean(x) - sum(x exp(-x / b)) / sum(exp(-x / b)), whose right side falls as b falls, so bisection between the
+    extremes of the spread finds it; the location is -b ln mean(exp(-x / b)). Values are shifted by their minimum."""
+    if len(values) < 2 or min(values) == max(values):
+        raise ValueError("a Gumbel fit needs two distinct values")
+    base = min(values)
+    shifted = [v - base for v in values]
+    mean = sum(shifted) / len(shifted)
+
+    def excess(scale: float) -> float:
+        weights = [math.exp(-x / scale) for x in shifted]
+        return scale - mean + sum(x * w for x, w in zip(shifted, weights, strict=True)) / sum(weights)
+
+    low, high = max(shifted) * 1e-6, max(shifted)
+    for _ in range(200):
+        middle = (low + high) / 2.0
+        if excess(middle) > 0.0:
+            high = middle
+        else:
+            low = middle
+    scale = (low + high) / 2.0
+    location = base - scale * math.log(sum(math.exp(-x / scale) for x in shifted) / len(shifted))
+    return location, scale
+
+
+def threshold_law(tables: dict[int, Size]) -> str:
+    """One row a size: the Gumbel law of the per-core reversed maxima, the law of the largest of the cores (mean,
+    standard deviation and median T), the place of the search threshold R in it, and the injections whose printed
+    score lies above T and above R."""
+    lines = ["\t".join(LAW_COLUMNS)]
+    for size, table in sorted(tables.items(), reverse=True):
+        values = [float(r["value"]) for r in table.cores]
+        location, scale = gumbel_fit(values)
+        largest = location + scale * math.log(len(values))
+        mean, spread = largest + EULER * scale, scale * math.pi / math.sqrt(6.0)
+        median = largest - scale * math.log(math.log(2.0))
+        limit, found = threshold(table.thresholds), scores(table.injections)
+        cells = (
+            str(size),
+            str(len(values)),
+            *(f"{x:.3f}" for x in (location, scale, mean, spread, median, limit, (limit - mean) / spread)),
+            str(len(above(found, median))),
+            str(len(above(found, limit))),
+        )
+        lines.append("\t".join(cells))
+    return "\n".join(lines) + "\n"
+
+
 def render(rows: Rows) -> str:
     return "".join("\t".join(r[c] for c in COLUMNS) + "\n" for r in [dict(zip(COLUMNS, COLUMNS, strict=True)), *rows])
 
@@ -379,6 +451,13 @@ def main() -> None:
             print(text, end="")
         if args[1:] and not trace_agrees((tables / "new-peaks.tsv").read_text(), load(tables)):
             raise SystemExit("new-peaks.tsv differs from the trace of the retained peaks")
+    elif command == "law" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
+        text = threshold_law(load(Path(args[0])))
+        if not args[1:]:
+            (Path(args[0]) / "threshold-law.tsv").write_text(text)
+        elif (Path(args[0]) / "threshold-law.tsv").read_text() != text:
+            raise SystemExit("threshold-law.tsv differs from its recomputation")
+        print(text, end="")
     else:
         raise SystemExit(__doc__)
 

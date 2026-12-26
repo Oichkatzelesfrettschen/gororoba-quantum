@@ -125,6 +125,69 @@ class RecoveryTable(unittest.TestCase):
         self.assertEqual(bbs.above(found, 7.1667), {("b",)})
         self.assertEqual(bbs.above({("a",): 7.0}, 7.0), set())
 
+    def test_the_gumbel_fit_returns_the_law_of_its_own_quantiles_and_moves_with_a_shift(self) -> None:
+        sample = [6.0 - 0.25 * math.log(-math.log((i + 0.5) / 64)) for i in range(64)]
+        location, scale = bbs.gumbel_fit(sample)
+        self.assertAlmostEqual(location, 6.0, delta=0.01)
+        self.assertAlmostEqual(scale, 0.25, delta=0.01)
+        weights = [math.exp(-x / scale) for x in sample]
+        self.assertAlmostEqual(
+            scale, sum(sample) / 64 - sum(x * w for x, w in zip(sample, weights, strict=True)) / sum(weights), places=9
+        )
+        self.assertAlmostEqual(location, -scale * math.log(sum(weights) / 64), places=9)
+        moved = bbs.gumbel_fit([3.0 * x + 100.0 for x in sample])
+        self.assertAlmostEqual(moved[0], 3.0 * location + 100.0, places=7)
+        self.assertAlmostEqual(moved[1], 3.0 * scale, places=7)
+        for values in ([7.0], [7.0, 7.0]):
+            with self.assertRaises(ValueError):
+                bbs.gumbel_fit(values)
+
+    def test_the_law_of_the_largest_core_maximum_on_a_hand_built_size(self) -> None:
+        cores = [
+            {"core": f"{i},0", "value": f"{6.0 - 0.25 * math.log(-math.log((i + 0.5) / 64)):.4f}"} for i in range(64)
+        ]
+        table = bbs.Size(injections([6.9, 7.2, 7.4, 7.9], 7.3), thresholds(7.3), [], cores)
+        header, row = (line.split("\t") for line in bbs.threshold_law({9: table}).splitlines())
+        found = dict(zip(header, row, strict=True))
+        self.assertEqual(header, list(bbs.LAW_COLUMNS))
+        location, scale = bbs.gumbel_fit([float(c["value"]) for c in cores])
+        largest = location + scale * math.log(64)
+        self.assertEqual(found["T"], f"{largest - scale * math.log(math.log(2.0)):.3f}")
+        self.assertEqual(found["mean_of_largest"], f"{largest + 0.5772156649015329 * scale:.3f}")
+        self.assertEqual(found["sd_of_largest"], f"{scale * math.pi / math.sqrt(6.0):.3f}")
+        self.assertAlmostEqual(float(found["T"]), 7.13, delta=0.03)
+        self.assertEqual((found["box_px"], found["cores"], found["R"]), ("9", "64", "7.300"))
+        self.assertEqual((found["recovered_at_T"], found["recovered_at_R"]), ("3", "2"))
+        self.assertLess(float(found["R_in_sd_from_mean"]), 0.5)
+        self.assertGreater(float(found["R_in_sd_from_mean"]), 0.0)
+
+    def test_the_retained_tables_return_the_thresholds_fixed_before_the_second_ccd_was_read(self) -> None:
+        rows = [line.split("\t") for line in bbs.threshold_law(bbs.load(TABLES)).splitlines()]
+        found = {row[0]: dict(zip(rows[0], row, strict=True)) for row in rows[1:]}
+        fixed = {"15": (7.174, 158), "11": (7.273, 163), "9": (7.238, 173), "7": (7.419, 170), "5": (7.518, 165)}
+        self.assertEqual(list(found), ["15", "11", "9", "7", "5"])
+        for size, (limit, count) in fixed.items():
+            self.assertAlmostEqual(float(found[size]["T"]), limit, delta=0.002, msg=size)
+            self.assertEqual(int(found[size]["recovered_at_T"]), count, size)
+        self.assertEqual((TABLES / "threshold-law.tsv").read_text(), bbs.threshold_law(bbs.load(TABLES)))
+
+    def test_the_law_command_writes_what_its_check_accepts_and_refuses_a_changed_file(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "tables"
+            folder.mkdir()
+            for path in TABLES.glob("*-b*.tsv"):
+                (folder / path.name).write_bytes(path.read_bytes())
+            for extra in ([], ["--check"]):
+                with mock.patch.object(sys, "argv", ["background_box_size.py", "law", str(folder), *extra]):
+                    with mock.patch("builtins.print") as printed:
+                        bbs.main()
+                self.assertEqual(printed.call_args.args[0], (TABLES / "threshold-law.tsv").read_text())
+            text = (folder / "threshold-law.tsv").read_text()
+            (folder / "threshold-law.tsv").write_text(text.replace("7.419", "7.420"))
+            with mock.patch.object(sys, "argv", ["background_box_size.py", "law", str(folder), "--check"]):
+                with self.assertRaisesRegex(SystemExit, "threshold-law.tsv differs"):
+                    bbs.main()
+
     def test_sign_test_is_the_exact_two_sided_binomial(self) -> None:
         self.assertEqual(bbs.sign_test(0, 0), 1.0)
         self.assertEqual(bbs.sign_test(3, 3), 1.0)
