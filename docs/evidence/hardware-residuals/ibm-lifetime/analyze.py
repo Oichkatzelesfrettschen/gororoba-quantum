@@ -1,0 +1,444 @@
+"""Persistence of a 1 between consecutive circuits of one shot on ibm_kingston.
+
+inventory.json names, per PUB and physical qubit, the first read after the reset and
+the final read. For a pair of PUBs (i, i+1) the predecessor bit x is a final read
+and the successor bit z a first read of the same shot. The excess is the aligned mean
+of x z minus its mean at shot offsets of at least 2 ms, which removes every drift
+slower than that. A class slope is the sum of shots times excess over the sum of
+shots times mean(x) (1 - mean(x)): every qubit enters and none is selected. Class P
+(a driven predecessor) reads the survival of a 1 nearly directly; class G (a ground
+predecessor) reads it times an attenuation at most 1.
+
+Controls: kind S (one PUB, consecutive shots), kind W (last PUB to first PUB of the
+next shot), kind X (predecessor of another qubit), kind H (successor shots in a
+SHA-256 order). Intervals are delete-one jackknives over 32 contiguous shot blocks,
+taken across all jobs; they carry shot noise only.
+
+    python analyze.py --out result.json | --check result.json
+    python analyze.py --synthetic --out synthetic.json | --check synthetic.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+from parallel import ordered_map  # noqa: E402
+
+BLOCKS = 32
+LAG_US = 2000.0
+FRESH = "2026-11-28"
+BANDS = ((0, 34, "31"), (34, 60, "47"), (60, 130, "99"), (130, 300, "261"), (300, 1e9, "long"))
+T_GRID = np.geomspace(5.0, 3000.0, 1200)
+Cells = dict[tuple[str, int, int], np.ndarray]
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def band(gap: int) -> str:
+    return next(name for low, high, name in BANDS if low <= gap < high)
+
+
+def offsets(slot_us: float, aligned: int) -> list[int]:
+    m = max(1, int(np.ceil(LAG_US / slot_us)))
+    return [aligned + m, aligned + m + 1, aligned - m - 1, aligned - m - 2]
+
+
+def accumulate(
+    cells: Cells, key: tuple[str, int, int], x: np.ndarray, z: np.ndarray, aligned: int, slot: float
+) -> None:
+    """Add per-block (numerator, denominator) of one predecessor and successor column."""
+    n = x.size
+    starts = (np.arange(BLOCKS) * n) // BLOCKS
+    xf = x.astype(np.float64)
+
+    def product(offset: int) -> np.ndarray:
+        return np.add.reduceat(xf * np.roll(z, -offset), starts)
+
+    base = sum(product(m) for m in offsets(slot, aligned)) / 4.0
+    numerator = product(aligned) - base
+    denominator = np.add.reduceat(xf, starts) * (1.0 - xf.mean())
+    cell = cells.setdefault(key, np.zeros((2, BLOCKS)))
+    cell[0] += numerator
+    cell[1] += denominator
+
+
+def shuffled(n: int, label: str) -> np.ndarray:
+    """A permutation of range(n) fixed by the label."""
+    words = np.frombuffer(hashlib.shake_256(label.encode()).digest(8 * n), dtype=np.uint64)
+    return np.argsort(words, kind="stable")
+
+
+def load_columns(run: str, job: str, pub: dict[str, Any]) -> dict[str, np.ndarray]:
+    payload = (ROOT / "results/live" / run / "raw" / job / pub["file"]).read_bytes()
+    require(hashlib.sha256(payload).hexdigest() == pub["sha256"], f"{run} {pub['file']}: digest differs")
+    out = {}
+    for name, entry in json.loads(payload)["registers"].items():
+        text = np.frombuffer("".join(entry["bitstrings"]).encode(), dtype=np.uint8)
+        out[name] = (text.reshape(entry["num_shots"], entry["num_bits"])[:, ::-1] - 48).astype(np.uint8)
+    return out
+
+
+def bit(columns: dict[str, np.ndarray], where: list[Any]) -> np.ndarray:
+    return columns[where[0]][:, where[1]]
+
+
+def job_cells(job: dict[str, Any]) -> dict[str, Any]:
+    pubs = job["pubs"]
+    data = [load_columns(job["run"], job["job"], p) for p in pubs]
+    slot, rep = job["slot_us"], job["rep_delay_us"]
+    cells: Cells = {}
+    gap_sum: dict[tuple[str, int, int], list[float]] = collections.defaultdict(lambda: [0.0, 0.0])
+
+    def add(kind: str, qubit: int, gap: float, x: np.ndarray, z: np.ndarray, aligned: int) -> None:
+        key = (kind, qubit, round(gap))
+        accumulate(cells, key, x, z, aligned, slot)
+
+    for i, pub in enumerate(pubs):
+        if i + 1 < len(pubs):
+            later, lag, wrap = pubs[i + 1], 0, ""
+            succ = data[i + 1]
+        else:
+            later, lag, wrap = pubs[0], 1, "W"
+            succ = data[0]
+        if not later["layered"] and len(pubs) > 1:
+            gap = rep + later["circuit_us"]
+            usable = sorted((int(q), r) for q, r in pub["final"].items() if q in later["first"])
+            for position, (qubit, read) in enumerate(usable):
+                kind = read[2].upper() + wrap
+                x = bit(data[i], read)
+                z = bit(succ, later["first"][str(qubit)])
+                add(kind, qubit, gap, x, z, lag)
+                if wrap:
+                    continue
+                order = shuffled(z.size, f"{job['job']} {pub['file']} {qubit}")
+                add("H" + kind, qubit, gap, x, z[order], lag)
+                if len(usable) > 1:
+                    other = usable[(position + 1) % len(usable)][0]
+                    add("X" + kind, qubit, gap, x, bit(succ, later["first"][str(other)]), lag)
+        for q, read in pub["final"].items():
+            if read[2] == "g" and pub["first"].get(q) == read[:2]:
+                column = bit(data[i], read)
+                add("S", int(q), slot, column, column, 1)
+    return {"cells": cells, "run": job["run"], "gap_sum": dict(gap_sum)}
+
+
+def arm_cells(job: dict[str, Any]) -> dict[str, Any]:
+    """The state-preparation job: prep0 and remeasure arms, per qubit, consecutive shots."""
+    cells: Cells = {}
+    for pub in job["pubs"]:
+        columns = load_columns(job["run"], job["job"], pub)
+        for q, first in pub["first"].items():
+            final = pub["final"].get(q)
+            x = bit(columns, first)
+            if final is not None and final[:2] == first:
+                accumulate(cells, ("prep0", int(q), 0), x, x, 1, job["slot_us"])
+            else:
+                accumulate(cells, ("remeasure_first_to_next_shot", int(q), 0), x, x, 1, job["slot_us"])
+                if final is not None:
+                    second = bit(columns, final)
+                    accumulate(cells, ("remeasure_within_shot", int(q), 0), x, second, 0, job["slot_us"])
+    return {"cells": cells, "run": job["run"]}
+
+
+def slope(total: np.ndarray) -> dict[str, Any]:
+    """Ratio of summed (numerator, denominator) over blocks with its jackknife standard error."""
+    num, den = total[0], total[1]
+    value = num.sum() / den.sum()
+    leave = (num.sum() - num) / (den.sum() - den)
+    error = float(np.sqrt((BLOCKS - 1) * np.mean((leave - leave.mean()) ** 2)))
+    return {"slope": round(float(value), 6), "se": round(error, 6), "den": round(float(den.sum()), 1)}
+
+
+def pooled(rows: list[tuple[tuple[str, str, int, int], np.ndarray]], key: Any) -> dict[Any, np.ndarray]:
+    out: dict[Any, np.ndarray] = {}
+    for row, cell in rows:
+        name = key(row)
+        if name is not None:
+            out[name] = out.get(name, 0) + cell
+    return out
+
+
+def decay_fit(gaps: np.ndarray, totals: np.ndarray) -> dict[str, Any]:
+    """Weighted least squares of slope(gap) = a exp(-gap / T) with jackknife errors.
+
+    totals has shape (gaps, 2, BLOCKS). Weights come from the full-data errors.
+    """
+    num, den = totals[:, 0], totals[:, 1]
+    full = num.sum(1) / den.sum(1)
+    leave = (num.sum(1, keepdims=True) - num) / (den.sum(1, keepdims=True) - den)
+    variance = (BLOCKS - 1) * np.mean((leave - leave.mean(1, keepdims=True)) ** 2, axis=1)
+    weight = 1.0 / np.maximum(variance, 1e-12)
+    curve = np.exp(-gaps[None, :] / T_GRID[:, None])
+
+    def solve(y: np.ndarray) -> tuple[float, float, float]:
+        norm = (curve**2 * weight).sum(1)
+        a = (curve * weight * y).sum(1) / norm
+        chi = (weight * (y - a[:, None] * curve) ** 2).sum(1)
+        k = int(np.argmin(chi))
+        return float(a[k]), float(T_GRID[k]), float(chi[k])
+
+    a, t, chi = solve(full)
+    reps = np.array([solve(leave[:, b])[:2] for b in range(BLOCKS)])
+    error = np.sqrt((BLOCKS - 1) * np.mean((reps - reps.mean(0)) ** 2, axis=0))
+    return {
+        "a": round(a, 5),
+        "a_se": round(float(error[0]), 5),
+        "T_us": round(t, 2),
+        "T_se_us": round(float(error[1]), 2),
+        "chi2": round(chi, 2),
+        "dof": int(gaps.size - 2),
+        "gaps_us": [int(g) for g in gaps],
+        "T_at_grid_edge": bool(t <= T_GRID[0] or t >= T_GRID[-1]),
+    }
+
+
+def fit_class(rows: list[Any], kind: str, keep: Any = None) -> dict[str, Any] | None:
+    by_gap = pooled(rows, lambda r: r[3] if r[1] == kind and (keep is None or keep(r)) else None)
+    gaps = np.array(sorted(g for g, c in by_gap.items() if c[1].sum() > 0 and np.all(c[1].sum() > c[1])), float)
+    if gaps.size < 2:
+        return None
+    return decay_fit(gaps, np.array([by_gap[int(g)] for g in gaps]))
+
+
+# --- real data ----------------------------------------------------------------------------
+
+
+def calibration_t1(run: str) -> tuple[str, list[float], float]:
+    """(file, T1 per qubit in us, median readout factor) of the history snapshot nearest the run."""
+    when = datetime.strptime(run[:17], "%Y-%m-%dT%H%M%S")  # noqa: DTZ007 (UTC run name)
+    best: tuple[float, Path] | None = None
+    for path in sorted((ROOT / "docs/evidence/calibration/history/ibm_kingston").glob("2026*.json")):
+        stamp = json.loads(path.read_text())["calibration"]
+        offset = datetime.fromisoformat(stamp)
+        utc = (offset - offset.utcoffset()).replace(tzinfo=None)  # type: ignore[operator]
+        distance = abs((utc - when).total_seconds())
+        if best is None or distance < best[0]:
+            best = (distance, path)
+    if best is None:
+        raise ValueError("no calibration history")
+    qubits = json.loads(best[1].read_text())["qubits"]
+    factor = float(np.median([1 - q["e01"] - q["e10"] for q in qubits if q.get("e01") is not None]))
+    return best[1].name, [np.nan if not q.get("t1") else q["t1"] * 1e6 for q in qubits], factor
+
+
+def spearman(a: list[float], b: list[float]) -> dict[str, Any] | None:
+    from scipy.stats import spearmanr
+
+    if len(a) < 8:
+        return None
+    result = spearmanr(a, b)
+    return {"n": len(a), "rho": round(float(result.statistic), 4), "p": float(f"{result.pvalue:.3g}")}
+
+
+def per_qubit(rows: list[Any], kind: str, run: str | None = None) -> dict[int, dict[str, Any]]:
+    """Slope per qubit at adjacent gaps below 34 us, for every qubit with a nonzero denominator."""
+    by = pooled(rows, lambda r: r[2] if r[1] == kind and r[3] < 34 and (run is None or r[0] == run) else None)
+    return {q: slope(c) for q, c in sorted(by.items()) if np.all(c[1].sum() > c[1])}
+
+
+def build_result() -> dict[str, Any]:
+    inventory = json.loads((HERE / "inventory.json").read_text())
+    jobs = inventory["jobs"]
+    done = ordered_map(job_cells, jobs, min_items=2)
+    rows = [((d["run"], *key), cell) for d in done for key, cell in d["cells"].items()]
+    classes: dict[str, Any] = {}
+    for scope, since in (("all", ""), ("fresh", FRESH)):
+        subset = [r for r in rows if r[0][0] >= since]
+        by = pooled(subset, lambda r: (r[1], band(r[3]) if r[1] != "S" else "slot"))
+        classes[scope] = {f"{k}@{g}": slope(c) for (k, g), c in sorted(by.items())}
+    fits = {
+        "P_all": fit_class(rows, "P"),
+        "P_fresh": fit_class(rows, "P", lambda r: r[0] >= FRESH),
+        "G_all": fit_class(rows, "G"),
+    }
+    # Matched comparison: the same qubit of the same run in both classes, gap below 34 us.
+    have = {k: {(r[0], r[2]) for r, c in rows if r[1] == k and r[3] < 34 and c[1].sum() > 0} for k in ("G", "P")}
+    both = have["G"] & have["P"]
+    matched = pooled(rows, lambda r: r[1] if r[1] in have and r[3] < 34 and (r[0], r[2]) in both else None)
+    difference = None
+    if both:
+        g, p = matched["G"], matched["P"]
+        leave = [(x[0].sum() - x[0]) / (x[1].sum() - x[1]) for x in (g, p)]
+        delta = leave[0] - leave[1]
+        difference = {
+            "qubit_runs": len(both),
+            "G": slope(g),
+            "P": slope(p),
+            "G_minus_P": round(float(g[0].sum() / g[1].sum() - p[0].sum() / p[1].sum()), 6),
+            "se": round(float(np.sqrt((BLOCKS - 1) * np.mean((delta - delta.mean()) ** 2))), 6),
+        }
+    # Per qubit against T1, and retests between runs.
+    t1 = {run: calibration_t1(run) for run in sorted({j["run"] for j in jobs})}
+    qubit_rows = []
+    relation: dict[str, Any] = {}
+    for kind in ("P", "G"):
+        betas, predicted = [], []
+        for run in t1:
+            for q, s in per_qubit(rows, kind, run).items():
+                if np.isfinite(t1[run][1][q]):
+                    qubit_rows.append([kind, run, q, s["slope"], s["se"], s["den"], round(t1[run][1][q], 1)])
+        by_qubit = per_qubit(rows, kind)
+        for q, s in by_qubit.items():
+            values = [t1[run][1][q] for run in t1 if np.isfinite(t1[run][1][q])]
+            if values and s["den"] >= 200:
+                betas.append(s["slope"])
+                predicted.append(float(np.median(values)))
+        relation[kind] = {"slope_vs_median_T1": spearman(betas, predicted), "qubits": len(by_qubit)}
+    retest = []
+    runs = list(t1)
+    for i, first in enumerate(runs):
+        for second in runs[i + 1 :]:
+            for kind in ("P", "G"):
+                a, b = per_qubit(rows, kind, first), per_qubit(rows, kind, second)
+                shared = [q for q in a if q in b and a[q]["den"] >= 200 and b[q]["den"] >= 200]
+                if len(shared) >= 30:
+                    rho = spearman([a[q]["slope"] for q in shared], [b[q]["slope"] for q in shared])
+                    retest.append({"class": kind, "runs": [first[:17], second[:17]], **(rho or {})})
+    arms = []
+    for job in jobs:
+        if job["run"].startswith("2026-10-27T204605"):
+            out = arm_cells(job)
+            name, values, _ = t1[job["run"]]
+            for (arm, q, _), cell in sorted(out["cells"].items()):
+                entry = slope(cell) if np.all(cell[1].sum() > cell[1]) else {"slope": None}
+                arms.append({"arm": arm, "qubit": q, "slot_us": job["slot_us"], "t1_us": round(values[q], 1), **entry})
+    return {
+        "inventory_sha256": hashlib.sha256((HERE / "inventory.json").read_bytes()).hexdigest(),
+        "classes": classes,
+        "fits": fits,
+        "matched_G_P": difference,
+        "t1_relation": relation,
+        "calibration": {
+            run[:17]: {"file": n, "readout_factor": round(f, 4), "median_t1_us": round(float(np.nanmedian(v)), 1)}
+            for run, (n, v, f) in t1.items()
+        },
+        "retest": retest,
+        "arms": arms,
+        "qubit_columns": ["class", "run", "qubit", "slope", "se", "den", "t1_us"],
+        "qubits": qubit_rows,
+    }
+
+
+# --- synthetic study ----------------------------------------------------------------------
+
+
+def uniform(label: str, n: int) -> np.ndarray:
+    """n values in [0, 1) from the SHAKE-256 stream of the label; no random seed enters."""
+    return np.frombuffer(hashlib.shake_256(label.encode()).digest(2 * n), dtype=np.uint16) / 65536.0
+
+
+def synthetic_job(item: tuple[dict[str, Any], str, float, float, float]) -> dict[str, Any]:
+    """Planted pairs on the real adjacent-pair design: survival s exp(-gap/T), optional drift."""
+    job, case, s, t_us, drift = item
+    pubs, n, cells, naive = job["pubs"], job["shots"], {}, {}
+    wave = 1.0 + drift * np.sin(2 * np.pi * 3 * np.arange(n) / n)
+    for i in range(len(pubs) - 1):
+        later = pubs[i + 1]
+        if later["layered"]:
+            continue
+        gap = job["rep_delay_us"] + later["circuit_us"]
+        survive = s * np.exp(-gap / t_us)
+        for q, read in pubs[i]["final"].items():
+            if q not in later["first"]:
+                continue
+            u = uniform(f"{case} {job['job']} {i} {q}", 5 * n).reshape(5, n)
+            kind = read[2].upper()
+            excited = (0.1 if drift else 0.01) * wave
+            state = u[0] < (0.5 if kind == "P" else excited)
+            following = (state & (u[1] < survive)) | (u[2] < excited)
+            x = (state ^ (u[3] < 0.01)).astype(np.uint8)
+            z = (following ^ (u[4] < 0.01)).astype(np.uint8)
+            key = (kind, int(q), round(gap))
+            accumulate(cells, key, x, z, 0, job["slot_us"])
+            raw = naive.setdefault(key, np.zeros((2, BLOCKS)))
+            starts = (np.arange(BLOCKS) * n) // BLOCKS
+            raw[0] += np.add.reduceat(x * (z - z.mean()), starts)
+            raw[1] += np.add.reduceat(x * (1.0 - x.mean()), starts)
+    return {"cells": cells, "naive": naive, "run": job["run"]}
+
+
+def arm_covariance(keep1: float, keep2: float, up2: float, flip: bool) -> float:
+    """Exact cov(y_n, y_n+1) of a stationary chain read once per slot, optionally with an x after the read.
+
+    Levels 1 and 2 read 1 and keep the fractions keep1 and keep2 per slot, reset included;
+    level 0 rises to them with probabilities 0.02 and up2, level 1 leaks to level 2 with up2. The x swaps 0 and 1 only.
+    """
+    up1 = 0.02
+    decay = np.array([[1 - up1 - up2, up1, up2], [1 - keep1 - up2, keep1, up2], [1 - keep2, 0.0, keep2]])
+    swap = np.array([[0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]) if flip else np.eye(3)
+    step = swap @ decay
+    pi = np.ones(3) / 3
+    for _ in range(4000):
+        pi = pi @ step
+    y = np.array([0.0, 1.0, 1.0])
+    return float((pi * y) @ step @ y - (pi @ y) ** 2)
+
+
+def synthetic_result() -> dict[str, Any]:
+    jobs = json.loads((HERE / "inventory.json").read_text())["jobs"]
+    cases = (
+        ("s0.8_T250", 0.8, 250.0, 0.0),
+        ("s0.8_T95", 0.8, 95.0, 0.0),
+        ("s0.5_T250", 0.5, 250.0, 0.0),
+        ("drift_only", 0.0, 250.0, 0.8),
+    )
+    out: dict[str, Any] = {}
+    for case, s, t_us, drift in cases:
+        done = ordered_map(synthetic_job, [(j, case, s, t_us, drift) for j in jobs], min_items=2)
+        rows = [((d["run"], *k), c) for d in done for k, c in d["cells"].items()]
+        naive = [((d["run"], *k), c) for d in done for k, c in d["naive"].items()]
+        by = pooled(rows, lambda r: (r[1], band(r[3])))
+        out[case] = {
+            "planted": {"s": s, "T_us": t_us, "drift": drift, "readout_error": 0.01},
+            "slopes": {f"{k}@{g}": slope(c) for (k, g), c in sorted(by.items())},
+            "naive_slopes": {f"{k}": slope(c) for k, c in sorted(pooled(naive, lambda r: r[1]).items())},
+            "P_fit": fit_class(rows, "P"),
+            "P_fit_gaps_below_34us": fit_class(rows, "P", lambda r: r[3] < 34),
+        }
+    chains = {
+        "level_1_survives": (0.7, 0.7, 0.0),
+        "reset_clears_level_1_level_2_survives": (0.02, 0.7, 0.01),
+    }
+    out["arm_covariance"] = {
+        f"{name}_{'x_history' if f else 'prep0'}": round(arm_covariance(k1, k2, u2, f), 6)
+        for name, (k1, k2, u2) in chains.items()
+        for f in (False, True)
+    }
+    return out
+
+
+def encode(result: dict[str, Any]) -> str:
+    return json.dumps(result, separators=(",", ":"), sort_keys=True, allow_nan=False) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--synthetic", action="store_true")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path)
+    mode.add_argument("--check", type=Path)
+    args = parser.parse_args()
+    text = encode(synthetic_result() if args.synthetic else build_result())
+    if args.out:
+        args.out.write_text(text)
+        return 0
+    return 0 if args.check.read_text() == text else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
