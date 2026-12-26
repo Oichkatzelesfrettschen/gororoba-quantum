@@ -288,8 +288,9 @@ times its Hilbert series a polynomial with nonnegative coefficients; the certifi
 for E8-bar -> N+- at a = 5, where the formal-arc certificates (`arcs/`) put L inside sqrt(K2) and K2 inside L, so the
 analytic spread is 5 at both primes (A5-014). For X- the same test gives 1, 11, -3, 4, -1 at a = 4, but the spread is
 4 only if the fiber support is V(K2), which no arc certificate shows (A5-022); the claim stays open (A5-245). The
-opposite-sign X fibers are polynomial rings, hence Cohen-Macaulay (A5-001). Open for E8-bar -> VB, Iso and W8, where
-the same numerators are nonnegative and terminate.
+opposite-sign X fibers are polynomial rings, hence Cohen-Macaulay (A5-001). For E8-bar -> VB, Iso and W8, where
+the same numerators are nonnegative and terminate, k[y]/K2 is Cohen-Macaulay at both primes (A5-010); for
+E8-bar -> VB it equals F(I) there (A5-005).
 
 **The fiber cone is reduced.** Falsified for X- and E8-bar -> N+-. Their radicals contain 3 and 5 linear forms
 outside K2, and since F(I) agrees with k[y]/K2 in degree 1, those forms are nilpotent in F(I). This makes the graded
@@ -300,8 +301,8 @@ in a P^11 (X-) and a P^15 (E8-bar -> N+-). Survives for E8-bar -> VB at the leve
 
 **The exceptional fiber is irreducible.** Falsified for V(K2) of E8-bar -> VB (degrees 3 and 4) and of E8-bar -> N+-
 (dimensions 4 and 3, so not even equidimensional), which also refutes the irreducible 2 x 7 scroll proposed for
-E8-bar -> VB. Survives for X-. Reopened for the fiber of E8-bar -> VB itself: if the degree-3 component lies outside
-the fiber, the fiber is the single degree-4 component.
+E8-bar -> VB. Survives for X-. Falsified for the fiber of E8-bar -> VB itself, which contains both components of
+V(K2) at both primes (A5-015, A5-016).
 
 **The limiting kernel is the same along every path into Z.** Falsified for the instances of the nullity-8 record,
 which found path-dependent boundary limits. For the five fibers here the data bound V(K2), not the actual fiber
@@ -529,7 +530,7 @@ Iso and W8, floor(7d/2) + 1 on X- and, through d = 5, E8-bar).
 |---|---|---|---|
 | E8-bar -> VB degree 4, p = 32029 | A5-111 | done: r_13 = 155, 60 s, 179 MiB | laptop |
 | E8-bar -> VB degree 6, both primes | A5-107, A5-113 | done: r_20 = 420 at both primes, about 3 h and 1.7 GiB each, export 98.6 percent (`vb-d6-laptop/`); r_19 = 420 and r_18 = 407 at both primes, so the closing order is exactly 19 = 3d + 1 with a last jump of 13 (7/6/0/0); degree 5 closes at 16 with a jump of 11 (5/6/0/0), as A5-269 preregistered | done |
-| Degree-3 component of E8-bar -> VB: the t7 = 1 chart is done (prime, 115 s; normalized, 451 s with `isPrim`; 34 order-1 arcs all in the degree-4 component); remaining: the k^2 + 3 = 0 chart, the singular points and jet-parameter arcs on t1 = 0 and the apex | A5-016 | chart 5: 359 s | OCI A1 (Singular only) |
+| Degree-3 component of E8-bar -> VB: the t7 = 1 chart is done (prime, 115 s; normalized, 451 s with `isPrim`; 34 order-1 arcs all in the degree-4 component); settled at both primes by arcs through the point k = -9 of the parametrization (`arcs-vb/`) | A5-016 | chart 5: 359 s | done |
 | Iso by the C30 local route: plane family on the point blowup | A5-067 | one C30 plane: 45 to 52 s, 26 MiB | OCI A1 or laptop |
 | E8-bar degree 6 by target restriction and membership: h_6 is decided in the 140-dimensional (sqrt(K2)/K2)_6; exact N14 target ranks now give 1554 <= h_6 <= 1666 at both primes. The jet functionals of formal arcs then reach rank 1666 on N- at both primes, so h_6 = 1666 there (A5-335); the same ranks on the N+ header at both primes give h_6 = 1666 for N+ (K2 inside L for N+ by its own receipt at 32029 and by the sign isomorphism at 32009) | A5-083/089/095/101, A5-251 | implemented and measured: [e8_target_rank.py](../../evidence/a5-exceptional-fibers/monomial-ladder/README.md#restrict-the-target-retain-the-complete-denominator) prepares the 91/140-dimensional bases, verifies them from the retained ideals, and computes target ranks modulo the complete m_R I^d closure without std(J + m P_d). The degree-five positive control gives rank 21 at N12 despite known exact rank 91; degree six gives rank 28 at N14. The truncated kernels do not certify exact membership; retained costs and resource stops accompany the receipts | bounded local exact CPU runs |
 | Characteristic 0: degree-2 K2 by rational reconstruction, then exact membership | roadmap 10 | hours | laptop |

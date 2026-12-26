@@ -285,11 +285,34 @@ def derivations(table: Table) -> list[Vector]:
             if entry:
                 solution[lead] = entry
         basis.append(solution)
+    require(all(leibniz(table, x) for x in basis), "a solution of the elimination is no derivation")
     return basis
+
+
+def leibniz(table: Table, x: Vector) -> bool:
+    """D(e_i e_j) = D(e_i) e_j + e_i D(e_j) on every basis pair, by multiplying out and not by the elimination."""
+    dim = size(table)
+    image = [[(k, x[k * dim + i]) for k in range(dim) if k * dim + i in x] for i in range(dim)]
+    for i, j in itertools.product(range(dim), repeat=2):
+        residual = [Fraction(0)] * dim
+        sign, target = mul(table, i, j)
+        terms = [(k, sign * v) for k, v in image[target]] if sign else []
+        for k, v in image[i]:
+            s, r = mul(table, k, j)
+            terms.append((r, -s * v))
+        for k, v in image[j]:
+            s, r = mul(table, i, k)
+            terms.append((r, -s * v))
+        for r, v in terms:
+            residual[r] += v
+        if any(residual):
+            return False
+    return True
 
 
 def form_signature(form: list[list[Fraction]]) -> tuple[int, int, int]:
     """Counts of positive, negative and zero squares of a rational symmetric form, by congruence."""
+    require(all(form[i][j] == form[j][i] for i in range(len(form)) for j in range(i)), "the form is not symmetric")
     rest = [row[:] for row in form]
     plus = minus = 0
     while rest:

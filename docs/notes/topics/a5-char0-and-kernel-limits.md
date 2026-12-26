@@ -116,8 +116,8 @@ remain.
    for the other check-2 rows: the degree-2 relation space
    {q : q(G) in J + m I^2} over Q(i) has the dimension of K2 mod p and reduces onto it at both primes; the
    cheapest instance is X- -> N-, falsified by a dimension or a reduced basis that differs.
-3. **The fiber-track open cells:** E8-bar -> N+- degree 6, the VB degree-3 component (A5-016), and the all-degree
-   claims for Iso, X and E8-bar.
+3. **The fiber-track open cells:** E8-bar -> N+- degree 6, and the all-degree
+   claims for Iso, X and E8-bar -> N+-. The VB degree-3 component lies in the fiber at both primes (A5-016).
 
 ## Scope in the roadmap
 
