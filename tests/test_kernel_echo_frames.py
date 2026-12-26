@@ -217,7 +217,7 @@ def test_the_check_refuses_a_slow_gate_and_a_plan_beside_the_case() -> None:
     slow = length | {("cz", (layouts[0][1], layouts[0][4])): 20}
     require(check.failures(plan(), slow, 4e-9) != [], "slow cz: admitted")
     refused: dict[str, dict[str, Any]] = {
-        "four placements": {"layouts": layouts[:4]},
+        "three placements": {"layouts": layouts[:3]},
         "a placement twice": {"layouts": [*layouts[:4], layouts[0]]},
         "excluded qubit": {"layouts": [*layouts[:4], [7, *layouts[4][1:]]]},
         "other shots": {"shots": 100},

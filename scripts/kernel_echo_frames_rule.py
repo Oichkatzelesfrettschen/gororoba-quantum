@@ -20,7 +20,7 @@ Exploratory.
 
 --run reads a collected job in place of the simulation: the law of each circuit on each placement in collect.json.
 
-Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N | --run DIRECTORY] [--placements N] [--out FILE]
+Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N | --run DIRECTORY] [--placements N ...] [--out FILE]
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ import parallel  # noqa: E402
 Array = np.ndarray[Any, np.dtype[Any]]
 SEEN, READABLE = 3.0, 0.1  # standard errors of a mean square, and the least contrast of a cell that is read
 NOISE = 1.54  # variance of equal circuits over shot noise, as in the Garnet runs
-FEWEST = 5  # placements
+FEWEST = 4  # placements
 ASSIGNED = 0.9  # least share of right readings of every wire of a placement
 LEAST_GAIN = 0.02  # of the contrast; the pulses of an echo alone move it by less
 SIMULATION_SEED = 46769  # index 59 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
@@ -229,10 +229,11 @@ def noisy_law(item: tuple[Any, dict[str, Array]]) -> Array:
     return np.asarray(np.clip(law, 0, None) / law.sum())
 
 
-def simulate(trials: int, placements: int) -> dict[str, Any]:
+def simulate(trials: int, sizes: list[int]) -> dict[str, Any]:
+    """Shares of the readings for every planted cause and number of placements."""
     rows = [c for c in family.circuits() if not c.name.startswith(family.READ)]
     draws = np.random.default_rng(SIMULATION_SEED)
-    out = {}
+    out: dict[str, dict[str, Any]] = {}
     for name, cause in PLANTED.items():
         placed = [
             {
@@ -244,31 +245,27 @@ def simulate(trials: int, placements: int) -> dict[str, Any]:
             for _ in range(POOL if cause else 1)
         ]
         laws = parallel.ordered_map(noisy_law, [(c, e) for e in placed for c in rows], min_items=1)
-        found: dict[str, list[dict[str, Any]]] = {o: [] for o in family.EXACT}
-        for _ in range(trials):
-            picked = draws.choice(len(placed), placements, replace=len(placed) < placements)
-            counts = [
-                {c.name: draws.multinomial(family.SHOTS, laws[p * len(rows) + n]) for n, c in enumerate(rows)}
-                for p in picked
-            ]
-            for operand, row in judge(counts).items():
-                found[operand].append(row)
-        out[name] = {
-            o: {
-                "verdicts": dict(sorted(collections.Counter(r["verdict"] for r in found[o]).items())),
-                "gains": dict(sorted(collections.Counter(r["gain"] for r in found[o]).items())),
-                "square": [round(float(np.mean([r["square"][" ".join(c)][0] for r in found[o]])), 6) for c in CELLS],
-                "contrast": [
-                    round(float(np.mean([r["contrast"][" ".join(c)][0] for r in found[o]])), 3) for c in CELLS
-                ],
+        out[name] = {}
+        for size in sizes:
+            found = []
+            for _ in range(trials):
+                picked = draws.choice(len(placed), size, replace=len(placed) < size)
+                counts = [
+                    {c.name: draws.multinomial(family.SHOTS, laws[p * len(rows) + n]) for n, c in enumerate(rows)}
+                    for p in picked
+                ]
+                (row,) = judge(counts).values()
+                found.append(row)
+            out[name][str(size)] = {
+                "verdicts": dict(sorted(collections.Counter(r["verdict"] for r in found).items())),
+                "gains": dict(sorted(collections.Counter(r["gain"] for r in found).items())),
+                "square": [round(float(np.mean([r["square"][" ".join(c)][0] for r in found])), 6) for c in CELLS],
+                "contrast": [round(float(np.mean([r["contrast"][" ".join(c)][0] for r in found])), 3) for c in CELLS],
             }
-            for o in family.EXACT
-        }
     order = [" ".join(c) for c in CELLS]
     return {
-        "schema": "kernel-echo-frames-simulation-v4",
+        "schema": "kernel-echo-frames-simulation-v5",
         "trials": trials,
-        "placements": placements,
         "cells": order,
         "planted": out,
     }
@@ -322,7 +319,8 @@ def main() -> int:
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--trials", type=int, default=64)
     source.add_argument("--run", type=Path)
-    parser.add_argument("--placements", type=int, default=6)  # of the dry run of 2026-12-25
+    # The dry run of 2026-12-26 places five; the rule reads a job that loses one.
+    parser.add_argument("--placements", type=int, nargs="+", default=[4, 5])
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     text = json.dumps(analyze(args.run) if args.run else simulate(args.trials, args.placements), indent=1) + "\n"
