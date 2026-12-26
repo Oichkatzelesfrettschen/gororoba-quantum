@@ -135,10 +135,10 @@ class RecoveryTable(unittest.TestCase):
             scale, sum(sample) / 64 - sum(x * w for x, w in zip(sample, weights, strict=True)) / sum(weights), places=9
         )
         self.assertAlmostEqual(location, -scale * math.log(sum(weights) / 64), places=9)
-        moved = bbs.gumbel_fit([3.0 * x + 100.0 for x in sample])
-        self.assertAlmostEqual(moved[0], 3.0 * location + 100.0, places=7)
+        moved = bbs.gumbel_fit([3.0 * x + 1000.0 for x in sample])
+        self.assertAlmostEqual(moved[0], 3.0 * location + 1000.0, places=7)
         self.assertAlmostEqual(moved[1], 3.0 * scale, places=7)
-        for values in ([7.0], [7.0, 7.0]):
+        for values in ([], [7.0], [7.0, 7.0]):
             with self.assertRaises(ValueError):
                 bbs.gumbel_fit(values)
 
