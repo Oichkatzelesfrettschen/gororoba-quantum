@@ -344,6 +344,15 @@ Revised before the run (2026-12-26T15:06:28Z). Nothing of CCD 4 at 7 by 7 has be
   192 peaks a pass, as on CCD 3. A maximum under 5.5 is still reported as "under 5.5".
 - A target whose place its stack does not cover, under either box, stops the reduction until the cause is read.
 
+Fixed before the search of CCD 4 starts (2026-12-26T15:26:03Z).
+
+- The lines on bodies are carried by the bodies to which the admit table of the run gives a forward peak (record 9; the admit
+  table takes the largest listed forward peak within 2 pixels of the census place), each read at its largest forward peak within
+  4 pixels, and by the bodies the catalog check names. A forward peak within 4 pixels of the census place of a body without an
+  admit peak stays out of F and F_s and carries no line: a chance peak near the place of a body too faint to detect would
+  otherwise decide a line on bodies. On CCD 3 the lines stay as read; there (2015 AB309), without an admit peak, has one forward
+  peak within 4 pixels (snr 4.87, 3.8 pixels off).
+
 ## 16. The null spread by distance shell (2026-12-26T13:51:42Z)
 
 Reason: record 15 shows the distances from 77.8 au holding 4.1 percent of the trial tracks and 64 percent of the listed reversed
