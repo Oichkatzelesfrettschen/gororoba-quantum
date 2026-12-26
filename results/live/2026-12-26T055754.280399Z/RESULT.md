@@ -34,8 +34,8 @@ The echo gains differ by placement. In the fixed form they are 0.005, 0.045, 0.1
 of 0.020; over random frames they are 0.018, 0.023, 0.077, 0.030 and 0.035, a mean of 0.037 with an error of 0.011. The rule uses the smaller noise within the
 job, so its reading holds for these five placements. For other placements the gain over random frames is the firmer one.
 
-Drift within the job does not explain the scatter of the frames: the copies of each circuit stand in four shuffled blocks across the whole job and scatter by
-0.90 of the shot noise.
+The copies of each fixed circuit stand in four shuffled blocks across the whole job and scatter by 0.90 of the shot noise, so the fixed form shows no drift. Each
+pair of random frames stands in one block alone, so a drift that acts on framed circuits and spares the fixed form is not excluded.
 
 ## The value on each placement (exploratory)
 
@@ -61,8 +61,9 @@ Scatter and error are given at equal shots: four frames against four copies.
 - The [run of 2026-11-30](../2026-11-30T074018.802086Z/CASE.md) read 10.37 without and 11.63 with decoupling in the fixed form. A scatter of 1 per placement
   makes such a difference possible without any effect of the decoupling.
 - Falsifier: a job of the same design on five other placements in which the variance between placements in the fixed form is less than four times that of
-  four random frames, each summed over the two echo settings. This job gives a factor of 15. At four degrees of freedom a true factor of 15 falls below four
-  in 0.11 of such jobs, and a true factor of one passes it in 0.10, so one job is a weak test.
+  four random frames, each summed over the two echo settings. This job gives a factor of 15. As an illustration and no calibrated error rate: with normal scatter a true factor of 15 falls below four in 0.11 of
+  jobs and a true factor of one passes it in 0.10 if the two echo settings move together (four degrees of freedom), and in 0.04 and 0.03 if they are independent
+  (eight). The four-frame choices overlap, which neither figure holds. A new case calibrates this statistic by simulation before its run.
 - The falsifier written with this result asked for a scatter under random frames above twice the error of the shots, or one of the fixed form below it. It is
   withdrawn: it named neither the frames nor the echo setting, and this job reaches 1.96 with eight frames and an echo.
 

@@ -126,7 +126,7 @@ Iceman recomputed the figures of both claims, the variance ratio (15.1) and its 
 | The chance of 0.004 takes one error for five placements; weighted by placement it is 0.001 | Fixed: the result states both |
 | The factor of 15 follows from the four-frame scatter, not from the listed eight-frame values | Kept: the claim says four frames |
 | 0.398 is the model of the run's record and not of the simulation | Kept: the claim names the calibrated model and cites `record.json` |
-| Drift within the job may mimic the scatter of the frames | Refuted: the copies stand in four shuffled blocks across the job and scatter by 0.90 of the shot noise |
+| Drift within the job may mimic the scatter of the frames | Boundary: the copies of the fixed form stand in four blocks across the job and scatter by 0.90 of the shot noise; a pair of frames stands in one block, so a drift that spares the fixed form stays open |
 | Errors of assignment, leakage and ZZ may contribute | Boundary: the claim leaves the cause open |
 | No gate compares the prose with the files | Kept, as above |
 
@@ -145,3 +145,10 @@ Two findings of Helium medium lacked a disposition above:
 | Two findings lack a disposition | Fixed, above |
 | The falsifier was replaced on data that nearly met the old one | Fixed: the old one stands as withdrawn, with that reason |
 | "Four shuffled blocks" was read from ranges of positions | Checked: copies 0, 1, 2 and 3 stand in four consecutive blocks of the submitted order |
+
+## Claims: Codex, hosted round, head 39c2ad48c
+
+| Finding | Disposition |
+|---|---|
+| P2: the error rates of 0.10 and 0.11 belong to a ratio at four degrees of freedom and not to the pooled statistic | Fixed: called an illustration, with the values at four and eight degrees of freedom; a new case calibrates the statistic by simulation |
+| P2: the scatter of the copies does not exclude a drift that acts on the frames alone | Fixed: the result states what the copies show and names the case left open |
