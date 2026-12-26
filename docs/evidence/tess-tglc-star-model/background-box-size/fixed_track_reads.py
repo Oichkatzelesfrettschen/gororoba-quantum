@@ -1,5 +1,6 @@
 """Fixed-track reads of the peaks of the 7 by 7 box: flux and weight at two box sizes, a box median with a central
-hole, masks along the tracks, and the own-track spread (PREDICTION.md, records 8 to 12).
+hole, masks along the tracks, the own-track spread, the trial tracks by distance and the box median of an even count
+(PREDICTION.md, records 8 to 15).
 
 Usage: python fixed_track_reads.py score TABLES [--check]
        python fixed_track_reads.py level
@@ -17,32 +18,48 @@ of this script.
   robust the stacked sum of u over sqrt(kappa weight). kind is injected (a grid7 injection at factor of 0.91 e/s, placed
   at injected_column and injected_row and read at its peak), reversed or forward (the three largest snr peaks of a
   core in that pass), body (a known body with a forward peak) or new (a forward peak above the threshold at 7 by 7 and
-  under it at 15 by 15).
+  under it at 15 by 15); a body or a new peak among the three largest of its core is listed under that kind alone.
 - ring-median.tsv: the injections and the three largest reversed peaks of the eight cores of column 3 under a box of
   box_px with its central hole_px by hole_px pixels left out of the median (hole_px 0: the engine's box), each with
   the empirical null of that background. ring-median-windows.tsv holds the null medians over each core.
-- track-masks.tsv: along the track of a target under 7 by 7, the bins whose stacked pixel is masked, the mean count
-  of unmasked pixels in its box, and the share of the weight from bins whose box holds a masked pixel.
+- track-masks.tsv: along the track of a target under 7 by 7, over every bin the track keeps inside the cube whether
+  or not the bin carries weight, the bins whose stacked pixel is masked and the mean count of unmasked pixels in its
+  box; the share of the weight from bins whose box holds a masked pixel; and, with a masked pixel or the cube border
+  within 8 pixels of the stacked pixel (the reach of the 11 by 11 filter and the box) as the test, the bins that carry
+  weight and the shares of the weight and of the score sum U.
 - own-track.tsv: flux, weight, null and the spread of the target's own track over the 101 pixel box about the place.
+- residual-masks.tsv: for three cores, the bins without a live pixel, the masked pixels of the raw cube and of the
+  stage 3 residual in the other bins, and the score share of track-masks.tsv at the core's named peak under each mask.
+- trial-shells.tsv: the trial tracks of a core by distance, the same list in the two cores read.
+- middle-median.tsv: nine targets of three cores at their 7 by 7 place and track under boxes of 15, 7 and 5 pixels,
+  with the engine's box median (the lower middle value of an even count) and with the mean of the two middle values,
+  each with its own empirical null.
+- thresholds-b7.tsv, written by background_box_size.py: its row over all shells is the search threshold above which an
+  injection counts as recovered.
 
 rho is flux_b7 / flux_b15, omega is (weight_b7 / weight_b15) over (typical_weight_b7 / typical_weight_b15), and the
 band is the central 95 percent of rho over the injections. A quantile interpolates linearly between order statistics.
-The whole serial run of score over the 1,000 retained rows takes 6 ms on the build host, and that of level over its
-12 rows 46 ms.
+The whole serial run of score over the 1,167 retained rows takes 22 ms on the build host, and that of level over
+its 12 rows 46 ms.
 """
 
+import functools
 import math
 import statistics
 import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from background_box_size import Rows, read
+from background_box_size import Rows, read, threshold
 
 # The 97.5 percent point of omega over the injections, fixed in record 12 for a test on other data.
 WEIGHT_CUT = 1.048
 BAND = (0.025, 0.975)
 LARGE_SNR = 6.5
+# The fourth distance shell of the engine starts at 77.812 au (SHELL_FIRST of blind_search_ccd.py).
+FAR_SHELL_AU = 77.0
+# Two peaks of opposite passes this close mark one place on the detector.
+PAIR_PX = 6.0
 KINDS = ("injected", "reversed", "forward", "body", "new")
 REFERENCE_BOX = ("7", "0")
 RING_COLUMNS = (
@@ -51,6 +68,7 @@ RING_COLUMNS = (
     "hole_px",
     "targets",
     "flux_over_b15_median",
+    "flux_over_b7_median",
     "weight_over_b7_median",
     "robust_median",
     "null_mean_median",
@@ -58,6 +76,7 @@ RING_COLUMNS = (
     "core_null_scale_median",
     "snr_median",
     "snr_max",
+    "snr_change_percent_median",
     "snr_change_percent_mean",
     "snr_change_percent_error",
 )
@@ -87,6 +106,14 @@ def omega(row: dict[str, str]) -> float:
     return float(row["weight_b7"]) / float(row["weight_b15"]) / typical
 
 
+def weight_over_typical(row: dict[str, str], size: str) -> float:
+    return float(row[f"weight_{size}"]) / float(row[f"typical_weight_{size}"])
+
+
+def cell(row: dict[str, str], column: str) -> float:
+    return float(row[column])
+
+
 def gain(row: dict[str, str]) -> float:
     return float(row["robust_b7"]) / float(row["robust_b15"])
 
@@ -97,13 +124,26 @@ def band(tracks: Rows) -> tuple[float, float]:
     return quantile(values, BAND[0]), quantile(values, BAND[1])
 
 
-def track_summary(tracks: Rows) -> list[tuple[str, str]]:
-    """Counts and medians of the fixed-track table: the band of rho, the peaks outside it and above WEIGHT_CUT."""
+def unique(rows: Rows, columns: tuple[str, ...]) -> None:
+    """Refuse a table that lists one target twice."""
+    keys = [tuple(r[c] for c in columns) for r in rows]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"a target listed twice by {columns}")
+
+
+def apart(row: dict[str, str], others: Rows) -> float:
+    """Pixels from the place of row to the nearest place of others."""
+    column, line = float(row["column"]), float(row["row"])
+    return min(math.hypot(column - float(o["column"]), line - float(o["row"])) for o in others)
+
+
+def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
+    """Counts and medians of the fixed-track table: the band of rho, the peaks outside it and above WEIGHT_CUT, and,
+    computed after the data, the band over the injections above the search threshold limit, the peaks of the fourth
+    distance shell, and the peaks with a peak of the other pass within PAIR_PX."""
     if {r["kind"] for r in tracks} != set(KINDS):
         raise ValueError("the fixed-track table holds every kind of target and no other")
-    places = [(r["pass"], r["column"], r["row"], r["delta_au"], r["factor_of_0.91_e_s"], r["snr_b7"]) for r in tracks]
-    if len(set(places)) != len(places):
-        raise ValueError("a target listed twice")
+    unique(tracks, ("pass", "column", "row"))
     low, high = band(tracks)
     by_kind = {k: [r for r in tracks if r["kind"] == k] for k in KINDS}
     injected = by_kind["injected"]
@@ -136,31 +176,82 @@ def track_summary(tracks: Rows) -> list[tuple[str, str]]:
         within = [float(r["snr_b7"]) for r in rows if omega(r) <= WEIGHT_CUT]
         out.append((f"snr_max_within_weight_cut_{name}", f"{max(within):.4f}"))
     out += [(f"robust_gain_median_{k}", f"{statistics.median(map(gain, by_kind[k])):.3f}") for k in KINDS[:3]]
-    for name, test in (("above", lambda r: omega(r) > WEIGHT_CUT), ("within", lambda r: omega(r) <= WEIGHT_CUT)):
+    sides: tuple[tuple[str, Callable[[dict[str, str]], bool]], ...] = (
+        ("above", lambda r: omega(r) > WEIGHT_CUT),
+        ("within", lambda r: omega(r) <= WEIGHT_CUT),
+    )
+    for name, test in sides:
         gains = [gain(r) for r in by_kind["reversed"] if test(r)]
         out.append((f"robust_gain_median_reversed_{name}_weight_cut", f"{statistics.median(gains):.3f}"))
+    recovered = [r for r in injected if float(r["snr_b7"]) > limit]
+    out.append(("recovered_injections", str(len(recovered))))
+    out.append(("recovered_injections_above_weight_cut", str(sum(omega(r) > WEIGHT_CUT for r in recovered))))
+    narrow = quantile(map(rho, recovered), BAND[0]), quantile(map(rho, recovered), BAND[1])
+    out += [("recovered_band_low", f"{narrow[0]:.3f}"), ("recovered_band_high", f"{narrow[1]:.3f}")]
+    out += [
+        (f"outside_recovered_band_{k}", str(sum(not narrow[0] <= rho(r) <= narrow[1] for r in by_kind[k])))
+        for k in KINDS
+    ]
+    for kind in KINDS[:3]:
+        far = [r for r in by_kind[kind] if float(r["delta_au"]) >= FAR_SHELL_AU]
+        out.append((f"fourth_shell_{kind}", str(len(far))))
+    for kind in ("reversed", "forward"):
+        far = [r for r in by_kind[kind] if float(r["delta_au"]) >= FAR_SHELL_AU and float(r["snr_b7"]) >= LARGE_SNR]
+        out.append((f"large_snr_fourth_shell_{kind}", str(len(far))))
+    for name, other in (("forward", "reversed"), ("reversed", "forward")):
+        for side, test in sides:
+            rows = [r for r in passes[name] if test(r)]
+            paired_places = sum(apart(r, passes[other]) <= PAIR_PX for r in rows)
+            out.append((f"{name}_{side}_weight_cut_near_{other}_peak", f"{paired_places} of {len(rows)}"))
+    for size in ("b15", "b7"):
+        share = functools.partial(weight_over_typical, size=size)
+        out += [(f"weight_over_typical_{size}_{r['kind']}_{r['column']}_{r['row']}", f"{share(r):.4f}") for r in named]
+        out.append((f"weight_over_typical_{size}_min_reversed", f"{min(map(share, by_kind['reversed'])):.4f}"))
+        out.append((f"weight_over_typical_{size}_min_injected", f"{min(map(share, injected)):.4f}"))
+    for column in sorted({r["core"].split(",")[0] for r in injected}, key=int):
+        rows = [r for r in injected if r["core"].split(",")[0] == column]
+        kept = statistics.median(float(r["flux_b15"]) / float(r["injected_amplitude"]) for r in rows)
+        out.append((f"retention_median_b15_core_column_{column}", f"{kept:.3f}"))
+        out.append((f"rho_median_core_column_{column}", f"{statistics.median(map(rho, rows)):.3f}"))
+    # Every peak a core does not list lies under its smallest listed one.
+    for name, rows in passes.items():
+        floor: dict[str, float] = {}
+        for r in rows:
+            floor[r["core"]] = min(floor.get(r["core"], math.inf), float(r["snr_b7"]))
+        out.append((f"largest_unlisted_bound_{name}", f"{max(floor.values()):.4f}"))
     return out
 
 
 def mask_summary(masks: Rows) -> list[tuple[str, str]]:
-    """Per target new at 7 by 7 the share of its weight from bins whose box holds a masked pixel, the median share
-    of the injections and the largest share of the table."""
-    share: Callable[[dict[str, str]], float] = lambda r: float(r["weight_share_masked_box"])  # noqa: E731
-    out = [
-        (f"masked_box_weight_share_{r['column']}_{r['row']}", r["weight_share_masked_box"])
-        for r in masks
-        if r["kind"] == "new"
-    ]
-    injected = [share(r) for r in masks if r["kind"] == "injected"]
-    out.append(("masked_box_weight_share_median_injected", f"{statistics.median(injected):.4f}"))
-    largest = max(masks, key=share)
-    out.append(("masked_box_weight_share_largest", f"{share(largest):.4f}"))
-    out.append(("masked_box_weight_share_largest_at", f"{largest['kind']} {largest['column']} {largest['row']}"))
+    """Per target new at 7 by 7 the share of its weight from bins whose box holds a masked pixel and the share of its
+    score from bins with a masked pixel within reach of the filter and the box, with the median share of the
+    injections and the largest share of the table for each."""
+    unique(masks, ("pass", "column", "row"))
+    if not {"new", "injected"} <= {r["kind"] for r in masks}:
+        raise ValueError("the mask table holds new peaks and injections")
+    out = []
+    for column, name in (
+        ("weight_share_masked_box", "masked_box_weight_share"),
+        ("score_share_mask_in_reach", "mask_in_reach_score_share"),
+    ):
+        share = functools.partial(cell, column=column)
+        out += [(f"{name}_{r['column']}_{r['row']}", r[column]) for r in masks if r["kind"] == "new"]
+        injected = [share(r) for r in masks if r["kind"] == "injected"]
+        out.append((f"{name}_median_injected", f"{statistics.median(injected):.4f}"))
+        largest = max(masks, key=share)
+        out.append((f"{name}_largest", f"{share(largest):.4f}"))
+        out.append((f"{name}_largest_at", f"{largest['kind']} {largest['column']} {largest['row']}"))
     return out
 
 
 def own_track_summary(own: Rows) -> list[tuple[str, str]]:
     """The spread of each target's own track over the null spread at its place, by box size."""
+    unique(own, ("pass", "column", "row", "box_px"))
+    sizes: dict[tuple[str, str, str], set[str]] = {}
+    for r in own:
+        sizes.setdefault((r["pass"], r["column"], r["row"]), set()).add(r["box_px"])
+    if not own or any(found != {"15", "7"} for found in sizes.values()):
+        raise ValueError("the own-track table holds every target at 15 and at 7 pixels")
     return [
         (
             f"own_track_over_null_b{r['box_px']}_{r['kind']}_{r['column']}_{r['row']}",
@@ -168,6 +259,55 @@ def own_track_summary(own: Rows) -> list[tuple[str, str]]:
         )
         for r in own
     ]
+
+
+def residual_summary(rows: Rows) -> list[tuple[str, str]]:
+    """The pixels the stage 3 residual masks beyond the raw cube, and the largest change of the score share between
+    the two masks."""
+    unique(rows, ("pass", "core"))
+    if not rows:
+        raise ValueError("the residual-mask table holds a core")
+    added = [int(r["residual_masked_in_live_bins"]) - int(r["raw_masked_in_live_bins"]) for r in rows]
+    moved = [
+        abs(cell(r, "score_share_mask_in_reach_residual") - cell(r, "score_share_mask_in_reach_raw")) for r in rows
+    ]
+    if min(added) < 0:
+        raise ValueError("a residual masks every pixel its cube masks")
+    return [
+        ("residual_mask_added_pixels_largest", str(max(added))),
+        ("residual_mask_score_share_change_largest", f"{max(moved):.4f}"),
+    ]
+
+
+def shell_summary(shells: Rows) -> list[tuple[str, str]]:
+    """The trial tracks of a core and those of the fourth distance shell."""
+    unique(shells, ("distance_au",))
+    counts = {float(r["distance_au"]): int(r["trial_tracks"]) for r in shells}
+    if not counts or min(counts.values()) < 1:
+        raise ValueError("the shell table holds a positive count a distance")
+    far = sum(c for d, c in counts.items() if d >= FAR_SHELL_AU)
+    return [("trial_tracks", str(sum(counts.values()))), ("trial_tracks_fourth_shell", str(far))]
+
+
+def median_summary(rows: Rows) -> list[tuple[str, str]]:
+    """Per reversed target and box size, snr with a box median that takes the mean of the two middle values less snr
+    with the engine's, which takes the lower; then the largest change of the table in absolute value."""
+    unique(rows, ("pass", "column", "row", "box_px", "median"))
+    pairs: dict[tuple[str, ...], dict[str, float]] = {}
+    for r in rows:
+        pairs.setdefault((r["kind"], r["column"], r["row"], r["box_px"]), {})[r["median"]] = float(r["snr"])
+    if not pairs or any(set(found) != {"engine", "middle"} for found in pairs.values()):
+        raise ValueError("the median table holds every target and box under both medians")
+    change = {key: found["middle"] - found["engine"] for key, found in pairs.items()}
+    out = [
+        (f"middle_median_snr_change_b{box}_{kind}_{column}_{row}", f"{value:+.3f}")
+        for (kind, column, row, box), value in change.items()
+        if kind == "reversed"
+    ]
+    kind, column, row, box = max(change, key=lambda key: abs(change[key]))
+    out.append(("middle_median_snr_change_largest", f"{change[(kind, column, row, box)]:+.3f}"))
+    out.append(("middle_median_snr_change_largest_at", f"{kind} {column} {row} b{box}"))
+    return out
 
 
 Targets = dict[tuple[str, ...], dict[str, str]]
@@ -180,20 +320,23 @@ def paired(rows: Targets, other: Targets, column: str) -> list[float]:
 
 def ring_summary(ring: Rows, windows: Rows) -> Rows:
     """One row a pass and box shape: medians over its targets, and the mean and standard error of snr over the snr of
-    the same target under REFERENCE_BOX less one, in percent. flux_over_b15_median pairs each target with its row
-    under the 15 by 15 box, and core_null_scale_median is the median over the cores of each core's median null
-    spread."""
-    key = lambda r: (r["pass"], r["column"], r["row"], r["injected_amplitude"])  # noqa: E731
+    the same target under REFERENCE_BOX less one, in percent, with the median of that change. flux_over_b15_median
+    and flux_over_b7_median pair each target with its row under the 15 by 15 box and under REFERENCE_BOX, and
+    core_null_scale_median is the median over the cores of each core's median null spread."""
+    key = lambda r: (r["column"], r["row"], r["injected_amplitude"])  # noqa: E731
     shapes: dict[tuple[str, str, str], Targets] = {}
     for r in ring:
         rows = shapes.setdefault((r["pass"], r["box_px"], r["hole_px"]), {})
         if key(r) in rows:
             raise ValueError("a target listed twice under one box shape")
         rows[key(r)] = r
-    cores: dict[tuple[str, str, str], list[float]] = {}
+    unique(windows, ("pass", "core", "box_px", "hole_px"))
+    cores: dict[tuple[str, str, str], dict[str, float]] = {}
     for w in windows:
-        cores.setdefault((w["pass"], w["box_px"], w["hole_px"]), []).append(float(w["null_scale_median"]))
-    if set(cores) != set(shapes) or len({len(v) for v in cores.values()}) != 1:
+        cores.setdefault((w["pass"], w["box_px"], w["hole_px"]), {})[w["core"]] = float(w["null_scale_median"])
+    if set(cores) != set(shapes) or any(
+        set(cores[s]) != {r["core"] for r in rows.values()} for s, rows in shapes.items()
+    ):
         raise ValueError("the core medians cover other passes, box shapes or cores than the targets")
     out = []
     for (name, box, hole), rows in shapes.items():
@@ -209,10 +352,12 @@ def ring_summary(ring: Rows, windows: Rows) -> Rows:
                 "hole_px": hole,
                 "targets": str(len(rows)),
                 "flux_over_b15_median": f"{statistics.median(paired(rows, wide, 'flux')):.3f}",
+                "flux_over_b7_median": f"{statistics.median(paired(rows, base, 'flux')):.3f}",
                 "weight_over_b7_median": f"{statistics.median(paired(rows, base, 'weight')):.3f}",
                 **{f"{c}_median": f"{statistics.median(v):.3f}" for c, v in values.items()},
-                "core_null_scale_median": f"{statistics.median(cores[(name, box, hole)]):.4f}",
+                "core_null_scale_median": f"{statistics.median(cores[(name, box, hole)].values()):.4f}",
                 "snr_max": f"{max(values['snr']):.3f}",
+                "snr_change_percent_median": f"{statistics.median(change):+.2f}",
                 "snr_change_percent_mean": f"{statistics.fmean(change):+.2f}",
                 "snr_change_percent_error": f"{statistics.stdev(change) / math.sqrt(len(change)):.2f}",
             }
@@ -279,7 +424,14 @@ def render_ring(rows: Rows) -> str:
 def summaries(tables: Path) -> dict[str, str]:
     tracks, masks, own = (read(tables / name) for name in ("fixed-tracks.tsv", "track-masks.tsv", "own-track.tsv"))
     return {
-        "fixed-track-summary.tsv": render(track_summary(tracks) + mask_summary(masks) + own_track_summary(own)),
+        "fixed-track-summary.tsv": render(
+            track_summary(tracks, threshold(read(tables / "thresholds-b7.tsv")))
+            + mask_summary(masks)
+            + own_track_summary(own)
+            + residual_summary(read(tables / "residual-masks.tsv"))
+            + shell_summary(read(tables / "trial-shells.tsv"))
+            + median_summary(read(tables / "middle-median.tsv"))
+        ),
         "ring-median-summary.tsv": render_ring(
             ring_summary(read(tables / "ring-median.tsv"), read(tables / "ring-median-windows.tsv"))
         ),

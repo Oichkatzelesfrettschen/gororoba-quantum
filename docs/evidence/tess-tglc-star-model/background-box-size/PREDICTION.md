@@ -1,10 +1,10 @@
 # Prediction records: the box size of the stage 3 box median
 
 The V4 background of [blind_search_ccd.py](../blind_search_ccd.py) subtracts, after the side medians and the column median, the median of a
-15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Records 1 to 11 were each written
-with their UTC time in a working record outside this repository before the run they name, and none of them was committed to this repository
-before its run: their order in time rests on that record, not on the history of this file. They are reproduced with their numbers
-unchanged. Record 12 is committed here before its run. Sector 19, camera 1.
+15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Records 1 to 11 and 13 to 15 were
+each written with their UTC time in a working record outside this repository before the run they name, and none of them was committed to
+this repository before its run: their order in time rests on that record, not on the history of this file. They are reproduced with their
+numbers unchanged. Record 12 and its amendment are committed here before its run. Sector 19, camera 1.
 
 ## 1. 11 by 11 on the known slow bodies (2026-12-25T15:09:04Z)
 
@@ -197,3 +197,74 @@ the forward and the reversed maximum of that search without any cut. The cut is 
   of the reversed peaks above it. Any one of these and the cut is not adopted.
 - What the run cannot show: that a peak above the cut is noise. It measures what the cut costs in injections and bodies and what it
   removes from both passes.
+
+### Amendment to record 12 (committed before its run, after the first review of the record)
+
+The lines of record 12 stand as written and are read on the three largest peaks of each core, as on CCD 3. The amendment names what
+the record left open and adds lines; nothing of CCD 4 at 7 by 7 has been read.
+
+- Inputs in full: the forward pass, the reversed pass and the faint grid7 pass of CCD 4 under V4b7. A forward peak within 4 pixels
+  (NEAR of [background_box_size.py](background_box_size.py)) of the place of a catalogued known body is that body's and is left out of
+  the forward maximum.
+- Reported before and after the cut: R, the largest reversed peak; F, the largest forward peak away from the bodies; the injections
+  with snr above R. After the cut R and F are the largest peaks with omega at most 1.048, and an injection counts when its omega is at
+  most 1.048 and its snr exceeds the R after the cut. The largest peak a core does not list lies under its smallest listed one; when
+  that bound, over the cores, exceeds R or F after the cut, the value is reported as a lower bound.
+- Added line, effectiveness: F after the cut is at most R after the cut (0.5). The line is evaluable only when F exceeds R before
+  the cut and is recorded as not evaluable otherwise. Counts against the cut: F after the cut above R after the cut by more than 0.3.
+- Added line, depth: the injections counted after the cut number at least 97 percent of those counted before it (0.6). Counts against
+  the cut: under 95 percent. On CCD 3 the cut leaves R and removes 3 of 188.
+- Second statistic, fixed here from CCD 3 after its data: rho outside 0.765 to 1.121, the central 95 percent of rho over the 188
+  injections recovered on CCD 3. Predicted on CCD 4: no known body of snr 5 or more outside (0.7); at least 20 percent of the listed
+  reversed peaks outside (0.6); at most 12 percent of the injections above R outside (0.6). Counts against it: a body outside; under
+  15 percent of the reversed peaks outside.
+- Shell line: at least 40 percent of the listed reversed peaks have a best track at 77.8 au or beyond (0.7), against 4.1 percent of
+  the trial tracks (record 15). Counts against a shell excess that belongs to the search and not to CCD 3: under 15 percent.
+
+## 13. Masks within reach of the filter and the box, in weight and in score (2026-12-26T13:32:17Z)
+
+Reason: record 11 tested the 7 by 7 box of the stacked pixel alone. The matched filter spans 11 by 11 pixels, so a residual within
+8 pixels of a masked pixel can carry a box whose count is short, and the robust score sums u, which scales as the root of w, so a
+share of the weight understates a share of the score. Run: V4b7 and the 36 targets of record 11; per target along its track, the
+share of the weight sum W and of the score sum U from bins with a masked pixel or the cube border within 8 pixels of the stacked
+pixel, and the count of bins that carry weight.
+
+- Controls that can fail: W and the share from the 7 by 7 box equal record 11's at all 36 targets; robust recomputed from U and W
+  equals the 7 by 7 table within 1e-4.
+- Predicted: at (1844, 805) the share of U lies between 5 and 40 percent (0.6); at (105, 271) and (154, 137) it is under 10 percent
+  (0.8).
+- Counts against "masks do not make the peak": a share of U above 50 percent at that peak.
+
+## 14. The lower-middle box median at the reversed maximum (2026-12-26T13:35:03Z)
+
+Derivation: torch.nanmedian returns the lower of the two middle values of an even count, a positive offset of the residual of about
+sqrt(2 pi) sigma / (2 n): 0.026 sigma at 48 pixels and 0.052 sigma at 24. Record 13 shows the reversed peak that sets the threshold
+beside masked pixels and the cube border, where boxes are short. Run: reverse mode of cores (0, 1) and (0, 0) and forward mode of
+core (0, 1); V4, V4b7 and V4b5, each with the engine's box median and with the same box taking the mean of the two middle values;
+every target of record 9 in those groups at its 7 by 7 place and track, each background with its own empirical null from the
+retained null seed.
+
+- Controls that can fail: with the engine's median, robust under V4b7 equals the 7 by 7 table within 1e-4; at (105, 271), whose
+  boxes all hold 49 pixels, robust under V4b7 differs between the two medians by under 0.01.
+- Predicted: at (62, 345) the mean of the two middle values lowers robust by 0.05 to 0.4 under V4b7 (0.6), by 0.1 to 0.8 under V4b5
+  (0.6) and by under 0.1 under V4 (0.7).
+- Counts against the offset mattering: a change of snr at (62, 345) under 0.03 in absolute value at 7 by 7 and at 5 by 5.
+- What a positive result changes: the threshold at 7 by 7 falls to at most the larger of the corrected value and 7.037, the next
+  reversed peak. The 5 by 5 value is read on the 7 by 7 track, so it bounds and does not replace the 5 by 5 threshold.
+
+## 15. The trial share of the far shell, and the mask of the residual (2026-12-26T13:41:30Z)
+
+Reason: 123 of the 192 listed reversed peaks have a best track at 77.8 au or beyond; the baseline that decides whether that is an
+excess is the share of trial tracks at those distances, which no retained table held. And record 13 took the mask from the raw
+cube, while the temporal clean can drop further pixels. Run: V4b7, reverse mode of core (0, 1) and forward mode of cores (7, 3) and
+(0, 1): the trial tracks by distance, and the shares of record 13 at (62, 345), (1844, 805) and (105, 271) with the non-finite
+pixels of the stage 3 residual as the mask.
+
+- Control that can fail: with the raw mask the shares of U equal record 13's.
+- Predicted: the distances from 77.8 au hold under 15 percent of the trial tracks of each core (0.7). The share of U at (1844, 805)
+  with the residual's mask stays under 50 percent (0.7).
+- Counts against the shell excess: those distances holding half or more of the trial tracks. Counts against record 11's sentence
+  for (1844, 805): a share of U above 50 percent.
+- As first written the second read took pixels of zero weight as the mask. That is not evaluable: the weight is that of the filter
+  output, positive at a masked pixel with live neighbors and zero in every bin without support. The read was rerun with the
+  residual's mask under the same prediction and count-against line.
