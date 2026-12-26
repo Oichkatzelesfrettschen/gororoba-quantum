@@ -4,8 +4,8 @@ The ideal law of an operand's circuit gives each value x of the five data bits o
 dimension counts those values, so a majority vote of the selector for each x reads it without the ideal signs.
 ``jobs`` votes over every collected job of the kernel maps, ``echo_frames_job`` over the job of 2026-12-26. ``pairs``
 decides, for every pair e_i, e_j of A_4 to A_8, whether the alignment set on the n - 1 bits is an affine image of the
-initial segment {x < N}. The sign of the second unit cancels. The record holds integers; the wire correlation
-alone passes through floats before it is rounded.
+initial segment {x < N}. The sign of the second unit cancels. The record holds integers; the correlations
+pass through floats before they are rounded.
 
 Usage: "$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py [--out FILE | --check FILE | --self-test]
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import collections
 import functools
+import itertools
 import json
 import sys
 from fractions import Fraction
@@ -84,11 +85,57 @@ def jobs() -> list[dict[str, Any]]:
                     "operand": name.split("_", 1)[1],
                     "twice_exact": twice,
                     "twice_pooled": quarters(*pooled),
+                    "wrong_labels": [np.flatnonzero(p != e).tolist() for p, e in zip(pooled, exact, strict=True)],
                     "wrong_votes_of_64": int(sum((p != e).sum() for p, e in zip(pooled, exact, strict=True))),
                     "placements_exact": sum(e == twice for e in each),
                     "placements": len(each),
                 }
             )
+    return out
+
+
+def label_profiles() -> dict[str, Any]:
+    """Whether the labels that suffer follow the circuit or the processor.
+
+    The profile of a circuit is the contrast of the vote for each label. Profiles of one circuit name are correlated
+    between jobs. The null shifts the labels of one profile by 1 to 31 places. Correlations are stored in hundredths.
+    """
+    profiles: dict[tuple[str, str], Array] = {}
+    kind: dict[str, tuple[str, bool]] = {}
+    for run in RUNS:
+        folder = ROOT / "results/live" / run
+        record = json.loads((folder / "record.json").read_text(encoding="utf-8"))
+        group = record["groups"][0]
+        kind[run] = (group["backend"], record["submission"]["jobs"][0]["options"]["dynamical_decoupling"]["enable"])
+        measured = json.loads((folder / "collect.json").read_text(encoding="utf-8"))[1]["measured"]
+        for member in group["members"]:
+            law = np.array([float(v) for v in member["ideal"]])
+            if member["name"] in measured and law.size == 2 * LABELS:
+                found = np.atleast_2d(np.array(measured[member["name"]], dtype=float)).mean(0)
+                zero, one = found[:LABELS], found[LABELS:]
+                right = np.where(law[:LABELS] > law[LABELS:], zero, one)
+                profiles[run, member["name"]] = 2 * right / (zero + one) - 1
+    classes: dict[str, list[Array]] = collections.defaultdict(list)
+    for a, b in itertools.combinations(RUNS, 2):
+        (one_backend, one_echo), (other_backend, other_echo) = kind[a], kind[b]
+        if one_echo != other_echo:
+            label = "one job decoupled"
+        elif one_echo:
+            label = "both decoupled"
+        else:
+            label = f"none decoupled, {'same' if one_backend == other_backend else 'other'} backend"
+        for run, name in list(profiles):
+            if run == a and (b, name) in profiles:
+                shifts = [np.corrcoef(np.roll(profiles[a, name], s), profiles[b, name])[0, 1] for s in range(LABELS)]
+                classes[label].append(np.array(shifts))
+    out = {}
+    for label, rows in sorted(classes.items()):
+        mean = np.mean(rows, axis=0)
+        out[label] = {
+            "circuit_pairs": len(rows),
+            "mean_correlation_hundredths": round(100 * float(mean[0])),
+            "largest_of_31_shifts_hundredths": round(100 * float(np.abs(mean[1:]).max())),
+        }
     return out
 
 
@@ -145,6 +192,19 @@ def echo_frames_job() -> dict[str, Any]:
                         "label_chi_square_per_degree_hundredths": round(100 * spread / (4 * (LABELS - 1))),
                     }
                 )
+    halves = []
+    for echo in ("off", "on"):
+        for placement in range(5):
+            worst = 0
+            for four in itertools.combinations(forms()["frames"], 4):
+                wrong = 0
+                for arm in ("cplx-minus", "cplx-plus", "real-minus", "real-plus"):
+                    names = [f"e1pie26-{arm}-{echo}-{c}" for c in four]
+                    found = sum(counts[n][placement] for n in names)
+                    exact = ideal[names[0]][0::2] > ideal[names[0]][1::2]
+                    wrong += int(((found[0::2] > found[1::2]) != exact).sum())
+                worst = max(worst, wrong)
+            halves.append({"echo": echo, "placement": placement, "most_wrong_votes_of_128": worst})
     apart = [(a, b) for a in range(30) for b in range(a + 1, 30) if a // 6 != b // 6]
     mean = np.array([products[a, b] / circuits for a, b in apart])
     shots_total = circuits * int(counts[next(iter(counts))][0].sum())
@@ -152,6 +212,7 @@ def echo_frames_job() -> dict[str, Any]:
         "run": KINGSTON.name,
         "exact_dimension": 12,
         "cells": cells,
+        "four_of_eight_frames": halves,
         "wire_pairs_on_different_placements": len(apart),
         "wire_correlation_chi_square_per_degree_hundredths": round(100 * float((mean**2).mean()) * shots_total),
     }
@@ -228,34 +289,40 @@ def pairs(level: int) -> dict[str, Any]:
 
 
 def self_test() -> None:
-    """Calibrate segment_image: affine images of segments pass, and sets of known other type fail."""
-    rng = np.random.default_rng(0)
-    for bits in (3, 4, 5, 6):
-        space = 1 << bits
-        for size in range(space + 1):
-            columns = rng.integers(0, space, bits)
-            while (
-                len(
-                    {
-                        functools.reduce(int.__xor__, (int(c) for i, c in enumerate(columns) if x >> i & 1), 0)
-                        for x in range(space)
-                    }
-                )
-                < space
-            ):
-                columns = rng.integers(0, space, bits)
-            shift = int(rng.integers(0, space))
-            image = np.zeros(space, np.uint8)
-            for x in range(size):
-                image[functools.reduce(int.__xor__, (int(c) for i, c in enumerate(columns) if x >> i & 1), shift)] = 1
-            if not segment_image(image.tobytes(), bits):
-                raise AssertionError(f"an affine image of the segment of size {size} on {bits} bits was refused")
-    for bits, points in ((3, (0, 1, 2, 4)), (4, (0, 1, 2, 4)), (4, (0, 1, 2, 4, 8)), (4, (3, 7, 11, 12, 13, 14))):
+    """Calibrate segment_image: affine images of segments pass, and sets of known other type fail.
+
+    On 3 bits every affine bijection is tried. On 4 to 6 bits a fixed walk of shears and shifts generates the images.
+    """
+
+    def refuse(image: Array, bits: int, size: int) -> None:
+        if not segment_image(image.astype(np.uint8).tobytes(), bits):
+            raise AssertionError(f"an affine image of the segment of size {size} on {bits} bits was refused")
+
+    points = np.arange(8)
+    for columns in itertools.product(range(1, 8), repeat=3):
+        linear = np.bitwise_xor.reduce([np.where(points >> i & 1, c, 0) for i, c in enumerate(columns)])
+        if len(set(linear.tolist())) == 8:
+            for shift, size in itertools.product(range(8), range(9)):
+                image = np.zeros(8, np.uint8)
+                image[linear[:size] ^ shift] = 1
+                refuse(image, 3, size)
+    for bits in (4, 5, 6):
+        place = np.arange(1 << bits)
+        for step in range(200):
+            source, target = step % bits, (step * step + 1) % bits
+            if source != target:
+                place = place ^ ((place >> source & 1) << target)
+            place = place ^ (step % (1 << bits))
+            size = 7 * step % ((1 << bits) + 1)
+            image = np.zeros(1 << bits, np.uint8)
+            image[place[:size]] = 1
+            refuse(image, bits, size)
+    for bits, chosen in ((3, (0, 1, 2, 4)), (4, (0, 1, 2, 4)), (4, (0, 1, 2, 4, 8)), (4, (3, 7, 11, 12, 13, 14))):
         other = np.zeros(1 << bits, np.uint8)
-        other[list(points)] = 1
+        other[list(chosen)] = 1
         for values in (other, 1 - other):
             if segment_image(values.astype(np.uint8).tobytes(), bits):
-                raise AssertionError(f"{points} or its complement on {bits} bits passed as a segment")
+                raise AssertionError(f"{chosen} or its complement on {bits} bits passed as a segment")
     print("segment_image: images of segments pass, four other sets and their complements fail")
 
 
@@ -271,6 +338,7 @@ def main() -> int:
     record = {
         "schema": "kernel-sign-decode-v1",
         "jobs": jobs(),
+        "label_profiles": label_profiles(),
         "echo_frames_job": echo_frames_job(),
         "pairs": [pairs(n) for n in LEVELS],
     }

@@ -7,6 +7,10 @@
    "operand": "e1pe10",
    "twice_exact": 16,
    "twice_pooled": 16,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 1,
    "placements": 5
@@ -17,6 +21,10 @@
    "operand": "e1pe17",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 4,
    "placements": 5
@@ -27,6 +35,20 @@
    "operand": "e1pe18",
    "twice_exact": 24,
    "twice_pooled": 18,
+   "wrong_labels": [
+    [
+     4,
+     8,
+     12
+    ],
+    [
+     0,
+     4,
+     8,
+     12,
+     14
+    ]
+   ],
    "wrong_votes_of_64": 8,
    "placements_exact": 0,
    "placements": 5
@@ -37,6 +59,17 @@
    "operand": "e1pe24",
    "twice_exact": 24,
    "twice_pooled": 21,
+   "wrong_labels": [
+    [
+     5,
+     7
+    ],
+    [
+     1,
+     5,
+     7
+    ]
+   ],
    "wrong_votes_of_64": 5,
    "placements_exact": 0,
    "placements": 5
@@ -47,6 +80,23 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 15,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4,
+     5,
+     11,
+     15
+    ],
+    [
+     0,
+     4,
+     15,
+     16,
+     31
+    ]
+   ],
    "wrong_votes_of_64": 11,
    "placements_exact": 0,
    "placements": 5
@@ -57,6 +107,15 @@
    "operand": "e2pe27",
    "twice_exact": 8,
    "twice_pooled": 11,
+   "wrong_labels": [
+    [
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
    "wrong_votes_of_64": 3,
    "placements_exact": 2,
    "placements": 5
@@ -67,6 +126,10 @@
    "operand": "flip3_e1pe18",
    "twice_exact": 22,
    "twice_pooled": 22,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 1,
    "placements": 5
@@ -77,6 +140,20 @@
    "operand": "twin_e17me10",
    "twice_exact": 8,
    "twice_pooled": 12,
+   "wrong_labels": [
+    [
+     0,
+     15,
+     16,
+     20,
+     22
+    ],
+    [
+     16,
+     20,
+     22
+    ]
+   ],
    "wrong_votes_of_64": 8,
    "placements_exact": 1,
    "placements": 5
@@ -87,6 +164,10 @@
    "operand": "twin_e17me2",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 3,
    "placements": 5
@@ -97,6 +178,10 @@
    "operand": "xor_e1pe10",
    "twice_exact": -12,
    "twice_pooled": -12,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 5
@@ -107,6 +192,10 @@
    "operand": "xor_e1pe18",
    "twice_exact": -4,
    "twice_pooled": -4,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 5
@@ -117,6 +206,10 @@
    "operand": "ctrl_e1pe18",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 9,
    "placements": 11
@@ -127,6 +220,10 @@
    "operand": "ctrl_e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 11
@@ -137,6 +234,10 @@
    "operand": "move_e1pe18",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 11
@@ -147,6 +248,10 @@
    "operand": "move_e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 11
@@ -157,6 +262,10 @@
    "operand": "swap_e1pe18",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 8,
    "placements": 11
@@ -167,6 +276,10 @@
    "operand": "swap_e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 4,
    "placements": 11
@@ -177,6 +290,10 @@
    "operand": "xtwin_e1pe18",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 9,
    "placements": 11
@@ -187,6 +304,10 @@
    "operand": "xtwin_e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 11
@@ -197,6 +318,20 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 16,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4,
+     5
+    ],
+    [
+     1,
+     4,
+     5,
+     30
+    ]
+   ],
    "wrong_votes_of_64": 8,
    "placements_exact": 1,
    "placements": 7
@@ -207,6 +342,21 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 13,
+   "wrong_labels": [
+    [
+     1,
+     4,
+     5,
+     30
+    ],
+    [
+     0,
+     1,
+     4,
+     5,
+     30
+    ]
+   ],
    "wrong_votes_of_64": 9,
    "placements_exact": 2,
    "placements": 7
@@ -217,6 +367,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 7
@@ -227,6 +381,18 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 18,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4,
+     5
+    ],
+    [
+     5,
+     30
+    ]
+   ],
    "wrong_votes_of_64": 6,
    "placements_exact": 1,
    "placements": 7
@@ -237,6 +403,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 7
@@ -247,6 +417,15 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 21,
+   "wrong_labels": [
+    [
+     0,
+     5
+    ],
+    [
+     4
+    ]
+   ],
    "wrong_votes_of_64": 3,
    "placements_exact": 2,
    "placements": 10
@@ -257,6 +436,16 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 12,
+   "wrong_labels": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ]
+   ],
    "wrong_votes_of_64": 4,
    "placements_exact": 2,
    "placements": 10
@@ -267,6 +456,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 10
@@ -277,6 +470,17 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 19,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4
+    ],
+    [
+     0,
+     5
+    ]
+   ],
    "wrong_votes_of_64": 5,
    "placements_exact": 3,
    "placements": 10
@@ -287,6 +491,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 10
@@ -297,6 +505,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 3,
    "placements": 8
@@ -307,6 +519,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 3,
    "placements": 8
@@ -317,6 +533,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -327,6 +547,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 2,
    "placements": 8
@@ -337,6 +561,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -347,6 +575,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 4,
    "placements": 8
@@ -357,6 +589,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -367,6 +603,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -377,6 +617,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 4,
    "placements": 8
@@ -387,6 +631,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -397,6 +645,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -407,6 +659,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -417,6 +673,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -427,6 +687,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -437,6 +701,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -447,6 +715,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 8,
    "placements": 8
@@ -457,6 +729,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -467,6 +743,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 8,
    "placements": 8
@@ -477,6 +757,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -487,6 +771,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 8,
    "placements": 8
@@ -497,6 +785,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 3,
    "placements": 8
@@ -507,6 +799,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 3,
    "placements": 8
@@ -517,6 +813,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -527,6 +827,12 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 23,
+   "wrong_labels": [
+    [
+     1
+    ],
+    []
+   ],
    "wrong_votes_of_64": 1,
    "placements_exact": 3,
    "placements": 8
@@ -537,6 +843,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -547,6 +857,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -557,6 +871,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -567,6 +885,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -577,6 +899,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -587,6 +913,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 8,
    "placements": 8
@@ -597,6 +927,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -607,6 +941,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -617,6 +955,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 8,
    "placements": 8
@@ -627,6 +969,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -637,6 +983,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -647,6 +997,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -657,6 +1011,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -667,6 +1025,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 8,
    "placements": 8
@@ -677,6 +1039,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -687,6 +1053,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -697,6 +1067,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -707,6 +1081,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -717,6 +1095,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 7,
    "placements": 8
@@ -727,6 +1109,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -737,6 +1123,10 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 6,
    "placements": 8
@@ -747,6 +1137,10 @@
    "operand": "e1mie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 4,
    "placements": 8
@@ -757,6 +1151,10 @@
    "operand": "e1pe26",
    "twice_exact": 8,
    "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 3,
    "placements": 8
@@ -767,6 +1165,10 @@
    "operand": "e1pe3",
    "twice_exact": 0,
    "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
@@ -777,6 +1179,10 @@
    "operand": "e1pie26",
    "twice_exact": 24,
    "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 4,
    "placements": 8
@@ -787,11 +1193,37 @@
    "operand": "e1pie3",
    "twice_exact": 32,
    "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
    "wrong_votes_of_64": 0,
    "placements_exact": 5,
    "placements": 8
   }
  ],
+ "label_profiles": {
+  "both decoupled": {
+   "circuit_pairs": 231,
+   "mean_correlation_hundredths": 39,
+   "largest_of_31_shifts_hundredths": 15
+  },
+  "none decoupled, other backend": {
+   "circuit_pairs": 77,
+   "mean_correlation_hundredths": 50,
+   "largest_of_31_shifts_hundredths": 26
+  },
+  "none decoupled, same backend": {
+   "circuit_pairs": 33,
+   "mean_correlation_hundredths": 52,
+   "largest_of_31_shifts_hundredths": 21
+  },
+  "one job decoupled": {
+   "circuit_pairs": 385,
+   "mean_correlation_hundredths": 22,
+   "largest_of_31_shifts_hundredths": 25
+  }
+ },
  "echo_frames_job": {
   "run": "2026-12-26T055754.280399Z",
   "exact_dimension": 12,
@@ -955,6 +1387,58 @@
     "dimension_hundredths": 1200,
     "wrong_votes_of_128": 0,
     "label_chi_square_per_degree_hundredths": 209
+   }
+  ],
+  "four_of_eight_frames": [
+   {
+    "echo": "off",
+    "placement": 0,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 1,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 2,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 3,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 4,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 0,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 1,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 2,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 3,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 4,
+    "most_wrong_votes_of_128": 0
    }
   ],
   "wire_pairs_on_different_placements": 360,

@@ -68,7 +68,6 @@ def run_record(name: str) -> dict[str, Any]:
     ideal: dict[tuple[str, str], Array] = {}
     single = [0, 0]
     references, unfit, shuffled = 0, 0, [0, 0]
-    rng = np.random.default_rng(0)
     for entry, shots in zip(listed["circuits"], measured, strict=True):
         parts = Path(entry["file"]).stem.split("-")
         if len(parts) != 4 or parts[2] not in ("minus", "plus"):
@@ -90,9 +89,11 @@ def run_record(name: str) -> dict[str, Any]:
         pooled[key[0]][arm].append(found)
         single[0] += bool(((found[0] > found[1]) == exact)[reach].all())
         single[1] += 1
-        total = found.sum(0)
-        mixed = rng.multivariate_hypergeometric(total, int(found[0].sum()))
-        shuffled[0] += bool(((2 * mixed > total) == exact)[reach].all())
+        # The control pairs each label with the selector of the next shot, which keeps both marginals.
+        moved = np.array(shots["m"])
+        moved[:, -1] = np.roll(moved[:, -1], 1)
+        control = counts(moved.tolist())
+        shuffled[0] += bool(((control[0] > control[1]) == exact)[reach].all())
         shuffled[1] += 1
     rows = {}
     for operand, arms in sorted(pooled.items()):
