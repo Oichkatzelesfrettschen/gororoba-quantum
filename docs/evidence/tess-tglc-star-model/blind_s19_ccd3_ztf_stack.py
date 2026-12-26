@@ -564,6 +564,8 @@ def scan(top, weight, times, offsets, rates):
             value, ix = torch.where(root > 0, total * root, -torch.inf).max(0)
             argument = torch.where(value > best, (c * len(rates) + iy) * len(rates) + ix, argument)
             best = torch.maximum(best, value)
+        # the views hold this orbit's tables, which the card cannot keep beside the next orbit's
+        del tables, shades, views, dims, table, shade, view, dim
         if c % 20 == 0:
             print(f"  {c + 1}/{len(offsets)} {time.time() - began:.0f} s", flush=True)
     return best.cpu().numpy(), argument.cpu().numpy()
