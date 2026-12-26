@@ -21,6 +21,19 @@ has ker S_a = H_a. [`unit_eigenspace.py`](unit_eigenspace.py) checks it in integ
 In the terms of [Components](../stiefel-pfaffian-higher/README.md#components-at-n--6-to-9), (a, |a| u) is a Stiefel element, and it is a zero divisor exactly when the eigenvalue -|a|^2 of L_a^2 has multiplicity above 4. If Theorem 3.5
 held, f_6 would vanish at every such point.
 
+## Formalization
+
+gororoba-math proves in Lean, at commit `bef39df32`, in `lean/GororobaMath/CayleyDickson/UnitEigenspace.lean` (sha256 `63f06099c28884df5d707c6bb54e323558d18d00619089e86713d8f7da4a5826`):
+
+| Statement | Theorem |
+|---|---|
+| ker S_a = H_a for the witness, and its dimension is 4 | `mul_mul_eq_iff_mem_unitPlane`, `finrank_unit_eigenspace` |
+| Theorem 3.5 fails at n = 5 | `exists_doublyPure_without_perp_eigenvector` |
+| (a, +-2 u) and every pair (r a + 2 s u, s a - 2 r u) with r^2 + s^2 = 1, the pair that the proof of Corollary 4.5 builds, are left regular in A_6 | `injective_mulLeft_level_six`, `injective_mulLeft_rotated_pair` |
+| At every level: H_a lies in ker S_a, has dimension 4 for a != 0, and trace L_a^2 = -2^n abs(a)^2 | `mul_mul_eq_of_mem_unitPlane`, `finrank_unitPlane`, `trace_mulLeft_comp_mulLeft_of_re_eq_zero` |
+
+Not formalized: the sampled elements at n = 6 and 7, the element of Question 9.2, and the partners under "Open".
+
 ## Reconciliation with other statements
 
 - **An element of this kind is in print.** Question 9.2 of Biss, Christensen, Dugger and Isaksen (0905.2987) reports from a computer calculation that ((0, t), (t + i t, 1 + i + j)) of A_5 has the eigenvalue 1 with multiplicity 4. In coordinates
