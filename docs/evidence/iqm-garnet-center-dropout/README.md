@@ -76,12 +76,14 @@ here against 0.13 in the registered analysis, so the terms do not explain why th
 
 ## Refused in this search
 
-The first three checks were made on the same shots by code that is not retained; they are leads, and no claim rests on them. The figures of the
-fourth are in `result.json`.
+The checks were made on the same shots. The figures of the last are in `result.json`; the code of the others is not retained, so they are leads, and no claim rests on them.
 
 - **Shots filed under a neighboring circuit.** The share explained by the circuits one or two places before or after is no larger than that of any other circuit.
 - **A coherent exchange of |11> with the second excited state of QB8 at each CZ**, with free angles and phases from nine starts. It lowers the deviance of the coupler circuits to 8,654
   with 30 parameters, raises that of the framed e_1 + i e_10 circuits, and gives a correlation of 0.01 between the errors of two leaves where 0.07 to 0.10 is seen.
+- **A dropout that builds up.** The revised model leans too little to 1 on the compiled circuits with 29 CZ (0.020 ± 0.003) and slightly too much on those with 9 (−0.008 ± 0.006). QB8 leaving
+  from 1 at each CZ (0.024) and returning (0.17) lowers the deviance of the coupler circuits to 5,852 and keeps an early dropout of 0.094; without the early part it is 6,728 at best. On the
+  compiled e_1 + i e_10 circuits it stays behind the pulse model (258 and 246 against 148 and 154), so it does not join the operands either.
 - **Constant errors** of angle, phase, detuning, tilted axis and drive crosstalk. Seventeen parameters lower the sum by at most 4 percent.
 - **Drift.** The wrong readings of QB8 scatter by 0.028 and 0.030 between circuits, at a counting error near 0.007, and the
   correlation between neighbors in time is −0.18 and −0.03, where 32 independent circuits per job allow about 0.35 at two errors. Equal kernel circuits agree between the jobs. The scatter therefore belongs to the pulses of each circuit and stays unexplained.

@@ -18679,7 +18679,8 @@
       "boundary": "A description, not a cause: the shots return 0 or 1, and no third level was read; the time of the dropout is open. The deviance stays 6.7 times the degrees of freedom, and the model expects 368 shots with all leaves wrong and QB8 right where 299 are seen. The registered prediction for the compiled circuits fails on e_1 + i e_10: the model does not lie below the models without a dropout by two errors, and a loss of QB8 per pulse fits better there than a loss per CZ, so no single set of values carries both operands; a model with both losses, added later, does not either. The earlier registered order of three models on the framed circuits holds in part. Both jobs hold the same circuits, so the errors between circuits are understated. The log loss left in the framed kernel contrast, at most 0.14, was read during the search and is exploratory; it differs by 0.21 to 0.23 between the operands. Wrong readings of QB8 scatter by 0.03 between circuits, which no term explains. A share of lost shots that is equal in the selector circuits of an operand cancels in its reading; a share that differs is not bounded.",
       "documents": [
         "docs/evidence/iqm-garnet-center-dropout/README.md",
-        "docs/design/pauli-frame-spread.md"
+        "docs/design/pauli-frame-spread.md",
+        "docs/archive/reviews/iqm-center-dropout/README.md"
       ],
       "evidence": [
         {
