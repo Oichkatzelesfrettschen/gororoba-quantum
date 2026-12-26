@@ -602,7 +602,8 @@ def report(geo, args, best, argument, kept, rates):
         lines.append(
             f"{cell[0]:.0f}\t{cell[1]:.0f}\t{best.flat[at]:.3f}\t{x.flat[at]}\t{y.flat[at]}\t{s[4]:.2f}\t{s[5]:.6f}\t{rates[ix]:.2f}\t{rates[iy]:.2f}"
         )
-    null = np.array([v for k, v in values if k != home])
+    # a reversed path follows no body, so its home cell is a null cell too
+    null = np.array([v for k, v in values if args.reverse or k != home])
     if not null.size:
         raise ValueError("no null cell is covered")
     if not withheld and not args.reverse and home not in dict(values):
@@ -755,13 +756,15 @@ def verdict_stage(geo, args):
 
 
 def reading(tests):
-    """The registered reading of the tests; the reversed null is None when not run, which leaves the standard open."""
-    if not tests["above every offset cell"]:
+    """The registered reading of the tests; a test that was not run is None and leaves the discovery standard open."""
+    offset = tests["above every offset cell"]
+    if offset is None:
+        return "discovery standard not evaluated"
+    if not offset:
         return "noise"
-    done = [v for v in tests.values() if v is not None]
-    if not all(done):
+    if not all(v for v in tests.values() if v is not None):
         return "follow-up target"
-    if tests["above every reversed cell"] is None:
+    if any(v is None for v in tests.values()):
         return "above every offset cell; discovery standard not evaluated"
     return "discovery standard met"
 

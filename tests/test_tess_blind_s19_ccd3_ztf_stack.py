@@ -228,12 +228,19 @@ def test_image_weights_follow_noise_and_track(tmp_path):
         hdus.writeto(new)
     psf = z.names(ROW)[1][1]
     (tmp_path / "frames" / z.names(deep)[1][1]).write_bytes((tmp_path / "frames" / psf).read_bytes())
-    rows = [{**r, "btjd": str(z.T0)} for r in (ROW, deep, absent)]
-    trial = [5.0, -5.0, 39.0, 0.0, 0.0, 0.0]
-    weights = z.image_weights(Placed(tmp_path, [[0, 0], [0, 0], [0, 0]]), rows, trial)
+    rows = [{**r, "btjd": str(z.T0 + 10.0)} for r in (ROW, deep, absent)]
+    still = [0.0, 0.0, 39.0, 0.0, 0.0, 0.0]
+    weights = z.image_weights(Placed(tmp_path, [[0, 0], [0, 0], [0, 0]]), rows, still)
     require(weights[1] / weights[0] == pytest.approx(4.0, rel=1e-3) and weights[2] == 0.0)
-    moved = z.image_weights(Placed(tmp_path, [[0, 0], [360, 0], [0, 0]]), rows, trial)
-    require(moved[0] == weights[0] and moved[1] == 0.0)
+    # offset and rate each bring half the way to the image's edge: its map still holds data, the track does not
+    for trial, held in (
+        ([170, 0, 39, 0, 18.5, 0], False),
+        ([170, 0, 39, 0, 0, 0], True),
+        ([0, 0, 39, 0, 18.5, 0], True),
+    ):
+        moved = z.image_weights(Placed(tmp_path, [[0, 0], [0, 0], [0, 0]]), rows, trial)
+        require(moved[1] == pytest.approx(weights[1], rel=0.3) if held else moved[1] == 0.0)
+    require(z.frame_maps((tmp_path / "frames", deep, np.array([355.0, 0.0]), 60, CORNER, []))[2] > 0)
 
 
 def cells_file(path, home, others):
@@ -264,6 +271,8 @@ def test_reading_of_the_tests():
     require(z.reading({**tests, "above every reversed cell": False}) == "follow-up target")
     require(z.reading({**tests, "above every reversed cell": None, "point source": False}) == "follow-up target")
     require(z.reading({**tests, "above every offset cell": False}) == "noise")
+    require(z.reading({**tests, "above every offset cell": None}) == "discovery standard not evaluated")
+    require("not evaluated" in z.reading({**tests, "point source": None}))
 
 
 def report_on(tmp_path, best, reverse=False, unblind=True):
@@ -298,12 +307,24 @@ def test_report_writes_nothing_without_coverage(tmp_path):
     require(len(report_on(tmp_path, best, reverse=True)) == 80)
 
 
+def test_reversed_home_cell_is_a_null_cell(tmp_path, capsys):
+    best = np.full((2 * z.HALF, 2 * z.HALF), -np.inf)
+    best[z.HALF, z.HALF] = 5.0
+    require(len(report_on(tmp_path, best, reverse=True)) == 1)
+    require("null cells 1 " in capsys.readouterr().out)
+
+
 def test_epochs_are_the_first_middle_and_last_image(monkeypatch):
-    times = [z.T0 - 40.0, z.T0 - 3.0, z.T0 + 2.0, z.T0 + 45.0]
-    monkeypatch.setattr(identity.stack, "load_rows", lambda *_: [{"btjd": str(t)} for t in times])
+    times = [z.T0 - 40.0, z.T0 - 3.0, z.T0 + 20.0, z.T0 + 30.0, z.T0 + 45.0]
+
+    def rows(_, sense):
+        require(sense == "forward")
+        return [{"btjd": str(t)} for t in times]
+
+    monkeypatch.setattr(identity.stack, "load_rows", rows)
     monkeypatch.setattr(identity, "best_path", lambda _, t: np.stack([t, -t], 1))
     geo = argparse.Namespace(radec=lambda xy: (xy[:, 0], xy[:, 1]))
-    require(identity.epochs(geo) == [(times[k], times[k], -times[k]) for k in (0, 2, 3)])
+    require(identity.epochs(geo) == [(times[k], times[k], -times[k]) for k in (0, 1, 4)])
 
 
 class Stub:

@@ -9,6 +9,7 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | Advisor | d982cde66 | confirms the 18 dispositions but agy 2 and 11; five checks before the hosted round |
 | Codex, hosted | 2ee3f94d1 | 5 findings |
 | agy, delta read | a2e6cbd3d | 6 findings |
+| agy, second delta read | afc3c4504 | 5 findings |
 | opencode, `deepseek-v4.1-flash` (paid) | - | `not run`: the weekly allowance is spent |
 
 The first reader's run ended with exit 5: the state file shows other sessions' branch-tracking entries and worktrees in the shared repository configuration, and no change to
@@ -74,3 +75,16 @@ the reviewed tree.
 | The note does not say that the reversed-null guard changes the control's reading | fixed |
 
 The changes touch guards and tests. Rerun, both verdicts equal the retained files.
+
+## Second delta read
+
+| Finding | Disposition |
+|---|---|
+| `reading` counts a test that was not run as passed, unless it is the reversed null (P2) | fixed: any such test leaves the standard open. The last round's simplification had introduced it |
+| The image-weight test passes with the trial's offset or rate removed (P2) | fixed: offset and rate each carry half the way off the image |
+| The epoch test passes with the middle image taken by count, or with the reversed rows | fixed |
+| The note shortens the control's reading and places the stamp guard in a search map | fixed |
+| A reversed run that covers only the home cell is refused | fixed: that cell counts as a null cell there |
+
+21 deliberate faults now each fail a test, from a passing baseline: the scan's shifts, weights and floor (7), the cell and stamp guards (4), the image weights (5), the
+reading of the tests (3) and the epochs (2). Both verdicts again equal the retained files.
