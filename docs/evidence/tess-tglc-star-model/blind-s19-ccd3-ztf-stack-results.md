@@ -24,8 +24,8 @@ The blind search of TESS sector 19 found a real body, at JPL magnitude V 22.0 an
   recovers fewer at 22.2 because its rounding to whole pixels and rate steps costs about 15 percent of S.
 - **The code changed after the opening, in the readings made beside S.** The halves and the stacked width used linear resampling; with cubic resampling, as
   the filter uses, they are 11.14, 4.29 and 0.98 ([verdict.txt](blind-s19-ccd3/ztf-stack/verdict.txt)). [opened.txt](blind-s19-ccd3/ztf-stack/opened.txt)
-  keeps the first reading, and all four tests pass in both. Guards for an image without data, an absent PSF and a dropped night were added too; none occurs here. The search,
-  its cells and S are those of the opening.
+  keeps the first reading, and all four tests pass in both. Guards for an image without data, an absent PSF and a dropped night were added too; none of
+  them acts in a search map. The search, its cells and S are those of the opening.
 - The wording of the amendments was corrected after the opening as well: the control's filter maps had been built and their noise read when they were written.
 
 ## Checks after the cell was opened
@@ -37,6 +37,7 @@ No prediction precedes these ([blind_s19_ccd3_ztf_identity.py](blind_s19_ccd3_zt
 - **In both filters.** S is 11.21 in r and 4.75 in g.
 - **Brightness.** The flux on the path gives r = 21.96 +- 0.10 and g = 22.99 +- 0.22. Injected bodies return 90 to 94 percent of their flux (medians at
   the four magnitudes), which puts the source at r = 21.9 +- 0.1, with g - r = 1.0 +- 0.2.
+
 ## Identity
 
 JPL sb_ident returns 2018 PO175 at 0.46, 1.71 and 1.00 arcsec from the stack's track on 2019-10-22, 2019-12-11 and 2020-01-29, at V 22.0 to 22.1
