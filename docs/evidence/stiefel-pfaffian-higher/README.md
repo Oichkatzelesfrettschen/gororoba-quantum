@@ -317,8 +317,9 @@ elements again. Lean proves the statement ([Formalization](#formalization)). A c
 w = (p, q), a = p + i q, b = p - i q and D = a.b, so Q = z_s^2 + D. The coefficients of f_n in (a, b) lie in Z[i, 1/2].
 
 **A circle symmetry.** f_n(c a, b/c, z_s) = f_n(a, b, z_s) for every nonzero c. With w~ = e_s w, Moreno shows L_w L_(w~) + L_(w~) L_w = 0 and
-L_(w~)^2 = L_w^2, so L_(r w + r' w~)^2 = (r^2 + r'^2) L_w^2 (math/0512517, Section 2, the display after Corollary 2.5, there for r^2 + r'^2 = 1).
-The rotation multiplies a by c and b by 1/c, with c = r + i r' up to the sign of i. As L_z^2 = L_w^2 - z_s^2, it keeps det L_z^2 = Q^4 f_n^4 and Q. So f_n changes
+L_(w~)^2 = L_w^2, so L_(r w + r' w~)^2 = (r^2 + r'^2) L_w^2 (math/0512517, Corollaries 2.4 (1) and 2.5, there for real r^2 + r'^2 = 1).
+The identity is polynomial in r and r', so it holds for complex ones, and the pairs with r^2 + r'^2 = 1 give every nonzero c = r + i r', up to the
+sign of i. The rotation multiplies a by c and b by 1/c. As L_z^2 = L_w^2 - z_s^2, it keeps det L_z^2 = Q^4 f_n^4 and Q. So f_n changes
 by a fourth root of unity, which is 1 over C by continuity from c = 1, and then over K, since the coefficients lie in Z[i, 1/2]. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b.
 **An eigenvalue reading.** L_w acts on A_(n-1) over K, a space of dimension h = 2^(n-1), and det(L_w^2 - T) = (T + D)^4 f_n^4 at z_s^2 = T, both of degree h in T. So -D = -w.w is always an eigenvalue of L_w^2, with multiplicity at least 4, and a Stiefel
 element z with D != 0 is a zero divisor exactly when that (algebraic) multiplicity is above 4. For real w the matrix L_w^2 is symmetric, and the multiplicity
@@ -337,11 +338,12 @@ irreducible over the closure of F_p on the plane, and then on the whole space, s
 would be c v^2 with c in F_p and v in the function field over F_p. At a smooth F_p-point with D != 0 the local ring is a discrete valuation ring in which v is a unit, so the
 character of -D there would be that of c. Both characters occur, so the preimage of the plane curve is irreducible. Let P be such a point. The two points (P, z_s) with
 z_s^2 = -D(P) lie on that preimage and are smooth on {Q = g = 0}, since dg is nonzero at P and dQ/dz_s = 2 z_s is nonzero. So each lies on one component of
-{Q = g = 0} alone, the one that holds the preimage. The projection to (a, b) is finite, so every component has the dimension of {g = 0}, maps onto it and holds a point
+{Q = g = 0} alone, the one that holds the preimage. The projection to (a, b) is finite and flat (free of rank 2), so every component has the dimension of {g = 0}, maps onto it and holds a point
 over P. So there is one component.
 
-*The lift.* Q and g are homogeneous and define a projective scheme over the localization O of Z[i] at a prime over p. Q, g is a regular sequence modulo p, so the scheme
-is flat over O, and its special fiber is geometrically integral: irreducible by the last step, smooth at some point and Cohen-Macaulay, hence reduced. For a proper flat morphism of
+*The lift.* Q and g are homogeneous and define a projective scheme over the localization O of Z[i] at the prime (p, i - iota), with iota the
+square root of -1 that the script fixes modulo the odd prime p. Q, g is a regular sequence modulo p, so the scheme
+is flat over O, and its special fiber is geometrically integral: irreducible by the last step, smooth at (P : z_s), where P is nonzero since D(P) is, and Cohen-Macaulay, hence reduced. For a proper flat morphism of
 finite presentation the points with a geometrically integral fiber form an open set (EGA IV 12.2.4 (viii)), so the generic fiber is geometrically integral, and so is its cone. []
 
 | n | primes | degree of g | g on the plane | D divides g |

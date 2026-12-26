@@ -21,7 +21,7 @@ from parallel import ordered_map  # noqa: E402
 # (n, prime); every prime is 1 modulo 4, so it has a square root of -1.
 RUNS = ((6, 500000041), (6, 1000000009), (7, 500000041), (8, 500000041))
 POINTS = 6
-TABLES = {}
+TABLES: dict[int, np.ndarray] = {}
 
 
 def require(ok, message):
@@ -162,7 +162,7 @@ def run(n, p):
         for q, _ in flint.nmod_poly(line, p).factor()[1]:
             if q.degree() == 1:
                 y = int(-q[0] / q[1])
-                smooth = int(g.derivative(0)(x, y)) or int(g.derivative(1)(x, y))
+                smooth = int(g.derivative(1)(x, y))
                 value = int(d(x, y))
                 if smooth and value:
                     found.append([x, y, 1 if pow(p - value, (p - 1) // 2, p) == 1 else -1])
@@ -188,11 +188,18 @@ def derivative_at_zero(values, p):
     return total % p
 
 
+def require_smooth(values, p):
+    """The values of h on the line through a zero along the second axis; h = -D g with D != 0 there."""
+    require(derivative_at_zero(values, p) != 0, "no smoothness along the second axis")
+
+
 def check_points(row):
     """Each retained point is a smooth zero of g with D != 0 and the stated character of -D, evaluated anew."""
     n, p = row["n"], row["prime"]
     found = row["smooth_points_with_character_of_minus_d"]
-    require(len(found) >= POINTS and all(0 <= x < p and 0 <= y < p for x, y, _ in found), "point coordinates")
+    require(all(type(v) is int for q in found for v in q), "a point holds a value that is no integer")
+    require(len({(x, y) for x, y, _ in found}) == len(found) >= POINTS, "too few or repeated points")
+    require(all(0 <= x < p and 0 <= y < p for x, y, _ in found), "point coordinates")
     for (h, d), (*_, c) in zip(
         ordered_map(on_quadric, [plane_point(n, p, x, y) for x, y, _ in found]), found, strict=True
     ):
@@ -202,7 +209,7 @@ def check_points(row):
     lines = [plane_point(n, p, x, (y + s) % p) for x, y, _ in found for s in range(size)]
     values = [h for h, _ in ordered_map(on_quadric, lines)]
     for k in range(len(found)):
-        require(derivative_at_zero(values[k * size : (k + 1) * size], p) != 0, "no smoothness along the second axis")
+        require_smooth(values[k * size : (k + 1) * size], p)
 
 
 def validate_row(r):
@@ -230,6 +237,7 @@ def self_test():
     ctx = flint.nmod_mpoly_ctx.get(("x", "y"), p, "lex")
     x, y = ctx.gens()
     require(len(((x * x + y + 1) * (x + y * y + 3)).factor()[1]) == 2, "a product is split")
+    require(derivative_at_zero([(7 + 2 * s**3) % p for s in range(6)], p) == 0, "a zero derivative is seen")
     require(derivative_at_zero([(3 + 5 * s + 2 * s**3) % p for s in range(6)], p) == 5, "derivative at zero")
     good = run(6, p)
     validate_row(good)
@@ -237,19 +245,26 @@ def self_test():
     points = "smooth_points_with_character_of_minus_d"
     moved = [[x + 1, y, c] for x, y, c in good[points]]
     flipped = [[x, y, -c] for x, y, c in good[points]]
+    repeated = [good[points][0]] * len(good[points])
     for check, key, bad in (
         (validate_row, "factors_g", [[6, 1], [6, 1]]),
         (validate_row, "d_divides_g", True),
         (validate_row, "degree_h", 13),
         (check_points, points, moved),
         (check_points, points, flipped),
+        (check_points, points, repeated),
     ):
         try:
             check({**good, key: bad})
         except ValueError:
             continue
         raise RuntimeError(f"accepted a wrong {key}")
-    print("self-test: 9 controls pass")
+    try:
+        require_smooth([5 * s**2 % p for s in range(15)], p)
+    except ValueError:
+        print("self-test: 12 controls pass")
+        return
+    raise RuntimeError("accepted a singular zero")
 
 
 def main():
@@ -264,6 +279,7 @@ def main():
         return
     retained = json.loads(args.check.read_text(encoding="utf-8"))["runs"] if args.check else []
     rows = [run(n, p) if n < 8 or args.out else retained[k] for k, (n, p) in enumerate(RUNS)]
+    require(set(rows[-1]) == set(rows[0]) and rows[-1]["symmetry"] == symmetry(*RUNS[-1]), "the row of n = 8")
     record = {"schema": "stiefel-components-v1", "runs": rows}
     validate(record)
     check_points(rows[-1])

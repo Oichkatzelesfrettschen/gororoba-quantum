@@ -82,7 +82,7 @@ per multiplicity pattern.
    holds on a non-empty open subset of each of those five orbits, and 28 is their generic value by the bound above.
 
 6. **The phase preserves every observable.** The phase `z -> (c + i s) z` with real `c^2 + s^2 = 1` sends `y` to `c y + s (ye)`. Moreno shows that
-   `L_y` and `L_(ye)` anticommute and have equal squares (math/0512517, Section 2, the display after Corollary 2.5), so `L_(c y + s ye)^2 = L_y^2`. The
+   `L_y` and `L_(ye)` anticommute and have equal squares (math/0512517, Corollaries 2.4 (1) and 2.5), so `L_(c y + s ye)^2 = L_y^2`. The
    observables are functions of `L_y^2` and `N`, since `L_y` is skew and so has the nullity of its square, and those of `R_y` follow by item 2. The left
    kernel itself is the same subspace.
 

@@ -5520,6 +5520,20 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-unit-eigenspace/unit_eigenspace.py --check",
+      "name": "core-cd-unit-eigenspace",
+      "seconds": 1.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-unit-eigenspace/unit_eigenspace.py --self-test",
+      "name": "core-cd-unit-eigenspace-self-test",
+      "seconds": 0.5
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --check docs/evidence/stiefel-pfaffian-higher/components.json",
       "name": "core-stiefel-components",
       "seconds": 21.9,

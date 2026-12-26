@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 from cd_core import cd_sign  # noqa: E402
+from parallel import ordered_map  # noqa: E402
 
 
 def require(ok, message):
@@ -28,20 +29,22 @@ def size(p, n, first=-1):
     return 2 * x
 
 
-def flip_sizes(n):
-    """|F_p| for every row, as the distance of row p to its closest affine function (Walsh transform); n >= 4."""
+def flip_size(item):
+    """|F_p| as the distance of row p to its closest affine function (Walsh transform); n >= 4."""
+    n, p = item
     d = 1 << n
-    out = []
-    for p in range(d):
-        w = [cd_sign(d, p, q) for q in range(d)]
-        step = 1
-        while step < d:
-            for i in range(0, d, 2 * step):
-                for j in range(i, i + step):
-                    w[j], w[j + step] = w[j] + w[j + step], w[j] - w[j + step]
-            step *= 2
-        out.append((d - max(map(abs, w))) // 2)
-    return out
+    w = [cd_sign(d, p, q) for q in range(d)]
+    step = 1
+    while step < d:
+        for i in range(0, d, 2 * step):
+            for j in range(i, i + step):
+                w[j], w[j + step] = w[j] + w[j + step], w[j] - w[j + step]
+        step *= 2
+    return (d - max(map(abs, w))) // 2
+
+
+def flip_sizes(n):
+    return ordered_map(flip_size, [(n, p) for p in range(1 << n)])
 
 
 def degree(bits, variables):
@@ -69,20 +72,26 @@ def doubled(f, p, q):
     return f[p0][q0] ^ (qh & t(p0, q0)) ^ (ph & (1 ^ int(q0 == 0))) ^ (ph & qh)
 
 
+def check_doubling(m):
+    f, g = bits(m), bits(m + 1)
+    require(all(g[p][q] == doubled(f, p, q) for p in range(2 << m) for q in range(2 << m)), f"doubling at m = {m}")
+
+
+def check_degrees(n):
+    f, d = bits(n), 1 << n
+    require(degree([f[p][q] for p in range(d) for q in range(d)], 2 * n) == n, f"degree of f_{n}")
+    if n < 6:
+        s = [f[p][q] ^ f[p ^ q][r] ^ f[q][r] ^ f[p][q ^ r] for p in range(d) for q in range(d) for r in range(d)]
+        require(degree(s, 3 * n) == n, f"degree of the associator sign at n = {n}")
+
+
 def check():
     for n in range(4, 10):
         sizes = flip_sizes(n)
         require(sizes == [size(p, n) for p in range(1 << n)], f"closed form at n = {n}")
         require(max(sizes) == sizes[9] == 2 ** (n - 2) - 2, f"maximum at n = {n}")
-    for m in range(1, 8):
-        f, g = bits(m), bits(m + 1)
-        require(all(g[p][q] == doubled(f, p, q) for p in range(2 << m) for q in range(2 << m)), f"doubling at m = {m}")
-    for n in range(3, 8):
-        f, d = bits(n), 1 << n
-        require(degree([f[p][q] for p in range(d) for q in range(d)], 2 * n) == n, f"degree of f_{n}")
-        if n < 6:
-            s = [f[p][q] ^ f[p ^ q][r] ^ f[q][r] ^ f[p][q ^ r] for p in range(d) for q in range(d) for r in range(d)]
-            require(degree(s, 3 * n) == n, f"degree of the associator sign at n = {n}")
+    ordered_map(check_doubling, list(range(1, 8)))
+    ordered_map(check_degrees, list(range(3, 8)))
     print("closed forms: pass")
 
 

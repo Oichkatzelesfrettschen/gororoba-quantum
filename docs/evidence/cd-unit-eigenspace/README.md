@@ -1,0 +1,38 @@
+# The unit eigenspace of left multiplication, and a theorem that fails at dimension 32
+
+For a doubly pure a of A_n put S_a = L_a^2 + |a|^2. Its kernel always holds the four-dimensional H_a = span(e_0, a, a u, u), with u = e_(2^(n-1)) the newest unit. Moreno (math/0512517, Theorem 3.5) states that for
+n >= 3 it holds a nonzero vector orthogonal to H_a as well, that is, 1 is in Spec(a). **At n = 5 this is false.** The element
+
+    a = e_1 + e_2 + e_12 + e_25,   |a|^2 = 4,
+
+has ker S_a = H_a. [`unit_eigenspace.py`](unit_eigenspace.py) checks it in integers.
+
+## Result
+
+1. **The witness.** With b = a u = -e_9 + e_17 + e_18 + e_28, F = a a^T + b b^T + 4 e_0 e_0^T + 4 e_16 e_16^T is four times the orthogonal projection onto H_a. An integer matrix T, a polynomial in S_a with
+   entries of absolute value at most 7, satisfies T S_a = 16 - 4 F. So S_a x = 0 gives 4 x = F x, and x lies in H_a.
+2. **Corollary 3.6 fails with it.** It states dim ker S_a >= 8; the dimension here is 4. Two fixed elements at each of n = 5, 6 and 7 also give 4, and two at each of n = 3 and 4 give 8.
+3. **The gap in the proof.** The proof assumes ker S_a = H_a, notes that S_a is symmetric on the orthogonal complement of H_a, and concludes <S_a x, x> != 0 for every nonzero x there. That holds for a definite S_a. But
+   trace L_a^2 = -2^n |a|^2, since every row of L_a has squared length |a|^2 and L_a is skew, so trace S_a = 0, on the complement as well, and a nonzero S_a is indefinite there.
+4. **What stays true.** 1 is the mean of the 2^n eigenvalues of -L_a^2 / |a|^2, for every n. For that reason some nonzero x orthogonal to H_a has |a x| = |a| |x| (Lemma 3.4). It is an eigenvector only when a further condition holds.
+   So the theorem takes a mean for a member of the spectrum.
+5. **One step of Corollary 4.5 fails.** Its proof uses that (a, -|a| u) is a zero divisor of A_(n+1) for every doubly pure a. For the witness, e_1 + e_2 + e_12 + e_25 +- 2 e_48 is invertible in A_6.
+
+In the terms of [Components](../stiefel-pfaffian-higher/README.md#components-at-n--6-7-and-8), (a, |a| u) is a Stiefel element, and it is a zero divisor exactly when the eigenvalue -|a|^2 of L_a^2 has multiplicity above 4. If Theorem 3.5
+held, f_6 would vanish at every such point.
+
+## Reconciliation with other statements
+
+- Biss, Christensen, Dugger and Isaksen (0905.2987, Proposition 3.13) state that 1 is an eigenvalue of every nonzero a. That is true: H_a itself lies in the eigenspace. Moreno's Spec(a) leaves H_a out.
+- The [associator record](../a5-associator-observables/README.md) proves rank S_a <= 28 at n = 5 and finds rank 28 at sampled points of six strata, which already excludes Theorem 3.5.
+- Corollaries 2.4 and 2.5 of the same paper, which other records use, do not depend on Theorem 3.5. Theorem 4.4 assumes that lambda is in Spec(a) and stands.
+
+## Open
+
+- **Corollary 4.5 itself**: for every pure unit a in A_n some unit b orthogonal to a makes (a, b) a zero divisor. It holds for doubly pure a by Proposition 4.3. For the others it has no proof now. A float search at n = 5
+  ([`partner_search.py`](partner_search.py)) finds a partner for each of ten fixed a, which suggests that the statement is true.
+- An element with ker S_a = H_a for every n >= 5. The sample covers n = 5, 6 and 7.
+
+## Replay
+
+`"$PYTHON" -B -W error docs/evidence/cd-unit-eigenspace/unit_eigenspace.py --check` and `--self-test` take about a second each.

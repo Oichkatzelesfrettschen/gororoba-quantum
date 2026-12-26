@@ -154,8 +154,8 @@ f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) at n = m + 1 is 1 + [q' = 0] + [r'
 
 **Closed form.** Let n >= 3 and p != 0. Along the recursion of S2, 0 lies in F(p) exactly when p does: true for the seed {0, p} and for {0, D}; the step 0 < p < D keeps both
 memberships, and the step to D + p' reverses both. If both lie in F, the next size is 2|F| - 2, and otherwise 2|F| + 2, in either step. So |F_p| = 2x, where x starts at 1 at the seed
-(the bits p mod 8 if nonzero, else the lowest set bit of p), each higher bit up to n - 1 replaces x by 2x + e, e starts at -1, and e changes sign after each bit 1. The sign e is the
-parity of the bits read above the seed, which is the Gray-code form that the red team reported. []
+(the bits p mod 8 if nonzero, else the lowest set bit of p), each higher bit up to n - 1 replaces x by 2x + e, e starts at -1, and e changes sign after each bit 1. The sign e is
+(-1)^(1 + k), with k the number of bits 1 read above the seed, which is the Gray-code form that the red team reported. []
 
 **Attainment.** For p = 8 + r with 1 <= r <= 7 the sizes at n = 4, 5, 6, ... are 2, 6, 14, ...: bit 3 gives x = 1 and turns e to +1, and every later bit is 0. So
 max |F_p| = 2^(n-2) - 2 for every n >= 4. []
