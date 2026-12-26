@@ -335,20 +335,27 @@ def test_epochs_are_the_first_middle_and_last_image(monkeypatch):
 
 
 class Stub:
-    field = "target"
-
-    def __init__(self, work):
-        self.work = work
+    def __init__(self, work, field="target"):
+        self.work, self.field = work, field
 
 
 @pytest.mark.parametrize(
-    ("reverse", "unblind", "hidden"), [(False, False, True), (True, False, False), (False, True, False)]
+    ("field", "reverse", "unblind", "hidden"),
+    [
+        ("target", False, False, True),
+        ("target", True, False, False),
+        ("target", False, True, False),
+        ("ccd4", False, False, True),
+        ("ccd4", True, False, False),
+        ("ccd4", False, True, False),
+        ("xv50", False, False, False),
+    ],
 )
-def test_target_cell_stays_withheld_until_unblinded(tmp_path, capsys, reverse, unblind, hidden):
+def test_target_cell_stays_withheld_until_unblinded(tmp_path, capsys, field, reverse, unblind, hidden):
     best = np.random.default_rng(63230).normal(4.0, 0.2, (2 * z.HALF, 2 * z.HALF))
     best[z.HALF + 3, z.HALF - 5] = 99.0
     args = argparse.Namespace(reverse=reverse, unblind=unblind, inject=None)
-    z.report(Stub(tmp_path), args, best, np.zeros(best.shape, int), [[0, 0, 0, 0, 39.0, 0.0]], np.zeros(1))
+    z.report(Stub(tmp_path, field), args, best, np.zeros(best.shape, int), [[0, 0, 0, 0, 39.0, 0.0]], np.zeros(1))
     text = capsys.readouterr().out + "".join(p.read_text() for p in tmp_path.glob("*.tsv"))
     saved = np.load(next(tmp_path.glob("*-best.npz")))["best"]
     require(("99.0" not in text) == hidden)
@@ -366,6 +373,17 @@ def test_reversed_path_keeps_place_and_rate_and_turns_the_rest():
     line = ahead[2] + np.outer(times - z.T0, ahead[3] - ahead[1])
     require(ahead + back == pytest.approx(2 * line, abs=1e-6))
     require(np.abs(ahead - line).max() > 30)
+
+
+def test_each_target_draws_its_bodies_from_its_own_seed():
+    def drawn(field):
+        geo = argparse.Namespace(field=field, member=lambda distance, radial: (distance, radial))
+        return [(c, tuple(o), tuple(r), s) for c, o, r, s in z.bodies_for(geo, z.MAGNITUDES[1])]
+
+    require(len(drawn("ccd4")) == z.BODIES)
+    require(drawn("ccd4") == drawn("ccd4"))
+    require(drawn("target") == drawn("xv50"))
+    require(not {b[1] for b in drawn("ccd4")} & {b[1] for b in drawn("target")})
 
 
 def test_cells_do_not_touch_the_home_disc():
