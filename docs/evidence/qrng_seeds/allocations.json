@@ -3636,22 +3636,6 @@
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
-   "index": 61,
-   "value": 26804,
-   "script": "gororoba_quantum/live_run.py",
-   "flag": "--seed-transpiler",
-   "experiment": "2026-12-26T012736.461313Z"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
-   "index": 62,
-   "value": 58425,
-   "script": "gororoba_quantum/live_run.py",
-   "flag": "--seed-simulator",
-   "experiment": "2026-12-26T012736.461313Z"
-  },
-  {
-   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 40,
    "value": 23473,
    "script": "scripts/iqm_grover4_depth_case.py",
@@ -3689,6 +3673,30 @@
    "script": "scripts/iqm_kernel_frames.py",
    "flag": "JOBS",
    "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 61,
+   "value": 26804,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-26T012736.461313Z",
+   "resubmissions": [
+    "2026-12-26T055030.261598Z"
+   ],
+   "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 62,
+   "value": 58425,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-26T012736.461313Z",
+   "resubmissions": [
+    "2026-12-26T055030.261598Z"
+   ],
+   "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",

@@ -566,7 +566,9 @@ def file_scan(path: str) -> Scan:
     return ([], [], []) if text is None else (text_claims(text), *text_references(text))
 
 
-def manifest_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str], set[str]]:
+def manifest_scan(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]], set[str]]:
     """runtime_consumption and claimed_records of the root from one pass over its files."""
     paths = manifest_files(manifest_root)
     scans = parallel.ordered_map(file_scan, paths)
@@ -575,7 +577,9 @@ def manifest_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consum
 
 
 @functools.cache
-def tree_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str], set[str]]:
+def tree_scan(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]], set[str]]:
     """manifest_scan of the root, read once per process; callers treat the result as read-only. Every check of the
     tree reads the same retained files, several gigabytes: one pass took 20 to 42 s on the macOS arm64 runner and 2
     to 6 s on Linux arm64 (hypothesis: the macOS runner's page cache cannot hold the tree)."""
@@ -587,9 +591,11 @@ def tree_claims() -> set[str]:
     return set(tree_scan(MANIFEST_ROOT)[2])
 
 
-def runtime_consumption(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str]]:
+def runtime_consumption(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]]]:
     """(record, index) -> the (script, flag, experiment) keys of every retained qrng reference, and the
-    files that carry a qrng reference no seed_source entry under the root declares."""
+    references of each file that no seed_source entry under the root declares."""
     paths = manifest_files(manifest_root)
     return consumption(manifest_root, paths, parallel.ordered_map(file_references, paths))
 
@@ -598,7 +604,7 @@ def consumption(
     manifest_root: Path,
     paths: list[str],
     references: list[tuple[list[tuple[str, int]], list[tuple[str, int, Consumer]]]],
-) -> tuple[dict[tuple[str, int], set[Consumer]], list[str]]:
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]]]:
     """runtime_consumption from the per-file references of paths, in the order of paths."""
     consumed: dict[tuple[str, int], set[Consumer]] = {}
     mentions: dict[str, set[tuple[str, int]]] = {}
@@ -609,7 +615,7 @@ def consumption(
             consumed.setdefault((record_path, index), set()).add(consumer)
     # A replay command, a wrapper manifest (scripts/kaggle_run.py submission.json args) or a copy may repeat a
     # reference; a reference that no seed_source under the root declares is stray.
-    stray = [path for path, found in mentions.items() if found - set(consumed)]
+    stray = {path: rest for path, found in mentions.items() if (rest := found - set(consumed))}
     return consumed, stray
 
 
@@ -635,14 +641,23 @@ def ledger_consumers(row: dict[str, Any], problems: list[str]) -> set[Consumer]:
 
 def check_runtime(
     consumed: dict[tuple[str, int], set[Consumer]],
-    stray: list[str],
+    stray: dict[str, set[tuple[str, int]]],
     runtime: list[dict[str, Any]],
     allocations: list[dict[str, Any]],
     claimed: set[str],
     read_record: Callable[[str], dict[str, Any]],
 ) -> None:
-    """Every retained qrng reference has one consumer and one ledger row, and every ledger row one reference."""
-    problems = [f"{path}: a qrng reference outside a seed_source entry" for path in stray]
+    """Every retained qrng reference has one consumer and one ledger row, and every ledger row one reference.
+
+    A written case (case_meta.json) names every seed of its run, so it may also name an index that an allocation row
+    gives to a code literal.
+    """
+    literals_of_code = {(row["record"], row["index"]) for row in allocations if "name" in row}
+    problems = [
+        f"{path}: a qrng reference outside a seed_source entry"
+        for path, rest in stray.items()
+        if Path(path).name != "case_meta.json" or rest - literals_of_code
+    ]
     code = {(row["record"], row["index"]) for row in allocations}
     rows: dict[tuple[str, int], dict[str, Any]] = {}
     for row in runtime:
@@ -1325,33 +1340,37 @@ def runtime_self_test(record_path: str, record: dict[str, Any]) -> int:
 
     def run(
         consumed: dict[tuple[str, int], set[Consumer]],
-        stray: list[str],
+        stray: dict[str, set[tuple[str, int]]],
         rows: list[dict[str, Any]],
         code: list[dict[str, Any]],
         claimed: set[str],
     ) -> None:
         check_runtime(consumed, stray, rows, code, claimed, lambda path: record)
 
-    run(consumed, [], [row], [], set())
+    run(consumed, {}, [row], [], set())
+    literal = {"path": "scripts/y.py", "name": "SEED", "value": record["values"][0], "record": record_path, "index": 0}
+    named = {(record_path, 0)}
+    run(consumed, {"results/a/case_meta.json": named}, [row], [literal], set())
     resubmitted = {(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}
-    run(resubmitted, [], [dict(row, resubmissions=["case-b"], envelope="docs/design/x.md")], [], set())
+    run(resubmitted, {}, [dict(row, resubmissions=["case-b"], envelope="docs/design/x.md")], [], set())
     refusals = {
-        "outside a seed_source": (consumed, ["results/x.json"], [row], [], set()),
-        "experiments": ({(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}, [], [row], [], set()),
-        "no runtime ledger row": (consumed, [], [], [], set()),
-        "is not index": (consumed, [], [dict(row, value=value + 1)], [], set()),
-        "also seeds a code literal": (consumed, [], [row], [{"record": record_path, "index": 1}], set()),
-        "belongs to a case": (consumed, [], [row], [], {Path(record_path).name}),
-        "no retained reference": ({}, [], [row], [], set()),
-        "another consumer": (consumed, [], [dict(row, experiment="case-b")], [], set()),
+        "outside a seed_source": (consumed, {"results/x.json": named}, [row], [literal], set()),
+        "case_meta.json: a qrng reference": (consumed, {"results/a/case_meta.json": named}, [row], [], set()),
+        "experiments": ({(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}, {}, [row], [], set()),
+        "no runtime ledger row": (consumed, {}, [], [], set()),
+        "is not index": (consumed, {}, [dict(row, value=value + 1)], [], set()),
+        "also seeds a code literal": (consumed, {}, [row], [{"record": record_path, "index": 1}], set()),
+        "belongs to a case": (consumed, {}, [row], [], {Path(record_path).name}),
+        "no retained reference": ({}, {}, [row], [], set()),
+        "another consumer": (consumed, {}, [dict(row, experiment="case-b")], [], set()),
         "without the envelope": (
             {(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}},
-            [],
+            {},
             [dict(row, resubmissions=["case-b"])],
             [],
             set(),
         ),
-        "repeats an experiment": (consumed, [], [dict(row, resubmissions=["case-a"], envelope="d.md")], [], set()),
+        "repeats an experiment": (consumed, {}, [dict(row, resubmissions=["case-a"], envelope="d.md")], [], set()),
     }
     for fragment, arguments in refusals.items():
         try:

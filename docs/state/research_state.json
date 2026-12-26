@@ -4879,6 +4879,13 @@
       "run": "results/quandela/runs/2026-12-14T031935Z-qpu_belenos-gauge_direct-job-01",
       "family": "gauge_direct",
       "question": "Does the energy of the same ring, read in its own eigenbasis, stay constant and agree with the sum of three other settings within 0.15, in two port orders?"
+    },
+    {
+      "id": "ibm-kingston-kernel-echo-frames",
+      "provider": "ibm",
+      "run": "results/live/2026-12-26T055754.280399Z",
+      "family": "kernel_echo_frames",
+      "question": "Do the phase errors that lower the contrast of the six-qubit A_5 kernel circuit e1pie26 on Kingston arise in the waits between gates or in the gates?"
     }
   ],
   "claims": [

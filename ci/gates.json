@@ -4263,6 +4263,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_rule.py --run results/live/2026-12-26T055754.280399Z | cmp - results/live/2026-12-26T055754.280399Z/analysis.json",
+      "name": "core-ibm-echo-frames-analysis",
+      "seconds": 3.0,
+      "replays": [
+        "results/live/2026-12-26T055754.280399Z/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
+      "name": "core-ibm-echo-frames-placements",
+      "seconds": 3.0,
+      "replays": [
+        "results/live/2026-12-26T055754.280399Z/placements.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_center_dropout.py --check",
       "name": "core-iqm-center-dropout",
       "seconds": 17.8,
