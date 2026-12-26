@@ -286,7 +286,8 @@ def check():
         all(values <= {0, size} for size, values in spectrum(found, 0).items()),
         "an eigenvalue on the even characters that is neither 0 nor the number of steps",
     )
-    require(any(value < 0 for values in spectrum(found, 1).values() for value in values), "odd characters")
+    negative = {value for values in spectrum(found, 1).values() for value in values if value < 0}
+    require(negative == {-8, -4, -2}, "the negative sums of odd characters")
     counts = defect_counts(found, TERMS)
     for level in range(1, TERMS + 1):
         require(counts[level] == {v: law(c, level) for v, c in DEFECT_LAW.items()}, f"defect law at level {level}")

@@ -19,7 +19,8 @@ e_2 depends neither on the bracketing nor on the order of the factors, so it can
 - **The sign between two bracketings changes linearly** in the new bits, on tuples generic for both, with coefficient depth(i) - depth'(i) mod 2 at factor i. For (x y) z against x (y z) the depths are (2, 2, 1) and (1, 2, 2): the associator sign flips
   exactly when the new bits of x and z differ. This case of three factors is the stable form of the
   [associator defect census](../../notes/topics/cd_associator_defect_census.md), proved there before; the law extends it to every bracketing.
-- **Unequal depth parity gives disagreement 1/2 in the limit.** The relative sign flips on half of the 2^k lifts of each tuple generic for both trees, and the fraction of other tuples tends to 0.
+- **Unequal depth parity gives disagreement 1/2 in the limit.** The relative sign flips on half of the 2^k lifts of each tuple generic for both trees, and the fraction of other tuples tends to 0. The five
+  bracketings of four factors have five different parities, so any two of them disagree on half of all tuples in the limit.
 - **Equal depth parity freezes the relative sign** at the level where the tuple becomes generic. It does not make the products equal. The first cases have five factors, where 14 bracketings fall into 10 classes; one pair is
   x1 (x2 ((x3 x4) x5)) and ((x1 (x2 x3)) x4) x5. Each of the four pairs with equal parity disagrees on
   (66/155) 32^n - 24 8^n + 256 4^n - (5376/5) 2^n + 40448/31 of the 32^n basis tuples for n >= 1, so on 66/155 = 0.4258 of them in the limit.
@@ -53,11 +54,13 @@ The absolute value 4 first occurs at dimension 64, on 10,752 tuples. `DEFECT_LAW
 commuting translations of the sign bits, which is a diagonalizable action, and no step leads from one subspace to another of the same rank. The absolute defect does not change when all 16 signs
 flip, and every column respects this flip, so only characters of even weight enter. For a kept column v the change at a node with factors p and q is p(v) q(v) plus a linear term, for dependent factors too, and the quadratic terms of a word add
 to the same sum over pairs of factors for each word. They cancel in an even character, which is therefore linear in v: its sum over the 2^r kept columns is 2^r or 0. The script confirms this for all 374 subspaces. So the counts obey a
-linear recurrence with the roots 32, 16, 8, 4, 2 and 1, each simple, after at most as many terms as there are ranks at which 0 occurs, at most 6. The closed form agrees at n = 1 to 12, so it holds for every n >= 1. ∎
+linear recurrence with the roots 32, 16, 8, 4, 2 and 1, each simple, after at most as many terms as there are ranks at which 0 occurs. At rank 0 the one kept column is 0 and its sum is 1, so these are at most 5 ranks. The closed form agrees at n = 1 to 12, so it holds for every n >= 1. ∎
 
 On odd characters the sums -8, -4 and -2 occur and roots repeat; they do not reach these counts. The subspaces play the part that the lifting lemma of the [associator defect census](../../notes/topics/cd_associator_defect_census.md) gives them for three
-factors. **The argument covers every equation between fixed linear combinations of bracketed products of k basis elements, with or without conjugation, in which each factor occurs with the same parity in every word:** the number of basis tuples
-that violate it is a combination of 1, 2^n, ..., (2^k)^n for all n >= k + 1. The frozen pairs above are a second case.
+factors. **The argument covers every equation between fixed linear combinations of bracketed products of k basis elements, with or without conjugation, in which each factor occurs equally often mod 2 in every word:** the number of basis tuples
+that violate it is a combination of 1, 2^n, ..., (2^k)^n for all n >= k. All words of a tuple then have one index, so the equation is one relation between their signs. In a word the quadratic term of a pair of occurrences of factors i and j is
+b_i b_j, and b_i for i = j, so the quadratic part depends on the occurrences mod 2 alone and cancels in an even character. A kept column leaves the set of vanishing indices as it is, so a conjugation adds nothing. The roots 0 occur at no more than the k
+ranks above 0. The script computes the case of five factors alone. The frozen pairs above are a second case.
 
 ## Evidence
 
@@ -82,4 +85,4 @@ the product of two basis elements, from which the law follows in a few lines. Ab
 
 ## Replay
 
-`"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 15 s, `--self-test` 2 s and `--level-six` 95 s on 12 threads.
+`"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 15 s, `--self-test` 2 s and `--level-six` 65 to 95 s on 12 threads.
