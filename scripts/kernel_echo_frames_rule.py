@@ -15,7 +15,7 @@ does not come from the frames.
 
 simulate plants errors in a density matrix of the six wires: depolarizing gates, dephasing at T2 at all times, a steady
 frequency offset per wire and a ZZ coupling per edge (errors of a wait), a phase per cz or a wrong angle of each sx
-(errors of a gate), and errors of the x pulses of the echo. It holds no relaxation of the populations.
+(errors of a gate), and errors of the x pulses of the echo. One cause plants relaxation.
 
 --run reads a collected job in place of the simulation: the law of each circuit on each placement in collect.json.
 
@@ -113,7 +113,8 @@ def judge(p: Array, shots: float) -> dict[str, Any]:
 
 # Planted errors and the reading they should give: detuning in kHz per wire and zz in kHz per edge, phase in rad per cz
 # (leaf, center and conditional), each a standard deviation over devices, drawn anew for each placement; sx and x, an
-# angle in rad too much per pulse; turn, a phase in rad per x pulse; loss, a depolarizing share per x pulse.
+# angle in rad too much per pulse; turn, a phase in rad per x pulse; loss, a depolarizing share per x pulse;
+# t1, a time in seconds.
 PLANTED: dict[str, tuple[str, dict[str, float]]] = {
     "none": ("none", {}),
     "waits: offsets of 20 kHz": ("waits", {"detuning": 20.0}),
@@ -128,6 +129,9 @@ PLANTED: dict[str, tuple[str, dict[str, float]]] = {
     "x pulses 0.05 rad too long": ("none", {"x": 0.05}),
     "x pulses with a phase of 0.03 rad": ("none", {"turn": 0.03}),
     "x pulses that lose 0.00065": ("none", {"loss": 0.00065}),
+    "relaxation in 80 microseconds": ("none", {"t1": 80e-6}),
+    "waits: offsets of 40 kHz": ("waits", {"detuning": 40.0}),
+    "gates: phases of 0.04 rad, x pulses with one of 0.03 rad": ("gates", {"phase": 0.04, "turn": 0.03}),
     "offsets of 20 kHz, x pulses 0.05 rad too long": ("waits", {"detuning": 20.0, "x": 0.05}),
     "offsets of 20 kHz, x pulses that lose 0.00065": ("waits", {"detuning": 20.0, "loss": 0.00065}),
 }
@@ -161,6 +165,15 @@ def mixed(rho: Array, wire: int, share: float) -> Array:
     return np.asarray((1 - share) * rho + share * np.where(DIFFER[wire], 0, (rho + other) / 2))
 
 
+def relaxed(rho: Array, share: float) -> Array:
+    """Decay of a share of every wire's 1 to 0; the fade at T2 already holds the loss of coherence."""
+    for wire in range(family.WIRES):
+        other = rho[:, FLIP[wire]][:, :, FLIP[wire]]
+        settled = np.where(BITS[wire][:, None] == 1, (1 - share) * rho, rho + share * other)
+        rho = np.where(DIFFER[wire], rho, settled)
+    return rho
+
+
 def longer(angle: float) -> Array:
     return np.asarray(math.cos(angle / 2) * np.eye(2) - 1j * math.sin(angle / 2) * family.PAULIS[1])
 
@@ -189,6 +202,8 @@ def noisy_laws(item: tuple[Any, dict[str, Any]]) -> Array:
         if start > now:
             time = (start - now) * DT
             rho, now = turned(rho, -np.pi * rate * time) * np.exp(-fade * time), start
+            if errors["t1"]:
+                rho = relaxed(rho, 1 - math.exp(-time / errors["t1"]))
         if name == "barrier":
             continue
         if name == "cz":
@@ -217,7 +232,7 @@ def devices(cause: dict[str, float], draws: np.random.Generator) -> dict[str, An
         "detuning": 1e3 * cause.get("detuning", 0.0) * draws.normal(size=(size, family.WIRES)),
         "zz": 1e3 * cause.get("zz", 0.0) * np.abs(draws.normal(size=(size, len(family.EDGES)))),
         "phase": cause.get("phase", 0.0) * draws.normal(size=(size, len(family.EDGES), 3)),
-        **{name: cause.get(name, 0.0) for name in ("sx", "x", "turn", "loss")},
+        **{name: cause.get(name, 0.0) for name in ("sx", "x", "turn", "loss", "t1")},
     }
 
 

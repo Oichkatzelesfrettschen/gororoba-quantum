@@ -16,7 +16,7 @@ The reading sets the next kernel job on this device:
 | none | no phase error of a size that the job sees; the earlier low value was scatter or a property of its compile | plain circuits |
 | waits | an echo raises the contrast, and the frames with an echo scatter no more than equal circuits | echo, one form |
 | gates | an echo adds nothing, and the frames scatter | random frames, no echo |
-| both | an echo raises the contrast, and the frames still scatter with it | echo and random frames |
+| both | an echo raises the contrast and leaves phases that scatter the frames: of the gates, or of strong offsets | echo and random frames |
 
 One job holds one calibration and five placements, so the reading speaks for these qubits at that time. The next job repeats the plain cell as its control.
 
@@ -66,17 +66,17 @@ reads low on all placements points to an error common to them.
 
 ## Power
 
-Simulated on a density matrix of the six wires with loss, dephasing and readout errors, 400 trials per cause, `simulation.json`. Share of trials by
+Simulated on a density matrix of the six wires with loss, dephasing and readout errors, and relaxation where named, 400 trials per cause, `simulation.json`. Share of trials by
 reading with five placements, as in the dry run. The last column holds the share of the expected reading with four placements and with 1.54 times the
 shot noise, as measured between equal circuits on Garnet.
 
 | Planted cause (standard deviation) | none | waits | gates | both | Expected | Four, noisy |
 |---|---:|---:|---:|---:|---|---:|
 | none | 0.99 | 0.00 | 0.01 | 0.00 | none | 1.00 |
-| waits: offsets of 20 kHz | 0.00 | 0.95 | 0.00 | 0.04 | waits | 0.99 |
-| waits: offsets of 10 kHz | 0.00 | 0.99 | 0.00 | 0.00 | waits | 0.97 |
-| waits: ZZ of 40 kHz | 0.11 | 0.88 | 0.00 | 0.02 | waits | 0.85 |
-| waits: ZZ of 20 kHz | 0.99 | 0.00 | 0.00 | 0.00 | waits | 0.01 |
+| waits: offsets of 20 kHz | 0.00 | 0.94 | 0.00 | 0.06 | waits | 0.99 |
+| waits: offsets of 10 kHz | 0.01 | 0.99 | 0.00 | 0.00 | waits | 0.98 |
+| waits: ZZ of 40 kHz | 0.14 | 0.86 | 0.00 | 0.01 | waits | 0.82 |
+| waits: ZZ of 20 kHz | 1.00 | 0.00 | 0.00 | 0.00 | waits | 0.01 |
 | gates: phases of 0.04 rad per cz | 0.00 | 0.00 | 1.00 | 0.00 | gates | 0.91 |
 | gates: phases of 0.02 rad per cz | 0.89 | 0.00 | 0.11 | 0.00 | gates | 0.02 |
 | gates: each sx 0.02 rad too long | 0.40 | 0.00 | 0.60 | 0.00 | gates | 0.14 |
@@ -85,18 +85,25 @@ shot noise, as measured between equal circuits on Garnet.
 | x pulses 0.05 rad too long | 1.00 | 0.00 | 0.00 | 0.00 | none | 1.00 |
 | x pulses with a phase of 0.03 rad | 1.00 | 0.00 | 0.00 | 0.00 | none | 1.00 |
 | x pulses that lose 0.00065 | 1.00 | 0.00 | 0.00 | 0.00 | none | 1.00 |
-| offsets of 20 kHz, x pulses 0.05 rad too long | 0.00 | 0.97 | 0.00 | 0.03 | waits | 0.99 |
-| offsets of 20 kHz, x pulses that lose 0.00065 | 0.00 | 0.94 | 0.00 | 0.06 | waits | 0.99 |
+| relaxation in 80 microseconds | 1.00 | 0.00 | 0.00 | 0.00 | none | 1.00 |
+| waits: offsets of 40 kHz | 0.00 | 0.20 | 0.00 | 0.80 | waits | 0.51 |
+| gates: phases of 0.04 rad, x pulses with one of 0.03 rad | 0.01 | 0.00 | 0.99 | 0.00 | gates | 0.91 |
+| offsets of 20 kHz, x pulses 0.05 rad too long | 0.00 | 0.88 | 0.00 | 0.12 | waits | 0.97 |
+| offsets of 20 kHz, x pulses that lose 0.00065 | 0.00 | 0.96 | 0.00 | 0.04 | waits | 0.97 |
 
 Without phase errors the contrast reads 0.42 without and 0.415 with an echo. Offsets of 20 kHz lower the plain fixed cell to 0.21 and leave 0.39 with an echo.
 
 - The job misses ZZ of 20 kHz (0.016 of the contrast) and in most trials gate phases of 0.02 rad (0.04). A small gate error beside offsets reads as
   waits: 0.80 of the trials at 10 kHz with 0.02 rad. The reading "waits" therefore bounds the gate errors and does not exclude them.
+- Offsets of 40 kHz alone read as both in 0.80 of the trials. An echo leaves their phase in the short waits and in the gates, and the frames scatter by it.
+  The reading "both" therefore does not prove an error of the gates. Its next step holds either way: with an echo the frames read 0.38 there and the fixed form 0.31.
+- Relaxation differs between frames and not between copies. At 80 microseconds, below the 111 of the worst qubit of the plan, it raises the scatter of
+  the frames by 0.01 of the shot noise and changes no reading.
 - An sx of a wrong angle is an error of a gate and reads as one.
-- A frame changes the sign of a ZZ phase, so the part that the echo leaves scatters the frames too. ZZ of 40 kHz reads as both in 0.02 of the trials and as
+- A frame changes the sign of a ZZ phase, so the part that the echo leaves scatters the frames too. ZZ of 40 kHz reads as both in 0.01 of the trials and as
   gates in none. Leakage in a gate may scatter the frames as well; the job does not tell it from a phase error of a gate.
-- [Two X gates on Kingston](../2026-12-15T074739.344655Z/ECHO.md) raised the error of a selector by 0.13 percentage points over a matched wait. The last
-  loss in the table plants that size. It lowers the contrast with an echo by 0.03 and changes no reading.
+- [Two X gates on Kingston](../2026-12-15T074739.344655Z/ECHO.md) raised the error of a selector by 0.13 percentage points over a matched wait. The
+  loss of 0.00065 in the table plants that size. It lowers the contrast with an echo by 0.03 and changes no reading.
 - An echo undoes phases that stay steady over a wait. Noise that changes within a wait is not seen, and the simulation holds no leakage.
 - The planted sizes are assumptions.
 

@@ -60,7 +60,7 @@ def test_every_form_keeps_the_law_of_its_source_and_reads_the_exact_value(rows: 
     for key in family.selector_wires():
         want = family.law(family.source_of(*key[1:]).circuit)
         for echo in family.ECHOES:
-            for form in ("c0", "f0", "f7"):
+            for form in rule.FORMS:
                 name = family.label(*key, echo, form)
                 dist[name] = family.law(rows[name])
                 require(np.allclose(dist[name], want, atol=1e-9), name)
@@ -149,6 +149,15 @@ def planted(gain: float = 0.0, frame: float = 0.0, placements: int = 5, noise: f
 def test_the_reading_names_the_planted_error(errors: dict[str, Any], reading: str) -> None:
     found = planted(**errors)
     require(found["reading"] == reading, f"{found}")
+
+
+def test_relaxation_moves_the_population_and_keeps_the_trace() -> None:
+    size = 2**family.WIRES
+    rho = np.zeros((1, size, size), dtype=complex)
+    rho[0, 5, 5] = 1  # wires 0 and 2 in 1
+    law = np.real(np.diagonal(rule.relaxed(rho, 0.25)[0]))
+    want = {5: 0.5625, 4: 0.1875, 1: 0.1875, 0: 0.0625}
+    require(all(abs(law[n] - want.get(n, 0.0)) < 1e-12 for n in range(size)), f"{law}")
 
 
 def test_a_reading_needs_four_placements() -> None:

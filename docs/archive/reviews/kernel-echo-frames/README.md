@@ -53,3 +53,17 @@ The session ended after 30 minutes without a report. Its computations were kept 
 | The 1.7 s of the service have no check | The case links the fit over 23 pinned jobs that gives them |
 | The check does not compare the greatest number of replicas, the isolated reference or the shots per circuit | Kept: `exposure_holds` refuses them before the plan is written, and the check reads the resulting circuits, shots and qubits |
 | The circuits that read 0 and 1 lack the structure contract | Kept: they hold X, a barrier and measurements, without a wait or a frame |
+
+## Advisor, head 4edf28ce9: not ready
+
+| Finding | Disposition |
+|---|---|
+| Relaxation differs between frames and not between copies, and no test holds the gates reading against it | Tested: at 100 and 80 microseconds the frames with an echo scatter 0.004 and 0.006 more than shot noise, where 0.7 is needed. The cause is in the power table and reads as none in 400 of 400 trials. The rule reads the calibrated model of the dry run as none, with a scatter of 1.26 against 1.71 |
+| Offsets of 40 kHz may read as both | Confirmed: 0.80 of the trials. The case states that "both" does not prove an error of the gates, and why its next step holds |
+| Phases of the gates and of the x pulses together may raise the contrast of the fixed form | Tested: gates in 397 of 400 trials |
+| `approved_run.sh` tries three times, the case allows one attempt | Read: it tries again only while nothing was sent. After a send, complete or not, it ends |
+| The law is tested on 3 of 12 forms | Fixed: on all 12 |
+| The cancellation of a wrong x angle degrades with an offset | In the table: 20 kHz with pulses 0.05 rad too long reads waits in 0.88 and both in 0.12 of the trials |
+| The dry run is older than the check | The check admits the retained plan, and the submit plans and checks again before it sends |
+
+The report of the second Neon session was complete. Its launcher exited with 5, since another session had added a branch to the shared configuration.

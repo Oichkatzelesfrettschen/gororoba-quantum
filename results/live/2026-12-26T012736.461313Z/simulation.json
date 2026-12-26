@@ -29,7 +29,8 @@
      "placements": 4,
      "noise": 1.54,
      "readings": {
-      "none": 400
+      "gates": 1,
+      "none": 399
      }
     }
    ]
@@ -47,16 +48,16 @@
      "placements": 5,
      "noise": 1.0,
      "readings": {
-      "both": 18,
-      "waits": 382
+      "both": 22,
+      "waits": 378
      }
     },
     {
      "placements": 4,
      "noise": 1.54,
      "readings": {
-      "both": 3,
-      "waits": 397
+      "both": 4,
+      "waits": 396
      }
     }
    ]
@@ -75,17 +76,16 @@
      "noise": 1.0,
      "readings": {
       "both": 1,
-      "none": 1,
-      "waits": 398
+      "none": 2,
+      "waits": 397
      }
     },
     {
      "placements": 4,
      "noise": 1.54,
      "readings": {
-      "both": 2,
-      "none": 11,
-      "waits": 387
+      "none": 7,
+      "waits": 393
      }
     }
    ]
@@ -103,9 +103,9 @@
      "placements": 5,
      "noise": 1.0,
      "readings": {
-      "both": 7,
-      "none": 43,
-      "waits": 350
+      "both": 3,
+      "none": 54,
+      "waits": 343
      }
     },
     {
@@ -113,8 +113,8 @@
      "noise": 1.54,
      "readings": {
       "both": 1,
-      "none": 60,
-      "waits": 339
+      "none": 70,
+      "waits": 329
      }
     }
    ]
@@ -132,8 +132,7 @@
      "placements": 5,
      "noise": 1.0,
      "readings": {
-      "gates": 1,
-      "none": 398,
+      "none": 399,
       "waits": 1
      }
     },
@@ -361,29 +360,108 @@
     }
    ]
   },
-  "offsets of 20 kHz, x pulses 0.05 rad too long": {
-   "expected": "waits",
+  "relaxation in 80 microseconds": {
+   "expected": "none",
    "contrast": [
-    0.206,
-    0.271,
-    0.385,
-    0.406
+    0.36,
+    0.36,
+    0.353,
+    0.353
    ],
    "settings": [
     {
      "placements": 5,
      "noise": 1.0,
      "readings": {
-      "both": 10,
-      "waits": 390
+      "none": 400
      }
     },
     {
      "placements": 4,
      "noise": 1.54,
      "readings": {
-      "both": 4,
-      "waits": 396
+      "none": 400
+     }
+    }
+   ]
+  },
+  "waits: offsets of 40 kHz": {
+   "expected": "waits",
+   "contrast": [
+    0.041,
+    0.08,
+    0.309,
+    0.378
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 319,
+      "waits": 81
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 196,
+      "waits": 204
+     }
+    }
+   ]
+  },
+  "gates: phases of 0.04 rad, x pulses with one of 0.03 rad": {
+   "expected": "gates",
+   "contrast": [
+    0.288,
+    0.348,
+    0.282,
+    0.342
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 397,
+      "none": 3
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 362,
+      "none": 38
+     }
+    }
+   ]
+  },
+  "offsets of 20 kHz, x pulses 0.05 rad too long": {
+   "expected": "waits",
+   "contrast": [
+    0.202,
+    0.263,
+    0.373,
+    0.401
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 47,
+      "waits": 353
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 10,
+      "waits": 390
      }
     }
    ]
@@ -391,26 +469,26 @@
   "offsets of 20 kHz, x pulses that lose 0.00065": {
    "expected": "waits",
    "contrast": [
-    0.186,
-    0.233,
-    0.363,
-    0.383
+    0.2,
+    0.265,
+    0.361,
+    0.384
    ],
    "settings": [
     {
      "placements": 5,
      "noise": 1.0,
      "readings": {
-      "both": 23,
-      "waits": 377
+      "both": 16,
+      "waits": 384
      }
     },
     {
      "placements": 4,
      "noise": 1.54,
      "readings": {
-      "both": 3,
-      "waits": 397
+      "both": 10,
+      "waits": 390
      }
     }
    ]
