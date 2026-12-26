@@ -164,7 +164,9 @@ algorithm. **Evidence class:** inference from statements 1, 3 and 4.
   and models the plateau near 0.584 with a random matrix that is not a proof.
 - The second moment above n = 8 and for x much below n, where the identity-reducing words carry the mass.
 - Any hardness statement for the one-clean-qubit model: the conjecture below states one with its conditions and
-  stays unproved.
+  stays unproved. The [gadget-search record](../cd-gram-gadget-search/README.md) closes one route to a reduction: no
+  induced path or cycle of Walsh-size-2 defect operators generates more than g2 at n = 4 to 10, so none reaches so(8)
+  on three logical qubits.
 
 ## One-clean-qubit conjecture
 
