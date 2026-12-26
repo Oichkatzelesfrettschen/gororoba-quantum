@@ -93,9 +93,38 @@ class ShellTests(unittest.TestCase):
 
 class VariantTests(unittest.TestCase):
     def test_variant_names(self) -> None:
-        for name in ("V0v", "V1", "V4", "V4w", "V2k30", "V3k5", "V4k3", "V4k10"):
+        for name in (
+            "V0v",
+            "V1",
+            "V4",
+            "V4w",
+            "V2k30",
+            "V3k5",
+            "V4k3",
+            "V4k10",
+            "V4b5",
+            "V4b7",
+            "V4b9",
+            "V4b11",
+            "V4b13",
+        ):
             self.assertEqual(b.check_variant(name), name)
-        for name in ("V4k", "V4k0", "V4k03", "V5", "V4k3x", "v4k3", "V2k", ""):
+        for name in (
+            "V4k",
+            "V4k0",
+            "V4k03",
+            "V5",
+            "V4k3x",
+            "v4k3",
+            "V2k",
+            "",
+            "V4b",
+            "V4b3",
+            "V4b8",
+            "V4b15",
+            "V4b09",
+            "V4b9k3",
+        ):
             with self.assertRaises(ValueError, msg=name):
                 b.check_variant(name)
 
@@ -124,6 +153,38 @@ class VariantTests(unittest.TestCase):
         self.assertEqual(calls, [("clean", 3.0), ("column",), ("box", 7), ("modes", 3)])
         np.testing.assert_allclose(residual, cube + 111.0)
 
+    def test_v4bn_is_v4_with_an_n_pixel_box(self) -> None:
+        cube = np.sin(np.arange(96.0)).reshape(6, 4, 4)
+
+        def background_calls(name: str) -> list[tuple]:
+            calls: list[tuple] = []
+
+            def clean(c, t, **kw):
+                calls.append(("clean", kw.get("t_max_days")))
+                return c, None
+
+            def record(label, value):
+                def inner(residual, *args):
+                    calls.append((label, *args))
+                    return residual + value
+
+                return inner
+
+            with (
+                mock.patch.object(b, "window_clean", lambda: clean),
+                mock.patch.object(b, "column_median_subtract", record("column", 1.0)),
+                mock.patch.object(b, "box_median_subtract", record("box", 10.0)),
+                mock.patch.object(b, "temporal_modes_subtract", record("modes", 100.0)),
+            ):
+                residual, _ = b.stage3_background(cube, np.arange(6.0), name)
+            np.testing.assert_allclose(residual, cube + 11.0)
+            return calls
+
+        self.assertEqual(background_calls("V4"), [("clean", 3.0), ("column",), ("box", 7)])
+        self.assertEqual(b.BOX_SIZES, (5, 7, 9, 11, 13))
+        for size, half in ((5, 2), (7, 3), (9, 4), (11, 5), (13, 6)):
+            self.assertEqual(background_calls(f"V4b{size}"), [("clean", 3.0), ("column",), ("box", half)], size)
+
     def test_window_medians_take_the_gpu_route_only_with_a_cuda_device(self) -> None:
         cuda = mock.Mock()
         for available, expected in ((True, b.gpu_clean_cube), (False, b.clean_cube)):
@@ -143,6 +204,7 @@ class VariantTests(unittest.TestCase):
         self.assertEqual(b.search_prefix("stage3", b.BACKGROUND3), "search3")
         self.assertEqual(b.search_prefix("stage3", "V4k3"), "search3-V4k3")
         self.assertEqual(b.search_folder("o", "grid7", "stage3", "V4k10"), Path("o") / "search3-V4k10-grid7")
+        self.assertEqual(b.search_folder("o", "forward", "stage3", "V4b9"), Path("o") / "search3-V4b9-forward")
 
 
 class GridTests(unittest.TestCase):
