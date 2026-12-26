@@ -422,3 +422,34 @@ Control that can fail: twosize on the retained table of CCD 3 returns the four r
   by; the 15 by 15 value is read on the track of the 7 by 7 peak; and a reversed track with a large value under both sizes and an snr
   under 5.5 at 7 by 7 is absent from the table, which can only raise the true reversed maximum. A search statistic of two sizes needs
   its own null and its own run, a later record if this one holds.
+
+## 19. The threshold as the median of an extreme-value law (2026-12-26T22:12:04Z)
+
+Reason: computed after the runs of records 5 and 12, on tables already read. The largest reversed peak of each of the 64 cores at
+7 by 7 has the same median on CCD 3 and on CCD 4 (6.338 and 6.379), while the largest of the 64 is 7.093 and 7.699. A Gumbel law
+fits the 64 core maxima at every size read (Kolmogorov-Smirnov p 0.29 to 0.99; scale 0.24 to 0.29), and the largest of 64 draws of
+such a law has a standard deviation of 0.31 to 0.37. R, the largest reversed peak and the threshold of records 2, 5 and 17, is
+therefore one draw of a quantity whose spread moves the count of recovered faint injections by 15 to 20 of 256. On CCD 3 R lies 1.11
+standard deviations under the mean of that law at 7 by 7 and 1.49 above it at 5 by 5. With T, the median of the law of the
+largest, in place of R the injections recovered on CCD 3 read 158, 163, 173, 170 and 165 at 15, 11, 9, 7 and 5 pixels, against 159,
+169, 177, 188 and 134 at R; on CCD 4 at 7 by 7 they read 82 against 67. That reading chose its statistic after the data.
+
+Input: the searches of CCD 4 at 9 by 9 and at 15 by 15 of record 17. Their output has not been read; the 7 by 7 output has.
+Method, fixed here: location and scale of a Gumbel law by maximum likelihood on the 64 largest reversed peaks of the cores (the
+value column of reverse-core-maxima); L, the location of the largest of 64, is the location plus the scale times ln 64; T is L
+minus the scale times ln ln 2; the mean of the largest is L plus 0.5772 times the scale and its standard deviation the scale times
+pi over the square root of 6. An injection counts as recovered at T when its peak score exceeds T.
+
+- Control that can fail: on the retained tables of CCD 3 the fit returns T of 7.174, 7.273, 7.238, 7.419 and 7.518 at 15, 11, 9, 7
+  and 5 pixels to 0.002, and on CCD 4 at 7 by 7 a T of 7.447 with a scale of 0.259.
+- Predicted on CCD 4 at 9 by 9 and at 15 by 15: (a) R lies within 1.5 standard deviations of the mean of the law of the largest at
+  both sizes (0.75); (b) the scale lies in 0.22 to 0.30 at both (0.7); (c) T at 15 lies 0.12 to 0.38 under the T at 7 of 7.447, and
+  T at 9 lies 0.08 to 0.30 under it (0.6 each; on CCD 3 the differences are 0.245 and 0.181); (d) recovered at T: 68 to 102 at 9
+  and 55 to 88 at 15, with 9 above 15 (0.65).
+- Counts against the extreme-value reading: an R further than 2.5 standard deviations from the mean of the law at either size, or
+  a scale outside 0.18 to 0.35.
+- Reading: the rule of record 17 for the sizes is read a second time with T in place of R and reported beside the reading at R.
+  The lines of record 17 are read as written, at R.
+- What the record cannot show: the law beyond the largest of 64, which no reversed pass samples; and that one law holds for
+  every core, since the fit pools the corner cores of record 7 with the rest. The level of a forward peak follows from the law only
+  as far as that extrapolation holds: at the median threshold a CCD without a source shows a forward peak above T half the time.
