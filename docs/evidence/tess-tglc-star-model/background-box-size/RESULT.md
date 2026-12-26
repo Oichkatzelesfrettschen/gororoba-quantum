@@ -1,0 +1,366 @@
+# Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size stays open between 7 and 9 pixels
+
+Records: [PREDICTION.md](PREDICTION.md) (sixteen records with their times; records 1 to 11 and 13 to 16 were not committed before
+their runs, record 12 and its amendment are committed before its run). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
+[fixed_track_reads.py](fixed_track_reads.py). Engine: the variants V4b5 to V4b13 of [blind_search_ccd.py](../blind_search_ccd.py), V4
+with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1. Evidence class:
+measured, RTX 4090 workstation, engine at sha256 bfcf3c540f0f3a53 with the box half-width replaced at run time (see "The named
+variants").
+
+## Faint injections through the blind search, CCD 3 (record 5)
+
+Retained: [tables/](tables/) holds, for every size, admit3's injection and threshold tables, the 50 largest snr peaks of each pass and
+the largest reversed snr peak of each of the 64 cores; `background_box_size.py score tables --check` recomputes
+[recovery.tsv](tables/recovery.tsv) and [known-body-changes.tsv](tables/known-body-changes.tsv). 256 injected tracks, 64 at each of
+0.55, 0.65, 0.75 and 0.85 of 0.91 e/s, at 33, 45, 60 and 80 au.
+
+| Box | Threshold R | Recovered of 256 | By factor 0.55, 0.65, 0.75, 0.85 | Gained, lost against 15 | Sign test p | Paired score change, percent |
+|---|---|---|---|---|---|---|
+| 15 | 7.167 | 159 | 17, 34, 51, 57 | | | |
+| 11 | 7.189 | 169 | 20, 37, 52, 60 | 12, 2 | 0.013 | +3.96 +- 0.23 |
+| 9 | 7.175 | 176 | 21, 39, 56, 60 | 18, 1 | 7.6e-05 | +6.10 +- 0.33 |
+| 7 | 7.093 | 188 | 26, 43, 58, 61 | 29, 0 | 3.7e-09 | +8.20 +- 0.45 |
+| 5 | 8.128 | 134 | 5, 26, 45, 58 | 4, 29 | 1.1e-05 | +7.84 +- 0.57 |
+
+The control held: the 15 by 15 passes give R = 7.167 and the forward peaks 8.353 at (1988, 713) and 7.657 at (1433, 1998).
+
+| Line | Predicted | Measured | Verdict |
+|---|---|---|---|
+| (a) recovered at 15 | 112 (95 to 130); 6, 19, 35, 51 by factor | 159; 17, 34, 51, 57 | fails: the forecast was too low |
+| (b) R within -3 to +6 percent of 7.167 | at 9, 7 and 5 | +0.1, -1.0, +13.4 percent | holds at 9 and 7, fails at 5 |
+| (c) paired score change | +3, +6.5, +9, +11 percent, each within 2.5 | +3.96, +6.10, +8.20, +7.84 | holds at 11, 9 and 7, fails at 5 |
+| (d) recovered against 15 | +6 to +16, +14 to +32, +20 to +45, +10 to +50 | +10, +17, +29, -25 | holds at 11, 9 and 7, fails at 5 |
+| (e) the find stays found | at every size | 8.353, 8.735, 9.197, 9.628, 9.793 | holds |
+| (e) no new forward peak above R | at every size | three at 7 by 7 | fails at 7 |
+
+## The null moves with the box (computed after the runs)
+
+The record compares each size at its own threshold R, one reversed maximum. The retained peak tables show that the whole reversed
+pass rises as the box shrinks, which the record did not foresee and a reviewer of this change found. These columns of
+[recovery.tsv](tables/recovery.tsv) were defined after the data.
+
+| Box | Median of the 64 per-core reversed maxima | 50th largest reversed peak | Recovered at 7.167 for every size | Recovered at 7.167 scaled by the median | scaled by the 50th peak | Recovered by admit3's shell thresholds |
+|---|---|---|---|---|---|---|
+| 15 | 6.087 | 6.093 | 159 | 159 | 159 | 187 |
+| 11 | 6.194 (+1.8 percent) | 6.227 (+2.2) | 169 | 161 | 160 | 194 |
+| 9 | 6.254 (+2.7) | 6.246 (+2.5) | 177 | 168 | 170 | 197 |
+| 7 | 6.338 (+4.1) | 6.345 (+4.1) | 182 | 169 | 169 | 194 |
+| 5 | 6.382 (+4.8) | 6.389 (+4.9) | 180 | 165 | 165 | 162 |
+
+- **One numeric threshold for every size is not one false-alarm level.** The reversed pass rises by 2 to 5 percent while R, its single
+  largest value, moves by -1.0 to +0.3 percent from 15 down to 7. A count at 7.167 for every size therefore grants a smaller box a
+  larger false-alarm rate, and so does each size's own R at 11, 9 and 7.
+- **At a threshold scaled with the null, the gain is about 10 of 256 at 9 and 7 pixels and 1 or 2 at 11.** Half of the paired
+  score change at 7 by 7 (+8.2 percent) is the rise of the null (+4.1 percent). 9 and 7 tie (168 or 170 against 169), and 5 by 5 falls
+  back (165).
+- **By shell thresholds 9 by 9 leads, 197 against 194 at 7 by 7.** At 33 au, 7 by 7 recovers 48 against 52 at 15 by 15, since the
+  reversed maximum of that shell rises from 6.047 to 6.784 ([thresholds-b7.tsv](tables/thresholds-b7.tsv), column recovered_shell of
+  the injection tables). Each shell threshold is again one reversed maximum, so these counts move with the null as R does.
+- The scaled threshold is a first-order control: it assumes that the null tail scales as its median or its 50th peak, and no fit of
+  the tail is made. The two scales agree on the order of the sizes and on the gains within 3 tracks.
+
+## The peaks a small box raises
+
+- **5 by 5 loses at its own threshold only.** One reversed peak at (62, 345) sets R = 8.128; it is the reversed maximum of its core at 7
+  by 7 as well (7.093, the R of that size) and of no size above ([reverse-core-maxima tables](tables/reverse-core-maxima-b5.tsv)).
+- **Three new forward peaks at 7 by 7.** 7.588 at (105, 271), 94 au; 7.503 at (1844, 805), 64 au; 7.131 at (154, 137), 33 au, against
+  R = 7.093. [new-peaks.tsv](tables/new-peaks.tsv) follows each place across the sizes (`background_box_size.py trace`; the full peak
+  tables it reads are not retained here): they read 6.246, 5.693 and 5.966 at 15 by 15 and rise at every step down to 7; at 9 by 9 they
+  read 7.030, 6.567 and 6.683 against R = 7.175, and at 5 by 5 none stands above R = 8.128. The table follows a place within 4 pixels,
+  so its empty cell at 5 by 5 for (1844, 805) hides a forward peak of 7.308 at (1848, 806), 4.1 pixels away
+  ([peaks-b5.tsv](tables/peaks-b5.tsv)); the same three places stand at radii of 3 to 6 pixels, where that cell fills and, from 5 pixels, the 15 by 15 cell of (105, 271)
+  reads 6.279 (not retained here). `score --check`
+  holds the table to the retained peaks: the same rows, and each cell equal to their trace or under the 50th forward peak of its size.
+- **Catalog check (record 6).** JPL sb_ident returns 2018 PO175 at 32 arcsec from (1433, 1998) and 470443 (2007 XV50) at 34 arcsec from
+  (1988, 713), so both controls hold, and no slow body at the three places: one body within 0.05 degree of (105, 271), 2022 SK18 at
+  124 arcsec moving 37 arcsec per hour, and none at the other two. The answers are not retained here.
+- **An empty catalog answer leaves the three peaks open.** 2018 PO175 is itself absent from a census of this field made on 2026-12-21
+  (not retained here). A forced score in another sector, or a ground-based stack along each track, decides them; neither is run.
+- **The passes do not decide them either.** Under exchangeable passes the three largest maxima of both passes together, the two
+  bodies aside, all fall in the forward pass with probability near 1 in 8, and 7 by 7 is the one size of five where that happens, a
+  choice made after the data.
+- **hypothesis: two of the three are background structure in one corner of the CCD.** (105, 271), (154, 137) and the reversed peak at
+  (62, 345) lie within 230 pixels of each other in the corner of low columns and rows. At 5 by 5 five of the nine largest peaks of
+  both passes lie there, forward and reversed alike: (62, 345), (105, 271), (110, 237), (115, 137) and (110, 272); at 15 by 15 none of
+  the nine does ([peaks-b5.tsv](tables/peaks-b5.tsv), [peaks-b15.tsv](tables/peaks-b15.tsv)). The reversed
+  maximum of the core that holds (62, 345) and (105, 271) rises from 6.066 at 15 by 15 to 6.663, 6.727, 7.093 and 8.128, by 34 percent
+  where the median core rises by 4.8 ([reverse-core-maxima tables](tables/reverse-core-maxima-b15.tsv)). (1844, 805) lies
+  elsewhere on the CCD.
+- **The corner is distinct in its pixel variance (measured, prediction first; record 7).** The median over a core's pixels of the
+  pixel variance under 7 by 7 relative to 15 by 15 is 0.894 and 0.921 in the two corner cores, the two lowest of the 64 (CCD median
+  0.941, largest 0.950), and 0.823 and 0.858 at 5 by 5 (median 0.882), again the two lowest. The prediction held: both cores among
+  the four lowest at 7 by 7. Within a core the ratio spreads: its 10th percentile is 0.682 and 0.744 in the corner cores and 0.780 at
+  the median core. The pixel variance is the squared 1.4826 MAD over bins of the residual itself, so a lower value is a lower
+  measured scatter of that pixel. The ratios are not retained here.
+- **How the variance enters snr (engine source).** snr is the robust score less the mean, over the spread, of the robust scores of
+  24 fixed trial tracks pooled over 50 pixels either way (`empirical_null`). A fall of the variance common to that neighborhood
+  cancels in snr. What moves snr is the variation of the fall inside the neighborhood and the fall of the null spread itself where
+  a smaller box removes correlated background.
+- **The gain of the three new peaks splits between the robust score and the null terms (search tables of the runs, not retained
+  here).** The 15 by 15 values are those of the best track at a place up to 2 pixels away, not of the same track. From 15 by 15 to
+  7 by 7 snr rises by 20, 21 and 32 percent at (154, 137), (105, 271) and (1844, 805), and the robust score by -1, +7 and +13
+  percent (9.50 to 9.42, 11.08 to 11.85, 9.28 to 10.51); the ratio of robust to snr falls from 1.59 to 1.32, from 1.77 to 1.56
+  and from 1.63 to 1.40. At the two bodies that ratio falls from 1.31 to 1.23 and from 1.39 to 1.24. The null terms carry most of
+  the gain at two of the peaks and over half at the third, and at 15 by 15 the ratio at all three places exceeds that at both
+  bodies.
+- **The pooled null spread understates the spread of a peak's own track at one of the three places (record 8).** The null spread
+  is measured on 24 tracks drawn over all trials. Over the 101 pixel box about the place, the spread of the peak's own track over
+  the null spread reads 1.05, 1.00 and 1.15 at 15 by 15 and 1.07, 1.02 and 1.20 at 7 by 7 at (105, 271), (154, 137) and (1844, 805)
+  ([own-track.tsv](tables/own-track.tsv), [fixed-track-summary.tsv](tables/fixed-track-summary.tsv)). The falsifier written here
+  beforehand, equality within 10 percent at both sizes, is met at the two corner peaks and not at (1844, 805); the two bodies read
+  1.03 and 1.07 at 15 by 15 and 1.03 and 1.06 at 7 by 7.
+- **Not decided: whether the rise of the reversed pass over the CCD is a rise in the number of independent trials** (a whiter
+  residual correlates neighboring places and tracks less). Computed after the runs from the 200 largest reversed peaks of each core
+  (not retained here): from the 10th to the 100th peak the paired rise against 15 by 15 grows by the factor 1.10, 1.19, 1.26 and
+  1.45 at 11, 9, 7 and 5 pixels (at 7 by 7 from 3.4 +- 0.3 to 4.3 +- 0.2 percent), where a Gaussian tail with more trials gives
+  1.29 at every size and a rise common to all scores gives 1.00. The rise of the largest peak carries an error of a fifth of its
+  value and separates neither.
+
+## Fixed-track reads of the peaks at 7 by 7 (records 8 to 11 and 13 to 16)
+
+Evidence class: measured, RTX 4070 Ti of the build host, engine [blind_search_ccd.py](../blind_search_ccd.py) at sha256
+9e6a87c71c771200, CCD 3. Each read takes the place and the trial track of a 7 by 7 snr peak and stacks that one track under two
+backgrounds; no read is a search, and none changes the three readings of "Which size". The card runs are not part of [fixed_track_reads.py](fixed_track_reads.py), which holds their
+per-target tables to the summaries (`score --check`): [fixed-tracks.tsv](tables/fixed-tracks.tsv),
+[ring-median.tsv](tables/ring-median.tsv), [ring-median-windows.tsv](tables/ring-median-windows.tsv),
+[track-masks.tsv](tables/track-masks.tsv), [own-track.tsv](tables/own-track.tsv),
+[residual-masks.tsv](tables/residual-masks.tsv), [trial-shells.tsv](tables/trial-shells.tsv),
+[middle-median.tsv](tables/middle-median.tsv), [shell-null.tsv](tables/shell-null.tsv); summaries
+[fixed-track-summary.tsv](tables/fixed-track-summary.tsv) and [ring-median-summary.tsv](tables/ring-median-summary.tsv). A number
+marked "not retained" comes from run output kept outside this repository and cannot be recomputed from these tables.
+
+- **Record 8: at the three new peaks the flux falls and the weight rises.** The output of this run is not retained; record 9
+  repeats the new peaks, the bodies and (62, 345), and the values of the other two reversed peaks are not retained. Controls held:
+  under V4b7 the recomputed snr and robust equal the peak table to four decimals at all eight targets, and the two bodies keep their flux (A7 / A15 = 0.968 and 0.929). Two of
+  the three reversed peaks lie outside 0.90 to 1.05 (0.629 and 0.787; (62, 345) reads 0.942), so the statistic discriminates by the
+  written line, and the prediction held: all three new peaks lie outside (0.732, 0.429, 0.704). Their weight sum rises 1.75, 1.38
+  and 3.15 times from 15 by 15 to 7 by 7, against 1.09, 1.11 and 1.06 at the median place of the core for the same track; at the
+  bodies 1.09 and 1.06 against 1.06 and 1.06. On the same track the three peaks read snr 5.90, 5.95 and 4.86 at 15 by 15. The
+  own-track line failed: one of the three corner places exceeds the null spread by more than 10 percent at 7 by 7 (1.07, 1.02,
+  1.16).
+- **Record 9: the flux ratio is not adopted as a veto.** Controls held: all 639 targets have one matching trial under both
+  backgrounds, robust equals that of the 7 by 7 search within 5.2e-5 (the search's robust values are not retained), and the five targets of record 8 reproduce. 254 of the 256 injections
+  have a peak within 4 pixels. The band of the injections is 0.708 to 1.179 about a median of 0.888, three times as wide as the
+  band record 8 assumed. Against the written lines: "band inside 0.80 to 1.10" failed; "at least half of the reversed peaks outside"
+  failed, 43 of 192 (22 percent; forward 49 of 186); "at most one body outside" held, none of four (0.889, 1.067, 0.968, 0.929);
+  "all three new peaks outside" failed, two of three, (105, 271) lying inside. The count-against line "under 30 percent of the
+  reversed peaks outside" is met. 14 of the 22 reversed peaks of snr 6.5 or more pass the band. A target without a positive
+  flux at both sizes has no ratio and counts as outside: the forward peak (1139, 1527), negative at both, and the reversed peak
+  (1764, 1431), negative at 15 by 15.
+- **Record 10: a box median with a central hole gains nothing at these places.** The first execution was invalid and is withdrawn:
+  the ring median was torch.nanmedian, which returns the lower of the two middle values, and the rings hold 40, 24 and 56 pixels, so
+  every pixel carried a positive offset and the null mean rose from 0.04 to 0.87 and 1.37, following the kernel width by core (its
+  output is not retained). The second execution takes the mean of the two middle values. Its added controls held (mean residual on
+  white noise within 0.0005 sigma, not retained; null mean at the targets 0.027 and 0.017 under the two holes of 7 by 7 and 0.011 under that of 9
+  by 9, against 0.035), and V4b7 reproduces the robust of the search within 5e-5 (not retained). The control of bit equality without a hole held in
+  the first execution and cannot hold in the second, whose median differs from the engine's wherever a box holds an even count
+  (by up to 44.6 in the test cube, not retained); the backgrounds without a hole ran the engine's own box in both. The
+  control on the retention under V4 failed (0.849 at the median, outside 0.94 to 1.08), so the three retention lines, written as
+  absolute values, are not evaluable. The null spread line (the median over the cores, reverse mode) held with a 3 by 3 hole and
+  failed with a 5 by 5 hole: +1.0 and +3.2 percent. The snr line, written for the median of the paired change, failed and its count-against line is met: against V4b7 the
+  paired snr of the 32 injections changes by a median of -0.42 percent with a 3 by 3 hole and -3.28 percent with a 5 by 5 hole (9
+  by 9 with a 5 by 5 hole: -4.40), each with its own null; the means are -0.39 +- 0.24, -3.32 +- 0.47 and -4.78 +- 0.61. No
+  search of a hole variant is run.
+- **Why the hole gains nothing (exact for a mean, `fixed_track_reads.py level`).** Subtracting from every pixel the mean of the
+  box about it multiplies the matched-filter signal by 0.882 and its white noise by 0.927 at 7 by 7 for a Gaussian kernel of 5.8
+  effective pixels; leaving the central 3 by 3 or 5 by 5 pixels out gives 0.970 and 1.019, or 0.997 and 1.048. The quotient is
+  0.951, 0.952 and 0.951: for this kernel a hole moves the cost of the level estimate from the signal to the noise and leaves its
+  size. The equality is a property of the kernel width and not an identity, since the subtraction is not a projection: at 28
+  effective pixels the 5 by 5 hole keeps 0.862 against 0.843 for the whole box. Measured, after the data: the flux under the
+  holes is 1.104 and 1.150 times that under V4b7 at the median pair (0.957 and 0.997 against 0.866 of the 15 by 15 flux; the mean
+  gives 1.100 and 1.130), the weight sum falls by 10 and 14 percent and the robust score stays (11.04, 11.07, 11.06).
+  The loss of flux under a small box is a bias of the flux estimate, 13 percent at 7 by 7 and 6 percent at 9 by 9 against 15 by 15
+  in these 32 pairs (11 percent at 7 by 7 over all 254 injections), not a loss of score that a hole recovers. The mean predicts no
+  change of snr from a hole. The measured loss is a rise of the null spread and not a loss of score or an effect of the places:
+  all 32 injections peak at their injected pixel, the median robust score reads 11.04 without a hole and 11.07, 11.06 and 11.31
+  with the three holes, and the null spread at the targets rises from 1.251 to 1.262, 1.295 and 1.331 as the median over the whole
+  cores does (1.2535 to 1.2648, 1.2945 and 1.3291; +0.9, +3.3 and +6.0 percent). hypothesis: neighboring pixels share most of a
+  ring, so its noise is common to the footprint of the filter; the per-pixel weights do not count that and the empirical null
+  does.
+- **Record 11: masked pixels along the tracks do not make the three peaks.** Controls held: the weight sums equal those of record 9
+  at all 36 targets, and without shifts the masked-bin counts are those of the fixed place. A read made before this record, at the
+  fixed place, found the middle-epoch pixel of (1844, 805) masked in all 189 bins, with 139 masked pixels in the 25 by 25 about it
+  (not retained);
+  along its track, which spans 60 pixels, the stacked pixel is masked in 10 bins and 1.6 percent of the weight comes from bins whose
+  box holds a masked pixel. The prediction for that peak (at least half) failed and its count-against line is met: the peak is not
+  an artifact of boxes at a mask edge. The predictions for (105, 271) and (154, 137) held, no bin of either track having a masked
+  pixel in its box, and for the injections (median 0). The largest share of the 36 is 26 percent, at the reversed peak (62, 345).
+- **Record 13: within reach of the filter, masks carry an eighth of the score at (1844, 805) and two thirds at the reversed
+  maximum.** Record 11 read the 7 by 7 box of the stacked pixel and shares of the weight; the filter spans 11 by 11 pixels and
+  the score scales as the root of the weight. Controls held: the weight sums and the 7 by 7 shares equal record 11's at all 36
+  targets, and robust equals the search's within 4.7e-5. With a masked pixel or the cube border within 8 pixels as the test,
+  (1844, 805) takes 12.6 percent of its score sum and 7.4 percent of its weight from such bins (47 of its 145 bins with weight).
+  The prediction (5 to 40 percent) held, the count-against line (above 50 percent) is not met, and (105, 271) and (154, 137)
+  read 0. Not predicted: the reversed peak (62, 345), which sets R at 7 by 7 and at 5 by 5, takes 65.7 percent of its score sum
+  from such bins (73 of 114), and one injection reads 19 percent. With the non-finite pixels of the stage 3 residual as the mask
+  (record 15) the three shares are the same to four decimals; the residual masks 874 pixels more than the cube in core (7, 3)
+  and 44 more in core (0, 1).
+- **The weight at (1844, 805) is 0.7 percent of its core's typical weight.** Its weight sum over the median of the core for the
+  same track is 0.0073 at 7 by 7 and 0.0024 at 15 by 15: the track lies in the wing of a bright star. The smallest value among
+  the 192 reversed peaks is 0.222 and among the injections 0.667, so neither control samples a place that faint in weight and
+  neither calibrates the null there. (105, 271) reads 1.848 and (154, 137) 0.785 at 7 by 7.
+- **Record 14: the lower middle value adds 0.03 to the snr of the reversed maximum at 7 by 7.** Controls held (robust under V4b7 within 4.7e-5 of
+  the search's; no change at (105, 271), whose boxes are whole). With the mean of the two middle values in place of the lower
+  one, robust at (62, 345) falls by 0.064 at 7 by 7, 0.107 at 5 by 5 and 0.003 at 15 by 15, as predicted, and its snr by 0.031
+  (7.093 to 7.062) and 0.057 (8.128 to 8.071). The count-against line (under 0.03 at both sizes) is not met, at 7 by 7 by 0.001.
+  The largest change of the nine targets is -0.164, at (212, 117) under 5 by 5. The offset at that place and track is real and small, 0.4
+  and 0.7 percent of the two thresholds, and the peak stands without it. A search under the mean of the two middle values is
+  not run, so the change of the threshold itself is not measured: another place or track can take the maximum, and each
+  background has its own null.
+- **Not changed here: the engine's box median takes the lower middle value.** `box_median_subtract` uses torch.nanmedian on boxes
+  of odd side, so the offset arises only where a box holds an even count of unmasked pixels: 14 of 189 bins at (1844, 805), 12 of
+  143 at (62, 345), 4 of 189 at (212, 117) and none at the other five places of record 8. The side medians of the temporal clean take the mean of the two middle
+  values.
+
+### Computed after the runs: the weight ratio
+
+Nothing here is a test; the statistic and its cut were chosen after record 8 showed the weight sums of the new peaks rising, and
+record 12 fixes both for a run on other data.
+
+- omega is the ratio W7 / W15 at the place and track over the same ratio of the core's two typical weights, each the median
+  over the core of the weight sum for the same track: a ratio of medians, not the median of the pixelwise ratio. Over the injections it runs from
+  0.950 to 1.211 with median 1.002 and 97.5 percent point 1.048; the four bodies read 0.999, 1.021, 1.024 and 0.996, the three new
+  peaks 1.244, 1.609 and 2.974.
+- Above 1.048 lie 7 of 254 injections, 63 of 192 reversed peaks and 47 of 186 forward peaks; among peaks of snr 6.5 or more, 14 of
+  22 reversed and 10 of 23 forward. The forward counts leave out the three new peaks, all above the cut and all of snr above 7.
+  Of the 188 injections above R, 3 lie above the cut.
+- With the peaks above 1.048 set aside, the largest forward peak away from the bodies is 7.048 at (718, 1393) and the largest
+  reversed peak 7.093 at (62, 345), whose omega is 1.00: no forward peak then stands above the reversed maximum. The table lists
+  the three largest peaks of a core, and in three cores of the reversed pass and three of the forward pass (forward and new
+  peaks together, bodies left out) all three lie above the cut. Every unlisted peak lies under 6.784 (reversed) and 6.541
+  (forward), the largest of the cores' smallest listed peaks, so both maxima hold over all peaks, given that each core's list
+  holds its largest peaks, which the peak tables of the search give and this table cannot show.
+- The cut is not the far shell under another name. Above 1.048 lie 47 of the 123 reversed peaks at 77.8 au or beyond and 16
+  of the 69 nearer ones (38 and 23 percent), 29 of 111 and 18 of 75 forward peaks (26 and 24 percent), and 1 of 45 and 6 of
+  209 injections. The reversed peaks above the cut lean to the far shell and the forward ones do not; the second amendment to
+  record 12 reads the cut by shell on CCD 4.
+- omega does not act through the robust score. The robust score at 7 by 7 over that at 15 by 15 has median 0.981 over the
+  injections, 1.067 over the reversed and 1.069 over the forward peaks, and among the reversed peaks it is lower above the cut
+  (1.022) than within it (1.088). Why peaks of large omega are frequent among the largest peaks of both passes is open.
+- The recovered over the injected amplitude has median 0.813 at 15 by 15 and 0.732 at 7 by 7. 247 of the 254 injections peak
+  exactly at the injected place, so a displaced peak is not the cause of the missing fifth at 15 by 15; which stage takes it
+  (whole-pixel shifts, the side medians on a slow track, the trial grid) is not measured. By core column the median at 15 by 15
+  reads 1.011, 0.821, 0.749, 0.849, 0.818, 0.770, 0.813 and 0.810: column 0 loses nothing. The median of rho rises from 0.826 in
+  column 0 to 0.912 in column 7; hypothesis (first reader): it follows the effective area of the point-spread function.
+- **The band of rho over the recovered injections.** Over the 188 injections above R the central 95 percent of rho runs from
+  0.765 to 1.121. Outside it lie 57 of 192 reversed peaks (29.7 percent, so the count-against line of record 9 stays met), 65
+  of 186 forward peaks, all three new peaks, no body and 26 of all 254 injections. The amendment of record 12 fixes this band for
+  CCD 4.
+- **The far shell holds 4 percent of the trial tracks and most of the largest peaks (record 15).** 652 of the 15,946 trial tracks
+  of a core lie at 77.8 au or beyond, 4.1 percent; the prediction (under 15 percent) held. At those distances lie 123 of the 192
+  listed reversed peaks and 111 of the 186 forward, 18 of the 22 reversed and 18 of the 23 forward of snr 6.5 or more, and 45
+  of the 254 injections. The empirical null draws 24 trial tracks uniformly, so a draw holds none of that shell with probability
+  0.37. hypothesis: a slow track stacks residual structure that is fixed on the detector, so its scores spread wider than a null
+  of faster tracks measures. The own-track spread gives it no clear support: 1.07 times the null at the new peak at 94 au
+  against 1.02 at the one at 33 au, with the largest values (1.16 to 1.21) at (62, 345), (212, 117) and (1844, 805), places
+  beside masks or in a star wing. Record 16 reads the null by shell.
+- **Record 16: the null spread rises with the distance shell.** Controls held: the search's own null of core (3, 3) reproduces
+  ring-median-windows.tsv under both boxes, and the shells hold 7,018, 6,264, 2,012 and 652 trial tracks. With the engine's
+  empirical_null given 24 evenly spaced tracks of one shell, the median spread over that of the search's own null reads 0.961 to
+  0.966 in shell 1, 0.999 to 1.003 in shell 2, 1.058 to 1.072 in shell 3 and 1.124 to 1.178 in shell 4 over four cores at 7 by 7
+  (at 15 by 15: 0.948 to 0.966, 0.999 to 1.004, 1.057 to 1.089 and 1.079 to 1.162), rising from shell to shell in every core.
+  The prediction for shell 4 (at least 5 percent over in three of four cores) held in all four. The prediction for shell 1
+  (within 3 percent) failed: it lies 3.4 to 3.9 percent under in all four. The count-against line (shell 4 within 3 percent of
+  shell 1) is not met. The search's null is the null of its near tracks, which are 83 percent of the list, and it understates the
+  spread of a track at 77.8 au or beyond by an eighth to a sixth. Inference, not measured: the snr of a far peak is overstated
+  by that ratio in both passes, which accounts for the excess of far peaks among the largest. A forward peak and the reversed
+  maximum of its own shell move together, and each new peak lies above the reversed maximum of its own shell
+  ([thresholds-b7.tsv](tables/thresholds-b7.tsv): 6.784, 7.037 and 7.093 for shells 1, 4 and 3). The search's rule is one
+  threshold over all shells, and there the ranking can change. Arithmetic on the rows above, which applies the ratios of four
+  cores to thresholds set over 64 and leaves the null means out: the shell thresholds become 7.02 to 7.06, 6.75 to 6.78, 6.62
+  to 6.71 and 5.97 to 6.26, so shell 1 would set the threshold; (105, 271), in shell 4 of core (0, 1) where the ratio is 1.124,
+  would read 6.75 and fall under it; (1844, 805), in shell 3 of core (7, 3) where the ratio is 1.072, would read 7.00 and fall
+  under it by 0.02 to 0.06, less than the spread of the ratio over the four cores moves it; (154, 137), in shell 1 of a core
+  without a measured ratio, would read 7.38 to 7.42 and stay above. A search with a null by shell decides this and is not run.
+  The engine is not changed here.
+- **Peaks above the cut pair across the two passes.** A reversed peak lies within 6 pixels of 8 of the 50 forward peaks above the
+  cut and of 6 of the 139 within it; a forward peak within 6 pixels of 10 of the 63 reversed peaks above the cut and of 3 of the
+  129 within it (one-sided exact tests of the two pairs of proportions: 0.012 and 0.001, nominal values, since peaks that share a
+  core or a blob are not independent). A place that peaks under both directions of time is consistent with structure on the
+  detector and not with a mover. The nearest reversed peaks to the three new peaks lie 23.0, 85.6
+  and 64.1 pixels away.
+
+## Which size
+
+Three readings stand, and this change makes none the search default.
+
+- **By the decision rule written beforehand: 7 by 7.** It recovers the most at its own threshold (188; no larger box lies within 8).
+- **By the count-against lines written beside it: 9 by 9.** "A new forward peak above R at 7 or 5 that is not a catalogued body" is met
+  three times at 7 by 7, and "R rising by more than the grid scores" at 5 by 5. 9 by 9 passes every line: +17 recovered where 16 is
+  asked, R unchanged, no new peak. Its margins are thin: one injection over the line, and its two largest forward peaks away from the
+  two finds read 7.058 and 7.030, 0.12 and 0.14 under R ([peaks-b9.tsv](tables/peaks-b9.tsv)). This reading was made after the data.
+- **At a threshold scaled with the null: 9 and 7 tie, and 9 leads by shell thresholds.** This reading too was made after the data.
+
+The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
+injected tracks at a threshold scaled by either null scale, 11 pixels recovers 1 or 2 more, and the sign tests of the first table
+(0.013, 7.6e-05, 3.7e-09) hold at each size's own R only.
+
+## The known slow bodies, CCDs 3 and 4 (records 1, 3 and 4)
+
+[tables/known-bodies.tsv](tables/known-bodies.tsv): z of the forced score of the 18 usable bodies at each size, from
+[known_body_scores.py](../known_body_scores.py) score with the box replaced at run time; z divides a body's score by the spread of the
+same track at control places of the same images, so the null of each size is already in it. The score arrays are not retained here;
+[known-body-changes.tsv](tables/known-body-changes.tsv) holds the means of the printed values.
+
+| Box against 15 | 13 | 11 | 9 | 7 | 5 |
+|---|---|---|---|---|---|
+| mean change of z, 18 bodies | +0.13 | +0.31 | +0.53 | +0.83 | +1.04 |
+| 8 bright bodies | +0.27 | +0.67 | +1.13 | +1.74 | +2.26 |
+| 10 faint bodies | +0.02 | +0.02 | +0.04 | +0.11 | +0.06 |
+
+- Record 1 failed: predicted undecided and within 0.25, measured +0.31 with a verdict of better (the verdict run, on 17 bodies at
+  +0.28, is not retained here). A slow body stays on a few pixels for the whole sector, so background structure between 11 and 15
+  pixels does not average along its track.
+- Record 3 held on every line; 757460 (2003 UP292) falls by 0.15 from 11 to 9, the one bright body that falls, at the edge of line (d).
+- Record 4: (a) and (c) held; (b) failed, since 5 by 5 lies above 7 by 7 on the bright mean. The assumed mechanism is refuted in its
+  second half: the median of 25 pixels does not cost the score what a linear estimate of its flux loss gives. hypothesis: the residual
+  background is correlated on 5 to 15 pixels and a small box whitens it; the spread of the null falls by 1.5 to 14.8 percent from 13 to
+  5 pixels while the forced score rises by 1.4 to 11.4 percent (medians of the bright bodies; not retained here).
+- The gain is uneven below the bright class: of the seven bodies with z between 2 and 6.2 at 15 by 15, three fall at 5 by 5 (by 0.98,
+  1.16 and 0.75).
+- The forced z rises with a smaller box while the reversed maxima of the search rise too. The two are different nulls: one track
+  at control places against the largest of all trial tracks of a core. hypothesis: a whiter residual holds more independent
+  trials, which raises the maximum of the search without raising the spread of one track. Not tested.
+
+## Full search at 11 by 11 (record 2)
+
+Held on every line; the tables of this run are not retained here. Thresholds 7.189 (CCD 3) and 7.487 (CCD 4) against 7.167 and 7.268;
+the four finds stay found with forward peaks higher by 0.38, 0.13, 0.53 and 0.42; grid7 with the standard factors recovers 252 of 256
+by the threshold at both sizes, with a mean paired change of the peak score of +0.462 +- 0.013; the two forward peaks above the CCD 3
+threshold are the two of 15 by 15. On CCD 4 the threshold rises by 3.0 percent and the finds by 1.1 to 5.2 percent, so that CCD shows no
+net gain at the threshold.
+
+## The named variants
+
+The runs above replaced the half-width argument of the box median, and for record 5 the grid7 factors, at run time on the engine at
+sha256 bfcf3c540f0f3a53. Core (7, 2) of CCD 3 was computed again on the same card with the engine code of this change and the probe at an
+earlier revision, whose `faint` is the one committed:
+
+| Pass | Command | sha256 of core-7-2.tsv | Against the retained run |
+|---|---|---|---|
+| forward, 9 by 9 | search3 --variant V4b9 | 473121bfe18a84c4 | byte-identical |
+| forward, 7 by 7 | search3 --variant V4b7 | f2c944c255b86bbc | byte-identical |
+| faint grid7, 9 by 9 | background_box_size.py faint search3 --variant V4b9 | f3af6a59e757ddb1 | byte-identical |
+| faint grid7, 7 by 7 | background_box_size.py faint search3 --variant V4b7 | c856e37cb65b4bcb | byte-identical |
+
+- The engine file of that run has sha256 c2bcae274d9e26e8 and is not retained: the committed file differs from it in the line breaks of
+  the module docstring alone, and the syntax trees of the two files without that docstring are equal.
+- The 9 and 7 pixel tables differ from each other, and each faint table differs from the forward table of its size, so the comparison
+  can fail. The search tables themselves are not retained here.
+- One core of 64 was recomputed; sizes 5, 11 and 13 were not, and rest on the unit test of the half-width.
+
+## Limits
+
+- One sector, one camera. The injection test covers CCD 3 only; CCD 4 at 11 by 11 shows a threshold that rises with the finds.
+- R is the single largest reversed peak of a CCD, so the recovered count at a size's own threshold moves with one value, and the two
+  null scales are summaries of one reversed pass a size.
+- The injections sit on the grid7 lattice; depth off the lattice is not measured.
+- 13 by 13 has forced scores and no search; 5, 7 and 9 have no CCD 4 search.
+- The fixed-track reads cover CCD 3; the box median with a hole covers the eight cores of column 3, at places the 7 by 7 search
+  chose. The mask reads take masked pixels of the raw cube and of the residual, and say nothing of a pixel that is live and
+  wrong.
+- The readings of the weight ratio, of the band over the recovered injections, of the far shell and of the paired peaks were all
+  made after the data of CCD 3 and are tests on no data yet.
+- Not run: a CCD 4 faint-injection search at 9 and 7; the weight-ratio cut on CCD 4 (record 12 and its amendment), which needs that search at 7; a
+  search with an empirical null by distance shell; the rise by rank of the reversed peaks in another CCD; a fit of the null tail.
+- The search default and the retained passes stay on 15 by 15.
