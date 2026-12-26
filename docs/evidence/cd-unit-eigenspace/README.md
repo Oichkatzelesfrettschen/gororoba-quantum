@@ -25,7 +25,7 @@ held, f_6 would vanish at every such point.
 
 - **An element of this kind is in print.** Question 9.2 of Biss, Christensen, Dugger and Isaksen (0905.2987) reports from a computer calculation that ((0, t), (t + i t, 1 + i + j)) of A_5 has the eigenvalue 1 with multiplicity 4. In coordinates
   it is e_12 + e_20 + e_21 + e_24 + e_25 + e_26, and the script confirms the multiplicity; this element is no zero divisor, while the witness above is one. The multiplicity contradicts Theorem 3.5, which the paper does not
-  remark. This record adds the contradiction, the integer certificate and the step where the proof fails. No printed correction was found; the search covered arXiv, OpenAlex and the web, and it is no proof of absence.
+  remark. This record adds the contradiction, the integer certificate and the step where the proof fails. No printed correction was found; the search covered arXiv, OpenAlex and the web, and it is no proof of absence. The same paper cites a version by G. Moreno and C. González-Flores under this title, which was not available and is unread, so it may state the theorem otherwise.
 - Biss, Christensen, Dugger and Isaksen (0905.2987, Proposition 3.13) state that 1 is an eigenvalue of every nonzero a. That is true: H_a itself lies in the eigenspace. Moreno's Spec(a) leaves H_a out.
 - The [associator record](../a5-associator-observables/README.md) proves rank S_a <= 28 at n = 5 and finds rank 28 at sampled points of six strata, which already excludes Theorem 3.5.
 - Corollaries 2.4 and 2.5 of the same paper, which other records use, do not depend on Theorem 3.5. Theorem 4.4 assumes that lambda is in Spec(a) and stands.

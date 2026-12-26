@@ -34,6 +34,10 @@ Each brief gave the claims with their falsifiers and asked for the reader's own 
 | "5 a~ up to scale" is undefined | Fixed: the control is written out |
 | An oddness argument was offered for the conjecture | Withdrawn before review: the form is not skew for a general v, and the pairings that are skew reach rank 13 of 14 |
 
+## Hosted round
+
+Codex read `49cd27192` and left one finding: the seven retained points were evaluated serially, since the pool starts at 64 items. Fixed with `min_items=1`; the check fell from 34 to 26 seconds.
+
 ## Added after the readers
 
 The row of n = 9: the prediction (g irreducible of degree 124, D not a factor, both characters) was written before the run and holds. The argument is that of n = 6 to 8, unchanged. On the Advisor's word the prediction
