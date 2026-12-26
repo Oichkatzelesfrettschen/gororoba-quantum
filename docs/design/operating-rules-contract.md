@@ -13,7 +13,7 @@ external reviews read the same brief ([brief.md](../archive/reviews/operating-ru
 checkout: the Grok Build CLI ([review-grok.md](../archive/reviews/operating-rules/review-grok.md)) and the
 Codex CLI ([review-codex.md](../archive/reviews/operating-rules/review-codex.md)). Every `file:line` claim
 adopted below was re-read in the tree. The work record is
-[operating-rules-contract](../state/plans/operating-rules-contract.json); the layout program that led
+[operating-rules-contract](../state/plans/open/operating-rules-contract.json); the layout program that led
 here is [repository-layout-reconciliation](repository-layout-reconciliation.md).
 
 The measurements describe the CI as it stood when they were taken: a nightly and weekly audit, selection of

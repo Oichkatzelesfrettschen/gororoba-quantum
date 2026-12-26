@@ -5,7 +5,7 @@
 `explore.json` is the output of its `--explore` mode. The record extends the
 [A_5 Pfaffian proof](../a5-stiefel-pfaffian-germs/README.md) to A_n for n = 6, 7, 8, and its section [Every dimension](#every-dimension)
 extends statements 2 to 4 to every n >= 6 and so answers Moreno's question. It establishes four
-statements and leaves a fifth open:
+statements and settles a fifth in part:
 
 1. the transport rank_R L_y = 2 rank_C A(z, conj z) holds in every dimension 2^n;
 2. the maximal Pfaffians of C_z factor as P_j = f_n z_j with a polynomial f_n of degree 2^(n-2) - 2, and
@@ -15,7 +15,9 @@ statements and leaves a fifth open:
    Stiefel quadric;
 4. Moreno's question has a negative answer at A_7 and A_8 as well, and the zero-divisor Stiefel set has real
    codimension exactly 2 in the Stiefel cone at n = 6, 7, 8;
-5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 4 ([Shape modulo Q](#shape-modulo-q)); the factor g is open.
+5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 4 ([Shape modulo Q](#shape-modulo-q)); at n = 6 to 9 the
+   factor g is irreducible modulo Q and {Q = f_n = 0} has exactly two components
+   ([Components](#components-at-n--6-to-9)); n >= 10 is open.
 
 For every n >= 6, f_n is irreducible over Z and over every field of characteristic zero, and {Q = f_n = 0} is reducible; both
 have a Lean proof ([Formalization](#formalization)).
@@ -238,7 +240,7 @@ Stiefel element is a zero divisor. For n >= 5, if s is not in S, y lies on H^per
 If s is in S and S has at most four elements, S generates a group of order at most 16, and Theorem 2 applies.
 An invertible Stiefel element on five coordinates has s in its support by BCDI, and its support generates a group of order 32 by Theorem 2.
 
-**Controls.** A_6 has 31 index groups of order 16. Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on the other 15 (`groups_of_order_16_in_A_6`); there D holds elements
+**Controls.** The set {0, .., 31} has 31 index groups H of order 16, each giving a subalgebra D of A_6 (the index set {0, .., 63} of A_6 itself has 651). Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on the other 15 (`groups_of_order_16_in_A_6`); there D holds elements
 with Q = 0 that are invertible in D, and BCDI Theorem 1.5 finds their annihilators outside D. For the octonion class f_D / Q is the factor G = Q^2 - 4 (U V - W^2) of A_5; for the other class it is a
 quartic that has the same number of terms, 141, and not that form.
 
@@ -309,6 +311,52 @@ So f_n vanishes on {Q = z_s = 0} to order at least 2 modulo Q, which gives the z
 elements again. Lean proves the statement ([Formalization](#formalization)). A check at four points modulo each of the primes 998244353 and
 2013265921, for n = 4 to 7, agrees with the evenness and with step 3 with the sign +; it is not retained as a script.
 
+## Components at n = 6 to 9
+
+[`components.py`](components.py) writes [`components.json`](components.json). Let K be algebraically closed of characteristic zero, z = w + z_s e_s,
+w = (p, q), a = p + i q, b = p - i q and D = a.b, so Q = z_s^2 + D. The coefficients of f_n in (a, b) lie in Z[i, 1/2].
+
+**A circle symmetry.** f_n(c a, b/c, z_s) = f_n(a, b, z_s) for every nonzero c. With w~ = e_s w, Moreno shows L_w L_(w~) + L_(w~) L_w = 0 and
+L_(w~)^2 = L_w^2, so L_(r w + r' w~)^2 = (r^2 + r'^2) L_w^2 (math/0512517, Corollaries 2.4 (1) and 2.5, there for real r^2 + r'^2 = 1).
+The identity is polynomial in r and r', so it holds for complex ones, and the pairs with r^2 + r'^2 = 1 give every nonzero c = r + i r', up to the
+sign of i. The rotation multiplies a by c and b by 1/c. As L_z^2 = L_w^2 - z_s^2, it keeps det L_z^2 = Q^4 f_n^4 and Q. So f_n changes
+by a fourth root of unity, which is 1 over C by continuity from c = 1, and then over K, since the coefficients lie in Z[i, 1/2]. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b.
+**An eigenvalue reading.** L_w acts on A_(n-1) over K, a space of dimension h = 2^(n-1), and det(L_w^2 - T) = (T + D)^4 f_n^4 at z_s^2 = T, both of degree h in T. So -D = -w.w is always an eigenvalue of L_w^2, with multiplicity at least 4, and a Stiefel
+element z with D != 0 is a zero divisor exactly when that (algebraic) multiplicity is above 4. For real w the matrix L_w^2 is symmetric, and the multiplicity
+counts independent vectors x with w(w x) = -(w.w) x.
+
+**Theorem.** For n = 6, 7, 8, 9 the set {Q = f_n = 0} in K^(h-1) has exactly two irreducible components, {Q = z_s = 0} and {Q = g = 0}.
+
+*Reduction.* K[z]/(Q) = K[a, b][z_s]/(z_s^2 + D) is free of rank 2 over K[a, b]. As f_n is even in z_s, on Q = 0 it equals a polynomial h(a, b), and
+h = -D g by [Shape modulo Q](#shape-modulo-q), with g read on Q = 0 as a polynomial in the vectors a and b (the polynomial named a there
+vanishes from the formula on Q = 0 and is not the vector a here). So {Q = f_n = 0} is the preimage of {D = 0} and of {g = 0} under (a, b, z_s) -> (a, b). The first
+preimage is {Q = z_s = 0}. The second is irreducible if g is irreducible and -D is not a square in the function field of {g = 0}.
+
+*The computation modulo p.* On a fixed plane in (a, b)-space over F_p, exact interpolation gives h, D and g. In every run g keeps its full degree 2^(n-2) - 4,
+D does not divide it, it is irreducible over F_p, and it has a smooth F_p-point. Factors conjugate over an extension would all pass through that point, so g is
+irreducible over the closure of F_p on the plane, and then on the whole space, since no factor loses degree. If -D were a square in the function field of the plane curve over the closure, it
+would be c v^2 with c in F_p and v in the function field over F_p. At a smooth F_p-point with D != 0 the local ring is a discrete valuation ring in which v is a unit, so the
+character of -D there would be that of c. Both characters occur, so the preimage of the plane curve is irreducible. Let P be such a point. The two points (P, z_s) with
+z_s^2 = -D(P) lie on that preimage and are smooth on {Q = g = 0}, since dg is nonzero at P and dQ/dz_s = 2 z_s is nonzero. So each lies on one component of
+{Q = g = 0} alone, the one that holds the preimage. The projection to (a, b) is finite and flat (free of rank 2), so every component has the dimension of {g = 0}, maps onto it and holds a point
+over P. So there is one component.
+
+*The lift.* Q and g are homogeneous and define a projective scheme over the localization O of Z[i] at the prime (p, i - iota), with iota the
+square root of -1 that the script fixes modulo the odd prime p. Q, g is a regular sequence modulo p, so the scheme
+is flat over O, and its special fiber is geometrically integral: irreducible by the last step, smooth at (P : z_s), where P is nonzero since D(P) is, and Cohen-Macaulay, hence reduced. For a proper flat morphism of
+finite presentation the points with a geometrically integral fiber form an open set (EGA IV 12.2.4 (viii)), so the generic fiber is geometrically integral, and so is its cone. []
+
+| n | primes | degree of g | g on the plane | D divides g |
+|---|---|---|---|---|
+| 6 | 500000041, 1000000009 | 12 | irreducible | no |
+| 7 | 500000041 | 28 | irreducible | no |
+| 8 | 500000041 | 60 | irreducible | no |
+| 9 | 500000041 | 124 | irreducible | no |
+
+The row of n = 9 was predicted before its run ([`prediction-n9.md`](prediction-n9.md)), which took 32 minutes on 32 virtual CPUs (EPYC 7B13, python-flint 0.9.0).
+
+At n = 5, f_5 = Q G gives h = 0, which the self-test uses as a control. The theorem is a written proof over an exact modular computation; it has no Lean proof.
+
 ## Formalization
 
 gororoba-math proves in Lean, at commit `fabd7215b` and over the real numbers unless stated otherwise:
@@ -340,10 +388,8 @@ f_5 = Q G has two factors; one element of A_5 whose squared left multiplication 
 
 ## Open questions
 
-- The factor g of [Shape modulo Q](#shape-modulo-q): whether it is irreducible modulo Q, and whether z_s divides it
-  there for n >= 8. The mod-p lines of `explore.json` find z_s in f_n with multiplicity exactly 2 at n = 6 and n = 7.
-- The number of components of {Q = f_n = 0} and their real structure. If g is irreducible modulo Q and z_s does not divide it
-  there, the components are {Q = z_s = 0} and {Q = g = 0}.
+- The components of {Q = f_n = 0} for n >= 10. [Components](#components-at-n--6-to-9) settles n = 6 to 9 and reduces every n to two facts: g is
+  irreducible, and -D is no square on {g = 0}. An argument by induction on n is missing.
 - Products of the Stiefel elements with alternative elements (for example (e_1 + e_2) times an octonion
   element), listed in the task, were not run.
 
@@ -368,7 +414,11 @@ relation to Biss, Christensen, Dugger and Isaksen (math/0702075) and Koebisu (26
 "$PYTHON" -B -W error scripts/stiefel_support_bound.py --self-test
 ```
 
-The check recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs
+`"$PYTHON" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --check docs/evidence/stiefel-pfaffian-higher/components.json` recomputes the
+planes of n = 6 and 7 and tests anew, at the retained points of n = 8, that g vanishes, that its zero set is smooth there and that -D has the stated character. At n = 9 it tests the zeros and the
+characters and leaves the smoothness to `--out`. It trusts the factorizations stored for n = 8 and 9, which `--out` recomputes: minutes for n = 8, and half an hour on 32 virtual CPUs for n = 9.
+
+The check of `stiefel_pfaffian_higher.py` recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs
 and 9.9 s serially (`GOROROBA_WORKERS=1`) at a machine load of about 12, with python-flint 0.9.0, numpy 2.5.4 and
 Python 3.14.7 (under a load of 40 to 50 it took 16 s and 30 s). The self-test measured 2.0 s in normal mode and in
 `-O` mode. The exploration measured about 8 minutes at a load of 20 to 50.

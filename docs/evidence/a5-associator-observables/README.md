@@ -81,6 +81,11 @@ per multiplicity pattern.
    in `y`, and B9 lies in the closure of W8, Ehat, Iso, X+ and X- (closure order of the regularity record), so rank 28
    holds on a non-empty open subset of each of those five orbits, and 28 is their generic value by the bound above.
 
+6. **The phase preserves every observable.** The phase `z -> (c + i s) z` with real `c^2 + s^2 = 1` sends `y` to `c y + s (ye)`. Moreno shows that
+   `L_y` and `L_(ye)` anticommute and have equal squares (math/0512517, Corollaries 2.4 (1) and 2.5), so `L_(c y + s ye)^2 = L_y^2`. The
+   observables are functions of `L_y^2` and `N`, since `L_y` is skew and so has the nullity of its square, and those of `R_y` follow by item 2. The left
+   kernel itself is the same subspace.
+
 ### Observed on the finite sample
 
 - On V, VB, Va+ and Va- the rank is 24 at 232, 257, 229 and 229 distinct points, and on N+ and N- at 211 and 209 distinct points, while the spectra
@@ -101,7 +106,7 @@ per multiplicity pattern.
   N+ and N- hold for the grid points of those strata as well (100 each, 55 and 57 on N+ and N-).
 - The phase `z -> (c + i s) z`, an element of the `C^*` factor of H, is not an automorphism (840 of 1,024 basis products fail
   for `(3/5, 4/5)`), and all 48 phase images (two angles, two base points, twelve strata) leave every observable, the
-  unnormalized characteristic polynomial included, unchanged. The cause is unproved: conjugacy of `L_y` and `L_(y')` by
+  unnormalized characteristic polynomial included, unchanged. Item 6 above gives the cause. It is no conjugacy of the obvious kind: conjugacy of `L_y` and `L_(y')` by
   `cI +- s L_e` or `cI +- s R_e` fails at three tested points. The sample is consistent with the nullities, associator ranks
   and normalized spectra being functions on the quotient of a stratum by the compact group `G_2 x U(1)` (the group of the
   [compact orbit ranks](../a5-kernel-bundles-nullity8/compact_orbit_ranks.py)) and the real scalings, with the unipotents and
@@ -156,7 +161,6 @@ rational split coordinates of `y`; all 3,596 sample evaluations (3,044 distinct 
 ## Open questions
 
 - The rank 24 on V, VB, Va+ and Va- needs a proof or a point of another rank.
-- The invariance of every observable under the phase has no explanation.
 - The loci of lower rank inside W8, Ehat, Iso, X+, X- and B9 have no equations yet.
 
 ## Replay

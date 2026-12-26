@@ -212,7 +212,7 @@ def test_duplicate_json_keys() -> None:
 def test_invalid_mutation_leaves_record_bytes(root: Path) -> None:
     item = plan()
     tracker.publish(root, {}, item)
-    path = root / records.DIRECTORY / f"{item['id']}.json"
+    path = root / records.OPEN / f"{item['id']}.json"
     before = path.read_bytes()
     with pytest.raises(ValueError, match="receipt"):
         invoke(root, "step", item["id"], "find-counterexample", "--state", "done")
@@ -539,6 +539,72 @@ def test_section_receipt(root: Path, capsys: pytest.CaptureFixture[str]) -> None
             raise RuntimeError("changed, ambiguous and missing sections must stale the receipt")
 
 
+def test_a_plan_file_stands_in_the_folder_of_its_state(root: Path) -> None:
+    item = plan()
+    name = f"{item['id']}.json"
+    open_file, closed_file = root / records.OPEN / name, root / records.DIRECTORY / name
+
+    def catalogue() -> str:
+        return tracker.rendered(root, records.load(root))[tracker.CATALOGUE]
+
+    tracker.publish(root, {}, item)
+    records.require(open_file.is_file() and not closed_file.exists(), "an open plan stands in the wrong folder")
+    invoke(root, "update", item["id"], "--state", "inbox")
+    records.require(f"](plans/open/{name})" in catalogue(), "the catalogue links an open plan elsewhere")
+    item["steps"][0].update(state="cancelled", reason="The question is settled.")
+    item.update(state="closed", disposition="cancelled", resolution="The question is settled.")
+    tracker.publish(root, records.load(root), item)
+    records.require(closed_file.is_file() and not open_file.exists(), "a closed plan stands in the wrong folder")
+    records.require(f"](plans/{name})" in catalogue(), "the catalogue links a closed plan elsewhere")
+    # Both names of the plan reach the file, wherever it stands.
+    for folder in (records.OPEN, records.DIRECTORY):
+        found = records.local_path(root, f"{folder}/{name}#steps/id=find-counterexample")
+        records.require(found == closed_file, "a name of the plan misses its file")
+    # An edit by hand that changes the state alone, and a copy that a stopped move left.
+    closed_file.write_text(records.encoded(plan()))
+    with pytest.raises(ValueError, match="its state belongs in docs/state/plans/open; move the file there"):
+        records.load(root)
+    open_file.write_text(records.encoded(plan()))
+    closed_file.write_text(records.encoded(item))
+    with pytest.raises(ValueError, match="two files under docs/state/plans; keep one"):
+        records.load(root)
+    # A commit that holds both files is refused as well.
+    revision = commit(root, "both")
+    with pytest.raises(ValueError, match=f"two files in {revision}; keep one"):
+        tracker.tree_records(root, revision)
+    closed_file.unlink()
+    stray = root / records.OPEN / "later" / name
+    stray.parent.mkdir()
+    open_file.rename(stray)
+    with pytest.raises(ValueError, match="its state belongs in docs/state/plans/open; move the file there"):
+        records.load(root)
+
+
+@pytest.mark.parametrize("seen", [True, False])
+def test_a_plan_that_moves_during_a_reading_is_read_once(
+    root: Path, monkeypatch: pytest.MonkeyPatch, seen: bool
+) -> None:
+    """SEEN: whether the first listing still holds the file that moves before it is read."""
+    item = plan()
+    tracker.publish(root, {}, item)
+    listed = records.plan_files
+    calls: list[None] = []
+
+    def listing(place: Path) -> list[Path]:
+        calls.append(None)
+        if len(calls) > 1:
+            return listed(place)
+        before = listed(place) if seen else []
+        item["steps"][0].update(state="cancelled", reason="The question is settled.")
+        item.update(state="closed", disposition="cancelled", resolution="The question is settled.")
+        (place / records.DIRECTORY / f"{item['id']}.json").write_text(records.encoded(item))
+        (place / records.OPEN / f"{item['id']}.json").unlink()
+        return before
+
+    monkeypatch.setattr(records, "plan_files", listing)
+    records.require(records.load(root) == {item["id"]: item}, "a plan that moved is lost or old")
+
+
 def test_radial_review_clauses(root: Path) -> None:
     item = plan()
     step = item["steps"][0]
@@ -546,7 +612,7 @@ def test_radial_review_clauses(root: Path) -> None:
     first = receipt(root, item, step) | {"result": " and ".join(clauses)}
     step.update(state="done", receipts=[first])
     tracker.publish(root, {}, item)
-    path = records.DIRECTORY / (item["id"] + ".json")
+    path = records.OPEN / (item["id"] + ".json")
     rerun = first.copy()
     first["required_clauses"] = clauses
     rerun["observed_at"] = "2026-10-24T12:00:00Z"

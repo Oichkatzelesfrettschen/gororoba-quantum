@@ -155,7 +155,7 @@ record establishes about a relation and what it leaves open.
 | The cone and its fourfold kernel distinguish A_5 in the tower | computed | refuted (6); what distinguishes A_5 is that a full clean slice carries a Clifford space together with the so(n,1) relations (6, 8) |
 | The paper's phase space carries A_5 structure | hypothesis | no evidence; no map from its canonical data to slice data is known |
 | The Gram bound 5.70 has the finite analogue rank(L_y^T L_y) = 32 - nullity | computed | holds for every real matrix; it carries no gravitational content |
-| Corner boosts (equations 3.41, 3.61 to 3.64) correspond to the defects K_a | hypothesis | open; the corner charge of equation 3.43 is positive, while K(n) is traceless with eigenvalues -1, 0, 1 |
+| Corner boosts (equations 3.41, 3.61 to 3.64) correspond to the defects K_a | hypothesis | not supported by the source (`A5-628`): the paper has one boost generator, a map from it to a single defect exists for every choice of K_a, and nothing in the paper singles one out; the corner charge of equation 3.43 is positive, while K(n) is traceless with eigenvalues -1, 0, 1 |
 
 ## Open items
 
