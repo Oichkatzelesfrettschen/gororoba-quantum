@@ -45,12 +45,14 @@ One job holds one calibration and five placements, so the reading speaks for the
 104 circuits x 4,096 shots at a repetition delay of 20 microseconds, without suppression or twirling by the runner. The estimate is **21.8 s**: 2.1 s
 plus, per shot, the delay, the gates and 9.2 microseconds. These two constants meet the charges of the 30 retained static runs on this device that
 hold one job, a delay above zero and no twirling by the runner, within 0.52 s. They read 1.2 s too much for the one run without a delay and 1.5 s too
-little for three twirled runs. The ceiling of 30 s bounds the execution; the service adds up to 1.7 s and rounds up, so at most 32 s are charged. The
+little for three twirled runs. The ceiling of 30 s bounds the execution; the service
+[adds up to 1.7 s and rounds up](../../../docs/notes/ibm_quantum/hardware-controls.md#6-billing-and-quota), so at most 32 s are charged. The
 reserve is 60 s, so the job needs 90 s free. The account read 108 s free on 2026-12-26 at 01:27Z. The runner refuses a send below that.
 
 ## Decision rule
 
-`scripts/kernel_echo_frames_rule.py`, fixed before the run. Two tests, each with a chance of 0.00135 of a false reading, give the four readings.
+`scripts/kernel_echo_frames_rule.py`, fixed before the run. Two tests give the four readings. A comparison alone has a chance of 0.00135 of a false reading;
+the first test makes two of them, so its chance is at most 0.0027.
 
 - **Waits** are at fault if the echo raises the contrast in the fixed form or in the random frames by at least 0.02 and beyond chance. Each circuit with
   an echo is compared with the same circuit without. The chance follows the counting noise, scaled by the scatter that the job itself shows between
@@ -59,7 +61,8 @@ reserve is 60 s, so the job needs 90 s free. The account read 108 s free on 2026
   and the copies hold all noise that does not come from the frames. The ratio of the two scatters is held against the F distribution.
 
 The contrast of the frames against that of the fixed form decides nothing: the fixed form is one draw from the frames, so their difference carries the
-scatter of a single frame. The analysis also reports the contrast by copy, which shows a drift within the job.
+scatter of a single frame. The analysis also reports the contrast of every copy, which shows a drift within the job, and of every frame: a frame that
+reads low on all placements points to an error common to them.
 
 ## Power
 
@@ -90,9 +93,11 @@ Without phase errors the contrast reads 0.42 without and 0.415 with an echo. Off
 - The job misses ZZ of 20 kHz (0.016 of the contrast) and in most trials gate phases of 0.02 rad (0.04). A small gate error beside offsets reads as
   waits: 0.80 of the trials at 10 kHz with 0.02 rad. The reading "waits" therefore bounds the gate errors and does not exclude them.
 - An sx of a wrong angle is an error of a gate and reads as one.
+- A frame changes the sign of a ZZ phase, so the part that the echo leaves scatters the frames too. ZZ of 40 kHz reads as both in 0.02 of the trials and as
+  gates in none. Leakage in a gate may scatter the frames as well; the job does not tell it from a phase error of a gate.
 - [Two X gates on Kingston](../2026-12-15T074739.344655Z/ECHO.md) raised the error of a selector by 0.13 percentage points over a matched wait. The last
   loss in the table plants that size. It lowers the contrast with an echo by 0.03 and changes no reading.
-- An echo undoes phases that stay steady over a wait. Noise that changes within a wait is not seen, and leakage is not simulated.
+- An echo undoes phases that stay steady over a wait. Noise that changes within a wait is not seen, and the simulation holds no leakage.
 - The planted sizes are assumptions.
 
 ## Prediction

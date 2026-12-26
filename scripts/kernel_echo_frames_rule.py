@@ -8,9 +8,10 @@ the echo raises the contrast in the fixed form or in the random frames, compared
 LEAST_GAIN and by more than chance allows (probability CHANCE of a false reading for each test). For the frames the
 chance holds the scatter of the eight differences, since every placement plays the same frames.
 
-Gates. A phase error of a gate acts differently in each frame. The gates are read as faulty if the frames with an echo
-scatter more than the copies of one circuit: the ratio of the two scatters, each in units of shot noise, exceeds what an
-F distribution allows. The copies hold all noise of the same job that does not come from the frames.
+Gates. A phase error of a gate acts differently in each frame, as does a ZZ phase that an echo leaves. The gates are
+read as faulty if the frames with an echo scatter more than the copies of one circuit: the ratio of the two scatters,
+each in units of shot noise, exceeds what an F distribution allows. The copies hold all noise of the same job that
+does not come from the frames.
 
 simulate plants errors in a density matrix of the six wires: depolarizing gates, dephasing at T2 at all times, a steady
 frequency offset per wire and a ZZ coupling per edge (errors of a wait), a phase per cz or a wrong angle of each sx
@@ -295,7 +296,7 @@ def analyze(run: Path) -> dict[str, Any]:
     right = [assignment(one) for one in counts]
     kept = [n for n, row in enumerate(right) if min(row) >= ASSIGNED]
     p, shots = shares([counts[n] for n in kept])
-    by_copy = (p[:, :, : family.COPIES] @ np.array([-1, 1, -1, 1])).mean(0)
+    by_form = (p @ np.array([-1, 1, -1, 1])).mean(0)
     return {
         "schema": "kernel-echo-frames-analysis-v2",
         "collect_sha256": hashlib.sha256(data).hexdigest(),
@@ -303,7 +304,11 @@ def analyze(run: Path) -> dict[str, Any]:
         "right_readings_by_placement_and_wire": right,
         "excluded_placements": [n for n in range(len(counts)) if n not in kept],
         **judge(p, shots),
-        "contrast_by_block": {e: [round(float(v), 4) for v in by_copy[n]] for n, e in enumerate(family.ECHOES)},
+        "contrast_by_form": {
+            echo: dict(zip(FORMS, np.round(by_form[n], 4).tolist(), strict=True))
+            for n, echo in enumerate(family.ECHOES)
+            for n, e in enumerate(family.ECHOES)
+        },
     }
 
 

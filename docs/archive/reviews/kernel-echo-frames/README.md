@@ -41,3 +41,15 @@ The session ended after 30 minutes without a report. Its computations were kept 
 | Drift within the job | Adopted: the analysis reports the contrast by copy |
 | The factor 1.54 comes from Garnet | The rule now takes the noise from the job's own copies; 1.54 stays as a planted size |
 | Detuning acts after an instant gate, and 24 devices serve all trials | Kept as a limit of the simulation: a gate acts at its start, and the phase of its own 8 or 17 dt follows it. The trials draw five or four of 24 devices, so their shares hold the scatter of that pool. The case calls the planted sizes assumptions |
+
+## Iceman, head a8d42174b: proceed
+
+| Finding | Disposition |
+|---|---|
+| The test of the waits makes two comparisons, so its chance of a false reading is up to 0.0027 | Fixed in the case |
+| A ZZ phase that the echo leaves changes sign with the frame and scatters the frames without an error of a gate; leakage may do the same | Adopted: the case names both. In the power table ZZ of 40 kHz reads as both in 0.02 of the trials and as gates in none |
+| Report the contrast of every frame: a frame that reads low on all placements points to a common error | Adopted: the analysis writes the contrast of every copy and frame |
+| Void a job that keeps four placements, since the power for "both" falls from 0.88 to 0.47 | Refused: the seconds are spent by then, the false readings do not rise, and the table states the power of that case. The fall comes from the excess noise as well |
+| The 1.7 s of the service have no check | The case links the fit over 23 pinned jobs that gives them |
+| The check does not compare the greatest number of replicas, the isolated reference or the shots per circuit | Kept: `exposure_holds` refuses them before the plan is written, and the check reads the resulting circuits, shots and qubits |
+| The circuits that read 0 and 1 lack the structure contract | Kept: they hold X, a barrier and measurements, without a wait or a frame |

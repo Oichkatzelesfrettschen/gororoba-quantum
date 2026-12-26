@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -288,3 +289,30 @@ def test_a_job_without_custody_or_with_two_calibrations_is_void() -> None:
     ]
     for other in others:
         require(len(rule.custody(head | other)) == 1, f"{other}")
+
+
+def test_a_collected_run_is_read_from_its_files(rows: dict, tmp_path: Path) -> None:
+    """Five placements without errors, one of which reads a wire wrong."""
+    draws = np.random.default_rng(COUNT_SEED)
+    measured: dict[str, list[list[float]]] = {}
+    for name, circuit in rows.items():
+        law = family.law(circuit)
+        measured[name] = [list(draws.multinomial(family.SHOTS, law / law.sum()) / family.SHOTS) for _ in range(5)]
+        if name.startswith(f"{family.READ}-1"):
+            measured[name][2] = list(np.roll(np.array(measured[name][2]), -1))
+    head = {
+        "submission_complete": True,
+        "jobs_without_recorded_id": [],
+        "jobs": {"a": {}},
+        "pub_calibration": {"1": {"q": 1}, "2": {"q": 1}},
+    }
+    executed = {name: {"shots": family.SHOTS} for name in rows}
+    group = {"group": family.FAMILY, "job_id": "a", "measured": measured, "executed": executed}
+    (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
+    found = rule.analyze(tmp_path)
+    require(found["excluded_placements"] == [2], f"{found['excluded_placements']}")
+    require(found["reading"] == "none", f"{found}")
+    require(all(list(found["contrast_by_form"][e]) == rule.FORMS for e in family.ECHOES), "forms")
+    (tmp_path / "collect.json").write_text(json.dumps([head | {"jobs": {}}, group]), encoding="utf-8")
+    with pytest.raises(ValueError, match="void"):
+        rule.analyze(tmp_path)
