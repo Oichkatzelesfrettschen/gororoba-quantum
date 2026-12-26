@@ -36,7 +36,8 @@ Each brief gave the claims with their falsifiers and asked for the reader's own 
 
 ## Added after the readers
 
-The row of n = 9: the prediction (g irreducible of degree 124, D not a factor, both characters) was written before the run and holds. The argument is that of n = 6 to 8, unchanged.
+The row of n = 9: the prediction (g irreducible of degree 124, D not a factor, both characters) was written before the run and holds. The argument is that of n = 6 to 8, unchanged. On the Advisor's word the prediction
+stands beside the data. Pull request 1508 landed first with proofs of the two sign degrees, so this change drops its own and links them.
 
 ## Checks
 

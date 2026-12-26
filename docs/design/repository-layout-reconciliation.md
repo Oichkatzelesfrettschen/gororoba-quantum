@@ -5,7 +5,7 @@ operating cost of the rules that produced that shape, and keeps only the changes
 falsification pass. The first draft set a sixteen-item layout program; two external reviews refuted three
 of its recommendations, and a third review together with the operating data refuted most of the rest
 ([Falsification](#falsification)). The work record is
-[repository-layout-reconciliation](../state/plans/repository-layout-reconciliation.json); the raw numbers
+[repository-layout-reconciliation](../state/plans/open/repository-layout-reconciliation.json); the raw numbers
 are in [operating-data.md](../archive/reviews/layout-reconciliation/operating-data.md).
 
 The repository's goal is a short path from a scientific question to interpretable evidence that is never

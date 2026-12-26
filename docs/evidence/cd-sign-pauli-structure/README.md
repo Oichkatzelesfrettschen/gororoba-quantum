@@ -13,8 +13,8 @@ indicator of a set F, and L_a e_q = sum_p a_p s_n(p, q) e_(p XOR q) the left tab
    has degree n - 1 for n = 2 to 8. The associator sign f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) has degree n for
    n = 3 to 8, and its support has (D - 2)(D - 4)(D + 6)/2 points (168, 1848, 15960, 130200, 1046808, 8385048). Finite
    checks here. The row degree max(1, n - 1) is proved for every n by `sign_row_degree_all` of
-   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign are proved for every n >= 3 in
-   [Degrees for every n](#degrees-for-every-n).
+   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign are proved for every n too (the
+   links are under [Degrees for every n](#degrees-for-every-n)).
 2. **Pauli phase plus sparse flips (S2), proved for every n >= 3.** Row p of A_n is f_n(p, q) = c_p + u_p . q + 1_(F_p)(q)
    with (u, c, F) given by the recursion below from the octonion seed. Hence
    L_(e_p) = (-1)^(c_p) X^p Z^(u_p) (I - 2 Pi_(F_p)), a signed Pauli operator times a diagonal reflection of rank |F_p|.
@@ -139,16 +139,9 @@ arbitrary closest-affine choice; the count depends on the choice, 12 for the lex
 
 ## Degrees for every n
 
-Write p = (P, p'), q = (Q, q') with top bits P, Q and D = 2^m, and t = t(p', q') as in Lemma 2. Lemmas 1 and 2 give, in F_2,
-
-f_(m+1)(p, q) = f_m(p', q') + Q t(p', q') + P (1 + [q' = 0]) + P Q.
-
-**Degree of f_n: n for every n >= 3.** The sets {p' = 0}, {q' = 0}, {p' = q'} meet pairwise in the origin alone, so t = 1 + [p' = 0] + [q' = 0] + [p' = q'] mod 2. For
-m >= 2 its degree is m: [p' = q'] = prod (1 + p'_i + q'_i) holds the monomial p'_1 q'_2 ... q'_m, which the other terms lack. So Q t has degree m + 1, no other term
-holds Q p'_1 q'_2 ... q'_m, and by induction from degree 2 at n = 2 every term has degree at most m + 1. []
-
-**Degree of the associator sign: n for every n >= 3.** Each of its four terms is f_n after a linear substitution, so the degree is at most n. The coefficient of P in
-f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) at n = m + 1 is 1 + [q' = 0] + [r' = 0] + [q' = r'] = t(q', r'), of degree m for m >= 2. []
+The degree n of f_n is proved in [the block sign record](../cd-block-sign-parity/README.md) ("The algebraic degree") and the degree n of the associator sign, for n >= 3, in
+[the associator census](../../notes/topics/cd_associator_defect_census.md) (second corollary of Lemma 3). `closed_forms.py` tests both at small n, together with the doubling formula
+f_(m+1)(p, q) = f_m(p', q') + Q t(p', q') + P (1 + [q' = 0]) + P Q in F_2, where P and Q are the top bits and t = t(p', q') is that of Lemma 2.
 
 ## Flip-set sizes for every n
 
