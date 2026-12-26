@@ -406,7 +406,7 @@ name; a moved `--self-test` body leaves the module's CLI. A unittest suite
 that lives beside the code it checks joins `SUITES` in
 tests/test_unittest_suites.py, which runs it in place with its own directory
 on sys.path, and its single-script gate leaves ci/gates.json unless a claim in
-docs/state/research_state.json cites that gate. The suite starts git
+the research registry cites that gate. The suite starts git
 and child interpreters.
 tests/test_evidence_ledgers.py checks each retained `SHA256SUMS`-style ledger a `sha256sum -c` gate once
 checked, one test id per ledger, resolving names against the gate's working directory as sha256sum does; a

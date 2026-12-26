@@ -49,6 +49,7 @@ import kaggle_run
 import research_state
 
 import quantum_ledger
+import research_registry
 from parallel import ordered_map
 
 ROOT = research_state.ROOT
@@ -140,7 +141,7 @@ class Index:
     """Runs, acquisitions and claims joined by run path and job id."""
 
     def __init__(self) -> None:
-        self.registry: dict[str, Any] = _json(research_state.REGISTRY)
+        self.registry: dict[str, Any] = research_registry.load(research_state.REGISTRY)
         context = research_state.Context()
         research_state.validate(self.registry, context)
         self.gates = context.gates
@@ -228,7 +229,7 @@ class Index:
     def claim(self, claim_id: str) -> dict[str, Any]:
         claim = self.claims.get(claim_id)
         if claim is None:
-            raise SystemExit(f"no claim {claim_id} in {research_state.REGISTRY.relative_to(ROOT)}")
+            raise SystemExit(f"no claim {claim_id} in the research registry")
         paths = {a: self.acquisitions[a]["run"] for a in claim["acquisitions"]}
         missing = [f"acquisition {a} names run {path}" for a, path in paths.items() if path not in self.runs]
         if missing:

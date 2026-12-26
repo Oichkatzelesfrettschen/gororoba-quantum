@@ -69,7 +69,7 @@ the two differ.
   directory, compiles no Rocq and runs no Rocq workflow. A new or changed source lands by a pull request in
   gororoba-math (listed in its `rocq/quantum/_RocqProject`), followed here by a bump of `ci/gororoba_math.pin` when a
   record cites it. `gororoba_quantum/math_sources.py` verifies the sources that retained records cite (a
-  `proofs/NAME.v` ledger row or an evidence entry of `docs/state/research_state.json`) and no other: the pin names a
+  `proofs/NAME.v` ledger row or an evidence entry of the claims registry) and no other: the pin names a
   commit at which each cited source keeps its recorded sha256, so it moves to any commit that leaves those bytes
   unchanged, and a changed cited source lands in a successor file. A local run resolves the checkout through
   `GOROROBA_MATH` (unset ends the run with a message; `ci/fetch_gororoba_math.sh` fetches the pin). A record names a
@@ -220,10 +220,11 @@ and after every monthly skill update
 
 - Raw files under `raw/<job_id>/` are never rewritten by a later collection
   or analysis. A retained run enters docs/state/research_state.json with a
-  refreshed ledger or inventory in the change that retains it; the claim
-  that interprets it is a later change, and `research_state.py --check`
+  refreshed ledger or inventory in the change that retains it; a later
+  change adds its claim, and `research_state.py --check`
   reports the acquisitions no claim cites yet
   ([results-index](docs/runbooks/results-index.md)).
+- Settled claims sit in docs/state/research_state_resolved.json.
 - A record names an IBM Cloud instance only by a 12-hex sha256 of its CRN.
 - Tokens, account identifiers and local absolute paths stay out of every
   commit. The IBM credential lives in the qiskit account store, whose

@@ -7,6 +7,8 @@ from typing import Any
 import pytest
 import research_state
 
+import research_registry
+
 LAYOUT = """{
   "schema": "SCHEMA",
   "acquisitions": [
@@ -26,6 +28,8 @@ def entry(name: str) -> dict[str, str]:
 def registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, list[tuple[Any, frozenset[str]]]]:
     path = tmp_path / "research_state.json"
     path.write_text(LAYOUT, encoding="utf-8")
+    settled = {"schema": json.loads(LAYOUT)["schema"], "claims": [{"id": "settled", "status": "established"}]}
+    research_registry.resolved_path(path).write_text(research_registry.render(settled), encoding="utf-8")
     seen: list[tuple[Any, frozenset[str]]] = []
     monkeypatch.setattr(research_state, "REGISTRY", path)
     monkeypatch.setattr(research_state, "Context", lambda: None)
@@ -42,6 +46,8 @@ def test_two_runs_register_in_one_validation(registry: tuple[Path, list[tuple[An
         raise AssertionError(f"the appended registry reads {ids} or rewrote the earlier entries")
     if [uncited for _, uncited in seen] != [frozenset({"first", "second"})]:
         raise AssertionError(f"the entries validated as {seen!r} rather than once, together")
+    if [claim["id"] for claim in seen[0][0]["claims"]] != ["settled"]:
+        raise AssertionError("the validated registry lacks the settled claims of the second file")
 
 
 def test_a_repeated_run_is_refused_before_writing(registry: tuple[Path, list[tuple[Any, frozenset[str]]]]) -> None:
