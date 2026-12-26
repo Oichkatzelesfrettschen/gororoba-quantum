@@ -322,7 +322,7 @@ The rotation multiplies a by c and b by 1/c, with c = r + i r' up to the sign of
 by a fourth root of unity, which is 1 over C by continuity from c = 1, and then over K, since the coefficients lie in Z[i, 1/2]. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b. This is
 no automorphism of the algebra for general c; the automorphisms give c^3 = 1 alone.
 
-**An eigenvalue reading.** det(L_w^2 - T) = (T + D)^4 f_n^4 at z_s^2 = T. So -D = -w.w is always an eigenvalue of L_w^2, with multiplicity at least 4, and a Stiefel
+**An eigenvalue reading.** L_w acts on A_(n-1) over K, a space of dimension h = 2^(n-1), and det(L_w^2 - T) = (T + D)^4 f_n^4 at z_s^2 = T, both of degree h in T. So -D = -w.w is always an eigenvalue of L_w^2, with multiplicity at least 4, and a Stiefel
 element z with D != 0 is a zero divisor exactly when that (algebraic) multiplicity is above 4. For real w the matrix L_w^2 is symmetric, and the multiplicity
 counts independent vectors x with w(w x) = -(w.w) x.
 
