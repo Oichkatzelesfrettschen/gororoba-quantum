@@ -199,12 +199,14 @@ marked "not retained" comes from run output kept outside this repository and can
   same track is 0.0073 at 7 by 7 and 0.0024 at 15 by 15: the track lies in the wing of a bright star. The smallest value among
   the 192 reversed peaks is 0.222 and among the injections 0.667, so neither control samples a place that faint in weight and
   neither calibrates the null there. (105, 271) reads 1.848 and (154, 137) 0.785 at 7 by 7.
-- **Record 14: the lower middle value adds 0.03 to the threshold at 7 by 7.** Controls held (robust under V4b7 within 4.7e-5 of
+- **Record 14: the lower middle value adds 0.03 to the snr of the reversed maximum at 7 by 7.** Controls held (robust under V4b7 within 4.7e-5 of
   the search's; no change at (105, 271), whose boxes are whole). With the mean of the two middle values in place of the lower
   one, robust at (62, 345) falls by 0.064 at 7 by 7, 0.107 at 5 by 5 and 0.003 at 15 by 15, as predicted, and its snr by 0.031
   (7.093 to 7.062) and 0.057 (8.128 to 8.071). The count-against line (under 0.03 at both sizes) is not met, at 7 by 7 by 0.001.
-  The largest change of the nine targets is -0.164, at (212, 117) under 5 by 5. The offset is real and small, 0.4 and 0.7
-  percent of the two thresholds, and the peak stands without it.
+  The largest change of the nine targets is -0.164, at (212, 117) under 5 by 5. The offset at that place and track is real and small, 0.4
+  and 0.7 percent of the two thresholds, and the peak stands without it. A search under the mean of the two middle values is
+  not run, so the change of the threshold itself is not measured: another place or track can take the maximum, and each
+  background has its own null.
 - **Not changed here: the engine's box median takes the lower middle value.** `box_median_subtract` uses torch.nanmedian on boxes
   of odd side, so the offset arises only where a box holds an even count of unmasked pixels: 14 of 189 bins at (1844, 805), 12 of
   143 at (62, 345), 4 of 189 at (212, 117) and none at the other five places of record 8. The side medians of the temporal clean take the mean of the two middle
@@ -215,7 +217,8 @@ marked "not retained" comes from run output kept outside this repository and can
 Nothing here is a test; the statistic and its cut were chosen after record 8 showed the weight sums of the new peaks rising, and
 record 12 fixes both for a run on other data.
 
-- omega is the ratio W7 / W15 at the place and track over the median of that ratio over the core. Over the injections it runs from
+- omega is the ratio W7 / W15 at the place and track over the same ratio of the core's two typical weights, each the median
+  over the core of the weight sum for the same track: a ratio of medians, not the median of the pixelwise ratio. Over the injections it runs from
   0.950 to 1.211 with median 1.002 and 97.5 percent point 1.048; the four bodies read 0.999, 1.021, 1.024 and 0.996, the three new
   peaks 1.244, 1.609 and 2.974.
 - Above 1.048 lie 7 of 254 injections, 63 of 192 reversed peaks and 47 of 186 forward peaks; among peaks of snr 6.5 or more, 14 of

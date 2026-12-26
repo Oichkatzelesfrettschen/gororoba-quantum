@@ -285,6 +285,11 @@ shells compares scores on different scales. The lines above stand and are read a
 - The ratio rule: a target without positive flux at both box sizes has no rho and counts as outside the band. The probe applies the
   rule since the second review; on CCD 3 it moves one forward peak outside and changes no count of reversed peaks, bodies or
   injections.
+- The definition of omega (added 2026-12-26T14:27:13Z, after the hosted review and before the run): omega is the statistic of
+  [fixed_track_reads.py](fixed_track_reads.py), W7 / W15 at the place and track over the ratio of the core's two typical weights,
+  each the median over the core of the weight sum for the same track. Record 12 words it as the median of the pixelwise ratio, a
+  different quantity; the 7 of 254 injections and the cut of 1.048 were computed with the ratio of medians, and the run on CCD 4
+  uses it.
 - What the amendment leaves open: every snr still comes from the search's single null. A reading by shell compares peaks on one
   scale within a shell and does not correct the scale between shells.
 
