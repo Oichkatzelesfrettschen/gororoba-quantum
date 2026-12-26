@@ -101,6 +101,11 @@ def jobs() -> list[dict[str, Any]]:
     return out
 
 
+def operand(name: str) -> str:
+    """The operand in a circuit name, such as e1pie26."""
+    return next((part for part in name.split("_") if part.startswith("e1") or part.startswith("e2")), name)
+
+
 def label_profiles() -> dict[str, Any]:
     """Whether the labels that suffer follow the circuit or the processor.
 
@@ -124,6 +129,7 @@ def label_profiles() -> dict[str, Any]:
                 profiles[run, member["name"]] = 2 * right / (zero + one) - 1
     classes: dict[str, list[Array]] = collections.defaultdict(list)
     swapped: dict[str, list[float]] = collections.defaultdict(list)
+    others: dict[str, list[float]] = collections.defaultdict(list)
     for a, b in itertools.combinations(RUNS, 2):
         (one_backend, one_echo), (other_backend, other_echo) = kind[a], kind[b]
         if one_echo != other_echo:
@@ -137,6 +143,12 @@ def label_profiles() -> dict[str, Any]:
             other = f"{stem}_{'minus' if arm == 'plus' else 'plus'}"
             if run == a and arm in ("plus", "minus") and (b, other) in profiles:
                 swapped[label].append(float(np.corrcoef(profiles[a, name], profiles[b, other])[0, 1]))
+            if run == a and arm in ("plus", "minus"):
+                others[label] += [
+                    float(np.corrcoef(profiles[a, name], profiles[b, n])[0, 1])
+                    for r, n in list(profiles)
+                    if r == b and n.endswith(arm) and operand(n) != operand(name)
+                ]
             if run == a and (b, name) in profiles:
                 shifts = [np.corrcoef(np.roll(profiles[a, name], s), profiles[b, name])[0, 1] for s in range(LABELS)]
                 classes[label].append(np.array(shifts))
@@ -147,6 +159,8 @@ def label_profiles() -> dict[str, Any]:
             "circuit_pairs": len(rows),
             "mean_correlation_hundredths": round(100 * float(mean[0])),
             "largest_of_31_shifts_hundredths": round(100 * float(np.abs(mean[1:]).max())),
+            "other_operand_pairs": len(others[label]),
+            "other_operand_correlation_hundredths": round(100 * float(np.mean(others[label]))),
             "opposite_arms_correlation_hundredths": round(100 * float(np.mean(swapped[label]))),
         }
     return out

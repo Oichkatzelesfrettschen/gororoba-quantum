@@ -1286,24 +1286,32 @@
    "circuit_pairs": 231,
    "mean_correlation_hundredths": 39,
    "largest_of_31_shifts_hundredths": 15,
+   "other_operand_pairs": 840,
+   "other_operand_correlation_hundredths": 18,
    "opposite_arms_correlation_hundredths": 30
   },
   "none decoupled, other backend": {
    "circuit_pairs": 77,
    "mean_correlation_hundredths": 50,
    "largest_of_31_shifts_hundredths": 26,
+   "other_operand_pairs": 1000,
+   "other_operand_correlation_hundredths": 20,
    "opposite_arms_correlation_hundredths": 46
   },
   "none decoupled, same backend": {
    "circuit_pairs": 33,
    "mean_correlation_hundredths": 52,
    "largest_of_31_shifts_hundredths": 21,
+   "other_operand_pairs": 444,
+   "other_operand_correlation_hundredths": 29,
    "opposite_arms_correlation_hundredths": 51
   },
   "one job decoupled": {
    "circuit_pairs": 385,
    "mean_correlation_hundredths": 22,
    "largest_of_31_shifts_hundredths": 25,
+   "other_operand_pairs": 2660,
+   "other_operand_correlation_hundredths": 16,
    "opposite_arms_correlation_hundredths": 28
   }
  },

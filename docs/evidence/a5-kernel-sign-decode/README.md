@@ -32,7 +32,7 @@ The job of 2026-12-26 on ibm_kingston holds five placements, each with and witho
 | frames | off | 12 on all five | 0 | 1.4 to 2.1 |
 | frames | on | 12 on all five | 0 | 1.2 to 2.1 |
 
-The prediction said that all ten fixed cells read 12; three without an echo do not. The chi-square compares the contrast of the 32 labels of an arm with one common contrast and shot
+The prediction, which stood in a scratch script and was not committed, said that all ten fixed cells read 12; three without an echo do not. The label chi-square stays above 1 in every cell, with frames and an echo as well, and its source is open. The chi-square compares the contrast of the 32 labels of an arm with one common contrast and shot
 noise. It is largest where votes reverse, so one job can show a label-dependent error without frames. The frames hold twice the shots of the fixed copies, about 1,024 against 512 for a label and arm; every choice of four of the eight frames, at equal shots, still reverses no vote on any placement.
 
 The wires of different placements are uncorrelated within a shot: over 360 pairs the squared correlation is 1.02 times shot noise.
@@ -42,15 +42,17 @@ The wires of different placements are uncorrelated within a shot: over 360 pairs
 The labels that fail repeat. For the operands e_1 +- e_26 and e_1 +- i e_26 the pooled votes of 2026-11-29 fail on labels among 0, 1, 4, 5 and 30 on ibm_fez, and among 0, 1, 4 and 5 on ibm_kingston, in both arms. The profile of a
 circuit is its contrast for each label. Mean correlation of the profiles of one circuit between two jobs, against the largest mean over the 31 cyclic shifts of the labels:
 
-| Pair of jobs | Circuit pairs | Correlation | Largest shifted |
-|---|---:|---:|---:|
-| none decoupled, different processors | 77 | 0.50 | 0.26 |
-| none decoupled, same processor | 33 | 0.52 | 0.21 |
-| both decoupled | 231 | 0.39 | 0.15 |
-| one decoupled | 385 | 0.22 | 0.25 |
+| Pair of jobs | Circuit pairs | Correlation | Largest shifted | Another operand |
+|---|---:|---:|---:|---:|
+| none decoupled, different processors | 77 | 0.50 | 0.26 | 0.20 |
+| none decoupled, same processor | 33 | 0.52 | 0.21 | 0.29 |
+| both decoupled | 231 | 0.39 | 0.15 | 0.18 |
+| one decoupled | 385 | 0.22 | 0.25 | 0.16 |
+
+The last column pairs different operands in the same arm. It lies below the same operand and above zero, so a part of the pattern belongs to the label or to a shared circuit template and the larger part to the operand's circuit.
 
 Two processors agree as well as two jobs on one. A readout bias of the selector would give the plus and the minus arm, whose ideal values are opposite, profiles of opposite sign; without decoupling the opposite arms
-correlate at 0.46 between processors and 0.51 on one, so a bias is not the cause. Of the 71 reversed votes of the 14 jobs, 27 are reversed by more than three standard errors: these labels carry a wrong sign, and more shots leave it wrong. A decoupled job does not share the pattern of an undecoupled one. The prediction asked for a correlation above 0.5 between processors; the value lies on that line. It was written after
+correlate at 0.46 between processors and 0.51 on one, so a bias is not the cause. Of the 71 reversed votes of the 14 jobs, 27 are reversed by more than three standard errors: these labels carry a wrong sign, and more shots leave it wrong. Between a decoupled and an undecoupled job the agreement is within the range of shifted labels. The prediction asked for a correlation above 0.5 between processors; the value lies on that line. It was written after
 the repeated labels were seen, and the pairs share jobs, so they are not independent. Hypothesis: errors during idle times depend on the label through the state that waits, and a simulation of the scheduled circuit with
 idle errors alone predicts the pattern. A simulated profile uncorrelated with the measured one refutes it.
 
@@ -58,7 +60,7 @@ idle errors alone predicts the pattern. A simulated profile uncorrelated with th
 
 [prediction-garnet.md](prediction-garnet.md) was committed before the vote was computed on the five real IQM Garnet jobs of the A_5 kernel circuits; [garnet_vote.py](garnet_vote.py) writes
 [garnet-vote.json](garnet-vote.json). All three predictions hold: the selector is a function of the data bits in every circuit, every pooled operand and kind reads exactly in every job, and all 440 single circuits do.
-With each label paired with the selector of the next shot, 32 of 440 circuits still pass, all in the three jobs that hold the operand s016 with its two-label table.
+With each label paired with the selector of the next shot, 32 of 440 circuits still pass, all of them circuits of the operand s016 with its two-label table, 24 of them with one selector value for both labels. Labels that the ideal law gives zero probability are left out of the count.
 The jobs include the two of 2026-12-25 in which the contrast ratio showed a loss that stayed unexplained. The test is mild: these circuits have at most eight labels an arm and a higher contrast than those on Heron.
 
 The shots of these jobs keep no memory: over 264 to 352 measured bits a job, the correlation with the next shot has a chi-square per degree of 0.92 to 1.22, and the difference between the two halves of a circuit 0.94 to 1.19.
@@ -74,6 +76,8 @@ For a pair e_i, e_j of A_n the kernel dimension N counts the aligned pairs {k, k
 
 **Exact, finite.** For all 42,909 pairs of A_4 to A_8 this subset is an affine image of the initial segment {x < N}. The test looks for a half-space that holds the set, or that the set holds, and
 repeats on the rest one dimension down. So N alone fixes the set up to an affine map, and with it the Walsh spectrum. The algebraic degree is then n - 1 - v_2(N) for N > 0, since {x < N} depends on the leading n - 1 - v_2(N) bits alone and holds their full product, where v_2 is the exponent of 2 in N; the script checks this too.
+
+The sets reach degree n - 1, so the normal forms of quadratic functions over F_2 do not cover them.
 
 **Conjecture.** The same holds for every n >= 4. One pair whose set fails the test refutes it. A written proof by induction on the level exists outside this repository and awaits review. Earlier results give the material for a proof: the recursion of the sign table in
 [cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md), the degrees of the sign rows in [cd-sign-row-anf](../cd-sign-row-anf/README.md), and the bent sign table in gororoba-math `lean/GororobaMath/CayleyDickson/SignBent.lean`.
