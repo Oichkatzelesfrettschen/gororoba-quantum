@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -43,20 +44,55 @@ def test_each_claim_sits_in_the_file_of_its_status(registry: Path) -> None:
         raise AssertionError("the open file keeps the acquisitions and the text of each claim")
 
 
-@pytest.mark.parametrize(("name", "status"), [("proposed", "established"), ("withdrawn", "open")])
-def test_a_changed_status_is_refused_until_the_claim_moves(registry: Path, name: str, status: str) -> None:
+def set_status(registry: Path, name: str, status: str) -> None:
     for path in (registry, research_registry.resolved_path(registry)):
         text = json.loads(path.read_text(encoding="utf-8"))
         for row in text["claims"]:
             if row["id"] == name:
                 row["status"] = status
         path.write_text(research_registry.render(text), encoding="utf-8")
-    with pytest.raises(ValueError, match=f"claim {name} has status {status} and belongs in"):
+
+
+def test_changed_claims_are_refused_until_they_move(registry: Path) -> None:
+    set_status(registry, "proposed", "established")
+    set_status(registry, "withdrawn", "open")
+    with pytest.raises(ValueError, match="claim proposed has status established and belongs in"):
         research_registry.load(registry)
-    if research_registry.file_claims(registry) != [name] or research_registry.file_claims(registry) != []:
-        raise AssertionError("one call moves the claim and a second finds nothing to move")
-    if len(research_registry.load(registry)["claims"]) != 6:
+    if research_registry.file_claims(registry) != ["proposed", "withdrawn"] or research_registry.file_claims(registry):
+        raise AssertionError("one call moves both claims and a second finds nothing to move")
+    if ids(registry) != ["open", "exploratory", "withdrawn"] or len(research_registry.load(registry)["claims"]) != 6:
         raise AssertionError("the move loses a claim")
+
+
+@pytest.mark.parametrize(("name", "status"), [("proposed", "established"), ("withdrawn", "open")])
+def test_a_stopped_move_finishes_on_the_next_call(
+    registry: Path, monkeypatch: pytest.MonkeyPatch, name: str, status: str
+) -> None:
+    set_status(registry, name, status)
+    replace = os.replace
+    calls: list[str] = []
+
+    def stop_after_one(source: str, target: Path) -> None:
+        calls.append(source)
+        if len(calls) == 2:
+            raise OSError("stopped")
+        replace(source, target)
+
+    monkeypatch.setattr(os, "replace", stop_after_one)
+    with pytest.raises(OSError, match="stopped"):
+        research_registry.file_claims(registry)
+    if name not in ids(registry) or name not in ids(research_registry.resolved_path(registry)):
+        raise AssertionError("the stopped move leaves the claim in both files")
+    if research_registry.file_claims(registry) != [name] or len(research_registry.load(registry)["claims"]) != 6:
+        raise AssertionError("the next call finishes the move")
+
+
+def test_a_repeated_claim_is_refused(registry: Path) -> None:
+    text = json.loads(registry.read_text(encoding="utf-8"))
+    text["claims"].append({"id": "established", "status": "open"})
+    registry.write_text(research_registry.render(text), encoding="utf-8")
+    with pytest.raises(ValueError, match="claim established appears twice"):
+        research_registry.load(registry)
 
 
 def test_a_missing_or_foreign_partner_is_refused(registry: Path) -> None:
