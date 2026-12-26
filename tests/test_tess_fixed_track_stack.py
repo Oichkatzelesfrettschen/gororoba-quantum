@@ -21,6 +21,7 @@ import fixed_track_stack as fts  # noqa: E402
 NAMES = "core rank statistic value column row delta_au v_east_au_day v_north_au_day other orbit1 orbit2 share1"
 HEAD = "\t".join(NAMES.split()) + "\n"
 TRACK = "1.5e-03\t-2.5e-04"
+KAPPA = 0.64
 
 
 def core_table(folder: Path, core: str, peaks: list[tuple[float, int, int]], delta: float = 33.0) -> None:
@@ -38,34 +39,42 @@ def core_table(folder: Path, core: str, peaks: list[tuple[float, int, int]], del
 
 
 def search(root: Path) -> tuple[Path, Path]:
-    """A run of two cores and its admit tables: a body at (100, 100), injections at (50, 50), (60, 60) and (70, 70)."""
+    """A run of two cores and its admit tables: a body at (100, 100) and four injections."""
     run, admit = root / "run", root / "admit"
-    core_table(run / "search3-V4b7-forward", "0,0", [(7.0, 10, 10), (5.5, 20, 20), (5.4, 30, 30), (4.5, 100, 104)])
-    core_table(run / "search3-V4b7-forward", "1,0", [(6.0, 103, 100), (6.2, 100, 105)])
-    core_table(run / "search3-V4b7-reverse", "0,0", [(6.5, 11, 11), (5.49, 21, 21)])
-    core_table(run / "search3-V4b7-reverse", "1,0", [(5.6, 12, 12)])
-    # (50, 50): a peak two pixels off and a larger one three off. (60, 60): two peaks one pixel off. (70, 70): none.
     core_table(
-        run / "search3-V4b7-grid7", "0,0", [(6.0, 52, 50), (9.0, 50, 53), (5.0, 60, 61), (5.2, 61, 60), (8.0, 70, 75)]
+        run / "search3-V4b7-forward",
+        "0,0",
+        [(7.0, 10, 10), (5.5, 20, 20), (5.4, 30, 30), (4.5, 100, 104), (6.0, 40, 40), (5.8, 50, 150)],
     )
-    core_table(run / "search3-V4b7-grid7", "1,0", [(4.2, 500, 500)])
+    core_table(run / "search3-V4b7-forward", "0,1", [(6.0, 103, 100), (6.2, 100, 105)])
+    core_table(run / "search3-V4b7-reverse", "0,0", [(6.5, 11, 11), (5.49, 21, 21), (5.2, 31, 31), (6.0, 41, 41)])
+    core_table(run / "search3-V4b7-reverse", "0,1", [(5.6, 12, 12)])
+    # (50, 50): a peak two pixels off and a larger one three off. (60, 60): two peaks one pixel off. (70, 70): none
+    # within four pixels. (80, 80): one at four pixels.
+    core_table(
+        run / "search3-V4b7-grid7",
+        "0,0",
+        [(6.0, 52, 50), (9.0, 50, 53), (5.0, 60, 61), (5.2, 61, 60), (8.0, 70, 75), (5.1, 80, 84)],
+    )
+    core_table(run / "search3-V4b7-grid7", "0,1", [(4.2, 500, 500)])
     admit.mkdir()
     (admit / "known-bodies-recovered.tsv").write_text("name\tV\tcolumn\trow\n1 (body)\t20.0\t100.0\t100.0\n")
     (admit / "injections-grid7.tsv").write_text(
         "column\trow\tfactor_of_0.91_e_s\tdelta_au\n50\t50\t0.55\t33.0\n60\t60\t0.65\t33.0\n70\t70\t0.75\t33.0\n"
+        "80\t80\t0.85\t33.0\n"
     )
     return run, admit
 
 
 def sums(robust: float, flux: float = 2.0, weight: float = 4.0, typical: float = 8.0) -> dict[str, float | int | bool]:
-    """Stacked sums with kappa 1 that give the robust score and the flux at the weight."""
+    """Stacked sums that give the robust score and the flux at the weight."""
     return {
         "trial_matches": 1,
         "ok": True,
-        "U": robust * math.sqrt(weight),
+        "U": robust * math.sqrt(KAPPA * weight),
         "F": flux * weight,
         "W": weight,
-        "kappa": 1.0,
+        "kappa": KAPPA,
         "window_median_W": typical,
         "injected_amplitude": 3.0,
     }
@@ -83,25 +92,29 @@ class Targets(unittest.TestCase):
                 ("body", "forward", 100, 104),
                 ("body", "forward", 103, 100),
                 ("forward", "forward", 10, 10),
+                # A peak at the floor is read as the fourth of its core; the fifth, at 5.4, is not.
                 ("forward", "forward", 20, 20),
-                # The three largest of a core are read under the floor too: 5.4 in core 0,0 and the closing 4.0 in 1,0.
-                ("forward", "forward", 30, 30),
+                ("forward", "forward", 40, 40),
+                ("forward", "forward", 50, 150),
                 ("forward", "forward", 100, 105),
-                ("forward", "forward", 910, 999),
-                # The nearest peak of an injection, and the larger of two at one distance.
+                # The three largest of a core are read under the floor too: the closing 4.0 of core 0,1.
+                ("forward", "forward", 901, 999),
+                # The nearest peak of an injection, the larger of two at one distance, and one at four pixels.
                 ("injected", "grid7", 52, 50),
                 ("injected", "grid7", 61, 60),
+                ("injected", "grid7", 80, 84),
+                # Core 0,0 lists five reversed peaks: its third, at 5.49, is read, and 5.2 and the closing 4.0 are not.
                 ("reversed", "reverse", 11, 11),
                 ("reversed", "reverse", 12, 12),
                 ("reversed", "reverse", 21, 21),
-                ("reversed", "reverse", 900, 999),
-                ("reversed", "reverse", 910, 999),
+                ("reversed", "reverse", 41, 41),
+                ("reversed", "reverse", 901, 999),
             ],
         )
         self.assertEqual(missing, 1)
         body = next(t for t in listed if (t["column"], t["row"]) == (103, 100))
         self.assertEqual(
-            (body["name"], body["i"], body["j"], body["snr"], body["robust"]), ("1 (body)", 1, 0, 6.0, 8.0)
+            (body["name"], body["i"], body["j"], body["snr"], body["robust"]), ("1 (body)", 0, 1, 6.0, 8.0)
         )
         first = next(t for t in listed if t["kind"] == "injected" and t["column"] == 52)
         self.assertEqual((first["factor"], first["injected_column"], first["injected_row"]), (0.55, 50, 50))
@@ -119,15 +132,15 @@ class Targets(unittest.TestCase):
                     fts.main()
         named = sorted((t["name"], t["column"], t["row"]) for t in listed if t["kind"] == "body")
         self.assertEqual(named, [("(checked)", 20, 20), ("1 (body)", 100, 104), ("1 (body)", 103, 100)])
-        self.assertEqual(sum(t["kind"] == "forward" for t in listed), 4)
+        self.assertEqual(sum(t["kind"] == "forward" for t in listed), 5)
         self.assertEqual(json.loads(out.getvalue()), listed)
 
     def test_a_core_table_that_ends_above_the_floor_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             run, admit = search(Path(folder))
-            table = run / "search3-V4b7-reverse" / "core-1-0.tsv"
+            table = run / "search3-V4b7-reverse" / "core-0-1.tsv"
             table.write_text(table.read_text().replace("\tsnr\t4.0000\t", "\tsnr\t5.5000\t"))
-            with self.assertRaisesRegex(ValueError, "core-1-0.tsv of the reverse pass"):
+            with self.assertRaisesRegex(ValueError, "core-0-1.tsv of the reverse pass"):
                 fts.targets(run, admit, "V4b7")
             with self.assertRaisesRegex(ValueError, "no core table"):
                 fts.targets(run, admit, "V4b9")
@@ -174,16 +187,16 @@ class Table(unittest.TestCase):
             ],
         )
         self.assertEqual(
-            rows[("body", "103", "100")][:9], ["body", "forward", "1,0", "103", "100", "33", "6.0000", "-", "1 (body)"]
+            rows[("body", "103", "100")][:9], ["body", "forward", "0,1", "103", "100", "33", "6.0000", "-", "1 (body)"]
         )
         self.assertEqual(rows[("reversed", "11", "11")][7:12], ["-", "-", "-", "-", "-"])
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "tracks.tsv"
             path.write_text(text)
             found = {name: value for name, value, _ in ftr.record_12(ftr.read(path))}
-        self.assertEqual((found["targets"], found["R_before_cut"], found["F_before_cut"]), ("14", "6.5000", "7.0000"))
+        self.assertEqual((found["targets"], found["R_before_cut"], found["F_before_cut"]), ("16", "6.5000", "7.0000"))
         # omega is (6 / 4) / (9 / 8) at every target.
-        self.assertEqual(found["injections_above_cut"], "2 of 2")
+        self.assertEqual(found["injections_above_cut"], "3 of 3")
 
     def test_a_target_without_one_trial_a_weight_or_the_robust_of_the_search_is_refused(self) -> None:
         for key, cell, value, message in (
@@ -191,16 +204,18 @@ class Table(unittest.TestCase):
             ("0 V4b7", "trial_matches", 2, "trial tracks"),
             ("1 V4", "W", 0.0, "not positive"),
             ("1 V4b7", "window_median_W", 0.0, "not positive"),
+            ("4 V4b7", "W", 0.0, "not positive"),
+            ("4 V4", "window_median_W", 0.0, "not positive"),
             ("3 V4", "ok", False, "outside the coverage"),
             ("3 V4b7", "ok", False, "outside the coverage"),
-            ("2 V4b7", "U", self.results["2 V4b7"]["U"] + 0.0011 * math.sqrt(6.0), "reads robust"),
+            ("2 V4b7", "U", self.results["2 V4b7"]["U"] + 0.0011 * math.sqrt(KAPPA * 6.0), "reads robust"),
         ):
             wrong = {**self.results, key: {**self.results[key], cell: value}}
             with self.subTest(key=key, cell=cell), self.assertRaisesRegex(ValueError, message):
                 fts.table(self.listed, wrong, "V4b7")
         near = {
             **self.results,
-            "2 V4b7": {**self.results["2 V4b7"], "U": self.results["2 V4b7"]["U"] + 0.0009 * math.sqrt(6.0)},
+            "2 V4b7": {**self.results["2 V4b7"], "U": self.results["2 V4b7"]["U"] + 0.0009 * math.sqrt(KAPPA * 6.0)},
         }
         self.assertIn("\n", fts.table(self.listed, near, "V4b7"))
 
@@ -212,7 +227,7 @@ class Table(unittest.TestCase):
                 with redirect_stdout(out), redirect_stderr(err):
                     fts.main()
             self.assertEqual(json.loads(out.getvalue()), self.listed)
-            self.assertEqual(err.getvalue(), "14 targets; 1 injections without a peak within 4.0 pixels\n")
+            self.assertEqual(err.getvalue(), "16 targets; 1 injections without a peak within 4.0 pixels\n")
             listed, first, second = (Path(folder) / name for name in ("targets.json", "a.json", "b.json"))
             listed.write_text(out.getvalue())
             keys = sorted(self.results)
