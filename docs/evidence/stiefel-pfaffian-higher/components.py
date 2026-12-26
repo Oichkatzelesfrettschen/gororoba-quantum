@@ -201,7 +201,7 @@ def check_zeros(row):
     require(len({(x, y) for x, y, _ in found}) == len(found) >= POINTS, "too few or repeated points")
     require(all(0 <= x < p and 0 <= y < p for x, y, _ in found), "point coordinates")
     for (h, d), (*_, c) in zip(
-        ordered_map(on_quadric, [plane_point(n, p, x, y) for x, y, _ in found]), found, strict=True
+        ordered_map(on_quadric, [plane_point(n, p, x, y) for x, y, _ in found], min_items=1), found, strict=True
     ):
         require(h == 0 and d != 0, "a retained point is no zero of g off D = 0")
         require(c == (1 if pow(p - d, (p - 1) // 2, p) == 1 else -1), "a wrong character")
