@@ -134,11 +134,11 @@ class Level(unittest.TestCase):
 
     def test_family_maxima_of_paired_translates(self) -> None:
         n, d = (2.0, np.array([0.0, 6.0])), (4.0, 4.0)
-        control_n = (np.array([[0.0], [2.0], [9.0]]), np.array([[0.0, 1.0], [1.0, 9.0], [0.0, 0.0]]))
+        control_n = (np.array([[0.0], [2.0], [9.0]]), np.array([[0.0, 1.0], [1.0, 6.0], [0.0, 0.0]]))
         control_d = (4.0, 4.0)
         observed, found = css.family_level(n, d, control_n, control_d, (1.0, 1.0))
         self.assertAlmostEqual(observed, 8 / math.sqrt(8))
-        # The maxima of the three translates are 1, 11 and 9 over sqrt 8.
+        # The maxima of the three translates are 1, 8 and 9 over sqrt 8; the tie with the observed value counts.
         self.assertAlmostEqual(found, (2 + 1) / (3 + 1))
 
 
@@ -179,8 +179,11 @@ class Gather(unittest.TestCase):
     def test_a_stamp_off_the_image_gives_nothing(self) -> None:
         for shift in (-9.0, -40.0, 40.0):
             self.assertEqual(css.gather([noiseless_frame(2.5, 0.0, 1.0, shift)], track), (0.0, 0.0))
-        for center in ((2.0, 10.0), (18.0, 10.0), (10.0, 2.0), (10.0, 18.0)):
+        # One pixel past each edge; the same stamps one pixel inward lie on the image.
+        for center in ((2.0, 10.0), (17.0, 10.0), (10.0, 2.0), (10.0, 17.0)):
             self.assertIsNone(css.stamp((20, 20), center, 1.0))
+        for center in ((3.0, 10.0), (16.0, 10.0), (10.0, 3.0), (10.0, 16.0)):
+            self.assertIsNotNone(css.stamp((20, 20), center, 1.0))
 
     def test_the_matrix_product_of_the_world_equals_gather(self) -> None:
         a, _ = css.surveys(np.random.SeedSequence(css.null_seed()))
