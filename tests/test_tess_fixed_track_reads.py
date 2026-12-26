@@ -184,6 +184,9 @@ class Summary(unittest.TestCase):
         self.assertEqual(
             [found[f"above_weight_cut_nearer_{k}"] for k in ftr.KINDS[:3]], ["2 of 40", "0 of 2", "0 of 2"]
         )
+        # A far peak at LARGE_SNR to the bit counts as large.
+        edge = [{**r, "snr_b7": repr(ftr.LARGE_SNR)} if r["column"] == "102" else r for r in case()]
+        self.assertEqual(dict(ftr.track_summary(edge, LIMIT))["large_snr_fourth_shell_reversed"], "2")
         # The forward peak at 107 has the reversed peak at 102 five pixels off; the new peak and 201 have none.
         self.assertEqual(found["forward_above_weight_cut_near_reversed_peak"], "1 of 2")
         self.assertEqual(found["forward_within_weight_cut_near_reversed_peak"], "0 of 2")

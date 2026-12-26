@@ -64,7 +64,7 @@ WEIGHT_CUT = 1.048
 BAND = (0.025, 0.975)
 LARGE_SNR = 6.5
 # The fourth distance shell of the engine starts at 77.812 au, and its edge (shell_edges of blind_search_ccd.py) is the
-# geometric mean of that distance and the one before it, 70.738 au: 74.165 au. The grid holds no distance between the two.
+# geometric mean of that distance and the one before it, 70.738 au: 74.165 au. The grid holds no distance between them.
 FAR_SHELL_AU = 74.2
 # Two peaks of opposite passes this close mark one place on the detector.
 PAIR_PX = 6.0

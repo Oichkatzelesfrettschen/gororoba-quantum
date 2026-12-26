@@ -56,4 +56,6 @@ Checks on the head that adds this record: the pinned `ruff format`, `ruff check`
 `tests/test_tess_fixed_track_reads.py` and `tests/test_tess_background_box_size.py` (34 pass), `fixed_track_reads.py score tables
 --check`, `background_box_size.py score tables --check`, `scripts/check_markdown_links.py` and `ci/check_us_spelling.py` each
 exit 0. 96 single-line changes of the probe (21 of an earlier set of 28 that still match a line of it, and 75 written since) each
-fail the new tests.
+fail the new tests, in runs that read and write no compiled module: earlier runs reused the compiled probe between two changes
+of equal length written within one second, hid one surviving change (a far peak at exactly the large-snr limit, now tested) and
+reported another as surviving that fails.
