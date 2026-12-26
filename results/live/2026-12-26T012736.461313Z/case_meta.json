@@ -27,7 +27,7 @@
     "A placement with a wire that reads its prepared bit below 0.90 is excluded and named; fewer than four placements left voids the job"
   ],
   "stopping_rule": "One job, one attempt. Stop on any refusal, uncertain send or failed check; no resubmission without a new approval.",
-  "approval_quote": null,
+  "approval_quote": "Question: \"Should I send the one Kingston job: 104 circuits x 4,096 shots on ibm_kingston, about 22 s, execution ceiling 30 s, at most 32 s charged?\" Answer (owner, 2026-12-26T05:47Z): \"Send it (Recommended)\"",
   "ibm": {
     "account": "default",
     "family": "kernel_echo_frames",

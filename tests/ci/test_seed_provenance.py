@@ -330,7 +330,7 @@ def test_manifest_scan_equals_the_two_scans(tmp_path: Path) -> None:
         root
     ):
         raise AssertionError("manifest_scan and the two scans disagree")
-    if set(consumed) != {(RECORD, 1)} or claimed != {name} or stray != ["results/indexed.json"]:
+    if set(consumed) != {(RECORD, 1)} or claimed != {name} or stray != {"results/indexed.json": {(RECORD, 2)}}:
         raise AssertionError(f"consumed {consumed}, claimed {claimed}, stray {stray}")
     (root / "wide.json").write_bytes(json.dumps({"draw": name}).encode("utf-16"))
     with pytest.raises(seed_provenance.SeedError):

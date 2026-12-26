@@ -1,0 +1,170 @@
+{
+ "schema": "kernel-echo-frames-placements-v1",
+ "exact": 12,
+ "cells": {
+  "off fixed": {
+   "values": [
+    12.23,
+    11.59,
+    8.99,
+    10.71,
+    11.05
+   ],
+   "errors": [
+    0.19,
+    0.2,
+    0.21,
+    0.35,
+    0.19
+   ],
+   "spread_at_equal_shots": 1.22,
+   "error_at_equal_shots": 0.24
+  },
+  "off random": {
+   "values": [
+    11.85,
+    11.95,
+    11.68,
+    11.74,
+    11.64
+   ],
+   "errors": [
+    0.12,
+    0.13,
+    0.15,
+    0.23,
+    0.15
+   ],
+   "spread_at_equal_shots": 0.25,
+   "error_at_equal_shots": 0.23
+  },
+  "on fixed": {
+   "values": [
+    12.57,
+    12.77,
+    12.38,
+    11.76,
+    10.22
+   ],
+   "errors": [
+    0.19,
+    0.19,
+    0.18,
+    0.29,
+    0.2
+   ],
+   "spread_at_equal_shots": 1.03,
+   "error_at_equal_shots": 0.21
+  },
+  "on random": {
+   "values": [
+    12.09,
+    11.95,
+    11.95,
+    11.82,
+    11.36
+   ],
+   "errors": [
+    0.11,
+    0.12,
+    0.12,
+    0.2,
+    0.14
+   ],
+   "spread_at_equal_shots": 0.33,
+   "error_at_equal_shots": 0.2
+  }
+ },
+ "without_placement": {
+  "0": {
+   "reading": "both",
+   "echo_gain": {
+    "fixed": [
+     0.0444,
+     0.02
+    ],
+    "random": [
+     0.0414,
+     0.0234
+    ]
+   },
+   "frame_scatter": {
+    "off": 2.642,
+    "on": 1.925,
+    "limit": 1.825
+   }
+  },
+  "1": {
+   "reading": "both",
+   "echo_gain": {
+    "fixed": [
+     0.0346,
+     0.02
+    ],
+    "random": [
+     0.0401,
+     0.0277
+    ]
+   },
+   "frame_scatter": {
+    "off": 2.704,
+    "on": 1.894,
+    "limit": 1.825
+   }
+  },
+  "2": {
+   "reading": "both",
+   "echo_gain": {
+    "fixed": [
+     0.0206,
+     0.02
+    ],
+    "random": [
+     0.0266,
+     0.02
+    ]
+   },
+   "frame_scatter": {
+    "off": 1.973,
+    "on": 2.204,
+    "limit": 1.825
+   }
+  },
+  "3": {
+   "reading": "both",
+   "echo_gain": {
+    "fixed": [
+     0.0338,
+     0.02
+    ],
+    "random": [
+     0.0384,
+     0.0261
+    ]
+   },
+   "frame_scatter": {
+    "off": 2.006,
+    "on": 1.864,
+    "limit": 1.825
+   }
+  },
+  "4": {
+   "reading": "both",
+   "echo_gain": {
+    "fixed": [
+     0.0495,
+     0.02
+    ],
+    "random": [
+     0.0372,
+     0.0241
+    ]
+   },
+   "frame_scatter": {
+    "off": 3.115,
+    "on": 1.874,
+    "limit": 1.825
+   }
+  }
+ }
+}
