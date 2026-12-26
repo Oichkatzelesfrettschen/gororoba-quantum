@@ -9,7 +9,9 @@ the total median weight. Arrays of family places are (track, frame, 2) in grid p
 
 from __future__ import annotations
 
+import importlib
 from concurrent.futures import ThreadPoolExecutor
+from typing import Any
 
 import numpy as np
 from ab309_ztf_family import ARCSEC_PER_RADIAN, radec_of, tangent, unit
@@ -18,13 +20,16 @@ from astropy.wcs import WCS
 from matplotlib.path import Path as Polygon
 from scipy.ndimage import binary_dilation, convolve1d, map_coordinates
 
+numba: Any  # typed alike whether or not numba is installed
 try:
-    import numba
+    numba = importlib.import_module("numba")
 except ImportError:  # the Python source of each kernel is its definition; numba compiles it where present
     numba = None
 
 SCALE, GR, PADA = 1.012, 0.7, 8.0
-# Control translates across the strip: k * STEP arcsec, k = +-1 to +-NSIDE; the odd ones set the threshold.
+# Control translates across the strip: k * STEP arcsec, k = +-1 to +-NSIDE. The "odd" half sets the threshold: the
+# halves alternate along the list of nonzero k, so ODD holds k = -13, -11, -9, -7, -5, -3, -1, 2, 4, 6, 8, 10, 12, 14
+# and the "even" half k = -14, -12, -10, -8, -6, -4, -2, 1, 3, 5, 7, 9, 11, 13.
 STEP, NSIDE = 32.0, 14
 KS = [k for k in range(-NSIDE, NSIDE + 1) if k]
 ODD = KS[1::2]
@@ -154,8 +159,8 @@ def box_stat(a, n=64):
 class Grid:
     """Frames, nominal places and the rotated grid. old_box is (lo, hi), (frame, 2) arcsec about each frame center."""
 
-    def __init__(self, frames, nom, ell, *, old_box, tiles=None, plan=(), gaia=None, half=None):
-        self.frames, self.plan = frames, list(plan)
+    def __init__(self, frames, nom, ell, *, old_box, tiles=None, gaia=None, half=None):
+        self.frames = frames
         self.NF = len(frames)
         self.ell = np.asarray(ell, float)
         self.TH = float(np.radians(np.median(self.ell[:, 2])))
@@ -428,11 +433,14 @@ def scores(grid, maps, rel, k=0.0, tracks=None, cols=None, chunk=65536):
         return np.concatenate(list(ex.map(one, range(0, len(idx), chunk))))
 
 
-def veto_scores(grid, maps, rel, k, named, cols=None, chunk=65536):
+def veto_scores(grid, maps, rel, k, named, cols=None, chunk=65536, *, armed):
     """Statistic of every track of translate k with the samples within VETO arcsec of any track in named dropped.
 
-    The dropped samples stay at the named track's own place in each frame when cols permutes the family.
+    The dropped samples stay at the named track's own place in each frame when cols permutes the family. The
+    untranslated region is refused unless armed.
     """
+    if k == 0.0 and not armed:
+        raise ValueError("zero offset over the region is read only when armed")
     cols = np.arange(grid.NF) if cols is None else cols
     fw, w, _, wbar = maps
     base = grid.base(k)
@@ -554,7 +562,7 @@ def passes(v, threshold):
     )
 
 
-def analyze(grid, maps, rel, k, v, threshold, nullmax, named=None):
+def analyze(grid, maps, rel, k, v, threshold, nullmax, *, armed, named=None, limit=LIMIT):
     """The analysis of one translate: maximum, veto of the named track, distinct places above the bar and vetting.
 
     v holds the statistics of translate k; named is the track whose source is set aside (the maximum when None).
@@ -574,12 +582,12 @@ def analyze(grid, maps, rel, k, v, threshold, nullmax, named=None):
     taken = [name]
     out["set_aside_track"] = name
     out["places_after_veto"] = []
-    while len(out["places_after_veto"]) < LIMIT:
-        vv = veto_scores(grid, maps, rel, k, taken)
+    while True:
+        vv = veto_scores(grid, maps, rel, k, taken, armed=armed)
         i = int(np.argmax(vv))
         if len(taken) == 1:
             out["tracks_above_after_first_veto"] = int((vv > threshold).sum())
-        if not vv[i] > threshold:
+        if len(out["places_after_veto"]) >= limit or not vv[i] > threshold:
             break
         near = np.zeros(grid.NF, bool)
         for n in taken:

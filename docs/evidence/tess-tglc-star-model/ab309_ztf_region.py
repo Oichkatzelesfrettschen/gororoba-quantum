@@ -2,15 +2,19 @@
 
 Usage: ab309_ztf_region.py COMMAND DATA OUT [options]
 
+family      the lattice family over |z| <= 3 from the orbit covariance, its check and its places on the grid
 plan        the cutout rectangles that cover the region strip and its control margin; OUT/work/plan.json
 fetch       the planned cutouts, Gaia DR3 cones and Horizons planet vectors from IRSA and JPL, under a byte cap and a
             host allow-list
-family      the lattice family over |z| <= 3 from the orbit covariance, its check and its places on the grid
 controls    the masked pass: registration, profiles, known asteroids, coverage, control translates, night nulls
 inject      injected sources on control translates and two tracks read earlier
 rehearse    the reference count at two asteroids and the iterative analysis on two injected translates
 read        --arm-region reads the region; --rehearse runs the same code with the mask on and a control translate
-replay      family, masked controls and region read from the fetched cutouts; --check compares with the retained read
+replay      --arm-region runs family, masked controls and region read from the fetched cutouts; --check compares with
+            the retained read
+
+On a DATA directory with empty work/ and fetch/ the commands run in the order listed, family to read: plan reads the
+geometry family writes, and fetch reads that geometry and the plan. family takes the planet vectors from ztf/fetch.
 
 DATA is the task directory that holds fetch/ and work/. Its siblings ztf/ (the earlier conditioned read: manifest.json,
 fetch/, work/), s44/clones.npz and lost/cache/sbdb.json are read too. Outputs go to OUT alone; a derived file (plan,
@@ -38,6 +42,7 @@ import datetime  # noqa: E402
 import hashlib  # noqa: E402
 import io  # noqa: E402
 import json  # noqa: E402
+import re  # noqa: E402
 import resource  # noqa: E402
 import shutil  # noqa: E402
 import sys  # noqa: E402
@@ -66,6 +71,15 @@ from ab309_ztf_route import KS, ODD, SCALE, STEP, scores  # noqa: E402
 CAP, FLOOR, AGENT = 2_200_000_000, 20_000_000_000, "python-urllib"
 HOSTS = ("https://irsa.ipac.caltech.edu/", "https://ssd.jpl.nasa.gov/", "https://ssd-api.jpl.nasa.gov/")
 CUTOUT_LIMIT = 8_000_000
+# The archive fields that enter a cutout's file name and URL, each with the only form it may take.
+PLAN_FIELDS = {
+    "filefracday": r"[0-9]{14}",
+    "field": r"[0-9]{1,6}",
+    "ccdid": r"[0-9]{1,2}",
+    "qid": r"[0-9]",
+    "filtercode": r"[a-z]{1,3}",
+    "part": r"[0-9]{1,3}",
+}
 LEVELS = (21.62, 22.30, 23.12, 23.62)
 # Cross-strip half width, along-strip extra, raster and rectangle padding, arcsec; bytes per arcsec^2 and per file.
 MARGIN, END, RES, PADR = 480.0, 40.0, 6.0, 8.0
@@ -152,40 +166,60 @@ class Fetcher:
         lines = self.log.read_text().splitlines() if self.log.exists() else []
         self.used = sum(json.loads(line)["bytes"] for line in lines)
         self.lock = threading.Lock()
+        self.reserved = 0
 
-    def get(self, name, url, limit=50_000_000, timeout=300):
+    def get(self, name, url, limit=50_000_000, timeout=300, check=None):
         d = self.root / "fetch" / name
         p = d / "data"
+        home, target = (self.root / "fetch").resolve(), p.resolve()
+        require(target.is_relative_to(home) and target.parent != home, "name leaves fetch: " + name)
         if p.exists():
             return p
         require(url.startswith(HOSTS), "URL off the named services")
-        with self.lock:
-            require(self.used < self.cap, "byte cap")
-            room = self.cap - self.used - 1
         self.root.mkdir(parents=True, exist_ok=True)
         require(shutil.disk_usage(self.root).free > self.floor, "disk floor")
         request = urllib.request.Request(url, headers={"User-Agent": AGENT})
-        with self.opener.open(request, timeout=timeout) as r:
-            body = r.read(min(limit, room) + 1)
-        record = {"utc": stamp(), "name": name, "url": url, "bytes": len(body)}
-        record["sha256"] = hashlib.sha256(body).hexdigest()
+        # Bytes are reserved before the read, so concurrent reads together stay under the cap.
         with self.lock:
-            within = len(body) <= limit and self.used + len(body) < self.cap
-            self.used += len(body)
-            self.log.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.log, "a") as h:
-                h.write(json.dumps(record) + "\n")
-        require(within, "response over its limit: " + name)
+            room = self.cap - self.used - self.reserved
+            require(room > 0, "byte cap")
+            take = min(limit + 1, room)
+            self.reserved += take
+        body = None
+        try:
+            with self.opener.open(request, timeout=timeout) as r:
+                body = r.read(take)
+        finally:
+            with self.lock:
+                self.reserved -= take
+                if body is not None:
+                    self.used += len(body)
+                    record = {"utc": stamp(), "name": name, "url": url, "bytes": len(body)}
+                    record["sha256"] = hashlib.sha256(body).hexdigest()
+                    self.log.parent.mkdir(parents=True, exist_ok=True)
+                    with open(self.log, "a") as h:
+                        h.write(json.dumps(record) + "\n")
+        require(len(body) <= limit and len(body) < room, "response over its limit: " + name)
+        require(check is None or check(body), "response fails its content check: " + name)
         d.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(body)
+        part = d / "data.part"
+        part.write_bytes(body)
+        os.replace(part, p)
         return p
 
 
+def check_fields(p):
+    for key, pattern in PLAN_FIELDS.items():
+        require(re.fullmatch(pattern, str(p[key])) is not None, f"archive field {key} refused: {p[key]!r}")
+
+
 def cutout_name(p):
+    check_fields(p)
     return f"cut-{p['filefracday']}-{p['ccdid']}-{p['qid']}-p{p['part']}"
 
 
 def cutout_url(p):
+    check_fields(p)
     f = p["filefracday"]
     path = (
         f"{f[:4]}/{f[4:8]}/{f[8:]}/ztf_{f}_{int(p['field']):06d}_{p['filtercode']}"
@@ -216,6 +250,11 @@ def gaia_url(center, radius):
     return "https://irsa.ipac.caltech.edu/TAP/sync?" + urllib.parse.urlencode({"QUERY": query, "FORMAT": "CSV"})
 
 
+def star_table(body):
+    lines = body.split(b"\n", 2)
+    return b"phot_g_mean_mag" in lines[0] and len(lines) > 1 and lines[1] != b""
+
+
 def run_fetch(task, fetcher=None, pause=time.sleep):
     """Planet vectors, Gaia cones and planned cutouts; files of DATA or the earlier run are not requested again."""
     fetcher = fetcher or Fetcher(task.out)
@@ -225,7 +264,7 @@ def run_fetch(task, fetcher=None, pause=time.sleep):
         except FileNotFoundError:
             pause(1.5)
             url = "https://ssd.jpl.nasa.gov/api/horizons.api?" + urllib.parse.urlencode(family.vector_query(k))
-            fetcher.get(f"vec-{k}", url)
+            fetcher.get(f"vec-{k}", url, check=lambda body: b"$$SOE" in body)
     nom = np.load(task.path("work/geom.npz"))["nom"]
     cones, radius = gaia_cones(nom)
     rows = []
@@ -234,7 +273,7 @@ def run_fetch(task, fetcher=None, pause=time.sleep):
         try:
             p = task.answer(name)
         except FileNotFoundError:
-            p = fetcher.get(name, gaia_url(center, radius), limit=40_000_000, timeout=900)
+            p = fetcher.get(name, gaia_url(center, radius), limit=40_000_000, timeout=900, check=star_table)
             pause(0.7)
         got = list(csv.DictReader(io.StringIO(p.read_text())))
         require(got and "phot_g_mean_mag" in got[0], name + " holds no star table")
@@ -248,13 +287,12 @@ def run_fetch(task, fetcher=None, pause=time.sleep):
             return
         for attempt in (1, 2):
             try:
-                path = fetcher.get(name, cutout_url(p), limit=CUTOUT_LIMIT)
+                fetcher.get(name, cutout_url(p), limit=CUTOUT_LIMIT, check=lambda body: body.startswith(b"SIMPLE"))
                 break
             except urllib.error.HTTPError as error:
                 if attempt == 2 or error.code in (401, 403, 404, 429):
                     raise
                 pause(30)
-        require(path.read_bytes()[:6] == b"SIMPLE", name + " is not FITS")
         pause(0.3)
 
     plan = task.load_json("work/plan.json")
@@ -352,6 +390,8 @@ def run_plan(task):
                     }
                 )
         stats["uncovered_px"] += int((need & ~covered).sum())
+    for p in plan:
+        check_fields(p)
     estimate = sum(p["size"][0] * p["size"][1] * BYTES_AREA + BYTES_FILE for p in plan)
     summary = {
         "margin_arcsec": MARGIN,
@@ -387,7 +427,7 @@ def earlier_box(task):
 
 def load_grid(task, images=True):
     man = task.manifest()
-    plan = task.load_json("work/plan.json")
+    plan = task.load_json("work/plan.json") if images else []
     nom = np.load(task.path("work/geom.npz"))["nom"]
     ell = np.load(task.path("work/ellipse.npy"))
     tiles, gaia = None, None
@@ -402,7 +442,7 @@ def load_grid(task, images=True):
                     require(d.exists(), "planned cutout missing: " + cutout_name(p))
                     paths.append(d)
             tiles.append(paths)
-    return route_mod.Grid(man, nom, ell, old_box=earlier_box(task), tiles=tiles, plan=plan, gaia=gaia)
+    return route_mod.Grid(man, nom, ell, old_box=earlier_box(task), tiles=tiles, gaia=gaia)
 
 
 def run_family(task):
@@ -970,7 +1010,7 @@ def run_rehearse(task):
     maps = route.process(adds=adds, psf=psf, note=note)
     out = {}
     for k in (ODD[3], ODD[10]):
-        a = route_mod.analyze(grid, maps, rel, k, scores(grid, maps, rel, k), threshold, nullmax)
+        a = route_mod.analyze(grid, maps, rel, k, scores(grid, maps, rel, k), threshold, nullmax, armed=False)
         on = [h for h in hosts if h["k"] == k]
 
         def near(t, on=on):
@@ -1045,7 +1085,7 @@ def run_read(task, armed, named=None):
     perms = route_mod.night_perms(grid, seed)
     null = np.empty(len(perms))
     for n, pi in enumerate(perms):
-        null[n] = route_mod.veto_scores(grid, maps, rel, k, [named], cols=pi).max()
+        null[n] = route_mod.veto_scores(grid, maps, rel, k, [named], cols=pi, armed=armed).max()
         if n % 10 == 9:
             note("null", n + 1, float(null[: n + 1].max()))
     res["night_null"] = {
@@ -1057,7 +1097,7 @@ def run_read(task, armed, named=None):
         "q99": float(np.quantile(null, 0.99)),
     }
     write_json(out_path, res)
-    res["analysis"] = route_mod.analyze(grid, maps, rel, k, v, threshold, float(null.max()), named=named)
+    res["analysis"] = route_mod.analyze(grid, maps, rel, k, v, threshold, float(null.max()), armed=armed, named=named)
     if not armed:
         res["source_values"] = [{"member": s, "mag": m, "value": float(v[s])} for s, m in src]
     res["peak_memory_GB"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024 / 1e9
@@ -1178,13 +1218,15 @@ def parser():
             group.add_argument("--arm-region", action="store_true", help="read the region: mask off, translate 0")
             group.add_argument("--rehearse", action="store_true", help="mask on, translate 7, injected sources")
         if name == "replay":
+            s.add_argument("--arm-region", action="store_true", help="read the region: mask off, translate 0")
             s.add_argument("--check", action="store_true", help="compare with the retained read")
     return p
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
-    if args.command == "read" and not (args.arm_region or args.rehearse):
+    unarmed_read = args.command == "read" and not (args.arm_region or args.rehearse)
+    if unarmed_read or (args.command == "replay" and not args.arm_region):
         print("the region is not read without --arm-region (rules.md)", file=sys.stderr)
         return 2
     task = Task(args.data, args.out)
