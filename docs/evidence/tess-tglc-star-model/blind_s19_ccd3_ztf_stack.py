@@ -285,24 +285,27 @@ def load_rows(geo, sense=None):
 
 
 def fetch_one(task):
+    """Size and sha256 of one file, fetched when absent; a file the archive does not hold is recorded, not an error."""
     url, path = task
-    for attempt in range(4):
+    reason = ""
+    for attempt in range(8):
         if path.exists():
             break
         try:
-            body = get(url)
+            body = get(url, timeout=90)
         except urllib.error.HTTPError as error:
             if error.code == 404:
                 return url, None, "absent"
-            time.sleep(5 * (attempt + 1))
-            continue
-        except OSError:
-            time.sleep(5 * (attempt + 1))
-            continue
-        path.with_suffix(".part").write_bytes(body)
-        path.with_suffix(".part").rename(path)
+            reason = f"HTTP {error.code}"
+        except OSError as error:
+            reason = repr(error)
+        else:
+            path.with_suffix(".part").write_bytes(body)
+            path.with_suffix(".part").rename(path)
+            break
+        time.sleep(15 * (attempt + 1))
     if not path.exists():
-        raise OSError(f"{url} did not arrive")
+        raise OSError(f"{url} did not arrive: {reason}")
     body = path.read_bytes()
     return url, len(body), hashlib.sha256(body).hexdigest()
 
@@ -311,7 +314,7 @@ def fetch_stage(geo):
     store = geo.work / "frames"
     store.mkdir(exist_ok=True)
     tasks = [(folder + n, store / n) for folder, both in map(names, load_rows(geo)) for n in both]
-    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
         done = list(pool.map(fetch_one, tasks))
     lines = ["url\tbytes\tsha256"] + ["\t".join(str(v) for v in d) for d in done]
     (geo.work / f"{geo.field}-manifest.tsv").write_text("\n".join(lines) + "\n")
@@ -331,7 +334,8 @@ def noise_map(data):
         warnings.simplefilter("ignore", RuntimeWarning)
         middle = np.nanmedian(blocks, 2)
         scatter = 1.4826 * np.nanmedian(np.abs(blocks - middle[..., None]), 2)
-    scatter[~np.isfinite(scatter) | (scatter <= 0)] = np.inf
+    # a block at an image's edge with few pixels underestimates its noise
+    scatter[~np.isfinite(scatter) | (scatter <= 0) | (np.isfinite(blocks).mean(2) < 0.5)] = np.inf
     middle[~np.isfinite(middle)] = 0.0
     y = np.minimum(np.arange(data.shape[0]) // BLOCK, ny // BLOCK - 1)
     x = np.minimum(np.arange(data.shape[1]) // BLOCK, nx // BLOCK - 1)
@@ -381,7 +385,11 @@ def frame_maps(task):
     where = np.stack([py - y0, px - x0])
     # linear resampling of the numerator loses 15 percent of a source that falls between pixels
     out = [map_coordinates(m, where, order=k, cval=0.0).astype(np.float32) for m, k in ((top, 3), (weight, 1))]
-    return out[0], out[1], float(np.median(out[1][half - 60 : half + 61, half - 60 : half + 61]))
+    # the transform leaves rounding dust where the image holds no data
+    empty = out[1] <= 1e-3 * scale**2 * (psf**2).sum() / np.median(scatter[np.isfinite(scatter)]) ** 2
+    for m in out:
+        m[empty] = 0.0
+    return out[0], out[1], float(out[1].mean())
 
 
 def plane_radec(corner, xy):
@@ -467,7 +475,8 @@ def prepare_stage(geo, args):
     np.savez(
         geo.work / f"{tag(geo, args)}-maps.npz", top=np.stack(tops), weight=np.stack(weights), times=np.array(middles)
     )
-    total = sum(k[1] for k in kept)
+    center = np.s_[half - 60 : half + 61, half - 60 : half + 61]
+    total = float(np.median(sum(w[center] for w in weights)))
     print(f"{tag(geo, args)}: nights {len(kept)} images {sum(k[0] for k in kept)} of {len(rows)} half {half} arcsec")
     for m in MAGNITUDES:
         print(f"  expected S at r {m}: {math.sqrt(total) * 10 ** (-0.4 * (m - 22.5)):.1f}")
@@ -491,8 +500,9 @@ def rate_axis():
 def scan(top, weight, times, offsets, rates):
     """The largest S at each position within HALF of the reference path, and which orbit and rate gave it.
 
-    offsets[c, k] is orbit c's position at times[k] relative to the reference path the maps are centered on. Nights within
-    GROUP_DAYS are summed first on a coarse rate grid. The code of a trial is (c * R + i_north) * R + i_east, R rates an axis.
+    offsets[c, k] is orbit c's position at times[k] relative to the reference path the maps are centered on. Nights
+    within GROUP_DAYS are summed first on a coarse rate grid. The code of a trial is (c * R + i_north) * R + i_east,
+    with R rates on each axis.
     """
     import torch
 
@@ -591,7 +601,8 @@ def report(geo, args, best, argument, kept, rates):
         (geo.work / f"{name}-bodies.tsv").write_text("\n".join(body) + "\n")
         s = np.array([f[3] for f in found])
         print(
-            f"  bodies {len(s)} median S {np.median(s):.2f} quartiles {np.quantile(s, 0.25):.2f}, {np.quantile(s, 0.75):.2f}"
+            f"  bodies {len(s)} median S {np.median(s):.2f}",
+            f"quartiles {np.quantile(s, 0.25):.2f}, {np.quantile(s, 0.75):.2f}",
         )
 
 

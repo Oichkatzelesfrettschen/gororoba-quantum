@@ -80,6 +80,16 @@ def test_bright_pixels_are_removed(tmp_path):
     require(np.abs(top / np.sqrt(np.maximum(weight, weight.max() * 1e-3))).max() < 0.01 * unclipped)
 
 
+def test_an_image_off_the_path_has_no_weight_there(tmp_path):
+    write_frame(tmp_path)
+    top, weight, mean = z.frame_maps((tmp_path, ROW, np.array([330.0, 0.0]), 60, CORNER, []))
+    beyond = np.s_[:, -20:]
+    near = np.s_[:, :40]
+    require(mean > 0)
+    require(not weight[beyond].any() and not top[beyond].any())
+    require((weight[near] > 0).all())
+
+
 def test_absent_file_gives_no_map(tmp_path):
     require(z.frame_maps((tmp_path, ROW, np.zeros(2), 60, CORNER, [])) is None)
 

@@ -70,6 +70,15 @@ assumed: a redder body is brighter in r at the same TESS flux.
   peak's estimated brightness on the family is excluded at that completeness; the peak then closes as not a body of the family.
 - **Void:** Z-3 failing voids the target's reading until its cause is found.
 
+## Amendments before any search score
+
+2026-12-26, after the images arrived and before any value of S over the family was computed:
+
+- An image counts when it covers any part of the searched area. The first rule asked for weight at the center, and rounding decided ten images that
+  cover the area beside it.
+- A noise block needs half of its pixels valid. A mostly empty block at an image's edge gave one image 21 times the median weight.
+- On the control's images S scatters by 1.14 where independent pixel noise gives 1.00. The null cells carry the same scatter, so the thresholds stand as written.
+
 ## Limits
 
 The difference images subtract a reference built from earlier images; a body that moves 75 arcsec a day leaves no trace in it. The field lies 4.7 degrees
