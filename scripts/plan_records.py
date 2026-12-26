@@ -20,7 +20,10 @@ import parallel  # noqa: E402
 import research_registry  # noqa: E402
 
 SCHEMA = "work-plan-v1"
+# A closed plan stands in DIRECTORY and every other one in OPEN, so the folder a session opens for work holds only plans
+# that are not closed (owner, 2026-12-26).
 DIRECTORY = Path("docs/state/plans")
+OPEN = DIRECTORY / "open"
 STATES = ("inbox", "planned", "active", "paused", "closed")
 KINDS = ("investigation", "implementation", "experiment", "coordination")
 IDENTIFIER = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -106,6 +109,9 @@ def local_path(root: Path, reference: str) -> Path:
         except math_sources.MathSourcesError as error:
             raise ValueError(str(error)) from error
     path = PurePosixPath(reference.split("#", 1)[0])
+    # A reference to a plan stays valid when the plan closes or reopens and its file changes folder.
+    if Path(path).parent in (DIRECTORY, OPEN) and not (root / path).is_file():
+        path = PurePosixPath(OPEN if Path(path).parent == DIRECTORY else DIRECTORY, path.name)
     require(bool(path.parts) and not path.is_absolute() and ".." not in path.parts, "repository-relative path required")
     require(not str(path).startswith("docs/local/"), "ignored local planning sources need a retained successor")
     target = root / path
@@ -498,8 +504,20 @@ def validate(root: Path, plans: dict[str, dict[str, Any]]) -> None:
                 )
 
 
+def home(plan: dict[str, Any]) -> Path:
+    return DIRECTORY if plan.get("state") == "closed" else OPEN
+
+
 def load(root: Path) -> dict[str, dict[str, Any]]:
-    return {path.stem: loads(path.read_text(encoding="utf-8")) for path in sorted((root / DIRECTORY).glob("*.json"))}
+    plans: dict[str, dict[str, Any]] = {}
+    for folder in (DIRECTORY, OPEN):
+        for path in sorted((root / folder).glob("*.json")):
+            plan = loads(path.read_text(encoding="utf-8"))
+            require(path.stem not in plans, f"{path.stem}: a file in {DIRECTORY} and one in {OPEN}; keep one")
+            right = home(plan) if isinstance(plan, dict) else folder
+            require(folder == right, f"{path.stem}: its state belongs in {right}; move the file there")
+            plans[path.stem] = plan
+    return plans
 
 
 def blockers(plans: dict[str, dict[str, Any]], plan: dict[str, Any]) -> list[str]:

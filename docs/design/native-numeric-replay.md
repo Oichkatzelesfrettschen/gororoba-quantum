@@ -97,7 +97,7 @@ and job-03 up to 3.33 rad, and the comparator accepts every one. For parameter x
 
 ## Migration
 
-The plan record [native-numeric-replay](../state/plans/native-numeric-replay.json) carries the order,
+The plan record [native-numeric-replay](../state/plans/open/native-numeric-replay.json) carries the order,
 acceptance and receipts:
 
 - freeze the v1 ledger digest on its recorded arithmetic environment, so removing the caps from the

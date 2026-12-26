@@ -350,7 +350,7 @@ Use both batch patterns as sensitivity inputs before increasing shots per frame.
    send before any further action. Retain the submitted templates, frames, ordered joint shots, timing,
    calibration and settlement before interpreting them. A new calibration tests transfer separately.
 
-[Plan record](../state/plans/heron-offset-crossover.json) · [Parallel experiment precedents](../notes/quantum_experiment_parallelism.md).
+[Plan record](../state/plans/open/heron-offset-crossover.json) · [Parallel experiment precedents](../notes/quantum_experiment_parallelism.md).
 The design combines existing packing, blocking and Pauli methods. The demonstrated addition is the matched
 identity-frame construction on the retained program. The timings and the statistical advantage of the
 proposed mixed job remain unmeasured.

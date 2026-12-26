@@ -51,8 +51,9 @@ def entry(root: Path, plans: dict[str, dict[str, Any]], plan: dict[str, Any]) ->
         detail += f" Blocked: {escaped('; '.join(blocked))}."
     if plan["state"] != "closed" and records.receipt_freshness(root, plan):
         detail += " Historical receipt inputs changed; revalidation required."
+    link = (records.home(plan) / f"{plan['id']}.json").relative_to(INDEX.parent).as_posix()
     return (
-        f"- **[{plan['id']}](plans/{plan['id']}.json)** ({status}; {plan['reconciliation']['status']}): "
+        f"- **[{plan['id']}]({link})** ({status}; {plan['reconciliation']['status']}): "
         f"{escaped(plan['summary'])} [Context]({source_link(plan['sources'][0])}).\n  {detail}\n"
     )
 
@@ -98,7 +99,12 @@ def atomic_write(path: Path, content: str) -> None:
 def publish(root: Path, plans: dict[str, dict[str, Any]], plan: dict[str, Any]) -> None:
     candidate = {**plans, plan["id"]: plan}
     records.validate(root, candidate)
-    atomic_write(root / records.DIRECTORY / f"{plan['id']}.json", records.encoded(plan))
+    name = f"{plan['id']}.json"
+    atomic_write(root / records.home(plan) / name, records.encoded(plan))
+    # A plan that closed or reopened leaves its other folder last: a stop between the two leaves both files, which load
+    # refuses by name.
+    other = records.OPEN if records.home(plan) == records.DIRECTORY else records.DIRECTORY
+    (root / other / name).unlink(missing_ok=True)
 
 
 def read_input(filename: str) -> dict[str, Any]:

@@ -33,6 +33,9 @@ a Rocq source that moved to gororoba-math still names proofs/NAME.v. A link from
 where docs/evidence/BUNDLE/replay_rocq.sh is tracked, to an untracked proofs/NAME.v is accepted; the same target
 from any other file is a broken link. The checker reads no other repository.
 
+Plan links (other_plan_folder): a plan file stands in docs/state/plans/open/ until it closes and in docs/state/plans/
+afterwards, so a link that names either folder is accepted while the plan stands in the other one.
+
 Usage:
   "$PYTHON" scripts/check_markdown_links.py [--root DIR]
   "$PYTHON" scripts/check_markdown_links.py --self-test
@@ -263,6 +266,12 @@ def is_relocated_link(source: str, resolved: str, tracked: set[str]) -> bool:
     )
 
 
+def other_plan_folder(resolved: str) -> str | None:
+    """The path of a plan file in the folder of closed plans for one of open plans, and the reverse."""
+    match = re.fullmatch(r"docs/state/plans/(open/)?([a-z0-9-]+\.json)", resolved)
+    return match and f"docs/state/plans/{'' if match[1] else 'open/'}{match[2]}"
+
+
 def check(root: Path, tracked: set[str], files: list[str]) -> list[str]:
     """Return one `path:line: message` per broken link or anchor."""
     tracked_n = {normalize(p) for p in tracked}
@@ -305,7 +314,7 @@ def check(root: Path, tracked: set[str], files: list[str]) -> list[str]:
                     problems.append(f"{source}:{number}: link leaves the repository: {target}")
                     continue
                 resolved = normalize("/".join(parts))
-            if is_relocated_link(source, resolved, tracked_n):
+            if is_relocated_link(source, resolved, tracked_n) or other_plan_folder(resolved) in tracked_n:
                 continue
             if resolved and resolved not in tracked_n and resolved.rstrip("/") not in directories:
                 problems.append(f"{source}:{number}: broken link target: {target}")
@@ -375,6 +384,12 @@ def self_test() -> int:
         rejected = check(root, tracked, ["docs/evidence/bundle/notes.md", "docs/other.md"])
         if accepted or len(rejected) != 2:
             print("self-test: a relocated link is accepted only from the README of a replay bundle")
+            return 1
+        plans = root / "docs/plans.md"
+        plans.write_text("[a](state/plans/one.json) [b](state/plans/open/two.json)\n[c](state/plans/gone.json)\n")
+        folders = {"docs/plans.md", "docs/state/plans/open/one.json", "docs/state/plans/two.json"}
+        if [line.split(": ")[-1] for line in check(root, folders, ["docs/plans.md"])] != ["state/plans/gone.json"]:
+            print("self-test: a plan link is accepted in either folder of the plans and in no other case")
             return 1
         if problems := check(root, tracked, ["docs/good.md"]):
             print("self-test: false positives:\n" + "\n".join(problems))
