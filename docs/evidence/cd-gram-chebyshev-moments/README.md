@@ -56,7 +56,7 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    Both hold at every n >= 3. The order is in the literature: Kirshtein ([1207.4230](../../notes/1207.4230.md)) gives the
    left inner mapping group of the loop Q_n = {+-e_i} the order 2^(2^(n-1) - 1) (Theorem 34) and the left multiplication
    group |Q_n| = 2^(n+1) times that order (Lemma 10). The theorem is printed without n >= 3, fails at n = 2, and its upper
-   bound needs the parity step that the linked note derives. Q_n holds -1 and L_(e_i)^2 = -I for i > 0, so the matrix group is that
+   bound needs the parity lemma that the linked note names. Q_n holds -1 and L_(e_i)^2 = -I for i > 0, so the matrix group is that
    group. The span follows from the closed form of the [sign](../cd-block-sign-parity/README.md). Put t = 2^(n-1) and
    0 < a' < t. The product L_(a xor a')^(-1) L_a L_(a') is diagonal, and its sign at e_b has the exponent
    D_a(b) = f(a', b) + f(a, a' xor b) + f(a xor a', b). The top bit of a enters f(a, b) through
