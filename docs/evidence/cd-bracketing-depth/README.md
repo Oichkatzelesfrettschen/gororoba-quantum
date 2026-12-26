@@ -23,7 +23,7 @@ e_2 depends neither on the bracketing nor on the order of the factors, so it can
   x1 (x2 ((x3 x4) x5)) and ((x1 (x2 x3)) x4) x5. The four pairs with equal parity disagree on 1,344 of the 5,712 tuples generic for both trees at n = 3, 165,312 of 467,040 at n = 4 and 8,965,824 of 22,736,640 at n = 5, the same count for each pair
   (exploratory count, outside the script).
 - **The number of depth-parity classes** for k factors is 1, 1, 2, 5, 10, 21, 42, 85, 170, 341 for k = 1 to 10, against the Catalan numbers 1, 1, 2, 5, 14, 42, 132 of all bracketings. This is the sequence A000975 that Huang, Mickey and
-  Xu (arXiv 1710.05651) find for the bracketings of the operation -a - b, by the same depths mod 2: each application there multiplies a leaf by -1. The classes describe the change of the sign and not the number of distinct products.
+  Xu (arXiv 1710.05651) prove to count the distinct bracketings of the operation -a - b, where the sign of a factor is the parity of its leaf depth. The classes describe the change of the sign and not the number of distinct products.
 
 ## The Jordan triple defect at every level
 
@@ -61,7 +61,7 @@ obeys a linear recurrence with constant coefficients** (an inference; no second 
 
 | Statement | Check |
 |---|---|
-| Depth law | every bracketing and every generic tuple: 3 factors at n = 3 and 4, 4 and 5 factors at n = 3, all new bits (4,236,288 cases, no failure). Random runs with permuted factors, 2 to 7 of them, n = 3 to 8: 18,108 cases, no failure (exploratory) |
+| Depth law | every bracketing and every generic tuple: 3 factors at n = 3 and 4, 4 and 5 factors at n = 3, all new bits (4,236,288 cases, no failure). The tuples run over every order of the factors |
 | Defect law | direct count from the sign table at n = 3, 4, 5 (`--check`) and n = 6 (`--level-six`, 1,073,741,824 tuples), every absolute value |
 | Prediction | the counts for n = 5 and 6 were computed from the finite matrix and written to a file at 2026-12-26T22:18:38Z; a direct count in C ran at 22:19:24Z and gave the same histogram. The values at n = 4 and a sample at n = 5 were known before |
 | Controls | the law without its depth term fails; a changed step changes the census (`--self-test`) |
@@ -80,4 +80,4 @@ the product of two basis elements, from which the law follows in a few lines. Ab
 
 ## Replay
 
-`"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 20 s, `--self-test` 3 s, and `--level-six` 95 s on 12 threads.
+`"$PYTHON" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check` takes about 15 s, `--self-test` 2 s and `--level-six` 95 s on 12 threads.

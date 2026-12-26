@@ -60,25 +60,30 @@ def product(tree, index, sign):
     return s * t * sign[p, q], p ^ q, g & h & (p != 0) & (q != 0) & (p != q)
 
 
-def depth_law(leaves, level, use_depth=True):
-    """Compare the sign at level + 1 with the law, for every tree and every tuple; returns cases and failures."""
+def depth_part(item):
+    """Compare the sign at level + 1 with the law, for one tree and every tuple; returns cases and failures."""
+    leaves, level, tree, use_depth = item
     low, high = table(level), table(level + 1)
     d = 1 << level
     index = np.indices((d,) * leaves).reshape(leaves, -1)
     cases = failures = 0
-    for tree in trees(0, leaves):
-        s, _, generic = product(tree, index, low)
-        kept, s = index[:, generic], s[generic]
-        for top in range(1 << leaves):
-            bits = [top >> i & 1 for i in range(leaves)]
-            weight = sum(bits)
-            change = weight * (weight - 1) // 2
-            if use_depth:
-                change += sum(e * b for e, b in zip(depths(tree), bits, strict=True))
-            t, _, _ = product(tree, kept + d * np.array(bits)[:, None], high)
-            cases += s.size
-            failures += int(np.count_nonzero(t != s * (-1) ** (change % 2)))
+    s, _, generic = product(tree, index, low)
+    kept, s = index[:, generic], s[generic]
+    for top in range(1 << leaves):
+        bits = [top >> i & 1 for i in range(leaves)]
+        weight = sum(bits)
+        change = weight * (weight - 1) // 2
+        if use_depth:
+            change += sum(e * b for e, b in zip(depths(tree), bits, strict=True))
+        t, _, _ = product(tree, kept + d * np.array(bits)[:, None], high)
+        cases += s.size
+        failures += int(np.count_nonzero(t != s * (-1) ** (change % 2)))
     return cases, failures
+
+
+def depth_law(leaves, level, use_depth=True):
+    parts = ordered_map(depth_part, [(leaves, level, tree, use_depth) for tree in trees(0, leaves)])
+    return tuple(map(sum, zip(*parts, strict=True)))
 
 
 def nonassociating(level):
@@ -154,7 +159,7 @@ def steps():
     found, front = {}, {FULL}
     while front:
         items = [(kernel, v) for kernel in sorted(front) for v in range(32)]
-        found.update(zip(items, map(step, items), strict=True))
+        found.update(zip(items, ordered_map(step, items), strict=True))
         front = {found[item][0] for item in items} - {kernel for kernel, _ in found}
     return found
 

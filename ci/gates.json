@@ -5522,14 +5522,16 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check",
       "name": "core-cd-bracketing-depth",
-      "seconds": 20.0
+      "seconds": 14.3,
+      "workers": "all"
     },
     {
       "suite": "core",
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --self-test",
       "name": "core-cd-bracketing-depth-self-test",
-      "seconds": 2.6
+      "seconds": 1.3,
+      "workers": "all"
     },
     {
       "suite": "core",
