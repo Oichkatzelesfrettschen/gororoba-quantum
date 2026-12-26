@@ -6508,6 +6508,24 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_gadget_search.py --check docs/evidence/cd-gram-gadget-search/result.json",
+      "name": "core-cd-gram-gadget-search",
+      "seconds": 480.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-gadget-search/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_gadget_search.py --self-test",
+      "name": "core-cd-gram-gadget-search-self-test",
+      "seconds": 13.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_fixed_space.py --check docs/evidence/cd-gram-fixed-space/result.json",
       "name": "core-cd-gram-fixed-space",
       "seconds": 2969.0,
@@ -6576,6 +6594,24 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_rescaled_sampler.py --self-test",
       "name": "core-cd-gram-rescaled-sampler-self-test",
       "seconds": 2.9
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_level_spacing.py --check docs/evidence/cd-gram-level-spacing/result.json",
+      "name": "core-cd-gram-level-spacing",
+      "seconds": 316.0,
+      "workers": "all",
+      "replays": [
+        "docs/evidence/cd-gram-level-spacing/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_level_spacing.py --self-test",
+      "name": "core-cd-gram-level-spacing-self-test",
+      "seconds": 2.0
     },
     {
       "suite": "core",
