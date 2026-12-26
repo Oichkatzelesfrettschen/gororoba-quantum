@@ -86,7 +86,7 @@ has Z/2 in 8 and Z in 13 and 14.
 So the part of V(G) over U is U x C x K, C the coordinate mu, and the part of V is C x (T_1 u T_2), T_1 = {p.r = 0} and T_2 = U x K.
 
 *The part p.p = 0.* There G = mu^2 (mu^2 + 2 p.q) and Q = mu^2 + p.q. Put M_1 = {mu = 0}, M_2 = {mu^2 = -2 p.q} and M_3 = {mu^2 = -p.q}, with p in K. Any two of them meet in N = {mu = 0, p.q = 0}. M_1 = K x C^7 has
-Z/2 in 21 and Z in 26. Over p != 0 the other two are affine bundles of rank 7 over K - 0 and N is a vector bundle of rank 6; over p = 0 all three are C^7. So M_2 and M_3 have groups in the degrees 14, 15, 21 and 26 alone, and N in 13, 14,
+Z/2 in 21 and Z in 26. Over p != 0 the shift of q by a multiple of mu^2 conj(p)/|p|^2 turns the other two into vector bundles of complex rank 7 over K - 0, and N is one of rank 6; over p = 0 all three are C^7. So M_2 and M_3 have groups in the degrees 14, 15, 21 and 26 alone, and N in 13, 14,
 19 and 24 alone, with Z/2 in 19.
 
 *S(G).* By the Künneth formula the part over U has Z/2 in 16 and 17, (Z/2)^2 in 22, Z/2 in 23, and Z in 27 and 28. The part M_1 u M_2 has, by Mayer-Vietoris, H^20 = H^19(N) = Z/2 and 0 in the degrees 16 to 19 and 22 to 24. In the sequence of the
@@ -99,9 +99,9 @@ V_3(R^7) has H_5 = Z/2 and H_6 = H_7 = 0, so H^17(E) = Z/2 and H^15(E) = H^16(E)
 
     H^20(V) = ker((Z/2)^2 -> H^21 of the part over U)
 
-has 2 or 4 elements. A wedge of spheres has free cohomology. QED.
+has 2 or 4 elements. The cohomology of a wedge of spheres has no torsion. QED.
 
-Not decided: whether H^19 of the union has 2 or 4 elements, and the torsion in the other degrees from 15 to 26. Each waits on a connecting map: for S(G) those from H^15, H^21 and H^26 of M_1 u M_2 to the part over U.
+Not decided: whether H^19 of the union has 2 or 4 elements, and the torsion in the other degrees from 14 to 26. For S(G) it waits on the extension in H^15 of M_1 u M_2 and on the connecting maps from H^15, H^21 and H^26 of M_1 u M_2 to the part over U.
 
 ## Points over finite fields
 
