@@ -24,8 +24,9 @@ The blind search of TESS sector 19 found a real body, at JPL magnitude V 22.0 an
   recovers fewer at 22.2 because its rounding to whole pixels and rate steps costs about 15 percent of S.
 - **The code changed after the opening, in the readings made beside S.** The halves and the stacked width used linear resampling; with cubic resampling, as
   the filter uses, and each image's own weight in the comparison they are 11.14, 4.29 and 1.01 ([verdict.txt](blind-s19-ccd3/ztf-stack/verdict.txt)). [opened.txt](blind-s19-ccd3/ztf-stack/opened.txt)
-  keeps the first reading, and all four tests pass in both. Guards for an image without data, for a cell no image covers and
-  for a missing reversed null were added too; none of them acts in these runs' search maps, and all 80 cells are covered. The search, its cells and S are those of the opening.
+  keeps the first reading, and all four tests pass in both. Later guards cover an image without data, a cell no image covers and a stamp
+  without images; the runs here meet none of them in a search map, and every offset and reversed cell is covered. A guard for a reversed null that was not run changes
+  the control's reading to "not evaluated", since only the target's reversed null was run. The search, its cells and S are those of the opening.
 - The wording of the amendments was corrected after the opening as well: the control's filter maps had been built and their noise read when they were written.
 
 ## Checks after the cell was opened

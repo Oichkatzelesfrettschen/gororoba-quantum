@@ -8,6 +8,7 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | opencode, `iceman-free` (Zen free) | 7976965ea | 6 findings |
 | Advisor | d982cde66 | confirms the 18 dispositions but agy 2 and 11; five checks before the hosted round |
 | Codex, hosted | 2ee3f94d1 | 5 findings |
+| agy, delta read | a2e6cbd3d | 6 findings |
 | opencode, `deepseek-v4.1-flash` (paid) | - | `not run`: the weekly allowance is spent |
 
 The first reader's run ended with exit 5: the state file shows other sessions' branch-tracking entries and worktrees in the shared repository configuration, and no change to
@@ -60,3 +61,16 @@ the reviewed tree.
 | The scan tests fail where Torch is absent (P1) | fixed: they are skipped there |
 | The SkyBoT stage reads a file no stage writes (P2) | fixed: it derives its epochs as `known` does; all three queries answered |
 | The point-source stamp weights a night's images equally (P2) | fixed: each image has its own weight on the track; width ratio 1.01 for the target, 1.11 for the control |
+
+## Delta read after the hosted round
+
+| Finding | Disposition |
+|---|---|
+| A stamp without images reads as a point source of 1.50 arcsec (P1) | fixed: it raises, with a test |
+| The uncovered-cell test cannot fail for the pixel it names (P1) | fixed: both edges are tested |
+| Four fixed behaviors have no failing test | fixed: tests for the image weights, the verdict without its reversed null, both coverage errors and the epochs. 13 deliberate faults each fail a test |
+| `reading` hides a failed test behind "not evaluated" | fixed |
+| One invalid pixel drops a covered cell; files are written before the coverage check | fixed, with tests; no retained map holds an invalid value |
+| The note does not say that the reversed-null guard changes the control's reading | fixed |
+
+The changes touch guards and tests. Rerun, both verdicts equal the retained files.

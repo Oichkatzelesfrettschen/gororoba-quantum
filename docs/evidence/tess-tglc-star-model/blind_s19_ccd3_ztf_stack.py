@@ -590,8 +590,9 @@ def report(geo, args, best, argument, kept, rates):
         if k == home and withheld:
             lines.append("0\t0\twithheld" + 6 * "\t-")
             continue
-        at = np.argmax(np.where(disc, best, -np.inf))
-        if not (disc.flat[at] and np.isfinite(best.flat[at])):
+        inside_disc = disc & np.isfinite(best)
+        at = np.argmax(np.where(inside_disc, best, -np.inf))
+        if not inside_disc.flat[at]:
             lines.append(f"{cell[0]:.0f}\t{cell[1]:.0f}\tuncovered" + 6 * "\t-")
             continue
         code = int(argument.flat[at])
@@ -601,16 +602,16 @@ def report(geo, args, best, argument, kept, rates):
         lines.append(
             f"{cell[0]:.0f}\t{cell[1]:.0f}\t{best.flat[at]:.3f}\t{x.flat[at]}\t{y.flat[at]}\t{s[4]:.2f}\t{s[5]:.6f}\t{rates[ix]:.2f}\t{rates[iy]:.2f}"
         )
-    name = tag(geo, args)
-    (geo.work / f"{name}-cells.tsv").write_text("\n".join(lines) + "\n")
-    np.savez_compressed(geo.work / f"{name}-best.npz", best=best.astype(np.float32), argument=argument)
     null = np.array([v for k, v in values if k != home])
     if not null.size:
         raise ValueError("no null cell is covered")
-    if not withheld and home not in dict(values):
+    if not withheld and not args.reverse and home not in dict(values):
         raise ValueError("the images do not cover the home cell")
+    name = tag(geo, args)
+    (geo.work / f"{name}-cells.tsv").write_text("\n".join(lines) + "\n")
+    np.savez_compressed(geo.work / f"{name}-best.npz", best=best.astype(np.float32), argument=argument)
     print(f"{name}: null cells {len(null)} median {np.median(null):.2f} largest {null.max():.2f}", end="")
-    print("; home cell withheld" if withheld else f"; home cell {dict(values)[home]:.2f}")
+    print("; home cell withheld" if withheld else f"; home cell {dict(values).get(home, math.nan):.2f}")
     if args.inject:
         found = []
         for cell, offset, _, state in bodies_for(geo, args.inject):
@@ -697,13 +698,15 @@ def point_stamp(geo, rows, weights):
     dy, dx = np.mgrid[-8:9, -8:9].astype(float) / 1.01
     out = np.zeros((17, 17))
     for row, weight in zip(rows, weights, strict=True):
-        if weight <= 0:
+        if not weight > 0:
             continue
         psf = np.clip(fits.getdata(geo.work / "frames" / names(row)[1][1]).astype(float), 0.0, None)
         psf = np.pad(psf / psf.sum(), 12)
         own = fftconvolve(psf, psf[::-1, ::-1], mode="same")
         middle = own.shape[0] // 2
         out += weight / (psf**2).sum() * map_coordinates(own, [dy + middle, dx + middle], order=3)
+    if not out.any():
+        raise ValueError("no image holds the track, so the point source has no width")
     return out
 
 
@@ -752,12 +755,15 @@ def verdict_stage(geo, args):
 
 
 def reading(tests):
-    """The registered reading of the tests; without the reversed null the discovery standard has no value."""
+    """The registered reading of the tests; the reversed null is None when not run, which leaves the standard open."""
     if not tests["above every offset cell"]:
         return "noise"
-    if None in tests.values():
+    done = [v for v in tests.values() if v is not None]
+    if not all(done):
+        return "follow-up target"
+    if tests["above every reversed cell"] is None:
         return "above every offset cell; discovery standard not evaluated"
-    return "discovery standard met" if all(tests.values()) else "follow-up target"
+    return "discovery standard met"
 
 
 def main(argv=None):

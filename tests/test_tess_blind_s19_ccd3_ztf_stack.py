@@ -198,23 +198,112 @@ def test_point_stamp_follows_each_image_weight(tmp_path):
     require(width(9.0, 1.0) < width(1.0, 1.0) < width(1.0, 9.0))
 
 
-def test_discovery_needs_the_reversed_null():
-    tests = {"above every offset cell": True, "above every reversed cell": True, "point source": True}
+def test_a_stamp_without_images_has_no_width(tmp_path):
+    for weight in (0.0, math.nan):
+        with pytest.raises(ValueError, match="no image holds the track"):
+            z.point_stamp(Stub(tmp_path), [ROW], np.array([weight]))
+
+
+class Placed:
+    """A geometry whose track is given: one plane position for each image."""
+
+    def __init__(self, work, path):
+        self.work, self.path = work, np.array(path, float)
+        self.n0, (self.east, self.north) = N0, z.basis(N0)
+
+    def refit(self, distance, radial):
+        return [distance, radial], 0.0
+
+    def ground(self, state, times):
+        return self.path
+
+
+def test_image_weights_follow_noise_and_track(tmp_path):
+    (tmp_path / "frames").mkdir()
+    write_frame(tmp_path / "frames")
+    deep, absent = {**ROW, "qid": "3"}, {**ROW, "qid": "4"}
+    old, new = (tmp_path / "frames" / z.names(r)[1][0] for r in (ROW, deep))
+    with fits.open(old) as hdus:
+        hdus[1].data = hdus[1].data / 2.0
+        hdus.writeto(new)
+    psf = z.names(ROW)[1][1]
+    (tmp_path / "frames" / z.names(deep)[1][1]).write_bytes((tmp_path / "frames" / psf).read_bytes())
+    rows = [{**r, "btjd": str(z.T0)} for r in (ROW, deep, absent)]
+    trial = [5.0, -5.0, 39.0, 0.0, 0.0, 0.0]
+    weights = z.image_weights(Placed(tmp_path, [[0, 0], [0, 0], [0, 0]]), rows, trial)
+    require(weights[1] / weights[0] == pytest.approx(4.0, rel=1e-3) and weights[2] == 0.0)
+    moved = z.image_weights(Placed(tmp_path, [[0, 0], [360, 0], [0, 0]]), rows, trial)
+    require(moved[0] == weights[0] and moved[1] == 0.0)
+
+
+def cells_file(path, home, others):
+    head = "cell_x\tcell_y\tlargest_S\tx\ty\tdistance_au\tradial_au_day\trate_east\trate_north\n"
+    trial = "\t1\t1\t39.0\t0.0\t0.0\t0.0\n"
+    path.write_text(head + "".join(f"{72 * k}\t0\t{s}{trial}" for k, s in enumerate([home, *others])))
+
+
+def test_verdict_leaves_the_standard_open_without_the_reversed_null(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(z, "along", lambda *_: ([5.0, 5.0], np.ones((17, 17))))
+    monkeypatch.setattr(z, "image_weights", lambda *_: None)
+    monkeypatch.setattr(z, "point_stamp", lambda *_: np.ones((17, 17)))
+    monkeypatch.setattr(z, "gaussian_width", lambda _: 1.5)
+    monkeypatch.setattr(z, "load_rows", lambda *_: [])
+    np.savez(tmp_path / "target-maps.npz", top=np.zeros(1))
+    cells_file(tmp_path / "target-cells.tsv", 20.0, [7.0, 7.2, 7.4, 7.9])
+    z.verdict_stage(Stub(tmp_path), None)
+    require("reading: above every offset cell; discovery standard not evaluated" in capsys.readouterr().out)
+    cells_file(tmp_path / "target-reversed-cells.tsv", 7.0, [7.1, 7.2, 7.3])
+    z.verdict_stage(Stub(tmp_path), None)
+    require("reading: discovery standard met" in capsys.readouterr().out)
+
+
+def test_reading_of_the_tests():
+    tests = {"above every offset cell": True, "above every reversed cell": True, "point source": np.bool_(True)}
     require(z.reading(tests) == "discovery standard met")
     require("not evaluated" in z.reading({**tests, "above every reversed cell": None}))
     require(z.reading({**tests, "above every reversed cell": False}) == "follow-up target")
+    require(z.reading({**tests, "above every reversed cell": None, "point source": False}) == "follow-up target")
     require(z.reading({**tests, "above every offset cell": False}) == "noise")
 
 
-def test_uncovered_cell_is_no_null_observation(tmp_path, capsys):
-    best = np.full((2 * z.HALF, 2 * z.HALF), 4.0)
-    best[:, : z.HALF - 250] = -np.inf
-    args = argparse.Namespace(reverse=True, unblind=False, inject=None)
+def report_on(tmp_path, best, reverse=False, unblind=True):
+    args = argparse.Namespace(reverse=reverse, unblind=unblind, inject=None)
     z.report(Stub(tmp_path), args, best, np.zeros(best.shape, int), [[0, 0, 0, 0, 39.0, 0.0]], np.zeros(1))
-    path = next(tmp_path.glob("*-cells.tsv"))
-    lost = path.read_text().count("uncovered")
-    require(lost == 9 and len(z.read_cells(path)) == 81 - lost)
-    require(f"null cells {80 - lost} " in capsys.readouterr().out)
+    return z.read_cells(next(tmp_path.glob("*-cells.tsv")))
+
+
+@pytest.mark.parametrize("edge", [np.s_[:, : z.HALF - 250], np.s_[:, z.HALF + 250 :]])
+def test_uncovered_cell_is_no_null_observation(tmp_path, capsys, edge):
+    best = np.full((2 * z.HALF, 2 * z.HALF), 4.0)
+    best[edge] = -np.inf
+    require(len(report_on(tmp_path, best)) == 81 - 9)
+    require("null cells 71 " in capsys.readouterr().out)
+
+
+def test_an_invalid_pixel_does_not_drop_its_cell(tmp_path):
+    best = np.full((2 * z.HALF, 2 * z.HALF), 4.0)
+    best[z.HALF, z.HALF + 72] = np.nan
+    cells = report_on(tmp_path, best)
+    require(len(cells) == 81 and all(c[0] == 4.0 for c in cells.values()))
+
+
+def test_report_writes_nothing_without_coverage(tmp_path):
+    best = np.full((2 * z.HALF, 2 * z.HALF), 4.0)
+    best[z.HALF - 30 : z.HALF + 30, z.HALF - 30 : z.HALF + 30] = -np.inf
+    with pytest.raises(ValueError, match="home cell"):
+        report_on(tmp_path, best)
+    with pytest.raises(ValueError, match="no null cell"):
+        report_on(tmp_path, np.full(best.shape, -np.inf))
+    require(not list(tmp_path.iterdir()))
+    require(len(report_on(tmp_path, best, reverse=True)) == 80)
+
+
+def test_epochs_are_the_first_middle_and_last_image(monkeypatch):
+    times = [z.T0 - 40.0, z.T0 - 3.0, z.T0 + 2.0, z.T0 + 45.0]
+    monkeypatch.setattr(identity.stack, "load_rows", lambda *_: [{"btjd": str(t)} for t in times])
+    monkeypatch.setattr(identity, "best_path", lambda _, t: np.stack([t, -t], 1))
+    geo = argparse.Namespace(radec=lambda xy: (xy[:, 0], xy[:, 1]))
+    require(identity.epochs(geo) == [(times[k], times[k], -times[k]) for k in (0, 2, 3)])
 
 
 class Stub:
