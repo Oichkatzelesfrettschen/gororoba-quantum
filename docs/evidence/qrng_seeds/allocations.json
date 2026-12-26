@@ -2152,6 +2152,13 @@
    "index": 42
   },
   {
+   "path": "scripts/cd_gram_level_spacing.py",
+   "name": "SEED",
+   "value": 48887,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json",
+   "index": 0
+  },
+  {
    "path": "scripts/iqm_link_check.py",
    "name": "SIMULATION_SEED",
    "value": 39632,
