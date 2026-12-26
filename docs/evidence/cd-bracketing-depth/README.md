@@ -1,8 +1,8 @@
 # Leaf depth and the sign of a bracketed product of basis elements
 
 Take basis elements e_x1, ..., e_xk of the Cayley-Dickson algebra A_n of dimension 2^n and a bracketing of their product in any order. The product is a sign times e_(x1 + ... + xk), with addition over F_2.
-**Once the indices are generic, one more doubling changes that sign by a rule that reads only how deep each factor sits in the bracketing.** Two consequences follow: the sign between two bracketings changes linearly in the new
-bits, and the number of basis tuples on which the Jordan triple identity fails has a closed form at every level. [`bracketing_depth.py`](bracketing_depth.py) checks each statement in integers against `cd_core.cd_sign`.
+**Once the indices are generic, one more doubling changes that sign by a rule that reads only how deep each factor sits in the bracketing.** So the sign between two bracketings changes linearly in the new
+bits. The same doubling rule, applied to dependent indices as well, gives the number of basis tuples on which the Jordan triple identity fails in closed form at every level. [`bracketing_depth.py`](bracketing_depth.py) checks each statement in integers against `cd_core.cd_sign`.
 
 ## The depth law
 
@@ -11,19 +11,20 @@ A bracketing is a binary tree with the factors at its leaves. Call a tuple of n-
 **Theorem.** For a generic tuple the sign of the product changes by (-1)^(e_2(b) + sum_i depth(i) b_i), where e_2(b) = sum_(i < j) b_i b_j and depth(i) is the depth of leaf i.
 
 *Proof.* Let phi(p, q) be the phase bit of e_p e_q, with p and q the low n bits. The doubling rule (statement (R) of [the phase note](../../notes/cd_phase_degree.md)) with top bits beta beside p and gamma beside q reads
-phi' = phi(p, q), or phi(q, p) if gamma = 1, plus beta (1 + gamma) for a low part q != 0. Distinct nonzero indices anticommute, so phi(q, p) = phi(p, q) + 1, and the change is beta + gamma + beta gamma. The tuple stays generic. Sum over the nodes of the tree. The linear parts count
+phi' = phi(p, q), or phi(q, p) if gamma = 1, plus beta (1 + gamma) for a low part q != 0. Distinct nonzero indices anticommute, so phi(q, p) = phi(p, q) + 1, and the change is beta + gamma + beta gamma. At a node, beta and gamma are the sums of the b_i over its left and right leaves. Low parts do not change, so the tuple stays generic. Sum over the nodes of the tree. The linear parts count
 b_i once for every ancestor of leaf i, which is its depth. The products beta gamma at a node collect the pairs b_i b_j that the node separates, and every pair is separated at exactly one node, so they add to e_2(b). ∎
 
 e_2 depends neither on the bracketing nor on the order of the factors, so it cancels between two products of the same factors:
 
-- **The sign between two bracketings changes linearly** in the new bits, with coefficient depth(i) - depth'(i) mod 2 at factor i. For (x y) z against x (y z) the depths are (2, 2, 1) and (1, 2, 2): the associator sign flips
+- **The sign between two bracketings changes linearly** in the new bits, on tuples generic for both, with coefficient depth(i) - depth'(i) mod 2 at factor i. For (x y) z against x (y z) the depths are (2, 2, 1) and (1, 2, 2): the associator sign flips
   exactly when the new bits of x and z differ. This case of three factors is the stable form of the
   [associator defect census](../../notes/topics/cd_associator_defect_census.md), proved there before; the law extends it to every bracketing.
+- **Unequal depth parity gives disagreement 1/2 in the limit.** The relative sign flips on half of the 2^k lifts of each tuple generic for both trees, and the fraction of other tuples tends to 0.
 - **Equal depth parity freezes the relative sign** at the level where the tuple becomes generic. It does not make the products equal. The first cases have five factors, where 14 bracketings fall into 10 classes; one pair is
-  x1 (x2 ((x3 x4) x5)) and ((x1 (x2 x3)) x4) x5. The four pairs with equal parity disagree on 1,344 of the 5,712 tuples generic for both trees at n = 3, 165,312 of 467,040 at n = 4 and 8,965,824 of 22,736,640 at n = 5, the same count for each pair
-  (exploratory count, outside the script).
-- **The number of depth-parity classes** for k factors is 1, 1, 2, 5, 10, 21, 42, 85, 170, 341 for k = 1 to 10, against the Catalan numbers 1, 1, 2, 5, 14, 42, 132 of all bracketings. This is the sequence A000975 that Huang, Mickey and
-  Xu (arXiv 1710.05651) prove to count the distinct bracketings of the operation -a - b, where the sign of a factor is the parity of its leaf depth. The classes describe the change of the sign and not the number of distinct products.
+  x1 (x2 ((x3 x4) x5)) and ((x1 (x2 x3)) x4) x5. Each of the four pairs with equal parity disagrees on
+  (66/155) 32^n - 24 8^n + 256 4^n - (5376/5) 2^n + 40448/31 of the 32^n basis tuples for n >= 1, so on 66/155 = 0.4258 of them in the limit.
+- **The number of depth-parity classes** for k factors is 1, 1, 2, 5, 10, 21, 42, 85, 170, 341 for k = 1 to 10, against the Catalan numbers 1, 1, 2, 5, 14, 42, 132, 429, 1430, 4862 of all bracketings. For k >= 2 this is term k - 1 of the sequence A000975 that Huang, Mickey and
+  Xu (arXiv 1710.05651) prove to count the distinct bracketings of the operation -a - b, where the parity of its leaf depth determines the sign of a factor. The classes describe the change of the sign and not the number of distinct products.
 
 ## The Jordan triple defect at every level
 
@@ -49,13 +50,14 @@ The absolute value 4 first occurs at dimension 64, on 10,752 tuples. `DEFECT_LAW
 
 *Proof, with a finite computation.* Read the five indices from the lowest bit up. The state is the set of F_2-combinations of the indices that vanish so far, one of 374 subspaces, with the 16 sign bits. A new column of bits changes the
 16 bits by a constant that depends on the subspace and the column alone, so the counts are the powers of a finite matrix. A column either enlarges the span of the indices or keeps the subspace, and the columns that keep it act as
-commuting translations of the sign bits, which is a diagonalizable action. No step leads from one subspace to another of the same rank, so an eigenvalue counts once for each rank at which it occurs, and the eigenvalue 0, which occurs at
-three ranks, delays the recurrence by at most three terms. The script computes their character sums: each is 32, 16, 8, 4, 2, 1, 0, -2, -4 or -8, and the counts obey a linear recurrence of order 15 after
-at most 3 terms. The closed form obeys the same recurrence, and the two agree at n = 1 to 24, so they agree for every n >= 1. ∎
+commuting translations of the sign bits, which is a diagonalizable action, and no step leads from one subspace to another of the same rank. The absolute defect does not change when all 16 signs
+flip, and every column respects this flip, so only characters of even weight enter. For a kept column v the change at a node with factors p and q is p(v) q(v) plus a linear term, for dependent factors too, and the quadratic terms of a word add
+to the same sum over pairs of factors for each word. They cancel in an even character, which is therefore linear in v: its sum over the 2^r kept columns is 2^r or 0. The script confirms this for all 374 subspaces. So the counts obey a
+linear recurrence with the roots 32, 16, 8, 4, 2 and 1, each simple, after at most as many terms as there are ranks at which 0 occurs, at most 6. The closed form agrees at n = 1 to 12, so it holds for every n >= 1. ∎
 
-The negative eigenvalues and the terms n 4^n and n 8^n that the repeated eigenvalues allow all have coefficient 0; the proof verifies this and gives no reason for it. This count does not rest on the depth law; dependent tuples need the
-subspaces, as the lifting lemma of the [associator defect census](../../notes/topics/cd_associator_defect_census.md) does for three factors. **The same argument gives every multilinear identity with fixed rational coefficients a count that
-obeys a linear recurrence with constant coefficients** (an inference; no second identity is computed here).
+On odd characters the sums -8, -4 and -2 occur and roots repeat; they do not reach these counts. The subspaces play the part that the lifting lemma of the [associator defect census](../../notes/topics/cd_associator_defect_census.md) gives them for three
+factors. **The argument covers every equation between fixed linear combinations of bracketed products of k basis elements, with or without conjugation, in which each factor occurs with the same parity in every word:** the number of basis tuples
+that violate it is a combination of 1, 2^n, ..., (2^k)^n for all n >= k + 1. The frozen pairs above are a second case.
 
 ## Evidence
 
@@ -63,18 +65,18 @@ obeys a linear recurrence with constant coefficients** (an inference; no second 
 |---|---|
 | Depth law | every bracketing and every generic tuple: 3 factors at n = 3 and 4, 4 and 5 factors at n = 3, all new bits (4,236,288 cases, no failure). The tuples run over every order of the factors |
 | Defect law | direct count from the sign table at n = 3, 4, 5 (`--check`) and n = 6 (`--level-six`, 1,073,741,824 tuples), every absolute value |
-| Prediction | the counts for n = 5 and 6 were computed from the finite matrix and written to a file at 2026-12-26T22:18:38Z; a direct count in C ran at 22:19:24Z and gave the same histogram. The values at n = 4 and a sample at n = 5 were known before |
+| Frozen pairs | the finite matrix for each of the four pairs, n = 1 to 12, and a direct count at n = 3 and 4 |
+| Prediction | the counts for n = 5 and 6 were computed from the finite matrix and written to a file at 2026-12-26T22:18:38Z; a direct count in C ran at 22:19:24Z and gave the same histogram. Both ran before this record and neither file is retained here. The values at n = 4 and a sample at n = 5 were known before |
 | Controls | the law without its depth term fails; a changed step changes the census (`--self-test`) |
 
-The number of non-associating ordered basis triples, (D - 2)(D - 4)(D + 6)/2 for D = 2^n, is known ([reading notes](../../notes/papers/0907.2047.md)); the script recomputes it for n = 1 to 7 as a check.
+The number of non-associating ordered basis triples, (D - 2)(D - 4)(D + 6)/2 for D = 2^n, is known (Theorem 1 of the [associator defect census](../../notes/topics/cd_associator_defect_census.md)); the script recomputes it for n = 1 to 7 as a check.
 
 **Novelty.** Four web searches on 2026-12-26 found no statement of the depth law or of a defect census for Cayley-Dickson algebras. The twist trees of Bales (arXiv 1602.02843) and the sign formula of Ren and Zhao (arXiv 2205.07986) describe
 the product of two basis elements, from which the law follows in a few lines. Absence from those searches is no proof of novelty.
 
 ## Open
 
-- Why the four frozen pairs of five factors disagree equally often, and whether the disagreement has a limit.
-- Why the negative and the repeated eigenvalues drop out of the defect counts.
+- Why the four frozen pairs of five factors disagree equally often.
 - A Lean proof of the depth law.
 - The census of other identities: the Moufang, Bol and Malcev identities, by the same finite matrix.
 

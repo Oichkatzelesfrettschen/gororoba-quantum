@@ -27,7 +27,9 @@ DEFECT_LAW = {
     3: ("101/7440", "-11/24", "19/3", "-124/3", "1784/15", "-10816/93"),
     4: ("1/29760", "-1/480", "1/24", "-1/3", "16/15", "-512/465"),
 }
-TERMS = 24
+# The same for the 5-tuples on which two bracketings with equal depth parity disagree.
+FROZEN_LAW = ("66/155", "0", "-24", "256", "-5376/5", "40448/31")
+TERMS = 12
 
 
 def require(ok, message):
@@ -75,7 +77,8 @@ def depth_part(item):
         change = weight * (weight - 1) // 2
         if use_depth:
             change += sum(e * b for e, b in zip(depths(tree), bits, strict=True))
-        t, _, _ = product(tree, kept + d * np.array(bits)[:, None], high)
+        t, _, still = product(tree, kept + d * np.array(bits)[:, None], high)
+        require(np.all(still), "a doubling that loses genericity")
         cases += s.size
         failures += int(np.count_nonzero(t != s * (-1) ** (change % 2)))
     return cases, failures
@@ -112,8 +115,28 @@ def defect_words():
 
 
 WORDS = defect_words()
-PAIRS = sorted({(min(p), max(p)) for word, _, _ in WORDS for p in word})
 FULL = (1 << 32) - 1
+
+
+def nodes(tree):
+    """The products of forms of a tree on the five indices, and the form of the tree."""
+    if isinstance(tree, int):
+        return [], 1 << tree
+    left, p = nodes(tree[0])
+    right, q = nodes(tree[1])
+    return [*left, *right, (p, q)], p ^ q
+
+
+def frozen_pairs():
+    """The pairs of bracketings of five factors whose leaf depths agree mod 2."""
+    classes = defaultdict(list)
+    for tree in trees(0, 5):
+        classes[tuple(e % 2 for e in depths(tree))].append(tree)
+    return [tuple(c) for c in classes.values() if len(c) > 1]
+
+
+def pairs_of(words):
+    return sorted({(min(p), max(p)) for word, _, _ in words for p in word})
 
 
 def odd(mask):
@@ -129,9 +152,9 @@ def phase(kernel, signs, p, q):
     return signs[p, q] if p < q else signs[q, p] ^ 1
 
 
-def word_bits(kernel, signs):
+def word_bits(words, kernel, signs):
     out = 0
-    for i, (word, conjugated, sign) in enumerate(WORDS):
+    for i, (word, conjugated, sign) in enumerate(words):
         bit = sign
         for p, q in word:
             bit ^= phase(kernel, signs, p, q)
@@ -142,39 +165,38 @@ def word_bits(kernel, signs):
 
 
 def step(item):
-    """New kernel and the constant added to the 16 word bits when the five top bits v are appended."""
-    kernel, v = item
-    zero = dict.fromkeys(PAIRS, 0)
+    """New kernel and the constant added to the word bits when the five top bits v are appended."""
+    words, kernel, v = item
+    pairs = pairs_of(words)
+    zero = dict.fromkeys(pairs, 0)
     new = sum(1 << p for p in range(32) if kernel >> p & 1 and not odd(p & v))
     signs = {}
-    for p, q in PAIRS:
+    for p, q in pairs:
         alpha, beta = odd(p & v), odd(q & v)
         low = phase(kernel, zero, q, p) if beta else phase(kernel, zero, p, q)
         signs[p, q] = low ^ (alpha & ((not kernel >> q & 1) ^ beta))
-    return new, word_bits(new, signs) ^ word_bits(kernel, zero)
+    return new, word_bits(words, new, signs) ^ word_bits(words, kernel, zero)
 
 
-def steps():
+def steps(words):
     """The step of every kernel reachable from the empty tuple."""
     found, front = {}, {FULL}
     while front:
         items = [(kernel, v) for kernel in sorted(front) for v in range(32)]
-        found.update(zip(items, ordered_map(step, items), strict=True))
+        found.update(zip(items, ordered_map(step, [(words, *item) for item in items]), strict=True))
         front = {found[item][0] for item in items} - {kernel for kernel, _ in found}
     return found
 
 
-def defect_counts(found, last):
-    """Number of basis 5-tuples of each absolute defect at every level up to last."""
-    states = {(FULL, word_bits(FULL, dict.fromkeys(PAIRS, 0))): 1}
+def census(words, found, value, last):
+    """Number of basis 5-tuples of each value, a function of the word bits, at every level up to last."""
+    states = {(FULL, word_bits(words, FULL, dict.fromkeys(pairs_of(words), 0))): 1}
     out = []
     for level in range(last + 1):
-        counts = dict.fromkeys(DEFECT_LAW, 0)
+        counts = defaultdict(int)
         for (_, bits), c in states.items():
-            total = 16 - 2 * bits.bit_count()
-            require(total % 4 == 0, "a defect that is no multiple of 4")
-            counts[abs(total) // 4] += c
-        out.append(counts)
+            counts[value(bits)] += c
+        out.append(dict(counts))
         if level < last:
             following = defaultdict(int)
             for (kernel, bits), c in states.items():
@@ -185,8 +207,19 @@ def defect_counts(found, last):
     return out
 
 
-def spectrum(found):
-    """Eigenvalues of the steps that keep a kernel, by the number of those steps."""
+def absolute_defect(bits):
+    total = 16 - 2 * bits.bit_count()
+    require(total % 4 == 0, "a defect that is no multiple of 4")
+    return abs(total) // 4
+
+
+def defect_counts(found, last):
+    return [{v: c.get(v, 0) for v in DEFECT_LAW} for c in census(WORDS, found, absolute_defect, last)]
+
+
+def spectrum(found, parity):
+    """Eigenvalues of the steps that keep a kernel, on the characters of one weight parity, by the number of steps."""
+    weight = np.array([bits.bit_count() for bits in range(1 << 16)]) & 1
     out = defaultdict(set)
     for kernel in {k for k, _ in found}:
         kept = [found[kernel, v][1] for v in range(32) if found[kernel, v][0] == kernel]
@@ -194,12 +227,12 @@ def spectrum(found):
         for i in range(16):
             line = line.reshape(-1, 2, 1 << i)
             line = np.stack((line[:, 0] + line[:, 1], line[:, 0] - line[:, 1]), axis=1).reshape(-1)
-        out[len(kept)] |= set(np.unique(line).tolist())
+        out[len(kept)] |= set(np.unique(line[weight == parity]).tolist())
     return out
 
 
-def law(value, level):
-    return sum(Fraction(c) * base**level for c, base in zip(DEFECT_LAW[value], BASES, strict=True))
+def law(coefficients, level):
+    return sum(Fraction(c) * base**level for c, base in zip(coefficients, BASES, strict=True))
 
 
 def direct_part(item):
@@ -230,6 +263,14 @@ def direct(level):
     return dict(enumerate(np.sum(parts, axis=0).tolist()))
 
 
+def disagreements(pair, level):
+    """Tuples on which the two bracketings differ, from the sign table alone."""
+    d = 1 << level
+    index = np.indices((d,) * 5).reshape(5, -1)
+    first, second = (product(tree, index, table(level))[0] for tree in pair)
+    return int(np.count_nonzero(first != second))
+
+
 def check():
     cases = 0
     for leaves, level in ((3, 3), (3, 4), (4, 3), (5, 3)):
@@ -240,24 +281,33 @@ def check():
     require(classes == [1, 1, 2, 5, 10, 21, 42, 85, 170, 341], f"classes {classes}")
     for level in range(1, 8):
         require(nonassociating(level) == 8**level // 2 - 14 * 2**level + 24, f"triples at level {level}")
-    found = steps()
-    eigenvalues = spectrum(found)
-    nonzero = sum(len(v - {0}) for v in eigenvalues.values())
-    transient = sum(0 in v for v in eigenvalues.values())
-    require(nonzero + transient < TERMS, "too few terms for the recurrence")
-    require(set(BASES) <= set().union(*eigenvalues.values()), "a base of the law is no eigenvalue")
+    found = steps(WORDS)
+    require(
+        all(values <= {0, size} for size, values in spectrum(found, 0).items()),
+        "an eigenvalue on the even characters that is neither 0 nor the number of steps",
+    )
+    require(any(value < 0 for values in spectrum(found, 1).values() for value in values), "odd characters")
     counts = defect_counts(found, TERMS)
     for level in range(1, TERMS + 1):
-        require(counts[level] == {v: law(v, level) for v in DEFECT_LAW}, f"defect law at level {level}")
+        require(counts[level] == {v: law(c, level) for v, c in DEFECT_LAW.items()}, f"defect law at level {level}")
     for level in (3, 4, 5):
         require(direct(level) == counts[level], f"direct count at level {level}")
-    print(f"bracketing depth: pass, {cases} cases, recurrence order {nonzero} after {transient} terms")
+    pairs = frozen_pairs()
+    require(len(pairs) == 4, "four pairs of equal depth parity")
+    for pair in pairs:
+        words = [(nodes(tree)[0], (), 0) for tree in pair]
+        disagree = census(words, steps(words), odd, TERMS)
+        for level in range(1, TERMS + 1):
+            require(disagree[level].get(1, 0) == law(FROZEN_LAW, level), f"frozen pair {pair} at level {level}")
+        for level in (3, 4):
+            require(disagreements(pair, level) == law(FROZEN_LAW, level), f"direct count of {pair} at level {level}")
+    print(f"bracketing depth: pass, {cases} cases, {len(pairs)} frozen pairs, {TERMS} levels")
 
 
 def self_test():
     n, failures = depth_law(3, 3, use_depth=False)
     require(0 < failures < n, "the law without its depth term must fail")
-    found = steps()
+    found = steps(WORDS)
     item = next(k for k in found if k[0] == 1 and k[1] == 1)
     broken = {**found, item: (found[item][0], found[item][1] ^ 15)}
     require(defect_counts(broken, 6) != defect_counts(found, 6), "a wrong step must change the census")
@@ -265,7 +315,7 @@ def self_test():
 
 
 def level_six():
-    require(direct(6) == {v: law(v, 6) for v in DEFECT_LAW}, "direct count at level 6")
+    require(direct(6) == {v: law(c, 6) for v, c in DEFECT_LAW.items()}, "direct count at level 6")
     print("level six: 1073741824 tuples agree")
 
 
