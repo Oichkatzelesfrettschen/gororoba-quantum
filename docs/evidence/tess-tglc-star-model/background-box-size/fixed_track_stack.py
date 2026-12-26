@@ -18,7 +18,7 @@ or more could then be unread.
 
 read needs the card: for the targets of core I, J it stacks each target's trial track under V4 and VARIANT and
 writes to RESULT the score sum U, the flux sum F, the weight sum W, the median of W over the core for the same track
-and the number of trial tracks that match the target. It skips a pass RESULT already holds.
+and the number of trial tracks that match the target, keyed by pass and place. It skips a pass RESULT already holds.
 
 table refuses a target that matches no trial track or more than one, a place its stack does not cover, a weight sum
 that is not positive, and a robust score under VARIANT further than ROBUST_TOLERANCE from the search's own; flux is
@@ -121,6 +121,11 @@ def taken(found: list[Target]) -> list[Target]:
     return [peak for peak in found if peak["snr"] >= READ_FLOOR or id(peak) in lead]
 
 
+def key(target: Target, variant: str) -> str:
+    """The key of a target's sums under one variant: its pass and place, which a relabeled target keeps."""
+    return f"{target['mode']} {target['column']} {target['row']} {variant}"
+
+
 def apart(peak: Target, column: float, row: float) -> float:
     return math.hypot(peak["column"] - column, peak["row"] - row)
 
@@ -177,10 +182,10 @@ def read(
     engine.GRID7_FACTORS = FAINT
     kappa = engine.huber_kappa()
     done = json.loads(result.read_text()) if result.exists() else {}
-    groups: dict[tuple[str, int, int], list[tuple[int, Target]]] = {}
-    for n, t in enumerate(listed):
+    groups: dict[tuple[str, int, int], list[Target]] = {}
+    for t in listed:
         if (t["i"], t["j"]) == core:
-            groups.setdefault((t["mode"], t["i"], t["j"]), []).append((n, t))
+            groups.setdefault((t["mode"], t["i"], t["j"]), []).append(t)
     tiles = engine._tiles(run)
     grids = np.load(run / "grids.npy")
 
@@ -189,7 +194,7 @@ def read(
         return abs(a - c) <= 2e-6 * abs(c) + 1e-12
 
     for (mode, i, j), members in sorted(groups.items()):
-        if all(f"{n} {v}" in done for n, _ in members for v in (WIDE, variant)):
+        if all(key(t, v) in done for t in members for v in (WIDE, variant)):
             continue
         for name in (WIDE, variant):
             start = time.perf_counter()
@@ -203,7 +208,7 @@ def read(
                 return math.hypot(tile["left"] + 69.5 - middle[0], tile["bottom"] + 69.5 - middle[1])
 
             per_flux = 1.0 / float(engine.centre_kernel(grids[min(tiles, key=off)["k"]]).sum())
-            for n, t in members:
+            for t in members:
                 hits = [
                     k
                     for k, (d, v, s) in enumerate(prep.trials)
@@ -222,7 +227,7 @@ def read(
                     entry["window_median_W"] = float(tot[2][ok].median())
                     if t["kind"] == "injected":
                         entry["injected_amplitude"] = t["factor"] * engine.GRID7_UNIT_FLUX * per_flux
-                done[f"{n} {name}"] = entry
+                done[key(t, name)] = entry
             del gpu, prep
             engine.release_gpu()
             print(
@@ -238,8 +243,8 @@ def table(listed: list[Target], results: dict[str, dict[str, Any]], variant: str
         return f"{value:.7g}"
 
     lines = ["\t".join(COLUMNS)]
-    for n, t in enumerate(listed):
-        wide, narrow = results[f"{n} {WIDE}"], results[f"{n} {variant}"]
+    for t in listed:
+        wide, narrow = results[key(t, WIDE)], results[key(t, variant)]
         place = f"{t['mode']} ({t['column']}, {t['row']})"
         if wide["trial_matches"] != 1 or narrow["trial_matches"] != 1:
             raise ValueError(f"{place} matches {wide['trial_matches']} and {narrow['trial_matches']} trial tracks")

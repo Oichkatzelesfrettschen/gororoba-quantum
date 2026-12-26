@@ -25,11 +25,13 @@ KAPPA = 0.64
 
 
 def core_table(folder: Path, core: str, peaks: list[tuple[float, int, int]], delta: float = 33.0) -> None:
-    """A core table with the given (snr, column, row) peaks, a robust row and a closing peak of snr 4 at row 999."""
+    """A core table with the given (snr, column, row) peaks, a robust row and a closing peak at row 999, of snr 4.1
+    in the forward pass and 4 in the others."""
     folder.mkdir(parents=True, exist_ok=True)
     lines = [HEAD]
     i, j = (int(x) for x in core.split(","))
-    for rank, (snr, column, row) in enumerate([*peaks, (4.0, 900 + 10 * i + j, 999)], 1):
+    closing = 4.1 if folder.name.endswith("forward") else 4.0
+    for rank, (snr, column, row) in enumerate([*peaks, (closing, 900 + 10 * i + j, 999)], 1):
         lines.append(
             f"{core}\t{rank}\tsnr\t{snr:.4f}\t{column}\t{row}\t{delta:.3f}\t{TRACK}\t{snr + 2:.4f}\t1\t1\t0.5\n"
         )
@@ -44,7 +46,7 @@ def search(root: Path) -> tuple[Path, Path]:
     core_table(
         run / "search3-V4b7-forward",
         "0,0",
-        [(7.0, 10, 10), (5.5, 20, 20), (5.4, 30, 30), (4.5, 100, 104), (6.0, 40, 40), (5.8, 50, 150)],
+        [(7.0, 10, 10), (5.5, 20, 20), (5.4, 30, 30), (4.5, 100, 104), (6.0, 40, 40), (5.8, 50, 10)],
     )
     core_table(run / "search3-V4b7-forward", "0,1", [(6.0, 103, 100), (6.2, 100, 105)])
     core_table(run / "search3-V4b7-reverse", "0,0", [(6.5, 11, 11), (5.49, 21, 21), (5.2, 31, 31), (6.0, 41, 41)])
@@ -95,7 +97,7 @@ class Targets(unittest.TestCase):
                 # A peak at the floor is read as the fourth of its core; the fifth, at 5.4, is not.
                 ("forward", "forward", 20, 20),
                 ("forward", "forward", 40, 40),
-                ("forward", "forward", 50, 150),
+                ("forward", "forward", 50, 10),
                 ("forward", "forward", 100, 105),
                 # The three largest of a core are read under the floor too: the closing 4.0 of core 0,1.
                 ("forward", "forward", 901, 999),
@@ -151,9 +153,12 @@ class Table(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             self.listed, _ = fts.targets(*search(Path(folder)), "V4b7")
         self.results = {}
-        for n, t in enumerate(self.listed):
-            self.results[f"{n} V4"] = sums(t["robust"] - 1.0)
-            self.results[f"{n} V4b7"] = sums(t["robust"], flux=1.5, weight=6.0, typical=9.0)
+        for t in self.listed:
+            self.results[fts.key(t, "V4")] = sums(t["robust"] - 1.0)
+            self.results[fts.key(t, "V4b7")] = sums(t["robust"], flux=1.5, weight=6.0, typical=9.0)
+
+    def at(self, n: int, variant: str) -> str:
+        return fts.key(self.listed[n], variant)
 
     def test_the_table_holds_flux_weight_and_robust_at_both_sizes(self) -> None:
         text = fts.table(self.listed, self.results, "V4b7")
@@ -198,24 +203,47 @@ class Table(unittest.TestCase):
         # omega is (6 / 4) / (9 / 8) at every target.
         self.assertEqual(found["injections_above_cut"], "3 of 3")
 
+    def test_a_relabeled_target_keeps_its_sums(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            run, admit = search(Path(folder))
+            checked = Path(folder) / "checked.tsv"
+            checked.write_text("name\tcolumn\trow\n(checked)\t22.0\t22.0\n")
+            relabeled, _ = fts.targets(run, admit, "V4b7", checked)
+        before = [line.split("\t") for line in fts.table(self.listed, self.results, "V4b7").splitlines()]
+        after = [line.split("\t") for line in fts.table(relabeled, self.results, "V4b7").splitlines()]
+        moved = [(a, b) for a, b in zip(before, after, strict=True) if a != b]
+        self.assertEqual(len(moved), 1)
+        old, new = moved[0]
+        self.assertEqual((old[0], old[3], old[4], old[8]), ("forward", "20", "20", "-"))
+        self.assertEqual((new[0], new[8]), ("body", "(checked)"))
+        self.assertEqual((old[1:8], old[9:]), (new[1:8], new[9:]))
+
     def test_a_target_without_one_trial_a_weight_or_the_robust_of_the_search_is_refused(self) -> None:
         for key, cell, value, message in (
-            ("0 V4", "trial_matches", 0, "trial tracks"),
-            ("0 V4b7", "trial_matches", 2, "trial tracks"),
-            ("1 V4", "W", 0.0, "not positive"),
-            ("1 V4b7", "window_median_W", 0.0, "not positive"),
-            ("4 V4b7", "W", 0.0, "not positive"),
-            ("4 V4", "window_median_W", 0.0, "not positive"),
-            ("3 V4", "ok", False, "outside the coverage"),
-            ("3 V4b7", "ok", False, "outside the coverage"),
-            ("2 V4b7", "U", self.results["2 V4b7"]["U"] + 0.0011 * math.sqrt(KAPPA * 6.0), "reads robust"),
+            (self.at(0, "V4"), "trial_matches", 0, "trial tracks"),
+            (self.at(0, "V4b7"), "trial_matches", 2, "trial tracks"),
+            (self.at(1, "V4"), "W", 0.0, "not positive"),
+            (self.at(1, "V4b7"), "window_median_W", 0.0, "not positive"),
+            (self.at(4, "V4b7"), "W", 0.0, "not positive"),
+            (self.at(4, "V4"), "window_median_W", 0.0, "not positive"),
+            (self.at(3, "V4"), "ok", False, "outside the coverage"),
+            (self.at(3, "V4b7"), "ok", False, "outside the coverage"),
+            (
+                self.at(2, "V4b7"),
+                "U",
+                self.results[self.at(2, "V4b7")]["U"] + 0.0011 * math.sqrt(KAPPA * 6.0),
+                "reads robust",
+            ),
         ):
             wrong = {**self.results, key: {**self.results[key], cell: value}}
             with self.subTest(key=key, cell=cell), self.assertRaisesRegex(ValueError, message):
                 fts.table(self.listed, wrong, "V4b7")
         near = {
             **self.results,
-            "2 V4b7": {**self.results["2 V4b7"], "U": self.results["2 V4b7"]["U"] + 0.0009 * math.sqrt(KAPPA * 6.0)},
+            self.at(2, "V4b7"): {
+                **self.results[self.at(2, "V4b7")],
+                "U": self.results[self.at(2, "V4b7")]["U"] + 0.0009 * math.sqrt(KAPPA * 6.0),
+            },
         }
         self.assertIn("\n", fts.table(self.listed, near, "V4b7"))
 
