@@ -1,0 +1,92 @@
+"""Exact small-level checks of the degree, group-order and stable-associator statements of the Cayley-Dickson sign."""
+
+from __future__ import annotations
+
+import itertools
+
+import pytest
+from gororoba_quantum.cd_core import cd_sign
+
+
+def require(condition: bool, what: str) -> None:
+    if not condition:
+        raise AssertionError(what)
+
+
+def exponent(n: int) -> list[list[int]]:
+    dim = 1 << n
+    return [[(1 - cd_sign(dim, a, b)) // 2 for b in range(dim)] for a in range(dim)]
+
+
+def monomials(values: list[int]) -> list[int]:
+    """The algebraic normal form of a truth table by the Moebius transform over F_2."""
+    out = list(values)
+    step = 1
+    while step < len(out):
+        for start in range(0, len(out), 2 * step):
+            for k in range(start, start + step):
+                out[k + step] ^= out[k]
+        step *= 2
+    return out
+
+
+def degree(anf: list[int]) -> int:
+    return max(index.bit_count() for index, value in enumerate(anf) if value)
+
+
+def associator(f: list[list[int]], a: int, b: int, c: int) -> int:
+    return f[a][b] ^ f[a ^ b][c] ^ f[b][c] ^ f[a][b ^ c]
+
+
+@pytest.mark.parametrize("n", [2, 3, 4, 5, 6])
+def test_the_sign_has_degree_n_by_the_named_monomial(n: int) -> None:
+    anf = monomials([value for row in exponent(n) for value in row])
+    require(degree(anf) == n, "degree")
+    require(anf[1 << (2 * n - 1) | ((1 << (n - 1)) - 1)] == 1, "named monomial")
+
+
+@pytest.mark.parametrize("n", [3, 4])
+def test_the_associator_sign_has_degree_n_by_the_named_monomial(n: int) -> None:
+    f, size = exponent(n), 1 << n
+    anf = monomials([associator(f, a, b, c) for a in range(size) for b in range(size) for c in range(size)])
+    require(degree(anf) == n, "degree")
+    # u b_0 c_1 ... c_(n-2), with c in the low n bits, b above it and a above both.
+    require(anf[1 << (3 * n - 1) | 1 << n | ((1 << (n - 1)) - 2)] == 1, "named monomial")
+
+
+@pytest.mark.parametrize("n", [3, 4, 5])
+def test_the_unit_left_multiplications_generate_the_stated_order(n: int) -> None:
+    """The group maps onto the translations; its diagonal part is spanned by the translated relator signs."""
+    f, size, half = exponent(n), 1 << n, 1 << (n - 1)
+    basis: dict[int, int] = {}
+    for a, c in itertools.product(range(size), repeat=2):
+        signs = [f[c][b] ^ f[a][b ^ c] ^ f[a ^ c][b] for b in range(size)]
+        if a < half and c < half:
+            other = [f[c][b] ^ f[a ^ half][b ^ c] ^ f[a ^ half ^ c][b] for b in range(size)]
+            pair = [(b % half == 0) ^ (b % half == c) for b in range(size)]
+            require([x ^ y for x, y in zip(signs, other, strict=True)] == pair, "pair function")
+        for shift in range(size):
+            word = sum(signs[b ^ shift] << b for b in range(size))
+            while word and word.bit_length() in basis:
+                word ^= basis[word.bit_length()]
+            if word:
+                basis[word.bit_length()] = word
+    require(len(basis) == half, "diagonal rank")  # order 2^(2^(n-1) + n)
+    # L_1 L_2 L_3 is diagonal and takes opposite values at b and b + 2^(n-1).
+    triple = [f[3][b] ^ f[2][3 ^ b] ^ f[1][1 ^ b] for b in range(size)]
+    require(all(triple[b] != triple[b ^ half] for b in range(size)), "top bit")
+
+
+@pytest.mark.parametrize(("n", "k"), [(4, 3), (5, 3), (5, 4)])
+def test_the_associator_reads_low_bits_and_one_parity(n: int, k: int) -> None:
+    f, low, mask = exponent(n), exponent(k), (1 << k) - 1
+    seen = without_parity = 0
+    for a, b, c in itertools.product(range(1 << n), repeat=3):
+        if not all(x & mask for x in (a, b, c, a ^ b, a ^ c, b ^ c, a ^ b ^ c)):
+            continue
+        base = associator(low, a & mask, b & mask, c & mask)
+        value = associator(f, a, b, c)
+        require(value == base ^ (((a ^ c) >> k).bit_count() & 1), "stable form")
+        seen, without_parity = seen + 1, without_parity + (value != base)
+    # The control: without the parity the statement fails on half of the triples.
+    require(seen == 2 * without_parity > 0, "control")

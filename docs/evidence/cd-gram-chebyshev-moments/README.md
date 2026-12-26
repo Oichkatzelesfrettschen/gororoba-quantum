@@ -37,7 +37,9 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
 2. **Norm witnesses (G2, holds).** The four operands of G2, with 2, 4, 8 and 16 terms at n = 4 to 7, have
    lambda = 2^(n-3) |x|^2: the value is a root of the characteristic polynomial, the polynomial shifted to it has no
    negative coefficient, and shifted to 1/16 less it has one. So sup |x y|^2 / (|x|^2 |y|^2) >= 2^(n-3) at these
-   levels; the record proves no upper bound.
+   levels. The value is the supremum at every n >= 4: Biss, Christensen, Dugger and Isaksen (arXiv 0905.2987,
+   [note](../../notes/0905.2987.md)) put every eigenvalue of L_x^T L_x / |x|^2 in [0, 2^(n-3)] for n >= 3 (Corollary
+   4.8), and their Remark 4.9 with Theorem 8.3 attains every number of the interval for n >= 4. At n = 3 the ratio is 1.
 3. **Fourfold spectra and cut ranks (G3, fails as stated).** The characteristic polynomial of A is a fourth power s^4
    on all eighteen drawn supports of size 2n. s is squarefree of degree 2^(n-2) on all six supports at n = 7, on
    4 of six at n = 6 and on 5 of six at n = 5. The rank of A^2 across the cut after t bits is
@@ -51,6 +53,18 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    single-bit phase.
 5. **Group and algebra (G5, holds).** The unit left multiplications generate a group of order 128 at n = 3 and 4096
    at n = 4, 2^(2^(n-1) + n), whose span is the full matrix algebra (64 and 256).
+   Both hold at every n >= 3. The order is in the literature: Kirshtein ([1207.4230](../../notes/1207.4230.md)) proves that
+   the left inner mapping group of the loop Q_n = {+-e_i} has order 2^(2^(n-1) - 1) (Theorem 34) and that the left
+   multiplication group has |Q_n| = 2^(n+1) times that order (Lemma 10). Q_n holds -1 and L_(e_i)^2 = -I for i > 0, so the
+   matrix group is that group. The span follows from the closed form of the
+   [sign](../cd-block-sign-parity/README.md). Put t = 2^(n-1), a' < t, and let D_a be the diagonal sign exponent
+   f(a', b) + f(a, a' xor b) + f(a xor a', b) of L_a L_(a') L_(a xor a')^(-1) up to a translation of b. The top bit of a
+   enters f(a, b) through a_(n-1) (d(b mod t) + b_(n-1)) alone, so D_a + D_(a+t) = [b mod t = 0] + [b mod t = a']. For
+   n >= 2 these diagonal signs separate the basis vectors of different b mod t. L_t is antisymmetric and anticommutes
+   with L_1, L_2 and L_3 for n >= 3, so L_1 L_2 L_3, which is diagonal, takes opposite values at b and b + t. A
+   commuting family of diagonal matrices with 2^n distinct joint characters spans every diagonal matrix, and the
+   L_a permute the basis vectors transitively up to sign, so the span is the full matrix algebra. The
+   [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) reads the order by the rank of the diagonal signs at n = 3 to 5.
 6. **Truncation degree (G6, holds).** The absolute monomial coefficients of T_k sum to p_k, p_k = 2 p_(k-1) + p_(k-2),
    for k < 60. At n = 8, with J the least degree from which every monomial partial sum of tr T_k(A / m^2) / 2^n stays
    within 1/1000 of its value:

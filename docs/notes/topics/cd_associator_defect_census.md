@@ -59,6 +59,18 @@ possible relation sets:
 The table is independent of d; the gate enumerates all 16 classes and checks
 the lifted associators for d <= 32.
 
+**Corollary (stable form).** Let 1 <= k <= n and let the residues of a, b, c modulo 2^k be linearly independent over F_2. Then
+omega_n(a, b, c) = omega_k(a mod 2^k, b mod 2^k, c mod 2^k) (-1)^|(a xor c) >> k|, with |x| the number of ones of x. Every lift
+from k to n starts at an independent triple, whose row of the table is (1, 0, 1). The high bits of b never enter, and those of
+a and c enter through one parity.
+
+**Corollary (degree).** For n >= 3 the exponent of omega_n, a Boolean function of 3n bits, has algebraic degree n. Its lift adds
+A u + B v + C w, and each kappa(x, y) = 1 + [x = 0] + [y = 0] + [x = y] has degree at most n - 1 in the lower n - 1 bits, so
+the degree is at most n by induction. The top bit u of a enters through u kappa(b, c) alone, and the monomial u b_0 c_1 ...
+c_(n-2) has coefficient 1 there: [b = c], the product of 1 + b_j + c_j, holds b_0 c_1 ... c_(n-2) once, and the indicators of
+b = 0 and c = 0 hold no monomial in both b and c. The [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) checks both
+corollaries at small n.
+
 Lemma 2 is Corollary 4.3 of Albuquerque and Majid (arXiv math/9802116, page
 18) with the arguments exchanged, and Lemma 3 lifts the associator through the
 doubling as their Proposition 4.5 (page 20) does: A_n is the opposite of their
