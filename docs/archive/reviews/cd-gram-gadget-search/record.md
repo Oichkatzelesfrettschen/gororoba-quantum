@@ -48,6 +48,14 @@ The Advisor overturned no disposition.
    the body cites both measured durations.
 3. **ci/test_seconds.tsv conflicts with PR 1480.** Resolved at the second merge, on a merge of origin/main.
 4. **Reviewer credit in the README; the decomposition seed; the associator identity as a test.** Fixed: the README keeps
-   evidence labels only and names numpy default_rng(3); `test_every_sedenion_defect_operator_is_an_octonion_associator`
+   evidence labels only and states how the decomposition picks its commutant element; `test_every_sedenion_defect_operator_is_an_octonion_associator`
    checks all 42 pairs exactly, outside the producer's sources, so result.json keeps its bytes. The reviewer's further
    claim that the 42 so(4) cycles of 4 are those with a1 xor a2 = b1 xor b2 is left out of the README, unchecked.
+
+## Codex, one hosted round, on 6d6d0aa44
+
+1. **P1: unmarked tests compare the retained source digests** (AGENTS.md, record integrity on bounded fixtures). Confirmed.
+   Fixed: the validate tests run on a copy of the stored record carrying the present digests, so they test structure and
+   derived fields; the digest comparison is one audit test, beside the core-cd-gram-gadget-search gate.
+2. **P1: the exploratory decomposition used an unallocated NumPy seed.** Confirmed. Fixed: the decomposition was rerun with
+   a fixed deterministic element of the commutant and no random draw; every count is unchanged.

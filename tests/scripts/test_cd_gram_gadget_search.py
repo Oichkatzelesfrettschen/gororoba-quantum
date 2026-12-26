@@ -138,8 +138,20 @@ def test_every_sedenion_defect_operator_is_an_octonion_associator() -> None:
             expect(np.any(full[:8, :8]) or np.any(full[8:, 8:]), False)
 
 
-def test_the_stored_record_validates() -> None:
+def current(result: dict[str, Any]) -> dict[str, Any]:
+    """A copy of the stored record with the present source digests: validate then tests structure, not provenance."""
+    copied = copy.deepcopy(result)
+    copied["sources"] = record.sources()
+    return copied
+
+
+@pytest.mark.audit
+def test_the_stored_sources_match_the_present_bytes() -> None:
     record.validate(stored())
+
+
+def test_the_stored_record_validates() -> None:
+    record.validate(current(stored()))
 
 
 def test_the_stored_verdicts_follow_from_the_record() -> None:
@@ -149,7 +161,7 @@ def test_the_stored_verdicts_follow_from_the_record() -> None:
 
 @pytest.mark.parametrize("field", ["count", "verdict", "cosets"])
 def test_a_tampered_record_fails_validate(field: str) -> None:
-    tampered = copy.deepcopy(stored())
+    tampered = current(stored())
     if field == "count":
         tampered["levels"][2]["size_two"]["count"] += 1
     elif field == "verdict":
@@ -161,21 +173,21 @@ def test_a_tampered_record_fails_validate(field: str) -> None:
 
 
 def test_a_class_with_the_wrong_dimension_fails_g3() -> None:
-    tampered = copy.deepcopy(stored())
+    tampered = current(stored())
     pattern = tampered["levels"][0]["coset_patterns"][0]
     pattern["cycle:4:g2:1:12"] = pattern.pop("cycle:4:g2:1:14")
     expect(record.verdicts(tampered)["G3"], False)
 
 
 def test_an_empty_pattern_fails_validate() -> None:
-    tampered = copy.deepcopy(stored())
+    tampered = current(stored())
     tampered["levels"][1]["coset_patterns"] = []
     with pytest.raises(RuntimeError):
         record.validate(tampered)
 
 
 def test_a_dimension_fifteen_gadget_fails_g4() -> None:
-    tampered = copy.deepcopy(stored())
+    tampered = current(stored())
     pattern = tampered["levels"][0]["coset_patterns"][0]
     pattern["cycle:4:other:1:15"] = pattern.pop("cycle:4:g2:1:14")
     expect(record.verdicts(tampered)["G4"], False)

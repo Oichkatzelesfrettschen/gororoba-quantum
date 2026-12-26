@@ -64,8 +64,9 @@ for n_log >= 2, since 14 < 15.
   invariant in the record separates a universal two-rebit gadget from a matchgate block. Only the representation
   separates them.
 - exploratory, outside the record, at n = 4 only, by a float computation with tolerance 1e-6 on eigenvalue gaps and
-  numpy default_rng(3): C^16
-  decomposed under each gadget algebra, through the eigenspaces of one random Hermitian element of the commutant and
+  no random draw: C^16
+  decomposed under each gadget algebra, through the eigenspaces of one fixed Hermitian element of the commutant, the sum of its basis
+  vectors k with weights sqrt(k + 2) cos(k + 1), and
   the algebra's dimension on each. In 168 of the 210 paths of 4 units, 168 of the 210 of 5, 28 of the 35 cycles of 6
   and all 42 cycles of 4 with a 6-dimensional algebra, C^16 holds a 4-dimensional irreducible subspace on which the
   whole algebra acts, the defining representation of so(4). In the other 42, 42 and 7, C^16 splits as 2 + 2 + 2 + 2
