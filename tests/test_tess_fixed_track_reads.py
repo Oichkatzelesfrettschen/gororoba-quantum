@@ -177,6 +177,13 @@ class Summary(unittest.TestCase):
         self.assertEqual(
             (found["large_snr_fourth_shell_reversed"], found["large_snr_fourth_shell_forward"]), ("1", "1")
         )
+        # Above the cut by shell: the fourth injection is far and within the cut, the first and sixth near and above.
+        self.assertEqual(
+            [found[f"above_weight_cut_fourth_shell_{k}"] for k in ftr.KINDS[:3]], ["0 of 1", "1 of 2", "1 of 1"]
+        )
+        self.assertEqual(
+            [found[f"above_weight_cut_nearer_{k}"] for k in ftr.KINDS[:3]], ["2 of 40", "0 of 2", "0 of 2"]
+        )
         # The forward peak at 107 has the reversed peak at 102 five pixels off; the new peak and 201 have none.
         self.assertEqual(found["forward_above_weight_cut_near_reversed_peak"], "1 of 2")
         self.assertEqual(found["forward_within_weight_cut_near_reversed_peak"], "0 of 2")
@@ -385,7 +392,8 @@ class Summary(unittest.TestCase):
                 ftr.own_track_summary(wrong)
 
     def test_shells_medians_and_residual_masks(self) -> None:
-        shells = [{"distance_au": d, "trial_tracks": n} for d, n in (("30.0", "40"), ("77.0", "7"), ("103.6", "3"))]
+        edge = str(ftr.FAR_SHELL_AU)
+        shells = [{"distance_au": d, "trial_tracks": n} for d, n in (("30.0", "40"), (edge, "7"), ("103.6", "3"))]
         self.assertEqual(ftr.shell_summary(shells), [("trial_tracks", "50"), ("trial_tracks_fourth_shell", "10")])
         for wrong_shells in ([], [*shells, shells[0]], [*shells, {"distance_au": "50", "trial_tracks": "0"}]):
             with self.assertRaises(ValueError):

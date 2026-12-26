@@ -63,8 +63,9 @@ from background_box_size import Rows, read, threshold
 WEIGHT_CUT = 1.048
 BAND = (0.025, 0.975)
 LARGE_SNR = 6.5
-# The fourth distance shell of the engine starts at 77.812 au (SHELL_FIRST of blind_search_ccd.py).
-FAR_SHELL_AU = 77.0
+# The fourth distance shell of the engine starts at 77.812 au, and its edge (shell_edges of blind_search_ccd.py) is the
+# geometric mean of that distance and the one before it, 70.738 au: 74.165 au. The grid holds no distance between the two.
+FAR_SHELL_AU = 74.2
 # Two peaks of opposite passes this close mark one place on the detector.
 PAIR_PX = 6.0
 KINDS = ("injected", "reversed", "forward", "body", "new")
@@ -227,6 +228,10 @@ def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
     for kind in KINDS[:3]:
         far = [r for r in by_kind[kind] if float(r["delta_au"]) >= FAR_SHELL_AU]
         out.append((f"fourth_shell_{kind}", str(len(far))))
+        nearer = [r for r in by_kind[kind] if float(r["delta_au"]) < FAR_SHELL_AU]
+        for name, rows in (("fourth_shell", far), ("nearer", nearer)):
+            above = sum(omega(r) > WEIGHT_CUT for r in rows)
+            out.append((f"above_weight_cut_{name}_{kind}", f"{above} of {len(rows)}"))
     for kind in ("reversed", "forward"):
         far = [r for r in by_kind[kind] if float(r["delta_au"]) >= FAR_SHELL_AU and float(r["snr_b7"]) >= LARGE_SNR]
         out.append((f"large_snr_fourth_shell_{kind}", str(len(far))))

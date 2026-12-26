@@ -75,8 +75,14 @@ outside_recovered_band_forward	65
 outside_recovered_band_body	0
 outside_recovered_band_new	3
 fourth_shell_injected	45
+above_weight_cut_fourth_shell_injected	1 of 45
+above_weight_cut_nearer_injected	6 of 209
 fourth_shell_reversed	123
+above_weight_cut_fourth_shell_reversed	47 of 123
+above_weight_cut_nearer_reversed	16 of 69
 fourth_shell_forward	111
+above_weight_cut_fourth_shell_forward	29 of 111
+above_weight_cut_nearer_forward	18 of 75
 large_snr_fourth_shell_reversed	18
 large_snr_fourth_shell_forward	18
 forward_above_weight_cut_near_reversed_peak	8 of 50

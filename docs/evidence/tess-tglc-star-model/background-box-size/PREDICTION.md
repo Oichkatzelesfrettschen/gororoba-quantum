@@ -4,7 +4,7 @@ The V4 background of [blind_search_ccd.py](../blind_search_ccd.py) subtracts, af
 15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Records 1 to 11 and 13 to 16 were
 each written with their UTC time in a working record outside this repository before the run they name, and none of them was committed to
 this repository before its run: their order in time rests on that record, not on the history of this file. They are reproduced with their
-numbers unchanged. Record 12 and its amendment are committed here before its run. Sector 19, camera 1.
+numbers unchanged. Record 12 and its two amendments are committed here before its run. Sector 19, camera 1.
 
 ## 1. 11 by 11 on the known slow bodies (2026-12-25T15:09:04Z)
 
@@ -268,6 +268,25 @@ pixels of the stage 3 residual as the mask.
 - As first written the second read took pixels of zero weight as the mask. That is not evaluable: the weight is that of the filter
   output, positive at a masked pixel with live neighbors and zero in every bin without support. The read was rerun with the
   residual's mask under the same prediction and count-against line.
+
+### Second amendment to record 12 (committed before its run, after record 16 and the second review; 2026-12-26T14:11:55Z)
+
+Nothing of CCD 4 at 7 by 7 has been read. Record 16 measures a null spread that differs by distance shell, so F against R over all
+shells compares scores on different scales. The lines above stand and are read as written; these are added.
+
+- By shell: R_s and F_s, the largest reversed peak and the largest forward peak away from the bodies whose best track lies in shell s
+  (the edges of shell_edges in [blind_search_ccd.py](../blind_search_ccd.py)), before and after the cut, beside R and F. Added line:
+  after the cut F_s is at most R_s plus 0.3 in at least three of the four shells (0.5). Counts against the cut: F_s above R_s plus
+  0.3 after the cut in two or more shells.
+- The cut against the shell: on CCD 3 it lies above 47 of the 123 listed reversed peaks at 77.8 au or beyond and 16 of the 69
+  nearer ones, a count made after the data. Predicted on CCD 4: at least 10 percent of the listed reversed peaks of shells 1 to 3
+  lie above the cut (0.6). Counts against a cut that acts apart from the shell: under 5 percent of them, which leaves the cut as
+  the far shell under another name.
+- The ratio rule: a target without positive flux at both box sizes has no rho and counts as outside the band. The probe applies the
+  rule since the second review; on CCD 3 it moves one forward peak outside and changes no count of reversed peaks, bodies or
+  injections.
+- What the amendment leaves open: every snr still comes from the search's single null. A reading by shell compares peaks on one
+  scale within a shell and does not correct the scale between shells.
 
 ## 16. The null spread by distance shell (2026-12-26T13:51:42Z)
 

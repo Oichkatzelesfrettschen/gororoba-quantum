@@ -227,6 +227,10 @@ record 12 fixes both for a run on other data.
   peaks together, bodies left out) all three lie above the cut. Every unlisted peak lies under 6.784 (reversed) and 6.541
   (forward), the largest of the cores' smallest listed peaks, so both maxima hold over all peaks, given that each core's list
   holds its largest peaks, which the peak tables of the search give and this table cannot show.
+- The cut is not the far shell under another name. Above 1.048 lie 47 of the 123 reversed peaks at 77.8 au or beyond and 16
+  of the 69 nearer ones (38 and 23 percent), 29 of 111 and 18 of 75 forward peaks (26 and 24 percent), and 1 of 45 and 6 of
+  209 injections. The reversed peaks above the cut lean to the far shell and the forward ones do not; the second amendment to
+  record 12 reads the cut by shell on CCD 4.
 - omega does not act through the robust score. The robust score at 7 by 7 over that at 15 by 15 has median 0.981 over the
   injections, 1.067 over the reversed and 1.069 over the forward peaks, and among the reversed peaks it is lower above the cut
   (1.022) than within it (1.088). Why peaks of large omega are frequent among the largest peaks of both passes is open.
@@ -256,13 +260,21 @@ record 12 fixes both for a run on other data.
   (within 3 percent) failed: it lies 3.4 to 3.9 percent under in all four. The count-against line (shell 4 within 3 percent of
   shell 1) is not met. The search's null is the null of its near tracks, which are 83 percent of the list, and it understates the
   spread of a track at 77.8 au or beyond by an eighth to a sixth. Inference, not measured: the snr of a far peak is overstated
-  by that ratio in both passes, which accounts for the excess of far peaks among the largest; a forward peak and the reversed
-  maximum of its own shell move together, so this alone removes none of the three new peaks, and what changes is the single
-  threshold over all shells and the depth by shell. The engine is not changed here.
+  by that ratio in both passes, which accounts for the excess of far peaks among the largest. A forward peak and the reversed
+  maximum of its own shell move together, and each new peak lies above the reversed maximum of its own shell
+  ([thresholds-b7.tsv](tables/thresholds-b7.tsv): 6.784, 7.037 and 7.093 for shells 1, 4 and 3). The search's rule is one
+  threshold over all shells, and there the ranking can change. Arithmetic on the rows above, which applies the ratios of four
+  cores to thresholds set over 64 and leaves the null means out: the shell thresholds become 7.02 to 7.06, 6.75 to 6.78, 6.62
+  to 6.71 and 5.97 to 6.26, so shell 1 would set the threshold; (105, 271), in shell 4 of core (0, 1) where the ratio is 1.124,
+  would read 6.75 and fall under it; (1844, 805), in shell 3 of core (7, 3) where the ratio is 1.072, would read 7.00 and fall
+  under it by 0.02 to 0.06, less than the spread of the ratio over the four cores moves it; (154, 137), in shell 1 of a core
+  without a measured ratio, would read 7.38 to 7.42 and stay above. A search with a null by shell decides this and is not run.
+  The engine is not changed here.
 - **Peaks above the cut pair across the two passes.** A reversed peak lies within 6 pixels of 8 of the 50 forward peaks above the
   cut and of 6 of the 139 within it; a forward peak within 6 pixels of 10 of the 63 reversed peaks above the cut and of 3 of the
-  129 within it (one-sided exact tests of the two pairs of proportions: 0.012 and 0.001). A
-  place that peaks under both directions of time is structure on the detector and not a mover. The nearest reversed peaks to the three new peaks lie 23.0, 85.6
+  129 within it (one-sided exact tests of the two pairs of proportions: 0.012 and 0.001, nominal values, since peaks that share a
+  core or a blob are not independent). A place that peaks under both directions of time is consistent with structure on the
+  detector and not with a mover. The nearest reversed peaks to the three new peaks lie 23.0, 85.6
   and 64.1 pixels away.
 
 ## Which size
