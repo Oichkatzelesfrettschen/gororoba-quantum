@@ -78,6 +78,12 @@ def jobs() -> list[dict[str, Any]]:
             pooled = votes(found[0].mean(0), found[1].mean(0))
             each = [quarters(*votes(p, m)) for p, m in zip(*found, strict=True)]
             twice = quarters(*exact)
+            shots = record["submission"]["jobs"][0]["options"]["default_shots"]
+            sure = 0
+            for table, truth in zip(found, exact, strict=True):
+                zero, one = shots * table[:, :LABELS].sum(0), shots * table[:, LABELS:].sum(0)
+                margin = np.where(truth, one - zero, zero - one) / np.sqrt(zero + one)
+                sure += int((margin > 3).sum())
             out.append(
                 {
                     "run": path.parent.name,
@@ -87,6 +93,7 @@ def jobs() -> list[dict[str, Any]]:
                     "twice_pooled": quarters(*pooled),
                     "wrong_labels": [np.flatnonzero(p != e).tolist() for p, e in zip(pooled, exact, strict=True)],
                     "wrong_votes_of_64": int(sum((p != e).sum() for p, e in zip(pooled, exact, strict=True))),
+                    "votes_reversed_beyond_three_sigma": sure,
                     "placements_exact": sum(e == twice for e in each),
                     "placements": len(each),
                 }
@@ -116,6 +123,7 @@ def label_profiles() -> dict[str, Any]:
                 right = np.where(law[:LABELS] > law[LABELS:], zero, one)
                 profiles[run, member["name"]] = 2 * right / (zero + one) - 1
     classes: dict[str, list[Array]] = collections.defaultdict(list)
+    swapped: dict[str, list[float]] = collections.defaultdict(list)
     for a, b in itertools.combinations(RUNS, 2):
         (one_backend, one_echo), (other_backend, other_echo) = kind[a], kind[b]
         if one_echo != other_echo:
@@ -125,6 +133,10 @@ def label_profiles() -> dict[str, Any]:
         else:
             label = f"none decoupled, {'same' if one_backend == other_backend else 'other'} backend"
         for run, name in list(profiles):
+            stem, _, arm = name.rpartition("_")
+            other = f"{stem}_{'minus' if arm == 'plus' else 'plus'}"
+            if run == a and arm in ("plus", "minus") and (b, other) in profiles:
+                swapped[label].append(float(np.corrcoef(profiles[a, name], profiles[b, other])[0, 1]))
             if run == a and (b, name) in profiles:
                 shifts = [np.corrcoef(np.roll(profiles[a, name], s), profiles[b, name])[0, 1] for s in range(LABELS)]
                 classes[label].append(np.array(shifts))
@@ -135,6 +147,7 @@ def label_profiles() -> dict[str, Any]:
             "circuit_pairs": len(rows),
             "mean_correlation_hundredths": round(100 * float(mean[0])),
             "largest_of_31_shifts_hundredths": round(100 * float(np.abs(mean[1:]).max())),
+            "opposite_arms_correlation_hundredths": round(100 * float(np.mean(swapped[label]))),
         }
     return out
 
@@ -228,8 +241,10 @@ def half_spaces(bits: int) -> Array:
 def segment_image(key: bytes, bits: int) -> bool:
     """Whether the set with this indicator is an affine image of the initial segment of its size.
 
-    A segment of at most half the space lies in a half-space, a larger one contains one, and the rest is a segment of
-    the half-space. An affine map between two subsets of a half-space extends to it, so any fitting half-space decides.
+    A segment T of at most half the space lies in a half-space H0 and is a segment there. If an affine g sends T to
+    a set inside a half-space H, then H0 and the preimage of H both hold T, and an affine map that fixes every point of
+    T swaps them. That map followed by g sends H0 to H, so the set is an image of a segment inside H, whichever H is
+    chosen. A larger set is decided through its complement, an image of a segment as well: H then lies inside the set.
     """
     values = np.frombuffer(key, np.uint8).astype(np.int64)
     size, half = int(values.sum()), len(values) // 2

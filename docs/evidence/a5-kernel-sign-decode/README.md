@@ -49,7 +49,8 @@ circuit is its contrast for each label. Mean correlation of the profiles of one 
 | both decoupled | 231 | 0.39 | 0.15 |
 | one decoupled | 385 | 0.22 | 0.25 |
 
-Two processors agree as well as two jobs on one. A decoupled job does not share the pattern of an undecoupled one. The prediction asked for a correlation above 0.5 between processors; the value lies on that line. It was written after
+Two processors agree as well as two jobs on one. A readout bias of the selector would give the plus and the minus arm, whose ideal values are opposite, profiles of opposite sign; without decoupling the opposite arms
+correlate at 0.46 between processors and 0.51 on one, so a bias is not the cause. Of the 71 reversed votes of the 14 jobs, 27 are reversed by more than three standard errors: these labels carry a wrong sign, and more shots leave it wrong. A decoupled job does not share the pattern of an undecoupled one. The prediction asked for a correlation above 0.5 between processors; the value lies on that line. It was written after
 the repeated labels were seen, and the pairs share jobs, so they are not independent. Hypothesis: errors during idle times depend on the label through the state that waits, and a simulation of the scheduled circuit with
 idle errors alone predicts the pattern. A simulated profile uncorrelated with the measured one refutes it.
 
@@ -58,7 +59,7 @@ idle errors alone predicts the pattern. A simulated profile uncorrelated with th
 [prediction-garnet.md](prediction-garnet.md) was committed before the vote was computed on the five real IQM Garnet jobs of the A_5 kernel circuits; [garnet_vote.py](garnet_vote.py) writes
 [garnet-vote.json](garnet-vote.json). All three predictions hold: the selector is a function of the data bits in every circuit, every pooled operand and kind reads exactly in every job, and all 440 single circuits do.
 With each label paired with the selector of the next shot, 32 of 440 circuits still pass, all in the three jobs that hold the operand s016 with its two-label table.
-The jobs include the two of 2026-12-25 in which the contrast ratio showed a loss that stayed unexplained. The test is mild: these circuits have at most eight labels and a higher contrast than those on Heron.
+The jobs include the two of 2026-12-25 in which the contrast ratio showed a loss that stayed unexplained. The test is mild: these circuits have at most eight labels an arm and a higher contrast than those on Heron.
 
 The shots of these jobs keep no memory: over 264 to 352 measured bits a job, the correlation with the next shot has a chi-square per degree of 0.92 to 1.22, and the difference between the two halves of a circuit 0.94 to 1.19.
 Both predictions, written in the session before the run, asked for less than 1.3.
