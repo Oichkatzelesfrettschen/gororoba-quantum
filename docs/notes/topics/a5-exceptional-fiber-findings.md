@@ -16,7 +16,7 @@ extension field), in global monomial orderings, each Singular job in a cgroup sc
 argument (a common model over a localization of Z[i] whose standard bases, membership identities and ranks specialize
 at the chosen prime), and agreement at a second prime is a consistency check rather than that argument. The retained run inputs, logs and records live under
 [`evidence/a5-exceptional-fibers/working/`](../../evidence/a5-exceptional-fibers/README.md), and a result enters the
-tracked record through that registry (claims.json, certificates.jsonl) or the
+tracked record through that registry (claims.json, claims_resolved.json, certificates.jsonl) or the
 [kernel-attachments evidence](../../evidence/a5-kernel-attachments/README.md) and its ledger.
 
 ## Pairs
@@ -366,7 +366,7 @@ non-reduced tangent cone; arcs on the normalization replace them.
   and 25/20/18/18). The closing N is 3d + 1 on Iso and W8 and 4, 8, 11, 15, 18 at d = 1 to 5 on X-, which fits
   floor(7d/2) + 1 (hypothesis, predicts N = 22 at d = 6). E8-bar -> N- follows its own law (last jump 81 at d = 5 with
   blocks 18/21/21/21).
-- Coverage (`claims.json`, rank certificates only): every pair is certified through degree 5 at both primes, and X,
+- Coverage (`claims_resolved.json`, rank certificates only): every pair is certified through degree 5 at both primes, and X,
   Iso and E8-bar -> VB through degree 6 at both primes (88 of 96 cells). W8 holds in degree 6 and every higher degree
   by the C30 proof, which the rank registry does not carry, and E8-bar -> N- and E8-bar -> N+ degree 6 are h_6 = 1666 by arc-jet ranks on each header (A5-335).
   All certificates hold over F_p only.
@@ -429,7 +429,7 @@ included, so the ledger records what was tried and what it cost as well as what 
 `"$PYTHON" docs/evidence/a5-exceptional-fibers/ledger.py --check` validates it (status vocabulary, unique ids,
 existing evidence paths), `--summary` counts it, `--open` lists what remains to decide, and `--sort` files each row after an edit or a merge. A new result enters the
 ledger in the change that retains its evidence; the sections above explain the results the ledger rows cite.
-The per-degree rows h_d (every fiber, prime and degree d = 1..6) come from `claims.json` with corrections the
+The per-degree rows h_d (every fiber, prime and degree d = 1..6) come from `claims_resolved.json` and `claims.json` with corrections the
 registry cannot yet carry (#753), because it records rank certificates only: W8 -> N- h_5 = 4116 at 32009 (two product
 sets); W8 in every degree at both primes and both signs by the C30 proof (A5-066, so h_6 = 8624 and h_7 = 16416 with no
 rank record). E8-bar -> N+ degree 5 is certified by transport from N- once `n18-laptop/` is among the scan roots.
@@ -457,7 +457,7 @@ tests; the ledger row it enters is named where one exists.
    with byte-equal ranks and a preflight within 1.3x of the measured peak. Precondition for any W8 degree-6 run, which
    would be an engine test against the known r_19 = 8,624 with blocks 2,198 / 2,170 / 2,128 / 2,128.
 5. **Registry carries proved equalities** (#753): a `proof` lower-bound kind in `build_registry.py` that names the ledger
-   row and evidence, so `claims.json` shows W8 for d >= 6 and the transports.
+   row and evidence, so `claims_resolved.json` shows W8 for d >= 6 and the transports.
 6. **E8-bar -> VB degree-3 component**: the search for a dominant (generic rank 3) arc family into it continues on the
    charts not yet tried (t7 = 1, the locus k^2 + 3 = 0 and the singular points of the normalization). Chart 5 (t5 = 1):
    `normal()` returns in 359 s with one ring of 21 variables and 382 relations, and its 14 arcs with finite lead all land

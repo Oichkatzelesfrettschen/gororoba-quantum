@@ -254,7 +254,7 @@ cited record or recomputed.
 - The E8-bar -> N+ value at degree 5 is h_5 = 952 at both primes (A5-082, A5-088). The t8, t9 sign flip
   carries every J and G generator to plus or minus its N- partner at each producer prime and fixes the origin
   (`witnesses.jsonl`, sign-isomorphism rows), so F(I+) and F(I-) are isomorphic graded rings and the N- certificates
-  transport; `claims.json` records them as `transported_from` once `build_registry.py` scans `n18-laptop/`.
+  transport; `claims_resolved.json` records them as `transported_from` once `build_registry.py` scans `n18-laptop/`.
 
 ## Folding: what it reaches and what it does not (2026-11-08)
 
