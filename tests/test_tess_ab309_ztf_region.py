@@ -442,3 +442,26 @@ def test_replay_check_fails_on_a_changed_retained_value(tmp_path):
         return region.run_replay(task, True, retained=tmp_path, compute=lambda _: (masked, read))
 
     require(checked(0.0) == 0 and checked(5e-4) == 0 and checked(2e-3) == 1 and checked(0.0, 2e-3) == 1)
+
+
+def test_the_family_comparison_holds_the_places_to_its_tolerance(tmp_path):
+    places = np.array([[[0.0078125, -992.889], [3.5, 120.25]], [[-0.5, 64.0], [1e-3, 7.0]]], np.float32)
+    old, new = tmp_path / "old.npy", tmp_path / "new.npy"
+    np.save(old, places)
+    np.save(new, places)
+    require(region.compare_family(new, old) is None)
+    require(region.FAMILY_TOLERANCE == 1e-3)
+    # A place moved by half the tolerance agrees; by twice the tolerance it is named with its track.
+    for index in ((0, 0, 0), (0, 0, 1), (1, 1, 1)):
+        for step, agrees in ((5e-4, True), (-5e-4, True), (2e-3, False), (-2e-3, False)):
+            moved = places.copy()
+            moved[index] += np.float32(step)
+            np.save(new, moved)
+            found = region.compare_family(new, old)
+            require((found is None) if agrees else found.startswith(f"track {index[0]}: largest difference"))
+    moved = places.copy()
+    moved[1, 0, 0] = np.nan
+    np.save(new, moved)
+    require(region.compare_family(new, old).startswith("track 1:"))
+    np.save(new, places[:1])
+    require(region.compare_family(new, old).startswith("shape"))

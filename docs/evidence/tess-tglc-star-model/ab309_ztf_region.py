@@ -85,6 +85,9 @@ LEVELS = (21.62, 22.30, 23.12, 23.62)
 MARGIN, END, RES, PADR = 480.0, 40.0, 6.0, 8.0
 BYTES_AREA, BYTES_FILE = 4 / 1.0125**2, 26000
 TOLERANCE = 1e-3
+# Family places of two runs agree within this many px. Two numpy releases differ by up to 6.1e-5 px in the places
+# (1.2e-6 in the surrogate's terms); the surrogate's own held-out error is 2.5e-3 arcsec, at 1.01 arcsec a px.
+FAMILY_TOLERANCE = 1e-3
 # A check ignores what depends on the host and not on the read.
 HOST_KEYS = ("peak_memory_GB",)
 
@@ -1146,15 +1149,18 @@ def digest(path):
     return h.hexdigest()
 
 
-def compare_family(new, old):
-    """The first track at which two family place arrays differ, with its largest difference in px; None if equal."""
+def compare_family(new, old, tolerance=FAMILY_TOLERANCE):
+    """The first track at which two family place arrays differ by more than tolerance px, with its largest
+    difference; None if they agree. The places come from a least-squares surrogate of a numerically differentiated
+    orbit map, so their float64 values depend on the linear-algebra library in the last digits."""
     a, b = np.load(new, mmap_mode="r"), np.load(old, mmap_mode="r")
     if a.shape != b.shape:
         return f"shape {a.shape} against {b.shape}"
     for s in range(0, len(a), 8192):
         d = np.abs(np.asarray(a[s : s + 8192], float) - b[s : s + 8192]).max((1, 2))
-        if (d > 0).any():
-            i = int(np.argmax(d > 0))
+        off = ~(d <= tolerance)
+        if off.any():
+            i = int(np.argmax(off))
             return f"track {s + i}: largest difference {d[i]:.3g} px"
     return None
 
