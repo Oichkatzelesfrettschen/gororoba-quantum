@@ -32,4 +32,5 @@ The Advisor gave no answer on the final head (time limit).
 | The values -8, -4 and -2 are not asserted | Iceman | survives | asserted |
 | Any two bracketings of four factors disagree on half in the limit | Iceman | survives | added |
 | No control breaks a direct count | Iceman | boundary: the direct counts are the reference, and a wrong step already fails against the law | none |
+| The state sweep of the census runs serially for 1.3 s | hosted Codex round on 325eca094 | survives | states grouped by subspace and sent through the pool |
 | The prediction files are not retained | Neon, Iceman | survives | the record says so |

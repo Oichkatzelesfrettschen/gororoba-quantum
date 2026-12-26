@@ -188,6 +188,16 @@ def steps(words):
     return found
 
 
+def advance(item):
+    """Counts of the next level that the states of one kernel give; moves holds its 32 steps."""
+    moves, states = item
+    out = defaultdict(int)
+    for new, change in moves:
+        for bits, c in states:
+            out[new, bits ^ change] += c
+    return dict(out)
+
+
 def census(words, found, value, last):
     """Number of basis 5-tuples of each value, a function of the word bits, at every level up to last."""
     states = {(FULL, word_bits(words, FULL, dict.fromkeys(pairs_of(words), 0))): 1}
@@ -198,12 +208,14 @@ def census(words, found, value, last):
             counts[value(bits)] += c
         out.append(dict(counts))
         if level < last:
-            following = defaultdict(int)
+            groups = defaultdict(list)
             for (kernel, bits), c in states.items():
-                for v in range(32):
-                    new, change = found[kernel, v]
-                    following[new, bits ^ change] += c
-            states = following
+                groups[kernel].append((bits, c))
+            items = [([found[kernel, v] for v in range(32)], group) for kernel, group in groups.items()]
+            states = defaultdict(int)
+            for part in ordered_map(advance, items):
+                for state, c in part.items():
+                    states[state] += c
     return out
 
 
