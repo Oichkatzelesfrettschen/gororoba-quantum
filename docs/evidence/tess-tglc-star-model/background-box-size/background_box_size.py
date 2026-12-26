@@ -10,9 +10,9 @@ nearly whole; ENGINE_ARGS are that script's arguments, with --variant V4 for the
 an N by N box. The passes of one OUT directory share one factor set, so a faint OUT holds faint passes only. tables
 copies the injection and threshold tables of one admit3 output into TABLES under the box size, with the PEAKS
 largest snr peaks of its forward and reversed passes (peaks-bSIZE.tsv) and the largest reversed snr peak of every
-core (reverse-core-maxima-bSIZE.tsv). score writes TABLES/recovery.tsv, one row a size, and
-TABLES/known-body-changes.tsv from TABLES/known-bodies.tsv, and prints both; --check compares the retained files with
-the recomputation and writes nothing. trace writes TABLES/new-peaks.tsv: every forward snr peak above its size's
+core (reverse-core-maxima-bSIZE.tsv). score writes TABLES/recovery.tsv, one row a size, and, where TABLES holds
+known-bodies.tsv, TABLES/known-body-changes.tsv from it, and prints what it writes; --check compares the retained
+files with the recomputation and writes nothing. trace writes TABLES/new-peaks.tsv: every forward snr peak above its size's
 threshold that has no forward peak above the reference threshold within NEAR pixels at the reference size, with the
 largest forward snr peak within NEAR pixels of that place at every size given. --check also holds new-peaks.tsv to
 the retained peak tables: the same rows, and every cell equal to the trace of the retained peaks or, where that trace
@@ -365,10 +365,12 @@ def main() -> None:
         print(text, end="")
     elif command == "score" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
         tables = Path(args[0])
-        texts = {
-            "recovery.tsv": render(summarize(load(tables))),
-            "known-body-changes.tsv": body_changes(read(tables / "known-bodies.tsv")),
-        }
+        texts = {"recovery.tsv": render(summarize(load(tables)))}
+        # The forced scores of the known bodies cover both CCDs, so the tables of a second CCD hold none.
+        if (tables / "known-bodies.tsv").exists():
+            texts["known-body-changes.tsv"] = body_changes(read(tables / "known-bodies.tsv"))
+        elif (tables / "known-body-changes.tsv").exists():
+            raise SystemExit("known-body-changes.tsv stands without known-bodies.tsv")
         for name, text in texts.items():
             if not args[1:]:
                 (tables / name).write_text(text)

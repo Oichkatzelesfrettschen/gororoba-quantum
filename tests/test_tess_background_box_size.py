@@ -313,6 +313,23 @@ class RetainedTables(unittest.TestCase):
         with mock.patch.object(sys, "argv", ["x", "score"]), self.assertRaises(SystemExit):
             bbs.main()
 
+    def test_tables_without_known_bodies_score_the_recovery_alone(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = self.copy(scratch)
+            (folder / "known-bodies.tsv").unlink()
+            # The changes of the bodies cannot stand without the scores they are computed from.
+            with self.assertRaisesRegex(SystemExit, "without known-bodies.tsv"):
+                self.check(folder)
+            (folder / "known-body-changes.tsv").unlink()
+            (folder / "recovery.tsv").write_text("stale\n")
+            with self.assertRaisesRegex(SystemExit, "recovery.tsv differs"):
+                self.check(folder)
+            with mock.patch.object(sys, "argv", ["x", "score", scratch]), mock.patch("builtins.print") as printed:
+                bbs.main()
+            self.assertEqual([call.args[0] for call in printed.call_args_list], [(TABLES / "recovery.tsv").read_text()])
+            self.assertFalse((folder / "known-body-changes.tsv").exists())
+            self.check(folder)
+
 
 class PeakTables(unittest.TestCase):
     def test_largest_peaks_and_core_maxima_order_values_as_numbers(self) -> None:
