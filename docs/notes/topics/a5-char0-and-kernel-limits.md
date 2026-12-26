@@ -4,7 +4,7 @@ Hypothesis under test (2026-11-09): the A_5 program cannot reach characteristic-
 limits from first principles. This page tests it against the retained records of both A_5 programs, the
 exceptional-fiber track ([findings](a5-exceptional-fiber-findings.md), [status](a5-exceptional-fiber-status.md)) and
 the kernel-attachments track ([`evidence/a5-kernel-attachments/`](../../evidence/a5-kernel-attachments/README.md),
-[program](../../design/a5-kernel-attachments-program.md)). Verdict: refuted for both, with three named gaps that
+[program](../../design/a5-kernel-attachments-program.md)). Verdict: refuted for both, with named gaps that
 remain.
 
 ## The kernel limits are already the object both tracks compute
@@ -116,9 +116,10 @@ remain.
    for the other check-2 rows: the degree-2 relation space
    {q : q(G) in J + m I^2} over Q(i) has the dimension of K2 mod p and reduces onto it at both primes; the
    cheapest instance is X- -> N-, falsified by a dimension or a reduced basis that differs.
-3. **The fiber-track cells once open here are settled:** E8-bar -> N+- degree 6 (A5-335), the VB degree-3 component
-   (A5-016, over Q(i) A5-597), and the all-degree claims at both primes for Iso (A5-067), same-sign X (A5-304) and
-   E8-bar -> N+- on the header slices (A5-559); the [status page](a5-exceptional-fiber-status.md) holds what remains.
+
+Settled since this list was written: E8-bar -> N+- degree 6 (A5-335), the VB degree-3 component
+(A5-016, over Q(i) A5-597), and the all-degree claims at both primes for Iso (A5-067), same-sign X (A5-304) and
+E8-bar -> N+- on the header slices (A5-559); the [status page](a5-exceptional-fiber-status.md) holds what remains.
 
 ## Scope in the roadmap
 

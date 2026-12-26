@@ -1115,7 +1115,7 @@ The polytope, the strata and the meeting forms held as constants run in the pull
 decomposition of the bound, and the Fitting ideal of the pruned Jacobian cokernel on each component. `slocus` and
 dense minors ran out of a 20 GB address space on the same ideal.
 
-**Refuted (`A5-506`), restated (`A5-542`):** scratch runs modulo 32009 at three values of the slice coordinate
+**Refuted (`A5-506`), restated (`A5-542`, survives):** scratch runs modulo 32009 at three values of the slice coordinate
 `s2` find 32 minimal generators of `y`-degree 1 of the `E8bar` Rees ideal at `N-` beyond the germ products and the
 `2 x 2` minors, in 11 bidegrees of the two slice weights, and bidegree blocks of at most 33,899 monomials in
 `y`-degree 2. The row is refuted as stated modulo 32009, the field of all of these runs, since at `s2 = 0` the
