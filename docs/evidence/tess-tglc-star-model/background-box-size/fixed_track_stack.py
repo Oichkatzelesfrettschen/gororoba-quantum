@@ -10,11 +10,11 @@ RUN is the output directory of blind_search_ccd.py search3 under --variant VARIA
 grid7 passes (the grid7 pass through background_box_size.py faint), ADMIT the directory admit3 wrote for it. targets
 lists every snr peak of the forward and of the reversed core tables with snr of READ_FLOOR or more, the LEADING
 largest peaks of each core and pass whatever their snr, every forward peak within NEAR pixels of a catalogued known
-body whatever its snr (kind body), and for each injection its nearest grid7 snr peak within NEAR pixels, the larger
-at equal distance; an injection without one is left out and counted on stderr. The known bodies are those of ADMIT's
-known-bodies-recovered.tsv and of BODIES, a table with the columns name, column and row for the bodies a catalog
-check names at forward peaks. It refuses a core table that lists no peak under READ_FLOOR, since a peak of READ_FLOOR
-or more could then be unread.
+body whatever its snr (kind body, or census when the admit table gives the body no peak), and for each injection its
+nearest grid7 snr peak within NEAR pixels, the larger at equal distance; an injection without one is left out and
+counted on stderr. The known bodies are those of ADMIT's known-bodies-recovered.tsv and of BODIES, a table with the
+columns name, column and row for the bodies a catalog check names at forward peaks. It refuses a core table that
+lists no peak under READ_FLOOR, since a peak of READ_FLOOR or more could then be unread.
 
 read needs the card: for the targets of core I, J it stacks each target's trial track under V4 and VARIANT and
 writes to RESULT the score sum U, the flux sum F, the weight sum W, the median of W over the core for the same track
@@ -133,14 +133,17 @@ def apart(peak: Target, column: float, row: float) -> float:
 def targets(run: Path, admit: Path, variant: str, checked: Path | None = None) -> tuple[list[Target], int]:
     """The targets of the fixed-track read and the number of injections without a peak."""
     out: list[Target] = []
-    known = rows(admit / "known-bodies-recovered.tsv") + (rows(checked) if checked else [])
-    bodies = [(r["name"], float(r["column"]), float(r["row"])) for r in known]
+    # A body carries the lines on bodies when the admit table gives it a forward peak or a catalog check names it.
+    census = rows(admit / "known-bodies-recovered.tsv")
+    bodies = [(r["name"], float(r["column"]), float(r["row"]), r["peak_score"] != "nan") for r in census]
+    bodies += [(r["name"], float(r["column"]), float(r["row"]), True) for r in (rows(checked) if checked else [])]
     forward = peaks(run, variant, "forward")
     read_anyway = {id(peak) for peak in taken(forward)}
     for peak in forward:
-        names = [name for name, column, row in bodies if apart(peak, column, row) <= NEAR]
-        if names:
-            out.append({**peak, "kind": "body", "name": names[0]})
+        claims = [(lined, name) for name, column, row, lined in bodies if apart(peak, column, row) <= NEAR]
+        if claims:
+            lined, name = max(claims, key=lambda body: body[0])
+            out.append({**peak, "kind": "body" if lined else "census", "name": name})
         elif id(peak) in read_anyway:
             out.append({**peak, "kind": "forward"})
     out += [{**p, "kind": "reversed"} for p in taken(peaks(run, variant, "reverse"))]

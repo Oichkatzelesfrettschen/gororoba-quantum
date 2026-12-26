@@ -82,6 +82,8 @@ MARGIN = 0.3
 # Two peaks of opposite passes this close mark one place on the detector.
 PAIR_PX = 6.0
 KINDS = ("injected", "reversed", "forward", "body", "new")
+# A forward peak at the census place of a body to which the admit table gives no peak: record 12 reads no line on it.
+CENSUS = "census"
 REFERENCE_BOX = ("7", "0")
 RING_COLUMNS = (
     "pass",
@@ -351,7 +353,7 @@ def record_12(tracks: Rows) -> list[tuple[str, str, str]]:
     The cut is omega above WEIGHT_CUT, the band RECOVERED_BAND of rho, and a forward peak of kind body is left out of
     the forward maxima and a body is read at its largest peak. The counts of peaks are read on the three largest
     peaks of each core and pass."""
-    if not {"injected", "reversed", "forward"} <= {r["kind"] for r in tracks} <= set(KINDS):
+    if not {"injected", "reversed", "forward"} <= {r["kind"] for r in tracks} <= {*KINDS, CENSUS}:
         raise ValueError("the table holds injections and peaks of both passes, and no unknown kind")
     well_formed(tracks)
     by_kind = {k: [r for r in tracks if r["kind"] == k] for k in KINDS}
@@ -376,6 +378,7 @@ def record_12(tracks: Rows) -> list[tuple[str, str, str]]:
 
     out: list[tuple[str, str, str]] = [("targets", str(len(tracks)), "reported")]
     out += [(f"targets_{k}", str(len(by_kind[k])), "reported") for k in KINDS]
+    out.append((f"targets_{CENSUS}", str(sum(r["kind"] == CENSUS for r in tracks)), "reported"))
     # Record 12.
     known = [r for r in bodies if float(r["snr_b7"]) >= BODY_SNR]
     hit, of = count(known, above)

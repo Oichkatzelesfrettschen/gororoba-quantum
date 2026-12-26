@@ -856,6 +856,17 @@ class RecordTwelve(unittest.TestCase):
         self.assertEqual(found["all_reversed_above_cut"][0], "4 of 13")
         self.assertEqual(found["reversed_of_shells_1_to_3_above_cut"][0], "1 of 7")
 
+    def test_a_peak_at_a_census_place_without_an_admit_peak_carries_no_line(self) -> None:
+        heavy = {"weight_b7": "12", "flux_b7": "0.2"}
+        census = {**track("forward", 1.0, 320, snr=9.9), "kind": "census", "name": "2 (faint)", **heavy}
+        plain, found = self.lines(second_ccd()), self.lines([*second_ccd(), census])
+        moved = {name for name in found if found[name] != plain.get(name)}
+        self.assertEqual(moved, {"targets", "targets_census"})
+        self.assertEqual((found["targets_census"], plain["targets_census"]), (("1", "reported"), ("0", "reported")))
+        self.assertEqual(ftr.setting_peaks([*second_ccd(), census]), ftr.setting_peaks(second_ccd()))
+        with self.assertRaisesRegex(ValueError, "no unknown kind"):
+            ftr.record_12([*second_ccd(), {**census, "kind": "other"}])
+
     def test_a_body_is_read_at_its_largest_peak(self) -> None:
         heavy = {"weight_b7": "12"}
         second = {**track("body", 1.0, 303, snr=5.2), "name": "1 (first)", **heavy}

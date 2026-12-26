@@ -60,7 +60,9 @@ def search(root: Path) -> tuple[Path, Path]:
     )
     core_table(run / "search3-V4b7-grid7", "0,1", [(4.2, 500, 500)])
     admit.mkdir()
-    (admit / "known-bodies-recovered.tsv").write_text("name\tV\tcolumn\trow\n1 (body)\t20.0\t100.0\t100.0\n")
+    (admit / "known-bodies-recovered.tsv").write_text(
+        "name\tV\tcolumn\trow\tpeak_score\n1 (body)\t20.0\t100.0\t100.0\t6.000\n2 (faint)\t23.0\t40.0\t43.0\tnan\n"
+    )
     (admit / "injections-grid7.tsv").write_text(
         "column\trow\tfactor_of_0.91_e_s\tdelta_au\n50\t50\t0.55\t33.0\n60\t60\t0.65\t33.0\n70\t70\t0.75\t33.0\n"
         "80\t80\t0.85\t33.0\n"
@@ -93,10 +95,11 @@ class Targets(unittest.TestCase):
                 # Every forward peak within 4 pixels of the body, whatever its snr; (100, 105) lies 5 off.
                 ("body", "forward", 100, 104),
                 ("body", "forward", 103, 100),
+                # A peak at the place of a body without an admit peak.
+                ("census", "forward", 40, 40),
                 ("forward", "forward", 10, 10),
                 # A peak at the floor is read as the fourth of its core; the fifth, at 5.4, is not.
                 ("forward", "forward", 20, 20),
-                ("forward", "forward", 40, 40),
                 ("forward", "forward", 50, 10),
                 ("forward", "forward", 100, 105),
                 # The three largest of a core are read under the floor too: the closing 4.0 of core 0,1.
@@ -127,6 +130,9 @@ class Targets(unittest.TestCase):
             run, admit = search(Path(folder))
             checked = Path(folder) / "checked.tsv"
             checked.write_text("name\tcolumn\trow\n(checked)\t22.0\t22.0\n")
+            # A body without an admit peak lies as near to the same peak; the body with lines takes it.
+            with (admit / "known-bodies-recovered.tsv").open("a") as handle:
+                handle.write("3 (other)\t23.0\t20.0\t23.0\tnan\n")
             listed, _ = fts.targets(run, admit, "V4b7", checked)
             out, err = io.StringIO(), io.StringIO()
             with mock.patch.object(sys, "argv", ["x", "targets", str(run), str(admit), "V4b7", str(checked)]):
@@ -134,7 +140,8 @@ class Targets(unittest.TestCase):
                     fts.main()
         named = sorted((t["name"], t["column"], t["row"]) for t in listed if t["kind"] == "body")
         self.assertEqual(named, [("(checked)", 20, 20), ("1 (body)", 100, 104), ("1 (body)", 103, 100)])
-        self.assertEqual(sum(t["kind"] == "forward" for t in listed), 5)
+        self.assertEqual(sum(t["kind"] == "forward" for t in listed), 4)
+        self.assertEqual([(t["name"], t["column"]) for t in listed if t["kind"] == "census"], [("2 (faint)", 40)])
         self.assertEqual(json.loads(out.getvalue()), listed)
 
     def test_a_core_table_that_ends_above_the_floor_is_refused(self) -> None:
