@@ -1,0 +1,232 @@
+{
+ "schema": "garnet-sign-vote-v1",
+ "runs": [
+  {
+   "run": "2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel",
+   "reference_circuits": 0,
+   "circuits_whose_selector_is_no_function": 0,
+   "operands": {
+    "s016-cplx": {
+     "wrong_labels": 0,
+     "labels": 4
+    },
+    "s016-real": {
+     "wrong_labels": 0,
+     "labels": 4
+    },
+    "s124-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s124-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-plain": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s808-cplx": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-real": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-sent": {
+     "wrong_labels": 0,
+     "labels": 8
+    }
+   },
+   "single_circuits_exact": [
+    80,
+    80
+   ],
+   "shuffled_circuits_exact": [
+    11,
+    80
+   ]
+  },
+  {
+   "run": "2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel",
+   "reference_circuits": 0,
+   "circuits_whose_selector_is_no_function": 0,
+   "operands": {
+    "s016-cplx": {
+     "wrong_labels": 0,
+     "labels": 4
+    },
+    "s016-real": {
+     "wrong_labels": 0,
+     "labels": 4
+    },
+    "s124-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s124-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-plain": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s808-cplx": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-real": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-sent": {
+     "wrong_labels": 0,
+     "labels": 8
+    }
+   },
+   "single_circuits_exact": [
+    80,
+    80
+   ],
+   "shuffled_circuits_exact": [
+    9,
+    80
+   ]
+  },
+  {
+   "run": "2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel",
+   "reference_circuits": 20,
+   "circuits_whose_selector_is_no_function": 0,
+   "operands": {
+    "s016-cplx": {
+     "wrong_labels": 0,
+     "labels": 4
+    },
+    "s016-real": {
+     "wrong_labels": 0,
+     "labels": 4
+    },
+    "s124-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s124-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-plain": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s412-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s808-cplx": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-real": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-sent": {
+     "wrong_labels": 0,
+     "labels": 8
+    }
+   },
+   "single_circuits_exact": [
+    80,
+    80
+   ],
+   "shuffled_circuits_exact": [
+    8,
+    80
+   ]
+  },
+  {
+   "run": "2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a",
+   "reference_circuits": 0,
+   "circuits_whose_selector_is_no_function": 0,
+   "operands": {
+    "s124-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s124-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s808-cplx": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-real": {
+     "wrong_labels": 0,
+     "labels": 8
+    }
+   },
+   "single_circuits_exact": [
+    100,
+    100
+   ],
+   "shuffled_circuits_exact": [
+    0,
+    100
+   ]
+  },
+  {
+   "run": "2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b",
+   "reference_circuits": 0,
+   "circuits_whose_selector_is_no_function": 0,
+   "operands": {
+    "s124-cplx": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s124-real": {
+     "wrong_labels": 0,
+     "labels": 16
+    },
+    "s808-cplx": {
+     "wrong_labels": 0,
+     "labels": 8
+    },
+    "s808-real": {
+     "wrong_labels": 0,
+     "labels": 8
+    }
+   },
+   "single_circuits_exact": [
+    100,
+    100
+   ],
+   "shuffled_circuits_exact": [
+    0,
+    100
+   ]
+  }
+ ]
+}

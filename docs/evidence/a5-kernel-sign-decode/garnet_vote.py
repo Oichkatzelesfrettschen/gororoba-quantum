@@ -67,11 +67,15 @@ def run_record(name: str) -> dict[str, Any]:
     pooled: dict[str, dict[str, list[Array]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     ideal: dict[tuple[str, str], Array] = {}
     single = [0, 0]
-    unfit, shuffled = 0, [0, 0]
+    references, unfit, shuffled = 0, 0, [0, 0]
     rng = np.random.default_rng(0)
     for entry, shots in zip(listed["circuits"], measured, strict=True):
+        parts = Path(entry["file"]).stem.split("-")
+        if len(parts) != 4 or parts[2] not in ("minus", "plus"):
+            references += 1
+            continue
+        operand, kind, arm, _ = parts
         circuit = json.loads((folder / entry["file"]).read_text(encoding="utf-8"))
-        operand, kind, arm, _ = Path(entry["file"]).stem.split("-")
         table = law(circuit)
         if bool(((table > 1e-6).sum(0) > 1).any()):
             unfit += 1
@@ -101,6 +105,7 @@ def run_record(name: str) -> dict[str, Any]:
         rows[operand] = {"wrong_labels": wrong, "labels": labels}
     return {
         "run": name,
+        "reference_circuits": references,
         "circuits_whose_selector_is_no_function": unfit,
         "operands": rows,
         "single_circuits_exact": single,

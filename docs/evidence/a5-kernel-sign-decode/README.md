@@ -36,6 +36,13 @@ noise. It is largest where votes reverse, so one job can show a label-dependent 
 
 The wires of different placements are uncorrelated within a shot: over 360 pairs the squared correlation is 1.02 times shot noise.
 
+### A prediction on jobs that took no part
+
+[prediction-garnet.md](prediction-garnet.md) was committed before the vote was computed on the five real IQM Garnet jobs of the A_5 kernel circuits; [garnet_vote.py](garnet_vote.py) writes
+[garnet-vote.json](garnet-vote.json). All three predictions hold: the selector is a function of the data bits in every circuit, every pooled operand and kind reads exactly in every job, and all 440 single circuits do.
+With the selector shuffled against the labels, 28 of 440 circuits still pass, all in the three jobs that hold the operand s016 with its two-value table.
+The jobs include the two of 2026-12-25 in which the contrast ratio showed a loss that stayed unexplained. The test is mild: these circuits have at most eight labels and a higher contrast than those on Heron.
+
 Limits. The outcome is a sample (x, f(x)) of a function that a table holds, so the circuit gives no advantage over reading the table. The vote needs
 about as many shots per label as the contrast demands, and at a contrast near 0.1 it fails. The records already hold a `sign_agreement` against the ideal signs, and
 the coset-block analysis a `nullity_estimate` that uses them; the vote uses none.
@@ -47,7 +54,7 @@ For a pair e_i, e_j of A_n the kernel dimension N counts the aligned pairs {k, k
 **Exact, finite.** For all 42,909 pairs of A_4 to A_8 this subset is an affine image of the initial segment {x < N}. The test looks for a half-space that holds the set, or that the set holds, and
 repeats on the rest one dimension down. So N alone fixes the set up to an affine map, and with it the Walsh spectrum. The algebraic degree is n - 1 - v_2(N) for N > 0, where v_2 is the exponent of 2 in N; the script checks this too.
 
-**Conjecture.** The same holds for every n >= 4. One pair whose set fails the test refutes it. Earlier results give the material for a proof: the recursion of the sign table in
+**Conjecture.** The same holds for every n >= 4. One pair whose set fails the test refutes it. A written proof by induction on the level exists outside this repository and awaits review. Earlier results give the material for a proof: the recursion of the sign table in
 [cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md), the degrees of the sign rows in [cd-sign-row-anf](../cd-sign-row-anf/README.md), and the bent sign table in gororoba-math `lean/GororobaMath/CayleyDickson/SignBent.lean`.
 
 ## Replay
@@ -55,4 +62,5 @@ repeats on the rest one dimension down. So N alone fixes the set up to an affine
 ```sh
 "$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py --check docs/evidence/a5-kernel-sign-decode/result.json
 "$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py --self-test
+"$PYTHON" docs/evidence/a5-kernel-sign-decode/garnet_vote.py --check docs/evidence/a5-kernel-sign-decode/garnet-vote.json
 ```
