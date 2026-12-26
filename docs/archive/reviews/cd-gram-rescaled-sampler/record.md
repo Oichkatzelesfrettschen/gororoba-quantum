@@ -89,15 +89,17 @@ Tier T3 (`workspace/review_tier.py`). Brief: [brief.md](brief.md). Each finding 
 
    The README states the self-test controls and leaves the mutant list to this record.
 
+3. **Stale README claims.** Fixed: the self-test paragraph matches the code (every degree; powers 1 and 2 by enumeration; the
+   wiring control to each truncation degree), the 0.267 bound names the three added series, the truncation degree names J up
+   to 148, and the R7 sentence names how the two routes differ.
+4. **Final-head verification.** Rerun after the regeneration: ruff, mypy on both files, 16 tests in 4.3 s (the row is cached),
+   the self-test in 2.6 s, --out 388 s and --check 390 s; the seconds files carry these values.
+
 ## Hosted Codex round, on 7b43fea3b
 
 1. **P1: the centered series moments are checked through the same series_values.** Confirmed: a series_values that drops odd
    degrees would pass, and the frontier control sees only even powers at even k. Fixed: the wiring control evaluates each
    series sampler's N by Horner over its absolute coefficients and its N E[X^2] / N^2 as the trace of the absolute series at
    the Kronecker matrix, by Horner on integer matrices, without series_values; the odd-degree mutant fails with
-   "centered: N and E[X^2] / N^2 by Horner", and the fifteen earlier mutants still fail.
-3. **Stale README claims.** Fixed: the self-test paragraph matches the code (every degree; powers 1 and 2 by enumeration; the
-   wiring control to each truncation degree), the 0.267 bound names the three added series, the truncation degree names J up
-   to 148, and the R7 sentence names how the two routes differ.
-4. **Final-head verification.** Rerun after the regeneration: ruff, mypy on both files, 16 tests in 4.3 s (the row is cached),
-   the self-test in 2.6 s, --out 388 s and --check 390 s; the seconds files carry these values.
+   "centered: N and E[X^2] / N^2 by Horner", and the fifteen earlier mutants still fail. full.yml ran green on the final
+   head 8da3fb47e (Actions run 51784740938).
