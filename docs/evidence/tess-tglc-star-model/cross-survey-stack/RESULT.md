@@ -26,8 +26,9 @@ the derivation replaces that interval in the record.
 The world has D_A = 169.7 and D_B = 15.9 per unit flux at unit noise, so survey B runs at noise variance
 0.0150 to hold both expected z at 3.5 with c_B = 0.4.
 
-The P6 level is 1.25e-5 against a normal tail of 3.2e-5: two pairings, one above the floor count. The 400
-controls per survey resolve a level near 1/401, so the value agrees with the tail and measures it coarsely.
+The P6 level is 1.25e-5, which is 2/160,001: one pairing reaches 4.0, where the normal tail of 3.2e-5
+expects about five. The 400 controls per survey resolve a level near 1/401, so the value meets the registered
+factor of 3 and measures the tail coarsely.
 
 ## AB309 combination
 
