@@ -6,6 +6,9 @@ and cell with its standard error, and the scatter of the five values in units of
 hold as many shots as the four copies of the fixed form, so the mean over the 70 choices of four compares equal shots.
 The rule is also applied with each placement left out.
 
+The loops run serially: all 700 values of the two echo settings with five placements take 9 ms (measured on a
+Linux x86-64 host with Python 3.14, 2026-12-26).
+
 Usage: "$PYTHON" scripts/kernel_echo_frames_placements.py RUN [--out FILE | --check FILE]
 """
 

@@ -22,9 +22,9 @@ The rule fixed before the run reads **both** (`analysis.json`). The prediction, 
 
 - Steady phases in the waits lower the contrast, and an echo restores a part of it.
 - Errors remain with the echo that act differently in each frame. The case names two sources: phase errors of the gates, and strong frequency offsets. In its
-  simulation offsets of 40 kHz read as both and lower the plain contrast to 0.04. The job reads 0.31, which lies between the simulated 0.35 at 10 kHz and 0.21 at
-  20 kHz, where offsets alone read as both in at most 0.06 of the trials. Offsets alone are therefore an unlikely cause. A ZZ phase that the echo leaves, or
-  leakage, may still contribute.
+  simulation offsets of 40 kHz read as both and lower the plain contrast to 0.04. The job reads 0.31, between the simulated 0.35 at 10 kHz and 0.21 at 20 kHz. At
+  those two sizes offsets alone read as both in 1 and 22 of 400 trials; sizes between them were not simulated. This suggests, and does not show, that offsets
+  alone are not the cause. A ZZ phase that the echo leaves, or leakage, may contribute.
 - The calibrated model of the submitted plan holds loss, relaxation and readout and gives 0.40 to 0.42. With both remedies it gives 0.398 where the job reads
   0.365. This job does not say why.
 

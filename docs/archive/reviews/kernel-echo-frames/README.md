@@ -86,5 +86,14 @@ The reader recomputed the gains and contrasts from `collect.json` with its own c
 | "0.03 to 0.04 of the contrast is missing" names no cell | Fixed: 0.365 against 0.398 of the model, both with echo and frames |
 | No check guards the figures of the result | Fixed: two gates replay the analysis and the values of the placements |
 | The errors per placement hold eight frames and the scatter holds four | Kept: the document gives the values without their errors, and scatter and error at equal shots |
-| Offsets are excluded within the model of the simulation alone | Stated: "unlikely", with the simulated shares |
-| A repeat on other placements is the cheapest test of the frames | Adopted as the falsifier of the exploratory claim |
+| Offsets are excluded within the model of the simulation alone | Stated as a suggestion, with the simulated shares |
+| A repeat on other placements is the cheapest test of the frames | Adopted as the falsifier in the result |
+
+## Result of the job: Codex, hosted round, head c6a486e0a
+
+| Finding | Disposition |
+|---|---|
+| P1: the claims land in the change that retains the run | Fixed: this change holds the run, its registers and its result; the two claims follow in a later one |
+| P1: the submitted case is edited after the run | Fixed: `CASE.md` and `case_meta.json` have the bytes of commit 2cd3c5650, from which the job was sent. `ci/seed_provenance.py --runtime` had refused the case for naming the seeds of its circuits, which the register gives to the code; it admits such a seed in a `case_meta.json` now, with two mutations in its self-test |
+| P1: the loop over the choices of four frames is serial without a recorded time | Fixed: 9 ms, recorded in the script |
+| P1: the share of "both" at 10 and 20 kHz does not bound the sizes between them | Fixed: the result gives the two simulated sizes and calls the inference a suggestion |

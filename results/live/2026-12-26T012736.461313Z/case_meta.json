@@ -14,6 +14,8 @@
     "value": 22
   },
   "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#57",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#58",
     "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#61",
     "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#62"
   ],
