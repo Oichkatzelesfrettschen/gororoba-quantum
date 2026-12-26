@@ -36,7 +36,7 @@ The job of 2026-12-26 on ibm_kingston holds five placements, each with and witho
 | frames | off | 12 on all five | 0 | 1.4 to 2.1 |
 | frames | on | 12 on all five | 0 | 1.2 to 2.1 |
 
-The prediction, which stood in a scratch script and was not committed, said that all ten fixed cells read 12; three without an echo do not. The label chi-square stays above 1 in every cell, with frames and an echo as well, and its source is open. The chi-square compares the contrast of the 32 labels of an arm with one common contrast and shot
+The prediction, which stood in a scratch script and was not committed, said that all ten fixed cells read 12; two without an echo do not, and a third has one reversed vote in an arm that the count leaves out. The label chi-square stays above 1 in every cell, with frames and an echo as well, and its source is open. The chi-square compares the contrast of the 32 labels of an arm with one common contrast and shot
 noise. It is largest where votes reverse, so one job can show a label-dependent error without frames. The frames hold twice the shots of the fixed copies, about 1,024 against 512 for a label and arm; every choice of four of the eight frames, at equal shots, still reverses no vote on any placement.
 
 The wires of different placements are uncorrelated within a shot: over 360 pairs the squared correlation is 1.02 times shot noise.
