@@ -31,5 +31,5 @@
     "data/output/audit/quantum-observable-contracts/source-inventory-clippy.log",
     "data/output/audit/quantum-observable-contracts/source-inventory-tests.log"
   ],
-  "normalization": "The home folder in these logs reads /home/worker, and archive entries carry no owner name; every other member keeps the bytes of the commit above."
+  "normalization": "The home folder in these logs reads /home/worker; the other 253 members keep the bytes of the archive as first retained. The repacked archive stores long paths in PAX headers."
 }
