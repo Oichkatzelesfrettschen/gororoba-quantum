@@ -109,10 +109,10 @@ min alpha, and N(a) = N(b) gives T1; the ultrametric inequality on sum a_i b_i =
 and b_i of the prescribed valuations, 0 where the valuation is inf. If the minimum e of alpha_i + beta_i is finite,
 attained on S with |S| >= 2, fix p in S, choose signs with a_i b_i > 0 on S \ {p}, and replace b_p by -(sum over i != p
 of a_i b_i) / a_p, of valuation e - alpha_p = beta_p. Scale b by lambda = sqrt(N(a) / N(b)), which exists in K, is
-positive and has valuation 0 by T1; the scaling keeps <a, b> = 0 and every beta_i. On 255 random patterns with
+positive and has valuation 0 by T1; the scaling keeps <a, b> = 0 and every beta_i. On 348 random patterns with
 valuations 0 to 3 or inf the script builds the orthogonal pair before the scaling (60 patterns, with N(a) and N(b) of
 equal valuation; the square root lies outside its finite normal forms) and shows that a pattern without T1 or without
-T2 admits none (195 patterns).
+T2 admits none (288 patterns).
 
 *Corollary 1.* The two octonion halves of a zero divisor of A_4(K) have equal valuation: no zero divisor mixes
 Archimedean classes between its halves. Proposed reading: this is one specification of the non-Archimedean
