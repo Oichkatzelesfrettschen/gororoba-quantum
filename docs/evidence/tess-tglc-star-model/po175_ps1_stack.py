@@ -197,7 +197,7 @@ def linear(data, header):
 def read_image(path):
     with fits.open(path) as hdus:
         hdu = next(h for h in hdus if h.data is not None)
-        return hdu.data.astype(float), hdu.header
+        return linear(hdu.data.astype(float), hdu.header), hdu.header
 
 
 def zero_point(header):
@@ -213,8 +213,7 @@ def exposure_maps(task):
         return None
     data, header = read_image(warp)
     deep, _ = read_image(stack)
-    middle, scatter = noise(data)
-    if not scatter > 0 or deep.shape != data.shape:
+    if deep.shape != data.shape:
         return None
     fwhm, color = FILTERS[row["filter"]]
     psf, scale = gaussian(fwhm), 10.0 ** (-0.4 * (22.5 + color - zero_point(header)))
@@ -227,6 +226,12 @@ def exposure_maps(task):
     ra, dec = float(row["ra"]), float(row["dec"])
     px, py = wcs.all_world2pix(ra + east / 3600 / math.cos(math.radians(dec)), dec + north / 3600, 0)
     static_middle, static_scatter = noise(deep)
+    smooth = fftconvolve(np.nan_to_num(deep - static_middle), psf, mode="same")
+    static = smooth > STATIC * static_scatter * math.sqrt((psf**2).sum())
+    # the sky level leaves the static sources out: with them it reads high, and every sum over the track low
+    middle, scatter = noise(np.where(static, np.nan, data))
+    if not scatter > 0:
+        return None
     clean = data - middle
     if bodies:
         yy, xx = np.mgrid[: data.shape[0], : data.shape[1]]
@@ -240,8 +245,6 @@ def exposure_maps(task):
             clean = clean + flux * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * sigma**2)) / (
                 2 * math.pi * sigma**2
             )
-    smooth = fftconvolve(np.nan_to_num(deep - static_middle), psf, mode="same")
-    static = smooth > STATIC * static_scatter * math.sqrt((psf**2).sum())
     good = np.isfinite(clean) & np.isfinite(deep) & ~static & (np.abs(np.nan_to_num(clean)) <= CLIP * scatter)
     inverse = good / scatter**2
     top = fftconvolve(np.where(good, clean, 0.0) * inverse, psf, mode="same") * scale
@@ -272,8 +275,8 @@ def bodies_for(magnitude):
     return out
 
 
-def scan(maps, mjd):
-    """Largest S and its offset for each cell."""
+def scan(maps, mjd, null=None):
+    """Largest S and its offset for each cell; the S of every offset of the other cells is appended to null."""
     steps = np.arange(-RADIUS, RADIUS + STEP / 2, STEP)
     dx, dy = (g.ravel() for g in np.meshgrid(steps, steps))
     keep = np.hypot(dx, dy) <= RADIUS
@@ -288,6 +291,8 @@ def scan(maps, mjd):
             top, weight = top + t[iy, ix], weight + w[iy, ix]
         s = np.where(weight > 0, top / np.sqrt(np.where(weight > 0, weight, 1.0)), -np.inf)
         k = int(np.argmax(s))
+        if null is not None and (cx, cy) != (0.0, 0.0):
+            null.append(s[np.isfinite(s)])
         if np.isfinite(s[k]):
             out[cx, cy] = (float(s[k]), float(dx[k]), float(dy[k]), float(top[k] / weight[k]), float(weight[k] ** -0.5))
     return out
@@ -296,13 +301,13 @@ def scan(maps, mjd):
 def prepared(work, body, bodies):
     rows = load_rows(work, body)
     maps = parallel.ordered_map(exposure_maps, [(work / "cutouts", r, bodies) for r in rows], min_items=2)
-    # neighboring sky cells overlap, so one exposure can have two warps of the same photons
-    held, seen = [], set()
+    # neighboring sky cells overlap, so one exposure can have two warps of the same photons; the fuller one is kept
+    best: dict[tuple[str, str], int] = {}
     for i, m in enumerate(maps):
         exposure = rows[i]["mjd"], rows[i]["filter"]
-        if m is not None and exposure not in seen:
-            seen.add(exposure)
-            held.append(i)
+        if m is not None and (exposure not in best or m[1].sum() > maps[best[exposure]][1].sum()):
+            best[exposure] = i
+    held = sorted(best.values())
     if not held:
         raise ValueError("no exposure gives a map")
     return [rows[i] for i in held], [maps[i] for i in held]
@@ -312,13 +317,17 @@ def search_stage(work, body, unblind):
     home = (0.0, 0.0)
     rows, maps = prepared(work, body, [])
     mjd = np.array([float(r["mjd"]) for r in rows])
-    found = scan(maps, mjd)
+    offsets: list[np.ndarray] = []
+    found = scan(maps, mjd, offsets)
     null = np.array([v[0] for c, v in found.items() if c != home])
     if len(null) < 40:
         raise ValueError(f"only {len(null)} null cells are covered")
     print(
         f"{body}: exposures {len(rows)}, null cells {len(null)} median {np.median(null):.2f} largest {null.max():.2f}"
     )
+    if offsets:
+        every = np.concatenate(offsets)
+        print(f"  S over all null offsets: mean {every.mean():.2f}, spread {every.std():.2f}")
     if body == "po175" and not unblind:
         found.pop(home, None)
         for magnitude in MAGNITUDES:

@@ -110,15 +110,50 @@ def test_a_static_source_is_masked(tmp_path):
     require(weight[half, half + 60] > 0.0)
 
 
+def test_s_has_zero_mean_and_unit_spread_on_white_noise(tmp_path):
+    rng = np.random.default_rng(39594)
+    r, shape = row(0), (ps1.PIXELS, ps1.PIXELS)
+    (_, warp), (_, stack) = ps1.cutouts(r)
+    fits.PrimaryHDU((100 + rng.normal(0, 3, shape)).astype(np.float32), sky_header()).writeto(tmp_path / warp)
+    fits.PrimaryHDU(rng.normal(0, 0.1, shape).astype(np.float32), sky_header()).writeto(tmp_path / stack)
+    top, weight = ps1.exposure_maps((tmp_path, r, []))
+    s = top[weight > 0] / np.sqrt(weight[weight > 0])
+    require(abs(s.mean()) < 0.1)
+    require(s.std() == pytest.approx(1.0, abs=0.07))
+
+
+def test_static_sources_do_not_shift_the_sky(tmp_path):
+    crowd = sum(source(400.0, 12.0 * i, 12.0 * j, 1.2) for i in range(-4, 5) for j in range(-4, 5))
+    means = []
+    for name, stars in (("empty", 0.0), ("full", crowd)):
+        folder = tmp_path / name
+        folder.mkdir()
+        store_pair(folder, row(0), 0, static=stars)
+        top, weight = ps1.exposure_maps((folder, row(0), []))
+        means.append((top[weight > 0] / np.sqrt(weight[weight > 0])).mean())
+    require(abs(means[1] - means[0]) < 0.15)
+
+
+def test_a_stored_stack_is_read_on_the_linear_scale(tmp_path):
+    header = sky_header()
+    header["BSOFTEN"], header["BOFFSET"] = 2.0, 1.0
+    counts = np.array([[-3.0, 0.0], [5.0, 400.0]])
+    stored = 2.5 / math.log(10) * np.arcsinh((counts - 1.0) / 4.0)
+    fits.PrimaryHDU(stored, header).writeto(tmp_path / "s.fits")
+    require(ps1.read_image(tmp_path / "s.fits")[0] == pytest.approx(counts))
+
+
 def test_two_warps_of_one_exposure_count_once(tmp_path):
     (tmp_path / "cutouts").mkdir()
     rows = [row(0), row(1), row(2, mjd=LAST)]
     for k, r in enumerate(rows):
         store_pair(tmp_path / "cutouts", r, k)
+    with fits.open(tmp_path / "cutouts" / ps1.cutouts(rows[0])[0][1], mode="update", memmap=False) as hdus:
+        hdus[0].data[: ps1.PIXELS // 2 - 20] = np.nan
     lines = ["image\tmjd\tfilter\tra\tdec"] + ["\t".join(r.values()) for r in rows]
     (tmp_path / "po175-exposures.tsv").write_text("\n".join(lines) + "\n")
     kept, maps = ps1.prepared(tmp_path, "po175", [])
-    require([r["image"] for r in kept] == [rows[0]["image"], rows[2]["image"]])
+    require([r["image"] for r in kept] == [rows[1]["image"], rows[2]["image"]])
     require(len(maps) == 2)
 
 
