@@ -522,3 +522,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [archive-lattice-point-tables/README.md](archive-lattice-point-tables/README.md) | agy Helium and Neon, opencode DeepSeek and the Advisor on the point-table section of the ChatGPT-archive note and its exact checks (PR 1457) |
 | [pr-keeps-fast-checks/README.md](pr-keeps-fast-checks/README.md) | A free opencode reader and the tier-three reader on `pr.yml` reduced to lint, types and spelling, with the test suites nightly in `full.yml` (PR 1454) |
 | [IQM job limits](iqm-job-limits/README.md) | The raised Emerald limits and who reads the earlier snapshot |
+| [formal-certificates-neutral-logs/README.md](formal-certificates-neutral-logs/README.md) | agy Neon, two free opencode readers and the Advisor on the neutral home folders in the retained contract archive (PR 1496) |
