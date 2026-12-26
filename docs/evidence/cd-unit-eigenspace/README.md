@@ -1,7 +1,8 @@
 # The unit eigenspace of left multiplication, and a theorem that fails at dimension 32
 
 For a doubly pure a of A_n put S_a = L_a^2 + |a|^2. Its kernel always holds the four-dimensional H_a = span(e_0, a, a u, u), with u = e_(2^(n-1)) the newest unit. Moreno (math/0512517, Theorem 3.5) states that for
-n >= 3 it holds a nonzero vector orthogonal to H_a as well, that is, 1 is in Spec(a). **At n = 5 this is false.** The element
+n >= 3 it holds a nonzero vector orthogonal to H_a as well, that is, 1 is in Spec(a). **At every n >= 5 this is false for almost every a**, by a lemma of Pixton (2009); see [Prior result](#prior-result). This record adds an
+explicit integer witness, the step where the proof fails and a Lean proof. At n = 5 the element
 
     a = e_1 + e_2 + e_12 + e_25,   |a|^2 = 4,
 
@@ -34,11 +35,18 @@ gororoba-math proves in Lean, at commit `bef39df32`, in `lean/GororobaMath/Cayle
 
 Not formalized: the sampled elements at n = 6 and 7, the element of Question 9.2, and the partners under "Open".
 
+## Prior result
+
+A. Pixton, "Alternators in the Cayley-Dickson algebras", Forum Mathematicum 21 (2009), 853-869 ([reading notes](../../notes/papers/pixton-2009-alternators.md)), studies Alt(a) = {x : a (a x) = (a a) x}, which is ker S_a for a pure a. The
+proof of his Lemma 4.3 shows that for every n >= 5 the least dimension of Alt(a) over nonzero doubly pure a is 4, taken on a Zariski-open dense set. H_a lies in Alt(a) and has dimension 4, so there ker S_a = H_a. Theorem 3.5
+and Corollary 3.6 of math/0512517 therefore fail at every n >= 5 for almost every doubly pure a. Pixton cites another paper of Moreno and does not remark on the contradiction. The existence of such elements is his result;
+the elements at n = 5, 6 and 7 here are explicit instances.
+
 ## Reconciliation with other statements
 
 - **An element of this kind is in print.** Question 9.2 of Biss, Christensen, Dugger and Isaksen (0905.2987) reports from a computer calculation that ((0, t), (t + i t, 1 + i + j)) of A_5 has the eigenvalue 1 with multiplicity 4. In coordinates
   it is e_12 + e_20 + e_21 + e_24 + e_25 + e_26, and the script confirms the multiplicity; this element is no zero divisor, while the witness above is one. The multiplicity contradicts Theorem 3.5, which the paper does not
-  remark. This record adds the contradiction, the integer certificate and the step where the proof fails. No printed correction was found; the search covered arXiv, OpenAlex and the web, and it is no proof of absence. The same paper cites a version by G. Moreno and C. González-Flores under this title, which was not available and is unread, so it may state the theorem otherwise.
+  remark. This record states the contradiction and adds the integer certificate and the step where the proof fails. No printed correction was found; the search covered arXiv, OpenAlex and the web, and it is no proof of absence. The same paper cites a version by G. Moreno and C. González-Flores under this title, which was not available and is unread, so it may state the theorem otherwise.
 - Biss, Christensen, Dugger and Isaksen (0905.2987, Proposition 3.13) state that 1 is an eigenvalue of every nonzero a. That is true: H_a itself lies in the eigenspace. Moreno's Spec(a) leaves H_a out.
 - The [associator record](../a5-associator-observables/README.md) proves rank S_a <= 28 at n = 5 and finds rank 28 at sampled points of six strata, which already excludes Theorem 3.5.
 - Corollaries 2.4 and 2.5 of the same paper, which other records use, do not depend on Theorem 3.5. Theorem 4.4 assumes that lambda is in Spec(a) and stands.
@@ -55,7 +63,6 @@ Not formalized: the sampled elements at n = 6 and 7, the element of Question 9.2
   skew reach rank 13 of 14 at n = 5.
 - What does not prove it. For z = a + i a v the law (a v) v = -a gives z (v + i) = 0. This decides nothing, since z . z = 0 makes L_z singular at every Stiefel element, and z and v + i are the two kernel vectors that always exist; a zero divisor
   needs two more. Vectors b orthogonal to H_a gave no zero divisor at sampled points of the witness.
-- An element with ker S_a = H_a for every n >= 5. The sample covers n = 5, 6 and 7.
 
 ## Replay
 
