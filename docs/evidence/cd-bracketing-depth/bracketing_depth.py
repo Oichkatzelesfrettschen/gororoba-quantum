@@ -240,6 +240,7 @@ def check():
     nonzero = sum(len(v - {0}) for v in eigenvalues.values())
     transient = sum(0 in v for v in eigenvalues.values())
     require(nonzero + transient < TERMS, "too few terms for the recurrence")
+    require(set(BASES) <= set().union(*eigenvalues.values()), "a base of the law is no eigenvalue")
     counts = defect_counts(found, TERMS)
     for level in range(1, TERMS + 1):
         require(counts[level] == {v: law(v, level) for v in DEFECT_LAW}, f"defect law at level {level}")
