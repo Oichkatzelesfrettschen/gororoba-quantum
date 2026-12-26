@@ -100,7 +100,8 @@ the bound, so 88 is attained exactly.
   32 and 64.
 - **Spectral relaxation.** The four spectral constraints give 104 at d = 32.
   The [quartic identity](../a5-quartic-maximum/README.md) gives the sharp 88.
-- **Open.** At d = 64 the maximum lies in [344,346] by [the mixed coefficient estimate](reflection.md).
+- **Settled since.** At d = 64 [the mixed coefficient estimate](reflection.md) gives the interval [344,346], and the
+  [majorization argument](../cd-gram-majorization/README.md) gives the maximum 344.
 
 ## Reflection across a doubling
 
