@@ -13,8 +13,8 @@ indicator of a set F, and L_a e_q = sum_p a_p s_n(p, q) e_(p XOR q) the left tab
    has degree n - 1 for n = 2 to 8. The associator sign f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) has degree n for
    n = 3 to 8, and its support has (D - 2)(D - 4)(D + 6)/2 points (168, 1848, 15960, 130200, 1046808, 8385048). Finite
    checks here. The row degree max(1, n - 1) is proved for every n by `sign_row_degree_all` of
-   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign stay open (item 1
-   below).
+   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign are proved for every n too (item 1 of the
+   open items names the proofs).
 2. **Pauli phase plus sparse flips (S2), proved for every n >= 3.** Row p of A_n is f_n(p, q) = c_p + u_p . q + 1_(F_p)(q)
    with (u, c, F) given by the recursion below from the octonion seed. Hence
    L_(e_p) = (-1)^(c_p) X^p Z^(u_p) (I - 2 Pi_(F_p)), a signed Pauli operator times a diagonal reflection of rank |F_p|.
@@ -139,9 +139,9 @@ arbitrary closest-affine choice; the count depends on the choice, 12 for the lex
 
 ## Open items
 
-1. S1 for general n: the degree of f_n (finite to n = 8) and of the associator sign (finite to n = 8) lacks a proof here. The row degree is
-   proved by `sign_row_degree_all` (sign-row ANF proof); it does not follow from the recursion above, which controls the flip sets and not
-   the algebraic normal form of 1_F.
+1. Closed: S1 holds for general n. The degree of f_n is proved in [the block sign record](../cd-block-sign-parity/README.md) ("The
+   algebraic degree") and the degree of the associator sign in
+   [the associator census](../../notes/topics/cd_associator_defect_census.md) (second corollary of Lemma 3).
 2. Attainment of max |F_p| = 2^(n-2) - 2: observed at n = 4 to 8 (result.json, `max_flips`); only the upper bound is proved.
 3. The closed form of |F_p| through the 2-adic valuation and a Gray-code index, reported by the red team, is not recomputed here.
 
