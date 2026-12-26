@@ -342,8 +342,9 @@ non-reduced tangent cone; arcs on the normalization replace them.
 ## What survives
 
 - E8-bar -> VB: Hilbert function equal to the quadric values through degree 5 at 32009 (h_5 = 266); the fiber
-  contains the geometrically irreducible degree-4 three-fold, certified over F_32009 by a dominant arc family; whether
-  the degree-3 component belongs to it is open, and the arcs of charts 3, 5 and 7 all land in the degree-4 component.
+  contains the geometrically irreducible degree-4 three-fold, certified over F_32009 by a dominant arc family, and the
+  degree-3 component, certified at both primes by arcs through a special point of the parametrization (A5-016); the
+  arcs of charts 3, 5 and 7 all land in the degree-4 component.
 - X-: Hilbert function equal to the quadric values through degree 5 at 32009 (h_5 = 417); V(K2) has one irreducible reduced support of projective dimension 3 and degree 12 inside a P^11, and the fiber
   has 3 nilpotent linear directions; the fiber's support lies in that threefold and equals it only with an arc
   certificate, and the nilpotent part needs a scheme-theoretic construction rather than arcs.

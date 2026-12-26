@@ -188,7 +188,9 @@ D = 16 table also in a process where `import quaternion` fails
   octonions, one split doubling), and no signed relabeling joins them. Its even-parity
   units e0, e3, e5, e6, e9, e10, e12, e15 all square to -1 and close into a
   positive-definite quadratic algebra that breaks alternativity on 144 basis triples, so it
-  is not the octonions. Whether the two split sedenion algebras are isomorphic is open.
+  is not the octonions. The two split sedenion algebras are not
+  isomorphic over the reals: tr(XY) on the derivations has signature (8, 6) here and (0, 14) there
+  ([interplay](../interplay.md)).
 
 ## TRAPS
 
