@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 
+import numpy as np
 import pytest
 from gororoba_quantum.cd_core import cd_sign
 
@@ -109,6 +110,24 @@ def test_the_relators_separate_the_basis_vectors_from_level_three_on(n: int) -> 
         reversed_order_fails |= [x ^ y for (_, x), (_, y) in zip(*other, strict=True)] != pair
     require(len(set(zip(*signs, strict=True))) == (half if n >= 3 else 1), "separation of b mod t")
     require(reversed_order_fails == (n >= 4), "order of the product")
+
+
+def test_the_group_at_level_three_has_the_order_and_spans_the_matrix_algebra() -> None:
+    f = exponent(3)
+    units = [tuple(columns(f, a)) for a in range(1, 8)]
+    group, frontier = set(units), list(units)
+    while frontier:
+        fresh = {tuple(product(list(g), list(u))) for g in frontier for u in units} - group
+        group |= fresh
+        frontier = list(fresh)
+    require(len(group) == 2 ** (4 + 3), "group order")
+    rows = []
+    for g in group:
+        flat = [0] * 64
+        for column, (row, sign) in enumerate(g):
+            flat[8 * row + column] = -1 if sign else 1
+        rows.append(flat)
+    require(int(np.linalg.matrix_rank(np.array(rows, dtype=float))) == 64, "span")
 
 
 @pytest.mark.parametrize(("n", "k"), [(4, 3), (5, 3), (5, 4)])

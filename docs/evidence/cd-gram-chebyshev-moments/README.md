@@ -56,18 +56,21 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    Both hold at every n >= 3. The order is in the literature: Kirshtein ([1207.4230](../../notes/1207.4230.md)) gives the
    left inner mapping group of the loop Q_n = {+-e_i} the order 2^(2^(n-1) - 1) (Theorem 34) and the left multiplication
    group |Q_n| = 2^(n+1) times that order (Lemma 10). The theorem is printed without n >= 3, fails at n = 2, and its upper
-   bound needs the parity step that the note records. Q_n holds -1 and L_(e_i)^2 = -I for i > 0, so the matrix group is that
+   bound needs the parity step that the linked note derives. Q_n holds -1 and L_(e_i)^2 = -I for i > 0, so the matrix group is that
    group. The span follows from the closed form of the [sign](../cd-block-sign-parity/README.md). Put t = 2^(n-1) and
    0 < a' < t. The product L_(a xor a')^(-1) L_a L_(a') is diagonal, and its sign at e_b has the exponent
    D_a(b) = f(a', b) + f(a, a' xor b) + f(a xor a', b). The top bit of a enters f(a, b) through
    a_(n-1) (d(b mod t) + b_(n-1)) alone, so D_a + D_(a+t) = [b mod t = 0] + [b mod t = a']. For n >= 3 these signs tell any
    two values of b mod t apart: take a' equal to a nonzero one of them if the other is nonzero too, and a' different from the
-   nonzero one if the other is 0. L_1 L_2 L_3 is diagonal and anticommutes with L_t, which maps e_b to +-e_(b xor t), so
-   it takes opposite values at b and b xor t. The group that these diagonal sign matrices generate therefore has 2^n
-   distinct characters at the basis vectors; distinct characters of a finite abelian group are linearly independent, so its
-   span is every diagonal matrix. The L_a permute the basis vectors transitively up to sign, so the span of the whole group is
-   the full matrix algebra. The [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) reads the order by the rank
-   of the diagonal exponents, and their separation of the basis vectors, at n = 3 to 5.
+   nonzero one if the other is 0. L_1 L_2 L_3 is diagonal since 1 xor 2 xor 3 = 0. For p = 1, 2, 3 and q < t the
+   closed form gives
+   f(p, q xor t) + f(p, q) = d(p) d(q) d(p xor q). Along q, q xor 3, q xor 1 the three terms sum to
+   d(q) d(q xor 3) + d(q xor 3) d(q xor 1) + d(q xor 1) d(q) = 1 modulo 2, since at most one of the three arguments is 0, so
+   L_1 L_2 L_3 takes opposite values at q and q xor t. The products of these diagonal sign matrices therefore tell all 2^n
+   basis vectors apart. The products separate points and hold the identity, so their real span, an algebra of diagonal matrices, is every
+   diagonal matrix. The L_a permute the basis vectors transitively up to sign, so with the diagonal matrix units the span of the
+   whole group is the full matrix algebra. The [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) reads the
+   order by the rank of the diagonal exponents and their separation of the basis vectors at n = 3 to 5, and the span at n = 3.
 6. **Truncation degree (G6, holds).** The absolute monomial coefficients of T_k sum to p_k, p_k = 2 p_(k-1) + p_(k-2),
    for k < 60. At n = 8, with J the least degree from which every monomial partial sum of tr T_k(A / m^2) / 2^n stays
    within 1/1000 of its value:

@@ -66,7 +66,7 @@ a and c enter through one parity.
 
 **Corollary (degree).** For n >= 3 the exponent of omega_n, a Boolean function of 3n bits, has algebraic degree n. Its lift adds
 A u + B v + C w, and each kappa(x, y) = 1 + [x = 0] + [y = 0] + [x = y] has degree at most n - 1 in the lower n - 1 bits, so
-the degree is at most n by induction. The top bit u of a enters through u kappa(b, c) alone, and the monomial u b_0 c_1 ...
+the degree is at most n by induction from omega_2 = 0. The top bit u of a enters through u kappa(b, c) alone, and the monomial u b_0 c_1 ...
 c_(n-2) has coefficient 1 there: [b = c], the product of 1 + b_j + c_j, holds b_0 c_1 ... c_(n-2) once, and the indicators of
 b = 0 and c = 0 hold no monomial in both b and c. The [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) checks both
 corollaries at small n.
