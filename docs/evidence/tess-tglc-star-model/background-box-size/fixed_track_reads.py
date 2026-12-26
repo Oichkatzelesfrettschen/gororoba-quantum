@@ -5,12 +5,14 @@ hole, masks along the tracks, the own-track spread, the trial tracks by distance
 Usage: python fixed_track_reads.py score TABLES [--check]
        python fixed_track_reads.py level
        python fixed_track_reads.py record12 TRACKS
+       python fixed_track_reads.py setting TRACKS
 
 score writes TABLES/fixed-track-summary.tsv and TABLES/ring-median-summary.tsv from the per-target tables and prints
 both; --check compares the retained files with the recomputation and writes nothing. level prints the white-noise
 cost of subtracting a local mean from a matched filter, with and without the central pixels in the mean. record12
 prints every line of record 12 and its amendments for the fixed-track table TRACKS of one CCD: the line, its value
-and held, failed, counts against or not evaluable.
+and held, failed, counts against or not evaluable. setting prints the forward peaks of TRACKS that set a forward
+maximum of record 12, which get the catalog check before a line on those maxima is read.
 
 The per-target tables hold what the card runs measured at a fixed place and trial track, the place and track of a
 7 by 7 snr peak. The runs call prepare_core, GpuStack.stack and empirical_null of blind_search_ccd.py and are not part
@@ -327,6 +329,20 @@ def body_readings(bodies: Rows) -> Rows:
         if r["name"] not in best or float(r["snr_b7"]) > float(best[r["name"]]["snr_b7"]):
             best[r["name"]] = r
     return list(best.values())
+
+
+def setting_peaks(tracks: Rows) -> Rows:
+    """The forward peaks that set F or an F_s of record 12: the largest forward peak of READ_FLOOR or more of the CCD
+    and of each shell, among all of them and among those within the cut, every peak at a shared maximum. A peak of
+    kind body sets none."""
+    forward = [r for r in tracks if r["kind"] in ("forward", "new")]
+    out: Rows = []
+    for group in (forward, *([r for r in forward if shell(r) == s] for s in (1, 2, 3, 4))):
+        for rows in (group, [r for r in group if omega(r) <= WEIGHT_CUT]):
+            top = max((float(r["snr_b7"]) for r in rows), default=0.0)
+            if top >= READ_FLOOR:
+                out += [r for r in rows if float(r["snr_b7"]) == top and r not in out]
+    return out
 
 
 def record_12(tracks: Rows) -> list[tuple[str, str, str]]:
@@ -708,6 +724,10 @@ def main() -> None:
             print(text, end="")
     elif command == "level" and not args:
         print(level_table(), end="")
+    elif command == "setting" and len(args) == 1:
+        columns = ("core", "column", "row", "delta_au", "snr_b7")
+        peaks = setting_peaks(read(Path(args[0])))
+        print("".join("\t".join(row) + "\n" for row in [columns, *([r[c] for c in columns] for r in peaks)]), end="")
     elif command == "record12" and len(args) == 1:
         print(
             "".join("\t".join(row) + "\n" for row in [("line", "value", "verdict"), *record_12(read(Path(args[0])))]),

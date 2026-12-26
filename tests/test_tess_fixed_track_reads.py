@@ -3,11 +3,13 @@ the retained summaries against their tables."""
 
 from __future__ import annotations
 
+import io
 import math
 import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -919,6 +921,37 @@ class RecordTwelve(unittest.TestCase):
             "F_1_after_cut": ("6.0416", "reported"),
         }
         self.assertEqual({name: found[name] for name in expected}, expected)
+
+    def test_the_peaks_that_set_a_forward_maximum(self) -> None:
+        def places(rows: list[dict[str, str]]) -> list[str]:
+            return [r["column"] for r in ftr.setting_peaks(rows)]
+
+        base = second_ccd()
+        # 300 sets F before the cut and lies above it; 301 sets F after it. Both lie in shell 1; the body sets none.
+        self.assertEqual(places(base), ["300", "301"])
+        third = track("forward", 1.0, 310, snr=5.6, delta=60.0)
+        low = track("forward", 1.0, 311, snr=5.4, delta=80.0)
+        self.assertEqual(places([*base, third, low]), ["300", "301", "310"])
+        level = track("forward", 1.0, 312, snr=6.8)
+        self.assertEqual(places([*base, level]), ["300", "301", "312"])
+        heavy = {**track("forward", 1.0, 313, snr=6.9, delta=60.0), "weight_b7": "12"}
+        self.assertEqual(places([*base, third, heavy]), ["300", "301", "313", "310"])
+        at_floor = track("forward", 1.0, 314, snr=5.5, delta=80.0)
+        self.assertEqual(places([*base, at_floor]), ["300", "301", "314"])
+        as_new = {**track("forward", 1.0, 315, snr=8.0), "kind": "new"}
+        self.assertEqual(places([*base, as_new]), ["315"])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "tracks.tsv"
+            rows = [*base, third]
+            path.write_text("".join("\t".join(r) + "\n" for r in [list(rows[0]), *(list(r.values()) for r in rows)]))
+            out = io.StringIO()
+            with mock.patch.object(sys, "argv", ["fixed_track_reads.py", "setting", str(path)]), redirect_stdout(out):
+                ftr.main()
+        self.assertEqual(
+            out.getvalue(),
+            "core\tcolumn\trow\tdelta_au\tsnr_b7\n0,0\t300\t5\t33.0\t7.4000\n0,0\t301\t5\t33.0\t6.8000\n"
+            "0,0\t310\t5\t60.0\t5.6000\n",
+        )
 
     def test_the_command_prints_one_row_a_line(self) -> None:
         with mock.patch.object(sys, "argv", ["fixed_track_reads.py", "record12", str(TABLES / "fixed-tracks.tsv")]):
