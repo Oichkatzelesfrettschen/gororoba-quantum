@@ -55,3 +55,11 @@ Checks on d3f405003: the pinned `ruff format`, `ruff check` and `mypy` on the fo
 `background_box_size.py score tables --check`, `scripts/check_markdown_links.py` and `ci/check_us_spelling.py` each exit 0.
 
 Not read by a reader other than the Advisor: prediction record 7 and the corner paragraph of RESULT.md, added in 9095a6de2.
+
+Hosted Codex round on cd7ee8f29: completed with no finding; lint, types and spelling pass on that head.
+
+Correction after the round, by the author from the engine source: a hypothesis paragraph of RESULT.md added in d3f405003 stated
+that the CCD-median variance ratio alone raises every snr by 3.1 percent at 7 by 7. The stage 3 snr divides the robust score by
+the spread of 24 fixed-track scores pooled over the neighborhood, so a common fall of the variance cancels. The paragraph is
+replaced by the statement of that normalization, the robust scores at the new peaks, and two labeled hypotheses with their
+falsifiers. No reader has read the replacement.

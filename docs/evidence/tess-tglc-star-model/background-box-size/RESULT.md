@@ -85,21 +85,28 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   maximum of the core that holds (62, 345) and (105, 271) rises from 6.066 at 15 by 15 to 6.663, 6.727, 7.093 and 8.128, by 34 percent
   where the median core rises by 4.8 ([reverse-core-maxima tables](tables/reverse-core-maxima-b15.tsv)). (1844, 805) lies
   elsewhere on the CCD.
-- **The corner is distinct in its pixel variance; whether that accounts for its peaks is not decided (measured, prediction first;
-  record 7).** The median over a core's pixels of the pixel variance under 7 by 7 relative to 15 by 15 is 0.894 and 0.921 in the two
-  corner cores, the two lowest of the 64 (CCD median 0.941, largest 0.950), and 0.823 and 0.858 at 5 by 5 (median 0.882), again the
-  two lowest. The prediction held: both cores among the four lowest at 7 by 7. The excess of the corner over other cores is small: its
-  median is lower by 2 to 7 percent than the median core's, 1.1 to 3.5 percent in snr, and its 10th percentile of the ratio (0.682
-  and 0.744 at 7 by 7) lies near that of the core of (1844, 805) (0.778), which ranks 46th of 64. Within every core, though, a tenth
-  of the pixels lose a fifth of their variance or more at 7 by 7 (12 to 21 percent in snr over the 64 cores, 13 at the median core,
-  16 and 21 in the corner cores), which reaches the rise of the corner core's reversed maximum (17 percent at 7 by 7, 34 at 5 by 5),
-  and a maximum selects pixels. The ratio along the tracks of the peaks
-  is not measured. The ratios are not retained here.
-- **hypothesis: the variance estimate falls faster than the noise of the stacked sums.** At a fixed residual the CCD-median
-  variance ratio alone raises every snr by 3.1 percent at 7 by 7 and 6.5 percent at 5 by 5, of the size of the rise of the reversed
-  pass (4.1 and 4.8 percent), and a null whose normalization follows its noise would not move with the noise level. The rival is a
-  whiter residual with more independent trials. Cheapest test: the spread of snr over trial tracks drawn at random in the reversed
-  pass at each size, which stays at one size under the rival and grows under this hypothesis. Not run.
+- **The corner is distinct in its pixel variance (measured, prediction first; record 7).** The median over a core's pixels of the
+  pixel variance under 7 by 7 relative to 15 by 15 is 0.894 and 0.921 in the two corner cores, the two lowest of the 64 (CCD median
+  0.941, largest 0.950), and 0.823 and 0.858 at 5 by 5 (median 0.882), again the two lowest. The prediction held: both cores among
+  the four lowest at 7 by 7. Within a core the ratio spreads: its 10th percentile is 0.682 and 0.744 in the corner cores and 0.780 at
+  the median core. The pixel variance is the squared 1.4826 MAD over bins of the residual itself, so a lower value is a lower
+  measured scatter of that pixel. The ratios are not retained here.
+- **How the variance enters snr (engine source).** snr is the robust score less the mean, over the spread, of the robust scores of
+  24 fixed trial tracks pooled over 50 pixels either way (`empirical_null`). A fall of the variance common to that neighborhood
+  cancels in snr. What moves snr is the variation of the fall inside the neighborhood and the fall of the null spread itself where
+  a smaller box removes correlated background. In the search tables of the runs (not retained here) the robust score at the new
+  peaks moves little from 15 by 15 to 7 by 7 (9.50 to 9.42 at (154, 137); 11.08 at (105, 272) to 11.85 at (105, 271)), while the
+  ratio of robust to snr falls from 1.59 to 1.32 and from 1.77 to 1.56; at the two bodies it falls from 1.31 to 1.23 and from 1.39
+  to 1.24. The snr gain of the new peaks comes mostly through the null terms, and those terms are largest in the corner at 15 by 15.
+- **hypothesis: the pooled null spread understates the spread of the tracks that peak in the corner.** The null spread is measured
+  on 24 tracks drawn over all trials. Falsifier: the spread of a peak's own track over the same neighborhood equals the null spread
+  at that place within 10 percent, at 15 by 15 and at 7 by 7. Not run.
+- **hypothesis: the rise of the reversed pass over the CCD is a rise in the number of independent trials.** A whiter residual
+  correlates neighboring places and tracks less. Support, computed after the runs from the 200 largest reversed peaks of each core
+  (not retained here): the paired rise of the k-th peak at 7 by 7 grows toward lower peaks, 3.4 +- 0.3 percent at the 10th and 4.8
+  +- 0.2 at the 200th, as a Gaussian tail with about 2.7 times the trials gives (3.4 and 4.8); the largest peak (3.8 +- 0.7) does
+  not separate that from a flat rise. Under this reading a threshold scaled with the null is the matched comparison. Falsifier: a
+  flat or falling rise between the 10th and the 100th peak at 9 by 9 and 5 by 5 in another CCD.
 
 ## Which size
 
@@ -177,6 +184,6 @@ earlier revision, whose `faint` is the one committed:
   null scales are summaries of one reversed pass a size.
 - The injections sit on the grid7 lattice; depth off the lattice is not measured.
 - 13 by 13 has forced scores and no search; 5, 7 and 9 have no CCD 4 search.
-- Not run: a CCD 4 faint-injection search at 9 and 7; the variance ratio along the tracks of the corner's peaks; the spread of snr
-  over random reversed tracks at each size; a fit of the null tail.
+- Not run: a CCD 4 faint-injection search at 9 and 7; the own-track spread at the new peaks against the null spread; the rise by
+  rank of the reversed peaks in another CCD; a fit of the null tail.
 - The search default and the retained passes stay on 15 by 15.
