@@ -109,10 +109,10 @@ min alpha, and N(a) = N(b) gives T1; the ultrametric inequality on sum a_i b_i =
 and b_i of the prescribed valuations, 0 where the valuation is inf. If the minimum e of alpha_i + beta_i is finite,
 attained on S with |S| >= 2, fix p in S, choose signs with a_i b_i > 0 on S \ {p}, and replace b_p by -(sum over i != p
 of a_i b_i) / a_p, of valuation e - alpha_p = beta_p. Scale b by lambda = sqrt(N(a) / N(b)), which exists in K, is
-positive and has valuation 0 by T1; the scaling keeps <a, b> = 0 and every beta_i. On 255 random patterns with
+positive and has valuation 0 by T1; the scaling keeps <a, b> = 0 and every beta_i. On 348 random patterns with
 valuations 0 to 3 or inf the script builds the orthogonal pair before the scaling (60 patterns, with N(a) and N(b) of
 equal valuation; the square root lies outside its finite normal forms) and shows that a pattern without T1 or without
-T2 admits none (195 patterns).
+T2 admits none (288 patterns).
 
 *Corollary 1.* The two octonion halves of a zero divisor of A_4(K) have equal valuation: no zero divisor mixes
 Archimedean classes between its halves. Proposed reading: this is one specification of the non-Archimedean
@@ -198,7 +198,7 @@ v(a) + v(b), which is L3 by the ultrametric inequality. The first gives v(N(p) -
 this exceeds 2 v(a), while L1 puts the least valuation of a in p or q', so N(p) and N(q') both have valuation 2 v(a).
 The exchange of a and b follows from (b, -a)(c, d) = 0.
 
-The script checks the inequality on 113 zero divisors of A_5 with two nonzero halves. It is sharp in the sizes it
+The script checks the inequality on 107 zero divisors of A_5 with two nonzero halves. It is sharp in the sizes it
 compares: (e_1 + e_10 + t e_8, t e_1) and (e_1 + e_10 + t e_2, t e_1) have nullity 4 at t = 1/10, and with the second
 half divided by 1000 both have full rank. It also checks a second route to the spectral bound: the norm defect of the
 sedenion product ([verified results](chatgpt-archive-verified-results.md)) is 4 f
