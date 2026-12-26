@@ -1,0 +1,196 @@
+statistic	value
+targets	639
+targets_injected	254
+targets_reversed	192
+targets_forward	186
+targets_body	4
+targets_new	3
+band_low	0.708
+band_high	1.179
+rho_median_injected	0.888
+rho_median_reversed	0.883
+rho_median_forward	0.867
+rho_median_body	0.948
+rho_median_new	0.704
+rho_body_345_1243	0.889
+rho_body_1501_1121	1.067
+rho_body_1433_1998	0.968
+rho_body_1988_713	0.929
+rho_new_154_137	0.429
+rho_new_105_271	0.732
+rho_new_1844_805	0.704
+outside_band_injected	14
+outside_band_reversed	43
+outside_band_forward	49
+outside_band_body	0
+outside_band_new	2
+flux_not_positive_injected	0
+flux_not_positive_reversed	1
+flux_not_positive_forward	1
+flux_not_positive_body	0
+flux_not_positive_new	0
+retention_median_b15	0.813
+retention_median_b7	0.732
+injected_peak_at_injected_place	247
+omega_min_injected	0.950
+omega_max_injected	1.211
+omega_median_injected	1.002
+omega_median_reversed	1.020
+omega_median_forward	1.015
+omega_body_345_1243	0.999
+omega_body_1501_1121	1.021
+omega_body_1433_1998	1.024
+omega_body_1988_713	0.996
+omega_new_154_137	1.244
+omega_new_105_271	1.609
+omega_new_1844_805	2.974
+weight_cut_from_injections	1.048
+above_weight_cut_injected	7
+above_weight_cut_reversed	63
+above_weight_cut_forward	47
+above_weight_cut_body	0
+above_weight_cut_new	3
+large_snr_reversed	22
+large_snr_inside_band_reversed	14
+large_snr_above_weight_cut_reversed	14
+large_snr_forward	23
+large_snr_inside_band_forward	17
+large_snr_above_weight_cut_forward	10
+snr_max_reversed	7.0925
+snr_max_within_weight_cut_reversed	7.0925
+snr_max_forward	7.5883
+snr_max_within_weight_cut_forward	7.0481
+robust_gain_median_injected	0.981
+robust_gain_median_reversed	1.067
+robust_gain_median_forward	1.069
+robust_gain_median_reversed_above_weight_cut	1.022
+robust_gain_median_reversed_within_weight_cut	1.088
+recovered_injections	188
+recovered_injections_above_weight_cut	3
+recovered_band_low	0.765
+recovered_band_high	1.121
+outside_recovered_band_injected	26
+outside_recovered_band_reversed	57
+outside_recovered_band_forward	65
+outside_recovered_band_body	0
+outside_recovered_band_new	3
+fourth_shell_injected	45
+above_weight_cut_fourth_shell_injected	1 of 45
+above_weight_cut_nearer_injected	6 of 209
+fourth_shell_reversed	123
+above_weight_cut_fourth_shell_reversed	47 of 123
+above_weight_cut_nearer_reversed	16 of 69
+fourth_shell_forward	111
+above_weight_cut_fourth_shell_forward	29 of 111
+above_weight_cut_nearer_forward	18 of 75
+large_snr_fourth_shell_reversed	18
+large_snr_fourth_shell_forward	18
+forward_above_weight_cut_near_reversed_peak	8 of 50
+forward_within_weight_cut_near_reversed_peak	6 of 139
+forward_near_reversed_peak_exact_one_sided	0.0115
+reversed_above_weight_cut_near_forward_peak	10 of 63
+reversed_within_weight_cut_near_forward_peak	3 of 129
+reversed_near_forward_peak_exact_one_sided	0.0010
+nearest_reversed_px_new_154_137	23.0
+nearest_reversed_px_new_105_271	85.6
+nearest_reversed_px_new_1844_805	64.1
+weight_over_typical_b15_body_345_1243	1.0331
+weight_over_typical_b15_body_1501_1121	0.8947
+weight_over_typical_b15_body_1433_1998	0.9642
+weight_over_typical_b15_body_1988_713	1.1069
+weight_over_typical_b15_new_154_137	0.6312
+weight_over_typical_b15_new_105_271	1.1486
+weight_over_typical_b15_new_1844_805	0.0024
+weight_over_typical_b15_min_reversed	0.2075
+weight_over_typical_b15_min_injected	0.6647
+weight_over_typical_b7_body_345_1243	1.0325
+weight_over_typical_b7_body_1501_1121	0.9138
+weight_over_typical_b7_body_1433_1998	0.9869
+weight_over_typical_b7_body_1988_713	1.1025
+weight_over_typical_b7_new_154_137	0.7849
+weight_over_typical_b7_new_105_271	1.8480
+weight_over_typical_b7_new_1844_805	0.0073
+weight_over_typical_b7_min_reversed	0.2221
+weight_over_typical_b7_min_injected	0.6669
+retention_median_b15_core_column_0	1.011
+rho_median_core_column_0	0.826
+retention_median_b15_core_column_1	0.821
+rho_median_core_column_1	0.878
+retention_median_b15_core_column_2	0.749
+rho_median_core_column_2	0.895
+retention_median_b15_core_column_3	0.849
+rho_median_core_column_3	0.866
+retention_median_b15_core_column_4	0.818
+rho_median_core_column_4	0.877
+retention_median_b15_core_column_5	0.770
+rho_median_core_column_5	0.909
+retention_median_b15_core_column_6	0.813
+rho_median_core_column_6	0.893
+retention_median_b15_core_column_7	0.810
+rho_median_core_column_7	0.912
+largest_unlisted_bound_reversed	6.7841
+largest_unlisted_bound_forward	6.5405
+masked_box_weight_share_105_271	0.0000
+masked_box_weight_share_154_137	0.0000
+masked_box_weight_share_1844_805	0.0161
+masked_box_weight_share_median_injected	0.0000
+masked_box_weight_share_largest	0.2579
+masked_box_weight_share_largest_at	reversed 62 345
+mask_in_reach_score_share_105_271	0.0000
+mask_in_reach_score_share_154_137	0.0000
+mask_in_reach_score_share_1844_805	0.1261
+mask_in_reach_score_share_median_injected	0.0000
+mask_in_reach_score_share_largest	0.6570
+mask_in_reach_score_share_largest_at	reversed 62 345
+own_track_over_null_b15_new_105_271	1.048
+own_track_over_null_b7_new_105_271	1.069
+own_track_over_null_b15_new_154_137	0.998
+own_track_over_null_b7_new_154_137	1.016
+own_track_over_null_b15_new_1844_805	1.147
+own_track_over_null_b7_new_1844_805	1.195
+own_track_over_null_b15_body_1433_1998	1.025
+own_track_over_null_b7_body_1433_1998	1.034
+own_track_over_null_b15_body_1988_713	1.071
+own_track_over_null_b7_body_1988_713	1.064
+own_track_over_null_b15_reversed_62_345	1.122
+own_track_over_null_b7_reversed_62_345	1.156
+own_track_over_null_b15_reversed_212_117	1.169
+own_track_over_null_b7_reversed_212_117	1.209
+own_track_over_null_b15_reversed_1908_801	1.101
+own_track_over_null_b7_reversed_1908_801	1.077
+residual_mask_added_pixels_largest	874
+residual_mask_score_share_change_largest	0.0000
+trial_tracks	15946
+trial_tracks_fourth_shell	652
+shell_null_cores_b7	4
+shell_null_over_engine_b7_shell1	0.961 to 0.966
+shell_null_over_engine_b7_shell2	0.999 to 1.003
+shell_null_over_engine_b7_shell3	1.058 to 1.072
+shell_null_over_engine_b7_shell4	1.124 to 1.178
+shell_null_rising_cores_b7	4
+shell_null_cores_b15	4
+shell_null_over_engine_b15_shell1	0.948 to 0.966
+shell_null_over_engine_b15_shell2	0.999 to 1.004
+shell_null_over_engine_b15_shell3	1.057 to 1.089
+shell_null_over_engine_b15_shell4	1.079 to 1.162
+shell_null_rising_cores_b15	4
+middle_median_snr_change_b15_reversed_62_345	+0.004
+middle_median_snr_change_b15_reversed_176_474	+0.000
+middle_median_snr_change_b15_reversed_235_389	-0.000
+middle_median_snr_change_b7_reversed_62_345	-0.031
+middle_median_snr_change_b7_reversed_176_474	-0.001
+middle_median_snr_change_b7_reversed_235_389	-0.000
+middle_median_snr_change_b5_reversed_62_345	-0.057
+middle_median_snr_change_b5_reversed_176_474	-0.001
+middle_median_snr_change_b5_reversed_235_389	-0.000
+middle_median_snr_change_b15_reversed_212_117	-0.012
+middle_median_snr_change_b15_reversed_131_138	+0.001
+middle_median_snr_change_b15_reversed_111_136	+0.000
+middle_median_snr_change_b7_reversed_212_117	-0.028
+middle_median_snr_change_b7_reversed_131_138	+0.004
+middle_median_snr_change_b7_reversed_111_136	+0.001
+middle_median_snr_change_b5_reversed_212_117	-0.164
+middle_median_snr_change_b5_reversed_131_138	+0.005
+middle_median_snr_change_b5_reversed_111_136	+0.002
+middle_median_snr_change_largest	-0.164
+middle_median_snr_change_largest_at	reversed 212 117 b5
