@@ -97,3 +97,21 @@ The reader recomputed the gains and contrasts from `collect.json` with its own c
 | P1: the submitted case is edited after the run | Fixed: `CASE.md` and `case_meta.json` have the bytes of commit 2cd3c5650, from which the job was sent. `ci/seed_provenance.py --runtime` had refused the case for naming the seeds of its circuits, which the register gives to the code; it admits such a seed in a `case_meta.json` now, with two mutations in its self-test |
 | P1: the loop over the choices of four frames is serial without a recorded time | Fixed: 9 ms, recorded in the script |
 | P1: the share of "both" at 10 and 20 kHz does not bound the sizes between them | Fixed: the result gives the two simulated sizes and calls the inference a suggestion |
+
+## Claims: Helium medium, head 14b951099: fix first
+
+| Finding | Disposition |
+|---|---|
+| The gain that random frames need is 0.0215 and reads 0.021 | Fixed: 0.02153 rounds to 0.022 in the result and the claim |
+| 0.398 and 0.0206 stand in a claim whose evidence omits their files | Fixed: `record.json`, `placements.json` and the second gate are named |
+| The boundary names neither the cell that the simulated offsets enclose nor the sizes left out | Fixed: both named |
+| "Steady phases lower the contrast" lacks its scope | Fixed: in this job |
+| The condition that refutes the second claim names no frames, no echo setting and no error, and one job hardly decides it | Fixed: a ratio of variances over both echo settings with the limit four, and its error rates of 0.10 and 0.11 at four degrees of freedom |
+| All eight frames with an echo scatter by 1.96 times their shot error | Added: 0.28 against 0.14, chance 0.004. The frames lower the scatter and do not remove it |
+| Placement 5 has a qubit with a T2 of 31 microseconds | Added as an untested candidate |
+| The second claim does not rest on the first | Fixed: the link is removed |
+| The 70 choices of four frames share eight frames | Added to the boundary |
+| `placements.json` holds no job id and no digest of its input | Kept: the claim pins both files by digest, and the gate recomputes one from the other |
+| No check compares the figures of the prose with the files | Kept: the two gates guard the files, and the readers compare the prose |
+
+The launcher exited with 5, since this session had deleted a merged branch from the shared configuration; the report was complete.

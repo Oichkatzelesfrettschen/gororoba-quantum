@@ -11,7 +11,7 @@ The rule fixed before the run reads **both** (`analysis.json`). The prediction, 
 | Test | Measured | Needed |
 |---|---:|---:|
 | Contrast gained by the echo, fixed form | 0.037 | 0.020 |
-| Contrast gained by the echo, random frames | 0.037 | 0.021 |
+| Contrast gained by the echo, random frames | 0.037 | 0.022 |
 | Scatter of the frames with an echo, over that of equal circuits | 1.95 | 1.71 |
 | The same without an echo (decides nothing) | 2.48 | |
 
@@ -45,13 +45,17 @@ number 12.
 Scatter and error are given at equal shots: four frames against four copies.
 
 - In the fixed form the value moves between placements by about five times the error of the shots, with an echo or without. With random frames the scatter is near
-  that error. The frames, not the echo, make the value agree between placements.
+  that error. The frames, not the echo, lower the scatter between placements.
+- They do not remove it. With all eight frames and an echo the scatter is 0.28 at a shot error of 0.14, which chance gives in 0.004 of cases (chi-square, four
+  degrees of freedom). Placement 5 reads lowest, 11.36; one of its qubits, 143, has the shortest T2 of the thirty used, 31 microseconds. Whether that is the
+  cause is untested.
 - A likely reason: a fixed circuit turns coherent errors into a shift of the value that differs by placement. Averaged over frames they act mostly as a loss
   that is common to both contrasts and cancels in their ratio.
 - The [run of 2026-11-30](../2026-11-30T074018.802086Z/CASE.md) read 10.37 without and 11.63 with decoupling in the fixed form. A scatter of 1 per placement makes such a
   difference possible without any effect of the decoupling.
-- Falsifier: a job on other placements in which the values under random frames scatter by more than twice the error of the shots, or those of the fixed form by
-  less.
+- Falsifier: a job of the same design on five other placements in which the variance between placements in the fixed form is less than four times that of
+  four random frames, each summed over the two echo settings. This job gives a factor of 15. At four degrees of freedom a true factor of 15 falls below four
+  in 0.11 of such jobs, and a true factor of one passes it in 0.10, so one job is a weak test.
 
 The rule reads both with any one placement left out. Without the third the gain of the fixed form is 0.0206, just above the needed 0.020; that placement has the largest gain.
 

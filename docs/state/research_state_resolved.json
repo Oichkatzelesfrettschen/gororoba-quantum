@@ -10287,8 +10287,8 @@
       "domain": "hardware",
       "evidence_class": "preregistered hardware inference",
       "status": "established",
-      "statement": "In IBM job dcnlit9kg2os73eqv7ig of 2026-12-26 on five placements of ibm_kingston, an echo in the waits raises the contrast of the six-qubit A_5 kernel circuit e1pie26 by 0.037 in its fixed form and by 0.037 in eight random Pauli frames, where the rule fixed before the run needs 0.020 and 0.021. With the echo the frames still scatter 1.95 times as much as equal circuits, where the rule needs 1.71. The rule reads both: steady phases of the waits lower the contrast, and errors remain that act differently in each frame.",
-      "boundary": "One job, one calibration, five placements, one circuit; the errors hold the noise within the job and not the scatter between placements. The scatter of the frames does not name its cause: phase errors of the gates, a ZZ phase that the echo leaves, or leakage. In the simulation of the case, offsets alone of 10 and 20 kHz, whose contrasts enclose the measured one, read as both in 1 and 22 of 400 trials. With echo and frames the contrast is 0.365 where the calibrated model gives 0.398. Without the third placement the gain of the fixed form is 0.0206.",
+      "statement": "In IBM job dcnlit9kg2os73eqv7ig of 2026-12-26 on five placements of ibm_kingston, an echo in the waits raises the contrast of the six-qubit A_5 kernel circuit e1pie26 by 0.037 in its fixed form and by 0.037 in eight random Pauli frames, where the rule fixed before the run needs 0.020 and 0.022. With the echo the frames still scatter 1.95 times as much as equal circuits, where the rule needs 1.71. The rule reads both: in this job steady phases of the waits lower the contrast, and errors remain that act differently in each frame.",
+      "boundary": "One job, one calibration, five placements, one circuit; the errors hold the noise within the job and not the scatter between placements. The scatter of the frames does not name its cause: phase errors of the gates, a ZZ phase that the echo leaves, or leakage. In the simulation of the case, offsets alone of 10 and 20 kHz, whose contrasts of 0.35 and 0.21 enclose the 0.309 measured in the fixed form without an echo, read as both in 1 and 22 of 400 trials; sizes between them were not simulated. With echo and frames the contrast is 0.365 where the calibrated model gives 0.398. Without the third placement the gain of the fixed form is 0.0206.",
       "documents": [
         "results/live/2026-12-26T055754.280399Z/RESULT.md",
         "results/live/2026-12-26T012736.461313Z/CASE.md",
@@ -10304,6 +10304,14 @@
           "sha256": "08e585dfa522776c2c52e0039787c9fd3388f36fbedbe4f731353f83ab6b1bf6"
         },
         {
+          "path": "results/live/2026-12-26T055754.280399Z/placements.json",
+          "sha256": "197e41ed7df23e0acfcaa903df09712636b6403e21d8724874e9781bd75d8c7c"
+        },
+        {
+          "path": "results/live/2026-12-26T055754.280399Z/record.json",
+          "sha256": "58631918b768798b037e2d3c091effe6ae40c062a6aa5d3c97a564dfe2c279c2"
+        },
+        {
           "path": "results/live/2026-12-26T012736.461313Z/CASE.md",
           "sha256": "2cd00f8adddb55d6990f5a6bd3251aa228525dc135c2de8e0699428f12cab7ba"
         },
@@ -10313,7 +10321,8 @@
         }
       ],
       "gates": {
-        "core-ibm-echo-frames-analysis": "replay"
+        "core-ibm-echo-frames-analysis": "replay",
+        "core-ibm-echo-frames-placements": "replay"
       },
       "acquisitions": [
         "ibm-kingston-kernel-echo-frames"

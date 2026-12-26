@@ -10796,8 +10796,8 @@
       "domain": "hardware",
       "evidence_class": "exploratory reanalysis",
       "status": "exploratory",
-      "statement": "In the same job the kernel value of e1pie26, exactly 12, scatters between the five placements by 1.22 without and 1.03 with an echo when the circuit has one fixed form, where the shots give an error of 0.24 and 0.21. Over four random Pauli frames, at equal shots, it scatters by 0.25 and 0.33, where the shots give 0.23 and 0.20.",
-      "boundary": "Read after the job without a prediction. Five placements at one calibration. That frames turn coherent errors into a loss common to both contrasts, which cancels in the value, is a likely reason and not tested. A job on other placements in which the values under random frames scatter by more than twice the error of the shots, or those of the fixed form by less, refutes it.",
+      "statement": "In the same job the kernel value of e1pie26, exactly 12, scatters between the five placements by 1.22 without and 1.03 with an echo when the circuit has one fixed form, where the shots give an error of 0.24 and 0.21. Over four random Pauli frames, at equal shots, it scatters by 0.25 and 0.33, where the shots give 0.23 and 0.20. With all eight frames and the echo it scatters by 0.28 at a shot error of 0.14, so the frames lower the scatter and do not remove it.",
+      "boundary": "Read after the job without a prediction. Five placements at one calibration, one circuit; the four-frame figures are means over the 70 choices of four from the same eight frames. That frames turn coherent errors into a loss common to both contrasts, which cancels in the value, is a likely reason and not tested. A job of the same design on five other placements refutes it when the variance between placements in the fixed form is less than four times that of four random frames, each summed over the two echo settings; this job gives a factor of 15. At four degrees of freedom a true factor of 15 falls below four in 0.11 of such jobs and a true factor of one passes it in 0.10.",
       "documents": [
         "results/live/2026-12-26T055754.280399Z/RESULT.md",
         "results/live/2026-12-26T012736.461313Z/CASE.md",
@@ -10820,9 +10820,7 @@
         "ibm-kingston-kernel-echo-frames"
       ],
       "assumptions": [],
-      "depends_on": [
-        "ibm-kingston-kernel-echo-and-frames-both"
-      ],
+      "depends_on": [],
       "supersedes": [],
       "superseded_by": null
     }
