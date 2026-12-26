@@ -43,7 +43,7 @@ BODIES = {
 }
 SSOIS = "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/cadcbin/ssos/ssosclf.pl"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
-CUTOUT = "https://ps1images.stsci.edu/cgi-bin/fitscut.cgi"
+ARCHIVE = "https://ps1images.stsci.edu"
 # FWHM in arcsec, and the magnitude in the filter less that in r, of the assumed colors
 FILTERS = {"g": (1.31, 0.65), "r": (1.19, 0.0), "i": (1.11, -0.25), "z": (1.07, -0.35)}
 ERROR_YEARS, ERROR = (2010.0, 2011.1, 2012.0, 2013.0, 2014.0, 2015.1), (2.49, 2.10, 1.74, 1.40, 1.11, 0.86)
@@ -108,51 +108,66 @@ def load_rows(work, body):
 
 
 def cutouts(row):
-    """URL and file name of the warp's cutout and of the stacked image's."""
+    """URL and cutout name of the warp and of the stacked image of its sky cell and filter."""
     parts = row["image"].split(".")  # rings.v3.skycell.PROJ.CELL.wrp.FILTER.MJD_EXP
-    folder = f"/rings.v3.skycell/{parts[3]}/{parts[4]}/"
+    folder = f"{ARCHIVE}/rings.v3.skycell/{parts[3]}/{parts[4]}/"
     images = (row["image"] + ".fits", ".".join([*parts[:5], "stk", row["filter"], "unconv", "fits"]))
-    place = {"x": row["ra"], "y": row["dec"], "size": str(PIXELS), "wcs": "1", "format": "fits"}
     tag = row["image"].replace("rings.v3.skycell.", "")
-    return [
-        (f"{CUTOUT}?{urllib.parse.urlencode({'red': folder + n, **place})}", f"{tag}.{kind}.fits")
-        for n, kind in zip(images, ("warp", "stack"), strict=True)
-    ]
+    return [(folder + n, f"{tag}.{kind}.fits") for n, kind in zip(images, ("warp", "stack"), strict=True)]
+
+
+def cut(answer, places):
+    """The square of PIXELS about each (path, ra, dec) of one archive image, written with its own world coordinates."""
+    with warnings.catch_warnings(), fits.open(io.BytesIO(answer)) as hdus:
+        warnings.simplefilter("ignore")
+        hdu = next(h for h in hdus if h.data is not None)
+        data, header = hdu.data, hdu.header
+        wcs = WCS(header)
+        for path, ra, dec in places:
+            x, y = (round(float(v)) - PIXELS // 2 for v in wcs.all_world2pix(ra, dec, 0))
+            out = np.full((PIXELS, PIXELS), np.nan, np.float32)
+            y0, y1, x0, x1 = max(y, 0), min(y + PIXELS, data.shape[0]), max(x, 0), min(x + PIXELS, data.shape[1])
+            if y1 > y0 and x1 > x0:
+                out[y0 - y : y1 - y, x0 - x : x1 - x] = data[y0:y1, x0:x1]
+            card = wcs.to_header()
+            card["CRPIX1"], card["CRPIX2"] = card["CRPIX1"] - x, card["CRPIX2"] - y
+            for key in ("FPA.ZP", "EXPTIME", "BSOFTEN", "BOFFSET"):
+                if key in header:
+                    card[f"HIERARCH {key}" if "." in key else key] = header[key]
+            fits.PrimaryHDU(out, card).writeto(path, overwrite=True)
 
 
 def fetch_one(task):
-    url, path = task
+    """Size and sha256 of one archive image, of which only the cutouts are kept; a missing file is recorded."""
+    url, places = task
     for attempt in range(6):
-        if path.exists():
-            break
         try:
             answer = get(url)
         except urllib.error.HTTPError as error:
-            # the cutout service answers 400 for a file the archive does not hold
-            if error.code == 404 or b"FITS file not found" in error.read():
+            if error.code == 404:
                 return url, None, "absent"
         except OSError:
             pass
         else:
-            if answer[:6] == b"SIMPLE":
-                path.write_bytes(answer)
-                break
+            cut(answer, places)
+            return url, len(answer), hashlib.sha256(answer).hexdigest()
         time.sleep(5 * (attempt + 1))
-    if not path.exists():
-        return url, None, "no FITS answer"
-    answer = path.read_bytes()
-    return url, len(answer), hashlib.sha256(answer).hexdigest()
+    return url, None, "failed"
 
 
 def fetch_stage(work, body):
     store = work / "cutouts"
     store.mkdir(exist_ok=True)
-    tasks = [(url, store / name) for row in load_rows(work, body) for url, name in cutouts(row)]
+    wanted = {}
+    for row in load_rows(work, body):
+        for url, name in cutouts(row):
+            wanted.setdefault(url, []).append((store / name, float(row["ra"]), float(row["dec"])))
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        done = list(pool.map(fetch_one, tasks))
+        done = list(pool.map(fetch_one, wanted.items()))
     lines = ["url\tbytes\tsha256"] + ["\t".join(str(v) for v in d) for d in done]
     (work / f"{body}-manifest.tsv").write_text("\n".join(lines) + "\n")
-    print(body, "files", len(done), "missing", sum(d[1] is None for d in done), "bytes", sum(d[1] or 0 for d in done))
+    absent, failed = (sum(d[2] == w for d in done) for w in ("absent", "failed"))
+    print(body, "files", len(done), "absent", absent, "failed", failed, "bytes", sum(d[1] or 0 for d in done))
 
 
 def noise(image):
