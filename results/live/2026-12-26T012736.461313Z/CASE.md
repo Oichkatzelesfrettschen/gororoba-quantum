@@ -1,6 +1,6 @@
 # Echo pulses and Pauli frames on a kernel circuit, crossed, on ibm_kingston
 
-Awaiting approval. Nothing is submitted.
+Approved and run on 2026-12-26 as one job. [Result](../2026-12-26T055754.280399Z/RESULT.md): both. The text below stands as written before the run.
 
 ## Question
 
