@@ -566,7 +566,17 @@ def test_a_plan_file_stands_in_the_folder_of_its_state(root: Path) -> None:
         records.load(root)
     open_file.write_text(records.encoded(plan()))
     closed_file.write_text(records.encoded(item))
-    with pytest.raises(ValueError, match="a file in docs/state/plans and one in docs/state/plans/open; keep one"):
+    with pytest.raises(ValueError, match="two files under docs/state/plans; keep one"):
+        records.load(root)
+    # A commit that holds both files is refused as well.
+    revision = commit(root, "both")
+    with pytest.raises(ValueError, match=f"two files in {revision}; keep one"):
+        tracker.tree_records(root, revision)
+    closed_file.unlink()
+    stray = root / records.OPEN / "later" / name
+    stray.parent.mkdir()
+    open_file.rename(stray)
+    with pytest.raises(ValueError, match="its state belongs in docs/state/plans/open; move the file there"):
         records.load(root)
 
 
