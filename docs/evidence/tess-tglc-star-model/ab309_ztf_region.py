@@ -19,8 +19,8 @@ outputs, the lattice basis and the digests are in ab309-ztf-region/, the predict
 PREDICTIONS-ab309-ztf-region.md and the results in ab309-ztf-region-results.md.
 
 Limits: |z| <= 3 alone, motions on the orbit domain, geocentric tracks, a level of 1 in 15 for the first bar and no
-calibrated level for the second. A pass holds about 7.5 GB and takes two threads. numba compiles the scoring kernels;
-without it they run as Python, which serves small inputs alone.
+calibrated level for the second. A pass holds 7.5 to 9.5 GB resident and takes two threads. numba compiles the
+scoring kernels; without it they run as Python, which serves small inputs alone.
 """
 
 from __future__ import annotations
