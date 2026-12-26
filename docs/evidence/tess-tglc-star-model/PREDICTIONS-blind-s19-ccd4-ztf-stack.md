@@ -29,3 +29,13 @@ The target cell of the forward search is withheld until both nulls and the injec
 ## Limits
 
 A body fainter than about r = 21.8 can be missed. A body whose track differs from the peak's by more than 24 arcsec, or whose distance lies outside 20 to 60 au, is not searched.
+
+## Amendment before any score
+
+Written on 2026-12-26 while the forward search runs: no score, null or injection count of this field has been printed or stored. The text above stays as registered.
+
+- **Brightness.** The 0.5 to 0.65 e/s are on the scale of the stage 3 injections, where 2010 WD81 (V 21.27) matches a 1.43 e/s copy. On that scale the peak is V 22.4 to 22.1, r 22.15 to 21.9, fainter by 0.41 mag than
+  the value above, which uses the CCD 3 record's scale (0.95 e/s at V 21.3). 2018 PO175 came out 0.2 to 0.4 mag fainter than the latter scale gives, so the fainter value is the better expectation. Both rest on one body each.
+- **Bound.** The bound is the faintest magnitude at which it and every brighter one have at least 58 of 64 recovered. It is stated whenever such a magnitude exists and C-2 holds, whether C-1 holds or not.
+- **What the bound says of the peak.** At r = 22.2 or fainter it excludes the peak on both scales. At 21.8 it excludes the brighter scale alone and leaves the peak open. At 21.4 or brighter the test has no verdict on the peak.
+- **Unretained numbers.** The V4 reading of 5.3 and the distance of 158 px come from working files; the retained [admission.tsv](blind-s19-ccd-stage3/admission.tsv) gives 156.74 px to 2019 BX15. No prediction uses them.
