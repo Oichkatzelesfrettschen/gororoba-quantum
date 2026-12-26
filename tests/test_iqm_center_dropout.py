@@ -76,6 +76,17 @@ def test_scrambled_shots_are_uniform_and_grow_per_cz_where_stated() -> None:
     require(abs(each[0] - 0.19 / 16) < 1e-9, f"{each[0]}")
 
 
+def test_a_leaking_center_leaves_from_one_alone_and_comes_back_to_either_level() -> None:
+    cz = {"name": "cz", "locus": ["QB3", "QB8"], "args": {}}
+    center = dropout.BITS[dropout.CENTER] == 1
+    rest = dropout.distributions(circuit(cz), star(leaves=0.2, one=0.0))[0]
+    require(abs(rest[0] - 1) < 1e-9, f"a center in 0 leaves: {rest[0]}")
+    once = dropout.distributions(circuit(turn("QB8", math.pi), cz), star(leaves=0.2, one=0.0))[0]
+    require(abs(once[center].sum() - 0.8) < 1e-9 and abs(once.sum() - 1) < 1e-9, f"{once[center].sum()}")
+    back = dropout.distributions(circuit(cz), star(dropout=1.0, returns=0.4, one=0.0))[0]
+    require(abs(back[center].sum() - 0.2) < 1e-9 and abs(back.sum() - 1) < 1e-9, f"{back[center].sum()}")
+
+
 def test_the_record_carries_the_verdicts_of_its_document() -> None:
     held = json.loads(dropout.RECORD.read_text(encoding="utf-8"))
     for cell, row in held["registered_framed_pearson"].items():

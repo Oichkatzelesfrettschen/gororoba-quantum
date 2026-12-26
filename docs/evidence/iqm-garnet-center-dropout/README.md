@@ -29,6 +29,20 @@ complete account. Each model reaches the same deviance from four starts.
 - **Time of the event: open.** QB8 reads 1 for 0 in 0.008 of the shots of the readout circuits, but those circuits put no pulse on QB8. The
   event can come with the first pulse or the first CZ. The measurement that heralds each shot can act only through these, since QB8 at rest reads right.
 
+The fit is poor in few places. 0.72 of the deviance lies in the 32 circuits on basis states, and the largest single circuit holds 0.06. The leaves take a T2 of
+5.2 to 5.6 microseconds against 11.7 to 17.3 published, so they carry a loss that the model files as dephasing. The readout error of QB3 for a 1 moves by about 0.01
+between the jobs, and the model holds one value.
+
+### A center that leaks, added after both tests
+
+A larger model lets QB8 leave from 1 at each CZ and come back. It was built because the revised model leans too little to 1 on the compiled circuits with 29 CZ (0.020 ± 0.003) and
+slightly too much on those with 9 (−0.008 ± 0.006). It has the lowest deviance of all, 5,852 at 937 degrees of freedom, with a share of 0.024 of the center in 1 leaving per CZ and 0.17
+returning. It keeps an early dropout. On the framed kernel circuits it lowers each cell by 45 to 57, about two errors; on the compiled ones it changes the cells by less than two errors and
+stays behind the pulse model on e_1 + i e_10 (258 and 246 against 148 and 154).
+
+The values of the table therefore belong to their model. With the leak they read: dropout 0.094, reading 1 in 0.92 of them, and a loss beside the CZ of 0.022 (QB13), 0.006
+(QB9) and 0.000 (QB3). The dropout, the scrambled share (0.046) and the loss of the couplers (0.010 to 0.013) hardly move. The model was chosen on data it is scored on; fresh shots have to test it.
+
 ## Test 1, framed kernel circuits
 
 [PREDICTION.md](PREDICTION.md) entered git (6e04b26d0) before the distributions of the 80 framed kernel circuits were scored. It names three earlier
@@ -81,9 +95,6 @@ The checks were made on the same shots. The figures of the last are in `result.j
 - **Shots filed under a neighboring circuit.** The share explained by the circuits one or two places before or after is no larger than that of any other circuit.
 - **A coherent exchange of |11> with the second excited state of QB8 at each CZ**, with free angles and phases from nine starts. It lowers the deviance of the coupler circuits to 8,654
   with 30 parameters, raises that of the framed e_1 + i e_10 circuits, and gives a correlation of 0.01 between the errors of two leaves where 0.07 to 0.10 is seen.
-- **A dropout that builds up.** The revised model leans too little to 1 on the compiled circuits with 29 CZ (0.020 ± 0.003) and slightly too much on those with 9 (−0.008 ± 0.006). QB8 leaving
-  from 1 at each CZ (0.024) and returning (0.17) lowers the deviance of the coupler circuits to 5,852 and keeps an early dropout of 0.094; without the early part it is 6,728 at best. On the
-  compiled e_1 + i e_10 circuits it stays behind the pulse model (258 and 246 against 148 and 154), so it does not join the operands either.
 - **Constant errors** of angle, phase, detuning, tilted axis and drive crosstalk. Seventeen parameters lower the sum by at most 4 percent.
 - **Drift.** The wrong readings of QB8 scatter by 0.028 and 0.030 between circuits, at a counting error near 0.007, and the
   correlation between neighbors in time is −0.18 and −0.03, where 32 independent circuits per job allow about 0.35 at two errors. Equal kernel circuits agree between the jobs. The scatter therefore belongs to the pulses of each circuit and stays unexplained.
@@ -104,6 +115,7 @@ contrast falls. A share that differs between the circuits would move a reading; 
 | Miao et al., [arXiv:2211.04728](https://arxiv.org/abs/2211.04728) | Leakage builds up, spreads through CZ gates and makes correlated errors | Errors on several qubits in one shot |
 | Haupt and Egger, [arXiv:2304.09297](https://arxiv.org/abs/2304.09297) | The two-state discriminator of their setup files the second excited state under 1 | A dropout that reads 1 more often than 0 |
 | Wood and Gambetta, [arXiv:1704.03081](https://arxiv.org/abs/1704.03081) | Leakage and return rates, and a benchmark that reads them | The protocol for a direct measurement |
+| Sank et al., [arXiv:1606.05721](https://arxiv.org/abs/1606.05721) | A measurement pulse can push a qubit out of its two levels, depending on the photon number | The heralding measurement as a cause. QB8 at rest after it reads 1 in 0.008 of the shots, which speaks against a state that reads 1 |
 | Krinner et al., [arXiv:2005.05914](https://arxiv.org/abs/2005.05914) | Neighbors at rest change the phase of a CZ | An error that depends on the circuit, as the scatter does |
 | Hellings et al., [arXiv:2503.04610](https://arxiv.org/abs/2503.04610) | Flux pulses distort on scales up to tens of microseconds | An error that depends on the pulses before it, as the scatter does |
 | Rudinger et al., [arXiv:1810.05651](https://arxiv.org/abs/1810.05651) | Tests for errors that depend on context | The frame of the comparison |
@@ -113,14 +125,20 @@ The jobs return 0 or 1 alone, so no shot shows a third level. Leakage agrees wit
 ## Next discriminating measurement
 
 Short circuits on this star, heralded in 0 as the two jobs were, each read as it stands and again after a half turn on QB8. The half turn exchanges 0 and 1 and leaves a third
-level where it is, so the share that keeps its reading in both members of a pair is outside the qubit levels or ignores its pulses. The readout error sets the floor; QB8 reads 1 for 0 in 0.008 of the shots.
+level where it is, so a shot outside the qubit levels keeps its reading. The statistic is
 
-| Circuit | Share that keeps its reading |
+    L = P(1, as it stands) + P(1, after the half turn) − 1
+
+minus its value for the readout circuits. A share d outside the levels that reads 1 with probability r adds d(2r − 1): 0.055 for the values of the table (0.110, 0.75) and 0.079 for the model that leaks. A
+share that ignores its pulses and stays in 0 adds −d. An excited, relaxed or scrambled QB8 adds nothing, and neither does a share with r = 1/2, which this statistic cannot see. At 4,000 shots per circuit the
+error of L is about 0.007.
+
+| Circuit | Expected L |
 |---|---|
-| no pulse before the half turn, no CZ | the floor, unless a single pulse on QB8 already fails |
-| two quarter turns on QB8 that cancel, no CZ | about 0.11 if a pulse causes it, the floor if a CZ does |
-| all qubits in 0, then 1, 2 and 4 CZ | about 0.11 from the first CZ on if the flux pulse causes it whatever the state |
+| no pulse before the half turn, no CZ | 0, or −0.01 to −0.03 if the half turn itself throws the share out |
+| two quarter turns on QB8 that cancel, no CZ | 0.055 to 0.079 if a pulse causes it, 0 if a CZ does |
+| all qubits in 0, then 1, 2 and 4 CZ | 0.055 to 0.079 from the first CZ on if the flux pulse causes it whatever the state |
 | QB8 and one leaf in 1, then 1, 2 and 4 CZ | above the row before it if the exchange of \|11> causes it, growing with the count |
 | the second row after a wait of 10 microseconds | less than without the wait if what the heralding measurement leaves behind spoils the first pulse |
 
-A share below 0.03 in all of them refuses the dropout. The run needs its own case and approval.
+An L between −0.03 and 0.03 in every row refuses a dropout of the fitted size. The run needs its own case and approval.

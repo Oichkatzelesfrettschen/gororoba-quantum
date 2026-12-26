@@ -52,6 +52,12 @@
    6305,
    6305,
    6305
+  ],
+  "beside, dropout, scrambled, leaking": [
+   5852,
+   5852,
+   5852,
+   5852
   ]
  },
  "models": {
@@ -553,6 +559,55 @@
     -0.02
    ],
    "leaves_wrong_together": 369
+  },
+  "beside, dropout, scrambled, leaking": {
+   "parameters": {
+    "cz:0": 0.0099,
+    "cz:1": 0.01281,
+    "cz:3": 0.01296,
+    "t1:0": 14.06854,
+    "t1:1": 10.4452,
+    "t1:3": 7.9731,
+    "t2:0": 5.99478,
+    "t2:1": 6.29723,
+    "t2:3": 6.19429,
+    "leaf:0": 0.01248,
+    "leaf:1": 0.00128,
+    "leaf:3": 0.00503,
+    "pair:0": 0.0049,
+    "pair:1": 0.00442,
+    "pair:3": 0.00293,
+    "beside:0": 0.02201,
+    "beside:1": 0.0,
+    "beside:3": 0.00602,
+    "dropout": 0.09436,
+    "one": 0.91595,
+    "scrambled": 0.04552,
+    "leaves": 0.02413,
+    "returns": 0.17162
+   },
+   "probe_deviance": 5852,
+   "probe_pearson": 6512,
+   "probe_freedom": 937,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.116,
+     "s808": 0.086
+    },
+    {
+     "s124": -0.105,
+     "s808": 0.117
+    }
+   ],
+   "center_scatter": [
+    0.026,
+    0.025
+   ],
+   "center_neighbor_correlation": [
+    -0.15,
+    -0.05
+   ],
+   "leaves_wrong_together": 385
   }
  },
  "leaves_wrong_together_seen": 299,
@@ -664,7 +719,8 @@
     "beside, dropout, scrambled": 828,
     "beside, dropout, scrambled per CZ": 825,
     "pulse, dropout, scrambled": 793,
-    "pulse, beside, dropout, scrambled": 827
+    "pulse, beside, dropout, scrambled": 827,
+    "beside, dropout, scrambled, leaking": 783
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -706,6 +762,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      -1,
      0
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -45,
+     21
     ]
    }
   },
@@ -722,7 +782,8 @@
     "beside, dropout, scrambled": 816,
     "beside, dropout, scrambled per CZ": 818,
     "pulse, dropout, scrambled": 777,
-    "pulse, beside, dropout, scrambled": 815
+    "pulse, beside, dropout, scrambled": 815,
+    "beside, dropout, scrambled, leaking": 768
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -764,6 +825,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      -1,
      0
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -47,
+     23
     ]
    }
   },
@@ -780,7 +845,8 @@
     "beside, dropout, scrambled": 670,
     "beside, dropout, scrambled per CZ": 728,
     "pulse, dropout, scrambled": 562,
-    "pulse, beside, dropout, scrambled": 659
+    "pulse, beside, dropout, scrambled": 659,
+    "beside, dropout, scrambled, leaking": 621
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -822,6 +888,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      -11,
      3
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -49,
+     22
     ]
    }
   },
@@ -838,7 +908,8 @@
     "beside, dropout, scrambled": 750,
     "beside, dropout, scrambled per CZ": 824,
     "pulse, dropout, scrambled": 616,
-    "pulse, beside, dropout, scrambled": 736
+    "pulse, beside, dropout, scrambled": 736,
+    "beside, dropout, scrambled, leaking": 693
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -880,6 +951,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      -14,
      2
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -57,
+     23
     ]
    }
   }
@@ -898,7 +973,8 @@
     "beside, dropout, scrambled": 317,
     "beside, dropout, scrambled per CZ": 311,
     "pulse, dropout, scrambled": 349,
-    "pulse, beside, dropout, scrambled": 330
+    "pulse, beside, dropout, scrambled": 330,
+    "beside, dropout, scrambled, leaking": 318
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -940,6 +1016,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      13,
      6
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     1,
+     9
     ]
    }
   },
@@ -956,7 +1036,8 @@
     "beside, dropout, scrambled": 267,
     "beside, dropout, scrambled per CZ": 259,
     "pulse, dropout, scrambled": 300,
-    "pulse, beside, dropout, scrambled": 281
+    "pulse, beside, dropout, scrambled": 281,
+    "beside, dropout, scrambled, leaking": 270
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -998,6 +1079,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      14,
      6
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     3,
+     9
     ]
    }
   },
@@ -1014,7 +1099,8 @@
     "beside, dropout, scrambled": 274,
     "beside, dropout, scrambled per CZ": 316,
     "pulse, dropout, scrambled": 148,
-    "pulse, beside, dropout, scrambled": 213
+    "pulse, beside, dropout, scrambled": 213,
+    "beside, dropout, scrambled, leaking": 258
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -1056,6 +1142,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      -61,
      10
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -16,
+     10
     ]
    }
   },
@@ -1072,7 +1162,8 @@
     "beside, dropout, scrambled": 262,
     "beside, dropout, scrambled per CZ": 301,
     "pulse, dropout, scrambled": 154,
-    "pulse, beside, dropout, scrambled": 207
+    "pulse, beside, dropout, scrambled": 207,
+    "beside, dropout, scrambled, leaking": 246
    },
    "falls": {
     "couplers to beside, dropout, scrambled": [
@@ -1114,6 +1205,10 @@
     "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
      -55,
      12
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -15,
+     11
     ]
    }
   }

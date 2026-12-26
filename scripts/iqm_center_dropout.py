@@ -9,7 +9,9 @@ Every model holds a loss and a dephasing per CZ and T1 and T2 of the three leave
 - dropout: a share of the shots in which the center has left its two qubit levels before the first CZ; it then
   ignores its pulses, dephases a neighbor at each CZ, and reads 1 with the share one;
 - scrambled: a share of the shots whose four qubits end at random;
-- scrambled per CZ: the same as a share per CZ gate.
+- scrambled per CZ: the same as a share per CZ gate;
+- leaking: at each CZ a share of the center in 1 leaves its qubit levels, and a share of the shots outside returns to
+  either level.
 
 The start is a stand-in for an early event; these circuits do not place it in time. The models of PREDICTION.md keep
 the parameters of their weighted least-squares fit; the revised ones maximize the multinomial likelihood.
@@ -68,6 +70,8 @@ BOUNDS = {  # start, least, greatest; times in microseconds, dephasing as 1 - ke
     "one": (0.8, 0.0, 1.0),
     "scrambled": (0.02, 0.0, 0.5),
     "scrambled per CZ": (0.002, 0.0, 0.1),
+    "leaves": (0.004, 0.0, 0.3),
+    "returns": (0.01, 0.0, 0.5),
 }
 COUPLERS = [f"{kind}:{q}" for kind in ("cz", "t1", "t2", "leaf", "pair") for q in LEAVES]
 BESIDE = [f"beside:{q}" for q in LEAVES]
@@ -82,6 +86,7 @@ MODELS = {
     "beside, dropout, scrambled per CZ": [*COUPLERS, *BESIDE, "dropout", "one", "scrambled per CZ"],
     "pulse, dropout, scrambled": [*COUPLERS, "pulse", "dropout", "one", "scrambled"],
     "pulse, beside, dropout, scrambled": [*COUPLERS, "pulse", *BESIDE, "dropout", "one", "scrambled"],
+    "beside, dropout, scrambled, leaking": [*COUPLERS, *BESIDE, "dropout", "one", "scrambled", "leaves", "returns"],
 }
 # Factors on the start of BOUNDS, by kind; every fit runs from each and keeps the lowest deviance.
 STARTS: tuple[dict[str, float], ...] = (
@@ -107,6 +112,8 @@ class Errors:
     one: float = 1.0
     scrambled: float = 0.0
     scrambled_per_cz: float = 0.0
+    leaves: float = 0.0
+    returns: float = 0.0
     per_pulse: bool = False  # whether prx is a loss per pulse; the published figure is one per PRX
     beside: dict[int, float] = field(default_factory=lambda: dict.fromkeys(LEAVES, 0.0))
     kept: dict[int, list[float]] = field(default_factory=lambda: {q: [1.0, 1.0, 1.0] for q in LEAVES})
@@ -170,6 +177,22 @@ class Family:
     measured: list[tuple[int, ...]]
 
 
+# Indices of the 16 states by the center's bit, in the order of the leaf states.
+SPLIT = [
+    np.array([sum(int(LEAF_BITS[SLOT[q]][n]) << q for q in LEAVES) + (c << CENTER) for n in range(8)]) for c in (0, 1)
+]
+
+
+def leaked(rho: Array, away: Array, leaves: float, returns: float) -> tuple[Array, Array]:
+    """The two blocks after a share of the center in 1 left its qubit levels and a share outside came back."""
+    zero, one = (np.ix_(range(len(rho)), at, at) for at in SPLIT)
+    out, back = leaves * rho[one], returns * away
+    rho = rho * np.outer(*[np.where(BITS[CENTER] == 1, math.sqrt(1 - leaves), 1.0)] * 2)
+    rho[zero] += back / 2
+    rho[one] += back / 2
+    return rho, away - back + out
+
+
 def distributions(family: Family, errors: Errors) -> Array:
     """Outcome shares over the 16 states, by circuit, of circuits with one sequence of steps.
 
@@ -211,6 +234,8 @@ def distributions(family: Family, errors: Errors) -> Array:
         away = mixed(away, SLOT[q], errors.cz[q])
         for bits, kept in zip((x, c, x ^ c), errors.kept[q], strict=True):
             rho = rho * differ(bits, kept)
+        if errors.leaves or errors.returns:
+            rho, away = leaked(rho, away, errors.leaves, errors.returns)
         for z in qubits:
             clock[z] = start + errors.cz_time
     end = max(clock)
