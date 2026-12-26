@@ -4,10 +4,15 @@ hole, masks along the tracks, the own-track spread, the trial tracks by distance
 
 Usage: python fixed_track_reads.py score TABLES [--check]
        python fixed_track_reads.py level
+       python fixed_track_reads.py record12 TRACKS
+       python fixed_track_reads.py setting TRACKS
 
 score writes TABLES/fixed-track-summary.tsv and TABLES/ring-median-summary.tsv from the per-target tables and prints
 both; --check compares the retained files with the recomputation and writes nothing. level prints the white-noise
-cost of subtracting a local mean from a matched filter, with and without the central pixels in the mean.
+cost of subtracting a local mean from a matched filter, with and without the central pixels in the mean. record12
+prints every line of record 12 and its amendments for the fixed-track table TRACKS of one CCD: the line, its value
+and held, failed, counts against or not evaluable. setting prints the forward peaks of TRACKS that set a forward
+maximum of record 12, which get the catalog check before a line on those maxima is read.
 
 The per-target tables hold what the card runs measured at a fixed place and trial track, the place and track of a
 7 by 7 snr peak. The runs call prepare_core, GpuStack.stack and empirical_null of blind_search_ccd.py and are not part
@@ -64,11 +69,21 @@ WEIGHT_CUT = 1.048
 BAND = (0.025, 0.975)
 LARGE_SNR = 6.5
 # The fourth distance shell of the engine starts at 77.812 au, and its edge (shell_edges of blind_search_ccd.py) is the
-# geometric mean of that distance and the one before it, 70.738 au: 74.165 au. The grid holds no distance between them.
+# geometric mean of that distance and the one before it, 70.738 au: 74.191 au. The grid holds no distance between them.
 FAR_SHELL_AU = 74.2
+# The three shell edges, each between two neighbors of the distance grid 30 * 1.1^k au: 34.611, 50.674 and 74.191 au.
+SHELL_EDGES_AU = (34.6, 50.7, FAR_SHELL_AU)
+# Record 12 on a second CCD: the band of rho over the injections recovered on CCD 3, the smallest snr of a peak the
+# fixed-track read takes (third amendment), and the snr from which a known body counts.
+RECOVERED_BAND = (0.765, 1.121)
+READ_FLOOR = 5.5
+BODY_SNR = 5.0
+MARGIN = 0.3
 # Two peaks of opposite passes this close mark one place on the detector.
 PAIR_PX = 6.0
 KINDS = ("injected", "reversed", "forward", "body", "new")
+# A forward peak at the census place of a body to which the admit table gives no peak: record 12 reads no line on it.
+CENSUS = "census"
 REFERENCE_BOX = ("7", "0")
 RING_COLUMNS = (
     "pass",
@@ -163,16 +178,21 @@ def apart(row: dict[str, str], others: Rows) -> float:
     return min(math.hypot(column - float(o["column"]), line - float(o["row"])) for o in others)
 
 
+def well_formed(tracks: Rows) -> None:
+    """Refuse a place listed twice in a pass and a weight sum that is not positive and finite."""
+    unique(tracks, ("pass", "column", "row"))
+    sums = ("weight_b15", "weight_b7", "typical_weight_b15", "typical_weight_b7")
+    if not all(math.isfinite(float(r[c])) and float(r[c]) > 0.0 for r in tracks for c in sums):
+        raise ValueError("a weight sum that is not positive and finite")
+
+
 def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
     """Counts and medians of the fixed-track table: the band of rho, the peaks outside it and above WEIGHT_CUT, and,
     computed after the data, the band over the injections above the search threshold limit, the peaks of the fourth
     distance shell, and the peaks with a peak of the other pass within PAIR_PX."""
     if {r["kind"] for r in tracks} != set(KINDS):
         raise ValueError("the fixed-track table holds every kind of target and no other")
-    unique(tracks, ("pass", "column", "row"))
-    sums = ("weight_b15", "weight_b7", "typical_weight_b15", "typical_weight_b7")
-    if not all(math.isfinite(float(r[c])) and float(r[c]) > 0.0 for r in tracks for c in sums):
-        raise ValueError("a weight sum that is not positive and finite")
+    well_formed(tracks)
     low, high = band(tracks)
     by_kind = {k: [r for r in tracks if r["kind"] == k] for k in KINDS}
     injected = by_kind["injected"]
@@ -263,6 +283,178 @@ def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
         for r in rows:
             floor[r["core"]] = min(floor.get(r["core"], math.inf), float(r["snr_b7"]))
         out.append((f"largest_unlisted_bound_{name}", f"{max(floor.values()):.4f}"))
+    return out
+
+
+def shell(row: dict[str, str]) -> int:
+    """Distance shell 1 to 4 of a target's track."""
+    return 1 + sum(float(row["delta_au"]) > edge for edge in SHELL_EDGES_AU)
+
+
+def largest(rows: Rows) -> float | None:
+    """The largest snr of the rows when it is READ_FLOOR or more; a smaller one is known only as under the floor."""
+    top = max((float(r["snr_b7"]) for r in rows), default=-math.inf)
+    return top if top >= READ_FLOOR else None
+
+
+def at_most(value: float | None, limit: float | None, margin: float) -> bool | None:
+    """Whether value <= limit + margin, where None stands for a value under READ_FLOOR; None when that is undecided."""
+    if value is not None and limit is not None:
+        return value <= limit + margin
+    if limit is not None:
+        return True
+    if value is not None and value >= READ_FLOOR + margin:
+        return False
+    return None
+
+
+def three_largest(rows: Rows) -> Rows:
+    """The three largest peaks of each core."""
+    cores: dict[str, Rows] = {}
+    for r in rows:
+        cores.setdefault(r["core"], []).append(r)
+    return [r for core in cores.values() for r in sorted(core, key=lambda r: -float(r["snr_b7"]))[:3]]
+
+
+def judged(hit: int, of: int, held: bool, against: bool) -> str:
+    """The share of a count with its verdict; the callers compare the counts as whole numbers."""
+    return f"{100.0 * hit / of:.1f} percent: " + ("counts against" if against else "held" if held else "failed")
+
+
+def body_readings(bodies: Rows) -> Rows:
+    """The largest snr peak of each named body, the first listed at equal snr. Its further peaks are the body's as
+    well and carry no line."""
+    if any(r["name"] == "-" for r in bodies):
+        raise ValueError("a peak of kind body without the body's name")
+    best: dict[str, dict[str, str]] = {}
+    for r in bodies:
+        if r["name"] not in best or float(r["snr_b7"]) > float(best[r["name"]]["snr_b7"]):
+            best[r["name"]] = r
+    return list(best.values())
+
+
+def setting_peaks(tracks: Rows) -> Rows:
+    """The forward peaks that set F or an F_s of record 12: the largest forward peak of READ_FLOOR or more of the CCD
+    and of each shell, among all of them and among those within the cut, every peak at a shared maximum. A peak of
+    kind body sets none."""
+    forward = [r for r in tracks if r["kind"] in ("forward", "new")]
+    out: Rows = []
+    for group in (forward, *([r for r in forward if shell(r) == s] for s in (1, 2, 3, 4))):
+        for rows in (group, [r for r in group if omega(r) <= WEIGHT_CUT]):
+            top = max((float(r["snr_b7"]) for r in rows), default=0.0)
+            if top >= READ_FLOOR:
+                out += [r for r in rows if float(r["snr_b7"]) == top and r not in out]
+    return out
+
+
+def record_12(tracks: Rows) -> list[tuple[str, str, str]]:
+    """Every line of record 12 and of its three amendments on the fixed-track table of one CCD, as (line, value,
+    verdict). The verdicts are held, failed, counts against and not evaluable; a row without a line reads reported.
+    The cut is omega above WEIGHT_CUT, the band RECOVERED_BAND of rho, and a forward peak of kind body is left out of
+    the forward maxima and a body is read at its largest peak. The counts of peaks are read on the three largest
+    peaks of each core and pass."""
+    if not {"injected", "reversed", "forward"} <= {r["kind"] for r in tracks} <= {*KINDS, CENSUS}:
+        raise ValueError("the table holds injections and peaks of both passes, and no unknown kind")
+    well_formed(tracks)
+    by_kind = {k: [r for r in tracks if r["kind"] == k] for k in KINDS}
+    injected, reversed_, bodies = by_kind["injected"], by_kind["reversed"], body_readings(by_kind["body"])
+    forward = by_kind["forward"] + by_kind["new"]
+    listed = three_largest(reversed_)
+
+    def within(rows: Rows) -> Rows:
+        return [r for r in rows if omega(r) <= WEIGHT_CUT]
+
+    def show(value: float | None) -> str:
+        return f"under {READ_FLOOR}" if value is None else f"{value:.4f}"
+
+    def count(rows: Rows, test: Callable[[dict[str, str]], bool]) -> tuple[int, int]:
+        return sum(map(test, rows)), len(rows)
+
+    def above(r: dict[str, str]) -> bool:
+        return omega(r) > WEIGHT_CUT
+
+    def beyond(r: dict[str, str]) -> bool:
+        return outside(r, *RECOVERED_BAND)
+
+    out: list[tuple[str, str, str]] = [("targets", str(len(tracks)), "reported")]
+    out += [(f"targets_{k}", str(len(by_kind[k])), "reported") for k in KINDS]
+    out.append((f"targets_{CENSUS}", str(sum(r["kind"] == CENSUS for r in tracks)), "reported"))
+    # Record 12.
+    known = [r for r in bodies if float(r["snr_b7"]) >= BODY_SNR]
+    hit, of = count(known, above)
+    out.append(("bodies_above_cut", f"{hit} of {of}", "counts against" if hit else "held" if of else "not evaluable"))
+    hit, of = count(injected, above)
+    out.append(("injections_above_cut", f"{hit} of {of}", judged(hit, of, 100 * hit <= 6 * of, 10 * hit > of)))
+    hit, of = count(listed, above)
+    out.append(("reversed_above_cut", f"{hit} of {of}", judged(hit, of, 5 * hit >= of, 10 * hit < of)))
+    before = largest(reversed_), largest(forward)
+    after = largest(within(reversed_)), largest(within(forward))
+    out += [("R_before_cut", show(before[0]), "reported"), ("F_before_cut", show(before[1]), "reported")]
+    out += [("R_after_cut", show(after[0]), "reported"), ("F_after_cut", show(after[1]), "reported")]
+    close = at_most(after[1], after[0], MARGIN)
+    out.append(
+        ("F_within_margin_of_R_after_cut", "-", "not evaluable" if close is None else "held" if close else "failed")
+    )
+    # First amendment.
+    if before[0] is None or before[1] is None or before[1] <= before[0]:
+        effect = "not evaluable"
+    elif close is False:
+        effect = "counts against"
+    else:
+        under = at_most(after[1], after[0], 0.0)
+        effect = "not evaluable" if under is None else "held" if under else "failed"
+    out.append(("effectiveness_F_at_most_R_after_cut", "-", effect))
+    if before[0] is None or after[0] is None:
+        out.append(("recovered_injections", "-", "not evaluable"))
+        found: Rows = []
+    else:
+        found = [r for r in injected if float(r["snr_b7"]) > before[0]]
+        kept = [r for r in within(injected) if float(r["snr_b7"]) > after[0]]
+        out.append(("recovered_injections_before_cut", str(len(found)), "reported"))
+        if found:
+            hit, of = len(kept), len(found)
+            out.append(
+                ("depth_after_cut", f"{hit} of {of}", judged(hit, of, 100 * hit >= 97 * of, 100 * hit < 95 * of))
+            )
+        else:
+            out.append(("depth_after_cut", "0 of 0", "not evaluable"))
+    hit, of = count(known, beyond)
+    out.append(
+        ("bodies_outside_band", f"{hit} of {of}", "counts against" if hit else "held" if of else "not evaluable")
+    )
+    hit, of = count(listed, beyond)
+    out.append(("reversed_outside_band", f"{hit} of {of}", judged(hit, of, 5 * hit >= of, 100 * hit < 15 * of)))
+    if found:
+        hit, of = count(found, beyond)
+        out.append(
+            ("recovered_injections_outside_band", f"{hit} of {of}", judged(hit, of, 100 * hit <= 12 * of, False))
+        )
+    else:
+        out.append(("recovered_injections_outside_band", "-", "not evaluable"))
+    hit, of = count(listed, lambda r: shell(r) == 4)
+    out.append(("reversed_in_fourth_shell", f"{hit} of {of}", judged(hit, of, 5 * hit >= 2 * of, 100 * hit < 15 * of)))
+    # Second amendment.
+    verdicts = []
+    for s in (1, 2, 3, 4):
+        back = [r for r in reversed_ if shell(r) == s]
+        forth = [r for r in forward if shell(r) == s]
+        values = largest(back), largest(forth), largest(within(back)), largest(within(forth))
+        names = (f"R_{s}_before_cut", f"F_{s}_before_cut", f"R_{s}_after_cut", f"F_{s}_after_cut")
+        out += [(name, show(value), "reported") for name, value in zip(names, values, strict=True)]
+        verdicts.append(at_most(values[3], values[2], MARGIN))
+    met, broken = verdicts.count(True), verdicts.count(False)
+    # Under two shells beyond and under three within, a shell is undecided.
+    by_shell = "counts against" if broken >= 2 else "held" if met >= 3 else "not evaluable"
+    out.append(("shells_with_F_within_margin_of_R_after_cut", f"{met} of 4, {broken} beyond", by_shell))
+    near = [r for r in listed if shell(r) < 4]
+    hit, of = count(near, above)
+    verdict = judged(hit, of, 10 * hit >= of, 20 * hit < of) if of else "not evaluable"
+    out.append(("reversed_of_shells_1_to_3_above_cut", f"{hit} of {of}", verdict))
+    # Third amendment: the same counts over all targets, without a line.
+    for name, rows in (("reversed", reversed_), ("forward", forward)):
+        for label, test in (("above_cut", above), ("outside_band", beyond)):
+            hit, of = count(rows, test)
+            out.append((f"all_{name}_{label}", f"{hit} of {of}", "reported"))
     return out
 
 
@@ -535,6 +727,15 @@ def main() -> None:
             print(text, end="")
     elif command == "level" and not args:
         print(level_table(), end="")
+    elif command == "setting" and len(args) == 1:
+        columns = ("core", "column", "row", "delta_au", "snr_b7")
+        peaks = setting_peaks(read(Path(args[0])))
+        print("".join("\t".join(row) + "\n" for row in [columns, *([r[c] for c in columns] for r in peaks)]), end="")
+    elif command == "record12" and len(args) == 1:
+        print(
+            "".join("\t".join(row) + "\n" for row in [("line", "value", "verdict"), *record_12(read(Path(args[0])))]),
+            end="",
+        )
     else:
         raise SystemExit(__doc__)
 

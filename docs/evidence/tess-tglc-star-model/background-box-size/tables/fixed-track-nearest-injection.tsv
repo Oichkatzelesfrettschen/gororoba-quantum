@@ -1,0 +1,2 @@
+kind	pass	core	column	row	delta_au	snr_b7	factor_of_0.91_e_s	name	injected_column	injected_row	injected_amplitude	flux_b15	flux_b7	weight_b15	weight_b7	typical_weight_b15	typical_weight_b7	robust_b15	robust_b7
+injected	grid7	0,1	173	472	70.738	6.0374	0.65	-	173	473	5.157467e-07	4.515304e-07	3.285598e-07	7.600771e+14	8.973974e+14	6.510824e+14	7.088395e+14	8.188257	7.899158
