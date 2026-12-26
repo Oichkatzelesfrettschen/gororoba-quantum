@@ -1,0 +1,12 @@
+target: null cells 80 median 7.31 largest 8.29; home cell 12.29
+offset cells 80 quartiles [7.12 7.31 7.58] largest 8.288
+correlation of a cell's largest S with its offset 0.08
+reversed cells 81 quartiles [7.09 7.22 7.4 ] largest 8.017
+r 21.0: recovered 64 of 64, median S 21.51, least 18.54
+r 21.4: recovered 64 of 64, median S 16.08, least 12.60
+r 21.8: recovered 64 of 64, median S 11.61, least 9.29
+r 22.2: recovered 30 of 64, median S 8.22, least 6.60
+home cell S 12.292 at [-1.0, 0.0, 39.5, -0.000675, 0.05, 0.25]; tail p 2.81e-08; halves 10.51 and 4.15
+width of the stacked source 1.55 arcsec, of a point source 1.53, ratio 1.01
+above every cell of both nulls: yes; tail p at or below 0.001: yes; both halves at 2.5: yes; point source: yes
+reading: discovery standard met

@@ -1,0 +1,7 @@
+Target body name: 470443 (2007 XV50)              {source: JPL#12}
+S 28.55; from JPL at T0 0.08, largest 1.23 arcsec over the window
+distance found 46.00 au, JPL 45.94 au
+Target body name: 470443 (2007 XV50)              {source: JPL#12}
+TESS peak from JPL, seen from TESS: median 8.09, largest 15.70 arcsec
+largest null cell (-72.0, 0.0) at S 12.61 runs within 3 arcsec of the body on 12 nights
+scatter of S, weighted over nights 1.14
