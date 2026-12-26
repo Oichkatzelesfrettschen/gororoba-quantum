@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/background-box
 import fixed_track_reads as ftr  # noqa: E402
 
 TABLES = ROOT / "docs/evidence/tess-tglc-star-model/background-box-size/tables"
+SECOND = ROOT / "docs/evidence/tess-tglc-star-model/background-box-size/tables-ccd4"
 INPUTS = (
     "fixed-tracks.tsv",
     "ring-median.tsv",
@@ -1009,6 +1010,29 @@ class RecordTwelve(unittest.TestCase):
             "core\tcolumn\trow\tdelta_au\tsnr_b7\n0,0\t300\t5\t33.0\t7.4000\n0,0\t301\t5\t33.0\t6.8000\n"
             "0,0\t310\t5\t60.0\t5.6000\n",
         )
+
+    def test_the_retained_reads_of_the_second_ccd_are_the_recomputation(self) -> None:
+        tracks = ftr.read(SECOND / "fixed-tracks.tsv")
+        columns = ("core", "column", "row", "delta_au", "snr_b7")
+        tables = {
+            "record-12.tsv": [("line", "value", "verdict"), *ftr.record_12(tracks)],
+            "setting-peaks.tsv": [columns, *([row[c] for c in columns] for row in ftr.setting_peaks(tracks))],
+            "two-size.tsv": ftr.two_size(tracks),
+        }
+        for name, rows in tables.items():
+            self.assertEqual((SECOND / name).read_text(), "".join("\t".join(row) + "\n" for row in rows), name)
+        lines = {line: (value, verdict) for line, value, verdict in ftr.record_12(tracks)}
+        self.assertEqual(lines["bodies_above_cut"], ("1 of 5", "counts against"))
+        self.assertEqual(lines["bodies_outside_band"], ("1 of 5", "counts against"))
+
+    def test_no_setting_peak_of_the_second_ccd_has_a_body_within_the_catalog_radius(self) -> None:
+        checked = ftr.read(SECOND / "catalog-check.tsv")
+        setting = {(row["column"], row["row"]) for row in ftr.setting_peaks(ftr.read(SECOND / "fixed-tracks.tsv"))}
+        self.assertEqual(setting, {(row["column"], row["row"]) for row in checked if row["purpose"] == "setting"})
+        for row in checked:
+            self.assertEqual(row["within_60_arcsec"], str(row["purpose"] == "control"), row)
+            if row["separation_arcsec"] != "-":
+                self.assertEqual(float(row["separation_arcsec"]) <= 60.0, row["purpose"] == "control", row)
 
     def test_the_command_prints_one_row_a_line(self) -> None:
         with mock.patch.object(sys, "argv", ["fixed_track_reads.py", "record12", str(TABLES / "fixed-tracks.tsv")]):

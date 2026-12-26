@@ -1,7 +1,7 @@
 # Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size stays open between 7 and 9 pixels
 
-Records: [PREDICTION.md](PREDICTION.md) (sixteen records with their times; records 1 to 11 and 13 to 16 were not committed before
-their runs, record 12 and its amendment are committed before its run). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
+Records: [PREDICTION.md](PREDICTION.md) (nineteen records with their times; records 1 to 11 and 13 to 16 were not committed before
+their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, and record 19 before the 9 by 9 output of CCD 4 it reads). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
 [fixed_track_reads.py](fixed_track_reads.py). Engine: the variants V4b5 to V4b13 of [blind_search_ccd.py](../blind_search_ccd.py), V4
 with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1. Evidence class:
 measured, RTX 4090 workstation, engine at sha256 bfcf3c540f0f3a53 with the box half-width replaced at run time (see "The named
@@ -301,6 +301,78 @@ read, and [fixed-track-nearest-injection.tsv](tables/fixed-track-nearest-injecti
   line of records 9 to 15 and of record 12 on this table stay as they are (computed with the row replaced; a test holds the ten
   changes).
 
+## A second CCD: the cut, two sizes and the threshold law (records 12, 18 and 19)
+
+Evidence class: measured, RTX 4090 of the compute workstation, engine [blind_search_ccd.py](../blind_search_ccd.py) at sha256
+9e6a87c71c771200, CCD 4 of sector 19, camera 1, which no fixed-track read had touched. The searches at 7 by 7 and at 9 by 9
+(forward, reversed and faint grid7 passes on 64 cores, then admit3) exit 0. Not read here: the 15 by 15 search of record 17, and
+with it record 17 and the 15 by 15 lines of record 19. Card control: 29 cores of the 7 by 7 search repeated on the RTX 4070 Ti of
+the build host return 121,800 peak rows in which no field differs outside the two velocity columns, where a zero component prints
+as 0 on one card and as a value under 2e-19 au/day on the other. Retained: [tables-ccd4/](tables-ccd4/) holds the per-target reads
+([fixed-tracks.tsv](tables-ccd4/fixed-tracks.tsv)), the lines of record 12 ([record-12.tsv](tables-ccd4/record-12.tsv)), the peaks
+that set F and each shell's F ([setting-peaks.tsv](tables-ccd4/setting-peaks.tsv)), the two-size rows
+([two-size.tsv](tables-ccd4/two-size.tsv)), the catalog answers ([catalog-check.tsv](tables-ccd4/catalog-check.tsv)), the
+injection, threshold, peak and core-maximum tables of 9 by 9 and 7 by 7, and [threshold-law.tsv](tables-ccd4/threshold-law.tsv);
+tests hold the reads and the law to their recomputation. The search output is kept outside this repository.
+
+- **The 7 by 7 search of CCD 4 is shallower than that of CCD 3 for two reasons.** R is 7.699, set by a reversed peak at (1946,
+  1857) on a 103.6 au track, and 67 of the 256 faint injections exceed it (4, 9, 20 and 34 of 64 by factor), 127 by the shell
+  thresholds; CCD 3 reads 188 at an R of 7.093. Computed after the run from the two injection tables: the same injected flux has a
+  median peak score of 5.94, 6.66, 7.18 and 7.77 by factor on CCD 4 against 7.04, 7.86, 8.81 and 9.44 on CCD 3, a ratio of 0.82 to
+  0.85, and 23 injections have no listed peak against 4. The lower score per unit flux and the threshold 0.61 higher both cut the
+  count.
+- **One forward peak stands above R away from the bodies, at chance level.** Above R stand 2003 VS2 (13.98), 2010 WD81 (11.58),
+  Chaos (10.99) and a forward peak at (1629, 1859), 85.6 au, snr 7.752, which is 0.053 above R and which admit3 lists as a
+  candidate. At 9 by 9 the same place reads 7.463, under that size's R of 7.694; under both two-size statistics of record 18 it
+  lies below the reversed maximum (robust 9.19 at 15 by 15 and 10.04 at 7 by 7 against 9.703); the catalog names no body within 60
+  arcsec. With one reversed pass a CCD without a source shows a forward maximum above the reversed maximum half the time, and the
+  law of record 19 gives a forward maximum of 7.752 or more a probability of about 0.19 a CCD. The peak is reported as listed and
+  is unconfirmed.
+- **Record 12: neither the cut nor the band is adopted.** Controls held: each of the 2,379 targets has one matching trial under
+  both backgrounds, robust under V4b7 equals the peak table within its tolerance, and the catalog returns each of the five bodies
+  with a forward peak of snr 5 or more within 60 arcsec of its peak (25 to 45 arcsec); the control on the bodies recovered at 15
+  by 15 is read with record 17. 236 of the 256 injections have a peak within 4 pixels. Counts against, both from one body: (2018
+  RW137), snr 6.198, has omega 1.073, above the cut of 1.048, and rho 1.168, outside 0.765 to 1.121; the other four bodies pass
+  both. Held: injections above the cut, 7 of 236 (3.0 percent; at most 6 asked); the three largest reversed peaks of each core
+  above the cut, 47 of 192 (24.5 percent; at least 20 asked); F after the cut within 0.3 of R after the cut; depth, 77 injections
+  counted after the cut against 67 before; reversed peaks outside the band, 74 of 192 (38.5 percent; at least 20 asked); reversed
+  peaks in the far shell, 129 of 192 (67.2 percent; at least 40 asked); by shell, F within the margin of R in 4 of 4 shells and 14
+  of the 63 reversed peaks of shells 1 to 3 above the cut. Failed: effectiveness, since F after the cut (7.752) stays above R
+  after the cut (7.544) by 0.208, under the 0.3 that counts against; and the recovered injections outside the band, 17 of 67 (25.4
+  percent; at most 12 asked). On this CCD the cut removes the reversed maximum and keeps the forward one.
+- **The peaks that set F, and a side peak of a body.** F is set by (1629, 1859); the shell values by (609, 1562) at 33 au (6.305),
+  (731, 717) at 43.9 au (6.587) and (1155, 1134) at 70.7 au (6.723). The catalog (JPL sb_ident, geocentric, 2019-12-11 12:00 UT, V
+  to 24, half-width 0.05 degree) names no body within 60 arcsec of any of the four. Computed after the run: (731, 717) lies 5
+  pixels and 116 arcsec from the peak of 2003 VS2 at (730, 712), on a track of another distance, so the second shell's F is a side
+  peak of that body, outside both the 4-pixel rule and the 60 arcsec radius of the record. The lines are read as written.
+- **Record 18: both two-size statistics held.** The control, the four rows of CCD 3, is held by a test. On CCD 4 the reversed
+  maximum of robust at 7 by 7 is 10.286 with 46 of 236 injections above it; of the smaller of both sizes 9.703 with 71; of their
+  geometric mean 9.727 with 80; no forward track of 1,020 stands above any of them, and 3 of the 8 body rows do. (a) held: 0.583
+  lower (0.2 to 0.9 predicted). (b) held: 25 more (8 to 40) and 34 more (10 to 45). (c) held: no further forward peak. No count
+  against. The reversed maximum here is over the 1,115 reversed tracks read, which the 7 by 7 snr chose, and not over a search; a
+  search statistic of two sizes needs its own null and run.
+- **Record 19: the threshold as the median of the law of the largest core maximum.** The control held: the law command returns the
+  five values fixed for CCD 3 (a test holds them) and, on CCD 4 at 7 by 7, T 7.447 with a scale of 0.259. At 9 by 9 on CCD 4, the
+  one size read blind, every line held: R lies 1.20 standard deviations above the mean of the law (within 1.5 predicted), the
+  scale is 0.228 (0.22 to 0.30), T is 7.294, 0.153 under the T at 7 by 7 (0.08 to 0.30), and 87 injections exceed T (68 to 102);
+  nothing counts against the extreme-value reading. The comparison with 15 by 15 waits for that search.
+
+| CCD | box | scale | sd of the largest | T | R | R from the mean, in sd | recovered at R | recovered at T |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 15 | 0.263 | 0.337 | 7.174 | 7.167 | -0.186 | 159 | 158 |
+| 3 | 11 | 0.253 | 0.325 | 7.273 | 7.189 | -0.423 | 169 | 163 |
+| 3 | 9 | 0.239 | 0.307 | 7.238 | 7.175 | -0.372 | 176 | 173 |
+| 3 | 7 | 0.269 | 0.345 | 7.419 | 7.093 | -1.111 | 188 | 170 |
+| 3 | 5 | 0.287 | 0.368 | 7.518 | 8.128 | 1.493 | 134 | 165 |
+| 4 | 9 | 0.228 | 0.292 | 7.294 | 7.694 | 1.204 | 61 | 87 |
+| 4 | 7 | 0.259 | 0.333 | 7.447 | 7.699 | 0.594 | 67 | 82 |
+
+On CCD 3 the R at 7 by 7 is a low draw of its law and the R at 5 by 5 a high one, and at T the five sizes recover 158 to 173, with
+9 by 9 first and 7 by 7 three behind; the lead of 7 by 7 at R (188 against 176) is inside the spread of one draw, which moves the
+count by 13 to 21. On CCD 4 the same reversed place sets R at 9 by 9 and at 7 by 7, and at T 9 by 9 recovers 87 against 82. T was
+chosen after the data of CCD 3; the fit pools all cores, and the law is not sampled beyond the largest of 64, so a level beyond R
+rests on extrapolation.
+
 ## Which size
 
 Three readings stand, and this change makes none the search default.
@@ -376,12 +448,12 @@ earlier revision, whose `faint` is the one committed:
 - R is the single largest reversed peak of a CCD, so the recovered count at a size's own threshold moves with one value, and the two
   null scales are summaries of one reversed pass a size.
 - The injections sit on the grid7 lattice; depth off the lattice is not measured.
-- 13 by 13 has forced scores and no search; 5, 7 and 9 have no CCD 4 search.
-- The fixed-track reads cover CCD 3; the box median with a hole covers the eight cores of column 3, at places the 7 by 7 search
+- 13 by 13 has forced scores and no search; 5 by 5 has no CCD 4 search, and the 15 by 15 faint-injection search of CCD 4 (record 17) is not read.
+- The fixed-track reads cover CCD 3 and, for records 12 and 18, CCD 4; the box median with a hole covers the eight cores of column 3, at places the 7 by 7 search
   chose. The mask reads take masked pixels of the raw cube and of the residual, and say nothing of a pixel that is live and
   wrong.
 - The readings of the weight ratio, of the band over the recovered injections, of the far shell and of the paired peaks were all
   made after the data of CCD 3 and are tests on no data yet.
-- Not run: a CCD 4 faint-injection search at 9 and 7; the weight-ratio cut on CCD 4 (record 12 and its amendment), which needs that search at 7; a
+- Not run: a two-size statistic as a search with its own null; a
   search with an empirical null by distance shell; the rise by rank of the reversed peaks in another CCD; a fit of the null tail.
 - The search default and the retained passes stay on 15 by 15.

@@ -171,6 +171,14 @@ class RecoveryTable(unittest.TestCase):
             self.assertEqual(int(found[size]["recovered_at_T"]), count, size)
         self.assertEqual((TABLES / "threshold-law.tsv").read_text(), bbs.threshold_law(bbs.load(TABLES)))
 
+    def test_the_law_of_the_second_ccd_is_the_recomputation_and_holds_its_control(self) -> None:
+        second = TABLES.with_name("tables-ccd4")
+        text = bbs.threshold_law(bbs.load(second))
+        self.assertEqual((second / "threshold-law.tsv").read_text(), text)
+        rows = [line.split("\t") for line in text.splitlines()]
+        seven = dict(zip(rows[0], next(row for row in rows[1:] if row[0] == "7"), strict=True))
+        self.assertEqual((seven["T"], seven["scale"]), ("7.447", "0.259"))
+
     def test_the_law_command_writes_what_its_check_accepts_and_refuses_a_changed_file(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
             folder = Path(scratch) / "tables"
