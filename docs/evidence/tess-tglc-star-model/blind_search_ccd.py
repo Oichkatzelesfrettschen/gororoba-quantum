@@ -2,9 +2,10 @@
 
 Options, anywhere after the command: --ccd N selects CCD 1 to 4 for every command (bin writes BINNED/field.json, and
 every command that reads BINNED refuses a directory of another CCD); --variant V selects the stage 3 background of
-search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; another variant keeps its passes in
-OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
-prepare the next core on a worker thread while the GPU scores the current one.
+search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; V4bN is V4 with a box median of N by N
+pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13; another variant keeps its passes in OUT/search3-V-MODE); --gpu
+makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3 prepare the next core on a
+worker thread while the GPU scores the current one.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
@@ -122,8 +123,10 @@ GRID7_DISTANCES = (33.0, 45.0, 60.0, 80.0)
 # The track grid's 14 distances fall into four shells of consecutive distance indices, each with its own threshold.
 SHELLS = 4
 SHELL_FIRST = (0, 2, 6, 10)
-# The stage 3 background variants: V0v, V1, V4 and V4w, and V2kN, V3kN and V4kN with N >= 1 temporal modes removed.
-VARIANTS = re.compile(r"V0v|V1|V4w?|V[234]k[1-9][0-9]*")
+# The stage 3 background variants: V0v, V1, V4 and V4w, V2kN, V3kN and V4kN with N >= 1 temporal modes removed, and
+# V4bN, V4 with an N by N box median (V4 itself is the 15 by 15 case).
+BOX_SIZES = (5, 7, 9, 11, 13)
+VARIANTS = re.compile(r"V0v|V1|V4w?|V4b(?:" + "|".join(map(str, BOX_SIZES)) + r")|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
 # A Cayley-Dickson shuffle null: mode cdP or cdsP (unsigned or signed) for a unit P that keeps at least half the
@@ -1286,10 +1289,11 @@ def window_clean():
 
 def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
-    PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes."""
+    PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes, and V4bN is V4 with an N by N box
+    median."""
     check_variant(variant)
     clean = window_clean()
-    if variant == "V4" or variant.startswith("V4k"):
+    if variant == "V4" or variant.startswith(("V4k", "V4b")):
         residual, _ = clean(
             cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
@@ -1297,6 +1301,8 @@ def stage3_background(cube, times, variant):
         residual, _ = clean(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
     if variant in ("V4", "V4w"):
         residual = box_median_subtract(column_median_subtract(residual), 7)
+    elif variant.startswith("V4b"):
+        residual = box_median_subtract(column_median_subtract(residual), (int(variant[3:]) - 1) // 2)
     elif variant == "V1":
         residual = box_median_subtract(residual, 15)
     elif variant.startswith("V4k"):
