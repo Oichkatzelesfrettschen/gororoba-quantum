@@ -101,7 +101,7 @@ result imports the earlier seed constant by name, and a new job on an earlier
 circuit that needs its own randomness takes new values from a draw. A CLI
 seed goes through `qrng_seeds.add_seed_argument`.
 `ci/seed_provenance.py` enforces the ledger: `sh ci/pr_checks.sh tests` accounts every
-seed literal and admits every allocation, owned and reserved row, nightly in full.yml,
+seed literal and admits every allocation, runtime, owned and reserved row, nightly in full.yml,
 and gate `core-behavior-01` adds the checks that read the retained tree
 under results/: case-manifest ownership of a draw and the runtime ledger
 ([ci/AGENTS.md](ci/AGENTS.md#seed-ledger)).
@@ -220,15 +220,11 @@ and after every monthly skill update
 
 - Raw files under `raw/<job_id>/` are never rewritten by a later collection
   or analysis. A retained run enters docs/state/research_state.json with a
-  refreshed ledger or inventory in the change that retains it; the claim
-  that interprets it is a later change, and `research_state.py --check`
+  refreshed ledger or inventory in the change that retains it; a later
+  change adds its claim, and `research_state.py --check`
   reports the acquisitions no claim cites yet
   ([results-index](docs/runbooks/results-index.md)).
-- Proposed, open and exploratory claims sit in docs/state/research_state.json;
-  established, withdrawn and superseded ones in
-  docs/state/research_state_resolved.json. The two files are one registry
-  (gororoba_quantum/research_registry.py), and `research_state.py --write`
-  moves a claim whose status changed.
+- Settled claims sit in docs/state/research_state_resolved.json.
 - A record names an IBM Cloud instance only by a 12-hex sha256 of its CRN.
 - Tokens, account identifiers and local absolute paths stay out of every
   commit. The IBM credential lives in the qiskit account store, whose

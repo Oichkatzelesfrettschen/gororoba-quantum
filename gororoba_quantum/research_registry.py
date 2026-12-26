@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -71,11 +72,23 @@ def _replace(path: Path, document: dict[str, Any]) -> None:
         Path(name).unlink(missing_ok=True)
 
 
-def file_claims(registry: Path) -> list[str]:
-    """Move each claim to the file of its status and return the moved ids. The file that gains a claim is replaced
-    first, so a stop leaves the claim in both files and the next call finishes the move."""
+def file_claims(registry: Path, check: Callable[[dict[str, Any]], None]) -> list[str]:
+    """Move each claim to the file of its status and return the moved ids. CHECK sees the whole registry first and
+    raises on one that must not be written. The file that gains a claim is replaced first, so a stop leaves the claim
+    in both files and the next call finishes the move."""
     moved: list[str] = []
     resolved = resolved_path(registry)
+    document = json.loads(registry.read_text(encoding="utf-8"))
+    settled = json.loads(resolved.read_text(encoding="utf-8"))["claims"]
+    if all(claim["status"] not in SETTLED for claim in document["claims"]) and all(
+        claim["status"] in SETTLED for claim in settled
+    ):
+        return moved
+    whole: dict[str, dict[str, Any]] = {}
+    for claim in [*document["claims"], *settled]:
+        if whole.setdefault(claim["id"], claim) != claim:
+            raise ValueError(f"claim {claim['id']} differs between the two files; keep one of them")
+    check({**document, "claims": list(whole.values())})
     for source, target, settling in ((registry, resolved, True), (resolved, registry, False)):
         old = json.loads(source.read_text(encoding="utf-8"))
         moving = [claim for claim in old["claims"] if (claim["status"] in SETTLED) == settling]

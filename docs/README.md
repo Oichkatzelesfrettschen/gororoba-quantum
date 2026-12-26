@@ -247,7 +247,7 @@ differs from it only in the `cd_core.py` digest.
 | Sources and papers | [INDEX.md](INDEX.md), [SOURCES.json](SOURCES.json), `verify_sources.py` |
 | CI and gates | [ci/AGENTS.md](../ci/AGENTS.md), [ci-runtime.md](runbooks/ci-runtime.md) |
 | Pull-request reviews | [AGENTS.md](../AGENTS.md) "Reviews and merges", [copilot-instructions.md](../.github/copilot-instructions.md), [codex-review-loop.md](runbooks/codex-review-loop.md), [codex-review-stalls.md](runbooks/codex-review-stalls.md), `workspace/codex_review_wait.sh` in gororoba-infrastructure |
-| State and records | [research_state.json](state/research_state.json), [QPU_RUN_CENSUS.md](state/QPU_RUN_CENSUS.md), [AGENTS.md](../AGENTS.md) "Records" |
+| State and records | [research_state.json](state/research_state.json), [research_state_resolved.json](state/research_state_resolved.json), [QPU_RUN_CENSUS.md](state/QPU_RUN_CENSUS.md), [AGENTS.md](../AGENTS.md) "Records" |
 
 ## Files by area
 

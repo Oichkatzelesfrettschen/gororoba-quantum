@@ -716,13 +716,19 @@ def check_reserved(
     read_record: Callable[[str], dict[str, Any]],
     files: dict[str, tuple[str, frozenset[int]]],
 ) -> None:
-    """Admit every reserved row. files maps each tracked path to its text and the values the scan detects in
-    it; an untracked path is absent."""
+    """Admit every runtime and reserved row, and refuse an index that two rows of the three sections take. files maps
+    each tracked path to its text and the values the scan detects in it; an untracked path is absent."""
     records: dict[str, dict[str, Any]] = {}
     owners: dict[tuple[str, int], str] = {}
     for section, rows in (("allocations", allocations), ("runtime", runtime)):
         for row in rows:
-            owners.setdefault((row["record"], row["index"]), section)
+            slot = (row["record"], row["index"])
+            label = f"{section} index {slot[1]} of {slot[0]}"
+            if section == "runtime":
+                admit_row(label, row, claimed, records, read_record)
+            if slot in owners:
+                raise SeedError(f"{label} is already taken in {owners[slot]}")
+            owners[slot] = section
     for row in reserved:
         key = (row["path"], row["value"])
         slot = (row["record"], row["index"])
@@ -1243,16 +1249,18 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
     row = {"path": "p.py", "value": value, "record": record_path, "index": 2, "reason": "RNG alias"}
     text = f"# {name}\nrng = RNG({value})\n"
     files: dict[str, tuple[str, frozenset[int]]] = {"p.py": (text, frozenset())}
-    taken = {"record": record_path, "index": 2}
+    taken = {"record": record_path, "index": 2, "value": value}
+    slot = f"index 2 of {record_path}"
 
     def run(
         rows: list[dict[str, Any]],
         allocs: list[dict[str, Any]] | None = None,
         runtime: list[dict[str, Any]] | None = None,
         tracked: dict[str, tuple[str, frozenset[int]]] | None = None,
+        claimed: frozenset[str] = frozenset(),
     ) -> None:
         check_reserved(
-            rows, allocs or [], runtime or [], set(), lambda path: record, files if tracked is None else tracked
+            rows, allocs or [], runtime or [], set(claimed), lambda path: record, files if tracked is None else tracked
         )
 
     run([row])
@@ -1261,6 +1269,11 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
         "is not a tracked file": ([row], None, None, {}),
         "already taken in allocations": ([row], [taken], None, None),
         "already taken in runtime": ([row], None, [taken], None),
+        f"runtime {slot} is already taken in allocations": ([], [taken], [taken], None),
+        f"runtime {slot} is already taken in runtime": ([], None, [taken, dict(taken)], None),
+        f"allocations {slot} is already taken in allocations": ([], [taken, dict(taken)], None, None),
+        f"runtime {slot}: value": ([], None, [dict(taken, value=value + 1)], None),
+        f"runtime index 2 of ./{record_path}: record": ([], [taken], [dict(taken, record=f"./{record_path}")], None),
         "already taken in reserved": ([row, dict(row, path="q.py")], None, None, {**files, "q.py": files["p.py"]}),
         "the scan detects": ([row], None, None, {"p.py": (text, frozenset({value}))}),
         "holds no integer token": ([row], None, None, {"p.py": (f"# {name}\nrng = RNG({value}0)\n", frozenset())}),
@@ -1275,6 +1288,13 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
                 continue
             raise SystemExit(f"self-test: the {fragment!r} reserved mutation raised {error}") from None
         raise SystemExit(f"self-test: the {fragment!r} reserved mutation was admitted")
+    try:
+        run([], None, [taken], None, frozenset({name}))
+    except SeedError as error:
+        if f"runtime {slot}: {record_path} belongs to" not in str(error):
+            raise SystemExit(f"self-test: a runtime row on an owned draw raised {error}") from None
+    else:
+        raise SystemExit("self-test: a runtime row on an owned draw was admitted")
     detected = reserved_values("p.py", f"# {name}\nrng = np.random.default_rng({value})\n")
     if detected != {value}:
         raise SystemExit("self-test: the scan misses a default_rng literal that a reserved row would hide")
@@ -1286,7 +1306,7 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
     if reserved_values("r.json", manifest_text):
         raise SystemExit("self-test: a JSON manifest with a seed key yields detected literals")
     run([dict(row, path="r.json")], None, None, {"r.json": (manifest_text, reserved_values("r.json", manifest_text))})
-    return len(refusals)
+    return len(refusals) + 1
 
 
 def runtime_self_test(record_path: str, record: dict[str, Any]) -> int:

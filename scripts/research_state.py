@@ -1637,7 +1637,7 @@ def add_acquisitions(entries: list[dict[str, str]]) -> None:
         ids.add(entry["id"])
         runs.add(entry["run"])
         blocks.append("\n".join("    " + line for line in json.dumps(entry, indent=2, ensure_ascii=False).splitlines()))
-    head, separator, tail = text.partition('\n  ],\n  "claims": [\n')
+    head, separator, tail = text.partition('\n  ],\n  "claims": [')
     require(bool(separator), "the registry's acquisitions list ends in an unexpected layout")
     updated = head + "".join(f",\n{block}" for block in blocks) + separator + tail
     whole = research_registry.join(json.loads(updated), resolved)
@@ -1671,11 +1671,11 @@ def main() -> int:
             print(f"research state: registered acquisition {values[0]}")
         return 0
     try:
+        context = Context()
         if arguments.write:
-            for claim in research_registry.file_claims(REGISTRY):
+            for claim in research_registry.file_claims(REGISTRY, lambda whole: validate(whole, context)):
                 print(f"research state: moved claim {claim}")
         registry = research_registry.load(REGISTRY)
-        context = Context()
         if arguments.self_test:
             print(f"research state: {self_test(registry, context)} mutations rejected")
             return 0

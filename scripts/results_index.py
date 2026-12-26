@@ -229,7 +229,7 @@ class Index:
     def claim(self, claim_id: str) -> dict[str, Any]:
         claim = self.claims.get(claim_id)
         if claim is None:
-            raise SystemExit(f"no claim {claim_id} in {research_state.REGISTRY.relative_to(ROOT)}")
+            raise SystemExit(f"no claim {claim_id} in the research registry")
         paths = {a: self.acquisitions[a]["run"] for a in claim["acquisitions"]}
         missing = [f"acquisition {a} names run {path}" for a, path in paths.items() if path not in self.runs]
         if missing:

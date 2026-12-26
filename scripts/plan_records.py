@@ -312,7 +312,10 @@ def selected_record(root: Path, reference: str) -> dict[str, Any] | None:
         return None
     document = json_document(path.read_bytes())
     if path == local_path(root, research_registry.REGISTRY):
-        document = research_registry.join(document, json_document(research_registry.resolved_path(path).read_bytes()))
+        resolved = research_registry.resolved_path(path)
+        if not resolved.is_file():
+            return None
+        document = research_registry.join(document, json_document(resolved.read_bytes()))
     members = document.get(match["collection"]) if isinstance(document, dict) else None
     found = [
         member
