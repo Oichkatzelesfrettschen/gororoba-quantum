@@ -118,7 +118,7 @@ changed after its first rehearsal (rules.md states why), before any value of the
 
 `replay DATA OUT --arm-region --check` rebuilds the family from the orbit covariance, repeats the masked controls and the read from the fetched
 cutouts, and compares at 0.001 the read with [read-region.json](ab309-ztf-region/read-region.json) and the masked controls with `threshold` and
-`positive_control` of [clean.json](ab309-ztf-region/clean.json). It compares the family places when `DATA/work/family-rel.npy` is present.
+`positive_control` of [clean.json](ab309-ztf-region/clean.json). It compares the family places bit for bit when `DATA/work/family-rel.npy` is present.
 It refuses without `--arm-region`, which [rules.md](ab309-ztf-region/rules.md) requires for the region. The other fields of clean.json and
 box-count.json, earlier-cutouts.tsv, exact.json, family-check.json, inject.json, manifest.json, plan-summary.json, refs.json, rehearsal.json,
 rehearsal-w3.json, route.json, surrogate.json and work-arrays.tsv are copies from the earlier run that the check does not compare. DATA and its sibling directories hold inputs that this repository does not track;
