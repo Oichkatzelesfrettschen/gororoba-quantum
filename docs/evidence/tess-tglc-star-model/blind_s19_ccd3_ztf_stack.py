@@ -9,6 +9,7 @@ fetch    their difference images and difference PSFs, with sizes and sha256 in F
 prepare  matched-filter maps of each night around the reference path; --reverse, --inject MAG
 search   the largest S over the family at each position; --reverse, --inject MAG; the target cell is withheld
          without --unblind
+verdict  thresholds, recovered injections and, once the target cell is open, the discovery standard's four tests
 
 The record is PREDICTIONS-blind-s19-ccd3-ztf-stack.md. Positions live in one gnomonic plane, in arcsec, about the
 peak's direction from TESS at T0. A reversed path keeps position and rate at T0 and changes the sign of the rest of the
@@ -614,9 +615,117 @@ def report(geo, args, best, argument, kept, rates):
         )
 
 
+def read_cells(path):
+    """Cell center to its largest S and best trial (x, y, distance, radial velocity, two rates); None when withheld."""
+    with path.open() as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    keys = ("x", "y", "distance_au", "radial_au_day", "rate_east", "rate_north")
+    return {
+        (float(r["cell_x"]), float(r["cell_y"])): None
+        if r["largest_S"] == "withheld"
+        else (float(r["largest_S"]), [float(r[k]) for k in keys])
+        for r in rows
+    }
+
+
+def tail_probability(null, value):
+    """Chance that one cell of noise reaches value: half, times an exponential with the mean excess of the upper half."""
+    null = np.sort(np.asarray(null))
+    middle = np.median(null)
+    return 0.5 * math.exp(-(value - middle) / float((null[null > middle] - middle).mean()))
+
+
+def gaussian_width(stamp):
+    """Sigma in pixels of a round Gaussian with a free center and floor fitted to a square stamp."""
+    from scipy.optimize import least_squares
+
+    h = stamp.shape[0] // 2
+    y, x = np.mgrid[-h : h + 1, -h : h + 1].astype(float)
+
+    def misfit(p):
+        amplitude, x0, y0, sigma, base = p
+        return (base + amplitude * np.exp(-((x - x0) ** 2 + (y - y0) ** 2) / (2 * sigma**2)) - stamp).ravel()
+
+    return abs(float(least_squares(misfit, (stamp.max(), 0.0, 0.0, 1.5, 0.0), x_scale="jac").x[3]))
+
+
+def along(geo, trial, store):
+    """S of the nights before and after T0 on one trial, and the stacked filter map about it."""
+    x, y, distance, radial, east, north = trial
+    times, top, weight = store["times"], store["top"], store["weight"]
+    path = geo.ground([*geo.refit(distance, radial)[0]], times) - geo.ground(geo.reference, times)
+    path = path + [x, y] + np.outer(times - T0, [east, north])
+    half, h = top.shape[1] // 2, 8
+    dy, dx = np.mgrid[-h : h + 1, -h : h + 1].astype(float)
+    cut = []
+    for k, p in enumerate(path):
+        where = [dy + p[1] + half, dx + p[0] + half]
+        cut.append([map_coordinates(m[k], where, order=1) for m in (top, weight)])
+    tops, weights = (np.array([c[i] for c in cut]) for i in (0, 1))
+    parts = [tops[s, h, h].sum() / math.sqrt(weights[s, h, h].sum()) for s in (times < T0, times >= T0)]
+    return parts, tops.sum(0), weights[:, h, h]
+
+
+def point_stamp(geo, rows, weights):
+    """The stacked filter map of a point source: each night's PSF correlated with itself, on the 1 arcsec grid."""
+    dy, dx = np.mgrid[-8:9, -8:9].astype(float) / 1.01
+    out = np.zeros((17, 17))
+    for group, w in zip(nights_of(rows), weights, strict=True):
+        for i in group:
+            psf = fits.getdata(geo.work / "frames" / names(rows[i])[1][1]).astype(float)
+            psf = np.pad(np.clip(psf, 0.0, None) / psf.sum(), 12)
+            own = fftconvolve(psf, psf[::-1, ::-1], mode="same")
+            out += w / len(group) * map_coordinates(own, [dy + 24, dx + 24], order=1) / (psf**2).sum()
+    return out
+
+
+def verdict_stage(geo, args):
+    ahead = read_cells(geo.work / f"{geo.field}-cells.tsv")
+    home = ahead.pop((0.0, 0.0))
+    null = np.array([v[0] for v in ahead.values()])
+    bar = float(null.max())
+    print(f"offset cells {len(null)} quartiles {np.quantile(null, [0.25, 0.5, 0.75]).round(2)} largest {bar:.3f}")
+    distance = [math.hypot(*c) for c in ahead]
+    print(f"correlation of a cell's largest S with its offset {np.corrcoef(distance, null)[0, 1]:.2f}")
+    back = geo.work / f"{geo.field}-reversed-cells.tsv"
+    if back.exists():
+        turned = np.array([v[0] for v in read_cells(back).values()])
+        print(
+            f"reversed cells {len(turned)} quartiles {np.quantile(turned, [0.25, 0.5, 0.75]).round(2)} largest {turned.max():.3f}"
+        )
+        bar_all = max(bar, float(turned.max()))
+    else:
+        bar_all = bar
+    for m in MAGNITUDES:
+        path = geo.work / f"{geo.field}-inject{m}-bodies.tsv"
+        if path.exists():
+            s = np.loadtxt(path, skiprows=1)[:, 3]
+            print(f"r {m}: recovered {(s > bar).sum()} of {len(s)}, median S {np.median(s):.2f}, least {s.min():.2f}")
+    if home is None:
+        print("target cell withheld")
+        return
+    value, trial = home
+    store = np.load(geo.work / f"{geo.field}-maps.npz")
+    parts, stamp, weights = along(geo, trial, store)
+    rows = load_rows(geo, "forward")
+    wide, point = gaussian_width(stamp), gaussian_width(point_stamp(geo, rows, weights))
+    chance = tail_probability(null, value)
+    print(f"home cell S {value:.3f} at {trial}; tail p {chance:.2e}; halves {parts[0]:.2f} and {parts[1]:.2f}")
+    print(f"width of the stacked source {wide:.2f} arcsec, of a point source {point:.2f}, ratio {wide / point:.2f}")
+    tests = {
+        "above every cell of both nulls": value > bar_all,
+        "tail p at or below 0.001": chance <= 1e-3,
+        "both halves at 2.5": min(parts) >= 2.5,
+        "point source": abs(wide / point - 1.0) <= 0.25,
+    }
+    print("; ".join(f"{k}: {'yes' if v else 'no'}" for k, v in tests.items()))
+    standard = "discovery standard met" if all(tests.values()) else "follow-up target" if value > bar else "noise"
+    print("reading:", standard)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("stage", choices=("frames", "fetch", "prepare", "search"))
+    parser.add_argument("stage", choices=("frames", "fetch", "prepare", "search", "verdict"))
     parser.add_argument("field", choices=sorted(FIELDS))
     parser.add_argument("work", type=Path)
     parser.add_argument("binned", type=Path)
@@ -628,7 +737,7 @@ def main(argv=None):
     if args.stage in ("frames", "fetch"):
         {"frames": frames_stage, "fetch": fetch_stage}[args.stage](geo)
     else:
-        {"prepare": prepare_stage, "search": search_stage}[args.stage](geo, args)
+        {"prepare": prepare_stage, "search": search_stage, "verdict": verdict_stage}[args.stage](geo, args)
     return 0
 
 

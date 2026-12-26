@@ -155,3 +155,22 @@ def test_cells_do_not_touch_the_home_disc():
     require(len(others) == 80)
     require(min(math.hypot(*c) for c in others) > 2 * z.RADIUS)
     require(z.HALF >= z.CELL * z.CELLS + z.RADIUS)
+
+
+def test_tail_probability_follows_an_exponential():
+    null = 7.0 + np.random.default_rng(7).exponential(0.4, 4000)
+    middle = float(np.median(null))
+    require(z.tail_probability(null, middle) == pytest.approx(0.5))
+    require(z.tail_probability(null, middle + 2.0) == pytest.approx(0.5 * math.exp(-5.0), rel=0.3))
+
+
+def test_width_of_a_gaussian_stamp():
+    y, x = np.mgrid[-8:9, -8:9]
+    require(z.gaussian_width(5 * np.exp(-((x - 0.4) ** 2 + y**2) / (2 * 1.7**2)) + 0.3) == pytest.approx(1.7, rel=1e-3))
+
+
+def test_withheld_cell_reads_as_none(tmp_path):
+    path = tmp_path / "cells.tsv"
+    head = "cell_x\tcell_y\tlargest_S\tx\ty\tdistance_au\tradial_au_day\trate_east\trate_north\n"
+    path.write_text(head + "0\t0\twithheld" + 6 * "\t-" + "\n72\t0\t7.5\t70\t1\t39.0\t0.001\t0.1\t0.2\n")
+    require(z.read_cells(path) == {(0.0, 0.0): None, (72.0, 0.0): (7.5, [70.0, 1.0, 39.0, 0.001, 0.1, 0.2])})
