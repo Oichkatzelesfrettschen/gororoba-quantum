@@ -23,6 +23,9 @@ held, f_6 would vanish at every such point.
 
 ## Reconciliation with other statements
 
+- **An element of this kind is in print.** Question 9.2 of Biss, Christensen, Dugger and Isaksen (0905.2987) reports from a computer calculation that ((0, t), (t + i t, 1 + i + j)) of A_5 has the eigenvalue 1 with multiplicity 4. In coordinates
+  it is e_12 + e_20 + e_21 + e_24 + e_25 + e_26, and the script confirms the multiplicity; this element is no zero divisor, while the witness above is one. The multiplicity contradicts Theorem 3.5, which the paper does not
+  remark. This record adds the contradiction, the integer certificate and the step where the proof fails. No printed correction was found; the search covered arXiv, OpenAlex and the web, and it is no proof of absence.
 - Biss, Christensen, Dugger and Isaksen (0905.2987, Proposition 3.13) state that 1 is an eigenvalue of every nonzero a. That is true: H_a itself lies in the eigenspace. Moreno's Spec(a) leaves H_a out.
 - The [associator record](../a5-associator-observables/README.md) proves rank S_a <= 28 at n = 5 and finds rank 28 at sampled points of six strata, which already excludes Theorem 3.5.
 - Corollaries 2.4 and 2.5 of the same paper, which other records use, do not depend on Theorem 3.5. Theorem 4.4 assumes that lambda is in Spec(a) and stands.
@@ -32,6 +35,11 @@ held, f_6 would vanish at every such point.
 - **Corollary 4.5 itself**: for every pure unit a in A_n some unit b orthogonal to a makes (a, b) a zero divisor. For doubly pure a it follows from Proposition 4.3; for the others it has no proof now.
   **Conjecture**: b = a v works for every alternative pure unit v orthogonal to a. The script tests v = e_k in integers: 49 pairs (a, a e_k) at n = 3 to 6, among them the pair a = 3 (e_1 + e_2 + e_12 + e_25) + 8 e_16 with every
   admissible e_k, all have nullity at least 4 in A_(n+1). It proves nothing for other a or v. The control b = 5 a~ at the same a, up to scale, is invertible.
+- **What the conjecture reduces to.** Let v be an alternative pure unit orthogonal to a, W the orthogonal complement of 1 and v, and T x = a x - (x v)(a v). For x in W, (a, a v)(x, -x v) = 0 holds exactly when T x = 0 and T(x v) = 0.
+  Proof: the first half of the product is T x. The second is minus U x, with U x = (x v) a + (a v) x. Since (x v) v = -x, T(x v) = a (x v) + x (a v), and U x + T(x v) = -2 <a, x v> - 2 <x, a v> = 0, because R_v is skew.
+  So the conjecture follows if x -> a x - i x (a v) has a kernel on the +i eigenspace of R_v in W, whose complex dimension is 2^(n-1) - 1. For v the newest unit T vanishes on the complement of H_a, which is Proposition 4.3. For
+  v = e_1 and one random a at each of n = 4, 5 and 6 the rank is 2^(n-1) - 3 at n = 4 and 2^(n-1) - 2 at n = 5 and 6, in floating point. The parity of the dimension does not explain this: the fixed pairings that make the map
+  skew reach rank 13 of 14 at n = 5.
 - What does not prove it. For z = a + i a v the law (a v) v = -a gives z (v + i) = 0. This decides nothing, since z . z = 0 makes L_z singular at every Stiefel element, and z and v + i are the two kernel vectors that always exist; a zero divisor
   needs two more. Vectors b orthogonal to H_a gave no zero divisor at sampled points of the witness.
 - An element with ker S_a = H_a for every n >= 5. The sample covers n = 5, 6 and 7.

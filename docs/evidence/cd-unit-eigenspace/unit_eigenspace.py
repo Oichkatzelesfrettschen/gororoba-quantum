@@ -16,6 +16,8 @@ from cd_core import cd_sign  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 WITNESS = (1, 2, 12, 25)
+# The element ((0, t), (t + i t, 1 + i + j)) of A_5 in Question 9.2 of arXiv 0905.2987.
+EIGENTHEORY = (12, 20, 21, 24, 25, 26)
 
 
 def require(ok, message):
@@ -84,6 +86,29 @@ def partner_items():
     return out
 
 
+def slice_identity(level):
+    """U = -T R_v on W, for v = 3 e_1 + 4 e_2: T x = a x - (x v)(a v) and U x = (x v) a + (a v) x, times |v|^2 = 25."""
+    d = 1 << level
+    v = np.zeros(d, dtype=np.int64)
+    v[1:3] = 3, 4
+    a = np.array(sample(level, 3), dtype=np.int64)
+    a[d // 2] = 7
+    a = 25 * a - int(a @ v) * v
+    one = np.eye(d, dtype=np.int64)
+    units = [left(row) for row in one.tolist()]
+
+    def right(y):
+        return np.stack([m @ y for m in units], axis=1)
+
+    rv = right(v)
+    av = left(a.tolist()) @ v
+    w = 25 * one - np.outer(v, v)
+    w[0, 0] = 0
+    t = 25 * left(a.tolist()) - right(av) @ rv
+    u = right(a) @ rv + left(av.tolist())
+    require(not ((25 * u + t @ rv) @ w).any(), "the two halves of the product")
+
+
 def certificate(a):
     """T and F = 4 P with T S = 16 - 4 F, for P the orthogonal projection onto H_a, |a|^2 = 4."""
     s, one = shifted_square(a), np.eye(32, dtype=np.int64)
@@ -111,6 +136,10 @@ def check():
     require(not (s @ f).any() and nullity(s) == 4, "the kernel of S is H_a")
     for c in (2, -2):
         require(nullity(left(a + [c * int(i == 16) for i in range(32)])) == 0, "(a, +-2 u) is invertible")
+    printed = [int(i in EIGENTHEORY) for i in range(32)]
+    require(nullity(shifted_square(printed)) == 4 and nullity(left(printed)) == 0, "the element of Question 9.2")
+    for level in (3, 4, 5):
+        slice_identity(level)
     items = [(level, base) for level in range(3, 8) for base in (3, 5)]
     found = dict(zip(items, ordered_map(unit_nullity, items), strict=True))
     require(all(v == (8 if n < 5 else 4) for (n, _), v in found.items()), f"nullities {found}")
