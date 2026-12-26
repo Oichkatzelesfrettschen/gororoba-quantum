@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/background-box
 import background_box_size as bbs  # noqa: E402
 
 TABLES = ROOT / "docs/evidence/tess-tglc-star-model/background-box-size/tables"
-RETAINED = ("recovery.tsv", "known-body-changes.tsv", "known-bodies.tsv")
+RETAINED = ("recovery.tsv", "known-body-changes.tsv", "known-bodies.tsv", "new-peaks.tsv")
 
 
 def injections(
@@ -33,6 +33,8 @@ def injections(
                 "row": "5",
                 "factor_of_0.91_e_s": str(bbs.FAINT[n % 4]),
                 "delta_au": "33.0",
+                "shell": "1",
+                "peak_score_shell": "6.500" if n in shell else "5.500",
                 "peak_score": "nan" if math.isnan(score) else f"{score:.3f}",
                 "recovered_shell": str(n in shell),
                 "recovered_single": str(flag),
@@ -143,6 +145,19 @@ class RecoveryTable(unittest.TestCase):
             with self.assertRaises(ValueError, msg=score):
                 bbs.recovered(injections([score, 9.0], 7.1747, {0: flag}), 7.1747)
 
+    def test_a_shell_flag_is_held_to_the_shell_score_and_threshold(self) -> None:
+        rows = injections([7.2, 8.8, 9.0], 7.0, shell=(0, 2))
+        self.assertEqual(bbs.recovered_by_shell(rows, thresholds(7.0)), 2)
+        # 6.0004 printed as 6.000 against 6.0000 can carry either flag; 5.500 flagged or 6.500 unflagged cannot.
+        rows[1]["peak_score_shell"] = "6.000"
+        for flag, count in (("True", 3), ("False", 2)):
+            rows[1]["recovered_shell"] = flag
+            self.assertEqual(bbs.recovered_by_shell(rows, thresholds(7.0)), count)
+        for score, flag in (("5.500", "True"), ("6.500", "False"), ("nan", "True")):
+            rows[1].update(peak_score_shell=score, recovered_shell=flag)
+            with self.assertRaises(ValueError, msg=score):
+                bbs.recovered_by_shell(rows, thresholds(7.0))
+
     def test_inputs_that_cannot_be_compared_are_refused(self) -> None:
         nine = size([7.2, 8.8], 7.1)
         with self.assertRaises(ValueError):
@@ -225,12 +240,22 @@ class RetainedTables(unittest.TestCase):
             cells[column] = f"{float(cells[column]) - 1.0:.3f}"
             return text.replace(line, "\t".join(cells), 1)
 
+        def last_reversed_peak(text: str) -> str:
+            line = text.splitlines()[-1]
+            cells = line.split("\t")
+            self.assertEqual(cells[0], "reverse")
+            return text.replace(line, "\t".join((cells[0], f"{float(cells[1]) - 0.01:.4f}", *cells[2:])))
+
         changes = {
             "recovery.tsv": lambda text: text.replace("\t188\t", "\t189\t"),
             "known-body-changes.tsv": lambda text: text.replace("+0.83", "+0.84"),
             "injections-grid7-b7.tsv": lambda text: lowered(text, 6, True),
             "reverse-core-maxima-b9.tsv": lambda text: lowered(text, 1, False),
             "known-bodies.tsv": lambda text: lowered(text, 2, False),
+            # The threshold of every shell by one unit of its last decimal, inside the rounding window of each flag.
+            "thresholds-b11.tsv": lambda text: text.replace("all\t7.1885", "all\t7.1886"),
+            # The 50th reversed peak, which is the rank scale of the size.
+            "peaks-b9.tsv": last_reversed_peak,
         }
         for name, change in changes.items():
             with tempfile.TemporaryDirectory() as scratch, self.subTest(name=name):
@@ -243,6 +268,34 @@ class RetainedTables(unittest.TestCase):
                     self.check(Path(scratch))
                 self.assertIn("differs from its recomputation", str(refusal.exception))
 
+    def test_new_peaks_are_held_to_the_retained_peak_tables(self) -> None:
+        tables = bbs.load(TABLES)
+        text = (TABLES / "new-peaks.tsv").read_text()
+        self.assertTrue(bbs.trace_agrees(text, tables))
+        recomputed, floors = bbs.retained_trace(tables)
+        self.assertEqual(
+            [line.split("\t")[:4] for line in recomputed.splitlines()[1:]],
+            [["7", "105", "271", "94.153"], ["7", "1844", "805", "64.308"], ["7", "154", "137", "33.000"]],
+        )
+        # 7.5883 is a retained peak, so another value fails; 5.6928 lies under the retained peaks of 15 by 15, so the
+        # tables cannot hold it to more than their floor; a row less, or another place, fails.
+        self.assertFalse(bbs.trace_agrees(text.replace("7.5883", "7.5884"), tables))
+        self.assertTrue(bbs.trace_agrees(text.replace("5.6928", "5.7000"), tables))
+        self.assertFalse(bbs.trace_agrees(text.replace("5.6928", f"{floors[15] + 0.01:.4f}"), tables))
+        self.assertFalse(bbs.trace_agrees(text.replace("\t1844\t805\t", "\t1845\t805\t"), tables))
+        self.assertFalse(bbs.trace_agrees("\n".join(text.splitlines()[:-1]) + "\n", tables))
+        with tempfile.TemporaryDirectory() as scratch:
+            (self.copy(scratch) / "new-peaks.tsv").write_text(text.replace("7.5883", "7.5884"))
+            with self.assertRaises(SystemExit) as refusal:
+                self.check(Path(scratch))
+            self.assertIn("new-peaks.tsv differs", str(refusal.exception))
+        with tempfile.TemporaryDirectory() as scratch:
+            path = self.copy(scratch) / "injections-grid7-b7.tsv"
+            flipped = path.read_text().replace("\tFalse\tFalse\n", "\tTrue\tFalse\n", 1)
+            path.write_text(flipped)
+            with self.assertRaises(ValueError):
+                self.check(Path(scratch))
+
     def test_score_writes_what_check_accepts(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
             folder = self.copy(scratch)
@@ -252,7 +305,10 @@ class RetainedTables(unittest.TestCase):
                 bbs.main()
             for name in RETAINED[:2]:
                 self.assertEqual((folder / name).read_text(), (TABLES / name).read_text())
-            self.assertEqual(printed.call_args_list[0].args[0], (TABLES / "recovery.tsv").read_text())
+            self.assertEqual(
+                [call.args[0] for call in printed.call_args_list],
+                [(TABLES / name).read_text() for name in RETAINED[:2]],
+            )
             self.check(folder)
         with mock.patch.object(sys, "argv", ["x", "score"]), self.assertRaises(SystemExit):
             bbs.main()
@@ -296,7 +352,10 @@ class PeakTables(unittest.TestCase):
             self.assertEqual((out / "injections-grid7-b7.tsv").read_text(), "injections 7\n")
             self.assertEqual(bbs.threshold(bbs.read(out / "thresholds-b15.tsv")), 7.0)
             self.assertEqual(len(bbs.read(out / "peaks-b7.tsv")), 4)
-            self.assertEqual([r["core"] for r in bbs.read(out / "reverse-core-maxima-b7.tsv")], ["0,0", "0,1"])
+            self.assertEqual(
+                [(r["core"], r["value"], r["column"]) for r in bbs.read(out / "reverse-core-maxima-b7.tsv")],
+                [("0,0", "7.0", "3"), ("0,1", "6.0", "4")],
+            )
             argv = ["x", "trace", str(out), f"15={scratch}/admit-15", f"7={scratch}/admit-7"]
             with mock.patch.object(sys, "argv", argv), mock.patch("builtins.print"):
                 bbs.main()

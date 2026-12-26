@@ -14,12 +14,15 @@ core (reverse-core-maxima-bSIZE.tsv). score writes TABLES/recovery.tsv, one row 
 TABLES/known-body-changes.tsv from TABLES/known-bodies.tsv, and prints both; --check compares the retained files with
 the recomputation and writes nothing. trace writes TABLES/new-peaks.tsv: every forward snr peak above its size's
 threshold that has no forward peak above the reference threshold within NEAR pixels at the reference size, with the
-largest forward snr peak within NEAR pixels of that place at every size given.
+largest forward snr peak within NEAR pixels of that place at every size given. --check also holds new-peaks.tsv to
+the retained peak tables: the same rows, and every cell equal to the trace of the retained peaks or, where that trace
+finds no peak, under the smallest retained forward peak of the size.
 
 Columns of recovery.tsv. recovered and its split by factor are admit3's flags against the size's own threshold R,
 the largest reversed peak of the CCD; recovered_by_shell counts admit3's flags against the reversed maximum of each
-distance shell. The other counts read the printed scores against one threshold for every size, and a printed score
-within ROUNDING of that threshold is undecided and counts as not above. reverse_core_median and reverse_rank are two
+distance shell. Both flags are held to the printed scores outside the rounding window. The other counts read the
+printed scores against one threshold for every size, and a printed score within ROUNDING of that threshold is
+undecided and counts as not above. reverse_core_median and reverse_rank are two
 scales of the reversed-pass null of a size, the median of the per-core reversed maxima and the RANK-th largest
 reversed peak; recovered_at_core_median_scaled and recovered_at_rank_scaled count against the reference threshold
 times the ratio of that scale to the reference size's, which holds the place of the threshold in the null fixed
@@ -124,6 +127,19 @@ def recovered(rows: Rows, limit: float) -> set[tuple[str, ...]]:
     return flagged
 
 
+def recovered_by_shell(rows: Rows, thresholds: Rows) -> int:
+    """The count of injections admit3 flags as recovered by the threshold of their own distance shell, each flag
+    held to the printed shell score as recovered holds the search flag."""
+    limits = {r["shell"]: float(r["R_s"]) for r in thresholds}
+    count = 0
+    for r in rows:
+        value, limit, flag = float(r["peak_score_shell"]), limits[r["shell"]], r["recovered_shell"] == "True"
+        if flag != (value > limit) and not abs(value - limit) <= ROUNDING:
+            raise ValueError(f"shell flag of {[r[k] for k in KEY]} contradicts its score {value} at threshold {limit}")
+        count += flag
+    return count
+
+
 def sign_test(gained: int, lost: int) -> float:
     """Two-sided exact probability of a split at least this uneven among gained + lost fair coins."""
     n, low = gained + lost, min(gained, lost)
@@ -189,7 +205,7 @@ def summarize(tables: dict[int, Size]) -> Rows:
             "pairs": str(pairs),
             "mean_change_percent": f"{100.0 * mean:.2f}",
             "standard_error_percent": f"{100.0 * error:.2f}",
-            "recovered_by_shell": str(sum(r["recovered_shell"] == "True" for r in injections)),
+            "recovered_by_shell": str(recovered_by_shell(injections, tables[size].thresholds)),
             "recovered_at_reference_threshold": str(len(above(here, limits[REFERENCE]))),
             "recovered_at_largest_threshold": str(len(above(here, max(limits.values())))),
             "reverse_core_median": f"{median[size]:.4f}",
@@ -286,6 +302,35 @@ def trace(peaks: dict[int, list[tuple[float, float, float, str]]], limits: dict[
     return "\n".join(lines) + "\n"
 
 
+def retained_trace(tables: dict[int, Size]) -> tuple[str, dict[int, float]]:
+    """The trace of the retained forward peaks alone, and the smallest retained forward peak of each size."""
+    peaks = {
+        size: [
+            (float(r["value"]), float(r["column"]), float(r["row"]), r["delta_au"])
+            for r in t.peaks
+            if r["pass"] == "forward"
+        ]
+        for size, t in tables.items()
+    }
+    limits = {size: threshold(t.thresholds) for size, t in tables.items()}
+    return trace(peaks, limits), {size: min(p[0] for p in found) for size, found in peaks.items()}
+
+
+def trace_agrees(retained: str, tables: dict[int, Size]) -> bool:
+    """Whether new-peaks.tsv is what the retained peak tables allow: the rows of their trace, each cell equal to it
+    or, where the retained peaks hold no peak near the place, a value under the smallest retained peak of the size."""
+    recomputed, floors = retained_trace(tables)
+    old, new = ([line.split("\t") for line in text.splitlines()] for text in (retained, recomputed))
+    if [row[:4] for row in old] != [row[:4] for row in new] or old[0] != new[0]:
+        return False
+    sizes = [int(name.removeprefix("value_b")) for name in new[0][4:]]
+    for mine, theirs in zip(old[1:], new[1:], strict=True):
+        for size, cell, other in zip(sizes, mine[4:], theirs[4:], strict=True):
+            if cell != other and not (other == "none" and cell != "none" and float(cell) < floors[size]):
+                return False
+    return True
+
+
 def faint(args: list[str]) -> None:
     sys.path.insert(0, str(HERE.parent))
     import blind_search_ccd as engine
@@ -328,6 +373,8 @@ def main() -> None:
             elif (tables / name).read_text() != text:
                 raise SystemExit(f"{name} differs from its recomputation")
             print(text, end="")
+        if args[1:] and not trace_agrees((tables / "new-peaks.tsv").read_text(), load(tables)):
+            raise SystemExit("new-peaks.tsv differs from the trace of the retained peaks")
     else:
         raise SystemExit(__doc__)
 

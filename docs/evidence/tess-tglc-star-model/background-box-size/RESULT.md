@@ -54,8 +54,9 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   back (165).
 - **By shell thresholds 9 by 9 leads, 197 against 194 at 7 by 7.** At 33 au, 7 by 7 recovers 48 against 52 at 15 by 15, since the
   reversed maximum of that shell rises from 6.047 to 6.784 ([thresholds-b7.tsv](tables/thresholds-b7.tsv), column recovered_shell of
-  the injection tables).
-- The scaled threshold assumes that the null tail scales as its median; no fit of the tail is made.
+  the injection tables). Each shell threshold is again one reversed maximum, so these counts move with the null as R does.
+- The scaled threshold is a first-order control: it assumes that the null tail scales as its median or its 50th peak, and no fit of
+  the tail is made. The two scales agree on the order of the sizes and on the gains within 3 tracks.
 
 ## The peaks a small box raises
 
@@ -66,7 +67,8 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   tables it reads are not retained here): they read 6.246, 5.693 and 5.966 at 15 by 15 and rise at every step down to 7; at 9 by 9 they
   read 7.030, 6.567 and 6.683 against R = 7.175, and at 5 by 5 none stands above R = 8.128. The table follows a place within 4 pixels,
   so its empty cell at 5 by 5 for (1844, 805) hides a forward peak of 7.308 at (1848, 806), 4.1 pixels away
-  ([peaks-b5.tsv](tables/peaks-b5.tsv)).
+  ([peaks-b5.tsv](tables/peaks-b5.tsv)); the three rows are the same at radii of 3 to 6 pixels (not retained here). `score --check`
+  holds the table to the retained peaks: the same rows, and each cell equal to their trace or under the 50th forward peak of its size.
 - **Catalog check (record 6).** JPL sb_ident returns 2018 PO175 at 32 arcsec from (1433, 1998) and 470443 (2007 XV50) at 34 arcsec from
   (1988, 713), so both controls hold, and no slow body at the three places: one body within 0.05 degree of (105, 271), 2022 SK18 at
   124 arcsec moving 37 arcsec per hour, and none at the other two. The answers are not retained here.
@@ -80,8 +82,8 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   both passes lie there, forward and reversed alike: (62, 345), (105, 271), (110, 237), (115, 137) and (110, 272); at 15 by 15 none of
   the nine does ([peaks-b5.tsv](tables/peaks-b5.tsv), [peaks-b15.tsv](tables/peaks-b15.tsv)). The reversed
   maximum of the core that holds (62, 345) and (105, 271) rises from 6.066 at 15 by 15 to 6.663, 6.727, 7.093 and 8.128, by 34 percent
-  where the median core rises by 4.8 ([reverse-core-maxima tables](tables/reverse-core-maxima-b15.tsv)). A residual that a small box
-  no longer removes there would raise both passes. Falsifier: the pixel variance of that corner after a 7 by 7 box, relative to 15 by 15,
+  where the median core rises by 4.8 ([reverse-core-maxima tables](tables/reverse-core-maxima-b15.tsv)). A local property of that corner
+  that answers to the box size, such as a pixel variance that falls faster there than elsewhere, would raise both passes. Falsifier: the pixel variance of that corner after a 7 by 7 box, relative to 15 by 15,
   equals the CCD median. Not run. (1844, 805) lies elsewhere on the CCD.
 
 ## Which size
@@ -96,8 +98,8 @@ Three readings stand, and this change makes none the search default.
 - **At a threshold scaled with the null: 9 and 7 tie, and 9 leads by shell thresholds.** This reading too was made after the data.
 
 The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
-injected tracks at a matched place in the null, 11 pixels recovers 1 or 2 more, and the sign tests of the first table (0.013, 7.6e-05,
-3.7e-09) hold at each size's own R only.
+injected tracks at a threshold scaled by either null scale, 11 pixels recovers 1 or 2 more, and the sign tests of the first table
+(0.013, 7.6e-05, 3.7e-09) hold at each size's own R only.
 
 ## The known slow bodies, CCDs 3 and 4 (records 1, 3 and 4)
 
