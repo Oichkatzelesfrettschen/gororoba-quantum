@@ -160,6 +160,13 @@ def test_relaxation_moves_the_population_and_keeps_the_trace() -> None:
     require(all(abs(law[n] - want.get(n, 0.0)) < 1e-12 for n in range(size)), f"{law}")
 
 
+def test_a_circuit_with_one_outcome_gives_no_reading() -> None:
+    p = np.full((5, 2, family.COPIES + family.FRAMES, 4), 0.5)
+    p[1, 0, : family.COPIES, 2] = 1.0
+    with pytest.raises(ValueError, match="one outcome"):
+        rule.judge(p, family.SHOTS)
+
+
 def test_a_reading_needs_four_placements() -> None:
     with pytest.raises(ValueError, match="placements"):
         planted(placements=3)
@@ -289,7 +296,11 @@ def test_a_job_without_custody_or_with_two_calibrations_is_void() -> None:
         "jobs": {"a": {}},
         "pub_calibration": {"1": {"q": 1}, "2": {"q": 1}},
     }
-    require(rule.custody(head) == [], f"{rule.custody(head)}")
+    ran = {"calibration": "t", "calibration_changed_during_shots": False}
+    require(rule.custody(head, {"a": ran, "b": ran}) == [], f"{rule.custody(head, {'a': ran, 'b': ran})}")
+    for change in ({"calibration": "u"}, {"calibration_changed_during_shots": True}):
+        require(len(rule.custody(head, {"a": ran, "b": ran | change})) == 1, f"{change}")
+    require(rule.custody(head, {"a": ran | {"calibration": None}}) != [], "an unknown calibration")
     others: list[dict[str, Any]] = [
         {"submission_complete": False},
         {"jobs_without_recorded_id": ["x"]},
@@ -297,7 +308,7 @@ def test_a_job_without_custody_or_with_two_calibrations_is_void() -> None:
         {"pub_calibration": {"1": {"q": 1}, "2": {"q": 2}}},
     ]
     for other in others:
-        require(len(rule.custody(head | other)) == 1, f"{other}")
+        require(len(rule.custody(head | other, {"a": ran})) == 1, f"{other}")
 
 
 def test_a_collected_run_is_read_from_its_files(rows: dict, tmp_path: Path) -> None:
@@ -315,13 +326,24 @@ def test_a_collected_run_is_read_from_its_files(rows: dict, tmp_path: Path) -> N
         "jobs": {"a": {}},
         "pub_calibration": {"1": {"q": 1}, "2": {"q": 1}},
     }
-    executed = {name: {"shots": family.SHOTS} for name in rows}
+    ran = {"shots": family.SHOTS, "calibration": "t", "calibration_changed_during_shots": False}
+    executed = dict.fromkeys(rows, ran)
     group = {"group": family.FAMILY, "job_id": "a", "measured": measured, "executed": executed}
     (tmp_path / "collect.json").write_text(json.dumps([head, group]), encoding="utf-8")
     found = rule.analyze(tmp_path)
     require(found["excluded_placements"] == [2], f"{found['excluded_placements']}")
     require(found["reading"] == "none", f"{found}")
-    require(all(list(found["contrast_by_form"][e]) == rule.FORMS for e in family.ECHOES), "forms")
+    kept = [n for n in range(5) if n != 2]
+    for echo in family.ECHOES:
+        for form in rule.FORMS:
+            zero = {
+                key: np.mean(
+                    [family.selector_zero(np.array(measured[family.label(*key, echo, form)][n]), wire) for n in kept]
+                )
+                for key, wire in family.selector_wires().items()
+            }
+            want = sum((1 if key[2] == "plus" else -1) * share for key, share in zero.items())
+            require(abs(found["contrast_by_form"][echo][form] - want) < 1e-4, f"{echo} {form}")
     (tmp_path / "collect.json").write_text(json.dumps([head | {"jobs": {}}, group]), encoding="utf-8")
     with pytest.raises(ValueError, match="void"):
         rule.analyze(tmp_path)

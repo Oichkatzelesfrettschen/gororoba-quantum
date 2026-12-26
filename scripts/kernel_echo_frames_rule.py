@@ -68,6 +68,8 @@ def shares(counts: list[dict[str, Array]]) -> tuple[Array, float]:
 def scatter(p: Array, shots: float) -> tuple[Array, int]:
     """Variance between the forms in units of shot noise by echo setting, and the degrees of freedom of each."""
     mean = p.mean(2, keepdims=True)
+    if ((mean <= 0) | (mean >= 1)).any():
+        raise ValueError("a selector circuit gives one outcome in every shot, so its scatter has no unit")
     freedom = p.shape[0] * p.shape[3] * (p.shape[2] - 1)
     return ((p - mean) ** 2 / (mean * (1 - mean) / shots)).sum((0, 2, 3)) / freedom, freedom
 
@@ -288,14 +290,21 @@ def assignment(counts: dict[str, Array]) -> list[float]:
     return [round(min(low, 1 - high), 4) for low, high in zip(*zero, strict=True)]
 
 
-def custody(head: dict[str, Any]) -> list[str]:
-    """Reasons to void a collected job, from the first entry of collect.json."""
+def custody(head: dict[str, Any], executed: dict[str, Any]) -> list[str]:
+    """Reasons to void a collected job: the first entry of collect.json and the execution of every circuit."""
     found = [k for k, v in head.items() if k.endswith(("_recorded_job_id", "_recorded_id")) and v]
     if head["submission_complete"] is not True:
         found.append("the submission is not complete")
     if len(head["jobs"]) != 1:
         found.append(f"{len(head['jobs'])} jobs")
-    if len({json.dumps(v, sort_keys=True) for v in head["pub_calibration"].values()}) != 1:
+    times = {e["calibration"] for e in executed.values()}
+    if None in times:
+        found.append("a circuit without a known calibration")
+    if (
+        len(times) != 1
+        or any(e["calibration_changed_during_shots"] for e in executed.values())
+        or len({json.dumps(v, sort_keys=True) for v in head["pub_calibration"].values()}) != 1
+    ):
         found.append("the calibration changes within the job")
     return found
 
@@ -303,10 +312,10 @@ def custody(head: dict[str, Any]) -> list[str]:
 def analyze(run: Path) -> dict[str, Any]:
     data = (run / "collect.json").read_bytes()
     head, *groups = json.loads(data)
-    if void := custody(head):
-        raise ValueError(f"void: {'; '.join(void)}")
     if [e["group"] for e in groups] != [family.FAMILY]:
         raise ValueError(f"groups {[e['group'] for e in groups]}, not {family.FAMILY} alone")
+    if void := custody(head, groups[0]["executed"]):
+        raise ValueError(f"void: {'; '.join(void)}")
     counts = collected(groups[0], {c.name for c in family.circuits()})
     right = [assignment(one) for one in counts]
     kept = [n for n, row in enumerate(right) if min(row) >= ASSIGNED]
@@ -322,7 +331,6 @@ def analyze(run: Path) -> dict[str, Any]:
         "contrast_by_form": {
             echo: dict(zip(FORMS, np.round(by_form[n], 4).tolist(), strict=True))
             for n, echo in enumerate(family.ECHOES)
-            for n, e in enumerate(family.ECHOES)
         },
     }
 

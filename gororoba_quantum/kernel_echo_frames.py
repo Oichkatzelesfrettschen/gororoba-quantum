@@ -30,6 +30,7 @@ from qiskit.transpiler import CouplingMap
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import parallel  # noqa: E402
 import pathion_complex_kernel_map as cmap  # noqa: E402
 import pathion_kernel_map as pkm  # noqa: E402
 from coherence_probes import STRUCTURE_PRESERVING_CONTRACT  # noqa: E402
@@ -263,7 +264,8 @@ def circuits() -> list[QuantumCircuit]:
     draws = np.random.default_rng(FRAME_SEED)
     keys = [(o, k, s) for o in EXACT for k in KINDS for s in SIGNS]
     seeds = [int(v) for v in draws.integers(2**31, size=len(keys))]
-    rows = [c for group in map(built, [(*k, seed) for k, seed in zip(keys, seeds, strict=True)]) for c in group]
+    items = [(*k, seed) for k, seed in zip(keys, seeds, strict=True)]
+    rows = [c for group in parallel.ordered_map(built, items, min_items=1) for c in group]
     out = []
     for block in range(COPIES):
         forms = {f"c{block}", *(f"f{n}" for n in range(block * FRAMES // COPIES, (block + 1) * FRAMES // COPIES))}

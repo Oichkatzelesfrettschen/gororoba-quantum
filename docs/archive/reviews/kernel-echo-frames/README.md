@@ -67,3 +67,12 @@ The session ended after 30 minutes without a report. Its computations were kept 
 | The dry run is older than the check | The check admits the retained plan, and the submit plans and checks again before it sends |
 
 The report of the second Neon session was complete. Its launcher exited with 5, since another session had added a branch to the shared configuration.
+
+## Codex, hosted round, head de3f1c7fe
+
+| Finding | Disposition |
+|---|---|
+| P2: the contrast by copy and frame writes the values with an echo under both settings | Fixed: a second loop had taken the index. The test compares every value with the counts |
+| P2: a calibration that changes during the shots of one circuit passes | Fixed: the analysis reads the execution of every circuit and voids the job on a change, on two calibrations and on an unknown one; tested |
+| P1: the four circuit sets are built one after the other | Fixed: `parallel.ordered_map` builds them, and the 104 circuits and their order are unchanged |
+| P1: a selector circuit with one outcome in every shot makes the scatter undefined, and the reading falls to none | Fixed: the rule refuses such a job; tested |
