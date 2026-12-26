@@ -23,8 +23,7 @@ version timed below grows a path from each endpoint and counts it once.
 
 - C2 holds at n = 4 to 6 (no gadget above 6 units); n = 7 and 8 are not run.
 - C3 holds in the sample: gadgets that span two blocks generate algebras of dimension 20 to 63, against 14 for every
-  size-2 gadget. Dimension alone does not show so(8) or su(4) inside, so the universality reading needs the
-  representation check of MATH-581 on these gadgets.
+  size-2 gadget. Dimension alone does not show so(8) or su(4) inside, so the universality reading needs a representation check on these gadgets.
 - C4 fails. Gadgets grow about eightfold per level, so n = 10 holds about 3 * 10^8; at the n = 6 cost of 0.11 s per
   closure, rising with the Walsh size, classification needs more than 3 * 10^7 core-seconds, far beyond one
   workstation run. The enumeration alone, about 0.14 s at n = 6, stays within a run.
