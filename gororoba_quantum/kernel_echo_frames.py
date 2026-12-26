@@ -56,7 +56,7 @@ SHOTS, REPLICAS = 4096, 8
 REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 30
 # Share of the best placement's score. The rule compares the cells of one placement with each other, so a weaker
 # placement costs contrast and adds no bias.
-PLACEMENT_FLOOR = 0.8
+PLACEMENT_FLOOR = 0.4
 # Qubits 0 to 4 and 16 by the rule of the kernel-map runs; 7, 30, 34 and 138 end the four couplers whose cz takes longer
 # than CZ_DT (read 2026-12-25), which would add waits that the circuits do not hold.
 EXCLUDED = frozenset({0, 1, 2, 3, 4, 7, 16, 30, 34, 138})
