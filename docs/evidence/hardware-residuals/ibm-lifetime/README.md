@@ -2,8 +2,8 @@
 
 Verdict: **not identifiable from the retained shots under the recorded rule.** The
 prediction (`prediction.md`, committed before the outcomes) requires the pairs from the last
-circuit of a shot to the first circuit of the next to agree with their class within 3
-standard errors. They do not, in either class, so no mechanism is rejected.
+circuit of a shot to the first circuit of the next (wrap) to agree with their class within 3
+shot-noise standard errors. They do not, in either class, so no mechanism is rejected.
 
 ## Records
 
@@ -29,9 +29,23 @@ Class G has a ground-read predecessor, class P a driven one; z is the next groun
 
 On 357 qubit and run pairs that hold both classes, G is 0.257 and P is 0.016, a difference
 of 0.241 (0.001). The same-circuit, other-qubit and shuffled-order controls pass. The wrap
-control fails. Exploratory, added after the outcomes: matched on qubit and run, wrap minus
-adjacent is 0.10 (0.012) in G on 4 qubit-runs, so composition alone does not explain the G
-failure, and -0.016 (0.006) in P on 131, inside 3 standard errors. The cause is open.
+control fails as recorded. It tests equality of pooled slopes, not the order: two sets of
+adjacent pairs also differ by more than 3 standard errors (G below 34 us, 0.253 on all jobs
+and 0.320 on the fresh ones, which overlap).
+
+Exploratory, read after the outcomes and resting on no recorded rule:
+
+- Wrap G is positive (0.160, standard error 0.006) and the same-circuit next shot reads 0.0005,
+  as column-wise order predicts. A directional order rule needs fresh records.
+- Matched on qubit and run, wrap minus adjacent is 0.10 (0.012) in G on 4 qubit-runs and
+  -0.016 (0.006) in P on 131.
+- In the one job with two reads per circuit, a first ground read of 1 is followed by a second
+  with a conditional slope of 0.47 to 0.77 (`result.json`, `remeasure_within_shot`, 6 qubits).
+  That needs no shot-order assumption and speaks against white readout errors as the source of
+  most such ones; resonator ring-down between back-to-back reads is a competing explanation.
+
+Intervals are delete-one jackknives over 32 shot blocks, in place of a block bootstrap, so no
+random seed enters. The retained bytes come from the pinned interpreter `ci-py3.14.7`.
 
 ## Lifetimes, retest and T1
 
@@ -39,7 +53,8 @@ The fit of one s and one T ends at the 5 us edge of its grid with chi squared 16
 degrees of freedom (class P), so it gives no T and no comparison with T1 (median
 calibration T1 238 to 273 us). Per-qubit slopes show no rank relation with T1 (P: rho
 0.06, p 0.51, 112 qubits; G: rho 0.04, p 0.74, 77 qubits). Retest rank correlations of
-class P slopes between runs lie from 0.04 to 0.51. Per-qubit lifetimes are not identified.
+class P slopes between runs lie from 0.04 to 0.51; no run pair reaches the 30 shared qubits the
+list needs in class G. Per-qubit lifetimes are not identified.
 
 ## What the data leave
 
@@ -52,19 +67,22 @@ more strongly than a driven read of 1. That reading is a hypothesis.
 
 One circuit per job, so the slot is the gap and each shot holds one measurement. Arms:
 ground read; x then read (prepared 1); read then x (x_history). Repetition delays set
-gaps of 32, 64, 128 and 256 us. At 32,768 shots per arm and gap the slope of one qubit has
-a standard error near 0.006 (at 262,144 shots, 0.002), and 12 jobs hold about 46 s of shot
-time. The deciding quantities are:
+gaps of 32, 64, 128 and 256 us, and 12 jobs at 32,768 shots hold about 46 s of shot time.
+
+The error of one qubit's ground slope is set by its count of ground ones. Near a slope of
+0.25, and at the 776 ones per 32,768 shots that qubit 147 gave in the short-slot job, it is
+about 0.016 (0.0055 at 262,144 shots); a qubit with fewer ones has a larger error. The
+deciding quantities are:
 
 - the sign of x_history at 32 us: negative for level 1 surviving the reset, positive for a
   level 2 population under a reset that clears level 1 (`synthetic.json`, `arm_covariance`);
-- ground against prepared 1 on one qubit: the observed contrast, 0.25 against 0.013, is
-  40 standard errors of one qubit at 32,768 shots;
+- ground against prepared 1 on one qubit: a contrast of the pooled size, 0.25 against 0.013,
+  is about 15 standard errors at 32,768 shots;
 - the decay from 32 to 128 us: from 0.25, a lifetime of 95 us gives 0.091 and one of
-  250 us gives 0.170.
+  250 us gives 0.170, about 5 standard errors apart at 32,768 shots.
 
-The slope of qubit 147 in the one short-slot job is 0.008 (0.006) at 98 us, so a per-qubit
-answer there needs the 262,144 shots. No job is planned or approved.
+The pooled slope is no forecast for qubit 147: its consecutive-shot slope at 98 us is
+0.008 (0.006). No job is planned or approved.
 
 ## Replay
 
