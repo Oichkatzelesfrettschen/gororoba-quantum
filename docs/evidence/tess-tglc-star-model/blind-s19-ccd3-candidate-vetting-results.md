@@ -1,5 +1,7 @@
 # In-sector vetting of the CCD 3 peak at core 5,7: results
 
+Later identification (2026-12-26): the peak is the trans-Neptunian object 2018 PO175 ([ZTF stack results](blind-s19-ccd3-ztf-stack-results.md)), which the JPL answers retained here, from 2026-12-21, do not list.
+
 The peak at core 5,7 of sector 19 camera 1 CCD 3 (column 1433, row 1998, 36.3 au) survives in-sector vetting under the
 rule of [its prediction record](PREDICTIONS-blind-s19-ccd3-candidate-vetting.md). No catalogued body matches it, no
 stationary source or off-track structure carries it, and it passes the segment rule. That rule also passes 59 of the 64

@@ -1,0 +1,69 @@
+# Results: the CCD 3 core 5,7 peak is the trans-Neptunian object 2018 PO175
+
+Record: [PREDICTIONS-blind-s19-ccd3-ztf-stack.md](PREDICTIONS-blind-s19-ccd3-ztf-stack.md), committed before any ZTF pixel was fetched. Code:
+[blind_s19_ccd3_ztf_stack.py](blind_s19_ccd3_ztf_stack.py). The nulls, the injections and the control were committed with the target cell withheld
+(6eb10d8e7); the cell was then opened once (1be5d56a7). Seed of the injections: `qrng:docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json#0` (value 48950).
+
+The blind search of TESS sector 19 found a real body of magnitude V 22.0 at 39.4 au. The registered noise prediction Z-2 is wrong.
+
+## Outcome
+
+| Item | Prediction | Measured | Verdict |
+|---|---|---|---|
+| Z-3 (control) | 2007 XV50 exceeds its largest null cell within 3 arcsec of its JPL position at T0 | S = 28.55 against 12.61, 0.08 arcsec away; 46.00 au against 45.94 in JPL | holds |
+| Z-1 (power) | at least 58 of 64 at r = 21.4 and 32 of 64 at r = 21.8 | 64 of 64 at 21.0, 21.4 and 21.8; 30 of 64 at 22.2 | holds |
+| Z-2 (the peak) | the target cell stays at or below the largest offset-null cell | S = 12.29 against 8.29 (80 offset cells) and 8.02 (81 reversed cells) | fails |
+| Discovery standard | above both nulls, tail p at or below 0.001, both halves at 2.5, point source | p = 2.8e-8; halves 10.51 and 4.15; width 1.01 of a point source | met |
+
+- The largest null cell of the control's field, 12.61, lies on 2007 XV50 itself: its best track runs within 3 arcsec of that body on 12 nights. The next is
+  8.16.
+- The target's null cells show no trend with their offset (correlation 0.08).
+- The best orbit starts 1 arcsec from the TESS position at T0, at 39.5 au.
+
+## Checks after the cell was opened
+
+No prediction precedes these ([blind_s19_ccd3_ztf_identity.py](blind_s19_ccd3_ztf_identity.py)).
+
+- **Steady.** The 89 images on the path fit one flux with chi-square 103.5 for 88 degrees of freedom. 37 of 40 nights are positive, and S is 7.12
+  without the 8 strongest ([profile.txt](blind-s19-ccd3/ztf-stack/profile.txt), [nights.tsv](blind-s19-ccd3/ztf-stack/nights.tsv)).
+- **In both filters.** S is 11.21 in r and 4.75 in g.
+- **Brightness.** S lies between the injected medians 16.08 (r = 21.4) and 11.61 (r = 21.8), which puts the source near r = 21.7.
+
+## Identity
+
+JPL sb_ident returns 2018 PO175 at 0.46, 1.71 and 1.00 arcsec from the stack's track on 2019-10-22, 2019-12-11 and 2020-01-29, at V 22.0 to 22.1
+([known.txt](blind-s19-ccd3/ztf-stack/known.txt)). JPL Horizons tracks of that body compare as follows ([compare.txt](blind-s19-ccd3/ztf-stack/compare.txt)):
+
+| Track | At T0 | Median | Largest |
+|---|---:|---:|---:|
+| TESS peak, blind search, 25 days | 2.82 arcsec | 2.88 | 6.09 |
+| ZTF stack, 99 days | 1.71 arcsec | 1.23 | 1.80 |
+
+A TESS pixel is 21 arcsec. The search put the peak at a trial distance of 36.3 au; the body was 39.41 au from Earth, 40.35 au from the Sun.
+
+- **It is no new object.** The Minor Planet Center lists 46 observations of 2018 PO175, all from ZTF, the first from 2018-08-12.
+- **The search did not use it.** The sb_ident answers retained from 2026-12-21 cover this position to V 24 at eight epochs and do not hold the name
+  ([sb-ident.json.gz](blind-s19-ccd3/vetting/sb-ident.json.gz)). JPL's orbit of today cites MPEC 2026-Y106, dated 2026-12-22.
+- **The two detections differ in independence.** The TESS peak is independent of the catalog. The ZTF stack reads the survey that supplied every
+  published observation of the body, so it confirms the peak and adds no independent evidence for the body.
+- IMCCE SkyBoT gave no second opinion: two of three queries failed on its server, and the third listed six main-belt bodies and not this one.
+
+## What changes
+
+- The readings "consistent with noise" in [the cross-sector results](blind-s19-ccd3-cross-sector-results.md) and "not confirmed" since are superseded. That
+  test had no power at this flux, and its own recovery table says so.
+- The peak passed the search's threshold as a true positive at V 22.0, about 0.6 magnitudes fainter than 2007 XV50, the control (V 21.4).
+- The TESS flux of 0.60 to 0.75 e/s reads V 21.8 to 21.56 on the record's scale, 0.2 to 0.4 magnitudes brighter than JPL's V. A selected peak is biased
+  high, and a red body is brighter in the TESS band; these data do not separate the two.
+- A catalog check is dated: JPL's service did not list the body here on 2026-12-21 and listed it five days later. A peak that survives vetting needs the check
+  repeated before it is closed.
+
+## Limits
+
+The stack holds for bodies on the peak's track; it is no survey of the field. The S of each image scatters by 1.14 where independent noise gives 1.00, which the
+null cells carry too. The injected bodies come from the same orbit family the search covers; the control is the independent check of the code.
+
+## Retained files
+
+[ztf-stack/](blind-s19-ccd3/ztf-stack/) holds the frame lists, the manifests (URL, size and sha256 of 580 archive files; the images are not kept
+here), every cell table, the injected bodies, and the printed verdicts before and after opening.

@@ -1,5 +1,7 @@
 # Results: narrow cross-sector record of the CCD 3 core 5,7 peak (sectors 59 and 73)
 
+Superseded reading (2026-12-26): the peak is the trans-Neptunian object 2018 PO175 ([ZTF stack results](blind-s19-ccd3-ztf-stack-results.md)). The measurements below stand; their reading as noise does not, since the test recovered no injected body at this flux.
+
 Record: [PREDICTIONS-blind-s19-ccd3-cross-sector.md](PREDICTIONS-blind-s19-ccd3-cross-sector.md), with its amendments, committed before any score, injection or null. Scorer: [blind_s19_ccd3_cross_score.py](blind_s19_ccd3_cross_score.py) at bf6f4b7bd (on main). Seed: `qrng:docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json#514` (value 9792), used once; index 515 (value 14787) seeded the one-realization timing run on the same family, whose output is not retained. Both indices are rows of the `reserved` section of docs/evidence/qrng_seeds/allocations.json, which names this record as their consumer, since each seed reached the scorer on the command line; the retained narrow/meta.json records 9792 as seed_value in a JSON file the literal scan does not read, and no other retained file of the runs records either value in a seed position. Retained outputs: [cross-sector/narrow/](blind-s19-ccd3/cross-sector/narrow/).
 
 ## Run

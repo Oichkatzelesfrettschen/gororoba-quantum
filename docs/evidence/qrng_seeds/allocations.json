@@ -2220,6 +2220,34 @@
    "value": 18399,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
    "index": 9
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "seed",
+   "value": 39594,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 1
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 45093,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 2
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 63230,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 42244,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 4
   }
  ],
  "runtime": [
@@ -4463,6 +4491,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 10,
    "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-ztf-stack-results.md",
+   "value": 48950,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 0,
+   "reason": "ZTF stack along the CCD 3 core 5,7 track: cells, orbits, offsets and rates of the injected bodies"
   }
  ],
  "owned": [

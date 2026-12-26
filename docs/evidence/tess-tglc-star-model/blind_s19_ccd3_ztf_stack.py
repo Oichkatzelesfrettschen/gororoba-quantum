@@ -387,7 +387,9 @@ def frame_maps(task):
     # linear resampling of the numerator loses 15 percent of a source that falls between pixels
     out = [map_coordinates(m, where, order=k, cval=0.0).astype(np.float32) for m, k in ((top, 3), (weight, 1))]
     # the transform leaves rounding dust where the image holds no data
-    empty = out[1] <= 1e-3 * scale**2 * (psf**2).sum() / np.median(scatter[np.isfinite(scatter)]) ** 2
+    finite = scatter[np.isfinite(scatter)]
+    typical = np.median(finite) if finite.size else np.inf
+    empty = out[1] <= 1e-3 * scale**2 * (psf**2).sum() / typical**2
     for m in out:
         m[empty] = 0.0
     return out[0], out[1], float(out[1].mean())
@@ -629,7 +631,7 @@ def read_cells(path):
 
 
 def tail_probability(null, value):
-    """Chance that one cell of noise reaches value: half, times an exponential with the mean excess of the upper half."""
+    """Chance that one noise cell reaches value: half times an exponential with the mean excess of the upper half."""
     null = np.sort(np.asarray(null))
     middle = np.median(null)
     return 0.5 * math.exp(-(value - middle) / float((null[null > middle] - middle).mean()))
@@ -690,9 +692,8 @@ def verdict_stage(geo, args):
     back = geo.work / f"{geo.field}-reversed-cells.tsv"
     if back.exists():
         turned = np.array([v[0] for v in read_cells(back).values()])
-        print(
-            f"reversed cells {len(turned)} quartiles {np.quantile(turned, [0.25, 0.5, 0.75]).round(2)} largest {turned.max():.3f}"
-        )
+        quarters = np.quantile(turned, [0.25, 0.5, 0.75]).round(2)
+        print(f"reversed cells {len(turned)} quartiles {quarters} largest {turned.max():.3f}")
         bar_all = max(bar, float(turned.max()))
     else:
         bar_all = bar
