@@ -721,7 +721,7 @@ class RecordTwelve(unittest.TestCase):
             (changed(base, range(10), **heavy), "injections_above_cut", ("10 of 100", "10.0 percent: failed")),
             (changed(base, (200,), **heavy), "R_after_cut", ("6.6000", "reported")),
             (changed(base, range(200, 210), **heavy), "recovered_injections", ("-", "not evaluable")),
-            (changed(base, (302,), snr_b7="4.9000", **low), "bodies_outside_band", ("0 of 0", "held")),
+            (changed(base, (302,), snr_b7="4.9000", **low), "bodies_outside_band", ("0 of 0", "not evaluable")),
             ([*base, *spread], "reversed_of_shells_1_to_3_above_cut", ("1 of 20", "5.0 percent: failed")),
             (changed(base, range(6), **heavy), "injections_above_cut", ("6 of 100", "6.0 percent: held")),
             (changed(base, (201, 202, 205), **light), "reversed_above_cut", ("0 of 10", "0.0 percent: counts against")),
@@ -735,7 +735,7 @@ class RecordTwelve(unittest.TestCase):
             (changed(base, range(4), **heavy), "depth_after_cut", ("96 of 100", "96.0 percent: failed")),
             (changed(base, (302,), **low), "bodies_outside_band", ("1 of 1", "counts against")),
             (changed(base, (302,), flux_b15="-2", flux_b7="-2"), "bodies_outside_band", ("1 of 1", "counts against")),
-            (changed(base, (302,), snr_b7="4.9000", **heavy), "bodies_above_cut", ("0 of 0", "held")),
+            (changed(base, (302,), snr_b7="4.9000", **heavy), "bodies_above_cut", ("0 of 0", "not evaluable")),
             (changed(base, (302,), snr_b7="5.0000", **heavy), "bodies_above_cut", ("1 of 1", "counts against")),
             (
                 changed(base, (201, 202), flux_b7="2"),

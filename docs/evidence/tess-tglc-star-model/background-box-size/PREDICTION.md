@@ -330,6 +330,20 @@ Readings fixed before the run (2026-12-26T14:58:16Z), where the records leave a 
   forward, reverse and grid7 passes, `admit3` on its output, then `fixed_track_stack.py` and `fixed_track_reads.py record12`.
   No new seed is drawn: the null of CCD 4 keeps the engine's retained seed.
 
+Revised before the run (2026-12-26T15:06:28Z). Nothing of CCD 4 at 7 by 7 has been read, and its search has not started.
+
+- The catalog check above reaches too few peaks: a body that the census lacks can set F after the cut, or an F_s, while it lies
+  under the overall reversed maximum (on CCD 3 the reversed maximum of shell 2 is 6.7725 against 7.0925 overall). Its trigger is
+  replaced. Every forward peak that sets F or an F_s, before or after the cut, gets the check, whether its line holds or fails with
+  it. A peak the check gives to a body becomes that body's, the maxima are taken again, and the peaks that then set them are
+  checked, until each peak that sets a maximum has been checked and belongs to no body. The check therefore follows the read of
+  omega, on which the maxima after the cut depend; it reads no omega and no rho itself and is applied alike to every peak that
+  sets a maximum. Its control stays as stated.
+- A line on bodies is not evaluable when no known body has a forward peak of snr 5 or more.
+- The three largest snr peaks of each core and pass are targets whatever their snr, so that the lines that count peaks are read on
+  192 peaks a pass, as on CCD 3. A maximum under 5.5 is still reported as "under 5.5".
+- A target whose place its stack does not cover, under either box, stops the reduction until the cause is read.
+
 ## 16. The null spread by distance shell (2026-12-26T13:51:42Z)
 
 Reason: record 15 shows the distances from 77.8 au holding 4.1 percent of the trial tracks and 64 percent of the listed reversed

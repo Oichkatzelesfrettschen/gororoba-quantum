@@ -24,10 +24,11 @@ TRACK = "1.5e-03\t-2.5e-04"
 
 
 def core_table(folder: Path, core: str, peaks: list[tuple[float, int, int]], delta: float = 33.0) -> None:
-    """A core table with the given (snr, column, row) peaks, a robust row and a closing peak of snr 4."""
+    """A core table with the given (snr, column, row) peaks, a robust row and a closing peak of snr 4 at row 999."""
     folder.mkdir(parents=True, exist_ok=True)
     lines = [HEAD]
-    for rank, (snr, column, row) in enumerate([*peaks, (4.0, 999, 999)], 1):
+    i, j = (int(x) for x in core.split(","))
+    for rank, (snr, column, row) in enumerate([*peaks, (4.0, 900 + 10 * i + j, 999)], 1):
         lines.append(
             f"{core}\t{rank}\tsnr\t{snr:.4f}\t{column}\t{row}\t{delta:.3f}\t{TRACK}\t{snr + 2:.4f}\t1\t1\t0.5\n"
         )
@@ -83,12 +84,18 @@ class Targets(unittest.TestCase):
                 ("body", "forward", 103, 100),
                 ("forward", "forward", 10, 10),
                 ("forward", "forward", 20, 20),
+                # The three largest of a core are read under the floor too: 5.4 in core 0,0 and the closing 4.0 in 1,0.
+                ("forward", "forward", 30, 30),
                 ("forward", "forward", 100, 105),
+                ("forward", "forward", 910, 999),
                 # The nearest peak of an injection, and the larger of two at one distance.
                 ("injected", "grid7", 52, 50),
                 ("injected", "grid7", 61, 60),
                 ("reversed", "reverse", 11, 11),
                 ("reversed", "reverse", 12, 12),
+                ("reversed", "reverse", 21, 21),
+                ("reversed", "reverse", 900, 999),
+                ("reversed", "reverse", 910, 999),
             ],
         )
         self.assertEqual(missing, 1)
@@ -112,7 +119,7 @@ class Targets(unittest.TestCase):
                     fts.main()
         named = sorted((t["name"], t["column"], t["row"]) for t in listed if t["kind"] == "body")
         self.assertEqual(named, [("(checked)", 20, 20), ("1 (body)", 100, 104), ("1 (body)", 103, 100)])
-        self.assertEqual(sum(t["kind"] == "forward" for t in listed), 2)
+        self.assertEqual(sum(t["kind"] == "forward" for t in listed), 4)
         self.assertEqual(json.loads(out.getvalue()), listed)
 
     def test_a_core_table_that_ends_above_the_floor_is_refused(self) -> None:
@@ -174,7 +181,7 @@ class Table(unittest.TestCase):
             path = Path(folder) / "tracks.tsv"
             path.write_text(text)
             found = {name: value for name, value, _ in ftr.record_12(ftr.read(path))}
-        self.assertEqual((found["targets"], found["R_before_cut"], found["F_before_cut"]), ("9", "6.5000", "7.0000"))
+        self.assertEqual((found["targets"], found["R_before_cut"], found["F_before_cut"]), ("14", "6.5000", "7.0000"))
         # omega is (6 / 4) / (9 / 8) at every target.
         self.assertEqual(found["injections_above_cut"], "2 of 2")
 
@@ -184,6 +191,8 @@ class Table(unittest.TestCase):
             ("0 V4b7", "trial_matches", 2, "trial tracks"),
             ("1 V4", "W", 0.0, "not positive"),
             ("1 V4b7", "window_median_W", 0.0, "not positive"),
+            ("3 V4", "ok", False, "outside the coverage"),
+            ("3 V4b7", "ok", False, "outside the coverage"),
             ("2 V4b7", "U", self.results["2 V4b7"]["U"] + 0.0011 * math.sqrt(6.0), "reads robust"),
         ):
             wrong = {**self.results, key: {**self.results[key], cell: value}}
@@ -203,7 +212,7 @@ class Table(unittest.TestCase):
                 with redirect_stdout(out), redirect_stderr(err):
                     fts.main()
             self.assertEqual(json.loads(out.getvalue()), self.listed)
-            self.assertEqual(err.getvalue(), "9 targets; 1 injections without a peak within 4.0 pixels\n")
+            self.assertEqual(err.getvalue(), "14 targets; 1 injections without a peak within 4.0 pixels\n")
             listed, first, second = (Path(folder) / name for name in ("targets.json", "a.json", "b.json"))
             listed.write_text(out.getvalue())
             keys = sorted(self.results)
@@ -218,6 +227,7 @@ class Table(unittest.TestCase):
             [],
             ["targets", "a"],
             ["read", "a", "b", "c", "d", "0", "V4b7"],
+            ["read", "a", "b", "c", "d", "0", "1", "V4b7"],
             ["table", "a", "V4b7"],
             ["targets", "a", "b", "c", "--ccd", "4"],
         ):

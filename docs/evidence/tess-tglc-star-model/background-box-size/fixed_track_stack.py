@@ -3,24 +3,26 @@ fixed place and trial track under V4 and under the small box, and the table that
 (PREDICTION.md, record 12 and its third amendment).
 
 Usage: python fixed_track_stack.py targets RUN ADMIT VARIANT [BODIES] > TARGETS
-       python fixed_track_stack.py read BINNED RUN TARGETS RESULT COLUMN VARIANT --ccd N
+       python fixed_track_stack.py read BINNED RUN TARGETS RESULT I J VARIANT --ccd N
        python fixed_track_stack.py table TARGETS VARIANT RESULT... > TABLE
 
 RUN is the output directory of blind_search_ccd.py search3 under --variant VARIANT with the forward, reverse and
 grid7 passes (the grid7 pass through background_box_size.py faint), ADMIT the directory admit3 wrote for it. targets
-lists every snr peak of the forward and of the reversed core tables with snr of READ_FLOOR or more, every forward peak
-within NEAR pixels of a catalogued known body whatever its snr (kind body), and for each injection its nearest grid7
-snr peak within NEAR pixels, the larger at equal distance; an injection without one is left out and counted on stderr.
-The known bodies are those of ADMIT's known-bodies-recovered.tsv and of BODIES, a table with the columns name, column
-and row for the bodies a catalog check names at forward peaks. It refuses a core table that
-lists no peak under READ_FLOOR, since a peak of READ_FLOOR or more could then be unread.
+lists every snr peak of the forward and of the reversed core tables with snr of READ_FLOOR or more, the LEADING
+largest peaks of each core and pass whatever their snr, every forward peak within NEAR pixels of a catalogued known
+body whatever its snr (kind body), and for each injection its nearest grid7 snr peak within NEAR pixels, the larger
+at equal distance; an injection without one is left out and counted on stderr. The known bodies are those of ADMIT's
+known-bodies-recovered.tsv and of BODIES, a table with the columns name, column and row for the bodies a catalog
+check names at forward peaks. It refuses a core table that lists no peak under READ_FLOOR, since a peak of READ_FLOOR
+or more could then be unread.
 
-read needs the card: for the targets of core column COLUMN it stacks each target's trial track under V4 and VARIANT
-and writes to RESULT the score sum U, the flux sum F, the weight sum W, the median of W over the core for the same
-track and the number of trial tracks that match the target. It skips the cores RESULT already holds.
+read needs the card: for the targets of core I, J it stacks each target's trial track under V4 and VARIANT and
+writes to RESULT the score sum U, the flux sum F, the weight sum W, the median of W over the core for the same track
+and the number of trial tracks that match the target. It skips a pass RESULT already holds.
 
-table refuses a target that matches no trial track or more than one, a weight sum that is not positive, and a robust
-score under VARIANT further than ROBUST_TOLERANCE from the search's own; flux is F / W, and robust U / sqrt(kappa W).
+table refuses a target that matches no trial track or more than one, a place its stack does not cover, a weight sum
+that is not positive, and a robust score under VARIANT further than ROBUST_TOLERANCE from the search's own; flux is
+F / W, and robust U / sqrt(kappa W).
 targets reads the core tables over the process pool; table reduces the targets in one serial loop.
 """
 
@@ -42,7 +44,7 @@ from fixed_track_reads import READ_FLOOR  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 WIDE = "V4"
-MODES = ("forward", "reverse", "grid7")
+LEADING = 3
 KIND = {"forward": "forward", "reverse": "reversed", "grid7": "injected"}
 # The peak tables print the robust score to four decimals.
 ROBUST_TOLERANCE = 1e-3
@@ -110,6 +112,15 @@ def peaks(run: Path, variant: str, mode: str) -> list[Target]:
     return [peak for core in ordered_map(core_peaks, [(path, mode) for path in tables], min_items=2) for peak in core]
 
 
+def taken(found: list[Target]) -> list[Target]:
+    """The peaks of one pass that the read takes: READ_FLOOR or more, and the LEADING largest of each core."""
+    cores: dict[tuple[int, int], list[Target]] = {}
+    for peak in found:
+        cores.setdefault((peak["i"], peak["j"]), []).append(peak)
+    lead = {id(p) for core in cores.values() for p in sorted(core, key=lambda p: -p["snr"])[:LEADING]}
+    return [peak for peak in found if peak["snr"] >= READ_FLOOR or id(peak) in lead]
+
+
 def apart(peak: Target, column: float, row: float) -> float:
     return math.hypot(peak["column"] - column, peak["row"] - row)
 
@@ -119,13 +130,15 @@ def targets(run: Path, admit: Path, variant: str, checked: Path | None = None) -
     out: list[Target] = []
     known = rows(admit / "known-bodies-recovered.tsv") + (rows(checked) if checked else [])
     bodies = [(r["name"], float(r["column"]), float(r["row"])) for r in known]
-    for peak in peaks(run, variant, "forward"):
+    forward = peaks(run, variant, "forward")
+    read_anyway = {id(peak) for peak in taken(forward)}
+    for peak in forward:
         names = [name for name, column, row in bodies if apart(peak, column, row) <= NEAR]
         if names:
             out.append({**peak, "kind": "body", "name": names[0]})
-        elif peak["snr"] >= READ_FLOOR:
+        elif id(peak) in read_anyway:
             out.append({**peak, "kind": "forward"})
-    out += [{**p, "kind": "reversed"} for p in peaks(run, variant, "reverse") if p["snr"] >= READ_FLOOR]
+    out += [{**p, "kind": "reversed"} for p in taken(peaks(run, variant, "reverse"))]
     lattice = peaks(run, variant, "grid7")
     missing = 0
     for r in rows(admit / "injections-grid7.tsv"):
@@ -147,8 +160,10 @@ def targets(run: Path, admit: Path, variant: str, checked: Path | None = None) -
     return out, missing
 
 
-def read(binned: Path, run: Path, listed: list[Target], result: Path, column: int, variant: str, ccd: int) -> None:
-    """Stack the trial track of every target of one core column under V4 and the variant (card)."""
+def read(
+    binned: Path, run: Path, listed: list[Target], result: Path, core: tuple[int, int], variant: str, ccd: int
+) -> None:
+    """Stack the trial track of every target of one core under V4 and the variant (card)."""
     import time
 
     import numpy as np
@@ -164,7 +179,7 @@ def read(binned: Path, run: Path, listed: list[Target], result: Path, column: in
     done = json.loads(result.read_text()) if result.exists() else {}
     groups: dict[tuple[str, int, int], list[tuple[int, Target]]] = {}
     for n, t in enumerate(listed):
-        if t["i"] == column:
+        if (t["i"], t["j"]) == core:
             groups.setdefault((t["mode"], t["i"], t["j"]), []).append((n, t))
     tiles = engine._tiles(run)
     grids = np.load(run / "grids.npy")
@@ -228,6 +243,8 @@ def table(listed: list[Target], results: dict[str, dict[str, Any]], variant: str
         place = f"{t['mode']} ({t['column']}, {t['row']})"
         if wide["trial_matches"] != 1 or narrow["trial_matches"] != 1:
             raise ValueError(f"{place} matches {wide['trial_matches']} and {narrow['trial_matches']} trial tracks")
+        if not (wide["ok"] and narrow["ok"]):
+            raise ValueError(f"{place} lies outside the coverage of its stack")
         if not (
             wide["W"] > 0.0 and narrow["W"] > 0.0 and wide["window_median_W"] > 0.0 and narrow["window_median_W"] > 0.0
         ):
@@ -274,9 +291,9 @@ def main() -> None:
         listed, missing = targets(Path(rest[0]), Path(rest[1]), rest[2], Path(rest[3]) if len(rest) == 4 else None)
         print(f"{len(listed)} targets; {missing} injections without a peak within {NEAR} pixels", file=sys.stderr)
         print(json.dumps(listed))
-    elif command == "read" and len(rest) == 6 and ccd is not None:
+    elif command == "read" and len(rest) == 7 and ccd is not None:
         listed = json.loads(Path(rest[2]).read_text())
-        read(Path(rest[0]), Path(rest[1]), listed, Path(rest[3]), int(rest[4]), rest[5], ccd)
+        read(Path(rest[0]), Path(rest[1]), listed, Path(rest[3]), (int(rest[4]), int(rest[5])), rest[6], ccd)
     elif command == "table" and len(rest) >= 3 and ccd is None:
         results: dict[str, dict[str, Any]] = {}
         for name in rest[2:]:

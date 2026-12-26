@@ -363,7 +363,7 @@ def record_12(tracks: Rows) -> list[tuple[str, str, str]]:
     # Record 12.
     known = [r for r in bodies if float(r["snr_b7"]) >= BODY_SNR]
     hit, of = count(known, above)
-    out.append(("bodies_above_cut", f"{hit} of {of}", "counts against" if hit else "held"))
+    out.append(("bodies_above_cut", f"{hit} of {of}", "counts against" if hit else "held" if of else "not evaluable"))
     hit, of = count(injected, above)
     out.append(("injections_above_cut", f"{hit} of {of}", judged(hit, of, 100 * hit <= 6 * of, 10 * hit > of)))
     hit, of = count(listed, above)
@@ -400,7 +400,9 @@ def record_12(tracks: Rows) -> list[tuple[str, str, str]]:
         else:
             out.append(("depth_after_cut", "0 of 0", "not evaluable"))
     hit, of = count(known, beyond)
-    out.append(("bodies_outside_band", f"{hit} of {of}", "counts against" if hit else "held"))
+    out.append(
+        ("bodies_outside_band", f"{hit} of {of}", "counts against" if hit else "held" if of else "not evaluable")
+    )
     hit, of = count(listed, beyond)
     out.append(("reversed_outside_band", f"{hit} of {of}", judged(hit, of, 5 * hit >= of, 100 * hit < 15 * of)))
     if found:
