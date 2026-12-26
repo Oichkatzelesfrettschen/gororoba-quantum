@@ -235,6 +235,13 @@ class Table(unittest.TestCase):
             (self.at(4, "V4"), "window_median_W", 0.0, "not positive"),
             (self.at(3, "V4"), "ok", False, "outside the coverage"),
             (self.at(3, "V4b7"), "ok", False, "outside the coverage"),
+            # A NaN passes every comparison, so the sums are held to finite values before they are compared.
+            (self.at(2, "V4b7"), "U", math.nan, "not finite"),
+            (self.at(2, "V4"), "U", math.nan, "not finite"),
+            (self.at(1, "V4"), "F", math.nan, "not finite"),
+            (self.at(1, "V4b7"), "W", math.inf, "not finite"),
+            (self.at(4, "V4"), "window_median_W", math.inf, "not finite"),
+            (self.at(4, "V4b7"), "kappa", math.nan, "not finite"),
             (
                 self.at(2, "V4b7"),
                 "U",

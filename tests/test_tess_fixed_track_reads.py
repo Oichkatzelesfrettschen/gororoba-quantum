@@ -1014,10 +1014,10 @@ class RecordTwelve(unittest.TestCase):
     def test_the_retained_reads_of_the_second_ccd_are_the_recomputation(self) -> None:
         tracks = ftr.read(SECOND / "fixed-tracks.tsv")
         columns = ("core", "column", "row", "delta_au", "snr_b7")
-        tables = {
+        tables: dict[str, list[tuple[str, ...]]] = {
             "record-12.tsv": [("line", "value", "verdict"), *ftr.record_12(tracks)],
-            "setting-peaks.tsv": [columns, *([row[c] for c in columns] for row in ftr.setting_peaks(tracks))],
-            "two-size.tsv": ftr.two_size(tracks),
+            "setting-peaks.tsv": [columns, *(tuple(row[c] for c in columns) for row in ftr.setting_peaks(tracks))],
+            "two-size.tsv": [tuple(row) for row in ftr.two_size(tracks)],
         }
         for name, rows in tables.items():
             self.assertEqual((SECOND / name).read_text(), "".join("\t".join(row) + "\n" for row in rows), name)
@@ -1033,6 +1033,19 @@ class RecordTwelve(unittest.TestCase):
             self.assertEqual(row["within_60_arcsec"], str(row["purpose"] == "control"), row)
             if row["separation_arcsec"] != "-":
                 self.assertEqual(float(row["separation_arcsec"]) <= 60.0, row["purpose"] == "control", row)
+                # A slow body of record 12 moves under 12 arcsec an hour.
+                self.assertLess(float(row["rate_arcsec_per_hour"]), 12.0, row)
+        # The controls are the bodies of the fixed-track table with a peak of snr 5 or more, each at its largest peak.
+        largest: dict[str, tuple[float, str, str]] = {}
+        for track in ftr.read(SECOND / "fixed-tracks.tsv"):
+            if track["kind"] == "body":
+                found = (float(track["snr_b7"]), track["column"], track["row"])
+                largest[track["name"]] = max(largest.get(track["name"], found), found)
+        self.assertEqual(
+            sorted((row["body"], row["column"], row["row"]) for row in checked if row["purpose"] == "control"),
+            sorted((name, column, row) for name, (snr, column, row) in largest.items() if snr >= 5.0),
+        )
+        self.assertEqual(len(largest), 6)
 
     def test_the_command_prints_one_row_a_line(self) -> None:
         with mock.patch.object(sys, "argv", ["fixed_track_reads.py", "record12", str(TABLES / "fixed-tracks.tsv")]):

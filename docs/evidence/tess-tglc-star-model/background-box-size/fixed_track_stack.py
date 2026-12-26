@@ -253,6 +253,9 @@ def table(listed: list[Target], results: dict[str, dict[str, Any]], variant: str
             raise ValueError(f"{place} matches {wide['trial_matches']} and {narrow['trial_matches']} trial tracks")
         if not (wide["ok"] and narrow["ok"]):
             raise ValueError(f"{place} lies outside the coverage of its stack")
+        sums = [e[name] for e in (wide, narrow) for name in ("U", "F", "W", "kappa", "window_median_W")]
+        if not all(math.isfinite(value) for value in (*sums, t["robust"])):
+            raise ValueError(f"{place} has a sum or a search score that is not finite")
         if not (
             wide["W"] > 0.0 and narrow["W"] > 0.0 and wide["window_median_W"] > 0.0 and narrow["window_median_W"] > 0.0
         ):

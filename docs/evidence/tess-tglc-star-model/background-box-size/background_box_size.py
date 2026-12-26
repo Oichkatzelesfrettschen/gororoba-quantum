@@ -244,10 +244,11 @@ def summarize(tables: dict[int, Size]) -> Rows:
 
 def gumbel_fit(values: list[float]) -> tuple[float, float]:
     """Location and scale of a Gumbel law of maxima by maximum likelihood. The scale b solves
-    b = mean(x) - sum(x exp(-x / b)) / sum(exp(-x / b)), whose right side falls as b falls, so bisection between the
-    extremes of the spread finds it; the location is -b ln mean(exp(-x / b)). Values are shifted by their minimum."""
-    if len(set(values)) < 2:
-        raise ValueError("a Gumbel fit needs two distinct values")
+    b = mean(x) - sum(x exp(-x / b)) / sum(exp(-x / b)), whose right side rises as b falls, so b less that side rises
+    with b and bisection between the extremes of the spread finds its one zero; the location is
+    -b ln mean(exp(-x / b)). Values are shifted by their minimum."""
+    if len(set(values)) < 2 or not all(math.isfinite(v) for v in values):
+        raise ValueError("a Gumbel fit needs two distinct values, each finite")
     base = min(values)
     shifted = [v - base for v in values]
     mean = sum(shifted) / len(shifted)

@@ -138,9 +138,21 @@ class RecoveryTable(unittest.TestCase):
         moved = bbs.gumbel_fit([3.0 * x + 1000.0 for x in sample])
         self.assertAlmostEqual(moved[0], 3.0 * location + 1000.0, places=7)
         self.assertAlmostEqual(moved[1], 3.0 * scale, places=7)
-        for values in ([], [7.0], [7.0, 7.0]):
+        for values in ([], [7.0], [7.0, 7.0], [1.0, 2.0, math.nan], [1.0, 2.0, math.inf], [-math.inf, 1.0, 2.0]):
             with self.assertRaises(ValueError):
                 bbs.gumbel_fit(values)
+
+    def test_a_printed_score_within_rounding_of_the_median_threshold_is_not_counted_above_it(self) -> None:
+        quantiles = [6.0 - 0.25 * math.log(-math.log((i + 0.5) / 64)) for i in range(64)]
+        location, scale = bbs.gumbel_fit(quantiles)
+        # The fit moves with a shift, so this shift puts T at 7.1297: 7.130 is printed 0.0003 above it, inside the
+        # rounding window, and 7.131 lies 0.0013 above it, outside.
+        shift = 7.1297 - (location + scale * math.log(64) - scale * math.log(math.log(2.0)))
+        cores = [{"core": f"{i},0", "value": repr(x + shift)} for i, x in enumerate(quantiles)]
+        table = bbs.Size(injections([7.0, 7.130, 7.131, 7.9], 7.3), thresholds(7.3), [], cores)
+        header, row = (line.split("\t") for line in bbs.threshold_law({9: table}).splitlines())
+        found = dict(zip(header, row, strict=True))
+        self.assertEqual((found["T"], found["recovered_at_T"], found["recovered_at_R"]), ("7.130", "2", "1"))
 
     def test_the_law_of_the_largest_core_maximum_on_a_hand_built_size(self) -> None:
         cores = [
@@ -318,6 +330,22 @@ class RetainedTables(unittest.TestCase):
         self.assertEqual([law[size]["recovered_at_T"] for size in ("15", "9", "7")], ["63", "87", "82"])
         self.assertEqual(law["15"]["T"], "7.340")
         self.check(second)
+
+    def test_the_threshold_tables_of_both_ccds_agree_with_their_peak_tables(self) -> None:
+        for folder in (TABLES, TABLES.with_name("tables-ccd4")):
+            for size, t in bbs.load(folder).items():
+                with self.subTest(folder=folder.name, size=size):
+                    self.assertEqual((len(t.injections), len(t.cores)), (256, 64))
+                    counts = [sum(r["pass"] == p for r in t.peaks) for p in ("forward", "reverse")]
+                    self.assertEqual(counts, [bbs.PEAKS] * 2)
+                    limits = {r["shell"]: float(r["R_s"]) for r in t.thresholds}
+                    # The threshold of every shell is the largest of the four shell thresholds, of the listed
+                    # reversed peaks and of the core maxima. The shell thresholds are maxima of the score by shell,
+                    # which the peak tables do not list, so the flags of the injections alone hold them.
+                    self.assertEqual(sorted(limits), ["1", "2", "3", "4", "all"])
+                    self.assertEqual(limits["all"], max(limits[s] for s in "1234"))
+                    self.assertEqual(limits["all"], max(float(r["value"]) for r in t.peaks if r["pass"] == "reverse"))
+                    self.assertEqual(limits["all"], max(float(r["value"]) for r in t.cores))
 
     def test_a_changed_retained_file_or_input_fails_the_check(self) -> None:
         # Each change leaves every input readable and every flag consistent, so only the comparison can refuse it:
