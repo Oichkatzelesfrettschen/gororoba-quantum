@@ -19,11 +19,14 @@ The blind search of TESS sector 19 found a real body, at JPL magnitude V 22.0 an
   8.16.
 - The target's null cells show no trend with their offset (correlation 0.08).
 - The best orbit lies 1 arcsec at T0 from where the fitted TESS track puts the body as seen from Palomar, at 39.5 au.
-- Recovery owes nothing to neighboring injections, whose tracks can cross a cell. Read on their own orbits, 64, 64, 64 and 56 of 64 bodies exceed the bar at the four
-  magnitudes ([calibrate.txt](blind-s19-ccd3/ztf-stack/calibrate.txt)). The search recovers fewer at 22.2 because its rounding to whole pixels and rate steps
-  costs about 15 percent of S.
-- After the opening, a reader found that the halves and the width were read with linear resampling. With cubic resampling, as the filter uses, they are 11.14, 4.29 and 0.98
-  ([verdict.txt](blind-s19-ccd3/ztf-stack/verdict.txt)); [opened.txt](blind-s19-ccd3/ztf-stack/opened.txt) keeps the first reading. S does not change.
+- Recovery does not rest on neighboring injections, whose tracks can cross a cell. Read on their own orbits, without the nights when another injected body
+  or the target passes within 8 arcsec, 64, 64, 64 and 52 of 64 exceed the bar at the four magnitudes ([calibrate.txt](blind-s19-ccd3/ztf-stack/calibrate.txt)). The search
+  recovers fewer at 22.2 because its rounding to whole pixels and rate steps costs about 15 percent of S.
+- **The code changed after the opening, in the readings made beside S.** The halves and the stacked width used linear resampling; with cubic resampling, as
+  the filter uses, they are 11.14, 4.29 and 0.98 ([verdict.txt](blind-s19-ccd3/ztf-stack/verdict.txt)). [opened.txt](blind-s19-ccd3/ztf-stack/opened.txt)
+  keeps the first reading, and all four tests pass in both. Guards for an image without data, an absent PSF and a dropped night were added too; none occurs here. The search,
+  its cells and S are those of the opening.
+- The wording of the amendments was corrected after the opening as well: the control's filter maps had been built and their noise read when they were written.
 
 ## Checks after the cell was opened
 
@@ -32,8 +35,8 @@ No prediction precedes these ([blind_s19_ccd3_ztf_identity.py](blind_s19_ccd3_zt
 - **Steady.** The 89 images on the path fit one flux with chi-square 103.5 for 88 degrees of freedom. 37 of 40 nights are positive, and S is 7.12
   without the 8 strongest ([profile.txt](blind-s19-ccd3/ztf-stack/profile.txt), [nights.tsv](blind-s19-ccd3/ztf-stack/nights.tsv)).
 - **In both filters.** S is 11.21 in r and 4.75 in g.
-- **Brightness.** The flux on the path gives r = 21.96 +- 0.10 and g = 22.99 +- 0.22. Injected bodies return 94 percent of their flux, which puts the source at
-  r = 21.9 +- 0.1, with g - r = 1.0 +- 0.2.
+- **Brightness.** The flux on the path gives r = 21.96 +- 0.10 and g = 22.99 +- 0.22. Injected bodies return 90 to 94 percent of their flux (medians at
+  the four magnitudes), which puts the source at r = 21.9 +- 0.1, with g - r = 1.0 +- 0.2.
 ## Identity
 
 JPL sb_ident returns 2018 PO175 at 0.46, 1.71 and 1.00 arcsec from the stack's track on 2019-10-22, 2019-12-11 and 2020-01-29, at V 22.0 to 22.1

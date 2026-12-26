@@ -6,6 +6,6 @@ r 21.4: recovered 64 of 64, median S 16.08, least 12.60
 r 21.8: recovered 64 of 64, median S 11.61, least 9.29
 r 22.2: recovered 30 of 64, median S 8.22, least 6.60
 home cell S 12.292 at [-1.0, 0.0, 39.5, -0.000675, 0.05, 0.25]; tail p 2.81e-08; halves 11.14 and 4.29
-width of the stacked source 1.49 arcsec, of a point source 1.53, ratio 0.98
+width of the stacked source 1.49 arcsec, of a point source 1.52, ratio 0.98
 above every cell of both nulls: yes; tail p at or below 0.001: yes; both halves at 2.5: yes; point source: yes
 reading: discovery standard met

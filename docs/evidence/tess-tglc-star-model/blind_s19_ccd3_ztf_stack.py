@@ -689,7 +689,7 @@ def point_stamp(geo, rows, times, weights):
             own = fftconvolve(psf, psf[::-1, ::-1], mode="same")
             middle = own.shape[0] // 2
             share = weights[near.argmin()] / len(paths) / (psf**2).sum()
-            out += share * map_coordinates(own, [dy + middle, dx + middle], order=1)
+            out += share * map_coordinates(own, [dy + middle, dx + middle], order=3)
     return out
 
 

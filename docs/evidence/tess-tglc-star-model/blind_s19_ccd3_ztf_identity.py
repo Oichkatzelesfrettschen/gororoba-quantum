@@ -181,17 +181,25 @@ def control(geo, out):
 
 
 def calibrate(geo, out):
-    """S and flux of each injected body on its own orbit, which no neighbor's track shares."""
+    """S and flux of each injected body on its own orbit, without nights when another body is within 8 arcsec of it."""
     with np.load(geo.work / "target-maps.npz") as plain:
         times, half = plain["times"], plain["top"].shape[1] // 2
     reference = geo.ground(geo.reference, times)
+    real = best_path(geo, times) - reference
     bar = max(v[0] for c, v in stack.read_cells(geo.work / "target-cells.tsv").items() if c != (0.0, 0.0))
     for magnitude in stack.MAGNITUDES:
         with np.load(geo.work / f"target-inject{magnitude}-maps.npz") as store:
             layers = ((store["top"], 3), (store["weight"], 1))
         found = []
-        for cell, offset, rate, state in stack.bodies_for(geo, magnitude):
-            path = geo.ground(state, times) - reference + np.array(cell) + offset + np.outer(times - stack.T0, rate)
+        paths = np.array(
+            [
+                geo.ground(state, times) - reference + np.array(cell) + offset + np.outer(times - stack.T0, rate)
+                for cell, offset, rate, state in stack.bodies_for(geo, magnitude)
+            ]
+        )
+        for body, path in enumerate(paths):
+            others = np.concatenate([np.delete(paths, body, 0), real[None]])
+            alone = np.hypot(*np.moveaxis(others - path, 2, 0)).min(0) > 8.0
             read = []
             for k, (x, y) in enumerate(path):
                 # a cutout keeps the cubic filter off the whole image
@@ -199,7 +207,7 @@ def calibrate(geo, out):
                 cut = np.s_[k, iy - 8 : iy + 9, ix - 8 : ix + 9]
                 at = np.array([[y + half - iy + 8], [x + half - ix + 8]])
                 read.append([stack.map_coordinates(m[cut], at, order=o)[0] for m, o in layers])
-            s, flux, _ = stacked(*np.array(read).T)
+            s, flux, _ = stacked(*np.array(read)[alone].T)
             found.append((s, flux / 10.0 ** (-0.4 * (magnitude - 22.5))))
         s, ratio = np.array(found).T
         quarters = np.quantile(ratio, [0.25, 0.75]).round(3)
