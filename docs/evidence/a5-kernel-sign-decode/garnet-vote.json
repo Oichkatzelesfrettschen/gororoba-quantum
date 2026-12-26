@@ -47,6 +47,11 @@
      "labels": 8
     }
    },
+   "shot_order": {
+    "bits": 264,
+    "next_shot_hundredths": 122,
+    "two_halves_hundredths": 103
+   },
    "single_circuits_exact": [
     80,
     80
@@ -101,6 +106,11 @@
      "wrong_labels": 0,
      "labels": 8
     }
+   },
+   "shot_order": {
+    "bits": 264,
+    "next_shot_hundredths": 106,
+    "two_halves_hundredths": 108
    },
    "single_circuits_exact": [
     80,
@@ -157,6 +167,11 @@
      "labels": 8
     }
    },
+   "shot_order": {
+    "bits": 308,
+    "next_shot_hundredths": 96,
+    "two_halves_hundredths": 119
+   },
    "single_circuits_exact": [
     80,
     80
@@ -188,6 +203,11 @@
      "labels": 8
     }
    },
+   "shot_order": {
+    "bits": 352,
+    "next_shot_hundredths": 102,
+    "two_halves_hundredths": 105
+   },
    "single_circuits_exact": [
     100,
     100
@@ -218,6 +238,11 @@
      "wrong_labels": 0,
      "labels": 8
     }
+   },
+   "shot_order": {
+    "bits": 352,
+    "next_shot_hundredths": 92,
+    "two_halves_hundredths": 94
    },
    "single_circuits_exact": [
     100,

@@ -60,6 +60,9 @@ idle errors alone predicts the pattern. A simulated profile uncorrelated with th
 With each label paired with the selector of the next shot, 32 of 440 circuits still pass, all in the three jobs that hold the operand s016 with its two-label table.
 The jobs include the two of 2026-12-25 in which the contrast ratio showed a loss that stayed unexplained. The test is mild: these circuits have at most eight labels and a higher contrast than those on Heron.
 
+The shots of these jobs keep no memory: over 264 to 352 measured bits a job, the correlation with the next shot has a chi-square per degree of 0.92 to 1.22, and the difference between the two halves of a circuit 0.94 to 1.19.
+Both predictions, written in the session before the run, asked for less than 1.3.
+
 Limits. The outcome is a sample (x, f(x)) of a function that a table holds, so the circuit gives no advantage over reading the table. The vote needs
 about as many shots per label as the contrast demands, and the failures on Heron lie at mean contrasts up to 0.18. A bound of Hoeffding type covers this: a vote over m shots with error rate p below one half fails with probability at most exp(-2 m (1/2 - p)^2), for any spread of p over the labels. That is why an uneven contrast shifts the ratio and leaves the vote. The records already hold a `sign_agreement` against the ideal signs, and
 the coset-block analysis a `nullity_estimate` that uses them; the vote uses none.

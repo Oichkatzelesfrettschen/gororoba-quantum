@@ -58,6 +58,25 @@ def counts(shots: list[list[int]]) -> Array:
     return np.bincount(table @ (1 << np.arange(table.shape[1])), minlength=1 << table.shape[1]).reshape(2, -1)
 
 
+def shot_order(measured: list[dict[str, Any]]) -> dict[str, int]:
+    """Whether a shot remembers the one before, and whether a circuit drifts: chi-square per degree in hundredths."""
+    lag, halves = [], []
+    for entry in measured:
+        for column in np.array(entry["m"], dtype=float).T:
+            spread, n = column.std(), len(column)
+            if spread < 0.05:
+                continue
+            z = (column - column.mean()) / spread
+            lag.append(((z[1:] * z[:-1]).mean() + 1 / n) * np.sqrt(n - 1))
+            first, second = z[: n // 2], z[n // 2 :]
+            halves.append((first.mean() - second.mean()) / np.sqrt(1 / len(first) + 1 / len(second)))
+    return {
+        "bits": len(lag),
+        "next_shot_hundredths": round(100 * float(np.mean(np.square(lag)))),
+        "two_halves_hundredths": round(100 * float(np.mean(np.square(halves)))),
+    }
+
+
 def run_record(name: str) -> dict[str, Any]:
     folder = ROOT / "results/iqm/runs" / name
     job = json.loads((folder / "submission.json").read_text(encoding="utf-8"))["job"]
@@ -109,6 +128,7 @@ def run_record(name: str) -> dict[str, Any]:
         "reference_circuits": references,
         "circuits_whose_selector_is_no_function": unfit,
         "operands": rows,
+        "shot_order": shot_order(measured),
         "single_circuits_exact": single,
         "shuffled_circuits_exact": shuffled,
     }
