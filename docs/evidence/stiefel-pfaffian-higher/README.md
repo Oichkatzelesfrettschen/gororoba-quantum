@@ -5,7 +5,7 @@
 `explore.json` is the output of its `--explore` mode. The record extends the
 [A_5 Pfaffian proof](../a5-stiefel-pfaffian-germs/README.md) to A_n for n = 6, 7, 8, and its section [Every dimension](#every-dimension)
 extends statements 2 to 4 to every n >= 6 and so answers Moreno's question. It establishes four
-statements and leaves a fifth open:
+statements and settles a fifth in part:
 
 1. the transport rank_R L_y = 2 rank_C A(z, conj z) holds in every dimension 2^n;
 2. the maximal Pfaffians of C_z factor as P_j = f_n z_j with a polynomial f_n of degree 2^(n-2) - 2, and
@@ -15,7 +15,9 @@ statements and leaves a fifth open:
    Stiefel quadric;
 4. Moreno's question has a negative answer at A_7 and A_8 as well, and the zero-divisor Stiefel set has real
    codimension exactly 2 in the Stiefel cone at n = 6, 7, 8;
-5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 4 ([Shape modulo Q](#shape-modulo-q)); the factor g is open.
+5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 4 ([Shape modulo Q](#shape-modulo-q)); at n = 6, 7 and 8 the
+   factor g is irreducible modulo Q and {Q = f_n = 0} has exactly two components
+   ([Components](#components-at-n--6-7-and-8)); n >= 9 is open.
 
 For every n >= 6, f_n is irreducible over Z and over every field of characteristic zero, and {Q = f_n = 0} is reducible; both
 have a Lean proof ([Formalization](#formalization)).
@@ -309,6 +311,44 @@ So f_n vanishes on {Q = z_s = 0} to order at least 2 modulo Q, which gives the z
 elements again. Lean proves the statement ([Formalization](#formalization)). A check at four points modulo each of the primes 998244353 and
 2013265921, for n = 4 to 7, agrees with the evenness and with step 3 with the sign +; it is not retained as a script.
 
+## Components at n = 6, 7 and 8
+
+[`components.py`](components.py) writes [`components.json`](components.json). Let K be algebraically closed of characteristic zero, z = w + z_s e_s,
+w = (p, q), a = p + i q, b = p - i q and D = a.b, so Q = z_s^2 + D. The coefficients of f_n in (a, b) lie in Z[i, 1/2].
+
+**A circle symmetry.** f_n(c a, b/c, z_s) = f_n(a, b, z_s) for every nonzero c. With w~ = e_s w, Moreno shows L_w L_(w~) + L_(w~) L_w = 0 and
+L_(w~)^2 = L_w^2, so L_(r w + r' w~)^2 = (r^2 + r'^2) L_w^2 (math/0512517, Section 2, the display after Corollary 2.5, there for r^2 + r'^2 = 1).
+The rotation multiplies a by c and b by 1/c, with c = r + i r' up to the sign of i. As L_z^2 = L_w^2 - z_s^2, it keeps det L_z^2 = Q^4 f_n^4 and Q. So f_n changes
+by a fourth root of unity, which is 1 by continuity from c = 1. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b. This is
+no automorphism of the algebra for general c; the automorphisms give c^3 = 1 alone.
+
+**An eigenvalue reading.** det(L_w^2 - T) = (T + D)^4 f_n^4 at z_s^2 = T. So -D = -w.w is always an eigenvalue of L_w^2, with multiplicity at least 4, and a Stiefel
+element z with D != 0 is a zero divisor exactly when that multiplicity is above 4: when more vectors x than usual satisfy w(w x) = -(w.w) x.
+
+**Theorem.** For n = 6, 7, 8 the set {Q = f_n = 0} in K^(h-1) has exactly two irreducible components, {Q = z_s = 0} and {Q = g = 0}.
+
+*Reduction.* K[z]/(Q) = K[a, b][z_s]/(z_s^2 + D) is free of rank 2 over K[a, b]. As f_n is even in z_s, on Q = 0 it equals a polynomial h(a, b), and
+h = -D g by [Shape modulo Q](#shape-modulo-q). So {Q = f_n = 0} is the preimage of {D = 0} and of {g = 0} under (a, b, z_s) -> (a, b). The first
+preimage is {Q = z_s = 0}. The second is irreducible if g is irreducible and -D is not a square in the function field of {g = 0}.
+
+*The computation modulo p.* On a fixed plane in (a, b)-space over F_p, exact interpolation gives h, D and g. In every run g keeps its full degree 2^(n-2) - 4,
+D does not divide it, it is irreducible over F_p, and it has a smooth F_p-point. Factors conjugate over an extension would all pass through that point, so g is
+irreducible over the closure of F_p on the plane, and then on the whole space, since no factor loses degree. If -D were a square over the closure,
+-D would be a constant times a square over F_p, and its quadratic character would be constant on the smooth F_p-points with D != 0. Both characters occur. Over such a point
+the preimage of the plane curve is smooth, so that preimage lies in one component of {Q = g = 0} modulo p, and since every component maps onto {g = 0}, there is
+one component.
+
+*The lift.* Q, g is a regular sequence modulo p, so {Q = g = 0} is flat over the localization of Z[i] at a prime over p, and its special fiber is
+geometrically integral (irreducible, smooth at some point, Cohen-Macaulay). Then the generic fiber is geometrically integral (EGA IV 12.2.4). []
+
+| n | primes | degree of g | g on the plane | D divides g |
+|---|---|---|---|---|
+| 6 | 500000041, 1000000009 | 12 | irreducible | no |
+| 7 | 500000041 | 28 | irreducible | no |
+| 8 | 500000041 | 60 | irreducible | no |
+
+At n = 5, f_5 = Q G gives h = 0, which the self-test uses as a control. The theorem is a written proof over an exact modular computation; it has no Lean proof.
+
 ## Formalization
 
 gororoba-math proves in Lean, at commit `fabd7215b` and over the real numbers unless stated otherwise:
@@ -340,10 +380,8 @@ f_5 = Q G has two factors; one element of A_5 whose squared left multiplication 
 
 ## Open questions
 
-- The factor g of [Shape modulo Q](#shape-modulo-q): whether it is irreducible modulo Q, and whether z_s divides it
-  there for n >= 8. The mod-p lines of `explore.json` find z_s in f_n with multiplicity exactly 2 at n = 6 and n = 7.
-- The number of components of {Q = f_n = 0} and their real structure. If g is irreducible modulo Q and z_s does not divide it
-  there, the components are {Q = z_s = 0} and {Q = g = 0}.
+- The components of {Q = f_n = 0} for n >= 9. [Components](#components-at-n--6-7-and-8) settles n = 6, 7 and 8 and reduces every n to two facts: g is
+  irreducible, and -D is no square on {g = 0}. An argument by induction on n is missing.
 - Products of the Stiefel elements with alternative elements (for example (e_1 + e_2) times an octonion
   element), listed in the task, were not run.
 
@@ -368,7 +406,10 @@ relation to Biss, Christensen, Dugger and Isaksen (math/0702075) and Koebisu (26
 "$PYTHON" -B -W error scripts/stiefel_support_bound.py --self-test
 ```
 
-The check recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs
+`"$PYTHON" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --check docs/evidence/stiefel-pfaffian-higher/components.json` recomputes the
+planes of n = 6 and 7 and validates the retained row of n = 8, whose computation takes minutes on 6 processes.
+
+The check of `stiefel_pfaffian_higher.py` recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs
 and 9.9 s serially (`GOROROBA_WORKERS=1`) at a machine load of about 12, with python-flint 0.9.0, numpy 2.5.4 and
 Python 3.14.7 (under a load of 40 to 50 it took 16 s and 30 s). The self-test measured 2.0 s in normal mode and in
 `-O` mode. The exploration measured about 8 minutes at a load of 20 to 50.

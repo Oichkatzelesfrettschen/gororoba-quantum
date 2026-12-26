@@ -81,6 +81,11 @@ per multiplicity pattern.
    in `y`, and B9 lies in the closure of W8, Ehat, Iso, X+ and X- (closure order of the regularity record), so rank 28
    holds on a non-empty open subset of each of those five orbits, and 28 is their generic value by the bound above.
 
+6. **The phase preserves every observable.** The phase `z -> (c + i s) z` with real `c^2 + s^2 = 1` sends `y` to `c y + s (ye)`. Moreno shows that
+   `L_y` and `L_(ye)` anticommute and have equal squares (math/0512517, Section 2, the display after Corollary 2.5), so `L_(c y + s ye)^2 = L_y^2`. The
+   observables are functions of `L_y^2` and `N`, since `L_y` is skew and so has the nullity of its square, and those of `R_y` follow by item 2. The left
+   kernel itself is the same subspace.
+
 ### Observed on the finite sample
 
 - On V, VB, Va+ and Va- the rank is 24 at 232, 257, 229 and 229 distinct points, and on N+ and N- at 211 and 209 distinct points, while the spectra
@@ -156,7 +161,6 @@ rational split coordinates of `y`; all 3,596 sample evaluations (3,044 distinct 
 ## Open questions
 
 - The rank 24 on V, VB, Va+ and Va- needs a proof or a point of another rank.
-- The invariance of every observable under the phase has no explanation.
 - The loci of lower rank inside W8, Ehat, Iso, X+, X- and B9 have no equations yet.
 
 ## Replay

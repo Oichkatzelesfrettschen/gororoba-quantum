@@ -13,8 +13,8 @@ indicator of a set F, and L_a e_q = sum_p a_p s_n(p, q) e_(p XOR q) the left tab
    has degree n - 1 for n = 2 to 8. The associator sign f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) has degree n for
    n = 3 to 8, and its support has (D - 2)(D - 4)(D + 6)/2 points (168, 1848, 15960, 130200, 1046808, 8385048). Finite
    checks here. The row degree max(1, n - 1) is proved for every n by `sign_row_degree_all` of
-   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign stay open (item 1
-   below).
+   [the sign-row ANF proof](../cd-sign-row-anf/README.md); the degrees of f_n and of the associator sign are proved for every n >= 3 in
+   [Degrees for every n](#degrees-for-every-n).
 2. **Pauli phase plus sparse flips (S2), proved for every n >= 3.** Row p of A_n is f_n(p, q) = c_p + u_p . q + 1_(F_p)(q)
    with (u, c, F) given by the recursion below from the octonion seed. Hence
    L_(e_p) = (-1)^(c_p) X^p Z^(u_p) (I - 2 Pi_(F_p)), a signed Pauli operator times a diagonal reflection of rank |F_p|.
@@ -137,13 +137,31 @@ statement at modulus 16; the transposition identity without t (fails at n = 3); 
 function (degrees -1, 1, 3, 4). The record carries the exact counts. The orchestration note of the same day reported 10 differing rows for an
 arbitrary closest-affine choice; the count depends on the choice, 12 for the lexicographically last.
 
-## Open items
+## Degrees for every n
 
-1. S1 for general n: the degree of f_n (finite to n = 8) and of the associator sign (finite to n = 8) lacks a proof here. The row degree is
-   proved by `sign_row_degree_all` (sign-row ANF proof); it does not follow from the recursion above, which controls the flip sets and not
-   the algebraic normal form of 1_F.
-2. Attainment of max |F_p| = 2^(n-2) - 2: observed at n = 4 to 8 (result.json, `max_flips`); only the upper bound is proved.
-3. The closed form of |F_p| through the 2-adic valuation and a Gray-code index, reported by the red team, is not recomputed here.
+Write p = (P, p'), q = (Q, q') with top bits P, Q and D = 2^m, and t = t(p', q') as in Lemma 2. Lemmas 1 and 2 give, in F_2,
+
+f_(m+1)(p, q) = f_m(p', q') + Q t(p', q') + P (1 + [q' = 0]) + P Q.
+
+**Degree of f_n: n for every n >= 3.** The sets {p' = 0}, {q' = 0}, {p' = q'} meet pairwise in the origin alone, so t = 1 + [p' = 0] + [q' = 0] + [p' = q'] mod 2. For
+m >= 2 its degree is m: [p' = q'] = prod (1 + p'_i + q'_i) holds the monomial p'_1 q'_2 ... q'_m, which the other terms lack. So Q t has degree m + 1, no other term
+holds Q p'_1 q'_2 ... q'_m, and by induction from degree 2 at n = 2 every term has degree at most m + 1. []
+
+**Degree of the associator sign: n for every n >= 3.** Each of its four terms is f_n after a linear substitution, so the degree is at most n. The coefficient of P in
+f(p, q) + f(p ^ q, r) + f(q, r) + f(p, q ^ r) at n = m + 1 is 1 + [q' = 0] + [r' = 0] + [q' = r'] = t(q', r'), of degree m for m >= 2. []
+
+## Flip-set sizes for every n
+
+**Closed form.** Let n >= 3 and p != 0. Along the recursion of S2, 0 lies in F(p) exactly when p does: true for the seed {0, p} and for {0, D}; the step 0 < p < D keeps both
+memberships, and the step to D + p' reverses both. If both lie in F, the next size is 2|F| - 2, and otherwise 2|F| + 2, in either step. So |F_p| = 2x, where x starts at 1 at the seed
+(the bits p mod 8 if nonzero, else the lowest set bit of p), each higher bit up to n - 1 replaces x by 2x + e, e starts at -1, and e changes sign after each bit 1. The sign e is the
+parity of the bits already read, which is the Gray-code form that the red team reported. []
+
+**Attainment.** For p = 8 + r with 1 <= r <= 7 the sizes at n = 4, 5, 6, ... are 2, 6, 14, ...: bit 3 gives x = 1 and turns e to +1, and every later bit is 0. So
+max |F_p| = 2^(n-2) - 2 for every n >= 4. []
+
+[`closed_forms.py`](closed_forms.py) checks the closed form and the maximum against the Walsh transform of each row for n = 4 to 9, the doubling formula for m = 1 to 7, the degree of
+f_n for n = 3 to 7 and that of the associator sign for n = 3 to 5.
 
 ## Prior work searched
 
@@ -161,6 +179,8 @@ a formula of Ren and Zhao may imply them; the comparison is open because their t
 ## Commands
 
 ```
+"$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/closed_forms.py --check
+"$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/closed_forms.py --self-test
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --self-test
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/right_columns.py --check
 "$PYTHON" -B -W error docs/evidence/cd-sign-pauli-structure/cd_sign_pauli_structure.py --self-test
