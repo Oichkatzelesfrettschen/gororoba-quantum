@@ -30,6 +30,9 @@ The rule fixed before the run reads **both** (`analysis.json`). The prediction, 
 
 By the case, the next kernel job on this device uses echo and random frames, with the plain circuit as its control.
 
+Drift within the job does not explain the scatter of the frames: the copies of each circuit stand in four shuffled blocks across the whole job and scatter by
+0.90 of the shot noise.
+
 ## The value on each placement (exploratory)
 
 No prediction covers this section; `scripts/kernel_echo_frames_placements.py` was written after the job was read (`placements.json`). The circuits measure the
@@ -47,7 +50,7 @@ Scatter and error are given at equal shots: four frames against four copies.
 - In the fixed form the value moves between placements by about five times the error of the shots, with an echo or without. With random frames the scatter is near
   that error. The frames, not the echo, lower the scatter between placements.
 - They do not remove it. With all eight frames and an echo the scatter is 0.28 at a shot error of 0.14, which chance gives in 0.004 of cases (chi-square, four
-  degrees of freedom). Placement 5 reads lowest, 11.36; one of its qubits, 143, has the shortest T2 of the thirty used, 31 microseconds. Whether that is the
+  degrees of freedom, one mean error for the five; with the error of each placement 0.001). Placement 5 reads lowest, 11.36; one of its qubits, 143, has the shortest T2 of the thirty used, 31 microseconds. Whether that is the
   cause is untested.
 - A likely reason: a fixed circuit turns coherent errors into a shift of the value that differs by placement. Averaged over frames they act mostly as a loss
   that is common to both contrasts and cancels in their ratio.

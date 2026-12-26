@@ -115,3 +115,17 @@ The reader recomputed the gains and contrasts from `collect.json` with its own c
 | No check compares the figures of the prose with the files | Kept: the two gates guard the files, and the readers compare the prose |
 
 The launcher exited with 5, since this session had deleted a merged branch from the shared configuration; the report was complete.
+
+## Claims: free pair (Iceman; Nemotron Lightning), head 410433ce1: proceed, proceed
+
+Iceman recomputed the figures of both claims, the variance ratio (15.1) and its error rates (0.104, 0.114) from `collect.json`.
+
+| Finding | Disposition |
+|---|---|
+| 0.02153 is written where the analysis stores 0.0215 | Kept: 0.02153 is the value before the analysis rounds it |
+| The chance of 0.004 takes one error for five placements; weighted by placement it is 0.001 | Fixed: the result states both |
+| The factor of 15 follows from the four-frame scatter, not from the listed eight-frame values | Kept: the claim says four frames |
+| 0.398 is the model of the run's record and not of the simulation | Kept: the claim names the calibrated model and cites `record.json` |
+| Drift within the job may mimic the scatter of the frames | Refuted: the copies stand in four shuffled blocks across the job and scatter by 0.90 of the shot noise |
+| Errors of assignment, leakage and ZZ may contribute | Boundary: the claim leaves the cause open |
+| No gate compares the prose with the files | Kept, as above |
