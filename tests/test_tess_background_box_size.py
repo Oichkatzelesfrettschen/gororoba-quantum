@@ -300,6 +300,25 @@ class RetainedTables(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             self.check(self.copy(scratch))
 
+    def test_the_three_sizes_of_the_second_ccd_are_the_recomputation(self) -> None:
+        second = TABLES.with_name("tables-ccd4")
+        tables = bbs.load(second)
+        self.assertEqual(sorted(tables), [7, 9, 15])
+        self.assertEqual((second / "recovery.tsv").read_text(), bbs.render(bbs.summarize(tables)))
+        rows = {row["box_px"]: row for row in bbs.read(second / "recovery.tsv")}
+        self.assertEqual([rows[size]["recovered"] for size in ("15", "9", "7")], ["67", "61", "67"])
+        # The control of the record: the reversed maximum at 15 by 15 is the 7.268 of the earlier search of this CCD.
+        self.assertEqual([rows[size]["threshold"] for size in ("15", "9", "7")], ["7.2675", "7.6940", "7.6993"])
+        self.assertTrue(bbs.trace_agrees((second / "new-peaks.tsv").read_text(), tables))
+        recomputed, _ = bbs.retained_trace(tables)
+        self.assertEqual(
+            [line.split("\t")[:4] for line in recomputed.splitlines()[1:]], [["7", "1629", "1859", "85.594"]]
+        )
+        law = {row["box_px"]: row for row in bbs.read(second / "threshold-law.tsv")}
+        self.assertEqual([law[size]["recovered_at_T"] for size in ("15", "9", "7")], ["63", "87", "82"])
+        self.assertEqual(law["15"]["T"], "7.340")
+        self.check(second)
+
     def test_a_changed_retained_file_or_input_fails_the_check(self) -> None:
         # Each change leaves every input readable and every flag consistent, so only the comparison can refuse it:
         # a retained count, a retained mean, a score far under every threshold, a core maximum, a body's score.

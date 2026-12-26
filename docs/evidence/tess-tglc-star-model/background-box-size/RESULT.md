@@ -305,14 +305,15 @@ read, and [fixed-track-nearest-injection.tsv](tables/fixed-track-nearest-injecti
 
 Evidence class: measured, RTX 4090 of the compute workstation, engine [blind_search_ccd.py](../blind_search_ccd.py) at sha256
 9e6a87c71c771200, CCD 4 of sector 19, camera 1, which no fixed-track read had touched. The searches at 7 by 7 and at 9 by 9
-(forward, reversed and faint grid7 passes on 64 cores, then admit3) exit 0. Not read here: the 15 by 15 search of record 17, and
-with it record 17 and the 15 by 15 lines of record 19. Card control: 29 cores of the 7 by 7 search repeated on the RTX 4070 Ti of
+(forward, reversed and faint grid7 passes on 64 cores, then admit3) exit 0, and so does the 15 by 15 search, which the next
+section reads with record 17. Card control: 29 cores of the 7 by 7 search repeated on the RTX 4070 Ti of
 the build host return 121,800 peak rows in which no field differs outside the two velocity columns, where a zero component prints
 as 0 on one card and as a value under 2e-19 au/day on the other. Retained: [tables-ccd4/](tables-ccd4/) holds the per-target reads
 ([fixed-tracks.tsv](tables-ccd4/fixed-tracks.tsv)), the lines of record 12 ([record-12.tsv](tables-ccd4/record-12.tsv)), the peaks
 that set F and each shell's F ([setting-peaks.tsv](tables-ccd4/setting-peaks.tsv)), the two-size rows
 ([two-size.tsv](tables-ccd4/two-size.tsv)), the catalog answers ([catalog-check.tsv](tables-ccd4/catalog-check.tsv)), the
-injection, threshold, peak and core-maximum tables of 9 by 9 and 7 by 7, and [threshold-law.tsv](tables-ccd4/threshold-law.tsv);
+injection, threshold, peak and core-maximum tables of 15 by 15, 9 by 9 and 7 by 7, [recovery.tsv](tables-ccd4/recovery.tsv),
+[new-peaks.tsv](tables-ccd4/new-peaks.tsv) and [threshold-law.tsv](tables-ccd4/threshold-law.tsv);
 tests hold the reads and the law to their recomputation. The search output is kept outside this repository.
 
 - **The 7 by 7 search of CCD 4 is shallower than that of CCD 3 for two reasons.** R is 7.699, set by a reversed peak at (1946,
@@ -330,8 +331,8 @@ tests hold the reads and the law to their recomputation. The search output is ke
   is unconfirmed.
 - **Record 12: neither the cut nor the band is adopted.** Controls held: each of the 2,379 targets has one matching trial under
   both backgrounds, robust under V4b7 equals the peak table within its tolerance, and the catalog returns each of the five bodies
-  with a forward peak of snr 5 or more within 60 arcsec of its peak (25 to 45 arcsec); the control on the bodies recovered at 15
-  by 15 is read with record 17. 236 of the 256 injections have a peak within 4 pixels. Counts against, both from one body: (2018
+  with a forward peak of snr 5 or more within 60 arcsec of its peak (25 to 45 arcsec); the three bodies recovered at 15 by 15
+  (2003 VS2 at 12.625, 2010 WD81 at 11.150, Chaos at 10.188) keep their forward peaks at 7 by 7. 236 of the 256 injections have a peak within 4 pixels. Counts against, both from one body: (2018
   RW137), snr 6.198, has omega 1.073, above the cut of 1.048, and rho 1.168, outside 0.765 to 1.121; the other four bodies pass
   both. Held: injections above the cut, 7 of 236 (3.0 percent; at most 6 asked); the three largest reversed peaks of each core
   above the cut, 47 of 192 (24.5 percent; at least 20 asked); F after the cut within 0.3 of R after the cut; depth, 77 injections
@@ -355,7 +356,9 @@ tests hold the reads and the law to their recomputation. The search output is ke
   five values fixed for CCD 3 (a test holds them) and, on CCD 4 at 7 by 7, T 7.447 with a scale of 0.259. At 9 by 9 on CCD 4, the
   one size read blind, every line held: R lies 1.20 standard deviations above the mean of the law (within 1.5 predicted), the
   scale is 0.228 (0.22 to 0.30), T is 7.294, 0.153 under the T at 7 by 7 (0.08 to 0.30), and 87 injections exceed T (68 to 102);
-  nothing counts against the extreme-value reading. The comparison with 15 by 15 waits for that search.
+  nothing counts against the extreme-value reading. At 15 by 15, which is not blind on this CCD, R lies 0.36 standard deviations
+  under the mean, the scale is 0.289 and 63 injections exceed T (55 to 88 predicted, and under the 87 of 9 by 9 as predicted); one
+  line fails narrowly: T at 15 by 15 is 7.340, 0.107 under the T at 7 by 7, where 0.12 to 0.38 was predicted.
 
 | CCD | box | scale | sd of the largest | T | R | R from the mean, in sd | recovered at R | recovered at T |
 |---|---|---|---|---|---|---|---|---|
@@ -364,18 +367,49 @@ tests hold the reads and the law to their recomputation. The search output is ke
 | 3 | 9 | 0.239 | 0.307 | 7.238 | 7.175 | -0.372 | 176 | 173 |
 | 3 | 7 | 0.269 | 0.345 | 7.419 | 7.093 | -1.111 | 188 | 170 |
 | 3 | 5 | 0.287 | 0.368 | 7.518 | 8.128 | 1.493 | 134 | 165 |
+| 4 | 15 | 0.289 | 0.370 | 7.340 | 7.268 | -0.360 | 67 | 63 |
 | 4 | 9 | 0.228 | 0.292 | 7.294 | 7.694 | 1.204 | 61 | 87 |
 | 4 | 7 | 0.259 | 0.333 | 7.447 | 7.699 | 0.594 | 67 | 82 |
 
 On CCD 3 the R at 7 by 7 is a low draw of its law and the R at 5 by 5 a high one, and at T the five sizes recover 158 to 173, with
 9 by 9 first and 7 by 7 three behind; the lead of 7 by 7 at R (188 against 176) is inside the spread of one draw, which moves the
-count by 13 to 21. On CCD 4 the same reversed place sets R at 9 by 9 and at 7 by 7, and at T 9 by 9 recovers 87 against 82. T was
+count by 13 to 21. On CCD 4 the same reversed place sets R at 9 by 9 and at 7 by 7, a high draw at both, while the R at 15 by 15
+is a low one; at T the three sizes recover 63, 87 and 82 where they recover 67, 61 and 67 at R. T was
 chosen after the data of CCD 3; the fit pools all cores, and the law is not sampled beyond the largest of 64, so a level beyond R
 rests on extrapolation.
 
+## Three sizes on the second CCD (record 17)
+
+Evidence class as in the section above. `background_box_size.py score tables-ccd4 --check` recomputes
+[recovery.tsv](tables-ccd4/recovery.tsv), and the trace of the three admit3 folders gives [new-peaks.tsv](tables-ccd4/new-peaks.tsv).
+The control held: the reversed maximum at 15 by 15 is 7.2675, the 7.268 of record 2.
+
+| Box | Threshold R | Recovered of 256 | By factor 0.55, 0.65, 0.75, 0.85 | Gained, lost against 15 | Sign test p | Paired score change, percent | By shell thresholds | At the 15 by 15 threshold scaled by the core median, by rank |
+|---|---|---|---|---|---|---|---|---|
+| 15 | 7.268 | 67 | 4, 8, 22, 33 | | | | 87 | 67, 67 |
+| 9 | 7.694 | 61 | 3, 8, 19, 31 | 6, 12 | 0.24 | +5.59 +- 0.38 | 115 | 80, 80 |
+| 7 | 7.699 | 67 | 4, 9, 20, 34 | 12, 12 | 1 | +7.65 +- 0.53 | 127 | 79, 80 |
+
+- **Failed: (a) and (d).** 67 injections are recovered at 15 by 15 where 150 (115 to 185) was predicted from CCD 3; this CCD
+  scores the same injected flux at 0.82 to 0.85 of CCD 3 and its threshold is higher at every size. Against 15 by 15 the smaller
+  boxes recover 6 fewer at 9 by 9 (0 to +20 predicted) and the same number at 7 by 7 (+2 to +28).
+- **Held: (b), (c), (e) and (f).** R rises by 5.87 percent at 9 by 9 and 5.94 at 7 by 7 (-1 to +6), the upper edge of the interval;
+  the injected peak scores rise by 5.59 and 7.65 percent (6.1 and 8.2, each within 2.5 points); at the 15 by 15 threshold scaled by
+  either null scale 9 by 9 recovers 13 more and 7 by 7 12 or 13 more (4 to 16); no forward peak stands above R at 9 by 9 at a new
+  place, and one does at 7 by 7.
+- **Three of the four lines that count against a smaller box are met on this CCD.** The best size recovers no more than 15 by 15
+  where 16 more is asked; at 9 by 9 R rises by more than the injected scores (5.87 against 5.59 percent); and the forward peak
+  at (1629, 1859), new above R at 7 by 7, is named by no catalog. The control is the line that is not met.
+- **The same place across the sizes.** (1629, 1859) reads 6.628 at 15 by 15, 7.463 at 9 by 9 and 7.752 at 7 by 7, a rise of 17
+  percent where the injections rise by 7.65 on average. A peak chosen for being the largest at one size falls at the others by
+  selection alone, so the rise by itself carries no weight for or against a source.
+- **Why R and T disagree here.** Each R is one draw: at 15 by 15 it lies 0.36 standard deviations under the mean of the law of
+  record 19, at 9 by 9 1.20 above and at 7 by 7 0.59 above, the last two set by one reversed place. At the median threshold T
+  the sizes recover 63, 87 and 82, a gain of 24 and 19 for the smaller boxes where R shows -6 and 0.
+
 ## Which size
 
-Three readings stand, and this change makes none the search default.
+Four readings stand, and this change makes none the search default.
 
 - **By the decision rule written beforehand: 7 by 7.** It recovers the most at its own threshold (188; no larger box lies within 8).
 - **By the count-against lines written beside it: 9 by 9.** "A new forward peak above R at 7 or 5 that is not a catalogued body" is met
@@ -383,6 +417,11 @@ Three readings stand, and this change makes none the search default.
   asked, R unchanged, no new peak. Its margins are thin: one injection over the line, and its two largest forward peaks away from the
   two finds read 7.058 and 7.030, 0.12 and 0.14 under R ([peaks-b9.tsv](tables/peaks-b9.tsv)). This reading was made after the data.
 - **At a threshold scaled with the null: 9 and 7 tie, and 9 leads by shell thresholds.** This reading too was made after the data.
+- **Both CCDs together, by the rule of record 17: 7 by 7 at R and 9 by 9 at T.** The recovered counts of CCD 3 and CCD 4 sum to
+  226, 237 and 255 at 15, 9 and 7 pixels at each size's own R (159 + 67, 176 + 61, 188 + 67); 7 by 7 is the largest and 9 by 9
+  lies 18 under it, outside the 11 that prefers a larger box. At T the sums are 221, 260 and 252 (158 + 63, 173 + 87, 170 + 82),
+  and 9 by 9 is the largest. On CCD 4 alone the rule of record 5 names 15 by 15, which ties 7 by 7 at 67. T was chosen after the
+  data of CCD 3; of the six values at T, the one at 9 by 9 on CCD 4 was predicted blind.
 
 The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
 injected tracks at a threshold scaled by either null scale, 11 pixels recovers 1 or 2 more, and the sign tests of the first table
@@ -444,11 +483,11 @@ earlier revision, whose `faint` is the one committed:
 
 ## Limits
 
-- One sector, one camera. The injection test covers CCD 3 only; CCD 4 at 11 by 11 shows a threshold that rises with the finds.
+- One sector, one camera, two CCDs. The injection test covers 15, 11, 9, 7 and 5 pixels on CCD 3 and 15, 9 and 7 on CCD 4.
 - R is the single largest reversed peak of a CCD, so the recovered count at a size's own threshold moves with one value, and the two
   null scales are summaries of one reversed pass a size.
 - The injections sit on the grid7 lattice; depth off the lattice is not measured.
-- 13 by 13 has forced scores and no search; 5 by 5 has no CCD 4 search, and the 15 by 15 faint-injection search of CCD 4 (record 17) is not read.
+- 13 by 13 has forced scores and no search; 5 by 5 and 11 by 11 have no faint-injection search of CCD 4.
 - The fixed-track reads cover CCD 3 and, for records 12 and 18, CCD 4; the box median with a hole covers the eight cores of column 3, at places the 7 by 7 search
   chose. The mask reads take masked pixels of the raw cube and of the residual, and say nothing of a pixel that is live and
   wrong.
