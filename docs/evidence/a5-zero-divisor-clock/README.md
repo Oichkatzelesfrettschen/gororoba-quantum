@@ -68,7 +68,13 @@ At theta = 1/4 (`theta_quarter`):
 The budget 0.00030 on the absolute error of the contrast and the operating step count n = 8 were fixed in
 predictions.md before the run. The error is below the budget from n = 2 at t = 1, by 2.8e-7, and from n = 7 at
 t = 2, by 2.8e-6 (Z10); both margins are thin, so a case would run at n = 8 or above and not at the first admissible
-count. The record decides the budget on enclosures at every n from 1 to 16; no monotonicity beyond 16 is proved.
+count. The record decides the budget on enclosures at every n from 1 to 16.
+
+**The error decreases for every n.** Let x = |t| theta with 0 < sqrt(2) x <= pi/2 and u = x/n. Since 1 - cos^2(u) = sin^2(u), the step angle is
+arccos(cos^2(u)) = 2 arcsin(sin(u)/sqrt(2)) for 0 <= u <= pi/2. Its derivative 2 cos(u)/sqrt(1 + cos^2(u)) decreases, so the angle is concave in u, vanishes at 0
+and has slope sqrt(2) there. Hence n arccos(cos^2(x/n)) increases strictly with n to sqrt(2) x, and the survival cos^2 of it decreases strictly to the ideal
+cos^2(sqrt(2) x). At theta = 1/4 and t = 1, 2 the hypothesis holds (sqrt(2) x <= 0.71), so the budget met at n = 8 is met at every later n. []
+
 
 The reference at e_0 is equal for the two operands at every n, theta and t (Z11): a diagonal sign matrix that fixes
 e_0 conjugates the block of e_0 of one operand to that of the other (`reference_blocks_conjugate_by_signs`, exact),
@@ -128,7 +134,6 @@ all inputs detects.
 
 ## Open
 
-- Z10 for n above 16: the closed forms decrease in n on the range checked, and no proof covers every later n.
 - No circuit: the block encoding or the rotations that realize exp(phi A) and exp(phi B), their gate counts and
   their noise are not derived.
 - The reference error has no closed form for t^2 != 1; the estimate is first order.

@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -269,13 +270,23 @@ def is_relocated_link(source: str, resolved: str, tracked: set[str]) -> bool:
     )
 
 
+def pins(value: object, source: str, digest: str) -> bool:
+    """Whether a plan holds an evidence entry that names the document and its digest."""
+    if isinstance(value, dict):
+        if value.get("ref") == source and value.get("sha256") == digest:
+            return True
+        return any(pins(member, source, digest) for member in value.values())
+    return isinstance(value, list) and any(pins(member, source, digest) for member in value)
+
+
 def is_pinned_plan_link(root: Path, source: str, resolved: str, tracked: set[str]) -> bool:
     """A link to a plan in the other plan folder, from a document whose digest a plan holds."""
     match = PLAN.fullmatch(resolved)
     if match is None or f"docs/state/plans/{'' if match[1] else 'open/'}{match[2]}" not in tracked:
         return False
     digest = hashlib.sha256((root / source).read_bytes()).hexdigest()
-    return any(digest in (root / path).read_text(encoding="utf-8") for path in tracked if PLAN.fullmatch(path))
+    plans = [root / path for path in tracked if PLAN.fullmatch(path)]
+    return any(pins(json.loads(plan.read_text(encoding="utf-8")), source, digest) for plan in plans if plan.is_file())
 
 
 def check(root: Path, tracked: set[str], files: list[str]) -> list[str]:
@@ -394,17 +405,19 @@ def self_test() -> int:
             print("self-test: a relocated link is accepted only from the README of a replay bundle")
             return 1
         links = "[a](state/plans/one.json) [b](state/plans/open/two.json)\n[c](state/plans/gone.json)\n"
-        for name in ("pinned.md", "free.md"):
-            (root / "docs" / name).write_text(f"{links}{name}\n", encoding="utf-8")
+        # copy.md has the bytes of pinned.md, and a plan states the digest of free.md outside an evidence entry.
+        for name, tail in (("pinned.md", "pinned"), ("copy.md", "pinned"), ("free.md", "free")):
+            (root / "docs" / name).write_text(f"{links}{tail}\n", encoding="utf-8")
         plans = {"docs/state/plans/open/one.json", "docs/state/plans/two.json"}
         (root / "docs/state/plans/open").mkdir(parents=True)
+        documents = ["docs/pinned.md", "docs/copy.md", "docs/free.md"]
+        digests = [hashlib.sha256((root / name).read_bytes()).hexdigest() for name in documents]
+        record = {"receipts": [{"evidence": [{"ref": documents[0], "sha256": digests[0]}]}], "note": digests[2]}
         for name in plans:
-            (root / name).write_text(
-                hashlib.sha256((root / "docs/pinned.md").read_bytes()).hexdigest(), encoding="utf-8"
-            )
-        documents = ["docs/pinned.md", "docs/free.md"]
-        broken = [line.split(":")[0] for line in check(root, plans | set(documents), documents)]
-        if broken != ["docs/pinned.md", *["docs/free.md"] * 3]:
+            (root / name).write_text(json.dumps(record), encoding="utf-8")
+        deleted = "docs/state/plans/open/deleted.json"
+        broken = [line.split(":")[0] for line in check(root, plans | {deleted, *documents}, documents)]
+        if broken != ["docs/pinned.md", *["docs/copy.md"] * 3, *["docs/free.md"] * 3]:
             print("self-test: a link to the other plan folder is accepted only from a document that a plan pins")
             return 1
         if problems := check(root, tracked, ["docs/good.md"]):

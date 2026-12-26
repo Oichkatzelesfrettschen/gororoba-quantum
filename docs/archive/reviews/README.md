@@ -7,6 +7,7 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [Components of the Stiefel zero-divisor set](stiefel-components/README.md) | Two components at n = 6 to 9, and the element that contradicts Theorem 3.5 of math/0512517 |
 | [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
 | [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
 | [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
@@ -525,3 +526,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [formal-certificates-neutral-logs/README.md](formal-certificates-neutral-logs/README.md) | agy Neon, two free opencode readers and the Advisor on the neutral home folders in the retained contract archive (PR 1496) |
 | [stiefel-search-record/README.md](stiefel-search-record/README.md) | agy Helium, a free opencode reader, Codex and the Advisor on the corrections of the Stiefel search record (PR 1502) |
 | [split-sedenions-and-settled-sentences/README.md](split-sedenions-and-settled-sentences/README.md) | agy Helium, two free opencode readers, the Advisor and one hosted Codex round on the derivation trace form of the two split sedenion algebras and the A_5 sentences that called settled results open (PR 1511) |
+| [plan-folders/README.md](plan-folders/README.md) | agy Helium and Neon, a free opencode reader, the hosted Codex round and the Advisor on the folder of open plans and its checks (PRs 1505 and 1513) |
