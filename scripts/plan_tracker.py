@@ -90,7 +90,15 @@ def atomic_write(path: Path, content: str) -> None:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temporary, path)
+        # publish removes the plan's earlier file after this call, so the new name reaches the disk first.
+        folder = os.open(path.parent, os.O_RDONLY)
+        try:
+            os.fsync(folder)
+        finally:
+            os.close(folder)
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
@@ -147,11 +155,13 @@ def merge_findings(base: dict[str, Any], left: dict[str, Any], right: dict[str, 
 def tree_records(root: Path, revision: str) -> dict[str, Any]:
     commit = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
     names = git(root, "ls-tree", "-r", "--name-only", commit, str(records.DIRECTORY)).splitlines()
-    return {
-        Path(name).stem: records.loads(git(root, "show", f"{commit}:{name}"))
-        for name in names
-        if name.endswith(".json")
-    }
+    found: dict[str, Any] = {}
+    for name in names:
+        if name.endswith(".json"):
+            stem = Path(name).stem
+            records.require(stem not in found, f"{stem}: two files in {revision}; keep one")
+            found[stem] = records.loads(git(root, "show", f"{commit}:{name}"))
+    return found
 
 
 def receipts_of(plan: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
