@@ -11,7 +11,7 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | agy, delta read | a2e6cbd3d | 6 findings |
 | agy, second delta read | afc3c4504 | 5 findings |
 | agy, third delta read | 76b4f97ff | 3 findings; no retained result affected |
-| agy, fourth delta read | 8d325d478 | 2 findings, both in one test |
+| agy, fourth delta read | 8d325d478 | 2 findings, both in one test file |
 | opencode, `deepseek-v4.1-flash` (paid) | - | `not run`: the weekly allowance is spent |
 
 The first reader's run ended with exit 5: the state file shows other sessions' branch-tracking entries and worktrees in the shared repository configuration, and no change to
