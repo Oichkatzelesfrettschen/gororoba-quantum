@@ -118,7 +118,7 @@ class Geometry:
     """The peak's track seen from TESS, and every orbit that follows it, in one tangent plane."""
 
     def __init__(self, field, work, binned):
-        self.field, self.work = field, work
+        self.field, self.work, self.binned = field, work, binned
         (column, row), distance, velocity, core = FIELDS[field]
         self.table = tess_table(work)
         times = np.load(binned / "time.npy").astype(float)
@@ -524,7 +524,8 @@ def scan(top, weight, times, offsets, rates):
     ticks = np.arange(-span, span + 1)
     n = len(ticks)
     wide, small = size + 2 * reach, (size + 2 * reach) // COARSE
-    # the weight varies over the noise blocks, so it is summed on a coarser grid
+    # The weight varies over noise blocks of 32 pixels, so it is summed on a grid of 4 arcsec with its own rounding. It
+    # can sit up to 6 arcsec from the numerator, which matters only beside a masked star or an image's edge.
     pooled = torch.nn.functional.avg_pool2d(weight[:, None, : 2 * half, : 2 * half], COARSE)[:, 0]
     floor = 0.25 * float(weight[:, half - 60 : half + 61, half - 60 : half + 61].mean((1, 2)).sum())
     best = torch.full((size, size), -torch.inf, device=device)
@@ -662,22 +663,33 @@ def along(geo, trial, store):
     cut = []
     for k, p in enumerate(path):
         where = [dy + p[1] + half, dx + p[0] + half]
-        cut.append([map_coordinates(m[k], where, order=1) for m in (top, weight)])
+        cut.append([map_coordinates(m[k], where, order=o) for m, o in ((top, 3), (weight, 1))])
     tops, weights = (np.array([c[i] for c in cut]) for i in (0, 1))
     parts = [tops[s, h, h].sum() / math.sqrt(weights[s, h, h].sum()) for s in (times < T0, times >= T0)]
     return parts, tops.sum(0), weights[:, h, h]
 
 
-def point_stamp(geo, rows, weights):
-    """The stacked filter map of a point source: each night's PSF correlated with itself, on the 1 arcsec grid."""
+def point_stamp(geo, rows, times, weights):
+    """The stacked filter map of a point source: each night's PSF correlated with itself, on the 1 arcsec grid.
+
+    times and weights belong to the nights that were stacked. A night without one, or an image without a PSF, is passed
+    over.
+    """
     dy, dx = np.mgrid[-8:9, -8:9].astype(float) / 1.01
     out = np.zeros((17, 17))
-    for group, w in zip(nights_of(rows), weights, strict=True):
-        for i in group:
-            psf = fits.getdata(geo.work / "frames" / names(rows[i])[1][1]).astype(float)
-            psf = np.pad(np.clip(psf, 0.0, None) / psf.sum(), 12)
+    for group in nights_of(rows):
+        near = np.abs(times - np.mean([float(rows[i]["btjd"]) for i in group]))
+        paths = [geo.work / "frames" / names(rows[i])[1][1] for i in group]
+        paths = [p for p in paths if p.exists()]
+        if near.min() > 0.5 or not paths:
+            continue
+        for path in paths:
+            psf = np.clip(fits.getdata(path).astype(float), 0.0, None)
+            psf = np.pad(psf / psf.sum(), 12)
             own = fftconvolve(psf, psf[::-1, ::-1], mode="same")
-            out += w / len(group) * map_coordinates(own, [dy + 24, dx + 24], order=1) / (psf**2).sum()
+            middle = own.shape[0] // 2
+            share = weights[near.argmin()] / len(paths) / (psf**2).sum()
+            out += share * map_coordinates(own, [dy + middle, dx + middle], order=1)
     return out
 
 
@@ -709,7 +721,7 @@ def verdict_stage(geo, args):
     store = np.load(geo.work / f"{geo.field}-maps.npz")
     parts, stamp, weights = along(geo, trial, store)
     rows = load_rows(geo, "forward")
-    wide, point = gaussian_width(stamp), gaussian_width(point_stamp(geo, rows, weights))
+    wide, point = gaussian_width(stamp), gaussian_width(point_stamp(geo, rows, store["times"], weights))
     chance = tail_probability(null, value)
     print(f"home cell S {value:.3f} at {trial}; tail p {chance:.2e}; halves {parts[0]:.2f} and {parts[1]:.2f}")
     print(f"width of the stacked source {wide:.2f} arcsec, of a point source {point:.2f}, ratio {wide / point:.2f}")

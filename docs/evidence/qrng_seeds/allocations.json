@@ -2248,6 +2248,13 @@
    "value": 42244,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
    "index": 4
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 1802,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 20
   }
  ],
  "runtime": [

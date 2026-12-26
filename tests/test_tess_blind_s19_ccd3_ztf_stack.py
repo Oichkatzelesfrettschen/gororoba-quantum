@@ -95,26 +95,59 @@ def test_absent_file_gives_no_map(tmp_path):
     require(z.frame_maps((tmp_path, ROW, np.zeros(2), 60, CORNER, [])) is None)
 
 
-def test_scan_recovers_position_and_rate(monkeypatch):
+def test_scan_recovers_position_rate_and_weight(monkeypatch):
+    """Nights of one group span five days, both axes curve, and the weights differ by night and vanish over a stripe."""
     monkeypatch.setattr(z, "HALF", 40)
-    times = z.T0 + np.array([-40.0, -39.0, -20.0, 0.0, 1.0, 21.0, 40.0])
-    rates = np.arange(-6, 7) * z.RATE_STEP
-    half = 40 + 40
-    offsets = np.stack([np.zeros((7, 2)), np.stack([0.01 * (times - z.T0) ** 2, np.zeros(7)], 1)])
+    times = z.T0 + np.array([-40.0, -37.5, -35.0, -20.0, 0.0, 2.5, 5.0, 21.0, 40.0])
+    rates = np.arange(-22, 23) * z.RATE_STEP
+    half = 40 + 90
+    bend = 0.01 * (times - z.T0) ** 2
+    offsets = np.stack([np.zeros((9, 2)), np.stack([bend, -bend], 1)])
     y, x = np.mgrid[-half : half + 1, -half : half + 1]
-    top = np.random.default_rng(45093).normal(0.0, 1.0, (7, 2 * half + 1, 2 * half + 1)).astype(np.float32)
+    depth = np.array([1.0, 0.3, 2.0, 1.0, 0.5, 1.5, 1.0, 0.7, 1.0])
+    weight = np.broadcast_to(depth[:, None, None], (9, *x.shape)).astype(np.float32).copy()
+    top = np.random.default_rng(45093).normal(0.0, 1.0, weight.shape).astype(np.float32) * np.sqrt(weight)
     for k, t in enumerate(times):
-        px = 10.0 + 0.2 * (t - z.T0) + offsets[1, k, 0]
-        py = -6.0 - 0.15 * (t - z.T0)
-        top[k] += 6.0 * np.exp(-((x - px) ** 2 + (y - py) ** 2) / (2 * 1.2**2)).astype(np.float32)
-    best, argument = z.scan(top, np.ones_like(top), times, offsets, rates)
+        px, py = np.array([10.0, -6.0]) + offsets[1, k] + np.array([1.0, -0.8]) * (t - z.T0)
+        top[k] += 6.0 * depth[k] * np.exp(-((x - px) ** 2 + (y - py) ** 2) / (2 * 1.2**2)).astype(np.float32)
+    weight[:, :, :40] = 0.0
+    top[:, :, :40] = 0.0
+    best, argument = z.scan(top, weight, times, offsets, rates)
     iy, ix = np.unravel_index(np.argmax(best), best.shape)
     code = int(argument[iy, ix])
     require((ix - 40, iy - 40) == pytest.approx((10, -6), abs=1))
     require(code // len(rates) ** 2 == 1)
-    require(rates[code % len(rates)] == pytest.approx(0.2, abs=0.051))
-    require(rates[code // len(rates) % len(rates)] == pytest.approx(-0.15, abs=0.051))
-    require(best.max() == pytest.approx(6.0 * math.sqrt(7), rel=0.2))
+    require(rates[code % len(rates)] == pytest.approx(1.0, abs=0.051))
+    require(rates[code // len(rates) % len(rates)] == pytest.approx(-0.8, abs=0.051))
+    require(best.max() == pytest.approx(6.0 * math.sqrt(depth.sum()), rel=0.15))
+
+
+def test_mostly_empty_noise_block_is_masked():
+    data = np.random.default_rng(1802).normal(0.0, 3.0, (96, 96))
+    data[:32, :20] = np.nan
+    data[32:64, :10] = np.nan
+    _, scatter = z.noise_map(data)
+    require(np.isinf(scatter[:32, :32]).all())
+    require(np.allclose(scatter[32:64, :32], 3.0, rtol=0.2))
+
+
+def test_green_images_weigh_a_red_source_less(tmp_path):
+    write_frame(tmp_path)
+    green = {**ROW, "filtercode": "zg"}
+    for old, new in zip(z.names(ROW)[1], z.names(green)[1], strict=True):
+        (tmp_path / new).write_bytes((tmp_path / old).read_bytes())
+    red = z.frame_maps((tmp_path, ROW, np.zeros(2), 60, CORNER, []))
+    out = z.frame_maps((tmp_path, green, np.zeros(2), 60, CORNER, []))
+    require(out[1][60, 60] / red[1][60, 60] == pytest.approx(10 ** (-0.8 * z.G_MINUS_R), rel=1e-3))
+
+
+def test_point_stamp_passes_over_a_dropped_night_and_an_absent_psf(tmp_path):
+    (tmp_path / "frames").mkdir()
+    write_frame(tmp_path / "frames")
+    rows = [{**ROW, "btjd": "10.0"}, {**ROW, "btjd": "10.01", "qid": "3"}, {**ROW, "btjd": "20.0"}]
+    stamp = z.point_stamp(Stub(tmp_path), rows, np.array([10.0]), np.array([2.0]))
+    require(stamp.max() == pytest.approx(2.0, rel=1e-3) and np.unravel_index(stamp.argmax(), stamp.shape) == (8, 8))
+    require(z.gaussian_width(stamp) == pytest.approx(0.85 * 1.01 * math.sqrt(2.0), rel=0.03))
 
 
 class Stub:

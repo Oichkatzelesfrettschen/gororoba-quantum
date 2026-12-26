@@ -1,3 +1,6 @@
+target: null cells 80 median 7.31 largest 8.29; home cell 12.29
+offset cells 80 quartiles [7.12 7.31 7.58] largest 8.288
+correlation of a cell's largest S with its offset 0.08
 reversed cells 81 quartiles [7.09 7.22 7.4 ] largest 8.017
 r 21.0: recovered 64 of 64, median S 21.51, least 18.54
 r 21.4: recovered 64 of 64, median S 16.08, least 12.60

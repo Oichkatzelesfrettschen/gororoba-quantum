@@ -72,7 +72,7 @@ assumed: a redder body is brighter in r at the same TESS flux.
 
 ## Amendments before any search score
 
-2026-12-26, after the images arrived and before any value of S over the family was computed:
+2026-12-26, after the images arrived and the control's filter maps were built and their noise read, and before any search over the family ran:
 
 - An image counts when it covers any part of the searched area. The first rule asked for weight at the center, and rounding decided ten images that
   cover the area beside it.

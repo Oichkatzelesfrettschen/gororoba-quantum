@@ -7,6 +7,10 @@ profile  flux of each night on the best orbit, by filter and by half, and S with
 known    JPL sb_ident (Palomar, V to 24, half-width 0.1 degree) at the first, middle and last image: OUT/sb-ident.json
 compare  the TESS peak's track and the stack's track against JPL Horizons for 2018 PO175: OUT/compare.tsv
 
+control   2007 XV50 against JPL, the null cell that crosses it, and the scatter of S on its images
+calibrate S and flux of the injected bodies on their own orbits
+catalogs  the body's observations at the Minor Planet Center, the circular of its orbit, and IMCCE SkyBoT
+
 These checks follow the opened target cell, so no prediction precedes them.
 """
 
@@ -40,6 +44,8 @@ def profile(geo, out):
     path, corner = best_path(geo, times), (geo.n0, geo.east, geo.north)
     tasks = [(geo.work / "frames", r, path[i], 60, corner, []) for i, r in enumerate(rows)]
     maps = stack.parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+    none = np.zeros((121, 121), np.float32)
+    maps = [(none, none) if m is None else m for m in maps]
     tops, weights = (np.array([m[k] for m in maps]) for k in (0, 1))
     top, weight = tops[:, 60, 60].astype(float), weights[:, 60, 60].astype(float)
     held = weight > 0
@@ -94,10 +100,10 @@ def known(geo, out):
     (out / "sb-ident.json").write_text(json.dumps(answers, indent=1) + "\n")
 
 
-def horizons(work, center, start, stop):
-    path = work / f"{NAME.replace(' ', '-')}-{center.strip('@').replace('@', '')}.json"
+def horizons(work, center, start, stop, command=f"DES={NAME};", title=f"({NAME})"):
+    path = work / f"{title.strip('()').replace(' ', '-').replace('(', '')}-{center.replace('@', '')}-{start}.json"
     if not path.exists():
-        query = {"format": "json", "COMMAND": f"'DES={NAME};'", "OBJ_DATA": "NO", "MAKE_EPHEM": "YES"}
+        query = {"format": "json", "COMMAND": f"'{command}'", "OBJ_DATA": "NO", "MAKE_EPHEM": "YES"}
         query |= {
             "EPHEM_TYPE": "OBSERVER",
             "CENTER": f"'{center}'",
@@ -108,7 +114,7 @@ def horizons(work, center, start, stop):
         query["CAL_FORMAT"] = "JD"
         path.write_bytes(stack.get(f"{stack.HORIZONS}?{urllib.parse.urlencode(query)}"))
     result = json.loads(path.read_text())["result"]
-    if f"Target body name: ({NAME})" not in result:
+    if f"Target body name: {title}" not in result:
         raise ValueError("Horizons answered for another body")
     print(next(line.strip() for line in result.splitlines() if "Target body name" in line))
     rows = [r.split(",") for r in result.split("$$SOE")[1].split("$$EOE")[0].strip().splitlines()]
@@ -119,10 +125,10 @@ def compare(geo, out):
     lines = ["view\tbtjd\teast_arcsec\tnorth_arcsec"]
     for view, center, start, stop in (
         ("TESS", "500@-95", "2019-11-26", "2019-12-26"),
-        ("Palomar", "I41", "2019-10-24", "2020-02-04"),
+        ("Palomar", "I41", "2019-10-21", "2020-02-04"),
     ):
         table = horizons(geo.work, center, start, stop)
-        low, high = (geo.times[0], geo.times[-1]) if view == "TESS" else (stack.T0 - 49.5, stack.T0 + 49.5)
+        low, high = (geo.times[0], geo.times[-1]) if view == "TESS" else (stack.T0 - 50.0, stack.T0 + 50.0)
         table = table[(table[:, 0] >= low) & (table[:, 0] <= high)]
         catalog = geo.plane(stack.unit(table[:, 1], table[:, 2]))
         if view == "TESS":
@@ -138,10 +144,112 @@ def compare(geo, out):
     (out / "compare.tsv").write_text("\n".join(lines) + "\n")
 
 
+def control(geo, out):
+    """2007 XV50 in its own field: the stack against JPL at Palomar, the crossing null cell, and the scatter of S."""
+    field = stack.Geometry("xv50", geo.work, geo.binned)
+    table = horizons(geo.work, "I41", "2019-10-21", "2020-02-04", "470443;", "470443 (2007 XV50)")
+    table = table[abs(table[:, 0] - stack.T0) <= stack.WINDOW]
+    catalog = field.plane(stack.unit(table[:, 1], table[:, 2]))
+    cells = stack.read_cells(geo.work / "xv50-cells.tsv")
+    with np.load(geo.work / "xv50-maps.npz") as archive:
+        store = {k: archive[k] for k in archive.files}
+
+    def track(trial, times):
+        x, y, distance, radial, east, north = trial
+        return (
+            field.ground(field.refit(distance, radial)[0], times) + [x, y] + np.outer(times - stack.T0, [east, north])
+        )
+
+    home = cells.pop((0.0, 0.0))
+    size = np.hypot(*(track(home[1], table[:, 0]) - catalog).T)
+    middle = int(np.argmin(abs(table[:, 0] - stack.T0)))
+    print(f"S {home[0]:.2f}; from JPL at T0 {size[middle]:.2f}, largest {size.max():.2f} arcsec over the window")
+    print(f"distance found {home[1][2]:.2f} au, JPL {table[middle, 5]:.2f} au")
+    cell, (value, trial) = max(cells.items(), key=lambda c: c[1][0])
+    truth = np.stack([np.interp(store["times"], table[:, 0], catalog[:, k]) for k in (0, 1)], 1)
+    close = np.hypot(*(track(trial, store["times"]) - truth).T) < 3.0
+    print(f"largest null cell {cell} at S {value:.2f} runs within 3 arcsec of the body on {close.sum()} nights")
+    c = store["top"].shape[1] // 2
+    window = np.s_[:, c - stack.HALF : c + stack.HALF, c - stack.HALF : c + stack.HALF]
+    top, weight = store["top"][window], store["weight"][window]
+    spread, share = [], []
+    for t, w in zip(top, weight, strict=True):
+        good = w > 0.2 * np.median(w[w > 0])
+        spread.append(float((t[good] / np.sqrt(w[good])).std()))
+        share.append(float(np.median(w)))
+    print(f"scatter of S, weighted over nights {math.sqrt(np.average(np.square(spread), weights=share)):.2f}")
+
+
+def calibrate(geo, out):
+    """S and flux of each injected body on its own orbit, which no neighbor's track shares."""
+    with np.load(geo.work / "target-maps.npz") as plain:
+        times, half = plain["times"], plain["top"].shape[1] // 2
+    reference = geo.ground(geo.reference, times)
+    bar = max(v[0] for c, v in stack.read_cells(geo.work / "target-cells.tsv").items() if c != (0.0, 0.0))
+    for magnitude in stack.MAGNITUDES:
+        with np.load(geo.work / f"target-inject{magnitude}-maps.npz") as store:
+            layers = ((store["top"], 3), (store["weight"], 1))
+        found = []
+        for cell, offset, rate, state in stack.bodies_for(geo, magnitude):
+            path = geo.ground(state, times) - reference + np.array(cell) + offset + np.outer(times - stack.T0, rate)
+            read = []
+            for k, (x, y) in enumerate(path):
+                # a cutout keeps the cubic filter off the whole image
+                iy, ix = round(y + half), round(x + half)
+                cut = np.s_[k, iy - 8 : iy + 9, ix - 8 : ix + 9]
+                at = np.array([[y + half - iy + 8], [x + half - ix + 8]])
+                read.append([stack.map_coordinates(m[cut], at, order=o)[0] for m, o in layers])
+            s, flux, _ = stacked(*np.array(read).T)
+            found.append((s, flux / 10.0 ** (-0.4 * (magnitude - 22.5))))
+        s, ratio = np.array(found).T
+        quarters = np.quantile(ratio, [0.25, 0.75]).round(3)
+        count = f"{(s > bar).sum()} of {len(s)} above {bar:.2f}"
+        print(f"r {magnitude}: on the injected orbit {count}, median S {np.median(s):.2f}")
+        print(f"  flux returned over flux injected: median {np.median(ratio):.3f}, quartiles {quarters}")
+
+
+def catalogs(geo, out):
+    """What the Minor Planet Center and IMCCE SkyBoT say of the body, with the answers kept."""
+    import re
+    import urllib.request
+
+    request = urllib.request.Request(
+        "https://data.minorplanetcenter.net/api/get-obs",
+        data=json.dumps({"desigs": [NAME], "output_format": ["ADES_DF"]}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="GET",
+    )
+    with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
+        answer = json.loads(response.read())
+    keep = ("obstime", "stn", "mag", "band", "disc")
+    rows = sorted(
+        [o.get(k) or "" for k in keep] for o in (answer[0] if isinstance(answer, list) else answer)["ADES_DF"]
+    )
+    (out / "mpc-observations.tsv").write_text("\n".join("\t".join(map(str, r)) for r in [keep, *rows]) + "\n")
+    print(
+        f"MPC observations {len(rows)}, stations {sorted({r[1] for r in rows})}, first {rows[0][0]}, last {rows[-1][0]}"
+    )
+    page = stack.get("https://www.minorplanetcenter.net/mpec/K26/K26YA6.html").decode("utf8", "replace")
+    print("circular E2026-YA6:", re.search(r"MPEC 2026-Y106 : [^<\n]+", page).group(0).strip())
+    print("  its element line:", next(line for line in page.splitlines() if line.startswith("K18PH5O")).strip())
+    lines = []
+    for epoch, *place in json.loads((geo.work / "target-epochs.json").read_text())[::2]:
+        query = {"-ep": repr(epoch + 2457000.0), "-ra": f"{place[0]:.6f}", "-dec": f"{place[1]:.6f}", "-rs": "600"}
+        query |= {"-mime": "text", "-observer": "I41", "-output": "object", "-refsys": "EQJ2000", "-from": "python"}
+        url = f"https://ssp.imcce.fr/webservices/skybot/api/conesearch.php?{urllib.parse.urlencode(query)}"
+        body = stack.get(url).decode("utf8", "replace").strip().splitlines()
+        listed = [r for r in body if "|" in r and not r.startswith("#")]
+        failed = [r for r in body if "->" in r]
+        holds = any(NAME in r for r in listed)
+        print(f"SkyBoT at BTJD {epoch:.4f}: bodies {len(listed)}, holds the body {holds}, server error {bool(failed)}")
+        lines += [f"# BTJD {epoch:.4f}", *listed, *(re.sub(r"[0-9.]+ port", "host port", r) for r in failed)]
+    (out / "skybot.txt").write_text("\n".join(lines) + "\n")
+
+
 def main(argv=None):
     stage, work, binned, out = argv or sys.argv[1:]
     geo = stack.Geometry("target", Path(work), Path(binned))
-    {"profile": profile, "known": known, "compare": compare}[stage](geo, Path(out))
+    {f.__name__: f for f in (profile, known, compare, control, calibrate, catalogs)}[stage](geo, Path(out))
     return 0
 
 
