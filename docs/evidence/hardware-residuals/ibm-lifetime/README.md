@@ -8,9 +8,15 @@ shot-noise standard errors. They do not, in either class, so no mechanism is rej
 ## Records
 
 `inventory.json` (`inventory.py`) holds 56 jobs outside the twelve state-preparation runs
-of the exploratory read: 44 distinct slots from 0.1 to 32 ms. One job (6 qubits, 97.87 us)
+of the exploratory read: 44 distinct slots, rounded to 1 us, from 0.1 to 32 ms. One job (6 qubits, 97.87 us)
 has a slot below 250 us, with arms prep0 and remeasure; no job holds the x_history arm.
 The usable spacing is between circuits i and i+1 of one shot.
+
+The adjacency of those circuits is an assumption. IBM documents column-wise execution
+within a batch and gives no guarantee that the circuits of separate PUBs run in submission
+order or that one job runs as one batch (`docs/notes/ibm_quantum/repetition-rate-execution.md`).
+`inventory.py` takes submission order. Another order makes the gaps and the G and P
+contrast wrong.
 
 ## Measured slopes (`result.json`, jackknife standard errors, shot noise only)
 
@@ -45,7 +51,9 @@ Exploratory, read after the outcomes and resting on no recorded rule:
   most such ones; resonator ring-down between back-to-back reads is a competing explanation.
 
 Intervals are delete-one jackknives over 32 shot blocks, in place of a block bootstrap, so no
-random seed enters. The retained bytes come from the pinned interpreter `ci-py3.14.7`.
+random seed enters. The synthetic study plants equal readout errors, one rate for all qubits
+and a drift of three cycles per job; unequal errors, unequal qubits and drift faster than
+2 ms are untested. The retained bytes come from the pinned interpreter `ci-py3.14.7`.
 
 ## Lifetimes, retest and T1
 
@@ -67,11 +75,11 @@ more strongly than a driven read of 1. That reading is a hypothesis.
 
 One circuit per job, so the slot is the gap and each shot holds one measurement. Arms:
 ground read; x then read (prepared 1); read then x (x_history). Repetition delays set
-gaps of 32, 64, 128 and 256 us, and 12 jobs at 32,768 shots hold about 46 s of shot time.
+gaps of 32, 64, 128 and 256 us, and 12 jobs at 32,768 shots hold about 47 s of repetition delay.
 
 The error of one qubit's ground slope is set by its count of ground ones. Near a slope of
 0.25, and at the 776 ones per 32,768 shots that qubit 147 gave in the short-slot job, it is
-about 0.016 (0.0055 at 262,144 shots); a qubit with fewer ones has a larger error. The
+about 0.016 (0.0058 at 262,144 shots); a qubit with fewer ones has a larger error. The
 deciding quantities are:
 
 - the sign of x_history at 32 us: negative for level 1 surviving the reset, positive for a
@@ -79,7 +87,8 @@ deciding quantities are:
 - ground against prepared 1 on one qubit: a contrast of the pooled size, 0.25 against 0.013,
   is about 15 standard errors at 32,768 shots;
 - the decay from 32 to 128 us: from 0.25, a lifetime of 95 us gives 0.091 and one of
-  250 us gives 0.170, about 5 standard errors apart at 32,768 shots.
+  250 us gives 0.170, about 5 standard errors apart at 32,768 shots with the 32 us slope
+  taken as known, and about 4 with its own error included.
 
 The pooled slope is no forecast for qubit 147: its consecutive-shot slope at 98 us is
 0.008 (0.006). No job is planned or approved.

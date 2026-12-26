@@ -276,7 +276,7 @@ def controls(classes: dict[str, Any]) -> dict[str, bool]:
     """The recorded control rules at 31 us on the full set; True is a pass."""
     value = {k: v["slope"] for k, v in classes.items()}
     error = {k: v["se"] for k, v in classes.items()}
-    out = {"same_pub_below_quarter_of_G": abs(value["S@slot"]) < value["G@31"] / 4}
+    out = {"same_pub_below_quarter_of_G": abs(value["S@1ms"]) < value["G@31"] / 4}
     for kind in ("G", "P"):
         here = f"{kind}@31"
         wrap = f"{kind}W@31"
@@ -296,6 +296,9 @@ def build_result() -> dict[str, Any]:
         subset = [r for r in rows if r[0][0] >= since]
         by = pooled(subset, lambda r: (r[1], band(r[3]) if r[1] != "S" else "slot"))
         classes[scope] = {f"{k}@{g}": slope(c) for (k, g), c in sorted(by.items())}
+        # The recorded control reads slots of at least 1 ms.
+        long_slots = pooled(subset, lambda r: "S" if r[1] == "S" and r[3] >= 1000 else None)
+        classes[scope]["S@1ms"] = slope(long_slots["S"])
     fits = {
         "P_all": fit_class(rows, "P"),
         "P_fresh": fit_class(rows, "P", lambda r: r[0] >= FRESH),

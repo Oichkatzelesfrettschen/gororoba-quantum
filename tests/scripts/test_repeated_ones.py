@@ -69,7 +69,7 @@ class RepeatedOnesTest(unittest.TestCase):
         self.assertLess(abs(_slope(x, z)), 0.01)
 
     def test_wrap_disagreement_fails_its_control(self) -> None:
-        classes = {name: {"slope": 0.0, "se": 0.001} for name in ("S@slot", "HG@31", "HP@31", "XG@31", "XP@31")}
+        classes = {name: {"slope": 0.0, "se": 0.001} for name in ("S@1ms", "HG@31", "HP@31", "XG@31", "XP@31")}
         classes |= {name: {"slope": 0.2, "se": 0.001} for name in ("G@31", "P@31", "PW@31")}
         classes["GW@31"] = {"slope": 0.1, "se": 0.001}
         out = analyze.controls(classes)
