@@ -11,6 +11,7 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | agy, delta read | a2e6cbd3d | 6 findings |
 | agy, second delta read | afc3c4504 | 5 findings |
 | agy, third delta read | 76b4f97ff | 3 findings; no retained result affected |
+| agy, fourth delta read | 8d325d478 | 2 findings, both in one test |
 | opencode, `deepseek-v4.1-flash` (paid) | - | `not run`: the weekly allowance is spent |
 
 The first reader's run ended with exit 5: the state file shows other sessions' branch-tracking entries and worktrees in the shared repository configuration, and no change to
@@ -99,3 +100,8 @@ reading of the tests (3) and the epochs (2). Both verdicts again equal the retai
 | The epoch test passes with the middle of the span in place of T0 | fixed |
 
 25 deliberate faults now each fail a test, the 21 above and four from this read. Both verdicts equal the retained files.
+
+## Fourth delta read
+
+The reader finds the code, the coverage rules, the stamp guard and the text sound. Its two findings are lines of one test file, fixed as it proposes: the missing offset null is
+also tried beside a failed test, and the check of a map that holds data reads the blank patch the test uses.

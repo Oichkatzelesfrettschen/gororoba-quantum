@@ -245,7 +245,7 @@ def test_image_weights_follow_noise_and_track(tmp_path):
         trial = [*(b * offset), 39.0, 0.0, *(c * rate)]
         held = z.image_weights(Placed(tmp_path, path), rows, trial)[1] > 0
         require(held == any(signs))
-    require(z.frame_maps((tmp_path / "frames", deep, np.array([355.0, 0.0]), 60, CORNER, []))[2] > 0)
+    require(z.frame_maps((tmp_path / "frames", deep, np.array([90.0, -120.0]), 60, CORNER, []))[2] > 0)
 
 
 def cells_file(path, home, others):
@@ -276,8 +276,9 @@ def test_reading_of_the_tests():
     require(z.reading({**tests, "above every reversed cell": False}) == "follow-up target")
     require(z.reading({**tests, "above every reversed cell": None, "point source": False}) == "follow-up target")
     require(z.reading({**tests, "above every offset cell": False}) == "noise")
-    with pytest.raises(ValueError, match="offset null"):
-        z.reading({**tests, "above every offset cell": None})
+    for other in (True, False):
+        with pytest.raises(ValueError, match="offset null"):
+            z.reading({**tests, "above every offset cell": None, "point source": other})
     require("not evaluated" in z.reading({**tests, "point source": None}))
 
 
