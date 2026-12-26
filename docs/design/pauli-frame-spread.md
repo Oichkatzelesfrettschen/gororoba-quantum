@@ -160,7 +160,7 @@ A null result bounds the spread at about 0.013. It says nothing about a spread o
   a fixed 64 x 64 matrix, and the Grover part searches a list of 16.
 - **The method is randomized compiling:** Wallman and Emerson, Phys. Rev. A 94, 052325 (2016), and on a superconducting chip Hashim et al., Phys. Rev. X 11, 041039 (2021). New here is the use: an algebraic integer as the known answer, two operands as each other's control, and a
   rule that says for one compiled circuit whether averaging helps, hides or harms.
-- **The claim it serves** is `iqm-garnet-a5-complex-kernel-nullities` in `docs/state/research_state.json`, whose boundary says that the reading identifies no mechanism of the displacement above 4. The run narrows that boundary and leaves the claim itself unchanged.
+- **The claim it serves** is `iqm-garnet-a5-complex-kernel-nullities` in `docs/state/research_state_resolved.json`, whose boundary says that the reading identifies no mechanism of the displacement above 4. The run narrows that boundary and leaves the claim itself unchanged.
 - **Value on the first star.** Over all simulated coherent devices 0.67 of the s124 verdicts are quiet or unresolved. The first star has shown the displacement in both earlier runs. Given a displaced compiled circuit, the simulated verdict is
   frame-dependent in 0.64 (s124) and 0.91 (s808), unresolved in 0.21 and 0.09, shared in 0.14 and 0.00. So the first star runs first, and alone.
 - **Earlier twirling on Kingston** (claims `ibm-kingston-pathion-complex-kernel-map-arm-readings` and `-twirl-target-case`): decoupling moved a reading from 9.75 to 12.04 against 12, and twirling on top of it gave 12.05. These arms were exploratory and differ in compilation.

@@ -388,7 +388,7 @@ approval. Each run still to come needs the dry run, analysis and case of
 
 Three jobs on 14 calibration-qualified pairs (backup instance, 110 s in total; claims
 `kingston-qet-ladder-margin-and-feedforward`, `kingston-qet-window-phase-static` and
-`kingston-qet-compensated-information-excess` in [the registry](../../state/research_state.json)):
+`kingston-qet-compensated-information-excess` in [the registry](../../state/research_state_resolved.json)):
 
 - [E] **[The ladder](../../../results/live/2026-10-25T203822.040562Z/FINDINGS.md).** Feed-forward executes the
   selected branch (`q_eff` median -0.05), but the channel floor margin is -0.160 +- 0.052 against +0.057 predicted.
@@ -440,7 +440,7 @@ coherent phase dominates, and N = 21's residual law distance of 0.013 TV is the 
 One job on IQM Garnet (calibration set 7b30f37a, 24 circuits at 1600 shots, passive reset, five packed
 probe-line-compatible pairs with `cc_prx` feedback, 6.5 credits; claims
 `iqm-garnet-qet-compensated-ladder-verdicts`, `iqm-garnet-cc-prx-feedback-label-limit` and
-`iqm-garnet-cc-prx-probe-line-limit` in [the registry](../../state/research_state.json); design in
+`iqm-garnet-cc-prx-probe-line-limit` in [the registry](../../state/research_state_resolved.json); design in
 [iqm-garnet-qet-compensated-ladder.md](../../design/iqm-garnet-qet-compensated-ladder.md)):
 
 - [E] The conditional rotation is present: the pooled probability of reading 1 is 0.0968 after a |1> source

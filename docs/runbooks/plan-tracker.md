@@ -96,7 +96,9 @@ For JSON, `FILE.json#COLLECTION/FIELD=VALUE` selects the single object of the to
 `FIELD` equals `VALUE`, for example `docs/state/research_state.json#claims/id=a5-stiefel-universal`,
 `ci/gates.json#gates/name=core-690` or `docs/SOURCES.json#external_pdfs/sha256=e1cf74159d98ce9846fc86e56f0f3e41a21e6d094d2c028635989e9d07223fc5`. Its digest is
 `plan_records.digest` of that object (sorted-key JSON), so edits to other records of the registry leave the
-receipt fresh, while a changed, removed or duplicated record requests revalidation. Code, proofs and evidence
+receipt fresh, while a changed, removed or duplicated record requests revalidation. A claim of the research registry
+keeps the path `docs/state/research_state.json` in its references after it settles and moves to
+`research_state_resolved.json`, so the move leaves its receipts fresh. Code, proofs and evidence
 bundles keep whole-file references. `digest REF...` prints the digest each reference binds:
 
 ```sh

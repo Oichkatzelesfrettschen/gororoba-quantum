@@ -93,7 +93,7 @@ Placement, naming, linking and immutability rules for every new or moved documen
 | Planning | work records, next actions, blockers and completion receipts | [plan records](state/plans/), [commands](runbooks/plan-tracker.md), [migration evidence](evidence/plan-reconciliation/README.md) |
 | Repository layout | measured checkout shape, producer-side record slimming, document and code homes, package hierarchy waves, owner decisions | [layout reconciliation](design/repository-layout-reconciliation.md) |
 | Operating rules | the six failures the rules prevent, the operating data, the forty-line contract, checks that replace text, falsifiers, what the CI is for | [operating rules contract](design/operating-rules-contract.md) |
-| State and records | claim registry, run census, roadmap, on-demand renders | [research_state.json](state/research_state.json), [generated views](runbooks/generated-views.md) |
+| State and records | claim registry, run census, roadmap, on-demand renders | [research_state.json](state/research_state.json), [research_state_resolved.json](state/research_state_resolved.json), [generated views](runbooks/generated-views.md) |
 | Evidence closure | source-relative job identities, denominators, dependencies and acquisition decisions | [derived view](evidence/evidence-closure/README.md), [operator procedure](runbooks/evidence-closure.md), [derivation-led synthesis source](notes/topics/algebra_measurement_synthesis.tex) |
 | Measurement observability | attempted-population contracts, full score and prediction covariance, nested heralds and Hermitian completion | [measurement contracts](design/measurement-observability.md) |
 | Results index and archive copies | run, job, acquisition and claim lookups; Software Heritage and git bundle copies | [results index](runbooks/results-index.md), [archive copies](runbooks/repository-archive.md), [archive observations](evidence/repository-archive/README.md) |
@@ -826,7 +826,8 @@ differs from it only in the `cd_core.py` digest.
 |---|---|
 | [QPU_RUN_CENSUS.md](state/QPU_RUN_CENSUS.md) | QPU and simulation run census |
 | [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md) | objectives and gates; sections generated from the registry |
-| [research_state.json](state/research_state.json) | claim registry behind the rendered state |
+| [research_state.json](state/research_state.json) | acquisitions and the claims that wait on work |
+| [research_state_resolved.json](state/research_state_resolved.json) | established, withdrawn and superseded claims |
 
 ### Archive
 

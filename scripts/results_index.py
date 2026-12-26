@@ -49,6 +49,7 @@ import kaggle_run
 import research_state
 
 import quantum_ledger
+import research_registry
 from parallel import ordered_map
 
 ROOT = research_state.ROOT
@@ -140,7 +141,7 @@ class Index:
     """Runs, acquisitions and claims joined by run path and job id."""
 
     def __init__(self) -> None:
-        self.registry: dict[str, Any] = _json(research_state.REGISTRY)
+        self.registry: dict[str, Any] = research_registry.load(research_state.REGISTRY)
         context = research_state.Context()
         research_state.validate(self.registry, context)
         self.gates = context.gates

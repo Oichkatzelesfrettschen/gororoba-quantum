@@ -45,6 +45,7 @@ if str(REPO_ROOT_DEFAULT / "gororoba_quantum") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT_DEFAULT / "gororoba_quantum"))
 
 import iqm_records  # noqa: E402
+import research_registry  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
@@ -1031,8 +1032,10 @@ def join_provider_jobs_to_evidence(
     root: Path, provider_jobs: list[dict[str, Any]]
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Join retained 2026 jobs using provider-scoped (provider, job_id), exact path components, and SHA-256."""
-    state_p = root / "docs/state/research_state.json"
+    state_p = root / research_registry.REGISTRY
+    resolved_p = root / research_registry.RESOLVED
     state_sha = sha256_file(state_p) if state_p.is_file() else None
+    resolved_sha = sha256_file(resolved_p) if resolved_p.is_file() else None
     acq_by_provider_run: dict[tuple[str, str], list[str]] = {}
     acq_provider_by_id: dict[str, str] = {}
     claim_by_acq: dict[str, list[str]] = {}
@@ -1042,7 +1045,7 @@ def join_provider_jobs_to_evidence(
     claim_count = 0
 
     if state_p.is_file():
-        sdata = json.loads(state_p.read_text(encoding="utf-8"))
+        sdata = research_registry.load(state_p)
         for acq in sdata.get("acquisitions") or []:
             acq_count += 1
             aid = str(acq.get("id") or "")
@@ -1178,6 +1181,7 @@ def join_provider_jobs_to_evidence(
             "scientific analysis."
         ),
         "research_state_sha256": state_sha,
+        "research_state_resolved_sha256": resolved_sha,
         "research_state_acquisitions": acq_count,
         "research_state_claims": claim_count,
         "research_state_unclaimed_acquisition_count": len(unclaimed_acqs),
@@ -1393,21 +1397,20 @@ def _build_synthetic_fixture(base: Path, *, raw_payload: Any = None) -> None:
         ),
         encoding="utf-8",
     )
-    (base / "docs/state/research_state.json").write_text(
-        json.dumps(
-            {
-                "acquisitions": [{"id": "acq-1", "provider": "ibm", "run": "results/live/2026-11-30T000000Z"}],
-                "claims": [
-                    {
-                        "id": "cl-1",
-                        "status": "established",
-                        "acquisitions": ["acq-1"],
-                        "evidence": [{"path": "results/live/2026-11-30T000000Z/collect.json", "sha256": collect_sha}],
-                    }
-                ],
-            }
-        ),
-        encoding="utf-8",
+    research_registry.write(
+        base / research_registry.REGISTRY,
+        {
+            "schema": "fixture",
+            "acquisitions": [{"id": "acq-1", "provider": "ibm", "run": "results/live/2026-11-30T000000Z"}],
+            "claims": [
+                {
+                    "id": "cl-1",
+                    "status": "established",
+                    "acquisitions": ["acq-1"],
+                    "evidence": [{"path": "results/live/2026-11-30T000000Z/collect.json", "sha256": collect_sha}],
+                }
+            ],
+        },
     )
     # Two QI runs: run-12 (no evidence) and run-123 (referenced by ev_scoped.json).
     (base / "results/quantum_inspire/runs/run-12/submission.json").write_text(

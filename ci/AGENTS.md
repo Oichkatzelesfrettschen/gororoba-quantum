@@ -77,7 +77,7 @@ gororoba-documents repositories, the research scripts' `--self-test` runs, the
 pytest wrappers that batch them (`core-self-test-NN`, `core-record-check-NN`)
 and the behavioral suite without its marker filter (`core-615`).
 [ci/manifest.py](manifest.py) is the only reader of the file; a claim of
-docs/state/research_state.json cites a gate by its id. No workflow runs
+the research registry (either file) cites a gate by its id. No workflow runs
 ci/gates.json. Run it after a numpy, qiskit, Singular or interpreter pin
 changes, when a producer script or its input changes, and after a source or
 the documents repositories move: `sh ci/pr_checks.sh gates [--gates NAME,...]`.

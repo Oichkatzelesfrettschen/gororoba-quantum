@@ -7,6 +7,8 @@ from typing import Any
 import pytest
 import research_state
 
+import research_registry
+
 LAYOUT = """{
   "schema": "SCHEMA",
   "acquisitions": [
@@ -26,6 +28,8 @@ def entry(name: str) -> dict[str, str]:
 def registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, list[tuple[Any, frozenset[str]]]]:
     path = tmp_path / "research_state.json"
     path.write_text(LAYOUT, encoding="utf-8")
+    settled = {"schema": json.loads(LAYOUT)["schema"], "claims": []}
+    research_registry.resolved_path(path).write_text(research_registry.render(settled), encoding="utf-8")
     seen: list[tuple[Any, frozenset[str]]] = []
     monkeypatch.setattr(research_state, "REGISTRY", path)
     monkeypatch.setattr(research_state, "Context", lambda: None)
