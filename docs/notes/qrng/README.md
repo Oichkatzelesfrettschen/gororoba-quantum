@@ -14,7 +14,7 @@ arrays can compare equal when raw JSON contains booleans and the parsed record
 contains integers 0 or 1. The adapter can also raise `AttributeError` for a
 non-object raw response. The prospective [Tuna assignment validator](../../design/tuna-destination-private-assignment.md)
 rejects both cases at its own boundary. That protection does not repair other
-adapter consumers; the [readout-mapping plan](../../state/plans/tuna-readout-mapping-identifiability.json)
+adapter consumers; the [readout-mapping plan](../../state/plans/open/tuna-readout-mapping-identifiability.json)
 tracks the broader repair and the preservation of producer-bound evidence.
 
 ## Sources and fallback order

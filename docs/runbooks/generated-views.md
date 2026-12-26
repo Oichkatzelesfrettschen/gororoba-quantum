@@ -5,7 +5,7 @@ pull request that edits a record changes no view and two pull requests never con
 
 | View | Record it renders | Render command |
 |---|---|---|
-| `docs/state/plans.md`, `docs/state/plan-catalogue.md` | `docs/state/plans/*.json` | `"$PYTHON" scripts/plan_tracker.py render --write` (`render` alone prints the entrance) |
+| `docs/state/plans.md`, `docs/state/plan-catalogue.md` | `docs/state/plans/*.json`, `docs/state/plans/open/*.json` | `"$PYTHON" scripts/plan_tracker.py render --write` (`render` alone prints the entrance) |
 | `docs/state/RESEARCH_STATE.md` | `docs/state/research_state.json`, `docs/state/research_state_resolved.json` and the retained run directories | `"$PYTHON" scripts/research_state.py --write` |
 | `docs/sources/reading-copies.md` | `docs/SOURCES.json` and `docs/sources/reading-copy-locations.tsv` | `"$PYTHON" scripts/source_reading_copies.py` |
 

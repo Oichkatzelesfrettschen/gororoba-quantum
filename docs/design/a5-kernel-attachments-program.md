@@ -397,7 +397,7 @@ about a thousand generators.
 
 ## Orchestrator note after 2w: state of deliverables 1 to 4 and the first attaching-map sub-step
 
-Before this note the plan steps in `docs/state/plans/a5-kernel-attachments.json` stood at `doing` and `todo` while the
+Before this note the plan steps in `docs/state/plans/open/a5-kernel-attachments.json` stood at `doing` and `todo` while the
 [ledger](../evidence/a5-kernel-attachments/ledger.md) recorded rows 1 to 2w; read against those rows, the four
 deliverables stand as follows.
 
