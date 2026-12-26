@@ -2,7 +2,7 @@
 
 The V4 background of [blind_search_ccd.py](../blind_search_ccd.py) subtracts, after the side medians and the column median, the median of a
 15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Each was written with its UTC time
-in the session's own record before the run it names, and none was committed to this repository before its run: their order in time rests
+in a working record outside this repository before the run it names, and none was committed to this repository before its run: their order in time rests
 on that record, not on the history of this file. They are reproduced with their numbers unchanged. Sector 19, camera 1.
 
 ## 1. 11 by 11 on the known slow bodies (2026-12-25T15:09:04Z)

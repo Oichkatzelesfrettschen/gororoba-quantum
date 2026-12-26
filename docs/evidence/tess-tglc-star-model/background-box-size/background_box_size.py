@@ -9,27 +9,46 @@ faint runs blind_search_ccd.py with the grid7 flux factors FAINT in place of its
 nearly whole; ENGINE_ARGS are that script's arguments, with --variant V4 for the 15 by 15 box and --variant V4bN for
 an N by N box. The passes of one OUT directory share one factor set, so a faint OUT holds faint passes only. tables
 copies the injection and threshold tables of one admit3 output into TABLES under the box size, with the PEAKS
-largest snr peaks of its forward and reversed passes (peaks-bSIZE.tsv). score writes
-TABLES/recovery.tsv, one row a size, and prints it; --check compares the retained file with the recomputation and
-writes nothing. The recovered counts are admit3's flags; the two counts at a common threshold read the printed
-scores. trace writes TABLES/new-peaks.tsv: every forward snr peak above its size's threshold that has no forward peak
-above the reference threshold within NEAR pixels at the reference size, with the largest forward snr peak within NEAR
-pixels of that place at every size given. The whole serial run of score over five sizes of 256 injections takes 6 ms
-on the build host.
+largest snr peaks of its forward and reversed passes (peaks-bSIZE.tsv) and the largest reversed snr peak of every
+core (reverse-core-maxima-bSIZE.tsv). score writes TABLES/recovery.tsv, one row a size, and
+TABLES/known-body-changes.tsv from TABLES/known-bodies.tsv, and prints both; --check compares the retained files with
+the recomputation and writes nothing. trace writes TABLES/new-peaks.tsv: every forward snr peak above its size's
+threshold that has no forward peak above the reference threshold within NEAR pixels at the reference size, with the
+largest forward snr peak within NEAR pixels of that place at every size given.
+
+Columns of recovery.tsv. recovered and its split by factor are admit3's flags against the size's own threshold R,
+the largest reversed peak of the CCD; recovered_by_shell counts admit3's flags against the reversed maximum of each
+distance shell. The other counts read the printed scores against one threshold for every size, and a printed score
+within ROUNDING of that threshold is undecided and counts as not above. reverse_core_median and reverse_rank are two
+scales of the reversed-pass null of a size, the median of the per-core reversed maxima and the RANK-th largest
+reversed peak; recovered_at_core_median_scaled and recovered_at_rank_scaled count against the reference threshold
+times the ratio of that scale to the reference size's, which holds the place of the threshold in the null fixed
+where the null itself moves with the box.
+
+The gzipped peak tables are read through the process pool. The whole serial run of score over five sizes of 256
+injections takes 6 ms on the build host.
 """
 
 import csv
 import gzip
 import math
 import shutil
+import statistics
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+from parallel import ordered_map  # noqa: E402
+
 FAINT = (0.55, 0.65, 0.75, 0.85)
 REFERENCE = 15
-PEAKS = 8
+PEAKS = 50
+RANK = 50
 NEAR = 4.0
+# The magnitude that splits the known bodies, BRIGHT_V of tess.known_body_gate.
+BRIGHT_V = 22.0
 PEAK_COLUMNS = ("value", "column", "row", "delta_au")
 # Half a unit of the third decimal of a printed score plus half a unit of the fourth decimal of a printed threshold.
 ROUNDING = 0.00055
@@ -47,17 +66,32 @@ COLUMNS = (
     "pairs",
     "mean_change_percent",
     "standard_error_percent",
+    "recovered_by_shell",
     "recovered_at_reference_threshold",
     "recovered_at_largest_threshold",
+    "reverse_core_median",
+    "reverse_rank",
+    "recovered_at_core_median_scaled",
+    "recovered_at_rank_scaled",
 )
+Rows = list[dict[str, str]]
 
 
-def read(path: Path) -> list[dict[str, str]]:
+class Size(NamedTuple):
+    """The retained tables of one box size: injections, thresholds, largest peaks and per-core reversed maxima."""
+
+    injections: Rows
+    thresholds: Rows
+    peaks: Rows
+    cores: Rows
+
+
+def read(path: Path) -> Rows:
     with Path(path).open() as handle:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
-def threshold(rows: list[dict[str, str]]) -> float:
+def threshold(rows: Rows) -> float:
     """The search threshold R of a thresholds table: its row of every shell."""
     found = [float(r["R_s"]) for r in rows if r["shell"] == "all"]
     if len(found) != 1:
@@ -65,7 +99,7 @@ def threshold(rows: list[dict[str, str]]) -> float:
     return found[0]
 
 
-def scores(rows: list[dict[str, str]]) -> dict[tuple[str, ...], float]:
+def scores(rows: Rows) -> dict[tuple[str, ...], float]:
     """Peak score of each injected track by place, factor and distance; NaN where the search returns no peak."""
     found = {tuple(r[k] for k in KEY): float(r["peak_score"]) for r in rows}
     if len(found) != len(rows):
@@ -74,18 +108,19 @@ def scores(rows: list[dict[str, str]]) -> dict[tuple[str, ...], float]:
 
 
 def above(found: dict[tuple[str, ...], float], limit: float) -> set[tuple[str, ...]]:
-    """The injections whose peak exceeds the limit; an injection without a peak is not among them."""
-    return {key for key, value in found.items() if value > limit}
+    """The injections whose printed peak exceeds the limit by more than ROUNDING, so that the unrounded score
+    exceeds it too; an injection without a peak is not among them."""
+    return {key for key, value in found.items() if value - limit > ROUNDING}
 
 
-def recovered(rows: list[dict[str, str]], limit: float) -> set[tuple[str, ...]]:
+def recovered(rows: Rows, limit: float) -> set[tuple[str, ...]]:
     """The injections admit3 flags as recovered by the search threshold. The flag compares unrounded scores; the
     table prints a score to ROUNDING, so the flag must agree with the printed score outside that window."""
     flagged = {tuple(r[k] for k in KEY) for r in rows if r["recovered_single"] == "True"}
     printed = scores(rows)
-    for key in flagged ^ above(printed, limit):
-        if not abs(printed[key] - limit) <= ROUNDING:
-            raise ValueError(f"recovery flag of {key} contradicts its peak score {printed[key]} at threshold {limit}")
+    for key, value in printed.items():
+        if (key in flagged) != (value > limit) and not abs(value - limit) <= ROUNDING:
+            raise ValueError(f"recovery flag of {key} contradicts its peak score {value} at threshold {limit}")
     return flagged
 
 
@@ -108,20 +143,38 @@ def paired_change(found: dict[tuple[str, ...], float], base: dict[tuple[str, ...
     return n, mean, spread / math.sqrt(n)
 
 
-def summarize(tables: dict[int, tuple[list[dict[str, str]], list[dict[str, str]]]]) -> list[dict[str, str]]:
-    """One row a box size from its (injections, thresholds) tables; the paired columns compare with REFERENCE."""
+def core_median(cores: Rows) -> float:
+    """Median over the cores of the largest reversed snr peak of each core."""
+    values = [float(r["value"]) for r in cores]
+    if len({r["core"] for r in cores}) != len(values) or not values:
+        raise ValueError("one reversed maximum a core")
+    return statistics.median(values)
+
+
+def rank_value(peaks: Rows) -> float:
+    """The RANK-th largest reversed snr peak of a largest-peaks table."""
+    values = sorted((float(r["value"]) for r in peaks if r["pass"] == "reverse"), reverse=True)
+    if len(values) < RANK:
+        raise ValueError(f"under {RANK} reversed peaks")
+    return values[RANK - 1]
+
+
+def summarize(tables: dict[int, Size]) -> Rows:
+    """One row a box size; the paired columns and the scaled thresholds compare with REFERENCE."""
     if REFERENCE not in tables:
         raise ValueError(f"the {REFERENCE} px tables are the reference")
-    limits = {size: threshold(t) for size, (_, t) in tables.items()}
-    found = {size: scores(i) for size, (i, _) in tables.items()}
+    limits = {size: threshold(t.thresholds) for size, t in tables.items()}
+    found = {size: scores(t.injections) for size, t in tables.items()}
+    median = {size: core_median(t.cores) for size, t in tables.items()}
+    ranked = {size: rank_value(t.peaks) for size, t in tables.items()}
     base = found[REFERENCE]
+    reference = recovered(tables[REFERENCE].injections, limits[REFERENCE])
     rows = []
     for size in sorted(tables, reverse=True):
-        injections, here = tables[size][0], found[size]
+        injections, here = tables[size].injections, found[size]
         if set(here) != set(base):
             raise ValueError(f"the {size} px injections differ from the reference set")
         own = recovered(injections, limits[size])
-        reference = recovered(tables[REFERENCE][0], limits[REFERENCE])
         pairs, mean, error = paired_change(here, base)
         row = {
             "box_px": str(size),
@@ -136,40 +189,78 @@ def summarize(tables: dict[int, tuple[list[dict[str, str]], list[dict[str, str]]
             "pairs": str(pairs),
             "mean_change_percent": f"{100.0 * mean:.2f}",
             "standard_error_percent": f"{100.0 * error:.2f}",
+            "recovered_by_shell": str(sum(r["recovered_shell"] == "True" for r in injections)),
             "recovered_at_reference_threshold": str(len(above(here, limits[REFERENCE]))),
             "recovered_at_largest_threshold": str(len(above(here, max(limits.values())))),
+            "reverse_core_median": f"{median[size]:.4f}",
+            "reverse_rank": f"{ranked[size]:.4f}",
+            "recovered_at_core_median_scaled": str(
+                len(above(here, limits[REFERENCE] * median[size] / median[REFERENCE]))
+            ),
+            "recovered_at_rank_scaled": str(len(above(here, limits[REFERENCE] * ranked[size] / ranked[REFERENCE]))),
         }
         rows.append(row)
     return rows
 
 
-def render(rows: list[dict[str, str]]) -> str:
+def render(rows: Rows) -> str:
     return "".join("\t".join(r[c] for c in COLUMNS) + "\n" for r in [dict(zip(COLUMNS, COLUMNS, strict=True)), *rows])
 
 
-def load(tables: Path) -> dict[int, tuple[list[dict[str, str]], list[dict[str, str]]]]:
+def body_changes(bodies: Rows) -> str:
+    """Mean change of the forced score z of the known bodies against REFERENCE at each other size of the table, over
+    all bodies, the bright ones (V under BRIGHT_V) and the faint ones, from the printed two-decimal values."""
+    sizes = sorted((int(c[1:]) for c in bodies[0] if c[0] == "z" and int(c[1:]) != REFERENCE), reverse=True)
+    sets = {
+        "all": bodies,
+        "bright": [r for r in bodies if float(r["V"]) < BRIGHT_V],
+        "faint": [r for r in bodies if float(r["V"]) >= BRIGHT_V],
+    }
+    lines = ["\t".join(("set", "bodies", *(f"mean_change_b{s}" for s in sizes)))]
+    for name, rows in sets.items():
+        means = (sum(float(r[f"z{s}"]) - float(r[f"z{REFERENCE}"]) for r in rows) / len(rows) for s in sizes)
+        lines.append("\t".join((name, str(len(rows)), *(f"{m:+.2f}" for m in means))))
+    return "\n".join(lines) + "\n"
+
+
+def load(tables: Path) -> dict[int, Size]:
     found = {}
     for path in sorted(Path(tables).glob("injections-grid7-b*.tsv")):
         size = int(path.stem.rsplit("b", 1)[1])
-        found[size] = (read(path), read(path.with_name(f"thresholds-b{size}.tsv")))
+        names = (f"thresholds-b{size}.tsv", f"peaks-b{size}.tsv", f"reverse-core-maxima-b{size}.tsv")
+        found[size] = Size(read(path), *(read(path.with_name(n)) for n in names))
     return found
 
 
-def largest_peaks(admit: Path) -> str:
-    """The PEAKS largest snr peaks of the forward and the reversed pass of an admit3 output, as a table."""
+def snr_rows(path: Path) -> Rows:
+    """The snr rows of a gzipped peak table of an admit3 output."""
+    with gzip.open(path, "rt") as handle:
+        return [r for r in csv.DictReader(handle, delimiter="\t") if r["statistic"] == "snr"]
+
+
+def largest_peaks(passes: dict[str, Rows]) -> str:
+    """The PEAKS largest snr peaks of each pass, as a table."""
     lines = ["\t".join(("pass", *PEAK_COLUMNS))]
-    for name in ("forward", "reverse"):
-        with gzip.open(admit / f"peaks-{name}.tsv.gz", "rt") as handle:
-            rows = [r for r in csv.DictReader(handle, delimiter="\t") if r["statistic"] == "snr"]
-        rows.sort(key=lambda r: -float(r["value"]))
-        lines += ["\t".join((name, *(r[c] for c in PEAK_COLUMNS))) for r in rows[:PEAKS]]
+    for name, rows in passes.items():
+        ordered = sorted(rows, key=lambda r: -float(r["value"]))
+        lines += ["\t".join((name, *(r[c] for c in PEAK_COLUMNS))) for r in ordered[:PEAKS]]
+    return "\n".join(lines) + "\n"
+
+
+def core_maxima(rows: Rows) -> str:
+    """The largest snr peak of every core of one pass, as a table in the order of the core labels."""
+    best: dict[str, dict[str, str]] = {}
+    for r in rows:
+        if r["core"] not in best or float(r["value"]) > float(best[r["core"]]["value"]):
+            best[r["core"]] = r
+    lines = ["\t".join(("core", *PEAK_COLUMNS))]
+    lines += ["\t".join((core, *(best[core][c] for c in PEAK_COLUMNS))) for core in sorted(best)]
     return "\n".join(lines) + "\n"
 
 
 def forward_peaks(admit: Path) -> list[tuple[float, float, float, str]]:
     """(value, column, row, distance) of every snr peak of the forward pass of an admit3 output."""
-    with gzip.open(admit / "peaks-forward.tsv.gz", "rt") as handle:
-        rows = [r for r in csv.DictReader(handle, delimiter="\t") if r["statistic"] == "snr"]
+    rows = snr_rows(Path(admit) / "peaks-forward.tsv.gz")
     return [(float(r["value"]), float(r["column"]), float(r["row"]), r["delta_au"]) for r in rows]
 
 
@@ -215,22 +306,28 @@ def main() -> None:
         tables.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(admit / "injections-grid7.tsv", tables / f"injections-grid7-b{size}.tsv")
         shutil.copyfile(admit / "thresholds.tsv", tables / f"thresholds-b{size}.tsv")
-        (tables / f"peaks-b{size}.tsv").write_text(largest_peaks(admit))
+        names = ("forward", "reverse")
+        passes = dict(zip(names, ordered_map(snr_rows, [admit / f"peaks-{n}.tsv.gz" for n in names]), strict=True))
+        (tables / f"peaks-b{size}.tsv").write_text(largest_peaks(passes))
+        (tables / f"reverse-core-maxima-b{size}.tsv").write_text(core_maxima(passes["reverse"]))
     elif command == "trace" and len(args) >= 3 and all("=" in a for a in args[1:]):
         admits = {int(size): Path(path) for size, path in (a.split("=", 1) for a in args[1:])}
         limits = {size: threshold(read(admit / "thresholds.tsv")) for size, admit in admits.items()}
-        text = trace({size: forward_peaks(admit) for size, admit in admits.items()}, limits)
+        text = trace(dict(zip(admits, ordered_map(forward_peaks, list(admits.values())), strict=True)), limits)
         (Path(args[0]) / "new-peaks.tsv").write_text(text)
         print(text, end="")
     elif command == "score" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
-        text = render(summarize(load(Path(args[0]))))
-        retained = Path(args[0]) / "recovery.tsv"
-        if args[1:]:
-            if retained.read_text() != text:
-                raise SystemExit("recovery.tsv differs from its recomputation")
-        else:
-            retained.write_text(text)
-        print(text, end="")
+        tables = Path(args[0])
+        texts = {
+            "recovery.tsv": render(summarize(load(tables))),
+            "known-body-changes.tsv": body_changes(read(tables / "known-bodies.tsv")),
+        }
+        for name, text in texts.items():
+            if not args[1:]:
+                (tables / name).write_text(text)
+            elif (tables / name).read_text() != text:
+                raise SystemExit(f"{name} differs from its recomputation")
+            print(text, end="")
     else:
         raise SystemExit(__doc__)
 

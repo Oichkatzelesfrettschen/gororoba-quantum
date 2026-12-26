@@ -1,8 +1,10 @@
-"""Box-size recovery table: counts, the paired change, the sign test and the retained file against its inputs."""
+"""Box-size recovery table: counts, the paired change, the sign test and the retained files against their inputs."""
 
 from __future__ import annotations
 
+import gzip
 import math
+import re
 import sys
 import tempfile
 import unittest
@@ -14,10 +16,14 @@ sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/background-box
 import background_box_size as bbs  # noqa: E402
 
 TABLES = ROOT / "docs/evidence/tess-tglc-star-model/background-box-size/tables"
+RETAINED = ("recovery.tsv", "known-body-changes.tsv", "known-bodies.tsv")
 
 
-def injections(scores: list[float], limit: float, flags: dict[int, bool] | None = None) -> list[dict[str, str]]:
-    """One injection a score, at factor FAINT[n % 4]; the recovery flag is score > limit unless flags overrides it."""
+def injections(
+    scores: list[float], limit: float, flags: dict[int, bool] | None = None, shell: tuple[int, ...] = ()
+) -> list[dict[str, str]]:
+    """One injection a score, at factor FAINT[n % 4]; the recovery flag is score > limit unless flags overrides it,
+    and the places of shell carry the shell flag."""
     rows = []
     for n, score in enumerate(scores):
         flag = (flags or {}).get(n, score > limit)
@@ -28,6 +34,7 @@ def injections(scores: list[float], limit: float, flags: dict[int, bool] | None 
                 "factor_of_0.91_e_s": str(bbs.FAINT[n % 4]),
                 "delta_au": "33.0",
                 "peak_score": "nan" if math.isnan(score) else f"{score:.3f}",
+                "recovered_shell": str(n in shell),
                 "recovered_single": str(flag),
             }
         )
@@ -38,18 +45,44 @@ def thresholds(limit: float) -> list[dict[str, str]]:
     return [{"shell": "1", "R_s": "6.0000"}, {"shell": "all", "R_s": f"{limit:.4f}"}]
 
 
+def size(
+    scores: list[float],
+    limit: float,
+    core: tuple[float, ...] = (6.0, 5.0, 7.0),
+    reverse: tuple[float, ...] = (7.0, 6.0),
+    shell: tuple[int, ...] = (),
+) -> bbs.Size:
+    """Tables of one size: per-core reversed maxima core and reversed peaks reverse beside the injections."""
+    peaks = [{"pass": "reverse", "value": str(v)} for v in reverse] + [{"pass": "forward", "value": "99.0"}]
+    cores = [{"core": f"0,{n}", "value": str(v)} for n, v in enumerate(core)]
+    return bbs.Size(injections(scores, limit, shell=shell), thresholds(limit), peaks, cores)
+
+
+def peak_file(path: Path, rows: list[tuple[str, float, int, int]]) -> None:
+    """A gzipped peak table of (core, value, column, row) snr rows behind one row of another statistic."""
+    lines = ["core\tstatistic\tvalue\tcolumn\trow\tdelta_au", "0,0\tplain\t99.0\t1\t1\t33.0"]
+    lines += [f"{core}\tsnr\t{value}\t{column}\t{row}\t45.0" for core, value, column, row in rows]
+    with gzip.open(path, "wt") as handle:
+        handle.write("\n".join(lines) + "\n")
+
+
+@mock.patch.object(bbs, "RANK", 2)
 class RecoveryTable(unittest.TestCase):
     def test_counts_pairs_and_changes_of_a_hand_built_case(self) -> None:
         base = [6.0, 8.0, 5.0, 9.0, 7.5, float("nan"), 6.9, 10.0]
         small = [7.2, 8.8, 5.5, 9.9, 6.6, 7.4, float("nan"), 11.0]
         rows = bbs.summarize(
-            {15: (injections(base, 7.0), thresholds(7.0)), 9: (injections(small, 7.1), thresholds(7.1))}
+            {
+                15: size(base, 7.0, shell=(1, 3)),
+                9: size(small, 7.1, core=(6.6, 5.0, 9.0, 7.0), reverse=(9.0, 6.3, 5.0), shell=(0, 1, 3)),
+            }
         )
         reference, other = rows
         self.assertEqual([r["box_px"] for r in rows], ["15", "9"])
         # At 15 px: 8.0, 9.0, 7.5 and 10.0 exceed 7.0. At 9 px: 7.2, 8.8, 9.9, 7.4 and 11.0 exceed 7.1.
         self.assertEqual((reference["recovered"], other["recovered"]), ("4", "5"))
         self.assertEqual((reference["no_peak"], other["no_peak"]), ("1", "1"))
+        self.assertEqual((reference["recovered_by_shell"], other["recovered_by_shell"]), ("2", "3"))
         # Places 0 and 5 are gained, place 4 is lost.
         self.assertEqual((other["gained"], other["lost"]), ("2", "1"))
         self.assertEqual(other["sign_test_p"], "1")
@@ -61,13 +94,34 @@ class RecoveryTable(unittest.TestCase):
         self.assertEqual(other["pairs"], "6")
         self.assertEqual(other["mean_change_percent"], f"{100 * mean:.2f}")
         self.assertEqual(other["standard_error_percent"], f"{100 * spread / math.sqrt(6):.2f}")
-        # Printed scores of the 9 px box above the reference threshold 7.0 and above the larger threshold 7.1.
+        # The 9 px scores above the reference threshold 7.0 are five, and above the larger threshold 7.1 also five;
+        # of the 15 px scores, 7.5 falls between the two.
         self.assertEqual(
             (other["recovered_at_reference_threshold"], other["recovered_at_largest_threshold"]), ("5", "5")
         )
         self.assertEqual(
             (reference["recovered_at_reference_threshold"], reference["recovered_at_largest_threshold"]), ("4", "4")
         )
+        # Null scales: medians of the core maxima 6.0 and 6.8, second reversed peaks 6.0 and 6.3. The reference
+        # threshold 7.0 scales to 7.0 * 6.8 / 6.0 = 7.933 (8.8, 9.9, 11.0 above) and 7.0 * 6.3 / 6.0 = 7.35 (four).
+        self.assertEqual((reference["reverse_core_median"], other["reverse_core_median"]), ("6.0000", "6.8000"))
+        self.assertEqual((reference["reverse_rank"], other["reverse_rank"]), ("6.0000", "6.3000"))
+        self.assertEqual((other["recovered_at_core_median_scaled"], other["recovered_at_rank_scaled"]), ("3", "4"))
+        self.assertEqual(
+            (reference["recovered_at_core_median_scaled"], reference["recovered_at_rank_scaled"]), ("4", "4")
+        )
+
+    def test_a_printed_score_counts_as_above_only_beyond_the_rounding_window(self) -> None:
+        found: dict[tuple[str, ...], float] = {
+            ("a",): 7.167,
+            ("b",): 7.168,
+            ("c",): 7.1667,
+            ("d",): math.nan,
+            ("e",): 7.0,
+        }
+        # 7.167 printed against 7.1667 can be 7.1667 unrounded; 7.168 cannot.
+        self.assertEqual(bbs.above(found, 7.1667), {("b",)})
+        self.assertEqual(bbs.above({("a",): 7.0}, 7.0), set())
 
     def test_sign_test_is_the_exact_two_sided_binomial(self) -> None:
         self.assertEqual(bbs.sign_test(0, 0), 1.0)
@@ -76,77 +130,185 @@ class RecoveryTable(unittest.TestCase):
         self.assertAlmostEqual(bbs.sign_test(1, 18), 40 / 2**19, places=15)
         self.assertAlmostEqual(bbs.sign_test(29, 0), 2 / 2**29, places=20)
         self.assertAlmostEqual(bbs.sign_test(12, 2), 2 * (1 + 14 + 91) / 2**14, places=15)
+        self.assertAlmostEqual(bbs.sign_test(5, 3), 2 * (1 + 8 + 28 + 56) / 2**8, places=15)
+        self.assertAlmostEqual(bbs.sign_test(4, 29), 2 * sum(math.comb(33, k) for k in range(5)) / 2**33, places=18)
 
     def test_a_flag_may_differ_from_the_printed_score_only_inside_the_rounding_window(self) -> None:
         # 7.175 printed against 7.1747: the unrounded score can lie on either side, so either flag stands.
         for flag in (True, False):
             rows = injections([7.175, 9.0], 7.1747, {0: flag})
             self.assertEqual(len(bbs.recovered(rows, 7.1747)), 1 + flag)
-        with self.assertRaises(ValueError):
-            bbs.recovered(injections([7.3, 9.0], 7.1747, {0: False}), 7.1747)
-        with self.assertRaises(ValueError):
-            bbs.recovered(injections([7.0, 9.0], 7.1747, {0: True}), 7.1747)
-        with self.assertRaises(ValueError):
-            bbs.recovered(injections([float("nan"), 9.0], 7.1747, {0: True}), 7.1747)
+        # 7.176 and 7.174 lie 0.0013 and 0.0007 from the threshold, outside the window of 0.00055.
+        for score, flag in ((7.176, False), (7.174, True), (7.3, False), (7.0, True), (float("nan"), True)):
+            with self.assertRaises(ValueError, msg=score):
+                bbs.recovered(injections([score, 9.0], 7.1747, {0: flag}), 7.1747)
 
     def test_inputs_that_cannot_be_compared_are_refused(self) -> None:
-        nine = (injections([7.2, 8.8], 7.1), thresholds(7.1))
+        nine = size([7.2, 8.8], 7.1)
         with self.assertRaises(ValueError):
             bbs.summarize({9: nine})
         with self.assertRaises(ValueError):
-            bbs.summarize({15: (injections([7.2, 8.8, 9.0], 7.0), thresholds(7.0)), 9: nine})
+            bbs.summarize({15: size([7.2, 8.8, 9.0], 7.0), 9: nine})
         with self.assertRaises(ValueError):
-            bbs.summarize({15: (injections([7.2, 8.8], 7.0), [{"shell": "1", "R_s": "6.0"}]), 9: nine})
+            bbs.threshold([{"shell": "1", "R_s": "6.0"}])
+        with self.assertRaises(ValueError):
+            bbs.threshold(thresholds(7.0) + [{"shell": "all", "R_s": "7.5"}])
         with self.assertRaises(ValueError):
             bbs.scores(injections([7.2], 7.0) * 2)
         with self.assertRaises(ValueError):
             bbs.paired_change({("a",): 7.0, ("b",): float("nan")}, {("a",): 6.0, ("b",): 6.0})
+        with self.assertRaises(ValueError):
+            bbs.core_median([{"core": "0,0", "value": "6.0"}, {"core": "0,0", "value": "7.0"}])
+        with self.assertRaises(ValueError):
+            bbs.core_median([])
+        with self.assertRaises(ValueError):
+            bbs.rank_value([{"pass": "reverse", "value": "7.0"}, {"pass": "forward", "value": "8.0"}])
 
-    def test_retained_table_is_the_recomputation_and_a_changed_input_fails_the_check(self) -> None:
+    def test_null_scales_take_the_median_core_maximum_and_the_ranked_reversed_peak(self) -> None:
+        cores = [{"core": f"0,{n}", "value": v} for n, v in enumerate(("6.0", "10.5", "7.0", "9.0"))]
+        self.assertEqual(bbs.core_median(cores), 8.0)
+        peaks = [{"pass": "reverse", "value": v} for v in ("6.5", "10.5", "9.0")] + [{"pass": "forward", "value": "99"}]
+        self.assertEqual(bbs.rank_value(peaks), 9.0)
+
+    def test_known_body_changes_are_means_against_the_reference_by_brightness(self) -> None:
+        bodies = [
+            {"body": "a", "V": "21.0", "z15": "8.00", "z9": "9.00", "z5": "11.00"},
+            {"body": "b", "V": "21.99", "z15": "6.00", "z9": "6.50", "z5": "5.00"},
+            {"body": "c", "V": "22.0", "z15": "2.00", "z9": "2.10", "z5": "1.90"},
+        ]
+        self.assertEqual(
+            bbs.body_changes(bodies).splitlines(),
+            [
+                "set\tbodies\tmean_change_b9\tmean_change_b5",
+                "all\t3\t+0.53\t+0.63",
+                "bright\t2\t+0.75\t+1.00",
+                "faint\t1\t+0.10\t-0.10",
+            ],
+        )
+        gate = (ROOT / "gororoba_quantum/tess/known_body_gate.py").read_text()
+        self.assertEqual([float(v) for v in re.findall(r"^BRIGHT_V = (\S+)$", gate, re.M)], [bbs.BRIGHT_V])
+
+
+class RetainedTables(unittest.TestCase):
+    def copy(self, scratch: str) -> Path:
+        for path in (*TABLES.glob("*-b*.tsv"), *(TABLES / name for name in RETAINED)):
+            (Path(scratch) / path.name).write_text(path.read_text())
+        return Path(scratch)
+
+    def check(self, scratch: Path) -> None:
+        with mock.patch.object(sys, "argv", ["x", "score", str(scratch), "--check"]), mock.patch("builtins.print"):
+            bbs.main()
+
+    def test_retained_tables_are_the_recomputation(self) -> None:
         tables = bbs.load(TABLES)
         self.assertEqual(sorted(tables), [5, 7, 9, 11, 15])
-        self.assertTrue(all(len(i) == 256 for i, _ in tables.values()))
+        for t in tables.values():
+            self.assertEqual((len(t.injections), len(t.cores)), (256, 64))
+            self.assertEqual([sum(r["pass"] == p for r in t.peaks) for p in ("forward", "reverse")], [bbs.PEAKS] * 2)
+            # The largest reversed peak of the cores is the threshold of the size.
+            self.assertEqual(max(float(r["value"]) for r in t.cores), bbs.threshold(t.thresholds))
         self.assertEqual((TABLES / "recovery.tsv").read_text(), bbs.render(bbs.summarize(tables)))
+        self.assertEqual(
+            (TABLES / "known-body-changes.tsv").read_text(), bbs.body_changes(bbs.read(TABLES / "known-bodies.tsv"))
+        )
         with tempfile.TemporaryDirectory() as scratch:
-            for path in TABLES.glob("*-b*.tsv"):
-                (Path(scratch) / path.name).write_text(path.read_text())
-            (Path(scratch) / "recovery.tsv").write_text((TABLES / "recovery.tsv").read_text())
-            with mock.patch.object(sys, "argv", ["x", "score", scratch, "--check"]), mock.patch("builtins.print"):
-                bbs.main()
-            changed = Path(scratch) / "thresholds-b7.tsv"
-            changed.write_text(changed.read_text().replace("7.0925", "7.5925"))
-            with (
-                mock.patch.object(sys, "argv", ["x", "score", scratch, "--check"]),
-                self.assertRaises((SystemExit, ValueError)),
-            ):
-                bbs.main()
+            self.check(self.copy(scratch))
 
-    def test_largest_peaks_keep_snr_rows_in_falling_order(self) -> None:
-        import gzip
+    def test_a_changed_retained_file_or_input_fails_the_check(self) -> None:
+        # Each change leaves every input readable and every flag consistent, so only the comparison can refuse it:
+        # a retained count, a retained mean, a score far under every threshold, a core maximum, a body's score.
+        def lowered(text: str, column: int, smallest: bool) -> str:
+            """The table with one value of the column less 1.0: its smallest, or that of the first row."""
+            lines = [line for line in text.splitlines()[1:] if line.split("\t")[column] != "nan"]
+            line = min(lines, key=lambda row: float(row.split("\t")[column])) if smallest else lines[0]
+            cells = line.split("\t")
+            cells[column] = f"{float(cells[column]) - 1.0:.3f}"
+            return text.replace(line, "\t".join(cells), 1)
 
+        changes = {
+            "recovery.tsv": lambda text: text.replace("\t188\t", "\t189\t"),
+            "known-body-changes.tsv": lambda text: text.replace("+0.83", "+0.84"),
+            "injections-grid7-b7.tsv": lambda text: lowered(text, 6, True),
+            "reverse-core-maxima-b9.tsv": lambda text: lowered(text, 1, False),
+            "known-bodies.tsv": lambda text: lowered(text, 2, False),
+        }
+        for name, change in changes.items():
+            with tempfile.TemporaryDirectory() as scratch, self.subTest(name=name):
+                path = self.copy(scratch) / name
+                text = path.read_text()
+                changed = change(text)
+                self.assertEqual(sum(a != b for a, b in zip(text.splitlines(), changed.splitlines(), strict=True)), 1)
+                path.write_text(changed)
+                with self.assertRaises(SystemExit) as refusal:
+                    self.check(Path(scratch))
+                self.assertIn("differs from its recomputation", str(refusal.exception))
+
+    def test_score_writes_what_check_accepts(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
-            for name, values in (("forward", (5.0, 9.5, 7.25)), ("reverse", (6.5, 6.0, 7.0))):
-                rows = ["statistic\tvalue\tcolumn\trow\tdelta_au", "plain\t99.0\t1\t1\t33.0"]
-                rows += [f"snr\t{v}\t{n}\t{2 * n}\t45.0" for n, v in enumerate(values)]
-                with gzip.open(Path(scratch) / f"peaks-{name}.tsv.gz", "wt") as handle:
-                    handle.write("\n".join(rows) + "\n")
-            with mock.patch.object(bbs, "PEAKS", 2):
-                text = bbs.largest_peaks(Path(scratch))
+            folder = self.copy(scratch)
+            for name in RETAINED[:2]:
+                (folder / name).write_text("stale\n")
+            with mock.patch.object(sys, "argv", ["x", "score", scratch]), mock.patch("builtins.print") as printed:
+                bbs.main()
+            for name in RETAINED[:2]:
+                self.assertEqual((folder / name).read_text(), (TABLES / name).read_text())
+            self.assertEqual(printed.call_args_list[0].args[0], (TABLES / "recovery.tsv").read_text())
+            self.check(folder)
+        with mock.patch.object(sys, "argv", ["x", "score"]), self.assertRaises(SystemExit):
+            bbs.main()
+
+
+class PeakTables(unittest.TestCase):
+    def test_largest_peaks_and_core_maxima_order_values_as_numbers(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            peak_file(Path(scratch) / "f.gz", [("0,0", 5.0, 0, 0), ("0,1", 10.5, 1, 2), ("0,0", 7.25, 2, 4)])
+            peak_file(Path(scratch) / "r.gz", [("0,1", 6.5, 0, 0), ("0,0", 6.0, 1, 2), ("0,1", 10.0, 2, 4)])
+            passes = {"forward": bbs.snr_rows(Path(scratch) / "f.gz"), "reverse": bbs.snr_rows(Path(scratch) / "r.gz")}
+        with mock.patch.object(bbs, "PEAKS", 2):
+            text = bbs.largest_peaks(passes)
         self.assertEqual(
             text.splitlines(),
             [
                 "pass\tvalue\tcolumn\trow\tdelta_au",
-                "forward\t9.5\t1\t2\t45.0",
+                "forward\t10.5\t1\t2\t45.0",
                 "forward\t7.25\t2\t4\t45.0",
-                "reverse\t7.0\t2\t4\t45.0",
+                "reverse\t10.0\t2\t4\t45.0",
                 "reverse\t6.5\t0\t0\t45.0",
             ],
         )
+        self.assertEqual(
+            bbs.core_maxima(passes["reverse"]).splitlines(),
+            ["core\tvalue\tcolumn\trow\tdelta_au", "0,0\t6.0\t1\t2\t45.0", "0,1\t10.0\t2\t4\t45.0"],
+        )
+
+    def test_tables_and_trace_run_from_an_admit_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            out = Path(scratch) / "tables"
+            for box, forward in ((15, [("0,0", 6.2, 10, 20)]), (7, [("0,0", 7.6, 12, 22), ("0,1", 5.0, 90, 90)])):
+                admit = Path(scratch) / f"admit-{box}"
+                admit.mkdir()
+                peak_file(admit / "peaks-forward.tsv.gz", forward)
+                peak_file(admit / "peaks-reverse.tsv.gz", [("0,0", 7.0, 3, 3), ("0,1", 6.0, 4, 4)])
+                (admit / "injections-grid7.tsv").write_text(f"injections {box}\n")
+                (admit / "thresholds.tsv").write_text("shell\tR_s\nall\t7.0000\n")
+                with mock.patch.object(sys, "argv", ["x", "tables", str(admit), str(out), str(box)]):
+                    bbs.main()
+            self.assertEqual((out / "injections-grid7-b7.tsv").read_text(), "injections 7\n")
+            self.assertEqual(bbs.threshold(bbs.read(out / "thresholds-b15.tsv")), 7.0)
+            self.assertEqual(len(bbs.read(out / "peaks-b7.tsv")), 4)
+            self.assertEqual([r["core"] for r in bbs.read(out / "reverse-core-maxima-b7.tsv")], ["0,0", "0,1"])
+            argv = ["x", "trace", str(out), f"15={scratch}/admit-15", f"7={scratch}/admit-7"]
+            with mock.patch.object(sys, "argv", argv), mock.patch("builtins.print"):
+                bbs.main()
+            self.assertEqual(
+                (out / "new-peaks.tsv").read_text().splitlines(),
+                ["box_px\tcolumn\trow\tdelta_au\tvalue_b15\tvalue_b7", "7\t12\t22\t45.0\t6.2000\t7.6000"],
+            )
 
     def test_trace_lists_peaks_new_above_threshold_and_follows_them_across_sizes(self) -> None:
         peaks = {
             15: [(8.4, 100.0, 50.0, "48.3"), (6.2, 10.0, 20.0, "94.2"), (6.9, 300.0, 300.0, "33.0")],
-            9: [(9.2, 100.0, 50.0, "48.3"), (7.0, 11.0, 21.0, "94.2"), (6.5, 300.0, 300.0, "33.0")],
+            9: [(6.1, 13.0, 23.0, "94.2"), (7.0, 11.0, 21.0, "94.2"), (6.5, 300.0, 300.0, "33.0")],
             7: [(9.6, 101.0, 50.0, "48.3"), (7.6, 12.0, 22.0, "94.2"), (7.3, 500.0, 5.0, "64.3")],
         }
         text = bbs.trace(peaks, {15: 7.2, 9: 7.2, 7: 7.1})
@@ -154,7 +316,8 @@ class RecoveryTable(unittest.TestCase):
             text.splitlines(),
             [
                 "box_px\tcolumn\trow\tdelta_au\tvalue_b15\tvalue_b9\tvalue_b7",
-                # (12, 22) is new at 7: (10, 20) at 15 lies 2.8 px away, under 7.2; (11, 21) at 9 lies 1.4 px away.
+                # (12, 22) is new at 7: (10, 20) at 15 lies 2.8 px away, under 7.2; at 9 two peaks lie within 4 px,
+                # 6.1 listed first and 7.0 the larger.
                 "7\t12\t22\t94.2\t6.2000\t7.0000\t7.6000",
                 # (500, 5) has no peak within 4 px at 15 or 9. (101, 50) is the find, above 7.2 at 15, and is left out.
                 "7\t500\t5\t64.3\tnone\tnone\t7.3000",
@@ -164,12 +327,20 @@ class RecoveryTable(unittest.TestCase):
         self.assertEqual(
             len(bbs.trace({15: peaks[15], 9: [(7.2, 11.0, 21.0, "94.2")]}, {15: 7.2, 9: 7.2}).splitlines()), 1
         )
+        # A peak exactly NEAR away is near, and a reference peak exactly at the reference threshold hides nothing.
+        edge = {15: [(7.2, 10.0, 20.0, "94.2")], 7: [(7.6, 10.0, 20.0 + bbs.NEAR, "94.2")]}
+        self.assertEqual(bbs.trace(edge, {15: 7.2, 7: 7.1}).splitlines()[1:], ["7\t10\t24\t94.2\t7.2000\t7.6000"])
+        edge[15] = [(7.3, 10.0, 20.0, "94.2")]
+        self.assertEqual(len(bbs.trace(edge, {15: 7.2, 7: 7.1}).splitlines()), 1)
+        edge[7] = [(7.6, 10.0, 20.5 + bbs.NEAR, "94.2")]
+        self.assertEqual(bbs.trace(edge, {15: 7.2, 7: 7.1}).splitlines()[1:], ["7\t10\t24.5\t94.2\tnone\t7.6000"])
 
     def test_faint_runs_the_engine_with_the_faint_factors(self) -> None:
         engine = mock.Mock(GRID7_FACTORS=(1.0, 1.5, 2.0, 3.0))
         with mock.patch.dict(sys.modules, {"blind_search_ccd": engine}), mock.patch.object(sys, "argv", ["x"]):
             bbs.faint(["search3", "B", "O", "grid7", "--variant", "V4b9"])
             self.assertEqual(sys.argv[1:], ["search3", "B", "O", "grid7", "--variant", "V4b9"])
+            self.assertEqual(Path(sys.argv[0]), bbs.HERE.parent / "blind_search_ccd.py")
         self.assertEqual(engine.GRID7_FACTORS, bbs.FAINT)
         engine.main.assert_called_once_with()
         with mock.patch.dict(sys.modules, {"blind_search_ccd": mock.Mock(GRID7_FACTORS=(1.0, 2.0))}):

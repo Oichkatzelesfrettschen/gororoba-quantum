@@ -160,6 +160,9 @@ class VariantTests(unittest.TestCase):
             calls: list[tuple] = []
 
             def clean(c, t, **kw):
+                self.assertEqual(
+                    kw, {"t_max_days": 3.0, "min_side_samples": b.MIN_SIDE_SAMPLES, "variance_floor": b.VARIANCE_FLOOR}
+                )
                 calls.append(("clean", kw.get("t_max_days")))
                 return c, None
 
@@ -176,8 +179,9 @@ class VariantTests(unittest.TestCase):
                 mock.patch.object(b, "box_median_subtract", record("box", 10.0)),
                 mock.patch.object(b, "temporal_modes_subtract", record("modes", 100.0)),
             ):
-                residual, _ = b.stage3_background(cube, np.arange(6.0), name)
+                residual, variance = b.stage3_background(cube, np.arange(6.0), name)
             np.testing.assert_allclose(residual, cube + 11.0)
+            np.testing.assert_allclose(variance, b.pixel_variance(cube + 11.0))
             return calls
 
         self.assertEqual(background_calls("V4"), [("clean", 3.0), ("column",), ("box", 7)])
