@@ -290,7 +290,7 @@ A wider search on 2026-11-22 and 2026-11-23 found no answer either. It covered:
   only in their reference lists and in a background sentence on attempts to classify zero divisors. Chatelin's
   Dickson-algebra chapter (Qualitative Computing, 2012) credits Moreno's reports of 2001 and 2003 and drafts of his
   2004 and 2006 papers, and states nothing about Stiefel elements. Chapter 4 of the same book does. Its Corollary 4.8.2
-  (p. 142) proves that (a, b) is a zero divisor when a and b are doubly pure, |a| = |b| and <a, b> = <ã, b> = 0, with
+  (p. 142) proves that a nonzero (a, b) is a zero divisor when a and b are doubly pure, |a| = |b| and <a, b> = <ã, b> = 0, with
   ã = (-a_2, a_1) for a = (a_1, a_2), and Theorem 4.8.2 (p. 143) places a complex Stiefel manifold of such pairs among the
   zero divisors. These pairs lie on H^perp, the slice of BCDI Theorem 1.5, so they do not answer the question. The journal
   versions of 2608.26903 (2021), 2608.26893 (2023) and 2608.26890 (2024) and of the Fundam. Prikl. Mat. paper (2023), read
