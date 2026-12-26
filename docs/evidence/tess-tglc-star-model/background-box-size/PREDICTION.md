@@ -371,3 +371,31 @@ Read: the median over the core of the null spread, per shell, over that of the s
   the excess of far peaks is not a wider null and needs another cause.
 - What a held prediction changes: the snr of a far peak is overstated by that ratio in both passes; the comparison of forward peaks
   with a threshold is then fair only within a shell, and the engine needs a null by shell, a change for a record of its own.
+
+## 17. Boxes of 15, 9 and 7 pixels on a second CCD (2026-12-26T17:27:30Z)
+
+Reason: record 5 compared the sizes on CCD 3 alone, and record 2 found that 11 by 11 raises the threshold of CCD 4 by 3.0 percent
+against 0.3 percent on CCD 3. Input: CCD 4 of sector 19, camera 1: search3 forward, reverse and faint grid7 on its 64 cores under V4,
+V4b9 and V4b7 through [background_box_size.py](background_box_size.py) faint, then admit3 of each, the commands of record 5 under the
+named variants. The 7 by 7 search is the one of record 12, and the lines of record 12 are read by record 12 alone. Baseline: 15 by 15
+on the same CCD. State at this time: the 7 by 7 search is on its first core and none of its output has been read; the 9 by 9 and
+15 by 15 searches have not started.
+
+Control that can fail: the reversed maximum at 15 by 15 reproduces the 7.268 of record 2 to 0.001. A difference stops the comparison
+until its cause is read.
+
+- Predicted: (a) recovered at 15: 150 of 256 (115 to 185) (0.7). (b) R at 9 and at 7 within -1 to +6 percent of R at 15 (0.7).
+  (c) Mean paired change of the grid peak score against 15: +6.1 percent at 9 and +8.2 at 7, each within 2.5 points (0.75).
+  (d) Recovered against 15 at each size's own threshold: +9 at 9 (0 to +20) and +14 at 7 (+2 to +28), under the +17 and +29 of
+  CCD 3, since the threshold of this CCD rises with a smaller box (0.6). (e) At the reference threshold scaled by either null scale
+  of recovery.tsv, 9 and 7 each recover 4 to 16 more than 15 (0.6). (f) At 9 by 9 no forward peak above its R stands at a place
+  without a forward peak above the 15 by 15 threshold within 4 pixels, known bodies and catalogued bodies aside (0.75); at 7 by 7 at
+  least one does (0.6).
+- Counts against a smaller box on this CCD, the lines of record 5: the control failing; the best size recovering under 16 more than
+  15; R rising by more than the grid scores at a size; a new forward peak above R at 9 or 7 that no catalog names.
+- Reading rule fixed here: the rule of record 5 for this CCD alone, and for the two CCDs together the size with the largest sum of
+  recovered counts at its own thresholds, a larger box within 11 of it preferred (8 times the square root of 2). The search default
+  stays at 15 by 15 whatever the reading; the choice of a default is made with both CCDs' counts in hand.
+- Exploratory, with no line here: any fixed-track read between 9 and 15, the weight-ratio cut at 9 by 9 (its point 1.048 and its
+  bands were fit at 7), and any reading by distance shell.
+- What the run cannot show: the sizes on another camera or sector; both CCDs belong to camera 1 of sector 19.
