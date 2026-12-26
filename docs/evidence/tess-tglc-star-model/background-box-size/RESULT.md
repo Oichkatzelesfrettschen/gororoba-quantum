@@ -1,7 +1,7 @@
 # Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size stays open between 7 and 9 pixels
 
-Records: [PREDICTION.md](PREDICTION.md) (fifteen records with their times; records 1 to 11 and 13 to 15 were not committed before
-their runs, record 12 and its amendment are committed before its run). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 15,
+Records: [PREDICTION.md](PREDICTION.md) (sixteen records with their times; records 1 to 11 and 13 to 16 were not committed before
+their runs, record 12 and its amendment are committed before its run). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
 [fixed_track_reads.py](fixed_track_reads.py). Engine: the variants V4b5 to V4b13 of [blind_search_ccd.py](../blind_search_ccd.py), V4
 with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1. Evidence class:
 measured, RTX 4090 workstation, engine at sha256 bfcf3c540f0f3a53 with the box half-width replaced at run time (see "The named
@@ -116,7 +116,7 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   1.29 at every size and a rise common to all scores gives 1.00. The rise of the largest peak carries an error of a fifth of its
   value and separates neither.
 
-## Fixed-track reads of the peaks at 7 by 7 (records 8 to 11 and 13 to 15)
+## Fixed-track reads of the peaks at 7 by 7 (records 8 to 11 and 13 to 16)
 
 Evidence class: measured, RTX 4070 Ti of the build host, engine [blind_search_ccd.py](../blind_search_ccd.py) at sha256
 9e6a87c71c771200, CCD 3. Each read takes the place and the trial track of a 7 by 7 snr peak and stacks that one track under two
@@ -125,7 +125,7 @@ per-target tables to the summaries (`score --check`): [fixed-tracks.tsv](tables/
 [ring-median.tsv](tables/ring-median.tsv), [ring-median-windows.tsv](tables/ring-median-windows.tsv),
 [track-masks.tsv](tables/track-masks.tsv), [own-track.tsv](tables/own-track.tsv),
 [residual-masks.tsv](tables/residual-masks.tsv), [trial-shells.tsv](tables/trial-shells.tsv),
-[middle-median.tsv](tables/middle-median.tsv); summaries
+[middle-median.tsv](tables/middle-median.tsv), [shell-null.tsv](tables/shell-null.tsv); summaries
 [fixed-track-summary.tsv](tables/fixed-track-summary.tsv) and [ring-median-summary.tsv](tables/ring-median-summary.tsv). A number
 marked "not retained" comes from run output kept outside this repository and cannot be recomputed from these tables.
 
@@ -242,7 +242,19 @@ record 12 fixes both for a run on other data.
   0.37. hypothesis: a slow track stacks residual structure that is fixed on the detector, so its scores spread wider than a null
   of faster tracks measures. The own-track spread gives it no clear support: 1.07 times the null at the new peak at 94 au
   against 1.02 at the one at 33 au, with the largest values (1.16 to 1.21) at (62, 345), (212, 117) and (1844, 805), places
-  beside masks or in a star wing. A null by shell is not run.
+  beside masks or in a star wing. Record 16 reads the null by shell.
+- **Record 16: the null spread rises with the distance shell.** Controls held: the search's own null of core (3, 3) reproduces
+  ring-median-windows.tsv under both boxes, and the shells hold 7,018, 6,264, 2,012 and 652 trial tracks. With the engine's
+  empirical_null given 24 evenly spaced tracks of one shell, the median spread over that of the search's own null reads 0.961 to
+  0.966 in shell 1, 0.999 to 1.003 in shell 2, 1.058 to 1.072 in shell 3 and 1.124 to 1.178 in shell 4 over four cores at 7 by 7
+  (at 15 by 15: 0.948 to 0.966, 0.999 to 1.004, 1.057 to 1.089 and 1.079 to 1.162), rising from shell to shell in every core.
+  The prediction for shell 4 (at least 5 percent over in three of four cores) held in all four. The prediction for shell 1
+  (within 3 percent) failed: it lies 3.4 to 3.9 percent under in all four. The count-against line (shell 4 within 3 percent of
+  shell 1) is not met. The search's null is the null of its near tracks, which are 83 percent of the list, and it understates the
+  spread of a track at 77.8 au or beyond by an eighth to a sixth. Inference, not measured: the snr of a far peak is overstated
+  by that ratio in both passes, which accounts for the excess of far peaks among the largest; a forward peak and the reversed
+  maximum of its own shell move together, so this alone removes none of the three new peaks, and what changes is the single
+  threshold over all shells and the depth by shell. The engine is not changed here.
 - **Peaks above the cut pair across the two passes.** A reversed peak lies within 6 pixels of 8 of the 50 forward peaks above the
   cut and of 6 of the 139 within it; a forward peak within 6 pixels of 10 of the 63 reversed peaks above the cut and of 3 of the
   129 within it (one-sided exact tests of the two pairs of proportions, computed apart from the summary: 0.012 and 0.001). A
@@ -330,6 +342,6 @@ earlier revision, whose `faint` is the one committed:
   wrong.
 - The readings of the weight ratio, of the band over the recovered injections, of the far shell and of the paired peaks were all
   made after the data of CCD 3 and are tests on no data yet.
-- Not run: a CCD 4 faint-injection search at 9 and 7; the weight-ratio cut on CCD 4 (record 12 and its amendment), which needs that search at 7; an
-  empirical null drawn by distance shell; the rise by rank of the reversed peaks in another CCD; a fit of the null tail.
+- Not run: a CCD 4 faint-injection search at 9 and 7; the weight-ratio cut on CCD 4 (record 12 and its amendment), which needs that search at 7; a
+  search with an empirical null by distance shell; the rise by rank of the reversed peaks in another CCD; a fit of the null tail.
 - The search default and the retained passes stay on 15 by 15.

@@ -26,6 +26,7 @@ INPUTS = (
     "residual-masks.tsv",
     "trial-shells.tsv",
     "middle-median.tsv",
+    "shell-null.tsv",
 )
 LIMIT = 6.5
 
@@ -383,6 +384,41 @@ class Summary(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ftr.residual_summary(wrong_cores)
 
+    def test_the_null_spread_by_shell_over_that_of_the_search(self) -> None:
+        def null(core: str, box: str, tracks: str, spread: str) -> dict[str, str]:
+            return {"pass": "reverse", "core": core, "box_px": box, "tracks": tracks, "null_scale_median": spread}
+
+        values = {
+            ("0,1", "7"): ("2.0", "1.9", "2.0", "2.2", "2.5"),
+            ("7,3", "7"): ("1.0", "0.9", "1.1", "1.05", "1.3"),
+            ("0,1", "15"): ("4.0", "4.0", "4.4", "4.8", "5.0"),
+        }
+        names = ("engine", "shell1", "shell2", "shell3", "shell4")
+        rows = [
+            null(core, box, n, v) for (core, box), found in values.items() for n, v in zip(names, found, strict=True)
+        ]
+        self.assertEqual(
+            ftr.shell_null_summary(rows),
+            [
+                ("shell_null_cores_b7", "2"),
+                ("shell_null_over_engine_b7_shell1", "0.900 to 0.950"),
+                ("shell_null_over_engine_b7_shell2", "1.000 to 1.100"),
+                ("shell_null_over_engine_b7_shell3", "1.050 to 1.100"),
+                ("shell_null_over_engine_b7_shell4", "1.250 to 1.300"),
+                # Core 7,3 falls from shell 2 to shell 3.
+                ("shell_null_rising_cores_b7", "1"),
+                ("shell_null_cores_b15", "1"),
+                ("shell_null_over_engine_b15_shell1", "1.000 to 1.000"),
+                ("shell_null_over_engine_b15_shell2", "1.100 to 1.100"),
+                ("shell_null_over_engine_b15_shell3", "1.200 to 1.200"),
+                ("shell_null_over_engine_b15_shell4", "1.250 to 1.250"),
+                ("shell_null_rising_cores_b15", "1"),
+            ],
+        )
+        for wrong in ([], rows[:-1], [*rows, rows[0]], [*rows, null("0,1", "7", "shell5", "1")]):
+            with self.assertRaises(ValueError):
+                ftr.shell_null_summary(wrong)
+
 
 class Level(unittest.TestCase):
     def test_a_one_pixel_kernel_has_the_closed_form(self) -> None:
@@ -452,6 +488,7 @@ class Retained(unittest.TestCase):
                 ("residual-masks.tsv", "score_share_mask_in_reach_residual"),
                 ("trial-shells.tsv", "trial_tracks"),
                 ("middle-median.tsv", "snr"),
+                ("shell-null.tsv", "null_scale_median"),
             ):
                 kept = (copy / name).read_text()
                 lines = kept.splitlines()

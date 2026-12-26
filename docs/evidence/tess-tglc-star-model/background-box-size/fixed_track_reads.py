@@ -1,6 +1,6 @@
 """Fixed-track reads of the peaks of the 7 by 7 box: flux and weight at two box sizes, a box median with a central
 hole, masks along the tracks, the own-track spread, the trial tracks by distance and the box median of an even count
-(PREDICTION.md, records 8 to 15).
+(PREDICTION.md, records 8 to 16).
 
 Usage: python fixed_track_reads.py score TABLES [--check]
        python fixed_track_reads.py level
@@ -31,6 +31,10 @@ of this script.
 - residual-masks.tsv: for three cores, the bins without a live pixel, the masked pixels of the raw cube and of the
   stage 3 residual in the other bins, and the score share of track-masks.tsv at the core's named peak under each mask.
 - trial-shells.tsv: the trial tracks of a core by distance, the same list in the two cores read.
+- shell-null.tsv: for four cores in reverse mode under boxes of 15 and 7 pixels, the medians over the core of the
+  mean and spread maps of empirical_null given 24 tracks at evenly spaced places of one distance shell's trial list
+  (tracks shell1 to shell4, with the shell's count of trial tracks and the largest shift of the 24), and given the
+  whole trial list as the search gives it (tracks engine).
 - middle-median.tsv: nine targets of three cores at their 7 by 7 place and track under boxes of 15, 7 and 5 pixels,
   with the engine's box median (the lower middle value of an even count) and with the mean of the two middle values,
   each with its own empirical null.
@@ -39,11 +43,12 @@ of this script.
 
 rho is flux_b7 / flux_b15, omega is (weight_b7 / weight_b15) over (typical_weight_b7 / typical_weight_b15), and the
 band is the central 95 percent of rho over the injections. A quantile interpolates linearly between order statistics.
-The whole serial run of score over the 1,167 retained rows takes 22 ms on the build host, and that of level over
+The whole serial run of score over the 1,207 retained rows takes 22 ms on the build host, and that of level over
 its 12 rows 46 ms.
 """
 
 import functools
+import itertools
 import math
 import statistics
 import sys
@@ -289,6 +294,28 @@ def shell_summary(shells: Rows) -> list[tuple[str, str]]:
     return [("trial_tracks", str(sum(counts.values()))), ("trial_tracks_fourth_shell", str(far))]
 
 
+def shell_null_summary(rows: Rows) -> list[tuple[str, str]]:
+    """Per box size and shell, the smallest and largest over the cores of the shell's null spread over the spread of
+    the search's own null in that core."""
+    unique(rows, ("pass", "core", "box_px", "tracks"))
+    cores: dict[tuple[str, str], dict[str, float]] = {}
+    for r in rows:
+        cores.setdefault((r["box_px"], r["core"]), {})[r["tracks"]] = float(r["null_scale_median"])
+    names = ("shell1", "shell2", "shell3", "shell4")
+    if not cores or any(set(found) != {"engine", *names} for found in cores.values()):
+        raise ValueError("the shell-null table holds every core and box under the engine's null and the four shells")
+    out = []
+    for box in sorted({box for box, _ in cores}, key=int):
+        found = [v for (size, _), v in cores.items() if size == box]
+        out.append((f"shell_null_cores_b{box}", str(len(found))))
+        for name in names:
+            ratios = [v[name] / v["engine"] for v in found]
+            out.append((f"shell_null_over_engine_b{box}_{name}", f"{min(ratios):.3f} to {max(ratios):.3f}"))
+        rising = sum(all(v[a] < v[b] for a, b in itertools.pairwise(names)) for v in found)
+        out.append((f"shell_null_rising_cores_b{box}", str(rising)))
+    return out
+
+
 def median_summary(rows: Rows) -> list[tuple[str, str]]:
     """Per reversed target and box size, snr with a box median that takes the mean of the two middle values less snr
     with the engine's, which takes the lower; then the largest change of the table in absolute value."""
@@ -430,6 +457,7 @@ def summaries(tables: Path) -> dict[str, str]:
             + own_track_summary(own)
             + residual_summary(read(tables / "residual-masks.tsv"))
             + shell_summary(read(tables / "trial-shells.tsv"))
+            + shell_null_summary(read(tables / "shell-null.tsv"))
             + median_summary(read(tables / "middle-median.tsv"))
         ),
         "ring-median-summary.tsv": render_ring(

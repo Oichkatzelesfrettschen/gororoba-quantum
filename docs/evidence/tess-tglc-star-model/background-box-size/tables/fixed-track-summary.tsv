@@ -146,6 +146,18 @@ residual_mask_added_pixels_largest	874
 residual_mask_score_share_change_largest	0.0000
 trial_tracks	15946
 trial_tracks_fourth_shell	652
+shell_null_cores_b7	4
+shell_null_over_engine_b7_shell1	0.961 to 0.966
+shell_null_over_engine_b7_shell2	0.999 to 1.003
+shell_null_over_engine_b7_shell3	1.058 to 1.072
+shell_null_over_engine_b7_shell4	1.124 to 1.178
+shell_null_rising_cores_b7	4
+shell_null_cores_b15	4
+shell_null_over_engine_b15_shell1	0.948 to 0.966
+shell_null_over_engine_b15_shell2	0.999 to 1.004
+shell_null_over_engine_b15_shell3	1.057 to 1.089
+shell_null_over_engine_b15_shell4	1.079 to 1.162
+shell_null_rising_cores_b15	4
 middle_median_snr_change_b15_reversed_62_345	+0.004
 middle_median_snr_change_b15_reversed_176_474	+0.000
 middle_median_snr_change_b15_reversed_235_389	-0.000

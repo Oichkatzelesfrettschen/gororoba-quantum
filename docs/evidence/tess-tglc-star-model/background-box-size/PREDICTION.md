@@ -1,7 +1,7 @@
 # Prediction records: the box size of the stage 3 box median
 
 The V4 background of [blind_search_ccd.py](../blind_search_ccd.py) subtracts, after the side medians and the column median, the median of a
-15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Records 1 to 11 and 13 to 15 were
+15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Records 1 to 11 and 13 to 16 were
 each written with their UTC time in a working record outside this repository before the run they name, and none of them was committed to
 this repository before its run: their order in time rests on that record, not on the history of this file. They are reproduced with their
 numbers unchanged. Record 12 and its amendment are committed here before its run. Sector 19, camera 1.
@@ -268,3 +268,22 @@ pixels of the stage 3 residual as the mask.
 - As first written the second read took pixels of zero weight as the mask. That is not evaluable: the weight is that of the filter
   output, positive at a masked pixel with live neighbors and zero in every bin without support. The read was rerun with the
   residual's mask under the same prediction and count-against line.
+
+## 16. The null spread by distance shell (2026-12-26T13:51:42Z)
+
+Reason: record 15 shows the distances from 77.8 au holding 4.1 percent of the trial tracks and 64 percent of the listed reversed
+peaks. hypothesis: a slow track stacks residual structure that is fixed on the detector, so its robust score spreads wider than a
+null drawn uniformly over the trial tracks measures. Run: reverse mode, V4 and V4b7, cores (0, 1), (7, 3), (3, 3) and (5, 6), named
+before any read; empirical_null of the engine, unchanged, given the 24 tracks at evenly spaced places of each shell's trial list (all
+24 are taken, so its seeded draw has no effect and no new seed is used), and given the whole trial list with the retained null seed.
+Read: the median over the core of the null spread, per shell, over that of the search's own null.
+
+- Controls that can fail: the median of the search's own null reproduces ring-median-windows.tsv for core (3, 3) under both boxes
+  within 1e-3; the four shells partition the 15,946 trial tracks with 652 in the fourth.
+- Predicted: under V4b7 the fourth shell's spread exceeds the search's by at least 5 percent in at least three of the four cores
+  (0.6); the first shell's lies within 3 percent of the search's in at least three of four (0.6); the ratio rises from shell 1 to
+  shell 4 in at least three of four (0.7).
+- Counts against the hypothesis: the fourth shell's spread within 3 percent of the first shell's in all four cores under V4b7. Then
+  the excess of far peaks is not a wider null and needs another cause.
+- What a held prediction changes: the snr of a far peak is overstated by that ratio in both passes; the comparison of forward peaks
+  with a threshold is then fair only within a shell, and the engine needs a null by shell, a change for a record of its own.
