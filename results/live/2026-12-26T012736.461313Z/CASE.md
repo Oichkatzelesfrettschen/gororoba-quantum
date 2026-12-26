@@ -119,7 +119,8 @@ contrast (**waits** or **both**). None or gates counts against it.
   runner, fewer than four placements, a shared or excluded qubit, a circuit on other qubits than the placements, circuits of unequal length, a qubit
   whose calibration reads either bit wrong in more than 0.08 of the shots, an sx, x or cz of another time, or an estimate above 30 s.
 - The analysis excludes a placement with a wire that reads its prepared bit right in less than 0.90 of the shots, and names it. It refuses a job with
-  fewer than four placements left, incomplete custody, more than one job, or a change of calibration within it.
+  fewer than four placements left, incomplete custody, more than one job, a change of calibration within it, or a selector circuit with
+  one outcome in every shot.
 - One job, one attempt. A refusal or an uncertain send stops the case, and a new send needs a new approval.
 
 ## Seeds and record
