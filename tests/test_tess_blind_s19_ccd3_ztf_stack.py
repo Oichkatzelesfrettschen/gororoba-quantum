@@ -1,0 +1,147 @@
+"""Synthetic-image tests of the ZTF stack along a TESS peak's track: matched filter, scan, withheld cell and orbits."""
+
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+from astropy.io import fits
+from astropy.wcs import WCS
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model"))
+
+import blind_s19_ccd3_ztf_stack as z  # noqa: E402
+
+ROW = {
+    "filefracday": "20191202281319",
+    "field": "702",
+    "ccdid": "7",
+    "qid": "2",
+    "filtercode": "zr",
+    "imgtypecode": "o",
+}
+N0 = z.unit(69.96, 39.66)
+CORNER = (N0, *z.basis(N0))
+NOISE = 5.0
+ZERO = 26.0
+
+
+def require(holds):
+    if not holds:
+        raise AssertionError
+
+
+def write_frame(store, seed=1, shape=(700, 700)):
+    """A noise image of 1.01 arcsec pixels about N0 with a Gaussian PSF of 2 arcsec width; returns the PSF."""
+    wcs = WCS(naxis=2)
+    wcs.wcs.crpix, wcs.wcs.crval = [351.0, 351.0], [69.96, 39.66]
+    wcs.wcs.cd = np.array([[-2.8e-4, 7e-6], [-7e-6, -2.8e-4]])
+    wcs.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+    header = wcs.to_header()
+    header["MAGZP"] = ZERO
+    data = np.random.default_rng(seed).normal(0.0, NOISE, shape).astype(np.float32)
+    _, (image, psf_name) = z.names(ROW)
+    fits.HDUList([fits.PrimaryHDU(), fits.ImageHDU(data, header)]).writeto(store / image)
+    y, x = np.mgrid[-12:13, -12:13]
+    psf = np.exp(-(x**2 + y**2) / (2 * 0.85**2))
+    fits.PrimaryHDU((psf / psf.sum()).astype(np.float32)).writeto(store / psf_name)
+    return psf / psf.sum()
+
+
+def maps_with(tmp_path, half, bodies):
+    with_body = z.frame_maps((tmp_path, ROW, np.zeros(2), half, CORNER, bodies))
+    return with_body, z.frame_maps((tmp_path, ROW, np.zeros(2), half, CORNER, []))
+
+
+def test_matched_filter_finds_a_source_at_its_place_and_strength(tmp_path):
+    psf = write_frame(tmp_path)
+    magnitude = 22.0
+    (top, weight, _), (empty, same, _) = maps_with(tmp_path, 100, [((30.0, -20.0), magnitude)])
+    s, quiet = (top - empty) / np.sqrt(weight), empty / np.sqrt(same)
+    y, x = np.unravel_index(np.argmax(s), s.shape)
+    require((x - 100, y - 100) == pytest.approx((30, -20), abs=1))
+    expected = 10 ** (-0.4 * (magnitude - ZERO)) * math.sqrt((psf**2).sum()) / NOISE
+    require(s.max() == pytest.approx(expected, rel=0.1))
+    require(abs(quiet.mean()) < 0.1)
+    require(quiet.std() == pytest.approx(1.0, abs=0.1))
+    # a source of the reference magnitude 22.5 raises top by the weight, which makes the sum over images optimal
+    require((top - empty)[80, 130] / weight[80, 130] == pytest.approx(10 ** (-0.4 * (magnitude - 22.5)), rel=0.1))
+
+
+def test_bright_pixels_are_removed(tmp_path):
+    write_frame(tmp_path)
+    (top, weight, _), _ = maps_with(tmp_path, 60, [((0.0, 0.0), 14.0)])
+    unclipped = 10 ** (-0.4 * (14.0 - ZERO)) * 0.33 / NOISE
+    require(np.abs(top / np.sqrt(np.maximum(weight, weight.max() * 1e-3))).max() < 0.01 * unclipped)
+
+
+def test_absent_file_gives_no_map(tmp_path):
+    require(z.frame_maps((tmp_path, ROW, np.zeros(2), 60, CORNER, [])) is None)
+
+
+def test_scan_recovers_position_and_rate(monkeypatch):
+    monkeypatch.setattr(z, "HALF", 40)
+    times = z.T0 + np.array([-40.0, -39.0, -20.0, 0.0, 1.0, 21.0, 40.0])
+    rates = np.arange(-6, 7) * z.RATE_STEP
+    half = 40 + 40
+    offsets = np.stack([np.zeros((7, 2)), np.stack([0.01 * (times - z.T0) ** 2, np.zeros(7)], 1)])
+    y, x = np.mgrid[-half : half + 1, -half : half + 1]
+    top = np.random.default_rng(3).normal(0.0, 1.0, (7, 2 * half + 1, 2 * half + 1)).astype(np.float32)
+    for k, t in enumerate(times):
+        px = 10.0 + 0.2 * (t - z.T0) + offsets[1, k, 0]
+        py = -6.0 - 0.15 * (t - z.T0)
+        top[k] += 6.0 * np.exp(-((x - px) ** 2 + (y - py) ** 2) / (2 * 1.2**2)).astype(np.float32)
+    best, argument = z.scan(top, np.ones_like(top), times, offsets, rates)
+    iy, ix = np.unravel_index(np.argmax(best), best.shape)
+    code = int(argument[iy, ix])
+    require((ix - 40, iy - 40) == pytest.approx((10, -6), abs=1))
+    require(code // len(rates) ** 2 == 1)
+    require(rates[code % len(rates)] == pytest.approx(0.2, abs=0.051))
+    require(rates[code // len(rates) % len(rates)] == pytest.approx(-0.15, abs=0.051))
+    require(best.max() == pytest.approx(6.0 * math.sqrt(7), rel=0.2))
+
+
+class Stub:
+    field = "target"
+
+    def __init__(self, work):
+        self.work = work
+
+
+@pytest.mark.parametrize(
+    ("reverse", "unblind", "hidden"), [(False, False, True), (True, False, False), (False, True, False)]
+)
+def test_target_cell_stays_withheld_until_unblinded(tmp_path, capsys, reverse, unblind, hidden):
+    best = np.random.default_rng(5).normal(4.0, 0.2, (2 * z.HALF, 2 * z.HALF))
+    best[z.HALF + 3, z.HALF - 5] = 99.0
+    args = argparse.Namespace(reverse=reverse, unblind=unblind, inject=None)
+    z.report(Stub(tmp_path), args, best, np.zeros(best.shape, int), [[0, 0, 0, 0, 39.0, 0.0]], np.zeros(1))
+    text = capsys.readouterr().out + "".join(p.read_text() for p in tmp_path.glob("*.tsv"))
+    saved = np.load(next(tmp_path.glob("*-best.npz")))["best"]
+    require(("99.0" not in text) == hidden)
+    require((saved.max() < 90) == hidden)
+
+
+def test_reversed_path_keeps_place_and_rate_and_turns_the_rest():
+    geo = z.Geometry.__new__(z.Geometry)
+    geo.n0, (geo.east, geo.north) = N0, z.basis(N0)
+    geo.tess0 = z.palomar(np.array([z.T0]))[0]
+    state = [0.0, 0.0, 3e-3, 3e-4, 39.0, 0.0]
+    times = z.T0 + np.array([-30.0, -0.5, 0.0, 0.5, 30.0])
+    ahead, back = geo.ground(state, times), geo.ground(state, times, reverse=True)
+    require(back[2] == pytest.approx(ahead[2], abs=1e-6))
+    line = ahead[2] + np.outer(times - z.T0, ahead[3] - ahead[1])
+    require(ahead + back == pytest.approx(2 * line, abs=1e-6))
+    require(np.abs(ahead - line).max() > 30)
+
+
+def test_cells_do_not_touch_the_home_disc():
+    others = [c for c in z.cells() if c != (0.0, 0.0)]
+    require(len(others) == 80)
+    require(min(math.hypot(*c) for c in others) > 2 * z.RADIUS)
+    require(z.HALF >= z.CELL * z.CELLS + z.RADIUS)
