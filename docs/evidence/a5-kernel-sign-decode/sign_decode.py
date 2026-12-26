@@ -4,9 +4,10 @@ The ideal law of an operand's circuit gives each value x of the five data bits o
 dimension counts those values, so a majority vote of the selector for each x reads it without the ideal signs.
 ``jobs`` votes over every collected job of the kernel maps, ``echo_frames_job`` over the job of 2026-12-26. ``pairs``
 decides, for every pair e_i, e_j of A_4 to A_8, whether the alignment set on the n - 1 bits is an affine image of the
-initial segment {x < N}. The sign of the second unit cancels. Every number is an integer.
+initial segment {x < N}. The sign of the second unit cancels. The record holds integers; the wire correlation
+alone passes through floats before it is rounded.
 
-Usage: "$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py [--out FILE | --check FILE]
+Usage: "$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py [--out FILE | --check FILE | --self-test]
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import collections
 import functools
 import json
 import sys
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +30,23 @@ import cd_core  # noqa: E402
 Array = np.ndarray[Any, np.dtype[Any]]
 LABELS = 32
 LEVELS = (4, 5, 6, 7, 8)
+# The jobs collected before this script. A later job is fresh evidence and joins none of these counts.
+RUNS = (
+    "2026-11-06T183538.809814Z",
+    "2026-11-28T053047.595383Z",
+    "2026-11-29T184307.452373Z",
+    "2026-11-29T184443.771480Z",
+    "2026-11-29T184621.210235Z",
+    "2026-11-30T013833.990255Z",
+    "2026-11-30T014017.250890Z",
+    "2026-11-30T014308.566921Z",
+    "2026-11-30T190654.033086Z",
+    "2026-11-30T190902.960695Z",
+    "2026-11-30T191025.779596Z",
+    "2026-11-30T191214.401663Z",
+    "2026-11-30T191420.408613Z",
+    "2026-11-30T191603.857846Z",
+)
 KINGSTON = ROOT / "results/live/2026-12-26T055754.280399Z"
 
 
@@ -43,11 +62,10 @@ def quarters(plus: Array, minus: Array) -> int:
 
 def jobs() -> list[dict[str, Any]]:
     out = []
-    for path in sorted((ROOT / "results/live").glob("*/collect.json")):
+    for run in RUNS:
+        path = ROOT / "results/live" / run / "collect.json"
         record = json.loads((path.parent / "record.json").read_text(encoding="utf-8"))
         group = record["groups"][0]
-        if not str(group.get("group", "")).startswith(("pathion_kernel_map", "pathion_complex_kernel_map")):
-            continue
         measured = json.loads(path.read_text(encoding="utf-8"))[1]["measured"]
         ideal = {m["name"]: np.array([float(v) for v in m["ideal"]]) for m in group["members"]}
         for name in sorted(n.removesuffix("_plus") for n in measured if n.endswith("_plus")):
@@ -102,15 +120,18 @@ def echo_frames_job() -> dict[str, Any]:
     for form, copies in forms().items():
         for echo in ("off", "on"):
             for placement in range(5):
-                wrong, zeros, spread = 0, {}, 0.0
+                wrong, zeros, spread = 0, {}, Fraction(0)
                 for arm in ("cplx-minus", "cplx-plus", "real-minus", "real-plus"):
                     names = [f"e1pie26-{arm}-{echo}-{c}" for c in copies]
                     found = sum(counts[n][placement] for n in names)
                     zero, one = found[0::2], found[1::2]
                     exact = ideal[names[0]][0::2] > ideal[names[0]][1::2]
                     right, total = np.where(exact, zero, one), zero + one
-                    share = right.sum() / total.sum()
-                    spread += float(((right - share * total) ** 2 / (share * (1 - share) * total)).sum())
+                    share = Fraction(int(right.sum()), int(total.sum()))
+                    spread += sum(
+                        ((g - share * t) ** 2 / t for g, t in zip(right.tolist(), total.tolist(), strict=True)),
+                        Fraction(0),
+                    ) / (share * (1 - share))
                     wrong += int(((zero > one) != exact).sum())
                     zeros[arm] = int((zero > one).sum())
                 c, r = zeros["cplx-plus"] - zeros["cplx-minus"], zeros["real-plus"] - zeros["real-minus"]
@@ -119,7 +140,7 @@ def echo_frames_job() -> dict[str, Any]:
                         "form": form,
                         "echo": echo,
                         "placement": placement,
-                        "dimension_hundredths": round(800 + 800 * (c - r) / (c + r)),
+                        "dimension_hundredths": round(800 + Fraction(800 * (c - r), c + r)),
                         "wrong_votes_of_128": wrong,
                         "label_chi_square_per_degree_hundredths": round(100 * spread / (4 * (LABELS - 1))),
                     }
@@ -206,11 +227,47 @@ def pairs(level: int) -> dict[str, Any]:
     }
 
 
+def self_test() -> None:
+    """Calibrate segment_image: affine images of segments pass, and sets of known other type fail."""
+    rng = np.random.default_rng(0)
+    for bits in (3, 4, 5, 6):
+        space = 1 << bits
+        for size in range(space + 1):
+            columns = rng.integers(0, space, bits)
+            while (
+                len(
+                    {
+                        functools.reduce(int.__xor__, (int(c) for i, c in enumerate(columns) if x >> i & 1), 0)
+                        for x in range(space)
+                    }
+                )
+                < space
+            ):
+                columns = rng.integers(0, space, bits)
+            shift = int(rng.integers(0, space))
+            image = np.zeros(space, np.uint8)
+            for x in range(size):
+                image[functools.reduce(int.__xor__, (int(c) for i, c in enumerate(columns) if x >> i & 1), shift)] = 1
+            if not segment_image(image.tobytes(), bits):
+                raise AssertionError(f"an affine image of the segment of size {size} on {bits} bits was refused")
+    for bits, points in ((3, (0, 1, 2, 4)), (4, (0, 1, 2, 4)), (4, (0, 1, 2, 4, 8)), (4, (3, 7, 11, 12, 13, 14))):
+        other = np.zeros(1 << bits, np.uint8)
+        other[list(points)] = 1
+        for values in (other, 1 - other):
+            if segment_image(values.astype(np.uint8).tobytes(), bits):
+                raise AssertionError(f"{points} or its complement on {bits} bits passed as a segment")
+    print("segment_image: images of segments pass, four other sets and their complements fail")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--check", type=Path)
+    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return 0
     record = {
         "schema": "kernel-sign-decode-v1",
         "jobs": jobs(),

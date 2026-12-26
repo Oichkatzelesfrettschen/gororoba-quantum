@@ -1,7 +1,7 @@
 # Kernel dimensions as counts of signs
 
 Exploratory. Two readings of data and tables that the repository already holds; [sign_decode.py](sign_decode.py) computes both and
-[result.json](result.json) holds the record, integers alone.
+[result.json](result.json) holds the record.
 
 ## A vote per label reads the kernel dimension
 
@@ -19,6 +19,9 @@ Measured over the 14 collected jobs of the kernel maps on ibm_fez, ibm_kingston 
 
 The prediction written before the run said that every pooled operand reads exactly. It fails on 12, in four jobs without decoupling.
 
+The split by decoupling is post hoc: it was chosen after the misses were seen, and it is mixed with date and backend. The
+jobs of 2026-11-30 on ibm_kingston differ by one operand. The controlled comparison is the job of 2026-12-26 below, whose arms share one job and one set of qubits.
+
 The job of 2026-12-26 on ibm_kingston holds five placements, each with and without an echo, as four fixed copies and as eight random frames. The exact dimension is 12.
 
 | Circuits | Echo | Dimension by vote, per placement | Reversed votes of 128 | Label chi-square per degree |
@@ -34,8 +37,8 @@ noise. It is largest where votes reverse, so one job can show a label-dependent 
 The wires of different placements are uncorrelated within a shot: over 360 pairs the squared correlation is 1.02 times shot noise.
 
 Limits. The outcome is a sample (x, f(x)) of a function that a table holds, so the circuit gives no advantage over reading the table. The vote needs
-about as many shots per label as the contrast demands, and at a contrast near 0.1 it fails. The record already holds a `sign_agreement` against the ideal signs;
-the vote uses none.
+about as many shots per label as the contrast demands, and at a contrast near 0.1 it fails. The records already hold a `sign_agreement` against the ideal signs, and
+the coset-block analysis a `nullity_estimate` that uses them; the vote uses none.
 
 ## Alignment sets are initial segments, up to an affine map
 
@@ -44,10 +47,12 @@ For a pair e_i, e_j of A_n the kernel dimension N counts the aligned pairs {k, k
 **Exact, finite.** For all 42,909 pairs of A_4 to A_8 this subset is an affine image of the initial segment {x < N}. The test looks for a half-space that holds the set, or that the set holds, and
 repeats on the rest one dimension down. So N alone fixes the set up to an affine map, and with it the Walsh spectrum. The algebraic degree is n - 1 - v_2(N) for N > 0, where v_2 is the exponent of 2 in N; the script checks this too.
 
-**Conjecture.** The same holds for every n >= 4. One pair whose set fails the test refutes it. The recursion for the sign rows in [cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md) is the likely route to a proof.
+**Conjecture.** The same holds for every n >= 4. One pair whose set fails the test refutes it. Earlier results give the material for a proof: the recursion of the sign table in
+[cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md), the degrees of the sign rows in [cd-sign-row-anf](../cd-sign-row-anf/README.md), and the bent sign table in gororoba-math `lean/GororobaMath/CayleyDickson/SignBent.lean`.
 
 ## Replay
 
 ```sh
 "$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py --check docs/evidence/a5-kernel-sign-decode/result.json
+"$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py --self-test
 ```
