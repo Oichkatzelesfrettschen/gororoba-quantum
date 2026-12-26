@@ -19,27 +19,32 @@ Measured over the 14 collected jobs of the kernel maps on ibm_fez, ibm_kingston 
 
 The prediction written before the run said that every pooled operand reads exactly. It fails on 12, in four jobs without decoupling.
 
-The job of 2026-12-26 on ibm_kingston, read the same way in a separate exploratory pass outside this script: with an echo, random frames
-or both, the vote gives 12 on every placement, where the ratio gives 10.22 to 12.77. In the fixed form without an echo it fails on three of five, with
-up to 19 of 128 signs reversed. There the contrast of the labels scatters by 18.8 times the shot noise. Reversed signs are therefore a mark of
-coherent errors that one job shows without frames.
+The job of 2026-12-26 on ibm_kingston holds five placements, each with and without an echo, as four fixed copies and as eight random frames. The exact dimension is 12.
+
+| Circuits | Echo | Dimension by vote, per placement | Reversed votes of 128 | Label chi-square per degree |
+|---|---|---|---|---|
+| fixed | off | 12, 11.64, 7.74, 10.84, 12 | 0, 1, 19, 7, 0 | 2.6 to 18.8 |
+| fixed | on | 12 on all five | 0 | 2.3 to 3.2 |
+| frames | off | 12 on all five | 0 | 1.4 to 2.1 |
+| frames | on | 12 on all five | 0 | 1.2 to 2.1 |
+
+The prediction said that all ten fixed cells read 12; three without an echo do not. The chi-square compares the contrast of the 32 labels of an arm with one common contrast and shot
+noise. It is largest where votes reverse, so one job can show a label-dependent error without frames. The frames hold twice the shots of the fixed copies.
+
+The wires of different placements are uncorrelated within a shot: over 360 pairs the squared correlation is 1.02 times shot noise.
 
 Limits. The outcome is a sample (x, f(x)) of a function that a table holds, so the circuit gives no advantage over reading the table. The vote needs
 about as many shots per label as the contrast demands, and at a contrast near 0.1 it fails. The record already holds a `sign_agreement` against the ideal signs;
 the vote uses none.
 
-## Alignment sets look like initial segments
+## Alignment sets are initial segments, up to an affine map
 
-For a pair e_i, e_j of A_n the kernel dimension N counts the aligned pairs {k, k XOR m}, m = i XOR j. That set is a Boolean function on n - 1 bits.
-For all 10,524 pairs of A_4 to A_7:
+For a pair e_i, e_j of A_n the kernel dimension N counts the aligned pairs {k, k XOR m}, m = i XOR j. These pairs form a subset of F_2^(n-1).
 
-- algebraic degree + v_2(N) = n - 1 for N > 0, where v_2 is the exponent of 2 in N;
-- the sorted absolute Walsh spectrum and autocorrelation equal those of the initial segment {x < N}.
+**Exact, finite.** For all 42,909 pairs of A_4 to A_8 this subset is an affine image of the initial segment {x < N}. The test looks for a half-space that holds the set, or that the set holds, and
+repeats on the rest one dimension down. So N alone fixes the set up to an affine map, and with it the Walsh spectrum. The algebraic degree is n - 1 - v_2(N) for N > 0, where v_2 is the exponent of 2 in N; the script checks this too.
 
-A random set of the same size passes the second test in 8 of 972 draws.
-
-**Conjecture.** Every alignment set is an affine image of {x < N}. Equal spectra are necessary and not sufficient. A pair whose set no affine map
-sends to the segment refutes it. The recursion for the sign rows in [cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md) is the likely route to a proof.
+**Conjecture.** The same holds for every n >= 4. One pair whose set fails the test refutes it. The recursion for the sign rows in [cd-sign-pauli-structure](../cd-sign-pauli-structure/README.md) is the likely route to a proof.
 
 ## Replay
 

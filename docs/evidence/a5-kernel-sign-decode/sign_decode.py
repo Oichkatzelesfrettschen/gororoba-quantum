@@ -2,9 +2,9 @@
 
 The ideal law of an operand's circuit gives each value x of the five data bits one selector value f(x). The kernel
 dimension counts those values, so a majority vote of the selector for each x reads it without the ideal signs.
-``jobs`` votes over every collected job of the kernel maps. ``pairs`` compares, for every pair e_i, e_j of A_4 to A_7,
-the alignment set on the n - 1 bits with the initial segment {x < N}: algebraic degree, and the sorted absolute values
-of the Walsh transform and of the autocorrelation. The sign of the second unit cancels. Every number is an integer.
+``jobs`` votes over every collected job of the kernel maps, ``echo_frames_job`` over the job of 2026-12-26. ``pairs``
+decides, for every pair e_i, e_j of A_4 to A_8, whether the alignment set on the n - 1 bits is an affine image of the
+initial segment {x < N}. The sign of the second unit cancels. Every number is an integer.
 
 Usage: "$PYTHON" docs/evidence/a5-kernel-sign-decode/sign_decode.py [--out FILE | --check FILE]
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import functools
 import json
 import sys
 from pathlib import Path
@@ -26,6 +27,8 @@ import cd_core  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 LABELS = 32
+LEVELS = (4, 5, 6, 7, 8)
+KINGSTON = ROOT / "results/live/2026-12-26T055754.280399Z"
 
 
 def votes(plus: Array, minus: Array) -> tuple[Array, Array]:
@@ -71,18 +74,97 @@ def jobs() -> list[dict[str, Any]]:
     return out
 
 
-def hadamard(values: Array) -> Array:
-    out, step = values.copy(), 1
-    while step < len(out):
-        block = out.reshape(-1, 2 * step)
-        low, high = block[:, :step], block[:, step:]
-        out, step = np.concatenate([low + high, low - high], axis=1).ravel(), 2 * step
-    return out
+def forms() -> dict[str, list[str]]:
+    """The two sets of circuits of the job: four fixed copies and eight random frames."""
+    return {"fixed": [f"c{n}" for n in range(4)], "frames": [f"f{n}" for n in range(8)]}
 
 
-def spectra(indicator: Array) -> tuple[bytes, bytes]:
-    walsh = hadamard(1 - 2 * indicator.astype(np.int64))
-    return np.sort(np.abs(walsh)).tobytes(), np.sort(np.abs(hadamard(walsh * walsh))).tobytes()
+def echo_frames_job() -> dict[str, Any]:
+    """The vote on the job of 2026-12-26 for every placement, and the correlation of wires on different placements.
+
+    The last character of a shot is the selector. Ratios are rounded to hundredths and stored as integers.
+    """
+    members = json.loads((KINGSTON / "record.json").read_text(encoding="utf-8"))["groups"][0]["members"]
+    ideal = {m["name"]: np.array([float(p) for p in m["ideal"]]) for m in members if m["name"].startswith("e1pie26")}
+    counts: dict[str, Array] = {}
+    products, circuits = np.zeros((30, 30)), 0
+    for path in sorted(KINGSTON.glob("raw/*/pub_*.json")):
+        name = members[int(path.stem.removeprefix("pub_"))]["name"]
+        if name not in ideal:
+            continue
+        registers = json.loads(path.read_text(encoding="utf-8"))["registers"]
+        shots = np.array([[int(s, 2) for s in registers[f"g0_r{r}_c"]["bitstrings"]] for r in range(5)])
+        counts[name] = np.array([np.bincount(row, minlength=2 * LABELS) for row in shots])
+        wires = np.concatenate([[row >> w & 1 for w in range(6)] for row in shots]).astype(float)
+        products += np.corrcoef(wires)
+        circuits += 1
+    cells = []
+    for form, copies in forms().items():
+        for echo in ("off", "on"):
+            for placement in range(5):
+                wrong, zeros, spread = 0, {}, 0.0
+                for arm in ("cplx-minus", "cplx-plus", "real-minus", "real-plus"):
+                    names = [f"e1pie26-{arm}-{echo}-{c}" for c in copies]
+                    found = sum(counts[n][placement] for n in names)
+                    zero, one = found[0::2], found[1::2]
+                    exact = ideal[names[0]][0::2] > ideal[names[0]][1::2]
+                    right, total = np.where(exact, zero, one), zero + one
+                    share = right.sum() / total.sum()
+                    spread += float(((right - share * total) ** 2 / (share * (1 - share) * total)).sum())
+                    wrong += int(((zero > one) != exact).sum())
+                    zeros[arm] = int((zero > one).sum())
+                c, r = zeros["cplx-plus"] - zeros["cplx-minus"], zeros["real-plus"] - zeros["real-minus"]
+                cells.append(
+                    {
+                        "form": form,
+                        "echo": echo,
+                        "placement": placement,
+                        "dimension_hundredths": round(800 + 800 * (c - r) / (c + r)),
+                        "wrong_votes_of_128": wrong,
+                        "label_chi_square_per_degree_hundredths": round(100 * spread / (4 * (LABELS - 1))),
+                    }
+                )
+    apart = [(a, b) for a in range(30) for b in range(a + 1, 30) if a // 6 != b // 6]
+    mean = np.array([products[a, b] / circuits for a, b in apart])
+    shots_total = circuits * int(counts[next(iter(counts))][0].sum())
+    return {
+        "run": KINGSTON.name,
+        "exact_dimension": 12,
+        "cells": cells,
+        "wire_pairs_on_different_placements": len(apart),
+        "wire_correlation_chi_square_per_degree_hundredths": round(100 * float((mean**2).mean()) * shots_total),
+    }
+
+
+@functools.cache
+def half_spaces(bits: int) -> Array:
+    """Row u holds the parity of u AND x for every x of F_2^bits."""
+    return np.array([[(u & x).bit_count() & 1 for x in range(1 << bits)] for u in range(1 << bits)])
+
+
+@functools.cache
+def segment_image(key: bytes, bits: int) -> bool:
+    """Whether the set with this indicator is an affine image of the initial segment of its size.
+
+    A segment of at most half the space lies in a half-space, a larger one contains one, and the rest is a segment of
+    the half-space. An affine map between two subsets of a half-space extends to it, so any fitting half-space decides.
+    """
+    values = np.frombuffer(key, np.uint8).astype(np.int64)
+    size, half = int(values.sum()), len(values) // 2
+    if size in (0, 1, len(values) - 1, len(values)):
+        return True
+    planes = half_spaces(bits)
+    odd = planes @ values
+    for u in range(1, len(values)):
+        for side, inside in ((1, int(odd[u])), (0, size - int(odd[u]))):
+            if inside not in (size, half):
+                continue
+            points = np.flatnonzero(planes[u] == (side if inside == size else 1 - side))
+            pivot = u.bit_length() - 1
+            rest = np.zeros(half, np.uint8)
+            rest[(points & ((1 << pivot) - 1)) | (points >> (pivot + 1) << pivot)] = values[points]
+            return segment_image(rest.tobytes(), bits - 1)
+    return False
 
 
 def degree(indicator: Array) -> int:
@@ -101,10 +183,9 @@ def sign_table(level: int) -> Array:
 
 def pairs(level: int) -> dict[str, Any]:
     size = 1 << level
-    table, half, k = sign_table(level), size // 2, np.arange(size)
-    segment = {n: spectra(np.arange(half) < n) for n in range(half + 1)}
+    table, k = sign_table(level), np.arange(size)
     count: collections.Counter[tuple[int, int]] = collections.Counter()
-    differ = 0
+    other = 0
     for i in range(1, size):
         for j in range(i + 1, size):
             m = i ^ j
@@ -113,11 +194,11 @@ def pairs(level: int) -> dict[str, Any]:
             aligned = signs[low] == signs[low ^ m]
             n = int(aligned.sum())
             count[n, degree(aligned)] += 1
-            differ += spectra(aligned) != segment[n]
+            other += not segment_image(aligned.astype(np.uint8).tobytes(), level - 1)
     return {
         "algebra": f"A_{level}",
         "pairs": sum(count.values()),
-        "spectra_differ_from_the_segment": differ,
+        "not_an_affine_image_of_the_segment": other,
         "degree_plus_two_adic_valuation_is_not_bits": sum(
             c for (n, d), c in count.items() if n and d + (n & -n).bit_length() - 1 != level - 1
         ),
@@ -130,7 +211,12 @@ def main() -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--check", type=Path)
     args = parser.parse_args()
-    record = {"schema": "kernel-sign-decode-v1", "jobs": jobs(), "pairs": [pairs(n) for n in (4, 5, 6, 7)]}
+    record = {
+        "schema": "kernel-sign-decode-v1",
+        "jobs": jobs(),
+        "echo_frames_job": echo_frames_job(),
+        "pairs": [pairs(n) for n in LEVELS],
+    }
     text = json.dumps(record, indent=1) + "\n"
     if args.check:
         same = args.check.read_text(encoding="utf-8") == text
