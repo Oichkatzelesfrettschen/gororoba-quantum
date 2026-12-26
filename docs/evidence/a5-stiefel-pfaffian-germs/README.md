@@ -276,8 +276,9 @@ A wider search on 2026-11-22 and 2026-11-23 found no answer either. It covered:
 
 - the works citing math/0512517: twelve in OpenAlex and thirteen in Semantic Scholar. Ten works are in both lists.
   OpenAlex alone lists BCDI II (math/0702075) and Latre's 2019 thesis on hypercomplex algebras for computation.
-  Semantic Scholar alone lists Koebisu's sedenion paper (arXiv 2512.13002), a report on hypercomputation dated 2007
-  (CERFACS TR/PA/03/34, identified below) and a 2003 paper on Siegel modular forms, a false match. Zhilina's arXiv 2611.20105 on Barnes-Wall
+  Semantic Scholar alone lists Koebisu's sedenion paper (arXiv 2512.13002), a report on hypercomputation that it dates
+  2007 (CERFACS TR/PA/03/34 of 2003, identified below) and a 2003 paper on Siegel modular forms, a false match.
+  Zhilina's arXiv 2611.20105 on Barnes-Wall
   lattices concerns lattice closure and cites the preprint in a background range citation ("Moreno [15-17]"). Latre's
   thesis cites it only for the count of distinct eigenvalues of L_x^2 (Moreno's Section 3). Both were filed in
   gororoba-documents-private with transcriptions on 2026-11-23. Every citing passage with a transcription was read. Zhilina's papers (arXiv
