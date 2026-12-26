@@ -10281,6 +10281,47 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-kernel-echo-and-frames-both",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dcnlit9kg2os73eqv7ig of 2026-12-26 on five placements of ibm_kingston, an echo in the waits raises the contrast of the six-qubit A_5 kernel circuit e1pie26 by 0.037 in its fixed form and by 0.037 in eight random Pauli frames, where the rule fixed before the run needs 0.020 and 0.021. With the echo the frames still scatter 1.95 times as much as equal circuits, where the rule needs 1.71. The rule reads both: steady phases of the waits lower the contrast, and errors remain that act differently in each frame.",
+      "boundary": "One job, one calibration, five placements, one circuit; the errors hold the noise within the job and not the scatter between placements. The scatter of the frames does not name its cause: phase errors of the gates, a ZZ phase that the echo leaves, or leakage. In the simulation of the case, offsets alone of 10 and 20 kHz, whose contrasts enclose the measured one, read as both in 1 and 22 of 400 trials. With echo and frames the contrast is 0.365 where the calibrated model gives 0.398. Without the third placement the gain of the fixed form is 0.0206.",
+      "documents": [
+        "results/live/2026-12-26T055754.280399Z/RESULT.md",
+        "results/live/2026-12-26T012736.461313Z/CASE.md",
+        "docs/archive/reviews/kernel-echo-frames/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-26T055754.280399Z/collect.json",
+          "sha256": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926"
+        },
+        {
+          "path": "results/live/2026-12-26T055754.280399Z/analysis.json",
+          "sha256": "08e585dfa522776c2c52e0039787c9fd3388f36fbedbe4f731353f83ab6b1bf6"
+        },
+        {
+          "path": "results/live/2026-12-26T012736.461313Z/CASE.md",
+          "sha256": "2cd00f8adddb55d6990f5a6bd3251aa228525dc135c2de8e0699428f12cab7ba"
+        },
+        {
+          "path": "results/live/2026-12-26T012736.461313Z/simulation.json",
+          "sha256": "d084e9eef10350bce26814f7c8d54c2179c073a2a5d9e02f787832bf719ace22"
+        }
+      ],
+      "gates": {
+        "core-ibm-echo-frames-analysis": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-kernel-echo-frames"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
