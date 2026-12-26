@@ -1,0 +1,43 @@
+# Reviews of the echo and frame crossing on ibm_kingston
+
+Subject: `gororoba_quantum/kernel_echo_frames.py`, `scripts/kernel_echo_frames_rule.py`, `scripts/kernel_echo_frames_check.py` and the case
+`results/live/2026-12-26T012736.461313Z/`, gororoba-quantum pull request 1489, tier T3. Each reader worked in a separate worktree of the named commit.
+
+## Gemini 4 Neon (high), head 5cd17f712: stopped by its time limit
+
+The session ended after 30 minutes without a report. Its computations were kept and repeated; the design of that head had three operands and 244 circuits.
+
+| Finding | Disposition |
+|---|---|
+| The estimate lacks the measured time per shot: 31 s would have been 40 s | Fixed: 9.2 microseconds per shot, fitted to retained jobs |
+| The check admits plans beside the case | Fixed: the check compares circuits, device, delay, placements and price |
+| An x pulse 0.05 rad too long turns a wait error into the reading "frames" in 256 of 256 trials | Fixed: the two pulses turn in opposite senses; the cause is in the power table |
+| Scatter between frames gives a false gain in up to 8 percent of the trials | Fixed in part at 93942f110, and in full below |
+| The sign of a contrast is ignored | Fixed: signed contrasts |
+| Simultaneous echoes leave the ZZ phase of neighbors | Fixed: neighbors play them at different times |
+| The two four-qubit operands cost more than half of the job and decide nothing | Adopted: one operand, 104 circuits |
+
+## Gemini 4 Neon (high), head 93942f110: fix first
+
+| Finding | Disposition |
+|---|---|
+| The fixed form is one draw from the frames, so three standard errors of the frames' gain are one standard deviation: up to 0.16 false readings | Fixed: that comparison decides nothing now. The scatter of the frames against that of equal circuits reads the gates |
+| Eight frames need Student's law | Fixed |
+| The frames with an echo against the fixed form with an echo would separate waits from waits with gates | Adopted as the scatter of the frames with an echo, which gives four readings |
+| Echo and both lead to one next step | Fixed: four readings, four steps |
+| No two waits of neighbors start and end together; 35.5 percent of the shared ZZ stays, and 42 waits take no echo | Confirmed by a second count (35.9 and 42 of 94) and stated in the case. The power table holds this ZZ |
+| `T1` is named and never applied | Fixed: the constant is gone, and the script and the case say dephasing |
+| The simulation draws shot noise without excess | Fixed: the second setting draws 1.54 times the shot noise |
+| The second verdict omits the scatter of the frames | Removed with the verdict |
+| Two x pulses raise a selector error by 0.13 points on this device | Adopted: planted at that size, it changes no reading |
+| A wrong angle of sx and a phase of the x pulses are not planted | Adopted: both are in the table |
+| The price constants miss 10 of 40 retained runs | The case names the filter and the misses |
+| A job can be charged above 30 s | Stated: the ceiling bounds the execution, at most 32 s are charged |
+| The check ignores ceilings, reserve, names of circuits, qubits of the circuits, the coupler flag, unequal lengths, dt and the error of a single bit | Fixed: each is refused and has a test |
+| `exposure_holds` ignores shots per circuit | Fixed: refused. The other named settings are held by the check, which reads the plan |
+| The analysis ignores custody and calibration, and names no excluded placement | Fixed, with a test |
+| Tests compare sums of time, not start times | Fixed: the start of every sx and cz is compared |
+| Five placements at one calibration do not decide how all later jobs are built | Adopted: the case limits the reading to these qubits at that time, and the next job repeats the plain cell |
+| Drift within the job | Adopted: the analysis reports the contrast by copy |
+| The factor 1.54 comes from Garnet | The rule now takes the noise from the job's own copies; 1.54 stays as a planted size |
+| Detuning acts after an instant gate, and 24 devices serve all trials | Kept as a limit of the simulation: a gate acts at its start, and the phase of its own 8 or 17 dt follows it. The trials draw five or four of 24 devices, so their shares hold the scatter of that pool. The case calls the planted sizes assumptions |

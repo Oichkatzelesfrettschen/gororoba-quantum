@@ -3,8 +3,8 @@
   "provider": "ibm",
   "case_id": "kingston-kernel-echo-frames",
   "hypothesis": "Phase errors that arise in the waits lower the contrast of the six-qubit kernel circuit e1pie26 on Kingston, so an echo pulse raises it.",
-  "observable_primary_source": "scripts/kernel_echo_frames_rule.py gain and verdict, on gororoba_quantum/kernel_echo_frames.py circuits",
-  "falsifier": "The gain on e1pie26 reads none or frames: an echo pulse raises the contrast neither in the fixed nor in the random form by 3 SE and 0.02.",
+  "observable_primary_source": "scripts/kernel_echo_frames_rule.py reading, on gororoba_quantum/kernel_echo_frames.py circuits",
+  "falsifier": "The reading is none or gates: an echo pulse raises the contrast neither in the fixed form nor in the random frames by 0.02 and beyond chance (probability 0.00135).",
   "why_cheaper_substrate_fails": "The calibrated Aer model holds loss, relaxation and readout and no phase error, so it reads none in every cell; only the device supplies frequency offsets, ZZ coupling and the phase errors of its CZ gates.",
   "backend": "ibm_kingston",
   "shots": 4096,
@@ -20,7 +20,7 @@
     "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#62"
   ],
   "preregistered_readings": [
-    "Gain (none, echo, frames, both) from the contrast of four cells paired over the placements decides; verdict (quiet, unread, echo, frames, either, both together, neither) from the mean square of the imbalance is a second reading"
+    "none, waits, gates or both: waits if the echo raises the contrast c_C + c_R, gates if the frames with an echo scatter more than equal circuits"
   ],
   "void_rules": [
     "Incomplete custody, a calibration change within the job, or a gate on a placement with another duration than the circuits assume",

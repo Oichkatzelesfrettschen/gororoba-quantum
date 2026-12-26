@@ -1,507 +1,419 @@
 {
- "schema": "kernel-echo-frames-simulation-v5",
- "trials": 256,
- "cells": [
+ "schema": "kernel-echo-frames-simulation-v6",
+ "trials": 400,
+ "contrast_cells": [
   "off fixed",
   "off random",
   "on fixed",
   "on random"
  ],
  "planted": {
-  "gate and relaxation errors alone": {
-   "4": {
-    "verdicts": {
-     "quiet": 256
+  "none": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.415,
+    0.415
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 2,
+      "none": 398
+     }
     },
-    "gains": {
-     "none": 256
-    },
-    "square": [
-     7e-06,
-     9e-06,
-     1.7e-05,
-     3e-06
-    ],
-    "contrast": [
-     0.423,
-     0.423,
-     0.415,
-     0.414
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "quiet": 256
-    },
-    "gains": {
-     "none": 256
-    },
-    "square": [
-     1e-06,
-     1.2e-05,
-     1.4e-05,
-     1.1e-05
-    ],
-    "contrast": [
-     0.423,
-     0.422,
-     0.415,
-     0.414
-    ]
-   }
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
   },
   "waits: offsets of 20 kHz": {
-   "4": {
-    "verdicts": {
-     "both together": 2,
-     "either": 201,
-     "frames": 23,
-     "neither": 1,
-     "quiet": 28,
-     "unread": 1
+   "expected": "waits",
+   "contrast": [
+    0.207,
+    0.263,
+    0.386,
+    0.403
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 18,
+      "waits": 382
+     }
     },
-    "gains": {
-     "both": 203,
-     "echo": 53
-    },
-    "square": [
-     0.00511,
-     -6.6e-05,
-     0.000725,
-     6e-06
-    ],
-    "contrast": [
-     0.188,
-     0.256,
-     0.38,
-     0.403
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "both together": 1,
-     "either": 216,
-     "frames": 31,
-     "neither": 2,
-     "quiet": 5,
-     "unread": 1
-    },
-    "gains": {
-     "both": 214,
-     "echo": 42
-    },
-    "square": [
-     0.004974,
-     -4.3e-05,
-     0.000724,
-     5e-06
-    ],
-    "contrast": [
-     0.191,
-     0.257,
-     0.38,
-     0.403
-    ]
-   }
-  },
-  "waits: ZZ of 40 kHz": {
-   "4": {
-    "verdicts": {
-     "quiet": 256
-    },
-    "gains": {
-     "both": 179,
-     "echo": 7,
-     "frames": 30,
-     "none": 40
-    },
-    "square": [
-     0.000214,
-     4.1e-05,
-     5.8e-05,
-     7e-06
-    ],
-    "contrast": [
-     0.36,
-     0.396,
-     0.398,
-     0.406
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "quiet": 256
-    },
-    "gains": {
-     "both": 195,
-     "echo": 3,
-     "frames": 33,
-     "none": 25
-    },
-    "square": [
-     0.000216,
-     3.3e-05,
-     4.9e-05,
-     2e-06
-    ],
-    "contrast": [
-     0.36,
-     0.396,
-     0.398,
-     0.406
-    ]
-   }
-  },
-  "gates: phases of 0.04 rad": {
-   "4": {
-    "verdicts": {
-     "both together": 8,
-     "frames": 154,
-     "neither": 8,
-     "quiet": 86
-    },
-    "gains": {
-     "frames": 235,
-     "none": 21
-    },
-    "square": [
-     0.002085,
-     5e-05,
-     0.002012,
-     4.6e-05
-    ],
-    "contrast": [
-     0.292,
-     0.362,
-     0.286,
-     0.355
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "both together": 11,
-     "frames": 186,
-     "neither": 10,
-     "quiet": 49
-    },
-    "gains": {
-     "frames": 240,
-     "none": 16
-    },
-    "square": [
-     0.002162,
-     4.6e-05,
-     0.002063,
-     5.4e-05
-    ],
-    "contrast": [
-     0.29,
-     0.36,
-     0.284,
-     0.353
-    ]
-   }
-  },
-  "waits and gates": {
-   "4": {
-    "verdicts": {
-     "both together": 4,
-     "either": 88,
-     "frames": 109,
-     "neither": 4,
-     "quiet": 50,
-     "unread": 1
-    },
-    "gains": {
-     "both": 216,
-     "echo": 40
-    },
-    "square": [
-     0.003421,
-     2e-06,
-     0.002026,
-     5.9e-05
-    ],
-    "contrast": [
-     0.192,
-     0.271,
-     0.306,
-     0.369
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "both together": 5,
-     "either": 85,
-     "frames": 138,
-     "neither": 2,
-     "quiet": 26
-    },
-    "gains": {
-     "both": 227,
-     "echo": 29
-    },
-    "square": [
-     0.003355,
-     -3e-05,
-     0.002052,
-     5.4e-05
-    ],
-    "contrast": [
-     0.196,
-     0.272,
-     0.304,
-     0.37
-    ]
-   }
-  },
-  "waits of 20 kHz, x pulses 0.05 rad too long": {
-   "4": {
-    "verdicts": {
-     "both together": 2,
-     "either": 207,
-     "frames": 29,
-     "quiet": 16,
-     "unread": 2
-    },
-    "gains": {
-     "both": 247,
-     "echo": 9
-    },
-    "square": [
-     0.004889,
-     2.9e-05,
-     0.000463,
-     1.8e-05
-    ],
-    "contrast": [
-     0.163,
-     0.254,
-     0.382,
-     0.406
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "both together": 1,
-     "echo": 1,
-     "either": 216,
-     "frames": 31,
-     "quiet": 7
-    },
-    "gains": {
-     "both": 249,
-     "echo": 7
-    },
-    "square": [
-     0.004716,
-     2.1e-05,
-     0.000522,
-     1.4e-05
-    ],
-    "contrast": [
-     0.16,
-     0.255,
-     0.381,
-     0.406
-    ]
-   }
-  },
-  "x pulses 0.05 rad too long": {
-   "4": {
-    "verdicts": {
-     "quiet": 256
-    },
-    "gains": {
-     "none": 256
-    },
-    "square": [
-     5e-06,
-     4e-06,
-     -2e-06,
-     -0.0
-    ],
-    "contrast": [
-     0.423,
-     0.423,
-     0.415,
-     0.414
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "quiet": 256
-    },
-    "gains": {
-     "none": 256
-    },
-    "square": [
-     1.3e-05,
-     9e-06,
-     1.3e-05,
-     7e-06
-    ],
-    "contrast": [
-     0.422,
-     0.423,
-     0.415,
-     0.414
-    ]
-   }
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 3,
+      "waits": 397
+     }
+    }
+   ]
   },
   "waits: offsets of 10 kHz": {
-   "4": {
-    "verdicts": {
-     "both together": 5,
-     "echo": 1,
-     "either": 84,
-     "frames": 13,
-     "neither": 1,
-     "quiet": 152
+   "expected": "waits",
+   "contrast": [
+    0.345,
+    0.373,
+    0.408,
+    0.413
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 1,
+      "none": 1,
+      "waits": 398
+     }
     },
-    "gains": {
-     "both": 96,
-     "echo": 120,
-     "none": 40
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 2,
+      "none": 11,
+      "waits": 387
+     }
+    }
+   ]
+  },
+  "waits: ZZ of 40 kHz": {
+   "expected": "waits",
+   "contrast": [
+    0.355,
+    0.394,
+    0.395,
+    0.403
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 7,
+      "none": 43,
+      "waits": 350
+     }
     },
-    "square": [
-     0.001759,
-     1.2e-05,
-     0.000104,
-     4e-06
-    ],
-    "contrast": [
-     0.363,
-     0.38,
-     0.409,
-     0.412
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "both together": 3,
-     "echo": 1,
-     "either": 99,
-     "frames": 17,
-     "neither": 2,
-     "quiet": 134
-    },
-    "gains": {
-     "both": 96,
-     "echo": 129,
-     "none": 31
-    },
-    "square": [
-     0.001846,
-     1.6e-05,
-     0.00011,
-     1e-05
-    ],
-    "contrast": [
-     0.364,
-     0.382,
-     0.409,
-     0.412
-    ]
-   }
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 1,
+      "none": 60,
+      "waits": 339
+     }
+    }
+   ]
   },
   "waits: ZZ of 20 kHz": {
-   "4": {
-    "verdicts": {
-     "quiet": 256
+   "expected": "waits",
+   "contrast": [
+    0.407,
+    0.416,
+    0.41,
+    0.411
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 1,
+      "none": 398,
+      "waits": 1
+     }
     },
-    "gains": {
-     "both": 7,
-     "echo": 3,
-     "frames": 15,
-     "none": 231
-    },
-    "square": [
-     2.1e-05,
-     1.5e-05,
-     5.4e-05,
-     5e-06
-    ],
-    "contrast": [
-     0.404,
-     0.415,
-     0.41,
-     0.411
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "quiet": 256
-    },
-    "gains": {
-     "both": 5,
-     "echo": 2,
-     "frames": 6,
-     "none": 243
-    },
-    "square": [
-     3.8e-05,
-     7e-06,
-     6e-05,
-     6e-06
-    ],
-    "contrast": [
-     0.405,
-     0.415,
-     0.41,
-     0.411
-    ]
-   }
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 2,
+      "none": 396,
+      "waits": 2
+     }
+    }
+   ]
   },
-  "gates: phases of 0.02 rad": {
-   "4": {
-    "verdicts": {
-     "both together": 2,
-     "frames": 19,
-     "neither": 2,
-     "quiet": 233
+  "gates: phases of 0.04 rad per cz": {
+   "expected": "gates",
+   "contrast": [
+    0.265,
+    0.357,
+    0.26,
+    0.35
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 400
+     }
     },
-    "gains": {
-     "frames": 130,
-     "none": 126
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 363,
+      "none": 37
+     }
+    }
+   ]
+  },
+  "gates: phases of 0.02 rad per cz": {
+   "expected": "gates",
+   "contrast": [
+    0.383,
+    0.406,
+    0.376,
+    0.399
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 45,
+      "none": 355
+     }
     },
-    "square": [
-     0.000604,
-     1.9e-05,
-     0.000581,
-     2.1e-05
-    ],
-    "contrast": [
-     0.378,
-     0.402,
-     0.371,
-     0.394
-    ]
-   },
-   "5": {
-    "verdicts": {
-     "both together": 5,
-     "frames": 22,
-     "neither": 5,
-     "quiet": 224
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 9,
+      "none": 391
+     }
+    }
+   ]
+  },
+  "gates: each sx 0.02 rad too long": {
+   "expected": "gates",
+   "contrast": [
+    0.301,
+    0.398,
+    0.295,
+    0.39
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "gates": 239,
+      "none": 161
+     }
     },
-    "gains": {
-     "frames": 124,
-     "none": 132
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "gates": 55,
+      "none": 345
+     }
+    }
+   ]
+  },
+  "offsets of 15 kHz and phases of 0.03 rad": {
+   "expected": "both",
+   "contrast": [
+    0.232,
+    0.298,
+    0.322,
+    0.374
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 351,
+      "waits": 49
+     }
     },
-    "square": [
-     0.000573,
-     2.1e-05,
-     0.00055,
-     2.3e-05
-    ],
-    "contrast": [
-     0.381,
-     0.402,
-     0.373,
-     0.394
-    ]
-   }
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 187,
+      "waits": 213
+     }
+    }
+   ]
+  },
+  "offsets of 10 kHz and phases of 0.02 rad": {
+   "expected": "both",
+   "contrast": [
+    0.33,
+    0.367,
+    0.378,
+    0.399
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 54,
+      "gates": 3,
+      "none": 22,
+      "waits": 321
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 11,
+      "gates": 2,
+      "none": 46,
+      "waits": 341
+     }
+    }
+   ]
+  },
+  "x pulses 0.05 rad too long": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.415,
+    0.415
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
+  },
+  "x pulses with a phase of 0.03 rad": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.415,
+    0.415
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
+  },
+  "x pulses that lose 0.00065": {
+   "expected": "none",
+   "contrast": [
+    0.423,
+    0.423,
+    0.394,
+    0.394
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "none": 400
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "none": 400
+     }
+    }
+   ]
+  },
+  "offsets of 20 kHz, x pulses 0.05 rad too long": {
+   "expected": "waits",
+   "contrast": [
+    0.206,
+    0.271,
+    0.385,
+    0.406
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 10,
+      "waits": 390
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 4,
+      "waits": 396
+     }
+    }
+   ]
+  },
+  "offsets of 20 kHz, x pulses that lose 0.00065": {
+   "expected": "waits",
+   "contrast": [
+    0.186,
+    0.233,
+    0.363,
+    0.383
+   ],
+   "settings": [
+    {
+     "placements": 5,
+     "noise": 1.0,
+     "readings": {
+      "both": 23,
+      "waits": 377
+     }
+    },
+    {
+     "placements": 4,
+     "noise": 1.54,
+     "readings": {
+      "both": 3,
+      "waits": 397
+     }
+    }
+   ]
   }
  }
 }
