@@ -45,5 +45,5 @@ obstructions of the size-2 record stand, and a register encoding and the DQC1 in
 
 ## Next
 
-Run n = 6 exhaustively (running), the irreducible decomposition of every class at n = 5 and 6 in exact arithmetic, n = 7
+Run the irreducible decomposition of every class at n = 5 and 6 in exact arithmetic, n = 7
 on the workstation, and the count of so(8) blocks per level, which tests whether the so(8) case persists.

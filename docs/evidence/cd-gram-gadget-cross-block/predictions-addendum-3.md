@@ -14,4 +14,3 @@ perfect, rank at most 4, irreducible). That argument is checked on one gadget; a
 irreducibility on every such block. No block of size 16 or more reaches dimension 28 or more at n = 5 or 6. 504 = 3 * 168
 suggests three orbits of the 168 unit permutations of the sign-table group at n = 5; the orbits are not computed.
 
-n = 7 runs on this host (the workstation answered "no route to host" at 2026-12-26T17:30Z).
