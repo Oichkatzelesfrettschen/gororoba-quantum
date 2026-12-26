@@ -53,3 +53,9 @@ The Advisor overturned no disposition and checked the corrected step 3 (K b = (b
 4. **Full lanes on the final head.** Fixed: the link checker, lint and types ran on the final head.
 5. **Reviewer credit and an unreproduced experiment in the README.** Fixed: the README keeps evidence labels only; the
    experiment moved to this record; the coordinate notation reads K (-u + v).
+
+## Codex, one hosted round, on 758464209
+
+1. **P1: unmarked tests compare the retained source digests** (AGENTS.md, record integrity on bounded fixtures). Confirmed.
+   Fixed: the validate tests, the tamper cases included, run on a copy of the stored record carrying the present digests;
+   the digest comparison is one audit test, beside the core-cd-gram-level-spacing gate.

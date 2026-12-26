@@ -114,8 +114,20 @@ def test_one_stored_sample_is_reproduced() -> None:
     expect(row, {key: values[0] for key, values in stored()["samples"]["8"].items()})
 
 
-def test_the_stored_record_is_valid_and_in_layout() -> None:
+def current(result: dict[str, Any]) -> dict[str, Any]:
+    """A copy of the stored record with the present source digests: validate then tests structure, not provenance."""
+    copied = copy.deepcopy(result)
+    copied["sources"] = record.sources()
+    return copied
+
+
+@pytest.mark.audit
+def test_the_stored_sources_match_the_present_bytes() -> None:
     record.validate(stored())
+
+
+def test_the_stored_record_is_valid_and_in_layout() -> None:
+    record.validate(current(stored()))
     expect(record.serialize(stored()), RESULT.read_text(encoding="utf-8"))
 
 
@@ -148,7 +160,7 @@ def tamper_seed(r: dict[str, Any]) -> None:
     "change", [tamper_sample, tamper_verdict, tamper_count, tamper_exact, tamper_commutant, tamper_seed]
 )
 def test_validate_rejects_a_changed_record(change: Any) -> None:
-    changed = copy.deepcopy(stored())
+    changed = current(stored())
     change(changed)
     with pytest.raises(RuntimeError):
         record.validate(changed)
