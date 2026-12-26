@@ -1,0 +1,1216 @@
+{
+ "schema": "iqm-center-dropout-v2",
+ "runs": [
+  "results/iqm/runs/2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
+  "results/iqm/runs/2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b"
+ ],
+ "deviance_by_start": {
+  "pulse": [
+   12625,
+   12625,
+   12625,
+   12625
+  ],
+  "beside": [
+   12319,
+   12319,
+   12319,
+   12319
+  ],
+  "beside, dropout": [
+   7974,
+   7974,
+   7974,
+   7974
+  ],
+  "beside, scrambled": [
+   8594,
+   8594,
+   8594,
+   8594
+  ],
+  "beside, dropout, scrambled": [
+   6309,
+   6309,
+   6309,
+   6309
+  ],
+  "beside, dropout, scrambled per CZ": [
+   6376,
+   6376,
+   6376,
+   6376
+  ],
+  "pulse, dropout, scrambled": [
+   6644,
+   6644,
+   6644,
+   6644
+  ],
+  "pulse, beside, dropout, scrambled": [
+   6305,
+   6305,
+   6305,
+   6305
+  ],
+  "beside, dropout, scrambled, leaking": [
+   5852,
+   5852,
+   5852,
+   5852
+  ]
+ },
+ "models": {
+  "couplers": {
+   "parameters": {
+    "cz:0": 0.02489,
+    "cz:1": 0.02549,
+    "cz:3": 0.02498,
+    "t1:0": 18.35675,
+    "t1:1": 12.75772,
+    "t1:3": 10.27701,
+    "t2:0": 3.52223,
+    "t2:1": 3.8509,
+    "t2:3": 4.0035,
+    "leaf:0": 0.01998,
+    "leaf:1": 0.00335,
+    "leaf:3": 0.00833,
+    "center:0": 0.0199,
+    "center:1": 4e-05,
+    "center:3": 0.00439,
+    "pair:0": 0.01619,
+    "pair:1": 0.01181,
+    "pair:3": 0.01222
+   },
+   "probe_deviance": 19592,
+   "probe_pearson": 26481,
+   "probe_freedom": 942,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.214,
+     "s808": 0.15
+    },
+    {
+     "s124": -0.203,
+     "s808": 0.181
+    }
+   ],
+   "center_scatter": [
+    0.053,
+    0.057
+   ],
+   "center_neighbor_correlation": [
+    -0.08,
+    -0.13
+   ],
+   "leaves_wrong_together": 108
+  },
+  "center pulses": {
+   "parameters": {
+    "cz:0": 0.01322,
+    "cz:1": 0.01389,
+    "cz:3": 0.01428,
+    "t1:0": 13.54204,
+    "t1:1": 10.07106,
+    "t1:3": 8.65814,
+    "t2:0": 3.42776,
+    "t2:1": 3.80994,
+    "t2:3": 3.97993,
+    "leaf:0": 0.02008,
+    "leaf:1": 0.00313,
+    "leaf:3": 0.00823,
+    "center:0": 0.0,
+    "center:1": 0.0,
+    "center:3": 0.0,
+    "pair:0": 0.0143,
+    "pair:1": 0.01106,
+    "pair:3": 0.01048,
+    "pulse": 0.01208
+   },
+   "probe_deviance": 13707,
+   "probe_pearson": 21095,
+   "probe_freedom": 941,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.262,
+     "s808": 0.116
+    },
+    {
+     "s124": -0.251,
+     "s808": 0.147
+    }
+   ],
+   "center_scatter": [
+    0.047,
+    0.052
+   ],
+   "center_neighbor_correlation": [
+    -0.06,
+    -0.13
+   ],
+   "leaves_wrong_together": 75
+  },
+  "center dropout": {
+   "parameters": {
+    "cz:0": 0.0135,
+    "cz:1": 0.01405,
+    "cz:3": 0.01486,
+    "t1:0": 13.45275,
+    "t1:1": 9.84688,
+    "t1:3": 8.53965,
+    "t2:0": 4.13638,
+    "t2:1": 4.46357,
+    "t2:3": 4.6629,
+    "leaf:0": 0.01835,
+    "leaf:1": 0.00156,
+    "leaf:3": 0.00727,
+    "center:0": 0.0,
+    "center:1": 0.0,
+    "center:3": 0.0,
+    "pair:0": 0.01256,
+    "pair:1": 0.00889,
+    "pair:3": 0.0075,
+    "pulse": 0.01016,
+    "dropout": 0.0688
+   },
+   "probe_deviance": 10284,
+   "probe_pearson": 16259,
+   "probe_freedom": 940,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.146,
+     "s808": 0.1
+    },
+    {
+     "s124": -0.135,
+     "s808": 0.131
+    }
+   ],
+   "center_scatter": [
+    0.032,
+    0.037
+   ],
+   "center_neighbor_correlation": [
+    -0.13,
+    -0.15
+   ],
+   "leaves_wrong_together": 76
+  },
+  "pulse": {
+   "parameters": {
+    "cz:0": 0.01783,
+    "cz:1": 0.01877,
+    "cz:3": 0.02073,
+    "t1:0": 12.84993,
+    "t1:1": 9.24558,
+    "t1:3": 7.51734,
+    "t2:0": 3.62406,
+    "t2:1": 3.52906,
+    "t2:3": 3.66992,
+    "leaf:0": 0.02301,
+    "leaf:1": 0.00244,
+    "leaf:3": 0.00715,
+    "pair:0": 0.01545,
+    "pair:1": 0.01076,
+    "pair:3": 0.00946,
+    "pulse": 0.01128
+   },
+   "probe_deviance": 12625,
+   "probe_pearson": 16960,
+   "probe_freedom": 944,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.417,
+     "s808": 0.078
+    },
+    {
+     "s124": -0.406,
+     "s808": 0.109
+    }
+   ],
+   "center_scatter": [
+    0.047,
+    0.052
+   ],
+   "center_neighbor_correlation": [
+    -0.04,
+    -0.14
+   ],
+   "leaves_wrong_together": 108
+  },
+  "beside": {
+   "parameters": {
+    "cz:0": 0.01652,
+    "cz:1": 0.02008,
+    "cz:3": 0.02064,
+    "t1:0": 12.3032,
+    "t1:1": 9.56811,
+    "t1:3": 7.47779,
+    "t2:0": 3.6211,
+    "t2:1": 3.58509,
+    "t2:3": 3.64322,
+    "leaf:0": 0.01942,
+    "leaf:1": 0.00616,
+    "leaf:3": 0.00616,
+    "pair:0": 0.01169,
+    "pair:1": 0.01345,
+    "pair:3": 0.0094,
+    "beside:0": 0.03796,
+    "beside:1": 0.00474,
+    "beside:3": 0.02353
+   },
+   "probe_deviance": 12319,
+   "probe_pearson": 16635,
+   "probe_freedom": 942,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.492,
+     "s808": 0.126
+    },
+    {
+     "s124": -0.481,
+     "s808": 0.157
+    }
+   ],
+   "center_scatter": [
+    0.045,
+    0.049
+   ],
+   "center_neighbor_correlation": [
+    0.02,
+    -0.11
+   ],
+   "leaves_wrong_together": 107
+  },
+  "beside, dropout": {
+   "parameters": {
+    "cz:0": 0.01631,
+    "cz:1": 0.01972,
+    "cz:3": 0.02025,
+    "t1:0": 12.3746,
+    "t1:1": 9.50511,
+    "t1:3": 7.45884,
+    "t2:0": 5.1564,
+    "t2:1": 5.54912,
+    "t2:3": 5.50622,
+    "leaf:0": 0.01181,
+    "leaf:1": 0.00196,
+    "leaf:3": 0.0041,
+    "pair:0": 0.00592,
+    "pair:1": 0.00654,
+    "pair:3": 0.00295,
+    "beside:0": 0.02845,
+    "beside:1": 0.0,
+    "beside:3": 0.01194,
+    "dropout": 0.14212,
+    "one": 0.68787
+   },
+   "probe_deviance": 7974,
+   "probe_pearson": 11145,
+   "probe_freedom": 940,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.128,
+     "s808": 0.1
+    },
+    {
+     "s124": -0.117,
+     "s808": 0.131
+    }
+   ],
+   "center_scatter": [
+    0.028,
+    0.03
+   ],
+   "center_neighbor_correlation": [
+    -0.2,
+    -0.04
+   ],
+   "leaves_wrong_together": 104
+  },
+  "beside, scrambled": {
+   "parameters": {
+    "cz:0": 0.00816,
+    "cz:1": 0.01225,
+    "cz:3": 0.01165,
+    "t1:0": 15.07655,
+    "t1:1": 11.57554,
+    "t1:3": 8.50408,
+    "t2:0": 4.20896,
+    "t2:1": 4.36414,
+    "t2:3": 4.42878,
+    "leaf:0": 0.01662,
+    "leaf:1": 0.00586,
+    "leaf:3": 0.00697,
+    "pair:0": 0.00919,
+    "pair:1": 0.01106,
+    "pair:3": 0.00739,
+    "beside:0": 0.04263,
+    "beside:1": 0.00957,
+    "beside:3": 0.02612,
+    "scrambled": 0.06778
+   },
+   "probe_deviance": 8594,
+   "probe_pearson": 9088,
+   "probe_freedom": 941,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.281,
+     "s808": 0.13
+    },
+    {
+     "s124": -0.269,
+     "s808": 0.161
+    }
+   ],
+   "center_scatter": [
+    0.043,
+    0.046
+   ],
+   "center_neighbor_correlation": [
+    -0.07,
+    -0.06
+   ],
+   "leaves_wrong_together": 531
+  },
+  "beside, dropout, scrambled": {
+   "parameters": {
+    "cz:0": 0.01018,
+    "cz:1": 0.01415,
+    "cz:3": 0.01347,
+    "t1:0": 14.13435,
+    "t1:1": 10.87505,
+    "t1:3": 8.062,
+    "t2:0": 5.20877,
+    "t2:1": 5.64435,
+    "t2:3": 5.60183,
+    "leaf:0": 0.01353,
+    "leaf:1": 0.00397,
+    "leaf:3": 0.00607,
+    "pair:0": 0.00678,
+    "pair:1": 0.00797,
+    "pair:3": 0.00447,
+    "beside:0": 0.03432,
+    "beside:1": 0.0035,
+    "beside:3": 0.01772,
+    "dropout": 0.11004,
+    "one": 0.74997,
+    "scrambled": 0.04308
+   },
+   "probe_deviance": 6309,
+   "probe_pearson": 6954,
+   "probe_freedom": 939,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.108,
+     "s808": 0.105
+    },
+    {
+     "s124": -0.097,
+     "s808": 0.136
+    }
+   ],
+   "center_scatter": [
+    0.028,
+    0.03
+   ],
+   "center_neighbor_correlation": [
+    -0.18,
+    -0.03
+   ],
+   "leaves_wrong_together": 368
+  },
+  "beside, dropout, scrambled per CZ": {
+   "parameters": {
+    "cz:0": 0.00956,
+    "cz:1": 0.01351,
+    "cz:3": 0.01315,
+    "t1:0": 14.31214,
+    "t1:1": 10.88461,
+    "t1:3": 8.15041,
+    "t2:0": 5.77296,
+    "t2:1": 6.15397,
+    "t2:3": 6.05813,
+    "leaf:0": 0.01425,
+    "leaf:1": 0.00436,
+    "leaf:3": 0.00649,
+    "pair:0": 0.00649,
+    "pair:1": 0.0078,
+    "pair:3": 0.00424,
+    "beside:0": 0.03421,
+    "beside:1": 0.00349,
+    "beside:3": 0.01699,
+    "dropout": 0.12124,
+    "one": 0.72659,
+    "scrambled per CZ": 0.00301
+   },
+   "probe_deviance": 6376,
+   "probe_pearson": 7373,
+   "probe_freedom": 939,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.12,
+     "s808": 0.119
+    },
+    {
+     "s124": -0.108,
+     "s808": 0.15
+    }
+   ],
+   "center_scatter": [
+    0.028,
+    0.031
+   ],
+   "center_neighbor_correlation": [
+    -0.15,
+    -0.08
+   ],
+   "leaves_wrong_together": 386
+  },
+  "pulse, dropout, scrambled": {
+   "parameters": {
+    "cz:0": 0.01149,
+    "cz:1": 0.0129,
+    "cz:3": 0.0135,
+    "t1:0": 14.91681,
+    "t1:1": 10.4481,
+    "t1:3": 8.09325,
+    "t2:0": 5.25099,
+    "t2:1": 5.5259,
+    "t2:3": 5.68222,
+    "leaf:0": 0.01728,
+    "leaf:1": 0.00099,
+    "leaf:3": 0.0062,
+    "pair:0": 0.01081,
+    "pair:1": 0.00544,
+    "pair:3": 0.00418,
+    "pulse": 0.00961,
+    "dropout": 0.11033,
+    "one": 0.74746,
+    "scrambled": 0.043
+   },
+   "probe_deviance": 6644,
+   "probe_pearson": 7348,
+   "probe_freedom": 941,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.047,
+     "s808": 0.065
+    },
+    {
+     "s124": -0.035,
+     "s808": 0.096
+    }
+   ],
+   "center_scatter": [
+    0.032,
+    0.035
+   ],
+   "center_neighbor_correlation": [
+    -0.26,
+    -0.04
+   ],
+   "leaves_wrong_together": 368
+  },
+  "pulse, beside, dropout, scrambled": {
+   "parameters": {
+    "cz:0": 0.01017,
+    "cz:1": 0.0141,
+    "cz:3": 0.01346,
+    "t1:0": 14.14691,
+    "t1:1": 10.86603,
+    "t1:3": 8.06592,
+    "t2:0": 5.20462,
+    "t2:1": 5.63698,
+    "t2:3": 5.60013,
+    "leaf:0": 0.01368,
+    "leaf:1": 0.00397,
+    "leaf:3": 0.00618,
+    "pair:0": 0.00689,
+    "pair:1": 0.00796,
+    "pair:3": 0.00454,
+    "pulse": 0.00287,
+    "beside:0": 0.03035,
+    "beside:1": 0.0,
+    "beside:3": 0.0138,
+    "dropout": 0.10969,
+    "one": 0.75056,
+    "scrambled": 0.04316
+   },
+   "probe_deviance": 6305,
+   "probe_pearson": 6951,
+   "probe_freedom": 938,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.107,
+     "s808": 0.102
+    },
+    {
+     "s124": -0.095,
+     "s808": 0.133
+    }
+   ],
+   "center_scatter": [
+    0.028,
+    0.03
+   ],
+   "center_neighbor_correlation": [
+    -0.19,
+    -0.02
+   ],
+   "leaves_wrong_together": 369
+  },
+  "beside, dropout, scrambled, leaking": {
+   "parameters": {
+    "cz:0": 0.0099,
+    "cz:1": 0.01281,
+    "cz:3": 0.01296,
+    "t1:0": 14.06854,
+    "t1:1": 10.4452,
+    "t1:3": 7.9731,
+    "t2:0": 5.99478,
+    "t2:1": 6.29723,
+    "t2:3": 6.19429,
+    "leaf:0": 0.01248,
+    "leaf:1": 0.00128,
+    "leaf:3": 0.00503,
+    "pair:0": 0.0049,
+    "pair:1": 0.00442,
+    "pair:3": 0.00293,
+    "beside:0": 0.02201,
+    "beside:1": 0.0,
+    "beside:3": 0.00602,
+    "dropout": 0.09436,
+    "one": 0.91595,
+    "scrambled": 0.04552,
+    "leaves": 0.02413,
+    "returns": 0.17162
+   },
+   "probe_deviance": 5852,
+   "probe_pearson": 6512,
+   "probe_freedom": 937,
+   "kernel_log_loss_left": [
+    {
+     "s124": -0.116,
+     "s808": 0.086
+    },
+    {
+     "s124": -0.105,
+     "s808": 0.117
+    }
+   ],
+   "center_scatter": [
+    0.026,
+    0.025
+   ],
+   "center_neighbor_correlation": [
+    -0.15,
+    -0.05
+   ],
+   "leaves_wrong_together": 385
+  }
+ },
+ "leaves_wrong_together_seen": 299,
+ "center_reads_one_without_pulse": [
+  0.0077,
+  0.012
+ ],
+ "registered_framed_pearson": {
+  "s124 check-a": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1131,
+    "center pulses": 1218,
+    "center dropout": 894
+   },
+   "falls": {
+    "couplers to center pulses": [
+     -87,
+     16
+    ],
+    "center pulses to center dropout": [
+     324,
+     56
+    ],
+    "couplers to center dropout": [
+     238,
+     47
+    ]
+   }
+  },
+  "s124 check-b": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1139,
+    "center pulses": 1209,
+    "center dropout": 869
+   },
+   "falls": {
+    "couplers to center pulses": [
+     -70,
+     16
+    ],
+    "center pulses to center dropout": [
+     340,
+     79
+    ],
+    "couplers to center dropout": [
+     270,
+     68
+    ]
+   }
+  },
+  "s808 check-a": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1043,
+    "center pulses": 813,
+    "center dropout": 761
+   },
+   "falls": {
+    "couplers to center pulses": [
+     230,
+     41
+    ],
+    "center pulses to center dropout": [
+     52,
+     127
+    ],
+    "couplers to center dropout": [
+     282,
+     151
+    ]
+   }
+  },
+  "s808 check-b": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1249,
+    "center pulses": 965,
+    "center dropout": 828
+   },
+   "falls": {
+    "couplers to center pulses": [
+     284,
+     38
+    ],
+    "center pulses to center dropout": [
+     137,
+     147
+    ],
+    "couplers to center dropout": [
+     421,
+     175
+    ]
+   }
+  }
+ },
+ "framed_deviance": {
+  "s124 check-a": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1121,
+    "center pulses": 1206,
+    "center dropout": 887,
+    "pulse": 1407,
+    "beside": 1506,
+    "beside, dropout": 855,
+    "beside, scrambled": 1206,
+    "beside, dropout, scrambled": 828,
+    "beside, dropout, scrambled per CZ": 825,
+    "pulse, dropout, scrambled": 793,
+    "pulse, beside, dropout, scrambled": 827,
+    "beside, dropout, scrambled, leaking": 783
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     293,
+     38
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     378,
+     48
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     59,
+     10
+    ],
+    "pulse to beside, dropout, scrambled": [
+     579,
+     72
+    ],
+    "beside to beside, dropout, scrambled": [
+     678,
+     82
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     27,
+     6
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     378,
+     49
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     -3,
+     3
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     -35,
+     6
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     -1,
+     0
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -45,
+     21
+    ]
+   }
+  },
+  "s124 check-b": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1129,
+    "center pulses": 1198,
+    "center dropout": 861,
+    "pulse": 1395,
+    "beside": 1497,
+    "beside, dropout": 831,
+    "beside, scrambled": 1212,
+    "beside, dropout, scrambled": 816,
+    "beside, dropout, scrambled per CZ": 818,
+    "pulse, dropout, scrambled": 777,
+    "pulse, beside, dropout, scrambled": 815,
+    "beside, dropout, scrambled, leaking": 768
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     314,
+     57
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     383,
+     69
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     45,
+     11
+    ],
+    "pulse to beside, dropout, scrambled": [
+     580,
+     101
+    ],
+    "beside to beside, dropout, scrambled": [
+     681,
+     113
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     15,
+     6
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     396,
+     71
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     2,
+     4
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     -38,
+     9
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     -1,
+     0
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -47,
+     23
+    ]
+   }
+  },
+  "s808 check-a": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1005,
+    "center pulses": 794,
+    "center dropout": 741,
+    "pulse": 675,
+    "beside": 840,
+    "beside, dropout": 656,
+    "beside, scrambled": 851,
+    "beside, dropout, scrambled": 670,
+    "beside, dropout, scrambled per CZ": 728,
+    "pulse, dropout, scrambled": 562,
+    "pulse, beside, dropout, scrambled": 659,
+    "beside, dropout, scrambled, leaking": 621
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     335,
+     114
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     124,
+     92
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     71,
+     26
+    ],
+    "pulse to beside, dropout, scrambled": [
+     5,
+     79
+    ],
+    "beside to beside, dropout, scrambled": [
+     170,
+     100
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     -14,
+     6
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     181,
+     101
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     58,
+     14
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     -108,
+     31
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     -11,
+     3
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -49,
+     22
+    ]
+   }
+  },
+  "s808 check-b": {
+   "circuits": 20,
+   "sums": {
+    "couplers": 1200,
+    "center pulses": 939,
+    "center dropout": 808,
+    "pulse": 778,
+    "beside": 981,
+    "beside, dropout": 736,
+    "beside, scrambled": 999,
+    "beside, dropout, scrambled": 750,
+    "beside, dropout, scrambled per CZ": 824,
+    "pulse, dropout, scrambled": 616,
+    "pulse, beside, dropout, scrambled": 736,
+    "beside, dropout, scrambled, leaking": 693
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     449,
+     130
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     189,
+     106
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     58,
+     32
+    ],
+    "pulse to beside, dropout, scrambled": [
+     27,
+     88
+    ],
+    "beside to beside, dropout, scrambled": [
+     231,
+     115
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     -14,
+     6
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     249,
+     118
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     74,
+     9
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     -134,
+     22
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     -14,
+     2
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -57,
+     23
+    ]
+   }
+  }
+ },
+ "compiled_deviance": {
+  "s124 check-a": {
+   "circuits": 8,
+   "sums": {
+    "couplers": 499,
+    "center pulses": 623,
+    "center dropout": 368,
+    "pulse": 706,
+    "beside": 646,
+    "beside, dropout": 326,
+    "beside, scrambled": 536,
+    "beside, dropout, scrambled": 317,
+    "beside, dropout, scrambled per CZ": 311,
+    "pulse, dropout, scrambled": 347,
+    "pulse, beside, dropout, scrambled": 329,
+    "beside, dropout, scrambled, leaking": 318
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     181,
+     31
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     306,
+     74
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     51,
+     18
+    ],
+    "pulse to beside, dropout, scrambled": [
+     389,
+     94
+    ],
+    "beside to beside, dropout, scrambled": [
+     329,
+     79
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     9,
+     5
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     218,
+     43
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     -6,
+     2
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     30,
+     11
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     11,
+     5
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     1,
+     9
+    ]
+   }
+  },
+  "s124 check-b": {
+   "circuits": 8,
+   "sums": {
+    "couplers": 421,
+    "center pulses": 559,
+    "center dropout": 331,
+    "pulse": 648,
+    "beside": 585,
+    "beside, dropout": 280,
+    "beside, scrambled": 463,
+    "beside, dropout, scrambled": 267,
+    "beside, dropout, scrambled per CZ": 259,
+    "pulse, dropout, scrambled": 298,
+    "pulse, beside, dropout, scrambled": 279,
+    "beside, dropout, scrambled, leaking": 270
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     154,
+     35
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     291,
+     79
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     63,
+     13
+    ],
+    "pulse to beside, dropout, scrambled": [
+     380,
+     100
+    ],
+    "beside to beside, dropout, scrambled": [
+     318,
+     84
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     12,
+     4
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     196,
+     48
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     -8,
+     2
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     30,
+     10
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     12,
+     5
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     3,
+     9
+    ]
+   }
+  },
+  "s808 check-a": {
+   "circuits": 8,
+   "sums": {
+    "couplers": 409,
+    "center pulses": 205,
+    "center dropout": 202,
+    "pulse": 184,
+    "beside": 320,
+    "beside, dropout": 266,
+    "beside, scrambled": 340,
+    "beside, dropout, scrambled": 274,
+    "beside, dropout, scrambled per CZ": 316,
+    "pulse, dropout, scrambled": 152,
+    "pulse, beside, dropout, scrambled": 230,
+    "beside, dropout, scrambled, leaking": 258
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     135,
+     79
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     -69,
+     66
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     -72,
+     14
+    ],
+    "pulse to beside, dropout, scrambled": [
+     -90,
+     60
+    ],
+    "beside to beside, dropout, scrambled": [
+     46,
+     77
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     -8,
+     3
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     66,
+     79
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     42,
+     7
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     -122,
+     27
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     -44,
+     7
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -16,
+     10
+    ]
+   }
+  },
+  "s808 check-b": {
+   "circuits": 8,
+   "sums": {
+    "couplers": 390,
+    "center pulses": 210,
+    "center dropout": 203,
+    "pulse": 192,
+    "beside": 307,
+    "beside, dropout": 255,
+    "beside, scrambled": 326,
+    "beside, dropout, scrambled": 262,
+    "beside, dropout, scrambled per CZ": 301,
+    "pulse, dropout, scrambled": 157,
+    "pulse, beside, dropout, scrambled": 222,
+    "beside, dropout, scrambled, leaking": 246
+   },
+   "falls": {
+    "couplers to beside, dropout, scrambled": [
+     128,
+     87
+    ],
+    "center pulses to beside, dropout, scrambled": [
+     -52,
+     58
+    ],
+    "center dropout to beside, dropout, scrambled": [
+     -59,
+     30
+    ],
+    "pulse to beside, dropout, scrambled": [
+     -69,
+     50
+    ],
+    "beside to beside, dropout, scrambled": [
+     45,
+     79
+    ],
+    "beside, dropout to beside, dropout, scrambled": [
+     -7,
+     3
+    ],
+    "beside, scrambled to beside, dropout, scrambled": [
+     64,
+     83
+    ],
+    "beside, dropout, scrambled per CZ to beside, dropout, scrambled": [
+     39,
+     7
+    ],
+    "pulse, dropout, scrambled to beside, dropout, scrambled": [
+     -105,
+     33
+    ],
+    "pulse, beside, dropout, scrambled to beside, dropout, scrambled": [
+     -40,
+     9
+    ],
+    "beside, dropout, scrambled, leaking to beside, dropout, scrambled": [
+     -15,
+     11
+    ]
+   }
+  }
+ }
+}
