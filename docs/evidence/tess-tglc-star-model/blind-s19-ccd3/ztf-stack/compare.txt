@@ -1,0 +1,6 @@
+Target body name: (2018 PO175)                    {source: E2026-YA6}
+TESS: at T0 2.82, median 2.88, largest 6.09 arcsec
+  JPL at T0: V 22.00, 40.35 au from the Sun, 39.41 au from the observer
+Target body name: (2018 PO175)                    {source: E2026-YA6}
+Palomar: at T0 1.71, median 1.21, largest 1.80 arcsec
+  JPL at T0: V 22.00, 40.35 au from the Sun, 39.41 au from the observer

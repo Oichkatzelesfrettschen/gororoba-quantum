@@ -238,7 +238,7 @@ Stiefel element is a zero divisor. For n >= 5, if s is not in S, y lies on H^per
 If s is in S and S has at most four elements, S generates a group of order at most 16, and Theorem 2 applies.
 An invertible Stiefel element on five coordinates has s in its support by BCDI, and its support generates a group of order 32 by Theorem 2.
 
-**Controls.** A_6 has 31 index groups of order 16. Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on the other 15 (`groups_of_order_16_in_A_6`); there D holds elements
+**Controls.** The set {0, .., 31} has 31 index groups H of order 16, each giving a subalgebra D of A_6 (the index set {0, .., 63} of A_6 itself has 651). Q divides f on the 15 that contain 16 and on {0, .., 15}, and does not on the other 15 (`groups_of_order_16_in_A_6`); there D holds elements
 with Q = 0 that are invertible in D, and BCDI Theorem 1.5 finds their annihilators outside D. For the octonion class f_D / Q is the factor G = Q^2 - 4 (U V - W^2) of A_5; for the other class it is a
 quartic that has the same number of terms, 141, and not that form.
 
