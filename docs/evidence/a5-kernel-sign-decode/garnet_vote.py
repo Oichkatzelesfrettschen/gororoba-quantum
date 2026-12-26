@@ -1,0 +1,129 @@
+"""The vote per label on the IQM Garnet jobs of the A_5 kernel circuits (prediction-garnet.md).
+
+The ideal law of every sent circuit follows from its PRX and CZ instructions. The last measured bit is the selector.
+Usage: "$PYTHON" docs/evidence/a5-kernel-sign-decode/garnet_vote.py [--out FILE | --check FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[3]
+RUNS = (
+    "2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel",
+    "2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel",
+    "2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel",
+    "2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a",
+    "2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b",
+)
+Array = np.ndarray[Any, np.dtype[Any]]
+
+
+def law(circuit: dict[str, Any]) -> Array:
+    """The ideal probabilities as a table [selector, label]."""
+    steps = circuit["instructions"]
+    (final,) = [s for s in steps if s["name"] == "measure" and s["args"]["key"] == "m"]
+    wires = sorted({q for s in steps for q in s["locus"]})
+    order = final["locus"][::-1] + [q for q in wires if q not in final["locus"]]
+    state = np.zeros([2] * len(order), complex)
+    state[(0,) * len(order)] = 1
+    for step in steps:
+        axes = [order.index(q) for q in step["locus"]]
+        if step["name"] == "prx":
+            half, phase = step["args"]["angle"] / 2, step["args"]["phase"]
+            c, s = np.cos(half), -1j * np.sin(half)
+            gate = np.array([[c, s * np.exp(-1j * phase)], [s * np.exp(1j * phase), c]])
+            state = np.moveaxis(np.tensordot(gate, state, axes=(1, axes[0])), 0, axes[0])
+        elif step["name"] == "cz":
+            index: list[Any] = [slice(None)] * len(order)
+            index[axes[0]] = index[axes[1]] = 1
+            state[tuple(index)] *= -1
+        elif step is not final:
+            raise ValueError(f"unexpected instruction {step['name']}")
+    table = np.abs(state) ** 2
+    bits = len(final["locus"])
+    return np.asarray(table.reshape(1 << bits, -1).sum(1).reshape(2, -1))
+
+
+def counts(shots: list[list[int]]) -> Array:
+    """Shots by [selector, label], bit c of a shot weighing 2^c."""
+    table = np.array(shots)
+    return np.bincount(table @ (1 << np.arange(table.shape[1])), minlength=1 << table.shape[1]).reshape(2, -1)
+
+
+def run_record(name: str) -> dict[str, Any]:
+    folder = ROOT / "results/iqm/runs" / name
+    job = json.loads((folder / "submission.json").read_text(encoding="utf-8"))["job"]
+    cases = json.loads((folder / "cases.json").read_text(encoding="utf-8"))["jobs"]
+    (listed,) = [j for j in cases if j.get("name", j.get("job", job)) == job] if len(cases) > 1 else cases
+    measured = json.loads((folder / "raw/measurements.json").read_text(encoding="utf-8"))
+    pooled: dict[str, dict[str, list[Array]]] = collections.defaultdict(lambda: collections.defaultdict(list))
+    ideal: dict[tuple[str, str], Array] = {}
+    single = [0, 0]
+    unfit, shuffled = 0, [0, 0]
+    rng = np.random.default_rng(0)
+    for entry, shots in zip(listed["circuits"], measured, strict=True):
+        circuit = json.loads((folder / entry["file"]).read_text(encoding="utf-8"))
+        operand, kind, arm, _ = Path(entry["file"]).stem.split("-")
+        table = law(circuit)
+        if bool(((table > 1e-6).sum(0) > 1).any()):
+            unfit += 1
+            continue
+        key = (f"{operand}-{kind}", arm)
+        exact = table[0] > table[1]
+        reach = table.sum(0) > 1e-6
+        if key in ideal and not np.array_equal(ideal[key], np.where(reach, exact, -1)):
+            raise ValueError(f"{name}: two circuits of {key} have different ideal values")
+        ideal[key] = np.where(reach, exact, -1)
+        found = counts(shots["m"])
+        pooled[key[0]][arm].append(found)
+        single[0] += bool(((found[0] > found[1]) == exact)[reach].all())
+        single[1] += 1
+        total = found.sum(0)
+        mixed = rng.multivariate_hypergeometric(total, int(found[0].sum()))
+        shuffled[0] += bool(((2 * mixed > total) == exact)[reach].all())
+        shuffled[1] += 1
+    rows = {}
+    for operand, arms in sorted(pooled.items()):
+        wrong = labels = 0
+        for arm, tables in arms.items():
+            total = np.sum(tables, axis=0)
+            truth = ideal[operand, arm]
+            wrong += int(((total[0] > total[1]) != truth)[truth >= 0].sum())
+            labels += int((truth >= 0).sum())
+        rows[operand] = {"wrong_labels": wrong, "labels": labels}
+    return {
+        "run": name,
+        "circuits_whose_selector_is_no_function": unfit,
+        "operands": rows,
+        "single_circuits_exact": single,
+        "shuffled_circuits_exact": shuffled,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--check", type=Path)
+    args = parser.parse_args()
+    text = json.dumps({"schema": "garnet-sign-vote-v1", "runs": [run_record(n) for n in RUNS]}, indent=1) + "\n"
+    if args.check:
+        same = args.check.read_text(encoding="utf-8") == text
+        print(f"{args.check.name}: {'recomputed' if same else 'differs'}")
+        return 0 if same else 1
+    if args.out:
+        args.out.write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
