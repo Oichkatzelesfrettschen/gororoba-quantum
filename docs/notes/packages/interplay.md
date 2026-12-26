@@ -17,13 +17,14 @@ maps onto the `cd_core`-built H3(O) on all 729 basis pairs.
 - [manual/checks/algebra_interplay.py](manual/checks/algebra_interplay.py) retains 91 native
   basis tables read from the installed packages (`--extract`, local) in
   [manual/checks/interplay_tables.json](manual/checks/interplay_tables.json) and verifies
-  135 declared relations against `cd_core` alone (`--check`, gate
+  137 declared relations against `cd_core` alone (`--check`, gate
   sources-247). The signed-relabeling search fixes e0, assigns signed images to a generating
   set and closes under products; it is calibrated first on `cd_core` itself, which must
   return exactly 24 automorphisms at D = 4 and 1344 at D = 8. Non-isomorphism rests on an
   invariant, never on a failed search: associativity of the basis triples, alternativity
   (decided exactly by the linearized identities on basis triples, since the associator is
-  trilinear), or the signature of the norm form of a quadratic table.
+  trilinear), the signature of the norm form of a quadratic table, or the signature of tr(XY) on
+  the derivation algebra.
 - [manual/checks/albert_algebra.py](manual/checks/albert_algebra.py) carries the Albert
   algebra comparison (gate sources-249).
 - [manual/checks/run_examples.py](manual/checks/run_examples.py) replays every EXAMPLES block
@@ -170,7 +171,15 @@ hyprat `(1, 1, 1, 1)`, identical to each other) shares the norm signature (8, 8)
 nonassociative basis triples with it, and no signed relabeling joins them. Its even-parity
 units `e0, e3, e5, e6, e9, e10, e12, e15` square to -1 and close into a positive-definite
 quadratic algebra that breaks alternativity on 144 basis triples, so that subalgebra is not
-the octonions. Whether the two 16-dimensional algebras are isomorphic is open.
+the octonions. The two 16-dimensional algebras are not isomorphic over the reals: the form
+tr(XY) on the derivation algebra, which an isomorphism preserves, has signature (0, 14) for one
+split doubling over the octonions and (8, 6) for the all-split tower (exact, in the check
+above). Over scalars without 2- or 3-torsion the derivation algebra does not grow past the
+octonion level (Schafer; McCrimmon,
+[Pacific J. Math. 117 (1985) 163-182](https://doi.org/10.2140/pjm.1985.117.163), Theorem 4.1):
+a derivation D of the octonion parent acts as (a, b) -> (Da, Db). So each algebra keeps the
+derivations of its parent, compact or split, and tr(XY) doubles at each doubling with its
+signature unchanged, which separates all further doublings of the two as well.
 
 **D >= 32.** Identity at D = 32 exhaustively from hypercomplex, the engine,
 Cayley-Calculator, cayley-dickson and hyprat; the engine is sampled to D = 4096 and
@@ -239,9 +248,5 @@ The notes below now carry the measured statements.
 
 ## Open
 
-- Whether the all-split sedenions (every mu +1) and the split sedenions with an ordinary
-  octonion parent are isomorphic: no signed relabeling exists, the norm signatures and
-  nonassociative triple counts agree, and an invariant that separates them, or an
-  isomorphism off the basis, has not been found.
 - Cayley-Calculator's pathions, chingons and routons beyond D = 32 and hypercomplex beyond
   D = 64 are unmeasured against `cd_core`.

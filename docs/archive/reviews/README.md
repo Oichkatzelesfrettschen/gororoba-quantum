@@ -524,3 +524,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [IQM job limits](iqm-job-limits/README.md) | The raised Emerald limits and who reads the earlier snapshot |
 | [formal-certificates-neutral-logs/README.md](formal-certificates-neutral-logs/README.md) | agy Neon, two free opencode readers and the Advisor on the neutral home folders in the retained contract archive (PR 1496) |
 | [stiefel-search-record/README.md](stiefel-search-record/README.md) | agy Helium, a free opencode reader, Codex and the Advisor on the corrections of the Stiefel search record (PR 1502) |
+| [split-sedenions-and-settled-sentences/README.md](split-sedenions-and-settled-sentences/README.md) | agy Helium, two free opencode readers, the Advisor and one hosted Codex round on the derivation trace form of the two split sedenion algebras and the A_5 sentences that called settled results open (PR 1511) |
