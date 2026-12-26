@@ -3,7 +3,7 @@
 Record: [PREDICTIONS-ab309-ztf-region.md](PREDICTIONS-ab309-ztf-region.md). Code: [ab309_ztf_region.py](ab309_ztf_region.py) with
 [ab309_ztf_family.py](ab309_ztf_family.py) (orbit and family) and [ab309_ztf_route.py](ab309_ztf_route.py) (images and scores). Read rules:
 [ab309-ztf-region/rules.md](ab309-ztf-region/rules.md) (sha256 abc1f4a0257450d4706ce22a6a03cffd9fa9f6386ded6993619690c035bcf407), fixed
-before the read. The region was read once, from 2026-12-26T20:58:14Z to 21:11:24Z (the end time is read from a run log that is not retained).
+before the read. The region was read once, from 2026-12-26T20:58:14Z to 21:11:24Z (no retained file carries the end time).
 
 ## Finding
 
@@ -47,7 +47,7 @@ G < 19.5 within 2 arcsec in the five largest frames. Every value is in [read-reg
   integrated orbits (largest held-out error 0.0025 arcsec, [surrogate.json](ab309-ztf-region/surrogate.json)). Clone 15909 of the earlier read lies 0.23 arcsec from a member and its track 1305
   0.53 arcsec. The basis of the lattice is [lattice-basis.json](ab309-ztf-region/lattice-basis.json).
 - **Frames.** 221 exposures, each the union of the earlier cutout and new rectangles: 3,739 rectangles (1,303,954,560 bytes) and 31 Gaia DR3 cones
-  (8,755,446 bytes) from IRSA, 1,312,710,006 bytes against a cap of 2,200,000,000, no failed request and no login, at 0.48 s a request with two in flight (read from a run log that is not retained).
+  (8,755,446 bytes) from IRSA, 1,312,710,006 bytes against a cap of 2,200,000,000, no failed request and no login, at 0.48 s a request with two in flight (no retained file carries this timing).
   [manifest.json](ab309-ztf-region/manifest.json) holds URL, bytes and sha256 of each; [earlier-cutouts.tsv](ab309-ztf-region/earlier-cutouts.tsv)
   those of the 221 reused files. CCD gaps take 0.026 of the planned area. Counting finite pixels before any mask (`region_coverage` of the masked
   pass), the share of tracks with 0.8 of the weight is 1.00 in every tenth of the strip; the read's 0.997 counts the samples left after the star
@@ -69,7 +69,8 @@ Every run in this section kept the region outside the earlier blank box masked.
   15.88 without its largest night, halves 12.7 and 10.2, g 8.2, r 14.0 and 93 of 101 nights positive. 951 of the 33,727 tracks leave the
   extent of the earlier family while staying in the earlier blank box ([box-count.json](ab309-ztf-region/box-count.json)).
 - **Known asteroids** (own score, this route and earlier): 109135 23.7 and 22.3; 488966 17.3 and 17.6; 589064 10.4 and 14.0; 344039 18.4 and
-  21.7; 291101 14.6 and 15.0; 252438 8.8 and 8.8 (the earlier values are read from a run log that is not retained). Five of six stand above every offset of their own frames; 291101 does not. Flux over catalog
+  21.7; 291101 14.6 and 15.0; 252438 8.8 and 8.8 (the earlier values are the unclipped scores of ztf/known2.json,
+  listed with its digest in inputs.tsv). Five of six stand above every offset of their own frames; 291101 does not. Flux over catalog
   value is 0.38 to 0.74. The earlier cutouts gave 2 references
   at the places of 589064 and 344039 and all tiles give 3 to 7 ([refs.json](ab309-ztf-region/refs.json)); that unsubtracted static light raised
   the earlier values is an inference, since no frame was differenced both ways.
@@ -119,9 +120,9 @@ changed after its first rehearsal (rules.md states why), before any value of the
 `replay DATA OUT --arm-region --check` rebuilds the family from the orbit covariance, repeats the masked controls and the read from the fetched
 cutouts, and compares at 0.001 the read with [read-region.json](ab309-ztf-region/read-region.json) and the masked controls with `threshold` and
 `positive_control` of [clean.json](ab309-ztf-region/clean.json). It compares the family places bit for bit when `DATA/work/family-rel.npy` is present.
-It refuses without `--arm-region`, which [rules.md](ab309-ztf-region/rules.md) requires for the region. The other fields of clean.json and
-box-count.json, earlier-cutouts.tsv, exact.json, family-check.json, inject.json, manifest.json, plan-summary.json, refs.json, rehearsal.json,
-rehearsal-w3.json, route.json, surrogate.json and work-arrays.tsv are copies from the earlier run that the check does not compare. DATA and its sibling directories hold inputs that this repository does not track;
+It refuses without `--arm-region`, which [rules.md](ab309-ztf-region/rules.md) requires for the region. `replay` rewrites family-check.json and surrogate.json and compares neither. No command of the check produces the other fields of clean.json,
+or box-count.json, earlier-cutouts.tsv, exact.json, inject.json, manifest.json, plan-summary.json, refs.json, rehearsal.json,
+rehearsal-w3.json, route.json and work-arrays.tsv; the retained copies of these and of family-check.json and surrogate.json are not compared. DATA and its sibling directories hold inputs that this repository does not track;
 [inputs.tsv](ab309-ztf-region/inputs.tsv) and [work-arrays.tsv](ab309-ztf-region/work-arrays.tsv) give their digests.
 The family is bit-identical to the one the read used (family-rel.npy
 sha256 f229b6ec4a80273ab3381b994ad9d728115cb7e37a8a2f24dc3fca59d423da5c). The masked controls reproduce 5.1017; the read reproduces bar 1 5.0460,
@@ -143,7 +144,7 @@ the maximum 16.6385 on member 543008, bar 2 5.3972 with median 4.5047, a largest
 - Outside |z| <= 3, motions off the orbit domain and sources fainter than about r 23.1 are not tested.
 - Recovery is measured beside the region, not inside it.
 - Injected sources use the stacked star profile; lightcurve and color (g - r 0.7 assumed) are not varied.
-- Tracks are geocentric (up to 0.24 arcsec of parallax, a value read from a run log that is not retained).
+- Tracks are geocentric (up to 0.24 arcsec of parallax, a value no retained file derives).
 - The design constant of the family is its lattice basis, chosen by covering cost among fixed rotations; no bar, threshold or recovery depends on
   it beyond the measured covering radius.
 
@@ -153,7 +154,7 @@ Point-mirrored controls (a mirrored member lies a median 4.6 arcsec from a famil
 region and could only raise bar 1); the JPL identification check of listed places (no place is listed); a second reader of the read code before the
 read; a per-frame differencing test of asteroids 589064 and 344039.
 
-Rerun through this code at the final head: (parent fills)
+Rerun of inject and rehearse through this code at the final head: (parent fills)
 
 ## Retained files
 
