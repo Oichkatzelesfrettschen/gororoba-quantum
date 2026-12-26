@@ -867,6 +867,52 @@ class RecordTwelve(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no unknown kind"):
             ftr.record_12([*second_ccd(), {**census, "kind": "other"}])
 
+    def test_two_size_statistics_count_against_their_own_reversed_maximum(self) -> None:
+        def both(kind: str, n: int, wide: float, narrow: float) -> dict[str, str]:
+            return {**track(kind, 1.0, n), "robust_b15": repr(wide), "robust_b7": repr(narrow)}
+
+        rows = [
+            # The reversed maximum is 9 at 7 by 7 and at 15 by 15, on two different peaks, and 6 under both.
+            both("reversed", 1, 4.0, 9.0),
+            both("reversed", 2, 9.0, 4.0),
+            both("reversed", 3, 6.0, 6.0),
+            both("injected", 4, 7.0, 7.0),
+            both("injected", 6, 9.5, 5.0),
+            both("injected", 8, -5.0, 9.5),
+            both("forward", 10, 6.5, 8.0),
+            {**both("forward", 11, 9.0, 9.0), "kind": "new"},
+            {**both("forward", 12, 9.9, 9.9), "kind": "census", "name": "2 (faint)"},
+            {**both("body", 13, 6.0, 6.5), "name": "1 (first)"},
+        ]
+        self.assertEqual(
+            ftr.two_size(rows),
+            [
+                ("statistic", "reversed_max", "injected_above", "forward_above", "bodies_above"),
+                ("robust_b7", "9.000", "1 of 3", "0 of 2", "0 of 1"),
+                ("robust_b15_on_the_b7_track", "9.000", "1 of 3", "0 of 2", "0 of 1"),
+                ("smaller_of_both", "6.000", "1 of 3", "2 of 2", "0 of 1"),
+                ("geometric_mean", "6.000", "2 of 3", "2 of 2", "1 of 1"),
+            ],
+        )
+        # The retained table of CCD 3, the reason of record 18.
+        self.assertEqual(
+            ftr.two_size(ftr.read(TABLES / "fixed-tracks.tsv"))[1:],
+            [
+                ("robust_b7", "9.733", "154 of 254", "3 of 189", "2 of 4"),
+                ("robust_b15_on_the_b7_track", "9.720", "163 of 254", "3 of 189", "2 of 4"),
+                ("smaller_of_both", "9.143", "176 of 254", "4 of 189", "2 of 4"),
+                ("geometric_mean", "9.289", "180 of 254", "5 of 189", "2 of 4"),
+            ],
+        )
+        with (
+            mock.patch.object(sys, "argv", ["x", "twosize", "t.tsv"]),
+            mock.patch.object(ftr, "read", return_value=rows),
+        ):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                ftr.main()
+        self.assertEqual(out.getvalue().splitlines()[3], "smaller_of_both\t6.000\t1 of 3\t2 of 2\t0 of 1")
+
     def test_a_body_is_read_at_its_largest_peak(self) -> None:
         heavy = {"weight_b7": "12"}
         second = {**track("body", 1.0, 303, snr=5.2), "name": "1 (first)", **heavy}

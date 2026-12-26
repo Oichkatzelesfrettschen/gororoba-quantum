@@ -399,3 +399,26 @@ until its cause is read.
 - Exploratory, with no line here: any fixed-track read between 9 and 15, the weight-ratio cut at 9 by 9 (its point 1.048 and its
   bands were fit at 7), and any reading by distance shell.
 - What the run cannot show: the sizes on another camera or sector; both CCDs belong to camera 1 of sector 19.
+
+## 18. Robust under both box sizes (2026-12-26T17:44:08Z)
+
+Reason, exploratory and after the data of CCD 3: on the retained fixed-track table, [fixed_track_reads.py](fixed_track_reads.py)
+twosize reads a reversed maximum of 9.733 for robust at 7 by 7 with 154 of 254 injections above it; for the smaller of robust at 15 by
+15 and at 7 by 7 on the same track, 9.143 with 176; for their geometric mean, 9.289 with 180. The largest reversed values of one size
+are not the largest of the other, while an injection keeps its value under both. The forward peaks above the reversed maximum, known
+bodies aside, rise from 3 of 189 to 4 and 5. Input: the fixed-track table of CCD 4 from the reads of record 12 (its targets: every
+7 by 7 snr peak of 5.5 or more and the three largest of each core and pass). Baseline: robust at 7 by 7 on the same table. State at
+this time: the 7 by 7 search of CCD 4 is on its second row of cores; no target list, read or table of CCD 4 exists.
+
+Control that can fail: twosize on the retained table of CCD 3 returns the four rows above (a test holds them).
+
+- Predicted on CCD 4: (a) the reversed maximum of the smaller of both lies 0.2 to 0.9 under that of robust at 7 by 7 (0.65). (b) The
+  injections above the reversed maximum number 8 to 40 more under the smaller of both, and 10 to 45 more under the geometric mean, than
+  under robust at 7 by 7 (0.6 each). (c) The forward peaks above the reversed maximum, bodies aside, number at most 2 more under each
+  two-size statistic than under robust at 7 by 7 (0.5).
+- Counts against a two-size statistic: its count of injections is not above that of robust at 7 by 7; or more than 3 further forward
+  peaks stand above its reversed maximum that no catalog names.
+- What the read cannot show: a search. The targets are chosen by snr at 7 by 7; robust lacks the null of the track that snr divides
+  by; the 15 by 15 value is read on the track of the 7 by 7 peak; and a reversed track with a large value under both sizes and an snr
+  under 5.5 at 7 by 7 is absent from the table, which can only raise the true reversed maximum. A search statistic of two sizes needs
+  its own null and its own run, a later record if this one holds.

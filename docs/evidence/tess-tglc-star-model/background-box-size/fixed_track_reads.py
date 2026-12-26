@@ -6,13 +6,16 @@ Usage: python fixed_track_reads.py score TABLES [--check]
        python fixed_track_reads.py level
        python fixed_track_reads.py record12 TRACKS
        python fixed_track_reads.py setting TRACKS
+       python fixed_track_reads.py twosize TRACKS
 
 score writes TABLES/fixed-track-summary.tsv and TABLES/ring-median-summary.tsv from the per-target tables and prints
 both; --check compares the retained files with the recomputation and writes nothing. level prints the white-noise
 cost of subtracting a local mean from a matched filter, with and without the central pixels in the mean. record12
 prints every line of record 12 and its amendments for the fixed-track table TRACKS of one CCD: the line, its value
 and held, failed, counts against or not evaluable. setting prints the forward peaks of TRACKS that set a forward
-maximum of record 12, which get the catalog check before a line on those maxima is read.
+maximum of record 12, which get the catalog check before a line on those maxima is read. twosize prints, for robust
+under the 7 by 7 box, under the 15 by 15 box on the same track, and for the smaller and the geometric mean of the two,
+the largest value over the reversed targets and the injections, forward peaks and known bodies above it (record 18).
 
 The per-target tables hold what the card runs measured at a fixed place and trial track, the place and track of a
 7 by 7 snr peak. The runs call prepare_core, GpuStack.stack and empirical_null of blind_search_ccd.py and are not part
@@ -344,6 +347,34 @@ def setting_peaks(tracks: Rows) -> Rows:
             top = max((float(r["snr_b7"]) for r in rows), default=0.0)
             if top >= READ_FLOOR:
                 out += [r for r in rows if float(r["snr_b7"]) == top and r not in out]
+    return out
+
+
+def two_size(tracks: Rows) -> list[tuple[str, ...]]:
+    """Record 18: robust under one box and under both. A row a statistic: its largest value over the reversed
+    targets, the injections above that value, the forward peaks above it that belong to no body, and the known
+    bodies above it. The 15 by 15 value is read on the track of the 7 by 7 peak, so its row is no search at 15."""
+    well_formed(tracks)
+    statistics_of: dict[str, Callable[[float, float], float]] = {
+        "robust_b7": lambda wide, narrow: narrow,
+        "robust_b15_on_the_b7_track": lambda wide, narrow: wide,
+        "smaller_of_both": min,
+        "geometric_mean": lambda wide, narrow: math.sqrt(max(wide, 0.0) * max(narrow, 0.0)),
+    }
+    out: list[tuple[str, ...]] = [("statistic", "reversed_max", "injected_above", "forward_above", "bodies_above")]
+    for name, combine in statistics_of.items():
+        values = {
+            k: [combine(cell(r, "robust_b15"), cell(r, "robust_b7")) for r in tracks if r["kind"] in kinds]
+            for k, kinds in (
+                ("reversed", ("reversed",)),
+                ("injected", ("injected",)),
+                ("forward", ("forward", "new")),
+                ("body", ("body",)),
+            )
+        }
+        top = max(values["reversed"])
+        counts = [f"{sum(v > top for v in values[k])} of {len(values[k])}" for k in ("injected", "forward", "body")]
+        out.append((name, f"{top:.3f}", *counts))
     return out
 
 
@@ -731,6 +762,8 @@ def main() -> None:
         columns = ("core", "column", "row", "delta_au", "snr_b7")
         peaks = setting_peaks(read(Path(args[0])))
         print("".join("\t".join(row) + "\n" for row in [columns, *([r[c] for c in columns] for r in peaks)]), end="")
+    elif command == "twosize" and len(args) == 1:
+        print("".join("\t".join(row) + "\n" for row in two_size(read(Path(args[0])))), end="")
     elif command == "record12" and len(args) == 1:
         print(
             "".join("\t".join(row) + "\n" for row in [("line", "value", "verdict"), *record_12(read(Path(args[0])))]),
