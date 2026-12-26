@@ -139,7 +139,9 @@ For c with nonzero real part the count is proved in Lean over every field with 2
 `Tower.two_mul_finrank_ker_mulLeft_add` in gororoba-math `lean/GororobaMath/CayleyDickson/NullOperandCount.lean`, sha256
 `870dbc35aa1c89441c08fb094c8530858287d3dc5478e0b01e630e5be8270e7d`, from the factorization (c + y)((c' - y) x) = N(c) x - y(y x), `Tower.add_mul_sub_mul_eq` in
 `lean/GororobaMath/CayleyDickson/NullOperandFactor.lean`, sha256 `71bbb61294e1c880ddbe4069e12017281faa93e0b3918dde5d9ea50437b0de56`, both at gororoba-math commit d71af8757.
-The case c = beta e_h, and the jump at c = 0, are proved by hand only.
+The case c = beta e_h, over every field with a square root of -1, is `Tower.two_mul_finrank_ker_mulLeft_smul_unit_add` in
+`lean/GororobaMath/CayleyDickson/NullOperandPure.lean`, sha256 `5503abc41df67046e51a380c8e5d1eddcea62d664fe9b261b139d83c4b6c50df`, gororoba-math commit 50d2e9acc. The jump at c = 0
+and the case c = beta e_h over a field without a square root of -1 are proved by hand only.
 
 ## Reproduce
 

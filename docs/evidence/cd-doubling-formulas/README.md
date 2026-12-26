@@ -45,6 +45,13 @@ composed maps to the full multiplication tables of all 256 sequences at dimensio
 The prediction before the run said eight formulas over H, taken from a memory of Bales's title. It failed: the run gives four. Bales requires that e_p e_q = e_r implies
 e_q e_r = e_p, which eight formulas satisfy, and states on p. 8 that four of them give the octonions.
 
+## Lean
+
+The three formulas besides the Cayley-Dickson one are the opposite product, the doubling over the opposite lower level and the opposite of that; under (a, b) -> (a, -b*), (a, b) -> (a*, b*) and x -> x* they become the Cayley-Dickson product, at every level and over every nonassociative ring with a star:
+`Tower.negStar_mk_twisted`, `Tower.starHalves_mk_conjugate` and `Tower.star_mk_opposite` in gororoba-math `lean/GororobaMath/CayleyDickson/DoublingFormulas.lean`, sha256
+`57c1ed8ee498f9fc82f2f36a0147201b52b85c7d19c709fb99711dd038b10e91`, commit b6966220a. Every sequence of the four formulas gives an algebra with star isomorphic to the tower, over every nonassociative ring with a star: `Tower.seqIso_seqMul`, `Tower.seqIso_one` and `Tower.seqIso_star` in
+`lean/GororobaMath/CayleyDickson/DoublingSequences.lean`, sha256 `65def8cc265a679fde87825ad35d1a659a5c395740af56cfa5062535280fd4c8`, commit 168db8e73, where `Tower.seqMul` matches `built` of this script on every sequence of length 1 to 3 (`ci/compare_doubling_sequences.sh` of gororoba-math). The values +-e_k of the map on the basis units and the census of the 256 formulas are not formalized.
+
 ## Sources
 
 J. W. Bales, *The Cayley-Dickson doubling products*, arXiv 1707.07318v4, pp. 8 and 13: the eight products, the four that give the octonions, and zero divisors of

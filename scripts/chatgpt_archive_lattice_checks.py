@@ -4,12 +4,13 @@ The conversations of the ChatGPT export map basis elements of the Cayley-Dickson
 tables of 32, 256, 512, 1,024 and 2,048 rows, which gororoba-open keeps: the first under curated/01_theory_frameworks/,
 the others under data/csv/cayley_dickson/. TABLE_SHA256 holds the digest of the points of each file, in row order.
 Each function decides one class of statements and raises when its statement fails: the order that generates the
-tables, the roots of E_8 they hold, their symmetries, the closure of the integer and half-integer octonions, and a
-doubling rule beside the one that composes.
+tables and their labels, the roots of E_8 they hold, their symmetries, the closure of the integer and half-integer
+octonions, a doubling rule beside the one that composes, and the graph of the two-term zero products.
 
 Arithmetic is exact (int); octonions with half-integer coordinates are stored doubled. No value is drawn at random.
 Every loop is serial and under 100 ms. Whole functions, measured warm on the build host in several runs of different
-load: half_integer_octonions 73 to 97 ms, table_symmetries 40 to 72 ms, every other one under 26 ms.
+load: half_integer_octonions 73 to 97 ms, zero_product_graphs 67 to 71 ms, table_symmetries 40 to 72 ms, every other one
+under 26 ms.
 
 Usage:
     "$PYTHON" scripts/chatgpt_archive_lattice_checks.py [--out FILE]
@@ -39,6 +40,15 @@ TABLE_SHA256 = {
     2048: "2bb33671dd4f322aea656ecfba2bb70e0448877743e368200237a8b2a69b83ec",
 }
 TABLES = tuple(TABLE_SHA256)
+# Digest of the basis labels of the same files. A label is a nested pair; its path lists, from the outermost pair
+# inward, 0 when the entry 1 lies in the left member and 1 when it lies in the right one.
+LABEL_SHA256 = {
+    32: "3f9413c67e71a6efeb15d1d5a28ad15197b4fab2458d1c50253cca476b3fbee3",
+    256: "518792488afd5ffc1a25e52319e2f3f1013afb7a449d61d14c3f3128c418a924",
+    512: "c6635a55ac1b01b8ecde5bb21c64c0370d4b8c5db81359000f25da5b264e7f56",
+    1024: "cda5c498e7a4bce523730f08e0fcfa9910dee4097386ed8cbb13fc7bd9bba2a7",
+    2048: "6b3a242409185e0fdcec4e2a3f55253e1fcbbc5eef9d62969aeac576b46b78fe",
+}
 
 
 def require(condition: bool, message: str) -> None:
@@ -231,9 +241,86 @@ def doubling_rules() -> dict[str, dict[str, bool]]:
     return out
 
 
+def label_path(row: int, bits: int) -> list[int]:
+    """The label of a row: index bits 0, 1, ..., bits - 3, then bits - 1, then bits - 2."""
+    return [row >> k & 1 for k in (*range(bits - 2), bits - 1, bits - 2)]
+
+
+def are_labels(paths: Sequence[Sequence[int]]) -> bool:
+    """Whether the paths are those of the labels of the gororoba-open table of the same length, in the same order."""
+    require(len(paths) in LABEL_SHA256, f"no table has {len(paths)} rows")
+    return hashlib.sha256(json.dumps([list(p) for p in paths]).encode()).hexdigest() == LABEL_SHA256[len(paths)]
+
+
+def label_order() -> dict[str, int]:
+    """One rule gives every label. Plain bit reversal, the control, differs and agrees on half of the rows."""
+    out = {}
+    for n in TABLES:
+        bits = n.bit_length() - 1
+        rule = [label_path(row, bits) for row in range(n)]
+        reversal = [[row >> k & 1 for k in range(bits)] for row in range(n)]
+        require(are_labels(rule) and not are_labels(reversal), f"the labels of {n} rows")
+        out[str(n)] = sum(a == b for a, b in zip(rule, reversal, strict=True))
+    return out
+
+
+def zero_types(s: Sequence[Sequence[int]], a: int, b: int, c: int, d: int) -> list[int]:
+    """The signs t with (e_a + e_(h+b)) (e_c + t e_(h+d)) = 0, a xor b = c xor d, s the sign table of dimension 2h.
+
+    The product has two terms on the unit a xor c and two on h + (a xor d).
+    """
+    h = len(s) // 2
+    return [t for t in (1, -1) if s[a][c] + t * s[h + b][h + d] == 0 == t * s[a][h + d] + s[h + b][c]]
+
+
+def two_term_graph(dim: int) -> tuple[int, dict[int, int]]:
+    """The edges of the zero products (e_a +- e_(h+b)) (e_c +- e_(h+d)) = 0, h = dim / 2, a xor b = c xor d = S.
+
+    By S, it also counts the ordered pairs of distinct vertices, not exchanged with each other, that are no edge.
+    An edge must be a cell whose units e_a, e_c, e_b do not associate, and exchanging c and d must reverse its type t.
+    A vertex must be adjacent neither to itself nor to its exchange.
+    """
+    h = dim // 2
+    require(h >= 8 and dim & (dim - 1) == 0, "a power of two from 16 on")
+    s = [[cd_sign(dim, x, y) for y in range(dim)] for x in range(dim)]
+    filled = 0
+    empty = dict.fromkeys(range(1, h), 0)
+    for strut, a, c in itertools.product(range(1, h), repeat=3):
+        b, d = a ^ strut, c ^ strut
+        if 0 in {b, d}:
+            continue
+        types = zero_types(s, a, b, c, d)
+        if c in {a, b}:
+            require(not types, f"the vertex {(a, b)} meets itself or its exchange at {dim}")
+            continue
+        lifted = s[h + b][h + d], s[a][h + d], s[h + b][c]
+        require(lifted == (s[d][b], s[d][a], -s[b][c]), f"doubling rule at {(dim, a, b, c, d)}")
+        associates = s[a][c] * s[a ^ c][b] == s[c][b] * s[a][c ^ b]
+        require(len(types) == (not associates), f"edge and associator at {(dim, a, b, c, d)}")
+        require(zero_types(s, a, b, d, c) == [-t for t in types], f"exchange at {(dim, a, b, c, d)}")
+        filled += len(types)
+        empty[strut] += associates
+    require(4 * filled == 2 * (h - 2) * (h - 4) * (h + 6), f"{filled} ordered edges at {dim}")
+    return filled // 2, empty
+
+
+def zero_product_graphs() -> dict[str, object]:
+    """Edge totals of three dimensions and the empty cells of each strut, fourfold per doubling for a fixed strut."""
+    graphs = {dim: two_term_graph(dim) for dim in (16, 32, 64)}
+    for low, high in ((16, 32), (32, 64)):
+        for strut, count in graphs[low][1].items():
+            require(graphs[high][1][strut] == 4 * count, f"empty cells of strut {strut} from {low} to {high}")
+    return {
+        "edges": {str(dim): edges for dim, (edges, _) in graphs.items()},
+        "empty_cells": {str(dim): list(empty.values()) for dim, (_, empty) in graphs.items()},
+    }
+
+
 def all_checks() -> dict[str, object]:
     return {
         "generating_rule": generating_rule(),
+        "label_order": label_order(),
+        "zero_product_graphs": zero_product_graphs(),
         "roots_in_tables": roots_in_tables(),
         "table_symmetries": table_symmetries(),
         "half_integer_octonions": half_integer_octonions(),

@@ -1,5 +1,5 @@
 # Added text that ci/check_us_spelling.py passes: "path GLOB" leaves files unread, "text PHRASE" passes a quoted
-# title, a name or an upstream identifier.
+# title, a name or an upstream identifier, "emoji GLOB" lets files of upstream text or captured output add an emoji.
 # The checker's own fixtures hold British words.
 path ci/check_us_spelling.py
 # Published names of gororoba_quantum/tess/blind_search.py and the TESS sector 19 scripts.
@@ -8,3 +8,11 @@ text neighbour_ok
 # Title of Husemoller's book and the note slug derived from it.
 text Fibre Bundles
 text husemoller-1994-fibre-bundles
+# Provider documentation and interface readings kept as published, notebooks of others, and captured logs.
+emoji docs/notes/kaggle/site/*
+emoji docs/notes/open_quantum/docs/*
+emoji docs/notes/qbraid/docs/*
+emoji docs/notes/quantum_inspire/sdk/*
+emoji docs/evidence/iqm/server/*
+emoji docs/evidence/*/kaggle_sources/*
+emoji docs/evidence/*.log
