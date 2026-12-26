@@ -2089,6 +2089,34 @@
    "index": 56
   },
   {
+   "path": "gororoba_quantum/kernel_echo_frames.py",
+   "name": "FRAME_SEED",
+   "value": 974,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 57
+  },
+  {
+   "path": "gororoba_quantum/kernel_echo_frames.py",
+   "name": "ROUTE_SEED",
+   "value": 53704,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 58
+  },
+  {
+   "path": "scripts/kernel_echo_frames_rule.py",
+   "name": "SIMULATION_SEED",
+   "value": 46769,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 59
+  },
+  {
+   "path": "tests/test_kernel_echo_frames.py",
+   "name": "COUNT_SEED",
+   "value": 4449,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 60
+  },
+  {
    "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
    "name": "default_rng",
    "value": 34378,
@@ -3605,6 +3633,22 @@
    "script": "gororoba_quantum/live_run.py",
    "flag": "--seed-simulator",
    "experiment": "2026-12-23T182812.294608Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 61,
+   "value": 26804,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-26T012736.461313Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 62,
+   "value": 58425,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-26T012736.461313Z"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",

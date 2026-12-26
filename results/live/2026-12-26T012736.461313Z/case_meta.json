@@ -1,0 +1,54 @@
+{
+  "schema": "case-contract-v1",
+  "provider": "ibm",
+  "case_id": "kingston-kernel-echo-frames",
+  "hypothesis": "Phase errors that arise in the waits lower the contrast of the six-qubit kernel circuit e1pie26 on Kingston, so an echo pulse raises it.",
+  "observable_primary_source": "scripts/kernel_echo_frames_rule.py reading, on gororoba_quantum/kernel_echo_frames.py circuits",
+  "falsifier": "The reading is none or gates: an echo pulse raises the contrast neither in the fixed form nor in the random frames by 0.02 and beyond chance (probability 0.00135).",
+  "why_cheaper_substrate_fails": "The calibrated Aer model holds loss, relaxation and readout and no phase error, so it reads none in every cell; only the device supplies frequency offsets, ZZ coupling and the phase errors of its CZ gates.",
+  "backend": "ibm_kingston",
+  "shots": 4096,
+  "expected_seconds": 22,
+  "expected_cost": {
+    "unit": "seconds",
+    "value": 22
+  },
+  "qrng_seed_refs": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#57",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#58",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#61",
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#62"
+  ],
+  "preregistered_readings": [
+    "none, waits, gates or both: waits if the echo raises the contrast c_C + c_R, gates if the frames with an echo scatter more than equal circuits"
+  ],
+  "void_rules": [
+    "Incomplete custody, a calibration change within the job, or a gate on a placement with another duration than the circuits assume",
+    "A placement with a wire that reads its prepared bit below 0.90 is excluded and named; fewer than four placements left voids the job"
+  ],
+  "stopping_rule": "One job, one attempt. Stop on any refusal, uncertain send or failed check; no resubmission without a new approval.",
+  "approval_quote": null,
+  "ibm": {
+    "account": "default",
+    "family": "kernel_echo_frames",
+    "rep_delay_s": 0.00002,
+    "max_execution_seconds": 30,
+    "max_total_execution_seconds": 30,
+    "reserve_seconds": 60,
+    "exclude_qubits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7,
+      16,
+      30,
+      34,
+      138
+    ],
+    "pin_layout": false,
+    "readout_pair_in_job": true,
+    "check_cmd": "\"$PYTHON\" ../scripts/kernel_echo_frames_check.py"
+  }
+}
