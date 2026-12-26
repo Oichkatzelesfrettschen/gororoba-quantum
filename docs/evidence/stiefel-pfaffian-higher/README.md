@@ -353,7 +353,7 @@ finite presentation the points with a geometrically integral fiber form an open 
 | 8 | 500000041 | 60 | irreducible | no |
 | 9 | 500000041 | 124 | irreducible | no |
 
-The row of n = 9 was predicted before its run ([`prediction-n9.md`](prediction-n9.md)), which took 32 minutes on 32 virtual CPUs (EPYC 7B13, python-flint 0.9.0).
+The row of n = 9 was predicted before its run ([`prediction-n9.md`](prediction-n9.md)), which took 32 minutes on 32 virtual CPUs (EPYC 7B13, python-flint 0.9.0). A second run at the prime 1000000009, recorded in the same file, gives the same degrees and an irreducible g.
 
 At n = 5, f_5 = Q G gives h = 0, which the self-test uses as a control. The theorem is a written proof over an exact modular computation; it has no Lean proof.
 
