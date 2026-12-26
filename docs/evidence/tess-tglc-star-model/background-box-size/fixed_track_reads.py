@@ -42,9 +42,11 @@ of this script.
   injection counts as recovered.
 
 rho is flux_b7 / flux_b15, omega is (weight_b7 / weight_b15) over (typical_weight_b7 / typical_weight_b15), and the
-band is the central 95 percent of rho over the injections. A quantile interpolates linearly between order statistics.
-The whole serial run of score over the 1,207 retained rows takes 22 ms on the build host, and that of level over
-its 12 rows 46 ms.
+band is the central 95 percent of rho over the injections. A target whose flux is not positive at either size has no
+ratio: it counts as outside every band and enters no median of rho. A quantile interpolates linearly between order
+statistics.
+The whole serial run of score over the 1,207 retained rows takes 24 ms on the build host, and that of level over
+its 12 rows 2 ms.
 """
 
 import functools
@@ -106,6 +108,24 @@ def rho(row: dict[str, str]) -> float:
     return float(row["flux_b7"]) / float(row["flux_b15"])
 
 
+def measurable(row: dict[str, str]) -> bool:
+    """Whether the flux is positive at both box sizes, so that their ratio compares two sources."""
+    return float(row["flux_b15"]) > 0.0 and float(row["flux_b7"]) > 0.0
+
+
+def outside(row: dict[str, str], low: float, high: float) -> bool:
+    """A target lies outside a band of rho when its ratio does, or when it has none."""
+    return not (measurable(row) and low <= rho(row) <= high)
+
+
+def exact_excess(hits: int, rows: int, other_hits: int, other_rows: int) -> float:
+    """The probability of hits or more among rows when hits + other_hits marks fall at random on rows + other_rows
+    (the one-sided exact test of two proportions)."""
+    marks = hits + other_hits
+    tail = sum(math.comb(rows, k) * math.comb(other_rows, marks - k) for k in range(hits, min(rows, marks) + 1))
+    return tail / math.comb(rows + other_rows, marks)
+
+
 def omega(row: dict[str, str]) -> float:
     typical = float(row["typical_weight_b7"]) / float(row["typical_weight_b15"])
     return float(row["weight_b7"]) / float(row["weight_b15"]) / typical
@@ -125,7 +145,7 @@ def gain(row: dict[str, str]) -> float:
 
 def band(tracks: Rows) -> tuple[float, float]:
     """The central 95 percent interval of rho over the injections."""
-    values = [rho(r) for r in tracks if r["kind"] == "injected"]
+    values = [rho(r) for r in tracks if r["kind"] == "injected" and measurable(r)]
     return quantile(values, BAND[0]), quantile(values, BAND[1])
 
 
@@ -149,15 +169,22 @@ def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
     if {r["kind"] for r in tracks} != set(KINDS):
         raise ValueError("the fixed-track table holds every kind of target and no other")
     unique(tracks, ("pass", "column", "row"))
+    sums = ("weight_b15", "weight_b7", "typical_weight_b15", "typical_weight_b7")
+    if not all(math.isfinite(float(r[c])) and float(r[c]) > 0.0 for r in tracks for c in sums):
+        raise ValueError("a weight sum that is not positive and finite")
     low, high = band(tracks)
     by_kind = {k: [r for r in tracks if r["kind"] == k] for k in KINDS}
     injected = by_kind["injected"]
     out = [("targets", str(len(tracks))), *((f"targets_{k}", str(len(by_kind[k]))) for k in KINDS)]
     out += [("band_low", f"{low:.3f}"), ("band_high", f"{high:.3f}")]
-    out += [(f"rho_median_{k}", f"{statistics.median(map(rho, by_kind[k])):.3f}") for k in KINDS]
+    with_ratio = {k: [r for r in by_kind[k] if measurable(r)] for k in KINDS}
+    if not all(with_ratio.values()):
+        raise ValueError("a kind of target without one positive flux at both sizes")
+    out += [(f"rho_median_{k}", f"{statistics.median(map(rho, with_ratio[k])):.3f}") for k in KINDS]
     named = by_kind["body"] + by_kind["new"]
-    out += [(f"rho_{r['kind']}_{r['column']}_{r['row']}", f"{rho(r):.3f}") for r in named]
-    out += [(f"outside_band_{k}", str(sum(not low <= rho(r) <= high for r in by_kind[k]))) for k in KINDS]
+    out += [(f"rho_{r['kind']}_{r['column']}_{r['row']}", f"{rho(r):.3f}" if measurable(r) else "-") for r in named]
+    out += [(f"outside_band_{k}", str(sum(outside(r, low, high) for r in by_kind[k]))) for k in KINDS]
+    out += [(f"flux_not_positive_{k}", str(len(by_kind[k]) - len(with_ratio[k]))) for k in KINDS]
     for size in ("b15", "b7"):
         kept = statistics.median(float(r[f"flux_{size}"]) / float(r["injected_amplitude"]) for r in injected)
         out.append((f"retention_median_{size}", f"{kept:.3f}"))
@@ -172,10 +199,12 @@ def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
     for kind in ("reversed", "forward"):
         large = [r for r in by_kind[kind] if float(r["snr_b7"]) >= LARGE_SNR]
         out.append((f"large_snr_{kind}", str(len(large))))
-        out.append((f"large_snr_inside_band_{kind}", str(sum(low <= rho(r) <= high for r in large))))
+        out.append((f"large_snr_inside_band_{kind}", str(sum(not outside(r, low, high) for r in large))))
         out.append((f"large_snr_above_weight_cut_{kind}", str(sum(omega(r) > WEIGHT_CUT for r in large))))
     # The forward maximum leaves the known bodies out and keeps the peaks new at 7 by 7.
     passes = {"reversed": by_kind["reversed"], "forward": by_kind["forward"] + by_kind["new"]}
+    if {r["core"] for r in passes["reversed"]} != {r["core"] for r in passes["forward"]}:
+        raise ValueError("the two passes list peaks of different cores")
     for name, rows in passes.items():
         out.append((f"snr_max_{name}", f"{max(float(r['snr_b7']) for r in rows):.4f}"))
         within = [float(r["snr_b7"]) for r in rows if omega(r) <= WEIGHT_CUT]
@@ -191,12 +220,10 @@ def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
     recovered = [r for r in injected if float(r["snr_b7"]) > limit]
     out.append(("recovered_injections", str(len(recovered))))
     out.append(("recovered_injections_above_weight_cut", str(sum(omega(r) > WEIGHT_CUT for r in recovered))))
-    narrow = quantile(map(rho, recovered), BAND[0]), quantile(map(rho, recovered), BAND[1])
+    ratios = [rho(r) for r in recovered if measurable(r)]
+    narrow = quantile(ratios, BAND[0]), quantile(ratios, BAND[1])
     out += [("recovered_band_low", f"{narrow[0]:.3f}"), ("recovered_band_high", f"{narrow[1]:.3f}")]
-    out += [
-        (f"outside_recovered_band_{k}", str(sum(not narrow[0] <= rho(r) <= narrow[1] for r in by_kind[k])))
-        for k in KINDS
-    ]
+    out += [(f"outside_recovered_band_{k}", str(sum(outside(r, *narrow) for r in by_kind[k]))) for k in KINDS]
     for kind in KINDS[:3]:
         far = [r for r in by_kind[kind] if float(r["delta_au"]) >= FAR_SHELL_AU]
         out.append((f"fourth_shell_{kind}", str(len(far))))
@@ -204,10 +231,17 @@ def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
         far = [r for r in by_kind[kind] if float(r["delta_au"]) >= FAR_SHELL_AU and float(r["snr_b7"]) >= LARGE_SNR]
         out.append((f"large_snr_fourth_shell_{kind}", str(len(far))))
     for name, other in (("forward", "reversed"), ("reversed", "forward")):
+        counts = []
         for side, test in sides:
             rows = [r for r in passes[name] if test(r)]
             paired_places = sum(apart(r, passes[other]) <= PAIR_PX for r in rows)
             out.append((f"{name}_{side}_weight_cut_near_{other}_peak", f"{paired_places} of {len(rows)}"))
+            counts += [paired_places, len(rows)]
+        out.append((f"{name}_near_{other}_peak_exact_one_sided", f"{exact_excess(*counts):.4f}"))
+    out += [
+        (f"nearest_reversed_px_new_{r['column']}_{r['row']}", f"{apart(r, passes['reversed']):.1f}")
+        for r in by_kind["new"]
+    ]
     for size in ("b15", "b7"):
         share = functools.partial(weight_over_typical, size=size)
         out += [(f"weight_over_typical_{size}_{r['kind']}_{r['column']}_{r['row']}", f"{share(r):.4f}") for r in named]
@@ -217,7 +251,7 @@ def track_summary(tracks: Rows, limit: float) -> list[tuple[str, str]]:
         rows = [r for r in injected if r["core"].split(",")[0] == column]
         kept = statistics.median(float(r["flux_b15"]) / float(r["injected_amplitude"]) for r in rows)
         out.append((f"retention_median_b15_core_column_{column}", f"{kept:.3f}"))
-        out.append((f"rho_median_core_column_{column}", f"{statistics.median(map(rho, rows)):.3f}"))
+        out.append((f"rho_median_core_column_{column}", f"{statistics.median(map(rho, filter(measurable, rows))):.3f}"))
     # Every peak a core does not list lies under its smallest listed one.
     for name, rows in passes.items():
         floor: dict[str, float] = {}
@@ -396,20 +430,27 @@ def level_cost(width: float, box: int, hole: int) -> tuple[float, float]:
     """(signal, noise) of a matched filter after the mean over a box by box stencil, less its central hole by hole
     pixels, is subtracted from every pixel, each over its value without subtraction: white noise, a Gaussian kernel of
     the given width in pixels, exact for the mean. With kernel K and stencil S of m pixels the filter weights become
-    K' = K - (K summed over S) / m; the signal is sum K' K and the noise the root of sum K'^2."""
-    reach = range(-LEVEL_REACH, LEVEL_REACH + 1)
-    kernel = {(x, y): math.exp(-(x * x + y * y) / (2.0 * width * width)) for x in reach for y in reach}
-    half, gap = box // 2, hole // 2
-    stencil = [
-        (x, y) for x in range(-half, half + 1) for y in range(-half, half + 1) if hole == 0 or max(abs(x), abs(y)) > gap
-    ]
-    wide = range(-LEVEL_REACH - half, LEVEL_REACH + half + 1)
-    level = {
-        (x, y): sum(kernel.get((x - dx, y - dy), 0.0) for dx, dy in stencil) / len(stencil) for x in wide for y in wide
+    K' = K - (K summed over S) / m; the signal is sum K' K and the noise the root of sum K'^2. The kernel is the product
+    of one profile along each axis, so its sum over a square is the product of two sums of the profile, and the
+    stencil with a hole is the box less its central square."""
+    if box % 2 != 1 or (hole and hole % 2 != 1) or not 0 <= hole < box:
+        raise ValueError("a box of odd side and a hole of odd side inside it, or no hole")
+    profile = {x: math.exp(-x * x / (2.0 * width * width)) for x in range(-LEVEL_REACH, LEVEL_REACH + 1)}
+    wide = range(-LEVEL_REACH - box // 2, LEVEL_REACH + box // 2 + 1)
+
+    def run(side: int) -> dict[int, float]:
+        half = side // 2
+        return {x: sum(profile.get(x - d, 0.0) for d in range(-half, half + 1)) for x in wide}
+
+    whole, inner = run(box), run(hole) if hole else dict.fromkeys(wide, 0.0)
+    count = box * box - hole * hole
+    left = {
+        (x, y): profile.get(x, 0.0) * profile.get(y, 0.0) - (whole[x] * whole[y] - inner[x] * inner[y]) / count
+        for x in wide
+        for y in wide
     }
-    left = {place: kernel.get(place, 0.0) - value for place, value in level.items()}
-    power = sum(v * v for v in kernel.values())
-    signal = sum(left[place] * value for place, value in kernel.items()) / power
+    power = sum(v * v for v in profile.values()) ** 2
+    signal = sum(left[(x, y)] * profile[x] * profile[y] for x in profile for y in profile) / power
     return signal, math.sqrt(sum(v * v for v in left.values()) / power)
 
 
@@ -448,8 +489,19 @@ def render_ring(rows: Rows) -> str:
     )
 
 
+def coherent(tracks: Rows, other: Rows, name: str) -> None:
+    """Refuse a per-target table that holds a place fixed-tracks.tsv does not hold in that pass under that kind."""
+    kinds = {(r["pass"], r["column"], r["row"]): r["kind"] for r in tracks}
+    for r in other:
+        if kinds.get((r["pass"], r["column"], r["row"])) != r["kind"]:
+            raise ValueError(f"{name} holds a target that the fixed-track table does not hold under that kind")
+
+
 def summaries(tables: Path) -> dict[str, str]:
     tracks, masks, own = (read(tables / name) for name in ("fixed-tracks.tsv", "track-masks.tsv", "own-track.tsv"))
+    medians = read(tables / "middle-median.tsv")
+    for name, rows in (("track-masks.tsv", masks), ("own-track.tsv", own), ("middle-median.tsv", medians)):
+        coherent(tracks, rows, name)
     return {
         "fixed-track-summary.tsv": render(
             track_summary(tracks, threshold(read(tables / "thresholds-b7.tsv")))
@@ -458,7 +510,7 @@ def summaries(tables: Path) -> dict[str, str]:
             + residual_summary(read(tables / "residual-masks.tsv"))
             + shell_summary(read(tables / "trial-shells.tsv"))
             + shell_null_summary(read(tables / "shell-null.tsv"))
-            + median_summary(read(tables / "middle-median.tsv"))
+            + median_summary(medians)
         ),
         "ring-median-summary.tsv": render_ring(
             ring_summary(read(tables / "ring-median.tsv"), read(tables / "ring-median-windows.tsv"))

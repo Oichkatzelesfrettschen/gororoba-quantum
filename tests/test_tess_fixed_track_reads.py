@@ -92,6 +92,8 @@ def case() -> list[dict[str, str]]:
         # Six pixels from the reversed peak at 101 and seven from the one at 100.
         track("forward", 1.30, 107, snr=7.2, weight=1.2, delta=ftr.FAR_SHELL_AU),
         track("forward", 0.90, 201, snr=6.9),
+        # A ratio of two negative fluxes, inside the band as a number.
+        {**track("forward", 0.90, 250, snr=5.0), "flux_b15": "-2", "flux_b7": "-1.8"},
         # Inside the band rounded to three places and outside the band itself.
         track("body", 0.8102, 300, snr=9.0),
         track("new", 0.70, 400, snr=7.5, weight=1.6),
@@ -134,16 +136,20 @@ class Summary(unittest.TestCase):
     def test_band_counts_and_maxima_of_a_hand_built_case(self) -> None:
         found = dict(ftr.track_summary(case(), LIMIT))
         self.assertEqual((found["band_low"], found["band_high"]), ("0.810", "1.190"))
-        self.assertEqual(found["targets"], "49")
-        self.assertEqual([found[f"targets_{k}"] for k in ftr.KINDS], ["41", "4", "2", "1", "1"])
-        # 0.8003 and 1.2003 of the injections, 0.50 of the reversed, 1.30 of the forward, the body and the new peak.
-        self.assertEqual([found[f"outside_band_{k}"] for k in ftr.KINDS], ["2", "1", "1", "1", "1"])
+        self.assertEqual(found["targets"], "50")
+        self.assertEqual([found[f"targets_{k}"] for k in ftr.KINDS], ["41", "4", "3", "1", "1"])
+        # 0.8003 and 1.2003 of the injections, 0.50 of the reversed, 1.30 and the negative fluxes of the forward, the
+        # body and the new peak.
+        self.assertEqual([found[f"outside_band_{k}"] for k in ftr.KINDS], ["2", "1", "2", "1", "1"])
+        self.assertEqual([found[f"flux_not_positive_{k}"] for k in ftr.KINDS], ["0", "0", "1", "0", "0"])
+        # The median of the forward ratios leaves the negative fluxes out: 0.90 and 1.30.
+        self.assertEqual(found["rho_median_forward"], "1.100")
         self.assertEqual((found["retention_median_b15"], found["retention_median_b7"]), ("0.500", "0.500"))
         self.assertEqual(found["rho_median_reversed"], "1.000")
         self.assertEqual((found["rho_body_300_5"], found["rho_new_400_5"]), ("0.810", "0.700"))
         self.assertEqual((found["omega_body_300_5"], found["omega_new_400_5"]), ("1.000", "1.600"))
         self.assertEqual((found["omega_min_injected"], found["omega_max_injected"]), ("1.000", "1.100"))
-        self.assertEqual((found["omega_median_reversed"], found["omega_median_forward"]), ("1.024", "1.100"))
+        self.assertEqual((found["omega_median_reversed"], found["omega_median_forward"]), ("1.024", "1.000"))
         # The injections of odd column peak at their injected place, 20 of the 41.
         self.assertEqual(found["injected_peak_at_injected_place"], "20")
         # The reversed peak whose typical weight rises as its own does has omega 1, and the one at the cut to the
@@ -166,14 +172,18 @@ class Summary(unittest.TestCase):
         self.assertEqual((found["recovered_injections"], found["recovered_injections_above_weight_cut"]), ("40", "1"))
         self.assertEqual((found["recovered_band_low"], found["recovered_band_high"]), ("0.820", "1.191"))
         # 0.8003, 0.8103 and 1.2003 of the injections.
-        self.assertEqual([found[f"outside_recovered_band_{k}"] for k in ftr.KINDS], ["3", "1", "1", "1", "1"])
+        self.assertEqual([found[f"outside_recovered_band_{k}"] for k in ftr.KINDS], ["3", "1", "2", "1", "1"])
         self.assertEqual([found[f"fourth_shell_{k}"] for k in ftr.KINDS[:3]], ["1", "2", "1"])
         self.assertEqual(
             (found["large_snr_fourth_shell_reversed"], found["large_snr_fourth_shell_forward"]), ("1", "1")
         )
         # The forward peak at 107 has the reversed peak at 102 five pixels off; the new peak and 201 have none.
         self.assertEqual(found["forward_above_weight_cut_near_reversed_peak"], "1 of 2")
-        self.assertEqual(found["forward_within_weight_cut_near_reversed_peak"], "0 of 1")
+        self.assertEqual(found["forward_within_weight_cut_near_reversed_peak"], "0 of 2")
+        # One mark on four peaks falls on one of the two above the cut with probability one half.
+        self.assertEqual(found["forward_near_reversed_peak_exact_one_sided"], "0.5000")
+        self.assertEqual(found["reversed_near_forward_peak_exact_one_sided"], "1.0000")
+        self.assertEqual(found["nearest_reversed_px_new_400_5"], "250.0")
         # The reversed peak at 100 lies seven pixels from it, the one at 101 six, the one at 150 forty-three.
         self.assertEqual(found["reversed_above_weight_cut_near_forward_peak"], "0 of 1")
         self.assertEqual(found["reversed_within_weight_cut_near_forward_peak"], "2 of 3")
@@ -189,16 +199,17 @@ class Summary(unittest.TestCase):
         self.assertEqual(
             (found["retention_median_b15_core_column_0"], found["rho_median_core_column_0"]), ("0.500", "1.000")
         )
-        # All targets share one core: the bound is the smallest listed peak of each pass, 6.0 and 6.9.
+        # All targets share one core: the bound is the smallest listed peak of each pass, 6.0 and 5.0.
         self.assertEqual(
-            (found["largest_unlisted_bound_reversed"], found["largest_unlisted_bound_forward"]), ("6.0000", "6.9000")
+            (found["largest_unlisted_bound_reversed"], found["largest_unlisted_bound_forward"]), ("6.0000", "5.0000")
         )
         split = [{**r, "core": "5,1"} if r["column"] in ("7", "102", "201") else r for r in case()]
         other = dict(ftr.track_summary(split, LIMIT))
         # The injection of rho 0.8703 alone in column 5; the reversed peaks of 7.0, 6.6 and 6.5 stay in core 0,0.
         self.assertEqual((other["rho_median_core_column_5"], other["rho_median_core_column_0"]), ("0.870", "1.005"))
+        # Core 5,1 lists the forward peak of 6.9 alone, and core 0,0 lists one of 5.0.
         self.assertEqual(
-            (other["largest_unlisted_bound_reversed"], other["largest_unlisted_bound_forward"]), ("6.5000", "7.2000")
+            (other["largest_unlisted_bound_reversed"], other["largest_unlisted_bound_forward"]), ("6.5000", "6.9000")
         )
 
     def test_a_table_without_every_kind_or_with_a_repeated_target_is_refused(self) -> None:
@@ -213,6 +224,53 @@ class Summary(unittest.TestCase):
         # An unknown kind would otherwise drop out of every count.
         with self.assertRaises(ValueError):
             ftr.track_summary([*rows, track("other", 1.0, 500)], LIMIT)
+        with self.assertRaisesRegex(ValueError, "weight sum"):
+            ftr.track_summary([{**r, "weight_b15": "0"} if r["column"] == "101" else r for r in rows], LIMIT)
+        with self.assertRaisesRegex(ValueError, "positive flux"):
+            ftr.track_summary([{**r, "flux_b7": "-1"} if r["kind"] == "body" else r for r in rows], LIMIT)
+        with self.assertRaisesRegex(ValueError, "different cores"):
+            ftr.track_summary([{**r, "core": "9,9"} if r["column"] == "201" else r for r in rows], LIMIT)
+
+    def test_ratios_need_two_positive_fluxes_and_the_exact_test_counts_the_tail(self) -> None:
+        self.assertTrue(ftr.measurable({"flux_b15": "2", "flux_b7": "1"}))
+        self.assertFalse(ftr.measurable({"flux_b15": "2", "flux_b7": "-1"}))
+        self.assertFalse(ftr.measurable({"flux_b15": "-2", "flux_b7": "1"}))
+        self.assertFalse(ftr.measurable({"flux_b15": "0", "flux_b7": "1"}))
+        self.assertTrue(ftr.outside({"flux_b15": "-2", "flux_b7": "-2"}, 0.5, 1.5))
+        self.assertFalse(ftr.outside({"flux_b15": "2", "flux_b7": "2"}, 0.5, 1.5))
+        # Two marks on four peaks fall both on the first two with probability 1 / 6, and at least one with 5 / 6.
+        self.assertAlmostEqual(ftr.exact_excess(2, 2, 0, 2), 1.0 / 6.0, places=12)
+        self.assertAlmostEqual(ftr.exact_excess(1, 2, 1, 2), 5.0 / 6.0, places=12)
+        self.assertAlmostEqual(ftr.apart({"column": "0", "row": "0"}, [{"column": "6", "row": "2"}]), math.sqrt(40.0))
+
+    def test_a_table_with_a_target_the_fixed_track_table_lacks_is_refused(self) -> None:
+        tracks = [{"pass": "forward", "column": "1", "row": "2", "kind": "new"}]
+        ftr.coherent(tracks, tracks, "same")
+        for wrong in ({"column": "3"}, {"kind": "forward"}, {"pass": "reverse"}):
+            with self.assertRaises(ValueError):
+                ftr.coherent(tracks, [{**tracks[0], **wrong}], "other")
+        with tempfile.TemporaryDirectory() as folder:
+            for name in INPUTS:
+                shutil.copyfile(TABLES / name, Path(folder) / name)
+            masks = (Path(folder) / "track-masks.tsv").read_text().splitlines()
+            cells = masks[1].split("\t")
+            cells[masks[0].split("\t").index("column")] = "99999"
+            (Path(folder) / "track-masks.tsv").write_text("\n".join([masks[0], "\t".join(cells), *masks[2:]]) + "\n")
+            with self.assertRaisesRegex(ValueError, "track-masks.tsv"):
+                ftr.summaries(Path(folder))
+
+    def test_the_core_null_spread_is_a_median_over_cores(self) -> None:
+        rows = [
+            {**ring("grid7", column, box, 0, 1.0, 100.0, 10.0), "core": core}
+            for column, core in ((1, "3,0"), (2, "3,1"), (3, "3,2"))
+            for box in (15, 7)
+        ]
+        windows = [
+            {"pass": "grid7", "core": core, "box_px": box, "hole_px": "0", "null_scale_median": value}
+            for box in ("15", "7")
+            for core, value in (("3,0", "1.30"), ("3,1", "1.35"), ("3,2", "1.90"))
+        ]
+        self.assertEqual({r["core_null_scale_median"] for r in ftr.ring_summary(rows, windows)}, {"1.3500"})
 
     def test_ring_rows_pair_each_target_with_the_reference_shapes(self) -> None:
         rows = [
@@ -445,8 +503,26 @@ class Level(unittest.TestCase):
         lines = ftr.level_table().splitlines()
         self.assertEqual(len(lines), 1 + len(ftr.LEVEL_WIDTHS) * len(ftr.LEVEL_SHAPES))
         self.assertEqual(lines[0].split("\t"), ["effective_pixels", "box_px", "hole_px", "signal", "noise", "snr"])
-        self.assertIn("\t".join(("5.77", "7", "0", "0.882", "0.927", "0.951")), lines)
-        self.assertIn("\t".join(("7.37", "9", "5", "0.996", "1.036", "0.961")), lines)
+        self.assertEqual(
+            [line.split("\t") for line in lines[1:]],
+            [
+                ["5.77", "15", "0", "0.974", "0.986", "0.988"],
+                ["5.77", "9", "0", "0.929", "0.958", "0.969"],
+                ["5.77", "7", "0", "0.882", "0.927", "0.951"],
+                ["5.77", "7", "3", "0.970", "1.019", "0.952"],
+                ["5.77", "7", "5", "0.997", "1.048", "0.951"],
+                ["5.77", "9", "5", "0.999", "1.033", "0.967"],
+                ["7.37", "15", "0", "0.967", "0.982", "0.985"],
+                ["7.37", "9", "0", "0.909", "0.945", "0.962"],
+                ["7.37", "7", "0", "0.850", "0.904", "0.940"],
+                ["7.37", "7", "3", "0.948", "1.007", "0.942"],
+                ["7.37", "7", "5", "0.990", "1.049", "0.944"],
+                ["7.37", "9", "5", "0.996", "1.036", "0.961"],
+            ],
+        )
+        for box, hole in ((8, 0), (7, 2), (7, 7), (7, 9)):
+            with self.assertRaises(ValueError):
+                ftr.level_cost(0.69, box, hole)
 
     def test_the_equal_cost_holds_for_the_narrow_kernel_and_fails_for_a_wide_one(self) -> None:
         # I - A is not a projection, so the quotient is not one number: with a kernel of 28 effective pixels the
@@ -484,6 +560,7 @@ class Retained(unittest.TestCase):
                 ("track-masks.tsv", "weight_share_masked_box"),
                 ("track-masks.tsv", "score_share_mask_in_reach"),
                 ("own-track.tsv", "own_track_spread"),
+                ("own-track.tsv", "null_scale"),
                 ("thresholds-b7.tsv", "R_s"),
                 ("residual-masks.tsv", "score_share_mask_in_reach_residual"),
                 ("trial-shells.tsv", "trial_tracks"),

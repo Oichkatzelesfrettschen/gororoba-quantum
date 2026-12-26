@@ -142,9 +142,11 @@ marked "not retained" comes from run output kept outside this repository and can
   backgrounds, robust equals that of the 7 by 7 search within 5.2e-5 (the search's robust values are not retained), and the five targets of record 8 reproduce. 254 of the 256 injections
   have a peak within 4 pixels. The band of the injections is 0.708 to 1.179 about a median of 0.888, three times as wide as the
   band record 8 assumed. Against the written lines: "band inside 0.80 to 1.10" failed; "at least half of the reversed peaks outside"
-  failed, 43 of 192 (22 percent; forward 48 of 186); "at most one body outside" held, none of four (0.889, 1.067, 0.968, 0.929);
+  failed, 43 of 192 (22 percent; forward 49 of 186); "at most one body outside" held, none of four (0.889, 1.067, 0.968, 0.929);
   "all three new peaks outside" failed, two of three, (105, 271) lying inside. The count-against line "under 30 percent of the
-  reversed peaks outside" is met. 14 of the 22 reversed peaks of snr 6.5 or more pass the band.
+  reversed peaks outside" is met. 14 of the 22 reversed peaks of snr 6.5 or more pass the band. A target without a positive
+  flux at both sizes has no ratio and counts as outside: the forward peak (1139, 1527), negative at both, and the reversed peak
+  (1764, 1431), negative at 15 by 15.
 - **Record 10: a box median with a central hole gains nothing at these places.** The first execution was invalid and is withdrawn:
   the ring median was torch.nanmedian, which returns the lower of the two middle values, and the rings hold 40, 24 and 56 pixels, so
   every pixel carried a positive offset and the null mean rose from 0.04 to 0.87 and 1.37, following the kernel width by core (its
@@ -221,8 +223,10 @@ record 12 fixes both for a run on other data.
   Of the 188 injections above R, 3 lie above the cut.
 - With the peaks above 1.048 set aside, the largest forward peak away from the bodies is 7.048 at (718, 1393) and the largest
   reversed peak 7.093 at (62, 345), whose omega is 1.00: no forward peak then stands above the reversed maximum. The table lists
-  the three largest peaks of a core, and in three cores of each pass all three lie above the cut; every unlisted peak lies
-  under 6.784 (reversed) and 6.541 (forward), the largest of the cores' smallest listed peaks, so both maxima hold over all peaks.
+  the three largest peaks of a core, and in three cores of the reversed pass and three of the forward pass (forward and new
+  peaks together, bodies left out) all three lie above the cut. Every unlisted peak lies under 6.784 (reversed) and 6.541
+  (forward), the largest of the cores' smallest listed peaks, so both maxima hold over all peaks, given that each core's list
+  holds its largest peaks, which the peak tables of the search give and this table cannot show.
 - omega does not act through the robust score. The robust score at 7 by 7 over that at 15 by 15 has median 0.981 over the
   injections, 1.067 over the reversed and 1.069 over the forward peaks, and among the reversed peaks it is lower above the cut
   (1.022) than within it (1.088). Why peaks of large omega are frequent among the largest peaks of both passes is open.
@@ -232,7 +236,7 @@ record 12 fixes both for a run on other data.
   reads 1.011, 0.821, 0.749, 0.849, 0.818, 0.770, 0.813 and 0.810: column 0 loses nothing. The median of rho rises from 0.826 in
   column 0 to 0.912 in column 7; hypothesis (first reader): it follows the effective area of the point-spread function.
 - **The band of rho over the recovered injections.** Over the 188 injections above R the central 95 percent of rho runs from
-  0.765 to 1.121. Outside it lie 57 of 192 reversed peaks (29.7 percent, so the count-against line of record 9 stays met), 64
+  0.765 to 1.121. Outside it lie 57 of 192 reversed peaks (29.7 percent, so the count-against line of record 9 stays met), 65
   of 186 forward peaks, all three new peaks, no body and 26 of all 254 injections. The amendment of record 12 fixes this band for
   CCD 4.
 - **The far shell holds 4 percent of the trial tracks and most of the largest peaks (record 15).** 652 of the 15,946 trial tracks
@@ -257,9 +261,9 @@ record 12 fixes both for a run on other data.
   threshold over all shells and the depth by shell. The engine is not changed here.
 - **Peaks above the cut pair across the two passes.** A reversed peak lies within 6 pixels of 8 of the 50 forward peaks above the
   cut and of 6 of the 139 within it; a forward peak within 6 pixels of 10 of the 63 reversed peaks above the cut and of 3 of the
-  129 within it (one-sided exact tests of the two pairs of proportions, computed apart from the summary: 0.012 and 0.001). A
-  place that peaks under both directions of time is structure on the detector and not a mover. The nearest reversed peaks to the three new peaks lie 23, 86
-  and 64 pixels away (computed apart from the summary).
+  129 within it (one-sided exact tests of the two pairs of proportions: 0.012 and 0.001). A
+  place that peaks under both directions of time is structure on the detector and not a mover. The nearest reversed peaks to the three new peaks lie 23.0, 85.6
+  and 64.1 pixels away.
 
 ## Which size
 

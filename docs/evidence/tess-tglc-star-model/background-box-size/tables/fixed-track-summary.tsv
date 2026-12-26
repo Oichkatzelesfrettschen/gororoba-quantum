@@ -9,7 +9,7 @@ band_low	0.708
 band_high	1.179
 rho_median_injected	0.888
 rho_median_reversed	0.883
-rho_median_forward	0.868
+rho_median_forward	0.867
 rho_median_body	0.948
 rho_median_new	0.704
 rho_body_345_1243	0.889
@@ -21,9 +21,14 @@ rho_new_105_271	0.732
 rho_new_1844_805	0.704
 outside_band_injected	14
 outside_band_reversed	43
-outside_band_forward	48
+outside_band_forward	49
 outside_band_body	0
 outside_band_new	2
+flux_not_positive_injected	0
+flux_not_positive_reversed	1
+flux_not_positive_forward	1
+flux_not_positive_body	0
+flux_not_positive_new	0
 retention_median_b15	0.813
 retention_median_b7	0.732
 injected_peak_at_injected_place	247
@@ -66,7 +71,7 @@ recovered_band_low	0.765
 recovered_band_high	1.121
 outside_recovered_band_injected	26
 outside_recovered_band_reversed	57
-outside_recovered_band_forward	64
+outside_recovered_band_forward	65
 outside_recovered_band_body	0
 outside_recovered_band_new	3
 fourth_shell_injected	45
@@ -76,8 +81,13 @@ large_snr_fourth_shell_reversed	18
 large_snr_fourth_shell_forward	18
 forward_above_weight_cut_near_reversed_peak	8 of 50
 forward_within_weight_cut_near_reversed_peak	6 of 139
+forward_near_reversed_peak_exact_one_sided	0.0115
 reversed_above_weight_cut_near_forward_peak	10 of 63
 reversed_within_weight_cut_near_forward_peak	3 of 129
+reversed_near_forward_peak_exact_one_sided	0.0010
+nearest_reversed_px_new_154_137	23.0
+nearest_reversed_px_new_105_271	85.6
+nearest_reversed_px_new_1844_805	64.1
 weight_over_typical_b15_body_345_1243	1.0331
 weight_over_typical_b15_body_1501_1121	0.8947
 weight_over_typical_b15_body_1433_1998	0.9642
