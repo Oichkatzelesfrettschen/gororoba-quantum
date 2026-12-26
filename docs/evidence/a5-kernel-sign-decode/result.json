@@ -1727,7 +1727,9 @@
    }
   ],
   "wire_pairs_on_different_placements": 360,
-  "wire_correlation_chi_square_per_degree_hundredths": 102
+  "circuits": 96,
+  "wire_correlation_within_circuits_chi_square_per_degree_hundredths": 100,
+  "wire_correlation_mean_over_circuits_chi_square_per_degree_hundredths": 102
  },
  "pairs": [
   {

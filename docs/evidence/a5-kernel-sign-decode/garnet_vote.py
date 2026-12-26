@@ -16,6 +16,9 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import parallel  # noqa: E402
+
 RUNS = (
     "2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel",
     "2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel",
@@ -58,6 +61,11 @@ def counts(shots: list[list[int]]) -> Array:
     return np.bincount(table @ (1 << np.arange(table.shape[1])), minlength=1 << table.shape[1]).reshape(2, -1)
 
 
+def exact_vote(found: Array, exact: Array, reach: Array) -> bool:
+    """Whether every reachable label was read and its vote is the ideal one; no shot or a tie is no vote."""
+    return bool((((found[0] > found[1]) == exact) & (found[0] != found[1]))[reach].all())
+
+
 def shot_order(measured: list[dict[str, Any]]) -> dict[str, int]:
     """Whether a shot remembers the one before, and whether a circuit drifts: chi-square per degree in hundredths."""
     lag, halves = [], []
@@ -86,6 +94,7 @@ def run_record(name: str) -> dict[str, Any]:
     pooled: dict[str, dict[str, list[Array]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     ideal: dict[tuple[str, str], Array] = {}
     single = [0, 0]
+    least: list[int] = []
     references, unfit, shuffled = 0, 0, [0, 0]
     for entry, shots in zip(listed["circuits"], measured, strict=True):
         parts = Path(entry["file"]).stem.split("-")
@@ -106,23 +115,26 @@ def run_record(name: str) -> dict[str, Any]:
         ideal[key] = np.where(reach, exact, -1)
         found = counts(shots["m"])
         pooled[key[0]][arm].append(found)
-        single[0] += bool(((found[0] > found[1]) == exact)[reach].all())
+        single[0] += exact_vote(found, exact, reach)
         single[1] += 1
+        least.append(int(found.sum(0)[reach].min()))
         # The control pairs each label with the selector of the next shot, which keeps both marginals.
         moved = np.array(shots["m"])
         moved[:, -1] = np.roll(moved[:, -1], 1)
         control = counts(moved.tolist())
-        shuffled[0] += bool(((control[0] > control[1]) == exact)[reach].all())
+        shuffled[0] += exact_vote(control, exact, reach)
         shuffled[1] += 1
     rows = {}
     for operand, arms in sorted(pooled.items()):
         wrong = labels = 0
+        fewest = sum(int(t.sum()) for tables in arms.values() for t in tables)
         for arm, tables in arms.items():
             total = np.sum(tables, axis=0)
             truth = ideal[operand, arm]
-            wrong += int(((total[0] > total[1]) != truth)[truth >= 0].sum())
+            wrong += int((((total[0] > total[1]) != truth) | (total[0] == total[1]))[truth >= 0].sum())
+            fewest = min(fewest, int(total.sum(0)[truth >= 0].min()))
             labels += int((truth >= 0).sum())
-        rows[operand] = {"wrong_labels": wrong, "labels": labels}
+        rows[operand] = {"wrong_labels": wrong, "labels": labels, "fewest_shots_of_a_label": fewest}
     return {
         "run": name,
         "reference_circuits": references,
@@ -130,6 +142,7 @@ def run_record(name: str) -> dict[str, Any]:
         "operands": rows,
         "shot_order": shot_order(measured),
         "single_circuits_exact": single,
+        "fewest_shots_of_a_label_in_a_circuit": min(least),
         "shuffled_circuits_exact": shuffled,
     }
 
@@ -139,7 +152,12 @@ def main() -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--check", type=Path)
     args = parser.parse_args()
-    text = json.dumps({"schema": "garnet-sign-vote-v1", "runs": [run_record(n) for n in RUNS]}, indent=1) + "\n"
+    text = (
+        json.dumps(
+            {"schema": "garnet-sign-vote-v1", "runs": parallel.ordered_map(run_record, RUNS, min_items=2)}, indent=1
+        )
+        + "\n"
+    )
     if args.check:
         same = args.check.read_text(encoding="utf-8") == text
         print(f"{args.check.name}: {'recomputed' if same else 'differs'}")

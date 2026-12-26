@@ -39,7 +39,7 @@ The job of 2026-12-26 on ibm_kingston holds five placements, each with and witho
 The prediction, which stood in a scratch script and was not committed, said that all ten fixed cells read 12; two without an echo do not, and a third has one reversed vote in an arm that the count leaves out. The label chi-square stays above 1 in every cell, with frames and an echo as well, and its source is open. The chi-square compares the contrast of the 32 labels of an arm with one common contrast and shot
 noise. It is largest where votes reverse, so one job can show a label-dependent error without frames. The frames hold twice the shots of the fixed copies, about 1,024 against 512 for a label and arm; every choice of four of the eight frames, at equal shots, still reverses no vote on any placement.
 
-The wires of different placements are uncorrelated within a shot: over 360 pairs the squared correlation is 1.02 times shot noise.
+The wires of different placements are uncorrelated within a shot: over 360 pairs the squared correlation is 1.00 times shot noise within each of the 96 circuits, and 1.02 times for the signed mean over the circuits.
 
 ### The failing labels point to coherent gate errors
 
@@ -67,7 +67,7 @@ pattern without an echo. Hypothesis: a simulation of the compiled circuit with c
 
 [prediction-garnet.md](prediction-garnet.md) was committed before the vote was computed on the five real IQM Garnet jobs of the A_5 kernel circuits; [garnet_vote.py](garnet_vote.py) writes
 [garnet-vote.json](garnet-vote.json). All three predictions hold: the selector is a function of the data bits in every circuit, every pooled operand and kind reads exactly in every job, and all 440 single circuits do.
-With each label paired with the selector of the next shot, 32 of 440 circuits still pass, all of them circuits of the operand s016 with its two-label table, 24 of them with one selector value for both labels. Labels that the ideal law gives zero probability are left out of the count.
+With each label paired with the selector of the next shot, 32 of 440 circuits still pass, all of them circuits of the operand s016 with its two-label table, 24 of them with one selector value for both labels. Labels that the ideal law gives zero probability are left out of the count; a reachable label without shots, or with a tie, would count as wrong, and the fewest shots of a reachable label in one circuit are 249.
 The jobs include the two of 2026-12-25, whose contrast is 0.35 and 0.59 where the calibrated model gives 0.63 and 0.85, a loss that stayed unexplained. The test is mild: these circuits have at most eight labels an arm and a higher contrast than those on Heron.
 
 The shots of these jobs keep no memory: over 264 to 352 measured bits a job, the correlation with the next shot has a chi-square per degree of 0.92 to 1.22, and the difference between the two halves of a circuit 0.94 to 1.19.

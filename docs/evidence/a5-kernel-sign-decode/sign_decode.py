@@ -27,6 +27,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import cd_core  # noqa: E402
+import parallel  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 LABELS = 32
@@ -71,49 +72,52 @@ def difference(plus: Array, minus: Array) -> int:
     return 2 * more - LABELS
 
 
-def jobs() -> list[dict[str, Any]]:
+def operands_of(run: str) -> list[dict[str, Any]]:
     out = []
-    for run in RUNS:
-        path = ROOT / "results/live" / run / "collect.json"
-        record = json.loads((path.parent / "record.json").read_text(encoding="utf-8"))
-        group = record["groups"][0]
-        measured = json.loads(path.read_text(encoding="utf-8"))[1]["measured"]
-        ideal = {m["name"]: np.array([float(v) for v in m["ideal"]]) for m in group["members"]}
-        for name in sorted(n.removesuffix("_plus") for n in measured if n.endswith("_plus")):
-            arms = [f"{name}_plus", f"{name}_minus"]
-            if arms[1] not in measured or ideal[arms[0]].size != 2 * LABELS:
-                continue
-            exact = votes(ideal[arms[0]], ideal[arms[1]])
-            found = [np.atleast_2d(np.array(measured[a], dtype=float)) for a in arms]
-            pooled = votes(found[0].mean(0), found[1].mean(0))
-            each = [quarters(*votes(p, m)) for p, m in zip(*found, strict=True)]
-            twice = quarters(*exact)
-            if not np.array_equal(exact[0], ~exact[1]):
-                raise ValueError(f"{name}: the ideal values of the two arms are not opposite")
-            pair = [difference(p, m) for p, m in zip(*found, strict=True)]
-            shots = record["submission"]["jobs"][0]["options"]["default_shots"]
-            sure = 0
-            for table, truth in zip(found, exact, strict=True):
-                zero, one = shots * table[:, :LABELS].sum(0), shots * table[:, LABELS:].sum(0)
-                margin = np.where(truth, one - zero, zero - one) / np.sqrt(zero + one)
-                sure += int((margin > 3).sum())
-            out.append(
-                {
-                    "run": path.parent.name,
-                    "backend": group["backend"],
-                    "operand": name.split("_", 1)[1],
-                    "twice_exact": twice,
-                    "twice_pooled": quarters(*pooled),
-                    "wrong_labels": [np.flatnonzero(p != e).tolist() for p, e in zip(pooled, exact, strict=True)],
-                    "wrong_votes_of_64": int(sum((p != e).sum() for p, e in zip(pooled, exact, strict=True))),
-                    "votes_reversed_beyond_three_sigma": sure,
-                    "twice_by_arm_difference": difference(found[0].mean(0), found[1].mean(0)),
-                    "placements_exact_by_arm_difference": sum(e == twice for e in pair),
-                    "placements_exact": sum(e == twice for e in each),
-                    "placements": len(each),
-                }
-            )
+    path = ROOT / "results/live" / run / "collect.json"
+    record = json.loads((path.parent / "record.json").read_text(encoding="utf-8"))
+    group = record["groups"][0]
+    measured = json.loads(path.read_text(encoding="utf-8"))[1]["measured"]
+    ideal = {m["name"]: np.array([float(v) for v in m["ideal"]]) for m in group["members"]}
+    for name in sorted(n.removesuffix("_plus") for n in measured if n.endswith("_plus")):
+        arms = [f"{name}_plus", f"{name}_minus"]
+        if arms[1] not in measured or ideal[arms[0]].size != 2 * LABELS:
+            continue
+        exact = votes(ideal[arms[0]], ideal[arms[1]])
+        found = [np.atleast_2d(np.array(measured[a], dtype=float)) for a in arms]
+        pooled = votes(found[0].mean(0), found[1].mean(0))
+        each = [quarters(*votes(p, m)) for p, m in zip(*found, strict=True)]
+        twice = quarters(*exact)
+        if not np.array_equal(exact[0], ~exact[1]):
+            raise ValueError(f"{name}: the ideal values of the two arms are not opposite")
+        pair = [difference(p, m) for p, m in zip(*found, strict=True)]
+        shots = record["submission"]["jobs"][0]["options"]["default_shots"]
+        sure = 0
+        for table, truth in zip(found, exact, strict=True):
+            zero, one = shots * table[:, :LABELS].sum(0), shots * table[:, LABELS:].sum(0)
+            margin = np.where(truth, one - zero, zero - one) / np.sqrt(zero + one)
+            sure += int((margin > 3).sum())
+        out.append(
+            {
+                "run": path.parent.name,
+                "backend": group["backend"],
+                "operand": name.split("_", 1)[1],
+                "twice_exact": twice,
+                "twice_pooled": quarters(*pooled),
+                "wrong_labels": [np.flatnonzero(p != e).tolist() for p, e in zip(pooled, exact, strict=True)],
+                "wrong_votes_of_64": int(sum((p != e).sum() for p, e in zip(pooled, exact, strict=True))),
+                "votes_reversed_beyond_three_sigma": sure,
+                "twice_by_arm_difference": difference(found[0].mean(0), found[1].mean(0)),
+                "placements_exact_by_arm_difference": sum(e == twice for e in pair),
+                "placements_exact": sum(e == twice for e in each),
+                "placements": len(each),
+            }
+        )
     return out
+
+
+def jobs() -> list[dict[str, Any]]:
+    return [row for rows in parallel.ordered_map(operands_of, RUNS, min_items=2) for row in rows]
 
 
 def label_profiles() -> dict[str, Any]:
@@ -144,7 +148,9 @@ def label_profiles() -> dict[str, Any]:
             found = np.atleast_2d(np.array(measured[member["name"]], dtype=float)).mean(0)
             zero, one = found[:LABELS], found[LABELS:]
             right = np.where(law[:LABELS] > law[LABELS:], zero, one)
-            profiles[run, operand, rest[0]] = 2 * right / (zero + one) - 1
+            contrast = 2 * right / (zero + one) - 1
+            profiles[run, operand, rest[0]] = (contrast - contrast.mean()) / contrast.std()
+    turned = (np.arange(LABELS) - np.arange(1, LABELS)[:, None]) % LABELS
     names = sorted({key[1:] for key in profiles})
     rows: dict[str, dict[str, list[float]]] = collections.defaultdict(lambda: collections.defaultdict(list))
     shifts: dict[str, list[Array]] = collections.defaultdict(list)
@@ -160,13 +166,13 @@ def label_profiles() -> dict[str, Any]:
         pairs_of_jobs[label] += 1
         for (left, arm), (right_name, other_arm) in itertools.product(names, repeat=2):
             x, y = profiles[a, left, arm], profiles[b, right_name, other_arm]
-            value = float(np.corrcoef(x, y)[0, 1])
+            value = float(x @ y) / LABELS
             if arm != other_arm:
                 if left == right_name:
                     rows[label]["opposite_arm"].append(value)
             elif left == right_name:
                 rows[label]["same_operand"].append(value)
-                shifts[label].append(np.array([np.corrcoef(np.roll(x, s), y)[0, 1] for s in range(1, LABELS)]))
+                shifts[label].append(x[turned] @ y / LABELS)
             else:
                 units = "same_units" if left.endswith("26") == right_name.endswith("26") else "other_units"
                 rows[label][units].append(value)
@@ -185,6 +191,14 @@ def forms() -> dict[str, list[str]]:
     return {"fixed": [f"c{n}" for n in range(4)], "frames": [f"f{n}" for n in range(8)]}
 
 
+def read_pub(path: Path) -> tuple[Array, Array, int]:
+    """Counts by placement and value, the correlation of the 30 wires within a shot, and the shots of one circuit."""
+    registers = json.loads(path.read_text(encoding="utf-8"))["registers"]
+    shots = np.array([[int(s, 2) for s in registers[f"g0_r{r}_c"]["bitstrings"]] for r in range(5)])
+    wires = np.concatenate([[row >> w & 1 for w in range(6)] for row in shots]).astype(float)
+    return np.array([np.bincount(row, minlength=2 * LABELS) for row in shots]), np.corrcoef(wires), wires.shape[1]
+
+
 def echo_frames_job() -> dict[str, Any]:
     """The vote on the job of 2026-12-26 for every placement, and the correlation of wires on different placements.
 
@@ -193,16 +207,16 @@ def echo_frames_job() -> dict[str, Any]:
     members = json.loads((KINGSTON / "record.json").read_text(encoding="utf-8"))["groups"][0]["members"]
     ideal = {m["name"]: np.array([float(p) for p in m["ideal"]]) for m in members if m["name"].startswith("e1pie26")}
     counts: dict[str, Array] = {}
-    products, circuits = np.zeros((30, 30)), 0
-    for path in sorted(KINGSTON.glob("raw/*/pub_*.json")):
-        name = members[int(path.stem.removeprefix("pub_"))]["name"]
-        if name not in ideal:
-            continue
-        registers = json.loads(path.read_text(encoding="utf-8"))["registers"]
-        shots = np.array([[int(s, 2) for s in registers[f"g0_r{r}_c"]["bitstrings"]] for r in range(5)])
-        counts[name] = np.array([np.bincount(row, minlength=2 * LABELS) for row in shots])
-        wires = np.concatenate([[row >> w & 1 for w in range(6)] for row in shots]).astype(float)
-        products += np.corrcoef(wires)
+    apart = np.array([[a // 6 < b // 6 for b in range(30)] for a in range(30)])
+    signed, squared, circuits = np.zeros((30, 30)), 0.0, 0
+    files = {members[int(p.stem.removeprefix("pub_"))]["name"]: p for p in sorted(KINGSTON.glob("raw/*/pub_*.json"))}
+    names = [n for n in files if n in ideal]
+    for name, (table, correlation, shots) in zip(
+        names, parallel.ordered_map(read_pub, [files[n] for n in names]), strict=True
+    ):
+        counts[name] = table
+        signed += correlation * np.sqrt(shots)
+        squared += float((correlation[apart] ** 2).mean()) * shots
         circuits += 1
     cells = []
     for form, copies in forms().items():
@@ -247,16 +261,17 @@ def echo_frames_job() -> dict[str, Any]:
                     wrong += int(((found[0::2] > found[1::2]) != exact).sum())
                 worst = max(worst, wrong)
             halves.append({"echo": echo, "placement": placement, "most_wrong_votes_of_128": worst})
-    apart = [(a, b) for a in range(30) for b in range(a + 1, 30) if a // 6 != b // 6]
-    mean = np.array([products[a, b] / circuits for a, b in apart])
-    shots_total = circuits * int(counts[next(iter(counts))][0].sum())
     return {
         "run": KINGSTON.name,
         "exact_dimension": 12,
         "cells": cells,
         "four_of_eight_frames": halves,
-        "wire_pairs_on_different_placements": len(apart),
-        "wire_correlation_chi_square_per_degree_hundredths": round(100 * float((mean**2).mean()) * shots_total),
+        "wire_pairs_on_different_placements": int(apart.sum()),
+        "circuits": circuits,
+        "wire_correlation_within_circuits_chi_square_per_degree_hundredths": round(100 * squared / circuits),
+        "wire_correlation_mean_over_circuits_chi_square_per_degree_hundredths": round(
+            100 * float((signed[apart] ** 2).mean()) / circuits
+        ),
     }
 
 
@@ -302,34 +317,47 @@ def degree(indicator: Array) -> int:
     return max((x.bit_count() for x in np.flatnonzero(form).tolist()), default=-1)
 
 
+@functools.cache
 def sign_table(level: int) -> Array:
     size = 1 << level
     return np.array([[cd_core.cd_sign(size, p, q) for q in range(size)] for p in range(size)])
 
 
-def pairs(level: int) -> dict[str, Any]:
+def pairs_of(unit: tuple[int, int]) -> tuple[list[tuple[int, int]], int]:
+    """Dimension and degree of every pair of basis units (i, j > i) at one level, and how many sets are no image."""
+    level, i = unit
     size = 1 << level
     table, k = sign_table(level), np.arange(size)
-    count: collections.Counter[tuple[int, int]] = collections.Counter()
-    other = 0
-    for i in range(1, size):
-        for j in range(i + 1, size):
-            m = i ^ j
-            signs = table[j, k] * table[i, k ^ m]
-            low = k[(k >> (m.bit_length() - 1) & 1) == 0]
-            aligned = signs[low] == signs[low ^ m]
-            n = int(aligned.sum())
-            count[n, degree(aligned)] += 1
-            other += not segment_image(aligned.astype(np.uint8).tobytes(), level - 1)
-    return {
-        "algebra": f"A_{level}",
-        "pairs": sum(count.values()),
-        "not_an_affine_image_of_the_segment": other,
-        "degree_plus_two_adic_valuation_is_not_bits": sum(
-            c for (n, d), c in count.items() if n and d + (n & -n).bit_length() - 1 != level - 1
-        ),
-        "count_by_dimension_and_degree": [[n, d, c] for (n, d), c in sorted(count.items())],
-    }
+    found, other = [], 0
+    for j in range(i + 1, size):
+        m = i ^ j
+        signs = table[j, k] * table[i, k ^ m]
+        low = k[(k >> (m.bit_length() - 1) & 1) == 0]
+        aligned = signs[low] == signs[low ^ m]
+        found.append((int(aligned.sum()), degree(aligned)))
+        other += not segment_image(aligned.astype(np.uint8).tobytes(), level - 1)
+    return found, other
+
+
+def pairs() -> list[dict[str, Any]]:
+    units = [(level, i) for level in LEVELS for i in range(1, 1 << level)]
+    done = list(zip(units, parallel.ordered_map(pairs_of, units), strict=True))
+    rows = []
+    for level in LEVELS:
+        mine = [result for (n, _), result in done if n == level]
+        count = collections.Counter(pair for found, _ in mine for pair in found)
+        rows.append(
+            {
+                "algebra": f"A_{level}",
+                "pairs": sum(count.values()),
+                "not_an_affine_image_of_the_segment": sum(other for _, other in mine),
+                "degree_plus_two_adic_valuation_is_not_bits": sum(
+                    c for (n, d), c in count.items() if n and d + (n & -n).bit_length() - 1 != level - 1
+                ),
+                "count_by_dimension_and_degree": [[n, d, c] for (n, d), c in sorted(count.items())],
+            }
+        )
+    return rows
 
 
 def self_test() -> None:
@@ -384,7 +412,7 @@ def main() -> int:
         "jobs": jobs(),
         "label_profiles": label_profiles(),
         "echo_frames_job": echo_frames_job(),
-        "pairs": [pairs(n) for n in LEVELS],
+        "pairs": pairs(),
     }
     text = json.dumps(record, indent=1) + "\n"
     if args.check:

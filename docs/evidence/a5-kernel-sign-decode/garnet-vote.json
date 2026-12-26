@@ -8,43 +8,53 @@
    "operands": {
     "s016-cplx": {
      "wrong_labels": 0,
-     "labels": 4
+     "labels": 4,
+     "fewest_shots_of_a_label": 10301
     },
     "s016-real": {
      "wrong_labels": 0,
-     "labels": 4
+     "labels": 4,
+     "fewest_shots_of_a_label": 10526
     },
     "s124-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 2107
     },
     "s124-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 2051
     },
     "s412-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 2070
     },
     "s412-plain": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 2046
     },
     "s412-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 2011
     },
     "s808-cplx": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 4812
     },
     "s808-real": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 5079
     },
     "s808-sent": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 5121
     }
    },
    "shot_order": {
@@ -56,6 +66,7 @@
     80,
     80
    ],
+   "fewest_shots_of_a_label_in_a_circuit": 479,
    "shuffled_circuits_exact": [
     13,
     80
@@ -68,43 +79,53 @@
    "operands": {
     "s016-cplx": {
      "wrong_labels": 0,
-     "labels": 4
+     "labels": 4,
+     "fewest_shots_of_a_label": 6939
     },
     "s016-real": {
      "wrong_labels": 0,
-     "labels": 4
+     "labels": 4,
+     "fewest_shots_of_a_label": 6968
     },
     "s124-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1231
     },
     "s124-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1361
     },
     "s412-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1359
     },
     "s412-plain": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1277
     },
     "s412-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1312
     },
     "s808-cplx": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 3208
     },
     "s808-real": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 3207
     },
     "s808-sent": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 3194
     }
    },
    "shot_order": {
@@ -116,6 +137,7 @@
     80,
     80
    ],
+   "fewest_shots_of_a_label_in_a_circuit": 297,
    "shuffled_circuits_exact": [
     9,
     80
@@ -128,43 +150,53 @@
    "operands": {
     "s016-cplx": {
      "wrong_labels": 0,
-     "labels": 4
+     "labels": 4,
+     "fewest_shots_of_a_label": 7854
     },
     "s016-real": {
      "wrong_labels": 0,
-     "labels": 4
+     "labels": 4,
+     "fewest_shots_of_a_label": 7750
     },
     "s124-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1083
     },
     "s124-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1113
     },
     "s412-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1081
     },
     "s412-plain": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1138
     },
     "s412-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 1166
     },
     "s808-cplx": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 3274
     },
     "s808-real": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 3395
     },
     "s808-sent": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 3166
     }
    },
    "shot_order": {
@@ -176,6 +208,7 @@
     80,
     80
    ],
+   "fewest_shots_of_a_label_in_a_circuit": 249,
    "shuffled_circuits_exact": [
     10,
     80
@@ -188,19 +221,23 @@
    "operands": {
     "s124-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 5415
     },
     "s124-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 5329
     },
     "s808-cplx": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 10747
     },
     "s808-real": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 10749
     }
    },
    "shot_order": {
@@ -212,6 +249,7 @@
     100,
     100
    ],
+   "fewest_shots_of_a_label_in_a_circuit": 327,
    "shuffled_circuits_exact": [
     0,
     100
@@ -224,19 +262,23 @@
    "operands": {
     "s124-cplx": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 5237
     },
     "s124-real": {
      "wrong_labels": 0,
-     "labels": 16
+     "labels": 16,
+     "fewest_shots_of_a_label": 5352
     },
     "s808-cplx": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 10959
     },
     "s808-real": {
      "wrong_labels": 0,
-     "labels": 8
+     "labels": 8,
+     "fewest_shots_of_a_label": 10835
     }
    },
    "shot_order": {
@@ -248,6 +290,7 @@
     100,
     100
    ],
+   "fewest_shots_of_a_label_in_a_circuit": 316,
    "shuffled_circuits_exact": [
     0,
     100
