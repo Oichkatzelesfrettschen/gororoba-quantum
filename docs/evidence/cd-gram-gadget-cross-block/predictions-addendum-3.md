@@ -1,7 +1,8 @@
 # Addendum 3: so(8) blocks at n = 5 and 6
 
-Written 2026-12-26 UTC, before any producer of this record. Block closure of addendum 2, exact modulo 1000003 and 999983
-for the gadget dimension and modulo 1000003 for each coset block; exhaustive over every gadget of the whole defect graph.
+Written 2026-12-26 UTC, before any producer of this record. Block closure of addendum 2: the gadget dimension is exact
+modulo 1000003 and 999983, and each coset block's image dimension is computed modulo 1000003 alone; exhaustive over every
+gadget of the whole defect graph. Perfectness, rank and irreducibility are checked on one gadget only (addendum 2).
 
 | n | gadgets | classification time, 6 workers | gadgets with an 8-dimensional block whose image has dimension 28 |
 |---|---|---|---|
