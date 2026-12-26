@@ -76,3 +76,17 @@ five peak pixels.
 - Controls that can fail: the query at (1433, 1998) returns 2018 PO175 within 60 arcsec, and the query at (1988, 713) returns 470443
   (2007 XV50) within 60 arcsec.
 - Predicted: no body slower than 12 arcsec per hour within 60 arcsec of the three peaks new at 7 by 7 (probability 0.8 each).
+
+## 7. Pixel variance of the CCD corner under a small box (2026-12-26T09:12:32Z)
+
+Reason: the forward peaks (105, 271) and (154, 137) and the reversed peak (62, 345), which a 7 or 5 pixel box raises, lie in cores
+(0, 1) and (0, 0). Claim under test: the pixel variance falls faster there than elsewhere when the box shrinks, which would raise snr
+in both passes. Run: the forward cube of each of the 64 cores of CCD 3 without injection through stage3_background under V4, V4b7 and
+V4b5; per core, the median over its pixels of variance(V4bN) / variance(V4). The run is not part of
+[background_box_size.py](background_box_size.py), and its ratios are not retained.
+
+- Control that can fail: the ratio is below 1 in every core, and a second V4 call returns the same variance map.
+- Predicted if the claim holds: at 7 by 7 both cores are among the 4 lowest of 64, and (0, 1) is lowest or second lowest at 5 by 5.
+  Stated beforehand: probability 0.4 that this holds, since the reversed maximum of core (0, 1) rises by 34 percent, more than a
+  variance ratio is likely to explain; a residual with time structure along particular tracks is the rival.
+- Counts against the claim: both cores inside the middle 80 percent of the 64 ratios at 7 by 7.

@@ -1,6 +1,6 @@
 # Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size stays open between 7 and 9 pixels
 
-Records: [PREDICTION.md](PREDICTION.md) (six records with their times; none was committed before its run). Probe:
+Records: [PREDICTION.md](PREDICTION.md) (seven records with their times; none was committed before its run). Probe:
 [background_box_size.py](background_box_size.py). Engine: the variants V4b5 to V4b13 of [blind_search_ccd.py](../blind_search_ccd.py), V4
 with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1. Evidence class:
 measured, RTX 4090 workstation, engine at sha256 bfcf3c540f0f3a53 with the box half-width replaced at run time (see "The named
@@ -82,9 +82,15 @@ pass rises as the box shrinks, which the record did not foresee and a reviewer o
   both passes lie there, forward and reversed alike: (62, 345), (105, 271), (110, 237), (115, 137) and (110, 272); at 15 by 15 none of
   the nine does ([peaks-b5.tsv](tables/peaks-b5.tsv), [peaks-b15.tsv](tables/peaks-b15.tsv)). The reversed
   maximum of the core that holds (62, 345) and (105, 271) rises from 6.066 at 15 by 15 to 6.663, 6.727, 7.093 and 8.128, by 34 percent
-  where the median core rises by 4.8 ([reverse-core-maxima tables](tables/reverse-core-maxima-b15.tsv)). A local property of that corner
-  that answers to the box size, such as a pixel variance that falls faster there than elsewhere, would raise both passes. Falsifier: the pixel variance of that corner after a 7 by 7 box, relative to 15 by 15,
-  equals the CCD median. Not run. (1844, 805) lies elsewhere on the CCD.
+  where the median core rises by 4.8 ([reverse-core-maxima tables](tables/reverse-core-maxima-b15.tsv)). (1844, 805) lies
+  elsewhere on the CCD.
+- **The corner is distinct in its pixel variance, which explains little of its peaks (measured, prediction first; record 7).** The
+  median over a core's pixels of the pixel variance under 7 by 7 relative to 15 by 15 is 0.894 and 0.921 in the two corner cores,
+  the two lowest of the 64 (CCD median 0.941, largest 0.950), and 0.823 and 0.858 at 5 by 5 (median 0.882), again the two lowest.
+  The prediction held: both cores among the four lowest at 7 by 7. A variance lower by 2 to 7 percent than the median core raises
+  snr by 1.1 to 3.5 percent, against a rise of that core's reversed maximum of 17 percent at 7 by 7 and 34 percent at 5 by 5, so the
+  falling variance marks the corner and does not account for its peaks; their cause stays open. The core of (1844, 805) ranks 46th
+  of 64 at both sizes. The ratios are not retained here.
 
 ## Which size
 
@@ -161,5 +167,5 @@ sha256 bfcf3c540f0f3a53. Core (7, 2) of CCD 3 was computed again on the same car
   null scales are summaries of one reversed pass a size.
 - The injections sit on the grid7 lattice; depth off the lattice is not measured.
 - 13 by 13 has forced scores and no search; 5, 7 and 9 have no CCD 4 search.
-- Not run: a CCD 4 faint-injection search at 9 and 7; the pixel variance of the corner at each size; a fit of the null tail.
+- Not run: a CCD 4 faint-injection search at 9 and 7; the cause of the corner's peaks; a fit of the null tail.
 - The search default and the retained passes stay on 15 by 15.
