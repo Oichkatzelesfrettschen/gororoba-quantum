@@ -5522,7 +5522,7 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --check docs/evidence/stiefel-pfaffian-higher/components.json",
       "name": "core-stiefel-components",
-      "seconds": 60.0,
+      "seconds": 21.9,
       "workers": "all",
       "replays": [
         "docs/evidence/stiefel-pfaffian-higher/components.json"
@@ -5533,21 +5533,21 @@
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --self-test",
       "name": "core-stiefel-components-self-test",
-      "seconds": 5.0
+      "seconds": 2.1
     },
     {
       "suite": "core",
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/closed_forms.py --check",
       "name": "core-cd-sign-closed-forms",
-      "seconds": 10.0
+      "seconds": 1.0
     },
     {
       "suite": "core",
       "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-sign-pauli-structure/closed_forms.py --self-test",
       "name": "core-cd-sign-closed-forms-self-test",
-      "seconds": 3.0
+      "seconds": 0.1
     },
     {
       "suite": "core",

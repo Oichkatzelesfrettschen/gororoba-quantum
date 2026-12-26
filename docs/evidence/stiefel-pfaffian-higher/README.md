@@ -319,9 +319,7 @@ w = (p, q), a = p + i q, b = p - i q and D = a.b, so Q = z_s^2 + D. The coeffici
 **A circle symmetry.** f_n(c a, b/c, z_s) = f_n(a, b, z_s) for every nonzero c. With w~ = e_s w, Moreno shows L_w L_(w~) + L_(w~) L_w = 0 and
 L_(w~)^2 = L_w^2, so L_(r w + r' w~)^2 = (r^2 + r'^2) L_w^2 (math/0512517, Section 2, the display after Corollary 2.5, there for r^2 + r'^2 = 1).
 The rotation multiplies a by c and b by 1/c, with c = r + i r' up to the sign of i. As L_z^2 = L_w^2 - z_s^2, it keeps det L_z^2 = Q^4 f_n^4 and Q. So f_n changes
-by a fourth root of unity, which is 1 over C by continuity from c = 1, and then over K, since the coefficients lie in Z[i, 1/2]. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b. This is
-no automorphism of the algebra for general c; the automorphisms give c^3 = 1 alone.
-
+by a fourth root of unity, which is 1 over C by continuity from c = 1, and then over K, since the coefficients lie in Z[i, 1/2]. Hence the coefficient of z_s^(2k) in f_n has the same degree, 2^(n-3) - 1 - k, in a and in b.
 **An eigenvalue reading.** L_w acts on A_(n-1) over K, a space of dimension h = 2^(n-1), and det(L_w^2 - T) = (T + D)^4 f_n^4 at z_s^2 = T, both of degree h in T. So -D = -w.w is always an eigenvalue of L_w^2, with multiplicity at least 4, and a Stiefel
 element z with D != 0 is a zero divisor exactly when that (algebraic) multiplicity is above 4. For real w the matrix L_w^2 is symmetric, and the multiplicity
 counts independent vectors x with w(w x) = -(w.w) x.
@@ -329,7 +327,8 @@ counts independent vectors x with w(w x) = -(w.w) x.
 **Theorem.** For n = 6, 7, 8 the set {Q = f_n = 0} in K^(h-1) has exactly two irreducible components, {Q = z_s = 0} and {Q = g = 0}.
 
 *Reduction.* K[z]/(Q) = K[a, b][z_s]/(z_s^2 + D) is free of rank 2 over K[a, b]. As f_n is even in z_s, on Q = 0 it equals a polynomial h(a, b), and
-h = -D g by [Shape modulo Q](#shape-modulo-q), with g read on Q = 0 as a polynomial in the vectors a and b. So {Q = f_n = 0} is the preimage of {D = 0} and of {g = 0} under (a, b, z_s) -> (a, b). The first
+h = -D g by [Shape modulo Q](#shape-modulo-q), with g read on Q = 0 as a polynomial in the vectors a and b (the polynomial named a there
+vanishes from the formula on Q = 0 and is not the vector a here). So {Q = f_n = 0} is the preimage of {D = 0} and of {g = 0} under (a, b, z_s) -> (a, b). The first
 preimage is {Q = z_s = 0}. The second is irreducible if g is irreducible and -D is not a square in the function field of {g = 0}.
 
 *The computation modulo p.* On a fixed plane in (a, b)-space over F_p, exact interpolation gives h, D and g. In every run g keeps its full degree 2^(n-2) - 4,
@@ -343,7 +342,7 @@ over P. So there is one component.
 
 *The lift.* Q and g are homogeneous and define a projective scheme over the localization O of Z[i] at a prime over p. Q, g is a regular sequence modulo p, so the scheme
 is flat over O, and its special fiber is geometrically integral: irreducible by the last step, smooth at some point and Cohen-Macaulay, hence reduced. For a proper flat morphism of
-finite presentation the points with a geometrically integral fiber form an open set (EGA IV 12.2.4), so the generic fiber is geometrically integral, and so is its cone. []
+finite presentation the points with a geometrically integral fiber form an open set (EGA IV 12.2.4 (viii)), so the generic fiber is geometrically integral, and so is its cone. []
 
 | n | primes | degree of g | g on the plane | D divides g |
 |---|---|---|---|---|
@@ -411,7 +410,7 @@ relation to Biss, Christensen, Dugger and Isaksen (math/0702075) and Koebisu (26
 ```
 
 `"$PYTHON" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --check docs/evidence/stiefel-pfaffian-higher/components.json` recomputes the
-planes of n = 6 and 7 and evaluates g and -D anew at the retained points of n = 8. It trusts the factorization stored for n = 8, which `--out`
+planes of n = 6 and 7 and tests anew, at the retained points of n = 8, that g vanishes, that its zero set is smooth there and that -D has the stated character. It trusts the factorization stored for n = 8, which `--out`
 recomputes in minutes on 6 processes.
 
 The check of `stiefel_pfaffian_higher.py` recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs

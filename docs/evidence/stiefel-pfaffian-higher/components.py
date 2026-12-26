@@ -176,8 +176,20 @@ def plane_point(n, p, x, y):
     return p, iota, (v[0] + x * v[1] % p + y * v[2] % p) % p, (v[3] + x * v[4] % p + y * v[5] % p) % p
 
 
+def derivative_at_zero(values, p):
+    """f'(0) of the polynomial of degree < len(values) with f(j) = values[j], from the Lagrange basis."""
+    size, total = len(values), 0
+    for j in range(1, size):
+        weight = 1
+        for k in range(1, size):
+            if k != j:
+                weight = weight * k % p * pow(k - j, -1, p) % p
+        total += (values[j] - values[0]) * weight * pow(j, -1, p)
+    return total % p
+
+
 def check_points(row):
-    """Each retained point is a zero of g with D != 0 and the stated quadratic character of -D, evaluated anew."""
+    """Each retained point is a smooth zero of g with D != 0 and the stated character of -D, evaluated anew."""
     n, p = row["n"], row["prime"]
     found = row["smooth_points_with_character_of_minus_d"]
     require(len(found) >= POINTS and all(0 <= x < p and 0 <= y < p for x, y, _ in found), "point coordinates")
@@ -186,19 +198,28 @@ def check_points(row):
     ):
         require(h == 0 and d != 0, "a retained point is no zero of g off D = 0")
         require(c == (1 if pow(p - d, (p - 1) // 2, p) == 1 else -1), "a wrong character")
+    size = 2 ** (n - 2) - 1
+    lines = [plane_point(n, p, x, (y + s) % p) for x, y, _ in found for s in range(size)]
+    values = [h for h, _ in ordered_map(on_quadric, lines)]
+    for k in range(len(found)):
+        require(derivative_at_zero(values[k * size : (k + 1) * size], p) != 0, "no smoothness along the second axis")
+
+
+def validate_row(r):
+    e = 2 ** (r["n"] - 2) - 2
+    require(r["symmetry"] == {"invariant": True, "control_differs": True}, "symmetry")
+    require(r["degree_f"] == e and r["degree_h"] == e and r["degree_g"] == e - 2, "a degree drops on the plane")
+    require(r["d_divides_h"] and not r["d_divides_g"], "divisibility by D")
+    require(r["factors_g"] == [[e - 2, 1]], "g factors on the plane")
+    signs = {c for *_, c in r["smooth_points_with_character_of_minus_d"]}
+    require(signs == {1, -1}, "one quadratic character of -D")
 
 
 def validate(record):
     require(record.get("schema") == "stiefel-components-v1", "schema")
     require([(r["n"], r["prime"]) for r in record["runs"]] == list(RUNS), "runs")
     for r in record["runs"]:
-        e = 2 ** (r["n"] - 2) - 2
-        require(r["symmetry"] == {"invariant": True, "control_differs": True}, "symmetry")
-        require(r["degree_f"] == e and r["degree_h"] == e and r["degree_g"] == e - 2, "a degree drops on the plane")
-        require(r["d_divides_h"] and not r["d_divides_g"], "divisibility by D")
-        require(r["factors_g"] == [[e - 2, 1]], "g factors on the plane")
-        signs = {c for *_, c in r["smooth_points_with_character_of_minus_d"]}
-        require(signs == {1, -1}, "one quadratic character of -D")
+        validate_row(r)
 
 
 def self_test():
@@ -209,22 +230,26 @@ def self_test():
     ctx = flint.nmod_mpoly_ctx.get(("x", "y"), p, "lex")
     x, y = ctx.gens()
     require(len(((x * x + y + 1) * (x + y * y + 3)).factor()[1]) == 2, "a product is split")
-    good = json.loads((Path(__file__).parent / "components.json").read_text(encoding="utf-8"))
-    validate(good)
-    for key, bad in (("factors_g", [[6, 1], [6, 1]]), ("d_divides_g", True), ("degree_h", 13)):
-        broken = {**good, "runs": [{**good["runs"][0], key: bad}, *good["runs"][1:]]}
+    require(derivative_at_zero([(3 + 5 * s + 2 * s**3) % p for s in range(6)], p) == 5, "derivative at zero")
+    good = run(6, p)
+    validate_row(good)
+    check_points(good)
+    points = "smooth_points_with_character_of_minus_d"
+    moved = [[x + 1, y, c] for x, y, c in good[points]]
+    flipped = [[x, y, -c] for x, y, c in good[points]]
+    for check, key, bad in (
+        (validate_row, "factors_g", [[6, 1], [6, 1]]),
+        (validate_row, "d_divides_g", True),
+        (validate_row, "degree_h", 13),
+        (check_points, points, moved),
+        (check_points, points, flipped),
+    ):
         try:
-            validate(broken)
+            check({**good, key: bad})
         except ValueError:
             continue
         raise RuntimeError(f"accepted a wrong {key}")
-    moved = [[x + 1, y, c] for x, y, c in good["runs"][0]["smooth_points_with_character_of_minus_d"]]
-    try:
-        check_points({**good["runs"][0], "smooth_points_with_character_of_minus_d": moved})
-    except ValueError:
-        print("self-test: 7 controls pass")
-        return
-    raise RuntimeError("accepted points off the curve")
+    print("self-test: 9 controls pass")
 
 
 def main():
