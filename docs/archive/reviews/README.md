@@ -524,3 +524,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [IQM job limits](iqm-job-limits/README.md) | The raised Emerald limits and who reads the earlier snapshot |
 | [formal-certificates-neutral-logs/README.md](formal-certificates-neutral-logs/README.md) | agy Neon, two free opencode readers and the Advisor on the neutral home folders in the retained contract archive (PR 1496) |
 | [stiefel-search-record/README.md](stiefel-search-record/README.md) | agy Helium, a free opencode reader, Codex and the Advisor on the corrections of the Stiefel search record (PR 1502) |
+| [tess-ground-archive-stacks/reconciliation.md](tess-ground-archive-stacks/reconciliation.md) | agy Neon high and the later readers on the Pan-STARRS1 stack of 2018 PO175 and the ZTF stack of the CCD 4 candidate (PR 1512) |
