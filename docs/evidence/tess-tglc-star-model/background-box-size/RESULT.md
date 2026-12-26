@@ -280,6 +280,27 @@ record 12 fixes both for a run on other data.
   detector and not with a mover. The nearest reversed peaks to the three new peaks lie 23.0, 85.6
   and 64.1 pixels away.
 
+### Correction: the injection at (173, 473) of core (0, 1)
+
+Record 9 reads each injection at its nearest 7 by 7 peak within 4 pixels. [fixed-tracks.tsv](tables/fixed-tracks.tsv) reads the
+injection at (173, 473) at the peak (177, 473), 4.0 pixels off (snr 6.264, 103.6 au), where the peak (173, 472) lies 1.0 pixel off
+(snr 6.037, 70.7 au): the list of targets took the larger of the two. The other 253 injections are read at their nearest peak
+(measured: `fixed_track_stack.py targets` on the search output names the same 253 places). The table keeps the row as it was
+read, and [fixed-track-nearest-injection.tsv](tables/fixed-track-nearest-injection.tsv) holds the read at the nearest peak
+(build-host card, the same engine; the same read returns the retained sums of the ten other targets of that core unchanged).
+
+- At the nearest peak the injection reads rho 0.728 and omega 1.084, where the retained row reads 1.095 and 1.211; the recovered
+  over the injected amplitude at 7 by 7 is 0.637 where the retained row reads 8.530, a peak that the injection does not carry.
+- With the row replaced, ten rows of [fixed-track-summary.tsv](tables/fixed-track-summary.tsv) move: the median of rho over the
+  injections 0.888 to 0.887; the recovered amplitude at 7 by 7 0.732 to 0.730; the largest omega of an injection 1.211 to 1.191;
+  the median robust gain 0.981 to 0.979; the injections outside the band of the recovered ones 26 to 27; the injections of the
+  fourth shell 45 to 44, of them above the cut 1 to 0, and the nearer ones above the cut 6 of 209 to 7 of 210; and in core
+  column 0 the recovered amplitude at 15 by 15 1.011 to 0.979 and the median of rho 0.826 to 0.814. Column 0 still loses the
+  least by 0.13.
+- The band 0.708 to 1.179, the band of the recovered injections 0.765 to 1.121, the 97.5 percent point 1.048 of omega and every
+  line of records 9 to 15 and of record 12 on this table stay as they are (computed with the row replaced; a test holds the ten
+  changes).
+
 ## Which size
 
 Three readings stand, and this change makes none the search default.

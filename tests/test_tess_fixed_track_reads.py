@@ -669,6 +669,40 @@ def changed(rows: list[dict[str, str]], columns: range | tuple[int, ...], **cell
     return [{**r, **cells} if r["column"] in names else r for r in rows]
 
 
+class NearestInjection(unittest.TestCase):
+    """RESULT.md, the correction: the injection at (173, 473) read at its nearest peak."""
+
+    def test_the_nearest_peak_moves_ten_summary_rows_and_no_line(self) -> None:
+        tracks = ftr.read(TABLES / "fixed-tracks.tsv")
+        (nearest,) = ftr.read(TABLES / "fixed-track-nearest-injection.tsv")
+        at = [n for n, r in enumerate(tracks) if (r["pass"], r["column"], r["row"]) == ("grid7", "177", "473")]
+        self.assertEqual(len(at), 1)
+        self.assertEqual((tracks[at[0]]["injected_column"], tracks[at[0]]["injected_row"]), ("173", "473"))
+        self.assertEqual((nearest["injected_column"], nearest["injected_row"], nearest["row"]), ("173", "473", "472"))
+        self.assertEqual(nearest["injected_amplitude"], tracks[at[0]]["injected_amplitude"])
+        replaced = [nearest if n == at[0] else r for n, r in enumerate(tracks)]
+        limit = ftr.threshold(ftr.read(TABLES / "thresholds-b7.tsv"))
+        before, after = dict(ftr.track_summary(tracks, limit)), dict(ftr.track_summary(replaced, limit))
+        self.assertEqual(
+            {name: (before[name], after[name]) for name in before if before[name] != after[name]},
+            {
+                "rho_median_injected": ("0.888", "0.887"),
+                "retention_median_b7": ("0.732", "0.730"),
+                "omega_max_injected": ("1.211", "1.191"),
+                "robust_gain_median_injected": ("0.981", "0.979"),
+                "outside_recovered_band_injected": ("26", "27"),
+                "fourth_shell_injected": ("45", "44"),
+                "above_weight_cut_fourth_shell_injected": ("1 of 45", "0 of 44"),
+                "above_weight_cut_nearer_injected": ("6 of 209", "7 of 210"),
+                "retention_median_b15_core_column_0": ("1.011", "0.979"),
+                "rho_median_core_column_0": ("0.826", "0.814"),
+            },
+        )
+        self.assertEqual(ftr.record_12(tracks), ftr.record_12(replaced))
+        self.assertAlmostEqual(ftr.rho(nearest), 0.728, places=3)
+        self.assertAlmostEqual(ftr.omega(nearest), 1.084, places=3)
+
+
 class RecordTwelve(unittest.TestCase):
     @staticmethod
     def lines(rows: list[dict[str, str]]) -> dict[str, tuple[str, str]]:
