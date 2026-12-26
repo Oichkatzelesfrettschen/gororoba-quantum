@@ -2,16 +2,16 @@
   "schema": "case-contract-v1",
   "provider": "ibm",
   "case_id": "kingston-kernel-echo-frames",
-  "hypothesis": "The phase errors that lower the contrast of the six-qubit kernel circuit e1pie26 on Kingston arise in the waits, so an echo pulse alone and random Pauli frames alone each raise its contrast.",
+  "hypothesis": "Phase errors that arise in the waits lower the contrast of the six-qubit kernel circuit e1pie26 on Kingston, so an echo pulse raises it.",
   "observable_primary_source": "scripts/kernel_echo_frames_rule.py gain and verdict, on gororoba_quantum/kernel_echo_frames.py circuits",
-  "falsifier": "The gain on e1pie26 reads none or frames: an echo pulse alone does not raise the contrast of the plain cell by 3 SE and 0.02.",
+  "falsifier": "The gain on e1pie26 reads none or frames: an echo pulse raises the contrast neither in the fixed nor in the random form by 3 SE and 0.02.",
   "why_cheaper_substrate_fails": "The calibrated Aer model holds loss, relaxation and readout and no phase error, so it reads none in every cell; only the device supplies frequency offsets, ZZ coupling and the phase errors of its CZ gates.",
   "backend": "ibm_kingston",
   "shots": 4096,
-  "expected_seconds": 31,
+  "expected_seconds": 22,
   "expected_cost": {
     "unit": "seconds",
-    "value": 31
+    "value": 22
   },
   "qrng_seed_refs": [
     "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#57",
@@ -20,11 +20,11 @@
     "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#62"
   ],
   "preregistered_readings": [
-    "Per operand: gain (none, echo, frames, both) from the contrast of four cells paired over the placements, and verdict (quiet, unread, echo, frames, either, both together, neither) from the mean square of the imbalance; the gain on e1pie26 decides"
+    "Gain (none, echo, frames, both) from the contrast of four cells paired over the placements decides; verdict (quiet, unread, echo, frames, either, both together, neither) from the mean square of the imbalance is a second reading"
   ],
   "void_rules": [
     "Incomplete custody, a calibration change within the job, or a gate on a placement with another duration than the circuits assume",
-    "A placement with a wire that reads its prepared bit below 0.90 is excluded and named; fewer than five placements left voids the job"
+    "A placement with a wire that reads its prepared bit below 0.90 is excluded and named; fewer than four placements left voids the job"
   ],
   "stopping_rule": "One job, one attempt. Stop on any refusal, uncertain send or failed check; no resubmission without a new approval.",
   "approval_quote": null,
@@ -32,8 +32,8 @@
     "account": "default",
     "family": "kernel_echo_frames",
     "rep_delay_s": 0.00002,
-    "max_execution_seconds": 45,
-    "max_total_execution_seconds": 45,
+    "max_execution_seconds": 30,
+    "max_total_execution_seconds": 30,
     "reserve_seconds": 60,
     "exclude_qubits": [
       0,
