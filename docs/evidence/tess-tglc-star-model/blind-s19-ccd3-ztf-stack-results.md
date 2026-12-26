@@ -23,9 +23,9 @@ The blind search of TESS sector 19 found a real body, at JPL magnitude V 22.0 an
   or the target passes within 8 arcsec, 64, 64, 64 and 52 of 64 exceed the bar at the four magnitudes ([calibrate.txt](blind-s19-ccd3/ztf-stack/calibrate.txt)). The search
   recovers fewer at 22.2 because its rounding to whole pixels and rate steps costs about 15 percent of S.
 - **The code changed after the opening, in the readings made beside S.** The halves and the stacked width used linear resampling; with cubic resampling, as
-  the filter uses, they are 11.14, 4.29 and 0.98 ([verdict.txt](blind-s19-ccd3/ztf-stack/verdict.txt)). [opened.txt](blind-s19-ccd3/ztf-stack/opened.txt)
-  keeps the first reading, and all four tests pass in both. Guards for an image without data, an absent PSF and a dropped night were added too; none of
-  them acts in a search map. The search, its cells and S are those of the opening.
+  the filter uses, and each image's own weight in the comparison they are 11.14, 4.29 and 1.01 ([verdict.txt](blind-s19-ccd3/ztf-stack/verdict.txt)). [opened.txt](blind-s19-ccd3/ztf-stack/opened.txt)
+  keeps the first reading, and all four tests pass in both. Guards for an image without data, for a cell no image covers and
+  for a missing reversed null were added too; none of them acts in these runs' search maps, and all 80 cells are covered. The search, its cells and S are those of the opening.
 - The wording of the amendments was corrected after the opening as well: the control's filter maps had been built and their noise read when they were written.
 
 ## Checks after the cell was opened
@@ -57,8 +57,8 @@ A TESS pixel is 21 arcsec. The search put the peak at a trial distance of 36.3 a
   ([catalogs.txt](blind-s19-ccd3/ztf-stack/catalogs.txt)).
 - **The two detections differ in independence.** The TESS peak is independent of the catalog. The ZTF stack reads the survey that supplied every
   published observation of the body, so it confirms the peak and adds no independent evidence for the body.
-- IMCCE SkyBoT does not list the body at any of the three epochs, so the identity rests on JPL and the Minor Planet Center. Its server failed on some queries: the first
-  and last epochs answered on the second try, the middle one on the first.
+- IMCCE SkyBoT does not list the body at any of the three epochs ([skybot.txt](blind-s19-ccd3/ztf-stack/skybot.txt)), so the identity rests on JPL and the Minor Planet
+  Center.
 
 ## What changes
 

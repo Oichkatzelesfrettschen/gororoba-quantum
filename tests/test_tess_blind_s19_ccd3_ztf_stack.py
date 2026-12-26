@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import math
 import sys
 from pathlib import Path
@@ -95,6 +96,10 @@ def test_absent_file_gives_no_map(tmp_path):
     require(z.frame_maps((tmp_path, ROW, np.zeros(2), 60, CORNER, [])) is None)
 
 
+NEEDS_TORCH = pytest.mark.skipif(importlib.util.find_spec("torch") is None, reason="needs torch")
+
+
+@NEEDS_TORCH
 def test_scan_recovers_position_rate_and_weight(monkeypatch):
     """Nights of one group span five days, both axes curve, and the weights differ by night and vanish over a stripe."""
     monkeypatch.setattr(z, "HALF", 40)
@@ -122,6 +127,7 @@ def test_scan_recovers_position_rate_and_weight(monkeypatch):
     require(best.max() == pytest.approx(6.0 * math.sqrt(depth.sum()), rel=0.15))
 
 
+@NEEDS_TORCH
 @pytest.mark.parametrize("axis", [0, 1])
 def test_scan_sums_the_weight_where_the_track_goes(monkeypatch, axis):
     """With a numerator of 1 everywhere S is the count of nights over the root of the weight summed along the track."""
@@ -143,6 +149,7 @@ def test_scan_sums_the_weight_where_the_track_goes(monkeypatch, axis):
     require(held[-20:].all() and np.allclose(seen[held], expected[held], rtol=0.1))
 
 
+@NEEDS_TORCH
 def test_scan_leaves_out_places_with_little_weight(monkeypatch):
     monkeypatch.setattr(z, "HALF", 80)
     half = 80 + 10
@@ -171,13 +178,43 @@ def test_green_images_weigh_a_red_source_less(tmp_path):
     require(out[1][60, 60] / red[1][60, 60] == pytest.approx(10 ** (-0.8 * z.G_MINUS_R), rel=1e-3))
 
 
-def test_point_stamp_passes_over_a_dropped_night_and_an_absent_psf(tmp_path):
+def test_point_stamp_follows_each_image_weight(tmp_path):
+    """A sharp image and a broad one: the stamp follows the weights, and an image of weight zero is never opened."""
     (tmp_path / "frames").mkdir()
     write_frame(tmp_path / "frames")
-    rows = [{**ROW, "btjd": "10.0"}, {**ROW, "btjd": "10.01", "qid": "3"}, {**ROW, "btjd": "20.0"}]
-    stamp = z.point_stamp(Stub(tmp_path), rows, np.array([10.0]), np.array([2.0]))
-    require(stamp.max() == pytest.approx(2.0, rel=1e-3) and np.unravel_index(stamp.argmax(), stamp.shape) == (8, 8))
-    require(z.gaussian_width(stamp) == pytest.approx(0.85 * 1.01 * math.sqrt(2.0), rel=0.03))
+    broad = {**ROW, "qid": "3"}
+    y, x = np.mgrid[-12:13, -12:13]
+    wide = np.exp(-(x**2 + y**2) / (2 * 1.7**2)).astype(np.float32)
+    fits.PrimaryHDU(wide / wide.sum()).writeto(tmp_path / "frames" / z.names(broad)[1][1])
+    rows = [ROW, broad, {**ROW, "qid": "4"}]
+
+    def width(sharp, dull):
+        stamp = z.point_stamp(Stub(tmp_path), rows, np.array([sharp, dull, 0.0]))
+        require(stamp.max() == pytest.approx(sharp + dull, rel=1e-3))
+        return z.gaussian_width(stamp)
+
+    require(width(2.0, 0.0) == pytest.approx(0.85 * 1.01 * math.sqrt(2.0), rel=0.03))
+    require(width(0.0, 2.0) == pytest.approx(1.7 * 1.01 * math.sqrt(2.0), rel=0.05))
+    require(width(9.0, 1.0) < width(1.0, 1.0) < width(1.0, 9.0))
+
+
+def test_discovery_needs_the_reversed_null():
+    tests = {"above every offset cell": True, "above every reversed cell": True, "point source": True}
+    require(z.reading(tests) == "discovery standard met")
+    require("not evaluated" in z.reading({**tests, "above every reversed cell": None}))
+    require(z.reading({**tests, "above every reversed cell": False}) == "follow-up target")
+    require(z.reading({**tests, "above every offset cell": False}) == "noise")
+
+
+def test_uncovered_cell_is_no_null_observation(tmp_path, capsys):
+    best = np.full((2 * z.HALF, 2 * z.HALF), 4.0)
+    best[:, : z.HALF - 250] = -np.inf
+    args = argparse.Namespace(reverse=True, unblind=False, inject=None)
+    z.report(Stub(tmp_path), args, best, np.zeros(best.shape, int), [[0, 0, 0, 0, 39.0, 0.0]], np.zeros(1))
+    path = next(tmp_path.glob("*-cells.tsv"))
+    lost = path.read_text().count("uncovered")
+    require(lost == 9 and len(z.read_cells(path)) == 81 - lost)
+    require(f"null cells {80 - lost} " in capsys.readouterr().out)
 
 
 class Stub:

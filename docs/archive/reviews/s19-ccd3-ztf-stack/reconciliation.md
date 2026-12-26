@@ -7,6 +7,7 @@ Tier T3 by the diff. Every reader was asked to refute the claims of the results 
 | agy, `gemini-4-neon-high` | ce0f01ab2 | 12 findings |
 | opencode, `iceman-free` (Zen free) | 7976965ea | 6 findings |
 | Advisor | d982cde66 | confirms the 18 dispositions but agy 2 and 11; five checks before the hosted round |
+| Codex, hosted | 2ee3f94d1 | 5 findings |
 | opencode, `deepseek-v4.1-flash` (paid) | - | `not run`: the weekly allowance is spent |
 
 The first reader's run ended with exit 5: the state file shows other sessions' branch-tracking entries and worktrees in the shared repository configuration, and no change to
@@ -37,7 +38,7 @@ the reviewed tree.
 | 2. The reading on the injected orbits still holds other bodies' light | fixed: nights with another body within 8 arcsec are left out (56 becomes 52 at r = 22.2) |
 | 3. Later code changes are disclosed in part | fixed: the note lists them |
 | 4. One flux return stands for four | fixed: 90 to 94 percent |
-| 5. The point-source stamp still uses linear resampling | fixed; the ratio stays 0.98 |
+| 5. The point-source stamp still uses linear resampling | fixed; the ratio stayed 0.98, and is 1.01 after the hosted round |
 | 6. The note does not say plainly that code changed after the opening | fixed |
 
 ## Advisor
@@ -49,3 +50,13 @@ the reviewed tree.
 | The control's TESS offset exceeds the record's 10.6 arcsec | confirmed: 15.70 at most, 8.09 median; the 10.6 describes the track's shape. Stated in the note |
 | The cross-sector family may not hold the body's distance | confirmed: 34.65 to 38.115 au against 39.4. Stated in both notes |
 | `calibrate` loops over bodies one at a time | fixed: 17.6 ms a body, now through `parallel.ordered_map`, output identical |
+
+## Hosted round
+
+| Finding | Disposition |
+|---|---|
+| The verdict stands in the offset null for a reversed null that was not run (P1) | fixed: the discovery standard then reads "not evaluated". The target's reversed null had run; the control's had not, and its verdict now says so |
+| A cell without coverage enters the null as an unrelated pixel (P1) | fixed: it is written "uncovered" and left out. All 80 cells of both fields are covered |
+| The scan tests fail where Torch is absent (P1) | fixed: they are skipped there |
+| The SkyBoT stage reads a file no stage writes (P2) | fixed: it derives its epochs as `known` does; all three queries answered |
+| The point-source stamp weights a night's images equally (P2) | fixed: each image has its own weight on the track; width ratio 1.01 for the target, 1.11 for the control |

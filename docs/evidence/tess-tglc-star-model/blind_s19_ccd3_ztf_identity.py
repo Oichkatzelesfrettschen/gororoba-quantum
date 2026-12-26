@@ -84,11 +84,16 @@ def sexagesimal(value):
     return f"{sign}{whole:02d}-{minutes:02d}-{((value - whole) * 60 - minutes) * 60:05.2f}"
 
 
-def known(geo, out):
+def epochs(geo):
+    """The first image, the one nearest T0 and the last, with the stack's right ascension and declination at each."""
     times = np.array([float(r["btjd"]) for r in stack.load_rows(geo, "forward")])
     chosen = np.array([times[0], times[np.argmin(abs(times - stack.T0))], times[-1]])
+    return list(zip(chosen, *geo.radec(best_path(geo, chosen)), strict=True))
+
+
+def known(geo, out):
     answers = []
-    for t, ra, dec in zip(chosen, *geo.radec(best_path(geo, chosen)), strict=True):
+    for t, ra, dec in epochs(geo):
         moment = Time(t + 2457000.0, format="jd").strftime("%Y-%m-%d_%H:%M:%S")
         query = {"mpc-code": "I41", "obs-time": moment, "fov-ra-center": sexagesimal(ra / 15.0)}
         query |= {"fov-dec-center": sexagesimal(dec), "fov-ra-hwidth": "0.1", "fov-dec-hwidth": "0.1", "vmag-lim": "24"}
@@ -247,8 +252,8 @@ def catalogs(geo, out):
     print("circular E2026-YA6:", re.search(r"MPEC 2026-Y106 : [^<\n]+", page).group(0).strip())
     print("  its element line:", next(line for line in page.splitlines() if line.startswith("K18PH5O")).strip())
     lines = []
-    for epoch, *place in json.loads((geo.work / "target-epochs.json").read_text())[::2]:
-        query = {"-ep": repr(epoch + 2457000.0), "-ra": f"{place[0]:.6f}", "-dec": f"{place[1]:.6f}", "-rs": "600"}
+    for epoch, ra, dec in epochs(geo):
+        query = {"-ep": f"{epoch + 2457000.0:.6f}", "-ra": f"{ra:.6f}", "-dec": f"{dec:.6f}", "-rs": "600"}
         query |= {"-mime": "text", "-observer": "I41", "-output": "object", "-refsys": "EQJ2000", "-from": "python"}
         url = f"https://ssp.imcce.fr/webservices/skybot/api/conesearch.php?{urllib.parse.urlencode(query)}"
         body = stack.get(url).decode("utf8", "replace").strip().splitlines()

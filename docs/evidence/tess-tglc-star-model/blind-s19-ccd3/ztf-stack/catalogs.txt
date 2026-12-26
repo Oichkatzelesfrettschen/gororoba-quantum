@@ -1,6 +1,6 @@
 MPC observations 46, stations ['I41'], first 2018-08-12T10:44:13.000Z, last 2025-07-30T12:07:48.000Z
 circular E2026-YA6: MPEC 2026-Y106 : DAILY ORBIT UPDATE (2026 December 22)
   its element line: K18PH5O  5.9  0.15 K2669 301.032 187.428 326.018  17.739 0.11235  41.67532   7 X
-SkyBoT at BTJD 1783.8247: bodies 1, holds the body False, error False
-SkyBoT at BTJD 1828.7481: bodies 0, holds the body False, error True
-SkyBoT at BTJD 1873.6454: bodies 2, holds the body False, error False
+SkyBoT at BTJD 1778.8064: bodies 1, holds the body False, server error False
+SkyBoT at BTJD 1828.7481: bodies 6, holds the body False, server error False
+SkyBoT at BTJD 1877.6994: bodies 3, holds the body False, server error False

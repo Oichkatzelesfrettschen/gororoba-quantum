@@ -591,6 +591,9 @@ def report(geo, args, best, argument, kept, rates):
             lines.append("0\t0\twithheld" + 6 * "\t-")
             continue
         at = np.argmax(np.where(disc, best, -np.inf))
+        if not (disc.flat[at] and np.isfinite(best.flat[at])):
+            lines.append(f"{cell[0]:.0f}\t{cell[1]:.0f}\tuncovered" + 6 * "\t-")
+            continue
         code = int(argument.flat[at])
         c, iy, ix = code // len(rates) ** 2, code // len(rates) % len(rates), code % len(rates)
         s = kept[c]
@@ -602,6 +605,10 @@ def report(geo, args, best, argument, kept, rates):
     (geo.work / f"{name}-cells.tsv").write_text("\n".join(lines) + "\n")
     np.savez_compressed(geo.work / f"{name}-best.npz", best=best.astype(np.float32), argument=argument)
     null = np.array([v for k, v in values if k != home])
+    if not null.size:
+        raise ValueError("no null cell is covered")
+    if not withheld and home not in dict(values):
+        raise ValueError("the images do not cover the home cell")
     print(f"{name}: null cells {len(null)} median {np.median(null):.2f} largest {null.max():.2f}", end="")
     print("; home cell withheld" if withheld else f"; home cell {dict(values)[home]:.2f}")
     if args.inject:
@@ -619,16 +626,21 @@ def report(geo, args, best, argument, kept, rates):
 
 
 def read_cells(path):
-    """Cell center to its largest S and best trial (x, y, distance, radial velocity, two rates); None when withheld."""
+    """Cell center to its largest S and best trial (x, y, distance, radial velocity, two rates).
+
+    A withheld cell reads as None; a cell the images do not cover is left out, so it counts as no null observation.
+    """
     with path.open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     keys = ("x", "y", "distance_au", "radial_au_day", "rate_east", "rate_north")
-    return {
-        (float(r["cell_x"]), float(r["cell_y"])): None
-        if r["largest_S"] == "withheld"
-        else (float(r["largest_S"]), [float(r[k]) for k in keys])
-        for r in rows
-    }
+    out: dict[tuple[float, float], tuple[float, list[float]] | None] = {}
+    for r in rows:
+        cell = float(r["cell_x"]), float(r["cell_y"])
+        if r["largest_S"] == "withheld":
+            out[cell] = None
+        elif r["largest_S"] != "uncovered":
+            out[cell] = float(r["largest_S"]), [float(r[k]) for k in keys]
+    return out
 
 
 def tail_probability(null, value):
@@ -666,30 +678,32 @@ def along(geo, trial, store):
         cut.append([map_coordinates(m[k], where, order=o) for m, o in ((top, 3), (weight, 1))])
     tops, weights = (np.array([c[i] for c in cut]) for i in (0, 1))
     parts = [tops[s, h, h].sum() / math.sqrt(weights[s, h, h].sum()) for s in (times < T0, times >= T0)]
-    return parts, tops.sum(0), weights[:, h, h]
+    return parts, tops.sum(0)
 
 
-def point_stamp(geo, rows, times, weights):
-    """The stacked filter map of a point source: each night's PSF correlated with itself, on the 1 arcsec grid.
+def image_weights(geo, rows, trial):
+    """Each image's own weight on one trial's track, zero where the image gives no map."""
+    x, y, distance, radial, east, north = trial
+    times = np.array([float(r["btjd"]) for r in rows])
+    path = geo.ground(geo.refit(distance, radial)[0], times) + [x, y] + np.outer(times - T0, [east, north])
+    corner = (geo.n0, geo.east, geo.north)
+    tasks = [(geo.work / "frames", r, path[i], 60, corner, []) for i, r in enumerate(rows)]
+    maps = parallel.ordered_map(frame_maps, tasks, min_items=2)
+    return np.array([0.0 if m is None else float(m[1][60, 60]) for m in maps])
 
-    times and weights belong to the nights that were stacked. A night without one, or an image without a PSF, is passed
-    over.
-    """
+
+def point_stamp(geo, rows, weights):
+    """The stacked filter map of a point source: each image's PSF correlated with itself, at that image's own weight."""
     dy, dx = np.mgrid[-8:9, -8:9].astype(float) / 1.01
     out = np.zeros((17, 17))
-    for group in nights_of(rows):
-        near = np.abs(times - np.mean([float(rows[i]["btjd"]) for i in group]))
-        paths = [geo.work / "frames" / names(rows[i])[1][1] for i in group]
-        paths = [p for p in paths if p.exists()]
-        if near.min() > 0.5 or not paths:
+    for row, weight in zip(rows, weights, strict=True):
+        if weight <= 0:
             continue
-        for path in paths:
-            psf = np.clip(fits.getdata(path).astype(float), 0.0, None)
-            psf = np.pad(psf / psf.sum(), 12)
-            own = fftconvolve(psf, psf[::-1, ::-1], mode="same")
-            middle = own.shape[0] // 2
-            share = weights[near.argmin()] / len(paths) / (psf**2).sum()
-            out += share * map_coordinates(own, [dy + middle, dx + middle], order=3)
+        psf = np.clip(fits.getdata(geo.work / "frames" / names(row)[1][1]).astype(float), 0.0, None)
+        psf = np.pad(psf / psf.sum(), 12)
+        own = fftconvolve(psf, psf[::-1, ::-1], mode="same")
+        middle = own.shape[0] // 2
+        out += weight / (psf**2).sum() * map_coordinates(own, [dy + middle, dx + middle], order=3)
     return out
 
 
@@ -706,9 +720,10 @@ def verdict_stage(geo, args):
         turned = np.array([v[0] for v in read_cells(back).values()])
         quarters = np.quantile(turned, [0.25, 0.5, 0.75]).round(2)
         print(f"reversed cells {len(turned)} quartiles {quarters} largest {turned.max():.3f}")
-        bar_all = max(bar, float(turned.max()))
+        bar_turned = float(turned.max())
     else:
-        bar_all = bar
+        print("reversed cells not run")
+        bar_turned = None
     for m in MAGNITUDES:
         path = geo.work / f"{geo.field}-inject{m}-bodies.tsv"
         if path.exists():
@@ -719,21 +734,30 @@ def verdict_stage(geo, args):
         return
     value, trial = home
     store = np.load(geo.work / f"{geo.field}-maps.npz")
-    parts, stamp, weights = along(geo, trial, store)
+    parts, stamp = along(geo, trial, store)
     rows = load_rows(geo, "forward")
-    wide, point = gaussian_width(stamp), gaussian_width(point_stamp(geo, rows, store["times"], weights))
+    wide, point = gaussian_width(stamp), gaussian_width(point_stamp(geo, rows, image_weights(geo, rows, trial)))
     chance = tail_probability(null, value)
     print(f"home cell S {value:.3f} at {trial}; tail p {chance:.2e}; halves {parts[0]:.2f} and {parts[1]:.2f}")
     print(f"width of the stacked source {wide:.2f} arcsec, of a point source {point:.2f}, ratio {wide / point:.2f}")
     tests = {
-        "above every cell of both nulls": value > bar_all,
+        "above every offset cell": value > bar,
+        "above every reversed cell": None if bar_turned is None else value > bar_turned,
         "tail p at or below 0.001": chance <= 1e-3,
         "both halves at 2.5": min(parts) >= 2.5,
         "point source": abs(wide / point - 1.0) <= 0.25,
     }
-    print("; ".join(f"{k}: {'yes' if v else 'no'}" for k, v in tests.items()))
-    standard = "discovery standard met" if all(tests.values()) else "follow-up target" if value > bar else "noise"
-    print("reading:", standard)
+    print("; ".join(f"{k}: {'not run' if v is None else 'yes' if v else 'no'}" for k, v in tests.items()))
+    print("reading:", reading(tests))
+
+
+def reading(tests):
+    """The registered reading of the tests; without the reversed null the discovery standard has no value."""
+    if not tests["above every offset cell"]:
+        return "noise"
+    if None in tests.values():
+        return "above every offset cell; discovery standard not evaluated"
+    return "discovery standard met" if all(tests.values()) else "follow-up target"
 
 
 def main(argv=None):
