@@ -58,20 +58,19 @@ def test_the_associator_sign_has_degree_n_by_the_named_monomial(n: int) -> None:
 @pytest.mark.parametrize("n", [3, 4, 5])
 def test_the_unit_left_multiplications_generate_the_stated_order(n: int) -> None:
     """The group maps onto the translations; its diagonal part is spanned by the translated relator signs."""
-    f, size, half = exponent(n), 1 << n, 1 << (n - 1)
+    f, size, half = np.array(exponent(n)), 1 << n, 1 << (n - 1)
+    a, c, b = np.ogrid[:size, :size, :size]
+    signs = f[c, b] ^ f[a, b ^ c] ^ f[a ^ c, b]
+    pair = (b % half == 0) ^ (b % half == c)
+    require(bool((signs[:half, :half] ^ signs[half:, :half] == pair[:, :half]).all()), "pair function")
+    shifts = np.arange(size)
+    words = np.unique(signs[:, :, shifts[:, None] ^ shifts] @ (1 << shifts))
     basis: dict[int, int] = {}
-    for a, c in itertools.product(range(size), repeat=2):
-        signs = [f[c][b] ^ f[a][b ^ c] ^ f[a ^ c][b] for b in range(size)]
-        if a < half and c < half:
-            other = [f[c][b] ^ f[a ^ half][b ^ c] ^ f[a ^ half ^ c][b] for b in range(size)]
-            pair = [(b % half == 0) ^ (b % half == c) for b in range(size)]
-            require([x ^ y for x, y in zip(signs, other, strict=True)] == pair, "pair function")
-        for shift in range(size):
-            word = sum(signs[b ^ shift] << b for b in range(size))
-            while word and word.bit_length() in basis:
-                word ^= basis[word.bit_length()]
-            if word:
-                basis[word.bit_length()] = word
+    for word in words.tolist():
+        while word and word.bit_length() in basis:
+            word ^= basis[word.bit_length()]
+        if word:
+            basis[word.bit_length()] = word
     require(len(basis) == half, "diagonal rank")  # order 2^(2^(n-1) + n)
     # L_1 L_2 L_3 is diagonal and takes opposite values at b and b + 2^(n-1).
     triple = [f[3][b] ^ f[2][3 ^ b] ^ f[1][1 ^ b] for b in range(size)]
@@ -114,18 +113,26 @@ def test_the_relators_separate_the_basis_vectors_from_level_three_on(n: int) -> 
 
 @pytest.mark.parametrize("n", [3, 4])
 def test_the_group_has_the_order_and_spans_the_matrix_algebra(n: int) -> None:
-    f, size = exponent(n), 1 << n
-    units = [tuple(columns(f, a)) for a in range(1, size)]
-    group, frontier = set(units), list(units)
-    while frontier:
-        fresh = {tuple(product(list(g), list(u))) for g in frontier for u in units} - group
-        group |= fresh
-        frontier = list(fresh)
+    f, size = np.array(exponent(n)), 1 << n
+    column = np.arange(size)
+    # A signed permutation is one integer: its translation s above the sign bits of its columns.
+    weights = 1 << column
+
+    def times_unit(group: np.ndarray, a: int) -> np.ndarray:
+        """g L_a sends e_b to e_(s xor a xor b) with the sign bit f(a, b) + g(a xor b)."""
+        bits = (group[:, None] >> (column ^ a)) & 1
+        return ((group >> size) ^ a) << size | (bits ^ f[a]) @ weights
+
+    group = frontier = np.array([0])
+    while len(frontier):
+        images = np.unique(np.concatenate([times_unit(frontier, a) for a in range(1, size)]))
+        frontier = np.setdiff1d(images, group, assume_unique=True)
+        group = np.union1d(group, frontier)
     require(len(group) == 2 ** ((1 << (n - 1)) + n), "group order")
-    rows = np.zeros((len(group), size * size))
-    for index, g in enumerate(group):
-        for column, (row, sign) in enumerate(g):
-            rows[index, size * row + column] = -1 if sign else 1
+    matrices = np.zeros((len(group), size, size))
+    index = np.arange(len(group))[:, None]
+    matrices[index, (group >> size)[:, None] ^ column, column] = 1 - 2 * ((group[:, None] >> column) & 1)
+    rows = matrices.reshape(len(group), -1)
     # The rank of the integer Gram matrix is the dimension of the span.
     require(int(np.linalg.matrix_rank(rows.T @ rows)) == size * size, "span")
 
