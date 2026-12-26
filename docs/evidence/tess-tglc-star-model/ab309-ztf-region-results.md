@@ -44,7 +44,7 @@ G < 19.5 within 2 arcsec in the five largest frames. Every value is in [read-reg
   integrated orbits (largest held-out error 0.0025 arcsec). Clone 15909 of the earlier read lies 0.23 arcsec from a member and its track 1305
   0.53 arcsec. The basis of the lattice is [lattice-basis.json](ab309-ztf-region/lattice-basis.json).
 - **Frames.** 221 exposures, each the union of the earlier cutout and new rectangles: 3,739 rectangles (1,303,954,560 bytes) and 31 Gaia DR3 cones
-  (8,755,446 bytes) from IRSA, 1,312,710,006 bytes against a cap of 2,200,000,000, no failed request and no login.
+  (8,755,446 bytes) from IRSA, 1,312,710,006 bytes against a cap of 2,200,000,000, no failed request and no login, at 0.48 s a request with two in flight.
   [manifest.json](ab309-ztf-region/manifest.json) holds URL, bytes and sha256 of each; [earlier-cutouts.tsv](ab309-ztf-region/earlier-cutouts.tsv)
   those of the 221 reused files. CCD gaps take 0.026 of the planned area; the share of tracks with 0.8 of the weight is 1.00 in every tenth of the
   strip.
@@ -61,10 +61,12 @@ Every run in this section kept the region outside the earlier blank box masked.
 - **Threshold.** Bar 1 of the masked pass is 5.102 ([clean.json](ab309-ztf-region/clean.json)); two of the 14 even translates exceed it (5.27 and
   5.13), as that level allows. Whole-night permutations on translates -7 and +7 reach 6.44 and 5.49 (medians 4.55 and 4.53).
 - **Positive control.** Of the 33,727 family tracks inside the box already read, member 543008 is the largest at 16.61 (earlier: 16.40 on the
-  orbit-fit family, 17.11 on the best clone). Track 1305 itself gives 16.14 and clone 15909 itself 16.64. 951 of the 33,727 tracks leave the
+  orbit-fit family, 17.11 on the best clone). Track 1305 itself gives 16.14 and clone 15909 itself 16.64. Track 1305 has 15.63 without its two largest frames,
+  15.88 without its largest night, halves 12.7 and 10.2, g 8.2, r 14.0 and 93 of 101 nights positive. 951 of the 33,727 tracks leave the
   extent of the earlier family while staying in the earlier blank box ([box-count.json](ab309-ztf-region/box-count.json)).
 - **Known asteroids** (own score, this route and earlier): 109135 23.7 and 22.3; 488966 17.3 and 17.6; 589064 10.4 and 14.0; 344039 18.4 and
-  21.7; 291101 14.6 and 15.0; 252438 8.8 and 8.8. Five of six stand above every offset of their own frames. The earlier cutouts gave 2 references
+  21.7; 291101 14.6 and 15.0; 252438 8.8 and 8.8. Five of six stand above every offset of their own frames; 291101 does not. Flux over catalog
+  value is 0.38 to 0.74. The earlier cutouts gave 2 references
   at the places of 589064 and 344039 and all tiles give 3 to 7 ([refs.json](ab309-ztf-region/refs.json)); that unsubtracted static light raised
   the earlier values is an inference, since no frame was differenced both ways.
 - **Injections** (real per-frame profile, hosts on odd translates, 96 a level, [inject.json](ab309-ztf-region/inject.json)):
@@ -75,6 +77,9 @@ Every run in this section kept the region outside the earlier blank box masked.
 | 22.30 | 0.99 | 0.99 | 14.1, 15.4, 16.8 | 1.00 1.00 1.00 1.00 0.94 |
 | 23.12 | 0.99 | 0.85 | 6.4, 7.3, 8.6 | 1.00 1.00 1.00 1.00 0.94 |
 | 23.62 | 0.46 | 0.04 | 3.8, 5.1, 6.1 | 0.50 0.30 0.65 0.50 0.33 |
+
+- **Recovery under a higher bar 2.** Recovery above 7.0, 8.0 and 9.0 is 0.99 at r 21.62 and 22.30; 0.66, 0.20 and 0.05 at r 23.12; and 0.00 at
+  r 23.62.
 
 - **Analysis rehearsal.** On two control translates with injected sources the veto analysis lists every host above the threshold once (26 of 28
   and 25 of 27) and no place off a host; one r 23.62 host a translate fails a vetting line ([rehearsal.json](ab309-ztf-region/rehearsal.json)).

@@ -752,6 +752,7 @@ def run_controls(task):
     route = route_mod.Route(grid, rel)
     note("masked px per frame median", float(np.median(route.mask.sum((1, 2)))))
     res = {"registration": registration(route)}
+    (task.out / "work").mkdir(parents=True, exist_ok=True)
     np.save(task.out / "work" / "psf.npy", psf_profiles(route))
     maps = route.process(note=note)
     res["known_asteroids"] = known_asteroids(task, grid, maps)

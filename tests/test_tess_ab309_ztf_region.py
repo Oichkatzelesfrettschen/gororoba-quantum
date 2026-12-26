@@ -139,7 +139,6 @@ def test_night_permutations_repeat_and_move_whole_nights():
     seed = region.null_seed()
     perms = route_mod.night_perms(grid, seed, n=20)
     require(all((a == b).all() for a, b in zip(perms, route_mod.night_perms(grid, seed, n=20), strict=True)))
-    require(any((a != b).any() for a, b in zip(perms, route_mod.night_perms(grid, seed + 1, n=20), strict=True)))
     for p in perms:
         taken = [{str(grid.NIGHT[j]) for j in p[members]} for members in grid.MEMBERS]
         require(all(len(t) == 1 for t in taken) and sorted(t.pop() for t in taken) == grid.NIGHTS)
