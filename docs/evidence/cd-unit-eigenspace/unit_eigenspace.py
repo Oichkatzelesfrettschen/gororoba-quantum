@@ -61,6 +61,29 @@ def unit_nullity(item):
     return nullity(s)
 
 
+def partner_nullity(item):
+    """Nullity in A_(n+1) of (a, a e_k), for a pure a of A_n with a_k = 0; the two halves have equal norm."""
+    a, k = item
+    b = left(a)[:, k].tolist()
+    require(sum(x * y for x, y in zip(a, b, strict=True)) == 0 and b[0] == 0, "a e_k is pure and orthogonal to a")
+    return nullity(left([*a, *b]))
+
+
+def partner_items():
+    """Pure elements with a component at the newest unit, whose doubly pure part has the four-dimensional kernel."""
+    tilted = [3 * x for x in witness()]
+    tilted[16] = 8
+    out = [(tilted, k) for k in range(1, 32) if tilted[k] == 0]
+    for level in (3, 4, 5, 6):
+        a = sample(level, 3)
+        a[1 << (level - 1)] = 7
+        out += [(a, k) for k in range(1, 1 << level) if a[k] == 0]
+        a = [*a]
+        a[1] = a[2] = a[-1] = 0
+        out += [(a, k) for k in (1, 2, len(a) - 1)]
+    return out
+
+
 def certificate(a):
     """T and F = 4 P with T S = 16 - 4 F, for P the orthogonal projection onto H_a, |a|^2 = 4."""
     s, one = shifted_square(a), np.eye(32, dtype=np.int64)
@@ -91,7 +114,9 @@ def check():
     items = [(level, base) for level in range(3, 8) for base in (3, 5)]
     found = dict(zip(items, ordered_map(unit_nullity, items), strict=True))
     require(all(v == (8 if n < 5 else 4) for (n, _), v in found.items()), f"nullities {found}")
-    print("unit eigenspace: pass")
+    partners = ordered_map(partner_nullity, partner_items())
+    require(min(partners) >= 4, "a partner a e_k that is no zero divisor")
+    print(f"unit eigenspace: pass, {len(partners)} partners")
 
 
 def self_test():
@@ -108,7 +133,13 @@ def self_test():
     require(nullity(shifted_square([int(i == 1) for i in range(32)])) == 32, "e_1 is alternative")
     # e_1 + e_10 is a zero divisor of A_4 in A_5, so the invertibility test can fail.
     require(nullity(left([int(i in (1, 10)) for i in range(16)])) == 4, "a zero divisor is seen")
-    print("self-test: 3 controls pass")
+    # a + 5 u with b = (5 / 2) a~ is a rotation of (a, |a| u) and stays invertible, so a partner can fail.
+    b = left(a)[:, 16]
+    require(
+        nullity(left([*(3 * np.array(a) + 8 * np.eye(32, dtype=np.int64)[16]).tolist(), *(5 * b).tolist()])) == 0,
+        "a bad partner",
+    )
+    print("self-test: 4 controls pass")
 
 
 if __name__ == "__main__":

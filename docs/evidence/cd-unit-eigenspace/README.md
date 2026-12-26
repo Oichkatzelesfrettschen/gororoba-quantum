@@ -29,8 +29,11 @@ held, f_6 would vanish at every such point.
 
 ## Open
 
-- **Corollary 4.5 itself**: for every pure unit a in A_n some unit b orthogonal to a makes (a, b) a zero divisor. It holds for doubly pure a by Proposition 4.3. For the others it has no proof now. A float search at n = 5
-  ([`partner_search.py`](partner_search.py)) finds a partner for each of ten fixed a, which suggests that the statement is true.
+- **Corollary 4.5 itself**: for every pure unit a in A_n some unit b orthogonal to a makes (a, b) a zero divisor. For doubly pure a it follows from Proposition 4.3; for the others it has no proof now.
+  **Conjecture**: b = a v works for every alternative pure unit v orthogonal to a. The script tests v = e_k in integers: 49 pairs (a, a e_k) at n = 3 to 6, among them the pair a = 3 (e_1 + e_2 + e_12 + e_25) + 8 e_16 with every
+  admissible e_k, all have nullity at least 4 in A_(n+1). It proves nothing for other a or v. The control b = 5 a~ at the same a, up to scale, is invertible.
+- What does not prove it. For z = a + i a v the law (a v) v = -a gives z (v + i) = 0. This decides nothing, since z . z = 0 makes L_z singular at every Stiefel element, and z and v + i are the two kernel vectors that always exist; a zero divisor
+  needs two more. Vectors b orthogonal to H_a gave no zero divisor at sampled points of the witness.
 - An element with ker S_a = H_a for every n >= 5. The sample covers n = 5, 6 and 7.
 
 ## Replay
