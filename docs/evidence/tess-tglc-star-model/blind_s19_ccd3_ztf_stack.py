@@ -1,8 +1,8 @@
-"""Stack ZTF difference images along the ground track of a TESS sector 19 CCD 3 peak.
+"""Stack ZTF difference images along the ground track of a TESS sector 19 peak on CCD 3 or CCD 4.
 
-Usage: blind_s19_ccd3_ztf_stack.py STAGE FIELD WORK BINNED [options], with FIELD target (the core 5,7
-peak) or xv50 (2007 XV50, the control), WORK a scratch directory and BINNED the binned CCD 3 field (wcs.txt and
-time.npy). Stages:
+Usage: blind_s19_ccd3_ztf_stack.py STAGE FIELD WORK BINNED [options], with FIELD target (the CCD 3 core 5,7
+peak), xv50 (2007 XV50, the control) or ccd4 (the CCD 4 core 0,7 peak), WORK a scratch directory and BINNED the binned
+field of that CCD (wcs.txt and time.npy). Stages:
 
 frames   the metadata of the images that hold the reference orbit, forward and reversed; writes FIELD-frames.csv
 fetch    their difference images and difference PSFs, with sizes and sha256 in FIELD-manifest.tsv
@@ -11,7 +11,8 @@ search   the largest S over the family at each position; --reverse, --inject MAG
          without --unblind
 verdict  thresholds, recovered injections and, once the target cell is open, the discovery standard's four tests
 
-The record is PREDICTIONS-blind-s19-ccd3-ztf-stack.md. Positions live in one gnomonic plane, in arcsec, about the
+The records are PREDICTIONS-blind-s19-ccd3-ztf-stack.md and, for ccd4, PREDICTIONS-blind-s19-ccd4-ztf-stack.md.
+Positions live in one gnomonic plane, in arcsec, about the
 peak's direction from TESS at T0. A reversed path keeps position and rate at T0 and changes the sign of the rest of the
 motion.
 """
@@ -61,15 +62,19 @@ CLIP, BLOCK = 4.0, 32
 USABLE = 33554432
 G_MINUS_R = 0.65
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json#0"
+SEED_CCD4 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#0"
 MAGNITUDES = (21.0, 21.4, 21.8, 22.2)
 BODIES = 64
 IRSA = "https://irsa.ipac.caltech.edu/ibe/"
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
-# V4 rank-1 peaks: raw column and row at the search's midpoint, distance (au), tangential velocity (au/day), core
+# Rank-1 peaks, V4 on CCD 3 and stage 3 (V2k30) on CCD 4: raw column and row at the search's midpoint, distance (au),
+# tangential velocity (au/day), core
 FIELDS = {
     "target": ((1433.0, 1998.0), 36.3, (3.846817e-03, 2.959090e-04), (5, 7)),
     "xv50": ((1988.0, 713.0), 48.315, (1.575420e-03, 9.846373e-04), (7, 2)),
+    "ccd4": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (0, 7)),
 }
+BLIND = ("target", "ccd4")
 
 
 def get(url, timeout=300):
@@ -422,7 +427,8 @@ def cells():
 def bodies_for(geo, magnitude):
     """64 random orbits of the family, one in each of 64 null cells: cell, offset at T0, rate offset, state."""
     index = MAGNITUDES.index(magnitude)
-    rng = np.random.default_rng([qrng_seeds.resolve(SEED, ROOT)[0], index])
+    seed = SEED_CCD4 if geo.field == "ccd4" else SEED
+    rng = np.random.default_rng([qrng_seeds.resolve(seed, ROOT)[0], index])
     chosen = rng.permutation([k for k, c in enumerate(cells()) if c != (0.0, 0.0)])[:BODIES]
     out = []
     for k in chosen:
@@ -580,7 +586,7 @@ def report(geo, args, best, argument, kept, rates):
     x, y = np.meshgrid(axis, axis)
     discs = [np.hypot(x - cx, y - cy) <= RADIUS for cx, cy in cells()]
     home = cells().index((0.0, 0.0))
-    withheld = geo.field == "target" and not args.reverse and not args.unblind
+    withheld = geo.field in BLIND and not args.reverse and not args.unblind
     if withheld:
         near = np.hypot(x, y) <= RADIUS + 12
         best, argument = np.where(near, -np.inf, best), np.where(near, -1, argument)
