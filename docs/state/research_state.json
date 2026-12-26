@@ -18685,7 +18685,7 @@
       "evidence": [
         {
           "path": "docs/evidence/iqm-garnet-center-dropout/result.json",
-          "sha256": "fcac77c9c651ee386ef36ac390ecd52394a3719fc1ec693ce451afe6fff48e9b"
+          "sha256": "7e20aa35f8614f34be054d8e91c83c447beee405c408d7e980d95b6f49d47e45"
         },
         {
           "path": "docs/evidence/iqm-garnet-center-dropout/PREDICTION.md",

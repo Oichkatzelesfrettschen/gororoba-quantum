@@ -38,7 +38,7 @@ between the jobs, and the model holds one value.
 A larger model lets QB8 leave from 1 at each CZ and come back. It was built because the revised model leans too little to 1 on the compiled circuits with 29 CZ (0.020 ± 0.003) and
 slightly too much on those with 9 (−0.008 ± 0.006). It has the lowest deviance of all, 5,852 at 937 degrees of freedom, with a share of 0.024 of the center in 1 leaving per CZ and 0.17
 returning. It keeps an early dropout. On the framed kernel circuits it lowers each cell by 45 to 57, about two errors; on the compiled ones it changes the cells by less than two errors and
-stays behind the pulse model on e_1 + i e_10 (258 and 246 against 148 and 154).
+stays behind the pulse model on e_1 + i e_10 (258 and 246 against 152 and 157).
 
 The values of the table therefore belong to their model. With the leak they read: dropout 0.094, reading 1 in 0.92 of them, and a loss beside the CZ of 0.022 (QB13), 0.006
 (QB9) and 0.000 (QB3). The dropout, the scrambled share (0.046) and the loss of the couplers (0.010 to 0.013) hardly move. The model was chosen on data it is scored on; fresh shots have to test it.
@@ -67,9 +67,9 @@ model to the revised one, eight circuits per cell; a positive number favors the 
 | From | e_1 + i e_18, check-a | check-b | e_1 + i e_10, check-a | check-b |
 |---|---|---|---|---|
 | no dropout, loss per CZ | 329 ± 79 | 318 ± 84 | 46 ± 77 | 45 ± 79 |
-| no dropout, loss per pulse | 392 ± 95 | 384 ± 101 | −92 ± 59 | −70 ± 48 |
+| no dropout, loss per pulse | 389 ± 94 | 380 ± 100 | −90 ± 60 | −69 ± 50 |
 | no dropout, scrambled | 218 ± 43 | 196 ± 48 | 66 ± 79 | 64 ± 83 |
-| loss per pulse, dropout, scrambled | 32 ± 12 | 33 ± 11 | −126 ± 30 | −108 ± 36 |
+| loss per pulse, dropout, scrambled | 30 ± 11 | 30 ± 10 | −122 ± 27 | −105 ± 33 |
 | no scrambled shots | 9 ± 5 | 12 ± 4 | −8 ± 3 | −7 ± 3 |
 
 - On e_1 + i e_18 the dropout and the loss per CZ hold. The scrambled share holds in one job and is undecided in the other.
@@ -78,7 +78,7 @@ model to the revised one, eight circuits per cell; a positive number favors the 
 
 One set of values does not carry both operands. A model with both losses of QB8, per pulse and per CZ, was added after this test. The coupler
 circuits give the pulse 0.003 and the deviance 6,305, so they ask for no loss per pulse; on the compiled circuits it stays behind the
-pulse model on e_1 + i e_10 (213 and 207 against 148 and 154) and behind the revised one on e_1 + i e_18. The difference between the operands is therefore
+pulse model on e_1 + i e_10 (230 and 222 against 152 and 157) and behind the revised one on e_1 + i e_18. The difference between the operands is therefore
 not a choice between the two forms. The two jobs repeat the same circuits, and each compiled circuit runs twice in a job, so the errors are
 too small if anything.
 
@@ -90,14 +90,18 @@ here against 0.13 in the registered analysis, so the terms do not explain why th
 
 ## Refused in this search
 
-The checks were made on the same shots. The figures of the last are in `result.json`; the code of the others is not retained, so they are leads, and no claim rests on them.
+The checks were made on the same shots by code that is not retained, so they are leads, and no claim rests on them.
 
 - **Shots filed under a neighboring circuit.** The share explained by the circuits one or two places before or after is no larger than that of any other circuit.
 - **A coherent exchange of |11> with the second excited state of QB8 at each CZ**, with free angles and phases from nine starts. It lowers the deviance of the coupler circuits to 8,654
   with 30 parameters, raises that of the framed e_1 + i e_10 circuits, and gives a correlation of 0.01 between the errors of two leaves where 0.07 to 0.10 is seen.
 - **Constant errors** of angle, phase, detuning, tilted axis and drive crosstalk. Seventeen parameters lower the sum by at most 4 percent.
-- **Drift.** The wrong readings of QB8 scatter by 0.028 and 0.030 between circuits, at a counting error near 0.007, and the
-  correlation between neighbors in time is −0.18 and −0.03, where 32 independent circuits per job allow about 0.35 at two errors. Equal kernel circuits agree between the jobs. The scatter therefore belongs to the pulses of each circuit and stays unexplained.
+
+## Open: the scatter between circuits
+
+The wrong readings of QB8 scatter by 0.028 and 0.030 between the coupler circuits, at a counting error near 0.007 (`result.json`). Circuits played one after the other show no correlation: −0.18 and −0.03, where
+32 independent circuits per job allow about 0.35 at two errors. The kernel circuits that both jobs repeat agree between them. This leaves two causes: a dependence on the pulses of each circuit, and a change in time faster than the
+spacing of the circuits. The coupler circuits run once each, so these data do not tell them apart; two copies of each circuit at separate places in one job would.
 
 ## Meaning for the kernel readings
 

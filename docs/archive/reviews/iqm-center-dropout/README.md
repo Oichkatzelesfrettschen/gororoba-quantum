@@ -55,3 +55,11 @@ The DeepSeek seat before it was closed by its weekly allowance. The reader refit
 | "About 0.11" and "below 0.03" named no statistic | Fixed: L = P(1) + P(1 after a half turn) − 1, the values expected of it, and what it cannot see |
 | Were the figures written before the refit from four starts? | Compared: every cell of both tests is equal before and after |
 | Merge main and run the checks on the merged tree; measure the gate again | Done before the pull request was marked ready |
+
+## Hosted Codex review, head ae502efab: three findings, all confirmed
+
+| Finding | Disposition |
+|---|---|
+| With a loss per pulse the script also raised the losses of the three leaves to the number of their pulses | Fixed, with a test on a leaf alone. The coupler and framed circuits hold quarter turns alone, so every fit stands. On the compiled circuits the sums of the models with a pulse term move by at most 17, and each reading of the two predictions stays |
+| Scatter without a correlation between neighbors does not place the cause in the pulses | Fixed: the README names both causes and the copies that would tell them apart |
+| The models are scored one after another | Fixed: `score` runs through `parallel.ordered_map` |

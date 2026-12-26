@@ -76,6 +76,17 @@ def test_scrambled_shots_are_uniform_and_grow_per_cz_where_stated() -> None:
     require(abs(each[0] - 0.19 / 16) < 1e-9, f"{each[0]}")
 
 
+def test_a_loss_per_pulse_is_one_of_the_center_alone() -> None:
+    published = star()
+    published.prx = [0.02] * 4
+    half = {q: circuit(turn(q, math.pi)) for q in ("QB3", "QB8")}
+    for values, center in (({}, 0.01), ({"pulse": 0.02}, 1 - (1 + 0.98**2) / 2)):
+        errors = published.with_values(values)
+        for qubit, bit, want in (("QB3", 1, 0.01), ("QB8", dropout.CENTER, center)):
+            wrong = dropout.distributions(half[qubit], errors)[0][dropout.BITS[bit] == 0].sum()
+            require(abs(wrong - want) < 1e-9, f"{qubit} with {values}: {wrong}, not {want}")
+
+
 def test_a_leaking_center_leaves_from_one_alone_and_comes_back_to_either_level() -> None:
     cz = {"name": "cz", "locus": ["QB3", "QB8"], "args": {}}
     center = dropout.BITS[dropout.CENTER] == 1

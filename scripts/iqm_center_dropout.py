@@ -31,7 +31,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -114,7 +114,7 @@ class Errors:
     scrambled_per_cz: float = 0.0
     leaves: float = 0.0
     returns: float = 0.0
-    per_pulse: bool = False  # whether prx is a loss per pulse; the published figure is one per PRX
+    per_pulse: bool = False  # whether prx of the center is a loss per pulse; the published figures are per PRX
     beside: dict[int, float] = field(default_factory=lambda: dict.fromkeys(LEAVES, 0.0))
     kept: dict[int, list[float]] = field(default_factory=lambda: {q: [1.0, 1.0, 1.0] for q in LEAVES})
 
@@ -216,7 +216,7 @@ def distributions(family: Family, errors: Errors) -> Array:
             until(q, start)
         if gate is not None:
             q = qubits[0]
-            loss = 1 - (1 - errors.prx[q]) ** (pulses if errors.per_pulse else 1)
+            loss = 1 - (1 - errors.prx[q]) ** (pulses if errors.per_pulse and q == CENTER else 1)
             rho = mixed(turned(rho, gate, q), q, loss)
             if q != CENTER:
                 away = mixed(turned(away, gate, SLOT[q]), SLOT[q], loss)
@@ -422,33 +422,51 @@ def cells(sums: dict[str, dict[str, float]], against: list[tuple[str, str]]) -> 
     return out
 
 
+class Scores(NamedTuple):
+    row: dict[str, Any]
+    framed_pearson: dict[str, float]
+    framed: dict[str, float]
+    compiled: dict[str, float]
+
+
+def score(item: tuple[Data, dict[str, float]]) -> Scores:
+    """The figures of one model, and its sums by kernel circuit."""
+    data, values = item
+    errors = data.errors.with_values(values)
+    near, far, other = (
+        shares(families(circuits, data.patch), errors) for circuits in (data.probes, data.kernel, data.compiled)
+    )
+    left = []
+    for n in range(len(link.JOBS)):
+        mine = {k: v for k, v in far.items() if k.endswith(f"@{n}")}
+        law = probe.kernel_contrast(mine, "f")
+        seen = probe.kernel_contrast({k: data.counts[k] / data.counts[k].sum() for k in mine}, "f")
+        left.append({o: round(math.log(law[o] / seen[o]), 3) for o in sorted(law)})
+    excess = center_excess(data, near)
+
+    def total(laws: dict[str, Array]) -> dict[str, float]:
+        return {n: float((deviance(data.counts[n], law) ** 2).sum()) for n, law in laws.items()}
+
+    row = {
+        "parameters": values,
+        "probe_deviance": round(sum(total(near).values())),
+        "probe_pearson": round(sum(pearson(data.counts[n], law) for n, law in near.items())),
+        "probe_freedom": 15 * len(near) - len(values),
+        "kernel_log_loss_left": left,
+        "center_scatter": [round(float(e.std()), 3) for e in excess],
+        "center_neighbor_correlation": [round(float(np.corrcoef(e[:-1], e[1:])[0, 1]), 2) for e in excess],
+        "leaves_wrong_together": leaves_wrong_together(data, near),
+    }
+    return Scores(row, {n: pearson(data.counts[n], law) for n, law in far.items()}, total(far), total(other))
+
+
 def scored(data: Data, parameters: dict[str, dict[str, float]]) -> dict[str, Any]:
-    probes, framed = families(data.probes, data.patch), families(data.kernel, data.patch)
-    compiled = families(data.compiled, data.patch)
-    models, chi, near_framed, near_compiled = {}, {}, {}, {}
-    for model, values in parameters.items():
-        errors = data.errors.with_values(values)
-        near, far, other = shares(probes, errors), shares(framed, errors), shares(compiled, errors)
-        chi[model] = {n: pearson(data.counts[n], law) for n, law in far.items()}
-        near_framed[model] = {n: float((deviance(data.counts[n], law) ** 2).sum()) for n, law in far.items()}
-        near_compiled[model] = {n: float((deviance(data.counts[n], law) ** 2).sum()) for n, law in other.items()}
-        left = []
-        for n in range(len(link.JOBS)):
-            mine = {k: v for k, v in far.items() if k.endswith(f"@{n}")}
-            law = probe.kernel_contrast(mine, "f")
-            seen = probe.kernel_contrast({k: data.counts[k] / data.counts[k].sum() for k in mine}, "f")
-            left.append({o: round(math.log(law[o] / seen[o]), 3) for o in sorted(law)})
-        excess = center_excess(data, near)
-        models[model] = {
-            "parameters": values,
-            "probe_deviance": round(sum(float((deviance(data.counts[n], law) ** 2).sum()) for n, law in near.items())),
-            "probe_pearson": round(sum(pearson(data.counts[n], law) for n, law in near.items())),
-            "probe_freedom": 15 * len(near) - len(values),
-            "kernel_log_loss_left": left,
-            "center_scatter": [round(float(e.std()), 3) for e in excess],
-            "center_neighbor_correlation": [round(float(np.corrcoef(e[:-1], e[1:])[0, 1]), 2) for e in excess],
-            "leaves_wrong_together": leaves_wrong_together(data, near),
-        }
+    rows = parallel.ordered_map(score, [(data, values) for values in parameters.values()], min_items=1)
+    found = dict(zip(parameters, rows, strict=True))
+    models = {m: s.row for m, s in found.items()}
+    chi = {m: s.framed_pearson for m, s in found.items()}
+    near_framed = {m: s.framed for m, s in found.items()}
+    near_compiled = {m: s.compiled for m, s in found.items()}
     zeros = [v for k, v in data.counts.items() if k.startswith("read-") and k.split("-")[1][CENTER] == "0"]
     ones = [float(v[BITS[CENTER] == 1].sum() / v.sum()) for v in zeros]
     first = {m: chi[m] for m in REGISTERED if m in chi}
