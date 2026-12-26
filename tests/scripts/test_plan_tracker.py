@@ -570,6 +570,30 @@ def test_a_plan_file_stands_in_the_folder_of_its_state(root: Path) -> None:
         records.load(root)
 
 
+@pytest.mark.parametrize("seen", [True, False])
+def test_a_plan_that_moves_during_a_reading_is_read_once(
+    root: Path, monkeypatch: pytest.MonkeyPatch, seen: bool
+) -> None:
+    """SEEN: whether the first listing still holds the file that moves before it is read."""
+    item = plan()
+    tracker.publish(root, {}, item)
+    listed, calls = records.plan_files, []
+
+    def listing(place: Path) -> list[Path]:
+        calls.append(None)
+        if len(calls) > 1:
+            return listed(place)
+        before = listed(place) if seen else []
+        item["steps"][0].update(state="cancelled", reason="The question is settled.")
+        item.update(state="closed", disposition="cancelled", resolution="The question is settled.")
+        (place / records.DIRECTORY / f"{item['id']}.json").write_text(records.encoded(item))
+        (place / records.OPEN / f"{item['id']}.json").unlink()
+        return before
+
+    monkeypatch.setattr(records, "plan_files", listing)
+    records.require(records.load(root) == {item["id"]: item}, "a plan that moved is lost or old")
+
+
 def test_radial_review_clauses(root: Path) -> None:
     item = plan()
     step = item["steps"][0]

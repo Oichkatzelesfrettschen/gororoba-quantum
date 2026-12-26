@@ -508,15 +508,30 @@ def home(plan: dict[str, Any]) -> Path:
     return DIRECTORY if plan.get("state") == "closed" else OPEN
 
 
+def plan_files(root: Path) -> list[Path]:
+    return sorted(path for folder in (DIRECTORY, OPEN) for path in (root / folder).glob("*.json"))
+
+
 def load(root: Path) -> dict[str, dict[str, Any]]:
+    # A plan that changes folder during the reading can be absent from both listings, so the files are listed again.
+    for _ in range(5):
+        files = plan_files(root)
+        try:
+            texts = [path.read_text(encoding="utf-8") for path in files]
+        except FileNotFoundError:
+            continue
+        if files == plan_files(root):
+            break
+    else:
+        raise ValueError("the plan files changed during five readings; run it again")
     plans: dict[str, dict[str, Any]] = {}
-    for folder in (DIRECTORY, OPEN):
-        for path in sorted((root / folder).glob("*.json")):
-            plan = loads(path.read_text(encoding="utf-8"))
-            require(path.stem not in plans, f"{path.stem}: a file in {DIRECTORY} and one in {OPEN}; keep one")
-            right = home(plan) if isinstance(plan, dict) else folder
-            require(folder == right, f"{path.stem}: its state belongs in {right}; move the file there")
-            plans[path.stem] = plan
+    for path, text in zip(files, texts, strict=True):
+        plan = loads(text)
+        require(path.stem not in plans, f"{path.stem}: a file in {DIRECTORY} and one in {OPEN}; keep one")
+        folder = path.parent.relative_to(root)
+        right = home(plan) if isinstance(plan, dict) else folder
+        require(folder == right, f"{path.stem}: its state belongs in {right}; move the file there")
+        plans[path.stem] = plan
     return plans
 
 

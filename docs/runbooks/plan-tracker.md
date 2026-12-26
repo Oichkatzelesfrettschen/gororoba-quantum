@@ -5,7 +5,8 @@ entrance (`docs/state/plans.md`) and complete catalogue (`docs/state/plan-catalo
 and stay out of Git ([generated views](generated-views.md)).
 JSON under `docs/state/plans/` owns work status: `open/` holds every plan that is not closed, and the folder itself the
 closed ones. The commands move a file whose state changes sides; after an edit by hand, move it with `git mv`, since
-`check` refuses a plan in the wrong folder. A reference may name either folder, and new text names `open/`. Design prose explains mechanisms; the research registry
+`check` refuses a plan in the wrong folder. The change that moves a plan updates the Markdown links to it, which
+`scripts/check_markdown_links.py` names; a reference inside a plan resolves in either folder. Design prose explains mechanisms; the research registry
 owns scientific claims; provider approval records own execution authority.
 
 ## Capture and query
