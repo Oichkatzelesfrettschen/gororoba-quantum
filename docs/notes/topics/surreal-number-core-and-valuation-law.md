@@ -198,7 +198,7 @@ v(a) + v(b), which is L3 by the ultrametric inequality. The first gives v(N(p) -
 this exceeds 2 v(a), while L1 puts the least valuation of a in p or q', so N(p) and N(q') both have valuation 2 v(a).
 The exchange of a and b follows from (b, -a)(c, d) = 0.
 
-The script checks the inequality on 113 zero divisors of A_5 with two nonzero halves. It is sharp in the sizes it
+The script checks the inequality on 107 zero divisors of A_5 with two nonzero halves. It is sharp in the sizes it
 compares: (e_1 + e_10 + t e_8, t e_1) and (e_1 + e_10 + t e_2, t e_1) have nullity 4 at t = 1/10, and with the second
 half divided by 1000 both have full rank. It also checks a second route to the spectral bound: the norm defect of the
 sedenion product ([verified results](chatgpt-archive-verified-results.md)) is 4 f
