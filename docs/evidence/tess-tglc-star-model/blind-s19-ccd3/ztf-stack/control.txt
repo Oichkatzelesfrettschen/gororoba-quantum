@@ -1,0 +1,6 @@
+offset cells 80 quartiles [7.13 7.34 7.47] largest 12.611
+correlation of a cell's largest S with its offset -0.34
+home cell S 28.548 at [-8.0, 2.0, 46.0, 0.0, -0.5, 0.4]; tail p 2.93e-31; halves 17.27 and 21.36
+width of the stacked source 1.71 arcsec, of a point source 1.52, ratio 1.12
+above every cell of both nulls: yes; tail p at or below 0.001: yes; both halves at 2.5: yes; point source: yes
+reading: discovery standard met
