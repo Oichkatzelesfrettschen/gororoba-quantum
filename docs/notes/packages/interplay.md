@@ -174,10 +174,12 @@ quadratic algebra that breaks alternativity on 144 basis triples, so that subalg
 the octonions. The two 16-dimensional algebras are not isomorphic over the reals: the form
 tr(XY) on the derivation algebra, which an isomorphism preserves, has signature (0, 14) for one
 split doubling over the octonions and (8, 6) for the all-split tower (exact, in the check
-above). The derivation algebra does not grow past the octonion level (Schafer; McCrimmon,
-[Pacific J. Math. 117 (1985) 163-182](https://doi.org/10.2140/pjm.1985.117.163), Theorem 4.1),
-so each algebra keeps that of its octonion parent, compact or split, and the same holds for
-further doublings of the two.
+above). Over scalars without 2- or 3-torsion the derivation algebra does not grow past the
+octonion level (Schafer; McCrimmon,
+[Pacific J. Math. 117 (1985) 163-182](https://doi.org/10.2140/pjm.1985.117.163), Theorem 4.1):
+a derivation D of the octonion parent acts as (a, b) -> (Da, Db). So each algebra keeps the
+derivations of its parent, compact or split, and tr(XY) doubles at each doubling with its
+signature unchanged, which separates all further doublings of the two as well.
 
 **D >= 32.** Identity at D = 32 exhaustively from hypercomplex, the engine,
 Cayley-Calculator, cayley-dickson and hyprat; the engine is sampled to D = 4096 and

@@ -310,7 +310,7 @@ column span fails the containment test, and deleting one generator of the `W8`-t
 and breaks both committed arc containments. A changed generator count, embedding rank, fiber component, arc
 containment or characteristic comparison falsifies the record.
 
-`E8bar->VB` stays open here as a Rees elimination; the exceptional-fiber track carries its Hilbert ladder: the fiber cone equals k[y]/K2 through degree 5 at p = 32009 and p = 32029 by the linear-algebra truncated rank ([exceptional-fiber evidence](../a5-exceptional-fibers/README.md)) and in every degree at both primes, since both components of V(K2) lie in the fiber (`A5-015`, `A5-016`) and k[y]/K2 is Cohen-Macaulay (`A5-010`, `A5-005`); characteristic 0 is not addressed. Its minimal generator count is 10 against a germ of dimension 4 whose tangent cone is
+`E8bar->VB` stays open here as a Rees elimination; the exceptional-fiber track carries its Hilbert ladder: the fiber cone equals k[y]/K2 through degree 5 at p = 32009 and p = 32029 by the linear-algebra truncated rank ([exceptional-fiber evidence](../a5-exceptional-fibers/README.md)) and in every degree at both primes, since both components of V(K2) lie in the fiber (`A5-015`, `A5-016`) and k[y]/K2 is Cohen-Macaulay (`A5-010`, `A5-005`); over Q(i) the same equality holds at the retained basepoint and slice (`A5-597`). Its minimal generator count is 10 against a germ of dimension 4 whose tangent cone is
 non-reduced (`t8^2` lies in it, `t8` does not), so its fiber is a proper subvariety of `P^9`. Modulo 32003 the
 reduced Rees elimination exhausts 4 GiB; `slimgb` reaches a 15-minute timeout at 346 MB; plain `std` under 16 GiB
 reaches a 30-minute timeout at 14 GB; and the degree-by-degree fiber cone takes 107 s for degree 2 and exhausts
