@@ -1,26 +1,24 @@
 """Decision rule and simulated rates of the echo-by-frame job on ibm_kingston (gororoba_quantum/kernel_echo_frames.py).
 
-Per operand the job crosses echo pulses (off, on) with the form of the circuits (one fixed form, random Pauli frames)
-on every placement. The exact reading x fixes the ratio of the complex and the real contrast, so
+The job plays each selector circuit of e1pie26 in one fixed form (four copies) and in eight random Pauli frames, each
+without and with echo pulses in the waits, on every placement. Two readings answer two questions.
 
-    e = (1 - t) c_C - (1 + t) c_R,   t = (x - 8) / 8
+Waits. A steady phase of a wait lowers the contrast c_C + c_R, and an echo restores it. The waits are read as faulty if
+the echo raises the contrast in the fixed form or in the random frames, compared circuit by circuit, by at least
+LEAST_GAIN and by more than chance allows (probability CHANCE of a false reading for each test). For the frames the
+chance holds the scatter of the eight differences, since every placement plays the same frames.
 
-is 0 without an error that favors one of them; the reading lies 8 e / (c_C + c_R) off x. Such errors change sign from
-one placement to the next, and their mean over the placements hides them. The rule therefore reads the mean square of e
-over the placements, as the product of e from two halves of the job: two copies of the fixed form or four frames
-each. Counting noise and the scatter between frames have mean 0 in that product.
+Gates. A phase error of a gate acts differently in each frame. The gates are read as faulty if the frames with an echo
+scatter more than the copies of one circuit: the ratio of the two scatters, each in units of shot noise, exceeds what an
+F distribution allows. The copies hold all noise of the same job that does not come from the frames.
 
-The contrast c_C + c_R gives a second reading of the same counts: an error that turns the phases lowers it on every
-placement, whatever its sign, and an echo or the mean over frames restores a part of it. Its error is the counting
-noise, or the scatter between the frames where that is larger.
-
-simulate plants errors in a density matrix of the six wires: depolarizing gates, T1 and T2 at all times, a steady
-frequency offset per wire and a ZZ coupling per edge (the errors of a wait), and a phase per cz (an error of a gate).
-Exploratory.
+simulate plants errors in a density matrix of the six wires: depolarizing gates, dephasing at T2 at all times, a steady
+frequency offset per wire and a ZZ coupling per edge (errors of a wait), a phase per cz or a wrong angle of each sx
+(errors of a gate), and errors of the x pulses of the echo. It holds no relaxation of the populations.
 
 --run reads a collected job in place of the simulation: the law of each circuit on each placement in collect.json.
 
-Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N | --run DIRECTORY] [--placements N ...] [--out FILE]
+Usage: "$PYTHON" scripts/kernel_echo_frames_rule.py [--trials N | --run DIRECTORY] [--out FILE]
 """
 
 from __future__ import annotations
@@ -32,7 +30,7 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any
 
 import numpy as np
 
@@ -43,230 +41,212 @@ import law_encoding  # noqa: E402
 import parallel  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
-SEEN, READABLE = 3.0, 0.1  # standard errors of a mean square, and the least contrast of a cell that is read
-NOISE = 1.54  # variance of equal circuits over shot noise, as in the Garnet runs
+CHANCE = 0.00135  # one-sided, as three standard errors of a normal law
+LEAST_GAIN = 0.02  # of the contrast; the pulses of an echo alone move it by less
 FEWEST = 4  # placements
 ASSIGNED = 0.9  # least share of right readings of every wire of a placement
-LEAST_GAIN = 0.02  # of the contrast; the pulses of an echo alone move it by less
 SIMULATION_SEED = 46769  # index 59 of docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json
-CELLS = [(echo, form) for echo in family.ECHOES for form in ("fixed", "random")]
-FORMS = {"fixed": [f"c{n}" for n in range(family.COPIES)], "random": [f"f{n}" for n in range(family.FRAMES)]}
-DT = 4e-9
+OPERAND = "e1pie26"
+KEYS = [(OPERAND, k, s) for k in family.KINDS for s in family.SIGNS]  # complex minus and plus, real minus and plus
+FORMS = [*(f"c{n}" for n in range(family.COPIES)), *(f"f{n}" for n in range(family.FRAMES))]
 
 
-class Cell(NamedTuple):
-    imbalance: Array  # e by placement and half of the job
-    variance: Array  # of e, by placement
-    contrast: float  # mean over the placements
-    error: float  # of the contrast
-
-
-def cell_of(counts: list[dict[str, Array]], operand: str, echo: str, form: str) -> Cell:
-    wires, t = family.selector_wires(), (family.EXACT[operand] - 8) / 8
-    keys = [(operand, k, s) for k in family.KINDS for s in family.SIGNS]  # complex minus and plus, real minus and plus
-    weights = np.array([-(1 - t), 1 - t, 1 + t, -(1 + t)])
-    names = FORMS[form]
-    freq = np.array(
+def shares(counts: list[dict[str, Array]]) -> tuple[Array, float]:
+    """Share of selector 0 by placement, echo setting, form and selector circuit, and the shots per circuit."""
+    wires = family.selector_wires()
+    freq = [
         [
-            [[family.selector_zero(one[family.label(*k, echo, n)], wires[k]) for k in keys] for n in names]
-            for one in counts
+            [[family.selector_zero(one[family.label(*k, echo, f)], wires[k]) for k in KEYS] for f in FORMS]
+            for echo in family.ECHOES
         ]
-    )
-    shots = float(np.mean([one[family.label(*k, echo, n)].sum() for one in counts for k in keys for n in names]))
-    parts = freq.reshape(len(counts), 2, -1, len(keys)).mean(2)
-    pooled = freq.mean(1)
-    noise = NOISE * pooled * (1 - pooled) / (shots * len(names))
-    signal = freq @ np.array([-1, 1, -1, 1])  # by placement and form
-    error = math.sqrt(float(noise.sum())) / len(counts)
-    if form == "random":  # every placement plays the same frames, so their scatter does not average over placements
-        error = max(error, float(signal.mean(0).std(ddof=1)) / math.sqrt(len(names)))
-    return Cell(parts @ weights, 2 * noise @ weights**2, float(signal.mean()), error)
+        for one in counts
+    ]
+    return np.array(freq), float(counts[0][family.label(*KEYS[0], "off", "c0")].sum())
 
 
-def square(e: Array, variance: Array) -> tuple[float, float]:
-    """Mean over the placements of the product of the halves, and its error for these placements."""
-    product, v = e.prod(1), variance
-    return float(product.mean()), math.sqrt(float((2 * v * np.clip(product, 0, None) + v**2).sum())) / len(e)
+def scatter(p: Array, shots: float) -> tuple[Array, int]:
+    """Variance between the forms in units of shot noise by echo setting, and the degrees of freedom of each."""
+    mean = p.mean(2, keepdims=True)
+    freedom = p.shape[0] * p.shape[3] * (p.shape[2] - 1)
+    return ((p - mean) ** 2 / (mean * (1 - mean) / shots)).sum((0, 2, 3)) / freedom, freedom
 
 
-def judge(counts: list[dict[str, Array]]) -> dict[str, Any]:
-    """counts: one dict of outcome counts by circuit name per placement."""
-    if len(counts) < FEWEST:
-        raise ValueError(f"{len(counts)} placements, fewer than {FEWEST}")
-    out: dict[str, Any] = {}
-    for operand in family.EXACT:
-        cells = {cell: cell_of(counts, operand, *cell) for cell in CELLS}
-        mean = {cell: square(one.imbalance, one.variance) for cell, one in cells.items()}
-        level = {cell: (one.contrast, one.error) for cell, one in cells.items()}
-        contrast = {cell: value for cell, (value, _) in level.items()}
-        out[operand] = {
-            "verdict": verdict(mean, contrast),
-            "gain": gain(level),
-            "square": {" ".join(c): [round(x, 6) for x in v] for c, v in mean.items()},
-            "contrast": {" ".join(c): [round(x, 4) for x in v] for c, v in level.items()},
-        }
-    return out
+def judge(p: Array, shots: float) -> dict[str, Any]:
+    """The reading of the shares p of selector 0, by placement, echo setting, form and selector circuit."""
+    from scipy import stats
+
+    if len(p) < FEWEST:
+        raise ValueError(f"{len(p)} placements, fewer than {FEWEST}")
+    fixed, random = p[:, :, : family.COPIES], p[:, :, family.COPIES :]
+    copies, freedom = scatter(fixed, shots)
+    frames, own = scatter(random, shots)
+    noise = float(copies.mean())
+    ratio = frames / noise
+    limit = float(stats.f.isf(CHANCE, own, 2 * freedom))
+
+    contrast = p @ np.array([-1, 1, -1, 1])
+    # Variance of one circuit set's contrast, summed over the two echo settings.
+    counting = max(1.0, noise) * float((p * (1 - p)).mean(2).sum(2).sum(1).mean()) / shots
+    sure = float(stats.norm.isf(CHANCE))
+    gains, needs = {}, {}
+    for form, part in (("fixed", contrast[:, :, : family.COPIES]), ("random", contrast[:, :, family.COPIES :])):
+        difference = (part[:, 1] - part[:, 0]).mean(0)  # by copy or frame, over the placements
+        gains[form] = float(difference.mean())
+        needs[form] = max(LEAST_GAIN, sure * math.sqrt(counting / len(p) / len(difference)))
+        if form == "random":
+            spread = float(difference.std(ddof=1)) / math.sqrt(len(difference))
+            needs[form] = max(needs[form], float(stats.t.isf(CHANCE, len(difference) - 1)) * spread)
+    waits, gates = any(gains[f] >= needs[f] for f in gains), bool(ratio[1] >= limit)
+    return {
+        "reading": "both" if waits and gates else "waits" if waits else "gates" if gates else "none",
+        "echo_gain": {f: [round(gains[f], 4), round(needs[f], 4)] for f in gains},
+        "frame_scatter": {"off": round(float(ratio[0]), 3), "on": round(float(ratio[1]), 3), "limit": round(limit, 3)},
+        "copy_scatter": round(noise, 3),
+        "contrast": {
+            f"{echo} {form}": round(float(part.mean()), 4)
+            for n, echo in enumerate(family.ECHOES)
+            for form, part in (("fixed", contrast[:, n, : family.COPIES]), ("random", contrast[:, n, family.COPIES :]))
+        },
+    }
 
 
-def verdict(mean: dict[tuple[str, str], tuple[float, float]], contrast: dict[tuple[str, str], float]) -> str:
-    """What takes away at least half of the mean square of the plain cell (echo off, fixed form), by SEEN errors."""
-    plain, error = mean[("off", "fixed")]
-    if plain < SEEN * error:
-        return "quiet" if contrast[("off", "fixed")] >= READABLE else "unread"
-
-    def removes(cell: tuple[str, str]) -> bool:
-        value, own = mean[cell]
-        readable = contrast[cell] >= READABLE  # a cell without a signal has no imbalance either
-        return readable and plain - value >= SEEN * math.hypot(error, own) and value <= plain / 2
-
-    echo, frames = removes(("on", "fixed")), removes(("off", "random"))
-    if echo or frames:
-        return "either" if echo and frames else "echo" if echo else "frames"
-    return "both together" if removes(("on", "random")) else "neither"
-
-
-def gain(level: dict[tuple[str, str], tuple[float, float]]) -> str:
-    """Which factor raises the contrast, by SEEN errors and LEAST_GAIN: the echo in either form, the frames without an
-    echo. An error of the echo pulses can hide the first in the fixed form; the frames average it."""
-
-    def raises(high: tuple[str, str], low: tuple[str, str]) -> bool:
-        (value, own), (plain, error) = level[high], level[low]
-        return value - plain >= max(SEEN * math.hypot(error, own), LEAST_GAIN)
-
-    echo = any(raises(("on", form), ("off", form)) for form in ("fixed", "random"))
-    frames = raises(("off", "random"), ("off", "fixed"))
-    return "both" if echo and frames else "echo" if echo else "frames" if frames else "none"
-
-
-# Planted errors: detuning in kHz per wire and zz in kHz per edge (standard deviations over devices), phase in rad per
-# cz (leaf, center and conditional), all drawn anew for each placement; over in rad per x pulse, one value.
-PLANTED: dict[str, dict[str, float]] = {
-    "gate and relaxation errors alone": {},
-    "waits: offsets of 20 kHz": {"detuning": 20.0},
-    "waits: ZZ of 40 kHz": {"zz": 40.0},
-    "gates: phases of 0.04 rad": {"phase": 0.04},
-    "waits and gates": {"detuning": 15.0, "phase": 0.03},
-    "waits of 20 kHz, x pulses 0.05 rad too long": {"detuning": 20.0, "over": 0.05},
-    "x pulses 0.05 rad too long": {"over": 0.05},
-    "waits: offsets of 10 kHz": {"detuning": 10.0},
-    "waits: ZZ of 20 kHz": {"zz": 20.0},
-    "gates: phases of 0.02 rad": {"phase": 0.02},
+# Planted errors and the reading they should give: detuning in kHz per wire and zz in kHz per edge, phase in rad per cz
+# (leaf, center and conditional), each a standard deviation over devices, drawn anew for each placement; sx and x, an
+# angle in rad too much per pulse; turn, a phase in rad per x pulse; loss, a depolarizing share per x pulse.
+PLANTED: dict[str, tuple[str, dict[str, float]]] = {
+    "none": ("none", {}),
+    "waits: offsets of 20 kHz": ("waits", {"detuning": 20.0}),
+    "waits: offsets of 10 kHz": ("waits", {"detuning": 10.0}),
+    "waits: ZZ of 40 kHz": ("waits", {"zz": 40.0}),
+    "waits: ZZ of 20 kHz": ("waits", {"zz": 20.0}),
+    "gates: phases of 0.04 rad per cz": ("gates", {"phase": 0.04}),
+    "gates: phases of 0.02 rad per cz": ("gates", {"phase": 0.02}),
+    "gates: each sx 0.02 rad too long": ("gates", {"sx": 0.02}),
+    "offsets of 15 kHz and phases of 0.03 rad": ("both", {"detuning": 15.0, "phase": 0.03}),
+    "offsets of 10 kHz and phases of 0.02 rad": ("both", {"detuning": 10.0, "phase": 0.02}),
+    "x pulses 0.05 rad too long": ("none", {"x": 0.05}),
+    "x pulses with a phase of 0.03 rad": ("none", {"turn": 0.03}),
+    "x pulses that lose 0.00065": ("none", {"loss": 0.00065}),
+    "offsets of 20 kHz, x pulses 0.05 rad too long": ("waits", {"detuning": 20.0, "x": 0.05}),
+    "offsets of 20 kHz, x pulses that lose 0.00065": ("waits", {"detuning": 20.0, "loss": 0.00065}),
 }
+# Placements read and variance over shot noise: the plan, and a job that lost one and is as noisy as the Garnet runs.
+SETTINGS = ((5, 1.0), (4, 1.54))
 POOL = 24  # simulated placements per cause, from which each trial draws its placements
-T1, T2, SX_LOSS, CZ_LOSS, READ = 250e-6, 150e-6, 2.5e-4, 2.5e-3, 0.008
+T2, GATE_LOSS, CZ_LOSS, WRONG = 150e-6, 2.5e-4, 2.5e-3, 0.008
+DT = 4e-9
 SIZE = 2**family.WIRES
 BITS = np.array([[(i >> q) & 1 for i in range(SIZE)] for q in range(family.WIRES)])
-Z = 1 - 2 * BITS
+FLIP = [np.arange(SIZE) ^ (1 << q) for q in range(family.WIRES)]
+DIFFER = BITS[:, :, None] != BITS[:, None, :]
 
 
 def gate_on(rho: Array, gate: Array, wire: int) -> Array:
+    """A one-qubit gate on a stack of density matrices."""
     low, high = 2**wire, 2 ** (family.WIRES - 1 - wire)
-    rho = np.einsum("ij,ajb->aib", gate, rho.reshape(high, 2, low * SIZE)).reshape(SIZE * high, 2, low)
-    return np.asarray(np.einsum("ij,ajb->aib", gate.conj(), rho).reshape(SIZE, SIZE))
+    rho = np.einsum("ij,najb->naib", gate, rho.reshape(-1, high, 2, low * SIZE)).reshape(-1, SIZE * high, 2, low)
+    return np.asarray(np.einsum("ij,najb->naib", gate.conj(), rho).reshape(-1, SIZE, SIZE))
+
+
+def turned(rho: Array, angle: Array) -> Array:
+    """A diagonal gate with a phase per state, one row for all devices or one per device."""
+    spin = np.exp(1j * np.atleast_2d(angle))
+    return np.asarray(rho * (spin[:, :, None] * spin.conj()[:, None, :]))
 
 
 def mixed(rho: Array, wire: int, share: float) -> Array:
     """Depolarizing share on one wire, written on the blocks of its bit."""
-    flip = np.arange(SIZE) ^ (1 << wire)
-    same = BITS[wire][:, None] == BITS[wire][None, :]
-    return np.asarray((1 - share) * rho + share * np.where(same, (rho + rho[np.ix_(flip, flip)]) / 2, 0))
+    other = rho[:, FLIP[wire]][:, :, FLIP[wire]]
+    return np.asarray((1 - share) * rho + share * np.where(DIFFER[wire], 0, (rho + other) / 2))
 
 
-def noisy_law(item: tuple[Any, dict[str, Array]]) -> Array:
+def longer(angle: float) -> Array:
+    return np.asarray(math.cos(angle / 2) * np.eye(2) - 1j * math.sin(angle / 2) * family.PAULIS[1])
+
+
+def noisy_laws(item: tuple[Any, dict[str, Any]]) -> Array:
+    """The law of a circuit on every device of errors."""
     circuit, errors = item
-    rho = np.zeros((SIZE, SIZE), dtype=complex)
-    rho[0, 0] = 1
-    differ = BITS[:, :, None] != BITS[:, None, :]
-    rate = (
-        Z.T @ errors["detuning"]
-        + sum(z * Z[a] * Z[b] for z, (a, b) in zip(errors["zz"], family.EDGES, strict=True)) / 2
-    )
-    turn = np.pi * (rate[:, None] - rate[None, :])
-    fade = differ.sum(0) / T2
-    clock = np.zeros(family.WIRES)
-    now = 0.0
-
-    def until(time: float) -> None:
-        nonlocal rho, now
-        if time > now:
-            step = (time - now) * DT
-            rho = rho * np.exp(-1j * turn * step - fade * step)
-            now = time
-
+    rho = np.zeros((len(errors["detuning"]), SIZE, SIZE), dtype=complex)
+    rho[:, 0, 0] = 1
+    z = 1 - 2 * BITS
+    pairs = np.array([z[a] * z[b] for a, b in family.EDGES])
+    rate = errors["detuning"] @ z + errors["zz"] @ pairs / 2
+    fade = DIFFER.sum(0) / T2
     # A wire's instruction starts at that wire's clock, so the instructions run in order of their start.
+    clock, now = np.zeros(family.WIRES), 0.0
     timed: list[tuple[float, int, str, list[int], Any]] = []
+    spent = {"sx": family.SX_DT, "x": family.SX_DT, "cz": family.CZ_DT}
     for step in circuit.data:
         name, wires = step.operation.name, [circuit.find_bit(q).index for q in step.qubits]
         start = float(clock[wires].max())
         timed.append((start, len(timed), name, wires, step.operation))
-        spent = {"sx": family.SX_DT, "x": family.SX_DT, "cz": family.CZ_DT}
         clock[wires] = start + (step.operation.duration if name == "delay" else spent.get(name, 0))
     for start, _, name, wires, operation in sorted(timed, key=lambda t: t[:2]):
         if name in ("delay", "measure"):
             continue
-        until(start)
+        if start > now:
+            time = (start - now) * DT
+            rho, now = turned(rho, -np.pi * rate * time) * np.exp(-fade * time), start
         if name == "barrier":
             continue
         if name == "cz":
-            a, b = wires
-            leaf, center, joint = errors["phase"][family.EDGES.index((min(a, b), max(a, b)))]
-            angle = leaf * BITS[max(a, b)] + center * BITS[min(a, b)] + (np.pi + joint) * BITS[a] * BITS[b]
-            spin = np.exp(1j * angle)
-            rho = rho * np.outer(spin, spin.conj())
-            both = mixed(mixed(rho, a, 1.0), b, 1.0)
-            rho = (1 - CZ_LOSS) * rho + CZ_LOSS * both
+            a, b = min(wires), max(wires)
+            leaf, center, joint = errors["phase"][:, family.EDGES.index((a, b))].T[:, :, None]
+            rho = turned(rho, leaf * BITS[b] + center * BITS[a] + (np.pi + joint) * BITS[a] * BITS[b])
+            rho = (1 - CZ_LOSS) * rho + CZ_LOSS * mixed(mixed(rho, a, 1.0), b, 1.0)
             continue
-        rho = gate_on(rho, np.asarray(operation.to_matrix()), wires[0])
+        wire = wires[0]
+        if name == "rz":
+            rho = turned(rho, float(operation.params[0]) * BITS[wire])
+            continue
+        rho = gate_on(rho, longer(errors[name]) @ np.asarray(operation.to_matrix()), wire)
         if name == "x":
-            half = float(errors["over"]) / 2
-            rho = gate_on(rho, math.cos(half) * np.eye(2) - 1j * math.sin(half) * family.PAULIS[1], wires[0])
-        if name != "rz":
-            rho = mixed(rho, wires[0], SX_LOSS)
-    until(float(clock.max()))
-    law = np.real(np.diag(rho)).copy()
+            rho = turned(rho, errors["turn"] * BITS[wire])
+        rho = mixed(rho, wire, GATE_LOSS + (errors["loss"] if name == "x" else 0.0))
+    law = np.real(np.einsum("nii->ni", rho))
     for wire in range(family.WIRES):
-        law = (1 - READ) * law + READ * law[np.arange(SIZE) ^ (1 << wire)]
-    return np.asarray(np.clip(law, 0, None) / law.sum())
+        law = (1 - WRONG) * law + WRONG * law[:, FLIP[wire]]
+    return np.asarray(np.clip(law, 0, None) / law.sum(1, keepdims=True))
 
 
-def simulate(trials: int, sizes: list[int]) -> dict[str, Any]:
-    """Shares of the readings for every planted cause and number of placements."""
+def devices(cause: dict[str, float], draws: np.random.Generator) -> dict[str, Any]:
+    size = POOL if {"detuning", "zz", "phase"} & set(cause) else 1
+    return {
+        "detuning": 1e3 * cause.get("detuning", 0.0) * draws.normal(size=(size, family.WIRES)),
+        "zz": 1e3 * cause.get("zz", 0.0) * np.abs(draws.normal(size=(size, len(family.EDGES)))),
+        "phase": cause.get("phase", 0.0) * draws.normal(size=(size, len(family.EDGES), 3)),
+        **{name: cause.get(name, 0.0) for name in ("sx", "x", "turn", "loss")},
+    }
+
+
+def simulate(trials: int) -> dict[str, Any]:
     rows = [c for c in family.circuits() if not c.name.startswith(family.READ)]
     draws = np.random.default_rng(SIMULATION_SEED)
-    out: dict[str, dict[str, Any]] = {}
-    for name, cause in PLANTED.items():
-        placed = [
-            {
-                "detuning": 1e3 * cause.get("detuning", 0.0) * draws.normal(size=family.WIRES),
-                "zz": 1e3 * cause.get("zz", 0.0) * np.abs(draws.normal(size=len(family.EDGES))),
-                "phase": cause.get("phase", 0.0) * draws.normal(size=(len(family.EDGES), 3)),
-                "over": np.array(cause.get("over", 0.0)),
-            }
-            for _ in range(POOL if cause else 1)
-        ]
-        laws = parallel.ordered_map(noisy_law, [(c, e) for e in placed for c in rows], min_items=1)
-        out[name] = {}
-        for size in sizes:
-            found = []
+    planted = [devices(cause, draws) for _, cause in PLANTED.values()]
+    laws = parallel.ordered_map(noisy_laws, [(c, errors) for errors in planted for c in rows], min_items=1)
+    out = {}
+    for n, (name, (expected, _)) in enumerate(PLANTED.items()):
+        mine = laws[n * len(rows) : (n + 1) * len(rows)]
+        size = len(mine[0])
+        truth, _ = shares([{c.name: law[d] for c, law in zip(rows, mine, strict=True)} for d in range(size)])
+        found = []
+        for placements, excess in SETTINGS:
+            readings = collections.Counter[str]()
             for _ in range(trials):
-                picked = draws.choice(len(placed), size, replace=len(placed) < size)
-                counts = [
-                    {c.name: draws.multinomial(family.SHOTS, laws[p * len(rows) + n]) for n, c in enumerate(rows)}
-                    for p in picked
-                ]
-                (row,) = judge(counts).values()
-                found.append(row)
-            out[name][str(size)] = {
-                "verdicts": dict(sorted(collections.Counter(r["verdict"] for r in found).items())),
-                "gains": dict(sorted(collections.Counter(r["gain"] for r in found).items())),
-                "square": [round(float(np.mean([r["square"][" ".join(c)][0] for r in found])), 6) for c in CELLS],
-                "contrast": [round(float(np.mean([r["contrast"][" ".join(c)][0] for r in found])), 3) for c in CELLS],
-            }
-    order = [" ".join(c) for c in CELLS]
+                p = truth[draws.choice(size, placements, replace=size < placements)]
+                if excess > 1:
+                    weight = (family.SHOTS - 1) / (excess - 1) - 1
+                    p = draws.beta(p * weight, (1 - p) * weight)
+                readings[judge(draws.binomial(family.SHOTS, p) / family.SHOTS, family.SHOTS)["reading"]] += 1
+            found.append({"placements": placements, "noise": excess, "readings": dict(sorted(readings.items()))})
+        contrast = (truth @ np.array([-1, 1, -1, 1])).mean(0)
+        cells = [round(float(part.mean()), 3) for row in contrast for part in np.split(row, [family.COPIES])]
+        out[name] = {"expected": expected, "contrast": cells, "settings": found}
     return {
-        "schema": "kernel-echo-frames-simulation-v5",
+        "schema": "kernel-echo-frames-simulation-v6",
         "trials": trials,
-        "cells": order,
+        "contrast_cells": ["off fixed", "off random", "on fixed", "on random"],
         "planted": out,
     }
 
@@ -285,32 +265,45 @@ def collected(entry: dict[str, Any], names: set[str]) -> list[dict[str, Array]]:
     return [{name: np.rint(laws[name][p] * family.SHOTS) for name in names} for p in range(placements.pop())]
 
 
-def assignment(counts: dict[str, Array]) -> float:
-    """Least share of right readings over the wires and the two prepared bits."""
-    least = 1.0
-    for bit in (0, 1):
-        total = sum(counts[f"{family.READ}-{bit}-c{n}"] for n in range(family.COPIES))
-        for wire in range(family.WIRES):
-            zero = family.selector_zero(np.asarray(total), wire)
-            least = min(least, 1 - zero if bit else zero)
-    return least
+def assignment(counts: dict[str, Array]) -> list[float]:
+    """Share of right readings by wire, the lesser of the two prepared bits."""
+    total = [np.sum([counts[f"{family.READ}-{bit}-c{n}"] for n in range(family.COPIES)], axis=0) for bit in (0, 1)]
+    zero = [[family.selector_zero(t, wire) for wire in range(family.WIRES)] for t in total]
+    return [round(min(low, 1 - high), 4) for low, high in zip(*zero, strict=True)]
+
+
+def custody(head: dict[str, Any]) -> list[str]:
+    """Reasons to void a collected job, from the first entry of collect.json."""
+    found = [k for k, v in head.items() if k.endswith(("_recorded_job_id", "_recorded_id")) and v]
+    if head["submission_complete"] is not True:
+        found.append("the submission is not complete")
+    if len(head["jobs"]) != 1:
+        found.append(f"{len(head['jobs'])} jobs")
+    if len({json.dumps(v, sort_keys=True) for v in head["pub_calibration"].values()}) != 1:
+        found.append("the calibration changes within the job")
+    return found
 
 
 def analyze(run: Path) -> dict[str, Any]:
     data = (run / "collect.json").read_bytes()
-    entries = [e for e in json.loads(data) if e.get("group") == family.FAMILY]
-    if len(entries) != 1:
-        raise ValueError(f"{len(entries)} entries of {family.FAMILY}")
-    counts = collected(entries[0], {c.name for c in family.circuits()})
-    least = [assignment(one) for one in counts]
-    kept = [one for one, share in zip(counts, least, strict=True) if share >= ASSIGNED]
+    head, *groups = json.loads(data)
+    if void := custody(head):
+        raise ValueError(f"void: {'; '.join(void)}")
+    if [e["group"] for e in groups] != [family.FAMILY]:
+        raise ValueError(f"groups {[e['group'] for e in groups]}, not {family.FAMILY} alone")
+    counts = collected(groups[0], {c.name for c in family.circuits()})
+    right = [assignment(one) for one in counts]
+    kept = [n for n, row in enumerate(right) if min(row) >= ASSIGNED]
+    p, shots = shares([counts[n] for n in kept])
+    by_copy = (p[:, :, : family.COPIES] @ np.array([-1, 1, -1, 1])).mean(0)
     return {
-        "schema": "kernel-echo-frames-analysis-v1",
+        "schema": "kernel-echo-frames-analysis-v2",
         "collect_sha256": hashlib.sha256(data).hexdigest(),
-        "job_id": entries[0]["job_id"],
-        "assignment": [round(share, 4) for share in least],
-        "placements": len(kept),
-        "operands": judge(kept),
+        "job_id": groups[0]["job_id"],
+        "right_readings_by_placement_and_wire": right,
+        "excluded_placements": [n for n in range(len(counts)) if n not in kept],
+        **judge(p, shots),
+        "contrast_by_block": {e: [round(float(v), 4) for v in by_copy[n]] for n, e in enumerate(family.ECHOES)},
     }
 
 
@@ -319,11 +312,9 @@ def main() -> int:
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--trials", type=int, default=64)
     source.add_argument("--run", type=Path)
-    # The dry run of 2026-12-26 places five; the rule reads a job that loses one.
-    parser.add_argument("--placements", type=int, nargs="+", default=[4, 5])
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    text = json.dumps(analyze(args.run) if args.run else simulate(args.trials, args.placements), indent=1) + "\n"
+    text = json.dumps(analyze(args.run) if args.run else simulate(args.trials), indent=1) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")
     else:

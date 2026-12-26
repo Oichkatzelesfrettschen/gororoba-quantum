@@ -53,7 +53,7 @@ ROUTE_SEED = 53704  # index 58 of the same draw
 SX_DT, CZ_DT = 8, 17  # durations on ibm_kingston in dt of 4 ns
 SHORTEST_ECHO = 40  # dt; a shorter wait keeps its plain delay
 SHOTS, REPLICAS = 4096, 8
-REP_DELAY_SECONDS, CEILING_SECONDS = 0.00002, 30
+REP_DELAY_SECONDS, CEILING_SECONDS, RESERVE_SECONDS = 0.00002, 30, 60
 # Share of the best placement's score. The rule compares the cells of one placement with each other, so a weaker
 # placement costs contrast and adds no bias.
 PLACEMENT_FLOOR = 0.4
@@ -192,7 +192,8 @@ def scheduled(steps: Sequence[Step], echo: bool, name: str) -> QuantumCircuit:
 
 def wait(out: QuantumCircuit, wire: int, time: int, echo: bool) -> None:
     """A delay, or a delay around two x of opposite sense, so that a wrong angle of the pulse cancels. A wire plays them
-    at 1/4 and 3/4 of the wait and its neighbors at 1/2 and 1, so that a ZZ phase of a shared wait cancels too."""
+    at 1/4 and 3/4 of the wait and its neighbors at 1/2 and 1. The ZZ phase of two waits that start and end together
+    cancels too; the waits of the circuits overlap in part, and about a third of their shared time keeps it."""
     if time <= 0:
         return
     if not echo or time < SHORTEST_ECHO:
@@ -247,10 +248,10 @@ def exposure_holds(args: Any) -> bool:
         "rep_delay": REP_DELAY_SECONDS,
         "max_execution_seconds": CEILING_SECONDS,
         "max_total_execution_seconds": CEILING_SECONDS,
-        "reserve_seconds": 60,
+        "reserve_seconds": RESERVE_SECONDS,
         "exclude_qubits": {"ibm_kingston": EXCLUDED},
     }
-    return not (args.dd or args.twirl or args.isolated_reference) and all(
+    return not (args.dd or args.twirl or args.isolated_reference or getattr(args, "pub_shots", None)) and all(
         getattr(args, name) == value for name, value in fixed.items()
     )
 

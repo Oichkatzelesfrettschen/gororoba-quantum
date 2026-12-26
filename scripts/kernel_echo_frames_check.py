@@ -10,6 +10,7 @@ Exit 0 admits the plan, 1 refuses it and names each reason.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -24,15 +25,12 @@ import kernel_echo_frames as family  # noqa: E402
 # Charge of a job beside its shots, and of a shot beside its delay and gates. They meet the charges of 30 retained
 # static jobs on ibm_kingston within 0.6 s.
 OPENING_SECONDS, SHOT_SECONDS = 2.1, 9.2e-6
-CIRCUITS = (
-    len(family.EXACT) * len(family.KINDS) * len(family.SIGNS) * len(family.ECHOES) * (family.COPIES + family.FRAMES)
-    + 2 * family.COPIES
-)
+WRONG = 0.08  # greatest calibrated share of wrong readings of a bit; the rule excludes a placement at 0.10
 Gate = tuple[str, tuple[int, ...]]
 
 
-def failures(record: dict[str, Any], length: dict[Gate, int], dt: float) -> list[str]:
-    """length: time in dt by gate name and qubits, a cz under both orders."""
+def failures(record: dict[str, Any], length: dict[Gate, int], dt: float, names: set[str]) -> list[str]:
+    """length: time in dt by gate name and qubits, a cz under both orders; names: the circuits of the case."""
     groups = [g for g in record["groups"] if g["group"] == family.FAMILY]
     if len(record["groups"]) != 1 or not groups:
         return [f"the plan holds {[g['group'] for g in record['groups']]}, not {family.FAMILY} alone"]
@@ -44,14 +42,38 @@ def failures(record: dict[str, Any], length: dict[Gate, int], dt: float) -> list
             *found,
             f"a repetition delay of {record['policy']['rep_delay_seconds']}, not {family.REP_DELAY_SECONDS}",
         ]
-    if record["policy"]["dd"] or record["policy"]["twirl"]:
+    policy = record["policy"]
+    if policy["dd"] or policy["twirl"]:
         found.append("the runner adds pulses to the circuits")
+    ceilings = (policy["max_execution_seconds"], policy["design"]["max_total_execution_seconds"])
+    if set(ceilings) != {family.CEILING_SECONDS} or policy["design"]["reserve_seconds"] != family.RESERVE_SECONDS:
+        found.append(f"ceilings {ceilings} and reserve {policy['design']['reserve_seconds']} beside the case")
     if {(p["backend"], p["kind"]) for p in record["execution_pubs"]} != {("ibm_kingston", "static")}:
         found.append("a circuit runs on another backend or with feedback")
     members = [c["member"] for p in record["execution_pubs"] for c in p["components"]]
-    if not len(set(members)) == len(members) == len(record["execution_pubs"]) == CIRCUITS:
-        found.append(f"{len(set(members))} different circuits in {len(record['execution_pubs'])}, not {CIRCUITS}")
-    layouts = [row["initial_layout"] for row in groups[0]["tile_template"]["assignments"]]
+    if sorted(members) != sorted(names) or len(record["execution_pubs"]) != len(names):
+        found.append(f"{len(set(members) & names)} of the {len(names)} circuits in {len(record['execution_pubs'])}")
+    times = {
+        pub["target_gate_lower_bound_dt"]
+        for pub in record["execution_pubs"]
+        if not pub["components"][0]["member"].startswith(family.READ)
+    }
+    if len(times) != 1:
+        found.append(f"circuits of {len(times)} lengths")
+    assignments = groups[0]["tile_template"]["assignments"]
+    layouts = [row["initial_layout"] for row in assignments]
+    if not all(row["template_on_couplers"] for row in assignments):
+        found.append("a placement lies off the couplers")
+    placed = sorted(q for layout in layouts for q in layout)
+    if any(sorted(c["physical_qubits"]) != placed for p in record["execution_pubs"] for c in p["components"]):
+        found.append("a circuit plays on other qubits than the placements")
+    calibration = groups[0]["calibration_fingerprint"]
+    for q in placed:
+        wrong = max(calibration.get(f"{side}:{q}", 1.0) for side in ("e01", "e10"))
+        if wrong > WRONG:
+            found.append(f"qubit {q} reads a prepared bit wrong in {wrong:.3f} of the shots")
+    if not math.isclose(dt, rule.DT, rel_tol=1e-9):
+        found.append(f"a dt of {dt} s")
     if len(layouts) < rule.FEWEST:
         found.append(f"{len(layouts)} placements, fewer than {rule.FEWEST}")
     if len({q for layout in layouts for q in layout}) != sum(map(len, layouts)):
@@ -90,7 +112,7 @@ def main() -> int:
         if row is not None and row.duration
     }
     length |= {(name, qubits[::-1]): time for (name, qubits), time in length.items() if len(qubits) == 2}
-    found = failures(record, length, target.dt)
+    found = failures(record, length, target.dt, {c.name for c in family.circuits()})
     for line in found:
         print(f"{family.FAMILY} check: {line}", file=sys.stderr)
     if not found:
