@@ -88,5 +88,7 @@ def test_the_record_carries_the_verdicts_of_its_document() -> None:
         require((fall >= 2 * error) == cell.startswith("s124"), f"{cell}: {fall} +- {error}")
         fall, error = row["falls"][f"pulse, dropout, scrambled to {dropout.REVISED}"]
         require(abs(fall) >= 2 * error and (fall > 0) == cell.startswith("s124"), f"{cell}: {fall} +- {error}")
+    for model, reached in held["deviance_by_start"].items():
+        require(set(reached) == {held["models"][model]["probe_deviance"]}, f"{model}: {reached}")
     left = held["models"][dropout.REVISED]["kernel_log_loss_left"]
     require(max(abs(v) for job in left for v in job.values()) <= 0.15, f"{left}")

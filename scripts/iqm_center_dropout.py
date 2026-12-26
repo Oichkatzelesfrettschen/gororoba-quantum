@@ -15,8 +15,8 @@ The start is a stand-in for an early event; these circuits do not place it in ti
 the parameters of their weighted least-squares fit; the revised ones maximize the multinomial likelihood.
 
 Usage: "$PYTHON" scripts/iqm_center_dropout.py (--fit | --check) [--out FILE]
---fit fits the revised models, keeps the registered parameters of the record and writes it; --check recomputes every
-figure of the record from its parameters.
+--fit fits the revised models from four starts, keeps the registered parameters of the record and writes it; --check
+recomputes every figure of the record but the deviances by start from its parameters.
 """
 
 from __future__ import annotations
@@ -81,7 +81,15 @@ MODELS = {
     "beside, dropout, scrambled": [*COUPLERS, *BESIDE, "dropout", "one", "scrambled"],
     "beside, dropout, scrambled per CZ": [*COUPLERS, *BESIDE, "dropout", "one", "scrambled per CZ"],
     "pulse, dropout, scrambled": [*COUPLERS, "pulse", "dropout", "one", "scrambled"],
+    "pulse, beside, dropout, scrambled": [*COUPLERS, "pulse", *BESIDE, "dropout", "one", "scrambled"],
 }
+# Factors on the start of BOUNDS, by kind; every fit runs from each and keeps the lowest deviance.
+STARTS: tuple[dict[str, float], ...] = (
+    {},
+    {"beside": 0.2, "pulse": 0.2, "dropout": 0.2, "scrambled": 0.2},
+    {"beside": 2.0, "pulse": 4.0, "dropout": 4.0, "scrambled": 3.0, "one": 0.5},
+    {"t1": 0.3, "t2": 0.3, "cz": 0.3, "leaf": 4.0, "center": 4.0, "pair": 4.0},
+)
 
 
 @dataclass
@@ -308,10 +316,11 @@ def deviance(counts: Array, law: Array) -> Array:
     return np.asarray(np.sign(counts - expected) * np.sqrt(2 * np.maximum(part, 0)))
 
 
-def fit(item: tuple[Data, str]) -> dict[str, float]:
+def fit(item: tuple[Data, str, dict[str, float]]) -> tuple[float, dict[str, float]]:
+    """Deviance and parameters of one model from one start."""
     from scipy.optimize import least_squares
 
-    data, model = item
+    data, model, factors = item
     names = MODELS[model]
     start, least, greatest = np.array([BOUNDS[n.partition(":")[0]] for n in names]).T
     rows = families(data.probes, data.patch)
@@ -321,10 +330,24 @@ def fit(item: tuple[Data, str]) -> dict[str, float]:
         return np.concatenate([deviance(data.counts[n], law) for n, law in shares(rows, errors).items()])
 
     bounds = (least / start, greatest / start)
-    found = least_squares(residual, np.ones(len(names)), bounds=bounds, diff_step=1e-3, max_nfev=150, ftol=1e-6)
+    first = np.array([factors.get(n.partition(":")[0], 1.0) for n in names])
+    first = np.clip(first, bounds[0] + 1e-6, bounds[1] - 1e-6)
+    found = least_squares(residual, first, bounds=bounds, diff_step=1e-3, max_nfev=150, ftol=1e-6)
     if found.status <= 0:
         raise RuntimeError(f"{model}: no convergence after {found.nfev} evaluations")
-    return {n: round(float(v), 5) for n, v in zip(names, found.x * start, strict=True)}
+    return 2 * float(found.cost), {n: round(float(v), 5) for n, v in zip(names, found.x * start, strict=True)}
+
+
+def fitted(data: Data) -> tuple[dict[str, dict[str, float]], dict[str, list[int]]]:
+    """Per model, the parameters of the lowest deviance and the deviances of all starts."""
+    rows = [(data, model, factors) for model in MODELS for factors in STARTS]
+    found = parallel.ordered_map(fit, rows, min_items=1)
+    best, reached = {}, {}
+    for n, model in enumerate(MODELS):
+        mine = found[n * len(STARTS) : (n + 1) * len(STARTS)]
+        best[model] = min(mine, key=lambda row: row[0])[1]
+        reached[model] = [round(deviance_) for deviance_, _ in mine]
+    return best, reached
 
 
 def pearson(counts: Array, law: Array) -> float:
@@ -390,13 +413,15 @@ def scored(data: Data, parameters: dict[str, dict[str, float]]) -> dict[str, Any
             law = probe.kernel_contrast(mine, "f")
             seen = probe.kernel_contrast({k: data.counts[k] / data.counts[k].sum() for k in mine}, "f")
             left.append({o: round(math.log(law[o] / seen[o]), 3) for o in sorted(law)})
+        excess = center_excess(data, near)
         models[model] = {
             "parameters": values,
             "probe_deviance": round(sum(float((deviance(data.counts[n], law) ** 2).sum()) for n, law in near.items())),
             "probe_pearson": round(sum(pearson(data.counts[n], law) for n, law in near.items())),
             "probe_freedom": 15 * len(near) - len(values),
             "kernel_log_loss_left": left,
-            "center_scatter": [round(float(e.std()), 3) for e in center_excess(data, near)],
+            "center_scatter": [round(float(e.std()), 3) for e in excess],
+            "center_neighbor_correlation": [round(float(np.corrcoef(e[:-1], e[1:])[0, 1]), 2) for e in excess],
             "leaves_wrong_together": leaves_wrong_together(data, near),
         }
     zeros = [v for k, v in data.counts.items() if k.startswith("read-") and k.split("-")[1][CENTER] == "0"]
@@ -415,8 +440,9 @@ def scored(data: Data, parameters: dict[str, dict[str, float]]) -> dict[str, Any
     }
 
 
-def record(parameters: dict[str, dict[str, float]], data: Data) -> str:
-    body = {"schema": SCHEMA, "runs": [str(r.relative_to(ROOT)) for r in RUNS], **scored(data, parameters)}
+def record(parameters: dict[str, dict[str, float]], reached: dict[str, list[int]], data: Data) -> str:
+    runs = [str(r.relative_to(ROOT)) for r in RUNS]
+    body = {"schema": SCHEMA, "runs": runs, "deviance_by_start": reached, **scored(data, parameters)}
     return json.dumps(body, indent=1) + "\n"
 
 
@@ -431,11 +457,12 @@ def main() -> int:
     if args.fit:
         held = json.loads(args.out.read_text(encoding="utf-8"))["models"]
         first = {m: held[m]["parameters"] for m in REGISTERED}
-        found = parallel.ordered_map(fit, [(data, model) for model in MODELS], min_items=1)
-        args.out.write_text(record(first | dict(zip(MODELS, found, strict=True)), data), encoding="utf-8")
+        best, reached = fitted(data)
+        args.out.write_text(record(first | best, reached, data), encoding="utf-8")
         return 0
     held = args.out.read_text(encoding="utf-8")
-    if record({m: row["parameters"] for m, row in json.loads(held)["models"].items()}, data) != held:
+    body = json.loads(held)
+    if record({m: row["parameters"] for m, row in body["models"].items()}, body["deviance_by_start"], data) != held:
         print(f"{args.out}: differs from the recomputation", file=sys.stderr)
         return 1
     print(f"{args.out.name}: every figure recomputed")
