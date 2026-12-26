@@ -77,6 +77,40 @@ def test_the_unit_left_multiplications_generate_the_stated_order(n: int) -> None
     require(all(triple[b] != triple[b ^ half] for b in range(size)), "top bit")
 
 
+def columns(f: list[list[int]], a: int) -> list[tuple[int, int]]:
+    """L_(e_a) as a signed permutation: column b holds the row a xor b and the sign exponent."""
+    return [(a ^ b, f[a][b]) for b in range(len(f))]
+
+
+def product(left: list[tuple[int, int]], right: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    return [(left[row][0], left[row][1] ^ sign) for row, sign in right]
+
+
+def inverse(matrix: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    out = [(0, 0)] * len(matrix)
+    for column, (row, sign) in enumerate(matrix):
+        out[row] = (column, sign)
+    return out
+
+
+@pytest.mark.parametrize("n", [2, 3, 4, 5])
+def test_the_relators_separate_the_basis_vectors_from_level_three_on(n: int) -> None:
+    f, size, half = exponent(n), 1 << n, 1 << (n - 1)
+    unit = [columns(f, a) for a in range(size)]
+    signs, reversed_order_fails = [], False
+    for a, c in itertools.product(range(half), range(1, half)):
+        low, high = (product(inverse(unit[x ^ c]), product(unit[x], unit[c])) for x in (a, a ^ half))
+        require([row for row, _ in low] == list(range(size)), "diagonal relator")
+        pair = [(b % half == 0) ^ (b % half == c) for b in range(size)]
+        require([x ^ y for (_, x), (_, y) in zip(low, high, strict=True)] == pair, "pair function of the relator")
+        signs.append(pair)
+        # The control: with the inverse on the right the same sum is another function at some (a, c).
+        other = [product(product(unit[x], unit[c]), inverse(unit[x ^ c])) for x in (a, a ^ half)]
+        reversed_order_fails |= [x ^ y for (_, x), (_, y) in zip(*other, strict=True)] != pair
+    require(len(set(zip(*signs, strict=True))) == (half if n >= 3 else 1), "separation of b mod t")
+    require(reversed_order_fails == (n >= 4), "order of the product")
+
+
 @pytest.mark.parametrize(("n", "k"), [(4, 3), (5, 3), (5, 4)])
 def test_the_associator_reads_low_bits_and_one_parity(n: int, k: int) -> None:
     f, low, mask = exponent(n), exponent(k), (1 << k) - 1

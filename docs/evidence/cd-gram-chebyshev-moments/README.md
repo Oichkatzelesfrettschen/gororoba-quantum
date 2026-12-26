@@ -53,18 +53,21 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    single-bit phase.
 5. **Group and algebra (G5, holds).** The unit left multiplications generate a group of order 128 at n = 3 and 4096
    at n = 4, 2^(2^(n-1) + n), whose span is the full matrix algebra (64 and 256).
-   Both hold at every n >= 3. The order is in the literature: Kirshtein ([1207.4230](../../notes/1207.4230.md)) proves that
-   the left inner mapping group of the loop Q_n = {+-e_i} has order 2^(2^(n-1) - 1) (Theorem 34) and that the left
-   multiplication group has |Q_n| = 2^(n+1) times that order (Lemma 10). Q_n holds -1 and L_(e_i)^2 = -I for i > 0, so the
-   matrix group is that group. The span follows from the closed form of the
-   [sign](../cd-block-sign-parity/README.md). Put t = 2^(n-1), a' < t, and let D_a be the diagonal sign exponent
-   f(a', b) + f(a, a' xor b) + f(a xor a', b) of L_a L_(a') L_(a xor a')^(-1) up to a translation of b. The top bit of a
-   enters f(a, b) through a_(n-1) (d(b mod t) + b_(n-1)) alone, so D_a + D_(a+t) = [b mod t = 0] + [b mod t = a']. For
-   n >= 2 these diagonal signs separate the basis vectors of different b mod t. L_t is antisymmetric and anticommutes
-   with L_1, L_2 and L_3 for n >= 3, so L_1 L_2 L_3, which is diagonal, takes opposite values at b and b + t. A
-   commuting family of diagonal matrices with 2^n distinct joint characters spans every diagonal matrix, and the
-   L_a permute the basis vectors transitively up to sign, so the span is the full matrix algebra. The
-   [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) reads the order by the rank of the diagonal signs at n = 3 to 5.
+   Both hold at every n >= 3. The order is in the literature: Kirshtein ([1207.4230](../../notes/1207.4230.md)) gives the
+   left inner mapping group of the loop Q_n = {+-e_i} the order 2^(2^(n-1) - 1) (Theorem 34) and the left multiplication
+   group |Q_n| = 2^(n+1) times that order (Lemma 10). The theorem is printed without n >= 3, fails at n = 2, and its upper
+   bound needs the parity step that the note records. Q_n holds -1 and L_(e_i)^2 = -I for i > 0, so the matrix group is that
+   group. The span follows from the closed form of the [sign](../cd-block-sign-parity/README.md). Put t = 2^(n-1) and
+   0 < a' < t. The product L_(a xor a')^(-1) L_a L_(a') is diagonal, and its sign at e_b has the exponent
+   D_a(b) = f(a', b) + f(a, a' xor b) + f(a xor a', b). The top bit of a enters f(a, b) through
+   a_(n-1) (d(b mod t) + b_(n-1)) alone, so D_a + D_(a+t) = [b mod t = 0] + [b mod t = a']. For n >= 3 these signs tell any
+   two values of b mod t apart: take a' equal to a nonzero one of them if the other is nonzero too, and a' different from the
+   nonzero one if the other is 0. L_1 L_2 L_3 is diagonal and anticommutes with L_t, which maps e_b to +-e_(b xor t), so
+   it takes opposite values at b and b xor t. The group that these diagonal sign matrices generate therefore has 2^n
+   distinct characters at the basis vectors; distinct characters of a finite abelian group are linearly independent, so its
+   span is every diagonal matrix. The L_a permute the basis vectors transitively up to sign, so the span of the whole group is
+   the full matrix algebra. The [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) reads the order by the rank
+   of the diagonal exponents, and their separation of the basis vectors, at n = 3 to 5.
 6. **Truncation degree (G6, holds).** The absolute monomial coefficients of T_k sum to p_k, p_k = 2 p_(k-1) + p_(k-2),
    for k < 60. At n = 8, with J the least degree from which every monomial partial sum of tr T_k(A / m^2) / 2^n stays
    within 1/1000 of its value:
@@ -122,7 +125,7 @@ lambda in place of m^2 has argument of order 1 and is outside this reading.
 ## What the record does not decide
 
 - No hardness statement: neither a reduction to the one-clean-qubit class nor a classical lower bound is attempted.
-- No upper bound on the norm ratio of statement 2, and no law for the supports of statement 3 that fail to be generic.
+- No law for the supports of statement 3 that fail to be generic.
 - The ratio of statement 6 at other levels, at non-unit coefficients, or for supports chosen to make lambda / m large.
 
 ## Reproduce
