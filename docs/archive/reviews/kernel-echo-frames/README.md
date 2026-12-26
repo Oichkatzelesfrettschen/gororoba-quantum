@@ -129,3 +129,19 @@ Iceman recomputed the figures of both claims, the variance ratio (15.1) and its 
 | Drift within the job may mimic the scatter of the frames | Refuted: the copies stand in four shuffled blocks across the job and scatter by 0.90 of the shot noise |
 | Errors of assignment, leakage and ZZ may contribute | Boundary: the claim leaves the cause open |
 | No gate compares the prose with the files | Kept, as above |
+
+Two findings of Helium medium lacked a disposition above:
+
+| Finding | Disposition |
+|---|---|
+| The echo gain differs by placement, from -0.015 to 0.100 in the fixed form | Added to the result and the boundary, with the standard errors between placements: 0.020 fixed, 0.011 random |
+| `kernel_echo_frames_placements.py` runs neither the custody check nor the exclusion of placements | Kept: the analysis of the same `collect.json` runs both and excludes none, and the claim pins that file |
+
+## Claims: Advisor, head 09fa8219a: fix before the hosted round
+
+| Finding | Disposition |
+|---|---|
+| A register may pin the bytes of `RESULT.md` | Checked: no tracked file holds its digest |
+| Two findings lack a disposition | Fixed, above |
+| The falsifier was replaced on data that nearly met the old one | Fixed: the old one stands as withdrawn, with that reason |
+| "Four shuffled blocks" was read from ranges of positions | Checked: copies 0, 1, 2 and 3 stand in four consecutive blocks of the submitted order |
