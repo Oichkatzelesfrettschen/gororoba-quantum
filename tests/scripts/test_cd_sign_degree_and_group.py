@@ -46,7 +46,7 @@ def test_the_sign_has_degree_n_by_the_named_monomial(n: int) -> None:
     require(anf[1 << (2 * n - 1) | ((1 << (n - 1)) - 1)] == 1, "named monomial")
 
 
-@pytest.mark.parametrize("n", [3, 4])
+@pytest.mark.parametrize("n", [3, 4, 5])
 def test_the_associator_sign_has_degree_n_by_the_named_monomial(n: int) -> None:
     f, size = exponent(n), 1 << n
     anf = monomials([associator(f, a, b, c) for a in range(size) for b in range(size) for c in range(size)])
@@ -112,22 +112,22 @@ def test_the_relators_separate_the_basis_vectors_from_level_three_on(n: int) -> 
     require(reversed_order_fails == (n >= 4), "order of the product")
 
 
-def test_the_group_at_level_three_has_the_order_and_spans_the_matrix_algebra() -> None:
-    f = exponent(3)
-    units = [tuple(columns(f, a)) for a in range(1, 8)]
+@pytest.mark.parametrize("n", [3, 4])
+def test_the_group_has_the_order_and_spans_the_matrix_algebra(n: int) -> None:
+    f, size = exponent(n), 1 << n
+    units = [tuple(columns(f, a)) for a in range(1, size)]
     group, frontier = set(units), list(units)
     while frontier:
         fresh = {tuple(product(list(g), list(u))) for g in frontier for u in units} - group
         group |= fresh
         frontier = list(fresh)
-    require(len(group) == 2 ** (4 + 3), "group order")
-    rows = []
-    for g in group:
-        flat = [0] * 64
+    require(len(group) == 2 ** ((1 << (n - 1)) + n), "group order")
+    rows = np.zeros((len(group), size * size))
+    for index, g in enumerate(group):
         for column, (row, sign) in enumerate(g):
-            flat[8 * row + column] = -1 if sign else 1
-        rows.append(flat)
-    require(int(np.linalg.matrix_rank(np.array(rows, dtype=float))) == 64, "span")
+            rows[index, size * row + column] = -1 if sign else 1
+    # The rank of the integer Gram matrix is the dimension of the span.
+    require(int(np.linalg.matrix_rank(rows.T @ rows)) == size * size, "span")
 
 
 @pytest.mark.parametrize(("n", "k"), [(4, 3), (5, 3), (5, 4)])
@@ -143,3 +143,9 @@ def test_the_associator_reads_low_bits_and_one_parity(n: int, k: int) -> None:
         seen, without_parity = seen + 1, without_parity + (value != base)
     # The control: without the parity the statement fails on half of the triples.
     require(seen == 2 * without_parity > 0, "control")
+
+
+def test_the_stable_form_needs_independent_residues() -> None:
+    a, b, c = 0, 0, 8
+    require(associator(exponent(4), a, b, c) == 0, "a unit factor associates")
+    require(associator(exponent(3), 0, 0, 0) ^ (((a ^ c) >> 3).bit_count() & 1) == 1, "the form without the hypothesis")

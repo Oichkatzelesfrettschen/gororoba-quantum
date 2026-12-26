@@ -60,7 +60,8 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    group. The span follows from the closed form of the [sign](../cd-block-sign-parity/README.md). Put t = 2^(n-1) and
    0 < a' < t. The product L_(a xor a')^(-1) L_a L_(a') is diagonal, and its sign at e_b has the exponent
    D_a(b) = f(a', b) + f(a, a' xor b) + f(a xor a', b). The top bit of a enters f(a, b) through
-   a_(n-1) (d(b mod t) + b_(n-1)) alone, so D_a + D_(a+t) = [b mod t = 0] + [b mod t = a']. For n >= 3 these signs tell any
+   a_(n-1) (d(b mod t) + b_(n-1)) alone, so D_a + D_(a+t) = [b mod t = 0] + [b mod t = a'],
+   and D_0 = 0 makes this function the sign D_t of one group element. For n >= 3 these signs tell any
    two values of b mod t apart: take a' equal to a nonzero one of them if the other is nonzero too, and a' different from the
    nonzero one if the other is 0. L_1 L_2 L_3 is diagonal since 1 xor 2 xor 3 = 0. For p = 1, 2, 3 and q < t the
    closed form gives
@@ -70,7 +71,7 @@ eigenvalue of A. The cut after t bits separates the low t bits of (row, column) 
    basis vectors apart. The products separate points and hold the identity, so their real span, an algebra of diagonal matrices, is every
    diagonal matrix. The L_a permute the basis vectors transitively up to sign, so with the diagonal matrix units the span of the
    whole group is the full matrix algebra. The [test](../../../tests/scripts/test_cd_sign_degree_and_group.py) reads the
-   order by the rank of the diagonal exponents and their separation of the basis vectors at n = 3 to 5, and the span at n = 3.
+   order by the rank of the diagonal exponents and their separation of the basis vectors at n = 3 to 5, and enumerates the group and its span at n = 3 and 4.
 6. **Truncation degree (G6, holds).** The absolute monomial coefficients of T_k sum to p_k, p_k = 2 p_(k-1) + p_(k-2),
    for k < 60. At n = 8, with J the least degree from which every monomial partial sum of tr T_k(A / m^2) / 2^n stays
    within 1/1000 of its value:
