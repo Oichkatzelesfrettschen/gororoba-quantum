@@ -34,7 +34,7 @@ held, f_6 would vanish at every such point.
 
 - **Corollary 4.5 itself**: for every pure unit a in A_n some unit b orthogonal to a makes (a, b) a zero divisor. For doubly pure a it follows from Proposition 4.3; for the others it has no proof now.
   **Conjecture**: b = a v works for every alternative pure unit v orthogonal to a. The script tests v = e_k in integers: 49 pairs (a, a e_k) at n = 3 to 6, among them the pair a = 3 (e_1 + e_2 + e_12 + e_25) + 8 e_16 with every
-  admissible e_k, all have nullity at least 4 in A_(n+1). It proves nothing for other a or v. The control b = 5 a~ at the same a, up to scale, is invertible.
+  admissible e_k, all have nullity at least 4 in A_(n+1). A reader's random search over a in integers and v = e_k found no exception in 2,252 pairs at n = 4 and 5,514 at n = 5. This proves nothing for other a or v. The control is b = 5 a_0 e_16 with a_0 = e_1 + e_2 + e_12 + e_25: it is orthogonal to a and has the same norm, and (a, b) is invertible.
 - **What the conjecture reduces to.** Let v be an alternative pure unit orthogonal to a, W the orthogonal complement of 1 and v, and T x = a x - (x v)(a v). For x in W, (a, a v)(x, -x v) = 0 holds exactly when T x = 0 and T(x v) = 0.
   Proof: the first half of the product is T x. The second is minus U x, with U x = (x v) a + (a v) x. Since (x v) v = -x, T(x v) = a (x v) + x (a v), and U x + T(x v) = -2 <a, x v> - 2 <x, a v> = 0, because R_v is skew.
   So the conjecture follows if x -> a x - i x (a v) has a kernel on the +i eigenspace of R_v in W, whose complex dimension is 2^(n-1) - 1. For v the newest unit T vanishes on the complement of H_a, which is Proposition 4.3. For

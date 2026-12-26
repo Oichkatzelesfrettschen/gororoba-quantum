@@ -15,6 +15,7 @@ Each brief gave the claims with their falsifiers and asked for the reader's own 
 | Advisor | the same | its items fixed before the T3 pass |
 | agy, gemini-4-neon-high | unit eigenspace, claims M1 to M8 | the counterexample holds; Corollary 4.5 open, with a candidate partner |
 | grok, high effort | unit eigenspace, claims M1 to M8 | the counterexample holds; Corollary 4.5 open |
+| opencode, Iceman contributor | unit eigenspace at `4856cd3d6` | all claims hold but one check; 2 findings, both fixed; no counterexample to the conjecture in 7,766 more pairs |
 
 ## Findings that changed a statement
 
@@ -29,6 +30,8 @@ Each brief gave the claims with their falsifiers and asked for the reader's own 
 | A shared consequence was read as evidence for the partner | Removed: the two kernel vectors that every Stiefel element has prove nothing about it |
 | "for every n >= 6" rests on three levels | The README says n = 5, 6 and 7, and lists the general statement as open |
 | The 2009 eigentheory paper prints an A_5 element of multiplicity 4 | Added: the README credits Question 9.2, and the script confirms the element |
+| `--check` accepts wrong coordinates for the element of Question 9.2 | Fixed: the script builds the element from its printed form and compares |
+| "5 a~ up to scale" is undefined | Fixed: the control is written out |
 | An oddness argument was offered for the conjecture | Withdrawn before review: the form is not skew for a general v, and the pairings that are skew reach rank 13 of 14 |
 
 ## Checks

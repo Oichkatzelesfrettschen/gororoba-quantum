@@ -16,8 +16,6 @@ from cd_core import cd_sign  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 WITNESS = (1, 2, 12, 25)
-# The element ((0, t), (t + i t, 1 + i + j)) of A_5 in Question 9.2 of arXiv 0905.2987.
-EIGENTHEORY = (12, 20, 21, 24, 25, 26)
 
 
 def require(ok, message):
@@ -37,6 +35,12 @@ def left(y):
 
 def witness():
     return [int(i in WITNESS) for i in range(32)]
+
+
+def printed_element():
+    """((0, t), (t + i t, 1 + i + j)) of A_5, Question 9.2 of arXiv 0905.2987, from i = e_1, j = e_2, t = e_4 in A_3."""
+    one, i, j, t = (np.eye(8, dtype=np.int64)[k] for k in (0, 1, 2, 4))
+    return np.concatenate([0 * t, t, t + left(i) @ t, one + i + j]).tolist()
 
 
 def shifted_square(y):
@@ -136,7 +140,8 @@ def check():
     require(not (s @ f).any() and nullity(s) == 4, "the kernel of S is H_a")
     for c in (2, -2):
         require(nullity(left(a + [c * int(i == 16) for i in range(32)])) == 0, "(a, +-2 u) is invertible")
-    printed = [int(i in EIGENTHEORY) for i in range(32)]
+    printed = printed_element()
+    require(printed == [int(i in (12, 20, 21, 24, 25, 26)) for i in range(32)], "the coordinates of Question 9.2")
     require(nullity(shifted_square(printed)) == 4 and nullity(left(printed)) == 0, "the element of Question 9.2")
     for level in (3, 4, 5):
         slice_identity(level)
