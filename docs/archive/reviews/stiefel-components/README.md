@@ -34,6 +34,10 @@ Each brief gave the claims with their falsifiers and asked for the reader's own 
 | "5 a~ up to scale" is undefined | Fixed: the control is written out |
 | An oddness argument was offered for the conjecture | Withdrawn before review: the form is not skew for a general v, and the pairings that are skew reach rank 13 of 14 |
 
+## Added after the readers
+
+The row of n = 9: the prediction (g irreducible of degree 124, D not a factor, both characters) was written before the run and holds. The argument is that of n = 6 to 8, unchanged.
+
 ## Checks
 
 The six gates core-stiefel-components, core-cd-sign-closed-forms and core-cd-unit-eigenspace, each with its self-test, pass through `sh ci/pr_checks.sh gates`.

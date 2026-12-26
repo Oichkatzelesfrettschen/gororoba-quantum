@@ -15,9 +15,9 @@ statements and settles a fifth in part:
    Stiefel quadric;
 4. Moreno's question has a negative answer at A_7 and A_8 as well, and the zero-divisor Stiefel set has real
    codimension exactly 2 in the Stiefel cone at n = 6, 7, 8;
-5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 4 ([Shape modulo Q](#shape-modulo-q)); at n = 6, 7 and 8 the
+5. the shape of f_n modulo Q: f_n = Q a + z_s^2 g for every n >= 4 ([Shape modulo Q](#shape-modulo-q)); at n = 6 to 9 the
    factor g is irreducible modulo Q and {Q = f_n = 0} has exactly two components
-   ([Components](#components-at-n--6-7-and-8)); n >= 9 is open.
+   ([Components](#components-at-n--6-to-9)); n >= 10 is open.
 
 For every n >= 6, f_n is irreducible over Z and over every field of characteristic zero, and {Q = f_n = 0} is reducible; both
 have a Lean proof ([Formalization](#formalization)).
@@ -311,7 +311,7 @@ So f_n vanishes on {Q = z_s = 0} to order at least 2 modulo Q, which gives the z
 elements again. Lean proves the statement ([Formalization](#formalization)). A check at four points modulo each of the primes 998244353 and
 2013265921, for n = 4 to 7, agrees with the evenness and with step 3 with the sign +; it is not retained as a script.
 
-## Components at n = 6, 7 and 8
+## Components at n = 6 to 9
 
 [`components.py`](components.py) writes [`components.json`](components.json). Let K be algebraically closed of characteristic zero, z = w + z_s e_s,
 w = (p, q), a = p + i q, b = p - i q and D = a.b, so Q = z_s^2 + D. The coefficients of f_n in (a, b) lie in Z[i, 1/2].
@@ -325,7 +325,7 @@ by a fourth root of unity, which is 1 over C by continuity from c = 1, and then 
 element z with D != 0 is a zero divisor exactly when that (algebraic) multiplicity is above 4. For real w the matrix L_w^2 is symmetric, and the multiplicity
 counts independent vectors x with w(w x) = -(w.w) x.
 
-**Theorem.** For n = 6, 7, 8 the set {Q = f_n = 0} in K^(h-1) has exactly two irreducible components, {Q = z_s = 0} and {Q = g = 0}.
+**Theorem.** For n = 6, 7, 8, 9 the set {Q = f_n = 0} in K^(h-1) has exactly two irreducible components, {Q = z_s = 0} and {Q = g = 0}.
 
 *Reduction.* K[z]/(Q) = K[a, b][z_s]/(z_s^2 + D) is free of rank 2 over K[a, b]. As f_n is even in z_s, on Q = 0 it equals a polynomial h(a, b), and
 h = -D g by [Shape modulo Q](#shape-modulo-q), with g read on Q = 0 as a polynomial in the vectors a and b (the polynomial named a there
@@ -351,6 +351,9 @@ finite presentation the points with a geometrically integral fiber form an open 
 | 6 | 500000041, 1000000009 | 12 | irreducible | no |
 | 7 | 500000041 | 28 | irreducible | no |
 | 8 | 500000041 | 60 | irreducible | no |
+| 9 | 500000041 | 124 | irreducible | no |
+
+The row of n = 9 was predicted in writing before its run, which took 32 minutes on 32 virtual CPUs (EPYC 7B13, python-flint 0.9.0).
 
 At n = 5, f_5 = Q G gives h = 0, which the self-test uses as a control. The theorem is a written proof over an exact modular computation; it has no Lean proof.
 
@@ -385,7 +388,7 @@ f_5 = Q G has two factors; one element of A_5 whose squared left multiplication 
 
 ## Open questions
 
-- The components of {Q = f_n = 0} for n >= 9. [Components](#components-at-n--6-7-and-8) settles n = 6, 7 and 8 and reduces every n to two facts: g is
+- The components of {Q = f_n = 0} for n >= 10. [Components](#components-at-n--6-to-9) settles n = 6 to 9 and reduces every n to two facts: g is
   irreducible, and -D is no square on {g = 0}. An argument by induction on n is missing.
 - Products of the Stiefel elements with alternative elements (for example (e_1 + e_2) times an octonion
   element), listed in the task, were not run.
@@ -412,8 +415,8 @@ relation to Biss, Christensen, Dugger and Isaksen (math/0702075) and Koebisu (26
 ```
 
 `"$PYTHON" -B -W error docs/evidence/stiefel-pfaffian-higher/components.py --check docs/evidence/stiefel-pfaffian-higher/components.json` recomputes the
-planes of n = 6 and 7 and tests anew, at the retained points of n = 8, that g vanishes, that its zero set is smooth there and that -D has the stated character. It trusts the factorization stored for n = 8, which `--out`
-recomputes in minutes on 6 processes.
+planes of n = 6 and 7 and tests anew, at the retained points of n = 8, that g vanishes, that its zero set is smooth there and that -D has the stated character. At n = 9 it tests the zeros and the
+characters and leaves the smoothness to `--out`. It trusts the factorizations stored for n = 8 and 9, which `--out` recomputes: minutes for n = 8, and half an hour on 32 virtual CPUs for n = 9.
 
 The check of `stiefel_pfaffian_higher.py` recomputes everything and compares the record, minus its `versions` field. It measured 5.5 s on 12 CPUs
 and 9.9 s serially (`GOROROBA_WORKERS=1`) at a machine load of about 12, with python-flint 0.9.0, numpy 2.5.4 and

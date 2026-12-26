@@ -19,7 +19,7 @@ from cd_core import cd_sign  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
 # (n, prime); every prime is 1 modulo 4, so it has a square root of -1.
-RUNS = ((6, 500000041), (6, 1000000009), (7, 500000041), (8, 500000041))
+RUNS = ((6, 500000041), (6, 1000000009), (7, 500000041), (8, 500000041), (9, 500000041))
 POINTS = 6
 TABLES: dict[int, np.ndarray] = {}
 
@@ -193,8 +193,8 @@ def require_smooth(values, p):
     require(derivative_at_zero(values, p) != 0, "no smoothness along the second axis")
 
 
-def check_points(row):
-    """Each retained point is a smooth zero of g with D != 0 and the stated character of -D, evaluated anew."""
+def check_zeros(row):
+    """Each retained point is a zero of g with D != 0 and the stated character of -D, evaluated anew."""
     n, p = row["n"], row["prime"]
     found = row["smooth_points_with_character_of_minus_d"]
     require(all(type(v) is int for q in found for v in q), "a point holds a value that is no integer")
@@ -205,6 +205,12 @@ def check_points(row):
     ):
         require(h == 0 and d != 0, "a retained point is no zero of g off D = 0")
         require(c == (1 if pow(p - d, (p - 1) // 2, p) == 1 else -1), "a wrong character")
+
+
+def check_points(row):
+    """check_zeros, and the zero set of g is smooth at each point."""
+    check_zeros(row)
+    n, p, found = row["n"], row["prime"], row["smooth_points_with_character_of_minus_d"]
     size = 2 ** (n - 2) - 1
     lines = [plane_point(n, p, x, (y + s) % p) for x, y, _ in found for s in range(size)]
     values = [h for h, _ in ordered_map(on_quadric, lines)]
@@ -279,10 +285,14 @@ def main():
         return
     retained = json.loads(args.check.read_text(encoding="utf-8"))["runs"] if args.check else []
     rows = [run(n, p) if n < 8 or args.out else retained[k] for k, (n, p) in enumerate(RUNS)]
-    require(set(rows[-1]) == set(rows[0]) and rows[-1]["symmetry"] == symmetry(*RUNS[-1]), "the row of n = 8")
+    for row, level in zip(rows, RUNS, strict=True):
+        require(set(row) == set(rows[0]), "the fields of a row")
+        require(level[0] < 8 or row["symmetry"] == symmetry(*level), "symmetry at n = 8 and 9")
     record = {"schema": "stiefel-components-v1", "runs": rows}
     validate(record)
-    check_points(rows[-1])
+    check_points(rows[-2])
+    # One line through a point of n = 9 costs 127 values of about 2.5 s, so its smoothness is left to --out.
+    (check_points if args.out else check_zeros)(rows[-1])
     text = json.dumps(record, indent=1) + "\n"
     if args.out:
         args.out.write_text(text, encoding="utf-8")

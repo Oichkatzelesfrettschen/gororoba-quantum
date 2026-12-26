@@ -18,7 +18,7 @@ has ker S_a = H_a. [`unit_eigenspace.py`](unit_eigenspace.py) checks it in integ
    So the theorem takes a mean for a member of the spectrum.
 5. **One step of Corollary 4.5 fails.** Its proof uses that (a, -|a| u) is a zero divisor of A_(n+1) for every doubly pure a. For the witness, e_1 + e_2 + e_12 + e_25 +- 2 e_48 is invertible in A_6.
 
-In the terms of [Components](../stiefel-pfaffian-higher/README.md#components-at-n--6-7-and-8), (a, |a| u) is a Stiefel element, and it is a zero divisor exactly when the eigenvalue -|a|^2 of L_a^2 has multiplicity above 4. If Theorem 3.5
+In the terms of [Components](../stiefel-pfaffian-higher/README.md#components-at-n--6-to-9), (a, |a| u) is a Stiefel element, and it is a zero divisor exactly when the eigenvalue -|a|^2 of L_a^2 has multiplicity above 4. If Theorem 3.5
 held, f_6 would vanish at every such point.
 
 ## Reconciliation with other statements
