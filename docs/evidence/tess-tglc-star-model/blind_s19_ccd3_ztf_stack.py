@@ -526,6 +526,8 @@ def scan(top, weight, times, offsets, rates):
     floor = 0.25 * float(weight[:, half - 60 : half + 61, half - 60 : half + 61].mean((1, 2)).sum())
     best = torch.full((size, size), -torch.inf, device=device)
     argument = torch.full((size, size), -1, device=device, dtype=torch.int64)
+    row_of = [slice(a * n, a * n + n) for a in range(n)]
+    east = torch.tensor([round(ux / GROUP_RATE) + span for ux in rates], device=device)
     began = time.time()
     for c in range(len(offsets)):
         tables, shades = [], []
@@ -542,22 +544,26 @@ def scan(top, weight, times, offsets, rates):
                         shade[a * n + b] += pooled[k, jy : jy + small, jx : jx + small]
             tables.append(table)
             shades.append(shade)
+        # one launch takes every east rate: the last axis of a strided view starts at each rate's column
+        views = [t.unfold(2, size, 1) for t in tables]
+        dims = [s.unfold(2, size // COARSE, 1) for s in shades]
         for iy, uy in enumerate(rates):
             a = round(uy / GROUP_RATE) + span
-            for ix, ux in enumerate(rates):
-                b = round(ux / GROUP_RATE) + span
-                total = torch.zeros((size, size), device=device)
-                heavy = torch.zeros((size // COARSE, size // COARSE), device=device)
-                for table, shade, t0 in zip(tables, shades, middle, strict=True):
-                    sx, sy = reach + ux * (t0 - T0), reach + uy * (t0 - T0)
-                    x, y, p, q = round(sx), round(sy), round(sx / COARSE), round(sy / COARSE)
-                    total += table[a * n + b, y : y + size, x : x + size]
-                    heavy += shade[a * n + b, q : q + size // COARSE, p : p + size // COARSE]
-                root = torch.where(heavy > floor, heavy.rsqrt(), 0.0)
-                root = root.repeat_interleave(COARSE, 0).repeat_interleave(COARSE, 1)
-                value = torch.where(root > 0, total * root, -torch.inf)
-                argument = torch.where(value > best, (c * len(rates) + iy) * len(rates) + ix, argument)
-                best = torch.maximum(best, value)
+            total = torch.zeros((len(rates), size, size), device=device)
+            heavy = torch.zeros((len(rates), size // COARSE, size // COARSE), device=device)
+            for view, dim, t0 in zip(views, dims, middle, strict=True):
+                sy = reach + uy * (t0 - T0)
+                y, q = round(sy), round(sy / COARSE)
+                sx = [reach + ux * (t0 - T0) for ux in rates]
+                x = torch.tensor([round(s) for s in sx], device=device)
+                p = torch.tensor([round(s / COARSE) for s in sx], device=device)
+                total += view[row_of[a], y : y + size][east, :, x]
+                heavy += dim[row_of[a], q : q + size // COARSE][east, :, p]
+            root = torch.where(heavy > floor, heavy.rsqrt(), 0.0)
+            root = root.repeat_interleave(COARSE, 1).repeat_interleave(COARSE, 2)
+            value, ix = torch.where(root > 0, total * root, -torch.inf).max(0)
+            argument = torch.where(value > best, (c * len(rates) + iy) * len(rates) + ix, argument)
+            best = torch.maximum(best, value)
         if c % 20 == 0:
             print(f"  {c + 1}/{len(offsets)} {time.time() - began:.0f} s", flush=True)
     return best.cpu().numpy(), argument.cpu().numpy()
