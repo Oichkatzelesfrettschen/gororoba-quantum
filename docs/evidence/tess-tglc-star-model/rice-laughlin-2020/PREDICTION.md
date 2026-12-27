@@ -187,3 +187,18 @@ whose smallest two-sided p is 0.2.
   recovered fraction states how much), and a source off the exact track is missed.
 - Controls that can fail: an injected copy is recovered by the exact track at factor 1.0 at a translate, or the
   place reads "cannot reach".
+
+## Amendment to the second read
+
+Written 2026-12-27T03:57Z, after the second read of candidate 7 finished (matched score 2.72, printed by the run) and while
+candidate 8 ran. The code, the design and the numbers of P5 to P9 stay as committed; the running outputs are kept.
+
+- Seen beforehand: the first read's scores, controls and verdicts on these same tiles. P5 and the matched half
+  of P6 are consistency lines on shared pixels; P7, P8 and P9 are the lines that can surprise.
+- Opposite family: it is read at a place only where its exact track (a = b = 0) through the pixel nearest the
+  place passes the 12 px rule. The estimate before the run gives candidate 9 alone, and the other places are
+  unreadable on their tiles. Fewer than six places fit, so the opposite half of P6 is dropped.
+- Exact published track at the place: at candidate 14 the estimate passes it through 8 of the 11 place pixels,
+  the pixel nearest the place among them. Where the track through that pixel fails, the direct flux and the
+  injections take the passing member with the smallest |a| + |b|, named in the table, and P9 is not evaluable
+  there.
