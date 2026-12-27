@@ -119,7 +119,7 @@ Share of 1,000 simulated jobs with the verdict "present"; level 2 reads 1 in 0.9
 
 ## Cost and guards
 
-- Expected runtime 6.4 s, billed as 7 s or 3.5 credits (the last job of 88 circuits took 4 s and 2 credits); ceiling 6.5 of the 13 credits that expire on 2027-01-01.
+- Expected runtime 6.4 s, billed as 7 s or 3.5 credits; the submit path allows for 4.0 (the last job of 88 circuits took 4 s and 2 credits); ceiling 6.5 of the 13 credits that expire on 2027-01-01.
 - The dry run of the submit path passes (98 circuits, its own ceiling 4.0 credits). It does not test whether the service accepts the untested steps.
 - **The builder refuses a calibration set in which the heralded readout has a contrast below 0.92 for QB8 or 0.88 for a leaf, or a leakage above 0.05**, or that lacks one of the gates. The set of 2026-12-27 fails.
 - Garnet has renewed its set about 02:40Z each day.

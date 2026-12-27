@@ -8,6 +8,7 @@ Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed f
 | 2 | OpenCode (iceman-free) | a8a138ff2 | fix first |
 | 3 | Advisor | 5b987fca3 | fix first |
 | 4 | agy (Neon high) | beb9a8283 | fix first |
+| 5 | OpenCode (iceman-free) | 8e8013b23 | ready |
 
 ## Round 1
 
@@ -63,3 +64,11 @@ Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed f
 | Split by the state of the leaf, "0.08 of the jobs" and the scatter of 2026-12-27 lack a record | confirmed | the split is in `seen()`; the figure is dropped; the scatter is no longer quoted |
 | prx_12 on the leaves and four at once are untested | confirmed | stated as a limit |
 | The reader of the shots has no test | confirmed | fixed |
+
+## Round 5
+
+| Finding | Check | Disposition |
+|---|---|---|
+| All dispositions of round 4, the circuits of each arm and the numbers of the case hold | run by the reader | none needed |
+| "3.5 credits" stands in no stored field, while the submit path computes 4.0 | confirmed: 3.5 is the expected runtime rounded up to 7 s at 0.5 a second; 4.0 adds a fixed time | the case names both |
+| The power rests on a model of three states for each way and not on two qutrits | confirmed | the sizes for two qutrits stand among the limits; accepted |
