@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs/evidence/tess-tglc-star-model/orbit-split-contrast"
 sys.path.insert(0, str(FOLDER))
 
+import numpy as np  # noqa: E402
 import orbit_contrast as oc  # noqa: E402
+import orbit_noise as on  # noqa: E402
 
 HEADER = (
     "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\torbit1\torbit2\tshare1"
@@ -115,6 +117,32 @@ class Contrast(unittest.TestCase):
             (folder / "peaks-x.tsv").write_text("\t".join(oc.PEAK_COLUMNS) + "\n" + "\t".join(rows[0].values()) + "\n")
             with self.assertRaisesRegex(SystemExit, "differs from its orbit parts"):
                 oc.table(folder)
+
+
+class Noise(unittest.TestCase):
+    def cube(self, gain: float) -> tuple[np.ndarray, int]:
+        """48 bins in each orbit; every value fills an odd and an even bin, so the odd-even split is balanced."""
+        half = np.repeat(np.sin(np.arange(24.0)), 2)
+        series = np.concatenate([gain * half, half])
+        pixel = 1.0 + np.arange(6.0).reshape(2, 3)
+        return series[:, None, None] * pixel[None], 48
+
+    def test_a_first_orbit_of_larger_noise_gives_its_variance_share_and_a_balanced_control(self) -> None:
+        cube, split = self.cube(1.2)
+        bins = np.arange(cube.shape[0])
+        d = on.asymmetry(cube, bins < split, bins >= split)
+        np.testing.assert_allclose(d, (1.44 - 1.0) / (1.44 + 1.0), rtol=1e-12)
+        np.testing.assert_allclose(on.asymmetry(cube, bins % 2 == 1, bins % 2 == 0), 0.0, atol=1e-12)
+        cells = on.core_cells(cube, split)
+        self.assertEqual(cells[:3], ("6", "48", "48"))
+        self.assertEqual(cells[3:], ("+0.1803", "0.0000", "+0.0000", "0.0000"))
+
+    def test_a_pixel_short_of_bins_or_without_spread_is_left_out(self) -> None:
+        cube, split = self.cube(1.0)
+        cube[: split - on.MIN_BINS + 1, 0, 0] = np.nan
+        cube[:, 1, 2] = 3.0
+        bins = np.arange(cube.shape[0])
+        self.assertEqual(on.asymmetry(cube, bins < split, bins >= split).size, 4)
 
 
 @pytest.mark.audit

@@ -75,3 +75,37 @@ half of C5), and its injection lines (C3, C4 and the injection half of C5) are r
 of the same CCD, as a second table row set named `cam1-ccd4-b7`, where C1 and C2 are read as well. The bands and
 the cut stay as written. `extract` now writes no injection row for a folder without a grid7 pass, and `table`
 omits an empty set.
+
+## Second read: the noise of a pixel in each orbit
+
+Written 2026-12-27T12:20Z, after the contrast table and its exploratory reading ([RESULT.md](RESULT.md)) and before any
+residual cube is opened for this read.
+
+Seen: in units of the null spread, the noise peaks of camera 1 CCD 4 and camera 3 CCD 2 lean to the sector's first
+orbit by +0.21 to +0.28 in both passes, those of camera 1 CCD 3 by zero, and the injections lean to the second
+orbit by -0.19 to -0.44 on all three.
+
+Hypothesis. The engine gives each pixel one variance for the sector. Let v_1 and v_2 be the variances of the stage
+3 residual of a pixel over the bins of each orbit, and d = (v_1 - v_2) / (v_1 + v_2). A pixel with d above zero is
+over-weighted in its first orbit; the contrast and the score of a noise peak then correlate, and a peak of snr q
+has a mean scaled lean of d q. The leans seen at snr near 5.8 need d of 0.036 to 0.048 on the two CCDs and zero
+on the third.
+
+Inputs. The V4 stage 3 residual (15 by 15 box) of five cores a CCD, fixed by position: (1, 1), (6, 1), (1, 6),
+(6, 6) and (3, 4), on the star-subtracted mosaics of the three CCDs. `orbit_noise.py measure` takes, for each pixel
+of a core with 20 or more finite bins in each half, the squared scaled median absolute deviation over the bins of
+each orbit, and writes the median of d over the pixels of the core, its spread, and the same for the split into
+odd and even bins. The card computes the background, behind the shared lock. The script takes no random input.
+
+- Control that can fail: the odd-even split gives a median d within 0.01 of zero on every core. A core outside it
+  means the statistic carries a bias, and that CCD is not scored.
+- N1 (0.5). The median d of the five cores, taken together, lies between 0.02 and 0.08 on camera 1 CCD 4 and on
+  camera 3 CCD 2. A value under 0.01 on either counts against the hypothesis: the lean of the noise peaks then
+  comes from something other than the variance of the bulk of pixels.
+- N2 (0.6). The same median lies within 0.015 of zero on camera 1 CCD 3. A value within 0.01 of that of a leaning
+  CCD counts against: the pixel noise then does not tell the CCDs apart, while the leans do.
+- N3 (0.6). The sign of the median d is the same on four or five of the five cores of each leaning CCD.
+
+What the read cannot show: the tails. The maxima of the search collect unusual pixels, and a median over pixels can
+sit at zero while the pixels under the peaks are uneven; the spread of d against that of the odd-even split is
+printed for that reason and carries no prediction. Nor does it test the cause of the lean of the injections.

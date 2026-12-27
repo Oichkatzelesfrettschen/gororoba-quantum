@@ -8,7 +8,8 @@ injections-grid7.tsv) outside the checkout and TABLES the tables directory besid
 
 With o_1 and o_2 the orbit scores, s the weight share of orbit 1 and r the robust score, r = sqrt(s) o_1 +
 sqrt(1 - s) o_2 and the contrast is c = sqrt(1 - s) o_1 - sqrt(s) o_2. PREDICTION.md derives why c carries no
-information about a constant source under Gaussian bins and fixes what is read. The script takes no random input.
+information about a constant source under Gaussian bins and fixes what is read; RESULT.md gives the unit of c, the
+robust score over the snr of a row, which the scaled columns divide by. The script takes no random input.
 """
 
 from __future__ import annotations
@@ -37,6 +38,10 @@ CONTRAST_COLUMNS = (
     "top_contrast",
     "ks_d_against_reverse",
     "ks_p_against_reverse",
+    "null_scale",
+    "scaled_mean",
+    "scaled_sd",
+    "scaled_share_over_cut",
 )
 Rows = list[dict[str, str]]
 
@@ -50,6 +55,12 @@ def read(path: Path) -> Rows:
 def contrast(row: dict[str, str]) -> float:
     share = float(row["share1"])
     return math.sqrt(1.0 - share) * float(row["orbit1"]) - math.sqrt(share) * float(row["orbit2"])
+
+
+def null_scale(row: dict[str, str]) -> float:
+    """The robust score over the snr of a row: the spread the engine's reversed null gives the robust score of that
+    track, and so the unit of the contrast."""
+    return float(row["robust"]) / float(row["snr"])
 
 
 def identity_gap(row: dict[str, str]) -> float:
@@ -142,6 +153,7 @@ def table(folder: Path) -> str:
             if len(members) < 2:
                 raise SystemExit(f"{path.name}: the set {name} holds one peak")
             values = [contrast(r) for r in members]
+            scaled = [contrast(r) / null_scale(r) for r in members]
             top = max(members, key=lambda r: float(r["snr"]))
             d, p = kolmogorov_smirnov(values, base) if name not in ("reverse", "reverse far") else (math.nan, math.nan)
             cells = (
@@ -155,6 +167,10 @@ def table(folder: Path) -> str:
                 f"{contrast(top):+.3f}",
                 "-" if math.isnan(d) else f"{d:.3f}",
                 "-" if math.isnan(p) else f"{p:.3f}",
+                f"{statistics.median(null_scale(r) for r in members):.3f}",
+                f"{statistics.fmean(scaled):+.3f}",
+                f"{statistics.stdev(scaled):.3f}",
+                f"{sum(abs(v) > CUT for v in scaled) / len(scaled):.4f}",
             )
             lines.append("\t".join(map(str, cells)))
     return "\n".join(lines) + "\n"
