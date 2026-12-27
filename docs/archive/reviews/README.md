@@ -527,6 +527,7 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [IQM job limits](iqm-job-limits/README.md) | The raised Emerald limits and who reads the earlier snapshot |
 | [formal-certificates-neutral-logs/README.md](formal-certificates-neutral-logs/README.md) | agy Neon, two free opencode readers and the Advisor on the neutral home folders in the retained contract archive (PR 1496) |
 | [stiefel-search-record/README.md](stiefel-search-record/README.md) | agy Helium, a free opencode reader, Codex and the Advisor on the corrections of the Stiefel search record (PR 1502) |
+| [tess-ground-archive-stacks/reconciliation.md](tess-ground-archive-stacks/reconciliation.md) | agy Neon high and the later readers on the Pan-STARRS1 stack of 2018 PO175 and the ZTF stack of the CCD 4 candidate (PR 1512) |
 | [split-sedenions-and-settled-sentences/README.md](split-sedenions-and-settled-sentences/README.md) | agy Helium, two free opencode readers, the Advisor and one hosted Codex round on the derivation trace form of the two split sedenion algebras and the A_5 sentences that called settled results open (PR 1511) |
 | [repeated-ones-lifetime/README.md](repeated-ones-lifetime/README.md) | agy, free opencode readers and the Advisor on the repeated 1 outcomes across consecutive circuits |
 | [plan-folders/README.md](plan-folders/README.md) | agy Helium and Neon, a free opencode reader, the hosted Codex round and the Advisor on the folder of open plans and its checks (PRs 1505 and 1513) |

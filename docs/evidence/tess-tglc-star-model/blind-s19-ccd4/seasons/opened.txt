@@ -1,0 +1,5 @@
+null cells 76 median 3.78 largest 5.05
+home cell S 24.66 on orbit 1915; before 19.93, after 14.53
+tail p 1.21e-20; flux 1.11 +- 0.04 in units of r = 22.5
+elements a, e, i, q of that orbit: 39.390 0.107 16.793 35.161
+reading: confirmed in other seasons
