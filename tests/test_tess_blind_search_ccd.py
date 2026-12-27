@@ -570,6 +570,33 @@ class AdmitShellTests(unittest.TestCase):
             b.admit_cmd(binned, out, evidence, detector="stage3")
         return captured.getvalue(), evidence
 
+    def test_invalid_control_cannot_set_threshold(self):
+        for defect in ("missing shell", "wrong core", "nonfinite"):
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                binned, out = self.build(root, True)
+                for path in (out / "search3-reverse").glob("shells-core-*.tsv"):
+                    lines = path.read_text().splitlines()
+                    if defect == "missing shell":
+                        lines.pop()
+                    elif defect == "wrong core":
+                        lines[-1] = "9,9" + lines[-1][3:]
+                    else:
+                        lines[-1] = lines[-1].replace(lines[-1].split("\t")[3], "nan", 1)
+                    path.write_text("\n".join(lines) + "\n")
+                with self.assertRaisesRegex(ValueError, "incomplete|invalid"):
+                    b.admit_cmd(binned, out, root / "evidence", detector="stage3")
+                self.assertFalse((root / "evidence" / "thresholds.tsv").exists())
+
+    def test_new_variants_require_shell_tables(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            binned, out = self.build(root, False)
+            for mode in ("reverse", "forward", "grid7"):
+                (out / f"search3-{mode}").rename(out / f"search3-V4-shell-{mode}")
+            with self.assertRaisesRegex(ValueError, "missing shell"):
+                b.admit_cmd(binned, out, root / "evidence", detector="stage3", variant="V4-shell")
+
     def test_shell_thresholds_and_grid7_recovery(self) -> None:
         text, evidence = self.run_admit(True)
         self.assertEqual(

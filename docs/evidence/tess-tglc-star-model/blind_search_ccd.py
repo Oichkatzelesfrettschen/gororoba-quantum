@@ -21,7 +21,8 @@ Subcommands, run on the compute workstation from the repository's Python environ
   mosaic BINNED OUT               the full-CCD residual cube, each pixel from the tile whose centre is nearest
                                   -> OUT/mosaic.npy, OUT/grids.npy
   admit BINNED OUT EVIDENCE       R, candidates, vetting, identification and the scored predictions
-  admit3 BINNED OUT EVIDENCE      the same on the stage 3 passes and their normalized score
+  admit3 BINNED OUT EVIDENCE      the same on the stage 3 passes and their normalized score. Variants with a
+                                  hyphen write under EVIDENCE/VARIANT to separate their thresholds.
   gpucheck                        the GPU stack against shift_sum on a random cube
   gcleancheck BINNED OUT I J      the GPU window medians against clean_cube on core I, J
   search BINNED OUT MODE [I J...] MODE forward, reverse, inject or flux (flux-calibrated injections): the core
@@ -1920,15 +1921,30 @@ def _peaks(out, mode, prefix="search", pattern="core-*.tsv"):
     paths = sorted(folder.glob(pattern))
     if not paths and pattern != "core-*.tsv":
         return None
-    if len(paths) != 64:
-        raise SystemExit(f"{folder}: {len(paths)} of 64 cores")
+    expected = {pattern.replace("*", f"{i}-{j}") for i in range(8) for j in range(8)}
+    if {p.name for p in paths} != expected:
+        raise SystemExit(f"{folder}: incomplete set of 64 cores ({len(paths)} files)")
     header = None
     for path in paths:
         lines = path.read_text().splitlines()
+        if not lines:
+            raise ValueError(f"{path}: incomplete core")
         header = header or lines[0]
         if lines[0] != header:
             raise ValueError(f"{path} has another header")
-        rows += [dict(zip(header.split("\t"), line.split("\t"), strict=True)) for line in lines[1:]]
+        core = ",".join(path.stem.split("-")[-2:])
+        batch = [dict(zip(header.split("\t"), line.split("\t"), strict=True)) for line in lines[1:]]
+        if any(r["core"] != core or not np.isfinite(float(r["value"])) for r in batch):
+            raise ValueError(f"{path}: invalid core or score")
+        if pattern == "shells-core-*.tsv":
+            labels = {int(r["shell"]) for r in batch}
+            if any(r["statistic"] != "snr" for r in batch) or not labels.issubset(range(1, SHELLS + 1)):
+                raise ValueError(f"{path}: invalid shell row")
+            if mode == "reverse" and len(labels) != SHELLS:
+                raise ValueError(f"{path}: incomplete reversed shells")
+        elif not any(r["statistic"] == ("snr" if prefix.startswith(SEARCH3) else "robust") for r in batch):
+            raise ValueError(f"{path}: incomplete core scores")
+        rows.extend(batch)
     return header, rows
 
 
@@ -1944,28 +1960,32 @@ def admit_cmd(binned, out, evidence, detector="stage2", variant=None):
     import math
 
     check_field(binned)
-    evidence = Path(evidence)
-    evidence.mkdir(parents=True, exist_ok=True)
     prefix, statistic = (search_prefix(detector, variant), "snr") if detector == "stage3" else ("search", "robust")
-    peaks = {}
+    experimental = detector == "stage3" and variant and "-" in variant
+    evidence = Path(evidence) / variant if experimental else Path(evidence)
+    peaks, shell_rows, exports = {}, {}, {}
     modes = [m for m in MODES if (Path(out) / f"{prefix}-{m}").is_dir()]
     if "forward" not in modes or "reverse" not in modes:
         raise SystemExit(f"{out}: the forward and reversed {prefix} passes are both required")
     for mode in modes:
         header, rows = _peaks(out, mode, prefix)
         peaks[mode] = [r for r in rows if r["statistic"] == statistic]
-        with gzip.open(evidence / f"peaks-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
-            handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
-    shell_rows = {}
-    if detector == "stage3":
-        for mode in modes:
+        exports[f"peaks-{mode}.tsv.gz"] = header, rows
+        if detector == "stage3":
             found = _peaks(out, mode, prefix, "shells-core-*.tsv")
             if found is None:
+                if experimental:
+                    raise ValueError(f"{prefix}-{mode}: missing shell tables")
                 continue
             header, rows = found
             shell_rows[mode] = rows
-            with gzip.open(evidence / f"peaks-shells-{mode}.tsv.gz", "wt", compresslevel=9) as handle:
-                handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
+            exports[f"peaks-shells-{mode}.tsv.gz"] = header, rows
+    if shell_rows and set(shell_rows) != set(modes):
+        raise ValueError("incomplete shell tables across search modes")
+    evidence.mkdir(parents=True, exist_ok=True)
+    for filename, (header, rows) in exports.items():
+        with gzip.open(evidence / filename, "wt", compresslevel=9) as handle:
+            handle.write(header + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows))
     reverse = np.sort([float(r["value"]) for r in peaks["reverse"]])[::-1]
     threshold = float(reverse[0])
     shell_limit = None
