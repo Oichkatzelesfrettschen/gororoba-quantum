@@ -14,23 +14,9 @@
   "steps": [
     {
       "id": "prior-art",
-      "state": "done",
+      "state": "todo",
       "action": "Compare targeted prior art and retained experiments",
-      "acceptance": "Identify nearest published and internal experiments, distinguish the proposed endpoint, and record remaining novelty uncertainty.",
-      "receipts": [
-        {
-          "result": "The section names the nearest internal and published experiments, distinguishes the paired-error margin G and records that novelty is unestablished; it states that it is no completed primary-source review.",
-          "observed_at": "2026-12-27T01:16:25+00:00",
-          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
-          "evidence": [
-            {
-              "ref": "docs/design/readout-information-context-and-budget.md#heading=Prior-art challenge and remaining work",
-              "sha256": "fdb914d20dba8d9bee560eeac7224b67f25b07d9adf6febe96cc6431c6922f7c"
-            }
-          ],
-          "scope_sha256": "0c56862ba53949e32650fd3423ead71356d7bc6f9c3dccfdaf87d59f003c8970"
-        }
-      ]
+      "acceptance": "Identify nearest published and internal experiments, distinguish the proposed endpoint, and record remaining novelty uncertainty."
     },
     {
       "id": "controls",
@@ -102,35 +88,9 @@
     },
     {
       "id": "runner-binding",
-      "state": "done",
+      "state": "todo",
       "action": "Integrate the candidate with the approved IBM execution path",
-      "acceptance": "Register the family, bind constructor and analyzer dependencies and compiled layouts to a complete approval record, and account for distinct shot tiers and sub-jobs.",
-      "receipts": [
-        {
-          "result": "The readout-actor family is registered and its tests of approval binding, batches, collection and adjudication pass (148 readout tests, exit 0).",
-          "observed_at": "2026-12-27T01:16:27+00:00",
-          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
-          "evidence": [
-            {
-              "ref": "gororoba_quantum/live_run.py",
-              "sha256": "3f51fbfea4f5d0622c1f0f18916ee226077c3603d0f25b984dc237c7e372ab82"
-            },
-            {
-              "ref": "gororoba_quantum/readout_actor_family.py",
-              "sha256": "2391dbd97489b13689bc2c992cfe2deabce991b1869d940b9ebd3dcf81481ca9"
-            },
-            {
-              "ref": "gororoba_quantum/adjudicate.py",
-              "sha256": "227f200876ee27cbc12405dffd99e1c469665f983e7d46b9d6aa98b68ffb864e"
-            },
-            {
-              "ref": "tests/gororoba_quantum/test_readout_actor_family.py",
-              "sha256": "ae8b32cd6ba63ad58649e594e9841f0a5614963c992db9e3f8e6c9fdecc292cf"
-            }
-          ],
-          "scope_sha256": "d23094ae63a9c78f71fa04967bd66da3ffaed8a963394a8107cf8c7d4176ce4f"
-        }
-      ]
+      "acceptance": "Register the family, bind constructor and analyzer dependencies and compiled layouts to a complete approval record, and account for distinct shot tiers and sub-jobs."
     },
     {
       "id": "review",
@@ -1670,5 +1630,5 @@
   ],
   "scope": "Design an IBM actor-reporter and paired-error case, with separately admitted IQM, QX and Ascella cases; exact case approval precedes provider actions.",
   "owner": "readout-information experiment",
-  "next_action": "Open: controls (no independently reviewed sampling-bound analyzer), case (no uncertainty and multiplicity contract; the pilot assigns zero alpha), budget (the recorded admission used a second account and a past calibration), paired-admission (no frozen variances, power or dependence rules), review and approval (no frozen candidate for the paired-error endpoint). approved-pilot-acquisition stays open until those receipts hold, although the pilot ran (docs/evidence/ibm-fez-actor-pilot/findings.md)."
+  "next_action": "Open: prior-art (the design lists finishing the primary-source comparison as remaining work), runner-binding (no frozen candidate; the bound descriptive family is recorded under full-pub-integration), controls (no independently reviewed sampling-bound analyzer), case (no uncertainty and multiplicity contract; the pilot assigns zero alpha), budget (the recorded admission used a second account and a past calibration), paired-admission (no frozen variances, power or dependence rules), review and approval (no frozen candidate for the paired-error endpoint). approved-pilot-acquisition stays open until those receipts hold, although the pilot ran (docs/evidence/ibm-fez-actor-pilot/findings.md)."
 }
