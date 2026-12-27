@@ -1956,6 +1956,13 @@
    "index": 0
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/rice-laughlin-2020/rice_laughlin_forced.py",
+   "name": "SECOND_NULL_SEED",
+   "value": 8010,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
    "name": "SEED",
    "value": 17622,

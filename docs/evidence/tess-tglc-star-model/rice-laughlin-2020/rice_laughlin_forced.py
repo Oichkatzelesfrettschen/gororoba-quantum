@@ -7,10 +7,12 @@ Usage, with OUT the tables directory beside this file and DATA a directory outsi
   python rice_laughlin_forced.py cone DATA OUT N...     the Gaia DR3 cone of each tile
   python rice_laughlin_forced.py run DATA OUT N         one candidate on the card -> OUT/scores/NN.json
   python rice_laughlin_forced.py table OUT [--check]    the tables from OUT/published.tsv and OUT/scores/
+  python rice_laughlin_forced.py second run DATA OUT N  the second read of one candidate -> OUT/second/scores/NN.json
+  python rice_laughlin_forced.py second table OUT       the tables of the second read -> OUT/second/
 
 The reader is stage 3 of blind_search_ccd.py: the V4 background, the matched filter of the fitted ePSF, the Huber
-score images, the robust stacked sum and its empirical null. PREDICTION.md fixes the family of tracks, the
-controls, the reach and the verdicts.
+score images, the robust stacked sum and its empirical null. PREDICTION.md fixes the families of tracks of both
+reads, the controls, the reach and the verdicts.
 """
 
 from __future__ import annotations
@@ -401,6 +403,25 @@ def read_row(
     return record, keep
 
 
+def fit_tile(field: dict[str, np.ndarray], wcs: Any, catalog: Any, flux: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The residual cube of the tile under its star model on the card, and the ePSF grid."""
+    import blind_search_ccd as engine
+    import remote_field_photometry as rfp
+
+    source = rfp.built_source(catalog, {**field, "flux": flux}, wcs, SECTOR)
+    residual, grid = engine.gpu_residual(source)
+    return residual.astype(np.float32).astype(np.float64), grid
+
+
+def score_tile(cube: np.ndarray, axis: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The Huber score images, weights and matched-filter sums of a residual cube under the V4 background."""
+    import blind_search_ccd as engine
+
+    residual, variance = engine.stage3_background(cube, axis, "V4")
+    f, w = matched_filter(residual, variance, centre_kernel(grid), workers=engine.MATCHED_FILTER_WORKERS)
+    return score_images(f, w), w, f
+
+
 def evaluate(
     field: dict[str, np.ndarray],
     wcs: Any,
@@ -412,27 +433,16 @@ def evaluate(
     """One candidate on the card: star model, V4 background, forced scores, controls and injections."""
     import blind_search_ccd as engine
     import blind_search_s19 as s19
-    import remote_field_photometry as rfp
 
     times = np.asarray(field["time"], np.float64)
     t0 = 0.5 * float(times[0] + times[-1])
     reversed_times = 2.0 * t0 - times[::-1]
     kappa = huber_kappa()
 
-    def fit(flux: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        source = rfp.built_source(catalog, {**field, "flux": flux}, wcs, SECTOR)
-        residual, grid = engine.gpu_residual(source)
-        return residual.astype(np.float32).astype(np.float64), grid
-
-    def images(cube: np.ndarray, axis: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        residual, variance = engine.stage3_background(cube, axis, "V4")
-        f, w = matched_filter(residual, variance, centre_kernel(grid), workers=engine.MATCHED_FILTER_WORKERS)
-        return score_images(f, w), w, f
-
     axes = (Geometry(wcs, times, table, primary), Geometry(wcs, reversed_times, table, primary))
     speed = reversal_guard(table, t0, axes[0].n0)
-    residual, grid = fit(field["flux"])
-    both = (images(residual, times, grid), images(residual[::-1].copy(), reversed_times, grid))
+    residual, grid = fit_tile(field, wcs, catalog, field["flux"])
+    both = (score_tile(residual, times, grid), score_tile(residual[::-1].copy(), reversed_times, grid))
     pool_distances = [trial_distance(k) for k in range(POOL_TOP + 1)]
     pools = [g.shifts(pool_distances)[0] for g in axes]
     seed = engine.NULL_TRACK_SEED
@@ -482,8 +492,8 @@ def evaluate(
             continue
         track = keep["track"] + np.array(control["offset"])
         cube = s19.inject(np.array(field["flux"], np.float64), grid, times, [track], amplitude)
-        cube_residual, cube_grid = fit(cube.astype(np.float32))
-        cube_images = images(cube_residual, times, cube_grid)
+        cube_residual, cube_grid = fit_tile(field, wcs, catalog, cube.astype(np.float32))
+        cube_images = score_tile(cube_residual, times, cube_grid)
         null = null_maps(*cube_images[:2], pools[0], seed, kappa)
         values = family_snr(
             *cube_images[:2], null, keep["shifts"], keep["pixels"] + np.array(control["offset"]), kappa
@@ -682,6 +692,488 @@ def run(data: Path, out: Path, number: int) -> None:
     print(number, f"S {result['primary']['score']:.3f}", f"{result['seconds']} s", flush=True)
 
 
+# The second read: straight tracks of constant rate about the published shift.
+# Index 0 of docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json.
+SECOND_NULL_SEED = 8010
+# Offsets of the total displacement from the published shift, in px.
+RATE_X = 13
+RATE_Y = 2
+RATES = tuple((a, b) for a in range(-RATE_X, RATE_X + 1) for b in range(-RATE_Y, RATE_Y + 1))
+EXACT = RATES.index((0, 0))
+FACTORS = (1.0, 0.7, 0.5)
+
+Images = tuple[np.ndarray, np.ndarray, np.ndarray]
+
+
+def straight_tracks(times: np.ndarray, displacements: np.ndarray) -> np.ndarray:
+    """Integer pixel tracks (n, bins, 2) relative to the point at EPOCH, each at the constant rate that moves it by
+    its displacement (n, 2) from the first bin to EPOCH."""
+    fraction = (times - EPOCH) / (EPOCH - times[0])
+    return np.rint(displacements[:, None, :] * fraction[None, :, None]).astype(int)
+
+
+def reversed_axis(times: np.ndarray) -> np.ndarray:
+    return times[0] + times[-1] - times[::-1]
+
+
+def fits_tile(tracks: np.ndarray, pixels: np.ndarray, offset: Offset) -> np.ndarray:
+    """(tracks, pixels): every stacked pixel of the member lies EDGE px or more inside the tile."""
+    q = pixels + np.array(offset)
+    low = tracks.min(1)[:, None, :] + q[None]
+    high = tracks.max(1)[:, None, :] + q[None]
+    return ((low >= EDGE) & (high <= TILE - 1 - EDGE)).all(2)
+
+
+def second_null(images: Images, tracks: np.ndarray, kappa: float) -> tuple[np.ndarray, np.ndarray]:
+    """The null of one family on one time axis, pooled over the pixels of the tile alone."""
+    return null_maps(images[0], images[1], tracks, SECOND_NULL_SEED, kappa, mode="constant")
+
+
+def box_null(total: np.ndarray, square: np.ndarray, weight: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """second_null's pooling by summed-area tables: per pixel, the box of NULL_RADIUS clipped to the image."""
+
+    def pooled(image: np.ndarray) -> np.ndarray:
+        table = np.pad(image, ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+        height, width = image.shape
+        y, x = np.arange(height), np.arange(width)
+        y0, y1 = np.maximum(y - NULL_RADIUS, 0), np.minimum(y + NULL_RADIUS + 1, height)
+        x0, x1 = np.maximum(x - NULL_RADIUS, 0), np.minimum(x + NULL_RADIUS + 1, width)
+        high = table[y1][:, x1] - table[y1][:, x0]
+        return high - (table[y0][:, x1] - table[y0][:, x0])
+
+    count = pooled(weight)
+    live = count >= NULL_MIN_SAMPLES
+    mean = np.where(live, pooled(total) / np.maximum(count, 1.0), np.nan)
+    second = np.where(live, pooled(square) / np.maximum(count, 1.0), np.nan)
+    variance = second - mean * mean
+    return mean, np.where(live & (variance > 0), np.sqrt(np.abs(variance)), np.nan)
+
+
+def card_null(images: Images, tracks: np.ndarray, kappa: float, split: int) -> tuple[np.ndarray, np.ndarray]:
+    """second_null with the stacks formed on the card and pooled by box_null."""
+    import blind_search_ccd as engine
+
+    u, w, f = images
+    gpu = engine.GpuStack(u, f, w, (w > 0).astype(np.float64), split, int(np.abs(tracks).max()) + 1)
+    picks = np.random.default_rng(SECOND_NULL_SEED).choice(
+        len(tracks), size=min(NULL_COUNT, len(tracks)), replace=False
+    )
+    total = np.zeros(w.shape[1:])
+    square = np.zeros_like(total)
+    weight = np.zeros_like(total)
+    for k in sorted(picks):
+        summed = gpu.stack(tracks[k][:, 0], tracks[k][:, 1]).sum(0)
+        ok = (summed[3] >= MIN_COVERAGE * len(w)) & (summed[2] > 0)
+        root = gpu.torch.sqrt(gpu.torch.clamp(summed[2], min=1e-30))
+        robust = gpu.torch.where(ok, summed[0] / (math.sqrt(kappa) * root), gpu.torch.zeros_like(root))
+        total += robust.cpu().numpy()
+        square += (robust * robust).cpu().numpy()
+        weight += ok.cpu().numpy()
+    return box_null(total, square, weight)
+
+
+def compare_maps(mine: tuple[np.ndarray, np.ndarray], theirs: tuple[np.ndarray, np.ndarray]) -> list[dict[str, Any]]:
+    """For the mean and the standard deviation maps: pixels compared, masks that differ, largest difference."""
+    found = []
+    for a, b in zip(mine, theirs, strict=True):
+        live = np.isfinite(a) & np.isfinite(b)
+        found.append(
+            {
+                "compared": int(live.sum()),
+                "mask_differs": int((np.isfinite(a) != np.isfinite(b)).sum()),
+                "largest_difference": float(np.abs(a[live] - b[live]).max()),
+            }
+        )
+    return found
+
+
+def direct_flux(
+    f: np.ndarray, w: np.ndarray, track: np.ndarray, pixel: np.ndarray, split: int, kernel_sum: float
+) -> dict[str, list[float] | None]:
+    """The matched-filter flux of one track (bins, 2) at one pixel in e/s and its error, sum F / sum W and
+    1 / sqrt(sum W) times the sum of the kernel, over all bins and over the bins of each of the two orbits."""
+    found: dict[str, list[float] | None] = {}
+    for name, part in (("all", slice(None)), ("orbit1", slice(0, split)), ("orbit2", slice(split, None))):
+        sf, sw = stack_at((f[part], w[part]), track[None, part], pixel[None])
+        weight = float(sw[0, 0])
+        found[name] = None if weight <= 0 else [float(sf[0, 0]) / weight * kernel_sum, kernel_sum / math.sqrt(weight)]
+    return found
+
+
+def read_family(
+    place: np.ndarray, times: np.ndarray, displacement: np.ndarray, images: tuple[Images, Images], kappa: float
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """One family of straight tracks at the place and at its translates on both time axes.
+
+    displacement is the signed published shift. The translates are those that keep the exact track through the
+    pixel nearest the place inside the tile on both axes; a member counts only while it fits and has a score at the
+    place and at every translate on both axes.
+    """
+    disps = displacement + np.array(RATES, float)
+    families = [straight_tracks(axis, disps) for axis in (times, reversed_axis(times))]
+    pixels = place_pixels(place)
+    center = np.rint(place).astype(int)
+    exact = np.stack([family[EXACT] for family in families])
+    nulls = [second_null(images[d], families[d], kappa) for d in (0, 1)]
+    at_place = fits_tile(families[0], pixels, (0, 0)) & fits_tile(families[1], pixels, (0, 0))
+    fits_place = bool(fits_tile(exact, center[None], (0, 0)).all())
+    offsets = translate_offsets(center[None], exact, displacement) if fits_place else []
+    positions: list[tuple[int, Offset]] = [(d, offset) for d in (0, 1) for offset in [(0, 0), *offsets]]
+
+    def snr(d: int, offset: Offset) -> np.ndarray:
+        u, w = images[d][:2]
+        return family_snr(u, w, nulls[d], families[d], pixels + np.array(offset), kappa)
+
+    values = [snr(d, offset) for d, offset in positions] if fits_place else []
+    members = at_place.copy()
+    for (d, offset), found in zip(positions, values, strict=False):
+        members &= fits_tile(families[d], pixels, offset) & np.isfinite(found)
+    record: dict[str, Any] = {
+        "read": bool(fits_place and members.any()),
+        "total": members.size,
+        "members_at_place": int(at_place.sum()),
+        "members": int(members.sum()) if fits_place else 0,
+        "exact_members": int(members[EXACT].sum()) if fits_place else 0,
+        "translates": [list(offset) for offset in offsets],
+    }
+    if record["read"]:
+        best = np.unravel_index(np.argmax(np.where(members, values[0], -np.inf)), members.shape)
+        record.update(
+            score=float(values[0][members].max()),
+            best_rate=list(RATES[best[0]]),
+            best_pixel=[int(c) for c in pixels[best[1]]],
+            controls=[
+                {"direction": ("forward", "reverse")[d], "offset": list(offset), "score": float(found[members].max())}
+                for (d, offset), found in zip(positions, values, strict=True)
+                if not (d == 0 and offset == (0, 0))
+            ],
+        )
+    keep = {
+        "family": families[0],
+        "axis_families": families,
+        "members": members,
+        "pixels": pixels,
+        "center": center,
+        "offsets": offsets,
+        "nulls": nulls,
+    }
+    return record, keep
+
+
+def evaluate_second(
+    field: dict[str, np.ndarray],
+    wcs: Any,
+    catalog: Any,
+    row: dict[str, str],
+    sign: int,
+    table: tuple[np.ndarray, np.ndarray],
+) -> dict[str, Any]:
+    """Both families of one candidate on the card, with the injections and direct fluxes of the matched one."""
+    import blind_search_ccd as engine
+    import blind_search_s19 as s19
+
+    times = np.asarray(field["time"], np.float64)
+    axis = reversed_axis(times)
+    geometry = Geometry(wcs, times, table, row)
+    speed = reversal_guard(table, 0.5 * float(times[0] + times[-1]), geometry.n0)
+    kappa = huber_kappa()
+    split = int(np.argmax(np.diff(times))) + 1
+    shift = np.array([float(row["shift_x"]), float(row["shift_y"])])
+    residual, grid = fit_tile(field, wcs, catalog, field["flux"])
+    both = (score_tile(residual, times, grid), score_tile(residual[::-1].copy(), axis, grid))
+    kernel_sum = float(centre_kernel(grid).sum())
+    flux = flux_e_s(float(row["v_mag"]))
+    families: dict[str, dict[str, Any]] = {}
+    kept: dict[str, dict[str, Any]] = {}
+    checks: list[list[dict[str, Any]]] = []
+    for name, s in (("matched", sign), ("opposite", -sign)):
+        record, keep = read_family(geometry.place, times, s * shift, both, kappa)
+        record["sign"] = s
+        families[name], kept[name] = record, keep
+        if record["read"]:
+            record["null_check"] = [
+                item
+                for d in (0, 1)
+                for item in compare_maps(keep["nulls"][d], card_null(both[d], keep["axis_families"][d], kappa, split))
+            ]
+            checks.append(record["null_check"])
+    engine.release_gpu()
+    result: dict[str, Any] = {
+        "bins": len(times),
+        "split": split,
+        "tess_tangential_au_day": speed,
+        "place_pixel": [float(c) for c in geometry.place],
+        "flux_e_s": flux,
+        "kernel_sum": kernel_sum,
+        "families": families,
+    }
+    matched, keep = families["matched"], kept["matched"]
+    injected: list[dict[str, Any]] = []
+    if matched["read"]:
+        track, center = keep["family"][EXACT], keep["center"]
+        result["direct"] = direct_flux(both[0][2], both[0][1], track, center, split, kernel_sum)
+        fraction = (times - EPOCH) / (EPOCH - times[0])
+        published_track = geometry.place + (sign * shift)[None] * fraction[:, None]
+        for offset in keep["offsets"]:
+            position = published_track + np.array(offset)
+            inside = np.rint(position).astype(int)
+            placed = int(((inside >= 5) & (inside < TILE - 5)).all(1).sum())
+            pixel = center + np.array(offset)
+            base = direct_flux(both[0][2], both[0][1], track, pixel, split, kernel_sum)
+            for factor in FACTORS:
+                amplitude = factor * flux / kernel_sum
+                cube = s19.inject(np.array(field["flux"], np.float64), grid, times, [position], amplitude)
+                cube_residual, cube_grid = fit_tile(field, wcs, catalog, cube.astype(np.float32))
+                u, w, f = score_tile(cube_residual, times, cube_grid)
+                null = second_null((u, w, f), keep["family"], kappa)
+                found = family_snr(u, w, null, keep["family"], keep["pixels"] + np.array(offset), kappa)
+                members = keep["members"]
+                exact = found[EXACT][members[EXACT]]
+                covered = np.isfinite(found[members]).all()
+                injected.append(
+                    {
+                        "offset": list(offset),
+                        "factor": factor,
+                        "score": float(found[members].max()) if covered else None,
+                        "exact_score": float(exact.max()) if covered and exact.size else None,
+                        "bins_placed": placed,
+                        "direct": direct_flux(f, w, track, pixel, split, kernel_sum),
+                        "base": base,
+                    }
+                )
+    result["injected"] = injected
+    return result
+
+
+def run_second(data: Path, out: Path, number: int) -> None:
+    import torch
+
+    start = time.perf_counter()
+    card_free()
+    row = published(out)[number, "poly"]
+    sign = next(
+        int(r["sign"]) for r in rows(out / "crosscheck.tsv") if int(r["number"]) == number and r["row"] == "poly"
+    )
+    field, wcs, info = read_tile(data / "tiles" / f"{number:02}.zip", int(row["camera"]), int(row["ccd"]))
+    table, digest = vector_table(data)
+    catalog = read_cone(data, number)
+    result = evaluate_second(field, wcs, catalog, row, sign, table)
+    result.update(
+        number=number,
+        tile=info,
+        stars=len(catalog),
+        vectors_sha256=digest,
+        seconds=round(time.perf_counter() - start, 1),
+        peak_card_bytes=int(torch.cuda.max_memory_reserved()),
+        run_utc=utc(),
+    )
+    folder = out / "second" / "scores"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{number:02}.json").write_text(json.dumps(result, indent=1) + "\n")
+    print(number, f"S {result['families']['matched'].get('score')}", f"{result['seconds']} s", flush=True)
+
+
+def reaches(record: dict[str, Any], injected: list[dict[str, Any]], factor: float, key: str) -> float | None:
+    """reach_of over the injections of one factor, on the family score or on the exact track's score."""
+    items = [{"offset": i["offset"], "score": i[key]} for i in injected if i["factor"] == factor]
+    return reach_of({"primary": {"controls": record["controls"]}, "injected": items})[0]
+
+
+def share_text(value: float | None) -> str:
+    return "-" if value is None else f"{value:.3f}"
+
+
+def level_text(score: float, controls: list[float]) -> str:
+    return str(level(score, controls)[1]) if controls else "-"
+
+
+def flux_cells(value: list[float] | None) -> tuple[str, str]:
+    return ("-", "-") if value is None else (f"{value[0]:.4f}", f"{value[1]:.4f}")
+
+
+def second_tables(out: Path) -> dict[str, str]:
+    results = [json.loads(p.read_text()) for p in sorted((out / "second" / "scores").glob("*.json"))]
+    verdicts, members, controls, injections, fluxes = [], [], [], [], []
+    ranks: dict[str, list[Fraction]] = {"matched": [], "opposite": []}
+    sizes: dict[str, list[int]] = {"matched": [], "opposite": []}
+    for result in results:
+        number, injected = result["number"], result["injected"]
+        for name, record in result["families"].items():
+            members.append(
+                (
+                    number,
+                    name,
+                    record["total"],
+                    record["members_at_place"],
+                    record["members"],
+                    record["total"] - record["members"],
+                    record["exact_members"],
+                    len(record["translates"]),
+                    "yes" if record["read"] else "no",
+                )
+            )
+            if not record["read"]:
+                continue
+            score, values = record["score"], controls_of(record)
+            by_axis = {
+                d: [c["score"] for c in record["controls"] if c["direction"] == d] for d in ("forward", "reverse")
+            }
+            reach = {f: reaches(record, injected, f, "score") if name == "matched" else None for f in FACTORS}
+            exact = reaches(record, injected, 1.0, "exact_score") if name == "matched" else None
+            used = reach[1.0] if exact is not None and exact > 0 else None
+            verdicts.append(
+                (
+                    number,
+                    name,
+                    record["sign"],
+                    f"{score:.3f}",
+                    median_text(values),
+                    f"{max(values):.3f}" if values else "-",
+                    len(values),
+                    level(score, values)[0] if values else "-",
+                    level_text(score, values),
+                    level_text(score, by_axis["forward"]),
+                    level_text(score, by_axis["reverse"]),
+                    median_text(by_axis["forward"]),
+                    median_text(by_axis["reverse"]),
+                    *(share_text(reach[f]) for f in FACTORS),
+                    share_text(exact),
+                    verdict(score, values, used),
+                    *record["best_rate"],
+                )
+            )
+            if values and (name == "opposite" or (reach[1.0] is not None and reach[1.0] >= 0.5)):
+                ranks[name].append(midrank(score, values))
+                sizes[name].append(len(values))
+            controls += [(number, name, c["direction"], *c["offset"], f"{c['score']:.4f}") for c in record["controls"]]
+        if "direct" in result:
+            fluxes.append(
+                (
+                    number,
+                    f"{result['flux_e_s']:.4f}",
+                    *(cell for part in ("all", "orbit1", "orbit2") for cell in flux_cells(result["direct"][part])),
+                )
+            )
+        matched = result["families"]["matched"]
+        for item in injected:
+            _, found = reach_of(
+                {
+                    "primary": {"controls": matched["controls"]},
+                    "injected": [{"offset": item["offset"], "score": item["score"]}],
+                }
+            )
+            direct, base = item["direct"]["all"], item["base"]["all"]
+            added = item["factor"] * result["flux_e_s"]
+            injections.append(
+                (
+                    number,
+                    item["factor"],
+                    *item["offset"],
+                    share_text(item["score"]),
+                    share_text(item["exact_score"]),
+                    found[0][2],
+                    flux_cells(direct)[0],
+                    "-" if direct is None or base is None else f"{(direct[0] - base[0]) / added:.3f}",
+                )
+            )
+    sets = []
+    for name in ("matched", "opposite"):
+        if ranks[name]:
+            mean, p = permutation_p(ranks[name], sizes[name])
+            sets.append((name, len(ranks[name]), f"{float(mean):.4f}", f"{float(p):.4f}"))
+        else:
+            sets.append((name, 0, "-", "-"))
+    return {
+        "verdicts.tsv": tsv(
+            (
+                "number",
+                "family",
+                "sign",
+                "score",
+                "control_median",
+                "control_max",
+                "controls",
+                "at_or_above",
+                "level",
+                "forward_level",
+                "reverse_level",
+                "forward_median",
+                "reverse_median",
+                "reach_1.0",
+                "reach_0.7",
+                "reach_0.5",
+                "exact_reach_1.0",
+                "verdict",
+                "best_a",
+                "best_b",
+            ),
+            verdicts,
+        ),
+        "members.tsv": tsv(
+            (
+                "number",
+                "family",
+                "total",
+                "at_place",
+                "kept",
+                "dropped",
+                "exact_pixels",
+                "translates",
+                "read",
+            ),
+            members,
+        ),
+        "controls.tsv": tsv(("number", "family", "direction", "dx", "dy", "score"), controls),
+        "injections.tsv": tsv(
+            (
+                "number",
+                "factor",
+                "dx",
+                "dy",
+                "score",
+                "exact_score",
+                "exceeds_controls",
+                "direct_e_s",
+                "recovered_fraction",
+            ),
+            injections,
+        ),
+        "flux.tsv": tsv(
+            ("number", "flux_e_s", "all", "all_error", "orbit1", "orbit1_error", "orbit2", "orbit2_error"), fluxes
+        ),
+        "set.tsv": tsv(("family", "places", "mean_midrank", "two_sided_p"), sets),
+    }
+
+
+def check_second_inputs(out: Path) -> None:
+    """check_first_inputs for the second read's score files."""
+    listed = published(out)
+    wanted = sorted(n for n, baseline in listed if baseline == "poly")
+    results = [json.loads(p.read_text()) for p in sorted((out / "second" / "scores").glob("*.json"))]
+    held = sorted(r["number"] for r in results)
+    if held != wanted:
+        raise SystemExit(f"second score files cover {held}, the published rows {wanted}")
+    for result in results:
+        number = result["number"]
+        check_common(out, result)
+        if not math.isclose(result["flux_e_s"], flux_e_s(float(listed[number, "poly"]["v_mag"])), rel_tol=1e-12):
+            raise SystemExit(f"candidate {number}: flux_e_s differs from the flux scale of its magnitude")
+        for record in result["families"].values():
+            if record["read"]:
+                check_null(number, record["null_check"])
+        if not all(item["bins_placed"] > 0 for item in result["injected"]):
+            raise SystemExit(f"candidate {number}: an injected copy placed no bin")
+
+
+def write_tables(folder: Path, found: dict[str, str], check: bool) -> None:
+    for name, text in found.items():
+        if not check:
+            (folder / name).write_text(text)
+        elif (folder / name).read_text() != text:
+            raise SystemExit(f"{name} differs from its recomputation")
+        print(folder.name, name, "checked" if check else "written")
+
+
 def controls_of(record: dict[str, Any]) -> list[float]:
     return [c["score"] for c in record["controls"]]
 
@@ -857,12 +1349,10 @@ def check_null(number: int, checks: list[dict[str, Any]]) -> None:
 def table(out: Path, check: bool) -> None:
     if check:
         check_first_inputs(out, [json.loads(p.read_text()) for p in sorted((out / "scores").glob("*.json"))])
-    for name, text in tables(out).items():
-        if not check:
-            (out / name).write_text(text)
-        elif (out / name).read_text() != text:
-            raise SystemExit(f"{name} differs from its recomputation")
-        print(name, "checked" if check else "written")
+    write_tables(out, tables(out), check)
+    if check and (out / "second").is_dir():
+        check_second_inputs(out)
+        write_tables(out / "second", second_tables(out), check)
 
 
 def medians() -> None:
@@ -902,6 +1392,10 @@ def main() -> None:
         action(Path(rest[0]), Path(rest[1]), [int(n) for n in rest[2:]])
     elif command == "run" and len(rest) == 3:
         run(Path(rest[0]), Path(rest[1]), int(rest[2]))
+    elif command == "second" and len(rest) == 4 and rest[0] == "run":
+        run_second(Path(rest[1]), Path(rest[2]), int(rest[3]))
+    elif command == "second" and len(rest) == 2 and rest[0] == "table":
+        write_tables(Path(rest[1]) / "second", second_tables(Path(rest[1])), False)
     elif command == "table" and rest[1:] in ([], ["--check"]):
         table(Path(rest[0]), bool(rest[1:]))
     else:

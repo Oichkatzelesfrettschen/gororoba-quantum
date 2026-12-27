@@ -192,6 +192,102 @@ class PlantedSource(unittest.TestCase):
         self.assertLess(found["score"], 6.0)
 
 
+def planted(displacement: np.ndarray, amplitude: float, place: np.ndarray) -> tuple[Any, np.ndarray]:
+    """Score images on both time axes of a noise cube with a Gaussian source on a straight track through the place."""
+    times = np.linspace(1816.1, 1841.0, 48)
+    kernel = np.exp(-(np.arange(-5, 6)[:, None] ** 2 + np.arange(-5, 6)[None] ** 2) / 2.0)
+    yy, xx = np.indices((rl.TILE, rl.TILE))
+    residual = noise((len(times), rl.TILE, rl.TILE))
+    for t, moment in enumerate(times):
+        x, y = place + displacement * (moment - rl.EPOCH) / (rl.EPOCH - times[0])
+        residual[t] += amplitude * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / 2.0)
+    images = []
+    for cube in (residual, residual[::-1].copy()):
+        f, w = matched_filter(cube, np.ones_like(cube), kernel)
+        images.append((score_images(f, w), w, f))
+    return (images[0], images[1]), times
+
+
+class SecondRead(unittest.TestCase):
+    def test_a_straight_mover_is_read_by_its_family_and_not_by_the_opposite_one(self) -> None:
+        shift = np.array([14.0, 0.0])
+        place = np.array([42.0, 42.0])
+        images, times = planted(shift, 1.0, place)
+        matched = rl.read_family(place, times, shift, images, huber_kappa())[0]
+        opposite = rl.read_family(place, times, -shift, images, huber_kappa())[0]
+        self.assertTrue(matched["read"] and opposite["read"])
+        values = rl.controls_of(matched)
+        self.assertEqual(rl.level(matched["score"], values)[0], 0)
+        self.assertGreater(matched["score"], opposite["score"] + 3.0)
+        names = [c["direction"] for c in matched["controls"]]
+        self.assertEqual(names.count("reverse"), names.count("forward") + 1)
+
+    def test_a_member_that_fails_at_one_position_is_dropped_at_all(self) -> None:
+        shift = np.array([30.0, 0.0])
+        place = np.array([66.0, 45.0])
+        images, times = planted(shift, 0.0, place)
+        record, keep = rl.read_family(place, times, shift, images, huber_kappa())
+        members, offsets = keep["members"], keep["offsets"]
+        self.assertGreater(len(offsets), 0)
+        self.assertLess(record["members"], record["members_at_place"])
+        self.assertLess(record["members_at_place"], record["total"])
+        rates, pixels = np.nonzero(members)
+        for axis, family in zip((times, rl.reversed_axis(times)), keep["axis_families"], strict=True):
+            np.testing.assert_array_equal(family, rl.straight_tracks(axis, shift + np.array(rl.RATES, float)))
+            for offset in [(0, 0), *offsets]:
+                stacked = family[rates] + (keep["pixels"][pixels] + np.array(offset))[:, None, :]
+                self.assertTrue((stacked >= 12).all() and (stacked <= 71).all())
+
+    def test_a_track_that_leaves_the_tile_is_not_read(self) -> None:
+        shift = np.array([40.0, 0.0])
+        place = np.array([22.0, 42.0])
+        images, times = planted(shift, 0.0, place)
+        record = rl.read_family(place, times, shift, images, huber_kappa())[0]
+        self.assertEqual((record["read"], record["members"], record["translates"]), (False, 0, []))
+
+    def test_straight_tracks_move_by_the_displacement_up_to_the_epoch(self) -> None:
+        times = np.array([rl.EPOCH - 20.0, rl.EPOCH - 10.0, rl.EPOCH, rl.EPOCH + 2.0])
+        found = rl.straight_tracks(times, np.array([[30.0, -10.0]]))[0]
+        np.testing.assert_array_equal(found, [[-30, 10], [-15, 5], [0, 0], [3, -1]])
+
+    def test_the_tile_bounded_null_pools_the_real_pixels_alone(self) -> None:
+        u = 2.0 * noise((4, 20, 24)) + 1.0
+        w = np.ones_like(u)
+        tracks = np.zeros((1, 4, 2), int)
+        mean, scale = rl.second_null((u, w, u), tracks, 1.0)
+        robust = u.sum(0) / 2.0
+        # NULL_RADIUS exceeds the tile, so every pixel pools the whole tile once.
+        np.testing.assert_allclose(mean, robust.mean())
+        np.testing.assert_allclose(scale, robust.std())
+        self.assertAlmostEqual(float(robust.std()), 2.0, delta=0.2)
+        other = rl.box_null(robust, robust * robust, np.ones_like(robust))
+        for a, b in zip((mean, scale), other, strict=True):
+            np.testing.assert_allclose(a, b)
+
+    def test_box_null_clips_the_box_to_the_image(self) -> None:
+        image = noise((130, 140))
+        mean, scale = rl.box_null(image, image * image, np.ones_like(image))
+        for y, x in ((0, 0), (65, 70), (129, 3)):
+            box = image[max(y - 50, 0) : y + 51, max(x - 50, 0) : x + 51]
+            self.assertAlmostEqual(mean[y, x], box.mean())
+            self.assertAlmostEqual(scale[y, x], box.std())
+
+    def test_direct_flux_returns_the_planted_flux_of_each_orbit(self) -> None:
+        kernel = np.exp(-(np.arange(-5, 6)[:, None] ** 2 + np.arange(-5, 6)[None] ** 2) / 2.0)
+        total = float(kernel.sum())
+        cube = np.zeros((6, 30, 30))
+        track = np.stack([np.arange(6), np.zeros(6, int)], 1)
+        for t in range(6):
+            amplitude = (2.0 if t < 3 else 4.0) / total
+            cube[t, 10:21, 5 + t : 16 + t] += amplitude * kernel
+        f, w = matched_filter(cube, np.ones_like(cube), kernel)
+        found = rl.direct_flux(f, w, track, np.array([10, 15]), 3, total)
+        for name, flux, bins in (("orbit1", 2.0, 3), ("orbit2", 4.0, 3), ("all", 3.0, 6)):
+            value = found[name]
+            self.assertIsNotNone(value)
+            np.testing.assert_allclose(np.asarray(value), [flux, total / math.sqrt(bins * float((kernel**2).sum()))])
+
+
 class RetainedTables(unittest.TestCase):
     def test_every_table_recomputes_from_the_score_files(self) -> None:
         out = rl.HERE / "tables"
