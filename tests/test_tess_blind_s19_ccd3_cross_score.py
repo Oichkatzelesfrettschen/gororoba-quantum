@@ -656,7 +656,7 @@ class GuardTest(unittest.TestCase):
 
     def inject(self, count=3):
         cs.inject_cmd(self.root, self.out, DRAW + "#4", 6.0, count, log=lambda *a: None)
-        path = self.out / f"injections-6-{self.TAG}.tsv"
+        path = self.out / f"injections-pixel-6-{self.TAG}.tsv"
         return path, [r.split("\t") for r in path.read_text().splitlines()[1:]]
 
     def test_injection_trials_dispatch_through_the_parallel_map_in_order(self):
@@ -709,8 +709,10 @@ class GuardTest(unittest.TestCase):
             self.assertFalse(q["meets"], key)
 
     def test_injection_without_candidates_emits_a_non_recovery_row(self):
-        none = lambda lat, u, K, radius=1: (np.zeros((len(u), 0), np.int64), np.zeros((len(u), 0), bool))  # noqa: E731
-        with unittest.mock.patch.object(cs, "neighbor_candidates", none):
+        def none(world, params, orbits, keys, device):
+            return [np.empty(0, np.int64) for _ in orbits]
+
+        with unittest.mock.patch.object(cs, "injection_candidates", none):
             _, rows = self.inject(2)
         self.assertGreater(len(rows), 0)
         for r in rows:
@@ -736,7 +738,7 @@ class GuardTest(unittest.TestCase):
             for name in ("offsets.npy", "maxima.npz"):
                 (null / name).write_bytes((source / name).read_bytes())
             cs.inject_cmd(root, out, DRAW + "#4", 6.0, 3, log=lambda *a: None)
-            rows = [r.split("\t") for r in (out / f"injections-6-{self.TAG}.tsv").read_text().splitlines()[1:]]
+            rows = [r.split("\t") for r in (out / f"injections-pixel-6-{self.TAG}.tsv").read_text().splitlines()[1:]]
         stub = lambda self, task: f"{task[0]}\t{task[1][0, 0]:.3f}\tscored\n"  # noqa: E731
         with unittest.mock.patch.object(cs.InjectTrial, "__call__", stub):
             _, populated = self.inject(3)
@@ -835,3 +837,49 @@ class GuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_injection_scan_matches_full_oracle_with_remote_best_and_partial_support():
+    class Sky:
+        times = np.arange(9)
+        tess = np.zeros((9, 3))
+
+        def track(self, frame, params, device):
+            return params[:, self.times, :]
+
+        def on_strip(self, xy):
+            return xy[..., 0] >= 0
+
+    sky = Sky()
+    world = unittest.mock.Mock(skies={"a": sky, "b": sky})
+    bodies = np.zeros((2, 9, 2))
+    bodies[0, [0, 3, 6, 8], 0] = -10
+    bodies[1, :, 0] = 1
+    tracks = np.zeros((45, 9, 2))
+    tracks[:, :, 0] = 4
+    tracks[1, :, 0] = 2
+    tracks[42, :, 0] = 0
+    tracks[43, :, 0] = 0
+    tracks[43, 4, 0] = 2.01
+    rows = cs.injection_candidates(world, tracks, bodies, {59: "a", 73: "b"}, None, chunk=7)
+    for body, pos in zip(bodies, rows, strict=True):
+        cover = body[:, 0] >= 0
+        expected = np.flatnonzero((np.abs(tracks[:, cover, 0] - body[cover, 0]) <= 2).all(1))
+        np.testing.assert_array_equal(pos[cs.near_mask(sky, body, tracks[pos], 2)], expected)
+    lat = cs.Lattice(np.eye(1), [0], [45])
+    local, found = cs.neighbor_candidates(lat, np.zeros((1, 1)), np.arange(45), radius=2)
+    np.testing.assert_equal(42 in local[found], False)
+    exact = rows[0][cs.near_mask(sky, bodies[0], tracks[rows[0]], 2)]
+    np.testing.assert_array_equal(exact, [1, 42])
+    np.testing.assert_equal(exact[np.argmax(-tracks[exact, 4, 0])], 42)
+
+
+def test_shape_interval_does_not_mix_membership_rules(tmp_path):
+    header = "p\tsigma59\tsigma73\n"
+    for flux in (0.68, 0.91):
+        (tmp_path / f"injections-{flux:g}-test.tsv").write_text(header + "0.001\t1\t2\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test")[59], (1, 1))
+    (tmp_path / "injections-pixel-0.68-test.tsv").write_text(header + "0.001\t3\t4\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: None})
+    (tmp_path / "injections-pixel-0.91-test.tsv").write_text(header + "0.001\t3\t4\n")
+    np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test")[73], (4, 4))
