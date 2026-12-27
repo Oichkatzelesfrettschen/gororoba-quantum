@@ -12,6 +12,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 import numpy as np
+import pytest
 from scipy.integrate import quad
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -407,7 +408,54 @@ class NullShares(unittest.TestCase):
         self.assertEqual(css.null_shares(stream, css.NULL_TRIALS), (0.09135, 0.0286, 0.07105))
 
 
+class Unread(unittest.TestCase):
+    def test_controls_without_data_are_refused_by_the_level(self) -> None:
+        with self.assertRaisesRegex(ValueError, "99 of 99 matched controls hold no data"):
+            css.level(1.0, [(np.zeros(99), np.zeros(99))], [1.0])
+        partial = [(np.array([1.0, 0.0]), np.array([4.0, 0.0])), (np.array([0.0, 2.0]), np.array([0.0, 1.0]))]
+        self.assertEqual(css.level(9.0, partial, [1.0, 1.0], pairings=False)[0], 1 / 3)
+        with self.assertRaisesRegex(ValueError, "pairing of controls holds no data"):
+            css.level(9.0, partial, [1.0, 1.0])
+
+    def test_the_tail_share_is_bounded_and_the_level_stands_without_it(self) -> None:
+        side = math.isqrt(css.PAIRING_LIMIT) + 1
+        controls = [(np.linspace(-1.0, 1.0, side), np.ones(side))] * 2
+        with self.assertRaisesRegex(ValueError, "pairings exceed"):
+            css.level(0.5, controls, [1.0, 1.0])
+        found, share, count = css.level(0.5, controls, [1.0, 1.0], pairings=False)
+        self.assertTrue(math.isnan(share))
+        small = [(n[:64], d[:64]) for n, d in controls]
+        self.assertEqual(css.level(0.5, small, [1.0, 1.0], pairings=False)[0], css.level(0.5, small, [1.0, 1.0])[0])
+        self.assertEqual(count, side)
+        self.assertGreater(found, 0.0)
+
+    def test_an_unread_member_stays_out_of_the_family_maximum(self) -> None:
+        observed, found = css.family_level([[-1.0, 0.0]], [[1.0, 0.0]], [[[-2.0, 0.0]]], [[[1.0, 0.0]]], [1.0])
+        self.assertEqual((observed, found), (-1.0, 0.5))
+        with self.assertRaisesRegex(ValueError, "no observed member"):
+            css.family_level([[0.0, 0.0]], [[0.0, 0.0]], [[[-2.0, 0.0]]], [[[1.0, 0.0]]], [1.0])
+        with self.assertRaisesRegex(ValueError, "1 of 2 control translates hold no data"):
+            css.family_level([[1.0, 0.0]], [[1.0, 0.0]], [[[-2.0, 0.0], [0.0, 0.0]]], [[[1.0, 0.0], [0.0, 0.0]]], [1.0])
+
+
+class Check(unittest.TestCase):
+    def test_check_sees_a_changed_and_a_missing_table_of_two_rows_by_hand(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            (folder / "ab309-inputs.tsv").write_text("survey\tN\tD\tscale\nx\t6\t4\t1\ny\t8\t16\t0.5\n")
+            self.assertEqual(run(folder, "ab309.tsv"), 0)
+            text = (folder / "ab309.tsv").read_text()
+            self.assertEqual(run(folder, "ab309.tsv", "--check"), 0)
+            head, last = text.rstrip("\n").rsplit("\t", 1)
+            (folder / "ab309.tsv").write_text(f"{head}\t{last}1\n")
+            self.assertEqual(run(folder, "ab309.tsv", "--check"), 1)
+            self.assertEqual((folder / "ab309.tsv").read_text(), f"{head}\t{last}1\n")
+            (folder / "ab309.tsv").unlink()
+            self.assertEqual(run(folder, "ab309.tsv", "--check"), 1)
+
+
 class Retained(unittest.TestCase):
+    @pytest.mark.audit
     def test_every_table_equals_its_recomputation_and_check_sees_a_changed_cell(self) -> None:
         for name in COMMANDS:
             with self.subTest(name), tempfile.TemporaryDirectory() as temporary:

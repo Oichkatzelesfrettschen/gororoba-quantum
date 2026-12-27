@@ -68,6 +68,8 @@ from scipy.stats import chi2, norm
 
 HERE = Path(__file__).resolve().parent
 STAMP_SIGMAS = 3.0
+# Pairings the tail share of level holds at once: 32 MiB an array of float64.
+PAIRING_LIMIT = 2**22
 
 Array = NDArray[np.float64]
 Track = Callable[[float], tuple[float, float]]
@@ -173,7 +175,7 @@ def scale_scan(n: Sequence[float], d: Sequence[float], family: ArrayLike) -> tup
 
 
 def level(
-    observed: float, controls: Sequence[tuple[ArrayLike, ArrayLike]], scales: Sequence[float]
+    observed: float, controls: Sequence[tuple[ArrayLike, ArrayLike]], scales: Sequence[float], pairings: bool = True
 ) -> tuple[float, float, int]:
     """The level of an observed z_J, the tail share over every pairing, and K, the smallest control count.
 
@@ -183,7 +185,11 @@ def level(
 
     The tail share is the fraction of all pairings at or above the observed value. It estimates the null tail at a
     fixed value and is not a level: the pairings share draws, so at a random observed value a small share comes up
-    more often than its size says."""
+    more often than its size says. It holds one value a pairing, so more than PAIRING_LIMIT pairings are refused;
+    pairings=False returns NaN in its place and the level alone.
+
+    A control without data in any survey is no draw of the null, so a matched control or a pairing whose joint D is
+    0 is refused."""
     if len(controls) != len(scales):
         raise ValueError(f"{len(scales)} scales for {len(controls)} surveys")
     values = []
@@ -194,13 +200,22 @@ def level(
         check_sums(ns, ds)
         values.append((ns, ds))
     count = min(len(ns) for ns, _ in values)
-    matched = joint([ns[:count] for ns, _ in values], [ds[:count] for _, ds in values], scales).z
-    total_n, total_d = np.zeros(1), np.zeros(1)
-    for (ns, ds), c in zip(values, scales, strict=True):
-        total_n = (total_n[:, None] + c * ns[None, :]).ravel()
-        total_d = (total_d[:, None] + c**2 * ds[None, :]).ravel()
-    share = float((significance(total_n, total_d) >= observed).mean())
-    return (int((matched >= observed).sum()) + 1) / (count + 1), share, count
+    matched = joint([ns[:count] for ns, _ in values], [ds[:count] for _, ds in values], scales)
+    if not (matched.d > 0).all():
+        raise ValueError(f"{int((matched.d <= 0).sum())} of {count} matched controls hold no data in any survey")
+    share = math.nan
+    if pairings:
+        product = math.prod(len(ns) for ns, _ in values)
+        if product > PAIRING_LIMIT:
+            raise ValueError(f"{product} pairings exceed {PAIRING_LIMIT}; pairings=False returns the level alone")
+        total_n, total_d = np.zeros(1), np.zeros(1)
+        for (ns, ds), c in zip(values, scales, strict=True):
+            total_n = (total_n[:, None] + c * ns[None, :]).ravel()
+            total_d = (total_d[:, None] + c**2 * ds[None, :]).ravel()
+        if not (total_d > 0).all():
+            raise ValueError("a pairing of controls holds no data in any survey")
+        share = float((significance(total_n, total_d) >= observed).mean())
+    return (int((matched.z >= observed).sum()) + 1) / (count + 1), share, count
 
 
 def family_level(
@@ -215,7 +230,10 @@ def family_level(
     Observed N and D broadcast to (members,). The control N of each survey is (translates, members), or
     (translates, 1) for a survey that cannot separate the members, with one count of translates for all surveys. A
     control D is a scalar, (members,), (translates, 1) or (translates, members). Row i of every survey is one joint
-    translate, so the level (b + 1) / (T + 1) is valid when the translates are exchangeable with the observed one."""
+    translate, so the level (b + 1) / (T + 1) is valid when the translates are exchangeable with the observed one.
+
+    A member whose joint D is 0 was not read and stays out of the maximum of its row; an observed family or a control
+    translate with no member read is refused."""
     if not len(n) == len(d) == len(control_n) == len(control_d):
         raise ValueError("N, D and their controls differ in the number of surveys")
     both = per_survey((*n, *d))
@@ -223,7 +241,10 @@ def family_level(
         raise ValueError(f"observed values of shape {both.shape[1:]} are not (members,)")
     both = both.reshape(len(both), -1)
     members = both.shape[1]
-    observed = float(np.max(joint(list(both[: len(n)]), list(both[len(n) :]), scales).z))
+    seen = joint(list(both[: len(n)]), list(both[len(n) :]), scales)
+    if not (seen.d > 0).any():
+        raise ValueError("no observed member holds data in any survey")
+    observed = float(np.max(np.where(seen.d > 0, seen.z, -np.inf)))
     controls_n = [np.asarray(v, dtype=np.float64) for v in control_n]
     translates = controls_n[0].shape[0] if controls_n[0].ndim else 0
     full = (translates, members)
@@ -236,7 +257,12 @@ def family_level(
             raise ValueError(f"control D of survey {s} has shape {ds.shape} for {full} controls")
         controls_n[s] = np.broadcast_to(ns, full)
         controls_d.append(np.broadcast_to(ds, full))
-    maxima = np.max(joint(controls_n, controls_d, scales).z, axis=-1)
+    null = joint(controls_n, controls_d, scales)
+    read = null.d > 0
+    if not read.any(axis=-1).all():
+        empty = int((~read.any(axis=-1)).sum())
+        raise ValueError(f"{empty} of {translates} control translates hold no data in any survey")
+    maxima = np.max(np.where(read, null.z, -np.inf), axis=-1)
     return observed, (int((maxima >= observed).sum()) + 1) / (translates + 1)
 
 
