@@ -55,7 +55,7 @@ JOB = "settings"
 CENTER = model.CENTER
 SECOND_CENTER = "QB16"  # the center of the second star of 2026-12-24
 SHOTS, COPIES, KEPT = 4000, 2, 0.45  # KEPT: share of the shots that the zeros herald keeps on eight qubits
-PULSE_SECONDS, CZ_SECONDS = 64e-9, 40e-9  # two half turns, and a gate
+PULSE_SECONDS, CZ_SECONDS = 32e-9, 40e-9  # two half turns, and a gate
 ENDS = (0, 1)
 # setting -> numbers of gates; bare and pulsed play CZ gates, idle and rest play waits of their length
 GRID = {
@@ -74,6 +74,7 @@ ALONE = (("pulsed", 3, 16),)  # played on one star with the other at rest
 LEAST = {"first gate": 0.03, "gates": 0.05, "pulses": 0.05, "pulses beside a gate": 0.05, "couplers": 0.05}
 LOST_READS_ONE = 0.75  # reading of a shot lost at once, from docs/evidence/iqm-garnet-center-dropout
 SIGMAS = 3.0
+SEQUENCE_ERRORS = 3.5  # least gap between the sign sequences, the greatest of three
 OFFSET = 0.02  # standard deviation of a circuit about its cell, which copies share: 0.012 on 2026-12-27, 0.022 before
 SPAN = 0.6  # least difference of the readings of the center in 1 and in 0 within the job
 LEAF_CONTRAST, CENTER_CONTRAST = 0.85, 0.8  # for the leaves and the second center in the set
@@ -103,7 +104,7 @@ def train(
     center, leaves = patch[CENTER], [patch[n] for n in model.LEAVES]
     out, before = [star.prx(q, 1.0, 0.0) for q in patch], 1
     for k in range(gates):
-        sign = int(signs(16)[end][k])
+        sign = int(signs(gates)[end][k])
         if pulses in ("pulsed", "idle"):
             for q in patch:
                 out += [star.prx(q, 1.0, phases[q][k]), star.prx(q, 1.0, phases[q][k] + math.pi * (sign != before))]
@@ -198,6 +199,21 @@ def losses(shares: Shares) -> tuple[float, dict[tuple[str, int, int], tuple[floa
     return span, out, noise
 
 
+def sequences(shares: Shares) -> dict[str, Any]:
+    """Whether the two sign sequences of the trains with pulses lose alike.
+
+    A loss without phase does. One that keeps its phase adds up in one sequence and cancels in the other, unless its
+    phase happens to treat both alike."""
+    # At one gate both sequences are the same, so what a lost shot reads at each end drops out.
+    zero = {end: shares[("pulsed", 1, 1, end)] for end in ENDS}
+    rows = {}
+    for n in (4, 8, 16):
+        parts = [shares[("pulsed", 1, n, end)] for end in ENDS]
+        gap = (parts[0][0] - zero[0][0]) - (parts[1][0] - zero[1][0])
+        rows[n] = round(gap / math.sqrt(sum(v for _, v in parts) + zero[0][1] + zero[1][1]), 2)
+    return {"gap_in_errors": rows, "differ": max(abs(v) for v in rows.values()) > SEQUENCE_ERRORS}
+
+
 def assess(shares: Shares, published: dict[str, float]) -> dict[str, Any]:
     """Verdicts on one star from the wrong share of its center by cell and end, each with its variance: each contrast
     less the one that the published errors give."""
@@ -207,11 +223,12 @@ def assess(shares: Shares, published: dict[str, float]) -> dict[str, Any]:
     out = {}
     for name, weights in contrasts().items():
         value = sum(w * loss[cell][0] for cell, w in weights.items())
-        common = sum(w * math.exp(loss[cell][0]) for cell, w in weights.items()) / span
+        # The reading without gates enters the excess and the span: d loss / d none = (exp(loss) - 2) / span.
+        common = sum(w * (math.exp(loss[cell][0]) - 2) for cell, w in weights.items()) / span
         error = math.sqrt(sum(w * w * loss[cell][1] for cell, w in weights.items()) + common**2 * noise)
         beyond = value - published[name]
         out[name] = [round(value, 4), round(beyond, 4), round(error, 4), verdict(beyond, error, LEAST[name])]
-    return {"span": round(span, 3), "contrasts": out}
+    return {"span": round(span, 3), "contrasts": out, "sequences": sequences(shares)}
 
 
 def bound(circuit: Step, patch: tuple[str, ...]) -> QuantumCircuit:
@@ -273,10 +290,10 @@ def wrong_by(cause: dict[str, float], pulses: str, couplers: int, gates: int, en
     rate += cause.get("coupler", 0.0) * (couplers == 3)
     stays = (1 - rate) ** gates
     if angle := cause.get("angle", 0.0) * played:
-        # A turn out of level 1 by one angle a gate, with a phase of 0.9 rad between equal gates. The sign sequences
-        # leave the sum of the single losses.
-        turned = abs(sum(np.exp(0.9j * k) for k in range(gates))) * angle
-        stays *= math.cos(min(turned, math.pi / 2)) ** 2 if pulses == "bare" else (1 - angle**2) ** gates
+        # A turn out of level 1 by one angle a gate, with a phase of 0.9 rad between equal gates.
+        row = np.ones(gates) if pulses == "bare" else signs(gates)[end][:gates]
+        turned = float(abs(row @ np.exp(0.9j * np.arange(gates)))) * angle
+        stays *= math.cos(min(turned, math.pi / 2)) ** 2
     first = cause.get("first", 0.0) * played
     return float(first * (0.25 if end else LOST_READS_ONE) + (1 - first) * (1 - stays))
 
@@ -288,7 +305,7 @@ CAUSES: dict[str, dict[str, float]] = {
     "pulses beside a gate": {"gate": 0.015, "pulse beside a gate": 0.03},
     "couplers": {"gate": 0.015, "coupler": 0.03},
     "pulses": {"gate": 0.015, "pulse": 0.03},
-    "a loss that cancels in bare trains": {"angle": 0.2},
+    "a loss that keeps its phase": {"angle": 0.2},
 }
 TRUE = {
     "the published errors": set[str](),
@@ -297,7 +314,7 @@ TRUE = {
     "pulses beside a gate": {"pulses beside a gate", "gates"},
     "couplers": {"couplers", "gates"},
     "pulses": {"pulses", "gates"},
-    "a loss that cancels in bare trains": {"pulses beside a gate", "gates"},
+    "a loss that keeps its phase": {"pulses beside a gate", "gates", "sequences differ"},
 }
 
 
@@ -308,7 +325,7 @@ def planned(item: tuple[str, float, dict[str, Any], tuple[int, ...]]) -> dict[st
     shares: Shares = {}
     for cell, end in itertools.product(cells(), ENDS):
         low = known["wrong_share"]["-".join(map(str, (*cell, end)))]
-        law = low + (known["span"] - 2 * (low - known["none"])) * wrong_by(CAUSES[cause], *cell, end)
+        law = low + (known["span"] - 2 * (low - known["none"][end])) * wrong_by(CAUSES[cause], *cell, end)
         repeats = REPEATS.get((cell[0], cell[2]), 1)
         seen = [
             draws.binomial(kept, float(np.clip(law + shift, 0, 1))) / kept
@@ -317,14 +334,18 @@ def planned(item: tuple[str, float, dict[str, Any], tuple[int, ...]]) -> dict[st
         ]
         shares[(*cell, end)] = (float(np.mean(seen)), (OFFSET**2 + 0.25 / kept / COPIES) / repeats)
     made = assess(shares, known["contrasts"])
-    return {k: row[3] for k, row in made["contrasts"].items()} if "contrasts" in made else dict.fromkeys(LEAST, "void")
+    if "contrasts" not in made:
+        return dict.fromkeys(LEAST, "void")
+    return {k: row[3] for k, row in made["contrasts"].items()} | {
+        "sequences differ": "present" if made["sequences"]["differ"] else "absent"
+    }
 
 
 def plan(known: dict[str, Any]) -> dict[str, Any]:
     """Share of the simulated jobs with the verdict present, by planted cause and offset, on the first star."""
     entropy = qrng_seeds.resolve(PLAN_SEED)[0]
     zero = [known["wrong_share"][f"zero-1-0-{end}"] for end in ENDS]
-    known = known | {"none": float(np.mean(zero)), "span": 1 - sum(zero)}
+    known = known | {"none": zero, "span": 1 - sum(zero)}
     items = [
         (c, o, known, (entropy, k, int(1000 * o), t))
         for k, c in enumerate(CAUSES)
@@ -338,7 +359,9 @@ def plan(known: dict[str, Any]) -> dict[str, Any]:
         counts[key]["all as planted"] += {n for n, s in made.items() if s == "present"} == TRUE[cause]
     return {
         "trials": TRIALS,
-        "present": {k: {n: c[n] / TRIALS for n in (*LEAST, "all as planted")} for k, c in counts.items()},
+        "present": {
+            k: {n: c[n] / TRIALS for n in (*LEAST, "sequences differ", "all as planted")} for k, c in counts.items()
+        },
         "planted": {k: sorted(v) for k, v in TRUE.items()},
     }
 

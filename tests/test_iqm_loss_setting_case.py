@@ -84,8 +84,22 @@ def test_each_cause_shows_in_its_own_contrast() -> None:
     for name, cause in case.CAUSES.items():
         made = case.assess(shares(cause, 0.005), NONE)["contrasts"]
         found = {k for k, row in made.items() if row[3] == "present"}
-        require(found == case.TRUE[name], f"{name}: {made}")
+        require(found == case.TRUE[name] - {"sequences differ"}, f"{name}: {made}")
     require("void" in case.assess({k: (0.3, 1e-6) for k in shares({})}, NONE), "a blind reading is read")
+
+
+def test_the_sequences_are_complementary_at_every_length() -> None:
+    for n, phase in itertools.product((2, 4, 8, 16), (0.0, 0.7, 2.0, 3.1)):
+        turns = np.exp(1j * phase * np.arange(n))
+        total = sum(float(abs(case.signs(n)[end][:n] @ turns)) ** 2 for end in case.ENDS)
+        require(abs(total - 2 * n) < 1e-9, f"{n} gates, phase {phase}: {total}")
+
+
+def test_only_a_loss_with_a_phase_parts_the_sequences() -> None:
+    for name in ("each gate", "pulses beside a gate", "a loss that keeps its phase"):
+        row = {k: (v, 5e-4) for k, (v, _) in shares(case.CAUSES[name]).items()}
+        differ = case.sequences(row)["differ"]
+        require(differ == ("sequences differ" in case.TRUE[name]), f"{name}: {case.sequences(row)}")
 
 
 def test_the_published_errors_are_taken_off() -> None:

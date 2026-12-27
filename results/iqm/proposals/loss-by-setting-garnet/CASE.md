@@ -34,12 +34,14 @@ The excess of a setting is its wrong share of the center less that without gates
 | Contrast | Formula | Published, QB8 and QB16 | Least size |
 |---|---|---:|---:|
 | gates | bare less its time, at 4 and 16 | 0.046, 0.012 | 0.05 |
-| pulses | idle less rest, at 4 and 16 | 0.063, −0.007 | 0.05 |
+| pulses | idle less rest, at 4 and 16 | 0.081, 0.001 | 0.05 |
 | **pulses beside a gate** | pulsed less bare, idle and time counted twice, at 4 and 16 | −0.009, 0.000 | 0.05 |
 | first gate | line through pulsed at 1, 2, 4 and 8, read at 0 | 0.002, 0.000 | 0.03 |
 | couplers | three less one, at 8 and 16 | −0.005, 0.011 | 0.05 |
 
-**Present**: beyond the published value by more than the least size and by more than 3 errors. **Absent**: 3 errors below twice the least size. Undecided otherwise. The error grants every circuit an offset of 0.02 that its copy shares; circuits of one kind scattered by 0.012 on 2026-12-27, and the coupler circuits of 2026-12-25 by 0.022 about their fit. A star whose reading spans less than 0.6 in the job is void.
+**Present**: beyond the published value by more than the least size and by more than 3 errors. **Absent**: 3 errors below twice the least size. Undecided otherwise. The error grants every circuit an offset of 0.02 that its copy shares; copies scattered by 0.009 to 0.024 on 2026-12-27, most in the longest circuits, and the coupler circuits of 2026-12-25 by 0.022 about their fit. **A loss that keeps its phase** adds up in one sign sequence and cancels in the other. So the job also compares the two sequences at 4, 8 and 16 gates, taking off their gap at one gate, where they are the same. A gap above 3.5 errors shows such a loss.
+
+A star whose reading spans less than 0.6 in the job is void.
 
 ## Prediction
 
@@ -54,32 +56,37 @@ The other contrasts and the second star carry no prediction.
 | Verdicts present | Reading |
 |---|---|
 | gates alone | a loss at every gate beyond the published one |
-| gates and pulses beside a gate | either the pulses raise the loss at a gate, or equal bare gates cancel a loss that keeps its phase. The bare circuits at 1, 2, 4 and 8 gates tell: a loss that cancels does not grow evenly there |
+| pulses beside a gate, sequences alike | the pulses raise the loss at a gate |
+| pulses beside a gate, sequences differ | a loss that keeps its phase, which equal bare gates cancel. It is an ordinary error of the gate, and the signs of the frames can cancel it in a kernel circuit |
 | first gate | a loss that comes early: at the first gate, or one that saturates within about three gates. The design does not separate these two |
-| pulses | the half turns cost more than published, with or without a gate |
+| pulses | the half turns cost more than published, with or without a gate. A turn too long by 5 % does the same (0.16 beyond published) and lowers pulses beside a gate by 0.09 |
 | couplers | the other two leaves cost more than QB13 does. On 2026-12-25 they cost less (0.012 and 0.036 against 0.048), so a positive value speaks for the switching of couplers |
 | the same on both stars | a property of the chip or its control; on QB8 alone, one of that qubit |
 
 ## Power
 
-Share of 400 simulated jobs in which all five verdicts are those planted, on top of the published errors of QB8:
+Share of 400 simulated jobs in which all five contrasts and the comparison of the sequences read as planted, on top of the published errors of QB8:
 
 | Planted | Offset 0.015 | 0.02 | 0.03 |
 |---|---:|---:|---:|
-| the published errors alone | 1.00 | 1.00 | 0.94 |
-| 0.02 at each gate | 1.00 | 0.99 | 0.96 |
-| 0.015 a gate and 0.14 at the first | 0.99 | 0.96 | 0.86 |
-| 0.015 a gate and 0.03 more with pulses beside it | 1.00 | 0.99 | 0.90 |
-| 0.015 a gate and 0.03 more with three couplers | 1.00 | 1.00 | 0.97 |
-| 0.015 a gate and 0.03 from the pulses | 1.00 | 1.00 | 0.94 |
-| a loss of 0.04 a gate that cancels in bare trains | 0.87 | 0.83 | 0.72 |
+| the published errors alone | 1.00 | 1.00 | 0.90 |
+| 0.02 at each gate | 1.00 | 0.99 | 0.93 |
+| 0.015 a gate and 0.14 at the first | 0.98 | 0.94 | 0.79 |
+| 0.015 a gate and 0.03 more with pulses beside it | 1.00 | 0.99 | 0.87 |
+| 0.015 a gate and 0.03 more with three couplers | 1.00 | 1.00 | 0.96 |
+| 0.015 a gate and 0.03 from the pulses | 1.00 | 0.99 | 0.89 |
+| 0.04 a gate that keeps its phase | 0.94 | 0.85 | 0.74 |
+
+The last row has one phase, 0.9 rad between gates, and the sequences part in every such job. Over all phases they part in 0.92 of the cases for a loss of 0.04 a gate, 0.81 for 0.02 and 0.39 for 0.01.
 
 ## Limits
 
+- **Sequences alike do not exclude a small loss with a phase**, by the shares above.
+- With losses as large as on 2026-12-25 the contrast of pulses beside a gate reads up to 0.09 too low, because the shares saturate. That works against the prediction, so "absent" is weaker than "present" then.
 - The published errors are those of the set and not of the hour. A contrast that moves by drift of the pulse errors reads as "pulses".
 - The four qubits of a star all stand in 1; the state of the leaves is not varied. Level 2 is not read.
 - The joint errors of all eight qubits, within and between the stars, are reported without a verdict.
-- The second star is chosen by its gates, and QB11 has a readout that leaks (0.25). The verdicts use its center alone.
+- The second star is chosen by its gates, and QB11 has a readout that leaks (0.25 by the readout of three levels in the set). The verdicts use its center alone.
 
 ## Cost and guards
 

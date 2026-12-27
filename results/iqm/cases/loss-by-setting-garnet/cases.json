@@ -5,7 +5,7 @@
    "circuits": [
     {
      "file": "circuits/rest-1-16-e0-both-c0.json",
-     "sha256": "86515e0ef5b69df35d59891c677bf2e7627cdb9d1588084bed840dd6945de95a"
+     "sha256": "ded8541850d9a318bfc8fccf73c450f296000f0809e6306ce06782b47991e743"
     },
     {
      "file": "circuits/pulsed-1-1-e0-again-c0.json",
@@ -21,7 +21,7 @@
     },
     {
      "file": "circuits/idle-1-4-e1-both-c0.json",
-     "sha256": "3ae627ea7517f7c027af18632826cf4744e868609e4d105d229b629633eb24c2"
+     "sha256": "737fc4ffa16dd3155872569f0a7ddb050c77df75ac53629aab12d2da7a04ba12"
     },
     {
      "file": "circuits/bare-3-8-e1-both-c0.json",
@@ -45,7 +45,7 @@
     },
     {
      "file": "circuits/pulsed-1-4-e1-both-c0.json",
-     "sha256": "07edd882b0b840ed0348fd3413813658ca58322a69a9e9b243efd4f26a802823"
+     "sha256": "3887df9f29ec497bb1f173d204074855afd66991dfb2c7bbf3dbe3ff34cd698d"
     },
     {
      "file": "circuits/bare-3-16-e0-both-c0.json",
@@ -57,7 +57,7 @@
     },
     {
      "file": "circuits/pulsed-1-2-e1-both-c0.json",
-     "sha256": "179bdd307d5d9a1fd232157955cdb6b6901f805a8b2d880288eb6d7364c7348e"
+     "sha256": "f511f60b5e4344dc325a29d3c4b5f89af5bf156ef27174508aa363cdcd9aad19"
     },
     {
      "file": "circuits/pulsed-3-16-e0-second-c0.json",
@@ -113,11 +113,11 @@
     },
     {
      "file": "circuits/pulsed-1-2-e1-again-c0.json",
-     "sha256": "d2a511540ef7bb837ebb8868b0edcafdd856b9f4e4a1a18578e35ea55e9d7b36"
+     "sha256": "5281216d03a9996f303365cc17f15d69ae706a5a3cdeeb95e58fcf3c4f29f5ae"
     },
     {
      "file": "circuits/rest-1-4-e0-both-c0.json",
-     "sha256": "df68b648c411d1fad7df149e51f9379afc7e51957cebac1058bb92c8b044bd58"
+     "sha256": "52cd71671c5623f03072112588e83d919acff81153d8d384f4497693dd0349d6"
     },
     {
      "file": "circuits/pulsed-1-1-e1-third-c0.json",
@@ -157,7 +157,7 @@
     },
     {
      "file": "circuits/pulsed-3-8-e1-both-c0.json",
-     "sha256": "a7d087ce0fdee7558e0276213518a799ab4ea5a7e0d16158a42fe31ffa517861"
+     "sha256": "a95e044a9a8b6982e08c737d61e933c9fbb684ec4c37293fe79a2c2893d34e8c"
     },
     {
      "file": "circuits/bare-3-16-e1-both-c0.json",
@@ -169,7 +169,7 @@
     },
     {
      "file": "circuits/pulsed-1-8-e1-both-c0.json",
-     "sha256": "9ce4d39730a5f171562438de5d38d47615b0ee76ed2b28c4664d37f394643171"
+     "sha256": "71e673f18c9c6241d9d6f6aeb302bca90242249b9f86ef9095e5f487c7791ad8"
     },
     {
      "file": "circuits/zero-1-0-e0-again-c0.json",
@@ -177,11 +177,11 @@
     },
     {
      "file": "circuits/rest-1-16-e1-both-c0.json",
-     "sha256": "b66318214418790aefcf7cb5e57c1d6ad519ec6468c2da31abe95c78e579acff"
+     "sha256": "764b8d743a1bc486d6c097aa678400ae8a0d4a9b1e7b0bd67e8adf29140efbb8"
     },
     {
      "file": "circuits/rest-1-4-e1-both-c0.json",
-     "sha256": "08bab04d483f143bf7e5a5f9526869507b9a5b243f0fb58097f6da164f2db00a"
+     "sha256": "85d9170db3664be04d7caa610907a78a17bc83c2392d160c46e2859cfbc99682"
     },
     {
      "file": "circuits/pulsed-1-16-e1-both-c0.json",
@@ -225,11 +225,11 @@
     },
     {
      "file": "circuits/rest-1-4-e1-both-c1.json",
-     "sha256": "fb6c39e9d6772278b2f4c59b299e8fcb6db7a466d5f7fc0ec4a2f79a6f13ebfc"
+     "sha256": "5ec2ddf001a92806f00e76bac2dd1a72e906158f61331e6a4bb858733dfde0d6"
     },
     {
      "file": "circuits/rest-1-16-e1-both-c1.json",
-     "sha256": "e691910dee180a2fc6d0db1d272d1e34ba0ae418e5a423cf86b3008ba4a678a4"
+     "sha256": "e2c045710cba94c815888a4a9f6ce314dfa3b0600e705e452cd6e7aa6b409f2a"
     },
     {
      "file": "circuits/zero-1-0-e0-again-c1.json",
@@ -237,7 +237,7 @@
     },
     {
      "file": "circuits/pulsed-1-8-e1-both-c1.json",
-     "sha256": "182e3fd5dafe5c5f85c48eed3f5be3d3167af400d62da1407530ccb2dbfc515d"
+     "sha256": "1db768a5df68e89f4b7e057c241fae4f47d6e5b2d94b43c04c7fdc39eba4a370"
     },
     {
      "file": "circuits/bare-3-8-e0-both-c1.json",
@@ -249,7 +249,7 @@
     },
     {
      "file": "circuits/pulsed-3-8-e1-both-c1.json",
-     "sha256": "83f3fb75f79b761251c65851194daf84924027b96c840fd64c561bf2cc8d7cd9"
+     "sha256": "08e73aa79cd47c981812a1c7b7d326798240f991e3b1df696d9a70b6b178bb76"
     },
     {
      "file": "circuits/bare-1-4-e0-both-c1.json",
@@ -289,11 +289,11 @@
     },
     {
      "file": "circuits/rest-1-4-e0-both-c1.json",
-     "sha256": "c20736ec29376822924170f01c7140da005274ab98c95e4b2b18c82b6da98adf"
+     "sha256": "23502ba82f3bb57f245b777d0e9c73d984cb50d9d1aa2ad98f99e76e84a0abe7"
     },
     {
      "file": "circuits/pulsed-1-2-e1-again-c1.json",
-     "sha256": "0dc52f2574802885f1659518ef180c83b995fe31098542984ca295ce56e23c47"
+     "sha256": "d8c98c6fb3cd9ed0f1fbf8432662cbdebb9776f5ad33ab4cdb72e18747be2106"
     },
     {
      "file": "circuits/zero-1-0-e1-both-c1.json",
@@ -349,7 +349,7 @@
     },
     {
      "file": "circuits/pulsed-1-2-e1-both-c1.json",
-     "sha256": "9b8db9d1df89b6479784128dd02d0d4efb4bdbd0ec5662a7ffe043ecc485a879"
+     "sha256": "1b6c324ded2226c6f1f194dc27c27ab590c0f8f2ddbf10fd9078cb2ecc11e476"
     },
     {
      "file": "circuits/bare-1-16-e1-both-c1.json",
@@ -361,7 +361,7 @@
     },
     {
      "file": "circuits/pulsed-1-4-e1-both-c1.json",
-     "sha256": "49671efff3ac26f80c63cffbeb4e69d71dc07377834a1736c439621ed9fb1ffc"
+     "sha256": "2941e1a977dacbd5e2840440d9fa940abf01e604e6d28a8b07b3e1c0e9be3d49"
     },
     {
      "file": "circuits/pulsed-1-2-e0-both-c1.json",
@@ -385,7 +385,7 @@
     },
     {
      "file": "circuits/idle-1-4-e1-both-c1.json",
-     "sha256": "224e1a242a1df7c4630bdd48e881a30fc154db16304e74675f0139e7bd66b6d6"
+     "sha256": "9113aabc41c57d6dfd438af23ab54b4e50f2a48849116b02b1f2af1aac9e2a4e"
     },
     {
      "file": "circuits/pulsed-3-16-e0-first-c1.json",
@@ -401,10 +401,10 @@
     },
     {
      "file": "circuits/rest-1-16-e0-both-c1.json",
-     "sha256": "ed25ce88a4f203c67b861a10d58b1cd3b98a650f42892450122da108dcfbbe97"
+     "sha256": "4bb7bc8e17e130d11c7a3f9c261d9c6f6504e58cec45f617d5ee14a475bb700f"
     }
    ],
-   "expected_seconds": 5.813,
+   "expected_seconds": 5.797,
    "job": "settings",
    "max_credits": {
     "garnet": 6.5,
@@ -420,7 +420,7 @@
    "shots": 4000
   }
  ],
- "prediction_sha256": "64346b73dd071b7d683f896f0538989821c1a69ed3afdc2399a06e3d86f41dd0",
+ "prediction_sha256": "519d885a15d2fd342c62cca316eb6a04792c0dfd021a560900cf3185cf17687d",
  "qcs": [
   "garnet:mock",
   "garnet"
