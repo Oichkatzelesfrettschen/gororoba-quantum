@@ -67,3 +67,7 @@ A reader of the [correction case](../../../results/live/2026-12-27T215837.343640
 **Prediction, committed before the run of [`frame_direction.py`](frame_direction.py):** the gate is one pulse, so the order is a matter of notation. The two phases, chosen freely, differ by at most 0.06 rad in every fold, and the second phase adds less than 0.03 to R2 on frames left out. **Falsifier:** a difference above 0.06 in at least three of the four folds together with a gain in R2 of 0.03 or more.
 
 **Result: the prediction holds.** The two phases differ by 0, 0.02, 0.04 and 0.04 rad in the four folds, and the second one lowers R2 on frames left out from 0.550 to 0.533. The circuits write the gate 408 times as cz(0, 1) and 576 times as cz(1, 0) ([`result_direction.json`](result_direction.json)).
+
+## Tested in a job
+
+The [job of 2026-12-27T22:44Z](../../../results/live/2026-12-27T224405.674268Z/RESULT.md) played rz(+phi) after each of these gates and also read the angle directly by repeating the gate: -0.1405 ± 0.001 rad, after a new calibration of the gate. The correction lowers the variance of the shifts to 0.23 of its value.

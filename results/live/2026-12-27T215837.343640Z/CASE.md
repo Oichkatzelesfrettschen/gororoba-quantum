@@ -1,6 +1,6 @@
 # Does one virtual Z at each cz of the coupler 53-39 remove the frame shifts, and at which size?
 
-Awaiting approval. Nothing is submitted.
+Sent on 2026-12-27 on the owner's approval ("Send it (Recommended)"). [Result](../2026-12-27T224405.674268Z/RESULT.md): corrects, the control holds, the phase is found.
 
 ## Question
 

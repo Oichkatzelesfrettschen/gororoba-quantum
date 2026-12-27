@@ -32,7 +32,7 @@
     "A control with a wire that reads its prepared bit below 0.90 or a contrast below 0.15 without correction is left out; the first placement or both controls left out void the job"
   ],
   "stopping_rule": "One job, one attempt. Stop on any refusal, uncertain send or failed check; no resubmission without a new approval.",
-  "approval_quote": null,
+  "approval_quote": "Send it (Recommended)",
   "ibm": {
     "account": "default",
     "family": "kernel_phase_correction",
