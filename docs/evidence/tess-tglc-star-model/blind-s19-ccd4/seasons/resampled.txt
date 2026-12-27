@@ -1,6 +1,20 @@
 Both samplers with donors drawn beside the moved walker, seeds as before.
-one season shift of the mean over the spread [-1.334 -1.322 -1.328 -0.15   0.312  0.272] ratio of spreads [10.727 10.675 10.705  3.962  4.215  4.135]
-three seasons shift of the mean over the spread [-0.037 -0.043 -0.042  0.002 -0.006 -0.004] ratio of spreads [1.043 1.048 1.048 1.065 1.064 1.063]
+r, a (au) and e at the 0, 2.5, 16, 50, 84, 97.5 and 100 percent points; "registered" is orbits.tsv.gz, "rerun" the repeat of that one-season sample, "three" is orbits-three-seasons.tsv.gz
+registered 2000
+  r [35.283 35.312 35.332 35.35  35.367 35.385 35.425]
+  a [38.933 39.142 39.321 39.506 39.709 39.973 40.688]
+  e [0.092 0.101 0.108 0.121 0.137 0.162 0.205]
+rerun 2000
+  r [33.636 35.211 35.328 35.35  35.369 35.393 36.314]
+  a [  33.564   39.08    39.308   39.523   39.779   60.571 4540.005]
+  e [0.09  0.1   0.108 0.122 0.144 0.553 0.996]
+three 2000
+  r [35.344 35.345 35.345 35.345 35.346 35.346 35.347]
+  a [39.385 39.389 39.39  39.392 39.393 39.395 39.397]
+  e [0.107 0.108 0.108 0.108 0.108 0.108 0.108]
+seasons share outside 35.25 to 35.45 au 0.0
+re-orbits share outside 35.25 to 35.45 au 0.0405
+Repeat of the three-season fit:
 S over all seasons of the search's orbit, before the fit: 29.97
 orbits 12000 halves differ by [-0.04 -0.04 -0.04  0.02  0.02  0.02] standard deviations
 S over all seasons 30.38
