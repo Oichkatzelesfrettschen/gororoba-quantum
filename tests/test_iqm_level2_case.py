@@ -1,4 +1,4 @@
-"""The level-2 case: its planned outcomes, its readings against a three-level simulation, and its limits."""
+"""Case that reads the third level of QB8 with the swap of levels 1 and 2 (scripts/iqm_level2_case.py)."""
 
 from __future__ import annotations
 
@@ -7,72 +7,114 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+sys.path.insert(0, str(ROOT / "scripts"))
 import iqm_level2_case as case  # noqa: E402
 
-
-def test_the_plan_tells_the_causes_apart() -> None:
-    expected = {k: v["outcome"] for k, v in case.plan()["expected"].items()}
-    for device in case.DEVICES:
-        for cause, outcome in (
-            ("no share outside", "absent"),
-            ("first pulse, level 2", "level 2"),
-            ("first CZ, level 2", "level 2"),
-            ("first pulse, a state no swap moves", "outside, not level 2"),
-        ):
-            if expected[f"{cause}; {device}"] != outcome:
-                raise AssertionError((cause, device, expected[f"{cause}; {device}"]))
+PATCH = ("QB13", "QB3", "QB8", "QB9")
+LEVELS = 3
+Array = np.ndarray[Any, np.dtype[Any]]
 
 
-def turn(step: dict[str, object], low: int) -> np.ndarray:
-    """The matrix of a pulse between levels low and low + 1 of a qutrit."""
-    args = step["args"]
-    if not isinstance(args, dict):
-        raise TypeError(args)
-    half, phase = args["angle"] / 2, args["phase"]
-    gate = np.eye(3, dtype=complex)
-    gate[low, low] = gate[low + 1, low + 1] = np.cos(half)
-    gate[low, low + 1] = -1j * np.sin(half) * np.exp(-1j * phase)
-    gate[low + 1, low] = -1j * np.sin(half) * np.exp(1j * phase)
-    return gate
+def gate(step: dict[str, Any]) -> Array:
+    """prx on levels 0 and 1, or prx_12 on levels 1 and 2, of a three-level system."""
+    angle, phase = step["args"]["angle"], step["args"]["phase"]
+    low = 1 if step["name"] == "prx_12" else 0
+    out = np.eye(LEVELS, dtype=complex)
+    out[low, low] = out[low + 1, low + 1] = np.cos(angle / 2)
+    out[low + 1, low] = -1j * np.sin(angle / 2) * np.exp(1j * phase)
+    out[low, low + 1] = -1j * np.sin(angle / 2) * np.exp(-1j * phase)
+    return out
 
 
-def test_every_reading_moves_the_levels_as_the_table_says() -> None:
-    for phase in (0.0, np.pi / 2):
-        for kind, target in case.READ_AS.items():
-            for level in range(3):
-                state = np.eye(3, dtype=complex)[level]
-                for step in case.reading(kind, "QB8", phase):
-                    state = turn(step, int(step["name"] == "prx_12")) @ state
-                if abs(abs(state[target[level]]) - 1) > 1e-9:
-                    raise AssertionError((kind, level, np.abs(state)))
+def populations(circuit: dict[str, Any]) -> Array:
+    """Shares of the levels of QB8 at the end, without errors. A CZ turns the sign of a pair of ones."""
+    state = np.zeros((LEVELS,) * 4, dtype=complex)
+    state[0, 0, 0, 0] = 1
+    for step in circuit["instructions"]:
+        at = [PATCH.index(q) for q in step["locus"]]
+        if step["name"] == "cz":
+            index: list[Any] = [slice(None)] * 4
+            index[at[0]] = index[at[1]] = 1
+            state[tuple(index)] *= -1
+        elif step["name"] != "measure":
+            state = np.moveaxis(np.tensordot(gate(step), state, axes=(1, at[0])), 0, at[0])
+    law = np.abs(state) ** 2
+    return np.asarray(law.sum(axis=tuple(n for n in range(4) if n != case.CENTER)))
 
 
-def test_the_circuits_return_the_center_to_its_level() -> None:
-    patch = ("QB13", "QB3", "QB8", "QB9")
-    for phase in (0.0, np.pi / 2):
-        for name, steps in case.preparations(patch, phase).items():
-            state = np.zeros((2, 2, 3, 2), dtype=complex)
-            state[0, 0, 0, 0] = 1
-            for step in steps:
-                where = [patch.index(q) for q in step["locus"]]
-                if step["name"] == "cz":
-                    index: list[Any] = [slice(None)] * 4
-                    index[where[0]] = index[where[1]] = 1
-                    state[tuple(index)] *= -1
-                    continue
-                gate = turn(step, int(step["name"] == "prx_12"))[: state.shape[where[0]], : state.shape[where[0]]]
-                state = np.moveaxis(np.tensordot(gate, state, axes=(1, where[0])), 0, where[0])
-            share = (np.abs(state) ** 2).sum((0, 1, 3))
-            if abs(share[2 if name == "level-2" else 0] - 1) > 1e-9:
-                raise AssertionError((name, share))
+def test_every_preparation_reads_its_level_without_errors() -> None:
+    rows = case.circuits(PATCH)
+    if not (len(rows) == 96):
+        raise AssertionError
+    for row in rows:
+        name, kind = next(
+            (row["name"][: -len(f"-{k}-c0")], k) for k in case.READINGS if row["name"][:-3].endswith(f"-{k}")
+        )
+        level = case.READ_AS[kind][2 if name == "level-2" else 0]
+        if populations(row)[level] != pytest.approx(1, abs=1e-9):
+            raise AssertionError(row["name"])
 
 
-def test_a_weak_swap_is_unread() -> None:
-    shares = case.planned("first pulse, level 2", "level 2 reads 0")
-    shares["level-2", "both"] = shares["level-2", "as-is"]
-    shares["level-2", "swap12"] = shares["level-2", "as-is"]
-    if case.assess(shares)["outcome"] != "unread":
-        raise AssertionError(case.assess(shares))
+def test_every_cell_has_the_same_mean_position() -> None:
+    places: dict[str, list[int]] = {}
+    for n, row in enumerate(case.circuits(PATCH)):
+        places.setdefault(row["name"][:-3], []).append(n)
+    if not ({sum(v) for v in places.values()} == {4 * 95 / 2}):
+        raise AssertionError
+
+
+@pytest.mark.parametrize("second", [0.0, 0.5, 0.97, 1.0])
+@pytest.mark.parametrize("unmoved_reads", [0.0, 0.5, 1.0])
+def test_the_bounds_are_exact_for_every_reading_of_what_is_outside(second: float, unmoved_reads: float) -> None:
+    levels, p, share = np.array([0.02, 0.97, second]), np.array([0.8, 0.05, 0.09]), 0.06
+
+    def ones(shares: Array, outside: float) -> Array:
+        # Level i is read as READ_AS[k][i].
+        return np.array([shares @ levels[list(case.READ_AS[k])] + outside * unmoved_reads for k in case.READINGS])
+
+    d, w = case.bounds(ones(p, share), np.concatenate([ones(np.eye(3)[0], 0.0), ones(np.eye(3)[2], 0.0)]))
+    if not (d == pytest.approx(p[2] - p[1])):
+        raise AssertionError
+    if not (w == pytest.approx(3 * p[2] + share)):
+        raise AssertionError
+    if not (d <= p[2] <= w / 3):
+        raise AssertionError
+
+
+def job(share: float, moved: float = 1.0) -> dict[tuple[str, str], list[float]]:
+    """Shares of ones with the given share in level 2 after every preparation."""
+    levels, out = np.array([0.02, 0.97, 0.75]), {}
+    for prep in case.COUNTS | {"level-2": (True, 0, 0.0)}:
+        second = share if prep != "none" else 0.0
+        p = np.array([0, 1 - moved, moved]) if prep == "level-2" else np.array([1 - second, 0, second])
+        for kind in case.READINGS:
+            q = p.astype(float)
+            if kind in ("swap12", "both"):
+                q[1], q[2] = (1 - moved) * q[1] + moved * q[2], (1 - moved) * q[2] + moved * q[1]
+            if kind in ("swap01", "both"):
+                q[0], q[1] = q[1], q[0]
+            out[prep, kind] = [float(q @ levels)] * case.COPIES
+    return out
+
+
+def test_verdicts() -> None:
+    if not (case.assess(job(0.11), 0.008)["outcome"] == "level 2"):
+        raise AssertionError
+    if not (case.assess(job(0.0), 0.008)["outcome"] == "none"):
+        raise AssertionError
+
+
+@pytest.mark.parametrize("moved", [0.0, 0.5])
+def test_a_pulse_that_does_not_swap_levels_1_and_2_is_unread(moved: float) -> None:
+    result = case.assess(job(0.11, moved), 0.008)
+    if not (result["outcome"] == "unread"):
+        raise AssertionError
+    if not (result["share_that_prx_12_moves"] == pytest.approx(moved, abs=1e-3)):
+        raise AssertionError
+
+
+def test_the_case_on_file_replays() -> None:
+    case.base.check(case.CASE_DIR, case.build_from)

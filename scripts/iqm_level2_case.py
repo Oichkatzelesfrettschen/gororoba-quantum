@@ -1,11 +1,16 @@
-"""IQM Garnet case: does QB8, the center of the first star, leave its two qubit levels early in a circuit?
+"""Case that reads whether QB8 of the first Garnet star leaves its two qubit levels, and after which operation.
 
-A reanalysis of the coupler check of 2026-12-25 (scripts/iqm_center_dropout.py) needs a share near 0.1 of the shots in
-which QB8 ignores its pulses. The jobs return 0 or 1 alone, so a third level was never seen. This case reads it: after
-each preparation QB8 is read as it stands, after a swap of levels 0 and 1 (prx), after a swap of levels 1 and 2
-(prx_12), and after both. The four shares of ones give the populations of the three levels and a share that no swap
-moves. Preparations: none, quarter turns that cancel, CZ gates on qubits in 0 and in 1, and the star circuits in which
-the reanalysis found the share.
+The reanalysis of the coupler check (docs/evidence/iqm-garnet-center-dropout) needs a share of 0.11 of the shots in
+which QB8 does not act as a qubit. The readout gives one bit, and level 2 can read as either value. Each preparation
+returns QB8 to level 0 on a chip without errors and is therefore read four times: as it is, after a swap of levels 0 and
+1, after a swap of levels 1 and 2 (prx_12), and after both. With p the shares of the levels, u a share that no swap
+moves, r the shares of ones that the levels read and y the four shares of ones:
+
+  y(swap12) + y(swap01) - y(as-is) - y(both) = (p2 - p1) (r1 - r0)
+  y(swap01) - y(as-is)                       = (p0 - p1) (r1 - r0)
+
+Neither holds the reading of level 2 or of the unmoved share. Since p0 + p1 + p2 + u = 1, they give d = p2 - p1 and
+w = 1 - (p0 - p1) + 2 d = 3 p2 + u, and so d <= p2 <= w / 3. A share u alone cannot raise d.
 
 Usage: "$PYTHON" scripts/iqm_level2_case.py build DIR (--calibration SRC | --live)
        "$PYTHON" scripts/iqm_level2_case.py check DIR
@@ -16,6 +21,7 @@ Usage: "$PYTHON" scripts/iqm_level2_case.py build DIR (--calibration SRC | --liv
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import math
 import sys
@@ -28,11 +34,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_complex_kernel_case as base  # noqa: E402
 import iqm_complex_kernel_star as star  # noqa: E402
+import iqm_link_check as link_check  # noqa: E402
 import iqm_sim  # noqa: E402
 from iqm_jobs import CASE_SCHEMA, ceiling_credits, ceiling_seconds, dump  # noqa: E402
 from iqm_platform import sha256  # noqa: E402
 
 import iqm_records  # noqa: E402
+import qrng_seeds  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 Step = dict[str, Any]
@@ -41,18 +49,23 @@ CASE_DIR = ROOT / "results/iqm/cases" / CASE
 JOB = "levels"
 CENTER = 2  # QB8 in the patch QB13, QB3, QB8, QB9
 SHOTS = 4000
-KEPT = 0.78  # share that the zeros herald kept on 2026-12-25
+KEPT = 0.73  # lower share that the zeros herald kept in the coupler check
 MAX_CREDITS = 6.0
 OVERRUN = 1.5
-COPIES = 2  # the copies differ by a quarter turn in the phase of every pulse
+COPIES = 4  # each in its own quarter of the job; the phase of prx_12 turns by a quarter between them
 READINGS = ("as-is", "swap01", "swap12", "both")  # both: levels 1 and 2 first, then 0 and 1
-# Level that each level is in when it is read, per reading.
 READ_AS = {"as-is": (0, 1, 2), "swap01": (1, 0, 2), "swap12": (0, 2, 1), "both": (1, 2, 0)}
 PHI = 1.54  # scatter of repeated circuits over shot noise on this chip, as in the coupler check
-PRESENT, ABSENT = 0.05, 0.03
+SCATTER = 0.03  # scatter of the wrong readings of QB8 between the circuits of the coupler check
+LEVEL_2 = 0.05  # share of level 2 that the verdicts speak of
+OUTSIDE = 0.1  # bound on 3 p2 + u below which nothing of the size that the reanalysis needs is outside
 SIGMAS = 3.0
 SEPARATION = 0.6  # least difference between the shares of ones read from levels 0 and 1
-STAR = "star-18cz"
+SWAPPED = 0.7  # least share that prx_12 moves
+STAR = "star-framed"
+PLAN_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#63"  # simulated rates of the plan
+SOURCE = ROOT / "results/iqm/cases/a5-kernel-link-check-garnet"
+STARS = ("check-a/star-eq-6-0", "check-a/star-eq-6-1", "check-b/star-eq-6-0", "check-b/star-eq-6-1")
 QUESTION = (
     "After which operation, if any, does QB8 of the first Garnet star hold population outside its two qubit levels, "
     "and does that share reach the 0.1 that the reanalysis of the coupler check needs?"
@@ -63,214 +76,224 @@ def swap12(qubit: str, phase: float) -> Step:
     return {**star.prx(qubit, 1.0, phase), "name": "prx_12"}
 
 
-def preparations(patch: tuple[str, ...], phase: float) -> dict[str, list[Step]]:
-    """Steps after which QB8 is in 0 on a chip without errors (in 2 for level-2). The pulses of QB8 and of the leaves
-    share the phase of the copy."""
+def framed_star(copy: int, patch: tuple[str, ...]) -> list[Step]:
+    """A framed star circuit of the coupler check with 18 CZ gates, without its measurement. One pulse more on QB8 when
+    its outcome for QB8 is 1."""
+    file = f"circuits/{STARS[copy]}.json"
+    listed = json.loads((SOURCE / "cases.json").read_text(encoding="utf-8"))["jobs"]
+    digest = {row["file"]: row["sha256"] for job in listed for row in job["circuits"]}[file]
+    data = (SOURCE / file).read_bytes()
+    if sha256(data) != digest:
+        raise ValueError(f"{file} differs from the digest of its case")
+    circuit = json.loads(data)
+    steps = [s for s in circuit["instructions"] if s["name"] != "measure"]
+    return [*steps, *[star.prx(patch[CENTER], 1.0, 0.0)] * link_check.ideal_bits(circuit, patch)[CENTER]]
+
+
+def preparations(patch: tuple[str, ...], copy: int) -> dict[str, list[Step]]:
+    """Steps after which QB8 is in 0 on a chip without errors (in 2 for level-2)."""
     center, leaf = patch[CENTER], patch[0]
-    half = math.pi
+    cz = [{"name": "cz", "locus": [center, leaf], "args": {}}] * 16
 
-    def cz(*leaves: int) -> list[Step]:
-        return [{"name": "cz", "locus": [center, patch[n]], "args": {}} for n in leaves]
-
-    def pairs(count: int) -> list[Step]:
-        return [star.prx(center, 0.5, phase), star.prx(center, 0.5, phase + half)] * count
-
-    def excited(count: int) -> list[Step]:
-        ends = [star.prx(q, 1.0, phase) for q in (center, leaf)]
-        return [*ends, *cz(*[0] * count), *ends]
-
-    def round_star(rounds: int) -> list[Step]:
-        first = [star.prx(q, 0.5, phase) for q in patch]
-        last = [star.prx(q, 0.5, phase + half) for q in patch]
-        return [*first, *cz(*(0, 1, 3) * rounds), *last]
+    def excited(*qubits: str) -> list[Step]:
+        ends = [star.prx(q, 1.0, 0.0) for q in qubits]
+        return [*ends, *cz, *ends]
 
     return {
         "none": [],
-        "pulses-2": pairs(1),
-        "pulses-16": pairs(8),
-        "cz-1-zeros": cz(0),
-        "cz-4-zeros": cz(*[0] * 4),
-        "cz-16-zeros": cz(*[0] * 16),
-        "ones": excited(0),
-        "cz-2-ones": excited(2),
-        "cz-16-ones": excited(16),
-        "star-6cz": round_star(2),
-        STAR: round_star(6),
-        "level-2": [star.prx(center, 1.0, phase), swap12(center, phase)],
+        "pulses-2": [star.prx(center, 0.5, 0.0), star.prx(center, 0.5, math.pi)],
+        "cz-16-zeros": cz,
+        "cz-16-ones": excited(center, leaf),
+        STAR: framed_star(copy, patch),
+        "level-2": [star.prx(center, 1.0, 0.0), swap12(center, 0.0)],
     }
 
 
 def reading(kind: str, qubit: str, phase: float) -> list[Step]:
     first = [swap12(qubit, phase)] if kind in ("swap12", "both") else []
-    return first + ([star.prx(qubit, 1.0, phase)] if kind in ("swap01", "both") else [])
+    return first + ([star.prx(qubit, 1.0, 0.0)] if kind in ("swap01", "both") else [])
 
 
 def circuits(patch: tuple[str, ...]) -> list[dict[str, Any]]:
-    """Every preparation with every reading in two copies, in an order that puts neighbors of the table far apart."""
-    rows = []
+    """One quarter of the job per copy, the second and fourth in the reverse order of the one before, so that every
+    circuit has the same mean position and a steady drift cancels."""
+    quarters = []
     for copy in range(COPIES):
-        phase = copy * math.pi / 2
-        for name, steps in preparations(patch, phase).items():
-            for kind in READINGS:
-                rows.append(
-                    {
-                        "name": f"{name}-{kind}-c{copy}",
-                        "instructions": [*steps, *reading(kind, patch[CENTER], phase), star.measure(patch)],
-                    }
-                )
-    stride = 37
-    if math.gcd(stride, len(rows)) != 1 or len(rows) > base.MAX_CIRCUITS:
-        raise ValueError(f"{len(rows)} circuits do not fit the order or the limit")
-    return [rows[n * stride % len(rows)] for n in range(len(rows))]
+        rows = [
+            {
+                "name": f"{name}-{kind}-c{copy}",
+                "instructions": [*steps, *reading(kind, patch[CENTER], copy * math.pi / 2), star.measure(patch)],
+            }
+            for name, steps in preparations(patch, copy).items()
+            for kind in READINGS
+        ]
+        stride = (11, 7)[copy // 2]
+        if math.gcd(stride, len(rows)) != 1:
+            raise ValueError(f"the stride {stride} does not order {len(rows)} circuits")
+        ordered = [rows[n * stride % len(rows)] for n in range(len(rows))]
+        quarters += ordered[::-1] if copy % 2 else ordered
+    if len(quarters) > base.MAX_CIRCUITS:
+        raise ValueError(f"{len(quarters)} circuits, more than {base.MAX_CIRCUITS}")
+    return quarters
 
 
 def as_priced(circuit: dict[str, Any]) -> dict[str, Any]:
-    """The circuit with prx_12 priced as two prx: its pulse length is not published with the calibration set."""
+    """The circuit with prx_12 priced as three prx: 40 ns against 16 ns in the calibration set."""
     steps: list[Step] = []
     for step in circuit["instructions"]:
-        steps += [{**step, "name": "prx"}] * 2 if step["name"] == "prx_12" else [step]
+        steps += [{**step, "name": "prx"}] * 3 if step["name"] == "prx_12" else [step]
     return {**circuit, "instructions": steps}
 
 
-def solve(ones: Array, errors: Array, levels: Array) -> dict[str, Any]:
-    """Populations of level 1, level 2 and of a share that reads 1 after every swap, from the four shares of ones.
-
-    levels holds the share of ones read from each level. The rest of the shots are in level 0."""
-    table = np.array([[levels[READ_AS[k][n]] for n in range(3)] for k in READINGS])
-    design = np.column_stack([table[:, 1] - table[:, 0], table[:, 2] - table[:, 0], 1 - table[:, 0]])
-    weighted = design / errors[:, None]
-    inverse = np.linalg.inv(weighted.T @ weighted)
-    found = inverse @ weighted.T @ ((ones - table[:, 0]) / errors)
-    rest = (ones - table[:, 0] - design @ found) / errors
-    return {"value": found, "error": np.sqrt(np.diag(inverse)), "chi_square": float(rest @ rest)}
+def bounds(ones: Array, reference: Array) -> Array:
+    """(d, w) = (p2 - p1, 3 p2 + u) of one preparation from its four shares of ones, in the order of READINGS, and the
+    eight of the preparations none and level-2."""
+    none, second = reference[:4], reference[4:]
+    contrast = none[1] - none[0]
+    swapped = max(1 - (second[0] - second[1]) / contrast, 0.01)  # below SWAPPED the verdict is unread
+    d = (ones[2] + ones[1] - ones[0] - ones[3]) / contrast / swapped
+    return np.array([d, 1 - (ones[1] - ones[0]) / contrast + 2 * d])
 
 
-def assess(shares: dict[tuple[str, str], tuple[float, float]]) -> dict[str, Any]:
-    """The verdict from the share of ones and its error, by preparation and reading.
+def with_errors(ones: Array, reference: Array, error: float) -> tuple[Array, Array]:
+    """bounds() and its standard errors, every share of ones with the given error, by finite differences."""
+    point, step = np.concatenate([ones, reference]), 1e-6
+    middle = bounds(ones, reference)
+    slopes = [(bounds(p[:4], p[4:]) - middle) / step for p in point + step * np.eye(12)]
+    return middle, error * np.sqrt((np.array(slopes) ** 2).sum(axis=0))
 
-    Level 0 and level 1 are read from the empty preparation, level 2 from its own preparation, the mean over the two
-    readings that leave it in 2."""
 
-    def one(prep: str, kind: str) -> tuple[float, float]:
-        return shares[prep, kind]
+def state_of(value: Array, error: Array) -> str:
+    (d, w), (d_error, w_error) = value, SIGMAS * error
+    if w - w_error < -OUTSIDE / 2 and w + w_error < 0:
+        return "no fit"
+    if d - d_error > 0:
+        return "level 2"
+    if w + w_error < OUTSIDE:
+        return "none"
+    if w - w_error > 0:
+        return "outside, not level 2" if (w + w_error) / 3 < LEVEL_2 else "outside, level open"
+    return "undecided"
 
-    levels = np.array(
-        [
-            (one("none", "as-is")[0] + one("none", "swap12")[0]) / 2,
-            one("none", "swap01")[0],
-            (one("level-2", "as-is")[0] + one("level-2", "swap01")[0]) / 2,
-        ]
-    )
-    swap = (
-        (one("level-2", "both")[0] - levels[2]) / (levels[0] - levels[2]) if abs(levels[0] - levels[2]) > 0.1 else 0.0
-    )
-    if swap == 0.0:  # level 2 reads like level 0, so the swap shows on the other reading
-        swap = (one("level-2", "swap12")[0] - levels[2]) / (levels[1] - levels[2])
-    rows = {}
+
+def assess(shares: dict[tuple[str, str], list[float]], shot: float) -> dict[str, Any]:
+    """The states from the share of ones of every copy, by preparation and reading. The error of a mean is the scatter
+    of the copies pooled over all cells, and at least the counting error given."""
+    cells = np.array(list(shares.values()))
+    scatter = float(np.sqrt(cells.var(axis=1, ddof=1).mean()))
+    error = max(scatter, shot) / math.sqrt(cells.shape[1])
+
+    def row(prep: str) -> Array:
+        return np.array([np.mean(shares[prep, k]) for k in READINGS])
+
+    reference = np.concatenate([row("none"), row("level-2")])
+    contrast = float(reference[1] - reference[0])
+    swapped = 1 - float(reference[4] - reference[5]) / contrast
+    # Level 2 before any pulse would show as a difference that prx_12 makes to the empty preparation.
+    start = float(reference[2] - reference[0])
+    readable = contrast >= SEPARATION and SWAPPED <= swapped <= 2 - SWAPPED and abs(start) < SIGMAS * 1.5 * error + 0.02
+    rows: dict[str, Any] = {}
+    states: dict[str, str] = {}
     for prep in sorted({p for p, _ in shares} - {"none", "level-2"}):
-        ones, errors = np.array([one(prep, k) for k in READINGS]).T
-        rows[prep] = solve(ones, np.asarray(errors), levels)
-    main = rows[STAR]
-    second, stuck = main["value"][1:]
-    spread = main["error"][1:]
-    if levels[1] - levels[0] < SEPARATION or not 0.7 <= swap <= 1.3:
-        outcome = "unread"
-    elif second >= PRESENT and second - SIGMAS * spread[0] > ABSENT:
-        outcome = "level 2"
-    elif stuck >= PRESENT and stuck - SIGMAS * spread[1] > ABSENT:
-        outcome = "outside, not level 2"
-    elif max(second + SIGMAS * spread[0], stuck + SIGMAS * spread[1]) < PRESENT:
-        outcome = "absent"
-    else:
-        outcome = "undecided"
-    present = [p for p, r in rows.items() if r["value"][1] - SIGMAS * r["error"][1] > ABSENT]
+        value, sigma = with_errors(row(prep), reference, error)
+        states[prep] = state_of(value, sigma)
+        rows[prep] = {
+            "level_2_minus_level_1": [round(float(value[0]), 4), round(float(sigma[0]), 4)],
+            "three_level_2_plus_unmoved": [round(float(value[1]), 4), round(float(sigma[1]), 4)],
+        }
+    # Level 2 anywhere is level 2. That little is outside is read from the star circuits, which lost contrast before.
+    outcome = "level 2" if "level 2" in states.values() else states[STAR]
     return {
-        "outcome": outcome,
-        "ones_read_from_level": [round(float(v), 4) for v in levels],
-        "swap_of_1_and_2": round(float(swap), 3),
-        "preparations_with_level_2": present,
-        "rows": {
-            p: {
-                "level_1": round(float(r["value"][0]), 4),
-                "level_2": round(float(r["value"][1]), 4),
-                "unmoved": round(float(r["value"][2]), 4),
-                "error": [round(float(v), 4) for v in r["error"]],
-                "chi_square_1_degree": round(r["chi_square"], 2),
-            }
-            for p, r in rows.items()
-        },
+        "outcome": outcome if readable else "unread",
+        "contrast_of_the_readout": round(contrast, 4),
+        "share_that_prx_12_moves": round(swapped, 3),
+        "prx_12_on_the_empty_preparation": round(start, 4),
+        "scatter_of_the_copies": round(scatter, 4),
+        "states": states,
+        "rows": rows,
     }
 
 
-# Shares (level 1, level 2, unmoved and read as 1) that each cause leaves on QB8 after a preparation, from the counts of
-# its pulses and CZ gates. The sizes are those of the reanalysis; loss is the common decay toward an even mixture.
+# By preparation: whether QB8 is pulsed, the CZ gates on it, and the share of time it spends in 1 during them.
 COUNTS = {
-    "none": (0, 0, 0),
-    "pulses-2": (2, 0, 0),
-    "pulses-16": (16, 0, 0),
-    "cz-1-zeros": (0, 1, 0),
-    "cz-4-zeros": (0, 4, 0),
-    "cz-16-zeros": (0, 16, 0),
-    "ones": (4, 0, 0),
-    "cz-2-ones": (4, 2, 2),
-    "cz-16-ones": (4, 16, 16),
-    "star-6cz": (2, 6, 1.5),
-    STAR: (2, 18, 4.5),
-}  # pulses on QB8, CZ gates, mean count of CZ gates that act on two qubits in 1
-CAUSES: dict[str, Any] = {
-    "no share outside": lambda pulses, cz, ones: (0.0, 0.0),
-    "first pulse, level 2": lambda pulses, cz, ones: (0.110 * (pulses > 0), 0.0),
-    "first pulse, level 2, half the size": lambda pulses, cz, ones: (0.055 * (pulses > 0), 0.0),
-    "first CZ, level 2": lambda pulses, cz, ones: (0.110 * (cz > 0), 0.0),
-    "CZ on two ones, level 2": lambda pulses, cz, ones: (0.17 * (1 - (1 - 0.024) ** (2 * ones)), 0.0),
-    "first pulse, a state no swap moves": lambda pulses, cz, ones: (0.0, 0.110 * (pulses > 0)),
+    "none": (False, 0, 0.0),
+    "pulses-2": (True, 0, 0.0),
+    "cz-16-zeros": (False, 16, 0.0),
+    "cz-16-ones": (True, 16, 1.0),
+    STAR: (True, 18, 0.5),
 }
-DEVICES: dict[str, tuple[tuple[float, float, float], float]] = {
-    "level 2 reads 1 in 0.75": ((0.01, 0.95, 0.75), 1.0),
-    "level 2 reads 1 in 0.5": ((0.01, 0.95, 0.5), 1.0),
-    "level 2 reads 0": ((0.01, 0.95, 0.05), 1.0),
-    "swap of 1 and 2 moves 0.9": ((0.01, 0.95, 0.75), 0.9),
-}
+LEAVES, RETURNS = 0.0241, 0.1716  # per CZ, the best fit with leakage in docs/evidence/iqm-garnet-center-dropout
 
 
-def planned(cause: str, device: str) -> dict[tuple[str, str], tuple[float, float]]:
-    """Expected shares of ones and their errors at the planned shots."""
-    levels, moved = DEVICES[device]
-    out = {}
-    for prep in [*COUNTS, "level-2"]:
+def leaking(gates: int, excited: float) -> float:
+    away = 0.0
+    for _ in range(gates):
+        away += LEAVES * excited * (1 - away) - RETURNS * away
+    return away
+
+
+# Share outside that each cause leaves, and where it is: in level 2, or unmoved with the given share of ones.
+SIZES = {
+    "none": lambda pulsed, gates, excited: 0.0,
+    "first pulse": lambda pulsed, gates, excited: 0.11 * pulsed,
+    "first CZ": lambda pulsed, gates, excited: 0.11 * (gates > 0),
+    "leaking model": lambda pulsed, gates, excited: leaking(gates, excited),
+}
+PLACES = {"level 2": None, "unmoved, reads 0": 0.0, "unmoved, reads 1": 1.0}
+SECOND_READS = (0.05, 0.75)  # share of ones that level 2 reads
+TRIALS = 200
+
+
+def planned(size: str, place: str, second: float, scatter: float, draws: np.random.Generator) -> dict[str, Any]:
+    """The verdict of one simulated job, with the loss that the circuits had on 2026-12-25."""
+    levels, moved, shares = np.array([0.02, 0.97, second]), 0.95, {}
+    for prep in (*COUNTS, "level-2"):
         if prep == "level-2":
-            start, unmoved = np.array([0.02, 0.98 * (1 - moved), 0.98 * moved]), 0.0
+            p, outside, reads = np.array([0.02, 0.98 * (1 - moved), 0.98 * moved]), 0.0, 0.0
         else:
-            pulses, cz, ones = COUNTS[prep]
-            second, unmoved = CAUSES[cause](pulses, cz, ones)
-            lost = (1 - 0.98**cz * 0.999**pulses) / 2
-            start = (1 - second - unmoved) * np.array([1 - lost, lost, 0.0]) + np.array([0, 0, second])
+            share = SIZES[size](*COUNTS[prep])
+            fixed = PLACES[place]
+            outside, reads = (0.0, 0.0) if fixed is None else (share, fixed)
+            loss = 0.004 * COUNTS[prep][1]
+            p = (1 - share) * np.array([1 - loss, loss, 0.0]) + np.array([0.0, 0.0, share - outside])
         for kind in READINGS:
-            level = start.copy()
+            q = p.copy()
             if kind in ("swap12", "both"):
-                level[1:] = moved * level[[2, 1]] + (1 - moved) * level[1:]
+                q[1], q[2] = (1 - moved) * p[1] + moved * p[2], (1 - moved) * p[2] + moved * p[1]
             if kind in ("swap01", "both"):
-                level[:2] = level[[1, 0]]
-            share = float(level @ np.array(levels)) + unmoved
-            out[prep, kind] = share, PHI * math.sqrt(max(share * (1 - share), 1e-4) / (KEPT * SHOTS * COPIES))
-    return out
+                q[0], q[1] = q[1], q[0]
+            mean = np.clip(q @ levels + outside * reads + scatter * draws.normal(size=COPIES), 0, 1)
+            kept = round(KEPT * SHOTS)
+            shares[prep, kind] = list(draws.binomial(kept, mean) / kept)
+    return assess(shares, PHI * 0.5 / math.sqrt(KEPT * SHOTS) / 2)
 
 
 def plan() -> dict[str, Any]:
+    """How often each verdict falls, over simulated jobs."""
+    seed = qrng_seeds.resolve(PLAN_SEED)[0]
+    rows: dict[str, dict[str, float]] = {}
+    worst = 0.0
+    for scatter in (0.0, SCATTER):
+        for size in SIZES:
+            for place in PLACES if size != "none" else ("level 2",):
+                for second in SECOND_READS:
+                    draws = np.random.default_rng([seed, len(rows)])
+                    found = [planned(size, place, second, scatter, draws) for _ in range(TRIALS)]
+                    tally = collections.Counter(row["outcome"] for row in found)
+                    where = "" if size == "none" else f", {place}"
+                    rows[f"scatter {scatter}: {size}{where}; level 2 reads 1 in {second}"] = {
+                        k: round(v / TRIALS, 4) for k, v in sorted(tally.items())
+                    }
+                    if size == "none" or place != "level 2":
+                        worst = max(worst, tally["level 2"] / TRIALS)
     return {
-        "schema": "iqm-level2-plan-v1",
+        "schema": "iqm-level2-plan-v2",
+        "seed": PLAN_SEED,
+        "trials": TRIALS,
         "shots": SHOTS,
         "kept": KEPT,
-        "expected": {
-            f"{cause}; {device}": {
-                "outcome": row["outcome"],
-                "star": row["rows"][STAR],
-                "preparations_with_level_2": row["preparations_with_level_2"],
-            }
-            for cause in CAUSES
-            for device in DEVICES
-            for row in [assess(planned(cause, device))]
-        },
+        "largest_rate_of_a_false_level_2": worst,
+        "rates": rows,
     }
 
 
@@ -298,7 +321,14 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
         "calibration_set": calibration.set_id,
         "patch": list(patch),
         "expected_runtime": round(runtime, 3),
-        "decision": {"present": PRESENT, "absent": ABSENT, "sigmas": SIGMAS, "phi": PHI, "separation": SEPARATION},
+        "decision": {
+            "level_2": LEVEL_2,
+            "outside": OUTSIDE,
+            "sigmas": SIGMAS,
+            "phi": PHI,
+            "separation": SEPARATION,
+            "swapped": SWAPPED,
+        },
         "plan": plan(),
         "cost": {"adopted": {"max_credits": MAX_CREDITS}},
     }
@@ -332,24 +362,31 @@ def analyze(directory: Path, case_dir: Path) -> dict[str, Any]:
     for file in ("cases.json", "prediction.json"):
         if (directory / file).read_bytes() != (case_dir / file).read_bytes():
             raise iqm_records.RecordError(f"{directory.name}/{file} differs from the case")
-    counts: dict[tuple[str, str], list[int]] = {}
-    for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
+    if run.job["compilation"]["calibration_set_id"] != run.row["options"]["calibration_set_id"]["garnet"]:
+        raise iqm_records.RecordError(f"{directory.name}: the job ran on another calibration set")
+    shares: dict[tuple[str, str], list[float]] = {}
+    kept = []
+    for row, measured in sorted(
+        zip(run.row["circuits"], run.completed_measurements(), strict=True), key=lambda pair: str(pair[0]["file"])
+    ):
         name = Path(row["file"]).stem[: -len("-c0")]
         kind = next(k for k in READINGS if name.endswith(f"-{k}"))
-        read = np.asarray(measured["m"])[:, CENTER]
-        total = counts.setdefault((name[: -len(kind) - 1], kind), [0, 0])
-        total[0] += int(read.sum())
-        total[1] += len(read)
-    shares = {
-        key: (n / total, PHI * math.sqrt(max(n / total * (1 - n / total), 1e-4) / total))
-        for key, (n, total) in counts.items()
-    }
+        read = np.asarray(measured["m"])
+        if read.ndim != 2 or read.shape[1] != 4 or not np.isin(read, (0, 1)).all():
+            raise iqm_records.RecordError(f"{row['file']}: not four bits per shot")
+        shares.setdefault((name[: -len(kind) - 1], kind), []).append(float(read[:, CENTER].mean()))
+        kept.append(len(read))
+    if {len(v) for v in shares.values()} != {COPIES}:
+        raise iqm_records.RecordError(f"{directory.name}: a cell lacks a copy")
+    found = [v for row in shares.values() for v in row]
+    shot = PHI * math.sqrt(sum(v * (1 - v) for v in found) / len(found) / min(kept))
     return {
-        "schema": "iqm-level2-analysis-v1",
+        "schema": "iqm-level2-analysis-v2",
         "run": directory.name,
         "billed_seconds": run.billed_seconds,
-        **assess(shares),
-        "ones": {f"{p} {k}": round(v, 4) for (p, k), (v, _) in sorted(shares.items())},
+        "least_shots_kept": min(kept),
+        **assess(shares, shot),
+        "ones": {f"{p} {k}": [round(v, 4) for v in row] for (p, k), row in sorted(shares.items())},
     }
 
 
