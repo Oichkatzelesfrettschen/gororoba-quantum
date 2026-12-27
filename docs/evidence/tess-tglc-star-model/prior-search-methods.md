@@ -16,16 +16,20 @@ under its own prediction record before a number of the search changes.
 | Stetzler et al. 2025, a shift-and-stack algorithm applied to detection catalogs | arXiv 2509.26279v1 | documents repository, sha256 `494ee3f1fd1d` | arXiv nonexclusive |
 | Lawler et al. 2018, how to use the OSSOS survey simulator | arXiv 1802.00460v2 | documents repository, sha256 `6402cee70d7d` | arXiv nonexclusive |
 
-| Package | Version read | License | Python | State under the repository's Python 3.14 |
+| Package | Version read | License | Python | Under Python 3.14 |
 |---|---|---|---|---|
-| KBMOD | commit `127d0abe5e5f` | BSD-style | 3.11 to 3.13 | refused by its version limit; its formulas are re-implemented |
-| tess-asteroids | 1.5.1, wheel sha256 `c61e54d67a9f` | MIT | 3.9 to 3.12 | refused by its version limit (measured: pip finds no version); its formulas are re-implemented |
-| Sorcha | commit `69eeb9382e34` | GPLv3 for named modules, GPLv3 or BSD for the rest | 3.9 and later | installs with assist, rebound, spiceypy and healpy; its GPLv3 modules stay out of this MIT tree |
-| ADAM Core | commit `d2a108307b7a` | MIT, with BSD 3-Clause modules | 3.11 to 3.14 | installs from its compiled wheel; propagation needs a separate provider |
+| KBMOD | commit `127d0abe5e5f` | BSD-style | 3.11 to 3.13 | its declared limit excludes 3.14; no install was tried |
+| tess-asteroids | 1.5.1, wheel sha256 `c61e54d67a9f` | MIT | 3.9 to 3.12 | pip finds no version under its declared limit (measured) |
+| Sorcha | commit `69eeb9382e34` | GPLv3 for named modules, GPLv3 or BSD for the rest | 3.9 and later | no install was tried; it needs assist, rebound, spiceypy and healpy, and its GPLv3 modules stay out of this MIT tree |
+| ADAM Core | commit `d2a108307b7a` | MIT, with BSD 3-Clause modules | 3.11 to 3.14 | no install was tried; it ships a compiled wheel, and propagation needs a separate provider |
+
+None of the four packages is installed or vendored here: each was read as source at the version listed. An install in
+the shared environment, or a function written anew from the formula where a license or a version limit stands in the
+way, belongs to the proposed use that needs it.
 
 Reading coverage: the Han, maximum-likelihood, Lawler and package findings were each located by search and read at the
 cited places; of Stetzler, sections 2 to 5 were read; of Messenger, sections II to IV; of the multi-year paper,
-sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a stronger statement.
+sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger statement.
 
 ## Vetoes that are independent of the summed score
 
@@ -42,12 +46,14 @@ sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a strong
   percent with the errors widened, against the 98 percent Han et al. report for known objects; that read assigns
   most of the disagreement to the scattered-light ramp of one segment, in the linear flux the rule reads. The fifth
   read finds that the share of the clipped score in that segment, set against its share of the weight, separates
-  reversed maxima from sources better than the flux chi-square does. What the published vetting adds to those reads
-  is the rule of 60 percent without the strongest segment, the rejection of edge artifacts, the rejection of
-  detections that repeat at one detector row on several CCDs, and the local S/N within 50 pixels; three of the four
-  highest forward peaks of camera 3 CCD 2 lie within 100 pixels of an edge (from their coordinates, read after the
-  search). Refuted as an addition here if the
-  reversed maxima pass the 60 percent rule and the edge rule at the rate of injected sources.
+  reversed maxima from sources better than the flux chi-square does. The rule of 60 percent without the strongest
+  segment adds nothing here: from the six score sums and weights of the retained segment tables, with the segment of
+  largest score sum removed, 97 to 100 percent of the reversed maxima keep 60 percent of their score, as the
+  injected sources do (exploratory, read without a record). What the published vetting still adds is the rejection
+  of edge artifacts, whose width Han et al. leave unstated, the rejection of detections that repeat at one detector
+  row on several CCDs, and the local S/N within 50 pixels; three of the four highest forward peaks of camera 3
+  CCD 2 lie within 100 pixels of an edge (from their coordinates, read after the search). Refuted as an addition
+  here if reversed maxima and injected sources pass an edge rule of a width fixed beforehand at like rates.
 - **[P]** KBMOD drops per-epoch values outside the median plus or minus 2 sigma-G of a track's light curve, with
   sigma-G equal to 0.7413 times the interquartile range (`filters/sigma_g_filter.py`), and fits a brightness to the
   science and variance curves of a candidate (`filters/brightness_filters.py`); the clipping also runs on the card
@@ -66,9 +72,10 @@ sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a strong
   `_create_scattered_light_model`). Its default background is a linear
   model in a 2-day window with sigma clipping, and it masks the target by its pixel response before the fit.
 - **[P]** The maximum-likelihood paper fits background, scattered light and pointing jitter by least squares under a
-  smooth absolute-value loss before its matched filter (its section III.1), and surmises that objects of low
-  velocity are sometimes removed by its background subtraction (its section IV.1). Han et al. state that a point
-  source keeps 90 percent of its flux at 1 pixel per day under their temporal median.
+  smooth absolute-value loss before its matched filter (its section 3.1), and names self-subtraction as the most
+  likely reason it misses objects that are faint and far, whose parallax carries them the least distance (its
+  section 5). Han et al. state that a point source keeps 90 percent of its flux at 1 pixel per day under their
+  temporal median.
 - **[I]** The last third of the first orbit of sector 19 holds a scattered-light ramp that the temporal median of
   the search cannot sample ([segment reads](orbit-split-contrast/RESULT.md)). A low-rank spatial model of each frame,
   fitted with the track masked, removes a ramp that is smooth in space whatever its course in time. Refuted here if
@@ -82,10 +89,10 @@ sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a strong
   circular orbit, for prograde orbits to 60 degrees of inclination at 22 to 150 au; 5e10 trial paths a field.
 - **[P]** The multi-year paper defines the squared distance of two trajectories as the mean over images of the
   squared offset in units of the point-spread width (its Eq. 1); two orbits under 1/N apart stack to nearly equal
-  significance, and near 1 their significances decorrelate (its section II.2). It sets grid spacing by a largest
-  allowed squared distance to the nearest grid point (its section IV.3) and finds that the density of trial orbits
+  significance, and near 1 their significances decorrelate (its section 2.2). It sets grid spacing by a largest
+  allowed squared distance to the nearest grid point (its section 4.3) and finds that the density of trial orbits
   rises as the third to fourth power of the time span, which motivates a search in stages: short spans at a low
-  threshold, then dense long spans on the regions that pass (its section VIII.1).
+  threshold, then dense long spans on the regions that pass (its section 8.1).
 - **[P]** Messenger, Prix and Papa give the number of randomly placed templates that cover a space of volume V with
   confidence eta at mismatch m in n dimensions: N = ln(1 - eta) / ln(1 - m^(n/2) V_n / V), with V_n the volume of
   the unit ball (their Eq. 14). A random bank needs fewer templates than the A_n-star lattice from n = 6 at
@@ -123,8 +130,8 @@ sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a strong
   half at V = 21.6. They state that injection and recovery tests remain future work and make no population estimate.
 - **[P]** The maximum-likelihood paper injects a grid of moving sources spaced 20 by 80 pixels into the raw data,
   runs its whole background subtraction and matched filter on them, and reads recovery against magnitude and
-  velocity (its section IV.1); its filter is the trajectory convolved with the pixel response, pointing jitter
-  included (its section III.2).
+  velocity (its section 4.1); its filter is the trajectory convolved with the pixel response, pointing jitter
+  included (its section 3.2).
 - **[I]** The recovery of injected sources by flux and distance at one false-alarm threshold
   ([background box size](background-box-size/RESULT.md)) is the measurement that the published TESS discovery survey lacks.
 - **[P]** Lawler et al. list what a survey publishes so that a population model can be tested against it: every
