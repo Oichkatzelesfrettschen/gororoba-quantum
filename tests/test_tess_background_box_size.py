@@ -867,6 +867,46 @@ class Pilot(unittest.TestCase):
             bbs.pilot(tables, {13: one, 17: other})
 
 
+class KnownBodyCondition(unittest.TestCase):
+    def test_a_body_is_read_at_the_reference_and_kept_where_a_peak_stands_within_the_radius(self) -> None:
+        def body(name: str, column: float, row: float, on: str = "true") -> dict[str, str]:
+            return {"name": name, "V": "21.0", "column": f"{column}", "row": f"{row}", "on_science_pixels": on}
+
+        bodies = [
+            body("A", 100.0, 50.0),
+            body("B", 100.0, 50.0, "false"),
+            body("C", 300.0, 300.0),
+            body("D", 500.0, 9.0),
+        ]
+        peaks = {
+            # A: 6.0 at 3.6 pixels and a larger peak at 5 pixels, outside; C: a peak under 5; D: none.
+            15: [(6.0, 103.0, 52.0, "33"), (9.0, 100.0, 55.0, "33"), (4.9, 300.0, 301.0, "33")],
+            # A keeps a peak at 4.0 pixels exactly; C has a strong one, which does not make it read.
+            7: [(4.2, 100.0, 54.0, "33"), (8.0, 300.0, 300.0, "33")],
+            9: [(7.0, 100.0, 54.1, "33")],
+        }
+        lines = [line.split("\t") for line in bbs.body_condition(bodies, peaks).splitlines()]
+        self.assertEqual(
+            lines[0], ["name", "V", "column", "row", "snr_b15", "snr_b9", "snr_b7", "read", "kept_b9", "kept_b7"]
+        )
+        self.assertEqual(lines[1], ["A", "21.0", "100.0", "50.0", "6.0000", "", "4.2000", "True", "False", "True"])
+        self.assertEqual(lines[2], ["C", "21.0", "300.0", "300.0", "4.9000", "", "8.0000", "False", "", ""])
+        self.assertEqual(lines[3], ["D", "21.0", "500.0", "9.0", "", "", "", "False", "", ""])
+        with self.assertRaisesRegex(ValueError, "reference"):
+            bbs.body_condition(bodies, {7: peaks[7]})
+
+    def test_the_retained_reads_fail_seven_on_one_body_of_ccd_three_and_hold_on_ccd_four(self) -> None:
+        def rows(folder: Path) -> list[dict[str, str]]:
+            return [r for r in bbs.read(folder / "known-body-condition.tsv") if r["read"] == "True"]
+
+        third, fourth = rows(TABLES), rows(TABLES.with_name("tables-ccd4"))
+        self.assertEqual(len(third), 3)
+        self.assertEqual([r["name"] for r in third if r["kept_b7"] != "True"], ["523746 (2014 UT114)"])
+        self.assertTrue(all(r["kept_b9"] == r["kept_b11"] == "True" for r in third))
+        self.assertEqual(len(fourth), 5)
+        self.assertTrue(all(r["kept_b7"] == r["kept_b9"] == "True" for r in fourth))
+
+
 class PeakTables(unittest.TestCase):
     def test_largest_peaks_and_core_maxima_order_values_as_numbers(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:

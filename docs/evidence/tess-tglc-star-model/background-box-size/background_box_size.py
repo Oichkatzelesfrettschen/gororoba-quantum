@@ -10,6 +10,7 @@ Usage: python background_box_size.py faint ENGINE_ARGS...
        python background_box_size.py missing TABLES [--check]
        python background_box_size.py subset OUT VARIANT TABLES SIZE [PLACES]
        python background_box_size.py pilot TABLES [--check]
+       python background_box_size.py bodies KNOWN_BODIES TABLES SIZE=ADMIT...
 
 faint runs blind_search_ccd.py with the grid7 flux factors FAINT in place of its own, which every box size recovers
 nearly whole; ENGINE_ARGS are that script's arguments, with --variant V4 for the 15 by 15 box and --variant V4bN for
@@ -62,8 +63,11 @@ over the retained LIFTED size on the pilot's cores, with the effect a one-sided 
 TABLES/pilot/pilot-controls.tsv, the pilot sizes TABLES also holds against those retained tables value by value; the
 command exits nonzero where a control value differs or the run holds no control.
 
-tables and trace read their gzipped peak tables through the process pool, one file a worker from two files up. The
-whole serial run of score over five sizes of 256 injections takes 6 ms on the build host. calibrate draws every
+bodies writes TABLES/known-body-condition.tsv from the catalogued bodies of a CCD (known-bodies.tsv of the engine) and
+the forward peaks of an admit3 output a size: the condition of the amendment to record 20, in body_condition().
+
+tables, trace and bodies read their gzipped peak tables through the process pool, one file a worker from two files
+up. The whole serial run of score over five sizes of 256 injections takes 6 ms on the build host. calibrate draws every
 resampling first, in the generator's order, and maps the worlds through the pool (serial: 0.5 s for five sizes).
 """
 
@@ -165,6 +169,9 @@ MISSING_COLUMNS = (
 # The lowest score the scan of missing() gives an injection that the smaller box does not list, and its step.
 TIP_LOWEST, TIP_STEP = 1.0, 0.01
 SIGN_WORLD = "null, signs flipped"
+# The amendment to record 20: a known body with a forward snr peak of BODY_SNR or more within BODY_RADIUS pixels of its
+# place at the reference size must have a forward peak within that radius at a size the rule proposes.
+BODY_RADIUS, BODY_SNR = 4.0, 5.0
 PILOT_COLUMNS = ("box_px", "against_px", "source", "cores", "injections", "net_gain", "error", "t", "detectable")
 CONTROL_COLUMNS = ("box_px", "cores", "maxima_equal", "injections", "scores_equal")
 LAW_COLUMNS = (
@@ -762,6 +769,37 @@ def forward_peaks(admit: Path) -> list[tuple[float, float, float, str]]:
     return [(float(r["value"]), float(r["column"]), float(r["row"]), r["delta_au"]) for r in rows]
 
 
+def body_condition(bodies: Rows, peaks: dict[int, list[tuple[float, float, float, str]]]) -> str:
+    """One row a catalogued body on the science pixels: the largest forward snr peak within BODY_RADIUS pixels of its
+    place at each size (empty where the peak lists hold none); read, whether that peak reaches BODY_SNR at the
+    reference, which is where the condition reads the body; and, for a body it reads, whether each other size keeps a
+    peak there. A size meets the condition on a CCD where every body read keeps a peak; a CCD without a body read
+    leaves it not evaluable."""
+    if REFERENCE not in peaks:
+        raise ValueError("the reference size")
+    sizes = sorted(peaks, reverse=True)
+    others = [s for s in sizes if s != REFERENCE]
+    lines = [
+        "\t".join(
+            ("name", "V", "column", "row", *(f"snr_b{s}" for s in sizes), "read", *(f"kept_b{s}" for s in others))
+        )
+    ]
+    for body in bodies:
+        if body["on_science_pixels"] != "true":
+            continue
+        column, row = float(body["column"]), float(body["row"])
+        best = {
+            s: max((p[0] for p in peaks[s] if math.hypot(p[1] - column, p[2] - row) <= BODY_RADIUS), default=math.nan)
+            for s in sizes
+        }
+        read_here = best[REFERENCE] >= BODY_SNR
+        cells = [body["name"], body["V"], body["column"], body["row"]]
+        cells += ["" if math.isnan(best[s]) else f"{best[s]:.4f}" for s in sizes]
+        cells += [str(read_here), *(str(not math.isnan(best[s])) if read_here else "" for s in others)]
+        lines.append("\t".join(cells))
+    return "\n".join(lines) + "\n"
+
+
 def trace(peaks: dict[int, list[tuple[float, float, float, str]]], limits: dict[int, float]) -> str:
     """The table of new-peaks.tsv from the forward peaks and the threshold of each size."""
 
@@ -857,6 +895,12 @@ def main() -> None:
         peaks = ordered_map(forward_peaks, list(admits.values()), min_items=2)
         text = trace(dict(zip(admits, peaks, strict=True)), limits)
         (Path(args[0]) / "new-peaks.tsv").write_text(text)
+        print(text, end="")
+    elif command == "bodies" and len(args) >= 3 and all("=" in a for a in args[2:]):
+        admits = {int(size): Path(path) for size, path in (a.split("=", 1) for a in args[2:])}
+        peaks = ordered_map(forward_peaks, list(admits.values()), min_items=2)
+        text = body_condition(read(Path(args[0])), dict(zip(admits, peaks, strict=True)))
+        (Path(args[1]) / "known-body-condition.tsv").write_text(text)
         print(text, end="")
     elif command == "score" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
         tables = Path(args[0])

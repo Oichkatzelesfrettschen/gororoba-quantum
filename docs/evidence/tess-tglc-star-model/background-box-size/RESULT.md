@@ -1,7 +1,7 @@
 # Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size stays open between 7 and 9 pixels
 
-Records: [PREDICTION.md](PREDICTION.md) (twenty records with their times; records 1 to 11 and 13 to 16 were not committed before
-their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, record 19 before the 9 by 9 output of CCD 4 it reads, and record 20 before the sixteen-core run began, with an amendment pushed while it ran). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
+Records: [PREDICTION.md](PREDICTION.md) (twenty-one records with their times; records 1 to 11 and 13 to 16 were not committed before
+their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, record 19 before the 9 by 9 output of CCD 4 it reads, and record 20 before the sixteen-core run began, with an amendment pushed while it ran; record 21 is committed before the frames of its CCD were binned). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
 [fixed_track_reads.py](fixed_track_reads.py). Engine: the variants V4b5 to V4b21 of [blind_search_ccd.py](../blind_search_ccd.py), V4
 with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1. Evidence class:
 measured, RTX 4090 workstation, engine at sha256 bfcf3c540f0f3a53 with the box half-width replaced at run time (see "The named
@@ -434,7 +434,7 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
 - **7 by 7 leads 9 by 9 on both CCDs**, by 2.3 and 3.2 errors of the paired difference. On CCD 3 the lead is narrow: the
   bar of a tie is 2.0 errors, and a resampling of the cores takes 9 by 9 in a third of its draws. The reading that 9 by 9
   leads rested on T, a fitted tail.
-- **Injections without a score do not carry the result, and bound it on CCD 4.** A search lists the largest peaks of a
+- **Injections without a score do not carry the result.** A search lists the largest peaks of a
   core, so an injection that prints no score lies under its core's list, and the net gain drops it: 8 of 256 at 7 against
   15 on CCD 3 and 34 of 256 on CCD 4 (11 scored at 7 by 7 alone, 5 at 15 by 15 alone, 18 at neither).
   [paired-missing.tsv](tables/paired-missing.tsv) ([CCD 4](tables-ccd4/paired-missing.tsv)) puts them back: one scored at
@@ -447,7 +447,8 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
   2.80 at 7 by 7 for it to miss the pass level, a fall of 0.48 in the log for the least of them, where the largest fall
   among the 222 injections scored at both sizes is 0.15. The seven that 9 by 9 alone scores would have to fall under
   4.12 for the lead of 7 over 9 to become a tie, 0.13 against a largest observed fall of 0.07; on CCD 3 the one such
-  injection would have to fall by 0.30 against 0.06. Forced scores at the injected places would replace these
+  injection would have to fall by 0.30 against 0.06. The scored injections are cut by the same lists and the unscored
+  ones are the low ones, so the comparison is weakest where it is closest, at 0.13 against 0.07. Forced scores at the injected places would replace these
   comparisons with values; no table holds them.
 - **The rule of record 20 takes 7 by 7 on both CCDs.** Its family is 7, 9 and 11 (the amendment to the record). Resampling the
   cores ([rule-calibration.tsv](tables/rule-calibration.tsv), [CCD 4](tables-ccd4/rule-calibration.tsv)) it takes 7 in 0.653 and
@@ -458,10 +459,19 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
   the typical core maximum. 5 by 5 gains 3.5 percent there and recovers 25 fewer injections at its own R than 15 by 15, which no
   count of one draw separates from scatter. 5 by 5 is scored and stays outside the family of the rule: the review rules it out as
   a default on tail grounds (shell thresholds recover 162 of 256 against 187), and 7 by 7 gains more besides.
-- **Known bodies: the condition is not read yet.** The rule proposes a size only where every known body with a forward peak
-  of snr 5 or more at 15 by 15 keeps a forward peak within 4 pixels at that size. Record 12 found that the three bodies
-  recovered above R at 15 by 15 on CCD 4 keep their forward peaks at 7 by 7; the bodies between snr 5 and R have no
-  retained 15 by 15 score, so the condition as amended is open on both CCDs and is read with the next CCD.
+- **Known bodies: 7 by 7 fails the condition on CCD 3, on the remnant of a body the search does not track.**
+  [known-body-condition.tsv](tables/known-body-condition.tsv) ([CCD 4](tables-ccd4/known-body-condition.tsv)) reads the
+  condition of the amendment from the forward peak lists: the largest forward peak within 4 pixels of each catalogued
+  body. On CCD 4 the five bodies it reads (2003 VS2, 2010 WD81, Chaos, 2003 UP292 and 2018 RW137) keep their peaks at 9
+  and at 7. On CCD 3 it reads three: 2007 XV50 and 1996 TQ66 keep their peaks at every size, and 523746 (2014 UT114),
+  with a peak of 5.24 at 3.9 pixels at 15 by 15, has 5.20 at 11, 4.96 at 9 and none at 7 or 5. That body is a Centaur
+  15.0 au from the spacecraft, inside the 30 au at which the search's distances begin, and the admit table of the
+  15 by 15 search gives it no peak within its 2 pixels. The peak is what the search leaves of a body it does not track,
+  near the end of its core's list (which ends at 4.77 at 15 by 15 and 4.88 at 7 by 7), while on its catalogued track
+  the body's forced score rises from 17.5 at 15 by 15 to 19.6 at 7 by 7 ([known-bodies.tsv](tables/known-bodies.tsv)).
+  By the letter of the amendment, at the radius its note fixed before this read, 7 by 7 does not meet the condition
+  on CCD 3, and 9 and 11 do. The rule takes 7 by 7 on both CCDs and so proposes no size. A condition on the forced
+  score of a body in place of a listed peak would be another rule and is not adopted here.
 - **Flux is not what the rule ranks.** A smaller box returns less of an injected amplitude (median 0.813 at 15 by 15 and 0.732 at
   7 by 7, [fixed-track-summary.tsv](tables/fixed-track-summary.tsv)), so photometry at a size under 15 needs its own calibration.
 
@@ -619,7 +629,8 @@ earlier revision, whose `faint` is the one committed:
 - 13 by 13 and the sizes above 15 have a faint-injection search of sixteen cores and none of a whole CCD; so have 5 by 5
   and 11 by 11 on CCD 4.
 - An injection under the peak list of its core has no score. The net gain drops it, and
-  [paired-missing.tsv](tables/paired-missing.tsv) bounds what it could move.
+  [paired-missing.tsv](tables/paired-missing.tsv) shows how far such injections would have to fall to change a result.
+- The known-body condition reads peak lists, so a body near the end of a list can pass or fail by the list.
 - The fixed-track reads cover CCD 3 and, for records 12 and 18, CCD 4; the box median with a hole covers the eight cores of column 3, at places the 7 by 7 search
   chose. The mask reads take masked pixels of the raw cube and of the residual, and say nothing of a pixel that is live and
   wrong.

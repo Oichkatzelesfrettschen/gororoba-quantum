@@ -79,7 +79,7 @@ places, ran 24 mutations and six null constructions. Each finding and its dispos
 | 8 | The four predictions are scored as written | survives; the result gives t of (d). The reader adds that the intervals of (a), (c) and (d) hold zero, and the result says so |
 | 9 | Result text: the lead of 7 over 9 overstated on CCD 3, "in the bulk of the null", "falls with every step", 64 cores for CCD 4, four stale lines | survives: each sentence rewritten against its table |
 | 10 | Mutations of the near-in radius, of the statistic filter on the reversed pass and of two edges of the rule pass the tests | survives: the fixture puts the peak at the radius exactly with a larger one a little beyond and a robust row in the reversed pass; edge cases of the rule at a lead of 2.0 errors and at equal gains |
-| 11 | The calibration loop runs 0.5 s serially against the 100 ms rule; the retained replays carry no audit marker | survives for the loop: the resamplings are drawn first and the worlds map through the pool, with the same bytes. The marker is a boundary: the file's retained replays predate this change without it, and the file runs in 2.5 s |
+| 11 | The calibration loop runs 0.5 s serially against the 100 ms rule; the retained replays carry no audit marker | survives for the loop: the resamplings are drawn first and the worlds map through the pool, with the same bytes. The marker is a boundary: the file's retained replays predate this change without it, and the file's time is given under the last reviewer |
 
 Beyond the claims the reader derived that white noise on a flat background predicts a loss at every smaller box (-0.048
 at 7 by 7 for a median, by simulation) with the optimum at the largest box, the opposite of the measurement; a background
@@ -114,3 +114,30 @@ a gain at 7 that turns to a loss above 15, and the two-parameter fit is not iden
 change of depth at a fixed false-alarm rate only where the null scales with the core maximum and keeps its tail shape,
 which the result leaves open; the weakest lines are the intervals that hold zero. Record 21 carries the sharper lines
 it asks of the next CCD: the order of the sizes, the pass with missing injections put back, and the sign-flip null.
+
+## Commits after the second reader
+
+The second reader read the head that resolves the first reader's findings. Later commits had no local reader before the
+last reviewer and are the part the hosted reader is pointed at: the camera option of the engine with the folder and
+known-body paths that follow it, `subset` with a places table and `rule_sizes`, the two ratio columns of the
+missing-injection table, the `bodies` command with its two tables, record 21 and the retained run log.
+
+## Last reviewer of the change
+
+The Advisor read the whole session at the head after the second reader's fixes. Nine items, each with its disposition:
+
+| # | Item | Disposition |
+|---|---|---|
+| 1 | The driver of the camera 3 run (outside the repository) accepts a star-model tile only at CCD 4's frame count, so on another count no tile reads whole and the loop spins under the card lock | fixed before the stage began: the count comes from the binned cube, and a batch that leaves no tile whole counts as a failure |
+| 2 | The one hosted round should read the head that holds the camera 3 tables | accepted: the pull request stays a draft until record 21 is scored |
+| 3 | Stale text: the count of records, "bound" beside "neither convention is a bound", the pull-request body, the index row, this section | fixed |
+| 4 | The commits after the second reader had no local reader | stated above and in the pull-request body |
+| 5 | Main moved since the last merge | merged before the push; the seed check reruns on the merged tree |
+| 6 | Camera literals outside the engine file; the control read by its exit status alone | the package and the modules the star-model stages call take the camera from the frames or as an argument, and `compare` refuses another camera; the control table reads one core, 1 of 1 maxima and 4 of 4 scores equal |
+| 7 | The comparison of a tipping score with the scored injections is cut by the same lists | stated in the result, with where it is weakest |
+| 8 | Four items the readers called missing lack a home | the known-body condition is read on both CCDs in this change, and fails at 7 by 7 on CCD 3 by its letter (the result gives the mechanism); forced scores at the injected places, a tail guard inside the rule and the autocovariance of the residual frames go to the work ledger |
+| 9 | The positive control of the Rice and Laughlin reads cannot reach a verdict on its square | another pull request: the control reruns on a larger square cut from frames already held |
+
+The audit-marker boundary of the first reader's finding 11 stands with a corrected number: the test file takes 5 s of
+wall time and 8 s of CPU with the pool's workers, and its longest test under 1 s; its retained replays keep the
+practice the file had before this change.
