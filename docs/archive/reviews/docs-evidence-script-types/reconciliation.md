@@ -47,3 +47,11 @@ The Advisor read both passes and the pull-request text at `022c8d848` and asked 
 | 3 | The pull-request checks leave the readers of `ci/gates.json` unrun | survives; run: `tests/ci/test_gate_derivations.py` and `tests/ci/test_manifest.py`, 11 passed |
 
 The gate on main is rerun after the merge, since main moved while this branch stood.
+
+## Hosted round
+
+Codex read `71bc80ee8` and reported one finding.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | This record had no inbound link, against the rule that a new document gets its map row or an inbound link in the same change | survives; fixed: a row of `docs/archive/reviews/README.md` names it |
