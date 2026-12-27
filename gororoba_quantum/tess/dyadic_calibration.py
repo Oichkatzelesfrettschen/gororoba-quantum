@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -174,6 +175,7 @@ def fwht_1d(values: np.ndarray) -> np.ndarray:
     return out
 
 
+@lru_cache(maxsize=16)
 def _walsh_sequencies(length: int) -> np.ndarray:
     """Return the exact sequency (sign-change count) of each natural-order Hadamard index."""
     bits = length.bit_length() - 1
@@ -191,6 +193,7 @@ def _walsh_sequencies(length: int) -> np.ndarray:
             g ^= g >> shift
             shift <<= 1
         seq[k] = g
+    seq.setflags(write=False)
     return seq
 
 
