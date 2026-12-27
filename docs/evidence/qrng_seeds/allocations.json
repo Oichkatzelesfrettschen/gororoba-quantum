@@ -10,6 +10,13 @@
    "index": 500
   },
   {
+   "path": "scripts/msq_screen_null.py",
+   "name": "SEED",
+   "value": 58729,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 501
+  },
+  {
    "path": "docs/evidence/cd-gram-tail/quadrature.py",
    "name": "SEED",
    "value": 8137,
