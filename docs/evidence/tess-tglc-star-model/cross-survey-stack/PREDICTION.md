@@ -59,3 +59,38 @@ P1 or P2 outside tolerance counts against the mechanism. No threshold moves afte
 
 The AB309 combination in tables/ab309-inputs.tsv is not blind: every per-survey value is read before this
 record. The combination is arithmetic on known numbers and decides nothing.
+
+## Amendment: a seed of its own, and the level
+
+Written 2026-12-27T00:25:01Z, before any run on the new seed.
+
+The seed above is reused from the CCD 3 null. The synthetic world answers a new question, so it takes a seed of
+its own: STACK_WORLD_SEED = 18748, value index 700 of
+docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json, allocated in
+docs/evidence/qrng_seeds/allocations.json. P1 to P6 stand unchanged, thresholds included, and are read a second
+time on the new seed. The first read, on the reused seed, stays in RESULT.md under that label and in
+tables/controls-reused-seed.tsv.
+
+The level is redefined. Pairing every control of one survey with every control of the others reuses draws, so
+(b + 1) / (m + 1) over the m pairings is not a level when the observed value is random. With K the smallest
+control count, the level joins the i-th control of every survey for i < K and is (b + 1) / (K + 1), b of the K
+joint values at or above the observed one; the order of the controls must not depend on their values. The share
+of all pairings at or above the observed value remains as an estimate of the null tail at a fixed value. P6 is
+read on that tail estimate in the form it is registered in, (b + 1) / (m + 1). P6 has no lower falsifier: every
+b from 0 to 14 meets it. It is weak, and P7 is the test of the level.
+
+P7: two surveys with D = 1 each, every N drawn Normal(0, 1), 20,000 trials, K = 10 controls a survey and one
+observed draw a survey in each trial. numpy SeedSequence(seed).spawn(5) gives the four child streams above,
+unchanged and in the same order, and a fifth for P7. That stream draws one array of standard normals of shape
+(20000, 2, 11): trial, survey, and then the observed value at position 0 and the controls at 1 to 10. Both
+pairs of scales read the same normals.
+
+- P7a: with scales (1, 1) the share of trials whose level is at most 1/11 lies between 0.0848 and 0.0970 (1/11
+  within three binomial standard errors). A share outside counts against the matched level.
+- P7b: with scales (1, 1) the share of trials whose all-pairings value (b_all + 1) / 101 is at most 1/101 lies
+  between 0.020 and 0.045 (nominal 0.0099). A share under 0.015 counts against the claim that the pairing is
+  anticonservative.
+- P7c: with scales (1, 0.1) the same share lies between 0.05 and 0.09.
+
+Before this amendment the code of P7 runs on the fifth child stream of the reused seed, to time it and to
+compare it with the level function trial by trial; no share from those runs is read.

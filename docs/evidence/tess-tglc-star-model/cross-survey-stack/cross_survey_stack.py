@@ -1,6 +1,6 @@
 """Shift-and-stack sums of several surveys along one orbit, combined into one detection statistic.
 
-Usage: python cross_survey_stack.py controls OUT_DIR [--check]
+Usage: python cross_survey_stack.py controls OUT_DIR [--reused-seed] [--check]
        python cross_survey_stack.py combine INPUT.tsv OUT.tsv [--check]
        python cross_survey_stack.py need OUT_DIR [--check]
 
@@ -46,8 +46,10 @@ rho = c_Z^2 D_Z / (c_T^2 D_T): a common source gives z_Z = z_T sqrt(rho), any z_
 z_J = (z_T + sqrt(rho) z_Z) / sqrt(1 + rho), and z_J reaches a target from z_Z = (target sqrt(1 + rho) - z_T)
 / sqrt(rho) up; a negative entry means the target holds even with the sharp survey that far below zero.
 
-PREDICTION.md fixes the synthetic world of controls. Its realizations are one matrix product. The only Python
-loop over frames builds the 1,400 stamps, serial at 51 ms on the build host.
+PREDICTION.md fixes the synthetic world of controls and its two seeds: --reused-seed reads it on the registered
+CCD 3 null seed (controls-reused-seed.tsv), the default on a QRNG value of its own, with P7 added. Its
+realizations are one matrix product. The Python loop over frames builds the 1,400 stamps, serial at 51 ms on the
+build host; P7 is read on arrays, and the test file compares it with level trial by trial.
 """
 
 from __future__ import annotations
@@ -284,6 +286,10 @@ Q_LINE = 6.635
 Z_LINE = 4.5
 LEVEL_Z = 4.0
 LEVEL_TAIL = 3.2e-5
+# The seed of the world's second read, one value of a retained QRNG draw; the first read reuses null_seed().
+STACK_WORLD_SEED = 18748
+NULL_TRIALS = 20_000
+NULL_CONTROLS = 10
 
 
 class Survey(NamedTuple):
@@ -354,8 +360,8 @@ class World(NamedTuple):
     lone_b: tuple[tuple[Array, float], tuple[Array, float]]
 
 
-def world() -> World:
-    times, *streams = np.random.SeedSequence(null_seed()).spawn(4)
+def world(seed: int) -> World:
+    times, *streams = np.random.SeedSequence(seed).spawn(4)
     a, b = surveys(times)
     w_a, w_b = (np.concatenate([s[2] for s in world_stamps(survey)]) for survey in (a, b))
     d_a, d_b_unit = float((w_a**2).sum()), float((w_b**2).sum())
@@ -372,6 +378,28 @@ def world() -> World:
     return World(d_a, d_b_unit, variance_b, flux, drawn[0], drawn[1], drawn[2])
 
 
+def null_shares(stream: np.random.SeedSequence, trials: int) -> tuple[float, float, float]:
+    """The shares of P7: trials of two surveys with D = 1 and N ~ Normal(0, 1), one observed value and
+    NULL_CONTROLS controls a survey. The shares at the smallest level are the matched level at scales (1, 1) and
+    the all-pairings value (b + 1) / (m + 1) at scales (1, 1) and (1, 0.1), all on the same normals."""
+    normals = np.random.default_rng(stream).standard_normal((trials, 2, NULL_CONTROLS + 1))
+    d = (1.0, 1.0)
+    observed, controls = normals[:, :, :1], normals[:, :, 1:]
+    found = []
+    for scales in ((1.0, 1.0), (1.0, 0.1)):
+        seen = joint((observed[:, 0, 0], observed[:, 1, 0]), d, scales).z
+        matched = joint((controls[:, 0], controls[:, 1]), d, scales).z
+        pairs = joint((controls[:, 0, :, None], controls[:, 1, None, :]), d, scales).z
+        # The smallest value either form takes is the one with b = 0.
+        found.append(
+            (
+                float((matched < seen[:, None]).all(axis=1).mean()),
+                float((pairs < seen[:, None, None]).all(axis=(1, 2)).mean()),
+            )
+        )
+    return found[0][0], found[0][1], found[1][1]
+
+
 def _table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer, delimiter="\t", lineterminator="\n")
@@ -384,8 +412,10 @@ def _cell(value: float) -> str:
     return f"{value:.6g}"
 
 
-def controls_table() -> str:
-    w = world()
+def controls_table(reused_seed: bool = False) -> str:
+    """P1 to P6 on the world of one seed; the seed of its own adds P7."""
+    seed = null_seed() if reused_seed else STACK_WORLD_SEED
+    w = world(seed)
     scales = (SCALE_A, SCALE_B)
     rows: list[list[str]] = []
 
@@ -432,6 +462,12 @@ def controls_table() -> str:
     record("P6", "level", value, low, high, low <= value <= high or value == floor)
     record("P6", "level_floor", floor, None, None, None)
     within("P6", "bound", float(bound + 1), REALIZATIONS + 1, REALIZATIONS + 1)
+    if not reused_seed:
+        # The fifth child stream; the first four are those of world().
+        matched, paired, unequal = null_shares(np.random.SeedSequence(seed).spawn(5)[4], NULL_TRIALS)
+        within("P7a", "share_level_at_floor", matched, 0.0848, 0.0970)
+        within("P7b", "share_pairings_at_floor", paired, 0.020, 0.045)
+        within("P7c", "share_pairings_at_floor", unequal, 0.05, 0.09)
     return _table(("prediction", "quantity", "value", "low", "high", "outcome"), rows)
 
 
@@ -516,10 +552,13 @@ def emit(path: Path, text: str, check: bool) -> int:
 
 
 def main(argv: Sequence[str]) -> int:
-    args = [a for a in argv if a != "--check"]
-    check = len(args) != len(argv)
+    args = [a for a in argv if a not in ("--check", "--reused-seed")]
+    check, reused_seed = "--check" in argv, "--reused-seed" in argv
     if len(args) == 2 and args[0] == "controls":
-        return emit(Path(args[1]) / "controls.tsv", controls_table(), check)
+        name = "controls-reused-seed.tsv" if reused_seed else "controls.tsv"
+        return emit(Path(args[1]) / name, controls_table(reused_seed), check)
+    if reused_seed:
+        raise SystemExit(__doc__)
     if len(args) == 3 and args[0] == "combine":
         return emit(Path(args[2]), combine_table(Path(args[1])), check)
     if len(args) == 2 and args[0] == "need":

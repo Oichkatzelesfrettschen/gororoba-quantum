@@ -381,6 +381,25 @@ class Gather(unittest.TestCase):
         self.assertAlmostEqual(n, float(found_n[0]))
 
 
+class NullShares(unittest.TestCase):
+    def test_the_array_form_equals_level_trial_by_trial(self) -> None:
+        stream = np.random.SeedSequence(css.null_seed()).spawn(5)[4]
+        trials = 300
+        normals = np.random.default_rng(stream).standard_normal((trials, 2, css.NULL_CONTROLS + 1))
+        floor = 1 / (css.NULL_CONTROLS + 1)
+        counts = []
+        for scales in ((1.0, 1.0), (1.0, 0.1)):
+            matched = paired = 0
+            for row in normals:
+                observed = float(css.joint(list(row[:, 0]), (1.0, 1.0), scales).z)
+                value, share, count = css.level(observed, [(own[1:], 1.0) for own in row], scales)
+                self.assertEqual(count, css.NULL_CONTROLS)
+                matched += value <= floor
+                paired += share == 0
+            counts.append((matched / trials, paired / trials))
+        self.assertEqual(css.null_shares(stream, trials), (counts[0][0], counts[0][1], counts[1][1]))
+
+
 class Retained(unittest.TestCase):
     def test_every_table_equals_its_recomputation_and_check_sees_a_changed_cell(self) -> None:
         for name in COMMANDS:
