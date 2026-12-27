@@ -4273,6 +4273,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/label_shifts.json",
+      "name": "core-kernel-label-shifts-first-job",
+      "seconds": 12.0,
+      "replays": [
+        "results/live/2026-12-26T055754.280399Z/label_shifts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py --plan results/live/2026-12-26T055754.280399Z --check results/live/2026-12-27T015643.317361Z/simulation.json",
+      "name": "core-kernel-label-shifts-plan",
+      "seconds": 20.0,
+      "replays": [
+        "results/live/2026-12-27T015643.317361Z/simulation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,

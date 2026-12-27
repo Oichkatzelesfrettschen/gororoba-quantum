@@ -1,0 +1,192 @@
+{
+ "schema": "kernel-label-shifts-v1",
+ "run": "2026-12-26T055754.280399Z",
+ "family": "kernel_echo_frames",
+ "collect_sha256": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926",
+ "excluded_placements": [],
+ "random frames": {
+  "cells": [
+   "echo off, placement 0",
+   "echo off, placement 1",
+   "echo off, placement 2",
+   "echo off, placement 3",
+   "echo off, placement 4",
+   "echo on, placement 0",
+   "echo on, placement 1",
+   "echo on, placement 2",
+   "echo on, placement 3",
+   "echo on, placement 4"
+  ],
+  "contrast": [
+   0.3916,
+   0.363,
+   0.3018,
+   0.206,
+   0.3074,
+   0.4145,
+   0.3848,
+   0.3872,
+   0.235,
+   0.3314
+  ],
+  "variances_label_frame_time": [
+   [
+    0.0026,
+    0.0133,
+    0.0
+   ],
+   [
+    0.0061,
+    0.0277,
+    0.0
+   ],
+   [
+    -0.0004,
+    0.0871,
+    0.0
+   ],
+   [
+    -0.0077,
+    0.0964,
+    0.0
+   ],
+   [
+    0.0005,
+    0.0331,
+    0.0
+   ],
+   [
+    0.0001,
+    0.0073,
+    0.0
+   ],
+   [
+    0.0017,
+    0.0116,
+    0.0
+   ],
+   [
+    -0.0003,
+    0.0067,
+    0.0
+   ],
+   [
+    0.005,
+    0.0522,
+    0.0
+   ],
+   [
+    0.0033,
+    0.0262,
+    0.0
+   ]
+  ],
+  "wrong_signs_of_64": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "reading": "each frame redraws the shift",
+  "cells_divided": 10,
+  "share_label": 0.055,
+  "share_frame": 0.945,
+  "share_time": 0.0
+ },
+ "identity frame": {
+  "cells": [
+   "echo off, placement 0",
+   "echo off, placement 1",
+   "echo off, placement 2",
+   "echo off, placement 3",
+   "echo off, placement 4",
+   "echo on, placement 0",
+   "echo on, placement 1",
+   "echo on, placement 2",
+   "echo on, placement 3",
+   "echo on, placement 4"
+  ],
+  "contrast": [
+   0.3718,
+   0.3195,
+   0.2094,
+   0.1808,
+   0.3147,
+   0.3862,
+   0.3719,
+   0.3813,
+   0.2368,
+   0.3189
+  ],
+  "variances_label_frame_time": [
+   [
+    0.0202,
+    0.0,
+    0.0032
+   ],
+   [
+    0.0627,
+    0.0,
+    -0.0028
+   ],
+   [
+    0.7186,
+    0.0,
+    -0.0043
+   ],
+   [
+    0.2076,
+    0.0,
+    -0.0249
+   ],
+   [
+    0.0233,
+    0.0,
+    -0.0064
+   ],
+   [
+    0.0112,
+    0.0,
+    0.0005
+   ],
+   [
+    0.0254,
+    0.0,
+    0.003
+   ],
+   [
+    0.0136,
+    0.0,
+    0.0003
+   ],
+   [
+    0.0638,
+    0.0,
+    -0.0083
+   ],
+   [
+    0.0391,
+    0.0,
+    0.0027
+   ]
+  ],
+  "wrong_signs_of_64": [
+   0,
+   0,
+   9,
+   3,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

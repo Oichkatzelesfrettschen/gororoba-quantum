@@ -1,0 +1,196 @@
+{
+ "schema": "kernel-label-shifts-plan-v1",
+ "first_job": "2026-12-26T055754.280399Z",
+ "placements": 4,
+ "seed_source": {
+  "script": "scripts/kernel_label_shifts_rule.py",
+  "flag": "PLAN_SEED",
+  "experiment": "kingston-kernel-label-shifts-plan",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#901"
+  ]
+ },
+ "trials": 1000,
+ "rows": {
+  "normal: label 0.0, frame 1.0, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.979,
+    "open": 0.021
+   },
+   "share_frame_5_50_95_percent": [
+    0.88,
+    1.01,
+    1.21
+   ]
+  },
+  "normal: label 0.15, frame 0.85, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.969,
+    "open": 0.031
+   },
+   "share_frame_5_50_95_percent": [
+    0.73,
+    0.85,
+    1.02
+   ]
+  },
+  "normal: label 0.3, frame 0.7, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.536,
+    "open": 0.464
+   },
+   "share_frame_5_50_95_percent": [
+    0.59,
+    0.71,
+    0.85
+   ]
+  },
+  "normal: label 0.45, frame 0.55, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.058,
+    "frames leave the shift": 0.011,
+    "open": 0.931
+   },
+   "share_frame_5_50_95_percent": [
+    0.44,
+    0.55,
+    0.71
+   ]
+  },
+  "normal: label 0.7, frame 0.3, time 0.0": {
+   "rates": {
+    "frames leave the shift": 0.896,
+    "open": 0.104
+   },
+   "share_frame_5_50_95_percent": [
+    0.21,
+    0.31,
+    0.43
+   ]
+  },
+  "normal: label 1.0, frame 0.0, time 0.0": {
+   "rates": {
+    "frames leave the shift": 1.0
+   },
+   "share_frame_5_50_95_percent": [
+    -0.08,
+    0.0,
+    0.09
+   ]
+  },
+  "normal: label 0.0, frame 0.7, time 0.3": {
+   "rates": {
+    "each frame redraws the shift": 0.043,
+    "open": 0.957
+   },
+   "share_frame_5_50_95_percent": [
+    0.58,
+    0.71,
+    0.84
+   ]
+  },
+  "normal: label 0.0, frame 0.0, time 1.0": {
+   "rates": {
+    "the shift moves in time": 1.0
+   },
+   "share_frame_5_50_95_percent": [
+    -0.11,
+    -0.0,
+    0.11
+   ]
+  },
+  "heavy tails: label 0.0, frame 1.0, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.974,
+    "open": 0.024,
+    "too little to divide": 0.002
+   },
+   "share_frame_5_50_95_percent": [
+    0.88,
+    1.0,
+    1.2
+   ]
+  },
+  "heavy tails: label 0.15, frame 0.85, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.942,
+    "open": 0.058
+   },
+   "share_frame_5_50_95_percent": [
+    0.7,
+    0.86,
+    1.05
+   ]
+  },
+  "heavy tails: label 0.3, frame 0.7, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.602,
+    "open": 0.397,
+    "too little to divide": 0.001
+   },
+   "share_frame_5_50_95_percent": [
+    0.56,
+    0.73,
+    0.89
+   ]
+  },
+  "heavy tails: label 0.45, frame 0.55, time 0.0": {
+   "rates": {
+    "each frame redraws the shift": 0.128,
+    "frames leave the shift": 0.016,
+    "open": 0.854,
+    "the shift moves in time": 0.001,
+    "too little to divide": 0.001
+   },
+   "share_frame_5_50_95_percent": [
+    0.43,
+    0.58,
+    0.75
+   ]
+  },
+  "heavy tails: label 0.7, frame 0.3, time 0.0": {
+   "rates": {
+    "frames leave the shift": 0.786,
+    "open": 0.212,
+    "too little to divide": 0.002
+   },
+   "share_frame_5_50_95_percent": [
+    0.2,
+    0.33,
+    0.47
+   ]
+  },
+  "heavy tails: label 1.0, frame 0.0, time 0.0": {
+   "rates": {
+    "frames leave the shift": 0.987,
+    "too little to divide": 0.013
+   },
+   "share_frame_5_50_95_percent": [
+    -0.11,
+    0.0,
+    0.11
+   ]
+  },
+  "heavy tails: label 0.0, frame 0.7, time 0.3": {
+   "rates": {
+    "each frame redraws the shift": 0.042,
+    "open": 0.958
+   },
+   "share_frame_5_50_95_percent": [
+    0.57,
+    0.7,
+    0.84
+   ]
+  },
+  "heavy tails: label 0.0, frame 0.0, time 1.0": {
+   "rates": {
+    "the shift moves in time": 1.0
+   },
+   "share_frame_5_50_95_percent": [
+    -0.11,
+    0.0,
+    0.11
+   ]
+  }
+ }
+}

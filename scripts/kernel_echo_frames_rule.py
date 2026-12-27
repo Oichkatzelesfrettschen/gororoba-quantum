@@ -283,9 +283,9 @@ def collected(entry: dict[str, Any], names: set[str]) -> list[dict[str, Array]]:
     return [{name: np.rint(laws[name][p] * family.SHOTS) for name in names} for p in range(placements.pop())]
 
 
-def assignment(counts: dict[str, Array]) -> list[float]:
+def assignment(counts: dict[str, Array], copies: int = family.COPIES) -> list[float]:
     """Share of right readings by wire, the lesser of the two prepared bits."""
-    total = [np.sum([counts[f"{family.READ}-{bit}-c{n}"] for n in range(family.COPIES)], axis=0) for bit in (0, 1)]
+    total = [np.sum([counts[f"{family.READ}-{bit}-c{n}"] for n in range(copies)], axis=0) for bit in (0, 1)]
     zero = [[family.selector_zero(t, wire) for wire in range(family.WIRES)] for t in total]
     return [round(min(low, 1 - high), 4) for low, high in zip(*zero, strict=True)]
 

@@ -1,0 +1,81 @@
+"""The label shift circuits and the split of their error (scripts/kernel_label_shifts_rule.py)."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_label_shifts_rule as rule  # noqa: E402
+
+import kernel_echo_frames as earlier  # noqa: E402
+import kernel_label_shifts as family  # noqa: E402
+
+RUN = ROOT / "results/live/2026-12-26T055754.280399Z"
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def test_every_circuit_keeps_the_law_of_its_source_and_every_block_holds_each_form_once() -> None:
+    rows = family.circuits()
+    require(len(rows) == len({c.name for c in rows}) == 78, f"{len(rows)} circuits")
+    laws = {s: earlier.law(earlier.source_of(family.KIND, s).circuit) for s in family.SIGNS}
+    for n, circuit in enumerate(rows):
+        block = n // 26
+        require(circuit.name.endswith(f"-c{block}"), f"{circuit.name} in block {block}")
+        if not circuit.name.startswith(family.READ):
+            want = laws[circuit.name.split("-")[1]]
+            require(np.allclose(earlier.law(circuit), want, atol=1e-9), circuit.name)
+
+
+def test_copies_are_one_circuit_and_forms_differ() -> None:
+    rows = {c.name: c for c in family.circuits()}
+    one = [rows[family.name_of("plus", "on", 3, copy)] for copy in range(family.COPIES)]
+    require(one[0] == one[1] == one[2], "the copies differ")
+    require(one[0] != rows[family.name_of("plus", "on", 4, 0)], "two frames give one circuit")
+
+
+@pytest.mark.parametrize("want", [(0.05, 0.0, 0.0), (0.0, 0.05, 0.0), (0.0, 0.0, 0.05), (0.02, 0.03, 0.01)])
+def test_the_components_return_the_planted_variances(want: tuple[float, float, float]) -> None:
+    draws = np.random.default_rng(52475)  # index 902 of docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json
+    found = []
+    for _ in range(300):
+        c = 1 + np.sqrt(want[0]) * draws.normal(size=(1, 1, rule.LABELS))
+        c = c + np.sqrt(want[1]) * draws.normal(size=(family.FORMS, 1, rule.LABELS))
+        c = c + np.sqrt(want[2]) * draws.normal(size=(family.FORMS, family.COPIES, rule.LABELS))
+        right = draws.binomial(128, np.clip((1 + 0.35 * c) / 2, 0, 1))
+        found.append(rule.components(right, 128 - right))
+    require(bool(np.allclose(np.mean(found, axis=0), want, atol=0.002)), f"{np.mean(found, axis=0)} for {want}")
+
+
+@pytest.mark.parametrize(
+    ("cell", "reading"),
+    [
+        ((0.05, 0.95, 0.0), "each frame redraws the shift"),
+        ((0.8, 0.2, 0.0), "frames leave the shift"),
+        ((0.1, 0.2, 0.7), "the shift moves in time"),
+        ((0.0, 0.75, 0.25), "open"),
+        ((0.45, 0.55, 0.0), "open"),
+    ],
+)
+def test_readings(cell: tuple[float, float, float], reading: str) -> None:
+    require(rule.judge(np.array([cell] * 8))["reading"] == reading, reading)
+
+
+def test_cells_without_scatter_are_left_out() -> None:
+    cells = np.array([(0.0, 0.05, 0.0)] * 3 + [(0.004, 0.0, -0.003)])
+    require(rule.judge(cells)["cells_divided"] == 3, "a cell without scatter was divided")
+    require(rule.judge(cells[1:])["reading"] == "too little to divide", "two cells gave a reading")
+
+
+def test_the_first_job_replays() -> None:
+    want = json.loads((RUN / "label_shifts.json").read_text(encoding="utf-8"))
+    require(rule.analyze(RUN) == want, "label_shifts.json differs from its replay")

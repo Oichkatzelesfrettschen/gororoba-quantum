@@ -2290,6 +2290,20 @@
    "value": 1802,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
    "index": 20
+  },
+  {
+   "path": "gororoba_quantum/kernel_label_shifts.py",
+   "name": "FRAME_SEED",
+   "value": 7339,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 900
+  },
+  {
+   "path": "tests/test_kernel_label_shifts.py",
+   "name": "default_rng",
+   "value": 52475,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 902
   }
  ],
  "runtime": [
@@ -3748,6 +3762,30 @@
    "script": "scripts/iqm_link_check.py",
    "flag": "JOBS",
    "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 901,
+   "value": 8639,
+   "script": "scripts/kernel_label_shifts_rule.py",
+   "flag": "PLAN_SEED",
+   "experiment": "kingston-kernel-label-shifts-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 903,
+   "value": 31207,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-27T015643.317361Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 904,
+   "value": 20224,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-27T015643.317361Z"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",

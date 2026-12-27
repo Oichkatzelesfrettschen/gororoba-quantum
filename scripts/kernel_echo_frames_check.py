@@ -1,4 +1,4 @@
-"""Admission check of a kernel_echo_frames plan, the --check of scripts/approved_run.sh.
+"""Admission check of a kernel_echo_frames or kernel_label_shifts plan, the --check of scripts/approved_run.sh.
 
 RUN names the directory of the plan. The plan is admitted if it holds the circuits of the case on its device and delay,
 at least FEWEST placements lie on the spider and off the excluded qubits without sharing one, every sx, x and cz they
@@ -20,16 +20,20 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import kernel_echo_frames_rule as rule  # noqa: E402
 
-import kernel_echo_frames as family  # noqa: E402
+import kernel_echo_frames  # noqa: E402
+import kernel_label_shifts  # noqa: E402
 
 # Charge of a job beside its shots, and of a shot beside its delay and gates. They meet the charges of 30 retained
 # static jobs on ibm_kingston within 0.6 s.
 OPENING_SECONDS, SHOT_SECONDS = 2.1, 9.2e-6
 WRONG = 0.08  # greatest calibrated share of wrong readings of a bit; the rule excludes a placement at 0.10
 Gate = tuple[str, tuple[int, ...]]
+FAMILIES: dict[str, Any] = {m.FAMILY: m for m in (kernel_echo_frames, kernel_label_shifts)}
 
 
-def failures(record: dict[str, Any], length: dict[Gate, int], dt: float, names: set[str]) -> list[str]:
+def failures(
+    record: dict[str, Any], length: dict[Gate, int], dt: float, names: set[str], family: Any = kernel_echo_frames
+) -> list[str]:
     """length: time in dt by gate name and qubits, a cz under both orders; names: the circuits of the case."""
     groups = [g for g in record["groups"] if g["group"] == family.FAMILY]
     if len(record["groups"]) != 1 or not groups:
@@ -112,7 +116,8 @@ def main() -> int:
         if row is not None and row.duration
     }
     length |= {(name, qubits[::-1]): time for (name, qubits), time in length.items() if len(qubits) == 2}
-    found = failures(record, length, target.dt, {c.name for c in family.circuits()})
+    family = FAMILIES[record["groups"][0]["group"]]
+    found = failures(record, length, target.dt, {c.name for c in family.circuits()}, family)
     for line in found:
         print(f"{family.FAMILY} check: {line}", file=sys.stderr)
     if not found:
