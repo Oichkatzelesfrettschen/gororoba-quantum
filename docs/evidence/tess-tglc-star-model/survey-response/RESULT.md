@@ -58,7 +58,7 @@ This is an inequality for the observed lattice. It needs no assumption
 about why a score is missing. Interpreting the rank as a probability
 still requires comparable noise and selection.
 
-Noise also changes which night looks best. On the 214 complete nights
+Scaling by nightly dispersion changes which night looks best. On the 214 complete nights
 divide every score by the larger of one and the standard deviation of
 all 289 scores that night. Including the target keeps the operation
 symmetric. The maximum moves to BTJD 2906.836 with score 4.832 and
@@ -120,8 +120,12 @@ to the fit.
 | [Tautenburg 2023](tautenburg-pixels.json) | The CADC HTML inventory links four 15-second ESA frames. All four positions lie 75.84 to 102.02 arcsec beyond the detector. | The archive target 2023 AX falls inside every frame. Dropping distortion changes the predicted position by under 0.18 pixel per axis. The geometric miss supplies no flux limit. |
 
 The [joint maximum](archive-joint.json) uses identical angular offsets across
-the 17 usable frames. Only 50 control tracks survive and four reach the
-target. The optical subset gives 6/221. Neither result extends the orbit.
+17 nominally complete apertures. Nine are uncalibrated NEWFIRM
+measurements. Only 50 control tracks survive and four reach the target.
+The registered archive rank is unresolved. Its best possible resolution
+is 1/51. The optical subset alone gives 6/221. Neither extends the orbit.
+Reproject the infrared images with the TNX distortion and repeat with
+flat fields and bad-pixel masks before interpreting their extreme values.
 IRSA supplied the PTF images and masks, SDSS supplied the five frames,
 NOIRLab supplied 23 raw frames and MPC supplied site coordinates. The
 records bind the image identifiers and file digests.
@@ -195,12 +199,21 @@ and removed. Require at least 35 positive-weight nights at every point
 on a grid spaced by 32 arcsec, in both time senses. All 1,305 survive.
 The [controls](far-center-controls.json) include both senses at each
 of 80 offsets and the reversed center. The largest score is 5.489.
-The [forward maximum](far-center-home.json) is 3.415 on the second
+The reversed center sets a lower bound on the bar. The rank counts only
+the 80 displaced positions, which have both senses. The [forward maximum](far-center-home.json) is 3.415 on the second
 reference path with added east rate. Omitting the dense night lowers
 that window to 3.043. The largest low-distance score is 3.210 on the
 west arm without that night. The target stays below the registered bar.
 The descriptive upper rank is 64/81. Maximizing controls over both
 senses while scoring the forward target alone favors the controls.
+
+The [post-opening check](far-center-sensitivity.json) maximizes over the
+forward sense alone at all 81 positions. The rank changes to 45/81.
+The registration requires at least 35 supported nights per position
+after the omission. Different positions can use different nights.
+Restrict each trajectory to its intersection of nights across positions.
+All 1,305 still qualify. The maximum becomes 3.189 against a displaced
+maximum of 5.814 and ranks 66/81. Neither change reverses the decision.
 
 Adding a perfectly aligned flux F to a fixed map changes its score by
 F√ΣQ. All nine windows clear the bar in all 64 linear trials per
@@ -223,8 +236,8 @@ comes from the earlier correct pipeline. The replay tests geometry only.
 ## Reproduction and next discriminating observations
 
 Run from the repository root with the pinned interpreter. DATA names the
-sector 19 camera 1 CCD 4 directory. ARCHIVE holds the named survey files
-and ptf and tautenburg subdirectories. The archive records list source endpoints.
+sector 19 camera 1 CCD 4 directory. ARCHIVE contains the named survey files
+plus ptf and tautenburg subdirectories. The archive records list source endpoints.
 
 ```sh
 set -eu
@@ -238,6 +251,7 @@ D=docs/evidence/tess-tglc-star-model/survey-response
 "$PYTHON" "$D/observer_geometry.py" --data "$DATA" --check "$D/observer-geometry.json"
 "$PYTHON" "$D/far_windows.py" --data "$DATA" --check "$D/far-windows.json"
 "$PYTHON" "$D/far_centers.py" "$DATA" --open
+"$PYTHON" "$D/far_centers.py" "$DATA" --sensitivity
 "$PYTHON" "$D/held_seasons.py" "$DATA/astrometry"
 "$PYTHON" "$D/night_centroid.py" --data "$DATA" --check "$D/night-centroid.json"
 "$PYTHON" "$D/star_transfer.py" "$ARCHIVE"
@@ -246,6 +260,11 @@ D=docs/evidence/tess-tglc-star-model/survey-response
 "$PYTHON" "$D/tautenburg_pixels.py" --data "$ARCHIVE/tautenburg" --check "$D/tautenburg-pixels.json"
 "$PYTHON" "$D/archive_joint.py" "$ARCHIVE"
 ```
+
+Compare standard output with the corresponding JSON file using
+`cmp` for tail_transfer, far_centers, held_seasons, star_transfer,
+refraction and archive_joint. The other commands check their own
+records. Keep the original archive inventory as a pre-retrieval record.
 
 The next pilot crosses 384 site, phase, speed, flux and distance cases
 per detector with stage, box and profile. Run it before transporting the

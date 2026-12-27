@@ -33,7 +33,7 @@ def bank(geo):
     return states
 
 
-def sample(top, weight, path, omit, opened):
+def sample(top, weight, path, omit, opened, common=False):
     """Require minimum support on both selections. Select by weights alone before accessing scores."""
     h = top.shape[1] // 2
     f.require(top.shape == weight.shape == (len(path[0]), 2 * h + 1, 2 * h + 1), "map shape")
@@ -45,6 +45,9 @@ def sample(top, weight, path, omit, opened):
     index = np.arange(len(top))
     q = weight[index, y, x].astype(float)
     present = (q > 0) & np.isfinite(q)
+    if common:
+        present = np.broadcast_to(present.all(axis=1, keepdims=True), present.shape).copy()
+        q = np.where(present, q, 0)
     present[:, :, omit] = False
     good = (present.sum(-1) >= 35).all(-1)
     selected = np.flatnonzero(fits)[good]
@@ -61,7 +64,7 @@ def sample(top, weight, path, omit, opened):
     return selected, cells, both(a), both(q)
 
 
-def collect(data, field, reverse, opened, geo, states):
+def collect(data, field, reverse, opened, geo, states, common=False):
     label = field + ("-reversed" if reverse else "")
     with np.load(data / "ztf" / f"{label}-maps.npz") as archive:
         t, weight, top = archive["times"], archive["weight"], archive["top"]
@@ -80,7 +83,7 @@ def collect(data, field, reverse, opened, geo, states):
         for rate in RATES:
             group = "anchor" if abs(rate) <= 1.9 else ("east" if rate > 0 else "west")
             labels.append((field + "_" + kind + "_" + group, state[4], rate, len(paths) - 1))
-    selected, cells, a, q = sample(top, weight, np.concatenate(paths), dense, reverse or opened)
+    selected, cells, a, q = sample(top, weight, np.concatenate(paths), dense, reverse or opened, common)
     return dict(labels=[labels[i] for i in selected], cells=cells, a=a, q=q, digest=hashlib.sha256(top).hexdigest())
 
 
@@ -180,9 +183,38 @@ def score(pairs, opened):
     )
 
 
+def sensitivity(data):
+    """Post-opening forward ranks with the same search on target and controls."""
+    f.require(run(data, True) == json.loads((HERE / "far-center-home.json").read_text()), "home replay differs")
+    out = {}
+    for common in (False, True):
+        scores = np.full(len(GRID), -np.inf)
+        counts = {}
+        for field in f.FIELDS:
+            geo = stack.Geometry(field, data / "ztf", data / "binned")
+            store = collect(data, field, False, True, geo, bank(geo), common)
+            counts[field] = len(store["labels"])
+            if counts[field]:
+                scores = np.maximum(scores, (store["a"] / np.sqrt(store["q"])).max((0, 1)))
+        metrics = {}
+        if all(counts.values()):
+            f.require(np.isfinite(scores).all(), "invalid forward maximum")
+            metrics = dict(
+                target=float(scores[HOME]),
+                control_max=float(np.delete(scores, HOME).max()),
+                rank=float((scores >= scores[HOME]).sum() / len(scores)),
+            )
+        out["identical_nights_per_track" if common else "individual_support"] = dict(tracks=counts, **metrics)
+    return out
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
-    parser.add_argument("--open", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--open", action="store_true")
+    modes.add_argument("--sensitivity", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(run(args.data, args.open), indent=1, allow_nan=False))
+    print(
+        json.dumps(sensitivity(args.data) if args.sensitivity else run(args.data, args.open), indent=1, allow_nan=False)
+    )

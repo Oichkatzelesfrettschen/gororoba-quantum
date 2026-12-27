@@ -86,3 +86,18 @@ def test_paired_rank_and_linear_gain(tmp_path, monkeypatch):
     result = fc.run(tmp_path, True)
     np.testing.assert_equal(result["above_bar"], False)
     np.testing.assert_allclose(result["paired_upper_rank"], 2 / 81)
+
+
+def test_shared_night_mask_removes_an_exposure_from_every_cell(monkeypatch):
+    monkeypatch.setattr(fc, "GRID", fc.GRID // 32)
+    q = np.ones((37, 9, 9))
+    q[1, 0, 0] = 0
+    path = np.zeros((1, 37, 2))
+    _, _, _, weight = fc.sample(q, q, path, 0, True, common=True)
+    np.testing.assert_equal(weight[0], 36)
+    np.testing.assert_equal(weight[1], 35)
+    q[2, -1, -1] = 0
+    keep, *_ = fc.sample(q, q, path, 0, True, common=True)
+    np.testing.assert_equal(len(keep), 0)
+    keep, *_ = fc.sample(q, q, path, 0, True, common=False)
+    np.testing.assert_equal(keep, [0])

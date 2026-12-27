@@ -122,7 +122,7 @@ def rank_bounds(nights):
         raise ValueError("invalid night matrix")
     best = float(values[:, CENTER].max())
     controls = np.delete(values, CENTER, axis=1)
-    winners = (controls >= best).any(axis=0)
+    winners = (np.isfinite(controls) & (controls >= best)).any(axis=0)
     unknown = (~np.isfinite(controls)).any(axis=0)
     return dict(
         nights=len(values),
