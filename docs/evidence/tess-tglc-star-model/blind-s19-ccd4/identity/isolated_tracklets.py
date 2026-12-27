@@ -89,7 +89,7 @@ for name, obs in track.items():
     else:
         a, b = obs[0], obs[-1]
         dt = (b[0] - a[0]) * 24
-        pos = (
+        pos = (  # noqa: E731
             lambda o: (  # noqa: E731
                 15 * (int(o[3][32:34]) + int(o[3][35:37]) / 60 + float(o[3][38:44]) / 3600),
                 int(o[3][45:47]) + int(o[3][48:50]) / 60 + float(o[3][51:56]) / 3600,

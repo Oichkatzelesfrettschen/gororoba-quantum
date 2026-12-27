@@ -2292,6 +2292,13 @@
    "index": 20
   },
   {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 2218,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 10
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/cross-survey-stack/cross_survey_stack.py",
    "name": "STACK_WORLD_SEED",
    "value": 18748,

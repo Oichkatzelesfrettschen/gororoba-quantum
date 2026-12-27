@@ -6,6 +6,9 @@ Tier T3 by the diff and by its numerics. Each reader was asked to refute the cla
 | Reader | Head | Outcome |
 |---|---|---|
 | agy, `gemini-4-neon-high` | 3a3489e8b | the body confirmed; 9 findings, 3 of them defects of the stack's code |
+| OpenCode Zen, Iceman free | 26d9fb283 | the CCD 4 body confirmed; the color -0.1 is a reading error |
+| agy, `gemini-4-neon-high` | 26d9fb283 | the same reading error found independently; comets missing from the catalog query |
+| agy, `gemini-4-neon-high` | d0c9f93e0 | both confirmations and the resonance hold; 5 findings, all accepted |
 
 The run ended with exit 5: the state file shows two worktrees that other sessions created in the shared repository, and no change to the reviewed tree. The CCD 4 readings did not exist at that head.
 
@@ -25,3 +28,29 @@ The run ended with exit 5: the state file shows two worktrees that other session
 
 Three conjectures of the reader stay untested: that the offset in declination is constant in time and so belongs to the images' frame, that the body's color places it among the very red high-inclination objects, and that the scatter between exposures
 falls once stars of the same cutouts calibrate the flux. All three need star matching in the retained cutouts.
+
+## Second and third readers (head 26d9fb283)
+
+| Finding | Disposition |
+|---|---|
+| g - r = -0.1 leaves out the assumed color of 0.65 | fixed: 0.57 +- 0.22 (985bf0468) |
+| The JPL query leaves out comets | asked again with comets: C/1999 N2 alone, V 31, at least 6,633 arcsec away |
+| A stacked Pan-STARRS1 image without data gives a zero scatter and marks nothing as static | fixed: such an exposure gives no map, with a test (cf0ed089f) |
+| The control's null offsets have mean 0.34 and spread 1.40 | stated beside the target's -0.12 and 1.32 |
+| The Pan-STARRS1 magnitudes share the color error | refuted by injections of known magnitude |
+| A warp is chosen again after an injection, by its weight | boundary: an injected source can only mask pixels of its own warp, which lowers its recovery and leaves the nulls as they are |
+| The tail probability is an extrapolation of a fitted law | boundary: the verdicts require the home cell above every null cell as well, and no result rests on the size of p alone |
+| The files of injected cells carry the bodies in their null cells | boundary: their names say `inject`, and every bar is read from the file without them |
+| The column `btjd` counts from UTC | boundary: every reader of the column in this folder takes it as UTC, and the 69 s to TDB is 0.05 arcsec of the body's motion |
+
+## Fourth reader (head d0c9f93e0)
+
+| Finding | Disposition |
+|---|---|
+| 1. The star calibration counts warps twice, takes exposures without weight and an unweighted median | fixed: each exposure is scaled by its own stars and weighted as the stack weights it. r stays 22.28, g - r moves from 0.52 to 0.45 +- 0.20. For 2018 PO175 the table of the earlier falsification stands in its place |
+| 2. The catalog and tracklet checks, S = 19.32 and 0.25 arcsec have no retained file; a filter on semimajor axis could miss a lost object | fixed: scripts, outputs and digests are retained. The check had compared all 4,475 short-arc objects at their own last night; the text named three of them |
+| 3. The far-peak amendment came one second after the first image, and its bar for two tracks is uneven | fixed: the order is stated as git shows it, and each track pays for two looks. Rewritten before any cell was scored |
+| 4. The errors leave out the measured spread of S | fixed: 1.28 for Pan-STARRS1 and 1.14 for the seasons |
+| 5. Planet centers with system masses, and an epoch 69 s off | fixed and run again: 60 of 60 orbits librate, over 48 to 57 degrees where the first run read 60 to 69 |
+
+The run ended with exit 5 for branch-tracking entries of the shared repository alone. Open from the reader's list: one orbit fitted to all eleven years with the planets in the fit, and the seasons of 2021 to 2025.

@@ -2,8 +2,9 @@
 
     blind_s19_ccd4_resonance.py OUT [--megayears 10] [--orbits 60]
 
-The states of the planets' systems come from JPL Horizons at the epoch of the sample. Two real bodies are
-the controls: Pluto, which librates, and Quaoar at 43 au, which does not. The angle is 3 L - 2 L(Neptune) - longitude of perihelion, barycentric.
+The states of the planets' systems come from JPL Horizons at the epoch of the sample. Two real bodies are the controls:
+Pluto, which librates, and Quaoar at 43 au, which does not. The angle is 3 L - 2 L(Neptune) - longitude of perihelion,
+barycentric.
 """
 
 from __future__ import annotations

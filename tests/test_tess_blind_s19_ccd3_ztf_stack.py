@@ -424,7 +424,7 @@ def test_stacked_flux_and_its_error():
 
 
 def test_spread_of_a_map_reads_shared_noise_and_not_a_bright_source():
-    rng = np.random.default_rng(42244)
+    rng = np.random.default_rng(2218)
     weight = np.full((120, 120), 4.0)
     weight[:20] = 0.0
     top = 2.0 * rng.normal(size=weight.shape)
