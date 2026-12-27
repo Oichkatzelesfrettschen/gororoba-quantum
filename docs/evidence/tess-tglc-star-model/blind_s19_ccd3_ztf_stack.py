@@ -9,7 +9,7 @@ fetch    their difference images and difference PSFs, with sizes and sha256 in F
 prepare  matched-filter maps of each night around the reference path; --reverse, --inject MAG
 search   the largest S over the family at each position; --reverse, --inject MAG; the target cell is withheld
          without --unblind
-verdict  thresholds, recovered injections and, once the target cell is open, the discovery standard's four tests
+verdict  thresholds, recovered injections and, once the target cell is open, the discovery standard's five tests
 
 The records are PREDICTIONS-blind-s19-ccd3-ztf-stack.md and, for ccd4, PREDICTIONS-blind-s19-ccd4-ztf-stack.md.
 Positions live in one gnomonic plane, in arcsec, about the
