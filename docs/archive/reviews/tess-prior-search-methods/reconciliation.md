@@ -52,3 +52,12 @@ held copies settle them as rows 3, 5 and 7 above now state. The record offered t
 while a read of the retained tables shows it passes noise maxima as it passes sources; the record now says so. The
 package table claimed installs and re-implementations that were never made; it now states what was measured and
 what was not tried. The pull-request body described the first commit alone and is rewritten for the whole change.
+
+## Hosted round
+
+One round, on `6a551a11a`.
+
+| Finding | Disposition |
+|---|---|
+| The refuting test of the trial-grid metric rejects coarsening exactly when the present grid is oversampled: a loss under the bound between neighbors shows tolerance, not that the grid is as coarse as it can be | survives; fixed: the test reads the worst loss to the nearest track of a proposed coarser grid, and the saving is refuted when the coarsest admissible grid is no smaller than the present one |
+| Residuals of the efficiency fit that follow the injected distance cannot show a dependence on rate, since the retained lattice confounds distance with position | survives; fixed: such residuals reject the fit in magnitude alone and name no cause, and a rate term needs injections that cross distance with position and flux |

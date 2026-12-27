@@ -103,9 +103,10 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   metric and the relaxed lattice. The metric is measurable from retained data: the loss of forced score of an
   injected source between neighboring trial tracks gives the quadratic form, and the spacing then follows from a
   stated loss. The template counts assume a metric that is flat over a template and smooth overlaps, so pixel
-  rounding and the clipped score make them a guide to spacing and no more. Refuted if the measured loss between
-  neighboring tracks of the present grid already sits under the stated bound in every direction, in which case the
-  grid is as coarse as it can be.
+  rounding and the clipped score make them a guide to spacing and no more. A loss under the bound between
+  neighbors of the present grid shows tolerance and leaves room to coarsen, so the test reads a proposed coarser
+  grid: its worst loss from any track of the trial space to the nearest grid track. Refuted as a saving if the
+  coarsest grid whose worst loss stays under the stated bound holds as many tracks as the present one.
 - **[P]** KBMOD evaluates every trial velocity at every start pixel on the card, keeps the 8 best tracks a pixel,
   and takes its grid spacing from the user; it shares no partial sums between tracks (`search/kernels/kernels.cu`).
 - **[P]** Stetzler et al. replace the pixel sum by a vote over a catalog of per-frame peaks above an S/N floor, and
@@ -143,9 +144,11 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   w = 0.1 magnitude by default (`PPDetectionProbability.py`, a GPLv3 module; the logistic is standard and is
   written anew here).
 - **[I]** A logistic in magnitude fitted to the lattice recoveries of each CCD gives the efficiency in the form both
-  simulators read, with the depth of half recovery and the width as its two numbers a CCD. Refuted if the residuals
-  of the fit follow the injected distance, which would make the efficiency a function of rate as well, as the OSSOS
-  files allow.
+  simulators read, with the depth of half recovery and the width as its two numbers a CCD. Refuted as a fit in
+  magnitude alone if its residuals follow the injected distance. That outcome names no cause: the retained lattice
+  confounds distance with position, and one of its columns holds 33 au injections whose tracks leave the CCD
+  ([record 25](background-box-size/RESULT.md)), so a rate term in the efficiency, as the OSSOS files allow, needs
+  injections that cross distance with position and flux.
 
 ## Linking a one-sector arc
 
