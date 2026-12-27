@@ -335,6 +335,7 @@ class AdmitShellTests(unittest.TestCase):
 
     reverse_shell = (6.0, 5.5, 5.0, 4.5)
     by_distance = {33.0: 7.0, 45.0: 5.2, 60.0: 5.2, 80.0: 5.2}
+    forward_value = 1.0
 
     def build(self, root: Path, shells: bool) -> tuple[Path, Path]:
         binned, out = root / "binned", root / "out"
@@ -350,7 +351,7 @@ class AdmitShellTests(unittest.TestCase):
                     core = f"{i},{j}"
                     plain, sheets = [], []
                     if mode == "forward":
-                        plain = [_row(core, 1, 1.0, 60, 60, 40.0)]
+                        plain = [_row(core, 1, self.forward_value, 60, 60, 40.0)]
                     elif mode == "reverse":
                         top = i == 0 and j == 0
                         values = self.reverse_shell if top else (1.0,) * 4
@@ -390,6 +391,22 @@ class AdmitShellTests(unittest.TestCase):
         self.assertEqual(len(rows) - 1, 256)
         with gzip.open(evidence / "peaks-shells-reverse.tsv.gz", "rt") as handle:
             self.assertEqual(handle.readline().rstrip("\n"), HEADER + "\tshell")
+
+    def test_a_census_without_a_body_admits_a_peak_with_no_nearest_body(self) -> None:
+        self.forward_value = 8.0
+        with tempfile.TemporaryDirectory() as folder:
+            census = Path(folder) / "known-bodies.tsv"
+            census.write_text(b.KNOWN.read_text().splitlines()[0] + "\n")
+            with mock.patch.object(b, "known_path", return_value=census):
+                text, evidence = self.run_admit(False)
+        rows = [line.split("\t") for line in (evidence / "admission.tsv").read_text().splitlines()]
+        named = [dict(zip(rows[0], row, strict=True)) for row in rows[1:]]
+        self.assertEqual(len(named), 64)
+        self.assertEqual(
+            {(r["nearest_known"], r["nearest_px"], r["identification"]) for r in named}, {("-", "inf", "new candidate")}
+        )
+        self.assertEqual((evidence / "known-bodies-recovered.tsv").read_text().count("\n"), 1)
+        self.assertIn("forward robust peaks above R: 64", text)
 
     def test_a_pass_without_shell_rows_scores_against_the_single_threshold(self) -> None:
         text, evidence = self.run_admit(False)

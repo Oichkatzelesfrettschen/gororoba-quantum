@@ -1879,6 +1879,9 @@ def admit_cmd(binned, out, evidence, detector="stage2", variant=None):
     known = [dict(zip(table[0].split("\t"), line.split("\t"), strict=True)) for line in table[1:]]
 
     def nearest(row):
+        # A field whose census holds no slow body names none and leaves the distance infinite.
+        if not known:
+            return "-", math.inf
         best = min(
             known,
             key=lambda k: math.hypot(float(k["column"]) - float(row["column"]), float(k["row"]) - float(row["row"])),
