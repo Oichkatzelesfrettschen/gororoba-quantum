@@ -1,0 +1,127 @@
+"""Tests of the orbit contrast of blind-search peaks."""
+
+from __future__ import annotations
+
+import gzip
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+FOLDER = ROOT / "docs/evidence/tess-tglc-star-model/orbit-split-contrast"
+sys.path.insert(0, str(FOLDER))
+
+import orbit_contrast as oc  # noqa: E402
+
+HEADER = (
+    "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\torbit1\torbit2\tshare1"
+)
+
+
+def peak(
+    value: float, column: int, row: int, delta: float, o1: float, o2: float, share: float, statistic: str = "snr"
+) -> str:
+    robust = math.sqrt(share) * o1 + math.sqrt(1.0 - share) * o2
+    cells = (
+        "0,0",
+        "1",
+        statistic,
+        f"{value:.4f}",
+        column,
+        row,
+        f"{delta:.3f}",
+        "0",
+        "0",
+        f"{robust:.4f}",
+        f"{o1:.4f}",
+        f"{o2:.4f}",
+        f"{share:.4f}",
+    )
+    return "\t".join(map(str, cells))
+
+
+class Contrast(unittest.TestCase):
+    def test_a_constant_source_has_no_contrast_and_a_one_orbit_peak_has_all_of_it(self) -> None:
+        for share in (0.3, 0.5, 0.62):
+            amplitude = 9.0
+            row = {
+                "orbit1": str(amplitude * math.sqrt(share)),
+                "orbit2": str(amplitude * math.sqrt(1 - share)),
+                "share1": str(share),
+            }
+            self.assertAlmostEqual(oc.contrast(row), 0.0, places=12)
+            row["robust"] = str(amplitude)
+            self.assertLess(oc.identity_gap(row), 1e-12)
+        one = {"orbit1": "8.0", "orbit2": "0.0", "share1": "0.5", "robust": str(8.0 * math.sqrt(0.5))}
+        self.assertAlmostEqual(oc.contrast(one), 8.0 * math.sqrt(0.5), places=12)
+        self.assertLess(oc.identity_gap(one), 1e-12)
+
+    def test_the_kolmogorov_smirnov_statistic_of_equal_and_of_disjoint_samples(self) -> None:
+        a = [k / 50 for k in range(50)]
+        d, p = oc.kolmogorov_smirnov(a, a)
+        self.assertEqual(d, 0.0)
+        self.assertEqual(p, 1.0)
+        d, p = oc.kolmogorov_smirnov(a, [v + 10.0 for v in a])
+        self.assertEqual(d, 1.0)
+        self.assertLess(p, 1e-9)
+        d, _ = oc.kolmogorov_smirnov([0.0, 1.0, 2.0, 3.0], [1.5, 2.5])
+        self.assertAlmostEqual(d, 0.5)
+
+    def write(self, folder: Path) -> None:
+        reverse = [
+            peak(6.0, 10, 10, 80.0, 4.0, 4.5, 0.5),
+            peak(5.4, 30, 30, 33.0, 4.0, 3.0, 0.5),
+            peak(9.0, 50, 50, 33.0, 6.0, 6.0, 0.5, "robust"),
+        ]
+        forward = [peak(5.6, 70, 70, 33.0, 5.0, 2.0, 0.4)]
+        grid7 = [
+            peak(7.0, 101, 100, 33.0, 5.0, 5.0, 0.5),
+            peak(6.5, 100, 101, 33.0, 4.0, 5.0, 0.5),
+            peak(5.2, 200, 200, 45.0, 3.5, 3.6, 0.5),
+            peak(8.0, 300, 300, 33.0, 6.0, 5.0, 0.5),
+        ]
+        for mode, body in (("reverse", reverse), ("forward", forward), ("grid7", grid7)):
+            with gzip.open(folder / f"peaks-{mode}.tsv.gz", "wt") as handle:
+                handle.write("\n".join([HEADER, *body]) + "\n")
+        (folder / "injections-grid7.tsv").write_text("column\trow\n100\t100\n200\t200\n400\t400\n")
+
+    def test_extract_keeps_the_snr_rows_over_the_floor_and_the_best_row_near_each_injection(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            self.write(folder)
+            lines = [line.split("\t") for line in oc.extract(folder).splitlines()]
+            self.assertEqual(tuple(lines[0]), oc.PEAK_COLUMNS)
+            self.assertEqual(
+                [(line[0], line[2]) for line in lines[1:]],
+                [("reverse", "6.0000"), ("forward", "5.6000"), ("injection", "7.0000")],
+            )
+
+    def test_the_table_refuses_rows_whose_robust_score_is_not_its_orbit_parts(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            rows = [
+                dict(
+                    zip(
+                        oc.PEAK_COLUMNS,
+                        ("reverse", "0,0", "6.0", "1", "1", "80.0", "6.5000", "4.0", "4.5", "0.5"),
+                        strict=True,
+                    )
+                )
+            ]
+            (folder / "peaks-x.tsv").write_text("\t".join(oc.PEAK_COLUMNS) + "\n" + "\t".join(rows[0].values()) + "\n")
+            with self.assertRaisesRegex(SystemExit, "differs from its orbit parts"):
+                oc.table(folder)
+
+
+@pytest.mark.audit
+class RetainedContrast(unittest.TestCase):
+    def test_the_retained_table_is_the_recomputation(self) -> None:
+        self.assertEqual((FOLDER / "tables" / "contrast.tsv").read_text(), oc.table(FOLDER / "tables"))
+
+
+if __name__ == "__main__":
+    unittest.main()
