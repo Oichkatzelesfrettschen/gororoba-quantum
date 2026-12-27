@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from qiskit import QuantumCircuit, qpy
+
 from run_archive import open_archive
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,14 @@ ANGLE = "2026-12-27T044443.777443Z"
 ARCHIVES = {
     ECHO: "0e9f9fbe3abec5ee42b8000522daf1341e66d599b0ef6d21ecc7896694f574c7",
     ANGLE: "89feb68a5f6df8e0bb547172145093b3a3088e09165ab1c3b0f70a94e0320688",
+}
+RECORDS = {
+    ECHO: "58631918b768798b037e2d3c091effe6ae40c062a6aa5d3c97a564dfe2c279c2",
+    ANGLE: "701531194615190d9802c048aebe3550a5730dcd7c49dbdf23d99a33ca5debfe",
+}
+TIMINGS = {
+    ECHO: "69de9bf4d195482f0fcf5d342da28f85be8274d280fcc3ab7604c062a35081b0",
+    ANGLE: "4eece628cd19b6e79ec99a425fa28f947a9d7aeeb270461499af2ad2bd85a8c1",
 }
 COUPLER = frozenset((39, 53))
 CORRECTION = 0.14
@@ -62,7 +71,10 @@ def corrections(source: QuantumCircuit, angle: float) -> QuantumCircuit:
 
 def source_data(root: Path, key: str) -> tuple[dict[str, QuantumCircuit], dict[str, Any]]:
     run = root / "results/live" / key
-    record = json.loads((run / "record.json").read_bytes())
+    record_bytes = (run / "record.json").read_bytes()
+    if hashlib.sha256(record_bytes).hexdigest() != RECORDS[key]:
+        raise ValueError(f"{key}: retained record digest differs")
+    record = json.loads(record_bytes)
     if len(record["submission"]["jobs"]) != 1:
         raise ValueError(f"{key}: expected a single retained job")
     (group,) = record["groups"]
@@ -82,11 +94,17 @@ def source_data(root: Path, key: str) -> tuple[dict[str, QuantumCircuit], dict[s
         raise ValueError(f"{key}: source member identities are ambiguous")
     data = dict(zip(members, circuits, strict=True))
     raw = run / "raw" / job["job_id"]
-    index = json.loads((raw / "acquisition-index.json").read_bytes())
-    metadata = (raw / "result_metadata.json").read_bytes()
+    index_path, metadata_path = raw / "acquisition-index.json", raw / "result_metadata.json"
+    if any(
+        not path.resolve(strict=True).is_relative_to(run.resolve(strict=True)) for path in (index_path, metadata_path)
+    ):
+        raise ValueError(f"{key}: source timing path escapes the run directory")
+    index = json.loads(index_path.read_bytes())
+    metadata = metadata_path.read_bytes()
     if (
         index["job_id"] != job["job_id"]
-        or hashlib.sha256(metadata).hexdigest() != index["files"]["result_metadata.json"]
+        or hashlib.sha256(metadata).hexdigest() != TIMINGS[key]
+        or index["files"]["result_metadata.json"] != TIMINGS[key]
     ):
         raise ValueError(f"{key}: source timing metadata digest differs")
     chunks = json.loads(metadata)["executor"]["chunk_timing"]
@@ -94,6 +112,8 @@ def source_data(root: Path, key: str) -> tuple[dict[str, QuantumCircuit], dict[s
     evidence = {
         "run": key,
         "archive_sha256": ARCHIVES[key],
+        "record_sha256": RECORDS[key],
+        "timing_sha256": TIMINGS[key],
         "placements": [replica["initial_layout"] for replica in group["replicas"]],
         "pubs": len(expected),
         "recorded_distinct_windows": len(set(windows)),

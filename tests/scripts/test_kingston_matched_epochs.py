@@ -4,11 +4,13 @@
 
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
 from kingston_matched_epochs import (
     CORRECTION,
+    ECHO,
     EPOCHS,
     MIN_EPOCHS,
     PUBS_PER_EPOCH,
@@ -16,6 +18,7 @@ from kingston_matched_epochs import (
     corrections,
     manifest,
     paired_line,
+    source_data,
     timed_epochs,
 )
 from qiskit import QuantumCircuit
@@ -128,3 +131,11 @@ def test_reject_missing_template_with_full_pub_count(design: dict[str, Any]) -> 
     design["pubs"][-1]["template_id"] = design["pubs"][-2]["template_id"]
     with pytest.raises(ValueError, match="complete template set"):
         timed_epochs(design, {"chunk_timing": chunks}, names)
+
+
+def test_archive_record_digest_precedes_path_binding(tmp_path: Path) -> None:
+    run = tmp_path / "results/live" / ECHO
+    run.mkdir(parents=True)
+    (run / "record.json").write_text('{"submission": {"jobs": [{"job_id": "../../other"}]}}')
+    with pytest.raises(ValueError, match="retained record digest differs"):
+        source_data(tmp_path, ECHO)
