@@ -253,6 +253,25 @@ def test_fetch_refuses_a_redirect_off_the_allow_list(tmp_path):
         region.Fetcher(tmp_path, Opener(), floor=0).get("a", "https://example.org/data")
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://irsa.ipac.caltech.edu.example.org/data",
+        "https://irsa.ipac.caltech.edu@example.org/data",
+        "http://irsa.ipac.caltech.edu/data",
+        "https://irsa.ipac.caltech.edu:8443/data",
+    ],
+)
+def test_a_url_that_only_starts_like_a_named_service_is_refused(tmp_path, url):
+    opener = Opener()
+    with pytest.raises(RuntimeError, match="named services"):
+        region.Fetcher(tmp_path, opener, floor=0).get("a", url)
+    require(opener.calls == 0)
+    handler = next(h for h in region.OPENER.handlers if isinstance(h, region.SameHosts))
+    with pytest.raises(RuntimeError, match="redirect"):
+        handler.redirect_request(urllib.request.Request(region.HOSTS[0]), None, 302, "Found", {}, url)
+
+
 def test_fetch_stops_at_the_byte_cap(tmp_path):
     opener = Opener()
     fetcher = region.Fetcher(tmp_path, opener, cap=250, floor=0)
