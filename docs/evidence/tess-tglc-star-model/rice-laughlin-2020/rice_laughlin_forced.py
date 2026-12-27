@@ -1,0 +1,835 @@
+"""Forced reads of the stage 3 reader at the sector 19 candidates of Rice and Laughlin 2020.
+
+Usage, with OUT the tables directory beside this file and DATA a directory outside the checkout:
+  python rice_laughlin_forced.py medians                the flux-injection medians that PREDICTION.md records
+  python rice_laughlin_forced.py plan DATA OUT          tile centers from the published places (Horizons only)
+  python rice_laughlin_forced.py fetch DATA OUT N...    one 84 x 84 px TESScut tile per candidate
+  python rice_laughlin_forced.py cone DATA OUT N...     the Gaia DR3 cone of each tile
+  python rice_laughlin_forced.py run DATA OUT N         one candidate on the card -> OUT/scores/NN.json
+  python rice_laughlin_forced.py table OUT [--check]    the tables from OUT/published.tsv and OUT/scores/
+
+The reader is stage 3 of blind_search_ccd.py: the V4 background, the matched filter of the fitted ePSF, the Huber
+score images, the robust stacked sum and its empirical null. PREDICTION.md fixes the family of tracks, the
+controls, the reach and the verdicts.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import os
+import statistics
+import sys
+import time
+import urllib.parse
+import zipfile
+from datetime import UTC, datetime
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.ndimage import binary_dilation, uniform_filter
+
+HERE = Path(__file__).resolve().parent
+STAR = HERE.parent
+sys.path.insert(0, str(STAR))
+sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+
+from tess.blind_search import (  # noqa: E402
+    apparent_radec,
+    centre_kernel,
+    huber_kappa,
+    matched_filter,
+    score_images,
+    shift_sum,
+    velocity_grid,
+)
+
+SECTOR = 19
+TILE = 84
+EDGE = 12
+STEP = 8
+MAX_STEPS = 10
+PLACE_RADIUS = 2.0
+# JD 2458838.92, the last unmasked time of the published places, in BTJD.
+EPOCH = 1838.92
+FIRST_TIME = 1815.6
+VECTOR_SPAN = (1815.0, 1842.0)
+REFERENCE_V = 21.27
+REFERENCE_FLUX = 0.91
+DISTANCE_LOW = 30.0
+DISTANCE_RATIO = 1.1
+# Trial distances of the null's track pool: 30 au times 1.1 to the k for k = 0 to 20.
+POOL_TOP = 20
+# blind_search_s19.MIN_COVERAGE and blind_search_ccd.NULL_MIN_SAMPLES, restated so that the scoring path imports
+# without the engine; run checks the null against the engine's own.
+MIN_COVERAGE = 0.5
+NULL_MIN_SAMPLES = 64
+NULL_COUNT = 24
+NULL_RADIUS = 50
+MIN_TRANSLATES = 3
+SCIENCE_COLUMNS = (45, 2092)
+SCIENCE_ROWS = (1, 2048)
+TILE_LIMIT = 200_000_000
+TOTAL_LIMIT = 2_200_000_000
+
+Offset = tuple[int, int]
+
+
+def rows(path: Path) -> list[dict[str, str]]:
+    with path.open(newline="") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def tsv(header: tuple[str, ...], body: list[tuple[Any, ...]]) -> str:
+    return "".join("\t".join(str(c) for c in row) + "\n" for row in [header, *body])
+
+
+def published(out: Path) -> dict[tuple[int, str], dict[str, str]]:
+    return {(int(r["number"]), r["baseline"]): r for r in rows(out / "published.tsv")}
+
+
+def flux_e_s(v_mag: float) -> float:
+    """Flux of a source of magnitude V on the scale that puts V 21.27 at 0.91 e/s."""
+    return REFERENCE_FLUX * 10.0 ** (-0.4 * (v_mag - REFERENCE_V))
+
+
+def trial_distance(k: int) -> float:
+    return DISTANCE_LOW * DISTANCE_RATIO**k
+
+
+def bracket_distances(distance: float) -> tuple[float, float]:
+    """The two trial distances 30 au x 1.1^k and x 1.1^(k + 1) that bracket a distance of 30 au or more."""
+    k = math.floor(math.log(distance / DISTANCE_LOW) / math.log(DISTANCE_RATIO))
+    return trial_distance(k), trial_distance(k + 1)
+
+
+def unit(ra_deg: float, dec_deg: float) -> np.ndarray:
+    ra, dec = math.radians(ra_deg), math.radians(dec_deg)
+    return np.array([math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec)])
+
+
+def level(score: float, controls: list[float]) -> tuple[int, Fraction]:
+    """b, the controls at or above the score, and (b + 1) / (K + 1)."""
+    if not controls or not all(math.isfinite(v) for v in (score, *controls)):
+        raise ValueError("the level needs a finite score and finite controls")
+    b = sum(c >= score for c in controls)
+    return b, Fraction(b + 1, len(controls) + 1)
+
+
+def verdict(score: float, controls: list[float], reach: float | None) -> str:
+    if not controls or reach is None or reach < 0.5:
+        return "cannot reach"
+    if level(score, controls)[0] == 0:
+        return "confirms"
+    if reach >= 0.8 and score < statistics.median(controls):
+        return "contradicts"
+    return "undecided"
+
+
+def midrank(score: float, controls: list[float]) -> Fraction:
+    """The mid-rank of the score among itself and its controls, scaled to (0, 1)."""
+    below = sum(c < score for c in controls)
+    ties = sum(c == score for c in controls)
+    return Fraction(2 * below + ties + 1, 2 * (len(controls) + 1))
+
+
+def permutation_p(ranks: list[Fraction], sizes: list[int]) -> tuple[Fraction, Fraction]:
+    """The mean mid-rank and its exact two-sided p: each rank uniform over 1..K + 1 and independent."""
+    if not ranks or len(ranks) != len(sizes):
+        raise ValueError("one control count for every rank")
+    law: dict[Fraction, Fraction] = {Fraction(0): Fraction(1)}
+    for k in sizes:
+        step = [Fraction(2 * j + 1, 2 * (k + 1)) for j in range(k + 1)]
+        new: dict[Fraction, Fraction] = {}
+        for total, p in law.items():
+            for u in step:
+                new[total + u] = new.get(total + u, Fraction(0)) + p / (k + 1)
+        law = new
+    n = len(ranks)
+    mean = sum(ranks, Fraction(0)) / n
+    half = Fraction(1, 2)
+    p = sum((q for total, q in law.items() if abs(total / n - half) >= abs(mean - half)), Fraction(0))
+    return mean, p
+
+
+def place_pixels(place: np.ndarray) -> np.ndarray:
+    """The integer pixels within PLACE_RADIUS of the place (column, row)."""
+    low = np.floor(place - PLACE_RADIUS).astype(int)
+    high = np.ceil(place + PLACE_RADIUS).astype(int)
+    found = [
+        (x, y)
+        for x in range(low[0], high[0] + 1)
+        for y in range(low[1], high[1] + 1)
+        if math.hypot(x - place[0], y - place[1]) <= PLACE_RADIUS
+    ]
+    return np.array(found)
+
+
+def translate_offsets(
+    pixels: np.ndarray, shifts: np.ndarray, displacement: np.ndarray, size: int = TILE, edge: int = EDGE
+) -> list[Offset]:
+    """Integer offsets of 8 k px across the track, k nonzero, that keep every stacked pixel edge px inside the tile.
+
+    pixels is (m, 2) output pixels, shifts (tracks, bins, 2); a stacked pixel is pixel + offset + shift.
+    """
+    across = np.array([-displacement[1], displacement[0]], float)
+    across /= np.linalg.norm(across)
+    low = pixels.min(0) + shifts.reshape(-1, 2).min(0)
+    high = pixels.max(0) + shifts.reshape(-1, 2).max(0)
+    out = []
+    for k in [s * m for m in range(1, MAX_STEPS + 1) for s in (1, -1)]:
+        offset = np.rint(STEP * k * across).astype(int)
+        if (low + offset >= edge).all() and (high + offset <= size - 1 - edge).all():
+            out.append((int(offset[0]), int(offset[1])))
+    return out
+
+
+def stack_at(images: tuple[np.ndarray, ...], shifts: np.ndarray, pixels: np.ndarray) -> list[np.ndarray]:
+    """For each image (bins, height, width), the sum over bins of its value at pixel + shift, per track and pixel.
+
+    shifts is (tracks, bins, 2) column-row, pixels (m, 2); a term outside the image is zero.
+    """
+    bins, height, width = images[0].shape
+    reach = int(np.abs(shifts).max() + np.abs(pixels).max()) + 1
+    pad = max(reach, height, width)
+    padded = [np.pad(im, ((0, 0), (pad, pad), (pad, pad))) for im in images]
+    out = [np.empty((len(shifts), len(pixels))) for _ in images]
+    t = np.arange(bins)[None, :, None]
+    for start in range(0, len(shifts), 128):
+        part = shifts[start : start + 128]
+        x = pad + part[:, :, 0, None] + pixels[None, None, :, 0]
+        y = pad + part[:, :, 1, None] + pixels[None, None, :, 1]
+        for image, total in zip(padded, out, strict=True):
+            total[start : start + len(part)] = image[t, y, x].sum(1)
+    return out
+
+
+def null_maps(u: np.ndarray, w: np.ndarray, pool: np.ndarray, seed: int, kappa: float) -> tuple[np.ndarray, np.ndarray]:
+    """blind_search_ccd.empirical_null in NumPy: per pixel, the mean and standard deviation of the robust score of
+    NULL_COUNT tracks of the pool, over the pixels within NULL_RADIUS along each axis."""
+    support = (w > 0).astype(np.float64)
+    picks = np.random.default_rng(seed).choice(len(pool), size=min(NULL_COUNT, len(pool)), replace=False)
+    total = np.zeros(w.shape[1:])
+    square = np.zeros_like(total)
+    weight = np.zeros_like(total)
+    for k in sorted(picks):
+        dx, dy = pool[k][:, 0], pool[k][:, 1]
+        sw = shift_sum(w, dx, dy)
+        ok = (shift_sum(support, dx, dy) >= MIN_COVERAGE * len(w)) & (sw > 0)
+        robust = np.where(ok, shift_sum(u, dx, dy) / (math.sqrt(kappa) * np.sqrt(np.maximum(sw, 1e-30))), 0.0)
+        total += robust
+        square += robust * robust
+        weight += ok
+    size = 2 * NULL_RADIUS + 1
+    area = float(size * size)
+    count = uniform_filter(weight, size, mode="nearest") * area
+    live = count >= NULL_MIN_SAMPLES
+    mean = np.where(live, uniform_filter(total, size, mode="nearest") * area / np.maximum(count, 1.0), np.nan)
+    second = np.where(live, uniform_filter(square, size, mode="nearest") * area / np.maximum(count, 1.0), np.nan)
+    variance = second - mean * mean
+    return mean, np.where(live & (variance > 0), np.sqrt(np.abs(variance)), np.nan)
+
+
+def family_snr(
+    u: np.ndarray,
+    w: np.ndarray,
+    null: tuple[np.ndarray, np.ndarray],
+    shifts: np.ndarray,
+    pixels: np.ndarray,
+    kappa: float,
+) -> np.ndarray:
+    """The stage 3 snr of every track at every pixel, (tracks, m); NaN without coverage, weight or null."""
+    height, width = w.shape[1:]
+    su, sw, cover = stack_at((u, w, (w > 0).astype(np.float64)), shifts, pixels)
+    mean = np.full(len(pixels), np.nan)
+    scale = np.full(len(pixels), np.nan)
+    inside = (pixels >= 0).all(1) & (pixels[:, 0] < width) & (pixels[:, 1] < height)
+    mean[inside] = null[0][pixels[inside, 1], pixels[inside, 0]]
+    scale[inside] = null[1][pixels[inside, 1], pixels[inside, 0]]
+    ok = (cover >= MIN_COVERAGE * len(w)) & (sw > 0)
+    robust = su / (math.sqrt(kappa) * np.sqrt(np.where(ok, sw, 1.0)))
+    return np.where(ok, (robust - mean[None]) / scale[None], np.nan)
+
+
+class Geometry:
+    """The tracks of one published row on one time axis."""
+
+    def __init__(self, wcs: Any, times: np.ndarray, table: tuple[np.ndarray, np.ndarray], row: dict[str, str]) -> None:
+        from blind_s19_cross_data import tess_at
+
+        self.wcs, self.times, self.table = wcs, times, table
+        self.tess = tess_at(table, times)
+        self.tess0 = tess_at(table, np.array([EPOCH]))[0]
+        self.n0 = unit(float(row["ra_deg"]), float(row["dec_deg"]))
+        self.distance = float(row["distance_au"])
+        self.place = wcs.all_world2pix([[float(row["ra_deg"]), float(row["dec_deg"])]], 0)[0]
+        self.span = float(times[-1] - times[0])
+
+    def positions(self, distance: float, velocities: np.ndarray, times: np.ndarray, tess: np.ndarray) -> np.ndarray:
+        """Cutout (column, row) of each velocity at each time, (velocities, times, 2)."""
+        radec = [apparent_radec(times, tess, EPOCH, self.tess0, self.n0, distance, v) for v in velocities]
+        flat = self.wcs.all_world2pix(np.concatenate(radec), 0)
+        return flat.reshape(len(velocities), len(times), 2)
+
+    def shifts(self, distances: list[float]) -> tuple[np.ndarray, list[tuple[float, np.ndarray]]]:
+        """The distinct integer pixel tracks relative to the place at the epoch, with distance and velocity."""
+        found: dict[bytes, tuple[np.ndarray, float, np.ndarray]] = {}
+        for distance in distances:
+            grid = velocity_grid(self.n0, distance, self.span)
+            pix = self.positions(distance, grid, self.times, self.tess)
+            for v, track in zip(grid, np.rint(pix - self.place).astype(int), strict=True):
+                found.setdefault(track.tobytes(), (track, distance, v))
+        return np.stack([f[0] for f in found.values()]), [(f[1], f[2]) for f in found.values()]
+
+
+def reference_velocity(geometry: Geometry, shift: np.ndarray, first: float) -> tuple[np.ndarray, int, float]:
+    """The velocity at the published distance whose displacement from first to the epoch is nearest the published
+    shift under either sign, that sign, and the misfit in px."""
+    from blind_s19_cross_data import tess_at
+
+    grid = velocity_grid(geometry.n0, geometry.distance, geometry.span)
+    ends = np.array([first, EPOCH])
+    pix = geometry.positions(geometry.distance, grid, ends, tess_at(geometry.table, ends))
+    disp = pix[:, 1] - pix[:, 0]
+    misfit = np.stack([np.linalg.norm(disp - sign * shift, axis=1) for sign in (1, -1)])
+    s, k = np.unravel_index(np.argmin(misfit), misfit.shape)
+    return grid[k], 1 if s == 0 else -1, float(misfit[s, k])
+
+
+def reversal_guard(table: tuple[np.ndarray, np.ndarray], t0: float, n0: np.ndarray) -> float:
+    """blind_search_s19.reversal_null_guard on an in-memory vector table: TESS tangential speed, au per day."""
+    from blind_s19_cross_data import tess_at
+
+    from tess.blind_search import escape_speed_au_day
+
+    near = tess_at(table, np.array([t0 - 0.5, t0 + 0.5]))
+    velocity = near[1] - near[0]
+    speed = float(np.linalg.norm(velocity - (velocity @ n0) * n0))
+    if speed < 2.0 * escape_speed_au_day(DISTANCE_LOW + 1.0):
+        raise ValueError("time reversal is no null at this place")
+    return speed
+
+
+def read_row(
+    row: dict[str, str],
+    axes: tuple[Geometry, Geometry],
+    images: tuple[tuple[np.ndarray, ...], tuple[np.ndarray, ...]],
+    nulls: tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]],
+    kappa: float,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The forced score and controls of one published row, and what the injections reuse."""
+    forward, reverse = axes
+    pixels = place_pixels(forward.place)
+    distances = list(bracket_distances(forward.distance))
+    families = [g.shifts(distances) for g in axes]
+    shift = np.array([float(row["shift_x"]), float(row["shift_y"])])
+    velocity, sign, misfit = reference_velocity(forward, shift, float(forward.times[0]))
+    reference = [g.positions(g.distance, velocity[None], g.times, g.tess)[0] for g in axes]
+    displacement = reference[0][-1] - reference[0][0]
+
+    def snr(d: int, offset: Offset) -> np.ndarray:
+        u, w = images[d][:2]
+        return family_snr(u, w, nulls[d], families[d][0], pixels + np.array(offset), kappa)
+
+    zero = [snr(0, (0, 0)), snr(1, (0, 0))]
+    members = [np.isfinite(z) for z in zero]
+    if not all(m.any() for m in members):
+        raise ValueError("no track of the family has coverage at the published place")
+    offsets = translate_offsets(pixels, np.concatenate([f[0] for f in families]), displacement)
+    rule = "family"
+    if len(offsets) < MIN_TRANSLATES:
+        tracks = np.rint(np.stack(reference) - forward.place).astype(int)
+        offsets = translate_offsets(pixels, tracks, displacement)
+        rule = "reference"
+    controls, dropped = [], []
+    for d, name in enumerate(("forward", "reverse")):
+        for offset in ([(0, 0)] if d else []) + offsets:
+            values = zero[d][members[d]] if offset == (0, 0) else snr(d, offset)[members[d]]
+            if np.isfinite(values).all():
+                controls.append({"direction": name, "offset": list(offset), "score": float(values.max())})
+            else:
+                dropped.append({"direction": name, "offset": list(offset)})
+    best = np.unravel_index(np.nanargmax(zero[0]), zero[0].shape)
+    distance, v = families[0][1][best[0]]
+    east = np.cross([0.0, 0.0, 1.0], forward.n0)
+    east /= np.linalg.norm(east)
+    record = {
+        "score": float(zero[0][members[0]].max()),
+        "best_distance_au": float(distance),
+        "best_v_east_au_day": float(v @ east),
+        "best_v_north_au_day": float(v @ np.cross(forward.n0, east)),
+        "best_pixel": [int(c) for c in pixels[best[1]]],
+        "place_pixel": [float(c) for c in forward.place],
+        "trial_distances_au": distances,
+        "members": [int(m.sum()) for m in members],
+        "members_uncovered": [int((~m).sum()) for m in members],
+        "translate_rule": rule,
+        "controls": controls,
+        "dropped": dropped,
+        "reference_displacement_px": [float(c) for c in displacement],
+        "published_shift_sign": sign,
+        "published_shift_misfit_px": misfit,
+    }
+    keep = {"pixels": pixels, "shifts": families[0][0], "members": members[0], "track": reference[0]}
+    return record, keep
+
+
+def evaluate(
+    field: dict[str, np.ndarray],
+    wcs: Any,
+    catalog: Any,
+    primary: dict[str, str],
+    secondary: dict[str, str] | None,
+    table: tuple[np.ndarray, np.ndarray],
+) -> dict[str, Any]:
+    """One candidate on the card: star model, V4 background, forced scores, controls and injections."""
+    import blind_search_ccd as engine
+    import blind_search_s19 as s19
+    import remote_field_photometry as rfp
+
+    times = np.asarray(field["time"], np.float64)
+    t0 = 0.5 * float(times[0] + times[-1])
+    reversed_times = 2.0 * t0 - times[::-1]
+    kappa = huber_kappa()
+
+    def fit(flux: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        source = rfp.built_source(catalog, {**field, "flux": flux}, wcs, SECTOR)
+        residual, grid = engine.gpu_residual(source)
+        return residual.astype(np.float32).astype(np.float64), grid
+
+    def images(cube: np.ndarray, axis: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, ...]:
+        residual, variance = engine.stage3_background(cube, axis, "V4")
+        f, w = matched_filter(residual, variance, centre_kernel(grid), workers=engine.MATCHED_FILTER_WORKERS)
+        return score_images(f, w), w, f
+
+    axes = (Geometry(wcs, times, table, primary), Geometry(wcs, reversed_times, table, primary))
+    speed = reversal_guard(table, t0, axes[0].n0)
+    residual, grid = fit(field["flux"])
+    both = (images(residual, times, grid), images(residual[::-1].copy(), reversed_times, grid))
+    pool_distances = [trial_distance(k) for k in range(POOL_TOP + 1)]
+    pools = [g.shifts(pool_distances)[0] for g in axes]
+    seed = engine.NULL_TRACK_SEED
+    nulls = (
+        null_maps(*both[0][:2], pools[0], seed, kappa),
+        null_maps(*both[1][:2], pools[1], seed, kappa),
+    )
+
+    # The NumPy null against the engine's on the card, forward axis.
+    u, w, f = both[0]
+    pad = int(np.abs(pools[0]).max()) + 1
+    gpu = engine.GpuStack(u, f, w, (w > 0).astype(np.float64), int(np.argmax(np.diff(times))) + 1, pad)
+    shift_list = list(pools[0])
+    card = engine.empirical_null(
+        gpu, shift_list, (0, w.shape[1], 0, w.shape[2]), kappa, MIN_COVERAGE * len(times), seed=seed
+    )
+    check = []
+    for mine, theirs in zip(nulls[0], card, strict=True):
+        live = np.isfinite(mine) & np.isfinite(theirs)
+        check.append(
+            {
+                "compared": int(live.sum()),
+                "mask_differs": int((np.isfinite(mine) != np.isfinite(theirs)).sum()),
+                "largest_difference": float(np.abs(mine[live] - theirs[live]).max()),
+            }
+        )
+    del gpu
+    engine.release_gpu()
+
+    record, keep = read_row(primary, axes, both, nulls, kappa)
+    result: dict[str, Any] = {
+        "bins": len(times),
+        "null_tracks": [len(p) for p in pools],
+        "null_check": check,
+        "tess_tangential_au_day": speed,
+        "primary": record,
+    }
+    if secondary is not None:
+        other = (Geometry(wcs, times, table, secondary), Geometry(wcs, reversed_times, table, secondary))
+        result["pca"] = read_row(secondary, other, both, nulls, kappa)[0]
+
+    flux = flux_e_s(float(primary["v_mag"]))
+    amplitude = flux / float(centre_kernel(grid).sum())
+    injected = []
+    for control in record["controls"]:
+        if control["direction"] != "forward":
+            continue
+        track = keep["track"] + np.array(control["offset"])
+        cube = s19.inject(np.array(field["flux"], np.float64), grid, times, [track], amplitude)
+        cube_residual, cube_grid = fit(cube.astype(np.float32))
+        cube_images = images(cube_residual, times, cube_grid)
+        null = null_maps(*cube_images[:2], pools[0], seed, kappa)
+        values = family_snr(
+            *cube_images[:2], null, keep["shifts"], keep["pixels"] + np.array(control["offset"]), kappa
+        )[keep["members"]]
+        inside = np.rint(track).astype(int)
+        placed = int(((inside >= 5) & (inside < TILE - 5)).all(1).sum())
+        injected.append(
+            {
+                "offset": control["offset"],
+                "score": float(values.max()) if np.isfinite(values).all() else None,
+                "bins_placed": placed,
+            }
+        )
+    result.update(flux_e_s=flux, amplitude=amplitude, injected=injected)
+    return result
+
+
+def read_tile(archive: Path, camera: int, ccd: int) -> tuple[dict[str, np.ndarray], Any, dict[str, Any]]:
+    """Three-hour bins of one TESScut tile as field_reader.read_field forms them from four (same bin labels, bin
+    reduction and saturation dilation), and the tile's corner and pixels off the science area, which are masked."""
+    from astropy.io import fits
+    from astropy.wcs import WCS
+
+    import parallel
+    from tess.field_reader import bin_edges, reduce_bin, tile_member
+    from tess.paired import tile_corner
+
+    member = tile_member(archive, SECTOR, camera, ccd)
+    with zipfile.ZipFile(archive) as z, fits.open(z.open(member)) as h:
+        data = h[1].data
+        t = np.asarray(data["TIME"]).copy()
+        quality = np.asarray(data["QUALITY"]).copy()
+        cube = np.asarray(data["FLUX"], np.float32).copy()
+        left, bottom = tile_corner(h[1].header)
+        wcs = WCS(h[2].header)
+    if cube.shape[1:] != (TILE, TILE):
+        raise ValueError(f"tile of shape {cube.shape[1:]}")
+    ok = (quality == 0) & np.isfinite(t)
+    if not np.nanmedian(cube[ok]) > 0:
+        raise ValueError("nonpositive flux median")
+    edges = bin_edges(t, ok)
+    items = [(t[(edges == i) & ok], cube[(edges == i) & ok]) for i in np.unique(edges[ok])]
+    times, frames, saturated = zip(*parallel.ordered_map(reduce_bin, items), strict=True)
+    mask = binary_dilation(np.array(saturated), structure=np.ones((1, 15, 1)))
+    column, row = left + np.arange(TILE), bottom + np.arange(TILE)
+    science = (
+        (column >= SCIENCE_COLUMNS[0])
+        & (column <= SCIENCE_COLUMNS[1])
+        & ((row >= SCIENCE_ROWS[0]) & (row <= SCIENCE_ROWS[1]))[:, None]
+    )
+    images = np.asarray(frames)
+    if not np.isfinite(images[:, science]).all() or np.all(images[:, science] == 0, axis=0).any():
+        raise ValueError("invalid detector support")
+    info = {"corner": [left, bottom], "pixels_off_science": int((~science).sum())}
+    return {"time": np.asarray(times), "flux": images, "mask": mask | ~science[None]}, wcs, info
+
+
+def vector_table(data: Path) -> tuple[tuple[np.ndarray, np.ndarray], str]:
+    from blind_s19_cross_data import horizons_table
+
+    times, vectors, meta = horizons_table(data, "tess-s19", *VECTOR_SPAN)
+    return (times, vectors), meta["sha256"]
+
+
+def plan(data: Path, out: Path) -> None:
+    """Tile centers: the sky midpoint of the reflex track (no intrinsic velocity) that ends at the published place."""
+    from blind_s19_cross_data import tess_at
+
+    data.mkdir(parents=True, exist_ok=True)
+    table, digest = vector_table(data)
+    ends = np.array([FIRST_TIME, EPOCH])
+    tess, tess0 = tess_at(table, ends), tess_at(table, np.array([EPOCH]))[0]
+    body = []
+    for (number, baseline), row in sorted(published(out).items()):
+        if baseline != "poly":
+            continue
+        n0 = unit(float(row["ra_deg"]), float(row["dec_deg"]))
+        radec = apparent_radec(ends, tess, EPOCH, tess0, n0, float(row["distance_au"]), np.zeros(3))
+        middle = unit(*radec[0]) + unit(*radec[1])
+        middle /= np.linalg.norm(middle)
+        ra = math.degrees(math.atan2(middle[1], middle[0])) % 360.0
+        dec = math.degrees(math.asin(middle[2]))
+        body.append((number, row["camera"], row["ccd"], f"{ra:.6f}", f"{dec:.6f}", digest))
+    text = tsv(("number", "camera", "ccd", "ra_deg", "dec_deg", "vectors_sha256"), body)
+    (out / "plan.tsv").write_text(text)
+    print(text, end="")
+
+
+def utc() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def planned(out: Path, number: int) -> dict[str, str]:
+    return next(r for r in rows(out / "plan.tsv") if int(r["number"]) == number)
+
+
+PROVENANCE = ("number", "service", "bytes", "sha256", "requested_utc", "fetched_utc", "query")
+
+
+def fetch(data: Path, out: Path, numbers: list[int]) -> None:
+    from blind_s19_cross_data import TESSCUT, download
+
+    folder = data / "tiles"
+    folder.mkdir(parents=True, exist_ok=True)
+    record = out / "provenance.tsv"
+    held = rows(record) if record.exists() else []
+    for number in numbers:
+        path = folder / f"{number:02}.zip"
+        if path.exists() and any(int(r["number"]) == number for r in held):
+            continue
+        total = sum(int(r["bytes"]) for r in held)
+        if total >= TOTAL_LIMIT:
+            raise SystemExit(f"{total} bytes fetched; the limit is {TOTAL_LIMIT}")
+        row = planned(out, number)
+        query = urllib.parse.urlencode(
+            {"ra": row["ra_deg"], "dec": row["dec_deg"], "y": TILE, "x": TILE, "units": "px", "sector": SECTOR}
+        )
+        partial = path.with_suffix(".part")
+        requested = utc()
+        digest, size = download(f"{TESSCUT}?{query}", partial)
+        if not zipfile.is_zipfile(partial):
+            raise SystemExit(f"candidate {number}: TESScut returned no archive")
+        os.replace(partial, path)
+        held.append(
+            dict(
+                zip(PROVENANCE, map(str, (number, "MAST TESScut", size, digest, requested, utc(), query)), strict=True)
+            )
+        )
+        record.write_text(tsv(PROVENANCE, [tuple(r[c] for c in PROVENANCE) for r in held]))
+        print(number, size, digest, sep="\t", flush=True)
+        if size > TILE_LIMIT or total + size > TOTAL_LIMIT:
+            raise SystemExit(f"candidate {number}: {size} bytes, {total + size} in all: over a limit")
+
+
+def cone(data: Path, out: Path, numbers: list[int]) -> None:
+    import remote_field_photometry as rfp
+
+    folder = data / "cones"
+    (folder / "queries").mkdir(parents=True, exist_ok=True)
+    for number in numbers:
+        row = planned(out, number)
+        count, digest, _ = rfp.assemble_cone(folder, f"c{number:02}", float(row["ra_deg"]), float(row["dec_deg"]))
+        print(number, count, digest, sep="\t", flush=True)
+
+
+def read_cone(data: Path, number: int) -> Any:
+    from astropy.table import Table
+
+    name = f"c{number:02}"
+    count = int((data / "cones" / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
+    catalog = Table.read(data / "cones" / f"{name}-full.csv", format="ascii.csv")
+    catalog.rename_column("designation", "DESIGNATION")
+    if not len(catalog) == count == len(set(catalog["DESIGNATION"])):
+        raise ValueError("cone disagrees with its count")
+    return catalog
+
+
+def card_free(need_gib: float = 4.0) -> None:
+    import torch
+
+    free, _ = torch.cuda.mem_get_info()
+    if free < need_gib * 2**30:
+        raise SystemExit(f"{free / 2**30:.1f} GiB of card memory free; {need_gib} needed")
+
+
+def run(data: Path, out: Path, number: int) -> None:
+    import torch
+
+    start = time.perf_counter()
+    card_free()
+    rows_by_key = published(out)
+    primary, secondary = rows_by_key[number, "poly"], rows_by_key[number, "PCA"]
+    same = all(primary[c] == secondary[c] for c in ("ra_deg", "dec_deg", "distance_au"))
+    field, wcs, info = read_tile(data / "tiles" / f"{number:02}.zip", int(primary["camera"]), int(primary["ccd"]))
+    table, digest = vector_table(data)
+    catalog = read_cone(data, number)
+    result = evaluate(field, wcs, catalog, primary, None if same else secondary, table)
+    result.update(
+        number=number,
+        tile=info,
+        stars=len(catalog),
+        vectors_sha256=digest,
+        seconds=round(time.perf_counter() - start, 1),
+        peak_card_bytes=int(torch.cuda.max_memory_reserved()),
+        run_utc=utc(),
+    )
+    folder = out / "scores"
+    folder.mkdir(exist_ok=True)
+    (folder / f"{number:02}.json").write_text(json.dumps(result, indent=1) + "\n")
+    print(number, f"S {result['primary']['score']:.3f}", f"{result['seconds']} s", flush=True)
+
+
+def controls_of(record: dict[str, Any]) -> list[float]:
+    return [c["score"] for c in record["controls"]]
+
+
+def reach_of(result: dict[str, Any]) -> tuple[float | None, list[tuple[Offset, float, bool]]]:
+    """The share of injected translates whose score exceeds every uninjected control but the forward one at the same
+    translate."""
+    found = []
+    for item in result["injected"]:
+        if item["score"] is None:
+            continue
+        others = [
+            c["score"]
+            for c in result["primary"]["controls"]
+            if not (c["direction"] == "forward" and c["offset"] == item["offset"])
+        ]
+        offset = (item["offset"][0], item["offset"][1])
+        found.append((offset, item["score"], all(item["score"] > v for v in others)))
+    return (sum(f[2] for f in found) / len(found) if found else None), found
+
+
+def tables(out: Path) -> dict[str, str]:
+    listed = published(out)
+    results = [json.loads(p.read_text()) for p in sorted((out / "scores").glob("*.json"))]
+    verdicts, controls, injections, crosscheck = [], [], [], []
+    ranks: list[Fraction] = []
+    sizes: list[int] = []
+    for result in results:
+        number, primary = result["number"], result["primary"]
+        row = listed[number, "poly"]
+        values, score = controls_of(primary), primary["score"]
+        reach, found = reach_of(result)
+        b, share = level(score, values) if values else (0, Fraction(1))
+        other = result.get("pca")
+        if other and other["controls"]:
+            pca = (f"{other['score']:.3f}", str(level(other["score"], controls_of(other))[1]))
+        else:
+            pca = ("-", "-")
+        verdicts.append(
+            (
+                number,
+                row["distance_au"],
+                row["v_mag"],
+                f"{result['flux_e_s']:.4f}",
+                f"{score:.3f}",
+                f"{statistics.median(values):.3f}" if values else "-",
+                f"{max(values):.3f}" if values else "-",
+                len(values),
+                b,
+                share,
+                "-" if reach is None else f"{reach:.3f}",
+                f"{statistics.median(f[1] for f in found):.3f}" if found else "-",
+                verdict(score, values, reach),
+                *pca,
+            )
+        )
+        if reach is not None and reach >= 0.5:
+            ranks.append(midrank(score, values))
+            sizes.append(len(values))
+        for name, record in (("poly", primary), ("PCA", other)):
+            if record is None:
+                continue
+            controls += [(number, name, c["direction"], *c["offset"], f"{c['score']:.4f}") for c in record["controls"]]
+            crosscheck.append(
+                (
+                    number,
+                    name,
+                    listed[number, name]["shift_x"],
+                    listed[number, name]["shift_y"],
+                    *(f"{v:.2f}" for v in record["reference_displacement_px"]),
+                    record["published_shift_sign"],
+                    f"{record['published_shift_misfit_px']:.2f}",
+                    record["translate_rule"],
+                    record["members"][0],
+                    record["members"][1],
+                    len(record["dropped"]),
+                )
+            )
+        injections += [(number, *offset, f"{value:.4f}", over) for offset, value, over in found]
+    body = []
+    if ranks:
+        mean, p = permutation_p(ranks, sizes)
+        body.append((len(ranks), f"{float(mean):.4f}", f"{float(p):.4f}"))
+    return {
+        "verdicts.tsv": tsv(
+            (
+                "number",
+                "distance_au",
+                "v_mag",
+                "flux_e_s",
+                "score",
+                "control_median",
+                "control_max",
+                "controls",
+                "at_or_above",
+                "level",
+                "reach",
+                "injected_median",
+                "verdict",
+                "pca_score",
+                "pca_level",
+            ),
+            verdicts,
+        ),
+        "controls.tsv": tsv(("number", "row", "direction", "dx", "dy", "score"), controls),
+        "injections.tsv": tsv(("number", "dx", "dy", "score", "exceeds_controls"), injections),
+        "crosscheck.tsv": tsv(
+            (
+                "number",
+                "row",
+                "shift_x",
+                "shift_y",
+                "track_dx",
+                "track_dy",
+                "sign",
+                "misfit_px",
+                "translate_rule",
+                "forward_members",
+                "reverse_members",
+                "dropped_controls",
+            ),
+            crosscheck,
+        ),
+        "set.tsv": tsv(("candidates", "mean_midrank", "two_sided_p"), body),
+    }
+
+
+def table(out: Path, check: bool) -> None:
+    for name, text in tables(out).items():
+        if not check:
+            (out / name).write_text(text)
+        elif (out / name).read_text() != text:
+            raise SystemExit(f"{name} differs from its recomputation")
+        print(name, "checked" if check else "written")
+
+
+def medians() -> None:
+    """Median search snr of the retained camera 1 CCD 3 injections at 80 au by flux factor, the least-squares line
+    through the four medians and the score it gives at each published magnitude (an extrapolation beyond 80 au)."""
+    found = rows(STAR / "background-box-size" / "tables" / "injections-grid7-b15.tsv")
+    factors = sorted({float(r["factor_of_0.91_e_s"]) for r in found})
+    middle = []
+    for factor in factors:
+        values = [
+            float(r["peak_score"])
+            for r in found
+            if float(r["factor_of_0.91_e_s"]) == factor
+            and float(r["delta_au"]) == 80.0
+            and math.isfinite(float(r["peak_score"]))
+        ]
+        middle.append(statistics.median(values))
+        print(factor, len(values), f"{middle[-1]:.3f}")
+    slope, intercept = np.polyfit(factors, middle, 1)
+    print(f"line {intercept:.3f} + {slope:.3f} factor")
+    out = HERE / "tables"
+    for (number, baseline), row in sorted(published(out).items()):
+        if baseline == "poly":
+            factor = flux_e_s(float(row["v_mag"])) / REFERENCE_FLUX
+            print(number, row["distance_au"], row["v_mag"], f"{factor:.3f}", f"{intercept + slope * factor:.2f}")
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    command, rest = (args[0], args[1:]) if args else ("", [])
+    if command == "medians" and not rest:
+        medians()
+    elif command == "plan" and len(rest) == 2:
+        plan(Path(rest[0]), Path(rest[1]))
+    elif command in ("fetch", "cone") and len(rest) >= 3:
+        action = fetch if command == "fetch" else cone
+        action(Path(rest[0]), Path(rest[1]), [int(n) for n in rest[2:]])
+    elif command == "run" and len(rest) == 3:
+        run(Path(rest[0]), Path(rest[1]), int(rest[2]))
+    elif command == "table" and rest[1:] in ([], ["--check"]):
+        table(Path(rest[0]), bool(rest[1:]))
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
