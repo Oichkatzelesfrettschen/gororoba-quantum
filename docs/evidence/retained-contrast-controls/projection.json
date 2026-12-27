@@ -1,0 +1,86 @@
+{
+  "gram_between_records": {
+    "moment_filter": [
+      "zeros-included",
+      "norm-included",
+      "exact-radical"
+    ],
+    "reasons": [
+      "unmatched cohort",
+      "zero policy",
+      "root multiplicity policy"
+    ],
+    "status": "incompatible",
+    "undefined_moment_samples": 0,
+    "unmatched_moment_samples": 300,
+    "unmatched_spacing_samples": 600
+  },
+  "gram_norm_addition": {
+    "dimension": 256,
+    "estimator": "mean within-support difference of mean adjacent-gap ratios",
+    "experimental_unit": "support at sample index",
+    "filters": {
+      "unit": [
+        "compressed-zero-omitted",
+        "norm-omitted",
+        "relative-root-merge"
+      ],
+      "unit_with_norm": [
+        "compressed-zero-omitted",
+        "norm-included",
+        "relative-root-merge"
+      ]
+    },
+    "mean": [
+      -69517,
+      10000000
+    ],
+    "pairs": 600,
+    "ratio_denominator": 100000,
+    "standard_error": 0.0004217411,
+    "status": "paired",
+    "undefined": 0
+  },
+  "kingston_interaction": {
+    "effect": [
+      4988,
+      65536
+    ],
+    "estimator": "difference of phase contrasts",
+    "experimental_unit": "packed-shot-vector",
+    "placements_per_shot": 8,
+    "retained_interval": {
+      "lower": [
+        185,
+        65536
+      ],
+      "radius": [
+        4803,
+        65536
+      ],
+      "upper": [
+        9791,
+        65536
+      ]
+    },
+    "shots_per_setting": 8192
+  },
+  "schema": "retained-contrasts-v2",
+  "sources": [
+    {
+      "file_sha256": "36b74e1ecdbc65b3b4726cad72c16abec7659af80023dea52241d875d4d93795",
+      "pointer": "/gap/supports",
+      "source_file": "docs/evidence/cd-gram-moment-levels/result.json"
+    },
+    {
+      "file_sha256": "e090d81179909d658344aef9968a482c29d9962bf97fc4cb271ce46b617cb95b",
+      "pointer": "/samples/8",
+      "source_file": "docs/evidence/cd-gram-level-spacing/result.json"
+    },
+    {
+      "file_sha256": "382811988dd01257a804db8fa102bef47cc120a351ac9ba0f64df3c0686f119e",
+      "pointer": "/direct",
+      "source_file": "docs/evidence/gram-context/result.json"
+    }
+  ]
+}

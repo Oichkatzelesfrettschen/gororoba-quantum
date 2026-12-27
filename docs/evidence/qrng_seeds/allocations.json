@@ -2292,6 +2292,20 @@
    "index": 20
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/cross-survey-stack/cross_survey_stack.py",
+   "name": "STACK_WORLD_SEED",
+   "value": 18748,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json",
+   "index": 700
+  },
+  {
+   "path": "tests/scripts/test_repeated_ones.py",
+   "name": "default_rng",
+   "value": 8332,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032845Z.json",
+   "index": 0
+  },
+  {
    "path": "docs/evidence/tess-tglc-star-model/background-box-size/background_box_size.py",
    "name": "CALIBRATION_SEED",
    "value": 56885,

@@ -1,0 +1,86 @@
+{
+ "lr_1305": 16.139419555664062,
+ "clone_15909": 16.638999938964844,
+ "earlier": {
+  "lr_1305": 16.398,
+  "clone_15909": 17.11
+ },
+ "lr_1305_lines": {
+  "frames_used": 203,
+  "score": 16.139420400324326,
+  "without_two_largest_frames": 15.63397621601267,
+  "largest_night": "20191008",
+  "without_largest_night": 15.882383455043751,
+  "first_half_by_date": 12.669945486634608,
+  "second_half_by_date": 10.18782386511044,
+  "g_only": 8.209296194884312,
+  "r_only": 13.99520619047565,
+  "share_of_weighted_sum_under_3_references": 0.03502360615295148,
+  "nights_positive": 93,
+  "nights_sampled": 101,
+  "gaia_within_2arcsec_in_five_largest_frames": []
+ },
+ "589064": {
+  "frames": [
+   {
+    "frame": 55,
+    "sigma": 7.256495059241593,
+    "filter": "zr"
+   },
+   {
+    "frame": 56,
+    "sigma": 3.0008846118606254,
+    "filter": "zr"
+   },
+   {
+    "frame": 57,
+    "sigma": 4.952383978199689,
+    "filter": "zr"
+   },
+   {
+    "frame": 58,
+    "sigma": 4.9739624137223615,
+    "filter": "zr"
+   }
+  ],
+  "earlier_sigma_at_track": [
+   9.348884582519531,
+   3.887751817703247,
+   7.360263347625732,
+   6.869870185852051
+  ]
+ },
+ "344039": {
+  "frames": [
+   {
+    "frame": 204,
+    "sigma": 8.883079883794325,
+    "filter": "zr"
+   },
+   {
+    "frame": 205,
+    "sigma": 9.348433406659842,
+    "filter": "zr"
+   },
+   {
+    "frame": 206,
+    "sigma": 9.179427765187196,
+    "filter": "zr"
+   },
+   {
+    "frame": 207,
+    "sigma": 7.826540372386176,
+    "filter": "zr"
+   },
+   {
+    "frame": 208,
+    "sigma": 5.304977549268579,
+    "filter": "zg"
+   }
+  ],
+  "earlier_sigma_at_track": [
+   15.129873275756836,
+   15.529776573181152
+  ]
+ }
+}
