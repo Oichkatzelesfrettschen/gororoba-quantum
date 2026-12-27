@@ -55,14 +55,14 @@ The level check of 2026-12-27 holds a shorter circuit: four CZ in a row with QB1
 
 Log loss of contrast that the fitted loss at the gates gives by itself, beside the measured one and the 0.44 and 0.14 of the published errors:
 
-| Circuits | Measured | Loss at the gates, without the fixed share |
+| Complex circuits | Measured | Loss at the gates, without the fixed share |
 |---|---:|---:|
-| e_1 + i e_18, compiled | 1.82 | 0.45 |
-| e_1 + i e_18, framed | 1.65 | 0.57 |
-| e_1 + i e_10, compiled | 0.84 | 0.14 |
-| e_1 + i e_10, framed | 0.77 | 0.14 |
+| e_1 + i e_18, compiled | 1.87 | 0.47 |
+| e_1 + i e_18, framed | 1.70 | 0.60 |
+| e_1 + i e_10, compiled | 0.85 | 0.13 |
+| e_1 + i e_10, framed | 0.74 | 0.13 |
 
-This is 0.2 to 0.5 of what the published errors leave. The contrast here is the overlap with the noiseless law, not the selector of the coupler check, whose own excess is 1.12 and 0.56.
+This is 0.2 to 0.5 of what the published errors leave. The real circuits, e_1 + e_18 and e_1 + e_10, differ from these by at most 0.10 measured and 0.07 fitted; `result.json` lists them apart. The contrast here is the overlap with the noiseless law, not the selector of the coupler check, whose own excess is 1.12 and 0.56.
 
 ## Limits
 

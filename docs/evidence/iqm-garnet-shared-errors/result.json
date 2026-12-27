@@ -295,29 +295,53 @@
   "loss a gate that the four give": 0.019
  },
  "kernel_log_loss": {
-  "s124, compiled": {
-   "circuits": 16,
-   "measured": 1.819,
-   "loss at each gate alone": 0.556,
-   "with a fixed share lost": 0.449
+  "s124, cplx, compiled": {
+   "circuits": 8,
+   "measured": 1.871,
+   "loss at each gate alone": 0.582,
+   "with a fixed share lost": 0.47
   },
-  "s124, framed": {
-   "circuits": 40,
-   "measured": 1.651,
-   "loss at each gate alone": 0.701,
-   "with a fixed share lost": 0.568
+  "s124, cplx, framed": {
+   "circuits": 20,
+   "measured": 1.699,
+   "loss at each gate alone": 0.739,
+   "with a fixed share lost": 0.602
   },
-  "s808, compiled": {
-   "circuits": 16,
-   "measured": 0.844,
-   "loss at each gate alone": 0.181,
-   "with a fixed share lost": 0.143
+  "s124, real, compiled": {
+   "circuits": 8,
+   "measured": 1.77,
+   "loss at each gate alone": 0.53,
+   "with a fixed share lost": 0.428
   },
-  "s808, framed": {
-   "circuits": 40,
-   "measured": 0.772,
-   "loss at each gate alone": 0.172,
-   "with a fixed share lost": 0.136
+  "s124, real, framed": {
+   "circuits": 20,
+   "measured": 1.605,
+   "loss at each gate alone": 0.665,
+   "with a fixed share lost": 0.536
+  },
+  "s808, cplx, compiled": {
+   "circuits": 8,
+   "measured": 0.846,
+   "loss at each gate alone": 0.171,
+   "with a fixed share lost": 0.134
+  },
+  "s808, cplx, framed": {
+   "circuits": 20,
+   "measured": 0.744,
+   "loss at each gate alone": 0.169,
+   "with a fixed share lost": 0.133
+  },
+  "s808, real, compiled": {
+   "circuits": 8,
+   "measured": 0.843,
+   "loss at each gate alone": 0.191,
+   "with a fixed share lost": 0.152
+  },
+  "s808, real, framed": {
+   "circuits": 20,
+   "measured": 0.8,
+   "loss at each gate alone": 0.175,
+   "with a fixed share lost": 0.138
   }
  }
 }
