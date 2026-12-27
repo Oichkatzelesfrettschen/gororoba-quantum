@@ -18,3 +18,11 @@ An OpenCode Go free run ended without a verdict. The final focused
 gate gives 25 passes and two subtests. The retained replay checks all
 20 published tables and rejects all 12 mutants. The direct estimator
 remains opt-in. Real-image ingestion has a separate throughput gate.
+
+The integration with the main-branch GLS replay cost pass keeps its
+typed bounded Walsh cache and precomputed residual scales. The direct
+path and stellar-fit import deferral are the added mechanisms.
+The combined head reproduces 25 tests, two subtests, all 20 tables,
+and all 12 mutants. Against the newer baseline, three fresh-process
+alternating runs have medians of 0.711 and 0.613 seconds. The rank
+import and immutable Walsh cache are also present in the baseline.
