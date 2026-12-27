@@ -2,7 +2,8 @@
 
 Each `.npz` file holds the arrays `amplitudes`, `variances` and `time` that `../gls_forced_recovery.py` wrote for one
 field and sector: the forward track, 84 offset tracks and the reverse track, one column per time bin. `ed138` and `tno2`
-(2010 WD81) name the field. The rest of the name is the run:
+(2010 WD81) name the field. The rest of the name is the run, whose settings come from the linked result
+pages and are not replayed:
 
 | Run | Background lags | Variance and unit | Scored in |
 |---|---|---|---|
@@ -17,7 +18,7 @@ ED138 has no file, since its 140 pixel square leaves the science pixels.
 
 ```sh
 "$PYTHON" -B docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py              # 5 score tables, 15 track tables
-"$PYTHON" -B docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test  # ten damaged copies, each refused
+"$PYTHON" -B docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test  # twelve damaged copies, each refused
 ```
 
 The replay recomputes four robust tables and the flux combination at their printed digits, and 15 track tables to 1e-9

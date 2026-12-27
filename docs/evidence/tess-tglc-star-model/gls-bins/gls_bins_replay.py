@@ -3,7 +3,7 @@
 Each data file is held to manifest.tsv, each array to its shape and time order, and every published table to the runs
 listed here. The score tables are recomputed by `gls_forced_recovery.py` and compared cell by cell; the track tables are
 rewritten by its `write_table` and compared to 1e-9 relative. A file that no table reads is a failure. Exits 1 on any
-failure. `--self-test` damages a temporary copy in ten ways and requires each to fail.
+failure. `--self-test` damages a temporary copy in twelve ways and requires each to fail.
 """
 
 import contextlib
@@ -85,7 +85,13 @@ def same(a: str, b: str) -> bool:
 def check(study: Path) -> list[str]:
     """Return the failures of the study directory; an empty list is a pass."""
     here, failures, by_source, listed = study / "gls-bins", [], {}, set()
-    for name, source, size, digest in rows((here / "manifest.tsv").read_text())[1:]:
+    for line in rows((here / "manifest.tsv").read_text())[1:]:
+        if len(line) != 4 or not (here / line[0]).is_file():
+            return [f"manifest line {line}"]
+        name, source, size, digest = line
+        sector, _, run = source.partition("/")
+        if name != f"{NAMES.get(sector)}-{sector}-{run}":
+            return [f"source {source} of {name}"]
         if name in listed or source in by_source:
             failures.append(f"manifest repeats {name} or {source}")
         listed.add(name)
@@ -105,6 +111,13 @@ def check(study: Path) -> list[str]:
             time, shape = arrays["time"], (len(gls.OFFSETS) + 1, len(arrays["time"]))
             if arrays["amplitudes"].shape != shape or arrays["variances"].shape != shape:
                 failures.append(f"shape of {path.name}")
+                continue
+            amps, variances = arrays["amplitudes"], arrays["variances"]
+            finite = np.isfinite(amps)
+            if np.isinf(amps).any() or np.isinf(variances).any() or (finite != np.isfinite(variances)).any():
+                failures.append(f"masked bins of {path.name}")
+            elif not (variances[finite] > 0).all():
+                failures.append(f"variances of {path.name}")
             if not (np.isfinite(time).all() and (np.diff(time) > 0).all()):
                 failures.append(f"time order of {path.name}")
     used = set()
@@ -180,6 +193,15 @@ def self_test() -> int:
     def shift_time(arrays):
         arrays["time"] = arrays["time"][::-1]
 
+    def infinite(arrays):
+        masked = np.argwhere(np.isnan(arrays["amplitudes"]))[0]
+        arrays["amplitudes"][tuple(masked)] = np.inf
+        arrays["variances"][tuple(masked)] = np.inf
+
+    def rename(study):
+        path = study / "gls-bins/manifest.tsv"
+        path.write_text(path.read_text().replace("\t104/gls.tsv\t", "\t104/gls-gap.tsv\t"))
+
     def track(study):
         path = study / "gls-bins/ed138-12-gls.tsv"
         path.write_text(path.read_text().replace("26.360", "26.361", 1))
@@ -200,6 +222,8 @@ def self_test() -> int:
         "bins reversed": lambda s: rewrite(s, "ed138-12-gls.npz", reverse_bins),
         "offsets reversed": lambda s: rewrite(s, "ed138-39-gls-tmax3.npz", reverse_offsets),
         "time reversed": lambda s: rewrite(s, "tno2-19-gls-flux.npz", shift_time),
+        "a masked bin made infinite": lambda s: rewrite(s, "ed138-39-gls.npz", infinite),
+        "a source name changed": rename,
         "a track cell changed": track,
         "a manifest row repeated": repeat,
         "a byte changed": damaged,
