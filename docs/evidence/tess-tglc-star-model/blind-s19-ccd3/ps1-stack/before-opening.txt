@@ -1,0 +1,5 @@
+po175: exposures 54, null cells 48 median 2.04 largest 5.81
+  r 21.9: recovered 48 of 48, median S 28.76
+  r 22.4: recovered 48 of 48, median S 17.05
+  r 22.9: recovered 48 of 48, median S 10.75
+  home cell withheld

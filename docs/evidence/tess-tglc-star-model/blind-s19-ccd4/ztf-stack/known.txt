@@ -1,0 +1,2 @@
+2019-12-11_05:58:39 343399 (2010 CE170) separation 253.0 arcsec, V 20.9 rates -3.052E+01 -1.539E+00 arcsec/h
+2020-01-29_04:47:11 228735 (2002 TP169) separation 411.1 arcsec, V 20.2 rates -4.345E+00 -1.767E+01 arcsec/h

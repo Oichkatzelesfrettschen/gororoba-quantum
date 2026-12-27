@@ -1,0 +1,42 @@
+Both samplers with donors drawn beside the moved walker, seeds as before.
+r, a (au) and e at the 0, 2.5, 16, 50, 84, 97.5 and 100 percent points; "registered" is orbits.tsv.gz, "rerun" the repeat of that one-season sample, "three" is orbits-three-seasons.tsv.gz
+registered 2000
+  r [35.283 35.312 35.332 35.35  35.367 35.385 35.425]
+  a [38.933 39.142 39.321 39.506 39.709 39.973 40.688]
+  e [0.092 0.101 0.108 0.121 0.137 0.162 0.205]
+rerun 2000
+  r [33.636 35.211 35.328 35.35  35.369 35.393 36.314]
+  a [  33.564   39.08    39.308   39.523   39.779   60.571 4540.005]
+  e [0.09  0.1   0.108 0.122 0.144 0.553 0.996]
+three 2000
+  r [35.344 35.345 35.345 35.345 35.346 35.346 35.347]
+  a [39.385 39.389 39.39  39.392 39.393 39.395 39.397]
+  e [0.107 0.108 0.108 0.108 0.108 0.108 0.108]
+registered: share with r outside 35.25 to 35.45 au 0.0
+rerun: share with r outside 35.25 to 35.45 au 0.0405
+Repeat of the three-season fit:
+S over all seasons of the search's orbit, before the fit: 29.97
+orbits 12000 halves differ by [-0.04 -0.04 -0.04  0.02  0.02  0.02] standard deviations
+S over all seasons 30.38
+before: images 310 S 21.58 flux 1.191
+  r: S 19.61 magnitude 22.28 +- 0.06
+  g: S 9.09 magnitude 23.08 +- 0.14
+middle: images 121 S 13.81 flux 1.593
+  r: S 11.46 magnitude 22.03 +- 0.11
+  g: S 7.74 magnitude 22.55 +- 0.16
+after: images 196 S 16.62 flux 1.296
+  r: S 14.88 magnitude 22.23 +- 0.08
+  g: S 7.42 magnitude 22.84 +- 0.17
+a au 39.3885 39.3904 39.3919 39.3933 39.3947
+e 0.1076 0.1078 0.1079 0.1080 0.1081
+i deg 16.7925 16.7926 16.7926 16.7926 16.7927
+q au 35.1334 35.1378 35.1424 35.1466 35.1509
+2010-05-12 RA 54.9405 Dec 36.2974 error 6.51 by 0.19 arcsec
+2012-04-11 RA 58.0180 Dec 37.0365 error 4.47 by 0.15 arcsec
+2014-03-12 RA 61.5748 Dec 37.8534 error 2.72 by 0.11 arcsec
+2016-02-10 RA 65.8618 Dec 38.6812 error 1.28 by 0.07 arcsec
+2021-11-10 RA 82.2423 Dec 39.7342 error 0.33 by 0.06 arcsec
+2022-12-15 RA 83.6496 Dec 39.6903 error 0.66 by 0.09 arcsec
+2024-01-19 RA 85.0404 Dec 39.4621 error 1.08 by 0.11 arcsec
+2025-12-19 RA 90.7400 Dec 39.1932 error 2.75 by 0.16 arcsec
+2026-12-17 RA 93.1952 Dec 38.9313 error 3.79 by 0.18 arcsec

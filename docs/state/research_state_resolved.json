@@ -10331,6 +10331,134 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "ibm-kingston-kernel-label-shift-belongs-to-the-frame",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In IBM job dco9i8cs3rfc73bhk120 of 2026-12-27 on four placements of ibm_kingston, the error of the sign contrast of single labels of the six-qubit A_5 kernel circuit e1pie26, beyond the shots, belongs to the Pauli frame: eleven random frames in three copies each give the frame 0.975 of the variance, the label 0.025 and time 0. The rule fixed before the run needs at least 0.6 for the frame and at most 0.15 for time, and reads each frame redraws the shift. With the eleven frames taken together all 256 signs are right.",
+      "boundary": "One circuit, one device, one calibration, four placements; four of the 24 qubits stood in the earlier job. One placement holds three quarters of the variance; without it the frame has 0.93. The split does not name the source: gate phases, wrong angles, a ZZ phase that the echo leaves, or offsets in the short waits. That random frames average coherent errors is known; the sizes for this circuit on this device are new.",
+      "documents": [
+        "results/live/2026-12-27T044443.777443Z/RESULT.md",
+        "results/live/2026-12-27T025312.341724Z/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/live/2026-12-27T044443.777443Z/collect.json",
+          "sha256": "fb17decbe1e54933474ebd85b6fd086d03f1fdad9b9bc41e0566332a1183677a"
+        },
+        {
+          "path": "results/live/2026-12-27T044443.777443Z/label_shifts.json",
+          "sha256": "8d329bfd95e69853f99717a054bbb1c8d614ab8024e09d7acf3370a061d5f308"
+        },
+        {
+          "path": "results/live/2026-12-27T025312.341724Z/CASE.md",
+          "sha256": "17425eefcd7b201e5a3c53f0641dc7e58f6fead4ca7584ea48377dc540a3abc6"
+        },
+        {
+          "path": "results/live/2026-12-27T025312.341724Z/simulation.json",
+          "sha256": "01fc98487e4a58f9c32581523afcc607cc4a3d4ccdbc5c8124489b2cdc2dd63d"
+        }
+      ],
+      "gates": {
+        "core-kernel-label-shifts-result": "replay"
+      },
+      "acquisitions": [
+        "ibm-kingston-kernel-label-shifts"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-a5-kernel-vote-per-label",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "In five IQM Garnet jobs of A_5 kernel circuits a majority vote of the selector gives the ideal value for every reachable label: in every pooled operand and kind and in all 440 single circuits, as a prediction committed before the computation said.",
+      "boundary": "The jobs were run and read by contrasts before the prediction; the vote was new to them. The script compares each vote with the ideal table and estimates no kernel dimension. The circuits have at most eight labels an arm. The outcome samples a function that a table holds, so the circuit gives no advantage over the table.",
+      "documents": [
+        "docs/evidence/a5-kernel-sign-decode/README.md",
+        "docs/evidence/a5-kernel-sign-decode/prediction-garnet.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/a5-kernel-sign-decode/garnet-vote.json",
+          "sha256": "564e52340395f90f20590d8ea13905e17278112207420e515460e3d2f4c234a7"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-28T034418Z-garnet-a5-complex-kernel-garnet-kernel/raw/measurements.json",
+          "sha256": "05282aadb49f21f8f40ef962a674928884264ea16e06de8126bfbfe6e3fd0f7e"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-24T050250Z-garnet-a5-complex-kernel-garnet-star-kernel/raw/measurements.json",
+          "sha256": "52f61e2df47602ed5a2b5d1bdc31c4a8fac7a8af9fdbf06ff0612a58bfe7c412"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a/raw/measurements.json",
+          "sha256": "1f0431ecccc04ac61a7f8e458f2e8c379fdf63817ef5ebe7e28576c6129837c4"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/raw/measurements.json",
+          "sha256": "bb1701ddb68ea0e6774d78d1321008f96df29a1a33f4f4f8236b1f3a0b5b3fe3"
+        },
+        {
+          "path": "results/iqm/runs/2026-11-30T212019Z-garnet-a5-complex-kernel-garnet-replicate-kernel/raw/measurements.json",
+          "sha256": "9fc1bd2dc16479013a77bd63a9bcaf5d8396dddfceb4a39b4afcfb5984a4d111"
+        }
+      ],
+      "gates": {
+        "core-a5-kernel-sign-vote-garnet": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-a5-complex-kernel",
+        "iqm-garnet-a5-complex-kernel-replicate",
+        "iqm-garnet-a5-complex-kernel-star",
+        "iqm-garnet-a5-kernel-frames-first-a",
+        "iqm-garnet-a5-kernel-frames-first-b"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-qb8-level-check-undecided",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "IQM Garnet job 01a2b5cb-25c6-736f-9886-8a805424153f of 2026-12-27 reads QB8 after four combinations of the swaps of levels 0 and 1 and of levels 1 and 2. The rule fixed before the run leaves all four preparations undecided: 3 p2 + u, with p2 the share of level 2 and u a share that no pulse moves, is 0.018, 0.002, 0.094 and 0.175 after two half turns, four CZ gates on zeros, four on ones and the framed star circuit, with standard errors of 0.040, 0.047, 0.058 and 0.074.",
+      "boundary": "One qubit, one calibration set, in which a prepared 1 of QB8 reads 0 in 0.14 to 0.18 of the shots; the plan assumed a contrast of 0.95 and the job had 0.735. The result neither shows nor refuses a share of 0.1 outside the two levels.",
+      "documents": [
+        "results/iqm/proposals/qb8-level-check-garnet/RESULT.md",
+        "results/iqm/proposals/qb8-level-check-garnet/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/raw/measurements.json",
+          "sha256": "688c8ff84f6b263b16c19b4552cd980ce46a535d1d55abd47b37de1a692e6078"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json",
+          "sha256": "8db4c62c04acd32ee87de53c32192515441683d10cfea14fd59746dc8633c7f7"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/prediction.json",
+          "sha256": "8e1b1898bf64532d628e49b33d45387c1c2df7b145a5965c35e74e4da7eefc24"
+        }
+      ],
+      "gates": {
+        "core-iqm-level2-analysis": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-qb8-level-check"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
