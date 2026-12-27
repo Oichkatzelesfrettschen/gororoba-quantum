@@ -28,8 +28,8 @@ misassigns reads independently, so it predicts no dependence between reads beyon
 | 58 | strongest carrier of the lifetime test and of the state-prep runs | 0.69 |
 | 16 | second carrier by covariance in the state-prep runs | 0.56 |
 | 62 | third; small ground-read fraction (0.017), so a distinct population scale | 0.54 |
-| 145 | fourth (three runs) | 0.45 |
-| 71 | fifth carrier that repeats across six runs; disagrees between arms (0.28 and 0.41) | 0.28 |
+| 145 | fifth by covariance (three runs); q35, fourth, reads 0.20 and is left out for its smaller slope | 0.45 |
+| 71 | seventh, repeating across six runs; q85, sixth, is left out with three runs; the arms disagree (0.28 and 0.41) | 0.28 |
 
 The slopes are planning values read from the records that selected the qubits, so the run's slopes are expected to be
 smaller. No pooled slope enters a verdict.
@@ -37,8 +37,9 @@ smaller. No pooled slope enters a verdict.
 ## Arms, times and shots
 
 Part W, two reads inside one circuit. The number of measurements is two in every circuit and the statistic is formed
-inside one shot, so no circuit order enters. One job, five static or feed-forward-free circuits, each on all six
-qubits in one PUB, 16384 shots, repetition delay 20 us:
+inside one shot, so no circuit order enters. Five circuits without feed-forward, each on all six qubits in one PUB,
+16384 shots, repetition delay 20 us, in two jobs: N is static, and F puts a gate after a measurement, which
+`local_compute.is_dynamic` classifies dynamic.
 
 | Circuit | Steps | Times tau |
 | --- | --- | --- |
@@ -111,8 +112,8 @@ replaces with a fresh one.
 ## Seconds
 
 By arithmetic, not from a planner: Part W, 16384 shots times the sum over circuits of (tau + two reads of 2.18 us +
-20 us), 11 s, plus 2.3 s job overhead; Part B, 32768 shots times 2 arms times 480 us, 31 s, plus 2.3 s for each of
-eight jobs. Total about 63 QPU s of the 600 s rolling window of the default account. The 2.18 us read is the
+20 us), 11 s, plus 2.3 s for each of two jobs; Part B, 32768 shots times 2 arms times 480 us, 31 s, plus 2.3 s for each of
+eight jobs. Total about 65 QPU s of the 600 s rolling window of the default account. The 2.18 us read is the
 2026-10-27 snapshot's value.
 
 ## What is missing before a submit

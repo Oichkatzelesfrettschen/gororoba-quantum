@@ -15,11 +15,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from scipy.stats import beta, norm
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
+from parallel import ordered_map  # noqa: E402
 
 SEED = 58729
 REPLICATES = 20000
@@ -78,21 +82,21 @@ def row(name: str, passed: int, null: bool) -> dict[str, Any]:
     return out
 
 
+def evaluate(task: tuple[int, int, float, bool]) -> dict[str, Any]:
+    """One cell (stream, readers, amplitude or persistence, null); zero readers marks a persistence cell."""
+    stream, readers, value, null = task
+    rng = np.random.default_rng([SEED, stream])
+    tail = "null" if null else "healthy"
+    if not readers:
+        return row(f"persistence_{tail}", persistence_pass(rng, value), null)
+    d = MARGIN / value if null else HEALTHY_D
+    return row(f"reader_{readers}_A{value}_{tail}", reader_pass(rng, readers, value, d), null)
+
+
 def build_result() -> dict[str, Any]:
-    cells = []
-    stream = 0
-    for readers in (12, 24):
-        for amplitude in (1.59, 2.31):
-            for null, d in ((True, MARGIN / amplitude), (False, HEALTHY_D)):
-                rng = np.random.default_rng([SEED, stream])
-                stream += 1
-                name = f"reader_{readers}_A{amplitude}_{'null' if null else 'healthy'}"
-                cells.append(row(name, reader_pass(rng, readers, amplitude, d), null))
-    for null, persistence in ((True, CARRIER), (False, HEALTHY_PERSISTENCE)):
-        rng = np.random.default_rng([SEED, stream])
-        stream += 1
-        name = f"persistence_{'null' if null else 'healthy'}"
-        cells.append(row(name, persistence_pass(rng, persistence), null))
+    shapes = [(readers, a, null) for readers in (12, 24) for a in (1.59, 2.31) for null in (True, False)]
+    shapes += [(0, CARRIER, True), (0, HEALTHY_PERSISTENCE, False)]
+    cells = ordered_map(evaluate, [(stream, *shape) for stream, shape in enumerate(shapes)], min_items=1)
     return {
         "schema": "msq-screen-null-v1",
         "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#501",
