@@ -8,14 +8,16 @@
   known_body_scores.py judge-set TABLE.tsv --columns raw_z,star_z
 
 score runs the stage 3 images of one CCD (3 or 4) of sector 19 camera 1 (WORKDIR/binned, WORKDIR/stage2, a GPU) and
-writes, for each body of known-body-gate/bodies.tsv on that CCD, the maximum of the 3 by 3 px about its catalog position and the same maximum
+writes, for each body of known-body-gate/bodies.tsv on that CCD, the maximum of the 3 by 3 px about its catalog
+position and the same maximum
 at places of the core more than 10 px away. A body of class usable has a JPL 3-sigma error under 5 arcsec; class lost
 marks positions without meaning, which serve as a control beside the usable tracks run backward in time. The windows
 are 240 by 90 px wider than the core, so a body at 15 au stays inside. --offset moves every catalog position by
 DX, DY px: a run without bodies on its tracks, the known-bad input of the gate.
 judge prints the verdict of tess.known_body_gate and exits 0 for better, 1 for worse or a failed control, 3 for
 undecided. A scored body without its backward track in either run, a body
-or control scored in one run only, or a failed control exits 1; the verdict on the common bodies is still printed. NAMES joins body names by a
+or control scored in one run only, or a failed control exits 1; the verdict on the common bodies is still printed.
+NAMES joins body names by a
 semicolon.
 The usable bodies of the CCDs bear a verdict on large changes alone; the undecided verdict states the change they
 could show. A side takes one score file per CCD and judges the union of their bodies; a body in two files of a side is
@@ -44,6 +46,7 @@ import math
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 
@@ -167,7 +170,7 @@ def score_cmd(
                 why = skip_reason(score, len(null), x, y, ccd.CORE)
                 print(name, body["class"], kind, f"skip: {why}", sep="\t", flush=True)
         scorer.release()
-    np.savez_compressed(out, **kept)
+    np.savez_compressed(out, **cast(dict[str, Any], kept))
 
 
 def load(*paths: Path) -> dict[str, dict[str, Forced]]:

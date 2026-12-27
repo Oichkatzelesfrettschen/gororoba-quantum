@@ -355,9 +355,14 @@ def huber_track_amplitude(
     if not (math.isfinite(scale) and scale > 0):
         raise ValueError("the normalized residuals have no spread to scale the Huber function")
     step_floor = tol * scale * float(np.min(sd))
-    for _ in range(max_iter):
-        x = np.abs(a - mu) / (sd * scale)
-        weight = np.minimum(1.0, c / np.maximum(x, np.finfo(np.float64).tiny)) / v
+    iterations = range(max_iter)
+    if not iterations:
+        raise RuntimeError("the Huber iteration did not converge")
+    residual_scale = sd * scale
+    smallest_normal = np.finfo(np.float64).tiny
+    for _ in iterations:
+        x = np.abs(a - mu) / residual_scale
+        weight = np.minimum(1.0, c / np.maximum(x, smallest_normal)) / v
         updated = float(np.sum(weight * a) / np.sum(weight))
         converged = abs(updated - mu) <= step_floor
         mu = updated
@@ -365,7 +370,7 @@ def huber_track_amplitude(
             break
     else:
         raise RuntimeError("the Huber iteration did not converge")
-    x = (a - mu) / (sd * scale)
+    x = (a - mu) / residual_scale
     psi = np.clip(x, -c, c)
     slope = float(np.sum((np.abs(x) < c) / v))
     if not slope > 0:
