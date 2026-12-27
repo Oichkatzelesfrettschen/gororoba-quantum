@@ -192,6 +192,10 @@ def solved(mean: dict[str, Any], center: str, leaves: tuple[str, ...]) -> dict[s
     """Everything the job estimates, from the mean share of ones of each circuit and qubit, ARM-READING/QUBIT.
     The shares may be numbers or arrays of one length, which hold one case an entry."""
     out: dict[str, Any] = {}
+
+    def reading_of(arm: str, r: str) -> Any:
+        return mean[f"{arm}-{r}/{center}"]
+
     for q in (center, *leaves):
 
         def reading(arms: tuple[str, ...], r: str, q: str = q) -> Any:
@@ -205,6 +209,9 @@ def solved(mean: dict[str, Any], center: str, leaves: tuple[str, ...]) -> dict[s
         out |= {f"{q} contrast": high - low, f"{q} moved to level 2": moved, f"{q} reading of level 2": third}
         out |= {f"{q} apart": 2 * third - high - low, f"{q} both readings": high + low}
         out[f"{q} missed by a half turn"] = low - mean[f"zero-as-is/{q}"]
+    # Crosstalk of the readout between four qubits in 1 and QB8 alone.
+    lone = [reading_of("alone", r) - (reading_of("one", r) + reading_of("once", r)) / 2 for r in READINGS]
+    out |= {f"{center} alone less beside three, {r}": gap for r, gap in zip(READINGS, lone, strict=True)}
 
     def levels(arm: str, q: str) -> Array:
         """Shares of the three levels of a qubit at the end of an arm."""

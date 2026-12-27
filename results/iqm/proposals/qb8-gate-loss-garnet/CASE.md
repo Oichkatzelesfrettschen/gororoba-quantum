@@ -76,7 +76,7 @@ The job is void if the contrast of QB8 is below 0.80, if `prx_12` moves less tha
 2. With the leaf in 1, a gate with QB13 costs QB8 at least 0.003 more than one with QB3: present.
 3. QB13 in 1 loses at least 0.003 a gate more while QB8 starts in 1 than while it starts in 0: present.
 
-**What counts against them.** If the losses are those of 2026-12-25, each of the three reads present in at least 0.99 of the simulated jobs. If there are none, in at most 0.003. So a prediction that reads undecided or absent, in a job that is not void, speaks against losses of that size on the day of the job. The second and third rest on the table above. The first rests on the leaking fit alone: "present" on the decay with QB13 in 1 and not on out would refute that fit for this pair.
+**What counts against them.** If the losses are those of 2026-12-25, each of the three reads present in at least 0.99 of the simulated jobs. If there are none, in at most 0.003, or 0.021 with an offset of 0.03. So a prediction that reads undecided or absent, in a job that is not void, speaks against losses of that size on the day of the job. The second and third rest on the table above. The first rests on the leaking fit alone: "present" on the decay with QB13 in 1 and not on out would refute that fit for this pair.
 
 ## Power
 
@@ -106,7 +106,7 @@ Share of 1,000 simulated jobs with the verdict "present"; level 2 reads 1 in 0.9
 - Pulses that leak are subtracted while the CZ loses nothing; beside a real loss they lower it.
 - **Untested on Garnet:** a wait of 40 ns (the shortest in a retained run is 1.1 microseconds; the documentation promises at least the requested time), `prx_12` on the three leaves, and four of these pulses at once. A longer wait raises the idle loss and lowers the rates. The idle loss is reported beside T1, which gives 0.003 a cycle.
 - Shots that start in level 2 and come back during a train lower the leak.
-- The starts put four qubits in one level and the trains two of them. By the same review, crosstalk of the readout of 0.02 between the two would shift out by 0.003 a gate.
+- The starts put four qubits in one level and the trains two of them. The start with QB8 alone in 1 measures this for level 1, and the analysis reports it. By the same review, crosstalk of the readout of 0.02 between the two would shift out by 0.003 a gate.
 - A leaf in 1 relaxes by about 0.05 over a train, so its rates mix in that much of the other state.
 - The job does not repeat the coupler circuits of 2026-12-25. It tests a cause of their scatter and not whether the scatter follows the circuit or the moment.
 

@@ -9,6 +9,7 @@ Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed f
 | 3 | Advisor | 5b987fca3 | fix first |
 | 4 | agy (Neon high) | beb9a8283 | fix first |
 | 5 | OpenCode (iceman-free) | 8e8013b23 | ready |
+| 6 | Advisor | 0fe1cb894 | fit to put to the owner, with corrections |
 
 ## Round 1
 
@@ -72,3 +73,19 @@ Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed f
 | All dispositions of round 4, the circuits of each arm and the numbers of the case hold | run by the reader | none needed |
 | "3.5 credits" stands in no stored field, while the submit path computes 4.0 | confirmed: 3.5 is the expected runtime rounded up to 7 s at 0.5 a second; 4.0 adds a fixed time | the case names both |
 | The power rests on a model of three states for each way and not on two qutrits | confirmed | the sizes for two qutrits stand among the limits; accepted |
+
+## Round 6
+
+| Finding | Check | Disposition |
+|---|---|---|
+| The dry run was made on an earlier build of 94 circuits | confirmed | repeated on the build of 98 circuits (cases.json 6d6f1611): passes, ceiling 4.0 |
+| The gate command and its time are unchecked | run as in ci/gates.json: passes in 12 s on 12 threads | none needed |
+| The withdrawn first reading stands in a commit body alone | confirmed | recorded below |
+| The thresholds changed after simulated rates were seen | confirmed: 4 errors and an offset of 0.01 became 3 and 0.02 | stated here; no data of the job existed |
+| The share kept of circuits in level 2 is assumed | read in the run of 2026-12-27: 0.67 of the shots, 0.66 in the others | 0.6 stands |
+| The rate without losses holds at the granted offset only | confirmed: 0.007 to 0.021 at 0.03 | stated in the case |
+| Crosstalk of the readout can be measured from the starts | confirmed | the analysis reports it |
+
+## Withdrawn
+
+A first case tested whether QB8 reads wrong more often when QB13 ends in 1: 0.054 ± 0.010 in 12 pairs of circuits of 2026-12-25. With the time that QB8 spends in 1 in the fit the effect falls to 0.020 ± 0.011. The case was replaced before a review.
