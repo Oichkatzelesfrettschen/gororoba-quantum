@@ -3862,6 +3862,38 @@
    "experiment": "qb8-gate-loss-garnet"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 0,
+   "value": 17230,
+   "script": "gororoba_quantum/kernel_phase_correction.py",
+   "flag": "FRAME_SEED",
+   "experiment": "kingston-kernel-phase-correction-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 1,
+   "value": 49526,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-27T201407.978905Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 2,
+   "value": 15048,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-27T201407.978905Z"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json",
+   "index": 3,
+   "value": 35058,
+   "script": "scripts/kernel_phase_correction_rule.py",
+   "flag": "PLAN_SEED",
+   "experiment": "kingston-kernel-phase-correction-plan"
+  },
+  {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 0,
    "value": 34509,

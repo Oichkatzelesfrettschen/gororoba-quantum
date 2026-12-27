@@ -282,7 +282,16 @@ def simulate(trials: int = TRIALS) -> dict[str, Any]:
             "vertex_5_50_95": quantiles(vertex),
             "v_by_arm_mean": [round(float(x), 4) for x in np.mean([r["places"][0]["v_by_arm"] for r in rows], 0)],
         }
-    return {"schema": "kernel-phase-correction-power-v1", "seed": PLAN_SEED, "trials": trials, "cases": out}
+    experiment = "kingston-kernel-phase-correction-plan"
+    frames = ("gororoba_quantum/kernel_phase_correction.py", "FRAME_SEED", experiment, family.FRAME_SEED)
+    plan = ("scripts/kernel_phase_correction_rule.py", "PLAN_SEED", experiment, PLAN_SEED)
+    return {
+        "schema": "kernel-phase-correction-power-v1",
+        "seed_source": qrng_seeds.seed_record(*plan),
+        "design": {"seed_source": qrng_seeds.seed_record(*frames)},
+        "trials": trials,
+        "cases": out,
+    }
 
 
 def main() -> int:
