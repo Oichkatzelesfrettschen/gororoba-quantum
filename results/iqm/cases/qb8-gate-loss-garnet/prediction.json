@@ -2,23 +2,24 @@
  "calibration_set": "7e0a2ceb-14e5-4a6f-aa82-072e9751a054",
  "cost": {
   "adopted": {
-   "max_credits": 6.0
+   "max_credits": 6.5
   }
  },
  "decision": {
-  "decay": 0.004,
   "greatest_leakage_in_the_set": 0.05,
-  "leak": 0.003,
-  "least_contrast_of_the_readout_in_the_job": 0.85,
+  "least_contrast_of_the_readout_in_the_job": 0.8,
   "least_contrast_of_the_readout_in_the_set": 0.92,
-  "least_ones_after_the_swap_of_levels_1_and_2": 0.8,
+  "least_distance_of_level_2": 0.6,
+  "least_share_a_gate": 0.003,
+  "least_share_moved_by_prx_12": 0.5,
   "sigmas": 4.0
  },
  "expected": {
-  "either partner": "falls_to_0 and leaves together at least 0.008 a gate",
-  "partner in 1": "leak present"
+  "leak_with_the_first_leaf_in_1": "present",
+  "the_first_leaf_costs_more_than_the_second": "present",
+  "the_first_leaf_in_1_loses_more_beside_qb8_in_1": "present"
  },
- "expected_runtime": 6.345,
+ "expected_runtime": 6.187,
  "patch": [
   "QB13",
   "QB3",
@@ -27,93 +28,239 @@
  ],
  "plan": {
   "kept": 0.6,
+  "planted_fall_leak_return": {
+   "a t0": [
+    0.015,
+    0.0,
+    0.0
+   ],
+   "a t1": [
+    0.0,
+    0.02,
+    0.0
+   ],
+   "b t0": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b t1": [
+    0.006,
+    0.006,
+    0.0
+   ],
+   "c t0": [
+    0.0,
+    0.005,
+    0.0
+   ],
+   "c t1": [
+    0.0,
+    0.024,
+    0.17
+   ]
+  },
   "rates": {
-   "T1 alone; the third level reads 1 in 0.6; scatter 0.004": {
-    "void: the third level reads too much like level 0": 1.0
+   "level 2 reads 1 in 0.81; scatter 0.0": {
+    "a in 0 fall: present": 1.0,
+    "a in 0 leak: absent": 0.856,
+    "a in 0 leak: undecided": 0.144,
+    "a in 1 fall: absent": 1.0,
+    "a in 1 leak: present": 1.0,
+    "b in 0 fall: absent": 1.0,
+    "b in 0 leak: absent": 0.913,
+    "b in 0 leak: undecided": 0.087,
+    "b in 1 fall: present": 1.0,
+    "b in 1 leak: present": 0.999,
+    "b in 1 leak: undecided": 0.001,
+    "c in 0 fall: absent": 1.0,
+    "c in 0 leak: present": 0.999,
+    "c in 0 leak: undecided": 0.001,
+    "c in 1 fall: absent": 1.0,
+    "c in 1 leak: present": 1.0
    },
-   "T1 alone; the third level reads 1 in 0.6; scatter 0.015": {
-    "void: the third level reads too much like level 0": 1.0
+   "level 2 reads 1 in 0.81; scatter 0.015": {
+    "a in 0 fall: present": 0.93,
+    "a in 0 leak: absent": 0.052,
+    "a in 0 leak: undecided": 0.878,
+    "a in 1 fall: absent": 0.425,
+    "a in 1 fall: undecided": 0.505,
+    "a in 1 leak: present": 0.93,
+    "b in 0 fall: absent": 0.303,
+    "b in 0 fall: undecided": 0.627,
+    "b in 0 leak: absent": 0.044,
+    "b in 0 leak: undecided": 0.886,
+    "b in 1 fall: present": 0.859,
+    "b in 1 fall: undecided": 0.071,
+    "b in 1 leak: present": 0.33,
+    "b in 1 leak: undecided": 0.6,
+    "c in 0 fall: absent": 0.37,
+    "c in 0 fall: undecided": 0.56,
+    "c in 0 leak: present": 0.23,
+    "c in 0 leak: undecided": 0.7,
+    "c in 1 fall: absent": 0.411,
+    "c in 1 fall: undecided": 0.519,
+    "c in 1 leak: present": 0.476,
+    "c in 1 leak: undecided": 0.454,
+    "void: level 2 is not told from level 0": 0.07
    },
-   "T1 alone; the third level reads 1 in 0.92; scatter 0.004": {
-    "leak absent, fall absent": 1.0
+   "level 2 reads 1 in 0.81; scatter 0.03": {
+    "a in 0 fall: present": 0.757,
+    "a in 0 leak: absent": 0.005,
+    "a in 0 leak: undecided": 0.752,
+    "a in 1 fall: absent": 0.016,
+    "a in 1 fall: undecided": 0.741,
+    "a in 1 leak: present": 0.716,
+    "a in 1 leak: undecided": 0.041,
+    "b in 0 fall: absent": 0.026,
+    "b in 0 fall: undecided": 0.731,
+    "b in 0 leak: absent": 0.005,
+    "b in 0 leak: undecided": 0.752,
+    "b in 1 fall: present": 0.184,
+    "b in 1 fall: undecided": 0.573,
+    "b in 1 leak: present": 0.018,
+    "b in 1 leak: undecided": 0.739,
+    "c in 0 fall: absent": 0.025,
+    "c in 0 fall: undecided": 0.732,
+    "c in 0 leak: present": 0.009,
+    "c in 0 leak: undecided": 0.748,
+    "c in 1 fall: absent": 0.028,
+    "c in 1 fall: present": 0.001,
+    "c in 1 fall: undecided": 0.728,
+    "c in 1 leak: present": 0.027,
+    "c in 1 leak: undecided": 0.73,
+    "void: level 2 is not told from level 0": 0.243
    },
-   "T1 alone; the third level reads 1 in 0.92; scatter 0.015": {
-    "leak absent, fall absent": 0.959,
-    "leak absent, fall undecided": 0.019,
-    "leak present, fall absent": 0.001,
-    "leak undecided, fall absent": 0.021
+   "level 2 reads 1 in 0.92; scatter 0.0": {
+    "a in 0 fall: present": 1.0,
+    "a in 0 leak: absent": 0.993,
+    "a in 0 leak: undecided": 0.007,
+    "a in 1 fall: absent": 1.0,
+    "a in 1 leak: present": 1.0,
+    "b in 0 fall: absent": 1.0,
+    "b in 0 leak: absent": 1.0,
+    "b in 1 fall: present": 1.0,
+    "b in 1 leak: present": 1.0,
+    "c in 0 fall: absent": 1.0,
+    "c in 0 leak: present": 1.0,
+    "c in 1 fall: absent": 1.0,
+    "c in 1 leak: present": 1.0
    },
-   "falls and leaves at 0.006; the third level reads 1 in 0.6; scatter 0.004": {
-    "void: the third level reads too much like level 0": 1.0
+   "level 2 reads 1 in 0.92; scatter 0.015": {
+    "a in 0 fall: present": 1.0,
+    "a in 0 leak: absent": 0.163,
+    "a in 0 leak: undecided": 0.837,
+    "a in 1 fall: absent": 0.789,
+    "a in 1 fall: undecided": 0.211,
+    "a in 1 leak: present": 1.0,
+    "b in 0 fall: absent": 0.648,
+    "b in 0 fall: undecided": 0.352,
+    "b in 0 leak: absent": 0.146,
+    "b in 0 leak: undecided": 0.854,
+    "b in 1 fall: present": 0.982,
+    "b in 1 fall: undecided": 0.018,
+    "b in 1 leak: present": 0.815,
+    "b in 1 leak: undecided": 0.185,
+    "c in 0 fall: absent": 0.712,
+    "c in 0 fall: undecided": 0.288,
+    "c in 0 leak: present": 0.645,
+    "c in 0 leak: undecided": 0.355,
+    "c in 1 fall: absent": 0.757,
+    "c in 1 fall: undecided": 0.243,
+    "c in 1 leak: present": 0.914,
+    "c in 1 leak: undecided": 0.086
    },
-   "falls and leaves at 0.006; the third level reads 1 in 0.6; scatter 0.015": {
-    "void: the third level reads too much like level 0": 1.0
+   "level 2 reads 1 in 0.92; scatter 0.03": {
+    "a in 0 fall: present": 1.0,
+    "a in 0 leak: absent": 0.013,
+    "a in 0 leak: undecided": 0.987,
+    "a in 1 fall: absent": 0.078,
+    "a in 1 fall: present": 0.001,
+    "a in 1 fall: undecided": 0.921,
+    "a in 1 leak: present": 1.0,
+    "b in 0 fall: absent": 0.082,
+    "b in 0 fall: undecided": 0.918,
+    "b in 0 leak: absent": 0.011,
+    "b in 0 leak: undecided": 0.989,
+    "b in 1 fall: present": 0.403,
+    "b in 1 fall: undecided": 0.597,
+    "b in 1 leak: present": 0.112,
+    "b in 1 leak: undecided": 0.888,
+    "c in 0 fall: absent": 0.081,
+    "c in 0 fall: undecided": 0.919,
+    "c in 0 leak: present": 0.068,
+    "c in 0 leak: undecided": 0.932,
+    "c in 1 fall: absent": 0.073,
+    "c in 1 fall: undecided": 0.927,
+    "c in 1 leak: present": 0.137,
+    "c in 1 leak: undecided": 0.863
    },
-   "falls and leaves at 0.006; the third level reads 1 in 0.92; scatter 0.004": {
-    "leak present, fall present": 1.0
+   "level 2 reads 1 in 0.99; scatter 0.0": {
+    "a in 0 fall: present": 1.0,
+    "a in 0 leak: absent": 1.0,
+    "a in 1 fall: absent": 1.0,
+    "a in 1 leak: present": 1.0,
+    "b in 0 fall: absent": 1.0,
+    "b in 0 leak: absent": 1.0,
+    "b in 1 fall: present": 1.0,
+    "b in 1 leak: present": 1.0,
+    "c in 0 fall: absent": 1.0,
+    "c in 0 leak: present": 1.0,
+    "c in 1 fall: absent": 1.0,
+    "c in 1 leak: present": 1.0
    },
-   "falls and leaves at 0.006; the third level reads 1 in 0.92; scatter 0.015": {
-    "leak present, fall present": 0.965,
-    "leak present, fall undecided": 0.006,
-    "leak undecided, fall present": 0.029
+   "level 2 reads 1 in 0.99; scatter 0.015": {
+    "a in 0 fall: present": 1.0,
+    "a in 0 leak: absent": 0.28,
+    "a in 0 leak: undecided": 0.72,
+    "a in 1 fall: absent": 0.848,
+    "a in 1 fall: undecided": 0.152,
+    "a in 1 leak: present": 1.0,
+    "b in 0 fall: absent": 0.726,
+    "b in 0 fall: undecided": 0.274,
+    "b in 0 leak: absent": 0.28,
+    "b in 0 leak: undecided": 0.72,
+    "b in 1 fall: present": 0.997,
+    "b in 1 fall: undecided": 0.003,
+    "b in 1 leak: present": 0.937,
+    "b in 1 leak: undecided": 0.063,
+    "c in 0 fall: absent": 0.791,
+    "c in 0 fall: undecided": 0.209,
+    "c in 0 leak: present": 0.848,
+    "c in 0 leak: undecided": 0.152,
+    "c in 1 fall: absent": 0.84,
+    "c in 1 fall: undecided": 0.16,
+    "c in 1 leak: present": 0.984,
+    "c in 1 leak: undecided": 0.016
    },
-   "falls at 0.013; the third level reads 1 in 0.6; scatter 0.004": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "falls at 0.013; the third level reads 1 in 0.6; scatter 0.015": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "falls at 0.013; the third level reads 1 in 0.92; scatter 0.004": {
-    "leak absent, fall present": 1.0
-   },
-   "falls at 0.013; the third level reads 1 in 0.92; scatter 0.015": {
-    "leak absent, fall present": 0.966,
-    "leak undecided, fall present": 0.034
-   },
-   "leaves at 0.005; the third level reads 1 in 0.6; scatter 0.004": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "leaves at 0.005; the third level reads 1 in 0.6; scatter 0.015": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "leaves at 0.005; the third level reads 1 in 0.92; scatter 0.004": {
-    "leak present, fall absent": 1.0
-   },
-   "leaves at 0.005; the third level reads 1 in 0.92; scatter 0.015": {
-    "leak absent, fall absent": 0.001,
-    "leak present, fall absent": 0.891,
-    "leak present, fall undecided": 0.019,
-    "leak undecided, fall absent": 0.073,
-    "leak undecided, fall undecided": 0.016
-   },
-   "leaves at 0.013; the third level reads 1 in 0.6; scatter 0.004": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "leaves at 0.013; the third level reads 1 in 0.6; scatter 0.015": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "leaves at 0.013; the third level reads 1 in 0.92; scatter 0.004": {
-    "leak present, fall absent": 1.0
-   },
-   "leaves at 0.013; the third level reads 1 in 0.92; scatter 0.015": {
-    "leak present, fall absent": 0.928,
-    "leak present, fall undecided": 0.072
-   },
-   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.6; scatter 0.004": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.6; scatter 0.015": {
-    "void: the third level reads too much like level 0": 1.0
-   },
-   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.92; scatter 0.004": {
-    "leak present, fall absent": 1.0
-   },
-   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.92; scatter 0.015": {
-    "leak present, fall absent": 0.963,
-    "leak present, fall undecided": 0.037
+   "level 2 reads 1 in 0.99; scatter 0.03": {
+    "a in 0 fall: present": 1.0,
+    "a in 0 leak: absent": 0.032,
+    "a in 0 leak: undecided": 0.968,
+    "a in 1 fall: absent": 0.107,
+    "a in 1 fall: undecided": 0.893,
+    "a in 1 leak: present": 1.0,
+    "b in 0 fall: absent": 0.096,
+    "b in 0 fall: present": 0.001,
+    "b in 0 fall: undecided": 0.903,
+    "b in 0 leak: absent": 0.033,
+    "b in 0 leak: present": 0.001,
+    "b in 0 leak: undecided": 0.966,
+    "b in 1 fall: present": 0.472,
+    "b in 1 fall: undecided": 0.528,
+    "b in 1 leak: present": 0.177,
+    "b in 1 leak: undecided": 0.823,
+    "c in 0 fall: absent": 0.088,
+    "c in 0 fall: undecided": 0.912,
+    "c in 0 leak: present": 0.107,
+    "c in 0 leak: undecided": 0.893,
+    "c in 1 fall: absent": 0.127,
+    "c in 1 fall: undecided": 0.873,
+    "c in 1 leak: present": 0.269,
+    "c in 1 leak: undecided": 0.731
    }
   },
-  "schema": "iqm-gate-loss-plan-v1",
+  "schema": "iqm-gate-loss-plan-v2",
   "seed_source": {
    "experiment": "qb8-gate-loss-garnet",
    "flag": "PLAN_SEED",
@@ -133,38 +280,181 @@
   ]
  },
  "seen": {
+  "QB8": {
+   "by leaf": {
+    "share_of_the_variance": 0.93,
+    "wrong_share_per_unit": {
+     "QB8 ends in 1": [
+      -0.038,
+      0.0082
+     ],
+     "QB8 in 0": [
+      0.0006,
+      0.0012
+     ],
+     "QB8 in 1, QB13": [
+      0.0226,
+      0.0019
+     ],
+     "QB8 in 1, QB3": [
+      0.0073,
+      0.0017
+     ],
+     "QB8 in 1, QB9": [
+      0.0174,
+      0.0019
+     ],
+     "constant": [
+      0.1377,
+      0.0104
+     ]
+    }
+   },
+   "by leaf, blind to the bits": {
+    "share_of_the_variance": 0.86,
+    "wrong_share_per_unit": {
+     "QB13": [
+      0.0112,
+      0.0013
+     ],
+     "QB13 ends in 1": [
+      0.0378,
+      0.0113
+     ],
+     "QB3": [
+      0.0044,
+      0.0013
+     ],
+     "QB8 ends in 1": [
+      -0.0411,
+      0.0113
+     ],
+     "QB9": [
+      0.0089,
+      0.0013
+     ],
+     "constant": [
+      0.1204,
+      0.016
+     ]
+    }
+   },
+   "leaves alike": {
+    "share_of_the_variance": 0.81,
+    "wrong_share_per_unit": {
+     "QB8 ends in 1": [
+      -0.0366,
+      0.0129
+     ],
+     "QB8 in 0": [
+      0.002,
+      0.0019
+     ],
+     "QB8 in 1": [
+      0.0144,
+      0.0019
+     ],
+     "constant": [
+      0.1371,
+      0.0163
+     ]
+    }
+   }
+  },
   "circuits": 32,
+  "leaves": {
+   "QB13": {
+    "share_of_the_variance": 0.72,
+    "wrong_share_per_unit": {
+     "QB13 ends in 1": [
+      0.0039,
+      0.0085
+     ],
+     "QB8 in 0, QB13 in 0": [
+      -0.004,
+      0.0041
+     ],
+     "QB8 in 0, QB13 in 1": [
+      0.0074,
+      0.003
+     ],
+     "QB8 in 1, QB13 in 0": [
+      -0.0017,
+      0.003
+     ],
+     "QB8 in 1, QB13 in 1": [
+      0.0228,
+      0.0041
+     ],
+     "constant": [
+      0.0702,
+      0.0079
+     ]
+    }
+   },
+   "QB3": {
+    "share_of_the_variance": 0.7,
+    "wrong_share_per_unit": {
+     "QB3 ends in 1": [
+      0.0509,
+      0.0118
+     ],
+     "QB8 in 0, QB3 in 0": [
+      -0.0016,
+      0.0048
+     ],
+     "QB8 in 0, QB3 in 1": [
+      0.0102,
+      0.0047
+     ],
+     "QB8 in 1, QB3 in 0": [
+      0.0016,
+      0.0047
+     ],
+     "QB8 in 1, QB3 in 1": [
+      0.0208,
+      0.0048
+     ],
+     "constant": [
+      0.0492,
+      0.0106
+     ]
+    }
+   },
+   "QB9": {
+    "share_of_the_variance": 0.57,
+    "wrong_share_per_unit": {
+     "QB8 in 0, QB9 in 0": [
+      -0.0111,
+      0.0094
+     ],
+     "QB8 in 0, QB9 in 1": [
+      0.0226,
+      0.007
+     ],
+     "QB8 in 1, QB9 in 0": [
+      -0.0125,
+      0.007
+     ],
+     "QB8 in 1, QB9 in 1": [
+      0.0268,
+      0.0094
+     ],
+     "QB9 ends in 1": [
+      0.0084,
+      0.0161
+     ],
+     "constant": [
+      0.0737,
+      0.0147
+     ]
+    }
+   }
+  },
   "runs": [
    "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
    "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b"
   ],
-  "schema": "iqm-gate-loss-seen-v1",
-  "share_of_the_variance": 0.82,
-  "wrong_share_per_gate": {
-   "QB8 ends in 1": [
-    -0.0308,
-    0.0139
-   ],
-   "QB8 in 0, partner in 1": [
-    0.0019,
-    0.0023
-   ],
-   "QB8 in 1, partner in 0": [
-    0.0134,
-    0.0023
-   ],
-   "both in 0": [
-    0.0,
-    0.0035
-   ],
-   "both in 1": [
-    0.018,
-    0.0035
-   ],
-   "constant": [
-    0.1322,
-    0.0171
-   ]
-  }
+  "schema": "iqm-gate-loss-seen-v2"
  }
 }

@@ -1,0 +1,723 @@
+{
+ "instructions": [
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.0
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 5.508471186
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.0644276287
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 6.214551412
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.4210284746
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.567369097
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 3.0848243437
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 5.4366802485
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.6080822153
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 5.5424439705
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.5950077691
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.1981312074
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.8877693983
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.0931793223
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.1856611574
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 2.4497526467
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 3.4782231943
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.5433219401
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.30065458
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 3.2879323846
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.619403812
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 2.4936443218
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.1258668331
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 2.1870436852
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.67958136
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.7365789556
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 3.4982214098
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.6015529037
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.096225305
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 6.036975359
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.2138232682
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 3.4704875657
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 2.1462096976
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.1563522574
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.5700946907
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 2.9011025315
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 5.280320961
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.6842359237
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.1946392326
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.7443564332
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.8982461009
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 6.034444648
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 4.0938863515
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 2.1250926181
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.913822435
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 3.4849288107
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 0.7171964951
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.6180790048
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "angle": 3.1415926536,
+    "phase": 1.4126661638
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "prx"
+  },
+  {
+   "args": {
+    "duration": 4e-08
+   },
+   "locus": [
+    "QB8"
+   ],
+   "name": "delay"
+  },
+  {
+   "args": {
+    "key": "m"
+   },
+   "locus": [
+    "QB13",
+    "QB3",
+    "QB8",
+    "QB9"
+   ],
+   "name": "measure"
+  }
+ ],
+ "name": "idle-n24-as-is-c0"
+}
