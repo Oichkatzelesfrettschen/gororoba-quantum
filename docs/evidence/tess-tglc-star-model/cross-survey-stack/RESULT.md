@@ -1,7 +1,7 @@
 # The cross-survey stack statistic: results
 
-The joint statistic meets every prediction of [PREDICTION.md](PREDICTION.md) on the synthetic world, P1 to P6 at both seeds and P7 at the second, and the
-AB309 fluxes show no significant inconsistency under Q. The code is
+The joint statistic meets P1 to P5 of [PREDICTION.md](PREDICTION.md) on the synthetic world at both seeds and P7 at the second. P6 holds at
+both and carries little weight, since no count from 0 to 14 fails it. The AB309 fluxes show no significant inconsistency under Q. The code is
 [cross_survey_stack.py](cross_survey_stack.py) and the outcomes are [tables/controls.tsv](tables/controls.tsv).
 
 ## Controls
@@ -38,6 +38,12 @@ near 1/401. P7 is the test of the level: the level matched by index reaches its 
 of null trials, against 9.1 percent nominal, while the all-pairings value reaches 1/101 in 2.8 percent of trials at
 equal scales and 7.05 percent at scales (1, 0.1), against 0.99 percent nominal.
 
+Of the three lines of P7 only P7a is a derived interval (1/11 within three binomial standard errors). The intervals of
+P7b and P7c were written around shares that a simulation of the review had already given (0.030 and 0.070 on its
+own draws), so those two lines replicate that simulation on a registered seed and are no blind predictions. The code
+of P7 also existed one commit before the amendment and ran on the fifth stream of the reused seed, where it gives
+0.0914, 0.0286 and 0.0711; the history cannot show that no such share was read before the intervals were written.
+
 ## Limits
 
 - The scales c_s are fixed and known here. A body's flux changes with distance, phase and rotation, its color
@@ -50,6 +56,10 @@ equal scales and 7.05 percent at scales (1, 0.1), against 0.99 percent nominal.
   independent of that choice, so its own statistic on the chosen family, against its own control translates, is
   the valid test. The joint z then serves the flux estimate and Q, not the level, unless every control passes the
   same trigger.
+- A sigma that is a calibration or color systematic is not a noise draw. The model takes every input sigma as
+  Gaussian noise of known variance and every c_s as known, so z_J, Q and the Bayes factor of two real surveys whose
+  errors are dominated by a flux-scale systematic (the ZTF value of the AB309 table) compare fluxes under that
+  sigma and are no likelihood of the data.
 - The matched level resolves 1 / (K + 1). The tail share over all pairings is an estimate at a fixed value and no
   level.
 

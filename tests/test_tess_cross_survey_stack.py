@@ -237,6 +237,8 @@ class Level(unittest.TestCase):
         self.assertAlmostEqual(share, 4 / 6)
         self.assertEqual(count, 2)
         self.assertEqual(css.level(100.0, (first, second), scales), (1 / 3, 0.0, 2))
+        # A matched control equal to the observed value counts: 8 over sqrt 8 is the second matched value.
+        self.assertAlmostEqual(css.level(8 / math.sqrt(8), (first, second), scales)[0], (1 + 1) / (2 + 1))
         # The smaller control count first.
         self.assertEqual(css.level(100.0, (second, first), scales[::-1]), (1 / 3, 0.0, 2))
         with self.assertRaises(ValueError):
