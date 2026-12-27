@@ -356,6 +356,30 @@
             }
           ],
           "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case now times arm N at 0, 4, 32, 128 and 384 us and delays arm F by 4 us; scripts/q147_read_gap_power.py --check and --self-test exit 0 and tests/scripts/test_q147_read_gap_power.py passes. One Part B prediction missed: q147 presence power.",
+          "observed_at": "2026-12-27T01:51:26+00:00",
+          "revision": "28895da17d484d58896d73e7144a7397a1e0fb69",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "5a12f7c147a44965603d9d8bfa83a2b501e3e1185253f67c5ceb8f30e93b7292"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "01737f54c4131f934ae6f55c0481726b0b65a6a5c3578e084fe21943a85f3726"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "3d7aa1815721179bfddaf7b4c74e4d7bc875052ce06237cd0c7522ed24238133"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "205ccffd6ba61f77bb2f1498ca3454a89fb240a24e89b12cb0ea89883028c3cc"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
         }
       ]
     },
