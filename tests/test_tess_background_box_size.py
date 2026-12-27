@@ -13,6 +13,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/background-box-size"))
 import background_box_size as bbs  # noqa: E402
@@ -175,6 +177,7 @@ class RecoveryTable(unittest.TestCase):
         self.assertLess(float(found["R_in_sd_from_mean"]), 0.5)
         self.assertGreater(float(found["R_in_sd_from_mean"]), 0.0)
 
+    @pytest.mark.audit
     def test_the_retained_tables_return_the_thresholds_fixed_before_the_second_ccd_was_read(self) -> None:
         rows = [line.split("\t") for line in bbs.threshold_law(bbs.load(TABLES)).splitlines()]
         found = {row[0]: dict(zip(rows[0], row, strict=True)) for row in rows[1:]}
@@ -185,6 +188,7 @@ class RecoveryTable(unittest.TestCase):
             self.assertEqual(int(found[size]["recovered_at_T"]), count, size)
         self.assertEqual((TABLES / "threshold-law.tsv").read_text(), bbs.threshold_law(bbs.load(TABLES)))
 
+    @pytest.mark.audit
     def test_the_law_of_the_second_ccd_is_the_recomputation_and_holds_its_control(self) -> None:
         second = TABLES.with_name("tables-ccd4")
         text = bbs.threshold_law(bbs.load(second))
@@ -193,6 +197,7 @@ class RecoveryTable(unittest.TestCase):
         seven = dict(zip(rows[0], next(row for row in rows[1:] if row[0] == "7"), strict=True))
         self.assertEqual((seven["T"], seven["scale"]), ("7.447", "0.259"))
 
+    @pytest.mark.audit
     def test_the_law_command_writes_what_its_check_accepts_and_refuses_a_changed_file(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:
             folder = Path(scratch) / "tables"
@@ -289,6 +294,7 @@ class RecoveryTable(unittest.TestCase):
         self.assertEqual([float(v) for v in re.findall(r"^BRIGHT_V = (\S+)$", gate, re.M)], [bbs.BRIGHT_V])
 
 
+@pytest.mark.audit
 class RetainedTables(unittest.TestCase):
     def copy(self, scratch: str) -> Path:
         for path in (*TABLES.glob("*-b*.tsv"), *(TABLES / name for name in RETAINED)):
@@ -504,6 +510,7 @@ class SizeRule(unittest.TestCase):
         unlisted = base._replace(cores=base.cores[:1])
         self.assertEqual(list(bbs.core_gains(small, unlisted)[0]), ["0,0"])
 
+    @pytest.mark.audit
     def test_the_core_label_is_the_one_the_engine_prints(self) -> None:
         self.assertEqual(
             [bbs.core_of("45", "1"), bbs.core_of("300", "256"), bbs.core_of("301", "257")], ["0,0", "0,0", "1,1"]
@@ -581,6 +588,7 @@ class SizeRule(unittest.TestCase):
         # No tip, so no ratio for it; the scored injections change by ln 2, ln 2 and ln 3.
         self.assertEqual((cells["tip_ratio"], cells["lowest_ratio"]), ("", f"{math.log(2.0):+.4f}"))
 
+    @pytest.mark.audit
     def test_the_retained_missing_tables_are_the_recomputation_and_the_tip_is_where_t_meets_the_bar(self) -> None:
         for folder, tips in (
             (TABLES, {("7", "15"): "under", ("7", "9"): "3.69"}),
@@ -607,6 +615,7 @@ class SizeRule(unittest.TestCase):
             self.assertGreaterEqual(float(found["7", "15"]["t_floor"]), bbs.T_PASS)
             self.assertGreaterEqual(float(found["7", "9"]["t_floor"]), bbs.T_TIE)
 
+    @pytest.mark.audit
     def test_a_size_outside_the_family_is_scored_and_never_taken(self) -> None:
         outside = {(5, 15): (0.09, 0.01), (7, 15): (0.04, 0.01), (5, 7): (0.05, 0.01)}
         self.assertEqual(bbs.choose(outside), 7)
@@ -635,6 +644,7 @@ class SizeRule(unittest.TestCase):
             self.assertTrue(point < bbs.T_PASS < point + 0.01, point)
         self.assertAlmostEqual(bbs.DETECTABLE, float(stats.norm.ppf(0.95) + stats.norm.ppf(0.8)), places=3)
 
+    @pytest.mark.audit
     def test_the_retained_rule_tables_are_the_recomputation_and_take_seven_on_both_ccds(self) -> None:
         for folder, null_floor in ((TABLES, 0.95), (TABLES.with_name("tables-ccd4"), 0.95)):
             tables = bbs.load(folder)
@@ -656,6 +666,7 @@ class SizeRule(unittest.TestCase):
             self.assertNotIn("took_5", took)
             self.assertEqual(float(cells["7 px raised 0.04"][cells["world"].index("took_7")]) > 0.98, True)
 
+    @pytest.mark.audit
     def test_the_rule_commands_write_what_their_check_accepts_and_refuse_a_changed_file(self) -> None:
         second = TABLES.with_name("tables-ccd4")
         with tempfile.TemporaryDirectory() as scratch:
@@ -673,6 +684,7 @@ class SizeRule(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, name):
                     self.run_main(command, scratch, "--check")
 
+    @pytest.mark.audit
     def test_a_family_without_the_reference_or_the_lifted_size_is_refused(self) -> None:
         tables = bbs.load(TABLES.with_name("tables-ccd4"))
         with self.assertRaisesRegex(ValueError, "reference"):
@@ -797,6 +809,7 @@ class Pilot(unittest.TestCase):
             self.assertEqual(gain[-1], "7\t15\tretained\t2\t2\t+1.5000\t0.5000\t+3.00\t1.2430")
             self.assertEqual([line.split("\t")[:3] for line in gain[:-1]], [["13", "15", "run"], ["13", "7", "run"]])
 
+    @pytest.mark.audit
     def test_the_retained_pilot_tables_are_the_recomputation_and_their_controls_hold(self) -> None:
         for folder in (TABLES, TABLES.with_name("tables-ccd4")):
             texts = bbs.pilot(bbs.load(folder), bbs.pilot_sizes(folder / "pilot"))
@@ -860,6 +873,7 @@ class Pilot(unittest.TestCase):
         self.assertEqual(bbs.failed_controls(head + "15\t0\t0\t0\t0\n"), ["15"])
         self.assertEqual(bbs.failed_controls(head), ["no control size"])
 
+    @pytest.mark.audit
     def test_pilot_sizes_that_hold_different_cores_are_refused(self) -> None:
         tables = bbs.load(TABLES)
         one = bbs.Size([], [], [], [{"core": "0,0", "value": "6.0"}])
@@ -947,6 +961,7 @@ class KnownBodyCondition(unittest.TestCase):
         self.assertEqual(lines[2], ["7", "4096", "2", "0.0005", "1", "0.5000"])
         self.assertEqual(bbs.chance_condition({15: []}), "\t".join(lines[0]) + "\n")
 
+    @pytest.mark.audit
     def test_the_retained_reads_fail_seven_on_one_body_nearer_than_the_search_and_hold_on_ccd_four(self) -> None:
         def rows(folder: Path) -> list[dict[str, str]]:
             return [r for r in bbs.read(folder / "known-body-condition.tsv") if r["read"] == "True"]
@@ -959,6 +974,7 @@ class KnownBodyCondition(unittest.TestCase):
         self.assertEqual(len(fourth), 5)
         self.assertTrue(all(r["kept_b7"] == r["kept_b9"] == "True" for r in fourth))
 
+    @pytest.mark.audit
     def test_a_place_without_a_body_is_read_in_three_to_four_percent_and_then_fails_seven_in_a_third(self) -> None:
         for folder, read_places, kept in ((TABLES, "149", "93"), (TABLES.with_name("tables-ccd4"), "128", "88")):
             seven = next(r for r in bbs.read(folder / "known-body-chance.tsv") if r["box_px"] == "7")

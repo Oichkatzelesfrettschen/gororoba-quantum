@@ -121,7 +121,10 @@ The second reader read the head that resolves the first reader's findings. Later
 last reviewer and are the part the hosted reader is pointed at: the camera option of the engine with the folder and
 known-body paths that follow it, `subset` with a places table and `rule_sizes`, the two ratio columns of the
 missing-injection table, the `bodies` command with its tables of the condition and of the lattice of control places,
-records 21 and 22 and the retained run log.
+records 21 and 22 and the retained run log. The hosted round of the sibling change on
+the forced reads found its checks of retained tables in the ordinary test lane; the same holds here, so the 21 tests
+of this file that read the retained tables now carry the `audit` marker and run on demand, and 56 tests stay in the
+ordinary lane on their own fixtures.
 
 ## Last reviewer of the change
 
