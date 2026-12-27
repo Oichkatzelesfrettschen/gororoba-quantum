@@ -83,10 +83,10 @@ to the fit.
 
 | Public archive | Pixel support | What limits inference |
 |---|---|---|
-| [SDSS 2005](archive-pixels.json) | All five nominal apertures, maximum 3.973 in i. Sky rank 7/317, post-read same-column rank 4/121. | Centers are only 4.6 to 7.3 pixels from the edge. The uncertainty spans the edge. The five filters cover 287 seconds. |
+| [SDSS 2005](archive-pixels.json) | All five nominal apertures, maximum 3.973 in i. Sky rank 7/317, post-read same-column rank 4/121. | Centers are 5.1 to 7.8 pixels from the physical edge. The uncertainty spans the edge. The five filters cover 287 seconds. |
 | [PTF 2011 and 2014](ptf-pixels.json) | Three complete masked apertures, scores 1.45, 1.30 and 2.81, joint rank 5/277. | The 2014 position is 12.48 pixels from the edge. Check midpoint and calibrated depth. |
 | [NEWFIRM 2013](archive-pixels.json) | Nine complete, one partial and thirteen outside the nominal detector among 23 raw frames. | The tangent-plane approximation omits distortion. Flat fields, masks and zero points are missing. |
-| [Tautenburg 2023](archive-joint.json) | Four identifiers on January 16, with empty CADC data links. | Obtain public image access and exposure timing. Missing pixels supply no limit. |
+| [Tautenburg 2023](tautenburg-pixels.json) | The CADC HTML inventory links four 15-second ESA frames. All four positions lie 75.84 to 102.02 arcsec beyond the detector. | The archive target 2023 AX falls inside every frame. Dropping distortion changes the predicted position by under 0.18 pixel per axis. The geometric miss supplies no flux limit. |
 
 The [joint maximum](archive-joint.json) uses identical angular offsets across
 the 17 usable frames. Only 50 control tracks survive and four reach the
@@ -154,9 +154,30 @@ steps with zero added north rate. For the four new low examples only 54
 of 168 added eastward paths accommodate the full forward lattice. Dropping
 the 166-image night leaves that count unchanged. The historical joint
 bar 8.848 recovers 64/64 at r=21.4 and 63/64 at 21.8 in each family.
-The 80 shared offsets resolve only 1/81. Extend the map edges, freeze
-both senses and a common bank, and run r=22.2 plants before opening
-expanded target scores. The previous exclusion stays confined to its strips.
+The 80 shared offsets resolve only 1/81. The previous exclusion stays
+confined to its strips.
+
+The [registered pilot](FIXED_TRACKS.md) tests a narrower question on
+the existing maps. Hold the starting position and north rate fixed.
+Use 15 paths times 87 rate offsets, with the 166-frame night retained
+and removed. Require at least 35 positive-weight nights at every point
+on a grid spaced by 32 arcsec, in both time senses. All 1,305 survive.
+The [controls](far-center-controls.json) include both senses at each
+of 80 offsets and the reversed center. The largest score is 5.489.
+The [forward maximum](far-center-home.json) is 3.415 on the second
+reference path with added east rate. Omitting the dense night lowers
+that window to 3.043. The largest low-distance score is 3.210 on the
+west arm without that night. The target stays below the registered bar.
+The descriptive upper rank is 64/81. Maximizing controls over both
+senses while scoring the forward target alone favors the controls.
+
+Adding a perfectly aligned flux F to a fixed map changes its score by
+F√ΣQ. All nine windows clear the bar in all 64 linear trials per
+brightness and night selection, including r=22.2. The ordered trials
+sample only two of thirteen low states in each extra-rate arm. This
+exercise checks weights. It omits phase error, subtraction, masking
+changes and unknown initial position. Extend the margins for the wide
+lattice and plant in the original pixels before inferring completeness.
 
 ## What moved the TESS signal?
 
@@ -172,7 +193,7 @@ comes from the earlier correct pipeline. The replay tests geometry only.
 
 Run from the repository root with the pinned interpreter. DATA names the
 sector 19 camera 1 CCD 4 directory. ARCHIVE holds the named survey files
-and a ptf subdirectory. The archive records list source endpoints.
+and ptf and tautenburg subdirectories. The archive records list source endpoints.
 
 ```sh
 set -eu
@@ -185,11 +206,13 @@ D=docs/evidence/tess-tglc-star-model/survey-response
 "$PYTHON" "$D/tail_transfer.py"
 "$PYTHON" "$D/observer_geometry.py" --data "$DATA" --check "$D/observer-geometry.json"
 "$PYTHON" "$D/far_windows.py" --data "$DATA" --check "$D/far-windows.json"
+"$PYTHON" "$D/far_centers.py" "$DATA" --open
 "$PYTHON" "$D/held_seasons.py" "$DATA/astrometry"
 "$PYTHON" "$D/night_centroid.py" --data "$DATA" --check "$D/night-centroid.json"
 "$PYTHON" "$D/star_transfer.py" "$ARCHIVE"
 "$PYTHON" "$D/refraction.py"
 "$PYTHON" "$D/archive_support.py"
+"$PYTHON" "$D/tautenburg_pixels.py" --data "$ARCHIVE/tautenburg" --check "$D/tautenburg-pixels.json"
 "$PYTHON" "$D/archive_joint.py" "$ARCHIVE"
 ```
 

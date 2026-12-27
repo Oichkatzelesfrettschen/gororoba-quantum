@@ -13,11 +13,11 @@
   "controls_at_or_above": 5,
   "upper_rank": 0.027149321266968326
  },
- "unavailable": [
+ "outside_detector_tautenburg": [
   "033_01_20230116205828.fits",
   "033_01_20230116205853.fits",
   "033_01_20230116205917.fits",
   "033_01_20230116205950.fits"
  ],
- "scope": "Fixed positions. Secondary optical subset. The archive search remains incomplete."
+ "scope": "Fixed positions. Secondary optical subset. Incomplete apertures supply no brightness limit."
 }
