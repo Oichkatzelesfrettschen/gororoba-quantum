@@ -31,6 +31,10 @@ or a card would not have helped there.
 | CUDA kernel, single | 32,210 | 32,751 | 0.0011 |
 | CUDA double with Numba on 6 threads | 660 | 949 | 2.6e-12 |
 
+On a second machine (Ryzen 9 7945HX, RTX 4090 Laptop; [first](kepler-second-machine-first.json), [second](kepler-second-machine.json))
+the card gives 815 and 817 in double and 31,217 and 29,982 in single precision, with the same errors. CPU and card together give 23 and 24 percent more than the card,
+above the 15 percent of T5. Six processor threads can add 4 to 5 percent, so most of that gain has another, unknown cause.
+
 **Tracks as a matrix product**, the form tensor cores take ([matrix.json](matrix.json), second reading)
 
 | Precision | Track values a second | Largest error (px) |
@@ -47,13 +51,14 @@ or a card would not have helped there.
 | T2 | undecided: 4.6 times, then 6.1 times, against a line at 5 |
 | T3 | holds: double 44 and 34 times Numba on 6 threads; single 38 and 35 times double, 0.0011 px |
 | T4 | holds: half precision is off by 0.93 px |
-| T5 | holds: CPU with card gives -23 and +2 percent |
+| T5 | holds on the host it names (-23 and +2 percent), fails on the second machine (+23 and +24 percent) |
 | T6 | undecided: 1.52 times, then 1.28 and 1.47, against a line at 1.5 |
 
 ## What the numbers say
 
 - Single precision on the card is about 7,000 times the NumPy function and is accurate to a thousandth of a pixel, against lattice steps near one pixel.
-- The CPU adds 2 to 3 percent of the card's rate, less than the change between two readings.
+- On the first host the CPU can add 2 to 3 percent of the card's rate, less than the change between two readings.
+- With the first host at a load of 44, NumPy fell to 0.9 and Numba on 6 threads to 15, while the card kept 832 and 27,777 (one exploratory reading, not retained).
 - The tracks of the CCD 4 box over two sectors fill four dimensions plus a mean, to 0.001 pixel, although they reach 1,011 pixels from it. The family has
   four parameters, so its track set is flat to that depth. A linear map can then replace the orbit solver over that box. It also gives the reason the family
   imitates the Sun's motion only in part (an inference): whatever part of a displacement lies outside those four directions stays.
