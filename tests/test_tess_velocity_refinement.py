@@ -40,6 +40,9 @@ class TestVelocityRefinement(unittest.TestCase):
         theta = np.array([0.2, -0.31, 0.16, 0.43, 5.0, 1.07])
         matrix = vr.px.source_model(theta, x, y, dt, derivative=True)
         jac = vr.whiten(matrix.reshape(len(dt), -1, len(theta)), vr.RHO, centered=True)
+        fast = vr.profiled_jacobian(theta, x, y, dt, vr.RHO)
+        self.assertTrue(fast.flags.c_contiguous)
+        self.assertEqual(fast.tobytes(), jac.tobytes())
         for k, step in enumerate(1e-5 * np.eye(6)):
             plus = vr.whiten(vr.px.source_model(theta + step, x, y, dt), vr.RHO)
             minus = vr.whiten(vr.px.source_model(theta - step, x, y, dt), vr.RHO)

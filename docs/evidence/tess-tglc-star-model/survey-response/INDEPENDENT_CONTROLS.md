@@ -252,6 +252,81 @@ The raw template covers all 24 sites with bright detections but only
 14 of 21 faint detections. Only seven faint joint fits are valid.
 The score threshold and this detector patch limit the inference.
 
+## Does correcting the noise model improve motion estimates?
+
+The [next protocol](velocity_refinement_protocol.json) keeps a common
+radius of 0.556841 pixel/day. The raw template calibration on earlier
+sites sets this radius. Compare point estimates without enlarging the
+tolerance. The new fit subtracts 0.95 times the preceding residual from
+each residual and scales the first by √(1−0.95²). Project the static
+pixel and exposure terms out of the transformed data, source and
+derivatives. The model treats successive selected exposures as equally
+spaced. Gaps and spatial covariance remain unmodeled.
+
+The [diagnostic and new validation](velocity_refinement.json) separate
+more solver iterations from a new objective. Of 15 historical evaluation
+failures, raising the limit from 40 to 120 yields three valid solutions
+but zero inside the fixed radius. Whitening at 40 yields seven valid
+solutions and four inside the radius. All seven earlier valid misses
+move inside. At [site 18](velocity_refinement_site18.json), projecting
+the background alone on the true paths gives −111 to −53 electrons/s.
+The 29.12 electron/s plant cannot offset that projection. Whitening makes
+two of those four unconstrained flux estimates positive. A positive
+flux step at the four old terminal coordinates would lower the objective.
+The near-zero flux solutions fail the rank and boundary checks.
+
+| Rule on fresh bright detections | Inside radius | Sites covering every detection | Median error on 52 common fits in pixels/day |
+|---|---:|---:|---:|
+| Raw template | 58/59 | 14/15 | 0.14457 |
+| Independent noise | 51/59 | 11/15 | 0.14913 |
+| Temporal whitening | 55/59 | 12/15 | 0.07283 |
+| Temporal whitening with raw fallback | 59/59 | 15/15 | 0.07283 |
+
+Use the raw estimate only when the whitened solution fails its validity
+checks. Four detections use this route. The median over all 59 is 0.08407.
+The two widths give 29/29 and 30/30. Of 80 trials scheduled at 20 sites,
+12 lack support, eight encounter an unplanted alarm and one falls below
+threshold. The combined recovery is 59/80. The common radius approximates
+the raw grid error scale. It does not calibrate the fitted covariance.
+
+Both observed fractions clear the 90% threshold among detections and
+sites with detections. Even for independent, exchangeable sites the
+one-sided exact 95% lower bound after 15 successes in 15 trials is
+0.05^(1/15) = 0.819. Reaching 0.90 this way requires at least 29 perfect
+independent sites. The shared detector epochs further limit this inference.
+The measured gain in coverage over raw alone amounts to one detection.
+A different sector, a wider motion bank and faint cases remain open.
+
+## Numerical replay and computation under load
+
+The [wall-time amendment](velocity_refinement_retry.json) and [accounting](velocity_refinement_accounting.json)
+retain the original timeout and successful 1,035-second double replay.
+The CPU allowance stays at 300 seconds per process. The optimized single replay takes 251.15 s under a different load and
+reproduces the reference bytes exactly on the original machine. The reference uses
+CPython 3.14.7, NumPy 2.5.4, SciPy 1.18.1 and Astropy 8.0.3. The default
+historical check also tests the terminal flux of invalid fits. System
+Python 3.14.10 with NumPy 2.5.5 and a separate machine with the pinned
+versions both fail this strict check. Check the registered vector file
+before comparing platforms.
+
+For cross-platform diagnostics only, use `--audit-terminal --verify-twice`
+with `--out` and a fresh filename in place of `--check`. This retains flux
+differences for invalid historical solutions. All valid historical fluxes,
+fit states, seed errors and valid historical velocity checks still have
+to pass. The separate machine differs by up to 14.60 electrons/s at
+nonconverged endpoints. Fresh valid whitened error magnitudes differ by
+up to 0.01293 pixel/day across machines. Every fixed-radius decision and
+validity flag agrees. Retain machine-specific results separately.
+
+The solver builds six contiguous derivative planes with one scratch plane
+and restores the original row layout. On a synthetic 335 by 24 by 24
+patch the traced peak falls from 37.0 to 20.3 MB. A workstation replay
+of two downstream passes changes from 86.77 to 76.39 seconds in a single
+comparison. Both calculations produce identical serialized fit values,
+failures, counts and decisions after removing diagnostic fields. The two
+drivers record invalid endpoints differently. Repeated timing on the
+same host would test the speed estimate.
+
 ## Reproduction
 
 Use the original sector inventory and astrometry manifest under DATA.
@@ -288,6 +363,7 @@ export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
   "$PYTHON" -m tess.moving_plants --data "$DATA" --bright --check "../$D/moving_plants_bright.json"
   "$PYTHON" -m tess.moving_plants --data "$DATA" --localize --check "../$D/moving_plants_localization.json"
   "$PYTHON" -m tess.pixel_localization --data "$DATA" --check "../$D/pixel_localization.json"
+  "$PYTHON" -m tess.velocity_refinement --data "$DATA" --check "../$D/velocity_refinement.json"
   "$PYTHON" -m tess.velocity_coverage --data "$DATA" --check "../$D/velocity_coverage.json"
   "$PYTHON" -m tess.position_transfer --data "$DATA" --check "../$D/position_transfer.json"
 )
@@ -415,3 +491,5 @@ System CPU pressure includes peers. A separate aggregate syscall trace
 counts 854 reads and 488 open calls in serial versus 4,705 and 2,640 at
 four workers. Tracing changes timings. Use one process for a loaded cold
 replay, then compare resident execution on the actual allocation.
+
+The [review record](../../../archive/reviews/tess-independent-controls/reconciliation.md) gives the checks and their limits.

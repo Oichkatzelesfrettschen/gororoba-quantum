@@ -60,6 +60,52 @@ def patch(frames, seed):
     return values, np.arange(x0, x1) - seed[:, 0, None], np.arange(y0, y1) - seed[:, 1, None]
 
 
+def profiled_jacobian(theta, x, y, dt, rho):
+    """Center contiguous derivative planes, then return the solver's original row layout."""
+    require(0 <= rho < 1, "nonstationary noise model")
+    dx, dy, vx, vy, flux, sigma = theta
+    rx = x - (dx + vx * dt)[:, None]
+    ry = y - (dy + vy * dt)[:, None]
+    wx = px.kernel_axis(rx, sigma)
+    wy = px.kernel_axis(ry, sigma)
+    cols = np.empty((6, len(dt), y.shape[1], x.shape[1]))
+    gx, gy, gvx, gvy, psf, gs = cols
+    work = np.empty_like(psf)
+    np.multiply(wy[:, :, None], wx[:, None, :], out=psf)
+    np.multiply(flux, psf, out=work)
+
+    def center(delta, weights):
+        return delta - (weights * delta).sum(axis=1, keepdims=True)
+
+    np.multiply(work, center(rx, wx)[:, None, :], out=gx)
+    np.multiply(work, center(ry, wy)[:, :, None], out=gy)
+    gx /= sigma**2
+    gy /= sigma**2
+    np.multiply(gx, dt[:, None, None], out=gvx)
+    np.multiply(gy, dt[:, None, None], out=gvy)
+    np.add(center(rx**2, wx)[:, None, :], center(ry**2, wy)[:, :, None], out=gs)
+    gs *= work
+    gs /= sigma**3
+    if rho:
+        initial = np.sqrt(1 - rho**2)
+        constant = np.full(len(dt), 1 - rho, dtype=float)
+        constant[0] = initial
+        constant /= np.linalg.norm(constant)
+    work = work.reshape(len(dt), -1)
+    for col in cols.reshape(6, len(dt), -1):
+        col -= col.mean(axis=0, keepdims=True)
+        col -= col.mean(axis=1, keepdims=True)
+        if rho:
+            np.multiply(rho, col[:-1], out=work[1:])
+            col[1:] -= work[1:]
+            col[0] *= initial
+            mean = np.einsum("i,i...->...", constant, col)
+            np.multiply(constant[:, None], mean, out=work)
+            col -= work
+    mat = cols.reshape(6, -1).T
+    return mat.copy(order="C")
+
+
 def fit_native(frames, seed, dt, rho, budget):
     values, x, y = patch(frames, seed)
     data = whiten(values, rho)
@@ -68,12 +114,9 @@ def fit_native(frames, seed, dt, rho, budget):
         return (whiten(px.source_model(theta, x, y, dt), rho) - data).ravel()
 
     def jacobian(theta):
-        # The source Jacobian already removes pixel and exposure means.
-        # The whitened nuisance projection kills both subtracted terms.
-        matrix = px.source_model(theta, x, y, dt, derivative=True)
         if rho == 0:
-            return matrix
-        return whiten(matrix.reshape(len(dt), -1, len(theta)), rho, centered=True).reshape(matrix.shape)
+            return px.source_model(theta, x, y, dt, derivative=True)
+        return profiled_jacobian(theta, x, y, dt, rho)
 
     initial = np.array([0.0, 0.0, 0.0, 0.0, 1.0, 0.9])
     template = whiten(px.source_model(initial, x, y, dt), rho)
@@ -186,10 +229,11 @@ def _site(task):
                 independent["valid"] == old["valid"] and independent["status"] == old["status"],
                 "changed historical termination",
             )
-            require(
-                np.isclose(independent["parameters"][4], old["fitted_flux"], rtol=1e-10, atol=1e-10),
-                "changed historical fit",
-            )
+            flux = independent["parameters"][4]
+            if old.get("audit_terminal") and not old["valid"]:
+                item["terminal_flux_delta"] = flux - old["fitted_flux"]
+            else:
+                require(np.isclose(flux, old["fitted_flux"], rtol=1e-10, atol=1e-10), "changed historical fit")
             if old["valid"]:
                 require(abs(old["error_px_day"] - item["independent"]["error"]) < 1e-10, "changed historical error")
             item["selected"] = "miss" if old["valid"] else "limit"
@@ -235,7 +279,7 @@ def summary(rows, *, diagnostic=False):
     }
 
 
-def prepare(root):
+def prepare(root, *, audit_terminal=False):
     protocol = PROTOCOL.read_bytes()
     raw = vc.PROTOCOL.with_name("velocity_coverage.json").read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
@@ -263,6 +307,7 @@ def prepare(root):
     selected = {}
     for row in prior["validation"]["plants"]:
         if row["flux_e_s"] == vc.BRIGHT and row["outcome"] == "detected" and not row.get("covered", False):
+            row["audit_terminal"] = audit_terminal
             selected.setdefault(row["site"], {})[(row["truth"], row["sigma_px"])] = row
     require(sum(map(len, selected.values())) == 22, "changed historical subset")
     boundary = {
@@ -300,6 +345,8 @@ def prepare(root):
         "rho": RHO,
         "velocity_unit": "pixel/day",
     }
+    if audit_terminal:
+        info["audit_invalid_terminal_flux"] = True
     return jobs, info, controls
 
 
@@ -349,11 +396,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--verify-twice", action="store_true")
+    parser.add_argument("--audit-terminal", action="store_true", help="retain invalid solver endpoints as diagnostics")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--out", type=Path)
     mode.add_argument("--check", type=Path)
     args = parser.parse_args()
-    inputs = prepare(args.data)
+    inputs = prepare(args.data, audit_terminal=args.audit_terminal)
     payload = replay(*inputs)
     if args.verify_twice:
         require(payload == replay(*inputs), "repeat on retained exposure arrays differs")
