@@ -40,5 +40,5 @@ D-1, D-2, D-4, E-1 and E-2 hold as the first table shows. The image search liste
 
 ## Other public images of the track
 
-The image search of the CADC (Canada) lists images from December 2005 to January 2023: SDSS (5, December 2005), Pan-STARRS1 (131), NEWFIRM on the Kitt Peak 4 m (23, infrared, November 2013), WISE (228, too shallow), Tautenburg (4, January 2023) and ZTF. ZTF's own archive runs from 2018 to October 2025. The body is now measured
+The image search of the CADC (Canada) lists images from December 2005 to January 2023: SDSS (5, December 2005), Pan-STARRS1 (131), NEWFIRM on the Kitt Peak 4 m (23, infrared, November 2013), WISE (228, too shallow), Tautenburg (4, January 2023) and ZTF. The archive of the Palomar Transient Factory, which that search leaves out, adds four R images on two nights between January 2011 and February 2014. ZTF's own archive runs from 2018 to October 2025. The body is now measured
 from 2010 to 2014 and from 2018 to 2021; the other images are unread.

@@ -27,7 +27,7 @@ F-2 rests on three things: a reversed peak as high arises on about one CCD in fi
 
 ## Amendment: the track of the smaller boxes
 
-Added before any ZTF image of this field was fetched; the first list of images was still being queried. The record above calls the 15 by 15 track the only one whose velocity is retained. The search outputs behind the box-size record hold the other: at 9 by 9 and 7 by 7 the peak stands at 85.594 au with velocity 0 east and
+Written at 2026-12-27T05:08:15Z, before any ZTF image of this field was fetched; the first image arrived at 05:08:44Z and the commit followed one second later. No map was made and nothing scored. The record above calls the 15 by 15 track the only one whose velocity is retained. The search outputs behind the box-size record hold the other: at 9 by 9 and 7 by 7 the peak stands at 85.594 au with velocity 0 east and
 -6.980137e-4 north au/day. The two tracks lie 28 arcsec apart 12 days from the middle of the sector and 113 arcsec apart at the ends of the 100 days, and every path of the first family stays 100 arcsec or more from most of the second, so the test above cannot see a body on the second track.
 
 - **Second field.** `far7` runs the same stack on that track: 98 paths between 72 and 97 au, seed 62124, value 9 of the same draw.
