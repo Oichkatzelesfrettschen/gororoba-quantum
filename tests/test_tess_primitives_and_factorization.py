@@ -200,9 +200,9 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
             top = np.iinfo(kind).max
             out = operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), top, kind), tree)
             np.testing.assert_array_equal(out, np.full((1, 4, 4), 2 * int(top)))
-        for value, kind in ((1 << 63, np.uint64), (1 << 62, np.int64), (-(1 << 63), np.int64)):
+        for value, wide in ((1 << 63, np.uint64), (1 << 62, np.int64), (-(1 << 63), np.int64)):
             with self.assertRaises(OverflowError):
-                operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), value, kind), tree)
+                operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), value, wide), tree)
         out = operator_factorization.evaluate_dyadic_track_tree(np.ones((2, 4, 4), bool), tree)
         np.testing.assert_array_equal(out, np.full((1, 4, 4), 2))
 
