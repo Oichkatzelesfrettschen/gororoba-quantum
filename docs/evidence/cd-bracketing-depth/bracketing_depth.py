@@ -241,6 +241,7 @@ def spectrum(found, parity):
         for i in range(16):
             line = line.reshape(-1, 2, 1 << i)
             line = np.stack((line[:, 0] + line[:, 1], line[:, 0] - line[:, 1]), axis=1).reshape(-1)
+        require(len(kept) * kernel.bit_count() == 32, "the kept steps must be the orthogonal complement")
         out[len(kept)] |= set(np.unique(line[weight == parity]).tolist())
     return out
 
@@ -278,8 +279,8 @@ def observable_modes(samples, roots, shift):
 def recurrence_record(found, counts):
     """Each even Walsh block decreases kernel dimension or stays on its diagonal."""
     require(
-        all(new == kernel or new.bit_count() < kernel.bit_count() for (kernel, _), (new, _) in found.items()),
-        "kernel transitions must strictly descend or stay in their block",
+        all(new == kernel or 2 * new.bit_count() == kernel.bit_count() for (kernel, _), (new, _) in found.items()),
+        "kernel transitions must halve or stay in their block",
     )
     even = spectrum(found, 0)
     require(set(even) == set(BASES), "unexpected kernel dimensions")
@@ -391,6 +392,15 @@ def self_test():
     require(transient["zero_multiplicity"] == 0, "a pure mode cannot have an observable transient")
     transient = observable_modes([1, 3, 4, 8, 16, 32], (2,), 2)
     require(transient["zero_multiplicity"] == 2, "an observed impulse at level 1 requires two zero factors")
+    try:
+        observable_modes([level * 2**level for level in range(6)], (2,), 2)
+    except ValueError as error:
+        require(
+            str(error) == "sequence disagrees with the persistent modes after the transient bound",
+            "the repeated-root control must fail the residual check",
+        )
+    else:
+        raise ValueError("a repeated-root mode must fail the simple-root extractor")
     signed_values = tuple(16 - 2 * bits.bit_count() for bits in (0, 65535))
     require(signed_values[0] == -signed_values[1], "the signed terminal function sees the complement pair")
     require(absolute_defect(0) == absolute_defect(65535), "the absolute terminal function hides that pair")

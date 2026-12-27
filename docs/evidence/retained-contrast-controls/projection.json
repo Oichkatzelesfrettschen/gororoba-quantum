@@ -49,9 +49,23 @@
     "estimator": "difference of phase contrasts",
     "experimental_unit": "packed-shot-vector",
     "placements_per_shot": 8,
+    "retained_interval": {
+      "lower": [
+        185,
+        65536
+      ],
+      "radius": [
+        4803,
+        65536
+      ],
+      "upper": [
+        9791,
+        65536
+      ]
+    },
     "shots_per_setting": 8192
   },
-  "schema": "retained-contrasts-v1",
+  "schema": "retained-contrasts-v2",
   "sources": [
     {
       "file_sha256": "36b74e1ecdbc65b3b4726cad72c16abec7659af80023dea52241d875d4d93795",
@@ -65,7 +79,7 @@
     },
     {
       "file_sha256": "382811988dd01257a804db8fa102bef47cc120a351ac9ba0f64df3c0686f119e",
-      "pointer": "/direct/interaction",
+      "pointer": "/direct",
       "source_file": "docs/evidence/gram-context/result.json"
     }
   ]

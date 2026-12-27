@@ -139,9 +139,18 @@ def fit(indices: np.ndarray, y: np.ndarray, known: np.ndarray, *, profile: bool 
         )
         return float(objective), beta, cho_solve(information, np.eye(x.shape[1]))
 
-    result = minimize(lambda pars: likelihood(pars)[0], [0.5, 0.1, 0.1, 0.05], bounds=[(0, None)] * len(matrices))
+    def objective(parameters: np.ndarray) -> float:
+        return likelihood(parameters)[0]
+
+    bounds = [(0, None)] * len(matrices)
+    result = minimize(objective, [0.5, 0.1, 0.1, 0.05], bounds=bounds)
     if not result.success:
         raise ValueError(f"crossed REML fit failed: {result.message}")
+    for start in ([0.1, 0.5, 0.01, 0.2], [1.0, 1.0, 0.5, 0.5], [0.01, 0.01, 0.01, 0.01]):
+        probe = minimize(objective, start, bounds=bounds)
+        if not probe.success or abs(probe.fun - result.fun) > 1e-6:
+            raise ValueError("crossed REML starts disagree on the attained likelihood")
+
     _, beta, beta_cov = likelihood(result.x)
     limits = float(norm.ppf(0.975)) * np.sqrt(np.diag(beta_cov))
     cutoff = float(result.fun + chi2.ppf(0.95, 1) / 2)
@@ -153,11 +162,11 @@ def fit(indices: np.ndarray, y: np.ndarray, known: np.ndarray, *, profile: bool 
             parameters = result.x.copy()
             parameters[index] = fixed
 
-            def objective(remaining: np.ndarray) -> float:
+            def profile_objective(remaining: np.ndarray) -> float:
                 parameters[free] = remaining
                 return likelihood(parameters)[0]
 
-            solution = minimize(objective, result.x[free], bounds=[(0, None)] * int(free.sum()))
+            solution = minimize(profile_objective, result.x[free], bounds=[(0, None)] * int(free.sum()))
             if not solution.success:
                 raise ValueError(f"variance profile failed for {component}: {solution.message}")
             return float(solution.fun) - cutoff

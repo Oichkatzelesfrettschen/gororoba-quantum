@@ -32,7 +32,7 @@ SPACING = (
 KINGSTON = (
     "docs/evidence/gram-context/result.json",
     "382811988dd01257a804db8fa102bef47cc120a351ac9ba0f64df3c0686f119e",
-    "/direct/interaction",
+    "/direct",
 )
 FILTER = {
     "unit": ("compressed-zero-omitted", "norm-omitted", "relative-root-merge"),
@@ -61,17 +61,25 @@ def pair_differences(
     return [after - before for before, after in zip(left, right, strict=True)]
 
 
-def kingston_interaction(record: dict[str, Any], *, shots: int, placements: int, unit: str) -> dict[str, Any]:
-    if (shots, placements, unit) != (8192, 8, "packed-shot-vector"):
+def kingston_interaction(direct: dict[str, Any]) -> dict[str, Any]:
+    shots = direct["anchor"]["denominator"]
+    if type(shots) is not int or shots != 8192:
         raise ValueError("Kingston uncertainty requires 8192 packed shot vectors per setting")
+    record = direct["interaction"]
     total, scale = record["total"], record["denominator"]
-    if type(total) is not int or type(scale) is not int or scale != shots * placements or abs(total) > 4 * scale:
+    if type(total) is not int or type(scale) is not int or scale != 8 * shots or abs(total) > 4 * scale:
         raise ValueError("Kingston effect scale must match packed shots times placements")
+    lower, upper, radius = (record[field] for field in ("lower", "upper", "radius"))
+    if any(type(value) is not int for value in (lower, upper, radius)) or radius <= 0:
+        raise ValueError("Kingston uncertainty requires integer interval endpoints and a positive radius")
+    if (lower, upper) != (total - radius, total + radius):
+        raise ValueError("Kingston uncertainty endpoints must match the reported radius")
     return {
         "effect": [total, scale],
-        "experimental_unit": unit,
+        "retained_interval": {"lower": [lower, scale], "upper": [upper, scale], "radius": [radius, scale]},
+        "experimental_unit": "packed-shot-vector",
         "shots_per_setting": shots,
-        "placements_per_shot": placements,
+        "placements_per_shot": scale // shots,
         "estimator": "difference of phase contrasts",
     }
 
@@ -88,7 +96,7 @@ def project(root: Path = ROOT) -> dict[str, Any]:
         raise ValueError("retained dimension-256 moment cohort must contain 300 supports")
     mean = Fraction(sum(pairs), len(pairs) * 100_000)
     return {
-        "schema": "retained-contrasts-v1",
+        "schema": "retained-contrasts-v2",
         "sources": [
             {k: row[k] for k in ("source_file", "file_sha256", "pointer")} for row in (moment, spacing, kingston)
         ],
@@ -112,9 +120,7 @@ def project(root: Path = ROOT) -> dict[str, Any]:
             "unmatched_spacing_samples": len(pairs),
             "undefined_moment_samples": sum(row["r_nano"] is None for row in earlier),
         },
-        "kingston_interaction": kingston_interaction(
-            kingston["value"], shots=8192, placements=8, unit="packed-shot-vector"
-        ),
+        "kingston_interaction": kingston_interaction(kingston["value"]),
     }
 
 

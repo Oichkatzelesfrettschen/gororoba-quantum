@@ -5,7 +5,9 @@
 Run `python3 -B -W error scripts/retained_contrasts.py` from the repository root. The command reads three
 digest-pinned JSON members through the evidence ledger's path and pointer resolver. Its Gram pair shares a
 dimension-256 support index and differs by the norm-level policy. Its Kingston interaction uses 65,536 as the
-effect scale and 8,192 packed shots per setting as the sampling unit. The command reports the two Gram sources
+effect scale and 8,192 packed shot vectors per setting as the sampling unit. The anchor and interaction
+denominators give eight placements per shot. The projection preserves the recorded interval
+[185/65536, 9791/65536]. The command reports the two Gram sources
 as incomparable under their retained zero, multiplicity and sampling policies.
 
 The 600 paired Gram differences total -417,102 in units of 0.00001. Xarray 2026.9.0 and DuckDB
@@ -15,7 +17,8 @@ shot normalization. The pilot keeps the standard-library projection.
 
 ## Exact Jordan recurrence
 
-The column kernel can only stay in place or descend one or more dimension layers. Fourier diagonalization
+A column step either preserves the kernel or intersects it with a hyperplane that halves its size.
+The number of steps that preserve a kernel equals 32 divided by its size. Fourier diagonalization
 bounds the even transfer's annihilator by `t^6 product(t-r)` for r in {1, 2, 4, 8, 16, 32}. For a chosen
 root r, the filter `product(E-s)` over the other roots leaves only its coefficient. Dividing by
 `r^6 product(r-s)` recovers that coefficient using rational arithmetic. The check then compares the whole
@@ -32,7 +35,9 @@ The existing bracketing check validates its persistent and startup coefficients.
 
 Run `python3 -B -W error scripts/cd_gram_spacing_controls.py`. Use `--limit 24` for the bounded exploratory
 record in [spacing-bounded.json](spacing-bounded.json). The comparison regenerates the retained support indices and evaluates identical supports under
-eight combinations of zero, norm and other integer-level policy. It compares the exact radical with the
+eight combinations of zero, norm and other integer-level policy. Each regenerated index reproduces the
+corresponding pinned ratio at its stored precision. The code rejects nonreal roots and roots too close
+to an integer exclusion boundary. It compares the exact radical with the
 full complex antisymmetric representation. Deleting a coordinate enforces a null singular value in the
 odd-dimensional compressed matrix. Restoring that artificial zero after deletion does not recover the
 spectrum of the full representation. The retained statistic with the norm level appended remains a
@@ -48,7 +53,8 @@ Every exact and numerical root count agrees. The largest matched root difference
 The eight policies agree on whether every ratio is defined. The matched all-root means are
 0.57265849 and 0.57959579 (standard errors 0.00232196 and 0.00181834). The retained compression
 with the norm level appended reproduces each all-root ratio within 1.001e-12 for these supports.
-Once both records include the norm level, the root policy leaves the observed difference intact.
+The difference between the two all-root cohort means persists under the matched norm policy.
+These cohorts consist of different supports and sampling variation remains open.
 
 Half units occur in 29 of 300 earlier supports and 74 of 600 later supports. Standardizing both
 groups to the pooled half-unit membership reduces the difference from 0.006937 to 0.005197.
@@ -59,12 +65,14 @@ The border controls shuffle the border, pair or shuffle the sector blocks, or re
 with norm-matched DIII matrices. The two fold donors differ only for the independent-fold comparison.
 The dense comparison uses the retained Gaussian and DIII streams. The repeated support indices are
 deterministic. No new random draw enters the calculation. In the bounded read DIII leaf substitution
-raises the mean in dimensions 512 and 1,024 by 0.0143 and 0.0171, with standard errors 0.0062 and
-0.0055. The one-layer control does not establish a complete explanation of the recursively nested
+raises the mean in dimensions 512 and 1,024 by 0.0143 and 0.0171, with descriptive values 0.0062 and
+0.0055 computed by the same formula. The one-layer control does not establish a complete explanation of the recursively nested
 model.
 
 The full comparison uses 600, 400 and 200 samples at levels 8, 9 and 10. The values are paired
-mean changes in the gap ratio. Parentheses give the standard error across sample indices.
+mean changes in the gap ratio. Parentheses give the sample standard deviation of the changes divided
+by the square root of the sample count. Cyclic donors reuse samples across indices, so these descriptive
+values do not establish sampling uncertainty for the donor-shuffle contrasts.
 
 | Control | 256 | 512 | 1,024 |
 |---|---:|---:|---:|
@@ -95,11 +103,14 @@ placement report, verifies the hashes of the retained raw publications, and chec
 marginals against the collection. The sampling covariance uses the joined packed shot vectors and the
 Jacobian of the kernel ratio. The model fits separate placement variances for the fixed and random
 preparations, plus frame and residual components. It reports nominal profile intervals and repeats the
-fit after leaving out each placement. The five placements limit the precision of the variance estimates.
+fit after leaving out each placement. Four fixed optimizer starts must agree on the attained likelihood
+within 1e-6. The five placements limit the precision of the variance estimates. The model treats placement
+effects for the two preparation forms as independent random intercepts. Shared effects and variation
+in the response to echo across placements remain open. Conditional intervals describe the fitted
+model with its estimated covariance.
 
 The fit estimates placement variance at 0.614 with the fixed form and 0.0131 with random frames.
-Their nominal
-profile intervals are [0.164, 3.944] and [0, 0.206]. The matched predecessor's spreads describe observed
+Their nominal profile intervals are [0.164, 3.944] and [0, 0.206]. The matched predecessor's spreads describe observed
 values, including counting uncertainty. The crossed estimates describe variance components under the fitted
 model and preserve the broad uncertainty from only five placements. Frame variance reaches the boundary
 at zero, with nominal upper limit 0.051.

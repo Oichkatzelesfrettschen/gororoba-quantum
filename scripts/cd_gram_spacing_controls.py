@@ -45,7 +45,10 @@ def policy_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
             integer_levels.append(-int(factor[0]))
     # python-flint returns root and multiplicity pairs. Its stub declares bare roots.
     roots = cast(list[tuple[Any, int]], radical.complex_roots())
-    exact_levels = sorted(float(complex(root).real) for root, _ in roots)
+    exact_roots = [complex(root) for root, _ in roots]
+    if any(abs(root.imag) >= 1e-9 for root in exact_roots):
+        raise ValueError("exact Gram levels must be real")
+    exact_levels = sorted(root.real for root in exact_roots)
     t = 1 << (n - 1)
     x = spacing.indicator(n, support)
     offset = float(x[0] ** 2 + x[t] ** 2)
@@ -57,6 +60,8 @@ def policy_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
             re, im = spacing.unit_matrix(n, index)
             full += re + 1j * im
     tolerance = spacing.MERGE * max(1.0, exact_levels[-1])
+    if any(0 < abs(level - integer) <= 2 * tolerance for level in exact_levels for integer in integer_levels):
+        raise ValueError("an exact root is too close to an integer exclusion boundary")
     compressed = distinct(list(map(float, spacing.pair_levels(full) + offset)), tolerance)
     legacy = spacing.pair_levels(spacing.compressed(n, x))
     legacy_with_norm = spacing.ratio(np.append(legacy + offset, float(len(support))))
@@ -177,15 +182,26 @@ def paired(rows: list[dict[str, Any]], first: str, second: str) -> dict[str, flo
     return {"mean": round(mean(changes), 10), "standard_error": round(stdev(changes) / math.sqrt(len(changes)), 10)}
 
 
+def check_alignment(rows: list[dict[str, Any]], expected: list[int | None], *, cohort: str, denominator: int) -> None:
+    for index, (row, target) in enumerate(zip(rows, expected, strict=True)):
+        value = row["policies"]["zero=1,norm=1,other=1"][0] if cohort == "moment" else row["legacy_with_norm"]
+        if (None if value is None else round(value * denominator)) != target:
+            raise ValueError(f"{cohort} cohort differs from the pinned ratio at support index {index}")
+
+
 def report(limit: int) -> dict[str, Any]:
-    source = pinned(ROOT, MOMENT)
-    later = pinned(ROOT, SPACING)
-    old = [tuple(row["support"]) for row in source["value"] if row["n"] == 8]
-    new = [spacing.unit_support(8, i) for i in range(len(later["value"]["unit"]))]
+    source = pinned(ROOT, MOMENT)["value"]
+    later = pinned(ROOT, SPACING)["value"]
+    moment_rows = [row for row in source if row["n"] == 8]
+    old = [tuple(row["support"]) for row in moment_rows]
+    new = [spacing.unit_support(8, i) for i in range(len(later["unit"]))]
     cohorts = {}
-    for key, supports in (("moment", old), ("spacing", new)):
-        picked = supports if not limit else supports[:limit]
-        rows = ordered_map(policy_item, [(8, item) for item in picked], min_items=2)
+    for key, supports, targets, denominator in (
+        ("moment", old, [row["r_nano"] for row in moment_rows], 1_000_000_000),
+        ("spacing", new, later["unit_with_norm"], 100_000),
+    ):
+        rows = ordered_map(policy_item, [(8, support) for support in supports[: limit or None]], min_items=2)
+        check_alignment(rows, targets[: limit or None], cohort=key, denominator=denominator)
         cohorts[key] = rows
     controls = {}
     for level, count in spacing.SAMPLES.items():
