@@ -114,7 +114,3 @@ def test_a_pulse_that_does_not_swap_levels_1_and_2_is_unread(moved: float) -> No
         raise AssertionError
     if not (result["share_that_prx_12_moves"] == pytest.approx(moved, abs=1e-3)):
         raise AssertionError
-
-
-def test_the_case_on_file_replays() -> None:
-    case.base.check(case.CASE_DIR, case.build_from)

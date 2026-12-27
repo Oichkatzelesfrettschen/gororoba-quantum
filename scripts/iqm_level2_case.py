@@ -42,6 +42,7 @@ from iqm_jobs import CASE_SCHEMA, ceiling_credits, ceiling_seconds, dump  # noqa
 from iqm_platform import sha256  # noqa: E402
 
 import iqm_records  # noqa: E402
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
@@ -247,8 +248,10 @@ SECOND_READS = (0.05, 0.75)  # share of ones that level 2 reads
 TRIALS = 400
 
 
-def planned(size: str, place: str, second: float, noise: str, draws: np.random.Generator) -> dict[str, Any]:
-    """The verdicts of one simulated job."""
+def planned(item: tuple[str, str, str, float, tuple[int, ...]]) -> dict[str, str]:
+    """The readings of one simulated job."""
+    noise, size, place, second, seed = item
+    draws = np.random.default_rng(seed)
     levels, moved, shares = np.array([0.02, 0.97, second]), 0.95, {}
     between, kept_offset = NOISES[noise]
     for prep in (*COUNTS, "level-2"):
@@ -270,7 +273,10 @@ def planned(size: str, place: str, second: float, noise: str, draws: np.random.G
             )
             kept = round(KEPT * SHOTS)
             shares[prep, kind] = list(draws.binomial(kept, mean) / kept)
-    return assess(shares, counting_error(shares, round(KEPT * SHOTS)))
+    outcome = assess(shares, counting_error(shares, round(KEPT * SHOTS)))["outcome"]
+    if outcome == "unread":
+        raise ValueError(f"{size}, {place}: a simulated job is unread")
+    return dict(outcome)
 
 
 def counting_error(shares: dict[tuple[str, str], list[float]], kept: int) -> float:
@@ -279,29 +285,32 @@ def counting_error(shares: dict[tuple[str, str], list[float]], kept: int) -> flo
 
 
 def plan() -> dict[str, Any]:
-    """How often each verdict falls on each preparation, over simulated jobs."""
+    """How often each reading falls on each preparation, over simulated jobs."""
     seed = qrng_seeds.resolve(PLAN_SEED)[0]
-    rows: dict[str, dict[str, dict[str, float]]] = {}
+    settings = [
+        (noise, size, place, second)
+        for noise in NOISES
+        for size in SIZES
+        for place in (PLACES if size != "none" else ("level 2",))
+        for second in SECOND_READS
+    ]
+    items = [(*row, (seed, n, trial)) for n, row in enumerate(settings) for trial in range(TRIALS)]
+    readings = parallel.ordered_map(planned, items)
+    rows = {}
     false = {noise: dict.fromkeys(("level 2", "outside"), 0.0) for noise in NOISES}
-    for noise in NOISES:
-        for size in SIZES:
-            for place in PLACES if size != "none" else ("level 2",):
-                for second in SECOND_READS:
-                    draws = np.random.default_rng([seed, len(rows)])
-                    found = [planned(size, place, second, noise, draws)["outcome"] for _ in range(TRIALS)]
-                    if "unread" in found:
-                        raise ValueError(f"{size}, {place}: a simulated job is unread")
-                    tally = {p: collections.Counter(states[p] for states in found) for p in COUNTS if p != "none"}
-                    where = "" if size == "none" else f", {place}"
-                    rows[f"scatter {noise}: {size}{where}; level 2 reads 1 in {second}"] = {
-                        p: {k: round(v / TRIALS, 4) for k, v in sorted(t.items())} for p, t in tally.items()
-                    }
-                    for t in tally.values():
-                        if size == "none" or place != "level 2":
-                            false[noise]["level 2"] = max(false[noise]["level 2"], t["level 2"] / TRIALS)
-                        if size == "none":
-                            beyond = sum(v for k, v in t.items() if k.startswith("outside")) / TRIALS
-                            false[noise]["outside"] = max(false[noise]["outside"], beyond)
+    for n, (noise, size, place, second) in enumerate(settings):
+        found = readings[n * TRIALS : (n + 1) * TRIALS]
+        tally = {p: collections.Counter(states[p] for states in found) for p in COUNTS if p != "none"}
+        where = "" if size == "none" else f", {place}"
+        rows[f"scatter {noise}: {size}{where}; level 2 reads 1 in {second}"] = {
+            p: {k: round(v / TRIALS, 4) for k, v in sorted(t.items())} for p, t in tally.items()
+        }
+        for t in tally.values():
+            if size == "none" or place != "level 2":
+                false[noise]["level 2"] = max(false[noise]["level 2"], t["level 2"] / TRIALS)
+            if size == "none":
+                beyond = sum(v for k, v in t.items() if k.startswith("outside")) / TRIALS
+                false[noise]["outside"] = max(false[noise]["outside"], beyond)
     return {
         "schema": "iqm-level2-plan-v3",
         "seed_source": qrng_seeds.seed_record("scripts/iqm_level2_case.py", "PLAN_SEED", CASE, PLAN_SEED),

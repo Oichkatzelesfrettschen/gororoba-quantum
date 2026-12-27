@@ -3,7 +3,7 @@
 Status: proposal. Nothing is sent. Each job waits for the owner's approval of the digest it runs from.
 
 - Case directory: [qb8-level-check-garnet](../../cases/qb8-level-check-garnet/cases.json), built by `scripts/iqm_level2_case.py`.
-- `cases.json` sha256 `3216e68fa97d62dc7aba28689ea0d616d25f43a355c47e39b132883a81eb5c04` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
+- `cases.json` sha256 `2415bac9549d3d3d9872d2a2b228e831b360d9d613d0c2ad208e8dcfa6903b9b` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
 - Backend `iqm:garnet`, 0.50 credits per second. 15.00 credits expire on 2027-01-01T00:00Z.
 
 ## Question
@@ -62,17 +62,17 @@ The job is unread if levels 0 and 1 read less than 0.6 apart, or `prx_12` moves 
 
 | Cause | `pulses` | `cz-zeros` | `cz-ones` | `star-framed` |
 |---|---|---|---|---|
-| nothing outside | none | none | none | none in 0.90, else undecided |
-| 0.11 in level 2 from the first pulse | **level 2** | none | outside, level 2 in 0.02 to 0.04 | outside |
+| nothing outside | none | none | none | none in 0.89 to 0.95, else undecided |
+| 0.11 in level 2 from the first pulse | **level 2** | none | outside, level 2 in 0.03 to 0.05 | outside |
 | 0.11 unmoved from the first pulse | outside | none | outside | outside |
-| 0.11 in level 2 from the first CZ gate | none | outside, level 2 in 0.03 to 0.05 | outside, level 2 in 0.03 to 0.04 | outside |
+| 0.11 in level 2 from the first CZ gate | none | outside, level 2 in 0.04 | outside, level 2 in 0.03 to 0.04 | outside |
 | the leaking model, in level 2 | none | none | outside | outside |
-| the leaking model, unmoved | none | none | outside in 0.79 to 0.91 | outside in 0.61 to 0.75 |
+| the leaking model, unmoved | none | none | outside in 0.77 to 0.90 | outside in 0.59 to 0.72 |
 
 These rates hold if copies scatter as repeated circuits did in earlier jobs. The coupler check also saw the wrong readings of QB8 differ by 0.028 and 0.030 between different circuits, from an unknown cause.
 
-- **If such a scatter falls between copies,** the job sees it, and most readings are undecided. A share of 0.11 in level 2 still reads as outside or level 2 in about 0.75.
-- **If each circuit keeps an offset of 0.03,** the copies do not show it. A false level 2 then falls on a preparation in up to 0.20 of the jobs, a false outside in up to 0.37, and `pulses` reads no fit in 0.6 when nothing is outside. The circuits here are short, and the size of their offsets is unknown. A reading of no fit on any preparation says that such offsets are present, and no positive reading then counts.
+- **If such a scatter falls between copies,** the job sees it, and most readings are undecided. A share of 0.11 in level 2 still reads as outside or level 2 in 0.74 to 0.78.
+- **If each circuit keeps an offset of 0.03,** the copies do not show it. A false level 2 then falls on a preparation in up to 0.21 of the jobs, a false outside in up to 0.34, and `pulses` reads no fit in 0.6 when nothing is outside. The circuits here are short, and the size of their offsets is unknown. A reading of no fit on any preparation says that such offsets are present, and no positive reading then counts.
 
 Expectation: outside on `cz-ones` and `star-framed`, none on `cz-zeros`, from the frequencies above. The reanalysis alone would expect a share already on `pulses`.
 
