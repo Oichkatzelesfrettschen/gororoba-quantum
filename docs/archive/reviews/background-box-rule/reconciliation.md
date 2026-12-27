@@ -126,6 +126,11 @@ the forced reads found its checks of retained tables in the ordinary test lane; 
 of this file that read the retained tables now carry the `audit` marker and run on demand, and 56 tests stay in the
 ordinary lane on their own fixtures.
 
+The run on camera 3 CCD 2 added four more commits no local reader saw: the admission step on a census without a row
+(a test fails before the repair), the Gaia cone box that stays finite up to the pole (boxes below a reach of 89 degrees
+keep their bits; three tests), a seedless spread in place of a literal seed that the seed ledger did not hold, and the
+retained tables and result section of records 21 and 22 with three tests under the `audit` marker.
+
 ## Last reviewer of the change
 
 The Advisor read the whole session at the head after the second reader's fixes. Nine items, each with its disposition:
@@ -145,3 +150,22 @@ The Advisor read the whole session at the head after the second reader's fixes. 
 The audit-marker boundary of the first reader's finding 11 stands with a corrected number: the test file takes 5 s of
 wall time and 8 s of CPU with the pool's workers, and its longest test under 1 s; its retained replays keep the
 practice the file had before this change.
+
+## Last reviewer on the camera 3 read
+
+The Advisor read the run and its tables before the result was written. Twelve items:
+
+| # | Item | Disposition |
+|---|---|---|
+| 1 | Record 22 (c) misses at 7 by 7 (73 of 97 is 0.753 against a band to 0.75) | scored as a miss in the result, with the band it stays inside |
+| 2 | Three lines could not fail as run: t_floor with no missing injection, the unread condition on an empty census, the control of scored injections at its ceiling | each named so in the result |
+| 3 | The camera 1 control ran before the two repairs of the engine | rerun under the files the searches used: one maximum and four scores equal; the retained table is that rerun |
+| 4 | The verdict is "takes 7, proposes none" | title, the last bullet of "Which size", the header and the first limit now say so |
+| 5 | Report the read at the CCD's own R | 240, 239, 240 and 244 of 256 injections above R at 15, 11, 9 and 7 |
+| 6 | "New candidate" in the admission tables comes from the empty census | the result says the label is no claim, gives the chance expectation of the largest forward peak and the exploratory check that the largest forward and reversed peaks share the far trial distances |
+| 7 | The places of Rice and Laughlin on this CCD are not read under record 21 | kept out of the result |
+| 8 | New tests on retained tables take the `audit` marker; the seed check reruns | done; the literal seed of an earlier commit is replaced |
+| 9 | Before the hosted round: this paragraph, the engine repairs in the pull-request text, paths in the run log, the tier and the hosted reader's allowance | done |
+| 10 | The run worktree holds the two repaired files as edits | both equal the branch head by digest; the census boxes are covered by the retained joined response |
+| 11 | The work rows of the sibling change and of this run are stale | updated outside this repository |
+| 12 | The choice of the default is the owner's and does not block this change | the change leaves the default at 15 by 15 |
