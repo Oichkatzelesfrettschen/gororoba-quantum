@@ -1,0 +1,949 @@
+{
+ "calibration_set": "7e0a2ceb-14e5-4a6f-aa82-072e9751a054",
+ "cost": {
+  "adopted": {
+   "max_credits": 6.5
+  }
+ },
+ "decision": {
+  "greatest_leakage_in_the_set": 0.05,
+  "least_contrast_of_the_readout_in_the_job": 0.8,
+  "least_contrast_of_the_readout_in_the_set": {
+   "QB8": 0.92,
+   "leaves": 0.88
+  },
+  "least_distance_of_level_2": 0.6,
+  "least_share_a_gate": 0.003,
+  "least_share_moved_by_prx_12": 0.5,
+  "offset_fixed_by_circuit": 0.02,
+  "sigmas": 3.0
+ },
+ "expected": {
+  "the_first_leaf_costs_more_than_the_second": "present",
+  "the_first_leaf_in_1_loses_more_beside_qb8_in_1": "present",
+  "the_pair_with_the_first_leaf_leaves_its_levels": "present"
+ },
+ "expected_runtime": 6.35,
+ "patch": [
+  "QB13",
+  "QB3",
+  "QB8",
+  "QB9"
+ ],
+ "plan": {
+  "kept": 0.6,
+  "planted_leak_given_decay": {
+   "2026-12-25": {
+    "a t0": [
+     0.0,
+     0.0,
+     0.015
+    ],
+    "a t1": [
+     0.014,
+     0.014,
+     0.0
+    ],
+    "b t0": [
+     0.0,
+     0.0,
+     0.007
+    ],
+    "b t1": [
+     0.0025,
+     0.0025,
+     0.0
+    ],
+    "c t0": [
+     0.0,
+     0.0,
+     0.009
+    ],
+    "c t1": [
+     0.0105,
+     0.0105,
+     0.0
+    ]
+   },
+   "mixed": {
+    "a t0": [
+     0.0,
+     0.015,
+     0.0
+    ],
+    "a t1": [
+     0.012,
+     0.012,
+     0.0
+    ],
+    "b t0": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "b t1": [
+     0.006,
+     0.0,
+     0.006
+    ],
+    "c t0": [
+     0.0,
+     0.0,
+     0.015
+    ],
+    "c t1": [
+     0.0,
+     0.02,
+     0.0
+    ]
+   },
+   "none": {
+    "a t0": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "a t1": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "b t0": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "b t1": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "c t0": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "c t1": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "rates": {
+   "device 2026-12-25; level 2 reads 1 in 0.92; scatter 0.015 between copies, 0.02 fixed; losses keep their phase": {
+    "a in 0 decay: present": 0.999,
+    "a in 0 decay: undecided": 0.001,
+    "a in 0 given: absent": 0.174,
+    "a in 0 given: present": 0.001,
+    "a in 0 given: undecided": 0.825,
+    "a in 0 leak: absent": 0.032,
+    "a in 0 leak: present": 0.001,
+    "a in 0 leak: undecided": 0.967,
+    "a in 1 decay: absent": 0.045,
+    "a in 1 decay: undecided": 0.955,
+    "a in 1 given: present": 0.919,
+    "a in 1 given: undecided": 0.081,
+    "a in 1 leak: present": 0.934,
+    "a in 1 leak: undecided": 0.066,
+    "a in 1 out: present": 0.999,
+    "a in 1 out: undecided": 0.001,
+    "any verdict present for a loss that is not there": 0.006,
+    "b in 0 decay: present": 0.416,
+    "b in 0 decay: undecided": 0.584,
+    "b in 0 given: absent": 0.123,
+    "b in 0 given: present": 0.001,
+    "b in 0 given: undecided": 0.876,
+    "b in 0 leak: absent": 0.034,
+    "b in 0 leak: present": 0.002,
+    "b in 0 leak: undecided": 0.964,
+    "b in 1 decay: absent": 0.029,
+    "b in 1 decay: present": 0.001,
+    "b in 1 decay: undecided": 0.97,
+    "b in 1 given: absent": 0.004,
+    "b in 1 given: present": 0.023,
+    "b in 1 given: undecided": 0.973,
+    "b in 1 leak: absent": 0.002,
+    "b in 1 leak: present": 0.017,
+    "b in 1 leak: undecided": 0.981,
+    "b in 1 out: present": 0.048,
+    "b in 1 out: undecided": 0.952,
+    "c in 0 decay: present": 0.746,
+    "c in 0 decay: undecided": 0.254,
+    "c in 0 given: absent": 0.141,
+    "c in 0 given: undecided": 0.859,
+    "c in 0 leak: absent": 0.035,
+    "c in 0 leak: undecided": 0.965,
+    "c in 1 decay: absent": 0.034,
+    "c in 1 decay: undecided": 0.966,
+    "c in 1 given: present": 0.759,
+    "c in 1 given: undecided": 0.241,
+    "c in 1 leak: present": 0.733,
+    "c in 1 leak: undecided": 0.267,
+    "c in 1 out: present": 0.983,
+    "c in 1 out: undecided": 0.017,
+    "the_first_leaf_costs_more_than_the_second: present": 1.0,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 1.0,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 0.999,
+    "the_pair_with_the_first_leaf_leaves_its_levels: undecided": 0.001
+   },
+   "device 2026-12-25; level 2 reads 1 in 0.92; scatter 0.015 between copies, 0.03 fixed; losses keep their phase": {
+    "a in 0 decay: present": 0.979,
+    "a in 0 decay: undecided": 0.021,
+    "a in 0 given: absent": 0.215,
+    "a in 0 given: present": 0.008,
+    "a in 0 given: undecided": 0.777,
+    "a in 0 leak: absent": 0.09,
+    "a in 0 leak: present": 0.015,
+    "a in 0 leak: undecided": 0.895,
+    "a in 1 decay: absent": 0.096,
+    "a in 1 decay: present": 0.006,
+    "a in 1 decay: undecided": 0.898,
+    "a in 1 given: present": 0.859,
+    "a in 1 given: undecided": 0.141,
+    "a in 1 leak: present": 0.862,
+    "a in 1 leak: undecided": 0.138,
+    "a in 1 out: present": 0.991,
+    "a in 1 out: undecided": 0.009,
+    "any verdict present for a loss that is not there": 0.095,
+    "b in 0 decay: present": 0.449,
+    "b in 0 decay: undecided": 0.551,
+    "b in 0 given: absent": 0.2,
+    "b in 0 given: present": 0.008,
+    "b in 0 given: undecided": 0.792,
+    "b in 0 leak: absent": 0.103,
+    "b in 0 leak: present": 0.015,
+    "b in 0 leak: undecided": 0.882,
+    "b in 1 decay: absent": 0.08,
+    "b in 1 decay: present": 0.007,
+    "b in 1 decay: undecided": 0.913,
+    "b in 1 given: absent": 0.037,
+    "b in 1 given: present": 0.069,
+    "b in 1 given: undecided": 0.894,
+    "b in 1 leak: absent": 0.023,
+    "b in 1 leak: present": 0.057,
+    "b in 1 leak: undecided": 0.92,
+    "b in 1 out: absent": 0.006,
+    "b in 1 out: present": 0.113,
+    "b in 1 out: undecided": 0.881,
+    "c in 0 decay: absent": 0.001,
+    "c in 0 decay: present": 0.684,
+    "c in 0 decay: undecided": 0.315,
+    "c in 0 given: absent": 0.215,
+    "c in 0 given: present": 0.012,
+    "c in 0 given: undecided": 0.773,
+    "c in 0 leak: absent": 0.083,
+    "c in 0 leak: present": 0.017,
+    "c in 0 leak: undecided": 0.9,
+    "c in 1 decay: absent": 0.09,
+    "c in 1 decay: present": 0.015,
+    "c in 1 decay: undecided": 0.895,
+    "c in 1 given: present": 0.689,
+    "c in 1 given: undecided": 0.311,
+    "c in 1 leak: present": 0.665,
+    "c in 1 leak: undecided": 0.335,
+    "c in 1 out: present": 0.939,
+    "c in 1 out: undecided": 0.061,
+    "the_first_leaf_costs_more_than_the_second: present": 1.0,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 1.0,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 0.991,
+    "the_pair_with_the_first_leaf_leaves_its_levels: undecided": 0.009
+   },
+   "device mixed; level 2 reads 1 in 0.81; scatter 0.015 between copies, 0.02 fixed; losses keep their phase": {
+    "a in 0 decay: absent": 0.032,
+    "a in 0 decay: undecided": 0.626,
+    "a in 0 decay: unread": 0.173,
+    "a in 0 given: present": 0.658,
+    "a in 0 given: unread": 0.173,
+    "a in 0 leak: absent": 0.015,
+    "a in 0 leak: undecided": 0.816,
+    "a in 1 decay: absent": 0.009,
+    "a in 1 decay: present": 0.001,
+    "a in 1 decay: undecided": 0.648,
+    "a in 1 decay: unread": 0.173,
+    "a in 1 given: present": 0.328,
+    "a in 1 given: undecided": 0.33,
+    "a in 1 given: unread": 0.173,
+    "a in 1 leak: present": 0.393,
+    "a in 1 leak: undecided": 0.438,
+    "a in 1 out: present": 0.59,
+    "a in 1 out: undecided": 0.068,
+    "a in 1 out: unread": 0.173,
+    "any verdict present for a loss that is not there": 0.004,
+    "b in 0 decay: absent": 0.017,
+    "b in 0 decay: undecided": 0.672,
+    "b in 0 decay: unread": 0.142,
+    "b in 0 given: absent": 0.045,
+    "b in 0 given: undecided": 0.644,
+    "b in 0 given: unread": 0.142,
+    "b in 0 leak: absent": 0.008,
+    "b in 0 leak: present": 0.001,
+    "b in 0 leak: undecided": 0.822,
+    "b in 1 decay: present": 0.026,
+    "b in 1 decay: undecided": 0.663,
+    "b in 1 decay: unread": 0.142,
+    "b in 1 given: absent": 0.014,
+    "b in 1 given: undecided": 0.675,
+    "b in 1 given: unread": 0.142,
+    "b in 1 leak: present": 0.069,
+    "b in 1 leak: undecided": 0.762,
+    "b in 1 out: present": 0.029,
+    "b in 1 out: undecided": 0.66,
+    "b in 1 out: unread": 0.142,
+    "c in 0 decay: present": 0.676,
+    "c in 0 decay: undecided": 0.015,
+    "c in 0 decay: unread": 0.14,
+    "c in 0 given: absent": 0.05,
+    "c in 0 given: undecided": 0.641,
+    "c in 0 given: unread": 0.14,
+    "c in 0 leak: absent": 0.02,
+    "c in 0 leak: present": 0.001,
+    "c in 0 leak: undecided": 0.81,
+    "c in 1 decay: absent": 0.007,
+    "c in 1 decay: undecided": 0.684,
+    "c in 1 decay: unread": 0.14,
+    "c in 1 given: present": 0.683,
+    "c in 1 given: undecided": 0.008,
+    "c in 1 given: unread": 0.14,
+    "c in 1 leak: absent": 0.016,
+    "c in 1 leak: present": 0.001,
+    "c in 1 leak: undecided": 0.814,
+    "c in 1 out: present": 0.486,
+    "c in 1 out: undecided": 0.205,
+    "c in 1 out: unread": 0.14,
+    "the_first_leaf_costs_more_than_the_second: present": 0.716,
+    "the_first_leaf_costs_more_than_the_second: undecided": 0.115,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 0.658,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: unread": 0.173,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 0.59,
+    "the_pair_with_the_first_leaf_leaves_its_levels: undecided": 0.068,
+    "the_pair_with_the_first_leaf_leaves_its_levels: unread": 0.173,
+    "void: level 2 is not told from level 0": 0.169
+   },
+   "device mixed; level 2 reads 1 in 0.92; scatter 0.0 between copies, 0.0 fixed": {
+    "a in 0 decay: undecided": 1.0,
+    "a in 0 given: present": 1.0,
+    "a in 0 leak: undecided": 1.0,
+    "a in 1 decay: undecided": 1.0,
+    "a in 1 given: present": 1.0,
+    "a in 1 leak: present": 1.0,
+    "a in 1 out: present": 1.0,
+    "b in 0 decay: undecided": 1.0,
+    "b in 0 given: undecided": 1.0,
+    "b in 0 leak: undecided": 1.0,
+    "b in 1 decay: undecided": 1.0,
+    "b in 1 given: undecided": 1.0,
+    "b in 1 leak: present": 0.015,
+    "b in 1 leak: undecided": 0.985,
+    "b in 1 out: undecided": 1.0,
+    "c in 0 decay: present": 1.0,
+    "c in 0 given: undecided": 1.0,
+    "c in 0 leak: undecided": 1.0,
+    "c in 1 decay: undecided": 1.0,
+    "c in 1 given: present": 1.0,
+    "c in 1 leak: undecided": 1.0,
+    "c in 1 out: present": 1.0,
+    "the_first_leaf_costs_more_than_the_second: present": 1.0,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 1.0,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 1.0
+   },
+   "device mixed; level 2 reads 1 in 0.92; scatter 0.015 between copies, 0.01 fixed; losses keep their phase": {
+    "a in 0 decay: absent": 0.013,
+    "a in 0 decay: undecided": 0.987,
+    "a in 0 given: present": 1.0,
+    "a in 0 leak: absent": 0.008,
+    "a in 0 leak: undecided": 0.992,
+    "a in 1 decay: absent": 0.006,
+    "a in 1 decay: undecided": 0.994,
+    "a in 1 given: present": 0.933,
+    "a in 1 given: undecided": 0.067,
+    "a in 1 leak: present": 0.924,
+    "a in 1 leak: undecided": 0.076,
+    "a in 1 out: present": 1.0,
+    "b in 0 decay: absent": 0.007,
+    "b in 0 decay: undecided": 0.993,
+    "b in 0 given: absent": 0.056,
+    "b in 0 given: undecided": 0.944,
+    "b in 0 leak: absent": 0.004,
+    "b in 0 leak: undecided": 0.996,
+    "b in 1 decay: present": 0.022,
+    "b in 1 decay: undecided": 0.978,
+    "b in 1 given: absent": 0.007,
+    "b in 1 given: undecided": 0.993,
+    "b in 1 leak: present": 0.146,
+    "b in 1 leak: undecided": 0.854,
+    "b in 1 out: present": 0.017,
+    "b in 1 out: undecided": 0.983,
+    "c in 0 decay: present": 1.0,
+    "c in 0 given: absent": 0.043,
+    "c in 0 given: undecided": 0.957,
+    "c in 0 leak: absent": 0.005,
+    "c in 0 leak: undecided": 0.995,
+    "c in 1 decay: absent": 0.003,
+    "c in 1 decay: undecided": 0.997,
+    "c in 1 given: present": 1.0,
+    "c in 1 leak: absent": 0.007,
+    "c in 1 leak: undecided": 0.993,
+    "c in 1 out: present": 0.996,
+    "c in 1 out: undecided": 0.004,
+    "the_first_leaf_costs_more_than_the_second: present": 0.997,
+    "the_first_leaf_costs_more_than_the_second: undecided": 0.003,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 1.0,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 1.0
+   },
+   "device mixed; level 2 reads 1 in 0.92; scatter 0.015 between copies, 0.02 fixed; losses keep their phase": {
+    "a in 0 decay: absent": 0.056,
+    "a in 0 decay: present": 0.003,
+    "a in 0 decay: undecided": 0.941,
+    "a in 0 given: present": 1.0,
+    "a in 0 leak: absent": 0.054,
+    "a in 0 leak: present": 0.001,
+    "a in 0 leak: undecided": 0.945,
+    "a in 1 decay: absent": 0.047,
+    "a in 1 decay: undecided": 0.953,
+    "a in 1 given: present": 0.861,
+    "a in 1 given: undecided": 0.139,
+    "a in 1 leak: present": 0.852,
+    "a in 1 leak: undecided": 0.148,
+    "a in 1 out: present": 0.996,
+    "a in 1 out: undecided": 0.004,
+    "any verdict present for a loss that is not there": 0.01,
+    "b in 0 decay: absent": 0.053,
+    "b in 0 decay: present": 0.001,
+    "b in 0 decay: undecided": 0.946,
+    "b in 0 given: absent": 0.131,
+    "b in 0 given: present": 0.001,
+    "b in 0 given: undecided": 0.868,
+    "b in 0 leak: absent": 0.049,
+    "b in 0 leak: undecided": 0.951,
+    "b in 1 decay: present": 0.097,
+    "b in 1 decay: undecided": 0.903,
+    "b in 1 given: absent": 0.044,
+    "b in 1 given: undecided": 0.956,
+    "b in 1 leak: present": 0.221,
+    "b in 1 leak: undecided": 0.779,
+    "b in 1 out: present": 0.091,
+    "b in 1 out: undecided": 0.909,
+    "c in 0 decay: present": 0.997,
+    "c in 0 decay: undecided": 0.003,
+    "c in 0 given: absent": 0.126,
+    "c in 0 given: undecided": 0.874,
+    "c in 0 leak: absent": 0.043,
+    "c in 0 leak: present": 0.001,
+    "c in 0 leak: undecided": 0.956,
+    "c in 1 decay: absent": 0.039,
+    "c in 1 decay: present": 0.001,
+    "c in 1 decay: undecided": 0.96,
+    "c in 1 given: present": 1.0,
+    "c in 1 leak: absent": 0.038,
+    "c in 1 leak: present": 0.002,
+    "c in 1 leak: undecided": 0.96,
+    "c in 1 out: present": 0.961,
+    "c in 1 out: undecided": 0.039,
+    "the_first_leaf_costs_more_than_the_second: present": 0.967,
+    "the_first_leaf_costs_more_than_the_second: undecided": 0.033,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 1.0,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 0.996,
+    "the_pair_with_the_first_leaf_leaves_its_levels: undecided": 0.004
+   },
+   "device mixed; level 2 reads 1 in 0.92; scatter 0.015 between copies, 0.03 fixed; losses keep their phase": {
+    "a in 0 decay: absent": 0.126,
+    "a in 0 decay: present": 0.021,
+    "a in 0 decay: undecided": 0.853,
+    "a in 0 given: present": 0.999,
+    "a in 0 given: undecided": 0.001,
+    "a in 0 leak: absent": 0.116,
+    "a in 0 leak: present": 0.015,
+    "a in 0 leak: undecided": 0.869,
+    "a in 1 decay: absent": 0.084,
+    "a in 1 decay: present": 0.008,
+    "a in 1 decay: undecided": 0.908,
+    "a in 1 given: present": 0.747,
+    "a in 1 given: undecided": 0.253,
+    "a in 1 leak: present": 0.766,
+    "a in 1 leak: undecided": 0.234,
+    "a in 1 out: present": 0.971,
+    "a in 1 out: undecided": 0.029,
+    "any verdict present for a loss that is not there": 0.125,
+    "b in 0 decay: absent": 0.114,
+    "b in 0 decay: present": 0.013,
+    "b in 0 decay: undecided": 0.873,
+    "b in 0 given: absent": 0.196,
+    "b in 0 given: present": 0.009,
+    "b in 0 given: undecided": 0.795,
+    "b in 0 leak: absent": 0.097,
+    "b in 0 leak: present": 0.014,
+    "b in 0 leak: undecided": 0.889,
+    "b in 1 decay: present": 0.172,
+    "b in 1 decay: undecided": 0.828,
+    "b in 1 given: absent": 0.103,
+    "b in 1 given: present": 0.006,
+    "b in 1 given: undecided": 0.891,
+    "b in 1 leak: present": 0.305,
+    "b in 1 leak: undecided": 0.695,
+    "b in 1 out: absent": 0.003,
+    "b in 1 out: present": 0.161,
+    "b in 1 out: undecided": 0.836,
+    "c in 0 decay: present": 0.977,
+    "c in 0 decay: undecided": 0.023,
+    "c in 0 given: absent": 0.194,
+    "c in 0 given: present": 0.011,
+    "c in 0 given: undecided": 0.795,
+    "c in 0 leak: absent": 0.1,
+    "c in 0 leak: present": 0.007,
+    "c in 0 leak: undecided": 0.893,
+    "c in 1 decay: absent": 0.081,
+    "c in 1 decay: present": 0.014,
+    "c in 1 decay: undecided": 0.905,
+    "c in 1 given: present": 0.991,
+    "c in 1 given: undecided": 0.009,
+    "c in 1 leak: absent": 0.106,
+    "c in 1 leak: present": 0.015,
+    "c in 1 leak: undecided": 0.879,
+    "c in 1 out: present": 0.891,
+    "c in 1 out: undecided": 0.109,
+    "the_first_leaf_costs_more_than_the_second: present": 0.927,
+    "the_first_leaf_costs_more_than_the_second: undecided": 0.073,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 1.0,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 0.971,
+    "the_pair_with_the_first_leaf_leaves_its_levels: undecided": 0.029
+   },
+   "device mixed; level 2 reads 1 in 0.99; scatter 0.015 between copies, 0.02 fixed; losses keep their phase": {
+    "a in 0 decay: absent": 0.077,
+    "a in 0 decay: undecided": 0.923,
+    "a in 0 given: present": 1.0,
+    "a in 0 leak: absent": 0.066,
+    "a in 0 leak: present": 0.001,
+    "a in 0 leak: undecided": 0.933,
+    "a in 1 decay: absent": 0.058,
+    "a in 1 decay: undecided": 0.942,
+    "a in 1 given: present": 0.952,
+    "a in 1 given: undecided": 0.048,
+    "a in 1 leak: present": 0.951,
+    "a in 1 leak: undecided": 0.049,
+    "a in 1 out: present": 1.0,
+    "any verdict present for a loss that is not there": 0.013,
+    "b in 0 decay: absent": 0.067,
+    "b in 0 decay: present": 0.002,
+    "b in 0 decay: undecided": 0.931,
+    "b in 0 given: absent": 0.154,
+    "b in 0 given: present": 0.004,
+    "b in 0 given: undecided": 0.842,
+    "b in 0 leak: absent": 0.073,
+    "b in 0 leak: present": 0.002,
+    "b in 0 leak: undecided": 0.925,
+    "b in 1 decay: present": 0.14,
+    "b in 1 decay: undecided": 0.86,
+    "b in 1 given: absent": 0.069,
+    "b in 1 given: present": 0.001,
+    "b in 1 given: undecided": 0.93,
+    "b in 1 leak: present": 0.423,
+    "b in 1 leak: undecided": 0.577,
+    "b in 1 out: present": 0.147,
+    "b in 1 out: undecided": 0.853,
+    "c in 0 decay: present": 1.0,
+    "c in 0 given: absent": 0.181,
+    "c in 0 given: present": 0.002,
+    "c in 0 given: undecided": 0.817,
+    "c in 0 leak: absent": 0.066,
+    "c in 0 leak: present": 0.001,
+    "c in 0 leak: undecided": 0.933,
+    "c in 1 decay: absent": 0.054,
+    "c in 1 decay: undecided": 0.946,
+    "c in 1 given: present": 1.0,
+    "c in 1 leak: absent": 0.059,
+    "c in 1 leak: present": 0.001,
+    "c in 1 leak: undecided": 0.94,
+    "c in 1 out: present": 0.997,
+    "c in 1 out: undecided": 0.003,
+    "the_first_leaf_costs_more_than_the_second: present": 0.982,
+    "the_first_leaf_costs_more_than_the_second: undecided": 0.018,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 1.0,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 1.0
+   },
+   "device none; level 2 reads 1 in 0.92; scatter 0.015 between copies, 0.02 fixed; losses keep their phase": {
+    "a in 0 decay: absent": 0.047,
+    "a in 0 decay: present": 0.002,
+    "a in 0 decay: undecided": 0.951,
+    "a in 0 given: absent": 0.135,
+    "a in 0 given: undecided": 0.865,
+    "a in 0 leak: absent": 0.037,
+    "a in 0 leak: present": 0.002,
+    "a in 0 leak: undecided": 0.961,
+    "a in 1 decay: absent": 0.024,
+    "a in 1 decay: present": 0.001,
+    "a in 1 decay: undecided": 0.975,
+    "a in 1 given: absent": 0.059,
+    "a in 1 given: undecided": 0.941,
+    "a in 1 leak: absent": 0.036,
+    "a in 1 leak: present": 0.003,
+    "a in 1 leak: undecided": 0.961,
+    "a in 1 out: absent": 0.03,
+    "a in 1 out: present": 0.001,
+    "a in 1 out: undecided": 0.969,
+    "any verdict present for a loss that is not there": 0.029,
+    "b in 0 decay: absent": 0.049,
+    "b in 0 decay: present": 0.003,
+    "b in 0 decay: undecided": 0.948,
+    "b in 0 given: absent": 0.126,
+    "b in 0 given: undecided": 0.874,
+    "b in 0 leak: absent": 0.046,
+    "b in 0 leak: present": 0.001,
+    "b in 0 leak: undecided": 0.953,
+    "b in 1 decay: absent": 0.024,
+    "b in 1 decay: present": 0.001,
+    "b in 1 decay: undecided": 0.975,
+    "b in 1 given: absent": 0.043,
+    "b in 1 given: present": 0.003,
+    "b in 1 given: undecided": 0.954,
+    "b in 1 leak: absent": 0.043,
+    "b in 1 leak: present": 0.002,
+    "b in 1 leak: undecided": 0.955,
+    "b in 1 out: absent": 0.021,
+    "b in 1 out: present": 0.001,
+    "b in 1 out: undecided": 0.978,
+    "c in 0 decay: absent": 0.052,
+    "c in 0 decay: undecided": 0.948,
+    "c in 0 given: absent": 0.144,
+    "c in 0 given: present": 0.002,
+    "c in 0 given: undecided": 0.854,
+    "c in 0 leak: absent": 0.05,
+    "c in 0 leak: present": 0.002,
+    "c in 0 leak: undecided": 0.948,
+    "c in 1 decay: absent": 0.019,
+    "c in 1 decay: present": 0.002,
+    "c in 1 decay: undecided": 0.979,
+    "c in 1 given: absent": 0.043,
+    "c in 1 given: present": 0.001,
+    "c in 1 given: undecided": 0.956,
+    "c in 1 leak: absent": 0.029,
+    "c in 1 leak: present": 0.002,
+    "c in 1 leak: undecided": 0.969,
+    "c in 1 out: absent": 0.02,
+    "c in 1 out: present": 0.001,
+    "c in 1 out: undecided": 0.979,
+    "the_first_leaf_costs_more_than_the_second: absent": 0.124,
+    "the_first_leaf_costs_more_than_the_second: present": 0.003,
+    "the_first_leaf_costs_more_than_the_second: undecided": 0.873,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: absent": 0.133,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 0.001,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: undecided": 0.866,
+    "the_pair_with_the_first_leaf_leaves_its_levels: absent": 0.03,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 0.001,
+    "the_pair_with_the_first_leaf_leaves_its_levels: undecided": 0.969
+   },
+   "device none; level 2 reads 1 in 0.92; scatter 0.015 between copies, 0.03 fixed; losses keep their phase": {
+    "a in 0 decay: absent": 0.118,
+    "a in 0 decay: present": 0.015,
+    "a in 0 decay: undecided": 0.867,
+    "a in 0 given: absent": 0.186,
+    "a in 0 given: present": 0.008,
+    "a in 0 given: undecided": 0.806,
+    "a in 0 leak: absent": 0.105,
+    "a in 0 leak: present": 0.014,
+    "a in 0 leak: undecided": 0.881,
+    "a in 1 decay: absent": 0.089,
+    "a in 1 decay: present": 0.013,
+    "a in 1 decay: undecided": 0.898,
+    "a in 1 given: absent": 0.113,
+    "a in 1 given: present": 0.019,
+    "a in 1 given: undecided": 0.868,
+    "a in 1 leak: absent": 0.101,
+    "a in 1 leak: present": 0.006,
+    "a in 1 leak: undecided": 0.893,
+    "a in 1 out: absent": 0.052,
+    "a in 1 out: present": 0.021,
+    "a in 1 out: undecided": 0.927,
+    "any verdict present for a loss that is not there": 0.206,
+    "b in 0 decay: absent": 0.116,
+    "b in 0 decay: present": 0.012,
+    "b in 0 decay: undecided": 0.872,
+    "b in 0 given: absent": 0.199,
+    "b in 0 given: present": 0.011,
+    "b in 0 given: undecided": 0.79,
+    "b in 0 leak: absent": 0.087,
+    "b in 0 leak: present": 0.011,
+    "b in 0 leak: undecided": 0.902,
+    "b in 1 decay: absent": 0.079,
+    "b in 1 decay: present": 0.012,
+    "b in 1 decay: undecided": 0.909,
+    "b in 1 given: absent": 0.103,
+    "b in 1 given: present": 0.017,
+    "b in 1 given: undecided": 0.88,
+    "b in 1 leak: absent": 0.1,
+    "b in 1 leak: present": 0.009,
+    "b in 1 leak: undecided": 0.891,
+    "b in 1 out: absent": 0.064,
+    "b in 1 out: present": 0.014,
+    "b in 1 out: undecided": 0.922,
+    "c in 0 decay: absent": 0.119,
+    "c in 0 decay: present": 0.005,
+    "c in 0 decay: undecided": 0.876,
+    "c in 0 given: absent": 0.22,
+    "c in 0 given: present": 0.006,
+    "c in 0 given: undecided": 0.774,
+    "c in 0 leak: absent": 0.092,
+    "c in 0 leak: present": 0.015,
+    "c in 0 leak: undecided": 0.893,
+    "c in 1 decay: absent": 0.077,
+    "c in 1 decay: present": 0.006,
+    "c in 1 decay: undecided": 0.917,
+    "c in 1 given: absent": 0.113,
+    "c in 1 given: present": 0.009,
+    "c in 1 given: undecided": 0.878,
+    "c in 1 leak: absent": 0.096,
+    "c in 1 leak: present": 0.017,
+    "c in 1 leak: undecided": 0.887,
+    "c in 1 out: absent": 0.047,
+    "c in 1 out: present": 0.015,
+    "c in 1 out: undecided": 0.938,
+    "the_first_leaf_costs_more_than_the_second: absent": 0.172,
+    "the_first_leaf_costs_more_than_the_second: present": 0.007,
+    "the_first_leaf_costs_more_than_the_second: undecided": 0.821,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: absent": 0.183,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: present": 0.018,
+    "the_first_leaf_in_1_loses_more_beside_qb8_in_1: undecided": 0.799,
+    "the_pair_with_the_first_leaf_leaves_its_levels: absent": 0.052,
+    "the_pair_with_the_first_leaf_leaves_its_levels: present": 0.021,
+    "the_pair_with_the_first_leaf_leaves_its_levels: undecided": 0.927
+   }
+  },
+  "schema": "iqm-gate-loss-plan-v4",
+  "seed_source": {
+   "experiment": "qb8-gate-loss-garnet",
+   "flag": "PLAN_SEED",
+   "script": "scripts/iqm_gate_loss_case.py",
+   "sources": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#907"
+   ]
+  },
+  "trials": 1000
+ },
+ "seed_source": {
+  "experiment": "qb8-gate-loss-garnet",
+  "flag": "SEED",
+  "script": "scripts/iqm_gate_loss_case.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#906"
+  ]
+ },
+ "seen": {
+  "QB8": {
+   "by leaf": {
+    "share_of_the_variance": 0.93,
+    "wrong_share_per_unit": {
+     "QB8 ends in 1": [
+      -0.038,
+      0.0082
+     ],
+     "QB8 in 0": [
+      0.0006,
+      0.0012
+     ],
+     "QB8 in 1, QB13": [
+      0.0226,
+      0.0019
+     ],
+     "QB8 in 1, QB3": [
+      0.0073,
+      0.0017
+     ],
+     "QB8 in 1, QB9": [
+      0.0174,
+      0.0019
+     ],
+     "constant": [
+      0.1377,
+      0.0104
+     ]
+    }
+   },
+   "by leaf and its state": {
+    "share_of_the_variance": 0.95,
+    "wrong_share_per_unit": {
+     "QB8 ends in 1": [
+      -0.0302,
+      0.0077
+     ],
+     "QB8 in 0": [
+      0.0,
+      0.0011
+     ],
+     "QB8 in 1, QB13 in 0": [
+      0.0185,
+      0.0026
+     ],
+     "QB8 in 1, QB13 in 1": [
+      0.031,
+      0.0036
+     ],
+     "QB8 in 1, QB3 in 0": [
+      0.01,
+      0.0033
+     ],
+     "QB8 in 1, QB3 in 1": [
+      0.0082,
+      0.003
+     ],
+     "QB8 in 1, QB9 in 0": [
+      0.0123,
+      0.0032
+     ],
+     "QB8 in 1, QB9 in 1": [
+      0.0241,
+      0.0046
+     ],
+     "constant": [
+      0.1274,
+      0.0094
+     ]
+    }
+   },
+   "by leaf, blind to the bits": {
+    "share_of_the_variance": 0.86,
+    "wrong_share_per_unit": {
+     "QB13": [
+      0.0112,
+      0.0013
+     ],
+     "QB13 ends in 1": [
+      0.0378,
+      0.0113
+     ],
+     "QB3": [
+      0.0044,
+      0.0013
+     ],
+     "QB8 ends in 1": [
+      -0.0411,
+      0.0113
+     ],
+     "QB9": [
+      0.0089,
+      0.0013
+     ],
+     "constant": [
+      0.1204,
+      0.016
+     ]
+    }
+   },
+   "leaves alike": {
+    "share_of_the_variance": 0.81,
+    "wrong_share_per_unit": {
+     "QB8 ends in 1": [
+      -0.0366,
+      0.0129
+     ],
+     "QB8 in 0": [
+      0.002,
+      0.0019
+     ],
+     "QB8 in 1": [
+      0.0144,
+      0.0019
+     ],
+     "constant": [
+      0.1371,
+      0.0163
+     ]
+    }
+   }
+  },
+  "circuits": 32,
+  "leaves": {
+   "QB13": {
+    "share_of_the_variance": 0.72,
+    "wrong_share_per_unit": {
+     "QB13 ends in 1": [
+      0.0039,
+      0.0085
+     ],
+     "QB8 in 0, QB13 in 0": [
+      -0.004,
+      0.0041
+     ],
+     "QB8 in 0, QB13 in 1": [
+      0.0074,
+      0.003
+     ],
+     "QB8 in 1, QB13 in 0": [
+      -0.0017,
+      0.003
+     ],
+     "QB8 in 1, QB13 in 1": [
+      0.0228,
+      0.0041
+     ],
+     "constant": [
+      0.0702,
+      0.0079
+     ]
+    }
+   },
+   "QB3": {
+    "share_of_the_variance": 0.7,
+    "wrong_share_per_unit": {
+     "QB3 ends in 1": [
+      0.0509,
+      0.0118
+     ],
+     "QB8 in 0, QB3 in 0": [
+      -0.0016,
+      0.0048
+     ],
+     "QB8 in 0, QB3 in 1": [
+      0.0102,
+      0.0047
+     ],
+     "QB8 in 1, QB3 in 0": [
+      0.0016,
+      0.0047
+     ],
+     "QB8 in 1, QB3 in 1": [
+      0.0208,
+      0.0048
+     ],
+     "constant": [
+      0.0492,
+      0.0106
+     ]
+    }
+   },
+   "QB9": {
+    "share_of_the_variance": 0.57,
+    "wrong_share_per_unit": {
+     "QB8 in 0, QB9 in 0": [
+      -0.0111,
+      0.0094
+     ],
+     "QB8 in 0, QB9 in 1": [
+      0.0226,
+      0.007
+     ],
+     "QB8 in 1, QB9 in 0": [
+      -0.0125,
+      0.007
+     ],
+     "QB8 in 1, QB9 in 1": [
+      0.0268,
+      0.0094
+     ],
+     "QB9 ends in 1": [
+      0.0084,
+      0.0161
+     ],
+     "constant": [
+      0.0737,
+      0.0147
+     ]
+    }
+   }
+  },
+  "runs": [
+   "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
+   "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b"
+  ],
+  "schema": "iqm-gate-loss-seen-v3"
+ }
+}
