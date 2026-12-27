@@ -645,3 +645,12 @@ What follows:
 - A body read here that loses its peak at the size the rule takes is reported with its distance, its forced score
   if one is computed, and the chance share beside it.
 - The places of Rice and Laughlin 2020 on this CCD stay unread under this record.
+
+Census note, 2026-12-27T06:52:38Z, written while the census runs and before any of its rows is read. The chip spans right
+ascension 5.8 to 160.2 degrees and declination 75.5 to 88.75 degrees, with the celestial pole about 212 rows off its
+edge, so its outline in right ascension and declination does not wrap. The census covers that outline with 18 boxes
+in right ascension by 2 in declination. The identification service documents its half-width "along RA" in degrees
+without saying whether it is an arc on the sky; the offset it returns for a half-width of 4.5 is 18 minutes of right
+ascension, a difference of the coordinate, so the boxes tile the outline as the census assumes and the coverage of
+record 22 stands unchanged. The census epoch (BTJD 1828.6360) lies 3.8 minutes from the midpoint of this CCD's 194
+bins (1828.6334), under a tenth of a pixel for a body slower than 12 arcseconds an hour.
