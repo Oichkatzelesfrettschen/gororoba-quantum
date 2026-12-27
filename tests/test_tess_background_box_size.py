@@ -871,6 +871,52 @@ class Pilot(unittest.TestCase):
         self.assertEqual(bbs.failed_controls(head + "15\t2\t1\t8\t8\n7\t1\t1\t4\t3\n"), ["15", "7"])
         self.assertEqual(bbs.failed_controls(head + "15\t0\t0\t0\t0\n"), ["15"])
         self.assertEqual(bbs.failed_controls(head), ["no control size"])
+        self.assertEqual(bbs.failed_controls(head + "15\t1\t1\t0\t0\n"), ["15"])
+
+    def test_a_control_that_omits_or_adds_an_injection_does_not_hold(self) -> None:
+        def injection(column: int, score: str) -> dict[str, str]:
+            return dict(zip((*bbs.KEY, "peak_score"), (str(column), "20", "1.0", "33.0", score), strict=True))
+
+        cores = [{"core": "0,0", "value": "6.000"}]
+        retained = [injection(60 + 10 * k, f"{5 + k}.000") for k in range(4)]
+        elsewhere = injection(60 + bbs.CORE_PX, "5.500")
+        tables = {15: bbs.Size([*retained, elsewhere], [], [], [*cores, {"core": "1,0", "value": "6.100"}])}
+
+        def control(injections: list[dict[str, str]]) -> list[str]:
+            text = bbs.pilot(tables, {15: bbs.Size(injections, [], [], cores)})["pilot-controls.tsv"]
+            self.assertEqual(text.splitlines()[1].split("\t")[:3], ["15", "1", "1"])
+            return [*text.splitlines()[1].split("\t")[3:], *bbs.failed_controls(text)]
+
+        self.assertEqual(control(retained), ["4", "4"])
+        self.assertEqual(control(retained[:3]), ["4", "3", "15"])
+        self.assertEqual(control([]), ["4", "0", "15"])
+        self.assertEqual(control([*retained[:3], injection(90, "9.999")]), ["4", "3", "15"])
+        self.assertEqual(control([*retained, injection(110, "5.000")]), ["5", "4", "15"])
+
+    def test_the_rows_of_the_missing_table_are_those_of_the_serial_loop(self) -> None:
+        def table(scale: float, top: float) -> bbs.Size:
+            rows = [
+                dict(
+                    zip(
+                        (*bbs.KEY, "peak_score"),
+                        (str(60 + bbs.CORE_PX * i), str(20 + 9 * k), "1.0", "33.0", f"{scale * (5 + i + k):.3f}"),
+                        strict=True,
+                    )
+                )
+                for i in range(4)
+                for k in range(3)
+            ]
+            return bbs.Size(rows, [], [], [{"core": f"{i},0", "value": f"{top + 0.1 * i:.3f}"} for i in range(4)])
+
+        tables = {15: table(1.0, 6.0), 11: table(1.02, 6.02), 9: table(1.05, 6.05), 7: table(1.09, 6.1)}
+        pairs = bbs.pair_gains(tables)
+        text = bbs.missing(tables).splitlines()
+        self.assertEqual(text[0].split("\t"), list(bbs.MISSING_COLUMNS))
+        wanted = [(7, 15), (9, 15), (11, 15), (7, 9), (9, 11)]
+        serial = [bbs.missing_pair((a, b, tables[a], tables[b], *pairs[a, b])) for a, b in wanted]
+        self.assertEqual(text[1:], serial)
+        with mock.patch.dict("os.environ", {"GOROROBA_WORKERS": "3"}):
+            self.assertEqual(bbs.missing(tables).splitlines()[1:], serial)
 
     @pytest.mark.audit
     def test_pilot_sizes_that_hold_different_cores_are_refused(self) -> None:

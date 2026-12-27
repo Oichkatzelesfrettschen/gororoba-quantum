@@ -151,6 +151,15 @@ The audit-marker boundary of the first reader's finding 11 stands with a correct
 wall time and 8 s of CPU with the pool's workers, and its longest test under 1 s; its retained replays keep the
 practice the file had before this change.
 
+## Hosted round
+
+The hosted reader read the head with the camera 3 tables and raised two findings; both hold.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | A pilot control compared only the injections its table lists, so a control with an injection missing, or with none, passed | `pilot` now counts the injections the retained table places in the control's cores (with any the control alone lists) and those the control prints with the retained score, and `failed_controls` refuses a control that reads no injection; a test fails before on a control that omits one, that lists none, that moves one and that adds one. The three retained control tables are unchanged |
+| 2 | `missing` ran its independent pairs of sizes one after another, 0.4 s on CCD 3 | the scan of a pair is the worker `missing_pair`, mapped in order through the repository's pool; a test holds the pooled rows to the serial ones, and the three retained tables are unchanged (measured: 0.41 s serial, 0.19 s pooled, seven pairs) |
+
 ## Last reviewer on the camera 3 read
 
 The Advisor read the run and its tables before the result was written. Twelve items:

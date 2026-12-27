@@ -70,6 +70,8 @@ it, known-body-chance.tsv reads the same condition on a lattice of places, in ch
 tables, trace and bodies read their gzipped peak tables through the process pool, one file a worker from two files
 up. The whole serial run of score over five sizes of 256 injections takes 6 ms on the build host. calibrate draws every
 resampling first, in the generator's order, and maps the worlds through the pool (serial: 0.5 s for five sizes).
+missing maps its pairs of sizes through the pool, one scan of the tipping score a pair (serial: 0.4 s for seven pairs
+on CCD 3; pooled 0.2 s).
 """
 
 import csv
@@ -538,6 +540,44 @@ def filled_gains(table: Size, base: Size, lone: float) -> tuple[list[float], lis
     return [sum(v) / len(v) for _, v in sorted(nets.items())], counts
 
 
+def missing_pair(item: tuple[int, int, Size, Size, dict[str, float], int]) -> str:
+    """One row of paired-missing.tsv: the box, the size it is held against, their tables and the gains of the pair."""
+    size, other, box, against, gains, count = item
+    tables = {size: box, other: against}
+    bar = T_PASS if other == REFERENCE else T_TIE
+    mean, error = mean_error(list(gains.values()))
+    found, held = scores(tables[size].injections), scores(tables[other].injections)
+    top = {r["core"]: float(r["value"]) for r in tables[size].cores}
+    floor = {r["core"]: float(r["value"]) for r in tables[other].cores}
+    each = [
+        math.log(value / held[key]) - math.log(top[core_of(*key[:2])] / floor[core_of(*key[:2])])
+        for key, value in found.items()
+        if value > 0.0 and held.get(key, math.nan) > 0.0 and core_of(*key[:2]) in gains
+    ]
+    if len(each) != count:
+        raise ValueError("the paired injections differ from those of core_gains")
+    low = min(v for v in found.values() if v > 0.0)
+    filled, counts = filled_gains(tables[size], tables[other], low)
+    whole = student(*mean_error(filled))
+    lone_scores = [v for key, v in held.items() if v > 0.0 and not found.get(key, math.nan) > 0.0]
+    lowest = min(
+        math.log(value / held[key]) for key, value in found.items() if value > 0.0 and held.get(key, 0.0) > 0.0
+    )
+    tip = "none"
+    if counts[1] and whole >= bar:
+        tip = "under"
+        for step in range(int(low / TIP_STEP), round(TIP_LOWEST / TIP_STEP) - 1, -1):
+            lone = step * TIP_STEP
+            if student(*mean_error(filled_gains(tables[size], tables[other], lone)[0])) < bar:
+                tip = f"{lone:.2f}"
+                break
+    cells = (size, other, f"{bar:.2f}", *counts, f"{mean:+.4f}", f"{student(mean, error):+.2f}")
+    cells += (f"{sum(each) / len(each):+.4f}", f"{mean_error(filled)[0]:+.4f}", f"{whole:+.2f}", tip, f"{low:.3f}")
+    reach = f"{math.log(float(tip) / min(lone_scores)):+.4f}" if tip not in ("none", "under") else ""
+    cells += (reach, f"{lowest:+.4f}")
+    return "\t".join(map(str, cells))
+
+
 def missing(tables: dict[int, Size]) -> str:
     """The pairs of paired-core.tsv with the injections that core_gains drops put back. A search lists the largest
     peaks of a core, so an injection without a positive score lies under the list of its core at that size, and
@@ -556,42 +596,8 @@ def missing(tables: dict[int, Size]) -> str:
     pairs = pair_gains(tables)
     family = sorted({a for a, b in pairs if b == REFERENCE})
     wanted = [(s, REFERENCE) for s in family] + list(itertools.pairwise(family))
-    lines = ["\t".join(MISSING_COLUMNS)]
-    for size, other in wanted:
-        bar = T_PASS if other == REFERENCE else T_TIE
-        gains, count = pairs[size, other]
-        mean, error = mean_error(list(gains.values()))
-        found, held = scores(tables[size].injections), scores(tables[other].injections)
-        top = {r["core"]: float(r["value"]) for r in tables[size].cores}
-        floor = {r["core"]: float(r["value"]) for r in tables[other].cores}
-        each = [
-            math.log(value / held[key]) - math.log(top[core_of(*key[:2])] / floor[core_of(*key[:2])])
-            for key, value in found.items()
-            if value > 0.0 and held.get(key, math.nan) > 0.0 and core_of(*key[:2]) in gains
-        ]
-        if len(each) != count:
-            raise ValueError("the paired injections differ from those of core_gains")
-        low = min(v for v in found.values() if v > 0.0)
-        filled, counts = filled_gains(tables[size], tables[other], low)
-        whole = student(*mean_error(filled))
-        lone_scores = [v for key, v in held.items() if v > 0.0 and not found.get(key, math.nan) > 0.0]
-        lowest = min(
-            math.log(value / held[key]) for key, value in found.items() if value > 0.0 and held.get(key, 0.0) > 0.0
-        )
-        tip = "none"
-        if counts[1] and whole >= bar:
-            tip = "under"
-            for step in range(int(low / TIP_STEP), round(TIP_LOWEST / TIP_STEP) - 1, -1):
-                lone = step * TIP_STEP
-                if student(*mean_error(filled_gains(tables[size], tables[other], lone)[0])) < bar:
-                    tip = f"{lone:.2f}"
-                    break
-        cells = (size, other, f"{bar:.2f}", *counts, f"{mean:+.4f}", f"{student(mean, error):+.2f}")
-        cells += (f"{sum(each) / len(each):+.4f}", f"{mean_error(filled)[0]:+.4f}", f"{whole:+.2f}", tip, f"{low:.3f}")
-        reach = f"{math.log(float(tip) / min(lone_scores)):+.4f}" if tip not in ("none", "under") else ""
-        cells += (reach, f"{lowest:+.4f}")
-        lines.append("\t".join(map(str, cells)))
-    return "\n".join(lines) + "\n"
+    items = [(size, other, tables[size], tables[other], *pairs[size, other]) for size, other in wanted]
+    return "\n".join(["\t".join(MISSING_COLUMNS), *ordered_map(missing_pair, items, min_items=2)]) + "\n"
 
 
 def calibration(tables: dict[int, Size]) -> str:
@@ -667,8 +673,9 @@ def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
     reference and LIFTED: its net gain over that size on the pilot's cores and the effect DETECTABLE errors wide
     (source run); then one row a retained size against the reference on those cores alone (source retained), so that
     every size reads on the same cores.
-    pilot-controls.tsv, one row a pilot size the retained tables also hold: how many of its core maxima and of its
-    printed scores equal the retained ones."""
+    pilot-controls.tsv, one row a pilot size the retained tables also hold: how many of its core maxima equal the
+    retained ones, how many injections the retained table places in its cores (with any the control alone lists), and
+    how many of those the control prints with the retained score. An injection the control omits counts as unequal."""
     gain, control = ["\t".join(PILOT_COLUMNS)], ["\t".join(CONTROL_COLUMNS)]
     runs = {size: frozenset(r["core"] for r in table.cores) for size, table in sizes.items() if size not in tables}
     if len(set(runs.values())) > 1:
@@ -688,10 +695,15 @@ def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
             gain.append(row(size, other, "run", table, tables[other]))
         if size in tables:
             held = {r["core"]: r["value"] for r in tables[size].cores}
+            read = {r["core"] for r in table.cores}
             printed = {tuple(r[k] for k in KEY): r["peak_score"] for r in tables[size].injections}
+            expected = {key: score for key, score in printed.items() if core_of(*key[:2]) in read}
+            found = {tuple(r[k] for k in KEY): r["peak_score"] for r in table.injections}
             maxima = sum(held.get(r["core"]) == r["value"] for r in table.cores)
-            equal = sum(printed.get(tuple(r[k] for k in KEY)) == r["peak_score"] for r in table.injections)
-            control.append("\t".join(map(str, (size, len(table.cores), maxima, len(table.injections), equal))))
+            equal = sum(found.get(key) == score for key, score in expected.items())
+            control.append(
+                "\t".join(map(str, (size, len(table.cores), maxima, len(expected.keys() | found.keys()), equal)))
+            )
     for size, table in sorted(tables.items()):
         if size == REFERENCE or REFERENCE not in tables or not cores:
             continue
@@ -702,12 +714,15 @@ def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
 
 def failed_controls(text: str) -> list[str]:
     """The sizes of a pilot-controls.tsv whose control did not hold, or a line for a table without a control: a
-    control holds where it reads a core and every core maximum and every printed score equals the retained one."""
+    control holds where it reads a core and an injection, and every core maximum and every score equals the retained one."""
     rows = [dict(zip(CONTROL_COLUMNS, line.split("\t"), strict=True)) for line in text.splitlines()[1:]]
     failed = [
         r["box_px"]
         for r in rows
-        if not int(r["cores"]) or r["maxima_equal"] != r["cores"] or r["scores_equal"] != r["injections"]
+        if not int(r["cores"])
+        or not int(r["injections"])
+        or r["maxima_equal"] != r["cores"]
+        or r["scores_equal"] != r["injections"]
     ]
     return failed if rows else ["no control size"]
 
