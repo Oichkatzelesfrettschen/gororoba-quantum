@@ -22,11 +22,11 @@ Errors are one standard error; the last column is (w + 3.8 errors) / 3. The esti
 - The empty preparation holds no level 2 beyond level 1: d0 = −0.004.
 - Equal circuits scatter beyond their shots, and a part of that goes with the share of shots that the herald kept. On 2026-12-25 equal circuits had repeated: [herald share](../../../../docs/evidence/iqm-garnet-herald-share/README.md).
 
-Exploratory, after the run was read: a share that the first pulse makes deaf and that always reads 0 would also lower the 0.897. It is at most 0.103 ± 0.005 if every other shot read 1. With the measured swap of 0.78 the limit falls to 0.075, but that figure rests on the same readings, so the wide one stands here. It grows if such a share reads 1 at times as an empty qubit does. The 0.11 of the case, its blind spot, is thus at the edge and not excluded. The dropout that the reanalysis fits reads 1 in 0.75 and is another kind.
+Exploratory, after the run was read: a share that the first pulse makes deaf and that always reads 0 would also lower the 0.897. It is at most 0.103 ± 0.005 if every other shot read 1. With the measured swap s = 0.78 and level 2 read as 1 in at most every shot, the limit is 1 − (0.897 − (1 − s) 0.795) / s = 0.075; the 0.795 already holds the deaf share. The swap rests on the same readings, so the wide limit stands here. It grows if such a share reads 1 at times as an empty qubit does. The 0.11 of the case, its blind spot, is thus at the edge and not excluded. The dropout that the reanalysis fits reads 1 in 0.75 and is another kind.
 
 ## Why it stayed undecided
 
-The readout of QB8 was poor in this calibration set, and the case missed it. The set lists a prepared 1 read as 0 in 0.14 to 0.18 of the shots and a readout leakage of 0.52, against the 0.018 that the case quotes. The plan assumed a contrast of 0.95; the job had 0.735. The rebuild before the job renewed the calibration set and compared no readout figure with the plan. A check of the contrast in the set would have stopped the job at no cost.
+The readout of QB8 was poor in this calibration set, and the case missed it. The set lists a prepared 1 read as 0 in 0.14 to 0.18 of the shots and a readout leakage of 0.52, against the 0.018 that the case quotes. The plan assumed a contrast of 0.95; the job had 0.735. The rebuild before the job took the calibration set of the day, and nobody compared its readout figures with the plan; the case holds no such check. A check of the contrast in the set would have stopped the job at no cost.
 
 ## What stays open
 
