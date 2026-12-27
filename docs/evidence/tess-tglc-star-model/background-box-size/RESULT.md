@@ -1,7 +1,7 @@
 # Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size rule takes 7 by 7 on three CCDs and proposes none, by its known-body condition
 
-Records: [PREDICTION.md](PREDICTION.md) (twenty-four records with their times; records 1 to 11 and 13 to 16 were not committed before
-their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, record 19 before the 9 by 9 output of CCD 4 it reads, and record 20 before the sixteen-core run began, with an amendment pushed while it ran; record 21 is committed before the frames of its CCD were binned, and record 22 before the census and the forward passes it reads; the sections of records 23 and 24 give their times). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
+Records: [PREDICTION.md](PREDICTION.md) (twenty-five records with their times; records 1 to 11 and 13 to 16 were not committed before
+their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, record 19 before the 9 by 9 output of CCD 4 it reads, and record 20 before the sixteen-core run began, with an amendment pushed while it ran; record 21 is committed before the frames of its CCD were binned, and record 22 before the census and the forward passes it reads; the sections of records 23 to 25 give their times). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
 [fixed_track_reads.py](fixed_track_reads.py). Engine: the variants V4b5 to V4b21 of [blind_search_ccd.py](../blind_search_ccd.py), V4
 with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1, and for records 21 and 22 camera 3 (their section names its card and engine). Evidence class:
 measured, RTX 4090 workstation, engine at sha256 bfcf3c540f0f3a53 with the box half-width replaced at run time (see "The named
@@ -738,13 +738,78 @@ CCD, one draw of an extreme with a spread of 0.3: at that threshold `recovery.ts
 3 at 15 and 7 pixels, where R at 7 by 7 lies 1.1 of those spreads under the mean of its fitted law, and 67 and 67
 on CCD 4, where R rose from 7.27 to 7.70; at the median T of the fitted law (`threshold-law.tsv`) the counts are
 158 and 170, and 63 and 82. And the injections are synthetic and at zero velocity. A default needs recovery at a
-threshold fixed before the read and forced scores at catalogued bodies; the condition on known bodies is untouched
+threshold fixed before the read, which record 25 below reads by flux and distance, and forced scores at catalogued
+bodies; the condition on known bodies is untouched
 by this read, and the search default stays at 15 by 15. The table also holds the flux of each read in six segments
 of the sector, which the fourth read of [orbit-split-contrast](../orbit-split-contrast/RESULT.md) takes up.
 
+## Recovery by flux and distance at one false-alarm threshold (record 25)
+
+Evidence class: a finite check on retained tables, with no new run. [completeness.py](completeness.py) fits the
+Gumbel law of record 19 to the 64 reversed core maxima of a CCD and size and takes T, the median of the largest of
+64 draws: one false peak above T is expected on half the CCDs, 0.69 a CCD. It counts the injections whose printed
+peak exceeds T and those whose forced score on their own track does, by flux factor and distance, into
+`completeness.tsv`, `completeness-limit.tsv` and `completeness-controls.tsv` of [tables](tables),
+[tables-ccd4](tables-ccd4) and [tables-cam3-ccd2](tables-cam3-ccd2); `--check` recomputes them. The record was
+committed before the script was written; it names the counts in view at that time.
+
+| At 15, 9 and 7 pixels | camera 1 CCD 3 | camera 1 CCD 4 | camera 3 CCD 2 |
+|---|---|---|---|
+| T | 7.174, 7.238, 7.419 | 7.340, 7.294, 7.447 | 7.049, 7.321, 7.348 |
+| found by the list, of 256 | 158, 173, 170 | 63, 87, 82 | 231, 238, 240 |
+| found by the forced read | 143, 158, 156 | 52, 72, 68 | 223, 233, 234 |
+| flux limit, as a factor of 0.91 e/s | 0.644, 0.613, 0.621 | over 0.85, 0.787, 0.790 | under 0.55 at each |
+| 9 against 15: gained, lost, sign test | 16, 1, p 0.0003 | 25, 1, p 8e-07 | 10, 3, p 0.09 |
+| 7 against 15: gained, lost, sign test | 17, 5, p 0.017 | 24, 5, p 0.0006 | 12, 3, p 0.035 |
+
+| | Statement | Measured | Outcome |
+|---|---|---|---|
+| C1 | T and the count at T reproduce `threshold-law.tsv` | six of six rows | holds |
+| C2 | 16 injections a cell, a forced read for each | nine of nine sets | holds |
+| (a) | the share does not fall from a factor to the next by more than 4 of 64 | it rises at every step of the nine sets | holds |
+| (b) | limit at 15 pixels: 0.60 to 0.70 on CCD 3, over 0.80 on CCD 4, camera 3 CCD 2 between them | 0.644; over 0.85; under 0.55 | fails on its third clause |
+| (c) | where 15 and 7 both cross, 7 lies 0.04 under to 0.01 over | CCD 3: 0.023 under; the others have no pair of crossings | holds on the one CCD it reads |
+| (d) | at 15 pixels 80 au is found less than 33 au on two CCDs, by 0.05 to 0.30 | 80 au is found more on all three: +0.047, +0.109, +0.047 | fails, with the opposite sign |
+| (e) | the forced count is 0.75 to 1.00 of the listed count | 0.83 to 0.98 in the nine sets | holds |
+| (f) | 7 less 15 is larger over the two bright factors than over the two faint on two CCDs | +7 against +5 of 128; +16 against +3; +1 against +8 | holds on two of three |
+
+- **At one false-alarm rate the smaller boxes find more of the same injections.** Against 15 by 15 the list finds
+  15, 24 and 7 more at 9 by 9 and 12, 19 and 9 more at 7 by 7, and few injections go the other way. T itself
+  rises with a smaller box on two CCDs, as the reversed maxima do, and the count rises through it. The reading at
+  R of the section above (67 and 67 on CCD 4) differs because R is one draw: at 7 by 7 it lies 0.25 above T
+  there. Over the three CCDs the list finds 452, 498 and 492 of 768.
+- **The error of T is the larger part of the error of these counts.** T comes from a fit to 64 maxima; with the
+  asymptotic errors of a Gumbel fit its standard error is 0.50 of the scale, 0.12 to 0.13. On CCD 3 at 7 by 7 the
+  count falls from 188 at 7.093 to 170 at 7.419, 5.5 for each 0.1, so an error of T moves a count by about 7 and
+  a difference of two sizes by about 10. The gains are 2.4 and 1.9 such errors on CCD 4, 1.5 and 1.2 on CCD 3 and
+  under 1 on camera 3 CCD 2; their sum over the three, 46 and 40, is 2.7 and 2.4. The sign tests take each T as
+  given and do not carry this error.
+- **The CCDs differ far more than the boxes do.** At 15 by 15 the search finds 72 percent of the faintest
+  injections on camera 3 CCD 2, 27 percent on CCD 3 and 6 percent on CCD 4, at thresholds within 0.3 of one
+  another: the flux limit spans more than a factor of 1.5 across three CCDs of one sector, where the box moves it
+  by 5 percent. (b) placed camera 3 CCD 2 between the two CCDs of camera 1 and it lies beyond both. What sets
+  the score a source of a given flux reaches on a CCD is unmeasured here: the background, the crowding of the
+  field and the point-spread function each differ between the cameras.
+- **The nearest distance is found least.** (d) took the slow tracks of 80 au for the hardest, by their wider null.
+  The count at 33 au is the smallest of the four distances in eight of the nine sets (36, 39, 44 and 39 on CCD 3
+  at 15 by 15; 9, 19, 19 and 16 on CCD 4), and 80 au is found as often as 45 and 60 au. The forced reads show the
+  same order (33, 36, 37 and 37 on CCD 3), and a forced read is on the injected track itself, so the trial grid
+  is not the cause. A difference of two shares of 64 has an error near 0.08, so each CCD alone is within 1.4
+  errors; the sign is the same on all three. hypothesis: a track at 33 au moves fastest, and its motion within a
+  bin and the whole-pixel shifts spread its flux.
+- **A forced read finds 83 to 98 percent of what the list finds**, and its flux limit lies 0.02 to 0.03 higher in
+  factor: the excess of a listed peak, a maximum about the source, is worth that much flux at the threshold.
+- **The gain is where the curve has room.** On CCD 4, where 15 by 15 finds 47 percent of the brightest
+  injections, 7 by 7 adds 16 over the two bright factors and 3 over the two faint; on camera 3 CCD 2, where the
+  bright factors are found at 98 percent, it adds 8 over the faint ones.
+
+Limits. One sector, one lattice of places, sources at zero velocity with a synthetic profile, and a threshold from
+the law of 64 maxima of one reversed pass. The injections and the reversed pass share the images, and each size
+is read at its own T.
+
 ## Which size
 
-Five readings stand, and this change makes none the search default.
+Six readings stand, and this change makes none the search default.
 
 - **By the decision rule written beforehand: 7 by 7.** It recovers the most at its own threshold (188; no larger box lies within 8).
 - **By the count-against lines written beside it: 9 by 9.** "A new forward peak above R at 7 or 5 that is not a catalogued body" is met
@@ -764,6 +829,9 @@ Five readings stand, and this change makes none the search default.
   filled from long lists (record 23). On forced reads at the injected tracks the gain of 7 by 7 is +0.039, +0.033 and
   +0.027 on the three CCDs (record 24). The condition of a CCD on another camera is met; the known-body
   condition, which fails at 7 by 7 on CCD 3 by its letter, is what withholds a proposal (the section on record 20).
+- **By the share found at one false-alarm threshold (record 25): 9 by 9 on CCDs 3 and 4, and 7 by 7 on camera 3
+  CCD 2 by two injections.** Over the three CCDs the list finds 452, 498 and 492 of 768 at 15, 9 and 7 pixels.
+  The totals of CCDs 3 and 4 at T were in view before the record; the counts of camera 3 CCD 2 were not.
 
 The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
 injected tracks at a threshold scaled by either null scale, 11 pixels recovers 1 or 2 more, and the sign tests of the first table

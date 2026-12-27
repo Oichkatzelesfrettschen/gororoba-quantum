@@ -1,0 +1,4 @@
+control	box_px	expected	found	holds
+C2	15	16 a cell, a forced read for each	16 to 16	True
+C2	9	16 a cell, a forced read for each	16 to 16	True
+C2	7	16 a cell, a forced read for each	16 to 16	True

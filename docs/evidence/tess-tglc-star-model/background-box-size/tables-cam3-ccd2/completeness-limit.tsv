@@ -1,0 +1,4 @@
+box_px	threshold	false_peaks_expected	listed	forced	forced_over_listed	flux_limit_listed	flux_limit_forced	gained_over_first	lost_from_first	sign_test_p
+15	7.049	0.69	231	223	0.965	under 0.55	under 0.55	0	0	1
+9	7.321	0.69	238	233	0.979	under 0.55	under 0.55	10	3	0.092
+7	7.348	0.69	240	234	0.975	under 0.55	under 0.55	12	3	0.035
