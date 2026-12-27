@@ -384,7 +384,7 @@ class Gather(unittest.TestCase):
 
 class NullShares(unittest.TestCase):
     def test_the_array_form_equals_level_trial_by_trial(self) -> None:
-        stream = np.random.SeedSequence(css.null_seed()).spawn(5)[4]
+        stream = np.random.SeedSequence(css.STACK_WORLD_SEED).spawn(5)[4]
         trials = 300
         normals = np.random.default_rng(stream).standard_normal((trials, 2, css.NULL_CONTROLS + 1))
         floor = 1 / (css.NULL_CONTROLS + 1)

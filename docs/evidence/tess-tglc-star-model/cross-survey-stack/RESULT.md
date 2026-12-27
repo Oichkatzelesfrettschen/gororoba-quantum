@@ -1,6 +1,6 @@
 # The cross-survey stack statistic: results
 
-The joint statistic meets every prediction of [PREDICTION.md](PREDICTION.md) on the synthetic world at both seeds, and the
+The joint statistic meets every prediction of [PREDICTION.md](PREDICTION.md) on the synthetic world, P1 to P6 at both seeds and P7 at the second, and the
 AB309 fluxes show no significant inconsistency under Q. The code is
 [cross_survey_stack.py](cross_survey_stack.py) and the outcomes are [tables/controls.tsv](tables/controls.tsv).
 
@@ -36,7 +36,7 @@ counts none also passes. It also reads the share over all pairings, which is no 
 160,001, where the normal tail of 3.2e-5 expects about five pairings, and 400 controls a survey resolve a level
 near 1/401. P7 is the test of the level: the level matched by index reaches its smallest value 1/11 in 9.1 percent
 of null trials, against 9.1 percent nominal, while the all-pairings value reaches 1/101 in 2.8 percent of trials at
-equal scales and 7.1 percent at scales (1, 0.1), against 0.99 percent nominal.
+equal scales and 7.05 percent at scales (1, 0.1), against 0.99 percent nominal.
 
 ## Limits
 

@@ -286,7 +286,8 @@ Q_LINE = 6.635
 Z_LINE = 4.5
 LEVEL_Z = 4.0
 LEVEL_TAIL = 3.2e-5
-# The seed of the world's second read, one value of a retained QRNG draw; the first read reuses null_seed().
+# The seed of the world's second read; the first read reuses null_seed(). QRNG draw
+# docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json, index 700.
 STACK_WORLD_SEED = 18748
 NULL_TRIALS = 20_000
 NULL_CONTROLS = 10
