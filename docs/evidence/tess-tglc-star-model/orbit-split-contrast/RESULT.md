@@ -64,15 +64,38 @@ Scaled e, in units of the null spread of each row:
   -1.35 and 1.28), so R does not move on any of the three; the cut removes the second reversed peak of camera 3 CCD
   2 (1.82). The cut was chosen on these lists and tests nothing on them.
 
-## Mechanism, as a hypothesis with its test
+## Second read: the noise of a pixel in each orbit
 
-If the noise of the first orbit exceeds the single variance the engine gives a pixel for the whole sector by a
-fraction d, and that of the second falls short by d, the contrast and the score of a noise peak correlate, and a
-peak of snr q has a mean scaled e of d q. A lean of 0.25 at snr 5.8 needs d of 0.043: a first orbit about 9 percent
-above the second in variance, 4 percent in spread. The Huber score clips a source more where the noise is larger,
-which gives a source the opposite lean. Both leans then come from one cause, and a variance per pixel and orbit
-would remove both. The test that comes first costs no card time: the spread of the stage 3 residual of each pixel
-in the two orbits, with the odd and even bins as the control ([PREDICTION.md](PREDICTION.md), second read).
+Record: [PREDICTION.md](PREDICTION.md), second read. Tables: `tables/noise-NAME.tsv`, five cores a CCD, from
+`orbit_noise.py measure` on the star-subtracted mosaics, which lie outside the repository. d is the share by which
+the variance of a pixel's stage 3 residual in the first orbit exceeds that in the second, (v_1 - v_2) / (v_1 + v_2).
+
+| CCD | Median d of each core | Median of the five | Odd-even control, largest | Lean of the noise peaks |
+|---|---|---|---|---|
+| camera 1 CCD 3 | +0.063, +0.046, +0.023, +0.044, +0.038 | +0.044 | 0.004 | -0.01 |
+| camera 1 CCD 4 | +0.049, +0.084, +0.068, +0.082, +0.114 | +0.082 | 0.014 | +0.22 |
+| camera 3 CCD 2 | +0.071, +0.078, +0.060, +0.113, +0.096 | +0.078 | 0.003 | +0.25 to +0.28 |
+
+| | Prediction | Measured | Outcome |
+|---|---|---|---|
+| control | odd-even median d within 0.01 on every core | one core of camera 1 CCD 4 at +0.014 | holds on two CCDs; camera 1 CCD 4 is not scored |
+| N1 | median d of 0.02 to 0.08 on the two leaning CCDs | camera 3 CCD 2 +0.078; camera 1 CCD 4 +0.082, unscored | holds on the CCD scored |
+| N2 | median d within 0.015 of zero on camera 1 CCD 3 | +0.044 | fails |
+| N3 | one sign on four or five cores of each leaning CCD | five of five on each | holds |
+
+- **The first orbit is the noisier one on every CCD read**, by 9 percent in variance on camera 1 CCD 3 and 17 to
+  18 percent on the other two, on each of the fifteen cores.
+- **The hypothesis as written fails.** It gives a noise peak of snr q a lean of d q: 0.26 on camera 1 CCD 3, where
+  the lean is zero, and 0.45 to 0.47 on the other two, where it is 0.22 to 0.28. The order of the CCDs is that of
+  the leans and the size is not; the leans equal (d - 0.044) q to within 0.08, a fit made after the fact with a
+  constant of no known origin.
+- **A per-orbit variance is set aside by arithmetic.** Weighting the orbits by their own variance raises the score
+  of a constant source by a factor of about 1 + d^2 / 2: 0.1 to 0.3 percent at the d measured, against a net gain
+  of 3 to 4 percent from the box size. A variance per pixel and orbit fares worse: the spread of d over the pixels
+  of a core is 0.21 to 0.24, of which 0.18 to 0.19 is the sampling scatter of 95 bins (the odd-even spread) and
+  0.10 to 0.15 the pixels' own, so such a weight would carry more scatter than the mismatch it corrects.
+- **The lean of the injections stays unexplained**: a tenth of the flux missing from the first orbit on camera 3
+  CCD 2, the same at every distance and flux.
 
 ## The forward peak at (213, 1966)
 
