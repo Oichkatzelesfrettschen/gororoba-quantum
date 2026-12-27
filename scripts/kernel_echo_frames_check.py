@@ -3,13 +3,15 @@
 RUN names the directory of the plan. The plan is admitted if it holds the circuits of the case on its device and delay,
 at least FEWEST placements lie on the spider and off the excluded qubits without sharing one, every sx, x and cz they
 play takes the time that the circuits assume on the present Target, and the estimated charge stays within
-CEILING_SECONDS. A gate of another length would add waits that no echo setting holds.
+CEILING_SECONDS. A gate of another length would add waits that no echo setting holds. A family with compiled_failures
+also reads its own gates in the compiled circuits.
 --family names the family of the case. Exit 0 admits the plan, 1 refuses it and names each reason.
 """
 
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import math
 import os
@@ -24,6 +26,7 @@ import kernel_echo_frames_rule as rule  # noqa: E402
 import kernel_echo_frames  # noqa: E402
 import kernel_label_shifts  # noqa: E402
 import kernel_phase_correction  # noqa: E402
+import run_archive  # noqa: E402
 
 # Charge of a job beside its shots, and of a shot beside its delay and gates. They meet the charges of 30 retained
 # static jobs on ibm_kingston within 0.6 s.
@@ -113,6 +116,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--family", choices=sorted(FAMILIES), default=kernel_echo_frames.FAMILY)
     family = FAMILIES[parser.parse_args().family]
+    from qiskit import qpy
     from qiskit_ibm_runtime import QiskitRuntimeService
 
     record = json.loads((Path(os.environ["RUN"]) / "record.json").read_text(encoding="utf-8"))
@@ -126,6 +130,10 @@ def main() -> int:
     }
     length |= {(name, qubits[::-1]): time for (name, qubits), time in length.items() if len(qubits) == 2}
     found = failures(record, length, target.dt, {c.name for c in family.circuits()}, family)
+    if hasattr(family, "compiled_failures"):
+        found += family.compiled_failures(
+            record, qpy.load(io.BytesIO(run_archive.read_archive(Path(os.environ["RUN"]))))
+        )
     for line in found:
         print(f"{family.FAMILY} check: {line}", file=sys.stderr)
     if not found:

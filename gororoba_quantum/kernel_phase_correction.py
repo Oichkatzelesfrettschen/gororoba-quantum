@@ -102,6 +102,45 @@ def placed(layouts: Sequence[Sequence[int]]) -> list[int] | None:
     return [keys.index(k) for k in want]
 
 
+def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]) -> list[str]:
+    """What the compiled circuits play otherwise than the case.
+
+    On each placement every cz between its first two qubits is followed by rz(phi) of the arm on the first, before any
+    other gate on that qubit.
+    """
+    found, by_name = [], {c.name: c for c in compiled}
+    for pub in record["execution_pubs"]:
+        member = pub["components"][0]["member"]
+        if member.startswith(READ):
+            continue
+        circuit = by_name.get(pub["name"])
+        if circuit is None:
+            found.append(f"{member} is absent from the compiled circuits")
+            continue
+        phase = PHASES[int(member.split("-")[2][1:])]
+        steps: list[tuple[str, tuple[int, ...], float]] = []
+        for step in circuit.data:
+            name = step.operation.name
+            if name not in ("delay", "barrier"):
+                angle = float(step.operation.params[0]) if name == "rz" else 0.0
+                steps.append((name, tuple(circuit.find_bit(q).index for q in step.qubits), angle))
+        counts = []
+        for layout in record["groups"][0]["tile_template"]["assignments"]:
+            first, second = layout["initial_layout"][:2]
+            own = [s for s in steps if first in s[1]]
+            after = [
+                own[n + 1] if n + 1 < len(own) else None
+                for n, s in enumerate(own)
+                if s[0] == "cz" and set(s[1]) == {first, second}
+            ]
+            counts.append(len(after))
+            if any(s is None or s[0] != "rz" or abs(s[2] - phase) > 1e-9 for s in after):
+                found.append(f"{member}: a cz of {first} and {second} without its rz({phase})")
+        if len(set(counts)) != 1 or not counts[0]:
+            found.append(f"{member}: {counts} cz by placement")
+    return found
+
+
 @functools.cache
 def laws() -> dict[str, np.ndarray]:
     """Noiseless law of every circuit, bit n for wire n. The four arms of a form and sign differ in the rz of the

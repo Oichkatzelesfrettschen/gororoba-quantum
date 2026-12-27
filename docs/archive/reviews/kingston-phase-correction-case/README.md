@@ -11,3 +11,22 @@ Subject: [the case](../../../../results/live/2026-12-27T201407.978905Z/CASE.md),
 | The check before sending does not look at the rz (OpenCode) | confirmed for the check; the runner fixes the transpiler to level 0 | the compiled circuits of the dry run were read: 41 of 41 in every arm and placement |
 | The result is carried too far (both) | confirmed | limited to this coupler and calibration |
 | One control may be left out (OpenCode) | so meant: with both out the job is void | none |
+
+## Second round: Mistral 5 Flash through vibe
+
+Two passes on commit 4dda04d90, 2026-12-27: one recomputed the statistics (reasoning high), one compared each sentence with its evidence (reasoning max). Both ended with "send". Each finding was checked against the code or the shots.
+
+| Finding | Verdict | Change |
+|---|---|---|
+| Noise that differs from arm to arm reads "corrects" without a phase, 300 of 300 draws, and the control does not see it | confirmed | "corrects" also asks that V at 0.24 rad stays at most half of the controls'. The same noise now reads "corrects" in 0 of 1,000 draws, and a phase of 0.14 still in all |
+| A phase that differs between cz(53, 39) and cz(39, 53) reads "refuted" | the mechanism is right, the phase is not there: chosen freely on the retained shots, the two agree within 0.04 rad and predict no better (R2 0.533 against 0.550) | [test](../../../evidence/kingston-frame-angle/README.md), prediction committed first |
+| "Refuted" is worded as "no phase", and a phase of the other sign reads refuted | confirmed | worded for the sign and size found; theta is fitted from -0.20 |
+| The code gives a reading although the control failed | confirmed | the verdict is then "control failed" |
+| A parabola outside its predicted range has no stated meaning | confirmed | stated |
+| The rule compares rounded values | confirmed, 0.0005 on the fall | six digits |
+| The test counts the rz in one circuit of 64 | confirmed | it reads all 64, wire and place |
+| The check before sending does not see a missing rz | confirmed | it reads the compiled circuits and refuses a cz without its rz |
+| The choice of the lesser of two arms favors "corrects" | small: 0.034 of draws at V 0.079 with no effect of the rz | the new condition covers it |
+| A phase that grows during the job reads as a fixed one | true, and stated by the reader as no false verdict | none |
+| The phase may be gone after the calibration | so stated in the case | none |
+| Is the result for other frames the same? | yes: fall 0.32, 0.39 and 0.35 for three sets of frames | none |

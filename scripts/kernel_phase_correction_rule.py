@@ -7,11 +7,13 @@ arms over V of the arm without correction.
 
 On the placement of qubit 53, in this order:
   no test    V of the arm without correction is below LEAST_V;
-  corrects   fall is at most FALL;
+  corrects   fall is at most FALL and V at 0.24 rad is at most HALF of the lesser V at 0.24 rad of the controls;
   refuted    V at 0.16 rad is no lower than without correction;
   open       else.
-The control holds if on both other placements V at 0.16 rad is above V without correction. A reading counts only if the
-control holds.
+Without a phase the arm of 0.24 rad has the V of the controls, so a fall by unequal noise of the arms alone never
+reads corrects.
+The control holds if on both other placements V at 0.16 rad is above V without correction. The verdict is the reading if
+the control holds, and "control failed" if not.
 
 Two sizes of the phase are reported beside it and decide nothing: the least value of a parabola in phi through V, and
 theta of a fit of the noiseless model, one Z phase -theta on wire 0 at each cz with wire 1 with a free damping. A second
@@ -55,6 +57,8 @@ import qrng_seeds  # noqa: E402
 Array = np.ndarray[Any, np.dtype[Any]]
 LEAST_V = 0.03  # at 53 without correction; 0.079 in the job of 2026-12-27
 FALL = 0.7
+HALF = 0.5
+VERDICTS = ("corrects", "refuted", "open", "no test", "control failed")
 RIVALS = (
     ("Z on the first at CZ 0-2", -0.10),
     ("Z on the first at CZ 0-3", -0.10),
@@ -65,7 +69,7 @@ RIVALS = (
 ASSIGNED, LEAST_CONTRAST = first_rule.ASSIGNED, label_rule.LEAST_CONTRAST
 LABELS = 32
 DELTAS = np.round(np.arange(-0.40, 0.4501, 0.01), 2)
-THETAS = np.round(np.arange(-0.12, 0.3401, 0.01), 2)
+THETAS = np.round(np.arange(-0.20, 0.3401, 0.01), 2)
 PHI = np.array(family.PHASES)
 SIGN_NAMES = family.SIGNS
 PLAN_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#3"
@@ -145,8 +149,8 @@ def placement(right: Array, wrong: Array) -> dict[str, Any]:
     theta, scale = fitted(shift, level**2)
     identity = (((shift - 1) ** 2).mean(-1) - noise)[:, 0].mean(0)
     return {
-        "fall": round(float(min(v[1], v[2]) / v[0]), 3) if v[0] > 0 else None,
-        "v_by_arm": [round(float(x), 4) for x in v],
+        "fall": round(float(min(v[1], v[2]) / v[0]), 6) if v[0] > 0 else None,
+        "v_by_arm": [round(float(x), 6) for x in v],
         "contrast_by_arm": [
             round(float(x), 4) for x in ((right - wrong).sum(-1) / (right + wrong).sum(-1)).mean((0, 1))
         ],
@@ -163,13 +167,13 @@ def judge(places: list[dict[str, Any]]) -> dict[str, Any]:
     own, controls = places[0], places[1:]
     if own["v_by_arm"][0] < LEAST_V:
         reading = "no test"
-    elif own["fall"] <= FALL:
+    elif own["fall"] <= FALL and own["v_by_arm"][3] <= HALF * min(p["v_by_arm"][3] for p in controls):
         reading = "corrects"
     else:
         reading = "refuted" if own["v_by_arm"][2] >= own["v_by_arm"][0] else "open"
     # A placement without the phase takes the correction as an error, which raises V.
     held = all(p["v_by_arm"][2] > p["v_by_arm"][0] for p in controls)
-    return {"reading": reading, "control_holds": held}
+    return {"reading": reading, "control_holds": held, "verdict": reading if held else "control failed"}
 
 
 def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int]]:
@@ -230,6 +234,7 @@ class Case(NamedTuple):
     level: float
     rival: str = ""
     size: float = 0.0
+    by_arm: tuple[float, ...] = ()  # rest of each arm in place of one rest, drawn anew for each circuit
 
 
 # The placement of 53 in the job of 2026-12-27: V 0.079, contrast 0.393. The noiseless fit gave 0.14 and left 0.45 of V.
@@ -242,6 +247,13 @@ CENTER = {
     **{f"{rival}, {size}, alone": Case(0.0, 1.0, 0.036, True, 0.39, rival, size) for rival, size in RIVALS},
     "no phase, variance 0.079 shared": Case(0.0, 1.0, 0.079, True, 0.39),
     "no phase, variance 0.079 anew": Case(0.0, 1.0, 0.079, False, 0.39),
+    "no phase, variance 0.10 and 0.03 in turn": Case(0.0, 1.0, 0.0, False, 0.39, by_arm=(0.10, 0.03, 0.10, 0.03)),
+    "no phase, variance 0.10 and 0.01 at 0.16": Case(0.0, 1.0, 0.0, False, 0.39, by_arm=(0.10, 0.10, 0.01, 0.10)),
+    "phase 0.14, variance 0.03 and 0.10 in turn": Case(0.14, 1.0, 0.0, False, 0.39, by_arm=(0.03, 0.10, 0.03, 0.10)),
+    "phase 0.05, rest 0.036 shared": Case(0.05, 1.0, 0.036, True, 0.39),
+    "phase 0.20, rest 0.036 shared": Case(0.20, 1.0, 0.036, True, 0.39),
+    "phase 0.30, rest 0.036 shared": Case(0.30, 1.0, 0.036, True, 0.39),
+    "phase -0.14, rest 0.036 shared": Case(-0.14, 1.0, 0.036, True, 0.39),
 }
 CONTROLS = {
     "quiet 67": Case(0.0, 1.0, 0.004, True, 0.36),
@@ -255,7 +267,8 @@ def drawn(case: Case, draws: np.random.Generator) -> dict[str, Any]:
     index = [int(np.argmin(np.abs(DELTAS - (phi - case.theta)))) for phi in PHI]
     want = 1 + case.damping * (laws[:, :, index] - 1)
     shape = (len(SIGN_NAMES), family.FORMS, 1 if case.shared else len(PHI), LABELS)
-    p = np.clip((1 + case.level * (want + math.sqrt(case.rest) * draws.normal(size=shape))) / 2, 0, 1)
+    rest = np.sqrt(np.array(case.by_arm or (case.rest,)))[:, None]
+    p = np.clip((1 + case.level * (want + rest * draws.normal(size=shape))) / 2, 0, 1)
     right = draws.binomial(SHOTS_PER_LABEL, p)
     return placement(right, SHOTS_PER_LABEL - right)
 
@@ -276,12 +289,12 @@ def simulate(trials: int = TRIALS) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for name in CENTER:
         rows = parallel.ordered_map(trial, [(name, int(v)) for v in draws.integers(2**31, size=trials)], min_items=1)
-        readings = [r["reading"] for r in rows]
+        readings = [r["verdict"] for r in rows]
         fall = sorted(r["places"][0]["fall"] for r in rows if r["places"][0]["fall"] is not None)
         theta = sorted(r["places"][0]["theta"] for r in rows)
         vertex = sorted(r["places"][0]["vertex"] for r in rows if r["places"][0]["vertex"] is not None)
         out[name] = {
-            "readings": {k: round(readings.count(k) / trials, 3) for k in ("corrects", "refuted", "open", "no test")},
+            "readings": {k: round(readings.count(k) / trials, 3) for k in VERDICTS},
             "control_holds": round(sum(r["control_holds"] for r in rows) / trials, 3),
             "fall_5_50_95": quantiles(fall),
             "theta_5_50_95": quantiles(theta),

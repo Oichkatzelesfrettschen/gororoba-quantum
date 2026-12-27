@@ -25,13 +25,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.238,
-    0.322,
-    0.415
+    0.238402,
+    0.321501,
+    0.415058
    ],
    "theta_5_50_95": [
     0.14,
@@ -55,13 +56,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.238,
-    0.314,
-    0.409
+    0.237969,
+    0.313886,
+    0.409033
    ],
    "theta_5_50_95": [
     0.14,
@@ -85,13 +87,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.106,
-    0.145,
-    0.187
+    0.105863,
+    0.145452,
+    0.187324
    ],
    "theta_5_50_95": [
     0.19,
@@ -113,15 +116,16 @@
   "phase 0.10, rest 0.036 shared": {
    "readings": {
     "corrects": 0.581,
-    "refuted": 0.047,
-    "open": 0.37,
-    "no test": 0.002
+    "refuted": 0.045,
+    "open": 0.372,
+    "no test": 0.002,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.5,
-    0.677,
-    0.907
+    0.500128,
+    0.676712,
+    0.906736
    ],
    "theta_5_50_95": [
     0.1,
@@ -145,13 +149,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.195,
-    0.253,
-    0.309
+    0.195464,
+    0.252606,
+    0.309105
    ],
    "theta_5_50_95": [
     0.3,
@@ -175,13 +180,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.178,
-    0.237,
-    0.296
+    0.178308,
+    0.23749,
+    0.295761
    ],
    "theta_5_50_95": [
     0.17,
@@ -205,13 +211,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.23,
-    0.297,
-    0.363
+    0.230311,
+    0.296635,
+    0.362689
    ],
    "theta_5_50_95": [
     0.13,
@@ -235,13 +242,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.137,
-    0.171,
-    0.212
+    0.137224,
+    0.170826,
+    0.211934
    ],
    "theta_5_50_95": [
     0.14,
@@ -265,13 +273,14 @@
     "corrects": 1.0,
     "refuted": 0.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.068,
-    0.083,
-    0.098
+    0.068063,
+    0.082988,
+    0.098417
    ],
    "theta_5_50_95": [
     0.22,
@@ -295,13 +304,14 @@
     "corrects": 0.0,
     "refuted": 0.995,
     "open": 0.0,
-    "no test": 0.005
+    "no test": 0.005,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    1.183,
-    1.528,
-    1.997
+    1.183004,
+    1.528276,
+    1.997428
    ],
    "theta_5_50_95": [
     0.01,
@@ -322,16 +332,17 @@
   },
   "Z on the first at CZ 0-3, -0.1, alone": {
    "readings": {
-    "corrects": 0.001,
-    "refuted": 0.877,
+    "corrects": 0.0,
+    "refuted": 0.875,
     "open": 0.0,
-    "no test": 0.122
+    "no test": 0.125,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    1.141,
-    1.504,
-    2.03
+    1.140611,
+    1.504276,
+    2.030026
    ],
    "theta_5_50_95": [
     0.01,
@@ -353,20 +364,21 @@
   "Z on the second at CZ 0-1, -0.1, alone": {
    "readings": {
     "corrects": 0.0,
-    "refuted": 1.0,
+    "refuted": 0.999,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.001,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    1.132,
-    1.476,
-    1.898
+    1.131595,
+    1.476178,
+    1.89798
    ],
    "theta_5_50_95": [
     -0.01,
     -0.01,
-    -0.0
+    0.0
    ],
    "vertex_5_50_95": [
     0.063,
@@ -385,17 +397,18 @@
     "corrects": 0.0,
     "refuted": 1.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    1.132,
-    1.438,
-    1.856
+    1.131536,
+    1.437602,
+    1.856097
    ],
    "theta_5_50_95": [
-    -0.0,
-    -0.0,
+    0.0,
+    0.0,
     0.01
    ],
    "vertex_5_50_95": [
@@ -412,16 +425,17 @@
   },
   "sx on wire 0, 0.05, alone": {
    "readings": {
-    "corrects": 0.004,
-    "refuted": 0.996,
+    "corrects": 0.0,
+    "refuted": 1.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.784,
-    0.975,
-    1.219
+    0.784436,
+    0.974944,
+    1.218548
    ],
    "theta_5_50_95": [
     0.05,
@@ -445,18 +459,19 @@
     "corrects": 0.0,
     "refuted": 1.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.886,
-    1.079,
-    1.322
+    0.886162,
+    1.078776,
+    1.322336
    ],
    "theta_5_50_95": [
-    -0.0,
-    -0.0,
-    -0.0
+    0.0,
+    0.0,
+    0.0
    ],
    "vertex_5_50_95": [
     0.061,
@@ -472,21 +487,22 @@
   },
   "no phase, variance 0.079 anew": {
    "readings": {
-    "corrects": 0.005,
-    "refuted": 0.995,
+    "corrects": 0.0,
+    "refuted": 1.0,
     "open": 0.0,
-    "no test": 0.0
+    "no test": 0.0,
+    "control failed": 0.0
    },
    "control_holds": 1.0,
    "fall_5_50_95": [
-    0.826,
-    1.067,
-    1.392
+    0.82606,
+    1.066878,
+    1.392176
    ],
    "theta_5_50_95": [
-    -0.0,
-    -0.0,
-    -0.0
+    0.0,
+    0.0,
+    0.0
    ],
    "vertex_5_50_95": [
     0.06,
@@ -498,6 +514,223 @@
     0.0817,
     0.2256,
     1.3018
+   ]
+  },
+  "no phase, variance 0.10 and 0.03 in turn": {
+   "readings": {
+    "corrects": 0.0,
+    "refuted": 1.0,
+    "open": 0.0,
+    "no test": 0.0,
+    "control failed": 0.0
+   },
+   "control_holds": 1.0,
+   "fall_5_50_95": [
+    0.243666,
+    0.343833,
+    0.474302
+   ],
+   "theta_5_50_95": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vertex_5_50_95": [
+    0.062,
+    0.065,
+    0.068
+   ],
+   "v_by_arm_mean": [
+    0.0974,
+    0.0337,
+    0.2462,
+    1.2503
+   ]
+  },
+  "no phase, variance 0.10 and 0.01 at 0.16": {
+   "readings": {
+    "corrects": 0.0,
+    "refuted": 1.0,
+    "open": 0.0,
+    "no test": 0.0,
+    "control failed": 0.0
+   },
+   "control_holds": 1.0,
+   "fall_5_50_95": [
+    0.808035,
+    1.060819,
+    1.339055
+   ],
+   "theta_5_50_95": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vertex_5_50_95": [
+    0.067,
+    0.069,
+    0.071
+   ],
+   "v_by_arm_mean": [
+    0.0973,
+    0.1026,
+    0.1558,
+    1.3255
+   ]
+  },
+  "phase 0.14, variance 0.03 and 0.10 in turn": {
+   "readings": {
+    "corrects": 1.0,
+    "refuted": 0.0,
+    "open": 0.0,
+    "no test": 0.0,
+    "control failed": 0.0
+   },
+   "control_holds": 1.0,
+   "fall_5_50_95": [
+    0.208317,
+    0.298701,
+    0.399393
+   ],
+   "theta_5_50_95": [
+    0.14,
+    0.14,
+    0.15
+   ],
+   "vertex_5_50_95": [
+    0.109,
+    0.122,
+    0.14
+   ],
+   "v_by_arm_mean": [
+    0.0929,
+    0.0983,
+    0.0277,
+    0.1128
+   ]
+  },
+  "phase 0.05, rest 0.036 shared": {
+   "readings": {
+    "corrects": 0.044,
+    "refuted": 0.769,
+    "open": 0.001,
+    "no test": 0.186,
+    "control failed": 0.0
+   },
+   "control_holds": 1.0,
+   "fall_5_50_95": [
+    0.71047,
+    0.986858,
+    1.357658
+   ],
+   "theta_5_50_95": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "vertex_5_50_95": [
+    0.064,
+    0.067,
+    0.071
+   ],
+   "v_by_arm_mean": [
+    0.0347,
+    0.034,
+    0.0582,
+    0.3738
+   ]
+  },
+  "phase 0.20, rest 0.036 shared": {
+   "readings": {
+    "corrects": 1.0,
+    "refuted": 0.0,
+    "open": 0.0,
+    "no test": 0.0,
+    "control failed": 0.0
+   },
+   "control_holds": 1.0,
+   "fall_5_50_95": [
+    0.063983,
+    0.087299,
+    0.111388
+   ],
+   "theta_5_50_95": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "vertex_5_50_95": [
+    0.171,
+    0.174,
+    0.178
+   ],
+   "v_by_arm_mean": [
+    0.3879,
+    0.0654,
+    0.0339,
+    0.0342
+   ]
+  },
+  "phase 0.30, rest 0.036 shared": {
+   "readings": {
+    "corrects": 1.0,
+    "refuted": 0.0,
+    "open": 0.0,
+    "no test": 0.0,
+    "control failed": 0.0
+   },
+   "control_holds": 1.0,
+   "fall_5_50_95": [
+    0.019941,
+    0.023689,
+    0.027838
+   ],
+   "theta_5_50_95": [
+    0.27,
+    0.28,
+    0.28
+   ],
+   "vertex_5_50_95": [
+    0.178,
+    0.179,
+    0.18
+   ],
+   "v_by_arm_mean": [
+    4.207,
+    0.6091,
+    0.0996,
+    0.0352
+   ]
+  },
+  "phase -0.14, rest 0.036 shared": {
+   "readings": {
+    "corrects": 0.0,
+    "refuted": 1.0,
+    "open": 0.0,
+    "no test": 0.0,
+    "control failed": 0.0
+   },
+   "control_holds": 1.0,
+   "fall_5_50_95": [
+    5.783919,
+    6.726757,
+    7.849236
+   ],
+   "theta_5_50_95": [
+    -0.12,
+    -0.12,
+    -0.12
+   ],
+   "vertex_5_50_95": [
+    -0.047,
+    -0.018,
+    0.005
+   ],
+   "v_by_arm_mean": [
+    0.1106,
+    0.7422,
+    19.5925,
+    34.47
    ]
   }
  }

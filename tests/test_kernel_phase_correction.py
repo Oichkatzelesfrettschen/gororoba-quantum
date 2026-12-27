@@ -50,12 +50,11 @@ def test_the_correction_cancels_the_planted_fault_and_nothing_else_of_the_circui
                 gates = [(s.operation.name, s.qubits) for s in circuit.data if s.operation.name != "rz"]
                 plain = [(s.operation.name, s.qubits) for s in base_arm.data if s.operation.name != "rz"]
                 require(gates == plain, f"{circuit.name} plays other gates than the arm without correction")
-    moved = rows[family.name_of("plus", 2, 1)]
-    played = [
-        s for s in moved.data if s.operation.name == "cz" and {moved.find_bit(q).index for q in s.qubits} == {0, 1}
-    ]
-    added = [s for s in moved.data if s.operation.name == "rz" and float(s.operation.params[0]) == family.PHASES[2]]
-    require(len(added) == len(played) > 0, f"{len(added)} rz of the correction for {len(played)} cz")
+                steps = [(s.operation.name, [circuit.find_bit(q).index for q in s.qubits], s) for s in circuit.data]
+                after = [steps[n + 1] for n, s in enumerate(steps) if s[0] == "cz" and set(s[1]) == {0, 1}]
+                fits = [s[:2] == ("rz", [0]) and float(s[2].operation.params[0]) == phase for s in after]
+                extra = sum(s[0] == "rz" for s in steps) - sum(s.operation.name == "rz" for s in base_arm.data)
+                require(len(fits) > 0 and all(fits) and extra == 0, f"{circuit.name}: {fits}, {extra} further rz")
 
 
 def test_the_laws_computed_together_are_the_laws_of_the_circuits() -> None:
@@ -101,15 +100,23 @@ def test_every_block_holds_one_frame_at_every_arm_and_sign() -> None:
 
 
 @pytest.mark.parametrize(
-    ("phase", "rest", "reading", "control"),
-    [(0.14, 0.036, "corrects", True), (0.0, 0.079, "refuted", True), (0.14, 0.0, "corrects", True)],
+    ("phase", "rest", "reading"),
+    [(0.14, 0.036, "corrects"), (0.0, 0.079, "refuted"), (0.14, 0.0, "corrects"), (-0.14, 0.036, "refuted")],
 )
-def test_readings_of_planted_jobs(phase: float, rest: float, reading: str, control: bool) -> None:
+def test_readings_of_planted_jobs(phase: float, rest: float, reading: str) -> None:
     draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#4")[0])
     case = rule.Case(phase, 1.0, rest, True, 0.39)
     places = [rule.drawn(case, draws), *(rule.drawn(c, draws) for c in rule.CONTROLS.values())]
     found = rule.judge(places)
-    require(found == {"reading": reading, "control_holds": control}, f"{found} {places[0]}")
+    require(found == {"reading": reading, "control_holds": True, "verdict": reading}, f"{found} {places[0]}")
+
+
+def test_unequal_noise_of_the_arms_is_no_correction() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#4")[0])
+    controls = [rule.drawn(c, draws) for c in rule.CONTROLS.values()]
+    own = rule.drawn(rule.Case(0.0, 1.0, 0.0, False, 0.39, by_arm=(0.10, 0.03, 0.10, 0.03)), draws)
+    require(own["fall"] <= rule.FALL, str(own))
+    require(rule.judge([own, *controls])["verdict"] in ("refuted", "open"), str(own))
 
 
 def test_a_second_error_leaves_the_verdict_and_alone_gives_none() -> None:
@@ -126,7 +133,7 @@ def test_a_control_with_the_same_phase_fails_the_control() -> None:
     draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#5")[0])
     case = rule.Case(0.14, 1.0, 0.036, True, 0.39)
     places = [rule.drawn(case, draws) for _ in family.LAYOUTS]
-    require(not rule.judge(places)["control_holds"], str(places[1]))
+    require(rule.judge(places)["verdict"] == "control failed", str(places[1]))
 
 
 def record_of(layouts: list[list[int]]) -> dict[str, Any]:
@@ -182,3 +189,27 @@ def test_the_check_admits_the_placements_of_the_case_and_refuses_a_turned_one() 
     require(any("not those of the case" in line for line in found), str(found))
     other = [layouts[0], [67, 68, 66, 57, 69, 65], layouts[2]]
     require(not check.failures(record_of(other), length, 4e-9, names, family), "a control with its wires exchanged")
+
+
+def test_the_check_reads_the_correction_in_the_compiled_circuits() -> None:
+    chosen = [family.name_of("plus", arm, 1) for arm in range(len(family.PHASES))]
+    rows = {c.name: c for c in family.circuits()}
+    record = record_of([list(x) for x in family.LAYOUTS])
+    record["execution_pubs"] = [{"name": n, "components": [{"member": n}]} for n in chosen]
+    compiled = []
+    for name in chosen:
+        whole = QuantumCircuit(156, name=name)
+        for layout in family.LAYOUTS:
+            for step in rows[name].data:
+                if step.operation.name != "measure":
+                    whole.append(step.operation, [layout[rows[name].find_bit(q).index] for q in step.qubits])
+        compiled.append(whole)
+    require(not family.compiled_failures(record, compiled), "the circuits of the case")
+    place = next(
+        n
+        for n, s in enumerate(compiled[2].data)
+        if s.operation.name == "rz" and float(s.operation.params[0]) == family.PHASES[2]
+    )
+    del compiled[2].data[place]
+    require(len(family.compiled_failures(record, compiled)) == 1, "a circuit without one rz")
+    require(len(family.compiled_failures(record, compiled[:1])) == 3, "circuits that the plan lacks")

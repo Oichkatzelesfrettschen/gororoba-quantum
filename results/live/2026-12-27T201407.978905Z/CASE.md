@@ -40,12 +40,15 @@ verdict rests on V alone.** Fall is the lesser V of the arms 0.08 and 0.16 over 
 | Reading at 53, in this order | Condition |
 |---|---|
 | no test | V without correction below 0.03 |
-| corrects | fall at most 0.7 |
+| corrects | fall at most 0.7, and V at 0.24 rad at most half of the lesser V at 0.24 rad of the two controls |
 | refuted | V at 0.16 rad no lower than without correction |
 | open | else |
 
-**Control:** on both other placements V at 0.16 rad is above V without correction. A reading at 53 counts only if the
-control holds.
+The second condition of "corrects" guards against noise that differs from arm to arm: without a phase the arm of 0.24 rad has
+the large V of the controls (about 1.3), with a phase of 0.14 it has 0.05.
+
+**Control:** on both other placements V at 0.16 rad is above V without correction. If not, the verdict is "control failed",
+whatever the reading at 53.
 
 Reported beside them and deciding nothing: the least value of a parabola in phi through V, theta of a fit of the
 noiseless model (one Z phase with a free damping), V of the identity frame by arm and the mean contrast by arm. The
@@ -58,7 +61,8 @@ parabola gives the size to use. Theta does not serve for that if a second cohere
 3. The control holds.
 
 Each can fail alone and is reported so. A control that fails means that the correction lowers V for a reason that is not
-the coupler.
+the coupler. A least value outside that range, or none, beside "corrects" means that a further error moves the size, and the
+arm with the lesser V is the size to use, not the parabola.
 
 ## What the noise model reads
 
@@ -70,8 +74,9 @@ with phi on all of them, and the reading at 53 is **no test**, with the control 
 
 With **corrects**, one gate's phase causes part of the shifts on this coupler in this calibration, and a virtual gate at
 no time cost takes it off. Whether the size outlasts a calibration, and whether other couplers have such a phase, stays
-open: on 2026-12-26 none of five placements had one. With **refuted**, a Z phase on qubit 53 at this gate is not the
-cause now; another coherent error may be, since a ZZ phase or one on qubit 39 also reads refuted. With **open** the arms
+open: on 2026-12-26 none of five placements had one. With **refuted**, a Z phase of the sign and size found
+on 2026-12-27 is not the cause now. A phase of the other sign, one of 0.05 rad or less, a ZZ phase or one on qubit 39 also
+reads refuted; theta, fitted from -0.20 to 0.34, tells the other sign apart. With **open** the arms
 give no size to use.
 
 ## A change of calibration
@@ -90,10 +95,15 @@ adds a further variance of 0.036 that is new for each form, sign and label, and 
 |---|---:|---:|---:|---:|
 | phase 0.14 | 1.00 | 0 | 0 | 0 |
 | phase 0.20 damped by 0.75 | 1.00 | 0 | 0 | 0 |
+| phase 0.20 or 0.30 | 1.00 | 0 | 0 | 0 |
 | phase 0.10 | 0.58 | 0.05 | 0.37 | 0 |
+| phase 0.05 | 0.04 | 0.77 | 0 | 0.19 |
+| phase -0.14, the other sign | 0 | 1.00 | 0 | 0 |
+| phase 0.14, variance 0.03 and 0.10 in turn by arm | 1.00 | 0 | 0 | 0 |
+| no phase, variance 0.10 and 0.03 in turn by arm | 0 | 1.00 | 0 | 0 |
 | phase 0.14 with a second error: Z of 0.10 at the cz with 54 or 52, Z of 0.10 on qubit 39, ZZ of 0.10, or sx too long by 0.05 | 1.00 each | 0 | 0 | 0 |
-| the same second errors alone | 0.004 at most | 0.88 to 1.00 | 0 | up to 0.12 |
-| no phase, variance 0.079 | 0.005 at most | 0.995 or more | 0 | 0 |
+| the same second errors alone | 0 | 0.88 to 1.00 | 0 | up to 0.13 |
+| no phase, variance 0.079 | 0 | 1.00 | 0 | 0 |
 
 The control holds in all draws. **A phase of 0.10 rad or less is not reliably seen.** The second errors come one at a time
 and of one size.
@@ -107,7 +117,7 @@ is 30 s. The account had 198 of its 600 s left in the rolling period at the dry 
 
 - `scripts/kernel_echo_frames_check.py --family kernel_phase_correction` refuses a plan whose family, circuits, device,
   delay, ceilings, reserve or placements differ from the case, a qubit that reads either prepared bit wrong in more than
-  0.08 of the shots, or a gate of another duration. A refusal sends nothing and costs nothing.
+  0.08 of the shots, a gate of another duration, or a compiled circuit in which a cz of the coupler lacks the rz of its arm. A refusal sends nothing and costs nothing.
 - The analysis refuses incomplete custody, a second job and other circuits or placements. It leaves out a control whose
   wire reads a prepared bit right in less than 0.90 of the shots or whose arm without correction has a contrast below
   0.15, and voids the job if the first placement or both controls fall.
@@ -129,7 +139,7 @@ All seeds are entries of the ANU draw `draw-2026-12-27T195713Z.json`: 0 for the 
 transpiler and the simulator of the plan, 3 for the power simulation, 4 to 6 for the tests. `record.json` is the dry run
 of 2026-12-27T20:14Z, planned at commit 428f82d52; a later change computes the exact laws of the arms together and alters
 no circuit. In the compiled circuits of the dry run every one of the 41 cz between the two qubits, on every placement and in
-every arm, is followed by the rz of that arm. Two readers reviewed the case, and the verdict was rebuilt on V after that
+every arm, is followed by the rz of that arm. Three readers reviewed the case, and the verdict was rebuilt twice after that, before any shot
 ([record](../../../docs/archive/reviews/kingston-phase-correction-case/README.md)).
 
 ## Commands
