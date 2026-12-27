@@ -10,9 +10,17 @@ owner's answer of 2026-12-27 asked for this case and approves no job.
 Does the server's default, DetectorBalancing, still divide each mode's count by the calibration's `t_out`?
 
 The [retained runs](../evidence/belenos-mitigation-pair/README.md) show that it did on 2026-11-28 (`mosaiq-belenos`
-2.9.5). The software reads 2.10.1.1 now, and the plan's surface read declares the same default. The December lit-mode
-ratio moves as a division predicts, but the control of that comparison, October to November, failed. The pair tests
-**today's default only**. It says nothing about which processing October, November or December results passed through.
+2.9.5, server Perceval 1.3.0). The surface reads of 2026-12-22 and 2026-12-27 give 2.10.1.1 and Perceval 1.3.2, the
+library that holds DetectorBalancing, and declare the same default list, `[DetectorBalancing]`. No retained pair
+since that change differs in the key, and the retained lit-mode ratios do not decide it. The pair tests **today's
+default only**. It says nothing about which processing October, November or December results passed through.
+
+The server accepts `[]`: 48 retained qpu:belenos jobs sent it, the latest on 2026-12-14.
+
+## What the job adds
+
+Either answer keeps one operating rule: send `[]` where counts are compared. The job adds how to read the default
+counts already retained and yet to come from software 2.10.1.1: corrected by `t_out` or not.
 
 ## Why the chip has to answer
 
@@ -30,33 +38,41 @@ so no local run shows what the server does.
 - A setting 0 that fails opens its job badly: settings 0 and 1 then leave both arms.
 
 **Observable.** `k` in log(default share / `[]` share) = c_mesh - k log `t_out` on modes 20 to 23 of both meshes,
-with one intercept a mesh, standard errors from the difference between the three settings of a mesh, and the `t_out`
-of the default job's plan.
+with one intercept a mesh, standard errors from the pooled relative scatter of the retained default runs, and the
+`t_out` of the default job's plan.
 
 **Prediction.** `k` is 1. At the `t_out` of 2026-12-27 (94.2, 107.7, 115.1, 104.5 on modes 20 to 23) the default over
-`[]` share then moves against mode 21 by 1.14 on mode 20, 0.94 on mode 22 and 1.03 on mode 23.
+`[]` share then moves against mode 21 by 1.14 on mode 20, 0.94 on mode 22 and 1.03 on mode 23. **Falsifier:** `k`
+outside 0.7 to 1.3.
 
 | Reading | Rule | What changes |
 |---|---|---|
-| divides | `k` within 2 standard errors of 1 and more than 2 above 0 | default counts of December and later are multiplied by `t_out` before a comparison; the December to November factor on modes 22 and 23 stays near 0.74, and no mitigation explains it |
-| does not divide | within 2 of 0 and more than 2 below 1 | 2.10.1.1 changed the default; the December counts are then no reweighted estimate, and the factor on modes 22 and 23 is 0.6 |
-| another processing | more than 2 from both | the default does something unread; comparisons across dates use `[]` |
-| not read | neither rule, or a standard error above 0.25 | nothing |
+| divides | `k` within 0.3 of 1 | a default count of software 2.10.1.1 is a count divided by `t_out` and redrawn |
+| does not divide | within 0.3 of 0 | 2.10.1.1 changed the default; its counts are read as served |
+| another processing | any other `k` | the default does something unread; comparisons use `[]` |
+| not read | standard error above 0.25 | nothing |
 
-The December rows assume that the server of 2026-12-22 behaved as today's.
+**Calibration of the reading** (computed, retained off-cone jobs of 2026-11-28, mesh 500c4fab). Default over `[]` reads
+0.81 and 0.89, default over default -0.08, each with standard error 0.05. The known division therefore misses 1 by up to
+0.19, more than the standard error explains, and the bands of 0.3 are set on this calibration.
 
 **Secondary, no verdict.** Dark light, default over `[]`, with modes 22 and 23 apart from the other dark modes. The
 dark light measured in December is 0.042 and 0.040 of the one-click counts, and modes 22 and 23 hold over 80 % of it.
-The predicted ratio is near 0.9, so the factor 1.3 once proposed on dark light could not be reached.
+A division predicts 0.89 ± 0.04 (14a96ca6) and 0.89 ± 0.03 (29dc6ef8) on modes 22 and 23, and 1.02 ± 0.23 and 1.04 ±
+0.19 on the other dark modes. The factor 1.3 once proposed on dark light could not be reached.
 
 **Void.** A judged setting with a distance from ideal above 0.20 (the pass band of the input-override case), a mesh
 other than the seed's retained one, or a counts check that fails.
 
 **Power** (computed by `--power`, record [power.json](../evidence/belenos-mitigation-pair/power.json)). The relative
 scatter of a mode's share between settings, pooled over the November and December default runs, is 0.011, 0.019, 0.072
-and 0.111 on modes 20 to 23. With three settings a mesh and arm, `k` has standard error 0.11 at December's `t_out`, so
-1 and 0 lie 9 standard errors apart. The `[]` arm's scatter is assumed equal to the default arm's, which carries the
-drawn noise of the regeneration and is therefore the larger.
+and 0.111 on modes 20 to 23. At December's `t_out`, `k` has standard error 0.11 with three settings a mesh and arm and
+0.14 with two, so 1 and 0 lie 7 to 9 standard errors apart. The `[]` arm's scatter is assumed equal to the default
+arm's, which carries the drawn noise of the regeneration and is therefore the larger. At the `t_out` planned on
+2026-12-27 the standard error is 0.09.
+
+**Stop before the send.** The error of `k` depends on the spread of the day's `t_out`. `--gate PLAN.json` reads the
+saved plan output and refuses above 0.2.
 
 ## Limits
 
@@ -76,17 +92,19 @@ drawn noise of the regeneration and is therefore the larger.
 
 ## Records stay private
 
-The publication hold (owner, 2026-12-24) keeps a new run out of this public repository. No mechanism of the repository
-stores a run elsewhere: the runner accepts case directories under `results/quandela/` alone, and `collect` writes
-into them. `.gitignore` therefore lists the receipts and results of this series, so `git add` refuses them. They exist
-in the worktree only, and removing the worktree deletes them, so they move to private storage first.
+**Open: the repository has no mechanism that keeps a run out of its checkout.** The publication hold (owner,
+2026-12-24) keeps a new run out of this public repository. The runner accepts case directories under
+`results/quandela/` alone, and `collect` writes into them. `.gitignore` keeps git from adding the receipts and results
+of this series, and nothing more: they sit in the worktree, and `git worktree remove` deletes ignored files without
+refusing. They are copied to a private store, named by the owner, before the worktree is removed. A month count in
+another checkout then rests on an older usage report and reads the seconds left low, not high.
 
 ## Digests
 
 | Arm | cases.json sha256 | body sha256 without `process_id` |
 |---|---|---|
-| `[]` | `41165ceafd1573be04ef858fb87464b2fd7f77918134b74f606d2f5113680c64` | `20078c3683b939bcee37a79616d1da322a3287617104b1fa6a86b96cc552a6c1` |
-| default | `102d4052f926015ed10323028c55a3facac3abbb16ec6527c5a348896d4c6d14` | `c73bf73043438d05a9e10bd5dc5d6976189626097a7e7ace8ed47d256e4af848` |
+| `[]` | `7242a1fce7fca6e4e88ff1a82dbaa4c98f289d93ad6a8a5331b765ec5439ae13` | `20078c3683b939bcee37a79616d1da322a3287617104b1fa6a86b96cc552a6c1` |
+| default | `31e05f33ff4084a13912c00818fe85611537e79fab58713289a301cfa0eb4276` | `c73bf73043438d05a9e10bd5dc5d6976189626097a7e7ace8ed47d256e4af848` |
 
 Both planned read-only on 2026-12-27 (status `running`, HOM 88.2 %, no open job). `qd_surface.py diff` exits 1 against
 its 2026-11-27 baseline because the five processor fields returned and the server versions rose.
@@ -98,6 +116,8 @@ On the owner's approval, from the worktree, with the environment of the Quandela
 ```sh
 C=results/quandela/cases/belenos_mitigation_pair
 F="--platform qpu:belenos --max-credits 1.02 --expected-seconds 51.96 --per-job-credits 1 --admit-status running"
+"$PYTHON" scripts/qd_platform.py plan $C/default $F > /tmp/plan-default.json
+"$PYTHON" scripts/belenos_mitigation_pair.py --gate /tmp/plan-default.json &&
 "$PYTHON" scripts/qd_platform.py submit $C/empty $F --approval "$A"
 "$PYTHON" scripts/qd_platform.py collect $C/empty
 "$PYTHON" scripts/qd_platform.py submit $C/default $F --approval "$A"

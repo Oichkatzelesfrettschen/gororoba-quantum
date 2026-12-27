@@ -13,5 +13,44 @@
   "23": "117.03"
  },
  "k_standard_error": "0.112",
- "k_separation_of_1_from_0_in_standard_errors": "8.9"
+ "k_standard_error_with_two_settings": "0.137",
+ "k_on_retained_pairs": {
+  "default job-00 over [] job-01": {
+   "k": "0.814",
+   "standard_error": "0.052",
+   "reading": "divides"
+  },
+  "default job-02 over [] job-01": {
+   "k": "0.894",
+   "standard_error": "0.052",
+   "reading": "divides"
+  },
+  "default job-00 over default job-02": {
+   "k": "-0.080",
+   "standard_error": "0.052",
+   "reading": "does not divide"
+  }
+ },
+ "dark_light_default_over_empty_if_divided": {
+  "14a96ca6": {
+   "modes_22_23": {
+    "ratio": "0.891",
+    "standard_error": "0.040"
+   },
+   "other_dark_modes": {
+    "ratio": "1.023",
+    "standard_error": "0.226"
+   }
+  },
+  "29dc6ef8": {
+   "modes_22_23": {
+    "ratio": "0.891",
+    "standard_error": "0.032"
+   },
+   "other_dark_modes": {
+    "ratio": "1.044",
+    "standard_error": "0.185"
+   }
+  }
+ }
 }

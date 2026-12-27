@@ -49,18 +49,20 @@ the share. Mesh 14a96ca6 / 29dc6ef8, as served (default applied):
 - The two meshes' patterns correlate at 0.996 to 0.999 on each date, so they are one line of evidence.
 - October's pattern correlates with November's at 0.59 / 0.53 only, because of modes 0, 1, 5 and 9.
 
-With the division taken back out by each date's `t_out` (which assumes all three dates divided):
+**Conditional on unchanged detectors.** If `t_out` moved between dates through its own calibration while the detectors
+stayed, taking the division back out by each date's `t_out` compares the dates:
 
 | Quantity, 14a96ca6 / 29dc6ef8 | 2026-10-18 | 2026-11-28 | 2026-12-22 |
 |---|---|---|---|
 | all dark light | 0.060 / 0.058 | 0.059 / 0.055 | 0.046 / 0.044 |
 
-November on October then reads slope 1.05 / 1.01 and correlation 0.998, against 0.57 / 0.47 and 0.59 / 0.53 as served.
-December on November reads 0.73 / 0.75 on all dark modes, 0.92 ± 0.16 / 1.00 ± 0.11 outside 22 and 23. So November's
-`t_out` accounts for part of the December shrinkage, and a factor near 0.74 on modes 22 and 23 remains. If December's
-server did not divide, the factor stays 0.6. A job today tests today's default and recovers nothing about November.
+November on October then reads slope 1.05 / 1.01 and correlation 0.998, against 0.57 / 0.47 and 0.59 / 0.53 as served,
+and December on November 0.73 / 0.75. If instead `t_out` followed real changes of the detectors, a division cancels them,
+the served values are already comparable, and the December factor on modes 22 and 23 is 0.60 / 0.62. The retained
+counts do not separate the two: the dark modes favor the first, the lit modes below favor neither. A job today tests
+today's default and recovers nothing about November.
 
-## The lit modes, December
+## The lit modes
 
 Share of mode 20 over mode 21, mesh 14a96ca6 / 29dc6ef8 (the ideal is 1.000 on both):
 
@@ -70,11 +72,9 @@ Share of mode 20 over mode 21, mesh 14a96ca6 / 29dc6ef8 (the ideal is 1.000 on b
 | 2026-11-28 | 1.434 / 1.472 | 1.120 / 1.150 | 1.279 |
 | 2026-12-22 | 1.251 / 1.250 | 1.130 / 1.130 | 1.107 |
 
-December over November is 0.872 ± 0.019 / 0.850 ± 0.020: a division predicts 0.865 and no division 0.78. The control
-failed: October to November moves by 1.088 / 1.121 against a predicted 0.667. So prediction 7 is **falsified as
-written**, and December's agreement stands as a suggestion only, since the stability it assumes does not hold across
-October to November. October's `t_out` of the lit modes (193 and 370) is the outlier; which of chip, calibration or
-server differed then is not separated.
+Prediction 7 is **falsified**: the served ratio moved by 1.09 / 1.12 from October to November against a predicted 0.667.
+Its premise, unchanged raw counts under a changed `t_out`, is not supported, so its December factors (0.865 and 0.78)
+are withdrawn. The December over November ratio, 0.872 ± 0.019 / 0.850 ± 0.020, decides nothing about the default.
 
 ## October's packets
 
@@ -86,11 +86,11 @@ second condition cannot fail (its windows overlap from n = 2), so only its media
 
 ## What this changes
 
-- A count of a default job of 2026-11-28 is a reweighted, redrawn estimate: multiply by `t_out` and renormalize before
-  comparing it, or send `[]` in a new job.
+- A count of a default job of 2026-11-28 is divided by `t_out` and redrawn. Compare dates on `[]` jobs, or state which
+  assumption about the detectors a corrected comparison makes.
 - "DetectorBalancing is the identity" holds for the offline replay at unit efficiency, not for the server.
-- The predicted result of the pair on the December calibration is a default over `[]` dark light of 0.91. The
-  factor 1.3 would not be reached.
+- A division predicts a default over `[]` dark light near 0.89 on modes 22 and 23 in the pair. The factor 1.3 would not
+  be reached.
 
 ## Outcome of the predictions
 

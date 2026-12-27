@@ -4,7 +4,7 @@ The retained [] job of 2026-11-28 shows that the default then did so (docs/evide
 server software has changed since. Two jobs repeat belenos_input_override/override (circuit, seeds, named input mode,
 settings and samples), one with mitigations [] and one with the key omitted.
 
-Usage: "$PYTHON" scripts/belenos_mitigation_pair.py (--build | --check | --power | --read EMPTY_RUN DEFAULT_RUN)
+Usage: "$PYTHON" scripts/belenos_mitigation_pair.py (--build | --check | --power | --gate PLAN | --read RUN RUN)
 """
 
 from __future__ import annotations
@@ -32,6 +32,12 @@ JOBS = ("empty", "default")
 # The modes that hold 0.005 or more on meshes 14a96ca6 and 29dc6ef8: the lit pair and the two beside it.
 MODES_FITTED = (20, 21, 22, 23)
 NOT_READ_ABOVE = 0.25
+# Half-width of the two bands of k. The retained pairs of known policy read 0.81, 0.89 and -0.08, so the model misses by
+# up to 0.19 where the standard error is 0.05: the bands are set on that calibration, not on the standard error alone.
+BAND = 0.3
+# A pair whose plan gives k a larger standard error than this is not submitted.
+SUBMIT_ABOVE = 0.2
+DARK_GROUPS = ("modes_22_23", "other_dark_modes")
 RECORD = ROOT / "docs/evidence/belenos-mitigation-pair/power.json"
 # Retained default jobs of this circuit with the settings their records judge; their scatter sizes the reading.
 SCATTER_RUNS = (
@@ -44,13 +50,13 @@ def preregistered() -> dict[str, Any]:
     return {
         "question": "whether the server's default still divides each mode's count by t_out",
         "observable": "k in log(default share / [] share) = c_mesh - k log t_out on modes 20 to 23 of both meshes, "
-        "standard errors from the difference between the three settings of a mesh, t_out of the default job's plan",
+        "standard errors from the pooled scatter of the retained default runs, t_out of the default job's plan",
         "prediction": "k is 1",
         "readings": {
-            "divides": "k is within 2 standard errors of 1 and more than 2 above 0",
-            "does not divide": "k is within 2 standard errors of 0 and more than 2 below 1",
-            "another processing": "k is more than 2 standard errors from both 0 and 1",
-            "not read": f"neither, or a standard error above {NOT_READ_ABOVE}",
+            "divides": f"k within {BAND} of 1",
+            "does not divide": f"k within {BAND} of 0",
+            "another processing": "any other k",
+            "not read": f"a standard error above {NOT_READ_ABOVE}",
         },
         "void": "any setting outside the pass band of belenos_input_override (distance from ideal above "
         f"{base.PASS_LIMIT}, or another mesh), or a mesh served differently in the two jobs; a setting 0 that fails "
@@ -93,10 +99,9 @@ def fit(cells: Sequence[tuple[int, float, float, float]]) -> tuple[float, float]
 def reading(k: float, error: float) -> str:
     if error > NOT_READ_ABOVE:
         return "not read"
-    near_one, near_zero = abs(k - 1) <= 2 * error, abs(k) <= 2 * error
-    if near_one != near_zero:
-        return "divides" if near_one else "does not divide"
-    return "not read" if near_one else "another processing"
+    if abs(k - 1) <= BAND:
+        return "divides"
+    return "does not divide" if abs(k) <= BAND else "another processing"
 
 
 def relative_scatter(arch_rows: Sequence[np.ndarray]) -> np.ndarray:
@@ -109,31 +114,114 @@ def relative_scatter(arch_rows: Sequence[np.ndarray]) -> np.ndarray:
     return np.sqrt(total / freedom)
 
 
-def power_record() -> dict[str, Any]:
-    """The standard error of k with three settings a mesh and arm, at the t_out of December's plan."""
+def retained_module() -> Any:
     sys.path.insert(0, str(ROOT / "docs/evidence/belenos-mitigation-pair"))
     import retained
 
+    return retained
+
+
+def mode_scatter() -> np.ndarray:
+    """Pooled relative scatter of each fitted mode between settings, from the retained default runs."""
+    retained = retained_module()
     groups = []
     for run, skip in SCATTER_RUNS:
         rows = retained.entries(run)[skip:]
-        for mesh_name in retained.MESHES:
-            mine = retained.each_share([r for r in rows if r["mesh"] == mesh_name])
-            groups.append(mine[:, list(MODES_FITTED)])
-    scatter = relative_scatter(groups)
-    out = retained.t_out(str(SCATTER_RUNS[-1][0].relative_to(retained.QD)))
-    sd = scatter * math.sqrt(2 / 3)
+        for name in retained.MESHES:
+            groups.append(retained.each_share([r for r in rows if r["mesh"] == name])[:, list(MODES_FITTED)])
+    return relative_scatter(groups)
+
+
+def error_of_k(out: np.ndarray, settings: int = 3) -> float:
+    """The standard error of k for two arms of the given settings a mesh, at the given t_out."""
+    sd = mode_scatter() * math.sqrt(2 / settings)
     cells = [
         (m, 0.0, float(s), math.log(out[mode])) for m in range(2) for mode, s in zip(MODES_FITTED, sd, strict=True)
     ]
-    _, error = fit(cells)
+    return fit(cells)[1]
+
+
+def fit_pair(default: list[dict[str, Any]], empty: list[dict[str, Any]], meshes: Sequence[str], out: np.ndarray) -> Any:
+    """k, its standard error and the dark-light ratios of two arms of one circuit."""
+    retained = retained_module()
+    scatter = mode_scatter()
+    cells = []
+    dark: dict[str, Any] = {}
+    for m, name in enumerate(meshes):
+        arms = [[r for r in rows if r["mesh"] == name] for rows in (default, empty)]
+        (y, _), (x, _) = (retained.pooled(rows) for rows in arms)
+        size = math.sqrt(1 / len(arms[0]) + 1 / len(arms[1]))
+        for mode, s in zip(MODES_FITTED, scatter, strict=True):
+            cells.append((m, math.log(y[mode] / x[mode]), float(s) * size, math.log(out[mode])))
+        others = [k for k in range(len(y)) if k not in MODES_FITTED]
+        dark[name] = {
+            label: f"{float(y[modes].sum() / x[modes].sum()):.3f}"
+            for label, modes in zip(DARK_GROUPS, ([22, 23], others), strict=True)
+        }
+    return (*fit(cells), dark)
+
+
+def calibration() -> dict[str, Any]:
+    """The reading on retained pairs of known policy: default against [] (to divide) and default against default."""
+    retained = retained_module()
+    jobs = [retained.entries(retained.QD / retained.OFFCONE.format(n)) for n in range(3)]
+    mesh_name = "500c4fab"
+    out = retained.t_out(retained.OFFCONE.format(0))
+    record: dict[str, Any] = {}
+    for label, first, second in (
+        ("default job-00 over [] job-01", 0, 1),
+        ("default job-02 over [] job-01", 2, 1),
+        ("default job-00 over default job-02", 0, 2),
+    ):
+        k, error, _ = fit_pair(jobs[first], jobs[second], [mesh_name], out)
+        record[label] = {"k": f"{k:.3f}", "standard_error": f"{error:.3f}", "reading": reading(k, error)}
+    return record
+
+
+def dark_prediction(out: np.ndarray) -> dict[str, Any]:
+    """Default over [] dark light under a division, from December's served shares, with the error the scatter gives."""
+    retained = retained_module()
+    run, skip = SCATTER_RUNS[-1]
+    rows = retained.entries(run)[skip:]
+    record: dict[str, Any] = {}
+    for name in retained.MESHES:
+        mine = [r for r in rows if r["mesh"] == name]
+        served, _ = retained.pooled(mine)
+        raw = served * out
+        raw = raw / raw.sum()
+        others = [k for k in range(len(served)) if k not in MODES_FITTED]
+        record[name] = {}
+        for label, modes in zip(DARK_GROUPS, ([22, 23], others), strict=True):
+            each = retained.each_share(mine)[:, modes].sum(axis=1)
+            relative = float(each.std(ddof=1) / each.mean()) * math.sqrt(2 / len(mine))
+            ratio = float(served[modes].sum() / raw[modes].sum())
+            record[name][label] = {"ratio": f"{ratio:.3f}", "standard_error": f"{ratio * relative:.3f}"}
+    return record
+
+
+def power_record() -> dict[str, Any]:
+    """The standard error of k with three settings a mesh and arm, at the t_out of December's plan."""
+    retained = retained_module()
+    out = retained.t_out(str(SCATTER_RUNS[-1][0].relative_to(retained.QD)))
+    error = error_of_k(out)
     return {
         "schema": "belenos-mitigation-pair-power-v1",
-        "relative_scatter_per_setting": {str(m): f"{v:.4f}" for m, v in zip(MODES_FITTED, scatter, strict=True)},
+        "relative_scatter_per_setting": {str(m): f"{v:.4f}" for m, v in zip(MODES_FITTED, mode_scatter(), strict=True)},
         "t_out": {str(m): f"{out[m]:.2f}" for m in MODES_FITTED},
         "k_standard_error": f"{error:.3f}",
-        "k_separation_of_1_from_0_in_standard_errors": f"{1 / error:.1f}",
+        "k_standard_error_with_two_settings": f"{error_of_k(out, 2):.3f}",
+        "k_on_retained_pairs": calibration(),
+        "dark_light_default_over_empty_if_divided": dark_prediction(out),
     }
+
+
+def gate(plan: Path) -> str:
+    """Refuse a pair whose t_out of the day cannot separate k of 1 from 0."""
+    perfs = json.loads(plan.read_text(encoding="utf-8"))["perfs_at_plan"]
+    out = np.array(perfs["Transmission per mode (%)"]["t_out"], dtype=float)
+    error = error_of_k(out)
+    offcone.require(error <= SUBMIT_ABOVE, f"standard error of k {error:.3f} exceeds {SUBMIT_ABOVE}: do not submit")
+    return f"standard error of k {error:.3f}, at most {SUBMIT_ABOVE}: the pair can be read"
 
 
 def read(run: Path, job: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -160,28 +248,13 @@ def read(run: Path, job: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
 
 
 def analyze(empty_run: Path, default_run: Path) -> dict[str, Any]:
-    sys.path.insert(0, str(ROOT / "docs/evidence/belenos-mitigation-pair"))
-    import retained
-
+    retained = retained_module()
     (a, empty), (b, default) = read(empty_run, "empty"), read(default_run, "default")
     first = max(a["first_judged"], b["first_judged"])
     if any(mark != "pass" for mark in a["verdicts"][first:] + b["verdicts"][first:]):
         return {"empty": a, "default": b, "reading": "void"}
     out = retained.t_out(str(default_run.resolve().relative_to(retained.QD.resolve())))
-    cells = []
-    dark: dict[str, Any] = {}
-    for m, name in enumerate(retained.MESHES):
-        arms = [[r for r in rows[first:] if r["mesh"] == name] for rows in (default, empty)]
-        (y, sy), (x, sx) = (retained.pooled(rows) for rows in arms)
-        for mode in MODES_FITTED:
-            sd = math.hypot(sy[mode] / y[mode], sx[mode] / x[mode])
-            cells.append((m, math.log(y[mode] / x[mode]), sd, math.log(out[mode])))
-        others = [k for k in range(len(y)) if k not in MODES_FITTED]
-        dark[name] = {
-            "modes_22_23": f"{float(y[[22, 23]].sum() / x[[22, 23]].sum()):.3f}",
-            "other_dark_modes": f"{float(y[others].sum() / x[others].sum()):.3f}",
-        }
-    k, error = fit(cells)
+    k, error, dark = fit_pair(default[first:], empty[first:], retained.MESHES, out)
     return {
         "empty": a,
         "default": b,
@@ -198,10 +271,14 @@ def main() -> None:
     group.add_argument("--build", action="store_true")
     group.add_argument("--check", action="store_true")
     group.add_argument("--power", action="store_true")
+    group.add_argument("--gate", type=Path, metavar="PLAN")
     group.add_argument("--read", nargs=2, type=Path, metavar=("EMPTY_RUN", "DEFAULT_RUN"))
     args = parser.parse_args()
     if args.read:
         print(json.dumps(analyze(*args.read), indent=1))
+        return
+    if args.gate:
+        print(gate(args.gate))
         return
     text = json.dumps(power_record(), indent=1) + "\n"
     if args.build:

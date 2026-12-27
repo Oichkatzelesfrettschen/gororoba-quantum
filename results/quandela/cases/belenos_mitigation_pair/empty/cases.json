@@ -273,13 +273,13 @@
  },
  "preregistered": {
   "question": "whether the server's default still divides each mode's count by t_out",
-  "observable": "k in log(default share / [] share) = c_mesh - k log t_out on modes 20 to 23 of both meshes, standard errors from the difference between the three settings of a mesh, t_out of the default job's plan",
+  "observable": "k in log(default share / [] share) = c_mesh - k log t_out on modes 20 to 23 of both meshes, standard errors from the pooled scatter of the retained default runs, t_out of the default job's plan",
   "prediction": "k is 1",
   "readings": {
-   "divides": "k is within 2 standard errors of 1 and more than 2 above 0",
-   "does not divide": "k is within 2 standard errors of 0 and more than 2 below 1",
-   "another processing": "k is more than 2 standard errors from both 0 and 1",
-   "not read": "neither, or a standard error above 0.25"
+   "divides": "k within 0.3 of 1",
+   "does not divide": "k within 0.3 of 0",
+   "another processing": "any other k",
+   "not read": "a standard error above 0.25"
   },
   "void": "any setting outside the pass band of belenos_input_override (distance from ideal above 0.2, or another mesh), or a mesh served differently in the two jobs; a setting 0 that fails alone is left out with setting 1",
   "secondary": "dark light default over [], modes 22 and 23 apart from the other dark modes; no verdict"

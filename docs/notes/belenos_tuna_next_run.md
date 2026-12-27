@@ -162,6 +162,6 @@ spread. A CZ or T1 question has no meaning on this chip.
 ## Decisions for the owner
 
 1. December's 309 s: send the [mitigation pair](../design/belenos-mitigation-pair-case.md) before 2026-12-31T23:00,
-   kept private, or let them lapse.
+   once a private store for its records is named, or let them lapse.
 2. Tuna-17 ladder: have a session write the case now (recommended: it needs no device and no approval to write), or wait
    for the Garnet result. Where it stands behind other Tuna-17 work waiting on the device is the owner's order.
