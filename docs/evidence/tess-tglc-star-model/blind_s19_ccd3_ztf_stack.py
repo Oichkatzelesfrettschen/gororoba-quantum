@@ -45,6 +45,9 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
+sys.path.append(str(ROOT))
+from gororoba_quantum.tess import reuse  # noqa: E402
+
 T0 = 1828.6
 GM = 2.9591220828559115e-04  # au^3 day^-2
 AS = 180.0 * 3600.0 / math.pi
@@ -410,6 +413,16 @@ def frame_maps(task):
     return out[0], out[1], float(out[1].mean())
 
 
+def map_files(task):
+    """The files frame_maps reads for a task."""
+    return [task[0] / name for name in names(task[1])[1]]
+
+
+def all_maps(tasks):
+    """frame_maps of every task, taken from the store of tess.reuse when GOROROBA_MAP_STORE names one."""
+    return reuse.maps(frame_maps, tasks, map_files)
+
+
 def plane_radec(corner, xy):
     n0, east, north = corner
     n = n0 + (xy[..., :1] * east + xy[..., 1:] * north) / AS
@@ -485,7 +498,7 @@ def prepare_stage(geo, args):
         (geo.work / "frames", r, centers[i], half, corner, [(t[i], args.inject) for t in tracks])
         for i, r in enumerate(rows)
     ]
-    maps = parallel.ordered_map(frame_maps, tasks, min_items=2)
+    maps = all_maps(tasks)
     tops, weights, middles, kept = [], [], [], []
     for group in nights_of(rows):
         have = [i for i in group if maps[i] is not None and maps[i][2] > 0]
@@ -724,7 +737,7 @@ def image_weights(geo, rows, trial):
     path = geo.ground(geo.refit(distance, radial)[0], times) + [x, y] + np.outer(times - T0, [east, north])
     corner = (geo.n0, geo.east, geo.north)
     tasks = [(geo.work / "frames", r, path[i], 60, corner, []) for i, r in enumerate(rows)]
-    maps = parallel.ordered_map(frame_maps, tasks, min_items=2)
+    maps = all_maps(tasks)
     weights = np.array([0.0 if m is None else float(m[1][60, 60]) for m in maps])
     if geo.field in MEASURED:
         # the spread of each night's whole map, as prepare_stage divides by its square

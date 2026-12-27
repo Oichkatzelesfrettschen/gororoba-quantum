@@ -318,7 +318,7 @@ def prepare_stage(work, inject):
             )
             for i, r in enumerate(rows[season])
         ]
-        maps = parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+        maps = stack.all_maps(tasks)
         tops, weights, offsets, used = [], [], [], 0
         for group in stack.nights_of(rows[season]):
             have = [i for i in group if maps[i] is not None and maps[i][2] > 0]
@@ -405,7 +405,7 @@ def refine_stage(work):
         times = np.array([float(r["btjd"]) for r in part])
         corner, paths = paths_of(states[best][None], times)
         tasks = [(work / "frames", r, paths[0, i], half, corner, []) for i, r in enumerate(part)]
-        maps = parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+        maps = stack.all_maps(tasks)
         have = [i for i, m in enumerate(maps) if m is not None and m[2] > 0]
         planes[season] = {
             "corner": corner,
