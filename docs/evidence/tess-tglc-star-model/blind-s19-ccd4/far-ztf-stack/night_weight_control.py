@@ -10,6 +10,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import blind_s19_ccd3_ztf_stack as z  # noqa: E402
 
+parallel = z.parallel
+
+
+def spread_of(night):
+    return z.spread_of(*night)
+
 
 def main(work, binned):
     geo = z.Geometry("ccd4", work, binned)
@@ -17,7 +23,7 @@ def main(work, binned):
     top, weight, times = store["top"], store["weight"], store["times"]
     value, trial = z.read_cells(work / "ccd4-cells.tsv")[0.0, 0.0]
     x, y, distance, radial, east, north = trial
-    spread = np.array([z.spread_of(t, q) for t, q in zip(top, weight, strict=True)])
+    spread = np.array(parallel.ordered_map(spread_of, list(zip(top, weight, strict=True)), min_items=2))
     print(f"nights {len(spread)}, spread of S over a night: median {np.median(spread):.2f}, largest {spread.max():.2f}")
     path = geo.ground(geo.refit(distance, radial)[0], times) + [x, y] + np.outer(times - z.T0, [east, north])
     at = np.round(path - geo.ground(geo.reference, times)).astype(int) + top.shape[1] // 2

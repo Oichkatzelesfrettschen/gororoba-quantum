@@ -96,3 +96,5 @@ The reader recomputed bars, counts, quartiles and tail probabilities from the re
 | 3. The lead and the limits overstate the exclusion | fixed: the lead gives the readings; steady source, color, scale, unbound orbits and the search box are named |
 | 4. The night rule is described the wrong way round | fixed |
 | 5. The reversed null and the two dropped attempts are left out | fixed |
+
+Hosted round (head c0d08a38c): one finding, that the control computes its nights one after another. Fixed: they go through `parallel.ordered_map`, with the same output.
