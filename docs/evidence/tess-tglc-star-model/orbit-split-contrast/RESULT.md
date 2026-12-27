@@ -67,7 +67,9 @@ Scaled e, in units of the null spread of each row:
 - **Noise peaks lean to the first orbit on two CCDs.** The reversed and the forward peaks agree in the sector's own
   orbits: +0.22 and +0.21 on camera 1 CCD 4, +0.25 and +0.28 on camera 3 CCD 2, and zero on camera 1 CCD 3. Two
   passes with opposite time order giving one sign point at the data of the first orbit and away from a population
-  of sources.
+  of sources. These are means in the unit of the null scale. As a fraction of the score, the median e / r of the
+  forward peaks is +0.039 and +0.044 on those two CCDs and +0.003 on camera 1 CCD 3, from the peak tables: the
+  size of the lean of the injections below, with the other sign (a later reader, recomputed here).
 - **Sources lean to the second orbit, and the engine's own scaling accounts for it.** Injections of constant flux
   read -0.19, -0.19 and -0.44. On camera 3 CCD 2 the unscaled ratio e / r is -0.043 to -0.054 at each of the four
   injected distances and -0.031 to -0.062 at each of the four fluxes. The record's derivation gave a constant
@@ -172,10 +174,18 @@ Share of peaks of snr 5.5 and more with a peak of the other pass within 10 px (w
   and 0.041 and 0.060 (camera 3 CCD 2 against camera 1 CCDs 3 and 4, even rates 0.040 and 0.037); the last is 22
   peaks where 14 are expected. Both baselines keep the clustering of the lists by core; a shift has no wrap, so
   the reversed peaks moved off the detector, about 2 percent, drop out. Seven of the eight agree with the rate of
-  places drawn evenly, and the largest lies under half of the smallest share in place. The injection peaks read 0.026, 0.060 and 0.024, the rate
-  of these baselines: an injection sits on a lattice that takes no account of what stays at a place, as a body
-  does. The null law of the nearest distance between two clustered lists with a merge radius is not derived; the
-  shifts stand in for it.
+  places drawn evenly, and the largest lies under half of the smallest share in place. The injection peaks read
+  0.026, 0.060 and 0.024, the rate of these baselines: an injection sits on a lattice that takes no account of
+  what stays at a place, as a body does. The null law of the nearest distance between two clustered lists with a
+  merge radius is not derived; the shifts stand in for it.
+- **A shift along the columns keeps 1.4 to 2.1 times the share of a shift along the rows.** A reader of the
+  review read the eight shifts by direction. At 10 px the two shifts of 40 columns keep 0.083, 0.052, 0.101 and 0.038 (the means
+  of the pair, in the order of the tables) and the two shifts of 40 rows keep 0.039, 0.034, 0.071 and 0.023, the
+  column pair above the row pair in all four tables. The structure the lists share is longer along the columns
+  than 40 px or repeats along them. hypothesis: a trial track runs for tens of pixels, so a residual at a place
+  enters every track that crosses it and its peaks spread along the direction of the tracks. The row shifts are
+  the cleaner baseline, and against them the share in place is 3.0 to 5.9 times the baseline where the mean of the
+  eight gives 2.8 to 5.1.
 - **For a single peak the two shares differ by a factor of about 6.** On camera 3 CCD 2 a forward peak has a
   neighbor within 10 px with a share of 0.137 and an injection peak with 0.024. The forward peaks at (213, 1966)
   and (1684, 950) have reversed peaks at 6.7 and 3.0 px. The factor is a ratio of two measured shares and no
@@ -186,12 +196,250 @@ Share of peaks of snr 5.5 and more with a peak of the other pass within 10 px (w
   neighbor at 15 by 15, so a symmetric veto leaves every threshold where it is. Its cost is the area within 10 px
   of a peak of the other pass, 2.4 to 6 percent of sources, for 13 to 21 percent of the forward peaks.
 
+## Fourth read: the flux of a track in six segments
+
+Record: [PREDICTION.md](PREDICTION.md), fourth read, committed at 17:50:19Z; the table was read at 17:52Z.
+[segment_split.py](segment_split.py) table writes [tables/segment-split.tsv](tables/segment-split.tsv) from the
+forced reads of [background-box-size](../background-box-size/RESULT.md), whose table was first rewritten with
+exponents from the same run output (its flux columns had been rounded to zero). Evidence class: measured, from
+retained reads; no stack ran. The record's "9 by 7" is a slip for 9 by 9.
+
+| | Prediction | Camera 1 CCD 3 | Camera 1 CCD 4 | Camera 3 CCD 2 | Outcome |
+|---|---|---|---|---|---|
+| control | the six segments recombine to one part in 10,000 | 1.2e-4 | 4.9e-5 | 5.0e-5 | fails by its letter on one read |
+| control | 19 reads in 20 have six weighted segments | 248 of 256 | 248 of 256 | 248 of 256 | holds |
+| F1 | displaced reads: mean X' 4.0 to 7.0; share above 11.07 of 0.03 to 0.15 | 24.4; 0.52 | 321; 0.76 | 216; 0.60 | fails |
+| F2 | injected against displaced: distance under 0.120 on two CCDs or more, and mean difference -0.7 to +1.0 on each | 0.052; +250 | 0.081; -73 | 0.056; -0.55 | the distance holds on three, the mean fails on two: fails |
+| F3 | the published rule keeps 85 percent of the injected reads of snr 5 or more | 188 of 232 | 81 of 185 | 187 of 246 | fails |
+| F4 | the comparison of F2 at 9 by 9 and 7 by 7 | 0.073, 0.065 | 0.065, 0.093 | 0.065, 0.056 | the distances hold on six, the means fail: fails |
+
+The control fails on a read with a segment flux of 398 errors, which loses weight in its seventh digit; from the
+run output at full precision the largest gap is 1e-13 on the three CCDs.
+
+- **A source and an empty place show no difference in the split.** The nine comparisons give distances of 0.052 to
+  0.093 (p 0.23 to 0.88), where 250 reads a side resolve a distance of 0.12 and a smaller difference, or one in
+  the tail alone, stays open; the medians agree: 11.2 against 11.4, 32.5 against 28.7, 13.6 against 13.9 at 15 by
+  15. The split about the weighted mean is no evidence for a body, as derived. The mean of X' is carried by a tail (99 percent
+  points of 200 to 5,000), so the second clause of F2 was a poor choice of statistic and fails; the consequence the
+  record tied to F2 does not follow by its letter.
+- **The six fluxes disagree far beyond their errors.** The displaced reads have a median X' of 11.4, 28.7 and
+  13.9 where chi-square with five degrees of freedom has 4.35: the variance between segments is 2.6, 6.6 and 3.2
+  times what the errors state after the null scale. The Gaussian form of the derivation fails, and F1 with it.
+- **X' is a statement on the flux of a track and none on the score of the search** (first reader). The flux and
+  error of a segment are those of the matched filter. The search then divides each frame by the spread of that
+  frame and clips each bin before it sums a track, and the null scale that X' borrows is measured on those clipped
+  scores. An excess of the flux in some bins therefore need not reach the score, and no reading of the search's
+  threshold follows from X'. The fifth and sixth reads take the score sums by segment.
+- **The published rule costs sources on these fluxes.** With the errors of this pipeline it keeps 81, 44 and 76
+  percent of the injected reads of snr 5 or more at 15 by 15, and 88, 58 and 83 percent at 7 by 7. This is a
+  statement on the fluxes and errors read here and no statement on the published search, whose errors are its own.
+  Exploratory: with the errors widened until the displaced median is 4.35 (by 1.62, 2.57 and 1.79) the rule keeps
+  91, 71 and 83 percent.
+
+Read after the table, exploratory, and without a prediction:
+
+- **One third of one orbit carries the disagreement.** The median squared residual of the displaced reads, by
+  segment at 15 by 15, is 0.59, 0.72, 2.94, 1.32, 0.49, 0.69 on camera 1 CCD 3; 1.08, 1.51, 14.19, 1.85, 1.78,
+  1.53 on camera 1 CCD 4; and 0.66, 0.98, 6.80, 1.02, 0.80, 1.04 on camera 3 CCD 2. The last third of the first
+  orbit leads on the three CCDs and at the three sizes. It holds the largest term of X' on 124, 179 and 168 of the
+  248 displaced reads, where one segment in six gives 41, and without it the five other segments have a median X'
+  of 1.44, 1.52 and 1.15 times the median of chi-square with four degrees of freedom (1.31, 1.25 and 1.05 at
+  7 by 7; two columns added to the table after the review). The three CCDs lie on two cameras, so the cause runs on
+  the clock of the sector and not on a detector. The second read found the first orbit the noisier one; this places
+  the excess in one third of it. It is on three CCDs where the lean of the noise peaks is on two, so the excess of
+  the flux alone does not give that lean (a later reader).
+- **The smaller box lowers the disagreement at the same pixel and track.** The median of ln X'(7) - ln X'(15) is
+  -0.24, -0.38 and -0.28 over the displaced reads and -0.22, -0.34 and -0.28 over the injected. What the smaller
+  box removes varies over days and is there with and without a source.
+
+What follows. An agreement test of six segments at nominal errors is set aside on these fluxes. Two tests take a
+record of their own, the fifth and sixth reads of [PREDICTION.md](PREDICTION.md): whether the largest reversed
+peaks draw their score from the last third of the first orbit more than injected sources do, and what the score
+of a source and the spread of the null become without that third.
+
+## The spread of a frame in time (exploratory)
+
+No record precedes this read. Four readers of the review asked which bins carry the excess of the fourth read.
+[frame_spread.py](frame_spread.py) run prepares a core as the search does and writes, for each bin, the spread s_t
+of the frame by which the search divides the bin before the clip, the share of the frame the clip bounds, and the
+spread of the clipped score; its lines for five cores are in [tables/frame-spread.jsonl](tables/frame-spread.jsonl),
+and `table --check` recomputes [tables/frame-spread.tsv](tables/frame-spread.tsv) and
+[tables/frame-spread-cores.tsv](tables/frame-spread-cores.tsv). Evidence class: measured, RTX 4070 Ti, five cores
+of three CCDs (camera 3 CCD 2 cores 3,4 and 0,7; camera 1 CCD 4 core 3,4; camera 1 CCD 3 cores 0,4 and 5,4). Five
+cores are a sample and no census of a CCD. The numbers were first read from a probe outside the repository; the
+lines retained here are the output of `run`, which agrees with the probe to the last digit of every spread.
+
+- **The excess is a ramp over the last day of the first orbit.** The median spread of a frame is 0.94 to 1.03 in
+  the first, second and fifth segments, 1.02 to 1.15 in the fourth and 1.06 to 1.25 in the sixth. Over the last 9
+  to 13 bins of the first orbit, from TJD 1826.5 to 1827.97, it rises to 5.1, 7.7, 8.2, 10.4 and 24.3 times the
+  median of its core. The summary of sector 19 at the archive states "an increase in the background levels at the
+  end of each orbit due to the Earth" and a smaller effect of the Moon at the start of the second orbit (HEASARC,
+  sector 19 summary, read 2026-12-27); the first orbit of the sector is orbit 45, 2019-11-28 to 2019-12-10. The
+  first bins of the second orbit read 1.4 to 2.3 medians and fall over a day, with nine bins above 1.5 on core 0,4
+  of camera 1 CCD 3. A core has 9 to 18 bins above 1.5 medians, 9 to 13 of them in the third segment.
+- **One rule of the background gives every bin without weight, and it does not know the orbits.** The background
+  of a bin is the median of the bins 1.5 to 3.0 days from it, and a bin holds weight where four of them lie on
+  each side (`clean_cube` with the search's settings). That rule gives the 15 first and 16 last bins of the
+  sector, and on camera 1, whose gap between the orbits is 1.6 days, bins 80 to 86 and 104 to 110 beside the gap:
+  every bin without weight in the five cores. The end of the second orbit is therefore outside the search (its
+  last held bins read 1.08 to 1.24 medians), and the end of the first is inside it, with a background drawn from
+  bins 1.5 to 3 days earlier and from the first bins of the second orbit. The window holds no sample of a ramp
+  that grows tenfold in a day. hypothesis: what the column and box medians leave of that ramp is the rise of s_t.
+- **The spread of the clipped score cannot show the ramp, and the clipped share does.** After the division by s_t
+  and the clip, the spread of the score over a frame is near sqrt(kappa) = 0.843 for any frame near normal, and
+  the table reads 0.845 to 0.859; the third segment is the highest of the six in every core (0.848 to 0.859
+  against 0.845 to 0.849). The share of a frame beyond the clip is not pinned: it is 0.186 to 0.191 over the
+  first two segments, where a normal frame gives 0.179, and 0.201 to 0.248 over the last nine bins of the first
+  orbit (largest bin 0.213 to 0.258). One scale for the frame is too small for a part of it there. Whether the
+  largest reversed peaks draw their score from those bins is the question of the fifth read.
+- **A source loses its signal in those bins, and the present weights are not the best ones.** The score sums
+  psi(z / s_t) sqrt(W) with one weight a bin, so a source adds 1 / s_t where the noise adds one. In the third
+  segment the mean of 1 / s_t is 0.50 to 0.75 against 0.77 to 1.06 elsewhere, which is the lean of the injections
+  to the second orbit by another route. For a source of constant flux in white noise of spread s_t, weights of
+  1 / s_t (the inverse variance) raise the snr over the present score by 1.4 to 3.7 percent in the five cores;
+  the present weights without the bins over 1.5 medians raise it by 0.3 to 1.9 percent; and the present weights
+  without the whole third segment lower it by 0.9 to 5.6 percent. The first number is the size of the net gain of
+  the smaller box. It is arithmetic on s_t and no measurement of a search. This arithmetic was in view before the
+  sixth read was scored, and its third number has the sign opposite to H1 of that record; the record stands as
+  registered. A search with inverse-variance weights takes an engine variant and a record of its own.
+- **The clipped score of a pixel is correlated in time.** The lag product sum(a b) / sum(a a) of the score at a
+  pixel, without centering, between bins 1, 2, 4 and 8 apart is 0.21 to 0.40, 0.18 to 0.30, 0.13 to 0.20 and 0.04
+  to 0.11. A bin is an eighth of a day, so what the star model and the background leave at a pixel lasts about a
+  day. For a track that stays k bins on a pixel the profile gives a null scale of
+  sqrt(1 + 2 sum (1 - j / k) rho_j): 1.12, 1.37 and 1.53 at k of 2, 5 and 8 for the profile of camera 3 CCD 2
+  core 3,4 with the lags between the measured ones interpolated (derived by the later reader, recomputed). The
+  measured null scale of 1.4 is in reach of a dwell of five bins. hypothesis: this correlation is the cause of
+  three retained facts, each untested against it: the null scale of 1.4 where independent bins give 1, the wider
+  null of the far shell, whose tracks are the slowest, and the fall of the null scale by a tenth under the smaller
+  box. A null scale read by the dwell of a track is the test.
+
+## Fifth read: the share of a peak's score in the last third of the first orbit
+
+Evidence class: measured, RTX 4070 Ti. The record is the section "Fifth read" of [PREDICTION.md](PREDICTION.md),
+committed in af8df52d6 before the passes that read a peak by segment began. `forced_track_scores.py maxima`
+read the largest reversed peak of each core of three CCDs and the largest forward peak of each core of camera 3
+CCD 2 on its trial track, and `run` read the injections again; `segments` wrote `forced-segments.tsv` in the
+three table folders of [background-box-size](../background-box-size), and `segment_split.py share` wrote
+[tables/segment-share.tsv](tables/segment-share.tsv) and
+[tables/segment-share-peaks.tsv](tables/segment-share-peaks.tsv), which `--check` recomputes. In view before the
+scoring and after the record: the frame-spread section below, with the spread of a frame by bin on five cores.
+
+| CCD | Set | Reads | Median q | 10 and 90 percent points | Median weight share | P(q larger than a read of S) | P(X' larger) |
+|---|---|---|---|---|---|---|---|
+| camera 1 CCD 3 | N, reversed maxima | 64 | 0.260 | 0.153, 0.414 | 0.192 | 0.88 | 0.79 |
+| camera 1 CCD 3 | S, injected reads | 128 | 0.121 | 0.055, 0.218 | 0.173 | | |
+| camera 1 CCD 4 | N | 64 | 0.246 | 0.133, 0.338 | 0.184 | 0.85 | 0.77 |
+| camera 1 CCD 4 | S | 134 | 0.128 | 0.035, 0.213 | 0.174 | | |
+| camera 3 CCD 2 | N | 64 | 0.260 | 0.172, 0.505 | 0.197 | 0.92 | 0.77 |
+| camera 3 CCD 2 | S | 63 | 0.128 | 0.008, 0.213 | 0.209 | | |
+| camera 3 CCD 2 | F, forward maxima | 64 | 0.303 | 0.173, 0.502 | 0.213 | 0.92 | 0.81 |
+
+| | Statement | Measured | Outcome |
+|---|---|---|---|
+| control | every peak read returns the snr its core file prints, to 0.00055 | largest gap 0.0001 | holds |
+| control | the injected reads return the snr of `forced-tracks.tsv`, to 0.00055 | largest gap under 0.00005 | holds |
+| control | the median q of S lies within 0.03 of the median weight share of the same reads | under it by 0.052, 0.046 and 0.081 | fails on each CCD |
+| G1 | the median q of N exceeds that of S on each CCD, and a peak of N has the larger q with probability 0.65 or more on two | 0.260 against 0.121, 0.246 against 0.128, 0.260 against 0.128; 0.88, 0.85, 0.92 | holds |
+| G2 | the median q of N is 0.28 or more on two CCDs | 0.260, 0.246, 0.260 | fails |
+| G3 | the median q of N orders the CCDs as the excess of the fourth read: CCD 4, camera 3 CCD 2, CCD 3 | CCD 4 has the smallest | fails |
+| G4 | X' is larger for a peak of N than for a read of S with probability 0.60 or more on two | 0.79, 0.77, 0.77 | holds |
+| against | a median q of N within 0.03 of that of S on two CCDs | apart by 0.139, 0.118 and 0.132 | not met |
+
+- **The control fails because its derivation left out a factor the score carries.** The record took the expected
+  share of a constant source for the share of the segment in the weight. The score of a bin is divided by the
+  spread of its frame before the clip, so a source's expected share is the sum of W / s_t over the segment against
+  that sum over the sector. With the mean inverse spread of each segment from
+  [tables/frame-spread.tsv](tables/frame-spread.tsv) this gives 0.12 and 0.14 on two cores of CCD 3, 0.10 on one
+  of CCD 4 and 0.14 and 0.15 on two of camera 3 CCD 2, against the measured medians of 0.121, 0.128 and 0.128
+  (computed after the read, from five cores). The search already takes 26 to 39 percent of that segment's weight
+  from a source: the median q of S is 0.70, 0.74 and 0.61 of its median weight share. G1 and G4 compare two measured sets and do not rest on the control; the distance between N and S
+  has two parts, and the control's failure is the first of them.
+- **A noise maximum draws 1.3 to 1.4 times its weight share from that third; a source draws 0.6 to 0.75 of
+  its own.** The median q of N over its median weight share is 1.35, 1.34 and 1.32. In the model of the record
+  that is a variance of the clipped score 1.4 to 1.5 times that of the other segments, where the linear flux of
+  the fourth read showed 3 to 14. The division by the frame spread and the clip remove most of the ramp, and what
+  remains is alike on the three CCDs, which is why G2 and G3 fail: the order of the CCDs in the linear flux does
+  not reach the score.
+- **The share separates the sets.** A reversed maximum has the larger q than an injected read of like score with
+  probability 0.85 to 0.92, and the median of N lies above the 90 percent point of S on each CCD. The agreement of
+  the linear flux across segments, X', separates them with probability 0.77 to 0.79. A cut on q at a point of S
+  fixed beforehand is a veto to register against a held-out pass; none is applied here.
+- **By the registered rule the four forward peaks above the reversed maximum of camera 3 CCD 2 are carried by that
+  third**: q of 0.304 at (213, 1966), 0.339 at (1684, 950), 0.291 at (773, 1953) and 0.243 at (97, 483), against
+  0.228, the 95 percent point of S. The word states no body and no artifact, and the rule holds each peak
+  against sources whose tracks have about 0.21 of their weight in that third. The four tracks have 0.212, 0.274,
+  0.333 and 0.189 of theirs there (a column added to the table after the read), so q over a peak's own weight
+  share is 1.43, 1.24, 0.87 and 1.29, where the medians of the sets give 1.32 for N, 1.42 for F and 0.61 for S.
+  Three of the four draw on that third as a noise maximum does; the peak at (773, 1953) draws less than its
+  weight there, and the word "carried" fits it by the letter alone. The peak at (213, 1966) has a linear flux of
+  1.45e-4 in that segment against 1.4e-6 to 4.9e-6 in four others and -2.1e-5 in the fourth, an X' of 20,229
+  where the medians are 17, 80 and 191 for S, N and F. The peak at (97, 483) exceeds the bound by 0.015, and its
+  six fluxes agree (X' 7.4, under the 95 percent point of 11.07 and under the median of S).
+- **Forward against reversed maxima, with no prediction**: on camera 3 CCD 2 the median q is 0.303 for F and
+  0.260 for N.
+
+Limits. One box size, three CCDs of one sector, the largest peak of each core alone. The thirds of a reversed
+orbit differ from the forward ones by one bin at a boundary. The 95 percent point of S on camera 3 CCD 2 rests on
+63 reads.
+
+## Sixth read: the score of a read without the last third of the first orbit
+
+Evidence class: a finite check on `forced-segments.tsv`. The record is the section "Sixth read" of
+[PREDICTION.md](PREDICTION.md), committed in 1b279184d while the first pass ran and before a pass that writes the
+score of an injected or displaced read by segment had started; 0c3ac81e7 changed the error to a jackknife over
+cores before that pass. `segment_split.py drop` wrote [tables/segment-drop.tsv](tables/segment-drop.tsv). In
+view before the scoring and after the record: the arithmetic of the frame-spread section, by which dropping the
+third lowers the score of a source by 1 to 6 percent at independent bins.
+
+| CCD | Displaced reads | Sources | Spread of r | Without the third | Source term | D | Jackknife error |
+|---|---|---|---|---|---|---|---|
+| camera 1 CCD 3 | 256 | 251 | 1.717 | 1.639 (-4.6 percent) | -0.050 | -0.003 | 0.078 |
+| camera 1 CCD 4 | 256 | 231 | 1.354 | 1.324 (-2.2 percent) | -0.041 | -0.019 | 0.094 |
+| camera 3 CCD 2 | 256 | 256 | 1.478 | 1.215 (-17.8 percent) | -0.056 | +0.141 | 0.090 |
+
+| | Statement | Measured | Outcome |
+|---|---|---|---|
+| control | the six score sums and weights of a read recombine to its robust score, to 0.0005 | largest gap 0.0001 | holds |
+| sources | every injected read of retained snr 4.0 or more | 251, 231 and 256; none loses its whole score without the third | as registered |
+| H1 | D is +0.05 or more on two CCDs | -0.003, -0.019, +0.141 | fails |
+| H2 | the source term lies in -0.15 to -0.05 on each CCD | -0.0497, -0.0411, -0.0557 | fails on the two CCDs of camera 1, on CCD 3 by 0.0003 |
+| H3 | the spread without the third is under the spread by 8 percent or more on two CCDs | 4.6, 2.2 and 17.8 percent | fails |
+| H4 | D orders the CCDs as the excess of the fourth read, CCD 4 first | CCD 4 is last | fails |
+| against | D under +0.02 on two CCDs | -0.003 and -0.019 | met |
+
+- **The four predictions fail and the condition against the mechanism is met.** By the words of the record the
+  clip already bounds that third on camera 1, and a search without those bins is not run on this evidence.
+- **The source loses half of what the record derived**, 4 to 6 percent where the weight share gives 9 to 11:
+  the score had already taken that weight from the segment, the same factor the failed control of the fifth read
+  shows.
+- **The read is too coarse for the effect it was set to see.** The registered error of D is 0.08 to 0.09, against
+  a predicted +0.05. A jackknife that leaves one core out is not a consistent error of a median or of a median
+  absolute deviation, so a second error was read after the result
+  ([tables/segment-drop-groups.tsv](tables/segment-drop-groups.tsv), exploratory): D on the eight groups of eight
+  cores that share a first index has a mean of +0.018, -0.013 and +0.103 with an error of the mean of 0.049, 0.059
+  and 0.123. By either error D is within one error of zero on camera 1 and the upper case of the derivation,
+  +0.24, is excluded there by 2.8 errors or more. On camera 3 CCD 2 the two errors disagree (0.090 and 0.123) and
+  D is 1.6 or 0.8 errors above zero: the spread of the displaced reads falls by 18 percent there, the groups
+  scatter from -0.40 to +0.65, and the read does not say whether that CCD differs. The spread pools reads of
+  cores whose null scales differ.
+- **The two reads agree on camera 1 and disagree on camera 3 CCD 2.** A variance of 1.4 to 1.5 in a segment of
+  0.17 to 0.20 of the weight raises the variance of a sum by 7 to 10 percent, a spread of 3 to 5 percent, which
+  is the fall measured on camera 1 (2.2 and 4.6 percent). On camera 3 CCD 2 the same arithmetic gives 4 percent
+  and the sixth read measures 18, with the error above. The difference is open: the fifth read is on the largest
+  peak of a core and the sixth on reads at empty places.
+
 ## The forward peak at (213, 1966)
 
-Four statistics now bear on it, each read on sets chosen after the peak was known: the orbit contrast below, about
-2 to 1 for a source; the reversed neighbor above, a share ratio of about 6 toward structure; the stamp width, 1 to 4 to 1 for a
-null by the bin; and the fit of the point-spread function, poorer than at any of 256 recovered injections
-([stamp-width](../stamp-width/RESULT.md)). They lean to structure and decide nothing by a registered rule.
+Five statistics now bear on it. Four were read on sets chosen after the peak was known: the orbit contrast below,
+about 2 to 1 for a source; the reversed neighbor above, a share ratio of about 6 toward structure; the stamp
+width, 1 to 4 to 1 for a null by the bin; and the fit of the point-spread function, poorer than at any of 256
+recovered injections ([stamp-width](../stamp-width/RESULT.md)). The fifth has a rule registered before the read:
+its share of 0.304 in the last third of the first orbit exceeds that of 95 percent of the injected reads of like
+score and is 1.43 times the share of that third in the weight of its own track, and the linear flux of that third
+is 30 to 100 times that of four other segments. Four of the five lean to structure and the orbit contrast leans
+the other way, by about 2 to 1. The two time splits do not conflict: the first orbit as a whole holds less of the
+score than of the weight, and its last third holds more. No statistic here is independent of the images of sector
+19.
 
 
 Its scaled e is -1.05: the first orbit is short of its share, on the side where the injections of that CCD lie

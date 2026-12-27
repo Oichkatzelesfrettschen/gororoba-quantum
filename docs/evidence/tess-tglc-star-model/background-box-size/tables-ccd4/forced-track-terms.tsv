@@ -1,0 +1,19 @@
+box_px	against_px	term	cores	mean	error	t
+9	15	score before the null	64	-0.0120	0.0039	-3.06
+9	15	flux over its error	64	-0.0231	0.0272	-0.85
+9	15	null scale	64	-0.0655	0.0018	-37.35
+9	15	snr	64	+0.0528	0.0042	+12.67
+9	15	largest reversed peak of the core	64	+0.0324	0.0070	+4.61
+9	15	listed peak less forced read	63	+0.0029	0.0017	+1.73
+7	15	score before the null	64	-0.0322	0.0053	-6.04
+7	15	flux over its error	64	-0.0885	0.0295	-3.00
+7	15	null scale	64	-0.1018	0.0027	-37.93
+7	15	snr	64	+0.0684	0.0058	+11.85
+7	15	largest reversed peak of the core	64	+0.0358	0.0078	+4.59
+7	15	listed peak less forced read	63	+0.0054	0.0013	+4.12
+7	9	score before the null	64	-0.0212	0.0026	-8.04
+7	9	flux over its error	64	-0.0477	0.0141	-3.38
+7	9	null scale	64	-0.0361	0.0009	-38.02
+7	9	snr	64	+0.0143	0.0026	+5.42
+7	9	largest reversed peak of the core	64	+0.0034	0.0043	+0.80
+7	9	listed peak less forced read	63	+0.0038	0.0008	+4.59

@@ -65,7 +65,10 @@ source-like.
   an injection does not grow with its score (correlation -0.07). Of the 64 nulls one reaches 1,137, five reach 485
   and eleven reach 197 (median 10.2). The record registered the width and not the chi-square, so these counts test
   nothing here; they say that the stamp of (213, 1966) is unlike that of any injected point source of this CCD and
-  like that of one null in 64.
+  like that of one null in 64. The fitted amplitude, a column a later reviewer read, says the same: 2.4e-5 at
+  (213, 1966) against a median of 1.3e-6 and a largest of 1.1e-5 over the 52 injections of like score, with two of
+  the 64 nulls above 1.6e-5. hypothesis: the stamp sums flux without the clip of the score, so an amplitude 18
+  times that of a source of the same score is flux that a few clipped bins carry.
 - **The largest reversed peak of the same core lies 6.7 px from (213, 1966)**, at (216, 1960), with snr 6.29 and a
   chi-square of 487. The reversed pass has a peak within 3.0 px of (1684, 950) and within 10.3 px of (773, 1953) as
   well. The third read of [orbit-split-contrast](../orbit-split-contrast/RESULT.md) registered the reversed
