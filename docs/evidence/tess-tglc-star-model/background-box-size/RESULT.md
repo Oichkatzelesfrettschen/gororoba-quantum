@@ -495,7 +495,7 @@ injections that print a positive score at both sizes (of 64):
 - **The intervals of (a), (c) and (d) hold zero**, so a CCD with no gain at any size passes them, as CCD 4's sixteen cores
   did. The one line that a null would have failed half the time is the sign in (b).
 - **Order of events, by source.** The history of the repository gives the commit of record 20 at 02:54:49Z and of the
-  amendment at 03:20:28Z. The log of the run, kept as [sixteen-core-run.log](sixteen-core-run.log), gives its start at
+  amendment at 03:20:28Z. The log of the run, kept as [sixteen-core-run.txt](sixteen-core-run.txt), gives its start at
   02:55:54Z, the end of the CCD 3 passes at 13 and 17 pixels at 03:08Z and 03:17Z, and the end of those at 19 and 21 and
   of every pass of CCD 4 between 03:25Z and 04:20Z. The hosting service logs the pushes at 02:54:52Z and 03:20:31Z; the
   repository does not hold that log. Commit times and the run log are the author's own records. That no table of 13 or

@@ -105,7 +105,7 @@ new code with the tests.
 | 4 | The transitivity argument is right for sums; the retained gains add only nearly | survives: the disposition of 4b above now gives the direct pair |
 | 5 | The control and core-set checks fail closed | survives; no change |
 | 6 | The identity is right; the equal-spread premise holds to 2 percent on CCD 3 and 10 percent on CCD 4 | survives: the result gives the four spreads |
-| 7 | The order of events states run and push times as facts without a source in the repository | survives: the paragraph names the source of each time, and the run log is retained beside the result |
+| 7 | The order of events states run and push times as facts without a source in the repository | survives: the paragraph names the source of each time, and the run log is retained beside the result as a text file |
 | 8 | The paired steps of the sixteen cores stand in prose only | survives: labeled as recomputed, with no table |
 | 9 | Ten named mutations of the new code fail the tests | survives; no change |
 
