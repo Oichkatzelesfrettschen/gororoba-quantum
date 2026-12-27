@@ -38,7 +38,7 @@ def hashes(flat):
 family, space, world, dev = cs.prepare(root, famdir, log=lambda *a: None)
 torch.cuda.set_per_process_memory_fraction(0.15)
 frame = world.frame
-store: dict[Any, tuple[list[np.ndarray], list[np.ndarray]]] = {key: ([], []) for key in world.skies}
+store: dict[str, tuple[list[np.ndarray], list[np.ndarray]]] = {key: ([], []) for key in world.skies}
 members, untested, started = 0, {key: 0 for key in world.skies}, time.time()
 for s, a, b in family.chunks(1 << 15):
     if limit is not None and members >= limit:

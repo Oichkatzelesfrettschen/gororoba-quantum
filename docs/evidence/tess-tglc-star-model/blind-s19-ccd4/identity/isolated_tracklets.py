@@ -63,13 +63,14 @@ def flush(rows):
 
 
 buf = []
+de: float
 with gzip.open(sys.argv[3], "rt", errors="replace") as f:
     for line in f:
         total += 1
         try:
             y, m, d = int(line[15:19]), int(line[20:22]), float(line[23:32])
             h = int(line[32:34])
-            de: float = int(line[45:47])
+            de = int(line[45:47])
             if y < 1996 or line[14] in "sv":
                 continue
             if not 0 <= h <= 7 or line[44] != "+" or not 20 <= de <= 45:

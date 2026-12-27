@@ -1,0 +1,26 @@
+# Review record: type annotations for sixteen evidence scripts
+
+The change repairs the 30 errors the on-demand docs type gate reported on main, in sixteen scripts under
+`docs/evidence` and in the gate command of `ci/gates.json`.
+
+## First reader
+
+agy on Neon high, read at `08b873317`. Its five claims-under-test survived (behavior preserved on the pinned
+stack, annotations sound, gate exit 0 against exit 1 with 30 errors on main, one file excluded, no pinned file
+changed). The run reported a change of the shared git directory during the read: configuration files of other
+review worktrees appeared, and no tracked file changed.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | An explicit `allow_pickle=True` in `np.savez_compressed` becomes an array of that name on a numpy without the parameter | survives; fixed: the call keeps its arguments and the mapping passes through `cast(dict[str, Any], kept)`, which changes nothing at run time on any numpy |
+| 2 | Excluding the pinned bench script drops every check on it, and the pattern was unanchored | survives; fixed: the exclude is anchored to the full path, and a further invocation checks the file with the one error code `var-annotated` switched off |
+| 3 | `known_body_scores.py` fails `ruff check` on two docstring lines over 120 columns, which main carries | survives; fixed: both lines wrapped |
+| 4 | The annotation `dict[str, np.ndarray]` on `store` would fail at `np.savez(**store)` once the enclosing function is checked | survives; fixed otherwise than proposed: `dict[str, Any]`, so the save call is untouched |
+| 5a | `store` of the two narrow-census scripts is keyed by `str`, not `Any` | survives; fixed |
+| 5b | `hits` could be `list[tuple[float, float, float, str]]` | refuted: under a tuple element type the checker reports 12 errors, because the script reuses `h` and `a` for other types at module level; `list[Any]` stays |
+| 5c | An annotation inside the read loop registers itself on every line of the catalog | survives; fixed: `de: float` is declared once before the loop |
+
+Lens answers. Most risk of a silent change: the save call of finding 1, now free of any keyword. Mechanism for
+the pinned file: finding 2. Missing validation: eleven scripts need image data or a card and were not run; the
+reader ran the four offline `cd-shuffle-null` scripts (`t5_two_term.py`, `t6_levels.py`, `t6c_partners.py`,
+`t6d_perpair.py`), and each exited 0.
