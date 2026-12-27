@@ -26,7 +26,7 @@ Class G has a ground-read predecessor, class P a driven one; z is the next groun
 
 | Kind, gap | All jobs | Jobs from 2026-11-28 |
 | --- | --- | --- |
-| G, below 34 us | 0.2533 (0.0011) | 0.3202 (0.0016) |
+| G, below 34 us | 0.2533 (0.0012) | 0.3202 (0.0017) |
 | G, 34 to 60 us | 0.105 (0.003) | none |
 | G, 261 us | 0.012 (0.005) | none |
 | P, below 34 us | 0.0129 (0.0001) | 0.0139 (0.0002) |

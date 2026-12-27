@@ -67,6 +67,16 @@ def add_denominators(cell: np.ndarray, xf: np.ndarray, starts: np.ndarray) -> No
     cell[3] += left * (1.0 - left / shots)
 
 
+def accumulate_naive(cells: Cells, key: Any, x: np.ndarray, z: np.ndarray) -> None:
+    """The same sums with the plain covariance of x and z as numerator, which slow drift enters."""
+    starts = (np.arange(BLOCKS) * x.size) // BLOCKS
+    cell = cells.setdefault(key, np.zeros((4, BLOCKS)))
+    cell[0] += np.add.reduceat(x * (z - z.mean()), starts)
+    both, left_x, left_z = (s.sum() - s for s in (np.add.reduceat(c.astype(float), starts) for c in (x * z, x, z)))
+    cell[2] += both - left_x * left_z / (x.size - np.diff(np.append(starts, x.size)))
+    add_denominators(cell, x.astype(np.float64), starts)
+
+
 def replicates(total: np.ndarray) -> np.ndarray:
     """The pooled slope with each block left out in turn."""
     return np.asarray(total[2] / total[3], dtype=np.float64)
@@ -497,15 +507,7 @@ def synthetic_job(item: tuple[dict[str, Any], str, float, float, float]) -> dict
             z = (following ^ (u[4] < 0.01)).astype(np.uint8)
             key = (kind, int(q), round(gap))
             accumulate(cells, key, x, z, 0, job["slot_us"])
-            raw = naive.setdefault(key, np.zeros((4, BLOCKS)))
-            starts = (np.arange(BLOCKS) * n) // BLOCKS
-            plain = np.add.reduceat(x * (z - z.mean()), starts)
-            raw[0] += plain
-            both, left_x, left_z = (
-                s.sum() - s for s in (np.add.reduceat(c.astype(float), starts) for c in (x * z, x, z))
-            )
-            raw[2] += both - left_x * left_z / (n - np.diff(np.append(starts, n)))
-            add_denominators(raw, x.astype(np.float64), starts)
+            accumulate_naive(naive, key, x, z)
     return {"cells": cells, "naive": naive, "run": job["run"]}
 
 

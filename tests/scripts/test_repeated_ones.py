@@ -88,6 +88,22 @@ class RepeatedOnesTest(unittest.TestCase):
         np.testing.assert_allclose(analyze.replicates(cells["P", 0, 31]), direct, rtol=1e-12)
         self.assertGreater(analyze.slope(cells["P", 0, 31])["se"], 0.002)
 
+    def test_each_naive_replicate_recomputes_both_means(self) -> None:
+        n, blocks = 1000, analyze.BLOCKS  # blocks of unequal size
+        rng = np.random.default_rng(7)
+        rate = 0.2 + 0.3 * np.arange(n) / n
+        x = (rng.random(n) < rate).astype(np.uint8)
+        z = (rng.random(n) < rate).astype(np.uint8)
+        cells: dict[tuple[str, int], np.ndarray] = {}
+        analyze.accumulate_naive(cells, ("G", 31), x, z)
+        edges = [(b * n) // blocks for b in range(blocks + 1)]
+        direct = []
+        for low, high in zip(edges, edges[1:], strict=False):
+            left, right = (np.delete(c, np.arange(low, high)).astype(float) for c in (x, z))
+            direct.append(np.mean(left * right) - left.mean() * right.mean())
+            direct[-1] /= left.mean() * (1 - left.mean())
+        np.testing.assert_allclose(analyze.replicates(cells["G", 31]), direct, rtol=1e-10)
+
     def test_wrap_disagreement_fails_its_control(self) -> None:
         classes = {name: {"slope": 0.0, "se": 0.001} for name in ("S@1ms", "HG@31", "HP@31", "XG@31", "XP@31")}
         classes |= {name: {"slope": 0.2, "se": 0.001} for name in ("G@31", "P@31", "PW@31")}
