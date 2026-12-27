@@ -112,7 +112,8 @@ three scheduled windows, and recurrence is a question for retained counts, not f
 first) and 2026-12-22 (input override). The distance from ideal (total variation on the light cone) reads 0.106 to
 0.131 in November ([replay findings](../design/belenos-job16-replay-case.md#findings-run-of-2026-11-28)) and 0.064 to
 0.082 in December ([input override](../design/belenos-input-override-case.md)), so something moved. Compare the
-dark-output patterns, with this prediction committed before the read and the run labeled exploratory: the distance (root
+dark-output patterns, with this prediction committed before the read and the run labeled exploratory, since the
+counts have been read before: the distance (root
 of the summed squared differences of one-click shares over the other 22 modes) stays under 0.007; 0.012 or more reads
 as a redrawn error. The [persistence case](../design/belenos-mesh-persistence-case.md) holds that this two-output circuit
 shows little of a mesh error; patterns that do not resolve from shot noise end this line.
