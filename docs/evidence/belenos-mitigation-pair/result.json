@@ -557,6 +557,70 @@
   "within_a_window": 57,
   "one_click": 32
  },
+ "lit_mode_ratio": {
+  "14a96ca6": {
+   "2026-10-18": {
+    "served": "1.3174",
+    "standard_error": "0.0092",
+    "undone": "0.6872",
+    "ideal": "0.9997",
+    "predicted_factor_of_t_out": "1.9169"
+   },
+   "2026-11-28": {
+    "served": "1.4335",
+    "standard_error": "0.0127",
+    "undone": "1.1204",
+    "ideal": "0.9997",
+    "predicted_factor_of_t_out": "1.2795"
+   },
+   "2026-12-22": {
+    "served": "1.2505",
+    "standard_error": "0.0250",
+    "undone": "1.1299",
+    "ideal": "0.9997",
+    "predicted_factor_of_t_out": "1.1067"
+   },
+   "served 2026-11-28 over 2026-10-18": {
+    "ratio": "1.0882",
+    "standard_error": "0.0123"
+   },
+   "served 2026-12-22 over 2026-11-28": {
+    "ratio": "0.8723",
+    "standard_error": "0.0191"
+   }
+  },
+  "29dc6ef8": {
+   "2026-10-18": {
+    "served": "1.3129",
+    "standard_error": "0.0119",
+    "undone": "0.6849",
+    "ideal": "0.9997",
+    "predicted_factor_of_t_out": "1.9169"
+   },
+   "2026-11-28": {
+    "served": "1.4715",
+    "standard_error": "0.0306",
+    "undone": "1.1501",
+    "ideal": "0.9997",
+    "predicted_factor_of_t_out": "1.2795"
+   },
+   "2026-12-22": {
+    "served": "1.2503",
+    "standard_error": "0.0150",
+    "undone": "1.1298",
+    "ideal": "0.9997",
+    "predicted_factor_of_t_out": "1.1067"
+   },
+   "served 2026-11-28 over 2026-10-18": {
+    "ratio": "1.1208",
+    "standard_error": "0.0254"
+   },
+   "served 2026-12-22 over 2026-11-28": {
+    "ratio": "0.8497",
+    "standard_error": "0.0204"
+   }
+  }
+ },
  "offcone_mode_weights": {
   "29dc6ef8": {
    "8": {

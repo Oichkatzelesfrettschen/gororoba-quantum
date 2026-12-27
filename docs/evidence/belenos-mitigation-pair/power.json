@@ -1,0 +1,17 @@
+{
+ "schema": "belenos-mitigation-pair-power-v1",
+ "relative_scatter_per_setting": {
+  "20": "0.0113",
+  "21": "0.0194",
+  "22": "0.0722",
+  "23": "0.1107"
+ },
+ "t_out": {
+  "20": "106.10",
+  "21": "117.42",
+  "22": "129.87",
+  "23": "117.03"
+ },
+ "k_standard_error": "0.112",
+ "k_separation_of_1_from_0_in_standard_errors": "8.9"
+}

@@ -315,6 +315,33 @@ def zero_states() -> dict[str, Any]:
     }
 
 
+def lit_modes() -> dict[str, Any]:
+    """Share of mode 20 over mode 21 by date, as served, with the division undone and in the served mesh's ideal."""
+    low, high = 20, 21
+    out: dict[str, Any] = {}
+    for name in MESHES:
+        rows_of, served = {}, {}
+        for date, (path, skip) in DATES.items():
+            mine = [r for r in entries(path)[skip:] if r["mesh"] == name]
+            transmission = t_out(str(path.relative_to(QD)))
+            each = np.array([r["counts"][low] / r["counts"][high] for r in mine])
+            served[date] = (float(each.mean()), float(each.std(ddof=1)) / math.sqrt(len(each)))
+            rows_of[date] = {
+                "served": f"{served[date][0]:.4f}",
+                "standard_error": f"{served[date][1]:.4f}",
+                "undone": f"{served[date][0] * transmission[low] / transmission[high]:.4f}",
+                "ideal": f"{float(mine[0]['ideal'][low] / mine[0]['ideal'][high]):.4f}",
+                "predicted_factor_of_t_out": f"{float(transmission[high] / transmission[low]):.4f}",
+            }
+        dates = list(DATES)
+        for a, b in zip(dates, dates[1:], strict=False):
+            ratio = served[b][0] / served[a][0]
+            error = ratio * math.hypot(served[a][1] / served[a][0], served[b][1] / served[b][0])
+            rows_of[f"served {b} over {a}"] = {"ratio": f"{ratio:.4f}", "standard_error": f"{error:.4f}"}
+        out[name] = rows_of
+    return out
+
+
 def record() -> dict[str, Any]:
     return {
         "schema": "belenos-mitigation-retained-v1",
@@ -326,6 +353,7 @@ def record() -> dict[str, Any]:
         "same_policy_control": paired(*CONTROL),
         "offcone_2026_11_28": offcone(),
         "october_packets": packets(),
+        "lit_mode_ratio": lit_modes(),
         "offcone_mode_weights": weights(),
         "default_weight_exponent": exponents(),
         "mesh_errors_with_t_out_undone": mesh_errors(undo=True),

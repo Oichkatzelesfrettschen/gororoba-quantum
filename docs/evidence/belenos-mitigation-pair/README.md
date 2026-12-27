@@ -1,10 +1,11 @@
 # Belenos default mitigation: what the retained runs show
 
-**No job is needed for the question as asked.** On 2026-11-28 the server's default divided each mode's count by the
+**The retained runs answer the question for 2026-11-28 and not for today's server.** On 2026-11-28 the server's default divided each mode's count by the
 relative output transmission (`t_out`) of the calibration read at submission, and renormalized. The retained `[]` job
-of that night shows it. Belenos declared the same default, DetectorBalancing, on 2026-12-22. Not tested: whether the
-server software of December still divides this way (the surface reads give `mosaiq-belenos` 2.9.5 on 2026-11-27 and
-2.10.1.1 on 2026-12-22).
+of that night shows it. Belenos declares the same default, DetectorBalancing, on 2026-12-22 and 2026-12-27. Not
+established: whether the server software since December still divides this way (the surface reads give
+`mosaiq-belenos` 2.9.5 on 2026-11-27 and 2.10.1.1 on 2026-12-22). The
+[mitigation-pair case](../../design/belenos-mitigation-pair-case.md) tests that.
 
 Everything here is **exploratory**: the counts and policies were retained and partly read before [retained.py](retained.py)
 ran. It writes [result.json](result.json), and `--check` replays it. Counts are measured; the division by `t_out` is
@@ -59,6 +60,22 @@ December on November reads 0.73 / 0.75 on all dark modes, 0.92 ± 0.16 / 1.00 ±
 `t_out` accounts for part of the December shrinkage, and a factor near 0.74 on modes 22 and 23 remains. If December's
 server did not divide, the factor stays 0.6. A job today tests today's default and recovers nothing about November.
 
+## The lit modes, December
+
+Share of mode 20 over mode 21, mesh 14a96ca6 / 29dc6ef8 (the ideal is 1.000 on both):
+
+| Date | as served | with the division undone | `t_out[21] / t_out[20]` |
+|---|---|---|---:|
+| 2026-10-18 | 1.317 / 1.313 | 0.687 / 0.685 | 1.917 |
+| 2026-11-28 | 1.434 / 1.472 | 1.120 / 1.150 | 1.279 |
+| 2026-12-22 | 1.251 / 1.250 | 1.130 / 1.130 | 1.107 |
+
+December over November is 0.872 ± 0.019 / 0.850 ± 0.020: a division predicts 0.865 and no division 0.78. The control
+failed: October to November moves by 1.088 / 1.121 against a predicted 0.667. So prediction 7 is **falsified as
+written**, and December's agreement stands as a suggestion only, since the stability it assumes does not hold across
+October to November. October's `t_out` of the lit modes (193 and 370) is the outlier; which of chip, calibration or
+server differed then is not separated.
+
 ## October's packets
 
 On 2026-10-18 `t_out` reads about 5 on modes 0 to 11 and 190 to 400 on the lit modes. Taken back through it, the 57
@@ -69,8 +86,8 @@ second condition cannot fail (its windows overlap from n = 2), so only its media
 
 ## What this changes
 
-- A count of a default job is a reweighted, redrawn estimate. Multiply by `t_out` and renormalize before comparing
-  dates, or send `[]`.
+- A count of a default job of 2026-11-28 is a reweighted, redrawn estimate: multiply by `t_out` and renormalize before
+  comparing it, or send `[]` in a new job.
 - "DetectorBalancing is the identity" holds for the offline replay at unit efficiency, not for the server.
 - The predicted result of the pair on the December calibration is a default over `[]` dark light of 0.91. The
   factor 1.3 would not be reached.

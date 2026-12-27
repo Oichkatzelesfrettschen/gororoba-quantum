@@ -8,8 +8,9 @@ runs, **computed** from [power.py](../evidence/belenos-tuna-next/power.py) (reco
 ## Recommendation
 
 - **Tuna-17:** a CZ count ladder on one star, after the device returns and after the Garnet ladder it repeats has read.
-- **Belenos:** no run. The [retained runs](../evidence/belenos-mitigation-pair/README.md) show that the server's default
-  divides each mode's count by the calibration's `t_out`, which was the question of the one job considered.
+- **Belenos:** the [retained runs](../evidence/belenos-mitigation-pair/README.md) show that on 2026-11-28 the server's
+  default divided each mode's count by the calibration's `t_out`. Whether today's server still does is the question of
+  the [mitigation pair](../design/belenos-mitigation-pair-case.md), written and not approved.
 
 ## Machine state (read 2026-12-27, UTC)
 
@@ -120,7 +121,7 @@ shows little of a mesh error; patterns that do not resolve from shot noise end t
 
 **Read since, without a job (2026-12-27).** The [retained-run read](../evidence/belenos-mitigation-pair/README.md) replays
 the computation above, finds the shrinkage in modes 22 and 23, and reads the default mitigation off the `[]` job of
-2026-11-28 as a division by `t_out`. The design below is not run.
+2026-11-28 as a division by `t_out`. The [case](../design/belenos-mitigation-pair-case.md) replaces the design below.
 
 **Question of the job.** On one served mesh, does DetectorBalancing (the server default) change the dark light? The
 retained jobs omit the `mitigations` key, so all ran the default, and no retained pair on these meshes separates it.
@@ -160,7 +161,7 @@ spread. A CZ or T1 question has no meaning on this chip.
 
 ## Decisions for the owner
 
-1. December's 309 s: let them lapse (recommended: the retained runs answer the question of the mitigation pair), or
-   have the pair written to test whether December's server software still divides by `t_out`, kept private.
+1. December's 309 s: send the [mitigation pair](../design/belenos-mitigation-pair-case.md) before 2026-12-31T23:00,
+   kept private, or let them lapse.
 2. Tuna-17 ladder: have a session write the case now (recommended: it needs no device and no approval to write), or wait
    for the Garnet result. Where it stands behind other Tuna-17 work waiting on the device is the owner's order.

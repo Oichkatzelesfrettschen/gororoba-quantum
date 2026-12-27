@@ -38,6 +38,12 @@ qiskit-ibm.json
 # A local SDK credential file; secrets stay out of every commit.
 /SDK_KEY.md
 
+# Quandela runs under the publication hold (docs/design/belenos-mitigation-pair-case.md): receipts and results stay
+# out of this public repository until the hold is lifted.
+/results/quandela/cases/belenos_mitigation_pair/*/*
+!/results/quandela/cases/belenos_mitigation_pair/*/cases.json
+!/results/quandela/cases/belenos_mitigation_pair/*/circuit.json
+
 # Interrupted atomic-publication files and their synchronization lock.
 .publication-staging/
 
