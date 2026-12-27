@@ -81,7 +81,7 @@ The job is unread if levels 0 and 1 read less than 0.6 apart, or `prx_12` moves 
 
 The coupler check also saw the wrong readings of QB8 differ by 0.028 and 0.030 between different circuits, from an unknown cause. That scatter takes most of the power away:
 
-- **If 0.03 falls between copies,** nearly every reading is undecided (0.96 to 1.00 with nothing outside). Only 0.11 in level 2 from a CZ gate still reads as outside, in 0.68 to 0.74 of the jobs.
+- **If 0.03 falls between copies,** nearly every reading is undecided (0.96 to 1.00 with nothing outside). Of the causes, 0.11 in level 2 from a CZ gate still reads as outside in 0.68 to 0.74 of the jobs, and 0.11 in level 2 from the first pulse in up to 0.44; an unmoved share does so in at most 0.03.
 - **If each circuit keeps an offset of 0.03,** the copies agree and do not show it. The job reads no fit in 0.87 to 0.90 of the cases with nothing outside. Over all settings, up to 0.27 of the jobs give a false outside and up to 0.21 a false level 2 on some preparation.
 
 Expectation: outside on `cz-ones` and `star-framed`, none on `cz-zeros`, from the frequencies above. The reanalysis alone would expect a share already on `pulses`.
@@ -100,7 +100,7 @@ Expected runtime 5.5 s, billed as 6 s: 3 credits. `prx_12` is priced as three `p
 
 - None on `star-framed` refuses the dropout as a standing property of this star, except for a share that reads 0 from the first pulse on. The calibration has changed since 2026-12-25, so it does not refuse that the share stood on that day.
 - Outside, not level 2 refuses leakage to level 2 as the main cause.
-- None on `pulses` with outside on `cz-ones` refuses the pulse as the cause; outside on `pulses` refuses the CZ gate as the only one.
+- None on `pulses` with outside on `cz-ones` refuses the pulse as the cause of that share, though not a second share that reads 0 from the first pulse on; outside on `pulses` refuses the CZ gate as the only one.
 
 ## Residual risk
 
