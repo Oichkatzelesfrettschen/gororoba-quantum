@@ -1,4 +1,4 @@
-images on the path 112; S 12.41; flux 1.458 +- 0.118 in units of r = 22.5
+images on the path 112; S 12.41; flux 1.458 +- 0.118 in units of r = 22.5 and g = 23.15
 chi-square of a constant flux 120.8 for 111 degrees of freedom
 r: images 65 S 10.42 flux 1.43 +- 0.14
 g: images 47 S 6.75 flux 1.54 +- 0.23

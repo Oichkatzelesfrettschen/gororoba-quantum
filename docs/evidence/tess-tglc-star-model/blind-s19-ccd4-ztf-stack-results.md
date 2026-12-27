@@ -22,9 +22,9 @@ No prediction precedes these ([blind_s19_ccd3_ztf_identity.py](blind_s19_ccd3_zt
 - **Steady.** The 112 images on the path fit one flux with chi-square 120.8 for 111 degrees of freedom. 46 of 48 nights are positive, and S is 7.84 without the 8 strongest ([profile.txt](blind-s19-ccd4/ztf-stack/profile.txt), [nights.tsv](blind-s19-ccd4/ztf-stack/nights.tsv)).
 - **Alone.** Within 60 arcsec of the path, and more than 8 arcsec from it, no point of the stack passes S = 4.25.
 - **In both filters.** S is 10.42 in r and 6.75 in g.
-- **Brightness.** Injected bodies return 92 to 95 percent of their flux ([calibrate.txt](blind-s19-ccd4/ztf-stack/calibrate.txt)). With 0.94 the source has r = 22.05 +- 0.11, inside the amended expectation of 22.15 to 21.9.
-- **Color, a point against.** g - r is -0.1 +- 0.2, bluer than sunlight (about 0.45) by more than two standard deviations. Distant bodies are as red as sunlight or redder, and 2018 PO175 gives 1.0 +- 0.2 in the same code. A chance excess in g, a fault of the g
-  subtraction in this crowded field (galactic latitude -0.7 degrees) or a wrong reading of the source are open.
+- **Brightness.** Injected bodies return 92 to 95 percent of their flux ([calibrate.txt](blind-s19-ccd4/ztf-stack/calibrate.txt)). With 0.94 the source has r = 22.04 +- 0.12, inside the amended expectation of 22.15 to 21.9.
+- **Color.** g = 22.61 +- 0.18 and g - r = 0.57 +- 0.22, ordinary for a distant body. The g fluxes of the tables are in units of g = 23.15, since the code carries an assumed color of 0.65 (`G_MINUS_R`). The first version of this record (26d9fb283) left that
+  offset out and gave -0.1 as a point against the body; that was an error of the reading and not of the code.
 
 ## Identity
 

@@ -52,7 +52,8 @@ def profile(geo, out):
     s, flux, error = stacked(top[held], weight[held])
     each = top[held] / weight[held]
     chi2 = float(((each - flux) ** 2 * weight[held]).sum())
-    print(f"images on the path {held.sum()}; S {s:.2f}; flux {flux:.3f} +- {error:.3f} in units of r = 22.5")
+    unit = f"r = 22.5 and g = {22.5 + stack.G_MINUS_R}"
+    print(f"images on the path {held.sum()}; S {s:.2f}; flux {flux:.3f} +- {error:.3f} in units of {unit}")
     print(f"chi-square of a constant flux {chi2:.1f} for {held.sum() - 1} degrees of freedom")
     red = np.array([r["filtercode"] == "zr" for r in rows])
     for name, part in (("r", red), ("g", ~red), ("before T0", times < stack.T0), ("after T0", times >= stack.T0)):
