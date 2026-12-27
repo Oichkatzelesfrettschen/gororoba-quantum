@@ -84,3 +84,15 @@ The run of the fourth reader ended with exit 5 for branch-tracking entries of th
 | 2. "About 3 percent wider" understates the wider errors | fixed: the text gives the measured ranges |
 | 3. The one-season summary mixes distance and semimajor axis and calls two tails a group | fixed: r and a are named, 4.05 percent, both sides |
 | 4. The brightness readings D-3 and E-3 lie within the variation from orbit to orbit of their limits | accepted: the text says so and separates them from the detections |
+
+## The far peak's result (agy, `gemini-4-neon-high`, head 69da02fef)
+
+The reader recomputed bars, counts, quartiles and tail probabilities from the retained tables and found the order of the commits right. Its five findings concern the text.
+
+| Finding | Disposition |
+|---|---|
+| 1. The core 0,7 body ran without night weights, so it is no control of them | fixed: the text says so, and that body is read on its own trial with them (12.56 to 10.56) |
+| 2. Injected bodies read 23 to 26 percent under the expected S, unreported | fixed: reported, with what was not run |
+| 3. The lead and the limits overstate the exclusion | fixed: the lead gives the readings; steady source, color, scale, unbound orbits and the search box are named |
+| 4. The night rule is described the wrong way round | fixed |
+| 5. The reversed null and the two dropped attempts are left out | fixed |
