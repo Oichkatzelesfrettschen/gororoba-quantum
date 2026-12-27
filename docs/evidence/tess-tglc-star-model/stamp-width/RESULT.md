@@ -68,8 +68,10 @@ source-like.
   like that of one null in 64.
 - **The largest reversed peak of the same core lies 6.7 px from (213, 1966)**, at (216, 1960), with snr 6.29 and a
   chi-square of 487. The reversed pass has a peak within 3.0 px of (1684, 950) and within 10.3 px of (773, 1953) as
-  well. The third read of [orbit-split-contrast](../orbit-split-contrast/PREDICTION.md) registers the reversed
-  neighbor of a forward peak as a statistic before its rates are read.
+  well. The third read of [orbit-split-contrast](../orbit-split-contrast/RESULT.md) registered the reversed
+  neighbor of a forward peak as a statistic before its rates on injections and known bodies were read: a forward
+  peak of this CCD has one within 10 px with a share of 0.137, an injection peak with 0.024, and none of six known
+  bodies has one within 28 px.
 - **The orbit contrast of (213, 1966)** reads about 2 to 1 for the source side
   ([orbit-split-contrast](../orbit-split-contrast/RESULT.md)). The peak stays open on the registered width and
   contrast rules; the chance expectation of a larger forward peak is 0.59.
@@ -79,8 +81,9 @@ source-like.
 
 ## What follows
 
-- The forward peak at (213, 1966) stays open on the data of this sector. A second sector that holds the place is
-  the read that can decide it; fetching one is a request to the owner.
+- The forward peak at (213, 1966) stays open by every registered rule on the data of this sector, and the
+  unregistered statistics lean to structure at that place. A second sector that holds the place is the read that
+  can decide it; fetching one is a request to the owner.
 - A width veto has no registered support at the threshold on this CCD. A test of it as a veto on camera 1 CCDs 3
   and 4 needs faint injections of like score there, and this result predicts that it removes about as many of them
   as of the nulls.

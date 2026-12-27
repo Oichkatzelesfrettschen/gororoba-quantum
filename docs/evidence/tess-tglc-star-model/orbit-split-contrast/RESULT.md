@@ -123,7 +123,51 @@ the variance of a pixel's stage 3 residual in the first orbit exceeds that in th
   sampling scatter of 95 bins (the odd-even spread) and 0.10 to 0.15 the pixels' own, so such a weight would carry
   more scatter than the mismatch it corrects.
 
+## Third read: the reversed neighbor of a forward peak
+
+Record and amendment: [PREDICTION.md](PREDICTION.md), third read. Tables: [neighbor.tsv](tables/neighbor.tsv),
+[neighbor-bodies.tsv](tables/neighbor-bodies.tsv), [neighbor-threshold.tsv](tables/neighbor-threshold.tsv), which
+`reversed_neighbor.py table tables --check` recomputes. No card and no random input.
+
+Share of peaks of snr 5.5 and more with a peak of the other pass within 10 px (within 3 px in parentheses):
+
+| CCD | Forward peaks | Forward, snr 6.2 and more | Injection peaks | Places drawn evenly |
+|---|---|---|---|---|
+| camera 1 CCD 3 | 0.208 (0.064) | 0.385 (0.179) | 0.026 (0.004) | 0.040 (0.004) |
+| camera 1 CCD 4 | 0.129 (0.018) | 0.125 (0.042) | | 0.037 (0.003) |
+| camera 1 CCD 4, 7 by 7 lists | 0.215 (0.037) | 0.304 (0.087) | 0.060 (0.005) | 0.080 (0.008) |
+| camera 3 CCD 2 | 0.137 (0.016) | 0.179 (0.036) | 0.024 (0.000) | 0.027 (0.002) |
+
+| | Prediction | Measured | Outcome |
+|---|---|---|---|
+| control | the six forward shares seen beforehand, to 0.001 | 0.064, 0.208; 0.018, 0.129; 0.016, 0.137 | holds |
+| V1 | injection peaks with a neighbor within 10 px: under 0.06 on each CCD | 0.026, 0.060 (12 of 201), 0.024 | holds, by one peak on the 7 by 7 lists |
+| V2 | no body read has a neighbor within 3 px, at most one within 10 px | six bodies, nearest reversed peak at 29 to 88 px | holds |
+| V3 | dropping reversed peaks with a forward neighbor within 10 px lowers the largest on one CCD or more | 7.167, 7.268 and 6.825 stay | fails at 15 by 15; the 7 by 7 lists of CCD 4 go from 7.699 to 7.231 |
+| V4 | forward peaks of snr 6.2 and more have the larger share on two CCDs or more | 0.385 against 0.191; 0.125 against 0.129; 0.179 against 0.133 | holds on two of three |
+
+- **Forward and reversed peaks share places.** A forward peak has a reversed peak within 10 px 3.5 to 5 times as
+  often as a place drawn evenly, and within 3 px 5 to 17 times as often. The reversed peaks show the same excess
+  toward forward peaks. Part of the noise peaks of both passes is structure that stays at a place.
+- **Sources do not.** The injection peaks sit beside reversed peaks at the rate of places drawn evenly or under it,
+  and the six known bodies with a peak in the tables have their nearest reversed peak 29 to 88 px away. Two bodies
+  (523746 and 2018 RW137) have no peak of 5.5 in the 15 by 15 tables and are outside the count.
+- **The weight for a single peak is about 6 to 1.** On camera 3 CCD 2 a forward peak has a neighbor within 10 px
+  with a share of 0.137 and an injection peak with 0.024. The forward peaks at (213, 1966) and (1684, 950) have
+  reversed peaks at 6.7 and 3.0 px, so the statistic puts each at about 6 to 1 for structure over a source; the
+  radius of 10 px was written with those two distances in view, and the two shares were measured on the other
+  peaks. The peaks at (773, 1953) and (97, 483) have none within 10 px.
+- **It is a flag for a candidate and no gain in depth.** The largest reversed peak of each CCD has no forward
+  neighbor at 15 by 15, so a symmetric veto leaves every threshold where it is. Its cost is the area within 10 px
+  of a peak of the other pass, 2.4 to 6 percent of sources, for 13 to 21 percent of the forward peaks.
+
 ## The forward peak at (213, 1966)
+
+Four statistics now bear on it, each read on sets chosen after the peak was known: the orbit contrast below, about
+2 to 1 for a source; the reversed neighbor above, about 6 to 1 for structure; the stamp width, 1 to 4 to 1 for a
+null by the bin; and the fit of the point-spread function, poorer than at any of 256 recovered injections
+([stamp-width](../stamp-width/RESULT.md)). They lean to structure and decide nothing by a registered rule.
+
 
 Its scaled e is -1.05: the first orbit is short of its share, on the side where the injections of that CCD lie
 (mean -0.44, sd 0.86) and away from the forward noise peaks (mean +0.28, sd 1.02). The two normal densities at
