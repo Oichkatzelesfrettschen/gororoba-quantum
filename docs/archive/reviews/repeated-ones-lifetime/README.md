@@ -8,6 +8,7 @@
 | agy, tier T3 | 41aabc8f8 | revise |
 | opencode iceman-contributor-free (`auto-t3`) | 41aabc8f8 | revise |
 | Advisor | the head after 41aabc8f8 that withdraws the class contrast | accept, after four corrections |
+| hosted Codex round | 2c8658cad | two findings, both fixed |
 
 Every reader reproduced the three JSON files and the tests.
 
@@ -33,3 +34,5 @@ Every reader reproduced the three JSON files and the tests.
 | `prediction.md` gives the slope as c s exp(-gap/T); the exact factor also holds the excited fraction and the baseline, and the synthetic study plants a fraction of 0.5 in class P | boundary: the fit gives no T, so no reported value uses the factor; a new prediction has to carry it |
 | Whether the lines near 30 and 60 Hz carry the excess is testable on the retained shots | fixed: tested as `exploratory_lines`; neither line alone does |
 | The deciding case is sized on a slope that the median qubit does not have | fixed: stated, with the qubits it belongs on |
+| Each jackknife replicate keeps the predecessor mean of all shots | hosted Codex round, fixed: each replicate takes the mean over the shots that remain, and a test compares it with direct recomputation; no slope and no control changes, and the standard errors of `result.json` move by at most 6 percent |
+| 2,652 run comparisons are made in series, each with a new scan of all rows | hosted Codex round, fixed: the estimates of a run are made once from its own rows; the section takes 67 to 75 ms, under the 100 ms limit |

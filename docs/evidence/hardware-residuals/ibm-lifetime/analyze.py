@@ -59,10 +59,24 @@ def offsets(slot_us: float, aligned: int) -> list[int]:
     return [aligned + m, aligned + m + 1, aligned - m - 1, aligned - m - 2]
 
 
+def add_denominators(cell: np.ndarray, xf: np.ndarray, starts: np.ndarray) -> None:
+    ones = np.add.reduceat(xf, starts)
+    left = ones.sum() - ones
+    shots = xf.size - np.diff(np.append(starts, xf.size))
+    cell[1] += ones * (1.0 - xf.mean())
+    cell[3] += left * (1.0 - left / shots)
+
+
+def replicates(total: np.ndarray) -> np.ndarray:
+    """The pooled slope with each block left out in turn."""
+    return np.asarray(total[2] / total[3], dtype=np.float64)
+
+
 def accumulate(
     cells: Cells, key: tuple[str, int, int], x: np.ndarray, z: np.ndarray, aligned: int, slot: float
 ) -> None:
-    """Add per-block (numerator, denominator) of one predecessor and successor column."""
+    """Add one predecessor and successor column: the numerator and denominator of each block, then both sums with that
+    block left out, the predecessor mean taken over the shots that remain. All four add up over columns."""
     n = x.size
     starts = (np.arange(BLOCKS) * n) // BLOCKS
     xf = x.astype(np.float64)
@@ -72,10 +86,10 @@ def accumulate(
 
     base = sum(product(m) for m in offsets(slot, aligned)) / 4.0
     numerator = product(aligned) - base
-    denominator = np.add.reduceat(xf, starts) * (1.0 - xf.mean())
-    cell = cells.setdefault(key, np.zeros((2, BLOCKS)))
+    cell = cells.setdefault(key, np.zeros((4, BLOCKS)))
     cell[0] += numerator
-    cell[1] += denominator
+    cell[2] += numerator.sum() - numerator
+    add_denominators(cell, xf, starts)
 
 
 def shuffled(n: int, label: str) -> np.ndarray:
@@ -160,7 +174,7 @@ def slope(total: np.ndarray) -> dict[str, Any]:
     """Ratio of summed (numerator, denominator) over blocks with its jackknife standard error."""
     num, den = total[0], total[1]
     value = num.sum() / den.sum()
-    leave = (num.sum() - num) / (den.sum() - den)
+    leave = replicates(total)
     error = float(np.sqrt((BLOCKS - 1) * np.mean((leave - leave.mean()) ** 2)))
     return {"slope": round(float(value), 6), "se": round(error, 6), "den": round(float(den.sum()), 1)}
 
@@ -177,11 +191,11 @@ def pooled(rows: list[tuple[tuple[str, str, int, int], np.ndarray]], key: Any) -
 def decay_fit(gaps: np.ndarray, totals: np.ndarray) -> dict[str, Any]:
     """Weighted least squares of slope(gap) = a exp(-gap / T) with jackknife errors.
 
-    totals has shape (gaps, 2, BLOCKS). Weights come from the full-data errors.
+    totals has shape (gaps, 4, BLOCKS). Weights come from the full-data errors.
     """
     num, den = totals[:, 0], totals[:, 1]
     full = num.sum(1) / den.sum(1)
-    leave = (num.sum(1, keepdims=True) - num) / (den.sum(1, keepdims=True) - den)
+    leave = np.array([replicates(total) for total in totals])
     variance = (BLOCKS - 1) * np.mean((leave - leave.mean(1, keepdims=True)) ** 2, axis=1)
     weight = 1.0 / np.maximum(variance, 1e-12)
     curve = np.exp(-gaps[None, :] / T_GRID[:, None])
@@ -210,7 +224,7 @@ def decay_fit(gaps: np.ndarray, totals: np.ndarray) -> dict[str, Any]:
 
 def fit_class(rows: list[Any], kind: str, keep: Any = None) -> dict[str, Any] | None:
     by_gap = pooled(rows, lambda r: r[3] if r[1] == kind and (keep is None or keep(r)) else None)
-    gaps = np.array(sorted(g for g, c in by_gap.items() if c[1].sum() > 0 and np.all(c[1].sum() > c[1])), float)
+    gaps = np.array(sorted(g for g, c in by_gap.items() if np.all(c[3] > 0)), float)
     if gaps.size < 2:
         return None
     return decay_fit(gaps, np.array([by_gap[int(g)] for g in gaps]))
@@ -246,10 +260,10 @@ def spearman(a: list[float], b: list[float]) -> dict[str, Any] | None:
     return {"n": len(a), "rho": round(float(result.statistic), 4), "p": float(f"{result.pvalue:.3g}")}
 
 
-def per_qubit(rows: list[Any], kind: str, run: str | None = None) -> dict[int, dict[str, Any]]:
+def per_qubit(rows: list[Any], kind: str) -> dict[int, dict[str, Any]]:
     """Slope per qubit at adjacent gaps below 34 us, for every qubit with a nonzero denominator."""
-    by = pooled(rows, lambda r: r[2] if r[1] == kind and r[3] < 34 and (run is None or r[0] == run) else None)
-    return {q: slope(c) for q, c in sorted(by.items()) if np.all(c[1].sum() > c[1])}
+    by = pooled(rows, lambda r: r[2] if r[1] == kind and r[3] < 34 else None)
+    return {q: slope(c) for q, c in sorted(by.items()) if np.all(c[3] > 0)}
 
 
 def strata_rows(job: dict[str, Any]) -> list[tuple[str, float, str, int, np.ndarray]]:
@@ -287,7 +301,7 @@ def strata(jobs: list[dict[str, Any]]) -> dict[str, Any]:
     }
     out: dict[str, Any] = {}
     for name, chosen in groups.items():
-        total = sum((r[4] for r in chosen), np.zeros((2, BLOCKS)))
+        total = sum((r[4] for r in chosen), np.zeros((4, BLOCKS)))
         out[name] = {"pairs": len(chosen), "numerator": round(float(total[0].sum()), 1), **slope(total)}
     out["G_share_of_top_5_qubit_runs"] = round(sum(weight[k] for k in top) / sum(weight.values()), 4)
     return out
@@ -332,7 +346,7 @@ def wrap_matched(rows: list[Any], kind: str) -> dict[str, Any] | None:
     subset = [(r, c) for r, c in rows if (r[0], r[2]) in both and r[1] in (kind, wrap) and r[3] < 34]
     totals = pooled(subset, lambda r: r[1])
     a, w = totals[kind], totals[wrap]
-    delta = (w[0].sum() - w[0]) / (w[1].sum() - w[1]) - (a[0].sum() - a[0]) / (a[1].sum() - a[1])
+    delta = replicates(w) - replicates(a)
     return {
         "qubit_runs": len(both),
         "adjacent": slope(a),
@@ -381,8 +395,7 @@ def build_result() -> dict[str, Any]:
     difference = None
     if both:
         g, p = matched["G"], matched["P"]
-        leave = [(x[0].sum() - x[0]) / (x[1].sum() - x[1]) for x in (g, p)]
-        delta = leave[0] - leave[1]
+        delta = replicates(g) - replicates(p)
         difference = {
             "qubit_runs": len(both),
             "G": slope(g),
@@ -394,10 +407,15 @@ def build_result() -> dict[str, Any]:
     t1 = {run: calibration_t1(run) for run in sorted({j["run"] for j in jobs})}
     qubit_rows = []
     relation: dict[str, Any] = {}
+    # Serial: the estimates and the comparisons of all 52 runs take 67 to 75 ms (6,230 cells, one thread).
+    by_run: dict[str, list[Any]] = {run: [] for run in t1}
+    for row in rows:
+        by_run[row[0][0]].append(row)
+    estimates = {(kind, run): per_qubit(by_run[run], kind) for kind in ("P", "G") for run in t1}
     for kind in ("P", "G"):
         betas, predicted = [], []
         for run in t1:
-            for q, s in per_qubit(rows, kind, run).items():
+            for q, s in estimates[kind, run].items():
                 if np.isfinite(t1[run][1][q]):
                     qubit_rows.append([kind, run, q, s["slope"], s["se"], s["den"], round(t1[run][1][q], 1)])
         by_qubit = per_qubit(rows, kind)
@@ -412,7 +430,7 @@ def build_result() -> dict[str, Any]:
     for i, first in enumerate(runs):
         for second in runs[i + 1 :]:
             for kind in ("P", "G"):
-                a, b = per_qubit(rows, kind, first), per_qubit(rows, kind, second)
+                a, b = estimates[kind, first], estimates[kind, second]
                 shared = [q for q in a if q in b and a[q]["den"] >= 200 and b[q]["den"] >= 200]
                 if len(shared) >= 30:
                     rho = spearman([a[q]["slope"] for q in shared], [b[q]["slope"] for q in shared])
@@ -423,7 +441,7 @@ def build_result() -> dict[str, Any]:
             out = arm_cells(job)
             name, values, _ = t1[job["run"]]
             for (arm, q, _), cell in sorted(out["cells"].items()):
-                entry = slope(cell) if np.all(cell[1].sum() > cell[1]) else {"slope": None}
+                entry = slope(cell) if np.all(cell[3] > 0) else {"slope": None}
                 arms.append({"arm": arm, "qubit": q, "slot_us": job["slot_us"], "t1_us": round(values[q], 1), **entry})
     return {
         "inventory_sha256": hashlib.sha256((HERE / "inventory.json").read_bytes()).hexdigest(),
@@ -479,10 +497,15 @@ def synthetic_job(item: tuple[dict[str, Any], str, float, float, float]) -> dict
             z = (following ^ (u[4] < 0.01)).astype(np.uint8)
             key = (kind, int(q), round(gap))
             accumulate(cells, key, x, z, 0, job["slot_us"])
-            raw = naive.setdefault(key, np.zeros((2, BLOCKS)))
+            raw = naive.setdefault(key, np.zeros((4, BLOCKS)))
             starts = (np.arange(BLOCKS) * n) // BLOCKS
-            raw[0] += np.add.reduceat(x * (z - z.mean()), starts)
-            raw[1] += np.add.reduceat(x * (1.0 - x.mean()), starts)
+            plain = np.add.reduceat(x * (z - z.mean()), starts)
+            raw[0] += plain
+            both, left_x, left_z = (
+                s.sum() - s for s in (np.add.reduceat(c.astype(float), starts) for c in (x * z, x, z))
+            )
+            raw[2] += both - left_x * left_z / (n - np.diff(np.append(starts, n)))
+            add_denominators(raw, x.astype(np.float64), starts)
     return {"cells": cells, "naive": naive, "run": job["run"]}
 
 

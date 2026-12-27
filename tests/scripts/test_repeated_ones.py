@@ -68,6 +68,26 @@ class RepeatedOnesTest(unittest.TestCase):
         self.assertGreater(unshifted, 0.05)
         self.assertLess(abs(_slope(x, z)), 0.01)
 
+    def test_each_replicate_recomputes_the_predecessor_mean(self) -> None:
+        # Each case repeats every predecessor in its successor; the ones differ in number between the blocks.
+        n, blocks = 1024, analyze.BLOCKS
+        size = n // blocks
+        x = np.zeros(n, dtype=np.uint8)
+        for block in range(blocks):
+            x[block * size + 3] = 1
+            if block >= blocks // 2:
+                x[block * size + 19] = 1
+        cells: dict[tuple[str, int, int], np.ndarray] = {}
+        analyze.accumulate(cells, ("P", 0, 31), x, x, 0, 2000.0)
+        base = sum(x * np.roll(x, -m) for m in analyze.offsets(2000.0, 0)) / 4.0
+        direct = []
+        for block in range(blocks):
+            keep = np.arange(n) // size != block
+            left = x[keep].astype(float)
+            direct.append(float((x - base)[keep].sum() / (left * (1 - left.mean())).sum()))
+        np.testing.assert_allclose(analyze.replicates(cells["P", 0, 31]), direct, rtol=1e-12)
+        self.assertGreater(analyze.slope(cells["P", 0, 31])["se"], 0.002)
+
     def test_wrap_disagreement_fails_its_control(self) -> None:
         classes = {name: {"slope": 0.0, "se": 0.001} for name in ("S@1ms", "HG@31", "HP@31", "XG@31", "XP@31")}
         classes |= {name: {"slope": 0.2, "se": 0.001} for name in ("G@31", "P@31", "PW@31")}

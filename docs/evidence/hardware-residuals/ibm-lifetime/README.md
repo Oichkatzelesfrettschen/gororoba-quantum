@@ -81,7 +81,7 @@ and a drift of three cycles per job; unequal errors, unequal qubits and drift fa
 
 ## Lifetimes, retest and T1
 
-The fit of one s and one T ends at the 5 us edge of its grid with chi squared 1667 on 4
+The fit of one s and one T ends at the 5 us edge of its grid with chi squared 1674 on 4
 degrees of freedom (class P), so it gives no T and no comparison with T1 (median
 calibration T1 238 to 273 us). Per-qubit slopes show no rank relation with T1 (P: rho
 0.06, p 0.51, 112 qubits; G: rho 0.04, p 0.74, 77 qubits). Retest rank correlations of
