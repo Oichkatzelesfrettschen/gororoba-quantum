@@ -1,0 +1,65 @@
+"""Checks of the signed-field conventions and of the fit on noiseless disks.
+
+The module under test lives in docs/evidence/signed-field-control; it is loaded by path.
+Seeds come from the retained ANU draw, not from literals.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = ROOT / "docs" / "evidence" / "signed-field-control" / "signed_field.py"
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("signed_field", MODULE)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {MODULE}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def wrap(delta: float) -> float:
+    return (delta + 180.0) % 360.0 - 180.0
+
+
+def test_header_puts_east_to_the_left():
+    sf = load_module()
+    east, north = sf.sky_offsets(sf.make_wcs(40), 40)
+    if not east[0, 0] > east[0, -1]:
+        raise AssertionError("columns must increase to the west when CDELT1 is negative")
+    if not north[-1, 0] > north[0, 0]:
+        raise AssertionError("rows must increase to the north")
+
+
+def test_receding_side_lies_at_position_angle():
+    sf = load_module()
+    pa = math.radians(70.0)
+    east = np.array([10.0 * math.sin(pa)])
+    north = np.array([10.0 * math.cos(pa)])
+    v, _ = sf.disk_geometry(0.0, pa, math.radians(50.0), 200.0, 5.0, east, north)
+    if not v[0] > 0.0:
+        raise AssertionError("the point on the receding side must have positive velocity")
+
+
+def test_noiseless_fit_recovers_angle_and_flip_turns_it_by_180():
+    sf = load_module()
+    east, north = sf.sky_offsets(sf.make_wcs(), sf.NPIX)
+    value = sf.draw_values(1)[0]
+    disk = sf.make_truth(0, value)
+    clean = sf.model_map(disk, east, north)
+    truth = math.degrees(disk.pa_rad) % 360.0
+    fit = sf.fit_disk(clean, np.zeros_like(clean, dtype=bool), disk.beam_fwhm, east, north)
+    if abs(wrap(fit["pa_deg"] - truth)) > 1.0:
+        raise AssertionError(f"noiseless fit angle {fit['pa_deg']:.2f} differs from truth {truth:.2f}")
+    flipped = sf.fit_disk(2.0 * disk.vsys - clean, np.zeros_like(clean, dtype=bool), disk.beam_fwhm, east, north)
+    if abs(wrap(flipped["pa_deg"] - truth - 180.0)) > 1.0:
+        raise AssertionError("a velocity flip must turn the position angle by 180 degrees")
