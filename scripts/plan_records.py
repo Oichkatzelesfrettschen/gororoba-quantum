@@ -509,7 +509,7 @@ def home(plan: dict[str, Any]) -> Path:
 
 
 def plan_files(root: Path) -> list[Path]:
-    return sorted(path for folder in (DIRECTORY, OPEN) for path in (root / folder).glob("*.json"))
+    return sorted((root / DIRECTORY).rglob("*.json"))
 
 
 def load(root: Path) -> dict[str, dict[str, Any]]:
@@ -527,7 +527,7 @@ def load(root: Path) -> dict[str, dict[str, Any]]:
     plans: dict[str, dict[str, Any]] = {}
     for path, text in zip(files, texts, strict=True):
         plan = loads(text)
-        require(path.stem not in plans, f"{path.stem}: a file in {DIRECTORY} and one in {OPEN}; keep one")
+        require(path.stem not in plans, f"{path.stem}: two files under {DIRECTORY}; keep one")
         folder = path.parent.relative_to(root)
         right = home(plan) if isinstance(plan, dict) else folder
         require(folder == right, f"{path.stem}: its state belongs in {right}; move the file there")
