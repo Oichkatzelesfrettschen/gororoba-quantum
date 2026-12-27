@@ -3,8 +3,8 @@
 Run far_windows.py --data DATA --out far-windows.json or --check far-windows.json.
 DATA contains binned/ and ztf/. The replay reads map weights and clocks only.
 It uses float64 refits, with the original nine radial fractions and distance spacing.
-The wider window is a coverage experiment. It relaxes the track mismatch only,
-keeps the energy test, and samples both signs of the extra eastward rate.
+The wider window is a coverage experiment. It separates bound refits from projected
+examples and samples both signs of the extra eastward rate.
 No random draw or fitted tail enters the audit.
 """
 
