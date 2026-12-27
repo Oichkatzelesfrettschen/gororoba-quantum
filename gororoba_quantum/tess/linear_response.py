@@ -3,7 +3,7 @@
 import numpy as np
 
 
-def fit(data, template, covariance, nuisance=None):
+def fit(data, template, covariance, nuisance=None, *, verify_response=False):
     """Fit columns of samples with a common covariance and one template per sample."""
     y, p, cov = (np.asarray(a, float) for a in (data, template, covariance))
     if y.ndim != 2 or y.shape != p.shape or y.size == 0 or cov.shape != (len(y), len(y)):
@@ -27,6 +27,10 @@ def fit(data, template, covariance, nuisance=None):
     if np.any(info <= 1e-12 * total) or not np.isfinite(info).all():
         raise ValueError("unidentifiable template")
     numerator = (design * samples).sum(0)
+    if verify_response:
+        shifted = (design * np.linalg.solve(lower, y + p)).sum(0)
+        if not np.allclose(shifted / info - numerator / info, 1, rtol=0, atol=1e-9):
+            raise ValueError("incorrect unit response")
     return dict(
         flux=numerator / info,
         score=numerator / np.sqrt(info),
@@ -56,12 +60,13 @@ def calibrate(maps, refs, east):
     center = np.count_nonzero(valid[: len(x) // 2])
     if not valid[len(x) // 2]:
         raise ValueError("missing center")
-    summary, scores = {}, {}
+    summary, scores, operators = {}, {}, {}
     for name, c in (("diagonal", diag), ("block", 0.9 * same * cov + 0.1 * diag), ("full", 0.9 * cov + 0.1 * diag)):
-        result = fit(z, p, c)
-        shifted = fit(z + p, p, c)
-        if not np.allclose(shifted["flux"] - result["flux"], 1, rtol=0, atol=1e-9):
-            raise ValueError("incorrect unit response")
+        # Samples and templates are fixed within this night. Share exact covariance duplicates.
+        key = c.tobytes()
+        if key not in operators:
+            operators[key] = fit(z, p, c, verify_response=True)
+        result = operators[key]
         score = np.full(len(x), np.nan)
         score[valid] = result["score"]
         scores[name] = score

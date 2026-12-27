@@ -8,7 +8,6 @@ from pathlib import Path
 import gls
 import numpy as np
 
-c = gls.c
 HERE = Path(__file__).resolve().parent
 SHAPE = (718, 2, 289)
 SIZE = 8 * int(np.prod(SHAPE))
@@ -34,7 +33,7 @@ def samples(payload, record, expected):
         n = row["images"]
         if n < 1 or len(row["reference_candidates"]) != n or i + n > len(a):
             raise ValueError("invalid exposure group")
-        yield a[i : i + n], row["reference_candidates"], c.h.X - c.h.HALF
+        yield a[i : i + n], row["reference_candidates"], gls.EAST
         i += n
     if i != len(a):
         raise ValueError("incomplete cache consumption")
@@ -48,6 +47,10 @@ def read_cache(path):
 
 
 def generate(data, path):
+    import control_transfer as c
+
+    if not np.array_equal(gls.EAST, c.h.X - c.h.HALF):
+        raise ValueError("changed sky grid")
     record = (HERE / "control-transfer.json").read_bytes()
     maps = []
     measured = c.build(data, collect=maps)

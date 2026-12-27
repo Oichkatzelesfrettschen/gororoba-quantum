@@ -245,3 +245,23 @@ The corresponding publication digests in citation order are
 `c7ed4a6146184b12c51dc1125428fd75e0ef7ab4bb49cc3cfa4672bc42048d22`,
 `6402cee70d7d4e502a0fbed9f079103245db9f4f1cdb0646d9fca2c3b228b97e` and
 `28821389bcfb309fd08ba809e2504c58b1d13f3055faf6ba984a193dab974106`.
+
+## How much computation repeats?
+
+One three-worker FITS pass takes 139.37 seconds on the shared Linux
+replay host. The cache contains 718 × 2 × 289 little-endian doubles.
+It preserves the matched-filter numerator and weight for every location
+with the original missing data. It omits the images, so a cache replay
+cannot validate the original subtraction.
+
+The first serial cached replay takes 1.58 seconds including imports.
+Loading the image dependencies only for image runs, sharing identical
+within-night factorizations, checking a unit shift with the same Cholesky
+factor and dispatching nights through the ordered pool changes this cost.
+Three fresh invocations take 0.38, 0.31 and 0.27 seconds at one worker,
+and 0.28, 0.31 and 0.31 at four. All six reproduce gls.json byte for byte.
+The shared CPU, process startup and page cache affect these times.
+A separate warm benchmark on the same 308 nights in individual files
+takes 0.462 seconds with one worker and 0.153 with four at one native
+thread each. Use a resident pool for repeated fits. Avoid extrapolating
+these savings to FITS decompression or the trajectory fits.

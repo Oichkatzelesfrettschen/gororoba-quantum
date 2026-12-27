@@ -2,24 +2,32 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-import control_transfer as c
 import numpy as np
 
-from tess import linear_response as lr
-
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[3] / "gororoba_quantum"))
+import parallel  # noqa: E402
+from tess import linear_response as lr  # noqa: E402
+from tess import reference_noise  # noqa: E402
+
+EAST = np.repeat(np.arange(-80, 81, 10), 17)
+
+
+def solve_night(sample):
+    return lr.calibrate(*sample)
 
 
 def build(samples):
     original = json.loads((HERE / "control-transfer.json").read_text())
     rows = []
     scores = {key: [] for key in ("diagonal", "block", "full")}
-    for base, (m, refs, x) in zip(original["rows"], samples, strict=True):
-        if refs != base["reference_candidates"] or not np.array_equal(x, c.h.X - c.h.HALF):
+    jobs = list(samples)
+    for base, (m, refs, x), pair in zip(original["rows"], jobs, parallel.ordered_map(solve_night, jobs), strict=True):
+        if len(m) != base["images"] or refs != base["reference_candidates"] or not np.array_equal(x, EAST):
             raise ValueError("night registration")
-        pair = lr.calibrate(m, refs, x)
         if (pair is None) != (base["status"] != "measured"):
             raise ValueError("support change")
         if pair is None:
@@ -33,7 +41,7 @@ def build(samples):
         peak = rows[int(np.argmax([r[key]["score"] for r in rows]))]
         summary[key] = dict(
             peak_btjd=peak["btjd"],
-            rank=c.reference_noise.bounds(series, c.h.CENTER, np.flatnonzero(c.h.X - c.h.HALF > 10).tolist()),
+            rank=reference_noise.bounds(series, len(EAST) // 2, np.flatnonzero(EAST > 10).tolist()),
             shared_error=float(np.median([abs(r[key]["variance"] - 1) for r in rows if r["shared"]])),
             multi_error=float(np.median([abs(r[key]["variance"] - 1) for r in rows if r["images"] > 1])),
             max_condition=max(r[key]["condition"] for r in rows),
@@ -42,6 +50,8 @@ def build(samples):
 
 
 def inputs(data):
+    import control_transfer as c
+
     catalog = json.loads((HERE / "ztf-references.json").read_text())["keys"]
     frames = (data / "frames").resolve(strict=True)
     if frames.parent != data.resolve():
