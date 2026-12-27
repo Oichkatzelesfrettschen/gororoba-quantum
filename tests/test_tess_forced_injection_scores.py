@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import sys
 import tempfile
 import unittest
@@ -143,6 +144,18 @@ class Forced(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "another retained score"):
             fis.filled(tables, hidden)
 
+    def test_the_sources_name_each_core_file_read_by_its_digest_and_snr_rows(self) -> None:
+        lines = fis.sources(bbs.rule_sizes(self.tables), self.outs).splitlines()
+        self.assertEqual(lines[0].split("\t"), list(fis.SOURCE_COLUMNS))
+        self.assertEqual(
+            [tuple(r.split("\t")[:3]) for r in lines[1:]],
+            [("7", "0,0", "3"), ("7", "1,0", "3"), ("15", "0,0", "3"), ("15", "1,0", "4")],
+        )
+        path = self.outs[15] / "search3-V4-grid7" / "core-0-0.tsv"
+        self.assertEqual(lines[3].split("\t")[3], hashlib.sha256(path.read_bytes()).hexdigest())
+        path.write_text(path.read_text().replace("6.0004", "6.0003"))
+        self.assertNotEqual(fis.sources(bbs.rule_sizes(self.tables), self.outs).splitlines()[3], lines[3])
+
     def test_an_output_folder_without_core_files_is_refused(self) -> None:
         empty = Path(self.scratch.name) / "empty"
         (empty / "search3-V4-grid7").mkdir(parents=True)
@@ -156,6 +169,9 @@ class RetainedLongLists(unittest.TestCase):
         for name, cells in (("tables", 180), ("tables-ccd4", 300)):
             folder = FOLDER / name
             self.assertEqual(len(bbs.read(folder / "forced-injections.tsv")), cells)
+            cores = {(r["box_px"], r["core"]) for r in bbs.read(folder / "forced-injections.tsv")}
+            named = [(r["box_px"], r["core"]) for r in bbs.read(folder / "forced-sources.tsv")]
+            self.assertEqual((len(named), set(named)), (len(cores), cores))
             for table, text in fis.paired(folder).items():
                 self.assertEqual((folder / table).read_text(), text, f"{name}/{table}")
 

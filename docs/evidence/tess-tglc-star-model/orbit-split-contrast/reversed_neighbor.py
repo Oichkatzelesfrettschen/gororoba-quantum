@@ -2,7 +2,8 @@
 
 Usage, with TABLES the tables directory beside this file:
   python reversed_neighbor.py table TABLES [--check]   TABLES/peaks-NAME.tsv -> TABLES/neighbor.tsv,
-                                                        TABLES/neighbor-bodies.tsv, TABLES/neighbor-threshold.tsv
+                                                        TABLES/neighbor-bodies.tsv, TABLES/neighbor-threshold.tsv,
+                                                        TABLES/neighbor-controls.tsv
 
 A forward peak has a neighbor at radius RHO when a reversed peak of the table lies within RHO px of it, and a
 reversed peak when a forward peak does. neighbor.tsv gives, for each table, set and radius, the peaks, those with
@@ -10,8 +11,11 @@ a neighbor, the share, and the share expected of places drawn evenly over the CC
 body that background-box-size reads at its reference size on a CCD of BODIES: its largest forward peak within
 BODY_RADIUS px of its catalogued place and the distance to the nearest reversed peak, with empty cells where the
 table holds no such peak. neighbor-threshold.tsv gives
-the largest reversed peak of each table and the largest that has no forward neighbor at each radius. The script
-takes no random input.
+the largest reversed peak of each table and the largest that has no forward neighbor at each radius.
+neighbor-controls.tsv, added after the read, gives the share of the forward peaks of each table that lie within
+each radius of the reversed peaks of the same table moved by each of SHIFTS, and of the reversed peaks of each
+other table at the same detector pixels: two baselines that keep the counts and the clustering of the lists and
+remove the shared place. The script takes no random input.
 """
 
 from __future__ import annotations
@@ -34,6 +38,9 @@ BOX = HERE.parent / "background-box-size"
 NEIGHBOR_COLUMNS = ("ccd", "set", "radius_px", "peaks", "with_neighbor", "share", "share_if_even")
 BODY_COLUMNS = ("ccd", "body", "column", "row", "snr", "nearest_reversed_px", "nearest_reversed_snr")
 THRESHOLD_COLUMNS = ("ccd", "radius_px", "largest_reversed", "largest_without_neighbor", "reversed_dropped")
+CONTROL_COLUMNS = ("ccd", "radius_px", "reversed_of", "shift_px", "forward", "with_neighbor", "share")
+# Four times the largest radius and under a sixth of a core, in the eight directions.
+SHIFTS = ((40, 0), (-40, 0), (0, 40), (0, -40), (40, 40), (-40, -40), (40, -40), (-40, 40))
 Point = tuple[float, float, float]
 
 
@@ -87,7 +94,27 @@ def body_rows(name: str, forward: list[Point], reverse: list[Point]) -> list[tup
     return found
 
 
+def control_rows(pools: dict[str, tuple[list[Point], list[Point]]]) -> list[tuple[str, ...]]:
+    """Forward peaks beside the reversed peaks of their table moved by a shift, and beside those of each other table."""
+    rows: list[tuple[str, ...]] = []
+    for name, (forward, reverse) in pools.items():
+        against = {
+            (name, shift): Cells([(q[0] + shift[0], q[1] + shift[1], q[2]) for q in reverse])
+            for shift in ((0, 0), *SHIFTS)
+        }
+        against |= {(other, (0, 0)): Cells(pools[other][1]) for other in pools if other != name}
+        for radius in RADII:
+            for (source, shift), cells in against.items():
+                hits = sum(cells.within(p, radius) for p in forward)
+                share = f"{hits / len(forward):.4f}"
+                rows.append(
+                    (name, f"{radius:g}", source, f"{shift[0]},{shift[1]}", str(len(forward)), str(hits), share)
+                )
+    return rows
+
+
 def tables(folder: Path) -> dict[str, str]:
+    pools: dict[str, tuple[list[Point], list[Point]]] = {}
     neighbor = ["\t".join(NEIGHBOR_COLUMNS)]
     bodies = ["\t".join(BODY_COLUMNS)]
     threshold = ["\t".join(THRESHOLD_COLUMNS)]
@@ -97,6 +124,7 @@ def tables(folder: Path) -> dict[str, str]:
         forward, reverse, injection = (points(rows, k) for k in ("forward", "reverse", "injection"))
         if not forward or not reverse:
             raise SystemExit(f"{path.name}: a pass without peaks")
+        pools[name] = (forward, reverse)
         against = {"forward": Cells(reverse), "reverse": Cells(forward), "injection": Cells(reverse)}
         sets = {
             "forward": forward,
@@ -126,6 +154,8 @@ def tables(folder: Path) -> dict[str, str]:
         "neighbor.tsv": "\n".join(neighbor) + "\n",
         "neighbor-bodies.tsv": "\n".join(bodies) + "\n",
         "neighbor-threshold.tsv": "\n".join(threshold) + "\n",
+        "neighbor-controls.tsv": "\n".join(["\t".join(CONTROL_COLUMNS), *("\t".join(r) for r in control_rows(pools))])
+        + "\n",
     }
 
 

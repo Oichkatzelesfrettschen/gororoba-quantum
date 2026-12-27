@@ -205,6 +205,22 @@ class Neighbor(unittest.TestCase):
         )
         self.assertEqual(found["neighbor-bodies.tsv"].count("\n"), 1)
 
+    def test_a_shift_or_another_table_removes_the_shared_place_and_finds_a_displaced_one(self) -> None:
+        pools = {
+            "one": ([(100.0, 100.0, 7.0), (900.0, 900.0, 6.0)], [(102.0, 100.0, 6.5), (860.0, 900.0, 6.4)]),
+            "two": ([(300.0, 300.0, 6.0)], [(905.0, 900.0, 6.0)]),
+        }
+        rows = {(r[0], r[1], r[2], r[3]): r[4:] for r in rn.control_rows(pools)}
+        self.assertEqual(len(rows), 2 * len(rn.RADII) * (1 + len(rn.SHIFTS) + 1))
+        self.assertEqual(rows["one", "3", "one", "0,0"], ("2", "1", "0.5000"))
+        # The reversed peak 40 px short of the second forward peak reaches it under the shift of +40 alone.
+        self.assertEqual(rows["one", "3", "one", "40,0"], ("2", "1", "0.5000"))
+        self.assertEqual(rows["one", "10", "one", "-40,0"], ("2", "0", "0.0000"))
+        self.assertEqual(rows["one", "10", "one", "0,40"], ("2", "0", "0.0000"))
+        self.assertEqual(rows["one", "10", "two", "0,0"], ("2", "1", "0.5000"))
+        self.assertEqual(rows["one", "3", "two", "0,0"], ("2", "0", "0.0000"))
+        self.assertEqual(rows["two", "10", "one", "0,0"], ("1", "0", "0.0000"))
+
 
 @pytest.mark.audit
 class RetainedNeighbors(unittest.TestCase):

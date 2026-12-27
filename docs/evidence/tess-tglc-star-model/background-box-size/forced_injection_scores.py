@@ -2,7 +2,7 @@
 
 Usage: python forced_injection_scores.py wanted TABLES
        python forced_injection_scores.py long ENGINE_ARGS...
-       python forced_injection_scores.py table TABLES SIZE=OUT...
+       python forced_injection_scores.py table TABLES SIZE=OUT... [--check]
        python forced_injection_scores.py paired TABLES [--check]
 
 A search lists the PEAKS_PER_CORE largest local peaks of a core, and admit3 gives an injection the largest listed
@@ -13,7 +13,9 @@ background_box_size.py faint does, with lists of LONG peaks a core; ENGINE_ARGS 
 a folder that links the stage 2 files of the CCD, so that the retained core files stay as they are. table reads the
 grid7 core files that long left in each OUT and writes TABLES/forced-injections.tsv: for every injection of a core
 read, at every size, the retained score and the largest peak of the long list within NEAR_IN pixels, with its rank,
-the rows of the list and its smallest value. paired writes TABLES/paired-forced.tsv and TABLES/missing-forced.tsv:
+the rows of the list and its smallest value, and TABLES/forced-sources.tsv: the sha256 and the snr rows of each core
+file read, which stay outside the repository; --check compares both with the core files given. paired writes
+TABLES/paired-forced.tsv and TABLES/missing-forced.tsv:
 the tables that paired and missing of background_box_size.py give once each injection without a retained score
 takes its long-list score; --check compares them with the recomputation. Both refuse a long list that does not
 return a retained score to TOLERANCE, and a filled score that ranks inside the retained list.
@@ -21,6 +23,7 @@ return a retained score to TOLERANCE, and a filled score that ranks inside the r
 
 from __future__ import annotations
 
+import hashlib
 import math
 import sys
 from pathlib import Path
@@ -35,6 +38,7 @@ LISTED = 200
 # The retained tables print three decimals and the core files four.
 TOLERANCE = 0.00055
 COLUMNS = (*bbs.KEY, "box_px", "core", "retained", "forced", "rank", "list_rows", "list_end")
+SOURCE_COLUMNS = ("box_px", "core", "snr_rows", "sha256")
 Rows = list[dict[str, str]]
 
 
@@ -69,17 +73,36 @@ def long_search(args: list[str]) -> None:
     engine.main()
 
 
+def core_lists(out: Path, size: int) -> tuple[dict[str, Rows], dict[str, Path]]:
+    """The snr rows of each grid7 core file that long left in out at one size, and the file of each core."""
+    folder = out / f"search3-{variant_of(size)}-grid7"
+    lists: dict[str, Rows] = {}
+    files: dict[str, Path] = {}
+    for path in sorted(folder.glob("core-[0-9]*.tsv")):
+        rows = [r for r in bbs.read(path) if r["statistic"] == "snr"]
+        if rows:
+            lists[rows[0]["core"]] = rows
+            files[rows[0]["core"]] = path
+    if not lists:
+        raise SystemExit(f"{folder} holds no core file")
+    return lists, files
+
+
+def sources(tables: dict[int, bbs.Size], outs: dict[int, Path]) -> str:
+    """The digest of every core file that table reads an injection from, so the retained table names its inputs."""
+    lines = ["\t".join(SOURCE_COLUMNS)]
+    for size in sorted(outs):
+        lists, files = core_lists(outs[size], size)
+        for core in sorted({bbs.core_of(p["column"], p["row"]) for p in tables[size].injections} & set(lists)):
+            digest = hashlib.sha256(files[core].read_bytes()).hexdigest()
+            lines.append("\t".join((str(size), core, str(len(lists[core])), digest)))
+    return "\n".join(lines) + "\n"
+
+
 def table(tables: dict[int, bbs.Size], outs: dict[int, Path]) -> str:
     lines = ["\t".join(COLUMNS)]
     for size in sorted(outs):
-        folder = outs[size] / f"search3-{variant_of(size)}-grid7"
-        lists: dict[str, Rows] = {}
-        for path in sorted(folder.glob("core-[0-9]*.tsv")):
-            rows = [r for r in bbs.read(path) if r["statistic"] == "snr"]
-            if rows:
-                lists[rows[0]["core"]] = rows
-        if not lists:
-            raise SystemExit(f"{folder} holds no core file")
+        lists, _ = core_lists(outs[size], size)
         for place in tables[size].injections:
             core = bbs.core_of(place["column"], place["row"])
             if core not in lists:
@@ -158,10 +181,16 @@ def main() -> None:
         print("\n".join(wanted(bbs.rule_sizes(Path(args[1])))))
     elif args[:1] == ["long"] and len(args) > 1:
         long_search(args[1:])
-    elif len(args) >= 3 and args[0] == "table" and all("=" in a for a in args[2:]):
-        outs = {int(a.split("=", 1)[0]): Path(a.split("=", 1)[1]) for a in args[2:]}
+    elif len(args) >= 3 and args[0] == "table" and all("=" in a for a in args[2:] if a != "--check"):
+        check = args[-1] == "--check"
+        outs = {int(a.split("=", 1)[0]): Path(a.split("=", 1)[1]) for a in args[2:] if a != "--check"}
         folder = Path(args[1])
-        (folder / "forced-injections.tsv").write_text(table(bbs.rule_sizes(folder), outs))
+        sizes = bbs.rule_sizes(folder)
+        for name, text in (("forced-injections.tsv", table(sizes, outs)), ("forced-sources.tsv", sources(sizes, outs))):
+            if not check:
+                (folder / name).write_text(text)
+            elif (folder / name).read_text() != text:
+                raise SystemExit(f"{name} differs from its recomputation")
     elif args[:1] == ["paired"] and len(args) in (2, 3) and args[2:] in ([], ["--check"]):
         folder = Path(args[1])
         for name, text in paired(folder).items():

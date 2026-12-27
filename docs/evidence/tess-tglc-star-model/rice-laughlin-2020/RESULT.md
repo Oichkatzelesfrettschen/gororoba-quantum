@@ -291,7 +291,8 @@ other places and shifts at candidates 8 to 10 and are not read. The background r
 3 days, which takes a part of the light of a slow source (0.8 to 1.0 px a day at candidates 9 and 11); the
 injected copies pass through the same background, so the reach includes that loss. A square of even side holds
 one pixel more below and to the left of the place, and the two directions differ by one translate at candidate 9.
-The frames are those of the paper.
+The check binds each score file to its square, plan, flux scale, sign and null; a score itself recomputes only
+from the frames on a card, and the commit holds its bytes. The frames are those of the paper.
 
 ## Provenance
 

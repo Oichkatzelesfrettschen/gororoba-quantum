@@ -620,7 +620,8 @@ Record: [PREDICTION.md](PREDICTION.md), record 23. The grid7 pass of the cores t
 the engine of the branch; [forced_injection_scores.py](forced_injection_scores.py) table and paired write
 `forced-injections.tsv`, `paired-forced.tsv` and `missing-forced.tsv` into [tables/](tables/) and
 [tables-ccd4/](tables-ccd4/), and `paired --check` recomputes the last two. The core files stay outside the
-repository. No new random input.
+repository; `forced-sources.tsv` names each one read by its sha256 and its rows, and `table --check` with the
+core folders compares both tables with them. No new random input.
 
 | | Prediction | CCD 3 | CCD 4 | Outcome |
 |---|---|---|---|---|

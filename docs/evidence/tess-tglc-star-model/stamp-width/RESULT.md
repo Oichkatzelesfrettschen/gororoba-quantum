@@ -72,12 +72,13 @@ source-like.
   neighbor of a forward peak as a statistic before its rates on injections and known bodies were read: a forward
   peak of this CCD has one within 10 px with a share of 0.137, an injection peak with 0.024, and none of six known
   bodies has one within 28 px.
-- **A detected body and the open candidate of camera 1 CCD 3 look like point sources.** In the retained stamps of
+- **An aside without a control: a detected body and the open candidate of camera 1 CCD 3 look like point sources.** In the retained stamps of
   that CCD ([stamps.tsv](../blind-s19-ccd3/V4/shape/stamps.tsv)), 470443 (2007 XV50), found at snr 8.35, has a width
   of 0.56 px (w 0.88), a chi-square of 2.8 and a centroid 0.30 px off, and the unidentified peak at (1433, 1998),
   snr 7.66, has 0.49 px (w 0.94), 1.4 and 0.37 px; its nearest reversed peak lies 19 px away. The peak at
   (213, 1966) has w 3.51, a chi-square of 1,137 and a centroid 1.21 px off, with a reversed peak 6.7 px away. One
-  body and two candidates, compared after the fact.
+  body and two candidates, compared after the fact across two cameras, two point-spread functions and unlike
+  scores; it illustrates the two shapes and weighs nothing.
 - **The orbit contrast of (213, 1966)** reads about 2 to 1 for the source side
   ([orbit-split-contrast](../orbit-split-contrast/RESULT.md)). The peak stays open on the registered width and
   contrast rules; the chance expectation of a larger forward peak is 0.59.
