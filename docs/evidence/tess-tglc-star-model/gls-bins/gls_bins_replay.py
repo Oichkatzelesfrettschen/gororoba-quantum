@@ -95,7 +95,7 @@ def check(study: Path) -> list[str]:
             failures.append(f"digest of {name}")
     present = {p.name for p in here.iterdir() if p.suffix in (".npz", ".tsv")} - {"manifest.tsv"}
     failures += [f"{name} is unlisted or absent" for name in sorted(present ^ listed)]
-    for source, path in by_source.items():
+    for path in by_source.values():
         if path.suffix != ".npz":
             continue
         with np.load(path) as arrays:

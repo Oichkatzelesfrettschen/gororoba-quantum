@@ -16,8 +16,8 @@ The five `.tsv` files are track tables of ED138 runs that no other directory hol
 ED138 has no file, since its 140 pixel square leaves the science pixels.
 
 ```sh
-"$PYTHON" -B docs/evidence/tess-tglc-star-model/gls-bins/replay.py              # 5 score tables, 15 track tables
-"$PYTHON" -B docs/evidence/tess-tglc-star-model/gls-bins/replay.py --self-test  # ten damaged copies, each refused
+"$PYTHON" -B docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py              # 5 score tables, 15 track tables
+"$PYTHON" -B docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test  # ten damaged copies, each refused
 ```
 
 The replay recomputes four robust tables and the flux combination at their printed digits, and 15 track tables to 1e-9

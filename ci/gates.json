@@ -9792,6 +9792,14 @@
       "replays": [
         "docs/evidence/tess-tglc-star-model/known-body-gate/verdict.txt"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test",
+      "name": "core-tess-gls-bins",
+      "seconds": 17,
+      "workers": 1
     }
   ],
   "excluded": [
