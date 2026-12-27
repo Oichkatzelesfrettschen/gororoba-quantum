@@ -149,6 +149,56 @@ def test_night_permutations_repeat_and_move_whole_nights():
         require(all(len(t) == 1 for t in taken) and sorted(t.pop() for t in taken) == grid.NIGHTS)
 
 
+def test_the_frames_of_a_night_take_the_source_night_in_order():
+    frames = [frame(float(i), night=f"2018010{n}") for i, n in enumerate((1, 1, 1, 2, 2, 3, 4, 4))]
+    grid = grid_of(frames, half=(5, 5))
+    # Indexed by the source night, then by the frame count of the night that takes its places.
+    expected = {
+        "20180101": {3: [0, 1, 2], 2: [0, 1], 1: [0]},
+        "20180102": {3: [3, 4, 3], 2: [3, 4], 1: [3]},
+        "20180103": {3: [5, 5, 5], 2: [5, 5], 1: [5]},
+        "20180104": {3: [6, 7, 6], 2: [6, 7], 1: [6]},
+    }
+    cycled = False
+    for p in route_mod.night_perms(grid, region.null_seed(), n=20):
+        for members in grid.MEMBERS:
+            source = str(grid.NIGHT[p[members[0]]])
+            require(p[members].tolist() == expected[source][len(members)])
+            cycled = cycled or (len(members) == 3 and source in ("20180102", "20180104"))
+    require(cycled)
+
+
+def control_table():
+    """Controls with distinct maxima: the even translates hold both the smallest and the largest value."""
+    ctl = {k: {"max": 5.0 + 0.01 * i, "share_tracks_with_weight": 1.0} for i, k in enumerate(route_mod.ODD)}
+    even = [k for k in route_mod.KS if k not in route_mod.ODD]
+    ctl.update({k: {"max": 9.0 if k == even[0] else 1.0, "share_tracks_with_weight": 1.0} for k in even})
+    return ctl
+
+
+def test_the_threshold_is_the_largest_maximum_of_the_odd_translates():
+    threshold, odd, admitted = region.threshold_of(control_table())
+    require(threshold == 5.0 + 0.01 * 13 and min(odd) == 5.0 and len(odd) == 14 and admitted == route_mod.KS)
+
+
+def test_the_threshold_needs_every_odd_translate_admitted():
+    ctl = control_table()
+    even = next(k for k in route_mod.KS if k not in route_mod.ODD)
+    ctl[even]["share_tracks_with_weight"] = 0.89
+    threshold, odd, admitted = region.threshold_of(ctl)
+    require(len(odd) == 14 and even not in admitted)
+    ctl[route_mod.ODD[0]]["share_tracks_with_weight"] = 0.89
+    with pytest.raises(ValueError, match="13 of 14 odd translates"):
+        region.threshold_of(ctl)
+
+
+def test_distinct_drops_tracks_within_10_arcsec_of_a_listed_one():
+    rel = np.zeros((3, 2, 2))
+    rel[:, :, 0] = np.array([0.0, 5.0, 15.0])[:, None] / route_mod.SCALE
+    found, above = region.distinct(None, rel, np.array([9.0, 8.0, 7.0]), 6.0)
+    require(found == [(0, 9.0), (2, 7.0)] and above == 3)
+
+
 def test_the_family_covers_the_domain_within_its_radius():
     deriv = np.zeros((6, 2, 2))
     for k, size in enumerate((2.0, 1.6, 1.3, 1.1)):

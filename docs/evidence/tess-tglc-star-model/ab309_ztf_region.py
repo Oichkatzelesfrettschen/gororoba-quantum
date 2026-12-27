@@ -785,11 +785,14 @@ def control_sweep(grid, maps, rel, y, keep=None):
 def threshold_of(ctl):
     """The largest family maximum of the odd translates that have 0.9 of their tracks, and the admitted translates.
 
+    Raises ValueError when an odd translate is not admitted: the level of the read counts every odd translate.
     The "odd" half is ODD, alternate entries of the nonzero k: -13, -11, -9, -7, -5, -3, -1, 2, 4, 6, 8, 10, 12, 14.
     The "even" half is -14, -12, -10, -8, -6, -4, -2, 1, 3, 5, 7, 9, 11, 13.
     """
     admitted = [k for k in KS if ctl[k]["share_tracks_with_weight"] >= 0.9]
     odd = [ctl[k]["max"] for k in ODD if k in admitted]
+    if len(odd) < len(ODD):
+        raise ValueError(f"{len(odd)} of {len(ODD)} odd translates admitted")
     return max(odd), odd, admitted
 
 
