@@ -90,7 +90,7 @@ class RepeatedOnesTest(unittest.TestCase):
 
     def test_each_naive_replicate_recomputes_both_means(self) -> None:
         n, blocks = 1000, analyze.BLOCKS  # blocks of unequal size
-        rng = np.random.default_rng(7)
+        rng = np.random.default_rng(8332)  # index 0 of docs/evidence/anu_qrng/draw-2026-12-27T032845Z.json
         rate = 0.2 + 0.3 * np.arange(n) / n
         x = (rng.random(n) < rate).astype(np.uint8)
         z = (rng.random(n) < rate).astype(np.uint8)

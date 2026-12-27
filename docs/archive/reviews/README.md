@@ -531,3 +531,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [repeated-ones-lifetime/README.md](repeated-ones-lifetime/README.md) | agy, free opencode readers and the Advisor on the repeated 1 outcomes across consecutive circuits |
 | [plan-folders/README.md](plan-folders/README.md) | agy Helium and Neon, a free opencode reader, the hosted Codex round and the Advisor on the folder of open plans and its checks (PRs 1505 and 1513) |
 | [cross-survey-stack/reconciliation.md](cross-survey-stack/reconciliation.md) | agy Neon high, an OpenCode Zen free reader on the resolved head, then the Advisor, on the joint statistic of shift-and-stack sums from several surveys, its level from matched controls and its seed (PR 1519) |
+| [seed-repeated-ones/reconciliation.md](seed-repeated-ones/reconciliation.md) | agy Helium medium, two free OpenCode readers on the same head, then the Advisor, on a test seed moved into the seed ledger (PR 1524) |
