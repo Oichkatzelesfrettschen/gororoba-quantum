@@ -43,13 +43,46 @@ root sets have the same size. The largest matched root difference is below 1e-12
 mean is 0.5640 in the earlier cohort and 0.5767 in the later cohort. These are exploratory prefixes,
 and their difference does not by itself establish a difference in the population means.
 
+The [full record](spacing-full.json) covers 300 earlier and 600 later supports at dimension 256.
+Every exact and numerical root count agrees. The largest matched root difference is 1.201e-12.
+The eight policies agree on whether every ratio is defined. The matched all-root means are
+0.57265849 and 0.57959579 (standard errors 0.00232196 and 0.00181834). The retained compression
+with the norm level appended reproduces each all-root ratio within 1.001e-12 for these supports.
+Once both records include the norm level, the root policy leaves the observed difference intact.
+
+Half units occur in 29 of 300 earlier supports and 74 of 600 later supports. Standardizing both
+groups to the pooled half-unit membership reduces the difference from 0.006937 to 0.005197.
+This is a descriptive composition check. It leaves other support differences and sampling
+variation open.
+
 The border controls shuffle the border, pair or shuffle the sector blocks, or replace the sector blocks
 with norm-matched DIII matrices. The two fold donors differ only for the independent-fold comparison.
 The dense comparison uses the retained Gaussian and DIII streams. The repeated support indices are
 deterministic. No new random draw enters the calculation. In the bounded read DIII leaf substitution
 raises the mean in dimensions 512 and 1,024 by 0.0143 and 0.0171, with standard errors 0.0062 and
 0.0055. The one-layer control does not establish a complete explanation of the recursively nested
-model. The dense operand deficit and the alternative border and fold mechanisms remain testable.
+model.
+
+The full comparison uses 600, 400 and 200 samples at levels 8, 9 and 10. The values are paired
+mean changes in the gap ratio. Parentheses give the standard error across sample indices.
+
+| Control | 256 | 512 | 1,024 |
+|---|---:|---:|---:|
+| Replace the empirical border with a different sample's border | 0.00781 (0.00169) | 0.00974 (0.00156) | 0.00768 (0.00158) |
+| Make the donor folds independent | -0.00005 (0.00195) | 0.00112 (0.00166) | 0.00038 (0.00172) |
+| Replace empirical sector blocks with norm-matched DIII blocks | 0.01901 (0.00201) | 0.01963 (0.00178) | 0.01545 (0.00220) |
+| Dense operand minus the DIII control | -0.03584 (0.00197) | -0.04055 (0.00184) | -0.03939 (0.00207) |
+| Add half-unit coefficients minus overwriting them | 0.00030 (0.00168) | 0.00000 (0.00114) | -0.00029 (0.00113) |
+
+The predecessor nested-minus-split offsets are 0.00825, 0.01129 and 0.00810. The border
+replacement restores most of that scale in the one-layer control. Independent folds alone
+have a smaller measured effect, while replacing the empirical leaves overshoots at all three
+levels. These interventions isolate candidate mechanisms in a one-layer model. Interactions
+in the recursively nested model and the cause of the dense shortfall remain open.
+
+The full replay uses Python 3.14, NumPy 2.5.5, SciPy 1.18.1 and python-flint 0.9.0, with one BLAS
+thread per worker. Source SHA-256 bindings are in the projection. Use `--check` with the full
+record on the same numeric stack. The ordinary test lane only checks the bounded projection.
 
 The exact half-unit check finds the same reduced matrix for the real and imaginary half units after
 removing the e0 row and column. Before removal the two matrices differ in two entries. In the sector basis,
@@ -64,13 +97,14 @@ Jacobian of the kernel ratio. The model fits separate placement variances for th
 preparations, plus frame and residual components. It reports nominal profile intervals and repeats the
 fit after leaving out each placement. The five placements limit the precision of the variance estimates.
 
-The retained run uses one published timing window. The fit estimates placement variance at 0.614 with the fixed form and 0.0131 with random frames. Their nominal
+The fit estimates placement variance at 0.614 with the fixed form and 0.0131 with random frames.
+Their nominal
 profile intervals are [0.164, 3.944] and [0, 0.206]. The matched predecessor's spreads describe observed
 values, including counting uncertainty. The crossed estimates describe variance components under the fitted
 model and preserve the broad uncertainty from only five placements. Frame variance reaches the boundary
 at zero, with nominal upper limit 0.051.
 
-A binary shot-array index does not establish a
-wall-clock time for pyGSTi stability analysis. The November 30 Kingston case also requires matching
+The retained run uses one published timing window. A binary shot-array index does not establish
+a wall-clock time for pyGSTi stability analysis. The November 30 Kingston case also requires matching
 placement, routing and compiled circuits across its own epochs. Its circuit family differs from the
 five-placement echo case. No spectral drift interval follows from pooling those jobs.
