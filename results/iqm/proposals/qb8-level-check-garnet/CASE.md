@@ -58,7 +58,7 @@ The job is unread if levels 0 and 1 read less than 0.6 apart, or `prx_12` moves 
 
 ## Prediction and power
 
-`prediction.json` holds the readings of 400 simulated jobs for each of 42 settings: the cause, level 2 or an unmoved share that reads 0 or 1, two readings of level 2, and three kinds of noise between circuits. Each CZ gate moves 0.022 from level 0 to 1, the loss fitted to the coupler check. "Outside" joins both readings of that name.
+`prediction.json` holds the readings of 400 simulated jobs for each of 60 settings: the cause, level 2 or an unmoved share that reads 0 or 1, two readings of level 2, and three kinds of noise between circuits. Each CZ gate moves 0.022 from level 0 to 1, the loss fitted to the coupler check. "Outside" joins both readings of that name.
 
 | Cause | `pulses` | `cz-zeros` | `cz-ones` | `star-framed` |
 |---|---|---|---|---|
