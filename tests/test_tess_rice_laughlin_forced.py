@@ -25,6 +25,7 @@ from astropy.wcs import WCS
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/rice-laughlin-2020"))
 
+import published_shift_direction as psd  # noqa: E402
 import rice_laughlin_forced as rl  # noqa: E402
 
 from tess.blind_search import huber_kappa, matched_filter, score_images, shift_sum  # noqa: E402
@@ -554,6 +555,94 @@ class Tile(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(ValueError, refusal):
                         rl.read_tile(path, 3, 2)
+
+
+class PublishedShiftDirection(unittest.TestCase):
+    times = np.linspace(1816.1, 1841.0, 194)
+
+    def test_a_square_centered_on_the_place_holds_both_directions_and_the_midpoint_tile_one(self) -> None:
+        shift = np.array([36.0, 0.0])
+        side = 140
+        centered = psd.room(np.array([70.0, 70.0]), self.times, shift, side)
+        for name in psd.SIGNS:
+            members, at_place, translates = centered[name]
+            self.assertEqual((members, at_place), (13 * len(rl.RATES), 13 * len(rl.RATES)))
+            self.assertGreaterEqual(translates, psd.TRANSLATES)
+        # An 84 px tile centered on the midpoint of the mirror motion: the place lies half the shift from its center.
+        tile = psd.room(np.array([42.0 - 18.0, 42.0]), self.times, shift, rl.TILE)
+        self.assertGreater(tile["mirror"][2], 0)
+        self.assertEqual(tile["printed"][2], 0)
+        self.assertLess(tile["printed"][1], tile["mirror"][1])
+
+    def test_a_side_too_small_for_the_family_keeps_fewer_members_at_the_place(self) -> None:
+        small = psd.room(np.array([60.0, 60.0]), self.times, np.array([42.0, 3.0]), 120)
+        self.assertTrue(all(at_place < members for members, at_place, _ in small.values()))
+
+    def record(self, score: float, sign: int) -> dict[str, Any]:
+        controls = [
+            {"direction": d, "offset": [0, 8 * k], "score": 2.0 + 0.1 * k}
+            for d in ("forward", "reverse")
+            for k in range(0 if d == "reverse" else 1, 4)
+        ]
+        return {
+            "read": True,
+            "total": 1485,
+            "members": 1400,
+            "score": score,
+            "best_rate": [0, 0],
+            "controls": controls,
+            "sign": sign,
+        }
+
+    def result(self, number: int, direction: str, score: float, twin: float) -> dict[str, Any]:
+        sign = psd.SIGNS[direction]
+        injected = [
+            {"offset": [0, 8 * k], "factor": f, "score": 5.0, "exact_score": 5.0}
+            for k in range(1, 4)
+            for f in rl.FACTORS
+        ]
+        return {
+            "number": number,
+            "direction": direction,
+            "seconds": 12.3,
+            "injected": injected,
+            "families": {"matched": self.record(score, sign), "opposite": self.record(twin, -sign)},
+        }
+
+    def test_the_table_gives_each_direction_its_run_and_the_other_runs_score_of_the_same_tracks(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            scores = Path(folder) / "direction" / "scores"
+            scores.mkdir(parents=True)
+            (scores / "08-printed.json").write_text(json.dumps(self.result(8, "printed", 3.1, 1.9)))
+            (scores / "08-mirror.json").write_text(json.dumps(self.result(8, "mirror", 1.9, 3.1)))
+            (scores / "09-printed.json").write_text(json.dumps(self.result(9, "printed", 2.25, 2.2)))
+            lines = [line.split("\t") for line in psd.direction_table(Path(folder)).splitlines()]
+            self.assertEqual(tuple(lines[0]), psd.DIRECTION_COLUMNS)
+            rows = [dict(zip(lines[0], line, strict=True)) for line in lines[1:]]
+            self.assertEqual(
+                [(r["number"], r["direction"]) for r in rows], [("8", "mirror"), ("8", "printed"), ("9", "printed")]
+            )
+            self.assertEqual([r["sign"] for r in rows], ["-1", "1", "1"])
+            self.assertEqual([r["other_run_score"] for r in rows], ["1.900", "3.100", "-"])
+            self.assertEqual([r["verdict"] for r in rows], ["contradicts", "confirms", "undecided"])
+            self.assertEqual(rows[0]["members_kept"], "1400")
+            unread = self.result(10, "printed", 2.0, 2.0)
+            unread["families"]["matched"]["read"] = False
+            (scores / "10-printed.json").write_text(json.dumps(unread))
+            with self.assertRaisesRegex(SystemExit, "not read"):
+                psd.direction_table(Path(folder))
+
+    def test_a_candidate_of_another_ccd_and_a_field_of_another_ccd_are_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            header = "number\tcamera\tccd\tbaseline\n"
+            (out / "published.tsv").write_text(header + "8\t3\t2\tpoly\n14\t3\t3\tpoly\n")
+            self.assertEqual(psd.row_of(out, 8)["ccd"], "2")
+            with self.assertRaisesRegex(SystemExit, "not on camera 3 CCD 2"):
+                psd.row_of(out, 14)
+            (out / "field.json").write_text(json.dumps({"sector": 19, "camera": 1, "ccd": 4}))
+            with self.assertRaisesRegex(SystemExit, "not the binned field"):
+                psd.frame_of(out)
 
 
 if __name__ == "__main__":
