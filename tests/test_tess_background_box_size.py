@@ -525,6 +525,83 @@ class SizeRule(unittest.TestCase):
         self.assertEqual(bbs.choose({**chain, (11, 15): (0.02, 0.01)}), 9)
         self.assertEqual(bbs.choose({**chain, (7, 9): (0.03, 0.01)}), 7)
 
+    def test_the_rule_at_its_edges(self) -> None:
+        two = {(7, 15): (0.04, 0.01), (9, 15): (0.03, 0.01)}
+        # A lead of T_TIE errors exactly holds; a hair under it yields to the larger size.
+        self.assertEqual(bbs.choose({**two, (7, 9): (0.008, 0.004)}), 7)
+        self.assertEqual(bbs.choose({**two, (7, 9): (0.00799, 0.004)}), 9)
+        # Equal gains start from the larger size, which then has no larger passing size to yield to.
+        level = {(7, 15): (0.04, 0.01), (9, 15): (0.04, 0.01), (7, 9): (0.02, 0.004)}
+        self.assertEqual(bbs.choose(level), 9)
+
+    def test_a_pixel_outside_the_search_cores_is_refused(self) -> None:
+        self.assertEqual(bbs.core_of("2092", "2048"), "7,7")
+        for column, row in (("44", "1"), ("2093", "1"), ("45", "0"), ("45", "2049")):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                bbs.core_of(column, row)
+
+    def test_missing_injections_are_put_back_under_the_stated_conventions(self) -> None:
+        small = bbs.Size(
+            [place(45, 1, "8.000"), place(300, 256, "6.000"), place(301, 1, "nan"), place(301, 2, "9.000")],
+            [],
+            [],
+            [{"core": "0,0", "value": "6.0"}, {"core": "1,0", "value": "5.0"}],
+        )
+        base = bbs.Size(
+            [place(45, 1, "4.000"), place(300, 256, "3.000"), place(301, 1, "5.000"), place(301, 2, "3.000")],
+            [],
+            [],
+            [{"core": "0,0", "value": "3.0"}, {"core": "1,0", "value": "5.0"}],
+        )
+        # Core 1,0 holds an injection the larger size alone scores: it takes the score given at the smaller.
+        gains, counts = bbs.filled_gains(small, base, 2.5)
+        self.assertEqual(counts, [0, 1, 0])
+        self.assertAlmostEqual(gains[0], 0.0, places=12)
+        self.assertAlmostEqual(gains[1], (math.log(2.5 / 5.0) + math.log(3.0)) / 2.0, places=12)
+        # Read the other way the first size alone scores it, and it takes the smallest score of the second table, 6.
+        gains, counts = bbs.filled_gains(base, small, 2.5)
+        self.assertEqual(counts, [1, 0, 0])
+        self.assertAlmostEqual(gains[1], (math.log(5.0 / 6.0) + math.log(3.0 / 9.0)) / 2.0, places=12)
+        # An injection neither size scores counts as no net gain, whatever the reversed maxima of its core.
+        blank = base._replace(injections=[place(45, 1, "4.000"), place(300, 256, "3.000"), place(301, 1, "nan")])
+        gains, counts = bbs.filled_gains(small._replace(injections=small.injections[:3]), blank, 2.5)
+        self.assertEqual((counts, gains[1]), ([0, 0, 1], 0.0))
+        cells = dict(
+            zip(bbs.MISSING_COLUMNS, bbs.missing({7: small, 15: base}).splitlines()[1].split("\t"), strict=True)
+        )
+        self.assertEqual(
+            [cells[k] for k in ("box_px", "against_px", "bar", "only_box", "only_against", "neither", "tip_score")],
+            ["7", "15", "2.30", "0", "1", "0", "none"],
+        )
+        self.assertEqual((cells["net_gain"], cells["t"]), (f"{math.log(3.0) / 2:+.4f}", "+1.00"))
+        self.assertEqual(cells["gain_by_injection"], f"{math.log(3.0) / 3:+.4f}")
+        self.assertEqual(cells["gain_floor"], f"{(math.log(6.0 / 5.0) + math.log(3.0)) / 4:+.4f}")
+        self.assertEqual(cells["floor"], "6.000")
+
+    def test_the_retained_missing_tables_are_the_recomputation_and_the_tip_is_where_t_meets_the_bar(self) -> None:
+        for folder, tips in (
+            (TABLES, {("7", "15"): "under", ("7", "9"): "3.69"}),
+            (TABLES.with_name("tables-ccd4"), {("7", "15"): "2.80", ("9", "15"): "3.00", ("7", "9"): "4.12"}),
+        ):
+            tables = bbs.load(folder)
+            text = bbs.missing(tables)
+            self.assertEqual((folder / "paired-missing.tsv").read_text(), text)
+            rows = [dict(zip(bbs.MISSING_COLUMNS, line.split("\t"), strict=True)) for line in text.splitlines()[1:]]
+            found = {(r["box_px"], r["against_px"]): r for r in rows}
+            for pair, tip in tips.items():
+                self.assertEqual(found[pair]["tip_score"], tip, pair)
+                if tip == "under":
+                    continue
+                size, other, bar = int(pair[0]), int(pair[1]), float(found[pair]["bar"])
+                under = bbs.student(*bbs.mean_error(bbs.filled_gains(tables[size], tables[other], float(tip))[0]))
+                above = bbs.student(
+                    *bbs.mean_error(bbs.filled_gains(tables[size], tables[other], float(tip) + 0.01)[0])
+                )
+                self.assertTrue(under < bar <= above, (pair, under, above))
+            # The rule's choice stands with the missing injections at the floor: 7 passes and leads 9 on both CCDs.
+            self.assertGreaterEqual(float(found["7", "15"]["t_floor"]), bbs.T_PASS)
+            self.assertGreaterEqual(float(found["7", "9"]["t_floor"]), bbs.T_TIE)
+
     def test_a_size_outside_the_family_is_scored_and_never_taken(self) -> None:
         outside = {(5, 15): (0.09, 0.01), (7, 15): (0.04, 0.01), (5, 7): (0.05, 0.01)}
         self.assertEqual(bbs.choose(outside), 7)
@@ -545,11 +622,12 @@ class SizeRule(unittest.TestCase):
         )
         self.assertEqual(bbs.student(1.0, math.inf), 0.0)
 
-    def test_the_pass_level_is_students_point_for_a_family_of_four_at_five_percent(self) -> None:
+    def test_the_pass_level_is_students_one_sided_point_at_one_part_in_eighty(self) -> None:
         from scipy import stats
 
-        point = float(stats.t.ppf(1.0 - 0.05 / 4.0, 62))
-        self.assertTrue(point < bbs.T_PASS < point + 0.01, point)
+        for freedom in (62, 63):
+            point = float(stats.t.ppf(1.0 - 0.0125, freedom))
+            self.assertTrue(point < bbs.T_PASS < point + 0.01, point)
         self.assertAlmostEqual(bbs.DETECTABLE, float(stats.norm.ppf(0.95) + stats.norm.ppf(0.8)), places=3)
 
     def test_the_retained_rule_tables_are_the_recomputation_and_take_seven_on_both_ccds(self) -> None:
@@ -568,6 +646,7 @@ class SizeRule(unittest.TestCase):
             cells = {line.split("\t")[0]: line.split("\t") for line in shares.splitlines()}
             took = dict(zip(cells["world"], cells["observed"], strict=True))
             self.assertGreaterEqual(float(cells["null"][2]), null_floor)
+            self.assertGreaterEqual(float(cells[bbs.SIGN_WORLD][2]), null_floor)
             self.assertGreater(float(took["took_7"]), 0.6)
             self.assertNotIn("took_5", took)
             self.assertEqual(float(cells["7 px raised 0.04"][cells["world"].index("took_7")]) > 0.98, True)
@@ -577,7 +656,11 @@ class SizeRule(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             for path in second.glob("*-b*.tsv"):
                 (Path(scratch) / path.name).write_text(path.read_text())
-            for command, name in (("paired", "paired-core.tsv"), ("calibrate", "rule-calibration.tsv")):
+            for command, name in (
+                ("paired", "paired-core.tsv"),
+                ("calibrate", "rule-calibration.tsv"),
+                ("missing", "paired-missing.tsv"),
+            ):
                 self.run_main(command, scratch)
                 self.assertEqual((Path(scratch) / name).read_text(), (second / name).read_text())
                 self.run_main(command, scratch, "--check")
@@ -604,19 +687,23 @@ class Pilot(unittest.TestCase):
     HEADER = "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\n"
 
     def search(self, out: Path, variant: str, scale: float) -> None:
-        """Core files of cores 0,0 and 1,0: one grid7 peak at each injection, a larger robust peak beside the first,
-        a farther snr peak, and reversed maxima; shell files that no command may read."""
+        """Core files of cores 0,0 and 1,0. The peak of the first injection lies at NEAR_IN pixels exactly, a larger
+        snr peak a little beyond it, a smaller one on the place and a larger robust peak beside it; the reversed pass
+        holds a larger robust peak too; shell files that no command may read."""
         peaks = {
             "grid7": {
                 "0-0": [
-                    ("snr", 6.0 * scale, 100, 50),
+                    ("snr", 6.0 * scale, 102, 50),
                     ("robust", 99.0, 100, 50),
-                    ("snr", 9.0, 103, 50),
-                    ("snr", 5.0, 101, 51),
+                    ("snr", 9.0, 102, 51),
+                    ("snr", 5.0, 100, 50),
                 ],
                 "1-0": [("snr", 7.0 * scale * scale, 400, 60)],
             },
-            "reverse": {"0-0": [("snr", 5.0, 80, 80), ("snr", 5.5, 90, 90)], "1-0": [("snr", 6.5, 380, 80)]},
+            "reverse": {
+                "0-0": [("snr", 5.0, 80, 80), ("snr", 5.5, 90, 90), ("robust", 99.0, 85, 85)],
+                "1-0": [("snr", 6.5, 380, 80)],
+            },
         }
         for mode, cores in peaks.items():
             folder = out / f"search3-{variant}-{mode}"
@@ -694,7 +781,11 @@ class Pilot(unittest.TestCase):
             with mock.patch("builtins.print"):
                 with mock.patch.object(sys, "argv", ["x", "subset", str(out), "V4b13", str(tables), "13"]):
                     bbs.main()
-                with mock.patch.object(sys, "argv", ["x", "pilot", str(tables)]):
+                # A run without a control size writes its tables and fails.
+                with (
+                    mock.patch.object(sys, "argv", ["x", "pilot", str(tables)]),
+                    self.assertRaisesRegex(SystemExit, "no control size"),
+                ):
                     bbs.main()
             gain = (tables / "pilot" / "pilot-gain.tsv").read_text().splitlines()[1:]
             # The run holds cores 0,0 and 1,0; the third core of the retained table, with a gain of 3, stays out.
@@ -707,8 +798,9 @@ class Pilot(unittest.TestCase):
             for name, text in texts.items():
                 self.assertEqual((folder / "pilot" / name).read_text(), text, f"{folder.name}/{name}")
             controls = [line.split("\t") for line in texts["pilot-controls.tsv"].splitlines()[1:]]
-            self.assertTrue(controls)
+            self.assertEqual(bbs.failed_controls(texts["pilot-controls.tsv"]), [])
             for size, cores, maxima, injections, equal in controls:
+                self.assertGreater(int(cores), 0, f"{folder.name} control at {size}")
                 self.assertEqual((cores, injections), (maxima, equal), f"{folder.name} control at {size}")
             runs = [line.split("\t") for line in texts["pilot-gain.tsv"].splitlines()[1:]]
             self.assertEqual({row[3] for row in runs}, {"16"})
@@ -723,6 +815,27 @@ class Pilot(unittest.TestCase):
     def test_subset_refuses_an_output_without_a_pass(self) -> None:
         with tempfile.TemporaryDirectory() as scratch, self.assertRaisesRegex(ValueError, "grid7"):
             bbs.subset(Path(scratch), "V4b13", [])
+
+    def test_subset_refuses_passes_that_hold_different_cores(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            self.search(Path(scratch), "V4b13", 1.0)
+            (Path(scratch) / "search3-V4b13-reverse" / "core-1-0.tsv").unlink()
+            with self.assertRaisesRegex(ValueError, "different cores"):
+                bbs.subset(Path(scratch), "V4b13", [])
+
+    def test_a_control_fails_where_a_value_differs_or_no_core_or_no_control_is_read(self) -> None:
+        head = "\t".join(bbs.CONTROL_COLUMNS) + "\n"
+        self.assertEqual(bbs.failed_controls(head + "15\t2\t2\t8\t8\n7\t1\t1\t4\t4\n"), [])
+        self.assertEqual(bbs.failed_controls(head + "15\t2\t1\t8\t8\n7\t1\t1\t4\t3\n"), ["15", "7"])
+        self.assertEqual(bbs.failed_controls(head + "15\t0\t0\t0\t0\n"), ["15"])
+        self.assertEqual(bbs.failed_controls(head), ["no control size"])
+
+    def test_pilot_sizes_that_hold_different_cores_are_refused(self) -> None:
+        tables = bbs.load(TABLES)
+        one = bbs.Size([], [], [], [{"core": "0,0", "value": "6.0"}])
+        other = bbs.Size([], [], [], [{"core": "1,0", "value": "6.0"}])
+        with self.assertRaisesRegex(ValueError, "different cores"):
+            bbs.pilot(tables, {13: one, 17: other})
 
 
 class PeakTables(unittest.TestCase):

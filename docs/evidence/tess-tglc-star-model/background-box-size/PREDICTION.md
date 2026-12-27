@@ -548,3 +548,10 @@ left its removal to line 2. The last reviewer also found that the line on known 
   in 0.653 and 0.886, 9 in 0.327 and 0.076, and 11 in 0.021. The lines with 7 raised by 0.02 and 0.04 are unchanged.
 - The prediction for the next CCD read whole stands as written.
 
+### Note on the amendment: the radius of the known-body condition (2026-12-27T04:45:45Z)
+
+Written after the sixteen-core run was scored and before any read of the condition. The amendment names two reads that
+differ: a forward peak within 4 pixels, and the admit tables, whose known-body column takes a peak within 2.0 pixels
+(near_in of the engine). The condition stands as written, at 4 pixels, the radius record 9 gives an injection, and is read
+from the forward peak files of the two passes; a body the admit column lists passes it. No size has been proposed, so no
+read so far rests on either radius.

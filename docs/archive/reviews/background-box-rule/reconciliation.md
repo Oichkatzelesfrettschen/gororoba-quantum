@@ -59,3 +59,33 @@ proposes a size; and the amendment is stamped before a CCD is read for the rule.
 result state the injections counted at each size, since an injection without a positive score at both sizes leaves
 the pair and that loss falls on the sizes that score lower.
 
+## Review of the change: first reader
+
+agy on Neon high read the diff of the pull request at its first head on the brief
+[brief-change.md](brief-change.md): eleven claims with their falsifiers. It recomputed the retained tables to fourteen
+places, ran 24 mutations and six null constructions. Each finding and its disposition:
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The core label matches the engine on every retained row; a pixel outside the cores gets a label without complaint | survives as a hardening: `core_of` refuses a pixel outside the 8 by 8 cores, with a test |
+| 2 | The statistic and its error recompute; the spread between cores shows no spatial correlation (Moran's I within 0.08 of zero, block errors 0.7 to 1.1 of the reported ones); CCD 4 reads 63 cores, and weighting by injection lowers its gain | survives: the result names the 63 cores and gives the injection-weighted gains (+0.0417, +0.0331) from the new table |
+| 3 | Dropping injections without a score at either size selects on the score: 34 of 256 on CCD 4 at 7 against 15, and bounds built by the reader bring the CCD 4 gain and the lead of 7 over 9 under their bars | survives in substance. `missing` writes paired-missing.tsv: the gains with those injections put back under stated conventions, and the score the injections seen at the larger size alone would need for the result to fail (2.80 against a smallest listed score of 4.72 for the CCD 4 pass; 4.12 for its lead over 9). The reader's "moderate" bounds rest on scores it chose (3.5), which no table supports or excludes; forced scores at the injected places would decide, and no table holds them |
+| 4a | The amendment asks for a forward peak within 4 pixels and cites admit tables that match within 2; the result says record 12 found the condition met, and record 12 read three bodies | survives: a dated note to the record keeps 4 pixels and names the read; the result says the condition is open on both CCDs |
+| 4b | The rule can move from 7 past 9 to 11 where 7 leads 9 and 9 leads 11 | refuted for gains that add. With g(7,11) = g(7,9) + g(9,11) on the same cores the error of the sum is at most the sum of the errors, so two leads of 2.0 errors give a lead of 2.0 or more; the reader's example takes an error of 0.012 for a sum whose parts have 0.004 each. Dropped injections break the sum by at most 0.035 on a few cores |
+| 4c | The comment cites 62 degrees of freedom; a test name speaks of a family of four | survives: comment and test read 63 and 62; the test is named for the level |
+| 5 | The calibration holds under five other nulls of the reader's (largest false-take share 0.032) and the seed is used once | survives: a sign-flip null joins the retained calibration as its last row (0.980 and 0.986 kept); the earlier rows keep their bytes |
+| 6 | The order of the amendment and the run rests on unsigned local commits | survives, narrowed: the hosting service logs the pushes (record 20 at 02:54:52Z, the amendment at 03:20:31Z). The result states which passes had ended by then and what rests on the amendment's own statement |
+| 7 | `pilot --check` passes with a failed control; a retained row could read a core that one run size lacks; `subset` drops a core one pass lacks | survives: the command exits nonzero on a failed or absent control, `pilot` refuses run sizes with different cores, `subset` refuses passes with different cores; tests for each |
+| 8 | The four predictions are scored as written | survives; the result gives t of (d). The reader adds that the intervals of (a), (c) and (d) hold zero, and the result says so |
+| 9 | Result text: the lead of 7 over 9 overstated on CCD 3, "in the bulk of the null", "falls with every step", 64 cores for CCD 4, four stale lines | survives: each sentence rewritten against its table |
+| 10 | Mutations of the near-in radius, of the statistic filter on the reversed pass and of two edges of the rule pass the tests | survives: the fixture puts the peak at the radius exactly with a larger one a little beyond and a robust row in the reversed pass; edge cases of the rule at a lead of 2.0 errors and at equal gains |
+| 11 | The calibration loop runs 0.5 s serially against the 100 ms rule; the retained replays carry no audit marker | survives for the loop: the resamplings are drawn first and the worlds map through the pool, with the same bytes. The marker is a boundary: the file's retained replays predate this change without it, and the file runs in 2.5 s |
+
+Beyond the claims the reader derived that white noise on a flat background predicts a loss at every smaller box (-0.048
+at 7 by 7 for a median, by simulation) with the optimum at the largest box, the opposite of the measurement; a background
+with a correlated part (a share of 0.15 of the variance at a length of 2.5 pixels) fits the nine sizes of CCD 3 to
+0.004 and puts the optimum at 7. That is the reader's fit of two parameters to nine values and is carried as a
+hypothesis, with its test a direct measurement of the autocovariance of the residual frames. It also showed that the
+correlation of 0.58 between the gain of a core and its 15 by 15 maximum is sqrt((1 - rho) / 2) for maxima of equal
+spread; the result now states it, with the share of the sixteen-core swing it accounts for (a quarter to a third, less
+than the reader's reading that it drives the swing).

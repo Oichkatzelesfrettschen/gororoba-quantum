@@ -7,6 +7,7 @@ Usage: python background_box_size.py faint ENGINE_ARGS...
        python background_box_size.py law TABLES [--check]
        python background_box_size.py paired TABLES [--check]
        python background_box_size.py calibrate TABLES [--check]
+       python background_box_size.py missing TABLES [--check]
        python background_box_size.py subset OUT VARIANT TABLES SIZE
        python background_box_size.py pilot TABLES [--check]
 
@@ -49,15 +50,19 @@ the sizes of FAMILY the rule takes the passing one of largest gain and then move
 not lead by t of T_TIE in the gain of the smaller over the larger; with no passing size the reference stays; a size
 outside FAMILY is scored and never taken. calibrate writes
 TABLES/rule-calibration.tsv: the share of DRAWS resamplings of the cores (generator seeded with CALIBRATION_SEED) in
-which the rule takes each size, in the worlds of calibration(). subset writes, for the cores a search of some cores
+which the rule takes each size, in the worlds of calibration(). missing writes TABLES/paired-missing.tsv: the pairs
+of paired-core.tsv with the injections that lack a positive score at one size or both put back under the stated
+conventions of missing(). subset writes, for the cores a search of some cores
 left in OUT under VARIANT, TABLES/pilot/injections-grid7-bSIZE.tsv and TABLES/pilot/reverse-core-maxima-bSIZE.tsv:
 the peak of an injection is the largest snr peak of the grid7 pass within NEAR_IN pixels of its place, as admit3
 takes it. pilot writes TABLES/pilot/pilot-gain.tsv, the net gain of every pilot size over the retained reference and
 over the retained LIFTED size on the pilot's cores, with the effect a one-sided test at 0.05 detects with power 0.8, and
-TABLES/pilot/pilot-controls.tsv, the pilot sizes TABLES also holds against those retained tables value by value.
+TABLES/pilot/pilot-controls.tsv, the pilot sizes TABLES also holds against those retained tables value by value; the
+command exits nonzero where a control value differs or the run holds no control.
 
 tables and trace read their gzipped peak tables through the process pool, one file a worker from two files up. The
-whole serial run of score over five sizes of 256 injections takes 6 ms on the build host.
+whole serial run of score over five sizes of 256 injections takes 6 ms on the build host. calibrate draws every
+resampling first, in the generator's order, and maps the worlds through the pool (serial: 0.5 s for five sizes).
 """
 
 import csv
@@ -89,11 +94,11 @@ KEY = ("column", "row", "factor_of_0.91_e_s", "delta_au")
 EULER = 0.5772156649015329
 # The first science column and row of a CCD and the side of a search core: core I,J of the engine holds the columns
 # FIRST_COLUMN + CORE_PX I onward and the rows FIRST_ROW + CORE_PX J onward.
-FIRST_COLUMN, FIRST_ROW, CORE_PX = 45, 1, 256
+FIRST_COLUMN, FIRST_ROW, CORE_PX, CORES_A_SIDE = 45, 1, 256, 8
 # The radius within which admit3 takes a peak as the peak of an injection (near_in of blind_search_ccd.py).
 NEAR_IN = 2.0
-# Student's one-sided 0.0125 point at 62 degrees of freedom is 2.297; over the three sizes of FAMILY the level is at
-# most 0.0375.
+# Student's one-sided 0.0125 point is 2.296 at 63 degrees of freedom (64 cores) and 2.297 at 62; over the three sizes
+# of FAMILY the level is at most 0.0375.
 T_PASS = 2.30
 T_TIE = 2.0
 # The sizes the rule may take (record 20 as amended); 5 by 5 is scored and stays outside.
@@ -138,6 +143,24 @@ PAIRED_COLUMNS = (
     "t_over_larger",
     "chosen",
 )
+MISSING_COLUMNS = (
+    "box_px",
+    "against_px",
+    "bar",
+    "only_box",
+    "only_against",
+    "neither",
+    "net_gain",
+    "t",
+    "gain_by_injection",
+    "gain_floor",
+    "t_floor",
+    "tip_score",
+    "floor",
+)
+# The lowest score the scan of missing() gives an injection that the smaller box does not list, and its step.
+TIP_LOWEST, TIP_STEP = 1.0, 0.01
+SIGN_WORLD = "null, signs flipped"
 PILOT_COLUMNS = ("box_px", "against_px", "source", "cores", "injections", "net_gain", "error", "t", "detectable")
 CONTROL_COLUMNS = ("box_px", "cores", "maxima_equal", "injections", "scores_equal")
 LAW_COLUMNS = (
@@ -368,7 +391,10 @@ def threshold_law(tables: dict[int, Size]) -> str:
 
 def core_of(column: str, row: str) -> str:
     """The engine's label of the search core that holds a science pixel."""
-    return f"{(int(column) - FIRST_COLUMN) // CORE_PX},{(int(row) - FIRST_ROW) // CORE_PX}"
+    i, j = (int(column) - FIRST_COLUMN) // CORE_PX, (int(row) - FIRST_ROW) // CORE_PX
+    if not (0 <= i < CORES_A_SIDE and 0 <= j < CORES_A_SIDE):
+        raise ValueError(f"pixel ({column}, {row}) lies outside the {CORES_A_SIDE} by {CORES_A_SIDE} search cores")
+    return f"{i},{j}"
 
 
 def core_gains(table: Size, base: Size) -> tuple[dict[str, float], int]:
@@ -447,11 +473,109 @@ def paired(tables: dict[int, Size]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def rule_shares(
+    item: tuple[dict[tuple[int, int], list[float]], list[list[int]], bool, tuple[int, ...]],
+) -> list[float]:
+    """Share of the draws in which the rule takes each of the sizes given, in one world of pair gains by core. A draw
+    lists a core index a place (a resampling) or, where the flag is set, a sign a core."""
+    world, draws, signs, sizes = item
+    taken = dict.fromkeys(sizes, 0)
+    for drawn in draws:
+        if signs:
+            gain = {
+                pair: mean_error([v * s for v, s in zip(values, drawn, strict=True)]) for pair, values in world.items()
+            }
+        else:
+            gain = {pair: mean_error([values[n] for n in drawn]) for pair, values in world.items()}
+        taken[choose(gain)] += 1
+    return [taken[s] / len(draws) for s in sizes]
+
+
+def filled_gains(table: Size, base: Size, lone: float) -> tuple[list[float], list[int]]:
+    """Net gain by core with every injection kept, and how many injections only the first size scores, only the
+    second, and neither. One that the first size alone scores takes, at the second, the smallest positive score the
+    second table prints; one that the second alone scores takes the score lone at the first; one that neither scores
+    counts as no net gain."""
+    found, other = scores(table.injections), scores(base.injections)
+    low = min(v for v in other.values() if v > 0.0)
+    top = {r["core"]: float(r["value"]) for r in table.cores}
+    floor = {r["core"]: float(r["value"]) for r in base.cores}
+    nets: dict[str, list[float]] = {}
+    counts = [0, 0, 0]
+    for key in sorted(found.keys() | other.keys()):
+        core = core_of(key[0], key[1])
+        if core not in top or core not in floor:
+            continue
+        value, reference = found.get(key, math.nan), other.get(key, math.nan)
+        null = math.log(top[core] / floor[core])
+        if value > 0.0 and reference > 0.0:
+            net = math.log(value / reference) - null
+        elif value > 0.0:
+            counts[0] += 1
+            net = math.log(value / low) - null
+        elif reference > 0.0:
+            counts[1] += 1
+            net = math.log(lone / reference) - null
+        else:
+            counts[2] += 1
+            net = 0.0
+        nets.setdefault(core, []).append(net)
+    return [sum(v) / len(v) for _, v in sorted(nets.items())], counts
+
+
+def missing(tables: dict[int, Size]) -> str:
+    """The pairs of paired-core.tsv with the injections that core_gains drops put back. A search lists the largest
+    peaks of a core, so an injection without a positive score lies under the list of its core at that size, and
+    dropping it selects on the score. Columns: the bar the pair is held to (T_PASS against the reference, T_TIE
+    against the next larger size); the injections only the box scores, only the other size scores, and neither;
+    net_gain and t as paired-core.tsv gives them; gain_by_injection, the same gain with every paired injection
+    weighted alike in place of every core; gain_floor and t_floor under filled_gains with lone at the smallest
+    positive score the box's table prints (floor); tip_score, the largest lone, stepping down from floor over the
+    multiples of TIP_STEP to TIP_LOWEST, at which t falls under the bar (none: no injection takes lone, or t_floor is under the bar
+    already; under: t holds the bar down to TIP_LOWEST). The floor is the smallest score of a table and not the end of
+    the list of the injection's core, which the retained tables do not hold."""
+    pairs = pair_gains(tables)
+    family = sorted({a for a, b in pairs if b == REFERENCE})
+    wanted = [(s, REFERENCE) for s in family] + list(itertools.pairwise(family))
+    lines = ["\t".join(MISSING_COLUMNS)]
+    for size, other in wanted:
+        bar = T_PASS if other == REFERENCE else T_TIE
+        gains, count = pairs[size, other]
+        mean, error = mean_error(list(gains.values()))
+        found, held = scores(tables[size].injections), scores(tables[other].injections)
+        top = {r["core"]: float(r["value"]) for r in tables[size].cores}
+        floor = {r["core"]: float(r["value"]) for r in tables[other].cores}
+        each = [
+            math.log(value / held[key]) - math.log(top[core_of(*key[:2])] / floor[core_of(*key[:2])])
+            for key, value in found.items()
+            if value > 0.0 and held.get(key, math.nan) > 0.0 and core_of(*key[:2]) in gains
+        ]
+        if len(each) != count:
+            raise ValueError("the paired injections differ from those of core_gains")
+        low = min(v for v in found.values() if v > 0.0)
+        filled, counts = filled_gains(tables[size], tables[other], low)
+        whole = student(*mean_error(filled))
+        tip = "none"
+        if counts[1] and whole >= bar:
+            tip = "under"
+            for step in range(int(low / TIP_STEP), round(TIP_LOWEST / TIP_STEP) - 1, -1):
+                lone = step * TIP_STEP
+                if student(*mean_error(filled_gains(tables[size], tables[other], lone)[0])) < bar:
+                    tip = f"{lone:.2f}"
+                    break
+        cells = (size, other, f"{bar:.2f}", *counts, f"{mean:+.4f}", f"{student(mean, error):+.2f}")
+        cells += (f"{sum(each) / len(each):+.4f}", f"{mean_error(filled)[0]:+.4f}", f"{whole:+.2f}", tip, f"{low:.3f}")
+        lines.append("\t".join(map(str, cells)))
+    return "\n".join(lines) + "\n"
+
+
 def calibration(tables: dict[int, Size]) -> str:
     """The share of DRAWS resamplings of the cores, with replacement, in which the rule keeps the reference or takes
     each size of FAMILY that the tables hold, in four worlds: observed, the gains as measured; null, the gain of every
     pair less its mean, so that no size differs from another; and the null with LIFTED raised over every other size by
-    each of LIFTS. The cores are those every pair holds."""
+    each of LIFTS. The cores are those every pair holds. A last world, SIGN_WORLD, keeps every core and multiplies the
+    measured gains of each core, all pairs together, by a sign drawn for it: a null that is symmetric about no gain
+    and keeps the spread and the dependence between the pairs of a core as measured."""
     kept = {s: t for s, t in tables.items() if s in (*FAMILY, REFERENCE)}
     pairs = {pair: gains for pair, (gains, _) in pair_gains(kept).items()}
     cores = sorted(set.intersection(*(set(g) for g in pairs.values())))
@@ -467,26 +591,30 @@ def calibration(tables: dict[int, Size]) -> str:
 
     worlds = {"observed": measured, "null": null, **{f"{LIFTED} px raised {lift}": lifted(lift) for lift in LIFTS}}
     generator = random.Random(CALIBRATION_SEED)
+    sizes = (REFERENCE, *family)
+    items = [
+        (world, [[generator.randrange(len(cores)) for _ in cores] for _ in range(DRAWS)], False, sizes)
+        for world in worlds.values()
+    ]
+    items.append((measured, [[1 - 2 * generator.getrandbits(1) for _ in cores] for _ in range(DRAWS)], True, sizes))
     lines = ["\t".join(("world", "draws", f"kept_{REFERENCE}", *(f"took_{s}" for s in family)))]
-    for name, world in worlds.items():
-        taken = dict.fromkeys((REFERENCE, *family), 0)
-        for _ in range(DRAWS):
-            drawn = [generator.randrange(len(cores)) for _ in cores]
-            taken[choose({pair: mean_error([values[n] for n in drawn]) for pair, values in world.items()})] += 1
-        lines.append("\t".join((name, str(DRAWS), *(f"{taken[s] / DRAWS:.4f}" for s in (REFERENCE, *family)))))
+    for name, shares in zip((*worlds, SIGN_WORLD), ordered_map(rule_shares, items, min_items=2), strict=True):
+        lines.append("\t".join((name, str(DRAWS), *(f"{share:.4f}" for share in shares))))
     return "\n".join(lines) + "\n"
 
 
 def subset(out: Path, variant: str, places: Rows) -> tuple[str, str]:
-    """The injections table and the reversed core maxima of a search of some cores: the cores whose files both the
-    grid7 pass and the reversed pass of the variant hold, and the injections of places that lie in them."""
+    """The injections table and the reversed core maxima of a search of some cores: the cores the grid7 pass and the
+    reversed pass of the variant hold, which must be the same, and the injections of places that lie in them."""
     passes = {}
     for mode in ("grid7", "reverse"):
         paths = sorted((out / f"search3-{variant}-{mode}").glob("core-[0-9]*.tsv"))
         passes[mode] = [r for path in paths for r in read(path) if r["statistic"] == "snr"]
         if not paths:
             raise ValueError(f"{out} holds no {mode} pass of {variant}")
-    cores = {r["core"] for r in passes["grid7"]} & {r["core"] for r in passes["reverse"]}
+    cores = {r["core"] for r in passes["grid7"]}
+    if cores != {r["core"] for r in passes["reverse"]}:
+        raise ValueError(f"the grid7 and reversed passes of {variant} in {out} hold different cores")
     lines = ["\t".join((*KEY, "peak_score"))]
     for place in places:
         if core_of(place["column"], place["row"]) not in cores:
@@ -517,6 +645,10 @@ def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
     pilot-controls.tsv, one row a pilot size the retained tables also hold: how many of its core maxima and of its
     printed scores equal the retained ones."""
     gain, control = ["\t".join(PILOT_COLUMNS)], ["\t".join(CONTROL_COLUMNS)]
+    runs = {size: frozenset(r["core"] for r in table.cores) for size, table in sizes.items() if size not in tables}
+    if len(set(runs.values())) > 1:
+        raise ValueError(f"the pilot sizes {sorted(runs)} hold different cores")
+    cores = next(iter(runs.values()), frozenset())
 
     def row(size: int, other: int, source: str, table: Size, base: Size) -> str:
         gains, count = core_gains(table, base)
@@ -535,13 +667,24 @@ def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
             maxima = sum(held.get(r["core"]) == r["value"] for r in table.cores)
             equal = sum(printed.get(tuple(r[k] for k in KEY)) == r["peak_score"] for r in table.injections)
             control.append("\t".join(map(str, (size, len(table.cores), maxima, len(table.injections), equal))))
-    cores = {r["core"] for size, table in sizes.items() if size not in tables for r in table.cores}
     for size, table in sorted(tables.items()):
         if size == REFERENCE or REFERENCE not in tables or not cores:
             continue
         here = table._replace(cores=[r for r in table.cores if r["core"] in cores])
         gain.append(row(size, REFERENCE, "retained", here, tables[REFERENCE]))
     return {"pilot-gain.tsv": "\n".join(gain) + "\n", "pilot-controls.tsv": "\n".join(control) + "\n"}
+
+
+def failed_controls(text: str) -> list[str]:
+    """The sizes of a pilot-controls.tsv whose control did not hold, or a line for a table without a control: a
+    control holds where it reads a core and every core maximum and every printed score equals the retained one."""
+    rows = [dict(zip(CONTROL_COLUMNS, line.split("\t"), strict=True)) for line in text.splitlines()[1:]]
+    failed = [
+        r["box_px"]
+        for r in rows
+        if not int(r["cores"]) or r["maxima_equal"] != r["cores"] or r["scores_equal"] != r["injections"]
+    ]
+    return failed if rows else ["no control size"]
 
 
 def render(rows: Rows) -> str:
@@ -667,6 +810,13 @@ def faint(args: list[str]) -> None:
     engine.main()
 
 
+RULE_TABLES = {
+    "paired": ("paired-core.tsv", paired),
+    "calibrate": ("rule-calibration.tsv", calibration),
+    "missing": ("paired-missing.tsv", missing),
+}
+
+
 def main() -> None:
     command, *args = sys.argv[1:] or [""]
     if command == "faint":
@@ -711,10 +861,8 @@ def main() -> None:
         elif (Path(args[0]) / "threshold-law.tsv").read_text() != text:
             raise SystemExit("threshold-law.tsv differs from its recomputation")
         print(text, end="")
-    elif command in ("paired", "calibrate") and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
-        name, build = {"paired": ("paired-core.tsv", paired), "calibrate": ("rule-calibration.tsv", calibration)}[
-            command
-        ]
+    elif command in RULE_TABLES and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
+        name, build = RULE_TABLES[command]
         text = build(load(Path(args[0])))
         if not args[1:]:
             (Path(args[0]) / name).write_text(text)
@@ -735,6 +883,8 @@ def main() -> None:
             elif (folder / name).read_text() != text:
                 raise SystemExit(f"{name} differs from its recomputation")
             print(text, end="")
+            if name == "pilot-controls.tsv" and failed_controls(text):
+                raise SystemExit(f"{name}: the control fails at {', '.join(failed_controls(text))}")
     else:
         raise SystemExit(__doc__)
 
