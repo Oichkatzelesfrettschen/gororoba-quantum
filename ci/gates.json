@@ -9632,6 +9632,25 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/solar_system_quantum_bounds.py --check docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json",
+      "name": "core-solar-system-quantum-bounds",
+      "seconds": 190,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -O -B -W error scripts/solar_system_quantum_bounds.py --self-test",
+      "name": "core-solar-system-quantum-bounds-self-test",
+      "seconds": 190,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_kernel_frames.py analyze results/iqm/runs/2026-12-25T041802Z-garnet-a5-kernel-frames-garnet-first-a results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b --out results/iqm/runs/2026-12-25T041816Z-garnet-a5-kernel-frames-garnet-first-b/analysis.json --replay",
       "name": "core-iqm-kernel-frames-analysis",
       "seconds": 4.3,
