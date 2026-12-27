@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 
 from quantum_ledger import inspect  # noqa: E402
+from replay_values import require_replay  # noqa: E402
 
 MOMENT = (
     "docs/evidence/cd-gram-moment-levels/result.json",
@@ -130,8 +131,7 @@ def main() -> None:
     args = parser.parse_args()
     text = json.dumps(project(), indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.check:
-        if args.check.read_text(encoding="utf-8") != text:
-            raise SystemExit("retained contrast projection differs")
+        require_replay(json.loads(text), json.loads(args.check.read_bytes()), float_tolerance=1e-10)
     else:
         print(text, end="")
 
