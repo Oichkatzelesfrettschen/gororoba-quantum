@@ -1,7 +1,15 @@
 # How far the Python of these runs is from optimized
 
-Predictions: [PREDICTIONS.md](PREDICTIONS.md), committed at 99b229344 before the runs. Script: [throughput.py](throughput.py). The claim that the
-Python is already well optimized is refuted for two of three workloads: rewrites with the same answers run far more than 3 times faster.
+Predictions: [PREDICTIONS.md](PREDICTIONS.md), committed at 99b229344 before the runs. Script: [throughput.py](throughput.py).
+
+The orbit solver as an isolated kernel is far from optimized: one thread gains 7 to 12 times and a card much more. The actual runs gain little from that, because the
+solver is not where their time goes:
+
+- In the record run of ../propagator-models with one worker, a profile gives 44 percent to 1.3 million calls of `np.linalg.norm` on small arrays; 1.2 million
+  of them come from one fixed-step integrator under test, which has to run as it stands. The retained universal-variable solver is a small share.
+- The wide CCD 3 search already evaluates its geometry in CUDA, at 0.3 to 0.5 microseconds a track. Its record names the splitting of boxes on the host, 1.87 million processor
+  seconds, as the largest term ([fused scorer](../blind-s19-ccd3-wide-fused-scorer.md)). That record is closed, and no production slab was profiled here.
+- The slow Holm check was a loop around statsmodels written for an audit. The retained function takes 7 to 13 ms for the same families.
 
 ## Results
 
@@ -60,9 +68,10 @@ above the 15 percent of T5. Six processor threads can add 4 to 5 percent, so mos
   section). Against the best processor form it is about 90 times faster on the second machine. It is accurate to a thousandth of a pixel, against lattice steps near one pixel.
 - On the first host the CPU can add 2 to 3 percent of the card's rate, less than the change between two readings.
 - With the first host at a load of 44, NumPy fell to 0.9 and Numba on 6 threads to 15, while the card kept 832 and 27,777 (one exploratory reading, not retained).
-- The tracks of the CCD 4 box over two sectors fill four dimensions plus a mean, to 0.001 pixel, although they reach 1,011 pixels from it. The family has
-  four parameters, so its track set is flat to that depth. A linear map can then replace the orbit solver over that box. It also gives the reason the family
-  imitates the Sun's motion only in part (an inference): whatever part of a displacement lies outside those four directions stays.
+- Each coordinate of a track fills four dimensions plus a mean to 0.001 pixel. That is a property of two short windows, since an offset and a slope in each give four,
+  and says nothing about the four parameters. A linear map from the box coordinates to the tracks is wrong by 22 pixels, a quadratic one by 1.8 and a
+  cubic one by 0.14 (0.17 as seen from the Earth); both axes together need 6 dimensions, and 9 as seen from the Earth
+  ([readings](mechanism-tracks.json)). A linear map therefore does not replace the solver.
 - Half precision fails because 1,011 pixels at 11 bits leave steps of half a pixel. Splitting each value over two halves was not tried.
 
 ## On a machine that others keep busy
@@ -78,14 +87,16 @@ Predictions: [PREDICTIONS-under-load.md](PREDICTIONS-under-load.md), committed a
 | L4 | 99th percentile lateness of the foreground task: 3.8 ms beside the batch job, 3.6 with nice 19, 3.8 in the idle-weight scope, 3.6 with no batch job ([readings](under-load-fluid.json)) | fails: the idle-weight scope gains nothing |
 | L5 | the batch job keeps 8 percent of its rate in the idle-weight scope, 19 percent at nice 19 | holds |
 
-A task of 2 ms every 16 ms stayed on time beside every form of the batch job, so lower priority had nothing to repair and cost the job 5 to 13 times its rate. A
+A task of 2 ms every 16 ms stayed on time beside every form of the batch job, so this task cannot show what priority is worth; lowering it cost the job 5 to 13 times its rate. A
 heavier foreground task was not tested.
 
 **One expression held most of the time (exploratory).** Of 94 ms for a block of 250 members, the seven evaluations of `chi**3` take 58 ms; `chi * chi * chi`
 takes 0.4 ms. NumPy has a fast path for a square and calls the general power function for a cube. The product can differ in the last bit.
 
-**The compiled form with the epochs as its inner loop (exploratory).** Horner's rule and no powers let the compiler use the vector unit. Million orbit epochs a second,
-median of 7, error 2.6e-12 px:
+**The compiled form with the epochs as its inner loop (exploratory).** On one thread of the second machine, Horner's rule alone takes the plain loop from 6.3 to 10.8 million
+orbit epochs a second, and moving the epochs inside takes that to 46.7. The machine code of the last form holds 136 packed products and the other two hold none, so 1.7 times
+comes from fewer operations and 4.3 times from the vector unit and the loop order ([readings](mechanism-arithmetic.json), [script](mechanism_checks.py)). Million orbit epochs a
+second, median of 7, error 2.6e-12 px:
 
 | Threads | First host, plain | First host, vector | Second machine, plain | Second machine, vector |
 |---|---|---|---|---|
@@ -100,6 +111,7 @@ of the plain Numba loop: against the vector form the card in double precision le
 
 ## Limits
 
+- The 12-thread rows of the first host used more than the half of it that its owner allots to batch work.
 - The production scorer blind_s19_ccd3_cross_score.py already runs on a card with its own interpolated tracks. It was not timed here, so no speed-up of it is claimed.
 - The solver rates leave out the pixel map, the reading of images and the copy back from the card.
 - Ray-tracing cores were not run: OptiX has no Python binding in this environment, and the solver holds no ray intersection.

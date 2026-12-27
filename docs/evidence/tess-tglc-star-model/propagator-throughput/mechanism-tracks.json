@@ -1,0 +1,18 @@
+{
+ "heliocentric": {
+  "largest_spread_px": 261.3980599449342,
+  "linear_error_px": 22.161234983267832,
+  "quadratic_error_px": 1.7964452932335462,
+  "cubic_error_px": 0.14469873240909692,
+  "rank_both_axes_0.001": 6,
+  "rank_both_axes_0.1": 4
+ },
+ "from_the_earth": {
+  "largest_spread_px": 292.7516084948709,
+  "linear_error_px": 25.15321125370565,
+  "quadratic_error_px": 2.075604468786196,
+  "cubic_error_px": 0.17192298555278285,
+  "rank_both_axes_0.001": 9,
+  "rank_both_axes_0.1": 5
+ }
+}

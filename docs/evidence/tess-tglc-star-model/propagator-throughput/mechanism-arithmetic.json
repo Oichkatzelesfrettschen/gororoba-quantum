@@ -1,0 +1,21 @@
+{
+ "pressure": 1.59,
+ "plain": {
+  "solves_per_s_1_thread": 6322456.157630478,
+  "error_px": 0.0,
+  "packed": 0,
+  "scalar": 48
+ },
+ "horner_by_epoch": {
+  "solves_per_s_1_thread": 10750592.644516842,
+  "error_px": 2.5469771947904667e-12,
+  "packed": 0,
+  "scalar": 166
+ },
+ "horner_inner_epochs": {
+  "solves_per_s_1_thread": 46695147.983105175,
+  "error_px": 2.5469771947904667e-12,
+  "packed": 136,
+  "scalar": 229
+ }
+}
