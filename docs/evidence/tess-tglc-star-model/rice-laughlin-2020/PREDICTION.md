@@ -202,3 +202,16 @@ candidate 8 ran. The code, the design and the numbers of P5 to P9 stay as commit
   the pixel nearest the place among them. Where the track through that pixel fails, the direct flux and the
   injections take the passing member with the smallest |a| + |b|, named in the table, and P9 is not evaluable
   there.
+
+## Positive control: the first read's reader at 2010 WD81
+
+Written 2026-12-27T04:03Z, before the reader runs on this body. The reader of the first read (bound family at the two trial
+distances, the same controls, injections, seed and verdict rule, epoch BTJD 1838.92) reads 2010 WD81 (V 21.271)
+on an 84 px square of the retained binned sector 19 camera 1 CCD 4 field, centered on the midpoint of its motion
+from BTJD 1815.6 to the epoch, with the stars of the retained Gaia cones of the blind search. The place, the
+distance from TESS and the published-style shift come from the two-body propagation of the retained orbital
+elements (`search-limits/sb-ident-elements-ccd4.json.gz`) against the retained TESS vectors, so no network
+request enters. Predicted (0.9): the place scores above all its controls, "confirms". A place that does not is a
+finding about the reader. The body was found blind by the stage 2 and stage 3 searches on this field, and the
+flux scale of the record is anchored on it, so the control tests the reader's chain and not the depth at fainter V
+or the choice of camera.
