@@ -8,9 +8,10 @@ Status: written, awaiting approval. No job, dry run or quota read has been made.
 
 The [two-read control](../../docs/evidence/primorial_cover/q147-remeasure/README.md) measured, on ibm_kingston, a
 second read on q147 that repeats a first 1 in 0.815 of shots, and a readout that moves population both ways. A later
-offline test on retained shots (branch commit `1201f17faf7f`,
-`docs/evidence/hardware-residuals/ibm-lifetime/README.md`, sha256
-`b26c228c028f81c4cf2742636889ed7e05217d5d938402fb9e6caaa588e37cb6`) ends "not identifiable from the retained shots",
+offline test on retained shots
+([the lifetime record](../../docs/evidence/hardware-residuals/ibm-lifetime/README.md), sha256
+`80fcb834a33a2cfb5b05fec26829f24bdb32422150857b8368f2b3b8d09d0b91`)
+ends "not identifiable from the retained shots",
 withdraws the ground against driven contrast, names qubit 58 as the strongest carrier and puts q147's slope from one
 shot to the next at 0.008 (0.006) at 98 us.
 
