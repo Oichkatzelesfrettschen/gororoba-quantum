@@ -1,0 +1,5 @@
+core	column	row	score	plain	delta_au	v_east_au_day	v_north_au_day	reversed_above	tail_expected	orbit1	orbit2	orbit1_needed	orbit2_needed	vetted	nearest_known	nearest_px	identification	V_from_WD81_scale
+0,7	213	1966	6.994	9.8257	77.812	-3.172789e-04	6.345577e-04	0	0.593	7.3522	6.6820	4.084	2.730	True	-	inf	new candidate	nan
+6,3	1684	950	6.981	10.4948	103.568	1.084202e-19	-2.111491e-03	0	0.627	8.5920	6.4423	3.435	3.967	True	-	inf	new candidate	nan
+2,7	773	1953	6.949	8.7446	85.594	1.396027e-03	2.094041e-03	0	0.718	6.1480	6.2204	3.126	3.057	True	-	inf	new candidate	nan
+0,1	97	483	6.873	9.7834	53.147	0.000000e+00	1.950352e-03	0	0.999	7.2001	6.6572	3.357	3.558	True	-	inf	new candidate	nan

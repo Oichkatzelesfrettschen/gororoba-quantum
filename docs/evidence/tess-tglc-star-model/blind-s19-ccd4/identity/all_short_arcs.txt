@@ -1,0 +1,11 @@
+one-opposition or short-arc entries 216797 left out {'no a': 45} a<20: 212322 e>=1: 0
+within 1 deg 4 within 0.2 0
+near with a like motion (under 1.5 arcsec an hour), any place within 3 deg:
+0.564 deg, motion apart 252.4 arcsec/h 2022 UU12 arc 8 days a 1.6670386 H 25.51
+0.603 deg, motion apart 460.6 arcsec/h 2019 QS2 arc 9 days a 2.689993 H 20.48
+0.916 deg, motion apart 2166.6 arcsec/h 2025 YS9 arc 3 days a 0.9685411 H 26.26
+0.965 deg, motion apart 142.5 arcsec/h 2024 LE6 arc 195 days a 1.8826856 H 20.63
+1.044 deg, motion apart 36.9 arcsec/h 2024 WV83 arc 27 days a 2.6426688 H 18.74
+1.057 deg, motion apart 24.6 arcsec/h 2024 YC31 arc 13 days a 2.5277436 H 20.15
+1.124 deg, motion apart 518.1 arcsec/h 2021 XE4 arc 22 days a 2.4554611 H 24.2
+1.145 deg, motion apart 24.3 arcsec/h 2016 TC57 arc 23 days a 2.1760171 H 27.06

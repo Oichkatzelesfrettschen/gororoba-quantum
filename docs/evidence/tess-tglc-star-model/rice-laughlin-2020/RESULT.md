@@ -8,7 +8,12 @@ place "confirms", five "contradicts" (11 to 15) and six "undecided"; the second 
 "contradicts" (8, 9, 11, 12, 15) and six "undecided". Each "contradicts" concerns a source of the published flux
 on the tracks of that read, and the first read's verdicts at 11 to 14 carry the limits stated below. A positive
 control at 2010 WD81 (V 21.27) reads "confirms" under both readers on a 142 px square (the second read's matched
-family only); the first reader's 84 px form could not reach a verdict.
+family only); the first reader's 84 px form could not reach a verdict. A third read on 140 px squares of the
+whole CCD takes the shift as printed and its negative at candidates 8 to 13: the twelve scores are 1.75 to 3.06
+where a copy of the published flux scores 5.8 to 7.7, so the frames carry a source along neither direction. Its
+rule words are one "confirms" (candidate 8 as printed, 2.981 against a largest control of 2.957, level 1/30),
+six "contradicts" and five "undecided"; one such word among twelve runs has a chance of about one in three
+without a source, and the flux on that exact track is +0.006 +- 0.032 e/s.
 
 One secondary read of the first pass stands out: the PCA place of candidate 10 scores 4.13, above all 13 of its
 controls (level 1/14). Of the four PCA rows that differ from their poly rows, two have 13 controls (9 and 10),
@@ -238,6 +243,59 @@ the flux scale of the injections is anchored on it.
 The second read ran on an RTX 4070 Ti, 114 to 286 s per candidate, with at most 1.49 GiB of card memory
 reserved. `tables/place-check.tsv` gives each published place's pixel from the tile's world coordinate system
 relative to the published `cutout_origin`: every one lies within 0.10 px of an integer pixel.
+
+## Third read: the printed shift and its mirror at candidates 8 to 13
+
+Record: the section "Third read" of [PREDICTION.md](PREDICTION.md), committed at 12:02:55Z; the twelve runs started
+between 12:03Z and 14:43Z (`run_utc` of each score file). Squares of 140 px of the binned camera 3 CCD 2 field,
+centered on each published place; the reader of the second read, unchanged, once with the shift as table 2 prints
+it and once with its negative. Table: [direction.tsv](tables/direction/direction.tsv), which
+`published_shift_direction.py table tables --check` recomputes after checking the twelve score files against the
+geometry, the plan, the flux scale, the sign and the card's null. Each run took 608 to 731 s on the RTX 4070 Ti.
+
+| Number | Printed: S, level, word | Mirror: S, level, word | Reach at 1.0, 0.7, 0.5: printed; mirror | Injected median S at 1.0 and 0.5 | Flux on the exact track, e/s: printed, mirror; published |
+|---|---|---|---|---|---|
+| 8 | 2.98, 1/30, confirms | 2.54, 11/30, undecided | 1.00, 0.86, 0.79; 0.93, 0.64, 0.36 | 5.8 to 6.2; 3.5 to 3.7 | +0.01, +0.10; 0.46 |
+| 9 | 1.75, 27/28, contradicts | 2.04, 13/15, contradicts | 1.00, 0.85, 0.62; 1.00, 0.79, 0.21 | 6.7 to 6.8; 3.9 to 4.0 | -0.01, -0.14; 0.57 |
+| 10 | 2.75, 3/14, undecided | 3.06, 2/7, undecided | 1.00, 1.00, 0.54; 1.00, 1.00, 0.85 | 7.5 to 7.7; 4.4 to 4.6 | +0.09, -0.23; 0.51 |
+| 11 | 2.96, 3/28, undecided | 1.97, 27/28, contradicts | 0.92, 0.85, 0.31; 1.00, 0.85, 0.62 | 6.5 to 7.3; 3.4 to 4.4 | -0.19, -0.05; 0.50 |
+| 12 | 2.53, 15/28, undecided | 2.54, 17/28, contradicts | 0.77, 0.77, 0.23; 0.92, 0.69, 0.54 | 6.9 to 7.0; 4.0 to 4.2 | -0.16, +0.09; 0.53 |
+| 13 | 2.01, 19/28, contradicts | 2.35, 15/28, contradicts | 1.00, 0.92, 0.38; 1.00, 0.77, 0.69 | 5.8 to 6.2; 3.3 to 3.6 | -0.10, -0.04; 0.48 |
+
+| | Prediction | Measured | Outcome |
+|---|---|---|---|
+| control | every run recovers an injected copy at factor 1.0 | reach 0.77 to 1.00 in the twelve runs | holds |
+| P10 | printed: at most one place above all its controls | one, candidate 8 | holds |
+| P11 | mirror: at most one | none | holds |
+| P12 | every score between 1.5 and 3.6 | 1.75 to 3.06 | holds |
+| P13 | reach at 1.0 of 0.8 or more at five or six places a direction, at 0.5 at three or fewer | five and six; none and one | holds |
+| P14 | the opposite family of one run equals the matched family of the other to 1e-6 | equal to the last digit at all twelve | holds; a control of the implementation, since both runs execute one deterministic reader (review record) |
+| P15 | neither direction outscores the other at all six places | printed larger at 8 and 11, mirror at 9, 10, 12 and 13 | holds |
+
+- **The data carry neither direction.** The twelve scores lie between 1.75 and 3.06. A copy of the published flux
+  injected on the same square scores 5.8 to 7.7 at the median and one of half that flux 3.3 to 4.6; the flux on
+  the exact track is within -0.23 to +0.10 e/s where the published magnitudes give 0.46 to 0.57. No place holds a
+  source of the published flux moving by the printed shift or by its negative.
+- **The one rule word "confirms" is what the level predicts.** At candidate 8 the printed direction scores 2.981
+  against a largest control of 2.957, which the frozen rule calls "confirms" at level 1/30. Twelve runs at that
+  level return one such word or more without a source with a chance of about one in three, and P10 allowed for
+  one. The member that scores it lies 13 px from the printed shift, at the edge of the family; the flux on the
+  exact printed track is +0.006 with a formal error of 0.032 e/s, and a copy of the published flux scores 5.81
+  there. It is recorded as the rule gives it and is no detection.
+- **The mirror rows repeat the second read on other squares**: 2.54, 2.04, 3.06, 1.97, 2.54 and 2.35 here against
+  2.19, 2.35, 2.99, 1.85, 2.31 and 2.29 on the 84 px tiles, with another star-model fit, binning and translate set.
+- **The paper's convention stays open.** The published places lie within 0.04 px of whole detector pixels, so its
+  x and y are detector columns and rows; its text states no sign for a shift; and the frames show a source along
+  neither sign. Whether a printed shift is the motion of a source or the displacement applied to a frame is not
+  settled by these frames.
+
+Limits of the third read. It reads the rows of the polynomial baseline; the paper's rows of the PCA baseline give
+other places and shifts at candidates 8 to 10 and are not read. The background removes a median over a window of
+3 days, which takes a part of the light of a slow source (0.8 to 1.0 px a day at candidates 9 and 11); the
+injected copies pass through the same background, so the reach includes that loss. A square of even side holds
+one pixel more below and to the left of the place, and the two directions differ by one translate at candidate 9.
+The check binds each score file to its square, plan, flux scale, sign and null; a score itself recomputes only
+from the frames on a card, and the commit holds its bytes. The frames are those of the paper.
 
 ## Provenance
 

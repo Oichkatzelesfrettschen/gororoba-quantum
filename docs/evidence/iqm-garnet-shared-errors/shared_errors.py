@@ -34,6 +34,7 @@ import iqm_gate_loss_case as gate_loss  # noqa: E402
 import iqm_link_check as link_check  # noqa: E402
 
 import iqm_records  # noqa: E402
+import parallel  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 RUNS = ROOT / "results/iqm/runs"
@@ -113,6 +114,17 @@ def wrong_share(v: Array, gates: list[tuple[int, int, int]], end: int, start: bo
     return float((1 - lost) * kept + lost * (1 - LOST_READS_ONE if end else LOST_READS_ONE))
 
 
+def fit(item: tuple[list[Any], bool]) -> Array:
+    """The loss a gate by leaf, and with start the fixed share, from rows of cell, gates, end and wrong share."""
+    kept, start = item
+    found = least_squares(
+        lambda v: [wrong_share(v, g, e, start) - y for _, g, e, y in kept],
+        [0.03, 0.03, 0.03, 0.05][: 4 if start else 3],
+        bounds=(0, 0.5),
+    )
+    return np.asarray(found.x)
+
+
 def start_part(patch: tuple[str, ...], checks: list[tuple[str, dict[str, Any], Array]]) -> dict[str, Any]:
     rows = []
     for stem, circuit, shots in checks:
@@ -121,21 +133,13 @@ def start_part(patch: tuple[str, ...], checks: list[tuple[str, dict[str, Any], A
             seen = float((shots[:, CENTER] != end).mean())
             rows.append((stem.rsplit("-", 1)[0], gate_loss.bits_before_gates(circuit, patch), end, seen))
     cells = sorted({row[0] for row in rows})
-
-    def fit(kept: list[Any], start: bool) -> Array:
-        found = least_squares(
-            lambda v: [wrong_share(v, g, e, start) - y for _, g, e, y in kept],
-            [0.03, 0.03, 0.03, 0.05][: 4 if start else 3],
-            bounds=(0, 0.5),
-        )
-        return np.asarray(found.x)
-
     out: dict[str, Any] = {"circuits": len(rows), "cells": len(cells)}
     for title, start in {"loss at each gate alone": False, "with a fixed share lost": True}.items():
-        v = fit(rows, start)
+        # The fit on all rows first, then one for each cell left out.
+        v, *without = parallel.ordered_map(fit, [([r for r in rows if r[0] != cell], start) for cell in ("", *cells)])
         left = [
-            wrong_share(fit([r for r in rows if r[0] != cell], start), g, e, start) - y
-            for cell in cells
+            wrong_share(u, g, e, start) - y
+            for cell, u in zip(cells, without, strict=True)
             for name, g, e, y in rows
             if name == cell
         ]
@@ -216,7 +220,7 @@ def kernel_part(
         ideal = seen(law(circuit, patch, none))
         shape = ideal - ideal.mean()
         counts = np.bincount(shots @ (2 ** np.arange(len(places))[::-1]), minlength=len(ideal)) / len(shots)
-        cell = f"{stem[:4]}, {'framed' if '-f' in stem else 'compiled'}"
+        cell = f"{stem[:4]}, {stem.split('-')[1]}, {'framed' if '-f' in stem else 'compiled'}"
         cells[cell].append(
             [
                 float(p @ shape / (ideal @ shape))

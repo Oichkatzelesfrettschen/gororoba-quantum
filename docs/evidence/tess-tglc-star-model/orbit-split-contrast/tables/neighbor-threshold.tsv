@@ -1,0 +1,9 @@
+ccd	radius_px	largest_reversed	largest_without_neighbor	reversed_dropped
+cam1-ccd3	3	7.167	7.167	27
+cam1-ccd3	10	7.167	7.167	90
+cam1-ccd4-b7	3	7.699	7.544	38
+cam1-ccd4-b7	10	7.699	7.231	236
+cam1-ccd4	3	7.268	7.268	8
+cam1-ccd4	10	7.268	7.268	67
+cam3-ccd2	3	6.825	6.825	6
+cam3-ccd2	10	6.825	6.825	42

@@ -1,0 +1,6 @@
+JPL magnitude and 3-sigma errors, first row: ['22.085', 'n.a.', 'n.a.', 'n.a.']
+all: images 99 epoch 1810.4 S 13.25 at -0.14 0.12 arcsec from the JPL orbit
+r: images 52 epoch 1805.7 S 12.22 at -0.05 0.13 arcsec from the JPL orbit
+g: images 47 epoch 1822.6 S 5.57 at -0.53 0.01 arcsec from the JPL orbit
+first half: images 50 epoch 1788.5 S 10.90 at -0.02 0.07 arcsec from the JPL orbit
+second half: images 49 epoch 1839.1 S 7.66 at -0.46 0.20 arcsec from the JPL orbit

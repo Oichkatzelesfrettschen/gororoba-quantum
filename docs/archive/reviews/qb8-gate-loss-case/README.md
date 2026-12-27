@@ -136,3 +136,6 @@ agy (Neon high) and OpenCode (iceman-free) on 63e3303dd, both fix first.
 | Without damping the angle is too small (agy) | run: −0.20 rad, R2 0.59 | stated as a limit |
 | Four bare CZ of 2026-12-27 test both fits (Advisor) | run: 0.23 and 0.27 expected, 0.141 seen | both fits fail there; retained, and the next job crosses gates with setting |
 | The map and the gate count rest on a reader's run (Advisor) | counted: 41 CZ on 53–39 in the sent circuits and in the simulated ones, for all 72 | none needed |
+| The kernel table pools real and complex circuits (Codex) | confirmed | split by kind; the share stays 0.2 to 0.5 |
+| The fits for the cells left out run one after the other, once a row (Codex) | confirmed | one fit a cell, through the pool; the same numbers |
+| Two tests read stored numbers (Codex) | confirmed | replaced by tests that run the simulation and the fit; the replay gate keeps the stored numbers |

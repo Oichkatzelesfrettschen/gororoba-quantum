@@ -216,21 +216,18 @@ def test_the_reader_takes_each_qubit_from_its_own_circuits() -> None:
 
 
 def test_the_simulated_predictions_can_fail() -> None:
-    rates = json.loads((case.CASE_DIR / "prediction.json").read_text(encoding="utf-8"))["plan"]["rates"]
-    for device, least, most in (("2026-12-25", 0.99, 1.0), ("none", 0.0, 0.01)):
-        row = next(row for name, row in rates.items() if name.startswith(f"device {device};") and "0.02 fixed" in name)
-        found = [v for k, v in row.items() if k.startswith("the_") and k.endswith(": present")]
-        require(len(found) == 3 and all(least <= v <= most for v in found), f"{device}: {found}")
+    seed, trials = qrng_seeds.resolve(case.PLAN_SEED)[0], 40
+    for device, least, most in (("2026-12-25", 0.9, 1.0), ("none", 0.0, 0.05)):
+        made = [case.planned((device, 0.92, 0.015, 0.02, True, (seed, 99, n))) for n in range(trials)]
+        for name in json.loads((case.CASE_DIR / "prediction.json").read_text(encoding="utf-8"))["expected"]:
+            share = sum(f"{name}: present" in row for row in made) / trials
+            require(least <= share <= most, f"{device}, {name}: {share}")
 
 
-def test_the_retained_regularities_are_the_ones_quoted() -> None:
-    seen = json.loads((case.CASE_DIR / "prediction.json").read_text(encoding="utf-8"))["seen"]
-    shares = [
-        seen["QB8"][k]["share_of_the_variance"] for k in ("leaves alike", "by leaf", "by leaf, blind to the bits")
-    ]
-    require(shares == [0.81, 0.93, 0.86], f"{shares}")
-    for leaf, row in seen["leaves"].items():
-        rate, error = row["wrong_share_per_unit"][f"QB8 in 1, {leaf} in 1"]
-        require(rate > 2 * error and rate > 0.02, f"{leaf}: {rate} {error}")
-        rate, error = row["wrong_share_per_unit"][f"QB8 in 1, {leaf} in 0"]
-        require(rate < 2 * error, f"{leaf} gains what QB8 loses: {rate} {error}")
+def test_a_fit_returns_the_planted_line() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve(case.PLAN_SEED)[0])
+    gates, end = draws.integers(0, 9, 32).astype(float), draws.integers(0, 2, 32).astype(float)
+    found = case.fitted({"gates": list(gates), "end": list(end)}, list(0.03 * gates + 0.1 * end + 0.02))
+    want = {"gates": 0.03, "end": 0.1, "constant": 0.02}
+    require(found["share_of_the_variance"] == 1.0, f"{found}")
+    require(all(row == [want[k], 0.0] for k, row in found["wrong_share_per_unit"].items()), f"{found}")

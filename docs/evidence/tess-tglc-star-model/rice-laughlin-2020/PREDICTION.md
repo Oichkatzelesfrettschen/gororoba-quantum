@@ -261,3 +261,65 @@ and no verdict rule changes.
 - Predicted (0.95): the matched family reads "confirms", S between 8 and 11.5, above every control; reach 1.00 at
   factor 1.0 (0.9), 0.9 or more at factor 0.7 (0.85) and 0.8 or more at factor 0.5 (0.6).
 - Against the reader: a matched verdict other than "confirms", or S at or below the largest control.
+
+## Third read: the printed shift and its mirror on squares of the whole CCD
+
+Written 2026-12-27T12:00Z, after the geometry of the squares and before any pixel of a square is read. The commit time
+of this section precedes every `run_utc` in `tables/direction/scores/`.
+
+Table 2 prints a positive x shift at all seventeen candidates. Section 4.3.1 of the paper bounds the search at
+4 to 47 px in x on one side and at -8 to 8 px in y, and the text states no sign convention for a shift. At
+candidates 8 to 13, on camera 3 CCD 2, a bound orbit moves the other way (`tables/crosscheck.tsv`, sign -1). The
+second read took that direction, here called mirror, at all six places. The direction as printed left the 84 px
+tile at five of them, because a tile is centered on the midpoint of the mirror motion; it was read at candidate 9
+alone, without an injection.
+
+### Design
+
+- Field: the binned sector 19 camera 3 CCD 2 field of the box-size study (194 bins), its retained Gaia cones and
+  the retained TESS vectors. No request leaves the machine.
+- Squares: 140 px, centered on the published place at the epoch. 140 is the smallest even side at which, at each
+  of the six places, all 1485 members of both directions fit at the place and each direction keeps six or more
+  translates (`published_shift_direction.py geometry`, geometry alone; `tables/direction/geometry.tsv`: 13 or 14
+  translates a direction).
+- Reader: `evaluate_second` of the second read, unchanged, with its seed, null, translates, injections, levels and
+  verdict rule. `published_shift_direction.py run` calls it once a direction: with the printed shift (sign +1) and
+  with its negative (sign -1). The matched family of a run is that run's direction and carries the injections at
+  factors 1.0, 0.7 and 0.5; its opposite family is the other direction on the same square.
+- Table: `tables/direction/direction.tsv`, one row a candidate and direction, under the second read's cells.
+
+### Seen beforehand
+
+- The second read's mirror scores on the tiles (1.85 to 2.99, none above all its controls) and the printed
+  direction at candidate 9 (2.31, level 7/10); the positive control, where the same reader scores 2010 WD81 at
+  7.54 above 29 controls on a 142 px square of camera 1.
+- An exploratory lookup of the blind peak lists of this CCD, which hold bound-orbit tracks alone: no listed peak of
+  snr 5 or more within 4 px of the midpoints of the mirror motion. The printed direction lies in no trial grid of
+  the blind search, so no score along it has been seen at 8 and 10 to 13.
+- Geometry: the six published places lie within 0.04 px of whole detector pixels under the frame's own WCS, inside
+  the 256 px cutouts whose origins table 2 prints, so the paper's x and y are detector columns and rows.
+
+### Predictions
+
+- P10 (0.85). In the printed direction at most one of the six places scores above all its controls; two or more
+  count against, and count for a signal along the printed shift. With 27 or 28 controls a place without a source
+  stands above all of them with a chance near 1/28.
+- P11 (0.85). The same in the mirror direction.
+- P12 (0.75). Every one of the twelve scores lies between 1.5 and 3.6. A score of 4.5 or more in either direction
+  counts toward a source at that place.
+- P13 (0.7). Reach at factor 1.0 is 0.8 or more at five or six places in each direction, and at factor 0.5 it is
+  0.8 or more at three or fewer.
+- P14 (0.8). At each place the opposite family of one run and the matched family of the other run, which are the
+  same tracks on the same square, score within 1e-6 of each other. A larger difference is a finding about the
+  reader, and the table prints both.
+- P15 (0.9). Neither direction outscores the other at all six places.
+- Control that can fail: in every run an injected copy at factor 1.0 is recovered at a translate; a run without
+  one reads "cannot reach". The census names no slow body on this CCD, so no known body can serve.
+
+### What the read cannot show
+
+- The paper's convention. Two directions without a detection leave open whether a printed shift is the motion of
+  a source or the displacement applied to a frame.
+- A source fainter than the reach, off a straight track, or farther than 13 and 2 px from the printed shift.
+- Independence of the sky: the frames are those of the paper, and the mirror rows repeat the second read on
+  another square, star-model fit and binning.

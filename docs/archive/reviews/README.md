@@ -7,6 +7,8 @@ repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
 |---|---|
+| [Third-prime rank receipts](third-prime-rank-receipts/record.md) | Six degree-two comparisons, fiber labels, and receipt checks |
+| [Segment conjecture ledger identity](segment-claim-id/record.md) | Resolve the duplicate A5-803 and preserve the torsion citation |
 | [Components of the Stiefel zero-divisor set](stiefel-components/README.md) | Two components at n = 6 to 9, and the element that contradicts Theorem 3.5 of math/0512517 |
 | [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
 | [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
@@ -59,6 +61,7 @@ repository-relative; a branch name stands for its worktree.
 | [gram-majorization/record.md](gram-majorization/record.md) | Gram prefix proof, seven-moment bounds and the dimension 8192 edge experiment |
 | [cd-left-gram/record.md](cd-left-gram/record.md) | the standing pair, the Advisor and three hosted Codex rounds on the Gram spectrum of Cayley-Dickson left multiplication (PR 1208) |
 | [box-size-second-ccd/reconciliation.md](box-size-second-ccd/reconciliation.md) | agy Neon high, an OpenCode Go free reader on the resolved head, then the Advisor, on the box-size study of the TESS background median on a second CCD and the threshold as an extreme-value median (PR 1501) |
+| [background-box-rule/reconciliation.md](background-box-rule/reconciliation.md) | Five readers (vibe on GLM and on Mistral, an OpenCode Go free reader, an OpenCode Zen free reader, agy Neon high on a second brief), then the Advisor, on the design of the box-size decision of the TESS background median: what the retained tables of two CCDs carry, and the rule registered for the next one; then, on the change itself, agy Neon high, an OpenCode Zen free reader on the resolved head, and the Advisor last |
 | [review-checks-closure-bindings/reconciliation.md](review-checks-closure-bindings/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the review_checks.py lint repair of the twist-form record (PR 1188, #1122): closure bindings, strict zips, rerun equal but for seconds |
 | [seed-scan-agents-rule/reconciliation.md](seed-scan-agents-rule/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the ci/AGENTS.md seed-scan rule and fail-closed rebinding in every scope (PR 1183, #1115) |
 | [xdist-group-node-id/reconciliation.md](xdist-group-node-id/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on carrying xdist_group names into pytest 9.2 node IDs (PR 1184, #1011): the re-parse bracket boundary |
