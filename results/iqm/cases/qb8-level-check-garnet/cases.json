@@ -93,7 +93,7 @@
     },
     {
      "file": "circuits/cz-ones-both-c1.json",
-     "sha256": "9358c6f96caa0971543de62c2337d8f3487553527fd83d57449281413a7a5c08"
+     "sha256": "d3d65b71ae3003fc0484a42fd5a5f848fc893d0cb873c73d45d025e95c176409"
     },
     {
      "file": "circuits/cz-zeros-swap12-c1.json",
@@ -101,7 +101,7 @@
     },
     {
      "file": "circuits/pulses-swap01-c1.json",
-     "sha256": "9dd61b7cf04f22a7dd29afe3f9d71d8854b82968702160c99a159ebd723015f3"
+     "sha256": "62ed30d0426d25666ad75b9a7dcd586ad05f561c542adbb52603514f5c43cbd2"
     },
     {
      "file": "circuits/none-swap12-c1.json",
@@ -109,7 +109,7 @@
     },
     {
      "file": "circuits/star-framed-swap01-c1.json",
-     "sha256": "2b01477b3f50a305b000dcff56a0ea931a9abe291f66877bb4b1fe65671f20c4"
+     "sha256": "c30a2f961569fed854bafd7b3b52ca27b407afb067ede9be8d5b676e35d16f5f"
     },
     {
      "file": "circuits/cz-ones-as-is-c1.json",
@@ -117,7 +117,7 @@
     },
     {
      "file": "circuits/pulses-both-c1.json",
-     "sha256": "e073f3c74624f02f07c1a6b1a87c68355b02af6ec83f336b1e559d592139d88d"
+     "sha256": "8174b565cf3fa4dbf749d13bd222ef08bf0a12eebd05f2128c0e1e023514020c"
     },
     {
      "file": "circuits/level-2-as-is-c1.json",
@@ -125,7 +125,7 @@
     },
     {
      "file": "circuits/star-framed-both-c1.json",
-     "sha256": "04ceb2b75876c6a7f9e087e77b0f38d05f74bfa9a2d01d90b87c393d17232144"
+     "sha256": "b5d713ae43567a9faaaccc7f5d2cd39bf47e7eb3cbe70a405d19d124f0f33cf6"
     },
     {
      "file": "circuits/cz-ones-swap12-c1.json",
@@ -133,7 +133,7 @@
     },
     {
      "file": "circuits/cz-zeros-swap01-c1.json",
-     "sha256": "1675908f04983280bc2c850d65d9fc8531a63404649dcb56855fc209a5438dac"
+     "sha256": "87ab5e0d2a774e773fd3aa675819322552c70577c9e9c60ec2052218c72cfc5d"
     },
     {
      "file": "circuits/pulses-as-is-c1.json",
@@ -141,7 +141,7 @@
     },
     {
      "file": "circuits/none-swap01-c1.json",
-     "sha256": "f6e0fdea62d98ee006e92fceffa438f5266a6acbded2a0c69d22c1e723c64ce6"
+     "sha256": "2932a5d5ac701081343935114bbf4319c6529a63cce92056dcd8e5a1ad9a66b3"
     },
     {
      "file": "circuits/star-framed-as-is-c1.json",
@@ -149,7 +149,7 @@
     },
     {
      "file": "circuits/cz-zeros-both-c1.json",
-     "sha256": "2f036c19151ae4e0b9ecb44212cf90634675dfa32b5c0efc7f0a425e0a3067e8"
+     "sha256": "abac027a484aa0da618535b199dc764e5062fea8795fdc31ef3c2f6c08e6ab2d"
     },
     {
      "file": "circuits/pulses-swap12-c1.json",
@@ -157,7 +157,7 @@
     },
     {
      "file": "circuits/none-both-c1.json",
-     "sha256": "f15529e38d8b442074c7179deccbe80482f7a2bcb344cacb381930e017b0cbdd"
+     "sha256": "260ec1659387da7bdcea9a9d2fda4c01c7358d9ae3bf94574747db5e04647f12"
     },
     {
      "file": "circuits/star-framed-swap12-c1.json",
@@ -165,7 +165,7 @@
     },
     {
      "file": "circuits/cz-ones-swap01-c1.json",
-     "sha256": "816d6e928f1d006580043dd73d11af2d6a48d9726ae1c4f4170016275480467e"
+     "sha256": "0528b295396f5b743f080b01015a2b6a65846b358cd39f22236358447e8bc807"
     },
     {
      "file": "circuits/cz-zeros-as-is-c1.json",
@@ -173,7 +173,7 @@
     },
     {
      "file": "circuits/level-2-swap01-c1.json",
-     "sha256": "260b68214aef425bd4a5aa4e35158a799d7eade66a49dbe2bb23919dbc93e0d5"
+     "sha256": "c88b26df3232b0259191da78299d816ebaa748b0e5e590c9b3f33c605c099ca6"
     },
     {
      "file": "circuits/none-as-is-c1.json",
@@ -185,7 +185,7 @@
     },
     {
      "file": "circuits/pulses-swap01-c2.json",
-     "sha256": "f262f05a1acc9c4a47757cd7532893f473e73baf467ce8ac6930b60039db309c"
+     "sha256": "6160e40e5b496b7ce2e921110988710e8e27c9b26b1e9342d32a1da1a0f093ac"
     },
     {
      "file": "circuits/cz-ones-as-is-c2.json",
@@ -193,7 +193,7 @@
     },
     {
      "file": "circuits/star-framed-both-c2.json",
-     "sha256": "1a859dce5e82044f8852c93a7e193d1ef5c3a7eee05aa3d542e08ab79205c43f"
+     "sha256": "6725023fdd89560a5d53d0b4affcea3cfc5019378a4b8654b97842954db54a5b"
     },
     {
      "file": "circuits/pulses-as-is-c2.json",
@@ -201,7 +201,7 @@
     },
     {
      "file": "circuits/cz-zeros-both-c2.json",
-     "sha256": "cf3bedfa2a8dbe43deeb9b9dfc8dafd9c8f825653442a5298598e16d5bb39f5b"
+     "sha256": "259081c20fcec5c771441cd8d5de426ccadd70ff1435ad9d550aa7b047018af2"
     },
     {
      "file": "circuits/star-framed-swap12-c2.json",
@@ -209,7 +209,7 @@
     },
     {
      "file": "circuits/level-2-swap01-c2.json",
-     "sha256": "c53004e8c99cb4bf8254cee1a5a064304a97b1c388e35a38b23ee782f6b22db7"
+     "sha256": "ca9332d1d43475669cecac89266511f8372cc93ca5b28909cc681e9a4e41092f"
     },
     {
      "file": "circuits/cz-zeros-swap12-c2.json",
@@ -217,7 +217,7 @@
     },
     {
      "file": "circuits/star-framed-swap01-c2.json",
-     "sha256": "3cd0b8050e1d3f4ae7da108638abc3631341ec961d3d746fda0263fc2fc5331a"
+     "sha256": "8679a190c2dec575998e944abbeb0f6bffe8e1b44efdcf5c2bb95957d726d7fa"
     },
     {
      "file": "circuits/level-2-as-is-c2.json",
@@ -225,7 +225,7 @@
     },
     {
      "file": "circuits/cz-zeros-swap01-c2.json",
-     "sha256": "2b8f7a01a9b89380cb9e0072ca303b315bef695121ec2129d4d1b5c3b233e369"
+     "sha256": "8a06f15f632d1fbb6bf67b83d3bfe33a99f2689e71afeeb12169e5abf242a0da"
     },
     {
      "file": "circuits/star-framed-as-is-c2.json",
@@ -233,7 +233,7 @@
     },
     {
      "file": "circuits/none-both-c2.json",
-     "sha256": "b15b49c66e1e803fba16d194a6622045338bd5808e30c62a01526b1fc7e921d9"
+     "sha256": "5a48da543bfeb38cf8eda14ef12bb66c555c75e6d02560e05de83c26eed49199"
     },
     {
      "file": "circuits/cz-zeros-as-is-c2.json",
@@ -241,7 +241,7 @@
     },
     {
      "file": "circuits/cz-ones-both-c2.json",
-     "sha256": "b966ecd0ce4f6d18ecceb2a677219553ff6fea4dabf750ade26b0f25b1310b91"
+     "sha256": "34a93bc0110c2b532501eb78398170615f70d55ae52af6a275056b51c115fabd"
     },
     {
      "file": "circuits/none-swap12-c2.json",
@@ -249,7 +249,7 @@
     },
     {
      "file": "circuits/pulses-both-c2.json",
-     "sha256": "da09ca7919d781d01c011b27aaa041014fd43b471618764fe2d84dc7e73573c4"
+     "sha256": "59af2c5ab5a815d9be8c36d08c3ee69a917796de24023d38b54a0c96ac530e2b"
     },
     {
      "file": "circuits/cz-ones-swap12-c2.json",
@@ -257,7 +257,7 @@
     },
     {
      "file": "circuits/none-swap01-c2.json",
-     "sha256": "d9789a9653bc5b2518abb965379ba144a12d416971406c4a022d5411910acf39"
+     "sha256": "7e6257a1c44fa4e228beaffc8032d3721c50bacbe1c24b21e0011ac0c2122507"
     },
     {
      "file": "circuits/pulses-swap12-c2.json",
@@ -265,11 +265,11 @@
     },
     {
      "file": "circuits/cz-ones-swap01-c2.json",
-     "sha256": "c0e4442bfb852b51c603092c3310e940d9355204af4c9894bf2eabc9a2573459"
+     "sha256": "367ac3e6fa0ecf44f83c7ed4fb546fbc097754844d57aaa474b9c07f5d65c0b9"
     },
     {
      "file": "circuits/cz-ones-swap01-c3.json",
-     "sha256": "7ff9d072227d621ca55a1c6618ef84c00865af14c94c8187b25c796763341347"
+     "sha256": "fad085426dbfb43077b3d967b9e74a648c69566db41b419cc8767aa04884d858"
     },
     {
      "file": "circuits/pulses-swap12-c3.json",
@@ -277,7 +277,7 @@
     },
     {
      "file": "circuits/none-swap01-c3.json",
-     "sha256": "ce436c185e59d2173488df6c157811e8a33064ae378a66d92908cc6190f77e2d"
+     "sha256": "6e7c3ac115bf313357bfe7ce2a9d4830ccf77faa091f01ad67b198df5dfc7db8"
     },
     {
      "file": "circuits/cz-ones-swap12-c3.json",
@@ -285,7 +285,7 @@
     },
     {
      "file": "circuits/pulses-both-c3.json",
-     "sha256": "92d42190138487302885c5bd788d0330e95473ad78bf6ff0499cebc3911f78e9"
+     "sha256": "fb6a5c35c7d9b853c2264a4f26e3a7b883614e387c9a129c00351203edb9dd40"
     },
     {
      "file": "circuits/none-swap12-c3.json",
@@ -293,7 +293,7 @@
     },
     {
      "file": "circuits/cz-ones-both-c3.json",
-     "sha256": "4350dc499b05aec04b2b51c3d731646644fd42c9b311772f28190f38551106fd"
+     "sha256": "ce6d0f2278010b19c4a6e2ece21b23e40e3aaf8201438a71ec5b2daa885fa0ab"
     },
     {
      "file": "circuits/cz-zeros-as-is-c3.json",
@@ -301,7 +301,7 @@
     },
     {
      "file": "circuits/none-both-c3.json",
-     "sha256": "29402f4b4ecc5143fe7891e666b1f1b0b7cecdd47c81b8c32e60c49e50f5a1f9"
+     "sha256": "fa563fce27352c0b7f5486668ace257b9e4347a05e844cfa21a9699af7d5d29c"
     },
     {
      "file": "circuits/star-framed-as-is-c3.json",
@@ -309,7 +309,7 @@
     },
     {
      "file": "circuits/cz-zeros-swap01-c3.json",
-     "sha256": "c7df30885d95712faecebe789743aa2ad1c12a45a3845a0aca940f977263277c"
+     "sha256": "96a91181e7a1b16b6ef62106a812a4ae1211630e04cc1011b8915314ba3fc8b4"
     },
     {
      "file": "circuits/level-2-as-is-c3.json",
@@ -317,7 +317,7 @@
     },
     {
      "file": "circuits/star-framed-swap01-c3.json",
-     "sha256": "98e0313b11e5813b73ef60aad6ac14d19c0fb3b6e9c8444997e5cdf9f3fb5322"
+     "sha256": "c70b40fbaac59816eff8f0151d76c26626ddc043bfd61da15513d0c4ea174471"
     },
     {
      "file": "circuits/cz-zeros-swap12-c3.json",
@@ -325,7 +325,7 @@
     },
     {
      "file": "circuits/level-2-swap01-c3.json",
-     "sha256": "3524cee4680fe216e58f8c8bd3f6c1ab051f19d487c55f698e2a7a8882a525e4"
+     "sha256": "fdb8b5f8fddb974432d864729b007415030ce506c16d44f79ab1a7feb4fcba8c"
     },
     {
      "file": "circuits/star-framed-swap12-c3.json",
@@ -333,7 +333,7 @@
     },
     {
      "file": "circuits/cz-zeros-both-c3.json",
-     "sha256": "3b09cee43512e4069a01da9ba4c26244c15bf7381e43a090e5774e5a4ef31853"
+     "sha256": "48825dd0c8909a008e8786032d1337ead34939aac3b3f6d45f99bbd379a92cbc"
     },
     {
      "file": "circuits/pulses-as-is-c3.json",
@@ -341,7 +341,7 @@
     },
     {
      "file": "circuits/star-framed-both-c3.json",
-     "sha256": "d4f1370ebebe7b3d97131d999e8038406804aecf61ada6d9388e73a283a7c8ca"
+     "sha256": "05eebf709a4a1a64294b1b4ef8077bd09de85794fb387e3668b3d8c8851feb48"
     },
     {
      "file": "circuits/cz-ones-as-is-c3.json",
@@ -349,7 +349,7 @@
     },
     {
      "file": "circuits/pulses-swap01-c3.json",
-     "sha256": "49c9d0f74e12a07566c22f82050585d5a087a55a61d1024c76a74021ddf6ede5"
+     "sha256": "29a5e41f7690d02a53070ecd77ecb6d49e6fef1782857c604fec1103c190f100"
     },
     {
      "file": "circuits/none-as-is-c3.json",
@@ -359,22 +359,20 @@
    "expected_seconds": 5.079,
    "job": "levels",
    "max_credits": {
-    "garnet": 6.0,
-    "garnet:mock": 0.0
+    "garnet": 6.0
    },
    "options": {
     "active_reset_cycles": 1,
     "calibration_set_id": {
-     "garnet": "3fe71d48-a65b-4d98-90ec-da301d4955e5"
+     "garnet": "59627174-e703-4e91-9cc3-c20939b55239"
     },
     "heralding_mode": "zeros"
    },
    "shots": 4000
   }
  ],
- "prediction_sha256": "767fc3fa5f102e24c15eb2e5cb38749c5e2f3da1a4f1c0037d7a4a7033044608",
+ "prediction_sha256": "8e1b1898bf64532d628e49b33d45387c1c2df7b145a5965c35e74e4da7eefc24",
  "qcs": [
-  "garnet:mock",
   "garnet"
  ],
  "question": "After which operation, if any, does QB8 of the first Garnet star hold population outside its two qubit levels, and does that share reach the 0.1 that the reanalysis of the coupler check needs?",

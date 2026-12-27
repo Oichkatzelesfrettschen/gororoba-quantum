@@ -11,8 +11,8 @@ moves, r the shares of ones that the levels read and y the four shares of ones:
 
 Neither holds the reading of level 2 or of the unmoved share. Since p0 + p1 + p2 + u = 1, they give d = p2 - p1 and
 w = 1 - (p0 - p1) + 2 d = 3 p2 + u, and so d <= p2 <= w / 3. A share u alone cannot raise d. No set of swaps does
-better: equal shares in all three levels read like an unmoved share. The d of the empty preparation, which an earlier
-leak or a disturbance of levels 0 and 1 by prx_12 would raise, is subtracted, so the case reads what a preparation adds.
+better: equal shares in all three levels read like an unmoved share. The d0 of the empty preparation is subtracted, so
+the case reads d - d0, w - 2 d0 and w - 3 d + d0: what a preparation adds, if it leaves a leak of the herald in place.
 
 Usage: "$PYTHON" scripts/iqm_level2_case.py build DIR (--calibration SRC | --live)
        "$PYTHON" scripts/iqm_level2_case.py check DIR
@@ -53,10 +53,10 @@ JOB = "levels"
 CENTER = 2  # QB8 in the patch QB13, QB3, QB8, QB9
 SHOTS = 4000
 TRAIN = 4  # CZ gates; more of them would hide level 2 behind the loss into level 1
-KEPT = 0.73  # lower share that the zeros herald kept in the coupler check
+KEPT = 0.6  # least share that the zeros herald kept in the coupler check; the median was 0.73
 MAX_CREDITS = 6.0
 OVERRUN = 1.5
-COPIES = 4  # each in its own quarter of the job; the phase of prx_12 turns by a quarter between them
+COPIES = 4  # each in its own quarter of the job; the phases of the swaps turn between them
 READINGS = ("as-is", "swap01", "swap12", "both")  # both: levels 1 and 2 first, then 0 and 1
 READ_AS = {"as-is": (0, 1, 2), "swap01": (1, 0, 2), "swap12": (0, 2, 1), "both": (1, 2, 0)}
 PHI = 1.54  # variance of repeated circuits over that of the shots on this chip, as in the coupler check
@@ -116,8 +116,9 @@ def readings_of(preparation: str) -> tuple[str, ...]:
 
 
 def reading(kind: str, qubit: str, phase: float) -> list[Step]:
+    """The phase of the second swap is twice that of the first, so no coherence between two levels survives the mean."""
     first = [swap12(qubit, phase)] if kind in ("swap12", "both") else []
-    return first + ([star.prx(qubit, 1.0, 0.0)] if kind in ("swap01", "both") else [])
+    return first + ([star.prx(qubit, 1.0, 2 * phase)] if kind in ("swap01", "both") else [])
 
 
 def circuits(patch: tuple[str, ...]) -> list[dict[str, Any]]:
@@ -152,13 +153,14 @@ def as_priced(circuit: dict[str, Any]) -> dict[str, Any]:
 
 
 def bounds(ones: Array, none: Array, second: Array) -> Array:
-    """(d, w) = (p2 - p1, 3 p2 + u) that a preparation adds to the empty one, from its four shares of ones in the order
-    of READINGS, the four of the empty one, and the first two of level-2."""
+    """d = p2 - p1, w = 3 p2 + u and w - 3 d = 3 p1 + u that a preparation adds to the empty one, from its four shares
+    of ones in the order of READINGS, the four of the empty one, and the first two of level-2."""
     contrast = none[1] - none[0]
     swapped = max(1 - (second[0] - second[1]) / contrast, 0.01)  # below SWAPPED the verdict is unread
     mine, empty = ((y[2] + y[1] - y[0] - y[3]) / contrast / swapped for y in (ones, none))
     d = mine - empty
-    return np.array([d, 1 - (ones[1] - ones[0]) / contrast + 2 * d])
+    w = 1 - (ones[1] - ones[0]) / contrast + 2 * d
+    return np.array([d, w, w - 3 * d])
 
 
 def with_errors(ones: Array, none: Array, second: Array, errors: Array) -> tuple[Array, Array]:
@@ -170,8 +172,8 @@ def with_errors(ones: Array, none: Array, second: Array, errors: Array) -> tuple
 
 
 def state_of(value: Array, error: Array) -> str:
-    (d, w), (d_error, w_error) = value, SIGMAS * error
-    if w - 3 * d + w_error < 0:  # it is 3 p1 + u, so only an offset between circuits makes it negative
+    (d, w, rest), (d_error, w_error, rest_error) = value, SIGMAS * error
+    if rest + rest_error < 0:  # 3 p1 + u
         return "no fit"
     if d - d_error > 0 and d >= LEVEL_2:
         return "level 2"
@@ -182,15 +184,17 @@ def state_of(value: Array, error: Array) -> str:
     return "none" if w + w_error < OUTSIDE else "undecided"
 
 
-def assess(shares: dict[tuple[str, str], list[float]], shot: float) -> dict[str, Any]:
+def assess(shares: dict[tuple[str, str], list[float]], shot: dict[str, float]) -> dict[str, Any]:
     """The states from the share of ones of every copy, by preparation and reading. The error of a mean is the scatter
     of the copies pooled over the readings of its preparation, and at least the counting error given."""
     preps = sorted({p for p, _ in shares})
     cells = {p: np.array([shares[p, k] for k in readings_of(p)]) for p in preps}
     scatter = {p: float(np.sqrt(v.var(axis=1, ddof=1).mean())) for p, v in cells.items()}
-    error = {p: max(s, shot) / math.sqrt(COPIES) for p, s in scatter.items()}
+    error = {p: max(s, shot[p]) / math.sqrt(COPIES) for p, s in scatter.items()}
     none, second = cells["none"].mean(axis=1), cells["level-2"].mean(axis=1)
     contrast = float(none[1] - none[0])
+    if contrast < SEPARATION:
+        return {"outcome": "unread", "contrast_of_the_readout": round(contrast, 4)}
     swapped = 1 - float(second[0] - second[1]) / contrast
     rows: dict[str, Any] = {}
     states: dict[str, str] = {}
@@ -204,10 +208,10 @@ def assess(shares: dict[tuple[str, str], list[float]], shot: float) -> dict[str,
             "level_2_minus_level_1": [round(float(value[0]), 4), round(float(sigma[0]), 4)],
             "three_level_2_plus_unmoved": [round(float(value[1]), 4), round(float(sigma[1]), 4)],
         }
-    readable = contrast >= SEPARATION and SWAPPED <= swapped <= 2 - SWAPPED
+    readable = SWAPPED <= swapped <= 2 - SWAPPED
     outcome: Any = states if readable else "unread"
     if readable and "no fit" in states.values():
-        outcome = "offsets between circuits"  # no positive reading counts beside one that no shares can give
+        outcome = "no fit"  # no reading counts beside one that no shares can give
     return {
         "outcome": outcome,
         "contrast_of_the_readout": round(contrast, 4),
@@ -230,6 +234,12 @@ COUNTS = {
 }
 LOSS = 0.022  # share that a CZ gate moves from level 0 to 1, half the depolarizing loss fitted to the coupler check
 LEAVES, RETURNS = 0.0241, 0.1716  # per CZ, the best fit with leakage in docs/evidence/iqm-garnet-center-dropout
+SHARE = 0.11  # share that the reanalysis of the coupler check needs outside
+CAUSES = ("none", "first pulse", "first CZ", "leaking model")
+PLACES = {"level 2": None, "unmoved, reads 0": 0.0, "unmoved, reads 1": 1.0}  # an unmoved share reads one value
+SECOND_READS = (0.05, 0.75)  # share of ones that level 2 reads
+MOVED = 0.95  # share that prx_12 moves
+TRIALS = 400
 
 
 def leaking(gates: int, excited: float) -> float:
@@ -239,96 +249,106 @@ def leaking(gates: int, excited: float) -> float:
     return away
 
 
-# Share outside that each cause leaves, and where it is: in level 2, or unmoved with the given share of ones.
-SIZES = {
-    "none": lambda pulsed, gates, excited: 0.0,
-    "first pulse": lambda pulsed, gates, excited: 0.11 * pulsed,
-    "first CZ": lambda pulsed, gates, excited: 0.11 * (gates > 0),
-    "leaking model": lambda pulsed, gates, excited: leaking(gates, excited),
-}
-PLACES = {"level 2": None, "unmoved, reads 0": 0.0, "unmoved, reads 1": 1.0}
-SECOND_READS = (0.05, 0.75)  # share of ones that level 2 reads
-TRIALS = 400
+def share_outside(cause: str, preparation: str) -> float:
+    """What the operations of a preparation put outside levels 0 and 1, before its reading."""
+    pulsed, gates, excited = COUNTS[preparation]
+    if cause == "leaking model":
+        return leaking(gates, excited)
+    return SHARE * {"none": False, "first pulse": pulsed, "first CZ": gates > 0}[cause]
+
+
+def law(cause: str, place: str, preparation: str, kind: str) -> Array:
+    """Shares of levels 0, 1 and 2 and the unmoved share at the readout. The first pulse on QB8 may stand in the
+    preparation or in its reading, so a cause that sits in it acts in the reference circuits too."""
+    fresh = cause == "first pulse"
+    goes_to = 2 if PLACES[place] is None else 3
+
+    def half_turn(p: Array, *, first: bool) -> Array:
+        out = np.array([p[1], p[0], p[2], p[3]])
+        if first and fresh:
+            lost = SHARE * out[:2].sum()
+            out[:2] *= 1 - SHARE
+            out[goes_to] += lost
+        return out
+
+    def second_swap(p: Array) -> Array:
+        return np.array([p[0], (1 - MOVED) * p[1] + MOVED * p[2], (1 - MOVED) * p[2] + MOVED * p[1], p[3]])
+
+    p = np.array([1.0, 0.0, 0.0, 0.0])
+    if preparation == "level-2":
+        pulsed, p = True, second_swap(half_turn(p, first=True))
+    else:
+        pulsed, gates, _ = COUNTS[preparation]
+        share = share_outside(cause, preparation)
+        loss = (1 - (1 - 2 * LOSS) ** gates) / 2
+        p = np.array([(1 - share) * (1 - loss), (1 - share) * loss, 0.0, 0.0])
+        p[goes_to] += share
+    if kind in ("swap12", "both"):
+        p = second_swap(p)
+    return half_turn(p, first=not pulsed) if kind in ("swap01", "both") else p
 
 
 def planned(item: tuple[str, str, str, float, tuple[int, ...]]) -> dict[str, str]:
     """The readings of one simulated job."""
-    noise, size, place, second, seed = item
+    noise, cause, place, second, seed = item
     draws = np.random.default_rng(seed)
-    levels, moved, shares = np.array([0.02, 0.97, second]), 0.95, {}
+    levels, shares = np.array([0.02, 0.97, second, PLACES[place] or 0.0]), {}
     between, kept_offset = NOISES[noise]
+    kept = round(KEPT * SHOTS)
     for prep in (*COUNTS, "level-2"):
-        if prep == "level-2":
-            p, outside, reads = np.array([0.02, 0.98 * (1 - moved), 0.98 * moved]), 0.0, 0.0
-        else:
-            share, fixed = SIZES[size](*COUNTS[prep]), PLACES[place]
-            outside, reads = (0.0, 0.0) if fixed is None else (share, fixed)
-            loss = (1 - (1 - 2 * LOSS) ** COUNTS[prep][1]) / 2
-            p = (1 - share) * np.array([1 - loss, loss, 0.0]) + np.array([0.0, 0.0, share - outside])
         for kind in readings_of(prep):
-            q = p.copy()
-            if kind in ("swap12", "both"):
-                q[1], q[2] = (1 - moved) * p[1] + moved * p[2], (1 - moved) * p[2] + moved * p[1]
-            if kind in ("swap01", "both"):
-                q[0], q[1] = q[1], q[0]
-            mean = np.clip(
-                q @ levels + outside * reads + between * draws.normal(size=COPIES) + kept_offset * draws.normal(), 0, 1
-            )
-            kept = round(KEPT * SHOTS)
-            shares[prep, kind] = list(draws.binomial(kept, mean) / kept)
-    outcome = assess(shares, counting_error(shares, round(KEPT * SHOTS)))["outcome"]
-    if outcome == "unread":
-        raise ValueError(f"{size}, {place}: a simulated job is unread")
-    return outcome if isinstance(outcome, dict) else {p: "offsets between circuits" for p in COUNTS}
+            fixed = float(law(cause, place, prep, kind) @ levels) + kept_offset * draws.normal()
+            mean = np.clip(fixed + between * draws.normal(size=COPIES), 0, 1)
+            beyond = np.sqrt((PHI - 1) * mean * (1 - mean) / kept) * draws.normal(size=COPIES)
+            shares[prep, kind] = list(draws.binomial(kept, np.clip(mean + beyond, 0, 1)) / kept)
+    outcome = assess(shares, counting_error(shares, kept))["outcome"]
+    return outcome if isinstance(outcome, dict) else {p: outcome for p in COUNTS}
 
 
-def counting_error(shares: dict[tuple[str, str], list[float]], kept: int) -> float:
-    found = np.array([v for row in shares.values() for v in row])
-    return math.sqrt(PHI * float((found * (1 - found)).mean()) / kept)
+def counting_error(shares: dict[tuple[str, str], list[float]], kept: int) -> dict[str, float]:
+    """Of one circuit, by preparation."""
+    found: dict[str, list[float]] = {}
+    for (prep, _), row in shares.items():
+        found.setdefault(prep, []).extend(v * (1 - v) for v in row)
+    return {p: math.sqrt(PHI * float(np.mean(v)) / kept) for p, v in found.items()}
 
 
 def plan() -> dict[str, Any]:
-    """How often each reading falls on each preparation, over simulated jobs."""
+    """How often each reading falls on each preparation, over simulated jobs, and the largest rate of a false one."""
     seed = qrng_seeds.resolve(PLAN_SEED)[0]
     settings = [
-        (noise, size, place, second)
+        (noise, cause, place, second)
         for noise in NOISES
-        for size in SIZES
-        for place in (PLACES if size != "none" else ("level 2",))
+        for cause in CAUSES
+        for place in (PLACES if cause != "none" else ("level 2",))
         for second in SECOND_READS
     ]
     items = [(*row, (seed, n, trial)) for n, row in enumerate(settings) for trial in range(TRIALS)]
     readings = parallel.ordered_map(planned, items)
-    rows = {}
-    false = {noise: dict.fromkeys(("level 2", "outside"), 0.0) for noise in NOISES}
-    jobs = {noise: dict.fromkeys(("level 2", "outside"), 0.0) for noise in NOISES}
-    for n, (noise, size, place, second) in enumerate(settings):
+    rows, false = {}, {noise: {"level 2": 0.0, "outside": 0.0} for noise in NOISES}
+    for n, (noise, cause, place, second) in enumerate(settings):
         found = readings[n * TRIALS : (n + 1) * TRIALS]
-        tally = {p: collections.Counter(states[p] for states in found) for p in COUNTS if p != "none"}
-        where = "" if size == "none" else f", {place}"
-        rows[f"scatter {noise}: {size}{where}; level 2 reads 1 in {second}"] = {
-            p: {k: round(v / TRIALS, 4) for k, v in sorted(t.items())} for p, t in tally.items()
+        where = "" if cause == "none" else f", {place}"
+        name = f"scatter {noise}: {cause}{where}; level 2 reads 1 in {second}"
+        rows[name] = {
+            p: {k: round(v / TRIALS, 4) for k, v in sorted(collections.Counter(s[p] for s in found).items())}
+            for p in COUNTS
+            if p != "none"
         }
-        level_2 = sum("level 2" in states.values() for states in found) / TRIALS
-        beyond_any = sum(any(s.startswith("outside") for s in states.values()) for states in found) / TRIALS
-        if size == "none" or place != "level 2":
-            jobs[noise]["level 2"] = max(jobs[noise]["level 2"], level_2)
-        if size == "none":
-            jobs[noise]["outside"] = max(jobs[noise]["outside"], beyond_any)
-        for t in tally.values():
-            if size == "none" or place != "level 2":
-                false[noise]["level 2"] = max(false[noise]["level 2"], t["level 2"] / TRIALS)
-            if size == "none":
-                beyond = sum(v for k, v in t.items() if k.startswith("outside")) / TRIALS
-                false[noise]["outside"] = max(false[noise]["outside"], beyond)
+        clean = [p for p in COUNTS if p != "none" and share_outside(cause, p) == 0]
+        without = clean if place == "level 2" else [p for p in COUNTS if p != "none"]
+        wrong = {
+            "level 2": sum(any(s[p] == "level 2" for p in without) for s in found) / TRIALS,
+            "outside": sum(any(s[p].startswith(("outside", "level 2")) for p in clean) for s in found) / TRIALS,
+        }
+        false[noise] = {k: max(v, wrong[k]) for k, v in false[noise].items()}
     return {
-        "schema": "iqm-level2-plan-v3",
+        "schema": "iqm-level2-plan-v4",
         "seed_source": qrng_seeds.seed_record("scripts/iqm_level2_case.py", "PLAN_SEED", CASE, PLAN_SEED),
         "trials": TRIALS,
         "shots": SHOTS,
         "kept": KEPT,
-        "largest_false_rate_of_one_preparation": false,
-        "largest_false_rate_on_any_preparation": jobs,
+        "largest_rate_of_a_false_reading_in_a_job": false,
         "rates": rows,
     }
 
@@ -375,7 +395,7 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
             "case": CASE,
             "prediction_sha256": sha256(files["prediction.json"].encode()),
             "question": QUESTION,
-            "qcs": base.QCS,
+            "qcs": ["garnet"],  # the mock calibrates no prx_12
             "jobs": [
                 {
                     "job": JOB,
@@ -383,7 +403,7 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
                     "shots": SHOTS,
                     "options": {**base.OPTIONS, "calibration_set_id": {"garnet": calibration.set_id}},
                     "expected_seconds": expected,
-                    "max_credits": {"garnet": MAX_CREDITS, "garnet:mock": 0.0},
+                    "max_credits": {"garnet": MAX_CREDITS},
                 }
             ],
         }
