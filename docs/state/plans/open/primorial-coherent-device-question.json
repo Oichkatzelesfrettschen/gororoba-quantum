@@ -7,7 +7,8 @@
     "docs/design/primorial-cover-joint-coherent-bounds.md",
     "docs/evidence/primorial_cover/README.md",
     "docs/design/primorial-cover-defect-probes.md",
-    "docs/notes/topics/coherent-error-families-report.md"
+    "docs/notes/topics/coherent-error-families-report.md",
+    "results/live/Q147_READ_GAP_CASE.md"
   ],
   "state": "active",
   "reconciliation": {
@@ -16,7 +17,7 @@
   },
   "scope": "The gap-88 phase-gradient tomography of the primorial cover on Heron r2: the joint coherent-bound record, simulation-designed probes of each path qubit's coherent tilt and each coupler's CZ conditional phase, a sampled-instance twirling model, and the signal and null interleave schedule. Provider jobs need their own approved cases.",
   "owner": "primorial cover-defect benchmarks",
-  "next_action": "Cases 1 to 3 and the q147 two-read control are registered (claims kingston-primorial-case1-q0-readout-void, kingston-primorial-case2-band-misses, kingston-primorial-case3-split-law, kingston-primorial-offsets-and-q147-history). The open question is q147's readout mechanism: a successor case varies the time between reads at a fixed measurement count (plan primorial-q147-persistent-excitation).",
+  "next_action": "The gap-88 rerun stays unwritten (step hardware-case). The open q147 readout question has its written case, results/live/Q147_READ_GAP_CASE.md, awaiting approval (plan primorial-q147-persistent-excitation).",
   "related": [
     "primorial-cover-defect-benchmarks"
   ],

@@ -6,7 +6,8 @@
   "sources": [
     "docs/evidence/primorial_cover/case3/README.md",
     "results/live/PRIMORIAL_Q147_REMEASURE_CASE.md",
-    "scripts/remeasure_history.py"
+    "scripts/remeasure_history.py",
+    "results/live/Q147_READ_GAP_CASE.md"
   ],
   "state": "active",
   "reconciliation": {
@@ -16,7 +17,7 @@
   "related": [
     "primorial-coherent-device-question"
   ],
-  "next_action": "Write a successor case that varies the time between q147's reads at a fixed measurement count, separating a measurement-driven transition from decay (docs/evidence/primorial_cover/q147-remeasure/README.md, Inference).",
+  "next_action": "results/live/Q147_READ_GAP_CASE.md is written and awaits approval: Part W varies the time between two reads of one circuit on q147 and five carrier qubits and first needs its two delay arms built; Part B (one circuit per job across the reset) runs on the existing state-prep-control arms.",
   "steps": [
     {
       "id": "two-read-arms",
@@ -253,6 +254,44 @@
           "scope_sha256": "6fbc8f2105cd20f9639659395f7d00a1ba2667215b2d69d1f4658c7fb5871524"
         }
       ]
+    },
+    {
+      "id": "read-gap-case",
+      "state": "done",
+      "action": "Write the case that varies the time between reads at a fixed measurement count, with the decision rule, thresholds recorded before power and power from planted values.",
+      "acceptance": "A case under results/live naming arms, gaps, shots, qubits, model, decision rule, power, seconds and what each outcome rejects; the power record replays.",
+      "receipts": [
+        {
+          "result": "The case is written and unapproved; scripts/q147_read_gap_power.py --check and --self-test exit 0. Two predictions missed and are reported: the 2 us ring-down cell and the q147 cross-shot presence power.",
+          "observed_at": "2026-12-27T01:16:20+00:00",
+          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "d63b0a9a6b8743aa06bd6452b11f5fd9dede915ea7f2a67db521fffa934b73b5"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "6719941d9617e70d8ec0226ab40379e7aa5693a7848fca0bd17a951f56c63370"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "282b9c71859ca56a5a965632f0c3241ea2381d998427744d65dcbb92fdc3e6b7"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "a0438e29064842f7414b065c058ea644ef0e1c8543faa2826de9132908ae6384"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        }
+      ]
+    },
+    {
+      "id": "read-gap-run",
+      "state": "todo",
+      "action": "Build the Part W delay arms and the run analysis entry, obtain approval of the case, run its dry runs and jobs on the default account and collect.",
+      "acceptance": "Approved case, retained raw shots and every preregistered reading reported."
     }
   ],
   "owner": "IBM Kingston primorial operator",

@@ -5,14 +5,16 @@
   "summary": "Measure the per-measurement departure from ideal pinching: N steps of RX(8pi/9 / N), on the pi/36 angle grid, each followed by a discarded mid-circuit measurement; ideal P0 = (1 + cos(THETA/N)^N)/2, against a unitary N = 16 null, a duration-matched delay control and a settle-gap control.",
   "sources": [
     "docs/archive/reviews/quantum-recovery-proposal-audit.md",
-    "docs/design/measurement-sequence-adaptive-envelope.md"
+    "docs/design/measurement-sequence-adaptive-envelope.md",
+    "docs/design/measurement-sequence-screen-successor.md",
+    "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md"
   ],
   "state": "active",
   "reconciliation": {
     "status": "verified",
     "note": "Owner approved the width-32 run and ratified the envelope doctrine; attempt 1 submitted."
   },
-  "next_action": "The ibm_fez width-24 run (job dbhutsene4hc73bdm7j0, 31 s) issued no verdict: the reader carryover screen bounds one measure-and-flip reset, whose residue exceeds its 0.0047 margin on every Heron r2 qubit measured, while the inherited cross-shot carryover is an eighth of it (results/live/MEASUREMENT_SEQUENCE_SUCCESSOR_FEZ_RESULT.md). Next: a successor design that bounds carryover from what the next shot inherits and screens reset-immune carriers by measured persistence, with its null and a written case. Registering the Fez runs waits on PR #650, whose retained jobs share the backup instance.",
+  "next_action": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md is written and awaits approval but is not submittable: the screens of docs/design/measurement-sequence-screen-successor.md need versioned successor constructor and null code, a rehearsal dry run on the day calibration, and the pipeline null. The screen-level null passes.",
   "scope": "Heron r2 (ibm_kingston) pinching run under a calibration-adaptive envelope approval: layout rule at width tier 16/24/32, terminal resets, reset controls, Hadamard crosstalk patterns, 20 us repetition delay with a 50 us fallback attempt, preregistered screens and stochastic null.",
   "owner": "measurement-sequence-pinching branch",
   "steps": [
@@ -878,6 +880,44 @@
       "acceptance": "Owner approval of the written case.",
       "state": "doing",
       "reason": "the amended case ran; one-account rule"
+    },
+    {
+      "id": "screen-design",
+      "state": "done",
+      "action": "Design screens that bound carryover from what the next shot inherits and exclude reset-immune carriers by measured persistence, with a screen null and a written case.",
+      "acceptance": "Design, screen null with every Clopper-Pearson upper bound below 0.01, written case; what is missing named.",
+      "receipts": [
+        {
+          "result": "Design and case written; screen-null.json replays with every boundary upper bound below 0.01. The pipeline null is not run and no constructor exists.",
+          "observed_at": "2026-12-27T01:16:23+00:00",
+          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
+          "evidence": [
+            {
+              "ref": "docs/design/measurement-sequence-screen-successor.md",
+              "sha256": "ed587ace22f13b52a47aeb10309651c9b7d9702c4914143f15329a768cff03f7"
+            },
+            {
+              "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
+              "sha256": "8697fb9cbd332c8068d1c3a4375bf3f10e5207940afc169369be4cd78a58cc18"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/screen-null.json",
+              "sha256": "f217efd38dc7fa066467b8ab8f0aa64c9a48de5169c803c77601fc6359de764d"
+            },
+            {
+              "ref": "scripts/msq_screen_null.py",
+              "sha256": "cd90b9acd5271ef490d552e3af1b8feee54477914f53b314ffeb3a283ab2060f"
+            }
+          ],
+          "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
+        }
+      ]
+    },
+    {
+      "id": "pipeline-null",
+      "state": "todo",
+      "action": "Build the reader and persistence members in versioned successor code and run the pipeline null on a rehearsal of the day calibration.",
+      "acceptance": "Every arm at 299 issued verdicts with Clopper-Pearson upper bound below 0.01."
     }
   ]
 }

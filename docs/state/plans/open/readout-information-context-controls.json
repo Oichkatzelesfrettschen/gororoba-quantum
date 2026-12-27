@@ -14,9 +14,23 @@
   "steps": [
     {
       "id": "prior-art",
-      "state": "todo",
+      "state": "done",
       "action": "Compare targeted prior art and retained experiments",
-      "acceptance": "Identify nearest published and internal experiments, distinguish the proposed endpoint, and record remaining novelty uncertainty."
+      "acceptance": "Identify nearest published and internal experiments, distinguish the proposed endpoint, and record remaining novelty uncertainty.",
+      "receipts": [
+        {
+          "result": "The section names the nearest internal and published experiments, distinguishes the paired-error margin G and records that novelty is unestablished; it states that it is no completed primary-source review.",
+          "observed_at": "2026-12-27T01:16:25+00:00",
+          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
+          "evidence": [
+            {
+              "ref": "docs/design/readout-information-context-and-budget.md#heading=Prior-art challenge and remaining work",
+              "sha256": "fdb914d20dba8d9bee560eeac7224b67f25b07d9adf6febe96cc6431c6922f7c"
+            }
+          ],
+          "scope_sha256": "0c56862ba53949e32650fd3423ead71356d7bc6f9c3dccfdaf87d59f003c8970"
+        }
+      ]
     },
     {
       "id": "controls",
@@ -38,9 +52,47 @@
     },
     {
       "id": "sparse-retention",
-      "state": "todo",
+      "state": "done",
       "action": "Design and verify scalable full-register retention",
-      "acceptance": "Preserve full shared-PUB shots and project only declared outcomes before any dense or int64 conversion; bind raw receipt, physical maps, preparations and compiled identities, check cross-register alignment and missing data, and measure wide-record memory while preserving provider ordering limits."
+      "acceptance": "Preserve full shared-PUB shots and project only declared outcomes before any dense or int64 conversion; bind raw receipt, physical maps, preparations and compiled identities, check cross-register alignment and missing data, and measure wide-record memory while preserving provider ordering limits.",
+      "receipts": [
+        {
+          "result": "The readout actor, sparse projection and receipt tests pass (part of 148 readout tests, audit marker included, exit 0); memory probes are recorded in the design. Alignment is a structural check: provider same-shot alignment stays unverified.",
+          "observed_at": "2026-12-27T01:16:26+00:00",
+          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/readout_actor_family.py",
+              "sha256": "2391dbd97489b13689bc2c992cfe2deabce991b1869d940b9ebd3dcf81481ca9"
+            },
+            {
+              "ref": "scripts/readout_sparse_projection.py",
+              "sha256": "b4c727979115c363a6c0f9bcb1e7e9c2dfbf83f4fcb9ad9bed6296c6a7268d0e"
+            },
+            {
+              "ref": "scripts/readout_sparse_receipt.py",
+              "sha256": "f078242bc05af683620ce8f85079b801657aed3a7d29ae75547c2e5c6a5c53c8"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_readout_actor_family.py",
+              "sha256": "ae8b32cd6ba63ad58649e594e9841f0a5614963c992db9e3f8e6c9fdecc292cf"
+            },
+            {
+              "ref": "tests/scripts/test_readout_sparse_receipt.py",
+              "sha256": "4359f6404c0d3b87f58a40420aa6e99c6bfa76822fa864b21db99cd829442fa2"
+            },
+            {
+              "ref": "tests/scripts/test_readout_sparse_projection.py",
+              "sha256": "db856dba2c52e188a76afbb2ca0b50affec5b00c2d8f84ea3bf8b265f267e4b1"
+            },
+            {
+              "ref": "docs/design/readout-information-context-and-budget.md",
+              "sha256": "329dce9173c6cd672b2e90b38636a9b1f17c01a6f0e6becab462ba12947c58af"
+            }
+          ],
+          "scope_sha256": "79981a79cd9583b87778a92ccbed826dd39d103fa421f45a5aca3ed6f74ea7e6"
+        }
+      ]
     },
     {
       "id": "paired-admission",
@@ -50,9 +102,35 @@
     },
     {
       "id": "runner-binding",
-      "state": "todo",
+      "state": "done",
       "action": "Integrate the candidate with the approved IBM execution path",
-      "acceptance": "Register the family, bind constructor and analyzer dependencies and compiled layouts to a complete approval record, and account for distinct shot tiers and sub-jobs."
+      "acceptance": "Register the family, bind constructor and analyzer dependencies and compiled layouts to a complete approval record, and account for distinct shot tiers and sub-jobs.",
+      "receipts": [
+        {
+          "result": "The readout-actor family is registered and its tests of approval binding, batches, collection and adjudication pass (148 readout tests, exit 0).",
+          "observed_at": "2026-12-27T01:16:27+00:00",
+          "revision": "9b3d2c071d6b91456f16ff1d02fe302f809968ea",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/live_run.py",
+              "sha256": "3f51fbfea4f5d0622c1f0f18916ee226077c3603d0f25b984dc237c7e372ab82"
+            },
+            {
+              "ref": "gororoba_quantum/readout_actor_family.py",
+              "sha256": "2391dbd97489b13689bc2c992cfe2deabce991b1869d940b9ebd3dcf81481ca9"
+            },
+            {
+              "ref": "gororoba_quantum/adjudicate.py",
+              "sha256": "227f200876ee27cbc12405dffd99e1c469665f983e7d46b9d6aa98b68ffb864e"
+            },
+            {
+              "ref": "tests/gororoba_quantum/test_readout_actor_family.py",
+              "sha256": "ae8b32cd6ba63ad58649e594e9841f0a5614963c992db9e3f8e6c9fdecc292cf"
+            }
+          ],
+          "scope_sha256": "d23094ae63a9c78f71fa04967bd66da3ffaed8a963394a8107cf8c7d4176ce4f"
+        }
+      ]
     },
     {
       "id": "review",
@@ -1492,5 +1570,5 @@
   ],
   "scope": "Design an IBM actor-reporter and paired-error case, with separately admitted IQM, QX and Ascella cases; exact case approval precedes provider actions.",
   "owner": "readout-information experiment",
-  "next_action": "The approved pilot ran (docs/evidence/ibm-fez-actor-pilot/findings.md); its step closes with a fresh receipt once the earlier steps' receipts are revalidated. A later IBM acquisition runs on the default Open Plan account (AGENTS.md, \"QPU time and calibration\") and needs fresh quota and admission evidence and its own owner approval; IQM execution remains blocked."
+  "next_action": "Open: controls (no independently reviewed sampling-bound analyzer), case (no uncertainty and multiplicity contract; the pilot assigns zero alpha), budget (the recorded admission used a second account and a past calibration), paired-admission (no frozen variances, power or dependence rules), review and approval (no frozen candidate for the paired-error endpoint). approved-pilot-acquisition stays open until those receipts hold, although the pilot ran (docs/evidence/ibm-fez-actor-pilot/findings.md)."
 }
