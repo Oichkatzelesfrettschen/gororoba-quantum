@@ -11,7 +11,7 @@ A second telescope shows a body on the track of the TESS peak, 34.4 au from Eart
 |---|---|---|---|
 | C-1 (power) | at least 58 of 64 at r = 21.4 and 32 of 64 at r = 21.8 | 64 of 64 at 21.0, 21.4 and 21.8; 27 of 64 at 22.2 | holds |
 | C-2 (the peak) | the target cell stays at or below the largest offset-null cell | S = 12.86 against 9.02 (80 offset cells) and 8.77 (81 reversed cells) | fails |
-| Discovery standard | above both nulls, tail p at or below 0.001, both halves at 2.5, point source | p = 1.8e-8 from a fitted tail; halves 10.57 and 7.20; width 1.08 of a point source | met |
+| Discovery standard | above both nulls, tail p at or below 0.001, both halves at 2.5, point source | p = 1.8e-8 extrapolated from a fitted tail, at most 1 in 81 by rank alone; halves 10.57 and 7.20; width 1.08 of a point source, which 55 percent of the null cells also pass | met |
 
 The best orbit lies 3 arcsec from the TESS track at the middle of the sector and 9 arcsec from it at the ends, at 34.4 au where the TESS search gave 33. A TESS pixel is 21 arcsec.
 
