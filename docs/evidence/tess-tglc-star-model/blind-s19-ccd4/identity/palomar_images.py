@@ -63,7 +63,8 @@ with ThreadPoolExecutor(4) as p:
             continue
         for x in r:
             when = float(x["obsmjd"]) + 2400000.5
-            if z.stack.inside(*pos(when - 2457000), x):
+            ra, dec = pos(when - 2457000)
+            if z.stack.inside(ra, dec, x):
                 c[name, x.get("filter")].append(when)
 print("queries", len(jobs), "failed", fail)
 for k, v in c.items():
