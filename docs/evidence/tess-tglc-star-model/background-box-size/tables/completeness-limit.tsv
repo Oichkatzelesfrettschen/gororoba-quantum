@@ -1,4 +1,4 @@
-box_px	threshold	false_peaks_expected	listed	forced	forced_over_listed	flux_limit_listed	flux_limit_forced	gained_over_first	lost_from_first	sign_test_p
-15	7.174	0.69	158	143	0.905	0.644	0.662	0	0	1
-9	7.238	0.69	173	158	0.913	0.613	0.637	16	1	0.00027
-7	7.419	0.69	170	156	0.918	0.621	0.641	17	5	0.017
+box_px	threshold	false_peaks_expected	listed	forced	forced_over_listed	flux_limit_listed	flux_limit_forced	gained_over_first	lost_from_first	sign_test_p	median_forced_score	median_null_scale
+15	7.174	0.69	158	143	0.905	0.644	0.662	0	0	1	7.405	1.379
+9	7.238	0.69	173	158	0.913	0.613	0.637	16	1	0.00027	7.810	1.295
+7	7.419	0.69	170	156	0.918	0.621	0.641	17	5	0.017	7.857	1.253

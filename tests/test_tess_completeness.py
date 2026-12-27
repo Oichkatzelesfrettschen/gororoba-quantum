@@ -23,7 +23,7 @@ FACTORS, DISTANCES = ("0.55", "0.65", "0.75", "0.85"), ("33.0", "45.0", "60.0", 
 def write_folder(folder: Path, score: dict[str, float], forced_less: float = 0.2) -> None:
     """A folder of sixteen injections a cell whose printed peak is score[factor] at every distance and size."""
     maxima = "core\tvalue\n" + "".join(f"{i},0\t{6.0 + 0.01 * i:.4f}\n" for i in range(64))
-    forced = ["\t".join((*bbs.KEY, "box_px", "kind", "snr"))]
+    forced = ["\t".join((*bbs.KEY, "box_px", "kind", "snr", "null_scale"))]
     for size in cp.SIZES:
         lines = ["\t".join((*bbs.KEY, "peak_score"))]
         for f in FACTORS:
@@ -31,8 +31,8 @@ def write_folder(folder: Path, score: dict[str, float], forced_less: float = 0.2
                 for n in range(cp.CELL):
                     key = (str(n), d.split(".")[0], f, d)
                     lines.append("\t".join((*key, f"{score[f]:.3f}")))
-                    forced.append("\t".join((*key, str(size), "injected", f"{score[f] - forced_less:.4f}")))
-                    forced.append("\t".join((*key, str(size), "displaced", "9.0")))
+                    forced.append("\t".join((*key, str(size), "injected", f"{score[f] - forced_less:.4f}", "1.4")))
+                    forced.append("\t".join((*key, str(size), "displaced", "9.0", "2.0")))
         (folder / f"injections-grid7-b{size}.tsv").write_text("\n".join(lines) + "\n")
         (folder / f"reverse-core-maxima-b{size}.tsv").write_text(maxima)
     (folder / "forced-tracks.tsv").write_text("\n".join(forced) + "\n")
@@ -81,7 +81,11 @@ class Tables(unittest.TestCase):
             self.assertEqual((total["injections"], total["listed"], total["forced"]), ("256", "128", "64"))
             self.assertEqual((total["listed_share"], total["forced_share"]), ("0.500", "0.250"))
             limits = [line.split("\t") for line in found["completeness-limit.tsv"].splitlines()[1:]]
-            self.assertEqual(limits[0][2:], ["0.69", "128", "64", "0.500", "0.700", "0.800", "0", "0", "1"])
+            self.assertEqual(
+                limits[0][2:], ["0.69", "128", "64", "0.500", "0.700", "0.800", "0", "0", "1"] + limits[0][11:]
+            )
+            self.assertEqual(limits[0][12], "1.400")
+            self.assertAlmostEqual(float(limits[0][11]), 0.5 * (2.0 * limit - 0.01 + 0.1) - 0.2, places=3)
             self.assertEqual(cp.failed(found["completeness-controls.tsv"]), [])
 
     def test_the_paired_counts_against_the_first_size(self) -> None:
@@ -94,10 +98,10 @@ class Tables(unittest.TestCase):
             text = path.read_text().replace("\t0.55\t33.0\t5.000", f"\t0.55\t33.0\t{limit + 0.5:.3f}")
             path.write_text(text.replace(f"\t0.85\t80.0\t{limit + 1.0:.3f}", "\t0.85\t80.0\t5.000"))
             limits = [line.split("\t") for line in cp.tables(folder)["completeness-limit.tsv"].splitlines()[1:]]
-            self.assertEqual([row[8:] for row in limits], [["0", "0", "1"], ["0", "0", "1"], ["16", "16", "1"]])
+            self.assertEqual([row[8:11] for row in limits], [["0", "0", "1"], ["0", "0", "1"], ["16", "16", "1"]])
             path.write_text(text)
             limits = [line.split("\t") for line in cp.tables(folder)["completeness-limit.tsv"].splitlines()[1:]]
-            self.assertEqual(limits[2][8:], ["16", "0", f"{2.0 / 2.0**16:.2g}"])
+            self.assertEqual(limits[2][8:11], ["16", "0", f"{2.0 / 2.0**16:.2g}"])
 
     def test_a_printed_peak_within_the_rounding_of_the_threshold_is_not_found(self) -> None:
         with tempfile.TemporaryDirectory() as name:

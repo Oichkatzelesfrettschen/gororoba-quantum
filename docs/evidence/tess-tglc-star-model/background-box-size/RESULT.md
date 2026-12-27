@@ -787,9 +787,11 @@ committed before the script was written; it names the counts in view at that tim
 - **The CCDs differ far more than the boxes do.** At 15 by 15 the search finds 72 percent of the faintest
   injections on camera 3 CCD 2, 27 percent on CCD 3 and 6 percent on CCD 4, at thresholds within 0.3 of one
   another: the flux limit spans more than a factor of 1.5 across three CCDs of one sector, where the box moves it
-  by 5 percent. (b) placed camera 3 CCD 2 between the two CCDs of camera 1 and it lies beyond both. What sets
-  the score a source of a given flux reaches on a CCD is unmeasured here: the background, the crowding of the
-  field and the point-spread function each differ between the cameras.
+  by 5 percent. (b) placed camera 3 CCD 2 between the two CCDs of camera 1 and it lies beyond both. The
+  difference is in the score before the null and not in the null: the median forced score of the 256 injections
+  at 15 by 15 is 9.2, 7.4 and 6.0 on the three CCDs, at median null scales of 1.40, 1.38 and 1.42
+  (`completeness-limit.tsv`). What sets the score a source of a given flux reaches on a CCD is unmeasured here:
+  the background, the crowding of the field and the point-spread function each differ between the cameras.
 - **The nearest distance is found least.** (d) took the slow tracks of 80 au for the hardest, by their wider null.
   The count at 33 au is the smallest of the four distances in eight of the nine sets (36, 39, 44 and 39 on CCD 3
   at 15 by 15; 9, 19, 19 and 16 on CCD 4), and 80 au is found as often as 45 and 60 au. The forced reads show the

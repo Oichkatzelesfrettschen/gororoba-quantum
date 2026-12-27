@@ -11,13 +11,15 @@ Writes TABLES/completeness.tsv, one row for each factor and distance, each facto
 CCD at each size; TABLES/completeness-limit.tsv, the flux limit of each size, the factor at which the share found
 over the distances first reaches one half on a line between two factors; and TABLES/completeness-controls.tsv, the
 controls of the record. The limit table also counts, for each size, the injections the list finds there and not at
-the first of SIZES and the reverse, each at its own threshold, with the two-sided sign test of the pair (added
-after the record). --check compares the three with their recomputation and fails on a control that fails.
+the first of SIZES and the reverse, each at its own threshold, with the two-sided sign test of the pair, and the
+medians of the forced score and of its null scale over the injections (added after the record). --check compares
+the three with their recomputation and fails on a control that fails.
 """
 
 from __future__ import annotations
 
 import math
+import statistics
 import sys
 from pathlib import Path
 
@@ -50,6 +52,8 @@ LIMIT_COLUMNS = (
     "gained_over_first",
     "lost_from_first",
     "sign_test_p",
+    "median_forced_score",
+    "median_null_scale",
 )
 CONTROL_COLUMNS = ("control", "box_px", "expected", "found", "holds")
 Key = tuple[str, ...]
@@ -136,7 +140,9 @@ def tables(folder: Path) -> dict[str, str]:
             str(len(forced_found)),
             ratio,
         )
-        paired = (str(gained), str(lost), f"{bbs.sign_test(gained, lost):.2g}")
+        scales = [float(r["null_scale"]) for r in forced_rows if r["kind"] == "injected" and int(r["box_px"]) == size]
+        middle = (statistics.median(v for v in forced.values() if not math.isnan(v)), statistics.median(scales))
+        paired = (str(gained), str(lost), f"{bbs.sign_test(gained, lost):.2g}", *(f"{m:.3f}" for m in middle))
         limits.append("\t".join((*cells, crossing(by_factor["listed"]), crossing(by_factor["forced"]), *paired)))
     return {
         "completeness.tsv": "\n".join(lines) + "\n",
