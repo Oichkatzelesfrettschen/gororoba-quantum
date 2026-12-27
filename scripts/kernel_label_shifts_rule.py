@@ -103,7 +103,7 @@ def judge(cells: Array) -> dict[str, Any]:
         reading = "each frame redraws the shift"
     elif frame <= LEAST and time > label:
         reading = "the shift moves in time"
-    elif frame <= LEAST and parts[0] >= LABEL_FLOOR:
+    elif frame <= LEAST and time <= STEADY and parts[0] >= LABEL_FLOOR:
         reading = "frames leave the shift"
     return {"reading": reading, "share_label": label, "share_frame": frame, "share_time": time}
 
@@ -238,7 +238,8 @@ def simulated(trial: Trial) -> tuple[str, float]:
         label, frame, block, rest = (math.sqrt(s * size) for s in trial.shares)
         parts = []
         for _ in family.SIGNS:
-            c = 1 + label * shift(1, 1) + frame * shift(forms, 1) + block * shift(1, family.COPIES)
+            moving = shift(1, 1) * AFTER_FIRST if trial.kind == "a step" else shift(1, family.COPIES)
+            c = 1 + label * shift(1, 1) + frame * shift(forms, 1) + block * moving
             c = c + rest * shift(forms, family.COPIES) + math.sqrt(fixed) * draws.normal(size=LABELS)
             right = draws.binomial(shots, np.clip((1 + level * c) / 2, 0, 1))
             parts.append(components(right, shots - right))
@@ -258,6 +259,7 @@ SHARES = (
     (0.0, 0.0, 0.0, 1.0),
     (0.0, 0.0, 1.0, 0.0),
 )
+AFTER_FIRST = math.sqrt(1.5) * np.array([0.0, 1.0, 1.0])[None, :, None]  # a step after the first block
 MODERATE, WEAK = 0.007, 0.18  # a shift as small as on two placements of the first job; contrast of a weak placement
 
 
@@ -277,6 +279,7 @@ def plan(run: Path, dry: Path) -> dict[str, Any]:
         "with the floor": (size, level, "normal", floor),
         "heavy tails": (size, level, "heavy tails", floor),
         "one pattern": (size, level, "one pattern", floor),
+        "a step": (size, level, "a step", floor),
         "small shifts": ((MODERATE,), level, "normal", floor),
         "a weak placement": (size, weak, "normal", weaker),
         "three placements": (size, level[:FEWEST], "normal", floor[:FEWEST]),

@@ -71,6 +71,7 @@ def test_the_components_return_the_planted_variances(want: tuple[float, float, f
         ((0.1, 0.2, 0.7), "the shift moves in time"),
         ((0.0, 0.75, 0.25), "open"),
         ((0.45, 0.55, 0.0), "open"),
+        ((0.55, 0.0, 0.45), "open"),
     ],
 )
 def test_readings(cell: tuple[float, float, float], reading: str) -> None:

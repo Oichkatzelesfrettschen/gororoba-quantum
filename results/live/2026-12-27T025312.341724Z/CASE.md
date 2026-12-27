@@ -42,26 +42,26 @@ The five centers of the first job are excluded. The dry run places four copies, 
 | too little to divide | sum of the parts below 0.005 |
 | each frame redraws the shift | share of the frame at least 0.6, and of time at most 0.15 |
 | the shift moves in time | share of the frame at most 0.4, and time holds more than the label |
-| frames leave the shift | share of the frame at most 0.4, and V_label at least 0.008, twice that of the noise model |
+| frames leave the shift | share of the frame at most 0.4 and of time at most 0.15, and V_label at least 0.008, twice that of the noise model |
 | open | else |
 
 Rates of the readings **redraws / leaves / moves in time** over 1,000 simulated jobs on the contrasts of the dry run (`simulation.json`); what is missing to one reads open. The sizes of the shift are those of the first job. The floor is the label variance of the noise model, added on each placement. "Small" sets every shift to 0.007, and "weak" lowers the contrast of the weakest placement to 0.18, both with the floor.
 
 | True shares (label, frame, time) | no floor | floor | small | weak |
 |---|---|---|---|---|
-| 0, 1, 0 | 0.98 / 0.00 / 0.00 | 0.97 / 0.00 / 0.00 | 0.60 / 0.00 / 0.00 | 0.83 / 0.00 / 0.00 |
-| 0.15, 0.85, 0 | 0.98 / 0.00 / 0.00 | 0.88 / 0.00 / 0.00 | 0.11 / 0.00 / 0.00 | 0.62 / 0.03 / 0.00 |
-| 0.3, 0.7, 0 | 0.94 / 0.00 / 0.00 | 0.38 / 0.00 / 0.00 | 0.00 / 0.02 / 0.00 | 0.12 / 0.11 / 0.00 |
-| 0.45, 0.55, 0 | 0.11 / 0.00 / 0.00 | 0.00 / 0.15 / 0.00 | 0.00 / 0.18 / 0.00 | 0.00 / 0.43 / 0.00 |
-| 0.7, 0.3, 0 | 0.00 / 0.86 / 0.00 | 0.00 / 0.99 / 0.00 | 0.00 / 0.81 / 0.00 | 0.00 / 1.00 / 0.00 |
-| 1, 0, 0 | 0.00 / 0.96 / 0.00 | 0.00 / 1.00 / 0.00 | 0.00 / 1.00 / 0.00 | 0.00 / 1.00 / 0.00 |
-| 0, 0.7, 0.3 | 0.01 / 0.00 / 0.00 | 0.04 / 0.00 / 0.01 | 0.04 / 0.00 / 0.07 | 0.09 / 0.02 / 0.03 |
-| 0, 0, 1 between circuits | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 0.98 | 0.00 / 0.01 / 0.96 |
-| 0, 0, 1 between blocks | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 0.95 | 0.00 / 0.02 / 0.95 |
+| 0, 1, 0 | 0.98 / 0.00 / 0.00 | 0.98 / 0.00 / 0.00 | 0.59 / 0.00 / 0.00 | 0.86 / 0.00 / 0.00 |
+| 0.15, 0.85, 0 | 0.98 / 0.00 / 0.00 | 0.87 / 0.00 / 0.00 | 0.12 / 0.00 / 0.00 | 0.63 / 0.01 / 0.00 |
+| 0.3, 0.7, 0 | 0.94 / 0.00 / 0.00 | 0.38 / 0.00 / 0.00 | 0.00 / 0.01 / 0.00 | 0.12 / 0.10 / 0.00 |
+| 0.45, 0.55, 0 | 0.12 / 0.00 / 0.00 | 0.00 / 0.14 / 0.00 | 0.00 / 0.16 / 0.00 | 0.00 / 0.38 / 0.00 |
+| 0.7, 0.3, 0 | 0.00 / 0.88 / 0.00 | 0.00 / 0.99 / 0.00 | 0.00 / 0.75 / 0.00 | 0.00 / 0.97 / 0.00 |
+| 1, 0, 0 | 0.00 / 0.95 / 0.00 | 0.00 / 0.99 / 0.00 | 0.00 / 0.94 / 0.00 | 0.00 / 0.97 / 0.00 |
+| 0, 0.7, 0.3 | 0.01 / 0.00 / 0.00 | 0.03 / 0.00 / 0.01 | 0.04 / 0.00 / 0.07 | 0.08 / 0.00 / 0.03 |
+| 0, 0, 1 between circuits | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 0.97 | 0.00 / 0.00 / 0.97 |
+| 0, 0, 1 between blocks | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 1.00 | 0.00 / 0.00 / 0.96 | 0.00 / 0.00 / 0.96 |
 
-Shifts with heavy tails, shifts that follow one pattern over the labels, and three placements in place of four are in `simulation.json`. The pattern costs most: a true share of the frame of 0.55 then passes as redrawn in 0.18 of the jobs, and one of 0.3 in 0.01.
+Shifts with heavy tails, shifts that follow one pattern over the labels, and three placements in place of four are in `simulation.json`. The pattern costs most: a true share of the frame of 0.55 then passes as redrawn in 0.17 of the jobs, and one of 0.3 in 0.01. A single step after the first block puts equal variance into label and time and reads open in 0.97.
 
-A share of the frame of 1 therefore reads as redrawn in 0.95 to 0.98 of the jobs of the sizes seen before, in 0.60 if all shifts are small, and as left by the frames in 0.00. Shares between 0.4 and 0.7 mostly read open, and the measured share is the result there. Applied to the noise model itself, the rule finds too little to divide.
+A share of the frame of 1 therefore reads as redrawn in 0.94 to 0.98 of the jobs of the sizes seen before, in 0.59 if all shifts are small, in 0.86 with a weak placement, and as left by the frames in 0.00. Shares between 0.4 and 0.7 mostly read open, and the measured share is the result there. Applied to the noise model itself, the rule finds too little to divide.
 
 ## Prediction
 
@@ -89,13 +89,12 @@ The share of the label L and the size of the shift set how many frames a vote ne
 ## Residual risk
 
 - The split does not name the source of the shift. Phases and wrong angles of the gates, a ZZ phase that the echo leaves, and offsets in the short waits all give a shift that a frame redraws.
-- A coherent error that every frame leaves alone counts as label, beside readout and relaxation. The readout is not twirled, and it treats the four labels of one selector value unlike the other 28. "Frames leave the shift" with V_label below about 0.015 can be readout alone.
-- A step between the blocks puts part of itself into the label: a step after the first block gives label and time the same variance.
+- A coherent error that every frame leaves alone counts as label, beside readout and relaxation. The readout is not twirled, and it treats the four labels of one selector value unlike the other 28. The bound of 0.008 on V_label is twice what the noise model gives; a readout that treats the labels more unequally than the calibration says would pass it.
 - One map, one device, one calibration, eleven frames.
 
 ## Review
 
-Two rounds, `agy` (Gemini 4 Neon) in both and a free OpenCode reader in the first. The first design repeated the circuits of the first job; it compared the identity frame with random frames and so mixed two effects, left half of its circuits unread, reused seeds, and checked neither custody nor the excluded centers. The second round found that the rule let a drift between blocks read as a label part, let a negative variance raise the other shares, took a collapsed placement at full weight, and lacked rates for small shifts; and that the check let the plan choose its own family. All are changed above. No reader has seen the text and code after the second round.
+Two rounds, `agy` (Gemini 4 Neon) in both and a free OpenCode reader in the first. The first design repeated the circuits of the first job; it compared the identity frame with random frames and so mixed two effects, left half of its circuits unread, reused seeds, and checked neither custody nor the excluded centers. The second round found that the rule let a drift between blocks read as a label part, let a negative variance raise the other shares, took a collapsed placement at full weight, lacked rates for small shifts, and could read a step between blocks as a label part; and that the check let the plan choose its own family. All are changed above. No reader has seen the text and code after the second round.
 
 Both readers judged a repeat of the first statistic a poor use of the quota. This design measures the piece that job lacked and costs 5 s less.
 
