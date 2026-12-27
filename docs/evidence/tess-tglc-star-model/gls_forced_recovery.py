@@ -33,7 +33,6 @@ from functools import partial
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import rankdata
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -209,6 +208,8 @@ def score(tables):
 
 
 def nulltrend(tables):
+    from scipy.stats import rankdata
+
     print("table\tstatistic\tspearman_abs_offset\tmedian_within_16px\tmedian_beyond_32px")
     for table in tables:
         rows = [line.split("\t") for line in Path(table).read_text().splitlines()[1:]]
