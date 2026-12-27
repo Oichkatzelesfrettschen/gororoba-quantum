@@ -4,7 +4,7 @@ The V4 background of [blind_search_ccd.py](../blind_search_ccd.py) subtracts, af
 15 by 15 pixel box about every pixel. These records ask whether a smaller box finds more slow bodies. Records 1 to 11 and 13 to 16 were
 each written with their UTC time in a working record outside this repository before the run they name, and none of them was committed to
 this repository before its run: their order in time rests on that record, not on the history of this file. They are reproduced with their
-numbers unchanged. Record 12 and its two amendments are committed here before its run. Sector 19, camera 1.
+numbers unchanged. Record 12 and its three amendments are committed here before its run. Sector 19, camera 1.
 
 ## 1. 11 by 11 on the known slow bodies (2026-12-25T15:09:04Z)
 
@@ -293,6 +293,66 @@ shells compares scores on different scales. The lines above stand and are read a
 - What the amendment leaves open: every snr still comes from the search's single null. A reading by shell compares peaks on one
   scale within a shell and does not correct the scale between shells.
 
+### Third amendment to record 12 (committed before its run; 2026-12-26T14:37:22Z)
+
+Nothing of CCD 4 at 7 by 7 has been read. On CCD 3 the lists of three peaks a core leave the readings by shell open: the largest
+reversed peak of shell 2 (6.7725, [thresholds-b7.tsv](tables/thresholds-b7.tsv)) is in no list, and within the cut the largest listed
+peak of shells 1 and 2 lies under the bound on the unlisted peaks in both passes (6.332 and 6.498 under 6.784 reversed, 6.042 and 6.373
+under 6.541 forward; computed from [fixed-tracks.tsv](tables/fixed-tracks.tsv) after the second amendment). The by-shell line of the
+second amendment would end "not evaluable" on CCD 4 for the same reason. This amendment widens the targets of the fixed-track read
+and changes no line and no threshold.
+
+- Targets: every snr peak of the forward and of the reversed core tables with snr of 5.5 or more; the peak of each injection as in
+  record 9; and, for each catalogued known body, every forward peak within 4 pixels of its place, whatever its snr. On CCD 3 at 7 by 7
+  the core tables hold 1,117 reversed and 1,004 forward peaks of 5.5 or more.
+- Control that can fail: the core table of every core and pass lists a peak under 5.5, so that no peak of 5.5 or more is unread. On
+  CCD 3 every table of 200 peaks reaches under 4.97.
+- Reading: R, F, R_s and F_s, before and after the cut, are taken over all targets. A value of 5.5 or more is exact, and the bound on
+  unlisted peaks of the first amendment falls away; a value that would lie under 5.5 is reported as "under 5.5" and a line that needs
+  it as not evaluable. Every forward peak within 4 pixels of a known body's place is that body's and is left out of F and F_s.
+- The lines that count peaks (record 12: the reversed peaks above the cut; the amendments: the reversed peaks outside the band, in
+  the far shell, and of shells 1 to 3 above the cut) are read on the three largest peaks of each core and pass, as on CCD 3. The
+  same counts over all targets are reported beside them without a line.
+- What the wider read cannot fix: omega and rho of a peak under 5.5, and the snr scale between shells, which stays the search's own.
+
+Readings fixed before the run (2026-12-26T14:58:16Z), where the records leave a choice open. Nothing of CCD 4 at 7 by 7 has been read.
+
+- A known body with several forward peaks within 4 pixels is read at the largest of them. The lines on bodies count bodies; its
+  further peaks are the body's, stay out of F and F_s, and carry no line.
+- The known bodies are those of the admit table of the run. The census behind that table can lack a body (record 6: 2018 PO175
+  on CCD 3), so before the fixed-track read every forward peak whose snr reaches the reversed maximum of the search gets the catalog
+  check of record 6: JPL sb_ident, geocentric, 2019-12-11 12:00 UT, asteroids, V to 24, half-width 0.05 degree, at the sky place of
+  the peak. A body it returns within 60 arcsec, moving slower than 12 arcsec per hour, is a known body at that peak. The check
+  precedes every read of omega and rho. Control that can fail: for each body of the admit table with a forward peak of snr 5 or
+  more, the check at that peak returns the body within 60 arcsec.
+- An injection is read at its nearest snr peak within 4 pixels, the larger at equal distance (record 9).
+- The search runs through the tracked commands: `background_box_size.py faint search3` with `--ccd 4 --variant V4b7` for the
+  forward, reverse and grid7 passes, `admit3` on its output, then `fixed_track_stack.py` and `fixed_track_reads.py record12`.
+  No new seed is drawn: the null of CCD 4 keeps the engine's retained seed.
+
+Revised before the run (2026-12-26T15:06:28Z). Nothing of CCD 4 at 7 by 7 has been read, and its search has not started.
+
+- The catalog check above reaches too few peaks: a body that the census lacks can set F after the cut, or an F_s, while it lies
+  under the overall reversed maximum (on CCD 3 the reversed maximum of shell 2 is 6.7725 against 7.0925 overall). Its trigger is
+  replaced. Every forward peak that sets F or an F_s, before or after the cut, gets the check, whether its line holds or fails with
+  it. A peak the check gives to a body becomes that body's, the maxima are taken again, and the peaks that then set them are
+  checked, until each peak that sets a maximum has been checked and belongs to no body. The check therefore follows the read of
+  omega, on which the maxima after the cut depend; it reads no omega and no rho itself and is applied alike to every peak that
+  sets a maximum. Its control stays as stated.
+- A line on bodies is not evaluable when no known body has a forward peak of snr 5 or more.
+- The three largest snr peaks of each core and pass are targets whatever their snr, so that the lines that count peaks are read on
+  192 peaks a pass, as on CCD 3. A maximum under 5.5 is still reported as "under 5.5".
+- A target whose place its stack does not cover, under either box, stops the reduction until the cause is read.
+
+Fixed before the search of CCD 4 starts (2026-12-26T15:26:03Z).
+
+- The lines on bodies are carried by the bodies to which the admit table of the run gives a forward peak (record 9; the admit
+  table takes the largest listed forward peak within 2 pixels of the census place), each read at its largest forward peak within
+  4 pixels, and by the bodies the catalog check names. A forward peak within 4 pixels of the census place of a body without an
+  admit peak stays out of F and F_s and carries no line: a chance peak near the place of a body too faint to detect would
+  otherwise decide a line on bodies. On CCD 3 the lines stay as read; there (2015 AB309), without an admit peak, has one forward
+  peak within 4 pixels (snr 4.87, 3.8 pixels off).
+
 ## 16. The null spread by distance shell (2026-12-26T13:51:42Z)
 
 Reason: record 15 shows the distances from 77.8 au holding 4.1 percent of the trial tracks and 64 percent of the listed reversed
@@ -311,3 +371,100 @@ Read: the median over the core of the null spread, per shell, over that of the s
   the excess of far peaks is not a wider null and needs another cause.
 - What a held prediction changes: the snr of a far peak is overstated by that ratio in both passes; the comparison of forward peaks
   with a threshold is then fair only within a shell, and the engine needs a null by shell, a change for a record of its own.
+
+## 17. Boxes of 15, 9 and 7 pixels on a second CCD (2026-12-26T17:27:30Z)
+
+Reason: record 5 compared the sizes on CCD 3 alone, and record 2 found that 11 by 11 raises the threshold of CCD 4 by 3.0 percent
+against 0.3 percent on CCD 3. Input: CCD 4 of sector 19, camera 1: search3 forward, reverse and faint grid7 on its 64 cores under V4,
+V4b9 and V4b7 through [background_box_size.py](background_box_size.py) faint, then admit3 of each, the commands of record 5 under the
+named variants. The 7 by 7 search is the one of record 12, and the lines of record 12 are read by record 12 alone. Baseline: 15 by 15
+on the same CCD. State at this time: the 7 by 7 search is on its first core and none of its output has been read; the 9 by 9 and
+15 by 15 searches have not started.
+
+Control that can fail: the reversed maximum at 15 by 15 reproduces the 7.268 of record 2 to 0.001. A difference stops the comparison
+until its cause is read.
+
+- Predicted: (a) recovered at 15: 150 of 256 (115 to 185) (0.7). (b) R at 9 and at 7 within -1 to +6 percent of R at 15 (0.7).
+  (c) Mean paired change of the grid peak score against 15: +6.1 percent at 9 and +8.2 at 7, each within 2.5 points (0.75).
+  (d) Recovered against 15 at each size's own threshold: +9 at 9 (0 to +20) and +14 at 7 (+2 to +28), under the +17 and +29 of
+  CCD 3, since the threshold of this CCD rises with a smaller box (0.6). (e) At the reference threshold scaled by either null scale
+  of recovery.tsv, 9 and 7 each recover 4 to 16 more than 15 (0.6). (f) At 9 by 9 no forward peak above its R stands at a place
+  without a forward peak above the 15 by 15 threshold within 4 pixels, known bodies and catalogued bodies aside (0.75); at 7 by 7 at
+  least one does (0.6).
+- Counts against a smaller box on this CCD, the lines of record 5: the control failing; the best size recovering under 16 more than
+  15; R rising by more than the grid scores at a size; a new forward peak above R at 9 or 7 that no catalog names.
+- Reading rule fixed here: the rule of record 5 for this CCD alone, and for the two CCDs together the size with the largest sum of
+  recovered counts at its own thresholds, a larger box within 11 of it preferred (8 times the square root of 2). The search default
+  stays at 15 by 15 whatever the reading; the choice of a default is made with both CCDs' counts in hand.
+- Exploratory, with no line here: any fixed-track read between 9 and 15, the weight-ratio cut at 9 by 9 (its point 1.048 and its
+  bands were fit at 7), and any reading by distance shell.
+- What the run cannot show: the sizes on another camera or sector; both CCDs belong to camera 1 of sector 19.
+
+## 18. Robust under both box sizes (2026-12-26T17:44:08Z)
+
+Reason, exploratory and after the data of CCD 3: on the retained fixed-track table, [fixed_track_reads.py](fixed_track_reads.py)
+twosize reads a reversed maximum of 9.733 for robust at 7 by 7 with 154 of 254 injections above it; for the smaller of robust at 15 by
+15 and at 7 by 7 on the same track, 9.143 with 176; for their geometric mean, 9.289 with 180. The largest reversed values of one size
+are not the largest of the other, while an injection keeps its value under both. The forward peaks above the reversed maximum, known
+bodies aside, rise from 3 of 189 to 4 and 5. Input: the fixed-track table of CCD 4 from the reads of record 12 (its targets: every
+7 by 7 snr peak of 5.5 or more and the three largest of each core and pass). Baseline: robust at 7 by 7 on the same table. State at
+this time: the 7 by 7 search of CCD 4 is on its second row of cores; no target list, read or table of CCD 4 exists.
+
+Control that can fail: twosize on the retained table of CCD 3 returns the four rows above (a test holds them).
+
+- Predicted on CCD 4: (a) the reversed maximum of the smaller of both lies 0.2 to 0.9 under that of robust at 7 by 7 (0.65). (b) The
+  injections above the reversed maximum number 8 to 40 more under the smaller of both, and 10 to 45 more under the geometric mean, than
+  under robust at 7 by 7 (0.6 each). (c) The forward peaks above the reversed maximum, bodies aside, number at most 2 more under each
+  two-size statistic than under robust at 7 by 7 (0.5).
+- Counts against a two-size statistic: its count of injections is not above that of robust at 7 by 7; or more than 3 further forward
+  peaks stand above its reversed maximum that no catalog names.
+- What the read cannot show: a search. The targets are chosen by snr at 7 by 7; robust lacks the null of the track that snr divides
+  by; the 15 by 15 value is read on the track of the 7 by 7 peak; and a reversed track with a large value under both sizes and an snr
+  under 5.5 at 7 by 7 is absent from the table, which can only raise the true reversed maximum. A search statistic of two sizes needs
+  its own null and its own run, a later record if this one holds.
+
+## 19. The threshold as the median of an extreme-value law (2026-12-26T22:12:04Z)
+
+Reason: computed after the runs of records 5 and 12, on tables already read. The largest reversed peak of each of the 64 cores at
+7 by 7 has the same median on CCD 3 and on CCD 4 (6.338 and 6.379), while the largest of the 64 is 7.093 and 7.699. A Gumbel law
+fits the 64 core maxima at every size read (Kolmogorov-Smirnov p 0.29 to 0.99; scale 0.24 to 0.29), and the largest of 64 draws of
+such a law has a standard deviation of 0.31 to 0.37. R, the largest reversed peak and the threshold of records 2, 5 and 17, is
+therefore one draw of a quantity whose spread moves the count of recovered faint injections by 15 to 20 of 256. On CCD 3 R lies 1.11
+standard deviations under the mean of that law at 7 by 7 and 1.49 above it at 5 by 5. With T, the median of the law of the
+largest, in place of R the injections recovered on CCD 3 read 158, 163, 173, 170 and 165 at 15, 11, 9, 7 and 5 pixels, against 159,
+169, 177, 188 and 134 at R; on CCD 4 at 7 by 7 they read 82 against 67. That reading chose its statistic after the data.
+
+Input: the searches of CCD 4 at 9 by 9 and at 15 by 15 of record 17. Their output has not been read; the 7 by 7 output has.
+Method, fixed here: location and scale of a Gumbel law by maximum likelihood on the 64 largest reversed peaks of the cores (the
+value column of reverse-core-maxima); L, the location of the largest of 64, is the location plus the scale times ln 64; T is L
+minus the scale times ln ln 2; the mean of the largest is L plus 0.5772 times the scale and its standard deviation the scale times
+pi over the square root of 6. An injection counts as recovered at T when its peak score exceeds T.
+
+- Control that can fail: on the retained tables of CCD 3 the fit returns T of 7.174, 7.273, 7.238, 7.419 and 7.518 at 15, 11, 9, 7
+  and 5 pixels to 0.002, and on CCD 4 at 7 by 7 a T of 7.447 with a scale of 0.259.
+- Predicted on CCD 4 at 9 by 9 and at 15 by 15: (a) R lies within 1.5 standard deviations of the mean of the law of the largest at
+  both sizes (0.75); (b) the scale lies in 0.22 to 0.30 at both (0.7); (c) T at 15 lies 0.12 to 0.38 under the T at 7 of 7.447, and
+  T at 9 lies 0.08 to 0.30 under it (0.6 each; on CCD 3 the differences are 0.245 and 0.181); (d) recovered at T: 68 to 102 at 9
+  and 55 to 88 at 15, with 9 above 15 (0.65).
+- Counts against the extreme-value reading: an R further than 2.5 standard deviations from the mean of the law at either size, or
+  a scale outside 0.18 to 0.35.
+- Reading: the rule of record 17 for the sizes is read a second time with T in place of R and reported beside the reading at R.
+  The lines of record 17 are read as written, at R.
+- What the record cannot show: the law beyond the largest of 64, which no reversed pass samples; and that one law holds for
+  every core, since the fit pools the corner cores of record 7 with the rest. The level of a forward peak follows from the law only
+  as far as that extrapolation holds: at the median threshold a CCD without a source shows a forward peak above T half the time.
+
+Amendment (2026-12-26T22:20:52Z, the time of the commit that added it), before the 9 by 9 or 15 by 15 output of CCD 4 is fetched. (1) The 15 by 15 size is not blind on CCD 4: the
+control of record 17 names its largest reversed peak, 7.268, from an earlier search of that CCD, and record 12 read forced scores
+at 15 by 15 there. Line (a) at 15 by 15 is therefore near certain, and 9 by 9 is the one size at which every line is a test. (2)
+The spread of the largest of 64 moves the recovered count on the tables read by 13 to 21 of 256 for one standard deviation, where
+the reason above says 15 to 20. (3) The Kolmogorov-Smirnov probabilities compare the 64 maxima with a law fitted to the same 64
+values, so they overstate the fit; they show no gross departure and carry no more. (4) The counts at R in the reason above (159,
+169, 177, 188, 134) are the recovery flags of admit3; the law table counts printed scores, which leaves a score within the
+rounding window of R undecided, and reads 176 at 9 by 9 on CCD 3. (5) The fit of the reason above ran through a library routine;
+the tracked command (law) reproduces its thresholds on CCD 3, and its control on CCD 4 at 7 by 7 (T 7.447, scale 0.259) runs on
+the retained 7 by 7 tables before the other sizes arrive.
+
+Correction (2026-12-26T22:46:41Z) to item (4) of the amendment: the 177 of the reason came from comparing printed scores with the printed R without
+the rounding window. The recovery flags of admit3 read 176 at 9 by 9 on CCD 3 (recovery.tsv), as the law table does; the other four
+counts agree under both readings. No line of the record depends on the count.
