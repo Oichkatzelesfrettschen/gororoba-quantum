@@ -2334,6 +2334,13 @@
    "index": 0
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/background-box-size/background_box_size.py",
+   "name": "CALIBRATION_SEED",
+   "value": 56885,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T023728Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/test_tess_po175_ps1_stack.py",
    "name": "default_rng",
    "value": 45750,

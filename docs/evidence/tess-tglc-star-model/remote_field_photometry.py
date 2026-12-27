@@ -122,15 +122,31 @@ def box_rows(out, name, where, box, depth=0):
     return rows
 
 
+def cone_box(ra, dec):
+    """The box (ra0, ra1, dec0, dec1) that holds the cone of CONE_DEG about (ra, dec) with 0.01 degree to spare.
+
+    Below a reach of 89 degrees of declination the half-width in right ascension is the radius over the cosine of
+    the reach. From there to the pole that bound diverges, and the half-width is the cone's own,
+    arcsin(sin(radius) / cos(dec)), which stays finite while the cone leaves the pole outside.
+    """
+    reach = abs(dec) + CONE_DEG
+    if reach >= 90:
+        raise ValueError("cone crosses the right-ascension origin or a pole")
+    if reach < 89:
+        span = CONE_DEG / np.cos(np.deg2rad(reach)) + 0.01
+    else:
+        span = float(np.rad2deg(np.arcsin(np.sin(np.deg2rad(CONE_DEG)) / np.cos(np.deg2rad(dec))))) + 0.01
+    if ra - span < 0 or ra + span >= 360:
+        raise ValueError("cone crosses the right-ascension origin or a pole")
+    return ra - span, ra + span, dec - CONE_DEG - 0.01, dec + CONE_DEG + 0.01
+
+
 def assemble_cone(out, name, ra, dec):
     """Join the cone's boxes into OUT/NAME-full.csv and require its rows to equal the whole cone's count."""
     where = cone_where(ra, dec)
     tap((out, f"{name}-count", f"SELECT COUNT(*) AS count_all FROM gaiadr3.gaia_source {where}"))
     count = int((out / "queries" / f"{name}-count.csv").read_text().splitlines()[1])
-    span = CONE_DEG / np.cos(np.deg2rad(min(abs(dec) + CONE_DEG, 89.0))) + 0.01
-    if ra - span < 0 or ra + span >= 360 or abs(dec) + CONE_DEG >= 89:
-        raise ValueError("cone crosses the right-ascension origin or a pole")
-    rows = box_rows(out, f"{name}-box", where, (ra - span, ra + span, dec - CONE_DEG - 0.01, dec + CONE_DEG + 0.01))
+    rows = box_rows(out, f"{name}-box", where, cone_box(ra, dec))
     if len(rows) != count or len(set(rows)) != count:
         raise ValueError(f"cone {name} returned {len(rows)} rows for a count of {count}")
     path = out / f"{name}-full.csv"
