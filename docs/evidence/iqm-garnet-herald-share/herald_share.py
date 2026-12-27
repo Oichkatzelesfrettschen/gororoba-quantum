@@ -35,7 +35,25 @@ CHECKS = (
 COPIED = "2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels"
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#905"
 PERMUTATIONS = 10_000
-SHOTS = 4000
+
+
+def by_qubit(circuit: dict[str, Any], read: Array) -> Array:
+    """Columns in the order of QUBITS; a qubit that the circuit does not measure reads nan."""
+    (order,) = [step.get("qubits", step.get("locus")) for step in circuit["instructions"] if step["name"] == "measure"]
+    out = np.full((len(read), len(QUBITS)), np.nan)
+    for column, qubit in enumerate(order):
+        out[:, QUBITS.index(qubit)] = read[:, column]
+    return out
+
+
+def expected(circuit: dict[str, Any], stem: str) -> Array:
+    """The noiseless reading. The swap of levels 1 and 2 moves no population between 0 and the rest, so it drops out,
+    except for QB8 prepared in level 2, which the later half turn leaves there and which reads 1."""
+    steps = [step for step in circuit["instructions"] if step["name"] != "prx_12"]
+    bits = np.array(link_check.ideal_bits({**circuit, "instructions": steps}, QUBITS), dtype=float)
+    if stem.startswith("level-2"):
+        bits[QUBITS.index("QB8")] = 1
+    return bits
 
 
 def table(name: str) -> tuple[list[str], Array, Array, Array]:
@@ -45,14 +63,11 @@ def table(name: str) -> tuple[list[str], Array, Array, Array]:
     for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
         circuit = json.loads((ROOT / "results/iqm/runs" / name / row["file"]).read_text(encoding="utf-8"))
         stem = Path(row["file"]).stem
-        read = np.asarray(measured["m"], dtype=float)
-        if name == COPIED:
-            ideal = np.zeros(4)  # the copies are compared with each other, so the reference drops out
-        else:
-            try:
-                ideal = np.array(link_check.ideal_bits(circuit, QUBITS), dtype=float)
-            except ValueError:
-                continue  # no definite outcome
+        try:
+            ideal = expected(circuit, stem)
+        except ValueError:
+            continue  # no definite outcome
+        read = by_qubit(circuit, np.asarray(measured["m"], dtype=float))
         share = np.abs(read - ideal).mean(0)
         groups.append(stem.rsplit("-", 1)[0])
         kept.append(len(read) / run.row["shots"])
@@ -109,20 +124,46 @@ def tested(groups: list[str], kept: Array, wrong: Array, noise: Array, draws: np
     }
 
 
-def by_qubit(circuit: dict[str, Any], read: Array) -> Array:
-    """Columns in the order of QUBITS; a qubit that the circuit does not measure reads nan."""
-    (order,) = [step.get("qubits", step.get("locus")) for step in circuit["instructions"] if step["name"] == "measure"]
-    out = np.full((len(read), len(QUBITS)), np.nan)
-    for column, qubit in enumerate(order):
-        out[:, QUBITS.index(qubit)] = read[:, column]
-    return out
+def two_samples(x: Array, y: Array) -> tuple[float, int]:
+    """Chi-square and degrees of freedom that two samples of bit strings share one law."""
+    at = ~np.isnan(x[0])
+    place = 1 << np.arange(int(at.sum()))
+    a, b = (np.bincount((part[:, at] @ place).astype(int), minlength=2 ** len(place)) for part in (x, y))
+    seen = a + b > 0
+    a, b = a[seen], b[seen]
+    scale = np.sqrt(b.sum() / a.sum())
+    return float(((a * scale - b / scale) ** 2 / (a + b)).sum()), int(seen.sum()) - 1
+
+
+def pair_offset(name: str) -> dict[str, float]:
+    """For the pairs of probe circuits with gates on couplers, whose readings of QB8 are complementary: scatter within
+    pairs, and the mean difference between the wrong readings of an ideal 0 and an ideal 1."""
+    run = iqm_records.read_run(ROOT / "results/iqm/runs" / name)
+    cells: dict[str, dict[int, float]] = {}
+    for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
+        stem = Path(row["file"]).stem
+        if not stem.startswith(("link", "star")):
+            continue
+        circuit = json.loads((ROOT / "results/iqm/runs" / name / row["file"]).read_text(encoding="utf-8"))
+        bit = int(expected(circuit, stem)[2])
+        read = by_qubit(circuit, np.asarray(measured["m"], dtype=float))[:, 2]
+        cells.setdefault(stem.rsplit("-", 1)[0], {})[bit] = float(np.abs(read - bit).mean())
+    gap = np.array([cell[0] - cell[1] for cell in cells.values()])
+    return {
+        "pairs": len(gap),
+        "scatter_within_pairs": round(float((gap**2).mean() / 2) ** 0.5, 4),
+        "mean_wrong_at_0_less_wrong_at_1": round(float(gap.mean()), 4),
+        "scatter_without_that_mean": round(float(gap.var(ddof=1) / 2) ** 0.5, 4),
+    }
 
 
 def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
     """Differences between the two checks of the circuits that both ran byte for byte: PREDICTION-equal-circuits.md."""
     parts: list[dict[str, tuple[str, Array]]] = []
+    planned = []
     for name in CHECKS:
         run = iqm_records.read_run(ROOT / "results/iqm/runs" / name)
+        planned.append(run.row["shots"])
         found = {}
         for row, measured in zip(run.row["circuits"], run.completed_measurements(), strict=True):
             circuit = json.loads((ROOT / "results/iqm/runs" / name / row["file"]).read_text(encoding="utf-8"))
@@ -131,7 +172,7 @@ def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
         parts.append(found)
     both = [k for k in sorted(parts[0]) if k in parts[1] and parts[0][k][0] == parts[1][k][0]]
     pairs = [(parts[0][k][1], parts[1][k][1]) for k in both]
-    kept = np.array([len(y) - len(x) for x, y in pairs]) / SHOTS
+    kept = np.array([len(y) / planned[1] - len(x) / planned[0] for x, y in pairs])
     ones = np.array([y.mean(0) - x.mean(0) for x, y in pairs])
     shots = np.array([x.var(0) / len(x) + y.var(0) / len(y) for x, y in pairs])
     read = ~np.isnan(ones)
@@ -147,6 +188,9 @@ def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
     above = np.zeros(2, dtype=int)
     for _ in range(PERMUTATIONS):
         above += sizes(draws.permutation(kept)) >= found_sizes
+    strings: dict[str, list[tuple[float, int]]] = {}
+    for k, (x, y) in zip(both, pairs, strict=True):
+        strings.setdefault(k.split("-")[0], []).append(two_samples(x, y))
     excess = {q: float((ones[read[:, n], n] ** 2 - shots[read[:, n], n]).mean() / 2) for n, q in enumerate(QUBITS)}
     return {
         "circuits": len(both),
@@ -157,6 +201,9 @@ def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
         },
         "mean_square_difference_over_shots": {
             q: round(float((ones[read[:, n], n] ** 2 / shots[read[:, n], n]).mean()), 2) for n, q in enumerate(QUBITS)
+        },
+        "chi_square_per_degree_of_whole_strings": {
+            k: round(sum(v[0] for v in rows) / sum(v[1] for v in rows), 3) for k, rows in sorted(strings.items())
         },
         "scatter_of_one_circuit_beyond_the_shots": {q: round(max(v, 0.0) ** 0.5, 4) for q, v in excess.items()},
     }
@@ -177,6 +224,7 @@ def result() -> dict[str, Any]:
         "coupler_check_pooled": tested(groups, kept, wrong, noise, draws),
         "copies_seen_before_the_prediction": tested(*parts[COPIED], draws),
         "equal_circuits_of_the_coupler_checks": equal_circuits(draws),
+        "coupler_pairs_on_QB8": {name: pair_offset(name) for name in CHECKS},
     }
 
 

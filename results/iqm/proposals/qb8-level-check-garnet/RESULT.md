@@ -11,18 +11,18 @@ The rule fixed before the run reads **undecided** on all four preparations. The 
 | `pulses` | −0.017 ± 0.024 | 0.018 ± 0.040 | 0.057 |
 | `cz-zeros` | −0.003 ± 0.028 | 0.002 ± 0.047 | 0.060 |
 | `cz-ones` | −0.025 ± 0.035 | 0.094 ± 0.058 | 0.104 |
-| `star-framed` | −0.248 ± 0.044 | 0.176 ± 0.074 | 0.152 |
+| `star-framed` | −0.248 ± 0.044 | 0.175 ± 0.074 | 0.152 |
 
 Errors are one standard error; the last column is (w + 3.8 errors) / 3. The estimates of w rise in the order the case expected, and the largest, on `star-framed`, stands 2.4 errors from 0. That is a hint and no reading.
 
 ## What the job did measure
 
-- **The service runs `prx_12` in a circuit.** It moves 0.78 of level 1 into level 2 by the formula of the case.
-- **Level 2 reads 1 more often than level 1 does:** 0.90 against 0.80. The pulse before the readout lifts the share of ones of a prepared 1 from 0.795 to 0.897.
+- **The service runs `prx_12` in a circuit.** It moves 0.78 ± 0.01 of level 1 into level 2 by the formula of the case. QB8 reads 1 in 0.06 of the shots of the empty preparation; if half or more of that is true population of level 1, the formula reads high, and the pulse moves about 0.75.
+- **Level 2 reads 1 more often than level 1 does.** The pulse before the readout lifts the share of ones of a prepared 1 from 0.795 to 0.897. That state is a mixture; level 2 alone then reads 1 in about 0.93.
 - The empty preparation holds no level 2 beyond level 1: d0 = −0.004.
 - Equal circuits scatter beyond their shots, and a part of that goes with the share of shots that the herald kept. On 2026-12-25 equal circuits had repeated: [herald share](../../../../docs/evidence/iqm-garnet-herald-share/README.md).
 
-Exploratory, after the run was read: a share that the first pulse makes deaf and that always reads 0 would also lower the 0.897. It is at most 0.103, so 0.11 of that kind, the blind spot of the case, does not fit this day.
+Exploratory, after the run was read: a share that the first pulse makes deaf and that always reads 0 would also lower the 0.897. It is at most 0.103 ± 0.005, and more if such a share reads 1 at times as an empty qubit does. The 0.11 of the case, its blind spot, is thus at the edge and not excluded. The dropout that the reanalysis fits reads 1 in 0.75 and is another kind.
 
 ## Why it stayed undecided
 
