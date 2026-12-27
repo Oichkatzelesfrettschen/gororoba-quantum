@@ -698,3 +698,52 @@ the bodies with 5 or more at 15 by 15 are seven (2003 VS2, 2014 UT114, Chaos, 20
 1996 TQ66), and their smallest ratio is that of 2003 UP292: 1.04 at 11, 1.01 at 9, 0.99 at 7 and 0.84 at 5. By that
 description 11, 9 and 7 meet the condition and 5 does not. The letter of the amendment to record 20, which reads
 listed peaks, stays the rule in force; replacing it is a decision outside this record.
+
+## Record 24: forced scores of the injections on their own tracks (2026-12-27T15:31:17Z)
+
+Written before any forced score is read. Seen: the result of record 23, and a debugging run of the driver on two
+cores of camera 3 CCD 2 at 15 by 15 that printed its time (14 s a core), its coverage flags and its two control
+differences (-0.00001 and 0.00000); its forced scores were written to a scratch file and not opened.
+
+The gap. Record 23 filled the injections without a score from lists of 2,000 peaks a core and found that a long
+list bounds a score from above and that part of the cells without a score are misses of the match radius. The net
+gain of record 20 therefore still rests on peak lists: a peak is a maximum over neighboring tracks and pixels, and
+an injection enters only where a list reaches it.
+
+Run. `forced_track_scores.py run` prepares every core of the grid7 pass as the search does, at 15, 9 and 7 pixels
+on CCDs 3 and 4 of camera 1 and on camera 3 CCD 2, takes the search's empirical null, and reads the score at the
+injected pixel on the injected track of each of the 256 injections. Each is also read on the same track at a pixel
+64 or 96 px away, where no source lies. `table` writes `forced-tracks.tsv` and `forced-track-controls.tsv`, and
+`gain` writes `forced-track-gain.tsv` and `forced-track-summary.tsv`. The sizes 11 and 5 of CCD 3 and 11 of camera
+3 CCD 2 are not run. No new random input.
+
+Statistic, fixed here. The net gain of a core between two sizes is the mean over its injections of
+ln(snr_a / snr_b) less ln(R_a / R_b), with snr the forced score and R the largest reversed peak of the core at each
+size, over the injections whose two forced scores are positive and average 3.0 or more. The floor reads the two
+sizes alike. The table also gives a linear gain, the mean of snr_a / R_a - snr_b / R_b over every injection, as a
+second reading that needs no floor.
+
+Controls that can fail:
+
+- K1. Where a core file of the retained or the long-list grid7 pass exists on the card's host (64 cores of camera 3
+  CCD 2, 9 of CCD 3, 25 of CCD 4), the driver's read of that file's largest snr row at its pixel and trial track
+  returns the printed value to 0.00055. A difference means the driver is not the search, and nothing below is read.
+- K2. The displaced reads of each CCD and size have a mean snr within 0.20 of zero and a spread between 0.80 and
+  1.30. Outside that, the score of a fixed track is not on the scale of the null, and the gains are not read.
+
+Predictions:
+
+- (a) (0.75) The net gain of 7 by 7 over 15 by 15 is positive with t of 2.30 or more on each of the three CCDs,
+  between +0.015 and +0.075 (peak lists: +0.042, +0.036 and +0.030). A gain within two errors of zero on a CCD
+  counts against the size effect as a property of sources and for a property of the maximum a peak takes.
+- (b) (0.6) The gain of 7 by 7 over 9 by 9 is positive on two CCDs or more, with t of 2.0 or more on one or more.
+- (c) (0.65) Among the cells with a retained score, the forced score is the smaller in more than half at each
+  size on each CCD, and the median of retained less forced lies between 0 and +0.8.
+- (d) (0.6) Among the cells without a retained score at the sizes read on CCDs 3 and 4, the median forced score is
+  under 4.5, and two or more read 5.5 or more: the misses of the match radius.
+- (e) (0.8) The linear gain of 7 by 7 over 15 by 15 has the sign of the net gain on each CCD.
+
+Timing. One core and size takes 14 s on the RTX 4070 Ti, so a CCD takes about 45 minutes and the three about 2.3
+hours; the run stops at 3 hours. The size rule's verdict and the search default do not depend on this record: it
+reads whether the gain of record 20 survives without a peak list.
+
