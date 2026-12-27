@@ -1,0 +1,212 @@
+# Result: the orbit contrast separates sets of peaks and decides no single peak
+
+Sector 19, 15 by 15 search (V4 background), camera 1 CCD 3, camera 1 CCD 4 and camera 3 CCD 2; for the injections
+of camera 1 CCD 4 the 7 by 7 lists, by the amendment. Record and amendment: [PREDICTION.md](PREDICTION.md). Rows of
+snr 5.5 or more: [tables/](tables/), `peaks-NAME.tsv`; statistics: [contrast.tsv](tables/contrast.tsv), which
+`orbit_contrast.py table tables --check` recomputes. No card and no random input.
+
+Correction of 2026-12-27T12:18Z. The first form of this result read the failed bands as a contrast far from a unit
+normal variable. The record had the wrong unit: the robust score of the engine is not a unit normal variable under its
+null, and the engine divides it by the spread of its reversed null to print the snr. The ratio of robust score to
+snr of a row, 1.28 to 1.41 at the median of a set, is that spread, and it is the unit of the contrast as well. The
+ratio equals the spread where the mean of the null is zero. The medians of the null mean in the retained null
+tables of the 15 by 15 search are -0.02 to +0.07, which puts the ratio within 1 percent of the spread at these
+scores; a null mean of 0.3 at snr 5.5 would put it 4 percent above. The scored outcomes below stand as registered;
+the scaled columns and the reading after them use the corrected unit.
+
+## Registered outcomes
+
+| | Prediction | Measured | Outcome |
+|---|---|---|---|
+| control | r equals its orbit parts to 0.002 on every row | every row of the four tables | holds |
+| C1 | reversed peaks: mean within 0.2, sd 0.85 to 1.15 | mean +0.02, -0.32, -0.34; sd 1.45, 1.52, 1.56 | fails on every CCD |
+| C2 | reversed peaks at 77.8 au and more: sd 0.80 to 1.20; 1.3 or more counts against | sd 1.46, 1.57, 1.73 | counts against on every CCD |
+| C3 | injection peaks: mean within 0.25, sd 0.85 to 1.20 | mean -0.25, -0.24, -0.63; sd 1.18, 1.24, 1.23 | holds on CCD 3; fails on the other two |
+| C4 | reversed against injections, Kolmogorov-Smirnov p above 0.05; under 0.01 counts against | p 0.016, 0.46, 0.009 | fails on CCD 3, holds on CCD 4, counts against on camera 3 |
+| C5 | the cut at 2.5 keeps 97 percent of injections and removes 4 percent or fewer reversed peaks; the largest reversed peak passes | keeps 95.7, 95.5, 91.7 percent; removes 7.1, 10.5, 11.6 percent; the largest passes on each CCD | fails in its two shares; R does not move |
+| C6 | the four forward peaks above R on camera 3 CCD 2 have a contrast within 2.5, and (213, 1966) within 1.5 | -1.47, +2.28, -0.15, +0.67 | holds |
+
+The order of the CCDs in a cell is camera 1 CCD 3, camera 1 CCD 4 (15 by 15 for the reversed peaks, 7 by 7 for the
+injections), camera 3 CCD 2. On the 7 by 7 lists of CCD 4 the reversed peaks give mean -0.31 and sd 1.46 (1.50 at
+77.8 au and more).
+
+Three limits of the record:
+
+- **The unit.** C1, C2 and the shares of C5 fail by the unit alone. In the corrected unit the reversed peaks have a
+  standard deviation of 1.06, 1.07 and 1.11 (1.07, 1.11 and 1.24 at 77.8 au and more), the cut at 2.5 removes 1.5,
+  1.6 and 3.9 percent of them and keeps 99.1, 98.5 and 99.6 percent of the injection peaks.
+- **The sign.** The reversed pass runs the bins backwards, so its first orbit is the second orbit of the sector.
+  C4 compares the two sets without that flip. The reading below uses e, the excess of the sector's first orbit:
+  e = c on the forward and injection passes and e = -c on the reversed pass.
+- **C6 could not fail.** The admission table of camera 3 CCD 2, seen before the record, holds the robust score, both
+  orbit scores and the orbit scores needed of each of the four peaks, and the weight share follows from the needed
+  score (half the robust score times the root of the share). The four contrasts were fixed at -1.47, +2.28, -0.15
+  and +0.67 before the record was written, so C6 is withdrawn as a prediction.
+
+## What the lists show (exploratory, read after the table)
+
+Scaled e, in units of the null spread of each row:
+
+| CCD | reversed peaks: mean, sd | forward peaks: mean, sd | injection peaks: mean, sd |
+|---|---|---|---|
+| camera 1 CCD 3 | -0.01, 1.06 | -0.01, 1.07 | -0.19, 0.86 |
+| camera 1 CCD 4 | +0.22, 1.07 | +0.21, 1.12 | (7 by 7) -0.19, 0.97 |
+| camera 3 CCD 2 | +0.25, 1.11 | +0.28, 1.02 | -0.44, 0.86 |
+
+- **The spread is near one and the unit normal law is not derived.** A reversed or forward peak has a contrast of
+  standard deviation 1.02 to 1.12, and an injection peak 0.86 to 0.97. Three effects the record left out move it.
+  The Huber clip of the engine narrows the contrast of a source as its score grows: on camera 3 CCD 2 the
+  injection peaks give 1.19 at snr 5.5 to 7 (16 peaks), 0.89 at 7 to 9, 0.82 at 9 to 12 and 0.60 at 12 and more.
+  A track with unequal orbit weights spreads wider: between shares of 0.45 and 0.55 the noise peaks give 0.94 to
+  1.07, and the excess correlates with the share at -0.12 to -0.35. A maximum over tracks of unequal null spread
+  favors the wide ones. The values near one are a balance of these, measured and not predicted.
+- **The registered comparison of C4 measured the sign flip.** With the reversed pass in the sector's own orbits
+  (columns `ks_d_sector_frame`, `ks_p_sector_frame` of the table), forward and reversed peaks agree on every
+  CCD, p 0.90, 0.42 and 0.68 (0.09 on the 7 by 7 lists of CCD 4), and the injection peaks differ from the reversed
+  ones on every CCD, p 0.018, 1e-5 and 2e-15.
+- **Noise peaks lean to the first orbit on two CCDs.** The reversed and the forward peaks agree in the sector's own
+  orbits: +0.22 and +0.21 on camera 1 CCD 4, +0.25 and +0.28 on camera 3 CCD 2, and zero on camera 1 CCD 3. Two
+  passes with opposite time order giving one sign point at the data of the first orbit and away from a population
+  of sources.
+- **Sources lean to the second orbit, and the engine's own scaling accounts for it.** Injections of constant flux
+  read -0.19, -0.19 and -0.44. On camera 3 CCD 2 the unscaled ratio e / r is -0.043 to -0.054 at each of the four
+  injected distances and -0.031 to -0.062 at each of the four fluxes. The record's derivation gave a constant
+  source no contrast; it left out that `score_images` divides the score of each bin by the spread s_t of that
+  frame. A constant source of amplitude a then adds a W_k / s_k to orbit k, and at equal weights
+  e / r = (s_2 - s_1) / (s_2 + s_1) = -d / (1 + sqrt(1 - d^2)), with d the variance asymmetry of the second read
+  below. That gives -0.022, -0.041 and -0.039 before the clip; the medians of the injection peaks are
+  -0.022 +- 0.009, -0.023 +- 0.012 (7 by 7 lists, with d measured at 15 by 15, so that row tests no prediction)
+  and -0.048 +- 0.006, each error that of a median from the robust spread of its peaks. The Huber clip shrinks the
+  term: a clipped unit-normal bin shifted by mu has the mean 0.821 mu - 0.072 mu^3, and at the amplitude of the
+  median injection peak (mu of 0.85 and 1.08 a bin over 194 bins) the exact ratio is -0.020 on camera 1 CCD 3 and
+  -0.032 on camera 3 CCD 2. The flux is nearly even on the one CCD where it is measured: the 105 injected copies
+  of the second read of [rice-laughlin-2020](../rice-laughlin-2020/RESULT.md), on six squares of camera 3 CCD 2,
+  have a median first-orbit over second-orbit flux of 0.982 before any scaling, which adds -0.009. On that CCD the
+  linear terms give a ratio of orbit scores of 0.924 times 0.982 = 0.908, and the measured e / r of -0.048 is a
+  ratio of 0.908; with the clip the two terms sum to -0.041, one error from the measurement. The flux ratio on
+  camera 1 is not measured, so its row compares the scaling term alone. The sign and the size agree on the two
+  CCDs that test it; the agreement to three digits on one of them is in part chance. The clipped model also
+  predicts a lean that shrinks as the score grows. By thirds of the score the medians are -0.065 +- 0.016,
+  -0.054 +- 0.011 and -0.028 +- 0.009 on camera 3 CCD 2, a fall of 0.037 +- 0.019 where the clip gives 0.006, and
+  +0.008 +- 0.021, -0.041 +- 0.016 and -0.025 +- 0.012 on camera 1 CCD 3, where no fall shows (computed after the
+  fact). The first orbit is not short of flux by a
+  tenth; it is the noisier orbit, and the engine weighs it down.
+- **Injection peaks are narrower than noise peaks**, 0.86 to 0.97 against 1.02 to 1.12.
+- **A one-sided cut has some power and is not registered.** Scaled e above 1.5 holds 8 to 14 percent of the noise
+  peaks and 1.6 to 3.5 percent of the injection peaks. The largest reversed peak of each CCD stays under it (0.21,
+  -1.35 and 1.28), so R does not move on any of the three; the cut removes the second reversed peak of camera 3 CCD
+  2 (1.82). The cut was chosen on these lists and tests nothing on them.
+
+## Second read: the noise of a pixel in each orbit
+
+Record: [PREDICTION.md](PREDICTION.md), second read. Tables: `tables/noise-NAME.tsv`, five cores a CCD, from
+`orbit_noise.py measure` on the star-subtracted mosaics, which lie outside the repository. d is the share by which
+the variance of a pixel's stage 3 residual in the first orbit exceeds that in the second, (v_1 - v_2) / (v_1 + v_2).
+
+| CCD | Median d of each core | Median of the five | Odd-even control, largest | Lean of the noise peaks |
+|---|---|---|---|---|
+| camera 1 CCD 3 | +0.063, +0.046, +0.023, +0.044, +0.038 | +0.044 | 0.004 | -0.01 |
+| camera 1 CCD 4 | +0.049, +0.084, +0.068, +0.082, +0.114 | +0.082 | 0.014 | +0.22 |
+| camera 3 CCD 2 | +0.071, +0.078, +0.060, +0.113, +0.096 | +0.078 | 0.003 | +0.25 to +0.28 |
+
+| | Prediction | Measured | Outcome |
+|---|---|---|---|
+| control | odd-even median d within 0.01 on every core | one core of camera 1 CCD 4 at +0.014 | holds on two CCDs; camera 1 CCD 4 is not scored |
+| N1 | median d of 0.02 to 0.08 on the two leaning CCDs | camera 3 CCD 2 +0.078; camera 1 CCD 4 +0.082, unscored | holds on the CCD scored |
+| N2 | median d within 0.015 of zero on camera 1 CCD 3 | +0.044 | fails |
+| N3 | one sign on four or five cores of each leaning CCD | five of five on camera 3 CCD 2; five of five on camera 1 CCD 4, unscored | holds on the CCD scored |
+
+- **The first orbit is the noisier one on every CCD read**, by 9 percent in variance on camera 1 CCD 3 and 17 to
+  18 percent on the other two, on each of the fifteen cores.
+- **The control varies by CCD and not by core.** The five cores of a CCD share their bins, and their odd-even
+  values share one sign on each CCD (negative on camera 1 CCD 3, positive on the other two). The bound of 0.01
+  was set for a core; one frame-wide difference between odd and even bins moves all five together.
+- **The hypothesis as written fails, and the engine shows why.** It gives a noise peak of snr q a lean of d q: 0.26
+  on camera 1 CCD 3, where the lean is zero, and 0.45 to 0.47 on the other two, where it is 0.22 to 0.28. The
+  engine divides each bin by the spread of its frame, so a noise level common to a frame cancels from the noise
+  of the score and leaves the lean of a source derived above. The lean of the noise peaks on two CCDs has no
+  mechanism yet; a variance asymmetry that differs from pixel to pixel survives the frame scaling, and its test is
+  the same measurement on the scaled scores in place of the residual.
+- **A per-orbit variance is set aside by arithmetic.** The engine already weighs a source by 1 / s_k in each
+  orbit; the optimal weight is 1 / s_k^2, and the difference is a factor of about 1 + d^2 / 8 in score: 0.02 to
+  0.08 percent at the d measured, against a net gain of 3 to 4 percent from the box size. A variance per pixel and
+  orbit fares worse: the spread of d over the pixels of a core is 0.21 to 0.24, of which 0.18 to 0.19 is the
+  sampling scatter of 95 bins (the odd-even spread) and 0.10 to 0.15 the pixels' own, so such a weight would carry
+  more scatter than the mismatch it corrects.
+
+## Third read: the reversed neighbor of a forward peak
+
+Record and amendment: [PREDICTION.md](PREDICTION.md), third read. Tables: [neighbor.tsv](tables/neighbor.tsv),
+[neighbor-bodies.tsv](tables/neighbor-bodies.tsv), [neighbor-threshold.tsv](tables/neighbor-threshold.tsv), which
+`reversed_neighbor.py table tables --check` recomputes. No card and no random input.
+
+Share of peaks of snr 5.5 and more with a peak of the other pass within 10 px (within 3 px in parentheses):
+
+| CCD | Forward peaks | Forward, snr 6.2 and more | Injection peaks | Places drawn evenly |
+|---|---|---|---|---|
+| camera 1 CCD 3 | 0.208 (0.064) | 0.385 (0.179) | 0.026 (0.004) | 0.040 (0.004) |
+| camera 1 CCD 4 | 0.129 (0.018) | 0.125 (0.042) | | 0.037 (0.003) |
+| camera 1 CCD 4, 7 by 7 lists | 0.215 (0.037) | 0.304 (0.087) | 0.060 (0.005) | 0.080 (0.008) |
+| camera 3 CCD 2 | 0.137 (0.016) | 0.179 (0.036) | 0.024 (0.000) | 0.027 (0.002) |
+
+| | Prediction | Measured | Outcome |
+|---|---|---|---|
+| control | the six forward shares seen beforehand, to 0.001 | 0.064, 0.208; 0.018, 0.129; 0.016, 0.137 | holds |
+| V1 | injection peaks with a neighbor within 10 px: under 0.06 on each CCD | 0.026, 0.060 (12 of 201), 0.024 | holds, by one peak on the 7 by 7 lists |
+| V2 | no body read has a neighbor within 3 px, at most one within 10 px | six bodies, nearest reversed peak at 29 to 88 px | holds on the six the amendment counts; the record's sentence stands as written |
+| V3 | dropping reversed peaks with a forward neighbor within 10 px lowers the largest on one CCD or more | 7.167, 7.268 and 6.825 stay | fails at 15 by 15; the 7 by 7 lists of CCD 4 go from 7.699 to 7.231 |
+| V4 | forward peaks of snr 6.2 and more have the larger share on two CCDs or more | 0.385 against 0.191; 0.125 against 0.129; 0.179 against 0.133 | holds on two of three |
+
+- **Forward and reversed peaks share places.** A forward peak has a reversed peak within 10 px 3.5 to 5 times as
+  often as a place drawn evenly, and within 3 px 5 to 17 times as often. The reversed peaks show the same excess
+  toward forward peaks. Part of the noise peaks of both passes is structure that stays at a place.
+- **Sources do not.** The injection peaks sit beside reversed peaks at the rate of places drawn evenly or under it,
+  and the six known bodies with a peak in the tables have their nearest reversed peak 29 to 88 px away. Two bodies
+  (523746 and 2018 RW137) have no peak of 5.5 in the 15 by 15 tables and are outside the count.
+- **The excess belongs to the place and not to the density of the lists.**
+  [neighbor-controls.tsv](tables/neighbor-controls.tsv), added after the read on a reviewer's question, moves the
+  reversed peaks of a table by 40 px in each of eight directions: the share of forward peaks with one within
+  10 px is then 0.047, 0.036, 0.078 and 0.027 (means of the eight; all between 0.014 and 0.102) against 0.208,
+  0.129, 0.215 and 0.137 in place. Beside the reversed peaks of another camera's CCD at the same detector pixels
+  the four shares at 15 by 15 are 0.029 and 0.022 (camera 1 CCDs 3 and 4 against camera 3 CCD 2, even rate 0.027)
+  and 0.041 and 0.060 (camera 3 CCD 2 against camera 1 CCDs 3 and 4, even rates 0.040 and 0.037); the last is 22
+  peaks where 14 are expected. Both baselines keep the clustering of the lists by core; a shift has no wrap, so
+  the reversed peaks moved off the detector, about 2 percent, drop out. Seven of the eight agree with the rate of
+  places drawn evenly, and the largest lies under half of the smallest share in place. The injection peaks read 0.026, 0.060 and 0.024, the rate
+  of these baselines: an injection sits on a lattice that takes no account of what stays at a place, as a body
+  does. The null law of the nearest distance between two clustered lists with a merge radius is not derived; the
+  shifts stand in for it.
+- **For a single peak the two shares differ by a factor of about 6.** On camera 3 CCD 2 a forward peak has a
+  neighbor within 10 px with a share of 0.137 and an injection peak with 0.024. The forward peaks at (213, 1966)
+  and (1684, 950) have reversed peaks at 6.7 and 3.0 px. The factor is a ratio of two measured shares and no
+  calibrated odds: most forward peaks are noise, the radius of 10 px was written with those two distances in
+  view, and the two shares were measured on the other peaks. The peaks at (773, 1953) and (97, 483) have none
+  within 10 px.
+- **It is a flag for a candidate and no gain in depth.** The largest reversed peak of each CCD has no forward
+  neighbor at 15 by 15, so a symmetric veto leaves every threshold where it is. Its cost is the area within 10 px
+  of a peak of the other pass, 2.4 to 6 percent of sources, for 13 to 21 percent of the forward peaks.
+
+## The forward peak at (213, 1966)
+
+Four statistics now bear on it, each read on sets chosen after the peak was known: the orbit contrast below, about
+2 to 1 for a source; the reversed neighbor above, a share ratio of about 6 toward structure; the stamp width, 1 to 4 to 1 for a
+null by the bin; and the fit of the point-spread function, poorer than at any of 256 recovered injections
+([stamp-width](../stamp-width/RESULT.md)). They lean to structure and decide nothing by a registered rule.
+
+
+Its scaled e is -1.05: the first orbit is short of its share, on the side where the injections of that CCD lie
+(mean -0.44, sd 0.86) and away from the forward noise peaks (mean +0.28, sd 1.02). The two normal densities at
+-1.05 stand at about 2 to 1 for the injection side, from sets chosen after the fact and with the peak inside the
+forward set. Its weight share of 0.69 is far from one half; among peaks of share above 0.55 the injections (34,
+mean -0.17, sd 1.25) and the forward peaks of share 0.62 to 0.76 (43, mean +0.39, sd 0.81) give about the same 2
+to 1. The peak at (1684, 950) reads +1.51, on the noise side at about 1 to 5. Neither ratio decides a peak:
+the time split of this sector leaves (213, 1966) open, and the peak needs other data or a statistic that is not a
+time split.
+
+## Limits
+
+- Two orbits, peaks of snr 5.5 and more, and lists of 200 peaks a core; the contrast of the bulk of tracks is not
+  in the lists.
+- The injection peaks are the largest listed peak within 2 px of each place, and 2 to 55 of 256 injections have
+  none at 5.5 (two on camera 3 CCD 2, 24 on camera 1 CCD 3, 55 on the 7 by 7 lists of CCD 4).
+- Every statement under "What the lists show" was read after the table and names its own test.
