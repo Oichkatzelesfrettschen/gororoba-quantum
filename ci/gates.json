@@ -5571,6 +5571,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/retained_contrasts.py --check docs/evidence/retained-contrast-controls/projection.json",
+      "name": "core-retained-contrast-projection",
+      "seconds": 1,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/projection.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_crossed.py --check docs/evidence/retained-contrast-controls/kingston-crossed.json",
+      "name": "core-kingston-crossed-placement",
+      "seconds": 180,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/kingston-crossed.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check",
       "name": "core-cd-bracketing-depth",
       "seconds": 14.3,
@@ -9659,6 +9679,25 @@
       "requires": [
         "singular"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/solar_system_quantum_bounds.py --check docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json",
+      "name": "core-solar-system-quantum-bounds",
+      "seconds": 190,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -O -B -W error scripts/solar_system_quantum_bounds.py --self-test",
+      "name": "core-solar-system-quantum-bounds-self-test",
+      "seconds": 190,
+      "workers": 1
     },
     {
       "suite": "core",
