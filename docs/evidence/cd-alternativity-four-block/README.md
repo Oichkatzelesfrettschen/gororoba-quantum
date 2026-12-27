@@ -114,7 +114,8 @@ E1 and E2 are exploratory exact checks added after Q3 failed. They establish the
   23d19f774e49fe73f806f1e3d9a34e8aef3e39741bacff3ede95c13ca3a2a001, commit 53ebc0759), by a sum-of-squares certificate.
   Rocq proves the same bound as `RecursiveGram.recursive_bound` in `gororoba-math:rocq/quantum/A5QuarticOperator.v` at that commit.
   The claim `cd-alternativity-a5-maximum` of `docs/state/research_state_resolved.json` carries the digests of both.
-- **Open.** The analogue at d = 64 (344) and above. The block form there has more blocks, and no record tests it.
+- **The analogue at d = 64 and above.** S(64) = 344 and S(2d) = 4 S(d) - 8, by the written proof of the
+  [majorization record](../cd-gram-majorization/README.md), which does not use the block form. No Lean proof covers it.
 
 ## Corrections to the alternativity record
 
