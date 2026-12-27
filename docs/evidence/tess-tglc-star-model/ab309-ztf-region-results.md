@@ -149,7 +149,9 @@ the maximum 16.6385 on member 543008, bar 2 5.3972 with median 4.5047, a largest
 - Recovery hosts are family members. A real track lies up to 0.65 arcsec from the nearest member: the member 0.53 arcsec from track 1305 scores
   14.96 against 16.14 on the track. Recovery at r 22.30 is unaffected; at r 23.62 and for the 50 percent depth the table is an upper bound.
 - Outside |z| <= 3, motions off the orbit domain and sources fainter than about r 23.1 are not tested.
-- Recovery is measured beside the region, not inside it.
+- Recovery is measured beside the region, not inside it. The injection run keeps the region mask on and places its hosts on control translates,
+  while the read runs unmasked at translate 0, so the two conditions differ in mask state as well as in translate. An injection inside the unmasked
+  region is the missing control.
 - Injected sources use the stacked star profile; lightcurve and color (g - r 0.7 assumed) are not varied.
 - Tracks are geocentric (up to 0.24 arcsec of parallax, a value no retained file derives).
 - The design constant of the family is its lattice basis, chosen by covering cost among fixed rotations; no bar, threshold or recovery depends on
