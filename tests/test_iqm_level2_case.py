@@ -47,7 +47,7 @@ def populations(circuit: dict[str, Any]) -> Array:
 
 def test_every_preparation_reads_its_level_without_errors() -> None:
     rows = case.circuits(PATCH)
-    if not (len(rows) == 96):
+    if not (len(rows) == 88):
         raise AssertionError
     for row in rows:
         name, kind = next(
@@ -62,7 +62,7 @@ def test_every_cell_has_the_same_mean_position() -> None:
     places: dict[str, list[int]] = {}
     for n, row in enumerate(case.circuits(PATCH)):
         places.setdefault(row["name"][:-3], []).append(n)
-    if not ({sum(v) for v in places.values()} == {4 * 95 / 2}):
+    if not ({sum(v) for v in places.values()} == {4 * 87 / 2}):
         raise AssertionError
 
 
@@ -75,7 +75,7 @@ def test_the_bounds_are_exact_for_every_reading_of_what_is_outside(second: float
         # Level i is read as READ_AS[k][i].
         return np.array([shares @ levels[list(case.READ_AS[k])] + outside * unmoved_reads for k in case.READINGS])
 
-    d, w = case.bounds(ones(p, share), np.concatenate([ones(np.eye(3)[0], 0.0), ones(np.eye(3)[2], 0.0)]))
+    d, w = case.bounds(ones(p, share), ones(np.eye(3)[0], 0.0), ones(np.eye(3)[2], 0.0)[:2])
     if not (d == pytest.approx(p[2] - p[1])):
         raise AssertionError
     if not (w == pytest.approx(3 * p[2] + share)):
@@ -90,7 +90,7 @@ def job(share: float, moved: float = 1.0) -> dict[tuple[str, str], list[float]]:
     for prep in case.COUNTS | {"level-2": (True, 0, 0.0)}:
         second = share if prep != "none" else 0.0
         p = np.array([0, 1 - moved, moved]) if prep == "level-2" else np.array([1 - second, 0, second])
-        for kind in case.READINGS:
+        for kind in case.readings_of(prep):
             q = p.astype(float)
             if kind in ("swap12", "both"):
                 q[1], q[2] = (1 - moved) * q[1] + moved * q[2], (1 - moved) * q[2] + moved * q[1]
@@ -101,9 +101,9 @@ def job(share: float, moved: float = 1.0) -> dict[tuple[str, str], list[float]]:
 
 
 def test_verdicts() -> None:
-    if not (case.assess(job(0.11), 0.008)["outcome"] == "level 2"):
+    if not (set(case.assess(job(0.11), 0.005)["outcome"].values()) == {"level 2"}):
         raise AssertionError
-    if not (case.assess(job(0.0), 0.008)["outcome"] == "none"):
+    if not (set(case.assess(job(0.0), 0.005)["outcome"].values()) == {"none"}):
         raise AssertionError
 
 

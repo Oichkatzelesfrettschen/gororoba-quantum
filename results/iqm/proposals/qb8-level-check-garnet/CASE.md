@@ -3,75 +3,82 @@
 Status: proposal. Nothing is sent. Each job waits for the owner's approval of the digest it runs from.
 
 - Case directory: [qb8-level-check-garnet](../../cases/qb8-level-check-garnet/cases.json), built by `scripts/iqm_level2_case.py`.
-- `cases.json` sha256 `b16fc40a437b1e32f32b6cab34ba418f2907efbc49256dd98748e8ba1c3983cf` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
+- `cases.json` sha256 `808f8acff1fdb01be87e1f13ef5c6442ed174ce415d7906791e92ea0f82e65a3` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
 - Backend `iqm:garnet`, 0.50 credits per second. 15.00 credits expire on 2027-01-01T00:00Z.
 
 ## Question
 
 The coupler check of 2026-12-25 lost more contrast than its model of couplers, waiting and readout holds. A [reanalysis](../../../../docs/evidence/iqm-garnet-center-dropout/README.md) describes the rest with a share of 0.09 to 0.11 of the shots in which QB8, the center of the star, ignores its pulses from early in the circuit. The jobs return 0 or 1 alone, so nobody has seen a third level. Does QB8 hold population outside levels 0 and 1, is it level 2, and after which operation?
 
-A simulation cannot answer this: the calibration set publishes no leakage per pulse or per CZ gate for QB8. Two entries make it plausible. QB8 is the highest in frequency of the star, 4.645 GHz against 4.507, 4.525 and 4.535 GHz, and its transition from level 1 to 2 lies at 4.480 GHz, 27 MHz below QB13; leakage in a CZ gate goes to the qubit of higher frequency ([arXiv:2508.16437](https://arxiv.org/abs/2508.16437)). The readout of QB8 itself leaks with probability 0.018.
+A simulation cannot answer this: the calibration set publishes no leakage per pulse or per CZ gate for QB8. Two entries make it plausible. In the retained settings of 2026-10-22 (`docs/evidence/iqm/qc/garnet/calibration/set.json`) QB8 is the highest in frequency of the star, 4.645 GHz against 4.507, 4.525 and 4.535 GHz, and its transition from level 1 to 2 lies at 4.480 GHz, 27 MHz below QB13; leakage in a CZ gate goes to the qubit of higher frequency ([arXiv:2508.16437](https://arxiv.org/abs/2508.16437)). The readout of QB8 itself leaks with probability 0.018.
 
 ## What the four readings fix
 
-The set calibrates `prx_12` on QB8, a pulse that swaps levels 1 and 2. `measure_012` returns no outcome through the circuit interface, so the ordinary readout has to do. Each preparation is read as it stands, after a swap of levels 0 and 1 (`swap01`), after a swap of levels 1 and 2 (`swap12`), and after both, `swap12` first.
+The set calibrates `prx_12` on QB8, a pulse that swaps levels 1 and 2. `measure_012` returned no outcome through the circuit interface on `garnet:mock` and is untested on Garnet, so the ordinary readout has to do. Each preparation is read as it stands, after a swap of levels 0 and 1 (`swap01`), after a swap of levels 1 and 2 (`swap12`), and after both, `swap12` first.
 
 Let p0, p1 and p2 be the shares of the levels, u a share that no pulse moves, r the share of ones that a level reads and y the four shares of ones. Then
 
 - y(swap12) + y(swap01) − y(as it stands) − y(both) = (p2 − p1) (r1 − r0),
 - y(swap01) − y(as it stands) = (p0 − p1) (r1 − r0).
 
-The readings of level 2 and of u drop out. With p0 + p1 + p2 + u = 1 the two lines give d = p2 − p1 and w = 3 p2 + u, and therefore **d ≤ p2 ≤ w / 3**. A share that ignores every pulse adds to w and never to d. Level 2 is therefore claimed from d alone.
+The readings of level 2 and of u drop out. With p0 + p1 + p2 + u = 1 the two lines give d = p2 − p1 and w = 3 p2 + u, and therefore **d ≤ p2 ≤ w / 3**. A share that ignores every pulse adds to w and never to d. Level 2 is therefore claimed from d alone, and w − 3 d = 3 p1 + u cannot be negative, which checks the four readings against each other.
+
+No set of swaps does better. Equal shares in all three levels read exactly like an unmoved share, so level 2 is hidden wherever a loss puts as much into level 1. The case therefore uses short CZ trains. The d of the empty preparation is subtracted: it holds level 2 from the herald and any disturbance of levels 0 and 1 by `prx_12`.
 
 ## Circuits
 
-One job, `levels`: 6 preparations, 4 readings, 4 copies, 96 circuits of 4,000 shots (the interface takes 100 circuits), heralded in 0 with one active reset cycle as in the earlier jobs.
+One job, `levels`: 22 pairs of a preparation and a reading in 4 copies, 88 circuits of 4,000 shots, heralded in 0 with one active reset cycle as in the earlier jobs.
 
-| Preparation | Tests |
-|---|---|
-| `none`, `level-2` | the readout of levels 0 and 1, and the share that `prx_12` moves |
-| `pulses-2` | two quarter turns on QB8 that cancel: a pulse as the cause |
-| `cz-16-zeros` | 16 CZ gates with QB13 on qubits in 0: the flux pulse as the cause |
-| `cz-16-ones` | the same on two qubits in 1: leakage from level 1 in a CZ gate |
-| `star-framed` | the four star circuits of the coupler check with 18 CZ gates and random Pauli frames, copied by digest |
+| Preparation | Readings | Tests |
+|---|---:|---|
+| `none` | 4 | levels 0 and 1, and the d to subtract |
+| `level-2` | 2 | the share that `prx_12` moves |
+| `pulses` | 4 | two half turns on QB8: a pulse as the cause |
+| `cz-zeros` | 4 | 4 CZ gates with QB13 on qubits in 0: the flux pulse as the cause |
+| `cz-ones` | 4 | the same on two qubits in 1, with the half turns that prepare them |
+| `star-framed` | 4 | circuit `check-a/star-eq-6-0` of the coupler check, byte for byte before its measurement: 18 CZ gates, Pauli frames |
 
-Each copy fills one quarter of the job, and the second and fourth quarters run in the reverse order of the one before. Every circuit then has the same mean position, so a steady drift cancels. The phase of `prx_12` turns by a quarter between copies, so a fixed phase between levels 1 and 2 averages out.
+Each copy fills one quarter of the job, and the second and fourth quarters run in the reverse order of the one before, so a steady drift cancels in the means. The phase of `prx_12` turns by a quarter between copies, so a fixed phase between levels 1 and 2 averages out.
 
 ## Rule, fixed before the run
 
-The error of a share of ones is the scatter of the four copies, pooled over all cells, and at least the counting error times 1.54. It is carried through both formulas, the reference preparations included. All bounds are three errors.
+The error of a share of ones is the scatter of the four copies, pooled over the readings of its own preparation, and at least the counting error with a variance 1.54 times that of the shots. It is carried through both formulas with those of the reference preparations. All bounds are 3.8 errors, a chance of 0.0013 on one side at 12 degrees of freedom.
 
-| Condition, in this order | Outcome |
+The job is unread if levels 0 and 1 read less than 0.6 apart, or `prx_12` moves less than 0.7 or more than 1.3. Its share is 1 − [y(`level-2`, as it stands) − y(`level-2`, `swap01`)] / (r1 − r0); a pulse that does nothing leaves level 1, whose two readings differ by the full contrast. Otherwise each of the four preparations gets one reading:
+
+| Condition, in this order | Reading |
 |---|---|
-| levels 0 and 1 read less than 0.6 apart, or `prx_12` moves less than 0.7 or more than 1.3, or it moves the empty preparation | unread |
-| d above 0 after any preparation | level 2 |
-| on `star-framed`: w below 0 | no fit |
-| on `star-framed`: w below 0.1 | none: a share of the fitted size is refused for this day |
-| on `star-framed`: w above 0, and w / 3 below 0.05 | outside, not level 2 |
-| on `star-framed`: w above 0 | outside, level open |
+| w − 3 d below 0 by the bound of w | no fit |
+| d above 0 by its bound, and at least 0.05 | level 2 |
+| w below 0 | no fit |
+| w above 0, and w / 3 below 0.05 | outside, not level 2 |
+| w above 0 | outside, level open |
+| w below 0.1 | none |
 | else | undecided |
-
-`prx_12` moves 1 − [y(level-2, as it stands) − y(level-2, `swap01`)] / (r1 − r0): a pulse that does nothing leaves level 1, whose two readings differ by the full contrast.
 
 ## Prediction and power
 
-`prediction.json` holds the verdicts of 200 simulated jobs for each of 40 settings: four causes, level 2 or an unmoved share that reads 0 or 1, two readings of level 2, and a scatter between circuits of 0 or 0.03. The coupler check had 0.028 and 0.030. The simulation includes a loss of 0.004 per CZ gate from level 0 to 1.
+`prediction.json` holds the readings of 400 simulated jobs for each of 42 settings: the cause, level 2 or an unmoved share that reads 0 or 1, two readings of level 2, and three kinds of noise between circuits. Each CZ gate moves 0.022 from level 0 to 1, the loss fitted to the coupler check. "Outside" joins both readings of that name.
 
-| Cause | Outcome without scatter | With a scatter of 0.03 |
-|---|---|---|
-| 0.11 in level 2 from the first pulse | level 2 in all | level 2 in 0.64 to 0.68, else outside |
-| 0.11 in level 2 from the first CZ gate | level 2 in all | level 2 in 0.21 to 0.27, else outside |
-| the leaking model of the reanalysis | level 2 in all | level 2 in 0.13 to 0.18, outside in 0.56, else undecided |
-| 0.11 that no pulse moves | outside in all | outside in 0.17 to 0.25, else undecided |
-| nothing outside | none in all | none in 0.11 to 0.13, else undecided |
+| Cause | `pulses` | `cz-zeros` | `cz-ones` | `star-framed` |
+|---|---|---|---|---|
+| nothing outside | none | none | none | none in 0.90, else undecided |
+| 0.11 in level 2 from the first pulse | **level 2** | none | outside, level 2 in 0.02 to 0.04 | outside |
+| 0.11 unmoved from the first pulse | outside | none | outside | outside |
+| 0.11 in level 2 from the first CZ gate | none | outside, level 2 in 0.03 to 0.05 | outside, level 2 in 0.03 to 0.04 | outside |
+| the leaking model, in level 2 | none | none | outside | outside |
+| the leaking model, unmoved | none | none | outside in 0.79 to 0.91 | outside in 0.61 to 0.75 |
 
-The largest rate of a false level 2 is 0.005. **If the scatter of the coupler check returns, the job is weak against everything but a pulse as the cause.** Its size in these simpler circuits is unknown; the four copies measure it.
+These rates hold if copies scatter as repeated circuits did in earlier jobs. The coupler check also saw the wrong readings of QB8 differ by 0.028 and 0.030 between different circuits, from an unknown cause.
 
-Expectation: level 2 after `cz-16-ones`, from the frequencies above. The reanalysis alone would expect a share already after `pulses-2`.
+- **If such a scatter falls between copies,** the job sees it, and most readings are undecided. A share of 0.11 in level 2 still reads as outside or level 2 in about 0.75.
+- **If each circuit keeps an offset of 0.03,** the copies do not show it. A false level 2 then falls on a preparation in up to 0.20 of the jobs, a false outside in up to 0.37, and `pulses` reads no fit in 0.6 when nothing is outside. The circuits here are short, and the size of their offsets is unknown. A reading of no fit on any preparation says that such offsets are present, and no positive reading then counts.
+
+Expectation: outside on `cz-ones` and `star-framed`, none on `cz-zeros`, from the frequencies above. The reanalysis alone would expect a share already on `pulses`.
 
 ## Cost
 
-Expected runtime 6.0 s, so about 3 credits, with `prx_12` priced as three `prx` (40 ns against 16 ns). The ceiling is 6.0 credits; an overrun of 1.5 times stays below the point at which `collect` cancels.
+Expected runtime 5.5 s, billed as 6 s: 3 credits. `prx_12` is priced as three `prx`; the settings of 2026-10-22 give 40 ns against 16 ns. The ceiling is 6.0 credits; an overrun of 1.5 times stays below the point at which `collect` cancels.
 
 ## Steps before a submission
 
@@ -81,13 +88,18 @@ Expected runtime 6.0 s, so about 3 credits, with `prx_12` priced as three `prx` 
 
 ## Falsifiers
 
-- The outcome none refuses the dropout as a standing property of this star. The calibration has changed since 2026-12-25, so it does not refuse that the share stood on that day.
-- The outcome outside, not level 2 refuses leakage to level 2 as the main cause.
-- d above 0 after `cz-16-ones` and not after `pulses-2` refuses a pulse as the cause; the reverse refuses the CZ gate.
+- None on `star-framed` refuses the dropout as a standing property of this star. The calibration has changed since 2026-12-25, so it does not refuse that the share stood on that day.
+- Outside, not level 2 refuses leakage to level 2 as the main cause.
+- None on `pulses` with outside on `cz-ones` refuses the pulse as the cause; outside on `pulses` refuses the CZ gate as the only one.
 
 ## Residual risk
 
-- p2 − p1 hides level 2 behind an equal loss into level 1. After 18 CZ gates that loss is near 0.07 in the simulation, so the star circuits bound level 2 poorly and the short preparations carry the claim.
-- Not separated: a CZ gate with QB8 alone in 1, pulses on all four qubits at once, and a wait after the herald. A positive outcome names these as the next circuits.
-- The formulas hold for populations and for swaps that act alike on every preparation. Decay between levels during the 40 ns pulse is left out.
+- After CZ gates the likely positive reading is outside, level open. It confirms the share that the reanalysis needs and leaves its level unnamed.
+- Not separated: a CZ gate with QB8 alone in 1, pulses on all four qubits at once, a long wait in 1, and a wait after the herald. A positive reading names these as the next circuits.
+- An error of the half turns that depends on the preparation changes w. A loss of 0.05 of a swap after CZ gates reads as an outside share of the same size.
+- An excited start of 0.04 would hide a share of 0.11. The herald makes it unlikely, and the case does not measure it.
 - One qubit, one star, one day.
+
+## Review
+
+Two rounds, `agy` (Gemini 4 Neon) and free OpenCode readers, on earlier designs. They found that a state that ignores pulses could read as level 2, that a dead `prx_12` passed the check, that long CZ trains hide level 2 behind loss, and that `garnet:mock` has no `prx_12`. The present design answers each. Both rounds judged the question worth less than a search for the cause of the scatter between circuits; this job measures that scatter only for its own circuits.
