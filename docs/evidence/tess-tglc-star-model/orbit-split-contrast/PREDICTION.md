@@ -224,3 +224,52 @@ distribution is the derivation's claim under Gaussian noise, and the read of the
 
 Correction, 2026-12-27T17:56Z, after the read: "9 by 7 and 7 by 7 read second" stands for 9 by 9 and 7 by 7, as
 F4 says.
+
+## Fifth read: the share of a peak's score in the last third of the first orbit
+
+Registered 2026-12-27T18:00:48Z, before a peak is read by segment. Seen beforehand: the fourth read and its exploratory
+table (the displaced reads disagree most in the last third of the first orbit, by a median squared residual of
+2.9, 14.2 and 6.8 against 0.5 to 1.9 in the other segments); the first read's lean of noise peaks toward one orbit
+(+0.22 to +0.28); and, from the core files of camera 3 CCD 2, the rows of its three largest reversed peaks and of
+the forward peak at (213, 1966) with their orbit columns (share1 0.39, 0.44, 0.28 and 0.69). No score of a peak
+has been split in six.
+
+Derivation. Let u_k be the sum of the score image along a track over the bins of segment k, in time order, and
+q = u_3 / Σ u_k the share of the last third of the first orbit. For a constant source the expected q is the share
+of that segment in the weight, w_3 / W (0.17 to 0.20 here). A maximum of noise selected on Σ u_k draws on each
+segment in proportion to its variance: with the variance of segment 3 raised by a factor v over the others,
+q is near v w_3 / (v w_3 + W - w_3), which is 0.45 at v = 4 and 0.65 at v = 9. The fourth read measured the
+excess in the linear flux; the score is clipped at 1.345 a bin, so the factor that reaches it is unknown and may
+be far smaller. The read separates the two cases.
+
+Sets, at 15 by 15, on camera 1 CCDs 3 and 4 and camera 3 CCD 2: N, the largest reversed peak of each of the 64
+cores, read on its trial track under the reversed preparation with its segments put back in time order; S, the
+injected reads of snr 5.5 to 8.0 on their own tracks, read again so that the run output holds u_k. On camera 3
+CCD 2 also F, the largest forward peak of each core.
+
+Controls that can fail.
+
+- Every peak read returns the snr its core file prints, to 0.00055.
+- The injected reads return the snr of `forced-tracks.tsv` to 0.00055.
+- The median q of S lies within 0.03 of the median of w_3 / W over the same reads, on each CCD.
+
+Predictions.
+
+- G1 (0.7). The median q of N exceeds that of S on each CCD, and a peak of N has the larger q than a read of S
+  with probability 0.65 or more on two CCDs or more.
+- G2 (0.55). The median q of N is 0.28 or more on two CCDs or more.
+- G3 (0.5). The median q of N orders the CCDs as the excess of the fourth read does: camera 1 CCD 4 first, camera
+  3 CCD 2 second, camera 1 CCD 3 third.
+- G4 (0.55). X' of the fourth read is larger for a peak of N than for a read of S with probability 0.60 or more
+  on two CCDs or more.
+
+Against the mechanism: a median q of N within 0.03 of that of S on two CCDs. The excess of the linear flux in
+that third then stops at the clip, and the lean of the noise peaks has another cause.
+
+Fixed now for the forward peaks. A forward peak is "carried by the last third of the first orbit" when its q
+exceeds the 95 percent point of S of its CCD, and "not vetoed" otherwise; neither word states a body. The four
+forward peaks above the reversed maximum of camera 3 CCD 2, (213, 1966) among them, are read under this rule
+where each is the largest peak of its core. F against N is reported without a prediction.
+
+What the read cannot show. Whether dropping those bins lowers the reversed maximum at equal recovery is a search
+run of its own. The thirds of a reversed orbit differ from those of the forward one by one bin at a boundary.
