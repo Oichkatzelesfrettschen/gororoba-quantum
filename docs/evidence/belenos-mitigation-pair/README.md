@@ -23,5 +23,11 @@ off-cone job-01, and among `qpu:belenos` results a mode held with zero clicks ap
    between 1/1.3 and 1.3 on modes 22 and 23. **Falsifier:** either mode outside that band while the two default jobs
    agree with each other inside it.
 
+5. **What the weight is** (post hoc: seen in the weights of mesh 500c4fab, where the default over `[]` ratios follow
+   one over the `t_out` of the calibration read at submission). Test on data not yet set against `t_out`: on mesh
+   29dc6ef8, and in the two paired jobs of 2026-10-21, the logarithm of the default over `[]` share of a mode falls
+   on `c - k log t_out` with `k` between 0.7 and 1.3. **Falsifier:** `k` outside that band by more than two standard
+   errors.
+
 **Stop rule.** If prediction 3 holds on every retained pair, the retained runs answer the question of the job and no job
 is written.
