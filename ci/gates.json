@@ -4305,6 +4305,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_level2_case.py analyze results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels --out results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json --replay",
+      "name": "core-iqm-level2-analysis",
+      "seconds": 5.0,
+      "replays": [
+        "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-herald-share/herald_share.py --check docs/evidence/iqm-garnet-herald-share/result.json",
+      "name": "core-iqm-herald-share",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-herald-share/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_grover_plane_case.py check results/iqm/cases/grover-plane-mirrored",
       "name": "core-iqm-grover-plane-case",
       "seconds": 3600.0,

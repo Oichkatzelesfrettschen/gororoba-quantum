@@ -1,6 +1,6 @@
 # IQM Garnet: does QB8 leave its two qubit levels?
 
-Status: proposal. Nothing is sent. Each job waits for the owner's approval of the digest it runs from.
+Status: sent once on 2026-12-27 with the approval of the owner for the digest below; it read undecided ([RESULT.md](RESULT.md)). The text below stands as it was before the run.
 
 - Case directory: [qb8-level-check-garnet](../../cases/qb8-level-check-garnet/cases.json), built by `scripts/iqm_level2_case.py`.
 - `cases.json` sha256 `89d8610a7f526fac5b87d8d1e7bc77d20936e1f8003d93ccc8d7b1678e6046eb` on calibration set `59627174-e703-4e91-9cc3-c20939b55239`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.

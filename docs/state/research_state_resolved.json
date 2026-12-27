@@ -10331,6 +10331,42 @@
       "depends_on": [],
       "supersedes": [],
       "superseded_by": null
+    },
+    {
+      "id": "iqm-garnet-qb8-level-check-undecided",
+      "domain": "hardware",
+      "evidence_class": "preregistered hardware inference",
+      "status": "established",
+      "statement": "IQM Garnet job 01a2b5cb-25c6-736f-9886-8a805424153f of 2026-12-27 reads QB8 after four combinations of the swaps of levels 0 and 1 and of levels 1 and 2. The rule fixed before the run leaves all four preparations undecided: 3 p2 + u, with p2 the share of level 2 and u a share that no pulse moves, is 0.018, 0.002, 0.094 and 0.176 after two half turns, four CZ gates on zeros, four on ones and the framed star circuit, with standard errors of 0.040, 0.047, 0.058 and 0.074.",
+      "boundary": "One qubit, one calibration set, in which a prepared 1 of QB8 reads 0 in 0.14 to 0.18 of the shots; the plan assumed a contrast of 0.95 and the job had 0.735. The result neither shows nor refuses a share of 0.1 outside the two levels.",
+      "documents": [
+        "results/iqm/proposals/qb8-level-check-garnet/RESULT.md",
+        "results/iqm/proposals/qb8-level-check-garnet/CASE.md"
+      ],
+      "evidence": [
+        {
+          "path": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/raw/measurements.json",
+          "sha256": "688c8ff84f6b263b16c19b4552cd980ce46a535d1d55abd47b37de1a692e6078"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json",
+          "sha256": "8db4c62c04acd32ee87de53c32192515441683d10cfea14fd59746dc8633c7f7"
+        },
+        {
+          "path": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/prediction.json",
+          "sha256": "8e1b1898bf64532d628e49b33d45387c1c2df7b145a5965c35e74e4da7eefc24"
+        }
+      ],
+      "gates": {
+        "core-iqm-level2-analysis": "replay"
+      },
+      "acquisitions": [
+        "iqm-garnet-qb8-level-check"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
     }
   ]
 }
