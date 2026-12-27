@@ -1,0 +1,492 @@
+{
+ "calibration_set": "3fe71d48-a65b-4d98-90ec-da301d4955e5",
+ "cost": {
+  "adopted": {
+   "max_credits": 6.0
+  }
+ },
+ "decision": {
+  "absent": 0.03,
+  "phi": 1.54,
+  "present": 0.05,
+  "separation": 0.6,
+  "sigmas": 3.0
+ },
+ "expected_runtime": 5.931,
+ "patch": [
+  "QB13",
+  "QB3",
+  "QB8",
+  "QB9"
+ ],
+ "plan": {
+  "expected": {
+   "CZ on two ones, level 2; level 2 reads 0": {
+    "outcome": "absent",
+    "preparations_with_level_2": [
+     "cz-16-ones"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.01,
+     "error": [
+      0.0055,
+      0.0054,
+      0.005
+     ],
+     "level_1": 0.1489,
+     "level_2": 0.0332,
+     "unmoved": -0.0012
+    }
+   },
+   "CZ on two ones, level 2; level 2 reads 1 in 0.5": {
+    "outcome": "undecided",
+    "preparations_with_level_2": [
+     "cz-16-ones"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0086,
+      0.008,
+      0.0068
+     ],
+     "level_1": 0.148,
+     "level_2": 0.0334,
+     "unmoved": 0.0001
+    }
+   },
+   "CZ on two ones, level 2; level 2 reads 1 in 0.75": {
+    "outcome": "undecided",
+    "preparations_with_level_2": [
+     "cz-16-ones"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.01,
+     "error": [
+      0.0083,
+      0.0068,
+      0.0083
+     ],
+     "level_1": 0.1479,
+     "level_2": 0.0327,
+     "unmoved": 0.0012
+    }
+   },
+   "CZ on two ones, level 2; swap of 1 and 2 moves 0.9": {
+    "outcome": "undecided",
+    "preparations_with_level_2": [
+     "cz-16-ones"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.17,
+     "error": [
+      0.0084,
+      0.0071,
+      0.0082
+     ],
+     "level_1": 0.1449,
+     "level_2": 0.0388,
+     "unmoved": 0.0023
+    }
+   },
+   "first CZ, level 2; level 2 reads 0": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-1-zeros",
+     "cz-16-ones",
+     "cz-16-zeros",
+     "cz-2-ones",
+     "cz-4-zeros",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0062,
+      0.0061,
+      0.0056
+     ],
+     "level_1": 0.1369,
+     "level_2": 0.1104,
+     "unmoved": -0.0016
+    }
+   },
+   "first CZ, level 2; level 2 reads 1 in 0.5": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-1-zeros",
+     "cz-16-ones",
+     "cz-16-zeros",
+     "cz-2-ones",
+     "cz-4-zeros",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0093,
+      0.0092,
+      0.0076
+     ],
+     "level_1": 0.1363,
+     "level_2": 0.11,
+     "unmoved": 0.0001
+    }
+   },
+   "first CZ, level 2; level 2 reads 1 in 0.75": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-1-zeros",
+     "cz-16-ones",
+     "cz-16-zeros",
+     "cz-2-ones",
+     "cz-4-zeros",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0085,
+      0.0082,
+      0.0092
+     ],
+     "level_1": 0.1358,
+     "level_2": 0.1094,
+     "unmoved": 0.0015
+    }
+   },
+   "first CZ, level 2; swap of 1 and 2 moves 0.9": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-1-zeros",
+     "cz-16-ones",
+     "cz-16-zeros",
+     "cz-2-ones",
+     "cz-4-zeros",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.01,
+     "error": [
+      0.0086,
+      0.0084,
+      0.009
+     ],
+     "level_1": 0.1331,
+     "level_2": 0.1088,
+     "unmoved": 0.0079
+    }
+   },
+   "first pulse, a state no swap moves; level 2 reads 0": {
+    "outcome": "outside, not level 2",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.01,
+     "error": [
+      0.0066,
+      0.0065,
+      0.0059
+     ],
+     "level_1": 0.1372,
+     "level_2": -0.0003,
+     "unmoved": 0.1091
+    }
+   },
+   "first pulse, a state no swap moves; level 2 reads 1 in 0.5": {
+    "outcome": "outside, not level 2",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0088,
+      0.0078,
+      0.0071
+     ],
+     "level_1": 0.1363,
+     "level_2": -0.0,
+     "unmoved": 0.1101
+    }
+   },
+   "first pulse, a state no swap moves; level 2 reads 1 in 0.75": {
+    "outcome": "outside, not level 2",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.01,
+     "error": [
+      0.008,
+      0.0057,
+      0.0082
+     ],
+     "level_1": 0.1364,
+     "level_2": -0.0007,
+     "unmoved": 0.1109
+    }
+   },
+   "first pulse, a state no swap moves; swap of 1 and 2 moves 0.9": {
+    "outcome": "outside, not level 2",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.19,
+     "error": [
+      0.0081,
+      0.0062,
+      0.0081
+     ],
+     "level_1": 0.1339,
+     "level_2": 0.0071,
+     "unmoved": 0.1098
+    }
+   },
+   "first pulse, level 2, half the size; level 2 reads 0": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0057,
+      0.0056,
+      0.0052
+     ],
+     "level_1": 0.1456,
+     "level_2": 0.055,
+     "unmoved": -0.0013
+    }
+   },
+   "first pulse, level 2, half the size; level 2 reads 1 in 0.5": {
+    "outcome": "undecided",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0088,
+      0.0084,
+      0.0071
+     ],
+     "level_1": 0.1447,
+     "level_2": 0.055,
+     "unmoved": 0.0001
+    }
+   },
+   "first pulse, level 2, half the size; level 2 reads 1 in 0.75": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0084,
+      0.0073,
+      0.0086
+     ],
+     "level_1": 0.1445,
+     "level_2": 0.0543,
+     "unmoved": 0.0013
+    }
+   },
+   "first pulse, level 2, half the size; swap of 1 and 2 moves 0.9": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.09,
+     "error": [
+      0.0085,
+      0.0075,
+      0.0084
+     ],
+     "level_1": 0.1416,
+     "level_2": 0.0586,
+     "unmoved": 0.0038
+    }
+   },
+   "first pulse, level 2; level 2 reads 0": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0062,
+      0.0061,
+      0.0056
+     ],
+     "level_1": 0.1369,
+     "level_2": 0.1104,
+     "unmoved": -0.0016
+    }
+   },
+   "first pulse, level 2; level 2 reads 1 in 0.5": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0093,
+      0.0092,
+      0.0076
+     ],
+     "level_1": 0.1363,
+     "level_2": 0.11,
+     "unmoved": 0.0001
+    }
+   },
+   "first pulse, level 2; level 2 reads 1 in 0.75": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0085,
+      0.0082,
+      0.0092
+     ],
+     "level_1": 0.1358,
+     "level_2": 0.1094,
+     "unmoved": 0.0015
+    }
+   },
+   "first pulse, level 2; swap of 1 and 2 moves 0.9": {
+    "outcome": "level 2",
+    "preparations_with_level_2": [
+     "cz-16-ones",
+     "cz-2-ones",
+     "ones",
+     "pulses-16",
+     "pulses-2",
+     "star-18cz",
+     "star-6cz"
+    ],
+    "star": {
+     "chi_square_1_degree": 0.01,
+     "error": [
+      0.0086,
+      0.0084,
+      0.009
+     ],
+     "level_1": 0.1331,
+     "level_2": 0.1088,
+     "unmoved": 0.0079
+    }
+   },
+   "no share outside; level 2 reads 0": {
+    "outcome": "absent",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.02,
+     "error": [
+      0.0051,
+      0.005,
+      0.0047
+     ],
+     "level_1": 0.1542,
+     "level_2": -0.0004,
+     "unmoved": -0.001
+    }
+   },
+   "no share outside; level 2 reads 1 in 0.5": {
+    "outcome": "absent",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.0,
+     "error": [
+      0.0083,
+      0.0074,
+      0.0063
+     ],
+     "level_1": 0.1531,
+     "level_2": -0.0,
+     "unmoved": 0.0001
+    }
+   },
+   "no share outside; level 2 reads 1 in 0.75": {
+    "outcome": "absent",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.01,
+     "error": [
+      0.0083,
+      0.006,
+      0.0078
+     ],
+     "level_1": 0.1532,
+     "level_2": -0.0007,
+     "unmoved": 0.0011
+    }
+   },
+   "no share outside; swap of 1 and 2 moves 0.9": {
+    "outcome": "absent",
+    "preparations_with_level_2": [],
+    "star": {
+     "chi_square_1_degree": 0.34,
+     "error": [
+      0.0083,
+      0.0064,
+      0.0077
+     ],
+     "level_1": 0.1499,
+     "level_2": 0.0083,
+     "unmoved": 0.0
+    }
+   }
+  },
+  "kept": 0.78,
+  "schema": "iqm-level2-plan-v1",
+  "shots": 4000
+ }
+}
