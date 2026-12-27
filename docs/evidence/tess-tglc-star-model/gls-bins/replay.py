@@ -127,7 +127,8 @@ def check(study: Path) -> list[str]:
             with np.load(by_source[source]) as arrays:
                 captured(gls.write_table, Path(scratch) / "t.tsv", arrays["amplitudes"], arrays["variances"])
             a, b = rows((Path(scratch) / "t.tsv").read_text()), rows((study / table).read_text())
-            if [len(r) for r in a] != [len(r) for r in b] or not all(map(same, sum(a, []), sum(b, []))):
+            cells = [(x, y) for p, q in zip(a, b, strict=False) for x, y in zip(p, q, strict=False)]
+            if [len(r) for r in a] != [len(r) for r in b] or not all(same(x, y) for x, y in cells):
                 failures.append(table)
     failures += [f"{s} is read by no table" for s, p in by_source.items() if p.suffix == ".npz" and s not in used]
     checked = set(track_tables())
