@@ -125,6 +125,89 @@ class RecoveryTable(unittest.TestCase):
         self.assertEqual(bbs.above(found, 7.1667), {("b",)})
         self.assertEqual(bbs.above({("a",): 7.0}, 7.0), set())
 
+    def test_the_gumbel_fit_returns_the_law_of_its_own_quantiles_and_moves_with_a_shift(self) -> None:
+        sample = [6.0 - 0.25 * math.log(-math.log((i + 0.5) / 64)) for i in range(64)]
+        location, scale = bbs.gumbel_fit(sample)
+        self.assertAlmostEqual(location, 6.0, delta=0.01)
+        self.assertAlmostEqual(scale, 0.25, delta=0.01)
+        weights = [math.exp(-x / scale) for x in sample]
+        self.assertAlmostEqual(
+            scale, sum(sample) / 64 - sum(x * w for x, w in zip(sample, weights, strict=True)) / sum(weights), places=9
+        )
+        self.assertAlmostEqual(location, -scale * math.log(sum(weights) / 64), places=9)
+        moved = bbs.gumbel_fit([3.0 * x + 1000.0 for x in sample])
+        self.assertAlmostEqual(moved[0], 3.0 * location + 1000.0, places=7)
+        self.assertAlmostEqual(moved[1], 3.0 * scale, places=7)
+        for values in ([], [7.0], [7.0, 7.0], [1.0, 2.0, math.nan], [1.0, 2.0, math.inf], [-math.inf, 1.0, 2.0]):
+            with self.assertRaises(ValueError):
+                bbs.gumbel_fit(values)
+
+    def test_a_printed_score_within_rounding_of_the_median_threshold_is_not_counted_above_it(self) -> None:
+        quantiles = [6.0 - 0.25 * math.log(-math.log((i + 0.5) / 64)) for i in range(64)]
+        location, scale = bbs.gumbel_fit(quantiles)
+        # The fit moves with a shift, so this shift puts T at 7.1297: 7.130 is printed 0.0003 above it, inside the
+        # rounding window, and 7.131 lies 0.0013 above it, outside.
+        shift = 7.1297 - (location + scale * math.log(64) - scale * math.log(math.log(2.0)))
+        cores = [{"core": f"{i},0", "value": repr(x + shift)} for i, x in enumerate(quantiles)]
+        table = bbs.Size(injections([7.0, 7.130, 7.131, 7.9], 7.3), thresholds(7.3), [], cores)
+        header, row = (line.split("\t") for line in bbs.threshold_law({9: table}).splitlines())
+        found = dict(zip(header, row, strict=True))
+        self.assertEqual((found["T"], found["recovered_at_T"], found["recovered_at_R"]), ("7.130", "2", "1"))
+
+    def test_the_law_of_the_largest_core_maximum_on_a_hand_built_size(self) -> None:
+        cores = [
+            {"core": f"{i},0", "value": f"{6.0 - 0.25 * math.log(-math.log((i + 0.5) / 64)):.4f}"} for i in range(64)
+        ]
+        table = bbs.Size(injections([6.9, 7.2, 7.4, 7.9], 7.3), thresholds(7.3), [], cores)
+        header, row = (line.split("\t") for line in bbs.threshold_law({9: table}).splitlines())
+        found = dict(zip(header, row, strict=True))
+        self.assertEqual(header, list(bbs.LAW_COLUMNS))
+        location, scale = bbs.gumbel_fit([float(c["value"]) for c in cores])
+        largest = location + scale * math.log(64)
+        self.assertEqual(found["T"], f"{largest - scale * math.log(math.log(2.0)):.3f}")
+        self.assertEqual(found["mean_of_largest"], f"{largest + 0.5772156649015329 * scale:.3f}")
+        self.assertEqual(found["sd_of_largest"], f"{scale * math.pi / math.sqrt(6.0):.3f}")
+        self.assertAlmostEqual(float(found["T"]), 7.13, delta=0.03)
+        self.assertEqual((found["box_px"], found["cores"], found["R"]), ("9", "64", "7.300"))
+        self.assertEqual((found["recovered_at_T"], found["recovered_at_R"]), ("3", "2"))
+        self.assertLess(float(found["R_in_sd_from_mean"]), 0.5)
+        self.assertGreater(float(found["R_in_sd_from_mean"]), 0.0)
+
+    def test_the_retained_tables_return_the_thresholds_fixed_before_the_second_ccd_was_read(self) -> None:
+        rows = [line.split("\t") for line in bbs.threshold_law(bbs.load(TABLES)).splitlines()]
+        found = {row[0]: dict(zip(rows[0], row, strict=True)) for row in rows[1:]}
+        fixed = {"15": (7.174, 158), "11": (7.273, 163), "9": (7.238, 173), "7": (7.419, 170), "5": (7.518, 165)}
+        self.assertEqual(list(found), ["15", "11", "9", "7", "5"])
+        for size, (limit, count) in fixed.items():
+            self.assertAlmostEqual(float(found[size]["T"]), limit, delta=0.002, msg=size)
+            self.assertEqual(int(found[size]["recovered_at_T"]), count, size)
+        self.assertEqual((TABLES / "threshold-law.tsv").read_text(), bbs.threshold_law(bbs.load(TABLES)))
+
+    def test_the_law_of_the_second_ccd_is_the_recomputation_and_holds_its_control(self) -> None:
+        second = TABLES.with_name("tables-ccd4")
+        text = bbs.threshold_law(bbs.load(second))
+        self.assertEqual((second / "threshold-law.tsv").read_text(), text)
+        rows = [line.split("\t") for line in text.splitlines()]
+        seven = dict(zip(rows[0], next(row for row in rows[1:] if row[0] == "7"), strict=True))
+        self.assertEqual((seven["T"], seven["scale"]), ("7.447", "0.259"))
+
+    def test_the_law_command_writes_what_its_check_accepts_and_refuses_a_changed_file(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / "tables"
+            folder.mkdir()
+            for path in TABLES.glob("*-b*.tsv"):
+                (folder / path.name).write_bytes(path.read_bytes())
+            for extra in ([], ["--check"]):
+                with mock.patch.object(sys, "argv", ["background_box_size.py", "law", str(folder), *extra]):
+                    with mock.patch("builtins.print") as printed:
+                        bbs.main()
+                self.assertEqual(printed.call_args.args[0], (TABLES / "threshold-law.tsv").read_text())
+            text = (folder / "threshold-law.tsv").read_text()
+            (folder / "threshold-law.tsv").write_text(text.replace("7.419", "7.420"))
+            with mock.patch.object(sys, "argv", ["background_box_size.py", "law", str(folder), "--check"]):
+                with self.assertRaisesRegex(SystemExit, "threshold-law.tsv differs"):
+                    bbs.main()
+
     def test_sign_test_is_the_exact_two_sided_binomial(self) -> None:
         self.assertEqual(bbs.sign_test(0, 0), 1.0)
         self.assertEqual(bbs.sign_test(3, 3), 1.0)
@@ -229,6 +312,59 @@ class RetainedTables(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             self.check(self.copy(scratch))
 
+    def test_the_three_sizes_of_the_second_ccd_are_the_recomputation(self) -> None:
+        second = TABLES.with_name("tables-ccd4")
+        tables = bbs.load(second)
+        self.assertEqual(sorted(tables), [7, 9, 15])
+        self.assertEqual((second / "recovery.tsv").read_text(), bbs.render(bbs.summarize(tables)))
+        rows = {row["box_px"]: row for row in bbs.read(second / "recovery.tsv")}
+        self.assertEqual([rows[size]["recovered"] for size in ("15", "9", "7")], ["67", "61", "67"])
+        # The control of the record: the reversed maximum at 15 by 15 is the 7.268 of the earlier search of this CCD.
+        self.assertEqual([rows[size]["threshold"] for size in ("15", "9", "7")], ["7.2675", "7.6940", "7.6993"])
+        self.assertTrue(bbs.trace_agrees((second / "new-peaks.tsv").read_text(), tables))
+        recomputed, _ = bbs.retained_trace(tables)
+        self.assertEqual(
+            [line.split("\t")[:4] for line in recomputed.splitlines()[1:]], [["7", "1629", "1859", "85.594"]]
+        )
+        law = {row["box_px"]: row for row in bbs.read(second / "threshold-law.tsv")}
+        self.assertEqual([law[size]["recovered_at_T"] for size in ("15", "9", "7")], ["63", "87", "82"])
+        self.assertEqual(law["15"]["T"], "7.340")
+        self.check(second)
+
+    def test_the_sums_over_both_ccds_and_the_rule_of_record_17(self) -> None:
+        folders = (TABLES, TABLES.with_name("tables-ccd4"))
+        at_r = [{int(r["box_px"]): int(r["recovered"]) for r in bbs.read(f / "recovery.tsv")} for f in folders]
+        at_t = [
+            {int(r["box_px"]): int(r["recovered_at_T"]) for r in bbs.read(f / "threshold-law.tsv")} for f in folders
+        ]
+
+        def reading(counts: list[dict[int, int]]) -> tuple[list[int], int]:
+            """Sums at 15, 9 and 7 px, and the size of record 17: the largest sum, a larger box within 11 preferred."""
+            sums = {size: counts[0][size] + counts[1][size] for size in (15, 9, 7)}
+            return list(sums.values()), max(size for size, total in sums.items() if max(sums.values()) - total <= 11)
+
+        self.assertEqual(reading(at_r), ([226, 237, 255], 7))
+        self.assertEqual(reading(at_t), ([221, 260, 252], 9))
+        # On the second CCD alone the rule of record 5 prefers a larger box within 8 of the largest count.
+        alone = {size: at_r[1][size] for size in (15, 9, 7)}
+        self.assertEqual(max(size for size, n in alone.items() if max(alone.values()) - n <= 8), 15)
+
+    def test_the_threshold_tables_of_both_ccds_agree_with_their_peak_tables(self) -> None:
+        for folder in (TABLES, TABLES.with_name("tables-ccd4")):
+            for size, t in bbs.load(folder).items():
+                with self.subTest(folder=folder.name, size=size):
+                    self.assertEqual((len(t.injections), len(t.cores)), (256, 64))
+                    counts = [sum(r["pass"] == p for r in t.peaks) for p in ("forward", "reverse")]
+                    self.assertEqual(counts, [bbs.PEAKS] * 2)
+                    limits = {r["shell"]: float(r["R_s"]) for r in t.thresholds}
+                    # The threshold of every shell is the largest of the four shell thresholds, of the listed
+                    # reversed peaks and of the core maxima. The shell thresholds are maxima of the score by shell,
+                    # which the peak tables do not list, so the flags of the injections alone hold them.
+                    self.assertEqual(sorted(limits), ["1", "2", "3", "4", "all"])
+                    self.assertEqual(limits["all"], max(limits[s] for s in "1234"))
+                    self.assertEqual(limits["all"], max(float(r["value"]) for r in t.peaks if r["pass"] == "reverse"))
+                    self.assertEqual(limits["all"], max(float(r["value"]) for r in t.cores))
+
     def test_a_changed_retained_file_or_input_fails_the_check(self) -> None:
         # Each change leaves every input readable and every flag consistent, so only the comparison can refuse it:
         # a retained count, a retained mean, a score far under every threshold, a core maximum, a body's score.
@@ -312,6 +448,23 @@ class RetainedTables(unittest.TestCase):
             self.check(folder)
         with mock.patch.object(sys, "argv", ["x", "score"]), self.assertRaises(SystemExit):
             bbs.main()
+
+    def test_tables_without_known_bodies_score_the_recovery_alone(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = self.copy(scratch)
+            (folder / "known-bodies.tsv").unlink()
+            # The changes of the bodies cannot stand without the scores they are computed from.
+            with self.assertRaisesRegex(SystemExit, "without known-bodies.tsv"):
+                self.check(folder)
+            (folder / "known-body-changes.tsv").unlink()
+            (folder / "recovery.tsv").write_text("stale\n")
+            with self.assertRaisesRegex(SystemExit, "recovery.tsv differs"):
+                self.check(folder)
+            with mock.patch.object(sys, "argv", ["x", "score", scratch]), mock.patch("builtins.print") as printed:
+                bbs.main()
+            self.assertEqual([call.args[0] for call in printed.call_args_list], [(TABLES / "recovery.tsv").read_text()])
+            self.assertFalse((folder / "known-body-changes.tsv").exists())
+            self.check(folder)
 
 
 class PeakTables(unittest.TestCase):

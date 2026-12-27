@@ -2290,6 +2290,13 @@
    "value": 1802,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
    "index": 20
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/cross-survey-stack/cross_survey_stack.py",
+   "name": "STACK_WORLD_SEED",
+   "value": 18748,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json",
+   "index": 700
   }
  ],
  "runtime": [

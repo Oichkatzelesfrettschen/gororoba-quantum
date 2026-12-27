@@ -1,0 +1,73 @@
+{
+ "utc": "2026-12-26T20:35:38Z",
+ "rules": {
+  "file": "rules.md",
+  "sha256": "abc1f4a0257450d4706ce22a6a03cffd9fa9f6386ded6993619690c035bcf407"
+ },
+ "bytes_downloaded": {
+  "cutouts": 1303954560,
+  "gaia": 8755446,
+  "total": 1312710006,
+  "cap": 2200000000,
+  "requests": 3770
+ },
+ "family": {
+  "domain": "|z|<=3, JPL covariance linear root",
+  "tracks": 922317,
+  "spacing_arcsec": 0.7,
+  "largest_miss_tested_arcsec": 0.654,
+  "tested_orbits": 16384,
+  "posterior_share_6d": 0.83,
+  "posterior_share_4_leading": 0.94
+ },
+ "grid": {
+  "scale_arcsec": 1.012,
+  "rotation_deg": 24.56,
+  "nx": 2035,
+  "ny": 1207
+ },
+ "controls": {
+  "translate_arcsec": 32,
+  "k": "±1..±14",
+  "admitted": 28,
+  "odd_n": 14,
+  "threshold_masked": 5.102,
+  "even_above": 2,
+  "level": "1 in 15"
+ },
+ "night_null_control_translates": {
+  "n": 200,
+  "seed": 50013,
+  "max_k_minus7": 6.438,
+  "max_k_plus7": 5.492
+ },
+ "positive_control": {
+  "track": 543008,
+  "statistic": 16.614,
+  "lr_1305_exact": 16.139,
+  "clone_15909_exact": 16.639,
+  "earlier": {
+   "lr_1305": 16.398,
+   "clone_15909": 17.11
+  },
+  "tracks_outside_lr_extent": 951
+ },
+ "recovery": {
+  "21.62": 0.99,
+  "22.30": 0.99,
+  "23.12": 0.99,
+  "23.62": 0.458
+ },
+ "recovery_both_bars": {
+  "21.62": 0.99,
+  "22.30": 0.99,
+  "23.12": 0.854,
+  "23.62": 0.042
+ },
+ "w3_rehearsal": {
+  "threshold": 5.102,
+  "named": 15.05,
+  "night_null_max_vetoed": 5.489,
+  "peak_memory_GB": 7.46
+ }
+}
