@@ -34,6 +34,7 @@ import blind_s19_ccd4_nights as z  # noqa: E402  # isort: skip
 
 fit = h.fit
 FIT_OUTPUT = HERE / "blind-s19-ccd4" / "astrometry" / "fit-orbit.txt"
+# Index 14 of draw-2026-12-26T190001Z.json.
 SEED, DRAWS, FLOOR = 41409, 400, 0.10
 GROUPS = ((55000, 56100), (56100, 56400), (56400, 57100))
 STAMPS = {"r": 53710.33743727, "g": 53710.34075435}

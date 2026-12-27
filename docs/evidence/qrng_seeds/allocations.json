@@ -4898,11 +4898,18 @@
    "reason": "places of the bodies planted on single nights of the CCD 4 body"
   },
   {
-   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-nights.md",
+   "path": "docs/evidence/tess-tglc-star-model/blind_s19_ccd4_sdss.py",
    "value": 41409,
    "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
    "index": 14,
-   "reason": "places of the bodies planted on single nights of the CCD 4 body"
+   "reason": "drawn orbits for the place of the CCD 4 body in the SDSS images of December 2005"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind_s19_ccd4_joint_orbit.py",
+   "value": 1414,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 15,
+   "reason": "Markov chain of the CCD 4 body's orbit on all images"
   }
  ],
  "owned": [
