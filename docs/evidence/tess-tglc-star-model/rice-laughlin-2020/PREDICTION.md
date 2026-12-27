@@ -103,3 +103,87 @@ The published magnitudes come from the authors' own flux calibration, and the TE
 1/14 and one candidate's level alone decides little. Translated and reversed controls are not exactly
 exchangeable with the published place. A "contradicts" verdict concerns a source of the published flux on
 this family of tracks in these pixels.
+
+## Second read: straight tracks about the published shift
+
+Written 2026-12-27T03:44Z, after the first read and before any run of the second read on a tile. The commit time of this
+section precedes every `run_utc` in `tables/second/scores/`. The first read holds the distance at the published
+value and the tracks to bound orbits. Rice and Laughlin stack along straight integer shifts and state a
+path-length uncertainty of 13 px in x and 2 px in y for the polynomial baseline (section 4.7.2), so a source can
+lie off the published distance, and candidates 11 and 12 are unread on their published motion.
+
+### Design
+
+- Code: `rice_laughlin_forced.py second run DATA OUT N` at the commit that adds it; tiles, cones, Horizons
+  vectors, star model, V4 background and matched filter are the first read's. Run on synthetic arrays only before
+  this section: planted movers, and one full pass on a synthetic tile with stubbed star model and background and
+  the card null check.
+- Tracks: constant rate, `rint(d (t - 1838.92) / (1838.92 - t0))` px from an integer pixel within 2 px of the
+  published place, t0 the first bin, d = s (shift_x + a, shift_y + b), a in -13..13, b in -2..2. s is the sign in
+  `tables/crosscheck.tsv` ("matched") and its negative ("opposite"). On the reversed axis the same formula reads
+  the reversed times. The exact published track is a = b = 0.
+- Translates: multiples of 8 px, up to 10 each way, across d, kept where the exact track through the pixel
+  nearest the place stays 12 px or more inside the tile on both axes. A family whose exact track fails that at the
+  place itself is not read.
+- Members: a (track, pixel) member counts only while it stays 12 px inside the tile and has a finite score at the
+  place and every translate on both time axes; one set of members serves all of them.
+- Score: the largest score over the members. Controls: the translates on the forward axis, and the place and the
+  translates on the reversed axis. Level (b + 1) / (K + 1), reported over all, forward and reversed controls.
+- Null: per family and axis, 24 of the 135 rates drawn without replacement by
+  `default_rng(SECOND_NULL_SEED = 8010)`, index 0 of
+  `docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json`; every place, family, axis and injected cube uses the same
+  seed. The pooling box of 50 px is clipped to the tile. `null_check` compares both axes of each read family with
+  stacks formed on the card and pooled by summed-area tables, bound 1e-6.
+- Injections, matched family only: at each forward translate, one source on the exact published track from the
+  subpixel place, at 1.0, 0.7 and 0.5 of the record's flux, one source per fit, before the star model. Reach per
+  factor is the share of copies whose family score exceeds every uninjected control but the forward one at the
+  same translate. The verdict takes the reach at factor 1.0, and "cannot reach" also when the exact track's own
+  score exceeds those controls at no translate.
+- Direct flux: at the pixel nearest the place, along the exact track on the forward axis, sum F / sum W times
+  the sum of the kernel in e/s with error 1 / sqrt(sum W) times that sum, for all bins and for each orbit (split
+  at the largest time gap). The same quantity on each injected copy, less the uninjected value at its translate,
+  over the injected flux, is the recovered fraction.
+- Set statistic: matched, over the places with reach 0.5 or more at factor 1.0; opposite, over the read places
+  (no injection moves that way). Verdict words and rules are the first read's.
+
+### Members kept, computed before the run
+
+From the first read's place pixels, the published shifts and a time axis of 1816.1 to 1841.0 (the run records the
+counts on each tile's own times, in `tables/second/members.tsv`).
+
+| Number | members | matched kept | dropped | translates | opposite read | kept | dropped | translates |
+|---|---|---|---|---|---|---|---|---|
+| 7 | 1485 | 1258 | 227 | 6 | no | 0 | 1485 | 0 |
+| 8 | 1485 | 1420 | 65 | 6 | no | 0 | 1485 | 0 |
+| 9 | 1485 | 1485 | 0 | 6 | yes | 780 | 705 | 4 |
+| 10 | 1485 | 937 | 548 | 6 | no | 0 | 1485 | 0 |
+| 11 | 1485 | 904 | 581 | 6 | no | 0 | 1485 | 0 |
+| 12 | 1485 | 1365 | 120 | 5 | no | 0 | 1485 | 0 |
+| 13 | 1485 | 764 | 721 | 6 | no | 0 | 1485 | 0 |
+| 14 | 1485 | 770 | 715 | 3 | no | 0 | 1485 | 0 |
+| 15 | 1485 | 1305 | 180 | 6 | no | 0 | 1485 | 0 |
+| 16 | 1485 | 1232 | 253 | 6 | no | 0 | 1485 | 0 |
+| 17 | 1485 | 880 | 605 | 6 | no | 0 | 1485 | 0 |
+
+The opposite family is readable at candidate 9 alone: each tile is centered on the midpoint of the matched
+motion, so the opposite track leaves it at the other ten. Its set statistic holds one place with 9 controls,
+whose smallest two-sided p is 0.2.
+
+### Predictions
+
+- P5 (0.8). In the matched family at most one place scores above all its controls; three or more count against.
+  Cannot show: with 7 to 13 controls a place without a source stands above all of them with a chance near 1/10, so
+  one such place decides nothing, and a source fainter than the noise maximum of about 1000 members stays hidden.
+- P6 (0.7). The two-sided p of the matched set statistic exceeds 0.05, and the same for the opposite family; a p
+  below 0.01 with places ranking high counts against. Cannot show: two or three real sources among eleven places
+  move the mean rank too little to reach 0.05, and the opposite half cannot fail at one place.
+- P7 (0.7). Reach at factor 1.0 is 0.8 or more at ten or more places; at factor 0.5 it is 0.8 or more at five or
+  fewer. Reach of 0.8 or more at factor 0.5 at eight or more places counts against the second half. Cannot show:
+  reach is measured at the translates, not at the place, on the V-band flux scale.
+- P8 (0.8). Neither 11 nor 12 scores above all its controls in the matched family. Cannot show: a source off the
+  family (other than straight, or beyond 13 and 2 px) is unread.
+- P9 (0.7). At no place do the two orbits both give a direct flux above 3 errors on the exact published track.
+  Cannot show: the error holds the pixel variance alone, the background removes part of a slow source (the
+  recovered fraction states how much), and a source off the exact track is missed.
+- Controls that can fail: an injected copy is recovered by the exact track at factor 1.0 at a translate, or the
+  place reads "cannot reach".
