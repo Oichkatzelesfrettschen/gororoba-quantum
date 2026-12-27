@@ -112,7 +112,8 @@ sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a strong
   the segment that holds the scattered-light ramp), a catalog of segment peaks at a floor of 2 feeds the vote, and
   the full sum runs on the tracks that pass. The per-bin clipped score is one image a bin, so the numerators of the
   segment scores add to the numerator of the full score. A source of segment S/N s clears a floor f in one segment
-  with the normal probability of s - f, and the vote asks for k of six, so the expected loss is binomial; the
+  with the normal probability of s - f, and the vote asks for k of six, so the expected loss is binomial for
+  independent segments of equal weight, and larger where the ramp segment clears the floor less often; the
   Poisson model of Stetzler et al. sets the count of noise clusters and so the cost. Refuted if the recovered
   fraction of injected sources at the threshold of the search falls by more than that binomial loss.
 
@@ -120,8 +121,12 @@ sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a strong
 
 - **[P]** Han et al. measure recovery on catalogued objects alone: 110 of 113 appearances brighter than V = 20.5 and
   half at V = 21.6. They state that injection and recovery tests remain future work and make no population estimate.
+- **[P]** The maximum-likelihood paper injects a grid of moving sources spaced 20 by 80 pixels into the raw data,
+  runs its whole background subtraction and matched filter on them, and reads recovery against magnitude and
+  velocity (its section IV.1); its filter is the trajectory convolved with the pixel response, pointing jitter
+  included (its section III.2).
 - **[I]** The recovery of injected sources by flux and distance at one false-alarm threshold
-  ([background box size](background-box-size/RESULT.md)) is the measurement that the published TESS survey lacks.
+  ([background box size](background-box-size/RESULT.md)) is the measurement that the published TESS discovery survey lacks.
 - **[P]** Lawler et al. list what a survey publishes so that a population model can be tested against it: every
   pointing, the detection efficiency as a function of magnitude and rate from implanted sources, and the tracked
   fraction; a model is then compared with the detections through a summed Anderson-Darling statistic, bootstrapped

@@ -28,3 +28,18 @@ branch tracking entries written by the push of the second commit; no tracked fil
 
 The reader confirmed the other source statements of Han et al., Messenger et al., Lawler et al. and the packages, the
 package versions, licenses and Python limits, the arithmetic, and the absence of private strings.
+
+## Second reader: a free OpenCode seat on the resolved head
+
+Read at `580a4a083` with the first reader's dispositions in the brief. The two seats of the free pair refused
+(free usage limit reached), and the fallback seat of the pair's order, a free row of the Go plan at high effort,
+returned the report. It found no new defect, confirmed the eight fixes, the source statements, the arithmetic of the
+corrected sentence of record 25 (1 - sqrt(1 - 0.20) = 0.106, 1 - sqrt(1 - 0.23) = 0.123) and the absence of private
+strings.
+
+| # | Finding | Disposition |
+|---|---|---|
+| a | The binomial loss assumes independent segments of equal weight and ignores the ramp segment | accepted: stated in the paragraph |
+| b | One squared-distance bound sets spacing only where the metric is flat; elsewhere spacing follows the measured loss | accepted: the proposed use measures the loss between neighboring tracks, and the limit is stated |
+| c | Two solvers that agree on one wide arc leave short-arc linking untested | already applied after the first reader |
+| d | Missing: the injection test and the pointing jitter of the maximum-likelihood paper | accepted: added as a source statement under completeness |
