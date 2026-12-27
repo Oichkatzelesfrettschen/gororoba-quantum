@@ -800,24 +800,49 @@ def direct_flux(
     return found
 
 
+def reference_member(families: list[np.ndarray], pixels: np.ndarray, place: np.ndarray) -> tuple[int, int] | None:
+    """(rate index, pixel index) of the member that fits the tile at the place on both axes with the smallest |a| + |b|
+    and then the pixel nearest the place: the exact published track at the nearest pixel where that one fits."""
+    fits = fits_tile(families[0], pixels, (0, 0)) & fits_tile(families[1], pixels, (0, 0))
+    found = [
+        (abs(RATES[k][0]) + abs(RATES[k][1]), float(np.hypot(*(pixels[m] - place))), k, m)
+        for k, m in zip(*np.nonzero(fits), strict=True)
+    ]
+    if not found:
+        return None
+    best = min(found)
+    return int(best[2]), int(best[3])
+
+
 def read_family(
-    place: np.ndarray, times: np.ndarray, displacement: np.ndarray, images: tuple[Images, Images], kappa: float
+    place: np.ndarray,
+    times: np.ndarray,
+    displacement: np.ndarray,
+    images: tuple[Images, Images],
+    kappa: float,
+    fallback: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """One family of straight tracks at the place and at its translates on both time axes.
 
-    displacement is the signed published shift. The translates are those that keep the exact track through the
-    pixel nearest the place inside the tile on both axes; a member counts only while it fits and has a score at the
-    place and at every translate on both axes.
+    displacement is the signed published shift. The translates are those that keep the reference track inside the
+    tile on both axes: the exact track through the pixel nearest the place, or, with fallback, reference_member when
+    that track fails at the place. A member counts only while it fits and has a score at the place and at every
+    translate on both axes.
     """
     disps = displacement + np.array(RATES, float)
     families = [straight_tracks(axis, disps) for axis in (times, reversed_axis(times))]
     pixels = place_pixels(place)
     center = np.rint(place).astype(int)
-    exact = np.stack([family[EXACT] for family in families])
     nulls = [second_null(images[d], families[d], kappa) for d in (0, 1)]
     at_place = fits_tile(families[0], pixels, (0, 0)) & fits_tile(families[1], pixels, (0, 0))
-    fits_place = bool(fits_tile(exact, center[None], (0, 0)).all())
-    offsets = translate_offsets(center[None], exact, displacement) if fits_place else []
+    rate, pixel = EXACT, center
+    fits_place = bool(fits_tile(np.stack([family[EXACT] for family in families]), center[None], (0, 0)).all())
+    if not fits_place and fallback:
+        nearest = reference_member(families, pixels, place)
+        if nearest is not None:
+            rate, pixel, fits_place = nearest[0], pixels[nearest[1]], True
+    reference = np.stack([family[rate] for family in families])
+    offsets = translate_offsets(pixel[None], reference, displacement) if fits_place else []
     positions: list[tuple[int, Offset]] = [(d, offset) for d in (0, 1) for offset in [(0, 0), *offsets]]
 
     def snr(d: int, offset: Offset) -> np.ndarray:
@@ -834,6 +859,8 @@ def read_family(
         "members_at_place": int(at_place.sum()),
         "members": int(members.sum()) if fits_place else 0,
         "exact_members": int(members[EXACT].sum()) if fits_place else 0,
+        "reference_rate": list(RATES[rate]),
+        "reference_pixel": [int(c) for c in pixel],
         "translates": [list(offset) for offset in offsets],
     }
     if record["read"]:
@@ -853,7 +880,8 @@ def read_family(
         "axis_families": families,
         "members": members,
         "pixels": pixels,
-        "center": center,
+        "rate": rate,
+        "pixel": pixel,
         "offsets": offsets,
         "nulls": nulls,
     }
@@ -887,7 +915,7 @@ def evaluate_second(
     kept: dict[str, dict[str, Any]] = {}
     checks: list[list[dict[str, Any]]] = []
     for name, s in (("matched", sign), ("opposite", -sign)):
-        record, keep = read_family(geometry.place, times, s * shift, both, kappa)
+        record, keep = read_family(geometry.place, times, s * shift, both, kappa, fallback=name == "matched")
         record["sign"] = s
         families[name], kept[name] = record, keep
         if record["read"]:
@@ -910,10 +938,13 @@ def evaluate_second(
     matched, keep = families["matched"], kept["matched"]
     injected: list[dict[str, Any]] = []
     if matched["read"]:
-        track, center = keep["family"][EXACT], keep["center"]
+        rate, center = keep["rate"], keep["pixel"]
+        track = keep["family"][rate]
         result["direct"] = direct_flux(both[0][2], both[0][1], track, center, split, kernel_sum)
         fraction = (times - EPOCH) / (EPOCH - times[0])
-        published_track = geometry.place + (sign * shift)[None] * fraction[:, None]
+        # The exact published track from the subpixel place, or the reference member's track from its pixel.
+        start_point = geometry.place if matched["reference_rate"] == [0, 0] else center
+        published_track = start_point + (sign * shift + np.array(RATES[rate]))[None] * fraction[:, None]
         for offset in keep["offsets"]:
             position = published_track + np.array(offset)
             inside = np.rint(position).astype(int)
@@ -928,7 +959,7 @@ def evaluate_second(
                 null = second_null((u, w, f), keep["family"], kappa)
                 found = family_snr(u, w, null, keep["family"], keep["pixels"] + np.array(offset), kappa)
                 members = keep["members"]
-                exact = found[EXACT][members[EXACT]]
+                exact = found[rate][members[rate]]
                 covered = np.isfinite(found[members]).all()
                 injected.append(
                     {
@@ -1008,6 +1039,7 @@ def second_tables(out: Path) -> dict[str, str]:
                     record["members"],
                     record["total"] - record["members"],
                     record["exact_members"],
+                    *record.get("reference_rate", [0, 0]),
                     len(record["translates"]),
                     "yes" if record["read"] else "no",
                 )
@@ -1118,6 +1150,8 @@ def second_tables(out: Path) -> dict[str, str]:
                 "kept",
                 "dropped",
                 "exact_pixels",
+                "ref_a",
+                "ref_b",
                 "translates",
                 "read",
             ),

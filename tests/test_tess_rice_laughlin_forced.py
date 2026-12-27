@@ -245,6 +245,18 @@ class SecondRead(unittest.TestCase):
         record = rl.read_family(place, times, shift, images, huber_kappa())[0]
         self.assertEqual((record["read"], record["members"], record["translates"]), (False, 0, []))
 
+    def test_the_nearest_passing_member_replaces_an_exact_track_that_fails(self) -> None:
+        shift = np.array([-30.0, 0.0])
+        place = np.array([69.6, 45.0])
+        images, times = planted(shift, 0.0, place)
+        self.assertFalse(rl.read_family(place, times, shift, images, huber_kappa())[0]["read"])
+        record = rl.read_family(place, times, shift, images, huber_kappa(), fallback=True)[0]
+        self.assertTrue(record["read"])
+        a, b = record["reference_rate"]
+        self.assertGreater(abs(a) + abs(b), 0)
+        inside = rl.read_family(np.array([42.0, 42.0]), times, shift, images, huber_kappa(), fallback=True)[0]
+        self.assertEqual((inside["reference_rate"], inside["reference_pixel"]), ([0, 0], [42, 42]))
+
     def test_straight_tracks_move_by_the_displacement_up_to_the_epoch(self) -> None:
         times = np.array([rl.EPOCH - 20.0, rl.EPOCH - 10.0, rl.EPOCH, rl.EPOCH + 2.0])
         found = rl.straight_tracks(times, np.array([[30.0, -10.0]]))[0]
