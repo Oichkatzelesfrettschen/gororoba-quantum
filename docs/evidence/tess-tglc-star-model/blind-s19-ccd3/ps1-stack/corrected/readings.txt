@@ -1,0 +1,20 @@
+xv50: exposures 68, null cells 48 median 3.74 largest 6.55
+  S over all null offsets: mean 0.34, spread 1.40
+  home cell S 40.88 at (-0.50, 0.50) arcsec at 2010.0; r 21.53
+  above every null cell: yes
+  g: S 11.48, magnitude 22.14 +- 0.09
+  r: S 17.28, magnitude 21.60 +- 0.06
+  i: S 32.23, magnitude 21.19 +- 0.03
+  z: S 14.85, magnitude 21.39 +- 0.07
+  exposures before MJD 56237: 34, S 30.55
+  exposures from MJD 56237: 34, S 27.34
+po175: exposures 54, null cells 48 median 3.49 largest 6.63
+  S over all null offsets: mean -0.12, spread 1.32
+  home cell S 26.09 at (1.75, 0.50) arcsec at 2010.0; r 22.19
+  above every null cell: yes
+  g: S 6.29, magnitude 23.37 +- 0.17
+  r: S 14.48, magnitude 22.23 +- 0.08
+  i: S 12.84, magnitude 21.95 +- 0.08
+  z: S 17.21, magnitude 21.58 +- 0.06
+  exposures before MJD 56078: 27, S 22.08
+  exposures from MJD 56078: 27, S 14.35

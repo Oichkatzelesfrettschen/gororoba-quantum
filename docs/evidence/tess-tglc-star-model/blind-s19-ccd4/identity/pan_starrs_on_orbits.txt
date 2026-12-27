@@ -1,0 +1,4 @@
+orbits 2000 largest S 19.32 median S 0.91 effective orbits 3.4
+a before 39.39191 +- 0.00146 after 39.39075 +- 0.00131
+e before 0.10788 +- 0.00012 after 0.10774 +- 3e-05
+q before 35.14226 +- 0.0042 after 35.14673 +- 0.00015

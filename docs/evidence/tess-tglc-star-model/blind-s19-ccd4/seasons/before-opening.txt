@@ -1,0 +1,14 @@
+files 1104 absent 8 bytes 4222664640
+seasons before: images 344 of 348, nights 136, half 310 arcsec
+seasons after: images 204 of 204, nights 91, half 296 arcsec
+null cells 76
+null cells 76 median 3.78 largest 5.05
+home cell withheld
+seasons-inject22.0 before: images 344 of 348, nights 136, half 310 arcsec
+seasons-inject22.0 after: images 204 of 204, nights 91, half 296 arcsec
+null cells 76
+r 22.0: recovered 76 of 76, median S 30.43, bar 5.05
+seasons-inject22.4 before: images 344 of 348, nights 136, half 310 arcsec
+seasons-inject22.4 after: images 204 of 204, nights 91, half 296 arcsec
+null cells 76
+r 22.4: recovered 76 of 76, median S 21.01, bar 5.05

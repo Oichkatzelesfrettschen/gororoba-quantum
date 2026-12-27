@@ -1,0 +1,26 @@
+Seed of the sampler: 19473, value 5 of docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json. Made after the opening of the two seasons; no prediction precedes it.
+S over all seasons of the search's orbit, before the fit: 29.97
+orbits 12000 halves differ by [-0.02 -0.01 -0.01  0.03  0.03  0.03] standard deviations
+S over all seasons 30.38
+before: images 310 S 21.57 flux 1.191
+  r: S 19.60 magnitude 22.28 +- 0.06
+  g: S 9.08 magnitude 23.08 +- 0.14
+middle: images 121 S 13.85 flux 1.597
+  r: S 11.51 magnitude 22.03 +- 0.11
+  g: S 7.72 magnitude 22.55 +- 0.16
+after: images 196 S 16.61 flux 1.296
+  r: S 14.87 magnitude 22.23 +- 0.08
+  g: S 7.40 magnitude 22.84 +- 0.17
+a au 39.3888 39.3906 39.3920 39.3932 39.3946
+e 0.1076 0.1078 0.1079 0.1080 0.1081
+i deg 16.7925 16.7926 16.7926 16.7926 16.7927
+q au 35.1336 35.1381 35.1424 35.1464 35.1505
+2010-05-12 RA 54.9406 Dec 36.2974 error 6.38 by 0.17 arcsec
+2012-04-11 RA 58.0180 Dec 37.0366 error 4.39 by 0.13 arcsec
+2014-03-12 RA 61.5748 Dec 37.8534 error 2.67 by 0.10 arcsec
+2016-02-10 RA 65.8618 Dec 38.6812 error 1.26 by 0.06 arcsec
+2021-11-10 RA 82.2423 Dec 39.7342 error 0.30 by 0.06 arcsec
+2022-12-15 RA 83.6496 Dec 39.6903 error 0.61 by 0.08 arcsec
+2024-01-19 RA 85.0404 Dec 39.4621 error 1.02 by 0.10 arcsec
+2025-12-19 RA 90.7400 Dec 39.1932 error 2.63 by 0.14 arcsec
+2026-12-17 RA 93.1952 Dec 38.9312 error 3.63 by 0.16 arcsec
