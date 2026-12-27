@@ -42,7 +42,7 @@ below. The table gives every finding of the other five.
 | agy | On camera 1 CCD 3 the cores of the first column reverse both leans | recomputed from the retained peaks: noise peaks -0.60 and -0.57 (54 and 57 peaks), injections +0.38 (23). No table of the change carries it: open work |
 | agy | The reversed neighbors of forward peaks are spread along the columns | recomputed and written into the third read: column shifts keep 0.038 to 0.101, row shifts 0.023 to 0.071 |
 | agy | The net gain at the faintest injected flux is under half that at the brightest on two CCDs | recomputed: +0.018 and +0.020 at factor 0.55 against +0.044 and +0.043 at 0.85, each with an error of 0.011 to 0.015; +0.041 against +0.046 on the third. A difference of 1.5 errors: stated here, and the completeness by flux is open work |
-| agy | A selection model of the lean: a maximum of score q leans by Delta / (6 + Delta) q toward a segment of added variance Delta | open: the fifth read decides. The spread of the clipped score is pinned by the division and cannot test the model; the share of a frame beyond the clip rises from 0.19 to 0.20 to 0.25 in the ramp |
+| agy | A selection model of the lean: a maximum of score q leans by Delta / (6 + Delta) q toward a segment of added variance Delta | settled by the fifth read in direction and in size: a reversed maximum draws a median of 0.25 to 0.26 of its score from the third against 0.18 to 0.20 of the weight, an added variance of 0.4 to 0.5 of a segment, where the linear flux of the fourth read showed 3 to 14. The spread of the clipped score is pinned by the division and could not test the model; the share of a frame beyond the clip rises from 0.19 to 0.20 to 0.25 in the ramp |
 | agy | Plan: read the clipped score by segment before any rerun; weights by frame in place of a cut of a third; a null by shell; a registered stamp veto tried blind on camera 1; drop the adjacent-sector cutout | the first is the fifth and sixth reads; the frame spread gives the arithmetic of the second (inverse-variance weights +1.4 to +3.7 percent, a cut of the third -0.9 to -5.6 percent); the others are open work; the cutout is the owner's decision |
 | grok | The net gain is no detection gain at the threshold of the search | recomputed and written into the result: at the CCD-wide R recovery is 159, 176 and 188 at 15, 9 and 7 px on CCD 3 and 67, 61 and 67 on CCD 4 |
 | grok | The leans of noise peaks and of sources were compared in different units | fixed: the result gives both as a share of the score (forward peaks +0.039, +0.044, +0.003; injections -0.022, -0.023, -0.048) |
@@ -62,7 +62,9 @@ below. The table gives every finding of the other five.
 The readers disagree on one step. agy holds that the stamp columns settle (213, 1966) and the adjacent-sector
 cutout adds nothing; the free seat, GLM and Mistral hold that the cutout is the only read on independent data. The
 record takes neither side: the fifth read gives the share of the peak's score by segment, and the fetch is the
-owner's decision.
+owner's decision. That read is now in: by its registered rule the peak is carried by the last third of the first
+orbit (a share of 0.304 against 0.228, the 95 percent point of injected reads of like score), which states no
+body and no artifact and rests on the images of the same sector.
 
 The reviews led to a read none of the readers ran: the spread of each frame in time on five cores. It ramps to 5
 to 24 medians over the last day of the first orbit on all three CCDs, where the archive's summary of the sector
