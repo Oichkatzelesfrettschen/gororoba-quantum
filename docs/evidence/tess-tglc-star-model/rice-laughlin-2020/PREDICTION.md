@@ -203,6 +203,10 @@ candidate 8 ran. The code, the design and the numbers of P5 to P9 stay as commit
   injections take the passing member with the smallest |a| + |b|, named in the table, and P9 is not evaluable
   there.
 
+Correction, 2026-12-27T06:27Z: "while candidate 8 ran" is wrong. The score file of candidate 8 records the end of
+its run at 03:56:17Z and this amendment was committed at 03:57:59Z; candidate 9 ended at 04:02:46Z after 175 s. The
+amendment follows the runs of candidates 7 and 8 and precedes that of candidate 9. The text above stays as written.
+
 ## Positive control: the first read's reader at 2010 WD81
 
 Written 2026-12-27T04:03Z, before the reader runs on this body. The reader of the first read (bound family at the two trial

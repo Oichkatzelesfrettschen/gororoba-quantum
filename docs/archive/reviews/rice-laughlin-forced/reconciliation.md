@@ -36,6 +36,25 @@ above all 29 controls, reach 1.00, 1.00 and 0.57 at factors 1.0, 0.7 and 0.5), e
 before its run. The second prediction missed two numbers: the score lies under its predicted range, and the reach at
 half flux lies under 0.8. The opposite family is not read on that square.
 
+## Later reader: an OpenCode free reader on the resolved head
+
+The paid seat of the tier was refused at its weekly allowance and the free seat read the head with the positive
+control. Eleven findings:
+
+| # | Finding | Reader's verdict | Disposition |
+|---|---|---|---|
+| 1 | The amendment says "while candidate 8 ran"; the run of candidate 8 had ended 102 s before its commit | timing statement inaccurate | accepted: a dated correction under the amendment, which stays as written, and the times in the result |
+| 2 | `table --check` does not bind the control's score files: a changed `vectors_sha256` passes | partially refuted | fixed: `check_control_inputs` reads the three files of the record, the spacecraft vectors, the flux scale, the null of each family read and the bins of each copy; ten tampered copies fail, one of them through `table` itself |
+| 3 | The lead paragraph against the tables | survives | kept |
+| 4 | The second read's null, members and levels | survives; a source's wings enter a control 8 px away | accepted: stated among the limits, with its direction (against "confirms" alone) |
+| 5 | P7 by one copy; the fallback at candidate 14 | survives; asks for a code revision in each score file | boundary: a score file is a run's output and is not edited after the run; the result names the three runs of candidate 14 and the commit history dates the code |
+| 6 | "Both on a CCD 3" misleads: candidate 7 is on a CCD 3 and runs the other way | partially survives | fixed: the cameras and CCDs are named, and the sentence says the CCD number does not give the sign |
+| 7 | The positive control and its chain | survives | kept; the 84 px geometry needs the binned field and has no test without it |
+| 8 | Tests against wrong mechanisms | survives, less the control files | fixed with 2 |
+| 9 | A "contradicts" at reach 1.00 bounds a source of the published flux on that family, epoch and place only; asks for a flux bound a place | survives | accepted: the smallest flux factor with a reach of 0.8 is given for each place from the three factors read |
+| 10 | P5, P6, P8 and P9 could hardly fail; the mid-rank law assumes independence | low power | accepted: the result says so and names P7 as the line that could have failed |
+| 11 | Plan, provenance and cones are inputs the check does not bind | unproven end to end | boundary, as for the first reader: they are inputs of the reads; the control files are now bound |
+
 ## What the record does not settle
 
 - One commit of the branch holds a test that fails until the next commit; the branch merges by a merge commit and

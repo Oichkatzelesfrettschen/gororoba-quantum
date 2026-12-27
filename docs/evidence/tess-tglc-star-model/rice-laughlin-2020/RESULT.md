@@ -16,7 +16,8 @@ controls (level 1/14). Of the four PCA rows that differ from their poly rows, tw
 
 The published x shifts are all positive, and the paper states its blind search ranges as positive too (4 to 47 px
 in sector 18, 5 to 56 px in sector 19). The physical track of a distant body on these frames runs toward -x at
-nine places and toward +x at 14 and 17, both on a CCD 3. Unless the authors reoriented their frames by CCD, their
+nine places and toward +x at 14 and 17 (camera 3 CCD 3 and camera 4 CCD 3); candidate 7, on camera 2 CCD 3, runs
+toward -x, so the CCD number alone does not give the sign. Unless the authors reoriented their frames, their
 stacks ran against the parallax motion on one of the two subsets. The first read takes the physical direction at
 every place. The opposite direction fits these tiles at candidate 9 alone.
 
@@ -109,6 +110,8 @@ family rule holds at the other six with 4 to 6 translates.
   `misfit_px` compares the published shift with the displacement from the first bin to the epoch.
 - The tiles of candidates 10 and 11 overlap (corners 1099, 1202 and 1125, 1207), so their ranks are not
   independent; the set statistic assumes independence.
+- The translates step by 8 px and the matched filter spans 11 px, so the wings of a source at the place enter
+  its nearest controls. That raises a control and works against "confirms" alone.
 - The injections share the reader's world coordinate system and do not test the mapping of a place to
   pixels. All eleven places fall within 260 px beyond the published `cutout_origin` in both axes.
 - The published magnitudes come from the authors' calibration, and the TESS band is not V. A verdict
@@ -156,7 +159,15 @@ tiles.
 | P8 | neither 11 nor 12 above all its controls | levels 11/14 and 7/12 | held |
 | P9 | at no place both orbits above 3 errors on the exact track | none of the ten evaluable places | held |
 
-P5 and P6 are consistency lines: the first read's scores on the same tiles were known when they were fixed.
+P5 and P6 are consistency lines: the first read's scores on the same tiles were known when they were fixed. P8
+holds with probability 0.85 at places without a source (13/14 times 11/12), and P9 could hardly fail once single
+orbits read several formal errors below zero. P7 is the one line of the five that these tiles could have failed,
+and it holds by one copy. The amendment was committed at 03:57:59Z, after the runs of candidates 7 and 8 had ended
+(03:50:27Z and 03:56:17Z) and before that of candidate 9 began.
+
+The reach at three flux factors is the bound these reads give: the smallest factor read with a reach of 0.8 or
+more is 0.5 at four places (7, 9, 11, 15), 0.7 at four (10, 12, 13, 17) and 1.0 at two (8, 16); candidate 14
+reaches 0.67 at each factor.
 
 P7 holds by one copy. The tenth place is candidate 8 at reach 5/6, and its copy at offset (0, -24) scores 3.020
 against a largest control of 3.010. On the exact track's own score the reach at 8 and at 14 is 0.67, and nine

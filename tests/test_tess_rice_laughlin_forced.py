@@ -357,6 +357,77 @@ class RetainedSecondTables(unittest.TestCase):
                 rl.table(out, check=True)
 
 
+class ControlInputs(unittest.TestCase):
+    """table --check refuses a copy whose control score files break a property the tables do not recompute."""
+
+    def tampered(self, name: str, change: Callable[[Path, dict[str, Any]], None], whole: bool = False) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "tables"
+            if whole:
+                shutil.copytree(rl.HERE / "tables", out, ignore=shutil.ignore_patterns("second"))
+            else:
+                shutil.copytree(rl.HERE / "tables" / "control", out / "control")
+                shutil.copy(rl.HERE / "tables" / "plan.tsv", out)
+            rl.check_control_inputs(out)
+            path = out / "control" / name
+            result = json.loads(path.read_text())
+            change(path, result)
+            if path.exists():
+                path.write_text(json.dumps(result, indent=1) + "\n")
+            if whole:
+                rl.table(out, check=True)
+            else:
+                rl.check_control_inputs(out)
+
+    def test_the_check_of_the_tables_reads_the_control_files(self) -> None:
+        def vectors(path: Path, result: dict[str, Any]) -> None:
+            result["vectors_sha256"] = "0" * 64
+
+        with self.assertRaisesRegex(SystemExit, "control wd81-142.json: other spacecraft vectors"):
+            self.tampered("wd81-142.json", vectors, whole=True)
+
+    def test_every_tampered_control_file_fails(self) -> None:
+        def vectors(path: Path, result: dict[str, Any]) -> None:
+            result["vectors_sha256"] = "0" * 64
+
+        def flux(path: Path, result: dict[str, Any]) -> None:
+            result["flux_e_s"] *= 1.0 + 1e-9
+
+        def null(path: Path, result: dict[str, Any]) -> None:
+            result["null_check"][0]["largest_difference"] = 2.0 * rl.NULL_BOUND
+
+        def family_null(path: Path, result: dict[str, Any]) -> None:
+            result["families"]["matched"]["null_check"][1]["mask_differs"] = 1
+
+        def unchecked(path: Path, result: dict[str, Any]) -> None:
+            result["families"]["matched"]["null_check"] = []
+
+        def placed(path: Path, result: dict[str, Any]) -> None:
+            result["injected"][0]["bins_placed"] = 0
+
+        def missing(path: Path, result: dict[str, Any]) -> None:
+            path.unlink()
+
+        def added(path: Path, result: dict[str, Any]) -> None:
+            (path.parent / "wd81-204.json").write_text(json.dumps(result))
+
+        changes = [
+            ("wd81-142.json", "vectors", vectors),
+            ("second-wd81-142.json", "vectors", vectors),
+            ("wd81.json", "flux_e_s", flux),
+            ("wd81-142.json", "null maps", null),
+            ("second-wd81-142.json", "null maps", family_null),
+            ("second-wd81-142.json", "unchecked", unchecked),
+            ("wd81-142.json", "placed no bin", placed),
+            ("second-wd81-142.json", "placed no bin", placed),
+            ("wd81.json", "control score files are", missing),
+            ("wd81-142.json", "control score files are", added),
+        ]
+        for name, message, change in changes:
+            with self.subTest(name=name, message=message), self.assertRaisesRegex(SystemExit, message):
+                self.tampered(name, change)
+
+
 class Reach(unittest.TestCase):
     def test_the_forward_control_at_the_same_translate_is_left_out(self) -> None:
         controls = [

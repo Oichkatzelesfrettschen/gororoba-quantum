@@ -1526,6 +1526,32 @@ def check_null(number: int, checks: list[dict[str, Any]]) -> None:
             raise SystemExit(f"candidate {number}: the null maps differ from the card's")
 
 
+CONTROL_FILES = ("second-wd81-142.json", "wd81-142.json", "wd81.json")
+
+
+def check_control_inputs(out: Path) -> None:
+    """check_first_inputs for the score files of the positive control: the three files of the record, the spacecraft
+    vectors of the plan, the flux scale of the body's magnitude, the null of each family read and a bin under every
+    injected copy."""
+    held = sorted(p.name for p in (out / "control").glob("*.json"))
+    if held != sorted(CONTROL_FILES):
+        raise SystemExit(f"control score files are {held}, the record's {sorted(CONTROL_FILES)}")
+    vectors = {r["vectors_sha256"] for r in rows(out / "plan.tsv")}
+    for name in held:
+        result = json.loads((out / "control" / name).read_text())
+        if {result["vectors_sha256"]} != vectors:
+            raise SystemExit(f"control {name}: other spacecraft vectors than the plan's")
+        if not math.isclose(result["flux_e_s"], flux_e_s(float(result["row"]["v_mag"])), rel_tol=1e-12):
+            raise SystemExit(f"control {name}: flux_e_s differs from the flux scale of its magnitude")
+        families = [r for r in result["families"].values() if r["read"]] if "families" in result else [result]
+        for record in families:
+            checks = record["null_check"]
+            if not checks or any(c["mask_differs"] != 0 or not c["largest_difference"] <= NULL_BOUND for c in checks):
+                raise SystemExit(f"control {name}: the null maps differ from the card's or are unchecked")
+        if not all(item["bins_placed"] > 0 for item in result["injected"]):
+            raise SystemExit(f"control {name}: an injected copy placed no bin")
+
+
 def table(out: Path, check: bool) -> None:
     if check:
         check_first_inputs(out, [json.loads(p.read_text()) for p in sorted((out / "scores").glob("*.json"))])
@@ -1534,6 +1560,8 @@ def table(out: Path, check: bool) -> None:
         check_second_inputs(out)
         write_tables(out / "second", second_tables(out), check)
     if (out / "control").is_dir():
+        if check:
+            check_control_inputs(out)
         write_tables(out / "control", control_tables(out), check)
 
 
