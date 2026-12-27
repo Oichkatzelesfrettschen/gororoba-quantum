@@ -9,9 +9,18 @@ from replay_values import require_replay
 
 def test_replay_retains_shape_and_exact_types() -> None:
     reference = {"count": 1, "estimate": 0.5, "flag": True, "levels": [2, 3]}
-    require_replay(reference | {"estimate": 0.50000001}, reference, float_tolerance=1e-6)
+    require_replay(reference, reference, float_tolerance=1e-6)
+    for changed in (
+        {key: value for key, value in reference.items() if key != "count"},
+        reference | {"extra": 0},
+        {key if key != "count" else "renamed": value for key, value in reference.items()},
+    ):
+        with pytest.raises(ValueError, match=r"\$"):
+            require_replay(changed, reference, float_tolerance=1e-6)
+
     for key, value in (
         ("count", 1.0),
+        ("count", True),
         ("flag", 1),
         ("levels", [2]),
         ("estimate", float("nan")),
@@ -20,3 +29,14 @@ def test_replay_retains_shape_and_exact_types() -> None:
     ):
         with pytest.raises(ValueError, match=key):
             require_replay(reference | {key: value}, reference, float_tolerance=1e-6)
+
+
+def test_replay_checks_absolute_and_relative_bounds() -> None:
+    require_replay(5e-7, 0.0, float_tolerance=1e-6)
+    require_replay(1e6 + 0.5, 1e6, float_tolerance=1e-6)
+    with pytest.raises(ValueError, match=r"\$"):
+        require_replay(2e-6, 0.0, float_tolerance=1e-6)
+    with pytest.raises(ValueError, match=r"\$"):
+        require_replay(1e6 + 2.0, 1e6, float_tolerance=1e-6)
+    with pytest.raises(ValueError, match=r"\$"):
+        require_replay(float("inf"), float("inf"), float_tolerance=1e-6)
