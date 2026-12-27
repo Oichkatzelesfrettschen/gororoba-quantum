@@ -20,11 +20,11 @@
   },
   {
    "cell": "w_q147_t175",
-   "correct_lifetime": 0.99,
+   "correct_lifetime": 0.9975,
    "expected_lifetime_verdict": "shorter",
    "lifetime": {
-    "shorter": 0.99,
-    "t1_scale": 0.01
+    "shorter": 0.9975,
+    "t1_scale": 0.0025
    },
    "planted": {
     "d": 0.77,
@@ -39,11 +39,12 @@
   },
   {
    "cell": "w_q147_ringdown",
-   "correct_lifetime": 0.37,
+   "correct_lifetime": 0.3325,
    "expected_lifetime_verdict": "shorter",
    "lifetime": {
-    "shorter": 0.37,
-    "unresolved": 0.63
+    "shorter": 0.3325,
+    "t1_scale": 0.0025,
+    "unresolved": 0.665
    },
    "planted": {
     "d": 0.77,
@@ -112,11 +113,10 @@
   },
   {
    "cell": "b_q62_level1",
-   "correct_lifetime": 0.9925,
+   "correct_lifetime": 1.0,
    "expected_lifetime_verdict": "t1_scale",
    "lifetime": {
-    "t1_scale": 0.9925,
-    "unresolved": 0.0075
+    "t1_scale": 1.0
    },
    "planted": {
     "d": 0.54,
@@ -131,12 +131,12 @@
   },
   {
    "cell": "b_q147_055",
-   "correct_lifetime": 0.025,
+   "correct_lifetime": 0.0275,
    "expected_lifetime_verdict": "t1_scale",
    "lifetime": {
-    "no_decay": 0.01,
-    "none": 0.0075,
-    "t1_scale": 0.025,
+    "no_decay": 0.0125,
+    "none": 0.0025,
+    "t1_scale": 0.0275,
     "unresolved": 0.9575
    },
    "planted": {
@@ -147,8 +147,8 @@
     "t": 350.0,
     "t1": 350.0
    },
-   "presence": 0.9925,
-   "sign": 0.9925
+   "presence": 0.9975,
+   "sign": 0.9975
   },
   {
    "cell": "b_q147_008",
@@ -167,7 +167,7 @@
     "t1": 350.0
    },
    "presence": 0.0225,
-   "sign": 0.0
+   "sign": 0.0025
   }
  ],
  "readout": {
@@ -176,7 +176,7 @@
  },
  "replicates": 400,
  "schema": "q147-read-gap-power-v1",
- "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#500",
+ "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#502",
  "shots": {
   "B": 32768,
   "W": 16384

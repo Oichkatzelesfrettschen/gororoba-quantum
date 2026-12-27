@@ -24,14 +24,15 @@ misassigns reads independently, so it predicts no dependence between reads beyon
 
 | Qubit | Reason | Planning slope between consecutive shots of one ground-read PUB (retained state-prep runs) |
 | --- | --- | --- |
-| 147 | the plan's subject: within-shot persistence 0.815 | 0.055, ground-read fraction 0.004, unstable across runs |
+| 147 | the plan's subject: within-shot persistence 0.815 | 0.055, ground-read fraction 0.004 pooled (0.024 in the two-read job, the value planted), unstable across runs |
 | 58 | strongest carrier of the lifetime test and of the state-prep runs | 0.69 |
 | 16 | second carrier by covariance in the state-prep runs | 0.56 |
 | 62 | third; small ground-read fraction (0.017), so a distinct population scale | 0.54 |
 | 145 | fifth by covariance (three runs); q35, fourth, reads 0.20 and is left out for its smaller slope | 0.45 |
 | 71 | seventh, repeating across six runs; q85, sixth, is left out with three runs; the arms disagree (0.28 and 0.41) | 0.28 |
 
-The slopes are planning values read from the records that selected the qubits, so the run's slopes are expected to be
+The slopes are exploratory and unretained: an ad hoc scan of the ground-read PUBs pooled every repetition delay of those
+runs, and no script or record keeps it. They were read from the records that selected the qubits, so the run's slopes are expected to be
 smaller. No pooled slope enters a verdict.
 
 ## Arms, times and shots
@@ -68,13 +69,16 @@ read fraction, s the survival of one read (and reset) and T the lifetime:
 ## Decision rule
 
 The thresholds are those of [prediction.md](../../docs/evidence/q147-read-gap/prediction.md), committed before any
-power was computed: presence D / se > 3; the sign of F at tau = 0 and of `x_history` at 32 us (below -3 level 1
-carries, above +3 a carrier the x does not move); the lifetime interval from `A exp(-k t)` over the four times.
+power was computed, with its recorded revision of the Part W sign rule. Presence D / se > 3; the lifetime interval from
+`A exp(-k t)` over the four times. Part B sign: D / se of `x_history` at 32 us below -3 reads level 1 carries, above +3
+a carrier the x does not move. Part W sign: only when `P(m2=1|m1=1)` of N at tau = 0 exceeds 0.5 by 3 se,
+`F1 = P(m2=1|m1=1)` of arm F below 0.5 by 3 se reads level 1 carries and above 0.5 by 3 se a carrier the x does not
+move.
 
 | Outcome, per qubit | Rejects |
 | --- | --- |
-| x sign negative, T on the T1 scale | a level-2 population and a persistent readout fault as the carrier |
-| x sign positive | level-1 excitation as the carrier |
+| level 1 by the sign rule, T on the T1 scale | a level-2 population and a persistent readout fault as the carrier |
+| a carrier the x does not move | level-1 excitation as the carrier |
 | T shorter than 0.6 T1 | decay of a level-1 population; a ring-down of the readout resonator or a level of shorter life stays |
 | no decay on the T1 scale | any state decaying on the T1 scale |
 | Part W present and Part B absent | a carrier that survives the reset and repetition delay |
@@ -92,18 +96,19 @@ one carried state per qubit):
 | Cell | Presence | Sign | Correct lifetime verdict |
 | --- | --- | --- | --- |
 | W q147, level 1, T = 350 us | 1.00 | 1.00 | 1.00 |
-| W q147, T = 175 us | 1.00 | 1.00 | 0.99 |
-| W q147, T = 2 us | 1.00 | 1.00 | 0.37 (0.63 unresolved) |
+| W q147, T = 175 us | 1.00 | 1.00 | 1.00 |
+| W q147, T = 2 us | 1.00 | 1.00 | 0.33 (0.67 unresolved) |
 | W q147, flat | 1.00 | 1.00 | 1.00 |
 | B q58, slope 0.69 | 1.00 | 1.00 | 1.00 |
 | B q58, slope 0.345 | 1.00 | 1.00 | 1.00 |
-| B q62, slope 0.54 | 1.00 | 1.00 | 0.99 |
-| B q147, slope 0.055 | 0.99 | 0.99 | 0.03 |
+| B q62, slope 0.54 | 1.00 | 1.00 | 1.00 |
+| B q147, slope 0.055 | 1.00 | 1.00 | 0.03 |
 | B q147, slope 0.008 | 0.02 | 0.00 | 0.00 |
 
-Two predictions missed. A 2 us ring-down leaves nothing at 32 us, so the fitted rate has no upper bound and the rule
-reads it as unresolved in 0.63 of replicates; a time between 0 and 32 us would resolve it, and the four times stay as
-recorded. q147's presence power at slope 0.055 is 0.99 against 0.5 to 0.9 predicted. Part B gives q147 no lifetime
+The first power record planted a wrong baseline in arm F and its sign rule could not fail; `prediction.md` keeps that
+rule beside its replacement, and this table comes from a fresh seed. Two predictions missed. A 2 us ring-down leaves nothing at 32 us, so the fitted rate has no upper bound and the rule
+reads it as unresolved in 0.67 of replicates; a time between 0 and 32 us would resolve it, and the four times stay as
+recorded. q147's presence power at slope 0.055 and ground-read fraction 0.024 is 1.00 against 0.5 to 0.9 predicted. Part B gives q147 no lifetime
 verdict, and at 0.008 no verdict at all; q147's question is answered by Part W. The cells B q147 and q58 plant one
 level-1 carrier; a level-1 carrier that survived the reset would also raise the `x_history` read fraction far above
 `prep0`'s, which the retained runs do not show (q58: 0.086 against 0.075), an exploratory reading that this case
