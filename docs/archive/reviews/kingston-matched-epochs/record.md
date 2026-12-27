@@ -1,6 +1,6 @@
 # Matched Kingston epoch review
 
-The review targets the reference design, pinned archive reads, correction
+The review targets the [reference design](../../../evidence/kingston-matched-epochs/README.md), pinned archive reads, correction
 placement, counterbalanced order, and executor time audit in commit
 `7bd08d5d2`. The branch carries an offline reference and a descriptive
 time contrast. Hardware transport and inferential admission remain
@@ -31,3 +31,7 @@ the Qiskit 2.6.2 environment. The archive replay emitted 124 templates
 and a plan with 992 publications, 507,904 shots, and one recorded window
 per source. The hosted lint, types, and spelling checks passed on
 `7bd08d5d2`.
+
+Hosted Codex found that readers could not reach the reference design from
+the documentation map. The review index links this record, which now
+links directly to the design.
