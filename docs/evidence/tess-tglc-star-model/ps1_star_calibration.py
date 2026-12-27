@@ -1,10 +1,10 @@
-"""The brightness of a body in the Pan-STARRS1 stack, each exposure scaled by what its stars read through the same filter.
+"""The brightness of a body in the Pan-STARRS1 stack, each exposure scaled by what its stars read.
 
     ps1_star_calibration.py WORK BODY HOME OUT
 
-HOME is the table of numerators and weights that the stack writes for its exposures. The stacks assume one round Gaussian
-a filter. A star wider than it reads faint, and an injected body, made with the same Gaussian, cannot show that. Exposure
-i reads q_i of the true flux, by its stars of 15.5 to 20.3 mag alone within 7 arcsec, and the flux is
+HOME is the table of numerators and weights that the stack writes for its exposures. The stacks assume one round
+Gaussian a filter. A star wider than it reads faint, and an injected body, made with the same Gaussian, cannot show
+that. Exposure i reads q_i of the true flux, by its stars of 15.5 to 20.3 mag alone within 7 arcsec, and the flux is
 sum(top q) / sum(weight q^2).
 """
 
