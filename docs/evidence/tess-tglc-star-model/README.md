@@ -461,6 +461,8 @@ describes the boundary tests and the limits of the comparison.
 
 [Flux unit](gls-flux-results.md) scores the unit-response kernel against PREDICTIONS-flux-unit.md: the three sectors agree on one flux (chi-square 0.26); the combined 12.66 restates spent per-sector scores.
 
+[Per-bin amplitudes](gls-bins/README.md) hold the arrays behind the GLS, window, robust, flux and gap tables, with a replay of each table.
+
 [Gap variance](gls-gap-results.md) scores the four-sample rule and the 0.1 floor against PREDICTIONS-gap-variance.md: the ED138 gap bin leaves its track, and small-sample variances do not explain the understated formal error (GV-3 fails).
 
 [Sector 19 blind search, stage 1](blind-s19-results.md) scores the frozen robust shift-and-stack against PREDICTIONS-blind-s19.md: 2010 WD81 ranks first among 771 forward peaks at 0.22 px from its JPL track, injections at 2x are recovered 16 of 16 times, and no other peak clears the reversed null.
