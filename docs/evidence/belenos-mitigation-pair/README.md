@@ -29,5 +29,11 @@ off-cone job-01, and among `qpu:belenos` results a mode held with zero clicks ap
    on `c - k log t_out` with `k` between 0.7 and 1.3. **Falsifier:** `k` outside that band by more than two standard
    errors.
 
+6. **October's packets** (post hoc). On 2026-10-18 `t_out` reads about 5 on modes 0 to 11 and 200 to 400 on modes 12
+   to 23, so a division by it turns one click on a low mode into about fifty. Prediction, before the counts were set
+   against it: in belenos_mesh job-16, each count of 16 or more on modes 0, 1, 5 and 9, multiplied by `t_out` and
+   scaled back to the job's samples, lies between 0.6 n and 1.4 n for a whole number n of clicks, mostly n = 1.
+   **Falsifier:** the median of those values lies outside 0.6 to 2.4, or under 80 % of them fall in such a window.
+
 **Stop rule.** If prediction 3 holds on every retained pair, the retained runs answer the question of the job and no job
 is written.
