@@ -99,6 +99,28 @@ def test_a_planted_source_is_found_and_the_home_cell_can_stay_closed(tmp_path, c
     require(abs(int(home["orbit"]) - 230) <= 4)
 
 
+def test_cells_without_weight_leave_the_null_and_are_named(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(seasons, "load_orbits", lambda: np.tile(circular(), (400, 1)))
+    planted(tmp_path, 0.0)
+    store = dict(np.load(tmp_path / "seasons-maps.npz"))
+    shift = next(s for s, clear in zip(seasons.shifts(), store["cells"], strict=True) if clear)
+    for season in seasons.SEASONS:
+        weight = store[f"{season}_weight"]
+        for bare in (np.zeros(2), shift):
+            at = np.round(store[f"{season}_offsets"] + bare).astype(int) + weight.shape[1] // 2
+            for k in range(len(weight)):
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        weight[k, at[:, k, 1] + dy, at[:, k, 0] + dx] = 0.0
+    np.savez(tmp_path / "seasons-maps.npz", **store)
+    seasons.search_stage(tmp_path, None, True)
+    require("home cell uncovered" in capsys.readouterr().out)
+    rows = seasons.read_cells(tmp_path)
+    bare = {(float(r["shift_x"]), float(r["shift_y"])) for r in rows if r["kind"] == "uncovered"}
+    require(bare == {(0.0, 0.0), tuple(shift)})
+    require(all(float(r["S"]) > 0 for r in rows if r["kind"] == "null"))
+
+
 def test_noise_reads_not_seen(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(seasons, "load_orbits", lambda: np.tile(circular(), (400, 1)))
     planted(tmp_path, 0.0)

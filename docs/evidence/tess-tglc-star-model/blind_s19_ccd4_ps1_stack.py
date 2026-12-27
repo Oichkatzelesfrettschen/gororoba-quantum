@@ -190,7 +190,7 @@ def search_stage(work, inject, unblind):
         print(f"r {inject}: recovered {sum(v > bar for v in null)} of {len(null)}, bar {bar:.2f}")
         return
     if home is None:
-        print("home cell withheld")
+        print("home cell uncovered" if unblind else "home cell withheld")
         return
     s, k = home
     print(f"home cell S {s:.2f} on trial {k}; tail p {stack.tail_probability(null, s):.2e}")

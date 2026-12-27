@@ -59,7 +59,7 @@ falls once stars of the same cutouts calibrate the flux. All three need star mat
 | Finding | Disposition |
 |---|---|
 | 1. The short-arc check leaves out nominal semimajor axes under 20 au | the text states it: the claim is narrowed, and the check stays as it ran |
-| 2. The Palomar search box is smaller than the body's motion in its window, and no footprint is tested | the script is fixed (windows of 10 days, a box of 0.6 degrees, the image's own corners); the text calls the first count a lower bound |
+| 2. The Palomar search box is smaller than the body's motion in its window, and no footprint is tested | fixed (windows of 10 days, a box of 0.6 degrees, the image's own corners) and run again: three images on two nights, where the first count was four |
 | 3. 7.7 au mixes two distances | fixed: 8.6 au |
 | 4. Stars are pooled by number, not by exposure | fixed: r 22.28 to 22.22 |
 | 5. The error of g - r leaves out the scatter of the stars | fixed: 0.23, printed by the module |
@@ -74,4 +74,13 @@ The run of the fourth reader ended with exit 5 for branch-tracking entries of th
 |---|---|
 | A cell without any covered trial counts as a null reading of zero | fixed: a trial without weight reads as minus infinity and an uncovered cell is listed as such and left out, with a test. No retained cell was uncovered (the least null value is 1.92), and the Pan-STARRS1 cells come out byte for byte the same |
 | The orbits of the Pan-STARRS1 test are propagated one after another | fixed: they go through `parallel.ordered_map` |
-| The moved walker can be its own donor in both samplers | fixed, with a test. Both samplers ran again on their own seeds: a stays 39.392 au, the errors of the three-season fit widen by about 3 percent, and the one-season sample keeps its core and gains a stray group of 4.0 percent ([resampled.txt](../../../evidence/tess-tglc-star-model/blind-s19-ccd4/seasons/resampled.txt)); the registered tests keep the orbits they used |
+| The moved walker can be its own donor in both samplers | fixed, with a test. Both samplers ran again on their own seeds: a stays 39.392 au, the middle 68 percent of a widens by 12 percent, and in the one-season sample 4.05 percent of the orbits spread outside the registered range of distance ([resampled.txt](../../../evidence/tess-tglc-star-model/blind-s19-ccd4/seasons/resampled.txt)); the registered tests keep the orbits they used |
+
+## Sixth reader, on the answers to the hosted round (agy, `gemini-4-neon-high`, head af3ed88ff)
+
+| Finding | Disposition |
+|---|---|
+| 1. An uncovered home cell prints as withheld, and the search stage has no test of an uncovered cell | fixed in both scripts, with a test of an uncovered null cell and home cell |
+| 2. "About 3 percent wider" understates the wider errors | fixed: the text gives the measured ranges |
+| 3. The one-season summary mixes distance and semimajor axis and calls two tails a group | fixed: r and a are named, 4.05 percent, both sides |
+| 4. The brightness readings D-3 and E-3 lie within the variation from orbit to orbit of their limits | accepted: the text says so and separates them from the detections |

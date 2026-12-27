@@ -384,7 +384,7 @@ def search_stage(work, inject, unblind):
         return
     print(f"null cells {len(null)} median {np.median(null):.2f} largest {null.max():.2f}")
     if home is None:
-        print("home cell withheld")
+        print("home cell uncovered" if unblind else "home cell withheld")
         return
     s, best, each, flux, error = home
     print(f"home cell S {s:.2f} on orbit {best}; before {each[0]:.2f}, after {each[1]:.2f}")

@@ -12,8 +12,8 @@ three 2000
   r [35.344 35.345 35.345 35.345 35.346 35.346 35.347]
   a [39.385 39.389 39.39  39.392 39.393 39.395 39.397]
   e [0.107 0.108 0.108 0.108 0.108 0.108 0.108]
-seasons share outside 35.25 to 35.45 au 0.0
-re-orbits share outside 35.25 to 35.45 au 0.0405
+registered: share with r outside 35.25 to 35.45 au 0.0
+rerun: share with r outside 35.25 to 35.45 au 0.0405
 Repeat of the three-season fit:
 S over all seasons of the search's orbit, before the fit: 29.97
 orbits 12000 halves differ by [-0.04 -0.04 -0.04  0.02  0.02  0.02] standard deviations

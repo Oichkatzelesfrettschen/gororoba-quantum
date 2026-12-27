@@ -1,2 +1,2 @@
-queries 98 failed 0
-('PTF', 'R') 4 2011-01-28 2014-02-22 nights 2
+queries 293 failed 0
+('PTF', 'R') 3 2011-01-28 2014-02-22 nights 2
