@@ -66,6 +66,8 @@ DISTANCE_LOW = 30.0
 DISTANCE_RATIO = 1.1
 # Trial distances of the null's track pool: 30 au times 1.1 to the k for k = 0 to 20.
 POOL_TOP = 20
+# Geometry.shifts pools from this many distances up: the three bracket distances of a place take 0.05 s serially.
+POOLED_DISTANCES = 8
 # blind_search_s19.MIN_COVERAGE and blind_search_ccd.NULL_MIN_SAMPLES, restated so that the scoring path imports
 # without the engine; run checks the null against the engine's own.
 MIN_COVERAGE = 0.5
@@ -303,14 +305,26 @@ class Geometry:
         return flat.reshape(len(velocities), len(times), 2)
 
     def shifts(self, distances: list[float]) -> tuple[np.ndarray, list[tuple[float, np.ndarray]]]:
-        """The distinct integer pixel tracks relative to the place at the epoch, with distance and velocity."""
+        """The distinct integer pixel tracks relative to the place at the epoch, with distance and velocity. The
+        tracks of each distance come from the process pool from POOLED_DISTANCES distances up, and the first distance
+        that gives a track keeps it, in the order of distances."""
+        import parallel
+
         found: dict[bytes, tuple[np.ndarray, float, np.ndarray]] = {}
-        for distance in distances:
-            grid = velocity_grid(self.n0, distance, self.span)
-            pix = self.positions(distance, grid, self.times, self.tess)
-            for v, track in zip(grid, np.rint(pix - self.place).astype(int), strict=True):
+        items = [(self, distance) for distance in distances]
+        answers = parallel.ordered_map(distance_tracks, items, min_items=POOLED_DISTANCES)
+        for distance, (grid, tracks) in zip(distances, answers, strict=True):
+            for v, track in zip(grid, tracks, strict=True):
                 found.setdefault(track.tobytes(), (track, distance, v))
         return np.stack([f[0] for f in found.values()]), [(f[1], f[2]) for f in found.values()]
+
+
+def distance_tracks(item: tuple[Geometry, float]) -> tuple[np.ndarray, np.ndarray]:
+    """The velocity grid of one distance and the integer pixel track of each velocity, relative to the place."""
+    geometry, distance = item
+    grid = velocity_grid(geometry.n0, distance, geometry.span)
+    pix = geometry.positions(distance, grid, geometry.times, geometry.tess)
+    return grid, np.rint(pix - geometry.place).astype(int)
 
 
 def reference_velocity(geometry: Geometry, shift: np.ndarray, first: float) -> tuple[np.ndarray, int, float]:

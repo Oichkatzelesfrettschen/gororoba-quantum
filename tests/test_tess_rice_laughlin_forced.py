@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import shutil
 import sys
 import tempfile
@@ -14,6 +15,7 @@ from fractions import Fraction
 from io import BytesIO
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import numpy as np
 from astropy.io import fits
@@ -132,6 +134,32 @@ class Rules(unittest.TestCase):
         for track, row in zip(shifts, found, strict=True):
             full = shift_sum(cube, track[:, 0], track[:, 1])
             np.testing.assert_allclose(row, full[pixels[:, 1], pixels[:, 0]])
+
+
+class PooledTracks(unittest.TestCase):
+    def test_the_pool_gives_the_tracks_of_the_serial_loop_in_the_order_of_distances(self) -> None:
+        times = np.linspace(rl.FIRST_TIME, rl.EPOCH, 40)
+        wcs = WCS(naxis=2)
+        wcs.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+        wcs.wcs.crval = [90.0, 40.0]
+        wcs.wcs.crpix = [42.5, 42.5]
+        wcs.wcs.cdelt = [-21.0 / 3600.0, 21.0 / 3600.0]
+        hours = np.arange(rl.VECTOR_SPAN[0], rl.VECTOR_SPAN[1], 1.0 / 24.0)
+        table = (hours, np.outer((hours - rl.EPOCH) * 0.0165, np.array([-1.0, 0.0, 0.0])))
+        row = {"ra_deg": "90.0", "dec_deg": "40.0", "distance_au": "90", "shift_x": "0", "shift_y": "0"}
+        geometry = rl.Geometry(wcs, times, table, row)
+        distances = [rl.trial_distance(k) for k in range(rl.POOLED_DISTANCES + 2)]
+        found: dict[bytes, tuple[np.ndarray, float]] = {}
+        for distance in distances:
+            _, tracks = rl.distance_tracks((geometry, distance))
+            for track in tracks:
+                found.setdefault(track.tobytes(), (track, distance))
+        with mock.patch.dict(os.environ, {"GOROROBA_WORKERS": "3"}):
+            tracks, labels = geometry.shifts(distances)
+        np.testing.assert_array_equal(tracks, np.stack([f[0] for f in found.values()]))
+        self.assertEqual([label[0] for label in labels], [f[1] for f in found.values()])
+        # Later distances repeat tracks of earlier ones, so the order of the merge decides the labels.
+        self.assertLess(len(found), sum(len(rl.distance_tracks((geometry, d))[1]) for d in distances))
 
 
 class PlantedSource(unittest.TestCase):
