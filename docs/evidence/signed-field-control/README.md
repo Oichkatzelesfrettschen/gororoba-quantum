@@ -10,6 +10,7 @@ The inference steps carry over to moving objects in images: the sign and angle c
 
 - `signed_field.py`: the model, the fit, the synthetic run (`--n`, `--out`) and the real run (`--real`, `--out`, with `MANGA_MAPS_ROOT` naming the held MaNGA directory).
 - `PREDICTION.md`: the prediction and its addendum, committed before the decisive runs.
+- `noise_area.py`, `fresh_disks.json`: the widened errors, and the 100 fresh disks that tested them.
 - `synthetic_record.json`, `real_record.json`: the retained records.
 - `real_galaxies.json`: the fixed list of 40 galaxies, committed before the real run.
 - `tests/gororoba_quantum/test_signed_field.py`: convention and noiseless-fit checks.
@@ -25,6 +26,12 @@ Synthetic, 100 disks (`synthetic_record.json`):
 - A: receding side correct on 100 of 100; median absolute position-angle error 0.27 degrees. Passes (at least 99 and at most 5 degrees).
 - B: velocity flip gives PA + 180 on 100 of 100; mirrored columns give minus PA on 100 of 100; both give 180 minus PA on 100 of 100. The brief's wording "unchanged" for the combined case holds on 5 of 100; the derivation in `PREDICTION.md` gives 180 minus PA, which the data follow.
 - C: one-sigma interval covers the truth on 4 of 100 (the band was 55 to 80). Fails. The fit's errors are too small by a factor of about 13.7 (68th percentile of |z|). The covariance uses white-noise pixels; the correlated noise is not in it.
+
+Errors widened by the noise area (`noise_area.py`): each error is multiplied by sqrt(k 4 pi s^2 + 1 - k), with s the beam's
+Gaussian width in pixels and k the share of pixels kept. On the first 100 disks, where the question arose, 71 truths lie
+within one error. On 100 fresh disks, with the prediction committed first (58 to 80), 71 lie within one error and 97
+within two, where the fit's own errors hold 6 and 10 (`fresh_disks.json`). The failure is the pixel count, and the fit's
+center is sound. A flux or place read from a smoothed survey image needs the same factor or a measured noise spread.
 
 Real, 40 MaNGA galaxies (`real_record.json`, SPX-MILESHC-MASTARSSP files, held read-only):
 

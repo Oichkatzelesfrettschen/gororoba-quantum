@@ -42,7 +42,8 @@ def report(rows: list[dict[str, Any]]) -> str:
     raw = np.abs([r["z"] for r in rows])
     wide = raw / np.array([factor(r["beam_fwhm"]) for r in rows])
     return "\n".join(
-        f"{name}: {(z < 1).sum()} of {len(z)} within one error, {(z < 2).sum()} within two, rms {np.sqrt((z**2).mean()):.2f}"
+        f"{name}: {(z < 1).sum()} of {len(z)} within one error, "
+        f"{(z < 2).sum()} within two, rms {np.sqrt((z**2).mean()):.2f}"
         for name, z in (("as fitted", raw), ("widened", wide))
     )
 
