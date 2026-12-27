@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs/evidence/tess-tglc-star-model/background-box-size"
 sys.path.insert(0, str(FOLDER))
@@ -146,6 +148,16 @@ class Forced(unittest.TestCase):
         (empty / "search3-V4-grid7").mkdir(parents=True)
         with self.assertRaisesRegex(SystemExit, "holds no core file"):
             fis.table(bbs.rule_sizes(self.tables), {15: empty})
+
+
+@pytest.mark.audit
+class RetainedLongLists(unittest.TestCase):
+    def test_the_filled_tables_of_both_ccds_are_the_recomputation(self) -> None:
+        for name, cells in (("tables", 180), ("tables-ccd4", 300)):
+            folder = FOLDER / name
+            self.assertEqual(len(bbs.read(folder / "forced-injections.tsv")), cells)
+            for table, text in fis.paired(folder).items():
+                self.assertEqual((folder / table).read_text(), text, f"{name}/{table}")
 
 
 if __name__ == "__main__":

@@ -613,6 +613,45 @@ The run met two defects of the engine that camera 1 never reaches, each repaired
 step on a census without a row, and the Gaia cone of a tile whose reach passes 89 degrees of declination (tile 215, at
 declination 88.3). The searches ran with both repairs; cone boxes below that reach keep their bits.
 
+## The injections without a score, on long lists (record 23)
+
+Record: [PREDICTION.md](PREDICTION.md), record 23. The grid7 pass of the cores that hold an injection without a score
+(9 on CCD 3, 25 on CCD 4) ran again at every size with lists of 2,000 peaks a core, on the local RTX 4070 Ti with
+the engine of the branch; [forced_injection_scores.py](forced_injection_scores.py) table and paired write
+`forced-injections.tsv`, `paired-forced.tsv` and `missing-forced.tsv` into [tables/](tables/) and
+[tables-ccd4/](tables-ccd4/), and `paired --check` recomputes the last two. The core files stay outside the
+repository. No new random input.
+
+| | Prediction | CCD 3 | CCD 4 | Outcome |
+|---|---|---|---|---|
+| control | a retained score comes back to 0.00055 | 154 cells, largest difference 0.0005 | 225 cells, 0.0005 | holds |
+| control | a fill ranks beyond 200 | 205 to 1,959 | 202 to 1,739 | holds |
+| (a) | nine in ten cells without a score have a peak within 2 px in the long list | 12 of 26 | 45 of 75 | fails: 57 of 101 |
+| (b) | gain of 7 by 7 over 15 by 15 with the gaps filled: +0.036 to +0.048 and +0.028 to +0.044, t of 2.30 or more | +0.0435, t 5.78 (retained +0.0422) | +0.0391, t 4.41 (retained +0.0356) | holds |
+| (c) | the rule takes 7 by 7 on both | 7 by 7 | 7 by 7 | holds |
+| (d) | four in five of the injections that 7 by 7 scores and 15 by 15 does not have a long-list score at 15 under their score at 7 | 2 of 4; 2 have no peak | 9 of 11; 2 have no peak | fails by its letter: 11 of 15 |
+
+- **The verdict of the size rule does not come from the list cut.** With every long-list score in place the net
+  gain of 7 by 7 moves by +0.001 and +0.004, the gain over 9 by 9 keeps its sign and its t (2.18 and 3.45 against a
+  bar of 2.0), and the rule takes 7 by 7 on both CCDs.
+- **A long list does not give a forced score.** Lists of 2,000 peaks a core hold 0.38 peaks within 2 px of a place
+  drawn evenly, so a third of such places have one; 57 of 101 cells were filled. A fill is the larger of a chance
+  peak and the injection's own, and bounds the score at the place from above; the fills read 3.2 to 4.8 where the
+  lists end at 3.0 to 3.9.
+- **Most cells without a score have no local peak of their own.** In 44 cells the long list holds no peak within
+  2 px. One injection of CCD 3, at (173, 473) and 80 au, shows why a part of them is a matching miss: at 15, 11, 9
+  and 5 px a peak of 6.3 to 6.4 lies 2.2 to 3.2 px from its place, among the first eight of its core, at the next
+  trial distance, and at 7 by 7 a peak of 6.04 lies 1.0 px away. It is recovered at every size and matched at one,
+  and the paired table counts it for 7 by 7 alone. The count of such cases is not made here.
+- **Part (d) could hardly fail in its sense and failed in its letter.** Its fifteen injections are selected by a
+  score at 7 by 7 above a list cut that the control then holds every fill under, so a fill at 15 by 15 lies under
+  it by construction; the four that miss the letter have no peak at all (review record, first reader).
+
+What follows. The gain of record 20 stands with the gaps filled. A forced score in the sense of the row that asked
+for it is a read at the injected pixel and track, which `fixed_track_reads.py` makes and a peak list does not; the
+44 cells and the match radius of 2 px against a merge radius of 3 px are its two open parts. The condition on the
+forced scores of known bodies that the record states is untested until a CCD with unread bodies.
+
 ## Which size
 
 Five readings stand, and this change makes none the search default.
@@ -631,7 +670,8 @@ Five readings stand, and this change makes none the search default.
   their data. A test holds both rows of sums and both readings of the rule to the retained tables.
 
 - **By the core-paired net gain: 7 by 7 on three CCDs, and no proposal.** The rule of record 20 takes it on CCDs 3 and 4 after
-  their data and on camera 3 CCD 2 as record 21 predicted. The condition of a CCD on another camera is met; the known-body
+  their data and on camera 3 CCD 2 as record 21 predicted, and on CCDs 3 and 4 again with the injections without a score
+  filled from long lists (record 23). The condition of a CCD on another camera is met; the known-body
   condition, which fails at 7 by 7 on CCD 3 by its letter, is what withholds a proposal (the section on record 20).
 
 The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
