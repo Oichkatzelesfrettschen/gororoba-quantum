@@ -669,6 +669,55 @@ class RetainedDirectionTable(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "direction score files are"):
                 psd.check_direction_inputs(out)
 
+    def test_every_tampered_field_of_a_score_file_is_refused(self) -> None:
+        def corner(result: dict[str, Any]) -> None:
+            result["corner"][0] += 1
+
+        def field(result: dict[str, Any]) -> None:
+            result["field"]["ccd"] = 3
+
+        def vectors(result: dict[str, Any]) -> None:
+            result["vectors_sha256"] = "0" * 64
+
+        def flux(result: dict[str, Any]) -> None:
+            result["flux_e_s"] *= 1.0 + 1e-9
+
+        def sign(result: dict[str, Any]) -> None:
+            result["families"]["matched"]["sign"] *= -1
+
+        def null(result: dict[str, Any]) -> None:
+            result["families"]["opposite"]["null_check"][1]["mask_differs"] = 1
+
+        def placed(result: dict[str, Any]) -> None:
+            result["injected"][-1]["bins_placed"] = 0
+
+        changes = {
+            "another square": corner,
+            "another field": field,
+            "other spacecraft vectors": vectors,
+            "flux_e_s differs": flux,
+            "another sign": sign,
+            "null maps differ": null,
+            "placed no bin": placed,
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "tables"
+            shutil.copytree(rl.HERE / "tables", out)
+            path = out / "direction" / "scores" / "13-mirror.json"
+            text = path.read_text()
+            for message, change in changes.items():
+                result = json.loads(text)
+                change(result)
+                path.write_text(json.dumps(result))
+                with self.subTest(message), self.assertRaisesRegex(SystemExit, message):
+                    psd.check_direction_inputs(out)
+            path.write_text(text)
+            psd.check_direction_inputs(out)
+            # Twelve files under other names than the record's are not the record's twelve.
+            path.rename(path.with_name("14-mirror.json"))
+            with self.assertRaisesRegex(SystemExit, "direction score files are"):
+                psd.check_direction_inputs(out)
+
 
 if __name__ == "__main__":
     unittest.main()
