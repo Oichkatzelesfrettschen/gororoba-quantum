@@ -113,10 +113,11 @@
   },
   {
    "cell": "b_q62_level1",
-   "correct_lifetime": 1.0,
+   "correct_lifetime": 0.9975,
    "expected_lifetime_verdict": "t1_scale",
    "lifetime": {
-    "t1_scale": 1.0
+    "t1_scale": 0.9975,
+    "unresolved": 0.0025
    },
    "planted": {
     "d": 0.54,

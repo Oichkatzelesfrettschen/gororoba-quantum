@@ -118,8 +118,9 @@ def chain(rng: np.random.Generator, cell: dict[str, Any], gap: float, flipped: b
     return reads.T
 
 
-def slope(reads: np.ndarray, gap: float) -> tuple[float, float]:
-    """Lag-1 covariance slope, baseline at offsets of at least 2 ms, and its jackknife error."""
+def replicates(reads: np.ndarray, gap: float) -> tuple[float, np.ndarray]:
+    """Lag-1 covariance slope, baseline at offsets of at least 2 ms, and the slope with each block left out in turn,
+    the predecessor mean taken over the shots that remain."""
     far = max(2, math.ceil(2000.0 / gap))
     x = reads.astype(np.float64)
     starts = (np.arange(BLOCKS) * x.size) // BLOCKS
@@ -128,11 +129,43 @@ def slope(reads: np.ndarray, gap: float) -> tuple[float, float]:
         return np.add.reduceat(x * np.roll(x, -offset), starts)
 
     numerator = product(1) - sum(product(o) for o in (far, far + 1, -far, -far - 1)) / 4.0
-    denominator = np.add.reduceat(x, starts) * (1.0 - x.mean())
-    total, weight = numerator.sum(), denominator.sum()
-    leave = (total - numerator) / (weight - denominator)
+    ones = np.add.reduceat(x, starts)
+    left = ones.sum() - ones
+    shots = x.size - np.diff(np.append(starts, x.size))
+    total = numerator.sum()
+    leave = (total - numerator) / (left * (1.0 - left / shots))
+    return float(total / (ones.sum() * (1.0 - x.mean()))), leave
+
+
+def slope(reads: np.ndarray, gap: float) -> tuple[float, float]:
+    """The slope and its delete-one-block jackknife error."""
+    value, leave = replicates(reads, gap)
     error = math.sqrt((BLOCKS - 1) / BLOCKS * float(((leave - leave.mean()) ** 2).sum()))
-    return float(total / weight), error
+    return value, error
+
+
+def check_replicates() -> None:
+    """Each replicate equals a direct recomputation on blocks that hold unequal numbers of ones."""
+    n, gap = 1000, 500.0
+    edges = [(b * n) // BLOCKS for b in range(BLOCKS + 1)]
+    x = np.zeros(n, dtype=np.uint8)
+    for block, low in enumerate(edges[:-1]):
+        x[low + 3 : low + 5] = 1
+        if block >= BLOCKS // 2:
+            x[low + 9 : low + 17] = 1
+    far = max(2, math.ceil(2000.0 / gap))
+    base = sum(x * np.roll(x, -o) for o in (far, far + 1, -far, -far - 1)) / 4.0
+    term = x * np.roll(x, -1) - base
+    direct, stale = [], []
+    for low, high in zip(edges, edges[1:], strict=False):
+        keep = np.ones(n, dtype=bool)
+        keep[low:high] = False
+        left = x[keep].astype(np.float64)
+        direct.append(term[keep].sum() / (left * (1.0 - left.mean())).sum())
+        stale.append(term[keep].sum() / (left * (1.0 - x.mean())).sum())
+    leave = replicates(x, gap)[1]
+    require(bool(np.allclose(leave, direct, rtol=1e-12, atol=0.0)), "replicates differ from direct recomputation")
+    require(not np.allclose(leave, stale, rtol=1e-6, atol=0.0), "the fixture cannot see the full-sample mean")
 
 
 def lifetime(times: np.ndarray, value: np.ndarray, error: np.ndarray, t1: float) -> str:
@@ -211,6 +244,7 @@ def build_result() -> dict[str, Any]:
 
 
 def self_test() -> None:
+    check_replicates()
     carriers = CELLS["w_q147_level1"]
     for level, expected in ((1, -1), (2, 1)):
         signs = flipped_sign(np.random.default_rng([SEED, len(CELLS), level]), {**carriers, "level": level})
