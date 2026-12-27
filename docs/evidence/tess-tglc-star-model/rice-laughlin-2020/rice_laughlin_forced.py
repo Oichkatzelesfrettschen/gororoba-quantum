@@ -43,7 +43,6 @@ from tess.blind_search import (  # noqa: E402
     huber_kappa,
     matched_filter,
     score_images,
-    shift_sum,
     velocity_grid,
 )
 
@@ -68,6 +67,8 @@ POOL_TOP = 20
 MIN_COVERAGE = 0.5
 NULL_MIN_SAMPLES = 64
 NULL_COUNT = 24
+# The largest difference of a NumPy null map from its card recomputation that table --check accepts.
+NULL_BOUND = 1e-6
 NULL_RADIUS = 50
 MIN_TRANSLATES = 3
 SCIENCE_COLUMNS = (45, 2092)
@@ -187,48 +188,66 @@ def translate_offsets(
     return out
 
 
+def shift_stack(cube: np.ndarray, dx: np.ndarray, dy: np.ndarray) -> np.ndarray:
+    """shift_sum of every image of cube (images, bins, height, width) by one track, one slice addition per bin."""
+    count, bins, height, width = cube.shape
+    out = np.zeros((count, height, width))
+    for t in range(bins):
+        sx, sy = int(dx[t]), int(dy[t])
+        x0, x1 = max(0, -sx), min(width, width - sx)
+        y0, y1 = max(0, -sy), min(height, height - sy)
+        if x0 < x1 and y0 < y1:
+            out[:, y0:y1, x0:x1] += cube[:, t, y0 + sy : y1 + sy, x0 + sx : x1 + sx]
+    return out
+
+
 def stack_at(images: tuple[np.ndarray, ...], shifts: np.ndarray, pixels: np.ndarray) -> list[np.ndarray]:
     """For each image (bins, height, width), the sum over bins of its value at pixel + shift, per track and pixel.
 
     shifts is (tracks, bins, 2) column-row, pixels (m, 2); a term outside the image is zero.
     """
     bins, height, width = images[0].shape
-    reach = int(np.abs(shifts).max() + np.abs(pixels).max()) + 1
-    pad = max(reach, height, width)
-    padded = [np.pad(im, ((0, 0), (pad, pad), (pad, pad))) for im in images]
     out = [np.empty((len(shifts), len(pixels))) for _ in images]
     t = np.arange(bins)[None, :, None]
     for start in range(0, len(shifts), 128):
         part = shifts[start : start + 128]
-        x = pad + part[:, :, 0, None] + pixels[None, None, :, 0]
-        y = pad + part[:, :, 1, None] + pixels[None, None, :, 1]
-        for image, total in zip(padded, out, strict=True):
-            total[start : start + len(part)] = image[t, y, x].sum(1)
+        x = part[:, :, 0, None] + pixels[None, None, :, 0]
+        y = part[:, :, 1, None] + pixels[None, None, :, 1]
+        inside = (x >= 0) & (x < width) & (y >= 0) & (y < height)
+        x, y = np.where(inside, x, 0), np.where(inside, y, 0)
+        for image, total in zip(images, out, strict=True):
+            total[start : start + len(part)] = np.where(inside, image[t, y, x], 0.0).sum(1)
     return out
 
 
-def null_maps(u: np.ndarray, w: np.ndarray, pool: np.ndarray, seed: int, kappa: float) -> tuple[np.ndarray, np.ndarray]:
+def null_maps(
+    u: np.ndarray, w: np.ndarray, pool: np.ndarray, seed: int, kappa: float, mode: str = "nearest"
+) -> tuple[np.ndarray, np.ndarray]:
     """blind_search_ccd.empirical_null in NumPy: per pixel, the mean and standard deviation of the robust score of
-    NULL_COUNT tracks of the pool, over the pixels within NULL_RADIUS along each axis."""
-    support = (w > 0).astype(np.float64)
+    NULL_COUNT tracks of the pool, over the pixels within NULL_RADIUS along each axis. Mode "nearest" replicates the
+    edge pixels into that box, as the engine does; mode "constant" pools the pixels of the image alone."""
+    cube = np.stack([u, w, (w > 0).astype(np.float64)])
     picks = np.random.default_rng(seed).choice(len(pool), size=min(NULL_COUNT, len(pool)), replace=False)
     total = np.zeros(w.shape[1:])
     square = np.zeros_like(total)
     weight = np.zeros_like(total)
     for k in sorted(picks):
-        dx, dy = pool[k][:, 0], pool[k][:, 1]
-        sw = shift_sum(w, dx, dy)
-        ok = (shift_sum(support, dx, dy) >= MIN_COVERAGE * len(w)) & (sw > 0)
-        robust = np.where(ok, shift_sum(u, dx, dy) / (math.sqrt(kappa) * np.sqrt(np.maximum(sw, 1e-30))), 0.0)
+        su, sw, cover = shift_stack(cube, pool[k][:, 0], pool[k][:, 1])
+        ok = (cover >= MIN_COVERAGE * len(w)) & (sw > 0)
+        robust = np.where(ok, su / (math.sqrt(kappa) * np.sqrt(np.maximum(sw, 1e-30))), 0.0)
         total += robust
         square += robust * robust
         weight += ok
     size = 2 * NULL_RADIUS + 1
     area = float(size * size)
-    count = uniform_filter(weight, size, mode="nearest") * area
+
+    def pooled(image: np.ndarray) -> np.ndarray:
+        return uniform_filter(image, size, mode=mode, cval=0.0) * area
+
+    count = pooled(weight)
     live = count >= NULL_MIN_SAMPLES
-    mean = np.where(live, uniform_filter(total, size, mode="nearest") * area / np.maximum(count, 1.0), np.nan)
-    second = np.where(live, uniform_filter(square, size, mode="nearest") * area / np.maximum(count, 1.0), np.nan)
+    mean = np.where(live, pooled(total) / np.maximum(count, 1.0), np.nan)
+    second = np.where(live, pooled(square) / np.maximum(count, 1.0), np.nan)
     variance = second - mean * mean
     return mean, np.where(live & (variance > 0), np.sqrt(np.abs(variance)), np.nan)
 
@@ -270,8 +289,13 @@ class Geometry:
 
     def positions(self, distance: float, velocities: np.ndarray, times: np.ndarray, tess: np.ndarray) -> np.ndarray:
         """Cutout (column, row) of each velocity at each time, (velocities, times, 2)."""
-        radec = [apparent_radec(times, tess, EPOCH, self.tess0, self.n0, distance, v) for v in velocities]
-        flat = self.wcs.all_world2pix(np.concatenate(radec), 0)
+        # apparent_radec of every velocity at once, the same elementwise operations in the same order.
+        n = self.n0 / np.linalg.norm(self.n0)
+        moved = (times - EPOCH)[None, :, None] * velocities[:, None, :]
+        p = (distance * n + moved - (tess - self.tess0)).reshape(-1, 3)
+        ra = np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360.0
+        dec = np.degrees(np.arcsin(p[:, 2] / np.linalg.norm(p, axis=1)))
+        flat = self.wcs.all_world2pix(np.stack([ra, dec], axis=1), 0)
         return flat.reshape(len(velocities), len(times), 2)
 
     def shifts(self, distances: list[float]) -> tuple[np.ndarray, list[tuple[float, np.ndarray]]]:
@@ -400,7 +424,7 @@ def evaluate(
         residual, grid = engine.gpu_residual(source)
         return residual.astype(np.float32).astype(np.float64), grid
 
-    def images(cube: np.ndarray, axis: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, ...]:
+    def images(cube: np.ndarray, axis: np.ndarray, grid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         residual, variance = engine.stage3_background(cube, axis, "V4")
         f, w = matched_filter(residual, variance, centre_kernel(grid), workers=engine.MATCHED_FILTER_WORKERS)
         return score_images(f, w), w, f
@@ -498,6 +522,8 @@ def read_tile(archive: Path, camera: int, ccd: int) -> tuple[dict[str, np.ndarra
     if cube.shape[1:] != (TILE, TILE):
         raise ValueError(f"tile of shape {cube.shape[1:]}")
     ok = (quality == 0) & np.isfinite(t)
+    if not ok.any():
+        raise ValueError("no usable frame")
     if not np.nanmedian(cube[ok]) > 0:
         raise ValueError("nonpositive flux median")
     edges = bin_edges(t, ok)
@@ -510,6 +536,10 @@ def read_tile(archive: Path, camera: int, ccd: int) -> tuple[dict[str, np.ndarra
         & (column <= SCIENCE_COLUMNS[1])
         & ((row >= SCIENCE_ROWS[0]) & (row <= SCIENCE_ROWS[1]))[:, None]
     )
+    if not science.any():
+        raise ValueError("no science pixel")
+    if (mask | ~science[None]).all():
+        raise ValueError("no unmasked pixel")
     images = np.asarray(frames)
     if not np.isfinite(images[:, science]).all() or np.all(images[:, science] == 0, axis=0).any():
         raise ValueError("invalid detector support")
@@ -656,21 +686,24 @@ def controls_of(record: dict[str, Any]) -> list[float]:
     return [c["score"] for c in record["controls"]]
 
 
-def reach_of(result: dict[str, Any]) -> tuple[float | None, list[tuple[Offset, float, bool]]]:
+def reach_of(result: dict[str, Any]) -> tuple[float | None, list[tuple[Offset, float | None, bool]]]:
     """The share of injected translates whose score exceeds every uninjected control but the forward one at the same
-    translate."""
-    found = []
+    translate. An injection without a score is not recovered and stays in the share."""
+    found: list[tuple[Offset, float | None, bool]] = []
     for item in result["injected"]:
-        if item["score"] is None:
-            continue
         others = [
             c["score"]
             for c in result["primary"]["controls"]
             if not (c["direction"] == "forward" and c["offset"] == item["offset"])
         ]
         offset = (item["offset"][0], item["offset"][1])
-        found.append((offset, item["score"], all(item["score"] > v for v in others)))
+        score = item["score"]
+        found.append((offset, score, score is not None and all(score > v for v in others)))
     return (sum(f[2] for f in found) / len(found) if found else None), found
+
+
+def median_text(values: list[float]) -> str:
+    return f"{statistics.median(values):.3f}" if values else "-"
 
 
 def tables(out: Path) -> dict[str, str]:
@@ -703,7 +736,7 @@ def tables(out: Path) -> dict[str, str]:
                 b,
                 share,
                 "-" if reach is None else f"{reach:.3f}",
-                f"{statistics.median(f[1] for f in found):.3f}" if found else "-",
+                median_text([f[1] for f in found if f[1] is not None]),
                 verdict(score, values, reach),
                 *pca,
             )
@@ -730,7 +763,9 @@ def tables(out: Path) -> dict[str, str]:
                     len(record["dropped"]),
                 )
             )
-        injections += [(number, *offset, f"{value:.4f}", over) for offset, value, over in found]
+        injections += [
+            (number, *offset, "-" if value is None else f"{value:.4f}", over) for offset, value, over in found
+        ]
     body = []
     if ranks:
         mean, p = permutation_p(ranks, sizes)
@@ -779,7 +814,49 @@ def tables(out: Path) -> dict[str, str]:
     }
 
 
+def check_first_inputs(out: Path, results: list[dict[str, Any]]) -> None:
+    """The properties of the score files that the tables do not recompute.
+
+    plan.tsv, provenance.tsv, cones.tsv, published.tsv and crosscheck inputs are not bound: they are inputs of the
+    reads, as the cones and the published rows are.
+    """
+    listed = published(out)
+    wanted = sorted(n for n, baseline in listed if baseline == "poly")
+    held = sorted(r["number"] for r in results)
+    if held != wanted:
+        raise SystemExit(f"score files cover {held}, the published rows {wanted}")
+    for result in results:
+        number = result["number"]
+        check_common(out, result)
+        if not math.isclose(result["flux_e_s"], flux_e_s(float(listed[number, "poly"]["v_mag"])), rel_tol=1e-12):
+            raise SystemExit(f"candidate {number}: flux_e_s differs from the flux scale of its magnitude")
+        check_null(number, result["null_check"])
+        if not all(item["bins_placed"] > 0 for item in result["injected"]):
+            raise SystemExit(f"candidate {number}: an injected copy placed no bin")
+        for name in ("primary", "pca"):
+            if name in result and any(result[name]["members_uncovered"]):
+                raise SystemExit(f"candidate {number}: {name} has members without coverage")
+
+
+def check_common(out: Path, result: dict[str, Any]) -> None:
+    number = result["number"]
+    if result["tile"]["pixels_off_science"] != 0:
+        raise SystemExit(f"candidate {number}: pixels off the science area")
+    if result["vectors_sha256"] != planned(out, number)["vectors_sha256"]:
+        raise SystemExit(f"candidate {number}: other spacecraft vectors than the plan's")
+
+
+def check_null(number: int, checks: list[dict[str, Any]]) -> None:
+    if not checks:
+        raise SystemExit(f"candidate {number}: no null check")
+    for item in checks:
+        if item["mask_differs"] != 0 or not item["largest_difference"] <= NULL_BOUND:
+            raise SystemExit(f"candidate {number}: the null maps differ from the card's")
+
+
 def table(out: Path, check: bool) -> None:
+    if check:
+        check_first_inputs(out, [json.loads(p.read_text()) for p in sorted((out / "scores").glob("*.json"))])
     for name, text in tables(out).items():
         if not check:
             (out / name).write_text(text)
