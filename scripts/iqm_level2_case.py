@@ -205,8 +205,11 @@ def assess(shares: dict[tuple[str, str], list[float]], shot: float) -> dict[str,
             "three_level_2_plus_unmoved": [round(float(value[1]), 4), round(float(sigma[1]), 4)],
         }
     readable = contrast >= SEPARATION and SWAPPED <= swapped <= 2 - SWAPPED
+    outcome: Any = states if readable else "unread"
+    if readable and "no fit" in states.values():
+        outcome = "offsets between circuits"  # no positive reading counts beside one that no shares can give
     return {
-        "outcome": states if readable else "unread",
+        "outcome": outcome,
         "contrast_of_the_readout": round(contrast, 4),
         "share_that_prx_12_moves": round(swapped, 3),
         "level_2_minus_level_1_of_the_empty_preparation": round(
@@ -276,7 +279,7 @@ def planned(item: tuple[str, str, str, float, tuple[int, ...]]) -> dict[str, str
     outcome = assess(shares, counting_error(shares, round(KEPT * SHOTS)))["outcome"]
     if outcome == "unread":
         raise ValueError(f"{size}, {place}: a simulated job is unread")
-    return dict(outcome)
+    return outcome if isinstance(outcome, dict) else {p: "offsets between circuits" for p in COUNTS}
 
 
 def counting_error(shares: dict[tuple[str, str], list[float]], kept: int) -> float:
@@ -298,6 +301,7 @@ def plan() -> dict[str, Any]:
     readings = parallel.ordered_map(planned, items)
     rows = {}
     false = {noise: dict.fromkeys(("level 2", "outside"), 0.0) for noise in NOISES}
+    jobs = {noise: dict.fromkeys(("level 2", "outside"), 0.0) for noise in NOISES}
     for n, (noise, size, place, second) in enumerate(settings):
         found = readings[n * TRIALS : (n + 1) * TRIALS]
         tally = {p: collections.Counter(states[p] for states in found) for p in COUNTS if p != "none"}
@@ -305,6 +309,12 @@ def plan() -> dict[str, Any]:
         rows[f"scatter {noise}: {size}{where}; level 2 reads 1 in {second}"] = {
             p: {k: round(v / TRIALS, 4) for k, v in sorted(t.items())} for p, t in tally.items()
         }
+        level_2 = sum("level 2" in states.values() for states in found) / TRIALS
+        beyond_any = sum(any(s.startswith("outside") for s in states.values()) for states in found) / TRIALS
+        if size == "none" or place != "level 2":
+            jobs[noise]["level 2"] = max(jobs[noise]["level 2"], level_2)
+        if size == "none":
+            jobs[noise]["outside"] = max(jobs[noise]["outside"], beyond_any)
         for t in tally.values():
             if size == "none" or place != "level 2":
                 false[noise]["level 2"] = max(false[noise]["level 2"], t["level 2"] / TRIALS)
@@ -318,6 +328,7 @@ def plan() -> dict[str, Any]:
         "shots": SHOTS,
         "kept": KEPT,
         "largest_false_rate_of_one_preparation": false,
+        "largest_false_rate_on_any_preparation": jobs,
         "rates": rows,
     }
 

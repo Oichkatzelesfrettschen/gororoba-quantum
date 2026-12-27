@@ -3,7 +3,7 @@
 Status: proposal. Nothing is sent. Each job waits for the owner's approval of the digest it runs from.
 
 - Case directory: [qb8-level-check-garnet](../../cases/qb8-level-check-garnet/cases.json), built by `scripts/iqm_level2_case.py`.
-- `cases.json` sha256 `2415bac9549d3d3d9872d2a2b228e831b360d9d613d0c2ad208e8dcfa6903b9b` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
+- `cases.json` sha256 `b67aa576274eb3e38cc581b2e6d87b3dd056a8c39cf1903dd8076faa609913d2` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
 - Backend `iqm:garnet`, 0.50 credits per second. 15.00 credits expire on 2027-01-01T00:00Z.
 
 ## Question
@@ -44,7 +44,7 @@ Each copy fills one quarter of the job, and the second and fourth quarters run i
 
 The error of a share of ones is the scatter of the four copies, pooled over the readings of its own preparation, and at least the counting error with a variance 1.54 times that of the shots. It is carried through both formulas with those of the reference preparations. All bounds are 3.8 errors, a chance of 0.0013 on one side at 12 degrees of freedom.
 
-The job is unread if levels 0 and 1 read less than 0.6 apart, or `prx_12` moves less than 0.7 or more than 1.3. Its share is 1 − [y(`level-2`, as it stands) − y(`level-2`, `swap01`)] / (r1 − r0); a pulse that does nothing leaves level 1, whose two readings differ by the full contrast. Otherwise each of the four preparations gets one reading:
+The job is unread if levels 0 and 1 read less than 0.6 apart, or `prx_12` moves less than 0.7 or more than 1.3. Its share is 1 − [y(`level-2`, as it stands) − y(`level-2`, `swap01`)] / (r1 − r0); a pulse that does nothing leaves level 1, whose two readings differ by the full contrast. Otherwise each of the four preparations gets one reading. If any reads no fit, the job reads "offsets between circuits", and none of the readings counts:
 
 | Condition, in this order | Reading |
 |---|---|
@@ -72,7 +72,7 @@ The job is unread if levels 0 and 1 read less than 0.6 apart, or `prx_12` moves 
 These rates hold if copies scatter as repeated circuits did in earlier jobs. The coupler check also saw the wrong readings of QB8 differ by 0.028 and 0.030 between different circuits, from an unknown cause.
 
 - **If such a scatter falls between copies,** the job sees it, and most readings are undecided. A share of 0.11 in level 2 still reads as outside or level 2 in 0.74 to 0.78.
-- **If each circuit keeps an offset of 0.03,** the copies do not show it. A false level 2 then falls on a preparation in up to 0.21 of the jobs, a false outside in up to 0.34, and `pulses` reads no fit in 0.6 when nothing is outside. The circuits here are short, and the size of their offsets is unknown. A reading of no fit on any preparation says that such offsets are present, and no positive reading then counts.
+- **If each circuit keeps an offset of 0.03,** the copies do not show it. The rule then finds such offsets in 0.82 of the jobs in which nothing is outside. What passes is a false share outside in up to 0.15 of the jobs, and a false level 2 in up to 0.20 of those with an unmoved share. The circuits here are short, and the size of their offsets is unknown.
 
 Expectation: outside on `cz-ones` and `star-framed`, none on `cz-zeros`, from the frequencies above. The reanalysis alone would expect a share already on `pulses`.
 
@@ -83,7 +83,7 @@ Expected runtime 5.5 s, billed as 6 s: 3 credits. `prx_12` is priced as three `p
 ## Steps before a submission
 
 1. The readers and the Advisor review this case; their findings are resolved.
-2. `garnet:mock` calibrates no `prx_12`, so the mock run cannot show that Garnet accepts it. A mock run of this case tests the path of the other gates at most. The first use of `prx_12` on Garnet is therefore this job. A refusal by the interface comes before the run and costs nothing by the documentation; that is unmeasured.
+2. `garnet:mock` calibrates no `prx_12`, so a mock run cannot test this case. The vendor's client (`iqm-client` 37.1.1) accepts all 88 circuits against the architecture of this calibration set and refuses them against that of the mock; it checks names and qubits, not arguments. Whether the service runs `prx_12` in a circuit is unmeasured. A refusal comes before the run and costs nothing by the documentation.
 3. The case is rebuilt with `--live` on the day of the job, and the owner approves that digest for Garnet.
 
 ## Falsifiers
@@ -97,9 +97,8 @@ Expected runtime 5.5 s, billed as 6 s: 3 credits. `prx_12` is priced as three `p
 - After CZ gates the likely positive reading is outside, level open. It confirms the share that the reanalysis needs and leaves its level unnamed.
 - Not separated: a CZ gate with QB8 alone in 1, pulses on all four qubits at once, a long wait in 1, and a wait after the herald. A positive reading names these as the next circuits.
 - An error of the half turns that depends on the preparation changes w. A loss of 0.05 of a swap after CZ gates reads as an outside share of the same size.
-- An excited start of 0.04 would hide a share of 0.11. The herald makes it unlikely, and the case does not measure it.
 - One qubit, one star, one day.
 
 ## Review
 
-Two rounds, `agy` (Gemini 4 Neon) and free OpenCode readers, on earlier designs. They found that a state that ignores pulses could read as level 2, that a dead `prx_12` passed the check, that long CZ trains hide level 2 behind loss, and that `garnet:mock` has no `prx_12`. The present design answers each. Both rounds judged the question worth less than a search for the cause of the scatter between circuits; this job measures that scatter only for its own circuits.
+Two rounds, `agy` (Gemini 4 Neon) and free OpenCode readers, on earlier designs. They found that a state that ignores pulses could read as level 2, that a dead `prx_12` passed the check, that long CZ trains hide level 2 behind loss, and that `garnet:mock` has no `prx_12`. The design was changed for each of these. Both rounds judged the question worth less than a search for the cause of the scatter between circuits; this job measures that scatter only for its own circuits.

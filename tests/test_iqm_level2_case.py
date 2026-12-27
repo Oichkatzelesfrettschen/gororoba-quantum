@@ -114,3 +114,26 @@ def test_a_pulse_that_does_not_swap_levels_1_and_2_is_unread(moved: float) -> No
         raise AssertionError
     if not (result["share_that_prx_12_moves"] == pytest.approx(moved, abs=1e-3)):
         raise AssertionError
+
+
+def test_an_offset_of_one_circuit_voids_every_positive_reading() -> None:
+    shares = job(0.11)
+    shares["pulses", "swap01"] = [v + 0.2 for v in shares["pulses", "swap01"]]
+    if case.assess(shares, 0.005)["outcome"] != "offsets between circuits":
+        raise AssertionError
+
+
+@pytest.mark.parametrize("excited", [0.0, 0.02, 0.04])
+def test_an_excited_start_shared_by_all_preparations(excited: float) -> None:
+    """A start in level 1 lowers w by twice its size for an unmoved share, and leaves d of a clean job at 0."""
+    levels = np.array([0.02, 0.97, 0.75])
+
+    def ones(p: Array, unmoved: float) -> Array:
+        return np.array([p @ levels[list(case.READ_AS[k])] + unmoved * 0.5 for k in case.READINGS])
+
+    start = np.array([1 - excited, excited, 0.0])
+    second = np.array([ones(np.array([excited, 0.0, 1 - excited]), 0.0)[n] for n in range(2)])
+    d, w = case.bounds(ones(start * 0.89, 0.11), ones(start, 0.0), second)
+    print(d, w)
+    if not (abs(d) <= 0.11 * excited + 1e-3 and w == pytest.approx(0.11, abs=0.02)):
+        raise AssertionError((d, w))
