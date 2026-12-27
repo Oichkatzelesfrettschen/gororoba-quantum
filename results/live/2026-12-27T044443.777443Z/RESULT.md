@@ -4,7 +4,7 @@ IBM job `dco9i8cs3rfc73bhk120` ran the [written case](../2026-12-27T025312.34172
 
 ## Reading
 
-The rule fixed before the run reads **each frame redraws the shift** (`label_shifts.json`). All three predictions hold.
+The rule fixed before the run reads **each frame redraws the shift** (`label_shifts.json`). All three predictions hold; the second follows from the first, so they are two independent tests and not three.
 
 | Prediction | Measured |
 |---|---|
@@ -32,7 +32,7 @@ The number of frames follows from the size of the shift. These are root mean squ
 ## Exploratory, after the run was read
 
 - The placement at 53 holds three quarters of the variance. Without it the shares are 0.93 for the frame, 0.07 for the label and 0 for time, and the rule reads the same with any one placement left out. By itself the placement at 67, which has the smallest shift, gives 0.67, 0.08 and 0.25.
-- The identity frame got 4 of 64 signs wrong on the placement at 53, with an echo in every wait. On the four placements the variance of its shifts is 0.90, 1.13, 1.98 and 3.75 times that of one random frame, label part included. The plain form is thus the greatest risk on a bad placement and no worse than a random frame on a good one: in the earlier job one placement without an echo has 0.7.
+- The identity frame got 4 of 64 signs wrong on the placement at 53, with an echo in every wait. On the four placements the variance of its shifts is 0.90, 1.13, 1.98 and 3.75 times that of one random frame, label part included. Each circuit is measured there in units of its own contrast, and the plain form has less of it at 53; in plain contrast the four ratios are 0.90, 1.06, 1.94 and 2.16. The plain form is thus the greatest risk on a bad placement and no worse than a random frame on a good one: in the earlier job one placement without an echo has 0.7.
 - The two jobs agree in kind. With an echo, as here, the job of 2026-12-26 gives the frame 0.914 and the label 0.086, and time could not be told from the frame there.
 
 ## Limits

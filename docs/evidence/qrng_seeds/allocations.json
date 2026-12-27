@@ -3836,6 +3836,13 @@
  ],
  "reserved": [
   {
+   "path": "docs/evidence/iqm-garnet-herald-share/herald_share.py",
+   "value": 47063,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 905,
+   "reason": "SEED names the draw by reference and index, which the scan does not key"
+  },
+  {
    "path": "docs/archive/reviews/das-mergus-checks/algebra/check_det_membership.py",
    "value": 22315,
    "record": "docs/evidence/anu_qrng/draw-2026-10-25T095947Z.json",
