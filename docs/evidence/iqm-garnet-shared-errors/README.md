@@ -17,30 +17,30 @@ Circuits whose noiseless outcome is one bit string. G2 per degree of freedom is 
 | 2026-12-27, 4 CZ QB8–QB13, both in 1 | 3.4 | 0 | 0.0 |
 | 2026-12-27, framed star with 18 CZ | 30.8 | 158 | 46.9 |
 
-- **The shared errors need CZ gates.** Readout, waiting for it, and pulses alone give none.
+- **The shared errors come with the CZ gates.** Readout and pulses alone give none. Four CZ gates on two qubits in 0 leave a small one on that pair, 0.0017 ± 0.0005.
 - Leaves that share no coupler fail together (correlations of 0.005 to 0.010 on 2026-12-25). With one coupler at work the correlation stays on its pair, 0.013 ± 0.001.
-- They hardly grow from 6 to 24 gates: QB13 with QB3 has 0.0065 ± 0.0019 and 0.0068 ± 0.0011. A cause that acts once early in the circuit fits this better than one that adds up at every gate.
+- From 6–10 to 18–24 gates they grow, and less than the gates (2.5 times): five of the six pairs by 1.3 to 1.75 times, QB13 with QB3 not at all, and the shots with all four wrong beyond chance from 50 to 119.
+- **The models of the [dropout record](../iqm-garnet-center-dropout/README.md) do not give this.** By a reader's run of its stored models, the dropout alone leaves the leaves uncorrelated on basis states, and with the scrambled shots it expects 158 shots with all four wrong at 6 to 10 gates, where 57 are seen.
 
-This agrees with the [dropout](../iqm-garnet-center-dropout/README.md) of QB8, which strikes several qubits at once. The place of the event stays open there; here the readout and the pulses alone are cleared of the shared part.
-
-## A loss at the start
+## A share lost whatever the gates
 
 The wrong share of QB8 in the 32 circuits on basis states, followed through the flips so that it saturates:
 
-| Model | QB13 | QB3 | QB9 | At the start | rms on cells left out |
+| Model | QB13 | QB3 | QB9 | Fixed share | rms on cells left out |
 |---|---:|---:|---:|---:|---:|
 | loss at each gate that finds QB8 in 1 | 0.054 | 0.021 | 0.047 | – | 0.055 |
-| the same with a loss at the start | 0.048 | 0.012 | 0.036 | 0.136 | 0.024 |
+| the same with a fixed share lost | 0.048 | 0.012 | 0.036 | 0.136 | 0.024 |
 
-- A loss at the start is favored. The shots count to 0.008, so neither model is complete.
+- A fixed share is favored. The shots count to 0.008, so neither model is complete.
+- **Its time is open.** A loss before the first gate and an offset of the reading after the last one give the same formula. The readout circuits have no such offset, so it needs the gates or pulses of a longer circuit. By a reader's run, a leak to a third level without a fixed share comes to 0.033.
 - The rates are about twice those of the straight line in the gate-loss case (0.023, 0.007, 0.017), which has no saturation.
-- The start is extrapolated: the shortest of these circuits has 6 CZ gates and 14 pulses on QB8.
+- It is extrapolated: the shortest of these circuits has 6 CZ gates and 14 pulses on QB8.
 
 ## Share in the kernel circuits
 
 Log loss of contrast that the fitted loss at the gates gives by itself, beside the measured one and the 0.44 and 0.14 of the published errors:
 
-| Circuits | Measured | Loss at the gates, with a start |
+| Circuits | Measured | Loss at the gates, without the fixed share |
 |---|---:|---:|
 | e_1 + i e_18, compiled | 1.82 | 0.45 |
 | e_1 + i e_18, framed | 1.65 | 0.57 |

@@ -275,13 +275,13 @@
    "rms_fitted": 0.045,
    "rms_on_cells_left_out": 0.055
   },
-  "with a loss at the start": {
+  "with a fixed share lost": {
    "loss_a_gate_in_1": {
     "QB13": 0.0478,
     "QB3": 0.0124,
     "QB9": 0.036
    },
-   "lost_at_the_start": 0.136,
+   "fixed_share_lost": 0.136,
    "rms_fitted": 0.0213,
    "rms_on_cells_left_out": 0.0243
   }
@@ -291,25 +291,25 @@
    "circuits": 16,
    "measured": 1.819,
    "loss at each gate alone": 0.556,
-   "with a loss at the start": 0.449
+   "with a fixed share lost": 0.449
   },
   "s124, framed": {
    "circuits": 40,
    "measured": 1.651,
    "loss at each gate alone": 0.701,
-   "with a loss at the start": 0.568
+   "with a fixed share lost": 0.568
   },
   "s808, compiled": {
    "circuits": 16,
    "measured": 0.844,
    "loss at each gate alone": 0.181,
-   "with a loss at the start": 0.143
+   "with a fixed share lost": 0.143
   },
   "s808, framed": {
    "circuits": 40,
    "measured": 0.772,
    "loss at each gate alone": 0.172,
-   "with a loss at the start": 0.136
+   "with a fixed share lost": 0.136
   }
  }
 }

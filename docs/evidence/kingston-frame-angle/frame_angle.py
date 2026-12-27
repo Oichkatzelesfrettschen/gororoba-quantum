@@ -3,8 +3,9 @@
 The job of 2026-12-27 found that a random Pauli frame redraws the error of the sign contrast by label and named no
 source. The frames are known, so a fixed angle error of one gate predicts the shift of every label in every frame. This
 script simulates each of the 24 circuits (twelve frames, two signs) with one extra angle at a time: a ZZ phase or a Z
-phase on either qubit after each CZ of a coupler, or an angle on every sx or x of a wire. For each placement the angle
-and its size are chosen on nine frames and scored on the three left out, four times over.
+phase on either qubit at each CZ of a coupler, or an angle on every sx of a wire. The x gates come in echo pairs that
+cancel such an angle. For each placement the angle and its size are chosen on three quarters of the eleven random frames
+and scored on the rest, four times over. The identity frame takes no part in a choice and is scored by itself.
 
 R2 is the part of the variance of the shifts beyond the shots that the model predicts, over the random frames left out.
 The control gives every frame the shots of another.
@@ -40,9 +41,7 @@ WIRES, FOLDS, TURN = 6, 4, 5
 GRID = tuple(round(0.02 * n, 2) for n in range(-15, 16))
 COUPLERS = ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5))
 KINDS = ("ZZ", "Z on the first", "Z on the second")
-NAMES = [f"{kind} after CZ {a}-{b}" for kind in KINDS for a, b in COUPLERS] + [
-    f"{gate} on wire {q}" for gate in ("sx", "x") for q in range(WIRES)
-]
+NAMES = [f"{kind} at CZ {a}-{b}" for kind in KINDS for a, b in COUPLERS] + [f"sx on wire {q}" for q in range(WIRES)]
 SIGN = np.array([1.0, -1.0])
 
 
@@ -91,8 +90,8 @@ def shifts(program: tuple[list[tuple[str, tuple[int, ...], float]], dict[int, in
         if name == "rz":
             state = turn_z(state, wires[0], np.array([angle]))
         elif name in ("sx", "x"):
-            column = 3 * pairs + (WIRES if name == "x" else 0) + wires[0]
-            state = turn_x(state, wires[0], (math.pi / 2 if name == "sx" else math.pi) + angles[:, column])
+            extra = angles[:, 3 * pairs + wires[0]] if name == "sx" else np.zeros(many)
+            state = turn_x(state, wires[0], (math.pi / 2 if name == "sx" else math.pi) + extra)
         else:
             a, b = sorted(wires)
             k = COUPLERS.index((a, b))
@@ -122,7 +121,7 @@ def table(key: Key) -> Array:
 def scored(errors: dict[Key, Array], seen: dict[Key, tuple[Array, float]]) -> dict[str, Any]:
     picks, missed, total = [], 0.0, 0.0
     for fold in range(FOLDS):
-        train = np.sum([e for (_, form), e in errors.items() if form % FOLDS != fold], axis=0)
+        train = np.sum([e for (_, form), e in errors.items() if form and form % FOLDS != fold], axis=0)
         name, size = np.unravel_index(int(train.argmin()), train.shape)
         picks.append([NAMES[name], GRID[size]])
         for (sign, form), e in errors.items():
@@ -140,9 +139,9 @@ def record() -> dict[str, Any]:
     if clean > 1e-9:
         raise ValueError("the circuits without an extra angle shift a label")
     kind, digest, counts, _ = rule.read(RUN)
-    layouts = json.loads((RUN / "record.json").read_text(encoding="utf-8"))["fusion_placement"]["clusters"][0]["groups"]
+    replicas = json.loads((RUN / "record.json").read_text(encoding="utf-8"))["groups"][0]["replicas"]
     out = {}
-    for place, qubits in enumerate(layouts[0]["selected_qubits"]):
+    for place, qubits in enumerate(one["initial_layout"] for one in replicas):
         seen = {}
         for sign in family.SIGNS:
             right, wrong = rule.stacked(counts, rule.names_of(kind, sign, "on", range(family.FORMS)), place)
@@ -160,11 +159,16 @@ def record() -> dict[str, Any]:
         whole = np.sum([((laws[k] - seen[k][0]) ** 2).mean(2) - seen[k][1] for k in keys if k[1]], axis=0)
         spread = float(sum(float(((seen[k][0] - 1) ** 2).mean()) - seen[k][1] for k in keys if k[1]))
         best = sorted(range(len(NAMES)), key=lambda n: float(whole[n].min()))[:3]
+        plain = [k for k in keys if not k[1]]
+        name, size = np.unravel_index(int(whole.argmin()), whole.shape)
+        left = sum(float(((laws[k][name, size] - seen[k][0]) ** 2).mean()) - seen[k][1] for k in plain)
+        own = sum(float(((seen[k][0] - 1) ** 2).mean()) - seen[k][1] for k in plain)
+        parts["identity_frame"] = {"variance": round(own / len(plain), 4), "r2": round(1 - left / own, 3)}
         parts["variance_of_the_shifts"] = round(spread / (len(keys) - len(family.SIGNS)), 4)
         parts["best_on_all_frames"] = [
             [NAMES[n], GRID[int(whole[n].argmin())], round(1 - float(whole[n].min()) / spread, 3)] for n in best
         ]
-        out[", ".join(map(str, qubits))] = parts
+        out[f"center {qubits[0]}"] = {"qubit_of_wire": qubits, **parts}
     return {"schema": "kingston-frame-angle-v1", "run": RUN.name, "collect_sha256": digest, "placements": out}
 
 

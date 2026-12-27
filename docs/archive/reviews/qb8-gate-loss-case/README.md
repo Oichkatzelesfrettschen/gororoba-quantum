@@ -110,7 +110,7 @@ On 2026-12-27 grok, vibe (GLM 5.3), agy and OpenCode read results, value, analyz
 
 | Finding | Check | Disposition |
 |---|---|---|
-| Three times the rates without a start do not meet the circuits one by one (grok) | confirmed: left-out cells miss by 0.055 without a start and 0.024 with one | the two do not fit alike; a start is favored and stays extrapolated |
+| Three times the rates without a start do not meet the circuits one by one (grok) | confirmed: left-out cells miss by 0.055 without a start and 0.024 with one | the two do not fit alike; a fixed share is favored, and whether it comes at the start stays open |
 | The share of the kernel loss has no retained script (grok) | confirmed | retained; with saturation the share is 0.2 to 0.5 and not 0.1 to 0.23 |
 | No tool reads joint errors by shot (agy) | confirmed and run | retained |
 | The time share of 0 on Kingston is a negative value set to 0 (grok, agy) | confirmed: mean −0.0005 | "no time part seen", not "none" |
@@ -118,3 +118,19 @@ On 2026-12-27 grok, vibe (GLM 5.3), agy and OpenCode read results, value, analyz
 | Shots of consecutive number are independent (OpenCode) | same direction as the spectra | none needed |
 | Failing labels form a coset (OpenCode) | 10 of 23 sets, all of size 1, 2 or 4 | no law |
 | The built case has no consequence outside this star (vibe) | agreed | the ladder is proposed in its place |
+
+### Review of the two evidence records
+
+agy (Neon high) and OpenCode (iceman-free) on 63e3303dd, both fix first.
+
+| Finding | Check | Disposition |
+|---|---|---|
+| Shared errors do grow, in five of six pairs (both) | confirmed | text corrected |
+| The dropout models do not give the shared errors (agy) | by the reader's run | the sentence that claimed agreement is replaced |
+| A loss at the start equals an offset at the end (agy) | confirmed by the formula | renamed to a fixed share |
+| The kernel table leaves the fixed share out (agy) | confirmed | column renamed |
+| Six of 27 angles cancel in echo pairs (agy) | confirmed | removed; 21 are left |
+| The identity frame trains and is not scored (both) | confirmed | out of the choice, scored by itself: 0.60 |
+| Before and after the CZ are one phase (both) | confirmed | text says "at" |
+| The map of wires to qubits is not in the record (both) | confirmed | read from the job and stored |
+| Without damping the angle is too small (agy) | run: −0.20 rad, R2 0.59 | stated as a limit |

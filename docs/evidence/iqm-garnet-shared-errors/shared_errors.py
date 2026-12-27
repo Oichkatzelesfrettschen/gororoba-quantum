@@ -7,7 +7,7 @@ taken. Three parts, each deterministic:
            pair, the shots with all four bits wrong beside the number that independent errors give, and G2 per degree
            of freedom against independence.
   start    the wrong share of QB8 in the 32 circuits on basis states, fitted by a loss at each CZ that finds QB8 in 1,
-           by leaf, with and without a share of the shots lost before the first gate. A lost excitation is followed
+           by leaf, with and without a share of the shots lost whatever the gates. A lost excitation is followed
            through the later flips, so the wrong share saturates. Scored on circuits left out by cell.
   kernel   the log loss of contrast that the fitted loss alone gives the framed and compiled kernel circuits.
 
@@ -42,7 +42,7 @@ RESULT = Path(__file__).with_name("result.json")
 CENTER = gate_loss.CENTER
 LEAVES = (0, 1, 3)
 READ_ONE = (0.008, 0.035)  # wrong share of QB8 in the readout circuits of the two runs, for a prepared 0 and 1
-LOST_READS_ONE = 0.75  # reading of a shot lost at the start, from docs/evidence/iqm-garnet-center-dropout
+LOST_READS_ONE = 0.75  # reading of a shot of the fixed share, from docs/evidence/iqm-garnet-center-dropout
 
 
 def shots_of(name: str) -> list[tuple[str, dict[str, Any], Array]]:
@@ -103,7 +103,7 @@ def joint_part(patch: tuple[str, ...], checks: list[tuple[str, dict[str, Any], A
 
 
 def wrong_share(v: Array, gates: list[tuple[int, int, int]], end: int, start: bool) -> float:
-    """Wrong share of QB8 for a loss v[0:3] by leaf and a share v[3] lost before the first gate."""
+    """Wrong share of QB8 for a loss v[0:3] by leaf and a share v[3] lost whatever the gates."""
     wrong = 0.0
     for leaf, center, _ in gates:
         r = v[LEAVES.index(leaf)]
@@ -131,7 +131,7 @@ def start_part(patch: tuple[str, ...], checks: list[tuple[str, dict[str, Any], A
         return np.asarray(found.x)
 
     out: dict[str, Any] = {"circuits": len(rows), "cells": len(cells)}
-    for title, start in {"loss at each gate alone": False, "with a loss at the start": True}.items():
+    for title, start in {"loss at each gate alone": False, "with a fixed share lost": True}.items():
         v = fit(rows, start)
         left = [
             wrong_share(fit([r for r in rows if r[0] != cell], start), g, e, start) - y
@@ -142,7 +142,7 @@ def start_part(patch: tuple[str, ...], checks: list[tuple[str, dict[str, Any], A
         rest = [wrong_share(v, g, e, start) - y for _, g, e, y in rows]
         out[title] = {
             "loss_a_gate_in_1": {patch[n]: round(float(v[k]), 4) for k, n in enumerate(LEAVES)},
-            **({"lost_at_the_start": round(float(v[3]), 3)} if start else {}),
+            **({"fixed_share_lost": round(float(v[3]), 3)} if start else {}),
             "rms_fitted": round(float(np.sqrt(np.mean(np.square(rest)))), 4),
             "rms_on_cells_left_out": round(float(np.sqrt(np.mean(np.square(left)))), 4),
         }
@@ -216,7 +216,7 @@ def record() -> dict[str, Any]:
     start = start_part(patch, checks)
     rates = {
         title: {n: start[title]["loss_a_gate_in_1"][patch[n]] for n in LEAVES}
-        for title in ("loss at each gate alone", "with a loss at the start")
+        for title in ("loss at each gate alone", "with a fixed share lost")
     }
     return {
         "schema": "iqm-garnet-shared-errors-v1",

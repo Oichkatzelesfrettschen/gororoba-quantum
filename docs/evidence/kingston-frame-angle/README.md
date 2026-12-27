@@ -1,17 +1,18 @@
 # One phase error makes half of the frame shifts on one placement of ibm_kingston
 
-The [job of 2026-12-27](../../../results/live/2026-12-27T044443.777443Z/RESULT.md) found that a random Pauli frame redraws the error of a label, and it named no source. The frames of the job are known. A fixed angle error of one gate therefore predicts the shift of all 32 labels in each frame. [`frame_angle.py`](frame_angle.py) simulates every circuit with one extra angle at a time, chooses the angle and its size on nine frames, and scores them on the three frames left out. No new shots were taken.
+The [job of 2026-12-27](../../../results/live/2026-12-27T044443.777443Z/RESULT.md) found that a random Pauli frame redraws the error of a label, and it named no source. The frames of the job are known. A fixed angle error of one gate therefore predicts the shift of all 32 labels in each frame. [`frame_angle.py`](frame_angle.py) simulates every circuit with one extra angle at a time, chooses the angle and its size on three quarters of the eleven random frames, and scores them on the rest. No new shots were taken.
 
 ## Finding
 
 | Placement, by center | Variance of the shifts | R2 on frames left out | Control, frames exchanged |
 |---|---:|---:|---:|
 | 53 | 0.079 | **0.55** | −0.01 |
-| 109 | 0.013 | −0.02 | 0.01 |
-| 83 | 0.008 | 0.01 | −0.03 |
-| 67 | 0.004 | −0.02 | −0.03 |
+| 109 | 0.013 | −0.07 | 0.01 |
+| 83 | 0.008 | 0.02 | −0.05 |
+| 67 | 0.004 | 0.02 | −0.06 |
 
-- **On the placement at 53 one angle does it:** a Z phase of −0.14 rad on qubit 53 after each CZ with qubit 39. All four folds choose it from 27 angles, with one size. The next angle explains 0.01.
+- **On the placement at 53 one angle does it:** a Z phase of −0.14 rad on qubit 53 at each CZ with qubit 39. All four folds choose it from 21 angles, with one size. The next angle explains 0.01.
+- **It also predicts the identity frame,** which took no part in the choice and has the greatest shifts of all (variance 0.28): R2 is 0.60.
 - That placement holds three quarters of the frame variance of the job, so this one phase makes about 0.4 of the whole.
 - On the other three placements no single angle predicts a frame left out. Their shifts are 6 to 20 times smaller.
 
@@ -28,9 +29,10 @@ That the choice of the frame, kept as a label, returns the coherent error is kno
 
 ## Limits
 
-- The phase stands at the place of the CZ in the circuit. A frequency shift of qubit 53 during that gate, or a phase from a neighbor at the same time, reads the same.
-- One job and one calibration. The rest at 53, 0.45 of the variance, has no name.
-- The model holds no loss and no readout error.
+- A Z phase before, during and after a CZ is one and the same. A frequency shift of qubit 53 during that gate, or a phase from a neighbor at the same time, reads the same.
+- One job and one calibration. The rest at 53, 0.45 of the variance, repeats from copy to copy and has no name. None of the single angles tried explains it.
+- The model holds no loss, so the size is a lower bound: with a free damping of the shifts the fit gives −0.20 rad and an R2 of 0.59 (not retained).
+- Rivals tried by a reader on the same folds: a Z phase at every pulse of the wire, in its waits, at every CZ of the wire, and a readout error of the wire give at most 0.09.
 
 ## Next check
 
