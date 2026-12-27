@@ -198,13 +198,13 @@ rule. The published shifts run from 19 to 47 px.
 The same reader on a 142 px square of the same field reads "confirms": S 9.89 above all 21 controls (largest
 4.15), with all 10 injected copies above the controls (6.7 to 10.3, reach 1.00). 142 px is the smallest even side,
 under the same midpoint centering, at which the whole track family fits at the place and at least six forward
-translates pass; it keeps ten. The reader and the control take the side of the square for this run, and the stars
+translates pass; it keeps ten. An odd side of 141 px passes the same two rules. The reader and the control take the side of the square for this run, and the stars
 come from the retained cones of the four 140 px tiles the square overlaps. The prediction, committed before the
 run, was "confirms" with S between 8.5 and 11.5 and reach 0.8 or more: it holds. The 84 px record stays as run.
 
 The control shows that the first read's reader confirms a real body through its chain and verdict rule. Its
-limits: the body is brighter than any candidate (0.91 e/s against 0.38 to 0.57), it lies on camera 1 and not on
-the candidates' cameras, the flux scale of the injections is anchored on it, and the second read's straight-track
+limits: the body is brighter than ten of the eleven candidates (0.91 e/s against 0.38 to 0.57, with candidate 7
+at 1.48), it lies on camera 1 and the candidates lie on cameras 2 to 4, the flux scale of the injections is anchored on it, and the second read's straight-track
 family was not run on it.
 `known_body_control.py` produces the record.
 
