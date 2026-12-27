@@ -9,6 +9,9 @@ are fixed by their qubits and their center, since either assignment of their wir
 
 Every form (the identity frame and random Pauli frames) runs at each phi and both signs. A block holds one form, its
 eight circuits in their own random order, and the blocks run in a random order, so that no arm keeps a place in the job.
+
+Twelve short circuits read the phase itself: wire 0 in a superposition, wire 1 in 0 or 1, the cz 0, 4 or 16 times, and
+wire 0 read along x or y. They run in a random order after the first readout circuit.
 """
 
 from __future__ import annotations
@@ -47,6 +50,9 @@ PHASES = (0.0, 0.08, 0.16, 0.24)  # rad of the correction
 FORMS = 8  # form 0 is the identity frame, forms 1 to 7 are random
 PAIR = (0, 1)  # wires of the coupler that the correction follows
 LAYOUTS = ((53, 39, 54, 52, 33, 55), (67, 66, 68, 57, 65, 69), (109, 108, 110, 118, 107, 111))
+DIRECT = "direct"  # first part of the name of a circuit that reads the phase by repeating the cz
+REPEATS = (0, 4, 16)  # cz in a row; even, so that the ideal gate is the identity
+UNTIMED = (DIRECT,)  # circuits that share no length with the others
 REPLICAS = FEWEST = len(LAYOUTS)
 FRAME_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#0"
 # Every qubit of ibm_kingston but those of LAYOUTS, so that the runner places the circuits there and nowhere else.
@@ -65,6 +71,36 @@ def corrected(circuit: QuantumCircuit, phase: float, name: str) -> QuantumCircui
         wires = sorted(circuit.find_bit(q).index for q in step.qubits)
         if step.operation.name == "cz" and tuple(wires) == PAIR:
             out.rz(phase, PAIR[0])
+    return out
+
+
+def direct_name(bit: int, repeats: int, axis: str) -> str:
+    return f"{DIRECT}-b{bit}-n{repeats}-{axis}"
+
+
+def direct(bit: int, repeats: int, axis: str) -> QuantumCircuit:
+    """The phase that repeated cz leave on wire 0 with wire 1 in bit, as a mean along axis."""
+    out = QuantumCircuit(base.WIRES, base.WIRES, name=direct_name(bit, repeats, axis))
+    # Without the contract the compiler removes the repeated cz, whose pairs are the identity.
+    out.metadata = {"compilation_contract": base.STRUCTURE_PRESERVING_CONTRACT}
+
+    def turn() -> None:
+        out.rz(np.pi / 2, PAIR[0])
+        out.sx(PAIR[0])
+        out.rz(np.pi / 2, PAIR[0])
+
+    if bit:
+        out.x(PAIR[1])
+    turn()
+    out.barrier()
+    for _ in range(repeats):
+        out.cz(*PAIR)
+    out.barrier()
+    if axis == "y":
+        out.rz(-np.pi / 2, PAIR[0])
+    turn()
+    out.barrier()
+    out.measure(range(base.WIRES), range(base.WIRES))
     return out
 
 
@@ -90,7 +126,8 @@ def design() -> tuple[QuantumCircuit, ...]:
     for form in draws.permutation(FORMS):
         mine = [c for c in rows if c.name.endswith(f"-f{form}")]
         out += [mine[n] for n in draws.permutation(len(mine))]
-    return (base.readout(0, 0), *out, base.readout(1, 0))
+    short = [direct(bit, repeats, axis) for bit in (0, 1) for repeats in REPEATS for axis in "xy"]
+    return (base.readout(0, 0), *(short[n] for n in draws.permutation(len(short))), *out, base.readout(1, 0))
 
 
 def placed(layouts: Sequence[Sequence[int]]) -> list[int] | None:
@@ -106,9 +143,10 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
     """What the compiled circuits play otherwise than the case.
 
     On each placement every cz between its first two qubits is followed by rz(phi) of the arm on the first, before any
-    other gate on that qubit.
+    other gate on that qubit. Apart from that rz the four arms of a form and sign play the same gates.
     """
     found, by_name = [], {c.name: c for c in compiled}
+    plain: dict[str, list[Any]] = {}
     for pub in record["execution_pubs"]:
         member = pub["components"][0]["member"]
         if member.startswith(READ):
@@ -117,7 +155,8 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
         if circuit is None:
             found.append(f"{member} is absent from the compiled circuits")
             continue
-        phase = PHASES[int(member.split("-")[2][1:])]
+        repeated = member.startswith(DIRECT)
+        phase = None if repeated else PHASES[int(member.split("-")[2][1:])]
         steps: list[tuple[str, tuple[int, ...], float]] = []
         for step in circuit.data:
             name = step.operation.name
@@ -125,6 +164,7 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
                 angle = float(step.operation.params[0]) if name == "rz" else 0.0
                 steps.append((name, tuple(circuit.find_bit(q).index for q in step.qubits), angle))
         counts = []
+        bare = list(steps)
         for layout in record["groups"][0]["tile_template"]["assignments"]:
             first, second = layout["initial_layout"][:2]
             own = [s for s in steps if first in s[1]]
@@ -134,10 +174,25 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
                 if s[0] == "cz" and set(s[1]) == {first, second}
             ]
             counts.append(len(after))
-            if any(s is None or s[0] != "rz" or abs(s[2] - phase) > 1e-9 for s in after):
+            ready = False
+            for n, step in enumerate(steps):
+                if ready and first in step[1]:
+                    bare[n] = (*step[:2], 0.0) if step[0] == "rz" else step
+                    ready = False
+                ready = ready or (step[0] == "cz" and set(step[1]) == {first, second})
+            if phase is None:
+                plays = [s[0] for s in own if s[0] != "measure"]
+                turn, wanted = ["rz", "sx", "rz"], int(member.split("-")[2][1:])
+                close = ["rz", *turn] if member.endswith("-y") else turn
+                if plays != [*turn, *["cz"] * wanted, *close] or len(after) != wanted:
+                    found.append(f"{member}: {first} plays {len(after)} cz with {second}, not {wanted} in a row")
+            elif any(s is None or s[0] != "rz" or abs(s[2] - phase) > 1e-9 for s in after):
                 found.append(f"{member}: a cz of {first} and {second} without its rz({phase})")
-        if len(set(counts)) != 1 or not counts[0]:
+        if len(set(counts)) != 1 or (phase is not None and not counts[0]):
             found.append(f"{member}: {counts} cz by placement")
+        key = member.replace(f"-p{PHASES.index(phase)}-", "-") if phase is not None else member
+        if plain.setdefault(key, bare) != bare:
+            found.append(f"{member}: other gates than another arm beside the correction")
     return found
 
 
@@ -146,7 +201,7 @@ def laws() -> dict[str, np.ndarray]:
     """Noiseless law of every circuit, bit n for wire n. The four arms of a form and sign differ in the rz of the
     correction alone and are evolved together, which takes a quarter of the time of one simulation each."""
     rows = {c.name: c for c in design()}
-    out = {name: base.law(c) for name, c in rows.items() if name.startswith(READ)}
+    out = {name: base.law(c) for name, c in rows.items() if name.startswith((READ, DIRECT))}
     index = np.arange(2**base.WIRES)
     bit = [index >> q & 1 for q in range(base.WIRES)]
     phases = np.array(PHASES)[:, None]

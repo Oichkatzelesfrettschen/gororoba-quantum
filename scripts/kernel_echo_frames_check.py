@@ -65,7 +65,7 @@ def failures(
     times = {
         pub["target_gate_lower_bound_dt"]
         for pub in record["execution_pubs"]
-        if not pub["components"][0]["member"].startswith(family.READ)
+        if not pub["components"][0]["member"].startswith((family.READ, *getattr(family, "UNTIMED", ())))
     }
     if len(times) != 1:
         found.append(f"circuits of {len(times)} lengths")

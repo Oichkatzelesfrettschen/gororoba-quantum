@@ -37,7 +37,7 @@ That the choice of the frame, kept as a label, returns the coherent error is kno
 
 ## Next check
 
-A job on the coupler 53–39 with the correction on and off, with a prediction: the variance of the shifts at 53 falls by about half with it. The [case](../../../results/live/2026-12-27T201407.978905Z/CASE.md) is written and awaits approval. Without shots: the same search on retained kernel jobs that used this coupler.
+A job on the coupler 53–39 with the correction on and off, with a prediction: the variance of the shifts at 53 falls by about half with it. The [case](../../../results/live/2026-12-27T215837.343640Z/CASE.md) is written and awaits approval. Without shots: the same search on retained kernel jobs that used this coupler.
 
 ## The same search on the job of 2026-12-26
 
@@ -62,7 +62,7 @@ random frame of that job ran once.
 
 ## Does the order of the two qubits matter?
 
-A reader of the [correction case](../../../results/live/2026-12-27T201407.978905Z/CASE.md) asked whether the phase could differ between cz(53, 39) and cz(39, 53) as a circuit writes them. One rz could not cancel both, and the case would then read "refuted" with a phase present.
+A reader of the [correction case](../../../results/live/2026-12-27T215837.343640Z/CASE.md) asked whether the phase could differ between cz(53, 39) and cz(39, 53) as a circuit writes them. One rz could not cancel both, and the case would then read "refuted" with a phase present.
 
 **Prediction, committed before the run of [`frame_direction.py`](frame_direction.py):** the gate is one pulse, so the order is a matter of notation. The two phases, chosen freely, differ by at most 0.06 rad in every fold, and the second phase adds less than 0.03 to R2 on frames left out. **Falsifier:** a difference above 0.06 in at least three of the four folds together with a gain in R2 of 0.03 or more.
 

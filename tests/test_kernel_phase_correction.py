@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -38,7 +39,9 @@ def with_fault(circuit: QuantumCircuit, phase: float) -> QuantumCircuit:
 
 def test_the_correction_cancels_the_planted_fault_and_nothing_else_of_the_circuit_moves() -> None:
     rows = {c.name: c for c in family.circuits()}
-    require(len(rows) == 66, f"{len(rows)} circuits")
+    require(len(rows) == 78, f"{len(rows)} circuits")
+    free = [c.name for c in rows.values() if not (c.metadata or {}).get("compilation_contract")]
+    require(all(n.startswith(family.READ) for n in free), f"circuits that the compiler may simplify: {free}")
     for sign in family.SIGNS:
         want = earlier.law(earlier.source_of(family.KIND, sign).circuit)
         for form in range(family.FORMS):
@@ -90,8 +93,10 @@ def test_theta_and_vertex_from_the_laws_that_qiskit_gives_for_a_planted_fault() 
 def test_every_block_holds_one_frame_at_every_arm_and_sign() -> None:
     rows = [c.name for c in family.design()]
     require(rows[0].startswith(family.READ) and rows[-1].startswith(family.READ), "readout circuits")
+    short = {family.direct_name(bit, n, axis) for bit in (0, 1) for n in family.REPEATS for axis in "xy"}
+    require(set(rows[1:13]) == short, f"direct circuits: {rows[1:13]}")
     forms = []
-    for start in range(1, 65, 8):
+    for start in range(13, 77, 8):
         block = rows[start : start + 8]
         require(len({n.rsplit("-", 1)[1] for n in block}) == 1, f"frames of one block: {block}")
         require(len({(n.split("-")[1], n.split("-")[2]) for n in block}) == 8, f"arms of one block: {block}")
@@ -211,5 +216,114 @@ def test_the_check_reads_the_correction_in_the_compiled_circuits() -> None:
         if s.operation.name == "rz" and float(s.operation.params[0]) == family.PHASES[2]
     )
     del compiled[2].data[place]
-    require(len(family.compiled_failures(record, compiled)) == 1, "a circuit without one rz")
+    require(len(family.compiled_failures(record, compiled)) == 2, "a circuit without one rz")
     require(len(family.compiled_failures(record, compiled[:1])) == 3, "circuits that the plan lacks")
+
+
+def test_the_check_refuses_a_spoiled_correction() -> None:
+    name = family.name_of("plus", 2, 1)
+    row = next(c for c in family.circuits() if c.name == name)
+    record = record_of([list(x) for x in family.LAYOUTS])
+    record["execution_pubs"] = [{"name": name, "components": [{"member": name}]}]
+
+    def compiled(spoil: str) -> QuantumCircuit:
+        whole = QuantumCircuit(156, name=name)
+        done = False
+        for place, layout in enumerate(family.LAYOUTS):
+            for step in row.data:
+                wires = [layout[row.find_bit(q).index] for q in step.qubits]
+                pair = step.operation.name == "cz" and set(wires) == set(layout[:2])
+                turn = step.operation.name == "rz" and float(step.operation.params[0]) == family.PHASES[2]
+                if step.operation.name == "measure":
+                    continue
+                if spoil == "before the cz" and place == 0 and pair and not done:
+                    whole.rz(family.PHASES[2], layout[0])
+                if turn and place == 0 and not done:
+                    done = True
+                    if spoil == "size":
+                        whole.rz(family.PHASES[1], layout[0])
+                    elif spoil == "qubit":
+                        whole.rz(family.PHASES[2], layout[1])
+                    if spoil:
+                        continue
+                whole.append(step.operation, wires)
+        return whole
+
+    require(not family.compiled_failures(record, [compiled("")]), "the circuit of the case")
+    for spoil in ("size", "qubit", "before the cz"):
+        require(len(family.compiled_failures(record, [compiled(spoil)])) == 1, spoil)
+    other = family.name_of("plus", 1, 1)
+    record["execution_pubs"][0]["components"] = [{"member": other}]
+    require(len(family.compiled_failures(record, [compiled("")])) == 3, "the circuit of another arm")
+
+
+def test_repeated_cz_read_a_planted_phase_and_its_sign() -> None:
+    rows = [c for c in family.circuits() if c.name.startswith(family.DIRECT)]
+    for phase in (0.0, 0.05, 0.14, -0.14, 0.30):
+        counts = {c.name: 4096 * earlier.law(with_fault(c, phase)) for c in rows}
+        found = rule.direct(counts)
+        require(abs(found["z"] + phase) < 1e-4 and abs(found["zz"]) < 1e-4 and found["error"] < 0.0015, str(found))
+    faint = {c.name: np.full(64, 64.0) for c in rows}
+    require(rule.direct(faint)["z"] is None, "no angle without a mean")
+
+
+def test_the_check_reads_the_repeated_cz() -> None:
+    name = family.direct_name(1, 4, "y")
+    row = family.direct(1, 4, "y")
+    record = record_of([list(x) for x in family.LAYOUTS])
+    record["execution_pubs"] = [{"name": name, "components": [{"member": name}]}]
+    whole = QuantumCircuit(156, name=name)
+    for layout in family.LAYOUTS:
+        for step in row.data:
+            if step.operation.name not in ("measure", "barrier"):
+                whole.append(step.operation, [layout[row.find_bit(q).index] for q in step.qubits])
+    require(not family.compiled_failures(record, [whole]), "the circuit of the case")
+    del whole.data[next(n for n, s in enumerate(whole.data) if s.operation.name == "cz")]
+    require(len(family.compiled_failures(record, [whole])) == 2, "a cz less on one placement")
+
+
+def test_a_whole_job_with_the_phase_at_53_reads_as_predicted(tmp_path: Path) -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#6")[0])
+    rows = family.circuits()
+    layouts = [family.LAYOUTS[n] for n in (1, 0, 2)]
+    measured = {}
+    for circuit in rows:
+        spoiled = earlier.law(with_fault(circuit, 0.14))
+        laws = [spoiled if layout[0] == 53 else family.laws()[circuit.name] for layout in layouts]
+        measured[circuit.name] = [
+            list(draws.multinomial(family.SHOTS, 0.4 * law / law.sum() + 0.6 / len(law)) / family.SHOTS)
+            if "-f" in circuit.name
+            else list(draws.multinomial(family.SHOTS, law / law.sum()) / family.SHOTS)
+            for law in laws
+        ]
+    ran = {"calibration": "one", "calibration_changed_during_shots": False, "shots": family.SHOTS}
+    head = {"submission_complete": True, "jobs": {"one": {}}, "pub_calibration": {"one": {}}}
+    entry = {"group": family.FAMILY, "measured": measured, "executed": {c.name: ran for c in rows}}
+    (tmp_path / "collect.json").write_text(json.dumps([head, entry]), encoding="utf-8")
+    replicas = [{"initial_layout": list(x)} for x in layouts]
+    (tmp_path / "record.json").write_text(json.dumps({"groups": [{"replicas": replicas}]}), encoding="utf-8")
+    found = rule.analyze(tmp_path)
+    require(found["verdict"] == "corrects" and found["phase_present"] is True, str(found))
+    phases = [p["direct"]["z"] for p in found["placements"]]
+    require(abs(phases[0] + 0.14) < 0.005 and max(map(abs, phases[1:])) < 0.005, str(phases))
+    require([p["qubit_of_wire"][0] for p in found["placements"]] == [53, 67, 109], str(found))
+
+
+def test_the_check_refuses_a_further_rz_in_one_arm() -> None:
+    names = [family.name_of("plus", arm, 1) for arm in (0, 2)]
+    rows = {c.name: c for c in family.circuits()}
+    record = record_of([list(x) for x in family.LAYOUTS])
+    record["execution_pubs"] = [{"name": n, "components": [{"member": n}]} for n in names]
+    compiled = []
+    for name in names:
+        whole = QuantumCircuit(156, name=name)
+        for layout in family.LAYOUTS:
+            for step in rows[name].data:
+                wires = [layout[rows[name].find_bit(q).index] for q in step.qubits]
+                if step.operation.name == "cz" and wires[0] == 53 and name == names[1] and not whole.metadata:
+                    whole.rz(0.16, 53)
+                    whole.metadata = {"spoiled": True}
+                if step.operation.name != "measure":
+                    whole.append(step.operation, wires)
+        compiled.append(whole)
+    require(len(family.compiled_failures(record, compiled)) == 1, "a further rz before a cz")

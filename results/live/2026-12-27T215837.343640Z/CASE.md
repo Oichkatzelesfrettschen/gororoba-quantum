@@ -12,24 +12,34 @@ removes that part, and that the right phi lowers the variance of the shifts most
 
 A noise model cannot answer it: the phase is a property of the device that the calibrated model does not hold.
 
+The same job asks a second question that needs no kernel: **what is the angle of this cz today?** Repeating the gate reads it
+to about 0.001 rad, with its sign, so that a failed correction can be told from a phase that is gone.
+
 ## What the free check found
 
 No other retained kernel job of ibm_kingston plays a cz between qubits 53 and 39. The same search on the job of
 2026-12-26 finds no placement of five that carries one angle ([README](../../../docs/evidence/kingston-frame-angle/README.md),
 prediction committed first).
 
+Three jobs of October repeat this cz (`coherence_probes`, 4, 16 and 64 times), but with qubit 39 in the superposition and qubit
+53 in 0 or 1. A Z phase on qubit 53 cannot show there.
+
 ## Design
 
-`gororoba_quantum/kernel_phase_correction.py`, 66 circuits of 4,096 shots: 2 signs of the complex e1pie26 circuit x
-8 forms x 4 phases, and 2 circuits that read all wires in 0 or 1.
+`gororoba_quantum/kernel_phase_correction.py`, 78 circuits of 4,096 shots: 2 signs of the complex e1pie26 circuit x
+8 forms x 4 phases, 12 short circuits that read the phase itself, and 2 circuits that read all wires in 0 or 1.
 
+- **Direct reading of the phase:** wire 0 in a superposition, wire 1 in 0 or 1, the cz 0, 4 or 16 times in a row, wire 0 read
+  along x or y. An even number of ideal cz is the identity, so the angle of the mean, divided by the number of gates, is the
+  phase of one. The mean over wire 1 in 0 and 1 is the Z phase of wire 0, half the difference the ZZ phase. They run on all three
+  placements, right after the first readout circuit, in random order.
 - The forms are the identity frame and seven random Pauli frames, the same ones in every arm.
 - The phases are rz(+phi) on wire 0 after each cz between wires 0 and 1, phi = 0, 0.08, 0.16, 0.24 rad. All arms play the
   same sx, x and cz at the same times, with an echo in every wait of at least 40 dt.
 - A block holds one form, its eight circuits in random order, and the blocks run in random order, so time cannot
   imitate the correction. All placements run in every circuit and share the time.
 - Placements: [53, 39, 54, 52, 33, 55], the subject; the quiet placements centered on 67 and 109 as controls, on which
-  the same rz is an error. Frame variance on 2026-12-27 was 0.004 and 0.013 there, 0.079 at 53. All other qubits are
+  the same rz is an error. Frame variance on 2026-12-27 was 0.004 and 0.013 there, 0.079 at 53 (at 67 with qubit 68 on wire 1, now 66). All other qubits are
   excluded, and the check refuses a plan that places the circuits elsewhere or turns the wires of the first placement.
 
 ## Readings, fixed before the run
@@ -59,16 +69,31 @@ parabola gives the size to use. Theta does not serve for that if a second cohere
 1. The reading at 53 is **corrects**.
 2. The least value of the parabola lies at 0.07 to 0.27 rad.
 3. The control holds.
+4. The direct reading at 53 lies between -0.27 and -0.07 rad per cz.
 
 Each can fail alone and is reported so. A control that fails means that the correction lowers V for a reason that is not
 the coupler. A least value outside that range, or none, beside "corrects" means that a further error moves the size, and the
 arm with the lesser V is the size to use, not the parabola.
 
+## Verdict and direct reading together
+
+The phase counts as present if the direct reading at 53 is -0.07 or less.
+
+| Verdict | Phase present | Phase not present |
+|---|---|---|
+| corrects | the phase of the cz makes the shifts, and the rz removes them | contradiction: the rz lowers V for another reason; no claim on the gate |
+| refuted or no test | the phase is there and does not make the shifts: the reading of the earlier job was wrong or its cause has moved | the phase did not outlast the calibration; the earlier reading stays open |
+| open | the size to use is the direct reading | a small phase or another error; no claim |
+
+The gates of the direct circuits stand in a row with idle neighbors, those of the kernel beside other gates. A phase that needs
+the neighbors would show in V alone. An offset of 10 kHz in the frequency of qubit 53 adds 0.004 rad per cz.
+
 ## What the noise model reads
 
 The same two readings on the noisy laws of the dry run, which hold loss, relaxation and readout and no coherent phase:
 theta is -0.01, 0.00 and 0.01 on the three placements (53, 67, 109 in this order), V of the arm 0 is 0.0034 at most, V rises
-with phi on all of them, and the reading at 53 is **no test**, with the control holding.
+with phi on all of them, and the reading at 53 is **no test**, with the control holding. The direct reading is 0.001 ± 0.001 rad
+at 53 and 0.0002 ± 0.001 rad or less on the controls.
 
 ## What the reading decides
 
@@ -81,7 +106,7 @@ give no size to use.
 
 ## A change of calibration
 
-The backend was recalibrated after the job that found the phase: calibration 2026-12-27T11:50:36-08:00 against
+The backend was recalibrated after the job that found the phase: calibration 2026-12-27T13:34:04-08:00 against
 2026-12-26T20:15:12-08:00, and the stated error of cz(39, 53) went from 0.0019 to 0.0046. The job then measures the phase
 of the new calibration. A phase that is gone reads **no test** or **refuted** and says that it did not outlast a
 calibration, not that the reading of the earlier job was wrong. The analysis refuses a change of calibration within the job.
@@ -105,19 +130,21 @@ adds a further variance of 0.036 that is new for each form, sign and label, and 
 | the same second errors alone | 0 | 0.88 to 1.00 | 0 | up to 0.13 |
 | no phase, variance 0.079 | 0 | 1.00 | 0 | 0 |
 
-The control holds in all draws. **A phase of 0.10 rad or less is not reliably seen.** The second errors come one at a time
+The control holds in all draws. **V does not reliably see a phase of 0.10 rad or less; the direct reading does.** A phase shared by both qubits, 0.07 on
+each, reads refuted in 0.80 to 0.83 of 200 draws, and one of 0.10 on each corrects in 0.87. The second errors come one at a time
 and of one size.
 
 ## Price
 
-**14.8 s** estimated by the constants that met the charges of 30 earlier jobs, under the aim of 15 s; the execution ceiling
-is 30 s. The account had 198 of its 600 s left in the rolling period at the dry run.
+**16.4 s** estimated by the constants that met the charges of 30 earlier jobs, 1.5 s of it for the direct reading; the
+execution ceiling is 30 s. The account had 198 of its 600 s left in the rolling period at the dry run.
 
 ## Void and stop
 
 - `scripts/kernel_echo_frames_check.py --family kernel_phase_correction` refuses a plan whose family, circuits, device,
   delay, ceilings, reserve or placements differ from the case, a qubit that reads either prepared bit wrong in more than
-  0.08 of the shots, a gate of another duration, or a compiled circuit in which a cz of the coupler lacks the rz of its arm. A refusal sends nothing and costs nothing.
+  0.08 of the shots, a gate of another duration, or compiled circuits in which a cz of the coupler lacks the rz of its arm, the arms differ
+  otherwise, or a direct circuit lost a cz. A refusal sends nothing and costs nothing.
 - The analysis refuses incomplete custody, a second job and other circuits or placements. It leaves out a control whose
   wire reads a prepared bit right in less than 0.90 of the shots or whose arm without correction has a contrast below
   0.15, and voids the job if the first placement or both controls fall.
@@ -137,9 +164,9 @@ is 30 s. The account had 198 of its 600 s left in the rolling period at the dry 
 
 All seeds are entries of the ANU draw `draw-2026-12-27T195713Z.json`: 0 for the frames and the order, 1 and 2 for the
 transpiler and the simulator of the plan, 3 for the power simulation, 4 to 6 for the tests. `record.json` is the dry run
-of 2026-12-27T20:14Z, planned at commit 428f82d52; a later change computes the exact laws of the arms together and alters
-no circuit. In the compiled circuits of the dry run every one of the 41 cz between the two qubits, on every placement and in
-every arm, is followed by the rz of that arm. Three readers reviewed the case, and the verdict was rebuilt twice after that, before any shot
+of 2026-12-27T21:58Z. In the compiled circuits every cz between the two qubits, on every placement and in every arm, is
+followed by the rz of that arm, and the direct circuits hold their 0, 4 or 16 cz; the check before sending reads both again.
+Five readers reviewed the case in three rounds, and the verdict was rebuilt twice, before any shot
 ([record](../../../docs/archive/reviews/kingston-phase-correction-case/README.md)).
 
 ## Commands

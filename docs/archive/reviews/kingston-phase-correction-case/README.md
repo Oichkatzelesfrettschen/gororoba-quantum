@@ -1,6 +1,6 @@
 # Review of the Kingston phase correction case
 
-Subject: [the case](../../../../results/live/2026-12-27T201407.978905Z/CASE.md), 2026-12-27. Readers: agy (Neon, T2) and OpenCode (free seat). Both rebuilt circuits and confirm that the correction cancels the assumed phase and changes nothing else.
+Subject: [the case](../../../../results/live/2026-12-27T215837.343640Z/CASE.md), 2026-12-27. Readers: agy (Neon, T2) and OpenCode (free seat). Both rebuilt circuits and confirm that the correction cancels the assumed phase and changes nothing else.
 
 | Finding | Verdict | Change |
 |---|---|---|
@@ -30,3 +30,18 @@ Two passes on commit 4dda04d90, 2026-12-27: one recomputed the statistics (reaso
 | A phase that grows during the job reads as a fixed one | true, and stated by the reader as no false verdict | none |
 | The phase may be gone after the calibration | so stated in the case | none |
 | Is the result for other frames the same? | yes: fall 0.32, 0.39 and 0.35 for three sets of frames | none |
+
+## Third round: GLM 5.3 through vibe, and two free OpenCode seats
+
+On commit eac8fad8c. Votes: send, proceed, and fix first for the extra rz. GLM recomputed the guard with four noise patterns (0 of 200 draws each read "corrects") and planted a difference of 0.2 rad between the two orders of the cz, which the test found in all four folds; the second OpenCode seat did the same.
+
+| Finding | Verdict | Change |
+|---|---|---|
+| An extra rz before a cz passes the check (both OpenCode seats) | confirmed | the check compares the four arms gate by gate |
+| Spoiled compilations were not tried (GLM) | tried: wrong size, wrong qubit, rz before the cz, another arm | tests |
+| A true correction is lost if the controls answer the rz at a quarter of the model (all) | confirmed; at a half none is lost, and the loss reads open or "control failed" | none |
+| A phase shared by both qubits (GLM) | 0.07 on each reads refuted in 0.80 to 0.83 of draws | stated |
+| Older jobs with this pair may hold the phase (GLM) | they keep qubit 53 in 0 or 1, where it cannot show | stated |
+| The variance of the control at 67 was measured with qubit 68 on wire 1 (OpenCode) | confirmed | stated |
+
+The older jobs led to the question that no reader asked: why not read the angle itself? Twelve short circuits now repeat the cz with qubit 53 in a superposition. In the first dry run the compiler removed those gates, whose pairs are the identity, and the new check refused the plan; the circuits now carry the contract that keeps them.

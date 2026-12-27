@@ -15,6 +15,10 @@ reads corrects.
 The control holds if on both other placements V at 0.16 rad is above V without correction. The verdict is the reading if
 the control holds, and "control failed" if not.
 
+The phase itself is read by the circuits that repeat the cz 0, 4 and 16 times with the first qubit in a superposition:
+the angle per cz, for the second qubit in 0 and in 1. Their mean is the Z phase of the first qubit, and half their
+difference the ZZ phase. The phase is present if that mean is at most PRESENT. It separates what a verdict leaves open.
+
 Two sizes of the phase are reported beside it and decide nothing: the least value of a parabola in phi through V, and
 theta of a fit of the noiseless model, one Z phase -theta on wire 0 at each cz with wire 1 with a free damping. A second
 coherent error moves theta.
@@ -58,6 +62,8 @@ Array = np.ndarray[Any, np.dtype[Any]]
 LEAST_V = 0.03  # at 53 without correction; 0.079 in the job of 2026-12-27
 FALL = 0.7
 HALF = 0.5
+PRESENT = -0.07  # rad per cz; the job of 2026-12-27 fits -0.14, and -0.20 with a free damping
+LEAST_LENGTH = 0.1  # of the mean along x and y, below which its angle is not read
 VERDICTS = ("corrects", "refuted", "open", "no test", "control failed")
 RIVALS = (
     ("Z on the first at CZ 0-2", -0.10),
@@ -141,6 +147,36 @@ def fitted(shift: Array, weight: Array) -> tuple[float, float]:
     return best[1], best[2]
 
 
+def direct(counts: dict[str, Array]) -> dict[str, Any]:
+    """Angle per cz on wire 0 of one placement, from the shots whose wire 1 reads as prepared."""
+    index = np.arange(2**earlier.WIRES)
+    first, second = (index >> wire & 1 for wire in family.PAIR)
+    angles, errors, lengths = [], [], []
+    for bit in (0, 1):
+        points, spread = [], []
+        for repeats in family.REPEATS:
+            sides = []
+            for axis in "xy":
+                law = np.where(second == bit, counts[family.direct_name(bit, repeats, axis)], 0)
+                sides.append((float((law * (1 - 2 * first)).sum() / law.sum()), float(law.sum())))
+            points.append(complex(sides[0][0], sides[1][0]))
+            spread.append(1 / (max(abs(points[-1]), 1e-9) * math.sqrt(min(sides[0][1], sides[1][1]))))
+        lengths.append([round(abs(z), 4) for z in points])
+        if min(map(abs, points)) < LEAST_LENGTH:
+            return {"z": None, "zz": None, "error": None, "length": lengths}
+        few, many = (float(np.angle(z / points[0])) for z in points[1:])
+        guess = few * family.REPEATS[2] / family.REPEATS[1]
+        many += 2 * math.pi * round((guess - many) / (2 * math.pi))
+        angles.append(many / family.REPEATS[2])
+        errors.append(math.hypot(spread[0], spread[2]) / family.REPEATS[2])
+    return {
+        "z": round((angles[0] + angles[1]) / 2, 5),
+        "zz": round((angles[0] - angles[1]) / 2, 5),
+        "error": round(math.hypot(*errors) / 2, 5),
+        "length": lengths,
+    }
+
+
 def placement(right: Array, wrong: Array) -> dict[str, Any]:
     shift, noise = shifted(right, wrong)
     v = variances(shift, noise)
@@ -176,8 +212,9 @@ def judge(places: list[dict[str, Any]]) -> dict[str, Any]:
     return {"reading": reading, "control_holds": held, "verdict": reading if held else "control failed"}
 
 
-def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int]]:
-    """The digest of the counts and, per layout, right and wrong signs by sign, form, arm and label."""
+def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int], list[dict[str, Any]]]:
+    """The digest of the counts, right and wrong signs per layout by sign, form, arm and label, the layouts left out and
+    the phase read directly on each."""
     data = (run / "collect.json").read_bytes()
     head, *groups = json.loads(data)
     if len(groups) != 1 or groups[0]["group"] != family.FAMILY:
@@ -211,19 +248,28 @@ def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int]]:
             out.append((right, wrong))
     if 0 in left_out or len(left_out) > 1:
         raise ValueError(f"void: placements {left_out} left out")
-    return hashlib.sha256(data).hexdigest(), out, left_out
+    return hashlib.sha256(data).hexdigest(), out, left_out, [direct(counts[found]) for found in index]
 
 
 def analyze(run: Path) -> dict[str, Any]:
-    digest, counts, left_out = read(run)
+    digest, counts, left_out, phases = read(run)
     places = [placement(*c) for c in counts if c is not None]
     record = json.loads((run / "record.json").read_text(encoding="utf-8"))["groups"][0]
     layouts = [r["initial_layout"] for r in record["replicas"]]
     order = family.placed(layouts) or []
     named = [layouts[order[n]] for n in range(len(family.LAYOUTS)) if n not in left_out]
-    rows = [{"qubit_of_wire": q, **p} for q, p in zip(named, places, strict=True)]
+    kept = [p for n, p in enumerate(phases) if n not in left_out]
+    rows = [{"qubit_of_wire": q, **p, "direct": d} for q, p, d in zip(named, places, kept, strict=True)]
+    z = phases[0]["z"]
+    present = None if z is None else z <= PRESENT
     head = {"run": run.name, "collect_sha256": digest, "excluded_placements": left_out}
-    return {"schema": "kernel-phase-correction-v1", **head, "placements": rows, **judge(places)}
+    return {
+        "schema": "kernel-phase-correction-v1",
+        **head,
+        "placements": rows,
+        **judge(places),
+        "phase_present": present,
+    }
 
 
 class Case(NamedTuple):
