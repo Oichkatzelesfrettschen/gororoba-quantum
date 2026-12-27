@@ -24,12 +24,16 @@ detects 42 of 42 but follows only 33 paths within 1.5 pixels. This refutes
 the predicted minimum of 38. The [conditional fit](moving_plants_localization.json)
 recovers all nine misses when both clipping and frame scaling are removed.
 
-For positive weights w and standardized measurements z, the detector sums
-clip(z, ±c)√w and divides by √Σw. When every bin clips positive, the score
+For positive weights w and measurements z in formal error units, let s
+be 1.4826 times the frame median absolute deviation. The detector sums
+clip(z/s, ±c)√w and divides by √Σw. When every bin clips positive, the score
 is c Σ√w / √Σw. Cauchy-Schwarz bounds it by c√n, with equality for equal
 weights. For 24 bins and c = 1.345 the ceiling is 6.589. Beyond saturation
 the score measures weight uniformity. Twenty-eight winners clip in all
-24 bins, including three misses. The effect also occurs without exact ties.
+24 bins, including three misses. All nine misses have a unique peak.
+Six miss with partial clipping. In the next experiment the one remaining
+bright miss after unclipping has 15 clipped bins and a 1.513 pixel error.
+Dropping the frame scale as well recovers it.
 
 The [fresh factorial experiment](pixel_localization_protocol.json) moves the
 injection point back to each individual exposure. It crosses two distances,
@@ -118,8 +122,16 @@ The second individual difference peak lies near the search boundary.
 The [original calibration](chromatic_fit.json) extrapolates 23 arcmin to
 October. A [new local catalog](chromatic_fit_local.json) brings the nearest
 standards within 44 arcsec. Nine of 39 reserved color pairs pass support
-checks. The modeled October green-minus-red displacement is +0.0062 arcsec
-east and −0.0076 north. East RMS is 0.0236 arcsec uncorrected, 0.0216 with
+checks. The reserved-pair fit predicts an October green-minus-red
+displacement of +0.0062 arcsec east and −0.0076 north. The full fit gives
++0.0059 and −0.0102. On 299 supported local stellar validation rows the
+band zenith model loses its predicted advantage. Its summed squared error
+is 0.99445 square arcsec versus 0.98723 for seeing and color, 0.98530 for
+detector and color, and 0.98869 for zero. The original distant field also
+favors zero over band zenith (1.19467 versus 1.24907 on 386 rows).
+Holding out exposure 0, 5 or 6 leaves zero supported validation rows.
+The stellar replay checks the first grid digest on the sorted JSON
+with the exploratory member removed. East RMS is 0.0236 arcsec uncorrected, 0.0216 with
 the band zenith model and 0.0207 with detector and seeing terms. Omitting
 the only green exposure drops the design rank to 17 of 18. Independent
 green visits at different zenith angles and detector orientations must
@@ -137,6 +149,7 @@ place gives 1/68. The registered one-percent test is unresolved. Widening
 the grid after opening gives [154 controls](y-wider.json), 1.40 ± 1.64
 nanomaggies and rank 33/155. The wider test supplies no orbital extension.
 
+The eight-arcsec grid lets adjacent sky annuli touch.
 The [partial likelihood](partial-tracks.json) retains 461 eastern tracks
 with at least five measurements versus 63 complete tracks. Use each observed
 subset and its own formal variance. Group empirical ranks by coverage.
@@ -158,6 +171,21 @@ at the largest Gaussian calibration peak. The heavy-tailed rule targets the
 planted amplitude. Other fluxes, source-dependent mask losses and independent
 images need validation. Spatial neighbors and shared exposures limit precision.
 
+The [buffered test](buffered-controls-protocol.json) separates the training,
+calibration and test regions by 48 arcsec. The nearest projected centers
+are 47.95 pixels apart, beyond the 32 pixel sky annulus diameter. Both
+models estimate nonnegative flux. At five percent the [Gaussian and Student
+profiles](buffered-controls.json) flag 18 and 20 of 415 unshifted tracks.
+Adding 3, 6 and 9 nanomaggies recovers 58, 241 and 382 tracks with Gaussian
+errors and 215, 394 and 414 with Student errors. At six nanomaggies 155
+pass only Student and two only Gaussian. At one percent the two eligible
+groups yield 4 and 311 recoveries of 383 with three unshifted flags each.
+Four Gaussian fits reach the upper flux bound. The same images share zero
+points. Adding flux after masking excludes source noise and mask feedback.
+Even zero flags in 64 independent trials would give a one-sided 95% upper
+bound of 4.57%. Validating one percent that way needs 299 independent
+trials with zero flags. These grouped measurements leave that gate open.
+
 ## Does the switch transfer?
 
 The [transfer rule](position_transfer_protocol.json) freezes the previous
@@ -177,12 +205,52 @@ retain ten correct paths versus five with the raw peak alone.
 
 Among 53 valid bright fits the scaled circles contain 51 positions
 and 45 velocities. The velocity result refutes the 90% prediction.
-Eleven bright fits fail validity checks. Keep the detector and all
+Including failed fits, position coverage is 51/64 and velocity coverage
+is 45/64. Six hit the evaluation cap, one hits the width bound and four
+at site 18 approach zero flux. Each geometric derivative contains the
+flux as a factor, leaving rank one there. Keep the detector and all
 location estimates separate. The raw switch improves both the bright
 count relative to robust alone and the faint count relative to raw alone.
 These sites share observing times and detector conditions. Independent
 sectors, different source profiles, calibrated velocity errors and a
 full search with linkage remain necessary.
+
+## Why did the velocity intervals miss 90 percent?
+
+The [protocol](velocity_coverage_protocol.json) requires 48 successes
+among the original 53 valid predictions. The observed 45 fall three short.
+Changing the truth to the central derivative flips zero decisions.
+Using the same shorter time span on both sides also flips zero.
+Changing the span on one side alone flips twelve, a units check.
+
+The [paired intervention](velocity_coverage.json) permutes the unplanted
+backgrounds and restores each source at its original times. Median lag-one
+correlation changes from +0.956 to −0.405. Median radial velocity error
+falls from 0.09423 to 0.00904 pixel/day on 53 pairs. Coverage rises to
+53/53 and eleven more fits become valid. This implicates temporal alignment.
+The permutation also changes trends and creates anticorrelation, so it
+cannot identify a single physical cause.
+
+The old multiplier 6.268 uses 80 errors on five sites. Taking one maximum
+per represented site in the transfer sample gives rank 15 of 15 and a
+multiplier of 19.241. The new validation spans 30 disjoint sites and 240
+scheduled sources on the same exposures. Of 120 bright trials, 12 lack
+data, 12 trigger a paired null veto and three fall below threshold.
+Fifteen of 93 detections hit the evaluation cap.
+
+| Velocity rule | Covered among valid fits | Covered among detections | Median radius in pixels/day |
+|---|---:|---:|---:|
+| Previous scale | 63/78 | 63/93 | 0.258 |
+| Site scale | 71/78 | 71/93 | 0.793 |
+| Discrete template with site radius | 93/93 | 93/93 | 0.557 |
+
+The site scale reaches 91.03% on valid fits and 59.17% per scheduled
+bright trial. Only 19 of 22 represented sites cover every issued estimate.
+The 90% site prediction requires 20. All seven misses occur among 26
+fits with formal flux signal to noise at least 30. The other 52 cover.
+The raw template covers all 24 sites with bright detections but only
+14 of 21 faint detections. Only seven faint joint fits are valid.
+The score threshold and this detector patch limit the inference.
 
 ## Reproduction
 
@@ -220,6 +288,7 @@ export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
   "$PYTHON" -m tess.moving_plants --data "$DATA" --bright --check "../$D/moving_plants_bright.json"
   "$PYTHON" -m tess.moving_plants --data "$DATA" --localize --check "../$D/moving_plants_localization.json"
   "$PYTHON" -m tess.pixel_localization --data "$DATA" --check "../$D/pixel_localization.json"
+  "$PYTHON" -m tess.velocity_coverage --data "$DATA" --check "../$D/velocity_coverage.json"
   "$PYTHON" -m tess.position_transfer --data "$DATA" --check "../$D/position_transfer.json"
 )
 "$PYTHON" "$D/site_selection.py" "$DATA"
@@ -229,7 +298,7 @@ export GLIBC_TUNABLES=glibc.rtld.optional_static_tls=4096
 "$PYTHON" "$D/chromatic_fit.py" --stars "$STARS" --check "$D/chromatic_fit.json"
 "$PYTHON" "$D/chromatic_fit.py" --stars "$STARS" --local-october --check "$D/chromatic_fit_local.json"
 "$PYTHON" "$D/y_prediction.py"
-for module in y_recovery y_wider partial_tracks outer_controls
+for module in y_recovery y_wider partial_tracks outer_controls buffered_controls
 do
   "$PYTHON" "$D/$module.py" "$Y"
 done
@@ -317,3 +386,32 @@ covariance reaches 9.85e-4 and changes the nightly order. It fails even
 a relaxed 1e-4 target. The calculation contains no ray traversal.
 Keep float64 CPU scoring for this evidence. These timings describe the
 specific score replay and leave the rest of the pipeline unbenchmarked.
+
+The [CPU sweep](score_sweep.py) runs the complete cached calculation in
+fresh interpreters. Every run must reproduce the reference JSON before
+the sweep ranks medians. Give the job an explicit CPU and memory allocation.
+Choose a cap that accommodates the parent and each spawned interpreter.
+The process helper also respects affinity, CPU quota and GOROROBA_WORKERS.
+Native thread settings request upper limits. Verify actual library behavior
+separately when comparing BLAS builds.
+
+```sh
+GOROROBA_WORKERS=4 "$PYTHON" "$D/score_sweep.py" "$CACHE" --cores 4 --rounds 3
+```
+
+In a second shared-host run all 15 full replays agree. One worker with a
+native limit of two takes 0.365 seconds at the median, four single-thread
+workers take 0.634. The earlier warm pool benefits from four workers.
+A one-shot command includes process startup and can reverse that ranking.
+
+Under higher CPU contention the [sweep](score_sweep.py) records all 25
+exact replays with per-run wall and child CPU times, context switches,
+faults, block I/O and system pressure when available. Median wall time
+increases from 1.330 s at one worker and one native thread to 1.933 s
+at four workers and one native thread each. Median child user time rises
+from 0.367 to 0.955 s. Median involuntary switches rise from 1,503 to
+3,919. Median block inputs and major faults are zero for both layouts.
+System CPU pressure includes peers. A separate aggregate syscall trace
+counts 854 reads and 488 open calls in serial versus 4,705 and 2,640 at
+four workers. Tracing changes timings. Use one process for a loaded cold
+replay, then compare resident execution on the actual allocation.

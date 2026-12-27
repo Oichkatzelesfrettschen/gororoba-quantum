@@ -160,7 +160,7 @@ def run(data, stars):
     updated = {
         key: star.summarize(np.array(matrices[:5])[:, i], OFFSETS) for i, key in enumerate(("direct", "subtracted"))
     }
-    return dict(
+    result = dict(
         exploratory=dict(
             exposures=refined,
             august_joint=updated,
@@ -177,6 +177,11 @@ def run(data, stars):
         limits="Selected night. Shared reference, static light, catalog proper motion and PSF mismatch remain. "
         "Formal errors omit pixel covariance. Local ranks omit night selection.",
     )
+    original = {k: v for k, v in result.items() if k != "exploratory"}
+    grid = json.dumps(original, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    frozen = json.loads(additions[1].read_text())["first_grid_sha256"]
+    star.require(hashlib.sha256(grid.encode()).hexdigest() == frozen, "original stellar grid differs")
+    return result
 
 
 if __name__ == "__main__":

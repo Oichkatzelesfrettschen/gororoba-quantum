@@ -11,6 +11,7 @@ sys.path[:0] = [str(ROOT / "gororoba_quantum"), str(ROOT / "docs/evidence/tess-t
 import outer_controls as outer  # noqa: E402
 import partial_tracks as partial  # noqa: E402
 import score_cache  # noqa: E402
+import score_sweep  # noqa: E402
 import site_selection  # noqa: E402
 
 from tess import linear_response as lr  # noqa: E402
@@ -122,3 +123,13 @@ def test_batch_matches_scalar_for_partial_nights_and_distinct_groups():
     samples[0][0][0, 1, len(x) // 2] = 0
     with pytest.raises(ValueError, match="missing center"):
         lr.batch_scores(samples)
+
+
+def test_sweep_keeps_each_layout_inside_allocation():
+    with pytest.raises(ValueError, match="positive CPU"):
+        score_sweep.layouts(0)
+    for cap in (1, 2, 3, 4, 8, 13):
+        cases = score_sweep.layouts(cap)
+        np.testing.assert_equal({(1, 1), (cap, 1), (1, cap)}.issubset(cases), True)
+        np.testing.assert_equal(len(set(cases)), len(cases))
+        np.testing.assert_equal(all(1 <= w * t <= cap and min(w, t) == 1 for w, t in cases), True)

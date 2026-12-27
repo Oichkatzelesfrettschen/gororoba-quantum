@@ -97,14 +97,14 @@ def batch_scores(samples: list[tuple[np.ndarray, list[int], np.ndarray]]) -> np.
     scores = np.full((3, len(samples), len(east)), np.nan)
     for size, indices in groups.items():
         a = np.stack([samples[i][0] for i in indices]).astype(float, copy=False)
-        refs = np.array([samples[i][1] for i in indices])
+        reference_grid = np.array([samples[i][1] for i in indices])
         valid = (np.isfinite(a).all(2) & (a[:, :, 1] > 0)).all(1)
         take = ((valid & (east < -10)).sum(1) >= 80) & ((valid & (east > 10)).sum(1) >= 80)
         if not take.any():
             continue
         if not valid[take, len(east) // 2].all():
             raise ValueError("missing center")
-        ref = refs[take]
+        ref = reference_grid[take]
         same = ref[:, :, None] == ref[:, None, :]
         mask = valid[take, None]
         west = mask & (east < -10)
