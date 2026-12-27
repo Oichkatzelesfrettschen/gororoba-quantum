@@ -317,6 +317,24 @@ def test_a_track_under_0_8_of_the_weight_has_no_score():
     require(float(got[0]) == -np.inf)
 
 
+def test_frames_without_a_usable_pixel_are_refused_by_both_scores():
+    grid = grid_of([frame(0.0), frame(2.0), frame(4.0)], half=(5, 5))
+    fw = np.ones((3, grid.NY, grid.NX), np.float32)
+    rel = np.zeros((2, 3, 2), np.float32)
+    empty = (fw, np.zeros_like(fw), None, np.zeros(3))
+    for read in (
+        lambda: route_mod.scores(grid, empty, rel, 0.0, tracks=[0]),
+        lambda: route_mod.scores(grid, empty, rel, 3.0),
+        lambda: route_mod.veto_scores(grid, empty, rel, 0.0, [1], armed=True),
+    ):
+        try:
+            read()
+        except ValueError as error:
+            require("usable pixel" in str(error))
+        else:
+            raise AssertionError("frames without a usable pixel were scored")
+
+
 def test_vetting_drops_the_clipped_and_the_vetoed_frames():
     grid, maps, rel, sources = synthetic_pass()
     pos = rel[sources[0]] + grid.base()

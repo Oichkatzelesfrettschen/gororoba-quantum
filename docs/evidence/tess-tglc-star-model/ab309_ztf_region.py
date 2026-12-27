@@ -68,6 +68,8 @@ import ab309_ztf_route as route_mod  # noqa: E402
 from ab309_ztf_family import radec_of, require, tangent, unit  # noqa: E402
 from ab309_ztf_route import KS, ODD, SCALE, STEP, scores  # noqa: E402
 
+from parallel import workers  # noqa: E402
+
 CAP, FLOOR, AGENT = 2_200_000_000, 20_000_000_000, "python-urllib"
 HOSTS = ("https://irsa.ipac.caltech.edu/", "https://ssd.jpl.nasa.gov/", "https://ssd-api.jpl.nasa.gov/")
 CUTOUT_LIMIT = 8_000_000
@@ -561,7 +563,7 @@ def psf_profiles(route):
                 stamps.append(s / flux)
         return stamps
 
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(workers()) as ex:
         every = list(ex.map(one, range(grid.NF)))
     pooled = np.median(np.concatenate([np.array(s) for s in every if s]), 0)
     disk = np.hypot(*np.mgrid[-10:11, -10:11]) <= 10
@@ -618,7 +620,7 @@ def registration(route):
                 res.append(float(np.hypot(*(np.median(off, 0) * SCALE))))
         return res
 
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(workers()) as ex:
         r = np.array([v for res in ex.map(one, range(grid.NF)) for v in res])
     out = {
         "tiles_with_5_stars": len(r),

@@ -20,6 +20,8 @@ from astropy.wcs import WCS
 from matplotlib.path import Path as Polygon
 from scipy.ndimage import binary_dilation, convolve1d, map_coordinates
 
+from parallel import workers
+
 numba: Any  # typed alike whether or not numba is installed
 try:
     numba = importlib.import_module("numba")
@@ -35,7 +37,6 @@ KS = [k for k in range(-NSIDE, NSIDE + 1) if k]
 ODD = KS[1::2]
 # The veto drops samples within VETO arcsec of a named or listed track; LIMIT bounds the listed places.
 VETO, LIMIT = 6.0, 40
-THREADS = 2
 
 
 def compiled(function):
@@ -307,7 +308,7 @@ class Route:
         self.grid = grid
         self.stars, self.slo = grid.star_mask()
         self.mask = np.zeros((grid.NF, grid.NY, grid.NX), bool)
-        with ThreadPoolExecutor(THREADS) as ex:
+        with ThreadPoolExecutor(workers()) as ex:
             masks = ex.map(lambda j: grid.region_mask(j, np.asarray(rel[:, j])), range(grid.NF))
             for j, m in enumerate(masks):
                 self.mask[j] = m
@@ -388,7 +389,7 @@ class Route:
             images[i], h = self.resample(i, None if adds is None else adds[i], psf)
             have[i] = np.packbits(h)
 
-        with ThreadPoolExecutor(THREADS) as ex:
+        with ThreadPoolExecutor(workers()) as ex:
             list(ex.map(one, range(g.NF)))
         note("resampled")
         self.mask = None  # not read after resampling
@@ -398,12 +399,18 @@ class Route:
         def two(i):
             fw[i], w[i] = self.filtered(images, i)
 
-        with ThreadPoolExecutor(THREADS) as ex:
+        with ThreadPoolExecutor(workers()) as ex:
             list(ex.map(two, range(g.NF)))
         note("filtered")
         images = None  # frees the frame stack before the pass is read
         wbar = np.array([np.median(w[i][w[i] > 0]) if (w[i] > 0).any() else 0 for i in range(g.NF)])
         return fw, w, have, wbar
+
+
+def require_weight(wbar):
+    """Refuse frames without one usable pixel: the weight bar of every track would be 0 and each would pass it."""
+    if not float(np.sum(wbar)) > 0.0:
+        raise ValueError("no frame holds a usable pixel, so no track was read")
 
 
 def scores(grid, maps, rel, k=0.0, tracks=None, cols=None, chunk=65536):
@@ -415,6 +422,7 @@ def scores(grid, maps, rel, k=0.0, tracks=None, cols=None, chunk=65536):
     fw, w, _, wbar = maps
     if k == 0.0 and tracks is None:
         raise ValueError("zero offset over the region is read only by naming its tracks")
+    require_weight(wbar)
     idx = np.arange(len(rel)) if tracks is None else np.asarray(tracks)
     cols = np.arange(grid.NF) if cols is None else cols
     base = grid.base(k)
@@ -429,7 +437,7 @@ def scores(grid, maps, rel, k=0.0, tracks=None, cols=None, chunk=65536):
             accumulate(fw[i], w[i], block[:, cols[i]], base[i, 0], base[i, 1], s, t)
         return np.where(t >= 0.8 * wbar.sum(), s / np.sqrt(np.maximum(t, 1e-30)), -np.inf).astype(np.float32)
 
-    with ThreadPoolExecutor(THREADS) as ex:
+    with ThreadPoolExecutor(workers()) as ex:
         return np.concatenate(list(ex.map(one, range(0, len(idx), chunk))))
 
 
@@ -443,6 +451,7 @@ def veto_scores(grid, maps, rel, k, named, cols=None, chunk=65536, *, armed):
         raise ValueError("zero offset over the region is read only when armed")
     cols = np.arange(grid.NF) if cols is None else cols
     fw, w, _, wbar = maps
+    require_weight(wbar)
     base = grid.base(k)
     r2 = np.float32((VETO / SCALE) ** 2)
 
@@ -455,7 +464,7 @@ def veto_scores(grid, maps, rel, k, named, cols=None, chunk=65536, *, armed):
             accumulate_veto(fw[i], w[i], block[:, cols[i]], base[i, 0], base[i, 1], own, r2, s, t)
         return np.where(t >= 0.8 * wbar.sum(), s / np.sqrt(np.maximum(t, 1e-30)), -np.inf).astype(np.float32)
 
-    with ThreadPoolExecutor(THREADS) as ex:
+    with ThreadPoolExecutor(workers()) as ex:
         return np.concatenate(list(ex.map(one, range(0, len(rel), chunk))))
 
 
