@@ -30,7 +30,7 @@ def main(null_path, inject_path, tie_path=None):
         text = Path(tie_path).read_text().splitlines()
         first = next(i for i, line in enumerate(text) if line.startswith("season"))
         tie = {q[0]: np.array(q[1:], float) for q in (line.split("\t") for line in text[first + 1 :])}
-    total = {"zero": 0.0, "tie": 0.0}
+    total = {"zero": 0.0, "tie": 0.0} if tie else {}
     flux, weight = 0.0, 0.0
     for year in a.YEARS:
         bar = max(float(r["S"]) for r in null if r["season"] == year and r["kind"] == "null")
@@ -49,14 +49,17 @@ def main(null_path, inject_path, tie_path=None):
         error = error * middle / s
         _, cov = a.spread_of_places(epochs[year])
         chi = [place @ np.linalg.solve(cov + np.diag(error**2), place)]
-        off, spread = tie[year][:2], tie[year][2]
-        for name, gap in (("zero", place), ("tie", place - off)):
-            total[name] += float((gap**2 / (error**2 + spread**2 + FRAMES**2)).sum())
+        against = ""
+        if tie:
+            off, spread = tie[year][:2], tie[year][2]
+            for name, gap in (("zero", place), ("tie", place - off)):
+                total[name] += float((gap**2 / (error**2 + spread**2 + FRAMES**2)).sum())
+            against = f" from the Pan-STARRS1 place {place[0] - off[0]:.2f} {place[1] - off[1]:.2f},"
         value = float(home["flux"]) / gain
         flux, weight = flux + value * s**2 / value**2, weight + s**2 / value**2
         print(
             f"  home S {s:.2f}, place {place[0]:.2f} {place[1]:.2f} +- {error[0]:.2f} {error[1]:.2f}, G-3 chi-square"
-            f" {chi[0]:.2f}, from the Pan-STARRS1 place {place[0] - off[0]:.2f} {place[1] - off[1]:.2f},"
+            f" {chi[0]:.2f},{against}"
             f" r {22.5 - 2.5 * np.log10(value):.2f} +- {1.0857 / s:.2f}"
         )
         total["G-3"] = total.get("G-3", 0.0) + float(chi[0])

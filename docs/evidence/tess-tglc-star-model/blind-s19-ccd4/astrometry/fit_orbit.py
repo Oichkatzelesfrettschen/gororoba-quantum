@@ -9,7 +9,6 @@ new ones. FLOOR is added in squares to each error for what the injected bodies c
 """
 
 import csv
-import math
 import sys
 from pathlib import Path
 
@@ -146,6 +145,10 @@ def main(work, cutouts, out, frames=None):
     held_out(cutouts, state, draws)
 
 
+def sight(task):
+    return a.sky(*task)
+
+
 def held_out(cutouts, state, draws):
     """Pan-STARRS1, 2010 to 2014, on the orbit of the eight seasons: S with no offset, and the offset of the peak."""
     rows = [{**r, "placed": "1"} for r in p.load_rows(cutouts, "ccd4")]
@@ -162,30 +165,34 @@ def held_out(cutouts, state, draws):
     centers = stack.unit(np.array([float(r["ra"]) for r in rows]), np.array([float(r["dec"]) for r in rows]))
     half = maps[0][0].shape[0] // 2
 
-    def offsets(orbit):
-        line, spots = a.sky(orbit, times, site), []
-        for n, v in zip(centers, line, strict=True):
+    def offsets(lines):
+        spots = []
+        for k, n in enumerate(centers):
             east, north = stack.basis(n)
-            spots.append(np.array([v @ east, v @ north]) / (v @ n) * stack.AS)
-        return np.array(spots)
+            spots.append(
+                np.stack([lines[:, k] @ east, lines[:, k] @ north], -1) / (lines[:, k] @ n)[:, None] * stack.AS
+            )
+        return np.stack(spots, 1)
 
-    track = offsets(state)
+    lines = parallel.ordered_map(sight, [(s, times, site) for s in (state, *draws[:100])], min_items=2)
+    spots = offsets(np.array(lines))
+    track = spots[0]
     from scipy.ndimage import map_coordinates
 
-    def total(dx, dy):
-        top = weight = 0.0
-        for m, (x, y) in zip(maps, track, strict=True):
-            at = [[(y + dy) / p.STEP + half], [(x + dx) / p.STEP + half]]
-            top += float(map_coordinates(m[0], at, order=1)[0])
-            weight += float(map_coordinates(m[1], at, order=1)[0])
-        return top / math.sqrt(weight) if weight > 0 else 0.0
-
+    # One call an image reads every placement at once.
     ticks = np.arange(-6, 6.01, 0.25)
-    grid = np.array([[total(x, y) for x in ticks] for y in ticks])
+    dy, dx = np.meshgrid(ticks, ticks, indexing="ij")
+    top, weight = np.zeros(dx.shape), np.zeros(dx.shape)
+    for m, (x, y) in zip(maps, track, strict=True):
+        at = [(y + dy) / p.STEP + half, (x + dx) / p.STEP + half]
+        top += map_coordinates(m[0], at, order=1)
+        weight += map_coordinates(m[1], at, order=1)
+    grid = np.where(weight > 0, top / np.sqrt(np.maximum(weight, 1e-30)), 0.0)
+    here = len(ticks) // 2
     j, i = np.unravel_index(int(grid.argmax()), grid.shape)
-    spread = np.array([offsets(d) for d in draws[:100]]) - track
+    spread = spots[1:] - track
     sigma = np.sqrt((spread**2).sum(-1).mean(0))
-    print(f"Pan-STARRS1 on that orbit: S {total(0, 0):.2f} with no offset, {grid.max():.2f} at", end=" ")
+    print(f"Pan-STARRS1 on that orbit: S {grid[here, here]:.2f} with no offset, {grid.max():.2f} at", end=" ")
     print(f"{ticks[i]:.2f} {ticks[j]:.2f} arcsec; the orbit's own error there {sigma.min():.2f} to {sigma.max():.2f}")
 
 

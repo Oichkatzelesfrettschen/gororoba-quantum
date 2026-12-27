@@ -46,3 +46,11 @@ The reader found the order of the commits, the seven verdicts, the second fitter
 | 6. The floor is a choice, and five seasons alone leave the range of G-5 | checked by a run and stated |
 | 7. Rounding, one error for two axes, planted bodies of 2018 to 2020 not retained | the text states the last two; the values differ by 0.01 |
 | 8. The width in the CCD 3 record lacks its caveat | fixed |
+
+## Hosted Codex round (head 9ec0aa09e)
+
+| Finding | Disposition |
+|---|---|
+| A cell without coverage is read at a pixel outside it | fixed: such a cell stops the run, with a test. Every retained cell was covered |
+| The scan of the Pan-STARRS1 placements runs one after another | fixed: one call an image reads all placements, and the orbits go through `parallel.ordered_map`, with the same output |
+| read_cells.py needs the table it calls optional | fixed: without it the other tests are printed |

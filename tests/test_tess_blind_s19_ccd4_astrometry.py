@@ -49,3 +49,11 @@ def test_the_home_cell_is_read_only_when_asked(tmp_path, monkeypatch, capsys):
     require("withheld" in (tmp_path / "astrometry-cells.tsv").read_text() and "home" not in capsys.readouterr().out)
     z.measure_stage(tmp_path, False, True)
     require("\thome\t" in (tmp_path / "astrometry-cells.tsv").read_text())
+
+
+def test_a_cell_without_an_image_is_refused():
+    side = 2 * z.HALF + 1
+    top, weight = np.zeros((side, side)), np.zeros((side, side))
+    weight[: z.HALF // 2] = 1.0
+    with pytest.raises(ValueError, match="no image covers"):
+        z.peak(top, weight, (0.0, 0.0))

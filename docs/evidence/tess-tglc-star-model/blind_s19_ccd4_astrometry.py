@@ -248,6 +248,8 @@ def peak(top, weight, cell):
     s = np.where(weight > 0, top / np.sqrt(np.maximum(weight, 1e-30)), -np.inf)
     axis = np.arange(-HALF, HALF + 1)
     inside = np.hypot(axis[None] - cell[0], axis[:, None] - cell[1]) <= DISC
+    if not np.isfinite(s[inside]).any():
+        raise ValueError(f"no image covers the cell at {tuple(cell)}")
     y, x = np.unravel_index(int(np.argmax(np.where(inside, s, -np.inf))), s.shape)
     shift = []
     for before, middle, after in ((s[y, x - 1], s[y, x], s[y, x + 1]), (s[y - 1, x], s[y, x], s[y + 1, x])):
