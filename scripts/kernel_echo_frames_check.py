@@ -1,4 +1,4 @@
-"""Admission check of a kernel_echo_frames or kernel_label_shifts plan, the --check of scripts/approved_run.sh.
+"""Admission check of a kernel plan of one of FAMILIES, the --check of scripts/approved_run.sh.
 
 RUN names the directory of the plan. The plan is admitted if it holds the circuits of the case on its device and delay,
 at least FEWEST placements lie on the spider and off the excluded qubits without sharing one, every sx, x and cz they
@@ -23,13 +23,14 @@ import kernel_echo_frames_rule as rule  # noqa: E402
 
 import kernel_echo_frames  # noqa: E402
 import kernel_label_shifts  # noqa: E402
+import kernel_phase_correction  # noqa: E402
 
 # Charge of a job beside its shots, and of a shot beside its delay and gates. They meet the charges of 30 retained
 # static jobs on ibm_kingston within 0.6 s.
 OPENING_SECONDS, SHOT_SECONDS = 2.1, 9.2e-6
 WRONG = 0.08  # greatest calibrated share of wrong readings of a bit; the rule excludes a placement at 0.10
 Gate = tuple[str, tuple[int, ...]]
-FAMILIES: dict[str, Any] = {m.FAMILY: m for m in (kernel_echo_frames, kernel_label_shifts)}
+FAMILIES: dict[str, Any] = {m.FAMILY: m for m in (kernel_echo_frames, kernel_label_shifts, kernel_phase_correction)}
 
 
 def failures(
@@ -79,8 +80,12 @@ def failures(
             found.append(f"qubit {q} reads a prepared bit wrong in {wrong:.3f} of the shots")
     if not math.isclose(dt, rule.DT, rel_tol=1e-9):
         found.append(f"a dt of {dt} s")
-    if len(layouts) < rule.FEWEST:
-        found.append(f"{len(layouts)} placements, fewer than {rule.FEWEST}")
+    fewest = getattr(family, "FEWEST", rule.FEWEST)
+    if len(layouts) < fewest:
+        found.append(f"{len(layouts)} placements, fewer than {fewest}")
+    fixed = getattr(family, "LAYOUTS", None)
+    if fixed and sorted(map(tuple, layouts)) != sorted(fixed):
+        found.append(f"placements {layouts}, not those of the case")
     if len({q for layout in layouts for q in layout}) != sum(map(len, layouts)):
         found.append("two placements share a qubit")
     for layout in layouts:

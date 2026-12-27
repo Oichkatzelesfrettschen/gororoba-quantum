@@ -1,0 +1,135 @@
+"""Kernel circuits on ibm_kingston with a virtual Z that opposes one phase error, at four sizes.
+
+The job of 2026-12-27 found that one Z phase of about -0.14 rad on qubit 53 at each cz with qubit 39 makes half of the
+frame shifts of the sign contrast on that placement. These circuits are those of kernel_label_shifts with
+rz(+phi) on wire 0 after each cz between wires 0 and 1. The rz takes no time, so the arms share every sx, x and cz. The
+placement [53, 39, 54, 52, 33, 55] holds qubit 53 on wire 0 and qubit 39 on wire 1; the two other placements carried no
+such phase and are the control, on which the same rz is an error.
+
+Every form (the identity frame and random Pauli frames) runs at each phi and both signs. A block holds one form, its
+eight circuits in their own random order, and the blocks run in a random order, so that no arm keeps a place in the job.
+"""
+
+from __future__ import annotations
+
+import functools
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from qiskit import QuantumCircuit
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import kernel_echo_frames as base  # noqa: E402
+import parallel  # noqa: E402
+import qrng_seeds  # noqa: E402
+from experiments import Group, Member  # noqa: E402
+from kernel_echo_frames import (  # noqa: E402, F401
+    CEILING_SECONDS,
+    CZ_DT,
+    EDGES,
+    PLACEMENT_FLOOR,
+    READ,
+    REP_DELAY_SECONDS,
+    RESERVE_SECONDS,
+    SHOTS,
+    SIGNS,
+    SX_DT,
+)
+
+FAMILY = "kernel_phase_correction"
+OPERAND, KIND = "e1pie26", "cplx"
+PHASES = (0.0, 0.08, 0.16, 0.24)  # rad of the correction
+FORMS = 8  # form 0 is the identity frame, forms 1 to 7 are random
+PAIR = (0, 1)  # wires of the coupler that the correction follows
+LAYOUTS = ((53, 39, 54, 52, 33, 55), (67, 68, 66, 57, 69, 65), (83, 96, 82, 84, 103, 81))
+REPLICAS = FEWEST = len(LAYOUTS)
+FRAME_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#0"
+# Every qubit of ibm_kingston but those of LAYOUTS, so that the runner places the circuits there and nowhere else.
+EXCLUDED = frozenset(range(156)) - {q for layout in LAYOUTS for q in layout}
+
+
+def name_of(sign: str, arm: int, form: int) -> str:
+    return f"{OPERAND}-{sign}-p{arm}-f{form}"
+
+
+def corrected(circuit: QuantumCircuit, phase: float, name: str) -> QuantumCircuit:
+    """circuit with rz(phase) on wire 0 after each cz between the wires of PAIR."""
+    out = QuantumCircuit(circuit.num_qubits, circuit.num_clbits, name=name, metadata=dict(circuit.metadata))
+    for step in circuit.data:
+        out.append(step.operation, step.qubits, step.clbits)
+        wires = sorted(circuit.find_bit(q).index for q in step.qubits)
+        if step.operation.name == "cz" and tuple(wires) == PAIR:
+            out.rz(phase, PAIR[0])
+    return out
+
+
+def built(item: tuple[str, int]) -> list[QuantumCircuit]:
+    """All circuits of one sign: the arms of a form share its frame."""
+    sign, seed = item
+    source, draws = base.source_of(KIND, sign), np.random.default_rng(seed)
+    out = []
+    for form in range(FORMS):
+        plain = base.scheduled(base.steps_of(source.circuit, draws if form else None), True, "plain")
+        out += [corrected(plain, phase, name_of(sign, arm, form)) for arm, phase in enumerate(PHASES)]
+    return out
+
+
+@functools.cache
+def design() -> tuple[QuantumCircuit, ...]:
+    """The design in sending order."""
+    base.map_templates()
+    draws = np.random.default_rng(qrng_seeds.resolve(FRAME_SEED)[0])
+    seeds = [int(v) for v in draws.integers(2**31, size=len(SIGNS))]
+    rows = [c for part in parallel.ordered_map(built, list(zip(SIGNS, seeds, strict=True)), min_items=1) for c in part]
+    out = []
+    for form in draws.permutation(FORMS):
+        mine = [c for c in rows if c.name.endswith(f"-f{form}")]
+        out += [mine[n] for n in draws.permutation(len(mine))]
+    return (base.readout(0, 0), *out, base.readout(1, 0))
+
+
+def circuits() -> list[QuantumCircuit]:
+    """Copies of the design, which takes seconds to build and which live_run asks for more than once."""
+    return [c.copy() for c in design()]
+
+
+def exposure_holds(args: Any) -> bool:
+    """Whether live_run's parsed flags are the exposure that the written case prices."""
+    fixed = {
+        "backends": ["ibm_kingston"],
+        "max_replicas": REPLICAS,
+        "shots": SHOTS,
+        "rep_delay": REP_DELAY_SECONDS,
+        "max_execution_seconds": CEILING_SECONDS,
+        "max_total_execution_seconds": CEILING_SECONDS,
+        "reserve_seconds": RESERVE_SECONDS,
+        "exclude_qubits": {"ibm_kingston": EXCLUDED},
+    }
+    return not (args.dd or args.twirl or args.isolated_reference or getattr(args, "pub_shots", None)) and all(
+        getattr(args, name) == value for name, value in fixed.items()
+    )
+
+
+def group() -> Group:
+    wires = {s: base.source_of(KIND, s).selector for s in SIGNS}
+    laws = {c.name: base.law(c) for c in design()}
+
+    def exact(circuit: QuantumCircuit) -> np.ndarray:
+        return laws[circuit.name]
+
+    def summarize(dist: dict[str, Any]) -> dict[str, float]:
+        """The difference of the selector between the two signs, by arm."""
+        out = {}
+        for arm in range(len(PHASES)):
+            zero = {
+                s: np.mean([base.selector_zero(v, wires[s]) for k, v in dist.items() if f"-{s}-p{arm}-" in k])
+                for s in SIGNS
+            }
+            out[f"{OPERAND}_p{arm}_contrast"] = float(zero["plus"] - zero["minus"])
+        return out
+
+    members = tuple(Member(c.name, c, exact(c)) for c in circuits())
+    return Group(FAMILY, members, summarize, replica_floor=PLACEMENT_FLOOR)

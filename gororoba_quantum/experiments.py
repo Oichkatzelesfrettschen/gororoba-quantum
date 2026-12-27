@@ -519,6 +519,7 @@ def standalone_campaign_groups() -> list[Group]:
     import grover4_depth
     import kernel_echo_frames
     import kernel_label_shifts
+    import kernel_phase_correction
     import selector_response
     from conditional_ramsey import conditional_ramsey_group
     from crossed_tile_template import crossed_group
@@ -582,6 +583,7 @@ def standalone_campaign_groups() -> list[Group]:
         grover4_depth.group(),
         kernel_echo_frames.group(),
         kernel_label_shifts.group(),
+        kernel_phase_correction.group(),
         pathion_parallel_coset_group(),
         pathion_wide_coset_group(),
         pathion_wide_coset_d32_group(),

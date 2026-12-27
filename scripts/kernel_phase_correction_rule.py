@@ -1,0 +1,307 @@
+"""Whether one virtual Z removes the frame shifts of the sign contrast on ibm_kingston, and at which size.
+
+The circuits are those of gororoba_quantum/kernel_phase_correction.py. For one placement and one arm, the shift of a
+label is its sign contrast over the mean contrast of the circuit, and V is the mean square of the shift less one beyond
+the shots, over the random forms and both signs. Two readings give the size of the phase. The first fits
+a + b phi + c phi^2 to V over the four arms; its least value stands at the phase that the correction cancels. The second
+fits the noiseless model, one Z phase -theta on wire 0 at each cz with wire 1, so that an arm of correction phi plays
+rz(phi - theta), with a free damping of the shifts, to the shifts of every form and arm together.
+
+On the placement of qubit 53, in this order:
+  no test    V of the arm without correction is below LEAST_V;
+  corrects   the parabola has a least value in VERTEX with V at most FALL of V without correction, and theta lies in
+             THETA;
+  refuted    theta is below ABSENT;
+  open       else.
+The control holds if on both other placements theta is below ABSENT in size and V of the last arm exceeds V of the
+arm without correction by RISE. A reading of the first placement counts only if the control holds.
+
+--simulate draws jobs: the model's shifts, a further variance drawn anew for each form, sign and label, either once for
+all arms or for each circuit, and binomial shots.
+
+Usage: "$PYTHON" scripts/kernel_phase_correction_rule.py RUN [--out FILE | --check FILE]
+       "$PYTHON" scripts/kernel_phase_correction_rule.py --simulate [--out FILE | --check FILE]
+"""
+
+from __future__ import annotations
+
+import argparse
+import functools
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any, NamedTuple
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [
+    str(ROOT / "scripts"),
+    str(ROOT / "gororoba_quantum"),
+    str(ROOT / "docs/evidence/kingston-frame-angle"),
+]
+import frame_angle as search  # noqa: E402
+import kernel_echo_frames_rule as first_rule  # noqa: E402
+import kernel_label_shifts_rule as label_rule  # noqa: E402
+
+import kernel_echo_frames as earlier  # noqa: E402
+import kernel_phase_correction as family  # noqa: E402
+import parallel  # noqa: E402
+import qrng_seeds  # noqa: E402
+
+Array = np.ndarray[Any, np.dtype[Any]]
+LEAST_V = 0.03  # at 53 without correction; 0.079 in the job of 2026-12-27
+VERTEX = (0.07, 0.27)
+FALL = 0.7
+THETA = (0.09, 0.25)
+ABSENT = 0.06
+RISE = 0.01
+ASSIGNED, LEAST_CONTRAST = first_rule.ASSIGNED, label_rule.LEAST_CONTRAST
+LABELS = 32
+DELTAS = np.round(np.arange(-0.40, 0.4501, 0.01), 2)
+THETAS = np.round(np.arange(-0.12, 0.3401, 0.01), 2)
+PHI = np.array(family.PHASES)
+SIGN_NAMES = family.SIGNS
+PLAN_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#3"
+TRIALS = 1000
+
+
+@functools.cache
+def model() -> Array:
+    """Shifts of the noiseless model by sign, form, delta and label."""
+    rows = {c.name: c for c in family.design()}
+    name = search.NAMES.index("Z on the first at CZ 0-1")
+    angles = np.zeros((len(DELTAS), len(search.NAMES)))
+    angles[:, name] = DELTAS
+    out = []
+    for sign in SIGN_NAMES:
+        ideal = earlier.law(earlier.source_of(family.KIND, sign).circuit)
+        per_form = []
+        for form in range(family.FORMS):
+            circuit = rows[family.name_of(sign, 0, form)]
+            gates, bits = [], {}
+            for step in circuit.data:
+                wires = tuple(circuit.find_bit(q).index for q in step.qubits)
+                op = step.operation.name
+                if op == "measure":
+                    bits[wires[0]] = circuit.find_bit(step.clbits[0]).index
+                elif op in ("rz", "sx", "x", "cz"):
+                    gates.append((op, wires, float(step.operation.params[0]) if op == "rz" else 0.0))
+            per_form.append(search.shifts((gates, bits, ideal), angles))
+        out.append(per_form)
+    return np.asarray(out)
+
+
+def shifted(right: Array, wrong: Array) -> tuple[Array, Array]:
+    """Shift and shot variance from counts by sign, form, arm and label."""
+    contrast = (right - wrong) / (right + wrong)
+    mean = contrast.mean(-1, keepdims=True)
+    noise = (1 - contrast**2) / (right + wrong - 1) / mean**2
+    return contrast / mean, noise.mean(-1)
+
+
+def variances(shift: Array, noise: Array) -> Array:
+    """V by arm over the random forms and both signs, from arrays by sign, form and arm."""
+    return np.asarray((((shift - 1) ** 2).mean(-1) - noise)[:, 1:].mean((0, 1)))
+
+
+def parabola(v: Array) -> tuple[float | None, float]:
+    """(phi of the least value, the value there) of the fit to V by arm; none if the curvature is not positive."""
+    c, b, a = np.polyfit(PHI, v, 2)
+    if c <= 0:
+        return None, float(v.min())
+    vertex = float(-b / (2 * c))
+    return vertex, float(a + b * vertex + c * vertex**2)
+
+
+def fitted(shift: Array) -> tuple[float, float]:
+    """(theta, damping) of the model fit to the shifts by sign, form, arm and label."""
+    laws = model()
+    seen = shift - 1
+    best = (math.inf, 0.0, 0.0)
+    for theta in THETAS:
+        index = [int(np.argmin(np.abs(DELTAS - (phi - theta)))) for phi in PHI]
+        want = laws[:, :, index] - 1
+        scale = float(np.clip((want * seen).sum() / max(float((want**2).sum()), 1e-12), 0.0, 1.5))
+        miss = float(((scale * want - seen) ** 2).sum())
+        if miss < best[0]:
+            best = (miss, float(theta), scale)
+    return best[1], best[2]
+
+
+def placement(right: Array, wrong: Array) -> dict[str, Any]:
+    shift, noise = shifted(right, wrong)
+    v = variances(shift, noise)
+    vertex, least = parabola(v)
+    theta, scale = fitted(shift)
+    identity = (((shift - 1) ** 2).mean(-1) - noise)[:, 0].mean(0)
+    return {
+        "v_by_arm": [round(float(x), 4) for x in v],
+        "contrast_by_arm": [
+            round(float(x), 4) for x in ((right - wrong).sum(-1) / (right + wrong).sum(-1)).mean((0, 1))
+        ],
+        "identity_v_by_arm": [round(float(x), 4) for x in identity],
+        "vertex": None if vertex is None else round(vertex, 3),
+        "v_at_vertex": round(least, 4),
+        "theta": round(theta, 3),
+        "damping": round(scale, 3),
+    }
+
+
+def judge(places: list[dict[str, Any]]) -> dict[str, Any]:
+    """Reading of the three placements in the order of family.LAYOUTS."""
+    own, controls = places[0], places[1:]
+    v0 = own["v_by_arm"][0]
+    vertex = own["vertex"]
+    if v0 < LEAST_V:
+        reading = "no test"
+    elif (
+        vertex is not None
+        and VERTEX[0] <= vertex <= VERTEX[1]
+        and own["v_at_vertex"] <= FALL * v0
+        and THETA[0] <= own["theta"] <= THETA[1]
+    ):
+        reading = "corrects"
+    elif own["theta"] < ABSENT:
+        reading = "refuted"
+    else:
+        reading = "open"
+    held = all(abs(p["theta"]) < ABSENT and p["v_by_arm"][-1] - p["v_by_arm"][0] >= RISE for p in controls)
+    return {"reading": reading, "control_holds": held}
+
+
+def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int]]:
+    """The digest of the counts and, per layout, right and wrong signs by sign, form, arm and label."""
+    data = (run / "collect.json").read_bytes()
+    head, *groups = json.loads(data)
+    if len(groups) != 1 or groups[0]["group"] != family.FAMILY:
+        raise ValueError(f"groups {[g['group'] for g in groups]}")
+    if void := first_rule.custody(head, groups[0]["executed"]):
+        raise ValueError(f"void: {'; '.join(void)}")
+    record = json.loads((run / "record.json").read_text(encoding="utf-8"))["groups"][0]
+    layouts = tuple(tuple(r["initial_layout"]) for r in record["replicas"])
+    if sorted(layouts) != sorted(family.LAYOUTS):
+        raise ValueError(f"void: placements {layouts}")
+    counts = first_rule.collected(groups[0], {c.name for c in family.design()})
+    ideal = {s: earlier.law(earlier.source_of(family.KIND, s).circuit) for s in SIGN_NAMES}
+    out: list[tuple[Array, Array] | None] = []
+    left_out = []
+    for place, layout in enumerate(family.LAYOUTS):
+        one = counts[layouts.index(layout)]
+        sides = [
+            [
+                [label_rule.signed(one[family.name_of(s, arm, f)], ideal[s]) for arm in range(len(PHI))]
+                for f in range(family.FORMS)
+            ]
+            for s in SIGN_NAMES
+        ]
+        right, wrong = (np.array([[[a[k] for a in f] for f in s] for s in sides]) for k in (0, 1))
+        level = float(((right - wrong).sum(-1) / (right + wrong).sum(-1))[..., 0].mean())  # without correction
+        if min(first_rule.assignment(one, 1)) < ASSIGNED or level < LEAST_CONTRAST:
+            left_out.append(place)
+            out.append(None)
+        else:
+            out.append((right, wrong))
+    if 0 in left_out or len(left_out) > 1:
+        raise ValueError(f"void: placements {left_out} left out")
+    return hashlib.sha256(data).hexdigest(), out, left_out
+
+
+def analyze(run: Path) -> dict[str, Any]:
+    digest, counts, left_out = read(run)
+    places = [placement(*c) for c in counts if c is not None]
+    named = [list(layout) for n, layout in enumerate(family.LAYOUTS) if n not in left_out]
+    rows = [{"qubit_of_wire": q, **p} for q, p in zip(named, places, strict=True)]
+    head = {"run": run.name, "collect_sha256": digest, "excluded_placements": left_out}
+    return {"schema": "kernel-phase-correction-v1", **head, "placements": rows, **judge(places)}
+
+
+class Case(NamedTuple):
+    theta: float
+    damping: float
+    rest: float  # variance beyond the model
+    shared: bool  # one draw for all arms of a form and sign
+    level: float
+
+
+# The placement of 53 in the job of 2026-12-27: V 0.079, contrast 0.393. The noiseless fit gave 0.14 and left 0.45 of V.
+CENTER = {
+    "phase 0.14, rest 0.036 shared": Case(0.14, 1.0, 0.036, True, 0.39),
+    "phase 0.14, rest 0.036 anew": Case(0.14, 1.0, 0.036, False, 0.39),
+    "phase 0.20 damped 0.75, rest 0.036 shared": Case(0.20, 0.75, 0.036, True, 0.39),
+    "phase 0.10, rest 0.036 shared": Case(0.10, 1.0, 0.036, True, 0.39),
+    "no phase, variance 0.079 shared": Case(0.0, 1.0, 0.079, True, 0.39),
+    "no phase, variance 0.079 anew": Case(0.0, 1.0, 0.079, False, 0.39),
+}
+CONTROLS = {
+    "quiet 67": Case(0.0, 1.0, 0.004, True, 0.36),
+    "quiet 83": Case(0.0, 1.0, 0.008, True, 0.38),
+}
+SHOTS_PER_LABEL = family.SHOTS // LABELS
+
+
+def drawn(case: Case, draws: np.random.Generator) -> dict[str, Any]:
+    laws = model()
+    index = [int(np.argmin(np.abs(DELTAS - (phi - case.theta)))) for phi in PHI]
+    want = 1 + case.damping * (laws[:, :, index] - 1)
+    shape = (len(SIGN_NAMES), family.FORMS, 1 if case.shared else len(PHI), LABELS)
+    p = np.clip((1 + case.level * (want + math.sqrt(case.rest) * draws.normal(size=shape))) / 2, 0, 1)
+    right = draws.binomial(SHOTS_PER_LABEL, p)
+    return placement(right, SHOTS_PER_LABEL - right)
+
+
+def trial(item: tuple[str, int]) -> dict[str, Any]:
+    name, seed = item
+    draws = np.random.default_rng(seed)
+    places = [drawn(CENTER[name], draws), *(drawn(c, draws) for c in CONTROLS.values())]
+    return {**judge(places), "places": places}
+
+
+def quantiles(values: list[float]) -> list[float]:
+    return [values[int(q * (len(values) - 1))] for q in (0.05, 0.5, 0.95)] if values else []
+
+
+def simulate(trials: int = TRIALS) -> dict[str, Any]:
+    draws = np.random.default_rng(qrng_seeds.resolve(PLAN_SEED)[0])
+    out: dict[str, Any] = {}
+    for name in CENTER:
+        rows = parallel.ordered_map(trial, [(name, int(v)) for v in draws.integers(2**31, size=trials)], min_items=1)
+        readings = [r["reading"] for r in rows]
+        theta = sorted(r["places"][0]["theta"] for r in rows)
+        vertex = sorted(r["places"][0]["vertex"] for r in rows if r["places"][0]["vertex"] is not None)
+        out[name] = {
+            "readings": {k: round(readings.count(k) / trials, 3) for k in ("corrects", "refuted", "open", "no test")},
+            "control_holds": round(sum(r["control_holds"] for r in rows) / trials, 3),
+            "theta_5_50_95": quantiles(theta),
+            "vertex_5_50_95": quantiles(vertex),
+            "v_by_arm_mean": [round(float(x), 4) for x in np.mean([r["places"][0]["v_by_arm"] for r in rows], 0)],
+        }
+    return {"schema": "kernel-phase-correction-power-v1", "seed": PLAN_SEED, "trials": trials, "cases": out}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("run", type=Path, nargs="?")
+    source.add_argument("--simulate", action="store_true")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--out", type=Path)
+    choice.add_argument("--check", type=Path)
+    args = parser.parse_args()
+    text = json.dumps(simulate() if args.simulate else analyze(args.run), indent=1) + "\n"
+    if args.check:
+        if args.check.read_text(encoding="utf-8") != text:
+            print(f"{args.check.name}: differs", file=sys.stderr)
+            return 1
+        print(f"{args.check.name}: recomputed")
+    elif args.out:
+        args.out.write_text(text, encoding="utf-8")
+    else:
+        print(text, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

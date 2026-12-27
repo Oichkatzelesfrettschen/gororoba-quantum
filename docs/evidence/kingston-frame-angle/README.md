@@ -39,6 +39,18 @@ That the choice of the frame, kept as a label, returns the coherent error is kno
 
 A job on the coupler 53–39 with the correction on and off, with a prediction: the variance of the shifts at 53 falls by about half with it. Without shots: the same search on retained kernel jobs that used this coupler.
 
+## The same search on the job of 2026-12-26
+
+[`frame_angle_echo.py`](frame_angle_echo.py) applies the search to the other retained job with random frames, on five
+placements that hold none of the coupler 53-39. No other retained kernel job of this machine plays a cz between those
+two qubits (the isa.qpy of the collected kernel jobs were read). The [prediction](PREDICTION_echo.md) was committed
+before the script read the shots; the job had been read before, so the search is exploratory.
+
+No placement carries one angle. With an echo the variance of the shifts is 0.004 to 0.050 and R2 on the frames left out
+is -0.22 to -0.01; without it, -0.11 to 0.13. The prediction, at most one of five, holds. A planted phase of -0.14 rad
+is found in every draw of the simulation (`power_echo.json`); a phase much smaller than that was not drawn, and each
+random frame of that job ran once.
+
 ## Replay
 
 ```sh

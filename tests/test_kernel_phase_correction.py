@@ -1,0 +1,141 @@
+"""The phase correction circuits and their readings (scripts/kernel_phase_correction_rule.py)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from qiskit import QuantumCircuit
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_echo_frames_check as check  # noqa: E402
+import kernel_phase_correction_rule as rule  # noqa: E402
+
+import kernel_echo_frames as earlier  # noqa: E402
+import kernel_phase_correction as family  # noqa: E402
+import qrng_seeds  # noqa: E402
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+def with_fault(circuit: QuantumCircuit, phase: float) -> QuantumCircuit:
+    """The device's fault: rz(-phase) on wire 0 at each cz between the wires of PAIR, written apart from corrected."""
+    out = QuantumCircuit(circuit.num_qubits, circuit.num_clbits)
+    for step in circuit.data:
+        out.append(step.operation, step.qubits, step.clbits)
+        if step.operation.name == "cz" and {circuit.find_bit(q).index for q in step.qubits} == {0, 1}:
+            out.rz(-phase, 0)
+    return out
+
+
+def test_the_correction_cancels_the_planted_fault_and_nothing_else_of_the_circuit_moves() -> None:
+    rows = {c.name: c for c in family.circuits()}
+    require(len(rows) == 66, f"{len(rows)} circuits")
+    for sign in family.SIGNS:
+        want = earlier.law(earlier.source_of(family.KIND, sign).circuit)
+        for form in range(family.FORMS):
+            base_arm = rows[family.name_of(sign, 0, form)]
+            require(np.allclose(earlier.law(base_arm), want, atol=1e-9), base_arm.name)
+            for arm, phase in enumerate(family.PHASES):
+                circuit = rows[family.name_of(sign, arm, form)]
+                require(np.allclose(earlier.law(with_fault(circuit, phase)), want, atol=1e-9), circuit.name)
+                gates = [(s.operation.name, s.qubits) for s in circuit.data if s.operation.name != "rz"]
+                plain = [(s.operation.name, s.qubits) for s in base_arm.data if s.operation.name != "rz"]
+                require(gates == plain, f"{circuit.name} plays other gates than the arm without correction")
+    moved = rows[family.name_of("plus", 2, 1)]
+    played = [
+        s for s in moved.data if s.operation.name == "cz" and {moved.find_bit(q).index for q in s.qubits} == {0, 1}
+    ]
+    added = [s for s in moved.data if s.operation.name == "rz" and float(s.operation.params[0]) == family.PHASES[2]]
+    require(len(added) == len(played) > 0, f"{len(added)} rz of the correction for {len(played)} cz")
+
+
+def test_every_block_holds_one_frame_at_every_arm_and_sign() -> None:
+    rows = [c.name for c in family.design()]
+    require(rows[0].startswith(family.READ) and rows[-1].startswith(family.READ), "readout circuits")
+    forms = []
+    for start in range(1, 65, 8):
+        block = rows[start : start + 8]
+        require(len({n.rsplit("-", 1)[1] for n in block}) == 1, f"frames of one block: {block}")
+        require(len({(n.split("-")[1], n.split("-")[2]) for n in block}) == 8, f"arms of one block: {block}")
+        forms.append(block[0].rsplit("-", 1)[1])
+    require(len(set(forms)) == family.FORMS and forms != sorted(forms), "blocks in their sending order")
+
+
+@pytest.mark.parametrize(
+    ("phase", "rest", "reading", "control"),
+    [(0.14, 0.036, "corrects", True), (0.0, 0.079, "refuted", True), (0.14, 0.0, "corrects", True)],
+)
+def test_readings_of_planted_jobs(phase: float, rest: float, reading: str, control: bool) -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#4")[0])
+    case = rule.Case(phase, 1.0, rest, True, 0.39)
+    places = [rule.drawn(case, draws), *(rule.drawn(c, draws) for c in rule.CONTROLS.values())]
+    found = rule.judge(places)
+    require(found == {"reading": reading, "control_holds": control}, f"{found} {places[0]}")
+
+
+def test_a_control_with_the_same_phase_fails_the_control() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#5")[0])
+    case = rule.Case(0.14, 1.0, 0.036, True, 0.39)
+    places = [rule.drawn(case, draws) for _ in family.LAYOUTS]
+    require(not rule.judge(places)["control_holds"], str(places[1]))
+
+
+def record_of(layouts: list[list[int]]) -> dict[str, Any]:
+    members = [c.name for c in family.circuits()]
+    placed = sorted(q for layout in layouts for q in layout)
+    pubs = [
+        {
+            "backend": "ibm_kingston",
+            "kind": "static",
+            "target_gate_lower_bound_dt": 100,
+            "components": [{"member": m, "physical_qubits": placed}],
+        }
+        for m in members
+    ]
+    return {
+        "shots": family.SHOTS,
+        "policy": {
+            "rep_delay_seconds": family.REP_DELAY_SECONDS,
+            "dd": False,
+            "twirl": False,
+            "max_execution_seconds": family.CEILING_SECONDS,
+            "design": {
+                "max_total_execution_seconds": family.CEILING_SECONDS,
+                "reserve_seconds": family.RESERVE_SECONDS,
+            },
+        },
+        "execution_pubs": pubs,
+        "groups": [
+            {
+                "group": family.FAMILY,
+                "calibration_fingerprint": {f"e{a}:{q}": 0.01 for q in placed for a in ("01", "10")},
+                "tile_template": {
+                    "assignments": [{"initial_layout": x, "template_on_couplers": True} for x in layouts]
+                },
+            }
+        ],
+    }
+
+
+def test_the_check_admits_the_placements_of_the_case_and_refuses_a_turned_one() -> None:
+    length: dict[tuple[str, tuple[int, ...]], int] = {}
+    for a in range(156):
+        length[("sx", (a,))] = length[("x", (a,))] = family.SX_DT
+        for b in range(156):
+            length[("cz", (a, b))] = family.CZ_DT
+    names = {c.name for c in family.circuits()}
+    layouts = [list(x) for x in family.LAYOUTS]
+    good = check.failures(record_of(layouts), length, 4e-9, names, family)
+    require(not good, str(good))
+    # The automorphism of the spider that would put the correction on the coupler 53-54.
+    turned = [[53, 54, 39, 52, 55, 33], *layouts[1:]]
+    found = check.failures(record_of(turned), length, 4e-9, names, family)
+    require(any("not those of the case" in line for line in found), str(found))
