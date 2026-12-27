@@ -63,11 +63,11 @@ if __name__ == "__main__":
             )
     one = np.mean(list(K.values())) * np.hypot(1 / known["g"][0], 1 / known["r"][0])
     D.append((known["g"][1] - known["r"][1], one, known["g"][2] - known["r"][2], one))
-    D = np.array(D)
+    table = np.array(D)
     for i, n in ((0, "east"), (2, "north")):
-        ww = 1 / D[:, i + 1] ** 2
+        ww = 1 / table[:, i + 1] ** 2
         print(
             "g minus r",
             n,
-            f"detected seasons and PO175: {(D[:, i] * ww).sum() / ww.sum():.2f} +- {ww.sum() ** -0.5:.2f}",
+            f"detected seasons and PO175: {(table[:, i] * ww).sum() / ww.sum():.2f} +- {ww.sum() ** -0.5:.2f}",
         )

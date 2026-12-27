@@ -26,3 +26,12 @@ The combined head reproduces 25 tests, two subtests, all 20 tables,
 and all 12 mutants. Against the newer baseline, three fresh-process
 alternating runs have medians of 0.711 and 0.613 seconds. The rank
 import and immutable Walsh cache are also present in the baseline.
+
+The hosted Codex round on `67ed94707` ends without a verdict after
+the base changes. Gemini Neon high reads the focused `9d95ae594`
+delta and finds no merge or numerical regression. The acting review
+checks the immutable cache storage and finds no callers of the deferred
+star-fit aliases. The direct solver stays qualified on the retained
+input. Extreme-scale floating-point warnings remain outside that
+qualification. The subsequent merge of main preserves the score and
+test bytes and keeps both entries in the review index.
