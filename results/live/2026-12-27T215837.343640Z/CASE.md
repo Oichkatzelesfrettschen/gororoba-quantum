@@ -61,7 +61,7 @@ the large V of the controls (about 1.3), with a phase of 0.14 it has 0.05.
 whatever the reading at 53.
 
 Reported beside them and deciding nothing: the least value of a parabola in phi through V, theta of a fit of the
-noiseless model (one Z phase with a free damping), V of the identity frame by arm and the mean contrast by arm. The
+noiseless model (one Z phase of -theta with a free damping, so theta has the sign opposite to the direct reading), V of the identity frame by arm and the mean contrast by arm. The
 parabola gives the size to use. Theta does not serve for that if a second coherent error is there.
 
 ## Prediction
@@ -77,16 +77,21 @@ arm with the lesser V is the size to use, not the parabola.
 
 ## Verdict and direct reading together
 
-The phase counts as present if the direct reading at 53 is -0.07 or less.
+The direct reading at 53, in rad per cz, has one of four states: **found** at -0.07 or less, **other sign** at 0.07 or more,
+**absent** between them, **not read** if the mean along x and y is shorter than 0.1.
 
-| Verdict | Phase present | Phase not present |
-|---|---|---|
-| corrects | the phase of the cz makes the shifts, and the rz removes them | contradiction: the rz lowers V for another reason; no claim on the gate |
-| refuted or no test | the phase is there and does not make the shifts: the reading of the earlier job was wrong or its cause has moved | the phase did not outlast the calibration; the earlier reading stays open |
-| open | the size to use is the direct reading | a small phase or another error; no claim |
+| Verdict | Found | Absent | Other sign |
+|---|---|---|---|
+| corrects | the phase of the cz makes the shifts, and the rz removes them | the phase needs the neighbors at work, or the rz lowers V for another reason; no claim on the gate alone | contradiction, no claim |
+| refuted or no test | the phase is there and does not make the shifts | the phase of qubit 53 did not outlast the calibration, and the earlier reading stays open; a phase on qubit 39 is not excluded, since the direct circuits do not see it | the calibration turned the phase, and the correction has the wrong sign |
+| open | the direct reading is the size to use | a small phase or another error; no claim | as refuted |
+
+With **control failed** nothing is claimed on the kernel, and the direct reading stands alone. With **not read** the verdict stands
+alone, with the limits that V has.
 
 The gates of the direct circuits stand in a row with idle neighbors, those of the kernel beside other gates. A phase that needs
-the neighbors would show in V alone. An offset of 10 kHz in the frequency of qubit 53 adds 0.004 rad per cz.
+the neighbors would show in V alone, and the job cannot tell it from another cause of the fall. An offset of 10 kHz in the frequency of qubit 53 adds 0.004 rad per cz. The direct
+circuits run in the first two seconds of the job, so a drift during it is not read. The angle is unique up to 0.78 rad per cz.
 
 ## What the noise model reads
 
@@ -166,7 +171,7 @@ All seeds are entries of the ANU draw `draw-2026-12-27T195713Z.json`: 0 for the 
 transpiler and the simulator of the plan, 3 for the power simulation, 4 to 6 for the tests. `record.json` is the dry run
 of 2026-12-27T21:58Z. In the compiled circuits every cz between the two qubits, on every placement and in every arm, is
 followed by the rz of that arm, and the direct circuits hold their 0, 4 or 16 cz; the check before sending reads both again.
-Five readers reviewed the case in three rounds, and the verdict was rebuilt twice, before any shot
+Five readers reviewed the case in four rounds, and the verdict was rebuilt twice, before any shot
 ([record](../../../docs/archive/reviews/kingston-phase-correction-case/README.md)).
 
 ## Commands

@@ -278,6 +278,9 @@ def test_the_check_reads_the_repeated_cz() -> None:
             if step.operation.name not in ("measure", "barrier"):
                 whole.append(step.operation, [layout[row.find_bit(q).index] for q in step.qubits])
     require(not family.compiled_failures(record, [whole]), "the circuit of the case")
+    lone = whole.copy()
+    del lone.data[next(n for n, s in enumerate(lone.data) if s.operation.name == "x")]
+    require(len(family.compiled_failures(record, [lone])) == 1, "qubit 39 left in 0")
     del whole.data[next(n for n, s in enumerate(whole.data) if s.operation.name == "cz")]
     require(len(family.compiled_failures(record, [whole])) == 2, "a cz less on one placement")
 
@@ -303,7 +306,9 @@ def test_a_whole_job_with_the_phase_at_53_reads_as_predicted(tmp_path: Path) -> 
     replicas = [{"initial_layout": list(x)} for x in layouts]
     (tmp_path / "record.json").write_text(json.dumps({"groups": [{"replicas": replicas}]}), encoding="utf-8")
     found = rule.analyze(tmp_path)
-    require(found["verdict"] == "corrects" and found["phase_present"] is True, str(found))
+    require(found["verdict"] == "corrects" and found["phase"] == "found", str(found))
+    states = [rule.state_of(z) for z in (-0.14, 0.0, 0.14, None)]
+    require(states == ["found", "absent", "other sign", "not read"], str(states))
     phases = [p["direct"]["z"] for p in found["placements"]]
     require(abs(phases[0] + 0.14) < 0.005 and max(map(abs, phases[1:])) < 0.005, str(phases))
     require([p["qubit_of_wire"][0] for p in found["placements"]] == [53, 67, 109], str(found))

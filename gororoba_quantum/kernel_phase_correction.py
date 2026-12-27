@@ -184,6 +184,10 @@ def compiled_failures(record: dict[str, Any], compiled: Sequence[QuantumCircuit]
                 plays = [s[0] for s in own if s[0] != "measure"]
                 turn, wanted = ["rz", "sx", "rz"], int(member.split("-")[2][1:])
                 close = ["rz", *turn] if member.endswith("-y") else turn
+                partner = [s[0] for s in steps if second in s[1] and s[0] not in ("cz", "measure")]
+                flip = ["x"] * int(member.split("-")[1][1:])
+                if partner != flip:
+                    found.append(f"{member}: {second} plays {partner} beside the cz, not {flip}")
                 if plays != [*turn, *["cz"] * wanted, *close] or len(after) != wanted:
                     found.append(f"{member}: {first} plays {len(after)} cz with {second}, not {wanted} in a row")
             elif any(s is None or s[0] != "rz" or abs(s[2] - phase) > 1e-9 for s in after):

@@ -45,3 +45,20 @@ On commit eac8fad8c. Votes: send, proceed, and fix first for the extra rz. GLM r
 | The variance of the control at 67 was measured with qubit 68 on wire 1 (OpenCode) | confirmed | stated |
 
 The older jobs led to the question that no reader asked: why not read the angle itself? Twelve short circuits now repeat the cz with qubit 53 in a superposition. In the first dry run the compiler removed those gates, whose pairs are the identity, and the new check refused the plan; the circuits now carry the contract that keeps them.
+
+## Fourth round, on the direct reading: agy (Neon low) and Mistral 5 Flash through vibe (max)
+
+On commit c0d4f9188. Each wrote its own simulation of the two qubits. Both recover planted Z and ZZ phases with their sign, up to 0.30 rad; the worst error they planted, an offset of 20 kHz, moves the reading by 0.011 rad at most. Votes: proceed, and fix first for the table. The circuits did not change after this round.
+
+| Finding | Verdict | Change |
+|---|---|---|
+| A phase of the other sign counts as "not present" (both) | confirmed | four states: found, other sign, absent, not read |
+| "Corrects" without a direct phase is called a contradiction, though a phase may need the neighbors at work (both) | confirmed | reworded |
+| The table lacks "control failed" and a reading without an angle (both) | confirmed | added |
+| A phase on qubit 39 does not show in the direct circuits (Mistral) | confirmed | stated |
+| Theta has the sign opposite to the direct reading (Mistral) | confirmed | stated |
+| The check does not read the x on qubit 39 (agy) | confirmed | it does, with a test |
+| No shots left after the selection on qubit 39 would divide by zero (agy) | confirmed | reads "not read" |
+| Drift during the job is not read by circuits at its start (Mistral) | true | stated |
+
+The contract file of the case still held the first rule, on theta. It now states the rule of the script.

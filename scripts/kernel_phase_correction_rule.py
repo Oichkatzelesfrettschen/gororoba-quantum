@@ -17,7 +17,8 @@ the control holds, and "control failed" if not.
 
 The phase itself is read by the circuits that repeat the cz 0, 4 and 16 times with the first qubit in a superposition:
 the angle per cz, for the second qubit in 0 and in 1. Their mean is the Z phase of the first qubit, and half their
-difference the ZZ phase. The phase is present if that mean is at most PRESENT. It separates what a verdict leaves open.
+difference the ZZ phase. Its state is "found" at -PRESENT or less, "other sign" at
+PRESENT or more, "absent" between them and "not read" without an angle. It separates what a verdict leaves open.
 
 Two sizes of the phase are reported beside it and decide nothing: the least value of a parabola in phi through V, and
 theta of a fit of the noiseless model, one Z phase -theta on wire 0 at each cz with wire 1 with a free damping. A second
@@ -62,7 +63,7 @@ Array = np.ndarray[Any, np.dtype[Any]]
 LEAST_V = 0.03  # at 53 without correction; 0.079 in the job of 2026-12-27
 FALL = 0.7
 HALF = 0.5
-PRESENT = -0.07  # rad per cz; the job of 2026-12-27 fits -0.14, and -0.20 with a free damping
+PRESENT = 0.07  # rad per cz, in size; the job of 2026-12-27 fits -0.14, and -0.20 with a free damping
 LEAST_LENGTH = 0.1  # of the mean along x and y, below which its angle is not read
 VERDICTS = ("corrects", "refuted", "open", "no test", "control failed")
 RIVALS = (
@@ -158,7 +159,8 @@ def direct(counts: dict[str, Array]) -> dict[str, Any]:
             sides = []
             for axis in "xy":
                 law = np.where(second == bit, counts[family.direct_name(bit, repeats, axis)], 0)
-                sides.append((float((law * (1 - 2 * first)).sum() / law.sum()), float(law.sum())))
+                kept = max(float(law.sum()), 1.0)
+                sides.append((float((law * (1 - 2 * first)).sum() / kept), kept))
             points.append(complex(sides[0][0], sides[1][0]))
             spread.append(1 / (max(abs(points[-1]), 1e-9) * math.sqrt(min(sides[0][1], sides[1][1]))))
         lengths.append([round(abs(z), 4) for z in points])
@@ -175,6 +177,13 @@ def direct(counts: dict[str, Array]) -> dict[str, Any]:
         "error": round(math.hypot(*errors) / 2, 5),
         "length": lengths,
     }
+
+
+def state_of(z: float | None) -> str:
+    """What the direct reading says of the phase found on 2026-12-27."""
+    if z is None:
+        return "not read"
+    return "found" if z <= -PRESENT else "other sign" if z >= PRESENT else "absent"
 
 
 def placement(right: Array, wrong: Array) -> dict[str, Any]:
@@ -260,15 +269,13 @@ def analyze(run: Path) -> dict[str, Any]:
     named = [layouts[order[n]] for n in range(len(family.LAYOUTS)) if n not in left_out]
     kept = [p for n, p in enumerate(phases) if n not in left_out]
     rows = [{"qubit_of_wire": q, **p, "direct": d} for q, p, d in zip(named, places, kept, strict=True)]
-    z = phases[0]["z"]
-    present = None if z is None else z <= PRESENT
     head = {"run": run.name, "collect_sha256": digest, "excluded_placements": left_out}
     return {
         "schema": "kernel-phase-correction-v1",
         **head,
         "placements": rows,
         **judge(places),
-        "phase_present": present,
+        "phase": state_of(phases[0]["z"]),
     }
 
 
