@@ -162,3 +162,19 @@ Predict a positive score in both halves and at most six displaced scores at leas
 high as the whole score. Either violation fails the prediction. A failed coverage or
 plant check withholds the comparison. The offsets overlap, and this diagnostic on a
 known track cannot calibrate a blind search. Keep this epoch separate from sector 19.
+
+### Sector 86 coverage amendment
+
+The 96 by 64 pixel test withholds its score. The track reaches column -3.32 in local
+zero-based coordinates. Only nine of 42 bins after the gap fit all 65 footprints.
+The two sides retain 91 and 9 bins. The support check stops before the plant or score
+readout. Keep the failed test and the requirement of ten bins per side.
+
+Before inspecting the target, extend the lower-column side with one 64 by 68 pixel tile
+centered on the original left edge at (79.36760731, 39.62680241) degrees. Align by raw
+detector coordinates and cadence number. Require the same quality flags, spacecraft
+times within one second, finite pixels and identical flux in the overlap. Use the first
+tile's clock, bins, WCS and rows. Refit V2k30 on the wider rectangle and repeat the
+original rule unchanged. The extra columns should restore at least ten bins after the
+gap. Changing the rectangle can change its fitted temporal modes. The two footprints
+sample a single epoch.
