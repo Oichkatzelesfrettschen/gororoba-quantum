@@ -1,0 +1,23 @@
+{
+ "all_complete": {
+  "frames": 17,
+  "common_tracks": 50,
+  "max_home": 3.97336,
+  "controls_at_or_above": 4,
+  "upper_rank": null
+ },
+ "optical_only": {
+  "frames": 8,
+  "common_tracks": 220,
+  "max_home": 3.97336,
+  "controls_at_or_above": 5,
+  "upper_rank": 0.027149321266968326
+ },
+ "unavailable": [
+  "033_01_20230116205828.fits",
+  "033_01_20230116205853.fits",
+  "033_01_20230116205917.fits",
+  "033_01_20230116205950.fits"
+ ],
+ "scope": "Fixed positions. Secondary optical subset. The archive search remains incomplete."
+}
