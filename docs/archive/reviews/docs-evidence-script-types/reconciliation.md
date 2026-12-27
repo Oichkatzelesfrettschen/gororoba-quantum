@@ -35,3 +35,15 @@ starred sequences hold exactly two elements at their producers, that the anchore
 and that no digest file records a changed script; it ran three of the offline scripts, each exit 0. All five
 claims survived and it reported no finding. Its limits, as it states them: the gate on main was not rerun in
 that pass, and the eleven scripts that need image data or a card stay unexecuted.
+
+## Last reviewer
+
+The Advisor read both passes and the pull-request text at `022c8d848` and asked for no change to the code.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The text placed the single-test run "on main"; it ran on this branch | survives; fixed in the pull-request text |
+| 2 | Five changed scripts are offline, the passes ran four, and the text said "the offline scripts ran" | survives; fixed: `t4_analyze.py` ran in its main and its branch version on one retained stage-two run directory and printed byte-identical output (11 lines, exit 0 both) |
+| 3 | The pull-request checks leave the readers of `ci/gates.json` unrun | survives; run: `tests/ci/test_gate_derivations.py` and `tests/ci/test_manifest.py`, 11 passed |
+
+The gate on main is rerun after the merge, since main moved while this branch stood.
