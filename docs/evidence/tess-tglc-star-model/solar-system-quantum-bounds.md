@@ -291,10 +291,11 @@ At 190 bins the compression is 6.66 (109 tracks), 8.30 (509 tracks), 9.02 (1,201
 count: 6.19 (48), 7.54 (96), 9.20 (190), 12.58 (380).
 
 [solar-system-quantum-bounds-cost.json](solar-system-quantum-bounds-cost.json) records five alternating runs of each
-evaluator on 1,000 tracks of the 30 au bank over a $74 \times 178$ frame: median wall time 2.88 s for `shift_sum` and
-1.24 s for the tree (build included, threads of the worker budget, a loaded host), peak resident memory 247 MiB and
-1,831 MiB. On all 4,001 tracks the tree takes 20.2 s on one thread and 7.0 s on four, with equal output. Earlier runs of
-a one-thread tree on a loaded host read it slower than `shift_sum`, so the time ordering depends on host load. The stable result is the cost in memory, $7.4\times$. Timings are not
+evaluator on 1,000 tracks of the 30 au bank over a $74 \times 178$ frame: median wall time 1.82 s for `shift_sum` and
+0.85 s for the tree (build included), peak resident memory 246 MiB and 1,828 MiB. They were taken before the tree ran
+its patterns in threads. On a loaded host both read slower and in either order (3.4 to 6.1 s against 4.5 to 6.9 s with
+threads), so the time ordering depends on host load and stays unsettled. Outside the cost file, all 4,001 tracks took 20.2 s
+on one thread and 7.0 s on four in one pair of runs, and 22.1 s and 11.6 s in another, with equal output. The stable result is the cost in memory, $7.4\times$. Timings are not
 byte-checked.
 
 ### Ephemeris fit

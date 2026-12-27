@@ -196,10 +196,13 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
 
     def test_integer_stacks_do_not_wrap_at_the_width_of_the_input(self) -> None:
         tree = operator_factorization.build_dyadic_track_tree(np.zeros((1, 2), int), np.zeros((1, 2), int))
-        for kind in (np.int8, np.uint8, np.int16):
+        for kind in (np.int8, np.uint8, np.int16, np.uint16, np.int32, np.uint32):
             top = np.iinfo(kind).max
             out = operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), top, kind), tree)
             np.testing.assert_array_equal(out, np.full((1, 4, 4), 2 * int(top)))
+        for value, kind in ((1 << 63, np.uint64), (1 << 62, np.int64), (-(1 << 63), np.int64)):
+            with self.assertRaises(OverflowError):
+                operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), value, kind), tree)
         out = operator_factorization.evaluate_dyadic_track_tree(np.ones((2, 4, 4), bool), tree)
         np.testing.assert_array_equal(out, np.full((1, 4, 4), 2))
 

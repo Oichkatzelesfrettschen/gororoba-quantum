@@ -547,8 +547,8 @@ def _translate_frame(image: np.ndarray, sx: int, sy: int) -> np.ndarray:
     return out
 
 
-# Pixel additions below which a loop runs on the calling thread, under 0.1 s of work.
-THREADED_PIXEL_ADDITIONS = 20_000_000
+# Pixel additions below which a loop runs on the calling thread: 0.07 s at the measured 7e7 additions a second.
+THREADED_PIXEL_ADDITIONS = 5_000_000
 
 
 def _fill(target: np.ndarray, one: Callable[[int], None]) -> None:
@@ -570,7 +570,7 @@ def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.
     On interior core pixels `[max_abs_dy : ny - max_abs_dy, max_abs_dx : nx - max_abs_dx]`, every intermediate
     and root shift stays inside `[0, ny) x [0, nx)`, so the output equals `blind_search.shift_sum` up to
     floating-point summation associativity (and bit-for-bit on integer cubes). Integer and boolean cubes are summed in
-    int64, so a stack cannot wrap at the width of the input.
+    int64, and a cube whose sums could leave int64 is refused.
 
     The patterns of one merge read finished banks and write one image each, so they run in threads that share the banks;
     the levels stay in order.
@@ -581,6 +581,9 @@ def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.
     if ny <= 2 * tree.max_abs_dy or nx <= 2 * tree.max_abs_dx:
         raise ValueError("cutout dimensions must exceed twice the maximum shift margin")
     if images.dtype.kind in "biu":
+        bound = np.iinfo(np.int64)
+        if int(images.min()) * tree.n_bins < bound.min or int(images.max()) * tree.n_bins > bound.max:
+            raise OverflowError("the sums of this integer cube could leave int64")
         images = images.astype(np.int64)
 
     store: dict[tuple[int, int], np.ndarray] = {(t, t + 1): images[t : t + 1].copy() for t in range(tree.n_bins)}
