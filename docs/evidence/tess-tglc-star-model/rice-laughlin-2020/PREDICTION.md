@@ -215,3 +215,22 @@ request enters. Predicted (0.9): the place scores above all its controls, "confi
 finding about the reader. The body was found blind by the stage 2 and stage 3 searches on this field, and the
 flux scale of the record is anchored on it, so the control tests the reader's chain and not the depth at fainter V
 or the choice of camera.
+
+## Positive control at 2010 WD81 on a larger square
+
+Written 2026-12-27T05:08Z, before the reader runs on this square. The 84 px control gave S 9.69 above its one control (4.48)
+and "cannot reach": no forward translate fits a 60 px track, so that square could not test the verdict rule. The
+same reader, verdict function, thresholds, seed and body are run again on a 142 px square of the same retained
+binned field.
+
+- Size: the smallest even side, centered by the same midpoint rule, at which every member of the reader's track
+  family lies 12 px or more inside at the place and the family rule keeps at least six forward translates, the
+  largest count at any of the eleven candidates (`known_body_control.py size`, geometry alone). At 140 px a member
+  leaves at the place; at 142 px all 16718 members per axis fit and the family keeps ten translates.
+- Code changed before this section, for the size alone: the reader takes the side of its square where it assumed
+  84 px (translate rule and placed bins), and the stars come from the retained cones of every 140 px tile the
+  square overlaps, each star once. The null keeps the first read's box of 101 px with edge replication.
+- Seen beforehand: the 84 px result on this body, and the retained blind-search scores of 10.9 to 11.2 for it
+  under the 15 px background.
+- Predicted (0.95): "confirms", with S between 8.5 and 11.5 and reach 0.8 or more.
+- Against the reader: a verdict other than "confirms", or S at or below the largest control.

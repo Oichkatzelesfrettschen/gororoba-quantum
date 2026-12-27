@@ -347,8 +347,10 @@ def read_row(
     images: tuple[tuple[np.ndarray, ...], tuple[np.ndarray, ...]],
     nulls: tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]],
     kappa: float,
+    size: int = TILE,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """The forced score and controls of one published row, and what the injections reuse."""
+    """The forced score and controls of one published row, and what the injections reuse. size is the side of the
+    square the images cover."""
     forward, reverse = axes
     pixels = place_pixels(forward.place)
     distances = list(bracket_distances(forward.distance))
@@ -366,11 +368,11 @@ def read_row(
     members = [np.isfinite(z) for z in zero]
     if not all(m.any() for m in members):
         raise ValueError("no track of the family has coverage at the published place")
-    offsets = translate_offsets(pixels, np.concatenate([f[0] for f in families]), displacement)
+    offsets = translate_offsets(pixels, np.concatenate([f[0] for f in families]), displacement, size)
     rule = "family"
     if len(offsets) < MIN_TRANSLATES:
         tracks = np.rint(np.stack(reference) - forward.place).astype(int)
-        offsets = translate_offsets(pixels, tracks, displacement)
+        offsets = translate_offsets(pixels, tracks, displacement, size)
         rule = "reference"
     controls, dropped = [], []
     for d, name in enumerate(("forward", "reverse")):
@@ -437,6 +439,7 @@ def evaluate(
     import blind_search_s19 as s19
 
     times = np.asarray(field["time"], np.float64)
+    size = field["flux"].shape[1]
     t0 = 0.5 * float(times[0] + times[-1])
     reversed_times = reversed_axis(times)
     kappa = huber_kappa()
@@ -474,7 +477,7 @@ def evaluate(
     del gpu
     engine.release_gpu()
 
-    record, keep = read_row(primary, axes, both, nulls, kappa)
+    record, keep = read_row(primary, axes, both, nulls, kappa, size)
     result: dict[str, Any] = {
         "bins": len(times),
         "null_tracks": [len(p) for p in pools],
@@ -484,7 +487,7 @@ def evaluate(
     }
     if secondary is not None:
         other = (Geometry(wcs, times, table, secondary), Geometry(wcs, reversed_times, table, secondary))
-        result["pca"] = read_row(secondary, other, both, nulls, kappa)[0]
+        result["pca"] = read_row(secondary, other, both, nulls, kappa, size)[0]
 
     flux = flux_e_s(float(primary["v_mag"]))
     amplitude = flux / float(centre_kernel(grid).sum())
@@ -501,7 +504,7 @@ def evaluate(
             *cube_images[:2], null, keep["shifts"], keep["pixels"] + np.array(control["offset"]), kappa
         )[keep["members"]]
         inside = np.rint(track).astype(int)
-        placed = int(((inside >= 5) & (inside < TILE - 5)).all(1).sum())
+        placed = int(((inside >= 5) & (inside < size - 5)).all(1).sum())
         injected.append(
             {
                 "offset": control["offset"],
@@ -1291,29 +1294,14 @@ def sensitivity(results: list[dict[str, Any]]) -> tuple[str, str]:
     )
 
 
-def control_tables(out: Path) -> dict[str, str]:
-    """The positive control at the known body, under the first read's level, reach and verdict rules."""
-    result = json.loads((out / "control" / "wd81.json").read_text())
+def control_row(result: dict[str, Any]) -> tuple[Any, ...]:
     check_null(0, result["null_check"])
     primary, row = result["primary"], result["row"]
     score, values = primary["score"], controls_of(primary)
     reach = reach_of(result)[0]
-    header = (
-        "body",
-        "distance_au",
-        "shift_x",
-        "shift_y",
-        "census_offset_px",
-        "score",
-        "controls",
-        "at_or_above",
-        "control_max",
-        "injections",
-        "reach",
-        "verdict",
-    )
-    cells = (
+    return (
         result["body"],
+        result.get("size", TILE),
         row["distance_au"],
         row["shift_x"],
         row["shift_y"],
@@ -1326,7 +1314,29 @@ def control_tables(out: Path) -> dict[str, str]:
         share_text(reach),
         verdict(score, values, reach),
     )
-    return {"verdicts.tsv": tsv(header, [cells])}
+
+
+def control_tables(out: Path) -> dict[str, str]:
+    """The positive controls at the known body, one per square size, under the first read's level, reach and verdict
+    rules."""
+    results = [json.loads(p.read_text()) for p in sorted((out / "control").glob("wd81*.json"))]
+    cells = sorted((control_row(result) for result in results), key=lambda c: c[1])
+    header = (
+        "body",
+        "size_px",
+        "distance_au",
+        "shift_x",
+        "shift_y",
+        "census_offset_px",
+        "score",
+        "controls",
+        "at_or_above",
+        "control_max",
+        "injections",
+        "reach",
+        "verdict",
+    )
+    return {"verdicts.tsv": tsv(header, cells)}
 
 
 def tables(out: Path) -> dict[str, str]:
