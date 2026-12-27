@@ -173,6 +173,20 @@ class Tables(unittest.TestCase):
         self.assertEqual(cells["7", "median forced of them"], "3.7500")
         self.assertEqual(cells["7", "largest control difference"], "0.0002")
 
+    def test_the_terms_of_the_snr_recombine_to_the_net_gain(self) -> None:
+        tables = fts.gain(self.folder)
+        gain = [r.split("\t") for r in tables["forced-track-gain.tsv"].splitlines()[1:]]
+        rows = [r.split("\t") for r in tables["forced-track-terms.tsv"].splitlines()[1:]]
+        found: dict[tuple[str, ...], float] = {(r[0], r[1], r[2]): float(r[4]) for r in rows}
+        self.assertEqual({r[2] for r in rows}, {*fts.SNR_TERMS, fts.REVERSED, fts.LISTED})
+        for row in gain:
+            pair = (row[0], row[1])
+            self.assertAlmostEqual(found[*pair, "snr"] - found[*pair, fts.REVERSED], float(row[4]), places=3)
+            # The fixture holds one null mean and scale at each size, so the null scale adds nothing.
+            self.assertEqual(found[*pair, "null scale"], 0.0)
+        # One cell has a listed peak at the two sizes: (109, 65), 6.3 over 6.0 against a forced 6.0 over 5.0.
+        self.assertAlmostEqual(found["7", "15", fts.LISTED], math.log(6.3 / 6.0) - math.log(6.0 / 5.0), places=4)
+
     def test_two_sizes_that_read_other_injections_are_refused(self) -> None:
         with self.assertRaisesRegex(SystemExit, "other injections"):
             fts.gains({("109", "65", "0.55", "45.0"): 5.0}, {}, {"0,0": 6.0}, {"0,0": 6.0})
@@ -231,6 +245,121 @@ class Peaks(unittest.TestCase):
         result.write_text("".join(json.dumps(line) + "\n" for line in [lines[0], lines[0]]))
         with self.assertRaises(SystemExit):
             fts.segment_table([result])
+
+
+class Bounds(unittest.TestCase):
+    def test_a_track_sum_holds_the_first_row_and_column_of_the_frame(self) -> None:
+        image = 1.0 + np.arange(4 * 5 * 7, dtype=float).reshape(4, 5, 7)
+        shifts = np.zeros((4, 2), dtype=int)
+        shifts[0] = (-1, -2)
+        sums = fts.track_sums((image,), shifts, 2, 1, 2)
+        self.assertEqual(sums[0, 0], image[0, 0, 0])
+
+    def test_a_null_scale_of_zero_or_less_gives_no_snr(self) -> None:
+        sums = np.array([[1.0] * 6, [2.0] * 6, [4.0] * 6, [10.0] * 6])
+        self.assertFalse(math.isnan(fts.score(sums, 0.5, 60.0, (1.0, 2.0))["snr"]))
+        for scale in (0.0, -2.0):
+            self.assertTrue(math.isnan(fts.score(sums, 0.5, 60.0, (1.0, scale))["snr"]), scale)
+
+    def test_the_floor_of_the_net_gain_reads_the_mean_of_a_pair_and_needs_two_positive_scores(self) -> None:
+        keys: list[tuple[str, ...]] = [(str(c), str(r), "0.55", "45.0") for c, r in PLACES]
+        # One pair straddles the floor each way and passes on its mean; one holds a score under zero.
+        a = dict(zip(keys, (2.5, -1.0, 3.7, 2.0), strict=True))
+        b = dict(zip(keys, (3.7, 8.0, 2.5, 2.0), strict=True))
+        one = {"0,0": 1.0, "1,0": 1.0}
+        nets, count, linear = fts.gains(a, b, one, one)
+        self.assertEqual(count, 2)
+        self.assertAlmostEqual(nets[0], math.log(2.5 / 3.7))
+        self.assertAlmostEqual(nets[1], math.log(3.7 / 2.5))
+        self.assertAlmostEqual(linear[0], 0.5 * ((2.5 - 3.7) + (-1.0 - 8.0)))
+
+
+class Tracks(unittest.TestCase):
+    def test_the_shifts_of_an_injection_are_its_track_less_its_pixel_in_the_frame_of_the_core(self) -> None:
+        drift = np.array([[0.0, 0.0], [1.4, -0.6], [2.6, -1.6]])
+        seen: dict[str, object] = {}
+
+        class Wcs:
+            def all_pix2world(self, pixels: np.ndarray, origin: int) -> np.ndarray:
+                seen["pixel"] = (pixels[0].tolist(), origin)
+                return np.array([[10.0, 20.0]])
+
+        def apparent(
+            times: object, tess: object, t0: float, tess0: object, n: object, delta: float, v: np.ndarray
+        ) -> str:
+            seen["track"] = (n, delta, v.tolist())
+            return "radec"
+
+        def pixels(wcs: object, radec: str) -> np.ndarray:
+            seen["radec"] = radec
+            return np.array([7.0, 3.0]) + drift
+
+        engine = SimpleNamespace(
+            _unit=lambda ra, dec: ("unit", ra, dec), apparent_radec=apparent, s19=SimpleNamespace(track_pixels=pixels)
+        )
+        frame = fts.Frame(Wcs(), np.arange(3.0), 1.0, np.zeros((3, 3)), np.zeros(3), 100, 60)
+        shifts = fts.injected_shifts(engine, frame, 107, 63, 45.0)
+        self.assertEqual(shifts.tolist(), [[0, 0], [1, -1], [3, -2]])
+        self.assertEqual(seen["pixel"], ([7.0, 3.0], 0))
+        self.assertEqual(seen["track"], (("unit", 10.0, 20.0), 45.0, [0.0, 0.0, 0.0]))
+        self.assertEqual(seen["radec"], "radec")
+
+    def test_the_frame_of_a_core_is_the_slice_of_the_ccd_frame_that_prepare_core_takes(self) -> None:
+        cut: list[tuple[slice, slice]] = []
+
+        class Whole:
+            def slice(self, slices: tuple[slice, slice]) -> str:
+                cut.append(slices)
+                return "core frame"
+
+        times = np.array([10.0, 11.0, 14.0])
+        engine = SimpleNamespace(
+            SECTOR=19,
+            core_geometry=lambda i, j, width, height: (
+                (i, j, 240, 528, 496, 784) if (width, height) == (2048, 2048) else None
+            ),
+            frame_wcs=lambda header: Whole() if header["NAXIS"] == 2 else None,
+            s19=SimpleNamespace(tess_positions=lambda out, sector, at: np.asarray(at)[:, None] * np.ones(3)),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            binned = Path(folder)
+            (binned / "bins.json").write_text(json.dumps({"columns": [45, 2092], "rows": [1, 2048]}))
+            np.save(binned / "time.npy", times)
+            (binned / "wcs.txt").write_text("NAXIS   =                    2".ljust(80) + "END".ljust(80))
+            frame = fts.frame_of(engine, binned, binned, 1, 2)
+        # A raw column c is the array index c - 1 of the frame the header describes, and the frame of the core
+        # starts at the first column and row of its padded window.
+        self.assertEqual(cut, [(slice(496, 784), slice(284, 572))])
+        self.assertEqual((frame.wcs, frame.left, frame.bottom, frame.t0), ("core frame", 285, 497, 12.0))
+        self.assertEqual(frame.tess0.tolist(), [12.0, 12.0, 12.0])
+
+
+class Terms(unittest.TestCase):
+    def test_the_excess_of_a_listed_peak_and_the_displaced_reads_by_slot(self) -> None:
+        keys: list[tuple[str, ...]] = [(str(c), str(r), "0.55", "45.0") for c, r in PLACES]
+        mine = dict(zip(keys, (5.0, 6.0, 6.2, 12.0), strict=True))
+        held = dict(zip(keys, (5.5, 6.3, math.nan, 12.1), strict=True))
+        lines = fts.excess(mine, held, 15)
+        self.assertEqual(lines[0], ("15", "4", "5.5", "1", "nan", "nan", "nan"))
+        self.assertEqual(lines[1][:4], ("15", "5.5", "6.5", "1"))
+        both = fts.excess(mine | {keys[2]: 5.2}, held | {keys[2]: 5.9}, 15)
+        self.assertEqual(both[0], ("15", "4", "5.5", "2", "5.100", "+0.600", "6.12"))
+        rows = [
+            {"kind": "displaced", "box_px": "15", "column": "109", "row": "65", "read_column": "205", "read_row": "65"},
+            {"kind": "displaced", "box_px": "15", "column": "365", "row": "65", "read_column": "461", "read_row": "65"},
+            {
+                "kind": "displaced",
+                "box_px": "15",
+                "column": "237",
+                "row": "65",
+                "read_column": "237",
+                "read_row": "161",
+            },
+            {"kind": "injected", "box_px": "15", "column": "109", "row": "65", "read_column": "109", "read_row": "65"},
+        ]
+        for row, snr in zip(rows, ("1.0", "3.0", "nan", "9.0"), strict=True):
+            row["snr"] = snr
+        self.assertEqual(fts.slots(rows, 15), [("15", "96", "0", "64", "64", "2", "+2.0000", "1.0000")])
 
 
 @pytest.mark.audit

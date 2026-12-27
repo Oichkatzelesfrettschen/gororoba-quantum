@@ -18,7 +18,10 @@ TABLES the retained tables of the CCD. The background runs on the card; the sums
 
 table writes TABLES/forced-tracks.tsv and TABLES/forced-track-controls.tsv from RESULT. gain writes
 TABLES/forced-track-gain.tsv, the net gain of record 20 between sizes with forced snr in place of the peak score,
-and TABLES/forced-track-summary.tsv; --check compares both with the recomputation. The net gain of a core is the
+and TABLES/forced-track-summary.tsv, and three tables read after the result: forced-track-terms.tsv (the net gain
+read apart into the terms of the snr, the reversed maxima and the listed peaks), forced-track-excess.tsv (the
+listed peak over the forced read by band of snr) and forced-track-slots.tsv (the displaced reads by offset and
+place in the core); --check compares all five with the recomputation. The net gain of a core is the
 mean over its injections of ln(snr_a / snr_b) less ln(R_a / R_b), R the largest reversed peak of the core at each
 size, over the injections whose two forced snr are positive and average FLOOR or more: the floor reads both sizes
 alike, so it selects on neither. The linear gain is the mean of snr_a / R_a - snr_b / R_b over every injection.
@@ -87,6 +90,13 @@ GAIN_COLUMNS = (
     "linear_t",
 )
 SUMMARY_COLUMNS = ("box_px", "statistic", "value")
+TERM_COLUMNS = ("box_px", "against_px", "term", "cores", "mean", "error", "t")
+EXCESS_COLUMNS = ("box_px", "snr_from", "snr_to", "cells", "mean_forced", "mean_excess", "twice_their_product")
+SLOT_COLUMNS = ("box_px", "offset_columns", "offset_rows", "place_column", "place_row", "reads", "mean_snr", "error")
+# The terms of ln(snr_a / snr_b) that forced-track-terms.tsv reads apart, and its two other rows.
+SNR_TERMS = ("score before the null", "flux over its error", "null scale", "snr")
+REVERSED, LISTED = "largest reversed peak of the core", "listed peak less forced read"
+BANDS = ((4.0, 5.5), (5.5, 6.5), (6.5, 8.0), (8.0, 10.0), (10.0, 15.0))
 SEGMENT_COLUMNS = (
     "kind",
     "core",
@@ -453,6 +463,80 @@ def gains(
     )
 
 
+def term_values(row: dict[str, str]) -> tuple[float, ...]:
+    """The cells of a read in the order of SNR_TERMS."""
+    return (
+        float(row["robust"]),
+        float(row["flux"]) / float(row["flux_error"]),
+        float(row["null_scale"]),
+        float(row["snr"]),
+    )
+
+
+def terms(
+    rows: Rows,
+    sizes: tuple[int, int],
+    maxima: tuple[dict[str, float], dict[str, float]],
+    held: tuple[dict[tuple[str, ...], float], dict[tuple[str, ...], float]],
+) -> list[tuple[str, ...]]:
+    """Over the pairs of the net gain, the mean by core of the log ratio of each term of the snr between two sizes,
+    of the log ratio of the core's largest reversed peak, and of the log ratio of the listed peaks less that of
+    the forced reads. The snr row less the reversed row is the net gain."""
+    cells = {(int(r["box_px"]), tuple(r[k] for k in bbs.KEY)): r for r in rows if r["kind"] == "injected"}
+    found: dict[str, dict[str, list[float]]] = {name: {} for name in (*SNR_TERMS, REVERSED, LISTED)}
+    for key in sorted(k for size, k in cells if size == sizes[0]):
+        a, b = term_values(cells[sizes[0], key]), term_values(cells[sizes[1], key])
+        if not (a[3] > 0.0 and b[3] > 0.0 and 0.5 * (a[3] + b[3]) >= FLOOR):
+            continue
+        core = bbs.core_of(key[0], key[1])
+        for name, top, floor in zip(SNR_TERMS, a, b, strict=True):
+            if top > 0.0 and floor > 0.0:
+                found[name].setdefault(core, []).append(math.log(top / floor))
+        found[REVERSED][core] = [math.log(maxima[0][core] / maxima[1][core])]
+        if held[0][key] > 0.0 and held[1][key] > 0.0:
+            found[LISTED].setdefault(core, []).append(math.log(held[0][key] / held[1][key]) - math.log(a[3] / b[3]))
+    lines: list[tuple[str, ...]] = []
+    for name, cores in found.items():
+        mean, error = bbs.mean_error([sum(v) / len(v) for _, v in sorted(cores.items())])
+        tail = (f"{mean:+.4f}", f"{error:.4f}", f"{bbs.student(mean, error):+.2f}")
+        lines.append((str(sizes[0]), str(sizes[1]), name, str(len(cores)), *tail))
+    return lines
+
+
+def excess(mine: dict[tuple[str, ...], float], held: dict[tuple[str, ...], float], size: int) -> list[tuple[str, ...]]:
+    """By band of the forced snr: the mean excess of the listed peak over the forced read, and twice the product of
+    that excess and the mean forced snr, which is the count of fitted dimensions where a peak is the maximum of a
+    smooth score field about a source."""
+    lines: list[tuple[str, ...]] = []
+    for low, high in BANDS:
+        pairs = [(mine[k], held[k] - mine[k]) for k in mine if held[k] > 0.0 and low <= mine[k] < high]
+        head = (str(size), f"{low:g}", f"{high:g}", str(len(pairs)))
+        if len(pairs) < 2:
+            lines.append((*head, "nan", "nan", "nan"))
+            continue
+        forced_mean, over = statistics.fmean(p[0] for p in pairs), statistics.fmean(p[1] for p in pairs)
+        lines.append((*head, f"{forced_mean:.3f}", f"{over:+.3f}", f"{2.0 * forced_mean * over:.2f}"))
+    return lines
+
+
+def slots(rows: Rows, size: int) -> list[tuple[str, ...]]:
+    """The displaced reads of a size by their offset from the injection and the place of the injection in its
+    core."""
+    found: dict[tuple[int, ...], list[float]] = {}
+    for row in rows:
+        if row["kind"] != "displaced" or int(row["box_px"]) != size or math.isnan(float(row["snr"])):
+            continue
+        column, line = int(row["column"]), int(row["row"])
+        offset = (int(row["read_column"]) - column, int(row["read_row"]) - line)
+        place = ((column - bbs.FIRST_COLUMN) % bbs.CORE_PX, (line - bbs.FIRST_ROW) % bbs.CORE_PX)
+        found.setdefault((*offset, *place), []).append(float(row["snr"]))
+    lines: list[tuple[str, ...]] = []
+    for key, values in sorted(found.items()):
+        mean, error = bbs.mean_error(values)
+        lines.append((str(size), *map(str, key), str(len(values)), f"{mean:+.4f}", f"{error:.4f}"))
+    return lines
+
+
 def gain(folder: Path) -> dict[str, str]:
     rows = bbs.read(folder / "forced-tracks.tsv")
     controls = bbs.read(folder / "forced-track-controls.tsv")
@@ -460,8 +544,14 @@ def gain(folder: Path) -> dict[str, str]:
     read = sorted({int(r["box_px"]) for r in rows}, reverse=True)
     maxima = {size: {r["core"]: float(r["value"]) for r in tables[size].cores} for size in read}
     lines = ["\t".join(GAIN_COLUMNS)]
+    parts, over, places = ["\t".join(TERM_COLUMNS)], ["\t".join(EXCESS_COLUMNS)], ["\t".join(SLOT_COLUMNS)]
+    listed = {size: bbs.scores(tables[size].injections) for size in read}
     for place, size in enumerate(read):
+        over += ["\t".join(cells) for cells in excess(forced(rows, size, "injected"), listed[size], size)]
+        places += ["\t".join(cells) for cells in slots(rows, size)]
         for against in read[:place]:
+            pair = terms(rows, (size, against), (maxima[size], maxima[against]), (listed[size], listed[against]))
+            parts += ["\t".join(cells) for cells in pair]
             nets, count, linear = gains(
                 forced(rows, size, "injected"), forced(rows, against, "injected"), maxima[size], maxima[against]
             )
@@ -479,7 +569,7 @@ def gain(folder: Path) -> dict[str, str]:
     summary = ["\t".join(SUMMARY_COLUMNS)]
     for size in read:
         mine, away = forced(rows, size, "injected"), forced(rows, size, "displaced")
-        held = bbs.scores(tables[size].injections)
+        held = listed[size]
         both = [(held[k], mine[k]) for k in mine if held[k] > 0.0 and not math.isnan(mine[k])]
         lone = [mine[k] for k in mine if not held[k] > 0.0 and not math.isnan(mine[k])]
         clear = [v for v in away.values() if not math.isnan(v)]
@@ -501,7 +591,13 @@ def gain(folder: Path) -> dict[str, str]:
             ("largest control difference", f"{max(gaps):.4f}" if gaps else "nan"),
         ]
         summary += ["\t".join((str(size), name, value)) for name, value in facts]
-    return {"forced-track-gain.tsv": "\n".join(lines) + "\n", "forced-track-summary.tsv": "\n".join(summary) + "\n"}
+    return {
+        "forced-track-gain.tsv": "\n".join(lines) + "\n",
+        "forced-track-summary.tsv": "\n".join(summary) + "\n",
+        "forced-track-terms.tsv": "\n".join(parts) + "\n",
+        "forced-track-excess.tsv": "\n".join(over) + "\n",
+        "forced-track-slots.tsv": "\n".join(places) + "\n",
+    }
 
 
 def main() -> None:

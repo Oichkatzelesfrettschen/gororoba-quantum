@@ -67,7 +67,9 @@ Scaled e, in units of the null spread of each row:
 - **Noise peaks lean to the first orbit on two CCDs.** The reversed and the forward peaks agree in the sector's own
   orbits: +0.22 and +0.21 on camera 1 CCD 4, +0.25 and +0.28 on camera 3 CCD 2, and zero on camera 1 CCD 3. Two
   passes with opposite time order giving one sign point at the data of the first orbit and away from a population
-  of sources.
+  of sources. These are means in the unit of the null scale. As a fraction of the score, the median e / r of the
+  forward peaks is +0.039 and +0.044 on those two CCDs and +0.003 on camera 1 CCD 3, from the peak tables: the
+  size of the lean of the injections below, with the other sign (a later reader, recomputed here).
 - **Sources lean to the second orbit, and the engine's own scaling accounts for it.** Injections of constant flux
   read -0.19, -0.19 and -0.44. On camera 3 CCD 2 the unscaled ratio e / r is -0.043 to -0.054 at each of the four
   injected distances and -0.031 to -0.062 at each of the four fluxes. The record's derivation gave a constant
@@ -214,6 +216,11 @@ run output at full precision the largest gap is 1e-13 on the three CCDs.
 - **The six fluxes disagree far beyond their errors.** The displaced reads have a median X' of 11.4, 28.7 and
   13.9 where chi-square with five degrees of freedom has 4.35: the variance between segments is 2.6, 6.6 and 3.2
   times what the errors state after the null scale. The Gaussian form of the derivation fails, and F1 with it.
+- **X' is a statement on the flux of a track and none on the score of the search** (first reader). The flux and
+  error of a segment are those of the matched filter. The search then divides each frame by the spread of that
+  frame and clips each bin before it sums a track, and the null scale that X' borrows is measured on those clipped
+  scores. An excess of the flux in some bins therefore need not reach the score, and no reading of the search's
+  threshold follows from X'. The fifth and sixth reads take the score sums by segment.
 - **The published rule costs sources on these fluxes.** With the errors of this pipeline it keeps 81, 44 and 76
   percent of the injected reads of snr 5 or more at 15 by 15, and 88, 58 and 83 percent at 7 by 7. This is a
   statement on the fluxes and errors read here and no statement on the published search, whose errors are its own.
@@ -225,16 +232,21 @@ Read after the table, exploratory, and without a prediction:
 - **One third of one orbit carries the disagreement.** The median squared residual of the displaced reads, by
   segment at 15 by 15, is 0.59, 0.72, 2.94, 1.32, 0.49, 0.69 on camera 1 CCD 3; 1.08, 1.51, 14.19, 1.85, 1.78,
   1.53 on camera 1 CCD 4; and 0.66, 0.98, 6.80, 1.02, 0.80, 1.04 on camera 3 CCD 2. The last third of the first
-  orbit leads on the three CCDs and at the three sizes. The second read found the first orbit the noisier one; this
-  places the excess in one third of it, and it is a candidate cause of the lean of the noise peaks.
+  orbit leads on the three CCDs and at the three sizes. It holds the largest term of X' on 124, 179 and 168 of the
+  248 displaced reads, where one segment in six gives 41, and without it the five other segments have a median X'
+  of 1.44, 1.52 and 1.15 times the median of chi-square with four degrees of freedom (1.31, 1.25 and 1.05 at
+  7 by 7; two columns added to the table after the review). The three CCDs lie on two cameras, so the cause runs on
+  the clock of the sector and not on a detector. The second read found the first orbit the noisier one; this places
+  the excess in one third of it. It is on three CCDs where the lean of the noise peaks is on two, so the excess of
+  the flux alone does not give that lean (a later reader).
 - **The smaller box lowers the disagreement at the same pixel and track.** The median of ln X'(7) - ln X'(15) is
   -0.24, -0.38 and -0.28 over the displaced reads and -0.22, -0.34 and -0.28 over the injected. What the smaller
   box removes varies over days and is there with and without a source.
 
 What follows. An agreement test of six segments at nominal errors is set aside on these fluxes. Two tests take a
-record of their own: whether the largest reversed peaks draw their score from the last third of the first orbit
-more than injected sources do, and whether a search without those bins has a lower reversed maximum at equal
-recovery.
+record of their own, the fifth and sixth reads of [PREDICTION.md](PREDICTION.md): whether the largest reversed
+peaks draw their score from the last third of the first orbit more than injected sources do, and what the score
+of a source and the spread of the null become without that third.
 
 ## The forward peak at (213, 1966)
 

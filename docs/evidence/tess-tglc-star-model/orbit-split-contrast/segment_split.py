@@ -99,13 +99,19 @@ COLUMNS = (
     "reads_snr_5",
     "kept_by_rule",
     "largest_recombination_gap",
+    "median_x_without_third_over_3.357",
+    "third_holds_largest_term",
 )
+# The median of chi-square with four degrees of freedom.
+CHI4_MEDIAN = 3.357
 
 
 class Split(NamedTuple):
     x: float
     kept: bool
     gap: float
+    rest: float
+    third_leads: bool
 
 
 def split(row: dict[str, str]) -> Split | None:
@@ -130,7 +136,13 @@ def split(row: dict[str, str]) -> Split | None:
     kept = widened / (SEGMENTS - 1) < RULE and whole > 0.0 and without >= KEEP * whole
     whole_error = float(row["flux_error"])
     gap = max(abs(mean - float(row["flux"])), abs(total**-0.5 - whole_error)) / whole_error
-    return Split(x, kept, gap)
+    # Read after the table: X' of the five segments other than THIRD about their own weighted mean, and whether
+    # THIRD holds the largest term of X'.
+    five = [k for k in range(SEGMENTS) if k != THIRD - 1]
+    center = sum(weight[k] * flux[k] for k in five) / sum(weight[k] for k in five)
+    rest_x = sum(weight[k] * (flux[k] - center) ** 2 for k in five) / scale**2
+    leads = max(range(SEGMENTS), key=lambda k: weight[k] * (flux[k] - mean) ** 2) == THIRD - 1
+    return Split(x, kept, gap, rest_x, leads)
 
 
 def summary(name: str, rows: oc.Rows) -> list[tuple[str, ...]]:
@@ -164,6 +176,8 @@ def summary(name: str, rows: oc.Rows) -> list[tuple[str, ...]]:
                 str(len(bright)),
                 str(sum(s.kept for s in bright)),
                 f"{max(s.gap for _, s in pairs):.1e}",
+                f"{statistics.median(s.rest for _, s in pairs) / CHI4_MEDIAN:.2f}",
+                str(sum(s.third_leads for _, s in pairs)),
             )
             lines.append(cells)
     return lines

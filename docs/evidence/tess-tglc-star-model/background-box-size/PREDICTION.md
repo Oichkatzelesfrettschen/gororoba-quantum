@@ -747,3 +747,6 @@ Timing. One core and size takes 14 s on the RTX 4070 Ti, so a CCD takes about 45
 hours; the run stops at 3 hours. The size rule's verdict and the search default do not depend on this record: it
 reads whether the gain of record 20 survives without a peak list.
 
+Correction, 2026-12-27T18:30:57Z, after the read and its review: every displaced read took an offset of 96 px along one axis.
+Each 64 px offset of the driver's list leaves the window of the core or lies within 40 px of another injection of
+the lattice, so the "64 or 96 px" above describes the list and not the reads.

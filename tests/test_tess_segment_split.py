@@ -148,6 +148,32 @@ class Share(unittest.TestCase):
             ss.share_rows("x", rows[2:], held)
 
 
+class Rule(unittest.TestCase):
+    def test_the_null_scale_widens_the_errors_of_the_published_rule(self) -> None:
+        # Mean 0.2 and six residuals of 0.2: 0.24 / (0.0025 + 0.0036) / 5 = 7.9 at scale 1, and
+        # 0.24 / (0.04 + 0.0036) / 5 = 1.1 at scale 4.
+        parts = [0.4, 0.0, 0.4, 0.0, 0.4, 0.0]
+        self.assertFalse(split(read(parts, [0.05] * 6)).kept)
+        self.assertTrue(split(read(parts, [0.05] * 6, scale=4.0)).kept)
+
+    def test_the_rule_divides_by_five_degrees_of_freedom(self) -> None:
+        # At scale 2.4 the sum is 0.24 / (0.0144 + 0.0036) = 13.3: 2.67 over five and 2.22 over six.
+        self.assertFalse(split(read([0.4, 0.0, 0.4, 0.0, 0.4, 0.0], [0.05] * 6, scale=2.4)).kept)
+
+    def test_the_strongest_segment_is_the_one_of_largest_flux_over_error(self) -> None:
+        # The first segment has the largest flux and the second the largest flux over its error. Without the
+        # second the score is 41.4 / sqrt(65) = 5.1 of 11.0, under 0.6 of it; without the first it is 10.8.
+        parts, error = [3.0, 1.0, 0.6, 0.6, 0.6, 0.6], [1.0, 0.1, 0.25, 0.25, 0.25, 0.25]
+        self.assertFalse(split(read(parts, error)).kept)
+
+    def test_the_split_of_the_five_other_segments_and_the_place_of_the_largest_term(self) -> None:
+        found = split(read([1.0, 1.0, 4.0, 1.0, 1.0, 1.0], [0.5] * 6, scale=2.0))
+        self.assertEqual((found.rest, found.third_leads), (0.0, True))
+        other = split(read([1.0, 3.0, 1.0, 1.0, 1.0, 1.0], [0.5] * 6))
+        self.assertAlmostEqual(other.rest, 4.0 * (4.0 * 0.4**2 + 1.6**2))
+        self.assertFalse(other.third_leads)
+
+
 def scored(kind: str, scores: list[float], core: str, column: int, robust: float | None = None) -> dict[str, str]:
     row = peak(kind, scores, 0.0, column=column) | {"core": core}
     row |= {f"error_{k + 1}": "0.1" for k in range(6)}
