@@ -9796,6 +9796,14 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py && \"$PYTHON\" -B -W error docs/evidence/tess-tglc-star-model/gls-bins/gls_bins_replay.py --self-test",
+      "name": "core-tess-gls-bins",
+      "seconds": 17,
+      "workers": 1
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/cd_gram_spacing_fresh.py --seed qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#0 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#1 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#2 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#3 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#4 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#5 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#6 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#7 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#8 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#9 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#10 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#11 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#12 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#13 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#14 qrng:docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json#15 --check results/research/cd-gram-spacing-fresh/result.json",
       "name": "core-gram-spacing-fresh",
       "seconds": 600,

@@ -1,0 +1,4 @@
+ccd	displaced	sources	spread	spread_without	ln_spread_ratio	source_term	gain	error	largest_robust_gap	sources_without_score
+cam1-ccd3	256	251	1.7170	1.6385	-0.0468	-0.0497	-0.0029	0.0783	0.0001	0
+cam1-ccd4	256	231	1.3535	1.3239	-0.0221	-0.0411	-0.0190	0.0937	0.0001	0
+cam3-ccd2	256	256	1.4784	1.2147	-0.1964	-0.0557	+0.1407	0.0895	0.0001	0
