@@ -326,7 +326,7 @@ tests hold the reads and the law to their recomputation. The search output is ke
   Chaos (10.98) and a forward peak at (1629, 1859), 85.6 au, snr 7.752, which is 0.053 above R and which admit3 lists as a
   candidate. At 9 by 9 the same place reads 7.463, under that size's R of 7.694; under both two-size statistics of record 18 it
   lies below the reversed maximum (robust 9.19 at 15 by 15 and 10.04 at 7 by 7 against 9.703); the catalog names no body within 60
-  arcsec. With one reversed pass a CCD without a source shows a forward maximum above the reversed maximum half the time, and the
+  arcsec. With one reversed pass a CCD without a source shows a forward maximum above the reversed maximum half the time, under a null that is symmetric in time, and the
   law of record 19 gives a forward maximum of 7.752 or more a probability of about 0.19 a CCD. The peak is reported as listed and
   is unconfirmed.
 - **Record 12: neither the cut nor the band is adopted.** Controls held: each of the 2,379 targets has one matching trial under
@@ -349,7 +349,7 @@ tests hold the reads and the law to their recomputation. The search output is ke
 - **Record 18: both two-size statistics held.** The control, the four rows of CCD 3, is held by a test. On CCD 4 the reversed
   maximum of robust at 7 by 7 is 10.286 with 46 of 236 injections above it; of the smaller of both sizes 9.703 with 71; of their
   geometric mean 9.727 with 80; no forward track of 1,020 stands above any of them, and 3 of the 8 body rows do. (a) held: 0.583
-  lower (0.2 to 0.9 predicted). (b) held: 25 more (8 to 40) and 34 more (10 to 45). (c) held: no further forward peak. No count
+  lower (0.2 to 0.9 predicted). (b) held: 25 more (8 to 40) and 34 more (10 to 45). (c) held, and could not fail on this CCD: no forward track stands above any of the three statistics, so the line adds no weight. No count
   against. The reversed maximum here is over the 1,115 reversed tracks read, which the 7 by 7 snr chose, and not over a search; a
   search statistic of two sizes needs its own null and run.
 - **Record 19: the threshold as the median of the law of the largest core maximum.** The control held: the law command returns the
@@ -421,7 +421,8 @@ Four readings stand, and this change makes none the search default.
   226, 237 and 255 at 15, 9 and 7 pixels at each size's own R (159 + 67, 176 + 61, 188 + 67); 7 by 7 is the largest and 9 by 9
   lies 18 under it, outside the 11 that prefers a larger box. At T the sums are 221, 260 and 252 (158 + 63, 173 + 87, 170 + 82),
   and 9 by 9 is the largest. On CCD 4 alone the rule of record 5 names 15 by 15, which ties 7 by 7 at 67. T was chosen after the
-  data of CCD 3; of the six values at T, the one at 9 by 9 on CCD 4 was predicted blind.
+  data of CCD 3; of the six values at T, the one at 9 by 9 on CCD 4 was predicted blind and the other five were computed after
+  their data. A test holds both rows of sums and both readings of the rule to the retained tables.
 
 The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
 injected tracks at a threshold scaled by either null scale, 11 pixels recovers 1 or 2 more, and the sign tests of the first table
@@ -486,6 +487,9 @@ earlier revision, whose `faint` is the one committed:
 - One sector, one camera, two CCDs. The injection test covers 15, 11, 9, 7 and 5 pixels on CCD 3 and 15, 9 and 7 on CCD 4.
 - R is the single largest reversed peak of a CCD, so the recovered count at a size's own threshold moves with one value, and the two
   null scales are summaries of one reversed pass a size.
+- The law of record 19 takes the 64 core maxima as independent draws of one Gumbel law. The cores differ in their stars and the
+  largest reversed peaks stand at particular places, so T, the spread of R and the 13 to 21 injections it moves are values of that
+  model; how far a law that differs by core moves them is not measured.
 - The injections sit on the grid7 lattice; depth off the lattice is not measured.
 - 13 by 13 has forced scores and no search; 5 by 5 and 11 by 11 have no faint-injection search of CCD 4.
 - The fixed-track reads cover CCD 3 and, for records 12 and 18, CCD 4; the box median with a hole covers the eight cores of column 3, at places the 7 by 7 search

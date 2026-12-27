@@ -1046,6 +1046,11 @@ class RecordTwelve(unittest.TestCase):
             sorted((name, column, row) for name, (snr, column, row) in largest.items() if snr >= 5.0),
         )
         self.assertEqual(len(largest), 6)
+        # The catalog names one body near a setting peak, beyond the radius; the names come from the catalog query.
+        self.assertEqual(
+            sorted((row["column"], row["row"], row["body"]) for row in checked if row["purpose"] == "setting"),
+            [("1155", "1134", "-"), ("1629", "1859", "-"), ("609", "1562", "-"), ("731", "717", "84922 (2003 VS2)")],
+        )
 
     def test_the_command_prints_one_row_a_line(self) -> None:
         with mock.patch.object(sys, "argv", ["fixed_track_reads.py", "record12", str(TABLES / "fixed-tracks.tsv")]):

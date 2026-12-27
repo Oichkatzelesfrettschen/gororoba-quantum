@@ -331,6 +331,24 @@ class RetainedTables(unittest.TestCase):
         self.assertEqual(law["15"]["T"], "7.340")
         self.check(second)
 
+    def test_the_sums_over_both_ccds_and_the_rule_of_record_17(self) -> None:
+        folders = (TABLES, TABLES.with_name("tables-ccd4"))
+        at_r = [{int(r["box_px"]): int(r["recovered"]) for r in bbs.read(f / "recovery.tsv")} for f in folders]
+        at_t = [
+            {int(r["box_px"]): int(r["recovered_at_T"]) for r in bbs.read(f / "threshold-law.tsv")} for f in folders
+        ]
+
+        def reading(counts: list[dict[int, int]]) -> tuple[list[int], int]:
+            """Sums at 15, 9 and 7 px, and the size of record 17: the largest sum, a larger box within 11 preferred."""
+            sums = {size: counts[0][size] + counts[1][size] for size in (15, 9, 7)}
+            return list(sums.values()), max(size for size, total in sums.items() if max(sums.values()) - total <= 11)
+
+        self.assertEqual(reading(at_r), ([226, 237, 255], 7))
+        self.assertEqual(reading(at_t), ([221, 260, 252], 9))
+        # On the second CCD alone the rule of record 5 prefers a larger box within 8 of the largest count.
+        alone = {size: at_r[1][size] for size in (15, 9, 7)}
+        self.assertEqual(max(size for size, n in alone.items() if max(alone.values()) - n <= 8), 15)
+
     def test_the_threshold_tables_of_both_ccds_agree_with_their_peak_tables(self) -> None:
         for folder in (TABLES, TABLES.with_name("tables-ccd4")):
             for size, t in bbs.load(folder).items():
