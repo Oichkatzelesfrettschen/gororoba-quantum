@@ -116,3 +116,23 @@ patch computation with a full-image spatial median on a finite deterministic fix
 The test concerns added Gaussian light over the measured backgrounds at eight sites.
 The absolute flux response, residual noise and discovery power each require a separate
 check. The old default stays in place pending those checks.
+
+## Additional controls on the known 2018 PO175 track
+
+The first local score on the two wide strips and twenty displaced tracks per strip is
+already known. The following test is conditional on those measurements. Fix 64 further
+translations, the Cartesian product of offsets ±8, ±16, ±24 and ±32 pixels along both
+axes. All differ from the earlier pure row offsets. The translated tracks overlap each
+other in space and time. A rank here is descriptive. Keep the earlier integer samples,
+60 pixel context, Gaussian filter and 30 temporal modes. Require at least half of the
+nonempty bins at all positions and report the scores of both spacecraft orbits separately.
+
+The [initial flux estimate](PREDICTIONS-blind-s19-ccd3-cross-sector.md) suggests 0.60 to
+0.75 electrons per second before selection bias. At 0.68, multiplying by the mean response
+at the two earlier one electron sites predicts score increments 2.65 and 1.05 in sectors
+59 and 73. Test this linear approximation on the new translations with one source per
+copy at four preselected corners (±32 along both axes) per sector. Reject the approximate
+transfer if a sector's median increment differs by more than 30 percent. Also predict
+at most three of 64 offset sums at least as high as the known-track sum. Do not add the
+sector 19 peak statistic to these differently normalized scores. An out-of-sample gain
+in evidence needs a common noise model with the selection of that peak included.
