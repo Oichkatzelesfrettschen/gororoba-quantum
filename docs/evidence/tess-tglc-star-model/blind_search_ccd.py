@@ -4,8 +4,9 @@ Options, anywhere after the command: --ccd N selects CCD 1 to 4 and --camera N c
 writes BINNED/field.json, and every command that reads BINNED refuses a directory of another camera or CCD; compare
 reads the stage 1 tiles, which are of camera 1); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; V4bN is V4 with a box median of N by N
-pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21; another variant keeps its passes in
-OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
+pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21). Append -shell to V4 or V4bN for a null per
+distance shell, or -balanced to pool those same tracks. Each nondefault variant keeps its passes in
+OUT/search3-V-MODE; --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
 prepare the next core on a worker thread while the GPU scores the current one.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
@@ -1068,10 +1069,13 @@ def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, s
     The analytic normalization of the robust score assumes independent bins; scores of fixed tracks measure the scale
     that the residual's temporal and spatial correlation sets, pixel by pixel.
     """
-    from scipy.ndimage import uniform_filter
-
     rng = np.random.default_rng(seed)
     picks = rng.choice(len(shifts), size=min(count, len(shifts)), replace=False)
+    moments = _track_moments(gpu, shifts, window, kappa, min_cover, picks)
+    return _pooled_null(*moments, radius, mode="nearest")
+
+
+def _track_moments(gpu, shifts, window, kappa, min_cover, picks):
     total = np.zeros((window[1] - window[0], window[3] - window[2]))
     square = np.zeros_like(total)
     weight = np.zeros_like(total)
@@ -1086,15 +1090,72 @@ def empirical_null(gpu, shifts, window, kappa, min_cover, count=24, radius=50, s
         total += robust.cpu().numpy()
         square += (robust * robust).cpu().numpy()
         weight += ok.cpu().numpy()
+    return total, square, weight
+
+
+def _pooled_null(total, square, weight, radius, mode="constant"):
+    from scipy.ndimage import uniform_filter
+
     size = 2 * radius + 1
     # uniform_filter returns box means; times the box area they are pooled sample counts and sums.
     area = float(size * size)
-    count_pooled = uniform_filter(weight, size, mode="nearest") * area
+    count_pooled = uniform_filter(weight, size, mode=mode) * area
+    if mode == "constant":
+        count_pooled = np.rint(count_pooled)
     live = count_pooled >= NULL_MIN_SAMPLES
-    mean = np.where(live, uniform_filter(total, size, mode="nearest") * area / np.maximum(count_pooled, 1.0), np.nan)
-    second = np.where(live, uniform_filter(square, size, mode="nearest") * area / np.maximum(count_pooled, 1.0), np.nan)
+    mean = np.where(live, uniform_filter(total, size, mode=mode) * area / np.maximum(count_pooled, 1.0), np.nan)
+    second = np.where(live, uniform_filter(square, size, mode=mode) * area / np.maximum(count_pooled, 1.0), np.nan)
     variance = second - mean * mean
     return mean, np.where(live & (variance > 0), np.sqrt(np.abs(variance)), np.nan)
+
+
+def shell_samples(shells, count=24):
+    """Choose the midpoints of equal intervals in trial order within each shell."""
+    labels = np.asarray(shells)
+    if labels.ndim != 1 or count < 1 or not np.isin(labels, np.arange(SHELLS)).all():
+        raise ValueError("invalid shell labels or sample count")
+    groups = []
+    for shell in range(SHELLS):
+        members = np.flatnonzero(labels == shell)
+        n = min(count, len(members))
+        if not n:
+            raise ValueError(f"empty distance shell {shell + 1}")
+        groups.append(members[((2 * np.arange(n) + 1) * len(members)) // (2 * n)])
+    return groups
+
+
+def stratified_null(gpu, shifts, window, kappa, min_cover, shells, *, balanced, radius=50):
+    """Use the same tracks and edge support for the stratified and pooled comparisons."""
+    if len(shells) != len(shifts):
+        raise ValueError("expected one shell per track")
+    groups = shell_samples(shells)
+    if balanced:
+        groups = [np.concatenate(groups)]
+    moments = [_track_moments(gpu, shifts, window, kappa, min_cover, picks) for picks in groups]
+    mean, scale = zip(*(_pooled_null(*m, radius) for m in moments), strict=True)
+    return np.stack(mean), np.stack(scale)
+
+
+def normalized_winners(maps, mean, scale):
+    """Standardization is increasing within each supported shell. Gather every field at the new winner."""
+    raw = maps["shell_robust"]
+    valid = np.isfinite(raw) & np.isfinite(mean) & np.isfinite(scale) & (scale > 0)
+    scores = np.divide(raw - mean, scale, out=np.full(raw.shape, -np.inf), where=valid)
+    winner = np.argmax(scores, axis=0, keepdims=True)
+    live = valid.any(axis=0)
+
+    def gather(field, missing=np.nan):
+        return np.where(live, np.take_along_axis(field, winner, axis=0)[0], missing)
+
+    return {
+        "shell_snr": scores,
+        "snr": gather(scores),
+        "trial_snr": gather(maps["shell_trial"], -1),
+        "robust_snr": gather(raw),
+        "orbit1_snr": gather(maps["shell_orbit1"]),
+        "orbit2_snr": gather(maps["shell_orbit2"]),
+        "share_snr": gather(maps["shell_share"]),
+    }
 
 
 def triton_cdiv(a, b):
@@ -1283,7 +1344,10 @@ def temporal_modes_subtract(residual, k):
 
 def check_variant(variant):
     """The variant name, or ValueError when stage3_background has no such background."""
-    if not VARIANTS.fullmatch(variant):
+    base, sep, suffix = variant.partition("-")
+    if not VARIANTS.fullmatch(base) or (
+        sep and (suffix not in ("shell", "balanced") or not (base == "V4" or base.startswith("V4b")))
+    ):
         raise ValueError(f"unknown background variant {variant}")
     return variant
 
@@ -1303,7 +1367,7 @@ def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
     PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes, and V4bN is V4 with an N by N box
     median."""
-    check_variant(variant)
+    variant = check_variant(variant).partition("-")[0]
     clean = window_clean()
     if variant == "V4" or variant.startswith(("V4k", "V4b")):
         residual, _ = clean(
@@ -1572,8 +1636,20 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
     trials = prep.trials
     shift_list = [shifts for *_, shifts in trials]
     maps = engine(gpu, shift_list, prep.window, huber_kappa(), s19.MIN_COVERAGE * len(prep.times), shell_of=prep.shells)
-    orbits = np.stack([maps["orbit1"], maps["orbit2"]])
-    if detector == "stage3":
+    suffix = (variant or BACKGROUND3).partition("-")[2] if detector == "stage3" else ""
+    if suffix:
+        check_variant(variant)
+        null_mean, null_scale = stratified_null(
+            gpu,
+            shift_list,
+            prep.window,
+            huber_kappa(),
+            s19.MIN_COVERAGE * len(prep.times),
+            prep.shells,
+            balanced=suffix == "balanced",
+        )
+        maps.update(normalized_winners(maps, null_mean, null_scale))
+    elif detector == "stage3":
         null_mean, null_scale = empirical_null(
             gpu,
             shift_list,
@@ -1583,7 +1659,7 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
             seed=CCD3_NULL_TRACK_SEED if CCD == 3 else NULL_TRACK_SEED,
         )
         maps["snr"] = (maps["robust"] - null_mean) / null_scale
-        maps["null_mean"], maps["null_scale"] = null_mean, null_scale
+        maps["shell_snr"] = (maps["shell_robust"] - null_mean) / null_scale
     east, north = prep.east, prep.north
     cx0, cy0 = prep.column0, prep.row0
     lines = [
@@ -1591,18 +1667,21 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
         "orbit1\torbit2\tshare1\n"
     ]
     statistics = (("robust", "trial_r", "plain_at_r"), ("plain", "trial_p", "robust_at_p"))
-    if detector == "stage3":
+    if suffix:
+        statistics = (("snr", "trial_snr", "robust_snr"), *statistics)
+    elif detector == "stage3":
         statistics = (("snr", "trial_r", "robust"), *statistics)
     for statistic, key, other in statistics:
         values = maps[statistic]
         peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
         for rank, (value, x, y) in enumerate(peaks, start=1):
             delta, v, _ = trials[int(maps[key][y, x])]
-            o1, o2, s1 = (
-                (orbits[0, y, x], orbits[1, y, x], maps["share_r"][y, x])
-                if statistic in ("robust", "snr")
-                else (np.nan, np.nan, np.nan)
-            )
+            if key == "trial_snr":
+                o1, o2, s1 = maps["orbit1_snr"][y, x], maps["orbit2_snr"][y, x], maps["share_snr"][y, x]
+            elif key == "trial_r":
+                o1, o2, s1 = maps["orbit1"][y, x], maps["orbit2"][y, x], maps["share_r"][y, x]
+            else:
+                o1, o2, s1 = np.nan, np.nan, np.nan
             lines.append(
                 f"{i},{j}\t{rank}\t{statistic}\t{value:.4f}\t{x + cx0}\t{y + cy0}\t{delta:.3f}\t"
                 f"{float(v @ east):.6e}\t{float(v @ north):.6e}\t{float(maps[other][y, x]):.4f}\t{o1:.4f}\t{o2:.4f}\t"
@@ -1615,7 +1694,7 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
         # shells-core-I-J.tsv with a trailing shell column (1 to 4), written first so a core file implies both.
         shell_lines = [lines[0].rstrip("\n") + "\tshell\n"]
         for shell in range(SHELLS):
-            values = (maps["shell_robust"][shell] - null_mean) / null_scale
+            values = maps["shell_snr"][shell]
             peaks = local_peaks(values, np.isfinite(values), limit=PEAKS_PER_CORE)
             for rank, (value, x, y) in enumerate(peaks, start=1):
                 delta, v, _ = trials[int(maps["shell_trial"][shell][y, x])]
@@ -1626,10 +1705,16 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
                     f"{maps['shell_share'][shell][y, x]:.4f}\t{shell + 1}\n"
                 )
         (folder / f"shells-core-{i}-{j}.tsv").write_text("".join(shell_lines))
-    (folder / f"core-{i}-{j}.tsv").write_text("".join(lines))
+    calibration = {}
+    if suffix:
+        calibration = dict(null_mean=null_mean, null_scale=null_scale, snr=maps["snr"], trial_snr=maps["trial_snr"])
     np.savez_compressed(
-        folder / f"core-{i}-{j}.npz", robust=maps["robust"].astype(np.float32), plain=maps["plain"].astype(np.float32)
+        folder / f"core-{i}-{j}.npz",
+        robust=maps["robust"].astype(np.float32),
+        plain=maps["plain"].astype(np.float32),
+        **calibration,
     )
+    (folder / f"core-{i}-{j}.tsv").write_text("".join(lines))
 
 
 def release_gpu():

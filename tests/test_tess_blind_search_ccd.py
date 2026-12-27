@@ -38,6 +38,132 @@ def _cuda() -> bool:
     return bool(torch.cuda.is_available())
 
 
+class StratifiedTests(unittest.TestCase):
+    def test_same_background_and_distinct_paths(self):
+        for suffix in ("-shell", "-balanced"):
+            for base in ("V4", "V4b5", "V4b7", "V4b9", "V4b11"):
+                name = base + suffix
+                self.assertEqual(b.search_prefix("stage3", name), f"search3-{name}")
+                cube = np.ones((3, 4, 4))
+                with (
+                    mock.patch.object(b, "window_clean", return_value=mock.Mock(return_value=(cube, None))),
+                    mock.patch.object(b, "box_median_subtract", return_value=cube) as box,
+                    mock.patch.object(b, "pixel_variance", return_value=cube),
+                ):
+                    b.stage3_background(cube, np.arange(3), name)
+                self.assertEqual(box.call_args.args[1], 7 if base == "V4" else int(base[3:]) // 2)
+        for name in ("V4-", "V4-shell-balanced", "V4b7-raw", "V2k30-shell", "V4k3-shell"):
+            with self.assertRaises(ValueError):
+                b.check_variant(name)
+
+    def test_strata_and_missing_support(self):
+        labels = np.repeat(np.arange(4), [1, 2, 24, 652])
+        samples = b.shell_samples(labels)
+        self.assertEqual(list(map(len, samples)), [1, 2, 24, 24])
+        for i, group in enumerate(samples):
+            self.assertEqual(len(set(group)), len(group))
+            self.assertTrue(np.all(labels[group] == i))
+        for bad in ([0, 1, 2], [0, 1, 2, 3, -1]):
+            with self.assertRaises(ValueError):
+                b.shell_samples(bad)
+        x = np.ones((1, 1))
+        self.assertTrue(np.isnan(b._pooled_null(x, 2 * x, x, 50)[0]).all())
+        self.assertTrue(np.isfinite(b._pooled_null(x, 2 * x, x, 50, mode="nearest")[0]).all())
+
+    def test_balanced_null_pools_second_moments(self):
+        totals = np.arange(4)[:, None, None] * np.ones((4, 8, 8))
+
+        def moments(*args):
+            values = totals[args[-1]]
+            return values.sum(0), (1 + values**2).sum(0), np.ones_like(values).sum(0)
+
+        args = (None, list(range(4)), (0, 8, 0, 8), 1.0, 1.0, list(range(4)))
+        with mock.patch.object(b, "_track_moments", side_effect=moments):
+            mean, scale = b.stratified_null(*args, balanced=False)
+            pooled, spread = b.stratified_null(*args, balanced=True)
+        np.testing.assert_allclose(mean, totals)
+        np.testing.assert_allclose(scale, 1)
+        np.testing.assert_allclose(pooled, 1.5)
+        np.testing.assert_allclose(spread, 1.5)
+
+    def maps(self):
+        raw = np.array([4.0, 6.0, 3.0, 8.0])[:, None, None]
+        indices = np.arange(4)[:, None, None]
+        return dict(
+            shell_robust=raw,
+            shell_trial=indices,
+            shell_share=indices / 10,
+            shell_orbit1=raw + 1,
+            shell_orbit2=raw - 1,
+            robust=raw[3],
+            trial_r=indices[3],
+            plain_at_r=raw[0],
+            plain=raw[2],
+            trial_p=indices[2],
+            robust_at_p=raw[2],
+            orbit1=raw[3] + 1,
+            orbit2=raw[3] - 1,
+            share_r=indices[3] / 10,
+        )
+
+    def test_normalized_missing_and_tied_pixels(self):
+        maps = self.maps()
+        raw = maps["shell_robust"]
+        tied = b.normalized_winners(maps, np.zeros_like(raw), raw)
+        self.assertEqual(tied["trial_snr"].item(), 0)
+        bad = b.normalized_winners(maps, np.zeros_like(raw), np.array([np.nan, 0.0, -1.0, np.inf])[:, None, None])
+        self.assertEqual(bad["trial_snr"].item(), -1)
+        self.assertTrue(np.isnan(bad["snr"]).all())
+        self.assertFalse(np.isfinite(bad["shell_snr"]).any())
+
+    def test_saved_winner_provenance_and_unchanged_raw_rows(self):
+        u = np.ones((2, 1, 1))
+        trials = [(d, np.array([i, -i]), np.zeros((2, 2), int)) for i, d in enumerate(b.GRID7_DISTANCES)]
+        prep = b.PreparedCore(
+            u, u, u, np.arange(2), 1, trials, list(range(4)), 0, (0, 1, 0, 1), 45, 1, np.array([1, 0]), np.array([0, 1])
+        )
+        scale = np.array([1.0, 1.0, 1.0, 2.0])[:, None, None]
+        with (
+            tempfile.TemporaryDirectory() as root,
+            mock.patch.object(b, "GpuStack"),
+            mock.patch.object(b, "ENGINE", "fused"),
+            mock.patch.object(b, "fused_search", side_effect=lambda *a, **kw: self.maps()),
+            mock.patch.object(b, "empirical_null", return_value=(np.zeros((1, 1)), np.ones((1, 1)))),
+            mock.patch.object(b, "stratified_null", return_value=(np.zeros_like(scale), scale)),
+        ):
+
+            def search(name):
+                b.search_prepared(prep, root, "forward", 0, 0, "stage3", name)
+                folder = b.search_folder(root, "forward", "stage3", name)
+                return folder, (folder / "core-0-0.tsv").read_text().splitlines()[1:]
+
+            _, old = search("V4b7")
+            folder, new = search("V4b7-shell")
+            self.assertEqual(new[1:], old[1:])
+            self.assertEqual(old[0].split("\t")[6], "80.000")
+            self.assertEqual(
+                new[0].split("\t")[2:],
+                [
+                    "snr",
+                    "6.0000",
+                    "45",
+                    "1",
+                    "45.000",
+                    "1.000000e+00",
+                    "-1.000000e+00",
+                    "6.0000",
+                    "7.0000",
+                    "5.0000",
+                    "0.1000",
+                ],
+            )
+            self.assertIn(new[0] + "\t2", (folder / "shells-core-0-0.tsv").read_text().splitlines())
+            with np.load(folder / "core-0-0.npz") as saved:
+                self.assertEqual(saved["trial_snr"].item(), 1)
+                self.assertEqual(saved["robust"].item(), 8.0)
+                np.testing.assert_array_equal(saved["null_scale"], scale)
+
+
 class ShellTests(unittest.TestCase):
     def test_distance_indices_fall_into_the_four_shells(self) -> None:
         shells = [b.shell_of_distance(d) for d in b.distance_grid()]
