@@ -1,0 +1,86 @@
+{
+ "bins": 190,
+ "null_tracks": [
+  16193,
+  16193
+ ],
+ "null_check": [
+  {
+   "compared": 7056,
+   "mask_differs": 0,
+   "largest_difference": 2.3817919622692862e-08
+  },
+  {
+   "compared": 7056,
+   "mask_differs": 0,
+   "largest_difference": 7.171023308494284e-08
+  }
+ ],
+ "tess_tangential_au_day": 0.01622293342200226,
+ "primary": {
+  "score": 9.688468854771507,
+  "best_distance_au": 58.46151300000004,
+  "best_v_east_au_day": 0.001430258337433543,
+  "best_v_north_au_day": -0.00023837638957225715,
+  "best_pixel": [
+   13,
+   43
+  ],
+  "place_pixel": [
+   11.678002203301475,
+   42.42469622624112
+  ],
+  "trial_distances_au": [
+   53.14683000000002,
+   58.46151300000004
+  ],
+  "members": [
+   16718,
+   16718
+  ],
+  "members_uncovered": [
+   0,
+   0
+  ],
+  "translate_rule": "reference",
+  "controls": [
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     0
+    ],
+    "score": 4.479069713103243
+   }
+  ],
+  "dropped": [],
+  "reference_displacement_px": [
+   -65.6277177049055,
+   -0.5704530694214753
+  ],
+  "published_shift_sign": 1,
+  "published_shift_misfit_px": 0.01601671843017034
+ },
+ "flux_e_s": 0.9091622448858593,
+ "amplitude": 2.0513297201124488e-05,
+ "injected": [],
+ "body": "(2010 WD81)",
+ "row": {
+  "ra_deg": "78.815599",
+  "dec_deg": "38.912390",
+  "distance_au": "56.877",
+  "shift_x": "-60",
+  "shift_y": "-0",
+  "v_mag": "21.271"
+ },
+ "corner": [
+  390,
+  1691
+ ],
+ "census_offset_px": 1.28,
+ "stars": 73873,
+ "vectors_sha256": "9f78be211951e6ce30a568b83ab4db5d820f06eb43115b5ad36c1f0e79ece064",
+ "seconds": 20.5,
+ "peak_card_bytes": 1593835520,
+ "run_utc": "2026-12-27T04:17:41Z"
+}
