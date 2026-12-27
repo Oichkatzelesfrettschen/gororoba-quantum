@@ -304,7 +304,7 @@ def plan() -> dict[str, Any]:
                             false[noise]["outside"] = max(false[noise]["outside"], beyond)
     return {
         "schema": "iqm-level2-plan-v3",
-        "seed": PLAN_SEED,
+        "seed_source": qrng_seeds.seed_record("scripts/iqm_level2_case.py", "PLAN_SEED", CASE, PLAN_SEED),
         "trials": TRIALS,
         "shots": SHOTS,
         "kept": KEPT,

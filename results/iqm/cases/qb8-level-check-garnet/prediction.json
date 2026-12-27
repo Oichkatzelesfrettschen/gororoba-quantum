@@ -1424,7 +1424,14 @@
    }
   },
   "schema": "iqm-level2-plan-v3",
-  "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#63",
+  "seed_source": {
+   "experiment": "qb8-level-check-garnet",
+   "flag": "PLAN_SEED",
+   "script": "scripts/iqm_level2_case.py",
+   "sources": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json#63"
+   ]
+  },
   "shots": 4000,
   "trials": 400
  }

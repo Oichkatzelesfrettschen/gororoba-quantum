@@ -372,7 +372,7 @@
    "shots": 4000
   }
  ],
- "prediction_sha256": "2221440ecd67cda36860a05c153c39ea90b487cf045f17c48865f1bfa30852a9",
+ "prediction_sha256": "ffc945b3ebf6025378784df2cd119aece584922b5e8b3e68e07a330031e21274",
  "qcs": [
   "garnet:mock",
   "garnet"

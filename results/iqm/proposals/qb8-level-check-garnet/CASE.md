@@ -3,7 +3,7 @@
 Status: proposal. Nothing is sent. Each job waits for the owner's approval of the digest it runs from.
 
 - Case directory: [qb8-level-check-garnet](../../cases/qb8-level-check-garnet/cases.json), built by `scripts/iqm_level2_case.py`.
-- `cases.json` sha256 `808f8acff1fdb01be87e1f13ef5c6442ed174ce415d7906791e92ea0f82e65a3` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
+- `cases.json` sha256 `3216e68fa97d62dc7aba28689ea0d616d25f43a355c47e39b132883a81eb5c04` on calibration set `3fe71d48-a65b-4d98-90ec-da301d4955e5`. The set changes about daily; a rebuild on the day of the job gives a new digest, and the approval names that one.
 - Backend `iqm:garnet`, 0.50 credits per second. 15.00 credits expire on 2027-01-01T00:00Z.
 
 ## Question
