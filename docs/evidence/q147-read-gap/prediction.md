@@ -58,3 +58,19 @@ persistence, at level 0.05 / 32, lies below 0.1.
 - Power: a healthy qubit (D = 0.0006, persistence 0.022) passes the persistence screen in at least
   0.99 of replicates; it passes the reader screen at A = 1.59 in 0.4 to 0.7 of replicates with 12
   readers and at least 0.8 with 24, at 5600 shots; at A = 2.31 with 24 readers in under 0.6.
+
+## Revision of 2026-12-27 (UTC): the Part W sign rule
+
+The rule above for Part W is defective and is replaced; its text stays as the record. An x between the reads also
+flips the ground majority, so `P(m2=1 | m1=0)` rises to about 1 - e01 and `D` of arm F is negative whether or not the
+x moves the carrier. The first power record planted the baseline 0.047 in that arm and so repeated the error; its
+Part W sign column is withdrawn. Part B keeps its rule, since a reset and the repetition delay sit between the x and
+the next read.
+
+Revised rule, on the first-read-1 class alone, with `F1 = P(m2=1 | m1=1)` in arm F and `N1` the same in arm N at
+tau = 0: a sign verdict needs `(N1 - 0.5) / se > 3`, since a class that is mostly misread ground reads 1 after the x
+under either hypothesis. Then `(F1 - 0.5) / se < -3` reads "level 1 carries", above +3 "a carrier the x does not
+move", otherwise undecided.
+
+Predicted power, q147 planted with N1 = 0.817 and 16384 shots, for a fresh seed: sign at least 0.99 for level 1
+(F1 near 0.18) and for each x-immune cell (F1 near 0.99). The lifetime predictions stand.
