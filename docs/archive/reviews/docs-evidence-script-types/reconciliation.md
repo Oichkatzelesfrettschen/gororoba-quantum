@@ -24,3 +24,14 @@ Lens answers. Most risk of a silent change: the save call of finding 1, now free
 the pinned file: finding 2. Missing validation: eleven scripts need image data or a card and were not run; the
 reader ran the four offline `cd-shuffle-null` scripts (`t5_two_term.py`, `t6_levels.py`, `t6c_partners.py`,
 `t6d_perpair.py`), and each exited 0.
+
+## Second reader
+
+A free seat of the OpenCode pair (`opencode-go/beam-contributor` at high effort), read at `e57d1e1a8` on a brief
+that carried the dispositions above. Both seats of the first free pair refused the run (the free allowance and a
+missing high-effort variant), so this seat stood in for them. It reran the gate command (exit 0), compiled the
+sixteen scripts, ran `ruff check`, confirmed that each rename leaves no reference to the old name, that both
+starred sequences hold exactly two elements at their producers, that the anchored exclude matches one tracked path,
+and that no digest file records a changed script; it ran three of the offline scripts, each exit 0. All five
+claims survived and it reported no finding. Its limits, as it states them: the gate on main was not rerun in
+that pass, and the eleven scripts that need image data or a card stay unexecuted.
