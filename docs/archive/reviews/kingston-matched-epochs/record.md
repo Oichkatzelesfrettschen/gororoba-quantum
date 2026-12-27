@@ -6,6 +6,9 @@ placement, counterbalanced order, and executor time audit in commit
 time contrast. Hardware transport and inferential admission remain
 follow-up work.
 
+The [matched-epoch design](../../../evidence/kingston-matched-epochs/README.md)
+records the acquisition requirements and the retained timing limits.
+
 | Claim | Falsifier and disposition |
 |---|---|
 | A retained input or timing receipt changed | Independent digests bind the record, QPY, and timing payload. A mutated job path fails the record digest before path construction. |
