@@ -1,6 +1,6 @@
 """Replay the truncated-rank certificates of the A_5 fiber registry.
 
-    fiber_replay.py plan           write manifest.json from ../claims.json and ../certificates.jsonl
+    fiber_replay.py plan           write manifest.json from ../claims_resolved.json and ../certificates.jsonl
     fiber_replay.py run OUTDIR [--budget-gb G] [--only SUBSTRING]
 
 `plan` picks, for every fiber, prime and degree that a truncated rank certifies, the record with the smallest N; at
@@ -62,13 +62,11 @@ RAW_TO_QUOTIENT_GB = 16.0
 
 
 def plan() -> int:
-    claims = json.loads((REG / "claims.json").read_text())
+    claims = json.loads((REG / "claims_resolved.json").read_text())
     certs = [json.loads(ln) for ln in (REG / "certificates.jsonl").read_text().splitlines() if ln.strip()]
     entries = []
     for f in claims["fibers"]:
         for g in f["degrees"]:
-            if g["status"] != "certified":
-                continue
             cand = [
                 c for c in certs if c["fiber"] == f["fiber"] and c["prime"] == f["prime"] and c["record"]["d"] == g["d"]
             ]

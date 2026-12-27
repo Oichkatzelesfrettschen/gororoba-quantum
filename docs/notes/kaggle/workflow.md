@@ -172,9 +172,9 @@ then it informs a design as a retained artifact.
 
 ## Collection from GitHub Actions
 
-`.github/workflows/kaggle-collect.yml` collects a pushed run with no session open. A push to a branch named
-`kaggle-collect/*` that holds the run directory starts it; the workflow's `RUN_DIR` names the directory and
-`RESULT_PATH` the entry's output file. `ci/kaggle_collect.sh` reads the version's status every two minutes, collects
+`.github/workflows/kaggle-collect.yml` collects a pushed run with no session open. After the push of a
+branch named `kaggle-collect/*` that holds the run directory, `gh workflow run kaggle-collect.yml --ref BRANCH`
+starts it; the workflow's `RUN_DIR` on that branch names the directory and `RESULT_PATH` the entry's output file. `ci/kaggle_collect.sh` reads the version's status every two minutes, collects
 when the version reaches a terminal state, or at 11 h 52 min after `pushed_utc` while it is still live, and then
 watches to 12 h 15 min for the terminal state and collects again. Kaggle serves a version's output only after its
 session ends, and a session ended at `--timeout` or at the 12-hour limit returns `/kaggle/working/output` without

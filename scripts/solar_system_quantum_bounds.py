@@ -380,6 +380,11 @@ def load_search_regimes(root: Path) -> list[dict[str, Any]]:
     ]
 
 
+def _qrom_gates(entries: float) -> float:
+    """Two-qubit gates that load and unload a lookup table by unary iteration, at one gate an entry each way."""
+    return 2.0 * max(entries - 1.0, 0.0)
+
+
 def evaluate_quantum_cell(
     device: dict[str, Any],
     algorithm: str,
@@ -413,7 +418,7 @@ def evaluate_quantum_cell(
     # Cost of unary-iteration QROM (Babbush et al. 2018), 2 * (L - 1) two-qubit gates: one construction's cost, not a
     # lower bound over all lookups (select-swap trades extra qubits for fewer gates).
     has_qram = bool(device.get("has_coherent_qram", False)) or "free_coherent_qram" in relaxations
-    g_qrom = 0.0 if has_qram else 2.0 * max(qrom_entries - 1.0, 0.0)
+    g_qrom = 0.0 if has_qram else _qrom_gates(qrom_entries)
 
     if algorithm == "Q1_grover_amplitude_amplification":
         if is_photonic:
@@ -584,6 +589,9 @@ def compute_fault_tolerant_crossover(regimes: list[dict[str, Any]]) -> dict[str,
     # k_ideal * G_iter * eps_2q <= 1 => eps_2q_star = 1 / (k_ideal * G_iter).
     k_ideal = (math.pi / 4.0) * math.sqrt(m_wide)
     d_2q_star = k_ideal * g_iter_wide
+    # Without coherent memory each iteration also loads the ephemeris table twice, as evaluate_quantum_cell charges it.
+    g_iter_free = g_iter_wide + _qrom_gates(float(wide["qrom_table_entries"]))
+    d_2q_free = k_ideal * g_iter_free
     eps_2q_star_coherence = 1.0 / d_2q_star
 
     # Wall-clock parity T_q = k_ideal * G_iter * tau_logical <= T_cl_wide bounds logical gate time by T_cl / D_2q_star.
@@ -606,6 +614,10 @@ def compute_fault_tolerant_crossover(regimes: list[dict[str, Any]]) -> dict[str,
         # eps* = 1 / D is the gate error at which the circuit survives with probability 1/e.
         "survival_convention": "1/e",
         "wide_eps_2q_star_at_survival_0p9": -math.log(0.9) / d_2q_star,
+        "wide_qram_free_gates_per_iteration": g_iter_free,
+        "wide_qram_free_coherent_2q_depth_star": d_2q_free,
+        "wide_qram_free_eps_2q_star": 1.0 / d_2q_free,
+        "wide_qram_free_max_logical_2q_gate_time_s": t_cl_wide / d_2q_free,
         "r1_grover_iterations_ideal": k_ideal_r1,
         "r1_qram_coherent_bandwidth_star_bits_per_s": b_qram_star_bits_per_s,
     }
@@ -1039,8 +1051,8 @@ def derive_predictions(result: dict[str, Any]) -> dict[str, Any]:
     garnet_ok = float(garnet["measured_grover_3q_f_raw"]) < 0.0
     shots_ok = all(float(row["min_shots_over_M"]) > 1.0 for row in pq2)
     pq3_holds = (
-        float(cross["wide_eps_2q_star"]) < 1.0e-9
-        and float(cross["wide_coherent_2q_depth_star"]) > 1.0e8
+        float(cross["wide_qram_free_eps_2q_star"]) < 1.0e-9
+        and float(cross["wide_qram_free_coherent_2q_depth_star"]) > 1.0e8
         and float(cross["r1_qram_coherent_bandwidth_star_bits_per_s"]) > 1.0e12
     )
     pc1_far = all(float(r["rk4_demodulated_sup_px"]) < 0.10 for r in far)
@@ -1070,7 +1082,7 @@ def derive_predictions(result: dict[str, Any]) -> dict[str, Any]:
             "shots_exceed_classical_trials": shots_ok,
             "devices_with_fewer_shots_than_M": [r["device"] for r in pq2 if float(r["min_shots_over_M"]) <= 1.0],
         },
-        "P_Q3": {"status": status(pq3_holds, float(cross["wide_eps_2q_star"]) >= 1.0e-6)},
+        "P_Q3": {"status": status(pq3_holds, float(cross["wide_qram_free_eps_2q_star"]) >= 1.0e-6)},
         "P_C1": {
             "status": status(pc1_far and pc1_near and pc1_amgm, not (pc1_far and pc1_near)),
             "below_0p10px_from_15au": pc1_far,
@@ -1181,7 +1193,7 @@ EXPECTED_STATUS: dict[str, str] = {
     "C0": "no_computed_cell_reaches_unit_speedup",
     "P_Q1": "holds",
     "P_Q2": "falsified",
-    "P_Q3": "missed",
+    "P_Q3": "holds",
     "P_C1": "falsified",
     "P_C2": "falsified",
     "P_C3": "holds",
@@ -1438,7 +1450,7 @@ def run_self_test() -> None:
 
     # Mutant 6: validate() rejects a tampered verdict.
     tampered = json.loads(serialize_result(result))
-    tampered["predictions"]["P_Q3"]["status"] = "holds"
+    tampered["predictions"]["P_Q3"]["status"] = "missed"
     require(_rejected(tampered), "mutant 6 control failed: validate accepted a tampered verdict")
 
     # Mutant 7: the t^4 coefficient 3u in place of u drops the series to fourth order.

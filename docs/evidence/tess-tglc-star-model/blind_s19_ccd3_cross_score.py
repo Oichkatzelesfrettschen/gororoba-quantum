@@ -157,13 +157,15 @@ def halton(count: int, dims: int, start: int = 0) -> np.ndarray:
     out = np.empty((count, dims))
     for d in range(dims):
         p = HALTON_PRIMES[d]
-        for i in range(count):
-            f, r, n = 1.0, 0.0, start + i + 1
-            while n:
-                f /= p
-                r += f * (n % p)
-                n //= p
-            out[i, d] = 2.0 * r - 1.0
+        # Digit by digit over every index at once; a finished index adds f * 0 = +0.0, so each point keeps the bits
+        # of the per-point loop.
+        n = np.arange(start + 1, start + count + 1, dtype=np.int64)
+        f, r = 1.0, np.zeros(count)
+        while n.any():
+            f /= p
+            r += f * (n % p)
+            n //= p
+        out[:, d] = 2.0 * r - 1.0
     return out
 
 
@@ -599,9 +601,21 @@ def reference_params(frame: Frame):
 def admit(frame: Frame, sky19: Sky, ref, P, device=None, chunk=1 << 16):
     """True where the sector 19 track of a row lies within ADMIT_PX of the reference track at every bin."""
     ok = np.zeros(len(P), bool)
+    if device is None:
+        for a in range(0, len(P), chunk):
+            t = sky19.track(frame, P[a : a + chunk], device)
+            ok[a : a + chunk] = np.linalg.norm(t - ref[None], axis=2).max(axis=1) <= ADMIT_PX
+        return ok & np.isfinite(P).all(axis=1)
+    import torch
+
+    r = torch.as_tensor(np.asarray(ref, np.float64), device=device)[None]
     for a in range(0, len(P), chunk):
-        t = sky19.track(frame, P[a : a + chunk], device)
-        ok[a : a + chunk] = np.linalg.norm(t - ref[None], axis=2).max(axis=1) <= ADMIT_PX
+        # numpy's norm step by step, one IEEE operation a kernel, so each distance keeps its bits and only one boolean
+        # a row leaves the device; a NaN distance fails the comparison, as it fails numpy's max.
+        d = sky19.torch_track(frame, P[a : a + chunk], device) - r
+        sq = d * d
+        dist = torch.sqrt(sq[..., 0] + sq[..., 1])
+        ok[a : a + chunk] = to_numpy((dist <= ADMIT_PX).all(dim=1))
     return ok & np.isfinite(P).all(axis=1)
 
 
@@ -634,11 +648,18 @@ def generators(frame: Frame, slab: int, later: list[Sky], device=None):
     return vt.T * steps[None, :], sing, steps
 
 
+def require_finite_generators(gen):
+    """Every comparison with NaN fails, so a lattice without finite generators would read as an empty slab."""
+    if not np.isfinite(gen).all():
+        raise ValueError("the lattice generators are not finite")
+
+
 class Lattice:
     """The integer points of a box in lattice coordinates n; a point's unit coordinates are gen @ n and its key the flat
     index."""
 
     def __init__(self, gen, lo, size):
+        require_finite_generators(gen)
         self.gen, self.lo, self.size = np.asarray(gen), np.asarray(lo, np.int64), np.asarray(size, np.int64)
         self.inverse = np.linalg.inv(self.gen)
         self.strides = np.cumprod(np.concatenate([self.size[1:], [1]])[::-1])[::-1].astype(np.int64)
@@ -659,6 +680,7 @@ class Lattice:
 
 
 def lattice_for(gen, samples):
+    require_finite_generators(gen)
     n = samples @ np.linalg.inv(gen).T
     lo = np.floor(n.min(axis=0)).astype(np.int64) - 1
     hi = np.ceil(n.max(axis=0)).astype(np.int64) + 1
@@ -671,9 +693,18 @@ def prefilter_model(frame: Frame, slab: int, sky19: Sky, ref, device=None, h=0.0
     dims = frame.space.dims
     bins = np.unique(np.linspace(0, len(sky19.times) - 1, PREFILTER_BINS).round().astype(int))
     probes = np.vstack([np.zeros((1, dims)), np.concatenate([h * np.eye(dims), -h * np.eye(dims)])])
-    t = sky19.track(frame, frame.params_from_unit(slab, probes), device)[:, bins, :]
+    P = frame.params_from_unit(slab, probes)
+    # The radial unit coordinate is 0 at the center and at every probe but the radial pair, so a probe above the speed
+    # limit keeps its geometry with zero radial velocity (as in generators) and the model loses the radial response
+    # alone; family_cmd compares the model with the slab's admitted samples.
+    P = np.where(np.isfinite(P), P, 0.0)
+    t = sky19.track(frame, P, device)[:, bins, :]
     response = ((t[1 : 1 + dims] - t[1 + dims :]) / (2.0 * h)).reshape(dims, -1)
-    return bins, (t[0] - ref[bins]).reshape(-1), response
+    offset = (t[0] - ref[bins]).reshape(-1)
+    # Every comparison with NaN fails, so a non-finite model would read as an empty slab.
+    if not (np.isfinite(offset).all() and np.isfinite(response).all()):
+        raise ValueError(f"slab {slab}: the prefilter model is not finite")
+    return bins, offset, response
 
 
 def enumerate_slab(frame: Frame, slab: int, lat: Lattice, sky19: Sky, ref, device, log, chunk=1 << 18, scorable=None):
@@ -968,7 +999,7 @@ def family_cmd(
             "halton_samples": samples,
             "halton_admitted": int(ok.sum()),
             "singular_values": sing.tolist(),
-            "unit_steps": steps.tolist(),
+            "unit_steps": [float(s) if np.isfinite(s) else None for s in steps],
         }
         ok[np.flatnonzero(ok)[~(sc59 | sc73)]] = False
         if not ok.any():
@@ -977,7 +1008,7 @@ def family_cmd(
             continue
         bins, offset, response = prefilter_model(frame, slab, sky19, ref, device)
         pre = np.linalg.norm((u[ok] @ response + offset[None, :]).reshape(-1, len(bins), 2), axis=2).max(axis=1)
-        misses = int((pre > ADMIT_PX + PREFILTER_SLACK_PX).sum())
+        misses = int((~(pre <= ADMIT_PX + PREFILTER_SLACK_PX)).sum())
         if misses:
             raise ValueError(
                 f"slab {slab}: the affine prefilter rejects {misses} admitted samples; raise PREFILTER_SLACK_PX"

@@ -61,7 +61,7 @@ lint)
 	sh ci/check_agents_chain_size.sh
 	# The checked Python files outside the code directories: evidence replays and
 	# producers under results/ and docs/ that a gate or a ledger binds.
-	checked_files="results/live/verify_source_closure.py results/live/folded_raw_analysis.py results/live/test_folded_raw_analysis.py results/local_compute/mixed_pub_client results/local_compute/verify_evidence.py results/local_compute/check_verify_evidence.py results/local_compute/cpu_branching_reuse_analysis.py results/local_compute/n21_shared_predicate/probe.py results/local_compute/n21_shared_predicate/check_probe.py docs/sources/open_gororoba/check_signed_kite_switching.py results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py docs/notes/build_host/probe_custatevec.py results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py results/local-simulation/ascella-serialized-order-replay/producer.py results/local-simulation/ascella-signed-coherence-replay/producer.py docs/evidence/cd-imaginary-sum-conference/tower_bridge.py docs/evidence/cd-star-lattice/external/nauty_replay.py docs/evidence/cd-star-lattice/external/hadamard_replay.py docs/evidence/ascella-order-coefficients/replay.py docs/evidence/albuquerque-majid-convention/am_convention_replay.py docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py docs/evidence/least-squares-precision/fp_host.py docs/evidence/least-squares-precision/fp_sweep.py docs/evidence/least-squares-precision/fp_export.py docs/evidence/a5-exceptional-fibers/vb-export-levers/kaggle docs/evidence/a5-char0-transfer/kaggle"
+	checked_files="results/live/verify_source_closure.py results/live/verify_source_closure_v2.py results/live/folded_raw_analysis.py results/live/test_folded_raw_analysis.py results/local_compute/mixed_pub_client results/local_compute/verify_evidence.py results/local_compute/check_verify_evidence.py results/local_compute/cpu_branching_reuse_analysis.py results/local_compute/n21_shared_predicate/probe.py results/local_compute/n21_shared_predicate/check_probe.py docs/sources/open_gororoba/check_signed_kite_switching.py results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py docs/notes/build_host/probe_custatevec.py results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py results/local-simulation/ascella-serialized-order-replay/producer.py results/local-simulation/ascella-signed-coherence-replay/producer.py docs/evidence/cd-imaginary-sum-conference/tower_bridge.py docs/evidence/cd-star-lattice/external/nauty_replay.py docs/evidence/cd-star-lattice/external/hadamard_replay.py docs/evidence/ascella-order-coefficients/replay.py docs/evidence/albuquerque-majid-convention/am_convention_replay.py docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py docs/evidence/least-squares-precision/fp_host.py docs/evidence/least-squares-precision/fp_sweep.py docs/evidence/least-squares-precision/fp_export.py docs/evidence/a5-exceptional-fibers/vb-export-levers/kaggle docs/evidence/a5-char0-transfer/kaggle"
 	checked_files="$checked_files docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_target_rank.py docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_loader_check.py docs/evidence/a5-exceptional-fibers/monomial-ladder/fast_ladder_blocks_resumable.py docs/evidence/a5-exceptional-fibers/monomial-ladder/ladder_checkpoint.py docs/evidence/a5-char0-transfer/transfer_counterexample.py docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py"
 	checked_files="$checked_files docs/evidence/a5-gram-operator-witnesses/gram_witnesses.py"
 	checked_files="$checked_files docs/archive/reviews/a5-242-redesign/g16_dd_reading.py"
@@ -126,7 +126,7 @@ types)
 	# mypy resolves the bare sibling imports from gororoba_quantum/. The typed
 	# files outside the code directories follow the lint lane's list where
 	# their imports resolve.
-	typed_files="../results/live/verify_source_closure.py ../results/live/folded_raw_analysis.py ../results/local_compute/verify_evidence.py ../results/local_compute/check_verify_evidence.py ../results/local_compute/cpu_branching_reuse_analysis.py ../results/local_compute/n21_shared_predicate/probe.py ../results/local_compute/n21_shared_predicate/check_probe.py ../docs/sources/open_gororoba/check_signed_kite_switching.py ../results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py ../docs/notes/build_host/probe_custatevec.py ../results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py ../results/local-simulation/ascella-serialized-order-replay/producer.py ../docs/evidence/cd-imaginary-sum-conference/tower_bridge.py ../docs/evidence/ascella-order-coefficients/replay.py ../docs/evidence/albuquerque-majid-convention/am_convention_replay.py ../docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py ../docs/evidence/least-squares-precision/fp_host.py ../docs/evidence/least-squares-precision/fp_sweep.py ../docs/evidence/least-squares-precision/fp_export.py"
+	typed_files="../results/live/verify_source_closure.py ../results/live/verify_source_closure_v2.py ../results/live/folded_raw_analysis.py ../results/local_compute/verify_evidence.py ../results/local_compute/check_verify_evidence.py ../results/local_compute/cpu_branching_reuse_analysis.py ../results/local_compute/n21_shared_predicate/probe.py ../results/local_compute/n21_shared_predicate/check_probe.py ../docs/sources/open_gororoba/check_signed_kite_switching.py ../results/live/2026-10-13T201757.782152Z/ramsey-xy-trajectory-viewer/check_viewer_binding.py ../docs/notes/build_host/probe_custatevec.py ../results/quandela/runs/ascella-mosaiq-update-order-retry/analysis.py ../results/local-simulation/ascella-serialized-order-replay/producer.py ../docs/evidence/cd-imaginary-sum-conference/tower_bridge.py ../docs/evidence/ascella-order-coefficients/replay.py ../docs/evidence/albuquerque-majid-convention/am_convention_replay.py ../docs/evidence/kaplansky-cd-mechanisms/kaplansky_cd_replay.py ../docs/evidence/least-squares-precision/fp_host.py ../docs/evidence/least-squares-precision/fp_sweep.py ../docs/evidence/least-squares-precision/fp_export.py"
 	typed_files="$typed_files ../docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_target_rank.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/e8_loader_check.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/fast_ladder_blocks_resumable.py ../docs/evidence/a5-exceptional-fibers/monomial-ladder/ladder_checkpoint.py ../docs/evidence/a5-char0-transfer/transfer_counterexample.py ../docs/evidence/a5-exceptional-fibers/arc-jets/jet_rank.py"
 	typed_files="$typed_files ../docs/evidence/a5-gram-operator-witnesses/gram_witnesses.py"
 	typed_files="$typed_files ../docs/evidence/a5-quartic-maximum/quartic_identity.py ../docs/evidence/a5-quartic-maximum/quartic_maximum.py ../docs/evidence/a5-quartic-maximum/quartic_endpoints.py ../docs/evidence/cd-gram-wick-transfer/wick_transfer.py ../docs/evidence/cd-gram-wick-transfer/fifth_moment.py"
@@ -187,17 +187,24 @@ types)
 	"$PYTHON" ../ci/pinned_tool.py mypy . ../scripts ../ci ../tests ../kaggle_kernel $typed_files
 	;;
 tests | contracts)
+	deselect="not audit"
 	# The contract suites run in their own job beside tests, so neither job's pytest step reaches its timeout.
 	if [ "$check" = contracts ]; then
 		set -- tests/gororoba_quantum/test_contract_suites.py "$@"
 	elif [ $# -eq 0 ]; then
-		# TEST_SHARD splits the suite between two pr.yml jobs: tests/scripts holds about half of its test time.
+		# TEST_SHARD splits the suite: K/N by measured time for local runs, core and scripts between two jobs of full.yml.
 		case ${TEST_SHARD:-all} in
 		all) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py ;;
 		core) set -- tests --ignore=tests/gororoba_quantum/test_contract_suites.py --ignore=tests/scripts ;;
 		scripts) set -- tests/scripts ;;
+		*/*)
+			files=$("$PYTHON" ci/shard_tests.py "$TEST_SHARD") || exit 2
+			deselect="not audit and not nightly"
+			# shellcheck disable=SC2086 # one path a line, and no test file name holds a space
+			set -- $files
+			;;
 		*)
-			echo "pr_checks.sh: TEST_SHARD must be all, core or scripts, not $TEST_SHARD" >&2
+			echo "pr_checks.sh: TEST_SHARD must be all, core, scripts or K/N, not $TEST_SHARD" >&2
 			exit 2
 			;;
 		esac
@@ -209,7 +216,7 @@ tests | contracts)
 	{
 		status=0
 		# TEST_REPORT names a JUnit XML file that keeps every test's duration for the run.
-		"$PYTHON" -B -m pytest -n auto --dist loadgroup -m "not audit" --durations=25 \
+		"$PYTHON" -B -m pytest -n auto --dist loadgroup -m "$deselect" --durations=25 \
 			${TEST_REPORT:+--junitxml="$TEST_REPORT"} "$@" 2>&1 || status=$?
 		echo "$status" >"$code"
 	} | tee "$log"

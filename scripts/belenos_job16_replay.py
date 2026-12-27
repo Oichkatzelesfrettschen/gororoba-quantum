@@ -178,6 +178,9 @@ def offline_plan() -> dict[str, Any]:
         mock.patch.object(qd_platform, "get", lambda route, auth=True: processor),
         mock.patch.object(qd_platform, "availability", lambda: catalogue["account"]["availability"]),
         mock.patch.object(qd_platform, "token", lambda: "offline-stand-in-token"),
+        mock.patch.object(
+            qd_platform, "month_now", lambda: {"left": qd_platform.MONTH_SECONDS, "basis": "unread, a full month"}
+        ),
         mock.patch.object(RPCHandler, "fetch_platform_details", lambda self: processor),
     ):
         planned = qd_platform.plan(
@@ -185,7 +188,7 @@ def offline_plan() -> dict[str, Any]:
         )
     planned["offline_basis"] = (
         "retained catalogue " + str(catalogue.get("retrieved_utc")) + " with the explorer and processor status set to "
-        "available (the retained records read calibration)"
+        "available (the retained records read calibration); the seconds left of the month stay unread"
     )
     # body_sha256 hashes the body with process_id, a uuid4 that Perceval draws per process, so it differs between
     # two processes. This digest drops process_id and compares across processes; submit() pins the reviewed value.

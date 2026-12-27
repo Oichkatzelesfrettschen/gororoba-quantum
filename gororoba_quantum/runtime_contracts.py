@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import copy
 import hashlib
 import io
@@ -45,13 +44,15 @@ from qiskit_ibm_runtime.results.quantum_program import (
     SchedulerTiming,
 )
 
-import hybrid_shor  # noqa: F401 - proves the digest ignores module load order
+import factoring.hybrid_shor  # noqa: F401 - proves the digest ignores module load order
 import live_run as live_run_module
+import module_files
 import packing
 import parallel
 import run_archive
 import variance
 from experiments import MIRROR_SUFFIX, Group, experiment_groups
+from factoring.order_finding import factor_order_finding
 from live_run import (
     RECORD_SCHEMA_CONTRACT,
     RECORD_SCHEMA_VERSION,
@@ -110,7 +111,6 @@ from live_run import (
     write_archive,
     write_json,
 )
-from order_finding import factor_order_finding
 from packing import Replica
 
 SINGLE_REPLICA_POLICY = ReplicaPolicy(max_replicas=1, isolated_reference=False)
@@ -3326,21 +3326,42 @@ def _verify_compile_panic_isolation() -> None:
             raise RuntimeError("an interrupt during compilation is swallowed")
 
 
+# The files under scripts/ that manifest sources import and experiment_digest leaves out, each with the reason that a
+# change to it cannot alter a run unseen.
+_DRAW_CLIENT = "qrng_seeds hands its admit function a copy of a retained draw, so it can refuse a seed and change none"
+_ACTOR_HELPER = "readout_actor_family records its sha256 with each plan, collection and analysis"
+MANIFEST_EXCLUSIONS = {
+    "scripts/anu_qrng.py": _DRAW_CLIENT,
+    "scripts/outshift_qrng.py": _DRAW_CLIENT,
+    "scripts/quandela_qrng.py": _DRAW_CLIENT,
+    "scripts/readout_information_circuits.py": _ACTOR_HELPER,
+    "scripts/readout_sparse_receipt.py": _ACTOR_HELPER,
+}
+
+
 def _verify_experiment_source_manifest() -> None:
-    """Every static local import in the declared run sources participates in replay identity."""
+    """Every static local import in the declared run sources participates in replay identity or is a named exclusion."""
     source_root = Path(live_run_module.__file__).resolve().parent
+    scripts = source_root.parent / "scripts"
     manifest = set(live_run_module.EXPERIMENT_SOURCE_MANIFEST)
+    unused = set(MANIFEST_EXCLUSIONS)
     for relative_path in sorted(manifest):
-        for node in ast.walk(ast.parse((source_root / relative_path).read_text())):
-            modules: list[str] = []
-            if isinstance(node, ast.Import):
-                modules = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                modules = [node.module]
-            for module in modules:
-                dependency = module.split(".")[0] + ".py"
-                if (source_root / dependency).is_file() and dependency not in manifest:
-                    raise RuntimeError(f"experiment source manifest omits {relative_path}'s dependency {dependency}")
+        # A module that puts scripts/ first on sys.path makes a name found in both directories load from there.
+        imported = [
+            path
+            for directories in ((source_root, scripts), (scripts, source_root))
+            for path in module_files.imported_files(source_root / relative_path, directories)
+        ]
+        names = {
+            path.relative_to(source_root if path.is_relative_to(source_root) else source_root.parent).as_posix()
+            for path in imported
+        }
+        omitted = sorted(names - manifest - set(MANIFEST_EXCLUSIONS))
+        if omitted:
+            raise RuntimeError(f"experiment source manifest omits {relative_path}'s dependency {omitted[0]}")
+        unused -= names
+    if unused:
+        raise RuntimeError(f"no manifest source imports the excluded file {min(unused)}")
     first_digest = experiment_digest()
     second_digest = experiment_digest()
     if len(first_digest) != 64 or first_digest != second_digest:

@@ -6,7 +6,7 @@ behind `qpu:ascella` and `qpu:belenos`, and which dependency limits the
 strongest supported claim. "Tele-teleportation" means Ascella to Belenos to
 Ascella sequential teleportation; entanglement swapping through a third
 physical Bell-measurement station is a separate extension. Work status lives
-in [the plan record](../state/plans/ascella-belenos-entanglement-teleportation.json),
+in [the plan record](../state/plans/open/ascella-belenos-entanglement-teleportation.json),
 scientific claims in [research_state.json](../state/research_state.json), and
 execution authority in each case's approval record. Nothing here authorizes a
 provider job, upload, reservation or message.
@@ -64,7 +64,7 @@ context, and access needs a provider record.
   0.97 with reproducing per-configuration residuals remains
   ([conformance design](ascella-signed-coherence-conformance.md)). The
   remaining mechanism question is the next action of
-  [its plan](../state/plans/ascella-signed-coherence-conformance.json).
+  [its plan](../state/plans/open/ascella-signed-coherence-conformance.json).
 - **Belenos.** The stationarity primary stays inconclusive with a residual
   superposition spread ([bdsc-qualification.md](bdsc-qualification.md#stationarity-under-a-stray-detector-veto)).
   The seven-run drift series completed; its exact permutation primary reads

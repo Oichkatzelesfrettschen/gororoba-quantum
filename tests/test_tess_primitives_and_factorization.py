@@ -6,6 +6,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -193,6 +194,29 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         seg = operator_factorization.segmented_partial_sum_gain(np.repeat(dx, 25, axis=0), np.repeat(dy, 25, axis=0), 8)
         self.assertGreater(seg["speedup_over_per_bin_gather"], 3.0)
 
+    def test_integer_stacks_do_not_wrap_at_the_width_of_the_input(self) -> None:
+        tree = operator_factorization.build_dyadic_track_tree(np.zeros((1, 2), int), np.zeros((1, 2), int))
+        for kind in (np.int8, np.uint8, np.int16):
+            top = np.iinfo(kind).max
+            out = operator_factorization.evaluate_dyadic_track_tree(np.full((2, 4, 4), top, kind), tree)
+            np.testing.assert_array_equal(out, np.full((1, 4, 4), 2 * int(top)))
+        out = operator_factorization.evaluate_dyadic_track_tree(np.ones((2, 4, 4), bool), tree)
+        np.testing.assert_array_equal(out, np.full((1, 4, 4), 2))
+
+    def test_threads_give_the_bits_of_one_thread(self) -> None:
+        dx, dy = ssqb._rounded_tracks_at_distance(60.0, n_bins=16, span_days=24.97)
+        tree = operator_factorization.build_dyadic_track_tree(dx, dy)
+        ny, nx = 2 * tree.max_abs_dy + 5, 2 * tree.max_abs_dx + 9
+        frame, row, col = np.indices((16, ny, nx), dtype=np.float64)
+        cube = np.cos(0.19 * frame - 0.27 * row + 0.13 * col)
+        whole = operator_factorization.evaluate_dyadic_track_tree(cube, tree)
+        with (
+            mock.patch.object(operator_factorization, "THREADED_PIXEL_ADDITIONS", 0),
+            mock.patch.object(operator_factorization.parallel, "workers", return_value=3),
+        ):
+            threaded = operator_factorization.evaluate_dyadic_track_tree(cube, tree)
+        np.testing.assert_array_equal(threaded, whole)
+
     def test_lagrange_series_matches_circular_closed_form_and_integrated_eccentric_orbit(self) -> None:
         mu = operator_factorization.GM_SUN_AU3_DAY2
         tau = np.array([40.0, 20.0])
@@ -243,5 +267,10 @@ class TestTessPrimitivesAndFactorization(unittest.TestCase):
         ssqb.validate(record)
         self.assertEqual(record["predictions"]["C0"]["status"], "no_computed_cell_reaches_unit_speedup")
         self.assertEqual(record["predictions"]["P_Q2"]["status"], "falsified")
-        self.assertEqual(record["predictions"]["P_Q3"]["status"], "missed")
+        self.assertEqual(record["predictions"]["P_Q3"]["status"], "holds")
+        cross = record["fault_tolerant_crossover"]
+        table = next(r for r in record["regimes"] if r["regime"] == "R3_tess_cross_sector_wide_family")
+        loads = 2.0 * (float(table["qrom_table_entries"]) - 1.0)
+        self.assertAlmostEqual(cross["wide_qram_free_gates_per_iteration"], 512.0 + loads)
+        self.assertLess(cross["wide_qram_free_eps_2q_star"], cross["wide_eps_2q_star"])
         self.assertLess(float(record["summary_bounds"]["max_speedup_upper_bound"]), 1.0e-3)

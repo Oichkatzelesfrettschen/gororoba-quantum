@@ -3,8 +3,9 @@
 The [derived evidence view](../evidence/evidence-closure/README.md) reconciles
 the four requested commits and two explicitly labelled supplemental PR heads.
 Its [pins](../evidence/evidence-closure/pins.json) are immutable inputs, not
-moving branch names. The authoritative registry remains
-[research_state.json](../state/research_state.json). No historical acquisition,
+moving branch names, and each pinned commit holds the whole registry in one file. The authoritative registry remains
+[research_state.json](../state/research_state.json) with
+[research_state_resolved.json](../state/research_state_resolved.json). No historical acquisition,
 analysis, approval receipt, registry or frozen readout is replaced by the view.
 
 ## Replay before acquisition

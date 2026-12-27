@@ -159,6 +159,10 @@ hardware needed for wall-clock parity with one RTX 4090 GPU. The gate-error thre
     ($2.27 \times 10^5\times$ lower than `ibm_kingston`'s physical CZ median).
   - Required logical two-qubit gate duration (assuming coherent QRAM or implicit analytic ephemeris without pixel lookup):
     $\tau_{\text{2q,logical}}^\star \le 1.265\text{ ms}$ across at least $160$ error-corrected logical qubits.
+  - Without coherent memory, which is the case `P-Q3` names, each iteration also loads and unloads the $560{,}932$ table
+    entries by unary iteration: $1{,}122{,}374$ gates, $D^\star = 2.62 \times 10^{11}$, $\epsilon^\star = 3.81 \times 10^{-12}$ and
+    $\tau^\star \le 0.58\ \mu\text{s}$. A select-swap load of 32-bit words needs about $2\sqrt{32 \times 560{,}932} \approx 8{,}500$ gates each
+    way, an estimate outside the record that leaves $D^\star \approx 4 \times 10^9$ and $\epsilon^\star \approx 2.5 \times 10^{-10}$.
 - **Single-sector CCD shift-and-stack (`R1`, $190 \times 2048^2$ float32 pixels, $T_{\text{cl}} = 64.0\text{ s}$)**:
   - Coherent QRAM addressing bandwidth required to query the pixel cube $k_{\text{ideal}} = 2.030 \times 10^5$ times
     inside $64.0\text{ s}$: $B_{\text{QRAM}}^\star = 8.089 \times 10^{13}\text{ bits/s}$ ($80.9\text{ Tbit/s}$ coherent
@@ -240,7 +244,7 @@ prediction **holds**, is **missed** (the predicted outcome fails and its falsifi
 | `C0` | no computed cell reaches 1 | Scope as in the verdict above. |
 | `P-Q1` | holds; expected band missed at both ends | Every bounded cell is below $10^{-3}$. The maximum $1.68 \times 10^{-4}$ is above the expected $10^{-4}$, and the 36 QSVT cells lie below $10^{-18}$ (their survival-floor bounds reach at most $7.02 \times 10^{-21}$). |
 | `P-Q2` | falsified | $k_\star$ at 128 CZ is 6 (`ibm_fez`), 8 (`ibm_kingston`), 5 (`ibm_marrakesh`), 5 (`emerald`), 2 (`garnet`), 1 (`sirius`, `tuna_17`), inside $[1, 8]$. The clause "required quantum shots exceed classical trial evaluations on every $M \ge 10^4$" fails on five devices, with shots$/M$ = 0.025 (`ibm_kingston`), 0.039 (`ibm_fez`), 0.049 (`ibm_marrakesh`, `emerald`) and 0.168 (`garnet`); `sirius` reads 1.08 and `tuna_17` 1.05. |
-| `P-Q3` | missed | $\epsilon^\star_{\text{2q}} = 8.355 \times 10^{-9}$ is not below the committed $10^{-9}$ (survival $1/e$); the falsifier $\epsilon^\star \ge 10^{-6}$ is not met. $D^\star = 1.197 \times 10^8 > 10^8$ and $B^\star_{\text{QRAM}} = 8.09 \times 10^{13} > 10^{12}$ bits/s hold. |
+| `P-Q3` | holds | With the table loads of a QRAM-free search, $\epsilon^\star_{\text{2q}} = 3.81 \times 10^{-12} < 10^{-9}$ and $D^\star = 2.62 \times 10^{11} > 10^8$ (survival $1/e$); $B^\star_{\text{QRAM}} = 8.09 \times 10^{13} > 10^{12}$ bits/s. An earlier version judged the row by the coherent-memory figures ($8.355 \times 10^{-9}$) and read it as missed. |
 | `P-C1` | falsified, all three clauses | At $\Delta_0 = 15$ au the supremum is 0.372 px (opposition) and 0.385 px (quadrature) against 0.10; at 9 au it is 1.340 and 1.430 px against 0.50; the AM-GM formula is 0.10 to 0.17 of the supremum from 15 au, so it neither bounds it nor matches within 15%. |
 | `P-C2` | falsified | Parity holds at 30 au (0 in int64, $5.7 \times 10^{-14}$ in float64); compression is $9.20\times$ (predicted $12\times$) and $9.48\times$ at 15 au (predicted $20\times$). Parity is measured at 30 au only. |
 | `P-C3` | holds | Includes the registered $v_\infty = 30$ km/s case; the 13.3 km/s case is an extra row. |
@@ -287,10 +291,10 @@ At 190 bins the compression is 6.66 (109 tracks), 8.30 (509 tracks), 9.02 (1,201
 count: 6.19 (48), 7.54 (96), 9.20 (190), 12.58 (380).
 
 [solar-system-quantum-bounds-cost.json](solar-system-quantum-bounds-cost.json) records five alternating runs of each
-evaluator on 1,000 tracks of the 30 au bank over a $74 \times 178$ frame: median wall time 1.82 s for `shift_sum` and
-0.85 s for the tree (build included), peak resident memory 246 MiB and 1,828 MiB. Other runs of the same two
-evaluators on a more heavily loaded host read the tree slower (4.4 to 4.7 s against 2.3 to 3.1 s), so the time ordering
-depends on host load and stays unsettled. The stable result is the cost in memory, $7.4\times$. Timings are not
+evaluator on 1,000 tracks of the 30 au bank over a $74 \times 178$ frame: median wall time 2.88 s for `shift_sum` and
+1.24 s for the tree (build included, threads of the worker budget, a loaded host), peak resident memory 247 MiB and
+1,831 MiB. On all 4,001 tracks the tree takes 20.2 s on one thread and 7.0 s on four, with equal output. Earlier runs of
+a one-thread tree on a loaded host read it slower than `shift_sum`, so the time ordering depends on host load. The stable result is the cost in memory, $7.4\times$. Timings are not
 byte-checked.
 
 ### Ephemeris fit

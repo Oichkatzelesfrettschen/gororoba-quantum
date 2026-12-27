@@ -275,7 +275,7 @@ step.
   the repeated body: the QPU is self-consistent, and a sim mesh predicts an
   iterated QPU mesh only through the same target.
 - **Input adaptation.** A photon on a mode without a source makes the cloud
-  add routing permutations and re-transpile (`guide/user-guide/04-compilation.md`);
+  add routing permutations and re-transpile ([guide](https://cloud.quandela.com/webide/guide/user-guide/04-compilation));
   every case puts photons on the connected modes 0, 2, 4, 6, 8, 9, 12, 13,
   16, 18, 20, 22.
 - **Iterations.** One Perceval `ComputationIterator` job carries a list of

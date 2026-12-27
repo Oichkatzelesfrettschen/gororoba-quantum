@@ -226,6 +226,7 @@ def test_running_platform_admission_preserves_queue_and_status_gates(
     monkeypatch.setattr(qd, "explorer_row", lambda platform: row)
     monkeypatch.setattr(qd, "get", lambda route: processor)
     monkeypatch.setattr(qd, "availability", lambda: counters)
+    monkeypatch.setattr(qd, "month_now", lambda: {"left": 600, "basis": "stub"})
     monkeypatch.setattr(qd, "hom_warning", lambda *args: None)
     monkeypatch.setattr(
         qd,

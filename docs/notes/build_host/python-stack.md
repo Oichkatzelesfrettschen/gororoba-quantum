@@ -1,31 +1,44 @@
 # Python stack on the build host
 
 requirements.txt and
-ci/requirements-ci.txt pin what CI runs; the build host runs Arch packages
-at those versions, except the linters.
+ci/requirements-ci.txt pin what CI runs. The build host runs Arch packages, and a system
+upgrade carries some of them past the pins; a record whose floats must replay is therefore written in the
+runner image, never by the host interpreter. Read on 2026-12-23 with `pacman -Q`:
+
+| Distribution | Pin | Installed |
+|---|---|---|
+| numpy | 2.5.4 | 2.5.5 |
+| qiskit-ibm-runtime | 0.51.0 | 0.52.1 |
+| qiskit-aer | 0.18.2 | 0.18.4 (python-qiskit-aer-cuda 0.18.4-1; the 16 provider names are unique) |
+| qiskit-mitigation | 0.1.1 | 0.2.0 |
+| ruff | 0.17.4 | 0.17.8, behind 0.14.11 of `~/.local/bin` on PATH |
+| mypy | 2.4.1 | 2.4.0, behind 1.19.1 of `~/.local/bin` on PATH |
+
+qiskit, scipy, rustworkx, sympy, samplomatic, ibm-quantum-schemas and python-flint equal their pins. The table below states what each package was
+built and checked with at the version it names.
 
 | Arch package | Pin it carries |
 |---|---|
 | python-qiskit | qiskit 2.6.2 from the local recipe in gororoba-infrastructure `packaging/python-qiskit`, whose `check()` runs the full suite (65,012 passed, 31 skipped, C tests 34/34) after a test-only `sitecustomize` stops `unittest`'s `assertWarns` from reaching mpmath 1.4's deprecated shim modules |
-| python-qiskit-ibm-runtime | qiskit-ibm-runtime 0.51.0; `check()` passes against qiskit 2.6.1 (2049 passed, 7 skipped) |
-| python-qiskit-aer-cuda (provides python-qiskit-aer) | qiskit-aer 0.18.2, pkgrel 3 (unique provider names, [qiskit-aer.md](../qiskit-packages/qiskit-aer.md)): CUDA Thrust backend for sm_89 with cuQuantum, so `AerSimulator(device="GPU", cuStateVec_enable=True)` runs |
-| cuquantum | cuquantum 26.09.0.8 for CUDA 13, repackaged from the vendor archive: libcustatevec.so.1 1.15.0 and libcutensornet.so.2 2.14.0, the two libraries python-qiskit-aer-cuda 0.18.2-3 links |
-| cutensor | cutensor 2.8.1.0, the tensor library libcutensornet.so.2 loads |
+| python-qiskit-ibm-runtime | qiskit-ibm-runtime 0.52.1; the last recorded `check()` is that of 0.51.0 against qiskit 2.6.1 (2049 passed, 7 skipped) |
+| python-qiskit-aer-cuda (provides python-qiskit-aer) | qiskit-aer 0.18.4, pkgrel 1 (unique provider names, [qiskit-aer.md](../qiskit-packages/qiskit-aer.md)): CUDA Thrust backend for sm_89 with cuQuantum, so `AerSimulator(device="GPU", cuStateVec_enable=True)` runs |
+| cuquantum | cuquantum 26.09.0.8 for CUDA 13, repackaged from the vendor archive: libcustatevec.so.1 1.15.0 and libcutensornet.so.2 2.14.0, the two libraries python-qiskit-aer-cuda 0.18.4-1 links |
+| cutensor | cutensor 2.9.0.5, the tensor library libcutensornet.so.2 loads |
 | python-cuquantum | cuquantum-python-cu13 26.9.0: `cuquantum.bindings` (custatevec, cutensornet, cudensitymat, cupauliprop, custabilizer) and `cuquantum.tensornet` over the cuquantum package |
-| cuda | cuda 13.4.3 (nvcc 13.4.92): the toolkit both packages build against and the libcublas and libcusolver the module loads from /opt/cuda/lib64 |
+| cuda | cuda 13.5.1 (nvcc 13.5.79): the toolkit both packages build against and the libcublas and libcusolver the module loads from /opt/cuda/lib64 |
 | python-samplomatic | samplomatic 0.21.0, the runtime 0.50 floor |
 | python-ibm-quantum-schemas | ibm-quantum-schemas 0.13.20261016, the runtime 0.51 floor |
-| python-numpy, python-scipy | numpy 2.5.4, scipy 1.18.1 |
+| python-numpy, python-scipy | numpy 2.5.5, scipy 1.18.1 |
 | python-rustworkx, python-sympy | rustworkx 0.18.1, sympy 1.14.0 |
 | python-matplotlib | matplotlib 3.11.2 |
 | python-stim, python-mthree (with python-runningman), python-qiskit-experiments, python-quimb, python-cotengra, python-pyzx, python-galois | stim 1.16.0, mthree 3.0.0, qiskit-experiments 0.14.2, quimb 1.15.0, cotengra 0.8.2, pyzx 0.10.7, galois 0.4.11: the `quantum-tools` group a Kaggle kernel installs with `push --with quantum-tools` (`scripts/kaggle_run.py` PIN_GROUPS) |
-| singular, msolve | Singular 4.4.1 and msolve 0.11.0 (cachyos-extra-v3, built against flint): Groebner bases and eliminations for the algebraic-geometry replays; msolve runs over prime fields only, multithreaded with `-t`, see [PYTHON.md](../../PYTHON.md#libraries-by-job) |
+| singular, msolve | Singular 4.4.1 and msolve 0.12.0 (cachyos-extra-v3, built against flint): Groebner bases and eliminations for the algebraic-geometry replays; msolve runs over prime fields only, multithreaded with `-t`, see [PYTHON.md](../../PYTHON.md#libraries-by-job) |
 | nvidia_uvm module option | `options nvidia_uvm uvm_disable_sam_migration=0` in `/etc/modprobe.d/nvidia-uvm-sam.conf` enables HMM migration of system-allocated memory (the driver default disables it); reload with `modprobe -r nvidia_uvm && modprobe nvidia_uvm` once no process holds `/dev/nvidia-uvm`, and confirm `uvm_disable_sam_migration` reads `N`. See [the GPU design](../../design/gpu-exact-modular-linear-algebra.md) |
-| python-cuda, python-cuda-bindings, python-nvmath | cuda-python 13.4.4 (the CUDA 13 runtime API, including the `cudaMemLocation` prefetch and advise signatures) and nvmath-python 1.0.0 (cuBLASLt planning) |
+| python-cuda, python-cuda-bindings, python-nvmath | cuda-python 13.5.1 (the CUDA 13 runtime API, including the `cudaMemLocation` prefetch and advise signatures) and nvmath-python 1.1.0 (cuBLASLt planning) |
 | python-flint | python-flint 0.9.0 (CI pin): exact rank modulo p (`nmod_mat`) and RREF null spaces (`fmpq_mat`) in `scripts/exact_rank.py`, and SymPy 1.14.0's ground types, which it selects when the version is on SymPy's tested list |
 | iqm-resonance-stack | IQM OS 4.7 client stack (iqm-client 36.0.0, qiskit 2.1.2, cirq-core 1.7.0, qrisp 0.9.10) as a separate Python 3.13 environment under /opt/iqm-resonance-stack, interpreter `iqm-python` (docs/notes/iqm/README.md) |
 | python-pytorch-opt-cuda, python-pandas | torch and pandas for python-octonion and python-cayley-dickson only |
-| python-ruff, mypy | ruff 0.17.0 and mypy 2.3.1, behind the CI pins ruff 0.17.1 and mypy 2.4.0 (a `~/.local/bin` install of ruff 0.14.11 and mypy 1.19.1 precedes them on PATH); the lint gates run the pins through `ci/pinned_tool.py` and uv |
+| python-ruff, mypy | ruff 0.17.8 and mypy 2.4.0 (a `~/.local/bin` install of ruff 0.14.11 and mypy 1.19.1 precedes them on PATH); the lint gates run the pins through `ci/pinned_tool.py` and uv |
 
 A broken or missing package is rebuilt and reinstalled from its PKGBUILD in
 `~/Github/PKGBUILDs` with `makepkg -si --nocheck` in the package
@@ -55,7 +68,7 @@ libcusolver.so.12, libcutensor.so.2). They resolve to the cuda and cutensor
 packages and do work only inside cuStateVec and cuTensorNet calls. The pip
 `nvidia/*/lib` rpaths that Aer's CMakeLists.txt writes match no directory on
 the host. No pip-installed CUDA or BLAS wheel sits in the system
-site-packages, and python-cupy 14.2.0 loads cuBLAS from the same cuda package.
+site-packages, and python-cupy 14.3.0 loads cuBLAS from the same cuda package.
 NumPy links libcblas.so.3, and SciPy links libblas.so.3 and liblapack.so.3;
 all three resolve to libopenblas.so.0.3. The user venvs and `/opt` stacks take PyPI
 wheels instead, with their own bundled OpenBLAS (`numpy.libs`,

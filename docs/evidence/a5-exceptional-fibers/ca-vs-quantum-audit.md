@@ -1,6 +1,6 @@
 # Computer-algebra predictions against the retained quantum runs (FC-039)
 
-This audit answers pool row FC-039. For each hardware-backed findings row of [ledger.tsv](ledger.tsv) that carries a measured value, it compares that value with the exact value a retained computation predicts. The row set is the one of the [hardware reinterpretation audit](hardware-reinterpretation-audit.md). It was read at gororoba-quantum main on 2026-11-30, read-only. The rational exact values cited here were recomputed on the compute workstation with `cd_core` in Fraction arithmetic. The irrational T value (3 + sqrt 5)/8 is the closed form of the retained Ascella scripts, which compute it in floating point (`math.sqrt`, NumPy eigenvectors), and it was not re-derived exactly.
+This audit answers pool row FC-039. For each hardware-backed findings row of [the findings ledger](README.md) that carries a measured value, it compares that value with the exact value a retained computation predicts. The row set is the one of the [hardware reinterpretation audit](hardware-reinterpretation-audit.md). It was read at gororoba-quantum main on 2026-11-30, read-only. The rational exact values cited here were recomputed on the compute workstation with `cd_core` in Fraction arithmetic. The irrational T value (3 + sqrt 5)/8 is the closed form of the retained Ascella scripts, which compute it in floating point (`math.sqrt`, NumPy eigenvectors), and it was not re-derived exactly.
 
 ## Controls of the recomputation
 

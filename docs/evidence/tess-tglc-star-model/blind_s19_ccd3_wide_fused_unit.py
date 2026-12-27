@@ -40,6 +40,9 @@ def load_geometry(lib: Path):
     geo.set_geo.argtypes = [dp, dp, dp, dp, dp, _C.c_double, _C.c_int, ip, ip, dp, dp, _C.c_int]
     v = _C.c_void_p
     geo.launch_geometry.argtypes = [v, v, _C.c_int, v, _C.c_int, v, v, _C.c_int, v, v, v, v, v, v]
+    if hasattr(geo, "launch_geometry_f"):
+        geo.set_geo_f.argtypes = geo.set_geo.argtypes
+        geo.launch_geometry_f.argtypes = [v, v, _C.c_int, v, _C.c_int, v, v, _C.c_int, v, v, v, v, _C.c_float, v, v]
     return geo
 
 
@@ -111,6 +114,61 @@ class GeometryTracker:
         if int(self.bad.item()):
             raise ValueError("Kepler iteration out of range or not converged")
         return xy if ref is None else worst.view(torch.float64)
+
+    def run32(self, frame, P, ref=None, guard=0.01):
+        """The float32 pass: (pixels or largest distances, flagged members). A member is flagged by its Kepler
+        residual, by a coordinate within GUARD of a half-integer, or by a largest distance within GUARD of ADMIT_PX."""
+        torch, tk = self.torch, self.tk
+        if not hasattr(self, "weight32"):
+            self.weight32 = self.weight.to(torch.float32).contiguous()
+            self.tess32 = self.tess.to(torch.float32).contiguous()
+        rc = self.geo.set_geo_f(*self.args)
+        if rc:
+            raise SystemExit(f"set_geo_f failed: {rc}")
+        r0, v0 = states(frame, tk.device, P)
+        r0, v0 = r0.contiguous(), v0.contiguous()
+        M, nn, nb = len(P), len(self.dt), self.index.shape[1]
+        flag = torch.zeros(M, dtype=torch.int32, device=tk.device)
+        body = torch.empty((M, nn, 3), dtype=torch.float32, device=tk.device)
+        if ref is None:
+            xy = torch.empty((M, nb, 2), dtype=torch.float64, device=tk.device)
+            worst, refp = None, None
+        else:
+            xy = None
+            worst = torch.zeros(M, dtype=torch.int32, device=tk.device)
+            refp = ref.to(torch.float32).contiguous()
+        rc = self.geo.launch_geometry_f(
+            r0.data_ptr(),
+            v0.data_ptr(),
+            M,
+            self.dt.data_ptr(),
+            nn,
+            body.data_ptr(),
+            flag.data_ptr(),
+            nb,
+            self.index.data_ptr(),
+            self.weight32.data_ptr(),
+            self.tess32.data_ptr(),
+            0 if refp is None else refp.data_ptr(),
+            float(guard),
+            0 if xy is None else xy.data_ptr(),
+            0 if worst is None else worst.data_ptr(),
+        )
+        if rc:
+            raise SystemExit(f"geometry_f failed: {rc}")
+        if ref is None:
+            return xy, flag.bool()
+        w = worst.view(torch.float32).to(torch.float64)
+        return w, flag.bool() | ((w - cs.ADMIT_PX).abs() < guard)
+
+    def run_guarded(self, frame, P, ref=None, guard=0.01):
+        """The float32 pass with every flagged member rerun in float64: (result, flagged)."""
+        out, flagged = self.run32(frame, P, ref, guard)
+        rows = self.torch.nonzero(flagged).flatten()
+        if len(rows):
+            pick = rows if self.torch.is_tensor(P) else rows.cpu().numpy()
+            out[rows] = self.run(frame, P[pick], ref)
+        return out, flagged
 
 
 def load_libs(lib: Path):
@@ -779,6 +837,263 @@ def geometry_cmd(args):
     return {"gpu": torch.cuda.get_device_name(), "slab": args.slab, "tracks": out}
 
 
+def geometry32_cmd(args):
+    """The float32 geometry with its float64 guard against TorchTracker and against the float64 geometry.cu: rounding
+    changes, admission decisions, flagged fractions, the float32 error, and the median of five timed passes of each."""
+    import torch
+
+    geo = load_geometry(args.lib)
+    space, device, world, ref = wide_world(args.root, args.binned)
+    frame, sky19, sync = world.frame, world.sky19, torch.cuda.synchronize
+    P = frame.params_from_unit(args.slab, cs.halton(args.members, space.dims))
+    P = P[np.isfinite(P).all(1)]
+    Pt = torch.as_tensor(P, device=device)
+
+    def timed(fn):
+        fn()
+        times = []
+        for _ in range(5):
+            sync()
+            t = time.perf_counter()
+            fn()
+            sync()
+            times.append(time.perf_counter() - t)
+        return 1e6 * float(np.median(times)) / len(P)
+
+    out = {}
+    for key, sky in [("19", sky19)] + list(world.skies.items()):
+        sky.torch_track(frame, P[:1], device)
+        tk = sky.tracker
+        a = tk.tracks(frame, Pt)
+        gt = GeometryTracker(geo, tk)
+        raw, _ = gt.run32(frame, Pt, None, args.guard)
+        b, flagged = gt.run_guarded(frame, Pt, None, args.guard)
+        keep = ~flagged
+        err = (a[keep] - raw[keep]).abs().nan_to_num(0.0)
+        out[key] = {
+            "bins": int(a.shape[1]),
+            "rounding_changes": int((torch.round(a) != torch.round(b)).sum()),
+            "flagged_fraction": float(flagged.float().mean()),
+            "float32_max_abs_px": float(err.max()) if keep.any() else None,
+            "float64_us_member": timed(lambda gt=gt: gt.run(frame, Pt)),
+            "guarded_us_member": timed(lambda gt=gt: gt.run_guarded(frame, Pt, None, args.guard)),
+        }
+    gt = GeometryTracker(geo, sky19.tracker)
+    ref_t = torch.as_tensor(np.asarray(ref, np.float64), device=device)
+    w64 = gt.run(frame, Pt, ref_t)
+    w32, _ = gt.run32(frame, Pt, ref_t, args.guard)
+    wg, flagged = gt.run_guarded(frame, Pt, ref_t, args.guard)
+    finite = np.isfinite(P).all(1)
+    ok_g = (wg <= cs.ADMIT_PX).cpu().numpy() & finite
+    merged_ok = cs.admit(frame, sky19, ref, P, device)
+    keep = ~flagged & torch.isfinite(w64) & (w64 < 1e299)
+    out["admission"] = {
+        "points": len(P),
+        "admitted": int(merged_ok.sum()),
+        "decisions_equal": bool(np.array_equal(ok_g, merged_ok)),
+        "flagged_fraction": float(flagged.float().mean()),
+        "float32_max_abs_px": float((w64[keep] - w32[keep]).abs().max()) if keep.any() else None,
+        "float64_us_point": timed(lambda: gt.run(frame, Pt, ref_t)),
+        "guarded_us_point": timed(lambda: gt.run_guarded(frame, Pt, ref_t, args.guard)),
+    }
+    return {"gpu": torch.cuda.get_device_name(), "slab": args.slab, "guard_px": args.guard, "tracks": out}
+
+
+def row_intervals(lat, bins_offset_resp, radius, row_axis=0, tile=5, chunk=1 << 20, device=None):
+    """The lattice cells of LAT that pass the census's single-cell affine prefilter, found row by row on the device.
+
+    Tiles of row starts whose census box bound (the row axis spanning the whole box) misses the cube or a bin's radius
+    drop first. Along each surviving row, the bins' quadratic inequalities |offset_b + n.resp_b| <= radius and the cube
+    half-spaces |gen n| <= 1 + 1e-12 bound one interval of the row coordinate; the interval, widened by one cell at each
+    end and clipped to the box, then passes the census's exact single-cell expression.
+
+    Returns (cells, timings, counts)."""
+    import itertools
+
+    import torch
+
+    _, offset, response = bins_offset_resp
+    dims = lat.gen.shape[0]
+    f64 = dict(dtype=torch.float64, device=device)
+    gen = torch.as_tensor(lat.gen, **f64)
+    nb = len(offset) // 2
+    resp = torch.as_tensor(lat.gen.T @ response, **f64).reshape(dims, nb, 2)
+    off = torch.as_tensor(offset, **f64).reshape(nb, 2)
+    cut = 1.0 + 1e-12
+    # The tile and interval stages run on a radius and a cube bound padded far past float64 rounding, so a cell the
+    # exact single-cell test admits on a tangent row, at the cube face or at a tile's bound is never cut by rounding.
+    pad = 1e-9
+    radius_pad = radius * (1.0 + pad) + pad
+    cut_pad = cut + pad
+    others = [i for i in range(dims) if i != row_axis]
+    lo, size = lat.lo, lat.size
+    sync = torch.cuda.synchronize if torch.device(device or "cpu").type == "cuda" else (lambda: None)
+    sync()
+    t0 = time.perf_counter()
+    # tiles: the census box test on (whole row axis) x (tile of row starts)
+    starts = [np.arange(lo[i], lo[i] + size[i], tile) for i in others]
+    tlo = np.array(list(itertools.product(*starts)), np.int64).reshape(-1, len(others))
+    text = np.minimum(tlo + tile, (lo + size)[others][None, :]) - tlo
+    blo = np.zeros((len(tlo), dims), np.int64)
+    bext = np.zeros((len(tlo), dims), np.int64)
+    blo[:, others], bext[:, others] = tlo, text
+    blo[:, row_axis], bext[:, row_axis] = lo[row_axis], size[row_axis]
+    blo_t, bext_t = torch.as_tensor(blo, device=device), torch.as_tensor(bext, device=device)
+    half = (bext_t - 1).double() / 2.0
+    center = blo_t.double() + half
+    keep = ((center @ gen.T).abs() - half @ gen.abs().T <= cut_pad).all(1)
+    d = (center @ resp.reshape(dims, -1)).reshape(-1, nb, 2) + off[None]
+    dev = torch.sqrt(((half @ resp.abs().reshape(dims, -1)).reshape(-1, nb, 2) ** 2).sum(2))
+    keep &= (torch.linalg.norm(d, dim=2) - dev <= radius_pad).all(1)
+    blo_t, bext_t = blo_t[keep], bext_t[keep]
+    sync()
+    t_tiles = time.perf_counter() - t0
+    # rows of the surviving tiles
+    local = torch.cartesian_prod(*[torch.arange(tile, device=device)] * len(others)).reshape(-1, len(others))
+    R = (blo_t[:, None, others] + local[None]).reshape(-1, len(others))
+    R = R[(local[None] < bext_t[:, None, others]).all(2).reshape(-1)]
+    g_row = resp[row_axis]
+    resp_o = resp[others].reshape(len(others), -1)
+    gen_row, gen_o = gen[:, row_axis], gen[:, others]
+    cells, n_rows, n_candidates = [], len(R), 0
+    r2 = radius_pad**2
+    for a in range(0, len(R), chunk):
+        r = R[a : a + chunk]
+        rd = r.double()
+        A0 = (rd @ resp_o).reshape(-1, nb, 2) + off[None]
+        qa = (g_row**2).sum(1)[None, :]
+        qb = (A0 * g_row[None]).sum(2)
+        qc = (A0**2).sum(2) - r2
+        disc = qb * qb - qa * qc
+        empty = (disc < 0).any(1) | ((qa == 0) & (qc > 0)).any(1)
+        root = torch.sqrt(disc.clamp(min=0.0))
+        qs = torch.where(qa > 0, qa, 1.0)
+        tlo_b = torch.where(qa > 0, (-qb - root) / qs, -math.inf)
+        thi_b = torch.where(qa > 0, (-qb + root) / qs, math.inf)
+        lo_t, hi_t = tlo_b.max(1).values, thi_b.min(1).values
+        s = rd @ gen_o.T
+        gnz = gen_row != 0
+        e1 = (-cut_pad - s) / torch.where(gnz, gen_row, 1.0)[None]
+        e2 = (cut_pad - s) / torch.where(gnz, gen_row, 1.0)[None]
+        lo_t = torch.maximum(lo_t, torch.where(gnz[None], torch.minimum(e1, e2), -math.inf).max(1).values)
+        hi_t = torch.minimum(hi_t, torch.where(gnz[None], torch.maximum(e1, e2), math.inf).min(1).values)
+        empty |= ((~gnz)[None] & (s.abs() > cut_pad)).any(1)
+        first = torch.clamp(torch.floor(lo_t) - 1, min=float(lo[row_axis]))
+        last = torch.clamp(torch.ceil(hi_t) + 1, max=float(lo[row_axis] + size[row_axis] - 1))
+        length = torch.where(empty | (last < first), 0.0, last - first + 1).long()
+        n_candidates += int(length.sum())
+        if not int(length.sum()):
+            continue
+        which = torch.repeat_interleave(torch.arange(len(r), device=device), length)
+        step = torch.arange(len(which), device=device) - torch.repeat_interleave(
+            torch.cumsum(length, 0) - length, length
+        )
+        n = torch.empty((len(which), dims), dtype=torch.int64, device=device)
+        n[:, others] = r[which]
+        n[:, row_axis] = first.long()[which] + step
+        nd = n.double()
+        ok = ((nd @ gen.T).abs() <= cut).all(1)
+        dd = (nd @ resp.reshape(dims, -1)).reshape(-1, nb, 2) + off[None]
+        ok &= (torch.linalg.norm(dd, dim=2) <= radius).all(1)
+        cells.append(n[ok])
+    out = torch.cat(cells) if cells else torch.zeros((0, dims), dtype=torch.int64, device=device)
+    sync()
+    return (
+        out,
+        {"tiles_s": t_tiles, "total_s": time.perf_counter() - t0},
+        {
+            "tiles": len(tlo),
+            "tiles_kept": len(blo_t),
+            "rows": n_rows,
+            "candidates": n_candidates,
+            "passes": len(out),
+        },
+    )
+
+
+def rows_cmd(args):
+    """Device row intervals against the census's box splitting on one lattice box (the e2e unit's box): the cells that
+    pass the single-cell prefilter, the admitted keys, and the time of each enumeration without the exact tests."""
+    import torch
+
+    space, device, world, ref = wide_world(args.root, args.binned)
+    frame, sky19, sync = world.frame, world.sky19, torch.cuda.synchronize
+    later = [world.skies[k] for k in world.skies]
+    gen, _, _ = cs.generators(frame, args.slab, later, device)
+    u = cs.halton(200_000, space.dims)
+    P = frame.params_from_unit(args.slab, u)
+    ok = cs.admit(frame, sky19, ref, P, device)
+    seeds = u[ok]
+    if not len(seeds):
+        raise SystemExit(f"slab {args.slab}: no admitted point among the Halton seeds")
+    pick = len(seeds) // 2
+    if args.center == "edge":
+        t19 = sky19.track(frame, P[ok], device)
+        pick = int(np.argmax(np.linalg.norm(t19 - np.asarray(ref)[None], axis=2).max(axis=1)))
+    n0 = np.rint(seeds[pick] @ np.linalg.inv(gen).T).astype(np.int64)
+
+    class Recording(cs.Lattice):
+        def unit(self, n):
+            self.seen.append(np.asarray(n))
+            return super().unit(n)
+
+    lat = Recording(gen, n0 - args.box // 2, np.full(space.dims, args.box))
+    lat.seen = []
+    real_admit, spent = cs.admit, {"admit_s": 0.0}
+
+    def timed_admit(*a, **k):
+        sync()
+        t = time.perf_counter()
+        r = real_admit(*a, **k)
+        sync()
+        spent["admit_s"] += time.perf_counter() - t
+        return r
+
+    cs.admit = timed_admit
+    sync()
+    t = time.perf_counter()
+    _, keys_host, cube_points, passes = cs.enumerate_slab(frame, args.slab, lat, sky19, ref, device, lambda *a: None)
+    sync()
+    host_s = time.perf_counter() - t
+    cs.admit = real_admit
+    seen = np.concatenate(lat.seen) if lat.seen else np.zeros((0, space.dims), np.int64)
+    inside = (np.abs(cs.Lattice.unit(lat, seen)) <= 1.0 + 1e-12).all(axis=1)
+    host_cells = np.unique(lat.encode(seen[inside]))
+    model = cs.prefilter_model(frame, args.slab, sky19, ref, device)
+    radius = cs.ADMIT_PX + cs.PREFILTER_SLACK_PX
+    row_intervals(lat, model, radius, args.row_axis, args.tile, device=device)
+    cells, times, counts = row_intervals(lat, model, radius, args.row_axis, args.tile, device=device)
+    dev_cells = np.unique(lat.encode(cells.cpu().numpy()))
+    only_host = np.setdiff1d(host_cells, dev_cells)
+    only_dev = np.setdiff1d(dev_cells, host_cells)
+    n_dev = lat.decode(dev_cells)
+    Pd = frame.params_from_unit(args.slab, lat.unit(n_dev))
+    okd = real_admit(frame, sky19, ref, Pd, device)
+    keys_dev = np.sort(dev_cells[okd])
+    return {
+        "gpu": torch.cuda.get_device_name(),
+        "slab": args.slab,
+        "box": args.box,
+        "center": args.center,
+        "row_axis": args.row_axis,
+        "tile": args.tile,
+        "host": {
+            "enumerate_s": host_s,
+            "admit_s": spent["admit_s"],
+            "splitting_s": host_s - spent["admit_s"],
+            "cube_points": int(cube_points),
+            "prefilter_passes": int(passes),
+            "admitted": len(keys_host),
+        },
+        "device": times | counts | {"admitted": len(keys_dev)},
+        "passes_identical": bool(len(only_host) == 0 and len(only_dev) == 0),
+        "passes_only_host": len(only_host),
+        "passes_only_device": len(only_dev),
+        "admitted_keys_identical": bool(np.array_equal(np.sort(keys_host), keys_dev)),
+        "speedup_splitting": (host_s - spent["admit_s"]) / times["total_s"],
+    }
+
+
 def reads_cmd(args):
     """Scattered and sorted 8-byte device reads through index_select over a 2 GiB array: the rate the gather kernel's
     reads would reach if each missed the cache."""
@@ -822,6 +1137,20 @@ def main(argv=None):
     p.add_argument("binned", type=Path)
     p.add_argument("--slab", type=int, default=3)
     p.add_argument("--members", type=int, default=32768)
+    p = sub.add_parser("geometry32")
+    p.add_argument("root", type=Path)
+    p.add_argument("binned", type=Path)
+    p.add_argument("--slab", type=int, default=3)
+    p.add_argument("--members", type=int, default=32768)
+    p.add_argument("--guard", type=float, default=0.01, help="pixels: the band about a rounding or admission boundary")
+    p = sub.add_parser("rows")
+    p.add_argument("root", type=Path)
+    p.add_argument("binned", type=Path)
+    p.add_argument("--slab", type=int, default=3)
+    p.add_argument("--box", type=int, default=30)
+    p.add_argument("--center", choices=["median", "edge"], default="median")
+    p.add_argument("--row-axis", type=int, default=0)
+    p.add_argument("--tile", type=int, default=5, help="row starts per tile edge in the tile pass")
     p = sub.add_parser("reads")
     p = sub.add_parser("narrow")
     p.add_argument("root", type=Path)
@@ -829,7 +1158,7 @@ def main(argv=None):
     p.add_argument("offsets", type=Path, help="null-offsets.tsv of the retained narrow null")
     for p in sub.choices.values():
         p.add_argument("--out", type=Path, required=True)
-        if p.prog.split()[-1] != "merged":
+        if p.prog.split()[-1] not in ("merged", "rows"):
             p.add_argument("--lib", type=Path, required=True)
     args = ap.parse_args(argv)
     cmds = {
@@ -837,6 +1166,8 @@ def main(argv=None):
         "dense": dense_cmd,
         "e2e": e2e_cmd,
         "geometry": geometry_cmd,
+        "geometry32": geometry32_cmd,
+        "rows": rows_cmd,
         "reads": reads_cmd,
         "narrow": narrow_cmd,
     }

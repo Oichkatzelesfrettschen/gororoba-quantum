@@ -1,0 +1,114 @@
+{
+ "schema": "stiefel-support-bound-v1",
+ "orientation_class_sizes": {
+  "quasi-octonion": 112,
+  "octonion": 16
+ },
+ "index_groups_of_order_8": {
+  "A_3": {
+   "octonion": 1
+  },
+  "A_4": {
+   "octonion": 8,
+   "quasi-octonion": 7
+  },
+  "A_5": {
+   "octonion": 50,
+   "quasi-octonion": 105
+  },
+  "A_6": {
+   "octonion": 310,
+   "quasi-octonion": 1085
+  }
+ },
+ "identities": {
+  "octonion": {
+   "units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cofactor_terms": 995,
+   "q_divides": true,
+   "quotient_terms": 141,
+   "quotient_is_gram_form": true
+  },
+  "quasi-octonion": {
+   "units": [
+    1,
+    2,
+    3,
+    12,
+    13,
+    14,
+    15
+   ],
+   "cofactor_terms": 995,
+   "q_divides": true,
+   "quotient_terms": 141,
+   "quotient_is_gram_form": false
+  }
+ },
+ "groups_of_order_16_in_A_6": {
+  "q_divides": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "q_does_not_divide": [
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
+  ]
+ },
+ "family": {
+  "direct_ranks": {
+   "A_6": 64,
+   "A_7": 128,
+   "A_8": 256,
+   "A_9": 512
+  },
+  "middle_digits_checked": [
+   "A_6",
+   "A_7",
+   "A_8",
+   "A_9",
+   "A_10",
+   "A_11"
+  ],
+  "block_determinants": {
+   "none": "1152921504606846976",
+   "odd": "11606445842315083776",
+   "even": "11606445842315083776"
+  }
+ }
+}

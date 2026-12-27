@@ -6,8 +6,11 @@ commits that followed hold the resolution of every finding. Paths are
 repository-relative; a branch name stands for its worktree.
 
 | Report | Subject |
-| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 |---|---|
+| [Components of the Stiefel zero-divisor set](stiefel-components/README.md) | Two components at n = 6 to 9, and the element that contradicts Theorem 3.5 of math/0512517 |
+| [Exceptional Lie group K-theory](exceptional-lie-k-theory/reconciliation.md) | The missing E_8 differential, the upper bound after d_5 and the reader that confirmed a wrong input |
+| [Steenrod derivation of Q_1](exceptional-lie-k-theory/steenrod-derivation.md) | The zero of `Q_1 x_15` in F_4, which the derivation does not reach and the README had claimed |
+| [Tensor arithmetic](tensor-arithmetic/record.md) | Gram pairing, signed restrictions and arithmetic controls |
 | [ED138 field selection](field-selection/record.md) | Detector coverage, empirical templates and historical forecast recovery |
 | [Gaia calibration](gaia-calibration/record.md) | Registration, isolation and the reference-frame veto |
 | [Remote-template field selection](remote-field-selection/record.md) | Selection decision, receipts, audit and replay |
@@ -55,6 +58,7 @@ repository-relative; a branch name stands for its worktree.
 | [spinor-moment/record.md](spinor-moment/record.md) | the standing pair, the Advisor and four hosted Codex rounds on the sharp spinor-moment inequality check of openai/math family 381 (PR 1209) |
 | [gram-majorization/record.md](gram-majorization/record.md) | Gram prefix proof, seven-moment bounds and the dimension 8192 edge experiment |
 | [cd-left-gram/record.md](cd-left-gram/record.md) | the standing pair, the Advisor and three hosted Codex rounds on the Gram spectrum of Cayley-Dickson left multiplication (PR 1208) |
+| [box-size-second-ccd/reconciliation.md](box-size-second-ccd/reconciliation.md) | agy Neon high, an OpenCode Go free reader on the resolved head, then the Advisor, on the box-size study of the TESS background median on a second CCD and the threshold as an extreme-value median (PR 1501) |
 | [review-checks-closure-bindings/reconciliation.md](review-checks-closure-bindings/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the review_checks.py lint repair of the twist-form record (PR 1188, #1122): closure bindings, strict zips, rerun equal but for seconds |
 | [seed-scan-agents-rule/reconciliation.md](seed-scan-agents-rule/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on the ci/AGENTS.md seed-scan rule and fail-closed rebinding in every scope (PR 1183, #1115) |
 | [xdist-group-node-id/reconciliation.md](xdist-group-node-id/reconciliation.md) | codex daybreak-blue-latest medium and agy Neon medium red team, then the Advisor, on carrying xdist_group names into pytest 9.2 node IDs (PR 1184, #1011): the re-parse bracket boundary |
@@ -218,6 +222,7 @@ repository-relative; a branch name stands for its worktree.
 | [audit-kaggle-aer-runner.md](audit-kaggle-aer-runner.md) | tools/kaggle-aer-runner against main and the substrate-routing branch |
 | [audit-dangling-docs-references.md](audit-dangling-docs-references.md) | dangling references under docs/ on main |
 | [quandela-belenos-b1-repeat-case/reconciliation.md](quandela-belenos-b1-repeat-case/reconciliation.md) | Local codex round on the sim:belenos b1 completion-time repeat case (PR 960): job-level timing, six jobs, slot balance and the billing terms; with the brief |
+| [quandela-website-copies/record.md](quandela-website-copies/record.md) | removal of the copied legal terms and privacy policy of www.quandela.com (PR 1476) |
 | [open-issue-triage.md](open-issue-triage.md) | open issues checked against the named files |
 | [quantum-inspire-branch-pair-map.md](quantum-inspire-branch-pair-map.md) | the two Quantum Inspire branches and their merge order |
 | [open-gororoba-anf-degree-issue-draft.md](open-gororoba-anf-degree-issue-draft.md) | draft upstream issue for open_gororoba (ANF degree closed forms); not filed |
@@ -278,6 +283,7 @@ repository-relative; a branch name stands for its worktree.
 | [cataldo-kappa-uniform-stop/record.md](cataldo-kappa-uniform-stop/record.md) | codex gpt-6.2-sol high and agy Neon high, then the Advisor, on the stop report of the outer data uniform in kappa: obstructions of the remainder bound and the far side of C*, a finer kernel sample and its k = 0 limit |
 | [wheel-elimination-kinds/README.md](wheel-elimination-kinds/README.md) | agy Neon low and opencode subq-savant-1.4-free (T2 pair), then the grok session counsel, on the elimination kind theorem of `wheel_algebra.solve`: the leading-minor dichotomy, the positive semidefinite split on the first zero pivot, and the exact-rational boundary |
 | [draft-fast-checks/record.md](draft-fast-checks/record.md) | agy Neon low, opencode Savant, the Advisor and a hosted Codex round on running the test and arm jobs once a pull request is ready |
+| [quandela-submission-gate-repairs/record.md](quandela-submission-gate-repairs/record.md) | agy Neon low, opencode Savant, grok high and the Advisor on the Ascella gate against dark counts, the runner-image writer and the main-branch check runs (PR 1401) |
 | [wheel-common-meadow/record.md](wheel-common-meadow/record.md) | agy Neon low twice, opencode Savant, the Advisor and a hosted Codex round on the zero-pivot split of `wheel_algebra.solve` for every square matrix and its comparison with elimination over a common meadow |
 
 The [Tuna projector campaign review](tuna-projector-campaign-review.md) and its
@@ -487,8 +493,39 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [quandela-noise-model-and-designs/record.md](quandela-noise-model-and-designs/record.md) | agy Carbon medium twice, opencode Savant and the Advisor on the Belenos mesh noise model, its wrong routing states, the input-override case and the Ascella design study (PR 1371) |
 | [lean-citations-sign-laws/record.md](lean-citations-sign-laws/record.md) | agy Neon low, opencode Savant and the Advisor on the citations of eight Lean files of the sign laws and of wheel elimination (PR 1380) |
 | [cd-signature-classes/record.md](cd-signature-classes/record.md) | agy Neon low, opencode Savant and the Advisor on the two signature classes of A_4 over F_3 (PR 1378) |
+| [stiefel-every-dimension/record.md](stiefel-every-dimension/record.md) | agy Neon low and Sonnet high, opencode Savant, Nemotron and the Advisor on Moreno's question on Stiefel elements in every dimension (PR 1405) |
 | [A_5 ledger field labels](a5-ledger-any-labels/record.md) | Verdict on every findings row that read `any`, with exact kernel dimensions over Q and four prime fields |
+| [quandela-registry-claims/record.md](quandela-registry-claims/record.md) | agy Neon low, opencode Savant, Nemotron and the Advisor on four registry claims and two retained Belenos jobs (PR 1402) |
 | [tess-annulus-residual/record.md](tess-annulus-residual/record.md) | agy Neon low and opencode Savant on the annulus residual test of the sector 59 offset bias and the census of unscored sectors (PR 1377) |
 | [cd-gram-chebyshev-moments/README.md](cd-gram-chebyshev-moments/README.md) | agy Neon low, agy Sonnet high and the Advisor on the Gram-moment record of sparse Cayley-Dickson operands (PR 1388) |
+| [cd-gram-moment-levels/README.md](cd-gram-moment-levels/README.md) | agy Neon low, opencode Savant, grok high on the resolved head and the Advisor on the Gram-moment levels record (PR 1394) |
+| [factoring-subdirectory/README.md](factoring-subdirectory/README.md) | agy Neon low, a free opencode row and the chosen NVIDIA reader, with the Advisor three times, on grouping the bounded Shor host and its notes under one directory |
 | [a5-kernel-branching/README.md](a5-kernel-branching/README.md) | agy Neon low, opencode Savant, the Advisor and one hosted Codex round on the kernel-branching record of A_5 (PR 1383) |
+| [ascella-predecessor-difference/README.md](ascella-predecessor-difference/README.md) | agy Neon high, opencode DeepSeek flash, two reads of the Advisor and one hosted Codex round on the difference between the two associator-predecessor jobs (PR 1413) |
+| [cd-repeated-roots/README.md](cd-repeated-roots/README.md) | agy Neon high, opencode DeepSeek flash and two reads of the Advisor on the repeated roots of kernel compressions (PR 1412) |
 | [zero-product-jets-gate/README.md](zero-product-jets-gate/README.md) | agy Neon low, opencode Savant and a counsel panel (Sonnet, grok) on the on-demand gates of the zero-product jets record (PR 1397) |
+| [surreal-core-valuation-law/README.md](surreal-core-valuation-law/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the exact surreal core and the valuation laws of zero divisors (PR 1439): eight surviving mutations closed, a level-5 law added, its insufficiency shown by an example |
+| [level-five-criterion/README.md](level-five-criterion/README.md) | agy Helium and Neon, opencode Iceman and DeepSeek and the Advisor on the exact zero divisors of level 5 (PR 1469): fourteen surviving mutations closed, an example of Corollary 2 replaced, the open question narrowed to G(z) = 0 |
+| [level-five-valuation-conditions/README.md](level-five-valuation-conditions/README.md) | agy Helium and Neon, opencode Iceman and Beam and the Advisor on the refutation of the known valuation conditions at level 5 and for vanishing sedenion products (PR 1485): the surviving mutations closed, a condition from the real part of G and an exact list on coordinate planes added, the full list refuted by a second element |
+| [seed-ledger-runtime-rows/README.md](seed-ledger-runtime-rows/README.md) | agy Neon high, opencode Iceman and the Advisor on the admission of runtime rows in the seed ledger test and the two seeds that move to a new draw (PR 1495) |
+| [hodgkin-kunneth-source/README.md](hodgkin-kunneth-source/README.md) | agy Neon low, a free opencode DeepSeek reader and a Sonnet counsel seat on the registration of Hodgkin's equivariant Künneth theorem (PR 1407) |
+| [bott-husemoller-sources/README.md](bott-husemoller-sources/README.md) | agy Helium and Neon, three opencode readers and a counsel panel of a Sonnet seat and grok on the registration of Bott's periodicity paper and Husemoller's cancellation theorem (PR 1411) |
+| [acquisition-decomposition/README.md](acquisition-decomposition/README.md) | agy Neon high, opencode DeepSeek and the Advisor on 13 claims and the count-level decomposition of 25 acquisitions (PR 1406) |
+| [qet-chain-cross-path/README.md](qet-chain-cross-path/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the comparison of the QET chain record across numeric paths (PR 1398) |
+| [a5-kernel-dimension-eight/README.md](a5-kernel-dimension-eight/README.md) | agy Neon low and high, opencode Savant and DeepSeek, NVIDIA, grok, vibe and the Advisor on the nullity divisible by 8 and the zero divisors where s has a repeated root (PR 1395) |
+| [nullity-eight-citation/README.md](nullity-eight-citation/README.md) | three opencode readers and the Advisor on the citation of the Lean proof that 8 divides the nullity (PR 1424) |
+| [ascella-fit-line-search-stop/README.md](ascella-fit-line-search-stop/README.md) | the Advisor, two free opencode readers and the hosted Codex round on the acceptance of a line-search stop at a verified optimum in the Ascella physical-model fits (issue 805) |
+| [ascella-synthesis-status/README.md](ascella-synthesis-status/README.md) | agy Helium, two free opencode readers, the Advisor and the hosted Codex round on the mission synthesis status and conclusions (PR 1414) |
+| [a5-kernel-second-star/README.md](a5-kernel-second-star/README.md) | agy Neon high (three passes), opencode DeepSeek, the Advisor and Codex on the A_5 kernel circuits on a second Garnet star and the held four-qubit Grover depth case |
+| [pauli-frame-spread/README.md](pauli-frame-spread/README.md) | GLM 5.3 and Mistral 5 Flash through vibe, a free opencode pair, five Claude readers, grok and the Advisor on the Pauli-frame experiments, their Garnet case and its mock run |
+| [macos-runners-variable/README.md](macos-runners-variable/README.md) | Two free opencode readers and the Advisor on the macOS jobs of `pr.yml` behind a repository variable (PR 1429) |
+| [experiment-digest-scripts/README.md](experiment-digest-scripts/README.md) | Two free opencode readers, NVIDIA and the Advisor on the `scripts/` files that `experiment_digest` leaves out (PR 1432) |
+| [padic-archive-section/README.md](padic-archive-section/README.md) | agy Neon high, opencode DeepSeek and the Advisor on the p-adic section of the ChatGPT-archive note and its exact checks (PR 1437, PR 1443) |
+| [archive-lattice-point-tables/README.md](archive-lattice-point-tables/README.md) | agy Helium and Neon, opencode DeepSeek and the Advisor on the point-table section of the ChatGPT-archive note and its exact checks (PR 1457) |
+| [pr-keeps-fast-checks/README.md](pr-keeps-fast-checks/README.md) | A free opencode reader and the tier-three reader on `pr.yml` reduced to lint, types and spelling, with the test suites nightly in `full.yml` (PR 1454) |
+| [IQM job limits](iqm-job-limits/README.md) | The raised Emerald limits and who reads the earlier snapshot |
+| [formal-certificates-neutral-logs/README.md](formal-certificates-neutral-logs/README.md) | agy Neon, two free opencode readers and the Advisor on the neutral home folders in the retained contract archive (PR 1496) |
+| [stiefel-search-record/README.md](stiefel-search-record/README.md) | agy Helium, a free opencode reader, Codex and the Advisor on the corrections of the Stiefel search record (PR 1502) |
+| [split-sedenions-and-settled-sentences/README.md](split-sedenions-and-settled-sentences/README.md) | agy Helium, two free opencode readers, the Advisor and one hosted Codex round on the derivation trace form of the two split sedenion algebras and the A_5 sentences that called settled results open (PR 1511) |
+| [repeated-ones-lifetime/README.md](repeated-ones-lifetime/README.md) | agy, free opencode readers and the Advisor on the repeated 1 outcomes across consecutive circuits |
+| [plan-folders/README.md](plan-folders/README.md) | agy Helium and Neon, a free opencode reader, the hosted Codex round and the Advisor on the folder of open plans and its checks (PRs 1505 and 1513) |

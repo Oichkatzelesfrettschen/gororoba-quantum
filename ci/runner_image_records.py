@@ -103,6 +103,10 @@ ARITHMETIC_PINS = (
     "sympy",
 )
 PIN_FILES = ("requirements.txt", "ci/requirements-ci.txt")
+# An import of Perceval creates its data directory and the two below when it finds them absent, so workers that import
+# it at once in a fresh container race, and the loser's warning is an error under -W error.
+PERCEVAL_DATA = '"${XDG_DATA_HOME:-$HOME/.local/share}/perceval-quandela'
+PRODUCER = ("sh", "-c", f'mkdir -p {PERCEVAL_DATA}/logs" {PERCEVAL_DATA}/job_group" && exec "$@"', "sh")
 # The thread and loader variables the ledger's records are written under: single-threaded libraries fix the
 # reduction order. numpy and OpenBLAS select their kernels from the CPU that runs ``write``, its native numeric path,
 # which the record's identity names (docs/design/native-numeric-replay.md); the ledger declares these variables
@@ -302,7 +306,7 @@ def write(command: list[str]) -> int:
         # env applies the ledger's arithmetic after ci/gate_env.py assigns the gate environment, so it wins.
         pinned = ["env", *(f"{name}={value}" for name, value in sorted(LEDGER_ARITHMETIC.items()))]
         status = subprocess.run(
-            ["sh", str(snapshot / "ci" / "runner_image.sh"), *pinned, *command], cwd=snapshot, check=False
+            ["sh", str(snapshot / "ci" / "runner_image.sh"), *pinned, *PRODUCER, *command], cwd=snapshot, check=False
         )
         if status.returncode != 0:
             return status.returncode

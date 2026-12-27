@@ -18,7 +18,7 @@ import numpy as np
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister
 from qiskit.circuit import Clbit, ControlFlowOp, Parameter, ParameterExpression
 
-from order_finding import controlled_rotate, eigenstate_prep
+from factoring.order_finding import controlled_rotate, eigenstate_prep
 from qpe_diagnostics import ideal_compiled_probabilities
 
 PHASE_LABEL = Parameter("correction_phase_label")

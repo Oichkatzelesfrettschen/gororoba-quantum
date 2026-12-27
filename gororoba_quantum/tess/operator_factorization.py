@@ -20,12 +20,16 @@ Three classical operator factorizations reorganize archival solar-system moving-
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from functools import partial
 
 import numpy as np
 from scipy.linalg import lstsq
 from scipy.optimize import least_squares
+
+import parallel
+import parallel_threads
 
 from .blind_search import (
     ARCSEC_PER_RAD,
@@ -543,33 +547,49 @@ def _translate_frame(image: np.ndarray, sx: int, sy: int) -> np.ndarray:
     return out
 
 
+# Pixel additions below which a loop runs on the calling thread, under 0.1 s of work.
+THREADED_PIXEL_ADDITIONS = 20_000_000
+
+
+def _fill(target: np.ndarray, one: Callable[[int], None]) -> None:
+    """Run `one` for every image of `target`, in threads when the images hold enough pixels."""
+    count = target.shape[0]
+    size = max(1, -(-count // (8 * parallel.workers())))
+
+    def chunk(start: int) -> None:
+        for p in range(start, min(start + size, count)):
+            one(p)
+
+    threads = 1 if target.size < THREADED_PIXEL_ADDITIONS else None
+    parallel_threads.ordered_thread_map(chunk, range(0, count, size), threads)
+
+
 def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.ndarray:
     """Evaluate all `M` track stacks `(M, ny, nx)` via bottom-up dyadic DAG traversal.
 
     On interior core pixels `[max_abs_dy : ny - max_abs_dy, max_abs_dx : nx - max_abs_dx]`, every intermediate
     and root shift stays inside `[0, ny) x [0, nx)`, so the output equals `blind_search.shift_sum` up to
-    floating-point summation associativity (and bit-for-bit on integer cubes).
+    floating-point summation associativity (and bit-for-bit on integer cubes). Integer and boolean cubes are summed in
+    int64, so a stack cannot wrap at the width of the input.
+
+    The patterns of one merge read finished banks and write one image each, so they run in threads that share the banks;
+    the levels stay in order.
     """
     if images.ndim != 3 or images.shape[0] != tree.n_bins:
         raise ValueError("images must have shape (n_bins, ny, nx) matching tree.n_bins")
     ny, nx = images.shape[1], images.shape[2]
     if ny <= 2 * tree.max_abs_dy or nx <= 2 * tree.max_abs_dx:
         raise ValueError("cutout dimensions must exceed twice the maximum shift margin")
+    if images.dtype.kind in "biu":
+        images = images.astype(np.int64)
 
     store: dict[tuple[int, int], np.ndarray] = {(t, t + 1): images[t : t + 1].copy() for t in range(tree.n_bins)}
     for level in tree.levels:
         next_keys: set[tuple[int, int]] = set()
         for node in level:
-            left_bank = store[(node.start_bin, node.mid_bin)]
-            right_bank = store[(node.mid_bin, node.end_bin)]
             merged = np.empty((node.n_patterns, ny, nx), dtype=images.dtype)
-            for p_idx in range(node.n_patterns):
-                merged[p_idx] = _shifted_pair_sum(
-                    left_bank[int(node.left_ids[p_idx])],
-                    right_bank[int(node.right_ids[p_idx])],
-                    int(node.step_dx[p_idx]),
-                    int(node.step_dy[p_idx]),
-                )
+            left, right = store[(node.start_bin, node.mid_bin)], store[(node.mid_bin, node.end_bin)]
+            _fill(merged, partial(_merge_pattern, merged, left, right, node))
             key = (node.start_bin, node.end_bin)
             store[key] = merged
             next_keys.add(key)
@@ -583,15 +603,19 @@ def evaluate_dyadic_track_tree(images: np.ndarray, tree: DyadicTrackTree) -> np.
         for k in consumed:
             store.pop(k, None)
 
-    root_bank = store[(0, tree.n_bins)]
     out = np.empty((tree.n_tracks, ny, nx), dtype=images.dtype)
-    for m in range(tree.n_tracks):
-        out[m] = _translate_frame(
-            root_bank[int(tree.root_pattern_ids[m])],
-            int(tree.origin_dx[m]),
-            int(tree.origin_dy[m]),
-        )
+    _fill(out, partial(_place_track, out, store[(0, tree.n_bins)], tree))
     return out
+
+
+def _merge_pattern(merged: np.ndarray, left: np.ndarray, right: np.ndarray, node: DyadicMergeLevel, p: int) -> None:
+    merged[p] = _shifted_pair_sum(
+        left[int(node.left_ids[p])], right[int(node.right_ids[p])], int(node.step_dx[p]), int(node.step_dy[p])
+    )
+
+
+def _place_track(out: np.ndarray, root: np.ndarray, tree: DyadicTrackTree, m: int) -> None:
+    out[m] = _translate_frame(root[int(tree.root_pattern_ids[m])], int(tree.origin_dx[m]), int(tree.origin_dy[m]))
 
 
 def segmented_partial_sum_gain(

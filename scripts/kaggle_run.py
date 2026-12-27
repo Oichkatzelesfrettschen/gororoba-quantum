@@ -71,6 +71,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+
+import module_files  # noqa: E402
+
 RESULTS = ROOT / "results/kaggle"
 MODULE_DIRS = ("gororoba_quantum", "scripts")
 # The cu11 wheel's controller_wrappers links libcustatevec.so.1 and
@@ -309,15 +313,6 @@ def username() -> str:
     raise SystemExit("no Kaggle account: run `kaggle auth login`")
 
 
-def module_path(name: str) -> Path | None:
-    top = name.split(".")[0]
-    for directory in MODULE_DIRS:
-        candidate = ROOT / directory / f"{top}.py"
-        if candidate.is_file():
-            return candidate
-    return None
-
-
 def eager_imports(tree: ast.Module) -> set[int]:
     """The ids of the import statements that run when the module is imported: every one outside a function body."""
     eager: set[int] = set()
@@ -333,8 +328,11 @@ def eager_imports(tree: ast.Module) -> set[int]:
 
 
 def import_closure(entry: Path) -> list[Path]:
+    """The entry, the package initializers an import of it by name runs, and every repository module its imports
+    load, sorted by path."""
+    directories = [ROOT / directory for directory in MODULE_DIRS]
     seen: set[Path] = set()
-    stack = [entry]
+    stack = [entry.resolve(), *module_files.entry_files(entry, directories)]
     while stack:
         path = stack.pop()
         if path in seen:
@@ -342,19 +340,14 @@ def import_closure(entry: Path) -> list[Path]:
         seen.add(path)
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         eager = eager_imports(tree)
+        package = module_files.package_parts(path, directories)
         excluded = KERNEL_EXCLUDED_IMPORTS.get(path.relative_to(ROOT).as_posix(), frozenset())
         for node in ast.walk(tree):
-            names: list[str] = []
-            if isinstance(node, ast.Import):
-                names = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-                names = [node.module]
+            names = module_files.imported_names(node, package)
             if id(node) not in eager:
                 names = [name for name in names if name.split(".")[0] not in excluded]
             for name in names:
-                found = module_path(name)
-                if found is not None and found not in seen:
-                    stack.append(found)
+                stack.extend(found for found in module_files.module_files(name, directories) if found not in seen)
     return sorted(seen)
 
 

@@ -17,6 +17,8 @@ A record that fails a binding check is listed in `unbound.jsonl` and certifies n
 meets the K2 count without a verified upper bound reads `lower bound equals candidate count`. An ok
 `sign-isomorphism` row of `witnesses.jsonl` makes the two fiber cones isomorphic graded rings at that prime, so a degree
 certified for either fiber is certified for both, with the K2 counts required equal and the transport recorded.
+The certified degrees stand in `claims_resolved.json` and every other degree in `claims.json`; a fiber stands in each
+file that holds one of its degrees.
 --check rebuilds the outputs in memory and exits 1 when any differs from the retained copy; without a root it scans
 the documented roots (`ROOTS`).
 """
@@ -328,7 +330,7 @@ def transport(fibers: list[dict], isos: list[dict]) -> list[dict]:
     return out
 
 
-def claims(k2: dict, certs: list[dict], recs: list[dict], isos: list[dict], spans: set[tuple[str, str]]) -> dict:
+def claims(k2: dict, certs: list[dict], recs: list[dict], isos: list[dict], spans: set[tuple[str, str]]) -> list[dict]:
     fibers = []
     for (fiber, prime), k in sorted(k2.items()):
         upper2 = upper_bound(fiber, prime, k, recs, spans)
@@ -367,13 +369,39 @@ def claims(k2: dict, certs: list[dict], recs: list[dict], isos: list[dict], span
                 "degrees": degrees,
             }
         )
-    return {
-        "schema": "a5-fiber-claims-v2",
-        "statement": "h_d = HF(k[y]/K2, d) at the named prime for every degree marked certified (h_1 = #G at d = 1)",
+    return transport(fibers, isos)
+
+
+def split(fibers: list[dict]) -> tuple[dict, dict]:
+    """The registry of the degrees without a certificate, and the registry of the certified ones."""
+    waiting, certified = [], []
+    for f in fibers:
+        header = {k: v for k, v in f.items() if k not in ("degrees", "certified_degrees")}
+        rest = [g for g in f["degrees"] if g["status"] != "certified"]
+        done = [g for g in f["degrees"] if g["status"] == "certified"]
+        if rest:
+            waiting.append({**header, "degrees": rest})
+        if done:
+            certified.append({**header, "certified_degrees": f["certified_degrees"], "degrees": done})
+    common = {
+        "schema": "a5-fiber-claims-v3",
         "boundary": "finite-field results at the named prime; a characteristic-zero statement needs a specialization "
         "argument; equality in finitely many degrees leaves F(I) = k[y]/K2 open",
-        "fibers": transport(fibers, isos),
     }
+    return (
+        {
+            **common,
+            "statement": "no rank certificate of this registry fixes h_d at the named prime for a degree listed here; "
+            "k2_count = HF(k[y]/K2, d) is the candidate value; the findings ledger holds the degrees that another "
+            "route decides",
+            "fibers": waiting,
+        },
+        {
+            **common,
+            "statement": "h_d = HF(k[y]/K2, d) at the named prime for every degree listed here (h_1 = #G at d = 1)",
+            "fibers": certified,
+        },
+    )
 
 
 def main() -> int:
@@ -407,10 +435,12 @@ def main() -> int:
     def dump(rows: list[dict]) -> str:
         return "".join(json.dumps(c, sort_keys=True) + "\n" for c in rows)
 
+    waiting, certified = split(claims(k2, certs, recs, isos, spans))
     out = {
         HERE / "certificates.jsonl": dump(certs),
         HERE / "unbound.jsonl": dump(unbound + [{"receipt": b["path"], "reason": b["reason"]} for b in rejected]),
-        HERE / "claims.json": json.dumps(claims(k2, certs, recs, isos, spans), indent=1, sort_keys=True) + "\n",
+        HERE / "claims.json": json.dumps(waiting, indent=1, sort_keys=True) + "\n",
+        HERE / "claims_resolved.json": json.dumps(certified, indent=1, sort_keys=True) + "\n",
     }
     if check:
         bad = [p.name for p, t in out.items() if not p.exists() or p.read_text() != t]

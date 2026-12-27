@@ -20,6 +20,8 @@ import manifest as manifests
 import pytest
 import run_gates
 
+import research_registry
+
 pytestmark = pytest.mark.audit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -247,7 +249,7 @@ def math_fixture(root: Path, tmp_path: Path, flipped: bool = False) -> Path:
         f"{hashlib.sha256(source).hexdigest()}  proofs/CdOne.v\n", encoding="utf-8"
     )
     (root / "docs/state").mkdir()
-    (root / "docs/state/research_state.json").write_text('{"claims": []}', encoding="utf-8")
+    research_registry.write(root / research_registry.REGISTRY, {"schema": "fixture", "claims": []})
     return math
 
 
@@ -373,7 +375,7 @@ def test_numeric_stack_names_a_failed_probe() -> None:
 def test_repository_claims_cite_existing_gates() -> None:
     names = set(manifests.commands(ROOT))
     expanded = {gate["name"] for gate in manifests.expand_cases(ROOT, manifests.gates(ROOT))}
-    claims = json.loads((ROOT / "docs/state/research_state.json").read_text())["claims"]
+    claims = research_registry.load(ROOT / research_registry.REGISTRY)["claims"]
     cited = {name for claim in claims for name in claim.get("gates", {})}
     missing = sorted(cited - names - expanded)
     if missing:

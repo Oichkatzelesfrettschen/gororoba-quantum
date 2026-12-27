@@ -25,6 +25,7 @@ from sympy import I, Matrix, Rational, exp, eye, kronecker_product, simplify, sq
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+import research_registry  # noqa: E402
 from cd_core import cd_multiply_exact, cd_sign, left_mult_matrix_exact  # noqa: E402
 from parallel import ordered_map  # noqa: E402
 
@@ -135,7 +136,7 @@ def freeze_manifest(manifest: dict[str, Any], census_path: Path, reason: str, pr
         "reason": reason.strip(),
     }
 
-    registry = json.loads((ROOT / "docs/state/research_state.json").read_text())
+    registry = research_registry.load(ROOT / research_registry.REGISTRY)
     selected = set(manifest["selected_claim_ids"])
     claims = [claim for claim in registry["claims"] if claim["id"] in selected]
     require({claim["id"] for claim in claims} == selected, "selected claim is absent")
@@ -271,7 +272,7 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
     pin_path = "ci/open_gororoba.pin"
     require(pin_path in source_paths, "companion pin source is unbound")
     require(manifest["companion_pin"] == local_path(pin_path).read_text().strip(), "companion pin differs")
-    registry = json.loads((ROOT / "docs/state/research_state.json").read_text())
+    registry = research_registry.load(ROOT / research_registry.REGISTRY)
     current_claims = {claim["id"]: claim for claim in registry["claims"]}
     current_acquisitions = {row["id"]: row for row in registry["acquisitions"]}
     for claim in manifest["claims"]:

@@ -83,8 +83,8 @@ rejection, a missing approval, a missing job id or raw file, a void health verdi
 Health verdicts: `ok`, `unread` (records that predate the field), `live-differ` (an IBM plan that differs from the approved
 record, or Belenos `couplers_checked`), `compiled-differ` (a failed IBM ideal validation, or Belenos
 `compiled_couplers_checked`) and `routing_collapsed` (the `routing_collapsed_jobs` of a Belenos `analysis.json`). The three
-differ and collapse verdicts void the run. The Belenos fields come from the offcone-mechanisms branch; a main-branch run
-reads `unread` until that branch lands.
+differ and collapse verdicts void the run. The Belenos fields landed with pull request 1038; a run retained before it
+reads `unread`.
 
 ## Limits
 

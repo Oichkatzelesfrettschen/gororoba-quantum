@@ -33,10 +33,11 @@ resolution can come back from the SVD with either orientation; the parity prod_n
 fixes it.
 Every protocol energy is evaluated generically from Pauli sums; the closed forms above serve as cross-checks.
 
-Arithmetic. float64 throughout; no random draw enters. Record values keep 10 significant digits. The dense side
-applies the projector, the rotation and H to state vectors and minimizes Bob's angle numerically. It shares H_FIELD,
-coupling(g), the Pauli letters, the rotation convention and the three-point sampling of a branch energy in the angle
-with the free-fermion side, and takes the free-fermion angles only for its total-energy comparison.
+Arithmetic. float64 throughout; no random draw enters. Record values keep 10 significant digits. --check compares bytes
+on the numeric path the record's environment names and applies the bounds of qet_chain_cross_path.py on any other.
+The dense side applies the projector, the rotation and H to state vectors and minimizes Bob's angle numerically. It
+shares H_FIELD, coupling(g), the Pauli letters, the rotation convention and the three-point sampling of a branch energy
+in the angle with the free-fermion side, and takes the free-fermion angles only for its total-energy comparison.
 
     "$PYTHON" -B -W error scripts/qet_chain_reference.py --out docs/evidence/qet-chain-reference/record.json
     "$PYTHON" -B -W error scripts/qet_chain_reference.py --check docs/evidence/qet-chain-reference/record.json
@@ -67,6 +68,8 @@ from scipy.optimize import minimize_scalar
 from threadpoolctl import threadpool_info, threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
+
+import qet_chain_cross_path as cross_path  # noqa: E402
 
 from parallel import ordered_map  # noqa: E402
 
@@ -149,9 +152,8 @@ def single_blas_thread() -> Iterator[None]:
     The last bits of an SVD or an eigensolve follow the BLAS thread count (docs/runbooks/library-flags.md), and the
     record's bytes are those of the single-thread reduction order. A spawned pool worker keeps a caller's variable
     (parallel.py) and reads it when it imports numpy, so each pool item applies this bound itself. On darwin the
-    bound covers nothing (blas_bound_holds), and the byte comparison of --check, which leaves the environment block
-    out, compares the record's values at ten significant digits there and leaves the thread count and the last bits
-    unchecked.
+    bound covers nothing (blas_bound_holds), and its path differs from that of a record written with OpenBLAS, so
+    --check applies the bounds of scripts/qet_chain_cross_path.py there and leaves the thread count unchecked.
     """
     with threadpool_limits(limits=1, user_api="blas"):
         pools = blas_pools()
@@ -871,6 +873,8 @@ def validate(result: dict[str, Any]) -> None:
         worst = row["max_abs_difference"]
         for key in ("E_A", "total", "E_B", "C_b", "A_ab", "constant", "probability"):
             require(worst[key] < AGREEMENT, f"{label}: free fermions against dense, {key}")
+        for key in ("ff_closed_E_B", "ff_identity_A"):
+            require(worst[key] < CLOSED_FORM, f"{label}: the closed form at small N, {key}")
         require(worst["angle"] < 1e-6, f"{label}: the optimal angles agree")
         require(row["dense_passivity_margin_min"] > -CLOSED_FORM, f"{label}: dense passivity")
         require(row["dense_wrong_sign_rise_minus_E_B_min"] > 0, f"{label}: dense wrong-sign feedback raises the energy")
@@ -887,7 +891,7 @@ def validate(result: dict[str, Any]) -> None:
         require(entry["summary"]["pairs"] == CURVE_MAX_DISTANCE, f"{label}: every distance of the curve")
         validate_summary(label, entry["summary"])
         require(
-            abs(entry["exponent_ratio_E_B_over_YY"] - 2) < 0.01,
+            cross_path.RATIO_BAND[0] < entry["exponent_ratio_E_B_over_YY"] < cross_path.RATIO_BAND[1],
             f"{label}: E_B follows A^2 / (2 C_b), twice the YY exponent",
         )
 
@@ -1070,7 +1074,8 @@ def clean(value: Any) -> Any:
 
 def environment() -> dict[str, Any]:
     """Versions, the numeric path (numpy dispatch targets, each BLAS library with its core and thread count, the
-    kernel caps) and the platform-dependent orientation flag; --check drops this block before it compares bytes."""
+    kernel caps) and the platform-dependent orientation flags. --check reads the path here, the caps aside, and compares
+    the flags on the path that wrote them."""
     return {
         "python": platform.python_version(),
         "numpy": np.__version__,
@@ -1087,6 +1092,37 @@ def environment() -> dict[str, Any]:
 
 def serialize(result: dict[str, Any]) -> str:
     return json.dumps(clean(result), indent=1, sort_keys=True, allow_nan=False) + "\n"
+
+
+def margin_at(n: int, k: float, pair: tuple[int, int]) -> float:
+    """E_A - E_B of one ordered pair, computed on this path."""
+    row = pair_row(ground_chain(n, H_FIELD, k), *pair)
+    return row["E_A"] - row["E_B"]
+
+
+def check_record(stored: dict[str, Any], result: dict[str, Any], here: dict[str, Any]) -> str:
+    """Compare a stored record with its recomputation and say which rule applied; raise on a disagreement.
+
+    One numeric path admits byte equality alone. Two paths admit the bounds of cross_path.compare, which leaves
+    residual digits and one orientation flag uncompared, so its pass is reported with the count of each rule. The
+    stored record passes validate first, which holds each residual to the threshold that build_result applied.
+    """
+    stored = dict(stored)
+    written = stored.pop("environment", None)
+    require(isinstance(written, dict), "the record names the environment it was written in")
+    cross_path.check_environment(written, here)
+    if cross_path.same_path(written, here):
+        flags = "orientation_corrected_at_n64"
+        require(written[flags] == here[flags], "the orientation flags differ on the numeric path that wrote them")
+        require(
+            serialize(result) == json.dumps(stored, indent=1, sort_keys=True, allow_nan=False) + "\n",
+            "the record differs from its recomputation on the numeric path that wrote it",
+        )
+        return "record matches its recomputation byte for byte"
+    validate(stored)
+    counts = cross_path.compare(stored, json.loads(serialize(result)), margin_at)
+    covered = ", ".join(f"{count} {name}" for name, count in counts.items())
+    return f"record agrees with its recomputation on another numeric path within the field bounds: {covered}"
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -1339,20 +1375,17 @@ def main() -> int:
         return self_test()
     with single_blas_thread():
         result = build_result()
+        here = environment()
         if arguments.out:
-            result["environment"] = environment()
+            result["environment"] = here
     result["sources"] = {Path(__file__).name: hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     if arguments.out:
         arguments.out.write_text(serialize(result), encoding="utf-8")
         print(f"wrote {arguments.out}")
         return 0
     stored = json.loads(arguments.check.read_text(encoding="utf-8"))
-    stored.pop("environment", None)
-    require(
-        serialize(result) == json.dumps(stored, indent=1, sort_keys=True, allow_nan=False) + "\n",
-        "the record differs from its recomputation",
-    )
-    print("record matches its recomputation")
+    with single_blas_thread():
+        print(check_record(stored, result, here))
     return 0
 
 

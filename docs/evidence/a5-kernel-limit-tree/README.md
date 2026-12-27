@@ -3,7 +3,7 @@
 [result.json](result.json) is the output of [`scripts/a5_kernel_limit_tree.py`](../../../scripts/a5_kernel_limit_tree.py)
 `--out`; `--check` recomputes it and compares bytes, and `--self-test` runs seven controls in normal and `-O` modes.
 [predictions.md](predictions.md) states E1 to E7 and entered git in a commit of its own (577cb44a0) before the
-producer. Ledger rows A5-781 to A5-785 of [the claim ledger](../a5-exceptional-fibers/ledger.tsv) carry the
+producer. Ledger rows A5-781 to A5-785 of [the claim ledger](../a5-exceptional-fibers/README.md) carry the
 statements.
 
 **Evidence class.** Every statement is **exact**: Python integers, Fraction and python-flint ranks and kernels,

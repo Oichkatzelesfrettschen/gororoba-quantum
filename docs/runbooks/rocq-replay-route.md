@@ -50,10 +50,10 @@ each retained script writing only to its own temporary directories.
   gororoba-math `ci/quantum-sources/`, and a change to a rendered source lands there, in the same commit
   as the source.
 - `gororoba_quantum/math_sources.py`, `ci/gororoba_math.pin` and `ci/fetch_gororoba_math.sh` verify the
-  sources that retained ledgers and `docs/state/research_state.json` cite, each against its recorded sha256.
+  sources that retained ledgers and the research registry cite, each against its recorded sha256.
 - The `sha256sum -c` ledgers of the bundles (`sources-*` gates of `ci/gates.json`) check bundle bytes and
   fail on a difference; they re-derive nothing.
-- A claim of `docs/state/research_state.json` for a gororoba-math source cites its pinned evidence.
+- A claim of the research registry for a gororoba-math source cites its pinned evidence.
   `scripts/research_state.py --check` verifies those digests only when `GOROROBA_MATH` names a checkout
   (`ci/fetch_gororoba_math.sh` fetches the pin); without it the `gororoba-math:` references stay unchecked and
   the gates that declare `requires: ["gororoba-math"]` skip (`scripts/plan_records.py`, `deferred`). The claim

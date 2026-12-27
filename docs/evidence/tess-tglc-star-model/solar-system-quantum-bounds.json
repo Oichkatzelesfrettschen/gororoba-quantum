@@ -324,7 +324,11 @@
   "wide_grover_iterations_ideal": 233760.05551171856,
   "wide_max_logical_2q_gate_time_s": 0.0012646227200961769,
   "wide_min_logical_qubits": 160,
-  "wide_orbit_hypotheses_M": 88585132829.53539
+  "wide_orbit_hypotheses_M": 88585132829.53539,
+  "wide_qram_free_coherent_2q_depth_star": 262366208544.9096,
+  "wide_qram_free_eps_2q_star": 3.81146644434902e-12,
+  "wide_qram_free_gates_per_iteration": 1122374.0,
+  "wide_qram_free_max_logical_2q_gate_time_s": 5.768904417682898e-07
  },
  "grover_minimal_oracle": [
   {
@@ -813,7 +817,7 @@
    "status": "falsified"
   },
   "P_Q3": {
-   "status": "missed"
+   "status": "holds"
   }
  },
  "random_draws": 0,

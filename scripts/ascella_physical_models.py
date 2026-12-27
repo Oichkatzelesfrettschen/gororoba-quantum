@@ -107,6 +107,12 @@ FIT_REPLAY_ABSOLUTE = 1e-8
 PROBABILITY_FLOOR = 1e-9
 FIT_TOLERANCE = 1e-12
 FIT_ITERATIONS = 20000
+# L-BFGS-B can end in its line search at an optimum, where its forward-difference gradient is rounding noise. Such a
+# stop is accepted when the Newton step to the stationary point is at most this many standard errors.
+STOP_DISTANCE = 1e-2
+# scipy.optimize.minimize, method L-BFGS-B: status 2 is a stop inside the line search, status 1 an iteration or
+# evaluation limit.
+LINE_SEARCH_STOP = 2
 STATIC_GRADIENT_TOLERANCE = 1e-8
 REFINE_STEPS = 200
 REFINE_TOLERANCE = 1e-8
@@ -345,8 +351,39 @@ def fit_parameters(data: dict[str, Any], family: str) -> np.ndarray:
         bounds=[(low, high) for _, low, high in spec],
         options={"ftol": FIT_TOLERANCE, "gtol": FIT_TOLERANCE, "maxiter": FIT_ITERATIONS},
     )
-    require(bool(result.success), f"{family}: the fit did not converge: {result.message}")
-    return np.asarray(result.x)
+    values = np.asarray(result.x)
+    if not result.success:
+        require(result.status == LINE_SEARCH_STOP, f"{family}: the fit did not converge: {result.message}")
+        distance = stop_distance(data, family, values)
+        require(
+            distance <= STOP_DISTANCE,
+            f"{family}: the fit did not converge: {result.message}; its stop lies {distance:.3g} standard errors "
+            "from a stationary point",
+        )
+    return values
+
+
+def stop_distance(data: dict[str, Any], family: str, values: np.ndarray) -> float:
+    """Length of the Newton step from `values` to the stationary point of the likelihood, in standard errors.
+
+    With score g and expected information F the step is F^-1 g and its length in the metric of F is
+    sqrt(g^T F^-1 g). A parameter at a bound whose score points out of the interval is held there and leaves the
+    step; a score that points into the interval keeps it."""
+    light = family_probabilities(data, family, values)
+    jacobian = finite_jacobian(data, family, values)
+    total = data["block"].sum(axis=1)
+    light_share = (total - data["background"].sum(axis=1)) / total
+    dpi = light_share[:, None, None] * jacobian[data["configuration"]]
+    score = np.einsum("sm,smi->i", data["block"] / setting_probabilities(data, light), dpi)
+    free = [
+        index
+        for index, (_, low, high) in enumerate(FAMILIES[family])
+        if not (values[index] <= low and score[index] <= 0) and not (values[index] >= high and score[index] >= 0)
+    ]
+    if not free:
+        return 0.0
+    information = fisher(data, jacobian, light)[np.ix_(free, free)]
+    return float(math.sqrt(score[free] @ np.linalg.solve(information, score[free])))
 
 
 def fit_family(item: tuple[str, dict[str, Any], dict[str, Any]]) -> dict[str, Any]:

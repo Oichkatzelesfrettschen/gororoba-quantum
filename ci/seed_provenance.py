@@ -97,7 +97,7 @@ PLAIN_SEED_FLAGS = frozenset(
         ("scripts/compare_submitted_circuits.py", "--seed"),
     }
 )
-# The shrink-only comparison reads the baseline main holds; pr.yml fetches this ref before the tests.
+# The shrink-only comparison reads the baseline main holds; the types job of pr.yml fetches this ref.
 BASE_REF = "origin/main"
 DRAW_NAME = qrng_seeds.DRAW_NAME
 # The bytes every DRAW_NAME and qrng_seeds.REF match contains.
@@ -566,7 +566,9 @@ def file_scan(path: str) -> Scan:
     return ([], [], []) if text is None else (text_claims(text), *text_references(text))
 
 
-def manifest_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str], set[str]]:
+def manifest_scan(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]], set[str]]:
     """runtime_consumption and claimed_records of the root from one pass over its files."""
     paths = manifest_files(manifest_root)
     scans = parallel.ordered_map(file_scan, paths)
@@ -575,7 +577,9 @@ def manifest_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consum
 
 
 @functools.cache
-def tree_scan(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str], set[str]]:
+def tree_scan(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]], set[str]]:
     """manifest_scan of the root, read once per process; callers treat the result as read-only. Every check of the
     tree reads the same retained files, several gigabytes: one pass took 20 to 42 s on the macOS arm64 runner and 2
     to 6 s on Linux arm64 (hypothesis: the macOS runner's page cache cannot hold the tree)."""
@@ -587,9 +591,11 @@ def tree_claims() -> set[str]:
     return set(tree_scan(MANIFEST_ROOT)[2])
 
 
-def runtime_consumption(manifest_root: Path) -> tuple[dict[tuple[str, int], set[Consumer]], list[str]]:
+def runtime_consumption(
+    manifest_root: Path,
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]]]:
     """(record, index) -> the (script, flag, experiment) keys of every retained qrng reference, and the
-    files that carry a qrng reference no seed_source entry under the root declares."""
+    references of each file that no seed_source entry under the root declares."""
     paths = manifest_files(manifest_root)
     return consumption(manifest_root, paths, parallel.ordered_map(file_references, paths))
 
@@ -598,7 +604,7 @@ def consumption(
     manifest_root: Path,
     paths: list[str],
     references: list[tuple[list[tuple[str, int]], list[tuple[str, int, Consumer]]]],
-) -> tuple[dict[tuple[str, int], set[Consumer]], list[str]]:
+) -> tuple[dict[tuple[str, int], set[Consumer]], dict[str, set[tuple[str, int]]]]:
     """runtime_consumption from the per-file references of paths, in the order of paths."""
     consumed: dict[tuple[str, int], set[Consumer]] = {}
     mentions: dict[str, set[tuple[str, int]]] = {}
@@ -609,7 +615,7 @@ def consumption(
             consumed.setdefault((record_path, index), set()).add(consumer)
     # A replay command, a wrapper manifest (scripts/kaggle_run.py submission.json args) or a copy may repeat a
     # reference; a reference that no seed_source under the root declares is stray.
-    stray = [path for path, found in mentions.items() if found - set(consumed)]
+    stray = {path: rest for path, found in mentions.items() if (rest := found - set(consumed))}
     return consumed, stray
 
 
@@ -635,14 +641,23 @@ def ledger_consumers(row: dict[str, Any], problems: list[str]) -> set[Consumer]:
 
 def check_runtime(
     consumed: dict[tuple[str, int], set[Consumer]],
-    stray: list[str],
+    stray: dict[str, set[tuple[str, int]]],
     runtime: list[dict[str, Any]],
     allocations: list[dict[str, Any]],
     claimed: set[str],
     read_record: Callable[[str], dict[str, Any]],
 ) -> None:
-    """Every retained qrng reference has one consumer and one ledger row, and every ledger row one reference."""
-    problems = [f"{path}: a qrng reference outside a seed_source entry" for path in stray]
+    """Every retained qrng reference has one consumer and one ledger row, and every ledger row one reference.
+
+    A written case (case_meta.json) names every seed of its run, so it may also name an index that an allocation row
+    gives to a code literal.
+    """
+    literals_of_code = {(row["record"], row["index"]) for row in allocations if "name" in row}
+    problems = [
+        f"{path}: a qrng reference outside a seed_source entry"
+        for path, rest in stray.items()
+        if Path(path).name != "case_meta.json" or rest - literals_of_code
+    ]
     code = {(row["record"], row["index"]) for row in allocations}
     rows: dict[tuple[str, int], dict[str, Any]] = {}
     for row in runtime:
@@ -716,13 +731,19 @@ def check_reserved(
     read_record: Callable[[str], dict[str, Any]],
     files: dict[str, tuple[str, frozenset[int]]],
 ) -> None:
-    """Admit every reserved row. files maps each tracked path to its text and the values the scan detects in
-    it; an untracked path is absent."""
+    """Admit every runtime and reserved row, and refuse an index that two rows of the three sections take. files maps
+    each tracked path to its text and the values the scan detects in it; an untracked path is absent."""
     records: dict[str, dict[str, Any]] = {}
     owners: dict[tuple[str, int], str] = {}
     for section, rows in (("allocations", allocations), ("runtime", runtime)):
         for row in rows:
-            owners.setdefault((row["record"], row["index"]), section)
+            slot = (row["record"], row["index"])
+            label = f"{section} index {slot[1]} of {slot[0]}"
+            if section == "runtime":
+                admit_row(label, row, claimed, records, read_record)
+            if slot in owners:
+                raise SeedError(f"{label} is already taken in {owners[slot]}")
+            owners[slot] = section
     for row in reserved:
         key = (row["path"], row["value"])
         slot = (row["record"], row["index"])
@@ -889,6 +910,22 @@ def shrink_problems(
     return raised + moved
 
 
+def base_renames() -> dict[str, str]:
+    """Pre-move path to present path for every file the change moves since BASE_REF. The diff reads the working tree,
+    as the baseline and allocation reads do, and carries no pathspec, since a pathspec hides the deleted source from
+    the rename detector. A move that leaves a file at the old path is no rename here, and its rows are refused."""
+    named = subprocess.run(
+        ["git", "diff", "--name-status", "-z", "-M", "--diff-filter=R", BASE_REF],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if named.returncode != 0:
+        return {}
+    fields = named.stdout.split("\0")
+    return dict(zip(fields[1::3], fields[2::3], strict=False))
+
+
 def base_file_literals(path: str) -> Counter[Key]:
     """The seed literal counts of one file as BASE_REF holds it; empty when BASE_REF lacks the file."""
     shown = subprocess.run(["git", "show", f"{BASE_REF}:{path}"], cwd=ROOT, capture_output=True, text=True)
@@ -906,6 +943,18 @@ def base_allocated() -> Counter[Key]:
     return Counter(
         (row["path"], row["name"], row["value"]) for row in parse_rows(shown.stdout, relative, "allocations")
     )
+
+
+def moved_draw_problems(head: list[dict[str, Any]], moved: set[str], drawn: set[int]) -> list[str]:
+    """Rows of a moved file that list a value allocated on BASE_REF. The rename detector pairs files by similarity and
+    may give a moved consumer of a draw another deleted file's rows, so any drawn value is refused, kept or not."""
+    return [
+        f"ci/reproduction_seeds.json: {row['path']} {row['name']} lists {value}, a draw allocated on {BASE_REF}"
+        for row in head
+        if row["path"] in moved
+        for value in row_values(row)
+        if value in drawn
+    ]
 
 
 def unaccounted(literals: dict[str, Counter[Key]], allocated: Counter[Key]) -> dict[str, Counter[Key]]:
@@ -929,12 +978,20 @@ def base_baseline() -> list[dict[str, Any]] | None:
 
 
 def check_shrink() -> int:
+    """A moved file keeps the baseline rows it had and gains none: its base rows are read under its present path, and
+    the exemption for literals that the base tree holds covers only files that did not move."""
     base = base_baseline()
     head = load(BASELINE, "seeds")
-    paths = [] if base is None else sorted({key[0] for key, _, _ in raised_rows(base, head)})
-    literals = dict(zip(paths, parallel.ordered_map(base_file_literals, paths), strict=True))
-    base_literals = unaccounted(literals, base_allocated() if paths else Counter())
-    problems = [] if base is None else shrink_problems(base, head, base_literals)
+    problems: list[str] = []
+    if base is not None:
+        renames = base_renames()
+        base = [{**row, "path": renames.get(row["path"], row["path"])} for row in base]
+        paths = sorted({key[0] for key, _, _ in raised_rows(base, head)})
+        still = [path for path in paths if path not in renames and path not in renames.values()]
+        literals = dict(zip(still, parallel.ordered_map(base_file_literals, still), strict=True))
+        allocated = base_allocated() if paths or renames else Counter()
+        problems = shrink_problems(base, head, unaccounted(literals, allocated))
+        problems += moved_draw_problems(head, set(renames.values()), {value for _, _, value in allocated})
     if problems:
         raise SeedError("\n".join(problems))
     print(f"seed provenance: reproduction seeds only shrink against {BASE_REF}")
@@ -1207,16 +1264,18 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
     row = {"path": "p.py", "value": value, "record": record_path, "index": 2, "reason": "RNG alias"}
     text = f"# {name}\nrng = RNG({value})\n"
     files: dict[str, tuple[str, frozenset[int]]] = {"p.py": (text, frozenset())}
-    taken = {"record": record_path, "index": 2}
+    taken = {"record": record_path, "index": 2, "value": value}
+    slot = f"index 2 of {record_path}"
 
     def run(
         rows: list[dict[str, Any]],
         allocs: list[dict[str, Any]] | None = None,
         runtime: list[dict[str, Any]] | None = None,
         tracked: dict[str, tuple[str, frozenset[int]]] | None = None,
+        claimed: frozenset[str] = frozenset(),
     ) -> None:
         check_reserved(
-            rows, allocs or [], runtime or [], set(), lambda path: record, files if tracked is None else tracked
+            rows, allocs or [], runtime or [], set(claimed), lambda path: record, files if tracked is None else tracked
         )
 
     run([row])
@@ -1225,6 +1284,11 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
         "is not a tracked file": ([row], None, None, {}),
         "already taken in allocations": ([row], [taken], None, None),
         "already taken in runtime": ([row], None, [taken], None),
+        f"runtime {slot} is already taken in allocations": ([], [taken], [taken], None),
+        f"runtime {slot} is already taken in runtime": ([], None, [taken, dict(taken)], None),
+        f"allocations {slot} is already taken in allocations": ([], [taken, dict(taken)], None, None),
+        f"runtime {slot}: value": ([], None, [dict(taken, value=value + 1)], None),
+        f"runtime index 2 of ./{record_path}: record": ([], [taken], [dict(taken, record=f"./{record_path}")], None),
         "already taken in reserved": ([row, dict(row, path="q.py")], None, None, {**files, "q.py": files["p.py"]}),
         "the scan detects": ([row], None, None, {"p.py": (text, frozenset({value}))}),
         "holds no integer token": ([row], None, None, {"p.py": (f"# {name}\nrng = RNG({value}0)\n", frozenset())}),
@@ -1239,6 +1303,13 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
                 continue
             raise SystemExit(f"self-test: the {fragment!r} reserved mutation raised {error}") from None
         raise SystemExit(f"self-test: the {fragment!r} reserved mutation was admitted")
+    try:
+        run([], None, [taken], None, frozenset({name}))
+    except SeedError as error:
+        if f"runtime {slot}: {record_path} belongs to" not in str(error):
+            raise SystemExit(f"self-test: a runtime row on an owned draw raised {error}") from None
+    else:
+        raise SystemExit("self-test: a runtime row on an owned draw was admitted")
     detected = reserved_values("p.py", f"# {name}\nrng = np.random.default_rng({value})\n")
     if detected != {value}:
         raise SystemExit("self-test: the scan misses a default_rng literal that a reserved row would hide")
@@ -1250,7 +1321,7 @@ def reserved_self_test(record_path: str, record: dict[str, Any]) -> int:
     if reserved_values("r.json", manifest_text):
         raise SystemExit("self-test: a JSON manifest with a seed key yields detected literals")
     run([dict(row, path="r.json")], None, None, {"r.json": (manifest_text, reserved_values("r.json", manifest_text))})
-    return len(refusals)
+    return len(refusals) + 1
 
 
 def runtime_self_test(record_path: str, record: dict[str, Any]) -> int:
@@ -1269,33 +1340,37 @@ def runtime_self_test(record_path: str, record: dict[str, Any]) -> int:
 
     def run(
         consumed: dict[tuple[str, int], set[Consumer]],
-        stray: list[str],
+        stray: dict[str, set[tuple[str, int]]],
         rows: list[dict[str, Any]],
         code: list[dict[str, Any]],
         claimed: set[str],
     ) -> None:
         check_runtime(consumed, stray, rows, code, claimed, lambda path: record)
 
-    run(consumed, [], [row], [], set())
+    run(consumed, {}, [row], [], set())
+    literal = {"path": "scripts/y.py", "name": "SEED", "value": record["values"][0], "record": record_path, "index": 0}
+    named = {(record_path, 0)}
+    run(consumed, {"results/a/case_meta.json": named}, [row], [literal], set())
     resubmitted = {(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}
-    run(resubmitted, [], [dict(row, resubmissions=["case-b"], envelope="docs/design/x.md")], [], set())
+    run(resubmitted, {}, [dict(row, resubmissions=["case-b"], envelope="docs/design/x.md")], [], set())
     refusals = {
-        "outside a seed_source": (consumed, ["results/x.json"], [row], [], set()),
-        "experiments": ({(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}, [], [row], [], set()),
-        "no runtime ledger row": (consumed, [], [], [], set()),
-        "is not index": (consumed, [], [dict(row, value=value + 1)], [], set()),
-        "also seeds a code literal": (consumed, [], [row], [{"record": record_path, "index": 1}], set()),
-        "belongs to a case": (consumed, [], [row], [], {Path(record_path).name}),
-        "no retained reference": ({}, [], [row], [], set()),
-        "another consumer": (consumed, [], [dict(row, experiment="case-b")], [], set()),
+        "outside a seed_source": (consumed, {"results/x.json": named}, [row], [literal], set()),
+        "case_meta.json: a qrng reference": (consumed, {"results/a/case_meta.json": named}, [row], [], set()),
+        "experiments": ({(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}}, {}, [row], [], set()),
+        "no runtime ledger row": (consumed, {}, [], [], set()),
+        "is not index": (consumed, {}, [dict(row, value=value + 1)], [], set()),
+        "also seeds a code literal": (consumed, {}, [row], [{"record": record_path, "index": 1}], set()),
+        "belongs to a case": (consumed, {}, [row], [], {Path(record_path).name}),
+        "no retained reference": ({}, {}, [row], [], set()),
+        "another consumer": (consumed, {}, [dict(row, experiment="case-b")], [], set()),
         "without the envelope": (
             {(record_path, 1): {consumer, ("scripts/x.py", "--seed", "case-b")}},
-            [],
+            {},
             [dict(row, resubmissions=["case-b"])],
             [],
             set(),
         ),
-        "repeats an experiment": (consumed, [], [dict(row, resubmissions=["case-a"], envelope="d.md")], [], set()),
+        "repeats an experiment": (consumed, {}, [dict(row, resubmissions=["case-a"], envelope="d.md")], [], set()),
     }
     for fragment, arguments in refusals.items():
         try:

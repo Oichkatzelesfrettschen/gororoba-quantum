@@ -10,15 +10,17 @@ Perceval, Quandela's SDK, installed as Arch packages, through
 `scripts/qd_platform.py` for account reads and through
 `scripts/qd_mcp_server.py`, an MCP server this repository owns, since
 Quandela publishes none. The live pages stay the authority because they
-change; the captures below record what they said when read.
+change; the captures below record what they said when read. Article 10.2 of the
+cloud terms forbids reverse engineering of the console, so no script reads the
+portal's script files. To read a guide, the terms or the plan again, open its page
+in the browser and quote it with the date; the offer record is also public JSON at
+`https://api.account.quandela.com/api/public/offer/list`.
 
 | Path | Content |
 |---|---|
-| `guide/` | the 32 English guides the webide bundle embeds: user guide, entity management, Quantum Toolbox (`scripts/capture_qd_docs.py --guide`) |
-| `legal/` | the cloud terms of service and privacy policy from the portal bundle, the www.quandela.com privacy policy and legal terms (`--legal`) |
-| `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`--perceval`) |
+| `removed-copies.json` | page address, date and sha256 of the 32 guide pages, the cloud terms and privacy policy of 2022 and the offer texts, whose copies left the repository on 2026-12-24 because they came from the portal's script files, and of the legal terms and privacy policy of www.quandela.com, whose copies left on 2026-12-25 because section 7 of those terms forbids reproduction without written authorization or an applicable legal exception (`sha256` is the digest of the removed copy, `html_sha256` that of the page as fetched); read the pages where they are served |
+| `perceval/` | the 18 Perceval 1.3 pages on remote computing, providers, the runtime and the noise model (`scripts/capture_qd_docs.py --perceval`) |
 | `api/` | the OpenAPI descriptions of the cloud API, its QRNG API and the account API (`--api`) |
-| `offer/` | the portal and webide strings that define offers and credits, with the bundle each sits in (`--offer`) |
 | `pypi/` | release metadata and file sha256 of perceval-quandela, exqalibur, perceval-interop and scmver (`--pypi`) |
 | `../../evidence/quandela/catalogue.json` | the account snapshot: Explorer platforms, processor records, job limits, token usage (`scripts/qd_platform.py snapshot`) |
 | `platform-specifications.md` | each QPU and simulator: modes, photons, inputs, commands, performance figures at the snapshot and live, the chip architecture, the contradictions in the record, the vendor product pages and the Perceval constraint checker |
@@ -87,7 +89,7 @@ Every API call carries a job token as `Authorization: Bearer TOKEN`
 (`api/cloud-openapi.json`, `securitySchemes.BearerAuth`). A job token is
 created on the portal's Tokens page with a name, a duration and per-platform
 permissions; a call on a platform the token does not grant raises an
-exception (`guide/user-guide/03-token-and-job-management.md`). It spends the
+exception ([guide](https://cloud.quandela.com/webide/guide/user-guide/03-token-and-job-management)). It spends the
 account's QPU time, so it is a credential.
 
 The account service runs an OAuth 2.0 authorization endpoint
@@ -249,7 +251,7 @@ Explorer offer's per-job price, its QRNG price and its notebook price
 were not readable here. The portal renders them from the offer record
 (`price_per_job`, `price_notebook_per_sec`), which the logged-in session
 reads; the public offer list the pricing page calls,
-`/api/public/offer/list`, answered 404 (`offer/sources.json`). A notebook is
+`/api/public/offer/list`, answered 404 on 2026-10-17. A notebook is
 therefore metered per running second whenever its offer sets
 `price_notebook_per_sec` above zero, and the portal shows "free" otherwise.
 The Usage Explorer page showed the credits each job and notebook session
@@ -297,7 +299,7 @@ Decommissioned at the snapshot: `sim:gpu:medium`.
 
 Reading it: a QPU's photon count equals its count of photon-source input
 modes, one photon per source, and the compiler routes a circuit's input
-state onto those modes (`guide/user-guide/04-compilation.md`). The
+state onto those modes ([guide](https://cloud.quandela.com/webide/guide/user-guide/04-compilation)). The
 `sim:belenos` and `sim:ascella` simulators mirror their QPUs' chips and
 input modes, so a circuit compiled there replays on the QPU from the
 result's `computed_circuit` and `computed_input` without a second
@@ -336,15 +338,19 @@ available running`).
 
 | Item | Rule | Source |
 |---|---|---|
-| Ownership | the user retains copyright and every other right in submitted Content (circuits and parameters) | `legal/cloud_terms-of-service.md` 1.3, 11.2 |
+| Ownership | the user retains copyright and every other right in submitted Content (circuits and parameters) | terms of 2022, read 2026-10-17 (digest in `removed-copies.json`), 1.3, 11.2 |
 | License to Quandela | limited, royalty-free, non-exclusive, to store, reproduce, transmit, adapt and publish Content "in order to provide you with the Services" | 11.3 |
 | Retention | Content is stored only to provide the Services and is not retained beyond them; not used to improve the Services | 4.7, 11.4 |
-| Privacy policy, cloud | computation data "is not stored permanently and not shared"; raw data and output are stored only to generate the computation | `legal/cloud_privacy-policy.md` 10 |
-| Privacy policy, www | computation data stays in the user workspace, is destroyed on account removal, and "Quandela might process the raw data for statistics reason and improvement of the quality of the processing" | `legal/www_privacy-policy.md` 10 |
-| Personal data | Content carries no personal data | `legal/cloud_terms-of-service.md` 7.9 |
+| Privacy policy, cloud | computation data "is not stored permanently and not shared"; raw data and output are stored only to generate the computation | cloud privacy policy, read 2026-10-17 (digest in `removed-copies.json`), 10 |
+| Privacy policy, www | computation data stays in the user workspace, is destroyed on account removal, and "Quandela might process the raw data for statistics reason and improvement of the quality of the processing" | website privacy policy, read 2026-10-17 (digest in `removed-copies.json`), 10 |
+| Personal data | Content carries no personal data | terms of 2022, read 2026-10-17 (digest in `removed-copies.json`), 7.9 |
 | Attribution | no citation or acknowledgement clause in either text | both terms texts |
 
-The terms read "Last Updated: November 1st, 2022" (`legal/MANIFEST.json`).
+The table and its article numbers follow the terms "Last Updated: November 1st,
+2022", read on 2026-10-17 (digest in `removed-copies.json`). The terms that the signed-in portal
+showed on 2026-12-23 carry "Last updated: November 15, 2026"; they change and
+renumber articles, those on results and confidentiality among them, and no copy
+is retained here. Read the current terms in the portal before relying on a row.
 The two privacy texts differ on processing raw data for quality, so an
 unpublished method enters a Quandela job only with that use accepted.
 

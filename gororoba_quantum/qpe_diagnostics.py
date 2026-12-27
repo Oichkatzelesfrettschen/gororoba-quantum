@@ -25,7 +25,13 @@ from qiskit.converters import circuit_to_dag, dag_to_circuit
 from qiskit.quantum_info import Statevector
 from qiskit_aer import AerSimulator
 
-from order_finding import ENCODED_STRATEGY, controlled_rotate, eigenstate_prep, factor_order_finding, folded_qpe
+from factoring.order_finding import (
+    ENCODED_STRATEGY,
+    controlled_rotate,
+    eigenstate_prep,
+    factor_order_finding,
+    folded_qpe,
+)
 
 FOLDED_RUNGS = ("archived", "delay", "no_feed_forward", "coherent")
 FOLDED_CONTROL = 0

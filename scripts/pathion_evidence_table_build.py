@@ -30,7 +30,8 @@ sys.path.insert(0, str(ROOT / "gororoba_quantum"))
 import pathion_evidence_table as pet  # noqa: E402
 
 OUT_DIR = ROOT / "docs/evidence/pathion-kernel-map"
-LEDGER = ROOT / "docs/evidence/a5-exceptional-fibers/ledger.tsv"
+LEDGER_DIR = ROOT / "docs/evidence/a5-exceptional-fibers"
+LEDGERS = (LEDGER_DIR / "ledger.tsv", LEDGER_DIR / "ledger_resolved.tsv")
 LIVE = ROOT / "results/live"
 QI = ROOT / "results/quantum_inspire"
 QUANDELA = ROOT / "results/quandela/runs"
@@ -109,7 +110,7 @@ def load(path: Path) -> Any:
 
 
 def build_rows() -> tuple[list[Row], list[tuple[str, str]]]:
-    ledger = pet.parse_ledger(LEDGER.read_text(encoding="utf-8"))
+    ledger = pet.parse_ledger(*(path.read_text(encoding="utf-8") for path in LEDGERS))
     source = QUANDELA / CLASS_SOURCE
     classes = pet.class_table(load(source / "analysis.json"))
     operand_terms = load(source / "cases.json")["operands"]
@@ -890,7 +891,7 @@ def build(out_dir: Path) -> dict[str, str]:
     rows, excluded = build_rows()
     csv_text = pet.render_csv(rows)
     parsed = pet.parse_table(csv_text)
-    ledger = pet.parse_ledger(LEDGER.read_text(encoding="utf-8"))
+    ledger = pet.parse_ledger(*(path.read_text(encoding="utf-8") for path in LEDGERS))
     included = sorted({r["run_dir"] for r in parsed if r["platform"] == "ibm"})
     return {
         "evidence_table.csv": csv_text,

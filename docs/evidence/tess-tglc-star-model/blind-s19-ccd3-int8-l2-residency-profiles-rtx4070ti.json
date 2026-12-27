@@ -1,0 +1,346 @@
+{
+ "1500-2048": {
+  "csv_sha256": "0654863c58fea21a266d8fe39b2c345243610ee586cb19610f0eee8bb125348d",
+  "kernel": "void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)",
+  "metrics": {
+   "dram__bytes_read.sum": {
+    "unit": "byte",
+    "value": 12843648.0
+   },
+   "dram__bytes_write.sum": {
+    "unit": "byte",
+    "value": 4922624.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_hit.sum": {
+    "unit": "sector",
+    "value": 7637439.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_miss.sum": {
+    "unit": "sector",
+    "value": 0.0
+   },
+   "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+    "unit": "inst/warp",
+    "value": 824.66
+   },
+   "smsp__average_warp_latency_per_inst_issued.ratio": {
+    "unit": "cycle",
+    "value": 4.5
+   },
+   "DRAM Frequency": {
+    "unit": "hz",
+    "value": 10240780599.8
+   },
+   "SM Frequency": {
+    "unit": "hz",
+    "value": 1499913007.61
+   },
+   "Elapsed Cycles": {
+    "unit": "cycle",
+    "value": 668988.0
+   },
+   "Memory Throughput": {
+    "unit": "%",
+    "value": 43.71
+   },
+   "DRAM Throughput": {
+    "unit": "%",
+    "value": 8.1
+   },
+   "Duration": {
+    "unit": "ns",
+    "value": 446016.0
+   },
+   "L1/TEX Cache Throughput": {
+    "unit": "%",
+    "value": 45.51
+   },
+   "L2 Cache Throughput": {
+    "unit": "%",
+    "value": 34.9
+   },
+   "SM Active Cycles": {
+    "unit": "cycle",
+    "value": 642356.97
+   },
+   "Compute (SM) Throughput": {
+    "unit": "%",
+    "value": 86.81
+   },
+   "Warp Cycles Per Issued Instruction": {
+    "unit": "cycle",
+    "value": 4.5
+   },
+   "Warp Cycles Per Executed Instruction": {
+    "unit": "cycle",
+    "value": 4.5
+   },
+   "Avg. Active Threads Per Warp": {
+    "unit": "",
+    "value": 32.0
+   },
+   "Avg. Not Predicated Off Threads Per Warp": {
+    "unit": "",
+    "value": 31.55
+   }
+  }
+ },
+ "1500-8192": {
+  "csv_sha256": "bb85bb809d0eb8941301ae6b2b047344d33ffcbb4ca736ae671f2187188721ab",
+  "kernel": "void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)",
+  "metrics": {
+   "dram__bytes_read.sum": {
+    "unit": "byte",
+    "value": 8722041216.0
+   },
+   "dram__bytes_write.sum": {
+    "unit": "byte",
+    "value": 270598912.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_hit.sum": {
+    "unit": "sector",
+    "value": 164927686.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_miss.sum": {
+    "unit": "sector",
+    "value": 269464414.0
+   },
+   "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+    "unit": "inst/warp",
+    "value": 22430.66
+   },
+   "smsp__average_warp_latency_per_inst_issued.ratio": {
+    "unit": "cycle",
+    "value": 4.93
+   },
+   "DRAM Frequency": {
+    "unit": "hz",
+    "value": 10241728101.25
+   },
+   "SM Frequency": {
+    "unit": "hz",
+    "value": 1499997442.34
+   },
+   "Elapsed Cycles": {
+    "unit": "cycle",
+    "value": 39410961.0
+   },
+   "Memory Throughput": {
+    "unit": "%",
+    "value": 69.62
+   },
+   "DRAM Throughput": {
+    "unit": "%",
+    "value": 69.62
+   },
+   "Duration": {
+    "unit": "ns",
+    "value": 26274016.0
+   },
+   "L1/TEX Cache Throughput": {
+    "unit": "%",
+    "value": 46.48
+   },
+   "L2 Cache Throughput": {
+    "unit": "%",
+    "value": 32.52
+   },
+   "SM Active Cycles": {
+    "unit": "cycle",
+    "value": 39283531.12
+   },
+   "Compute (SM) Throughput": {
+    "unit": "%",
+    "value": 93.96
+   },
+   "Warp Cycles Per Issued Instruction": {
+    "unit": "cycle",
+    "value": 4.93
+   },
+   "Warp Cycles Per Executed Instruction": {
+    "unit": "cycle",
+    "value": 4.93
+   },
+   "Avg. Active Threads Per Warp": {
+    "unit": "",
+    "value": 32.0
+   },
+   "Avg. Not Predicated Off Threads Per Warp": {
+    "unit": "",
+    "value": 31.57
+   }
+  }
+ },
+ "2600-2048": {
+  "csv_sha256": "e62209cb62df5c4b9d4529447c4e0c0aa3131b9ace2fbb22af954861f044d882",
+  "kernel": "void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)",
+  "metrics": {
+   "dram__bytes_read.sum": {
+    "unit": "byte",
+    "value": 1434112.0
+   },
+   "dram__bytes_write.sum": {
+    "unit": "byte",
+    "value": 14098944.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_hit.sum": {
+    "unit": "sector",
+    "value": 7557842.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_miss.sum": {
+    "unit": "sector",
+    "value": 0.0
+   },
+   "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+    "unit": "inst/warp",
+    "value": 928.67
+   },
+   "smsp__average_warp_latency_per_inst_issued.ratio": {
+    "unit": "cycle",
+    "value": 4.5
+   },
+   "DRAM Frequency": {
+    "unit": "hz",
+    "value": 10240208028.6
+   },
+   "SM Frequency": {
+    "unit": "hz",
+    "value": 2562848153.34
+   },
+   "Elapsed Cycles": {
+    "unit": "cycle",
+    "value": 674260.0
+   },
+   "Memory Throughput": {
+    "unit": "%",
+    "value": 43.65
+   },
+   "DRAM Throughput": {
+    "unit": "%",
+    "value": 12.04
+   },
+   "Duration": {
+    "unit": "ns",
+    "value": 262528.0
+   },
+   "L1/TEX Cache Throughput": {
+    "unit": "%",
+    "value": 45.88
+   },
+   "L2 Cache Throughput": {
+    "unit": "%",
+    "value": 39.32
+   },
+   "SM Active Cycles": {
+    "unit": "cycle",
+    "value": 637158.57
+   },
+   "Compute (SM) Throughput": {
+    "unit": "%",
+    "value": 86.69
+   },
+   "Warp Cycles Per Issued Instruction": {
+    "unit": "cycle",
+    "value": 4.5
+   },
+   "Warp Cycles Per Executed Instruction": {
+    "unit": "cycle",
+    "value": 4.5
+   },
+   "Avg. Active Threads Per Warp": {
+    "unit": "",
+    "value": 32.0
+   },
+   "Avg. Not Predicated Off Threads Per Warp": {
+    "unit": "",
+    "value": 31.55
+   }
+  }
+ },
+ "2600-8192": {
+  "csv_sha256": "9bbb2b52398d14caef749c2d28cc6f39734b14d7d073e58051466d7b7522d816",
+  "kernel": "void gemm_kernel_nolb<Gemm<IgemmTraits<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int, IgemmTraitsHelper<1, 1, Shape<32, 64, 64, 1>, int, LinearScalingDevicePtr<int, FragmentMultiplyAdd<int, int, 1>>, Shape<32, 8, 8, 1>, int>>>>(Params)",
+  "metrics": {
+   "dram__bytes_read.sum": {
+    "unit": "byte",
+    "value": 5679350528.0
+   },
+   "dram__bytes_write.sum": {
+    "unit": "byte",
+    "value": 270267136.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_hit.sum": {
+    "unit": "sector",
+    "value": 303695295.0
+   },
+   "lts__t_sectors_srcunit_tex_lookup_miss.sum": {
+    "unit": "sector",
+    "value": 186640694.0
+   },
+   "smsp__average_warp_latency_issue_stalled_long_scoreboard.ratio": {
+    "unit": "inst/warp",
+    "value": 306662.95
+   },
+   "smsp__average_warp_latency_per_inst_issued.ratio": {
+    "unit": "cycle",
+    "value": 6.02
+   },
+   "DRAM Frequency": {
+    "unit": "hz",
+    "value": 10241722425.68
+   },
+   "SM Frequency": {
+    "unit": "hz",
+    "value": 2594437511.74
+   },
+   "Elapsed Cycles": {
+    "unit": "cycle",
+    "value": 47380081.0
+   },
+   "Memory Throughput": {
+    "unit": "%",
+    "value": 66.37
+   },
+   "DRAM Throughput": {
+    "unit": "%",
+    "value": 66.37
+   },
+   "Duration": {
+    "unit": "ns",
+    "value": 18235616.0
+   },
+   "L1/TEX Cache Throughput": {
+    "unit": "%",
+    "value": 39.06
+   },
+   "L2 Cache Throughput": {
+    "unit": "%",
+    "value": 35.7
+   },
+   "SM Active Cycles": {
+    "unit": "cycle",
+    "value": 46744255.6
+   },
+   "Compute (SM) Throughput": {
+    "unit": "%",
+    "value": 80.0
+   },
+   "Warp Cycles Per Issued Instruction": {
+    "unit": "cycle",
+    "value": 6.02
+   },
+   "Warp Cycles Per Executed Instruction": {
+    "unit": "cycle",
+    "value": 6.02
+   },
+   "Avg. Active Threads Per Warp": {
+    "unit": "",
+    "value": 32.0
+   },
+   "Avg. Not Predicated Off Threads Per Warp": {
+    "unit": "",
+    "value": 31.57
+   }
+  }
+ }
+}

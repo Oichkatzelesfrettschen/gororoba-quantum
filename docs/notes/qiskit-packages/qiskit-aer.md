@@ -32,8 +32,8 @@ Upstream Aer, through 0.18.2 and its main branch, has two defects in how it name
   constructor applies the suffix, so the two paths disagree, and the GPU
   backend reports the name `aer_simulator`.
 
-python-qiskit-aer-cuda 0.18.2-3 carries `aer-provider-unique-names.patch`, which fixes
-both defects:
+python-qiskit-aer-cuda carries `aer-provider-unique-names.patch` since 0.18.2-3 (0.18.4-1 is installed on 2026-12-23, and its 16
+provider names are unique), which fixes both defects:
 
 - The GPU entry of the automatic method registers as `aer_simulator_gpu`,
   matching the existing `aer_simulator_statevector_gpu` naming.

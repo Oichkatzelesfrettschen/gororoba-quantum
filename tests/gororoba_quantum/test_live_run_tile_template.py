@@ -7,13 +7,18 @@ every placed region (docs/design/pathion-kernel-map-orientation-merged.md, "Pin 
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 import rustworkx as rx
 from qiskit import QuantumCircuit
 from qiskit.transpiler import CouplingMap, Target
 
 import live_run
+import qrng_seeds
+import runtime_contracts
 
 GROUP = "pathion_kernel_map_orientation_merged"
 TEMPLATE = ((0, 1), (0, 2), (0, 3), (1, 4), (2, 5))
@@ -47,7 +52,7 @@ def test_the_grover_depth_group_names_the_star_template() -> None:
 def test_the_merged_group_names_the_spider_template() -> None:
     _expect(live_run.TILE_TEMPLATES.get(GROUP) == TEMPLATE, "the merged group lacks its spider(2,2,1) template")
     _expect(
-        set(live_run.TILE_TEMPLATES) == {GROUP, "grover4_depth"},
+        set(live_run.TILE_TEMPLATES) == {GROUP, "grover4_depth", "kernel_echo_frames"},
         "a tile template for another group would move that group's compile and records",
     )
 
@@ -121,3 +126,53 @@ def test_record_fields_state_the_template_and_flag_a_region_off_the_couplers() -
         f"the per-region coupler flags are wrong: {fields['assignments']}",
     )
     _expect(fields["assignments"][1]["initial_layout"] == broken, "the region's assignment is not recorded")
+
+
+@pytest.mark.parametrize(
+    "omitted",
+    ["factoring/__init__.py", "factoring/core.py", "factoring/hybrid_shor.py", "factoring/order_finding.py"],
+)
+def test_the_source_manifest_refuses_an_omitted_package_file(omitted: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A package module, and the initializer whose re-exports a run imports, participate in the experiment digest."""
+    kept = tuple(name for name in live_run.EXPERIMENT_SOURCE_MANIFEST if name != omitted)
+    monkeypatch.setattr(live_run, "EXPERIMENT_SOURCE_MANIFEST", kept)
+    with pytest.raises(RuntimeError, match=f"dependency {omitted}"):
+        runtime_contracts._verify_experiment_source_manifest()
+
+
+@pytest.mark.parametrize("script", sorted(runtime_contracts.MANIFEST_EXCLUSIONS))
+def test_the_source_manifest_refuses_an_unnamed_scripts_import(script: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A scripts/ file that a manifest source imports is refused until the contract names it with a reason."""
+    monkeypatch.delitem(runtime_contracts.MANIFEST_EXCLUSIONS, script)
+    with pytest.raises(RuntimeError, match=f"dependency {script}"):
+        runtime_contracts._verify_experiment_source_manifest()
+
+
+def test_the_source_manifest_refuses_an_exclusion_that_nothing_imports(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(runtime_contracts.MANIFEST_EXCLUSIONS, "scripts/kaggle_run.py", "unused")
+    with pytest.raises(RuntimeError, match="excluded file scripts/kaggle_run.py"):
+        runtime_contracts._verify_experiment_source_manifest()
+
+
+def test_the_source_manifest_refuses_a_script_named_like_a_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """qrng_seeds puts scripts/ first on sys.path, so such a script would load in place of the hashed source."""
+    for name, text in (("gororoba_quantum/a.py", "import b"), ("gororoba_quantum/b.py", ""), ("scripts/b.py", "")):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text(text)
+    monkeypatch.setattr(live_run, "__file__", str(tmp_path / "gororoba_quantum/live_run.py"))
+    monkeypatch.setattr(live_run, "EXPERIMENT_SOURCE_MANIFEST", ("a.py", "b.py"))
+    monkeypatch.setattr(runtime_contracts, "MANIFEST_EXCLUSIONS", {})
+    with pytest.raises(RuntimeError, match="omits a.py's dependency scripts/b.py"):
+        runtime_contracts._verify_experiment_source_manifest()
+
+
+def test_a_draw_client_alters_no_seed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The clients stay outside the experiment digest, so an admit function that edits its record changes no value."""
+    directory = "docs/evidence/anu_qrng"
+    name = f"{directory}/draw-2026-01-01T000000Z.json"
+    (tmp_path / directory).mkdir(parents=True)
+    (tmp_path / name).write_text(json.dumps({"values": [5, 6]}))
+    monkeypatch.setitem(qrng_seeds.SOURCES, directory, lambda record: record["values"].reverse())
+    _expect(qrng_seeds.resolve(f"qrng:{name}#0", tmp_path)[0] == 5, "the client altered the seed")

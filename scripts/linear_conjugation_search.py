@@ -59,7 +59,7 @@ MODULUS = 21
 WIDTH = 5
 SIZE = 1 << WIDTH
 # The ten-round schedule of order_finding_plan(21, 2, 10) after its leading
-# identity rounds; --check rebuilds it from order_finding.
+# identity rounds; --check rebuilds it from factoring.order_finding.
 ROUND_MULTIPLIERS = (4, 16, 4, 16, 4, 16, 4, 16, 4, 2)
 SEARCHED_MULTIPLIERS = (4, 2)
 COSETS = 83_328
@@ -305,7 +305,7 @@ def merge(shards: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def check(record: dict[str, Any], limit: int) -> str:
-    from order_finding import order_finding_plan
+    from factoring.order_finding import order_finding_plan
 
     plan = order_finding_plan(MODULUS, 2, 10)
     schedule = tuple(resource.multiplier for resource in plan.rounds[plan.leading_identity_rounds :])

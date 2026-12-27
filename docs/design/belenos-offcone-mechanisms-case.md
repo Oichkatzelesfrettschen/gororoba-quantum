@@ -1,7 +1,8 @@
 # Belenos off-cone mechanisms case
 
-Written case for three qpu:belenos jobs that separate the surviving origins of the off-cone packets (pool row
-QPU-43). Nothing is submitted; every `--submit` waits for the owner's approval of this case. Builder:
+Case for three qpu:belenos jobs that were to separate the surviving origins of the off-cone packets. The jobs 7b918f1c,
+74edcf2e and 21baf895 ran on 2026-11-28; the routing of mesh 29dc6ef8 was lost in all three, so every verdict on a mechanism is
+withheld ([findings](#findings)). Builder:
 [scripts/belenos_offcone_mechanisms.py](../../scripts/belenos_offcone_mechanisms.py). Cases:
 `results/quandela/cases/belenos_offcone_mechanisms/job-00` (cases.json sha256
 `3cfea723a031a0ec359c0dbcd38d0c97e873d0c7e25b4b63f806eeaa8e9d86d7`), `job-01` (`b3aaa1bd08aae40346ea989d12d3ff474e29d2b94fe39a60b1e6256552be4383`, mitigations off) and
@@ -112,7 +113,7 @@ QPU-43). Nothing is submitted; every `--submit` waits for the owner's approval o
   the returned mesh of a source-22 entry was not run when this case was written (no job token in the session). The offline payload of the three jobs, built from the catalogue
   record of qpu:belenos with a stand-in token, carries the 30 entries with each setting's input state, budgets and
   seed, and job-01's empty mitigation list (tests/scripts/test_belenos_offcone_mechanisms.py).
-- Retention: `collect` writes `results/quandela/runs/<stamp>-qpu_belenos-belenos_offcone_mechanisms-job-NN`
+- Retention: the three runs stand in their case directories, `results/quandela/cases/belenos_offcone_mechanisms/job-0N`,
   with the raw result untouched. The readout is [scripts/belenos_offcone_mechanisms_analyze.py](../../scripts/belenos_offcone_mechanisms_analyze.py)
   (the shared reader `qd_records.validate_run` and the cone reading `qd_belenos_cone.run_cells`, with the per-entry source
   from `computed_input`, the primary and mode-5 counts and the pair-completion rule); its record is

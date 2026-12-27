@@ -2010,6 +2010,286 @@
    "value": 43195,
    "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
    "index": 519
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "SIMULATION_SEED",
+   "value": 53923,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 45
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "seed_transpiler",
+   "value": 29926,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 46
+  },
+  {
+   "path": "scripts/pauli_frame_plan.py",
+   "name": "default_rng",
+   "value": 48695,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 47
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 5113,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 48
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 49366,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 49
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 3470,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 50
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 18108,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 51
+  },
+  {
+   "path": "tests/test_pauli_frames.py",
+   "name": "default_rng",
+   "value": 264,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 52
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "default_rng",
+   "value": 13771,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 53
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "JOB_SEED",
+   "value": 2657,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 54
+  },
+  {
+   "path": "tests/test_iqm_kernel_frames.py",
+   "name": "default_rng",
+   "value": 22823,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 56
+  },
+  {
+   "path": "gororoba_quantum/kernel_echo_frames.py",
+   "name": "FRAME_SEED",
+   "value": 974,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 57
+  },
+  {
+   "path": "gororoba_quantum/kernel_echo_frames.py",
+   "name": "ROUTE_SEED",
+   "value": 53704,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 58
+  },
+  {
+   "path": "scripts/kernel_echo_frames_rule.py",
+   "name": "SIMULATION_SEED",
+   "value": 46769,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 59
+  },
+  {
+   "path": "tests/test_kernel_echo_frames.py",
+   "name": "COUNT_SEED",
+   "value": 4449,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 60
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
+   "name": "default_rng",
+   "value": 34378,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 520
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_wide_member_count.py",
+   "name": "default_rng",
+   "value": 19732,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 521
+  },
+  {
+   "path": "docs/evidence/quandela/shared-phase-offset/shared_phase_offset.py",
+   "name": "SEED",
+   "value": 38776,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-21T200802Z.json",
+   "index": 540
+  },
+  {
+   "path": "scripts/surreal_derive.py",
+   "name": "Random",
+   "value": 49423,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/surreal_derive.py",
+   "name": "Random",
+   "value": 38156,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T061839Z.json",
+   "index": 1
+  },
+  {
+   "path": "scripts/cd_gram_level_spacing.py",
+   "name": "SEED",
+   "value": 48887,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/iqm_link_check.py",
+   "name": "SIMULATION_SEED",
+   "value": 39632,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 2
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "JOB_SEED",
+   "value": 50866,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_iqm_link_check.py",
+   "name": "default_rng",
+   "value": 32575,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 5
+  },
+  {
+   "path": "gororoba_quantum/coupler_probe_analysis.py",
+   "name": "PERMUTATION_SEED",
+   "value": 5707,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 41
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 33268,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 0
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 4214,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 1
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 47489,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 2
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 58756,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 3
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "LEVEL_SEEDS",
+   "value": 43103,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 4
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 5659,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 5
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 4905,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 6
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 47368,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 7
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 35515,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 8
+  },
+  {
+   "path": "scripts/cd_zero_divisor_links.py",
+   "name": "PLANE_SEEDS",
+   "value": 18399,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T194849Z.json",
+   "index": 9
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "seed",
+   "value": 39594,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 1
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 45093,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 2
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 63230,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 3
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 42244,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 4
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 1802,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 20
   }
  ],
  "runtime": [
@@ -3398,6 +3678,78 @@
    "experiment": "grover4-depth-garnet"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 41,
+   "value": 21753,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 42,
+   "value": 40052,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 43,
+   "value": 33395,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 44,
+   "value": 31261,
+   "script": "scripts/iqm_kernel_frames.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-frames-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 61,
+   "value": 26804,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-26T012736.461313Z",
+   "resubmissions": [
+    "2026-12-26T055030.261598Z"
+   ],
+   "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 62,
+   "value": 58425,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-26T012736.461313Z",
+   "resubmissions": [
+    "2026-12-26T055030.261598Z"
+   ],
+   "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 0,
+   "value": 31557,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 1,
+   "value": 60036,
+   "script": "scripts/iqm_link_check.py",
+   "flag": "JOBS",
+   "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 0,
    "value": 34509,
@@ -4205,6 +4557,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
    "index": 10,
    "reason": "member order of the four-qubit Grover depth law, read by gororoba_quantum/grover4_depth.py order()"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd3-ztf-stack-results.md",
+   "value": 48950,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
+   "index": 0,
+   "reason": "ZTF stack along the CCD 3 core 5,7 track: cells, orbits, offsets and rates of the injected bodies"
   }
  ],
  "owned": [
@@ -4247,6 +4606,111 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-23T041556Z.json",
    "path": "scripts/cd_gram_chebyshev_moments.py",
    "reason": "Indices 0 to 793 are the basis indices of the drawn supports of the Gram-moment record, read in order by its cursor (100 repeats skipped). The remaining values stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183803Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 1 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183805Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 2 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183807Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 3 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183809Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 4 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183811Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 5 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183813Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 6 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183815Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 7 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183817Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 8 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183819Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 9 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183821Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 10 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183823Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 11 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183825Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 12 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183827Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 13 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183829Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 14 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183831Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 15 of 17 of the Gram-moment levels record: all 1024 values are basis indices of its drawn supports, read in stamp order by its cursor (one byte per index at n <= 8)."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183833Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 16 of 17 of the Gram-moment levels record: indices 0 to 792 are basis indices of its drawn supports, read in stamp order by its cursor; the remaining values stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T183835Z.json",
+   "path": "scripts/cd_gram_moment_levels.py",
+   "reason": "Draw 17 of 17 of the Gram-moment levels record: planned in its predictions and made with the others; the cursor stops in draw 16, so no value is read and the draw stays unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T050823Z.json",
+   "path": "scripts/cd_gram_fixed_space.py",
+   "reason": "Draw 1 of 2 of the Gram-sampler fixed-space record: values 0 to 649 supply the basis indices of its random supports, read in stamp order by the moment-levels cursor (one byte per index at n <= 8: 1,299 bytes give 1,170 indices and 129 skipped repeats, and the low byte of value 649 stays unread); the remaining values stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T050826Z.json",
+   "path": "scripts/cd_gram_fixed_space.py",
+   "reason": "Draw 2 of 2 of the Gram-sampler fixed-space record: made with the first as a margin; the cursor stops in draw 1, so no value is read and the draw stays unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-24T213726Z.json",
+   "path": "scripts/cd_null_operand_kernels.py",
+   "reason": "Seeds of the null-operand kernel record: values 0 to 19 seed one generator for each of its twenty cases (level, prime, element type), in the order of sample_items; values 20 to 40 seed the strata record, value 41 seeds a test of its rule, and values 42 to 63 stay unused."
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T001114Z.json",
+   "path": "scripts/cd_gram_moment_scaling.py",
+   "reason": "Values 0 to 316 supply the basis indices, coefficient bytes and greedy start indices of the Gram-sampler moment-scaling record, read in stamp order by the moment-levels cursor (one byte per index at n <= 8; 53 repeated indices and one coefficient byte of law C skipped); the remaining values stay unused."
   }
  ]
 }

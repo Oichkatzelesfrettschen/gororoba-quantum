@@ -128,7 +128,7 @@ Each statement is computed: an exact check of the record, named in parentheses, 
   spectrum {(alpha + beta)^2: n, (alpha - beta)^2: n, alpha^2 + beta^2: D - 2n} for every two-support operand
   alpha e_i + beta e_j. Statement 2 extends it from one spatial direction to a six-dimensional space, where
   K(x)^3 = r^2 K(x) replaces the block count.
-- Row A5-037 of the [exceptional-fibers ledger](../a5-exceptional-fibers/ledger.tsv) refutes a kernel lift of the
+- Row A5-037 of the [exceptional-fibers ledger](../a5-exceptional-fibers/README.md) refutes a kernel lift of the
   split-coordinate boost by constant kernel-pencil symmetries. Statement 5 is a related negative result on this
   slice, for pairs (X, Y) acting on L_y.
 - [a5-kernel-bundles](../a5-kernel-bundles/README.md) computes the K-theory of kernel bundles over strata; the
@@ -155,7 +155,7 @@ record establishes about a relation and what it leaves open.
 | The cone and its fourfold kernel distinguish A_5 in the tower | computed | refuted (6); what distinguishes A_5 is that a full clean slice carries a Clifford space together with the so(n,1) relations (6, 8) |
 | The paper's phase space carries A_5 structure | hypothesis | no evidence; no map from its canonical data to slice data is known |
 | The Gram bound 5.70 has the finite analogue rank(L_y^T L_y) = 32 - nullity | computed | holds for every real matrix; it carries no gravitational content |
-| Corner boosts (equations 3.41, 3.61 to 3.64) correspond to the defects K_a | hypothesis | open; the corner charge of equation 3.43 is positive, while K(n) is traceless with eigenvalues -1, 0, 1 |
+| Corner boosts (equations 3.41, 3.61 to 3.64) correspond to the defects K_a | hypothesis | not supported by the source (`A5-628`): the paper has one boost generator, a map from it to a single defect exists for every choice of K_a, and nothing in the paper singles one out; the corner charge of equation 3.43 is positive, while K(n) is traceless with eigenvalues -1, 0, 1 |
 
 ## Open items
 

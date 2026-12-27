@@ -30,6 +30,7 @@ RUNNER_FILES = (
     "ci/requirements-replay.txt",
     "gororoba_quantum/math_sources.py",
     "gororoba_quantum/parallel.py",
+    "gororoba_quantum/research_registry.py",
 )
 
 

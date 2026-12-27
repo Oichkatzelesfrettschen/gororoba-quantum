@@ -1,0 +1,45 @@
+line	value	verdict
+targets	2379	reported
+targets_injected	236	reported
+targets_reversed	1115	reported
+targets_forward	1020	reported
+targets_body	8	reported
+targets_new	0	reported
+targets_census	0	reported
+bodies_above_cut	1 of 5	counts against
+injections_above_cut	7 of 236	3.0 percent: held
+reversed_above_cut	47 of 192	24.5 percent: held
+R_before_cut	7.6993	reported
+F_before_cut	7.7524	reported
+R_after_cut	7.5440	reported
+F_after_cut	7.7524	reported
+F_within_margin_of_R_after_cut	-	held
+effectiveness_F_at_most_R_after_cut	-	failed
+recovered_injections_before_cut	67	reported
+depth_after_cut	77 of 67	114.9 percent: held
+bodies_outside_band	1 of 5	counts against
+reversed_outside_band	74 of 192	38.5 percent: held
+recovered_injections_outside_band	17 of 67	25.4 percent: failed
+reversed_in_fourth_shell	129 of 192	67.2 percent: held
+R_1_before_cut	6.3088	reported
+F_1_before_cut	6.3052	reported
+R_1_after_cut	6.0787	reported
+F_1_after_cut	6.3052	reported
+R_2_before_cut	6.5046	reported
+F_2_before_cut	6.5867	reported
+R_2_after_cut	6.5046	reported
+F_2_after_cut	6.5867	reported
+R_3_before_cut	6.8394	reported
+F_3_before_cut	6.7226	reported
+R_3_after_cut	6.8394	reported
+F_3_after_cut	6.7226	reported
+R_4_before_cut	7.6993	reported
+F_4_before_cut	7.7524	reported
+R_4_after_cut	7.5440	reported
+F_4_after_cut	7.7524	reported
+shells_with_F_within_margin_of_R_after_cut	4 of 4, 0 beyond	held
+reversed_of_shells_1_to_3_above_cut	14 of 63	22.2 percent: held
+all_reversed_above_cut	233 of 1115	reported
+all_reversed_outside_band	482 of 1115	reported
+all_forward_above_cut	243 of 1020	reported
+all_forward_outside_band	415 of 1020	reported
