@@ -7,7 +7,8 @@ shift. Injected copies of the published flux at translated positions score above
 place "confirms", five "contradicts" (11 to 15) and six "undecided"; the second calls none "confirms", five
 "contradicts" (8, 9, 11, 12, 15) and six "undecided". Each "contradicts" concerns a source of the published flux
 on the tracks of that read, and the first read's verdicts at 11 to 14 carry the limits stated below. A positive
-control at 2010 WD81 scores far above its one control and reads "cannot reach".
+control at 2010 WD81 (V 21.27) reads "confirms" under the first read's reader on a 142 px square; its 84 px form
+could not reach a verdict.
 
 One secondary read of the first pass stands out: the PCA place of candidate 10 scores 4.13, above all 13 of its
 controls (level 1/14). Of the four PCA rows that differ from their poly rows, two have 13 controls (9 and 10),
@@ -193,6 +194,18 @@ condition while the place stands above the control. The geometry fixes that outc
 60 px track and two 12 px margins exceed the 84 px square. The finding is a limit of the reader, which gives no
 translate, and so no verdict, for a track of this length; the control as designed could not test the verdict
 rule. The published shifts run from 19 to 47 px.
+
+The same reader on a 142 px square of the same field reads "confirms": S 9.89 above all 21 controls (largest
+4.15), with all 10 injected copies above the controls (6.7 to 10.3, reach 1.00). 142 px is the smallest even side,
+under the same midpoint centering, at which the whole track family fits at the place and at least six forward
+translates pass; it keeps ten. The reader and the control take the side of the square for this run, and the stars
+come from the retained cones of the four 140 px tiles the square overlaps. The prediction, committed before the
+run, was "confirms" with S between 8.5 and 11.5 and reach 0.8 or more: it holds. The 84 px record stays as run.
+
+The control shows that the first read's reader confirms a real body through its chain and verdict rule. Its
+limits: the body is brighter than any candidate (0.91 e/s against 0.38 to 0.57), it lies on camera 1 and not on
+the candidates' cameras, the flux scale of the injections is anchored on it, and the second read's straight-track
+family was not run on it.
 `known_body_control.py` produces the record.
 
 The second read ran on an RTX 4070 Ti, 114 to 286 s per candidate, with at most 1.49 GiB of card memory
