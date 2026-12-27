@@ -136,3 +136,29 @@ transfer if a sector's median increment differs by more than 30 percent. Also pr
 at most three of 64 offset sums at least as high as the known-track sum. Do not add the
 sector 19 peak statistic to these differently normalized scores. An out-of-sample gain
 in evidence needs a common noise model with the selection of that peak included.
+
+## Known-track test in sector 86
+
+The earlier wide strips give positive scores in both sectors. Before requesting sector 86
+images, fix one prediction for this new epoch of 2018 PO175. Use six-hour JPL Horizons
+astrometric directions seen from TESS and center a 96 by 64 pixel TESScut at December 5,
+2024 at 00 UTC. Verify the target identity, sector, camera 1 and CCD 4, the time bracket,
+and the science pixels. If the service rejects that size, reduce the height to 56 pixels.
+Keep finite quality-zero exposures in three-hour bins starting at the first good exposure.
+Interpolate the direction at each mean time, subtracting the supplied barycentric correction
+from the image clock before converting to UTC. Use the cutout WCS and nearest pixel. Record
+the fraction of bins retained. A cutout can contain only part of the arc.
+
+Use offsets from the Cartesian product of ±2, ±4, ±6, ±8 columns and ±8, ±12, ±16,
+±20 rows. Use the same bins on every track. Require the entire 11 by 11 footprint at
+every center and exclude any bin with zero weight at any center. Require at least half
+the bins overall and ten retained bins on either side of the largest gap. Use V2k30 on
+the full binned image before sampling, with the same Gaussian and Huber score as for 59
+and 73. Freeze the common support on the unplanted image. Require 0.68 electron per
+second Gaussian additions at each of the four outer corners on separate copies to
+increase their own score. Check support and plants before reading the target statistic.
+
+Predict a positive score in both halves and at most six displaced scores at least as
+high as the whole score. Either violation fails the prediction. A failed coverage or
+plant check withholds the comparison. The offsets overlap, and this diagnostic on a
+known track cannot calibrate a blind search. Keep this epoch separate from sector 19.
