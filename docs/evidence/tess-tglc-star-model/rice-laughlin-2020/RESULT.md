@@ -7,8 +7,8 @@ shift. Injected copies of the published flux at translated positions score above
 place "confirms", five "contradicts" (11 to 15) and six "undecided"; the second calls none "confirms", five
 "contradicts" (8, 9, 11, 12, 15) and six "undecided". Each "contradicts" concerns a source of the published flux
 on the tracks of that read, and the first read's verdicts at 11 to 14 carry the limits stated below. A positive
-control at 2010 WD81 (V 21.27) reads "confirms" under the first read's reader on a 142 px square; its 84 px form
-could not reach a verdict.
+control at 2010 WD81 (V 21.27) reads "confirms" under both readers on a 142 px square (the second read's matched
+family only); the first reader's 84 px form could not reach a verdict.
 
 One secondary read of the first pass stands out: the PCA place of candidate 10 scores 4.13, above all 13 of its
 controls (level 1/14). Of the four PCA rows that differ from their poly rows, two have 13 controls (9 and 10),
@@ -202,10 +202,23 @@ translates pass; it keeps ten. An odd side of 141 px passes the same two rules. 
 come from the retained cones of the four 140 px tiles the square overlaps. The prediction, committed before the
 run, was "confirms" with S between 8.5 and 11.5 and reach 0.8 or more: it holds. The 84 px record stays as run.
 
-The control shows that the first read's reader confirms a real body through its chain and verdict rule. Its
-limits: the body is brighter than ten of the eleven candidates (0.91 e/s against 0.38 to 0.57, with candidate 7
-at 1.48), it lies on camera 1 and the candidates lie on cameras 2 to 4, the flux scale of the injections is anchored on it, and the second read's straight-track
-family was not run on it.
+The second read's reader, with its own prediction, reads the matched family on the same square as "confirms":
+S 7.54 above all 29 controls (largest 3.86), over 1539 of 1755 members and fourteen translates
+(`tables/control/second.tsv`). Its reach is 1.00 at factors 1.0 and 0.7 and 0.57 at 0.5. The copies at factor 1.0
+score 5.6 to 9.6. The prediction held on the verdict and on the reach at 1.0 and 0.7, and missed on two numbers:
+S lies under the predicted 8 to 11.5, and the reach at 0.5 lies under the predicted 0.8. The opposite family is
+not read on this square, because its exact track leaves the 12 px margin (204 px is the first even side that holds
+both exact tracks), so the comparison of the matched half with the opposite half is not evaluated.
+
+Shown to confirm a real body: the first read's reader and the second read's matched family, through their chains
+and verdict rules, on a 142 px square. Not shown: the second read's opposite family (read at candidate 9 alone),
+and either reader on the 84 px squares of the candidates against a real body. The eleven verdicts stay as they
+stand: five "contradicts" and six "undecided" in each read. The control shows that neither rule is unable to
+return "confirms" on a real body; it does not turn an "undecided" into a statement about the place, and it does
+not measure the reach in the candidates' fields, which their own injections do. Limits of the control: the body is
+brighter than ten of the eleven candidates (0.91 e/s against 0.38 to 0.57, with candidate 7 at 1.48), at half its
+flux the second reader recovers 8 of 14 copies, it lies on camera 1 and the candidates lie on cameras 2 to 4, and
+the flux scale of the injections is anchored on it.
 `known_body_control.py` produces the record.
 
 The second read ran on an RTX 4070 Ti, 114 to 286 s per candidate, with at most 1.49 GiB of card memory
