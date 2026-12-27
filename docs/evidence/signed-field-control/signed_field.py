@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -82,8 +83,9 @@ def sky_offsets(w: WCS, npix: int = NPIX) -> tuple[np.ndarray, np.ndarray]:
     return d_east.to_value(u.arcsec), d_north.to_value(u.arcsec)
 
 
-def disk_geometry(vsys: float, pa: float, inc: float, vmax: float, rturn: float,
-                  east: np.ndarray, north: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def disk_geometry(
+    vsys: float, pa: float, inc: float, vmax: float, rturn: float, east: np.ndarray, north: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
     """Line-of-sight velocity and deprojected radius for a tanh disk (position angle in radians)."""
     s = east * math.sin(pa) + north * math.cos(pa)
     t = east * math.cos(pa) - north * math.sin(pa)
@@ -93,8 +95,7 @@ def disk_geometry(vsys: float, pa: float, inc: float, vmax: float, rturn: float,
     return v, radius
 
 
-def smeared_velocity(params: np.ndarray, east: np.ndarray, north: np.ndarray,
-                     kernel: Gaussian2DKernel) -> np.ndarray:
+def smeared_velocity(params: np.ndarray, east: np.ndarray, north: np.ndarray, kernel: Gaussian2DKernel) -> np.ndarray:
     """Flux-weighted beam-smeared velocity: smooth(I v) / smooth(I) with I = exp(-R / rturn)."""
     vsys, pa, inc, vmax, rturn = params
     v, radius = disk_geometry(vsys, pa, inc, vmax, rturn, east, north)
@@ -133,33 +134,54 @@ def observed_map(disk: Disk, east: np.ndarray, north: np.ndarray) -> np.ndarray:
     return model_map(disk, east, north) + disk.noise
 
 
-def fit_disk(data: np.ndarray, mask: np.ndarray, beam_fwhm: float,
-             east: np.ndarray, north: np.ndarray) -> dict[str, Any]:
+def fit_disk(
+    data: np.ndarray,
+    mask: np.ndarray,
+    beam_fwhm: float,
+    east: np.ndarray,
+    north: np.ndarray,
+    sigma: np.ndarray | None = None,
+) -> dict[str, Any]:
     """Least-squares fit of the five parameters, eight starting position angles, the best cost kept."""
     kernel = beam_kernel(beam_fwhm)
     valid = ~mask
     obs = data[valid]
+    scale = NOISE_RMS_KMS if sigma is None else sigma[valid]
 
     def residual(p: np.ndarray) -> np.ndarray:
         model = smeared_velocity(p, east, north, kernel)
-        return (model[valid] - obs) / NOISE_RMS_KMS
+        return (model[valid] - obs) / scale
 
     lower = [-1000.0, -np.inf, math.radians(5.0), 0.0, 0.5]
     upper = [1000.0, np.inf, math.radians(85.0), 1000.0, 50.0]
     best = None
     for pa0 in np.radians(np.arange(0.0, 360.0, 360.0 / N_STARTS)):
         x0 = np.array([float(np.median(obs)), pa0, math.radians(50.0), 200.0, 5.0])
-        res = least_squares(residual, x0, bounds=(lower, upper), x_scale=[10.0, 0.1, 0.1, 10.0, 1.0],
-                            xtol=1e-6, ftol=1e-6, gtol=1e-6, max_nfev=200)
+        res = least_squares(
+            residual,
+            x0,
+            bounds=(lower, upper),
+            x_scale=[10.0, 0.1, 0.1, 10.0, 1.0],
+            xtol=1e-6,
+            ftol=1e-6,
+            gtol=1e-6,
+            max_nfev=200,
+        )
         if best is None or res.cost < best.cost:
             best = res
     jac = best.jac
     cov = np.linalg.pinv(jac.T @ jac)
     pa_sigma = math.degrees(math.sqrt(max(cov[1, 1], 0.0)))
     pa_deg = math.degrees(best.x[1]) % 360.0
-    return {"vsys": float(best.x[0]), "pa_deg": pa_deg, "inc_deg": math.degrees(best.x[2]),
-            "vmax": float(best.x[3]), "rturn": float(best.x[4]), "pa_sigma_deg": pa_sigma,
-            "cost": float(best.cost)}
+    return {
+        "vsys": float(best.x[0]),
+        "pa_deg": pa_deg,
+        "inc_deg": math.degrees(best.x[2]),
+        "vmax": float(best.x[3]),
+        "rturn": float(best.x[4]),
+        "pa_sigma_deg": pa_sigma,
+        "cost": float(best.cost),
+    }
 
 
 def wrap_deg(delta: float) -> float:
@@ -176,13 +198,21 @@ def run_disk(index: int, value: int, east: np.ndarray, north: np.ndarray) -> dic
         "columns_mirrored": (data[:, ::-1], disk.mask[:, ::-1], -truth_pa),
         "both_mirrored": ((2.0 * disk.vsys - data)[:, ::-1], disk.mask[:, ::-1], 180.0 - truth_pa),
     }
-    out: dict[str, Any] = {"index": index, "value": value, "truth_pa_deg": truth_pa,
-                           "truth_inc_deg": math.degrees(disk.inc_rad), "truth_rturn": disk.rturn,
-                           "beam_fwhm": disk.beam_fwhm}
+    out: dict[str, Any] = {
+        "index": index,
+        "value": value,
+        "truth_pa_deg": truth_pa,
+        "truth_inc_deg": math.degrees(disk.inc_rad),
+        "truth_rturn": disk.rturn,
+        "beam_fwhm": disk.beam_fwhm,
+    }
     for name, (dmap, dmask, expected) in controls.items():
         fit = fit_disk(dmap, dmask, disk.beam_fwhm, east, north)
-        out[name] = {**fit, "expected_pa_deg": expected % 360.0,
-                     "pa_error_deg": abs(wrap_deg(fit["pa_deg"] - expected))}
+        out[name] = {
+            **fit,
+            "expected_pa_deg": expected % 360.0,
+            "pa_error_deg": abs(wrap_deg(fit["pa_deg"] - expected)),
+        }
     base = out["unmutated"]
     base["receding_ok"] = abs(wrap_deg(base["pa_deg"] - truth_pa)) < 90.0
     base["abs_pa_error_deg"] = abs(wrap_deg(base["pa_deg"] - truth_pa))
@@ -201,18 +231,88 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     for name in ("velocity_flipped", "columns_mirrored", "both_mirrored"):
         mutations[name] = {"matches_expected_within_5deg": int(sum(r[name]["pa_error_deg"] < 5.0 for r in records))}
     mutations["both_mirrored"]["unchanged_within_5deg_brief_wording"] = int(
-        sum(r["both_mirrored"]["unchanged_pa_within_5"] for r in records))
-    return {"n": len(records), "A_receding_side_correct": receding, "A_median_abs_pa_error_deg": median_err,
-            "B_mutations": mutations, "C_coverage_one_sigma": coverage,
-            "C_sigma_inflation_for_68pct": float(np.percentile(z, 68.0)),
-            "mean_inclination_deg": float(np.mean([r["truth_inc_deg"] for r in records]))}
+        sum(r["both_mirrored"]["unchanged_pa_within_5"] for r in records)
+    )
+    return {
+        "n": len(records),
+        "A_receding_side_correct": receding,
+        "A_median_abs_pa_error_deg": median_err,
+        "B_mutations": mutations,
+        "C_coverage_one_sigma": coverage,
+        "C_sigma_inflation_for_68pct": float(np.percentile(z, 68.0)),
+        "mean_inclination_deg": float(np.mean([r["truth_inc_deg"] for r in records])),
+    }
+
+
+REAL_BEAM_FWHM = 2.5
+MAPS_ROOT = Path(os.environ.get("MANGA_MAPS_ROOT", "."))  # the held MaNGA directory, read only
+HA_CHANNEL = 23  # zero-based index of Ha-6564 in EMLINE_GVEL (header key C24)
+
+
+def read_maps(path: Path) -> dict[str, np.ndarray]:
+    """Stellar and H-alpha velocity fields, masks and on-sky offsets of one DAP SPX MAPS file (read-only)."""
+    from astropy.io import fits
+
+    with fits.open(path, memmap=False) as hdul:
+        sky = hdul["SPX_SKYCOO"].data.astype(float)
+        east, north = sky[0], sky[1]  # FITS stores the coordinate axis first: (2, 74, 74)
+        out: dict[str, np.ndarray] = {"east": east, "north": north}
+        for label, name, channel in (("stellar", "STELLAR_VEL", None), ("gas", "EMLINE_GVEL", HA_CHANNEL)):
+            vel = hdul[name].data.astype(float)
+            ivar = hdul[name + "_IVAR"].data.astype(float)
+            flag = hdul[name + "_MASK"].data
+            if channel is not None:
+                vel, ivar, flag = vel[channel], ivar[channel], flag[channel]  # line axis first: (35, 74, 74)
+            bad = (flag != 0) | (ivar <= 0) | ~np.isfinite(vel)
+            out[label + "_v"] = np.where(bad, 0.0, vel)
+            out[label + "_mask"] = bad
+            out[label + "_sigma"] = np.where(bad, 1.0, 1.0 / np.sqrt(np.where(ivar > 0, ivar, 1.0)))
+    return out
+
+
+def real_galaxy(entry: dict[str, Any]) -> dict[str, Any]:
+    maps = read_maps(MAPS_ROOT / entry["file"])
+    res: dict[str, Any] = {"plateifu": entry["plateifu"], "inc_from_ba_deg": entry["inc_deg"]}
+    for label in ("stellar", "gas"):
+        fit = fit_disk(
+            maps[label + "_v"],
+            maps[label + "_mask"],
+            REAL_BEAM_FWHM,
+            maps["east"],
+            maps["north"],
+            sigma=maps[label + "_sigma"],
+        )
+        res[label] = fit
+    res["pa_diff_deg"] = abs(wrap_deg(res["stellar"]["pa_deg"] - res["gas"]["pa_deg"]))
+    res["agree_within_30"] = res["pa_diff_deg"] < 30.0
+    return res
+
+
+def run_real(out: Path) -> dict[str, Any]:
+    listing = json.loads((Path(__file__).resolve().parent / "real_galaxies.json").read_text(encoding="utf-8"))
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        records = list(pool.map(real_galaxy, listing["galaxies"]))
+    agree = sum(1 for r in records if r["agree_within_30"])
+    summary = {
+        "n": len(records),
+        "agree_within_30": agree,
+        "median_pa_diff_deg": float(np.median([r["pa_diff_deg"] for r in records])),
+    }
+    out.write_text(
+        json.dumps({"summary": summary, "galaxies": records}, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return summary
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--n", type=int, default=N_DISKS, help="number of synthetic disks")
     parser.add_argument("--out", type=Path, help="write the JSON record here")
+    parser.add_argument("--real", action="store_true", help="fit the MaNGA galaxies of real_galaxies.json")
     args = parser.parse_args(argv)
+    if args.real:
+        print(json.dumps(run_real(args.out), indent=1, sort_keys=True))
+        return 0
     w = make_wcs()
     east, north = sky_offsets(w)
     values = draw_values(args.n)
