@@ -349,7 +349,7 @@ tests hold the reads and the law to their recomputation. The search output is ke
 - **Record 18: both two-size statistics held.** The control, the four rows of CCD 3, is held by a test. On CCD 4 the reversed
   maximum of robust at 7 by 7 is 10.286 with 46 of 236 injections above it; of the smaller of both sizes 9.703 with 71; of their
   geometric mean 9.727 with 80; no forward track of 1,020 stands above any of them, and 3 of the 8 body rows do. (a) held: 0.583
-  lower (0.2 to 0.9 predicted). (b) held: 25 more (8 to 40) and 34 more (10 to 45). (c) held, and could not fail on this CCD: no forward track stands above any of the three statistics, so the line adds no weight. No count
+  lower (0.2 to 0.9 predicted). (b) held: 25 more (8 to 40) and 34 more (10 to 45). (c) held at zero: no forward track stands above any of the three statistics, and its ceiling of 2 was set from the counts of CCD 3, so the line carries little weight. No count
   against. The reversed maximum here is over the 1,115 reversed tracks read, which the 7 by 7 snr chose, and not over a search; a
   search statistic of two sizes needs its own null and run.
 - **Record 19: the threshold as the median of the law of the largest core maximum.** The control held: the law command returns the
