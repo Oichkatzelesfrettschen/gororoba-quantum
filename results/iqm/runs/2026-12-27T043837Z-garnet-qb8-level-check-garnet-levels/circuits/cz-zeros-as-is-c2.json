@@ -1,0 +1,49 @@
+{
+ "instructions": [
+  {
+   "args": {},
+   "locus": [
+    "QB8",
+    "QB13"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {},
+   "locus": [
+    "QB8",
+    "QB13"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {},
+   "locus": [
+    "QB8",
+    "QB13"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {},
+   "locus": [
+    "QB8",
+    "QB13"
+   ],
+   "name": "cz"
+  },
+  {
+   "args": {
+    "key": "m"
+   },
+   "locus": [
+    "QB13",
+    "QB3",
+    "QB8",
+    "QB9"
+   ],
+   "name": "measure"
+  }
+ ],
+ "name": "cz-zeros-as-is-c2"
+}

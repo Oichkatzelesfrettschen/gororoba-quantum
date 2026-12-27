@@ -2299,6 +2299,20 @@
    "index": 20
   },
   {
+   "path": "gororoba_quantum/kernel_label_shifts.py",
+   "name": "FRAME_SEED",
+   "value": 7339,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 900
+  },
+  {
+   "path": "tests/test_kernel_label_shifts.py",
+   "name": "default_rng",
+   "value": 52475,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 902
+  },
+  {
    "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
    "name": "default_rng",
    "value": 2218,
@@ -3776,6 +3790,14 @@
    "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 63,
+   "value": 8134,
+   "script": "scripts/iqm_level2_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "qb8-level-check-garnet"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 0,
    "value": 31557,
@@ -3790,6 +3812,38 @@
    "script": "scripts/iqm_link_check.py",
    "flag": "JOBS",
    "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 901,
+   "value": 8639,
+   "script": "scripts/kernel_label_shifts_rule.py",
+   "flag": "PLAN_SEED",
+   "experiment": "kingston-kernel-label-shifts-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 903,
+   "value": 31207,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-27T025312.341724Z",
+   "resubmissions": [
+     "2026-12-27T043821.163271Z"
+   ],
+   "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 904,
+   "value": 20224,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-27T025312.341724Z",
+   "resubmissions": [
+     "2026-12-27T043821.163271Z"
+   ],
+   "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",

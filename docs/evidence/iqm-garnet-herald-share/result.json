@@ -1,0 +1,228 @@
+{
+ "schema": "iqm-herald-share-v1",
+ "seed_source": {
+  "script": "docs/evidence/iqm-garnet-herald-share/herald_share.py",
+  "flag": "SEED",
+  "experiment": "iqm-garnet-herald-share",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#905"
+  ]
+ },
+ "permutations": 10000,
+ "coupler_check": {
+  "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a": {
+   "circuits": 40,
+   "groups": 20,
+   "kept_share_least_median_greatest": [
+    0.601,
+    0.736,
+    0.826
+   ],
+   "correlation": {
+    "QB13": -0.247,
+    "QB3": 0.021,
+    "QB8": -0.064,
+    "QB9": 0.234,
+    "QB3 and QB9": 0.183
+   },
+   "p_one_sided": {
+    "QB13": 0.0276,
+    "QB3": 0.5642,
+    "QB8": 0.3064,
+    "QB9": 0.9837,
+    "QB3 and QB9": 0.978
+   },
+   "scatter_within_groups": {
+    "QB13": 0.0232,
+    "QB3": 0.0329,
+    "QB8": 0.0392,
+    "QB9": 0.0439
+   },
+   "scatter_of_the_shots": {
+    "QB13": 0.0057,
+    "QB3": 0.0055,
+    "QB8": 0.0066,
+    "QB9": 0.0054
+   },
+   "share_of_the_excess_variance_taken_by_a_line": {
+    "QB13": 0.012,
+    "QB3": -0.054,
+    "QB8": -0.05,
+    "QB9": 0.005
+   }
+  },
+  "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b": {
+   "circuits": 40,
+   "groups": 20,
+   "kept_share_least_median_greatest": [
+    0.655,
+    0.722,
+    0.749
+   ],
+   "correlation": {
+    "QB13": 0.191,
+    "QB3": -0.091,
+    "QB8": 0.23,
+    "QB9": 0.336,
+    "QB3 and QB9": 0.143
+   },
+   "p_one_sided": {
+    "QB13": 0.7992,
+    "QB3": 0.322,
+    "QB8": 0.8595,
+    "QB9": 0.965,
+    "QB3 and QB9": 0.8374
+   },
+   "scatter_within_groups": {
+    "QB13": 0.0216,
+    "QB3": 0.0452,
+    "QB8": 0.0398,
+    "QB9": 0.0422
+   },
+   "scatter_of_the_shots": {
+    "QB13": 0.0057,
+    "QB3": 0.0057,
+    "QB8": 0.0067,
+    "QB9": 0.0055
+   },
+   "share_of_the_excess_variance_taken_by_a_line": {
+    "QB13": -0.015,
+    "QB3": -0.045,
+    "QB8": 0.003,
+    "QB9": 0.067
+   }
+  }
+ },
+ "coupler_check_pooled": {
+  "circuits": 80,
+  "groups": 40,
+  "kept_share_least_median_greatest": [
+   0.601,
+   0.728,
+   0.826
+  ],
+  "correlation": {
+   "QB13": -0.08,
+   "QB3": -0.03,
+   "QB8": 0.052,
+   "QB9": 0.268,
+   "QB3 and QB9": 0.159
+  },
+  "p_one_sided": {
+   "QB13": 0.2526,
+   "QB3": 0.3816,
+   "QB8": 0.6821,
+   "QB9": 0.9975,
+   "QB3 and QB9": 0.9805
+  },
+  "scatter_within_groups": {
+   "QB13": 0.0224,
+   "QB3": 0.0396,
+   "QB8": 0.0395,
+   "QB9": 0.0431
+  },
+  "scatter_of_the_shots": {
+   "QB13": 0.0057,
+   "QB3": 0.0056,
+   "QB8": 0.0067,
+   "QB9": 0.0055
+  },
+  "share_of_the_excess_variance_taken_by_a_line": {
+   "QB13": -0.02,
+   "QB3": -0.025,
+   "QB8": -0.024,
+   "QB9": 0.049
+  }
+ },
+ "copies_seen_before_the_prediction": {
+  "circuits": 88,
+  "groups": 22,
+  "kept_share_least_median_greatest": [
+   0.465,
+   0.661,
+   0.777
+  ],
+  "correlation": {
+   "QB13": -0.453,
+   "QB3": -0.565,
+   "QB8": -0.265,
+   "QB9": -0.551,
+   "QB3 and QB9": -0.566
+  },
+  "p_one_sided": {
+   "QB13": 0.0007,
+   "QB3": 0.0001,
+   "QB8": 0.0223,
+   "QB9": 0.0001,
+   "QB3 and QB9": 0.0001
+  },
+  "scatter_within_groups": {
+   "QB13": 0.0133,
+   "QB3": 0.0155,
+   "QB8": 0.015,
+   "QB9": 0.0183
+  },
+  "scatter_of_the_shots": {
+   "QB13": 0.0057,
+   "QB3": 0.004,
+   "QB8": 0.0074,
+   "QB9": 0.004
+  },
+  "share_of_the_excess_variance_taken_by_a_line": {
+   "QB13": 0.236,
+   "QB3": 0.331,
+   "QB8": 0.074,
+   "QB9": 0.308
+  }
+ },
+ "equal_circuits_of_the_coupler_checks": {
+  "circuits": 64,
+  "circuits_that_measure": {
+   "QB13": 64,
+   "QB3": 64,
+   "QB8": 64,
+   "QB9": 36
+  },
+  "correlation": {
+   "QB13": 0.002,
+   "QB3": -0.01,
+   "QB8": 0.0,
+   "QB9": 0.26
+  },
+  "p_of_the_squared_correlation": {
+   "QB3 and QB9": 0.211,
+   "QB8": 0.9976
+  },
+  "mean_square_difference_over_shots": {
+   "QB13": 1.08,
+   "QB3": 1.83,
+   "QB8": 1.1,
+   "QB9": 1.35
+  },
+  "chi_square_per_degree_of_whole_strings": {
+   "read": 1.655,
+   "s124": 0.999,
+   "s808": 1.29
+  },
+  "scatter_of_one_circuit_beyond_the_shots": {
+   "QB13": 0.0001,
+   "QB3": 0.0043,
+   "QB8": 0.0021,
+   "QB9": 0.0031
+  }
+ },
+ "coupler_pairs_on_QB8": {
+  "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a": {
+   "pairs": 16,
+   "scatter_within_pairs": 0.0438,
+   "mean_wrong_at_0_less_wrong_at_1": 0.0368,
+   "scatter_without_that_mean": 0.0364
+  },
+  "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b": {
+   "pairs": 16,
+   "scatter_within_pairs": 0.0445,
+   "mean_wrong_at_0_less_wrong_at_1": 0.0379,
+   "scatter_without_that_mean": 0.0367
+  }
+ }
+}
