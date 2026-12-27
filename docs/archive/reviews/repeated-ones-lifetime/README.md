@@ -7,6 +7,7 @@
 | opencode beam-contributor | 535aaf04a | revise |
 | agy, tier T3 | 41aabc8f8 | revise |
 | opencode iceman-contributor-free (`auto-t3`) | 41aabc8f8 | revise |
+| Advisor | the head after 41aabc8f8 that withdraws the class contrast | accept, after four corrections |
 
 Every reader reproduced the three JSON files and the tests.
 
@@ -29,3 +30,6 @@ Every reader reproduced the three JSON files and the tests.
 | "Twelve" runs against eleven prefixes | fixed: one prefix names two runs |
 | Pairs into layered circuits stand in the counts of `inventory.json`; a second read does not mark a circuit as layered; twirled jobs are not rejected | boundary: `analyze.py` drops the first, the second concerns one circuit, and the twirled jobs yield no pair |
 | A garbled sentence in `REPORT.md`; no link to this record | fixed |
+| `prediction.md` gives the slope as c s exp(-gap/T); the exact factor also holds the excited fraction and the baseline, and the synthetic study plants a fraction of 0.5 in class P | boundary: the fit gives no T, so no reported value uses the factor; a new prediction has to carry it |
+| Whether the lines near 30 and 60 Hz carry the excess is testable on the retained shots | fixed: tested as `exploratory_lines`; neither line alone does |
+| The deciding case is sized on a slope that the median qubit does not have | fixed: stated, with the qubits it belongs on |

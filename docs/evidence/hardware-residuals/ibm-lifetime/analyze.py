@@ -24,6 +24,7 @@ import argparse
 import collections
 import hashlib
 import json
+import math
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -292,6 +293,34 @@ def strata(jobs: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def lines(jobs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Exploratory: on the job that weighs most in class G, whether a 29.7 or 60 Hz line can carry the excess.
+
+    A line of the rate enters the adjacent estimate and the same-circuit estimate with the gains below; a persistence
+    that ends within one slot enters the first alone.
+    """
+    (job,) = [j for j in jobs if j["run"].startswith("2026-12-15T074739")]
+    slot = job["slot_us"]
+
+    def gain(hertz: float, aligned: int) -> float:
+        waves = [math.cos(2 * math.pi * hertz * k * slot * 1e-6) for k in (aligned, *offsets(slot, aligned))]
+        return waves[0] - sum(waves[1:]) / 4
+
+    totals: dict[tuple[str, int], np.ndarray] = {}
+    for (kind, q, gap), cell in job_cells(job)["cells"].items():
+        if kind == "S" or (kind == "G" and gap < 34):
+            totals[kind, q] = totals.get((kind, q), 0) + cell
+    heavy = sorted((q for k, q in totals if k == "G"), key=lambda q: -totals["G", q][1].sum())[:6]
+    return {
+        "run": job["run"],
+        "slot_us": slot,
+        "gains": {
+            f"{f}_Hz": {"adjacent": round(gain(f, 0), 4), "same_circuit": round(gain(f, 1), 4)} for f in (29.7, 60.0)
+        },
+        "qubits": {str(q): {"adjacent": slope(totals["G", q]), "same_circuit": slope(totals["S", q])} for q in heavy},
+    }
+
+
 def wrap_matched(rows: list[Any], kind: str) -> dict[str, Any] | None:
     """Exploratory, added after the outcomes: wrap pairs against adjacent pairs on the same qubit and run."""
     wrap = kind + "W"
@@ -400,6 +429,7 @@ def build_result() -> dict[str, Any]:
         "inventory_sha256": hashlib.sha256((HERE / "inventory.json").read_bytes()).hexdigest(),
         "classes": classes,
         "controls": controls(classes["all"]),
+        "exploratory_lines": lines(jobs),
         "exploratory_strata": strata(jobs),
         "exploratory_wrap_matched": {k: wrap_matched(rows, k) for k in ("G", "P")},
         "fits": fits,

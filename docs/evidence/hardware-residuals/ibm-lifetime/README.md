@@ -1,7 +1,8 @@
 # Repeated 1 outcomes across consecutive circuits on ibm_kingston
 
 Verdict: **not identifiable from the retained shots under the recorded rule.** The
-prediction (`prediction.md`, committed before the outcomes) requires the pairs from the last
+prediction (`prediction.md`, committed before the outcomes, except that an earlier analysis had
+joined two circuits of one of the 56 jobs, see below) requires the pairs from the last
 circuit of a shot to the first circuit of the next (wrap) to agree with their class within 3
 shot-noise standard errors. They do not, in either class, so no mechanism is rejected.
 
@@ -56,9 +57,14 @@ Exploratory, read after the outcomes and resting on no recorded rule:
   without them its slope is 0.139 (0.001).
 - One run, 2026-10-27T204605, was read before: `../ibm/a4_lag1_memory.json` joins its last circuit
   to its first one shot later, against the statement in `prediction.md` that no analysis did.
-  It holds 72 percent of the denominator of wrap G.
+  It holds 72 percent of the denominator of wrap G. On the jobs from 2026-11-28, without it,
+  wrap G still differs from G (0.448 against 0.320), so the control fails there too; wrap P has no pair there.
 - The shift of at least 2 ms removes slow drift. On jobs with slots of milliseconds it leaves, and
-  can enlarge, lines near 30 and 60 Hz, which `../ibm/REPORT.md` found on this device.
+  can enlarge, lines near 30 and 60 Hz, which `../ibm/REPORT.md` found on this device. In the job
+  that weighs most in class G (slot 9.03 ms) neither line alone carries the excess: qubit 58 reads
+  0.593 (0.002) between circuits, for which a 60 Hz line would give -0.59 in the same circuit
+  one shot later and a 29.7 Hz line 0.13, against a measured 0.0006 (0.0013). The other five
+  heaviest qubits read within 2 standard errors of 0 there. A mixture of both lines tuned to cancel stays possible.
 - Wrap G is positive (0.160, standard error 0.006) and the same-circuit next shot reads 0.0005,
   as column-wise order predicts. A directional order rule needs fresh records.
 - Matched on qubit and run, wrap minus adjacent is 0.10 (0.012) in G on 4 qubit-runs and
@@ -104,11 +110,12 @@ deciding quantities are:
 - the sign of x_history at 32 us: negative for level 1 surviving the reset, positive for a
   level 2 population under a reset that clears level 1 (`synthetic.json`, `arm_covariance`);
 - ground against prepared 1 on one qubit, each from its own circuit, so no class is mixed;
-- the decay from 32 to 128 us: from 0.25, a lifetime of 95 us gives 0.091 and one of
+- the decay from 32 to 128 us, on a qubit whose slope is that large: from 0.25, a lifetime of 95 us gives 0.091 and one of
   250 us gives 0.170, about 5 standard errors apart at 32,768 shots with the 32 us slope
   taken as known, and 3.4 to 4.4 with its own error included.
 
-The pooled slope is no forecast for qubit 147: its consecutive-shot slope at 98 us is
+The sizes above hold for a slope of 0.25. The median qubit-run of class G reads 0.03, so the case
+belongs on qubits that carry the excess, such as qubit 58. The pooled slope is no forecast for qubit 147: its consecutive-shot slope at 98 us is
 0.008 (0.006). No job is planned or approved.
 
 ## Replay
