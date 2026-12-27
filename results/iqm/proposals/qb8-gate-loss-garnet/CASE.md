@@ -1,5 +1,7 @@
 # What does a CZ cost QB8 while it is in 1?
 
+**Not recommended for a run as built.** A review of the plan ([record](../../../../docs/archive/reviews/qb8-gate-loss-case/README.md), "Review of the plan") found that one train length cannot tell a loss at the start of a circuit from a loss at each gate, and that the simulated device "2026-12-25" loses about half of what the shots of that day show.
+
 Status: proposal. Nothing is sent. The case is built on the calibration set of 2026-12-25 and is rebuilt on the live set before a job. The job waits for the owner's approval of the digest of that build.
 
 ## Where the question comes from

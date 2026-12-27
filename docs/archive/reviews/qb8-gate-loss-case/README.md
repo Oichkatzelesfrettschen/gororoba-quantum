@@ -89,3 +89,17 @@ Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed f
 ## Withdrawn
 
 A first case tested whether QB8 reads wrong more often when QB13 ends in 1: 0.054 ± 0.010 in 12 pairs of circuits of 2026-12-25. With the time that QB8 spends in 1 in the fit the effect falls to 0.020 ± 0.011. The case was replaced before a review.
+
+## Review of the plan
+
+On 2026-12-27 agy (Neon high) and OpenCode were asked whether the job asks the right question. Both say fix first. The checks below are exploratory, on the 32 circuits on basis states of 2026-12-25; their scripts are not retained.
+
+| Finding | Check | Disposition |
+|---|---|---|
+| The job measures a side effect of the kernel loss | a loss of QB8 at the fitted rates gives a log loss of 0.22 to 0.27 against an excess of 1.2 to 1.4 over the published errors on e_1 + i e_18, and 0.07 against 0.63 to 0.70 on e_1 + i e_10; at twice the rates 0.44 to 0.55, and 0.14 | confirmed at the fitted rates |
+| One depth cannot tell a loss at the start from a loss a gate | the retained circuits hold 6 to 24 CZ gates; the constant of 0.13 is an extrapolation. A simulated loss at the start of 0.11 with twice the planted rates gives a constant of 0.17 and a mean of 0.23; three times the rates without a start give 0.14 and 0.25; the shots give 0.14 and 0.25 | confirmed: open, and the job as built leaves it open |
+| The planted device "2026-12-25" matches the shots | it gives slopes of 0.016, 0.005 and 0.012 and a mean of 0.13 against 0.023, 0.008, 0.018 and 0.25 | refuted: the losses are planted too small, so the stated power is no forecast for that day |
+| The shots refute the exchange by 7 to 12 errors | joint errors a gate with both in 1: 0.003 ± 0.001 (QB13), 0.0014 ± 0.0011 (QB9); the planted device with other errors beside it gives 0.009 ± 0.005 and 0.006 | overstated: too large for QB9 by about four errors, open for QB13 |
+| The loss of a leaf beside QB8 in 1 omits its own time in 1 | with that time in the fit the variance explained rises from 0.72, 0.70, 0.57 to 0.92, 0.95, 0.87 and the loss falls from 0.023, 0.021, 0.027 to 0.011, 0.016, 0.013 | confirmed |
+| Copies of the coupler circuits come first (OpenCode) | they repeat 10 and 24 gates and add no shorter circuit | declined as the first job |
+| A ladder of gate counts comes first (agy) | 48 circuits with 0, 1, 2, 4, 8 and 16 gates take 3.3 s, about 2 credits, ceiling 4.0 | proposed to the owner in place of this job |
