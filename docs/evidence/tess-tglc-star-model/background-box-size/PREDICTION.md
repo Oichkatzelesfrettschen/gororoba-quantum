@@ -555,3 +555,50 @@ differ: a forward peak within 4 pixels, and the admit tables, whose known-body c
 (near_in of the engine). The condition stands as written, at 4 pixels, the radius record 9 gives an injection, and is read
 from the forward peak files of the two passes; a body the admit column lists passes it. No size has been proposed, so no
 read so far rests on either radius.
+
+## Record 21: the rule on sector 19, camera 3, CCD 2 (2026-12-27T04:55:18Z)
+
+Written while the frames of the CCD download and before any of them is binned. The rule of record 20, as amended, was
+chosen on CCDs 3 and 4 of camera 1; this CCD is of another camera of the same sector and no command of this study has
+read it. The places of Rice and Laughlin 2020 that fall on it are another question and are not read under this record.
+
+Inputs and commands:
+
+- The 1,155 calibrated full-frame images of sector 19, camera 3, CCD 2 from MAST; the chain of the engine with
+  `--camera 3 --ccd 2`: bin, tiles, cones (Gaia DR3), gresidual, mosaic; then the reversed pass and the faint grid7
+  pass at 15, 7, 9 and 11 pixels over the 64 cores (factors FAINT, the empirical null of the engine with the seed
+  CCD 4 uses). `subset` with the grid7 lattice as places writes the injection scores and the reversed core maxima into
+  `tables-cam3-ccd2`; `paired`, `calibrate` and `missing` read them.
+- 5 by 5 and 13 by 13 are not run: they stand outside the family.
+
+Controls that can fail, read before the gain:
+
+- Camera 1 is unchanged by the camera option: the reversed and grid7 passes of one core of CCD 4 at 15 by 15 under the
+  engine of this run give the retained core maximum and the four retained injection scores to every printed digit.
+- The star model covers the CCD: 225 of 225 tiles whole, no frame under the rank cutoff.
+- The faint factors suit this camera: at 15 by 15 at least 192 of the 256 injections print a score (three in four; 249
+  on CCD 3 and 227 on CCD 4). Under that the read is reported as not evaluable and the rule is neither passed nor
+  failed here; the factors are not changed after the fact.
+
+Predictions, with the probability given beforehand:
+
+- (a) from record 20, unchanged: the rule takes 7 by 7 (0.6), and the net gain at 7 by 7 lies in +0.015 to +0.065
+  (0.75). Counts against the gain: a value under +0.015, or a rule that keeps 15 by 15.
+- (b) the order: the gains at 7, 9 and 11 are positive and fall with the size (0.5). A camera with a wider
+  point-spread function would favor a larger box, so 9 over 7 here is the outcome that a real dependence on the
+  camera would give, and it counts against the gain being one number for the instrument.
+- (c) with the injections that lack a score put back at the floor (`missing`), 7 by 7 still passes: t_floor of 2.30
+  or more (0.55).
+- (d) the null by sign flips keeps 15 by 15 in 0.95 or more of its draws (0.9); under that the calibration of the
+  rule does not carry to this CCD.
+
+What follows:
+
+- The rule proposes a size only where it takes here the size it takes on CCDs 3 and 4, which is 7 by 7, and the
+  known-body condition of the amendment holds on each CCD read. That condition needs forward passes at 15 by 15 and
+  at the size and a census of the catalogued bodies of this CCD, and is read in a second step after the lines above.
+- A rule that takes 9 or 11 here, or keeps 15, leaves 15 by 15 and is reported with the line that failed.
+- A proposal changes nothing by itself: the search default is the owner's decision.
+
+Stop lines: the star-model stages past twelve hours on the card, or a camera 1 control that differs. What the run
+cannot show: the operating threshold. The largest reversed value of the CCD at each size is reported beside the gain.
