@@ -204,7 +204,10 @@ epoch, no forward translate keeps that track inside the tile, so there is no inj
 condition while the place stands above the control. The geometry fixes that outcome before any pixel is read: a
 60 px track and two 12 px margins exceed the 84 px square. The finding is a limit of the reader, which gives no
 translate, and so no verdict, for a track of this length; the control as designed could not test the verdict
-rule. The published shifts run from 19 to 47 px.
+rule. The published shifts run from 19 to 47 px. The script of this 84 px control entered the repository with the
+report, 33 minutes after its run; its prediction precedes the run, and the code as run is not on record before it.
+The scripts of the two 142 px controls are part of their prediction commits and did not change before their
+results.
 
 The same reader on a 142 px square of the same field reads "confirms": S 9.89 above all 21 controls (largest
 4.15), with all 10 injected copies above the controls (6.7 to 10.3, reach 1.00). 142 px is the smallest even side,

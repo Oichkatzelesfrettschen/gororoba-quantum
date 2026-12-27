@@ -55,6 +55,21 @@ control. Eleven findings:
 | 10 | P5, P6, P8 and P9 could hardly fail; the mid-rank law assumes independence | low power | accepted: the result says so and names P7 as the line that could have failed |
 | 11 | Plan, provenance and cones are inputs the check does not bind | unproven end to end | boundary, as for the first reader: they are inputs of the reads; the control files are now bound |
 
+## Last reviewer
+
+The Advisor read the session at the head that resolves the later reader's findings. It found nothing that changes a
+verdict or the outcome of a prediction, and asked for four checks and for stale text to be brought up to date:
+
+| # | Item | Disposition |
+|---|---|---|
+| 1 | The later reader compared times only: was the reader's code frozen between each prediction and its run? | checked from the history. Second read: the reader was committed 22 s before its prediction and changed afterwards only by the two commits of the fallback at candidate 14, which the result names. Controls on 142 px: the code is part of each prediction commit and no script changed before the result commit. Control on 84 px: its script first appears in the report commit, after the run; the result now says so |
+| 2 | Twelve mutants failing and two loops under 100 ms were the implementer's measurements | three of the mutants rerun here fail a test each (the verdict without its guard on empty controls, the edge at 11 px, a missing score counted as recovered). Timed on the build host, one thread, at the tile's shape: the null maps 0.066 s; `family_snr` at the largest family (418 tracks at 11 pixels) 0.032 s |
+| 3 | The pooled track builder had run on synthetic geometry only | candidate 7 rerun on the card into a scratch folder: every field of its score file outside the run's time, its duration and the null check equals the retained one to 5 parts in 10^8, the level at which two card runs differ; the integer tracks are equal by the test |
+| 4 | Stale text: the count of tests, the binding of the control files, this section | fixed |
+| 5 | The implementer asked whether to run the control on a 204 px square, the first that holds both exact tracks | declined: the opposite family is not the motion of that body, so the square would add a read with no source in it |
+
+`table --check` is the one check command; it reads the first read, the second read and the control.
+
 ## What the record does not settle
 
 - One commit of the branch holds a test that fails until the next commit; the branch merges by a merge commit and
