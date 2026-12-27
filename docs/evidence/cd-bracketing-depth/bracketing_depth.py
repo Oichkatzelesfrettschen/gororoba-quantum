@@ -241,7 +241,7 @@ def spectrum(found, parity):
         for i in range(16):
             line = line.reshape(-1, 2, 1 << i)
             line = np.stack((line[:, 0] + line[:, 1], line[:, 0] - line[:, 1]), axis=1).reshape(-1)
-        require(len(kept) * kernel.bit_count() == 32, "the kept steps must be the orthogonal complement")
+        require(len(kept) * kernel.bit_count() == 32, "the kept step count times the kernel size must be 32")
         out[len(kept)] |= set(np.unique(line[weight == parity]).tolist())
     return out
 
@@ -277,7 +277,7 @@ def observable_modes(samples, roots, shift):
 
 
 def recurrence_record(found, counts):
-    """Each even Walsh block decreases kernel dimension or stays on its diagonal."""
+    """Each step preserves its kernel or halves its size."""
     require(
         all(new == kernel or 2 * new.bit_count() == kernel.bit_count() for (kernel, _), (new, _) in found.items()),
         "kernel transitions must halve or stay in their block",
