@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Fit a rotating disk's line-of-sight velocity field and test its signs and position angle under controls.
+
+Convention, stated once: velocity is positive away from the observer; the position
+angle is measured from north through east to the receding side; sky offsets come
+from the header's WCS through astropy, so a header that mirrors the columns changes
+the offsets the fit uses. The model is a tanh rotation curve projected through an
+inclination, convolved with a Gaussian beam in flux-weighted form, sampled through a
+mask, and fitted with scipy.optimize.least_squares over eight starting position angles.
+
+Seeds: disk k takes the uint16 value at index k of the ANU QRNG draw
+docs/evidence/anu_qrng/draw-2026-12-27T230831Z.json; the code holds no seed literal.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import astropy.units as u
+import numpy as np
+from astropy.convolution import Gaussian2DKernel, convolve_fft
+from astropy.coordinates import SkyCoord
+from astropy.wcs import WCS
+from scipy.optimize import least_squares
+
+PIXEL_ARCSEC = 0.5
+NPIX = 120
+NOISE_RMS_KMS = 5.0
+MASK_FRACTION = 0.3
+FWHM_TO_SIGMA = 1.0 / (2.0 * math.sqrt(2.0 * math.log(2.0)))
+DRAW = Path(__file__).resolve().parents[1] / "anu_qrng" / "draw-2026-12-27T230831Z.json"
+N_DISKS = 100
+N_STARTS = 4
+
+
+@dataclass(frozen=True)
+class Disk:
+    vsys: float
+    pa_rad: float
+    inc_rad: float
+    vmax: float
+    rturn: float
+    beam_fwhm: float
+    mask: np.ndarray
+    noise: np.ndarray
+
+
+def draw_values(count: int) -> list[int]:
+    """Return the first count uint16 values of the retained ANU draw, in index order."""
+    record = json.loads(DRAW.read_text(encoding="utf-8"))
+    if record.get("type") != "uint16":
+        raise ValueError(f"draw {DRAW.name} is not uint16")
+    values = [int(v) for v in record["values"]]
+    if len(values) < count:
+        raise ValueError(f"draw {DRAW.name} holds {len(values)} values, {count} needed")
+    return values[:count]
+
+
+def make_wcs(npix: int = NPIX) -> WCS:
+    """Tangent-plane header with east to the left: CDELT1 negative, columns increase to the west."""
+    w = WCS(naxis=2)
+    w.wcs.ctype = ["RA---TAN", "DEC--TAN"]
+    w.wcs.crval = [150.0, 20.0]
+    w.wcs.crpix = [npix / 2.0 + 0.5, npix / 2.0 + 0.5]
+    w.wcs.cdelt = [-PIXEL_ARCSEC / 3600.0, PIXEL_ARCSEC / 3600.0]
+    return w
+
+
+def sky_offsets(w: WCS, npix: int = NPIX) -> tuple[np.ndarray, np.ndarray]:
+    """East and north offsets in arcsec of every pixel from the header's reference sky position."""
+    cols, rows = np.meshgrid(np.arange(npix), np.arange(npix))
+    center = SkyCoord(w.wcs.crval[0] * u.deg, w.wcs.crval[1] * u.deg)
+    coords = w.pixel_to_world(cols, rows)
+    d_east, d_north = center.spherical_offsets_to(coords)
+    return d_east.to_value(u.arcsec), d_north.to_value(u.arcsec)
+
+
+def disk_geometry(vsys: float, pa: float, inc: float, vmax: float, rturn: float,
+                  east: np.ndarray, north: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Line-of-sight velocity and deprojected radius for a tanh disk (position angle in radians)."""
+    s = east * math.sin(pa) + north * math.cos(pa)
+    t = east * math.cos(pa) - north * math.sin(pa)
+    radius = np.hypot(s, t / math.cos(inc))
+    radius = np.maximum(radius, 1e-6)
+    v = vsys + vmax * np.tanh(radius / rturn) * math.sin(inc) * (s / radius)
+    return v, radius
+
+
+def smeared_velocity(params: np.ndarray, east: np.ndarray, north: np.ndarray,
+                     kernel: Gaussian2DKernel) -> np.ndarray:
+    """Flux-weighted beam-smeared velocity: smooth(I v) / smooth(I) with I = exp(-R / rturn)."""
+    vsys, pa, inc, vmax, rturn = params
+    v, radius = disk_geometry(vsys, pa, inc, vmax, rturn, east, north)
+    weight = np.exp(-radius / rturn)
+    num = convolve_fft(weight * v, kernel, boundary="fill", fill_value=0.0, normalize_kernel=True)
+    den = convolve_fft(weight, kernel, boundary="fill", fill_value=0.0, normalize_kernel=True)
+    return num / np.maximum(den, 1e-12)
+
+
+def beam_kernel(beam_fwhm: float) -> Gaussian2DKernel:
+    return Gaussian2DKernel(x_stddev=beam_fwhm * FWHM_TO_SIGMA / PIXEL_ARCSEC)
+
+
+def make_truth(index: int, value: int) -> Disk:
+    """Draw one disk's parameters, mask and correlated noise from the QRNG value of its index."""
+    rng = np.random.default_rng(value)
+    vsys = rng.uniform(-50.0, 50.0)
+    pa = rng.uniform(0.0, 2.0 * math.pi)
+    inc = math.radians(rng.uniform(30.0, 70.0))
+    vmax = rng.uniform(150.0, 250.0)
+    rturn = rng.uniform(3.0, 8.0)
+    beam_fwhm = rturn * rng.uniform(0.5, 2.0)
+    mask = rng.random((NPIX, NPIX)) < MASK_FRACTION
+    white = rng.standard_normal((NPIX, NPIX))
+    correlated = convolve_fft(white, beam_kernel(beam_fwhm), normalize_kernel=True)
+    correlated *= NOISE_RMS_KMS / correlated.std()
+    return Disk(vsys, pa, inc, vmax, rturn, beam_fwhm, mask, correlated)
+
+
+def model_map(disk: Disk, east: np.ndarray, north: np.ndarray) -> np.ndarray:
+    params = np.array([disk.vsys, disk.pa_rad, disk.inc_rad, disk.vmax, disk.rturn])
+    return smeared_velocity(params, east, north, beam_kernel(disk.beam_fwhm))
+
+
+def observed_map(disk: Disk, east: np.ndarray, north: np.ndarray) -> np.ndarray:
+    return model_map(disk, east, north) + disk.noise
+
+
+def fit_disk(data: np.ndarray, mask: np.ndarray, beam_fwhm: float,
+             east: np.ndarray, north: np.ndarray) -> dict[str, Any]:
+    """Least-squares fit of the five parameters, eight starting position angles, the best cost kept."""
+    kernel = beam_kernel(beam_fwhm)
+    valid = ~mask
+    obs = data[valid]
+
+    def residual(p: np.ndarray) -> np.ndarray:
+        model = smeared_velocity(p, east, north, kernel)
+        return (model[valid] - obs) / NOISE_RMS_KMS
+
+    lower = [-1000.0, -np.inf, math.radians(5.0), 0.0, 0.5]
+    upper = [1000.0, np.inf, math.radians(85.0), 1000.0, 50.0]
+    best = None
+    for pa0 in np.radians(np.arange(0.0, 360.0, 360.0 / N_STARTS)):
+        x0 = np.array([float(np.median(obs)), pa0, math.radians(50.0), 200.0, 5.0])
+        res = least_squares(residual, x0, bounds=(lower, upper), x_scale=[10.0, 0.1, 0.1, 10.0, 1.0],
+                            xtol=1e-6, ftol=1e-6, gtol=1e-6, max_nfev=200)
+        if best is None or res.cost < best.cost:
+            best = res
+    jac = best.jac
+    cov = np.linalg.pinv(jac.T @ jac)
+    pa_sigma = math.degrees(math.sqrt(max(cov[1, 1], 0.0)))
+    pa_deg = math.degrees(best.x[1]) % 360.0
+    return {"vsys": float(best.x[0]), "pa_deg": pa_deg, "inc_deg": math.degrees(best.x[2]),
+            "vmax": float(best.x[3]), "rturn": float(best.x[4]), "pa_sigma_deg": pa_sigma,
+            "cost": float(best.cost)}
+
+
+def wrap_deg(delta: float) -> float:
+    return (delta + 180.0) % 360.0 - 180.0
+
+
+def run_disk(index: int, value: int, east: np.ndarray, north: np.ndarray) -> dict[str, Any]:
+    disk = make_truth(index, value)
+    truth_pa = math.degrees(disk.pa_rad) % 360.0
+    data = observed_map(disk, east, north)
+    controls = {
+        "unmutated": (data, disk.mask, truth_pa),
+        "velocity_flipped": (2.0 * disk.vsys - data, disk.mask, truth_pa + 180.0),
+        "columns_mirrored": (data[:, ::-1], disk.mask[:, ::-1], -truth_pa),
+        "both_mirrored": ((2.0 * disk.vsys - data)[:, ::-1], disk.mask[:, ::-1], 180.0 - truth_pa),
+    }
+    out: dict[str, Any] = {"index": index, "value": value, "truth_pa_deg": truth_pa,
+                           "truth_inc_deg": math.degrees(disk.inc_rad), "truth_rturn": disk.rturn,
+                           "beam_fwhm": disk.beam_fwhm}
+    for name, (dmap, dmask, expected) in controls.items():
+        fit = fit_disk(dmap, dmask, disk.beam_fwhm, east, north)
+        out[name] = {**fit, "expected_pa_deg": expected % 360.0,
+                     "pa_error_deg": abs(wrap_deg(fit["pa_deg"] - expected))}
+    base = out["unmutated"]
+    base["receding_ok"] = abs(wrap_deg(base["pa_deg"] - truth_pa)) < 90.0
+    base["abs_pa_error_deg"] = abs(wrap_deg(base["pa_deg"] - truth_pa))
+    base["z"] = wrap_deg(base["pa_deg"] - truth_pa) / max(base["pa_sigma_deg"], 1e-9)
+    out["both_mirrored"]["unchanged_pa_within_5"] = abs(wrap_deg(out["both_mirrored"]["pa_deg"] - truth_pa)) < 5.0
+    return out
+
+
+def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
+    base = [r["unmutated"] for r in records]
+    receding = sum(1 for b in base if b["receding_ok"])
+    median_err = float(np.median([b["abs_pa_error_deg"] for b in base]))
+    z = np.abs([b["z"] for b in base])
+    coverage = int(np.sum(z < 1.0))
+    mutations = {}
+    for name in ("velocity_flipped", "columns_mirrored", "both_mirrored"):
+        mutations[name] = {"matches_expected_within_5deg": int(sum(r[name]["pa_error_deg"] < 5.0 for r in records))}
+    mutations["both_mirrored"]["unchanged_within_5deg_brief_wording"] = int(
+        sum(r["both_mirrored"]["unchanged_pa_within_5"] for r in records))
+    return {"n": len(records), "A_receding_side_correct": receding, "A_median_abs_pa_error_deg": median_err,
+            "B_mutations": mutations, "C_coverage_one_sigma": coverage,
+            "C_sigma_inflation_for_68pct": float(np.percentile(z, 68.0)),
+            "mean_inclination_deg": float(np.mean([r["truth_inc_deg"] for r in records]))}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+    parser.add_argument("--n", type=int, default=N_DISKS, help="number of synthetic disks")
+    parser.add_argument("--out", type=Path, help="write the JSON record here")
+    args = parser.parse_args(argv)
+    w = make_wcs()
+    east, north = sky_offsets(w)
+    values = draw_values(args.n)
+    with ProcessPoolExecutor(max_workers=2) as pool:
+        records = list(pool.map(run_disk, range(len(values)), values, [east] * len(values), [north] * len(values)))
+    summary = summarize(records)
+    text = json.dumps({"summary": summary, "disks": records}, indent=1, sort_keys=True)
+    if args.out:
+        args.out.write_text(text + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
