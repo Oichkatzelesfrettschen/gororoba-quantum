@@ -86,9 +86,10 @@ Scaled e, in units of the null spread of each row:
   ratio of 0.908; with the clip the two terms sum to -0.041, one error from the measurement. The flux ratio on
   camera 1 is not measured, so its row compares the scaling term alone. The sign and the size agree on the two
   CCDs that test it; the agreement to three digits on one of them is in part chance. The clipped model also
-  predicts a lean that shrinks as the score grows: by thirds of the score the medians are -0.065, -0.054 and
-  -0.028 on camera 3 CCD 2, steeper than the clip gives (-0.034 to -0.028), and +0.008, -0.041 and -0.025 on
-  camera 1 CCD 3, with errors near 0.017 (computed after the fact). The first orbit is not short of flux by a
+  predicts a lean that shrinks as the score grows. By thirds of the score the medians are -0.065 +- 0.016,
+  -0.054 +- 0.011 and -0.028 +- 0.009 on camera 3 CCD 2, a fall of 0.037 +- 0.019 where the clip gives 0.006, and
+  +0.008 +- 0.021, -0.041 +- 0.016 and -0.025 +- 0.012 on camera 1 CCD 3, where no fall shows (computed after the
+  fact). The first orbit is not short of flux by a
   tenth; it is the noisier orbit, and the engine weighs it down.
 - **Injection peaks are narrower than noise peaks**, 0.86 to 0.97 against 1.02 to 1.12.
 - **A one-sided cut has some power and is not registered.** Scaled e above 1.5 holds 8 to 14 percent of the noise
@@ -167,8 +168,11 @@ Share of peaks of snr 5.5 and more with a peak of the other pass within 10 px (w
   reversed peaks of a table by 40 px in each of eight directions: the share of forward peaks with one within
   10 px is then 0.047, 0.036, 0.078 and 0.027 (means of the eight; all between 0.014 and 0.102) against 0.208,
   0.129, 0.215 and 0.137 in place. Beside the reversed peaks of another camera's CCD at the same detector pixels
-  the share is 0.022 to 0.041 at 15 by 15. Both baselines keep the count of each list and its clustering by core,
-  and both agree with the rate of places drawn evenly. The injection peaks read 0.026, 0.060 and 0.024, the rate
+  the four shares at 15 by 15 are 0.029 and 0.022 (camera 1 CCDs 3 and 4 against camera 3 CCD 2, even rate 0.027)
+  and 0.041 and 0.060 (camera 3 CCD 2 against camera 1 CCDs 3 and 4, even rates 0.040 and 0.037); the last is 22
+  peaks where 14 are expected. Both baselines keep the clustering of the lists by core; a shift has no wrap, so
+  the reversed peaks moved off the detector, about 2 percent, drop out. Seven of the eight agree with the rate of
+  places drawn evenly, and the largest lies under half of the smallest share in place. The injection peaks read 0.026, 0.060 and 0.024, the rate
   of these baselines: an injection sits on a lattice that takes no account of what stays at a place, as a body
   does. The null law of the nearest distance between two clustered lists with a merge radius is not derived; the
   shifts stand in for it.

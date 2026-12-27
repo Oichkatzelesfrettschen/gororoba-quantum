@@ -45,14 +45,28 @@ claims with their falsifiers and four questions beyond them. It ended on "fix fi
 |---|---|---|---|
 | 1 | The frame scaling gives a constant source the measured contrast | survives as a mechanism on camera 3 CCD 2; unproven as a prediction across CCDs: camera 1 CCD 4 misses by a factor of 1.8, and its d is measured at another box size | accepted: the result gives each median its error (0.006 to 0.012, so that miss is 1.2 errors), marks the 7 by 7 row as testing no prediction, limits the three-digit closure to the one CCD with a measured flux ratio, and adds the clip term |
 | 2 | Weighting the orbits by their variance gains d^2 / 8 | survives; the reader derived 1 + d^2 / 4 in the squared score | no change |
-| 3 | The reversed neighbor | counts and tables recompute; the baseline of places drawn evenly ignores the clustering of the lists by core, the odds of 6 to 1 are not calibrated, the share of injections holds by one peak, and the amendment narrows V2 after the fact | accepted in part: `neighbor-controls.tsv` moves the reversed peaks by 40 px in eight directions and reads the reversed peaks of the other CCDs, and both give the even rate (0.03 to 0.08 against 0.13 to 0.21 in place); the result calls 6 a ratio of two measured shares. Refuted in part: the record's sentence on V2 stays as written, since a record is not rewritten after its read; the dated amendment and the result carry the count |
+| 3 | The reversed neighbor | counts and tables recompute; the baseline of places drawn evenly ignores the clustering of the lists by core, the odds of 6 to 1 are not calibrated, the share of injections holds by one peak, and the amendment narrows V2 after the fact | accepted in part: `neighbor-controls.tsv` moves the reversed peaks by 40 px in eight directions and reads the reversed peaks of the other CCDs, and seven of the eight baselines give the even rate (0.02 to 0.08 against 0.13 to 0.21 in place; one cross-camera cell reads 0.060 where 0.037 is even); the result calls 6 a ratio of two measured shares. Refuted in part: the record's sentence on V2 stays as written, since a record is not rewritten after its read; the dated amendment and the result carry the count |
 | 4 | The four statistics at (213, 1966) lean to structure and decide nothing | survives within the CCD; the comparison with a body of another camera is no fair control | accepted: the result calls that comparison an aside without a control |
 | 5 | Record 23 | outcomes scored as recorded and tables recompute; the check does not bind the long-list table to the core files outside the repository | accepted: `forced-sources.tsv` holds the sha256 and the rows of each core file read, and `table --check` compares both tables with the files |
 | 6 | The third read of the published shifts | the table recomputes and the wording at candidate 8 is adequate; the input check does not bind the scores themselves, so a score file and the table changed together would pass | boundary: a score recomputes only from the frames on a card, and the commit holds the bytes of the twelve files; the result now says which fields the check binds |
 | 7 | The tests would fail on a wrong mechanism | two mutants run, both caught; the battery of the brief not run | run in full after the report: 24 mutants of the neighbor tables, the fill rules, the source digests, the direction input check and table, and the thread map of the noise cells. 17 failed a test at once; 7, each a refusal of the direction input check, passed. A test now tampers each field that check reads, and all 24 fail |
 | 8 | Repository rules | survives; "local" before the card's name is vague | no change: the evidence class names its platform |
 | B1 | The null law of the nearest distance between two clustered lists | missing | open: the shifts and the other CCDs stand in for it, and the result says so |
-| B2 | The expected contrast under the Huber clip | missing | derived to third order and computed exactly: the clip shrinks the term by 0.89 at a per-bin amplitude of 0.8 and by 0.81 at 1.08, and predicts a lean that falls with the score; the fall measured on two CCDs is steeper than the clip gives, which the result states as open |
+| B2 | The expected contrast under the Huber clip | missing | derived to third order and computed exactly: the clip shrinks the term by 0.89 at a per-bin amplitude of 0.8 and by 0.80 at 1.08, and predicts a lean that falls with the score; the fall on camera 3 CCD 2 is 0.037 +- 0.019 where the clip gives 0.006, which the result states |
 | B3 | The weakest prediction: the odds for one peak | beyond the attack | accepted with finding 3 |
 | B4 | The first question of a skeptic: do the lists share cores and not places | beyond the attack | answered by the control table of finding 3 |
 | B5 | The flux ratio of the orbits on camera 1 | missing | open: the retained squares with injected copies lie on camera 3 alone |
+
+## Last reader: the Advisor
+
+The Advisor read both readers' findings with their dispositions and the three commits that resolved the later
+reader's.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The cross-camera range in the neighbor result drops one of four cells, 0.060 where 0.037 is even | fixed: the four cells stand beside their even rates |
+| 2 | Two numbers without a computation: the errors of the thirds, and a shrink of 0.81 | fixed: the errors are computed for each third; the factor is 0.80 |
+| 3 | A shift without a wrap does not keep the count of a list | fixed: the result states the 2 percent that drop out |
+| 4 | The lead of the Rice and Laughlin result omits the rule words of the third read | fixed: one "confirms", six "contradicts", five "undecided", with the chance of the first |
+| 5 | A long list is no forced read, and the forced read at the injected tracks is not run | open: it needs its own record and a card run, and follows this change |
+| 6 | The digests of the long-list inputs name files that only a scratch folder holds | accepted as a limit: the files stay outside the repository and the work ledger names where they are kept |

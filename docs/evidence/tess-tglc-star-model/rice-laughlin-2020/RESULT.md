@@ -10,7 +10,10 @@ on the tracks of that read, and the first read's verdicts at 11 to 14 carry the 
 control at 2010 WD81 (V 21.27) reads "confirms" under both readers on a 142 px square (the second read's matched
 family only); the first reader's 84 px form could not reach a verdict. A third read on 140 px squares of the
 whole CCD takes the shift as printed and its negative at candidates 8 to 13: the twelve scores are 1.75 to 3.06
-where a copy of the published flux scores 5.8 to 7.7, so the frames carry a source along neither direction.
+where a copy of the published flux scores 5.8 to 7.7, so the frames carry a source along neither direction. Its
+rule words are one "confirms" (candidate 8 as printed, 2.981 against a largest control of 2.957, level 1/30),
+six "contradicts" and five "undecided"; one such word among twelve runs has a chance of about one in three
+without a source, and the flux on that exact track is +0.006 +- 0.032 e/s.
 
 One secondary read of the first pass stands out: the PCA place of candidate 10 scores 4.13, above all 13 of its
 controls (level 1/14). Of the four PCA rows that differ from their poly rows, two have 13 controls (9 and 10),
