@@ -325,14 +325,17 @@ def _weighted_median(values: np.ndarray, weights: np.ndarray) -> float:
 def _huber_breakpoint(a: np.ndarray, v: np.ndarray, sd: np.ndarray, scale: float, c: float) -> float | None:
     # The clipped score starts at sum(c / sd). Between clipping boundaries
     # its slope is minus the sum of the active inverse variances divided by scale.
-    limits = c * sd * scale
-    edges = np.r_[a - limits, a + limits]
-    order = np.argsort(edges, kind="stable")
-    ordered = edges[order]
-    weights = 1.0 / v
-    derivative = np.cumsum(np.r_[weights, -weights][order])[:-1] / scale
-    lost = np.cumsum(np.maximum(derivative, 0.0) * np.diff(ordered))
-    target = float(np.sum(c / sd))
+    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+        limits = c * sd * scale
+        edges = np.r_[a - limits, a + limits]
+        order = np.argsort(edges, kind="stable")
+        ordered = edges[order]
+        weights = 1.0 / v
+        derivative = np.cumsum(np.r_[weights, -weights][order])[:-1] / scale
+        lost = np.cumsum(np.maximum(derivative, 0.0) * np.diff(ordered))
+        target = float(np.sum(c / sd))
+    if not math.isfinite(target) or not np.isfinite(lost).all():
+        return None
     crossing = int(np.searchsorted(lost, target))
     if crossing == len(lost) or derivative[crossing] <= 0:
         return None

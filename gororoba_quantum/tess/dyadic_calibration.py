@@ -192,11 +192,13 @@ def _walsh_sequencies(length: int) -> np.ndarray:
             g ^= g >> shift
             shift <<= 1
         seq[k] = g
-    seq.setflags(write=False)
     return seq
 
 
-_cached_walsh_sequencies = lru_cache(maxsize=8)(_walsh_sequencies)
+@lru_cache(maxsize=8)
+def _cached_walsh_sequencies(length: int) -> np.ndarray:
+    sequence = _walsh_sequencies(length)
+    return np.frombuffer(sequence.tobytes(), dtype=sequence.dtype)
 
 
 def walsh_hadamard_null_calibration(

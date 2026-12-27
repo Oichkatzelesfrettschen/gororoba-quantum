@@ -8,6 +8,7 @@ import numpy as np
 
 from cd_core import cd_sign
 from tess.dyadic_calibration import (
+    _cached_walsh_sequencies,
     _walsh_sequencies,
     fwht_1d,
     ivw_matched_amplitude,
@@ -143,3 +144,10 @@ class TestSignFlipFamilies(unittest.TestCase):
             rows = family[:, :bins]
             flipped = rows @ (weights * amplitudes) / np.sqrt(np.sum(weights))
             self.assertAlmostEqual(float(np.mean(flipped**2)), expected, places=10)
+
+
+def test_cached_walsh_map_uses_immutable_storage() -> None:
+    cached = _cached_walsh_sequencies(16)
+    np.testing.assert_array_equal(cached, _walsh_sequencies(16))
+    with np.testing.assert_raises(ValueError):
+        cached.setflags(write=True)
