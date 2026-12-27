@@ -37,17 +37,22 @@ The following check uses the same images after inspecting the ratios. Keep K int
 Set the bracketed term to zero beyond a radius measured from the fractional track center,
 then repeat the 7 pixel filter. A 10 pixel radius reproduces both ratios to five decimal places.
 A 5 pixel radius gives 1.07045 and 1.04590. A 2 pixel radius gives 1.02019 and 0.98410.
-The decrease at 2 pixels occurs at all eight sites. Most of the excess here depends on the
-change of the temporal background between 2 and 5 pixels. Altering the time window, ePSF or
-residual angular speed can change that overlap. Repeat with measured ePSFs and held-out sites
-before extrapolating to search sensitivity.
+The decrease at 2 pixels occurs at all eight sites. A pixel three columns away from the center
+can still influence the 7 by 7 median after its temporal change is set to zero. The difference
+between the two masks measures sensitivity to changes in that annulus. The median is nonlinear.
+The difference cannot assign an additive amount of light to those pixels. A new temporal fit
+with the predicted source masked and a measured point response on held-out sites would test
+whether the effect carries over to a practical filter.
 
 ## Replay
 
 Use the [scorer](cutout_transfer.py) on the retained 59-1-4 and 73-1-3 directories and the
 narrow family's cached observer vectors. The strip coordinates use one-based science pixels.
 Each pair occupies a common bounding rectangle with a 12 pixel margin. The usable bin sets
-agree between distances. The two sectors keep 163 and 104 bins. The comparison reproduces
+agree between distances. Each sector 59 site keeps 163 of 201 nonempty bins out of 212.
+Each sector 73 site keeps 104 of 156 out of 215. Shared exclusions can still bias the sampled
+phases. The ratio requires a positive 40 au denominator. A finite negative 80 au response
+would count against retention. The comparison reproduces
 the [paired responses](cutout-transfer.tsv) and the [intervention](cutout-transfer-radius.tsv).
 
 ```sh
