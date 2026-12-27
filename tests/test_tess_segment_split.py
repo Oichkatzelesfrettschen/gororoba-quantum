@@ -230,6 +230,39 @@ class RetainedSegmentSplit(unittest.TestCase):
         over = [r for r in rows if float(r["largest_recombination_gap"]) > ss.TOLERANCE]
         self.assertEqual([(r["ccd"], r["box_px"], r["kind"]) for r in over], [("cam1-ccd3", "15", "injected")])
 
+    def test_the_share_tables_are_the_recomputation_and_two_controls_hold(self) -> None:
+        found = ss.share_tables()
+        for name, text in found.items():
+            self.assertEqual((FOLDER / "tables" / name).read_text(), text, name)
+        rows = [
+            dict(zip(ss.SHARE_COLUMNS, line.split("\t"), strict=True))
+            for line in found["segment-share.tsv"].splitlines()[1:]
+        ]
+        self.assertEqual(
+            [(r["ccd"], r["set"]) for r in rows], [(c, s) for c in ss.FOLDERS for s in "NS"] + [("cam3-ccd2", "F")]
+        )
+        for row in rows:
+            self.assertLessEqual(float(row["largest_snr_gap"]), ss.ROUNDING, row)
+            if row["set"] != "S":
+                self.assertEqual(int(row["reads"]), 64, row)
+        # The third control of the record fails on each CCD: the score divides a bin by the spread of its frame, so
+        # a source has less of its score in the third segment than the segment has of the weight.
+        for row in rows:
+            if row["set"] == "S":
+                self.assertGreater(float(row["median_weight_share"]) - float(row["median_q"]), 0.03, row)
+        peaks = found["segment-share-peaks.tsv"].splitlines()[1:]
+        self.assertEqual(len(peaks), 4)
+        self.assertTrue(all(line.endswith("carried by the last third of the first orbit") for line in peaks))
+
+    def test_the_drop_table_is_the_recomputation_and_its_control_holds(self) -> None:
+        text = ss.drop_table()
+        self.assertEqual((FOLDER / "tables/segment-drop.tsv").read_text(), text)
+        rows = [dict(zip(ss.DROP_COLUMNS, line.split("\t"), strict=True)) for line in text.splitlines()[1:]]
+        self.assertEqual([r["ccd"] for r in rows], list(ss.FOLDERS))
+        for row in rows:
+            self.assertLessEqual(float(row["largest_robust_gap"]), ss.ROBUST_ROUNDING, row)
+            self.assertEqual(int(row["displaced"]), 256, row)
+
 
 if __name__ == "__main__":
     unittest.main()
