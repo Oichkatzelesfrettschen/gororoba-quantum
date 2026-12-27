@@ -1,0 +1,347 @@
+{
+ "schema": "iqm-garnet-shared-errors-v1",
+ "runs": [
+  "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
+  "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b",
+  "2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels"
+ ],
+ "joint": {
+  "2026-12-25, 18 to 24 CZ": {
+   "circuits": 16,
+   "g2_per_degree": 12.09,
+   "pair_correlation": {
+    "QB13, QB3": [
+     0.00675,
+     0.00108
+    ],
+    "QB13, QB8": [
+     0.00799,
+     0.00142
+    ],
+    "QB13, QB9": [
+     0.01047,
+     0.0014
+    ],
+    "QB3, QB8": [
+     0.0071,
+     0.00166
+    ],
+    "QB3, QB9": [
+     0.00895,
+     0.0019
+    ],
+    "QB8, QB9": [
+     0.01374,
+     0.00338
+    ]
+   },
+   "all_four_wrong": 170,
+   "all_four_wrong_if_independent": 51.5
+  },
+  "2026-12-25, 6 to 10 CZ": {
+   "circuits": 16,
+   "g2_per_degree": 14.03,
+   "pair_correlation": {
+    "QB13, QB3": [
+     0.0065,
+     0.00185
+    ],
+    "QB13, QB8": [
+     0.00533,
+     0.0008
+    ],
+    "QB13, QB9": [
+     0.00791,
+     0.00101
+    ],
+    "QB3, QB8": [
+     0.00487,
+     0.00106
+    ],
+    "QB3, QB9": [
+     0.00511,
+     0.00095
+    ],
+    "QB8, QB9": [
+     0.01052,
+     0.00236
+    ]
+   },
+   "all_four_wrong": 57,
+   "all_four_wrong_if_independent": 7.5
+  },
+  "2026-12-25, no CZ": {
+   "circuits": 16,
+   "g2_per_degree": 0.87,
+   "pair_correlation": {
+    "QB13, QB3": [
+     0.0002,
+     0.00013
+    ],
+    "QB13, QB8": [
+     0.00019,
+     0.00011
+    ],
+    "QB13, QB9": [
+     0.00036,
+     0.00013
+    ],
+    "QB3, QB8": [
+     -2e-05,
+     0.00011
+    ],
+    "QB3, QB9": [
+     -3e-05,
+     9e-05
+    ],
+    "QB8, QB9": [
+     0.0001,
+     0.0001
+    ]
+   },
+   "all_four_wrong": 0,
+   "all_four_wrong_if_independent": 0.0
+  },
+  "2026-12-27, cz-ones": {
+   "circuits": 4,
+   "g2_per_degree": 3.42,
+   "pair_correlation": {
+    "QB13, QB3": [
+     0.00111,
+     0.00059
+    ],
+    "QB13, QB8": [
+     0.0132,
+     0.00115
+    ],
+    "QB13, QB9": [
+     0.00157,
+     0.00073
+    ],
+    "QB3, QB8": [
+     9e-05,
+     0.00062
+    ],
+    "QB3, QB9": [
+     0.00022,
+     0.00023
+    ],
+    "QB8, QB9": [
+     0.00132,
+     0.00013
+    ]
+   },
+   "all_four_wrong": 0,
+   "all_four_wrong_if_independent": 0.0
+  },
+  "2026-12-27, cz-zeros": {
+   "circuits": 4,
+   "g2_per_degree": 0.95,
+   "pair_correlation": {
+    "QB13, QB3": [
+     0.00018,
+     0.00023
+    ],
+    "QB13, QB8": [
+     0.00171,
+     0.00046
+    ],
+    "QB13, QB9": [
+     0.00077,
+     0.00018
+    ],
+    "QB3, QB8": [
+     3e-05,
+     0.00012
+    ],
+    "QB3, QB9": [
+     -6e-05,
+     3e-05
+    ],
+    "QB8, QB9": [
+     0.00039,
+     0.00023
+    ]
+   },
+   "all_four_wrong": 0,
+   "all_four_wrong_if_independent": 0.0
+  },
+  "2026-12-27, none": {
+   "circuits": 4,
+   "g2_per_degree": 0.71,
+   "pair_correlation": {
+    "QB13, QB3": [
+     -1e-05,
+     0.00021
+    ],
+    "QB13, QB8": [
+     0.0001,
+     0.00042
+    ],
+    "QB13, QB9": [
+     9e-05,
+     0.00019
+    ],
+    "QB3, QB8": [
+     6e-05,
+     0.00017
+    ],
+    "QB3, QB9": [
+     -3e-05,
+     1e-05
+    ],
+    "QB8, QB9": [
+     6e-05,
+     0.00024
+    ]
+   },
+   "all_four_wrong": 0,
+   "all_four_wrong_if_independent": 0.0
+  },
+  "2026-12-27, pulses": {
+   "circuits": 4,
+   "g2_per_degree": 0.53,
+   "pair_correlation": {
+    "QB13, QB3": [
+     -5e-05,
+     0.00014
+    ],
+    "QB13, QB8": [
+     0.00033,
+     0.0005
+    ],
+    "QB13, QB9": [
+     0.00014,
+     0.0004
+    ],
+    "QB3, QB8": [
+     -0.00023,
+     0.00026
+    ],
+    "QB3, QB9": [
+     8e-05,
+     9e-05
+    ],
+    "QB8, QB9": [
+     0.00012,
+     0.0002
+    ]
+   },
+   "all_four_wrong": 0,
+   "all_four_wrong_if_independent": 0.0
+  },
+  "2026-12-27, star-framed": {
+   "circuits": 4,
+   "g2_per_degree": 30.75,
+   "pair_correlation": {
+    "QB13, QB3": [
+     0.02876,
+     0.00193
+    ],
+    "QB13, QB8": [
+     0.02864,
+     0.00317
+    ],
+    "QB13, QB9": [
+     0.02115,
+     0.00032
+    ],
+    "QB3, QB8": [
+     0.02785,
+     0.00134
+    ],
+    "QB3, QB9": [
+     0.03358,
+     0.00079
+    ],
+    "QB8, QB9": [
+     0.03057,
+     0.00272
+    ]
+   },
+   "all_four_wrong": 158,
+   "all_four_wrong_if_independent": 46.9
+  }
+ },
+ "start": {
+  "circuits": 32,
+  "cells": 8,
+  "loss at each gate alone": {
+   "loss_a_gate_in_1": {
+    "QB13": 0.0541,
+    "QB3": 0.0212,
+    "QB9": 0.0465
+   },
+   "rms_fitted": 0.045,
+   "rms_on_cells_left_out": 0.055
+  },
+  "with a fixed share lost": {
+   "loss_a_gate_in_1": {
+    "QB13": 0.0478,
+    "QB3": 0.0124,
+    "QB9": 0.036
+   },
+   "fixed_share_lost": 0.136,
+   "rms_fitted": 0.0213,
+   "rms_on_cells_left_out": 0.0243
+  }
+ },
+ "bare_gates": {
+  "no gate": 0.06,
+  "pulses alone": 0.088,
+  "four CZ in 1": 0.141,
+  "expected, loss at each gate alone": 0.229,
+  "expected, with a fixed share lost": 0.269,
+  "loss a gate that the four give": 0.019
+ },
+ "kernel_log_loss": {
+  "s124, cplx, compiled": {
+   "circuits": 8,
+   "measured": 1.871,
+   "loss at each gate alone": 0.582,
+   "with a fixed share lost": 0.47
+  },
+  "s124, cplx, framed": {
+   "circuits": 20,
+   "measured": 1.699,
+   "loss at each gate alone": 0.739,
+   "with a fixed share lost": 0.602
+  },
+  "s124, real, compiled": {
+   "circuits": 8,
+   "measured": 1.77,
+   "loss at each gate alone": 0.53,
+   "with a fixed share lost": 0.428
+  },
+  "s124, real, framed": {
+   "circuits": 20,
+   "measured": 1.605,
+   "loss at each gate alone": 0.665,
+   "with a fixed share lost": 0.536
+  },
+  "s808, cplx, compiled": {
+   "circuits": 8,
+   "measured": 0.846,
+   "loss at each gate alone": 0.171,
+   "with a fixed share lost": 0.134
+  },
+  "s808, cplx, framed": {
+   "circuits": 20,
+   "measured": 0.744,
+   "loss at each gate alone": 0.169,
+   "with a fixed share lost": 0.133
+  },
+  "s808, real, compiled": {
+   "circuits": 8,
+   "measured": 0.843,
+   "loss at each gate alone": 0.191,
+   "with a fixed share lost": 0.152
+  },
+  "s808, real, framed": {
+   "circuits": 20,
+   "measured": 0.8,
+   "loss at each gate alone": 0.175,
+   "with a fixed share lost": 0.138
+  }
+ }
+}
