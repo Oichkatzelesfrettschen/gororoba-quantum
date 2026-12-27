@@ -6,6 +6,10 @@ published flux scores above the published place (53 injections), and 51 of the 5
 uninjected control but the forward one at their own translate. The published places rank like their controls: mean mid-rank 0.480 over eleven
 candidates, two-sided p 0.82. The second statement lies outside the verdict rule and moves no verdict.
 
+One secondary read stands out: the PCA place of candidate 10 scores 4.13, above all 13 of its controls
+(level 1/14), and below the 7.39 injected median of the poly place. It is one of four PCA reads, so a
+level of 1/14 among them has a chance near 4/14, and it carries no verdict.
+
 The record is [PREDICTION.md](PREDICTION.md); `python rice_laughlin_forced.py table tables --check`
 recomputes the tables below from `tables/scores/`. The rows of `tables/published.tsv` are the sector 19
 rows of table 2 of Rice and Laughlin 2020, arXiv:2010.13791v4.
@@ -39,10 +43,19 @@ verdict or a reach.
 | P1 | at most two "confirms"; four or more count against | none | held |
 | P2 | two-sided p above 0.05 | p = 0.82, mean mid-rank 0.480 | held |
 | P3 | candidates 9 and 11 "cannot reach"; reach 0.8 at either counts against | reach 1.00 at both | failed |
-| P4 | reach 0.8 or more at 10, 13, 14, 16, 17 | 1.00 at all five | held |
+| P4 | reach 0.8 or more at 10, 13, 14, 16, 17 | 1.00 at all five, under the fallback translate rule | held under the fallback |
 
 P3 fails: the three-day window of V4 leaves a source of 0.8 to 1.0 px per day detectable at the published
 flux, with injected medians 7.2 (candidate 9) and 6.5 (candidate 11) against control maxima 4.0 and 3.1.
+
+## Translate rule
+
+The 12 px rule on every stacked pixel of the whole family leaves 0 forward translates at candidates 10, 14,
+16 and 17 and 2 at 13, which are the five candidates of P4. The record, written before the first pixel
+request, applies the rule to the track of the published velocity alone where fewer than three translates
+pass (`tables/crosscheck.tsv`, `translate_rule`). Under the family rule alone, 10, 14, 16 and 17 have
+no forward control and no reach, so P4 is not evaluable and the "contradicts" at 14 does not exist. The
+family rule holds at the other six with 4 to 6 translates.
 
 ## Reading the verdicts
 
@@ -56,13 +69,22 @@ flux, with injected medians 7.2 (candidate 9) and 6.5 (candidate 11) against con
   published shift by 4.7 and 3.6 px (other poly rows: under 0.7 px), so their published motion lies
   outside the family at the published distance, or the published shift follows another convention.
 - The sign of the published shift against the physical track is -1 at nine candidates and +1 at 14 and 17.
-- Candidate 14 has two forward translates and five controls, under the three translates the fallback rule
-  aims for: its smallest level is 1/6. The fallback (translate rule on the track of the published velocity)
-  holds at 10, 13, 14, 16 and 17, and the family rule at the others (`tables/crosscheck.tsv`).
+- Candidate 14 has two forward translates and five controls even under the fallback: its smallest level is
+  1/6.
+- Reach is measured at the translates, not at the published place, and depth varies inside a tile: the
+  copy at offset (0, -16) of candidate 8 scores 2.09 and that at (-2, 24) of candidate 12 scores 4.05.
+- In `tables/crosscheck.tsv`, `track_dx` and `track_dy` run from the first bin to the last, and
+  `misfit_px` compares the published shift with the displacement from the first bin to the epoch.
+- The tiles of candidates 10 and 11 overlap (corners 1099, 1202 and 1125, 1207), so their ranks are not
+  independent; the set statistic assumes independence.
+- The injections share the reader's world coordinate system and do not test the mapping of a place to
+  pixels. All eleven places fall within 260 px beyond the published `cutout_origin` in both axes.
 - The published magnitudes come from the authors' calibration, and the TESS band is not V. A verdict
   concerns a source of that flux, not a different one.
 
 ## Run
+
+The null draws its tracks with the engine's seed `NULL_TRACK_SEED`.
 
 Each candidate took 51 to 125 s on an RTX 4070 Ti, with at most 2.0 GiB of card memory reserved. The NumPy
 null maps differ from `empirical_null` on the card by at most 1.3e-7, with equal masks. No control was
@@ -76,7 +98,7 @@ every member.
   `tables/provenance.tsv`. The first request follows the prediction commit (02:26:39Z). The time printed
   inside the prediction record reads one minute later than its own commit; the commit time governs.
 - ESA Gaia archive, `gaiadr3.gaia_source`, one cone of radius 0.67 deg per tile:
-  `tables/cones.tsv`. The service answered some requests with HTTP 503, and the cones were requested
+  `tables/cones.tsv` (copied from the query receipts; `--check` does not recompute it). The service answered some requests with HTTP 503, and the cones were requested
   again.
 - JPL Horizons, TESS (-95) heliocentric ICRF vectors, hourly over BTJD 1815 to 1842: 84,898 bytes, sha256
   `9f78be211951e6ce30a568b83ab4db5d820f06eb43115b5ad36c1f0e79ece064`, fetched 2026-12-27T02:26:16Z.
