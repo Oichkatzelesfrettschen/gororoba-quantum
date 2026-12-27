@@ -45,4 +45,4 @@ The body stands in every season, within 2.3 arcsec of the place predicted from 2
 
 ## Limits
 
-The errors of 2018 to 2020 come from bodies planted with the seed of the new seasons, those within 2 arcsec of their place; that table is not retained and the script makes it again. One code measured the places; a second is not run. The places are those of season stacks, each at a mean time, and no single night shows the body. Nothing has been sent to the Minor Planet Center.
+The errors of 2018 to 2020 come from bodies planted with the seed of the new seasons, those within 2 arcsec of their place; that table is not retained and the script makes it again. One code measured the places; a second is not run. The places are those of season stacks, each at a mean time, and no single night carries the body: [night by night](blind-s19-ccd4-nights-results.md) 2 of 571 reach S = 5, as a steady source would. Nothing has been sent to the Minor Planet Center.

@@ -54,3 +54,20 @@ The reader found the order of the commits, the seven verdicts, the second fitter
 | A cell without coverage is read at a pixel outside it | fixed: such a cell stops the run, with a test. Every retained cell was covered |
 | The scan of the Pan-STARRS1 placements runs one after another | fixed: one call an image reads all placements, and the orbits go through `parallel.ordered_map`, with the same output |
 | read_cells.py needs the table it calls optional | fixed: without it the other tests are printed |
+
+## Read of the single nights (agy `gemini-4-neon-high`, and the free Go models Iceman and Beam, head 4381d951f)
+
+| Finding | Reader | Disposition |
+|---|---|---|
+| The motion test on BTJD 2906.84 carries nothing once its choice is allowed for (p = 0.54) | agy; Iceman and Beam in part | accepted. The 142 nights chosen by span and motion replace it: 21.94 along, 9.18 and 11.11 held still |
+| A motion test on all long nights would have low power | Iceman, Beam | refuted by that run |
+| Two errors cancel in chi-square: outliers in the 80-cell spread, and excess scatter on nights of three or more images | agy | half survives. A robust spread leaves S and chi-square nearly as they were (39.1, 579.5); the excess on nights of three or more images stays at 1.22 and is open |
+| The floor at 1 lowers chi-square | all three | accepted and measured: 563.5 with it, 579.5 with the robust spread and no floor |
+| Errors of the Pan-STARRS1 nights rest on one planted body | all three | accepted and stated; the verdict stands with errors from all bodies |
+| The search held still covers a circle, not the path, and leaves the map at outer Pan-STARRS1 cells | agy | accepted for the single nights, whose weight is withdrawn; the 142 nights read fixed places and do no search |
+| The tail at 5 is some 560 times a Gaussian's | all three | accepted and stated |
+| Color 0.92 +- 0.20 from nights of one filter | agy | superseded: all nights give 0.67 +- 0.07, 1.2 standard errors away |
+| The night sum adds g and r without a color term | Iceman | refuted: the code scales g by 0.65, which the measured 0.67 supports |
+| S is read in sample | all three | bounded: six fitted numbers against S squared of 1,545 |
+| Two scripts select a night's images differently | agy | accepted: 32 nights differ by up to 0.44 in S; no verdict depends on it |
+| N-5 leans on known season sums | agy | accepted: it passes without 2019 as well (1 night, median 1.37 by the reader's count) |
