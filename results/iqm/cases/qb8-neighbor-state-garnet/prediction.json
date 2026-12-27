@@ -1,0 +1,210 @@
+{
+ "calibration_set": "7e0a2ceb-14e5-4a6f-aa82-072e9751a054",
+ "cost": {
+  "adopted": {
+   "max_credits": 6.0
+  }
+ },
+ "decision": {
+  "effect": 0.02,
+  "greatest_leakage_in_the_set": 0.05,
+  "least_contrast_of_the_readout_in_the_job": 0.85,
+  "least_contrast_of_the_readout_in_the_set": 0.92,
+  "sigmas": 3.5
+ },
+ "expected_outcome": "in the gates",
+ "expected_runtime": 6.1,
+ "patch": [
+  "QB13",
+  "QB3",
+  "QB8",
+  "QB9"
+ ],
+ "plan": {
+  "kept": 0.6,
+  "rates": {
+   "effect 0.0 in trains, 0.0 in readout; scatter 0.015 of pairs, 0.002 of copies": {
+    "no effect of this size": 0.697,
+    "undecided": 0.303
+   },
+   "effect 0.0 in trains, 0.0 in readout; scatter 0.015 of pairs, 0.015 of copies": {
+    "in the gates": 0.001,
+    "no effect of this size": 0.219,
+    "undecided": 0.78
+   },
+   "effect 0.0 in trains, 0.0 in readout; scatter 0.035 of pairs, 0.002 of copies": {
+    "in the gates": 0.003,
+    "no effect of this size": 0.006,
+    "undecided": 0.991
+   },
+   "effect 0.0 in trains, 0.0 in readout; scatter 0.035 of pairs, 0.015 of copies": {
+    "in the gates": 0.002,
+    "undecided": 0.998
+   },
+   "effect 0.03 in trains, 0.0 in readout; scatter 0.015 of pairs, 0.002 of copies": {
+    "in the gates": 0.994,
+    "undecided": 0.006
+   },
+   "effect 0.03 in trains, 0.0 in readout; scatter 0.015 of pairs, 0.015 of copies": {
+    "in the gates": 0.929,
+    "undecided": 0.071
+   },
+   "effect 0.03 in trains, 0.0 in readout; scatter 0.035 of pairs, 0.002 of copies": {
+    "in the gates": 0.464,
+    "undecided": 0.536
+   },
+   "effect 0.03 in trains, 0.0 in readout; scatter 0.035 of pairs, 0.015 of copies": {
+    "in the gates": 0.382,
+    "undecided": 0.618
+   },
+   "effect 0.05 in trains, 0.0 in readout; scatter 0.015 of pairs, 0.002 of copies": {
+    "in the gates": 1.0
+   },
+   "effect 0.05 in trains, 0.0 in readout; scatter 0.015 of pairs, 0.015 of copies": {
+    "in the gates": 1.0
+   },
+   "effect 0.05 in trains, 0.0 in readout; scatter 0.035 of pairs, 0.002 of copies": {
+    "in the gates": 0.967,
+    "undecided": 0.033
+   },
+   "effect 0.05 in trains, 0.0 in readout; scatter 0.035 of pairs, 0.015 of copies": {
+    "in the gates": 0.918,
+    "undecided": 0.082
+   },
+   "effect 0.05 in trains, 0.015 in readout; scatter 0.015 of pairs, 0.002 of copies": {
+    "in the gates": 0.523,
+    "in the readout at least": 0.001,
+    "present, place undecided": 0.476
+   },
+   "effect 0.05 in trains, 0.015 in readout; scatter 0.015 of pairs, 0.015 of copies": {
+    "in the gates": 0.346,
+    "in the readout at least": 0.003,
+    "present, place undecided": 0.651
+   },
+   "effect 0.05 in trains, 0.015 in readout; scatter 0.035 of pairs, 0.002 of copies": {
+    "in the gates": 0.479,
+    "present, place undecided": 0.49,
+    "undecided": 0.031
+   },
+   "effect 0.05 in trains, 0.015 in readout; scatter 0.035 of pairs, 0.015 of copies": {
+    "in the gates": 0.295,
+    "in the readout at least": 0.002,
+    "present, place undecided": 0.622,
+    "undecided": 0.081
+   },
+   "effect 0.05 in trains, 0.05 in readout; scatter 0.015 of pairs, 0.002 of copies": {
+    "in the readout at least": 1.0
+   },
+   "effect 0.05 in trains, 0.05 in readout; scatter 0.015 of pairs, 0.015 of copies": {
+    "in the readout at least": 1.0
+   },
+   "effect 0.05 in trains, 0.05 in readout; scatter 0.035 of pairs, 0.002 of copies": {
+    "in the readout at least": 0.964,
+    "undecided": 0.036
+   },
+   "effect 0.05 in trains, 0.05 in readout; scatter 0.035 of pairs, 0.015 of copies": {
+    "in the readout at least": 0.905,
+    "undecided": 0.095
+   }
+  },
+  "schema": "iqm-neighbor-state-plan-v1",
+  "seed_source": {
+   "experiment": "qb8-neighbor-state-garnet",
+   "flag": "PLAN_SEED",
+   "script": "scripts/iqm_neighbor_state_case.py",
+   "sources": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#907"
+   ]
+  },
+  "trials": 1000
+ },
+ "seed_source": {
+  "experiment": "qb8-neighbor-state-garnet",
+  "flag": "SEED",
+  "script": "scripts/iqm_neighbor_state_case.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#906"
+  ]
+ },
+ "seen": {
+  "effects": {
+   "QB13 with QB3": {
+    "above_0": 2,
+    "error": 0.0205,
+    "mean": -0.0083,
+    "pairs": 8
+   },
+   "QB13 with QB8": {
+    "above_0": 5,
+    "error": 0.0142,
+    "mean": -0.0096,
+    "pairs": 12
+   },
+   "QB13 with QB9": {
+    "above_0": 2,
+    "error": 0.0332,
+    "mean": 0.0147,
+    "pairs": 4
+   },
+   "QB3 with QB13": {
+    "above_0": 5,
+    "error": 0.0216,
+    "mean": 0.003,
+    "pairs": 8
+   },
+   "QB3 with QB8": {
+    "above_0": 2,
+    "error": 0.0324,
+    "mean": -0.0448,
+    "pairs": 4
+   },
+   "QB3 with QB9": {
+    "above_0": 3,
+    "error": 0.0195,
+    "mean": -0.0398,
+    "pairs": 8
+   },
+   "QB8 with QB13": {
+    "above_0": 11,
+    "error": 0.0102,
+    "mean": 0.0543,
+    "pairs": 12
+   },
+   "QB8 with QB3": {
+    "above_0": 2,
+    "error": 0.03,
+    "mean": 0.0246,
+    "pairs": 4
+   },
+   "QB8 with QB9": {
+    "above_0": 3,
+    "error": 0.0225,
+    "mean": -0.0182,
+    "pairs": 8
+   },
+   "QB9 with QB13": {
+    "above_0": 2,
+    "error": 0.0178,
+    "mean": -0.001,
+    "pairs": 4
+   },
+   "QB9 with QB3": {
+    "above_0": 3,
+    "error": 0.0095,
+    "mean": -0.0088,
+    "pairs": 8
+   },
+   "QB9 with QB8": {
+    "above_0": 1,
+    "error": 0.0079,
+    "mean": -0.0246,
+    "pairs": 8
+   }
+  },
+  "runs": [
+   "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
+   "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b"
+  ],
+  "schema": "iqm-neighbor-state-seen-v1"
+ }
+}
