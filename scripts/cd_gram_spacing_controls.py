@@ -12,7 +12,7 @@ import json
 import math
 from pathlib import Path
 from statistics import mean, stdev
-from typing import Any
+from typing import Any, cast
 
 import cd_gram_level_spacing as spacing
 import cd_gram_moment_levels as moments
@@ -43,7 +43,9 @@ def policy_item(item: tuple[int, tuple[int, ...]]) -> dict[str, Any]:
         radical *= factor
         if factor.degree() == 1:
             integer_levels.append(-int(factor[0]))
-    exact_levels = sorted(float(complex(root).real) for root, _ in radical.complex_roots())
+    # python-flint returns root and multiplicity pairs. Its stub declares bare roots.
+    roots = cast(list[tuple[Any, int]], radical.complex_roots())
+    exact_levels = sorted(float(complex(root).real) for root, _ in roots)
     t = 1 << (n - 1)
     x = spacing.indicator(n, support)
     offset = float(x[0] ** 2 + x[t] ** 2)
