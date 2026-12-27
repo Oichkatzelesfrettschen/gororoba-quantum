@@ -12,6 +12,7 @@ circuits that read all wires in 0 and in 1.
 
 from __future__ import annotations
 
+import functools
 import sys
 from pathlib import Path
 from typing import Any
@@ -68,7 +69,8 @@ def built(item: tuple[str, int]) -> list[QuantumCircuit]:
     return out
 
 
-def circuits() -> list[QuantumCircuit]:
+@functools.cache
+def design() -> tuple[QuantumCircuit, ...]:
     """The design in sending order."""
     base.map_templates()
     draws = np.random.default_rng(FRAME_SEED)
@@ -79,7 +81,12 @@ def circuits() -> list[QuantumCircuit]:
         mine = [c for c in rows if c.name.endswith(f"-c{copy}")]
         out += [mine[n] for n in draws.permutation(len(mine))]
         out += [base.readout(bit, copy) for bit in (0, 1)]
-    return out
+    return tuple(out)
+
+
+def circuits() -> list[QuantumCircuit]:
+    """Copies of the design, which takes seconds to build and which live_run asks for more than once."""
+    return [c.copy() for c in design()]
 
 
 def exposure_holds(args: Any) -> bool:

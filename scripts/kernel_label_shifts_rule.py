@@ -5,11 +5,13 @@ Noise that acts alike on every label shrinks all contrasts by one factor and lea
 is left. For one placement, echo setting and sign, let c be the contrast by form, copy and label, positive where the
 sign is right, over its mean, and y the deviation of c from the mean of its circuit. Then
 
-  y = label + frame x label + time,   with variances V_label, V_frame and V_time beyond the shots.
+  y = label + frame x label + block x label + rest,
 
-V_time comes from the copies of a form, V_frame from the forms, V_label from the mean over the forms. More shots of one
-circuit remove none of V_frame, k random frames leave V_frame / k, and nothing removes V_label. Each
-share is the ratio of variances summed over the cells of placement and echo setting, so a cell counts by its shift.
+a crossed analysis of variance per label. V_label, V_frame and V_time are the variances beyond the shots, and V_time
+joins what moves from block to block of the job with what differs between single circuits. More shots of one circuit
+remove none of V_frame, k random frames leave V_frame / k, and nothing removes V_label. Each share is the ratio of
+variances summed over the cells of placement and echo setting, a negative sum counted as 0, so a cell counts by its
+shift. Loss and readout alone leave a small V_label, so a label part below LABEL_FLOOR names no frame-proof error.
 
 The job of 2026-12-26 (kernel_echo_frames) copied the identity frame alone and ran each random frame once, so it gives a
 share of time for the identity and shares of label and frame for the others. It was read before this script was written
@@ -45,7 +47,9 @@ LABELS = 32
 REDRAWN, LEAST = 0.6, 0.4  # bounds on the share of the frame
 STEADY = 0.15  # bound on the share of time
 LEAST_TOTAL = 0.005  # mean variance beyond the shots, below which there is nothing to divide
-PLACEMENTS = 4
+LABEL_FLOOR = 0.008  # mean V_label, twice that of the calibrated noise model, below which no frame-proof error is named
+LEAST_CONTRAST = 0.15  # a placement below it adds shots alone
+PLACEMENTS, FEWEST = 4, 3  # placements planned, and least number that the analysis reads
 PLAN_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#901"
 PLAN_ID = "kingston-kernel-label-shifts-plan"
 TRIALS = 1000
@@ -60,33 +64,47 @@ def contrasts(right: Array, wrong: Array) -> tuple[Array, Array]:
 
 
 def components(right: Array, wrong: Array) -> Array:
-    """(V_label, V_frame, V_time) of counts by form, copy and label. With one copy V_time stays in V_frame."""
+    """(V_label, V_frame, V_time) of counts by form, copy and label, the copy being the block of the job. With one copy
+    V_time stays in V_frame."""
     c, noise = contrasts(right, wrong)
     forms, copies, labels = c.shape
     y = c - c.mean(2, keepdims=True)
-    free = labels / (labels - 1)  # the mean over the labels takes one degree of freedom
     shots = float(noise.mean())
-    of_form = y.mean(1)
-    within = float(y.var(1, ddof=1).mean()) * free if copies > 1 else shots
-    between = float(of_form.var(0, ddof=1).mean()) * free if forms > 1 else 0.0
-    common = float((of_form.mean(0) ** 2).mean()) * free
-    frame = between - within / copies if forms > 1 else 0.0
-    label = common - (between / forms if forms > 1 else within / copies)
-    return np.array([label, frame, within - shots])
+
+    def mean_square(values: Array, free: int) -> float:
+        """Over the labels, whose mean took one degree of freedom."""
+        return float((values**2).sum()) / free / (labels - 1)
+
+    common, of_form, of_block = y.mean((0, 1)), y.mean(1), y.mean(0)
+    label = mean_square(common, 1)
+    if copies == 1:
+        between = mean_square(of_form - common, forms - 1)
+        return np.array([label - between / forms, between - shots, 0.0])
+    if forms == 1:
+        within = mean_square(of_block - common, copies - 1)
+        return np.array([label - within / copies, 0.0, within - shots])
+    rest = mean_square(y - of_form[:, None] - of_block + common, (forms - 1) * (copies - 1))
+    frame = mean_square(of_form - common, forms - 1) - rest / copies
+    block = mean_square(of_block - common, copies - 1) - rest / forms
+    return np.array([label - frame / forms - block / copies - rest / forms / copies, frame, block + rest - shots])
 
 
 def judge(cells: Array) -> dict[str, Any]:
     """The reading of the components by cell (first axis)."""
-    total = float(cells.sum())
-    if total / len(cells) < LEAST_TOTAL:
+    if not np.isfinite(cells).all():
+        raise ValueError("void: a label without shots or a circuit without contrast")
+    parts = np.maximum(cells.mean(0), 0.0)
+    total = float(parts.sum())
+    if total < LEAST_TOTAL:
         return {"reading": "too little to divide"}
-    label, frame, time = (float(v) / total for v in cells.sum(0))
+    label, frame, time = (float(v) / total for v in parts)
+    reading = "open"
     if frame >= REDRAWN and time <= STEADY:
         reading = "each frame redraws the shift"
-    elif frame <= LEAST:
-        reading = "frames leave the shift" if label >= time else "the shift moves in time"
-    else:
-        reading = "open"
+    elif frame <= LEAST and time > label:
+        reading = "the shift moves in time"
+    elif frame <= LEAST and parts[0] >= LABEL_FLOOR:
+        reading = "frames leave the shift"
     return {"reading": reading, "share_label": label, "share_frame": frame, "share_time": time}
 
 
@@ -99,7 +117,8 @@ def signed(counts: Array, ideal: Array) -> tuple[Array, Array]:
 def read(run: Path) -> tuple[str, str, dict[str, tuple[Array, Array]], list[int]]:
     """The family of the run, the digest of its counts, the counts of right and wrong signs by placement and label of
     each circuit, and the placements left out. A run without full custody, in two calibrations, with other circuits or
-    shots, or with fewer than four placements whose wires all read a prepared bit right in 0.90 of the shots is void."""
+    shots, or with fewer than three placements left is void. A placement is left out if a wire reads a prepared bit
+    right in less than 0.90 of the shots, or if the mean contrast of its circuits is below LEAST_CONTRAST."""
     data = (run / "collect.json").read_bytes()
     head, *groups = json.loads(data)
     kinds = {earlier.FAMILY: earlier, family.FAMILY: family}
@@ -112,15 +131,18 @@ def read(run: Path) -> tuple[str, str, dict[str, tuple[Array, Array]], list[int]
     counts = first_rule.collected(entry, set(rows))
     right = [first_rule.assignment(one, kind.COPIES) for one in counts]
     kept = [n for n, row in enumerate(right) if min(row) >= first_rule.ASSIGNED]
-    if len(kept) < first_rule.FEWEST:
-        raise ValueError(f"void: {len(kept)} placements read their wires, fewer than {first_rule.FEWEST}")
     ideal = {s: earlier.law(earlier.source_of(family.KIND, s).circuit) for s in family.SIGNS}
     out = {}
     for name in rows:
         if name.startswith(family.READ) or "-real-" in name:
             continue
         sign = next(s for s in family.SIGNS if f"-{s}-" in name)
-        out[name] = signed(np.array([counts[n][name] for n in kept]), ideal[sign])
+        out[name] = signed(np.array([one[name] for one in counts]), ideal[sign])
+    level = np.mean([(r - w).sum(1) / (r + w).sum(1) for r, w in out.values()], axis=0)
+    kept = [n for n in kept if level[n] >= LEAST_CONTRAST]
+    if len(kept) < FEWEST:
+        raise ValueError(f"void: {len(kept)} placements left, fewer than {FEWEST}")
+    out = {name: (r[kept], w[kept]) for name, (r, w) in out.items()}
     return entry["group"], hashlib.sha256(data).hexdigest(), out, [n for n in range(len(counts)) if n not in kept]
 
 
@@ -189,34 +211,36 @@ def split(kind: str, counts: dict[str, tuple[Array, Array]]) -> dict[str, Any]:
 
 
 class Trial(NamedTuple):
-    size: tuple[float, ...]  # total variance and contrast by cell of the first job with an echo
-    level: tuple[float, ...]
-    shares: tuple[float, float, float]
-    heavy: bool
+    size: tuple[float, ...]  # total variance of the shift, one drawn for each placement
+    level: tuple[float, ...]  # contrast by placement
+    shares: tuple[float, float, float, float]  # label, frame, block, rest
+    kind: str
     fixed: tuple[float, ...]  # variance fixed to the label by placement, beside the shares
     seed: tuple[int, ...]
 
 
 def simulated(trial: Trial) -> tuple[str, float]:
-    """The reading of one job on placements drawn from those of the first job, and its share of the frame."""
+    """The reading of one job, and its share of the frame."""
     draws = np.random.default_rng(trial.seed)
+    # Four labels against the rest, as an error of the readout of the selector would set them.
+    pattern = np.where(np.arange(LABELS) < 4, math.sqrt(7), -1 / math.sqrt(7))
 
-    def shift(shape: tuple[int, ...]) -> Array:
-        return np.asarray(draws.standard_t(3, size=shape) / math.sqrt(3) if trial.heavy else draws.normal(size=shape))
+    def shift(*shape: int) -> Array:
+        if trial.kind == "one pattern":
+            return np.asarray(draws.normal(size=(*shape, 1)) * pattern)
+        if trial.kind == "heavy tails":
+            return np.asarray(draws.standard_t(3, size=(*shape, LABELS)) / math.sqrt(3))
+        return np.asarray(draws.normal(size=(*shape, LABELS)))
 
-    cells = []
-    for fixed, n in zip(trial.fixed, draws.integers(len(trial.size), size=PLACEMENTS), strict=True):
+    cells, forms, shots = [], family.FORMS - 1, family.SHOTS // LABELS
+    for level, fixed in zip(trial.level, trial.fixed, strict=True):
+        size = float(draws.choice(trial.size))
+        label, frame, block, rest = (math.sqrt(s * size) for s in trial.shares)
         parts = []
         for _ in family.SIGNS:
-            label, frame, time = (math.sqrt(s * trial.size[n]) for s in trial.shares)
-            c = (
-                1
-                + (label * shift((1, 1, LABELS)) + math.sqrt(fixed) * shift((1, 1, LABELS)))
-                + frame * shift((family.FORMS - 1, 1, LABELS))
-            )
-            c = c + time * shift((family.FORMS - 1, family.COPIES, LABELS))
-            shots = family.SHOTS // LABELS
-            right = draws.binomial(shots, np.clip((1 + trial.level[n] * c) / 2, 0, 1))
+            c = 1 + label * shift(1, 1) + frame * shift(forms, 1) + block * shift(1, family.COPIES)
+            c = c + rest * shift(forms, family.COPIES) + math.sqrt(fixed) * draws.normal(size=LABELS)
+            right = draws.binomial(shots, np.clip((1 + level * c) / 2, 0, 1))
             parts.append(components(right, shots - right))
         cells.append(np.mean(parts, axis=0))
     found = judge(np.array(cells))
@@ -224,53 +248,66 @@ def simulated(trial: Trial) -> tuple[str, float]:
 
 
 SHARES = (
-    (0.0, 1.0, 0.0),
-    (0.15, 0.85, 0.0),
-    (0.3, 0.7, 0.0),
-    (0.45, 0.55, 0.0),
-    (0.7, 0.3, 0.0),
-    (1.0, 0.0, 0.0),
-    (0.0, 0.7, 0.3),
-    (0.0, 0.0, 1.0),
+    (0.0, 1.0, 0.0, 0.0),
+    (0.15, 0.85, 0.0, 0.0),
+    (0.3, 0.7, 0.0, 0.0),
+    (0.45, 0.55, 0.0, 0.0),
+    (0.7, 0.3, 0.0, 0.0),
+    (1.0, 0.0, 0.0, 0.0),
+    (0.0, 0.7, 0.0, 0.3),
+    (0.0, 0.0, 0.0, 1.0),
+    (0.0, 0.0, 1.0, 0.0),
 )
+MODERATE, WEAK = 0.007, 0.18  # a shift as small as on two placements of the first job; contrast of a weak placement
 
 
 def plan(run: Path, dry: Path) -> dict[str, Any]:
-    """Rates of the readings for a job on four placements, without and with the label variance of the noise model."""
+    """Rates of the readings for a job on the placements of the dry run, with shifts of the size of the first job."""
     model = modeled(dry)["random frames"]
+    level = tuple(model["contrast"])
     floor = tuple(max(float(v[0]), 0.0) for v in model["variances_label_frame_time"])
     first = analyze(run)["random frames"]
     use = [n for n, cell in enumerate(first["cells"]) if cell.startswith("echo on")]
     size = tuple(max(sum(first["variances_label_frame_time"][n]), 1e-3) for n in use)
-    level = tuple(first["contrast"][n] for n in use)
+    worst = level.index(min(level))
+    weak = tuple(WEAK if n == worst else v for n, v in enumerate(level))
+    weaker = tuple(v * (level[n] / weak[n]) ** 2 for n, v in enumerate(floor))
+    settings = {
+        "no floor": (size, level, "normal", (0.0,) * len(level)),
+        "with the floor": (size, level, "normal", floor),
+        "heavy tails": (size, level, "heavy tails", floor),
+        "one pattern": (size, level, "one pattern", floor),
+        "small shifts": ((MODERATE,), level, "normal", floor),
+        "a weak placement": (size, weak, "normal", weaker),
+        "three placements": (size, level[:FEWEST], "normal", floor[:FEWEST]),
+    }
     seed = qrng_seeds.resolve(PLAN_SEED)[0]
-    rows = [(heavy, f, shares) for heavy in (False, True) for f in (False, True) for shares in SHARES]
+    rows = [(name, shares) for name in settings for shares in SHARES]
     trials = [
-        Trial(size, level, s, heavy, floor if f else (0.0,) * PLACEMENTS, (seed, n, t))
-        for n, (heavy, f, s) in enumerate(rows)
+        Trial(settings[name][0], settings[name][1], shares, settings[name][2], settings[name][3], (seed, n, t))
+        for n, (name, shares) in enumerate(rows)
         for t in range(TRIALS)
     ]
     found = parallel.ordered_map(simulated, trials)
-    out = {}
-    for n, (heavy, f, shares) in enumerate(rows):
+    out: dict[str, Any] = {name: {} for name in settings}
+    for n, (name, shares) in enumerate(rows):
         mine = found[n * TRIALS : (n + 1) * TRIALS]
         readings = [r for r, _ in mine]
-        name = f"{'heavy tails' if heavy else 'normal'}, {'with' if f else 'without'} the floor: "
-        name += f"label {shares[0]}, frame {shares[1]}, time {shares[2]}"
-        out[name] = {
+        known = [v for _, v in mine if math.isfinite(v)]
+        out[name]["label {}, frame {}, block {}, rest {}".format(*shares)] = {
             "rates": {r: round(readings.count(r) / TRIALS, 3) for r in sorted(set(readings))},
-            "share_frame_5_50_95_percent": [
-                round(float(q), 2) for q in np.nanquantile([v for _, v in mine], (0.05, 0.5, 0.95))
-            ],
+            "share_frame_5_50_95_percent": [round(float(q), 2) for q in np.quantile(known, (0.05, 0.5, 0.95))]
+            if known
+            else [],
         }
     return {
-        "schema": "kernel-label-shifts-plan-v1",
+        "schema": "kernel-label-shifts-plan-v2",
         "first_job": run.name,
+        "sizes": size,
         "noise_model": {"dry_run": dry.name, **model},
-        "placements": PLACEMENTS,
         "seed_source": qrng_seeds.seed_record("scripts/kernel_label_shifts_rule.py", "PLAN_SEED", PLAN_ID, PLAN_SEED),
         "trials": TRIALS,
-        "rows": out,
+        "rates": out,
     }
 
 

@@ -4,11 +4,12 @@ RUN names the directory of the plan. The plan is admitted if it holds the circui
 at least FEWEST placements lie on the spider and off the excluded qubits without sharing one, every sx, x and cz they
 play takes the time that the circuits assume on the present Target, and the estimated charge stays within
 CEILING_SECONDS. A gate of another length would add waits that no echo setting holds.
-Exit 0 admits the plan, 1 refuses it and names each reason.
+--family names the family of the case. Exit 0 admits the plan, 1 refuses it and names each reason.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -104,6 +105,9 @@ def failures(
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--family", choices=sorted(FAMILIES), default=kernel_echo_frames.FAMILY)
+    family = FAMILIES[parser.parse_args().family]
     from qiskit_ibm_runtime import QiskitRuntimeService
 
     record = json.loads((Path(os.environ["RUN"]) / "record.json").read_text(encoding="utf-8"))
@@ -116,7 +120,6 @@ def main() -> int:
         if row is not None and row.duration
     }
     length |= {(name, qubits[::-1]): time for (name, qubits), time in length.items() if len(qubits) == 2}
-    family = FAMILIES[record["groups"][0]["group"]]
     found = failures(record, length, target.dt, {c.name for c in family.circuits()}, family)
     for line in found:
         print(f"{family.FAMILY} check: {line}", file=sys.stderr)

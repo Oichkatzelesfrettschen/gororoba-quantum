@@ -19,7 +19,11 @@ import kernel_label_shifts as family  # noqa: E402
 import law_encoding  # noqa: E402
 
 RUN = ROOT / "results/live/2026-12-26T055754.280399Z"
-DRY_RUN = ROOT / "results/live/2026-12-27T015643.317361Z"
+DRY_RUN = ROOT / "results/live/2026-12-27T025312.341724Z"
+
+
+def drawn() -> np.random.Generator:
+    return np.random.default_rng(52475)  # index 902 of docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json
 
 
 def require(condition: bool, message: str) -> None:
@@ -48,7 +52,7 @@ def test_copies_are_one_circuit_and_forms_differ() -> None:
 
 @pytest.mark.parametrize("want", [(0.05, 0.0, 0.0), (0.0, 0.05, 0.0), (0.0, 0.0, 0.05), (0.02, 0.03, 0.01)])
 def test_the_components_return_the_planted_variances(want: tuple[float, float, float]) -> None:
-    draws = np.random.default_rng(52475)  # index 902 of docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json
+    draws = drawn()
     found = []
     for _ in range(300):
         c = 1 + np.sqrt(want[0]) * draws.normal(size=(1, 1, rule.LABELS))
@@ -71,6 +75,27 @@ def test_the_components_return_the_planted_variances(want: tuple[float, float, f
 )
 def test_readings(cell: tuple[float, float, float], reading: str) -> None:
     require(rule.judge(np.array([cell] * 8))["reading"] == reading, reading)
+
+
+def test_a_label_part_as_small_as_that_of_the_noise_model_names_nothing() -> None:
+    require(rule.judge(np.array([(0.006, 0.002, 0.0)] * 4))["reading"] == "open", "the readout reads as frame-proof")
+
+
+def test_a_negative_part_counts_as_zero() -> None:
+    found = rule.judge(np.array([(0.004, 0.006, -0.003)] * 4))
+    require(found["share_time"] == 0 and found["share_frame"] == pytest.approx(0.6), f"{found}")
+
+
+def test_a_step_between_the_blocks_moves_in_time() -> None:
+    draws = drawn()
+    found = []
+    for _ in range(300):
+        step = np.outer([0, 1, 1], 0.2 * draws.normal(size=rule.LABELS))
+        right = draws.binomial(128, np.clip((1 + 0.35 * (1 + step)) / 2, 0, 1) * np.ones((family.FORMS, 1, 1)))
+        found.append(rule.components(right, 128 - right))
+    label, frame, time = np.mean(found, axis=0)
+    # Three blocks at 0, u and u have the variance u^2 / 3 between them, and the mean square 4 / 9 less a third of it.
+    require(abs(time - 0.04 / 3) < 0.002 and abs(frame) < 0.002 and abs(label - 0.04 / 3) < 0.002, f"{found[0]}")
 
 
 def test_a_job_without_scatter_has_nothing_to_divide() -> None:
@@ -101,6 +126,22 @@ def test_the_analysis_reads_a_job_of_this_family(tmp_path: Path) -> None:
 def test_an_incomplete_job_is_void(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="void: the submission is not complete"):
         rule.analyze(collected(tmp_path, submission_complete=False))
+
+
+def test_a_placement_without_contrast_is_left_out(tmp_path: Path) -> None:
+    run = collected(tmp_path)
+    head, entry = json.loads((run / "collect.json").read_text(encoding="utf-8"))
+    flat = [1 / 64] * 64
+    for name, row in entry["measured"].items():
+        if not name.startswith(family.READ):
+            row[0] = law_encoding.encode(flat)
+    (run / "collect.json").write_text(json.dumps([head, entry]), encoding="utf-8")
+    require(rule.analyze(run)["excluded_placements"] == [0], "a placement without contrast is read")
+
+
+def test_the_check_refuses_another_family() -> None:
+    record = json.loads((DRY_RUN / "record.json").read_text(encoding="utf-8"))
+    require("not kernel_echo_frames alone" in check.failures(record, {}, check.rule.DT, set())[0], "it was admitted")
 
 
 def test_the_check_refuses_a_center_of_the_first_job() -> None:

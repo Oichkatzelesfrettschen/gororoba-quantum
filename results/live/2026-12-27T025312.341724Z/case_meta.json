@@ -5,7 +5,7 @@
   "hypothesis": "Static coherent errors shift the sign contrast of every label of the kernel circuit e1pie26 by its own amount. The shift repeats with the circuit and is redrawn by each random Pauli frame, so the frame holds most of the variance between labels beyond the shots.",
   "observable_primary_source": "scripts/kernel_label_shifts_rule.py reading, on gororoba_quantum/kernel_label_shifts.py circuits",
   "falsifier": "The frame holds at most 0.4 of the variance between labels beyond the shots.",
-  "why_cheaper_substrate_fails": "The calibrated Aer model holds loss, relaxation and readout and no coherent error, and reads that frames leave the shift; the size of the coherent shifts and the share that a frame redraws are properties of the device.",
+  "why_cheaper_substrate_fails": "The calibrated Aer model holds loss, relaxation and readout and no coherent error, and the rule finds too little to divide in it; the size of the coherent shifts and the share that a frame redraws are properties of the device.",
   "backend": "ibm_kingston",
   "shots": 4096,
   "expected_seconds": 17,
@@ -20,17 +20,18 @@
     "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#904"
   ],
   "preregistered_readings": [
-    "each frame redraws the shift: share of the frame at least 0.7 and of time at most 0.15",
-    "frames leave the shift, or the shift moves in time: share of the frame at most 0.4, the larger of the other two names it",
-    "open: else",
-    "too little to divide: fewer than three cells with a variance of 0.003 beyond the shots"
+    "too little to divide: V_label + V_frame + V_time below 0.005 in the mean over the placements",
+    "each frame redraws the shift: share of the frame at least 0.6 and of time at most 0.15",
+    "the shift moves in time: share of the frame at most 0.4 and time above label",
+    "frames leave the shift: share of the frame at most 0.4 and V_label at least 0.008",
+    "open: else"
   ],
   "void_rules": [
     "Incomplete custody, a calibration change within the job, or a gate on a placement with another duration than the circuits assume",
-    "A placement with a wire that reads its prepared bit below 0.90 is excluded and named; fewer than four placements left voids the job"
+    "A placement with a wire that reads its prepared bit below 0.90 or with a mean contrast below 0.15 is left out and named; fewer than three placements left void the job"
   ],
   "stopping_rule": "One job, one attempt. Stop on any refusal, uncertain send or failed check; no resubmission without a new approval.",
-  "approval_quote": "awaiting approval",
+  "approval_quote": null,
   "ibm": {
     "account": "default",
     "family": "kernel_label_shifts",
@@ -57,6 +58,6 @@
     ],
     "pin_layout": false,
     "readout_pair_in_job": true,
-    "check_cmd": "\"$PYTHON\" ../scripts/kernel_echo_frames_check.py"
+    "check_cmd": "\"$PYTHON\" ../scripts/kernel_echo_frames_check.py --family kernel_label_shifts"
   }
 }
