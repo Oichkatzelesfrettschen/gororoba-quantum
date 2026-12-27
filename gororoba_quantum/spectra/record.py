@@ -1,0 +1,124 @@
+"""Record layer: wavelength, flux, inverse variance, mask and resolution with units and frame stated."""
+
+from __future__ import annotations
+
+import warnings
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from astropy import units as u
+from astropy.io import fits
+from astropy.nddata import InverseVariance
+from specutils import Spectrum
+from specutils.utils.wcs_utils import air_to_vac, vac_to_air
+
+LOG_STEP = 1e-4  # dex per pixel of the SDSS spectra and templates
+MEDIA = ("vacuum", "air")
+C_KMS = 299792.458
+
+
+@dataclass(frozen=True)
+class Record:
+    """A spectrum on a uniform log10 wavelength grid; `resolving_power` is None when unknown."""
+
+    spectrum: Any
+    medium: str
+    velocity_frame: str
+    resolving_power: np.ndarray | None = None
+
+    def __post_init__(self) -> None:
+        if self.medium not in MEDIA:
+            raise ValueError(f"medium {self.medium!r} is not one of {MEDIA}")
+        if not isinstance(self.spectrum.uncertainty, InverseVariance):
+            raise ValueError("the record needs an inverse-variance uncertainty")
+        steps = np.diff(np.log10(self.wavelength))
+        if not np.allclose(steps, LOG_STEP, rtol=0.0, atol=0.05 * LOG_STEP):
+            raise ValueError("the wavelength grid is not uniform at 1e-4 dex")
+
+    @property
+    def wavelength(self) -> np.ndarray:
+        return np.asarray(self.spectrum.spectral_axis.to_value(u.AA), dtype=float)
+
+    @property
+    def flux(self) -> np.ndarray:
+        return np.asarray(self.spectrum.flux.value, dtype=float)
+
+    @property
+    def weight(self) -> np.ndarray:
+        """Inverse variance with masked and non-finite pixels set to zero."""
+        ivar = np.asarray(self.spectrum.uncertainty.array, dtype=float)
+        bad = ~np.isfinite(ivar) | ~np.isfinite(self.flux) | (ivar < 0)
+        if self.spectrum.mask is not None:
+            bad |= np.asarray(self.spectrum.mask, dtype=bool)
+        return np.where(bad, 0.0, ivar)
+
+
+def make_record(
+    loglam: np.ndarray,
+    flux: np.ndarray,
+    ivar: np.ndarray,
+    mask: np.ndarray | None = None,
+    medium: str = "vacuum",
+    velocity_frame: str = "heliocentric",
+    resolving_power: np.ndarray | None = None,
+) -> Record:
+    unit = u.Unit("1e-17 erg / (s cm2 Angstrom)")
+    spectrum = Spectrum(
+        spectral_axis=(10.0**loglam) * u.AA,
+        flux=np.asarray(flux, dtype=float) * unit,
+        uncertainty=InverseVariance(np.asarray(ivar, dtype=float) / unit**2),
+        mask=np.zeros(len(loglam), dtype=bool) if mask is None else np.asarray(mask, dtype=bool),
+    )
+    return Record(spectrum, medium, velocity_frame, resolving_power)
+
+
+def read_sdss(path: Path) -> Record:
+    """Read an SDSS `lite` file: vacuum wavelengths, heliocentric, resolution from the wdisp column."""
+    with warnings.catch_warnings():
+        # The SDSS flux unit string holds two slashes, which astropy reports on every file.
+        warnings.filterwarnings("ignore", category=u.UnitsWarning)
+        spectrum = Spectrum.read(path, format="SDSS-III/IV spec")
+    with fits.open(path) as hdus:
+        wdisp = np.asarray(hdus[1].data["wdisp"], dtype=float)  # Gaussian sigma in pixels
+    with np.errstate(divide="ignore"):
+        power = np.where(wdisp > 0, 1.0 / (2.3548 * wdisp * LOG_STEP * np.log(10.0)), np.nan)
+    return Record(spectrum, "vacuum", "heliocentric", power)
+
+
+def convert_medium(record: Record, medium: str) -> Record:
+    """The same pixels with wavelengths in the other medium, resampled back onto a 1e-4 dex grid."""
+    if medium == record.medium:
+        return record
+    convert = vac_to_air if medium == "air" else air_to_vac
+    moved = convert(record.wavelength * u.AA).to_value(u.AA)
+    loglam = np.log10(moved[0]) + LOG_STEP * np.arange(len(moved))
+    at = 10.0**loglam
+    return make_record(
+        loglam,
+        np.interp(at, moved, record.flux),
+        np.interp(at, moved, record.weight),
+        medium=medium,
+        velocity_frame=record.velocity_frame,
+    )
+
+
+def doppler(record: Record, velocity: float) -> Record:
+    """Shift a record by a velocity in km/s, positive moving features to the red; resampled on the same grid."""
+    wave = record.wavelength
+    source = wave / (1 + velocity / C_KMS)
+    weight = record.weight
+    good = weight > 0
+    flux = np.interp(source, wave[good], record.flux[good])
+    moved = np.where(np.interp(source, wave, good.astype(float)) > 0.999, np.interp(source, wave, weight), 0.0)
+    moved[(source < wave[0]) | (source > wave[-1])] = 0.0
+    return make_record(np.log10(wave), flux, moved, medium=record.medium, velocity_frame=record.velocity_frame)
+
+
+def relabel(record: Record, medium: str) -> Record:
+    return replace(record, medium=medium)
+
+
+def vacuum_record(record: Record) -> Record:
+    return convert_medium(record, "vacuum")
