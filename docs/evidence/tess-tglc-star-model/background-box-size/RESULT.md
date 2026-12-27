@@ -443,6 +443,48 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
 - **Flux is not what the rule ranks.** A smaller box returns less of an injected amplitude (median 0.813 at 15 by 15 and 0.732 at
   7 by 7, [fixed-track-summary.tsv](tables/fixed-track-summary.tsv)), so photometry at a size under 15 needs its own calibration.
 
+## Boxes of 13 to 21 pixels on sixteen cores (record 20)
+
+Reversed and faint grid7 passes on the sixteen cores of the record's draw, at 13, 17, 19 and 21 pixels on CCD 3 and at 5,
+11, 13 and 17 pixels on CCD 4, against the retained 15 by 15 tables on the same cores
+([pilot-gain.tsv](tables/pilot/pilot-gain.tsv), [CCD 4](tables-ccd4/pilot/pilot-gain.tsv)). Rows of source "retained" are the
+retained sizes read on those sixteen cores alone, so that every size stands on the same cores. Net gain over 15 by 15, with the
+injections that print a positive score at both sizes (of 64):
+
+| Box | CCD 3: net gain | t | injections | CCD 4: net gain | t | injections |
+|---|---|---|---|---|---|---|
+| 21 | -0.0165 +- 0.0080 | -2.06 | 61 | | | |
+| 19 | -0.0172 +- 0.0063 | -2.73 | 61 | | | |
+| 17 | -0.0134 +- 0.0044 | -3.04 | 61 | +0.0046 +- 0.0042 | +1.11 | 57 |
+| 13 | +0.0111 +- 0.0047 | +2.39 | 62 | +0.0017 +- 0.0058 | +0.29 | 57 |
+| 11 | +0.0193 +- 0.0093 (retained) | +2.08 | 62 | +0.0018 +- 0.0115 | +0.16 | 57 |
+| 9 | +0.0376 +- 0.0147 (retained) | +2.55 | 62 | -0.0061 +- 0.0125 (retained) | -0.49 | 57 |
+| 7 | +0.0645 +- 0.0177 (retained) | +3.65 | 62 | +0.0055 +- 0.0174 (retained) | +0.31 | 54 |
+| 5 | +0.0591 +- 0.0185 (retained) | +3.19 | 61 | +0.0001 +- 0.0210 | +0.00 | 52 |
+
+- **Controls held.** The passes ran on another card than the retained tables. Every core maximum and every printed injection
+  score of the control passes equals the retained table: 15 by 15 on two cores and 7 by 7 on one core of CCD 3, 15 by 15 on one
+  core of CCD 4 ([pilot-controls.tsv](tables/pilot/pilot-controls.tsv), [CCD 4](tables-ccd4/pilot/pilot-controls.tsv)).
+- **(a) held:** 13 by 13 on CCD 3 gains +0.011, inside -0.015 to +0.035.
+- **(b) held:** 17, 19 and 21 on CCD 3 each lie under +0.020, and their mean is -0.016. A box above 15 loses 1.3 to 1.7 percent
+  at 2.1 to 3.0 errors.
+- **(c) held:** on CCD 4, 11 by 11 reads +0.002, 13 by 13 +0.002 and 17 by 17 +0.005, each inside its interval.
+- **(d) held:** 5 by 5 over the retained 7 by 7 on CCD 4 reads -0.003 +- 0.011.
+- **The count-against line is not met:** no size of 17 to 21 gains 0.020. 13 by 13 stays outside the family of the rule: the
+  amendment asks for +0.020 at t of 2 on either CCD, and it reads +0.011 and +0.002.
+- **On CCD 3 the gain falls with every step of the box, from 7 up to 19.** 15 by 15 is no special point of that curve; 5 by 5
+  reads under 7 by 7.
+- **On the sixteen cores of CCD 4 no size differs from 15 by 15,** the retained 7 by 7 included: +0.006 +- 0.017 there against
+  +0.036 +- 0.009 over the 64 cores. On CCD 3 the same sixteen read +0.065 against +0.042. A draw of sixteen cores moves the
+  gain by one to two of its errors in either direction, which is the bound record 20 gave: on CCD 4 the run detects 0.010 to
+  0.052 by size. The pair that an injection leaves when it lacks a positive score at either size takes 2 or 3 injections of 64
+  on CCD 3 and 7 to 12 on CCD 4, most at 5 by 5.
+- **Where the spread comes from (computed after the run, not retained):** over the 64 cores the log ratio of the injection
+  scores at 7 against 15 has mean +0.078 and standard deviation 0.037 on CCD 3 (+0.071 and 0.035 on CCD 4), and the log ratio
+  of the reversed maxima has mean +0.036 and standard deviation 0.057 (+0.036 and 0.063). The score of an injection rises by
+  7 to 8 percent on nearly every core; the largest reversed peak of a core, one value a core, rises by 3.6 percent on average
+  and carries most of the scatter. Three quarters of the cores gain on each CCD.
+
 ## Which size
 
 Five readings stand, and this change makes none the search default.

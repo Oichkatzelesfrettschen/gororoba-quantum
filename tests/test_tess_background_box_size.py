@@ -701,6 +701,25 @@ class Pilot(unittest.TestCase):
             self.assertEqual(gain[-1], "7\t15\tretained\t2\t2\t+1.5000\t0.5000\t+3.00\t1.2430")
             self.assertEqual([line.split("\t")[:3] for line in gain[:-1]], [["13", "15", "run"], ["13", "7", "run"]])
 
+    def test_the_retained_pilot_tables_are_the_recomputation_and_their_controls_hold(self) -> None:
+        for folder in (TABLES, TABLES.with_name("tables-ccd4")):
+            texts = bbs.pilot(bbs.load(folder), bbs.pilot_sizes(folder / "pilot"))
+            for name, text in texts.items():
+                self.assertEqual((folder / "pilot" / name).read_text(), text, f"{folder.name}/{name}")
+            controls = [line.split("\t") for line in texts["pilot-controls.tsv"].splitlines()[1:]]
+            self.assertTrue(controls)
+            for size, cores, maxima, injections, equal in controls:
+                self.assertEqual((cores, injections), (maxima, equal), f"{folder.name} control at {size}")
+            runs = [line.split("\t") for line in texts["pilot-gain.tsv"].splitlines()[1:]]
+            self.assertEqual({row[3] for row in runs}, {"16"})
+            # The line that would widen the family of the rule: a size above 11 with a gain of 0.020 at t of 2.
+            wide = [
+                r
+                for r in runs
+                if r[1:3] == ["15", "run"] and int(r[0]) > 11 and float(r[5]) >= 0.02 and float(r[7]) >= 2
+            ]
+            self.assertEqual(wide, [])
+
     def test_subset_refuses_an_output_without_a_pass(self) -> None:
         with tempfile.TemporaryDirectory() as scratch, self.assertRaisesRegex(ValueError, "grid7"):
             bbs.subset(Path(scratch), "V4b13", [])
