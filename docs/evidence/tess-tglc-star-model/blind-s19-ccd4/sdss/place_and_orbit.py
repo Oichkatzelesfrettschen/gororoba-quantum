@@ -1,6 +1,6 @@
 """After the SDSS opening: whether a fixed source sits at the place, where the peak lies, and the orbit with it.
 
-after_opening.py CUTOUTS_WORK SDSS_WORK
+place_and_orbit.py CUTOUTS_WORK SDSS_WORK
 """
 
 import math
