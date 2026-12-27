@@ -4378,6 +4378,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-shared-errors/shared_errors.py --check",
+      "name": "core-iqm-shared-errors",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-shared-errors/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-frame-angle/frame_angle.py --check",
+      "name": "core-kingston-frame-angle",
+      "seconds": 40.0,
+      "replays": [
+        "docs/evidence/kingston-frame-angle/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-herald-share/herald_share.py --check docs/evidence/iqm-garnet-herald-share/result.json",
       "name": "core-iqm-herald-share",
       "seconds": 10.0,

@@ -97,9 +97,24 @@ On 2026-12-27 agy (Neon high) and OpenCode were asked whether the job asks the r
 | Finding | Check | Disposition |
 |---|---|---|
 | The job measures a side effect of the kernel loss | a loss of QB8 at the fitted rates gives a log loss of 0.22 to 0.27 against an excess of 1.2 to 1.4 over the published errors on e_1 + i e_18, and 0.07 against 0.63 to 0.70 on e_1 + i e_10; at twice the rates 0.44 to 0.55, and 0.14 | confirmed at the fitted rates |
-| One depth cannot tell a loss at the start from a loss a gate | the retained circuits hold 6 to 24 CZ gates; the constant of 0.13 is an extrapolation. A simulated loss at the start of 0.11 with twice the planted rates gives a constant of 0.17 and a mean of 0.23; three times the rates without a start give 0.14 and 0.25; the shots give 0.14 and 0.25 | confirmed: open, and the job as built leaves it open |
+| One depth cannot tell a loss at the start from a loss a gate (revised below) | the retained circuits hold 6 to 24 CZ gates; the constant of 0.13 is an extrapolation. A simulated loss at the start of 0.11 with twice the planted rates gives a constant of 0.17 and a mean of 0.23; three times the rates without a start give 0.14 and 0.25; the shots give 0.14 and 0.25 | confirmed: open, and the job as built leaves it open |
 | The planted device "2026-12-25" matches the shots | it gives slopes of 0.016, 0.005 and 0.012 and a mean of 0.13 against 0.023, 0.008, 0.018 and 0.25 | refuted: the losses are planted too small, so the stated power is no forecast for that day |
 | The shots refute the exchange by 7 to 12 errors | joint errors a gate with both in 1: 0.003 ± 0.001 (QB13), 0.0014 ± 0.0011 (QB9); the planted device with other errors beside it gives 0.009 ± 0.005 and 0.006 | overstated: too large for QB9 by about four errors, open for QB13 |
 | The loss of a leaf beside QB8 in 1 omits its own time in 1 | with that time in the fit the variance explained rises from 0.72, 0.70, 0.57 to 0.92, 0.95, 0.87 and the loss falls from 0.023, 0.021, 0.027 to 0.011, 0.016, 0.013 | confirmed |
 | Copies of the coupler circuits come first (OpenCode) | they repeat 10 and 24 gates and add no shorter circuit | declined as the first job |
 | A ladder of gate counts comes first (agy) | 48 circuits with 0, 1, 2, 4, 8 and 16 gates take 3.3 s, about 2 credits, ceiling 4.0 | proposed to the owner in place of this job |
+
+### Revision after a wider review
+
+On 2026-12-27 grok, vibe (GLM 5.3), agy and OpenCode read results, value, analyzers and raw shots. Two rows above change; the numbers are now retained in [iqm-garnet-shared-errors](../../../evidence/iqm-garnet-shared-errors/README.md).
+
+| Finding | Check | Disposition |
+|---|---|---|
+| Three times the rates without a start do not meet the circuits one by one (grok) | confirmed: left-out cells miss by 0.055 without a start and 0.024 with one | the two do not fit alike; a start is favored and stays extrapolated |
+| The share of the kernel loss has no retained script (grok) | confirmed | retained; with saturation the share is 0.2 to 0.5 and not 0.1 to 0.23 |
+| No tool reads joint errors by shot (agy) | confirmed and run | retained |
+| The time share of 0 on Kingston is a negative value set to 0 (grok, agy) | confirmed: mean −0.0005 | "no time part seen", not "none" |
+| No drift within a circuit is tested by spectrum (agy) | run on 469 bit streams: none beyond chance | not retained |
+| Shots of consecutive number are independent (OpenCode) | same direction as the spectra | none needed |
+| Failing labels form a coset (OpenCode) | 10 of 23 sets, all of size 1, 2 or 4 | no law |
+| The built case has no consequence outside this star (vibe) | agreed | the ladder is proposed in its place |

@@ -1,0 +1,255 @@
+{
+ "schema": "kingston-frame-angle-v1",
+ "run": "2026-12-27T044443.777443Z",
+ "collect_sha256": "fb17decbe1e54933474ebd85b6fd086d03f1fdad9b9bc41e0566332a1183677a",
+ "placements": {
+  "107, 108, 109, 110, 111, 118": {
+   "fit": {
+    "r2_left_out": -0.017,
+    "chosen": [
+     [
+      "sx on wire 2",
+      -0.02
+     ],
+     [
+      "Z on the first after CZ 0-2",
+      -0.04
+     ],
+     [
+      "Z on the first after CZ 0-2",
+      -0.04
+     ],
+     [
+      "Z on the first after CZ 0-2",
+      -0.04
+     ]
+    ]
+   },
+   "control": {
+    "r2_left_out": 0.012,
+    "chosen": [
+     [
+      "Z on the second after CZ 0-3",
+      0.08
+     ],
+     [
+      "sx on wire 3",
+      -0.04
+     ],
+     [
+      "Z on the second after CZ 0-3",
+      0.1
+     ],
+     [
+      "sx on wire 3",
+      -0.04
+     ]
+    ]
+   },
+   "variance_of_the_shifts": 0.0134,
+   "best_on_all_frames": [
+    [
+     "Z on the first after CZ 0-2",
+     -0.04,
+     0.009
+    ],
+    [
+     "Z on the first after CZ 0-1",
+     -0.04,
+     0.007
+    ],
+    [
+     "Z on the second after CZ 0-1",
+     -0.02,
+     0.006
+    ]
+   ]
+  },
+  "57, 65, 66, 67, 68, 69": {
+   "fit": {
+    "r2_left_out": -0.019,
+    "chosen": [
+     [
+      "ZZ after CZ 0-3",
+      -0.04
+     ],
+     [
+      "sx on wire 4",
+      0.02
+     ],
+     [
+      "sx on wire 4",
+      0.02
+     ],
+     [
+      "sx on wire 4",
+      0.02
+     ]
+    ]
+   },
+   "control": {
+    "r2_left_out": -0.026,
+    "chosen": [
+     [
+      "ZZ after CZ 1-4",
+      -0.06
+     ],
+     [
+      "ZZ after CZ 1-4",
+      -0.04
+     ],
+     [
+      "ZZ after CZ 1-4",
+      -0.04
+     ],
+     [
+      "Z on the first after CZ 0-2",
+      0.04
+     ]
+    ]
+   },
+   "variance_of_the_shifts": 0.004,
+   "best_on_all_frames": [
+    [
+     "ZZ after CZ 0-3",
+     -0.04,
+     0.043
+    ],
+    [
+     "sx on wire 3",
+     0.02,
+     0.009
+    ],
+    [
+     "ZZ after CZ 1-4",
+     0.02,
+     0.008
+    ]
+   ]
+  },
+  "81, 82, 83, 84, 96, 103": {
+   "fit": {
+    "r2_left_out": 0.012,
+    "chosen": [
+     [
+      "ZZ after CZ 2-5",
+      -0.08
+     ],
+     [
+      "ZZ after CZ 2-5",
+      -0.08
+     ],
+     [
+      "ZZ after CZ 2-5",
+      -0.1
+     ],
+     [
+      "ZZ after CZ 2-5",
+      -0.1
+     ]
+    ]
+   },
+   "control": {
+    "r2_left_out": -0.027,
+    "chosen": [
+     [
+      "Z on the second after CZ 2-5",
+      -0.06
+     ],
+     [
+      "sx on wire 2",
+      -0.02
+     ],
+     [
+      "Z on the second after CZ 2-5",
+      0.06
+     ],
+     [
+      "sx on wire 2",
+      -0.02
+     ]
+    ]
+   },
+   "variance_of_the_shifts": 0.0075,
+   "best_on_all_frames": [
+    [
+     "ZZ after CZ 2-5",
+     -0.08,
+     0.023
+    ],
+    [
+     "Z on the second after CZ 0-2",
+     0.02,
+     0.006
+    ],
+    [
+     "ZZ after CZ 1-4",
+     -0.02,
+     0.002
+    ]
+   ]
+  },
+  "33, 39, 52, 53, 54, 55": {
+   "fit": {
+    "r2_left_out": 0.55,
+    "chosen": [
+     [
+      "Z on the first after CZ 0-1",
+      -0.14
+     ],
+     [
+      "Z on the first after CZ 0-1",
+      -0.14
+     ],
+     [
+      "Z on the first after CZ 0-1",
+      -0.14
+     ],
+     [
+      "Z on the first after CZ 0-1",
+      -0.14
+     ]
+    ]
+   },
+   "control": {
+    "r2_left_out": -0.01,
+    "chosen": [
+     [
+      "sx on wire 3",
+      -0.04
+     ],
+     [
+      "sx on wire 3",
+      -0.04
+     ],
+     [
+      "Z on the first after CZ 0-3",
+      0.06
+     ],
+     [
+      "Z on the second after CZ 2-5",
+      -0.1
+     ]
+    ]
+   },
+   "variance_of_the_shifts": 0.0786,
+   "best_on_all_frames": [
+    [
+     "Z on the first after CZ 0-1",
+     -0.14,
+     0.55
+    ],
+    [
+     "Z on the first after CZ 0-3",
+     0.08,
+     0.011
+    ],
+    [
+     "Z on the second after CZ 0-2",
+     -0.04,
+     0.009
+    ]
+   ]
+  }
+ }
+}
