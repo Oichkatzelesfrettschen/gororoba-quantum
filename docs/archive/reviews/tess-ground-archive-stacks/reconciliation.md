@@ -48,7 +48,7 @@ falls once stars of the same cutouts calibrate the flux. All three need star mat
 | Finding | Disposition |
 |---|---|
 | 1. The star calibration counts warps twice, takes exposures without weight and an unweighted median | fixed: each exposure is scaled by its own stars and weighted as the stack weights it. r stays 22.28, g - r moves from 0.52 to 0.45 +- 0.20. For 2018 PO175 the table of the earlier falsification stands in its place |
-| 2. The catalog and tracklet checks, S = 19.32 and 0.25 arcsec have no retained file; a filter on semimajor axis could miss a lost object | fixed: scripts, outputs and digests are retained. The check had compared all 4,475 short-arc objects at their own last night; the text named three of them |
+| 2. The catalog and tracklet checks, S = 19.32 and 0.25 arcsec have no retained file; a filter on semimajor axis could miss a lost object | fixed: scripts, outputs and digests are retained. The check had compared all 4,475 short-arc objects at their own last night; the text named three of them. The box of the tracklet search is widened to hold the track back to 1996 |
 | 3. The far-peak amendment came one second after the first image, and its bar for two tracks is uneven | fixed: the order is stated as git shows it, and each track pays for two looks. Rewritten before any cell was scored |
 | 4. The errors leave out the measured spread of S | fixed: 1.28 for Pan-STARRS1 and 1.14 for the seasons |
 | 5. Planet centers with system masses, and an epoch 69 s off | fixed and run again: 60 of 60 orbits librate, over 48 to 57 degrees where the first run read 60 to 69 |

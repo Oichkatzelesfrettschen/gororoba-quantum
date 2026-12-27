@@ -1,4 +1,4 @@
-"""Other archives on the track: PTF/iPTF, ZTF of later years, and collections known to the CADC TAP service (positions only)."""  # noqa: E501
+"""Images of the Palomar Transient Factory on the track, by position."""
 
 import collections
 import csv
@@ -33,7 +33,7 @@ def ask(job):
         "COLUMNS": cols,
         "WHERE": f"{when}>={2457000 + t} AND {when}<{2457000 + t + step}",
     }
-    for k in range(3):  # noqa: B007
+    for _ in range(3):
         try:
             b = (
                 urllib.request.urlopen(
@@ -43,9 +43,8 @@ def ask(job):
                 .decode()
             )
             break
-        except Exception as e:
+        except OSError:
             b = ""
-            err = repr(e)[:80]  # noqa: F841
     else:
         return name, t, None
     return name, t, [r for r in csv.DictReader(io.StringIO(b))]
@@ -58,7 +57,7 @@ jobs = [
 c = collections.defaultdict(list)
 fail = 0
 with ThreadPoolExecutor(4) as p:
-    for name, t, r in p.map(ask, jobs):  # noqa: B007
+    for name, _, r in p.map(ask, jobs):
         if r is None:
             fail += 1
             continue

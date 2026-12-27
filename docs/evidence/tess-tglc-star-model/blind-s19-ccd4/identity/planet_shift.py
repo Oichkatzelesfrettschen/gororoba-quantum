@@ -1,4 +1,4 @@
-"""How far the four giant planets move the body from its two-body barycentric path, 2005 to 2027, after a refit to 2018-2021."""  # noqa: E501
+"""How far the four giant planets move the body from its two-body path after a refit to 2018-2021."""
 
 import sys
 
@@ -18,7 +18,10 @@ K = z.stack.GM
 grid = np.arange(-5400, 2700, 10.0)
 T = Time(z.T0 + grid + 2457000, format="jd")
 P = {b: get_body_barycentric(b, T).xyz.to_value(u.au).T for b in [*M, "sun"]}
-at = lambda b, t: np.array([np.interp(t, grid, P[b][:, k]) for k in range(3)])  # noqa: E731
+
+
+def at(b, t):
+    return np.array([np.interp(t, grid, P[b][:, k]) for k in range(3)])
 
 
 def acc(r, t):

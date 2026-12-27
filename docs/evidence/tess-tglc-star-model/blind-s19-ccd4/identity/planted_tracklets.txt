@@ -1,9 +1,10 @@
-lines 12 unread 0 in the box RA 30-120, Dec 30-45: 12
-by year {2006: 3, 2014: 3, 2022: 3, 2024: 3}
-tracklets within 108.0 arcsec plus 5 sigma: 4
-CTRL000 2006-11-20 07:59 sep 16 sigma 12 n 3 rate (np.float64(-3.42), np.float64(-1.03)) mag 22.2 r code I41
-CTRL001 2014-01-10 06:59 sep 4 sigma 3 n 3 rate (np.float64(-2.24), np.float64(-1.35)) mag 22.2 r code I41
-CTRL002 2022-11-15 09:00 sep 2 sigma 1 n 3 rate (np.float64(-2.99), np.float64(0.46)) mag 22.2 r code I41
-CTRL003 2024-02-01 04:59 sep 3 sigma 1 n 3 rate (np.float64(-2.32), np.float64(-1.02)) mag 22.2 r code I41
-tracklets with a matching motion: 4
+lines 15 unread 0 in the box RA 0-120, Dec 20-46 from 1996: 15
+by year {1997: 3, 2006: 3, 2014: 3, 2022: 3, 2024: 3}
+tracklets within 108.0 arcsec plus 5 sigma: 5
+CTRL000 1997-11-20 07:59 sep 26 sigma 32 n 3 rate (np.float64(-2.95), np.float64(-1.43)) mag 22.2 r code I41
+CTRL001 2006-11-20 07:59 sep 16 sigma 12 n 3 rate (np.float64(-3.42), np.float64(-1.03)) mag 22.2 r code I41
+CTRL002 2014-01-10 06:59 sep 4 sigma 3 n 3 rate (np.float64(-2.24), np.float64(-1.35)) mag 22.2 r code I41
+CTRL003 2022-11-15 09:00 sep 2 sigma 1 n 3 rate (np.float64(-2.99), np.float64(0.46)) mag 22.2 r code I41
+CTRL004 2024-02-01 04:59 sep 3 sigma 1 n 3 rate (np.float64(-2.32), np.float64(-1.02)) mag 22.2 r code I41
+tracklets with a matching motion: 5
 body a e i q [39.391  0.108 16.793 35.143]

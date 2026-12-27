@@ -9,9 +9,9 @@ from astropy.time import Time
 
 s = np.median(np.loadtxt(io.StringIO(gzip.decompress(open(sys.argv[2], "rb").read()).decode()), skiprows=1), 0)
 out = []
-for k, (d, off) in enumerate(
-    (("2006-11-20 08:00", 20.0), ("2014-01-10 07:00", 8.0), ("2022-11-15 09:00", 2.0), ("2024-02-01 05:00", 2.0))
-):
+PLANTED = [("1997-11-20 08:00", 30.0), ("2006-11-20 08:00", 20.0), ("2014-01-10 07:00", 8.0)]
+PLANTED += [("2022-11-15 09:00", 2.0), ("2024-02-01 05:00", 2.0)]
+for k, (d, off) in enumerate(PLANTED):
     for h in (0, 0.04, 0.09):
         t = Time(d).jd + h - 2457000
         ra, de = z.degrees(z.sky(s, np.array([t]), z.observer(np.array([t]))))

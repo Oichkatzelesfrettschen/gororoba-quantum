@@ -38,7 +38,7 @@ The file carries the time 2026-12-27T05:08:15Z, which git does not prove. The fi
 ## Amendment: the weight of a night
 
 Written after the null cells of `far` were read once and before either home cell. That read gives a median of 40.54 and a largest value of 58.91 over the 80 offset cells, and 38.94 and 61.30 over the reversed ones, against 9.02 on the CCD 4 body's field: noise there is not what the weights say. One night, BTJD 1812.87, holds 166 of the 264 images,
-taken in 3.1 hours, and 88 percent of the weight. All its images subtract one reference image, whose noise repeats in each and does not fall with their number; S over that night's map has a spread of 5.45 where the other nights have 1.07.
+taken in 3.1 hours, and 88 percent of the weight. S over that night's map has a spread of 5.45 where the other nights have 1.07. Hypothesis: the images subtract one reference image, whose noise repeats in each and does not fall with their number.
 
 - **Change.** The numerator and the weight of each night are divided by the square of the spread of S over its map (the middle 90 percent of values), where that exceeds 1. It applies to both fields, to the nulls, the reversed cells and the injected bodies alike.
 - **Seen before the change.** The null cells above and the home cell of the reversed control (41.42). The home cells of `far` and `far7` were withheld, and `far7` had no map.

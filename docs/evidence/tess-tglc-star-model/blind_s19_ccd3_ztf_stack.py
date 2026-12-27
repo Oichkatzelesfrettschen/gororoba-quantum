@@ -81,8 +81,8 @@ FIELDS = {
 # Trial distances of a family (least, largest, step) and the distance of its reference path, au
 DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0), "far7": (45.0, 130.0, 0.4, 85.0)}
 BLIND = ("target", "ccd4", "far", "far7")
-# Fields whose nights are weighted by the spread of S they show: the images of a night share one reference image, whose
-# noise does not fall with their number, and 166 images of one night read a spread of 5.4 where the model says 1
+# Fields whose nights are weighted by the spread of S they show: 166 images of one night
+# read a spread of 5.4 where the model says 1 (hypothesis: the noise of the reference image they share does not fall)
 MEASURED = ("far", "far7")
 
 
