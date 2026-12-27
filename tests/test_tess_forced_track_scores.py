@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "docs/evidence/tess-tglc-star-model/background-box-size"
@@ -172,6 +173,22 @@ class Tables(unittest.TestCase):
             fts.gains({("109", "65", "0.55", "45.0"): 5.0}, {}, {"0,0": 6.0}, {"0,0": 6.0})
         with self.assertRaisesRegex(SystemExit, "no injected read at 9"):
             fts.forced(bbs.read(self.folder / "forced-tracks.tsv"), 9, "injected")
+
+
+@pytest.mark.audit
+class RetainedForcedTracks(unittest.TestCase):
+    def test_the_gain_tables_of_three_ccds_are_the_recomputation_and_hold_every_injection(self) -> None:
+        for name in ("tables", "tables-ccd4", "tables-cam3-ccd2"):
+            folder = FOLDER / name
+            rows = bbs.read(folder / "forced-tracks.tsv")
+            for size in (15, 9, 7):
+                listed = {tuple(r[k] for k in bbs.KEY) for r in bbs.rule_sizes(folder)[size].injections}
+                for kind in ("injected", "displaced"):
+                    self.assertEqual(set(fts.forced(rows, size, kind)), listed, f"{name} {size} {kind}")
+            for table, text in fts.gain(folder).items():
+                self.assertEqual((folder / table).read_text(), text, f"{name}/{table}")
+            gaps = [abs(float(r["difference"])) for r in bbs.read(folder / "forced-track-controls.tsv")]
+            self.assertLessEqual(max(gaps), bbs.ROUNDING, name)
 
 
 if __name__ == "__main__":
