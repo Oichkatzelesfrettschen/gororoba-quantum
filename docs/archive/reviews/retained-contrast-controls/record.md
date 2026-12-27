@@ -47,3 +47,9 @@ check, and the limits of the cyclic-donor summary.
 The second reader finds two descriptions that understate the enforced recurrence rule. The docstring now
 states that a descending step halves the kernel size. The failure message names the 32-step product it
 checks. The acting review accepts both corrections and the optimized self-test passes.
+
+Hosted Codex reads `8048c56b1` and reports two findings. The behavioral projection test now builds
+digest-bound synthetic inputs in a temporary directory. The on-demand gate still compares the historical
+projection. Five behavioral tests pass, and the separate projection replay matches the retained JSON.
+The five Kingston leave-one-placement-out fits now use `parallel.ordered_map` in sorted placement order.
+Both one-worker and two-worker replays reproduce the committed JSON with one BLAS thread per worker.

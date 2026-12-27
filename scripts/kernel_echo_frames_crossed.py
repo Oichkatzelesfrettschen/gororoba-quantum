@@ -20,6 +20,8 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.optimize import brentq, minimize
 from scipy.stats import chi2, norm
 
+from parallel import ordered_map
+
 RUN = Path("results/live/2026-12-26T055754.280399Z")
 family, rule = baseline.family, baseline.rule
 COMPONENTS = ("placement_fixed", "placement_random", "frame", "additional_residual")
@@ -192,6 +194,13 @@ def fit(indices: np.ndarray, y: np.ndarray, known: np.ndarray, *, profile: bool 
     }
 
 
+def refit_without_placement(item: tuple[int, np.ndarray, np.ndarray, np.ndarray]) -> tuple[str, dict[str, float]]:
+    place, indices, values, known = item
+    retained = indices[:, 0] != place
+    model = fit(indices[retained], values[retained], known[np.ix_(retained, retained)])
+    return str(place), model["variance"]
+
+
 def report(run: Path) -> dict[str, Any]:
     replay = baseline.report(run)
     if json.loads((run / "placements.json").read_bytes()) != replay:
@@ -199,10 +208,8 @@ def report(run: Path) -> dict[str, Any]:
     head, group = json.loads((run / "collect.json").read_bytes())
     indices, values, known = observations(run, head, group)
     model = fit(indices, values, known, profile=True)
-    leaving = {}
-    for place in sorted(set(indices[:, 0])):
-        retained = indices[:, 0] != place
-        leaving[str(place)] = fit(indices[retained], values[retained], known[np.ix_(retained, retained)])["variance"]
+    refits = [(int(place), indices, values, known) for place in np.unique(indices[:, 0])]
+    leaving = dict(ordered_map(refit_without_placement, refits, min_items=2))
     windows = {(item["start"], item["stop"]) for item in group["executed"].values()}
     completed = {window for window in windows if all(window)}
     return {

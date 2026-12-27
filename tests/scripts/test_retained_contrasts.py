@@ -2,6 +2,7 @@
 
 # ruff: noqa: S101
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -10,16 +11,28 @@ import pytest
 import retained_contrasts as comparison
 
 
-def test_retained_contrasts() -> None:
-    report = comparison.project()
-    target = comparison.ROOT / "docs/evidence/retained-contrast-controls/projection.json"
-    observed = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
-    assert observed == target.read_text(encoding="utf-8")
-    assert report["gram_norm_addition"]["mean"] == [-69517, 10000000]
+def test_retained_contrasts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    inputs = {
+        "MOMENT": [{"n": 8, "r_nano": None}] + [{"n": 8, "r_nano": 200_000_000}] * 299,
+        "SPACING": {"unit": [20_000, 30_000] * 300, "unit_with_norm": [30_000, 50_000] * 300},
+        "KINGSTON": {
+            "anchor": {"denominator": 8192},
+            "interaction": {"total": 12, "denominator": 65_536, "lower": -8, "upper": 32, "radius": 20},
+        },
+    }
+    for key, value in inputs.items():
+        path = tmp_path / f"{key.lower()}.json"
+        data = json.dumps({"data": value}).encode()
+        path.write_bytes(data)
+        monkeypatch.setattr(comparison, key, (path.name, hashlib.sha256(data).hexdigest(), "/data"))
+    report = comparison.project(tmp_path)
+    assert report["gram_norm_addition"]["mean"] == [3, 20]
     assert report["gram_norm_addition"]["pairs"] == 600
     assert report["gram_between_records"]["status"] == "incompatible"
-    assert report["kingston_interaction"]["effect"] == [4988, 65536]
+    assert report["gram_between_records"]["undefined_moment_samples"] == 1
+    assert report["kingston_interaction"]["effect"] == [12, 65_536]
     assert report["kingston_interaction"]["shots_per_setting"] == 8192
+    assert report["kingston_interaction"]["retained_interval"]["lower"] == [-8, 65_536]
 
 
 def test_pinned_digest_is_checked(tmp_path: Path) -> None:
