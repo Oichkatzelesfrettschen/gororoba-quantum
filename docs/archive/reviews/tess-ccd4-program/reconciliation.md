@@ -59,15 +59,31 @@ The reader found the order of the commits, the seven verdicts, the second fitter
 
 | Finding | Reader | Disposition |
 |---|---|---|
-| The motion test on BTJD 2906.84 carries nothing once its choice is allowed for (p = 0.54) | agy; Iceman and Beam in part | accepted. The 142 nights chosen by span and motion replace it: 21.94 along, 9.18 and 11.11 held still |
+| The motion test on BTJD 2906.84 carries nothing once its choice is allowed for (p = 0.54) | agy; Iceman and Beam in part | accepted. The nights chosen by span and motion replace it, 136 after a later correction: 21.94 along, 9.23 to 11.80 held still |
 | A motion test on all long nights would have low power | Iceman, Beam | refuted by that run |
 | Two errors cancel in chi-square: outliers in the 80-cell spread, and excess scatter on nights of three or more images | agy | half survives. A robust spread leaves S and chi-square nearly as they were (39.1, 579.5); the excess on nights of three or more images stays at 1.22 and is open |
 | The floor at 1 lowers chi-square | all three | accepted and measured: 563.5 with it, 579.5 with the robust spread and no floor |
 | Errors of the Pan-STARRS1 nights rest on one planted body | all three | accepted and stated; the verdict stands with errors from all bodies |
-| The search held still covers a circle, not the path, and leaves the map at outer Pan-STARRS1 cells | agy | accepted for the single nights, whose weight is withdrawn; the 142 nights read fixed places and do no search |
+| The search held still covers a circle, not the path, and leaves the map at outer Pan-STARRS1 cells | agy | accepted for the single nights, whose weight is withdrawn; the long nights read fixed places and do no search |
 | The tail at 5 is some 560 times a Gaussian's | all three | accepted and stated |
 | Color 0.92 +- 0.20 from nights of one filter | agy | superseded: all nights give 0.67 +- 0.07, 1.2 standard errors away |
 | The night sum adds g and r without a color term | Iceman | refuted: the code scales g by 0.65, which the measured 0.67 supports |
 | S is read in sample | all three | bounded: six fitted numbers against S squared of 1,545 |
 | Two scripts select a night's images differently | agy | accepted: 32 nights differ by up to 0.44 in S; no verdict depends on it |
 | N-5 leans on known season sums | agy | accepted: it passes without 2019 as well (1 night, median 1.37 by the reader's count) |
+
+## Read of the 2005 images, the all-image orbit and the human-made test (agy `gemini-4-neon-high`, head a24ec3eda)
+
+| Finding | Disposition |
+|---|---|
+| The orbit's error leaves out drifts within a season, and alternate images cannot show them | accepted. The revised fit has eight place errors and splits by band, half season and survey: 39.3872 +- 0.0015 au, was 0.0011 |
+| One flux for all surveys, and a bar on S where S squared counts | accepted. A flux for each survey; the rise of 38 in S squared is stated |
+| Pan-STARRS1 nights share one spread | bounded: errors 1.4 times larger give 39.3879 +- 0.0016 |
+| Calling the extra scatter chance is wrong, and the argument on the shared reference fails for tails | first half accepted: 19 nights beyond 2 errors against 7. Second half refuted by measurement: the null cells' tails are normal on those nights and the excess does not depend on motion |
+| The SDSS place is 2.7 errors off on the short axis; the noise at the edge is unmeasured | the offset is stated with its chance of 6 percent; the edge is measured, spread 0.97 and 1.03 |
+| The fixed source lies at the edge of the search; bodies are planted after clipping | accepted. Masked, r and g give 8.07; clipped after planting, the power stays 96 percent |
+| The fit at a held distance misses minima inside 1 au and folds the Earth into the Sun | accepted. The Earth is its own body, 37 starts a distance; the exclusion stands |
+| The Pan-STARRS1 night MJD 56624 is chosen like BTJD 2906.84 | accepted, withdrawn |
+| The held-still sums use linear interpolation and count masked nights | accepted: cubic, a middle image, 136 nights; the sums move by 0.05 |
+| The limit of 20 percent on variability depends on the errors | accepted, both cases stated |
+| The search disc multiplies the false alarms | accepted, stated |

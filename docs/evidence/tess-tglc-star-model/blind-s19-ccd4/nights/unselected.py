@@ -19,14 +19,14 @@ import blind_s19_ccd4_nights as z  # noqa: E402
 def sample(m, x, y):
     half = m[0].shape[0] // 2
     at = [np.atleast_1d(y) + half, np.atleast_1d(x) + half]
-    return [z.map_coordinates(m[k], at, order=1) for k in (0, 1)]
+    return [z.map_coordinates(m[k], at, order=order) for k, order in ((0, 3), (1, 1))]
 
 
 def main(frames, old):
     state = np.median(z.draws(), 0)
     cells = np.concatenate([np.zeros((1, 2)), z.null_cells()])
     total = np.zeros((2, len(cells)))
-    motion = {k: np.zeros((2, len(cells))) for k in ("along", "first", "last")}
+    motion = {k: np.zeros((2, len(cells))) for k in ("along", "first", "middle", "last")}
     longs = 0
     for year in ("2018", "2019", "2020", *z.season_code.YEARS):
         store, rows = z.ztf_rows(frames, old, year)
@@ -41,7 +41,7 @@ def main(frames, old):
             read = {i: sample(maps[i], cells[:, 0], cells[:, 1]) for i in have}
             top, weight = (sum(read[i][k] for i in have) for k in (0, 1))
             good = weight > 0
-            if good[1:].sum() < 20:
+            if not good[0] or good[1:].sum() < 20:
                 continue
             spread = max(float(np.std(top[1:][good[1:]] / np.sqrt(weight[1:][good[1:]]))), 1.0) ** 2
             total += np.array([top, weight]) / spread
@@ -49,7 +49,7 @@ def main(frames, old):
                 continue
             longs += 1
             motion["along"] += np.array([top, weight]) / spread
-            for name, anchor in (("first", have[0]), ("last", have[-1])):
+            for name, anchor in (("first", have[0]), ("middle", have[len(have) // 2]), ("last", have[-1])):
                 for i in have:
                     d = path[anchor] - path[i]
                     a, q = sample(maps[i], cells[:, 0] + d[0], cells[:, 1] + d[1])
