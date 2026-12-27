@@ -515,7 +515,7 @@ describes the boundary tests and the limits of the comparison.
 
 [Propagator models](propagator-models/RESULT.md) compares six hand-written two-body solvers and the two frame models with an n-body path: the solvers agree to 1e-9 pixel; a heliocentric orbit carried from sector 19 to 73 misses by 2.2 to 2.5 pixels at 36.3 au; the narrow cross-sector families absorb that to 0.03 pixel inside their box and leave 0.68 (CCD 4) and 1.61 pixels (CCD 3) at the near, fast, inward edge ([prediction](propagator-models/PREDICTIONS.md)).
 
-[Propagator throughput](propagator-throughput/RESULT.md) times the orbit solver on one core, six cores and a card: single precision on the card runs about 7,000 times faster than the NumPy function with an error of 0.001 pixel, and the tracks of the CCD 4 box span four dimensions ([prediction](propagator-throughput/PREDICTIONS.md)).
+[Propagator throughput](propagator-throughput/RESULT.md) times the orbit solver on processors and cards, idle and busy: one cube written as a power holds 61 percent of the NumPy time, a vectorized compiled form gains 5 to 12 times a thread over a plain one, and single precision on a card adds about 90 times more with an error of 0.001 pixel ([prediction](propagator-throughput/PREDICTIONS.md)).
 
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 

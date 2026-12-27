@@ -56,13 +56,47 @@ above the 15 percent of T5. Six processor threads can add 4 to 5 percent, so mos
 
 ## What the numbers say
 
-- Single precision on the card is about 7,000 times the NumPy function and is accurate to a thousandth of a pixel, against lattice steps near one pixel.
+- Single precision on the card is about 7,000 times the NumPy function, but that function is slow for a reason that has nothing to do with the processor (next
+  section). Against the best processor form it is about 90 times faster on the second machine. It is accurate to a thousandth of a pixel, against lattice steps near one pixel.
 - On the first host the CPU can add 2 to 3 percent of the card's rate, less than the change between two readings.
 - With the first host at a load of 44, NumPy fell to 0.9 and Numba on 6 threads to 15, while the card kept 832 and 27,777 (one exploratory reading, not retained).
 - The tracks of the CCD 4 box over two sectors fill four dimensions plus a mean, to 0.001 pixel, although they reach 1,011 pixels from it. The family has
   four parameters, so its track set is flat to that depth. A linear map can then replace the orbit solver over that box. It also gives the reason the family
   imitates the Sun's motion only in part (an inference): whatever part of a displacement lies outside those four directions stays.
 - Half precision fails because 1,011 pixels at 11 bits leave steps of half a pixel. Splitting each value over two halves was not tried.
+
+## On a machine that others keep busy
+
+Predictions: [PREDICTIONS-under-load.md](PREDICTIONS-under-load.md), committed at 150aba2a7. Script: [under_load.py](under_load.py). First host, load average 40 to
+69 on 12 threads; tasks waited for a processor 61 to 84 percent of the time.
+
+| Id | Measured | Verdict |
+|---|---|---|
+| L1 | small blocks taken in turn against equal shares: 1.27 times on 12 threads, 1.48 on 6 ([readings](under-load-numba.json)) | misses 1.3 on 12 threads |
+| L2 | lean NumPy against the retained function, one thread: 3.0 times at 50 members a block, 3.9 at 250; error 2.6e-12 px ([readings](under-load-numpy.json)) | holds |
+| L3 | page faults at 2,000 members: 15,593 against 28,101 | fails: 55 percent, not a tenth |
+| L4 | 99th percentile lateness of the foreground task: 3.8 ms beside the batch job, 3.6 with nice 19, 3.8 in the idle-weight scope, 3.6 with no batch job ([readings](under-load-fluid.json)) | fails: the idle-weight scope gains nothing |
+| L5 | the batch job keeps 8 percent of its rate in the idle-weight scope, 19 percent at nice 19 | holds |
+
+A task of 2 ms every 16 ms stayed on time beside every form of the batch job, so lower priority had nothing to repair and cost the job 5 to 13 times its rate. A
+heavier foreground task was not tested.
+
+**One expression held most of the time (exploratory).** Of 94 ms for a block of 250 members, the seven evaluations of `chi**3` take 58 ms; `chi * chi * chi`
+takes 0.4 ms. NumPy has a fast path for a square and calls the general power function for a cube. The product can differ in the last bit.
+
+**The compiled form with the epochs as its inner loop (exploratory).** Horner's rule and no powers let the compiler use the vector unit. Million orbit epochs a second,
+median of 7, error 2.6e-12 px:
+
+| Threads | First host, plain | First host, vector | Second machine, plain | Second machine, vector |
+|---|---|---|---|---|
+| 1 | 2.4, 2.7 | 28, 13 | 6.9, 6.8, 6.7 | 54, 52, 52 |
+| 6 | 11, 11 | 39, 50 | 38, 38, 38 | 239, 227, 236 |
+| 12 | 10, 17 | 39, 49 | 70, 71, 70 | 314, 314, 322 |
+| 16 | - | - | 84, 85, 86 | 359, 349, 344 |
+
+Readings: [first](under-load-compiled-first.json), [second](under-load-compiled.json), [second machine, third run](under-load-compiled-second-machine.json); the other two runs of the
+second machine are not retained. The vector form on 16 threads reaches 0.42 to 0.44 of the double-precision rate of the card there. T3 and T5 therefore speak
+of the plain Numba loop: against the vector form the card in double precision leads by about 2.3 times, and a combined run could gain up to about 40 percent (not run).
 
 ## Limits
 
