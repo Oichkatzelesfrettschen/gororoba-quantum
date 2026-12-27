@@ -54,3 +54,21 @@ disagreement for the owner to settle.
 
 No parameter is tuned on the held-out disks (indices 100 to 199 of the draw are reserved for a check after the
 decision). A failure is reported as a failure.
+
+
+## Addendum before the real-map run (recorded before any real map is fitted)
+
+Supersedes the step-D line above for the real run; the original text stays as recorded.
+
+- Data: MaNGA DR17 MAPS files already held read-only under gororoba-open/data/external/manga (maps_cache and
+  maps_cache_b to _e). No download. The local files are SPX-MILESHC-MASTARSSP, not the HYB10 files the brief names;
+  no HYB10 file is held locally, so the run uses SPX.
+- Galaxies: the 40 fixed in real_galaxies.json (committed before this addendum's run), inclination from acos(nsa_elpetro_ba).
+- Fields: stellar line-of-sight velocity (STELLAR_VEL) and the H-alpha gas velocity (EMLINE_GVEL channel C24, Ha-6564).
+  Masks: nonzero mask flags or nonpositive inverse variance are excluded; errors are 1 over the root of the inverse variance.
+- Beam: a Gaussian FWHM of 2.5 arcsec, assumed (hypothesis; the PSF is not read from the file).
+- Prediction: stellar and gas position angles agree within 30 degrees on at least 30 of 40 galaxies (75 percent).
+  Against: fewer than 30 of 40 agree, or more than 5 galaxies lack a converged fit.
+- Limit recorded in advance: the on-sky X and Y of SPX_SKYCOO are taken as east and north offsets (the RA-offset
+  reading). Both fields use the same axes, so the agreement test cannot detect a mirrored axis convention; it tests
+  internal consistency only.
