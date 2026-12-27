@@ -59,3 +59,9 @@ random frame of that job ran once.
 "$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --check
 "$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --simulate --check
 ```
+
+## Does the order of the two qubits matter?
+
+A reader of the [correction case](../../../results/live/2026-12-27T201407.978905Z/CASE.md) asked whether the phase could differ between cz(53, 39) and cz(39, 53) as a circuit writes them. One rz could not cancel both, and the case would then read "refuted" with a phase present.
+
+**Prediction, committed before the run of [`frame_direction.py`](frame_direction.py):** the gate is one pulse, so the order is a matter of notation. The two phases, chosen freely, differ by at most 0.06 rad in every fold, and the second phase adds less than 0.03 to R2 on frames left out. **Falsifier:** a difference above 0.06 in at least three of the four folds together with a gain in R2 of 0.03 or more.
