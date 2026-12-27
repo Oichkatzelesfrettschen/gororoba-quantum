@@ -721,12 +721,12 @@ def reversed_axis(times: np.ndarray) -> np.ndarray:
     return times[0] + times[-1] - times[::-1]
 
 
-def fits_tile(tracks: np.ndarray, pixels: np.ndarray, offset: Offset) -> np.ndarray:
+def fits_tile(tracks: np.ndarray, pixels: np.ndarray, offset: Offset, size: int = TILE) -> np.ndarray:
     """(tracks, pixels): every stacked pixel of the member lies EDGE px or more inside the tile."""
     q = pixels + np.array(offset)
     low = tracks.min(1)[:, None, :] + q[None]
     high = tracks.max(1)[:, None, :] + q[None]
-    return ((low >= EDGE) & (high <= TILE - 1 - EDGE)).all(2)
+    return ((low >= EDGE) & (high <= size - 1 - EDGE)).all(2)
 
 
 def second_null(images: Images, tracks: np.ndarray, kappa: float) -> tuple[np.ndarray, np.ndarray]:
@@ -805,10 +805,12 @@ def direct_flux(
     return found
 
 
-def reference_member(families: list[np.ndarray], pixels: np.ndarray, place: np.ndarray) -> tuple[int, int] | None:
+def reference_member(
+    families: list[np.ndarray], pixels: np.ndarray, place: np.ndarray, size: int = TILE
+) -> tuple[int, int] | None:
     """(rate index, pixel index) of the member that fits the tile at the place on both axes with the smallest |a| + |b|
     and then the pixel nearest the place: the exact published track at the nearest pixel where that one fits."""
-    fits = fits_tile(families[0], pixels, (0, 0)) & fits_tile(families[1], pixels, (0, 0))
+    fits = fits_tile(families[0], pixels, (0, 0), size) & fits_tile(families[1], pixels, (0, 0), size)
     found = [
         (abs(RATES[k][0]) + abs(RATES[k][1]), float(np.hypot(*(pixels[m] - place))), k, m)
         for k, m in zip(*np.nonzero(fits), strict=True)
@@ -826,6 +828,7 @@ def read_family(
     images: tuple[Images, Images],
     kappa: float,
     fallback: bool = False,
+    size: int = TILE,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """One family of straight tracks at the place and at its translates on both time axes.
 
@@ -839,15 +842,15 @@ def read_family(
     pixels = place_pixels(place)
     center = np.rint(place).astype(int)
     nulls = [second_null(images[d], families[d], kappa) for d in (0, 1)]
-    at_place = fits_tile(families[0], pixels, (0, 0)) & fits_tile(families[1], pixels, (0, 0))
+    at_place = fits_tile(families[0], pixels, (0, 0), size) & fits_tile(families[1], pixels, (0, 0), size)
     rate, pixel = EXACT, center
-    fits_place = bool(fits_tile(np.stack([family[EXACT] for family in families]), center[None], (0, 0)).all())
+    fits_place = bool(fits_tile(np.stack([family[EXACT] for family in families]), center[None], (0, 0), size).all())
     if not fits_place and fallback:
-        nearest = reference_member(families, pixels, place)
+        nearest = reference_member(families, pixels, place, size)
         if nearest is not None:
             rate, pixel, fits_place = nearest[0], pixels[nearest[1]], True
     reference = np.stack([family[rate] for family in families])
-    offsets = translate_offsets(pixel[None], reference, displacement) if fits_place else []
+    offsets = translate_offsets(pixel[None], reference, displacement, size) if fits_place else []
     positions: list[tuple[int, Offset]] = [(d, offset) for d in (0, 1) for offset in [(0, 0), *offsets]]
 
     def snr(d: int, offset: Offset) -> np.ndarray:
@@ -857,7 +860,7 @@ def read_family(
     values = [snr(d, offset) for d, offset in positions] if fits_place else []
     members = at_place.copy()
     for (d, offset), found in zip(positions, values, strict=False):
-        members &= fits_tile(families[d], pixels, offset) & np.isfinite(found)
+        members &= fits_tile(families[d], pixels, offset, size) & np.isfinite(found)
     record: dict[str, Any] = {
         "read": bool(fits_place and members.any()),
         "total": members.size,
@@ -906,6 +909,7 @@ def evaluate_second(
     import blind_search_s19 as s19
 
     times = np.asarray(field["time"], np.float64)
+    size = field["flux"].shape[1]
     axis = reversed_axis(times)
     geometry = Geometry(wcs, times, table, row)
     speed = reversal_guard(table, 0.5 * float(times[0] + times[-1]), geometry.n0)
@@ -920,7 +924,7 @@ def evaluate_second(
     kept: dict[str, dict[str, Any]] = {}
     checks: list[list[dict[str, Any]]] = []
     for name, s in (("matched", sign), ("opposite", -sign)):
-        record, keep = read_family(geometry.place, times, s * shift, both, kappa, fallback=name == "matched")
+        record, keep = read_family(geometry.place, times, s * shift, both, kappa, fallback=name == "matched", size=size)
         record["sign"] = s
         families[name], kept[name] = record, keep
         if record["read"]:
@@ -954,7 +958,7 @@ def evaluate_second(
         for offset in keep["offsets"]:
             position = published_track + np.array(offset)
             inside = np.rint(position).astype(int)
-            placed = int(((inside >= 5) & (inside < TILE - 5)).all(1).sum())
+            placed = int(((inside >= 5) & (inside < size - 5)).all(1).sum())
             pixel = center + np.array(offset)
             base = direct_flux(both[0][2], both[0][1], track, pixel, split, kernel_sum)
             for factor in FACTORS:
@@ -1028,6 +1032,58 @@ def flux_cells(value: list[float] | None) -> tuple[str, str]:
     return ("-", "-") if value is None else (f"{value[0]:.4f}", f"{value[1]:.4f}")
 
 
+SECOND_COLUMNS = (
+    "sign",
+    "score",
+    "control_median",
+    "control_max",
+    "controls",
+    "at_or_above",
+    "level",
+    "forward_level",
+    "reverse_level",
+    "forward_median",
+    "reverse_median",
+    "reach_1.0",
+    "reach_0.7",
+    "reach_0.5",
+    "exact_reach_1.0",
+    "verdict",
+    "best_a",
+    "best_b",
+)
+
+
+def second_cells(
+    name: str, record: dict[str, Any], injected: list[dict[str, Any]]
+) -> tuple[tuple[Any, ...], dict[float, float | None]]:
+    """The cells of one read family under the second read's level, reach and verdict rules, in SECOND_COLUMNS order,
+    and its reach at each flux factor."""
+    score, values = record["score"], controls_of(record)
+    by_axis = {d: [c["score"] for c in record["controls"] if c["direction"] == d] for d in ("forward", "reverse")}
+    reach = {f: reaches(record, injected, f, "score") if name == "matched" else None for f in FACTORS}
+    exact = reaches(record, injected, 1.0, "exact_score") if name == "matched" else None
+    used = reach[1.0] if exact is not None and exact > 0 else None
+    cells = (
+        record["sign"],
+        f"{score:.3f}",
+        median_text(values),
+        f"{max(values):.3f}" if values else "-",
+        len(values),
+        level(score, values)[0] if values else "-",
+        level_text(score, values),
+        level_text(score, by_axis["forward"]),
+        level_text(score, by_axis["reverse"]),
+        median_text(by_axis["forward"]),
+        median_text(by_axis["reverse"]),
+        *(share_text(reach[f]) for f in FACTORS),
+        share_text(exact),
+        verdict(score, values, used),
+        *record["best_rate"],
+    )
+    return cells, reach
+
+
 def second_tables(out: Path) -> dict[str, str]:
     results = [json.loads(p.read_text()) for p in sorted((out / "second" / "scores").glob("*.json"))]
     verdicts, members, controls, injections, fluxes = [], [], [], [], []
@@ -1053,33 +1109,8 @@ def second_tables(out: Path) -> dict[str, str]:
             if not record["read"]:
                 continue
             score, values = record["score"], controls_of(record)
-            by_axis = {
-                d: [c["score"] for c in record["controls"] if c["direction"] == d] for d in ("forward", "reverse")
-            }
-            reach = {f: reaches(record, injected, f, "score") if name == "matched" else None for f in FACTORS}
-            exact = reaches(record, injected, 1.0, "exact_score") if name == "matched" else None
-            used = reach[1.0] if exact is not None and exact > 0 else None
-            verdicts.append(
-                (
-                    number,
-                    name,
-                    record["sign"],
-                    f"{score:.3f}",
-                    median_text(values),
-                    f"{max(values):.3f}" if values else "-",
-                    len(values),
-                    level(score, values)[0] if values else "-",
-                    level_text(score, values),
-                    level_text(score, by_axis["forward"]),
-                    level_text(score, by_axis["reverse"]),
-                    median_text(by_axis["forward"]),
-                    median_text(by_axis["reverse"]),
-                    *(share_text(reach[f]) for f in FACTORS),
-                    share_text(exact),
-                    verdict(score, values, used),
-                    *record["best_rate"],
-                )
-            )
+            cells, reach = second_cells(name, record, injected)
+            verdicts.append((number, name, *cells))
             if values and (name == "opposite" or (reach[1.0] is not None and reach[1.0] >= 0.5)):
                 ranks[name].append(midrank(score, values))
                 sizes[name].append(len(values))
@@ -1122,31 +1153,7 @@ def second_tables(out: Path) -> dict[str, str]:
         else:
             sets.append((name, 0, "-", "-"))
     return {
-        "verdicts.tsv": tsv(
-            (
-                "number",
-                "family",
-                "sign",
-                "score",
-                "control_median",
-                "control_max",
-                "controls",
-                "at_or_above",
-                "level",
-                "forward_level",
-                "reverse_level",
-                "forward_median",
-                "reverse_median",
-                "reach_1.0",
-                "reach_0.7",
-                "reach_0.5",
-                "exact_reach_1.0",
-                "verdict",
-                "best_a",
-                "best_b",
-            ),
-            verdicts,
-        ),
+        "verdicts.tsv": tsv(("number", "family", *SECOND_COLUMNS), verdicts),
         "members.tsv": tsv(
             (
                 "number",
@@ -1336,7 +1343,21 @@ def control_tables(out: Path) -> dict[str, str]:
         "reach",
         "verdict",
     )
-    return {"verdicts.tsv": tsv(header, cells)}
+    found = {"verdicts.tsv": tsv(header, cells)}
+    second = [json.loads(p.read_text()) for p in sorted((out / "control").glob("second-wd81*.json"))]
+    body = []
+    for result in second:
+        for name, record in result["families"].items():
+            kept = (result["size"], name, record["members"], record["total"], len(record["translates"]))
+            if not record["read"]:
+                body.append((*kept, "no", *("-" for _ in SECOND_COLUMNS)))
+                continue
+            check_null(0, record["null_check"])
+            body.append((*kept, "yes", *second_cells(name, record, result["injected"])[0]))
+    if body:
+        columns = ("size_px", "family", "members", "total", "translates", "read", *SECOND_COLUMNS)
+        found["second.tsv"] = tsv(columns, body)
+    return found
 
 
 def tables(out: Path) -> dict[str, str]:

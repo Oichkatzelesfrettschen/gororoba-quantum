@@ -3,6 +3,7 @@
 Usage, with BINNED the binned field of the CCD, CONES the retained Gaia cone folder of its 140 px tiles, TILES its
 tiles.json, DATA the folder that holds the retained TESS vectors and OUT the tables directory beside this file:
   python known_body_control.py run BINNED CONES TILES DATA OUT [SIZE]
+  python known_body_control.py second BINNED CONES TILES DATA OUT [SIZE]   the second read's reader on the same square
   python known_body_control.py size BINNED DATA         the smallest square that gives the family TRANSLATES translates
 
 The square is SIZE px on a side (84 without it), centered on the midpoint of the body's motion from the first
@@ -134,7 +135,7 @@ def cone_stars(cones: Path, tiles: Path, left: int, bottom: int, size: int) -> t
     return catalog, used
 
 
-def run(binned: Path, cones: Path, tiles: Path, data: Path, out: Path, size: int = SIZE) -> None:
+def run(binned: Path, cones: Path, tiles: Path, data: Path, out: Path, size: int = SIZE, second: bool = False) -> None:
     import torch
     from astropy.io import fits
 
@@ -153,7 +154,12 @@ def run(binned: Path, cones: Path, tiles: Path, data: Path, out: Path, size: int
         (radec[0, 0] - body["ra"]) * math.cos(math.radians(body["dec"])), radec[0, 1] - body["dec"]
     )
     catalog, used = cone_stars(cones, tiles, left, bottom, size)
-    result = rl.evaluate(field, wcs, catalog, row, None, table)
+    # The row's shift is the body's own motion from the first bin to the epoch, so the matched family takes sign 1.
+    result = (
+        rl.evaluate_second(field, wcs, catalog, row, 1, table)
+        if second
+        else rl.evaluate(field, wcs, catalog, row, None, table)
+    )
     result.update(
         body=BODY,
         row=row,
@@ -169,16 +175,18 @@ def run(binned: Path, cones: Path, tiles: Path, data: Path, out: Path, size: int
     )
     folder = out / "control"
     folder.mkdir(exist_ok=True)
-    (folder / ("wd81.json" if size == SIZE else f"wd81-{size}.json")).write_text(json.dumps(result, indent=1) + "\n")
-    print(BODY, f"S {result['primary']['score']:.3f}", f"{result['seconds']} s", flush=True)
+    name = "wd81.json" if size == SIZE else f"wd81-{size}.json"
+    (folder / (f"second-{name}" if second else name)).write_text(json.dumps(result, indent=1) + "\n")
+    found = result["families"]["matched"] if second else result["primary"]
+    print(BODY, f"S {found.get('score')}", f"{result['seconds']} s", flush=True)
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if len(args) == 3 and args[0] == "size":
         smallest(Path(args[1]), Path(args[2]))
-    elif len(args) in (6, 7) and args[0] == "run":
+    elif len(args) in (6, 7) and args[0] in ("run", "second"):
         binned, cones, tiles, data, out = (Path(a) for a in args[1:6])
-        run(binned, cones, tiles, data, out, int(args[6]) if len(args) == 7 else SIZE)
+        run(binned, cones, tiles, data, out, int(args[6]) if len(args) == 7 else SIZE, args[0] == "second")
     else:
         raise SystemExit(__doc__)

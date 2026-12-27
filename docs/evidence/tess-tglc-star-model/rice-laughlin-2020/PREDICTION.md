@@ -234,3 +234,26 @@ binned field.
   under the 15 px background.
 - Predicted (0.95): "confirms", with S between 8.5 and 11.5 and reach 0.8 or more.
 - Against the reader: a verdict other than "confirms", or S at or below the largest control.
+
+## Positive control: the second read's reader at 2010 WD81
+
+Written 2026-12-27T05:30Z, before the second read's reader runs on this body. The reader of the second read (straight tracks about
+the shift, tile-bounded null, seed 8010, injections at factors 1.0, 0.7 and 0.5, and its verdict function) reads
+2010 WD81 on the 142 px square of the first reader's control, with the same field, stars and vectors. No threshold
+and no verdict rule changes.
+
+- Code changed before this section: the side of the square passes through `fits_tile`, `reference_member`,
+  `read_family` and `evaluate_second` (84 px by default); the verdict cells of the second tables come from one shared
+  function, and the retained tables recompute byte for byte; `known_body_control.py second` runs the reader with
+  sign 1, because the control's shift is the body's own motion from the first bin to the epoch; the record binds to
+  `tables/control/second.tsv`.
+- Seen beforehand: the first reader's result on these pixels (S 9.89 above 21 controls, "confirms"), the blind
+  search's 10.9 to 11.2, and the geometry: place pixel (40.7, 71.4), shift (-60, 0); the exact straight track lies a
+  median 0.81 px and at most 1.07 px from the body's path, and the member (0, -2) a median 0.35 px; the matched
+  family keeps 1539 of 1755 members and fourteen translates.
+- The opposite family is not read on this square: its exact track through the place pixel leaves the 12 px margin
+  (204 px is the first even side on which both exact tracks fit). The criterion "matched half above opposite half"
+  is therefore not evaluable here, and its absence counts neither way.
+- Predicted (0.95): the matched family reads "confirms", S between 8 and 11.5, above every control; reach 1.00 at
+  factor 1.0 (0.9), 0.9 or more at factor 0.7 (0.85) and 0.8 or more at factor 0.5 (0.6).
+- Against the reader: a matched verdict other than "confirms", or S at or below the largest control.
