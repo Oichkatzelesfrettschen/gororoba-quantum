@@ -17,5 +17,11 @@ off-cone job-01, and among `qpu:belenos` results a mode held with zero clicks ap
    unit-efficiency threshold detectors is the identity on one-click states. **Falsifier:** a ratio outside that band
    in a pair whose same-policy control lies inside it.
 
+4. **Weight of each mode** (added after predictions 1 to 3 ran, before this read). Balancing is a factor on each
+   mode, whatever state the chip is in, so the three off-cone jobs of 2026-11-28 read it through their lost routing.
+   On mesh 29dc6ef8 the share of each mode that holds 0.005 or more, the two default jobs over the `[]` job, lies
+   between 1/1.3 and 1.3 on modes 22 and 23. **Falsifier:** either mode outside that band while the two default jobs
+   agree with each other inside it.
+
 **Stop rule.** If prediction 3 holds on every retained pair, the retained runs answer the question of the job and no job
 is written.
