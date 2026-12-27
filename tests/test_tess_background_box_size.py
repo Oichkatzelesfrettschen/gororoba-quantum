@@ -812,6 +812,31 @@ class Pilot(unittest.TestCase):
             ]
             self.assertEqual(wide, [])
 
+    def test_subset_with_places_writes_a_ccd_that_the_rule_commands_read_without_thresholds(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            out, held, fresh = Path(scratch) / "out", Path(scratch) / "held", Path(scratch) / "fresh"
+            held.mkdir()
+            self.reference(held)
+            self.search(out, "V4b7", math.e)
+            self.search(out, "V4", 1.0)
+            places = str(held / "injections-grid7-b15.tsv")
+            with mock.patch("builtins.print"):
+                for variant, size in (("V4b7", "7"), ("V4", "15")):
+                    with mock.patch.object(sys, "argv", ["x", "subset", str(out), variant, str(fresh), size, places]):
+                        bbs.main()
+                with mock.patch.object(sys, "argv", ["x", "paired", str(fresh)]):
+                    bbs.main()
+                with mock.patch.object(sys, "argv", ["x", "paired", str(fresh), "--check"]):
+                    bbs.main()
+            self.assertEqual(
+                sorted(p.name for p in fresh.glob("*-b7.tsv")),
+                ["injections-grid7-b7.tsv", "reverse-core-maxima-b7.tsv"],
+            )
+            self.assertFalse((fresh / "pilot").exists())
+            row = (fresh / "paired-core.tsv").read_text().splitlines()[1].split("\t")
+            # Scores rise by e and e squared on the two cores over unchanged reversed maxima: a gain of 1.5 +- 0.5.
+            self.assertEqual(row[:6], ["7", "2", "2", "+1.5000", "0.5000", "+3.00"])
+
     def test_subset_refuses_an_output_without_a_pass(self) -> None:
         with tempfile.TemporaryDirectory() as scratch, self.assertRaisesRegex(ValueError, "grid7"):
             bbs.subset(Path(scratch), "V4b13", [])

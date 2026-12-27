@@ -8,7 +8,7 @@ Usage: python background_box_size.py faint ENGINE_ARGS...
        python background_box_size.py paired TABLES [--check]
        python background_box_size.py calibrate TABLES [--check]
        python background_box_size.py missing TABLES [--check]
-       python background_box_size.py subset OUT VARIANT TABLES SIZE
+       python background_box_size.py subset OUT VARIANT TABLES SIZE [PLACES]
        python background_box_size.py pilot TABLES [--check]
 
 faint runs blind_search_ccd.py with the grid7 flux factors FAINT in place of its own, which every box size recovers
@@ -55,7 +55,9 @@ of paired-core.tsv with the injections that lack a positive score at one size or
 conventions of missing(). subset writes, for the cores a search of some cores
 left in OUT under VARIANT, TABLES/pilot/injections-grid7-bSIZE.tsv and TABLES/pilot/reverse-core-maxima-bSIZE.tsv:
 the peak of an injection is the largest snr peak of the grid7 pass within NEAR_IN pixels of its place, as admit3
-takes it. pilot writes TABLES/pilot/pilot-gain.tsv, the net gain of every pilot size over the retained reference and
+takes it. With PLACES, an injections table whose places are the grid7 lattice, it writes the two tables into TABLES
+itself: a CCD read by this command alone, which paired, calibrate and missing then read without threshold tables.
+pilot writes TABLES/pilot/pilot-gain.tsv, the net gain of every pilot size over the retained reference and
 over the retained LIFTED size on the pilot's cores, with the effect a one-sided test at 0.05 detects with power 0.8, and
 TABLES/pilot/pilot-controls.tsv, the pilot sizes TABLES also holds against those retained tables value by value; the
 command exits nonzero where a control value differs or the run holds no control.
@@ -530,10 +532,10 @@ def missing(tables: dict[int, Size]) -> str:
     against the next larger size); the injections only the box scores, only the other size scores, and neither;
     net_gain and t as paired-core.tsv gives them; gain_by_injection, the same gain with every paired injection
     weighted alike in place of every core; gain_floor and t_floor under filled_gains with lone at the smallest
-    positive score the box's table prints (floor); tip_score, the largest lone, stepping down from floor over the
-    multiples of TIP_STEP to TIP_LOWEST, at which t falls under the bar (none: no injection takes lone, or t_floor is under the bar
-    already; under: t holds the bar down to TIP_LOWEST). The floor is the smallest score of a table and not the end of
-    the list of the injection's core, which the retained tables do not hold."""
+    positive score the box's table prints (floor); tip_score, the largest lone at which t falls under the bar,
+    stepping down from floor over the multiples of TIP_STEP to TIP_LOWEST (none: no injection takes lone, or t_floor
+    is under the bar already; under: t holds the bar down to TIP_LOWEST). The floor is the smallest score of a table
+    and not the end of the list of the injection's core, which the retained tables do not hold."""
     pairs = pair_gains(tables)
     family = sorted({a for a, b in pairs if b == REFERENCE})
     wanted = [(s, REFERENCE) for s in family] + list(itertools.pairwise(family))
@@ -810,6 +812,12 @@ def faint(args: list[str]) -> None:
     engine.main()
 
 
+def rule_sizes(folder: Path) -> dict[int, Size]:
+    """The sizes of a tables folder for the rule commands: load, or, for a folder without a threshold table (a CCD
+    that subset alone read), its injections and reversed core maxima."""
+    return load(folder) if any(folder.glob("thresholds-b*.tsv")) else pilot_sizes(folder)
+
+
 RULE_TABLES = {
     "paired": ("paired-core.tsv", paired),
     "calibrate": ("rule-calibration.tsv", calibration),
@@ -863,18 +871,20 @@ def main() -> None:
         print(text, end="")
     elif command in RULE_TABLES and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
         name, build = RULE_TABLES[command]
-        text = build(load(Path(args[0])))
+        text = build(rule_sizes(Path(args[0])))
         if not args[1:]:
             (Path(args[0]) / name).write_text(text)
         elif (Path(args[0]) / name).read_text() != text:
             raise SystemExit(f"{name} differs from its recomputation")
         print(text, end="")
-    elif command == "subset" and len(args) == 4:
+    elif command == "subset" and len(args) in (4, 5):
         tables, size = Path(args[2]), int(args[3])
-        injections, maxima = subset(Path(args[0]), args[1], read(tables / f"injections-grid7-b{REFERENCE}.tsv"))
-        (tables / "pilot").mkdir(exist_ok=True)
-        (tables / "pilot" / f"injections-grid7-b{size}.tsv").write_text(injections)
-        (tables / "pilot" / f"reverse-core-maxima-b{size}.tsv").write_text(maxima)
+        places = Path(args[4]) if args[4:] else tables / f"injections-grid7-b{REFERENCE}.tsv"
+        folder = tables if args[4:] else tables / "pilot"
+        injections, maxima = subset(Path(args[0]), args[1], read(places))
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"injections-grid7-b{size}.tsv").write_text(injections)
+        (folder / f"reverse-core-maxima-b{size}.tsv").write_text(maxima)
     elif command == "pilot" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
         folder = Path(args[0]) / "pilot"
         for name, text in pilot(load(Path(args[0])), pilot_sizes(folder)).items():

@@ -247,6 +247,49 @@ class RankMarginTests(unittest.TestCase):
 class CcdOptionTests(unittest.TestCase):
     def tearDown(self) -> None:
         b.set_ccd(4)
+        b.set_camera(1)
+
+    def test_camera_is_one_to_four_and_one_by_default(self) -> None:
+        self.assertEqual(b.CAMERA, 1)
+        b.set_camera("3")
+        self.assertEqual(b.CAMERA, 3)
+        for bad in ("0", "5", "x", ""):
+            with self.assertRaises(SystemExit):
+                b.set_camera(bad)
+
+    def test_binned_directory_must_belong_to_the_selected_camera(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            b.set_camera(3)
+            with self.assertRaisesRegex(SystemExit, "camera 3 CCD 4"):
+                b.check_field(folder)  # a legacy directory counts as camera 1
+            Path(folder, "field.json").write_text(json.dumps({"sector": 19, "camera": 3, "ccd": 4}))
+            b.check_field(folder)
+            b.set_camera(1)
+            with self.assertRaisesRegex(SystemExit, "holds sector 19 camera 3 CCD 4, not camera 1 CCD 4"):
+                b.check_field(folder)
+
+    def test_the_frames_and_the_known_bodies_follow_the_camera(self) -> None:
+        b.set_camera(3)
+        b.set_ccd(2)
+        self.assertEqual(b.known_path().parent.name, "blind-s19-cam3-ccd2")
+        with tempfile.TemporaryDirectory() as folder:
+            for camera in (1, 3):
+                Path(folder, f"tess2019332135924-s0019-{camera}-2-0164-s_ffic.fits").write_bytes(b"")
+            seen: list[Path] = []
+
+            def frames(paths: list[Path], out: Path) -> str:
+                seen.extend(paths)
+                return "record"
+
+            with mock.patch.object(b, "bin_frames", side_effect=frames), mock.patch("builtins.print"):
+                b.bin_cmd(folder, folder)
+            self.assertEqual([p.name for p in seen], ["tess2019332135924-s0019-3-2-0164-s_ffic.fits"])
+            self.assertEqual(json.loads(Path(folder, "field.json").read_text()), {"sector": 19, "camera": 3, "ccd": 2})
+        with (
+            mock.patch.object(sys, "argv", ["x", "compare", "a", "b", "--camera", "3"]),
+            self.assertRaisesRegex(SystemExit, "camera 1"),
+        ):
+            b.main()
 
     def test_option_parsing(self) -> None:
         self.assertEqual(b.take_option(["a", "--ccd", "3", "b"], "--ccd"), ("3", ["a", "b"]))
