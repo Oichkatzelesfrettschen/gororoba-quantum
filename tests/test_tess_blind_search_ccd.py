@@ -38,6 +38,43 @@ def _cuda() -> bool:
     return bool(torch.cuda.is_available())
 
 
+class OrbitWindowTests(unittest.TestCase):
+    def test_perturbation_stays_inside_its_orbit(self):
+        times = np.arange(120) / 8.0
+        times[60:] += 0.5
+        cube = np.sin(np.arange(120 * 9).reshape(120, 3, 3) / 20)
+        changed = cube.copy()
+        changed[60:] += 7.0
+
+        def read(image, name):
+            return b.stage3_background(image, times, name)[0]
+
+        with (
+            mock.patch.object(b, "window_clean", return_value=b.clean_cube),
+            mock.patch.object(b, "column_median_subtract", side_effect=lambda x: x),
+            mock.patch.object(b, "box_median_subtract", side_effect=lambda x, h: x),
+        ):
+            closed = read(cube, "V4-closed")
+            original = read(cube, "V4")
+            np.testing.assert_array_equal(closed[:60], read(changed, "V4-closed")[:60])
+            self.assertGreater(np.nanmax(abs(original[:60] - read(changed, "V4")[:60])), 1.0)
+            self.assertGreater(np.isfinite(original).sum(), np.isfinite(closed).sum())
+            self.assertTrue(np.isfinite(closed[30]).all())
+            self.assertTrue(np.isnan(closed[59:61]).all())
+
+    def test_options_have_distinct_folders_and_one_order(self):
+        paths = {
+            b.search_prefix("stage3", "V4b7" + weight + window + null)
+            for weight in ("", "-weighted")
+            for window in ("", "-closed")
+            for null in ("", "-shell", "-balanced")
+        }
+        self.assertEqual(len(paths), 12)
+        for name in ("V4-closed-weighted", "V4-weighted-weighted", "V2k30-closed", "V4-shell-weighted"):
+            with self.assertRaises(ValueError):
+                b.check_variant(name)
+
+
 class StratifiedTests(unittest.TestCase):
     def test_same_background_and_distinct_paths(self):
         for suffix in ("-shell", "-balanced"):

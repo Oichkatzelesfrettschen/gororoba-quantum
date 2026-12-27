@@ -4,8 +4,9 @@ Options, anywhere after the command: --ccd N selects CCD 1 to 4 and --camera N c
 writes BINNED/field.json, and every command that reads BINNED refuses a directory of another camera or CCD; compare
 reads the stage 1 tiles, which are of camera 1); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; V4bN is V4 with a box median of N by N
-pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21). Append -shell to V4 or V4bN for a null per
-distance shell, or -balanced to pool those same tracks. Each nondefault variant keeps its passes in
+pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21). For V4 or V4bN append any of the following in
+order. Use -weighted for inverse frame variance, -closed for separate temporal windows per orbit, and -shell
+for a null per distance shell or -balanced to pool those same tracks. Each nondefault variant keeps its passes in
 OUT/search3-V-MODE; --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
 prepare the next core on a worker thread while the GPU scores the current one.
 
@@ -71,6 +72,7 @@ from tess.blind_search import (  # noqa: E402
     score_images,
     shift_sum,
     velocity_grid,
+    weighted_score_images,
 )
 from tess.ffi_field import bin_frames, frame_wcs, square  # noqa: E402
 from tess.field_reader import read_field  # noqa: E402
@@ -1344,9 +1346,11 @@ def temporal_modes_subtract(residual, k):
 
 def check_variant(variant):
     """The variant name, or ValueError when stage3_background has no such background."""
-    base, sep, suffix = variant.partition("-")
+    base = variant.split("-")[0]
+    suffix = variant[len(base) :]
+    usable = base == "V4" or base.startswith("V4b")
     if not VARIANTS.fullmatch(base) or (
-        sep and (suffix not in ("shell", "balanced") or not (base == "V4" or base.startswith("V4b")))
+        suffix and (not usable or not re.fullmatch(r"(?:-weighted)?(?:-closed)?(?:-shell|-balanced)?", suffix))
     ):
         raise ValueError(f"unknown background variant {variant}")
     return variant
@@ -1367,12 +1371,24 @@ def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
     PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes, and V4bN is V4 with an N by N box
     median."""
-    variant = check_variant(variant).partition("-")[0]
+    variant, *options = check_variant(variant).split("-")
     clean = window_clean()
     if variant == "V4" or variant.startswith(("V4k", "V4b")):
-        residual, _ = clean(
-            cube, times, t_max_days=3.0, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
-        )
+
+        def temporal(part):
+            return clean(
+                cube[part],
+                times[part],
+                t_max_days=3.0,
+                min_side_samples=MIN_SIDE_SAMPLES,
+                variance_floor=VARIANCE_FLOOR,
+            )[0]
+
+        if "closed" in options:
+            split = int(np.argmax(np.diff(times))) + 1
+            residual = np.concatenate((temporal(slice(split)), temporal(slice(split, None))))
+        else:
+            residual = temporal(slice(None))
     else:
         residual, _ = clean(cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR)
     if variant in ("V4", "V4w"):
@@ -1591,7 +1607,10 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
             cube, times, min_side_samples=MIN_SIDE_SAMPLES, variance_floor=VARIANCE_FLOOR
         )
     f, w = matched_filter(residual, variance, centre_kernel(grid), workers=MATCHED_FILTER_WORKERS)
-    u = score_images(f, w)
+    if detector == "stage3" and "weighted" in (variant or BACKGROUND3).split("-"):
+        u, f, w = weighted_score_images(f, w)
+    else:
+        u = score_images(f, w)
     span = float(times[-1] - times[0])
     trials, seen = [], set()
     for delta in distance_grid():
@@ -1636,9 +1655,9 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
     trials = prep.trials
     shift_list = [shifts for *_, shifts in trials]
     maps = engine(gpu, shift_list, prep.window, huber_kappa(), s19.MIN_COVERAGE * len(prep.times), shell_of=prep.shells)
-    suffix = (variant or BACKGROUND3).partition("-")[2] if detector == "stage3" else ""
-    if suffix:
-        check_variant(variant)
+    options = check_variant(variant or BACKGROUND3).split("-")[1:] if detector == "stage3" else []
+    stratified = "shell" in options or "balanced" in options
+    if stratified:
         null_mean, null_scale = stratified_null(
             gpu,
             shift_list,
@@ -1646,7 +1665,7 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
             huber_kappa(),
             s19.MIN_COVERAGE * len(prep.times),
             prep.shells,
-            balanced=suffix == "balanced",
+            balanced="balanced" in options,
         )
         maps.update(normalized_winners(maps, null_mean, null_scale))
     elif detector == "stage3":
@@ -1667,7 +1686,7 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
         "orbit1\torbit2\tshare1\n"
     ]
     statistics = (("robust", "trial_r", "plain_at_r"), ("plain", "trial_p", "robust_at_p"))
-    if suffix:
+    if stratified:
         statistics = (("snr", "trial_snr", "robust_snr"), *statistics)
     elif detector == "stage3":
         statistics = (("snr", "trial_r", "robust"), *statistics)
@@ -1706,7 +1725,7 @@ def search_prepared(prep, out, mode, i, j, detector="stage2", variant=None):
                 )
         (folder / f"shells-core-{i}-{j}.tsv").write_text("".join(shell_lines))
     calibration = {}
-    if suffix:
+    if stratified:
         calibration = dict(null_mean=null_mean, null_scale=null_scale, snr=maps["snr"], trial_snr=maps["trial_snr"])
     np.savez_compressed(
         folder / f"core-{i}-{j}.npz",

@@ -134,6 +134,25 @@ def matched_filter(
 
 def score_images(f: np.ndarray, w: np.ndarray, c: float = HUBER_C) -> np.ndarray:
     """Per-bin Huber score images psi(z / s) sqrt(W), with z = F / sqrt(W) and s the 1.4826 MAD of z over the frame."""
+    return _score_and_scale(f, w, c)[0]
+
+
+def weighted_score_images(
+    f: np.ndarray, w: np.ndarray, c: float = HUBER_C
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Frame-adjusted clipped numerator, plain numerator and precision for the same stack and null."""
+    if f.shape != w.shape or f.ndim != 3:
+        raise ValueError("expected two cubes of one shape")
+    valid = (w > 0) & np.isfinite(w) & np.isfinite(f)
+    w = np.where(valid, w, 0.0)
+    f = np.where(valid, f, 0.0)
+    u, inverse = _score_and_scale(f, w, c)
+    precision = inverse**2
+    return u * inverse, f * precision, w * precision
+
+
+def _score_and_scale(f: np.ndarray, w: np.ndarray, c: float) -> tuple[np.ndarray, np.ndarray]:
+    inverse = np.zeros((len(f), 1, 1), dtype=np.float64)
     u = np.zeros(f.shape, dtype=np.float64)
     for index in range(f.shape[0]):
         ok = w[index] > 0
@@ -145,7 +164,8 @@ def score_images(f: np.ndarray, w: np.ndarray, c: float = HUBER_C) -> np.ndarray
         if not (math.isfinite(scale) and scale > 0):
             continue
         u[index][ok] = np.clip(z / scale, -c, c) * root
-    return u
+        inverse[index] = 1.0 / scale
+    return u, inverse
 
 
 def shift_sum(images: np.ndarray, dx: Sequence[int] | np.ndarray, dy: Sequence[int] | np.ndarray) -> np.ndarray:
