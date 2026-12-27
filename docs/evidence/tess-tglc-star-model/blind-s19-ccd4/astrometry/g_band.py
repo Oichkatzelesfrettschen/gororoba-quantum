@@ -3,6 +3,7 @@
 g_band.py EVIDENCE_DIR FRAMES_WORK
 """
 
+import csv
 import sys
 from pathlib import Path
 
@@ -13,7 +14,14 @@ import blind_s19_ccd4_astrometry as a
 
 if __name__ == "__main__":
     w = Path(sys.argv[2])
-    K = {"2021": (1.24, 1.33), "2022": (1.39, 1.53), "2023": (1.52, 1.28), "2024": (1.21, 1.44), "2025": (1.42, 1.42)}
+    here = Path(__file__).resolve().parent
+    K = {}
+    with (here / "inject-cells.tsv").open() as f:
+        cells = list(csv.DictReader(f, delimiter="\t"))
+    for y in a.YEARS:
+        mine = [r for r in cells if r["season"] == y]
+        miss = np.array([[float(r["x"]) - float(r["body_x"]), float(r["y"]) - float(r["body_y"])] for r in mine])
+        K[y] = np.sqrt((miss**2).mean(0)) * np.median([float(r["S"]) for r in mine])
     D = []
     for y in a.YEARS:
         rows = a.load_rows(w, y)
@@ -44,7 +52,17 @@ if __name__ == "__main__":
         )
         if sg > max(null):
             D.append((d[0], e[0], d[1], e[1]))
-    D.append((-0.48, 1.4 / 5.57, -0.12, 1.4 / 5.57))
+    known = {}
+    for line in (here / "known-body.txt").read_text().splitlines():
+        if line[:2] in ("r:", "g:"):
+            words = line.split()
+            known[line[0]] = (
+                float(words[words.index("S") + 1]),
+                float(words[words.index("at") + 1]),
+                float(words[words.index("at") + 2]),
+            )
+    one = np.mean(list(K.values())) * np.hypot(1 / known["g"][0], 1 / known["r"][0])
+    D.append((known["g"][1] - known["r"][1], one, known["g"][2] - known["r"][2], one))
     D = np.array(D)
     for i, n in ((0, "east"), (2, "north")):
         ww = 1 / D[:, i + 1] ** 2

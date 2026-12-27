@@ -1,6 +1,8 @@
 """One orbit with the planets' pull through eight ZTF seasons, then Pan-STARRS1 as a test it has not seen.
 
-    fit_orbit.py ZTF_WORK CUTOUTS_WORK OUT
+    fit_orbit.py ZTF_WORK CUTOUTS_WORK OUT [FRAMES_WORK]
+
+With FRAMES_WORK, the images of 2021 to 2025, each season enters with its r images alone.
 
 After the opening; no prediction precedes it. The three seasons of 2018 to 2021 are measured by the code of the five
 new ones. FLOOR is added in squares to each error for what the injected bodies cannot show.
@@ -70,11 +72,24 @@ def new_seasons():
     return out
 
 
-def main(work, cutouts, out):
+def red_place(work, frames, year, old, point):
+    """A season's place from its r images alone; the error grows as the ratio of S."""
+    source = work if year in old else frames
+    rows = old.get(year) or a.load_rows(frames, year)
+    corner, _ = a.track(np.array([float(r["btjd"]) for r in rows]))
+    top, weight, epoch, _ = a.season_map(source, [r for r in rows if r["filtercode"] == "zr"], np.zeros((0, 2)), corner)
+    s, x, y, _ = a.peak(top, weight, (0.0, 0.0))
+    return epoch, s, np.array([x, y]), point[3] * point[1] / s
+
+
+def main(work, cutouts, out, frames=None):
+    red = frames is not None
     old, points = old_seasons(work), {}
     for year, rows in old.items():
         points[year] = measured(work, year, rows)
     points |= new_seasons()
+    if red:
+        points = {y: red_place(work, frames, y, old, p) for y, p in points.items()}
     middle = np.median(a.sample(), 0)
     corners, unit = {}, a.sample().std(0)
     for year, (epoch, *_) in points.items():
@@ -116,8 +131,8 @@ def main(work, cutouts, out):
         n = n0 + spot[0] * east + spot[1] * north
         ra, dec = a.seasons.degrees((n / np.linalg.norm(n))[None])
         left = base[year] + offset - place(state, year)
-        print(f"{year}\t{epoch:.2f}\t{s:.2f}\t{ra[0]:.6f}\t{dec[0]:.6f}", end="\t")
-        print("\t".join(f"{v:.2f}" for v in (*np.hypot(error, FLOOR), *left)))
+        print(f"{year}\t{epoch:.5f}\t{s:.2f}\t{ra[0]:.7f}\t{dec[0]:.7f}", end="\t")
+        print("\t".join(f"{v:.3f}" for v in (*np.hypot(error, FLOOR), *left)))
     rng = np.random.default_rng(a.seasons.seed(DRAWS_AT))
     draws = rng.multivariate_normal(state, cov, 400, method="svd")
     axis = np.array([a.seasons.elements(d) for d in draws])
@@ -175,4 +190,4 @@ def held_out(cutouts, state, draws):
 
 
 if __name__ == "__main__":
-    main(*(Path(v) for v in sys.argv[1:4]))
+    main(*(Path(v) for v in sys.argv[1:5]))

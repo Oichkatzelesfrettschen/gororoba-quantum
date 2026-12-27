@@ -1,0 +1,23 @@
+eight seasons: chi-square 8.4 on 10 degrees of freedom, p 0.59
+season	epoch_btjd	S	ra	dec	error_east	error_north	residual_east	residual_north
+2018	1405.90668	16.91	75.6307237	39.6063128	0.129	0.131	0.120	0.002
+2019	1814.07976	9.32	77.0033502	39.7786342	0.183	0.198	-0.195	-0.124
+2020	2171.69846	11.80	79.6239320	39.7911027	0.162	0.153	-0.153	0.136
+2021	2536.55561	9.92	82.0373462	39.7555442	0.160	0.168	0.011	-0.040
+2022	2880.28156	13.97	84.9171414	39.5850787	0.138	0.147	0.004	0.004
+2023	3259.26567	13.33	87.0322718	39.5099134	0.152	0.141	0.040	-0.093
+2024	3647.97068	11.38	88.8101694	39.3983028	0.148	0.162	0.199	0.105
+2025	3971.05856	9.69	92.0951624	38.9874046	0.176	0.179	-0.216	-0.028
+a au 39.39581 +- 0.00815
+e 0.10784 +- 0.00015
+i deg 16.79257 +- 0.00006
+q au 35.14720 +- 0.00156
+without 2018: a 39.4089, that season misses by 0.80 0.00
+without 2019: a 39.4025, that season misses by -0.33 -0.14
+without 2020: a 39.3979, that season misses by -0.20 0.17
+without 2021: a 39.3957, that season misses by 0.01 -0.04
+without 2022: a 39.3961, that season misses by 0.01 0.00
+without 2023: a 39.3962, that season misses by 0.05 -0.12
+without 2024: a 39.3798, that season misses by 0.54 0.11
+without 2025: a 39.3885, that season misses by -0.76 0.04
+Pan-STARRS1 on that orbit: S 16.57 with no offset, 18.40 at 0.25 0.00 arcsec; the orbit's own error there 0.63 to 2.03
