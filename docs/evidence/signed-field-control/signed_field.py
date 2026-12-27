@@ -7,7 +7,7 @@ angle is measured from north through east to the receding side; sky offsets come
 from the header's WCS through astropy, so a header that mirrors the columns changes
 the offsets the fit uses. The model is a tanh rotation curve projected through an
 inclination, convolved with a Gaussian beam in flux-weighted form, sampled through a
-mask, and fitted with scipy.optimize.least_squares over eight starting position angles.
+mask, and fitted with scipy.optimize.least_squares over four starting position angles.
 
 Seeds: disk k takes the uint16 value at index k of the ANU QRNG draw
 docs/evidence/anu_qrng/draw-2026-12-27T230831Z.json; the code holds no seed literal.
@@ -142,7 +142,7 @@ def fit_disk(
     north: np.ndarray,
     sigma: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Least-squares fit of the five parameters, eight starting position angles, the best cost kept."""
+    """Least-squares fit of the five parameters, four starting position angles, the best cost kept."""
     kernel = beam_kernel(beam_fwhm)
     valid = ~mask
     obs = data[valid]

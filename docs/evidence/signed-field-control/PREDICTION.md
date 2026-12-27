@@ -72,3 +72,12 @@ Supersedes the step-D line above for the real run; the original text stays as re
 - Limit recorded in advance: the on-sky X and Y of SPX_SKYCOO are taken as east and north offsets (the RA-offset
   reading). Both fields use the same axes, so the agreement test cannot detect a mirrored axis convention; it tests
   internal consistency only.
+
+## Second addendum: noise area, before disks 100 to 199 are drawn
+
+Check C failed: 4 of 100. The noise is smooth over the beam, and the fit counts every pixel as independent. Widening
+each error by sqrt(0.7 x 4 pi s^2 + 0.3), s the beam's Gaussian width in pixels, gives 71 of 100 within one error and
+96 within two. That reading was exploratory, on the disks that raised the question.
+
+Prediction for disks 100 to 199 of the same draw, fitted once: 58 to 80 within one widened error and at least 90 within
+two; as fitted, at most 15 within one. Outside those bands the explanation is refused or incomplete.
