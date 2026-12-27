@@ -1,5 +1,10 @@
 {
+  "draw_sha256": {
+    "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json": "5a58f1704f4203bddcc953c5c5ef5cc62c045576f473a0563d27ffac290e3f51"
+  },
+  "joint_prediction_holds": false,
   "original_sha256": "36b74e1ecdbc65b3b4726cad72c16abec7659af80023dea52241d875d4d93795",
+  "prediction_sha256": "fe794bf9f863938a45d97fcfd58e256df9f2b55deaaeea2334004e18124ef812",
   "samples": [
     {
       "fourth_power": true,
@@ -56428,42 +56433,46 @@
   },
   "summary": {
     "7": {
-      "difference": 0.005880323648666752,
+      "difference": 0.0058803236,
       "exploratory_rounded_mean": 0.577,
       "fresh_defined": 1000,
-      "fresh_mean": 0.571449524662,
-      "fresh_standard_error": 0.0018532755794447558,
+      "fresh_mean": 0.5714495247,
+      "fresh_standard_error": 0.0018532756,
       "fresh_undefined": 0,
       "interval_direction": "inconclusive",
       "original_defined": 300,
-      "original_mean": 0.5655692010133333,
-      "original_standard_error": 0.003429519163124042,
+      "original_mean": 0.565569201,
+      "original_standard_error": 0.0034295192,
       "original_undefined": 0,
+      "predecessor_parity_controls": 2,
       "prediction_holds": false,
       "shared_supports": 0,
-      "welch_interval_97_5_percent": [
-        -0.0028843063043301753,
-        0.01464495360166368
-      ]
+      "welch_interval": [
+        -0.0028843063,
+        0.0146449536
+      ],
+      "welch_nominal_level": 0.975
     },
     "8": {
-      "difference": 0.0046757332529999696,
+      "difference": 0.0046757333,
       "exploratory_rounded_mean": 0.58,
       "fresh_defined": 1000,
-      "fresh_mean": 0.577334225843,
-      "fresh_standard_error": 0.0013573798995434724,
+      "fresh_mean": 0.5773342258,
+      "fresh_standard_error": 0.0013573799,
       "fresh_undefined": 0,
       "interval_direction": "inconclusive",
       "original_defined": 300,
-      "original_mean": 0.57265849259,
-      "original_standard_error": 0.00232196408206265,
+      "original_mean": 0.5726584926,
+      "original_standard_error": 0.0023219641,
       "original_undefined": 0,
+      "predecessor_parity_controls": 2,
       "prediction_holds": true,
       "shared_supports": 0,
-      "welch_interval_97_5_percent": [
-        -0.0013702686333368326,
-        0.010721735139336771
-      ]
+      "welch_interval": [
+        -0.0013702686,
+        0.0107217351
+      ],
+      "welch_nominal_level": 0.975
     }
   }
 }

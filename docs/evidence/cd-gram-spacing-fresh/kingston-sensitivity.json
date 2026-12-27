@@ -1,44 +1,40 @@
 {
   "comparisons": {
     "both": {
-      "fixed_specific_exceeds_random_specific": true,
-      "twice_restricted_likelihood_gain": 16.73291785
+      "fixed_placement_variance_exceeds_random": true,
+      "twice_restricted_likelihood_gain": 52.24760383
     },
     "restricted": {
-      "fixed_specific_exceeds_random_specific": true,
+      "fixed_placement_variance_exceeds_random": true,
       "twice_restricted_likelihood_gain": 0.0
     },
     "shared": {
-      "exceeds_one_parameter_boundary_cutoff": false,
-      "exceeds_one_parameter_interior_cutoff": false,
-      "fixed_specific_exceeds_random_specific": true,
-      "twice_restricted_likelihood_gain": 0.67122078
+      "fixed_placement_variance_exceeds_random": true,
+      "twice_restricted_likelihood_gain": 3.50301552
     },
     "slope": {
-      "exceeds_one_parameter_boundary_cutoff": true,
-      "exceeds_one_parameter_interior_cutoff": true,
-      "fixed_specific_exceeds_random_specific": true,
-      "twice_restricted_likelihood_gain": 15.87964049
+      "fixed_placement_variance_exceeds_random": true,
+      "twice_restricted_likelihood_gain": 48.10420224
     }
   },
   "models": {
     "both": {
       "conditional_intervals": [
         [
-          10.200689,
-          11.6538494
+          9.9131046,
+          11.9060926
         ],
         [
-          0.3787803,
-          1.6654067
+          -0.3306352,
+          2.3737408
         ],
         [
-          0.1402597,
-          1.5129315
+          -0.0838003,
+          1.7501587
         ],
         [
-          -1.3925329,
-          -0.5143891
+          -2.315959,
+          0.4265816
         ]
       ],
       "fixed_effect_names": [
@@ -48,19 +44,21 @@
         "echo_by_random_frames"
       ],
       "fixed_effects": [
-        10.9272692,
-        1.0220935,
-        0.8265956,
-        -0.953461
+        10.9095986,
+        1.0215528,
+        0.8331792,
+        -0.9446887
       ],
-      "negative_restricted_log_likelihood": 13.3671167447,
+      "largest_component_spread_across_starts": 3.6e-06,
+      "negative_restricted_log_likelihood": -4.390226243,
       "variance": {
-        "additional_residual": 0.159271,
+        "additional_residual": 0.0696009,
         "frame": 0.0,
-        "placement_echo": 0.3662567,
-        "placement_fixed": 0.4792668,
-        "placement_random": 0.0,
-        "shared_placement": 0.0247004
+        "placement_cross_covariance": 0.1273824,
+        "placement_echo_fixed": 2.2456096,
+        "placement_echo_random": 0.0099134,
+        "placement_fixed": 0.6596029,
+        "placement_random": 0.0246001
       },
       "variance_profile_intervals_nominal": {}
     },
@@ -95,6 +93,7 @@
         0.8325605,
         -0.951381
       ],
+      "largest_component_spread_across_starts": 1.609e-05,
       "negative_restricted_log_likelihood": 21.7335756708,
       "variance": {
         "additional_residual": 0.2517704,
@@ -107,20 +106,20 @@
     "shared": {
       "conditional_intervals": [
         [
-          10.2428448,
-          11.6250649
+          10.185625,
+          11.6819332
         ],
         [
-          0.6121495,
-          1.4262793
+          0.6138327,
+          1.4225074
         ],
         [
-          0.120094,
-          1.5366183
+          0.167487,
+          1.4787592
         ],
         [
-          -1.4452558,
-          -0.4538382
+          -1.4371613,
+          -0.4525877
         ]
       ],
       "fixed_effect_names": [
@@ -130,38 +129,39 @@
         "echo_by_random_frames"
       ],
       "fixed_effects": [
-        10.9339549,
-        1.0192144,
-        0.8283561,
-        -0.949547
+        10.9337791,
+        1.0181701,
+        0.8231231,
+        -0.9448745
       ],
-      "negative_restricted_log_likelihood": 21.3979652829,
+      "largest_component_spread_across_starts": 2.9e-07,
+      "negative_restricted_log_likelihood": 19.9820679106,
       "variance": {
-        "additional_residual": 0.2480291,
+        "additional_residual": 0.2424763,
         "frame": 0.0,
-        "placement_fixed": 0.4848459,
-        "placement_random": 0.0,
-        "shared_placement": 0.0234402
+        "placement_cross_covariance": 0.1232675,
+        "placement_fixed": 0.6166952,
+        "placement_random": 0.0246392
       },
       "variance_profile_intervals_nominal": {}
     },
     "slope": {
       "conditional_intervals": [
         [
-          10.1366106,
-          11.7173121
+          9.9130603,
+          11.9079682
         ],
         [
-          0.378254,
-          1.6664235
+          -0.3328653,
+          2.3796581
         ],
         [
-          0.0566701,
-          1.6053707
+          -0.1813724,
+          1.8580889
         ],
         [
-          -1.3964026,
-          -0.5144995
+          -2.3254518,
+          0.4218842
         ]
       ],
       "fixed_effect_names": [
@@ -171,30 +171,29 @@
         "echo_by_random_frames"
       ],
       "fixed_effects": [
-        10.9269614,
-        1.0223388,
-        0.8310204,
-        -0.955451
+        10.9105142,
+        1.0233964,
+        0.8383582,
+        -0.9517838
       ],
-      "negative_restricted_log_likelihood": 13.7937554273,
+      "largest_component_spread_across_starts": 2.38e-06,
+      "negative_restricted_log_likelihood": -2.3185254468,
       "variance": {
-        "additional_residual": 0.1620142,
+        "additional_residual": 0.0710758,
         "frame": 0.0,
-        "placement_echo": 0.36613,
-        "placement_fixed": 0.6291339,
-        "placement_random": 0.0163016
+        "placement_echo_fixed": 2.2591638,
+        "placement_echo_random": 0.0038938,
+        "placement_fixed": 0.6580021,
+        "placement_random": 0.0256741
       },
       "variance_profile_intervals_nominal": {}
     }
   },
   "observations": 120,
-  "one_parameter_asymptotic_cutoffs": {
-    "boundary": 2.705543454095418,
-    "interior": 3.8414588206941205
-  },
   "placements": 5,
+  "predecessor_sha256": "8d1f4b657526d57c6247798a28e1f8d21d3edb4c07e4b0e7f968c37bdca0252a",
   "published_windows": 1,
-  "schema": "kingston-placement-sensitivity-v1",
+  "schema": "kingston-placement-sensitivity-v2",
   "source_sha256": {
     "collect.json": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926",
     "placements.json": "197e41ed7df23e0acfcaa903df09712636b6403e21d8724874e9781bd75d8c7c",

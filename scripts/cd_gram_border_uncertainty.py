@@ -14,6 +14,7 @@ import cd_gram_level_spacing as spacing
 import cd_gram_spacing_controls as controls
 
 from parallel import ordered_map
+from replay_values import require_replay
 
 ROOT = Path(__file__).resolve().parents[1]
 PREDECESSOR = "docs/evidence/retained-contrast-controls/spacing-full.json"
@@ -105,8 +106,7 @@ def main() -> None:
         parser.error("the ring needs at least six indices")
     text = json.dumps(report(args.limit), indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.check:
-        if args.check.read_text(encoding="utf-8") != text:
-            raise SystemExit("border uncertainty replay differs")
+        require_replay(json.loads(text), json.loads(args.check.read_bytes()), float_tolerance=1e-9)
     else:
         args.out.write_text(text, encoding="utf-8")
 

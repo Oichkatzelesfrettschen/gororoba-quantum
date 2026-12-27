@@ -21,6 +21,7 @@ from scipy.optimize import brentq, minimize
 from scipy.stats import chi2, norm
 
 from parallel import ordered_map
+from replay_values import require_replay
 
 RUN = Path("results/live/2026-12-26T055754.280399Z")
 family, rule = baseline.family, baseline.rule
@@ -112,13 +113,20 @@ def observations(run: Path, head: dict[str, Any], group: dict[str, Any]) -> tupl
     return np.asarray(indices), np.asarray(outcomes), np.asarray(block_diag(*covariance))
 
 
+def placement_covariance(
+    fixed_loading: float, random_specific: float, shared_random: float
+) -> tuple[float, float, float]:
+    """Packed entries of L Lᵀ with separate fixed and random loadings."""
+    return fixed_loading**2, random_specific**2 + shared_random**2, fixed_loading * shared_random
+
+
 def fit(
     indices: np.ndarray,
     y: np.ndarray,
     known: np.ndarray,
     *,
     profile: bool = False,
-    shared_placement: bool = False,
+    correlated_placement: bool = False,
     placement_echo: bool = False,
     diagnostics: bool = False,
 ) -> dict[str, Any]:
@@ -128,23 +136,37 @@ def fit(
     same_place = place[:, None] == place
     same_frame = (form[:, None] == form) & random[:, None] & random
     component_names = list(COMPONENTS)
+    fixed_pairs = ~random[:, None] & ~random
+    random_pairs = random[:, None] & random
     kernels = [
-        same_place & ~random[:, None] & ~random,
-        same_place & random[:, None] & random,
+        same_place & fixed_pairs,
+        same_place & random_pairs,
         same_frame,
         np.eye(len(y), dtype=bool),
     ]
-    if shared_placement:
-        component_names.append("shared_placement")
-        kernels.append(same_place)
     if placement_echo:
         centered_echo = echo - float(np.mean(echo))
-        component_names.append("placement_echo")
-        kernels.append(same_place * np.outer(centered_echo, centered_echo))
+        slope_kernel = same_place * np.outer(centered_echo, centered_echo)
+        component_names.extend(("placement_echo_fixed", "placement_echo_random"))
+        kernels.extend((slope_kernel * fixed_pairs, slope_kernel * random_pairs))
+    if correlated_placement:
+        component_names.append("placement_cross_covariance")
+        kernels.append(same_place & ~(fixed_pairs | random_pairs))
+    if profile and (correlated_placement or placement_echo):
+        raise ValueError("nominal profile intervals apply to the restricted model only")
     matrices = np.asarray(kernels, dtype=float)
 
+    def components(parameters: np.ndarray) -> np.ndarray:
+        if not correlated_placement:
+            return parameters
+        values = parameters.copy()
+        values[0], values[1], values[-1] = placement_covariance(
+            float(parameters[0]), float(parameters[1]), float(parameters[-1])
+        )
+        return values
+
     def likelihood(parameters: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
-        cov = known + np.einsum("i,ijk->jk", parameters, matrices)
+        cov = known + np.einsum("i,ijk->jk", components(parameters), matrices)
         lower = cho_factor(cov, lower=True)
         weighted_x = cho_solve(lower, x)
         information = cho_factor(x.T @ weighted_x, lower=True)
@@ -160,16 +182,25 @@ def fit(
     def objective(parameters: np.ndarray) -> float:
         return likelihood(parameters)[0]
 
-    bounds = [(0, None)] * len(matrices)
+    bounds: list[tuple[int | None, int | None]] = [(0, None)] * len(matrices)
+    if correlated_placement:
+        bounds[-1] = (None, None)
     starts = ([0.5, 0.1, 0.1, 0.05], [0.1, 0.5, 0.01, 0.2], [1.0, 1.0, 0.5, 0.5], [0.01, 0.01, 0.01, 0.01])
-    extension = len(component_names) - len(COMPONENTS)
-    result = minimize(objective, starts[0] + [0.0] * extension, bounds=bounds)
-    if not result.success:
-        raise ValueError(f"crossed REML fit failed: {result.message}")
-    for start in starts[1:]:
-        probe = minimize(objective, start + [0.1] * extension, bounds=bounds)
-        if not probe.success or abs(probe.fun - result.fun) > 1e-6:
-            raise ValueError("crossed REML starts disagree on the attained likelihood")
+    fitted = []
+    for index, start in enumerate(starts):
+        parameters = list(start)
+        if placement_echo:
+            parameters.extend((0.1, 0.05) if index else (0.0, 0.0))
+        if correlated_placement:
+            parameters[:2] = [float(np.sqrt(value)) for value in start[:2]]
+            parameters.append((0.0, 0.15, -0.15, 0.05)[index])
+        options = {"ftol": 1e-13, "gtol": 1e-7} if len(matrices) > len(COMPONENTS) else None
+        fitted.append(minimize(objective, parameters, bounds=bounds, options=options))
+    if any(not fit.success for fit in fitted):
+        raise ValueError("crossed REML fit failed to converge from a deterministic start")
+    result = fitted[0] if len(matrices) == len(COMPONENTS) else min(fitted, key=lambda fit: fit.fun)
+    if any(abs(probe.fun - result.fun) > 1e-6 for probe in fitted):
+        raise ValueError("crossed REML starts disagree on the attained likelihood")
 
     _, beta, beta_cov = likelihood(result.x)
     limits = float(norm.ppf(0.975)) * np.sqrt(np.diag(beta_cov))
@@ -204,7 +235,7 @@ def fit(
 
     profiled = {name: interval(index, name) for index, name in enumerate(component_names)} if profile else {}
     report = {
-        "variance": dict(zip(component_names, np.round(result.x, 7).tolist(), strict=True)),
+        "variance": dict(zip(component_names, np.round(components(result.x), 7).tolist(), strict=True)),
         "variance_profile_intervals_nominal": profiled,
         "fixed_effect_names": ["intercept", "echo", "random_frames", "echo_by_random_frames"],
         "fixed_effects": np.round(beta, 7).tolist(),
@@ -212,6 +243,8 @@ def fit(
     }
     if diagnostics:
         report["negative_restricted_log_likelihood"] = round(float(result.fun), 10)
+        values = np.asarray([components(probe.x) for probe in fitted])
+        report["largest_component_spread_across_starts"] = round(float(np.max(np.ptp(values, axis=0))), 8)
     return report
 
 
@@ -260,8 +293,7 @@ def main() -> None:
     args = parser.parse_args()
     text = json.dumps(report(args.run), indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.check:
-        if args.check.read_text(encoding="utf-8") != text:
-            raise SystemExit("crossed-placement record differs")
+        require_replay(json.loads(text), json.loads(args.check.read_bytes()), float_tolerance=1e-5)
     else:
         print(text, end="")
 

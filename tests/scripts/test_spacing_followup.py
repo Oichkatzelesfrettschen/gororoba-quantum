@@ -5,7 +5,10 @@
 import cd_gram_border_uncertainty as border
 import cd_gram_spacing_controls as controls
 import cd_gram_spacing_fresh as fresh
+import kernel_echo_frames_crossed as crossed
 import pytest
+
+from replay_values import require_replay
 
 
 def test_independent_ring_matches_iid_standard_error() -> None:
@@ -39,3 +42,44 @@ def test_invalid_and_conflicting_exact_supports_are_rejected() -> None:
     good = {"n": 2, "support": [0, 1, 2, 3], "r_nano": 1}
     with pytest.raises(ValueError, match="different"):
         fresh.view([good, {**good, "r_nano": 2}], 2)
+
+
+def test_two_lag_estimator_uses_disjoint_products() -> None:
+    values = [1.0, 0.0, -2.0, 3.0, 1.0, 2.0, -1.0]
+    products = [sum(a * values[(i + k) % 7] for i, a in enumerate(values)) / 7 for k in range(7)]
+    for radius in (1, 2):
+        far = sum(products[radius + 1 : 7 - radius]) / (7 - 2 * radius - 1)
+        expected = (products[0] + 2 * sum(products[1 : radius + 1]) - (2 * radius + 1) * far) / 7
+        result = border.ring_uncertainty(values, radius)
+        assert result["mean_variance_estimate"] == pytest.approx(expected)
+    result = border.ring_uncertainty([1.0, -1.0] * 4, radius=1)
+    assert result["overlap_adjusted_standard_error"] is None
+
+
+def test_welch_rejects_undefined_variance_and_support_mutation(monkeypatch: pytest.MonkeyPatch) -> None:
+    with pytest.raises(ValueError, match="two defined"):
+        fresh.compare([1], [0, 1], 0.5)
+    with pytest.raises(ValueError, match="positive variance"):
+        fresh.compare([1, 1], [1, 1], 0.5)
+    monkeypatch.setattr(fresh.moments, "gap_item", lambda _: {"r_nano": 2})
+    with pytest.raises(ValueError, match="predecessor support"):
+        fresh.checked_ratio(2, (0, 1, 2, 3), 1)
+
+
+def test_placement_loadings_allow_attenuation_and_negative_covariance() -> None:
+    fixed, random, shared = crossed.placement_covariance(1.0, 0.0, 0.25)
+    assert (fixed, random, shared) == (1.0, 0.0625, 0.25)
+    assert fixed * random - shared**2 == 0
+    fixed, random, shared = crossed.placement_covariance(1.0, 0.25, -0.5)
+    assert shared < 0 and fixed * random - shared**2 == 0.0625
+
+
+def test_replay_tolerates_last_digits_and_rejects_structural_drift() -> None:
+    old = {"count": 2, "estimate": 0.25, "supports": [[1, 2]]}
+    require_replay({**old, "estimate": 0.25000000001}, old, float_tolerance=1e-9)
+    with pytest.raises(ValueError, match="estimate"):
+        require_replay({**old, "estimate": 0.26}, old, float_tolerance=1e-9)
+    with pytest.raises(ValueError, match="supports"):
+        require_replay({**old, "supports": [[1, 3]]}, old, float_tolerance=1e-9)
+    with pytest.raises(ValueError, match="count"):
+        require_replay({**old, "count": 2.0}, old, float_tolerance=1e-9)
