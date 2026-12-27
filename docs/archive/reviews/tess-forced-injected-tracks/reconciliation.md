@@ -128,3 +128,13 @@ groups of cores is tabled beside it, labeled exploratory. The edge column of the
 driver's track: a 33 au source moves 132 to 140 pixels along the columns and passes the first science column
 before the sector ends. The sum of the gains of record 25 is 2.3 errors where the text said 2.4. The branch took
 `origin/main` before the hosted round.
+
+## Hosted round
+
+One Codex round read commit dbb5789e5 and left two findings, both accepted and fixed with a test that fails
+before the fix.
+
+| Finding | Disposition |
+|---|---|
+| `segment_split.py`: the sixth read took its sources by retained snr and then dropped, without a word, a source whose score without the third is not positive, which is the source the cut harms most | fixed: the sources are taken by retained snr alone; a source that keeps no positive score ranks lowest in the median and is counted in a new column of `segment-drop.tsv`; the read stops when the median has no value or a source's whole score is not positive. The retained tables hold no such source, and no number of the result moves |
+| `completeness.py`: control C2 took the factors and distances from the rows it was given, so a table that lacked a whole distance at one size passed it and the paired counts compared other injections | fixed: C2 requires the registered factors and distances and the places of the first size at every size, and the script stops on a failed control before it writes a table. The retained tables pass; the text of the control changes |

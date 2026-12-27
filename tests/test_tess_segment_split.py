@@ -210,7 +210,7 @@ class Drop(unittest.TestCase):
         ratio = math.log(0.2 * math.sqrt(600.0 / 500.0))
         term = math.log(50.0 / math.sqrt(500.0) / (60.0 / math.sqrt(600.0)))
         self.assertEqual(cells[5:8], (f"{ratio:+.4f}", f"{term:+.4f}", f"{term - ratio:+.4f}"))
-        self.assertEqual(cells[8:], ("0.0000", "0.0000"))
+        self.assertEqual(cells[8:], ("0.0000", "0.0000", "0"))
         # Each core is a group of its own here, and the gain does not depend on the scale of a group.
         groups = ss.drop_groups("x", rows, held)
         self.assertEqual([g[1:4] for g in groups[:3]], [(str(n), "3", "1") for n in range(3)])
@@ -219,6 +219,33 @@ class Drop(unittest.TestCase):
         faint = {key: 3.9 for key in held}
         with self.assertRaises(SystemExit):
             ss.drop_row("x", rows, faint)
+
+    def test_a_source_that_keeps_no_score_without_the_segment_ranks_lowest(self) -> None:
+        rows = []
+        for n, core in enumerate(("0,0", "1,0", "2,0")):
+            for sign, column in ((-1.0, 10 * n), (0.0, 10 * n + 1), (1.0, 10 * n + 2)):
+                wide = sign * (1.0 + n)
+                rows.append(scored("displaced", [0.2 * wide, 0.0, 0.8 * wide, 0.0, 0.0, 0.0], core, column))
+            rows.append(scored("injected", [10.0] * 6, core, 10 * n + 5))
+        carried = [-1.0, -1.0, 20.0, -1.0, -1.0, -1.0]
+        rows.append(scored("injected", carried, "0,0", 6))
+
+        def held() -> dict[tuple[str, str, str], float]:
+            return {(r["column"], r["row"], r["delta_au"]): 6.0 for r in rows if r["kind"] == "injected"}
+
+        # Four sources by their retained snr: the one that loses its score is counted and lies under the median.
+        cells = ss.drop_row("x", rows, held())
+        term = math.log(50.0 / math.sqrt(500.0) / (60.0 / math.sqrt(600.0)))
+        self.assertEqual((cells[2], cells[6], cells[-1]), ("4", f"{term:+.4f}", "1"))
+        # With half of the sources lost the median has no value, and the read stops.
+        rows.extend(scored("injected", carried, core, column) for core, column in (("1,0", 16), ("2,0", 26)))
+        with self.assertRaises(SystemExit):
+            ss.drop_row("x", rows, held())
+        # A source of retained snr at the floor or above whose whole score is not positive stops the read too.
+        del rows[-2:]
+        rows.append(scored("injected", [-1.0] * 6, "0,0", 7))
+        with self.assertRaises(SystemExit):
+            ss.drop_row("x", rows, held())
 
 
 @pytest.mark.audit
@@ -270,6 +297,7 @@ class RetainedSegmentSplit(unittest.TestCase):
         self.assertEqual([r["ccd"] for r in rows], list(ss.FOLDERS))
         for row in rows:
             self.assertLessEqual(float(row["largest_robust_gap"]), ss.ROBUST_ROUNDING, row)
+            self.assertEqual(row["sources_without_score"], "0", row)
             self.assertEqual(int(row["displaced"]), 256, row)
 
 

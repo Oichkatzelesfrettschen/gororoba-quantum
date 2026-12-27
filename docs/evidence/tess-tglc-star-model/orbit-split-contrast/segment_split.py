@@ -24,7 +24,8 @@ the largest reversed peak of its CCD with its q, the 95 percent point of S and t
 drop (sixth read) takes the robust score r of a read from its six score sums and weights and r' without segment
 THIRD, and writes TABLES/segment-drop.tsv, one row a CCD: the spread of r and of r' over the displaced reads, the
 median of ln(r' / r) over the injected reads of retained snr SOURCE_FLOOR or more, their difference D and its
-jackknife error over the cores. It also writes TABLES/segment-drop-groups.tsv, read after the result: D on the
+jackknife error over the cores, with the count of sources that keep no positive score without the segment (they
+rank lowest in the median). It also writes TABLES/segment-drop-groups.tsv, read after the result: D on the
 groups of cores that share a first index, and their mean with its error.
 """
 
@@ -84,6 +85,7 @@ DROP_COLUMNS = (
     "gain",
     "error",
     "largest_robust_gap",
+    "sources_without_score",
 )
 GROUP_COLUMNS = ("ccd", "group", "displaced", "sources", "gain", "error")
 PEAK_COLUMNS = ("ccd", "core", "column", "row", "delta_au", "snr", "q", "s_95", "x", "weight_share", "word")
@@ -295,7 +297,10 @@ def spread(values: list[float]) -> float:
 def drop_gain(empty: list[tuple[float, float]], sources: list[tuple[float, float]]) -> tuple[float, ...]:
     """The spreads of r and r' over the empty reads, ln of their ratio, the source term and the gain D."""
     wide, narrow = spread([a for a, _ in empty]), spread([b for _, b in empty])
-    term = statistics.median(math.log(b / a) for a, b in sources)
+    # A source that keeps no positive score without the segment has lost the most: it ranks lowest in the median.
+    term = statistics.median(math.log(b / a) if b > 0.0 else -math.inf for a, b in sources)
+    if not math.isfinite(term):
+        raise SystemExit("the source term is undefined: half of the sources keep no score without the segment")
     return wide, narrow, math.log(narrow / wide), term, term - math.log(narrow / wide)
 
 
@@ -316,7 +321,10 @@ def drop_pairs(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]
             continue
         if row["kind"] == "displaced":
             empty.setdefault(row["core"], []).append((whole, without))
-        elif held[row["column"], row["row"], row["delta_au"]] >= SOURCE_FLOOR and whole > 0.0 and without > 0.0:
+        elif held[row["column"], row["row"], row["delta_au"]] >= SOURCE_FLOOR:
+            # The record takes the sources by their retained snr alone.
+            if whole <= 0.0:
+                raise SystemExit(f"{name}: a source of retained snr {SOURCE_FLOOR} or more reads a nonpositive score")
             sources.setdefault(row["core"], []).append((whole, without))
     if len(empty) < 2 or not sources:
         raise SystemExit(f"{name}: too few displaced or injected reads")
@@ -358,7 +366,8 @@ def drop_row(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]) 
     error = math.sqrt((len(cores) - 1) / len(cores) * sum((v - center) ** 2 for v in left))
     counts = (str(len(flat(empty))), str(len(flat(sources))))
     cells = (f"{found[0]:.4f}", f"{found[1]:.4f}", f"{found[2]:+.4f}", f"{found[3]:+.4f}", f"{found[4]:+.4f}")
-    return (name, *counts, *cells, f"{error:.4f}", f"{max(gaps):.4f}")
+    lost = sum(without <= 0.0 for _, without in flat(sources))
+    return (name, *counts, *cells, f"{error:.4f}", f"{max(gaps):.4f}", str(lost))
 
 
 def retained_snr(box: Path, folder: str) -> dict[tuple[str, str, str], float]:

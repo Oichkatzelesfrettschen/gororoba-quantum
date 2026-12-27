@@ -32,6 +32,8 @@ SIZES = (15, 9, 7)
 ALL = "all"
 HALF = 0.5
 CELL = 16
+# The distances of the lattice, GRID7_DISTANCES of the search; its factors are bbs.FAINT.
+DISTANCES = (33.0, 45.0, 60.0, 80.0)
 COLUMNS = (
     "box_px",
     "threshold",
@@ -102,6 +104,7 @@ def tables(folder: Path) -> dict[str, str]:
     lines, limits, controls = ["\t".join(COLUMNS)], ["\t".join(LIMIT_COLUMNS)], ["\t".join(CONTROL_COLUMNS)]
     places = ["\t".join(PLACE_COLUMNS)]
     first: set[Key] | None = None
+    lattice: set[Key] | None = None
     for size in SIZES:
         listed_scores = bbs.scores(bbs.read(folder / f"injections-grid7-b{size}.tsv"))
         maxima = [float(r["value"]) for r in bbs.read(folder / f"reverse-core-maxima-b{size}.tsv")]
@@ -116,12 +119,12 @@ def tables(folder: Path) -> dict[str, str]:
         distances = sorted({k[3] for k in keys}, key=float)
         smallest = min(sum(k[2] == f and k[3] == d for k in keys) for f in factors for d in distances)
         largest = max(sum(k[2] == f and k[3] == d for k in keys) for f in factors for d in distances)
-        even = smallest == largest == CELL and set(forced) == set(keys)
-        controls.append(
-            "\t".join(
-                ("C2", str(size), f"{CELL} a cell, a forced read for each", f"{smallest} to {largest}", str(even))
-            )
-        )
+        whole = [float(f) for f in factors] == list(bbs.FAINT) and [float(d) for d in distances] == list(DISTANCES)
+        lattice = set(keys) if lattice is None else lattice
+        even = smallest == largest == CELL and set(forced) == set(keys) and whole and set(keys) == lattice
+        seen = f"{smallest} to {largest} in {len(factors)} factors and {len(distances)} distances"
+        expected = f"{CELL} a cell of the whole lattice, the places of the first size, a forced read for each"
+        controls.append("\t".join(("C2", str(size), expected, seen, str(even))))
         if size in law:
             same = abs(float(law[size]["T"]) - limit) <= 0.001 and int(law[size]["recovered_at_T"]) == len(listed_found)
             printed = f"{law[size]['T']}, {law[size]['recovered_at_T']}"
@@ -176,14 +179,16 @@ def main() -> None:
         raise SystemExit(__doc__)
     folder = Path(args[0])
     found = tables(folder)
+    # A control that fails stops the script before a table is written: the counts of a lattice that lacks a cell,
+    # or whose places differ between sizes, compare other injections.
+    bad = failed(found["completeness-controls.tsv"])
+    if bad:
+        raise SystemExit("a control fails: " + "; ".join(bad))
     for name, text in found.items():
         if len(args) == 1:
             (folder / name).write_text(text)
         elif (folder / name).read_text() != text:
             raise SystemExit(f"{name} differs from its recomputation")
-    bad = failed(found["completeness-controls.tsv"])
-    if bad:
-        raise SystemExit("a control fails: " + "; ".join(bad))
 
 
 if __name__ == "__main__":

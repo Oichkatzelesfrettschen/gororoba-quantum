@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -132,6 +133,31 @@ class Tables(unittest.TestCase):
             (folder / "threshold-law.tsv").write_text("box_px\tT\trecovered_at_T\n15\t9.000\t0\n7\t6.944\t3\n")
             bad = cp.failed(cp.tables(folder)["completeness-controls.tsv"])
             self.assertEqual([line.split("\t")[:2] for line in bad], [["C1", "15"], ["C2", "9"], ["C1", "7"]])
+
+    def test_a_lattice_that_lacks_a_distance_fails_before_a_table_is_written(self) -> None:
+        engine = (FOLDER.parent / "blind_search_ccd.py").read_text()
+        self.assertIn(f"GRID7_DISTANCES = {cp.DISTANCES}\n", engine)
+
+        def without(path: Path, mark: str) -> None:
+            path.write_text("".join(line for line in path.read_text().splitlines(keepends=True) if mark not in line))
+
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            write_folder(folder, dict.fromkeys(FACTORS, 5.0))
+            # At 7 px the list and the forced reads both lack 80 au: the cells that remain are even.
+            without(folder / "injections-grid7-b7.tsv", "\t80.0\t")
+            without(folder / "forced-tracks.tsv", "\t80.0\t7\t")
+            bad = cp.failed(cp.tables(folder)["completeness-controls.tsv"])
+            self.assertEqual([line.split("\t")[:2] for line in bad], [["C2", "7"]])
+            with mock.patch.object(sys, "argv", ["completeness.py", str(folder)]), self.assertRaises(SystemExit):
+                cp.main()
+            self.assertFalse((folder / "completeness.tsv").exists())
+            # Every size lacks it: the places agree between sizes and the lattice is still not whole.
+            for size in (15, 9):
+                without(folder / f"injections-grid7-b{size}.tsv", "\t80.0\t")
+            without(folder / "forced-tracks.tsv", "\t80.0\t")
+            bad = cp.failed(cp.tables(folder)["completeness-controls.tsv"])
+            self.assertEqual([line.split("\t")[:2] for line in bad], [["C2", "15"], ["C2", "9"], ["C2", "7"]])
 
 
 @pytest.mark.audit

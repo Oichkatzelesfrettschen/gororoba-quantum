@@ -766,7 +766,7 @@ committed before the script was written; it names the counts in view at that tim
 | | Statement | Measured | Outcome |
 |---|---|---|---|
 | C1 | T and the count at T reproduce `threshold-law.tsv` | six of six rows | holds |
-| C2 | 16 injections a cell, a forced read for each | nine of nine sets | holds |
+| C2 | 16 injections a cell of the whole lattice, the same places at each size, a forced read for each | nine of nine sets | holds |
 | (a) | the share does not fall from a factor to the next by more than 4 of 64 | it rises at every step of the nine sets | holds |
 | (b) | limit at 15 pixels: 0.60 to 0.70 on CCD 3, over 0.80 on CCD 4, camera 3 CCD 2 between them | 0.644; over 0.85; under 0.55 | fails on its third clause |
 | (c) | where 15 and 7 both cross, 7 lies 0.04 under to 0.01 over | CCD 3: 0.023 under; the others have no pair of crossings | holds on the one CCD it reads |

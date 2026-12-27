@@ -400,6 +400,7 @@ third lowers the score of a source by 1 to 6 percent at independent bins.
 | | Statement | Measured | Outcome |
 |---|---|---|---|
 | control | the six score sums and weights of a read recombine to its robust score, to 0.0005 | largest gap 0.0001 | holds |
+| sources | every injected read of retained snr 4.0 or more | 251, 231 and 256; none loses its whole score without the third | as registered |
 | H1 | D is +0.05 or more on two CCDs | -0.003, -0.019, +0.141 | fails |
 | H2 | the source term lies in -0.15 to -0.05 on each CCD | -0.0497, -0.0411, -0.0557 | fails on the two CCDs of camera 1, on CCD 3 by 0.0003 |
 | H3 | the spread without the third is under the spread by 8 percent or more on two CCDs | 4.6, 2.2 and 17.8 percent | fails |
