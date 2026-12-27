@@ -674,7 +674,8 @@ random input.
 | (d) | cells without a retained score: median forced under 4.5, and two or more at 5.5 or more | median 3.7 to 3.9; none of 15 | median 3.6 to 3.8; 1 of 75 | no such cell | fails on its second half: one cell |
 | (e) | the linear gain has the sign of the net gain | +0.0451, t 4.94 | +0.0298, t 3.40 | +0.0418, t 3.40 | holds |
 
-- **The gain of the smaller box is a property of the score at a source, with no peak list in it.** At the injected
+- **The gain of the smaller box is a property of the score at a source.** The injection side of the statistic
+  now takes no peak list; its null term is still the largest reversed peak of each core. At the injected
   pixel and track the net gain of 7 by 7 over 15 by 15 is +0.039, +0.033 and +0.027, where the peak lists gave
   +0.042, +0.036 and +0.030. 9 by 9 reads +0.031, +0.020 and +0.016 (t 4.44, 2.80 and 2.61). Every one of the 256
   injections of a CCD has two reads; 250 to 256 pass the floor of 3.0 on the mean of the pair.
@@ -685,12 +686,12 @@ random input.
 - **The injections without a score are faint, and the match radius hides few.** The cells without a retained
   score read a median of 3.6 to 3.9 on their own track; of 90 such cells on CCDs 3 and 4, one reads 5.5 or more
   ((1709, 1321) at 7 by 7 on CCD 4: 5.58) and four 5.0 or more. The injection at (173, 473) of CCD 3, which record
-  23 took for a miss of the match, reads 5.24, 5.42 and 5.32 at 15, 9 and 7 pixels, a unit under the peak of 6.3
-  to 6.4 that lies 2 to 3 px from it: that peak is a maximum over tracks near the source and not the source's own
-  score. Part (d) expected more such cells and fails.
+  23 took for a miss of the match, reads 5.24, 5.42 and 5.32 at 15, 9 and 7 pixels, against the peak of 6.3 to 6.4
+  that lies 2 to 3 px from it at 15 and 9 pixels and the matched peak of 6.04 at 7: a listed peak there is a
+  maximum over tracks near the source and not the source's own score. Part (d) expected more such cells and fails.
 - **A fixed track reads on the scale of the null.** The displaced reads have a spread of 0.99 to 1.09 and a mean
-  of +0.01 to +0.13; the mean is positive in all nine sets and two errors from zero on CCD 3 (error 0.07), which
-  is recorded and not explained.
+  of +0.01 to +0.13; the mean is positive on the three CCDs (the three sizes of a CCD share their pixels and
+  are one draw) and two errors from zero on CCD 3 (error 0.07), which is recorded and not explained.
 
 What follows. The size effect of record 20 stands on forced reads on three CCDs, so the verdict of the rule does
 not rest on the peak list, the match radius or the maximum a peak takes. The condition on known bodies is

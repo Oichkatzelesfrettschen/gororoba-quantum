@@ -94,6 +94,60 @@ class Split(unittest.TestCase):
             ss.summary("x", rows[:2])
 
 
+def peak(kind: str, scores: list[float], snr: float, printed: str = "-", column: int = 10) -> dict[str, str]:
+    row = read([1.0] * 6, [0.1, 0.1, 0.05, 0.1, 0.1, 0.1], snr=snr, kind=kind, printed=printed)
+    row |= {f"score_{k + 1}": repr(s) for k, s in enumerate(scores)}
+    return row | {"core": "0,0", "column": str(column), "row": "20", "delta_au": "45.0"}
+
+
+class Share(unittest.TestCase):
+    def test_the_share_of_the_score_and_of_the_weight_in_the_third_segment(self) -> None:
+        q, weight = ss.share(peak("reverse", [1.0, 1.0, 6.0, 1.0, 1.0, 2.0], 6.0))
+        self.assertAlmostEqual(q, 0.5)
+        # Weights 100, 100, 400, 100, 100, 100.
+        self.assertAlmostEqual(weight, 4.0 / 9.0)
+        self.assertEqual(ss.larger([1.0, 3.0], [2.0, 3.0]), (0 + 0 + 1 + 0.5) / 4)
+        self.assertAlmostEqual(ss.quantile([0.0, 1.0, 2.0, 3.0], 0.95), 2.85)
+
+    def test_the_sets_the_control_gap_and_the_word_of_a_forward_peak(self) -> None:
+        even, third = [1.0] * 6, [1.0, 1.0, 8.0, 1.0, 1.0, 1.0]
+        rows = [
+            peak("reverse", third, 6.5, "6.5004"),
+            peak("reverse", even, 6.0, "6.0000", column=11),
+            peak("forward", third, 7.0, "7.0000", column=12),
+            peak("forward", even, 6.8, "6.8000", column=13),
+            peak("forward", third, 6.2, "6.2000", column=14),
+            peak("injected", even, 6.0, column=15),
+            peak("injected", [1.0, 1.0, 2.0, 1.0, 1.0, 1.0], 7.0, column=16),
+            peak("injected", third, 9.0, column=17),
+            peak("displaced", third, 0.1, column=18),
+        ]
+        held = {(str(c), "20", "45.0"): v for c, v in ((15, 6.0), (16, 7.001), (17, 9.0))}
+        lines, peaks = ss.share_rows("x", rows, held)
+        by = {line[1]: line for line in lines}
+        self.assertEqual(
+            by["N"][2:6],
+            (
+                "2",
+                f"{(8 / 13 + 1 / 6) / 2:.3f}",
+                f"{1 / 6 + 0.1 * (8 / 13 - 1 / 6):.3f}",
+                f"{1 / 6 + 0.9 * (8 / 13 - 1 / 6):.3f}",
+            ),
+        )
+        self.assertEqual(by["N"][7], f"{(1 + 1 + 0.5 + 0) / 4:.3f}")
+        self.assertEqual(by["N"][10], "0.0004")
+        # The injected read of snr 9 lies outside the like scores; the gap of S is that of the retained read.
+        self.assertEqual((by["S"][2], by["S"][7], by["S"][10]), ("2", "-", "0.0010"))
+        self.assertEqual(by["F"][2], "3")
+        # Above the largest reversed peak of 6.5: the forward peaks of 7.0 and 6.8, against the 95 percent point of S.
+        cut = 1 / 6 + 0.95 * (2 / 7 - 1 / 6)
+        self.assertEqual([p[2] for p in peaks], ["12", "13"])
+        self.assertEqual(peaks[0][6:8], (f"{8 / 13:.3f}", f"{cut:.3f}"))
+        self.assertEqual([p[-1] for p in peaks], ["carried by the last third of the first orbit", "not vetoed"])
+        with self.assertRaises(SystemExit):
+            ss.share_rows("x", rows[2:], held)
+
+
 @pytest.mark.audit
 class RetainedSegmentSplit(unittest.TestCase):
     def test_the_table_is_the_recomputation_and_its_controls_hold(self) -> None:
