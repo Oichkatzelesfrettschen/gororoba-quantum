@@ -5,7 +5,6 @@ from __future__ import annotations
 import gzip
 import json
 import math
-import random
 import re
 import sys
 import tempfile
@@ -932,9 +931,15 @@ class KnownBodyCondition(unittest.TestCase):
             bbs.body_condition(bodies, {7: peaks[7]})
 
     def test_the_hashed_reader_equals_the_whole_list_at_the_radius_and_across_cells(self) -> None:
-        generator = random.Random(5)
+        # A fixed spread of 400 peaks: the fractional parts of three irrational multiples of the index.
         peaks = [
-            (generator.uniform(4, 9), generator.uniform(0, 64), generator.uniform(0, 64), "33") for _ in range(400)
+            (
+                4.0 + 5.0 * (i * 0.6180339887 % 1.0),
+                64.0 * (i * 0.7548776662 % 1.0),
+                64.0 * (i * 0.5698402910 % 1.0),
+                "33",
+            )
+            for i in range(1, 401)
         ]
         peaks += [(20.0, 36.0, 32.0, "33"), (30.0, 36.01, 32.0, "33")]
         read = bbs.nearest(peaks)
