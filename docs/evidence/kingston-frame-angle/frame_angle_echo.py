@@ -234,8 +234,9 @@ def simulate() -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     choice = parser.add_mutually_exclusive_group()
-    for flag in ("--simulate", "--write", "--check"):
+    for flag in ("--write", "--check"):
         choice.add_argument(flag, action="store_true")
+    parser.add_argument("--simulate", action="store_true")
     args = parser.parse_args()
     path = POWER if args.simulate else RESULT
     text = json.dumps(simulate() if args.simulate else record(), indent=1) + "\n"

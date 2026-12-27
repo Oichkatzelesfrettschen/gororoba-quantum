@@ -37,13 +37,14 @@ That the choice of the frame, kept as a label, returns the coherent error is kno
 
 ## Next check
 
-A job on the coupler 53–39 with the correction on and off, with a prediction: the variance of the shifts at 53 falls by about half with it. Without shots: the same search on retained kernel jobs that used this coupler.
+A job on the coupler 53–39 with the correction on and off, with a prediction: the variance of the shifts at 53 falls by about half with it. The [case](../../../results/live/2026-12-27T201407.978905Z/CASE.md) is written and awaits approval. Without shots: the same search on retained kernel jobs that used this coupler.
 
 ## The same search on the job of 2026-12-26
 
 [`frame_angle_echo.py`](frame_angle_echo.py) applies the search to the other retained job with random frames, on five
 placements that hold none of the coupler 53-39. No other retained kernel job of this machine plays a cz between those
-two qubits (the isa.qpy of the collected kernel jobs were read). The [prediction](PREDICTION_echo.md) was committed
+two qubits (the isa.qpy of the collected kernel jobs were read). Probe and tomography jobs that did play it carry no
+random frames, so the search has nothing to vary on them. The [prediction](PREDICTION_echo.md) was committed
 before the script read the shots; the job had been read before, so the search is exploratory.
 
 No placement carries one angle. With an echo the variance of the shifts is 0.004 to 0.050 and R2 on the frames left out
@@ -55,4 +56,6 @@ random frame of that job ran once.
 
 ```sh
 "$PYTHON" docs/evidence/kingston-frame-angle/frame_angle.py --check
+"$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --check
+"$PYTHON" docs/evidence/kingston-frame-angle/frame_angle_echo.py --simulate --check
 ```

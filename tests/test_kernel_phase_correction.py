@@ -13,6 +13,7 @@ from qiskit import QuantumCircuit
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import kernel_echo_frames_check as check  # noqa: E402
+import kernel_label_shifts_rule as label_rule  # noqa: E402
 import kernel_phase_correction_rule as rule  # noqa: E402
 
 import kernel_echo_frames as earlier  # noqa: E402
@@ -55,6 +56,36 @@ def test_the_correction_cancels_the_planted_fault_and_nothing_else_of_the_circui
     ]
     added = [s for s in moved.data if s.operation.name == "rz" and float(s.operation.params[0]) == family.PHASES[2]]
     require(len(added) == len(played) > 0, f"{len(added)} rz of the correction for {len(played)} cz")
+
+
+def test_the_laws_computed_together_are_the_laws_of_the_circuits() -> None:
+    known = family.laws()
+    for circuit in family.circuits():
+        require(np.allclose(known[circuit.name], earlier.law(circuit), atol=1e-9), circuit.name)
+
+
+def test_theta_and_vertex_from_the_laws_that_qiskit_gives_for_a_planted_fault() -> None:
+    """A route to the shifts apart from the simulator that the fit uses: rz(-0.14) planted in each circuit, the law from
+    Qiskit's state vector and the counts of the right and wrong signs from the rule that reads a run."""
+    rows = {c.name: c for c in family.circuits()}
+    sides: list[list[list[tuple[np.ndarray, np.ndarray]]]] = []
+    for sign in family.SIGNS:
+        ideal = earlier.law(earlier.source_of(family.KIND, sign).circuit)
+        sides.append(
+            [
+                [
+                    label_rule.signed(
+                        np.rint(1e7 * earlier.law(with_fault(rows[family.name_of(sign, arm, form)], 0.14))), ideal
+                    )
+                    for arm in range(len(family.PHASES))
+                ]
+                for form in range(family.FORMS)
+            ]
+        )
+    right, wrong = (np.array([[[a[k] for a in f] for f in s] for s in sides]) for k in (0, 1))
+    found = rule.placement(right, wrong)
+    require(found["theta"] == 0.14 and abs(found["damping"] - 1) < 0.02, str(found))
+    require(0.11 < found["vertex"] < 0.18 and found["v_by_arm"][2] < 0.1 * found["v_by_arm"][0], str(found))
 
 
 def test_every_block_holds_one_frame_at_every_arm_and_sign() -> None:

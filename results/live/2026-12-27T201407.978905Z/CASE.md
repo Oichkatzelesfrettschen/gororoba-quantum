@@ -59,6 +59,18 @@ Reported beside them without a threshold: V of the identity frame by arm and the
 Each can fail alone and is reported so. A theta below 0.06 refutes the phase. A control with a theta near that of 53
 means that the model reads a property of the circuit and not of the coupler.
 
+## What the noise model reads
+
+The same two readings on the noisy laws of the dry run, which hold loss, relaxation and readout and no coherent phase:
+theta is -0.01, 0.00 and 0.01 on the three placements (53, 67, 109 in this order), V of the arm 0 is 0.003 at most, V rises
+with phi on all of them, and the reading at 53 is **no test**, with the control holding.
+
+## What the reading decides
+
+With **corrects**, later kernel jobs on this coupler carry the rz, at the size read here, and a kernel job can name its
+worst coupler from its own shots and cancel it at no time cost. With **refuted** or **no test** no correction is carried,
+and the earlier reading stays a property of one calibration. With **open** the arms give no size to use.
+
 ## A change of calibration
 
 The backend was recalibrated after the job that found the phase: calibration 2026-12-27T11:50:36-08:00 against
@@ -96,6 +108,9 @@ is 30 s. The account had 198 of its 600 s left in the rolling period at the dry 
 - The analysis refuses incomplete custody, a second job and other circuits or placements. It leaves out a control whose
   wire reads a prepared bit right in less than 0.90 of the shots or whose arm without correction has a contrast below
   0.15, and voids the job if the first placement or both controls fall.
+- Only the 18 qubits of the three placements are admitted, so one of them failing the quality policy at send time
+  refuses the plan. The first choice of the second control, the placement centered on 83, fell that way: qubit 103 read
+  out wrong in 0.104 of the shots on the present calibration, and the placement on 109 replaced it.
 - One job, one attempt. A refusal or an uncertain send stops the case.
 
 ## Residual risk
@@ -109,7 +124,8 @@ is 30 s. The account had 198 of its 600 s left in the rolling period at the dry 
 
 All seeds are entries of the ANU draw `draw-2026-12-27T195713Z.json`: 0 for the frames and the order, 1 and 2 for the
 transpiler and the simulator of the plan, 3 for the power simulation, 4 and 5 for the tests. `record.json` is the dry run
-of 2026-12-27T20:14Z.
+of 2026-12-27T20:14Z, planned at commit 428f82d52; a later change computes the exact laws of the arms together and alters
+no circuit. No review round has run on this case.
 
 ## Commands
 

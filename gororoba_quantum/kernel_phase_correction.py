@@ -102,6 +102,40 @@ def placed(layouts: Sequence[Sequence[int]]) -> list[int] | None:
     return [keys.index(k) for k in want]
 
 
+@functools.cache
+def laws() -> dict[str, np.ndarray]:
+    """Noiseless law of every circuit, bit n for wire n. The four arms of a form and sign differ in the rz of the
+    correction alone and are evolved together, which takes a quarter of the time of one simulation each."""
+    rows = {c.name: c for c in design()}
+    out = {name: base.law(c) for name, c in rows.items() if name.startswith(READ)}
+    index = np.arange(2**base.WIRES)
+    bit = [index >> q & 1 for q in range(base.WIRES)]
+    phases = np.array(PHASES)[:, None]
+    for sign in SIGNS:
+        for form in range(FORMS):
+            circuit = rows[name_of(sign, 0, form)]
+            state = np.zeros((len(PHASES), len(index)), dtype=complex)
+            state[:, 0] = 1
+            for step in circuit.data:
+                name, wires = step.operation.name, [circuit.find_bit(q).index for q in step.qubits]
+                if name == "cz":
+                    state = state * np.where(bit[wires[0]] & bit[wires[1]], -1, 1)
+                    if tuple(sorted(wires)) == PAIR:
+                        state = state * np.exp(1j * phases * (bit[PAIR[0]] - 0.5))
+                elif name in ("rz", "sx", "x"):
+                    matrix = step.operation.to_matrix()
+                    zero = index[bit[wires[0]] == 0]
+                    one = zero | 1 << wires[0]
+                    low, high = state[:, zero], state[:, one]
+                    state[:, zero] = matrix[0, 0] * low + matrix[0, 1] * high
+                    state[:, one] = matrix[1, 0] * low + matrix[1, 1] * high
+                elif name not in ("delay", "barrier", "measure"):
+                    raise ValueError(f"{circuit.name}: gate {name}")
+            for arm, law in enumerate(np.abs(state) ** 2):
+                out[name_of(sign, arm, form)] = law
+    return out
+
+
 def circuits() -> list[QuantumCircuit]:
     """Copies of the design, which takes seconds to build and which live_run asks for more than once."""
     return [c.copy() for c in design()]
@@ -126,10 +160,10 @@ def exposure_holds(args: Any) -> bool:
 
 def group() -> Group:
     wires = {s: base.source_of(KIND, s).selector for s in SIGNS}
-    laws = {c.name: base.law(c) for c in design()}
+    known = laws()
 
     def exact(circuit: QuantumCircuit) -> np.ndarray:
-        return laws[circuit.name]
+        return known[circuit.name]
 
     def summarize(dist: dict[str, Any]) -> dict[str, float]:
         """The difference of the selector between the two signs, by arm."""
