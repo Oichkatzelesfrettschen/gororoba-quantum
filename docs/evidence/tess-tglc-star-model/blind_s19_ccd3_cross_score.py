@@ -1782,6 +1782,8 @@ def injection_candidates(world, params, orbits, keys, device, chunk=CHUNK):
     probes = []
     for key in keys.values():
         sky = world.skies[key]
+        if not len(sky.times) or not np.isfinite(sky.times).all() or np.any(np.diff(sky.times) <= 0):
+            raise ValueError("expected nonempty, increasing strip epochs")
         bins = np.unique(np.linspace(0, len(sky.times) - 1, 4).round().astype(int))
         sample = copy.copy(sky)
         sample.times, sample.tess, sample.tracker = sky.times[bins], sky.tess[bins], None
@@ -1799,6 +1801,20 @@ def injection_candidates(world, params, orbits, keys, device, chunk=CHUNK):
         for row, mask in zip(hits, keep, strict=True):
             row.append(start + np.flatnonzero(mask))
     return [np.concatenate(row) if row else np.empty(0, np.int64) for row in hits]
+
+
+def injection_neighborhoods(world, slabs, orbits, keys, device):
+    """Collect candidates on both injected strips across all slabs, in family order."""
+    expected = {sec: world.space.strips[sec].index(key) + 1 for sec, key in keys.items()}
+    groups: list[list] = [[] for _ in orbits]
+    for slab in slabs:
+        rows = injection_candidates(world, slab["params"], orbits, keys, device)
+        for group, pos in zip(groups, rows, strict=True):
+            packed = slab["codes"][pos]
+            codes = unpack_codes(packed)
+            same = (codes[59] == expected[59]) & (codes[73] == expected[73])
+            group.append((slab["params"][pos[same]], packed[same]))
+    return [(np.concatenate([p for p, _ in g]), np.concatenate([c for _, c in g])) for g in groups]
 
 
 class InjectTrial:
@@ -1863,29 +1879,26 @@ def inject_cmd(root: Path, famdir: Path, ref: str, flux: float, count: int, log=
     usable = np.flatnonzero((codes > 0).all(axis=1))
     usable = usable[np.argsort(test[usable, 0])]
     picks = usable[np.linspace(0, len(usable) - 1, min(count, len(usable))).round().astype(int)]
-    by_slab = {s["slab"]: s for s in family.slabs}
     shifts59, shifts73 = [tuple(o[:2]) for o in offsets] + [(0, 0)], [tuple(o[2:]) for o in offsets] + [(0, 0)]
     tasks: list = []
     entries: list = []
     groups: dict[tuple, list] = {}
     for i in picks:
         orbit = test[i : i + 1]
-        s = by_slab.get(int(frame.slab_of(orbit[0, 0])))
-        if s is None:
-            # A slab without members offers the orbit no candidate, so the trial is a non-recovery.
+        if not family.slabs or int(frame.slab_of(orbit[0, 0])) not in range(len(space.slabs)):
+            # Keep every injection in the denominator, even on an empty family.
             entries.append(f"{int(i)}\t{orbit[0, 0]:.3f}\tnan\t1\tnan\tnan\t0\tnan\tnan\n")
             continue
         entries.append(len(tasks))
         keys = {sec: space.strips[sec][int(codes[i, j]) - 1] for j, sec in enumerate((59, 73))}
-        groups.setdefault((s["slab"], tuple(keys.values())), []).append((len(tasks), int(i)))
+        groups.setdefault(tuple(keys.values()), []).append((len(tasks), int(i)))
         tasks.append(None)
-    for (slab, pair), group in groups.items():
-        s = by_slab[slab]
+    for pair, group in groups.items():
         keys = dict(zip((59, 73), pair, strict=True))
         ids = [i for _, i in group]
-        rows = injection_candidates(world, s["params"], test[ids], keys, device)
-        for (slot, i), pos in zip(group, rows, strict=True):
-            tasks[slot] = (i, test[i : i + 1], keys, np.asarray(s["params"][pos]), np.asarray(s["codes"][pos]))
+        rows = injection_neighborhoods(world, family.slabs, test[ids], keys, device)
+        for (slot, i), (params, packed) in zip(group, rows, strict=True):
+            tasks[slot] = (i, test[i : i + 1], keys, params, packed)
     trial = InjectTrial(world, flux, maxima, shifts59, shifts73, MODES, device)
     # The torch path keeps one device context, so it stays serial; the numpy path spreads the independent trials.
     scored = parallel.ordered_map(trial, tasks) if device is None else [trial(task) for task in tasks]

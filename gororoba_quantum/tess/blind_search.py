@@ -146,9 +146,14 @@ def weighted_score_images(
     valid = (w > 0) & np.isfinite(w) & np.isfinite(f)
     w = np.where(valid, w, 0.0)
     f = np.where(valid, f, 0.0)
-    u, inverse = _score_and_scale(f, w, c)
-    precision = inverse**2
-    return u * inverse, f * precision, w * precision
+    # A supported weight must survive the stack's float32 conversion and the null's root floor.
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        u, inverse = _score_and_scale(f, w, c)
+        precision = inverse**2
+        clipped, plain, weight = u * inverse, f * precision, w * precision
+    cap = float(np.finfo(np.float32).max) / max(1, len(f))
+    live = (weight >= 1e-30) & (weight <= cap) & (np.abs(clipped) <= cap) & (np.abs(plain) <= cap)
+    return np.where(live, clipped, 0.0), np.where(live, plain, 0.0), np.where(live, weight, 0.0)
 
 
 def _score_and_scale(f: np.ndarray, w: np.ndarray, c: float) -> tuple[np.ndarray, np.ndarray]:

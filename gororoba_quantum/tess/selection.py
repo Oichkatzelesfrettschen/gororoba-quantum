@@ -99,17 +99,31 @@ def ccd_ranks(
     if exchangeable is not True or len(controls) < 19:
         raise ValueError("require at least 19 exchangeable complete searches")
     for labels in (shells, banks, additional, tuple(controls)):
-        if len(set(labels)) != len(labels) or any(not label.strip() for label in labels):
+        if isinstance(labels, (str, bytes)) or any(not isinstance(label, str) or not label.strip() for label in labels):
+            raise ValueError("expected a sequence of nonempty labels")
+        if len(set(labels)) != len(labels):
             raise ValueError("duplicate or empty identifiers")
     shape = (64, len(shells), len(banks), len(CHOICES) + len(additional))
-    values = np.asarray(peaks, float)
+    values = np.asarray(peaks)
+    if values.dtype.kind in "iu" and np.all((values >= -(2**53)) & (values <= 2**53)):
+        values = values.astype(np.float64)
+    if values.dtype not in (np.float64, np.float32):
+        raise ValueError("use single or double precision scores")
     if 0 in shape or not values.size or not np.isfinite(values).all():
         raise ValueError("empty search or invalid peak")
     maxima = []
+    by_peak: dict = {}
     for label, tensor in controls.items():
+        if tensor.dtype != values.dtype:
+            raise ValueError("use the same precision for observed and control scores")
         if tensor.shape != shape or not np.isfinite(tensor).all():
             raise ValueError(f"incomplete CCD control {label}")
-        maxima.append(tensor.max())
+        highest = tensor.max()
+        tied = by_peak.setdefault(highest, [])
+        if any(np.array_equal(tensor, previous) for previous in tied):
+            raise ValueError("repeated complete control")
+        tied.append(tensor)
+        maxima.append(highest)
     ties_or_larger = len(maxima) - np.searchsorted(np.sort(maxima), values, side="left")
     return (1 + ties_or_larger) / (1 + len(maxima))
 

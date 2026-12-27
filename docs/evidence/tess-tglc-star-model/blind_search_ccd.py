@@ -1143,7 +1143,10 @@ def normalized_winners(maps, mean, scale):
     """Standardization is increasing within each supported shell. Gather every field at the new winner."""
     raw = maps["shell_robust"]
     valid = np.isfinite(raw) & np.isfinite(mean) & np.isfinite(scale) & (scale > 0)
-    scores = np.divide(raw - mean, scale, out=np.full(raw.shape, -np.inf), where=valid)
+    with np.errstate(over="ignore", invalid="ignore"):
+        scores = np.divide(raw - mean, scale, out=np.full(raw.shape, -np.inf), where=valid)
+    valid &= np.isfinite(scores)
+    scores[~valid] = -np.inf
     winner = np.argmax(scores, axis=0, keepdims=True)
     live = valid.any(axis=0)
 
@@ -1368,6 +1371,23 @@ def window_clean():
     return gpu_clean_cube if torch.cuda.is_available() else clean_cube
 
 
+def orbit_split(times):
+    """A unique break longer than twice the median cadence separates the two windows."""
+    gaps = np.diff(times)
+    if len(gaps) < 2 or not np.isfinite(gaps).all() or np.any(gaps <= 0):
+        raise ValueError("invalid orbit gaps")
+    if gaps.max() <= 2 * np.median(gaps) or np.count_nonzero(np.isclose(gaps, gaps.max())) != 1:
+        raise ValueError("ambiguous orbit gap")
+    return int(gaps.argmax()) + 1
+
+
+def track_key(shifts, delta, variant):
+    """A shared integer path participates in each shell with a separate calibration."""
+    if variant and variant.endswith(("-shell", "-balanced")):
+        return shell_of_distance(delta), shifts.tobytes()
+    return shifts.tobytes()
+
+
 def stage3_background(cube, times, variant):
     """The residual and variance of a selection variant (PREDICTIONS-decorrelated-background.md and
     PREDICTIONS-han-background.md); V4kN is V4 less its top N temporal modes, and V4bN is V4 with an N by N box
@@ -1386,7 +1406,7 @@ def stage3_background(cube, times, variant):
             )[0]
 
         if "closed" in options:
-            split = int(np.argmax(np.diff(times))) + 1
+            split = orbit_split(times)
             residual = np.concatenate((temporal(slice(split)), temporal(slice(split, None))))
         else:
             residual = temporal(slice(None))
@@ -1618,7 +1638,7 @@ def prepare_core(binned, out, mode, i, j, detector="stage2", variant=None):
         for v in velocity_grid(n0, delta, span):
             pix = s19.track_pixels(wcs, apparent_radec(times, tess, t0, tess0, n0, delta, v))
             shifts = np.rint(pix - centre).astype(int)
-            key = shifts.tobytes()
+            key = track_key(shifts, delta, variant)
             if key not in seen:
                 seen.add(key)
                 trials.append((float(delta), v, shifts))

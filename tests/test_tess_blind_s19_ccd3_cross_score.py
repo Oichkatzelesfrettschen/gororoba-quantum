@@ -883,3 +883,25 @@ def test_shape_interval_does_not_mix_membership_rules(tmp_path):
     np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test"), {59: None, 73: None})
     (tmp_path / "injections-pixel-0.91-test.tsv").write_text(header + "0.001\t3\t4\n")
     np.testing.assert_equal(cs.shape_interval(tmp_path, "narrow", "test")[73], (4, 4))
+
+
+def test_injection_screen_rejects_invalid_epochs():
+    for t in (np.array([]), np.array([0, 2, 1]), np.array([1.0, np.nan]), np.array([0, 0])):
+        sky = unittest.mock.Mock(times=t)
+        world = unittest.mock.Mock(skies={"k": sky})
+        with np.testing.assert_raises_regex(ValueError, "epoch"):
+            cs.injection_candidates(world, np.zeros((1, 6)), np.zeros((1, 6)), {59: "k"}, None)
+
+
+def test_joint_members_across_slab_boundary():
+    slabs = [
+        {"params": np.array([[36.299], [36.298]]), "codes": np.array([5, 6], np.uint8)},
+        {"params": np.array([[36.301], [36.302]]), "codes": np.array([5, 9], np.uint8)},
+    ]
+    world = unittest.mock.Mock()
+    world.space.strips = {59: ("a", "b"), 73: ("c", "d")}
+    group = np.array([[36.3001]])
+    with unittest.mock.patch.object(cs, "injection_candidates", return_value=[np.arange(2)]):
+        result = cs.injection_neighborhoods(world, slabs, group, {59: "a", 73: "c"}, None)
+    np.testing.assert_array_equal(result[0][0][:, 0], [36.299, 36.301])
+    np.testing.assert_array_equal(result[0][1], [5, 5])

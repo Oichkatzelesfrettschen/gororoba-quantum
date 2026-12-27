@@ -57,6 +57,11 @@ class FrameWeights(unittest.TestCase):
         for image in (u, plain, precision):
             np.testing.assert_array_equal(image[2], 0)
 
+    def test_extreme_precision_cannot_count_as_support(self):
+        f = np.arange(-4.0, 5.0).reshape(1, 3, 3) * np.array([1e-200, 1e-20, 1e20, 1e200])[:, None, None]
+        for arr in blind_search.weighted_score_images(f, np.ones_like(f)):
+            np.testing.assert_array_equal(arr, 0)
+
     def test_nonfinite_inputs_lose_support(self):
         f = np.arange(9.0).reshape(1, 3, 3)
         w = np.ones_like(f)

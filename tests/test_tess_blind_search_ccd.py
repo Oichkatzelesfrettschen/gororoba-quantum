@@ -153,6 +153,27 @@ class StratifiedTests(unittest.TestCase):
         self.assertTrue(np.isnan(bad["snr"]).all())
         self.assertFalse(np.isfinite(bad["shell_snr"]).any())
 
+    def test_overflow_does_not_hide_finite_runner_up(self):
+        maps = self.maps()
+        scale = np.array([1.0, 1.0, 1.0, 1e-320])[:, None, None]
+        best = b.normalized_winners(maps, np.zeros_like(scale), scale)
+        self.assertEqual(best["trial_snr"].item(), 1)
+        self.assertEqual(best["snr"].item(), 6.0)
+
+    def test_only_unique_gaps_separate_orbits(self):
+        for times in ([0, 1, 2, 3], [0, 1, 4, 5, 8, 9], [0, 1, 2.00001, 3]):
+            with self.assertRaisesRegex(ValueError, "gap"):
+                b.orbit_split(np.asarray(times, dtype=float))
+        times = np.array([1.0, 2.0, 3.0, 6.0, 7.0])
+        self.assertEqual(b.orbit_split(times), 3)
+        self.assertEqual(b.orbit_split(-times[::-1]), 2)
+
+    def test_shared_shifts_remain_in_each_stratified_shell(self):
+        shifts = np.zeros((4, 2), int)
+        for opt in ("-shell", "-balanced"):
+            self.assertNotEqual(b.track_key(shifts, 33.0, "V4" + opt), b.track_key(shifts, 45.0, "V4" + opt))
+        self.assertEqual(b.track_key(shifts, 33.0, "V4"), b.track_key(shifts, 45.0, "V4"))
+
     def test_saved_winner_provenance_and_unchanged_raw_rows(self):
         u = np.ones((2, 1, 1))
         trials = [(d, np.array([i, -i]), np.zeros((2, 2), int)) for i, d in enumerate(b.GRID7_DISTANCES)]

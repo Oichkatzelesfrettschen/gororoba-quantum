@@ -64,6 +64,23 @@ class Selection(unittest.TestCase):
         with self.assertRaises(ValueError):
             ranks()
 
+    def test_control_identity_and_common_precision(self):
+        shape = (64, 1, 1, len(s.CHOICES))
+        controls = {str(i): np.full(shape, float(i)) for i in range(19)}
+
+        def rank(shells):
+            return s.ccd_ranks([18.0 + 2**-24], controls, shells, ["tracks"], exchangeable=True)
+
+        with self.assertRaises(ValueError):
+            rank("x")
+        controls["1"] = controls["0"].copy()
+        with self.assertRaises(ValueError):
+            rank(["x"])
+        controls["1"] = np.full(shape, 1.0)
+        controls["18"] = controls["18"].astype(np.float32)
+        with self.assertRaises(ValueError):
+            rank(["x"])
+
     def test_motion_offsets(self):
         grid = s.motion_grid([0, 1, 2], 1, [(30, -10)], [(2, 0)], [(0.5, 0)])
         _, path = next(grid)
