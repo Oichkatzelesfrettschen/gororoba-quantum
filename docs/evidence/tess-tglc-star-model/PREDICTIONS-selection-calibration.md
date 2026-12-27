@@ -92,3 +92,27 @@ the full-detector false-alarm and known-object checks before adoption.
 Run pytest on both blind search modules. Check the scaling identity, the zero-scale case,
 the boundary perturbation, and unique output folders. The adjacent-sector cutout supplied
 an exploratory comparison and cannot independently qualify the rule.
+
+## Cutout transfer at two distances
+
+The known-track score comparison on two later-sector strips motivates a separate amplitude
+test. Fix four sites each on strips 59-1-4 and 73-1-3. Use the central column of the
+local PO175 crop and rows displaced by -32, -16, 16 and 32 from its central row.
+Give each site a separate image copy and a common cutout for both distances. Generate the
+paths at 40 and 80 au with the same central direction, zero residual velocity and the
+cached TESS heliocentric positions. Require 12 pixels of margin around each rounded center.
+Use the three-hour centers with empty bins removed, without new frames or orbit fitting.
+
+Inject one electron per second with the existing 0.8 pixel Gaussian. Let K denote the
+actual added image. For each filter, project the difference of planted and unplanted
+residuals onto K and divide by its squared norm on common supported bins. The identity
+operator must give one. Compare V2k30 with the three-day temporal median and a 5, 7, 9
+or 15 pixel box median without column subtraction. The 7 pixel box is primary. Predict
+the median paired 80 to 40 ratio is at least 0.90 separately on each strip. A miss on
+either rejects that transfer prediction. Report the two amplitudes alongside the ratio.
+Require finite values and a positive denominator for every comparison. Compare the
+patch computation with a full-image spatial median on a finite deterministic fixture.
+
+The test concerns added Gaussian light over the measured backgrounds at eight sites.
+The absolute flux response, residual noise and discovery power each require a separate
+check. The old default stays in place pending those checks.
