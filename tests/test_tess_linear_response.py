@@ -101,3 +101,24 @@ def test_static_light_is_separate_from_temporal_scatter():
     np.testing.assert_equal(scene["common_pixels"], 5)
     with pytest.raises(ValueError, match="incomplete"):
         site_selection.summarize({"plants": []}, cube)
+
+
+def test_batch_matches_scalar_for_partial_nights_and_distinct_groups():
+    x = np.repeat(np.arange(-80, 81, 10), 17)
+    samples = []
+    for n in [2, 1, 3, 2, 4]:
+        top = np.sin(np.arange(n * len(x)).reshape(n, -1) ** 2)
+        weight = np.ones_like(top)
+        weight[0, : 3 if n != 3 else 100] = 0.0
+        samples.append((np.stack([top, weight], 1), list(range(1, n + 1)), x))
+    samples[-1][1][1] = 1
+    batch = lr.batch_scores(samples)
+    for i, sample in enumerate(samples):
+        expected = lr.calibrate(*sample)
+        if expected is None:
+            np.testing.assert_equal(np.isnan(batch[:, i]).all(), True)
+        else:
+            np.testing.assert_allclose(batch[:, i], np.array(list(expected[1].values())), rtol=0, atol=1e-10)
+    samples[0][0][0, 1, len(x) // 2] = 0
+    with pytest.raises(ValueError, match="missing center"):
+        lr.batch_scores(samples)

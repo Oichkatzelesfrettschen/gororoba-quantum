@@ -78,3 +78,47 @@ def calibrate(maps, refs, east):
             score=float(result["score"][center]),
         )
     return summary, scores
+
+
+def batch_scores(samples: list[tuple[np.ndarray, list[int], np.ndarray]]) -> np.ndarray:
+    """Score a registered grid in exposure-count groups. Return model by night by position.
+
+    Models follow diagonal, reference block and full covariance order. NaN
+    denotes missing support. This path omits parameter errors and diagnostics.
+    """
+    if not samples:
+        raise ValueError("empty night list")
+    east = np.repeat(np.arange(-80, 81, 10), 17)
+    groups: dict[int, list[int]] = {}
+    for i, (maps, refs, x) in enumerate(samples):
+        if len(refs) == 0 or not all(refs) or maps.shape != (len(refs), 2, len(east)) or not np.array_equal(east, x):
+            raise ValueError("invalid exposure group or lattice")
+        groups.setdefault(len(refs), []).append(i)
+    scores = np.full((3, len(samples), len(east)), np.nan)
+    for size, indices in groups.items():
+        a = np.stack([samples[i][0] for i in indices]).astype(float, copy=False)
+        refs = np.array([samples[i][1] for i in indices])
+        valid = (np.isfinite(a).all(2) & (a[:, :, 1] > 0)).all(1)
+        take = ((valid & (east < -10)).sum(1) >= 80) & ((valid & (east > 10)).sum(1) >= 80)
+        if not take.any():
+            continue
+        if not valid[take, len(east) // 2].all():
+            raise ValueError("missing center")
+        ref = refs[take]
+        same = ref[:, :, None] == ref[:, None, :]
+        mask = valid[take, None]
+        west = mask & (east < -10)
+        p = np.sqrt(np.where(mask, a[take, :, 1], 1.0))
+        z = np.where(mask, a[take, :, 0], 0.0) / p
+        n = west.sum(-1, keepdims=True)
+        z -= (z * west).sum(-1, keepdims=True) / n
+        train = z * west
+        covariance = (train @ train.transpose(0, 2, 1)) / (n - 1)
+        diag = covariance * np.eye(size)
+        models = np.stack([diag, 0.9 * covariance * same + 0.1 * diag, 0.9 * covariance + 0.1 * diag])
+        inverse_template = np.linalg.solve(models, p[None])
+        score = (inverse_template * z).sum(2) / np.sqrt((inverse_template * p).sum(2))
+        if not np.isfinite(score).all():
+            raise ValueError("degenerate fit")
+        scores[:, np.asarray(indices)[take], :] = np.where(mask[:, 0], score, np.nan)
+    return scores

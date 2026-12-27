@@ -265,3 +265,55 @@ A separate warm benchmark on the same 308 nights in individual files
 takes 0.462 seconds with one worker and 0.153 with four at one native
 thread each. Use a resident pool for repeated fits. Avoid extrapolating
 these savings to FITS decompression or the trajectory fits.
+
+## Python acceptance checks for this workload
+
+The unit of work is a registered exposure, a paired site or a galaxy.
+Keep that unit intact in validation. Keep detector coordinates, angles,
+flux reference, exposure times, calibration membership, masks and the
+order of results explicit. Validate input identity, shape and support
+before combining measurements. Preserve missing observations, ties,
+failed fits, and tested denominators. Use finite likelihoods, a rank
+check and positive definite covariance before reporting formal errors.
+Retain controls that fail on missing centers, unequal supports, invalid
+weights, changed input bytes, and signal absorbed by a nuisance term.
+
+Run the repository's pinned formatter, linter, type checker and focused
+tests with the pinned interpreter. The reference calculations use float64.
+Retain the scalar implementation as a numerical oracle. Batch equal-length
+exposure groups and solve systems instead of forming explicit matrix
+inverses. Keep ordered parallelism across nights and set native thread
+counts before importing NumPy. Benchmark resident computation and cold
+input-to-result latency separately. Record workers, versions, precision,
+memory limit, array dimensions and validation outcomes. Require agreement
+in masks, night ordering and rank counts as well as a score tolerance.
+Use the original registered JSON for qualification.
+
+The [score benchmark](score_benchmark.py) consumes the cache above.
+
+```sh
+GOROROBA_WORKERS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PYTHON" "$D/score_benchmark.py" "$CACHE"
+```
+
+On Python 3.14.10 with NumPy 2.5.5, twenty repetitions of 275 eligible
+nights give 5,500 nightly evaluations on 275 distinct nights. Each has
+three noise models and 289 positions before masking. Grouping by exposure
+count gives a median 9.75 ms per resident score pass. Maximum discrepancy
+from the serial oracle is 3.56e-15 or smaller, below the 1e-10 bound.
+Each pass preserves missing scores, center order and the number of controls
+reaching the peak. The score-only pass omits coefficient errors, condition
+estimates, unit-response tests and image extraction.
+
+An independent accelerator comparison on a Ryzen 9 7945HX and RTX 4090
+Laptop uses Python 3.14.10, NumPy 2.5.4 and PyTorch 2.16.0 with CUDA 13.2.
+Nine rotated trials include device transfers and synchronization.
+Compact CPU float64 takes 8.938 ms, GPU float64 9.043 and GPU float32
+6.347 on resident host arrays. Including reads of 308 separate files
+gives 69.226, 68.826 and 66.002 ms with overlapping times. The GPU float32
+error reaches 1.37e-6. Multiplying a scalar by a Boolean mask before the
+double covariance silently rounded 0.9 to 0.8999999761581421. Multiplying
+the double array first restores double accuracy. The float16 tensor
+covariance reaches 9.85e-4 and changes the nightly order. It fails even
+a relaxed 1e-4 target. The calculation contains no ray traversal.
+Keep float64 CPU scoring for this evidence. These timings describe the
+specific score replay and leave the rest of the pipeline unbenchmarked.
