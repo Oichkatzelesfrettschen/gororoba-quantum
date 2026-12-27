@@ -12,7 +12,9 @@ lists every snr peak of the forward and of the reversed core tables with snr of 
 largest peaks of each core and pass whatever their snr, every forward peak within NEAR pixels of a catalogued known
 body whatever its snr (kind body, or census when the admit table gives the body no peak), and for each injection its
 nearest grid7 snr peak within NEAR pixels, the larger at equal distance; an injection without one is left out and
-counted on stderr. The known bodies are those of ADMIT's known-bodies-recovered.tsv and of BODIES, a table with the
+counted on stderr. It refuses a pass whose core tables do not fill a rectangle of cores from 0, 0, and a reversed or
+grid7 pass whose cores differ from those of the forward pass. The known bodies are those of ADMIT's
+known-bodies-recovered.tsv and of BODIES, a table with the
 columns name, column and row for the bodies a catalog check names at forward peaks. It refuses a core table that
 lists no peak under READ_FLOOR, since a peak of READ_FLOOR or more could then be unread.
 
@@ -23,7 +25,9 @@ and the number of trial tracks that match the target, keyed by pass and place. I
 table refuses a target that matches no trial track or more than one, a place its stack does not cover, a weight sum
 that is not positive, and a robust score under VARIANT further than ROBUST_TOLERANCE from the search's own; flux is
 F / W, and robust U / sqrt(kappa W).
-targets reads the core tables over the process pool; table reduces the targets in one serial loop.
+targets reads the core tables over the process pool and matches the injections to the grid7 peaks in one serial loop
+over cells of NEAR pixels (9 ms on the build host for 256 injections among 12,800 peaks); table reduces the
+targets in one serial loop.
 """
 
 from __future__ import annotations
@@ -104,11 +108,33 @@ def core_peaks(item: tuple[str, str]) -> list[Target]:
     return found
 
 
-def peaks(run: Path, variant: str, mode: str) -> list[Target]:
-    """The snr peaks of every core table of one pass, read over the process pool."""
-    tables = sorted(str(p) for p in (run / f"search3-{variant}-{mode}").glob("core-*-*.tsv"))
+def core_tables(run: Path, variant: str, mode: str) -> dict[tuple[int, int], str]:
+    """The core tables of one pass by core, refused unless the cores fill a rectangle from 0, 0."""
+    tables: dict[tuple[int, int], str] = {}
+    for path in (run / f"search3-{variant}-{mode}").glob("core-*-*.tsv"):
+        i, j = (int(x) for x in path.stem.split("-")[1:])
+        tables[i, j] = str(path)
     if not tables:
         raise ValueError(f"the {mode} pass holds no core table")
+    high_i, high_j = max(i for i, _ in tables), max(j for _, j in tables)
+    absent = [(i, j) for i in range(high_i + 1) for j in range(high_j + 1) if (i, j) not in tables]
+    if absent:
+        raise ValueError(
+            f"the {mode} pass lacks the table of core {absent[0][0]}, {absent[0][1]} and {len(absent) - 1} more"
+        )
+    return tables
+
+
+def peaks(run: Path, variant: str, mode: str, cores: set[tuple[int, int]] | None = None) -> list[Target]:
+    """The snr peaks of every core table of one pass, read over the process pool.
+
+    cores, when given, is the set of cores another pass of the search holds; a pass with other cores is refused, since
+    a core without its table would enter the largest reversed score and the peak counts as if it listed nothing.
+    """
+    held = core_tables(run, variant, mode)
+    if cores is not None and set(held) != cores:
+        raise ValueError(f"the {mode} pass holds {len(held)} cores and the forward pass {len(cores)}, or other ones")
+    tables = [held[core] for core in sorted(held)]
     return [peak for core in ordered_map(core_peaks, [(path, mode) for path in tables], min_items=2) for peak in core]
 
 
@@ -138,6 +164,7 @@ def targets(run: Path, admit: Path, variant: str, checked: Path | None = None) -
     bodies = [(r["name"], float(r["column"]), float(r["row"]), r["peak_score"] != "nan") for r in census]
     bodies += [(r["name"], float(r["column"]), float(r["row"]), True) for r in (rows(checked) if checked else [])]
     forward = peaks(run, variant, "forward")
+    cores = {(peak["i"], peak["j"]) for peak in forward}
     read_anyway = {id(peak) for peak in taken(forward)}
     for peak in forward:
         claims = [(lined, name) for name, column, row, lined in bodies if apart(peak, column, row) <= NEAR]
@@ -146,16 +173,26 @@ def targets(run: Path, admit: Path, variant: str, checked: Path | None = None) -
             out.append({**peak, "kind": "body" if lined else "census", "name": name})
         elif id(peak) in read_anyway:
             out.append({**peak, "kind": "forward"})
-    out += [{**p, "kind": "reversed"} for p in taken(peaks(run, variant, "reverse"))]
-    lattice = peaks(run, variant, "grid7")
+    out += [{**p, "kind": "reversed"} for p in taken(peaks(run, variant, "reverse", cores))]
+    # The grid7 peaks by cell of NEAR pixels, with their order in the tables: an injection reads nine cells.
+    cells: dict[tuple[int, int], list[tuple[int, Target]]] = {}
+    for order, p in enumerate(peaks(run, variant, "grid7", cores)):
+        cells.setdefault((int(p["column"] // NEAR), int(p["row"] // NEAR)), []).append((order, p))
     missing = 0
     for r in rows(admit / "injections-grid7.tsv"):
         column, row = float(r["column"]), float(r["row"])
-        close = [p for p in lattice if apart(p, column, row) <= NEAR]
+        a, b = int(column // NEAR), int(row // NEAR)
+        close = [
+            (apart(p, column, row), -p["snr"], order, p)
+            for da in (-1, 0, 1)
+            for db in (-1, 0, 1)
+            for order, p in cells.get((a + da, b + db), ())
+            if apart(p, column, row) <= NEAR
+        ]
         if not close:
             missing += 1
             continue
-        peak = min(close, key=lambda p: (apart(p, column, row), -p["snr"]))
+        peak = min(close, key=lambda c: c[:3])[3]
         out.append(
             {
                 **peak,

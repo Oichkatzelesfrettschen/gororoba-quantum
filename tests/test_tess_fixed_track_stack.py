@@ -125,6 +125,54 @@ class Targets(unittest.TestCase):
         self.assertEqual((first["factor"], first["injected_column"], first["injected_row"]), (0.55, 50, 50))
         self.assertEqual((first["delta"], first["ve"], first["vn"]), (33.0, 1.5e-03, -2.5e-04))
 
+    def test_a_pass_without_one_of_its_cores_is_refused(self) -> None:
+        for mode, core, message in (
+            ("reverse", "0-1", "the reverse pass holds 1 cores and the forward pass 2"),
+            ("grid7", "0-0", "the grid7 pass lacks the table of core 0, 0"),
+            ("forward", "0-0", "the forward pass lacks the table of core 0, 0"),
+        ):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as folder:
+                run, admit = search(Path(folder))
+                (run / f"search3-V4b7-{mode}" / f"core-{core}.tsv").unlink()
+                with self.assertRaisesRegex(ValueError, message):
+                    fts.targets(run, admit, "V4b7")
+        # A pass with one core more than the forward pass is refused too.
+        with tempfile.TemporaryDirectory() as folder:
+            run, admit = search(Path(folder))
+            core_table(run / "search3-V4b7-reverse", "0,2", [(5.0, 13, 13)])
+            with self.assertRaisesRegex(ValueError, "the reverse pass holds 3 cores and the forward pass 2"):
+                fts.targets(run, admit, "V4b7")
+
+    def test_the_cells_give_each_injection_the_peak_of_the_whole_list(self) -> None:
+        # A lattice of grid7 peaks around injections on and off cell borders, among them equal distances with equal
+        # snr, where the earlier peak of the tables is taken.
+        places = [(c, r) for c in range(36, 61, 3) for r in range(37, 62, 2)]
+        lattice = [(4.2 + ((7 * c + 3 * r) % 5) / 10, c, r) for c, r in places]
+        injections = [(40, 40), (44, 48), (47.5, 52.0), (36, 37), (60, 61), (52, 44), (30, 30), (64, 61)]
+        with tempfile.TemporaryDirectory() as folder:
+            run, admit = search(Path(folder))
+            core_table(run / "search3-V4b7-grid7", "0,0", lattice)
+            core_table(run / "search3-V4b7-grid7", "0,1", [(4.3, 48, 52), (4.3, 47, 52)])
+            (admit / "injections-grid7.tsv").write_text(
+                "column\trow\tfactor_of_0.91_e_s\tdelta_au\n"
+                + "".join(f"{int(c)}\t{int(r)}\t0.55\t33.0\n" for c, r in injections)
+            )
+            listed, missing = fts.targets(run, admit, "V4b7")
+            whole = fts.peaks(run, "V4b7", "grid7")
+        expected = []
+        for c, r in ((int(c), int(r)) for c, r in injections):
+            close = [p for p in whole if math.hypot(p["column"] - c, p["row"] - r) <= fts.NEAR]
+            if close:
+                best = min(close, key=lambda p: (math.hypot(p["column"] - c, p["row"] - r), -p["snr"]))
+                expected.append((c, r, best["column"], best["row"], best["i"], best["j"]))
+        found = [
+            (t["injected_column"], t["injected_row"], t["column"], t["row"], t["i"], t["j"])
+            for t in listed
+            if t["kind"] == "injected"
+        ]
+        self.assertEqual(found, expected)
+        self.assertEqual((len(found), missing), (7, 1))
+
     def test_a_body_of_the_catalog_check_takes_its_forward_peaks(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             run, admit = search(Path(folder))

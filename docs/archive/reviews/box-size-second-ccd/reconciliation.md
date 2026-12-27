@@ -42,3 +42,12 @@ boundary of A7 in the engine (`shell_maxima` over the listing by shell) and the 
 comparison includes the body name), and asked for two changes, both made: the sentence on line (c) of record 18 now
 says that the line held at zero with a ceiling taken from CCD 3, and the raw reports are filed in the ignored review
 directory.
+
+## Hosted round
+
+One hosted Codex round on dc9b017e8, two findings, both fixed.
+
+| Finding | Disposition | Evidence and fix |
+|---|---|---|
+| C1. `targets` accepts a pass that lost a core table, so a largest reversed score and the peak counts read short | survives, fixed | A pass is refused unless its core tables fill a rectangle of cores from 0, 0, and the reversed and grid7 passes unless their cores equal those of the forward pass; four cases in a test. Boundary: a row or column of cores absent from all three passes alike is not detected, since the search writes no count of its cores |
+| C2. The match of 256 injections against 12,800 grid7 peaks is a serial loop of 0.5 s | survives, fixed | The peaks are held by cell of 4 pixels and an injection reads nine cells: 9 ms on the build host at that size, stated in the docstring. A test compares the match with the scan of the whole list, ties included, and the targets of the retained CCD 4 search (2,379, 20 injections without a peak) are equal before and after |
