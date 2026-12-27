@@ -13,7 +13,7 @@ The blind search of TESS sector 19 found a real body, at JPL magnitude V 22.0 an
 | Z-3 (control) | 2007 XV50 exceeds its largest null cell within 3 arcsec of its JPL position at T0 | S = 28.55 against 12.61, 0.08 arcsec away; 46.00 au against 45.94 in JPL | holds |
 | Z-1 (power) | at least 58 of 64 at r = 21.4 and 32 of 64 at r = 21.8 | 64 of 64 at 21.0, 21.4 and 21.8; 30 of 64 at 22.2 | holds |
 | Z-2 (the peak) | the target cell stays at or below the largest offset-null cell | S = 12.29 against 8.29 (80 offset cells) and 8.02 (81 reversed cells) | fails |
-| Discovery standard | above both nulls, tail p at or below 0.001, both halves at 2.5, point source | p = 2.8e-8 extrapolated from a fitted tail, at most 1 in 81 by rank alone; halves 10.51 and 4.15; width 1.01 of a point source | met |
+| Discovery standard | above both nulls, tail p at or below 0.001, both halves at 2.5, point source | p = 2.8e-8 extrapolated from a fitted tail, at most 1 in 81 by rank alone; halves 10.51 and 4.15; width 1.01 of a point source, which about half of the CCD 4 null cells also pass | met |
 
 - The largest null cell of the control's field, 12.61, lies on 2007 XV50 itself: its best track runs within 3 arcsec of that body on 12 nights. The next is
   8.16.

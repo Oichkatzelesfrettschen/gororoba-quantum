@@ -8,18 +8,18 @@ Five readers attacked the results, the questions and the next plan on 2026-12-27
 | Tail probabilities of 1e-8 to 1e-20 cannot rest on 46 to 80 null cells | agy, grok | accepted. The rank bounds are 1 in 47 to 1 in 81 a test. The two ZTF discovery records now give them and call the fitted tail an extrapolation; the far peak's 0.11 and 0.06 lie inside the range its null cells cover |
 | The half-chain test cannot see a poor tail | grok | accepted: the repaired one-season run showed it. The new orbit comes from a least-squares fit to measured places, with one season left out at a time |
 | The point-source width compares a stamp with its own filter | grok, Iceman | confirmed: 55 to 61 percent of null cells pass the 25 percent limit ([width-of-noise.txt](../../../evidence/tess-tglc-star-model/blind-s19-ccd4/astrometry/width-of-noise.txt)). The width is no evidence for the body; its width of 2.26 against the far peak loses little, since that peak fails on S |
-| The far peak's expected brightness rests on a flux read on a wrong track | agy | refuted by measurement: 1.058e-6 on the true orbit against 1.10e-6, 0.04 mag |
+| The far peak's expected brightness rests on a flux read on a wrong track | agy | small by measurement: 1.058e-6 on the true orbit against 1.147e-6 on the search's track in the same cube, 0.09 mag. The peak would be expected brighter by that much, which the test covers |
 | The far peak's test leaves 45 to 72 au, a gap in rate and r 22.2 unsearched | agy | boundary: the result names the search box and its faint end; a wider search is open work |
 | Injected bodies change neighboring null cells | agy | boundary: the bars come from stacks without injections, so the verdicts do not use the changed cells |
 | Null cells lack a weight floor and overlap in Pan-STARRS1 | agy | boundary: the home cells exceed the largest null cells 3.6 and 4.9 times |
 | A place from injected bodies hides errors that real sources carry | agy, vibe | accepted: a known body was read by the same code (0.14 by 0.12 arcsec), and the fit carries a floor of 0.10 arcsec |
 | Measure 2021 to 2025 from a start that Pan-STARRS1 also allows; read g and r apart | agy | done, as an addition to the record before any map; both tests fail as written and are reported |
-| The catalog check leaves out short arcs under 20 au and 55,682 unread lines | agy | checked: of 216,797 objects of one opposition or a short arc, none within 3 degrees of the body on its last night moves like it (within 1.5 arcsec an hour). All 55,682 lines are positions of spacecraft and hold no observation of a body |
+| The catalog check leaves out short arcs under 20 au and 55,682 unread lines | agy | checked: of 216,797 objects of one opposition or a short arc, none within 3 degrees of the body on its last night moves like it (within 1.5 arcsec an hour). 45 entries without a semimajor axis are left out. All 55,682 lines carry the code of a spacecraft's own place and hold no observation of a body ([unread_lines.txt](../../../evidence/tess-tglc-star-model/blind-s19-ccd4/identity/unread_lines.txt)) |
 | The Pan-STARRS1 color error is too small | grok | the text already gives the change of 0.26 on leaving out a night beside the error of 0.23; the larger is now named as the error |
 | The place is circular, since it is an offset from the orbit under test | vibe | refuted: the peak is read in two dimensions within 10 arcsec, it moved 2.2 arcsec from the track by 2025, and the orbit fitted to the places finds the body in Pan-STARRS1 and TESS, which the fit did not use |
 | The track's error grows to 360 or 4,300 arcsec | vibe | refuted: it reads a 12 percent wider error as a 12 percent change of the semimajor axis |
 | Differential refraction | vibe | supported in part: g lies 0.23 +- 0.12 arcsec west of r. The r images alone give the same orbit within its error |
-| Drift within a season | vibe, agy | open in part: halves agree within two standard errors, but the control's second half lies 0.46 arcsec west and the halves of 2024 differ by 0.32 arcsec |
+| Drift within a season | vibe, agy | open in part: the halves of the body's seasons agree within 1.6 standard errors; those of the control differ by 2.0, its second half 0.46 arcsec west and the halves of 2024 differ by 0.32 arcsec |
 | Reference image holding the body; proper motion of its stars | vibe | boundary: neither is measured; the proper motions are near 0.03 arcsec over seven years |
 | Choosing the largest value near the place biases it | vibe | checked: bodies planted at random places within 8 arcsec are read the same way, with mean misses of at most 0.03 arcsec |
 | The star image is wider than the assumed Gaussian | vibe | boundary for places; known and corrected for brightness in Pan-STARRS1 |
@@ -31,3 +31,18 @@ Five readers attacked the results, the questions and the next plan on 2026-12-27
 | No completeness curve | Nemotron | open work |
 | The null maxima of single seasons say more than a tail probability | Iceman | accepted: the five new seasons are reported that way |
 | Pan-STARRS1 numbers disagree; no half-step resonance run exists | Nemotron | refuted: the numbers belong to 2018 PO175, and the half-step run is in the repository |
+
+## Read of the astrometry and its orbit (agy, `gemini-4-neon-high`, head a7857b03c)
+
+The reader found the order of the commits, the seven verdicts, the second fitter and the blindness to Pan-STARRS1 sound, and ran the second fit from three starting distances. The run ended with exit 5 for worktrees of other branches made and removed meanwhile; the reviewed tree did not change.
+
+| Finding | Disposition |
+|---|---|
+| 1. The TESS flux ratio compares two background cubes | fixed: 0.09 mag within one cube |
+| 2. No evidence for the 55,682 unread lines | fixed: script and output retained; the claim holds |
+| 3. No script repeats the resonance run | fixed: resonance_of_sample.py |
+| 4. A season's stack is fitted at one time | accepted: stated with the reader's estimate |
+| 5. TESS is no test at a distance in time | fixed in the text |
+| 6. The floor is a choice, and five seasons alone leave the range of G-5 | checked by a run and stated |
+| 7. Rounding, one error for two axes, planted bodies of 2018 to 2020 not retained | the text states the last two; the values differ by 0.01 |
+| 8. The width in the CCD 3 record lacks its caveat | fixed |
