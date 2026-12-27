@@ -474,8 +474,9 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
   in 3.6 percent on CCD 3 and 3.1 on CCD 4, so 0.7 chance reads are expected among the 20 catalogued bodies on the
   science pixels of CCD 3, and a place read keeps a peak at 7 by 7 in 62 and 69 percent, at 9 by 9 in 84 and 80, and
   at 11 by 11 in 95. A peak near the end of a core's list leaves it at 7 by 7 in a third of the cases with no body
-  there. The seven bodies the search stacks, at 28 au and beyond, keep their peaks at every size read, each with a
-  larger value at 7 by 7 than at 15 by 15. By the letter of the amendment, at the radius its note fixed before this
+  there. The seven other bodies read, at 28 to 57 au (2003 UP292 lies 2 au nearer than the first trial distance and
+  the other six within the distances), keep their peaks at every size read, each with a larger value at 7 by 7 than
+  at 15 by 15. By the letter of the amendment, at the radius its note fixed before this
   read, 7 by 7 does not meet the condition on CCD 3, and 9 and 11 do; the rule takes 7 by 7 on both CCDs and so
   proposes no size. The lattice was read after the letter's read and is exploratory: it changes no verdict of the
   rule. A condition on the forced score of a body in place of a listed peak would be another rule and is not adopted

@@ -120,7 +120,8 @@ it asks of the next CCD: the order of the sizes, the pass with missing injection
 The second reader read the head that resolves the first reader's findings. Later commits had no local reader before the
 last reviewer and are the part the hosted reader is pointed at: the camera option of the engine with the folder and
 known-body paths that follow it, `subset` with a places table and `rule_sizes`, the two ratio columns of the
-missing-injection table, the `bodies` command with its two tables, record 21 and the retained run log.
+missing-injection table, the `bodies` command with its tables of the condition and of the lattice of control places,
+records 21 and 22 and the retained run log.
 
 ## Last reviewer of the change
 
@@ -135,7 +136,7 @@ The Advisor read the whole session at the head after the second reader's fixes. 
 | 5 | Main moved since the last merge | merged before the push; the seed check reruns on the merged tree |
 | 6 | Camera literals outside the engine file; the control read by its exit status alone | the package and the modules the star-model stages call take the camera from the frames or as an argument, and `compare` refuses another camera; the control table reads one core, 1 of 1 maxima and 4 of 4 scores equal |
 | 7 | The comparison of a tipping score with the scored injections is cut by the same lists | stated in the result, with where it is weakest |
-| 8 | Four items the readers called missing lack a home | the known-body condition is read on both CCDs in this change, and fails at 7 by 7 on CCD 3 by its letter (the result gives the mechanism); forced scores at the injected places, a tail guard inside the rule and the autocovariance of the residual frames go to the work ledger |
+| 8 | Four items the readers called missing lack a home | the known-body condition is read on both CCDs in this change, and fails at 7 by 7 on CCD 3 by its letter (the result gives what the tables say of that peak, and that they cannot tell a remnant of the body from chance); forced scores at the injected places, a tail guard inside the rule and the autocovariance of the residual frames go to the work ledger |
 | 9 | The positive control of the Rice and Laughlin reads cannot reach a verdict on its square | another pull request: the control reruns on a larger square cut from frames already held |
 
 The audit-marker boundary of the first reader's finding 11 stands with a corrected number: the test file takes 5 s of
