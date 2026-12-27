@@ -56,7 +56,17 @@ def project(kernel, difference):
     return float(np.sum(kernel * difference) / weight)
 
 
-def measure(cube, times, path):
+def response_at_radius(original, planted, direct, path, radius):
+    """Keep direct light. Retain the change in the fitted temporal background only within radius."""
+    delta_background = direct - (planted - original)
+    yy, xx = np.mgrid[-MARGIN : MARGIN + 1, -MARGIN : MARGIN + 1]
+    x, y = (path - np.rint(path)).T
+    distance = np.hypot(xx - x[:, None, None], yy - y[:, None, None])
+    intervened = original + direct - np.where(distance <= radius, delta_background, 0.0)
+    return spatial(intervened, 7) - spatial(original, 7)
+
+
+def measure(cube, times, path, *, diagnose=False):
     """Refit both backgrounds after planting. Each comparison uses the intersection of valid bins."""
     images = (cube, sources.gaussian_inject(cube, path[None], 1.0, cross.KERNEL_SIGMA_PX))
     added = patches(images[1] - cube, path, sources.KERNEL_HALF)
@@ -78,10 +88,15 @@ def measure(cube, times, path):
     result = {"identity": project(kernel, kernel), "V2k30": project(kernel, modes[1][live] - modes[0][live])}
     for width in WIDTHS:
         result[str(width)] = project(kernel, spatial(boxes[1][live], width) - spatial(boxes[0][live], width))
-    return int(live.sum()), result
+    if diagnose:
+        direct = patches(images[1] - cube, path, MARGIN)[live]
+        for radius in (10, 5, 3, 2):
+            difference = response_at_radius(boxes[0][live], boxes[1][live], direct, path[live], radius)
+            result[f"7-radius-{radius}"] = project(kernel, difference)
+    return live, result
 
 
-def pair(task):
+def paired_inputs(task):
     """A common rectangle surrounds both tracks, with 12 pixels of spatial context."""
     root, family, key, dy = task
     directory = root / key
@@ -113,18 +128,29 @@ def pair(task):
     cube = np.asarray(cut[use], float)
     if not np.isfinite(cube).all():
         raise ValueError("partial bin")
-    (a, before), (b, after) = [measure(cube, t[use], path[use] - lo) for path in paths]
-    if a != b or any(not np.isfinite(v) or v <= 0 for v in before.values()):
+    return cube, t[use], paths[:, use] - lo
+
+
+def pair(task):
+    root, family, key, dy, diagnose = task
+    cube, times, paths = paired_inputs((root, family, key, dy))
+    (a, before), (b, after) = [measure(cube, times, path, diagnose=diagnose) for path in paths]
+    if not np.array_equal(a, b) or any(not np.isfinite(v) or v <= 0 for v in before.values()):
         raise ValueError("invalid paired denominator")
-    return [(key, dy, a, k, before[k], after[k], after[k] / before[k]) for k in before]
+    if not all(np.isfinite(v) for v in after.values()):
+        raise ValueError("invalid paired numerator")
+    return [(key, dy, int(a.sum()), k, before[k], after[k], after[k] / before[k]) for k in before]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("family", type=Path)
+    parser.add_argument(
+        "--diagnose", action="store_true", help="also isolate the temporal background around the injected track"
+    )
     args = parser.parse_args()
-    tasks = [(args.root, args.family, key, dy) for key in CENTERS for dy in (-32, -16, 16, 32)]
+    tasks = [(args.root, args.family, key, dy, args.diagnose) for key in CENTERS for dy in (-32, -16, 16, 32)]
     rows = parallel.ordered_map(pair, tasks, min_items=2)
     print("strip", "offset", "bins", "filter", "response40", "response80", "ratio", sep="\t")
     for group in rows:
