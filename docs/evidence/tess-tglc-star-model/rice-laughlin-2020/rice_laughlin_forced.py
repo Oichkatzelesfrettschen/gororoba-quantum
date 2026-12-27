@@ -10,6 +10,8 @@ Usage, with OUT the tables directory beside this file and DATA a directory outsi
   python rice_laughlin_forced.py second run DATA OUT N  the second read of one candidate -> OUT/second/scores/NN.json
   python rice_laughlin_forced.py second table OUT       the tables of the second read -> OUT/second/
 
+known_body_control.py writes the positive control, OUT/control/.
+
 The reader is stage 3 of blind_search_ccd.py: the V4 background, the matched filter of the fitted ePSF, the Huber
 score images, the robust stacked sum and its empirical null. PREDICTION.md fixes the families of tracks of both
 reads, the controls, the reach and the verdicts.
@@ -1233,6 +1235,100 @@ def median_text(values: list[float]) -> str:
     return f"{statistics.median(values):.3f}" if values else "-"
 
 
+def place_check(out: Path, results: list[dict[str, Any]]) -> str:
+    """For each published place the pixel its tile's world coordinate system gives it, relative to the published
+    cutout_origin, and its distance from the nearest integer pixel."""
+    listed = published(out)
+    body = []
+    for result in results:
+        number = result["number"]
+        for name, key in (("poly", "primary"), ("PCA", "pca")):
+            if key not in result:
+                continue
+            origin = [int(c) for c in listed[number, name]["cutout_origin"].split(",")]
+            rel = [
+                c + p - o for c, p, o in zip(result["tile"]["corner"], result[key]["place_pixel"], origin, strict=True)
+            ]
+            body.append((number, name, *(f"{v:.2f}" for v in rel), f"{math.hypot(*(v - round(v) for v in rel)):.3f}"))
+    return tsv(("number", "row", "rel_x", "rel_y", "distance_px"), body)
+
+
+def sensitivity(results: list[dict[str, Any]]) -> tuple[str, str]:
+    """The set statistic of the first read under other choices of places and controls, and each place's level and
+    control median on the forward and on the reversed axis alone."""
+    held = [r for r in results if (reach_of(r)[0] or 0.0) >= 0.5]
+
+    def axis(result: dict[str, Any], direction: str | None) -> list[float]:
+        return [c["score"] for c in result["primary"]["controls"] if direction in (None, c["direction"])]
+
+    cases: list[tuple[str, list[dict[str, Any]], str | None]] = [
+        ("all", held, None),
+        ("without_10", [r for r in held if r["number"] != 10], None),
+        ("without_11", [r for r in held if r["number"] != 11], None),
+        ("forward_controls", held, "forward"),
+        ("reverse_controls", held, "reverse"),
+        ("family_rule", [r for r in held if r["primary"]["translate_rule"] == "family"], None),
+    ]
+    sets = []
+    for name, chosen, direction in cases:
+        pairs = [(r["primary"]["score"], axis(r, direction)) for r in chosen]
+        pairs = [(score, controls) for score, controls in pairs if controls]
+        if pairs:
+            mean, p = permutation_p([midrank(s, c) for s, c in pairs], [len(c) for _, c in pairs])
+            sets.append((name, len(pairs), f"{float(mean):.4f}", f"{float(p):.4f}"))
+    directions = []
+    for result in results:
+        score = result["primary"]["score"]
+        cells: list[Any] = [result["number"]]
+        for direction in ("forward", "reverse"):
+            controls = axis(result, direction)
+            cells += [len(controls), median_text(controls), level_text(score, controls)]
+        directions.append(tuple(cells))
+    header = ("number", "forward_controls", "forward_median", "forward_level")
+    return (
+        tsv(("case", "candidates", "mean_midrank", "two_sided_p"), sets),
+        tsv((*header, "reverse_controls", "reverse_median", "reverse_level"), directions),
+    )
+
+
+def control_tables(out: Path) -> dict[str, str]:
+    """The positive control at the known body, under the first read's level, reach and verdict rules."""
+    result = json.loads((out / "control" / "wd81.json").read_text())
+    check_null(0, result["null_check"])
+    primary, row = result["primary"], result["row"]
+    score, values = primary["score"], controls_of(primary)
+    reach = reach_of(result)[0]
+    header = (
+        "body",
+        "distance_au",
+        "shift_x",
+        "shift_y",
+        "census_offset_px",
+        "score",
+        "controls",
+        "at_or_above",
+        "control_max",
+        "injections",
+        "reach",
+        "verdict",
+    )
+    cells = (
+        result["body"],
+        row["distance_au"],
+        row["shift_x"],
+        row["shift_y"],
+        f"{result['census_offset_px']:.2f}",
+        f"{score:.3f}",
+        len(values),
+        level(score, values)[0] if values else "-",
+        f"{max(values):.3f}" if values else "-",
+        len(result["injected"]),
+        share_text(reach),
+        verdict(score, values, reach),
+    )
+    return {"verdicts.tsv": tsv(header, [cells])}
+
+
 def tables(out: Path) -> dict[str, str]:
     listed = published(out)
     results = [json.loads(p.read_text()) for p in sorted((out / "scores").glob("*.json"))]
@@ -1297,7 +1393,11 @@ def tables(out: Path) -> dict[str, str]:
     if ranks:
         mean, p = permutation_p(ranks, sizes)
         body.append((len(ranks), f"{float(mean):.4f}", f"{float(p):.4f}"))
+    cases, directions = sensitivity(results)
     return {
+        "place-check.tsv": place_check(out, results),
+        "sensitivity.tsv": cases,
+        "directions.tsv": directions,
         "verdicts.tsv": tsv(
             (
                 "number",
@@ -1388,6 +1488,8 @@ def table(out: Path, check: bool) -> None:
     if check and (out / "second").is_dir():
         check_second_inputs(out)
         write_tables(out / "second", second_tables(out), check)
+    if (out / "control").is_dir():
+        write_tables(out / "control", control_tables(out), check)
 
 
 def medians() -> None:

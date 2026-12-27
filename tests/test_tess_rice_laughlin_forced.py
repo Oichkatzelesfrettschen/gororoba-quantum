@@ -308,6 +308,23 @@ class RetainedTables(unittest.TestCase):
             self.assertEqual((out / name).read_text(), text, name)
 
 
+class RetainedSecondTables(unittest.TestCase):
+    def test_the_second_and_control_tables_recompute_from_their_score_files(self) -> None:
+        out = rl.HERE / "tables"
+        for folder, found in (("second", rl.second_tables(out)), ("control", rl.control_tables(out))):
+            for name, text in found.items():
+                self.assertEqual((out / folder / name).read_text(), text, name)
+
+    def test_a_missing_second_score_file_fails_the_check(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "tables"
+            shutil.copytree(rl.HERE / "tables", out)
+            rl.table(out, check=True)
+            (out / "second" / "scores" / "07.json").unlink()
+            with self.assertRaisesRegex(SystemExit, "second score files cover"):
+                rl.table(out, check=True)
+
+
 class Reach(unittest.TestCase):
     def test_the_forward_control_at_the_same_translate_is_left_out(self) -> None:
         controls = [
