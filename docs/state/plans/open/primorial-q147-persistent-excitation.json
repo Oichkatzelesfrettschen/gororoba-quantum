@@ -308,6 +308,30 @@
             }
           ],
           "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
+        },
+        {
+          "result": "The case is written and unapproved, its Part W in two jobs by circuit kind; scripts/q147_read_gap_power.py --check and --self-test exit 0. Two predictions missed and are reported: the 2 us ring-down cell and the q147 cross-shot presence power.",
+          "observed_at": "2026-12-27T01:20:23+00:00",
+          "revision": "2f452ac77acfd429c6c050e40f91c6d70dcbf402",
+          "evidence": [
+            {
+              "ref": "results/live/Q147_READ_GAP_CASE.md",
+              "sha256": "b0ab7a4046133fb4c38629b6b33f4d2afcac835afc49772d35dd3a036a1af864"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/prediction.md",
+              "sha256": "6719941d9617e70d8ec0226ab40379e7aa5693a7848fca0bd17a951f56c63370"
+            },
+            {
+              "ref": "docs/evidence/q147-read-gap/power.json",
+              "sha256": "282b9c71859ca56a5a965632f0c3241ea2381d998427744d65dcbb92fdc3e6b7"
+            },
+            {
+              "ref": "scripts/q147_read_gap_power.py",
+              "sha256": "a0438e29064842f7414b065c058ea644ef0e1c8543faa2826de9132908ae6384"
+            }
+          ],
+          "scope_sha256": "d2d6cfef9d202678538c617a34d456f634d92cc77cc6f2c41f7184752d013d3f"
         }
       ]
     },

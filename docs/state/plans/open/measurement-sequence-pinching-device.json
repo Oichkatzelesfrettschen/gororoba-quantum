@@ -986,6 +986,30 @@
             }
           ],
           "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
+        },
+        {
+          "result": "Design and case written; screen-null.json replays with every boundary upper bound below 0.01 after its cells moved to the ordered process map. The pipeline null is not run and no constructor exists.",
+          "observed_at": "2026-12-27T01:20:25+00:00",
+          "revision": "2f452ac77acfd429c6c050e40f91c6d70dcbf402",
+          "evidence": [
+            {
+              "ref": "docs/design/measurement-sequence-screen-successor.md",
+              "sha256": "ed587ace22f13b52a47aeb10309651c9b7d9702c4914143f15329a768cff03f7"
+            },
+            {
+              "ref": "results/live/MEASUREMENT_SEQUENCE_SCREEN_CASE.md",
+              "sha256": "8697fb9cbd332c8068d1c3a4375bf3f10e5207940afc169369be4cd78a58cc18"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/screen-null.json",
+              "sha256": "f217efd38dc7fa066467b8ab8f0aa64c9a48de5169c803c77601fc6359de764d"
+            },
+            {
+              "ref": "scripts/msq_screen_null.py",
+              "sha256": "ec0a1ae915ecc9d778ea89729748ef21872778d2bb9eb8ca403e3d12b7741a42"
+            }
+          ],
+          "scope_sha256": "073a0e88e47d028b7c5a3fbb387d7d59efeb5579659429d4dc33b329a30cda46"
         }
       ]
     },
