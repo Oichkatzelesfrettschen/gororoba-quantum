@@ -35,3 +35,9 @@ Sonnet High reads `c7ab1c82f` and reports fix first. The Iceman free route retur
 | The parity check lacks named original inputs | The cohort README names the first and last original support at each level. |
 
 Pinned lint and types pass on the changed Python files. The focused synthetic and spacing suite passes nine tests.
+
+The Kingston sensitivity replay passes on pinned Python 3.14.7 after the final numerical
+changes. The seed ledger regeneration adds the 16 spacing allocations and verifies all 174
+retained runtime references on the combined tree. The combined replay manifest keeps both
+predecessor declarations and the three follow-up declarations. The shared helper retains
+its finite nonnegative tolerance guard, and the nightly source partition remains in force.

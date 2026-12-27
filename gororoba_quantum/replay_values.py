@@ -7,6 +7,8 @@ from typing import Any
 
 
 def require_replay(observed: Any, expected: Any, *, float_tolerance: float, path: str = "$") -> None:
+    if not math.isfinite(float_tolerance) or float_tolerance < 0.0:
+        raise ValueError("replay tolerance must be finite and nonnegative")
     if isinstance(observed, dict) and isinstance(expected, dict) and observed.keys() == expected.keys():
         for key in observed:
             require_replay(observed[key], expected[key], float_tolerance=float_tolerance, path=f"{path}.{key}")

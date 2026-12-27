@@ -3836,7 +3836,7 @@
    "flag": "--seed-transpiler",
    "experiment": "2026-12-27T025312.341724Z",
    "resubmissions": [
-     "2026-12-27T043821.163271Z"
+    "2026-12-27T043821.163271Z"
    ],
    "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
   },
@@ -3848,9 +3848,25 @@
    "flag": "--seed-simulator",
    "experiment": "2026-12-27T025312.341724Z",
    "resubmissions": [
-     "2026-12-27T043821.163271Z"
+    "2026-12-27T043821.163271Z"
    ],
    "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 906,
+   "value": 60170,
+   "script": "scripts/iqm_gate_loss_case.py",
+   "flag": "SEED",
+   "experiment": "qb8-gate-loss-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 907,
+   "value": 51950,
+   "script": "scripts/iqm_gate_loss_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "qb8-gate-loss-garnet"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
