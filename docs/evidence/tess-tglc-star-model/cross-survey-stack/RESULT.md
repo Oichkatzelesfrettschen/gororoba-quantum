@@ -1,24 +1,29 @@
 # The cross-survey stack statistic: results
 
-The joint statistic meets every prediction of [PREDICTION.md](PREDICTION.md) on the synthetic world, and the
+The joint statistic meets every prediction of [PREDICTION.md](PREDICTION.md) on the synthetic world at both seeds, and the
 AB309 fluxes show no significant inconsistency under Q. The code is
 [cross_survey_stack.py](cross_survey_stack.py) and the outcomes are [tables/controls.tsv](tables/controls.tsv).
 
 ## Controls
 
-The record is committed and pushed before the first run. That first run stops with a broadcasting error
-between the per-survey N arrays and scalar D values before any statistic exists; the repair changes no input,
-stream or threshold.
+The record is committed and pushed before the first run. That first run reuses the registered CCD 3 null seed
+([table](tables/controls-reused-seed.tsv)). It stops with a broadcasting error between the per-survey N arrays
+and scalar D values before any statistic exists; the repair changes no input, stream or threshold. The second
+read takes a QRNG value of its own under the amendment of the record ([table](tables/controls.tsv)), committed and
+pushed before the run, with P1 to P6 unchanged and P7 added.
 
-| prediction | predicted | outcome | verdict |
-|---|---|---|---|
-| P1 mean, sd of z_J with the source | 4.950 within 0.15; 1.0 within 0.1 | 4.942; 0.984 | holds |
-| P2 mean, sd of z_J without it | 0 within 0.15; 1.0 within 0.1 | -0.062; 0.983 | holds |
-| P2 mean of Q | 1.0 within 0.2 | 1.033 | holds |
-| P3 share of Q above 6.635, common source | under 0.04 | 0.005 | holds |
-| P4 share of Q above 6.635, source in B alone | 0.920 to 0.984 | 0.948 | holds |
-| P5 excess share above 4.5 of z_J over either survey | at least 0.4 | 0.478 (0.653 against 0.175 and 0.133) | holds |
-| P6 level of z_J = 4.0 over 160,000 pairings | 1.07e-5 to 9.6e-5, or the floor 6.25e-6 | 1.25e-5; bound 401 | holds |
+| prediction | predicted | first read, reused seed | second read, own seed | verdict |
+|---|---|---|---|---|
+| P1 mean, sd of z_J with the source | 4.950 within 0.15; 1.0 within 0.1 | 4.942; 0.984 | 4.901; 1.033 | holds |
+| P2 mean, sd of z_J without it | 0 within 0.15; 1.0 within 0.1 | -0.062; 0.983 | 0.047; 0.997 | holds |
+| P2 mean of Q | 1.0 within 0.2 | 1.033 | 0.954 | holds |
+| P3 share of Q above 6.635, common source | under 0.04 | 0.005 | 0.005 | holds |
+| P4 share of Q above 6.635, source in B alone | 0.920 to 0.984 | 0.948 | 0.948 | holds |
+| P5 excess share above 4.5 of z_J over either survey | at least 0.4 | 0.478 (0.653 against 0.175 and 0.133) | 0.513 (0.663 against 0.150 and 0.150) | holds |
+| P6 tail estimate at z_J = 4.0 over 160,000 pairings (weak: no lower falsifier) | 1.07e-5 to 9.6e-5, or the floor 6.25e-6 | 1.25e-5; 401 | 1.87e-5; 401 | holds |
+| P7a share of null trials at level 1/11, scales (1, 1) | 0.0848 to 0.0970 | not registered | 0.0912 | holds |
+| P7b share at the all-pairings value 1/101, scales (1, 1) | 0.020 to 0.045 | not registered | 0.0279 | holds |
+| P7c the same, scales (1, 0.1) | 0.05 to 0.09 | not registered | 0.0705 | holds |
 
 P4 rests on the derived share 0.952. The interval 0.55 to 0.90 proposed before the derivation excludes it, so
 the derivation replaces that interval in the record.
@@ -26,9 +31,27 @@ the derivation replaces that interval in the record.
 The world has D_A = 169.7 and D_B = 15.9 per unit flux at unit noise, so survey B runs at noise variance
 0.0150 to hold both expected z at 3.5 with c_B = 0.4.
 
-The P6 level is 1.25e-5, which is 2/160,001: one pairing reaches 4.0, where the normal tail of 3.2e-5
-expects about five. The 400 controls per survey resolve a level near 1/401, so the value meets the registered
-factor of 3 and measures the tail coarsely.
+P6 has no lower falsifier: every count of pairings at or above 4.0 from 0 to 14 meets it, so a function that
+counts none also passes. It also reads the share over all pairings, which is no level. Its values are 2 and 3 over
+160,001, where the normal tail of 3.2e-5 expects about five pairings, and 400 controls a survey resolve a level
+near 1/401. P7 is the test of the level: the level matched by index reaches its smallest value 1/11 in 9.1 percent
+of null trials, against 9.1 percent nominal, while the all-pairings value reaches 1/101 in 2.8 percent of trials at
+equal scales and 7.1 percent at scales (1, 0.1), against 0.99 percent nominal.
+
+## Limits
+
+- The scales c_s are fixed and known here. A body's flux changes with distance, phase and rotation, its color
+  sets the scale between bands, and scale_scan applies no trials factor over the scanned scales.
+- The noise of the synthetic world is white and Gaussian, with a Gaussian PSF and an exact track. Residuals of
+  star subtraction, masked pixels and astrometric error break Var(N) = D, so on data the level comes from
+  controls.
+- Selection: when a peak of the wide survey chooses the orbit family, control translates of the wide survey that
+  are not chosen the same way are not exchangeable with the chosen peak. The noise of the sharp survey is
+  independent of that choice, so its own statistic on the chosen family, against its own control translates, is
+  the valid test. The joint z then serves the flux estimate and Q, not the level, unless every control passes the
+  same trigger.
+- The matched level resolves 1 / (K + 1). The tail share over all pairings is an estimate at a fixed value and no
+  level.
 
 ## AB309 combination
 
@@ -50,6 +73,7 @@ ln B = 6.49 state how the fluxes compare under that sigma and are not a detectio
 
 ~~~
 python cross_survey_stack.py controls tables [--check]
+python cross_survey_stack.py controls tables --reused-seed [--check]
 python cross_survey_stack.py combine tables/ab309-inputs.tsv tables/ab309.tsv [--check]
 python cross_survey_stack.py combine tables/ab309-tess-inputs.tsv tables/ab309-tess.tsv [--check]
 python cross_survey_stack.py need tables [--check]

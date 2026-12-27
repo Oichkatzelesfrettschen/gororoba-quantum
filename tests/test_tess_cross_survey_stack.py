@@ -21,6 +21,7 @@ import cross_survey_stack as css  # noqa: E402
 TABLES = css.HERE / "tables"
 COMMANDS = {
     "controls.tsv": ("controls", "{dir}"),
+    "controls-reused-seed.tsv": ("controls", "{dir}", "--reused-seed"),
     "ab309.tsv": ("combine", "{dir}/ab309-inputs.tsv", "{dir}/ab309.tsv"),
     "ab309-tess.tsv": ("combine", "{dir}/ab309-tess-inputs.tsv", "{dir}/ab309-tess.tsv"),
     "need.tsv": ("need", "{dir}"),
@@ -418,9 +419,14 @@ class Retained(unittest.TestCase):
                 self.assertEqual((copy / name).read_text(), text)
 
     def test_no_registered_prediction_fails(self) -> None:
-        lines = (TABLES / "controls.tsv").read_text().splitlines()[1:]
-        outcomes = [line.split("\t")[-1] for line in lines]
-        self.assertEqual((outcomes.count("holds"), outcomes.count("fails")), (10, 0))
+        for name, holding in (("controls.tsv", 13), ("controls-reused-seed.tsv", 10)):
+            lines = (TABLES / name).read_text().splitlines()[1:]
+            outcomes = [line.split("\t")[-1] for line in lines]
+            self.assertEqual((outcomes.count("holds"), outcomes.count("fails")), (holding, 0))
+
+    def test_the_reused_seed_is_for_controls_alone(self) -> None:
+        with self.assertRaises(SystemExit):
+            css.main(["need", str(TABLES), "--reused-seed", "--check"])
 
     def test_rows_of_n_and_d_equal_rows_of_flux_and_sigma(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
