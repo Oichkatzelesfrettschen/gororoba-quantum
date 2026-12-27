@@ -70,6 +70,39 @@ the first fourteen and not at the last. The Euler characteristic is the number o
 
 So the piece V(G) is not a rational homology sphere like V(Q). The class in degree 24 comes from the two components of its section mu = 0, and the class in degree 13 from the missing point p = 0.
 
+## 2-torsion
+
+**Theorem.** With integer coefficients H^16, H^19 and H^22 of S(G) are Z/2 each, H^17, H^18 and H^23 are 0 and H^24 is Z, and H^19 of the unit zero divisors S(Q) u S(G) is Z/2 or (Z/2)^2. So the unit zero divisors of A_5 are not
+homotopy equivalent to a wedge of spheres: the wedge of [cd-zero-divisor-links](../cd-zero-divisor-links/README.md) is rational only.
+
+*Proof.* For a cone V in C^15 through 0 with unit section S, H_c^j(V) is the reduced H^(j - 1)(S), so the claims are about H_c^17, H_c^20 and H_c^23 of V(G) and H_c^20 of V = V(Q) u V(G). Write H^j for H_c^j(-; Z) and list the
+groups that are not 0 by degree. K = {n.n = 0} in C^7 is the cone over V_2(R^7), whose cohomology is Z, Z/2, Z in the degrees 0, 6, 11. So K has Z/2 in 7 and Z in 12, K - 0 has also Z in 1, and U = {p.p != 0} in C^7
+has Z/2 in 8 and Z in 13 and 14.
+
+*Coordinates over U.* With r = q + mu^2 p/(p.p),
+
+    Q = p.r,    G = (p.p)(r.r).
+
+So the part of V(G) over U is U x C x K, C the coordinate mu, and the part of V is C x (T_1 u T_2), T_1 = {p.r = 0} and T_2 = U x K.
+
+*The part p.p = 0.* There G = mu^2 (mu^2 + 2 p.q) and Q = mu^2 + p.q. Put M_1 = {mu = 0}, M_2 = {mu^2 = -2 p.q} and M_3 = {mu^2 = -p.q}, with p in K. Any two of them meet in N = {mu = 0, p.q = 0}. M_1 = K x C^7 has
+Z/2 in 21 and Z in 26. Over p != 0 the shift of q by a multiple of mu^2 conj(p)/|p|^2 turns the other two into vector bundles of complex rank 7 over K - 0, and N is one of rank 6; over p = 0 all three are C^7. So M_2 and M_3 can have groups only in the degrees 14, 15, 21 and 26, where the map Z -> Z from 14 to 15 is not needed, and N only in 13, 14,
+19 and 24, with Z/2 in 19.
+
+*S(G).* By the Künneth formula, with the Tor of degrees i and j in degree i + j - 1, the part over U has Z/2 in 16 and 17, (Z/2)^2 in 22, Z/2 in 23, and Z in 27 and 28. The part M_1 u M_2 has, by Mayer-Vietoris, H^20 = H^19(N) = Z/2 and 0 in the degrees 16 to 19 and 22 to 24. In the sequence of the
+open part over U and its closed complement the neighbors of the degrees 17, 20 and 23 vanish: H^17 and H^23 of V(G) are the groups over U, and H^20 is that of M_1 u M_2. Each is Z/2. In the degrees 18, 19 and 24 both parts have 0, and in 25 the part over U and its H^26 are 0 while M_1 u M_2 has H^24(N) = Z.
+
+*The union.* The sequence 0 -> Z -> Z(M_1) + Z(M_2) + Z(M_3) -> Z(N)^2 -> 0 of sheaves on it is exact, so the part p.p = 0 of V has H^19 = 0 and H^20 = H^19(N)^2 = (Z/2)^2. The groups of the part over U are those of T_1 u T_2 two degrees lower. T_1 is a vector bundle
+of rank 6 over U and has groups in 20, 25 and 26; T_2 has them in 14, 15, 20, 21, 25 and 26. So H^18 and H^19 of T_1 u T_2 are quotients of H^17 and H^18 of T_1 n T_2. That space lies over C - 0 by the value of p.p, with the fiber
+E = {p.p = 1, r.r = 0, p.r = 0}. The part r = 0 of E is an affine quadric with groups in 6 and 12, and the rest is a complex manifold of dimension 11 with the homotopy type of V_3(R^7), so H^j(E) = H_(22 - j)(V_3(R^7)) for j = 15, 16 and 17.
+V_3(R^7) has H_5 = Z/2 and H_6 = H_7 = 0, so H^17(E) = Z/2 and H^15(E) = H^16(E) = 0. Hence H^17(T_1 n T_2) = 0 and H^18(T_1 n T_2) has at most 2 elements. So the part of V over U has H^20 = 0 and an H^21 of at most 2 elements, and
+
+    H^20(V) = ker((Z/2)^2 -> H^21 of the part over U)
+
+has 2 or 4 elements. The cohomology of a wedge of spheres has no torsion. QED.
+
+Not decided: whether H^19 of the union has 2 or 4 elements, and the torsion in the other degrees from 14 to 26, for S(G) in 14, 15, 20, 21 and 26 alone. There it waits on the extension in H^15 of M_1 u M_2 and on the connecting maps from H^15, H^21 and H^26 of M_1 u M_2 to the part over U.
+
 ## Points over finite fields
 
 Let e = 1 if -1 is a square in F_q and e = -1 otherwise. For odd q
@@ -82,7 +115,7 @@ the formulas and with [predictions.md](predictions.md).
 
 ## Limits
 
-The coefficients are rational: the link of the cone r.r = 0 is V_2(R^7), which has 2-torsion, and torsion is not computed. The script checks the numbers of points and the fibers, and its test the arithmetic of the exact sequences; the maps in them rest on the proof, which is by hand and not formalized. No published source for S(G) was searched for beyond the notes held here.
+The tables are rational. The section on 2-torsion gives the integral groups of S(G) in the degrees 16, 19 and 22 and bounds the one of the union in degree 19; the rest of the torsion is not computed. The script checks the numbers of points and the fibers, and its test the arithmetic of the exact sequences; the maps in them rest on the proof, which is by hand and not formalized. No published source for S(G) was searched for beyond the notes held here.
 
 ## Reproduce
 

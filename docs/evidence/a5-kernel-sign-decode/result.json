@@ -1,0 +1,2086 @@
+{
+ "schema": "kernel-sign-decode-v1",
+ "jobs": [
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "e1pe10",
+   "twice_exact": 16,
+   "twice_pooled": 16,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 16,
+   "placements_exact_by_arm_difference": 2,
+   "placements_exact": 1,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "e1pe17",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 4,
+   "placements_exact": 4,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "e1pe18",
+   "twice_exact": 24,
+   "twice_pooled": 18,
+   "wrong_labels": [
+    [
+     4,
+     8,
+     12
+    ],
+    [
+     0,
+     4,
+     8,
+     12,
+     14
+    ]
+   ],
+   "wrong_votes_of_64": 8,
+   "votes_reversed_beyond_three_sigma": 2,
+   "twice_by_arm_difference": 18,
+   "placements_exact_by_arm_difference": 0,
+   "placements_exact": 0,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "e1pe24",
+   "twice_exact": 24,
+   "twice_pooled": 21,
+   "wrong_labels": [
+    [
+     5,
+     7
+    ],
+    [
+     1,
+     5,
+     7
+    ]
+   ],
+   "wrong_votes_of_64": 5,
+   "votes_reversed_beyond_three_sigma": 2,
+   "twice_by_arm_difference": 20,
+   "placements_exact_by_arm_difference": 0,
+   "placements_exact": 0,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 15,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4,
+     5,
+     11,
+     15
+    ],
+    [
+     0,
+     4,
+     15,
+     16,
+     31
+    ]
+   ],
+   "wrong_votes_of_64": 11,
+   "votes_reversed_beyond_three_sigma": 3,
+   "twice_by_arm_difference": 16,
+   "placements_exact_by_arm_difference": 0,
+   "placements_exact": 0,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "e2pe27",
+   "twice_exact": 8,
+   "twice_pooled": 11,
+   "wrong_labels": [
+    [
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ],
+   "wrong_votes_of_64": 3,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 10,
+   "placements_exact_by_arm_difference": 2,
+   "placements_exact": 2,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "flip3_e1pe18",
+   "twice_exact": 22,
+   "twice_pooled": 22,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 22,
+   "placements_exact_by_arm_difference": 1,
+   "placements_exact": 1,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "twin_e17me10",
+   "twice_exact": 8,
+   "twice_pooled": 12,
+   "wrong_labels": [
+    [
+     0,
+     15,
+     16,
+     20,
+     22
+    ],
+    [
+     16,
+     20,
+     22
+    ]
+   ],
+   "wrong_votes_of_64": 8,
+   "votes_reversed_beyond_three_sigma": 3,
+   "twice_by_arm_difference": 10,
+   "placements_exact_by_arm_difference": 1,
+   "placements_exact": 1,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "twin_e17me2",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 3,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "xor_e1pe10",
+   "twice_exact": -12,
+   "twice_pooled": -12,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": -12,
+   "placements_exact_by_arm_difference": 5,
+   "placements_exact": 5,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-06T183538.809814Z",
+   "backend": "ibm_fez",
+   "operand": "xor_e1pe18",
+   "twice_exact": -4,
+   "twice_pooled": -4,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": -4,
+   "placements_exact_by_arm_difference": 5,
+   "placements_exact": 5,
+   "placements": 5
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "ctrl_e1pe18",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 9,
+   "placements_exact": 9,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "ctrl_e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 6,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "move_e1pe18",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 7,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "move_e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 5,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "swap_e1pe18",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 9,
+   "placements_exact": 8,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "swap_e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 4,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "xtwin_e1pe18",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 9,
+   "placements_exact": 9,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-28T053047.595383Z",
+   "backend": "ibm_kingston",
+   "operand": "xtwin_e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 11
+  },
+  {
+   "run": "2026-11-29T184307.452373Z",
+   "backend": "ibm_fez",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 16,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4,
+     5
+    ],
+    [
+     1,
+     4,
+     5,
+     30
+    ]
+   ],
+   "wrong_votes_of_64": 8,
+   "votes_reversed_beyond_three_sigma": 4,
+   "twice_by_arm_difference": 16,
+   "placements_exact_by_arm_difference": 1,
+   "placements_exact": 1,
+   "placements": 7
+  },
+  {
+   "run": "2026-11-29T184307.452373Z",
+   "backend": "ibm_fez",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 13,
+   "wrong_labels": [
+    [
+     1,
+     4,
+     5,
+     30
+    ],
+    [
+     0,
+     1,
+     4,
+     5,
+     30
+    ]
+   ],
+   "wrong_votes_of_64": 9,
+   "votes_reversed_beyond_three_sigma": 3,
+   "twice_by_arm_difference": 12,
+   "placements_exact_by_arm_difference": 2,
+   "placements_exact": 2,
+   "placements": 7
+  },
+  {
+   "run": "2026-11-29T184307.452373Z",
+   "backend": "ibm_fez",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 7
+  },
+  {
+   "run": "2026-11-29T184307.452373Z",
+   "backend": "ibm_fez",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 18,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4,
+     5
+    ],
+    [
+     5,
+     30
+    ]
+   ],
+   "wrong_votes_of_64": 6,
+   "votes_reversed_beyond_three_sigma": 4,
+   "twice_by_arm_difference": 16,
+   "placements_exact_by_arm_difference": 1,
+   "placements_exact": 1,
+   "placements": 7
+  },
+  {
+   "run": "2026-11-29T184307.452373Z",
+   "backend": "ibm_fez",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 7
+  },
+  {
+   "run": "2026-11-29T184443.771480Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 21,
+   "wrong_labels": [
+    [
+     0,
+     5
+    ],
+    [
+     4
+    ]
+   ],
+   "wrong_votes_of_64": 3,
+   "votes_reversed_beyond_three_sigma": 2,
+   "twice_by_arm_difference": 20,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 2,
+   "placements": 10
+  },
+  {
+   "run": "2026-11-29T184443.771480Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 12,
+   "wrong_labels": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "wrong_votes_of_64": 4,
+   "votes_reversed_beyond_three_sigma": 1,
+   "twice_by_arm_difference": 12,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 2,
+   "placements": 10
+  },
+  {
+   "run": "2026-11-29T184443.771480Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 6,
+   "placements": 10
+  },
+  {
+   "run": "2026-11-29T184443.771480Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 19,
+   "wrong_labels": [
+    [
+     0,
+     1,
+     4
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "wrong_votes_of_64": 5,
+   "votes_reversed_beyond_three_sigma": 3,
+   "twice_by_arm_difference": 22,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 3,
+   "placements": 10
+  },
+  {
+   "run": "2026-11-29T184443.771480Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 6,
+   "placements": 10
+  },
+  {
+   "run": "2026-11-29T184621.210235Z",
+   "backend": "ibm_marrakesh",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 3,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-29T184621.210235Z",
+   "backend": "ibm_marrakesh",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 3,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-29T184621.210235Z",
+   "backend": "ibm_marrakesh",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-29T184621.210235Z",
+   "backend": "ibm_marrakesh",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 5,
+   "placements_exact": 2,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-29T184621.210235Z",
+   "backend": "ibm_marrakesh",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T013833.990255Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 4,
+   "placements_exact": 4,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T013833.990255Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T013833.990255Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T013833.990255Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 4,
+   "placements_exact": 4,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T013833.990255Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014017.250890Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014017.250890Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014017.250890Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014017.250890Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014017.250890Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014308.566921Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 8,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014308.566921Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014308.566921Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 8,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014308.566921Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T014308.566921Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 8,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190654.033086Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 3,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190654.033086Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 3,
+   "placements_exact": 3,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190654.033086Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190654.033086Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 23,
+   "wrong_labels": [
+    [
+     1
+    ],
+    []
+   ],
+   "wrong_votes_of_64": 1,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 4,
+   "placements_exact": 3,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190654.033086Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190902.960695Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 5,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190902.960695Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 5,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190902.960695Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190902.960695Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T190902.960695Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 8,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191025.779596Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 5,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191025.779596Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191025.779596Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 8,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191025.779596Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191025.779596Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191214.401663Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191214.401663Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191214.401663Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 8,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191214.401663Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191214.401663Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191420.408613Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191420.408613Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191420.408613Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 7,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191420.408613Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191420.408613Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 8,
+   "placements_exact": 6,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191603.857846Z",
+   "backend": "ibm_kingston",
+   "operand": "e1mie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 4,
+   "placements_exact": 4,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191603.857846Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe26",
+   "twice_exact": 8,
+   "twice_pooled": 8,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 8,
+   "placements_exact_by_arm_difference": 4,
+   "placements_exact": 3,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191603.857846Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pe3",
+   "twice_exact": 0,
+   "twice_pooled": 0,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 0,
+   "placements_exact_by_arm_difference": 6,
+   "placements_exact": 5,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191603.857846Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie26",
+   "twice_exact": 24,
+   "twice_pooled": 24,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 24,
+   "placements_exact_by_arm_difference": 4,
+   "placements_exact": 4,
+   "placements": 8
+  },
+  {
+   "run": "2026-11-30T191603.857846Z",
+   "backend": "ibm_kingston",
+   "operand": "e1pie3",
+   "twice_exact": 32,
+   "twice_pooled": 32,
+   "wrong_labels": [
+    [],
+    []
+   ],
+   "wrong_votes_of_64": 0,
+   "votes_reversed_beyond_three_sigma": 0,
+   "twice_by_arm_difference": 32,
+   "placements_exact_by_arm_difference": 7,
+   "placements_exact": 5,
+   "placements": 8
+  }
+ ],
+ "label_profiles": {
+  "echo, gates twirled in both": {
+   "job_pairs": 3,
+   "opposite_arm": 47,
+   "other_units": 11,
+   "same_operand": 45,
+   "same_units": 32,
+   "largest_shifted": 25
+  },
+  "echo, gates twirled in neither": {
+   "job_pairs": 6,
+   "opposite_arm": 45,
+   "other_units": 17,
+   "same_operand": 87,
+   "same_units": 55,
+   "largest_shifted": 25
+  },
+  "echo, gates twirled in one": {
+   "job_pairs": 12,
+   "opposite_arm": 19,
+   "other_units": 13,
+   "same_operand": 17,
+   "same_units": 8,
+   "largest_shifted": 16
+  },
+  "no echo, other processor": {
+   "job_pairs": 7,
+   "opposite_arm": 46,
+   "other_units": 22,
+   "same_operand": 51,
+   "same_units": 52,
+   "largest_shifted": 31
+  },
+  "no echo, same processor": {
+   "job_pairs": 3,
+   "opposite_arm": 51,
+   "other_units": 31,
+   "same_operand": 55,
+   "same_units": 49,
+   "largest_shifted": 23
+  },
+  "one job with an echo": {
+   "job_pairs": 35,
+   "opposite_arm": 28,
+   "other_units": 22,
+   "same_operand": 25,
+   "same_units": 21,
+   "largest_shifted": 25
+  }
+ },
+ "echo_frames_job": {
+  "run": "2026-12-26T055754.280399Z",
+  "exact_dimension": 12,
+  "cells": [
+   {
+    "form": "fixed",
+    "echo": "off",
+    "placement": 0,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 298
+   },
+   {
+    "form": "fixed",
+    "echo": "off",
+    "placement": 1,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1164,
+    "wrong_votes_of_128": 1,
+    "label_chi_square_per_degree_hundredths": 493
+   },
+   {
+    "form": "fixed",
+    "echo": "off",
+    "placement": 2,
+    "dimension_by_count": "15/2",
+    "dimension_by_ratio_of_votes_hundredths": 774,
+    "wrong_votes_of_128": 19,
+    "label_chi_square_per_degree_hundredths": 1876
+   },
+   {
+    "form": "fixed",
+    "echo": "off",
+    "placement": 3,
+    "dimension_by_count": "21/2",
+    "dimension_by_ratio_of_votes_hundredths": 1084,
+    "wrong_votes_of_128": 7,
+    "label_chi_square_per_degree_hundredths": 451
+   },
+   {
+    "form": "fixed",
+    "echo": "off",
+    "placement": 4,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 255
+   },
+   {
+    "form": "fixed",
+    "echo": "on",
+    "placement": 0,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 227
+   },
+   {
+    "form": "fixed",
+    "echo": "on",
+    "placement": 1,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 286
+   },
+   {
+    "form": "fixed",
+    "echo": "on",
+    "placement": 2,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 227
+   },
+   {
+    "form": "fixed",
+    "echo": "on",
+    "placement": 3,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 318
+   },
+   {
+    "form": "fixed",
+    "echo": "on",
+    "placement": 4,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 264
+   },
+   {
+    "form": "frames",
+    "echo": "off",
+    "placement": 0,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 155
+   },
+   {
+    "form": "frames",
+    "echo": "off",
+    "placement": 1,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 209
+   },
+   {
+    "form": "frames",
+    "echo": "off",
+    "placement": 2,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 195
+   },
+   {
+    "form": "frames",
+    "echo": "off",
+    "placement": 3,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 135
+   },
+   {
+    "form": "frames",
+    "echo": "off",
+    "placement": 4,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 154
+   },
+   {
+    "form": "frames",
+    "echo": "on",
+    "placement": 0,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 140
+   },
+   {
+    "form": "frames",
+    "echo": "on",
+    "placement": 1,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 153
+   },
+   {
+    "form": "frames",
+    "echo": "on",
+    "placement": 2,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 116
+   },
+   {
+    "form": "frames",
+    "echo": "on",
+    "placement": 3,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 166
+   },
+   {
+    "form": "frames",
+    "echo": "on",
+    "placement": 4,
+    "dimension_by_count": "24/2",
+    "dimension_by_ratio_of_votes_hundredths": 1200,
+    "wrong_votes_of_128": 0,
+    "label_chi_square_per_degree_hundredths": 209
+   }
+  ],
+  "four_of_eight_frames": [
+   {
+    "echo": "off",
+    "placement": 0,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 1,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 2,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 3,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "off",
+    "placement": 4,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 0,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 1,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 2,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 3,
+    "most_wrong_votes_of_128": 0
+   },
+   {
+    "echo": "on",
+    "placement": 4,
+    "most_wrong_votes_of_128": 0
+   }
+  ],
+  "wire_pairs_on_different_placements": 360,
+  "circuits": 96,
+  "wire_correlation_within_circuits_chi_square_per_degree_hundredths": 100,
+  "wire_correlation_mean_over_circuits_chi_square_per_degree_hundredths": 102
+ },
+ "pairs": [
+  {
+   "algebra": "A_4",
+   "pairs": 105,
+   "not_an_affine_image_of_the_segment": 0,
+   "degree_plus_two_adic_valuation_is_not_bits": 0,
+   "count_by_dimension_and_degree": [
+    [
+     0,
+     -1,
+     63
+    ],
+    [
+     4,
+     1,
+     42
+    ]
+   ]
+  },
+  {
+   "algebra": "A_5",
+   "pairs": 465,
+   "not_an_affine_image_of_the_segment": 0,
+   "degree_plus_two_adic_valuation_is_not_bits": 0,
+   "count_by_dimension_and_degree": [
+    [
+     0,
+     -1,
+     171
+    ],
+    [
+     4,
+     2,
+     84
+    ],
+    [
+     8,
+     1,
+     84
+    ],
+    [
+     12,
+     2,
+     126
+    ]
+   ]
+  },
+  {
+   "algebra": "A_6",
+   "pairs": 1953,
+   "not_an_affine_image_of_the_segment": 0,
+   "degree_plus_two_adic_valuation_is_not_bits": 0,
+   "count_by_dimension_and_degree": [
+    [
+     0,
+     -1,
+     435
+    ],
+    [
+     4,
+     3,
+     252
+    ],
+    [
+     8,
+     2,
+     168
+    ],
+    [
+     12,
+     3,
+     168
+    ],
+    [
+     16,
+     1,
+     168
+    ],
+    [
+     20,
+     3,
+     168
+    ],
+    [
+     24,
+     2,
+     252
+    ],
+    [
+     28,
+     3,
+     342
+    ]
+   ]
+  },
+  {
+   "algebra": "A_7",
+   "pairs": 8001,
+   "not_an_affine_image_of_the_segment": 0,
+   "degree_plus_two_adic_valuation_is_not_bits": 0,
+   "count_by_dimension_and_degree": [
+    [
+     0,
+     -1,
+     1059
+    ],
+    [
+     4,
+     4,
+     684
+    ],
+    [
+     8,
+     3,
+     504
+    ],
+    [
+     12,
+     4,
+     504
+    ],
+    [
+     16,
+     2,
+     336
+    ],
+    [
+     20,
+     4,
+     336
+    ],
+    [
+     24,
+     3,
+     336
+    ],
+    [
+     28,
+     4,
+     336
+    ],
+    [
+     32,
+     1,
+     336
+    ],
+    [
+     36,
+     4,
+     336
+    ],
+    [
+     40,
+     3,
+     336
+    ],
+    [
+     44,
+     4,
+     336
+    ],
+    [
+     48,
+     2,
+     504
+    ],
+    [
+     52,
+     4,
+     504
+    ],
+    [
+     56,
+     3,
+     684
+    ],
+    [
+     60,
+     4,
+     870
+    ]
+   ]
+  },
+  {
+   "algebra": "A_8",
+   "pairs": 32385,
+   "not_an_affine_image_of_the_segment": 0,
+   "degree_plus_two_adic_valuation_is_not_bits": 0,
+   "count_by_dimension_and_degree": [
+    [
+     0,
+     -1,
+     2499
+    ],
+    [
+     4,
+     5,
+     1740
+    ],
+    [
+     8,
+     4,
+     1368
+    ],
+    [
+     12,
+     5,
+     1368
+    ],
+    [
+     16,
+     3,
+     1008
+    ],
+    [
+     20,
+     5,
+     1008
+    ],
+    [
+     24,
+     4,
+     1008
+    ],
+    [
+     28,
+     5,
+     1008
+    ],
+    [
+     32,
+     2,
+     672
+    ],
+    [
+     36,
+     5,
+     672
+    ],
+    [
+     40,
+     4,
+     672
+    ],
+    [
+     44,
+     5,
+     672
+    ],
+    [
+     48,
+     3,
+     672
+    ],
+    [
+     52,
+     5,
+     672
+    ],
+    [
+     56,
+     4,
+     672
+    ],
+    [
+     60,
+     5,
+     672
+    ],
+    [
+     64,
+     1,
+     672
+    ],
+    [
+     68,
+     5,
+     672
+    ],
+    [
+     72,
+     4,
+     672
+    ],
+    [
+     76,
+     5,
+     672
+    ],
+    [
+     80,
+     3,
+     672
+    ],
+    [
+     84,
+     5,
+     672
+    ],
+    [
+     88,
+     4,
+     672
+    ],
+    [
+     92,
+     5,
+     672
+    ],
+    [
+     96,
+     2,
+     1008
+    ],
+    [
+     100,
+     5,
+     1008
+    ],
+    [
+     104,
+     4,
+     1008
+    ],
+    [
+     108,
+     5,
+     1008
+    ],
+    [
+     112,
+     3,
+     1368
+    ],
+    [
+     116,
+     5,
+     1368
+    ],
+    [
+     120,
+     4,
+     1740
+    ],
+    [
+     124,
+     5,
+     2118
+    ]
+   ]
+  }
+ ]
+}

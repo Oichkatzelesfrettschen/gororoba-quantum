@@ -112,7 +112,7 @@ Packaging fixes that the probes forced:
 
 ## Open items
 
-The plan record [qiskit-package-graph](../../state/plans/qiskit-package-graph.json)
+The plan record [qiskit-package-graph](../../state/plans/open/qiskit-package-graph.json)
 tracks each open item as a step with its acceptance condition. The perceval-interop
 converter, whose upstream extra pins `qiskit~=2.1.2`, passes on qiskit 2.6.1
 (step `interop-qiskit-261`, done).

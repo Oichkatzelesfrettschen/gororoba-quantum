@@ -204,7 +204,7 @@ hypotheses (item E5), and a different matter response needs its own perturbation
 
 Each item states the claim, what counts against it, the cheapest test and the evidence in hand; each prediction
 stands recorded here before its run. Steps `engineering-budget-record`, `plate-realism-probes` and
-`throat-response-probes` of the plan record `docs/state/plans/casimir-like-wormholes.json` own the work status.
+`throat-response-probes` of the plan record `docs/state/plans/open/casimir-like-wormholes.json` own the work status.
 
 | Item | Claim | Falsifier | Cheapest test | Evidence in hand |
 |---|---|---|---|---|

@@ -326,7 +326,7 @@ interaction (the Walsh spectrum of the fused diagonal against the patch) is a hy
 | Quandela, after two-photon model | For distinct input and output modes the coincidence amplitude sums the direct and exchange paths. Compare indistinguishable, distinguishable and measured partial-overlap models on the same mesh. | A permanent is a bosonic amplitude. A Pfaffian or determinant requires its own encoding and a mutation that separates the predictions. Check routing health, HOM visibility and coincidences per attempted shot. [Belenos measurements](../notes/quandela/belenos-capabilities.md) |
 | Tuna-17, after offline timestamp audit | Compare drift models on held-out contiguous shot blocks with logical-to-physical readout swaps and an independent order control. Keep null and cross-device decisions separate. | Shot order supports lag analysis. A frequency in Hz requires measured shot timing or a calibrated clock. A 50 Hz spectral line alone does not establish coherent phase drift. [Matched-response case](tuna17-zero-divisor-matched-response.md) |
 
-The [work plan](../state/plans/annihilator-geometry-program.json) owns dependencies and open decisions.
+The [work plan](../state/plans/open/annihilator-geometry-program.json) owns dependencies and open decisions.
 The two-account 1,180-second total belongs to the November 8 inventories. Later acquisitions require reconciliation
 by unique job ID and cutoff. Disconnected circuit replicas share a job; active-chip width, connected logical width
 and certified entanglement have different denominators. A fleet-wide upper bound needs an executed-program census.

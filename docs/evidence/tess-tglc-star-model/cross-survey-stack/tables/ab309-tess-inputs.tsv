@@ -1,0 +1,4 @@
+survey	flux	sigma	scale	note
+TESS sector 43	0.94	0.44	1	forced flux on the ZTF-chosen orbit, corrected by the recovered-over-injected ratio
+TESS sector 44	0.24	0.19	1	forced flux on the ZTF-chosen orbit, corrected by the recovered-over-injected ratio
+TESS sector 59	0.12	0.29	1	forced flux on the ZTF-chosen orbit, corrected by the recovered-over-injected ratio

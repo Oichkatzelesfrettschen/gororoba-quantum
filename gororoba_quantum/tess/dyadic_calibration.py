@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-MAD_TO_SIGMA = 1.4826
+from .primitives import MAD_TO_SIGMA
 
 
 @dataclass(frozen=True)
