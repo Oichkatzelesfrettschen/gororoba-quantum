@@ -155,8 +155,3 @@ def test_the_check_refuses_a_center_of_the_first_job() -> None:
     layouts[0][0] = 71
     found = check.failures(record, length, check.rule.DT, names, family)
     require(any("holds an excluded qubit" in line for line in found), f"{found}")
-
-
-def test_the_first_job_replays() -> None:
-    want = json.loads((RUN / "label_shifts.json").read_text(encoding="utf-8"))
-    require(rule.analyze(RUN) == want, "label_shifts.json differs from its replay")

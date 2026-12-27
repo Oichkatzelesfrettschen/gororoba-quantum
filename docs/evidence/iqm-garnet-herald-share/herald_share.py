@@ -24,6 +24,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 import iqm_link_check as link_check  # noqa: E402
 
 import iqm_records  # noqa: E402
+import parallel  # noqa: E402
 import qrng_seeds  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
@@ -35,6 +36,7 @@ CHECKS = (
 COPIED = "2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels"
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#905"
 PERMUTATIONS = 10_000
+BATCHES = 20  # items of the process pool
 
 
 def by_qubit(circuit: dict[str, Any], read: Array) -> Array:
@@ -90,6 +92,12 @@ def correlation(x: Array, y: Array) -> float:
     return float((x * y).sum() / np.sqrt((x**2).sum() * (y**2).sum()))
 
 
+def counted(item: tuple[dict[str, Array], dict[str, float], Array]) -> dict[str, int]:
+    """Rows of permuted kept shares whose correlation with each signal is at most the one found."""
+    signals, found, rows = item
+    return {k: sum(correlation(row, v) <= found[k] for row in rows) for k, v in signals.items()}
+
+
 def tested(groups: list[str], kept: Array, wrong: Array, noise: Array, draws: np.random.Generator) -> dict[str, Any]:
     """Correlation within groups, its one-sided p-value, and the share of the variance beyond the shots that a line
     in the kept share takes away."""
@@ -97,13 +105,12 @@ def tested(groups: list[str], kept: Array, wrong: Array, noise: Array, draws: np
     signals = {**{q: e[:, n] for n, q in enumerate(QUBITS)}, "QB3 and QB9": e[:, [1, 3]].mean(1)}
     found = {k: correlation(h, v) for k, v in signals.items()}
     members = [np.array([n for n, g in enumerate(groups) if g == one]) for one in sorted(set(groups))]
-    below = dict.fromkeys(signals, 0)
-    for _ in range(PERMUTATIONS):
-        mixed = h.copy()
+    mixed = np.tile(h, (PERMUTATIONS, 1))
+    for row in mixed:
         for at in members:
-            mixed[at] = h[draws.permutation(at)]
-        for k, v in signals.items():
-            below[k] += correlation(mixed, v) <= found[k]
+            row[at] = h[draws.permutation(at)]
+    at_most = parallel.ordered_map(counted, [(signals, found, part) for part in np.array_split(mixed, BATCHES)])
+    below = {k: sum(part[k] for part in at_most) for k in signals}
     freedom = len(groups) - len(members)
     spread = {q: float((e[:, n] ** 2).sum()) / freedom for n, q in enumerate(QUBITS)}
     shots = {q: float(noise[:, n].mean()) for n, q in enumerate(QUBITS)}
@@ -157,6 +164,22 @@ def pair_offset(name: str) -> dict[str, float]:
     }
 
 
+def along(h: Array, ones: Array, n: int) -> float:
+    """Correlation of h with the ones of qubit n over the circuits that measure it."""
+    at = ~np.isnan(ones[:, n])
+    return correlation(h[at] - h[at].mean(), ones[at, n] - ones[at, n].mean())
+
+
+def sizes(h: Array, ones: Array) -> Array:
+    return np.array([along(h, ones, 1) ** 2 + along(h, ones, 3) ** 2, along(h, ones, 2) ** 2])
+
+
+def larger(item: tuple[Array, Array, Array]) -> Array:
+    """Rows of permuted kept shares whose two sizes reach those found."""
+    ones, kept, rows = item
+    return sum((sizes(row, ones) >= sizes(kept, ones) for row in rows), np.zeros(2, dtype=int))
+
+
 def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
     """Differences between the two checks of the circuits that both ran byte for byte: PREDICTION-equal-circuits.md."""
     parts: list[dict[str, tuple[str, Array]]] = []
@@ -177,17 +200,8 @@ def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
     shots = np.array([x.var(0) / len(x) + y.var(0) / len(y) for x, y in pairs])
     read = ~np.isnan(ones)
 
-    def along(h: Array, n: int) -> float:
-        at = read[:, n]
-        return correlation(h[at] - h[at].mean(), ones[at, n] - ones[at, n].mean())
-
-    def sizes(h: Array) -> Array:
-        return np.array([along(h, 1) ** 2 + along(h, 3) ** 2, along(h, 2) ** 2])
-
-    found_sizes = sizes(kept)
-    above = np.zeros(2, dtype=int)
-    for _ in range(PERMUTATIONS):
-        above += sizes(draws.permutation(kept)) >= found_sizes
+    mixed = np.array([draws.permutation(kept) for _ in range(PERMUTATIONS)])
+    above = sum(parallel.ordered_map(larger, [(ones, kept, part) for part in np.array_split(mixed, BATCHES)]))
     strings: dict[str, list[tuple[float, int]]] = {}
     for k, (x, y) in zip(both, pairs, strict=True):
         strings.setdefault(k.split("-")[0], []).append(two_samples(x, y))
@@ -195,7 +209,7 @@ def equal_circuits(draws: np.random.Generator) -> dict[str, Any]:
     return {
         "circuits": len(both),
         "circuits_that_measure": {q: int(read[:, n].sum()) for n, q in enumerate(QUBITS)},
-        "correlation": {q: round(along(kept, n), 3) for n, q in enumerate(QUBITS)},
+        "correlation": {q: round(along(kept, ones, n), 3) for n, q in enumerate(QUBITS)},
         "p_of_the_squared_correlation": {
             k: round((int(v) + 1) / (PERMUTATIONS + 1), 4) for k, v in zip(("QB3 and QB9", "QB8"), above, strict=True)
         },
