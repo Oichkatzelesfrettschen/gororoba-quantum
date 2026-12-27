@@ -25,5 +25,5 @@ def continuum(record: Record, window: int = WINDOW) -> tuple[np.ndarray, np.ndar
     variance = uniform_filter1d(np.where(good, 1.0 / np.where(good, weight, 1.0), 0.0), window, mode="reflect")
     usable = fraction > 0.1
     safe = np.where(usable, fraction, 1.0)
-    error = MEDIAN_ERROR * np.sqrt(variance / safe) / np.sqrt(safe * window)
+    error = MEDIAN_ERROR * np.sqrt(np.maximum(variance, 0.0) / safe) / np.sqrt(safe * window)
     return np.where(usable, level, np.nan), np.where(usable, error, np.nan)

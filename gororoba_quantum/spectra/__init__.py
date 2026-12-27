@@ -1,1 +1,1 @@
-"""Layered analyzer of one optical spectrum: record, continuum, redshift, lines, class (README.md)."""
+"""Layered analyzer of an optical spectrum: record, continuum, redshift, lines, class (docs/evidence/spectra-layers)."""
