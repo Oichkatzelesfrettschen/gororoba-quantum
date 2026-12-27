@@ -1,0 +1,8 @@
+images 1 to 1: 158 nights, mean square pull 0.90, p 0.800
+images 2 to 2: 253 nights, mean square pull 0.90, p 0.867
+images 3 to 3: 45 nights, mean square pull 1.19, p 0.178
+images 4 to 4: 66 nights, mean square pull 1.12, p 0.229
+images 5 to 99: 49 nights, mean square pull 1.32, p 0.066
+images 3 to 99: 160 nights, mean square pull 1.20, p 0.041
+a flux that varies by 22 percent from night to night would give the excess
+rank correlation of the pull's square with the expected S: 0.014, p 0.73

@@ -1,0 +1,13 @@
+all images: 1374 images, S 42.46 on the season orbit, 42.91 at best
+  a 39.3871, chain 39.3871 +- 0.0011 au (halves differ by 0.01 sigma); e 0.10769 +- 0.00002
+  ztf: S 39.35, flux 1.357 +- 0.034
+  ps1: S 15.70, flux 0.978 +- 0.062
+  sdss: S 8.73, flux 1.119 +- 0.128
+without SDSS: 1372 images, S 42.00 on the season orbit, 42.08 at best
+  a 39.3877, chain 39.3877 +- 0.0012 au (halves differ by 0.13 sigma); e 0.10771 +- 0.00002
+ZTF alone: 1316 images, S 39.33 on the season orbit, 39.38 at best
+  a 39.3891, chain 39.3888 +- 0.0015 au (halves differ by 0.02 sigma); e 0.10773 +- 0.00003
+every other image, first: 687 images, S 30.13 on the season orbit, 30.42 at best
+  a 39.3876, chain 39.3876 +- 0.0016 au (halves differ by 0.11 sigma); e 0.10770 +- 0.00003
+every other image, second: 687 images, S 29.91 on the season orbit, 30.33 at best
+  a 39.3866, chain 39.3866 +- 0.0016 au (halves differ by 0.05 sigma); e 0.10768 +- 0.00003

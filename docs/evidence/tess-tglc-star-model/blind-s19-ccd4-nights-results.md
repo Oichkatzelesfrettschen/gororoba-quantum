@@ -31,13 +31,13 @@ The first look had taken the spread of S as 1, where the null cells give 1.15 to
 - **Motion, no night chosen.** 142 nights hold images over an hour apart between which the body moves more than 3 arcsec. Along the motion they sum to S = 21.94. Held at the body's place in the first image of each night they give 9.18, in the last 11.11; the null cells reach 2.49 at most. A source fixed on the sky for a night would read highest held still.
 - **Motion on one night.** The night of BTJD 2906.84 was chosen for its S along the motion. A reader's simulation of noise chosen in that way shows a gap as large in 54 percent of cases, so that night adds nothing. The 142 nights replace it.
 - **Steady.** The nights fit one flux with chi-square 563.5 on 570 degrees of freedom. A steady source of that flux reaches 5 on 1.7 nights and has a median S of 1.44; 2 and 1.44 are read. With the spread taken from each whole map and no floor at 1 ([robust-spread.txt](blind-s19-ccd4/nights/robust-spread.txt)) S is 39.1 and chi-square 579.5.
-- **The errors are not fully right.** Nights of three or more images scatter by 1.22 times the variance their errors give, those of one or two by 0.94. Images of one night that share a reference image also share its noise, which would do this; it is not tested. The eight seasons differ in flux with p = 0.04.
+- **The errors are not fully right.** Nights of three or more images scatter by 1.22 times the variance their errors give, those of one or two by 0.94. That excess has a chance of 4 percent and is taken up in [the results of 2005](blind-s19-ccd4-sdss-results.md). The eight seasons differ in flux with p = 0.04.
 - **Variability.** The scatter of the body's flux from night to night is under 20 percent at 95 percent confidence, and under 29 percent if the errors are a tenth too large.
 - **Color.** Each filter summed over its own nights gives S 18.2 in g and 34.9 in r, and g - r = 0.67 +- 0.07 ([bands-and-variability.txt](blind-s19-ccd4/nights/bands-and-variability.txt)).
 - **Rare noise.** A null cell's middle reaches 5 in 1.6 of 10,000 readings, some 560 times the rate of a Gaussian. A single peak at 5 is therefore no detection, on this body or in a search.
 
 ## What follows
 
-A place measured on one ZTF night cannot stand alone. The places that can are sums over many nights, and the better unit is one orbit fitted to all images at once, which would also use the parallax within each season. The orbit was fitted to season stacks of these same images; the six numbers fitted cannot raise S squared, 1,545, by more than a few units.
+A place measured on one ZTF night cannot stand alone. The places that can are sums over many nights, and the better unit is [one orbit fitted to all images at once](blind-s19-ccd4-sdss-results.md). The orbit was fitted to season stacks of these same images; the six numbers fitted cannot raise S squared, 1,545, by more than a few units.
 
 Nothing has been sent to the Minor Planet Center.

@@ -107,7 +107,7 @@ def main(fit_output, answer):
         rate = math.degrees(math.sqrt(EARTH_GM / height**3)) * 3600
         print(f"  {name}: {rate:.1f} arcsec a second, a trail of {rate * 30:.0f} arcsec in a 30 s exposure")
     print("2. Distance held, all else free: least chi-square on 11 degrees of freedom")
-    for distance in (0.002, 0.01, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 30.0, 33.0, 34.0, 34.4, 35.0, 36.0):
+    for distance in (0.002, 0.01, 0.1, 1.0, 5.0, 20.0, 30.0, 34.0, 34.3, 34.38, 34.39, 34.4, 34.41, 34.42, 34.5, 35.0):
         print(f"  {distance} au: {held_at(distance, table, days, site):.3g}")
     print("3. Size")
     magnitude = 22.08 - 5 * math.log10(35.34 * 34.4)
