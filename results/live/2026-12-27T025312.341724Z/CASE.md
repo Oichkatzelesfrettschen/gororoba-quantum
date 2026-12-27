@@ -20,7 +20,7 @@ The [job of 2026-12-26](../2026-12-26T055754.280399Z/RESULT.md) ran the identity
 - Identity frame: the variance in time is zero within its error, from −0.025 to 0.003 in single cells against 0.011 to 0.72 for the shift itself. The identity frame shifts labels more than a random frame does.
 - Wrong signs: 12 of 640 in the identity frame, all without an echo; none in the eight frames taken together.
 
-The missing piece is a random frame that is repeated. The calibrated noise model of the dry run, without any coherent error, has a small shift fixed to the label, from readout and relaxation, of variance 0.002 to 0.008. The first job had 0.006 to 0.057 in the cells with an echo.
+The missing piece is a random frame that is repeated. The calibrated noise model of the dry run, without any coherent error, has a small shift fixed to the label, from readout and relaxation, of variance 0.002 to 0.008. In the first job the part fixed to the label was at most 0.005 in the cells with an echo, and the whole shift 0.006 to 0.057.
 
 ## Design
 
@@ -94,7 +94,7 @@ The share of the label L and the size of the shift set how many frames a vote ne
 
 ## Review
 
-Two rounds, `agy` (Gemini 4 Neon) in both and a free OpenCode reader in the first. The first design repeated the circuits of the first job; it compared the identity frame with random frames and so mixed two effects, left half of its circuits unread, reused seeds, and checked neither custody nor the excluded centers. The second round found that the rule let a drift between blocks read as a label part, let a negative variance raise the other shares, took a collapsed placement at full weight, lacked rates for small shifts, and could read a step between blocks as a label part; and that the check let the plan choose its own family. All are changed above. No reader has seen the text and code after the second round.
+Two rounds, `agy` (Gemini 4 Neon) in both and a free OpenCode reader in the first. The first design repeated the circuits of the first job; it compared the identity frame with random frames and so mixed two effects, left half of its circuits unread, reused seeds, and checked neither custody nor the excluded centers. The second round found that the rule let a drift between blocks read as a label part, let a negative variance raise the other shares, took a collapsed placement at full weight, lacked rates for small shifts, and could read a step between blocks as a label part; and that the check let the plan choose its own family. All are changed above. Two free OpenCode readers read the rewritten rule. One derived the mean squares, confirmed the split by its own simulation and checked the price and the submit command; it asked for one corrected comparison in this text, which is made. The other named no finding.
 
 Both readers judged a repeat of the first statistic a poor use of the quota. This design measures the piece that job lacked and costs 5 s less.
 
