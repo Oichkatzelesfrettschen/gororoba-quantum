@@ -116,6 +116,17 @@ def delta_rate(a, b, times):
     return np.polyfit(times - times.mean(), difference, 1)[0]
 
 
+def project_state(job):
+    geo, state, times, site = job
+    return geo.path(state, times, site)
+
+
+def project_bank(geo, states, times, stack):
+    site = stack.palomar(times)
+    jobs = [(geo, state, times, site) for state in states]
+    return np.array(stack.parallel.ordered_map(project_state, jobs, min_items=2))
+
+
 def map_support(geo, states, data, stack, reverse):
     label = geo.field + ("-reversed" if reverse else "")
     with np.load(data / "ztf" / f"{label}-maps.npz") as archive:
@@ -129,12 +140,10 @@ def map_support(geo, states, data, stack, reverse):
     dense = int(np.argmax([len(n) for n in nights]))
     require(len(nights[dense]) == 166, "wrong dense night")
     # Evaluate the shared Palomar ephemeris once for all paths.
-    site = stack.palomar(times)
-    paths = np.array([geo.path(state, times, site) for state in states])
+    paths = project_bank(geo, states, times, stack)
     if reverse:
         near = stack.T0 + np.array([-0.5, 0.0, 0.5])
-        site = stack.palomar(near)
-        left, mid, right = np.swapaxes(np.array([geo.path(state, near, site) for state in states]), 0, 1)
+        left, mid, right = np.swapaxes(project_bank(geo, states, near, stack), 0, 1)
         paths = 2 * (mid[:, None] + (times - stack.T0)[:, None] * (right - left)[:, None]) - paths
     offsets = paths - geo.ground(geo.reference, times, reverse)
     low = np.array([s[4] <= 72 for s in states])

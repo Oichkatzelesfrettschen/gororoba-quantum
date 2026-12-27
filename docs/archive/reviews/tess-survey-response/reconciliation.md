@@ -57,3 +57,18 @@ receive the following dispositions at 381be5178 and 0c17e67ce.
 The focused suite passes 61 tests. Pinned lint, format and type checks
 pass. Full image-injection campaigns and an MPC report remain outside
 the completed measurements.
+
+## Projection and reader checks
+
+At 6566d7366 the hosted review finds two independent serial state
+projections and shared photometry inside the evidence scripts.
+The ordered worker now projects each state at both epoch sets.
+The 513-state and 567-state banks reproduce the original window record.
+The shared reader in `gororoba_quantum/tess/archive_photometry.py`
+takes explicit offsets and image inputs. The optical, infrared and joint
+records reproduce with the original projection.
+
+The Neon falsifier also triggers on all nine complete infrared apertures.
+The [distortion replay](../../../evidence/tess-tglc-star-model/survey-response/archive-tnx.json)
+changes the common count from 50 to 45. Both counts leave the rank unresolved.
+The new inverse check brings the focused suite to 62 passing tests.

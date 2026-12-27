@@ -8,7 +8,8 @@ import numpy as np
 
 SCRIPT = Path(__file__).resolve().parents[1] / "docs/evidence/tess-tglc-star-model/survey-response/archive_pixels.py"
 analysis = runpy.run_path(str(SCRIPT))
-aperture, joint = analysis["aperture"], analysis["joint"]
+pixels = analysis["pixels"]
+aperture, joint = pixels.aperture, pixels.joint
 
 
 class ArchivePixelsTest(unittest.TestCase):
@@ -44,7 +45,7 @@ class ArchivePixelsTest(unittest.TestCase):
             joint([a, b])
 
     def test_constant_frame_lacks_noise_calibration(self):
-        self.assertIsNone(analysis["edge_comparison"](np.ones((1489, 30)), np.array([6.0, 1160.0])))
+        self.assertIsNone(pixels.edge_comparison(np.ones((1489, 30)), np.array([6.0, 1160.0])))
 
     def test_wrong_field_and_duplicate_frame(self):
         r = dict(filter="i", image="frame-i-005934-1-0177", survey="SDSS")
@@ -54,3 +55,29 @@ class ArchivePixelsTest(unittest.TestCase):
             analysis["check_sdss"]({**h, "FRAME": 178}, r)
         with self.assertRaises(ValueError):
             analysis["inventory"]({"cadc": [r] * 28})
+
+    def test_cubic_inverse_and_malformed_cards(self):
+        h = dict(
+            CTYPE1="RA---TNX",
+            CTYPE2="DEC--TNX",
+            CRVAL1=14.0,
+            CRVAL2=1.0,
+            CD1_1=-0.001,
+            CD1_2=0.0,
+            CD2_1=0.0,
+            CD2_2=0.001,
+            CRPIX1=101,
+            CRPIX2=201,
+        )
+        for axis, name, shift in [(1, "ra lngcor", 0.003), (2, "dec latcor", -0.002)]:
+            text = f'wtype=tnx axtype={name} = "3 4 4 2 -1 1 -1 1 {shift} 0 0 0 0 0 0 0 0 0"'
+            for i in range(0, len(text), 68):
+                h[f"WAT{axis}_{i // 68 + 1:03d}"] = text[i : i + 68]
+        origin = np.array([[100.0, 200.0]])
+        xy, error = pixels.correct(h, origin, np.array([[14.0, 1.0]]))
+        np.testing.assert_allclose(xy, origin + [3, 2], atol=1e-8, rtol=0)
+        self.assertLess(error, 1e-4)
+        with self.assertRaises(ValueError):
+            pixels.coefficients({**h, "WAT1_001": h["WAT1_001"].replace("3 4", "2 4")}, 1)
+        with self.assertRaises(ValueError):
+            pixels.coefficients({**h, "WAT2_004": "12"}, 2)

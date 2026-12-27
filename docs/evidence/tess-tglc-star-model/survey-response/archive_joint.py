@@ -31,8 +31,8 @@ def main(data):
     ptf = [s for _, s in second if s is not None]
     all_scores = [pair[0] for _, pair in first if pair is not None] + ptf
     return dict(
-        all_complete=archive_pixels.joint(all_scores),
-        optical_only=archive_pixels.joint(sdss + ptf),
+        all_complete=archive_pixels.pixels.joint(all_scores),
+        optical_only=archive_pixels.pixels.joint(sdss + ptf),
         outside_detector_tautenburg=[r["image"] for r in tls["frames"]],
         scope="Fixed positions. Secondary optical subset. Incomplete apertures supply no brightness limit.",
     )

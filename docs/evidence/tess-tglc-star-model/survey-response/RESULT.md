@@ -116,16 +116,31 @@ to the fit.
 |---|---|---|
 | [SDSS 2005](archive-pixels.json) | All five nominal apertures, maximum 3.973 in i. Sky rank 7/317, post-read same-column rank 4/121. | Centers are 5.1 to 7.8 pixels from the physical edge. The uncertainty spans the edge. The five filters cover 287 seconds. |
 | [PTF 2011 and 2014](ptf-pixels.json) | Three complete masked apertures, scores 1.45, 1.30 and 2.81, joint rank 5/277. | The 2014 position is 12.48 pixels from the edge. Check midpoint and calibrated depth. |
-| [NEWFIRM 2013](archive-pixels.json) | Nine complete, one partial and thirteen outside the nominal detector among 23 raw frames. | The tangent-plane approximation omits distortion. Flat fields, masks and zero points are missing. |
+| [NEWFIRM 2013](archive-tnx.json) | Nine complete and fourteen outside after distortion correction. | Flat fields, masks and zero points are missing. |
 | [Tautenburg 2023](tautenburg-pixels.json) | The CADC HTML inventory links four 15-second ESA frames. All four positions lie 75.84 to 102.02 arcsec beyond the detector. | The archive target 2023 AX falls inside every frame. Dropping distortion changes the predicted position by under 0.18 pixel per axis. The geometric miss supplies no flux limit. |
 
-The [joint maximum](archive-joint.json) uses identical angular offsets across
+The original [joint maximum](archive-joint.json) uses identical angular offsets across
 17 nominally complete apertures. Nine are uncalibrated NEWFIRM
 measurements. Only 50 control tracks survive and four reach the target.
 The registered archive rank is unresolved. Its best possible resolution
 is 1/51. The optical subset alone gives 6/221. Neither extends the orbit.
-Reproject the infrared images with the TNX distortion and repeat with
-flat fields and bad-pixel masks before interpreting their extreme values.
+
+The [distortion replay](archive-tnx.json) tests the [original approximation](archive-pixels.json).
+The header supplies a cubic correction to each tangent coordinate in degrees.
+Solve for the plane coordinates by subtracting that correction at each iterate.
+The [WCSTools implementation](https://github.com/olebole/wcstools/blob/master/libwcs/tnxpos.c)
+gives the polynomial order and sign. A second inversion through WCSLIB's
+TPV representation agrees within 0.0001 pixel. Both use the same header.
+Field stars must still verify the absolute positions.
+
+All nine complete infrared apertures move 3.60 to 6.13 pixels, farther than
+their radius of three. The one partial aperture moves outside. The two
+most negative scores change from −10.26 and −9.18 to −5.56 and −0.50.
+The largest infrared target score is 0.299. Of 204 infrared comparison
+tracks, 198 reach it. Across all 17 images only 45 tracks remain, and
+three reach the joint maximum. The corrected joint rank stays unresolved.
+Apply flat fields and masks and test injected sources before assigning a depth.
+
 IRSA supplied the PTF images and masks, SDSS supplied the five frames,
 NOIRLab supplied 23 raw frames and MPC supplied site coordinates. The
 records bind the image identifiers and file digests.
@@ -259,6 +274,7 @@ D=docs/evidence/tess-tglc-star-model/survey-response
 "$PYTHON" "$D/archive_support.py"
 "$PYTHON" "$D/tautenburg_pixels.py" --data "$ARCHIVE/tautenburg" --check "$D/tautenburg-pixels.json"
 "$PYTHON" "$D/archive_joint.py" "$ARCHIVE"
+"$PYTHON" "$D/archive_tnx.py" "$ARCHIVE" --check
 ```
 
 Compare standard output with the corresponding JSON file using

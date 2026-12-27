@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "docs/evidence/tess-tglc-star-model/survey-response"))
-import ptf_pixels as ptf  # noqa: E402
+sys.path.insert(0, str(ROOT / "gororoba_quantum"))
+from tess import archive_photometry as ptf  # noqa: E402
 
 
 def test_ptf_aperture_and_mask():
