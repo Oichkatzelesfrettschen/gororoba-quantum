@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -58,7 +59,7 @@ def test_the_circuits_return_the_center_to_its_level() -> None:
             for step in steps:
                 where = [patch.index(q) for q in step["locus"]]
                 if step["name"] == "cz":
-                    index: list[object] = [slice(None)] * 4
+                    index: list[Any] = [slice(None)] * 4
                     index[where[0]] = index[where[1]] = 1
                     state[tuple(index)] *= -1
                     continue
