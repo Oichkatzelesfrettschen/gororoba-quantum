@@ -164,3 +164,60 @@ Amendment of 2026-12-27T13:34:57Z, written after the reader stopped at its first
 523746 (2014 UT114) is read by background-box-size at a forward peak of snr 5.0 to 5.5, under the floor of 5.5 of
 the peak tables, so it has no peak in them. A body without a forward peak of 5.5 or more within 4 px is listed
 with empty cells and stays outside V2, which counts the bodies that have such a peak.
+
+## Fourth read: the flux of a track in six segments
+
+Registered 2026-12-27T17:50:14Z, before a segment cell of a forced read is read. Seen beforehand: one row of the run output
+of [forced_track_scores.py](../background-box-size/forced_track_scores.py) (snr 5.82, robust score 8.36, null
+scale 1.436, flux 1.96e-6 with error 2.0e-7 in the unit of the prepared images) with its twelve segment cells held
+back; the count of reads with a segment that has no weight on camera 3 CCD 2 (48 of 1,536); and the defect that
+`forced-tracks.tsv` writes its flux columns to four decimals, which leaves them zero. The table is rewritten with
+exponents from the same run output before the read; no stack is run again.
+
+Derivation. A read has six fluxes f_k with errors e_k = w_k^(-1/2), one for each third of each orbit. For
+independent Gaussian noise the weighted mean m of the six is sufficient for a constant flux, and the residuals
+f_k - m are independent of m. X = Σ (f_k - m)² / e_k² then has one distribution, chi-square with five degrees of
+freedom, at a constant source, at an empty place and at a noise maximum selected on its total score. The split
+cannot tell a body from a maximum of stationary noise. It can remove a peak whose flux sits in a part of the
+sector: a total score of 6 carried by one segment adds about 36 (W / w_1 - 1) = 180 to X, by two segments 72, by
+one orbit 36, the last being the two-orbit contrast of the first read as one of the five degrees of freedom. The
+published vetting test is of this kind (Han et al. 2026, arXiv 2611.18452, section 2.3: χ² per degree of freedom
+below 2.5 with 30 percent scatter allowed beside the measurement noise, and 60 percent of the S/N kept without
+the strongest segment).
+
+Two departures from the ideal are known. The search measures a null spread s (the `null_scale` of a read) above
+1 at the row seen, as noise correlated over the two or three bins a track spends on one pixel would give, so the
+errors are scaled by s. And the flux is linear in the image while the score is clipped.
+
+Statistic. X' = X / s² for each read whose six segments have weight, at 15 by 15; 9 by 7 and 7 by 7 read second.
+The published rule is applied with e_k² replaced by (s e_k)² + (0.3 m)², the strongest segment being the one
+of largest f_k / e_k, and the S/N of a set of segments being its weighted mean over the error of that mean.
+
+Controls that can fail.
+
+- The six segments recombine: the weighted mean equals the `flux` of the row and (Σ e_k^-2)^(-1/2) its
+  `flux_error`, to one part in 10,000.
+- Nineteen reads in twenty or more have six weighted segments, in each set.
+
+Predictions, by CCD (camera 1 CCDs 3 and 4, camera 3 CCD 2), 256 injected and 256 displaced reads each.
+
+- F1 (0.6). The displaced reads have a mean X' of 4.0 to 7.0 and a share above 11.07, the 95 percent point of
+  chi-square with five degrees of freedom, of 0.03 to 0.15, on each CCD.
+- F2 (0.7). The injected and displaced reads share a distribution of X': the Kolmogorov-Smirnov distance is under
+  0.120 (the 5 percent level for two sets of 256) on two CCDs or more, and the mean X' of the injected reads less
+  that of the displaced lies in -0.7 to +1.0 on each.
+- F3 (0.65). The published rule keeps 85 percent or more of the injected reads of snr 5 or more on each CCD.
+- F4 (0.6). At 9 by 9 and at 7 by 7 the comparison of F2 holds on two CCDs or more.
+
+Against the derivation: a mean X' of the injected reads more than 1.0 above the displaced on two CCDs. The split
+then carries information on a source (pixel phase, or the response of the cleaning step at the ends of an orbit),
+and a threshold on it costs sources at a rate the injected reads give.
+
+Fixed now for what follows. If F2 holds, the split is an artifact veto and no evidence for a body: a peak is
+"carried by a part of the sector" when its X' exceeds the 99 percent point of the displaced reads of its CCD or
+the published rule fails, and "not vetoed" otherwise. The read of the largest reversed peak of each core, of the
+recovered injection peaks of like score and of the forward peaks above the reversed maximum, (213, 1966) among
+them, needs forward and reversed preparation on the card and takes its own record after this one.
+
+What the read cannot show. The displaced reads sample empty places and not maxima; that maxima share their
+distribution is the derivation's claim under Gaussian noise, and the read of the reversed maxima tests it.
