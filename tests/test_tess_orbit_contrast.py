@@ -18,6 +18,7 @@ sys.path.insert(0, str(FOLDER))
 import numpy as np  # noqa: E402
 import orbit_contrast as oc  # noqa: E402
 import orbit_noise as on  # noqa: E402
+import reversed_neighbor as rn  # noqa: E402
 
 HEADER = (
     "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\tv_east_au_day\tv_north_au_day\tother\torbit1\torbit2\tshare1"
@@ -159,6 +160,57 @@ class Noise(unittest.TestCase):
         self.assertEqual(on.asymmetry(cube, bins < split, bins >= split).size, 4)
         cube[split - on.MIN_BINS, 0, 1] = np.nan
         self.assertEqual(on.asymmetry(cube, bins < split, bins >= split).size, 3)
+
+
+class Neighbor(unittest.TestCase):
+    def test_a_peak_has_a_neighbor_at_the_radius_and_not_beyond_it(self) -> None:
+        cells = rn.Cells([(100.0, 100.0, 6.0), (500.0, 19.9, 6.0)])
+        self.assertTrue(cells.within((103.0, 100.0, 7.0), 3.0))
+        self.assertFalse(cells.within((103.1, 100.0, 7.0), 3.0))
+        # A neighbor across a cell edge is found: the cells are 10 px wide and the peak lies at 19.9.
+        self.assertTrue(cells.within((500.0, 20.5, 7.0), 3.0))
+        self.assertTrue(cells.within((506.0, 27.9, 7.0), 10.0))
+        self.assertFalse(cells.within((506.0, 28.0, 7.0), 10.0))
+        self.assertEqual(rn.nearest((0.0, 0.0, 0.0), [(3.0, 4.0, 6.0), (30.0, 40.0, 9.0)]), (5.0, (3.0, 4.0, 6.0)))
+
+    def test_the_share_of_places_drawn_evenly(self) -> None:
+        self.assertEqual(rn.share_if_even(0, 10.0), 0.0)
+        self.assertAlmostEqual(rn.share_if_even(361, 10.0), 0.0267, places=4)
+
+    def test_the_tables_of_a_small_folder(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch)
+            lines = ["\t".join(oc.PEAK_COLUMNS)]
+            for name, snr, column, row in (
+                ("forward", 7.0, 100, 100),
+                ("forward", 6.0, 900, 900),
+                ("reverse", 6.5, 102, 100),
+                ("reverse", 6.4, 1500, 300),
+                ("injection", 8.0, 1507, 300),
+                ("injection", 8.0, 40, 1900),
+            ):
+                lines.append(f"{name}\t0,0\t{snr}\t{column}\t{row}\t45.0\t9.0\t6.0\t6.0\t0.5")
+            (folder / "peaks-one.tsv").write_text("\n".join(lines) + "\n")
+            found = rn.tables(folder)
+        rows = {tuple(r.split("\t")[1:3]): r.split("\t")[3:6] for r in found["neighbor.tsv"].splitlines()[1:]}
+        self.assertEqual(rows["forward", "3"], ["2", "1", "0.5000"])
+        self.assertEqual(rows["forward, snr 6.2 and more", "10"], ["1", "1", "1.0000"])
+        self.assertEqual(rows["forward, snr under 6.2", "10"], ["1", "0", "0.0000"])
+        self.assertEqual(rows["injection", "3"], ["2", "0", "0.0000"])
+        self.assertEqual(rows["injection", "10"], ["2", "1", "0.5000"])
+        self.assertEqual(rows["reverse", "3"], ["2", "1", "0.5000"])
+        # The largest reversed peak has a forward neighbor; without it the largest is the second.
+        self.assertEqual(
+            found["neighbor-threshold.tsv"].splitlines()[1].split("\t"), ["one", "3", "6.500", "6.400", "1"]
+        )
+        self.assertEqual(found["neighbor-bodies.tsv"].count("\n"), 1)
+
+
+@pytest.mark.audit
+class RetainedNeighbors(unittest.TestCase):
+    def test_the_retained_neighbor_tables_are_the_recomputation(self) -> None:
+        for name, text in rn.tables(FOLDER / "tables").items():
+            self.assertEqual((FOLDER / "tables" / name).read_text(), text, name)
 
 
 @pytest.mark.audit
