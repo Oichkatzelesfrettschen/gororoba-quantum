@@ -1,0 +1,16 @@
+ccd	set	peaks	mean	sd	share_over_cut	top_snr	top_contrast	ks_d_against_reverse	ks_p_against_reverse
+cam1-ccd3	reverse	549	+0.023	1.451	0.0710	7.1667	-0.307	-	-
+cam1-ccd3	reverse far	259	+0.088	1.461	0.0772	7.1667	-0.307	-	-
+cam1-ccd3	forward	453	-0.033	1.494	0.0905	8.3526	+0.817	0.040	0.808
+cam1-ccd3	injection	232	-0.248	1.179	0.0431	11.6812	-0.063	0.121	0.016
+cam1-ccd4-b7	reverse	1115	-0.311	1.456	0.0888	7.6993	-1.709	-	-
+cam1-ccd4-b7	reverse far	644	-0.222	1.495	0.0916	7.6993	-1.709	-	-
+cam1-ccd4-b7	forward	1027	+0.425	1.521	0.1178	13.9778	+0.278	0.229	0.000
+cam1-ccd4-b7	injection	201	-0.242	1.239	0.0448	10.2146	+1.728	0.065	0.462
+cam1-ccd4	reverse	506	-0.315	1.524	0.1047	7.2675	+2.042	-	-
+cam1-ccd4	reverse far	243	-0.236	1.573	0.1235	7.1586	+1.247	-	-
+cam1-ccd4	forward	450	+0.293	1.590	0.1111	12.6253	+0.261	0.191	0.000
+cam3-ccd2	reverse	361	-0.339	1.561	0.1163	6.8250	-1.609	-	-
+cam3-ccd2	reverse far	143	-0.434	1.734	0.1608	6.8250	-1.609	-	-
+cam3-ccd2	forward	366	+0.391	1.426	0.1093	6.9939	-1.470	0.245	0.000
+cam3-ccd2	injection	254	-0.631	1.227	0.0827	14.2098	+0.443	0.133	0.009
