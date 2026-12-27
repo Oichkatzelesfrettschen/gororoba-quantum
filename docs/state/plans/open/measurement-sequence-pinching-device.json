@@ -87,6 +87,22 @@
             }
           ],
           "scope_sha256": "8864c9ae88f4975e04a3eb88015f726a0e6b38c293966ec7357234f853331dbe"
+        },
+        {
+          "result": "Revalidated: live_run.py --check-envelope on results/live/2026-10-27T153449.309331Z exits 0, every retained snapshot replaying its recorded layout.",
+          "observed_at": "2026-12-27T01:18:36+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "results/live/2026-10-27T153449.309331Z/record.json",
+              "sha256": "dc8a95e036d8b8a2bd979ac22a47fb9f7d2cbd150892095f83026032aa486a4b"
+            },
+            {
+              "ref": "docs/design/measurement-sequence-adaptive-envelope.md",
+              "sha256": "05bf02462d8610e32c3c6cb60e38888fab379c7afa77230ca7c29e6d82e66096"
+            }
+          ],
+          "scope_sha256": "8864c9ae88f4975e04a3eb88015f726a0e6b38c293966ec7357234f853331dbe"
         }
       ]
     },
@@ -292,6 +308,26 @@
             {
               "ref": "docs/notes/ibm_quantum/qpu-submission.md",
               "sha256": "fe972ac42364ef7936abe54b946d2bc84e072f3405217486471a386b32da8e42"
+            }
+          ],
+          "scope_sha256": "69f6959f4bfe2de6d5b542803bef95cf737ae74a430d7e8e3182e03ad646e09c"
+        },
+        {
+          "result": "Revalidated: the envelope exception of AGENTS.md and qpu-submission.md still binds an envelope record and the attempt-1 approval marker is unchanged; this observes the retained approval and grants none.",
+          "observed_at": "2026-12-27T01:18:37+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "results/live/2026-10-27T012214.435220Z/approval-consumed-attempt-1.json",
+              "sha256": "5c5c59c937e8b81f456d05f45c254ede0dd2e9a1f372eef111049a6f3ed438f5"
+            },
+            {
+              "ref": "AGENTS.md",
+              "sha256": "a491278b260f256c399a4255e0f86e1a9d942f8445bf15970a61a280fffbe8f6"
+            },
+            {
+              "ref": "docs/notes/ibm_quantum/qpu-submission.md",
+              "sha256": "80b62541dc82b18641642c2d0e52a0692adaa244487de6bf4098cda446e28961"
             }
           ],
           "scope_sha256": "69f6959f4bfe2de6d5b542803bef95cf737ae74a430d7e8e3182e03ad646e09c"
@@ -743,6 +779,22 @@
             }
           ],
           "scope_sha256": "aff94b3b5635f3e236172a8750cb00ce3919f7233e5e6bc2bd752b54e82b01b1"
+        },
+        {
+          "result": "Revalidated: merge commit bd6fb9e is an ancestor of HEAD and tests/test_msq_envelope.py passes over the current live_run.py; the hosted review is not repeated.",
+          "observed_at": "2026-12-27T01:18:40+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/live_run.py",
+              "sha256": "3f51fbfea4f5d0622c1f0f18916ee226077c3603d0f25b984dc237c7e372ab82"
+            },
+            {
+              "ref": "results/live/2026-10-29T195407.901803Z/record.json",
+              "sha256": "f46f8b03150a1fb3cb40f63617e1102eb5b2491096ebdfe48a816ebb3c5f3921"
+            }
+          ],
+          "scope_sha256": "aff94b3b5635f3e236172a8750cb00ce3919f7233e5e6bc2bd752b54e82b01b1"
         }
       ]
     },
@@ -868,6 +920,30 @@
             {
               "ref": "docs/runbooks/vectorized-fits.md",
               "sha256": "b13fea7fd1b7f401189731e09768667a9e1f5136ec87e9c168c3c5d7672b720d"
+            }
+          ],
+          "scope_sha256": "c1b3b02f804e86b0a8674e6f16498620476903c78f969f215ec63f7c6138eb39"
+        },
+        {
+          "result": "Revalidated: tests/test_msq_envelope.py passes (106 tests, audit marker included), the batched-equals-scalar row tests among them.",
+          "observed_at": "2026-12-27T01:18:39+00:00",
+          "revision": "ad094b9d63c82521d35c731a68c0511a87898fb4",
+          "evidence": [
+            {
+              "ref": "gororoba_quantum/msq_envelope_null.py",
+              "sha256": "f7b7e622cb02148b863022ef363f7675b5e6059e1b475779d9d80c4ae77eea42"
+            },
+            {
+              "ref": "tests/test_msq_envelope.py",
+              "sha256": "60464b9ab71f9961f127d6d790a9abdcfa6c639cc0bb1a5382ba793fb024738f"
+            },
+            {
+              "ref": "docs/evidence/measurement_sequence/envelope-null-w32.json",
+              "sha256": "6ed17f600fd9bff894b0ae265670f6b355b6af66f34ccf11be4b54f2cd5f6975"
+            },
+            {
+              "ref": "docs/runbooks/vectorized-fits.md",
+              "sha256": "1f8674a89c5423f0bfded5003e39f4654497731783eab2ce084d832e8c229a7a"
             }
           ],
           "scope_sha256": "c1b3b02f804e86b0a8674e6f16498620476903c78f969f215ec63f7c6138eb39"
