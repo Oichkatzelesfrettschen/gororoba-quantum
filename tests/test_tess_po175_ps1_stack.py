@@ -122,6 +122,15 @@ def test_s_has_zero_mean_and_unit_spread_on_white_noise(tmp_path):
     require(s.std() == pytest.approx(1.0, abs=0.07))
 
 
+def test_an_exposure_without_a_usable_stack_gives_no_map(tmp_path):
+    r = row(0)
+    store_pair(tmp_path, r, 0)
+    _, name = ps1.cutouts(r)
+    with fits.open(tmp_path / name[1] if isinstance(name, tuple) else tmp_path / name, mode="update") as hdus:
+        hdus[0].data[: int(0.8 * hdus[0].data.shape[0])] = np.nan
+    require(ps1.exposure_maps((tmp_path, r, [])) is None)
+
+
 def test_static_sources_do_not_shift_the_sky(tmp_path):
     crowd = sum(source(400.0, 12.0 * i, 12.0 * j, 1.2) for i in range(-4, 5) for j in range(-4, 5))
     means = []

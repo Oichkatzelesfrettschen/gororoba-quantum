@@ -13,7 +13,7 @@ A second telescope shows a body on the track of the TESS peak, 34.4 au from Eart
 | C-2 (the peak) | the target cell stays at or below the largest offset-null cell | S = 12.86 against 9.02 (80 offset cells) and 8.77 (81 reversed cells) | fails |
 | Discovery standard | above both nulls, tail p at or below 0.001, both halves at 2.5, point source | p = 1.8e-8 from a fitted tail; halves 10.57 and 7.20; width 1.08 of a point source | met |
 
-The best orbit lies 3 arcsec from the TESS track at the middle of the sector, at 34.4 au where the TESS search gave 33. A TESS pixel is 21 arcsec.
+The best orbit lies 3 arcsec from the TESS track at the middle of the sector and 9 arcsec from it at the ends, at 34.4 au where the TESS search gave 33. A TESS pixel is 21 arcsec.
 
 ## Checks after the cell was opened
 
@@ -32,16 +32,17 @@ No prediction precedes these ([blind_s19_ccd3_ztf_identity.py](blind_s19_ccd3_zt
 |---|---|---|
 | JPL sb_ident ([known.txt](blind-s19-ccd4/ztf-stack/known.txt)) | V to 24, 0.1 degree half-width, 2019-10-22, 2019-12-11, 2020-01-29 | two main-belt asteroids at 253 and 411 arcsec with other motions |
 | JPL sb_ident, distant bodies ([sb-ident-distant-3deg.json](blind-s19-ccd4/ztf-stack/sb-ident-distant-3deg.json)) | V to 25, 3 degrees half-width, the same dates | five or six Centaurs and trans-Neptunian objects; the nearest, 2019 BX15, stays at least 2,828 arcsec away |
-| IMCCE SkyBoT | 600 arcsec, 2019-12-11 and 2020-01-29; no answer for 2019-10-22 | main-belt asteroids alone |
+| JPL sb_ident, comets ([sb-ident-comets-3deg.json](blind-s19-ccd4/ztf-stack/sb-ident-comets-3deg.json)) | no magnitude limit, 3 degrees half-width, the same dates | C/1999 N2 alone, at V 31 and at least 6,633 arcsec away |
+| IMCCE SkyBoT, answer read and not retained | 600 arcsec, 2019-12-11 and 2020-01-29; no answer for 2019-10-22 | main-belt asteroids alone; it also misses 2018 PO175 in its own field, so this row excludes little |
 | Han and others 2026 (arXiv 2611.18452) | their new objects and candidates, tables 1 to 3 | no candidate in sector 19; their object on this CCD, TESS TNO-2, was 56.9 au away |
-| Walton 2026, tess-tno-search | 163 candidates, 150 searched tiles | nearest candidate 40 degrees away |
+| Walton 2026, github.com/dawnstrata/tess-tno-search, read 2026-12-27, not retained | 163 candidates, 150 searched tiles | nearest candidate 40 degrees away |
 
 Not read: observations at the Minor Planet Center that no orbit links, and survey lists that are not public. A catalogued body whose orbit is lost can lie degrees from its listed place.
 
 ## What it does not settle
 
 - **One season.** The images span 100 days of 2019 and 2020. The same orbit in another season of ZTF, or in Pan-STARRS1, is the test that a chance alignment or a subtraction fault cannot pass. It needs its own prediction record.
-- **The V4 pass of CCD 4** reads the peak at 5.3, under its shell threshold of 6.376. A real body can fall there.
+- **The V4 pass of CCD 4** ([peaks](blind-s19-ccd4/V4/peaks-shells-forward.tsv.gz)) reads the peak at 5.28, under its shell threshold of 6.376. A real body can fall there.
 - **The later-sector test** of this peak read noise with a family of 31.5 to 34.65 au, which holds 34.4 near its edge, and little power.
 - **The orbit.** 100 days fix the distance and leave the size and shape of the orbit open. No element is given.
 

@@ -98,7 +98,7 @@ def known(geo, out):
         moment = Time(t + 2457000.0, format="jd").strftime("%Y-%m-%d_%H:%M:%S")
         query = {"mpc-code": "I41", "obs-time": moment, "fov-ra-center": sexagesimal(ra / 15.0)}
         query |= {"fov-dec-center": sexagesimal(dec), "fov-ra-hwidth": "0.1", "fov-dec-hwidth": "0.1", "vmag-lim": "24"}
-        query |= {"two-pass": "true", "suppress-first-pass": "true", "sb-kind": "a"}
+        query |= {"two-pass": "true", "suppress-first-pass": "true", "sb-kind": "a"}  # comets: a query of their own
         answer = json.loads(stack.get(f"{SB_IDENT}?{urllib.parse.urlencode(query)}"))
         answers.append(answer)
         for body in answer.get("data_second_pass") or []:

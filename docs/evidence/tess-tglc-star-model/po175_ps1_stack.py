@@ -226,6 +226,8 @@ def exposure_maps(task):
     ra, dec = float(row["ra"]), float(row["dec"])
     px, py = wcs.all_world2pix(ra + east / 3600 / math.cos(math.radians(dec)), dec + north / 3600, 0)
     static_middle, static_scatter = noise(deep)
+    if not static_scatter > 0:
+        return None
     smooth = fftconvolve(np.nan_to_num(deep - static_middle), psf, mode="same")
     static = smooth > STATIC * static_scatter * math.sqrt((psf**2).sum())
     # the sky level leaves the static sources out: with them it reads high, and every sum over the track low
