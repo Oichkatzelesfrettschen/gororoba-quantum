@@ -1,5 +1,6 @@
-filter	exposures	matched_filter	error	aperture	error
-g	14	-0.384	0.083	-0.078	0.013
-r	18	-0.372	0.050	-0.038	0.011
-i	9	-0.021	0.061	-0.029	0.004
-z	17	-0.314	0.050	-0.021	0.015
+filter	exposures	stars	as_read	calibrated	error
+g	11	21	23.18	22.73	0.17
+r	12	34	22.65	22.28	0.11
+i	5	11	22.17	21.80	0.16
+z	15	44	22.09	21.82	0.13
+g - r	0.45	spread of S over the null offsets 1.28, inside every error

@@ -2,8 +2,8 @@
 
     blind_s19_ccd4_resonance.py OUT [--megayears 10] [--orbits 60]
 
-The planets' states come from JPL Horizons at the epoch of the sample. Two real bodies are the controls: Pluto, which
-librates, and Quaoar at 43 au, which does not. The angle is 3 L - 2 L(Neptune) - longitude of perihelion, barycentric.
+The states of the planets' systems come from JPL Horizons at the epoch of the sample. Two real bodies are
+the controls: Pluto, which librates, and Quaoar at 43 au, which does not. The angle is 3 L - 2 L(Neptune) - longitude of perihelion, barycentric.
 """
 
 from __future__ import annotations
@@ -24,11 +24,12 @@ import rebound
 
 HERE = Path(__file__).resolve().parent
 ORBITS = HERE / "blind-s19-ccd4" / "seasons" / "orbits-three-seasons.tsv.gz"
-EPOCH = 2458828.6
+# The epoch of the sample, JD 2458828.6 UTC, on the time scale of Horizons vectors
+EPOCH = 2458828.6 + 69.184 / 86400
 YEAR = 365.25
 # G in au^3 / (solar mass day^2); the Sun takes the terrestrial planets' mass
 G, SUN = 2.9591220828559115e-04, 1.0000059769
-PLANETS = {"599": 1 / 1047.348644, "699": 1 / 3497.9018, "799": 1 / 22902.98, "899": 1 / 19412.26}
+PLANETS = {"5": 1 / 1047.348644, "6": 1 / 3497.9018, "7": 1 / 22902.98, "8": 1 / 19412.26}
 CONTROLS = {"Pluto": "9", "Quaoar": "50000;"}
 TILT = math.radians(23.4392911)
 

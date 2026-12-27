@@ -59,6 +59,16 @@ def test_matched_filter_reads_a_wider_star_faint():
     require(read == pytest.approx(2 * assumed**2 / (assumed**2 + real**2), rel=0.02))
 
 
+def test_star_losses_scale_each_exposure():
+    import ps1_star_calibration as cal
+
+    loss, weight = np.array([0.0, 0.5, 1.0]), np.array([4.0, 2.0, 1.0])
+    top = 0.7 * weight * 10 ** (-0.4 * loss)
+    require(cal.scaled(top, weight, loss)[0] == pytest.approx(0.7))
+    held = cal.shrunk([[0.2, 0.2, 0.2], [], [0.6]])
+    require(held[1] == pytest.approx(0.2) and held[2] == pytest.approx((0.6 + 3 * 0.2) / 4))
+
+
 def test_arc_separates_libration_from_circulation():
     pytest.importorskip("rebound")
     import blind_s19_ccd4_resonance as res

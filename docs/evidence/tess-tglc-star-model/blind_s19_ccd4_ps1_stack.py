@@ -154,6 +154,7 @@ def search_stage(work, inject, unblind):
         at = np.round(at).astype(int) + half
         return [np.stack([m[k][at[:, i, 1], at[:, i, 0]] for i, m in enumerate(maps)], 1) for k in (0, 1)]
 
+    every: list[np.ndarray] = []
     lines, null, home = ["shift_x\tshift_y\tkind\tS\ttrial\tflux"], [], None
     for shift, clear in zip(shifts(), cells, strict=True):
         at_home = not shift.any()
@@ -172,10 +173,14 @@ def search_stage(work, inject, unblind):
             home = float(s[k]), k
         else:
             null.append(float(s[k]))
+            every.append(s[np.isfinite(s)])
     name = f"{BODY}{f'-inject{inject}' if inject else ''}-cells.tsv"
     (work / name).write_text("\n".join(lines) + "\n")
     bar = max(null)
     print(f"exposures {len(rows)}, null cells {len(null)} median {np.median(null):.2f} largest {bar:.2f}")
+    spread = float(np.concatenate(every).std())
+    if not inject:
+        print(f"  S over all null trials: mean {np.concatenate(every).mean():.2f}, spread {spread:.2f}")
     if inject:
         with (work / f"{BODY}-cells.tsv").open() as f:
             bar = max(float(r["S"]) for r in csv.DictReader(f, delimiter="\t") if r["kind"] == "null")
@@ -187,6 +192,12 @@ def search_stage(work, inject, unblind):
     s, k = home
     print(f"home cell S {s:.2f} on trial {k}; tail p {stack.tail_probability(null, s):.2e}")
     top, weight = (m[0] for m in sums(np.zeros(2), k))
+    table = ["image\tmjd\tfilter\ttop\tweight\tspread"]
+    table += [
+        f"{r['image']}\t{r['mjd']}\t{r['filter']}\t{t:.5f}\t{w:.5f}\t{spread:.3f}"
+        for r, t, w in zip(rows, top, weight, strict=True)
+    ]
+    (work / f"{BODY}-home.tsv").write_text("\n".join(table) + "\n")
     mjd, kind = np.array([float(r["mjd"]) for r in rows]), np.array([r["filter"] for r in rows])
     print(
         "exposures with weight on the track", int((weight > 0).sum()), "nights", len({int(m) for m in mjd[weight > 0]})
@@ -199,7 +210,9 @@ def search_stage(work, inject, unblind):
         a, q = top[on].sum(), weight[on].sum()
         if q > 0 and a > 0:
             size = 22.5 + ps1.FILTERS.get(label, (0, 0.0))[1] - 2.5 * math.log10(a / q)
-            print(f"  {label}: S {a / math.sqrt(q):.2f} magnitude {size:.2f} +- {1.0857 * math.sqrt(q) / a:.2f}")
+            print(
+                f"  {label}: S {a / math.sqrt(q):.2f} magnitude {size:.2f} +- {1.0857 * spread * math.sqrt(q) / a:.2f}"
+            )
         else:
             print(f"  {label}: no positive flux")
     parts = [seasons.ratio(top[on].sum(), weight[on].sum()) for on in (mjd < np.median(mjd), mjd >= np.median(mjd))]

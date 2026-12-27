@@ -363,7 +363,7 @@ def search_stage(work, inject, unblind):
         row = [f"{shift[0]:.0f}", f"{shift[1]:.0f}", "home" if at_home else "null", f"{s[best]:.3f}", str(best)]
         lines.append("\t".join([*row, *(f"{e:.3f}" for e in each), f"{a[best] / q[best]:.3f}"]))
         if at_home:
-            home = value.pop(k), best, each, a[best] / q[best], 1 / math.sqrt(q[best])
+            home = value.pop(k), best, each, a[best] / q[best], SPREAD / math.sqrt(q[best])
     (work / f"{tag(inject)}-cells.tsv").write_text("\n".join(lines) + "\n")
     null = np.array(list(value.values()))
     if inject:

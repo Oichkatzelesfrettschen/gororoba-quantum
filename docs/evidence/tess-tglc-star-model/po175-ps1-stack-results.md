@@ -51,8 +51,8 @@ Two independent readers attacked the record with their own code; their reports a
 
 A color of 1.0 +- 0.3 does not separate the ZTF stack's 1.0 from the 0.67 of the published detections, and the hypothesis on detections near the limit has no support left from it. The later half reads S = 14.35 where a constant flux predicts 16.0 to 17.1; that
 gap is unexplained. The assumed Gaussian is narrower than the star images, and the injected bodies share it, so the
-0.05 to 0.06 of the first row is no test of the brightness. Stars of the same cutouts read faint by 0.18 in g, 0.22 in r, 0.24 in i and 0.31 in z ([star-calibration.tsv](blind-s19-ccd3/ps1-stack/star-calibration.tsv), by [ps1_star_calibration.py](ps1_star_calibration.py)). The calibrated readings are g 23.19, r 22.01, i 21.71 and z 21.27, and
-g - r moves by 0.03.
+0.05 to 0.06 of the first row is no test of the brightness. Weighted as the stack weights its exposures, stars of the same cutouts give g 23.15, r 22.12, i 21.82 and z 21.39 and
+g - r = 1.03 ([magnitude-scale.md](blind-s19-ccd3/ps1-stack/falsification/magnitude-scale.md), section 5, the shrunk row). An unweighted median over all warps ([star-calibration.tsv](blind-s19-ccd3/ps1-stack/star-calibration.tsv)) counts some exposures twice and others that hold no signal, and is superseded by that table.
 
 ## What it settles
 

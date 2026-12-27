@@ -81,6 +81,9 @@ FIELDS = {
 # Trial distances of a family (least, largest, step) and the distance of its reference path, au
 DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0), "far7": (45.0, 130.0, 0.4, 85.0)}
 BLIND = ("target", "ccd4", "far", "far7")
+# Fields whose nights are weighted by the spread of S they show: the images of a night share one reference image, whose noise
+# does not fall with their number, and 166 images of one night read a spread of 5.4 where the model says 1
+MEASURED = ("far", "far7")
 
 
 def get(url, timeout=300):
@@ -461,6 +464,12 @@ def nights_of(rows):
     return groups
 
 
+def spread_of(top, weight):
+    """Standard deviation of S over one map, by the middle 90 percent, so that a few bright residuals do not count."""
+    s = top[weight > 0] / np.sqrt(weight[weight > 0])
+    return float(np.subtract(*np.percentile(s, [95, 5])) / 3.29) if s.size else math.inf
+
+
 def prepare_stage(geo, args):
     rows = load_rows(geo, "reversed" if args.reverse else "forward")
     times = np.array([float(r["btjd"]) for r in rows])
@@ -485,12 +494,15 @@ def prepare_stage(geo, args):
         w = np.array([maps[i][2] for i in have])
         middles.append(float((w * times[have]).sum() / w.sum()))
         # frames of one night move with the reference path between exposures
-        tops.append(sum(maps[i][0] for i in have))
-        weights.append(sum(maps[i][1] for i in have))
+        top, weight = (sum(maps[i][k] for i in have) for k in (0, 1))
+        if geo.field in MEASURED:
+            excess = max(spread_of(top, weight), 1.0) ** 2
+            top, weight = top / excess, weight / excess
+        tops.append(top)
+        weights.append(weight)
         kept.append((len(have), float(w.sum())))
-    np.savez(
-        geo.work / f"{tag(geo, args)}-maps.npz", top=np.stack(tops), weight=np.stack(weights), times=np.array(middles)
-    )
+    top, weight = np.stack(tops), np.stack(weights)
+    np.savez(geo.work / f"{tag(geo, args)}-maps.npz", top=top, weight=weight, times=np.array(middles))
     center = np.s_[half - 60 : half + 61, half - 60 : half + 61]
     total = float(np.median(sum(w[center] for w in weights)))
     print(f"{tag(geo, args)}: nights {len(kept)} images {sum(k[0] for k in kept)} of {len(rows)} half {half} arcsec")

@@ -34,3 +34,12 @@ The file carries the time 2026-12-27T05:08:15Z, which git does not prove. The fi
 - **Two looks.** The two fields are two looks at one peak and share images, so each pays for both: a home cell must exceed the larger of the two largest offset cells and the larger of the two largest reversed cells, with a tail probability in its own field at or below 0.0005, half of the 0.001 of the single test. The families are of like size:
   513 refits of which 71 paths differ, and 567 of which 98 differ. F-1 is counted against the same larger bar. Both home cells stay withheld until the nulls and injections of both are committed.
 - **Prediction.** Noise on both tracks. That one place gives two tracks this far apart at two settings is itself what noise does and a body does not.
+
+## Amendment: the weight of a night
+
+Written after the null cells of `far` were read once and before either home cell. That read gives a median of 40.54 and a largest value of 58.91 over the 80 offset cells, and 38.94 and 61.30 over the reversed ones, against 9.02 on the CCD 4 body's field: noise there is not what the weights say. One night, BTJD 1812.87, holds 166 of the 264 images,
+taken in 3.1 hours, and 88 percent of the weight. All its images subtract one reference image, whose noise repeats in each and does not fall with their number; S over that night's map has a spread of 5.45 where the other nights have 1.07.
+
+- **Change.** The numerator and the weight of each night are divided by the square of the spread of S over its map (the middle 90 percent of values), where that exceeds 1. It applies to both fields, to the nulls, the reversed cells and the injected bodies alike.
+- **Seen before the change.** The null cells above and the home cell of the reversed control (41.42). The home cells of `far` and `far7` were withheld, and `far7` had no map.
+- **Tried and dropped.** A mask on places bright on other nights blanked 34 percent of the map and left the outliers; a cut on the spread of single images removed none.

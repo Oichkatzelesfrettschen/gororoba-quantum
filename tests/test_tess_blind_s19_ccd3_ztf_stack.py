@@ -421,3 +421,14 @@ def test_sexagesimal_keeps_the_sign_and_the_seconds():
 def test_stacked_flux_and_its_error():
     s, flux, error = identity.stacked(np.array([8.0, 2.0]), np.array([4.0, 1.0]))
     require((s, flux, error) == pytest.approx((math.sqrt(20.0), 2.0, 5**-0.5)))
+
+
+def test_spread_of_a_map_reads_shared_noise_and_not_a_bright_source():
+    rng = np.random.default_rng(42244)
+    weight = np.full((120, 120), 4.0)
+    weight[:20] = 0.0
+    top = 2.0 * rng.normal(size=weight.shape)
+    top[60:64, 60:64] += 200.0
+    require(z.spread_of(top, weight) == pytest.approx(1.0, abs=0.05))
+    require(z.spread_of(5.4 * top, weight) == pytest.approx(5.4, rel=0.05))
+    require(z.spread_of(top, np.zeros_like(weight)) == math.inf)
