@@ -1,0 +1,28 @@
+ccd	group	displaced	sources	gain	error
+cam1-ccd3	0	32	30	+0.0945	-
+cam1-ccd3	1	32	30	+0.0147	-
+cam1-ccd3	2	32	31	-0.0000	-
+cam1-ccd3	3	32	32	-0.1133	-
+cam1-ccd3	4	32	32	-0.0675	-
+cam1-ccd3	5	32	32	+0.1582	-
+cam1-ccd3	6	32	32	+0.2301	-
+cam1-ccd3	7	32	32	-0.1733	-
+cam1-ccd3	mean of the groups	256	251	+0.0179	0.0486
+cam1-ccd4	0	32	32	-0.0482	-
+cam1-ccd4	1	32	32	-0.2399	-
+cam1-ccd4	2	32	31	-0.1170	-
+cam1-ccd4	3	32	27	+0.2306	-
+cam1-ccd4	4	32	30	-0.1948	-
+cam1-ccd4	5	32	28	+0.1121	-
+cam1-ccd4	6	32	27	+0.1334	-
+cam1-ccd4	7	32	24	+0.0186	-
+cam1-ccd4	mean of the groups	256	231	-0.0132	0.0589
+cam3-ccd2	0	32	32	+0.6479	-
+cam3-ccd2	1	32	32	-0.0242	-
+cam3-ccd2	2	32	32	-0.4017	-
+cam3-ccd2	3	32	32	+0.2496	-
+cam3-ccd2	4	32	32	+0.4904	-
+cam3-ccd2	5	32	32	-0.1881	-
+cam3-ccd2	6	32	32	+0.0952	-
+cam3-ccd2	7	32	32	-0.0487	-
+cam3-ccd2	mean of the groups	256	256	+0.1026	0.1230
