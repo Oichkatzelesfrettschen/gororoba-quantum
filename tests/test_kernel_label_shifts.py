@@ -11,12 +11,15 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import kernel_echo_frames_check as check  # noqa: E402
 import kernel_label_shifts_rule as rule  # noqa: E402
 
 import kernel_echo_frames as earlier  # noqa: E402
 import kernel_label_shifts as family  # noqa: E402
+import law_encoding  # noqa: E402
 
 RUN = ROOT / "results/live/2026-12-26T055754.280399Z"
+DRY_RUN = ROOT / "results/live/2026-12-27T015643.317361Z"
 
 
 def require(condition: bool, message: str) -> None:
@@ -70,10 +73,46 @@ def test_readings(cell: tuple[float, float, float], reading: str) -> None:
     require(rule.judge(np.array([cell] * 8))["reading"] == reading, reading)
 
 
-def test_cells_without_scatter_are_left_out() -> None:
-    cells = np.array([(0.0, 0.05, 0.0)] * 3 + [(0.004, 0.0, -0.003)])
-    require(rule.judge(cells)["cells_divided"] == 3, "a cell without scatter was divided")
-    require(rule.judge(cells[1:])["reading"] == "too little to divide", "two cells gave a reading")
+def test_a_job_without_scatter_has_nothing_to_divide() -> None:
+    require(rule.judge(np.array([(0.001, 0.003, 0.0)] * 4))["reading"] == "too little to divide", "it was divided")
+
+
+def collected(tmp_path: Path, **changes: object) -> Path:
+    """A collected job of this family whose outcomes are the noise model of the retained dry run."""
+    group = json.loads((DRY_RUN / "record.json").read_text(encoding="utf-8"))["groups"][0]
+    entry = {
+        "group": family.FAMILY,
+        "measured": {m["name"]: [law_encoding.encode(r["noisy"]) for r in m["replicas"]] for m in group["members"]},
+        "executed": {
+            m["name"]: {"shots": family.SHOTS, "calibration": "one", "calibration_changed_during_shots": False}
+            for m in group["members"]
+        },
+    }
+    head = {"submission_complete": True, "jobs": {"job": {}}, "pub_calibration": {"pub": {}}, **changes}
+    (tmp_path / "collect.json").write_text(json.dumps([head, entry]), encoding="utf-8")
+    return tmp_path
+
+
+def test_the_analysis_reads_a_job_of_this_family(tmp_path: Path) -> None:
+    found, want = rule.analyze(collected(tmp_path)), rule.modeled(DRY_RUN)
+    require({k: found[k] for k in want} == want, "the collected job reads unlike the laws it was made from")
+
+
+def test_an_incomplete_job_is_void(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="void: the submission is not complete"):
+        rule.analyze(collected(tmp_path, submission_complete=False))
+
+
+def test_the_check_refuses_a_center_of_the_first_job() -> None:
+    record = json.loads((DRY_RUN / "record.json").read_text(encoding="utf-8"))
+    names = {c.name for c in family.circuits()}
+    layouts = [row["initial_layout"] for row in record["groups"][0]["tile_template"]["assignments"]]
+    length: dict[check.Gate, int] = {(n, (q,)): family.SX_DT for n in ("sx", "x") for row in layouts for q in row}
+    length |= {("cz", pair): family.CZ_DT for row in layouts for a, b in family.EDGES for pair in [(row[a], row[b])]}
+    require(check.failures(record, length, check.rule.DT, names, family) == [], "the retained dry run is refused")
+    layouts[0][0] = 71
+    found = check.failures(record, length, check.rule.DT, names, family)
+    require(any("holds an excluded qubit" in line for line in found), f"{found}")
 
 
 def test_the_first_job_replays() -> None:

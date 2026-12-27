@@ -16,11 +16,11 @@ Theory expects the first for coherent errors ([arXiv:1512.01098](https://arxiv.o
 
 The [job of 2026-12-26](../2026-12-26T055754.280399Z/RESULT.md) ran the identity frame in four copies and eight random frames once each. The split below was written after it was read (`label_shifts.json`), so that job sets the prediction and tests nothing.
 
-- Random frames: 0.945 of the variance beyond the shots belongs to the frame and 0.055 to the label, over ten cells. Time stays inside the share of the frame, since no random frame was repeated.
+- Random frames: 0.971 of the variance beyond the shots belongs to the frame and 0.029 to the label. Time stays inside the share of the frame, since no random frame was repeated.
 - Identity frame: the variance in time is zero within its error, from −0.025 to 0.003 in single cells against 0.011 to 0.72 for the shift itself. The identity frame shifts labels more than a random frame does.
 - Wrong signs: 12 of 640 in the identity frame, all without an echo; none in the eight frames taken together.
 
-The missing piece is a random frame that is repeated. The calibrated noise model of the dry run, without any coherent error, has a small shift fixed to the label, from readout and relaxation, of variance 0.002 to 0.007.
+The missing piece is a random frame that is repeated. The calibrated noise model of the dry run, without any coherent error, has a small shift fixed to the label, from readout and relaxation, of variance 0.002 to 0.007. The first job had 0.007 to 0.057 in the cells with an echo.
 
 ## Design
 
@@ -35,30 +35,30 @@ The five centers of the first job are excluded. The dry run places four copies, 
 
 ## Rule, fixed before the run
 
-`scripts/kernel_label_shifts_rule.py` divides the contrast of each circuit by the mean of its cell, removes the mean of the circuit, and splits what is left into V_label + V_frame + V_time beyond the shots. The identity frame is left out of the split and reported beside it. The shares are the mean over the cells, one per placement. A cell with a total below 0.003 has nothing to divide and is left out.
+`scripts/kernel_label_shifts_rule.py` divides the contrast of each circuit by the mean of its cell, removes the mean of the circuit, and splits what is left into V_label + V_frame + V_time beyond the shots. The identity frame is left out of the split and reported beside it. Each share is a ratio of variances summed over the four placements, so a placement counts by the size of its shift.
 
 | Reading | Condition |
 |---|---|
-| each frame redraws the shift | share of the frame at least 0.7, and of time at most 0.15 |
+| too little to divide | mean variance beyond the shots below 0.005 |
+| each frame redraws the shift | share of the frame at least 0.6, and of time at most 0.15 |
 | frames leave the shift | share of the frame at most 0.4, and the label holds at least as much as time |
 | the shift moves in time | share of the frame at most 0.4, and time holds more |
 | open | else |
-| too little to divide | fewer than three cells left |
 
-Rates over 1,000 simulated jobs with the sizes of the first job (`simulation.json`), normal shifts and, in brackets, shifts with heavy tails:
+Rates over 1,000 simulated jobs with the sizes of the first job (`simulation.json`), normal shifts and, in brackets, shifts with heavy tails. The floor is the label variance of the noise model, added on each placement.
 
-| True shares (label, frame, time) | redraws | leaves | moves in time | open |
+| True shares (label, frame, time) | redraws | leaves | redraws, with the floor | leaves, with the floor |
 |---|---:|---:|---:|---:|
-| 0, 1, 0 | 0.98 (0.97) | 0 | 0 | 0.02 (0.02) |
-| 0.15, 0.85, 0 | 0.97 (0.94) | 0 | 0 | 0.03 (0.06) |
-| 0.3, 0.7, 0 | 0.54 (0.60) | 0 | 0 | 0.46 (0.40) |
-| 0.45, 0.55, 0 | 0.06 (0.13) | 0.01 (0.02) | 0 | 0.93 (0.85) |
-| 0.7, 0.3, 0 | 0 | 0.90 (0.79) | 0 | 0.10 (0.21) |
-| 1, 0, 0 | 0 | 1.00 (0.99) | 0 | 0 |
-| 0, 0.7, 0.3 | 0.04 (0.04) | 0 | 0 | 0.96 (0.96) |
-| 0, 0, 1 | 0 | 0 | 1.00 (1.00) | 0 |
+| 0, 1, 0 | 1.00 (0.99) | 0.00 (0.00) | 0.98 (0.97) | 0.00 (0.00) |
+| 0.15, 0.85, 0 | 0.99 (0.97) | 0.00 (0.00) | 0.90 (0.85) | 0.00 (0.01) |
+| 0.3, 0.7, 0 | 0.94 (0.88) | 0.00 (0.01) | 0.43 (0.48) | 0.01 (0.04) |
+| 0.45, 0.55, 0 | 0.22 (0.38) | 0.01 (0.07) | 0.01 (0.08) | 0.18 (0.23) |
+| 0.7, 0.3, 0 | 0.00 (0.00) | 0.94 (0.82) | 0.00 (0.00) | 1.00 (0.96) |
+| 1, 0, 0 | 0.00 (0.00) | 1.00 (0.99) | 0.00 (0.00) | 1.00 (1.00) |
+| 0, 0.7, 0.3 | 0.01 (0.02) | 0.00 (0.00) | 0.02 (0.03) | 0.01 (0.02) |
+| 0, 0, 1 | 0.00 (0.00) | 0.00 (0.00) | 0.00 (0.00) | 0.00 (0.01) |
 
-Applied to the calibrated noise model of the dry run, which holds no coherent error, the rule reads **frames leave the shift**. The hypothesis and the vendor's calibration thus predict opposite readings.
+What is missing to one reads open, or for the last row that the shift moves in time (0.99 to 1.00). A true share of 0.55 passes as redrawn in 0.22 (0.38) of the jobs without the floor, so the reading says that a frame redraws most of the shift, and the measured share says how much. Applied to the noise model itself, the rule finds too little to divide.
 
 ## Prediction
 

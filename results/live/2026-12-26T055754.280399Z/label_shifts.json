@@ -94,9 +94,8 @@
    0
   ],
   "reading": "each frame redraws the shift",
-  "cells_divided": 10,
-  "share_label": 0.055,
-  "share_frame": 0.945,
+  "share_label": 0.029,
+  "share_frame": 0.971,
   "share_time": 0.0
  },
  "identity frame": {

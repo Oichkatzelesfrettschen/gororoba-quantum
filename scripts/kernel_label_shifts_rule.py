@@ -8,15 +8,15 @@ sign is right, over its mean, and y the deviation of c from the mean of its circ
   y = label + frame x label + time,   with variances V_label, V_frame and V_time beyond the shots.
 
 V_time comes from the copies of a form, V_frame from the forms, V_label from the mean over the forms. More shots of one
-circuit remove none of V_frame, k random frames leave V_frame / k, and nothing removes V_label. The shares of the sum
-are the mean over the cells of placement and echo setting.
+circuit remove none of V_frame, k random frames leave V_frame / k, and nothing removes V_label. Each
+share is the ratio of variances summed over the cells of placement and echo setting, so a cell counts by its shift.
 
 The job of 2026-12-26 (kernel_echo_frames) copied the identity frame alone and ran each random frame once, so it gives a
 share of time for the identity and shares of label and frame for the others. It was read before this script was written
 and tests nothing.
 
 Usage: "$PYTHON" scripts/kernel_label_shifts_rule.py RUN [--out FILE | --check FILE]
-       "$PYTHON" scripts/kernel_label_shifts_rule.py --plan RUN [--out FILE | --check FILE]
+       "$PYTHON" scripts/kernel_label_shifts_rule.py --plan DRY_RUN RUN [--out FILE | --check FILE]
 """
 
 from __future__ import annotations
@@ -42,10 +42,9 @@ import qrng_seeds  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 LABELS = 32
-REDRAWN, LEAST = 0.7, 0.4  # bounds on the share of the frame
+REDRAWN, LEAST = 0.6, 0.4  # bounds on the share of the frame
 STEADY = 0.15  # bound on the share of time
-LEAST_TOTAL = 0.003  # a cell with less variance beyond the shots has nothing to divide
-FEWEST_CELLS = 3
+LEAST_TOTAL = 0.005  # mean variance beyond the shots, below which there is nothing to divide
 PLACEMENTS = 4
 PLAN_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#901"
 PLAN_ID = "kingston-kernel-label-shifts-plan"
@@ -78,24 +77,17 @@ def components(right: Array, wrong: Array) -> Array:
 
 def judge(cells: Array) -> dict[str, Any]:
     """The reading of the components by cell (first axis)."""
-    cells = cells[cells.sum(1) >= LEAST_TOTAL]
-    if len(cells) < FEWEST_CELLS:
-        return {"reading": "too little to divide", "cells_divided": len(cells)}
-    parts = cells / cells.sum(1, keepdims=True)
-    label, frame, time = (float(v) for v in parts.mean(0))
+    total = float(cells.sum())
+    if total / len(cells) < LEAST_TOTAL:
+        return {"reading": "too little to divide"}
+    label, frame, time = (float(v) / total for v in cells.sum(0))
     if frame >= REDRAWN and time <= STEADY:
         reading = "each frame redraws the shift"
     elif frame <= LEAST:
         reading = "frames leave the shift" if label >= time else "the shift moves in time"
     else:
         reading = "open"
-    return {
-        "reading": reading,
-        "cells_divided": len(cells),
-        "share_label": label,
-        "share_frame": frame,
-        "share_time": time,
-    }
+    return {"reading": reading, "share_label": label, "share_frame": frame, "share_time": time}
 
 
 def signed(counts: Array, ideal: Array) -> tuple[Array, Array]:
@@ -150,16 +142,26 @@ def names_of(kind: str, sign: str, echo: str, forms: range) -> list[list[str]]:
 
 def analyze(run: Path) -> dict[str, Any]:
     kind, digest, counts, left_out = read(run)
+    head = {"run": run.name, "family": kind, "collect_sha256": digest, "excluded_placements": left_out}
+    return {"schema": "kernel-label-shifts-v1", **head, **split(kind, counts)}
+
+
+def modeled(run: Path) -> dict[str, Any]:
+    """The split of the noise model of a dry run, which holds loss, relaxation and readout and no coherent error."""
+    group = json.loads((run / "record.json").read_text(encoding="utf-8"))["groups"][0]
+    counts = {}
+    for member in group["members"]:
+        if not member["name"].startswith(family.READ):
+            laws = np.array([[float(p) for p in one["noisy"]] for one in member["replicas"]])
+            counts[member["name"]] = signed(np.rint(laws * family.SHOTS), np.array(member["ideal"], dtype=float))
+    return split(family.FAMILY, counts)
+
+
+def split(kind: str, counts: dict[str, tuple[Array, Array]]) -> dict[str, Any]:
+    out = {}
     places = len(next(iter(counts.values()))[0])
     new = kind == family.FAMILY
     random = range(1, family.FORMS) if new else range(earlier.FRAMES)
-    out: dict[str, Any] = {
-        "schema": "kernel-label-shifts-v1",
-        "run": run.name,
-        "family": kind,
-        "collect_sha256": digest,
-        "excluded_placements": left_out,
-    }
     for title, forms in {"random frames": random, "identity frame": range(1)}.items():
         cells, wrong_signs, means, places_of = [], [], [], []
         for echo in family.ECHOES if new else earlier.ECHOES:
@@ -191,6 +193,7 @@ class Trial(NamedTuple):
     level: tuple[float, ...]
     shares: tuple[float, float, float]
     heavy: bool
+    fixed: tuple[float, ...]  # variance fixed to the label by placement, beside the shares
     seed: tuple[int, ...]
 
 
@@ -202,11 +205,15 @@ def simulated(trial: Trial) -> tuple[str, float]:
         return np.asarray(draws.standard_t(3, size=shape) / math.sqrt(3) if trial.heavy else draws.normal(size=shape))
 
     cells = []
-    for n in draws.integers(len(trial.size), size=PLACEMENTS):
+    for fixed, n in zip(trial.fixed, draws.integers(len(trial.size), size=PLACEMENTS), strict=True):
         parts = []
         for _ in family.SIGNS:
             label, frame, time = (math.sqrt(s * trial.size[n]) for s in trial.shares)
-            c = 1 + label * shift((1, 1, LABELS)) + frame * shift((family.FORMS - 1, 1, LABELS))
+            c = (
+                1
+                + (label * shift((1, 1, LABELS)) + math.sqrt(fixed) * shift((1, 1, LABELS)))
+                + frame * shift((family.FORMS - 1, 1, LABELS))
+            )
             c = c + time * shift((family.FORMS - 1, family.COPIES, LABELS))
             shots = family.SHOTS // LABELS
             right = draws.binomial(shots, np.clip((1 + trial.level[n] * c) / 2, 0, 1))
@@ -228,21 +235,28 @@ SHARES = (
 )
 
 
-def plan(run: Path) -> dict[str, Any]:
-    """Rates of the readings for a job on four placements."""
+def plan(run: Path, dry: Path) -> dict[str, Any]:
+    """Rates of the readings for a job on four placements, without and with the label variance of the noise model."""
+    model = modeled(dry)["random frames"]
+    floor = tuple(max(float(v[0]), 0.0) for v in model["variances_label_frame_time"])
     first = analyze(run)["random frames"]
     use = [n for n, cell in enumerate(first["cells"]) if cell.startswith("echo on")]
     size = tuple(max(sum(first["variances_label_frame_time"][n]), 1e-3) for n in use)
     level = tuple(first["contrast"][n] for n in use)
     seed = qrng_seeds.resolve(PLAN_SEED)[0]
-    rows = [(heavy, shares) for heavy in (False, True) for shares in SHARES]
-    trials = [Trial(size, level, s, heavy, (seed, n, t)) for n, (heavy, s) in enumerate(rows) for t in range(TRIALS)]
+    rows = [(heavy, f, shares) for heavy in (False, True) for f in (False, True) for shares in SHARES]
+    trials = [
+        Trial(size, level, s, heavy, floor if f else (0.0,) * PLACEMENTS, (seed, n, t))
+        for n, (heavy, f, s) in enumerate(rows)
+        for t in range(TRIALS)
+    ]
     found = parallel.ordered_map(simulated, trials)
     out = {}
-    for n, (heavy, shares) in enumerate(rows):
+    for n, (heavy, f, shares) in enumerate(rows):
         mine = found[n * TRIALS : (n + 1) * TRIALS]
         readings = [r for r, _ in mine]
-        name = f"{'heavy tails' if heavy else 'normal'}: label {shares[0]}, frame {shares[1]}, time {shares[2]}"
+        name = f"{'heavy tails' if heavy else 'normal'}, {'with' if f else 'without'} the floor: "
+        name += f"label {shares[0]}, frame {shares[1]}, time {shares[2]}"
         out[name] = {
             "rates": {r: round(readings.count(r) / TRIALS, 3) for r in sorted(set(readings))},
             "share_frame_5_50_95_percent": [
@@ -252,6 +266,7 @@ def plan(run: Path) -> dict[str, Any]:
     return {
         "schema": "kernel-label-shifts-plan-v1",
         "first_job": run.name,
+        "noise_model": {"dry_run": dry.name, **model},
         "placements": PLACEMENTS,
         "seed_source": qrng_seeds.seed_record("scripts/kernel_label_shifts_rule.py", "PLAN_SEED", PLAN_ID, PLAN_SEED),
         "trials": TRIALS,
@@ -262,12 +277,12 @@ def plan(run: Path) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("run", type=Path)
-    parser.add_argument("--plan", action="store_true")
+    parser.add_argument("--plan", type=Path, metavar="DRY_RUN")
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--out", type=Path)
     target.add_argument("--check", type=Path)
     args = parser.parse_args()
-    text = json.dumps((plan if args.plan else analyze)(args.run), indent=1) + "\n"
+    text = json.dumps(plan(args.run, args.plan) if args.plan else analyze(args.run), indent=1) + "\n"
     if args.check:
         if args.check.read_text(encoding="utf-8") != text:
             raise SystemExit(f"{args.check} differs from its replay")
