@@ -273,3 +273,41 @@ where each is the largest peak of its core. F against N is reported without a pr
 
 What the read cannot show. Whether dropping those bins lowers the reversed maximum at equal recovery is a search
 run of its own. The thirds of a reversed orbit differ from those of the forward one by one bin at a boundary.
+
+## Sixth read: the score of a read without the last third of the first orbit
+
+Registered 2026-12-27T18:09:57Z, while the reversed pass of camera 3 CCD 2 runs and before a pass that writes the score of
+an injected or displaced read by segment has started (status line then: "cam3-ccd2-reverse start"). Seen
+beforehand, exploratory, from the flux columns of the retained forced reads: outside the last third of the first
+orbit the flux of a displaced read over its scaled error has a median square root of 0.55 to 1.1, and inside it
+2.0, 4.4 and 3.2 on the three CCDs, with either sign; and the null scales of the reads (medians 1.37, 1.42 and
+1.41 at 15 by 15). No score sum of a segment has been read.
+
+Derivation. Let r = Σ u_k / sqrt(κ Σ w_k) be the robust score of a read and r' the same over the five other
+segments. A constant source loses the weight of the third: ln(r' / r) is near ½ ln(1 - w_3 / W), -0.09 to -0.11.
+The null gains what the third adds to the spread. The clip bounds a bin at 1.345, so bins that are independent
+raise the variance of their segment by 2.5 at most and the spread of r by 12 percent: dropping the third then
+breaks even at best. Bins that share structure along a track add coherently, and the bound goes away: if the
+whole excess of the null scale over 1 (1.4, a variance of 1.96) sits in the third, the spread falls by a factor
+1.4 and the gain is near +0.24. The read separates the two.
+
+Statistic, by CCD at 15 by 15, from the run output of the fifth read. Null spread: 1.4826 times the median
+absolute deviation of r, and of r', over the 256 displaced reads. Sources: the injected reads whose retained snr
+is 4.0 or more. D = median over sources of ln(r' / r), less ln(spread' / spread). Its error comes from 2,000
+resamplings of the displaced and the injected reads with a recorded seed drawn before the read.
+
+Control that can fail: the six u_k and w_k of a read recombine to its robust score to 0.0005.
+
+Predictions.
+
+- H1 (0.6). D is +0.05 or more on two CCDs or more.
+- H2 (0.7). The source term, the median of ln(r' / r), lies in -0.15 to -0.05 on each CCD.
+- H3 (0.6). The spread of r' is under the spread of r by 8 percent or more on two CCDs or more.
+- H4 (0.55). D orders the CCDs as the excess of the fourth read does: camera 1 CCD 4 first.
+
+Against the mechanism: D under +0.02 on two CCDs. The clip then already bounds the third, and a search without
+those bins is not worth its run. With H1 held, a variant of the search that drops or down-weights those bins is
+the next run, judged by the reversed maximum and the recovery as the box sizes were.
+
+What the read cannot show. D is a gain at a fixed track; the reversed maximum of a search is the largest of many
+tracks, and its change is the search's to measure.
