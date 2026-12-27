@@ -95,12 +95,14 @@ def observations(run: Path, head: dict[str, Any], group: dict[str, Any]) -> tupl
                 raise ValueError("kernel ratio is undefined for a nonpositive contrast sum")
             slope = 16 / (total * total)
             jacobian = slope[:, None] * np.stack([-real, real, cplx, -cplx], axis=1)
-            covariance.append(
-                sum(
+            shot_covariance = sum(
+                (
                     np.cov(value, ddof=1) * np.outer(jacobian[:, k], jacobian[:, k]) / shots
                     for k, value in enumerate(values)
-                )
+                ),
+                np.zeros((len(counts), len(counts))),
             )
+            covariance.append(shot_covariance)
             indices.extend((p, echo_index, form_index) for p in range(len(counts)))
             outcomes.extend(8 + 8 * (cplx - real) / total)
     from scipy.linalg import block_diag
