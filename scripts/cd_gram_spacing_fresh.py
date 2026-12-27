@@ -93,7 +93,8 @@ def view(rows: list[dict[str, Any]], level: int) -> tuple[dict[tuple[int, ...], 
     return supports, values, skipped
 
 
-def checked_ratio(level: int, support: tuple[int, ...], expected: int | None) -> None:
+def checked_ratio(item: tuple[int, tuple[int, ...], int | None]) -> None:
+    level, support, expected = item
     if moments.gap_item((level, support))["r_nano"] != expected:
         raise ValueError("the fresh producer differs on a pinned predecessor support")
 
@@ -103,13 +104,13 @@ def pack_report(samples: list[dict[str, Any]], sources: list[str], count: int) -
     receipt_paths = sorted({resolve(source, ROOT)[1] for source in sources})
     prediction = ROOT / "docs/evidence/cd-gram-spacing-fresh/predictions.md"
     summary = {}
+    controls: list[tuple[int, tuple[int, ...], int | None]] = []
     for level, reference in zip(LEVELS, EXPLORATORY, strict=True):
         fresh, current, fresh_skipped = view(samples, level)
         original, before, original_skipped = view(predecessor["value"], level)
         keys = tuple(original)
         control_keys = (keys[0], keys[-1])
-        for support in control_keys:
-            checked_ratio(level, support, original[support])
+        controls.extend((level, support, original[support]) for support in control_keys)
         shared = fresh.keys() & original.keys()
         if any(fresh[support] != original[support] for support in shared):
             raise ValueError("the original and fresh producers disagree on a shared support")
@@ -121,6 +122,7 @@ def pack_report(samples: list[dict[str, Any]], sources: list[str], count: int) -
             "shared_supports": len(shared),
             "predecessor_parity_controls": len(control_keys),
         }
+    ordered_map(checked_ratio, controls, min_items=2)
     return {
         "schema": "cd-gram-spacing-fresh-v1",
         "original_sha256": predecessor["file_sha256"],

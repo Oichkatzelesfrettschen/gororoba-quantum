@@ -63,7 +63,7 @@ def test_welch_rejects_undefined_variance_and_support_mutation(monkeypatch: pyte
         fresh.compare([1, 1], [1, 1], 0.5)
     monkeypatch.setattr(fresh.moments, "gap_item", lambda _: {"r_nano": 2})
     with pytest.raises(ValueError, match="predecessor support"):
-        fresh.checked_ratio(2, (0, 1, 2, 3), 1)
+        fresh.checked_ratio((2, (0, 1, 2, 3), 1))
 
 
 def test_placement_loadings_allow_attenuation_and_negative_covariance() -> None:

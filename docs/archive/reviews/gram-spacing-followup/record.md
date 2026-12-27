@@ -41,3 +41,7 @@ changes. The seed ledger regeneration adds the 16 spacing allocations and verifi
 retained runtime references on the combined tree. The combined replay manifest keeps both
 predecessor declarations and the three follow-up declarations. The shared helper retains
 its finite nonnegative tolerance guard, and the nightly source partition remains in force.
+
+Hosted Codex reads `13b8dde4c` and flags four CPU-bound predecessor controls executed
+serially. The controls now execute through the worker-bounded ordered map. Their inputs
+still use the first and last recorded support at each of levels seven and eight.
