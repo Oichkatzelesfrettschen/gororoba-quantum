@@ -1,8 +1,8 @@
 # Which signals survive the measurement procedure?
 
 The answer changes with coverage. One ZTF night shows a repeatable positive
-flux on the predicted track. The all-night test lacks enough complete
-control tracks to establish its false-alarm rate. The survey can measure
+flux on the predicted track. The complete-track test lacks enough controls to estimate a false-alarm
+rate. A separate bound rules out a top-one-percent rank on the full grid. The survey can measure
 misses among its planted sources. The number of unseen bodies in the sky
 still depends on the population and follow-up policy.
 
@@ -45,6 +45,37 @@ A rank has a probability interpretation only under exchangeability.
   astrometric uncertainty. Check fresh nights, independent references
   and calibration against field stars before using individual positions.
   The Minor Planet Center decision remains with the observer.
+
+### Can missing controls reverse the single-night decision?
+
+For an exploratory bound, keep all 308 target nights. Treat a displaced
+night as missing if any target exposure lacks weight there. A control
+that already reaches 6.899 on one fully matched night must reach at least
+that much over all nights, whatever its missing scores. Twelve distinct
+controls do. Thus every completion gives a rank between 13/289 (4.50%)
+and 289/289. Even the most favorable completion misses the 1% cut.
+This is an inequality for the observed lattice. It needs no assumption
+about why a score is missing. Interpreting the rank as a probability
+still requires comparable noise and selection.
+
+Noise also changes which night looks best. On the 214 complete nights
+divide every score by the larger of one and the standard deviation of
+all 289 scores that night. Including the target keeps the operation
+symmetric. The maximum moves to BTJD 2906.836 with score 4.832 and
+rank 18/289. Both halves stay positive. The earlier selection and
+this exploratory scaling use the same data.
+
+[The six-night comparison](https://github.com/Oichkatzelesfrettschen/gororoba-quantum/pull/1543)
+at a78852f91 uses the fitted eight-season orbit and a local position
+search. Its August 10 peak is 5.58 after division by 1.29, or about
+7.20 before scaling, with an offset of −0.12 east and −0.22 north.
+Our held-season detector peak differs by 0.12 and 0.03 arcsec. Both
+use the same exposures. The other study's strongest motion comparison
+uses 142 nights, scoring 21.94 along the orbit versus 9.18 or 11.11
+at fixed sky positions. The penalty for choosing one night differs
+from the test of motion pooled across nights. For the next comparison,
+partition images by shared reference and estimate within-night
+covariance before testing new data.
 
 ## Can color move the measured position?
 
@@ -223,7 +254,9 @@ comparing archival brightness. Reserve new nights for the final tail test.
 The [CFEPS release](https://arxiv.org/abs/1108.4836) and
 [OSSOS simulator](https://github.com/OSSOS/SurveySimulator) supply population
 context. The [ZTF archive search](https://arxiv.org/abs/2110.13117) supplies
-a survey comparison. [KBMOD](https://github.com/dirac-institute/kbmod)
+a survey comparison. Its use of known asteroids for depth and one
+synthetic population across surveys motivates keeping selection
+weights separate from the conditional recovery of a planted source. [KBMOD](https://github.com/dirac-institute/kbmod)
 offers an independent moving-source search. [Photutils](https://pypi.org/project/photutils/)
 and [SEP](https://pypi.org/project/sep/) supply independent photometry tools.
 These are comparison candidates. The measurements here use the listed

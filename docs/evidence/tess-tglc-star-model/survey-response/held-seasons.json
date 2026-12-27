@@ -46,6 +46,31 @@
   "positive_split": true,
   "tail_resolved": false
  },
+ "exploratory_rank_bounds": {
+  "nights": 308,
+  "target": 6.8992321531686365,
+  "known_ge": 12,
+  "unresolved": 276,
+  "denominator": 289,
+  "best_possible": 0.04498269896193772,
+  "worst_possible": 1.0
+ },
+ "exploratory_scaled_lattice": {
+  "nights": 214,
+  "controls": 288,
+  "max_S": 4.831885603889286,
+  "btjd": 2906.8361992,
+  "halves": [
+   2.4970587169785565,
+   4.3000579429157755
+  ],
+  "images": 5,
+  "rank": 0.06228373702422145,
+  "null_ge": 17,
+  "positive_split": true,
+  "tail_resolved": true,
+  "scale_at_max": 1.0875202722799169
+ },
  "exploratory_full_lattice": {
   "nights": 214,
   "controls": 288,

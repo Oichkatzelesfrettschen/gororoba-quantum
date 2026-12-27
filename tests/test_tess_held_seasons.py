@@ -61,3 +61,30 @@ def test_verify_rejects_unlisted_and_changed_files(tmp_path, monkeypatch):
     monkeypatch.setattr(h, "manifest", lambda: {"base/data": "0" * 64})
     with pytest.raises(ValueError, match="identity"):
         h.verify(tmp_path, {})
+
+
+def test_completed_rank_is_bounded_even_for_a_tied_incomplete_track():
+    values = np.zeros((2, len(h.X)))
+    values[0, h.CENTER] = 6
+    values[1, 0] = 6
+    values[0, :2] = np.nan
+    result = h.rank_bounds(values)
+    np.testing.assert_equal(result["known_ge"], 1)
+    np.testing.assert_equal(result["unresolved"], 1)
+    for replacement, key in [(-5, "best_possible"), (8, "worst_possible")]:
+        filled = np.nan_to_num(values, nan=replacement)
+        measured = h.maximum([(v, [], i, 1) for i, v in enumerate(filled)])
+        np.testing.assert_equal(measured["rank"], result[key])
+    with pytest.raises(ValueError, match="incomplete"):
+        h.scaled_maximum([(values[0], [], 0, 1)])
+
+
+def test_night_scale_changes_the_winning_night_without_changing_the_lattice():
+    noisy = np.where(np.arange(len(h.X)) % 2, 4.0, -4.0)
+    quiet = np.zeros_like(noisy)
+    noisy[h.CENTER], quiet[h.CENTER] = 8, 5
+    nights = [(noisy, [], 1, 1), (quiet, [], 2, 1)]
+    np.testing.assert_equal(h.maximum(nights)["btjd"], 1)
+    adjusted = h.scaled_maximum(nights)
+    np.testing.assert_equal(adjusted["btjd"], 2)
+    np.testing.assert_equal(adjusted["controls"], 288)

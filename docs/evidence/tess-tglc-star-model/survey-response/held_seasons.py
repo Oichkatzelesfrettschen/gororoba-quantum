@@ -115,6 +115,41 @@ def maximum(nights):
     )
 
 
+def rank_bounds(nights):
+    """Bound the full-lattice rank for every completion of missing track-night scores."""
+    values = np.array(nights)
+    if values.ndim != 2 or values.shape[1] != len(X) or not len(values) or not np.isfinite(values[:, CENTER]).all():
+        raise ValueError("invalid night matrix")
+    best = float(values[:, CENTER].max())
+    controls = np.delete(values, CENTER, axis=1)
+    winners = (controls >= best).any(axis=0)
+    unknown = (~np.isfinite(controls)).any(axis=0)
+    return dict(
+        nights=len(values),
+        target=best,
+        known_ge=int(winners.sum()),
+        unresolved=int((unknown & ~winners).sum()),
+        denominator=len(X),
+        best_possible=(1 + int(winners.sum())) / len(X),
+        worst_possible=(1 + int((winners | unknown).sum())) / len(X),
+    )
+
+
+def scaled_maximum(balanced):
+    """Use one permutation-invariant noise scale across all positions of a complete night."""
+    normalized = []
+    scales = []
+    for v, halves, t, n in balanced:
+        if not np.isfinite(v).all():
+            raise ValueError("incomplete lattice")
+        scale = max(float(np.std(v)), 1.0)
+        scales.append(scale)
+        normalized.append((v / scale, [x / scale for x in halves], t, n))
+    result = maximum(normalized)
+    result["scale_at_max"] = scales[int(np.argmax([row[0][CENTER] for row in normalized]))]
+    return result
+
+
 def read_year(work, year):
     rows = sorted(a.load_rows(ROOT / "blind-s19-ccd4/astrometry", year), key=lambda r: float(r["btjd"]))
     t = np.array([float(r["btjd"]) for r in rows])
@@ -132,13 +167,16 @@ def read_year(work, year):
     up = site.get_gcrs_posvel(Time(t + 2457000, format="jd", scale="utc"))[0].xyz.value.T
     projection = np.column_stack([up @ east, up @ north]) / (up * line).sum(1)[:, None]
     valid = (maps[:, 1, CENTER] > 0) & np.isfinite(maps[:, 0, CENTER])
-    nights, data, balanced = [], [], []
+    nights, data, balanced, strict = [], [], [], []
     for group in z.nights_of(rows):
         h = [k for k in group if valid[k]]
         if not h:
             continue
         halves = [float(score(maps[part])[CENTER]) for part in (h[::2], h[1::2]) if part]
         nights.append((score(maps[h])[: len(X)], halves, float(t[h].mean()), len(h)))
+        # Omit a track-night if even one target exposure has no weight there.
+        full = ((maps[h, 1, : len(X)] > 0) & np.isfinite(maps[h, 0, : len(X)])).all(axis=0)
+        strict.append(np.where(full, nights[-1][0], np.nan))
         good = [k for k in h if (maps[k, 1, : len(X)] > 0).all() and np.isfinite(maps[k, 0, : len(X)]).all()]
         if good:
             parts = [float(score(maps[part])[CENTER]) for part in (good[::2], good[1::2]) if part]
@@ -157,6 +195,7 @@ def read_year(work, year):
     return (
         nights,
         balanced,
+        strict,
         data,
         dict(
             listed=len(rows), readable=sum(m is not None for m in raw), supported=int(valid.sum()), nights=len(nights)
@@ -165,9 +204,10 @@ def read_year(work, year):
 
 
 def main(work):
-    nights, balanced, data, counts = [], [], [], {}
+    nights, balanced, strict, data, counts = [], [], [], [], {}
     for year in a.YEARS:
-        group, complete, records, counts[year] = read_year(work, year)
+        group, complete, matched, records, counts[year] = read_year(work, year)
+        strict.extend(matched)
         balanced.extend(complete)
         nights.extend(group)
         data.extend(records)
@@ -187,6 +227,8 @@ def main(work):
     return dict(
         support=counts,
         maximum=maximum(nights),
+        exploratory_rank_bounds=rank_bounds(strict),
+        exploratory_scaled_lattice=scaled_maximum(balanced) if balanced else None,
         exploratory_full_lattice=maximum(balanced) if balanced else None,
         header_zero_points=bands,
         fields="season night_btjd band images numerator weight tan_z_east tan_z_north signed_gradient".split(),
