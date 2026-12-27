@@ -61,6 +61,9 @@ PLACEMENT_FLOOR = 0.4
 # Qubits 0 to 4 and 16 by the rule of the kernel-map runs; 7, 30, 34 and 138 end the four couplers whose cz takes longer
 # than CZ_DT (read 2026-12-25), which would add waits that the circuits do not hold.
 EXCLUDED = frozenset({0, 1, 2, 3, 4, 7, 16, 30, 34, 138})
+# The centers of the five placements of 2026-12-26. A repeat that excludes them puts every placement on another center;
+# without all thirty qubits of that job only three weak placements fit.
+FIRST_CENTERS = frozenset({71, 93, 105, 129, 143})
 
 
 class Source(NamedTuple):
@@ -250,8 +253,10 @@ def exposure_holds(args: Any) -> bool:
         "max_execution_seconds": CEILING_SECONDS,
         "max_total_execution_seconds": CEILING_SECONDS,
         "reserve_seconds": RESERVE_SECONDS,
-        "exclude_qubits": {"ibm_kingston": EXCLUDED},
     }
+    excluded = getattr(args, "exclude_qubits", None)
+    if excluded not in ({"ibm_kingston": EXCLUDED}, {"ibm_kingston": EXCLUDED | FIRST_CENTERS}):
+        return False
     return not (args.dd or args.twirl or args.isolated_reference or getattr(args, "pub_shots", None)) and all(
         getattr(args, name) == value for name, value in fixed.items()
     )

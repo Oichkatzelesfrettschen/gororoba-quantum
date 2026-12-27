@@ -1,0 +1,114 @@
+{
+ "schema": "kernel-echo-frames-labels-v1",
+ "run": "2026-12-26T055754.280399Z",
+ "signs": 64,
+ "cells": {
+  "off": {
+   "one_copy": [
+    0.0237,
+    0.0599,
+    0.7061,
+    0.1855,
+    0.0178
+   ],
+   "copies": [
+    0.0209,
+    0.0615,
+    0.7153,
+    0.2024,
+    0.0218
+   ],
+   "one_frame": [
+    0.0166,
+    0.0363,
+    0.1032,
+    0.0957,
+    0.0357
+   ],
+   "four_frames": [
+    0.0059,
+    0.0137,
+    0.0222,
+    0.0188,
+    0.009
+   ],
+   "wrong_signs_copies": [
+    0,
+    0,
+    9,
+    3,
+    0
+   ],
+   "wrong_signs_eight_frames": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "wrong_signs_four_frames": 0.0
+  },
+  "on": {
+   "one_copy": [
+    0.0117,
+    0.028,
+    0.0145,
+    0.0564,
+    0.0416
+   ],
+   "copies": [
+    0.0118,
+    0.0258,
+    0.0134,
+    0.063,
+    0.0396
+   ],
+   "one_frame": [
+    0.0073,
+    0.0134,
+    0.0063,
+    0.0569,
+    0.0311
+   ],
+   "four_frames": [
+    0.0019,
+    0.0046,
+    0.0014,
+    0.0196,
+    0.0097
+   ],
+   "wrong_signs_copies": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "wrong_signs_eight_frames": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "wrong_signs_four_frames": 0.0
+  }
+ },
+ "ratios": [
+  3.56,
+  4.48,
+  32.23,
+  10.75,
+  2.43,
+  6.3,
+  5.67,
+  9.35,
+  3.22,
+  4.06
+ ],
+ "R": 5.98,
+ "ratios_above_1": 10,
+ "four_copies_over_one": 1.01,
+ "four_frames_over_one": 0.28,
+ "outcome": "frames average the shifts"
+}
