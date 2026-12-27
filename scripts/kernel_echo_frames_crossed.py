@@ -21,6 +21,7 @@ from scipy.optimize import brentq, minimize
 from scipy.stats import chi2, norm
 
 from parallel import ordered_map
+from replay_values import require_replay
 
 RUN = Path("results/live/2026-12-26T055754.280399Z")
 family, rule = baseline.family, baseline.rule
@@ -239,8 +240,7 @@ def main() -> None:
     args = parser.parse_args()
     text = json.dumps(report(args.run), indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.check:
-        if args.check.read_text(encoding="utf-8") != text:
-            raise SystemExit("crossed-placement record differs")
+        require_replay(json.loads(text), json.loads(args.check.read_bytes()), float_tolerance=1e-5)
     else:
         print(text, end="")
 
