@@ -31,7 +31,7 @@
     "A placement with a wire that reads its prepared bit below 0.90 or with a mean contrast below 0.15 is left out and named; fewer than three placements left void the job"
   ],
   "stopping_rule": "One job, one attempt. Stop on any refusal, uncertain send or failed check; no resubmission without a new approval.",
-  "approval_quote": null,
+  "approval_quote": "Owner, question tool, 2026-12-27T04:37Z: \"Send it (Recommended)\", for one job on ibm_kingston, about 17 s of the 123 s left, one attempt.",
   "ibm": {
     "account": "default",
     "family": "kernel_label_shifts",
