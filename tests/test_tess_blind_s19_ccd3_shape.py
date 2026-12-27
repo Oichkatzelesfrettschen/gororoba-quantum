@@ -72,6 +72,15 @@ class SummarizeTest(unittest.TestCase):
         text = probe.summarize(rows)
         self.assertIn("ratio 80 au over 33 au: 0.5000", text)
 
+    def test_a_five_column_table_is_summarized_as_listed(self):
+        rows = [row("injection", 33.0, 1.0, 2.0), row("null", 30.0, 0.0, 0.0, recovered=False)]
+        self.assertIn("(recovered 1)", probe.summarize(rows))
+        text = probe.summarize(rows, listed=True)
+        self.assertIn("(listed 1)", text)
+        self.assertIn("listed injection: 1 finite sigma", text)
+        self.assertNotIn("recovered", text)
+        self.assertEqual(probe.GRID7_DEFAULT, (1.0, 1.5, 2.0, 3.0))
+
     def test_empty_distance_cell_is_nan(self):
         text = probe.summarize([row("injection", 33.0, 1.0, 2.0)])
         self.assertIn("at 80 au: nan (0 copies)", text)

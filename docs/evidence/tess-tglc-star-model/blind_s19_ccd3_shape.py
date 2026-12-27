@@ -45,6 +45,7 @@ NULL_LIKE_SIGMA = 0.69
 NEAR_IN = 2.0
 # The grid7 flux factors of background-box-size (FAINT of background_box_size.py).
 FAINT = (0.55, 0.65, 0.75, 0.85)
+GRID7_DEFAULT = b.GRID7_FACTORS
 HEADER = shp.HEADER.rstrip("\n") + "\tfactor\trecovered_shell\tepsf_amplitude\n"
 Task = tuple[Any, ...]
 
@@ -66,8 +67,7 @@ def run_task(task: Task) -> tuple[list[tuple[Any, ...]], float, int]:
     ccd, camera, factors = setup or (3, 1, None)
     b.set_ccd(ccd)
     b.set_camera(camera)
-    if factors is not None:
-        b.GRID7_FACTORS = factors
+    b.GRID7_FACTORS = GRID7_DEFAULT if factors is None else factors
     binned, out = Path(binned), Path(out)
     record = json.loads((binned / "bins.json").read_text())
     (c0, c1), (r0, r1) = record["columns"], record["rows"]
@@ -237,16 +237,19 @@ def tasks(
     return work
 
 
-def summarize(rows: list[tuple[Any, ...]]) -> str:
+def summarize(rows: list[tuple[Any, ...]], listed: bool = False) -> str:
+    """The summary of a stamps table. listed says that the flag of an injection row marks a listed peak, as a
+    five-column injections table gives it, where the nine-column table of admit3 marks a peak above the null."""
     col = {name: k for k, name in enumerate(HEADER.split())}
+    flag = "listed" if listed else "recovered"
 
     def values(group: str, name: str, keep=lambda r: True) -> np.ndarray:
         return np.array([r[col[name]] for r in rows if r[0] == group and keep(r)], dtype=float)
 
     recovered = values("injection", "sigma", lambda r: r[col["recovered_shell"]])
     nulls = values("null", "sigma")
-    lines = [f"tracks: injection {len(values('injection', 'sigma'))} (recovered {len(recovered)}), null {len(nulls)}"]
-    for name, sig in (("null", nulls), ("recovered injection", recovered)):
+    lines = [f"tracks: injection {len(values('injection', 'sigma'))} ({flag} {len(recovered)}), null {len(nulls)}"]
+    for name, sig in (("null", nulls), (f"{flag} injection", recovered)):
         finite = sig[np.isfinite(sig)]
         share = float(np.mean(finite > NULL_LIKE_SIGMA)) if len(finite) else float("nan")
         lines.append(f"{name}: {len(finite)} finite sigma, null-like (sigma > {NULL_LIKE_SIGMA}) {share:.3f}")
@@ -284,8 +287,7 @@ def main() -> None:
     setup = (int(option("ccd") or 3), int(option("camera") or 1), factors)
     b.set_ccd(setup[0])
     b.set_camera(setup[1])
-    if factors is not None:
-        b.GRID7_FACTORS = factors
+    b.GRID7_FACTORS = GRID7_DEFAULT if factors is None else factors
     b.check_field(binned)
     admitted = Path(option("admitted") or HERE / "blind-s19-ccd3" / variant)
     listed = option("injections")
@@ -301,7 +303,8 @@ def main() -> None:
     rows.sort(key=lambda r: (order[r[0]], r[1], r[3], r[4]))
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "stamps.tsv").write_text(HEADER + "".join("\t".join(shp.fmt(v) for v in r) + "\n" for r in rows))
-    (dest / "summary.txt").write_text(summarize(rows))
+    table = Path(listed) if listed else admitted / "injections-grid7.tsv"
+    (dest / "summary.txt").write_text(summarize(rows, len(table.read_text().splitlines()[0].split("\t")) == 5))
 
 
 if __name__ == "__main__":

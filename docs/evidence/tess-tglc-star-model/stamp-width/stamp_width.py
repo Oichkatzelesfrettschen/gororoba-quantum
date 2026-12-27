@@ -84,7 +84,7 @@ def sets_of(rows: Rows) -> dict[str, Rows]:
 
 def verdict(as_narrow: float, as_wide: float) -> str:
     """source-like: narrower than all but SHARE of the nulls and as wide as SHARE of the recovered or more;
-    null-like: wider than all but SHARE of the recovered, and SHARE of the nulls or more as narrow; else undecided."""
+    null-like: wider than all but SHARE of the recovered, and more than SHARE of the nulls as narrow; else undecided."""
     if as_narrow <= SHARE and as_wide >= SHARE:
         return "source-like"
     if as_wide < SHARE and as_narrow > SHARE:

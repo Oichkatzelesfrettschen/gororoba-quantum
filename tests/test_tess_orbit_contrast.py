@@ -91,6 +91,17 @@ class Contrast(unittest.TestCase):
                 handle.write("\n".join([HEADER, *body]) + "\n")
         (folder / "injections-grid7.tsv").write_text("column\trow\n100\t100\n200\t200\n400\t400\n")
 
+    def test_the_null_scale_is_the_robust_score_over_its_snr(self) -> None:
+        self.assertEqual(oc.null_scale({"robust": "9.0", "snr": "6.0"}), 1.5)
+
+    def test_the_kolmogorov_smirnov_p_of_two_samples_a_fifth_apart(self) -> None:
+        # 50 against 50 at D = 0.2: lambda = (5 + 0.12 + 0.11 / 5) 0.2 = 1.0284, where the survival function of the
+        # Kolmogorov distribution is 0.240792; without the small-sample term it is 0.270000, and its first term
+        # alone gives 0.241215.
+        d, p = oc.kolmogorov_smirnov([float(k) for k in range(50)], [k + 9.5 for k in range(50)])
+        self.assertAlmostEqual(d, 0.2, places=12)
+        self.assertAlmostEqual(p, 0.240792, places=6)
+
     def test_extract_keeps_the_snr_rows_over_the_floor_and_the_best_row_near_each_injection(self) -> None:
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name)
@@ -143,6 +154,11 @@ class Noise(unittest.TestCase):
         cube[:, 1, 2] = 3.0
         bins = np.arange(cube.shape[0])
         self.assertEqual(on.asymmetry(cube, bins < split, bins >= split).size, 4)
+        # A pixel with MIN_BINS finite bins in an orbit is kept.
+        cube[: split - on.MIN_BINS, 0, 1] = np.nan
+        self.assertEqual(on.asymmetry(cube, bins < split, bins >= split).size, 4)
+        cube[split - on.MIN_BINS, 0, 1] = np.nan
+        self.assertEqual(on.asymmetry(cube, bins < split, bins >= split).size, 3)
 
 
 @pytest.mark.audit

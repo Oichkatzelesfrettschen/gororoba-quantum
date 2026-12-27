@@ -1,7 +1,9 @@
 # Result: the stamp width leaves the forward peaks of camera 3 CCD 2 open, and loses its power near the threshold
 
 Sector 19, camera 3, CCD 2, 15 by 15 search (V4 background). Record: [PREDICTION.md](PREDICTION.md). Stamps:
-[tables/stamps-cam3-ccd2.tsv](tables/stamps-cam3-ccd2.tsv) (580 stamps; the run's own summary beside it); sets and
+[tables/stamps-cam3-ccd2.tsv](tables/stamps-cam3-ccd2.tsv) (580 stamps; the run's own summary beside it, whose
+"recovered" counts every injection with a listed peak, 256, since the five-column injections table carries no
+threshold; the shape step now prints "listed" for such a table); sets and
 candidates: [width.tsv](tables/width.tsv), [candidates.tsv](tables/candidates.tsv), which
 `stamp_width.py table tables --check` recomputes. The card held the lock for 19 minutes; no random input.
 
@@ -28,7 +30,7 @@ w is the width of the stamp over that of the point-spread function of its tile (
 | S3 | recovered over injected, ratio of medians 1.0 to 1.3 | 0.997 | fails by 0.003: the trial track costs no width |
 | S4 | (213, 1966) is not source-like | undecided | holds |
 | S5 | at most one of the four forward peaks source-like | none | holds |
-| S6 | far nulls no wider than the others, medians within 0.3 | 2.13 against 2.77 | no wider holds; the bound fails: they are narrower by 0.64 |
+| S6 | far nulls no wider than the others, medians within 0.3 | 2.13 against 2.77 | fails: the medians differ by 0.64; the far nulls are the narrower ones |
 
 ## The four forward peaks
 
@@ -52,11 +54,25 @@ source-like.
 - **Half of the injections of snr 6 to 7 are wider than 2**, and four of the 52 of snr 6 to 8 reach the bound of
   the fit at 6 px, as seven of the 64 nulls do. A cut that removes the widest sixth of the nulls (w of 4.5 and more)
   costs a ninth of the like-score injections.
-- **Between w of 2.5 and 4.5**, where (213, 1966) lies, stand 30 percent of the nulls and 8 percent of the
-  like-score recovered injections: about 4 to 1 for the null side, from bins chosen after the fact. The orbit
-  contrast of the same peak reads about 2 to 1 the other way
-  ([orbit-split-contrast](../orbit-split-contrast/RESULT.md)). Two weak statistics that disagree leave the prior
-  where it was: a chance expectation of 0.59 for a larger forward peak.
+- **Near w of 3.5, where (213, 1966) lies, the nulls outnumber the like-score injections by 1 to 4 to 1, by the
+  bin.** Between 2.5 and 4.5 stand 19 of 64 nulls and 4 of 52 like-score recovered injections (3.9 to 1), between
+  2 and 5 stand 33 and 9 (3.0 to 1), and at 3.5 and more 16 and 9 (1.4 to 1); against the 29 nulls at 77.8 au and
+  more the three ratios are 2.2, 2.4 and 1.2. Every bin was chosen after the fact and four injections carry the
+  largest ratio.
+- **The fit of the point-spread function is poor at three of the four forward peaks.** The reduced chi-square of
+  the fit is 1,137 at (213, 1966), 485 at (1684, 950), 197 at (773, 1953) and 7 at (97, 483). Of the 256 recovered
+  injections none reaches 485 (median 3.9, largest 474; largest of the 52 of like score 93), and the chi-square of
+  an injection does not grow with its score (correlation -0.07). Of the 64 nulls one reaches 1,137, five reach 485
+  and eleven reach 197 (median 10.2). The record registered the width and not the chi-square, so these counts test
+  nothing here; they say that the stamp of (213, 1966) is unlike that of any injected point source of this CCD and
+  like that of one null in 64.
+- **The largest reversed peak of the same core lies 6.7 px from (213, 1966)**, at (216, 1960), with snr 6.29 and a
+  chi-square of 487. The reversed pass has a peak within 3.0 px of (1684, 950) and within 10.3 px of (773, 1953) as
+  well. The third read of [orbit-split-contrast](../orbit-split-contrast/PREDICTION.md) registers the reversed
+  neighbor of a forward peak as a statistic before its rates are read.
+- **The orbit contrast of (213, 1966)** reads about 2 to 1 for the source side
+  ([orbit-split-contrast](../orbit-split-contrast/RESULT.md)). The peak stays open on the registered width and
+  contrast rules; the chance expectation of a larger forward peak is 0.59.
 - **The far nulls are the narrower ones** (2.13 against 2.77), against the conjecture that slow tracks stack
   stationary structure into wide stamps.
 - **The peak at (97, 483)** has no compact stamp: its fit runs to the bound, as one in nine nulls does.

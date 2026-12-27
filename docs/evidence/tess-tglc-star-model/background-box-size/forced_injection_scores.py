@@ -104,10 +104,30 @@ def table(tables: dict[int, bbs.Size], outs: dict[int, Path]) -> str:
 
 
 def filled(tables: dict[int, bbs.Size], forced: Rows) -> dict[int, bbs.Size]:
-    """The sizes with every injection that lacks a retained score given its long-list score, where it has one."""
+    """The sizes with every injection that lacks a retained score given its long-list score, where it has one. forced
+    holds one row for every injection of the cores wanted(tables) names, at every size, and each row repeats the
+    retained score of its table."""
+    held = {
+        (size, tuple(r[k] for k in bbs.KEY)): r["peak_score"]
+        for size, table in tables.items()
+        for r in table.injections
+    }
+    cores = {tuple(core.split()) for core in wanted(tables)}
+    owed = {
+        (size, tuple(r[k] for k in bbs.KEY))
+        for size, table in tables.items()
+        for r in table.injections
+        if tuple(bbs.core_of(r["column"], r["row"]).split(",")) in cores
+    }
     score: dict[tuple[int, tuple[str, ...]], str] = {}
+    seen: set[tuple[int, tuple[str, ...]]] = set()
     for r in forced:
         key = (int(r["box_px"]), tuple(r[k] for k in bbs.KEY))
+        if key in seen:
+            raise SystemExit(f"the long-list table holds {key} twice")
+        seen.add(key)
+        if key not in held or r["retained"] != held[key]:
+            raise SystemExit(f"the long-list table gives {key} another retained score than its table")
         if positive(r["retained"]):
             if not abs(float(r["forced"]) - float(r["retained"])) <= TOLERANCE:
                 raise SystemExit(f"the long list gives {r['forced']} where the retained table has {r['retained']}")
@@ -115,13 +135,15 @@ def filled(tables: dict[int, bbs.Size], forced: Rows) -> dict[int, bbs.Size]:
             if int(r["rank"]) <= LISTED:
                 raise SystemExit(f"a filled score of rank {r['rank']} lies inside the retained list")
             score[key] = f"{float(r['forced']):.3f}"
+    if seen != owed:
+        raise SystemExit(f"the long-list table lacks {len(owed - seen)} injections and holds {len(seen - owed)} others")
     out = {}
-    for size, held in tables.items():
+    for size, table in tables.items():
         rows = [
             {**r, "peak_score": score.get((size, tuple(r[k] for k in bbs.KEY)), r["peak_score"])}
-            for r in held.injections
+            for r in table.injections
         ]
-        out[size] = held._replace(injections=rows)
+        out[size] = table._replace(injections=rows)
     return out
 
 

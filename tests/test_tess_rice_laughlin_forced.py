@@ -645,5 +645,30 @@ class PublishedShiftDirection(unittest.TestCase):
                 psd.frame_of(out)
 
 
+@pytest.mark.audit
+class RetainedDirectionTable(unittest.TestCase):
+    def test_the_direction_table_recomputes_from_its_twelve_score_files(self) -> None:
+        out = rl.HERE / "tables"
+        self.assertEqual(len(list((out / "direction" / "scores").glob("*.json"))), 2 * len(psd.NUMBERS))
+        psd.check_direction_inputs(out)
+        self.assertEqual((out / "direction" / "direction.tsv").read_text(), psd.direction_table(out))
+
+    def test_a_copy_that_lacks_a_run_or_changes_its_square_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "tables"
+            shutil.copytree(rl.HERE / "tables", out)
+            path = out / "direction" / "scores" / "13-mirror.json"
+            result = json.loads(path.read_text())
+            path.write_text(json.dumps(dict(result, size=result["size"] + 2)))
+            with self.assertRaisesRegex(SystemExit, "another square"):
+                psd.check_direction_inputs(out)
+            path.write_text(json.dumps(dict(result, direction="printed")))
+            with self.assertRaisesRegex(SystemExit, "holds candidate 13 printed"):
+                psd.check_direction_inputs(out)
+            path.unlink()
+            with self.assertRaisesRegex(SystemExit, "direction score files are"):
+                psd.check_direction_inputs(out)
+
+
 if __name__ == "__main__":
     unittest.main()

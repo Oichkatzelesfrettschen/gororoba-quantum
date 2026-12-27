@@ -19,6 +19,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "gororoba_quantum"))
+
+import parallel_threads  # noqa: E402
 
 CORES = ((1, 1), (6, 1), (1, 6), (6, 6), (3, 4))
 VARIANT = "V4"
@@ -51,17 +54,27 @@ def variance_of(residual: np.ndarray) -> np.ndarray:
     return out
 
 
-def asymmetry(residual: np.ndarray, first: np.ndarray, second: np.ndarray) -> np.ndarray:
-    """d = (v_1 - v_2) / (v_1 + v_2) of the pixels where both variances are positive, over two sets of bins."""
-    a, b = variance_of(residual[first]), variance_of(residual[second])
+def ratio(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     keep = np.isfinite(a) & np.isfinite(b) & (a > 0) & (b > 0)
     return (a[keep] - b[keep]) / (a[keep] + b[keep])
 
 
+def asymmetry(residual: np.ndarray, first: np.ndarray, second: np.ndarray) -> np.ndarray:
+    """d = (v_1 - v_2) / (v_1 + v_2) of the pixels where both variances are positive, over two sets of bins."""
+    return ratio(variance_of(residual[first]), variance_of(residual[second]))
+
+
 def core_cells(residual: np.ndarray, split: int) -> tuple[str, ...]:
     bins = np.arange(residual.shape[0])
-    orbit = asymmetry(residual, bins < split, bins >= split)
-    control = asymmetry(residual, bins % 2 == 1, bins % 2 == 0)
+    sets = (bins < split, bins >= split, bins % 2 == 1, bins % 2 == 0)
+    found: list[np.ndarray | None] = [None] * len(sets)
+
+    def one_set(k: int) -> None:
+        found[k] = variance_of(residual[sets[k]])
+
+    parallel_threads.ordered_thread_map(one_set, range(len(sets)), len(sets))
+    first, second, odd, even = (v for v in found if v is not None)
+    orbit, control = ratio(first, second), ratio(odd, even)
     return (
         str(orbit.size),
         str(split),

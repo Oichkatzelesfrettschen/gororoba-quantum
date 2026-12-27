@@ -113,12 +113,33 @@ class Forced(unittest.TestCase):
         moved = [dict(r, forced="6.0010") if r["forced"] == "6.0004" else r for r in rows]
         with self.assertRaisesRegex(SystemExit, "where the retained table has 6.000"):
             fis.filled(tables, moved)
+        for near in ("5.9994", "6.0006"):
+            with self.assertRaisesRegex(SystemExit, "where the retained table has 6.000"):
+                fis.filled(tables, [dict(r, forced=near) if r["forced"] == "6.0004" else r for r in rows])
+        fis.filled(tables, [dict(r, forced="5.9995") if r["forced"] == "6.0004" else r for r in rows])
         gone = [dict(r, forced="nan", rank="") if r["forced"] == "6.0004" else r for r in rows]
         with self.assertRaisesRegex(SystemExit, "where the retained table has 6.000"):
             fis.filled(tables, gone)
         inside = [dict(r, rank="200") if r["rank"] == "240" else r for r in rows]
         with self.assertRaisesRegex(SystemExit, "inside the retained list"):
             fis.filled(tables, inside)
+
+    def test_a_long_list_table_that_is_not_one_row_an_injection_owed_is_refused(self) -> None:
+        tables = bbs.rule_sizes(self.tables)
+        rows = self.rows()
+        with self.assertRaisesRegex(SystemExit, "twice"):
+            fis.filled(tables, [*rows, rows[0]])
+        with self.assertRaisesRegex(SystemExit, "lacks 1 injections and holds 0 others"):
+            fis.filled(tables, rows[1:])
+        with self.assertRaisesRegex(SystemExit, "lacks 8 injections"):
+            fis.filled(tables, [])
+        other = [dict(r, retained="6.100") if r["retained"] == "6.000" else r for r in rows]
+        with self.assertRaisesRegex(SystemExit, "another retained score"):
+            fis.filled(tables, other)
+        # A row that hides a retained score behind nan would let the long list overwrite it.
+        hidden = [dict(r, retained="nan") if r["retained"] == "6.000" else r for r in rows]
+        with self.assertRaisesRegex(SystemExit, "another retained score"):
+            fis.filled(tables, hidden)
 
     def test_an_output_folder_without_core_files_is_refused(self) -> None:
         empty = Path(self.scratch.name) / "empty"

@@ -5,13 +5,14 @@ of camera 1 CCD 4 the 7 by 7 lists, by the amendment. Record and amendment: [PRE
 snr 5.5 or more: [tables/](tables/), `peaks-NAME.tsv`; statistics: [contrast.tsv](tables/contrast.tsv), which
 `orbit_contrast.py table tables --check` recomputes. No card and no random input.
 
-Correction of 2026-12-27T12:18Z. The first form of this result read the failed bands as a contrast far from a unit normal
-variable. The record had the wrong unit: the robust score of the engine is not a unit normal variable under its
+Correction of 2026-12-27T12:18Z. The first form of this result read the failed bands as a contrast far from a unit
+normal variable. The record had the wrong unit: the robust score of the engine is not a unit normal variable under its
 null, and the engine divides it by the spread of its reversed null to print the snr. The ratio of robust score to
 snr of a row, 1.28 to 1.41 at the median of a set, is that spread, and it is the unit of the contrast as well. The
-ratio equals the spread where the mean of the null is zero; the engine's null means of 0.0 to 0.3 put it up to 3
-percent above the spread at these scores. The scored outcomes below stand as registered; the scaled columns and the
-reading after them use the corrected unit.
+ratio equals the spread where the mean of the null is zero. The medians of the null mean in the retained null
+tables of the 15 by 15 search are -0.02 to +0.07, which puts the ratio within 1 percent of the spread at these
+scores; a null mean of 0.3 at snr 5.5 would put it 4 percent above. The scored outcomes below stand as registered;
+the scaled columns and the reading after them use the corrected unit.
 
 ## Registered outcomes
 
@@ -37,8 +38,10 @@ Three limits of the record:
 - **The sign.** The reversed pass runs the bins backwards, so its first orbit is the second orbit of the sector.
   C4 compares the two sets without that flip. The reading below uses e, the excess of the sector's first orbit:
   e = c on the forward and injection passes and e = -c on the reversed pass.
-- **C6 could not fail at two peaks.** The orbit scores of the admission table, seen before the record, fix the
-  contrasts of (213, 1966) and (1684, 950) at -1.47 and +2.28. C6 was open at the other two peaks alone.
+- **C6 could not fail.** The admission table of camera 3 CCD 2, seen before the record, holds the robust score, both
+  orbit scores and the orbit scores needed of each of the four peaks, and the weight share follows from the needed
+  score (half the robust score times the root of the share). The four contrasts were fixed at -1.47, +2.28, -0.15
+  and +0.67 before the record was written, so C6 is withdrawn as a prediction.
 
 ## What the lists show (exploratory, read after the table)
 
@@ -50,16 +53,33 @@ Scaled e, in units of the null spread of each row:
 | camera 1 CCD 4 | +0.22, 1.07 | +0.21, 1.12 | (7 by 7) -0.19, 0.97 |
 | camera 3 CCD 2 | +0.25, 1.11 | +0.28, 1.02 | -0.44, 0.86 |
 
-- **The derivation holds to first order.** A reversed or forward peak has a contrast of standard deviation 1.02 to
-  1.12, and an injection peak 0.86 to 0.97. The split in time is close to the unit normal variable the record
-  derived, once the unit is the engine's.
+- **The spread is near one and the unit normal law is not derived.** A reversed or forward peak has a contrast of
+  standard deviation 1.02 to 1.12, and an injection peak 0.86 to 0.97. Three effects the record left out move it.
+  The Huber clip of the engine narrows the contrast of a source as its score grows: on camera 3 CCD 2 the
+  injection peaks give 1.19 at snr 5.5 to 7 (16 peaks), 0.89 at 7 to 9, 0.82 at 9 to 12 and 0.60 at 12 and more.
+  A track with unequal orbit weights spreads wider: between shares of 0.45 and 0.55 the noise peaks give 0.94 to
+  1.07, and the excess correlates with the share at -0.12 to -0.35. A maximum over tracks of unequal null spread
+  favors the wide ones. The values near one are a balance of these, measured and not predicted.
+- **The registered comparison of C4 measured the sign flip.** With the reversed pass in the sector's own orbits
+  (columns `ks_d_sector_frame`, `ks_p_sector_frame` of the table), forward and reversed peaks agree on every
+  CCD, p 0.90, 0.42 and 0.68 (0.09 on the 7 by 7 lists of CCD 4), and the injection peaks differ from the reversed
+  ones on every CCD, p 0.018, 1e-5 and 2e-15.
 - **Noise peaks lean to the first orbit on two CCDs.** The reversed and the forward peaks agree in the sector's own
   orbits: +0.22 and +0.21 on camera 1 CCD 4, +0.25 and +0.28 on camera 3 CCD 2, and zero on camera 1 CCD 3. Two
   passes with opposite time order giving one sign point at the data of the first orbit and away from a population
   of sources.
-- **Sources lean to the second orbit.** Injections of constant flux read -0.19, -0.19 and -0.44. On camera 3 CCD 2
-  the unscaled ratio e / r is -0.043 to -0.054 at each of the four injected distances and -0.031 to -0.062 at each
-  of the four fluxes: about a tenth of the flux missing from the first orbit, the same at 33 as at 80 au.
+- **Sources lean to the second orbit, and the engine's own scaling accounts for it.** Injections of constant flux
+  read -0.19, -0.19 and -0.44. On camera 3 CCD 2 the unscaled ratio e / r is -0.043 to -0.054 at each of the four
+  injected distances and -0.031 to -0.062 at each of the four fluxes. The record's derivation gave a constant
+  source no contrast; it left out that `score_images` divides the score of each bin by the spread s_t of that
+  frame. A constant source of amplitude a then adds a W_k / s_k to orbit k, and at equal weights
+  e / r = (s_2 - s_1) / (s_2 + s_1) = -d / (1 + sqrt(1 - d^2)), with d the variance asymmetry of the second read
+  below. That gives -0.022, -0.041 and -0.039; the medians of the injection peaks are -0.022, -0.023 (7 by 7
+  lists, with d measured at 15 by 15) and -0.048. The flux itself is nearly even: the 105 injected copies of the
+  second read of [rice-laughlin-2020](../rice-laughlin-2020/RESULT.md), on six squares of camera 3 CCD 2, have a
+  median first-orbit over second-orbit flux of 0.982 before any scaling. On that CCD the two factors give a ratio
+  of orbit scores of 0.924 times 0.982 = 0.908, and the measured e / r of -0.048 is a ratio of 0.908. The first
+  orbit is not short of flux by a tenth; it is the noisier orbit, and the engine weighs it down.
 - **Injection peaks are narrower than noise peaks**, 0.86 to 0.97 against 1.02 to 1.12.
 - **A one-sided cut has some power and is not registered.** Scaled e above 1.5 holds 8 to 14 percent of the noise
   peaks and 1.6 to 3.5 percent of the injection peaks. The largest reversed peak of each CCD stays under it (0.21,
@@ -83,28 +103,34 @@ the variance of a pixel's stage 3 residual in the first orbit exceeds that in th
 | control | odd-even median d within 0.01 on every core | one core of camera 1 CCD 4 at +0.014 | holds on two CCDs; camera 1 CCD 4 is not scored |
 | N1 | median d of 0.02 to 0.08 on the two leaning CCDs | camera 3 CCD 2 +0.078; camera 1 CCD 4 +0.082, unscored | holds on the CCD scored |
 | N2 | median d within 0.015 of zero on camera 1 CCD 3 | +0.044 | fails |
-| N3 | one sign on four or five cores of each leaning CCD | five of five on each | holds |
+| N3 | one sign on four or five cores of each leaning CCD | five of five on camera 3 CCD 2; five of five on camera 1 CCD 4, unscored | holds on the CCD scored |
 
 - **The first orbit is the noisier one on every CCD read**, by 9 percent in variance on camera 1 CCD 3 and 17 to
   18 percent on the other two, on each of the fifteen cores.
-- **The hypothesis as written fails.** It gives a noise peak of snr q a lean of d q: 0.26 on camera 1 CCD 3, where
-  the lean is zero, and 0.45 to 0.47 on the other two, where it is 0.22 to 0.28. The order of the CCDs is that of
-  the leans and the size is not; the leans equal (d - 0.044) q to within 0.08, a fit made after the fact with a
-  constant of no known origin.
-- **A per-orbit variance is set aside by arithmetic.** Weighting the orbits by their own variance raises the score
-  of a constant source by a factor of about 1 + d^2 / 2: 0.1 to 0.3 percent at the d measured, against a net gain
-  of 3 to 4 percent from the box size. A variance per pixel and orbit fares worse: the spread of d over the pixels
-  of a core is 0.21 to 0.24, of which 0.18 to 0.19 is the sampling scatter of 95 bins (the odd-even spread) and
-  0.10 to 0.15 the pixels' own, so such a weight would carry more scatter than the mismatch it corrects.
-- **The lean of the injections stays unexplained**: a tenth of the flux missing from the first orbit on camera 3
-  CCD 2, the same at every distance and flux.
+- **The control varies by CCD and not by core.** The five cores of a CCD share their bins, and their odd-even
+  values share one sign on each CCD (negative on camera 1 CCD 3, positive on the other two). The bound of 0.01
+  was set for a core; one frame-wide difference between odd and even bins moves all five together.
+- **The hypothesis as written fails, and the engine shows why.** It gives a noise peak of snr q a lean of d q: 0.26
+  on camera 1 CCD 3, where the lean is zero, and 0.45 to 0.47 on the other two, where it is 0.22 to 0.28. The
+  engine divides each bin by the spread of its frame, so a noise level common to a frame cancels from the noise
+  of the score and leaves the lean of a source derived above. The lean of the noise peaks on two CCDs has no
+  mechanism yet; a variance asymmetry that differs from pixel to pixel survives the frame scaling, and its test is
+  the same measurement on the scaled scores in place of the residual.
+- **A per-orbit variance is set aside by arithmetic.** The engine already weighs a source by 1 / s_k in each
+  orbit; the optimal weight is 1 / s_k^2, and the difference is a factor of about 1 + d^2 / 8 in score: 0.02 to
+  0.08 percent at the d measured, against a net gain of 3 to 4 percent from the box size. A variance per pixel and
+  orbit fares worse: the spread of d over the pixels of a core is 0.21 to 0.24, of which 0.18 to 0.19 is the
+  sampling scatter of 95 bins (the odd-even spread) and 0.10 to 0.15 the pixels' own, so such a weight would carry
+  more scatter than the mismatch it corrects.
 
 ## The forward peak at (213, 1966)
 
 Its scaled e is -1.05: the first orbit is short of its share, on the side where the injections of that CCD lie
 (mean -0.44, sd 0.86) and away from the forward noise peaks (mean +0.28, sd 1.02). The two normal densities at
 -1.05 stand at about 2 to 1 for the injection side, from sets chosen after the fact and with the peak inside the
-forward set. The peak at (1684, 950) reads +1.51, on the noise side at about 1 to 5. Neither ratio decides a peak:
+forward set. Its weight share of 0.69 is far from one half; among peaks of share above 0.55 the injections (34,
+mean -0.17, sd 1.25) and the forward peaks of share 0.62 to 0.76 (43, mean +0.39, sd 0.81) give about the same 2
+to 1. The peak at (1684, 950) reads +1.51, on the noise side at about 1 to 5. Neither ratio decides a peak:
 the time split of this sector leaves (213, 1966) open, and the peak needs other data or a statistic that is not a
 time split.
 

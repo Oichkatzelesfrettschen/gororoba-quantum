@@ -42,6 +42,8 @@ CONTRAST_COLUMNS = (
     "scaled_mean",
     "scaled_sd",
     "scaled_share_over_cut",
+    "ks_d_sector_frame",
+    "ks_p_sector_frame",
 )
 Rows = list[dict[str, str]]
 
@@ -71,8 +73,8 @@ def identity_gap(row: dict[str, str]) -> float:
 
 def extract(admit: Path) -> str:
     """The rows of peaks-NAME.tsv: the reversed and forward snr rows of FLOOR or more, and for each injection the
-    largest grid7 snr row within NEAR_IN px of its place where that row reaches FLOOR. A folder without a grid7 pass gives
-    no injection row. The grid7 rows are indexed by cells of NEAR_IN px, so each place reads nine cells."""
+    largest grid7 snr row within NEAR_IN px of its place where that row reaches FLOOR. A folder without a grid7 pass
+    gives no injection row. The grid7 rows are indexed by cells of NEAR_IN px, so each place reads nine cells."""
     lines = ["\t".join(PEAK_COLUMNS)]
 
     def cells_of(name: str, r: dict[str, str]) -> str:
@@ -165,7 +167,10 @@ def table(folder: Path) -> str:
             values = [contrast(r) for r in members]
             scaled = [contrast(r) / null_scale(r) for r in members]
             top = max(members, key=lambda r: float(r["snr"]))
-            d, p = kolmogorov_smirnov(values, base) if name not in ("reverse", "reverse far") else (math.nan, math.nan)
+            compared = name not in ("reverse", "reverse far")
+            d, p = kolmogorov_smirnov(values, base) if compared else (math.nan, math.nan)
+            # The reversed pass runs the bins backwards, so its excess of the sector's first orbit is -c.
+            aligned = kolmogorov_smirnov(values, [-v for v in base]) if compared else (math.nan, math.nan)
             cells = (
                 path.stem.removeprefix("peaks-"),
                 name,
@@ -181,6 +186,8 @@ def table(folder: Path) -> str:
                 f"{statistics.fmean(scaled):+.3f}",
                 f"{statistics.stdev(scaled):.3f}",
                 f"{sum(abs(v) > CUT for v in scaled) / len(scaled):.4f}",
+                "-" if not compared else f"{aligned[0]:.3f}",
+                "-" if not compared else f"{aligned[1]:.2e}",
             )
             lines.append("\t".join(map(str, cells)))
     return "\n".join(lines) + "\n"

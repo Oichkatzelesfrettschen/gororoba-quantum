@@ -94,6 +94,14 @@ class Reader(unittest.TestCase):
         self.assertEqual(by["4"][7:], ["nan", "10", "", "10", "", "no fit"])
         self.assertEqual((sw.verdict(0.05, 0.05), sw.verdict(0.5, 0.5)), ("undecided", "undecided"))
 
+    def test_the_verdict_at_the_share_and_the_last_quantile(self) -> None:
+        # SHARE of the nulls as narrow still counts as source-like and does not count as null-like.
+        self.assertEqual(sw.verdict(sw.SHARE, sw.SHARE), "source-like")
+        self.assertEqual(sw.verdict(sw.SHARE, 0.05), "undecided")
+        self.assertEqual(sw.verdict(0.11, 0.05), "null-like")
+        self.assertEqual(sw.verdict(0.05, 0.0999), "undecided")
+        self.assertEqual(sw.quantile([1.0, 2.0, 4.0], 1.0), 4.0)
+
     def test_a_table_without_two_fitted_nulls_is_refused(self) -> None:
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
