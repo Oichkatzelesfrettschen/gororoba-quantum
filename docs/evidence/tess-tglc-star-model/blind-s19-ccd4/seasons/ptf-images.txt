@@ -1,2 +1,3 @@
+Superseded by ../identity/palomar_images.txt: three images on two nights enclose the body. The count below came from a box that was too small and without a test of the image corners.
 queries 98 failed 0
 ('PTF', 'R') 4 2011-01-28 2014-02-22 nights 2

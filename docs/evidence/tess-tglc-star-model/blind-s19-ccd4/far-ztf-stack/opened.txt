@@ -1,0 +1,26 @@
+far: refits 513 kept 56
+far: null cells 80 median 6.89 largest 8.38; home cell 7.70
+far7: refits 567 kept 75
+far7: null cells 80 median 7.02 largest 8.57; home cell 8.04
+== far
+offset cells 80 quartiles [6.6  6.88 7.37] largest 8.385
+correlation of a cell's largest S with its offset 0.01
+reversed cells 81 quartiles [6.66 7.05 7.48] largest 8.713
+bars of both tracks: offset 8.568, reversed 8.848
+r 21.4: recovered 64 of 64, median S 17.16, least 13.28
+r 21.8: recovered 63 of 64, median S 12.13, least 7.68
+home cell S 7.699 at [4.0, -20.0, 85.0, 0.00105, 0.2, 1.7]; tail p 1.06e-01; halves 6.02 and 3.04
+width of the stacked source 3.37 arcsec, of a point source 1.49, ratio 2.26
+above every offset cell: no; above every reversed cell: no; tail p at or below 0.0005: no; both halves at 2.5: yes; point source: no
+reading: noise
+== far7
+offset cells 80 quartiles [6.6  7.02 7.37] largest 8.568
+correlation of a cell's largest S with its offset -0.16
+reversed cells 81 quartiles [6.78 7.14 7.65] largest 8.848
+bars of both tracks: offset 8.568, reversed 8.848
+r 21.4: recovered 64 of 64, median S 17.29, least 14.08
+r 21.8: recovered 64 of 64, median S 12.46, least 8.81
+home cell S 8.036 at [-18.0, -7.0, 75.0, 0.001284, 0.35, 0.95]; tail p 6.09e-02; halves 5.13 and 2.67
+width of the stacked source 1.60 arcsec, of a point source 1.48, ratio 1.08
+above every offset cell: no; above every reversed cell: no; tail p at or below 0.0005: no; both halves at 2.5: yes; point source: yes
+reading: noise

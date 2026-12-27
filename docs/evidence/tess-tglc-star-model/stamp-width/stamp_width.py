@@ -7,8 +7,9 @@ row a stamp with its group (injection, on the injected track; recovered, an inje
 the largest reversed peak of a core; candidate, an admitted forward peak), the Gaussian width sigma of the stamp and
 the width epsf_sigma of the point-spread function of its tile. The statistic is w = sigma / epsf_sigma. table writes
 TABLES/width.tsv, one row a set of stamps, and TABLES/candidates.tsv, one row a candidate with the share of nulls as
-narrow as it, the share of like-score recovered injections as wide as it, and the verdict of PREDICTION.md. --check
-compares both with the recomputation. The script takes no random input.
+narrow as it, the share of like-score recovered injections as wide as it, and the verdict of PREDICTION.md, or "no
+verdict" where the injections on their injected tracks have a median w outside CONTROL. --check compares both with
+the recomputation. The script takes no random input.
 """
 
 from __future__ import annotations
@@ -23,6 +24,8 @@ FAR_AU = 77.8
 # The recovered injections a candidate is held against: those whose peak has an snr near a threshold peak's.
 LIKE = (6.0, 8.0)
 SHARE = 0.10
+# The registered band of the median width of the injections on their injected tracks (PREDICTION.md, controls).
+CONTROL = (0.9, 1.4)
 WIDTH_COLUMNS = ("ccd", "set", "stamps", "fitted", "median_w", "w_10", "w_90", "auc_null_wider")
 CANDIDATE_COLUMNS = (
     "ccd",
@@ -92,6 +95,12 @@ def verdict(as_narrow: float, as_wide: float) -> str:
     return "undecided"
 
 
+def control_holds(injected: list[float]) -> bool:
+    """Whether the fitted widths of the injections on their injected tracks have a median inside CONTROL. Outside it,
+    or without a fitted injection, the stamp or the point-spread function differs and a candidate gets no verdict."""
+    return bool(injected) and CONTROL[0] <= statistics.median(injected) <= CONTROL[1]
+
+
 def tables(folder: Path) -> dict[str, str]:
     widths, candidates = ["\t".join(WIDTH_COLUMNS)], ["\t".join(CANDIDATE_COLUMNS)]
     for path in sorted(folder.glob("stamps-*.tsv")):
@@ -100,6 +109,7 @@ def tables(folder: Path) -> dict[str, str]:
         sets = sets_of(rows)
         null = fitted(sets["null"])
         like = fitted(sets["recovered like"])
+        held = control_holds(fitted(sets["injection"]))
         if len(null) < 2 or len(like) < 2:
             raise SystemExit(f"{path.name}: fewer than two fitted nulls or like-score recovered injections")
         for label, members in sets.items():
@@ -124,7 +134,8 @@ def tables(folder: Path) -> dict[str, str]:
             as_narrow = sum(v <= w for v in null) / len(null)
             as_wide = sum(v >= w for v in like) / len(like)
             shares = (f"{w:.3f}", len(null), f"{as_narrow:.3f}", len(like), f"{as_wide:.3f}")
-            candidates.append("\t".join(map(str, (*head, *shares, verdict(as_narrow, as_wide)))))
+            word = verdict(as_narrow, as_wide) if held else "no verdict"
+            candidates.append("\t".join(map(str, (*head, *shares, word))))
     return {"width.tsv": "\n".join(widths) + "\n", "candidates.tsv": "\n".join(candidates) + "\n"}
 
 

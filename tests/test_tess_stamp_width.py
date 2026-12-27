@@ -47,7 +47,7 @@ def stamp(group: str, sigma: float, score: float = 7.0, distance: float = 45.0, 
 
 
 class Reader(unittest.TestCase):
-    def folder(self, candidates: list[str]) -> Path:
+    def folder(self, candidates: list[str], injected_sigma: tuple[float, ...] = (0.5, 0.6)) -> Path:
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         folder = Path(scratch.name)
@@ -57,7 +57,7 @@ class Reader(unittest.TestCase):
         ]
         like = [stamp("recovered", 0.5 * w) for w in (0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7)]
         bright = [stamp("recovered", 0.45, score=12.0), stamp("recovered", float("nan"), score=7.0)]
-        injected = [stamp("injection", 0.5), stamp("injection", 0.6)]
+        injected = [stamp("injection", sigma) for sigma in injected_sigma]
         (folder / "stamps-x.tsv").write_text("\n".join([HEADER, *injected, *nulls, *like, *bright, *candidates]) + "\n")
         return folder
 
@@ -93,6 +93,23 @@ class Reader(unittest.TestCase):
         self.assertEqual(by["3"][7:], ["1.640", "10", "0.200", "10", "0.100", "undecided"])
         self.assertEqual(by["4"][7:], ["nan", "10", "", "10", "", "no fit"])
         self.assertEqual((sw.verdict(0.05, 0.05), sw.verdict(0.5, 0.5)), ("undecided", "undecided"))
+
+    def test_a_candidate_gets_no_verdict_where_the_injected_width_control_fails(self) -> None:
+        narrow = [stamp("candidate", 0.55, column=1), stamp("candidate", float("nan"), column=4)]
+        for sigmas, word in (
+            ((2.5, 2.5), "no verdict"),
+            ((0.4, 0.4), "no verdict"),
+            ((float("nan"),), "no verdict"),
+            ((0.45, 0.45), "source-like"),
+            ((0.7, 0.7), "source-like"),
+        ):
+            rows = sw.tables(self.folder(narrow, sigmas))["candidates.tsv"].splitlines()[1:]
+            by = {r.split("\t")[2]: r.split("\t") for r in rows}
+            # The shares stay in the table; the verdict alone is withheld.
+            self.assertEqual(by["1"][7:], ["1.100", "10", "0.100", "10", "0.700", word], sigmas)
+            self.assertEqual(by["4"][-1], "no fit")
+        self.assertTrue(sw.control_holds([0.9]) and sw.control_holds([1.4, 1.4]))
+        self.assertFalse(sw.control_holds([0.899]) or sw.control_holds([1.401]) or sw.control_holds([]))
 
     def test_the_verdict_at_the_share_and_the_last_quantile(self) -> None:
         # SHARE of the nulls as narrow still counts as source-like and does not count as null-like.

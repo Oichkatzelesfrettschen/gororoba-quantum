@@ -70,3 +70,11 @@ reader's.
 | 4 | The lead of the Rice and Laughlin result omits the rule words of the third read | fixed: one "confirms", six "contradicts", five "undecided", with the chance of the first |
 | 5 | A long list is no forced read, and the forced read at the injected tracks is not run | open: it needs its own record and a card run, and follows this change |
 | 6 | The digests of the long-list inputs name files that only a scratch folder holds | accepted as a limit: the files stay outside the repository and the work ledger names where they are kept |
+
+## Hosted round
+
+One finding, on the head with the three readers' findings resolved.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | `stamp_width.py` gives a candidate a verdict although the record withholds one where the injections on their injected tracks have a median width outside 0.9 to 1.4 | fixed: `control_holds` reads that median, and a candidate of a table that fails it, or has no fitted injection, reads "no verdict" with its shares kept. A test fails without the gate on widths of 5 and of 0.8 and holds at both ends of the band. The retained table is unchanged: its median is 1.249 |
