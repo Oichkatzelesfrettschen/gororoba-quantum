@@ -150,3 +150,15 @@ def test_donors_leave_out_the_walker_and_reach_all_others():
 def test_a_trial_without_weight_has_no_reading():
     s = seasons.ratio(np.array([3.0, 0.0]), np.array([4.0, 0.0]))
     require(s[0] == 1.5 and s[1] == -np.inf)
+
+
+def test_an_orbit_that_does_not_converge_is_refused_and_a_plain_one_returns_to_its_start():
+    speed = 0.99 * np.sqrt(2 * seasons.GM / 0.5)
+    angle = np.radians(145)
+    velocity = speed * np.array([np.cos(angle), np.sin(angle), 0.0])
+    with pytest.raises(ArithmeticError):
+        seasons.kepler(np.array([0.5, 0.0, 0.0]), velocity, np.array([700.0]))
+    place, round_speed = np.array([39.0, 0.0, 0.0]), np.sqrt(seasons.GM / 39.0)
+    period = 2 * np.pi * np.sqrt(39.0**3 / seasons.GM)
+    back = seasons.kepler(place, np.array([0.0, round_speed, 0.0]), np.array([period]))
+    require(np.allclose(back[0], place, atol=1e-8))

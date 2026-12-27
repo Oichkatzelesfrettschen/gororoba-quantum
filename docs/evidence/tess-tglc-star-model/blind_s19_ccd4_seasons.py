@@ -86,8 +86,10 @@ def kepler(place, velocity, dt):
         f = r * radial / k * x * x * c + (1 - alpha * r) * x**3 * s + r * x - k * dt
         slope = r * radial / k * x * (1 - alpha * x * x * s) + (1 - alpha * r) * x * x * c + r
         x = x - f / slope
-        if np.abs(f / slope).max() < 1e-11:
+        if np.abs(f / slope).max() < 1e-9:
             break
+    else:
+        raise ArithmeticError("Kepler's equation did not converge")
     c, s = stumpff(alpha * x * x)
     return (1 - x * x * c / r)[:, None] * place + (dt - x**3 * s / k)[:, None] * velocity
 
