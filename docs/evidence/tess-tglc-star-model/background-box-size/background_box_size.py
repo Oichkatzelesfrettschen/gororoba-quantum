@@ -97,7 +97,7 @@ NEAR_IN = 2.0
 T_PASS = 2.30
 T_TIE = 2.0
 # The sizes the rule may take (record 20 as amended); 5 by 5 is scored and stays outside.
-FAMILY = (7, 9, 11, 13)
+FAMILY = (7, 9, 11)
 # Sum of the one-sided 0.05 point and the 0.8 point of the normal law: the detectable effect in units of the error.
 DETECTABLE = 2.486
 DRAWS = 2000
@@ -138,7 +138,7 @@ PAIRED_COLUMNS = (
     "t_over_larger",
     "chosen",
 )
-PILOT_COLUMNS = ("box_px", "against_px", "cores", "injections", "net_gain", "error", "t", "detectable")
+PILOT_COLUMNS = ("box_px", "against_px", "source", "cores", "injections", "net_gain", "error", "t", "detectable")
 CONTROL_COLUMNS = ("box_px", "cores", "maxima_equal", "injections", "scores_equal")
 LAW_COLUMNS = (
     "box_px",
@@ -510,25 +510,37 @@ def pilot_sizes(folder: Path) -> dict[int, Size]:
 
 
 def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
-    """pilot-gain.tsv, one row a pilot size other than the reference and a retained size it is held against, the
-    reference and LIFTED: its net gain over that size on the pilot's cores and the effect DETECTABLE errors wide.
+    """pilot-gain.tsv, one row a pilot size the retained tables lack and a retained size it is held against, the
+    reference and LIFTED: its net gain over that size on the pilot's cores and the effect DETECTABLE errors wide
+    (source run); then one row a retained size against the reference on those cores alone (source retained), so that
+    every size reads on the same cores.
     pilot-controls.tsv, one row a pilot size the retained tables also hold: how many of its core maxima and of its
     printed scores equal the retained ones."""
     gain, control = ["\t".join(PILOT_COLUMNS)], ["\t".join(CONTROL_COLUMNS)]
+
+    def row(size: int, other: int, source: str, table: Size, base: Size) -> str:
+        gains, count = core_gains(table, base)
+        mean, error = mean_error(list(gains.values()))
+        cells = (len(gains), count, f"{mean:+.4f}", f"{error:.4f}", f"{student(mean, error):+.2f}")
+        return "\t".join(map(str, (size, other, source, *cells, f"{DETECTABLE * error:.4f}")))
+
     for size, table in sorted(sizes.items()):
         for other in (REFERENCE, LIFTED):
-            if size in (REFERENCE, other) or other not in tables:
+            if size in tables or other not in tables:
                 continue
-            gains, count = core_gains(table, tables[other])
-            mean, error = mean_error(list(gains.values()))
-            cells = (len(gains), count, f"{mean:+.4f}", f"{error:.4f}", f"{student(mean, error):+.2f}")
-            gain.append("\t".join(map(str, (size, other, *cells, f"{DETECTABLE * error:.4f}"))))
+            gain.append(row(size, other, "run", table, tables[other]))
         if size in tables:
             held = {r["core"]: r["value"] for r in tables[size].cores}
             printed = {tuple(r[k] for k in KEY): r["peak_score"] for r in tables[size].injections}
             maxima = sum(held.get(r["core"]) == r["value"] for r in table.cores)
             equal = sum(printed.get(tuple(r[k] for k in KEY)) == r["peak_score"] for r in table.injections)
             control.append("\t".join(map(str, (size, len(table.cores), maxima, len(table.injections), equal))))
+    cores = {r["core"] for size, table in sizes.items() if size not in tables for r in table.cores}
+    for size, table in sorted(tables.items()):
+        if size == REFERENCE or REFERENCE not in tables or not cores:
+            continue
+        here = table._replace(cores=[r for r in table.cores if r["core"] in cores])
+        gain.append(row(size, REFERENCE, "retained", here, tables[REFERENCE]))
     return {"pilot-gain.tsv": "\n".join(gain) + "\n", "pilot-controls.tsv": "\n".join(control) + "\n"}
 
 

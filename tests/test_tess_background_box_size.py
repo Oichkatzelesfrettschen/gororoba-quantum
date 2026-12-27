@@ -529,7 +529,7 @@ class SizeRule(unittest.TestCase):
         outside = {(5, 15): (0.09, 0.01), (7, 15): (0.04, 0.01), (5, 7): (0.05, 0.01)}
         self.assertEqual(bbs.choose(outside), 7)
         self.assertEqual(bbs.choose({(5, 15): (0.09, 0.01)}), 15)
-        self.assertEqual(bbs.FAMILY, (7, 9, 11, 13))
+        self.assertEqual(bbs.FAMILY, (7, 9, 11))
         rows = [line.split("\t") for line in bbs.paired(bbs.load(TABLES)).splitlines()]
         column = rows[0].index("in_family")
         self.assertEqual(
@@ -663,7 +663,7 @@ class Pilot(unittest.TestCase):
             )
             gain = (pilot / "pilot-gain.tsv").read_text().splitlines()
             self.assertEqual(gain[0].split("\t"), list(bbs.PILOT_COLUMNS))
-            self.assertEqual(gain[1:], ["13\t15\t2\t2\t+1.5000\t0.5000\t+3.00\t1.2430"])
+            self.assertEqual(gain[1:], ["13\t15\trun\t2\t2\t+1.5000\t0.5000\t+3.00\t1.2430"])
             self.assertEqual((pilot / "pilot-controls.tsv").read_text().splitlines()[1:], ["15\t2\t2\t2\t2"])
             (pilot / "injections-grid7-b15.tsv").write_text(
                 (pilot / "injections-grid7-b15.tsv").read_text().replace("6.000", "6.001")
@@ -677,6 +677,29 @@ class Pilot(unittest.TestCase):
                 self.assertRaisesRegex(SystemExit, "pilot-controls"),
             ):
                 bbs.main()
+
+    def test_a_retained_size_is_read_on_the_cores_of_the_run_alone(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            out, tables = Path(scratch) / "out", Path(scratch) / "tables"
+            tables.mkdir()
+            self.reference(tables)
+            lifted = [f"{6 * math.e:.6f}", f"{7 * math.e**2:.6f}", f"{8 * math.e**3:.6f}"]
+            rows = [place(100, 50, lifted[0]), place(400, 60, lifted[1]), place(700, 60, lifted[2])]
+            text = "\t".join((*bbs.KEY, "peak_score")) + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows)
+            (tables / "injections-grid7-b7.tsv").write_text(text)
+            (tables / "reverse-core-maxima-b7.tsv").write_text((tables / "reverse-core-maxima-b15.tsv").read_text())
+            for name in ("thresholds-b7.tsv", "peaks-b7.tsv"):
+                (tables / name).write_text("shell\tR_s\n")
+            self.search(out, "V4b13", math.e)
+            with mock.patch("builtins.print"):
+                with mock.patch.object(sys, "argv", ["x", "subset", str(out), "V4b13", str(tables), "13"]):
+                    bbs.main()
+                with mock.patch.object(sys, "argv", ["x", "pilot", str(tables)]):
+                    bbs.main()
+            gain = (tables / "pilot" / "pilot-gain.tsv").read_text().splitlines()[1:]
+            # The run holds cores 0,0 and 1,0; the third core of the retained table, with a gain of 3, stays out.
+            self.assertEqual(gain[-1], "7\t15\tretained\t2\t2\t+1.5000\t0.5000\t+3.00\t1.2430")
+            self.assertEqual([line.split("\t")[:3] for line in gain[:-1]], [["13", "15", "run"], ["13", "7", "run"]])
 
     def test_subset_refuses_an_output_without_a_pass(self) -> None:
         with tempfile.TemporaryDirectory() as scratch, self.assertRaisesRegex(ValueError, "grid7"):
