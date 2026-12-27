@@ -377,13 +377,14 @@ def test_reversed_path_keeps_place_and_rate_and_turns_the_rest():
 
 def test_each_target_draws_its_bodies_from_its_own_seed():
     def drawn(field):
-        geo = argparse.Namespace(field=field, member=lambda distance, radial: (distance, radial))
+        geo = argparse.Namespace(field=field, near=20.0, far=60.0, member=lambda distance, radial: (distance, radial))
         return [(c, tuple(o), tuple(r), s) for c, o, r, s in z.bodies_for(geo, z.MAGNITUDES[1])]
 
     require(len(drawn("ccd4")) == z.BODIES)
     require(drawn("ccd4") == drawn("ccd4"))
     require(drawn("target") == drawn("xv50"))
     require(not {b[1] for b in drawn("ccd4")} & {b[1] for b in drawn("target")})
+    require(not {b[1] for b in drawn("far")} & {b[1] for b in drawn("ccd4")})
 
 
 def test_cells_do_not_touch_the_home_disc():
