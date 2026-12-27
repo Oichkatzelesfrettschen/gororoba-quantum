@@ -5520,6 +5520,26 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/retained_contrasts.py --check docs/evidence/retained-contrast-controls/projection.json",
+      "name": "core-retained-contrast-projection",
+      "seconds": 1,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/projection.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_crossed.py --check docs/evidence/retained-contrast-controls/kingston-crossed.json",
+      "name": "core-kingston-crossed-placement",
+      "seconds": 180,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/kingston-crossed.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error docs/evidence/cd-bracketing-depth/bracketing_depth.py --check",
       "name": "core-cd-bracketing-depth",
       "seconds": 14.3,
