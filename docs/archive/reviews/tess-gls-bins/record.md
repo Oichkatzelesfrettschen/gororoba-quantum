@@ -8,6 +8,7 @@ the arrays, the manifest maps each file, the README says no more than the code, 
 | `agy`, Neon high | 85e647b39 | 6 | fix first |
 | Advisor | e3165029c and its merge of main | 3 | hold until resolved |
 | opencode `iceman-contributor-free` | the head that gates the replay | 5 | fix first |
+| Codex, hosted round | 6c84f8e6c | 1 | one finding |
 
 | Finding | Disposition |
 |---|---|
@@ -23,3 +24,4 @@ the arrays, the manifest maps each file, the README says no more than the code, 
 | opencode: a malformed manifest line ends in a traceback | Fixed: reported as a failure |
 | opencode: run settings in the README are not replayed | Fixed: the README says that they come from the result pages |
 | opencode: the self-test is no proof of completeness | Accepted: it lists its cases and claims no more |
+| Codex: the self-test runs its cases in a serial loop | Fixed: cases and track tables run through `parallel.ordered_map` |

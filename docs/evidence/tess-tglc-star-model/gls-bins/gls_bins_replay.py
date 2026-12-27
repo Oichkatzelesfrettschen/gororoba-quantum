@@ -23,6 +23,8 @@ sys.path.insert(0, str(HERE.parent))
 
 import gls_forced_recovery as gls  # noqa: E402
 
+parallel = gls.parallel
+
 BASELINE = ("39/gls.npz", "66/gls.npz", "19/gls.npz", "59/gls.npz", "73/gls.npz")
 SCORES = {
     "gls-robust/heldout.tsv": ("12/gls.npz", "104/gls.npz"),
@@ -82,6 +84,16 @@ def same(a: str, b: str) -> bool:
         return a == b
 
 
+def track_table_agrees(item: tuple[Path, str, Path]) -> bool:
+    """Rewrite one track table from its array and compare it with the published one."""
+    study, table, array = item
+    with tempfile.TemporaryDirectory() as scratch, np.load(array) as arrays:
+        captured(gls.write_table, Path(scratch) / "t.tsv", arrays["amplitudes"], arrays["variances"])
+        a, b = rows((Path(scratch) / "t.tsv").read_text()), rows((study / table).read_text())
+    cells = [(x, y) for p, q in zip(a, b, strict=False) for x, y in zip(p, q, strict=False)]
+    return [len(r) for r in a] == [len(r) for r in b] and all(same(x, y) for x, y in cells)
+
+
 def check(study: Path) -> list[str]:
     """Return the failures of the study directory; an empty list is a pass."""
     here, failures, by_source, listed = study / "gls-bins", [], {}, set()
@@ -134,15 +146,11 @@ def check(study: Path) -> list[str]:
         text = text.replace(str(by_source[source]), source)
     if text != (study / COMBINED).read_text():
         failures.append(COMBINED)
-    with tempfile.TemporaryDirectory() as scratch:
-        for table, source in track_tables().items():
-            used.add(source)
-            with np.load(by_source[source]) as arrays:
-                captured(gls.write_table, Path(scratch) / "t.tsv", arrays["amplitudes"], arrays["variances"])
-            a, b = rows((Path(scratch) / "t.tsv").read_text()), rows((study / table).read_text())
-            cells = [(x, y) for p, q in zip(a, b, strict=False) for x, y in zip(p, q, strict=False)]
-            if [len(r) for r in a] != [len(r) for r in b] or not all(same(x, y) for x, y in cells):
-                failures.append(table)
+    tracks = track_tables()
+    used |= set(tracks.values())
+    items = [(study, table, by_source[source]) for table, source in tracks.items()]
+    agree = parallel.ordered_map(track_table_agrees, items, min_items=2)
+    failures += [table for table, ok in zip(tracks, agree, strict=True) if not ok]
     failures += [f"{s} is read by no table" for s, p in by_source.items() if p.suffix == ".npz" and s not in used]
     checked = set(track_tables())
     failures += [f"{n} is read by no check" for n in listed if n.endswith(".tsv") and f"gls-bins/{n}" not in checked]
@@ -168,8 +176,8 @@ def relist(study: Path, name: str) -> None:
     manifest.write_text("".join("\t".join(line) + "\n" for line in lines))
 
 
-def self_test() -> int:
-    """Require every damaged copy to fail."""
+def mutants() -> dict:
+    """Name each way to damage a copy of the study."""
 
     def cut(study):
         path = study / "gls-robust/spent.tsv"
@@ -215,7 +223,7 @@ def self_test() -> int:
         path = study / "gls-bins/ed138-39-gls-tmax3.npz"
         path.write_bytes(path.read_bytes()[:-1] + b"x")
 
-    mutants = {
+    return {
         "a table cut to one row": cut,
         "a table replaced by another": swap,
         "amplitudes rescaled": lambda s: rewrite(s, "ed138-12-gls.npz", scale),
@@ -229,17 +237,25 @@ def self_test() -> int:
         "a byte changed": damaged,
         "an unlisted file": lambda s: shutil.copyfile(s / "gls-bins/ed138-12-gls.npz", s / "gls-bins/extra.npz"),
     }
-    missed = 0
-    for label, damage in mutants.items():
-        with tempfile.TemporaryDirectory() as scratch:
-            study = Path(scratch)
-            for part in ("gls-bins", "gls-robust", "gls-gap", "gls-flux", "gls-walsh", "gls-window"):
-                shutil.copytree(HERE.parent / part, study / part)
-            damage(study)
-            found = check(study)
-        print(f"{'caught' if found else 'MISSED'}: {label}")
-        missed += not found
-    return 1 if missed else 0
+
+
+def refused(label: str) -> bool:
+    """Damage a temporary copy in the named way and report whether the replay fails on it."""
+    with tempfile.TemporaryDirectory() as scratch:
+        study = Path(scratch)
+        for part in ("gls-bins", "gls-robust", "gls-gap", "gls-flux", "gls-walsh", "gls-window"):
+            shutil.copytree(HERE.parent / part, study / part)
+        mutants()[label](study)
+        return bool(check(study))
+
+
+def self_test() -> int:
+    """Require every damaged copy to fail."""
+    labels = list(mutants())
+    caught = parallel.ordered_map(refused, labels, min_items=2)
+    for label, ok in zip(labels, caught, strict=True):
+        print(f"{'caught' if ok else 'MISSED'}: {label}")
+    return 0 if all(caught) else 1
 
 
 def main() -> int:
