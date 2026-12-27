@@ -1,0 +1,397 @@
+{
+ "kernel_sha256": "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2",
+ "sources": {
+  "docs/evidence/tess-tglc-star-model/blind_s19_candidate_family.py": "048e100d3d81cdd87ed2789bad26d8abc555bea14131ee6b120ce0ea07c071fe",
+  "docs/evidence/tess-tglc-star-model/blind_s19_ccd4_seasons.py": "51adff0a87a2f5510957f110cc6dc594245e220b15f69e6000ae5e720da0f4d3",
+  "docs/evidence/tess-tglc-star-model/blind_s19_cross_data.py": "af324902adb8994e6e335c692c13524822afbbd7927b90d36b76b88e26474033",
+  "docs/evidence/tess-tglc-star-model/known-body-gate/mpc_uncertainty.py": "3fbeb1f83e38f563b107d7b7369185193ad188c8e4f69d9a1636c1570dfb8b4e",
+  "docs/evidence/tess-tglc-star-model/search-limits/known_bodies_by_limit.py": "de7134289ade91dc24ab7eb28b18fe80ce55ace9c9b276d145d3dfb97c8363fe",
+  "gororoba_quantum/tess/operator_factorization.py": "99ae8d255f4155bd33dd749a29caff08319c5261b307edf4fd7d65b166d403c4"
+ },
+ "solver_px": {
+  "cross_data.kepler": 1.9263535438394446e-12,
+  "ccd4_seasons.kepler": 1.9226021214986074e-12,
+  "candidate_family.propagate": 7.727885125356298e-10,
+  "mpc_uncertainty.propagate": 6.979045701039945e-11,
+  "known_bodies_by_limit.kepler_state": 1.9305219840386453e-10,
+  "operator_factorization._rk4_integrate_kepler": 1.7363782480437702e-10
+ },
+ "models": [
+  {
+   "distance_au": 33.0,
+   "radial_fraction": -0.5,
+   "raw_heliocentric_px": {
+    "19": 9.750034851306952e-05,
+    "59": 1.3350496173012536,
+    "73": 2.7015768680215246
+   },
+   "raw_barycentric_px": {
+    "19": 2.201909971050063e-07,
+    "59": 0.00239968015719552,
+    "73": 0.003878625702707214
+   },
+   "absorbed_px": {
+    "19": 0.11725488465797324,
+    "59": 0.0447044874466306,
+    "73": 0.08760761946894034
+   },
+   "distance_shift_percent": 0.19041246048312477,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 33.0,
+   "radial_fraction": 0.0,
+   "raw_heliocentric_px": {
+    "19": 9.744061827823409e-05,
+    "59": 1.270228119048254,
+    "73": 2.5253454722622726
+   },
+   "raw_barycentric_px": {
+    "19": 2.2022144091334565e-07,
+    "59": 0.0021192335892405985,
+    "73": 0.003335863200967324
+   },
+   "absorbed_px": {
+    "19": 0.12024226310274636,
+    "59": 0.04623284554672245,
+    "73": 0.09001079029676835
+   },
+   "distance_shift_percent": 0.19733145726150703,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 33.0,
+   "radial_fraction": 0.5,
+   "raw_heliocentric_px": {
+    "19": 9.738096117398714e-05,
+    "59": 1.211315406043795,
+    "73": 2.370308970499222
+   },
+   "raw_barycentric_px": {
+    "19": 2.2052387889885448e-07,
+    "59": 0.0018847103241790817,
+    "73": 0.0028984246815355933
+   },
+   "absorbed_px": {
+    "19": 0.12293749435532832,
+    "59": 0.04887579996891038,
+    "73": 0.0925417021223323
+   },
+   "distance_shift_percent": 0.20377032385385796,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 36.3,
+   "radial_fraction": -0.5,
+   "raw_heliocentric_px": {
+    "19": 8.867293295135265e-05,
+    "59": 1.2231605542490103,
+    "73": 2.468404229454919
+   },
+   "raw_barycentric_px": {
+    "19": 1.403341098738588e-07,
+    "59": 0.0014874926219318862,
+    "73": 0.0023848886245535737
+   },
+   "absorbed_px": {
+    "19": 0.11289532222456775,
+    "59": 0.04152858899634605,
+    "73": 0.08333479570569165
+   },
+   "distance_shift_percent": 0.2014975397158114,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 36.3,
+   "radial_fraction": 0.0,
+   "raw_heliocentric_px": {
+    "19": 8.862577319444713e-05,
+    "59": 1.1706944655254188,
+    "73": 2.326115855889535
+   },
+   "raw_barycentric_px": {
+    "19": 1.4021996575082864e-07,
+    "59": 0.001337760738029451,
+    "73": 0.0020990272672744043
+   },
+   "absorbed_px": {
+    "19": 0.11540223030052403,
+    "59": 0.04313621252325754,
+    "73": 0.08539568903686907
+   },
+   "distance_shift_percent": 0.2077364084298816,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 36.3,
+   "radial_fraction": 0.5,
+   "raw_heliocentric_px": {
+    "19": 8.857866464722151e-05,
+    "59": 1.1224959505798706,
+    "73": 2.1991399189902148
+   },
+   "raw_barycentric_px": {
+    "19": 1.4038667146285506e-07,
+    "59": 0.001209101607855274,
+    "73": 0.0018602257129852401
+   },
+   "absorbed_px": {
+    "19": 0.11769781129327613,
+    "59": 0.0455373065711018,
+    "73": 0.08754708047250166
+   },
+   "distance_shift_percent": 0.21359018178774836,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 60.0,
+   "radial_fraction": -0.5,
+   "raw_heliocentric_px": {
+    "19": 5.3620931109371156e-05,
+    "59": 0.756625203821935,
+    "73": 1.5110353423280973
+   },
+   "raw_barycentric_px": {
+    "19": 1.2968893725411451e-08,
+    "59": 0.00012464610313021448,
+    "73": 0.0001952563174665926
+   },
+   "absorbed_px": {
+    "19": 0.09108035038163959,
+    "59": 0.029426171289550756,
+    "73": 0.06419931124821397
+   },
+   "distance_shift_percent": 0.2666387428446937,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 60.0,
+   "radial_fraction": 0.0,
+   "raw_heliocentric_px": {
+    "19": 5.3607449663483434e-05,
+    "59": 0.7404422790208557,
+    "73": 1.4676472612461917
+   },
+   "raw_barycentric_px": {
+    "19": 1.2962157256108992e-08,
+    "59": 0.00011859287831594911,
+    "73": 0.00018390922618095082
+   },
+   "absorbed_px": {
+    "19": 0.09207047960051212,
+    "59": 0.030607862798928714,
+    "73": 0.06505705654800409
+   },
+   "distance_shift_percent": 0.2702748910623054,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 60.0,
+   "radial_fraction": 0.5,
+   "raw_heliocentric_px": {
+    "19": 5.3593973820409016e-05,
+    "59": 0.7249357492149308,
+    "73": 1.4266759453669138
+   },
+   "raw_barycentric_px": {
+    "19": 1.2954709114347291e-08,
+    "59": 0.0001129538583492196,
+    "73": 0.0001734756669110267
+   },
+   "absorbed_px": {
+    "19": 0.09301924490601715,
+    "59": 0.03190750469276522,
+    "73": 0.0659280153714897
+   },
+   "distance_shift_percent": 0.2737818314359819,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 110.0,
+   "radial_fraction": -0.5,
+   "raw_heliocentric_px": {
+    "19": 2.918642808318331e-05,
+    "59": 0.4163974501892803,
+    "73": 0.8266230694971987
+   },
+   "raw_barycentric_px": {
+    "19": 6.615091929251581e-10,
+    "59": 5.886721183801191e-06,
+    "73": 8.912351109232932e-06
+   },
+   "absorbed_px": {
+    "19": 0.0687706416643705,
+    "59": 0.02081140440076775,
+    "73": 0.046662260993411205
+   },
+   "distance_shift_percent": 0.3649844314327355,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 110.0,
+   "radial_fraction": 0.0,
+   "raw_heliocentric_px": {
+    "19": 2.91834674697335e-05,
+    "59": 0.41271190525193346,
+    "73": 0.8168137037038945
+   },
+   "raw_barycentric_px": {
+    "19": 6.615698595893787e-10,
+    "59": 5.769528229428857e-06,
+    "73": 8.702373514620723e-06
+   },
+   "absorbed_px": {
+    "19": 0.06906060396563887,
+    "59": 0.021315872958031723,
+    "73": 0.04691785773372941
+   },
+   "distance_shift_percent": 0.3667458595818296,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 110.0,
+   "radial_fraction": 0.5,
+   "raw_heliocentric_px": {
+    "19": 2.918050639626233e-05,
+    "59": 0.40909101151724825,
+    "73": 0.8072343509565528
+   },
+   "raw_barycentric_px": {
+    "19": 6.611360829603182e-10,
+    "59": 5.655691704534918e-06,
+    "73": 8.499454803981146e-06
+   },
+   "absorbed_px": {
+    "19": 0.0693430381940903,
+    "59": 0.02182939742807419,
+    "73": 0.04717455872147714
+   },
+   "distance_shift_percent": 0.368463739796554,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 200.0,
+   "radial_fraction": -0.5,
+   "raw_heliocentric_px": {
+    "19": 1.6027107563187294e-05,
+    "59": 0.2296826746814883,
+    "73": 0.45485224112894035
+   },
+   "raw_barycentric_px": {
+    "19": 3.280615660201777e-11,
+    "59": 2.8008556874566256e-07,
+    "73": 4.089231371067558e-07
+   },
+   "absorbed_px": {
+    "19": 0.050523823205360266,
+    "59": 0.015319249760796568,
+    "73": 0.03314860830091603
+   },
+   "distance_shift_percent": 0.4824710722414416,
+   "fit_bound": false,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 200.0,
+   "radial_fraction": 0.0,
+   "raw_heliocentric_px": {
+    "19": 1.602644341604166e-05,
+    "59": 0.22884484725125015,
+    "73": 0.4526291103527253
+   },
+   "raw_barycentric_px": {
+    "19": 3.3522158293096085e-11,
+    "59": 2.7783224834454245e-07,
+    "73": 4.051335447937866e-07
+   },
+   "absorbed_px": {
+    "19": 0.05058441120821037,
+    "59": 0.01549275885278894,
+    "73": 0.03320766786269854
+   },
+   "distance_shift_percent": 0.4830893560874294,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  },
+  {
+   "distance_au": 200.0,
+   "radial_fraction": 0.5,
+   "raw_heliocentric_px": {
+    "19": 1.6025780207579925e-05,
+    "59": 0.22801310974395783,
+    "73": 0.4504276045211824
+   },
+   "raw_barycentric_px": {
+    "19": 3.368251262520603e-11,
+    "59": 2.756045634991134e-07,
+    "73": 4.013945237480172e-07
+   },
+   "absorbed_px": {
+    "19": 0.0506447420899091,
+    "59": 0.015664695700010958,
+    "73": 0.03326453152252719
+   },
+   "distance_shift_percent": 0.4837037316120174,
+   "fit_bound": true,
+   "sun_control_au": 7.530814609068233e-05
+  }
+ ],
+ "known_body": {
+  "body": "2018 PO175",
+  "distance_au": 39.41424116331596,
+  "absorbed_px": {
+   "19": 0.10595957281066187,
+   "59": 0.05427058187005082,
+   "73": 0.07835398762786693
+  },
+  "distance_shift_percent": 0.2011685257747864,
+  "fit_bound": true,
+  "horizons": {
+   "body-t0": {
+    "target": "Target body name: (2018 PO175) {source: DASTCOM}",
+    "sha256": "8a29643b01ddf65d48156f49a3ab908c2d0db67539d6fc6cd86113131353e7f5"
+   },
+   "tess-t0": {
+    "target": "Target body name: TESS (spacecraft) (-95) {source: TESS_merged}",
+    "sha256": "93959d49b6d84601b449456593b2b7f249c4ea7b175c07c44f08e8c9f3943994"
+   },
+   "body-19": {
+    "target": "Target body name: (2018 PO175) {source: DASTCOM}",
+    "sha256": "2f632ae859837ad406b4be13b87520295db3b5d7a63e9b32864f974e62eb4998"
+   },
+   "tess-19": {
+    "target": "Target body name: TESS (spacecraft) (-95) {source: TESS_merged}",
+    "sha256": "c3988e381f6c5f90c2b32a42a714aae2d52848fab59f84b9d58e0c907f6c1830"
+   },
+   "body-59": {
+    "target": "Target body name: (2018 PO175) {source: DASTCOM}",
+    "sha256": "d2999cf5e87dadbf3866d2629e01e11b171687e9b4843e12dd86b5ae2abc6bcc"
+   },
+   "tess-59": {
+    "target": "Target body name: TESS (spacecraft) (-95) {source: TESS_merged}",
+    "sha256": "659cfc90fd20a338bcfc83264880afe28190a7cd279e1e64866703788d304dd6"
+   },
+   "body-73": {
+    "target": "Target body name: (2018 PO175) {source: DASTCOM}",
+    "sha256": "0729d7961ba7b4537a755f1ff001fb6bd4166635d90d928e7b6ba0b2e91ce91b"
+   },
+   "tess-73": {
+    "target": "Target body name: TESS (spacecraft) (-95) {source: TESS_merged}",
+    "sha256": "e6ddba58a442d278bcf5cb5ef52567bbee6db146d392c9d80c48c16bad4b72c3"
+   }
+  }
+ },
+ "ephemeris_arcsec_at_30_au": 0.00040885503187982236
+}

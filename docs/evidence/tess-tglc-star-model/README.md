@@ -513,6 +513,8 @@ describes the boundary tests and the limits of the comparison.
 
 [Prior search methods](prior-search-methods.md) reads six papers and four packages against the search: the segment agreement test and edge veto of Han et al. (2026), a low-rank scattered-light model, a trajectory metric that sets grid spacing, a catalog search in stages, an efficiency function in the form survey simulators read, and Lambert linking, each as a proposed use with its refuting test.
 
+[Propagator models](propagator-models/RESULT.md) compares six hand-written two-body solvers and the two frame models with an n-body path: the solvers agree to 1e-9 pixel, a heliocentric orbit carried from sector 19 to 73 misses by 2.2 to 2.5 pixels at 36.3 au, and the cross-sector family absorbs that to 0.12 pixel at the price of a distance 0.2 percent too large ([prediction](propagator-models/PREDICTIONS.md)).
+
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 
 The [registration census](registration-support.md) gives the check-star
