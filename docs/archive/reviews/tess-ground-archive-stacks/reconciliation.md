@@ -98,3 +98,5 @@ The reader recomputed bars, counts, quartiles and tail probabilities from the re
 | 5. The reversed null and the two dropped attempts are left out | fixed |
 
 Hosted round (head c0d08a38c): one finding, that the control computes its nights one after another. Fixed: they go through `parallel.ordered_map`, with the same output.
+
+A last read by the same reader (head 5ae5766be) recomputed every number and asked for four changes of wording, all made: the reach of the trials on each axis, the source and the color assumption of the magnitude scale, the uncovered faint end, and the mild nights of the control.
