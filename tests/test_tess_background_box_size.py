@@ -986,6 +986,46 @@ class KnownBodyCondition(unittest.TestCase):
             self.assertEqual((seven["places"], seven["read"], seven["kept"]), ("4096", read_places, kept))
 
 
+@pytest.mark.audit
+class ThirdCcd(unittest.TestCase):
+    """Camera 3, CCD 2: the retained tables of records 21 and 22 against their inputs."""
+
+    folder = TABLES.with_name("tables-cam3-ccd2")
+
+    def test_the_rule_takes_seven_and_no_injection_lacks_a_score(self) -> None:
+        tables = bbs.rule_sizes(self.folder)
+        self.assertEqual((self.folder / "paired-core.tsv").read_text(), bbs.paired(tables))
+        self.assertEqual((self.folder / "paired-missing.tsv").read_text(), bbs.missing(tables))
+        rows = [line.split("\t") for line in bbs.paired(tables).splitlines()]
+        named = {row[0]: dict(zip(rows[0], row, strict=True)) for row in rows[1:]}
+        self.assertEqual([size for size, row in named.items() if row["chosen"] == "True"], ["7"])
+        self.assertEqual([named[s]["net_gain"] for s in ("7", "9", "11")], ["+0.0298", "+0.0182", "+0.0105"])
+        self.assertEqual((named["7"]["t"], named["7"]["t_over_larger"]), ("+3.72", "+2.28"))
+        lacking = [line.split("\t")[3:6] for line in bbs.missing(tables).splitlines()[1:]]
+        self.assertEqual(lacking, [["0", "0", "0"]] * 5)
+
+    def test_the_census_names_no_body_and_the_lattice_keeps_three_in_four_at_seven(self) -> None:
+        census = self.folder.parents[1] / "blind-s19-cam3-ccd2" / "known-bodies.tsv"
+        self.assertEqual(len(census.read_text().splitlines()), 1)
+        self.assertEqual(len((self.folder / "known-body-condition.tsv").read_text().splitlines()), 1)
+        chance = [line.split("\t") for line in (self.folder / "known-body-chance.tsv").read_text().splitlines()[1:]]
+        self.assertEqual(
+            [(row[0], row[2], row[4]) for row in chance], [("11", "97", "91"), ("9", "97", "84"), ("7", "97", "73")]
+        )
+
+    def test_the_controls_of_the_run(self) -> None:
+        tiles = [line.split("\t") for line in (self.folder / "star-model-tiles.tsv").read_text().splitlines()[1:]]
+        self.assertEqual([row[0] for row in tiles], [str(k) for k in range(225)])
+        self.assertEqual({(row[4], row[5]) for row in tiles}, {("0", "True")})
+        self.assertEqual((self.folder / "pilot-controls.tsv").read_text().splitlines()[1], "15\t1\t1\t4\t4")
+        for size, limit in ((15, 6.825), (11, 7.2022), (9, 7.1595), (7, 7.2025)):
+            maxima = [
+                line.split("\t") for line in (self.folder / f"reverse-core-maxima-b{size}.tsv").read_text().splitlines()
+            ]
+            column = maxima[0].index("value")
+            self.assertEqual(max(float(row[column]) for row in maxima[1:]), limit)
+
+
 class PeakTables(unittest.TestCase):
     def test_largest_peaks_and_core_maxima_order_values_as_numbers(self) -> None:
         with tempfile.TemporaryDirectory() as scratch:

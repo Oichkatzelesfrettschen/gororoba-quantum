@@ -1,9 +1,9 @@
-# Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size stays open between 7 and 9 pixels
+# Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size rule takes 7 by 7 on three CCDs and proposes none, by its known-body condition
 
 Records: [PREDICTION.md](PREDICTION.md) (twenty-two records with their times; records 1 to 11 and 13 to 16 were not committed before
-their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, record 19 before the 9 by 9 output of CCD 4 it reads, and record 20 before the sixteen-core run began, with an amendment pushed while it ran; record 21 is committed before the frames of its CCD were binned). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
+their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, record 19 before the 9 by 9 output of CCD 4 it reads, and record 20 before the sixteen-core run began, with an amendment pushed while it ran; record 21 is committed before the frames of its CCD were binned, and record 22 before the census and the forward passes it reads). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
 [fixed_track_reads.py](fixed_track_reads.py). Engine: the variants V4b5 to V4b21 of [blind_search_ccd.py](../blind_search_ccd.py), V4
-with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1. Evidence class:
+with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1, and for records 21 and 22 camera 3 (their section names its card and engine). Evidence class:
 measured, RTX 4090 workstation, engine at sha256 bfcf3c540f0f3a53 with the box half-width replaced at run time (see "The named
 variants").
 
@@ -547,6 +547,72 @@ injections that print a positive score at both sizes (of 64):
   measured slope of 0.69 that accounts for +0.007 of the +0.030 by which the sixteen exceed the rest on CCD 3 and for
   -0.013 of the -0.040 on CCD 4.
 
+## A third CCD on another camera (records 21 and 22)
+
+Sector 19, camera 3, CCD 2: 1,155 frames in 194 bins, declination 75.5 to 88.75 degrees, the celestial pole 212 rows off the
+chip. Evidence class: measured, RTX 4070 Ti, engine at sha256 7309f6544d8c4ee6 with `--camera 3 --ccd 2`. Tables:
+[tables-cam3-ccd2](tables-cam3-ccd2/paired-core.tsv), with the log of the run in
+[run-log.txt](tables-cam3-ccd2/run-log.txt). No command of this study had read the CCD before record 21.
+
+Controls of record 21:
+
+- **Camera 1 is unchanged.** One core of CCD 4 at 15 by 15 gives the retained core maximum and the four retained injection
+  scores to every printed digit ([pilot-controls.tsv](tables-cam3-ccd2/pilot-controls.tsv)), under the engine at the start of
+  the run and again under the files the searches used, after the two repairs below.
+- **The star model covers the CCD.** 225 of 225 tiles are whole on 194 bins and no bin of a tile lies under the rank cutoff
+  ([star-model-tiles.tsv](tables-cam3-ccd2/star-model-tiles.tsv); the smallest margin is 2,030 times the cutoff). A restart
+  of the run truncated the log that held these lines, so they come from a second run of the stage into a scratch folder;
+  each of its tiles equals the tile of the first run in every value. The three smallest injection scores at 15 and at 7
+  pixels were seen before those lines were complete; the gain was read after them.
+- **The faint factors suit the camera, at the ceiling of the control.** 256 of 256 injections print a score at every size
+  (249 on CCD 3 and 227 on CCD 4 at 15 by 15). The smallest scores are 4.75 at 15 by 15 and 5.88 at 7 by 7, so this CCD tests
+  the gain away from the end of the peak lists and says nothing of injections near it.
+
+| Box | net gain | error | t | over the next larger box | t |
+|---|---|---|---|---|---|
+| 7 | +0.0298 | 0.0080 | 3.72 | +0.0116 over 9 | 2.28 |
+| 9 | +0.0182 | 0.0061 | 2.96 | +0.0078 over 11 | 2.16 |
+| 11 | +0.0105 | 0.0044 | 2.35 | | |
+
+Predictions of record 21 ([paired-core.tsv](tables-cam3-ccd2/paired-core.tsv),
+[rule-calibration.tsv](tables-cam3-ccd2/rule-calibration.tsv), [paired-missing.tsv](tables-cam3-ccd2/paired-missing.tsv)):
+
+- (a) held on both lines: the rule takes 7 by 7, and its gain of +0.0298 lies inside +0.015 to +0.065. Resampling the cores
+  takes 7 in 0.617 of 2,000 draws, 9 in 0.194, 11 in 0.120, and keeps 15 by 15 in 0.070.
+- (b) held: the gains at 7, 9 and 11 are positive and fall with the size, the order of CCDs 3 and 4.
+- (c) held, and could not fail as run: no injection lacks a score at any size, so t_floor equals t.
+- (d) held: the null by sign flips keeps 15 by 15 in 0.978 of its draws, and the null with no gain in 0.971.
+
+At the CCD's own R, the largest reversed peak (6.825, 7.202, 7.160 and 7.203 at 15, 11, 9 and 7 pixels, all in core
+(0, 5)), 240, 239, 240 and 244 of the 256 injections stand above it. The count lies near its ceiling and moves by four.
+
+Record 22, the known bodies ([known-body-condition.tsv](tables-cam3-ccd2/known-body-condition.tsv),
+[known-body-chance.tsv](tables-cam3-ccd2/known-body-chance.tsv), census in
+[known-bodies.tsv](../blind-s19-cam3-ccd2/known-bodies.tsv)):
+
+- The census asks 36 boxes and reads 291 rows; none is a body slower than 12 arcseconds an hour. (a) held. (b) held, and
+  could not fail once the census was empty: no body is read, and the condition is not evaluable on this CCD.
+- Both controls held: the threshold of the admission step equals the largest reversed core maximum at each size, and the
+  lattice of 4,096 places reads 97 of them, 2.4 percent.
+- (c) missed at 7 by 7: a place read keeps a peak at 11 by 11 in 0.938 (band: 0.90 or more), at 9 by 9 in 0.866 (0.75 to
+  0.90) and at 7 by 7 in 0.753, 73 of 97, against a band of 0.55 to 0.75. The value lies inside the 0.45 to 0.85 outside
+  of which the record counts it against the reading of the peak near 523746 (2014 UT114) as a peak-list effect.
+
+What follows. The rule takes 7 by 7 on three CCDs of two cameras, and it proposes no size: the known-body condition holds on
+CCD 4, is not evaluable on camera 3 CCD 2, and by its letter fails at 7 by 7 on CCD 3. 15 by 15 stays the search default,
+and a change of it is the owner's decision.
+
+The admission tables of the forward passes ([admission-b15.tsv](tables-cam3-ccd2/admission-b15.tsv) and the three beside
+it) label every forward peak above R a new candidate, because the census names no body to compare with; the label is no
+claim. One peak, at (213, 1966) at a trial distance of 77.8 au, stands above R at all four sizes (6.99, 7.35, 7.49 and 7.38
+against 6.83, 7.20, 7.16 and 7.20). The four sizes share one set of frames, the reversed tail expects 0.2 to 0.6 peaks at
+its level at each size, and on all three CCDs the largest peaks of the forward and of the reversed pass alike stand at the
+far trial distances (computed after the run, exploratory). It is reported as the largest forward peak of the CCD and no more.
+
+The run met two defects of the engine that camera 1 never reaches, each repaired with a test in this change: the admission
+step on a census without a row, and the Gaia cone of a tile whose reach passes 89 degrees of declination (tile 215, at
+declination 88.3). The searches ran with both repairs; cone boxes below that reach keep their bits.
+
 ## Which size
 
 Five readings stand, and this change makes none the search default.
@@ -564,8 +630,9 @@ Five readings stand, and this change makes none the search default.
   data of CCD 3; of the six values at T, the one at 9 by 9 on CCD 4 was predicted blind and the other five were computed after
   their data. A test holds both rows of sums and both readings of the rule to the retained tables.
 
-- **By the core-paired net gain, after the data: 7 by 7 on both CCDs.** The rule of record 20 takes it on each (section above), and
-  proposes a size only once a CCD read after that record, one of them on another camera or in another sector, takes the same one.
+- **By the core-paired net gain: 7 by 7 on three CCDs, and no proposal.** The rule of record 20 takes it on CCDs 3 and 4 after
+  their data and on camera 3 CCD 2 as record 21 predicted. The condition of a CCD on another camera is met; the known-body
+  condition, which fails at 7 by 7 on CCD 3 by its letter, is what withholds a proposal (the section on record 20).
 
 The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
 injected tracks at a threshold scaled by either null scale, 11 pixels recovers 1 or 2 more, and the sign tests of the first table
@@ -627,8 +694,8 @@ earlier revision, whose `faint` is the one committed:
 
 ## Limits
 
-- One sector, one camera, two CCDs. The injection test covers 15, 11, 9, 7 and 5 pixels on CCD 3 and 15, 9 and 7 on CCD 4
-  over 64 cores, and 13, 17, 19 and 21 on CCD 3 and 5, 11, 13 and 17 on CCD 4 over sixteen.
+- One sector, two cameras, three CCDs. The injection test covers 15, 11, 9, 7 and 5 pixels on CCD 3, 15, 9 and 7 on CCD 4
+  and 15, 11, 9 and 7 on camera 3 CCD 2 over 64 cores, and 13, 17, 19 and 21 on CCD 3 and 5, 11, 13 and 17 on CCD 4 over sixteen.
 - R is the single largest reversed peak of a CCD, so the recovered count at a size's own threshold moves with one value, and the two
   null scales are summaries of one reversed pass a size.
 - The law of record 19 takes the 64 core maxima as independent draws of one Gumbel law. The cores differ in their stars and the
