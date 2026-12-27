@@ -148,6 +148,47 @@ class Share(unittest.TestCase):
             ss.share_rows("x", rows[2:], held)
 
 
+def scored(kind: str, scores: list[float], core: str, column: int, robust: float | None = None) -> dict[str, str]:
+    row = peak(kind, scores, 0.0, column=column) | {"core": core}
+    row |= {f"error_{k + 1}": "0.1" for k in range(6)}
+    whole = sum(scores) / math.sqrt(ss.kappa() * 600.0)
+    return row | {"robust": repr(whole if robust is None else robust)}
+
+
+class Drop(unittest.TestCase):
+    def test_kappa_is_the_mean_square_of_a_clipped_unit_normal(self) -> None:
+        self.assertAlmostEqual(ss.kappa(), 0.7102, places=4)
+        self.assertAlmostEqual(ss.spread([0.0, 1.0, 2.0, 3.0, 100.0]), ss.MAD_TO_SIGMA * 1.0)
+
+    def test_the_score_of_a_read_with_and_without_the_third_segment(self) -> None:
+        whole, without, gap = ss.robust_pair(scored("injected", [10.0, 10.0, 40.0, 10.0, 10.0, 10.0], "0,0", 1))
+        self.assertAlmostEqual(whole, 90.0 / math.sqrt(ss.kappa() * 600.0))
+        self.assertAlmostEqual(without, 50.0 / math.sqrt(ss.kappa() * 500.0))
+        self.assertLess(gap, 1e-12)
+        self.assertAlmostEqual(
+            ss.robust_pair(scored("injected", [10.0] * 6, "0,0", 1, robust=1.0))[2], abs(whole * 60 / 90 - 1.0)
+        )
+
+    def test_the_gain_is_the_source_term_less_the_change_of_the_null_spread(self) -> None:
+        rows = []
+        for n, core in enumerate(("0,0", "1,0", "2,0")):
+            # Empty reads whose third segment carries the spread: r spreads by 1 + n, r' by a fifth of it.
+            for sign, column in ((-1.0, 10 * n), (0.0, 10 * n + 1), (1.0, 10 * n + 2)):
+                wide = sign * (1.0 + n)
+                rows.append(scored("displaced", [0.2 * wide, 0.0, 0.8 * wide, 0.0, 0.0, 0.0], core, column))
+            rows.append(scored("injected", [10.0] * 6, core, 10 * n + 5))
+        held = {(r["column"], r["row"], r["delta_au"]): 6.0 for r in rows if r["kind"] == "injected"}
+        cells = ss.drop_row("x", rows, held)
+        self.assertEqual(cells[:3], ("x", "9", "3"))
+        ratio = math.log(0.2 * math.sqrt(600.0 / 500.0))
+        term = math.log(50.0 / math.sqrt(500.0) / (60.0 / math.sqrt(600.0)))
+        self.assertEqual(cells[5:8], (f"{ratio:+.4f}", f"{term:+.4f}", f"{term - ratio:+.4f}"))
+        self.assertEqual(cells[8:], ("0.0000", "0.0000"))
+        faint = {key: 3.9 for key in held}
+        with self.assertRaises(SystemExit):
+            ss.drop_row("x", rows, faint)
+
+
 @pytest.mark.audit
 class RetainedSegmentSplit(unittest.TestCase):
     def test_the_table_is_the_recomputation_and_its_controls_hold(self) -> None:

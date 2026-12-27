@@ -95,6 +95,7 @@ SEGMENT_COLUMNS = (
     "delta_au",
     "printed",
     "snr",
+    "robust",
     "null_scale",
     "flux",
     "flux_error",
@@ -102,8 +103,9 @@ SEGMENT_COLUMNS = (
     *(f"error_{k}" for k in range(1, SEGMENTS + 1)),
     *(f"score_{k}" for k in range(1, SEGMENTS + 1)),
 )
-# A flux of the prepared images is of order 1e-6, so these columns are written with exponents.
-FLUX_COLUMNS = frozenset(c for c in SEGMENT_COLUMNS if c.startswith(("flux", "error_")))
+# A flux of the prepared images is of order 1e-6 and a score sum of order 1e6, so these columns are written with
+# exponents.
+FLUX_COLUMNS = frozenset(c for c in SEGMENT_COLUMNS if c.startswith(("flux", "error_", "score_")))
 Rows = list[dict[str, str]]
 
 

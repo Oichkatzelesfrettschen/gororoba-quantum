@@ -224,8 +224,10 @@ class Peaks(unittest.TestCase):
         self.assertEqual(
             (first["kind"], first["core"], first["printed"], first["snr"]), ("reverse", "1,0", "6.0001", "6.0000")
         )
-        self.assertEqual((first["score_3"], first["score_6"], first["flux_1"]), ("3.0000", "6.0000", "5.000000e-01"))
-        self.assertEqual((second["kind"], second["printed"], second["score_1"]), ("injected", "-", "0.5000"))
+        self.assertEqual(
+            (first["score_3"], first["score_6"], first["flux_1"]), ("3.000000e+00", "6.000000e+00", "5.000000e-01")
+        )
+        self.assertEqual((second["kind"], second["printed"], second["score_1"]), ("injected", "-", "5.000000e-01"))
         result.write_text("".join(json.dumps(line) + "\n" for line in [lines[0], lines[0]]))
         with self.assertRaises(SystemExit):
             fts.segment_table([result])

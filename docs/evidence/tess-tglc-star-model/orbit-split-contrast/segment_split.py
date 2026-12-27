@@ -2,6 +2,7 @@
 
 Usage: python segment_split.py table TABLES [--check]
        python segment_split.py share TABLES [--check]
+       python segment_split.py drop TABLES [--check]
 
 forced-tracks.tsv of a table folder of ../background-box-size holds, for each faint injection of a CCD and each
 box size, a read on the injected track at the injected pixel (kind injected) and one on the same track at an empty
@@ -18,6 +19,11 @@ N), the injected reads of snr LIKE_SCORE (set S) and, where held, the largest fo
 takes q, the share of the score sum of a track in the last third of the first orbit, and writes
 TABLES/segment-share.tsv, one row a CCD and set, and TABLES/segment-share-peaks.tsv, one row a forward peak above
 the largest reversed peak of its CCD with its q, the 95 percent point of S and the word of the registered rule.
+
+drop (sixth read) takes the robust score r of a read from its six score sums and weights and r' without segment
+THIRD, and writes TABLES/segment-drop.tsv, one row a CCD: the spread of r and of r' over the displaced reads, the
+median of ln(r' / r) over the injected reads of retained snr SOURCE_FLOOR or more, their difference D and its
+jackknife error over the cores.
 """
 
 from __future__ import annotations
@@ -59,6 +65,23 @@ SHARE_COLUMNS = (
     "median_x",
     "larger_x_than_s",
     "largest_snr_gap",
+)
+# The sixth read: the clip of the score, the retained snr of a source and the rounding of a robust score.
+CLIP = 1.345
+SOURCE_FLOOR = 4.0
+ROBUST_ROUNDING = 0.0005
+MAD_TO_SIGMA = 1.4826
+DROP_COLUMNS = (
+    "ccd",
+    "displaced",
+    "sources",
+    "spread",
+    "spread_without",
+    "ln_spread_ratio",
+    "source_term",
+    "gain",
+    "error",
+    "largest_robust_gap",
 )
 PEAK_COLUMNS = ("ccd", "core", "column", "row", "delta_au", "snr", "q", "s_95", "x", "word")
 COLUMNS = (
@@ -222,16 +245,88 @@ def quantile(values: list[float], q: float) -> float:
 def share_tables(box: Path = BOX) -> dict[str, str]:
     lines, peaks = ["\t".join(SHARE_COLUMNS)], ["\t".join(PEAK_COLUMNS)]
     for name, folder in FOLDERS.items():
-        first = oc.read(box / folder / "forced-tracks.tsv")
-        held = {
-            (r["column"], r["row"], r["delta_au"]): float(r["snr"])
-            for r in first
-            if r["kind"] == "injected" and int(r["box_px"]) == 15
-        }
+        held = retained_snr(box, folder)
         found, above = share_rows(name, oc.read(box / folder / "forced-segments.tsv"), held)
         lines.extend("\t".join(cells) for cells in found)
         peaks.extend("\t".join(cells) for cells in above)
     return {"segment-share.tsv": "\n".join(lines) + "\n", "segment-share-peaks.tsv": "\n".join(peaks) + "\n"}
+
+
+def kappa() -> float:
+    """The mean square of a unit normal clipped at CLIP, which scales the robust score."""
+    density = math.exp(-0.5 * CLIP**2) / math.sqrt(2.0 * math.pi)
+    tail = 0.5 * math.erfc(CLIP / math.sqrt(2.0))
+    return (1.0 - 2.0 * tail) - 2.0 * CLIP * density + 2.0 * CLIP**2 * tail
+
+
+def robust_pair(row: dict[str, str]) -> tuple[float, float, float]:
+    """r from the six score sums and weights, r' without segment THIRD, and the gap of r to the robust cell."""
+    scores = [float(row[f"score_{k}"]) for k in range(1, SEGMENTS + 1)]
+    weights = [e**-2 if math.isfinite(e := float(row[f"error_{k}"])) else 0.0 for k in range(1, SEGMENTS + 1)]
+    whole = sum(scores) / math.sqrt(kappa() * sum(weights))
+    rest = sum(weights) - weights[THIRD - 1]
+    without = (sum(scores) - scores[THIRD - 1]) / math.sqrt(kappa() * rest) if rest > 0.0 else math.nan
+    return whole, without, abs(whole - float(row["robust"]))
+
+
+def spread(values: list[float]) -> float:
+    middle = statistics.median(values)
+    return MAD_TO_SIGMA * statistics.median(abs(v - middle) for v in values)
+
+
+def drop_gain(empty: list[tuple[float, float]], sources: list[tuple[float, float]]) -> tuple[float, ...]:
+    """The spreads of r and r' over the empty reads, ln of their ratio, the source term and the gain D."""
+    wide, narrow = spread([a for a, _ in empty]), spread([b for _, b in empty])
+    term = statistics.median(math.log(b / a) for a, b in sources)
+    return wide, narrow, math.log(narrow / wide), term, term - math.log(narrow / wide)
+
+
+def drop_row(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]) -> tuple[str, ...]:
+    empty: dict[str, list[tuple[float, float]]] = {}
+    sources: dict[str, list[tuple[float, float]]] = {}
+    gaps = []
+    for row in rows:
+        if row["kind"] not in ("displaced", "injected"):
+            continue
+        whole, without, gap = robust_pair(row)
+        gaps.append(gap)
+        if math.isnan(without):
+            continue
+        if row["kind"] == "displaced":
+            empty.setdefault(row["core"], []).append((whole, without))
+        elif held[row["column"], row["row"], row["delta_au"]] >= SOURCE_FLOOR and whole > 0.0 and without > 0.0:
+            sources.setdefault(row["core"], []).append((whole, without))
+    if len(empty) < 2 or not sources:
+        raise SystemExit(f"{name}: too few displaced or injected reads")
+
+    def flat(group: dict[str, list[tuple[float, float]]], less: str | None = None) -> list[tuple[float, float]]:
+        return [pair for core, pairs in sorted(group.items()) if core != less for pair in pairs]
+
+    found = drop_gain(flat(empty), flat(sources))
+    cores = sorted(empty)
+    left = [drop_gain(flat(empty, core), flat(sources, core))[4] for core in cores]
+    center = statistics.fmean(left)
+    error = math.sqrt((len(cores) - 1) / len(cores) * sum((v - center) ** 2 for v in left))
+    counts = (str(len(flat(empty))), str(len(flat(sources))))
+    cells = (f"{found[0]:.4f}", f"{found[1]:.4f}", f"{found[2]:+.4f}", f"{found[3]:+.4f}", f"{found[4]:+.4f}")
+    return (name, *counts, *cells, f"{error:.4f}", f"{max(gaps):.4f}")
+
+
+def retained_snr(box: Path, folder: str) -> dict[tuple[str, str, str], float]:
+    first = oc.read(box / folder / "forced-tracks.tsv")
+    return {
+        (r["column"], r["row"], r["delta_au"]): float(r["snr"])
+        for r in first
+        if r["kind"] == "injected" and int(r["box_px"]) == 15
+    }
+
+
+def drop_table(box: Path = BOX) -> str:
+    lines = ["\t".join(DROP_COLUMNS)]
+    for name, folder in FOLDERS.items():
+        rows = oc.read(box / folder / "forced-segments.tsv")
+        lines.append("\t".join(drop_row(name, rows, retained_snr(box, folder))))
+    return "\n".join(lines) + "\n"
 
 
 def table(box: Path = BOX) -> str:
@@ -255,6 +350,12 @@ def main() -> None:
                 (Path(args[1]) / name).write_text(text)
             elif (Path(args[1]) / name).read_text() != text:
                 raise SystemExit(f"{name} differs from its recomputation")
+    elif args[:1] == ["drop"] and len(args) in (2, 3) and args[2:] in ([], ["--check"]):
+        path, text = Path(args[1]) / "segment-drop.tsv", drop_table()
+        if len(args) == 2:
+            path.write_text(text)
+        elif path.read_text() != text:
+            raise SystemExit("segment-drop.tsv differs from its recomputation")
     else:
         raise SystemExit(__doc__)
 

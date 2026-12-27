@@ -311,3 +311,7 @@ the next run, judged by the reversed maximum and the recovery as the box sizes w
 
 What the read cannot show. D is a gain at a fixed track; the reversed maximum of a search is the largest of many
 tracks, and its change is the search's to measure.
+
+Amendment, 2026-12-27T18:11:14Z, before the pass that feeds the read has started: the error of D is a jackknife over the 64
+cores of a CCD, which takes no random input, in place of the resampling with a seed. The predictions are on D and
+its terms and are unchanged.
