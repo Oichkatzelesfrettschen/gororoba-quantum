@@ -41,7 +41,7 @@ def pressure() -> float:
 
 
 def lean_kepler(r0: np.ndarray, v0: np.ndarray, dt: np.ndarray, gm: float = tp.pm.GM_SUN) -> np.ndarray:
-    """The retained solver with the same five Newton steps, in reused arrays, with no powers or divisions in the series."""
+    """The retained solver and its five Newton steps, in reused arrays, with no powers or divisions in the series."""
     sm = math.sqrt(gm)
     size = np.linalg.norm(r0, axis=1)[:, None]
     alpha = 2.0 / size - (v0 * v0).sum(1)[:, None] / gm
