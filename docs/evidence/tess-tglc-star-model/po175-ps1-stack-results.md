@@ -33,7 +33,7 @@ an asinh scale and were read without the inverse. (3) Of two warps of one exposu
 - **Color.** The section below widens this to 1.0 +- 0.3. 1.14 +- 0.25 agrees with the ZTF stack's 1.0 +- 0.2 ([results](blind-s19-ccd3-ztf-stack-results.md)), and the predicted upper edge of 0.9 lies one standard error below it. The published ZTF magnitudes
   ([mpc-observations.tsv](blind-s19-ccd3/ztf-stack/mpc-observations.tsv)) give 0.67 +- 0.10 from the mean of each filter. Hypothesis: a list of single detections near the limit keeps the bright g readings, which makes that color too blue; the stacks read
   every image.
-- **Brightness.** The magnitudes are uncalibrated: a round Gaussian of the survey's median seeing stands in for each exposure's PSF. A comparison with stars of the same cutouts would calibrate them and is not made here.
+- **Brightness.** The magnitudes are uncalibrated: a round Gaussian of the survey's median seeing stands in for each exposure's PSF. A comparison with stars of the same cutouts would calibrate them and is made below.
 
 ## Attempts to refute it
 
@@ -50,7 +50,9 @@ Two independent readers attacked the record with their own code; their reports a
 | g - r is 1.14 +- 0.25 | four g exposures carry 74 percent of the g signal; weights from the stars of each exposure give 0.96 to 1.03 | weakened to 1.0 +- 0.3 |
 
 A color of 1.0 +- 0.3 does not separate the ZTF stack's 1.0 from the 0.67 of the published detections, and the hypothesis on detections near the limit has no support left from it. The later half reads S = 14.35 where a constant flux predicts 16.0 to 17.1; that
-gap is unexplained. A profile with wider wings than the Gaussian would make every magnitude about 0.33 brighter and leave the colors.
+gap is unexplained. The assumed Gaussian is narrower than the star images, and the injected bodies share it, so the
+0.05 to 0.06 of the first row is no test of the brightness. Stars of the same cutouts read faint by 0.18 in g, 0.22 in r, 0.24 in i and 0.31 in z ([star-calibration.tsv](blind-s19-ccd3/ps1-stack/star-calibration.tsv), by [ps1_star_calibration.py](ps1_star_calibration.py)). The calibrated readings are g 23.19, r 22.01, i 21.71 and z 21.27, and
+g - r moves by 0.03.
 
 ## What it settles
 

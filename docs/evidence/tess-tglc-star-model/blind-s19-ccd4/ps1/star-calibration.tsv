@@ -1,0 +1,5 @@
+filter	exposures	matched_filter	error	aperture	error
+g	14	-0.384	0.083	-0.078	0.013
+r	18	-0.372	0.050	-0.038	0.011
+i	9	-0.021	0.061	-0.029	0.004
+z	17	-0.314	0.050	-0.021	0.015

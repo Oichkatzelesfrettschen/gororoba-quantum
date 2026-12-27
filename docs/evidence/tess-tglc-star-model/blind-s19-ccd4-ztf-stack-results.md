@@ -3,7 +3,7 @@
 Record: [PREDICTIONS-blind-s19-ccd4-ztf-stack.md](PREDICTIONS-blind-s19-ccd4-ztf-stack.md), committed before any ZTF pixel of the field was fetched and amended before any score. Code: [blind_s19_ccd3_ztf_stack.py](blind_s19_ccd3_ztf_stack.py). The nulls and the
 injections were committed with the target cell withheld (22ce9a3da); the cell was then opened once (c7136bf6f). Seed of the injections: `qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#0` (value 60008).
 
-A second telescope shows a body on the track of the TESS peak, 34.4 au from Earth. The registered noise prediction C-2 is wrong. The body is uncatalogued as far as the lists below reach. It rests on one season, so it is a strong candidate and no announced discovery.
+A second telescope shows a body on the track of the TESS peak, 34.4 au from Earth. The registered noise prediction C-2 is wrong. The body is uncatalogued as far as the lists below reach. It rested on one season here; [two more seasons and Pan-STARRS1](blind-s19-ccd4-seasons-results.md) have since confirmed it.
 
 ## Outcome
 
