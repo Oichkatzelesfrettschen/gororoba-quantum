@@ -25,10 +25,10 @@ if __name__ == "__main__":
             parts, st = z.along(geo, t, s)
             W.append(z.gaussian_width(st))
             H.append(min(parts))
-        W = np.array(W)
+        widths = np.array(W)
         hw = z.gaussian_width(z.along(geo, home[1], s)[1])
         p = point or hw / 1.08
-        r = W / p
+        r = widths / p
         print(
             f,
             "home ratio",

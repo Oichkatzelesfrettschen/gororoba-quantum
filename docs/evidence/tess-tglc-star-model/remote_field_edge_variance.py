@@ -22,7 +22,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import remote_field_photometry as rfp  # noqa: E402
 
-store = {}
+store: dict[str, np.ndarray] = {}
 calls = [0]
 
 

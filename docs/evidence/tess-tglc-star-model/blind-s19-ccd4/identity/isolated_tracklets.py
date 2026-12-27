@@ -5,6 +5,7 @@ import gzip
 import io
 import math
 import sys
+from typing import Any
 
 sys.path.insert(0, sys.argv[1])
 import blind_s19_ccd4_seasons as z
@@ -31,8 +32,8 @@ def place(jd):
 
 
 total = near = bad = 0
-years = collections.Counter()
-hits = []
+years: collections.Counter[int] = collections.Counter()
+hits: list[Any] = []
 reach = float(sys.argv[4])
 cum = {y: Time(f"{y}-01-01").jd for y in range(1890, 2030)}
 days = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
@@ -68,7 +69,7 @@ with gzip.open(sys.argv[3], "rt", errors="replace") as f:
         try:
             y, m, d = int(line[15:19]), int(line[20:22]), float(line[23:32])
             h = int(line[32:34])
-            de = int(line[45:47])
+            de: float = int(line[45:47])
             if y < 1996 or line[14] in "sv":
                 continue
             if not 0 <= h <= 7 or line[44] != "+" or not 20 <= de <= 45:
@@ -140,8 +141,8 @@ print("body a e i q", np.round(el, 3))
 eps = math.radians(23.4392911)
 R = np.array([[1, 0, 0], [0, math.cos(eps), -math.sin(eps)], [0, math.sin(eps), math.cos(eps)]])
 s = np.median(states, 0)
-h = R.T @ np.cross(s[:3] - z.sun(T)[0], s[3:])
-node = math.degrees(math.atan2(h[0], -h[1])) % 360
+pole = R.T @ np.cross(s[:3] - z.sun(T)[0], s[3:])
+node = math.degrees(math.atan2(pole[0], -pole[1])) % 360
 print("node", round(node, 2))
 obs = z.stack.palomar(T)[0]
 k = z.stack.GM
@@ -172,9 +173,9 @@ with gzip.open(sys.argv[5], "rt", errors="replace") as f:
         E = m
         for _ in range(50):
             E -= (E - e * math.sin(E) - m) / (1 - e * math.cos(E))
-        x, y = a * (math.cos(E) - e), a * math.sqrt(1 - e * e) * math.sin(E)
+        px, py = a * (math.cos(E) - e), a * math.sqrt(1 - e * e) * math.sin(E)
         O_, w_, i_ = map(math.radians, (node_c, w, i))
-        p = np.array([math.cos(w_) * x - math.sin(w_) * y, math.sin(w_) * x + math.cos(w_) * y])
+        p = np.array([math.cos(w_) * px - math.sin(w_) * py, math.sin(w_) * px + math.cos(w_) * py])
         v = (
             R
             @ np.array(

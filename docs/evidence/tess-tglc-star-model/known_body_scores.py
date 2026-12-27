@@ -167,7 +167,7 @@ def score_cmd(
                 why = skip_reason(score, len(null), x, y, ccd.CORE)
                 print(name, body["class"], kind, f"skip: {why}", sep="\t", flush=True)
         scorer.release()
-    np.savez_compressed(out, **kept)
+    np.savez_compressed(out, allow_pickle=True, **kept)
 
 
 def load(*paths: Path) -> dict[str, dict[str, Forced]]:

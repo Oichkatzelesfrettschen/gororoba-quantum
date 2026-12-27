@@ -41,7 +41,7 @@ if __name__ == "__main__":
         u = np.nan_to_num(p.u[T, np.clip(py, 0, H - 1), np.clip(px, 0, W - 1)]) * ok
         return f.sum() / w.sum(), w.sum(), f.sum() / np.sqrt(w.sum()), u.sum()
 
-    by = {}
+    by: dict[float, tuple[float, float, float, float]] = {}
     for d, _, s in p.trials:
         r = read(x + s[:, 0], y + s[:, 1])
         k = round(d, 3)

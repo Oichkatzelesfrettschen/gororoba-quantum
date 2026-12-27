@@ -27,7 +27,7 @@ def read_gz(path):
 
 rev, fwd = read_gz(evidence / "peaks-reverse.tsv.gz"), read_gz(evidence / "peaks-forward.tsv.gz")
 print("core  reversed  forward  " + "  ".join(f"cd{u:<4d} cds{u:<4d}" for u in units))
-pooled = {"cd": [], "cds": []}
+pooled: dict[str, list[bool]] = {"cd": [], "cds": []}
 for c in cores:
     r, f = top(rev, c), top(fwd, c)
     line = f"{c[0]},{c[1]}  {r:8.3f}  {f:7.3f}  "
