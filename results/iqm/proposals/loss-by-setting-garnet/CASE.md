@@ -49,6 +49,8 @@ A star whose reading spans less than 0.6 in the job is void.
 
 **What counts against it.** Absent, in a job that is not void. Then the two days, the three couplers or the frames made the difference, and the contrast of the couplers tells whether they did.
 
+The comparison of the sequences decides the mechanism: alike, the pulses raise the loss; different, bare gates cancel a loss with a phase. The prediction does not choose between the two.
+
 The other contrasts and the second star carry no prediction.
 
 ## Reading the outcome
@@ -61,7 +63,7 @@ The other contrasts and the second star carry no prediction.
 | first gate | a loss that comes early: at the first gate, or one that saturates within about three gates. The design does not separate these two |
 | pulses | the half turns cost more than published, with or without a gate. A turn too long by 5 % does the same (0.16 beyond published) and lowers pulses beside a gate by 0.09 |
 | couplers | the other two leaves cost more than QB13 does. On 2026-12-25 they cost less (0.012 and 0.036 against 0.048), so a positive value speaks for the switching of couplers |
-| the same on both stars | a property of the chip or its control; on QB8 alone, one of that qubit |
+| the same on both stars | a property of the chip or its control, unless the stars disturb each other: the circuits with one star at rest and the joint errors between the stars have to agree with that. On QB8 alone, a property of that qubit |
 
 ## Power
 

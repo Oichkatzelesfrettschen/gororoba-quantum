@@ -27,3 +27,13 @@ Subject: [the proposal](../../../../results/iqm/proposals/loss-by-setting-garnet
 | The scatter of 0.012 is too low (agy) | confirmed for long circuits | range stated |
 | Offsets of 0.03 are scored with an error for 0.02 (OpenCode) | so meant: the job does not know its offset | none |
 | QB11 does not leak (both) | refuted: the readout of three levels in the same set gives 0.25 | source named |
+
+## Final form: OpenCode (beam-contributor)
+
+| Finding | Verdict | Change |
+|---|---|---|
+| The prediction alone does not name the mechanism | confirmed | the text says that the sequences decide it |
+| Errors that both stars share can pass for a property of the chip | confirmed | the outcome table asks for the circuits with one star at rest |
+| The pulse contrast is moved by a turn too long; a saturating loss reads as a first gate | known | stated since the second form |
+| The job never measures its own offset | refuted: it reports the scatter between copies and between circuits of a cell | none |
+| Repeats at 1 and 2 gates for the second star | already there: every circuit plays both stars | none |
