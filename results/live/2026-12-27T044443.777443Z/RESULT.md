@@ -27,7 +27,7 @@ The rule fixed before the run reads **each frame redraws the shift** (`label_shi
 
 By the case, later kernel jobs on this device spend their shots on frames and not on copies. A copy still pays as a watch for drift in a longer job, and where one more circuit costs more than its shots.
 
-The number of frames follows from the size of the shift. These are root mean squares of the frame part, in units of the contrast: 0.16 with one frame and 0.05 with eleven for the mean of the placements, 0.28 and 0.08 for the placement at 53. They hold neither the label part nor the shots, and the worst of 32 labels lies higher: at 53 one label shifts by 1.1 in one frame, which reverses its sign, and by 0.2 with eleven frames together.
+The number of frames follows from the size of the shift. These are root mean squares of the frame part, in units of the contrast: 0.16 with one frame and 0.05 with eleven for the mean of the placements, 0.28 and 0.08 for the placement at 53. They hold neither the label part nor the shots, and the worst of 32 labels lies higher: at 53 the greatest shift of any label is 1.1 in one frame, which reverses a sign, and 0.2 with eleven frames together.
 
 ## Exploratory, after the run was read
 
