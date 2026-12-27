@@ -17,10 +17,10 @@ reader-reported.
 | The Gumbel law of 64 core maxima | G7, M5, B14, Z3, A11 | unproven for the absolute threshold | Reader-reported: a free shape runs -0.16 to +0.09 over the eight cells and moves T by -0.29 to +0.18; split halves differ by up to 2.0 standard errors. The retained scales (0.228 to 0.289) are recomputed |
 | "7 and 9 px gain on both CCDs" | G8, G9, M10, M11, B5, Z5, A1 | survives for bulk null scales; open at the operating threshold | Core-paired g (mean log score ratio of a core's injections less the log ratio of its reversed maximum): 7 px +0.042 +- 0.007 (CCD 3) and +0.036 +- 0.009 (CCD 4); 9 px +0.031 +- 0.006 and +0.021 +- 0.007; 11 px +0.016 +- 0.005; 5 px +0.035 +- 0.008. Under tail scales the gain at 9 px vanishes in places (at R on CCD 4 -0.004; the same under a peaks-over-threshold fit and a free-shape 95th percentile is reader-reported by A1), and 5 px loses 25 recoveries at R |
 | "9 px leads 7 px" | G9, M12, B6, Z6, A8 | refuted | It rested on T alone. Core-paired, 7 less 9 is +0.011 +- 0.005 (CCD 3) and +0.015 +- 0.005 (CCD 4) |
-| Rule P2 of the first brief, rule D3 of the second | G11, G12, M12, B6, B7, Z6, A3 | both refuted | P2 has 0.65 to 0.7 power at a gain of 5 percent (reader-reported). D3 admits 5 px on CCD 3 (sign test +21/-7, both secondary values positive), and its sign test treats an estimated quantile as fixed. Of A3's replacement the core-paired test survives and the gates do not: 5 px passes the scale-ratio gate of 1.15 at 1.091, and its 25 fewer recoveries at R lie inside the scatter of one draw (one standard deviation of that difference is 13 to 37 injections under a resampling of the cores with exchanged labels, exploratory). A3's false-adoption rate of 0.023 and power of 99.7 percent are replaced by the calibration of the registered rule |
+| Rule P2 of the first brief, rule D3 of the second | G11, G12, M12, B6, B7, Z6, A3 | both refuted | P2 has 0.65 to 0.7 power at a gain of 5 percent (reader-reported). D3 admits 5 px on CCD 3 (sign test +21/-7, both secondary values positive), and its sign test treats an estimated quantile as fixed. Of A3's replacement the core-paired test survives and the gates do not: 5 px passes the scale-ratio gate of 1.15 at 1.091, and its 25 fewer recoveries at R lie inside the scatter of one draw (one standard deviation of that difference is 13 to 37 injections under a resampling of the cores with exchanged labels, exploratory). A3's false-adoption rate of 0.023 and power of 99.7 percent are replaced by the calibration of the registered rule. The rule as amended holds 5 px outside its family, so the size that defeated D3 cannot be taken |
 | A third CCD of the same camera decides | G11, M13, Z6, A4 | refuted | It adds one draw of R and no new point-spread function or background; a default binds other cameras and sectors |
 | Screening 13 to 21 px by fixed-track flux and weight | G15, M14, B8, Z7 for, A4 against | refuted | Flux times root weight predicts 0.918 at 7 px where the search score rises 7 to 8 percent: the frame scale and the spread of the null, which that read does not see, carry the gain. A pass over a stratified subset of cores measures them |
-| 5 px | all | survives as "no default" on tail grounds | Bulk gain +0.035; R set by one corner place at +1.5 sd; 162 against 187 by shell thresholds |
+| 5 px | all | survives as "no default" on tail grounds | Bulk gain +0.035; R set by one corner place at +1.5 sd; 162 against 187 by shell thresholds. The amendment to record 20 removes it from the family of the rule: it is scored and never taken |
 | Ring median, middle median | G16, G17, M15, B11, B12, Z8 | ruled out as material | ring-median-summary.tsv; middle-median.tsv |
 | The two-size statistic as the next search | G18, M15 for, A6 against | evidence refuted, design unproven | The 1,115 reversed tracks of the read were chosen at 7 px, so the 15 px value on the same track alone moves 46 to 62 of 236 (reader-reported); the read uses the unnormalized sum. Normalized scores under shell thresholds already recover 127 of 256 on CCD 4 at 7 px |
 | A null by distance shell | G19, M11, B13, A7 | survives, first in order | shell-null.tsv: 1.124 to 1.178 at 7 px. Shell thresholds already recover 187, 194, 197, 194 (15, 11, 9, 7 px; CCD 3) and 87, 115, 127 (15, 9, 7 px; CCD 4) |
@@ -33,11 +33,13 @@ reader-reported.
    operating threshold, which is the largest reversed value of a CCD, undetermined: 64 core maxima do not identify the
    tail, and R is one draw.
 2. The decision statistic is the core-paired net gain with the corrected core assignment, and the rule is record 20
-   of the study's prediction file: a size passes at 2.30 errors, the passing size of largest gain is taken, and a tie
-   within 2.0 errors goes to the larger box. Calibrated on the retained tables, it keeps 15 px in 0.963 (CCD 3, four
-   sizes) and 0.982 (CCD 4, two sizes) of resamplings with no gain, takes 7 px in 0.677 and 0.525 at a gain of 0.02
-   and in 1.000 and 0.989 at 0.04, and takes 5 px in 0.0015 on the gains as measured. No gate on a count at one
-   draw of R is part of it. The rule is registered before any fresh data, since it was chosen after CCDs 3 and 4.
+   of the study's prediction file: a size of the family (7, 9, 11) passes at 2.30 errors, the passing size of largest gain
+   is taken, and a tie within 2.0 errors goes to the larger box. 5 px is scored and stays outside the family. Calibrated
+   on the retained tables, the rule keeps 15 px in 0.973 (CCD 3, three sizes) and 0.982 (CCD 4, two sizes) of
+   resamplings with no gain, and takes 7 px in 0.677 and 0.525 at a gain of 0.02 and in 1.000 and 0.989 at 0.04. No
+   gate on a count at one draw of R is part of it. A size is proposed only where every known body with a forward peak
+   of snr 5 or more at 15 px keeps a forward peak at that size. The rule is registered before any fresh data, since
+   it was chosen after CCDs 3 and 4.
 3. Sizes 13, 17, 19 and 21 px on CCD 3 and 5, 11, 13 and 17 px on CCD 4 get reversed and injection passes over sixteen
    cores chosen by a quantum random draw; sixteen cores detect a gain of 0.023 to 0.037 at power 0.8, so the predictions
    are bounds. The engine's size table gains 17, 19 and 21.
@@ -46,3 +48,14 @@ reader-reported.
 6. Open work the review names and this change does not do: the null by shell first; the integer-shift loss; the
    stamp-width veto on the reversed tail; the attribution of the flux missing at 15 px and of the CCD 4 deficit; a
    Wiener filter on a measured spectrum; the two-size statistic on normalized scores.
+
+## Last reviewer
+
+The Advisor read record 20, the probe and this record against the tables. It withdrew its own earlier demand for a
+gate that makes 5 px fail, since the resampling shows that a count at one draw of R cannot carry one, and asked for
+three changes, all made in the amendment to record 20: 5 px leaves the family of the rule, because the table above
+already rules it out as a default; the condition on known bodies of records 12 and 17 returns to the line that
+proposes a size; and the amendment is stamped before a CCD is read for the rule. It also asked that the sixteen-core
+result state the injections counted at each size, since an injection without a positive score at both sizes leaves
+the pair and that loss falls on the sizes that score lower.
+

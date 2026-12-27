@@ -527,3 +527,24 @@ cores. The engine's size list gains 17, 19 and 21 for this run.
 - Counts against a gain that only rises as the box shrinks to 7: a size of 17 to 21 with g at or above +0.020 and t at or above 2.
   The family of the rule then gains the sizes above 15, and a pass over 64 cores at that size follows.
 - What the run cannot show: a threshold, the tail, the admission of a known body, or a choice of size. Sixteen cores are one draw.
+
+### Amendment to record 20: the family, and the known bodies (2026-12-27T03:20:16Z)
+
+Written before any table of the sixteen-core run other than the two CCD 3 control rows was read, and before any CCD is read
+after record 20. Reason: the review record rules 5 by 5 out as a default on tail grounds (its largest reversed value rises
+most, and shell thresholds recover 162 of 256 against 187 at 15 by 15), yet the rule of record 20 held it in its family and
+left its removal to line 2. The last reviewer also found that the line on known bodies of records 12 and 17 had dropped out.
+
+- The family is 7, 9 and 11. 5 by 5 is scored and reported beside them and is never taken. The pass level stays at 2.30
+  errors (one-sided 0.0125 a size, so at most 0.0375 over three sizes).
+- 13 by 13 enters the family, and a pass over 64 cores at that size follows, where the sixteen-core run gives it a net gain of
+  +0.020 or more at t of 2 or more on either CCD: the line that record 20 writes for 17 to 21.
+- Line 4 gains a condition. The rule proposes a size only where, on each CCD read for it, every known body with a forward
+  peak of snr 5 or more at 15 by 15 has a forward peak within 4 pixels of its place at that size (the admit tables of the
+  two forward passes). The condition reads real bodies at their catalog places and does not rest on the reversed tail. A
+  CCD without such a body leaves it not evaluable there, and the result says so.
+- Calibration with the family of three ([rule-calibration.tsv](tables/rule-calibration.tsv), same seed and draws): with no
+  gain the rule keeps 15 by 15 in 0.973 of the resamplings of CCD 3 and 0.982 of CCD 4; on the gains as measured it takes 7
+  in 0.653 and 0.886, 9 in 0.327 and 0.076, and 11 in 0.021. The lines with 7 raised by 0.02 and 0.04 are unchanged.
+- The prediction for the next CCD read whole stands as written.
+

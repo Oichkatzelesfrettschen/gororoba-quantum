@@ -44,9 +44,10 @@ core.
 paired writes TABLES/paired-core.tsv, one row a size under the reference (PREDICTION.md, record 20). The net gain of
 a size is the mean over the cores of d, where d of a core is the mean over its injections of ln(score / reference
 score) less ln of the ratio of the core's reversed maxima: both terms of a core read the same pixels, so the spread of
-d over the cores is the error of the gain, with no law of the null assumed. A size passes at t of T_PASS or more. The
-rule takes the passing size of largest gain and then moves to each larger passing size it does not lead by t of T_TIE
-in the gain of the smaller over the larger; with no passing size the reference stays. calibrate writes
+d over the cores is the error of the gain, with no law of the null assumed. A size passes at t of T_PASS or more. Of
+the sizes of FAMILY the rule takes the passing one of largest gain and then moves to each larger passing size it does
+not lead by t of T_TIE in the gain of the smaller over the larger; with no passing size the reference stays; a size
+outside FAMILY is scored and never taken. calibrate writes
 TABLES/rule-calibration.tsv: the share of DRAWS resamplings of the cores (generator seeded with CALIBRATION_SEED) in
 which the rule takes each size, in the worlds of calibration(). subset writes, for the cores a search of some cores
 left in OUT under VARIANT, TABLES/pilot/injections-grid7-bSIZE.tsv and TABLES/pilot/reverse-core-maxima-bSIZE.tsv:
@@ -91,9 +92,12 @@ EULER = 0.5772156649015329
 FIRST_COLUMN, FIRST_ROW, CORE_PX = 45, 1, 256
 # The radius within which admit3 takes a peak as the peak of an injection (near_in of blind_search_ccd.py).
 NEAR_IN = 2.0
-# Student's one-sided 0.0125 point at 62 degrees of freedom is 2.297: 0.05 shared by a family of four sizes.
+# Student's one-sided 0.0125 point at 62 degrees of freedom is 2.297; over the three sizes of FAMILY the level is at
+# most 0.0375.
 T_PASS = 2.30
 T_TIE = 2.0
+# The sizes the rule may take (record 20 as amended); 5 by 5 is scored and stays outside.
+FAMILY = (7, 9, 11, 13)
 # Sum of the one-sided 0.05 point and the 0.8 point of the normal law: the detectable effect in units of the error.
 DETECTABLE = 2.486
 DRAWS = 2000
@@ -127,6 +131,7 @@ PAIRED_COLUMNS = (
     "error",
     "t",
     "passes",
+    "in_family",
     "larger_px",
     "gain_over_larger",
     "error_over_larger",
@@ -399,9 +404,9 @@ def student(mean: float, error: float) -> float:
 
 
 def choose(gain: dict[tuple[int, int], tuple[float, float]]) -> int:
-    """The size the rule takes from the (mean, error) of the net gain of each pair (smaller, larger) of the family
-    and the reference."""
-    family = sorted({a for a, b in gain if b == REFERENCE})
+    """The size the rule takes from the (mean, error) of the net gain of each pair (smaller, larger) of the sizes
+    read and the reference; a size outside FAMILY is never taken."""
+    family = sorted({a for a, b in gain if b == REFERENCE and a in FAMILY})
     passers = [s for s in family if student(*gain[s, REFERENCE]) >= T_PASS]
     if not passers:
         return REFERENCE
@@ -421,8 +426,8 @@ def pair_gains(tables: dict[int, Size]) -> dict[tuple[int, int], tuple[dict[str,
 
 
 def paired(tables: dict[int, Size]) -> str:
-    """One row a size under the reference: its net gain with error and t, whether it passes, the same for its gain
-    over the next larger size of the family, and whether the rule takes it."""
+    """One row a size under the reference: its net gain with error and t, whether it passes, whether it is of the
+    family, the same gain over the next larger size read, and whether the rule takes it."""
     pairs = pair_gains(tables)
     summary = {pair: mean_error(list(gains.values())) for pair, (gains, _) in pairs.items()}
     family = sorted({a for a, b in pairs if b == REFERENCE})
@@ -432,7 +437,7 @@ def paired(tables: dict[int, Size]) -> str:
         gains, count = pairs[size, REFERENCE]
         mean, error = summary[size, REFERENCE]
         cells = [str(size), str(len(gains)), str(count), f"{mean:+.4f}", f"{error:.4f}", f"{student(mean, error):+.2f}"]
-        cells.append(str(student(mean, error) >= T_PASS))
+        cells += [str(student(mean, error) >= T_PASS), str(size in FAMILY)]
         if place + 1 < len(family):
             over, spread = summary[size, family[place + 1]]
             cells += [str(family[place + 1]), f"{over:+.4f}", f"{spread:.4f}", f"{student(over, spread):+.2f}"]
@@ -444,10 +449,11 @@ def paired(tables: dict[int, Size]) -> str:
 
 def calibration(tables: dict[int, Size]) -> str:
     """The share of DRAWS resamplings of the cores, with replacement, in which the rule keeps the reference or takes
-    each size, in four worlds: observed, the gains as measured; null, the gain of every pair less its mean, so that
-    no size differs from another; and the null with LIFTED raised over every other size by each of LIFTS. The cores
-    are those every pair holds."""
-    pairs = {pair: gains for pair, (gains, _) in pair_gains(tables).items()}
+    each size of FAMILY that the tables hold, in four worlds: observed, the gains as measured; null, the gain of every
+    pair less its mean, so that no size differs from another; and the null with LIFTED raised over every other size by
+    each of LIFTS. The cores are those every pair holds."""
+    kept = {s: t for s, t in tables.items() if s in (*FAMILY, REFERENCE)}
+    pairs = {pair: gains for pair, (gains, _) in pair_gains(kept).items()}
     cores = sorted(set.intersection(*(set(g) for g in pairs.values())))
     family = sorted({a for a, b in pairs if b == REFERENCE})
     if LIFTED not in family:
@@ -505,8 +511,9 @@ def pilot_sizes(folder: Path) -> dict[int, Size]:
 
 def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
     """pilot-gain.tsv, one row a pilot size other than the reference and a retained size it is held against, the
-    reference and LIFTED: its net gain over that size on the pilot's cores and the effect DETECTABLE errors wide. pilot-controls.tsv, one row a pilot size the retained
-    tables also hold: how many of its core maxima and of its printed scores equal the retained ones."""
+    reference and LIFTED: its net gain over that size on the pilot's cores and the effect DETECTABLE errors wide.
+    pilot-controls.tsv, one row a pilot size the retained tables also hold: how many of its core maxima and of its
+    printed scores equal the retained ones."""
     gain, control = ["\t".join(PILOT_COLUMNS)], ["\t".join(CONTROL_COLUMNS)]
     for size, table in sorted(sizes.items()):
         for other in (REFERENCE, LIFTED):

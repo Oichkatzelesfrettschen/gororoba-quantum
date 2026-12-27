@@ -519,11 +519,22 @@ class SizeRule(unittest.TestCase):
         self.assertEqual(bbs.choose({**two, (7, 9): (0.01, 0.006)}), 9)
         self.assertEqual(bbs.choose({(7, 15): (0.0229, 0.01), (9, 15): (0.01, 0.01), (7, 9): (0.01, 0.001)}), 15)
         self.assertEqual(bbs.choose({(7, 15): (0.0230, 0.01), (9, 15): (0.01, 0.01), (7, 9): (0.01, 0.001)}), 7)
-        chain = {(5, 15): (0.05, 0.01), (7, 15): (0.045, 0.01), (9, 15): (0.04, 0.01)}
-        chain |= {(5, 7): (0.005, 0.01), (5, 9): (0.01, 0.004), (7, 9): (0.005, 0.01)}
-        self.assertEqual(bbs.choose(chain), 9)
-        self.assertEqual(bbs.choose({**chain, (9, 15): (0.02, 0.01)}), 7)
-        self.assertEqual(bbs.choose({**chain, (5, 7): (0.03, 0.01)}), 5)
+        chain = {(7, 15): (0.05, 0.01), (9, 15): (0.045, 0.01), (11, 15): (0.04, 0.01)}
+        chain |= {(7, 9): (0.005, 0.01), (7, 11): (0.01, 0.004), (9, 11): (0.005, 0.01)}
+        self.assertEqual(bbs.choose(chain), 11)
+        self.assertEqual(bbs.choose({**chain, (11, 15): (0.02, 0.01)}), 9)
+        self.assertEqual(bbs.choose({**chain, (7, 9): (0.03, 0.01)}), 7)
+
+    def test_a_size_outside_the_family_is_scored_and_never_taken(self) -> None:
+        outside = {(5, 15): (0.09, 0.01), (7, 15): (0.04, 0.01), (5, 7): (0.05, 0.01)}
+        self.assertEqual(bbs.choose(outside), 7)
+        self.assertEqual(bbs.choose({(5, 15): (0.09, 0.01)}), 15)
+        self.assertEqual(bbs.FAMILY, (7, 9, 11, 13))
+        rows = [line.split("\t") for line in bbs.paired(bbs.load(TABLES)).splitlines()]
+        column = rows[0].index("in_family")
+        self.assertEqual(
+            {row[0]: row[column] for row in rows[1:]}, {"5": "False", "7": "True", "9": "True", "11": "True"}
+        )
 
     def test_mean_error_and_the_ratio_at_their_edges(self) -> None:
         self.assertEqual(bbs.mean_error([1.0]), (1.0, math.inf))
@@ -558,7 +569,7 @@ class SizeRule(unittest.TestCase):
             took = dict(zip(cells["world"], cells["observed"], strict=True))
             self.assertGreaterEqual(float(cells["null"][2]), null_floor)
             self.assertGreater(float(took["took_7"]), 0.6)
-            self.assertLess(float(took.get("took_5", "0")), 0.01)
+            self.assertNotIn("took_5", took)
             self.assertEqual(float(cells["7 px raised 0.04"][cells["world"].index("took_7")]) > 0.98, True)
 
     def test_the_rule_commands_write_what_their_check_accepts_and_refuse_a_changed_file(self) -> None:

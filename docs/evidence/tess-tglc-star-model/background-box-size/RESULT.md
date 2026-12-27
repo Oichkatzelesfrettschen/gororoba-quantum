@@ -430,13 +430,16 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
   sits on one CCD compared counts at R, which is one draw of the largest of 64.
 - **7 by 7 leads 9 by 9 on both CCDs**, by 2.3 and 3.2 errors of the paired difference. The reading that 9 by 9 leads rested on
   T, a fitted tail.
-- **The rule of record 20 takes 7 by 7 on both CCDs.** Resampling the cores ([rule-calibration.tsv](tables/rule-calibration.tsv),
-  [CCD 4](tables-ccd4/rule-calibration.tsv)) it takes 7 in 0.651 and 0.886 of 2,000 draws, 9 in 0.327 and 0.076, and 5 in 0.0015.
-  With no gain anywhere it keeps 15 by 15 in 0.963 and 0.982; with 7 by 7 raised by 0.02 it takes 7 in 0.677 and 0.525, and by
-  0.04 in 1.000 and 0.989.
+- **The rule of record 20 takes 7 by 7 on both CCDs.** Its family is 7, 9 and 11 (the amendment to the record). Resampling the
+  cores ([rule-calibration.tsv](tables/rule-calibration.tsv), [CCD 4](tables-ccd4/rule-calibration.tsv)) it takes 7 in 0.653 and
+  0.886 of 2,000 draws, 9 in 0.327 and 0.076, and 11 in 0.021. With no gain anywhere it keeps 15 by 15 in 0.973 and 0.982; with
+  7 by 7 raised by 0.02 it takes 7 in 0.677 and 0.525, and by 0.04 in 1.000 and 0.989.
 - **The operating threshold stays open.** A search admits against the largest reversed peak, and the net gain compares sizes at
   the typical core maximum. 5 by 5 gains 3.5 percent there and recovers 25 fewer injections at its own R than 15 by 15, which no
-  count of one draw separates from scatter. The rule removes 5 by 5 only because 7 by 7 gains more.
+  count of one draw separates from scatter. 5 by 5 is scored and stays outside the family of the rule: the review rules it out as
+  a default on tail grounds (shell thresholds recover 162 of 256 against 187), and 7 by 7 gains more besides.
+- **Known bodies.** The rule proposes a size only where every known body with a forward peak of snr 5 or more at 15 by 15 keeps
+  a forward peak at that size. Record 12 found it so at 7 by 7 on CCD 4.
 - **Flux is not what the rule ranks.** A smaller box returns less of an injected amplitude (median 0.813 at 15 by 15 and 0.732 at
   7 by 7, [fixed-track-summary.tsv](tables/fixed-track-summary.tsv)), so photometry at a size under 15 needs its own calibration.
 
