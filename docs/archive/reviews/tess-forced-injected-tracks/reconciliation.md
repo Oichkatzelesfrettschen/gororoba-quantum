@@ -86,6 +86,23 @@ brief carried six claims with their falsifiers and three questions beyond them. 
 | B | The null scale that the lag profile predicts | beyond the attack | recomputed and written into the result: 1.12, 1.37 and 1.53 at a dwell of 2, 5 and 8 bins |
 | C | What no check guards: the prose against the tables; the definition of the lag measure | beyond the attack | boundary: the prose is read against the tables by the reviewers of this record; the lag measure is defined in the script's first lines |
 
+## Second later reader: the same seat on record 25 and the code of the fifth and sixth reads
+
+The reader read commit 89eebefb0 on seven claims and two questions and ended on "fix first" for one finding.
+Its brief is [brief-later-2.md](brief-later-2.md).
+
+| # | Claim attacked | Reader's verdict | Disposition |
+|---|---|---|---|
+| 1 | Record 25 precedes its read, and the counts it calls unseen were unseen | survives: the record's commit touches the record alone; no earlier table of the branch prints a count it calls unseen | none |
+| 2 | The threshold is that of record 19 and "found" follows the record | survives: the same fit and the same rule; the controls read six of six and nine of nine | none |
+| 3 | The outcomes are scored by the letter | survives, recomputed from the tables | none |
+| 4 | The error of the threshold | survives: 0.498 of the scale from the asymptotic covariance; a bootstrap of the 64 maxima gives 0.105 to 0.131 against 0.114 to 0.144; the thresholds of two sizes share their cores, and a joint bootstrap gives a difference error of 0.11 to 0.17 | none: "about 10" for a difference stands as a rough figure, and the result says the sign tests do not carry it |
+| 5 | The CCDs differ in the score before the null | survives: the injection is the factor times one unit of flux over the sum of the kernel, equal in flux on every CCD | none |
+| 6 | The nearest distance is found least | the trial grid is ruled out; the effect of distance is unproven, since each distance holds columns of its own, and on CCD 3 the deficit goes when one group of 16 injections is left out | accepted and traced: column 85 holds eight 33 au injections whose tracks leave the CCD in the last third of the second orbit, and none is found on either CCD of camera 1. The result is rewritten, `completeness.py` writes the count by column with the reads that lack a segment, and the hypothesis of motion within a bin is withdrawn |
+| 7 | The code of the fifth and sixth reads follows its records | survives on reading: the share, the retained score without the third segment, the gain, the jackknife over cores and the order of a reversed read; the inputs do not exist yet | none; the reads follow on the card |
+| A | The sentence most likely wrong | finding 6 | as above |
+| B | What 9 by 9 needs before it replaces 15 by 15 | a threshold rule fixed beforehand with its error carried into the decision; the forced gain of 9 over 15 apart from 7; forced scores at catalogued bodies; a second sector | boundary: the result makes no default; the four are the conditions an owner decision weighs |
+
 ## Last reviewer
 
 The Advisor read the whole change with every finding above. It found the bullet on the spread of the clipped

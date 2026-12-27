@@ -749,7 +749,8 @@ Evidence class: a finite check on retained tables, with no new run. [completenes
 Gumbel law of record 19 to the 64 reversed core maxima of a CCD and size and takes T, the median of the largest of
 64 draws: one false peak above T is expected on half the CCDs, 0.69 a CCD. It counts the injections whose printed
 peak exceeds T and those whose forced score on their own track does, by flux factor and distance, into
-`completeness.tsv`, `completeness-limit.tsv` and `completeness-controls.tsv` of [tables](tables),
+`completeness.tsv`, `completeness-limit.tsv`, `completeness-controls.tsv` and `completeness-places.tsv` of
+[tables](tables),
 [tables-ccd4](tables-ccd4) and [tables-cam3-ccd2](tables-cam3-ccd2); `--check` recomputes them. The record was
 committed before the script was written; it names the counts in view at that time.
 
@@ -792,21 +793,30 @@ committed before the script was written; it names the counts in view at that tim
   at 15 by 15 is 9.2, 7.4 and 6.0 on the three CCDs, at median null scales of 1.40, 1.38 and 1.42
   (`completeness-limit.tsv`). What sets the score a source of a given flux reaches on a CCD is unmeasured here:
   the background, the crowding of the field and the point-spread function each differ between the cameras.
-- **The nearest distance is found least.** (d) took the slow tracks of 80 au for the hardest, by their wider null.
-  The count at 33 au is the smallest of the four distances in eight of the nine sets (36, 39, 44 and 39 on CCD 3
-  at 15 by 15; 9, 19, 19 and 16 on CCD 4), and 80 au is found as often as 45 and 60 au. The forced reads show the
-  same order (33, 36, 37 and 37 on CCD 3), and a forced read is on the injected track itself, so the trial grid
-  is not the cause. A difference of two shares of 64 has an error near 0.08, so each CCD alone is within 1.4
-  errors; the sign is the same on all three. hypothesis: a track at 33 au moves fastest, and its motion within a
-  bin and the whole-pixel shifts spread its flux.
+- **The count by distance is also a count by place, and one lattice column carries the deficit at 33 au on CCD
+  3.** (d) took the slow tracks of 80 au for the hardest, by their wider null, and fails: 80 au is found as often
+  as 45 and 60 au. The count at 33 au is the smallest of the four distances in eight of the nine sets (36, 39, 44
+  and 39 on CCD 3 at 15 by 15; 9, 19, 19 and 16 on CCD 4), in the forced reads as in the list, so the trial grid
+  is not the cause. The lattice gives each distance eight columns of its own (`completeness-places.tsv`).
+  Column 85, 40 pixels from the first science column, holds eight injections at 33 au and none at another
+  distance, and their tracks leave the CCD in the last third of the second orbit: the flux of that segment has no
+  data in the forced reads of the eight on each CCD, and of no other injection. The list and the forced read find
+  none of the eight on CCD 3 or on CCD 4, and 6 and 5 on camera 3 CCD 2. Without that column 33 au is found at 36
+  of 56 on CCD 3 (0.64, against 0.61 at 80 au), 9 of 56 on CCD 4 (0.16 against 0.25, 1.2 errors apart) and 51 of
+  56 on camera 3 CCD 2 (0.91 against 0.94); (d) fails without it too. A track that leaves the CCD passes the
+  coverage rule of the forced read with five segments of six. The read cannot separate distance from place: a
+  lattice with every distance at every place would, and a completeness by distance waits on it. A reviewer of
+  the pushed result found the confound; the first text of this section read the deficit as an effect of the
+  distance and offered the motion of a 33 au track within a bin as a hypothesis, which this table does not support.
 - **A forced read finds 83 to 98 percent of what the list finds**, and its flux limit lies 0.02 to 0.03 higher in
   factor: the excess of a listed peak, a maximum about the source, is worth that much flux at the threshold.
 - **The gain is where the curve has room.** On CCD 4, where 15 by 15 finds 47 percent of the brightest
   injections, 7 by 7 adds 16 over the two bright factors and 3 over the two faint; on camera 3 CCD 2, where the
   bright factors are found at 98 percent, it adds 8 over the faint ones.
 
-Limits. One sector, one lattice of places, sources at zero velocity with a synthetic profile, and a threshold from
-the law of 64 maxima of one reversed pass. The injections and the reversed pass share the images, and each size
+Limits. One sector, one lattice of places in which distance, flux factor and column are not crossed (a column
+holds one or two distances and two of the four factors), sources at zero velocity with a synthetic profile, and a
+threshold from the law of 64 maxima of one reversed pass. The injections and the reversed pass share the images, and each size
 is read at its own T.
 
 ## Which size

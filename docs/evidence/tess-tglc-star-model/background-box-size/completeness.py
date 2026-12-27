@@ -12,8 +12,11 @@ CCD at each size; TABLES/completeness-limit.tsv, the flux limit of each size, th
 over the distances first reaches one half on a line between two factors; and TABLES/completeness-controls.tsv, the
 controls of the record. The limit table also counts, for each size, the injections the list finds there and not at
 the first of SIZES and the reverse, each at its own threshold, with the two-sided sign test of the pair, and the
-medians of the forced score and of its null scale over the injections (added after the record). --check compares
-the three with their recomputation and fails on a control that fails.
+medians of the forced score and of its null scale over the injections (added after the record).
+TABLES/completeness-places.tsv, also added after the record, counts the injections of each distance by the lattice
+column that holds them, with the forced reads whose flux lacks a segment of the sector: a distance has columns of
+its own, so a count by distance is also a count by place. --check compares the four with their recomputation and
+fails on a control that fails.
 """
 
 from __future__ import annotations
@@ -56,6 +59,7 @@ LIMIT_COLUMNS = (
     "median_null_scale",
 )
 CONTROL_COLUMNS = ("control", "box_px", "expected", "found", "holds")
+PLACE_COLUMNS = ("box_px", "delta_au", "column", "injections", "listed", "forced", "reads_without_a_segment")
 Key = tuple[str, ...]
 
 
@@ -96,6 +100,7 @@ def tables(folder: Path) -> dict[str, str]:
         else {}
     )
     lines, limits, controls = ["\t".join(COLUMNS)], ["\t".join(LIMIT_COLUMNS)], ["\t".join(CONTROL_COLUMNS)]
+    places = ["\t".join(PLACE_COLUMNS)]
     first: set[Key] | None = None
     for size in SIZES:
         listed_scores = bbs.scores(bbs.read(folder / f"injections-grid7-b{size}.tsv"))
@@ -144,10 +149,20 @@ def tables(folder: Path) -> dict[str, str]:
         middle = (statistics.median(v for v in forced.values() if not math.isnan(v)), statistics.median(scales))
         paired = (str(gained), str(lost), f"{bbs.sign_test(gained, lost):.2g}", *(f"{m:.3f}" for m in middle))
         limits.append("\t".join((*cells, crossing(by_factor["listed"]), crossing(by_factor["forced"]), *paired)))
+        cut = {
+            tuple(r[name] for name in bbs.KEY)
+            for r in forced_rows
+            if r["kind"] == "injected" and int(r["box_px"]) == size and "nan" in [r[s] for s in r if s[:5] == "flux_"]
+        }
+        for distance, column in sorted({(k[3], int(k[0])) for k in keys}, key=lambda p: (float(p[0]), p[1])):
+            place = [k for k in keys if k[3] == distance and int(k[0]) == column]
+            counts = (sum(k in found for k in place) for found in (listed_found, forced_found, cut))
+            places.append("\t".join((str(size), distance, str(column), str(len(place)), *map(str, counts))))
     return {
         "completeness.tsv": "\n".join(lines) + "\n",
         "completeness-limit.tsv": "\n".join(limits) + "\n",
         "completeness-controls.tsv": "\n".join(controls) + "\n",
+        "completeness-places.tsv": "\n".join(places) + "\n",
     }
 
 

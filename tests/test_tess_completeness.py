@@ -21,9 +21,12 @@ FACTORS, DISTANCES = ("0.55", "0.65", "0.75", "0.85"), ("33.0", "45.0", "60.0", 
 
 
 def write_folder(folder: Path, score: dict[str, float], forced_less: float = 0.2) -> None:
-    """A folder of sixteen injections a cell whose printed peak is score[factor] at every distance and size."""
+    """A folder of sixteen injections a cell whose printed peak is score[factor] at every distance and size.
+
+    The forced reads of column 0 at 33 au lack the last segment of their flux.
+    """
     maxima = "core\tvalue\n" + "".join(f"{i},0\t{6.0 + 0.01 * i:.4f}\n" for i in range(64))
-    forced = ["\t".join((*bbs.KEY, "box_px", "kind", "snr", "null_scale"))]
+    forced = ["\t".join((*bbs.KEY, "box_px", "kind", "snr", "null_scale", "flux_5", "flux_6"))]
     for size in cp.SIZES:
         lines = ["\t".join((*bbs.KEY, "peak_score"))]
         for f in FACTORS:
@@ -31,8 +34,10 @@ def write_folder(folder: Path, score: dict[str, float], forced_less: float = 0.2
                 for n in range(cp.CELL):
                     key = (str(n), d.split(".")[0], f, d)
                     lines.append("\t".join((*key, f"{score[f]:.3f}")))
-                    forced.append("\t".join((*key, str(size), "injected", f"{score[f] - forced_less:.4f}", "1.4")))
-                    forced.append("\t".join((*key, str(size), "displaced", "9.0", "2.0")))
+                    last = "nan" if (n, d) == (0, "33.0") else "1.0"
+                    read = (f"{score[f] - forced_less:.4f}", "1.4", "1.0", last)
+                    forced.append("\t".join((*key, str(size), "injected", *read)))
+                    forced.append("\t".join((*key, str(size), "displaced", "9.0", "2.0", "nan", "nan")))
         (folder / f"injections-grid7-b{size}.tsv").write_text("\n".join(lines) + "\n")
         (folder / f"reverse-core-maxima-b{size}.tsv").write_text(maxima)
     (folder / "forced-tracks.tsv").write_text("\n".join(forced) + "\n")
@@ -87,6 +92,12 @@ class Tables(unittest.TestCase):
             self.assertEqual(limits[0][12], "1.400")
             self.assertAlmostEqual(float(limits[0][11]), 0.5 * (2.0 * limit - 0.01 + 0.1) - 0.2, places=3)
             self.assertEqual(cp.failed(found["completeness-controls.tsv"]), [])
+            places = [line.split("\t") for line in found["completeness-places.tsv"].splitlines()[1:]]
+            self.assertEqual(len(places), 3 * 4 * 16)
+            # Four factors a column and distance: two listed, one forced; a displaced read without flux is not counted.
+            self.assertEqual(places[0], ["15", "33.0", "0", "4", "2", "1", "4"])
+            self.assertEqual(places[1], ["15", "33.0", "1", "4", "2", "1", "0"])
+            self.assertEqual(places[16], ["15", "45.0", "0", "4", "2", "1", "0"])
 
     def test_the_paired_counts_against_the_first_size(self) -> None:
         with tempfile.TemporaryDirectory() as name:
