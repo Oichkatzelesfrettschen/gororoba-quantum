@@ -1,6 +1,6 @@
 # Result: a smaller box median raises injected scores by 4 to 8 percent and the reversed-pass null by 2 to 5 percent; the size stays open between 7 and 9 pixels
 
-Records: [PREDICTION.md](PREDICTION.md) (twenty-one records with their times; records 1 to 11 and 13 to 16 were not committed before
+Records: [PREDICTION.md](PREDICTION.md) (twenty-two records with their times; records 1 to 11 and 13 to 16 were not committed before
 their runs; record 12 with its amendments and records 17 and 18 are committed before their runs, record 19 before the 9 by 9 output of CCD 4 it reads, and record 20 before the sixteen-core run began, with an amendment pushed while it ran; record 21 is committed before the frames of its CCD were binned). Probes: [background_box_size.py](background_box_size.py) and, for records 8 to 16,
 [fixed_track_reads.py](fixed_track_reads.py). Engine: the variants V4b5 to V4b21 of [blind_search_ccd.py](../blind_search_ccd.py), V4
 with an N by N box median; V4 is the 15 by 15 case and the default background is unchanged. Sector 19, camera 1. Evidence class:
@@ -459,19 +459,27 @@ ln of the ratio of the core's largest reversed peaks. The error is the standard 
   the typical core maximum. 5 by 5 gains 3.5 percent there and recovers 25 fewer injections at its own R than 15 by 15, which no
   count of one draw separates from scatter. 5 by 5 is scored and stays outside the family of the rule: the review rules it out as
   a default on tail grounds (shell thresholds recover 162 of 256 against 187), and 7 by 7 gains more besides.
-- **Known bodies: 7 by 7 fails the condition on CCD 3, on the remnant of a body the search does not track.**
+- **Known bodies: 7 by 7 fails the condition on CCD 3 by its letter, at a peak that is not a detection of the body.**
   [known-body-condition.tsv](tables/known-body-condition.tsv) ([CCD 4](tables-ccd4/known-body-condition.tsv)) reads the
   condition of the amendment from the forward peak lists: the largest forward peak within 4 pixels of each catalogued
   body. On CCD 4 the five bodies it reads (2003 VS2, 2010 WD81, Chaos, 2003 UP292 and 2018 RW137) keep their peaks at 9
   and at 7. On CCD 3 it reads three: 2007 XV50 and 1996 TQ66 keep their peaks at every size, and 523746 (2014 UT114),
-  with a peak of 5.24 at 3.9 pixels at 15 by 15, has 5.20 at 11, 4.96 at 9 and none at 7 or 5. That body is a Centaur
-  15.0 au from the spacecraft, inside the 30 au at which the search's distances begin, and the admit table of the
-  15 by 15 search gives it no peak within its 2 pixels. The peak is what the search leaves of a body it does not track,
-  near the end of its core's list (which ends at 4.77 at 15 by 15 and 4.88 at 7 by 7), while on its catalogued track
-  the body's forced score rises from 17.5 at 15 by 15 to 19.6 at 7 by 7 ([known-bodies.tsv](tables/known-bodies.tsv)).
-  By the letter of the amendment, at the radius its note fixed before this read, 7 by 7 does not meet the condition
-  on CCD 3, and 9 and 11 do. The rule takes 7 by 7 on both CCDs and so proposes no size. A condition on the forced
-  score of a body in place of a listed peak would be another rule and is not adopted here.
+  with a peak of 5.24 at 3.9 pixels at 15 by 15, has 5.20 at 11, 4.96 at 9 and none at 7 or 5. That body is 15.0 au
+  from the spacecraft, nearer than the 30 au at which the search's distances begin; the peak stands at a trial
+  distance of 86 au, and the admission table of the 15 by 15 search gives the body no peak within its 2 pixels. On its
+  catalogued track the body's forced score rises from 17.5 at 15 by 15 to 19.6 at 7 by 7
+  ([known-bodies.tsv](tables/known-bodies.tsv)). Whether the peak is a remnant of the body or stands there by chance
+  the tables do not say. [known-body-chance.tsv](tables/known-body-chance.tsv)
+  ([CCD 4](tables-ccd4/known-body-chance.tsv)) reads the same condition on a lattice of 4,096 places: a place is read
+  in 3.6 percent on CCD 3 and 3.1 on CCD 4, so 0.7 chance reads are expected among the 20 catalogued bodies on the
+  science pixels of CCD 3, and a place read keeps a peak at 7 by 7 in 62 and 69 percent, at 9 by 9 in 84 and 80, and
+  at 11 by 11 in 95. A peak near the end of a core's list leaves it at 7 by 7 in a third of the cases with no body
+  there. The seven bodies the search stacks, at 28 au and beyond, keep their peaks at every size read, each with a
+  larger value at 7 by 7 than at 15 by 15. By the letter of the amendment, at the radius its note fixed before this
+  read, 7 by 7 does not meet the condition on CCD 3, and 9 and 11 do; the rule takes 7 by 7 on both CCDs and so
+  proposes no size. The lattice was read after the letter's read and is exploratory: it changes no verdict of the
+  rule. A condition on the forced score of a body in place of a listed peak would be another rule and is not adopted
+  here.
 - **Flux is not what the rule ranks.** A smaller box returns less of an injected amplitude (median 0.813 at 15 by 15 and 0.732 at
   7 by 7, [fixed-track-summary.tsv](tables/fixed-track-summary.tsv)), so photometry at a size under 15 needs its own calibration.
 

@@ -602,3 +602,46 @@ What follows:
 
 Stop lines: the star-model stages past twelve hours on the card, or a camera 1 control that differs. What the run
 cannot show: the operating threshold. The largest reversed value of the CCD at each size is reported beside the gain.
+
+## Record 22: the known bodies of sector 19, camera 3, CCD 2 (2026-12-27T05:25:27Z)
+
+Written while the star model of the CCD is being solved (5 of its 225 tiles exist), before its mosaic and before any
+search pass on it. Record 21 leaves the known-body condition to a second step; this is that step, with the control of
+the condition that the read of CCDs 3 and 4 showed it needs.
+
+Inputs and commands:
+
+- The census: `known_bodies_ccd.py 2 blind-s19-cam3-ccd2 --ffi FRAMES` (JPL sb_ident over boxes that cover the CCD,
+  V to 24, bodies slower than 12 arcsec an hour; JPL Horizons positions seen from the spacecraft at the middle of
+  the sector), at most 60 requests. The pixel of a body comes through the WCS of the reference frame, the WCS the
+  cones of the star model use.
+- The forward pass at 15, 7, 9 and 11 pixels over the 64 cores, and `admit3` at each size on the forward, reversed
+  and grid7 passes; `bodies` then writes `known-body-condition.tsv` and `known-body-chance.tsv` into
+  `tables-cam3-ccd2`. The radius of 4 pixels and the level of 5 are those of the amendment's note.
+
+Controls that can fail:
+
+- `admit3` at each size prints as R the largest reversed core maximum that `subset` wrote for that size.
+- The lattice of 4,096 places is read in 2 to 5 percent at 15 by 15 (3.6 and 3.1 percent on CCDs 3 and 4). A share
+  outside that says the peak lists of this camera differ in kind, and the condition is then reported with its share
+  and not compared with camera 1.
+
+Predictions, with the probability given beforehand:
+
+- (a) The CCD lies far from the ecliptic, where few distant bodies are catalogued: at most two slow bodies fall on
+  its science pixels (0.8), and none brighter than V 22.5 (0.75).
+- (b) No body is read, so the condition is not evaluable on this CCD (0.75). A body read here with none expected
+  brighter than V 22.5 is more likely a chance read than a detection: with n bodies on the science pixels the
+  expected chance reads are 0.03 to 0.04 n.
+- (c) A place of the lattice that is read keeps a peak at 7 by 7 in 55 to 75 percent, at 9 by 9 in 75 to 90 and at
+  11 by 11 in 90 or more (0.7 for the three together). Counts against the chance table as a property of the
+  search: a share at 7 by 7 outside 45 to 85 percent.
+
+What follows:
+
+- A CCD with no body read neither supports nor blocks a size: the proposal of the rule then rests on the bodies of
+  CCDs 3 and 4, where 7 by 7 fails the condition by its letter. This record changes neither that letter nor that
+  verdict.
+- A body read here that loses its peak at the size the rule takes is reported with its distance, its forced score
+  if one is computed, and the chance share beside it.
+- The places of Rice and Laughlin 2020 on this CCD stay unread under this record.

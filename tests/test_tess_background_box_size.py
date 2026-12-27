@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import random
 import re
 import sys
 import tempfile
@@ -868,15 +869,23 @@ class Pilot(unittest.TestCase):
 
 
 class KnownBodyCondition(unittest.TestCase):
-    def test_a_body_is_read_at_the_reference_and_kept_where_a_peak_stands_within_the_radius(self) -> None:
-        def body(name: str, column: float, row: float, on: str = "true") -> dict[str, str]:
-            return {"name": name, "V": "21.0", "column": f"{column}", "row": f"{row}", "on_science_pixels": on}
+    @staticmethod
+    def body(name: str, column: float, row: float, on: str = "true", delta: str = "40.123") -> dict[str, str]:
+        return {
+            "name": name,
+            "V": "21.0",
+            "delta_au": delta,
+            "column": f"{column}",
+            "row": f"{row}",
+            "on_science_pixels": on,
+        }
 
+    def test_a_body_is_read_at_the_reference_and_kept_where_a_peak_stands_within_the_radius(self) -> None:
         bodies = [
-            body("A", 100.0, 50.0),
-            body("B", 100.0, 50.0, "false"),
-            body("C", 300.0, 300.0),
-            body("D", 500.0, 9.0),
+            self.body("A", 100.0, 50.0),
+            self.body("B", 100.0, 50.0, "false"),
+            self.body("C", 300.0, 300.0, delta="29.99"),
+            self.body("D", 500.0, 9.0, delta="30.0"),
         ]
         peaks = {
             # A: 6.0 at 3.6 pixels and a larger peak at 5 pixels, outside; C: a peak under 5; D: none.
@@ -886,25 +895,74 @@ class KnownBodyCondition(unittest.TestCase):
             9: [(7.0, 100.0, 54.1, "33")],
         }
         lines = [line.split("\t") for line in bbs.body_condition(bodies, peaks).splitlines()]
+        head = [
+            "name",
+            "V",
+            "delta_au",
+            "column",
+            "row",
+            "snr_b15",
+            "snr_b9",
+            "snr_b7",
+            "read",
+            "kept_b9",
+            "kept_b7",
+        ]
+        self.assertEqual(lines[0], head)
         self.assertEqual(
-            lines[0], ["name", "V", "column", "row", "snr_b15", "snr_b9", "snr_b7", "read", "kept_b9", "kept_b7"]
+            lines[1], ["A", "21.0", "40.12", "100.0", "50.0", "6.0000", "", "4.2000", "True", "False", "True"]
         )
-        self.assertEqual(lines[1], ["A", "21.0", "100.0", "50.0", "6.0000", "", "4.2000", "True", "False", "True"])
-        self.assertEqual(lines[2], ["C", "21.0", "300.0", "300.0", "4.9000", "", "8.0000", "False", "", ""])
-        self.assertEqual(lines[3], ["D", "21.0", "500.0", "9.0", "", "", "", "False", "", ""])
+        self.assertEqual(lines[2], ["C", "21.0", "29.99", "300.0", "300.0", "4.9000", "", "8.0000", "False", "", ""])
+        self.assertEqual(lines[3], ["D", "21.0", "30.00", "500.0", "9.0", "", "", "", "False", "", ""])
         with self.assertRaisesRegex(ValueError, "reference"):
             bbs.body_condition(bodies, {7: peaks[7]})
 
-    def test_the_retained_reads_fail_seven_on_one_body_of_ccd_three_and_hold_on_ccd_four(self) -> None:
+    def test_the_hashed_reader_equals_the_whole_list_at_the_radius_and_across_cells(self) -> None:
+        generator = random.Random(5)
+        peaks = [
+            (generator.uniform(4, 9), generator.uniform(0, 64), generator.uniform(0, 64), "33") for _ in range(400)
+        ]
+        peaks += [(20.0, 36.0, 32.0, "33"), (30.0, 36.01, 32.0, "33")]
+        read = bbs.nearest(peaks)
+        for column, row in [(32.0, 32.0), (7.9, 8.1), (16.0, 8.0), (56.5, 16.0), (40.0, 39.9)]:
+            whole = [p[0] for p in peaks if math.hypot(p[1] - column, p[2] - row) <= bbs.BODY_RADIUS]
+            self.assertEqual(read(column, row), max(whole))
+        self.assertEqual(read(32.0, 32.0), 20.0)
+        self.assertTrue(math.isnan(read(500.0, 500.0)))
+
+    def test_the_lattice_counts_the_places_read_and_those_that_keep_a_peak(self) -> None:
+        first = (45 + bbs.CHANCE_STEP / 2, 1 + bbs.CHANCE_STEP / 2)
+        peaks = {
+            15: [
+                (5.0, first[0] + 4.0, first[1], "33"),
+                (6.0, first[0] + 32.0, first[1] + 1.0, "33"),
+                (4.99, 1000.0, 1000.0, "33"),
+            ],
+            7: [(4.1, first[0] + 32.0, first[1] - 3.0, "33")],
+            11: [],
+        }
+        lines = [line.split("\t") for line in bbs.chance_condition(peaks).splitlines()]
+        self.assertEqual(lines[0], ["box_px", "places", "read", "share_read", "kept", "share_kept"])
+        self.assertEqual(lines[1], ["11", "4096", "2", "0.0005", "0", "0.0000"])
+        self.assertEqual(lines[2], ["7", "4096", "2", "0.0005", "1", "0.5000"])
+        self.assertEqual(bbs.chance_condition({15: []}), "\t".join(lines[0]) + "\n")
+
+    def test_the_retained_reads_fail_seven_on_one_body_nearer_than_the_search_and_hold_on_ccd_four(self) -> None:
         def rows(folder: Path) -> list[dict[str, str]]:
             return [r for r in bbs.read(folder / "known-body-condition.tsv") if r["read"] == "True"]
 
         third, fourth = rows(TABLES), rows(TABLES.with_name("tables-ccd4"))
         self.assertEqual(len(third), 3)
-        self.assertEqual([r["name"] for r in third if r["kept_b7"] != "True"], ["523746 (2014 UT114)"])
+        failing = [r for r in third if r["kept_b7"] != "True"]
+        self.assertEqual([(r["name"], r["delta_au"]) for r in failing], [("523746 (2014 UT114)", "14.96")])
         self.assertTrue(all(r["kept_b9"] == r["kept_b11"] == "True" for r in third))
         self.assertEqual(len(fourth), 5)
         self.assertTrue(all(r["kept_b7"] == r["kept_b9"] == "True" for r in fourth))
+
+    def test_a_place_without_a_body_is_read_in_three_to_four_percent_and_then_fails_seven_in_a_third(self) -> None:
+        for folder, read_places, kept in ((TABLES, "149", "93"), (TABLES.with_name("tables-ccd4"), "128", "88")):
+            seven = next(r for r in bbs.read(folder / "known-body-chance.tsv") if r["box_px"] == "7")
+            self.assertEqual((seven["places"], seven["read"], seven["kept"]), ("4096", read_places, kept))
 
 
 class PeakTables(unittest.TestCase):

@@ -64,7 +64,8 @@ TABLES/pilot/pilot-controls.tsv, the pilot sizes TABLES also holds against those
 command exits nonzero where a control value differs or the run holds no control.
 
 bodies writes TABLES/known-body-condition.tsv from the catalogued bodies of a CCD (known-bodies.tsv of the engine) and
-the forward peaks of an admit3 output a size: the condition of the amendment to record 20, in body_condition().
+the forward peaks of an admit3 output a size: the condition of the amendment to record 20, in body_condition(). Beside
+it, known-body-chance.tsv reads the same condition on a lattice of places, in chance_condition().
 
 tables, trace and bodies read their gzipped peak tables through the process pool, one file a worker from two files
 up. The whole serial run of score over five sizes of 256 injections takes 6 ms on the build host. calibrate draws every
@@ -79,6 +80,7 @@ import random
 import shutil
 import statistics
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
@@ -172,6 +174,8 @@ SIGN_WORLD = "null, signs flipped"
 # The amendment to record 20: a known body with a forward snr peak of BODY_SNR or more within BODY_RADIUS pixels of its
 # place at the reference size must have a forward peak within that radius at a size the rule proposes.
 BODY_RADIUS, BODY_SNR = 4.0, 5.0
+# The lattice of control places of the condition, in pixels.
+CHANCE_STEP = 32
 PILOT_COLUMNS = ("box_px", "against_px", "source", "cores", "injections", "net_gain", "error", "t", "detectable")
 CONTROL_COLUMNS = ("box_px", "cores", "maxima_equal", "injections", "scores_equal")
 LAW_COLUMNS = (
@@ -771,32 +775,76 @@ def forward_peaks(admit: Path) -> list[tuple[float, float, float, str]]:
 
 def body_condition(bodies: Rows, peaks: dict[int, list[tuple[float, float, float, str]]]) -> str:
     """One row a catalogued body on the science pixels: the largest forward snr peak within BODY_RADIUS pixels of its
-    place at each size (empty where the peak lists hold none); read, whether that peak reaches BODY_SNR at the
-    reference, which is where the condition reads the body; and, for a body it reads, whether each other size keeps a
-    peak there. A size meets the condition on a CCD where every body read keeps a peak; a CCD without a body read
-    leaves it not evaluable."""
+    place at each size (empty where the peak lists hold none), beside its distance from the spacecraft; read, whether
+    that peak reaches BODY_SNR at the reference, which is where the condition reads the body; and, for a body it reads,
+    whether each other size keeps a peak there.
+    A size meets the condition on a CCD where every body read keeps a peak; a CCD without a body read leaves it not
+    evaluable."""
     if REFERENCE not in peaks:
         raise ValueError("the reference size")
     sizes = sorted(peaks, reverse=True)
     others = [s for s in sizes if s != REFERENCE]
-    lines = [
-        "\t".join(
-            ("name", "V", "column", "row", *(f"snr_b{s}" for s in sizes), "read", *(f"kept_b{s}" for s in others))
-        )
-    ]
+    near = {s: nearest(peaks[s]) for s in sizes}
+    head = ("name", "V", "delta_au", "column", "row", *(f"snr_b{s}" for s in sizes), "read")
+    lines = ["\t".join((*head, *(f"kept_b{s}" for s in others)))]
     for body in bodies:
         if body["on_science_pixels"] != "true":
             continue
-        column, row = float(body["column"]), float(body["row"])
-        best = {
-            s: max((p[0] for p in peaks[s] if math.hypot(p[1] - column, p[2] - row) <= BODY_RADIUS), default=math.nan)
-            for s in sizes
-        }
+        best = {s: near[s](float(body["column"]), float(body["row"])) for s in sizes}
         read_here = best[REFERENCE] >= BODY_SNR
-        cells = [body["name"], body["V"], body["column"], body["row"]]
+        cells = [body["name"], body["V"], f"{float(body['delta_au']):.2f}", body["column"], body["row"]]
         cells += ["" if math.isnan(best[s]) else f"{best[s]:.4f}" for s in sizes]
-        cells += [str(read_here), *(str(not math.isnan(best[s])) if read_here else "" for s in others)]
-        lines.append("\t".join(cells))
+        cells.append(str(read_here))
+        lines.append("\t".join(cells + [str(not math.isnan(best[s])) if read_here else "" for s in others]))
+    return "\n".join(lines) + "\n"
+
+
+def nearest(peaks: list[tuple[float, float, float, str]]) -> Callable[[float, float], float]:
+    """A reader of the largest peak value within BODY_RADIUS pixels of a place, nan where no peak stands there. The
+    peaks are hashed into cells of twice the radius, so a place reads nine cells in place of the whole list."""
+    cell = 2.0 * BODY_RADIUS
+    cells: dict[tuple[int, int], list[tuple[float, float, float]]] = {}
+    for value, column, row, _ in peaks:
+        cells.setdefault((int(column // cell), int(row // cell)), []).append((value, column, row))
+
+    def read_place(column: float, row: float) -> float:
+        i, j = int(column // cell), int(row // cell)
+        found = [
+            p[0]
+            for a in (i - 1, i, i + 1)
+            for b in (j - 1, j, j + 1)
+            for p in cells.get((a, b), ())
+            if math.hypot(p[1] - column, p[2] - row) <= BODY_RADIUS
+        ]
+        return max(found, default=math.nan)
+
+    return read_place
+
+
+def chance_condition(peaks: dict[int, list[tuple[float, float, float, str]]]) -> str:
+    """The condition read at places that hold no catalogued body by construction of the count: a lattice of
+    CHANCE_STEP pixels over the science pixels of the CCD. One row a size other than the reference: the places, the
+    places read at the reference (a forward peak of BODY_SNR or more within BODY_RADIUS pixels), and how many of
+    those keep a peak at the size. The share read is the chance that a body the search does not see is read, and one
+    less the share kept is the chance that such a read fails the condition at the size."""
+    if REFERENCE not in peaks:
+        raise ValueError("the reference size")
+    first_column, first_row, side = 45, 1, CORES_A_SIDE * 256
+    places = [
+        (first_column + CHANCE_STEP / 2 + CHANCE_STEP * i, first_row + CHANCE_STEP / 2 + CHANCE_STEP * j)
+        for i in range(side // CHANCE_STEP)
+        for j in range(side // CHANCE_STEP)
+    ]
+    reference = nearest(peaks[REFERENCE])
+    read_places = [p for p in places if reference(*p) >= BODY_SNR]
+    lines = ["box_px\tplaces\tread\tshare_read\tkept\tshare_kept"]
+    for size in sorted((s for s in peaks if s != REFERENCE), reverse=True):
+        here = nearest(peaks[size])
+        kept = sum(not math.isnan(here(*p)) for p in read_places)
+        share = f"{kept / len(read_places):.4f}" if read_places else ""
+        lines.append(
+            f"{size}\t{len(places)}\t{len(read_places)}\t{len(read_places) / len(places):.4f}\t{kept}\t{share}"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -900,8 +948,10 @@ def main() -> None:
         admits = {int(size): Path(path) for size, path in (a.split("=", 1) for a in args[2:])}
         peaks = ordered_map(forward_peaks, list(admits.values()), min_items=2)
         text = body_condition(read(Path(args[0])), dict(zip(admits, peaks, strict=True)))
+        chance = chance_condition(dict(zip(admits, peaks, strict=True)))
         (Path(args[1]) / "known-body-condition.tsv").write_text(text)
-        print(text, end="")
+        (Path(args[1]) / "known-body-chance.tsv").write_text(chance)
+        print(text + chance, end="")
     elif command == "score" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
         tables = Path(args[0])
         texts = {"recovery.tsv": render(summarize(load(tables)))}
