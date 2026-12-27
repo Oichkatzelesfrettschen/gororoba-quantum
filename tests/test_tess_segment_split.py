@@ -143,6 +143,7 @@ class Share(unittest.TestCase):
         cut = 1 / 6 + 0.95 * (2 / 7 - 1 / 6)
         self.assertEqual([p[2] for p in peaks], ["12", "13"])
         self.assertEqual(peaks[0][6:8], (f"{8 / 13:.3f}", f"{cut:.3f}"))
+        self.assertEqual(peaks[0][9], f"{ss.share(rows[2])[1]:.3f}")
         self.assertEqual([p[-1] for p in peaks], ["carried by the last third of the first orbit", "not vetoed"])
         with self.assertRaises(SystemExit):
             ss.share_rows("x", rows[2:], held)
@@ -210,6 +211,11 @@ class Drop(unittest.TestCase):
         term = math.log(50.0 / math.sqrt(500.0) / (60.0 / math.sqrt(600.0)))
         self.assertEqual(cells[5:8], (f"{ratio:+.4f}", f"{term:+.4f}", f"{term - ratio:+.4f}"))
         self.assertEqual(cells[8:], ("0.0000", "0.0000"))
+        # Each core is a group of its own here, and the gain does not depend on the scale of a group.
+        groups = ss.drop_groups("x", rows, held)
+        self.assertEqual([g[1:4] for g in groups[:3]], [(str(n), "3", "1") for n in range(3)])
+        self.assertEqual({g[4] for g in groups}, {f"{term - ratio:+.4f}"})
+        self.assertEqual(groups[3], ("x", "mean of the groups", "9", "3", f"{term - ratio:+.4f}", "0.0000"))
         faint = {key: 3.9 for key in held}
         with self.assertRaises(SystemExit):
             ss.drop_row("x", rows, faint)
@@ -257,6 +263,9 @@ class RetainedSegmentSplit(unittest.TestCase):
     def test_the_drop_table_is_the_recomputation_and_its_control_holds(self) -> None:
         text = ss.drop_table()
         self.assertEqual((FOLDER / "tables/segment-drop.tsv").read_text(), text)
+        groups = ss.drop_group_table()
+        self.assertEqual((FOLDER / "tables/segment-drop-groups.tsv").read_text(), groups)
+        self.assertEqual(len(groups.splitlines()), 1 + 3 * 9)
         rows = [dict(zip(ss.DROP_COLUMNS, line.split("\t"), strict=True)) for line in text.splitlines()[1:]]
         self.assertEqual([r["ccd"] for r in rows], list(ss.FOLDERS))
         for row in rows:

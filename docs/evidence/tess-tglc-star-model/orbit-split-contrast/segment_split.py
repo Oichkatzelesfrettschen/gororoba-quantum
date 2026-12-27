@@ -18,12 +18,14 @@ share reads forced-segments.tsv of the same folders (fifth read): for the larges
 N), the injected reads of snr LIKE_SCORE (set S) and, where held, the largest forward peak of each core (set F), it
 takes q, the share of the score sum of a track in the last third of the first orbit, and writes
 TABLES/segment-share.tsv, one row a CCD and set, and TABLES/segment-share-peaks.tsv, one row a forward peak above
-the largest reversed peak of its CCD with its q, the 95 percent point of S and the word of the registered rule.
+the largest reversed peak of its CCD with its q, the 95 percent point of S and the word of the registered rule
+(and, added after the read, the share of that third in the weight of the peak's own track).
 
 drop (sixth read) takes the robust score r of a read from its six score sums and weights and r' without segment
 THIRD, and writes TABLES/segment-drop.tsv, one row a CCD: the spread of r and of r' over the displaced reads, the
 median of ln(r' / r) over the injected reads of retained snr SOURCE_FLOOR or more, their difference D and its
-jackknife error over the cores.
+jackknife error over the cores. It also writes TABLES/segment-drop-groups.tsv, read after the result: D on the
+groups of cores that share a first index, and their mean with its error.
 """
 
 from __future__ import annotations
@@ -83,7 +85,8 @@ DROP_COLUMNS = (
     "error",
     "largest_robust_gap",
 )
-PEAK_COLUMNS = ("ccd", "core", "column", "row", "delta_au", "snr", "q", "s_95", "x", "word")
+GROUP_COLUMNS = ("ccd", "group", "displaced", "sources", "gain", "error")
+PEAK_COLUMNS = ("ccd", "core", "column", "row", "delta_au", "snr", "q", "s_95", "x", "weight_share", "word")
 COLUMNS = (
     "ccd",
     "box_px",
@@ -241,10 +244,11 @@ def share_rows(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]
     for row in sorted(sets["F"], key=lambda r: -float(r["snr"])):
         if float(row["snr"]) <= top:
             continue
-        mine, found = share(row)[0], split(row)
+        (mine, weight), found = share(row), split(row)
         word = "carried by the last third of the first orbit" if mine > cut else "not vetoed"
         place = (name, row["core"], row["column"], row["row"], row["delta_au"], row["snr"])
-        peaks.append((*place, f"{mine:.3f}", f"{cut:.3f}", "nan" if found is None else f"{found.x:.3f}", word))
+        read = (f"{mine:.3f}", f"{cut:.3f}", "nan" if found is None else f"{found.x:.3f}", f"{weight:.3f}")
+        peaks.append((*place, *read, word))
     return lines, peaks
 
 
@@ -295,9 +299,13 @@ def drop_gain(empty: list[tuple[float, float]], sources: list[tuple[float, float
     return wide, narrow, math.log(narrow / wide), term, term - math.log(narrow / wide)
 
 
-def drop_row(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]) -> tuple[str, ...]:
-    empty: dict[str, list[tuple[float, float]]] = {}
-    sources: dict[str, list[tuple[float, float]]] = {}
+Pairs = dict[str, list[tuple[float, float]]]
+
+
+def drop_pairs(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]) -> tuple[Pairs, Pairs, list[float]]:
+    """By core, r and r' of the displaced reads and of the sources, and the gap of every r to its robust cell."""
+    empty: Pairs = {}
+    sources: Pairs = {}
     gaps = []
     for row in rows:
         if row["kind"] not in ("displaced", "injected"):
@@ -312,6 +320,33 @@ def drop_row(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]) 
             sources.setdefault(row["core"], []).append((whole, without))
     if len(empty) < 2 or not sources:
         raise SystemExit(f"{name}: too few displaced or injected reads")
+    return empty, sources, gaps
+
+
+def drop_groups(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]) -> list[tuple[str, ...]]:
+    """D on the groups of cores that share a first index, then their mean with the error of that mean.
+
+    Read after the result of the sixth read, as a second error of D: a jackknife that leaves one core out is not a
+    consistent error of a median or of a median absolute deviation, and disjoint groups make no such assumption.
+    """
+    empty, sources, _ = drop_pairs(name, rows, held)
+    found, gains = [], []
+    for group in sorted({core.split(",")[0] for core in empty}):
+        parts = [
+            [p for core, pairs in sorted(side.items()) if core.split(",")[0] == group for p in pairs]
+            for side in (empty, sources)
+        ]
+        if len(parts[0]) < 2 or not parts[1]:
+            raise SystemExit(f"{name}: group {group} holds too few reads")
+        gains.append(drop_gain(parts[0], parts[1])[4])
+        found.append((name, group, str(len(parts[0])), str(len(parts[1])), f"{gains[-1]:+.4f}", "-"))
+    error = statistics.stdev(gains) / math.sqrt(len(gains))
+    counts = (str(sum(map(len, empty.values()))), str(sum(map(len, sources.values()))))
+    return [*found, (name, "mean of the groups", *counts, f"{statistics.fmean(gains):+.4f}", f"{error:.4f}")]
+
+
+def drop_row(name: str, rows: oc.Rows, held: dict[tuple[str, str, str], float]) -> tuple[str, ...]:
+    empty, sources, gaps = drop_pairs(name, rows, held)
 
     def flat(group: dict[str, list[tuple[float, float]]], less: str | None = None) -> list[tuple[float, float]]:
         return [pair for core, pairs in sorted(group.items()) if core != less for pair in pairs]
@@ -343,6 +378,14 @@ def drop_table(box: Path = BOX) -> str:
     return "\n".join(lines) + "\n"
 
 
+def drop_group_table(box: Path = BOX) -> str:
+    lines = ["\t".join(GROUP_COLUMNS)]
+    for name, folder in FOLDERS.items():
+        rows = oc.read(box / folder / "forced-segments.tsv")
+        lines.extend("\t".join(cells) for cells in drop_groups(name, rows, retained_snr(box, folder)))
+    return "\n".join(lines) + "\n"
+
+
 def table(box: Path = BOX) -> str:
     lines = ["\t".join(COLUMNS)]
     for name, folder in FOLDERS.items():
@@ -365,11 +408,11 @@ def main() -> None:
             elif (Path(args[1]) / name).read_text() != text:
                 raise SystemExit(f"{name} differs from its recomputation")
     elif args[:1] == ["drop"] and len(args) in (2, 3) and args[2:] in ([], ["--check"]):
-        path, text = Path(args[1]) / "segment-drop.tsv", drop_table()
-        if len(args) == 2:
-            path.write_text(text)
-        elif path.read_text() != text:
-            raise SystemExit("segment-drop.tsv differs from its recomputation")
+        for name, text in (("segment-drop.tsv", drop_table()), ("segment-drop-groups.tsv", drop_group_table())):
+            if len(args) == 2:
+                (Path(args[1]) / name).write_text(text)
+            elif (Path(args[1]) / name).read_text() != text:
+                raise SystemExit(f"{name} differs from its recomputation")
     else:
         raise SystemExit(__doc__)
 

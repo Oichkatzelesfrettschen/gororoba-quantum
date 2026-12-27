@@ -783,7 +783,8 @@ committed before the script was written; it names the counts in view at that tim
   asymptotic errors of a Gumbel fit its standard error is 0.50 of the scale, 0.12 to 0.13. On CCD 3 at 7 by 7 the
   count falls from 188 at 7.093 to 170 at 7.419, 5.5 for each 0.1, so an error of T moves a count by about 7 and
   a difference of two sizes by about 10. The gains are 2.4 and 1.9 such errors on CCD 4, 1.5 and 1.2 on CCD 3 and
-  under 1 on camera 3 CCD 2; their sum over the three, 46 and 40, is 2.7 and 2.4. The sign tests take each T as
+  under 1 on camera 3 CCD 2; their sum over the three, 46 and 40, is 2.7 and 2.3, with the slope of CCD 3 at 7 by 7 taken for every CCD and
+  size. The sign tests take each T as
   given and do not carry this error.
 - **The CCDs differ far more than the boxes do.** At 15 by 15 the search finds 72 percent of the faintest
   injections on camera 3 CCD 2, 27 percent on CCD 3 and 6 percent on CCD 4, at thresholds within 0.3 of one
@@ -799,12 +800,18 @@ committed before the script was written; it names the counts in view at that tim
   and 39 on CCD 3 at 15 by 15; 9, 19, 19 and 16 on CCD 4), in the forced reads as in the list, so the trial grid
   is not the cause. The lattice gives each distance eight columns of its own (`completeness-places.tsv`).
   Column 85, 40 pixels from the first science column, holds eight injections at 33 au and none at another
-  distance, and their tracks leave the CCD in the last third of the second orbit: the flux of that segment has no
-  data in the forced reads of the eight on each CCD, and of no other injection. The list and the forced read find
+  distance, and their tracks leave the science columns before the sector ends: the flux of the last segment has no
+  data in the forced reads of the eight on each CCD, and of no other injection. The driver's `injected_shifts`
+  gives the track (computed after the read): a source at 33 au moves 132 to 140 pixels along the columns in the
+  sector, 100 at 45 au and 55 at 80 au, and from column 85 it passes column 45 at bin 146 to 156 of 189 to 194.
+  The bins lost are 15 to 19 percent of those with weight, which costs a constant source 8 to 10 percent of its
+  score. The list and the forced read find
   none of the eight on CCD 3 or on CCD 4, and 6 and 5 on camera 3 CCD 2. Without that column 33 au is found at 36
   of 56 on CCD 3 (0.64, against 0.61 at 80 au), 9 of 56 on CCD 4 (0.16 against 0.25, 1.2 errors apart) and 51 of
   56 on camera 3 CCD 2 (0.91 against 0.94); (d) fails without it too. A track that leaves the CCD passes the
-  coverage rule of the forced read with five segments of six. The read cannot separate distance from place: a
+  coverage rule of the forced read with five segments of six. The lost bins are the measured part of the deficit
+  at that column; the eight differ from their neighbors in flux factor and in place as well, and the lattice does
+  not say how much of the rest is the edge of the CCD. The read cannot separate distance from place: a
   lattice with every distance at every place would, and a completeness by distance waits on it. A reviewer of
   the pushed result found the confound; the first text of this section read the deficit as an effect of the
   distance and offered the motion of a 33 au track within a bin as a hypothesis, which this table does not support.
