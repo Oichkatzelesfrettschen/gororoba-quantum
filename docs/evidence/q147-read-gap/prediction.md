@@ -74,3 +74,33 @@ move", otherwise undecided.
 
 Predicted power, q147 planted with N1 = 0.817 and 16384 shots, for a fresh seed: sign at least 0.99 for level 1
 (F1 near 0.18) and for each x-immune cell (F1 near 0.99). The lifetime predictions stand.
+
+## Revision of 2026-12-27 (UTC): a 4 us time in Part W
+
+Written and committed before the script computes any power on these times, and before any data: no job, dry run or
+quota read has been made. The earlier text stays as the record.
+
+Times. Arm N takes tau = 0, 4, 32, 128 and 384 us. Arm F waits 4 us between the first read and the x, so arm N at
+4 us is its control. Part B keeps its four gaps.
+
+Reason. With 0, 32, 128, 384 us a planted 2 us ring-down, the main rival of a level-1 carrier in Part W, has decayed
+by the second time and its lifetime reads unresolved. Photons left in the readout resonator also shift the qubit
+frequency, so an x that follows the read at once can fail and read as a carrier the x does not move. The published
+linewidths, none for Heron r2, put the photon life under 0.1 us (inference,
+`docs/notes/ibm_quantum/heron-r2-readout-resonator.md`), so 4 us is long against it and short against T1 = 350 us.
+
+Sign rule. `N1` and `F1` are taken with arm N at tau = 4 us and arm F with its 4 us delay; the thresholds stay.
+A class that reads near ground at 4 us is not admitted, so a 2 us ring-down (`N1` near 0.15) gets no sign verdict,
+and no verdict is its correct outcome. Part B's x follows the read with no delay: a positive `x_history` sign there
+rejects level 1 only when arm F on the same qubit reads the same.
+
+Predicted power (probability of the correct outcome), 400 replicates, a fresh seed (value 503 of the same draw):
+
+| W cell, q147 | Presence | Sign | Lifetime verdict |
+| --- | --- | --- | --- |
+| level 1, T = 350 us | at least 0.99 | "level 1 carries", at least 0.99 | "T1 scale", at least 0.99 |
+| T = 175 us, x-immune | at least 0.99 | "x does not move", at least 0.99 | "shorter than T1", at least 0.99 |
+| T = 2 us, x-immune | at least 0.99 | no verdict, at least 0.99 | "shorter than T1", at least 0.99 |
+| flat, x-immune | at least 0.99 | "x does not move", at least 0.99 | "no decay", at least 0.99 |
+
+The Part B cells keep the predictions of the first table.
