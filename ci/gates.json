@@ -4243,6 +4243,18 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_gate_loss_case.py check results/iqm/cases/qb8-gate-loss-garnet",
+      "name": "core-iqm-gate-loss-case",
+      "seconds": 15.0,
+      "replays": [
+        "results/iqm/cases/qb8-gate-loss-garnet/cases.json",
+        "results/iqm/cases/qb8-gate-loss-garnet/circuits",
+        "results/iqm/cases/qb8-gate-loss-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py check results/iqm/cases/a5-kernel-link-check-garnet",
       "name": "core-iqm-link-check-case",
       "seconds": 1.2,
@@ -4361,6 +4373,26 @@
       "seconds": 5.0,
       "replays": [
         "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-shared-errors/shared_errors.py --check",
+      "name": "core-iqm-shared-errors",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-shared-errors/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/kingston-frame-angle/frame_angle.py --check",
+      "name": "core-kingston-frame-angle",
+      "seconds": 40.0,
+      "replays": [
+        "docs/evidence/kingston-frame-angle/result.json"
       ]
     },
     {
