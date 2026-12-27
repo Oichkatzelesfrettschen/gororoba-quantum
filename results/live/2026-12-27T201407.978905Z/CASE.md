@@ -34,42 +34,45 @@ prediction committed first).
 
 ## Readings, fixed before the run
 
-`scripts/kernel_phase_correction_rule.py`. V is the variance of the shifts beyond the shots over the random frames. Two
-sizes of the phase are read: the least value of a parabola in phi through V of the four arms, and theta of a fit of the
-noiseless model (one Z phase with a free damping) to the shifts of every form and arm.
+`scripts/kernel_phase_correction_rule.py`. V is the variance of the shifts beyond the shots over the random frames. **The
+verdict rests on V alone.** Fall is the lesser V of the arms 0.08 and 0.16 over V without correction.
 
 | Reading at 53, in this order | Condition |
 |---|---|
 | no test | V without correction below 0.03 |
-| corrects | the parabola's least value lies at 0.07 to 0.27 rad with V at most 0.7 of V without correction, and theta lies in 0.09 to 0.25 |
-| refuted | theta below 0.06 |
+| corrects | fall at most 0.7 |
+| refuted | V at 0.16 rad no lower than without correction |
 | open | else |
 
-**Control:** on both other placements theta stays below 0.06 in size and V of the arm 0.24 exceeds V of the arm 0 by
-0.01. A reading at 53 counts only if the control holds.
+**Control:** on both other placements V at 0.16 rad is above V without correction. A reading at 53 counts only if the
+control holds.
 
-Reported beside them without a threshold: V of the identity frame by arm and the mean contrast by arm.
+Reported beside them and deciding nothing: the least value of a parabola in phi through V, theta of a fit of the
+noiseless model (one Z phase with a free damping), V of the identity frame by arm and the mean contrast by arm. The
+parabola gives the size to use. Theta does not serve for that if a second coherent error is there.
 
 ## Prediction
 
 1. The reading at 53 is **corrects**.
-2. theta lies in 0.09 to 0.25 rad.
+2. The least value of the parabola lies at 0.07 to 0.27 rad.
 3. The control holds.
 
-Each can fail alone and is reported so. A theta below 0.06 refutes the phase. A control with a theta near that of 53
-means that the model reads a property of the circuit and not of the coupler.
+Each can fail alone and is reported so. A control that fails means that the correction lowers V for a reason that is not
+the coupler.
 
 ## What the noise model reads
 
 The same two readings on the noisy laws of the dry run, which hold loss, relaxation and readout and no coherent phase:
-theta is -0.01, 0.00 and 0.01 on the three placements (53, 67, 109 in this order), V of the arm 0 is 0.003 at most, V rises
+theta is -0.01, 0.00 and 0.01 on the three placements (53, 67, 109 in this order), V of the arm 0 is 0.0034 at most, V rises
 with phi on all of them, and the reading at 53 is **no test**, with the control holding.
 
 ## What the reading decides
 
-With **corrects**, later kernel jobs on this coupler carry the rz, at the size read here, and a kernel job can name its
-worst coupler from its own shots and cancel it at no time cost. With **refuted** or **no test** no correction is carried,
-and the earlier reading stays a property of one calibration. With **open** the arms give no size to use.
+With **corrects**, one gate's phase causes part of the shifts on this coupler in this calibration, and a virtual gate at
+no time cost takes it off. Whether the size outlasts a calibration, and whether other couplers have such a phase, stays
+open: on 2026-12-26 none of five placements had one. With **refuted**, a Z phase on qubit 53 at this gate is not the
+cause now; another coherent error may be, since a ZZ phase or one on qubit 39 also reads refuted. With **open** the arms
+give no size to use.
 
 ## A change of calibration
 
@@ -80,20 +83,20 @@ calibration, not that the reading of the earlier job was wrong. The analysis ref
 
 ## Power
 
-`simulation.json`, 1,000 draws for each row. A draw takes the model's shifts, adds a further variance that is new for each
-form, sign and label (the same in all arms, or new in each circuit) and samples 128 shots per label.
+`simulation.json`, 1,000 draws for each row. A draw takes the model's shifts, with a second coherent error where named,
+adds a further variance of 0.036 that is new for each form, sign and label, and samples 128 shots per label.
 
-| At 53 | corrects / refuted | theta, 5 to 95 % |
-|---|---|---|
-| phase 0.14, rest 0.036 shared by the arms | 1.00 / 0.00 | 0.14 |
-| phase 0.14, rest 0.036 new in each circuit | 1.00 / 0.00 | 0.14 |
-| phase 0.20 damped by 0.75, rest 0.036 | 1.00 / 0.00 | 0.19 to 0.21 |
-| phase 0.10, rest 0.036 | 0.95 / 0.00 | 0.10 |
-| no phase, variance 0.079 | 0.00 / 1.00 | 0.00 |
+| At 53 | corrects | refuted | open | no test |
+|---|---:|---:|---:|---:|
+| phase 0.14 | 1.00 | 0 | 0 | 0 |
+| phase 0.20 damped by 0.75 | 1.00 | 0 | 0 | 0 |
+| phase 0.10 | 0.58 | 0.05 | 0.37 | 0 |
+| phase 0.14 with a second error: Z of 0.10 at the cz with 54 or 52, Z of 0.10 on qubit 39, ZZ of 0.10, or sx too long by 0.05 | 1.00 each | 0 | 0 | 0 |
+| the same second errors alone | 0.004 at most | 0.88 to 1.00 | 0 | up to 0.12 |
+| no phase, variance 0.079 | 0.005 at most | 0.995 or more | 0 | 0 |
 
-The control holds in all draws of each row. The draws come from the model that the analysis fits, so these rates hold
-shot noise and a random rest and no second coherent error; a second angle on the same wires would bias theta and is not
-in the figures. The narrow range of theta is that of the model and no error bar for the device.
+The control holds in all draws. **A phase of 0.10 rad or less is not reliably seen.** The second errors come one at a time
+and of one size.
 
 ## Price
 
@@ -115,7 +118,7 @@ is 30 s. The account had 198 of its 600 s left in the rolling period at the dry 
 
 ## Residual risk
 
-- The model tests one angle. A ZZ phase at the same cz, or a phase that a neighbor adds, reads in part as this one.
+- The correction tests one angle. Other coherent errors neither imitate nor hide it in the simulation, at the sizes tried.
 - Seven random frames and one circuit of each. A rest of 0.45 of the variance has no name.
 - A larger correction lowers the contrast on the controls toward the 0.15 bound; the rule judges them on the arm without
   correction.
@@ -123,9 +126,11 @@ is 30 s. The account had 198 of its 600 s left in the rolling period at the dry 
 ## Seeds and record
 
 All seeds are entries of the ANU draw `draw-2026-12-27T195713Z.json`: 0 for the frames and the order, 1 and 2 for the
-transpiler and the simulator of the plan, 3 for the power simulation, 4 and 5 for the tests. `record.json` is the dry run
+transpiler and the simulator of the plan, 3 for the power simulation, 4 to 6 for the tests. `record.json` is the dry run
 of 2026-12-27T20:14Z, planned at commit 428f82d52; a later change computes the exact laws of the arms together and alters
-no circuit. No review round has run on this case.
+no circuit. In the compiled circuits of the dry run every one of the 41 cz between the two qubits, on every placement and in
+every arm, is followed by the rz of that arm. Two readers reviewed the case, and the verdict was rebuilt on V after that
+([record](../../../docs/archive/reviews/kingston-phase-correction-case/README.md)).
 
 ## Commands
 

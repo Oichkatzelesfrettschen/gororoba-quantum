@@ -2,22 +2,23 @@
 
 The circuits are those of gororoba_quantum/kernel_phase_correction.py. For one placement and one arm, the shift of a
 label is its sign contrast over the mean contrast of the circuit, and V is the mean square of the shift less one beyond
-the shots, over the random forms and both signs. Two readings give the size of the phase. The first fits
-a + b phi + c phi^2 to V over the four arms; its least value stands at the phase that the correction cancels. The second
-fits the noiseless model, one Z phase -theta on wire 0 at each cz with wire 1, so that an arm of correction phi plays
-rz(phi - theta), with a free damping of the shifts, to the shifts of every form and arm together.
+the shots, over the random forms and both signs. The verdict rests on V alone: fall is the lesser V of the two middle
+arms over V of the arm without correction.
 
 On the placement of qubit 53, in this order:
   no test    V of the arm without correction is below LEAST_V;
-  corrects   the parabola has a least value in VERTEX with V at most FALL of V without correction, and theta lies in
-             THETA;
-  refuted    theta is below ABSENT;
+  corrects   fall is at most FALL;
+  refuted    V at 0.16 rad is no lower than without correction;
   open       else.
-The control holds if on both other placements theta is below ABSENT in size and V of the last arm exceeds V of the
-arm without correction by RISE. A reading of the first placement counts only if the control holds.
+The control holds if on both other placements V at 0.16 rad is above V without correction. A reading counts only if the
+control holds.
 
---simulate draws jobs: the model's shifts, a further variance drawn anew for each form, sign and label, either once for
-all arms or for each circuit, and binomial shots.
+Two sizes of the phase are reported beside it and decide nothing: the least value of a parabola in phi through V, and
+theta of a fit of the noiseless model, one Z phase -theta on wire 0 at each cz with wire 1 with a free damping. A second
+coherent error moves theta.
+
+--simulate draws jobs: the model's shifts, with or without a second coherent error, a further variance drawn anew for
+each form, sign and label, either once for all arms or for each circuit, and binomial shots.
 
 Usage: "$PYTHON" scripts/kernel_phase_correction_rule.py RUN [--out FILE | --check FILE]
        "$PYTHON" scripts/kernel_phase_correction_rule.py --simulate [--out FILE | --check FILE]
@@ -53,11 +54,14 @@ import qrng_seeds  # noqa: E402
 
 Array = np.ndarray[Any, np.dtype[Any]]
 LEAST_V = 0.03  # at 53 without correction; 0.079 in the job of 2026-12-27
-VERTEX = (0.07, 0.27)
 FALL = 0.7
-THETA = (0.09, 0.25)
-ABSENT = 0.06
-RISE = 0.01
+RIVALS = (
+    ("Z on the first at CZ 0-2", -0.10),
+    ("Z on the first at CZ 0-3", -0.10),
+    ("Z on the second at CZ 0-1", -0.10),
+    ("ZZ at CZ 0-1", -0.10),
+    ("sx on wire 0", 0.05),
+)
 ASSIGNED, LEAST_CONTRAST = first_rule.ASSIGNED, label_rule.LEAST_CONTRAST
 LABELS = 32
 DELTAS = np.round(np.arange(-0.40, 0.4501, 0.01), 2)
@@ -69,12 +73,14 @@ TRIALS = 1000
 
 
 @functools.cache
-def model() -> Array:
-    """Shifts of the noiseless model by sign, form, delta and label."""
+def model(rival: str = "", size: float = 0.0) -> Array:
+    """Shifts of the noiseless model by sign, form, delta and label; rival names a second angle of a fixed size."""
     rows = {c.name: c for c in family.design()}
     name = search.NAMES.index("Z on the first at CZ 0-1")
     angles = np.zeros((len(DELTAS), len(search.NAMES)))
     angles[:, name] = DELTAS
+    if rival:
+        angles[:, search.NAMES.index(rival)] = size
     out = []
     for sign in SIGN_NAMES:
         ideal = earlier.law(earlier.source_of(family.KIND, sign).circuit)
@@ -116,16 +122,16 @@ def parabola(v: Array) -> tuple[float | None, float]:
     return vertex, float(a + b * vertex + c * vertex**2)
 
 
-def fitted(shift: Array) -> tuple[float, float]:
-    """(theta, damping) of the model fit to the shifts by sign, form, arm and label."""
+def fitted(shift: Array, weight: Array) -> tuple[float, float]:
+    """(theta, damping) of the model fit to the shifts by sign, form, arm and label, weighted by circuit."""
     laws = model()
     seen = shift - 1
     best = (math.inf, 0.0, 0.0)
     for theta in THETAS:
         index = [int(np.argmin(np.abs(DELTAS - (phi - theta)))) for phi in PHI]
         want = laws[:, :, index] - 1
-        scale = float(np.clip((want * seen).sum() / max(float((want**2).sum()), 1e-12), 0.0, 1.5))
-        miss = float(((scale * want - seen) ** 2).sum())
+        scale = float(np.clip((weight * want * seen).sum() / max(float((weight * want**2).sum()), 1e-12), 0.0, 1.5))
+        miss = float((weight * (scale * want - seen) ** 2).sum())
         if miss < best[0]:
             best = (miss, float(theta), scale)
     return best[1], best[2]
@@ -135,9 +141,11 @@ def placement(right: Array, wrong: Array) -> dict[str, Any]:
     shift, noise = shifted(right, wrong)
     v = variances(shift, noise)
     vertex, least = parabola(v)
-    theta, scale = fitted(shift)
+    level = ((right - wrong) / (right + wrong)).mean(-1, keepdims=True)
+    theta, scale = fitted(shift, level**2)
     identity = (((shift - 1) ** 2).mean(-1) - noise)[:, 0].mean(0)
     return {
+        "fall": round(float(min(v[1], v[2]) / v[0]), 3) if v[0] > 0 else None,
         "v_by_arm": [round(float(x), 4) for x in v],
         "contrast_by_arm": [
             round(float(x), 4) for x in ((right - wrong).sum(-1) / (right + wrong).sum(-1)).mean((0, 1))
@@ -153,22 +161,14 @@ def placement(right: Array, wrong: Array) -> dict[str, Any]:
 def judge(places: list[dict[str, Any]]) -> dict[str, Any]:
     """Reading of the three placements in the order of family.LAYOUTS."""
     own, controls = places[0], places[1:]
-    v0 = own["v_by_arm"][0]
-    vertex = own["vertex"]
-    if v0 < LEAST_V:
+    if own["v_by_arm"][0] < LEAST_V:
         reading = "no test"
-    elif (
-        vertex is not None
-        and VERTEX[0] <= vertex <= VERTEX[1]
-        and own["v_at_vertex"] <= FALL * v0
-        and THETA[0] <= own["theta"] <= THETA[1]
-    ):
+    elif own["fall"] <= FALL:
         reading = "corrects"
-    elif own["theta"] < ABSENT:
-        reading = "refuted"
     else:
-        reading = "open"
-    held = all(abs(p["theta"]) < ABSENT and p["v_by_arm"][-1] - p["v_by_arm"][0] >= RISE for p in controls)
+        reading = "refuted" if own["v_by_arm"][2] >= own["v_by_arm"][0] else "open"
+    # A placement without the phase takes the correction as an error, which raises V.
+    held = all(p["v_by_arm"][2] > p["v_by_arm"][0] for p in controls)
     return {"reading": reading, "control_holds": held}
 
 
@@ -228,6 +228,8 @@ class Case(NamedTuple):
     rest: float  # variance beyond the model
     shared: bool  # one draw for all arms of a form and sign
     level: float
+    rival: str = ""
+    size: float = 0.0
 
 
 # The placement of 53 in the job of 2026-12-27: V 0.079, contrast 0.393. The noiseless fit gave 0.14 and left 0.45 of V.
@@ -236,6 +238,8 @@ CENTER = {
     "phase 0.14, rest 0.036 anew": Case(0.14, 1.0, 0.036, False, 0.39),
     "phase 0.20 damped 0.75, rest 0.036 shared": Case(0.20, 0.75, 0.036, True, 0.39),
     "phase 0.10, rest 0.036 shared": Case(0.10, 1.0, 0.036, True, 0.39),
+    **{f"phase 0.14 with {rival}, {size}": Case(0.14, 1.0, 0.036, True, 0.39, rival, size) for rival, size in RIVALS},
+    **{f"{rival}, {size}, alone": Case(0.0, 1.0, 0.036, True, 0.39, rival, size) for rival, size in RIVALS},
     "no phase, variance 0.079 shared": Case(0.0, 1.0, 0.079, True, 0.39),
     "no phase, variance 0.079 anew": Case(0.0, 1.0, 0.079, False, 0.39),
 }
@@ -247,7 +251,7 @@ SHOTS_PER_LABEL = family.SHOTS // LABELS
 
 
 def drawn(case: Case, draws: np.random.Generator) -> dict[str, Any]:
-    laws = model()
+    laws = model(case.rival, case.size)
     index = [int(np.argmin(np.abs(DELTAS - (phi - case.theta)))) for phi in PHI]
     want = 1 + case.damping * (laws[:, :, index] - 1)
     shape = (len(SIGN_NAMES), family.FORMS, 1 if case.shared else len(PHI), LABELS)
@@ -273,11 +277,13 @@ def simulate(trials: int = TRIALS) -> dict[str, Any]:
     for name in CENTER:
         rows = parallel.ordered_map(trial, [(name, int(v)) for v in draws.integers(2**31, size=trials)], min_items=1)
         readings = [r["reading"] for r in rows]
+        fall = sorted(r["places"][0]["fall"] for r in rows if r["places"][0]["fall"] is not None)
         theta = sorted(r["places"][0]["theta"] for r in rows)
         vertex = sorted(r["places"][0]["vertex"] for r in rows if r["places"][0]["vertex"] is not None)
         out[name] = {
             "readings": {k: round(readings.count(k) / trials, 3) for k in ("corrects", "refuted", "open", "no test")},
             "control_holds": round(sum(r["control_holds"] for r in rows) / trials, 3),
+            "fall_5_50_95": quantiles(fall),
             "theta_5_50_95": quantiles(theta),
             "vertex_5_50_95": quantiles(vertex),
             "v_by_arm_mean": [round(float(x), 4) for x in np.mean([r["places"][0]["v_by_arm"] for r in rows], 0)],

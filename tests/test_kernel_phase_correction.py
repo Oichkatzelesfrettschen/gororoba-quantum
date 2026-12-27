@@ -112,6 +112,16 @@ def test_readings_of_planted_jobs(phase: float, rest: float, reading: str, contr
     require(found == {"reading": reading, "control_holds": control}, f"{found} {places[0]}")
 
 
+def test_a_second_error_leaves_the_verdict_and_alone_gives_none() -> None:
+    draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#6")[0])
+    controls = [rule.drawn(c, draws) for c in rule.CONTROLS.values()]
+    for rival, size in rule.RIVALS:
+        for theta, want in ((0.14, "corrects"), (0.0, None)):
+            own = rule.drawn(rule.Case(theta, 1.0, 0.036, True, 0.39, rival, size), draws)
+            found = rule.judge([own, *controls])["reading"]
+            require(found == want if want else found != "corrects", f"{rival}, theta {theta}: {found} {own}")
+
+
 def test_a_control_with_the_same_phase_fails_the_control() -> None:
     draws = np.random.default_rng(qrng_seeds.resolve("qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#5")[0])
     case = rule.Case(0.14, 1.0, 0.036, True, 0.39)
