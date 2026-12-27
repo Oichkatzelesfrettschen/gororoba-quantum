@@ -157,8 +157,8 @@ The hosted reader read the head with the camera 3 tables and raised two findings
 
 | # | Finding | Disposition |
 |---|---|---|
-| 1 | A pilot control compared only the injections its table lists, so a control with an injection missing, or with none, passed | `pilot` now counts the injections the retained table places in the control's cores (with any the control alone lists) and those the control prints with the retained score, and `failed_controls` refuses a control that reads no injection; a test fails before on a control that omits one, that lists none, that moves one and that adds one. The three retained control tables are unchanged |
-| 2 | `missing` ran its independent pairs of sizes one after another, 0.4 s on CCD 3 | the scan of a pair is the worker `missing_pair`, mapped in order through the repository's pool; a test holds the pooled rows to the serial ones, and the three retained tables are unchanged (measured: 0.41 s serial, 0.19 s pooled, seven pairs) |
+| 1 | A pilot control compared only the injections its table lists, so a control with an injection missing, or with none, passed | `pilot` now counts the injections the retained table places in the control's cores (with any the control alone lists) and those the control prints with the retained score, and `failed_controls` refuses a control that reads no injection; a test fails before on a control that omits one and on one that lists none, and holds a moved and an added injection as failures. The two control tables of camera 1 are unchanged under `pilot --check`, and `pilot` on the outputs of the camera 3 control gives its retained table |
+| 2 | `missing` ran its independent pairs of sizes one after another, 0.4 s on CCD 3 | the scan of a pair is the worker `missing_pair`, mapped in order through the repository's pool; a test holds the pooled rows to the serial ones, and the three retained tables are unchanged under `missing --check` (measured: 0.41 s serial, 0.19 s pooled, seven pairs) |
 
 ## Last reviewer on the camera 3 read
 
@@ -175,6 +175,6 @@ The Advisor read the run and its tables before the result was written. Twelve it
 | 7 | The places of Rice and Laughlin on this CCD are not read under record 21 | kept out of the result |
 | 8 | New tests on retained tables take the `audit` marker; the seed check reruns | done; the literal seed of an earlier commit is replaced |
 | 9 | Before the hosted round: this paragraph, the engine repairs in the pull-request text, paths in the run log, the tier and the hosted reader's allowance | done |
-| 10 | The run worktree holds the two repaired files as edits | both equal the branch head by digest; the census boxes are covered by the retained joined response |
+| 10 | The run worktree holds the two repaired files as edits | both equal the branch head by digest; the 36 box responses equal the 36 entries of the retained joined response |
 | 11 | The work rows of the sibling change and of this run are stale | updated outside this repository |
 | 12 | The choice of the default is the owner's and does not block this change | the change leaves the default at 15 by 15 |
