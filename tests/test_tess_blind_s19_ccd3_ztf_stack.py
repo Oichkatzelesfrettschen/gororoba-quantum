@@ -207,6 +207,8 @@ def test_a_stamp_without_images_has_no_width(tmp_path):
 class Placed:
     """A geometry whose track is given: one plane position for each image."""
 
+    field = "target"
+
     def __init__(self, work, path):
         self.work, self.path = work, np.array(path, float)
         self.n0, (self.east, self.north) = N0, z.basis(N0)
@@ -335,20 +337,27 @@ def test_epochs_are_the_first_middle_and_last_image(monkeypatch):
 
 
 class Stub:
-    field = "target"
-
-    def __init__(self, work):
-        self.work = work
+    def __init__(self, work, field="target"):
+        self.work, self.field = work, field
 
 
 @pytest.mark.parametrize(
-    ("reverse", "unblind", "hidden"), [(False, False, True), (True, False, False), (False, True, False)]
+    ("field", "reverse", "unblind", "hidden"),
+    [
+        ("target", False, False, True),
+        ("target", True, False, False),
+        ("target", False, True, False),
+        ("ccd4", False, False, True),
+        ("ccd4", True, False, False),
+        ("ccd4", False, True, False),
+        ("xv50", False, False, False),
+    ],
 )
-def test_target_cell_stays_withheld_until_unblinded(tmp_path, capsys, reverse, unblind, hidden):
+def test_target_cell_stays_withheld_until_unblinded(tmp_path, capsys, field, reverse, unblind, hidden):
     best = np.random.default_rng(63230).normal(4.0, 0.2, (2 * z.HALF, 2 * z.HALF))
     best[z.HALF + 3, z.HALF - 5] = 99.0
     args = argparse.Namespace(reverse=reverse, unblind=unblind, inject=None)
-    z.report(Stub(tmp_path), args, best, np.zeros(best.shape, int), [[0, 0, 0, 0, 39.0, 0.0]], np.zeros(1))
+    z.report(Stub(tmp_path, field), args, best, np.zeros(best.shape, int), [[0, 0, 0, 0, 39.0, 0.0]], np.zeros(1))
     text = capsys.readouterr().out + "".join(p.read_text() for p in tmp_path.glob("*.tsv"))
     saved = np.load(next(tmp_path.glob("*-best.npz")))["best"]
     require(("99.0" not in text) == hidden)
@@ -366,6 +375,18 @@ def test_reversed_path_keeps_place_and_rate_and_turns_the_rest():
     line = ahead[2] + np.outer(times - z.T0, ahead[3] - ahead[1])
     require(ahead + back == pytest.approx(2 * line, abs=1e-6))
     require(np.abs(ahead - line).max() > 30)
+
+
+def test_each_target_draws_its_bodies_from_its_own_seed():
+    def drawn(field):
+        geo = argparse.Namespace(field=field, near=20.0, far=60.0, member=lambda distance, radial: (distance, radial))
+        return [(c, tuple(o), tuple(r), s) for c, o, r, s in z.bodies_for(geo, z.MAGNITUDES[1])]
+
+    require(len(drawn("ccd4")) == z.BODIES)
+    require(drawn("ccd4") == drawn("ccd4"))
+    require(drawn("target") == drawn("xv50"))
+    require(not {b[1] for b in drawn("ccd4")} & {b[1] for b in drawn("target")})
+    require(not {b[1] for b in drawn("far")} & {b[1] for b in drawn("ccd4")})
 
 
 def test_cells_do_not_touch_the_home_disc():
@@ -402,3 +423,20 @@ def test_sexagesimal_keeps_the_sign_and_the_seconds():
 def test_stacked_flux_and_its_error():
     s, flux, error = identity.stacked(np.array([8.0, 2.0]), np.array([4.0, 1.0]))
     require((s, flux, error) == pytest.approx((math.sqrt(20.0), 2.0, 5**-0.5)))
+
+
+def test_spread_of_a_map_reads_shared_noise_and_not_a_bright_source():
+    rng = np.random.default_rng(2218)
+    weight = np.full((120, 120), 4.0)
+    weight[:20] = 0.0
+    top = 2.0 * rng.normal(size=weight.shape)
+    top[60:64, 60:64] += 200.0
+    require(z.spread_of(top, weight) == pytest.approx(1.0, abs=0.05))
+    require(z.spread_of(5.4 * top, weight) == pytest.approx(5.4, rel=0.05))
+    require(z.spread_of(top, np.zeros_like(weight)) == math.inf)
+
+
+def test_images_carry_the_weight_the_stack_gives_their_night():
+    nights = [np.array([0, 1, 2]), np.array([3]), np.array([], int)]
+    out = z.as_stacked([1.0, 1.0, 2.0, 5.0], nights, [0.4, 5.0, 0.0])
+    require(out == pytest.approx([0.1, 0.1, 0.2, 5.0]))

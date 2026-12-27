@@ -4231,6 +4231,18 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_level2_case.py check results/iqm/cases/qb8-level-check-garnet",
+      "name": "core-iqm-level2-case",
+      "seconds": 15.0,
+      "replays": [
+        "results/iqm/cases/qb8-level-check-garnet/cases.json",
+        "results/iqm/cases/qb8-level-check-garnet/circuits",
+        "results/iqm/cases/qb8-level-check-garnet/prediction.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/iqm_link_check.py check results/iqm/cases/a5-kernel-link-check-garnet",
       "name": "core-iqm-link-check-case",
       "seconds": 1.2,
@@ -4273,6 +4285,57 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/label_shifts.json",
+      "name": "core-kernel-label-shifts-first-job",
+      "seconds": 12.0,
+      "replays": [
+        "results/live/2026-12-26T055754.280399Z/label_shifts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py --plan results/live/2026-12-27T025312.341724Z results/live/2026-12-26T055754.280399Z --check results/live/2026-12-27T025312.341724Z/simulation.json",
+      "name": "core-kernel-label-shifts-plan",
+      "seconds": 45.0,
+      "workers": 4,
+      "replays": [
+        "results/live/2026-12-27T025312.341724Z/simulation.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py results/live/2026-12-27T044443.777443Z --check results/live/2026-12-27T044443.777443Z/label_shifts.json",
+      "name": "core-kernel-label-shifts-result",
+      "seconds": 12.0,
+      "replays": [
+        "results/live/2026-12-27T044443.777443Z/label_shifts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/sign_decode.py --check docs/evidence/a5-kernel-sign-decode/result.json && \"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/sign_decode.py --self-test",
+      "name": "core-a5-kernel-sign-vote",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/a5-kernel-sign-decode/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/garnet_vote.py --check docs/evidence/a5-kernel-sign-decode/garnet-vote.json",
+      "name": "core-a5-kernel-sign-vote-garnet",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/a5-kernel-sign-decode/garnet-vote.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,
@@ -4288,6 +4351,26 @@
       "seconds": 17.8,
       "replays": [
         "docs/evidence/iqm-garnet-center-dropout/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_level2_case.py analyze results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels --out results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json --replay",
+      "name": "core-iqm-level2-analysis",
+      "seconds": 5.0,
+      "replays": [
+        "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels/analysis.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/iqm-garnet-herald-share/herald_share.py --check docs/evidence/iqm-garnet-herald-share/result.json",
+      "name": "core-iqm-herald-share",
+      "seconds": 10.0,
+      "replays": [
+        "docs/evidence/iqm-garnet-herald-share/result.json"
       ]
     },
     {
@@ -5516,6 +5599,26 @@
       "cmd": "\"$PYTHON\" -B -W error scripts/stiefel_pfaffian_higher.py --self-test && \"$PYTHON\" -B -W error -O scripts/stiefel_pfaffian_higher.py --self-test",
       "name": "core-693",
       "seconds": 4.0
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/retained_contrasts.py --check docs/evidence/retained-contrast-controls/projection.json",
+      "name": "core-retained-contrast-projection",
+      "seconds": 1,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/projection.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_crossed.py --check docs/evidence/retained-contrast-controls/kingston-crossed.json",
+      "name": "core-kingston-crossed-placement",
+      "seconds": 180,
+      "replays": [
+        "docs/evidence/retained-contrast-controls/kingston-crossed.json"
+      ]
     },
     {
       "suite": "core",
@@ -9608,6 +9711,25 @@
       "requires": [
         "singular"
       ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/solar_system_quantum_bounds.py --check docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json",
+      "name": "core-solar-system-quantum-bounds",
+      "seconds": 190,
+      "workers": 1,
+      "replays": [
+        "docs/evidence/tess-tglc-star-model/solar-system-quantum-bounds.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -O -B -W error scripts/solar_system_quantum_bounds.py --self-test",
+      "name": "core-solar-system-quantum-bounds-self-test",
+      "seconds": 190,
+      "workers": 1
     },
     {
       "suite": "core",

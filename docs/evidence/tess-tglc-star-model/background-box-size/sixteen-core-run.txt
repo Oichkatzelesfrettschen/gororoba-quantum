@@ -1,0 +1,24 @@
+2026-12-27T02:55:54Z start engine eddc74f749f67936 probe 345a6c2dc7c0ea7c
+2026-12-27T02:56:41Z ccd3 V4 reverse cores 2 exit 0 seconds 47
+2026-12-27T02:57:22Z ccd3 V4 grid7 cores 2 exit 0 seconds 41
+2026-12-27T02:57:46Z ccd3 V4b7 reverse cores 1 exit 0 seconds 24
+2026-12-27T02:58:03Z ccd3 V4b7 grid7 cores 1 exit 0 seconds 17
+2026-12-27T03:03:18Z ccd3 V4b13 reverse cores 16 exit 0 seconds 315
+2026-12-27T03:08:25Z ccd3 V4b13 grid7 cores 16 exit 0 seconds 307
+2026-12-27T03:13:20Z ccd3 V4b17 reverse cores 16 exit 0 seconds 295
+2026-12-27T03:17:51Z ccd3 V4b17 grid7 cores 16 exit 0 seconds 271
+2026-12-27T03:22:02Z ccd3 V4b19 reverse cores 16 exit 0 seconds 251
+2026-12-27T03:25:29Z ccd3 V4b19 grid7 cores 16 exit 0 seconds 207
+2026-12-27T03:29:36Z ccd3 V4b21 reverse cores 16 exit 0 seconds 247
+2026-12-27T03:34:13Z ccd3 V4b21 grid7 cores 16 exit 0 seconds 277
+2026-12-27T03:34:34Z ccd4 V4 reverse cores 1 exit 0 seconds 21
+2026-12-27T03:34:48Z ccd4 V4 grid7 cores 1 exit 0 seconds 14
+2026-12-27T03:39:28Z ccd4 V4b5 reverse cores 16 exit 0 seconds 280
+2026-12-27T03:43:28Z ccd4 V4b5 grid7 cores 16 exit 0 seconds 240
+2026-12-27T03:46:56Z ccd4 V4b11 reverse cores 16 exit 0 seconds 208
+2026-12-27T03:53:34Z ccd4 V4b11 grid7 cores 16 exit 0 seconds 398
+2026-12-27T03:59:49Z ccd4 V4b13 reverse cores 16 exit 0 seconds 375
+2026-12-27T04:07:19Z ccd4 V4b13 grid7 cores 16 exit 0 seconds 450
+2026-12-27T04:14:19Z ccd4 V4b17 reverse cores 16 exit 0 seconds 420
+2026-12-27T04:20:55Z ccd4 V4b17 grid7 cores 16 exit 0 seconds 396
+2026-12-27T04:20:55Z chain done

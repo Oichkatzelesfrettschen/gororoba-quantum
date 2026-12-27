@@ -1,11 +1,12 @@
-"""Sector 19 blind search, stage 2: the whole camera 1 CCD (4 by default) from its calibrated full-frame images.
+"""Sector 19 blind search, stage 2: one whole CCD (camera 1, CCD 4 by default) from its calibrated full-frame images.
 
-Options, anywhere after the command: --ccd N selects CCD 1 to 4 for every command (bin writes BINNED/field.json, and
-every command that reads BINNED refuses a directory of another CCD); --variant V selects the stage 3 background of
+Options, anywhere after the command: --ccd N selects CCD 1 to 4 and --camera N camera 1 to 4 for every command (bin
+writes BINNED/field.json, and every command that reads BINNED refuses a directory of another camera or CCD; compare
+reads the stage 1 tiles, which are of camera 1); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; V4bN is V4 with a box median of N by N
-pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13; another variant keeps its passes in OUT/search3-V-MODE); --gpu
-makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3 prepare the next core on a
-worker thread while the GPU scores the current one.
+pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21; another variant keeps its passes in
+OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
+prepare the next core on a worker thread while the GPU scores the current one.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
@@ -125,7 +126,7 @@ SHELLS = 4
 SHELL_FIRST = (0, 2, 6, 10)
 # The stage 3 background variants: V0v, V1, V4 and V4w, V2kN, V3kN and V4kN with N >= 1 temporal modes removed, and
 # V4bN, V4 with an N by N box median (V4 itself is the 15 by 15 case).
-BOX_SIZES = (5, 7, 9, 11, 13)
+BOX_SIZES = (5, 7, 9, 11, 13, 17, 19, 21)
 VARIANTS = re.compile(r"V0v|V1|V4w?|V4b(?:" + "|".join(map(str, BOX_SIZES)) + r")|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")
@@ -187,26 +188,37 @@ def set_ccd(value):
     CCD = int(value)
 
 
+def set_camera(value):
+    """Select the camera every command works on: an integer 1 to 4 (camera 1 is the default)."""
+    global CAMERA
+    if str(value) not in ("1", "2", "3", "4"):
+        raise SystemExit(f"--camera takes 1, 2, 3 or 4, not {value!r}")
+    CAMERA = int(value)
+
+
 def _field_record(binned):
     return Path(binned) / "field.json"
 
 
 def check_field(binned):
-    """Refuse a binned directory that belongs to another CCD than the selected one.
+    """Refuse a binned directory that belongs to another camera or CCD than the selected one.
 
-    bin writes field.json; a CCD 4 directory binned before it existed has none and counts as CCD 4.
+    bin writes field.json; a directory binned before it existed has none and counts as camera 1, CCD 4.
     """
     import json
 
     path = _field_record(binned)
     if not path.exists():
-        if CCD != 4:
-            raise SystemExit(f"{binned}: no field.json, so the directory is not known to hold CCD {CCD}")
+        if (CAMERA, CCD) != (1, 4):
+            raise SystemExit(
+                f"{binned}: no field.json, so the directory is not known to hold camera {CAMERA} CCD {CCD}"
+            )
         return
     held = json.loads(path.read_text())
     if (held["sector"], held["camera"], held["ccd"]) != (SECTOR, CAMERA, CCD):
         raise SystemExit(
-            f"{binned} holds sector {held['sector']} camera {held['camera']} CCD {held['ccd']}, not CCD {CCD}"
+            f"{binned} holds sector {held['sector']} camera {held['camera']} CCD {held['ccd']}, "
+            f"not camera {CAMERA} CCD {CCD}"
         )
 
 
@@ -1780,7 +1792,10 @@ KA2 = ("(2018 RW137)", "143991 (2003 YO179)")
 
 
 def known_path():
-    """The catalogued bodies of the selected CCD: the retained CCD 4 table, or blind-s19-ccdN/known-bodies.tsv."""
+    """The catalogued bodies of the selected CCD: the retained camera 1 CCD 4 table, blind-s19-ccdN/known-bodies.tsv
+    for another CCD of camera 1, or blind-s19-camM-ccdN/known-bodies.tsv for another camera."""
+    if CAMERA != 1:
+        return HERE / f"blind-s19-cam{CAMERA}-ccd{CCD}" / "known-bodies.tsv"
     return KNOWN if CCD == 4 else HERE / f"blind-s19-ccd{CCD}" / "known-bodies.tsv"
 
 
@@ -1864,6 +1879,9 @@ def admit_cmd(binned, out, evidence, detector="stage2", variant=None):
     known = [dict(zip(table[0].split("\t"), line.split("\t"), strict=True)) for line in table[1:]]
 
     def nearest(row):
+        # A field whose census holds no slow body names none and leaves the distance infinite.
+        if not known:
+            return "-", math.inf
         best = min(
             known,
             key=lambda k: math.hypot(float(k["column"]) - float(row["column"]), float(k["row"]) - float(row["row"])),
@@ -2039,6 +2057,7 @@ def take_option(args, name, flag=False):
 def main():
     command, *args = sys.argv[1:] or ["-"]
     ccd, args = take_option(args, "--ccd")
+    camera, args = take_option(args, "--camera")
     variant, args = take_option(args, "--variant")
     gpu, args = take_option(args, "--gpu", flag=True)
     prefetch, args = take_option(args, "--prefetch", flag=True)
@@ -2046,6 +2065,10 @@ def main():
         raise SystemExit("--prefetch applies to search and search3")
     if ccd is not None:
         set_ccd(ccd)
+    if camera is not None:
+        set_camera(camera)
+        if command == "compare" and CAMERA != 1:
+            raise SystemExit("compare reads the stage 1 tiles of camera 1")
     if variant is not None:
         if command not in ("search3", "admit3"):
             raise SystemExit("--variant applies to search3 and admit3")

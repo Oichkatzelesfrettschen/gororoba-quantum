@@ -1,0 +1,173 @@
+{
+ "bins": 194,
+ "null_tracks": [
+  16193,
+  16193
+ ],
+ "null_check": [
+  {
+   "compared": 7056,
+   "mask_differs": 0,
+   "largest_difference": 2.0523087396195905e-08
+  },
+  {
+   "compared": 7056,
+   "mask_differs": 0,
+   "largest_difference": 9.806629686082147e-08
+  }
+ ],
+ "tess_tangential_au_day": 0.016058781010202035,
+ "primary": {
+  "score": 3.275854870178585,
+  "best_distance_au": 77.81227380300007,
+  "best_v_east_au_day": -0.0025382313709392127,
+  "best_v_north_au_day": -0.00031727892136740137,
+  "best_pixel": [
+   68,
+   42
+  ],
+  "place_pixel": [
+   66.93485176375327,
+   41.931819931927045
+  ],
+  "trial_distances_au": [
+   77.81227380300007,
+   85.59350118330008
+  ],
+  "members": [
+   4598,
+   4598
+  ],
+  "members_uncovered": [
+   0,
+   0
+  ],
+  "translate_rule": "reference",
+  "controls": [
+   {
+    "direction": "forward",
+    "offset": [
+     -1,
+     -16
+    ],
+    "score": 4.031427670315258
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     -1,
+     -24
+    ],
+    "score": 3.258854390809514
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     0
+    ],
+    "score": 2.7978468216320507
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     -1,
+     -16
+    ],
+    "score": 3.6125028316003913
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     -1,
+     -24
+    ],
+    "score": 4.048754112323333
+   }
+  ],
+  "dropped": [],
+  "reference_displacement_px": [
+   51.22270997626035,
+   -2.15172691084571
+  ],
+  "published_shift_sign": 1,
+  "published_shift_misfit_px": 0.19178371737115607
+ },
+ "pca": {
+  "score": 3.273890053688457,
+  "best_distance_au": 77.81227380300007,
+  "best_v_east_au_day": 0.0025382313709392127,
+  "best_v_north_au_day": 0.0006345578427348034,
+  "best_pixel": [
+   68,
+   46
+  ],
+  "place_pixel": [
+   66.9415663852659,
+   44.936878953285344
+  ],
+  "trial_distances_au": [
+   77.81227380300007,
+   85.59350118330008
+  ],
+  "members": [
+   4598,
+   4598
+  ],
+  "members_uncovered": [
+   0,
+   0
+  ],
+  "translate_rule": "reference",
+  "controls": [
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     0
+    ],
+    "score": 3.080113411960568
+   }
+  ],
+  "dropped": [],
+  "reference_displacement_px": [
+   51.52372803177944,
+   0.6929918351509414
+  ],
+  "published_shift_sign": 1,
+  "published_shift_misfit_px": 0.419914911509398
+ },
+ "flux_e_s": 0.37587322681104657,
+ "amplitude": 1.2350678157012699e-06,
+ "injected": [
+  {
+   "offset": [
+    -1,
+    -16
+   ],
+   "score": 6.34184966183608,
+   "bins_placed": 194
+  },
+  {
+   "offset": [
+    -1,
+    -24
+   ],
+   "score": 4.782074853345155,
+   "bins_placed": 194
+  }
+ ],
+ "number": 14,
+ "tile": {
+  "corner": [
+   699,
+   1456
+  ],
+  "pixels_off_science": 0
+ },
+ "stars": 8202,
+ "vectors_sha256": "9f78be211951e6ce30a568b83ab4db5d820f06eb43115b5ad36c1f0e79ece064",
+ "seconds": 50.6,
+ "peak_card_bytes": 2132803584,
+ "run_utc": "2026-12-27T02:48:07Z"
+}

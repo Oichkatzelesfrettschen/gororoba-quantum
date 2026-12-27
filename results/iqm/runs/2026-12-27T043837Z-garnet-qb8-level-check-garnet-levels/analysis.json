@@ -1,0 +1,199 @@
+{
+ "schema": "iqm-level2-analysis-v3",
+ "run": "2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels",
+ "billed_seconds": 4.0,
+ "least_shots_kept": 1859,
+ "outcome": {
+  "cz-ones": "undecided",
+  "cz-zeros": "undecided",
+  "pulses": "undecided",
+  "star-framed": "undecided"
+ },
+ "contrast_of_the_readout": 0.7352,
+ "share_that_prx_12_moves": 0.781,
+ "level_2_minus_level_1_of_the_empty_preparation": -0.0038,
+ "scatter_of_the_copies": {
+  "cz-ones": 0.0174,
+  "cz-zeros": 0.0129,
+  "level-2": 0.0084,
+  "none": 0.0096,
+  "pulses": 0.0087,
+  "star-framed": 0.0236
+ },
+ "rows": {
+  "cz-ones": {
+   "level_2_minus_level_1": [
+    -0.0254,
+    0.0345
+   ],
+   "three_level_2_plus_unmoved": [
+    0.0936,
+    0.0576
+   ]
+  },
+  "cz-zeros": {
+   "level_2_minus_level_1": [
+    -0.0027,
+    0.0281
+   ],
+   "three_level_2_plus_unmoved": [
+    0.0022,
+    0.0465
+   ]
+  },
+  "pulses": {
+   "level_2_minus_level_1": [
+    -0.0165,
+    0.0242
+   ],
+   "three_level_2_plus_unmoved": [
+    0.0181,
+    0.0402
+   ]
+  },
+  "star-framed": {
+   "level_2_minus_level_1": [
+    -0.2477,
+    0.0438
+   ],
+   "three_level_2_plus_unmoved": [
+    0.1755,
+    0.0739
+   ]
+  }
+ },
+ "ones": {
+  "cz-ones as-is": [
+   0.152,
+   0.1169,
+   0.143,
+   0.1502
+  ],
+  "cz-ones both": [
+   0.7676,
+   0.7838,
+   0.7749,
+   0.7903
+  ],
+  "cz-ones swap01": [
+   0.7597,
+   0.7671,
+   0.7711,
+   0.7799
+  ],
+  "cz-ones swap12": [
+   0.1139,
+   0.1747,
+   0.1202,
+   0.1248
+  ],
+  "cz-zeros as-is": [
+   0.0767,
+   0.0746,
+   0.0704,
+   0.0661
+  ],
+  "cz-zeros both": [
+   0.7919,
+   0.8132,
+   0.8102,
+   0.8022
+  ],
+  "cz-zeros swap01": [
+   0.7868,
+   0.7939,
+   0.8363,
+   0.789
+  ],
+  "cz-zeros swap12": [
+   0.0743,
+   0.0714,
+   0.0722,
+   0.0664
+  ],
+  "level-2 as-is": [
+   0.8971,
+   0.9051,
+   0.8853,
+   0.8997
+  ],
+  "level-2 swap01": [
+   0.7293,
+   0.7452,
+   0.7406,
+   0.7279
+  ],
+  "none as-is": [
+   0.0487,
+   0.0801,
+   0.0483,
+   0.0641
+  ],
+  "none both": [
+   0.8047,
+   0.7839,
+   0.8035,
+   0.8041
+  ],
+  "none swap01": [
+   0.7971,
+   0.7886,
+   0.7972,
+   0.799
+  ],
+  "none swap12": [
+   0.0565,
+   0.0602,
+   0.066,
+   0.0642
+  ],
+  "pulses as-is": [
+   0.0721,
+   0.0918,
+   0.0883,
+   0.101
+  ],
+  "pulses both": [
+   0.7757,
+   0.7954,
+   0.8002,
+   0.7947
+  ],
+  "pulses swap01": [
+   0.7825,
+   0.7877,
+   0.7913,
+   0.782
+  ],
+  "pulses swap12": [
+   0.0884,
+   0.0807,
+   0.0824,
+   0.0775
+  ],
+  "star-framed as-is": [
+   0.3291,
+   0.3295,
+   0.3669,
+   0.3235
+  ],
+  "star-framed both": [
+   0.7566,
+   0.7407,
+   0.7577,
+   0.7554
+  ],
+  "star-framed swap01": [
+   0.5984,
+   0.5654,
+   0.5701,
+   0.583
+  ],
+  "star-framed swap12": [
+   0.3664,
+   0.3403,
+   0.3366,
+   0.4218
+  ]
+ }
+}

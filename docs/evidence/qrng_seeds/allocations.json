@@ -1956,6 +1956,13 @@
    "index": 0
   },
   {
+   "path": "docs/evidence/tess-tglc-star-model/rice-laughlin-2020/rice_laughlin_forced.py",
+   "name": "SECOND_NULL_SEED",
+   "value": 8010,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032429Z.json",
+   "index": 0
+  },
+  {
    "path": "tests/scripts/test_gpt_ada_general_subspace_search.py",
    "name": "SEED",
    "value": 17622,
@@ -2290,6 +2297,62 @@
    "value": 1802,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
    "index": 20
+  },
+  {
+   "path": "gororoba_quantum/kernel_label_shifts.py",
+   "name": "FRAME_SEED",
+   "value": 7339,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 900
+  },
+  {
+   "path": "tests/test_kernel_label_shifts.py",
+   "name": "default_rng",
+   "value": 52475,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 902
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd3_ztf_stack.py",
+   "name": "default_rng",
+   "value": 2218,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 10
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/cross-survey-stack/cross_survey_stack.py",
+   "name": "STACK_WORLD_SEED",
+   "value": 18748,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T193050Z.json",
+   "index": 700
+  },
+  {
+   "path": "tests/scripts/test_repeated_ones.py",
+   "name": "default_rng",
+   "value": 8332,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T032845Z.json",
+   "index": 0
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/background-box-size/background_box_size.py",
+   "name": "CALIBRATION_SEED",
+   "value": 56885,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T023728Z.json",
+   "index": 0
+  },
+  {
+   "path": "tests/test_tess_po175_ps1_stack.py",
+   "name": "default_rng",
+   "value": 45750,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 4
+  },
+  {
+   "path": "tests/test_tess_blind_s19_ccd4_seasons.py",
+   "name": "default_rng",
+   "value": 16219,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 6
   }
  ],
  "runtime": [
@@ -3734,6 +3797,14 @@
    "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 63,
+   "value": 8134,
+   "script": "scripts/iqm_level2_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "qb8-level-check-garnet"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 0,
    "value": 31557,
@@ -3748,6 +3819,38 @@
    "script": "scripts/iqm_link_check.py",
    "flag": "JOBS",
    "experiment": "a5-kernel-link-check-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 901,
+   "value": 8639,
+   "script": "scripts/kernel_label_shifts_rule.py",
+   "flag": "PLAN_SEED",
+   "experiment": "kingston-kernel-label-shifts-plan"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 903,
+   "value": 31207,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-transpiler",
+   "experiment": "2026-12-27T025312.341724Z",
+   "resubmissions": [
+     "2026-12-27T043821.163271Z"
+   ],
+   "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 904,
+   "value": 20224,
+   "script": "gororoba_quantum/live_run.py",
+   "flag": "--seed-simulator",
+   "experiment": "2026-12-27T025312.341724Z",
+   "resubmissions": [
+     "2026-12-27T043821.163271Z"
+   ],
+   "envelope": "results/live/2026-12-27T025312.341724Z/CASE.md"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
@@ -4564,6 +4667,62 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
    "index": 0,
    "reason": "ZTF stack along the CCD 3 core 5,7 track: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd4-ztf-stack-results.md",
+   "value": 60008,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 0,
+   "reason": "ZTF stack along the CCD 4 core 0,7 track: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/po175-ps1-stack-results.md",
+   "value": 63631,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 1,
+   "reason": "Pan-STARRS1 stack of 2018 PO175: places of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-seasons.md",
+   "value": 30726,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 2,
+   "reason": "sampler of the bound orbits of the CCD 4 body"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-seasons.md",
+   "value": 61605,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 3,
+   "reason": "order of the null cells and the orbit of each injected body in the other seasons"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd4/seasons/three-season-fit.txt",
+   "value": 19473,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 5,
+   "reason": "sampler of the orbit fit of the CCD 4 body to three ZTF seasons"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md",
+   "value": 64846,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 7,
+   "reason": "ZTF stack along the CCD 4 core 6,7 track: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-ps1.md",
+   "value": 43811,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 8,
+   "reason": "Pan-STARRS1 stack of the CCD 4 body: orbit of each injected body"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md",
+   "value": 62124,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 9,
+   "reason": "ZTF stack along the small-box track of the CCD 4 core 6,7 peak: cells, orbits, offsets and rates of the injected bodies"
   }
  ],
  "owned": [

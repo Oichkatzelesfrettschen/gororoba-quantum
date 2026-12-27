@@ -1,9 +1,11 @@
 """Signs of bracketed products of Cayley-Dickson basis elements, and two censuses that follow; exact arithmetic.
 
-Usage: bracketing_depth.py --check | --self-test | --level-six
+Usage: bracketing_depth.py --check | --self-test | --level-six | --recurrence
 A tree is a leaf number or a pair of trees. A form is a mask over the indices (a, b, x, y, z) of the triple identity.
 """
 
+import json
+import math
 import sys
 from collections import defaultdict
 from fractions import Fraction
@@ -239,12 +241,68 @@ def spectrum(found, parity):
         for i in range(16):
             line = line.reshape(-1, 2, 1 << i)
             line = np.stack((line[:, 0] + line[:, 1], line[:, 0] - line[:, 1]), axis=1).reshape(-1)
+        require(len(kept) * kernel.bit_count() == 32, "the kept step count times the kernel size must be 32")
         out[len(kept)] |= set(np.unique(line[weight == parity]).tolist())
     return out
 
 
 def law(coefficients, level):
     return sum(Fraction(c) * base**level for c, base in zip(coefficients, BASES, strict=True))
+
+
+def observable_modes(samples, roots, shift):
+    """Extract persistent modes with Lagrange filters in the shift operator."""
+    modes = {}
+    for root in roots:
+        others = tuple(other for other in roots if other != root)
+        filtered = list(samples[shift : shift + len(roots)])
+        for other in others:
+            filtered = [after - other * before for before, after in zip(filtered[:-1], filtered[1:], strict=True)]
+        normalization = root**shift * math.prod(root - other for other in others)
+        coefficient = Fraction(filtered[0], normalization)
+        if coefficient:
+            modes[root] = coefficient
+    residual = [
+        sample - sum(coefficient * root**level for root, coefficient in modes.items())
+        for level, sample in enumerate(samples)
+    ]
+    require(not any(residual[shift:]), "sequence disagrees with the persistent modes after the transient bound")
+    transient_order = max((level + 1 for level, value in enumerate(residual[:shift]) if value), default=0)
+    return {
+        "persistent": {str(root): str(value) for root, value in modes.items()},
+        "zero_multiplicity": transient_order,
+        "transient": [str(value) for value in residual[:transient_order]],
+        "minimal_order": len(modes) + transient_order,
+    }
+
+
+def recurrence_record(found, counts):
+    """Each step preserves its kernel or halves its size."""
+    require(
+        all(new == kernel or 2 * new.bit_count() == kernel.bit_count() for (kernel, _), (new, _) in found.items()),
+        "kernel transitions must halve or stay in their block",
+    )
+    even = spectrum(found, 0)
+    require(set(even) == set(BASES), "unexpected kernel dimensions")
+    require(
+        all(values <= {0, size} for size, values in even.items()),
+        "an even diagonal block has an unexpected eigenvalue",
+    )
+    # Distinct kernel dimensions give distinct nonzero roots. Each of the six
+    # dimension layers can contribute at most one power of the zero root.
+    shift = len(even)
+    require(len(counts) > shift + len(BASES), "a withheld census level is required")
+    return {
+        "zero_multiplicity_bound": shift,
+        "withheld_levels": list(range(shift + len(BASES), len(counts))),
+        "bins": {defect: observable_modes([row[defect] for row in counts], BASES, shift) for defect in DEFECT_LAW},
+    }
+
+
+def recurrence():
+    found = steps(WORDS)
+    record = recurrence_record(found, defect_counts(found, TERMS))
+    print(json.dumps(record, indent=2, sort_keys=True, allow_nan=False))
 
 
 def direct_part(item):
@@ -301,6 +359,12 @@ def check():
     negative = {value for values in spectrum(found, 1).values() for value in values if value < 0}
     require(negative == {-8, -4, -2}, "the negative sums of odd characters")
     counts = defect_counts(found, TERMS)
+    modes = recurrence_record(found, counts)
+    for defect, coefficients in DEFECT_LAW.items():
+        expected = {str(root): str(Fraction(value)) for root, value in zip(BASES, coefficients, strict=True)}
+        require(modes["bins"][defect]["persistent"] == expected, f"observable roots of defect {defect}")
+        startup = str(counts[0][defect] - law(coefficients, 0))
+        require(modes["bins"][defect]["transient"] == [startup], f"observable startup of defect {defect}")
     for level in range(1, TERMS + 1):
         require(counts[level] == {v: law(c, level) for v, c in DEFECT_LAW.items()}, f"defect law at level {level}")
     for level in (3, 4, 5):
@@ -324,7 +388,23 @@ def self_test():
     item = next(k for k in found if k[0] == 1 and k[1] == 1)
     broken = {**found, item: (found[item][0], found[item][1] ^ 15)}
     require(defect_counts(broken, 6) != defect_counts(found, 6), "a wrong step must change the census")
-    print("self-test: 2 controls pass")
+    transient = observable_modes([1, 2, 4, 8, 16, 32], (2,), 2)
+    require(transient["zero_multiplicity"] == 0, "a pure mode cannot have an observable transient")
+    transient = observable_modes([1, 3, 4, 8, 16, 32], (2,), 2)
+    require(transient["zero_multiplicity"] == 2, "an observed impulse at level 1 requires two zero factors")
+    try:
+        observable_modes([level * 2**level for level in range(6)], (2,), 2)
+    except ValueError as error:
+        require(
+            str(error) == "sequence disagrees with the persistent modes after the transient bound",
+            "the repeated-root control must fail the residual check",
+        )
+    else:
+        raise ValueError("a repeated-root mode must fail the simple-root extractor")
+    signed_values = tuple(16 - 2 * bits.bit_count() for bits in (0, 65535))
+    require(signed_values[0] == -signed_values[1], "the signed terminal function sees the complement pair")
+    require(absolute_defect(0) == absolute_defect(65535), "the absolute terminal function hides that pair")
+    print("self-test: depth, transition, transient and parity controls pass")
 
 
 def level_six():
@@ -333,7 +413,7 @@ def level_six():
 
 
 if __name__ == "__main__":
-    commands = {"--check": check, "--self-test": self_test, "--level-six": level_six}
+    commands = {"--check": check, "--self-test": self_test, "--level-six": level_six, "--recurrence": recurrence}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
         raise SystemExit(__doc__)
     commands[sys.argv[1]]()

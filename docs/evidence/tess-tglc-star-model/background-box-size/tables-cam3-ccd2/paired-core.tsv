@@ -1,0 +1,4 @@
+box_px	cores	injections	net_gain	error	t	passes	in_family	larger_px	gain_over_larger	error_over_larger	t_over_larger	chosen
+7	64	256	+0.0298	0.0080	+3.72	True	True	9	+0.0116	0.0051	+2.28	True
+9	64	256	+0.0182	0.0061	+2.96	True	True	11	+0.0078	0.0036	+2.16	False
+11	64	256	+0.0105	0.0044	+2.35	True	True					False

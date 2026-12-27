@@ -1,0 +1,334 @@
+{
+ "bins": 190,
+ "null_tracks": [
+  16193,
+  16193
+ ],
+ "null_check": [
+  {
+   "compared": 20164,
+   "mask_differs": 0,
+   "largest_difference": 2.8060094262039037e-08
+  },
+  {
+   "compared": 20164,
+   "mask_differs": 0,
+   "largest_difference": 7.024732529004041e-08
+  }
+ ],
+ "tess_tangential_au_day": 0.01622293342200226,
+ "primary": {
+  "score": 9.889378480386721,
+  "best_distance_au": 58.46151300000004,
+  "best_v_east_au_day": 0.001430258337433543,
+  "best_v_north_au_day": -0.00023837638957225715,
+  "best_pixel": [
+   42,
+   72
+  ],
+  "place_pixel": [
+   40.678002203301475,
+   71.42469622624111
+  ],
+  "trial_distances_au": [
+   53.14683000000002,
+   58.46151300000004
+  ],
+  "members": [
+   16718,
+   16718
+  ],
+  "members_uncovered": [
+   0,
+   0
+  ],
+  "translate_rule": "family",
+  "controls": [
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     -8
+    ],
+    "score": 3.088104992141876
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     8
+    ],
+    "score": 4.105422937781032
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     -16
+    ],
+    "score": 3.3982427314575903
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     16
+    ],
+    "score": 3.5522508474712553
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     -24
+    ],
+    "score": 2.66863145867541
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     24
+    ],
+    "score": 3.305371643621499
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     -32
+    ],
+    "score": 3.2182676774158616
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     32
+    ],
+    "score": 3.7280930286703446
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     -40
+    ],
+    "score": 3.4579397629022623
+   },
+   {
+    "direction": "forward",
+    "offset": [
+     0,
+     40
+    ],
+    "score": 3.8385944963818854
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     0
+    ],
+    "score": 4.148411833797749
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     -8
+    ],
+    "score": 3.1972832243343907
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     8
+    ],
+    "score": 3.465928595036903
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     -16
+    ],
+    "score": 3.54477214851627
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     16
+    ],
+    "score": 3.3030114969780917
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     -24
+    ],
+    "score": 3.5606354983451447
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     24
+    ],
+    "score": 3.3023352156315586
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     -32
+    ],
+    "score": 3.9335084036649413
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     32
+    ],
+    "score": 3.614634178285457
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     -40
+    ],
+    "score": 3.0711310433219077
+   },
+   {
+    "direction": "reverse",
+    "offset": [
+     0,
+     40
+    ],
+    "score": 3.2719161383412843
+   }
+  ],
+  "dropped": [],
+  "reference_displacement_px": [
+   -65.6277177049055,
+   -0.5704530694214753
+  ],
+  "published_shift_sign": 1,
+  "published_shift_misfit_px": 0.01601671843016325
+ },
+ "flux_e_s": 0.9091622448858593,
+ "amplitude": 1.9506213756497263e-05,
+ "injected": [
+  {
+   "offset": [
+    0,
+    -8
+   ],
+   "score": 8.72558137693397,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    8
+   ],
+   "score": 7.870259029211843,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    -16
+   ],
+   "score": 8.472970192540288,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    16
+   ],
+   "score": 6.660298241585688,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    -24
+   ],
+   "score": 7.1871682454922245,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    24
+   ],
+   "score": 7.786274933908526,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    -32
+   ],
+   "score": 8.18871440788154,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    32
+   ],
+   "score": 6.865026290600586,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    -40
+   ],
+   "score": 10.30135181016738,
+   "bins_placed": 190
+  },
+  {
+   "offset": [
+    0,
+    40
+   ],
+   "score": 9.772387645166244,
+   "bins_placed": 190
+  }
+ ],
+ "body": "(2010 WD81)",
+ "row": {
+  "ra_deg": "78.815599",
+  "dec_deg": "38.912390",
+  "distance_au": "56.877",
+  "shift_x": "-60",
+  "shift_y": "-0",
+  "v_mag": "21.271"
+ },
+ "corner": [
+  361,
+  1662
+ ],
+ "size": 142,
+ "census_offset_px": 1.28,
+ "stars": 214289,
+ "cone_tiles": [
+  182,
+  183,
+  197,
+  198
+ ],
+ "vectors_sha256": "9f78be211951e6ce30a568b83ab4db5d820f06eb43115b5ad36c1f0e79ece064",
+ "seconds": 847.1,
+ "peak_card_bytes": 4349493248,
+ "run_utc": "2026-12-27T05:22:56Z"
+}

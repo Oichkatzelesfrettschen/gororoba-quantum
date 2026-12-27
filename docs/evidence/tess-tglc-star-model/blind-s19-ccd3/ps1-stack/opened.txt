@@ -1,0 +1,9 @@
+po175: exposures 54, null cells 48 median 2.04 largest 5.81
+  home cell S 24.01 at (1.75, 0.50) arcsec at 2010.0; r 22.25
+  above every null cell: yes
+  g: S 6.11, magnitude 23.40 +- 0.18
+  r: S 12.53, magnitude 22.32 +- 0.09
+  i: S 11.87, magnitude 22.03 +- 0.09
+  z: S 16.41, magnitude 21.62 +- 0.07
+  exposures before MJD 56078: 27, S 20.70
+  exposures from MJD 56078: 27, S 12.78

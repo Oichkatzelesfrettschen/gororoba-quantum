@@ -1,0 +1,5 @@
+rebound 4.6.0, 10 million years by 0.4 years, energy drift 3.8e-07
+body	center_deg	arc_deg	mean_a_au	least_a_au	largest_a_au
+Pluto	179.9	168.4	39.4039	39.2486	39.5735
+Quaoar	179.7	359.4	43.3319	43.3183	43.3391
+orbits 60: librating (arc under 340 degrees) 60; arc 48.3 to 56.6

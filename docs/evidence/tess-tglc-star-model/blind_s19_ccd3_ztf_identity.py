@@ -1,7 +1,7 @@
 """Night-by-night profile and catalog identity of the source the ZTF stack finds on the CCD 3 core 5,7 track.
 
-Usage: blind_s19_ccd3_ztf_identity.py STAGE WORK BINNED OUT, with WORK and BINNED as for
-blind_s19_ccd3_ztf_stack.py. Stages:
+Usage: blind_s19_ccd3_ztf_identity.py STAGE WORK BINNED OUT [FIELD], with WORK and BINNED as for
+blind_s19_ccd3_ztf_stack.py. FIELD is target (the default) or ccd4, for which profile, known and calibrate hold. Stages:
 
 profile  flux of each night on the best orbit, by filter and by half, and S without the strongest nights: OUT/nights.tsv
 known    JPL sb_ident (Palomar, V to 24, half-width 0.1 degree) at the first, middle and last image: OUT/sb-ident.json
@@ -29,7 +29,7 @@ SB_IDENT = "https://ssd-api.jpl.nasa.gov/sb_ident.api"
 
 
 def best_path(geo, times):
-    _, (x, y, distance, radial, east, north) = stack.read_cells(geo.work / "target-cells.tsv")[(0.0, 0.0)]
+    _, (x, y, distance, radial, east, north) = stack.read_cells(geo.work / f"{geo.field}-cells.tsv")[(0.0, 0.0)]
     state, _ = geo.refit(distance, radial)
     return geo.ground(state, times) + [x, y] + np.outer(times - stack.T0, [east, north])
 
@@ -52,7 +52,8 @@ def profile(geo, out):
     s, flux, error = stacked(top[held], weight[held])
     each = top[held] / weight[held]
     chi2 = float(((each - flux) ** 2 * weight[held]).sum())
-    print(f"images on the path {held.sum()}; S {s:.2f}; flux {flux:.3f} +- {error:.3f} in units of r = 22.5")
+    unit = f"r = 22.5 and g = {22.5 + stack.G_MINUS_R}"
+    print(f"images on the path {held.sum()}; S {s:.2f}; flux {flux:.3f} +- {error:.3f} in units of {unit}")
     print(f"chi-square of a constant flux {chi2:.1f} for {held.sum() - 1} degrees of freedom")
     red = np.array([r["filtercode"] == "zr" for r in rows])
     for name, part in (("r", red), ("g", ~red), ("before T0", times < stack.T0), ("after T0", times >= stack.T0)):
@@ -97,7 +98,7 @@ def known(geo, out):
         moment = Time(t + 2457000.0, format="jd").strftime("%Y-%m-%d_%H:%M:%S")
         query = {"mpc-code": "I41", "obs-time": moment, "fov-ra-center": sexagesimal(ra / 15.0)}
         query |= {"fov-dec-center": sexagesimal(dec), "fov-ra-hwidth": "0.1", "fov-dec-hwidth": "0.1", "vmag-lim": "24"}
-        query |= {"two-pass": "true", "suppress-first-pass": "true", "sb-kind": "a"}
+        query |= {"two-pass": "true", "suppress-first-pass": "true", "sb-kind": "a"}  # comets: a query of their own
         answer = json.loads(stack.get(f"{SB_IDENT}?{urllib.parse.urlencode(query)}"))
         answers.append(answer)
         for body in answer.get("data_second_pass") or []:
@@ -197,13 +198,13 @@ def injected_path(task):
 
 def calibrate(geo, out):
     """S and flux of each injected body on its own orbit, without nights when another body is within 8 arcsec of it."""
-    with np.load(geo.work / "target-maps.npz") as plain:
+    with np.load(geo.work / f"{geo.field}-maps.npz") as plain:
         times, half = plain["times"], plain["top"].shape[1] // 2
     reference = geo.ground(geo.reference, times)
     real = best_path(geo, times) - reference
-    bar = max(v[0] for c, v in stack.read_cells(geo.work / "target-cells.tsv").items() if c != (0.0, 0.0))
+    bar = max(v[0] for c, v in stack.read_cells(geo.work / f"{geo.field}-cells.tsv").items() if c != (0.0, 0.0))
     for magnitude in stack.MAGNITUDES:
-        with np.load(geo.work / f"target-inject{magnitude}-maps.npz") as store:
+        with np.load(geo.work / f"{geo.field}-inject{magnitude}-maps.npz") as store:
             layers = ((store["top"], 3), (store["weight"], 1))
         found = []
         tasks = [(geo, times, reference, *body) for body in stack.bodies_for(geo, magnitude)]
@@ -266,8 +267,11 @@ def catalogs(geo, out):
 
 
 def main(argv=None):
-    stage, work, binned, out = argv or sys.argv[1:]
-    geo = stack.Geometry("target", Path(work), Path(binned))
+    stage, work, binned, out, *rest = argv or sys.argv[1:]
+    field = rest[0] if rest else "target"
+    if field != "target" and stage not in ("profile", "known", "calibrate"):
+        raise ValueError(f"{stage} reads 2018 PO175 and holds for the target field alone")
+    geo = stack.Geometry(field, Path(work), Path(binned))
     {f.__name__: f for f in (profile, known, compare, control, calibrate, catalogs)}[stage](geo, Path(out))
     return 0
 

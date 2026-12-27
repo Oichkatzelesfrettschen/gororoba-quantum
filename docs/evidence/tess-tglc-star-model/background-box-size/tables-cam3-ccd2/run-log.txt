@@ -1,0 +1,45 @@
+2026-12-27T04:58:09Z start engine 9ed32fa0bac5f8a7 probe ba142a28492809ef commit efa918956
+2026-12-27T04:58:18Z control exit 1 seconds 9
+2026-12-27T04:58:18Z chain stops: control
+2026-12-27T04:59:23Z start engine 9ed32fa0bac5f8a7 probe ba142a28492809ef commit efa918956
+2026-12-27T05:00:16Z control exit 0 seconds 53
+2026-12-27T05:09:16Z fetch 2026-12-27T05:09:15Z ok 1155 failed 0
+2026-12-27T05:14:05Z bin exit 0 seconds 289
+2026-12-27T05:14:10Z tiles exit 0 seconds 5
+2026-12-27T07:15:40Z census exit 0 seconds 2094
+2026-12-27T07:17:12Z engine of the run takes the admit hunk of 76b24366b (nearest body on an empty census); search code unchanged
+2026-12-27T07:18:36Z stars exit 1 seconds 7466
+2026-12-27T07:18:36Z chain stops: stars
+2026-12-27T07:19:07Z second chain stops: first chain: fail stars
+2026-12-27T07:21:15Z engine of the run takes the cone box of 5f07d897a (finite up to the pole); boxes below a reach of 89 degrees keep their bits
+2026-12-27T07:21:20Z start engine 7309f6544d8c4ee6 probe ba142a28492809ef commit efa918956
+2026-12-27T07:21:20Z control kept
+2026-12-27T07:21:20Z fetch 2026-12-27T05:09:15Z ok 1155 failed 0
+2026-12-27T07:21:20Z bin kept
+2026-12-27T07:21:20Z tiles kept
+2026-12-27T07:26:20Z stars exit 0 seconds 300
+2026-12-27T07:26:24Z mosaic exit 0 seconds 4
+2026-12-27T07:43:26Z search-V4-reverse exit 0 seconds 1022
+2026-12-27T07:59:02Z search-V4-grid7 exit 0 seconds 936
+2026-12-27T08:24:22Z search-V4b7-reverse exit 0 seconds 1520
+2026-12-27T08:38:45Z search-V4b7-grid7 exit 0 seconds 863
+2026-12-27T08:52:17Z search-V4b9-reverse exit 0 seconds 812
+2026-12-27T09:06:24Z search-V4b9-grid7 exit 0 seconds 847
+2026-12-27T09:19:51Z search-V4b11-reverse exit 0 seconds 807
+2026-12-27T09:32:58Z search-V4b11-grid7 exit 0 seconds 787
+2026-12-27T09:33:02Z tables exit 0 seconds 4
+2026-12-27T09:33:02Z chain done
+2026-12-27T09:33:23Z second chain starts, probe 51555e7a503b1c0c
+2026-12-27T09:33:23Z census kept
+2026-12-27T09:46:36Z search-V4-forward exit 0 seconds 793
+2026-12-27T10:03:16Z search-V4b7-forward exit 0 seconds 1000
+2026-12-27T10:20:15Z search-V4b9-forward exit 0 seconds 1019
+2026-12-27T10:37:07Z search-V4b11-forward exit 0 seconds 1012
+2026-12-27T10:37:12Z admit-V4 exit 0 seconds 5
+2026-12-27T10:37:17Z admit-V4b7 exit 0 seconds 5
+2026-12-27T10:37:22Z admit-V4b9 exit 0 seconds 5
+2026-12-27T10:37:27Z admit-V4b11 exit 0 seconds 5
+2026-12-27T10:37:28Z bodies exit 0 seconds 1
+2026-12-27T10:37:28Z second chain done
+2026-12-27T11:24:52Z camera 1 control rerun under engine 7309f6544d8c4ee6 and cone module 7b45147b650e2903: 1 of 1 maxima and 4 of 4 scores equal
+2026-12-27T11:24:52Z star-model tile lines regenerated in scratch after the restart truncated the first log: 225 tiles, 0 bins under the cutoff, each tile equal to the first run
