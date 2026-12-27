@@ -239,7 +239,7 @@ def exposure_maps(task):
         yy, xx = np.mgrid[: data.shape[0], : data.shape[1]]
         sigma = fwhm / 2.3548 / SCALE
         for (bx, by), magnitude in bodies:
-            f = float(shape(float(row["mjd"])))
+            f = 1.0 if row.get("placed") else float(shape(float(row["mjd"])))
             cell = CELL * np.round(np.array([bx, by]) / CELL)
             at = cell + (np.array([bx, by]) - cell) * f
             cx, cy = wcs.all_world2pix(ra + at[0] / 3600 / math.cos(math.radians(dec)), dec + at[1] / 3600, 0)

@@ -5,6 +5,7 @@
     blind_s19_ccd4_seasons.py fetch   WORK
     blind_s19_ccd4_seasons.py prepare WORK [--inject R]
     blind_s19_ccd4_seasons.py search  WORK [--inject R] [--unblind]
+    blind_s19_ccd4_seasons.py refine  WORK          # after the opening: one orbit fitted to all three seasons
 
 The search has no free parameter beyond the orbit: each trial is one orbit of the sample, carried to both seasons. A
 null cell is the whole sample moved by one constant vector on the sky, so it meets the same images with the same trials.
@@ -42,7 +43,7 @@ GM = stack.GM * 1.0013418  # the Sun and its planets, about the barycenter
 LIGHT = 173.1446327  # au/day
 ORBITS = HERE / "blind-s19-ccd4" / "seasons" / "orbits.tsv.gz"
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json"
-SAMPLER, BODIES_AT = 2, 3
+SAMPLER, BODIES_AT, REFINER = 2, 3, 5
 SEASONS = {"before": (T0 - 520.0, T0 - 225.0), "after": (T0 + 225.0, T0 + 520.0)}
 KEPT = 2000
 STEP, CELLS, MARGIN = 48.0, 4, 14
@@ -382,6 +383,93 @@ def search_stage(work, inject, unblind):
     print("reading:", reading(s, float(null.max()), stack.tail_probability(null, s), each))
 
 
+def refine_stage(work):
+    """Sample the orbits that all images of three seasons allow, starting at the search's best orbits."""
+    states = load_orbits()
+    best = int(next(r for r in read_cells(work) if r["kind"] == "home")["orbit"])
+    with (work / "ccd4-frames.csv").open() as f:
+        middle = [{**r, "season": "middle"} for r in csv.DictReader(f) if r["forward"] == "1"]
+    rows, planes, kept, half = [*load_rows(work), *middle], {}, [], 40
+    for season in ("before", "middle", "after"):
+        part = [r for r in rows if r["season"] == season]
+        times = np.array([float(r["btjd"]) for r in part])
+        corner, paths = paths_of(states[best][None], times)
+        tasks = [(work / "frames", r, paths[0, i], half, corner, []) for i, r in enumerate(part)]
+        maps = parallel.ordered_map(stack.frame_maps, tasks, min_items=2)
+        have = [i for i, m in enumerate(maps) if m is not None and m[2] > 0]
+        planes[season] = {
+            "corner": corner,
+            "center": paths[0, have],
+            "times": times[have],
+            "site": observer(times[have]),
+            "top": np.stack([maps[i][0] for i in have]).astype(float),
+            "weight": np.stack([maps[i][1] for i in have]).astype(float),
+            "red": np.array([part[i]["filtercode"] == "zr" for i in have]),
+        }
+
+    def read(state, season):
+        p = planes[season]
+        n0, east, north = p["corner"]
+        line = sky(state, p["times"], p["site"])
+        depth = line @ n0
+        at = np.stack([line @ north / depth, line @ east / depth]) * stack.AS - p["center"].T[::-1] + half
+        if at.min() < 1 or at.max() > 2 * half - 1:
+            return None
+        where = [np.arange(len(p["times"])), *at]
+        return [map_coordinates(p[m], where, order=1) for m in ("top", "weight")]
+
+    def logp(state):
+        if state[3:] @ state[3:] / 2 >= GM / np.linalg.norm(state[:3]):
+            return -math.inf
+        parts = [read(state, season) for season in planes]
+        if any(p is None for p in parts):
+            return -math.inf
+        a, q = (sum(float(p[i].sum()) for p in parts) for i in (0, 1))
+        return 0.5 * a * a / q / SPREAD**2 if a > 0 else -math.inf
+
+    rng = np.random.default_rng(seed(REFINER))
+    values = np.array([logp(s) for s in states])
+    order = np.argsort(-values)[:60]
+    walkers, values = states[order].copy(), values[order]
+    print("S over all seasons of the search's orbit, before the fit:", f"{math.sqrt(2 * values[0]) * SPREAD:.2f}")
+    for step in range(8000):
+        for i in range(len(walkers)):
+            a, b = rng.choice(len(walkers), 2, replace=False)
+            pace = 1.0 if step % 10 == 0 else 2.38 / math.sqrt(12) * rng.choice([0.2, 1.0])
+            trial = walkers[i] + pace * (walkers[a] - walkers[b]) * (1 + 1e-3 * rng.normal(size=6))
+            if math.log(rng.random()) < (v := logp(trial)) - values[i]:
+                walkers[i], values[i] = trial, v
+        if step >= 4000 and step % 20 == 0:
+            kept.append((walkers.copy(), values.copy()))
+    sample, value = np.concatenate([k[0] for k in kept]), np.concatenate([k[1] for k in kept])
+    drift = (sample[: len(sample) // 2].mean(0) - sample[len(sample) // 2 :].mean(0)) / sample.std(0)
+    print("orbits", len(sample), "halves differ by", drift.round(2), "standard deviations")
+    top = sample[np.argmax(value)]
+    print(f"S over all seasons {math.sqrt(2 * value.max()) * SPREAD:.2f}")
+    for season, p in planes.items():
+        a, q = read(top, season)
+        print(f"{season}: images {len(a)} S {a.sum() / math.sqrt(q.sum()):.2f} flux {a.sum() / q.sum():.3f}")
+        for name, on in (("r", p["red"]), ("g", ~p["red"])):
+            size = 22.5 + (0.0 if name == "r" else stack.G_MINUS_R) - 2.5 * math.log10(a[on].sum() / q[on].sum())
+            error = 1.0857 * SPREAD * math.sqrt(q[on].sum()) / a[on].sum()
+            print(f"  {name}: S {a[on].sum() / math.sqrt(q[on].sum()):.2f} magnitude {size:.2f} +- {error:.2f}")
+    table = np.array([elements(s) for s in sample])
+    for name, column in zip(("a au", "e", "i deg", "q au"), table.T, strict=True):
+        print(name, *(f"{v:.4f}" for v in np.quantile(column, (0.025, 0.16, 0.5, 0.84, 0.975))))
+    for day in (-3500.0, -2800.0, -2100.0, -1400.0, 700.0, 1100.0, 1500.0, 2200.0, 2563.0):
+        line = np.array([sky(s, np.array([T0 + day]), observer([T0 + day]))[0] for s in sample[::12]])
+        n = line.mean(0) / np.linalg.norm(line.mean(0))
+        axes = np.stack([line @ e for e in stack.basis(n)], 1) * stack.AS
+        long, short = np.sqrt(np.linalg.eigvalsh(np.cov(axes.T)))[::-1]
+        ra, dec = degrees(n[None])
+        date = Time(T0 + day + 2457000.0, format="jd").iso[:10]
+        print(f"{date} RA {ra[0]:.4f} Dec {dec[0]:.4f} error {long:.2f} by {short:.2f} arcsec")
+    chosen = sample[rng.permutation(len(sample))[:KEPT]]
+    lines = ["x_au\ty_au\tz_au\tvx_au_day\tvy_au_day\tvz_au_day"] + ["\t".join(f"{v:.12e}" for v in s) for s in chosen]
+    text = ("\n".join(lines) + "\n").encode()
+    ORBITS.with_name("orbits-three-seasons.tsv.gz").write_bytes(gzip.compress(text, mtime=0))
+
+
 def read_cells(work):
     with (work / "seasons-cells.tsv").open() as f:
         return list(csv.DictReader(f, delimiter="\t"))
@@ -395,7 +483,7 @@ def reading(s, bar, chance, each):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("stage", choices=("orbits", "frames", "fetch", "prepare", "search"))
+    parser.add_argument("stage", choices=("orbits", "frames", "fetch", "prepare", "search", "refine"))
     parser.add_argument("work", type=Path)
     parser.add_argument("binned", type=Path, nargs="?")
     parser.add_argument("--inject", type=float, choices=MAGNITUDES)
@@ -405,6 +493,8 @@ def main(argv=None):
         orbits_stage(args.work, args.binned)
     elif args.stage in ("frames", "fetch"):
         {"frames": frames_stage, "fetch": fetch_stage}[args.stage](args.work)
+    elif args.stage == "refine":
+        refine_stage(args.work)
     elif args.stage == "prepare":
         prepare_stage(args.work, args.inject)
     else:

@@ -63,6 +63,7 @@ USABLE = 33554432
 G_MINUS_R = 0.65
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json#0"
 SEED_CCD4 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#0"
+SEED_FAR = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#7"
 MAGNITUDES = (21.0, 21.4, 21.8, 22.2)
 BODIES = 64
 IRSA = "https://irsa.ipac.caltech.edu/ibe/"
@@ -73,8 +74,11 @@ FIELDS = {
     "target": ((1433.0, 1998.0), 36.3, (3.846817e-03, 2.959090e-04), (5, 7)),
     "xv50": ((1988.0, 713.0), 48.315, (1.575420e-03, 9.846373e-04), (7, 2)),
     "ccd4": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (0, 7)),
+    "far": ((1629.0, 1859.0), 77.812, (2.220953e-03, -1.269116e-03), (6, 7)),
 }
-BLIND = ("target", "ccd4")
+# Trial distances of a family (least, largest, step) and the distance of its reference path, au
+DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0)}
+BLIND = ("target", "ccd4", "far")
 
 
 def get(url, timeout=300):
@@ -148,7 +152,8 @@ class Geometry:
         self.east, self.north = basis(self.n0)
         self.seen = self.plane(seen)
         self.tess0 = self.tess(np.array([T0]))[0]
-        self.reference = self.refit(D_REF, 0.0)[0]
+        self.near, self.far, self.step, middle = DISTANCES.get(field, (20.0, D_MAX, 0.1, D_REF))
+        self.reference = self.refit(middle, 0.0)[0]
 
     def tess(self, times):
         return np.stack([np.interp(times, self.table[0], self.table[1][:, k]) for k in range(3)], -1)
@@ -212,7 +217,7 @@ class Geometry:
 
     def family(self, times, reverse=False):
         """Refits that cover the family: any other lies within TOLERANCE of one of them after a small shift and rate."""
-        tasks = [(self, d) for d in np.arange(20.0, D_MAX + 0.01, 0.1)]
+        tasks = [(self, d) for d in np.arange(self.near, self.far + 0.01, self.step)]
         states = [s for row in parallel.ordered_map(members_at, tasks, min_items=2) for s in row]
         dt = times - T0
         design = np.stack([np.ones_like(dt), dt], 1)
@@ -427,12 +432,12 @@ def cells():
 def bodies_for(geo, magnitude):
     """64 random orbits of the family, one in each of 64 null cells: cell, offset at T0, rate offset, state."""
     index = MAGNITUDES.index(magnitude)
-    seed = SEED_CCD4 if geo.field == "ccd4" else SEED
+    seed = {"ccd4": SEED_CCD4, "far": SEED_FAR}.get(geo.field, SEED)
     rng = np.random.default_rng([qrng_seeds.resolve(seed, ROOT)[0], index])
     chosen = rng.permutation([k for k, c in enumerate(cells()) if c != (0.0, 0.0)])[:BODIES]
     out = []
     for k in chosen:
-        while (state := geo.member(rng.uniform(20.0, D_MAX), rng.uniform(-0.99, 0.99))) is None:
+        while (state := geo.member(rng.uniform(geo.near, geo.far), rng.uniform(-0.99, 0.99))) is None:
             pass
         while math.hypot(*(offset := rng.uniform(-RADIUS, RADIUS, 2))) > RADIUS:
             pass

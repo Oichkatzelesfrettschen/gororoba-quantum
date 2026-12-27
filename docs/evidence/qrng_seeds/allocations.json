@@ -4606,6 +4606,27 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
    "index": 3,
    "reason": "order of the null cells and the orbit of each injected body in the other seasons"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/blind-s19-ccd4/seasons/three-season-fit.txt",
+   "value": 19473,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 5,
+   "reason": "sampler of the orbit fit of the CCD 4 body to three ZTF seasons"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md",
+   "value": 64846,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 7,
+   "reason": "ZTF stack along the CCD 4 core 6,7 track: cells, orbits, offsets and rates of the injected bodies"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-ps1.md",
+   "value": 43811,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 8,
+   "reason": "Pan-STARRS1 stack of the CCD 4 body: orbit of each injected body"
   }
  ],
  "owned": [
