@@ -18,6 +18,7 @@ from typing import Any
 from unittest import mock
 
 import numpy as np
+import pytest
 from astropy.io import fits
 from astropy.wcs import WCS
 
@@ -332,6 +333,7 @@ class SecondRead(unittest.TestCase):
             np.testing.assert_allclose(np.asarray(value), [flux, total / math.sqrt(bins * float((kernel**2).sum()))])
 
 
+@pytest.mark.audit
 class RetainedTables(unittest.TestCase):
     def test_every_table_recomputes_from_the_score_files(self) -> None:
         out = rl.HERE / "tables"
@@ -340,6 +342,7 @@ class RetainedTables(unittest.TestCase):
             self.assertEqual((out / name).read_text(), text, name)
 
 
+@pytest.mark.audit
 class RetainedSecondTables(unittest.TestCase):
     def test_the_second_and_control_tables_recompute_from_their_score_files(self) -> None:
         out = rl.HERE / "tables"
@@ -357,6 +360,7 @@ class RetainedSecondTables(unittest.TestCase):
                 rl.table(out, check=True)
 
 
+@pytest.mark.audit
 class ControlInputs(unittest.TestCase):
     """table --check refuses a copy whose control score files break a property the tables do not recompute."""
 
@@ -447,6 +451,7 @@ class Reach(unittest.TestCase):
         self.assertEqual(rl.reach_of({"primary": {"controls": controls}, "injected": injected})[0], 0.0)
 
 
+@pytest.mark.audit
 class Inputs(unittest.TestCase):
     """table --check refuses a copy of the retained tables whose score files or plan break a property."""
 

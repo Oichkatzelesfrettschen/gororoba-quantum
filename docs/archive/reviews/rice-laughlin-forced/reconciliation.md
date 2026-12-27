@@ -70,6 +70,14 @@ verdict or the outcome of a prediction, and asked for four checks and for stale 
 
 `table --check` is the one check command; it reads the first read, the second read and the control.
 
+## Hosted round
+
+The hosted Codex round read the head of the last reviewer's record and raised one finding.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | The tests that recompute the retained tables run in the ordinary test lane; the repository keeps replays of a retained record on demand | holds. The four test classes that read the retained tables (the tables of both reads and the control, and the tampered copies of the score files) carry the `audit` marker, which the ordinary lane deselects and the on-demand gate of the behavioral suite runs. The rules, the planted sources, the second read, the reach and the tile fetch stay in the ordinary lane on their own fixtures |
+
 ## What the record does not settle
 
 - One commit of the branch holds a test that fails until the next commit; the branch merges by a merge commit and
