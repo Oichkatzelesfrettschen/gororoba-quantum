@@ -1,19 +1,20 @@
 # Review record: the gate-loss case for QB8 on Garnet
 
-Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed twice under review. Heads are commits of the branch before its merge.
+Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed four times under review. Heads are commits of the branch before its merge.
 
 | Round | Reader | Head | Verdict |
 |---|---|---|---|
 | 1 | agy (Neon high) | 64f65bbc1 | fix first |
 | 2 | OpenCode (iceman-free) | a8a138ff2 | fix first |
 | 3 | Advisor | 5b987fca3 | fix first |
+| 4 | agy (Neon high) | beb9a8283 | fix first |
 
 ## Round 1
 
 | Finding | Check | Disposition |
 |---|---|---|
 | The estimator takes level 2 to read as level 1; a leak then reads as a fall or is misstated | derivation repeated: the bias is p2 (r1 − r2) / contrast | fixed: both readings are solved for three levels |
-| A start in level 2 with one reading passes a dead prx_12 | confirmed by the formula | fixed: two readings give the share moved; a test plants the dead pulse |
+| A start in level 2 with one reading passes a dead prx_12 | confirmed by the formula | fixed: two readings give the share moved; round 4 found that the test planted a weak pulse and not a dead one |
 | The error omits scatter of the starts and offsets fixed by circuit | confirmed | fixed: every circuit enters the error; an offset of 0.01 is granted (round 3) |
 | Leaves pooled though they differ threefold | recomputed from raw counts: 0.0226, 0.0073, 0.0174 | fixed: one rate per leaf |
 | Equal gates add up or cancel | confirmed | fixed in two steps, rounds 2 and 3 |
@@ -32,7 +33,7 @@ Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed t
 | Finding | Check | Disposition |
 |---|---|---|
 | Random half turns do not scramble the phase between levels 1 and 2 | refuted: two half turns of phases p and q multiply level 1 by −exp(i (q − p)) and leave level 2; a simulation of three levels agrees | no change for this reason |
-| A leak that keeps its phase is not simulated | confirmed; with random phases a planted leak of 0.020 was found in 0.08 of the jobs | fixed: complementary sign sequences, 1.00 |
+| A leak that keeps its phase is not simulated | confirmed; with random phases a planted leak of 0.020 was found in 0.08 of the jobs (a run that is not retained) | fixed: complementary sign sequences |
 | The rate by leaf hides the state of the leaf | recomputed: 0.031 and 0.019 for QB13 | stated in the case; the job measures both states |
 | Offsets fixed by circuit | confirmed | fixed in round 3 |
 | The half turn lasts 20 ns, not 16 | the calibration set gives 16 ns | refuted |
@@ -43,6 +44,22 @@ Case: `results/iqm/proposals/qb8-gate-loss-garnet/CASE.md`. The design changed t
 | Finding | Check | Disposition |
 |---|---|---|
 | The signs protect the leak of QB8 alone; a loss to the leaf keeps its phase | confirmed: half turns of QB8 that differ by 0 or π give levels 0 and 1 the same sign | fixed: the leaf takes half turns too; a test runs the job's pulses through two qutrits for four ways and four phases |
-| Offsets fixed by circuit are unplanted | planted at 0.01 and 0.02 | fixed: granted in the error; wrong verdicts at most 0.001 and 0.008 at the plan's reading of level 2 |
+| Offsets fixed by circuit are unplanted | planted at 0.01 and 0.02 | fixed: granted in the error; the size was raised in round 4 |
 | The submit path is untested | dry run passes; the wait of 40 ns stays untested on Garnet | stated as a limit |
 | The case replaces what the owner approved | confirmed | open: a question for the owner |
+
+## Round 4
+
+| Finding | Check | Disposition |
+|---|---|---|
+| Prediction 3 counts QB13 in level 0 only and misses its rise to level 2 | confirmed in the code | fixed: it counts what QB13 keeps in 1 |
+| Prediction 3 is read when QB13 is unread | confirmed | fixed, with a test |
+| A dead prx_12 divides by zero | confirmed | fixed: a floor on the share moved; the test plants 0 |
+| No idle control for leaves in 0; the control with QB8 in 0 has one sequence and wrong signs | confirmed | fixed: idle trains for both states, both sequences and quarter steps on QB8; the control runs for QB13 alone |
+| "Absent" can hardly refute prediction 1; the plan does not hold the predictions | confirmed by the size of the error; the rates of 0.003 to 0.005 are the reader's | fixed: the plan simulates the predictions on a device as on 2026-12-25 and on one without losses, and the text states what "undecided" means |
+| An offset of 0.03 gives false verdicts in one to two jobs of five | confirmed | granted offset raised to 0.02 and the threshold set to 3 errors; the rate at 0.03 (0.21 of jobs) stands in the case |
+| At 0.02 to 0.03 a gate the pair of sequences reads low, more with two ways at once | recomputed with two qutrits: 0.75 to 0.90 of the rate for one way of 0.02, 0.57 to 0.81 for the sum of two | stated as a limit: the rates are lower bounds |
+| Leaking pulses and crosstalk of the readout between four and two qubits | sizes are the reader's | stated as limits |
+| Split by the state of the leaf, "0.08 of the jobs" and the scatter of 2026-12-27 lack a record | confirmed | the split is in `seen()`; the figure is dropped; the scatter is no longer quoted |
+| prx_12 on the leaves and four at once are untested | confirmed | stated as a limit |
+| The reader of the shots has no test | confirmed | fixed |

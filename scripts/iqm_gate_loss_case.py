@@ -4,11 +4,12 @@ In the Z-basis circuits of the coupler check of 2026-12-25 the wrong readings of
 looking): a CZ that finds QB8 in 1 costs 0.02 of the shots with QB13, 0.02 with QB9 and 0.01 with QB3, and one that
 finds it in 0 costs nothing that shows. T1 gives 0.003 over the 72 ns that a gate and its pulses take.
 
-QB8 starts in 1 and takes 16 cycles of half turns and a CZ with one leaf. A loss that keeps its phase adds up or cancels
-over the gates. With the sign s_k that the half turns have given its two states before gate k and the unknown phase t of
-one cycle, a small loss r a gate has moved r |sum_k s_k exp(i k t)|^2. The signs of two trains, a and b, form a
-complementary (Golay) pair, for which the two sums add to 2 * 16 at every t. The mean of both trains thus holds 16 r
-whether the loss keeps its phase or not. Two half turns before each gate give the signs to every way out of level 1:
+QB8 starts in 1 and takes 16 cycles of half turns and a CZ with one leaf. A loss that keeps its phase adds up or
+cancels over the gates. Let s_k be the sign that the half turns have given the state before the loss against the one
+after it, before gate k, and t the unknown phase of one cycle. A small loss r a gate has then moved
+r |sum_k s_k exp(i k t)|^2. The signs of two trains, a and b, form a complementary (Golay) pair, for which the two sums
+add to 2 * 16 at every t. The mean of both trains thus holds 16 r whether the loss keeps its phase or not. Two half
+turns before each gate give the signs to every way out of level 1:
 
   QB8 to level 2              level 1 of QB8 against its level 2, by half turns whose phases differ by 0 or pi
   leaf to level 2, QB8 to 0   the same on the leaf, which is in 1
@@ -72,13 +73,13 @@ PAIR = ("a", "b")
 READINGS = ("as-is", "swap01")
 CZ_SECONDS = 40e-9
 LEAST = 0.003  # least share a gate that a verdict speaks of
-SIGMAS = 4.0  # standard errors
+SIGMAS = 3.0  # standard errors, beside the offset that every error grants
 READ_CONTRAST = 0.92  # least 1 - e01 - e10 of QB8 in the calibration set
 LEAKAGE = 0.05  # greatest leakage of its readout in the calibration set
 CONTRAST = 0.8  # least difference of the two readings of the start in 1
 MOVED = 0.5  # least share that prx_12 moves
 APART = 0.6  # least 2 r2 - r1 - r0, on which p2 divides
-OFFSET = 0.01  # standard deviation that every error grants an offset fixed by circuit, which copies cannot show
+OFFSET = 0.02  # standard deviation that every error grants an offset fixed by circuit, which copies cannot show
 READ_CONTRAST_LEAF = 0.88  # as READ_CONTRAST, for the leaves
 DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json"
 SEED, PLAN_SEED = f"{DRAW}#906", f"{DRAW}#907"
@@ -102,8 +103,9 @@ def signs() -> dict[str, Array]:
 
 
 def circuits(patch: tuple[str, ...], seed: int) -> list[dict[str, Any]]:
-    """Names ARM-READING-cN. Arms: zero, one and two (all four qubits in that level), alone (QB8 in 1), LEAF-tT-S,
-    idle-S, LEAF-zero and LEAF-bare, with the state T of the leaf and the sequence S of signs."""
+    """Names ARM-READING-cN. Arms: zero, one, once, two and twice (all four qubits in that level), alone (QB8 in 1),
+    LEAF-tT-S and idleT-S with the state T of the leaves and the sequence S of signs, and for the first leaf zero-S (QB8
+    in 0) and bare."""
     center, leaves = patch[CENTER], tuple(patch[n] for n in model.LEAVES)
     draws = np.random.default_rng(seed)
     half = {q: star.prx(q, 1.0, 0.0) for q in patch}
@@ -119,7 +121,7 @@ def circuits(patch: tuple[str, ...], seed: int) -> list[dict[str, Any]]:
                     for q in (center, *partners):
                         # Half turns of phases p and q take level 1 to -exp(i (q - p)) times itself, level 0 to
                         # -exp(-i (q - p)) times itself, and leave level 2.
-                        step = math.pi if q in starts or q == center else math.pi / 2
+                        step = math.pi if q in starts else math.pi / 2
                         out += [
                             star.prx(q, 1.0, phases[q][k]),
                             star.prx(q, 1.0, phases[q][k] + step * (sign != before)),
@@ -133,15 +135,17 @@ def circuits(patch: tuple[str, ...], seed: int) -> list[dict[str, Any]]:
 
         every = [half[q] for q in patch]
         # Each arm with the qubits that take the last half turn of swap01.
-        arms = {"one": (every, patch), "two": ([*every, *(level2.swap12(q, 0.0) for q in patch)], patch)}
-        arms["alone"] = ([half[center]], (center,))
-        arms |= {f"idle-{s}": (train(patch, leaves, "idle", s), patch) for s in PAIR}
-        for leaf in leaves:
-            for s in PAIR:
+        arms: dict[str, tuple[list[dict[str, Any]], tuple[str, ...]]] = {"alone": ([half[center]], (center,))}
+        arms |= {name: (every, patch) for name in ("one", "once")}
+        arms |= {name: ([*every, *(level2.swap12(q, 0.0) for q in patch)], patch) for name in ("two", "twice")}
+        for s in PAIR:
+            arms[f"idle0-{s}"] = (train((center,), leaves, "idle", s), patch)
+            arms[f"idle1-{s}"] = (train(patch, leaves, "idle", s), patch)
+            for leaf in leaves:
                 arms[f"{leaf}-t0-{s}"] = (train((center,), (leaf,), "framed", s), (center, leaf))
                 arms[f"{leaf}-t1-{s}"] = (train((center, leaf), (leaf,), "framed", s), (center, leaf))
-            arms[f"{leaf}-zero"] = (train((leaf,), (leaf,), "framed"), (center, leaf))
-            arms[f"{leaf}-bare"] = (train((center, leaf), (leaf,), "bare"), (center, leaf))
+            arms[f"{leaves[0]}-zero-{s}"] = (train((leaves[0],), leaves[:1], "framed", s), (center, leaves[0]))
+        arms[f"{leaves[0]}-bare"] = (train((center, leaves[0]), leaves[:1], "bare"), (center, leaves[0]))
         out = {"zero-as-is": [star.measure(patch)]}
         for (name, (steps, turned)), reading in itertools.product(arms.items(), READINGS):
             last = [half[q] for q in turned] if reading == "swap01" else []
@@ -189,12 +193,16 @@ def solved(mean: dict[str, Any], center: str, leaves: tuple[str, ...]) -> dict[s
     The shares may be numbers or arrays of one length, which hold one case an entry."""
     out: dict[str, Any] = {}
     for q in (center, *leaves):
-        starts = ("one", "alone") if q == center else ("one",)
-        high, low = (np.mean([mean[f"{arm}-{r}/{q}"] for arm in starts], axis=0) for r in READINGS)
-        a, b = (mean[f"two-{r}/{q}"] for r in READINGS)
-        stayed = (a - b) / (high - low)
-        third = (a - stayed * high) / (1 - stayed)
-        out |= {f"{q} contrast": high - low, f"{q} moved to level 2": 1 - stayed, f"{q} reading of level 2": third}
+
+        def reading(arms: tuple[str, ...], r: str, q: str = q) -> Any:
+            return np.mean([mean[f"{arm}-{r}/{q}"] for arm in arms], axis=0)
+
+        high, low = (reading(("one", "once", "alone") if q == center else ("one", "once"), r) for r in READINGS)
+        a, b = (reading(("two", "twice"), r) for r in READINGS)
+        # A dead prx_12 gives 0 here; the floor keeps the division finite, and assess refuses the qubit.
+        moved = np.maximum(1 - (a - b) / (high - low), 0.01)
+        third = (a - (1 - moved) * high) / moved
+        out |= {f"{q} contrast": high - low, f"{q} moved to level 2": moved, f"{q} reading of level 2": third}
         out |= {f"{q} apart": 2 * third - high - low, f"{q} both readings": high + low}
         out[f"{q} missed by a half turn"] = low - mean[f"zero-as-is/{q}"]
 
@@ -209,26 +217,27 @@ def solved(mean: dict[str, Any], center: str, leaves: tuple[str, ...]) -> dict[s
         """Shares of the three levels a cycle, the mean of the complementary trains."""
         return np.mean([levels(f"{arm}-{s}", q) for s in PAIR], axis=0) / CYCLES
 
-    idle = rates("idle", center)
-    out |= {"idle fall": idle[0], "idle leak": idle[2]}
+    idle = [rates(f"idle{state}", center) for state in (0, 1)]
+    for state, row in enumerate(idle):
+        out |= {f"idle fall beside leaves at {state}": row[0], f"idle leak beside leaves at {state}": row[2]}
     for leaf in leaves:
-        still = rates("idle", leaf)
-        out[f"{leaf} idle fall"] = still[0]
         for state in (0, 1):
             arm, name = f"{leaf}-t{state}", f"{leaf} in {state}"
-            fall, _, leak = rates(arm, center) - idle
+            fall, _, leak = rates(arm, center) - idle[state]
             # The partner takes the excitation: from 0 to 1, or from 1 to 2.
-            given = rates(arm, leaf)[1] if state == 0 else rates(arm, leaf)[2] - still[2]
+            given = (rates(arm, leaf) - rates(f"idle{state}", leaf))[state + 1]
             out |= {f"{name} leak": leak, f"{name} given": given, f"{name} decay": fall - given}
             out[f"{name} lost"] = fall + leak
             ends = [levels(f"{arm}-{s}", center) for s in PAIR]
             out[f"{name}: lost in train a less that in b"] = ends[1][1] - ends[0][1]
         out[f"{leaf} in 1 out"] = out[f"{leaf} in 1 leak"] + out[f"{leaf} in 1 given"]
-        bare, zero = levels(f"{leaf}-bare", center) / CYCLES, levels(f"{leaf}-zero", center) / CYCLES
-        out |= {f"{leaf} bare fall": bare[0], f"{leaf} bare leak": bare[2]}
-        out |= {f"{leaf} from 0 rise": zero[1], f"{leaf} from 0 leak": zero[2]}
-        out[f"{leaf} loses its own 1"] = rates(f"{leaf}-t1", leaf)[0] - levels(f"{leaf}-zero", leaf)[0] / CYCLES
-    out[f"{leaves[0]} over {leaves[1]}"] = out[f"{leaves[0]} in 1 lost"] - out[f"{leaves[1]} in 1 lost"]
+    first, second = leaves[:2]
+    bare, zero = levels(f"{first}-bare", center) / CYCLES, rates(f"{first}-zero", center)
+    out |= {f"{first} bare fall": bare[0], f"{first} bare leak": bare[2]}
+    out |= {f"{first} from 0 rise": zero[1], f"{first} from 0 leak": zero[2]}
+    # What the leaf keeps in 1 beside QB8 starting in 0, less what it keeps beside QB8 starting in 1.
+    out[f"{first} loses its own 1"] = rates(f"{first}-zero", first)[1] - rates(f"{first}-t1", first)[1]
+    out[f"{first} over {second}"] = out[f"{first} in 1 lost"] - out[f"{second} in 1 lost"]
     return out
 
 
@@ -280,12 +289,15 @@ def assess(ones: dict[str, list[float]], center: str, leaves: tuple[str, ...]) -
         elif poor or blind:
             states |= {k: "unread" for k in states if k.startswith(f"{q} in") and not k.endswith("leak")}
     order, own_loss = f"{leaves[0]} over {leaves[1]}", f"{leaves[0]} loses its own 1"
+    unread = states[f"{leaves[0]} in 1 out"] == "unread"
     return {
         "outcome": outcome,
         "predictions": {
             "the_pair_with_the_first_leaf_leaves_its_levels": states[f"{leaves[0]} in 1 out"],
             "the_first_leaf_costs_more_than_the_second": state_of(found[order], errors[order]),
-            "the_first_leaf_in_1_loses_more_beside_qb8_in_1": state_of(found[own_loss], errors[own_loss]),
+            "the_first_leaf_in_1_loses_more_beside_qb8_in_1": (
+                "unread" if unread else state_of(found[own_loss], errors[own_loss])
+            ),
         },
         "states": states,
         "values": {k: [round(found[k], 5), round(errors[k], 5)] for k in found},
@@ -299,24 +311,37 @@ def assess(ones: dict[str, list[float]], center: str, leaves: tuple[str, ...]) -
 
 # Planted devices by leaf and its state: share a gate that QB8 loses to level 2 (leak), to the leaf (given), and to
 # level 0 alone (decay).
-PLANTED = {
-    "a t0": (0.0, 0.015, 0.0),
-    "a t1": (0.012, 0.012, 0.0),
-    "b t0": (0.0, 0.0, 0.0),
-    "b t1": (0.006, 0.0, 0.006),
-    "c t0": (0.0, 0.0, 0.015),
-    "c t1": (0.0, 0.02, 0.0),
+Loss = tuple[float, float, float]
+PLANTED: dict[str, dict[str, Loss]] = {
+    "mixed": {
+        "a t0": (0.0, 0.015, 0.0),
+        "a t1": (0.012, 0.012, 0.0),
+        "b t0": (0.0, 0.0, 0.0),
+        "b t1": (0.006, 0.0, 0.006),
+        "c t0": (0.0, 0.0, 0.015),
+        "c t1": (0.0, 0.02, 0.0),
+    },
+    # The costs by leaf and state that seen() finds, less T1; with both in 1 in equal parts to both level 2.
+    "2026-12-25": {
+        "a t0": (0.0, 0.0, 0.015),
+        "a t1": (0.014, 0.014, 0.0),
+        "b t0": (0.0, 0.0, 0.007),
+        "b t1": (0.0025, 0.0025, 0.0),
+        "c t0": (0.0, 0.0, 0.009),
+        "c t1": (0.0105, 0.0105, 0.0),
+    },
+    "none": dict.fromkeys(("a t0", "a t1", "b t0", "b t1", "c t0", "c t1"), (0.0, 0.0, 0.0)),
 }
 DECAY = 0.0031  # T1 of a qubit over one cycle
 HEAT = 0.001  # share a cycle that rises from 0 to 1
 
 
-def planned(item: tuple[float, float, float, bool, tuple[int, ...]]) -> list[str]:
-    """Verdicts of one simulated job in which every pair has another device. third is the reading of level 2, spread the
+def planned(item: tuple[str, float, float, float, bool, tuple[int, ...]]) -> list[str]:
+    """Verdicts of one simulated job on a planted device. third is the reading of level 2, spread the
     scatter of a circuit between its copies beyond the shots, fixed that of an offset both copies share. With phased, a
     loss to level 2 or to the leaf keeps its phase: every gate turns level 1 into the other state by one angle, with a
     phase of its own for every pair and way."""
-    third, spread, fixed, phased, seed = item
+    device, third, spread, fixed, phased, seed = item
     draws, kept = np.random.default_rng(seed), int(SHOTS * KEPT)
     read = np.array([0.006, 0.97, third])
     ones: dict[str, list[float]] = {}
@@ -327,9 +352,9 @@ def planned(item: tuple[float, float, float, bool, tuple[int, ...]]) -> list[str
             shares = np.clip(level + draws.normal(0, fixed) + draws.normal(0, spread, COPIES), 0, 1)
             ones[f"{arm}-{r}/{q}"] = [float(x) for x in draws.binomial(kept, shares) / kept]
 
-    def ways(device: tuple[float, float, float], own: Array, row: Array) -> Array:
+    def ways(loss: Loss, own: Array, row: Array) -> Array:
         """Shares that stay, leave to level 2, go to the leaf and decay in a train."""
-        leak, given, decay = device
+        leak, given, decay = loss
         decay += DECAY
         if phased:
             state = np.array([1, 0, 0], dtype=complex)
@@ -347,53 +372,68 @@ def planned(item: tuple[float, float, float, bool, tuple[int, ...]]) -> list[str
         return np.array([1 - gone, *(gone * x / total for x in (leak, given, decay))])
 
     leaves = ("a", "b", "c")
-    relaxed = 1 - (1 - DECAY) ** CYCLES
+    relaxed, risen = 1 - (1 - DECAY) ** CYCLES, HEAT * CYCLES
+    in_1, in_0 = np.array([relaxed, 1 - relaxed, 0]), np.array([1 - risen, risen, 0])
     for q in ("m", *leaves):
         add("zero", q, np.array([1, 0, 0]), ("as-is",))
-        add("one", q, np.array([0, 1, 0]))
-        add("two", q, np.array([0, 0.22, 0.78]))
+        for arm in ("one", "once", *["alone"] * (q == "m")):
+            add(arm, q, np.array([0, 1, 0]))
+        for arm in ("two", "twice"):
+            add(arm, q, np.array([0, 0.22, 0.78]))
         for s in PAIR:
-            add(f"idle-{s}", q, np.array([relaxed, 1 - relaxed, 0]))
-    add("alone", "m", np.array([0, 1, 0]))
+            add(f"idle0-{s}", q, in_1 if q == "m" else in_0)
+            add(f"idle1-{s}", q, in_1)
     for leaf in leaves:
         for state in (0, 1):
             own = np.exp(1j * draws.uniform(0, 2 * math.pi, 2))
             rows = {f"{leaf}-t{state}-{s}": row for s, row in signs().items()}
-            if state:
+            if state and leaf == leaves[0]:
                 rows[f"{leaf}-bare"] = np.ones(CYCLES)
             for arm, row in rows.items():
-                stays, leak, given, decay = ways(PLANTED[f"{leaf} t{state}"], own, row)
+                stays, leak, given, decay = ways(PLANTED[device][f"{leaf} t{state}"], own, row)
                 add(arm, "m", np.array([given + decay, stays, leak]))
-                kept_1 = (1 - leak - given) * (1 - relaxed)
-                risen = given + (1 - given) * HEAT * CYCLES
-                law = [1 - kept_1 - given, kept_1, given] if state else [1 - risen, risen, 0]
-                add(arm, leaf, np.array(law))
-        add(f"{leaf}-zero", "m", np.array([1 - HEAT * CYCLES, HEAT * CYCLES, 0]))
-        add(f"{leaf}-zero", leaf, np.array([relaxed, 1 - relaxed, 0]))
+                kept_1, up = (1 - leak - given) * (1 - relaxed), given + (1 - given) * risen
+                add(arm, leaf, np.array([1 - kept_1 - given, kept_1, given] if state else [1 - up, up, 0]))
+    for s in PAIR:
+        add(f"{leaves[0]}-zero-{s}", "m", in_0)
+        add(f"{leaves[0]}-zero-{s}", leaves[0], in_1)
     found = assess(ones, "m", leaves)
-    return [found["outcome"]] if found["outcome"] != "read" else [f"{k}: {v}" for k, v in found["states"].items()]
+    if found["outcome"] != "read":
+        return [found["outcome"]]
+    out = [f"{k}: {v}" for k, v in (found["states"] | found["predictions"]).items()]
+    truth: dict[str, float] = {}
+    for key, (leak, given, decay) in PLANTED[device].items():
+        name = f"{key[0]} in {key[-1]}"
+        truth |= {f"{name} leak": leak, f"{name} given": given, f"{name} decay": decay, f"{name} out": leak + given}
+    wrong = any(state == "present" and not truth[k] for k, state in found["states"].items())
+    return out + ["any verdict present for a loss that is not there"] * wrong
 
 
 def plan() -> dict[str, Any]:
     seed = qrng_seeds.resolve(PLAN_SEED)[0]
     settings = [
-        (third, spread, fixed, phased)
-        for third in (0.92, 0.81, 0.99)
-        for spread, fixed, phased in ((0.0, 0.0, False), (0.015, 0.01, False), (0.015, 0.01, True), (0.015, 0.02, True))
+        *(
+            ("mixed", 0.92, *row)
+            for row in ((0.0, 0.0, False), (0.015, 0.01, True), (0.015, 0.02, True), (0.015, 0.03, True))
+        ),
+        *((device, 0.92, 0.015, fixed, True) for device in ("2026-12-25", "none") for fixed in (0.02, 0.03)),
+        *(("mixed", third, 0.015, 0.02, True) for third in (0.81, 0.99)),
     ]
     items = [(*row, (seed, n, trial)) for n, row in enumerate(settings) for trial in range(TRIALS)]
     outcomes = parallel.ordered_map(planned, items)
     rates = {}
-    for n, (third, spread, fixed, phased) in enumerate(settings):
+    for n, (device, third, spread, fixed, phased) in enumerate(settings):
         found = collections.Counter(itertools.chain.from_iterable(outcomes[n * TRIALS : (n + 1) * TRIALS]))
-        name = f"level 2 reads 1 in {third}; scatter {spread} between copies, {fixed} fixed"
+        name = f"device {device}; level 2 reads 1 in {third}; scatter {spread} between copies, {fixed} fixed"
         rates[name + "; losses keep their phase" * phased] = {k: round(c / TRIALS, 3) for k, c in sorted(found.items())}
     return {
-        "schema": "iqm-gate-loss-plan-v3",
+        "schema": "iqm-gate-loss-plan-v4",
         "seed_source": qrng_seeds.seed_record("scripts/iqm_gate_loss_case.py", "PLAN_SEED", CASE, PLAN_SEED),
         "trials": TRIALS,
         "kept": KEPT,
-        "planted_leak_given_decay": {k: list(row) for k, row in PLANTED.items()},
+        "planted_leak_given_decay": {
+            device: {k: list(row) for k, row in rows.items()} for device, rows in PLANTED.items()
+        },
         "rates": rates,
     }
 
@@ -456,12 +496,16 @@ def seen() -> dict[str, Any]:
     center = [float(w[CENTER]) for w in wrong]
     zero = {"QB8 in 0": gates(every, (0,), both)}
     return {
-        "schema": "iqm-gate-loss-seen-v2",
+        "schema": "iqm-gate-loss-seen-v3",
         "runs": list(CHECKS),
         "circuits": len(rows),
         "QB8": {
             "leaves alike": fitted({"QB8 in 1": gates(every, (1,), both), **zero, **ends}, center),
             "by leaf": fitted({f"QB8 in 1, {patch[n]}": gates((n,), (1,), both) for n in every} | zero | ends, center),
+            "by leaf and its state": fitted(
+                {f"QB8 in 1, {patch[n]} in {b}": gates((n,), (1,), (b,)) for n in every for b in both} | zero | ends,
+                center,
+            ),
             "by leaf, blind to the bits": fitted(
                 {f"{patch[n]}": gates((n,), both, both) for n in every}
                 | {f"{q} ends in 1": [float(bits[k]) for _, bits in rows] for k, q in ((0, patch[0]), (CENTER, "QB8"))},
@@ -564,6 +608,26 @@ def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
     return files, prediction
 
 
+def shares_of(names: list[str], shots: list[Any], patch: tuple[str, ...]) -> tuple[dict[str, list[float]], int]:
+    """Shares of ones by ARM-READING/QUBIT, one entry a copy, and the least number of shots kept."""
+    ones: dict[str, list[float]] = {}
+    kept = []
+    for stem, rows in sorted(zip(names, shots, strict=True), key=lambda pair: pair[0]):
+        read = np.asarray(rows)
+        if read.ndim != 2 or read.shape[1] != len(patch) or not np.isin(read, (0, 1)).all():
+            raise iqm_records.RecordError(f"{stem}: not four bits per shot")
+        name = stem[: -len("-c0")]
+        for n, qubit in enumerate(patch):
+            # A leaf counts in the arms of its own pair and in those that treat all leaves alike.
+            own = name.startswith((f"{qubit}-", "zero-", "one-", "once-", "two-", "twice-", "idle"))
+            if n == CENTER or own:
+                ones.setdefault(f"{name}/{qubit}", []).append(float(read[:, n].mean()))
+        kept.append(len(read))
+    if {len(row) for row in ones.values()} != {COPIES}:
+        raise iqm_records.RecordError("a circuit lacks a copy")
+    return ones, min(kept)
+
+
 def analyze(directory: Path, case_dir: Path) -> dict[str, Any]:
     run = iqm_records.read_run(directory)
     if run.submission["qc"] != "garnet" or run.results["status"] != "completed":
@@ -574,27 +638,14 @@ def analyze(directory: Path, case_dir: Path) -> dict[str, Any]:
     if run.job["compilation"]["calibration_set_id"] != run.row["options"]["calibration_set_id"]["garnet"]:
         raise iqm_records.RecordError(f"{directory.name}: the job ran on another calibration set")
     patch = star.source_patch()
-    ones: dict[str, list[float]] = {}
-    kept = []
-    for row, measured in sorted(
-        zip(run.row["circuits"], run.completed_measurements(), strict=True), key=lambda pair: str(pair[0]["file"])
-    ):
-        read = np.asarray(measured["m"])
-        if read.ndim != 2 or read.shape[1] != len(patch) or not np.isin(read, (0, 1)).all():
-            raise iqm_records.RecordError(f"{row['file']}: not four bits per shot")
-        name = Path(row["file"]).stem[: -len("-c0")]
-        for n, qubit in enumerate(patch):
-            # A leaf counts in the arms of its own pair and in those that start all qubits alike.
-            if n == CENTER or name.startswith((f"{qubit}-", "zero-", "one-", "two-", "idle-")):
-                ones.setdefault(f"{name}/{qubit}", []).append(float(read[:, n].mean()))
-        kept.append(len(read))
-    if {len(v) for v in ones.values()} != {COPIES}:
-        raise iqm_records.RecordError(f"{directory.name}: a circuit lacks a copy")
+    ones, kept = shares_of(
+        [Path(row["file"]).stem for row in run.row["circuits"]], [m["m"] for m in run.completed_measurements()], patch
+    )
     return {
-        "schema": "iqm-gate-loss-analysis-v3",
+        "schema": "iqm-gate-loss-analysis-v4",
         "run": directory.name,
         "billed_seconds": run.billed_seconds,
-        "least_shots_kept": min(kept),
+        "least_shots_kept": kept,
         **assess(ones, patch[CENTER], tuple(patch[n] for n in model.LEAVES)),
         "shares": {k: [round(v, 4) for v in row] for k, row in sorted(ones.items())},
     }

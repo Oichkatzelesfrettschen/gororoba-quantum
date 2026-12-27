@@ -42,10 +42,13 @@ def exact(
     relaxed = [idle * case.CYCLES, 1 - idle * case.CYCLES, 0.0]
     for qubit in PATCH:
         ones[f"zero-as-is/{qubit}"] = [0.006] * case.COPIES
-        add("one", qubit, [0, 1, 0])
-        add("two", qubit, [0, 1 - moved, moved])
+        for arm in ("one", "once"):
+            add(arm, qubit, [0, 1, 0])
+        for arm in ("two", "twice"):
+            add(arm, qubit, [0, 1 - moved, moved])
         for s in case.PAIR:
-            add(f"idle-{s}", qubit, relaxed)
+            add(f"idle0-{s}", qubit, relaxed if qubit == "QB8" else [1, 0, 0])
+            add(f"idle1-{s}", qubit, relaxed)
     add("alone", "QB8", [0, 1, 0])
     for leaf in LEAVES:
         for state, s in itertools.product((0, 1), case.PAIR):
@@ -54,10 +57,10 @@ def exact(
             add(f"{leaf}-t{state}-{s}", "QB8", [fell, 1 - fell - leak, leak])
             lost = leak + relaxed[0]
             add(f"{leaf}-t{state}-{s}", leaf, [lost, 1 - lost - given, given] if state else [1 - given, given, 0])
-        add(f"{leaf}-bare", "QB8", [0, 1, 0])
-        add(f"{leaf}-bare", leaf, [0, 1, 0])
-        add(f"{leaf}-zero", "QB8", [1, 0, 0])
-        add(f"{leaf}-zero", leaf, relaxed)
+    for qubit in ("QB8", "QB13"):
+        add("QB13-bare", qubit, [0, 1, 0])
+        for s in case.PAIR:
+            add(f"QB13-zero-{s}", qubit, [1, 0, 0] if qubit == "QB8" else relaxed)
     return ones
 
 
@@ -72,7 +75,7 @@ def test_the_job_holds_every_arm_twice_with_its_gates() -> None:
     rows = case.circuits(PATCH, qrng_seeds.resolve(case.SEED)[0])
     body = {c["name"]: c["instructions"] for c in rows}
     names = [c["name"][:-3] for c in rows]
-    require(len(body) == 94 and names == names[::-1], "the second block does not mirror the first")
+    require(len(body) == 98 and names == names[::-1], "the second block does not mirror the first")
     require(set(names) == {k.split("/")[0] for k in exact({})}, "the job and its reader name other arms")
     for name in set(names):
         steps = body[f"{name}-c0"]
@@ -81,7 +84,7 @@ def test_the_job_holds_every_arm_twice_with_its_gates() -> None:
         require(same != pulsed, f"{name}: the blocks share the phases of a train, or a start differs")
         gates = sum(s["name"] == "cz" for s in steps)
         waits = sum(s["name"] == "delay" for s in steps)
-        still = name.split("-")[0] in ("zero", "one", "alone", "two")
+        still = name.split("-")[0] in ("zero", "one", "once", "alone", "two", "twice")
         require(gates + waits == (0 if still else case.CYCLES), f"{name}: {gates} gates and {waits} waits")
         require((waits > 0) == name.startswith("idle"), f"{name}: {waits} waits")
 
@@ -94,6 +97,7 @@ def test_the_job_holds_every_arm_twice_with_its_gates() -> None:
         ("QB13-t1", (1, 1), (0, 2)),
         ("QB13-t0", (1, 0), (0, 1)),
         ("QB13-t0", (1, 0), (2, 0)),
+        ("QB13-zero", (0, 1), (1, 0)),
     ],
 )
 def test_the_trains_of_the_job_average_every_loss_that_keeps_its_phase(
@@ -139,12 +143,12 @@ def test_the_solution_is_exact_for_any_reading_of_level_2() -> None:
             "QB13 in 1 given": 0.005,
             "QB13 in 1 decay": 0.0025,
             "QB13 in 1 out": 0.015,
-            "QB13 loses its own 1": 0.01,
+            "QB13 loses its own 1": 0.015,
             "QB9 in 0 leak": 0.0,
             "QB9 in 0 given": 0.0075,
             "QB9 in 0 decay": 0.00125,
             "QB3 in 1 lost": 0.0,
-            "QB3 from 0 rise": 0.0,
+            "QB13 from 0 rise": 0.0,
             "QB13 over QB3": 0.0175,
         }
         for key, value in want.items():
@@ -154,7 +158,7 @@ def test_the_solution_is_exact_for_any_reading_of_level_2() -> None:
 def test_the_stated_error_is_the_scatter_of_the_estimate() -> None:
     draws = np.random.default_rng(qrng_seeds.resolve(case.PLAN_SEED)[0])
     ones = exact({"QB13-t1": (0.2, 0.0, 0.0)})
-    keys = ("QB13 in 1 leak", "QB13 in 1 out", "QB3 in 0 decay", "QB13 over QB3", "QB9 loses its own 1")
+    keys = ("QB13 in 1 leak", "QB13 in 1 out", "QB3 in 0 decay", "QB13 over QB3", "QB13 loses its own 1")
     found: dict[str, list[list[float]]] = {k: [] for k in keys}
     for _ in range(300):
         # An offset that both copies share, of the size the errors grant, and a scatter between the copies.
@@ -178,10 +182,14 @@ def test_a_step_between_the_blocks_is_no_scatter() -> None:
 
 def test_a_poor_job_is_void_and_a_blind_leaf_unread() -> None:
     require("level 2" in case.assess(exact({}, third=0.6), "QB8", LEAVES)["outcome"], "a blind job is read")
-    require("level 2" in case.assess(exact({}, moved=0.1), "QB8", LEAVES)["outcome"], "a dead prx_12 is read")
+    require("level 2" in case.assess(exact({}, moved=0.0), "QB8", LEAVES)["outcome"], "a dead prx_12 is read")
     dull = {k: [0.5 + 0.7 * (x - 0.5) for x in row] for k, row in exact({}).items()}
     require("readout" in case.assess(dull, "QB8", LEAVES)["outcome"], "a dull job is read")
-    blind, sound = exact({}, moved=0.1), exact({})
+    sound, blind = exact({}), exact({}, moved=0.0)
+    first = case.assess({k: blind[k] if k.endswith("/QB13") else row for k, row in sound.items()}, "QB8", LEAVES)
+    states = first["predictions"]
+    require(states["the_first_leaf_in_1_loses_more_beside_qb8_in_1"] == "unread", f"{states}")
+    require(states["the_pair_with_the_first_leaf_leaves_its_levels"] == "unread", f"{states}")
     found = case.assess({k: blind[k] if k.endswith("/QB3") else row for k, row in sound.items()}, "QB8", LEAVES)
     unread = {k for k, state in found["states"].items() if state == "unread"}
     want = {"QB3 in 0 given", "QB3 in 0 decay", "QB3 in 1 given", "QB3 in 1 decay", "QB3 in 1 out"}
@@ -191,6 +199,28 @@ def test_a_poor_job_is_void_and_a_blind_leaf_unread() -> None:
 def test_a_poor_readout_is_refused() -> None:
     require(case.readout_faults(GOOD, "QB8") == [], "the set of 2026-12-25 is refused")
     require(len(case.readout_faults(POOR, "QB8")) == 2, "the set of 2026-12-27 is admitted")
+
+
+def test_the_reader_takes_each_qubit_from_its_own_circuits() -> None:
+    names = [c["name"] for c in case.circuits(PATCH, qrng_seeds.resolve(case.SEED)[0])]
+    # Shots in which qubit n reads 1 in n + 1 of 10.
+    shots = [[[int(k <= n) for n in range(4)] for k in range(10)] for _ in names]
+    ones, kept = case.shares_of(names, shots, PATCH)
+    require(kept == 10 and set(ones) == set(exact({})), f"{set(ones) ^ set(exact({}))}")
+    want = {q: [(n + 1) / 10] * case.COPIES for n, q in enumerate(PATCH)}
+    require(all(row == want[k.split("/")[1]] for k, row in ones.items()), "a share comes from another qubit")
+    with pytest.raises(case.iqm_records.RecordError):
+        case.shares_of(names[1:], shots[1:], PATCH)
+    with pytest.raises(case.iqm_records.RecordError):
+        case.shares_of(names, [[[0, 1, 2, 0]]] * len(names), PATCH)
+
+
+def test_the_simulated_predictions_can_fail() -> None:
+    rates = json.loads((case.CASE_DIR / "prediction.json").read_text(encoding="utf-8"))["plan"]["rates"]
+    for device, least, most in (("2026-12-25", 0.99, 1.0), ("none", 0.0, 0.01)):
+        row = next(row for name, row in rates.items() if name.startswith(f"device {device};") and "0.02 fixed" in name)
+        found = [v for k, v in row.items() if k.startswith("the_") and k.endswith(": present")]
+        require(len(found) == 3 and all(least <= v <= most for v in found), f"{device}: {found}")
 
 
 def test_the_retained_regularities_are_the_ones_quoted() -> None:
