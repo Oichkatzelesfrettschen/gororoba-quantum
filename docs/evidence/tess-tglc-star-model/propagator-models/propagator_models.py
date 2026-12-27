@@ -12,6 +12,7 @@ import argparse
 import ast
 import hashlib
 import importlib
+import itertools
 import json
 import math
 import sys
@@ -44,6 +45,10 @@ FIELD = (79.8, 31.8)
 DISTANCES = (33.0, 36.3, 60.0, 110.0, 200.0)
 RADIAL = (-0.5, 0.0, 0.5)
 SPEED = 0.9
+LIGHT = 173.1446326846693  # au a day
+# Distances and velocity (east, north; au a day) of the narrow cross-sector families, from their scripts.
+OFFSET_HALF = 0.5
+BOXES = {"ccd4": ((31.5, 34.65), (3.498489e-03, 1.345573e-04)), "ccd3": ((34.65, 38.115), (3.846817e-03, 2.959090e-04))}
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 Array = np.ndarray
 # Line of sight, east and north at T0, the observer then, and (distance, east, north and radial velocity) to start from.
@@ -243,24 +248,35 @@ def n_body(bodies: Bodies, r0: Array, v0: Array, times: Array) -> tuple[Array, A
     return path, suns
 
 
-def absorb(line: Array, observer: Array, times: Array, start: Start, kepler: Any) -> dict[str, Any]:
-    """The four parameters of the search family fitted to directions, the direction at T0 held."""
+def absorb(line: Array, observer: Array, times: Array, start: Start, kepler: Any, free: bool = False) -> dict[str, Any]:
+    """The four parameters of the search family fitted to directions, with the direction at T0 held unless free."""
     n, east, north, tess0, (distance, ve, vn, vr) = start
-    scale = np.array([1.0, 1e-4, 1e-4, 1e-3])
+    scale = np.array([1.0, 1e-4, 1e-4, 1e-3, PIXEL, PIXEL])[: 6 if free else 4]
 
     def path(z: Array) -> Array:
-        d, a, b, c = np.array([distance, ve, vn, vr]) + z * scale
-        state = (tess0 + d * n)[None, :], (a * east + b * north + c * n)[None, :]
+        d, a, b, c = np.array([distance, ve, vn, vr]) + z[:4] * scale[:4]
+        x, y = z[4:] * PIXEL if free else (0.0, 0.0)
+        ahead = n + x * east + y * north
+        state = (tess0 + d * ahead / np.linalg.norm(ahead))[None, :], (a * east + b * north + c * n)[None, :]
         return np.asarray(kepler(*state, times - T0)[0] - observer)
 
     def gaps(z: Array) -> Array:
         p = path(z)
         return np.asarray((p / np.linalg.norm(p, axis=1, keepdims=True) - line) / PIXEL).ravel()
 
-    fit = least_squares(gaps, np.zeros(4), x_scale="jac", xtol=1e-14, ftol=1e-14, gtol=1e-14, max_nfev=400)
-    d, a, b, c = np.array([distance, ve, vn, vr]) + fit.x * scale
+    fit = least_squares(gaps, np.zeros(len(scale)), x_scale="jac", xtol=1e-14, ftol=1e-14, gtol=1e-14, max_nfev=400)
+    if not fit.success:
+        raise RuntimeError(f"the family fit did not converge: {fit.message}")
+    d, a, b, c = np.array([distance, ve, vn, vr]) + fit.x[:4] * scale[:4]
     energy = (a * a + b * b + c * c) / 2 - GM_SUN / float(np.linalg.norm(tess0 + d * n))
-    return {"residual": angle_px(path(fit.x), line), "distance": float(d), "bound": bool(energy < 0)}
+    span = SECTORS["19"][1] - SECTORS["19"][0]
+    return {
+        "residual": angle_px(path(fit.x), line),
+        "distance": float(d),
+        "bound": bool(energy < 0),
+        "rate_shift_px": [float(x * span / distance / PIXEL) for x in (a - ve, b - vn)],
+        "radial_shift": float(c - vr),
+    }
 
 
 def by_sector(values: Array, labels: Array) -> dict[str, float]:
@@ -295,6 +311,7 @@ def model_task(item: tuple[str, dict[str, Any]]) -> dict[str, Any]:
         "raw_barycentric_px": by_sector(angle_px(bary, line), labels),
         "absorbed_px": by_sector(fit["residual"], labels),
         "distance_shift_percent": 100 * (fit["distance"] / state["distance"] - 1),
+        "rate_shift_px": fit["rate_shift_px"],
         "fit_bound": fit["bound"],
         "sun_control_au": float(np.linalg.norm(suns - sun, axis=1).max()),
     }
@@ -357,6 +374,145 @@ def known_body(cache: Path) -> dict[str, Any]:
     }
 
 
+def variants(kernel: str, cache: Path) -> list[dict[str, Any]]:
+    """Exploratory: one orbit at 36.3 au refitted with TESS as the observer, a free direction and fewer sectors."""
+    bodies = Bodies(kernel)
+    kepler = functions(TESS / "blind_s19_cross_data.py", ("stumpff", "kepler"), {"GM_SUN": GM_SUN})["kepler"]
+    tables = [horizons(cache, f"tess-{s}", {}) for s in SECTORS]
+    times = np.concatenate([t for t, _, _ in tables])
+    labels = np.concatenate([np.repeat(s, len(t)) for s, (t, _, _) in zip(SECTORS, tables, strict=True)])
+    sun = bodies.at("sun", times)[0]
+    places = {"tess": np.concatenate([v for _, v, _ in tables]), "earth": bodies.at("earth", times)[0] - sun}
+    now = np.array([T0])
+    origins = {
+        "tess": horizons(cache, "tess-t0", {})[1][0],
+        "earth": (bodies.at("earth", now)[0] - bodies.at("sun", now)[0])[0],
+    }
+    n, east, north = basis(*FIELD)
+    out = []
+    for observer, free, sectors in (
+        ("earth", False, ("19", "59", "73")),
+        ("tess", False, ("19", "59", "73")),
+        ("tess", True, ("19", "59", "73")),
+        ("tess", False, ("19", "59")),
+        ("tess", False, ("19", "73")),
+        ("tess", False, ("19",)),
+    ):
+        state = start_states(origins[observer])[4]
+        path, _ = n_body(bodies, state["r0"], state["v0"], times)
+        line = path - sun - places[observer]
+        line /= np.linalg.norm(line, axis=1, keepdims=True)
+        use, v = np.isin(labels, sectors), state["v0"]
+        start = (n, east, north, origins[observer], (state["distance"], v @ east, v @ north, v @ n))
+        fit = absorb(line[use], places[observer][use], times[use], start, kepler, free)
+        raw = kepler(state["r0"][None, :], v[None, :], times - T0)[0] - places[observer]
+        out.append(
+            {
+                "observer": observer,
+                "free_direction": free,
+                "sectors": list(sectors),
+                "raw_px": by_sector(angle_px(raw, line), labels),
+                "absorbed_px": float(fit["residual"].max()),
+                "distance_shift_percent": 100 * (fit["distance"] / state["distance"] - 1),
+                "rate_shift_px": fit["rate_shift_px"],
+                "fit_bound": fit["bound"],
+            }
+        )
+    return out
+
+
+def reference_line(bodies: Bodies, r0: Array, v0: Array, times: Array, light: bool = False) -> tuple[Array, Array]:
+    """Directions of the n-body path from the Earth and the heliocentric Earth; light adds the light time."""
+    earth, sun = bodies.at("earth", times)[0], bodies.at("sun", times)[0]
+    line = n_body(bodies, r0, v0, times)[0] - earth
+    if light:
+        seen = times - np.linalg.norm(line, axis=1) / LIGHT
+        line = n_body(bodies, r0, v0, seen)[0] - earth
+    return line / np.linalg.norm(line, axis=1, keepdims=True), earth - sun
+
+
+def heading_task(item: tuple[str, float, float]) -> dict[str, Any]:
+    """Exploratory: the fit of the three sectors for a tangential velocity at this angle from east toward north."""
+    kernel, distance, heading = item
+    bodies = Bodies(kernel)
+    kepler = functions(TESS / "blind_s19_cross_data.py", ("stumpff", "kepler"), {"GM_SUN": GM_SUN})["kepler"]
+    times, _ = epochs()
+    n, east, north = basis(*FIELD)
+    now = np.array([T0])
+    origin = (bodies.at("earth", now)[0] - bodies.at("sun", now)[0])[0]
+    r0 = origin + distance * n
+    speed = SPEED * math.sqrt(GM_SUN / float(np.linalg.norm(r0)))
+    ve, vn = speed * math.cos(math.radians(heading)), speed * math.sin(math.radians(heading))
+    line, observer = reference_line(bodies, r0, ve * east + vn * north, times)
+    fit = absorb(line, observer, times, (n, east, north, origin, (distance, ve, vn, 0.0)), kepler)
+    return {
+        "distance_au": distance,
+        "heading_deg": heading,
+        "absorbed_px": float(fit["residual"].max()),
+        "distance_shift_percent": 100 * (fit["distance"] / distance - 1),
+    }
+
+
+def corner_task(item: tuple[str, str, tuple[float, ...]]) -> dict[str, Any] | None:
+    """Exploratory: a true orbit at one point of a family's box, and the best member inside the box in S59 and S73."""
+    kernel, name, unit = item
+    (near, far), velocity = BOXES[name]
+    bodies = Bodies(kernel)
+    kepler = functions(TESS / "blind_s19_cross_data.py", ("stumpff", "kepler"), {"GM_SUN": GM_SUN})["kepler"]
+    times, labels = epochs()
+    times = times[labels != "19"]
+    n, east, north = basis(*FIELD)
+    now = np.array([T0])
+    origin = (bodies.at("earth", now)[0] - bodies.at("sun", now)[0])[0]
+    span = SECTORS["19"][1] - SECTORS["19"][0]
+
+    def state(c: Array) -> tuple[Array, Array] | None:
+        distance = (near + far) / 2 + (far - near) / 2 * c[0]
+        step = PIXEL * distance / span
+        r0 = origin + distance * n
+        v = (velocity[0] + OFFSET_HALF * c[1] * step) * east + (velocity[1] + OFFSET_HALF * c[2] * step) * north
+        room = 2 * GM_SUN / float(np.linalg.norm(r0)) - float(v @ v)
+        return None if room <= 0 else (r0, v + c[3] * math.sqrt(room) * n)
+
+    truth = state(np.array(unit))
+    if truth is None:
+        return None
+    line, observer = reference_line(bodies, *truth, times)
+
+    def gaps(c: Array) -> Array:
+        member = state(c)
+        if member is None:
+            return np.full(3 * len(times), 1e3)
+        p = kepler(member[0][None, :], member[1][None, :], times - T0)[0] - observer
+        return np.asarray((p / np.linalg.norm(p, axis=1, keepdims=True) - line) / PIXEL).ravel()
+
+    fits = [
+        least_squares(gaps, np.clip(np.array(unit) * shrink, -0.999, 0.999), bounds=(-1, 1), x_scale=0.1, max_nfev=400)
+        for shrink in (1.0, 0.9, 0.5)
+    ]
+    best = min(float(np.linalg.norm(gaps(fit.x).reshape(-1, 3), axis=1).max()) for fit in fits)
+    return {"family": name, "unit": list(unit), "best_member_px": best}
+
+
+def exploratory(kernel: str, cache: Path) -> dict[str, Any]:
+    """Everything added after the predictions were tested."""
+    headings = [(kernel, d, h) for d in (33.0, 36.3) for h in (0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)]
+    sides = list(itertools.product((-1.0, 1.0), (-1.0, 1.0), (-1.0, 1.0), (-0.99, 0.99)))
+    halves = [tuple(x / 2 for x in side) for side in sides]
+    points = [(kernel, name, unit) for name in BOXES for unit in (*sides, *halves)]
+    bodies = Bodies(kernel)
+    times, labels = epochs()
+    state = start_states((bodies.at("earth", np.array([T0]))[0] - bodies.at("sun", np.array([T0]))[0])[0])[4]
+    still = reference_line(bodies, state["r0"], state["v0"], times)[0]
+    light = reference_line(bodies, state["r0"], state["v0"], times, light=True)[0]
+    return {
+        "observer_and_sectors": variants(kernel, cache),
+        "headings": parallel.ordered_map(heading_task, headings, min_items=2),
+        "box_points": [x for x in parallel.ordered_map(corner_task, points, min_items=2) if x is not None],
+        "light_time_px": by_sector(angle_px(still, light), labels),
+    }
+
+
 def ephemeris_gap(kernel: str) -> float:
     """Largest difference of the heliocentric Earth, builtin against the kernel, in arcsec at 30 au."""
     times = np.arange(1100.0, 4400.0, 5.0)
@@ -404,6 +560,7 @@ def run(kernel: str, cache: Path) -> dict[str, Any]:
         "solver_px": {name: max(row[name] for row in solved) for name in solved[0]},
         "models": models,
         "known_body": known_body(cache),
+        "exploratory": exploratory(kernel, cache),
         "ephemeris_arcsec_at_30_au": ephemeris_gap(kernel),
     }
 
