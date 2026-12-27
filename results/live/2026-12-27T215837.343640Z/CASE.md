@@ -96,9 +96,9 @@ circuits run in the first two seconds of the job, so a drift during it is not re
 ## What the noise model reads
 
 The same two readings on the noisy laws of the dry run, which hold loss, relaxation and readout and no coherent phase:
-theta is -0.01, 0.00 and 0.01 on the three placements (53, 67, 109 in this order), V of the arm 0 is 0.0034 at most, V rises
-with phi on all of them, and the reading at 53 is **no test**, with the control holding. The direct reading is 0.001 ± 0.001 rad
-at 53 and 0.0002 ± 0.001 rad or less on the controls.
+theta is -0.01, 0.00 and -0.02 on the three placements (53, 67, 109 in this order), V of the arm 0 is 0.006 at most, V
+rises with phi on all of them, and the reading at 53 is **no test**, with the control holding. The direct reading is
+0.001 ± 0.001 rad at 53 and 0.0002 ± 0.001 rad on the controls.
 
 ## What the reading decides
 
@@ -136,7 +136,7 @@ adds a further variance of 0.036 that is new for each form, sign and label, and 
 | no phase, variance 0.079 | 0 | 1.00 | 0 | 0 |
 
 The control holds in all draws. **V does not reliably see a phase of 0.10 rad or less; the direct reading does.** A phase shared by both qubits, 0.07 on
-each, reads refuted in 0.80 to 0.83 of 200 draws, and one of 0.10 on each corrects in 0.87. The second errors come one at a time
+each, reads refuted in 0.78 to 0.80 of the draws, and one of 0.10 on each corrects in 0.86. The second errors come one at a time
 and of one size.
 
 ## Price
@@ -169,7 +169,8 @@ execution ceiling is 30 s. The account had 198 of its 600 s left in the rolling 
 
 All seeds are entries of the ANU draw `draw-2026-12-27T195713Z.json`: 0 for the frames and the order, 1 and 2 for the
 transpiler and the simulator of the plan, 3 for the power simulation, 4 to 6 for the tests. `record.json` is the dry run
-of 2026-12-27T21:58Z. In the compiled circuits every cz between the two qubits, on every placement and in every arm, is
+of 2026-12-27T21:58Z, planned on a tree with the changes that became commit 62ae1a02d. A dry run from that commit at 22:22Z,
+under a later calibration (13:43 Pacific), gave the same compiled circuits (digest e2c6d0e1…) and was admitted. In the compiled circuits every cz between the two qubits, on every placement and in every arm, is
 followed by the rz of that arm, and the direct circuits hold their 0, 4 or 16 cz; the check before sending reads both again.
 Five readers reviewed the case in four rounds, and the verdict was rebuilt twice, before any shot
 ([record](../../../docs/archive/reviews/kingston-phase-correction-case/README.md)).

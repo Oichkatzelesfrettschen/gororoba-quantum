@@ -307,6 +307,12 @@ CENTER = {
     "phase 0.20, rest 0.036 shared": Case(0.20, 1.0, 0.036, True, 0.39),
     "phase 0.30, rest 0.036 shared": Case(0.30, 1.0, 0.036, True, 0.39),
     "phase -0.14, rest 0.036 shared": Case(-0.14, 1.0, 0.036, True, 0.39),
+    **{
+        f"phase {size} on qubit 53 and {turn * size} on 39": Case(
+            size, 1.0, 0.036, True, 0.39, "Z on the second at CZ 0-1", -turn * size
+        )
+        for size, turn in ((0.07, 1), (0.07, -1), (0.10, 1))
+    },
 }
 CONTROLS = {
     "quiet 67": Case(0.0, 1.0, 0.004, True, 0.36),

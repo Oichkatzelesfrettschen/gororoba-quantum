@@ -1,6 +1,6 @@
 # Review of the Kingston phase correction case
 
-Subject: [the case](../../../../results/live/2026-12-27T215837.343640Z/CASE.md), 2026-12-27. Readers: agy (Neon, T2) and OpenCode (free seat). Both rebuilt circuits and confirm that the correction cancels the assumed phase and changes nothing else.
+Subject: [the case](../../../../results/live/2026-12-27T215837.343640Z/CASE.md), 2026-12-27. Readers: agy (Helium medium) and OpenCode (free seat). Both rebuilt circuits and confirm that the correction cancels the assumed phase and changes nothing else.
 
 | Finding | Verdict | Change |
 |---|---|---|
@@ -40,7 +40,7 @@ On commit eac8fad8c. Votes: send, proceed, and fix first for the extra rz. GLM r
 | An extra rz before a cz passes the check (both OpenCode seats) | confirmed | the check compares the four arms gate by gate |
 | Spoiled compilations were not tried (GLM) | tried: wrong size, wrong qubit, rz before the cz, another arm | tests |
 | A true correction is lost if the controls answer the rz at a quarter of the model (all) | confirmed; at a half none is lost, and the loss reads open or "control failed" | none |
-| A phase shared by both qubits (GLM) | 0.07 on each reads refuted in 0.80 to 0.83 of draws | stated |
+| A phase shared by both qubits (GLM) | 0.07 on each reads refuted in 0.78 to 0.80 of the draws, now in simulation.json | stated |
 | Older jobs with this pair may hold the phase (GLM) | they keep qubit 53 in 0 or 1, where it cannot show | stated |
 | The variance of the control at 67 was measured with qubit 68 on wire 1 (OpenCode) | confirmed | stated |
 
@@ -62,3 +62,9 @@ On commit c0d4f9188. Each wrote its own simulation of the two qubits. Both recov
 | Drift during the job is not read by circuits at its start (Mistral) | true | stated |
 
 The contract file of the case still held the first rule, on theta. It now states the rule of the script.
+
+## Last read: the Advisor
+
+It asked for two checks before a request. The check before sending finds the compiled circuits in the run directory of a submission, since the runner writes the archive before it calls the check. A dry run from the clean commit gives the same digest. The other points are in the case text and the simulation. No outside reader has read the text after the fourth round.
+
+The briefs of rounds two and four: [statistics](brief-statistics.md), [claims](brief-claims.md), [direct reading](brief-direct-reading.md). They are written for Mistral 5 Flash: plain sentences, a table of files, a fixed order of steps, a decision table for verdicts, one worked example, and a report due after 8 minutes, because the sign-in of the client ends a run near 12.
