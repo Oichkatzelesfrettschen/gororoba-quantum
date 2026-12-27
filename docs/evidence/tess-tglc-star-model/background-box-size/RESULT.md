@@ -685,8 +685,10 @@ random input. The errors of the net and the linear gain are over the 64 core mea
 - **The smaller box lowers the signal and lowers the noise more** (`forced-track-terms.tsv`, read after the result
   at the first reader's finding). From 15 to 7 pixels the log of an injection's flux over its error falls by 0.080,
   0.089 and 0.118 and the log of its score before the null by 0.020, 0.032 and 0.035: the box subtracts part of the
-  source. The log of the null scale at the pixel falls by 0.096, 0.102 and 0.112, so the snr rises by 0.075, 0.068
-  and 0.077. The largest reversed peak of a core rises by 0.036, 0.036 and 0.051, and the difference is the net
+  source. The flux over its error is the sum without the clip; the score before the null is the clipped sum, and
+  it alone enters the snr. The log of the null scale at the pixel falls by 0.096, 0.102 and 0.112, so the snr
+  rises by 0.075, 0.068 and 0.077 (the terms leave out the null mean, and the snr differs from their difference
+  by under 0.002). The largest reversed peak of a core rises by 0.036, 0.036 and 0.051, and the difference is the net
   gain. The whole gain is a fall of the null scale that outruns the loss of signal and the rise of the reversed
   maxima.
 - **A listed peak overstates the score at the source by a quarter of a unit, and by more at a smaller box.** The
@@ -700,7 +702,8 @@ random input. The errors of the net and the linear gain are over the 64 core mea
   states: +0.43, +0.29, +0.25, +0.23 and +0.14 in five bands from 5.0 to 10.6 on CCD 3 at 15 by 15, and twice the
   product of mean excess and mean score is 2.6 to 4.4 over the bands of the three CCDs. At 7 by 7 the product is
   3.4 to 6.7: the noise of a smaller box decorrelates over a shorter distance, and a peak there is a maximum over
-  more independent places.
+  more independent places. A band holds other injections at each size, so the bands describe and the comparison
+  between sizes is the term above, which is taken on the injections with a listed peak at both sizes.
 - **On forced reads the size rule takes 9 by 9 on two CCDs.** The rule of record 20 moves from the passing size of
   largest gain to a larger passing size where the smaller leads it by a t under 2.0. The gain of 7 over 9 is
   +0.0080, +0.0109 and +0.0101 with t 1.68, 2.22 and 1.98, so the rule applied to the forced gains takes 9 by 9 on
@@ -729,7 +732,8 @@ random input. The errors of the net and the linear gain are over the 64 core mea
 
 What follows. The size effect of record 20 stands on forced reads on three CCDs for 7 and for 9 over 15, as a
 mean over cores of a paired log ratio against each core's reversed maximum. Three things it does not establish.
-The step from 9 to 7 is undecided on two CCDs. The search admits a peak on the largest reversed peak of the whole
+The step from 9 to 7 is undecided on two CCDs. Each t counts the cores of one sector, which share its bins, so a
+second sector is the test of the spread. The search admits a peak on the largest reversed peak of the whole
 CCD, one draw of an extreme with a spread of 0.3: at that threshold `recovery.tsv` holds 159 and 188 of 256 on CCD
 3 at 15 and 7 pixels, where R at 7 by 7 lies 1.1 of those spreads under the mean of its fitted law, and 67 and 67
 on CCD 4, where R rose from 7.27 to 7.70; at the median T of the fitted law (`threshold-law.tsv`) the counts are

@@ -48,11 +48,14 @@ class Summary(unittest.TestCase):
             "times": [float(t) for t in range(12)],
             "frame_spread": [None, 1.0, 1.0, 1.0, 1.0, 6.0, 1.0, 1.0, 1.0, 1.0, 1.0, None],
             "score_sd": [None] + [0.85] * 10 + [None],
+            "clipped_share": [None, 0.18, 0.18, 0.18, 0.18, 0.5, 0.18, 0.18, 0.18, 0.18, 0.18, None],
             "lag_correlation": {"1": 0.25, "2": 0.2, "4": 0.1, "8": 0.05},
         }
         lines, core = fs.rows_of(record)
         self.assertEqual(lines[0][3:8], ("1", "2", "1", "0.00", "1.00"))
-        self.assertEqual(lines[2], ("3", "2", "1,2", "3", "2", "2", "4.00", "5.00", "3.500", "6.00", "0.583", "0.850"))
+        self.assertEqual(
+            lines[2], ("3", "2", "1,2", "3", "2", "2", "4.00", "5.00", "3.500", "6.00", "0.583", "0.850", "0.340")
+        )
         self.assertEqual(core[:9], ("3", "2", "1,2", "10", "1.000", "1", "5.00", "5.00", "1"))
         self.assertEqual(core[12:], ("+0.250", "+0.200", "+0.100", "+0.050"))
         record["frame_spread"] = [None, None, 1.0, 1.0, 1.0, 6.0, 1.0, 1.0, 1.0, 1.0, 1.0, None]
@@ -70,6 +73,11 @@ class Summary(unittest.TestCase):
         self.assertIsNone(cells["frame_spread"][0])
         self.assertGreater(cells["frame_spread"][4], 3.0 * cells["frame_spread"][3])
         self.assertLess(cells["score_sd"][4], 1.0)
+        self.assertIsNone(cells["clipped_share"][0])
+        # The bound acts on z over the spread of its own frame, so a frame five times as wide clips no more.
+        self.assertLess(abs(cells["clipped_share"][4] - cells["clipped_share"][3]), 0.2)
+        source = (ROOT / "gororoba_quantum/tess/gls_photometry.py").read_text()
+        self.assertIn(f"HUBER_C = {fs.CLIP}\n", source)
         self.assertEqual(sorted(cells["lag_correlation"]), ["1", "2", "4", "8"])
         self.assertLess(abs(cells["lag_correlation"]["1"]), 0.5)
 

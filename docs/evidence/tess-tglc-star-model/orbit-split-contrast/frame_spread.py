@@ -6,9 +6,11 @@ Usage: python frame_spread.py run BINNED OUT RESULT --camera=N --ccd=N --cores=I
 
 run prepares each named core of the forward pass as the search does (on the card) and appends one JSON line a core
 to RESULT: for each bin its time, the spread s_t = 1.4826 MAD of z = F / sqrt(W) over the frame, by which
-score_images divides the bin before the clip, and the standard deviation over the frame of the clipped score in
-units of its weight; and the correlation of that score at a pixel between bins 1, 2, 4 and 8 apart, over every
-fourth pixel of the core.
+score_images divides the bin before the clip, the share of the frame's pixels that the clip at CLIP bounds (0.179
+for a normal frame), and the standard deviation over the frame of the clipped score in units of its weight (which
+the division pins near sqrt(kappa) = 0.843 for any frame near normal); and the lag product of that score at a
+pixel between bins 1, 2, 4 and 8 apart, sum(a b) / sum(a a) without centering, over every fourth pixel of the
+core.
 
 table reads TABLES/frame-spread.jsonl and writes TABLES/frame-spread.tsv, one row a core and segment of the sector
 (the thirds of each orbit, as the forced reads cut them), and TABLES/frame-spread-cores.tsv, one row a core: the
@@ -29,6 +31,8 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 HOT = 1.5
+# The Huber bound of score_images.
+CLIP = 1.345
 THIRD = 3
 LAGS = (1, 2, 4, 8)
 COLUMNS = (
@@ -44,6 +48,7 @@ COLUMNS = (
     "largest_spread",
     "mean_inverse_spread",
     "mean_score_sd",
+    "mean_clipped_share",
 )
 CORE_COLUMNS = (
     "camera",
@@ -94,7 +99,7 @@ def ratios(spread: dict[int, float], third: list[int]) -> tuple[list[int], float
 def rows_of(record: dict[str, Any]) -> tuple[list[tuple[str, ...]], tuple[str, ...]]:
     times, split = record["times"], int(record["split"])
     spread = {t: s for t, s in enumerate(record["frame_spread"]) if s is not None and s > 0.0}
-    sd = record["score_sd"]
+    sd, clipped = record["score_sd"], record["clipped_share"]
     head = (str(record["camera"]), str(record["ccd"]), record["core"])
     parts = thirds(len(times), split)
     lines: list[tuple[str, ...]] = []
@@ -112,6 +117,7 @@ def rows_of(record: dict[str, Any]) -> tuple[list[tuple[str, ...]], tuple[str, .
             f"{max(values):.2f}",
             f"{statistics.fmean(1.0 / v for v in values):.3f}",
             f"{statistics.fmean(sd[t] for t in held):.3f}",
+            f"{statistics.fmean(clipped[t] for t in held):.3f}",
         )
         lines.append((*head, str(k), *cells))
     hot, best, cool, rest = ratios(spread, parts[THIRD - 1])
@@ -160,6 +166,8 @@ def measure(prep: Any) -> dict[str, Any]:
         spread = 1.4826 * np.nanmedian(np.abs(z - middle[:, None, None]), axis=(1, 2))
         score = np.where(held, prep.u / root, np.nan)
         sd = np.nanstd(score, axis=(1, 2))
+        over = np.where(held, np.abs(z / spread[:, None, None]) > CLIP, np.nan)
+        clipped = np.nanmean(over, axis=(1, 2))
     y0, y1, x0, x1 = prep.window
     pixels = score[:, y0:y1:4, x0:x1:4].reshape(len(score), -1)
     lags = {}
@@ -172,6 +180,7 @@ def measure(prep: Any) -> dict[str, Any]:
         "times": [float(t) for t in prep.times],
         "frame_spread": [float(s) if math.isfinite(s) else None for s in spread],
         "score_sd": [float(s) if math.isfinite(s) else None for s in sd],
+        "clipped_share": [float(s) if math.isfinite(s) else None for s in clipped],
         "lag_correlation": lags,
     }
 

@@ -174,10 +174,18 @@ Share of peaks of snr 5.5 and more with a peak of the other pass within 10 px (w
   and 0.041 and 0.060 (camera 3 CCD 2 against camera 1 CCDs 3 and 4, even rates 0.040 and 0.037); the last is 22
   peaks where 14 are expected. Both baselines keep the clustering of the lists by core; a shift has no wrap, so
   the reversed peaks moved off the detector, about 2 percent, drop out. Seven of the eight agree with the rate of
-  places drawn evenly, and the largest lies under half of the smallest share in place. The injection peaks read 0.026, 0.060 and 0.024, the rate
-  of these baselines: an injection sits on a lattice that takes no account of what stays at a place, as a body
-  does. The null law of the nearest distance between two clustered lists with a merge radius is not derived; the
-  shifts stand in for it.
+  places drawn evenly, and the largest lies under half of the smallest share in place. The injection peaks read
+  0.026, 0.060 and 0.024, the rate of these baselines: an injection sits on a lattice that takes no account of
+  what stays at a place, as a body does. The null law of the nearest distance between two clustered lists with a
+  merge radius is not derived; the shifts stand in for it.
+- **A shift along the columns keeps 1.4 to 2.1 times the share of a shift along the rows.** A reader of the
+  review read the eight shifts by direction. At 10 px the two shifts of 40 columns keep 0.083, 0.052, 0.101 and 0.038 (the means
+  of the pair, in the order of the tables) and the two shifts of 40 rows keep 0.039, 0.034, 0.071 and 0.023, the
+  column pair above the row pair in all four tables. The structure the lists share is longer along the columns
+  than 40 px or repeats along them. hypothesis: a trial track runs for tens of pixels, so a residual at a place
+  enters every track that crosses it and its peaks spread along the direction of the tracks. The row shifts are
+  the cleaner baseline, and against them the share in place is 3.0 to 5.9 times the baseline where the mean of the
+  eight gives 2.8 to 5.1.
 - **For a single peak the two shares differ by a factor of about 6.** On camera 3 CCD 2 a forward peak has a
   neighbor within 10 px with a share of 0.137 and an injection peak with 0.024. The forward peaks at (213, 1966)
   and (1684, 950) have reversed peaks at 6.7 and 3.0 px. The factor is a ratio of two measured shares and no
@@ -208,9 +216,10 @@ retained reads; no stack ran. The record's "9 by 7" is a slip for 9 by 9.
 The control fails on a read with a segment flux of 398 errors, which loses weight in its seventh digit; from the
 run output at full precision the largest gap is 1e-13 on the three CCDs.
 
-- **A source and an empty place share the split.** The nine comparisons give distances of 0.052 to 0.093 (p 0.23
-  to 0.88), and the medians agree: 11.2 against 11.4, 32.5 against 28.7, 13.6 against 13.9 at 15 by 15. The split
-  about the weighted mean is no evidence for a body, as derived. The mean of X' is carried by a tail (99 percent
+- **A source and an empty place show no difference in the split.** The nine comparisons give distances of 0.052 to
+  0.093 (p 0.23 to 0.88), where 250 reads a side resolve a distance of 0.12 and a smaller difference, or one in
+  the tail alone, stays open; the medians agree: 11.2 against 11.4, 32.5 against 28.7, 13.6 against 13.9 at 15 by
+  15. The split about the weighted mean is no evidence for a body, as derived. The mean of X' is carried by a tail (99 percent
   points of 200 to 5,000), so the second clause of F2 was a poor choice of statistic and fails; the consequence the
   record tied to F2 does not follow by its letter.
 - **The six fluxes disagree far beyond their errors.** The displaced reads have a median X' of 11.4, 28.7 and
@@ -252,37 +261,57 @@ of a source and the spread of the null become without that third.
 
 No record precedes this read. Four readers of the review asked which bins carry the excess of the fourth read.
 [frame_spread.py](frame_spread.py) run prepares a core as the search does and writes, for each bin, the spread s_t
-of the frame by which the search divides the bin before the clip, and the spread of the clipped score; its lines
-for five cores are in [tables/frame-spread.jsonl](tables/frame-spread.jsonl), and `table --check` recomputes
-[tables/frame-spread.tsv](tables/frame-spread.tsv) and
+of the frame by which the search divides the bin before the clip, the share of the frame the clip bounds, and the
+spread of the clipped score; its lines for five cores are in [tables/frame-spread.jsonl](tables/frame-spread.jsonl),
+and `table --check` recomputes [tables/frame-spread.tsv](tables/frame-spread.tsv) and
 [tables/frame-spread-cores.tsv](tables/frame-spread-cores.tsv). Evidence class: measured, RTX 4070 Ti, five cores
 of three CCDs (camera 3 CCD 2 cores 3,4 and 0,7; camera 1 CCD 4 core 3,4; camera 1 CCD 3 cores 0,4 and 5,4). Five
-cores are a sample and no census of a CCD.
+cores are a sample and no census of a CCD. The numbers were first read from a probe outside the repository; the
+lines retained here are the output of `run`, which agrees with the probe to the last digit of every spread.
 
-- **The excess is a ramp over the last day of the first orbit.** The spread of a frame is flat at 0.94 to 1.06
-  through the sector and rises over the last 9 to 13 bins of the first orbit, from TJD 1826.5 to 1827.97, to 5, 8,
-  8, 10 and 25 times its median. The summary of sector 19 at the archive states "an increase in the background
-  levels at the end of each orbit due to the Earth" (HEASARC, sector 19 summary, read 2026-12-27); the first orbit
-  of the sector is orbit 45, 2019-11-28 to 2019-12-10. The end of the second orbit shows a rise of a fifth at most
-  in these cores, and its last bins hold no weight.
-- **The score of the search does not carry the ramp as noise.** The clipped score has a spread of 0.845 to 0.859
-  in every segment of every core read. The division by s_t does what the first reader said of it: the excess of
-  the fourth read is in the flux and not in the noise of the score.
+- **The excess is a ramp over the last day of the first orbit.** The median spread of a frame is 0.94 to 1.03 in
+  the first, second and fifth segments, 1.02 to 1.15 in the fourth and 1.06 to 1.25 in the sixth. Over the last 9
+  to 13 bins of the first orbit, from TJD 1826.5 to 1827.97, it rises to 5.1, 7.7, 8.2, 10.4 and 24.3 times the
+  median of its core. The summary of sector 19 at the archive states "an increase in the background levels at the
+  end of each orbit due to the Earth" and a smaller effect of the Moon at the start of the second orbit (HEASARC,
+  sector 19 summary, read 2026-12-27); the first orbit of the sector is orbit 45, 2019-11-28 to 2019-12-10. The
+  first bins of the second orbit read 1.4 to 2.3 medians and fall over a day, with nine bins above 1.5 on core 0,4
+  of camera 1 CCD 3. A core has 9 to 18 bins above 1.5 medians, 9 to 13 of them in the third segment.
+- **One rule of the background gives every bin without weight, and it does not know the orbits.** The background
+  of a bin is the median of the bins 1.5 to 3.0 days from it, and a bin holds weight where four of them lie on
+  each side (`clean_cube` with the search's settings). That rule gives the 15 first and 16 last bins of the
+  sector, and on camera 1, whose gap between the orbits is 1.6 days, bins 80 to 86 and 104 to 110 beside the gap:
+  every bin without weight in the five cores. The end of the second orbit is therefore outside the search (its
+  last held bins read 1.08 to 1.24 medians), and the end of the first is inside it, with a background drawn from
+  bins 1.5 to 3 days earlier and from the first bins of the second orbit. The window holds no sample of a ramp
+  that grows tenfold in a day. hypothesis: what the column and box medians leave of that ramp is the rise of s_t.
+- **The spread of the clipped score cannot show the ramp, and the clipped share does.** After the division by s_t
+  and the clip, the spread of the score over a frame is near sqrt(kappa) = 0.843 for any frame near normal, and
+  the table reads 0.845 to 0.859; the third segment is the highest of the six in every core (0.848 to 0.859
+  against 0.845 to 0.849). The share of a frame beyond the clip is not pinned: it is 0.186 to 0.191 over the
+  first two segments, where a normal frame gives 0.179, and 0.201 to 0.248 over the last nine bins of the first
+  orbit (largest bin 0.213 to 0.258). One scale for the frame is too small for a part of it there. Whether the
+  largest reversed peaks draw their score from those bins is the question of the fifth read.
 - **A source loses its signal in those bins, and the present weights are not the best ones.** The score sums
   psi(z / s_t) sqrt(W) with one weight a bin, so a source adds 1 / s_t where the noise adds one. In the third
-  segment the mean of 1 / s_t is 0.50 to 0.75 against 0.93 to 1.06 elsewhere, which is the lean of the injections
+  segment the mean of 1 / s_t is 0.50 to 0.75 against 0.77 to 1.06 elsewhere, which is the lean of the injections
   to the second orbit by another route. For a source of constant flux in white noise of spread s_t, weights of
   1 / s_t (the inverse variance) raise the snr over the present score by 1.4 to 3.7 percent in the five cores;
   the present weights without the bins over 1.5 medians raise it by 0.3 to 1.9 percent; and the present weights
-  without the whole third segment lower it by 1 to 6 percent. The first number is the size of the net gain of the
-  smaller box. It is arithmetic on s_t and no measurement of a search: the sixth read measures the third case on
-  the score sums, and a search with inverse-variance weights takes an engine variant and a record of its own.
-- **The clipped score of a pixel is correlated in time.** Between bins 1, 2, 4 and 8 apart the correlation is
-  0.21 to 0.40, 0.18 to 0.30, 0.13 to 0.20 and 0.04 to 0.11. A bin is an eighth of a day, so what the star model
-  and the background leave at a pixel lasts about a day. A track that dwells on a pixel sums correlated bins. This
-  is a candidate cause of three retained facts, each untested against it: the null scale of 1.4 where independent
-  bins give 1, the wider null of the far shell, whose tracks are the slowest, and the fall of the null scale by a
-  tenth under the smaller box.
+  without the whole third segment lower it by 0.9 to 5.6 percent. The first number is the size of the net gain of
+  the smaller box. It is arithmetic on s_t and no measurement of a search. This arithmetic was in view before the
+  sixth read was scored, and its third number has the sign opposite to H1 of that record; the record stands as
+  registered. A search with inverse-variance weights takes an engine variant and a record of its own.
+- **The clipped score of a pixel is correlated in time.** The lag product sum(a b) / sum(a a) of the score at a
+  pixel, without centering, between bins 1, 2, 4 and 8 apart is 0.21 to 0.40, 0.18 to 0.30, 0.13 to 0.20 and 0.04
+  to 0.11. A bin is an eighth of a day, so what the star model and the background leave at a pixel lasts about a
+  day. For a track that stays k bins on a pixel the profile gives a null scale of
+  sqrt(1 + 2 sum (1 - j / k) rho_j): 1.12, 1.37 and 1.53 at k of 2, 5 and 8 for the profile of camera 3 CCD 2
+  core 3,4 with the lags between the measured ones interpolated (derived by the later reader, recomputed). The
+  measured null scale of 1.4 is in reach of a dwell of five bins. hypothesis: this correlation is the cause of
+  three retained facts, each untested against it: the null scale of 1.4 where independent bins give 1, the wider
+  null of the far shell, whose tracks are the slowest, and the fall of the null scale by a tenth under the smaller
+  box. A null scale read by the dwell of a track is the test.
 
 ## The forward peak at (213, 1966)
 
