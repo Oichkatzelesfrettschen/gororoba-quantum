@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -80,6 +81,7 @@ class Sums(unittest.TestCase):
         self.assertEqual((cells["covered"], cells["flux"], cells["segment_flux"][0]), (True, 0.5, 0.5))
         self.assertAlmostEqual(cells["flux_error"], 24.0**-0.5)
         self.assertEqual(cells["segment_error"], [0.5] * 6)
+        self.assertEqual(cells["segment_score"], [float(v) for v in sums[0]])
         short = fts.score(sums, 0.5, 60.5, (1.0, 2.0))
         self.assertTrue(not short["covered"] and math.isnan(short["snr"]) and not math.isnan(short["robust"]))
         empty = fts.score(np.zeros((4, 6)), 0.5, 0.0, (1.0, 2.0))
@@ -176,6 +178,57 @@ class Tables(unittest.TestCase):
             fts.gains({("109", "65", "0.55", "45.0"): 5.0}, {}, {"0,0": 6.0}, {"0,0": 6.0})
         with self.assertRaisesRegex(SystemExit, "no injected read at 9"):
             fts.forced(bbs.read(self.folder / "forced-tracks.tsv"), 9, "injected")
+
+
+class Peaks(unittest.TestCase):
+    def test_a_row_of_a_core_file_names_one_trial_track(self) -> None:
+        east, north = np.array([1.0, 0.0]), np.array([0.0, 1.0])
+        tracks = [
+            (40.0, np.array([1e-3, 2e-3]), np.array([[1, 0]])),
+            (40.0, np.array([1e-3, -2e-3]), np.array([[2, 0]])),
+            (60.0, np.array([1e-3, 2e-3]), np.array([[3, 0]])),
+        ]
+        prep = SimpleNamespace(trials=tracks, east=east, north=north)
+        printed = {"delta_au": "40.000", "v_east_au_day": "1.000000e-03", "v_north_au_day": "-2.000000e-03"}
+        self.assertEqual(fts.trial_of(prep, printed, "0,0").tolist(), [[2, 0]])
+        with self.assertRaises(SystemExit):
+            fts.trial_of(prep, printed | {"delta_au": "50.000"}, "0,0")
+        with self.assertRaises(SystemExit):
+            fts.trial_of(SimpleNamespace(trials=[*tracks, tracks[1]], east=east, north=north), printed, "0,0")
+
+    def test_a_reversed_read_has_its_segments_put_back_in_time_order(self) -> None:
+        cells = {"snr": 6.0, "segment_flux": [1, 2, 3, 4, 5, 6], "segment_error": [6, 5, 4, 3, 2, 1]}
+        cells["segment_score"] = [0, 1, 0, 0, 0, 0]
+        turned = fts.in_time_order(cells, "reverse")
+        self.assertEqual(turned["segment_flux"], [6, 5, 4, 3, 2, 1])
+        self.assertEqual(turned["segment_error"], [1, 2, 3, 4, 5, 6])
+        self.assertEqual((turned["segment_score"], turned["snr"]), ([0, 0, 0, 0, 1, 0], 6.0))
+        self.assertIs(fts.in_time_order(cells, "forward"), cells)
+
+    def test_the_segment_table_holds_the_peaks_and_the_reads_of_the_reference_size(self) -> None:
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        peak = read_row((40, 50), "reverse", 6.0) | {"delta_au": "70.738", "printed": "6.0001"}
+        peak["segment_score"] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+        mine = read_row((109, 65), "injected", 5.0) | {"segment_score": [0.5] * 6}
+        lines = [
+            {"size": 15, "core": "0,0", "rows": [mine], "control": None},
+            {"size": 7, "core": "0,0", "rows": [mine], "control": None},
+            {"mode": "reverse", "core": "1,0", "rows": [peak]},
+        ]
+        result = Path(scratch.name) / "lines.jsonl"
+        result.write_text("".join(json.dumps(line) + "\n" for line in lines))
+        text = fts.segment_table([result]).splitlines()
+        self.assertEqual(text[0].split("\t"), list(fts.SEGMENT_COLUMNS))
+        first, second = (dict(zip(fts.SEGMENT_COLUMNS, line.split("\t"), strict=True)) for line in text[1:])
+        self.assertEqual(
+            (first["kind"], first["core"], first["printed"], first["snr"]), ("reverse", "1,0", "6.0001", "6.0000")
+        )
+        self.assertEqual((first["score_3"], first["score_6"], first["flux_1"]), ("3.0000", "6.0000", "5.000000e-01"))
+        self.assertEqual((second["kind"], second["printed"], second["score_1"]), ("injected", "-", "0.5000"))
+        result.write_text("".join(json.dumps(line) + "\n" for line in [lines[0], lines[0]]))
+        with self.assertRaises(SystemExit):
+            fts.segment_table([result])
 
 
 @pytest.mark.audit

@@ -3,6 +3,8 @@
 Usage: python forced_track_scores.py run BINNED OUT TABLES RESULT --camera=C --ccd=N --sizes=15,9,7 [--control=RUN]
        python forced_track_scores.py table TABLES RESULT
        python forced_track_scores.py gain TABLES [--check]
+       python forced_track_scores.py maxima BINNED OUT RUN RESULT --camera=C --ccd=N --mode=reverse|forward
+       python forced_track_scores.py segments TABLES RESULT...
 
 A peak list gives an injection the largest listed peak within NEAR_IN pixels of its place, so a score exists only
 where the list reaches and the match holds. run reads the score at the place and on the track the injection was
@@ -21,6 +23,12 @@ mean over its injections of ln(snr_a / snr_b) less ln(R_a / R_b), R the largest 
 size, over the injections whose two forced snr are positive and average FLOOR or more: the floor reads both sizes
 alike, so it selects on neither. The linear gain is the mean of snr_a / R_a - snr_b / R_b over every injection.
 The segments of a track are the thirds, by count of bins, of each of the two orbits.
+
+maxima reads, for every core of the reversed or the forward pass at 15 by 15, the largest snr row of the core file
+of RUN on its trial track under the preparation of that pass (kind reverse or forward): the read must return the
+printed value, and it adds the score, flux and weight of the peak by segment. A reversed pass runs the bins
+backward, so its segments are put back in time order. segments writes TABLES/forced-segments.tsv from the lines
+of maxima and of a run at 15 by 15: one row a read with the sum of the score image in each segment.
 """
 
 from __future__ import annotations
@@ -30,6 +38,7 @@ import math
 import statistics
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -78,8 +87,23 @@ GAIN_COLUMNS = (
     "linear_t",
 )
 SUMMARY_COLUMNS = ("box_px", "statistic", "value")
+SEGMENT_COLUMNS = (
+    "kind",
+    "core",
+    "column",
+    "row",
+    "delta_au",
+    "printed",
+    "snr",
+    "null_scale",
+    "flux",
+    "flux_error",
+    *(f"flux_{k}" for k in range(1, SEGMENTS + 1)),
+    *(f"error_{k}" for k in range(1, SEGMENTS + 1)),
+    *(f"score_{k}" for k in range(1, SEGMENTS + 1)),
+)
 # A flux of the prepared images is of order 1e-6, so these columns are written with exponents.
-FLUX_COLUMNS = frozenset(c for c in COLUMNS if c.startswith(("flux", "error_")))
+FLUX_COLUMNS = frozenset(c for c in SEGMENT_COLUMNS if c.startswith(("flux", "error_")))
 Rows = list[dict[str, str]]
 
 
@@ -134,6 +158,7 @@ def score(sums: np.ndarray, kappa: float, min_cover: float, null: tuple[float, f
         "flux_error": float(w**-0.5) if w > 0 else math.nan,
         "segment_flux": [p[0] for p in parts],
         "segment_error": [p[1] for p in parts],
+        "segment_score": [float(v) for v in sums[0]],
     }
 
 
@@ -178,12 +203,16 @@ def control_row(path: Path) -> dict[str, str] | None:
     return max(rows, key=lambda r: float(r["value"])) if rows else None
 
 
-def run_core(
-    engine: Any, binned: Path, out: Path, places: Rows, size: int, i: int, j: int, control: Path | None
-) -> dict[str, Any]:
-    started = time.perf_counter()
-    variant = fis.variant_of(size)
-    prep = engine.prepare_core(binned, out, "grid7", i, j, detector="stage3", variant=variant)
+class Core(NamedTuple):
+    prep: Any
+    frame: Frame
+    window: tuple[int, int, int, int]
+    read: Callable[[np.ndarray, int, int], dict[str, Any]]
+
+
+def open_core(engine: Any, binned: Path, out: Path, mode: str, variant: str, i: int, j: int) -> Core:
+    """The prepared core of a pass with the empirical null of the search, and the read of a track at a pixel."""
+    prep = engine.prepare_core(binned, out, mode, i, j, detector="stage3", variant=variant)
     kappa = engine.huber_kappa()
     min_cover = engine.s19.MIN_COVERAGE * len(prep.times)
     support = (prep.w > 0).astype(np.float64)
@@ -206,28 +235,42 @@ def run_core(
         cells = score(track_sums(images, shifts, y, x, prep.split), kappa, min_cover, null)
         return {**cells, "read_column": column, "read_row": row}
 
+    return Core(prep, frame, window, read)
+
+
+def trial_of(prep: Any, printed: dict[str, str], core: str) -> np.ndarray:
+    """The shifts of the one trial track that a row of a core file names by its distance and velocity."""
+    east, north = float(printed["v_east_au_day"]), float(printed["v_north_au_day"])
+    near = [
+        shifts
+        for delta, v, shifts in prep.trials
+        if abs(delta - float(printed["delta_au"])) < 6e-4
+        and math.isclose(float(v @ prep.east), east, rel_tol=2e-6, abs_tol=1e-12)
+        and math.isclose(float(v @ prep.north), north, rel_tol=2e-6, abs_tol=1e-12)
+    ]
+    if len(near) != 1:
+        raise SystemExit(f"core {core}: {len(near)} trial tracks match the row of the core file")
+    return near[0]
+
+
+def run_core(
+    engine: Any, binned: Path, out: Path, places: Rows, size: int, i: int, j: int, control: Path | None
+) -> dict[str, Any]:
+    started = time.perf_counter()
+    variant = fis.variant_of(size)
+    core = open_core(engine, binned, out, "grid7", variant, i, j)
     mine = [(int(p["column"]), int(p["row"])) for p in places]
     rows: list[dict[str, Any]] = []
     for place in places:
         column, row = int(place["column"]), int(place["row"])
-        shifts = injected_shifts(engine, frame, column, row, float(place["delta_au"]))
+        shifts = injected_shifts(engine, core.frame, column, row, float(place["delta_au"]))
         key = {k: place[k] for k in bbs.KEY}
-        rows.append({**key, "kind": "injected", **read(shifts, column, row)})
-        rows.append({**key, "kind": "displaced", **read(shifts, *displaced((column, row), mine, window))})
+        rows.append({**key, "kind": "injected", **core.read(shifts, column, row)})
+        rows.append({**key, "kind": "displaced", **core.read(shifts, *displaced((column, row), mine, core.window))})
     found: dict[str, Any] = {"size": size, "core": f"{i},{j}", "rows": rows, "control": None}
     printed = control_row(control / f"search3-{variant}-grid7" / f"core-{i}-{j}.tsv") if control else None
     if printed:
-        east, north = float(printed["v_east_au_day"]), float(printed["v_north_au_day"])
-        near = [
-            shifts
-            for delta, v, shifts in prep.trials
-            if abs(delta - float(printed["delta_au"])) < 6e-4
-            and math.isclose(float(v @ prep.east), east, rel_tol=2e-6, abs_tol=1e-12)
-            and math.isclose(float(v @ prep.north), north, rel_tol=2e-6, abs_tol=1e-12)
-        ]
-        if len(near) != 1:
-            raise SystemExit(f"core {i},{j}: {len(near)} trial tracks match the control row")
-        cells = read(near[0], int(printed["column"]), int(printed["row"]))
+        cells = core.read(trial_of(core.prep, printed, f"{i},{j}"), int(printed["column"]), int(printed["row"]))
         found["control"] = {
             "column": printed["column"],
             "row": printed["row"],
@@ -236,6 +279,54 @@ def run_core(
         }
     found["seconds"] = round(time.perf_counter() - started, 1)
     return found
+
+
+def in_time_order(cells: dict[str, Any], mode: str) -> dict[str, Any]:
+    """The cells of a read with its segments in time order: the reversed pass runs the bins backward."""
+    if mode != "reverse":
+        return cells
+    return {**cells, **{name: cells[name][::-1] for name in ("segment_flux", "segment_error", "segment_score")}}
+
+
+def maxima_core(engine: Any, binned: Path, out: Path, run_folder: Path, mode: str, i: int, j: int) -> dict[str, Any]:
+    """The largest snr row of the core file of a pass, read on its trial track with its segments in time order."""
+    started = time.perf_counter()
+    variant = fis.variant_of(bbs.REFERENCE)
+    printed = control_row(run_folder / f"search3-{variant}-{mode}" / f"core-{i}-{j}.tsv")
+    if printed is None:
+        raise SystemExit(f"core {i},{j}: the {mode} pass of {run_folder} holds no snr row")
+    core = open_core(engine, binned, out, mode, variant, i, j)
+    read = core.read(trial_of(core.prep, printed, f"{i},{j}"), int(printed["column"]), int(printed["row"]))
+    cells = in_time_order(read, mode)
+    row = {"column": printed["column"], "row": printed["row"], "delta_au": printed["delta_au"], "kind": mode}
+    row |= {"printed": printed["value"], **cells}
+    return {"mode": mode, "core": f"{i},{j}", "rows": [row], "seconds": round(time.perf_counter() - started, 1)}
+
+
+def maxima(args: list[str]) -> None:
+    options = dict(a[2:].split("=", 1) for a in args if a.startswith("--"))
+    binned, out, run_folder, result = (Path(a) for a in args if not a.startswith("--"))
+    if set(options) - {"camera", "ccd", "mode", "cores"} or not {"camera", "ccd", "mode"} <= set(options):
+        raise SystemExit(__doc__)
+    if options["mode"] not in ("reverse", "forward"):
+        raise SystemExit("--mode is reverse or forward")
+    sys.path.insert(0, str(HERE.parent))
+    import blind_search_ccd as engine
+
+    engine.set_camera(options["camera"])
+    engine.set_ccd(options["ccd"])
+    done = (
+        {(r["mode"], r["core"]) for r in map(json.loads, result.read_text().splitlines())} if result.exists() else set()
+    )
+    wanted = {tuple(map(int, c.split(","))) for c in options["cores"].split(";")} if "cores" in options else None
+    for j in range(8):
+        for i in range(8):
+            if (options["mode"], f"{i},{j}") in done or (wanted is not None and (i, j) not in wanted):
+                continue
+            found = maxima_core(engine, binned, out, run_folder, options["mode"], i, j)
+            with result.open("a") as handle:
+                handle.write(json.dumps(found) + "\n")
+            print(options["mode"], found["core"], found["seconds"], "s", flush=True)
 
 
 def run(args: list[str]) -> None:
@@ -303,6 +394,28 @@ def table(result: Path) -> dict[str, str]:
             cells = (record["size"], record["core"], control["column"], control["row"], control["printed"])
             controls.append("\t".join((*map(str, cells), f"{control['read']:.4f}", f"{gap:+.4f}")))
     return {"forced-tracks.tsv": "\n".join(lines) + "\n", "forced-track-controls.tsv": "\n".join(controls) + "\n"}
+
+
+def segment_table(results: list[Path]) -> str:
+    """One row a read at the reference size, from the lines of maxima and of run, with the score by segment."""
+    lines, seen = ["\t".join(SEGMENT_COLUMNS)], set()
+    records = [json.loads(line) for path in results for line in path.read_text().splitlines()]
+    order = {"reverse": 0, "forward": 1, "injected": 2, "displaced": 3}
+    rows = []
+    for record in records:
+        if record.get("size", bbs.REFERENCE) != bbs.REFERENCE:
+            continue
+        for row in record["rows"]:
+            flat = {**row, "core": record["core"], "printed": row.get("printed", "-")}
+            for k in range(SEGMENTS):
+                flat[f"flux_{k + 1}"], flat[f"error_{k + 1}"] = row["segment_flux"][k], row["segment_error"][k]
+                flat[f"score_{k + 1}"] = row["segment_score"][k]
+            key = (order[row["kind"]], record["core"], int(row["column"]), int(row["row"]), str(row["delta_au"]))
+            if key in seen:
+                raise SystemExit(f"a read is held twice: {key}")
+            seen.add(key)
+            rows.append((key, "\t".join(cell(flat[c], c in FLUX_COLUMNS) for c in SEGMENT_COLUMNS)))
+    return "\n".join(lines + [text for _, text in sorted(rows)]) + "\n"
 
 
 def forced(rows: Rows, size: int, kind: str) -> dict[tuple[str, ...], float]:
@@ -396,6 +509,10 @@ def main() -> None:
     elif args[:1] == ["table"] and len(args) == 3:
         for name, text in table(Path(args[2])).items():
             (Path(args[1]) / name).write_text(text)
+    elif args[:1] == ["maxima"] and len([a for a in args[1:] if not a.startswith("--")]) == 4:
+        maxima(args[1:])
+    elif args[:1] == ["segments"] and len(args) >= 3:
+        (Path(args[1]) / "forced-segments.tsv").write_text(segment_table([Path(a) for a in args[2:]]))
     elif args[:1] == ["gain"] and len(args) in (2, 3) and args[2:] in ([], ["--check"]):
         folder = Path(args[1])
         for name, text in gain(folder).items():
