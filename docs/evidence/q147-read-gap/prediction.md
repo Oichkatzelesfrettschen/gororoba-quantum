@@ -23,7 +23,8 @@ same factors: excited fraction, baseline, both readout errors and `s exp(-g / T)
 - Sign, Part B at g = 32 us on the x_history arm and Part W at tau = 0 on the x arm: D / se < -3 reads
   "level 1 carries"; D / se > 3 reads "a carrier the x does not move"; otherwise undecided.
 - Lifetime: weighted least squares of D = A exp(-t / T) over the four times of the arm without the x,
-  interval T +- 1.96 se. "T1 scale" when the interval overlaps [0.6, 1.4] T1 and is not wider than T1;
+  formed on the rate k = 1/T as k +- 1.96 se and inverted, so a k interval that reaches 0 has no upper
+  end on T. "T1 scale" when the T interval overlaps [0.6, 1.4] T1 and is not wider than T1;
   "shorter than T1" when its upper end is below 0.6 T1; "no decay on the T1 scale" when its lower end
   is above 1.4 T1; otherwise unresolved. A qubit whose presence test fails at the shortest time gets
   no sign or lifetime verdict.
