@@ -4889,6 +4889,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
    "index": 12,
    "reason": "orbits drawn from the fit of the CCD 4 body to eight ZTF seasons"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-nights.md",
+   "value": 57698,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 13,
+   "reason": "places of the bodies planted on single nights of the CCD 4 body"
   }
  ],
  "owned": [
