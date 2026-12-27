@@ -34,8 +34,8 @@ stub estimator. The seed scanner verifies both touched sources.
 The certificate covers stationary candidates. Start agreement addresses
 the numerical ambiguity among the starts tried. The per-scenario binomial
 limit applies to the named plug-in nuisance settings. Reusing normal
-vectors makes the stress contrasts paired. It supplies neither a global
-optimization guarantee nor a physical drift test.
+vectors makes the stress contrasts paired. Global
+optimization and physical drift require separate evidence.
 
 Workstation verification with warnings as errors passes the 19 targeted
 tests, pinned Ruff format and lint, and mypy. The retained replay reproduces
@@ -44,3 +44,9 @@ threshold is 48.74458830634683. The diagonal-fit threshold is
 48.921762726650286. All four 64-draw scenarios retain zero unresolved
 draws and zero possible exceedances. The per-scenario one-sided limit
 is 0.045730 rounded upward. The full workflow on base 4c6c55528 passes.
+
+The hosted Codex review of caf5cf3a4 required dispatch of the independent
+SLSQP starts and a documentation map link. The starts now go through the
+ordered process map; draw workers reuse its serial nested-worker policy.
+The review index links this record. The observed output agrees across
+one and six workers.

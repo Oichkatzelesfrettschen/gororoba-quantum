@@ -26,6 +26,7 @@ from parallel import ordered_map
 from qrng_seeds import add_seed_argument, seed_record
 
 Objective = Callable[[np.ndarray], tuple[float, np.ndarray]]
+Observations = tuple[np.ndarray, np.ndarray, np.ndarray]
 STATIONARITY = 1e-4
 AGREEMENT = 1e-5
 LOWER_CANDIDATE_GAP = 1e-6
@@ -276,13 +277,21 @@ def selected(candidates: list[Candidate]) -> Candidate | None:
     return best if spread <= AGREEMENT and gap <= LOWER_CANDIDATE_GAP else None
 
 
-def fit(objective: Objective, slopes: bool, null: np.ndarray | None = None) -> list[Candidate]:
+def fit_start(task: tuple[Observations, bool, int, np.ndarray]) -> Candidate:
+    data, slopes, origin, start = task
+    objective, _ = problem(*data, slopes)
+    return minimize_constrained(objective, start, "slsqp", origin)
+
+
+def fit(data: Observations, slopes: bool, null: np.ndarray | None = None) -> list[Candidate]:
     initial = ([0.7, 0.1, 0.1, 0.07], [0.1, 0.4, 0.2, 0.25], [0.2, 0.05, 0.03, 0.13])
     extra = [0.02, 0.05] if slopes else []
     starts = [np.array([*base, *extra, cross]) for base, cross in zip(initial, (0.1, -0.1, 0), strict=True)]
     if null is not None:
         starts.append(embed(null))
-    candidates = [minimize_constrained(objective, start, "slsqp", origin) for origin, start in enumerate(starts)]
+    tasks = [(data, slopes, origin, start) for origin, start in enumerate(starts)]
+    candidates = ordered_map(fit_start, tasks, min_items=2)
+    objective, _ = problem(*data, slopes)
     if null is not None:
         candidates.append(assess(objective, starts[-1], "embedded", 0, -1))
     if selected(candidates) is None:
@@ -305,14 +314,13 @@ def embed(values: np.ndarray) -> np.ndarray:
 def contrast(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray) -> dict[str, Any]:
     validate_inputs(indices, outcome, known)
     outcome, known, scale = normalize(indices, outcome, known)
-    null_objective, _ = problem(indices, outcome, known, False)
-    null = fit(null_objective, False)
+    data = (indices, outcome, known)
+    null = fit(data, False)
     baseline = selected(null)
     source = baseline
     if source is None and (evaluated := finite(null)):
         source = min(evaluated, key=lambda candidate: candidate.loss)
-    alt_objective, _ = problem(indices, outcome, known, True)
-    alternative = fit(alt_objective, True, None if source is None else np.array(source.values))
+    alternative = fit(data, True, None if source is None else np.array(source.values))
     fitted = selected(alternative)
     error = (
         None
@@ -345,7 +353,7 @@ def contrast(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray) -> dic
     }
 
 
-def draw_fit(task: tuple[np.ndarray, np.ndarray, np.ndarray]) -> dict[str, Any]:
+def draw_fit(task: Observations) -> dict[str, Any]:
     try:
         return contrast(*task)
     except (np.linalg.LinAlgError, FloatingPointError) as error:
