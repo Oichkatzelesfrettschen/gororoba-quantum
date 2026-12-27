@@ -1,0 +1,10 @@
+{
+ "margin_arcsec": 480.0,
+ "requests": 3739,
+ "estimated_bytes_upper": 1315367739,
+ "requests_other_quadrants": 564,
+ "need_share_on_disk": 0.3766304801703837,
+ "need_share_off_any_quadrant": 0.02574182788068139,
+ "old_cutouts_reused": 221,
+ "old_cutout_bytes": 561493440
+}
