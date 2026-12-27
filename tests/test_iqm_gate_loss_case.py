@@ -28,34 +28,36 @@ def require(condition: object, message: str) -> None:
 
 
 def exact(
-    devices: dict[str, tuple[float, float]], third: float = 0.92, moved: float = 0.78, idle: float = 0.003
+    devices: dict[str, tuple[float, float, float]], third: float = 0.92, moved: float = 0.78, idle: float = 0.003
 ) -> dict[str, list[float]]:
-    """Shares of ones without shots. devices gives the share a gate that falls and that leaves, by LEAF-tSTATE."""
+    """Shares of ones without shots. devices gives by LEAF-tSTATE the shares that a train sends from QB8 to its level 2,
+    to the leaf and to level 0."""
     read = np.array([0.006, 0.97, third])
-    ones = {"zero-as-is": [0.006] * case.COPIES}
+    ones: dict[str, list[float]] = {}
 
-    def add(arm: str, law: list[float]) -> None:
-        ones[f"{arm}-as-is"] = [float(np.dot(law, read))] * case.COPIES
-        ones[f"{arm}-swap01"] = [float(np.dot(law, read[[1, 0, 2]]))] * case.COPIES
+    def add(arm: str, qubit: str, law: list[float]) -> None:
+        ones[f"{arm}-as-is/{qubit}"] = [float(np.dot(law, read))] * case.COPIES
+        ones[f"{arm}-swap01/{qubit}"] = [float(np.dot(law, read[[1, 0, 2]]))] * case.COPIES
 
-    def train(fall: float, leave: float) -> list[float]:
-        gone = 1 - (1 - fall - leave) ** case.CYCLES
-        return [gone * fall / (fall + leave), 1 - gone, gone * leave / (fall + leave)]
-
-    for arm in ("one", "again"):
-        add(arm, [0, 1, 0])
-    add("two", [0, 1 - moved, moved])
-    for s in case.PAIR:
-        add(f"idle-{s}", train(idle, 0))
+    relaxed = [idle * case.CYCLES, 1 - idle * case.CYCLES, 0.0]
+    for qubit in PATCH:
+        ones[f"zero-as-is/{qubit}"] = [0.006] * case.COPIES
+        add("one", qubit, [0, 1, 0])
+        add("two", qubit, [0, 1 - moved, moved])
+        for s in case.PAIR:
+            add(f"idle-{s}", qubit, relaxed)
+    add("alone", "QB8", [0, 1, 0])
     for leaf in LEAVES:
         for state, s in itertools.product((0, 1), case.PAIR):
-            fall, leave = devices.get(f"{leaf}-t{state}", (0.0, 0.0))
-            add(f"{leaf}-t{state}-{s}", train(idle + fall, leave))
-        add(f"{leaf}-bare", [0, 1, 0])
-        add(f"{leaf}-zero", [1, 0, 0])
-        for arm, lost in {"t0-a": 0.05, "t0-b": 0.05, "t1-a": 0.4, "t1-b": 0.4, "zero": 0.1}.items():
-            ones |= {f"{leaf}-{arm}-{r}/{leaf}": [lost] * case.COPIES for r in case.READINGS}
-        ones |= {f"idle-{s}-{r}/{leaf}": [0.02] * case.COPIES for s in case.PAIR for r in case.READINGS}
+            leak, given, decay = devices.get(f"{leaf}-t{state}", (0.0, 0.0, 0.0))
+            fell = given + decay + relaxed[0]
+            add(f"{leaf}-t{state}-{s}", "QB8", [fell, 1 - fell - leak, leak])
+            lost = leak + relaxed[0]
+            add(f"{leaf}-t{state}-{s}", leaf, [lost, 1 - lost - given, given] if state else [1 - given, given, 0])
+        add(f"{leaf}-bare", "QB8", [0, 1, 0])
+        add(f"{leaf}-bare", leaf, [0, 1, 0])
+        add(f"{leaf}-zero", "QB8", [1, 0, 0])
+        add(f"{leaf}-zero", leaf, relaxed)
     return ones
 
 
@@ -71,60 +73,79 @@ def test_the_job_holds_every_arm_twice_with_its_gates() -> None:
     body = {c["name"]: c["instructions"] for c in rows}
     names = [c["name"][:-3] for c in rows]
     require(len(body) == 94 and names == names[::-1], "the second block does not mirror the first")
-    require(set(names) == {k for k in exact({}) if "/" not in k}, "the job and its reader name other arms")
+    require(set(names) == {k.split("/")[0] for k in exact({})}, "the job and its reader name other arms")
     for name in set(names):
         steps = body[f"{name}-c0"]
-        require(steps == body[f"{name}-c1"], f"{name}: two copies differ")
+        same = steps == body[f"{name}-c1"]
+        pulsed = any(s["name"] in ("cz", "delay") for s in steps) and "-bare-" not in name
+        require(same != pulsed, f"{name}: the blocks share the phases of a train, or a start differs")
         gates = sum(s["name"] == "cz" for s in steps)
         waits = sum(s["name"] == "delay" for s in steps)
-        still = name.split("-")[0] in ("zero", "one", "again", "two")
+        still = name.split("-")[0] in ("zero", "one", "alone", "two")
         require(gates + waits == (0 if still else case.CYCLES), f"{name}: {gates} gates and {waits} waits")
         require((waits > 0) == name.startswith("idle"), f"{name}: {waits} waits")
 
 
 @pytest.mark.parametrize("own", [0.0, 0.7, 2.0, 3.1])
-def test_the_trains_of_the_job_average_a_leak_that_keeps_its_phase(own: float) -> None:
-    """Three levels of QB8 through the pulses of the job itself: the mean of both trains holds the share of a leak
-    without phase, while the train without pulses follows the phase of the gate."""
+@pytest.mark.parametrize(
+    ("arm", "start", "end"),
+    [
+        ("QB13-t1", (1, 1), (2, 0)),
+        ("QB13-t1", (1, 1), (0, 2)),
+        ("QB13-t0", (1, 0), (0, 1)),
+        ("QB13-t0", (1, 0), (2, 0)),
+    ],
+)
+def test_the_trains_of_the_job_average_every_loss_that_keeps_its_phase(
+    arm: str, start: tuple[int, int], end: tuple[int, int], own: float
+) -> None:
+    """QB8 and QB13 with three levels each, through the pulses of the job itself: the mean of both trains holds the
+    share of a loss without phase. The train without pulses follows the phase of the gate."""
     body = {c["name"]: c["instructions"] for c in case.circuits(PATCH, qrng_seeds.resolve(case.SEED)[0])}
-    angle = 0.05
-    gate = np.diag([1, np.exp(1j * own), 1]).astype(complex)
-    gate[1:, 1:] = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]]) @ gate[1:, 1:]
+    angle, a, b = 0.05, 3 * start[0] + start[1], 3 * end[0] + end[1]
+    gate = np.eye(9, dtype=complex)
+    gate[np.ix_([a, b], [a, b])] = [[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]]
+    gate = gate @ np.diag([np.exp(1j * own * (n == a)) for n in range(9)])
 
-    def left(name: str) -> float:
-        state = np.array([1, 0, 0], dtype=complex)
+    def moved(name: str) -> float:
+        state = np.zeros((3, 3), dtype=complex)
+        state[0, 0] = 1
         for step in body[name]:
             if step["name"] == "cz":
-                state = gate @ state
-            elif step["name"] == "prx" and step["locus"] == ["QB8"]:
+                require(step["locus"] == ["QB8", "QB13"], f"{name}: {step['locus']}")
+                state = (gate @ state.reshape(9)).reshape(3, 3)
+            elif step["name"] == "prx" and step["locus"][0] in ("QB8", "QB13"):
                 require(abs(step["args"]["angle"] - np.pi) < 1e-9, f"{name}: no half turn")
-                phase = step["args"]["phase"]
-                state[:2] = [-1j * np.exp(-1j * phase) * state[1], -1j * np.exp(1j * phase) * state[0]]
-        return float(abs(state[2]) ** 2)
+                phase, turn = step["args"]["phase"], np.zeros((3, 3), dtype=complex)
+                turn[0, 1], turn[1, 0], turn[2, 2] = -1j * np.exp(-1j * phase), -1j * np.exp(1j * phase), 1
+                state = turn @ state if step["locus"] == ["QB8"] else state @ turn.T
+        return float(abs(state[end]) ** 2)
 
-    mean = np.mean([left(f"QB13-t1-{s}-as-is-c0") for s in case.PAIR]) / case.CYCLES
-    require(abs(mean / np.sin(angle) ** 2 - 1) < 0.06, f"{mean / np.sin(angle) ** 2}")
-    if own == 0.0:
-        require(left("QB13-bare-as-is-c0") / case.CYCLES > 10 * np.sin(angle) ** 2, "the bare train does not add up")
+    for copy in range(case.COPIES):
+        mean = np.mean([moved(f"{arm}-{s}-as-is-c{copy}") for s in case.PAIR]) / case.CYCLES
+        require(abs(mean / np.sin(angle) ** 2 - 1) < 0.06, f"{mean / np.sin(angle) ** 2}")
+    if own == 0.0 and arm.endswith("t1"):
+        require(moved("QB13-bare-as-is-c0") / case.CYCLES > 10 * np.sin(angle) ** 2, "the bare train does not add up")
 
 
 def test_the_solution_is_exact_for_any_reading_of_level_2() -> None:
-    def share(rate: float, total: float) -> float:
-        return rate / total * (1 - (1 - total) ** case.CYCLES) / case.CYCLES
-
     for third, moved in itertools.product((0.8, 0.92, 0.99), (0.6, 0.78, 1.0)):
-        ones = exact({"QB13-t1": (0.0, 0.01), "QB9-t0": (0.01, 0.0)}, third, moved)
-        found = case.solved({k: row[0] for k, row in ones.items()}, LEAVES)
+        ones = exact({"QB13-t1": (0.16, 0.08, 0.04), "QB9-t0": (0.0, 0.12, 0.02)}, third, moved)
+        found = case.solved({k: row[0] for k, row in ones.items()}, "QB8", LEAVES)
         want = {
-            "third": third,
-            "moved": moved,
-            "QB13 in 1 leak": share(0.01, 0.013),
-            "QB9 in 0 fall": share(0.013, 0.013) - share(0.003, 0.003),
-            "QB3 in 1 lost": 0.0,
+            "QB9 reading of level 2": third,
+            "QB8 moved to level 2": moved,
+            "QB13 in 1 leak": 0.01,
+            "QB13 in 1 given": 0.005,
+            "QB13 in 1 decay": 0.0025,
+            "QB13 in 1 out": 0.015,
+            "QB13 loses its own 1": 0.01,
             "QB9 in 0 leak": 0.0,
-            "QB9 loses its own 1": 0.3 / case.CYCLES,
-            "QB9 gains a 1": 0.03 / case.CYCLES,
+            "QB9 in 0 given": 0.0075,
+            "QB9 in 0 decay": 0.00125,
+            "QB3 in 1 lost": 0.0,
             "QB3 from 0 rise": 0.0,
+            "QB13 over QB3": 0.0175,
         }
         for key, value in want.items():
             require(abs(found[key] - value) < 1e-9, f"{key}: {found[key]}, not {value}")
@@ -132,30 +153,39 @@ def test_the_solution_is_exact_for_any_reading_of_level_2() -> None:
 
 def test_the_stated_error_is_the_scatter_of_the_estimate() -> None:
     draws = np.random.default_rng(qrng_seeds.resolve(case.PLAN_SEED)[0])
-    ones = exact({"QB13-t1": (0.0, 0.02)})
-    keys = ("QB13 in 1 leak", "QB3 in 0 fall", "QB13 over QB3", "QB9 loses its own 1", "third")
+    ones = exact({"QB13-t1": (0.2, 0.0, 0.0)})
+    keys = ("QB13 in 1 leak", "QB13 in 1 out", "QB3 in 0 decay", "QB13 over QB3", "QB9 loses its own 1")
     found: dict[str, list[list[float]]] = {k: [] for k in keys}
-    for _ in range(200):
-        made = {k: [float(x) for x in np.array(row) + draws.normal(0, 0.015, 2)] for k, row in ones.items()}
-        values = case.assess(made, LEAVES)["values"]
+    for _ in range(300):
+        # An offset that both copies share, of the size the errors grant, and a scatter between the copies.
+        made = {
+            k: [float(x) for x in np.array(row) + draws.normal(0, case.OFFSET) + draws.normal(0, 0.015, 2)]
+            for k, row in ones.items()
+        }
+        values = case.assess(made, "QB8", LEAVES)["values"]
         for k in keys:
             found[k].append(values[k])
     for k, rows in found.items():
         table = np.array(rows)
         ratio = table[:, 0].std(ddof=1) / table[:, 1].mean()
-        require(0.8 < ratio < 1.25, f"{k}: scatter over stated error {ratio:.2f}")
+        require(0.8 < ratio < 1.2, f"{k}: scatter over stated error {ratio:.2f}")
 
 
 def test_a_step_between_the_blocks_is_no_scatter() -> None:
     ones = {k: [row[0], row[1] + 0.04] for k, row in exact({}).items()}
-    require(case.assess(ones, LEAVES)["scatter_of_a_circuit"]["QB8"] < 1e-9, "a step reads as scatter")
+    require(case.assess(ones, "QB8", LEAVES)["scatter_of_a_circuit"]["QB8"] < 1e-9, "a step reads as scatter")
 
 
-def test_a_poor_job_is_void() -> None:
-    require("level 2" in case.assess(exact({}, third=0.6), LEAVES)["outcome"], "a blind job is read")
-    require("level 2" in case.assess(exact({}, moved=0.1), LEAVES)["outcome"], "a dead prx_12 is read")
+def test_a_poor_job_is_void_and_a_blind_leaf_unread() -> None:
+    require("level 2" in case.assess(exact({}, third=0.6), "QB8", LEAVES)["outcome"], "a blind job is read")
+    require("level 2" in case.assess(exact({}, moved=0.1), "QB8", LEAVES)["outcome"], "a dead prx_12 is read")
     dull = {k: [0.5 + 0.7 * (x - 0.5) for x in row] for k, row in exact({}).items()}
-    require("readout" in case.assess(dull, LEAVES)["outcome"], "a dull job is read")
+    require("readout" in case.assess(dull, "QB8", LEAVES)["outcome"], "a dull job is read")
+    blind, sound = exact({}, moved=0.1), exact({})
+    found = case.assess({k: blind[k] if k.endswith("/QB3") else row for k, row in sound.items()}, "QB8", LEAVES)
+    unread = {k for k, state in found["states"].items() if state == "unread"}
+    want = {"QB3 in 0 given", "QB3 in 0 decay", "QB3 in 1 given", "QB3 in 1 decay", "QB3 in 1 out"}
+    require(found["outcome"] == "read" and unread == want, f"{found['outcome']} {unread}")
 
 
 def test_a_poor_readout_is_refused() -> None:

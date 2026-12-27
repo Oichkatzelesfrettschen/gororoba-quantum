@@ -12,16 +12,6 @@
   },
   {
    "args": {
-    "angle": 3.1415926536,
-    "phase": 0.0
-   },
-   "locus": [
-    "QB8"
-   ],
-   "name": "prx"
-  },
-  {
-   "args": {
     "key": "m"
    },
    "locus": [
@@ -33,5 +23,5 @@
    "name": "measure"
   }
  ],
- "name": "again-swap01-c0"
+ "name": "alone-as-is-c0"
 }

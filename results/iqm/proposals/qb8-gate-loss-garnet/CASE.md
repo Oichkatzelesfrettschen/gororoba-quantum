@@ -22,21 +22,29 @@ The [record of the center dropout](../../../../docs/evidence/iqm-garnet-center-d
 
 ## Design
 
-One job of 94 circuits, 4,000 shots each: 47 circuits in two blocks, the second in reverse order, so a linear drift cancels in every mean (`scripts/iqm_gate_loss_case.py`). Every train has 16 cycles and is read as it stands and after a half turn of QB8 (swap01).
+One job of 94 circuits, 4,000 shots each: 47 circuits in two blocks, the second in reverse order, so a linear drift cancels in every mean (`scripts/iqm_gate_loss_case.py`). Every train has 16 cycles. Each circuit is read as it stands and after a half turn of QB8 and its partner (swap01).
 
 | Circuits a block | What | Tells |
 |---:|---|---|
-| 24 | **trains**: QB8 starts in 1; a cycle is two half turns of QB8 and a CZ with one leaf, which is in 0 or in 1; two sign sequences, a and b | the rates |
-| 4 | **idle trains**: the same pulses, and a wait of 40 ns in place of the CZ | time and pulses, subtracted from the rates |
-| 6 | **bare trains**: 16 CZ without pulses, leaf in 1 | how a leak adds up or cancels in a plain train |
+| 24 | **trains**: QB8 starts in 1; a cycle is two half turns of QB8 and of one leaf, at the same time, and a CZ of the two; the leaf starts in 0 or in 1; two sign sequences, a and b | the rates |
+| 4 | **idle trains**: all four qubits start in 1; the same pulses, and a wait of 40 ns in place of the CZ | time and pulses, subtracted from the rates |
+| 6 | **bare trains**: 16 CZ without pulses, leaf in 1 | how a loss adds up or cancels in a plain train |
 | 6 | trains with QB8 starting in 0, leaf in 1 | heating, and what a leaf in 1 loses alone |
-| 7 | starts in 0, in 1 (twice), and in level 2 | the reading of the three levels |
+| 7 | starts: all in 0, all in 1, all in level 2, QB8 alone in 1 | the reading of the three levels |
 
 ### Why two sign sequences
 
-A CZ that leaks does so with a fixed phase, so the leaks of equal gates add up or cancel. A train of equal gates can show 16 times the rate or nothing. Two half turns multiply level 1 by +1 or −1 and leave level 2 alone. With the sign s_k before gate k and the unknown phase t of one cycle, a small leak r a gate puts r·|Σ s_k e^{ikt}|² into level 2.
+A gate that moves a state does so with a fixed phase, so the losses of equal gates add up or cancel. A train of equal gates can show 16 times the rate or nothing. Two half turns before each gate can give the state before the loss a sign against the state after it. With the sign s_k before gate k and the unknown phase t of one cycle, a small loss of r a gate has moved r·|Σ s_k e^{ikt}|².
 
-The sequences a and b are a complementary pair (Golay). Their two sums add to 2·16 at every t, so **the mean of both trains holds 16 r whatever the phase**, the same as for a leak without phase. Random signs would reach this only as a mean over many draws: in the simulation a leak of 0.020 was then found in 0.08 of the jobs, against 1.00 with the pair. The difference between a and b shows whether the leak keeps its phase.
+The sequences a and b are a complementary pair (Golay). Their two sums add to 2·16 at every t, so **the mean of both trains holds 16 r whatever the phase**, the same as for a loss without phase. Every way out of level 1 gets the signs:
+
+| Way out | From, to (QB8, leaf) | Signs come from |
+|---|---|---|
+| leak of QB8 | (1, 1) → (2, 0) | half turns of QB8 that differ in phase by 0 or π |
+| given to a leaf in 1 | (1, 1) → (0, 2) | the same on the leaf |
+| given to a leaf in 0 | (1, 0) → (0, 1) | half turns of the leaf that differ in phase by 0 or π/2 |
+
+A test runs the pulses of the job through two qutrits, for each way and four phases. Random signs would reach the rate only as a mean over many draws: with the same number of circuits a leak of 0.020 was then found in 0.08 of the simulated jobs.
 
 ## Estimate
 
@@ -45,19 +53,26 @@ A half turn exchanges the readings r0 and r1 and keeps r2:
 - as it stands: y = p0 r0 + p1 r1 + p2 r2
 - after the half turn: y' = p0 r1 + p1 r0 + p2 r2
 
-So p2 = (y + y' − r0 − r1) / (2 r2 − r0 − r1), and p0 − p1 = (y' − y) / (r1 − r0). The start in 1 gives r1 and r0. The start in level 2 with both readings gives r2 and the share that `prx_12` moved, so a dead pulse voids the job instead of passing. A rate is the share after a train over 16, less that of the idle trains.
+So p2 = (y + y' − r0 − r1) / (2 r2 − r0 − r1), and p0 − p1 = (y' − y) / (r1 − r0), for QB8 and for the leaf. The starts in 1 give r1 and r0. The start in level 2 with both readings gives r2 and the share that `prx_12` moved, so a dead pulse voids the job instead of passing.
 
-The error comes from the scatter between the two copies of all circuits, carried through these formulas. The trains with both qubits in 1 use their own scatter where it is larger, since a drift of the phase would move them alone.
+A rate is a share after a train over 16, less that of the idle trains. For each leaf in each state it reports:
+
+- **leak**: QB8 ends in level 2
+- **given**: the leaf ends one level higher
+- **decay**: QB8 ends in 0 beyond what the leaf was given
+- **out**, for a leaf in 1: leak and given together
+
+The error has two parts, carried through these formulas: the scatter between the two copies of all circuits, and an offset of 0.01 fixed by circuit, which copies cannot show. Each block draws its own phases for the pulses, so what depends on them enters the first part.
 
 ## Rule
 
-For each leaf and each of its states, falling to 0 and leaving the levels are **present** if the rate is at least 0.003 a gate and 4 errors above 0, **absent** if it stays 4 errors below 0.003, and undecided otherwise.
+Each rate is **present** if it is at least 0.003 a gate and 4 errors above 0, **absent** if it stays 4 errors below 0.003, and undecided otherwise.
 
-The job is void if the contrast of QB8 is below 0.80, if `prx_12` moves less than 0.5, or if 2 r2 − r0 − r1 is below 0.6.
+The job is void if the contrast of QB8 is below 0.80, if `prx_12` moves less than 0.5 of it, or if 2 r2 − r0 − r1 is below 0.6. A leaf that fails one of these leaves the rates that need it unread.
 
 ## Prediction
 
-1. With QB13 in 1, QB8 leaves its two levels: present.
+1. With QB13 in 1, the pair leaves its two levels (out): present.
 2. With the leaf in 1, a gate with QB13 costs QB8 at least 0.003 more than one with QB3: present.
 3. QB13 in 1 loses at least 0.003 a gate more while QB8 starts in 1 than while it starts in 0: present.
 
@@ -65,41 +80,44 @@ The job is void if the contrast of QB8 is below 0.80, if `prx_12` moves less tha
 
 ## Power
 
-One simulated job gives every pair another device. Share of 1,000 jobs with the right verdict, level 2 reading 1 in 0.92 of the shots; scatter is that of a circuit beyond its shots (0.013 to 0.018 between copies on 2026-12-27):
+One simulated job gives every pair another device. Share of 1,000 jobs with the right verdict "present", level 2 reading 1 in 0.92 of the shots. Scatter is that of a circuit between its copies beyond the shots (0.013 to 0.018 on 2026-12-27); losses keep their phase in the last two columns:
 
-| Planted device | Verdict | Scatter 0 | 0.015 | 0.015, leaks keep their phase | 0.03 |
+| Planted loss a gate | Verdict | Scatter 0, offset 0 | 0.015, 0.01 | 0.015, 0.01, phase | 0.015, 0.02, phase |
 |---|---|---:|---:|---:|---:|
-| falls at 0.015 | fall present | 1.00 | 1.00 | 1.00 | 1.00 |
-| leaves at 0.020 | leak present | 1.00 | 1.00 | 1.00 | 1.00 |
-| leaves at 0.024, comes back at 0.17 (without phase) | leak present | 1.00 | 0.95 | 1.00 | 0.24 |
-| falls and leaves at 0.006 each | fall present, leak present | 1.00, 1.00 | 0.97, 0.64 | 0.92, 0.71 | 0.32, 0.05 |
-| leaves at 0.005 | leak present | 1.00 | 0.50 | 0.54 | 0.05 |
-| nothing beyond time and pulses | fall absent, leak absent | 1.00, 1.00 | 0.41, 0.11 | 0.46, 0.11 | 0.04, 0.01 |
+| leak 0.012 and given 0.012 | leak, given, out | 1.00, 1.00, 1.00 | 0.98, 0.99, 1.00 | 0.97, 0.97, 1.00 | 0.91, 0.92, 1.00 |
+| given 0.020, leaf in 1 | given, out | 1.00, 1.00 | 1.00, 1.00 | 1.00, 1.00 | 1.00, 0.97 |
+| given 0.015, leaf in 0 | given | 1.00 | 1.00 | 1.00 | 1.00 |
+| decay 0.015 | decay | 1.00 | 1.00 | 1.00 | 0.99 |
+| leak 0.006 and decay 0.006 | leak, decay | 0.89, 0.21 | 0.23, 0.11 | 0.31, 0.07 | 0.37, 0.17 |
 
-The rest are undecided. Wrong verdicts stay at or below 0.002 for each entry. The readings 0.81 and 0.99 of level 2 stand in `prediction.json`; at 0.81 up to a fifth of the jobs is void.
+- The rest are undecided. **Wrong verdicts stay at or below 0.001 for each entry with an offset up to the granted 0.01, and below 0.01 with twice that.**
+- "Absent" is rare: it needs an error below 0.00075, and the granted offset alone brings most rates near that.
+- With level 2 reading 1 in 0.81, 0.14 of the jobs are void (0.27 at the larger offset); see `prediction.json`.
 
-**The job is made to find a loss of 0.01 and more. It seldom proves the absence of one.**
+**The job is made to find a loss of 0.01 and more and to name its way. It does not prove the absence of one.** An undecided first prediction therefore refutes nothing.
 
 ## Limits
 
-- An offset that belongs to one circuit and repeats in both copies does not enter the error.
-- The pair of sequences cancels the phase for a small leak. At 0.02 a gate, terms of the next order remain; the simulation holds them.
+- The pair of sequences cancels the phase for a small loss. At 0.02 a gate, terms of the next order remain; the simulation holds them.
 - The method takes the half turns to leave level 2 alone. A leak of the pulses themselves appears in the idle trains and is subtracted.
+- **A wait of 40 ns is untested on Garnet.** The shortest one in a retained Garnet run is 1.1 microseconds, and the documentation promises at least the requested time. A longer wait would raise the idle loss and lower the rates. The idle loss is reported beside T1, which gives 0.003 a cycle.
 - Shots that start in level 2 and come back during a train lower the leak.
-- A leaf in 1 relaxes by about 0.05 over a train, so its rates mix in that much of the other state. An exchange with a leaf in 0 counts as a fall; the gain of the leaf is reported beside it.
-- A rate understates a loss that saturates or comes back.
+- The starts put all four qubits in one level and the trains two of them, so crosstalk of the readout enters as an offset.
+- A leaf in 1 relaxes by about 0.05 over a train, so its rates mix in that much of the other state.
+- The job does not repeat the coupler circuits of 2026-12-25. It tests a cause of their scatter and not whether the scatter follows the circuit or the moment.
 
 ## What the answer changes
 
-- **Leaves:** a kernel circuit on this star is compiled so that QB8 meets QB13 in 1 less often, and the noise model gains a third level. If the leak keeps its phase, the signs of the frames can be chosen to cancel it.
-- **Falls:** the noise model gains a damping that depends on the pair and its state.
-- **Neither with any leaf:** the loss belongs to time and pulses, and the leaking fit is dropped.
-- The rates by leaf tell which coupler to avoid in either case.
+- **Leak or given:** a kernel circuit on this star is compiled so that QB8 meets that leaf in 1 less often, and the noise model gains the third level of the qubit named. If the loss keeps its phase, the signs of the frames can be chosen to cancel it.
+- **Decay:** the noise model gains a damping that depends on the pair and its state.
+- **All undecided:** the losses are below about 0.01 a gate, or this day differs from 2026-12-25.
+- The rates by leaf tell which coupler to avoid in each case.
 
 ## Cost and guards
 
-- Expected 6.1 s, about 3 credits (the last job of 88 circuits took 4 s and 2 credits); ceiling 6.5 of the 13 credits that expire on 2027-01-01.
-- **The builder refuses a calibration set in which the heralded readout of QB8 has a contrast below 0.92 or a leakage above 0.05**, or that lacks one of the gates. The set of 2026-12-27 fails.
+- Expected runtime 6.1 s, billed as 7 s or 3.5 credits (the last job of 88 circuits took 4 s and 2 credits); ceiling 6.5 of the 13 credits that expire on 2027-01-01.
+- The dry run of the submit path passes (94 circuits, its own ceiling 4.0 credits). It does not test whether the service accepts the wait.
+- **The builder refuses a calibration set in which the heralded readout has a contrast below 0.92 for QB8 or 0.88 for a leaf, or a leakage above 0.05**, or that lacks one of the gates. The set of 2026-12-27 fails.
 - Garnet has renewed its set about 02:40Z each day.
 - The mock calibrates no pulse to level 2, so the case has no mock run.
 - One submission. No repeat without a new approval.
