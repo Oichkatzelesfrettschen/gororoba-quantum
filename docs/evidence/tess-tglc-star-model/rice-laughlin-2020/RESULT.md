@@ -151,11 +151,15 @@ tiles.
 |---|---|---|---|
 | P5 | at most one matched place above all its controls | none; the lowest level is 2/7 | held |
 | P6 | matched set p above 0.05 (opposite half dropped by the amendment) | p 0.70, mean mid-rank 0.466 | held |
-| P7 | reach 0.8 or more at ten or more places at factor 1.0, at five or fewer at 0.5 | ten places; four places | held |
+| P7 | reach 0.8 or more at ten or more places at factor 1.0, at five or fewer at 0.5 | ten places; four places | held, by one copy |
 | P8 | neither 11 nor 12 above all its controls | levels 11/14 and 7/12 | held |
 | P9 | at no place both orbits above 3 errors on the exact track | none of the ten evaluable places | held |
 
 P5 and P6 are consistency lines: the first read's scores on the same tiles were known when they were fixed.
+
+P7 holds by one copy. The tenth place is candidate 8 at reach 5/6, and its copy at offset (0, -24) scores 3.020
+against a largest control of 3.010. On the exact track's own score the reach at 8 and at 14 is 0.67, and nine
+places reach 0.8.
 
 Candidate 14 is a special case. Its exact published track leaves the tile from the pixel nearest the place, so
 the family takes translates, direct flux and injections from the exact rate through the next pixel (4 of the 11
@@ -163,7 +167,8 @@ place pixels pass), and P9 is not evaluable there. The estimate in the predictio
 tile's own times do not. The code gained that fallback after all eleven had run, and a second change
 moved the injected copy of candidate 14 to the same pixel. Candidate 14 was run three times: the first did not
 read it, the second injected from the subpixel place, and the retained record is the third. S is the same in the
-second and third runs, and no other place changes.
+second and third runs. Both changes act only where the exact track through the pixel nearest the place fails, so
+the other ten records, from the code before them, are unchanged by construction; they were not rerun.
 
 ### Direct flux
 
@@ -184,8 +189,10 @@ and shift that the retained orbital elements give (1.28 px from the census place
 one control, the reversed read at the place, scores 4.48. The body moves 60 px between the first bin and the
 epoch, no forward translate keeps that track inside the tile, so there is no injected copy, and the rule returns
 "cannot reach" (`tables/control/verdicts.tsv`). The prediction was "confirms": it fails on the rule's reach
-condition while the place stands above the control. The finding is a limit of the reader: an 84 px tile gives no
-translate, and so no verdict, for a track of this length. The published shifts run from 19 to 47 px.
+condition while the place stands above the control. The geometry fixes that outcome before any pixel is read: a
+60 px track and two 12 px margins exceed the 84 px square. The finding is a limit of the reader, which gives no
+translate, and so no verdict, for a track of this length; the control as designed could not test the verdict
+rule. The published shifts run from 19 to 47 px.
 `known_body_control.py` produces the record.
 
 The second read ran on an RTX 4070 Ti, 114 to 286 s per candidate, with at most 1.49 GiB of card memory

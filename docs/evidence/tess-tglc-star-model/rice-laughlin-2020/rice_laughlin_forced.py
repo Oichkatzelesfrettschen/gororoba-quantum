@@ -438,7 +438,7 @@ def evaluate(
 
     times = np.asarray(field["time"], np.float64)
     t0 = 0.5 * float(times[0] + times[-1])
-    reversed_times = 2.0 * t0 - times[::-1]
+    reversed_times = reversed_axis(times)
     kappa = huber_kappa()
 
     axes = (Geometry(wcs, times, table, primary), Geometry(wcs, reversed_times, table, primary))
@@ -1444,8 +1444,8 @@ def tables(out: Path) -> dict[str, str]:
 def check_first_inputs(out: Path, results: list[dict[str, Any]]) -> None:
     """The properties of the score files that the tables do not recompute.
 
-    plan.tsv, provenance.tsv, cones.tsv, published.tsv and crosscheck inputs are not bound: they are inputs of the
-    reads, as the cones and the published rows are.
+    plan.tsv, provenance.tsv, cones.tsv and published.tsv are not bound: they are inputs of the reads, as the cone
+    files are.
     """
     listed = published(out)
     wanted = sorted(n for n, baseline in listed if baseline == "poly")

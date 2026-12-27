@@ -138,7 +138,8 @@ class PlantedSource(unittest.TestCase):
     """A source moving on the reference track of a synthetic tile, read by the scoring path of run."""
 
     def scene(self, amplitude: float, distance: float = 90.0, column: float = 58.0, sign: int = 1) -> dict[str, Any]:
-        times = np.linspace(rl.FIRST_TIME, rl.EPOCH, 48)
+        # A gap off the middle, so that the reversed time axis differs from the forward one.
+        times = np.concatenate([np.linspace(rl.FIRST_TIME, rl.FIRST_TIME + 8.0, 20), np.linspace(1827.0, rl.EPOCH, 28)])
         wcs = WCS(naxis=2)
         wcs.wcs.ctype = ["RA---TAN", "DEC--TAN"]
         wcs.wcs.crval = [90.0, 40.0]
@@ -194,7 +195,7 @@ class PlantedSource(unittest.TestCase):
 
 def planted(displacement: np.ndarray, amplitude: float, place: np.ndarray) -> tuple[Any, np.ndarray]:
     """Score images on both time axes of a noise cube with a Gaussian source on a straight track through the place."""
-    times = np.linspace(1816.1, 1841.0, 48)
+    times = np.concatenate([np.linspace(1816.1, 1824.0, 20), np.linspace(1827.0, 1841.0, 28)])
     kernel = np.exp(-(np.arange(-5, 6)[:, None] ** 2 + np.arange(-5, 6)[None] ** 2) / 2.0)
     yy, xx = np.indices((rl.TILE, rl.TILE))
     residual = noise((len(times), rl.TILE, rl.TILE))
@@ -256,6 +257,9 @@ class SecondRead(unittest.TestCase):
         self.assertLess(record["reference_pixel"][0], 70)
         inside = rl.read_family(np.array([42.0, 42.0]), times, shift, images, huber_kappa(), fallback=True)[0]
         self.assertEqual((inside["reference_rate"], inside["reference_pixel"]), ([0, 0], [42, 42]))
+
+    def test_the_reversed_axis_mirrors_the_times_between_the_first_and_the_last(self) -> None:
+        np.testing.assert_array_equal(rl.reversed_axis(np.array([1.0, 2.0, 10.0])), [1.0, 9.0, 10.0])
 
     def test_straight_tracks_move_by_the_displacement_up_to_the_epoch(self) -> None:
         times = np.array([rl.EPOCH - 20.0, rl.EPOCH - 10.0, rl.EPOCH, rl.EPOCH + 2.0])
