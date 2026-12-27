@@ -1,7 +1,7 @@
 # Results: 2018 PO175 stands in Pan-STARRS1 images of 2010 to 2015
 
 Record: [PREDICTIONS-po175-ps1-stack.md](PREDICTIONS-po175-ps1-stack.md), committed before any Pan-STARRS1 pixel was fetched. Code: [po175_ps1_stack.py](po175_ps1_stack.py). The control, the null and the injections were
-committed with the target's home cell withheld (7f3276929); the cell was then opened once. Seed of the injections: `qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#1`.
+committed with the target's home cell withheld (7f3276929); the cell was then opened once. Seed of the injections: `qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#1` (value 63631).
 
 A second ground telescope holds the body that the blind search of TESS sector 19 found, at the place its orbit gives, three to eight years before the first observation that orbit uses.
 

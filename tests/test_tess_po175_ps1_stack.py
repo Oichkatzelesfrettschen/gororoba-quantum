@@ -111,7 +111,7 @@ def test_a_static_source_is_masked(tmp_path):
 
 
 def test_s_has_zero_mean_and_unit_spread_on_white_noise(tmp_path):
-    rng = np.random.default_rng(39594)
+    rng = np.random.default_rng(45750)
     r, shape = row(0), (ps1.PIXELS, ps1.PIXELS)
     (_, warp), (_, stack) = ps1.cutouts(r)
     fits.PrimaryHDU((100 + rng.normal(0, 3, shape)).astype(np.float32), sky_header()).writeto(tmp_path / warp)
