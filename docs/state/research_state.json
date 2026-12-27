@@ -4886,6 +4886,13 @@
       "run": "results/live/2026-12-26T055754.280399Z",
       "family": "kernel_echo_frames",
       "question": "Do the phase errors that lower the contrast of the six-qubit A_5 kernel circuit e1pie26 on Kingston arise in the waits between gates or in the gates?"
+    },
+    {
+      "id": "ibm-kingston-kernel-label-shifts",
+      "provider": "ibm",
+      "run": "results/live/2026-12-27T044443.777443Z",
+      "family": "kernel_label_shifts",
+      "question": "Does the error of the sign contrast of single labels of the kernel circuit e1pie26 on Kingston belong to the label, to the Pauli frame or to the moment?"
     }
   ],
   "claims": [
@@ -10818,6 +10825,102 @@
       },
       "acquisitions": [
         "ibm-kingston-kernel-echo-frames"
+      ],
+      "assumptions": [],
+      "depends_on": [],
+      "supersedes": [],
+      "superseded_by": null
+    },
+    {
+      "id": "ibm-a5-kernel-vote-per-label",
+      "domain": "hardware",
+      "evidence_class": "exploratory reanalysis",
+      "status": "exploratory",
+      "statement": "Over 14 collected IBM jobs of the A_5 kernel maps, a majority vote per label with the placements pooled reads the kernel dimension exactly for 35 of 35 operands in the seven jobs with XX decoupling and for 32 of 44 in the seven without.",
+      "boundary": "The split by decoupling was chosen after the misses were seen and is mixed with date, backend and twirling. The prediction before the run, exact for every operand, failed on 12. Single placements read 394 of 628, or 440 by the difference of the arms.",
+      "documents": [
+        "docs/evidence/a5-kernel-sign-decode/README.md"
+      ],
+      "evidence": [
+        {
+          "path": "docs/evidence/a5-kernel-sign-decode/result.json",
+          "sha256": "6fdd020877b9f217214c285535d743d8a562fca6b25ea3085baf1adc5f21e264"
+        },
+        {
+          "path": "results/live/2026-11-06T183538.809814Z/collect.json",
+          "sha256": "79eaf03b9c5f0af8dda754b780b7a3d497f55fc548a087a089c0213d5fc0f6e8"
+        },
+        {
+          "path": "results/live/2026-11-28T053047.595383Z/collect.json",
+          "sha256": "a22a97ac7d997c8cc59357a312a68364cd72b68a89b7d516d0735a4394ee9de5"
+        },
+        {
+          "path": "results/live/2026-11-29T184307.452373Z/collect.json",
+          "sha256": "9fefbc7ca6ebcca13ee31057e4bbbe0ad28fc8ffa0af009978ea0016f7590a80"
+        },
+        {
+          "path": "results/live/2026-11-29T184443.771480Z/collect.json",
+          "sha256": "e7cfaf8e1d823304ca07df8fad6c156aca257722d1da2d660d1358387766802e"
+        },
+        {
+          "path": "results/live/2026-11-29T184621.210235Z/collect.json",
+          "sha256": "3d036a851d511507b848667e0736bd23ea97af9fbfca1b9fb77e081f8b574851"
+        },
+        {
+          "path": "results/live/2026-11-30T013833.990255Z/collect.json",
+          "sha256": "ec8e1ffaa969c04df78d96c539d47425efc6d0ea59dff0e07beba1d793cc7a53"
+        },
+        {
+          "path": "results/live/2026-11-30T014017.250890Z/collect.json",
+          "sha256": "e0e8f2fdd06cc2520942c27ec8ddc2efc044eb4b7698454a8d6ee3df826a88b5"
+        },
+        {
+          "path": "results/live/2026-11-30T014308.566921Z/collect.json",
+          "sha256": "23d96cae1a5826f5068a54d5d544b978cb04dbdc9c0691176ddd493a23c60c44"
+        },
+        {
+          "path": "results/live/2026-11-30T190654.033086Z/collect.json",
+          "sha256": "05abc12193433e86bb0437e3426c3963a0b51ba6382bc580a538ad80f6d0d3dc"
+        },
+        {
+          "path": "results/live/2026-11-30T190902.960695Z/collect.json",
+          "sha256": "0670ae0f0cadd507aebbb8a86e6aff43ca81a787ef9e2fe00a479ef0ecc84c97"
+        },
+        {
+          "path": "results/live/2026-11-30T191025.779596Z/collect.json",
+          "sha256": "d2c7763ac64b87d7ec5e8020069a9cb1e053eaf2f6c1279be38d4a8e5c96be0b"
+        },
+        {
+          "path": "results/live/2026-11-30T191214.401663Z/collect.json",
+          "sha256": "9d284d9cf113ad9df92612c8d5227c705ac01242f3d0c3ac1235d8fb07267e5a"
+        },
+        {
+          "path": "results/live/2026-11-30T191420.408613Z/collect.json",
+          "sha256": "5d7e74b505b9515d1c5279258ddc50be69101d8a3a2044e2086285ec1956efd4"
+        },
+        {
+          "path": "results/live/2026-11-30T191603.857846Z/collect.json",
+          "sha256": "e81de42b98f33441396792357ac7e86a66dc45665cc3035a6a0d2cc3ccfc3260"
+        }
+      ],
+      "gates": {
+        "core-a5-kernel-sign-vote": "replay"
+      },
+      "acquisitions": [
+        "ibm-fez-pathion-complex-kernel-map",
+        "ibm-fez-pathion-kernel-map",
+        "ibm-kingston-a5-242-orientation-merged",
+        "ibm-kingston-pathion-complex-kernel-map",
+        "ibm-kingston-pathion-complex-kernel-map-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-dd",
+        "ibm-kingston-pathion-complex-kernel-map-dd-twirl",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-all",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-baseline",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-dd-repeat",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-gates",
+        "ibm-kingston-pathion-complex-kernel-map-twirl-targets-measure",
+        "ibm-marrakesh-pathion-complex-kernel-map"
       ],
       "assumptions": [],
       "depends_on": [],

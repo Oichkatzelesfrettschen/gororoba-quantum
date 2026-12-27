@@ -4294,6 +4294,36 @@
     {
       "suite": "core",
       "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error scripts/kernel_label_shifts_rule.py results/live/2026-12-27T044443.777443Z --check results/live/2026-12-27T044443.777443Z/label_shifts.json",
+      "name": "core-kernel-label-shifts-result",
+      "seconds": 12.0,
+      "replays": [
+        "results/live/2026-12-27T044443.777443Z/label_shifts.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/sign_decode.py --check docs/evidence/a5-kernel-sign-decode/result.json && \"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/sign_decode.py --self-test",
+      "name": "core-a5-kernel-sign-vote",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/a5-kernel-sign-decode/result.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
+      "cmd": "\"$PYTHON\" -B -W error docs/evidence/a5-kernel-sign-decode/garnet_vote.py --check docs/evidence/a5-kernel-sign-decode/garnet-vote.json",
+      "name": "core-a5-kernel-sign-vote-garnet",
+      "seconds": 5.0,
+      "replays": [
+        "docs/evidence/a5-kernel-sign-decode/garnet-vote.json"
+      ]
+    },
+    {
+      "suite": "core",
+      "cwd": ".",
       "cmd": "\"$PYTHON\" -B -W error scripts/kernel_echo_frames_placements.py results/live/2026-12-26T055754.280399Z --check results/live/2026-12-26T055754.280399Z/placements.json",
       "name": "core-ibm-echo-frames-placements",
       "seconds": 3.0,
