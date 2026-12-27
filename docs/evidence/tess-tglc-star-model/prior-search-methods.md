@@ -21,11 +21,11 @@ under its own prediction record before a number of the search changes.
 | KBMOD | commit `127d0abe5e5f` | BSD-style | 3.11 to 3.13 | refused by its version limit; its formulas are re-implemented |
 | tess-asteroids | 1.5.1, wheel sha256 `c61e54d67a9f` | MIT | 3.9 to 3.12 | refused by its version limit (measured: pip finds no version); its formulas are re-implemented |
 | Sorcha | commit `69eeb9382e34` | GPLv3 for named modules, GPLv3 or BSD for the rest | 3.9 and later | installs with assist, rebound, spiceypy and healpy; its GPLv3 modules stay out of this MIT tree |
-| ADAM Core | commit `d2a108307b7a` | MIT | 3.11 to 3.14 | installs from its compiled wheel; propagation needs a separate provider |
+| ADAM Core | commit `d2a108307b7a` | MIT, with BSD 3-Clause modules | 3.11 to 3.14 | installs from its compiled wheel; propagation needs a separate provider |
 
 Reading coverage: the Han, maximum-likelihood, Lawler and package findings were each located by search and read at the
 cited places; of Stetzler, sections 2 to 5 were read; of Messenger, sections II to IV; of the multi-year paper,
-sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger statement.
+sections II.2, IV.3 and VIII.1. A section outside those ranges may hold a stronger statement.
 
 ## Vetoes that are independent of the summed score
 
@@ -37,16 +37,21 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   several CCDs.
 - **[P]** Their time-reversed control yields 3,610 detections against 4,064 forward detections that match no known
   object, so the threshold alone leaves a sample dominated by false alarms and the vetoes carry the purity.
-- **[I]** The search here already holds six segment fluxes, errors and score sums for every forced read
-  ([segment reads](orbit-split-contrast/RESULT.md)), so both tests are functions of retained tables. The agreement
-  test is the direct statistic for a peak that one segment carries: it reads the flux, where the share of the score
-  reads the weight. Refuted as a veto here if injected sources and reversed maxima pass it at like rates.
-- **[I]** The pass rate of injected sources is a second reading of the error model: a rate well under the 98 percent
-  that Han et al. report for known objects says the per-segment flux errors are too small, which the lag-one
-  correlation of the clipped score already predicts ([detection budget](detection-budget.md)).
+- **[I]** The agreement rule is already measured here. The fourth [segment read](orbit-split-contrast/RESULT.md)
+  applies it to injected reads of snr 5 or more and keeps 81, 44 and 76 percent on three CCDs, and 91, 71 and 83
+  percent with the errors widened, against the 98 percent Han et al. report for known objects; that read assigns
+  most of the disagreement to the scattered-light ramp of one segment, in the linear flux the rule reads. The fifth
+  read finds that the share of the clipped score in that segment, set against its share of the weight, separates
+  reversed maxima from sources better than the flux chi-square does. What the published vetting adds to those reads
+  is the rule of 60 percent without the strongest segment, the rejection of edge artifacts, the rejection of
+  detections that repeat at one detector row on several CCDs, and the local S/N within 50 pixels; three of the four
+  highest forward peaks of camera 3 CCD 2 lie within 100 pixels of an edge (from their coordinates, read after the
+  search). Refuted as an addition here if the
+  reversed maxima pass the 60 percent rule and the edge rule at the rate of injected sources.
 - **[P]** KBMOD drops per-epoch values outside the median plus or minus 2 sigma-G of a track's light curve, with
   sigma-G equal to 0.7413 times the interquartile range (`filters/sigma_g_filter.py`), and fits a brightness to the
-  science and variance curves of a candidate (`filters/brightness_filters.py`). Its stamp filters build sum, mean,
+  science and variance curves of a candidate (`filters/brightness_filters.py`); the clipping also runs on the card
+  inside the search kernel. Its stamp filters build sum, mean,
   median and variance-weighted coadds of a candidate (`filters/stamp_filters.py`); a neural classifier on the mean
   stamp is off by default.
 - **[I]** The median coadd stamp is the cheap companion of the summed stamp the search already tabulates: a peak that a
@@ -57,12 +62,13 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
 
 - **[P]** tess-asteroids models scattered light around a moving target as a tensor of cubic B-splines in row and
   column with knots every 20 pixels, reduced to 8 principal components by a randomized decomposition, with the strap
-  columns as a separate term (`movingtpf.py`, `_create_scattered_light_model`). Its default background is a linear
+  columns as a separate term and three rounds of clipping at 5 sigma (`movingtpf.py`,
+  `_create_scattered_light_model`). Its default background is a linear
   model in a 2-day window with sigma clipping, and it masks the target by its pixel response before the fit.
 - **[P]** The maximum-likelihood paper fits background, scattered light and pointing jitter by least squares under a
-  smooth absolute-value loss before its matched filter (its section 3.1), and states that slow, distant objects lose
-  flux to the subtraction of their own light. Han et al. state that a point source keeps 90 percent of its flux at
-  1 pixel per day under their temporal median.
+  smooth absolute-value loss before its matched filter (its section III.1), and surmises that objects of low
+  velocity are sometimes removed by its background subtraction (its section IV.1). Han et al. state that a point
+  source keeps 90 percent of its flux at 1 pixel per day under their temporal median.
 - **[I]** The last third of the first orbit of sector 19 holds a scattered-light ramp that the temporal median of
   the search cannot sample ([segment reads](orbit-split-contrast/RESULT.md)). A low-rank spatial model of each frame,
   fitted with the track masked, removes a ramp that is smooth in space whatever its course in time. Refuted here if
@@ -74,12 +80,12 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
 - **[P]** Han et al. search about 11,500 velocities at each position: speeds of 1 to 6 pixels per day in steps of
   0.04 pixel per day in both components, within 30 degrees of the parallactic direction, with the curvature of a
   circular orbit, for prograde orbits to 60 degrees of inclination at 22 to 150 au; 5e10 trial paths a field.
-- **[P]** The multi-year paper defines the distance of two trajectories as the mean over images of the squared offset
-  in units of the point-spread width (its Eq. 1); two orbits under 1/N apart stack to nearly equal significance, and
-  near 1 their significances decorrelate (its section 2.2). It sets grid spacing by a largest allowed distance to the
-  nearest grid point (its section 4.3) and finds that the density of trial orbits rises as the third to fourth
-  power of the time span, which motivates a search in stages: short spans at a low threshold, then dense long
-  spans on the regions that pass (its section 8.1).
+- **[P]** The multi-year paper defines the squared distance of two trajectories as the mean over images of the
+  squared offset in units of the point-spread width (its Eq. 1); two orbits under 1/N apart stack to nearly equal
+  significance, and near 1 their significances decorrelate (its section II.2). It sets grid spacing by a largest
+  allowed squared distance to the nearest grid point (its section IV.3) and finds that the density of trial orbits
+  rises as the third to fourth power of the time span, which motivates a search in stages: short spans at a low
+  threshold, then dense long spans on the regions that pass (its section VIII.1).
 - **[P]** Messenger, Prix and Papa give the number of randomly placed templates that cover a space of volume V with
   confidence eta at mismatch m in n dimensions: N = ln(1 - eta) / ln(1 - m^(n/2) V_n / V), with V_n the volume of
   the unit ball (their Eq. 14). A random bank needs fewer templates than the A_n-star lattice from n = 6 at
@@ -89,22 +95,26 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   a speed, a direction, a curvature), under the dimension where a random bank wins, so the gain here comes from the
   metric and the relaxed lattice. The metric is measurable from retained data: the loss of forced score of an
   injected source between neighboring trial tracks gives the quadratic form, and the spacing then follows from a
-  stated loss. Refuted if the measured loss between neighboring tracks of the present grid already sits under the
-  stated bound in every direction, in which case the grid is as coarse as it can be.
+  stated loss. The template counts assume a metric that is flat over a template and smooth overlaps, so pixel
+  rounding and the clipped score make them a guide to spacing and no more. Refuted if the measured loss between
+  neighboring tracks of the present grid already sits under the stated bound in every direction, in which case the
+  grid is as coarse as it can be.
 - **[P]** KBMOD evaluates every trial velocity at every start pixel on the card, keeps the 8 best tracks a pixel,
   and takes its grid spacing from the user; it shares no partial sums between tracks (`search/kernels/kernels.cu`).
 - **[P]** Stetzler et al. replace the pixel sum by a vote over a catalog of per-frame peaks above an S/N floor, and
   set the least count of a cluster from a Poisson model of noise peaks whose density follows from the peak statistics
-  of a smoothed Gaussian field (their Eqs. 29 to 35). Against an image-based search on 104 exposures they measure
-  3.9 times the speed at a floor of S/N 1 and 203 times at 5; at a floor of 2 the speed is 30.8 times at a loss of
-  0.25 magnitude in the depth of half recovery (their Table 3).
-- **[I]** A sector-long TESS track at the threshold of the search holds an S/N near 0.5 a bin, under every floor
-  Stetzler et al. test, so a catalog of single bins loses the faint end. The staged form survives: sums over a
-  segment of about 4 days raise a threshold source to an S/N near 3 a segment, a catalog of segment peaks at a floor
-  of 2 feeds the vote, and the full sum runs on the tracks that pass. The per-bin clipped score is one image a bin
-  and enters the sum linearly, so segment sums add to the full sum. Refuted if the recovered fraction of injected
-  sources at the threshold of the search falls by more than the fraction the Poisson model of the segment floor
-  predicts.
+  of a smoothed Gaussian field (their Eqs. 29 to 35). Against an image-based search on 104 exposures they report at
+  least 3.9 times the speed at a floor of S/N 1 and at least 203.3 times at 5; at a floor of 2 the speed is at
+  least 30.8 times at a loss of 0.25 +- 0.05 magnitude in the depth of half recovery (their Table 3).
+- **[I]** A sector-long TESS track at the threshold of the search holds an S/N near 0.5 a bin at equal weights,
+  under every floor Stetzler et al. test, so a catalog of single bins loses the faint end. The staged form survives:
+  sums over a segment of about 4 days raise a threshold source to an S/N near 3 a segment at equal weights (less in
+  the segment that holds the scattered-light ramp), a catalog of segment peaks at a floor of 2 feeds the vote, and
+  the full sum runs on the tracks that pass. The per-bin clipped score is one image a bin, so the numerators of the
+  segment scores add to the numerator of the full score. A source of segment S/N s clears a floor f in one segment
+  with the normal probability of s - f, and the vote asks for k of six, so the expected loss is binomial; the
+  Poisson model of Stetzler et al. sets the count of noise clusters and so the cost. Refuted if the recovered
+  fraction of injected sources at the threshold of the search falls by more than that binomial loss.
 
 ## Completeness and its statement
 
@@ -135,7 +145,9 @@ sections 2.2, 4.3 and 8.1. A section outside those ranges may hold a stronger st
   determination and a least-squares refinement (`orbit_determination`), covariance transport by sigma points
   (`coordinates/covariances.py`) and residual chi-squares (`coordinates/residuals.py`). Its observer states come
   from observatory codes or a NAIF identifier, so a spacecraft needs its state supplied from a kernel or a vector.
+  Its coordinate, constant and utility modules derive from THOR under the BSD 3-Clause license.
 - **[I]** The cross-sector reads of this record family use their own orbit family and chance rates
   ([cross-sector results](blind-s19-candidate-cross-sector-results.md)); ADAM Core gives an independent
-  implementation to check them against. Refuted as a check if its Lambert solution and the family's orbit differ by
-  more than the stated arc errors on a catalogued body.
+  implementation to check them against, on catalogued bodies that span eccentricity and inclination and with the
+  spacecraft's own state, since two solvers agree trivially on one wide arc. Refuted as a check if its Lambert
+  solution and the family's orbit differ by more than the stated arc errors on one of them.
