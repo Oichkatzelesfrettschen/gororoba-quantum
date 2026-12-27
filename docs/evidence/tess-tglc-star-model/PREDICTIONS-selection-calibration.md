@@ -35,3 +35,11 @@ Neither outcome establishes identity. A detector-wide claim still requires full-
 
 Run the bounded tests with pytest on the TESS cross-sector and selection modules. Keep the first read
 and any revised analysis separate.
+
+## Coverage amendment before scoring
+
+The sector 18 cutout starts at raw column -35. The first 36 columns lack flux in all 1,103 quality-zero
+frames. With science columns starting at 45, only indices 80 through 95 are science pixels. The predicted
+centers span indices 18.82 to 82.56. The five-pixel kernel radius rules out full support. The finite-pixel
+guard halted before scoring. Use the reserved sector 20 under the same rule. Its 96 by 96 cutout starts at
+raw (1719, 1833) with finite pixels throughout the 1,183 quality-zero frames. Test the path margins first.
