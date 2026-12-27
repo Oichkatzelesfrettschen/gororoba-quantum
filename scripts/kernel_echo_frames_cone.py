@@ -1,8 +1,9 @@
 """Offline covariance-cone REML and conditional slope-contrast calibration.
 
 The retained acquisition reader supplies the fixed design and shot covariance.
-Candidate certificates check first-order stationarity. The bootstrap retains
-numerical failures as possible exceedances.
+Candidate certificates check first-order stationarity in normalized outcome
+units. The gain envelope ranges over retained numerical candidates. The
+conditional bootstrap counts failed fits as possible exceedances.
 """
 
 from __future__ import annotations
@@ -81,21 +82,40 @@ def validate_inputs(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray)
         raise ValueError("outcomes and shot covariance must be finite")
     if not np.array_equal(known, known.T):
         raise ValueError("shot covariance must be symmetric")
-    tolerance = 64 * np.finfo(float).eps * max(1.0, float(np.linalg.norm(known, ord=np.inf)))
-    if np.linalg.eigvalsh(known)[0] < -tolerance:
-        raise ValueError("shot covariance must be positive semidefinite")
-    _, echo, form = indices.T
-    random = form >= crossed.family.COPIES
-    design = np.column_stack((np.ones(size), echo, random, echo * random))
+    magnitude = float(np.max(np.abs(known)))
+    if magnitude:
+        scaled = known / magnitude
+        tolerance = 64 * np.finfo(float).eps * float(np.linalg.norm(scaled, ord=np.inf))
+        if np.linalg.eigvalsh(scaled)[0] < -tolerance:
+            raise ValueError("shot covariance must be positive semidefinite")
+    design = fixed_design(indices)
     if np.linalg.matrix_rank(design) < design.shape[1]:
         raise ValueError("fixed-effect design must have full column rank")
 
 
-def problem(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray, slopes: bool) -> tuple[Objective, np.ndarray]:
-    _, kernels = crossed.covariance_kernels(indices, correlated_placement=True, placement_echo=slopes)
+def fixed_design(indices: np.ndarray) -> np.ndarray:
     _, echo, form = indices.T
     random = form >= crossed.family.COPIES
-    design = np.column_stack((np.ones(len(indices)), echo, random, echo * random))
+    return np.column_stack((np.ones(len(indices)), echo, random, echo * random))
+
+
+def normalize(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+    magnitude = max(float(np.max(np.abs(outcome))), float(np.sqrt(np.max(np.abs(np.diag(known))))))
+    if magnitude == 0:
+        raise ValueError("outcome and shot covariance have zero scale")
+    scaled = outcome / magnitude
+    design = fixed_design(indices)
+    residual = scaled - design @ np.linalg.lstsq(design, scaled, rcond=None)[0]
+    covariance = (known / magnitude) / magnitude
+    relative = max(float(np.max(np.abs(residual))), float(np.sqrt(np.max(np.abs(np.diag(covariance))))))
+    if relative == 0:
+        raise ValueError("residual outcome and shot covariance have zero scale")
+    return residual / relative, (covariance / relative) / relative, magnitude * relative
+
+
+def problem(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray, slopes: bool) -> tuple[Objective, np.ndarray]:
+    _, kernels = crossed.covariance_kernels(indices, correlated_placement=True, placement_echo=slopes)
+    design = fixed_design(indices)
     identity = np.eye(len(indices))
 
     def objective(values: np.ndarray) -> tuple[float, np.ndarray]:
@@ -284,6 +304,7 @@ def embed(values: np.ndarray) -> np.ndarray:
 
 def contrast(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray) -> dict[str, Any]:
     validate_inputs(indices, outcome, known)
+    outcome, known, scale = normalize(indices, outcome, known)
     null_objective, _ = problem(indices, outcome, known, False)
     null = fit(null_objective, False)
     baseline = selected(null)
@@ -309,14 +330,18 @@ def contrast(indices: np.ndarray, outcome: np.ndarray, known: np.ndarray) -> dic
                 * (min(item.loss for item in finite(null)) - max(item.loss for item in alternative if item.certified)),
             )
             upper_gain = max(0.0, 2 * (baseline.loss - min(item.loss for item in finite(alternative))))
+    with np.errstate(over="raise", invalid="raise"):
+        components = None if baseline is None else ((np.array(baseline.values) * scale) * scale).tolist()
     return {
         "gain": gain,
         "lower_gain": lower_gain,
         "upper_gain": upper_gain,
         "embedding_error": error,
+        "outcome_scale": scale,
+        "candidate_units": "normalized covariance",
         "null": [asdict(item) | {"certified": item.certified} for item in null],
         "alternative": [asdict(item) | {"certified": item.certified} for item in alternative],
-        "null_components": None if baseline is None else baseline.values,
+        "null_components": components,
     }
 
 
@@ -330,7 +355,7 @@ def draw_fit(task: tuple[np.ndarray, np.ndarray, np.ndarray]) -> dict[str, Any]:
 def calibrate(
     indices: np.ndarray, values: np.ndarray, known: np.ndarray, draws: int, seed: int | None, stress: bool
 ) -> dict[str, Any]:
-    if draws < 0 or (draws and (seed is None or seed < 0)) or (stress and not draws):
+    if draws < 0 or (draws and (seed is None or seed < 0)) or (not draws and (stress or seed is not None)):
         raise ValueError("simulation requires a positive count and a nonnegative seed")
     observed = contrast(indices, values, known)
     report: dict[str, Any] = {"schema": "kernel-echo-frames-covariance-cone-v1", "observed": observed, "scenarios": {}}
@@ -380,7 +405,11 @@ def main() -> None:
     add_seed_argument(parser, "--seed")
     parser.add_argument("--stress", action="store_true")
     args = parser.parse_args()
-    if args.draws < 0 or (args.draws > 0 and (args.seed is None or args.seed < 0)) or (args.stress and not args.draws):
+    if (
+        args.draws < 0
+        or (args.draws > 0 and (args.seed is None or args.seed < 0))
+        or (not args.draws and (args.stress or args.seed is not None))
+    ):
         parser.error("use a positive draw count and nonnegative seed for simulation or stress")
     head, group = json.loads((args.run / "collect.json").read_bytes())
     if json.loads((args.run / "placements.json").read_bytes()) != crossed.baseline.report(args.run):

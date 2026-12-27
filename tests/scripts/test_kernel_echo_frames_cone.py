@@ -38,7 +38,7 @@ def test_candidate_selection_keeps_recovery_disagreement() -> None:
 
 
 def synthetic() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    indices = np.array([(p, e, f) for p in range(3) for e in (0, 1, 2) for f in (0, 8)])
+    indices = np.array([(p, e, f) for p in range(3) for e in (0, 1, 2) for f in (0, 8, 9)])
     known = np.eye(len(indices)) * 0.2
     outcome = np.sin(np.arange(len(indices)))
     return indices, outcome, known
@@ -78,6 +78,8 @@ def test_validate_covariance_structure() -> None:
         cone.draw_fit((indices, outcome, asymmetric))
     with pytest.raises(ValueError, match="positive semidefinite"):
         cone.contrast(indices, outcome, -known)
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        cone.contrast(indices, outcome, -1e-20 * known)
     with pytest.raises(ValueError, match="nonnegative integers"):
         cone.contrast(indices.astype(float), outcome, known)
 
@@ -128,3 +130,13 @@ def test_scenario_uses_its_observed_threshold_and_counts_failures(monkeypatch: p
     assert scenarios["diagonal_fit"]["observed_threshold"] == 1.0
     assert scenarios["diagonal_fit"]["possible_exceedances"] == 2
     assert scenarios["diagonal_fit"]["upper_95"] == 1.0
+
+
+@pytest.mark.parametrize("scale", [1e-4, 1e4])
+def test_slope_contrast_is_invariant_to_outcome_units(scale: float) -> None:
+    indices, outcome, known = synthetic()
+    baseline = cone.contrast(indices, outcome, known)
+    scaled = cone.contrast(indices, scale * outcome, scale**2 * known)
+    assert baseline["gain"] is not None and scaled["gain"] is not None
+    np.testing.assert_allclose(scaled["gain"], baseline["gain"], atol=1e-7)
+    np.testing.assert_allclose(np.array(scaled["null_components"]) / scale**2, baseline["null_components"], atol=1e-5)
