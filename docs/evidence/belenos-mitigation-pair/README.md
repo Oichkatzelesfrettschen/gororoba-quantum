@@ -84,6 +84,14 @@ not falsified. Prediction 2 (October above 0.9) failed. Prediction 3's band hold
 
 ## Predictions, 2026-12-27, as committed before each read
 
+7. **December, on the lit modes** (committed before modes 20 and 21 were compared across dates; the `t_out` values
+   were read). A division puts `t_out[21] / t_out[20]` into the served share of mode 20 over mode 21: 1.917 in October,
+   1.279 in November, 1.107 in December. With the chip otherwise stable, each mesh's served ratio moves by 0.667 from
+   October to November (the control of stability), and from November to December by 0.865 if December divided or 0.78
+   if it did not. **Falsifier of the division in December:** the November to December factor lies nearer 0.78 than
+   0.865, or the October to November control misses 0.667 by more than the difference of the two cases, 0.08.
+
+
 Read already, so no test: every retained request on meshes 14a96ca6 and 29dc6ef8 omits the `mitigations` key except
 off-cone job-01, and among `qpu:belenos` results a mode held with zero clicks appears only where the key was omitted.
 
