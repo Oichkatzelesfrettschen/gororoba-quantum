@@ -330,6 +330,35 @@ def _row(core, rank, value, column, row, delta, shell=None):
     return "\t".join(map(str, cells + ([shell] if shell else []))) + "\n"
 
 
+class ConeBoxTests(unittest.TestCase):
+    """The box that splits a Gaia cone query: unchanged below a reach of 89 degrees, finite up to the pole."""
+
+    def test_a_cone_below_89_degrees_keeps_the_former_box(self) -> None:
+        radius = b.rfp.CONE_DEG
+        for ra, dec in ((100.0, 30.0), (20.0, -60.0), (200.0, 88.0)):
+            span = radius / np.cos(np.deg2rad(min(abs(dec) + radius, 89.0))) + 0.01
+            self.assertEqual(b.rfp.cone_box(ra, dec), (ra - span, ra + span, dec - radius - 0.01, dec + radius + 0.01))
+
+    def test_a_cone_that_reaches_past_89_degrees_takes_a_box_that_holds_its_rim(self) -> None:
+        ra, dec, radius = 83.62101659016729, 88.3436073242472, b.rfp.CONE_DEG
+        ra0, ra1, dec0, dec1 = b.rfp.cone_box(ra, dec)
+        self.assertLess(ra1 - ra, 24.0)
+        bearing = np.deg2rad(np.arange(0.0, 360.0, 0.25))
+        d, r = np.deg2rad(dec), np.deg2rad(radius)
+        rim_dec = np.arcsin(np.sin(d) * np.cos(r) + np.cos(d) * np.sin(r) * np.cos(bearing))
+        rim_ra = ra + np.rad2deg(
+            np.arctan2(np.sin(bearing) * np.sin(r) * np.cos(d), np.cos(r) - np.sin(d) * np.sin(rim_dec))
+        )
+        self.assertTrue(((rim_ra > ra0) & (rim_ra < ra1)).all())
+        self.assertTrue(((np.rad2deg(rim_dec) > dec0) & (np.rad2deg(rim_dec) < dec1)).all())
+        self.assertGreater(float(np.abs(rim_ra - ra).max()), ra1 - ra - 0.02)
+
+    def test_a_cone_that_holds_a_pole_or_crosses_the_origin_is_refused(self) -> None:
+        for ra, dec in ((100.0, 89.4), (100.0, -89.5), (5.0, 85.0), (355.0, 85.0), (30.0, 89.2)):
+            with self.subTest(ra=ra, dec=dec), self.assertRaisesRegex(ValueError, "origin or a pole"):
+                b.rfp.cone_box(ra, dec)
+
+
 class AdmitShellTests(unittest.TestCase):
     """admit3 on synthetic passes: reversed shell maxima set R_s, and a grid7 track meets its own shell's R_s."""
 
