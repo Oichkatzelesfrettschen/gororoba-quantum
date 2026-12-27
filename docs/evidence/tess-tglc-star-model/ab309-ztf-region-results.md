@@ -124,10 +124,15 @@ It refuses without `--arm-region`, which [rules.md](ab309-ztf-region/rules.md) r
 or box-count.json, earlier-cutouts.tsv, exact.json, inject.json, manifest.json, plan-summary.json, refs.json, rehearsal.json,
 rehearsal-w3.json, route.json and work-arrays.tsv; the retained copies of these and of family-check.json and surrogate.json are not compared. DATA and its sibling directories hold inputs that this repository does not track;
 [inputs.tsv](ab309-ztf-region/inputs.tsv) and [work-arrays.tsv](ab309-ztf-region/work-arrays.tsv) give their digests.
-Under the interpreter of the read (numpy 2.5.5) the family is bit-identical to the one the read used (family-rel.npy
-sha256 f229b6ec4a80273ab3381b994ad9d728115cb7e37a8a2f24dc3fca59d423da5c); under numpy 2.5.4, 4,112,252 of its 407,664,114 stored
-values (1.0 percent) differ, by at most 6.1e-5 px. The difference starts in the Jacobian of the orbit map (1.6e-10) and in the terms of the
-least-squares surrogate (1.2e-6 px); the surrogate's own held-out error is 0.0025 arcsec, so the comparison allows 0.001 px. The masked controls reproduce 5.1017; the read reproduces bar 1 5.0460,
+Two environments were measured, both Python 3.14.10 with scipy 1.18.1 and two threads. Under the environment of the read
+(numpy 2.5.5 built with gcc 16.2 on the reference BLAS and LAPACK 3.12.0) the family is bit-identical to the one the read used
+(family-rel.npy sha256 f229b6ec4a80273ab3381b994ad9d728115cb7e37a8a2f24dc3fca59d423da5c) and `plan` writes the retained plan.json. Under
+the second (the numpy 2.5.4 wheel, built with gcc 14.2 on OpenBLAS 0.3.34 with AVX2 kernels), 4,112,252 of the family's 407,664,114 stored
+values (1.0 percent) differ, by at most 6.1e-5 px, and 69 tile centers of plan.json differ in their last digit (1.4e-14 degrees). Which of
+the three differences between the builds carries it is not separated. The difference starts in the Jacobian of the orbit map (1.6e-10) and in
+the terms of the least-squares surrogate (1.2e-6 px); the surrogate's own held-out error is 0.0025 arcsec, so the comparison allows 0.001 px.
+Under the second environment `replay --arm-region --check` reports the read reproduced, and `inject` and `rehearse` write files that agree
+with inject.json and rehearsal.json within 0.001 in every number (265 and 445 numbers differ beyond that, by a few parts in 10^7). The masked controls reproduce 5.1017; the read reproduces bar 1 5.0460,
 the maximum 16.6385 on member 543008, bar 2 5.3972 with median 4.5047, a largest value of 4.9027 after the veto and no listed place. The run took
 27 minutes of wall time at nice 10 with two threads and peaked at 9.3 GB resident, under a numba-equipped Python 3.14 (numpy 2.5.5, numba 0.68.1).
 

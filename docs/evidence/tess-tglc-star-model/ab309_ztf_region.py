@@ -85,8 +85,9 @@ LEVELS = (21.62, 22.30, 23.12, 23.62)
 MARGIN, END, RES, PADR = 480.0, 40.0, 6.0, 8.0
 BYTES_AREA, BYTES_FILE = 4 / 1.0125**2, 26000
 TOLERANCE = 1e-3
-# Family places of two runs agree within this many px. Two numpy releases differ by up to 6.1e-5 px in the places
-# (1.2e-6 in the surrogate's terms); the surrogate's own held-out error is 2.5e-3 arcsec, at 1.01 arcsec a px.
+# Family places of two runs agree within this many px. Two builds of numpy (2.5.5 on the reference BLAS and LAPACK
+# 3.12.0, 2.5.4 on OpenBLAS 0.3.34) differ by up to 6.1e-5 px in the places (1.2e-6 in the surrogate's terms); the
+# surrogate's own held-out error is 2.5e-3 arcsec, at 1.01 arcsec a px.
 FAMILY_TOLERANCE = 1e-3
 # A check ignores what depends on the host and not on the read.
 HOST_KEYS = ("peak_memory_GB",)
