@@ -30,3 +30,20 @@ def test_amplitude_projection():
         c.project(template * 0, template)
     with pytest.raises(ValueError, match="support"):
         c.project(template, template * np.nan)
+
+
+def test_radius_control_preserves_direct_light():
+    base = np.arange(25 * 25, dtype=float).reshape(1, 25, 25)
+    light = np.zeros_like(base)
+    light[0, 12, 12] = 2.0
+    change = np.zeros_like(base)
+    change[0, 12, 15] = 10.0
+    path = np.zeros((1, 2))
+    original = c.spatial(base, 7)
+    measured = base + light - change
+    np.testing.assert_allclose(
+        c.response_at_radius(base, measured, light, path, 2), c.spatial(base + light, 7) - original
+    )
+    full = c.spatial(measured, 7) - original
+    np.testing.assert_allclose(c.response_at_radius(base, measured, light, path, 10), full)
+    np.testing.assert_equal(np.any(full != c.spatial(base + light, 7) - original), True)
