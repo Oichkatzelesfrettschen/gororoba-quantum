@@ -1,0 +1,103 @@
+"""Analytic generalized least squares limits and missing-data rank resolution."""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "gororoba_quantum"), str(ROOT / "docs/evidence/tess-tglc-star-model/survey-response")]
+import outer_controls as outer  # noqa: E402
+import partial_tracks as partial  # noqa: E402
+import score_cache  # noqa: E402
+import site_selection  # noqa: E402
+
+from tess import linear_response as lr  # noqa: E402
+
+
+def test_common_noise_floor_and_exact_projection():
+    ones = np.ones((4, 1))
+    cov = np.eye(4) + 2 * np.ones((4, 4))
+    baseline = lr.fit(3 * ones, ones, cov)
+    np.testing.assert_allclose(baseline["flux"], 3)
+    np.testing.assert_allclose(baseline["error"], 1.5)
+    p = np.arange(4.0)[:, None]
+    projected = lr.fit(7 * p + 9, p, cov, np.hstack([ones, ones]))
+    np.testing.assert_allclose(projected["flux"], 7)
+    np.testing.assert_allclose(projected["error"], 1 / np.sqrt(5))
+    np.testing.assert_equal(projected["nuisance_rank"] == 1, True)
+    np.testing.assert_equal(0 < projected["transfer"][0] < 1, True)
+    with pytest.raises(ValueError, match="unidentifiable"):
+        lr.fit(ones, ones, cov, ones)
+    with pytest.raises(np.linalg.LinAlgError):
+        lr.fit(ones, ones, np.ones((4, 4)))
+    cov[0, 1] += 1
+    with pytest.raises(ValueError, match="asymmetric"):
+        lr.fit(ones, ones, cov)
+
+
+def test_grouping_and_out_of_sample_changes():
+    x = np.repeat(np.arange(-80, 81, 10), 17)
+    series = np.sin(np.arange(len(x)))
+    images = np.stack([(series, np.ones(len(x)))] * 2)
+    observed, _ = lr.calibrate(images, [1, 1], x)
+    distinct, _ = lr.calibrate(images, [1, 2], x)
+    np.testing.assert_equal(observed["block"] == observed["full"], True)
+    np.testing.assert_equal(distinct["block"] == distinct["diagonal"], True)
+    images[:, 0, x > 10] *= 2
+    louder, _ = lr.calibrate(images, [1, 1], x)
+    np.testing.assert_equal(louder["block"]["error"] == observed["block"]["error"], True)
+    np.testing.assert_allclose(louder["block"]["variance"], 4 * observed["block"]["variance"])
+
+
+def test_power_at_exact_boundary_and_masked_tracks():
+    for n, a in [(19, 0.05), (99, 0.01), (999, 0.001), (9999, 0.0001)]:
+        x = np.array([0] + [16] * n)
+        count = np.full(len(x), 10)
+        np.testing.assert_equal(a in partial.preflight(count, x)[-1][0]["attainable"], True)
+        count[-1] = 7
+        np.testing.assert_equal(a not in partial.preflight(count, x)[-1][0]["attainable"], True)
+    x = np.array([0] + [-16] * 100 + [16] * 100 + [24] * 100)
+    data = np.sin(np.arange(3010).reshape(10, 301))
+    data[:3, 101:201] = np.nan
+    data[:6, -1] = np.nan
+    result = partial.partial(data, x)
+    np.testing.assert_equal(result["eligible"] == 199 and result["complete"] == 99, True)
+    np.testing.assert_equal(result["cohorts"][-1]["attainable"] == [], True)
+    data[0, 0] = np.nan
+    with pytest.raises(ValueError, match="ten"):
+        partial.partial(data, x)
+
+
+def test_large_single_artifact_and_fixed_brightness():
+    shift = np.full((4, 1), 2.0)
+    spike = np.array([[100.0], [0.0], [0.0], [0.0]])
+    single = outer.scores(spike, shift)
+    coherent = outer.scores(shift, shift)
+    np.testing.assert_equal(single["gaussian"] > coherent["gaussian"], [True])
+    np.testing.assert_equal(single["student"] < coherent["student"], [True])
+    np.testing.assert_allclose(coherent["gaussian"], 4.0)
+
+
+def test_cache_binds_order_and_payload():
+    payload = bytes(score_cache.SIZE)
+    record = b'{"rows":[{"images":1,"reference_candidates":[1]}]}'
+    expected = score_cache.bind(payload, record)
+    with pytest.raises(ValueError, match="incomplete"):
+        list(score_cache.samples(payload, record, expected))
+    with pytest.raises(ValueError, match="changed"):
+        list(score_cache.samples(payload, record + b" ", expected))
+    with pytest.raises(ValueError, match="changed"):
+        list(score_cache.samples(payload[:-1] + b"x", record, expected))
+    with pytest.raises(ValueError, match="length"):
+        score_cache.bind(payload[:-1], record)
+
+
+def test_static_light_is_separate_from_temporal_scatter():
+    cube = np.arange(15.0).reshape(3, 1, 5)
+    scene = site_selection.conditions(cube)
+    np.testing.assert_equal(scene["residual_mad_e_s"], 0.0)
+    np.testing.assert_equal(scene["common_pixels"], 5)
+    with pytest.raises(ValueError, match="incomplete"):
+        site_selection.summarize({"plants": []}, cube)
