@@ -161,7 +161,9 @@ Point-mirrored controls (a mirrored member lies a median 4.6 arcsec from a famil
 region and could only raise bar 1); the JPL identification check of listed places (no place is listed); a second reader of the read code before the
 read; a per-frame differencing test of asteroids 589064 and 344039.
 
-Rerun of inject and rehearse through this code at the final head: (parent fills)
+Rerun of inject and rehearse through this code: run on the fetched cutouts at the commit before the wording of the two numpy builds, under the second
+environment of the Replay section; every number of their output lies within 0.001 of [inject.json](ab309-ztf-region/inject.json) and
+[rehearsal.json](ab309-ztf-region/rehearsal.json), which stay the retained copies of the first run.
 
 ## Retained files
 
