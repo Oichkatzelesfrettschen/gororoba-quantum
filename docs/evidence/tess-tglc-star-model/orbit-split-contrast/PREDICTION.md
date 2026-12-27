@@ -109,3 +109,53 @@ odd and even bins. The card computes the background, behind the shared lock. The
 What the read cannot show: the tails. The maxima of the search collect unusual pixels, and a median over pixels can
 sit at zero while the pixels under the peaks are uneven; the spread of d against that of the odd-even split is
 printed for that reason and carries no prediction. Nor does it test the cause of the lean of the injections.
+
+## Third read: the reversed neighbor of a forward peak
+
+Registered 2026-12-27T13:33:40Z, before `reversed_neighbor.py` exists and before any count named under "Not seen" is made.
+
+The reversed pass stacks the same trial tracks over the bins in reverse order. A body that moves on a trial track
+stacks in the forward pass alone. Structure that stays at a place for the sector or for a few bins (the residual
+of a star, a column, a short event) stacks under some track of each pass, and its two peaks lie near each other.
+A forward peak with a reversed peak close by is then more likely structure than a body, and the same holds for a
+reversed peak with a forward peak close by, which makes the statistic symmetric between the search and its null.
+
+Statistic. A peak of snr 5.5 or more has a neighbor at radius ρ when a peak of the other pass of snr 5.5 or more
+lies within ρ px of it, both from `tables/peaks-NAME.tsv`. Two radii are fixed here: 3 px, the merge radius of
+the peak lists, and 10 px.
+
+Seen beforehand, on the three CCDs at 15 by 15: the share of forward peaks with a reversed neighbor within 3, 7,
+10 and 20 px (0.064, 0.148, 0.208, 0.353 on camera 1 CCD 3; 0.018, 0.082, 0.129, 0.242 on camera 1 CCD 4; 0.016,
+0.079, 0.137, 0.268 on camera 3 CCD 2) against 0.002 to 0.004, 0.013 to 0.020, 0.027 to 0.040 and 0.10 to 0.15 for
+places drawn evenly; and the nearest reversed peak of the six largest forward peaks of each CCD. The reading of the
+four forward peaks above R on camera 3 CCD 2 is therefore fixed and carries no prediction: 6.7 px at (213, 1966),
+3.0 px at (1684, 950), 10.3 px at (773, 1953), 127 px at (97, 483). The radius of 10 px was written with those
+distances in view; 3 px was fixed by the engine.
+
+Not seen: the neighbors of the injection peaks; the neighbors of the known bodies; the forward neighbors of the
+largest reversed peaks; the 7 by 7 lists of camera 1 CCD 4.
+
+Inputs: the retained peak tables of this folder, and the bodies that
+[background-box-size](../background-box-size/RESULT.md) reads at 15 by 15 on camera 1 CCDs 3 and 4
+(`known-body-condition.tsv` of its two table folders, column `read`), each at its largest forward peak within 4
+px of its catalogued place. No card and no random input.
+
+- Control that can fail: the script reproduces the six forward shares at 3 and 10 px above to 0.001.
+- V1 (0.85). The share of injection peaks with a reversed neighbor within 10 px is under 0.06 on each CCD (the
+  7 by 7 lists for camera 1 CCD 4). A share of 0.10 or more on any CCD counts against the statistic: a source at
+  a place drawn from a lattice would then sit beside reversed peaks as often as noise does.
+- V2 (0.8). No body read has a reversed neighbor within 3 px, and at most one has one within 10 px.
+- V3 (0.5). Dropping every reversed peak that has a forward neighbor within 10 px lowers the largest reversed
+  peak on one CCD or more.
+- V4 (0.6). On two CCDs or more, the forward peaks of snr 6.2 and more have a larger share with a neighbor within
+  10 px than those of snr 5.5 to 6.2.
+
+What follows from each outcome. With V1 and V2 the neighbor is a statistic of measured cost, and the ratio of the
+forward share to the injection share at 10 px is the weight it lends to calling (213, 1966) and (1684, 950)
+structure; a veto built on it is registered on a CCD not read here before it is used. With V1 failed the neighbor
+is set aside. V3 says whether such a veto would lower a threshold; it lowers none here.
+
+What the read cannot show: a bright body leaves reversed peaks where reversed tracks cross its path, and the
+bodies of these CCDs are faint (V of 19.6 and more), so the cost for a bright body is not measured. The lists
+hold 200 peaks a core, so a neighbor under a core's list end is not counted. An injection is a point source at a
+lattice place and does not sample the places bodies favor.
