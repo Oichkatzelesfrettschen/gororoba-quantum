@@ -1,6 +1,6 @@
 """Draw the development and held-out SDSS spectrum lists for the layered analyzer.
 
-The rule reads no spectrum: SkyServer rows with zwarning = 0 of the legacy programme, thinned by
+The rule reads no spectrum: SkyServer rows with zwarning = 0 of the legacy program, thinned by
 specObjID modulo 997, ordered by the sha256 of specObjID. The first 10 of each class are the
 development set and the next 20 the held-out set. Run with --out to write the list.
 """

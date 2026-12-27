@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import partial
 
+import parallel
 from spectra.record import Record, vacuum_record
 from spectra.redshift import Fit, Template, fit_template
 
 UNDECIDED = "undecided"
-T_DETECT = 24.0  # minimum chi-square improvement: 0 of 1000 development noise spectra exceed it (predictions.md)
+T_DETECT = 24.0  # minimum chi-square improvement: 5 of 1000 development noise spectra are classified (predictions.md)
 T_MARGIN = 9.0  # minimum improvement of the best class over the second
 
 
@@ -25,8 +27,7 @@ def best_by_class(record: Record, templates: Sequence[Template]) -> dict[str, Fi
     """Best fit of each class; templates are vacuum, so the record is converted first."""
     record = vacuum_record(record)
     best: dict[str, Fit] = {}
-    for template in templates:
-        fit = fit_template(record, template)
+    for fit in parallel.ordered_map(partial(fit_template, record), templates, min_items=2):
         if fit.kind not in best or fit.delta > best[fit.kind].delta:
             best[fit.kind] = fit
     return best

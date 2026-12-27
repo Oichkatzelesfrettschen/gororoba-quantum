@@ -7,7 +7,8 @@
 
 ## Result on the held-out set
 
-Code and thresholds were committed before the held-out files were fetched; the set was read once.
+Code and thresholds were committed before the held-out files were fetched, and `deec5eaf5` produced
+`held_out.json`; the set was read once.
 
 | Item | Prediction | Result | Verdict |
 | --- | --- | --- | --- |
@@ -17,7 +18,8 @@ Code and thresholds were committed before the held-out files were fetched; the s
 | D, three mutants | each caught | each caught, on synthetic spectra in `tests/gororoba_quantum/test_spectra.py` | holds |
 | E, injected -500 to 500 km/s in stars | median error below 30 km/s, signs right | median 1.3 km/s, 0 wrong signs | holds |
 
-The noise threshold is 24 (predicted between 20 and 60): none of 1000 development noise spectra exceeds it.
+The noise threshold is 24 (predicted between 20 and 60): 5 of 1000 development noise spectra are classified at it,
+the 0.5 percent the rule allows.
 Development agreement is 30 of 30 for class and redshift.
 
 The three class misses, none reported as "undecided":
@@ -31,11 +33,12 @@ The three class misses, none reported as "undecided":
 ## Limits
 
 - The SDSS pipeline reads the same pixels, so A and B check the code and are no independent measurement.
-- Every spectrum comes from the legacy programme with `zwarning = 0`, which leaves out the hard cases.
+- Every spectrum comes from the legacy program with `zwarning = 0`, which leaves out the hard cases.
 - The redshift error is the statistical curvature of chi-square alone and is far too small. The median distance from
   the reference is 12 errors for stars and about 3.5 for galaxies and quasars. Median absolute velocity differences
   are 45 km/s (stars), 21 km/s (galaxies) and 112 km/s (quasars, largest 473 km/s).
 - E measures shifted minus unshifted velocity, so template zero points cancel; it is no test of absolute velocity.
+  The two spectra of a pair share one noise realization, and the 0 km/s point of each star is exact by construction.
 - C uses independent Gaussian noise from the inverse variances: no sky residuals and no correlated noise.
 - The galaxy and quasar template headers carry no vacuum flag; the analyzer takes them as vacuum, and the galaxy
   offset of 21 km/s is well below the 80 km/s of an air grid.

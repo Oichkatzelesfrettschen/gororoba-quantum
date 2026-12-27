@@ -15,7 +15,8 @@ from spectra.lines import measure_lines  # noqa: E402
 from spectra.record import C_KMS, Record, convert_medium, doppler, make_record, relabel  # noqa: E402
 from spectra.redshift import Template, fit_template  # noqa: E402
 
-TEST_SEED = 21750  # fixed development seed, ANU draw index 2
+# Fixed development seed: docs/evidence/anu_qrng/draw-2026-11-06T113431Z.json, index 2.
+TEST_SEED = 21750
 LOGLAM = 3.58 + 1e-4 * np.arange(3800)
 NOISE = 0.5
 STAR_LINES = [(4102.9, -6, 6), (4341.7, -7, 6), (4862.7, -8, 7), (5176.7, -3, 4), (6564.6, -9, 7), (8544.4, -4, 5)]

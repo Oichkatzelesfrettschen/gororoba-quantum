@@ -29,6 +29,7 @@ from spectra.redshift import Template, fit_template, load_templates  # noqa: E40
 SELECTION = ROOT / "docs" / "evidence" / "spectra-layers" / "selection.json"
 TEMPLATE_URL = "https://classic.sdss.org/dr2/algorithms/spectemplates/spDR2-{index:03d}.fit"
 SPECTRUM_URL = "https://data.sdss.org/sas/dr17/sdss/spectro/redux/26/spectra/lite/{plate:04d}/{name}"
+# docs/evidence/anu_qrng/draw-2026-11-06T113431Z.json, indices 0 and 1.
 CALIBRATION_SEED = 55884
 DECISION_SEED = 52009
 CALIBRATION_DRAWS = 1000
