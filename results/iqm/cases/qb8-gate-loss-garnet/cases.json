@@ -1,0 +1,428 @@
+{
+ "case": "qb8-gate-loss-garnet",
+ "jobs": [
+  {
+   "circuits": [
+    {
+     "file": "circuits/QB3-t0-n8-swap01-c0.json",
+     "sha256": "d38d9a18b31097f99f96075e019452bfdee54f1f84aea1f6d161d4c824c127d5"
+    },
+    {
+     "file": "circuits/QB13-t0-n24-swap01-c0.json",
+     "sha256": "a2dd081f075991e7c9e13bb1fceffd8d3f583f64b81047b43278882907bdc377"
+    },
+    {
+     "file": "circuits/QB3-t1-n16-swap01-c0.json",
+     "sha256": "a38770154d34f2be32ad591ca9e8b3fec5aab45b7f21a84fc5082a4f822cdc19"
+    },
+    {
+     "file": "circuits/QB13-t1-n8-swap01-c0.json",
+     "sha256": "ce9fcf387332573aa2b74f46a72a04539b9b0ebbecafde26537e03d8bdcb6462"
+    },
+    {
+     "file": "circuits/QB13-t0-pulsed-as-is-c0.json",
+     "sha256": "af2a0d48dbc7dc0763246e5dca11f86b2068c8a24b9e63601c9c1538d6f44fe2"
+    },
+    {
+     "file": "circuits/QB13-t1-n8-as-is-c0.json",
+     "sha256": "316343277215c4b278ffb2f79cb9e6317a35f1969ec14efaeb3429a9cc7e248b"
+    },
+    {
+     "file": "circuits/QB13-t1-n16-as-is-c0.json",
+     "sha256": "138498c299e9fd75ade2c0066067dae1e9ef1eeac9b4e7e690318518bd4ce16d"
+    },
+    {
+     "file": "circuits/start0-as-is-c0.json",
+     "sha256": "9ef0acf65d9c501b02980101e5f33e4db3dd4d611b2562641a7d81892d268c37"
+    },
+    {
+     "file": "circuits/QB9-t1-n24-swap01-c0.json",
+     "sha256": "66ead63ed3abb9524d0a0652765267b3d7c50a515cea65bb3f66646458a2c6ab"
+    },
+    {
+     "file": "circuits/QB3-t0-n24-swap01-c0.json",
+     "sha256": "ab933a431d3c11c6203e1da6d174c3dbf2cdd2a1eeeb4eddbf7a47904721d83b"
+    },
+    {
+     "file": "circuits/QB13-t1-n16-swap01-c0.json",
+     "sha256": "9b26182fcfab4d6fae2d45447f7c39a1c99a61373864f170e7f9d4b7316bacc4"
+    },
+    {
+     "file": "circuits/QB9-t0-n8-swap01-c0.json",
+     "sha256": "b3ab1d3a0033d959c9269aa92502c3507b69c4020b714c680dbf78788cdcf018"
+    },
+    {
+     "file": "circuits/QB13-t0-n16-as-is-c0.json",
+     "sha256": "07d05eb0208a600467632b530debe0b76b2a207414d7bfe918a7a0598746a1b4"
+    },
+    {
+     "file": "circuits/QB13-t0-n24-as-is-c0.json",
+     "sha256": "164879f89ceda6b5d8ab720a2ab1d6e72129319e4afcb1976271eb52804b9eab"
+    },
+    {
+     "file": "circuits/QB9-t0-n16-swap01-c0.json",
+     "sha256": "fd7310d0e7c011aff48af6868f707d9d365a0e532738770a8e07fb44a143cb88"
+    },
+    {
+     "file": "circuits/QB13-t0-n8-as-is-c0.json",
+     "sha256": "5a8a69df3cc9d6d1390d51086f0c3d73549cfa81bc7835a606f7dd64aae5234a"
+    },
+    {
+     "file": "circuits/QB3-t1-n16-as-is-c0.json",
+     "sha256": "0964114cccfd1838d9c3a5e780f1a53f4ed7dbb5f6bdb389f9ba728515809e29"
+    },
+    {
+     "file": "circuits/QB3-t0-n16-swap01-c0.json",
+     "sha256": "1cdb5adc460eacf1a219dca9513b3af45e33b8e5a5d3de44647270d4c0ec1f69"
+    },
+    {
+     "file": "circuits/QB3-t1-zero-swap01-c0.json",
+     "sha256": "90233767394b27806c9799df5e8e4553c743467e384159571ddd59c187b14cfd"
+    },
+    {
+     "file": "circuits/QB9-t0-n24-as-is-c0.json",
+     "sha256": "128bbdedb1f7af3e432f4f49cff309dd6c1fff1a75676ad832a78417c6fc1e9a"
+    },
+    {
+     "file": "circuits/QB3-t0-n16-as-is-c0.json",
+     "sha256": "ebc55fd2e7cb498703112612f15c98e9d1f43b667972024d1b61a696e136e32d"
+    },
+    {
+     "file": "circuits/QB3-t1-n8-swap01-c0.json",
+     "sha256": "51d8d06ace83dcdb6a89a20da2f3ef3fed2830c15256f424148079bc8113a84d"
+    },
+    {
+     "file": "circuits/QB9-t0-n24-swap01-c0.json",
+     "sha256": "42f05ac36de7b155653d387faf7cc8c0fc6a086e9bbc7cfcbc683618b8970ca0"
+    },
+    {
+     "file": "circuits/QB13-t1-n24-as-is-c0.json",
+     "sha256": "588c3a412f2adc7bd8fcfc2cb282b9b32e021b5e7b3fcf68459ff325c51ee8a6"
+    },
+    {
+     "file": "circuits/QB9-t0-n16-as-is-c0.json",
+     "sha256": "f78385d2d4d8118ef3ebf6908545f1658dc4fde101deacf7abd9c5088ac49d0b"
+    },
+    {
+     "file": "circuits/QB9-t1-n16-as-is-c0.json",
+     "sha256": "fd87406aba3af391a3502b2a3fb8b740efb5685524c0c6dc2d63fa035447c94f"
+    },
+    {
+     "file": "circuits/QB13-t0-pulsed-swap01-c0.json",
+     "sha256": "ef74f75d61bad2bfd0a8c490a44c351a80f192e5b5953c2043bb0e9436450201"
+    },
+    {
+     "file": "circuits/QB3-t1-n24-swap01-c0.json",
+     "sha256": "782c85273e7ccd5921e16a2cc2be9aa5d19e0849c369a80c4306b19b24feded2"
+    },
+    {
+     "file": "circuits/QB9-t1-zero-swap01-c0.json",
+     "sha256": "5f6a4202236fcd919d621bbd7cdad1e4e897b1b8bc25013317877bea2b5094d5"
+    },
+    {
+     "file": "circuits/QB13-t1-zero-swap01-c0.json",
+     "sha256": "8b9851a5e7780a5f178ca9b9b2656d07bd71e58cdef9de09a9c08cc0a471790e"
+    },
+    {
+     "file": "circuits/QB9-t1-n8-swap01-c0.json",
+     "sha256": "87e4c911a380d2e706a29378f0f41d9c826fc82fe81d4eb0bc301f525105ba93"
+    },
+    {
+     "file": "circuits/start2-as-is-c0.json",
+     "sha256": "7a2dddb51d4ad7f7c1558de1cbe31c2c488e38bb7b8002c0ac841a4126c17c04"
+    },
+    {
+     "file": "circuits/QB13-t1-zero-as-is-c0.json",
+     "sha256": "546fd176d00a215fca9d778ad1ea752b35534707f8f3d3fb7f63ce434d31667f"
+    },
+    {
+     "file": "circuits/QB13-t1-n24-swap01-c0.json",
+     "sha256": "591908fa8d274aec4b515e96668d2f728c1df5990bf5d1792974ca85ae145054"
+    },
+    {
+     "file": "circuits/QB9-t0-n8-as-is-c0.json",
+     "sha256": "45a5fca8f322fc4264a1edbeab0716313f8aa5f37cce26c9737c9373d193c523"
+    },
+    {
+     "file": "circuits/QB3-t0-n24-as-is-c0.json",
+     "sha256": "34f6ce47cbab9a676e523a5804580cd3c2eba1f9437a24353317ebdb552e5e7e"
+    },
+    {
+     "file": "circuits/QB13-t1-pulsed-swap01-c0.json",
+     "sha256": "9b5d2a4131eb20f7d5fa72d286c3e22b1cfb7e46f20226c40155c4d9ad3d50c2"
+    },
+    {
+     "file": "circuits/QB3-t1-zero-as-is-c0.json",
+     "sha256": "52972b61f087158c438704dac1850e4faecdb3b5159cfe3902e87d8e8f03f389"
+    },
+    {
+     "file": "circuits/QB3-t1-n8-as-is-c0.json",
+     "sha256": "a96beefd4bdc5961ee1e95ef0a704f36e093200191a8a3292b2da1c9abfa4463"
+    },
+    {
+     "file": "circuits/QB9-t1-n16-swap01-c0.json",
+     "sha256": "c49ea65514168a8926c0729d45044e89882fb8b9802f1f07fc57acb53b62101d"
+    },
+    {
+     "file": "circuits/QB3-t1-n24-as-is-c0.json",
+     "sha256": "2478fe0fe8a9f583be3ca4de1d2db107176f4d427e6f6aeb8973fba6f282d0e0"
+    },
+    {
+     "file": "circuits/start1-as-is-c0.json",
+     "sha256": "73528452309edbce6d0e717326fe4709472886d3fc163e1138a3dc0630f311d3"
+    },
+    {
+     "file": "circuits/QB13-t1-pulsed-as-is-c0.json",
+     "sha256": "23f40ca129248b5d07568468033ac8e75fe0acf4575bd062de5cdb5509974f9e"
+    },
+    {
+     "file": "circuits/QB9-t1-n24-as-is-c0.json",
+     "sha256": "6e54a11a404299a98f39ed797329a11978579590d6544b5f36ce89492d904323"
+    },
+    {
+     "file": "circuits/QB13-t0-n16-swap01-c0.json",
+     "sha256": "a810a6288b13c405672008680b68d5572b4f530ed17d6b5a8871f7dbdf812aad"
+    },
+    {
+     "file": "circuits/QB3-t0-n8-as-is-c0.json",
+     "sha256": "b9515c65d5abd6407d9b4689afca752bd0a09e3d81f95080744c71e43447ea79"
+    },
+    {
+     "file": "circuits/start1-swap01-c0.json",
+     "sha256": "09374431816ec16f4e1ccc6ac8d6dd98f8a3f7250e3692c7152f322051170d07"
+    },
+    {
+     "file": "circuits/QB9-t1-n8-as-is-c0.json",
+     "sha256": "857896bc2f539a5b52b544dad2696499673e26ea99e7bd6aabc98f8944a9ef6b"
+    },
+    {
+     "file": "circuits/QB13-t0-n8-swap01-c0.json",
+     "sha256": "7b1166cf1d44ca1c9c6009ed60bb4130aaad2b75209c16e7020242fca6cb41d4"
+    },
+    {
+     "file": "circuits/QB9-t1-zero-as-is-c0.json",
+     "sha256": "00079a9ca2bfcef503982598d42179a3b654b073a22b492e23accc2e103d449d"
+    },
+    {
+     "file": "circuits/QB9-t1-zero-swap01-c1.json",
+     "sha256": "8e4e86283e14d4d3ce85b235151532371c4e0f0bbfbc3c132bfe4cfc96cda123"
+    },
+    {
+     "file": "circuits/QB3-t1-n24-as-is-c1.json",
+     "sha256": "8407330454e6e4961ff459166067aa854e9d749d91de254c6fa4ee7c02cd6feb"
+    },
+    {
+     "file": "circuits/QB13-t1-n24-as-is-c1.json",
+     "sha256": "c0c1e4039aaf65015638b3253f20d893c978ecba8bd935025c59e53e7581cf5d"
+    },
+    {
+     "file": "circuits/QB3-t1-n16-swap01-c1.json",
+     "sha256": "eb99b3eb68ffdb70382fd9b6ef9ca913361981875f86412e59383519ec2254d5"
+    },
+    {
+     "file": "circuits/QB3-t1-n8-as-is-c1.json",
+     "sha256": "2610296e2d5b1ac8f44c14d69f0e711a8492933923c28e59dc702a785d83d695"
+    },
+    {
+     "file": "circuits/QB3-t1-zero-as-is-c1.json",
+     "sha256": "f5f978688df87194690ef4afbe3c7d9f1af713ab81e0ca7ab5590551a8ed05cd"
+    },
+    {
+     "file": "circuits/QB3-t1-n8-swap01-c1.json",
+     "sha256": "125768b7557673bbefc29182ce4a74951ae45e9d38c5a7448609576b27ee5d3a"
+    },
+    {
+     "file": "circuits/start0-as-is-c1.json",
+     "sha256": "2735a0aafdb002bed61b62358790a8c9407fb0170cf4684425ecac52a950a615"
+    },
+    {
+     "file": "circuits/QB3-t0-n24-as-is-c1.json",
+     "sha256": "8f6d9bb9f0617b5a35975d8f7a8dc9083a5a3c74f9066cfba5e6464064a237b1"
+    },
+    {
+     "file": "circuits/QB13-t1-n24-swap01-c1.json",
+     "sha256": "f0476e65477bb155daa6244402262b5c99fff71832250f561066ad7c853c5f7a"
+    },
+    {
+     "file": "circuits/QB13-t1-pulsed-as-is-c1.json",
+     "sha256": "2e627085d3299fed9220e7590b31c11a0e23fe4d5c1aec86bdad5aa29025b4b5"
+    },
+    {
+     "file": "circuits/QB13-t0-n8-swap01-c1.json",
+     "sha256": "3f8e8b695170ed6c63334f1982343fe2c9d2893470b62755e9db472e4acfc7a7"
+    },
+    {
+     "file": "circuits/QB13-t1-n8-swap01-c1.json",
+     "sha256": "2d9d16f28570808b59dc039eeb069e67b94878ae3bb42d07d34ca8a0d125d5bc"
+    },
+    {
+     "file": "circuits/QB3-t0-n8-swap01-c1.json",
+     "sha256": "30c1dc0c2f82489f79f7718251b9cda90509adabb22ca6bcd9eaf6b4f364ea45"
+    },
+    {
+     "file": "circuits/QB9-t1-n24-as-is-c1.json",
+     "sha256": "b400c14954eec22baecedc0a1677eeb35f539a1954a1de3e2b5bed60a55daf3b"
+    },
+    {
+     "file": "circuits/QB9-t0-n24-swap01-c1.json",
+     "sha256": "ef6ff5916e9de0c56bd53c22afd0715c9963746b2abdad4d1ee852dff2be7116"
+    },
+    {
+     "file": "circuits/QB9-t1-n16-as-is-c1.json",
+     "sha256": "ec70fb1fb9576a861e73110bc0ecf0c47100ba2e368cc5a8413eb00e1656cb74"
+    },
+    {
+     "file": "circuits/QB9-t0-n16-swap01-c1.json",
+     "sha256": "0bb88bd21b824673d07bb6fc518f8d875b9f1ff37bd3ba8f5d8db26e525ac489"
+    },
+    {
+     "file": "circuits/QB13-t1-pulsed-swap01-c1.json",
+     "sha256": "e982fdffed672b79e658a954ca03944510e6e429e73962131435801a7fdd84ff"
+    },
+    {
+     "file": "circuits/QB9-t1-n8-as-is-c1.json",
+     "sha256": "f79d5fa823f326348da931119f88e81b265c00496afda31af77ecb6d388967f7"
+    },
+    {
+     "file": "circuits/QB13-t0-pulsed-swap01-c1.json",
+     "sha256": "aa3d216a9687ff695697e2b382a57c740ea872841b88379e45ce0e18410327d0"
+    },
+    {
+     "file": "circuits/QB3-t1-n24-swap01-c1.json",
+     "sha256": "9dece8e8ba09843d09d0043ee82e62785a05de9bfed552054b331455b3beabf0"
+    },
+    {
+     "file": "circuits/start2-as-is-c1.json",
+     "sha256": "dc3abb38caec86806d90e6dfe37a5ba62027a4c47e8762ef8d7db6659d4521ec"
+    },
+    {
+     "file": "circuits/QB13-t1-n8-as-is-c1.json",
+     "sha256": "48775f4b63e8646c21144e38f52ecdde5336e674ab36bc0209eb327c74799fc8"
+    },
+    {
+     "file": "circuits/QB13-t0-n24-as-is-c1.json",
+     "sha256": "10d0122783e44329979c5623d1e273bab0dd2cffbdea6966c7c25072e3ef15b9"
+    },
+    {
+     "file": "circuits/QB3-t0-n24-swap01-c1.json",
+     "sha256": "20d11e75ed893f55fe363c9f5fd8adc3ef2bdbf817fd928080d6393fd3e60449"
+    },
+    {
+     "file": "circuits/QB9-t1-n16-swap01-c1.json",
+     "sha256": "06c09afe9144c16e3c0d7dd3ff226b777ddf94964440492f5643c33410ca092c"
+    },
+    {
+     "file": "circuits/QB13-t0-n24-swap01-c1.json",
+     "sha256": "9f6a5efed4d4076dbc4b0eb5a0e7ee331f3f573497ec3e42d22f779e75cd5275"
+    },
+    {
+     "file": "circuits/QB3-t0-n16-swap01-c1.json",
+     "sha256": "7b25a6c3b1d709c0dd6d62b0fa8b945d5d1edfca302793805b500b4e678031ac"
+    },
+    {
+     "file": "circuits/QB3-t1-zero-swap01-c1.json",
+     "sha256": "8ab007efc2471e139c58c4b21c00fa0fe2813e6c22e35c776c253edea6525cbb"
+    },
+    {
+     "file": "circuits/QB9-t0-n16-as-is-c1.json",
+     "sha256": "2541b4c2d70d21d3c4f1fae83f419e809f879d7b6ec9c1aa8b2ea3ba5f5270b6"
+    },
+    {
+     "file": "circuits/QB9-t1-n24-swap01-c1.json",
+     "sha256": "cf3dbfa9c438709377018b8a0cd940dcd4978249d33fb89ccd25248d319ecc6d"
+    },
+    {
+     "file": "circuits/QB13-t1-zero-as-is-c1.json",
+     "sha256": "b1b9a80f89ba159c418fb7ba192a0dae3cff2d924a462e47154690c0bdc2ebc3"
+    },
+    {
+     "file": "circuits/QB3-t1-n16-as-is-c1.json",
+     "sha256": "f0c2952f9975f3883d8fd1a00ee7f95d97bb3fe858ced4950584d58c7dd02ba1"
+    },
+    {
+     "file": "circuits/QB13-t1-zero-swap01-c1.json",
+     "sha256": "a3fb1b70157914bfc6cee9f69417a7a75442d79187076af1dd7925ca73006605"
+    },
+    {
+     "file": "circuits/QB3-t0-n16-as-is-c1.json",
+     "sha256": "6fa9b2f30bb127d5fdadf2bb9b7a6353100b811b99ccb3ac77f8b1a6449b1a0d"
+    },
+    {
+     "file": "circuits/QB13-t0-n8-as-is-c1.json",
+     "sha256": "bce2f02be2d634946d764982a700cd170abb9de3cf382568b883811da7a33a22"
+    },
+    {
+     "file": "circuits/QB13-t0-n16-as-is-c1.json",
+     "sha256": "5a38087ad498d10e3916ab624518a8950fbbc830d549f349dd5123a2121005b0"
+    },
+    {
+     "file": "circuits/QB9-t0-n8-as-is-c1.json",
+     "sha256": "957a74bfa92649cb037d9241470ff80f283d2b3e994e1da9f70331cabda0e165"
+    },
+    {
+     "file": "circuits/QB9-t0-n24-as-is-c1.json",
+     "sha256": "7f5bdcf3e5f3359b889ce7cb2113e5a78fba762178eefa0d672087f64b710a0c"
+    },
+    {
+     "file": "circuits/QB9-t1-n8-swap01-c1.json",
+     "sha256": "554d0d3c01df909ba9d8742264fee07e0a78ada78fa7f0fbf069e337d28e3891"
+    },
+    {
+     "file": "circuits/QB13-t0-pulsed-as-is-c1.json",
+     "sha256": "f4d7dc9c71d423d10106b108f59a6811e18d8f936ed30169569f5e224fbcc8f5"
+    },
+    {
+     "file": "circuits/QB13-t1-n16-as-is-c1.json",
+     "sha256": "0c268d58855e1e6bf2f21265995ba54780bd2e5fe1fe9e2a93759a9aef0f36da"
+    },
+    {
+     "file": "circuits/QB9-t1-zero-as-is-c1.json",
+     "sha256": "488dd2f3ad2acce4fcd41678de3bc59fd0e0a6b724b02cb53e1aef59381124a0"
+    },
+    {
+     "file": "circuits/start1-as-is-c1.json",
+     "sha256": "be522ea0f82678e56823af6ca97dc88225c97477d1eff70b105fb73df3ff0955"
+    },
+    {
+     "file": "circuits/QB9-t0-n8-swap01-c1.json",
+     "sha256": "0cc7d4c0da4924dcc2e54d9f10bee0592477e266d96c70c951d5094d7df02908"
+    },
+    {
+     "file": "circuits/QB3-t0-n8-as-is-c1.json",
+     "sha256": "4976ad7d53e14785dfb83c44c52d8c5aef1bd7d8ead946cbf2bf3618274fb866"
+    },
+    {
+     "file": "circuits/QB13-t0-n16-swap01-c1.json",
+     "sha256": "e317a68fa61fea2d1bf1624dd4613887d765afce6a0582fed072ab240fd4e305"
+    },
+    {
+     "file": "circuits/QB13-t1-n16-swap01-c1.json",
+     "sha256": "6de646dd85b053fa7e350fe5519d86da3346ad89149defb7ee380649e1d291f5"
+    },
+    {
+     "file": "circuits/start1-swap01-c1.json",
+     "sha256": "6cb33800ad2d811a6d5ba69372d712bb2246fc8f28619fc6c5d79f589c46b9ec"
+    }
+   ],
+   "expected_seconds": 5.908,
+   "job": "loss",
+   "max_credits": {
+    "garnet": 6.0
+   },
+   "options": {
+    "active_reset_cycles": 1,
+    "calibration_set_id": {
+     "garnet": "7e0a2ceb-14e5-4a6f-aa82-072e9751a054"
+    },
+    "heralding_mode": "zeros"
+   },
+   "shots": 4000
+  }
+ ],
+ "prediction_sha256": "3c614b3548c847934b0fbdeaaacf9b133273cb2c96a5e742ddd6cb93787f953e",
+ "qcs": [
+  "garnet"
+ ],
+ "question": "How much of level 1 does the center QB8 of the first Garnet star lose at a CZ gate, and does it fall to level 0 or leave its two levels?",
+ "schema": "iqm-circuit-case-v1"
+}

@@ -1,0 +1,170 @@
+{
+ "calibration_set": "7e0a2ceb-14e5-4a6f-aa82-072e9751a054",
+ "cost": {
+  "adopted": {
+   "max_credits": 6.0
+  }
+ },
+ "decision": {
+  "decay": 0.004,
+  "greatest_leakage_in_the_set": 0.05,
+  "leak": 0.003,
+  "least_contrast_of_the_readout_in_the_job": 0.85,
+  "least_contrast_of_the_readout_in_the_set": 0.92,
+  "least_ones_after_the_swap_of_levels_1_and_2": 0.8,
+  "sigmas": 4.0
+ },
+ "expected": {
+  "either partner": "falls_to_0 and leaves together at least 0.008 a gate",
+  "partner in 1": "leak present"
+ },
+ "expected_runtime": 6.345,
+ "patch": [
+  "QB13",
+  "QB3",
+  "QB8",
+  "QB9"
+ ],
+ "plan": {
+  "kept": 0.6,
+  "rates": {
+   "T1 alone; the third level reads 1 in 0.6; scatter 0.004": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "T1 alone; the third level reads 1 in 0.6; scatter 0.015": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "T1 alone; the third level reads 1 in 0.92; scatter 0.004": {
+    "leak absent, fall absent": 1.0
+   },
+   "T1 alone; the third level reads 1 in 0.92; scatter 0.015": {
+    "leak absent, fall absent": 0.959,
+    "leak absent, fall undecided": 0.019,
+    "leak present, fall absent": 0.001,
+    "leak undecided, fall absent": 0.021
+   },
+   "falls and leaves at 0.006; the third level reads 1 in 0.6; scatter 0.004": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "falls and leaves at 0.006; the third level reads 1 in 0.6; scatter 0.015": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "falls and leaves at 0.006; the third level reads 1 in 0.92; scatter 0.004": {
+    "leak present, fall present": 1.0
+   },
+   "falls and leaves at 0.006; the third level reads 1 in 0.92; scatter 0.015": {
+    "leak present, fall present": 0.965,
+    "leak present, fall undecided": 0.006,
+    "leak undecided, fall present": 0.029
+   },
+   "falls at 0.013; the third level reads 1 in 0.6; scatter 0.004": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "falls at 0.013; the third level reads 1 in 0.6; scatter 0.015": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "falls at 0.013; the third level reads 1 in 0.92; scatter 0.004": {
+    "leak absent, fall present": 1.0
+   },
+   "falls at 0.013; the third level reads 1 in 0.92; scatter 0.015": {
+    "leak absent, fall present": 0.966,
+    "leak undecided, fall present": 0.034
+   },
+   "leaves at 0.005; the third level reads 1 in 0.6; scatter 0.004": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "leaves at 0.005; the third level reads 1 in 0.6; scatter 0.015": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "leaves at 0.005; the third level reads 1 in 0.92; scatter 0.004": {
+    "leak present, fall absent": 1.0
+   },
+   "leaves at 0.005; the third level reads 1 in 0.92; scatter 0.015": {
+    "leak absent, fall absent": 0.001,
+    "leak present, fall absent": 0.891,
+    "leak present, fall undecided": 0.019,
+    "leak undecided, fall absent": 0.073,
+    "leak undecided, fall undecided": 0.016
+   },
+   "leaves at 0.013; the third level reads 1 in 0.6; scatter 0.004": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "leaves at 0.013; the third level reads 1 in 0.6; scatter 0.015": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "leaves at 0.013; the third level reads 1 in 0.92; scatter 0.004": {
+    "leak present, fall absent": 1.0
+   },
+   "leaves at 0.013; the third level reads 1 in 0.92; scatter 0.015": {
+    "leak present, fall absent": 0.928,
+    "leak present, fall undecided": 0.072
+   },
+   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.6; scatter 0.004": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.6; scatter 0.015": {
+    "void: the third level reads too much like level 0": 1.0
+   },
+   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.92; scatter 0.004": {
+    "leak present, fall absent": 1.0
+   },
+   "leaves at 0.024, comes back at 0.17; the third level reads 1 in 0.92; scatter 0.015": {
+    "leak present, fall absent": 0.963,
+    "leak present, fall undecided": 0.037
+   }
+  },
+  "schema": "iqm-gate-loss-plan-v1",
+  "seed_source": {
+   "experiment": "qb8-gate-loss-garnet",
+   "flag": "PLAN_SEED",
+   "script": "scripts/iqm_gate_loss_case.py",
+   "sources": [
+    "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#907"
+   ]
+  },
+  "trials": 1000
+ },
+ "seed_source": {
+  "experiment": "qb8-gate-loss-garnet",
+  "flag": "SEED",
+  "script": "scripts/iqm_gate_loss_case.py",
+  "sources": [
+   "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#906"
+  ]
+ },
+ "seen": {
+  "circuits": 32,
+  "runs": [
+   "2026-12-25T183454Z-garnet-a5-kernel-link-check-garnet-check-a",
+   "2026-12-25T183907Z-garnet-a5-kernel-link-check-garnet-check-b"
+  ],
+  "schema": "iqm-gate-loss-seen-v1",
+  "share_of_the_variance": 0.82,
+  "wrong_share_per_gate": {
+   "QB8 ends in 1": [
+    -0.0308,
+    0.0139
+   ],
+   "QB8 in 0, partner in 1": [
+    0.0019,
+    0.0023
+   ],
+   "QB8 in 1, partner in 0": [
+    0.0134,
+    0.0023
+   ],
+   "both in 0": [
+    0.0,
+    0.0035
+   ],
+   "both in 1": [
+    0.018,
+    0.0035
+   ],
+   "constant": [
+    0.1322,
+    0.0171
+   ]
+  }
+ }
+}

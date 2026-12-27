@@ -4243,13 +4243,13 @@
     {
       "suite": "core",
       "cwd": ".",
-      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_neighbor_state_case.py check results/iqm/cases/qb8-neighbor-state-garnet",
-      "name": "core-iqm-neighbor-state-case",
+      "cmd": "\"$PYTHON\" -B -W error scripts/iqm_gate_loss_case.py check results/iqm/cases/qb8-gate-loss-garnet",
+      "name": "core-iqm-gate-loss-case",
       "seconds": 15.0,
       "replays": [
-        "results/iqm/cases/qb8-neighbor-state-garnet/cases.json",
-        "results/iqm/cases/qb8-neighbor-state-garnet/circuits",
-        "results/iqm/cases/qb8-neighbor-state-garnet/prediction.json"
+        "results/iqm/cases/qb8-gate-loss-garnet/cases.json",
+        "results/iqm/cases/qb8-gate-loss-garnet/circuits",
+        "results/iqm/cases/qb8-gate-loss-garnet/prediction.json"
       ]
     },
     {

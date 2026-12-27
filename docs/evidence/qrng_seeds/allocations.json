@@ -3849,17 +3849,17 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 906,
    "value": 60170,
-   "script": "scripts/iqm_neighbor_state_case.py",
+   "script": "scripts/iqm_gate_loss_case.py",
    "flag": "SEED",
-   "experiment": "qb8-neighbor-state-garnet"
+   "experiment": "qb8-gate-loss-garnet"
   },
   {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 907,
    "value": 51950,
-   "script": "scripts/iqm_neighbor_state_case.py",
+   "script": "scripts/iqm_gate_loss_case.py",
    "flag": "PLAN_SEED",
-   "experiment": "qb8-neighbor-state-garnet"
+   "experiment": "qb8-gate-loss-garnet"
   },
   {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
