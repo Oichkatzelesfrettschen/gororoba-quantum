@@ -251,6 +251,47 @@ def per_qubit(rows: list[Any], kind: str, run: str | None = None) -> dict[int, d
     return {q: slope(c) for q, c in sorted(by.items()) if np.all(c[1].sum() > c[1])}
 
 
+def strata_rows(job: dict[str, Any]) -> list[tuple[str, float, str, int, np.ndarray]]:
+    """Adjacent pairs below 34 us, one row each: class, share of ones of the predecessor, run, qubit, cell."""
+    pubs = job["pubs"]
+    data = [load_columns(job["run"], job["job"], p) for p in pubs]
+    out = []
+    for i, later in enumerate(pubs[1:]):
+        gap = job["rep_delay_us"] + later["circuit_us"]
+        if later["layered"] or gap >= 34:
+            continue
+        for q, read in pubs[i]["final"].items():
+            if q in later["first"]:
+                cells: Cells = {}
+                x = bit(data[i], read)
+                accumulate(cells, ("", 0, 0), x, bit(data[i + 1], later["first"][q]), 0, job["slot_us"])
+                out.append((read[2].upper(), float(x.mean()), job["run"], int(q), cells[("", 0, 0)]))
+    return out
+
+
+def strata(jobs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Exploratory, added after a review: class P by its share of ones, and the qubits that carry class G."""
+    rows = [row for part in ordered_map(strata_rows, jobs, min_items=2) for row in part]
+    weight: dict[tuple[str, int], float] = collections.defaultdict(float)
+    for kind, _, run, q, cell in rows:
+        if kind == "G":
+            weight[run, q] += float(cell[1].sum())
+    top = sorted(weight, key=lambda k: -weight[k])[:5]
+    groups = {
+        "P_ones_below_0.2": [r for r in rows if r[0] == "P" and r[1] < 0.2],
+        "P_ones_0.2_to_0.8": [r for r in rows if r[0] == "P" and 0.2 <= r[1] <= 0.8],
+        "P_ones_above_0.8": [r for r in rows if r[0] == "P" and r[1] > 0.8],
+        "G": [r for r in rows if r[0] == "G"],
+        "G_without_top_5_qubit_runs": [r for r in rows if r[0] == "G" and (r[2], r[3]) not in top],
+    }
+    out: dict[str, Any] = {}
+    for name, chosen in groups.items():
+        total = sum((r[4] for r in chosen), np.zeros((2, BLOCKS)))
+        out[name] = {"pairs": len(chosen), "numerator": round(float(total[0].sum()), 1), **slope(total)}
+    out["G_share_of_top_5_qubit_runs"] = round(sum(weight[k] for k in top) / sum(weight.values()), 4)
+    return out
+
+
 def wrap_matched(rows: list[Any], kind: str) -> dict[str, Any] | None:
     """Exploratory, added after the outcomes: wrap pairs against adjacent pairs on the same qubit and run."""
     wrap = kind + "W"
@@ -359,6 +400,7 @@ def build_result() -> dict[str, Any]:
         "inventory_sha256": hashlib.sha256((HERE / "inventory.json").read_bytes()).hexdigest(),
         "classes": classes,
         "controls": controls(classes["all"]),
+        "exploratory_strata": strata(jobs),
         "exploratory_wrap_matched": {k: wrap_matched(rows, k) for k in ("G", "P")},
         "fits": fits,
         "matched_G_P": difference,

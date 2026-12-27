@@ -5,8 +5,10 @@
 | agy, tier T2 | f86b99af8 | revise |
 | opencode iceman-contributor-free | 535aaf04a | revise |
 | opencode beam-contributor | 535aaf04a | revise |
+| agy, tier T3 | 41aabc8f8 | revise |
+| opencode iceman-contributor-free (`auto-t3`) | 41aabc8f8 | revise |
 
-All three reproduced the three JSON files and the tests.
+Every reader reproduced the three JSON files and the tests.
 
 | Finding | Disposition |
 |---|---|
@@ -15,5 +17,15 @@ All three reproduced the three JSON files and the tests.
 | Pairs into layered circuits are left out without a word | fixed: README, 398 of 2,351 circuits |
 | Two sentences on the failed wrap control read past the recorded rule | fixed: one moved under the exploratory heading, one removed from `REPORT.md` |
 | The synthetic study leaves out unequal readout errors, unequal qubits and fast drift | fixed: stated as untested |
-| Figures of the deciding case: 46 s, 0.0055, 776 ones, 5 standard errors | fixed: 47 s, 0.006, a denominator of 776, and 3.4 to 4.4 with both errors |
+| Figures of the deciding case: 46 s, 0.0055, 776 ones, 5 standard errors | fixed: 47 s, 0.006, a denominator of 777, and 3.4 to 4.4 with both errors |
 | The jackknife carries shot noise alone; the shift wraps at the ends of a job | boundary: the first is stated in the table heading, the second touches a few shots of thousands |
+| Class P holds reads that an x and an x return to ground; they carry 71 percent of its numerator, so the G and P contrast measures a mixture | fixed: recomputed from the raw records, added to `result.json` as `exploratory_strata`, and the contrast is withdrawn as a lead; the recorded estimator and verdict stay |
+| Class G rests on few qubit-runs | fixed: stated, with the slope without the top five |
+| The shifted baseline leaves lines near 30 and 60 Hz on slots of milliseconds | fixed: stated |
+| One run was read before by an analysis that joins circuits, against `prediction.md`, and holds most of wrap G | fixed: stated in the README; the committed prediction keeps its bytes |
+| The README changed the drift hypothesis and dropped readout errors | fixed: all hypotheses of `prediction.md` are named |
+| The other-qubit rule fails at 261 us | fixed: stated |
+| 47 s is slot time and leaves out the overhead of each job | fixed |
+| "Twelve" runs against eleven prefixes | fixed: one prefix names two runs |
+| Pairs into layered circuits stand in the counts of `inventory.json`; a second read does not mark a circuit as layered; twirled jobs are not rejected | boundary: `analyze.py` drops the first, the second concerns one circuit, and the twirled jobs yield no pair |
+| A garbled sentence in `REPORT.md`; no link to this record | fixed |

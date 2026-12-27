@@ -8,7 +8,7 @@ shot-noise standard errors. They do not, in either class, so no mechanism is rej
 ## Records
 
 `inventory.json` (`inventory.py`) holds 56 jobs outside the twelve state-preparation runs
-of the exploratory read: 44 distinct slots, rounded to 1 us, from 0.1 to 32 ms. One job (6 qubits, 97.87 us)
+of the exploratory read (eleven prefixes in `inventory.json`, one of which names two runs): 44 distinct slots, rounded to 1 us, from 0.1 to 32 ms. One job (6 qubits, 97.87 us)
 has a slot below 250 us, with arms prep0 and remeasure; no job holds the x_history arm.
 The usable spacing is between circuits i and i+1 of one shot.
 
@@ -35,7 +35,8 @@ Class G has a ground-read predecessor, class P a driven one; z is the next groun
 | Same circuit, next shot | 0.0005 (0.0003) | 0.0012 (0.0006) |
 
 On 357 qubit and run pairs that hold both classes, G is 0.257 and P is 0.016, a difference
-of 0.241 (0.001). The same-circuit, other-qubit and shuffled-order controls pass. The wrap
+of 0.241 (0.001). At 31 us the same-circuit, other-qubit and shuffled-order controls pass; at 261 us the slopes
+are near 0 and the other-qubit rule fails in both classes. The wrap
 control fails as recorded. The 1 ms floor that `prediction.md` sets for the same-circuit
 control entered `analyze.py` after the outcomes: over all slots it reads 0.0005, over slots of
 at least 1 ms 0.0005, and it passes either way.
@@ -45,6 +46,19 @@ Exploratory, read after the outcomes and resting on no recorded rule:
 - The wrap control compares pooled slopes, and two sets of adjacent pairs also differ by more
   than 3 standard errors (G below 34 us, 0.253 on all jobs and 0.320 on the fresh ones, which
   overlap), so its failure does not show that the order is wrong.
+- Class P mixes three populations. `classify` calls a read driven when any gate that can move
+  the qubit came before it, so an x followed by an x counts as driven although it returns the
+  qubit to ground. By the share of ones of the predecessor, the slope is 0.555 (0.003) below
+  0.2 (48 pairs, 71 percent of the numerator of P), 0.0041 (0.0001) between 0.2 and 0.8, and
+  -0.0064 (0.0006) above 0.8. The slope of P, its fit and the G minus P difference therefore
+  measure this mixture.
+- Class G rests on few qubits: five qubit-runs hold 41 percent of its denominator, and
+  without them its slope is 0.139 (0.001).
+- One run, 2026-10-27T204605, was read before: `../ibm/a4_lag1_memory.json` joins its last circuit
+  to its first one shot later, against the statement in `prediction.md` that no analysis did.
+  It holds 72 percent of the denominator of wrap G.
+- The shift of at least 2 ms removes slow drift. On jobs with slots of milliseconds it leaves, and
+  can enlarge, lines near 30 and 60 Hz, which `../ibm/REPORT.md` found on this device.
 - Wrap G is positive (0.160, standard error 0.006) and the same-circuit next shot reads 0.0005,
   as column-wise order predicts. A directional order rule needs fresh records.
 - Matched on qubit and run, wrap minus adjacent is 0.10 (0.012) in G on 4 qubit-runs and
@@ -70,26 +84,26 @@ list needs in class G. Per-qubit lifetimes are not identified.
 
 ## What the data leave
 
-All four stay open: level-1 excitation with an imperfect reset, leakage to level 2,
-readout excitation, and drift faster than 2 ms. The G to P contrast is the lead a new
-acquisition can test: under column-wise order, a ground read of 1 predicts the next far
-more strongly than a driven read of 1. That reading is a hypothesis.
+Every hypothesis of `prediction.md` stays open: level-1 excitation with an imperfect reset,
+leakage to level 2, readout errors alone and drift, slow or fast. The difference between
+class G and class P is no lead, since ground-returning reads inside class P give the larger slope.
+What remains is that reads near ground on a few qubits, qubit 58 first, are followed by an
+excess of ones 31 us later.
 
 ## A case that decides it
 
 One circuit per job, so the slot is the gap and each shot holds one measurement. Arms:
 ground read; x then read (prepared 1); read then x (x_history). Repetition delays set
-gaps of 32, 64, 128 and 256 us, and 12 jobs at 32,768 shots hold about 47 s of repetition delay.
+gaps of 32, 64, 128 and 256 us, and 12 jobs at 32,768 shots hold about 47 s of slots, repetition delay and circuit together, before the overhead of each job.
 
 The error of one qubit's ground slope is set by its count of ground ones. Near a slope of
-0.25, and at the denominator of 776 per 32,768 shots (its ones times the fraction of zeros) that qubit 147 gave in the short-slot job, it is
+0.25, and at the denominator of 777 per 32,768 shots (its ones times the fraction of zeros) that qubit 147 gave in the short-slot job, it is
 about 0.016 (0.006 at 262,144 shots); a qubit with fewer ones has a larger error. The
 deciding quantities are:
 
 - the sign of x_history at 32 us: negative for level 1 surviving the reset, positive for a
   level 2 population under a reset that clears level 1 (`synthetic.json`, `arm_covariance`);
-- ground against prepared 1 on one qubit: a contrast of the pooled size, 0.25 against 0.013,
-  is about 15 standard errors at 32,768 shots;
+- ground against prepared 1 on one qubit, each from its own circuit, so no class is mixed;
 - the decay from 32 to 128 us: from 0.25, a lifetime of 95 us gives 0.091 and one of
   250 us gives 0.170, about 5 standard errors apart at 32,768 shots with the 32 us slope
   taken as known, and 3.4 to 4.4 with its own error included.
