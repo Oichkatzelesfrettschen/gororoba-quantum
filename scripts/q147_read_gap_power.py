@@ -5,7 +5,7 @@ Claim: probability that each decision rule of docs/evidence/q147-read-gap/predic
 planted answer. Part W is two reads in one circuit, simulated as independent shots. Part B is one
 circuit per job, simulated as a two-state Markov chain over consecutive shots and read through the
 jackknifed lag estimator. Planted values are planning inputs taken from retained records.
-Seed: value 502 of docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json; each cell, arm and time
+Seed: value 503 of docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json; each cell, arm and time
 takes its own child of that seed.
 
     python scripts/q147_read_gap_power.py --out docs/evidence/q147-read-gap/power.json | --check ... | --self-test
@@ -25,12 +25,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gororoba_quantum"))
 from parallel import ordered_map  # noqa: E402
 
-SEED = 3072
+SEED = 35597
 REPLICATES = 400
 BLOCKS = 32
 SHOTS_W = 16384
 SHOTS_B = 32768
-TAUS = (0.0, 32.0, 128.0, 384.0)
+TAUS = (0.0, 4.0, 32.0, 128.0, 384.0)
+TAU_X = 4.0  # delay of arm F between the first read and the x
 GAPS = (32.0, 64.0, 128.0, 256.0)
 E10, E01 = 0.005, 0.01
 K_GRID = np.concatenate([np.linspace(-0.002, 0.02, 1101), np.geomspace(0.0201, 3.0, 400)])
@@ -61,14 +62,14 @@ def read_one_law(cell: dict[str, Any], tau: float) -> tuple[float, float]:
 
 
 def flipped_law(cell: dict[str, Any]) -> float:
-    """P(m2=1 | m1=1) of arm F at tau = 0.
+    """P(m2=1 | m1=1) of arm F, its x TAU_X after the first read.
 
     The class that read 1 holds a carrier fraction k; level 1 is moved by the x, so its second read
     is the complement. A carrier the x does not address still reads 1, and the misread ground beside
     it is flipped to 1.
     """
     c = 1.0 - E01 - E10
-    carrier = (read_one_law(cell, 0.0)[0] - E10) / c
+    carrier = (read_one_law(cell, TAU_X)[0] - E10) / c
     if cell["level"] == 1:
         return E10 + c * (1.0 - carrier)
     return 1.0 - E01
@@ -93,9 +94,16 @@ def flipped_sign(rng: np.random.Generator, cell: dict[str, Any]) -> np.ndarray:
         # The floor keeps the error finite when every draw of a class agrees.
         return (p - 0.5) / np.sqrt(np.maximum(p * (1 - p), 1.0 / n1) / n1)
 
-    admitted = z(read_one_law(cell, 0.0)[0]) > 3
+    admitted = z(read_one_law(cell, TAU_X)[0]) > 3
     flipped = z(flipped_law(cell))
     return np.where(admitted & (flipped > 3), 1, np.where(admitted & (flipped < -3), -1, 0))
+
+
+def planted_sign(cell: dict[str, Any]) -> int:
+    """The sign a correct rule returns; 0 where Part W's class reads near ground when the x plays."""
+    if cell["part"] == "W" and read_one_law(cell, TAU_X)[0] <= 0.5:
+        return 0
+    return -1 if cell["level"] == 1 else 1
 
 
 def chain(rng: np.random.Generator, cell: dict[str, Any], gap: float, flipped: bool) -> np.ndarray:
@@ -214,7 +222,8 @@ def evaluate(task: tuple[int, str]) -> dict[str, Any]:
         pairs = [slope(row, float(times[0])) for row in chain(rng, cell, float(times[0]), True)]
         flipped, flipped_error = np.array(pairs).T
         sign = np.where(flipped / flipped_error > 3, 1, np.where(flipped / flipped_error < -3, -1, 0))
-    sign_ok = present & (sign == (-1 if cell["level"] == 1 else 1))
+    expected = planted_sign(cell)
+    sign_ok = present & (sign == expected)
     verdicts = [
         lifetime(times, value[:, r], error[:, r], cell["t1"]) if present[r] else "none" for r in range(REPLICATES)
     ]
@@ -224,6 +233,7 @@ def evaluate(task: tuple[int, str]) -> dict[str, Any]:
         "planted": {k: (None if v == math.inf else v) for k, v in cell.items()},
         "presence": float(present.mean()),
         "sign": float(sign_ok.mean()),
+        "expected_sign": expected,
         "expected_lifetime_verdict": truth,
         "lifetime": {v: verdicts.count(v) / REPLICATES for v in sorted(set(verdicts))},
         "correct_lifetime": verdicts.count(truth) / REPLICATES,
@@ -234,7 +244,7 @@ def build_result() -> dict[str, Any]:
     cells = ordered_map(evaluate, list(enumerate(CELLS)), min_items=1)
     return {
         "schema": "q147-read-gap-power-v1",
-        "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#502",
+        "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#503",
         "replicates": REPLICATES,
         "shots": {"W": SHOTS_W, "B": SHOTS_B},
         "times_us": {"W": TAUS, "B": GAPS},
@@ -249,6 +259,9 @@ def self_test() -> None:
     for level, expected in ((1, -1), (2, 1)):
         signs = flipped_sign(np.random.default_rng([SEED, len(CELLS), level]), {**carriers, "level": level})
         require(bool((signs == expected).all()), f"level {level} must read sign {expected}")
+    ringdown = CELLS["w_q147_ringdown"]
+    require(planted_sign(ringdown) == 0 and planted_sign(carriers) == -1, "planted signs")
+    require(not flipped_sign(np.random.default_rng([SEED, len(CELLS), 4]), ringdown).any(), "ring-down has no sign")
     mostly_misread = {**carriers, "d": 0.2}
     require(not flipped_sign(np.random.default_rng([SEED, len(CELLS), 3]), mostly_misread).any(), "no sign verdict")
     times = np.array(GAPS)

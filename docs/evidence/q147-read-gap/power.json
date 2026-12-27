@@ -4,6 +4,7 @@
    "cell": "w_q147_level1",
    "correct_lifetime": 1.0,
    "expected_lifetime_verdict": "t1_scale",
+   "expected_sign": -1,
    "lifetime": {
     "t1_scale": 1.0
    },
@@ -20,11 +21,12 @@
   },
   {
    "cell": "w_q147_t175",
-   "correct_lifetime": 0.9975,
+   "correct_lifetime": 0.995,
    "expected_lifetime_verdict": "shorter",
+   "expected_sign": 1,
    "lifetime": {
-    "shorter": 0.9975,
-    "t1_scale": 0.0025
+    "shorter": 0.995,
+    "t1_scale": 0.005
    },
    "planted": {
     "d": 0.77,
@@ -39,12 +41,11 @@
   },
   {
    "cell": "w_q147_ringdown",
-   "correct_lifetime": 0.3325,
+   "correct_lifetime": 1.0,
    "expected_lifetime_verdict": "shorter",
+   "expected_sign": 0,
    "lifetime": {
-    "shorter": 0.3325,
-    "t1_scale": 0.0025,
-    "unresolved": 0.665
+    "shorter": 1.0
    },
    "planted": {
     "d": 0.77,
@@ -61,6 +62,7 @@
    "cell": "w_q147_flat",
    "correct_lifetime": 1.0,
    "expected_lifetime_verdict": "no_decay",
+   "expected_sign": 1,
    "lifetime": {
     "no_decay": 1.0
    },
@@ -79,6 +81,7 @@
    "cell": "b_q58_level1",
    "correct_lifetime": 1.0,
    "expected_lifetime_verdict": "t1_scale",
+   "expected_sign": -1,
    "lifetime": {
     "t1_scale": 1.0
    },
@@ -97,6 +100,7 @@
    "cell": "b_q58_half",
    "correct_lifetime": 1.0,
    "expected_lifetime_verdict": "t1_scale",
+   "expected_sign": -1,
    "lifetime": {
     "t1_scale": 1.0
    },
@@ -113,11 +117,12 @@
   },
   {
    "cell": "b_q62_level1",
-   "correct_lifetime": 0.9975,
+   "correct_lifetime": 0.9825,
    "expected_lifetime_verdict": "t1_scale",
+   "expected_sign": -1,
    "lifetime": {
-    "t1_scale": 0.9975,
-    "unresolved": 0.0025
+    "t1_scale": 0.9825,
+    "unresolved": 0.0175
    },
    "planted": {
     "d": 0.54,
@@ -132,13 +137,13 @@
   },
   {
    "cell": "b_q147_055",
-   "correct_lifetime": 0.0275,
+   "correct_lifetime": 0.0375,
    "expected_lifetime_verdict": "t1_scale",
+   "expected_sign": -1,
    "lifetime": {
-    "no_decay": 0.0125,
-    "none": 0.0025,
-    "t1_scale": 0.0275,
-    "unresolved": 0.9575
+    "no_decay": 0.0075,
+    "t1_scale": 0.0375,
+    "unresolved": 0.955
    },
    "planted": {
     "d": 0.055,
@@ -148,16 +153,17 @@
     "t": 350.0,
     "t1": 350.0
    },
-   "presence": 0.9975,
-   "sign": 0.9975
+   "presence": 1.0,
+   "sign": 1.0
   },
   {
    "cell": "b_q147_008",
    "correct_lifetime": 0.0,
    "expected_lifetime_verdict": "t1_scale",
+   "expected_sign": -1,
    "lifetime": {
-    "none": 0.9775,
-    "unresolved": 0.0225
+    "none": 0.99,
+    "unresolved": 0.01
    },
    "planted": {
     "d": 0.008,
@@ -167,8 +173,8 @@
     "t": 350.0,
     "t1": 350.0
    },
-   "presence": 0.0225,
-   "sign": 0.0025
+   "presence": 0.01,
+   "sign": 0.0
   }
  ],
  "readout": {
@@ -177,7 +183,7 @@
  },
  "replicates": 400,
  "schema": "q147-read-gap-power-v1",
- "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#502",
+ "seed": "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json#503",
  "shots": {
   "B": 32768,
   "W": 16384
@@ -191,6 +197,7 @@
   ],
   "W": [
    0.0,
+   4.0,
    32.0,
    128.0,
    384.0

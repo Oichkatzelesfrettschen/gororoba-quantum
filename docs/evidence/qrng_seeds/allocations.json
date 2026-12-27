@@ -5,9 +5,9 @@
   {
    "path": "scripts/q147_read_gap_power.py",
    "name": "SEED",
-   "value": 3072,
+   "value": 35597,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
-   "index": 502
+   "index": 503
   },
   {
    "path": "scripts/msq_screen_null.py",

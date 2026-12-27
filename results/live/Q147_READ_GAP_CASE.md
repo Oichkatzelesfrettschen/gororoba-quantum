@@ -39,14 +39,20 @@ smaller. No pooled slope enters a verdict.
 ## Arms, times and shots
 
 Part W, two reads inside one circuit. The number of measurements is two in every circuit and the statistic is formed
-inside one shot, so no circuit order enters. Five circuits without feed-forward, each on all six qubits in one PUB,
+inside one shot, so no circuit order enters. Six circuits without feed-forward, each on all six qubits in one PUB,
 16384 shots, repetition delay 20 us, in two jobs: N is static, and F puts a gate after a measurement, which
 `local_compute.is_dynamic` classifies dynamic.
 
 | Circuit | Steps | Times tau |
 | --- | --- | --- |
-| N | measure, delay tau, measure | 0, 32, 128, 384 us |
-| F | measure, x, measure | 0 |
+| N | measure, delay tau, measure | 0, 4, 32, 128, 384 us |
+| F | measure, delay, x, measure | 4 us before the x |
+
+Arm F waits before its x. A ring-down of the readout resonator leaves photons that shift the qubit frequency while
+they last, so an x that follows the read at once can fail and read as a carrier the x does not move. No linewidth is
+published for Heron r2; the values for other devices put the photon life under 0.1 us (inference, from
+[the readout resonator note](../../docs/notes/ibm_quantum/heron-r2-readout-resonator.md)). The delay of 4 us is long
+against that and short against a T1 of 350 us, and arm N at 4 us is its control.
 
 Part B, across the reset. One circuit per job, one measurement per shot, the gap set by the repetition delay: the
 `state-prep-control` arms `prep0` and `x_history`, each alone in its job, at gaps of 32, 64, 128 and 256 us
@@ -71,15 +77,17 @@ read fraction, s the survival of one read (and reset) and T the lifetime:
 
 The thresholds are those of [prediction.md](../../docs/evidence/q147-read-gap/prediction.md), committed before any
 power was computed, with its recorded revision of the Part W sign rule. Presence D / se > 3; the lifetime interval from
-`A exp(-k t)` over the four times. Part B sign: D / se of `x_history` at 32 us below -3 reads level 1 carries, above +3
-a carrier the x does not move. Part W sign: only when `P(m2=1|m1=1)` of N at tau = 0 exceeds 0.5 by 3 se,
+`A exp(-k t)` over the times of the arm (five in Part W, four in Part B). Part B sign: D / se of `x_history` at 32 us below -3 reads level 1 carries, above +3
+a carrier the x does not move. Part W sign: only when `P(m2=1|m1=1)` of N at tau = 4 us exceeds 0.5 by 3 se,
 `F1 = P(m2=1|m1=1)` of arm F below 0.5 by 3 se reads level 1 carries and above 0.5 by 3 se a carrier the x does not
-move.
+move. The x of Part B follows its read with no delay (the `x_history` arm has none), so a positive Part B sign rejects
+level 1 only when arm F on the same qubit reads the same.
 
 | Outcome, per qubit | Rejects |
 | --- | --- |
 | level 1 by the sign rule, T on the T1 scale | a level-2 population and a persistent readout fault as the carrier |
 | a carrier the x does not move | level-1 excitation as the carrier |
+| Part W present at 0, no sign verdict because the class reads near ground at 4 us | nothing about the level; the lifetime verdict carries the outcome |
 | T shorter than 0.6 T1 | decay of a level-1 population; a ring-down of the readout resonator or a level of shorter life stays |
 | no decay on the T1 scale | any state decaying on the T1 scale |
 | Part W present and Part B absent | a carrier that survives the reset and repetition delay |
@@ -92,40 +100,40 @@ them and is not part of this case.
 
 From [power.json](../../docs/evidence/q147-read-gap/power.json)
 (`scripts/q147_read_gap_power.py`, 400 replicates per cell, planted values, independent readout errors 0.005 and 0.01,
-one carried state per qubit):
+one carried state per qubit, seed value 503 of the draw):
 
-| Cell | Presence | Sign | Correct lifetime verdict |
+| Cell | Presence | Correct sign outcome | Correct lifetime verdict |
 | --- | --- | --- | --- |
-| W q147, level 1, T = 350 us | 1.00 | 1.00 | 1.00 |
-| W q147, T = 175 us | 1.00 | 1.00 | 1.00 |
-| W q147, T = 2 us | 1.00 | 1.00 | 0.33 (0.67 unresolved) |
-| W q147, flat | 1.00 | 1.00 | 1.00 |
+| W q147, level 1, T = 350 us | 1.00 | 1.00 (level 1 carries) | 1.00 |
+| W q147, T = 175 us | 1.00 | 1.00 (x does not move) | 1.00 (0.995) |
+| W q147, T = 2 us | 1.00 | 1.00 (no verdict) | 1.00 |
+| W q147, flat | 1.00 | 1.00 (x does not move) | 1.00 |
 | B q58, slope 0.69 | 1.00 | 1.00 | 1.00 |
 | B q58, slope 0.345 | 1.00 | 1.00 | 1.00 |
-| B q62, slope 0.54 | 1.00 | 1.00 | 1.00 |
-| B q147, slope 0.055 | 1.00 | 1.00 | 0.03 |
-| B q147, slope 0.008 | 0.02 | 0.00 | 0.00 |
+| B q62, slope 0.54 | 1.00 | 1.00 | 0.98 |
+| B q147, slope 0.055 | 1.00 | 1.00 | 0.04 |
+| B q147, slope 0.008 | 0.01 | 0.00 | 0.00 |
 
-The first power record planted a wrong baseline in arm F and its sign rule could not fail; `prediction.md` keeps that
-rule beside its replacement, and this table comes from a fresh seed. Two predictions missed. A 2 us ring-down leaves nothing at 32 us, so the fitted rate has no upper bound and the rule
-reads it as unresolved in 0.67 of replicates; a time between 0 and 32 us would resolve it, and the four times stay as
-recorded. q147's presence power at slope 0.055 and ground-read fraction 0.024 is 1.00 against 0.5 to 0.9 predicted. Part B gives q147 no lifetime
-verdict, and at 0.008 no verdict at all; q147's question is answered by Part W. The cells B q147 and q58 plant one
-level-1 carrier; a level-1 carrier that survived the reset would also raise the `x_history` read fraction far above
-`prep0`'s, which the retained runs do not show (q58: 0.086 against 0.075), an exploratory reading that this case
-replaces with a fresh one.
+Every W prediction of the 4 us revision in `prediction.md` holds. The Part B predictions hold except one: q147's
+presence power at slope 0.055 and ground-read fraction 0.024 is 1.00 against 0.5 to 0.9 predicted. Two earlier records
+stay in the history: the first planted a wrong baseline in arm F, so its sign rule could not fail, and the four-time
+record left the 2 us ring-down unresolved in 0.67 of replicates. A decay much faster than 1 us leaves nothing at 4 us
+and still reads unresolved. Part B gives q147 no lifetime verdict, and at 0.008 no verdict at all; q147's question is
+answered by Part W. The cells B q147 and q58 plant one level-1 carrier; a level-1 carrier that survived the reset would
+also raise the `x_history` read fraction far above `prep0`'s, which the retained runs do not show (q58: 0.086 against
+0.075), an exploratory reading that this case replaces with a fresh one.
 
 ## Seconds
 
 By arithmetic, not from a planner: Part W, 16384 shots times the sum over circuits of (tau + two reads of 2.18 us +
-20 us), 11 s, plus 2.3 s for each of two jobs; Part B, 32768 shots times 2 arms times 480 us, 31 s, plus 2.3 s for each of
-eight jobs. Total about 65 QPU s of the 600 s rolling window of the default account. The 2.18 us read is the
+20 us, plus the 4 us before the x of arm F), 11 s, plus 2.3 s for each of two jobs; Part B, 32768 shots times 2 arms times 480 us, 31 s, plus 2.3 s for each of
+eight jobs. Total about 66 QPU s of the 600 s rolling window of the default account. The 2.18 us read is the
 2026-10-27 snapshot's value.
 
 ## What is missing before a submit
 
 1. Part W has no constructor. `state_prep_circuit` builds `measure, measure` with no delay or middle x, so Part W
-   needs two new arms with a delay parameter, their contracts and tests, in a change that passes the gates of a
+   needs two new arms with a delay parameter (before the second read in N, before the x in F), their contracts and tests, in a change that passes the gates of a
    `live_run.py` change.
 2. The analysis entry that reads run directories: `scripts/q147_read_gap_power.py` holds the estimator (`slope`) and
    the rule (`lifetime`), and no loader of raw shots.
