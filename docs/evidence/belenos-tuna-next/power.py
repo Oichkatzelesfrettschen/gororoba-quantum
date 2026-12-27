@@ -21,9 +21,11 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
 
 import qd_belenos_mesh as mesh  # noqa: E402
+
+import parallel  # noqa: E402
 
 RECORD = Path(__file__).with_name("result.json")
 RUN = ROOT / "results/quandela/runs/2026-12-22T205956Z-qpu_belenos-belenos_input_override-override"
@@ -86,7 +88,8 @@ def power(rate: float, offset: float, coherent: bool, shares: int = COPIES) -> f
     total = 0.0
     for phase in phases:
         signal = sum(w * lost(n, rate, phase) for n, w in zip(DEPTHS, weights(), strict=True))
-        total += cdf(abs(signal) / error - THRESHOLD)
+        # Both tails of the rule, so a loss of zero gives the false positive.
+        total += cdf(signal / error - THRESHOLD) + cdf(-signal / error - THRESHOLD)
     return total / len(phases)
 
 
@@ -127,6 +130,12 @@ def amplitudes(arch: list[Any], source: int, coupler: int = -1, shift: float = 0
     return psi
 
 
+def slope(item: tuple[list[Any], int, int]) -> Any:
+    """The derivative of the output amplitudes with respect to one coupler angle."""
+    elements, source, k = item
+    return (amplitudes(elements, source, k, STEP) - amplitudes(elements, source, k, -STEP)) / (2 * STEP)
+
+
 def belenos() -> list[dict[str, Any]]:
     """For each distinct served mesh of the retained job: the light its coupler error puts outside the two lit modes,
     to second order, and how far two readings of that pattern lie apart if the error recurs or is drawn anew."""
@@ -144,13 +153,8 @@ def belenos() -> list[dict[str, Any]]:
         ideal = np.abs(amplitudes(elements, source)) ** 2
         dim = [int(k) for k in np.argsort(ideal)[:-2]]
         couplers = sum(1 for kind, _, _ in elements if kind == "bs")
-        derivative = np.stack(
-            [
-                (amplitudes(elements, source, k, STEP) - amplitudes(elements, source, k, -STEP))[dim] / (2 * STEP)
-                for k in range(couplers)
-            ],
-            axis=1,
-        )
+        slopes = parallel.ordered_map(slope, [(elements, source, k) for k in range(couplers)])
+        derivative = np.stack(slopes, axis=1)[dim]
         g = ROUGHNESS**2 * derivative @ derivative.conj().T
         h = ROUGHNESS**2 * derivative @ derivative.T
         mean = ideal[dim] + np.real(np.diag(g))

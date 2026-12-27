@@ -67,8 +67,9 @@ pulse set needs a two-qutrit check before the case is built (**assumed** below).
 
 **Prediction.** In at least one pulsed setting (4-1 alone, or the three couplers together) the center loses 0.007 or
 more a gate beyond the wait setting. **Control:** the wait setting. The three-coupler setting does not name a coupler.
-**Falsifier:** both pulsed settings read under 3 standard errors in a job that is not void; losses of 0.007 and more
-with a partner in 1 are then refuted for this star and day, at the power below. **Void:** the center's prepared-1
+**Falsifier:** in both pulsed settings the loss plus 3 standard errors
+stays below 0.007, in a job that is not void. A loss that is only undetected leaves the question open. With the errors
+of the table this needs an offset near 0.015; at 0.03 it seldom refutes one, even when the gates lose nothing. **Void:** the center's prepared-1
 reading under 0.8, or a scatter between copies above 0.05.
 
 **Power** (**computed**; normal approximation, detection at 3 errors, false positive 0.0027 a test and up to 0.0054 for the two; the offset is an

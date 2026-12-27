@@ -3869,6 +3869,14 @@
    "experiment": "qb8-gate-loss-garnet"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 910,
+   "value": 36416,
+   "script": "tests/test_belenos_tuna_next_power.py",
+   "flag": "DRAW",
+   "experiment": "belenos-tuna-next-power-test"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-27T174522Z.json",
    "index": 0,
    "value": 46173,
