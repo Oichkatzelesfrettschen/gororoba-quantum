@@ -248,6 +248,42 @@ record of their own, the fifth and sixth reads of [PREDICTION.md](PREDICTION.md)
 peaks draw their score from the last third of the first orbit more than injected sources do, and what the score
 of a source and the spread of the null become without that third.
 
+## The spread of a frame in time (exploratory)
+
+No record precedes this read. Four readers of the review asked which bins carry the excess of the fourth read.
+[frame_spread.py](frame_spread.py) run prepares a core as the search does and writes, for each bin, the spread s_t
+of the frame by which the search divides the bin before the clip, and the spread of the clipped score; its lines
+for five cores are in [tables/frame-spread.jsonl](tables/frame-spread.jsonl), and `table --check` recomputes
+[tables/frame-spread.tsv](tables/frame-spread.tsv) and
+[tables/frame-spread-cores.tsv](tables/frame-spread-cores.tsv). Evidence class: measured, RTX 4070 Ti, five cores
+of three CCDs (camera 3 CCD 2 cores 3,4 and 0,7; camera 1 CCD 4 core 3,4; camera 1 CCD 3 cores 0,4 and 5,4). Five
+cores are a sample and no census of a CCD.
+
+- **The excess is a ramp over the last day of the first orbit.** The spread of a frame is flat at 0.94 to 1.06
+  through the sector and rises over the last 9 to 13 bins of the first orbit, from TJD 1826.5 to 1827.97, to 5, 8,
+  8, 10 and 25 times its median. The summary of sector 19 at the archive states "an increase in the background
+  levels at the end of each orbit due to the Earth" (HEASARC, sector 19 summary, read 2026-12-27); the first orbit
+  of the sector is orbit 45, 2019-11-28 to 2019-12-10. The end of the second orbit shows a rise of a fifth at most
+  in these cores, and its last bins hold no weight.
+- **The score of the search does not carry the ramp as noise.** The clipped score has a spread of 0.845 to 0.859
+  in every segment of every core read. The division by s_t does what the first reader said of it: the excess of
+  the fourth read is in the flux and not in the noise of the score.
+- **A source loses its signal in those bins, and the present weights are not the best ones.** The score sums
+  psi(z / s_t) sqrt(W) with one weight a bin, so a source adds 1 / s_t where the noise adds one. In the third
+  segment the mean of 1 / s_t is 0.50 to 0.75 against 0.93 to 1.06 elsewhere, which is the lean of the injections
+  to the second orbit by another route. For a source of constant flux in white noise of spread s_t, weights of
+  1 / s_t (the inverse variance) raise the snr over the present score by 1.4 to 3.7 percent in the five cores;
+  the present weights without the bins over 1.5 medians raise it by 0.3 to 1.9 percent; and the present weights
+  without the whole third segment lower it by 1 to 6 percent. The first number is the size of the net gain of the
+  smaller box. It is arithmetic on s_t and no measurement of a search: the sixth read measures the third case on
+  the score sums, and a search with inverse-variance weights takes an engine variant and a record of its own.
+- **The clipped score of a pixel is correlated in time.** Between bins 1, 2, 4 and 8 apart the correlation is
+  0.21 to 0.40, 0.18 to 0.30, 0.13 to 0.20 and 0.04 to 0.11. A bin is an eighth of a day, so what the star model
+  and the background leave at a pixel lasts about a day. A track that dwells on a pixel sums correlated bins. This
+  is a candidate cause of three retained facts, each untested against it: the null scale of 1.4 where independent
+  bins give 1, the wider null of the far shell, whose tracks are the slowest, and the fall of the null scale by a
+  tenth under the smaller box.
+
 ## The forward peak at (213, 1966)
 
 Four statistics now bear on it, each read on sets chosen after the peak was known: the orbit contrast below, about
