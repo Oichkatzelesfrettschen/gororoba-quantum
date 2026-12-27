@@ -112,20 +112,36 @@ def observations(run: Path, head: dict[str, Any], group: dict[str, Any]) -> tupl
     return np.asarray(indices), np.asarray(outcomes), np.asarray(block_diag(*covariance))
 
 
-def fit(indices: np.ndarray, y: np.ndarray, known: np.ndarray, *, profile: bool = False) -> dict[str, Any]:
+def fit(
+    indices: np.ndarray,
+    y: np.ndarray,
+    known: np.ndarray,
+    *,
+    profile: bool = False,
+    shared_placement: bool = False,
+    placement_echo: bool = False,
+    diagnostics: bool = False,
+) -> dict[str, Any]:
     place, echo, form = indices.T
     random = form >= family.COPIES
     x = np.column_stack([np.ones(len(y)), echo, random, echo * random])
     same_place = place[:, None] == place
     same_frame = (form[:, None] == form) & random[:, None] & random
-    matrices = np.asarray(
-        [
-            same_place & ~random[:, None] & ~random,
-            same_place & random[:, None] & random,
-            same_frame,
-            np.eye(len(y), dtype=bool),
-        ]
-    ).astype(float)
+    component_names = list(COMPONENTS)
+    kernels = [
+        same_place & ~random[:, None] & ~random,
+        same_place & random[:, None] & random,
+        same_frame,
+        np.eye(len(y), dtype=bool),
+    ]
+    if shared_placement:
+        component_names.append("shared_placement")
+        kernels.append(same_place)
+    if placement_echo:
+        centered_echo = echo - float(np.mean(echo))
+        component_names.append("placement_echo")
+        kernels.append(same_place * np.outer(centered_echo, centered_echo))
+    matrices = np.asarray(kernels, dtype=float)
 
     def likelihood(parameters: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
         cov = known + np.einsum("i,ijk->jk", parameters, matrices)
@@ -145,11 +161,13 @@ def fit(indices: np.ndarray, y: np.ndarray, known: np.ndarray, *, profile: bool 
         return likelihood(parameters)[0]
 
     bounds = [(0, None)] * len(matrices)
-    result = minimize(objective, [0.5, 0.1, 0.1, 0.05], bounds=bounds)
+    starts = ([0.5, 0.1, 0.1, 0.05], [0.1, 0.5, 0.01, 0.2], [1.0, 1.0, 0.5, 0.5], [0.01, 0.01, 0.01, 0.01])
+    extension = len(component_names) - len(COMPONENTS)
+    result = minimize(objective, starts[0] + [0.0] * extension, bounds=bounds)
     if not result.success:
         raise ValueError(f"crossed REML fit failed: {result.message}")
-    for start in ([0.1, 0.5, 0.01, 0.2], [1.0, 1.0, 0.5, 0.5], [0.01, 0.01, 0.01, 0.01]):
-        probe = minimize(objective, start, bounds=bounds)
+    for start in starts[1:]:
+        probe = minimize(objective, start + [0.1] * extension, bounds=bounds)
         if not probe.success or abs(probe.fun - result.fun) > 1e-6:
             raise ValueError("crossed REML starts disagree on the attained likelihood")
 
@@ -158,7 +176,7 @@ def fit(indices: np.ndarray, y: np.ndarray, known: np.ndarray, *, profile: bool 
     cutoff = float(result.fun + chi2.ppf(0.95, 1) / 2)
 
     def interval(index: int, component: str) -> list[float]:
-        free = np.arange(len(COMPONENTS)) != index
+        free = np.arange(len(component_names)) != index
 
         def loss(fixed: float) -> float:
             parameters = result.x.copy()
@@ -184,14 +202,17 @@ def fit(indices: np.ndarray, y: np.ndarray, known: np.ndarray, *, profile: bool 
             raise ValueError(f"variance profile did not reach its cutoff for {component}")
         return [round(lower, 7), round(brentq(loss, estimate, upper), 7)]
 
-    profiled = {name: interval(index, name) for index, name in enumerate(COMPONENTS)} if profile else {}
-    return {
-        "variance": dict(zip(COMPONENTS, np.round(result.x, 7).tolist(), strict=True)),
+    profiled = {name: interval(index, name) for index, name in enumerate(component_names)} if profile else {}
+    report = {
+        "variance": dict(zip(component_names, np.round(result.x, 7).tolist(), strict=True)),
         "variance_profile_intervals_nominal": profiled,
         "fixed_effect_names": ["intercept", "echo", "random_frames", "echo_by_random_frames"],
         "fixed_effects": np.round(beta, 7).tolist(),
         "conditional_intervals": np.round(np.column_stack([beta - limits, beta + limits]), 7).tolist(),
     }
+    if diagnostics:
+        report["negative_restricted_log_likelihood"] = round(float(result.fun), 10)
+    return report
 
 
 def refit_without_placement(item: tuple[int, np.ndarray, np.ndarray, np.ndarray]) -> tuple[str, dict[str, float]]:

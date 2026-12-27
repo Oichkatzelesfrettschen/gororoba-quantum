@@ -1,0 +1,203 @@
+{
+  "comparisons": {
+    "both": {
+      "fixed_specific_exceeds_random_specific": true,
+      "twice_restricted_likelihood_gain": 16.73291785
+    },
+    "restricted": {
+      "fixed_specific_exceeds_random_specific": true,
+      "twice_restricted_likelihood_gain": 0.0
+    },
+    "shared": {
+      "exceeds_one_parameter_boundary_cutoff": false,
+      "exceeds_one_parameter_interior_cutoff": false,
+      "fixed_specific_exceeds_random_specific": true,
+      "twice_restricted_likelihood_gain": 0.67122078
+    },
+    "slope": {
+      "exceeds_one_parameter_boundary_cutoff": true,
+      "exceeds_one_parameter_interior_cutoff": true,
+      "fixed_specific_exceeds_random_specific": true,
+      "twice_restricted_likelihood_gain": 15.87964049
+    }
+  },
+  "models": {
+    "both": {
+      "conditional_intervals": [
+        [
+          10.200689,
+          11.6538494
+        ],
+        [
+          0.3787803,
+          1.6654067
+        ],
+        [
+          0.1402597,
+          1.5129315
+        ],
+        [
+          -1.3925329,
+          -0.5143891
+        ]
+      ],
+      "fixed_effect_names": [
+        "intercept",
+        "echo",
+        "random_frames",
+        "echo_by_random_frames"
+      ],
+      "fixed_effects": [
+        10.9272692,
+        1.0220935,
+        0.8265956,
+        -0.953461
+      ],
+      "negative_restricted_log_likelihood": 13.3671167447,
+      "variance": {
+        "additional_residual": 0.159271,
+        "frame": 0.0,
+        "placement_echo": 0.3662567,
+        "placement_fixed": 0.4792668,
+        "placement_random": 0.0,
+        "shared_placement": 0.0247004
+      },
+      "variance_profile_intervals_nominal": {}
+    },
+    "restricted": {
+      "conditional_intervals": [
+        [
+          10.1856495,
+          11.681501
+        ],
+        [
+          0.6106422,
+          1.428419
+        ],
+        [
+          0.0503895,
+          1.6147314
+        ],
+        [
+          -1.4493318,
+          -0.4534302
+        ]
+      ],
+      "fixed_effect_names": [
+        "intercept",
+        "echo",
+        "random_frames",
+        "echo_by_random_frames"
+      ],
+      "fixed_effects": [
+        10.9335753,
+        1.0195306,
+        0.8325605,
+        -0.951381
+      ],
+      "negative_restricted_log_likelihood": 21.7335756708,
+      "variance": {
+        "additional_residual": 0.2517704,
+        "frame": 0.0,
+        "placement_fixed": 0.6136805,
+        "placement_random": 0.0130514
+      },
+      "variance_profile_intervals_nominal": {}
+    },
+    "shared": {
+      "conditional_intervals": [
+        [
+          10.2428448,
+          11.6250649
+        ],
+        [
+          0.6121495,
+          1.4262793
+        ],
+        [
+          0.120094,
+          1.5366183
+        ],
+        [
+          -1.4452558,
+          -0.4538382
+        ]
+      ],
+      "fixed_effect_names": [
+        "intercept",
+        "echo",
+        "random_frames",
+        "echo_by_random_frames"
+      ],
+      "fixed_effects": [
+        10.9339549,
+        1.0192144,
+        0.8283561,
+        -0.949547
+      ],
+      "negative_restricted_log_likelihood": 21.3979652829,
+      "variance": {
+        "additional_residual": 0.2480291,
+        "frame": 0.0,
+        "placement_fixed": 0.4848459,
+        "placement_random": 0.0,
+        "shared_placement": 0.0234402
+      },
+      "variance_profile_intervals_nominal": {}
+    },
+    "slope": {
+      "conditional_intervals": [
+        [
+          10.1366106,
+          11.7173121
+        ],
+        [
+          0.378254,
+          1.6664235
+        ],
+        [
+          0.0566701,
+          1.6053707
+        ],
+        [
+          -1.3964026,
+          -0.5144995
+        ]
+      ],
+      "fixed_effect_names": [
+        "intercept",
+        "echo",
+        "random_frames",
+        "echo_by_random_frames"
+      ],
+      "fixed_effects": [
+        10.9269614,
+        1.0223388,
+        0.8310204,
+        -0.955451
+      ],
+      "negative_restricted_log_likelihood": 13.7937554273,
+      "variance": {
+        "additional_residual": 0.1620142,
+        "frame": 0.0,
+        "placement_echo": 0.36613,
+        "placement_fixed": 0.6291339,
+        "placement_random": 0.0163016
+      },
+      "variance_profile_intervals_nominal": {}
+    }
+  },
+  "observations": 120,
+  "one_parameter_asymptotic_cutoffs": {
+    "boundary": 2.705543454095418,
+    "interior": 3.8414588206941205
+  },
+  "placements": 5,
+  "published_windows": 1,
+  "schema": "kingston-placement-sensitivity-v1",
+  "source_sha256": {
+    "collect.json": "a5270ce37b5c253088e9638700eae017fe45acd0dcd0539bf4c3abed1cb28926",
+    "placements.json": "197e41ed7df23e0acfcaa903df09712636b6403e21d8724874e9781bd75d8c7c",
+    "raw/dcnlit9kg2os73eqv7ig/acquisition-index.json": "f2b5ca126b358f16752f962a2961b60d27d0799b1a151b15a061d472064f97d9"
+  }
+}
