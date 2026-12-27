@@ -539,3 +539,4 @@ The [three-plane docstring review](three-plane-bound-docstring/record.md) (pull 
 | [seed-repeated-ones/reconciliation.md](seed-repeated-ones/reconciliation.md) | agy Helium medium, two free OpenCode readers on the same head, then the Advisor, on a test seed moved into the seed ledger (PR 1524) |
 | [rice-laughlin-forced/reconciliation.md](rice-laughlin-forced/reconciliation.md) | agy Neon high on the first read, an OpenCode free reader on the resolved head, then the Advisor, on the forced reads at the eleven sector 19 places of Rice and Laughlin 2020 and their positive control at 2010 WD81 |
 | [Matched Kingston epochs](kingston-matched-epochs/record.md) | Archived circuit identity, paired scheduling, and executor timing admission |
+| [TESS Huber breakpoints](tess-huber-breakpoints/record.md) | Read-only Walsh maps and the checked direct robust score path |

@@ -1,0 +1,20 @@
+# TESS Huber breakpoint review
+
+The [GLS-bin replay](../../../evidence/tess-tglc-star-model/gls-bins/README.md)
+opts into the fixed-scale Huber breakpoint path. The retained data audit
+covers every score row and both accepted and deliberately invalid
+inputs.
+
+Nemotron 3.5 Super VL reviewed `bec48c6db` from the public patch.
+The acting review read the source and reconciled its three findings.
+
+| Finding | Disposition |
+|---|---|
+| `Literal` is absent in Python 3.7 | Refuted. The repository targets Python 3.14 and qualifies its pinned Python 3.14.7 environment. |
+| Invalid variances can produce a nonfinite breakpoint calculation | The estimator masks nonpositive and nonfinite variances before constructing the breakpoints. Fixed in `4a396fca1` for the remaining extreme finite case. The helper rejects a nonfinite integrated score before searching and delegates to the existing solver. |
+| The write flag of a cached NumPy array could be re-enabled | Fixed in `4a396fca1`. Cached maps use immutable byte-backed storage. A focused mutation check rejects re-enabling writes. |
+
+An OpenCode Go free run ended without a verdict. The final focused
+gate gives 25 passes and two subtests. The retained replay checks all
+20 published tables and rejects all 12 mutants. The direct estimator
+remains opt-in. Real-image ingestion has a separate throughput gate.
