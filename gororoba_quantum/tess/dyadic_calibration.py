@@ -175,7 +175,6 @@ def fwht_1d(values: np.ndarray) -> np.ndarray:
     return out
 
 
-@lru_cache(maxsize=16)
 def _walsh_sequencies(length: int) -> np.ndarray:
     """Return the exact sequency (sign-change count) of each natural-order Hadamard index."""
     bits = length.bit_length() - 1
@@ -193,8 +192,12 @@ def _walsh_sequencies(length: int) -> np.ndarray:
             g ^= g >> shift
             shift <<= 1
         seq[k] = g
-    seq.setflags(write=False)
     return seq
+
+
+@lru_cache(maxsize=9, typed=True)
+def _cached_walsh_sequencies(length: int) -> np.ndarray:
+    return np.frombuffer(_walsh_sequencies(length).tobytes(), dtype=np.int64)
 
 
 def walsh_hadamard_null_calibration(
@@ -234,7 +237,8 @@ def walsh_hadamard_null_calibration(
     padded[:n_valid] = weighted
 
     spectrum = fwht_1d(padded)
-    sequencies = _walsh_sequencies(dyadic_len)
+    # Retain the common 16 to 4096 bin lengths, whose arrays total less than 64 KiB.
+    sequencies = _cached_walsh_sequencies(dyadic_len) if dyadic_len <= 4096 else _walsh_sequencies(dyadic_len)
     dc_sum = float(spectrum[0])
     ctrl_all = spectrum[1:]
     ctrl_high = spectrum[sequencies >= dyadic_len // 2]
