@@ -511,6 +511,8 @@ describes the boundary tests and the limits of the comparison.
 
 [Forward against reversed maxima](PREDICTIONS-forward-reverse-asymmetry.md) predicts, before reading the per-core values, that the forward and time-reversed per-core maxima of the CCD 4 stage 3 and CCD 3 V2k30 passes differ by chance: 24 to 40 of 64 cores with the forward maximum higher.
 
+[Prior search methods](prior-search-methods.md) reads six papers and four packages against the search: the segment agreement test and edge veto of Han et al. (2026), a low-rank scattered-light model, a trajectory metric that sets grid spacing, a catalog search in stages, an efficiency function in the form survey simulators read, and Lambert linking, each as a proposed use with its refuting test.
+
 [Detection budget](detection-budget.md) decomposes the robust track score into signal, ceiling, null width and threshold: per-pixel residuals keep a lag-one correlation of 0.6, which widens the null by 2.2 to 2.5, and Han et al. (2026) reach local S/N 10.1 on 2010 WD81 in the same CCD with a spatial background and an empirical normalization.
 
 The [registration census](registration-support.md) gives the check-star
