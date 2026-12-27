@@ -4627,6 +4627,13 @@
    "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
    "index": 8,
    "reason": "Pan-STARRS1 stack of the CCD 4 body: orbit of each injected body"
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/PREDICTIONS-blind-s19-ccd4-far-ztf-stack.md",
+   "value": 62124,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json",
+   "index": 9,
+   "reason": "ZTF stack along the small-box track of the CCD 4 core 6,7 peak: cells, orbits, offsets and rates of the injected bodies"
   }
  ],
  "owned": [

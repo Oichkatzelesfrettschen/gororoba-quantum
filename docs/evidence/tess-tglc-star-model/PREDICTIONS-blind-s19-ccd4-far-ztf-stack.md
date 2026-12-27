@@ -24,3 +24,12 @@ Its TESS flux on the fixed track is 2.19e-6, against 1.10e-6 for the body of cor
 | F-2 (the peak) | noise: the home cell stays at or below the largest offset cell | the discovery standard, or a follow-up target |
 
 F-2 rests on three things: a reversed peak as high arises on about one CCD in five, the speed lies near escape, and a body of this brightness at this distance would be among the largest known. The same kind of argument was wrong for both earlier peaks.
+
+## Amendment: the track of the smaller boxes
+
+Added before any ZTF image of this field was fetched; the first list of images was still being queried. The record above calls the 15 by 15 track the only one whose velocity is retained. The search outputs behind the box-size record hold the other: at 9 by 9 and 7 by 7 the peak stands at 85.594 au with velocity 0 east and
+-6.980137e-4 north au/day. The two tracks lie 28 arcsec apart 12 days from the middle of the sector and 113 arcsec apart at the ends of the 100 days, and every path of the first family stays 100 arcsec or more from most of the second, so the test above cannot see a body on the second track.
+
+- **Second field.** `far7` runs the same stack on that track: 98 paths between 72 and 97 au, seed 62124, value 9 of the same draw.
+- **One bar.** The two fields are two looks at one peak. The bar of both is the larger of their two largest offset cells, and F-1 and F-2 apply to each field against it. Both home cells stay withheld until the nulls and injections of both are committed.
+- **Prediction.** Noise on both tracks. That one place gives two tracks this far apart at two settings is itself what noise does and a body does not.

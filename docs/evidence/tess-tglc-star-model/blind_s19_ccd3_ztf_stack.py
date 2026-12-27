@@ -64,6 +64,7 @@ G_MINUS_R = 0.65
 SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json#0"
 SEED_CCD4 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#0"
 SEED_FAR = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#7"
+SEED_FAR7 = "qrng:docs/evidence/anu_qrng/draw-2026-12-26T190001Z.json#9"
 MAGNITUDES = (21.0, 21.4, 21.8, 22.2)
 BODIES = 64
 IRSA = "https://irsa.ipac.caltech.edu/ibe/"
@@ -75,10 +76,11 @@ FIELDS = {
     "xv50": ((1988.0, 713.0), 48.315, (1.575420e-03, 9.846373e-04), (7, 2)),
     "ccd4": ((117.0, 1901.0), 33.0, (3.498489e-03, 1.345573e-04), (0, 7)),
     "far": ((1629.0, 1859.0), 77.812, (2.220953e-03, -1.269116e-03), (6, 7)),
+    "far7": ((1629.0, 1859.0), 85.594, (0.0, -6.980137e-04), (6, 7)),
 }
 # Trial distances of a family (least, largest, step) and the distance of its reference path, au
-DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0)}
-BLIND = ("target", "ccd4", "far")
+DISTANCES = {"far": (45.0, 130.0, 0.4, 78.0), "far7": (45.0, 130.0, 0.4, 85.0)}
+BLIND = ("target", "ccd4", "far", "far7")
 
 
 def get(url, timeout=300):
@@ -432,7 +434,7 @@ def cells():
 def bodies_for(geo, magnitude):
     """64 random orbits of the family, one in each of 64 null cells: cell, offset at T0, rate offset, state."""
     index = MAGNITUDES.index(magnitude)
-    seed = {"ccd4": SEED_CCD4, "far": SEED_FAR}.get(geo.field, SEED)
+    seed = {"ccd4": SEED_CCD4, "far": SEED_FAR, "far7": SEED_FAR7}.get(geo.field, SEED)
     rng = np.random.default_rng([qrng_seeds.resolve(seed, ROOT)[0], index])
     chosen = rng.permutation([k for k, c in enumerate(cells()) if c != (0.0, 0.0)])[:BODIES]
     out = []

@@ -3,7 +3,8 @@
     ps1_star_calibration.py WORK BODY
 
 The stacks assume one round Gaussian a filter. A star wider than it reads faint, and an injected body, made with the
-same Gaussian, cannot show that. The stars of each cutout, 15.5 to 20.3 mag and alone within 7 arcsec, give the correction.
+same Gaussian, cannot show that. The stars of each cutout, of 15.5 to 20.3 mag and alone within 7 arcsec, give the
+correction.
 """
 
 from __future__ import annotations
