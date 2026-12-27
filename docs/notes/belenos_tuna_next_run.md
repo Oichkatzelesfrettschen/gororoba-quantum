@@ -8,7 +8,7 @@ runs, **computed** from [power.py](../evidence/belenos-tuna-next/power.py) (reco
 ## Recommendation
 
 - **Tuna-17:** a CZ count ladder on one star, after the device returns and after the Garnet ladder it repeats has read.
-- **Belenos:** no run now. A test on retained runs comes first: whether a mesh keeps its error. The one job it may lead
+- **Belenos:** no run now. A test on retained runs comes first: what shrank the error of a mesh to 0.6 of its size after November. The one job it may lead
   to asks whether the server's default mitigation sets the size of that error.
 
 ## Machine state (read 2026-12-27, UTC)
@@ -111,11 +111,11 @@ three scheduled windows, and recurrence is a question for retained counts, not f
 29dc6ef8 (input 20) ran on 2026-10-18 (belenos_mesh job-16), 2026-11-28 (job16 replay, its nine settings after the
 first) and 2026-12-22 (input override). The distance from ideal (total variation on the light cone) reads 0.106 to
 0.131 in November ([replay findings](../design/belenos-job16-replay-case.md#findings-run-of-2026-11-28)) and 0.064 to
-0.082 in December ([input override](../design/belenos-input-override-case.md)), so something moved. Compare the
-dark-output patterns, with this prediction committed before the read and the run labeled exploratory, since the
-counts have been read before: the distance (root
-of the summed squared differences of one-click shares over the other 22 modes) stays under 0.007; 0.012 or more reads
-as a redrawn error. The [persistence case](../design/belenos-mesh-persistence-case.md) holds that this two-output circuit
+0.082 in December ([input override](../design/belenos-input-override-case.md)), so something moved.
+An exploratory computation of 2026-12-23 on these counts, without a retained script, answers half of the question:
+outside the two brightest modes the errors of November and December correlate at 0.997 and 0.996, and December's are 0.61
+and 0.62 times November's. So the pattern recurs and its size does not. The next step retains that computation; a test
+of a distance that assumes one size would fail for this reason alone. The [persistence case](../design/belenos-mesh-persistence-case.md) holds that this two-output circuit
 shows little of a mesh error; patterns that do not resolve from shot noise end this line.
 
 **Question of the job.** On one served mesh, does DetectorBalancing (the server default) change the dark light? The
