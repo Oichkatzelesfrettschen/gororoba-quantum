@@ -1,0 +1,48 @@
+# Review reconciliation: the box-size decision
+
+Five readers attacked the design on a first-principles brief: vibe on GLM 5.3 (high; 21 findings), vibe on Mistral 5
+Flash (max; 16), OpenCode Go beam-contributor (14), OpenCode Zen iceman-free (9), all at commit be5615e60 on the first
+brief, and agy on gemini-4-neon-high (exit 0; 12) on a second brief that carried the first four readers' findings.
+Two seats the order named were unavailable: the paid OpenCode Go rows (the weekly allowance reads 100 percent) and
+OpenRouter (the OpenCode model list on this host has no OpenRouter row). Findings are grouped by claim; G, M, B, Z and A
+name the reader. A disposition rests on values recomputed from the retained tables unless its row says
+reader-reported.
+
+| Claim | Readers | Disposition | Evidence |
+|---|---|---|---|
+| The first brief's white-noise term: a variance rise of pi / (2 b^2) | G1, G21, A11 against Z2 | refuted | A pixel belongs to its own box, so the variance of a pixel less its box median is 1 + (pi/2 - 2) / b^2: 0.983, 0.991, 0.995 and 0.998 at 5, 7, 9 and 15 px (500,000 draws: 0.9837, 0.9883, 0.9924, 0.9967). The share of the variance that structure between 7 and 15 px carries, about 6 percent, is reader-reported |
+| A faint source loses c / b^2 of its flux | G2, G3, M1 to M3, B1, B2, Z1, A9 | survives in form, the constant refuted | First order, for pixels of one law with positive density at the median. The flux ratio 7 over 15 runs 0.826 to 0.912 across the core columns of CCD 3 and 0.797 to 0.925 on CCD 4, so no CCD has one c, and the model vetoes no size |
+| An injection's score and its missing peaks | G5, M7, B4, Z4, A10 | survives; the direction of the bias is open | The score is the largest listed peak within 2.0 px, a core lists 200 peaks, peaks merge within 3 px and far-shell peaks crowd the list. G5 and M7 hold that dropped pairs lower g; A10 shows that imputing a floor lowers it on CCD 4. A score at the injected track removes the question |
+| The error of g | G6, M8, B3, Z4, A2 | survives for smooth null scales, refuted for single quantiles | The delete-one-core jackknife equals a paired-core bootstrap for T and for the mean of the sixteen largest core maxima (0.0205 against 0.0197; 0.0131 against 0.0128) and differs by up to a factor 2 for the 16th largest (0.0065 against 0.0135). The author's recomputation assigned 56 of 256 injections to a neighboring core (the science columns start at 45); the core column of the fixed-track table confirms the corrected form with 0 mismatches. B3's rise of 30 percent from clustering is 10 percent at most: the cluster-robust error of the mean log ratio is 0.0044 against 0.0040 at 7 px on CCD 3 (intra-core correlation 0.10) and 0.0045 against 0.0049 on CCD 4 (-0.07) |
+| The Gumbel law of 64 core maxima | G7, M5, B14, Z3, A11 | unproven for the absolute threshold | Reader-reported: a free shape runs -0.16 to +0.09 over the eight cells and moves T by -0.29 to +0.18; split halves differ by up to 2.0 standard errors. The retained scales (0.228 to 0.289) are recomputed |
+| "7 and 9 px gain on both CCDs" | G8, G9, M10, M11, B5, Z5, A1 | survives for bulk null scales; open at the operating threshold | Core-paired g (mean log score ratio of a core's injections less the log ratio of its reversed maximum): 7 px +0.042 +- 0.007 (CCD 3) and +0.036 +- 0.009 (CCD 4); 9 px +0.031 +- 0.006 and +0.021 +- 0.007; 11 px +0.016 +- 0.005; 5 px +0.035 +- 0.008. Under tail scales the gain at 9 px vanishes in places (at R on CCD 4 -0.004; the same under a peaks-over-threshold fit and a free-shape 95th percentile is reader-reported by A1), and 5 px loses 25 recoveries at R |
+| "9 px leads 7 px" | G9, M12, B6, Z6, A8 | refuted | It rested on T alone. Core-paired, 7 less 9 is +0.011 +- 0.005 (CCD 3) and +0.015 +- 0.005 (CCD 4) |
+| Rule P2 of the first brief, rule D3 of the second | G11, G12, M12, B6, B7, Z6, A3 | both refuted | P2 has 0.65 to 0.7 power at a gain of 5 percent (reader-reported). D3 admits 5 px on CCD 3 (sign test +21/-7, both secondary values positive), and its sign test treats an estimated quantile as fixed. Of A3's replacement the core-paired test survives and the gates do not: 5 px passes the scale-ratio gate of 1.15 at 1.091, and its 25 fewer recoveries at R lie inside the scatter of one draw (one standard deviation of that difference is 13 to 37 injections under a resampling of the cores with exchanged labels, exploratory). A3's false-adoption rate of 0.023 and power of 99.7 percent are replaced by the calibration of the registered rule |
+| A third CCD of the same camera decides | G11, M13, Z6, A4 | refuted | It adds one draw of R and no new point-spread function or background; a default binds other cameras and sectors |
+| Screening 13 to 21 px by fixed-track flux and weight | G15, M14, B8, Z7 for, A4 against | refuted | Flux times root weight predicts 0.918 at 7 px where the search score rises 7 to 8 percent: the frame scale and the spread of the null, which that read does not see, carry the gain. A pass over a stratified subset of cores measures them |
+| 5 px | all | survives as "no default" on tail grounds | Bulk gain +0.035; R set by one corner place at +1.5 sd; 162 against 187 by shell thresholds |
+| Ring median, middle median | G16, G17, M15, B11, B12, Z8 | ruled out as material | ring-median-summary.tsv; middle-median.tsv |
+| The two-size statistic as the next search | G18, M15 for, A6 against | evidence refuted, design unproven | The 1,115 reversed tracks of the read were chosen at 7 px, so the 15 px value on the same track alone moves 46 to 62 of 236 (reader-reported); the read uses the unnormalized sum. Normalized scores under shell thresholds already recover 127 of 256 on CCD 4 at 7 px |
+| A null by distance shell | G19, M11, B13, A7 | survives, first in order | shell-null.tsv: 1.124 to 1.178 at 7 px. Shell thresholds already recover 187, 194, 197, 194 (15, 11, 9, 7 px; CCD 3) and 87, 115, 127 (15, 9, 7 px; CCD 4) |
+| A filter matched to the subtracted profile recovers the whole white-noise loss | G20, M15, Z8, the second brief's D5, A5 | refuted | The whitened filter inverts the subtraction and returns the structured background; the transformed profile without whitening keeps 0.908 against 0.951 (reader-reported). A Wiener filter on a measured noise spectrum is worth 0.4 to 1.2 percent by A5's model, unmeasured |
+| Missing from the design | A12 | recorded as open work | Integer shifts (retention 0.813 at 15 px; limit L07 of the search-limits inventory), the stamp-width veto on the reversed tail, the attribution of the 19 percent of flux missing at 15 px and of the CCD 4 deficit, the rate-scaled window (L13), a companion statistic above the Huber ceiling (L16) |
+
+## What survives
+
+1. The default stays 15 px. The retained tables show a bulk gain at 7 px of about 4 percent on both CCDs and leave the
+   operating threshold, which is the largest reversed value of a CCD, undetermined: 64 core maxima do not identify the
+   tail, and R is one draw.
+2. The decision statistic is the core-paired net gain with the corrected core assignment, and the rule is record 20
+   of the study's prediction file: a size passes at 2.30 errors, the passing size of largest gain is taken, and a tie
+   within 2.0 errors goes to the larger box. Calibrated on the retained tables, it keeps 15 px in 0.963 (CCD 3, four
+   sizes) and 0.982 (CCD 4, two sizes) of resamplings with no gain, takes 7 px in 0.677 and 0.525 at a gain of 0.02
+   and in 1.000 and 0.989 at 0.04, and takes 5 px in 0.0015 on the gains as measured. No gate on a count at one
+   draw of R is part of it. The rule is registered before any fresh data, since it was chosen after CCDs 3 and 4.
+3. Sizes 13, 17, 19 and 21 px on CCD 3 and 5, 11, 13 and 17 px on CCD 4 get reversed and injection passes over sixteen
+   cores chosen by a quantum random draw; sixteen cores detect a gain of 0.023 to 0.037 at power 0.8, so the predictions
+   are bounds. The engine's size table gains 17, 19 and 21.
+4. Fresh data for the decision is a CCD of another camera or sector with all three passes, not a third CCD of camera 1.
+5. A null by shell precedes further sizes, and the sizes are scored again under it.
+6. Open work the review names and this change does not do: the null by shell first; the integer-shift loss; the
+   stamp-width veto on the reversed tail; the attribution of the flux missing at 15 px and of the CCD 4 deficit; a
+   Wiener filter on a measured spectrum; the two-size statistic on normalized scores.

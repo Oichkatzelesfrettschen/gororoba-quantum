@@ -3,9 +3,9 @@
 Options, anywhere after the command: --ccd N selects CCD 1 to 4 for every command (bin writes BINNED/field.json, and
 every command that reads BINNED refuses a directory of another CCD); --variant V selects the stage 3 background of
 search3 and admit3 (BACKGROUND3 by default; V4kN is V4 less N temporal modes; V4bN is V4 with a box median of N by N
-pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13; another variant keeps its passes in OUT/search3-V-MODE); --gpu
-makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3 prepare the next core on a
-worker thread while the GPU scores the current one.
+pixels in place of 15 by 15, N one of 5, 7, 9, 11, 13, 17, 19, 21; another variant keeps its passes in
+OUT/search3-V-MODE); --gpu makes residual solve on the GPU, as gresidual does; --prefetch makes search and search3
+prepare the next core on a worker thread while the GPU scores the current one.
 
 Subcommands, run on the compute workstation from the repository's Python environment:
   bin FFI_DIR BINNED              three-hour means of the QUALITY 0 frames of the CCD -> BINNED/ (tess.ffi_field)
@@ -125,7 +125,7 @@ SHELLS = 4
 SHELL_FIRST = (0, 2, 6, 10)
 # The stage 3 background variants: V0v, V1, V4 and V4w, V2kN, V3kN and V4kN with N >= 1 temporal modes removed, and
 # V4bN, V4 with an N by N box median (V4 itself is the 15 by 15 case).
-BOX_SIZES = (5, 7, 9, 11, 13)
+BOX_SIZES = (5, 7, 9, 11, 13, 17, 19, 21)
 VARIANTS = re.compile(r"V0v|V1|V4w?|V4b(?:" + "|".join(map(str, BOX_SIZES)) + r")|V[234]k[1-9][0-9]*")
 SEARCH3 = "search3"
 MODES = ("forward", "reverse", "inject", "flux", "grid", "grid7")

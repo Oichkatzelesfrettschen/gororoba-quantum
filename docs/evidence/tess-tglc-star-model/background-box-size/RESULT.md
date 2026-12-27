@@ -407,9 +407,42 @@ The control held: the reversed maximum at 15 by 15 is 7.2675, the 7.268 of recor
   record 19, at 9 by 9 1.20 above and at 7 by 7 0.59 above, the last two set by one reversed place. At the median threshold T
   the sizes recover 63, 87 and 82, a gain of 24 and 19 for the smaller boxes where R shows -6 and 0.
 
+## Core-paired net gain and the size rule (record 20)
+
+Evidence class: computed after the data of both CCDs, on the retained tables, by `background_box_size.py paired` and
+`calibrate` (each with `--check`); the rule was chosen on these tables and is tested by none of them. A review by five readers
+([review record](../../../archive/reviews/background-box-rule/reconciliation.md)) refuted the readings that rest on R or T alone,
+and this statistic is what it left standing.
+
+The net gain of a size is the mean over the cores of d: the mean over a core's faint injections of ln(score / score at 15) less
+ln of the ratio of the core's largest reversed peaks. The error is the standard error over the cores.
+[paired-core.tsv](tables/paired-core.tsv) and [its CCD 4 twin](tables-ccd4/paired-core.tsv):
+
+| Box | CCD 3: net gain | t | over the next larger size | CCD 4: net gain | t | over the next larger size |
+|---|---|---|---|---|---|---|
+| 5 | +0.0350 +- 0.0081 | 4.30 | -0.0082 +- 0.0064 (7) | | | |
+| 7 | +0.0422 +- 0.0074 | 5.71 | +0.0105 +- 0.0046 (9) | +0.0356 +- 0.0087 | 4.11 | +0.0150 +- 0.0047 (9) |
+| 9 | +0.0314 +- 0.0064 | 4.93 | +0.0164 +- 0.0045 (11) | +0.0205 +- 0.0074 | 2.79 | |
+| 11 | +0.0158 +- 0.0047 | 3.40 | | | | |
+
+- **The gain is on both CCDs, in the bulk of the null.** 7 by 7 scores a faint injection 4.2 percent (CCD 3) and 3.6 percent
+  (CCD 4) higher against the typical core maximum than 15 by 15 does, at 5.7 and 4.1 errors. The earlier reading that the gain
+  sits on one CCD compared counts at R, which is one draw of the largest of 64.
+- **7 by 7 leads 9 by 9 on both CCDs**, by 2.3 and 3.2 errors of the paired difference. The reading that 9 by 9 leads rested on
+  T, a fitted tail.
+- **The rule of record 20 takes 7 by 7 on both CCDs.** Resampling the cores ([rule-calibration.tsv](tables/rule-calibration.tsv),
+  [CCD 4](tables-ccd4/rule-calibration.tsv)) it takes 7 in 0.651 and 0.886 of 2,000 draws, 9 in 0.327 and 0.076, and 5 in 0.0015.
+  With no gain anywhere it keeps 15 by 15 in 0.963 and 0.982; with 7 by 7 raised by 0.02 it takes 7 in 0.677 and 0.525, and by
+  0.04 in 1.000 and 0.989.
+- **The operating threshold stays open.** A search admits against the largest reversed peak, and the net gain compares sizes at
+  the typical core maximum. 5 by 5 gains 3.5 percent there and recovers 25 fewer injections at its own R than 15 by 15, which no
+  count of one draw separates from scatter. The rule removes 5 by 5 only because 7 by 7 gains more.
+- **Flux is not what the rule ranks.** A smaller box returns less of an injected amplitude (median 0.813 at 15 by 15 and 0.732 at
+  7 by 7, [fixed-track-summary.tsv](tables/fixed-track-summary.tsv)), so photometry at a size under 15 needs its own calibration.
+
 ## Which size
 
-Four readings stand, and this change makes none the search default.
+Five readings stand, and this change makes none the search default.
 
 - **By the decision rule written beforehand: 7 by 7.** It recovers the most at its own threshold (188; no larger box lies within 8).
 - **By the count-against lines written beside it: 9 by 9.** "A new forward peak above R at 7 or 5 that is not a catalogued body" is met
@@ -423,6 +456,9 @@ Four readings stand, and this change makes none the search default.
   and 9 by 9 is the largest. On CCD 4 alone the rule of record 5 names 15 by 15, which ties 7 by 7 at 67. T was chosen after the
   data of CCD 3; of the six values at T, the one at 9 by 9 on CCD 4 was predicted blind and the other five were computed after
   their data. A test holds both rows of sums and both readings of the rule to the retained tables.
+
+- **By the core-paired net gain, after the data: 7 by 7 on both CCDs.** The rule of record 20 takes it on each (section above), and
+  proposes a size only once a CCD read after that record, one of them on another camera or in another sector, takes the same one.
 
 The statement that does not depend on the choice: against 15 by 15, boxes of 9 and 7 pixels recover about 10 more of the same 256
 injected tracks at a threshold scaled by either null scale, 11 pixels recovers 1 or 2 more, and the sign tests of the first table

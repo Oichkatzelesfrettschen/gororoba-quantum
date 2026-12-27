@@ -468,3 +468,62 @@ the retained 7 by 7 tables before the other sizes arrive.
 Correction (2026-12-26T22:46:41Z) to item (4) of the amendment: the 177 of the reason came from comparing printed scores with the printed R without
 the rounding window. The recovery flags of admit3 read 176 at 9 by 9 on CCD 3 (recovery.tsv), as the law table does; the other four
 counts agree under both readings. No line of the record depends on the count.
+
+## 20. The size rule, and boxes of 13 to 21 pixels on sixteen cores (2026-12-27T02:51:35Z)
+
+Reason: five readers attacked records 17 and 19 ([review record](../../../archive/reviews/background-box-rule/reconciliation.md)).
+Three statements stand. R and T both rest on the tail of 64 core maxima, which a reversed pass samples once, so neither orders the
+sizes at the operating threshold. The reading that 9 by 9 leads 7 by 7 rested on T alone. A third CCD of the same camera adds one
+more draw of R and no new point-spread function or background. What the retained tables do carry is a difference inside each core.
+
+Seen beforehand: every retained table of CCDs 3 and 4 at 15, 11, 9, 7 and 5 pixels, and paired-core.tsv and rule-calibration.tsv
+of both, which the commands of this record write. The rule below was chosen on those tables and tests nothing on them; it is fixed
+here for a CCD read afterwards.
+
+Statistic. For a size b and a core, d is the mean over the core's faint grid7 injections of ln(score at b / score at 15) less
+ln(M at b / M at 15), with M the largest reversed snr peak of the core. An injection counts where both sizes print a positive score.
+The net gain g of the size is the mean of d over the cores and its error the standard error of that mean. Both terms of d read the
+same pixels, so no law of the null enters. The core of a pixel is ((column - 45) // 256, (row - 1) // 256), the engine's label.
+
+Rule, for a CCD with the faint grid7 pass and the reversed pass on 64 cores at 15 and at every size of the family (5, 7, 9, 11):
+
+1. A size passes when g over its error is 2.30 or more (Student's one-sided 0.0125 at 62 degrees of freedom is 2.297: 0.05 over four
+   sizes).
+2. The rule takes the passing size of largest g, then moves to each larger passing size that it does not lead by 2.0 errors of the
+   gain of the smaller over the larger, computed the same way. A larger box distorts the flux of a source less, so a tie goes to it.
+3. With no passing size, 15 by 15 stays.
+4. The rule proposes a size where every CCD read after this record takes the same one and one of them lies on another camera or in
+   another sector. A change of the search default is a separate decision.
+
+Calibration on the retained tables ([rule-calibration.tsv](tables/rule-calibration.tsv) and its CCD 4 twin; 2,000 resamplings of
+the cores, seed from the draw below at index 0). With the gain of every pair of sizes set to 0 the rule keeps 15 by 15 in 0.963 of
+the resamplings of CCD 3 (four sizes) and 0.982 of CCD 4 (two sizes). With 7 by 7 raised over every other size by 0.02 it takes 7
+in 0.677 and 0.525; raised by 0.04, in 1.000 and 0.989. On the gains as measured it takes 7 in 0.651 and 0.886, 9 in 0.327 and
+0.076, 11 in 0.021, and 5 in 0.0015.
+
+What the rule leaves open: the operating threshold. g compares a size with 15 by 15 at the typical core maximum; a size that
+fattens the tail beyond it passes. 5 by 5 passes line 1 on CCD 3 (g +0.035, t 4.3) while it recovers 25 fewer injections at its own
+R than 15 by 15, and line 2 alone removes it. No gate on a count at R is added: an exploratory resampling of the cores with
+exchanged labels, not retained, puts one standard deviation of such a count difference at 13 to 37 injections. The Gumbel scale and
+the counts at R and by shell threshold are reported beside every reading of the rule.
+
+Predicted for the next CCD read whole: the rule takes 7 by 7 (0.6); g at 7 by 7 lies in 0.015 to 0.065 (0.75). Counts against the
+gain: g at 7 by 7 under 0.015, or a rule that keeps 15 by 15.
+
+Sizes 13, 17, 19 and 21, and the sizes CCD 4 lacks, on sixteen cores. Inputs: the retained stage 2 cubes of CCDs 3 and 4 of sector
+19, camera 1. Cores: values 1 to 64 of [draw-2026-12-27T023728Z.json](../../anu_qrng/draw-2026-12-27T023728Z.json) belong to the
+cores in the order (0,0), (0,1), ..., (7,7), and the sixteen cores of smallest value are taken: (0,2), (0,3), (0,4), (0,5), (0,7),
+(1,4), (1,6), (2,0), (3,4), (4,4), (4,5), (5,1), (5,7), (6,4), (6,5), (7,6). Passes: reverse and faint grid7 under V4b13, V4b17,
+V4b19 and V4b21 on CCD 3, and under V4b5, V4b11, V4b13 and V4b17 on CCD 4. Reference: the retained 15 by 15 tables on the same
+cores. The engine's size list gains 17, 19 and 21 for this run.
+
+- Controls that can fail: V4 on cores (0,2) and (0,3) of CCD 3, V4b7 on (0,2) of CCD 3 and V4 on (0,2) of CCD 4. Every core maximum
+  and every printed injection score equals the retained table (pilot-controls.tsv); the retained tables came from another card.
+- What sixteen cores can see: at the per-core spread of the retained 11 by 11 gain (0.037) the error is 0.009, and a one-sided test
+  at 0.05 detects a gain of 0.023 with power 0.8; at the spread of the 7 by 7 gain (0.059), 0.037. The lines below are bounds.
+- Predicted: (a) CCD 3, 13 by 13: g in -0.015 to +0.035 (0.8). (b) CCD 3, 17, 19 and 21: each g under +0.020 (0.75 for all three),
+  and their mean at or under 0 (0.6). (c) CCD 4, 11 by 11: g in -0.010 to +0.040 (0.75); 13 by 13: g in -0.015 to +0.035 (0.75);
+  17 by 17: g under +0.020 (0.8). (d) CCD 4, 5 by 5 over the retained 7 by 7 on the sixteen cores: under 2 errors above 0 (0.8).
+- Counts against a gain that only rises as the box shrinks to 7: a size of 17 to 21 with g at or above +0.020 and t at or above 2.
+  The family of the rule then gains the sizes above 15, and a pass over 64 cores at that size follows.
+- What the run cannot show: a threshold, the tail, the admission of a known body, or a choice of size. Sixteen cores are one draw.

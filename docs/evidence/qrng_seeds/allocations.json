@@ -2290,6 +2290,13 @@
    "value": 1802,
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T234530Z.json",
    "index": 20
+  },
+  {
+   "path": "docs/evidence/tess-tglc-star-model/background-box-size/background_box_size.py",
+   "name": "CALIBRATION_SEED",
+   "value": 56885,
+   "record": "docs/evidence/anu_qrng/draw-2026-12-27T023728Z.json",
+   "index": 0
   }
  ],
  "runtime": [

@@ -5,6 +5,10 @@ Usage: python background_box_size.py faint ENGINE_ARGS...
        python background_box_size.py score TABLES [--check]
        python background_box_size.py trace TABLES SIZE=ADMIT...
        python background_box_size.py law TABLES [--check]
+       python background_box_size.py paired TABLES [--check]
+       python background_box_size.py calibrate TABLES [--check]
+       python background_box_size.py subset OUT VARIANT TABLES SIZE
+       python background_box_size.py pilot TABLES [--check]
 
 faint runs blind_search_ccd.py with the grid7 flux factors FAINT in place of its own, which every box size recovers
 nearly whole; ENGINE_ARGS are that script's arguments, with --variant V4 for the 15 by 15 box and --variant V4bN for
@@ -37,13 +41,29 @@ T = L - scale ln ln 2. recovered_at_T counts the printed scores above T as the o
 places the R of the run in that law. The law is not sampled beyond the largest core maximum, and the fit pools every
 core.
 
+paired writes TABLES/paired-core.tsv, one row a size under the reference (PREDICTION.md, record 20). The net gain of
+a size is the mean over the cores of d, where d of a core is the mean over its injections of ln(score / reference
+score) less ln of the ratio of the core's reversed maxima: both terms of a core read the same pixels, so the spread of
+d over the cores is the error of the gain, with no law of the null assumed. A size passes at t of T_PASS or more. The
+rule takes the passing size of largest gain and then moves to each larger passing size it does not lead by t of T_TIE
+in the gain of the smaller over the larger; with no passing size the reference stays. calibrate writes
+TABLES/rule-calibration.tsv: the share of DRAWS resamplings of the cores (generator seeded with CALIBRATION_SEED) in
+which the rule takes each size, in the worlds of calibration(). subset writes, for the cores a search of some cores
+left in OUT under VARIANT, TABLES/pilot/injections-grid7-bSIZE.tsv and TABLES/pilot/reverse-core-maxima-bSIZE.tsv:
+the peak of an injection is the largest snr peak of the grid7 pass within NEAR_IN pixels of its place, as admit3
+takes it. pilot writes TABLES/pilot/pilot-gain.tsv, the net gain of every pilot size over the retained reference and
+over the retained LIFTED size on the pilot's cores, with the effect a one-sided test at 0.05 detects with power 0.8, and
+TABLES/pilot/pilot-controls.tsv, the pilot sizes TABLES also holds against those retained tables value by value.
+
 tables and trace read their gzipped peak tables through the process pool, one file a worker from two files up. The
 whole serial run of score over five sizes of 256 injections takes 6 ms on the build host.
 """
 
 import csv
 import gzip
+import itertools
 import math
+import random
 import shutil
 import statistics
 import sys
@@ -66,6 +86,55 @@ PEAK_COLUMNS = ("value", "column", "row", "delta_au")
 ROUNDING = 0.00055
 KEY = ("column", "row", "factor_of_0.91_e_s", "delta_au")
 EULER = 0.5772156649015329
+# The first science column and row of a CCD and the side of a search core: core I,J of the engine holds the columns
+# FIRST_COLUMN + CORE_PX I onward and the rows FIRST_ROW + CORE_PX J onward.
+FIRST_COLUMN, FIRST_ROW, CORE_PX = 45, 1, 256
+# The radius within which admit3 takes a peak as the peak of an injection (near_in of blind_search_ccd.py).
+NEAR_IN = 2.0
+# Student's one-sided 0.0125 point at 62 degrees of freedom is 2.297: 0.05 shared by a family of four sizes.
+T_PASS = 2.30
+T_TIE = 2.0
+# Sum of the one-sided 0.05 point and the 0.8 point of the normal law: the detectable effect in units of the error.
+DETECTABLE = 2.486
+DRAWS = 2000
+CALIBRATION_SEED = 56885
+LIFTED = 7
+LIFTS = (0.02, 0.04)
+# The sixteen cores of record 20, drawn there.
+PILOT_CORES = (
+    "0,2",
+    "0,3",
+    "0,4",
+    "0,5",
+    "0,7",
+    "1,4",
+    "1,6",
+    "2,0",
+    "3,4",
+    "4,4",
+    "4,5",
+    "5,1",
+    "5,7",
+    "6,4",
+    "6,5",
+    "7,6",
+)
+PAIRED_COLUMNS = (
+    "box_px",
+    "cores",
+    "injections",
+    "net_gain",
+    "error",
+    "t",
+    "passes",
+    "larger_px",
+    "gain_over_larger",
+    "error_over_larger",
+    "t_over_larger",
+    "chosen",
+)
+PILOT_COLUMNS = ("box_px", "against_px", "cores", "injections", "net_gain", "error", "t", "detectable")
+CONTROL_COLUMNS = ("box_px", "cores", "maxima_equal", "injections", "scores_equal")
 LAW_COLUMNS = (
     "box_px",
     "cores",
@@ -292,6 +361,170 @@ def threshold_law(tables: dict[int, Size]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def core_of(column: str, row: str) -> str:
+    """The engine's label of the search core that holds a science pixel."""
+    return f"{(int(column) - FIRST_COLUMN) // CORE_PX},{(int(row) - FIRST_ROW) // CORE_PX}"
+
+
+def core_gains(table: Size, base: Size) -> tuple[dict[str, float], int]:
+    """Net gain of one size over another by core, and the injections it rests on. An injection counts where both
+    sizes print a positive score; a core counts where it holds such an injection and both sizes list its reversed
+    maximum."""
+    found, other = scores(table.injections), scores(base.injections)
+    logs: dict[str, list[float]] = {}
+    for key, value in found.items():
+        reference = other.get(key, math.nan)
+        if value > 0.0 and reference > 0.0:
+            logs.setdefault(core_of(key[0], key[1]), []).append(math.log(value / reference))
+    top = {r["core"]: float(r["value"]) for r in table.cores}
+    floor = {r["core"]: float(r["value"]) for r in base.cores}
+    kept = {c: v for c, v in sorted(logs.items()) if c in top and c in floor}
+    gains = {c: sum(v) / len(v) - math.log(top[c] / floor[c]) for c, v in kept.items()}
+    return gains, sum(len(v) for v in kept.values())
+
+
+def mean_error(values: list[float]) -> tuple[float, float]:
+    """Mean and its standard error; one value has an infinite error."""
+    mean = sum(values) / len(values)
+    if len(values) < 2:
+        return mean, math.inf
+    return mean, math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1) / len(values))
+
+
+def student(mean: float, error: float) -> float:
+    """Mean over error; a mean with no error counts by its sign."""
+    if error > 0.0:
+        return mean / error
+    return math.copysign(math.inf, mean) if mean else 0.0
+
+
+def choose(gain: dict[tuple[int, int], tuple[float, float]]) -> int:
+    """The size the rule takes from the (mean, error) of the net gain of each pair (smaller, larger) of the family
+    and the reference."""
+    family = sorted({a for a, b in gain if b == REFERENCE})
+    passers = [s for s in family if student(*gain[s, REFERENCE]) >= T_PASS]
+    if not passers:
+        return REFERENCE
+    pick = max(passers, key=lambda s: (gain[s, REFERENCE][0], s))
+    for larger in passers:
+        if larger > pick and student(*gain[pick, larger]) < T_TIE:
+            pick = larger
+    return pick
+
+
+def pair_gains(tables: dict[int, Size]) -> dict[tuple[int, int], tuple[dict[str, float], int]]:
+    """core_gains of every pair (smaller, larger) of the sizes up to the reference."""
+    sizes = sorted(s for s in tables if s <= REFERENCE)
+    if REFERENCE not in sizes or len(sizes) < 2:
+        raise ValueError("the reference size and one size under it")
+    return {(a, b): core_gains(tables[a], tables[b]) for a, b in itertools.combinations(sizes, 2)}
+
+
+def paired(tables: dict[int, Size]) -> str:
+    """One row a size under the reference: its net gain with error and t, whether it passes, the same for its gain
+    over the next larger size of the family, and whether the rule takes it."""
+    pairs = pair_gains(tables)
+    summary = {pair: mean_error(list(gains.values())) for pair, (gains, _) in pairs.items()}
+    family = sorted({a for a, b in pairs if b == REFERENCE})
+    pick = choose(summary)
+    lines = ["\t".join(PAIRED_COLUMNS)]
+    for place, size in enumerate(family):
+        gains, count = pairs[size, REFERENCE]
+        mean, error = summary[size, REFERENCE]
+        cells = [str(size), str(len(gains)), str(count), f"{mean:+.4f}", f"{error:.4f}", f"{student(mean, error):+.2f}"]
+        cells.append(str(student(mean, error) >= T_PASS))
+        if place + 1 < len(family):
+            over, spread = summary[size, family[place + 1]]
+            cells += [str(family[place + 1]), f"{over:+.4f}", f"{spread:.4f}", f"{student(over, spread):+.2f}"]
+        else:
+            cells += ["", "", "", ""]
+        lines.append("\t".join((*cells, str(size == pick))))
+    return "\n".join(lines) + "\n"
+
+
+def calibration(tables: dict[int, Size]) -> str:
+    """The share of DRAWS resamplings of the cores, with replacement, in which the rule keeps the reference or takes
+    each size, in four worlds: observed, the gains as measured; null, the gain of every pair less its mean, so that
+    no size differs from another; and the null with LIFTED raised over every other size by each of LIFTS. The cores
+    are those every pair holds."""
+    pairs = {pair: gains for pair, (gains, _) in pair_gains(tables).items()}
+    cores = sorted(set.intersection(*(set(g) for g in pairs.values())))
+    family = sorted({a for a, b in pairs if b == REFERENCE})
+    if LIFTED not in family:
+        raise ValueError(f"the family lacks the lifted size {LIFTED}")
+    measured = {pair: [gains[c] for c in cores] for pair, gains in pairs.items()}
+    null = {pair: [v - sum(values) / len(values) for v in values] for pair, values in measured.items()}
+
+    def lifted(lift: float) -> dict[tuple[int, int], list[float]]:
+        signs = {pair: (pair[0] == LIFTED) - (pair[1] == LIFTED) for pair in null}
+        return {pair: [v + signs[pair] * lift for v in values] for pair, values in null.items()}
+
+    worlds = {"observed": measured, "null": null, **{f"{LIFTED} px raised {lift}": lifted(lift) for lift in LIFTS}}
+    generator = random.Random(CALIBRATION_SEED)
+    lines = ["\t".join(("world", "draws", f"kept_{REFERENCE}", *(f"took_{s}" for s in family)))]
+    for name, world in worlds.items():
+        taken = dict.fromkeys((REFERENCE, *family), 0)
+        for _ in range(DRAWS):
+            drawn = [generator.randrange(len(cores)) for _ in cores]
+            taken[choose({pair: mean_error([values[n] for n in drawn]) for pair, values in world.items()})] += 1
+        lines.append("\t".join((name, str(DRAWS), *(f"{taken[s] / DRAWS:.4f}" for s in (REFERENCE, *family)))))
+    return "\n".join(lines) + "\n"
+
+
+def subset(out: Path, variant: str, places: Rows) -> tuple[str, str]:
+    """The injections table and the reversed core maxima of a search of some cores: the cores whose files both the
+    grid7 pass and the reversed pass of the variant hold, and the injections of places that lie in them."""
+    passes = {}
+    for mode in ("grid7", "reverse"):
+        paths = sorted((out / f"search3-{variant}-{mode}").glob("core-[0-9]*.tsv"))
+        passes[mode] = [r for path in paths for r in read(path) if r["statistic"] == "snr"]
+        if not paths:
+            raise ValueError(f"{out} holds no {mode} pass of {variant}")
+    cores = {r["core"] for r in passes["grid7"]} & {r["core"] for r in passes["reverse"]}
+    lines = ["\t".join((*KEY, "peak_score"))]
+    for place in places:
+        if core_of(place["column"], place["row"]) not in cores:
+            continue
+        column, row = float(place["column"]), float(place["row"])
+        near = [
+            float(r["value"])
+            for r in passes["grid7"]
+            if math.hypot(float(r["column"]) - column, float(r["row"]) - row) <= NEAR_IN
+        ]
+        lines.append("\t".join((*(place[k] for k in KEY), f"{max(near, default=math.nan):.3f}")))
+    return "\n".join(lines) + "\n", core_maxima([r for r in passes["reverse"] if r["core"] in cores])
+
+
+def pilot_sizes(folder: Path) -> dict[int, Size]:
+    found = {}
+    for path in sorted(folder.glob("injections-grid7-b*.tsv")):
+        size = int(path.stem.rsplit("b", 1)[1])
+        found[size] = Size(read(path), [], [], read(path.with_name(f"reverse-core-maxima-b{size}.tsv")))
+    return found
+
+
+def pilot(tables: dict[int, Size], sizes: dict[int, Size]) -> dict[str, str]:
+    """pilot-gain.tsv, one row a pilot size other than the reference and a retained size it is held against, the
+    reference and LIFTED: its net gain over that size on the pilot's cores and the effect DETECTABLE errors wide. pilot-controls.tsv, one row a pilot size the retained
+    tables also hold: how many of its core maxima and of its printed scores equal the retained ones."""
+    gain, control = ["\t".join(PILOT_COLUMNS)], ["\t".join(CONTROL_COLUMNS)]
+    for size, table in sorted(sizes.items()):
+        for other in (REFERENCE, LIFTED):
+            if size in (REFERENCE, other) or other not in tables:
+                continue
+            gains, count = core_gains(table, tables[other])
+            mean, error = mean_error(list(gains.values()))
+            cells = (len(gains), count, f"{mean:+.4f}", f"{error:.4f}", f"{student(mean, error):+.2f}")
+            gain.append("\t".join(map(str, (size, other, *cells, f"{DETECTABLE * error:.4f}"))))
+        if size in tables:
+            held = {r["core"]: r["value"] for r in tables[size].cores}
+            printed = {tuple(r[k] for k in KEY): r["peak_score"] for r in tables[size].injections}
+            maxima = sum(held.get(r["core"]) == r["value"] for r in table.cores)
+            equal = sum(printed.get(tuple(r[k] for k in KEY)) == r["peak_score"] for r in table.injections)
+            control.append("\t".join(map(str, (size, len(table.cores), maxima, len(table.injections), equal))))
+    return {"pilot-gain.tsv": "\n".join(gain) + "\n", "pilot-controls.tsv": "\n".join(control) + "\n"}
+
+
 def render(rows: Rows) -> str:
     return "".join("\t".join(r[c] for c in COLUMNS) + "\n" for r in [dict(zip(COLUMNS, COLUMNS, strict=True)), *rows])
 
@@ -459,6 +692,30 @@ def main() -> None:
         elif (Path(args[0]) / "threshold-law.tsv").read_text() != text:
             raise SystemExit("threshold-law.tsv differs from its recomputation")
         print(text, end="")
+    elif command in ("paired", "calibrate") and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
+        name, build = {"paired": ("paired-core.tsv", paired), "calibrate": ("rule-calibration.tsv", calibration)}[
+            command
+        ]
+        text = build(load(Path(args[0])))
+        if not args[1:]:
+            (Path(args[0]) / name).write_text(text)
+        elif (Path(args[0]) / name).read_text() != text:
+            raise SystemExit(f"{name} differs from its recomputation")
+        print(text, end="")
+    elif command == "subset" and len(args) == 4:
+        tables, size = Path(args[2]), int(args[3])
+        injections, maxima = subset(Path(args[0]), args[1], read(tables / f"injections-grid7-b{REFERENCE}.tsv"))
+        (tables / "pilot").mkdir(exist_ok=True)
+        (tables / "pilot" / f"injections-grid7-b{size}.tsv").write_text(injections)
+        (tables / "pilot" / f"reverse-core-maxima-b{size}.tsv").write_text(maxima)
+    elif command == "pilot" and args and len(args) <= 2 and args[1:] in ([], ["--check"]):
+        folder = Path(args[0]) / "pilot"
+        for name, text in pilot(load(Path(args[0])), pilot_sizes(folder)).items():
+            if not args[1:]:
+                (folder / name).write_text(text)
+            elif (folder / name).read_text() != text:
+                raise SystemExit(f"{name} differs from its recomputation")
+            print(text, end="")
     else:
         raise SystemExit(__doc__)
 

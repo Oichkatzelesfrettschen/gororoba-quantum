@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 import math
 import re
 import sys
@@ -465,6 +466,210 @@ class RetainedTables(unittest.TestCase):
             self.assertEqual([call.args[0] for call in printed.call_args_list], [(TABLES / "recovery.tsv").read_text()])
             self.assertFalse((folder / "known-body-changes.tsv").exists())
             self.check(folder)
+
+
+def place(column: int, row: int, score: str) -> dict[str, str]:
+    return {
+        "column": str(column),
+        "row": str(row),
+        "factor_of_0.91_e_s": "0.55",
+        "delta_au": "33.0",
+        "peak_score": score,
+    }
+
+
+class SizeRule(unittest.TestCase):
+    def run_main(self, *args: str) -> None:
+        with mock.patch.object(sys, "argv", ["x", *args]), mock.patch("builtins.print"):
+            bbs.main()
+
+    def test_the_net_gain_of_a_core_is_the_injection_change_less_the_change_of_its_reversed_maximum(self) -> None:
+        small = bbs.Size(
+            [place(45, 1, "8.000"), place(300, 256, "6.000"), place(301, 1, "nan"), place(301, 2, "9.000")],
+            [],
+            [],
+            [{"core": "0,0", "value": "6.0"}, {"core": "1,0", "value": "5.0"}],
+        )
+        base = bbs.Size(
+            [place(45, 1, "4.000"), place(300, 256, "3.000"), place(301, 1, "5.000"), place(301, 2, "3.000")],
+            [],
+            [],
+            [{"core": "0,0", "value": "3.0"}, {"core": "1,0", "value": "5.0"}],
+        )
+        gains, count = bbs.core_gains(small, base)
+        self.assertEqual((list(gains), count), (["0,0", "1,0"], 3))
+        self.assertAlmostEqual(gains["0,0"], 0.0, places=12)
+        self.assertAlmostEqual(gains["1,0"], math.log(3.0), places=12)
+        unlisted = base._replace(cores=base.cores[:1])
+        self.assertEqual(list(bbs.core_gains(small, unlisted)[0]), ["0,0"])
+
+    def test_the_core_label_is_the_one_the_engine_prints(self) -> None:
+        self.assertEqual(
+            [bbs.core_of("45", "1"), bbs.core_of("300", "256"), bbs.core_of("301", "257")], ["0,0", "0,0", "1,1"]
+        )
+        for folder in (TABLES, TABLES.with_name("tables-ccd4")):
+            rows = bbs.read(folder / "fixed-tracks.tsv")
+            self.assertGreater(len(rows), 200)
+            for row in rows:
+                self.assertEqual(bbs.core_of(row["column"], row["row"]), row["core"], row)
+
+    def test_the_rule_takes_the_largest_passing_gain_and_yields_to_a_larger_size_it_does_not_lead(self) -> None:
+        two = {(7, 15): (0.04, 0.01), (9, 15): (0.03, 0.01), (7, 9): (0.01, 0.004)}
+        self.assertEqual(bbs.choose(two), 7)
+        self.assertEqual(bbs.choose({**two, (7, 9): (0.01, 0.006)}), 9)
+        self.assertEqual(bbs.choose({(7, 15): (0.0229, 0.01), (9, 15): (0.01, 0.01), (7, 9): (0.01, 0.001)}), 15)
+        self.assertEqual(bbs.choose({(7, 15): (0.0230, 0.01), (9, 15): (0.01, 0.01), (7, 9): (0.01, 0.001)}), 7)
+        chain = {(5, 15): (0.05, 0.01), (7, 15): (0.045, 0.01), (9, 15): (0.04, 0.01)}
+        chain |= {(5, 7): (0.005, 0.01), (5, 9): (0.01, 0.004), (7, 9): (0.005, 0.01)}
+        self.assertEqual(bbs.choose(chain), 9)
+        self.assertEqual(bbs.choose({**chain, (9, 15): (0.02, 0.01)}), 7)
+        self.assertEqual(bbs.choose({**chain, (5, 7): (0.03, 0.01)}), 5)
+
+    def test_mean_error_and_the_ratio_at_their_edges(self) -> None:
+        self.assertEqual(bbs.mean_error([1.0]), (1.0, math.inf))
+        mean, error = bbs.mean_error([1.0, 3.0])
+        self.assertEqual((mean, error), (2.0, 1.0))
+        self.assertEqual(
+            [bbs.student(0.01, 0.0), bbs.student(-0.01, 0.0), bbs.student(0.0, 0.0)], [math.inf, -math.inf, 0.0]
+        )
+        self.assertEqual(bbs.student(1.0, math.inf), 0.0)
+
+    def test_the_pass_level_is_students_point_for_a_family_of_four_at_five_percent(self) -> None:
+        from scipy import stats
+
+        point = float(stats.t.ppf(1.0 - 0.05 / 4.0, 62))
+        self.assertTrue(point < bbs.T_PASS < point + 0.01, point)
+        self.assertAlmostEqual(bbs.DETECTABLE, float(stats.norm.ppf(0.95) + stats.norm.ppf(0.8)), places=3)
+
+    def test_the_retained_rule_tables_are_the_recomputation_and_take_seven_on_both_ccds(self) -> None:
+        for folder, null_floor in ((TABLES, 0.95), (TABLES.with_name("tables-ccd4"), 0.95)):
+            tables = bbs.load(folder)
+            text = bbs.paired(tables)
+            self.assertEqual((folder / "paired-core.tsv").read_text(), text)
+            rows = [
+                dict(zip(text.splitlines()[0].split("\t"), line.split("\t"), strict=True))
+                for line in text.splitlines()[1:]
+            ]
+            self.assertEqual([r["box_px"] for r in rows if r["chosen"] == "True"], ["7"])
+            self.assertTrue(all(r["passes"] == "True" for r in rows))
+            shares = bbs.calibration(tables)
+            self.assertEqual((folder / "rule-calibration.tsv").read_text(), shares)
+            cells = {line.split("\t")[0]: line.split("\t") for line in shares.splitlines()}
+            took = dict(zip(cells["world"], cells["observed"], strict=True))
+            self.assertGreaterEqual(float(cells["null"][2]), null_floor)
+            self.assertGreater(float(took["took_7"]), 0.6)
+            self.assertLess(float(took.get("took_5", "0")), 0.01)
+            self.assertEqual(float(cells["7 px raised 0.04"][cells["world"].index("took_7")]) > 0.98, True)
+
+    def test_the_rule_commands_write_what_their_check_accepts_and_refuse_a_changed_file(self) -> None:
+        second = TABLES.with_name("tables-ccd4")
+        with tempfile.TemporaryDirectory() as scratch:
+            for path in second.glob("*-b*.tsv"):
+                (Path(scratch) / path.name).write_text(path.read_text())
+            for command, name in (("paired", "paired-core.tsv"), ("calibrate", "rule-calibration.tsv")):
+                self.run_main(command, scratch)
+                self.assertEqual((Path(scratch) / name).read_text(), (second / name).read_text())
+                self.run_main(command, scratch, "--check")
+                (Path(scratch) / name).write_text((second / name).read_text().replace("0.0", "0.1", 1))
+                with self.assertRaisesRegex(SystemExit, name):
+                    self.run_main(command, scratch, "--check")
+
+    def test_a_family_without_the_reference_or_the_lifted_size_is_refused(self) -> None:
+        tables = bbs.load(TABLES.with_name("tables-ccd4"))
+        with self.assertRaisesRegex(ValueError, "reference"):
+            bbs.pair_gains({7: tables[7], 9: tables[9]})
+        with self.assertRaisesRegex(ValueError, "lifted"):
+            bbs.calibration({9: tables[9], 15: tables[15]})
+
+    def test_the_seed_and_the_pilot_cores_are_the_values_of_the_draw(self) -> None:
+        draw = json.loads((ROOT / "docs/evidence/anu_qrng/draw-2026-12-27T023728Z.json").read_text())["values"]
+        self.assertEqual(bbs.CALIBRATION_SEED, draw[0])
+        cores = [f"{i},{j}" for i in range(8) for j in range(8)]
+        order = sorted(range(64), key=lambda n: (draw[1 + n], n))
+        self.assertEqual(sorted(cores[n] for n in order[:16]), list(bbs.PILOT_CORES))
+
+
+class Pilot(unittest.TestCase):
+    HEADER = "core\trank\tstatistic\tvalue\tcolumn\trow\tdelta_au\n"
+
+    def search(self, out: Path, variant: str, scale: float) -> None:
+        """Core files of cores 0,0 and 1,0: one grid7 peak at each injection, a larger robust peak beside the first,
+        a farther snr peak, and reversed maxima; shell files that no command may read."""
+        peaks = {
+            "grid7": {
+                "0-0": [
+                    ("snr", 6.0 * scale, 100, 50),
+                    ("robust", 99.0, 100, 50),
+                    ("snr", 9.0, 103, 50),
+                    ("snr", 5.0, 101, 51),
+                ],
+                "1-0": [("snr", 7.0 * scale * scale, 400, 60)],
+            },
+            "reverse": {"0-0": [("snr", 5.0, 80, 80), ("snr", 5.5, 90, 90)], "1-0": [("snr", 6.5, 380, 80)]},
+        }
+        for mode, cores in peaks.items():
+            folder = out / f"search3-{variant}-{mode}"
+            folder.mkdir(parents=True)
+            for core, rows in cores.items():
+                label = core.replace("-", ",")
+                lines = [
+                    f"{label}\t1\t{kind}\t{value:.4f}\t{column}\t{row}\t33.000\n" for kind, value, column, row in rows
+                ]
+                (folder / f"core-{core}.tsv").write_text(self.HEADER + "".join(lines))
+                (folder / f"shells-core-{core}.tsv").write_text("shell\tvalue\n1\t99.0\n")
+
+    def reference(self, folder: Path) -> None:
+        rows = [place(100, 50, "6.000"), place(400, 60, "7.000"), place(700, 60, "8.000")]
+        text = "\t".join((*bbs.KEY, "peak_score")) + "\n" + "".join("\t".join(r.values()) + "\n" for r in rows)
+        (folder / "injections-grid7-b15.tsv").write_text(text)
+        (folder / "reverse-core-maxima-b15.tsv").write_text("core\tvalue\n0,0\t5.5000\n1,0\t6.5000\n2,0\t6.0000\n")
+        for name in ("thresholds-b15.tsv", "peaks-b15.tsv"):
+            (folder / name).write_text("shell\tR_s\n")
+
+    def test_subset_and_pilot_score_a_search_of_some_cores_against_the_retained_reference(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch:
+            out, tables = Path(scratch) / "out", Path(scratch) / "tables"
+            tables.mkdir()
+            self.reference(tables)
+            self.search(out, "V4b13", math.e)
+            self.search(out, "V4", 1.0)
+            with mock.patch("builtins.print"):
+                for variant, size in (("V4b13", "13"), ("V4", "15")):
+                    with mock.patch.object(sys, "argv", ["x", "subset", str(out), variant, str(tables), size]):
+                        bbs.main()
+                with mock.patch.object(sys, "argv", ["x", "pilot", str(tables)]):
+                    bbs.main()
+                with mock.patch.object(sys, "argv", ["x", "pilot", str(tables), "--check"]):
+                    bbs.main()
+            pilot = tables / "pilot"
+            self.assertEqual(
+                (pilot / "injections-grid7-b13.tsv").read_text().splitlines()[1:],
+                ["100\t50\t0.55\t33.0\t16.310", "400\t60\t0.55\t33.0\t51.723"],
+            )
+            self.assertEqual(
+                (pilot / "reverse-core-maxima-b13.tsv").read_text().splitlines()[1:],
+                ["0,0\t5.5000\t90\t90\t33.000", "1,0\t6.5000\t380\t80\t33.000"],
+            )
+            gain = (pilot / "pilot-gain.tsv").read_text().splitlines()
+            self.assertEqual(gain[0].split("\t"), list(bbs.PILOT_COLUMNS))
+            self.assertEqual(gain[1:], ["13\t15\t2\t2\t+1.5000\t0.5000\t+3.00\t1.2430"])
+            self.assertEqual((pilot / "pilot-controls.tsv").read_text().splitlines()[1:], ["15\t2\t2\t2\t2"])
+            (pilot / "injections-grid7-b15.tsv").write_text(
+                (pilot / "injections-grid7-b15.tsv").read_text().replace("6.000", "6.001")
+            )
+            self.assertEqual(
+                bbs.pilot(bbs.load(tables), bbs.pilot_sizes(pilot))["pilot-controls.tsv"].splitlines()[1],
+                "15\t2\t2\t2\t1",
+            )
+            with (
+                mock.patch.object(sys, "argv", ["x", "pilot", str(tables), "--check"]),
+                self.assertRaisesRegex(SystemExit, "pilot-controls"),
+            ):
+                bbs.main()
+
+    def test_subset_refuses_an_output_without_a_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as scratch, self.assertRaisesRegex(ValueError, "grid7"):
+            bbs.subset(Path(scratch), "V4b13", [])
 
 
 class PeakTables(unittest.TestCase):

@@ -185,8 +185,8 @@ class VariantTests(unittest.TestCase):
             return calls
 
         self.assertEqual(background_calls("V4"), [("clean", 3.0), ("column",), ("box", 7)])
-        self.assertEqual(b.BOX_SIZES, (5, 7, 9, 11, 13))
-        for size, half in ((5, 2), (7, 3), (9, 4), (11, 5), (13, 6)):
+        self.assertEqual(b.BOX_SIZES, (5, 7, 9, 11, 13, 17, 19, 21))
+        for size, half in ((5, 2), (7, 3), (9, 4), (11, 5), (13, 6), (17, 8), (19, 9), (21, 10)):
             self.assertEqual(background_calls(f"V4b{size}"), [("clean", 3.0), ("column",), ("box", half)], size)
 
     def test_window_medians_take_the_gpu_route_only_with_a_cuda_device(self) -> None:
