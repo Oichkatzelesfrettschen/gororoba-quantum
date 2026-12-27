@@ -1,0 +1,18 @@
+{
+ "approval": "Owner, question tool, 2026-12-27T04:37Z: \"Run it as a measurement (Recommended)\", one Garnet job of about 6 s, 3 credits, cases.json 89d8610a7f52.",
+ "body_sha256": "db38cf2557db243c7ea24152ab2afa11441a6aea425199c240d061f4b4505ea5",
+ "cases_sha256": "89d8610a7f526fac5b87d8d1e7bc77d20936e1f8003d93ccc8d7b1678e6046eb",
+ "credit_before": {
+  "currentBalance": "15.00",
+  "expiresAt": "2027-01-01T00:00:00+00:00"
+ },
+ "expected_seconds": 5.079,
+ "job": "levels",
+ "job_id": "01a2b5cb-25c6-736f-9886-8a805424153f",
+ "max_credits": 6.0,
+ "price_per_second": 0.5,
+ "qc": "garnet",
+ "schema": "iqm-submission-v1",
+ "submitted_at": "2026-12-27T04:38:39Z",
+ "wire_sha256": "7bbcd78d093cd936c8d33c44cd98d036357c827931dc4fd2c3678fc8f539590c"
+}

@@ -3762,6 +3762,14 @@
    "envelope": "results/live/2026-12-26T012736.461313Z/CASE.md"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-23T170048Z.json",
+   "index": 63,
+   "value": 8134,
+   "script": "scripts/iqm_level2_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "qb8-level-check-garnet"
+  },
+  {
    "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
    "index": 0,
    "value": 31557,

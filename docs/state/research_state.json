@@ -4893,6 +4893,13 @@
       "run": "results/live/2026-12-27T044443.777443Z",
       "family": "kernel_label_shifts",
       "question": "Does the error of the sign contrast of single labels of the kernel circuit e1pie26 on Kingston belong to the label, to the Pauli frame or to the moment?"
+    },
+    {
+      "id": "iqm-garnet-qb8-level-check",
+      "provider": "iqm",
+      "run": "results/iqm/runs/2026-12-27T043837Z-garnet-qb8-level-check-garnet-levels",
+      "family": "level 2 of QB8 on Garnet",
+      "question": "After which operation, if any, does QB8 of the first Garnet star hold population outside its two qubit levels, and does that share reach the 0.1 that the reanalysis of the coupler check needs?"
     }
   ],
   "claims": [
