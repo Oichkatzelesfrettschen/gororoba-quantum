@@ -3869,6 +3869,22 @@
    "experiment": "qb8-gate-loss-garnet"
   },
   {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 908,
+   "value": 12535,
+   "script": "scripts/iqm_loss_setting_case.py",
+   "flag": "SEED",
+   "experiment": "loss-by-setting-garnet"
+  },
+  {
+   "record": "docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json",
+   "index": 909,
+   "value": 11127,
+   "script": "scripts/iqm_loss_setting_case.py",
+   "flag": "PLAN_SEED",
+   "experiment": "loss-by-setting-garnet"
+  },
+  {
    "record": "docs/evidence/outshift_qrng/draw-2026-10-27T154654Z.json",
    "index": 0,
    "value": 34509,

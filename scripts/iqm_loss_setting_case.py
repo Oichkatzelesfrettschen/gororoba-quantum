@@ -1,0 +1,464 @@
+"""Case and analysis: what makes the center of an IQM Garnet star lose its excitation beside CZ gates.
+
+The retained circuits of 2026-12-25 cost QB8 about 0.05 of its level 1 at a gate and a fixed share beside it; four bare
+gates of 2026-12-27 cost 0.02 a gate. The trains of the first day had pulses between the gates and used three couplers,
+the bare gates had neither, and nobody has measured fewer than four gates. This job crosses them:
+
+  number of gates on the center   0, 1, 2, 4, 8, 16
+  pulses                          none (bare) or two half turns on all four qubits before each gate (pulsed); beside
+                                  them a pulsed train with waits for gates (idle) and waits alone (rest)
+  couplers                        one, or three in turn
+  star                            QB8 and, on qubits that touch none of its own, a second one, in the same circuits
+
+All qubits stand in 1 at every gate. The center ends in 0 or in 1. Two half turns of phases p and q give level 1 the
+phase q - p against level 0; its sign follows a complementary pair, one sequence for each end, so that the mean of both
+ends holds the rate of a small loss that keeps its phase. Every circuit runs twice, the second time in reversed order.
+
+Usage: "$PYTHON" scripts/iqm_loss_setting_case.py build DIR (--calibration DIR | --live) | check DIR | plan |
+       analyze RUN [--case-dir DIR]
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import itertools
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "gororoba_quantum")]
+import iqm_a5_pulse_model as model  # noqa: E402
+import iqm_complex_kernel_case as base  # noqa: E402
+import iqm_complex_kernel_star as star  # noqa: E402
+import iqm_sim  # noqa: E402
+from iqm_jobs import CASE_SCHEMA, ceiling_credits, ceiling_seconds, dump  # noqa: E402
+from iqm_platform import sha256  # noqa: E402
+
+import iqm_records  # noqa: E402
+import parallel  # noqa: E402
+import qrng_seeds  # noqa: E402
+
+Array = np.ndarray[Any, np.dtype[Any]]
+Step = dict[str, Any]
+CASE = "loss-by-setting-garnet"
+CASE_DIR = ROOT / "results/iqm/cases" / CASE
+JOB = "settings"
+CENTER = model.CENTER
+SECOND_CENTER = "QB16"  # the center of the second star of 2026-12-24
+SHOTS, COPIES, KEPT = 4000, 2, 0.45  # KEPT: share of the shots that the zeros herald keeps on eight qubits
+PULSE_SECONDS, CZ_SECONDS = 64e-9, 40e-9  # two half turns, and a gate
+ENDS = (0, 1)
+# setting -> numbers of gates; bare and pulsed play CZ gates, idle and rest play waits of their length
+GRID = {
+    ("bare", 1): (1, 2, 4, 8, 16),
+    ("pulsed", 1): (1, 2, 4, 8, 16),
+    ("bare", 3): (8, 16),
+    ("pulsed", 3): (8, 16),
+    ("idle", 1): (4, 16),
+    ("rest", 1): (4, 16),
+}
+DEEP = (8, 16)
+REPEATS = {0: 3, 1: 2}  # circuits a block of the cells that carry the step at the first gate
+ALONE = (("bare", 1, 4), ("pulsed", 3, 16))  # played on one star with the other at rest
+LEAST = 0.05  # least difference of wrong shares that a verdict speaks of
+LEAST_STEP = 0.03  # as LEAST, for the step at the first gate, of which the mean of both ends shows one half
+SIGMAS = 3.0
+OFFSET = 0.015  # standard deviation of a circuit about its cell, which copies share: 0.012 on 2026-12-27
+SPAN = 0.6  # least difference of the readings of the center in 1 and in 0 within the job
+LEAF_CONTRAST, CENTER_CONTRAST, LEAKAGE = 0.85, 0.8, 0.1  # for the leaves and the second center in the set
+MOST_CREDITS, OVERRUN = 7.0, 1.5
+DRAW = "qrng:docs/evidence/anu_qrng/draw-2026-12-25T163723Z.json"
+SEED, PLAN_SEED = f"{DRAW}#908", f"{DRAW}#909"
+TRIALS = 400
+QUESTION = (
+    "Does the center of a Garnet star lose its excitation at the first CZ gate, at every gate, or through the pulses "
+    "and couplers around the gates, and does a second star do the same?"
+)
+CONTRASTS = ("first gate", "pulses", "couplers", "gates", "pulses without gates")
+LADDER = ("bare", "pulsed")
+
+
+def signs(length: int) -> dict[int, Array]:
+    """A complementary pair of sign sequences, one for each end."""
+    a, b = np.array([1]), np.array([1])
+    while len(a) < length:
+        a, b = np.concatenate([a, b]), np.concatenate([a, -b])
+    return dict(zip(ENDS, (a, b), strict=True))
+
+
+def train(
+    patch: tuple[str, ...], pulses: str, couplers: int, gates: int, end: int, phases: dict[str, Any]
+) -> list[Step]:
+    """All four qubits to 1, the gates, the leaves back to 0 and the center to its end."""
+    center, leaves = patch[CENTER], [patch[n] for n in model.LEAVES]
+    out, before = [star.prx(q, 1.0, 0.0) for q in patch], 1
+    for k in range(gates):
+        sign = int(signs(16)[end][k])
+        if pulses in ("pulsed", "idle"):
+            for q in patch:
+                out += [star.prx(q, 1.0, phases[q][k]), star.prx(q, 1.0, phases[q][k] + math.pi * (sign != before))]
+            before = sign
+        elif pulses == "rest":
+            out.append({"name": "delay", "locus": list(patch), "args": {"duration": PULSE_SECONDS}})
+        if pulses in ("idle", "rest"):
+            out.append({"name": "delay", "locus": list(patch), "args": {"duration": CZ_SECONDS}})
+        else:
+            out.append({"name": "cz", "locus": [center, leaves[k % couplers]], "args": {}})
+    return [*out, *(star.prx(q, 1.0, 0.0) for q in patch if q != center or not end)]
+
+
+def cells() -> list[tuple[str, int, int]]:
+    return [("zero", 1, 0), *((p, c, n) for (p, c), numbers in GRID.items() for n in numbers)]
+
+
+def circuits(stars: tuple[tuple[str, ...], ...], seed: int) -> list[Step]:
+    """Names PULSES-COUPLERS-GATES-eEND-WHERE-cCOPY with WHERE both (again, third) or first or second."""
+    draws = np.random.default_rng(seed)
+    qubits = tuple(q for patch in stars for q in patch)
+    phases = {q: [float(p) for p in draws.uniform(0, 2 * math.pi, 16)] for q in qubits}
+    rows = {}
+    for (pulses, couplers, gates), end in itertools.product(cells(), ENDS):
+        steps = [s for patch in stars for s in train(patch, pulses, couplers, gates, end, phases)]
+        for where in ("both", "again", "third")[: REPEATS.get(gates, 1)]:
+            rows[f"{pulses}-{couplers}-{gates}-e{end}-{where}"] = steps
+    for (pulses, couplers, gates), (where, patch) in itertools.product(
+        ALONE, zip(("first", "second"), stars, strict=True)
+    ):
+        rows[f"{pulses}-{couplers}-{gates}-e0-{where}"] = train(patch, pulses, couplers, gates, 0, phases)
+    names = list(rows)
+    order = [names[n] for n in draws.permutation(len(names))]
+    if len(order) * COPIES > base.MAX_CIRCUITS:
+        raise ValueError(f"{len(order) * COPIES} circuits, more than {base.MAX_CIRCUITS}")
+    # Reversed, so a linear drift leaves the mean of every circuit alike.
+    return [
+        {"name": f"{name}-c{n}", "instructions": [*rows[name], star.measure(qubits)]}
+        for n, block in enumerate((order, order[::-1]))
+        for name in block
+    ]
+
+
+def verdict(value: float, error: float, least: float = LEAST) -> str:
+    if value > least and value > SIGMAS * error:
+        return "present"
+    return "absent" if value + SIGMAS * error < 2 * least else "undecided"
+
+
+def assess(shares: dict[tuple[str, int, int, int], tuple[float, float]]) -> dict[str, Any]:
+    """Verdicts on one star from the wrong share of its center by cell and end, each with its variance.
+
+    The excess of a cell is its wrong share less that of the zero cell of its end, over the span of the reading, so 0 is
+    no loss and 1/2 a center that remembers nothing."""
+    zero = {end: shares[("zero", 1, 0, end)] for end in ENDS}
+    span = 1 - zero[0][0] - zero[1][0]
+    if span < SPAN:
+        return {"void": f"the reading of the center spans {span:.2f}, below {SPAN}"}
+
+    def mean(rows: list[tuple[str, int, int]]) -> tuple[float, float]:
+        part = [shares[(*row, end)] for row in rows for end in ENDS]
+        return float(np.mean([v for v, _ in part])), sum(e for _, e in part) / len(part) ** 2
+
+    def difference(plus: list[tuple[str, int, int]], minus: list[tuple[str, int, int]]) -> list[Any]:
+        (a, va), (b, vb) = mean(plus), mean(minus)
+        value, error = (a - b) / span, math.sqrt(va + vb) / span
+        return [round(value, 4), round(error, 4), verdict(value, error)]
+
+    # The line through the excess at 1, 2, 4 and 8 gates, read at 0 gates: what the first gate costs beyond any other.
+    x = np.array([1.0, 2.0, 4.0, 8.0])
+    steps = np.array([mean([(p, 1, int(n)) for p in LADDER]) for n in x])
+    w = 1 / steps[:, 1]
+    middle = float(w @ x / w.sum())
+    weight = w / w.sum() - w * (x - middle) * middle / float(w @ np.square(x - middle))
+    none, v0 = mean([("zero", 1, 0)])
+    first, error = float(weight @ steps[:, 0]) - none, math.sqrt(v0 + float(np.square(weight) @ steps[:, 1]))
+    both = [4, 16]
+    out: dict[str, Any] = {
+        "first gate": [round(first / span, 4), round(error / span, 4), verdict(first / span, error / span, LEAST_STEP)],
+        "pulses": difference(
+            [("pulsed", c, n) for c in (1, 3) for n in DEEP], [("bare", c, n) for c in (1, 3) for n in DEEP]
+        ),
+        "couplers": difference([(p, 3, n) for p in LADDER for n in DEEP], [(p, 1, n) for p in LADDER for n in DEEP]),
+        "gates": difference([("pulsed", 1, n) for n in both], [("idle", 1, n) for n in both]),
+        "pulses without gates": difference([("idle", 1, n) for n in both], [("rest", 1, n) for n in both]),
+    }
+    return {"span": round(span, 3), "contrasts": out}
+
+
+def expected_loss(cause: dict[str, float], pulses: str, couplers: int, gates: int) -> tuple[float, float]:
+    """Share of the shots lost at the first gate, and share of level 1 lost by the others."""
+    if pulses == "zero":
+        return 0.0, 0.0
+    played = pulses in LADDER
+    rate = cause.get("decay", 0.004) + (cause.get("gate", 0.0) if played else 0.0)
+    rate += cause.get("pulse", 0.0) if pulses in ("pulsed", "idle") else 0.0
+    rate += cause.get("pulse beside a gate", 0.0) if pulses == "pulsed" else 0.0
+    rate += cause.get("coupler", 0.0) if couplers == 3 and played else 0.0
+    return (cause.get("first", 0.0) if played else 0.0), 1 - (1 - rate) ** gates
+
+
+CAUSES: dict[str, dict[str, float]] = {
+    "nothing but T1": {},
+    "each gate": {"gate": 0.02},
+    "first gate": {"gate": 0.015, "first": 0.14},
+    "pulse beside a gate": {"gate": 0.015, "pulse beside a gate": 0.03},
+    "couplers": {"gate": 0.015, "coupler": 0.03},
+    "pulses alone": {"gate": 0.015, "pulse": 0.03},
+}
+TRUE = {
+    "nothing but T1": set[str](),
+    "each gate": {"gates"},
+    "first gate": {"first gate", "gates"},
+    "pulse beside a gate": {"pulses", "gates"},
+    "couplers": {"couplers", "gates"},
+    "pulses alone": {"pulses", "pulses without gates", "gates"},
+}
+
+
+def planned(item: tuple[str, float, tuple[int, ...]]) -> dict[str, str]:
+    """Verdicts of one simulated job on one star."""
+    cause, offset, seed = item
+    draws, kept = np.random.default_rng(seed), int(SHOTS * KEPT)
+    shares = {}
+    for (pulses, couplers, gates), end in itertools.product(cells(), ENDS):
+        first, lost = expected_loss(CAUSES[cause], pulses, couplers, gates)
+        # A shot lost at the first gate reads 1 in 0.75; the readings are those of the poor set of 2026-12-27.
+        wrong = first * (0.25 if end else 0.75) + (1 - first) * lost
+        law = (0.2 if end else 0.06) + 0.74 * wrong
+        repeats = REPEATS.get(gates, 1)
+        seen = [
+            draws.binomial(kept, float(np.clip(law + shift, 0, 1))) / kept
+            for shift in draws.normal(0, offset, repeats)
+            for _ in range(COPIES)
+        ]
+        shares[(pulses, couplers, gates, end)] = (float(np.mean(seen)), (OFFSET**2 + 0.25 / kept / COPIES) / repeats)
+    made = assess(shares)
+    return (
+        {name: row[2] for name, row in made["contrasts"].items()}
+        if "contrasts" in made
+        else dict.fromkeys(CONTRASTS, "void")
+    )
+
+
+def plan() -> dict[str, Any]:
+    """Share of the simulated jobs with the verdict present, by planted cause and offset."""
+    entropy = qrng_seeds.resolve(PLAN_SEED)[0]
+    items = [
+        (c, o, (entropy, k, int(1000 * o), t))
+        for k, c in enumerate(CAUSES)
+        for o in (0.015, 0.02, 0.03)
+        for t in range(TRIALS)
+    ]
+    counts: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    for (cause, offset, _), made in zip(items, parallel.ordered_map(planned, items), strict=True):
+        key = f"{cause}; offset {offset}"
+        counts[key].update(name for name, state in made.items() if state == "present")
+        counts[key]["all as planted"] += {n for n, s in made.items() if s == "present"} == TRUE[cause]
+    return {
+        "trials": TRIALS,
+        "present": {k: {n: c[n] / TRIALS for n in (*CONTRASTS, "all as planted")} for k, c in counts.items()},
+        "planted": {k: sorted(v) for k, v in TRUE.items()},
+    }
+
+
+def as_priced(circuit: Step) -> Step:
+    """The gates of the first star in the terms of the sizing model, a wait as the gates of its length. The second star
+    plays the same at the same time."""
+    patch = star.source_patch()
+    gate = {"name": "cz", "locus": [patch[CENTER], patch[0]], "args": {}}
+    steps: list[Step] = []
+    for step in circuit["instructions"]:
+        if step["name"] == "measure":
+            steps.append(star.measure(patch))
+        elif set(step["locus"]) <= set(patch):
+            long = step["name"] == "delay" and step["args"]["duration"] > CZ_SECONDS
+            steps += [gate] * (2 if long else 1) if step["name"] == "delay" else [step]
+    return {**circuit, "instructions": steps}
+
+
+def second_star(calibration: iqm_sim.Calibration, directory: Path) -> tuple[str, ...]:
+    """The star of SECOND_CENTER with the best CZ product whose leaves read well and touch no qubit of the first."""
+    first = star.source_patch()
+    near = {q for pair in calibration.cz for q in pair if set(pair) & set(first)}
+    linearity, _ = base.parallel_train_linearity()
+    rows = [
+        tuple(row["patch"])
+        for row in sorted(base.rank_stars(calibration, linearity), key=lambda r: -r["cz_product"])
+        if row["patch"][CENTER] == SECOND_CENTER
+        and not set(row["patch"]) & near
+        and not faults(directory, tuple(row["patch"]))
+    ]
+    if not rows:
+        raise ValueError(f"no star of {SECOND_CENTER} reads well enough and stands apart from the first")
+    return rows[0]
+
+
+def faults(directory: Path, patch: tuple[str, ...]) -> list[str]:
+    values = iqm_sim.Calibration.from_directory(directory).values
+    out = []
+    for n, q in enumerate(patch):
+        e01, e10 = (
+            values[iqm_sim.READOUT_FIELD.format(q=q, kind=k) + iqm_sim.HERALD_SUFFIX]
+            for k in ("error_0_to_1", "error_1_to_0")
+        )
+        least = CENTER_CONTRAST if n == CENTER else LEAF_CONTRAST
+        if 1 - e01 - e10 < least:
+            out.append(f"{q}: contrast {1 - e01 - e10:.3f}, below {least}")
+    return out
+
+
+def build_from(calibration_dir: Path) -> tuple[dict[str, str], dict[str, Any]]:
+    calibration = iqm_sim.Calibration.from_directory(calibration_dir)
+    first = star.source_patch()
+    if poor := faults(calibration_dir, first):
+        raise ValueError("; ".join(poor))
+    stars = (first, second_star(calibration, calibration_dir))
+    price = float(base.sizing.load_inputs()["price_garnet"])
+    rows = circuits(stars, qrng_seeds.resolve(SEED)[0])
+    sized = base.size_job([as_priced(c) for c in rows], SHOTS)["adopted"]
+    runtime, expected = sized["expected_runtime_seconds"], round(sized["expected_execution_seconds"], 3)
+    credits = float(sized["max_credits"])
+    if max(credits, ceiling_credits(expected, price)) > MOST_CREDITS:
+        raise ValueError(f"the ceiling of the job, {credits} credits, is above {MOST_CREDITS}")
+    if OVERRUN * runtime > ceiling_seconds(credits, price) - base.CANCEL_MARGIN:
+        raise ValueError(f"an overrun of {OVERRUN} times {runtime:.2f} s reaches the cancel threshold")
+    files, listed = dict[str, str](), []
+    for circuit in rows:
+        file = f"circuits/{circuit['name']}.json"
+        files[file] = dump(circuit)
+        listed.append({"file": file, "sha256": sha256(files[file].encode())})
+    prediction = {
+        "calibration_set": calibration.set_id,
+        "stars": [list(patch) for patch in stars],
+        "expected_runtime": round(runtime, 3),
+        "expected": {"QB8": {"gates": "present", "pulses": "present"}},
+        "seed_source": qrng_seeds.seed_record("scripts/iqm_loss_setting_case.py", "SEED", CASE, SEED),
+        "decision": {
+            "least_difference": LEAST,
+            "least_step": LEAST_STEP,
+            "sigmas": SIGMAS,
+            "offset_fixed_by_circuit": OFFSET,
+            "least_span": SPAN,
+        },
+        "plan": plan(),
+        "cost": {"adopted": {"max_credits": credits}},
+    }
+    files["prediction.json"] = dump(prediction)
+    files["cases.json"] = dump(
+        {
+            "schema": CASE_SCHEMA,
+            "case": CASE,
+            "prediction_sha256": sha256(files["prediction.json"].encode()),
+            "question": QUESTION,
+            "qcs": ["garnet:mock", "garnet"],
+            "jobs": [
+                {
+                    "job": JOB,
+                    "circuits": listed,
+                    "shots": SHOTS,
+                    "options": {**base.OPTIONS, "calibration_set_id": {"garnet": calibration.set_id}},
+                    "expected_seconds": expected,
+                    "max_credits": {"garnet:mock": 0.0, "garnet": credits},
+                }
+            ],
+        }
+    )
+    return files, prediction
+
+
+def joint(wrong: list[Array]) -> dict[str, float]:
+    """Mean connected correlation of the errors within the first star, within the second and between them."""
+    parts = {"first": [], "second": [], "between": []}  # type: dict[str, list[float]]
+    for w in wrong:
+        c = np.cov(w.T)
+        for a, b in itertools.combinations(range(8), 2):
+            parts["first" if b < 4 else "second" if a >= 4 else "between"].append(float(c[a, b]))
+    return {k: round(float(np.mean(v)), 5) for k, v in parts.items()}
+
+
+def read_shots(names: list[str], shots: list[Any], stars: list[list[str]]) -> dict[str, Any]:
+    """Wrong shares and verdicts by star. names hold no copy number twice."""
+    shares: dict[int, dict[tuple[str, int, int, int], list[tuple[float, int]]]] = {
+        0: collections.defaultdict(list),
+        1: collections.defaultdict(list),
+    }
+    alone: dict[str, list[float]] = collections.defaultdict(list)
+    wrong_of: dict[str, list[Array]] = collections.defaultdict(list)
+    for name, measured in zip(names, shots, strict=True):
+        pulses, couplers, gates, end, where, _ = name.split("-")
+        bits = np.zeros(8, dtype=int)
+        bits[[CENTER, 4 + CENTER]] = int(end[1])
+        wrong = (np.asarray(measured["m"]) != bits).astype(int)
+        for n, patch in enumerate(stars):
+            share = float(wrong[:, 4 * n + CENTER].mean())
+            if where in ("both", "again", "third"):
+                shares[n][(pulses, int(couplers), int(gates), int(end[1]))].append((share, len(wrong)))
+            elif where == ("first", "second")[n]:
+                alone[f"{patch[CENTER]}, {pulses}-{couplers}-{gates}"].append(round(share, 4))
+        if where in ("both", "again", "third"):
+            wrong_of[f"{pulses}-{couplers}-{gates}"].append(wrong)
+    out: dict[str, Any] = {"stars": {}, "alone, end 0": dict(sorted(alone.items()))}
+    for n, patch in enumerate(stars):
+        table = {
+            key: (
+                float(np.mean([v for v, _ in row])),
+                (OFFSET**2 + 0.25 / min(m for _, m in row) / COPIES) / (len(row) / COPIES),
+            )
+            for key, row in shares[n].items()
+        }
+        pairs = [row[k][0] - row[k + 1][0] for row in shares[n].values() for k in range(0, len(row) - 1, 2)]
+        out["stars"][patch[CENTER]] = {
+            **assess(table),
+            "wrong_share": {"-".join(map(str, key)): round(v, 4) for key, (v, _) in sorted(table.items())},
+            "rms_between_copies": round(float(np.sqrt(np.mean(np.square(pairs)) / 2)), 4),
+        }
+    out["joint_errors"] = {k: joint(v) for k, v in sorted(wrong_of.items())}
+    return out
+
+
+def analyze(run_dir: Path, case_dir: Path) -> dict[str, Any]:
+    stars = json.loads((case_dir / "prediction.json").read_text(encoding="utf-8"))["stars"]
+    run = iqm_records.read_run(run_dir)
+    names = [Path(row["file"]).stem for row in run.row["circuits"]]
+    return {
+        "schema": "iqm-loss-by-setting-v1",
+        "run": run_dir.name,
+        **read_shots(names, run.completed_measurements(), stars),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    build = sub.add_parser("build")
+    build.add_argument("directory", type=Path)
+    group = build.add_mutually_exclusive_group(required=True)
+    group.add_argument("--calibration", type=Path)
+    group.add_argument("--live", action="store_true")
+    sub.add_parser("check").add_argument("directory", type=Path)
+    sub.add_parser("plan")
+    reader = sub.add_parser("analyze")
+    reader.add_argument("run_dir", type=Path)
+    reader.add_argument("--case-dir", type=Path, default=CASE_DIR)
+    reader.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    if args.command == "build":
+        base.write(args.directory, args.calibration, args.live, build_from)
+        return 0
+    if args.command == "check":
+        base.check(args.directory, build_from)
+        return 0
+    text = json.dumps(plan() if args.command == "plan" else analyze(args.run_dir, args.case_dir), indent=1) + "\n"
+    if getattr(args, "out", None):
+        args.out.write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
