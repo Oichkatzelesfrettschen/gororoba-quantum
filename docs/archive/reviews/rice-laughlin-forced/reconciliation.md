@@ -1,0 +1,46 @@
+# Review of the forced reads at the Rice and Laughlin sector 19 places
+
+The change reads eleven published candidate places of Rice and Laughlin 2020 (arXiv:2010.13791, table 2, sector 19)
+with a fixed-track form of the stage 3 reader on small TESScut squares, under records committed before each run. This
+file gives each reader's findings and what became of them. The briefs are beside it: [brief.md](brief.md) for the
+first reader and [brief-later.md](brief-later.md) for the reader of the resolved head.
+
+## First reader: agy on the first read
+
+The reader attacked ten claims of the first read and added three items beyond them.
+
+| # | Claim attacked | Reader's verdict | Disposition |
+|---|---|---|---|
+| 1 | The record precedes the data | survives; the time printed inside the record reads a minute after its commit | accepted: the result states that the commit time governs |
+| 2 | `table --check` binds the tables to the score files | refuted: a tampered score file passed (a failed injection dropped from the reach; null, mask, coverage and flux fields unread) | fixed: a missing score counts as not recovered and stays in the denominator; the check reads every one of those fields and the presence of all eleven files; a test tampers a copy in each way and fails |
+| 3 | A real source of the published flux at a published place would have been read | refuted at candidates 11 and 12, whose published shifts lie 4.7 and 3.6 px outside the bound family; the flux scale rests on one body's color | accepted: the first read's verdicts at 11 and 12 are qualified in the result, and the second read stacks along the published shifts themselves; the flux limit is stated |
+| 4 | Verdicts follow the rule; controls are exchangeable | refuted for the fallback translate rule and for forward against reversed controls | accepted: the result states the limits at 13 and 14, gives forward and reversed medians beside each verdict, and the set statistic under six choices of places and controls |
+| 5 | The set statistic and its p | unproven: the tiles of 10 and 11 overlap, so ranks are not independent | accepted: stated; the statistic without 10 and without 11 is in the sensitivity table |
+| 6 | The null of the scores is the engine's | refuted: a 101 px pooling box on an 84 px tile, edge pixels replicated; the track pool lies mostly under 77 au; the check covers one time axis | stated for the first read; the second read pools inside the tile with no replication, draws its tracks from the family's own rates, and checks both axes |
+| 7 | The wording is proportionate | refuted: the chance of the PCA level was misstated; "contradicts" at four places said more than the reads show | fixed: 27/196 in place of 4/14, recomputed from the control counts; the four verdicts carry their limits; the lead states the set statistic and the injections before the verdict counts |
+| 8 | P1, P2 held, P3 failed, P4 held under the fallback | survives | kept |
+| 9 | The tests would fail on a wrong mechanism | refuted: 12 of 20 mutants passed | fixed: tests for the verdict without controls, the translate edge at 12 against 11 px, both branches of the translate rule, the reversed axis, the sign of the shift, the mean and scale of the null, the guard, and the reach on a missing score and a tie; the twelve mutants now fail |
+| 10 | Repository rules hold | refuted: serial loops over 100 ms, mypy errors, no guard on an empty tile, a seed outside the ledger | fixed: `family_snr` and the null are vectorized, the tracks of each distance come from the process pool (0.53 s serial, 0.29 s on a warm pool, equal output), mypy is clean, `read_tile` refuses a tile with no science or unmasked pixel or usable frame, and the second read's seed is a recorded ANU draw |
+| B1 | The injected medians run 8 percent over the linear prediction of the record | beyond the attack | accepted as data: the result reports the injected median of each place beside its verdict |
+| B2 | P2 passes 95 percent of the time under noise and has little power against two or three real sources among eleven | beyond the attack | accepted: the result calls P5 and P6 consistency lines, and the second read adds a direct flux and a reach at three flux factors |
+| B3 | Unasked: the published shifts against the frame list and the sign convention; a flux limit in e/s; whether 10 PCA persists | beyond the attack | the second read is the check the reader proposed, on the tiles already held; the sign of the published shifts against the physical track is a finding of the result and an open item; no limit in e/s is drawn, because the formal errors understate the scatter of a track sum |
+
+## The positive control
+
+The first reader's question "would a real source have been read" has a direct test that neither read had: a
+catalogued body. 2010 WD81 on an 84 px square of camera 1 CCD 4 scores 9.69 against 4.48 and returns "cannot reach",
+because a 60 px track leaves no translate inside the square; the prediction of "confirms" failed on that rule. On a
+142 px square, the smallest that holds the track family with six translates, the first reader's chain returns
+"confirms" (9.89 above all 21 controls, reach 1.00) and the second read's matched family returns "confirms" (7.54
+above all 29 controls, reach 1.00, 1.00 and 0.57 at factors 1.0, 0.7 and 0.5), each under a prediction committed
+before its run. The second prediction missed two numbers: the score lies under its predicted range, and the reach at
+half flux lies under 0.8. The opposite family is not read on that square.
+
+## What the record does not settle
+
+- One commit of the branch holds a test that fails until the next commit; the branch merges by a merge commit and
+  the pair is not separable without a history rewrite.
+- A fallback at candidate 14 was coded after all eleven second reads had run, and 14 was run three times; the result
+  says so and gives the reason the other ten are unchanged.
+- The card runs used the system interpreter with the card libraries; the tables recompute from the score files
+  under the repository's interpreter.
