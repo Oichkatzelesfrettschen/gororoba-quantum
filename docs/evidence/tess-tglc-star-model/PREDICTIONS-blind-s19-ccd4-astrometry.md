@@ -36,6 +36,23 @@ The expected S is that of a source of r = 22.2 and g - r = 0.65 from the archive
 
 The weakest is G-3 in 2025, where the track's error is 2.6 arcsec and rests on one orbit sample whose repaired sampler widened it by 12 percent.
 
+## Amendment: the track that Pan-STARRS1 also allows
+
+Written after an outside reader found that the best Pan-STARRS1 orbit runs beside the ZTF track, with part of the new images fetched, none of them made into a map and no cell read. The places above come from ZTF of 2018 to 2021 alone. [A grid of orbits](blind-s19-ccd4/astrometry/pan_starrs_tie.py) over the sample's two widest directions, weighed by the Pan-STARRS1 images of 2010 to 2014 with no free offset, gives a sharper place against the same track:
+
+| Season | East (arcsec) | North (arcsec) | Error along the track |
+|---|---|---|---|
+| 2021 | -0.24 | -0.02 | 0.02 |
+| 2022 | -0.74 | 0.00 | 0.08 |
+| 2023 | -1.29 | 0.04 | 0.10 |
+| 2024 | -2.04 | 0.14 | 0.14 |
+| 2025 | -2.97 | 0.37 | 0.20 |
+
+- **G-7 (one body in both surveys).** The five measured offsets agree with this table better than with zero: their chi-square against the table is the smaller one, and at or below 23.2 with the position error, the table's error and 0.15 arcsec for the frames of the two surveys added in squares. A larger chi-square, or one that prefers zero, counts against it.
+- **G-3** stays as written.
+
+The stack, the cells, the bodies and the order of opening are unchanged.
+
 ## What the injected bodies cannot show
 
 - **Color.** They carry no differential refraction. An outside reader puts that at 0.3 to 0.9 arcsec between extreme colors; the body's g - r of 0.67 is ordinary, and G-6 reads the difference between the filters directly.
