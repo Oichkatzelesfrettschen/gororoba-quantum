@@ -139,3 +139,5 @@ def test_the_check_admits_the_placements_of_the_case_and_refuses_a_turned_one() 
     turned = [[53, 54, 39, 52, 55, 33], *layouts[1:]]
     found = check.failures(record_of(turned), length, 4e-9, names, family)
     require(any("not those of the case" in line for line in found), str(found))
+    other = [layouts[0], [67, 68, 66, 57, 69, 65], layouts[2]]
+    require(not check.failures(record_of(other), length, 4e-9, names, family), "a control with its wires exchanged")

@@ -182,14 +182,15 @@ def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int]]:
         raise ValueError(f"void: {'; '.join(void)}")
     record = json.loads((run / "record.json").read_text(encoding="utf-8"))["groups"][0]
     layouts = tuple(tuple(r["initial_layout"]) for r in record["replicas"])
-    if sorted(layouts) != sorted(family.LAYOUTS):
+    index = family.placed(layouts)
+    if index is None:
         raise ValueError(f"void: placements {layouts}")
     counts = first_rule.collected(groups[0], {c.name for c in family.design()})
     ideal = {s: earlier.law(earlier.source_of(family.KIND, s).circuit) for s in SIGN_NAMES}
     out: list[tuple[Array, Array] | None] = []
     left_out = []
-    for place, layout in enumerate(family.LAYOUTS):
-        one = counts[layouts.index(layout)]
+    for place, found in enumerate(index):
+        one = counts[found]
         sides = [
             [
                 [label_rule.signed(one[family.name_of(s, arm, f)], ideal[s]) for arm in range(len(PHI))]
@@ -212,7 +213,10 @@ def read(run: Path) -> tuple[str, list[tuple[Array, Array] | None], list[int]]:
 def analyze(run: Path) -> dict[str, Any]:
     digest, counts, left_out = read(run)
     places = [placement(*c) for c in counts if c is not None]
-    named = [list(layout) for n, layout in enumerate(family.LAYOUTS) if n not in left_out]
+    record = json.loads((run / "record.json").read_text(encoding="utf-8"))["groups"][0]
+    layouts = [r["initial_layout"] for r in record["replicas"]]
+    order = family.placed(layouts) or []
+    named = [layouts[order[n]] for n in range(len(family.LAYOUTS)) if n not in left_out]
     rows = [{"qubit_of_wire": q, **p} for q, p in zip(named, places, strict=True)]
     head = {"run": run.name, "collect_sha256": digest, "excluded_placements": left_out}
     return {"schema": "kernel-phase-correction-v1", **head, "placements": rows, **judge(places)}
@@ -237,7 +241,7 @@ CENTER = {
 }
 CONTROLS = {
     "quiet 67": Case(0.0, 1.0, 0.004, True, 0.36),
-    "quiet 83": Case(0.0, 1.0, 0.008, True, 0.38),
+    "quiet 109": Case(0.0, 1.0, 0.013, True, 0.40),
 }
 SHOTS_PER_LABEL = family.SHOTS // LABELS
 

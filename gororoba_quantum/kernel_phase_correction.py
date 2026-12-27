@@ -4,7 +4,8 @@ The job of 2026-12-27 found that one Z phase of about -0.14 rad on qubit 53 at e
 frame shifts of the sign contrast on that placement. These circuits are those of kernel_label_shifts with
 rz(+phi) on wire 0 after each cz between wires 0 and 1. The rz takes no time, so the arms share every sx, x and cz. The
 placement [53, 39, 54, 52, 33, 55] holds qubit 53 on wire 0 and qubit 39 on wire 1; the two other placements carried no
-such phase and are the control, on which the same rz is an error.
+such phase and are the control, on which the same rz is an error. The first placement is fixed wire by wire. The others
+are fixed by their qubits and their center, since either assignment of their wires makes a control.
 
 Every form (the identity frame and random Pauli frames) runs at each phi and both signs. A block holds one form, its
 eight circuits in their own random order, and the blocks run in a random order, so that no arm keeps a place in the job.
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import functools
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +46,7 @@ OPERAND, KIND = "e1pie26", "cplx"
 PHASES = (0.0, 0.08, 0.16, 0.24)  # rad of the correction
 FORMS = 8  # form 0 is the identity frame, forms 1 to 7 are random
 PAIR = (0, 1)  # wires of the coupler that the correction follows
-LAYOUTS = ((53, 39, 54, 52, 33, 55), (67, 68, 66, 57, 69, 65), (83, 96, 82, 84, 103, 81))
+LAYOUTS = ((53, 39, 54, 52, 33, 55), (67, 66, 68, 57, 65, 69), (109, 108, 110, 118, 107, 111))
 REPLICAS = FEWEST = len(LAYOUTS)
 FRAME_SEED = "qrng:docs/evidence/anu_qrng/draw-2026-12-27T195713Z.json#0"
 # Every qubit of ibm_kingston but those of LAYOUTS, so that the runner places the circuits there and nowhere else.
@@ -89,6 +91,15 @@ def design() -> tuple[QuantumCircuit, ...]:
         mine = [c for c in rows if c.name.endswith(f"-f{form}")]
         out += [mine[n] for n in draws.permutation(len(mine))]
     return (base.readout(0, 0), *out, base.readout(1, 0))
+
+
+def placed(layouts: Sequence[Sequence[int]]) -> list[int] | None:
+    """Where each placement of LAYOUTS stands in layouts, or None if these are not the placements of the case."""
+    keys = [(x[0], frozenset(x)) for x in layouts]
+    want = [(x[0], frozenset(x)) for x in LAYOUTS]
+    if sorted(keys, key=str) != sorted(want, key=str) or list(LAYOUTS[0]) not in [list(x) for x in layouts]:
+        return None
+    return [keys.index(k) for k in want]
 
 
 def circuits() -> list[QuantumCircuit]:

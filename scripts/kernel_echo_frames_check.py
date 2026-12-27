@@ -83,8 +83,8 @@ def failures(
     fewest = getattr(family, "FEWEST", rule.FEWEST)
     if len(layouts) < fewest:
         found.append(f"{len(layouts)} placements, fewer than {fewest}")
-    fixed = getattr(family, "LAYOUTS", None)
-    if fixed and sorted(map(tuple, layouts)) != sorted(fixed):
+    match = getattr(family, "placed", None)
+    if match and match(layouts) is None:
         found.append(f"placements {layouts}, not those of the case")
     if len({q for layout in layouts for q in layout}) != sum(map(len, layouts)):
         found.append("two placements share a qubit")
