@@ -207,6 +207,8 @@ def test_a_stamp_without_images_has_no_width(tmp_path):
 class Placed:
     """A geometry whose track is given: one plane position for each image."""
 
+    field = "target"
+
     def __init__(self, work, path):
         self.work, self.path = work, np.array(path, float)
         self.n0, (self.east, self.north) = N0, z.basis(N0)
@@ -432,3 +434,9 @@ def test_spread_of_a_map_reads_shared_noise_and_not_a_bright_source():
     require(z.spread_of(top, weight) == pytest.approx(1.0, abs=0.05))
     require(z.spread_of(5.4 * top, weight) == pytest.approx(5.4, rel=0.05))
     require(z.spread_of(top, np.zeros_like(weight)) == math.inf)
+
+
+def test_images_carry_the_weight_the_stack_gives_their_night():
+    nights = [np.array([0, 1, 2]), np.array([3]), np.array([], int)]
+    out = z.as_stacked([1.0, 1.0, 2.0, 5.0], nights, [0.4, 5.0, 0.0])
+    require(out == pytest.approx([0.1, 0.1, 0.2, 5.0]))

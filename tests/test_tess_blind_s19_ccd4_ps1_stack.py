@@ -66,7 +66,8 @@ def test_star_losses_scale_each_exposure():
     top = 0.7 * weight * 10 ** (-0.4 * loss)
     require(cal.scaled(top, weight, loss)[0] == pytest.approx(0.7))
     held = cal.shrunk([[0.2, 0.2, 0.2], [], [0.6]])
-    require(held[1] == pytest.approx(0.2) and held[2] == pytest.approx((0.6 + 3 * 0.2) / 4))
+    require(held[1] == pytest.approx(0.4) and held[2] == pytest.approx((0.6 + 3 * 0.4) / 4))
+    require(cal.pool_error([[0.2], [0.2], []]) == 0.0 and cal.pool_error([[0.2], [0.6]]) > 0.2)
 
 
 def test_arc_separates_libration_from_circulation():

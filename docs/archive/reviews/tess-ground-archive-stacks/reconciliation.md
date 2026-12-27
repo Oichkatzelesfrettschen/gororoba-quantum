@@ -9,6 +9,7 @@ Tier T3 by the diff and by its numerics. Each reader was asked to refute the cla
 | OpenCode Zen, Iceman free | 26d9fb283 | the CCD 4 body confirmed; the color -0.1 is a reading error |
 | agy, `gemini-4-neon-high` | 26d9fb283 | the same reading error found independently; comets missing from the catalog query |
 | agy, `gemini-4-neon-high` | d0c9f93e0 | both confirmations and the resonance hold; 5 findings, all accepted |
+| agy, `gemini-4-neon-high` | 9c85a6c80 | the fixes: order, night weights, tracklets and resonance hold; 7 findings, all accepted |
 
 The run ended with exit 5: the state file shows two worktrees that other sessions created in the shared repository, and no change to the reviewed tree. The CCD 4 readings did not exist at that head.
 
@@ -47,10 +48,22 @@ falls once stars of the same cutouts calibrate the flux. All three need star mat
 
 | Finding | Disposition |
 |---|---|
-| 1. The star calibration counts warps twice, takes exposures without weight and an unweighted median | fixed: each exposure is scaled by its own stars and weighted as the stack weights it. r stays 22.28, g - r moves from 0.52 to 0.45 +- 0.20. For 2018 PO175 the table of the earlier falsification stands in its place |
-| 2. The catalog and tracklet checks, S = 19.32 and 0.25 arcsec have no retained file; a filter on semimajor axis could miss a lost object | fixed: scripts, outputs and digests are retained. The check had compared all 4,475 short-arc objects at their own last night; the text named three of them. The box of the tracklet search is widened to hold the track back to 1996 |
+| 1. The star calibration counts warps twice, takes exposures without weight and an unweighted median | fixed: each exposure is scaled by its own stars and weighted as the stack weights it. r moves from 22.28 to 22.22, g - r from 0.52 to 0.51 +- 0.23 (with the next reader's point 4). For 2018 PO175 the table of the earlier falsification stands in its place |
+| 2. The catalog and tracklet checks, S = 19.32 and 0.25 arcsec have no retained file; a filter on semimajor axis could miss a lost object | fixed: scripts, outputs and digests are retained. The check had compared all 4,475 short-arc objects beyond 20 au at their own last night; the text named three of them. The box of the tracklet search is widened to hold the track back to 1996 |
 | 3. The far-peak amendment came one second after the first image, and its bar for two tracks is uneven | fixed: the order is stated as git shows it, and each track pays for two looks. Rewritten before any cell was scored |
 | 4. The errors leave out the measured spread of S | fixed: 1.28 for Pan-STARRS1 and 1.14 for the seasons |
 | 5. Planet centers with system masses, and an epoch 69 s off | fixed and run again: 60 of 60 orbits librate, over 48 to 57 degrees where the first run read 60 to 69 |
 
-The run ended with exit 5 for branch-tracking entries of the shared repository alone. Open from the reader's list: one orbit fitted to all eleven years with the planets in the fit, and the seasons of 2021 to 2025.
+## Fifth reader, on the fixes (head 9c85a6c80)
+
+| Finding | Disposition |
+|---|---|
+| 1. The short-arc check leaves out nominal semimajor axes under 20 au | the text states it: the claim is narrowed, and the check stays as it ran |
+| 2. The Palomar search box is smaller than the body's motion in its window, and no footprint is tested | the script is fixed (windows of 10 days, a box of 0.6 degrees, the image's own corners); the text calls the first count a lower bound |
+| 3. 7.7 au mixes two distances | fixed: 8.6 au |
+| 4. Stars are pooled by number, not by exposure | fixed: r 22.28 to 22.22 |
+| 5. The error of g - r leaves out the scatter of the stars | fixed: 0.23, printed by the module |
+| 6. The width test of the far peak weights its reference star without the night weights | fixed before either home cell was opened, with a test; the two-look bar is now applied by the code as well |
+| 7. The seasons' printed flux error lacks its factor of 1.14 | the results table states the arithmetic |
+
+The run of the fourth reader ended with exit 5 for branch-tracking entries of the shared repository alone. Open from the reader's list: one orbit fitted to all eleven years with the planets in the fit, and the seasons of 2021 to 2025.

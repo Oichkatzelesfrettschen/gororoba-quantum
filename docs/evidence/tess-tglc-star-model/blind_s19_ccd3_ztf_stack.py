@@ -708,6 +708,15 @@ def along(geo, trial, store):
     return parts, tops.sum(0)
 
 
+def as_stacked(weights, nights, held):
+    """The images' weights with each night's sum brought to the weight the stack gives that night."""
+    out = np.array(weights, float)
+    for group, share in zip(nights, held, strict=True):
+        total = out[group].sum()
+        out[group] *= share / total if total > 0 else 0.0
+    return out
+
+
 def image_weights(geo, rows, trial):
     """Each image's own weight on one trial's track, zero where the image gives no map."""
     x, y, distance, radial, east, north = trial
@@ -716,7 +725,23 @@ def image_weights(geo, rows, trial):
     corner = (geo.n0, geo.east, geo.north)
     tasks = [(geo.work / "frames", r, path[i], 60, corner, []) for i, r in enumerate(rows)]
     maps = parallel.ordered_map(frame_maps, tasks, min_items=2)
-    return np.array([0.0 if m is None else float(m[1][60, 60]) for m in maps])
+    weights = np.array([0.0 if m is None else float(m[1][60, 60]) for m in maps])
+    if geo.field in MEASURED:
+        # the spread of each night's whole map, as prepare_stage divides by its square
+        full = [np.array([i for i in g if weights[i] > 0], int) for g in nights_of(rows)]
+        store = np.load(geo.work / f"{geo.field}-maps.npz")
+        half = store["weight"].shape[1] // 2
+        held = []
+        for group in full:
+            if not len(group):
+                held.append(0.0)
+                continue
+            k = int(np.argmin(np.abs(store["times"] - times[group].mean())))
+            place = path[group].mean(0) - geo.ground(geo.reference, store["times"][k : k + 1])[0]
+            i, j = (int(round(float(v))) + half for v in place[::-1])
+            held.append(float(store["weight"][k, i, j]))
+        weights = as_stacked(weights, full, held)
+    return weights
 
 
 def point_stamp(geo, rows, weights):
@@ -753,6 +778,16 @@ def verdict_stage(geo, args):
     else:
         print("reversed cells not run")
         bar_turned = None
+    limit = 1e-3
+    if geo.field in MEASURED:
+        # two tracks of one peak: the larger bar of both, and half the tail probability
+        limit /= len(MEASURED)
+        for other in set(MEASURED) - {geo.field}:
+            cells = read_cells(geo.work / f"{other}-cells.tsv")
+            bar = max(bar, *(v[0] for c, v in cells.items() if c != (0.0, 0.0)))
+            turned = read_cells(geo.work / f"{other}-reversed-cells.tsv").values()
+            bar_turned = max(bar_turned, *(v[0] for v in turned))
+        print(f"bars of both tracks: offset {bar:.3f}, reversed {bar_turned:.3f}")
     for m in MAGNITUDES:
         path = geo.work / f"{geo.field}-inject{m}-bodies.tsv"
         if path.exists():
@@ -772,7 +807,7 @@ def verdict_stage(geo, args):
     tests = {
         "above every offset cell": value > bar,
         "above every reversed cell": None if bar_turned is None else value > bar_turned,
-        "tail p at or below 0.001": chance <= 1e-3,
+        f"tail p at or below {limit:g}": chance <= limit,
         "both halves at 2.5": min(parts) >= 2.5,
         "point source": abs(wide / point - 1.0) <= 0.25,
     }

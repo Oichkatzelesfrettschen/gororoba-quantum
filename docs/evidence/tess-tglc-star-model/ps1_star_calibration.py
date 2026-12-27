@@ -74,9 +74,15 @@ def losses(store, row, table):
 
 
 def shrunk(found):
-    """The loss of each exposure, its own stars' median drawn to the filter's median by PRIOR stars."""
-    pool = float(np.median(np.concatenate([f for f in found if f])))
+    """The loss of each exposure, its own stars' median drawn to the median of the exposures by PRIOR stars."""
+    pool = float(np.median([np.median(f) for f in found if f]))
     return [(len(f) * float(np.median(f)) + PRIOR * pool) / (len(f) + PRIOR) if f else pool for f in found]
+
+
+def pool_error(found):
+    """Standard error of the filter's loss, magnitudes, from the scatter of its exposures' medians."""
+    medians = [np.median(f) for f in found if f]
+    return 1.25 * float(np.std(medians, ddof=1)) / math.sqrt(len(medians)) if len(medians) > 1 else math.nan
 
 
 def scaled(top, weight, loss):
@@ -94,7 +100,7 @@ def main(work, body, home, out):
     found = [
         losses(work / "cutouts", r, stars(float(r["ra"]), float(r["dec"]))) for r in (places[h["image"]] for h in rows)
     ]
-    lines, sizes = ["image\tfilter\tstars\tloss_mag\ttop\tweight"], {}
+    lines, sizes, errors = ["image\tfilter\tstars\tloss_mag\ttop\tweight"], {}, {}
     print("filter\texposures\tstars\tas_read\tcalibrated\terror")
     for band, (_, color) in ps1.FILTERS.items():
         on = [i for i, r in enumerate(rows) if r["filter"] == band]
@@ -104,11 +110,12 @@ def main(work, body, home, out):
         top, weight = (np.array([float(rows[i][k]) for i in on]) for k in ("top", "weight"))
         flux, error = scaled(top, weight, loss)
         read, sizes[band] = (22.5 + color - 2.5 * math.log10(f) for f in (top.sum() / weight.sum(), flux))
-        error *= 1.0857 * spread / flux
+        errors[band] = error = math.hypot(1.0857 * spread * error / flux, pool_error([found[i] for i in on]))
         print(f"{band}\t{len(on)}\t{sum(len(found[i]) for i in on)}\t{read:.2f}\t{sizes[band]:.2f}\t{error:.2f}")
         for i, c in zip(on, loss, strict=True):
             lines.append(f"{rows[i]['image']}\t{band}\t{len(found[i])}\t{c:.3f}\t{rows[i]['top']}\t{rows[i]['weight']}")
-    print(f"g - r\t{sizes['g'] - sizes['r']:.2f}\tspread of S over the null offsets {spread:.2f}, inside every error")
+    print(f"g - r\t{sizes['g'] - sizes['r']:.2f}\t+-\t{math.hypot(errors['g'], errors['r']):.2f}")
+    print(f"errors: the spread of S over the null offsets, {spread:.2f}, and the scatter of the exposures' star losses")
     out.write_text("\n".join(lines) + "\n")
     return 0
 

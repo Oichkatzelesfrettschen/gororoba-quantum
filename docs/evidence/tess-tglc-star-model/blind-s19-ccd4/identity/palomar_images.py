@@ -28,10 +28,10 @@ def ask(job):
     ra, de = pos(t + step / 2)
     q = {
         "POS": f"{ra:.5f},{de:.5f}",
-        "SIZE": "0.3",
+        "SIZE": "0.6",
         "ct": "csv",
         "COLUMNS": cols,
-        "WHERE": f"{when}>={2457000 + t} AND {when}<{2457000 + t + step}",
+        "WHERE": f"{when}>={56999.5 + t} AND {when}<{56999.5 + t + step}",
     }
     for _ in range(3):
         try:
@@ -51,8 +51,8 @@ def ask(job):
 
 
 jobs = [
-    ("PTF", "ptf/images/level1", "obsjd,filter,moonillf,seeing", "obsjd", float(t), 30.0)
-    for t in range(int(Time("2009-03-01").jd) - 2457000, int(Time("2017-03-05").jd) - 2457000, 30)
+    ("PTF", "ptf/images/level1", "obsmjd,filter,seeing," + z.stack.CORNERS, "obsmjd", float(t), 10.0)
+    for t in range(int(Time("2009-03-01").jd) - 2457000, int(Time("2017-03-05").jd) - 2457000, 10)
 ]
 c = collections.defaultdict(list)
 fail = 0
@@ -62,7 +62,9 @@ with ThreadPoolExecutor(4) as p:
             fail += 1
             continue
         for x in r:
-            c[name, x.get("filter")].append(float(x["obsjd"]))
+            when = float(x["obsmjd"]) + 2400000.5
+            if z.stack.inside(*pos(when - 2457000), x):
+                c[name, x.get("filter")].append(when)
 print("queries", len(jobs), "failed", fail)
 for k, v in c.items():
     print(
