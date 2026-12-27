@@ -69,19 +69,19 @@ pulse set needs a two-qutrit check before the case is built (**assumed** below).
 more a gate beyond the wait setting. **Control:** the wait setting. The three-coupler setting does not name a coupler.
 **Falsifier:** both pulsed settings read under 3 standard errors in a job that is not void; losses of 0.007 and more
 with a partner in 1 are then refuted for this star and day, at the power below. **Void:** the center's prepared-1
-reading under 0.8, or a scatter between copies above 0.03.
+reading under 0.8, or a scatter between copies above 0.05.
 
-**Power** (**computed**; normal approximation, detection at 3 errors, false positive 0.0027 a test; the offset is an
+**Power** (**computed**; normal approximation, detection at 3 errors, false positive 0.0027 a test and up to 0.0054 for the two; the offset is an
 **assumed** scatter beside shot noise, 0.03 being the depth-9 batch-to-batch scatter of the box-kite follow series; T1
 22.9 us and P(1\|1) 0.959 are **run**). "Batch" averages the offset over all four copies of a point; "circuit" keeps it
 through the repeat, which a fixed offset of a circuit does:
 
 | Loss a gate | Offset | Pulsed, batch | Pulsed, circuit | Bare, batch |
 |---:|---:|---:|---:|---:|
-| 0.003 | 0.015 | 0.85 | 0.45 | 0.13 |
-| 0.007 | 0.015 | 1.00 | 1.00 | 0.20 |
-| 0.007 | 0.03 | 0.96 | 0.65 | 0.14 |
-| 0.014 | 0.03 | 1.00 | 1.00 | 0.20 |
+| 0.003 | 0.015 | 0.74 | 0.34 | 0.12 |
+| 0.007 | 0.015 | 1.00 | 1.00 | 0.19 |
+| 0.007 | 0.03 | 0.88 | 0.48 | 0.14 |
+| 0.014 | 0.03 | 1.00 | 1.00 | 0.19 |
 
 Equal bare gates add their loss amplitudes or cancel them by an unknown phase, so the bare setting decides nothing alone.
 
@@ -114,8 +114,10 @@ first) and 2026-12-22 (input override). The distance from ideal (total variation
 0.082 in December ([input override](../design/belenos-input-override-case.md)), so something moved.
 An exploratory computation of 2026-12-23 on these counts, without a retained script, answers half of the question:
 outside the two brightest modes the errors of November and December correlate at 0.997 and 0.996, and December's are 0.61
-and 0.62 times November's. So the pattern recurs and its size does not. The next step retains that computation; a test
-of a distance that assumes one size would fail for this reason alone. The [persistence case](../design/belenos-mesh-persistence-case.md) holds that this two-output circuit
+and 0.62 times November's. By a reader's recomputation the two meshes share one pattern (correlation 0.999), so they are
+one line of evidence, and modes 22 and 23, beside the lit modes 20 and 21, hold 88 % of November's dark light; without
+them the slopes are 0.95 and 1.04. So **two outputs shrank and the rest kept its size**. The next step retains the table
+by mode. The [persistence case](../design/belenos-mesh-persistence-case.md) holds that this two-output circuit
 shows little of a mesh error; patterns that do not resolve from shot noise end this line.
 
 **Question of the job.** On one served mesh, does DetectorBalancing (the server default) change the dark light? The
@@ -125,7 +127,7 @@ of mitigation or service version a rival to a change of the chip between Novembe
 so the run shows classical-wave interference and claims nothing quantum.
 
 **Circuits.** The retained circuit, input 20 and seeds of the input-override job, 10,000 samples a setting, three
-settings a mesh. The opening setting is dropped, so one mesh has two judged settings. One seed, circuit and input return
+settings a mesh. The opening setting is dropped, so one mesh has two judged settings and the other three. One seed, circuit and input return
 one served mesh within and across jobs; a returned mesh that differs voids the arm. The mitigation list is shared by a
 job, so two jobs run back to back: `mitigations: []` and the key omitted. The default arm returns corrected estimates
 with drawn noise, not detector records.
@@ -141,7 +143,9 @@ both meshes (**assumed** threshold). **Control:** the `[]` arm, and the routing-
 | 14a96ca6 | 0.029 | 0.0017 | 0.0024 | 0.0154 |
 | 29dc6ef8 | 0.030 | 0.0017 | 0.0024 | 0.0179 |
 
-A factor of 1.3 on 0.029 is about 0.009, over three standard errors of a difference of two settings. The computation
+A factor of 1.3 on 0.029 is about 0.009, over three standard errors of a difference of two settings; the retained runs
+of December read more dark light, 0.042 and 0.040. The pair tests the default of its own day: arms that agree do not
+exclude a change of the service since November. The computation
 holds mesh error and shot noise alone: dark counts, leaked light, detector drift and the noise the balancing draws add
 to both, so the thresholds are design values and the retained comparison calibrates them first.
 
@@ -156,7 +160,6 @@ spread. A CZ or T1 question has no meaning on this chip.
 
 ## Decisions for the owner
 
-1. December's 309 s: let them lapse (recommended: the free test has not run), or send the mitigation pair before
-   2026-12-31T23:00, kept private.
+1. Decided 2026-12-27: the mitigation pair is prepared as a case, kept private, and waits for its own approval.
 2. Tuna-17 ladder: have a session write the case now (recommended: it needs no device and no approval to write), or wait
    for the Garnet result. Where it stands behind other Tuna-17 work waiting on the device is the owner's order.
