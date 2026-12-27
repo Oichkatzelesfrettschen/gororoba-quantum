@@ -43,3 +43,27 @@ frames. With science columns starting at 45, only indices 80 through 95 are scie
 centers span indices 18.82 to 82.56. The five-pixel kernel radius rules out full support. The finite-pixel
 guard halted before scoring. Use the reserved sector 20 under the same rule. Its 96 by 96 cutout starts at
 raw (1719, 1833) with finite pixels throughout the 1,183 quality-zero frames. Test the path margins first.
+
+## Distance-dependent noise
+
+At 7 pixels the outer shell contributes over 40 of 64 reversed core maxima on each of the
+three inspected detectors. Slow motion can keep a trial on pixels with correlated errors.
+For two widths, V4b7 and V4 (15 pixels), compare three searches with the same tracks.
+Keep the historical pooled scale unchanged. Append -shell to estimate a separate mean and
+scale in each shell. Append -balanced to pool exactly the same controls across shells.
+Take the middle index in each of 24 equal rank intervals per shell, or every trial for
+a smaller shell. Pool over real pixels within 50 pixels on each axis for both new variants.
+The matched control isolates stratification from the different sampling and edge rules.
+
+Predict fewer outer-shell reversed winners under -shell than under -balanced at both widths.
+Reject that prediction on either tie or increase. Compare the reversed maximum, the forward
+peaks above it and recoveries of 256 faint plants on CCD 3, and check known bodies. Repeat
+with white noise before cleaning to test the temporal filter alone. Real-image excess beyond
+that control would implicate other noise. Keep both variants experimental. All choices used
+for detection enter the whole-detector calibration.
+
+For the implementation check, construct a pixel whose raw maximum lies in a high-variance
+shell. Its normalized winner must change, with the track, raw value, orbit scores and share
+all moving together. Keep the separate raw and plain rows intact. Require a missing shell
+to stop estimation, a missing pixel to lose eligibility and ties to favor the first shell.
+Run pytest on tests/test_tess_blind_search_ccd.py.
