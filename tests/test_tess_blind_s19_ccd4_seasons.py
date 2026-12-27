@@ -116,3 +116,15 @@ def test_noise_reads_not_seen(tmp_path, capsys, monkeypatch):
 )
 def test_reading(s, chance, each, words):
     require(seasons.reading(s, 6.0, chance, each) == words)
+
+
+def test_donors_leave_out_the_walker_and_reach_all_others():
+    rng = np.random.default_rng(seasons.seed(seasons.SAMPLER))
+    pairs = [seasons.donors(rng, 5, 2) for _ in range(400)]
+    require(all(a != b and 2 not in (a, b) for a, b in pairs))
+    require({v for p in pairs for v in p} == {0, 1, 3, 4})
+
+
+def test_a_trial_without_weight_has_no_reading():
+    s = seasons.ratio(np.array([3.0, 0.0]), np.array([4.0, 0.0]))
+    require(s[0] == 1.5 and s[1] == -np.inf)

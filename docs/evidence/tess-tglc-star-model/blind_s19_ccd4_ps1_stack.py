@@ -60,7 +60,7 @@ def load_orbits():
 def directions(mjd):
     times = np.asarray(mjd, float) + 2400000.5 - 2457000.0
     site = haleakala(times)
-    return np.array([seasons.sky(s, times, site) for s in load_orbits()])
+    return np.array(parallel.ordered_map(seasons.track, [(s, times, site) for s in load_orbits()], min_items=64))
 
 
 def frames_stage(work):
@@ -165,6 +165,9 @@ def search_stage(work, inject, unblind):
             continue
         a, q = (m.sum(1) for m in sums(shift))
         s = seasons.ratio(a, q)
+        if not np.isfinite(s).any():
+            lines.append(f"{shift[0]:.0f}\t{shift[1]:.0f}\tuncovered\t-\t-\t-")
+            continue
         k = int(np.argmax(s))
         lines.append(
             f"{shift[0]:.0f}\t{shift[1]:.0f}\t{'home' if at_home else 'null'}\t{s[k]:.3f}\t{k}\t{a[k] / q[k]:.3f}"

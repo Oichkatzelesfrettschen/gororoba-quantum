@@ -109,6 +109,12 @@ def state_of(geo, p):
     return np.concatenate([geo.tess0 + p[4] * n + near[1], velocity])
 
 
+def donors(rng, count, i):
+    """Two different walkers beside walker i, whose own place in the difference would break the balance of the moves."""
+    a, b = rng.choice(count - 1, 2, replace=False)
+    return a + (a >= i), b + (b >= i)
+
+
 def orbits_stage(work, binned):
     """Differential-evolution sampling of exp(S^2 / 2), S on the retained maps, over bound orbits on the TESS track."""
     geo = stack.Geometry("ccd4", work, binned)
@@ -150,7 +156,7 @@ def orbits_stage(work, binned):
     kept = []
     for step in range(4000):
         for i in range(len(walkers)):
-            a, b = rng.choice(len(walkers), 2, replace=False)
+            a, b = donors(rng, len(walkers), i)
             pace = 1.0 if step % 10 == 0 else 2.38 / math.sqrt(12) * rng.choice([0.3, 1.0])
             trial = walkers[i] + pace * (walkers[a] - walkers[b]) + rng.normal(size=6) * width * 1e-3
             if math.log(rng.random()) < (v := logp(trial)) - values[i]:
@@ -339,7 +345,8 @@ def sums(store, season, shift):
 
 
 def ratio(a, q):
-    return np.where(q > 0, a / np.sqrt(np.maximum(q, 1e-30)), 0.0)
+    """S of each trial; a trial without weight has no reading and stands below every other."""
+    return np.where(q > 0, a / np.sqrt(np.maximum(q, 1e-30)), -np.inf)
 
 
 def search_stage(work, inject, unblind):
@@ -357,6 +364,9 @@ def search_stage(work, inject, unblind):
         parts = {season: sums(store, season, shift) for season in SEASONS}
         a, q = (sum(p[i] for p in parts.values()) for i in (0, 1))
         s = ratio(a, q)
+        if not np.isfinite(s).any():
+            lines.append(f"{shift[0]:.0f}\t{shift[1]:.0f}\tuncovered\t-\t-\t-\t-\t-")
+            continue
         best = int(np.argmax(s))
         each = [float(ratio(*parts[season])[best]) for season in SEASONS]
         value[k] = float(s[best])
@@ -434,7 +444,7 @@ def refine_stage(work):
     print("S over all seasons of the search's orbit, before the fit:", f"{math.sqrt(2 * values[0]) * SPREAD:.2f}")
     for step in range(8000):
         for i in range(len(walkers)):
-            a, b = rng.choice(len(walkers), 2, replace=False)
+            a, b = donors(rng, len(walkers), i)
             pace = 1.0 if step % 10 == 0 else 2.38 / math.sqrt(12) * rng.choice([0.2, 1.0])
             trial = walkers[i] + pace * (walkers[a] - walkers[b]) * (1 + 1e-3 * rng.normal(size=6))
             if math.log(rng.random()) < (v := logp(trial)) - values[i]:

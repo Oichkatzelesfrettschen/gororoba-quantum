@@ -67,3 +67,11 @@ falls once stars of the same cutouts calibrate the flux. All three need star mat
 | 7. The seasons' printed flux error lacks its factor of 1.14 | the results table states the arithmetic |
 
 The run of the fourth reader ended with exit 5 for branch-tracking entries of the shared repository alone. Open from the reader's list: one orbit fitted to all eleven years with the planets in the fit, and the seasons of 2021 to 2025.
+
+## Hosted Codex round (head a62fd3cce)
+
+| Finding | Disposition |
+|---|---|
+| A cell without any covered trial counts as a null reading of zero | fixed: a trial without weight reads as minus infinity and an uncovered cell is listed as such and left out, with a test. No retained cell was uncovered (the least null value is 1.92), and the Pan-STARRS1 cells come out byte for byte the same |
+| The orbits of the Pan-STARRS1 test are propagated one after another | fixed: they go through `parallel.ordered_map` |
+| The moved walker can be its own donor in both samplers | fixed, with a test. Both samplers ran again on their own seeds: a stays 39.392 au, the errors of the three-season fit widen by about 3 percent ([resampled.txt](../../../evidence/tess-tglc-star-model/blind-s19-ccd4/seasons/resampled.txt)); the registered tests keep the orbits they used |

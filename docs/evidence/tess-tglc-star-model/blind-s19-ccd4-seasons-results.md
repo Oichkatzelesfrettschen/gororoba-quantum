@@ -23,7 +23,8 @@ D-1, D-2, D-4, E-1 and E-2 hold as the first table shows. The image search liste
 
 ## After the openings (exploratory)
 
-- **Orbit.** A fit to all three ZTF seasons gives S = 30.38, a = 39.392 +- 0.002 au, e = 0.108, i = 16.79 degrees and perihelion 35.14 au, barycentric ([three-season-fit.txt](blind-s19-ccd4/seasons/three-season-fit.txt)). The errors are statistical, and the fit leaves the planets out,
+- **Orbit.** A fit to all three ZTF seasons gives S = 30.38, a = 39.392 +- 0.002 au, e = 0.108, i = 16.79 degrees and perihelion 35.14 au, barycentric ([three-season-fit.txt](blind-s19-ccd4/seasons/three-season-fit.txt)). The sampler that gave the retained orbits could draw the moved walker as its own donor, which breaks the balance of its moves; with that repaired, a second run gives a = 39.392 au again and errors about 3 percent wider
+  ([resampled.txt](blind-s19-ccd4/seasons/resampled.txt)). The registered tests used the retained orbits, which stay. The errors are statistical, and the fit leaves the planets out,
   which move the place by at most 0.25 arcsec back to 2010. One orbit of that sample, with no free offset, reads S = 19.32 in Pan-STARRS1 ([planet_shift.txt](blind-s19-ccd4/identity/planet_shift.txt), [pan_starrs_on_orbits.txt](blind-s19-ccd4/identity/pan_starrs_on_orbits.txt)).
 - **Resonance.** Beside the Sun and the four giant planets, all 60 orbits drawn from the sample keep the angle of Neptune's 3:2 resonance within an arc of 48 to 57 degrees for 10 million years. Pluto, the control that librates, keeps an arc of 168 degrees, and Quaoar, the
   control that does not, fills the circle. Ten orbits at half the time step give 50 to 54 degrees ([resonance.txt](blind-s19-ccd4/seasons/resonance.txt), [half step](blind-s19-ccd4/seasons/resonance-half.txt)). The body is a plutino.
